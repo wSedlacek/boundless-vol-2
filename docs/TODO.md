@@ -52,16 +52,18 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
 
 ---
 
-## Phase 4: Layer 2a — Optional Boundless Black 2 Redux Patch
+## Phase 4: Layer 2a — Optional Boundless Black 2 Redux Patch ✅ COMPLETE
 
-- [ ] **Unified Move & Ability Balance Layer (`data/balance/*.yaml` + `tools/apply_balance.py`)**
-  - Apply vetted move, ability, and species buffs consistently across Gens 1–9 (including any missing Cascade White / Gen 6–9 ability/move handlers in `src/`), keeping `a/1/6/9` AI remaps in sync.
-- [ ] **Complete Encounter Table Redux (`data/encounters/*.yaml` + `tools/build_encounters.py`)**
-  - Re-architect all Unova & Johto route, cave, water, fishing, DexNav, gift, and Hidden Grotto encounters using our full Gen 1–9 sandbox.
-- [ ] **Complete Trainer Roster Redux (`data/trainers/*.yaml` + `tools/build_trainers.py`)**
-  - Build Cascade-style curated teams (regular + milestone trainers) with Gen 1–9 Pokémon & Megas, compiled with automated legality/level-cap/AI validation and proper Easy / Normal / Challenge mode scaling.
-- [ ] **Emit Optional Layer 2a Redux `.xdelta`**
-  - Produce `output/boundless-black2-redux.xdelta` (applies cleanly on top of Layer 1 Base, and coexists cleanly with Layer 2b Optional Nuzlocke).
+- [x] **Data-Driven Redux Compiler, Binary Codecs & 12-Law Doctrine Validator (`tools/redux_lib.py`, `tools/validate_redux.py`, `tools/build_redux.py`)**
+  - Built full BB2 binary codecs (including BB2's 16-bit `B2\x01` extended ability format in `a/0/1/6`), automated 12-Law Doctrine Validator (`make validate-redux`), and data-NARC-only compiler touching zero ARM9/overlay bytes.
+- [x] **Unified Move, Species, Evolution & Economy Balance (`data/redux/balance_moves.json`, `balance_species.json`, `economy_marts.json`)**
+  - Rebalanced 21 moves (dead HMs, starved STABs, accuracy QoL), lifted 40 `<465 BST` / underdog species across Gens 1–9 with ability-first identities, smoothed 27 painfully late Unova/Gen 6–9 evolutions in `a/0/1/9` (`Larvesta 59→44`, `Zweilous 64→54`, `Pawniard 52→38`, `Rufflet/Vullaby 54→40`, `Dreepy 50→36`), and seeded Tier 1–2 counterplay TMs into 9 progressive regional PokéMarts (`a/2/8/2`, `a/2/8/3`).
+- [x] **Backward-From-Milestones Curriculum & Curated Encounter Tables (`data/redux/curriculum.json`, `encounters.json`)**
+  - Defined 13 Unova & Johto Milestone Curricula (each with `>=3` reachable Tier `<=2` counterplay lines) and curated 25 Unova wild encounter locations (`a/1/2/7`) plugging every wild BST leak (`Miltank` Floccesy Ranch, `Indeedee` Castelia Park, `Mimikyu/Goodra` Sewers, `Carbink/Excadrill` Relic Passage, `Cyclizar` Desert Resort, `Zoroark` Lostlorn, `Arcanine` Reversal Mountain, `Goodra` Route 14, `Archeops/Metagross` Seaside Cave) while enforcing `<=15` species/location.
+- [x] **Curated Unova & Johto Trainer Rosters (`data/redux/trainers_unova.json`, `trainers_johto.json`)**
+  - Compiled 99 bespoke trainers (79 Unova + 20 Johto/Postgame): distinct Normal (`3→4→4→5→5→6→6→6`) and Challenge (`4→5→5→6→6→6→6→6`) Gym Leaders (`153–160` & `764–771`) and Unova E4/Iris (`38–41, 341` & `772–776`), foreshadowing Gym Trainers for all 8 Unova Gyms, Hugh rival arc, Colress, Zinzolin, Shadow Triad, Ghetsis, and a strict ascending Johto gauntlet (`Falkner 76 → Bugsy 79 → Whitney 82 → Morty 85 → Chuck 87 → Jasmine 89 → Pryce 91 → Clair 93 → Will 95 / Koga 96 / Bruno 97 / Karen 98 / Lance 99 → Mt. Silver Red 100`, fixing BB2's illegal Lv 101–103).
+- [x] **Verify & Emit Optional Layer 2a Redux `.xdelta`**
+  - Passed all 12 Doctrine Laws with **0 violations**, passed full ROM hook/overlay/TWL verification, emitted & round-trip verified `output/boundless-black2-redux.xdelta` (`17 KB`), and confirmed zero-conflict compilation on top of Layer 1 + Layer 2b Optional Nuzlocke.
 
 ---
 

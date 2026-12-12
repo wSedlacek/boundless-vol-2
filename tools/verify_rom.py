@@ -42,15 +42,18 @@ def main():
     parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or +Layer 2b Nuzlocke)')
     parser.add_argument('--with-nuzlocke', action='store_true',
                         help='Verify optional Layer 2b +Nuzlocke build instead of Layer 1 Base')
+    parser.add_argument('--with-redux', action='store_true',
+                        help='Allow Layer 2a Redux data NARC edits (a/0/1/6, 0/1/9, 0/2/1, 0/9/1, 0/9/2, 1/2/7, 2/8/2, 2/8/3)')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: roms/boundless_black2_enhanced.nds or build/bb2_enhanced_nuzlocke.nds)')
     args = parser.parse_args()
     with_nuzlocke = args.with_nuzlocke
+    with_redux = args.with_redux
     enh_path = args.rom or ('build/bb2_enhanced_nuzlocke.nds' if with_nuzlocke else 'roms/boundless_black2_enhanced.nds')
     def_moves_base = get_def_moves_base(with_nuzlocke)
     bb_path = 'roms/boundless_black2.nds'
     cw_path = 'roms/cascade_white.nds'
-    print(f'=== Verifying {enh_path} (with_nuzlocke={with_nuzlocke}) ===')
+    print(f'=== Verifying {enh_path} (with_nuzlocke={with_nuzlocke}, with_redux={with_redux}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -371,6 +374,8 @@ def main():
         'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/6/9', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'swan_sound_data.sdat',
     ]
+    if with_redux:
+        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/1/2/7'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
@@ -386,9 +391,14 @@ def main():
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
+    redux_override_narcs = {'a/0/1/6', 'a/0/2/1', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
+        if fn in redux_override_narcs:
+            continue
         assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_def.files[f_def[fn]]), f'Definitive {fn} mismatch!'
     for fn in ('a/0/9/1', 'a/0/9/2'):
+        if fn in redux_override_narcs:
+            continue
         assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_bb.files[f_bb[fn]]), f'Clean BB2 {fn} restore mismatch!'
 
     n024_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/4']])
@@ -399,6 +409,8 @@ def main():
         assert bytes(n024_enh.files[idx]) == bytes(expected_entry), f'a/0/2/4[{idx}] mismatch!'
 
     for fn, target_idx in (('a/0/2/5', 1535), ('a/0/6/5', 844), ('a/2/8/2', 24), ('a/2/8/3', 0)):
+        if fn in redux_override_narcs:
+            continue
         ne = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
         nc = ndspy.narc.NARC(r_col.files[f_col[fn]])
         nd = ndspy.narc.NARC(r_def.files[f_def[fn]])

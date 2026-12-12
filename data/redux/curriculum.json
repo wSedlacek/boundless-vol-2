@@ -1,0 +1,195 @@
+{
+  "description": "Boundless Black 2 Redux — Laws 1 & 2 Milestone Curriculum (Teach -> Equip -> Test). Every milestone defines its Cascade-AI-friendly gimmick, foreshadowing trainers, and >=3 distinct Tier <=2 counterplay lines reachable before the battle.",
+  "milestones": [
+    {
+      "name": "Cheren (Aspertia Gym)",
+      "region": "Unova",
+      "split": 0,
+      "cap": 15,
+      "trainer_ids": {"Normal": 156, "Challenge": 764},
+      "gimmick": "Work Up tempo + STAB Normal burst (Stoutland-line/Lillipup Ace with Bite coverage)",
+      "foreshadowing_trainers": [171, 172],
+      "intended_solutions": [
+        {"species": "Riolu",     "tier": 1, "source": "Floccesy Ranch (enc_45)", "moves": ["Counter", "Quick Attack", "Force Palm"], "tm": "TM83", "role": "Fighting STAB breaks Normal cores & Counter punishes +1 Take Down"},
+        {"species": "Machop",    "tier": 1, "source": "Floccesy Ranch (enc_45)", "moves": ["Low Kick", "Leer", "Focus Energy"], "ability": "Guts", "role": "Bulky early Fighting STAB that shrugs off early Normal hits"},
+        {"species": "Rookidee",  "tier": 1, "source": "Route 20 (enc_129)",      "moves": ["Hone Claws", "Peck", "Leer"], "tm": "TM17", "role": "Fast defensive flyer with Protect/stat control to disrupt Work Up"},
+        {"species": "Mareep",    "tier": 1, "source": "Floccesy Ranch (enc_45)", "moves": ["Thunder Wave", "Growl", "ThunderShock"], "ability": "Static", "role": "Static/Thunder Wave speed control + Growl neutralizes Work Up"}
+      ]
+    },
+    {
+      "name": "Roxie (Virbank Gym)",
+      "region": "Unova",
+      "split": 1,
+      "cap": 21,
+      "trainer_ids": {"Normal": 157, "Challenge": 765},
+      "gimmick": "Toxic Spikes + Venoshock payoff (Glimmet/Koffing setup into Scolipede-line Ace)",
+      "foreshadowing_trainers": [178, 179],
+      "intended_solutions": [
+        {"species": "Magnemite", "tier": 1, "source": "Virbank Complex (enc_46/47)", "moves": ["ThunderShock", "SonicBoom", "Thunder Wave"], "ability": "Sturdy", "role": "Steel-type is completely immune to Poison & Toxic Spikes"},
+        {"species": "Koffing",   "tier": 1, "source": "Virbank Complex (enc_46/47)", "moves": ["Clear Smog", "Sludge", "Smokescreen"], "tm": "TM12", "role": "Grounded Poison absorbs Toxic Spikes; Clear Smog / Taunt halts setup"},
+        {"species": "Growlithe", "tier": 1, "source": "Virbank Complex (enc_46)",    "moves": ["Flame Wheel", "Bite", "Helping Hand"], "ability": "Intimidate", "role": "Intimidate weakens Whirlipede/Sneasel & Fire STAB melts Whirlipede"},
+        {"species": "Timburr",   "tier": 1, "source": "Virbank Complex (enc_46/47)", "moves": ["Low Kick", "Rock Throw", "Focus Energy"], "ability": "Guts", "tm": "TM12", "role": "Guts weaponizes Roxie's poison into a +50% Attack sweep"}
+      ]
+    },
+    {
+      "name": "Burgh (Castelia Gym)",
+      "region": "Unova",
+      "split": 2,
+      "cap": 28,
+      "trainer_ids": {"Normal": 154, "Challenge": 766},
+      "gimmick": "Sticky Web speed control + Struggle Bug Sp.Atk drops + Leavanny/Bug burst (Challenge: Mega Beedrill <=500 BST)",
+      "foreshadowing_trainers": [735, 736, 737],
+      "intended_solutions": [
+        {"species": "Fletchinder", "tier": 1, "source": "Route 19 / Castelia Park (enc_128/1)", "moves": ["Flame Charge", "Peck", "Quick Attack"], "tm": "TM17", "role": "Fire/Flying is immune to Sticky Web & 4x resists Bug/Grass"},
+        {"species": "Growlithe",   "tier": 1, "source": "Virbank Complex / Castelia Park (enc_46/1)", "moves": ["Flame Wheel", "Fire Fang", "Reversal"], "ability": "Intimidate", "role": "Intimidate + Fire STAB cleanly destroys Leavanny & Dwebble"},
+        {"species": "Golbat",      "tier": 1, "source": "Castelia Sewers (enc_37-41)", "moves": ["Wing Attack", "Confuse Ray", "Bite"], "tm": "TM12", "role": "Poison/Flying 4x resists Bug & Grass, immune to Sticky Web, fast Taunt"},
+        {"species": "Boldore",     "tier": 1, "source": "Relic Passage (enc_81)", "moves": ["Rock Blast", "Smack Down", "Iron Defense"], "ability": "Sturdy", "tm": "TM39", "role": "Physical Rock wall that OHKOs Vivillon/Ribombee/Beedrill with Rock Tomb"}
+      ]
+    },
+    {
+      "name": "Elesa (Nimbasa Gym)",
+      "region": "Unova",
+      "split": 3,
+      "cap": 34,
+      "trainer_ids": {"Normal": 153, "Challenge": 767},
+      "gimmick": "Volt Switch pivot chains + Electric Terrain burst into Zebstrika Ace (Flame Charge coverage)",
+      "foreshadowing_trainers": [207, 208, 148],
+      "intended_solutions": [
+        {"species": "Krokorok",  "tier": 1, "source": "Route 4 / Desert Resort (enc_104/10)", "moves": ["Bulldoze", "Crunch", "Sand Tomb"], "ability": "Intimidate", "tm": "TM78", "role": "Ground immunity hard-stops Volt Switch chains + Intimidate checks Zebstrika"},
+        {"species": "Vibrava",   "tier": 1, "source": "Desert Resort (enc_10/11)", "moves": ["Earth Power", "Rock Slide", "Bulldoze"], "ability": "Levitate", "tm": "TM78", "role": "Ground/Dragon resists Fire & Electric, stops Volt Switch cold"},
+        {"species": "Gligar",    "tier": 1, "source": "Desert Resort (enc_10/11)", "moves": ["Acrobatics", "Knock Off", "U-turn"], "tm": "TM78", "role": "Bulky Ground/Flying blocks Volt Switch and beats Emolga/Pincurchin"},
+        {"species": "Lilligant", "tier": 2, "source": "Lostlorn Forest (enc_126)", "moves": ["Giga Drain", "Quiver Dance", "Sleep Powder"], "tm": "TM16", "role": "Electric resistance + Light Screen support breaks Electric Terrain momentum"}
+      ]
+    },
+    {
+      "name": "Clay (Driftveil Gym)",
+      "region": "Unova",
+      "split": 4,
+      "cap": 38,
+      "trainer_ids": {"Normal": 158, "Challenge": 768},
+      "gimmick": "Hippowdon Sand Stream + Sand Rush Excadrill Ace (Challenge: Mega Steelix / Sandstorm pressure)",
+      "foreshadowing_trainers": [319, 320, 321, 324],
+      "intended_solutions": [
+        {"species": "Azumarill",  "tier": 1, "source": "Floccesy Ranch (enc_45)", "moves": ["Aqua Jet", "Aqua Tail", "Superpower"], "ability": "Huge Power", "tm": "TM18", "role": "Huge Power Aqua Jet bypasses Sand Rush Excadrill speed & breaks Sand"},
+        {"species": "Ferroseed",  "tier": 1, "source": "Route 5 / Chargestone approach", "moves": ["Iron Defense", "Gyro Ball", "Leech Seed"], "ability": "Iron Barbs", "role": "Physical tank punishing Sand Rush contact moves"},
+        {"species": "Roselia",    "tier": 1, "source": "Lostlorn Forest (enc_126)", "moves": ["Giga Drain", "Toxic Spikes", "Synthesis"], "tm": "TM11", "role": "Grass STAB destroys Hippowdon/Seismitoad/Mudsdale"},
+        {"species": "Palpitoad",  "tier": 1, "source": "Relic Passage (enc_82)", "moves": ["Muddy Water", "Bulldoze", "Rain Dance"], "tm": "TM18", "role": "Water/Ground resists Rock/Steel and overwrites Sand with Rain Dance"}
+      ]
+    },
+    {
+      "name": "Skyla (Mistralton Gym)",
+      "region": "Unova",
+      "split": 5,
+      "cap": 45,
+      "trainer_ids": {"Normal": 155, "Challenge": 769},
+      "gimmick": "Tailwind hyper-offense + Skarmory/Talonflame pivot into Mega Altaria / Swanna Ace",
+      "foreshadowing_trainers": [149, 150, 151, 152, 332],
+      "intended_solutions": [
+        {"species": "Magnezone",  "tier": 1, "source": "Virbank Complex / Chargestone Cave (enc_46/20)", "moves": ["Thunderbolt", "Flash Cannon", "Thunder Wave"], "ability": "Sturdy", "tm": "TM72", "role": "4x resists Flying STAB & Volt Switches cleanly around Tailwind"},
+        {"species": "Galvantula", "tier": 1, "source": "Chargestone Cave (enc_20)", "moves": ["Thunder", "Bug Buzz", "Volt Switch"], "ability": "Compound Eyes", "tm": "TM72", "role": "Fast Electric STAB threatens Skyla's entire Flying core"},
+        {"species": "Ferrothorn", "tier": 1, "source": "Chargestone Cave (enc_20)", "moves": ["Gyro Ball", "Power Whip", "Leech Seed"], "ability": "Iron Barbs", "tm": "TM17", "role": "Walls physical Flying attackers & stalls out Tailwind turns with Protect"},
+        {"species": "Gigalith",   "tier": 1, "source": "Relic Passage (enc_81/82)", "moves": ["Rock Slide", "Stealth Rock", "Explosion"], "ability": "Sturdy", "tm": "TM80", "role": "Stealth Rock punishes Skyla's pivots & Rock Slide cleans Flying threats"}
+      ]
+    },
+    {
+      "name": "Drayden (Opelucid Gym)",
+      "region": "Unova",
+      "split": 6,
+      "cap": 53,
+      "trainer_ids": {"Normal": 159, "Challenge": 770},
+      "gimmick": "Dragon Dance setup + heavy physical/special Dragon wallbreakers into Mold Breaker Haxorus Ace",
+      "foreshadowing_trainers": [381, 382, 383, 384, 385],
+      "intended_solutions": [
+        {"species": "Clefable",   "tier": 1, "source": "Route 14 / Castelia Park Fairy lines", "moves": ["Moonblast", "Encore", "Protect"], "tm": "TM61", "role": "Fairy immunity stops Outrage/Dragon Claw cold"},
+        {"species": "Weavile",    "tier": 1, "source": "Route 14 / Route 22 (enc_122/130)", "moves": ["Ice Shard", "Icicle Crash", "Night Slash"], "tm": "TM75", "role": "Priority Ice Shard stops +1 Dragon Dance Haxorus & Flygon"},
+        {"species": "Skarmory",   "tier": 1, "source": "Reversal Mountain / Route 11", "moves": ["Roost", "Steel Wing", "Spikes"], "tm": "TM05", "role": "Physical Steel wall + Roar phazes Dragon Dance boosts"},
+        {"species": "Jellicent",  "tier": 1, "source": "Undella Bay / Virbank Surf", "moves": ["Will-O-Wisp", "Ice Beam", "Recover"], "tm": "TM61", "role": "Will-O-Wisp halves Haxorus/Druddigon Attack & Ice Beam threatens Dragons"}
+      ]
+    },
+    {
+      "name": "Marlon (Humilau Gym)",
+      "region": "Unova",
+      "split": 7,
+      "cap": 58,
+      "trainer_ids": {"Normal": 160, "Challenge": 771},
+      "gimmick": "Pelipper Drizzle Rain + Barraskewda Swift Swim + bulky Water/Ghost Jellicent Ace",
+      "foreshadowing_trainers": [308, 309, 310, 311],
+      "intended_solutions": [
+        {"species": "Gastrodon",  "tier": 1, "source": "Seaside Cave / Castelia Sewers Surf (enc_93/37)", "moves": ["Earth Power", "Recover", "Toxic"], "ability": "Storm Drain", "role": "Storm Drain completely walls Water STAB & gains +1 Sp.Atk"},
+        {"species": "Amoonguss",  "tier": 1, "source": "Route 6 / Route 22 (enc_107/130)", "moves": ["Giga Drain", "Spore", "Sludge Bomb"], "ability": "Regenerator", "role": "Resists Water/Electric/Fighting & puts Swift Swim sweepers to sleep"},
+        {"species": "Torkoal",    "tier": 1, "source": "Reversal Mountain (enc_49)", "moves": ["SolarBeam", "Lava Plume", "Protect"], "ability": "Drought", "tm": "TM11", "role": "Drought overwrites Drizzle immediately, cutting Swift Swim speed in half"},
+        {"species": "Eelektross", "tier": 1, "source": "Seaside Cave / Chargestone Cave (enc_93/20)", "moves": ["Thunderbolt", "Giga Drain", "Volt Switch"], "ability": "Levitate", "tm": "TM72", "role": "Zero weaknesses + Electric/Grass coverage melts Marlon's Rain core"}
+      ]
+    },
+    {
+      "name": "Colress (Plasma Frigate)",
+      "region": "Unova",
+      "split": 7,
+      "cap": 62,
+      "trainer_ids": {"Normal": 344},
+      "gimmick": "Steel/Electric Terrain & Sturdy/Analytic machine synergy culminating in Shift Gear Klinklang",
+      "foreshadowing_trainers": [358],
+      "intended_solutions": [
+        {"species": "Excadrill",  "tier": 1, "source": "Relic Passage (enc_81/82)", "moves": ["Earthquake", "Rock Slide", "Swords Dance"], "ability": "Mold Breaker", "role": "Mold Breaker Earthquake bypasses Rotom/Vikavolt Levitate & Magnezone Sturdy"},
+        {"species": "Volcarona",  "tier": 1, "source": "Relic Castle / Larvesta evo Lv44", "moves": ["Flamethrower", "Quiver Dance", "Bug Buzz"], "role": "Fire STAB sweeps Steel/Electric squad once hazards are controlled"},
+        {"species": "Chandelure", "tier": 1, "source": "Celestial Tower (Litwick evo Lv34)", "moves": ["Flamethrower", "Shadow Ball", "Will-O-Wisp"], "tm": "TM61", "role": "Special Fire/Ghost wallbreaker shreds Metagross/Beheeyem/Klinklang"}
+      ]
+    },
+    {
+      "name": "Ghetsis (Giant Chasm)",
+      "region": "Unova",
+      "split": 8,
+      "cap": 66,
+      "trainer_ids": {"Normal": 345},
+      "gimmick": "Anti-hero mixed offense & status traps (Cofagrigus/Toxicroak/Malamar) into Life Orb Hydreigon Ace",
+      "foreshadowing_trainers": [497, 348],
+      "intended_solutions": [
+        {"species": "Mienshao",   "tier": 1, "source": "Route 14 / Route 22 (enc_122/130)", "moves": ["Hi Jump Kick", "U-turn", "Fake Out"], "ability": "Regenerator", "tm": "TM89", "role": "Outspeeds and OHKOs Hydreigon while pivoting safely around Cofagrigus"},
+        {"species": "Gardevoir",  "tier": 1, "source": "Route 14 / Castelia Fairy pool", "moves": ["Moonblast", "Psychic", "Calm Mind"], "role": "Fairy/Psychic breaks Hydreigon, Toxicroak, and Malamar cleanly"},
+        {"species": "Bisharp",    "tier": 1, "source": "Route 22 (enc_130)", "moves": ["Sucker Punch", "Iron Head", "Swords Dance"], "ability": "Defiant", "tm": "TM75", "role": "Defiant punishes stat drops & Sucker Punch checks Cofagrigus/Hydreigon"}
+      ]
+    },
+    {
+      "name": "Unova Elite Four & Champion Iris",
+      "region": "Unova",
+      "split": 8,
+      "cap": 74,
+      "trainer_ids": {"Normal": 341, "Challenge": 776},
+      "gimmick": "4 Archetype Masters (Hex Ghost, Dark Priority, Fighting Wallbreakers, Psychic Terrain) into Champion Iris's Dragon/Mega Climax",
+      "foreshadowing_trainers": [38, 40, 39, 41],
+      "intended_solutions": [
+        {"species": "Weavile",    "tier": 1, "source": "Route 14 / Route 22 (enc_122/130)", "moves": ["Icicle Crash", "Night Slash", "Ice Shard"], "tm": "TM75", "role": "Threatens Shauntal, Caitlin, and Iris's Dragon core simultaneously"},
+        {"species": "Kingambit",  "tier": 1, "source": "Route 22 Pawniard -> Bisharp 38 -> Kingambit 56", "moves": ["Iron Head", "Sucker Punch", "Swords Dance"], "tm": "TM75", "role": "Steel/Dark walls Ghost/Psychic/Dragon & sweeps late-game"},
+        {"species": "Togekiss",   "tier": 2, "source": "Mid-late Fairy/Flying roster", "moves": ["Moonblast", "Air Slash", "Roost"], "ability": "Serene Grace", "tm": "TM73", "role": "Fairy/Flying answers Grimsley, Marshal, and Iris's Dragons"}
+      ]
+    },
+    {
+      "name": "Johto Postgame Gauntlet (Falkner 76 -> Clair 93)",
+      "region": "Johto",
+      "split": 9,
+      "cap": 93,
+      "trainer_ids": {"Normal": 1213},
+      "gimmick": "Strict ascending 8-Gym Postgame Archetype Gauntlet (76 -> 79 -> 82 -> 85 -> 87 -> 89 -> 91 -> 93) with full Mega & Gen 1-9 synergies",
+      "foreshadowing_trainers": [1086, 1108, 1141, 1070, 1059, 1061, 1153],
+      "intended_solutions": [
+        {"species": "Magnezone",  "tier": 1, "source": "Unova Story", "moves": ["Thunderbolt", "Flash Cannon", "Volt Switch"], "role": "Checks Falkner, Jasmine, Pryce, and Clair pivots"},
+        {"species": "Garchomp",   "tier": 1, "source": "Unova Postgame / Victory Road", "moves": ["Earthquake", "Dragon Claw", "Swords Dance"], "role": "Breaks Jasmine, Bugsy, and Whitney cores"},
+        {"species": "Clefable",   "tier": 1, "source": "Unova Story", "moves": ["Moonblast", "Flamethrower", "Protect"], "role": "Anchors against Chuck, Clair, and Lance"}
+      ]
+    },
+    {
+      "name": "Johto League & Mt. Silver Red (95 -> 100)",
+      "region": "Johto",
+      "split": 9,
+      "cap": 100,
+      "trainer_ids": {"Normal": 834},
+      "gimmick": "Strict ascending Will(95)->Koga(96)->Bruno(97)->Karen(98)->Lance(99)->Red(100) apex finale capped cleanly at Lv 100",
+      "foreshadowing_trainers": [1237, 1238, 1239, 1242, 1243],
+      "intended_solutions": [
+        {"species": "Tyranitar",  "tier": 1, "source": "Unova Postgame / Route 15", "moves": ["Stone Edge", "Crunch", "Earthquake"], "ability": "Sand Stream", "role": "Disrupts Red's weather & threatens Charizard/Pikachu/Mewtwo"},
+        {"species": "Ferrothorn", "tier": 1, "source": "Chargestone Cave", "moves": ["Power Whip", "Gyro Ball", "Leech Seed"], "role": "Checks Blastoise, Pikachu, and Snorlax"},
+        {"species": "Dragapult",  "tier": 1, "source": "Dreepy smoothed evo (36/54)", "moves": ["Dragon Darts", "Shadow Ball", "U-turn"], "role": "Outspeeds Mewtwo & pivots through Red's Mega/Legend core"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "description": "Boundless Black 2 Redux — Law 10 Surgical Move Rebalance (dead HMs, starved STABs, bread-and-butter accuracy QoL; zero power creep).",
+  "moves": [
+    {"move": "Cut",             "type": "Grass",    "power": 65, "accuracy": 100, "pp": 25, "note": "Useful Grass slashing HM (Sharpness-boosted, early Rock/Water coverage)"},
+    {"move": "Rock Smash",      "type": "Fighting", "power": 60, "accuracy": 100, "pp": 20, "effect_chance": 50, "note": "Viable early Fighting HM & Technician STAB"},
+    {"move": "Strength",        "type": "Rock",     "power": 85, "accuracy": 100, "pp": 15, "note": "100% accurate physical Rock HM solving Rock's notorious miss frustration"},
+    {"move": "Fly",             "power": 95,        "accuracy": 100, "note": "Reliable Flying HM"},
+
+    {"move": "Shadow Punch",    "power": 75,        "note": "Bridges physical Ghost STAB gap (Iron Fist / Golurk / Dusknoir)"},
+    {"move": "Poison Fang",     "power": 65,        "effect_chance": 50, "note": "Strong Jaw & early Poison physical option"},
+    {"move": "Poison Tail",     "power": 75,        "pp": 20, "note": "High-crit physical Poison STAB"},
+    {"move": "Astonish",        "power": 45,        "note": "Usable early-game Ghost STAB"},
+    {"move": "Disarming Voice", "power": 55,        "note": "Reliable early-game Fairy STAB"},
+    {"move": "Arm Thrust",      "power": 20,        "note": "50-100 BP multi-hit Fighting STAB (Loaded Dice / Skill Link)"},
+    {"move": "Flame Wheel",     "power": 70,        "note": "Early physical Fire STAB"},
+    {"move": "Bug Bite",        "power": 65,        "note": "Clean physical Bug STAB (Technician / early Bugs)"},
+    {"move": "Struggle Bug",    "power": 60,        "note": "Tactical Sp.Atk drop pivot tool (Split 2-3)"},
+    {"move": "Charge Beam",     "power": 55,        "accuracy": 95, "note": "Reliable Electric boost chip"},
+
+    {"move": "Rock Slide",      "accuracy": 95,     "note": "Accuracy QoL on bread-and-butter Rock coverage"},
+    {"move": "Air Slash",       "accuracy": 100,    "note": "Accuracy QoL on bread-and-butter special Flying STAB"},
+    {"move": "Zen Headbutt",    "accuracy": 95,     "note": "Accuracy QoL on bread-and-butter physical Psychic STAB"},
+    {"move": "Razor Shell",     "power": 80,        "accuracy": 100, "note": "Reliable Samurott / Sharpness physical Water STAB"},
+    {"move": "Fire Fang",       "power": 70,        "accuracy": 100, "note": "Reliable elemental fang coverage"},
+    {"move": "Ice Fang",        "power": 70,        "accuracy": 100, "note": "Reliable elemental fang coverage"},
+    {"move": "Thunder Fang",    "power": 70,        "accuracy": 100, "note": "Reliable elemental fang coverage"}
+  ]
+}
