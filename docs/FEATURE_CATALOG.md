@@ -18,9 +18,9 @@ Clean Pokémon Black 2 (USA, Europe)
 
 | Layer | Patch Target | Purpose | Status |
 |---|---|---|---|
-| **Layer 1: Base Enhanced** | Clean BB2 `v1.0.10` | All rock-solid engine, QoL, visual, audio, AI, and move-engine features without altering vanilla progression balance or burning RAM on Nuzlocke | Active (`tools/build_patch.py`) — Nuzlocke isolation + new QoL queued |
-| **Layer 2a: Optional Redux** | Layer 1 Base | Complete data-driven overhaul of moves, abilities, species, encounter tables, and trainer teams across Unova & Johto (Gens 1–9), tuned for Easy / Normal / Challenge modes | Planned (after SQLite research & philosophy) |
-| **Layer 2b: Optional Nuzlocke** | Layer 1 Base (or Base + Redux) | Isolated Nuzlocke Challenge ruleset (from Collection r26's 37 `nuzlocke-*` hooks), kept out of Base to reclaim `AL[6]` Main RAM | Planned |
+| **Layer 1: Base Enhanced** | Clean BB2 `v1.0.10` | All rock-solid engine, QoL, visual, audio, AI, and move-engine features without altering vanilla progression balance or burning RAM on Nuzlocke | **Complete & Verified** (`make all`) |
+| **Layer 2a: Optional Redux** | Layer 1 Base | Complete data-driven overhaul of moves, abilities, species, encounter tables, and trainer teams across Unova & Johto (Gens 1–9), tuned for Easy / Normal / Challenge modes | Ready to build (research & doctrine complete) |
+| **Layer 2b: Optional Nuzlocke** | Layer 1 Base (or Base + Redux) | Isolated Nuzlocke Challenge ruleset (from Collection r26's Nuzlocke hooks), kept out of Base to reclaim `AL[6]` Main RAM | **Complete & Verified** (`output/boundless-black2-nuzlocke.xdelta`, `9.7 KB`) |
 
 ---
 

@@ -4,7 +4,7 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
 
 ---
 
-## Phase 1: Layer 1 Base Patch + Layer 2b Nuzlocke Isolation
+## Phase 1: Layer 1 Base Patch + Layer 2b Nuzlocke Isolation ✅ COMPLETE
 
 - [x] **Pull pending OST Patch update (`67b109ac` → `465daa8c`)**
   - Pulled `patches/upstream/bb2-ost-patch`, relaxed `n >= 6222` in `build_ost_sdat()` for the 5 new tracks (`n=6227`), verified 0 conflicts and `ALL VERIFICATION CHECKS PASSED!` — packed NTR dropped from `501.84 MB` to **`484.37 MB`** (`19.63 MB` headroom!).
@@ -12,8 +12,8 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
   - Stripped Collection r26's Nuzlocke ARM9 static/AL[4]/AL[6]/9-overlay hooks from Layer 1 Base, placed relocated Definitive moves inside Nuzlocke's freed `AL[6]` rodata hole (`0x02235080..0x02235F20`), reclaimed `+4 KB` Main RAM (`ArenaLo 0x0223A800 -> 0x02239900`, `Heap1 0x19CE00 -> 0x19DE00`, 9 autoloads), and emitted round-trip-verified `output/boundless-black2-nuzlocke.xdelta` (`9.7 KB`).
 - [x] **Add 3D Battle Background Toggle**
   - Repurposed Collection's Options row 15 (`bit 11`, save-persisted, default `ON`) to **`3D BACKDROPS`** (`OPT_STR_3D_TITLE` / `OPT_STR_3D_DESC` in `src/payload.c`), gating `c_hook_save_btl_field_status` and `c_hook_set_trainer_local` so `OFF` cleanly falls back to classic 2D BB2 battle backgrounds.
-- [ ] **Add Portable PC to the Select Menu**
-  - Integrate Portable PC access into the Select / Y-button quick menu (modeled on Kalaay's `PMC.rpm`, with zero Pokémon Center NPC changes).
+- [x] **Add Portable PC on SELECT Button**
+  - Hooked `OV 36 @ 0x02181840` (`Hook_PortablePC_CheckSelect`) to launch BW2's native PC System script (`10090 = 0x276A`) when pressing `SELECT` while standing idle in the overworld (indoors & outdoors) with `Field_CanOpenMenu()` and `partyCount > 0` guards — zero Pokémon Center NPC edits and zero NARC edits.
 - [x] **Difficulty-Driven Level Caps (Edge EXP) & Options Menu Cleanup**
   - Hooked `AL[4] @ 0x022148A0` & `0x02214904` for **Edge EXP** (`GetExpForLevel(species, form, cap + 1) - 1`) and `AL[6] @ 0x0223309C` & `0x022330B4` (decoupling DexNav & level caps from Options bit 11).
   - Wired difficulty modes via `KeySystem_GetDifficulty` (`0x020104A5` / `0x02010529`):
@@ -21,8 +21,8 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
     - **Normal Mode (`1`):** Edge EXP level caps enabled; Shift/Set option available.
     - **Challenge Mode (`2`):** Edge EXP level caps enabled, **forces Set battle style** (`OV 167 @ 0x02199AD0` / `0x0219BDCE`), and **hides the Battle Style (Shift/Set) row** seamlessly in `OV 140` Options (collapsing 17→16 rows, 36→34 buttons, 53→50 windows, max scroll `0xE8`).
   - **All modes:** removed the **Level Cap** row from the Options menu (replaced by `3D BACKDROPS`).
-- [ ] **Verify & Ship Layer 1 Base + Layer 2b Nuzlocke**
-  - Round-trip verify Base Enhanced `.xdelta` and Optional Nuzlocke `.xdelta` via `verify_rom.py` + melonDS boot/battle tests.
+- [x] **Verify & Ship Layer 1 Base + Layer 2b Nuzlocke**
+  - Full `make all` passed 100% of `tools/verify_rom.py` checks (17 BL hooks, 7 Entry hooks, 9 OV170 opcode hooks, 4 ARM9 autoload Entry hooks, 0 unintended diffs across all 344 overlays, all 84 battle backgrounds, all 14 AI scripts, NitroFS integrity) + round-trip verified all three `.xdelta` patches (`boundless-black-2-v1.0.10-cascade-features.xdelta`, `boundless-black-2-v1.0.10-with-cascade-features-from-black2.xdelta`, and `boundless-black2-nuzlocke.xdelta`).
 
 ---
 

@@ -15,12 +15,19 @@ typedef uint32_t (*fn_u32_ptr)(void*);
 typedef uint32_t (*fn_u32_ptr_u32)(void*, uint32_t);
 typedef void*    (*fn_ptr_ptr)(void*);
 typedef void*    (*fn_ptr_ptr_u32)(void*, uint32_t);
+typedef void*    (*fn_ptr_3ptr)(void*, void*, void*);
+typedef void*    (*fn_ptr_evscript)(void*, uint32_t, void*, uint32_t);
 typedef void     (*fn_void_u32)(uint32_t);
 typedef void     (*fn_void_ptr)(void*);
 typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
 typedef void     (*fn_void_3ptr)(void*, void*, void*);
 
+#define B2_GCTX_HIDGetPressedKeys        ((fn_u32_void)0x0203DEFD)
 #define B2_GCTX_HIDGetHeldKeys           ((fn_u32_void)0x0203DF21)
+#define B2_Field_CanOpenMenu             ((fn_u32_void)0x02027ACD)
+#define B2_GameSys_GetGameData           ((fn_ptr_ptr)0x02016AD9)
+#define B2_GameData_GetParty             ((fn_ptr_ptr)0x02017365)
+#define B2_PokeParty_GetPkmCount         ((fn_u32_ptr)0x0201FDF9)
 #define B2_GameData_GetSeason            ((fn_u32_u32)0x020173AD)
 #define B2_GameData_GetPlayerState       ((fn_ptr_ptr)0x020171F5)
 #define B2_PlayerState_GetWPos           ((fn_ptr_ptr)0x0201751D)
@@ -28,6 +35,10 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_GFL_MsgDataLoadStrbufNew      ((fn_ptr_ptr_u32)0x0204898D)
 #define B2_GFL_WordSetFormatStrbuf       ((fn_void_3ptr)0x02024921)
 #define B2_GFL_StrBufFree                ((fn_void_ptr)0x02048565)
+
+// Field Overworld overlays (OV 12 & OV 33, always resident with OV 36)
+#define B2_OV12_EventScriptCall_Create   ((fn_ptr_evscript)0x0215366D)
+#define B2_OV33_FieldEventCheckArea      ((fn_ptr_3ptr)0x02176EC5)
 
 // SaveData / Config / KeySystem / EXP / Cache / Sound ARM9 functions
 #define B2_SAVEDATA_GLOBAL_PTR           (*(void**)0x0209A338)
@@ -538,4 +549,42 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     B2_Snd_PlaySE(0x558u);
     procState[0] = 0x0219D18Du;
     procState[2] = 0u;
+}
+
+// ============================================================================
+// Feature 4: Portable PC on SELECT Button (Overworld, Indoors & Outdoors)
+// Hooks OV 36 @ 0x02181840 (end of FieldEventProvider_Grid_CheckForEvent).
+// Pressing SELECT while standing idle with >= 1 party Pokémon launches BW2's
+// native PC System common script (10090 = 0x276A) with zero Pokémon Center edits.
+// ============================================================================
+
+__attribute__((used))
+void* c_hook_portable_pc_check_select(void* field, void* gameSys, void* arg2, uint32_t moveState) {
+    void* ev = B2_OV33_FieldEventCheckArea(field, gameSys, arg2);
+    if (ev != 0) {
+        return ev;
+    }
+    if ((B2_GCTX_HIDGetPressedKeys() & 0x0004u) == 0u) { // SELECT button
+        return 0;
+    }
+    if (moveState != 0u && moveState != 3u) {
+        return 0;
+    }
+    if (B2_Field_CanOpenMenu() == 0u) {
+        return 0;
+    }
+    uint32_t* subscreen = *(uint32_t**)((uint8_t*)field + 0x24);
+    if (subscreen != 0 && *subscreen == 6u) {
+        return 0;
+    }
+    void* gd = B2_GameSys_GetGameData(gameSys);
+    if (!gd) {
+        return 0;
+    }
+    void* party = B2_GameData_GetParty(gd);
+    if (!party || B2_PokeParty_GetPkmCount(party) == 0u) {
+        return 0;
+    }
+    uint32_t heapID = *(uint16_t*)field;
+    return B2_OV12_EventScriptCall_Create(gameSys, 10090u, 0, heapID);
 }
