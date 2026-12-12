@@ -1,12 +1,12 @@
 # Architecture & Memory Map
 
-This document details how all six feature suites coexist inside **Boundless Black 2 `v1.0.10`** with zero byte conflicts across ARM9, overlays, NitroFS, and NDS RAM.
+This document details how all seven feature suites coexist inside **Boundless Black 2 `v1.0.10`** with zero byte conflicts across ARM9, overlays, NitroFS, and NDS RAM.
 
 ---
 
-## 1. ARM9 9-Segment Autoload Layout
+## 1. ARM9 10-Segment Autoload Layout
 
-`tools/build_patch.py` starts from Boundless Black 2 `v1.0.10` patched with **Boundless Collection `r26`**, decompresses ARM9 (`comp_end = 0`), merges **OST `V24`** and **Overworld Encounters** into `AL[4]`, keeps Collection's `AL[6]` untouched, and appends two new autoload segments (`AL[7]` and `AL[8]`):
+`tools/build_patch.py` starts from Boundless Black 2 `v1.0.10` patched with **Boundless Collection `r26`**, decompresses ARM9 (`comp_end = 0`), merges **OST `V24`**, **Definitive Edition moves/TMs**, and **Overworld Encounters** into `AL[4]` / `AL[5]`, keeps Collection's `AL[6]` untouched, and appends three new autoload segments (`AL[7]`, `AL[8]`, `AL[9]`):
 
 | Segment | RAM Start | RAM End | Code/Data Size | BSS Size | Owner / Contents |
 |---|---|---|---|---|---|
@@ -14,17 +14,18 @@ This document details how all six feature suites coexist inside **Boundless Blac
 | `AL[1]` | `0x02FE0000` | `0x02FE00C0` | `0x0000A0` | `0x0020` | Vanilla / BB2 DTCM (`sinit=0x02FE0000`) |
 | `AL[2]` | `0x02400000` | `0x02400020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x02400000`) |
 | `AL[3]` | `0x06898000` | `0x06898020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x06898000`) |
-| `AL[4]` | `0x021FD080` | `0x02220B48` | `0x023AC8` | `0x0000` | BB2 `v1.0.10` + **Collection `r26`** (6 sites) + **OST `V24`** (68 in-place bytes + `+0x30C` tail `0x0222083C..0x02220B48`) + **OW sprite hook** (`0x0220DD76`) |
-| `AL[5]` | `0x01FF93A0` | `0x01FFFDA0` | `0x006A00` | `0x0000` | Vanilla / BB2 ITCM extension |
+| `AL[4]` | `0x021FD080` | `0x02220B48` | `0x023AC8` | `0x0000` | BB2 `v1.0.10` + **Collection `r26`** (6 sites) + **OST `V24`** (68 in-place bytes + `+0x30C` tail `0x0222083C..0x02220B48`) + **Definitive moves/TM120–125** (239 in-place bytes, 6 remapped ptrs) + **OW sprite hook** (`0x0220DD76`) |
+| `AL[5]` | `0x01FF93A0` | `0x01FFFDA0` | `0x006A00` | `0x0000` | Vanilla / BB2 ITCM extension + **Definitive moves** (43 bytes, 6 remapped ptrs, 3 remapped BLs) |
 | `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** payload (untouched; Collection reserves `0x02236220..0x02236480` up to `COL_ARENALO_ORIG`) |
 | `AL[7]` | `0x02236480` | `0x02239880` | `0x0026C0` | `0x0D40` | `0x02236480..0x022384E8`: Compiled `build/payload.bin` (Battle Scan + 3D BGs + Enemy AI); `0x02238500..0x02238B40`: Relocated **OW `AL7`** (`0x640 B`); `0x02238B40..0x02239880`: **OW `BSS`** (`0xD40 B`, zeroed by `do_autoload`) |
 | `AL[8]` | `0x02220B50` | `0x02221910` | `0x000DC0` | `0x0000` | Relocated **OW `AL6`** (`0xDB4 B`, padded to `0xDC0 B`) tucked into the unused gap between OST `AL[4]` end (`0x02220B48`) and BB2's `0x02221C80` buffer |
+| `AL[9]` | `0x02239900` | `0x0223A7A0` | `0x000EA0` | `0x0000` | Relocated **Definitive Edition moves/TM120–125** handlers & tables (5 self-contained blobs: `DEF_AL4_TAIL`, `DEF_AL9_ALL`, `DEF_AL10_MOVES`, `DEF_AL7_MOVES`, `DEF_AL8_MOVES`) |
 
 ### Main RAM Heap & ArenaLo Budget
 
-- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x02239900`** (`+0x3480` bytes for `AL[7]` code + OW `AL7` + OW `BSS`).
-- **NDS Heap 1 (`0x0208EE70`):** `0x001A1E00` (Collection) → **`0x0019DE00`** (`-16 KB` vs Collection, `-24 KB` vs vanilla; `1,695 KB` remaining).
-- **Top of Heaps:** `ArenaLo (0x02239900) + Heap0 (0x6000) + Heap1 (0x19DE00) = 0x023DD700` — over `10 KB` of headroom below `0x023E0000`.
+- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x0223A800`** (`+0x4380` bytes for `AL[7]` code + OW `AL7` + OW `BSS` + `AL[9]` Definitive moves).
+- **NDS Heap 1 (`0x0208EE70`):** `0x001A1E00` (Collection) → **`0x0019CE00`** (`-20 KB` vs Collection, `-28 KB` vs vanilla; `1,691 KB` remaining).
+- **Top of Heaps:** `ArenaLo (0x0223A800) + Heap0 (0x6000) + Heap1 (0x19CE00) = 0x023DD600` — over `10.5 KB` of headroom below `0x023E0000`.
 
 ### `AL[4]` Disjointness Verification
 
@@ -50,6 +51,7 @@ Only five overlays are modified beyond Collection `r26`'s own overlay edits (and
 | **OV 36** | `0x021815E6` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldTick` (was `0x01FFFC34`) |
 | **OV 36** | `0x021A18CA` | Chained Thumb `BL` | **OW + Collection** | `Hook_OW_WildEncounter` (`0x022214E0`) → Collection wild-battle hook (`0x02234195`) → vanilla `StartWildBattle` (`0x02168645`) |
 | **OV 166** | `0x0219CE82` | 2-byte immediate | **3D BGs fix** | `movs r2, #1` (`0x1000`) → `movs r2, #2` (`0x2000`) expanding post-battle Heap `0x52` so 84-entry `a/1/5/1[0]` (`0xE70 B`) never OOMs on battle exit |
+| **OV 167** | *(543 bytes, 33 BLs)* | Relocated diff merge | **Definitive Moves** | 142 added move battle handlers (33 Thumb BLs relocated to `AL[9]`, 0 conflicts with Collection / Battle Scan / Enemy AI) |
 | **OV 167** | `0x021CF240` | Thumb `BL` | **Battle Scan** | `Hook_BattleScan_GetClientID` (was `0x021B9174`) |
 | **OV 167** | `0x0219D604` | 16-byte entry jump | **Enemy AI** | `Hook_AI_InitIllusionDisguise` |
 | **OV 167** | `0x021AB954` | 16-byte entry jump | **Enemy AI** | `Hook_AI_CalcDamage` |
@@ -83,8 +85,12 @@ All modified NitroFS files are strictly disjoint between suites:
 
 | NitroFS Path | Owner | Purpose |
 |---|---|---|
-| `a/0/1/8`, `a/0/8/6`, `a/0/9/1`, `a/0/9/2`, `a/1/2/4`, `a/2/9/6` | **Boundless Collection `r26`** | Speed, Battle Info UI, DexNav, Modern Movesets, Nuzlocke |
+| `a/0/8/6`, `a/2/9/6` | **Boundless Collection `r26`** | Speed, Battle Info UI, DexNav, Nuzlocke |
 | `a/0/0/2` (entry `2`) | **Battle Scan** | Adds message `0x6C` (`"That's not your Pokémon!"`) |
+| `a/0/0/2` (entries `17, 19, 63, 64, 402, 403`) | **Definitive Moves** | Battle message `[264]`, TM120–TM125 names/descriptions, 143 move names/descriptions |
+| `a/0/1/6`, `a/0/1/8`, `a/0/2/1`, `a/1/2/4` | **Definitive Moves** | TM compatibility (bytes 40..51 only), 1,193 level-up learnsets, 143 move records, 729 egg-move lists |
+| `a/0/2/4` (`1048..1053`), `a/0/2/5` (`1535`), `a/0/6/5` (`844`), `a/2/8/2` (`24`), `a/2/8/3` (`0`) | **Definitive Moves** | TM120–TM125 item data, extended TM table, move animation table (`SCN1`), TM mart inventory |
+| `a/0/9/1`, `a/0/9/2` | **Clean BB2 `v1.0.10`** | Restored from clean BB2 so Collection's `modern-moves` Showdown stopgap does not override trainer teams |
 | `a/0/1/1` (entries `593..889`) | **3D Backgrounds** | Appends 297 Cascade White 3D background model/texture files (`+20` index shift) |
 | `a/1/5/1` (entries `0, 1, 2`) | **3D Backgrounds** | Expands `bgIDs` `22 -> 84`, `modelSets` `48 -> 118`, `pedestalSets` `36 -> 45` |
 | `a/1/6/9` (entries `0, 1, 2, 3, 7`) | **Enemy AI** | Cascade White Battle AI bytecode scripts with CFG-traversed move/ability/item ID remapping to BB2 |

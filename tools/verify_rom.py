@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r26, and asset integrity verification."""
+"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r26, Definitive moves, and asset integrity verification."""
 import base64
 import hashlib
 import struct
 import ndspy.rom
 import ndspy.narc
 from tools.build_patch import (
-    blz_decompress, decode_thumb_bl, encode_thumb_safe_jump, load_payload_symbols,
-    build_ow_encounters_blobs, load_ost_patch_data, extract_autoloads, remap_ai_script,
+    blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
+    load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
+    remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
     HOOK_SITES, ENTRY_HOOK_SITES, OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
-    COL_BASE_ROM_PATH, COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR, ARENALO_ARM9_ADDR,
-    NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_NEW_SIZE, OV166_HEAP52_MOV_ADDR,
+    COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
+    ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_NEW_SIZE, OV166_HEAP52_MOV_ADDR,
     OW_NEW_AL6_BASE, OW_NEW_AL7_BASE, OW_NEW_BSS_BASE, OW_BSS_SIZE, OW_AL4_HOOK_ADDR,
+    DEF_MOVES_BASE, DEF_MOVES_END, DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI,
+    DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
 )
 
@@ -59,71 +62,116 @@ def main():
 
     r_enh = ndspy.rom.NintendoDSRom.fromFile(enh_path)
     r_col = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
+    r_def = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     r_bb = ndspy.rom.NintendoDSRom.fromFile(bb_path)
     r_cw = ndspy.rom.NintendoDSRom.fromFile(cw_path)
     ost_c = load_ost_patch_data()
     ost_v10 = ost_c['v10']
     syms = load_payload_symbols()
 
-    # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segments: 0..6 Collection+OST, 7 Payload+OW_AL7+OW_BSS, 8 OW_AL6)
+    # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (10 segments: 0..6 Col+OST+Def, 7 Payload+OW_AL7+OW_BSS, 8 OW_AL6, 9 Def moves)
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)
     a9_bb  = blz_decompress(bytes(r_bb.arm9))
     a9_ost = blz_decompress(base64.b64decode(ost_v10['arm']))
+    raw_def_a9 = bytes(r_def.arm9)
+    def_mp_off = raw_def_a9.find(b'\x21\x06\xc0\xde\xde\xc0\x06\x21') - 0x1C
+    a9_def = blz_decompress(raw_def_a9) if struct.unpack_from('<I', raw_def_a9, def_mp_off + 20)[0] else raw_def_a9
 
     _, mp_enh, segs_enh_list = extract_autoloads(a9_enh)
     _, _, segs_col_list = extract_autoloads(a9_col)
     _, _, segs_bb_list  = extract_autoloads(a9_bb)
     _, _, segs_ost_list = extract_autoloads(a9_ost)
-    assert mp_enh[5] == 0 and len(segs_enh_list) == 9
+    _, _, segs_def_list = extract_autoloads(a9_def)
+    assert mp_enh[5] == 0 and len(segs_enh_list) == 10
 
-    # Verify AL[0..6] match Collection (+ OST AL[4] diff + OW AL[4] sprite hook @ 0x0220DD76)
+    # Verify AL[0..6] match Collection (+ OST AL[4] + Def moves AL[4]/AL[5] + OW AL[4] sprite hook @ 0x0220DD76)
     for i in range(7):
         addr, data, sinit, bss = segs_enh_list[i]
         c_addr, c_data, c_sinit, c_bss = segs_col_list[i]
         assert addr == c_addr and sinit == c_sinit and bss == c_bss
         if i == 4:
             expected_al4 = bytearray(c_data)
-            bb4, ost4 = segs_bb_list[4][1], segs_ost_list[4][1]
+            bb4, ost4, def4 = segs_bb_list[4][1], segs_ost_list[4][1], segs_def_list[4][1]
             for j in range(len(bb4)):
                 if ost4[j] != bb4[j]:
                     expected_al4[j] = ost4[j]
             expected_al4.extend(ost4[len(bb4):])
             rel = OW_AL4_HOOK_ADDR - addr
+            touched_w = set()
+            for j in range(len(bb4)):
+                if rel <= j < rel + 4:
+                    continue
+                if def4[j] != bb4[j]:
+                    expected_al4[j] = def4[j]
+                    touched_w.add(j & ~3)
+            for woff in sorted(touched_w):
+                if woff + 4 <= len(bb4):
+                    v = struct.unpack_from('<I', expected_al4, woff)[0]
+                    a = v & ~1
+                    if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
+                        struct.pack_into('<I', expected_al4, woff, remap_def_move_addr(a) | (v & 1))
             assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(data[rel:rel + 4])) == syms['Hook_OW_SpriteHook']
             assert data[:rel] == expected_al4[:rel] and data[rel + 4:] == expected_al4[rel + 4:]
+        elif i == 5:
+            expected_al5 = bytearray(c_data)
+            bb5, def5 = segs_bb_list[5][1], segs_def_list[5][1]
+            touched5 = set()
+            for j in range(len(bb5)):
+                if def5[j] != bb5[j]:
+                    expected_al5[j] = def5[j]
+                    touched5.add(j)
+            for woff in sorted({j & ~3 for j in touched5}):
+                if woff + 4 <= len(bb5):
+                    v = struct.unpack_from('<I', expected_al5, woff)[0]
+                    a = v & ~1
+                    if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
+                        struct.pack_into('<I', expected_al5, woff, remap_def_move_addr(a) | (v & 1))
+            for hoff in sorted({j & ~1 for j in touched5}):
+                if hoff + 4 <= len(bb5):
+                    h1, h2 = struct.unpack_from('<HH', def5, hoff)
+                    if (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800:
+                        old_t = decode_thumb_bl(addr + hoff, bytes(def5[hoff:hoff + 4]))
+                        if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
+                            expected_al5[hoff:hoff + 4] = encode_thumb_bl(addr + hoff, remap_def_move_addr(old_t))
+            assert data == expected_al5, 'Autoload segment 5 (ITCM) mismatch!'
         else:
             assert data == c_data, f'Autoload segment {i} ({addr:#x}) mismatch!'
 
     with open('build/payload.bin', 'rb') as f:
         payload_bin = f.read()
     expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs()
+    expected_def_al9 = build_definitive_moves_al9(segs_def_list)
 
     al4_addr, al4_data, _, _ = segs_enh_list[4]
     al6_addr, al6_data, _, _ = segs_enh_list[6]
     al7_addr, al7_data, _, al7_bss = segs_enh_list[7]
     al8_addr, al8_data, _, al8_bss = segs_enh_list[8]
+    al9_addr, al9_data, _, al9_bss = segs_enh_list[9]
 
     assert al4_addr + len(al4_data) == 0x02220B48 and al4_addr + len(al4_data) <= al8_addr
     assert al6_addr == COL_AL6_ADDR and len(al6_data) == COL_AL6_SIZE
     assert al7_addr == PAYLOAD_ADDR and al7_addr + len(al7_data) == OW_NEW_BSS_BASE and al7_bss == OW_BSS_SIZE
     assert al8_addr == OW_NEW_AL6_BASE and al8_addr + len(al8_data) <= 0x02221C80 and al8_bss == 0
+    assert al9_addr == DEF_MOVES_BASE and al9_addr + len(al9_data) == DEF_MOVES_END and al9_bss == 0
     assert bytes(al7_data[:len(payload_bin)]) == payload_bin
     al7_ow_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR
     assert bytes(al7_data[al7_ow_off : al7_ow_off + len(expected_ow_al7)]) == expected_ow_al7
     assert bytes(al8_data[:len(expected_ow_al6)]) == expected_ow_al6
+    assert bytes(al9_data) == bytes(expected_def_al9)
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
-    assert new_arena >= OW_NEW_BSS_BASE + OW_BSS_SIZE
+    assert new_arena >= DEF_MOVES_END
     h1_sz = struct.unpack_from('<I', a9_enh, NDS_HEAP1_SIZE_ADDR - 0x2004000)[0]
     assert h1_sz == NDS_HEAP1_NEW_SIZE
     assert new_arena + 0x6000 + h1_sz <= 0x023DE000
-    print(f'[PASS] ARM9 autoload simulation: AL[0..6] exact Collection+OST (+OW BL in AL[4]), AL[7] payload+OW_AL7+OW_BSS @ {PAYLOAD_ADDR:#x}, AL[8] OW_AL6 @ {OW_NEW_AL6_BASE:#x}, ArenaLo={new_arena:#x}, Heap1={h1_sz:#x}')
+    print(f'[PASS] ARM9 autoload simulation: 10 segments verified (AL[9] Def moves @ {DEF_MOVES_BASE:#x}..{DEF_MOVES_END:#x}, ArenaLo={new_arena:#x}, Heap1={h1_sz:#x})')
 
     # 3. Verify ALL hooks across OV 36, 166, 167, 170, 287 and confirm all other 339 overlays match Collection r26 untouched
     tbl_enh = r_enh.arm9OverlayTable
     tbl_col = r_col.arm9OverlayTable
     tbl_bb  = r_bb.arm9OverlayTable
+    tbl_def = r_def.arm9OverlayTable
     assert len(tbl_enh) == len(tbl_col) == len(tbl_bb)
 
     bl_map = {}
@@ -151,6 +199,25 @@ def main():
                 for j in range(len(d_bb36)):
                     if d_ost36[j] != d_bb36[j]:
                         d_col[j] = d_ost36[j]
+            if oid == 167:
+                _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
+                _, _, _, _, _, _, fid_d, cf_d = struct.unpack_from('<8I', tbl_def, off)
+                d_bb167 = blz_decompress(bytes(r_bb.files[fid_b])) if ((cf_b >> 24) & 1) else bytes(r_bb.files[fid_b])
+                d_def167 = blz_decompress(bytes(r_def.files[fid_d])) if ((cf_d >> 24) & 1) else bytes(r_def.files[fid_d])
+                touched_hw = set()
+                for j in range(len(d_bb167)):
+                    if d_def167[j] != d_bb167[j]:
+                        d_col[j] = d_def167[j]
+                        touched_hw.add(j & ~1)
+                        if j >= 2:
+                            touched_hw.add((j - 2) & ~1)
+                for hoff in sorted(touched_hw):
+                    if hoff + 4 <= len(d_bb167) and d_def167[hoff:hoff + 4] != d_bb167[hoff:hoff + 4]:
+                        h1, h2 = struct.unpack_from('<HH', d_def167, hoff)
+                        if (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800:
+                            old_t = decode_thumb_bl(ram + hoff, d_def167[hoff:hoff + 4])
+                            if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
+                                d_col[hoff:hoff + 4] = encode_thumb_bl(ram + hoff, remap_def_move_addr(old_t))
             assert len(d_enh) == len(d_col) == rsz
             patched_offsets = set()
             for addr, tgt, sn in bl_map.get(oid, []):
@@ -173,7 +240,7 @@ def main():
             for idx in range(rsz):
                 if idx not in patched_offsets:
                     assert d_enh[idx] == d_col[idx], f'Unintended byte diff in OV {oid} at {ram+idx:#x}!'
-    print('[PASS] All 12 BL hooks + 5 Entry hooks + 9 OV170 opcode hooks + OV166 Heap 0x52 + OST OV36 + Collection r26 overlays verified; 0 unintended diffs across all 344 overlays')
+    print('[PASS] All 12 BL hooks + 5 Entry hooks + 9 OV170 opcode hooks + OV166 Heap 0x52 + OST OV36 + Definitive OV167 moves + Collection r26 overlays verified; 0 unintended diffs across all 344 overlays')
 
     # 4. Verify Battle AI scripts (a/1/6/9)
     n169_enh = ndspy.narc.NARC(r_enh.files[r_enh.filenames.idOf('a/1/6/9')])
@@ -230,13 +297,53 @@ def main():
 
     f_enh = list_files(r_enh.filenames)
     f_col = list_files(r_col.filenames)
+    f_def = list_files(r_def.filenames)
     f_bb = list_files(r_bb.filenames)
-    assert set(f_enh.keys()) == set(f_col.keys()) == set(f_bb.keys())
+    assert set(f_enh.keys()) == set(f_col.keys()) == set(f_bb.keys()) == set(f_def.keys())
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
-    assert changed_vs_col == ['a/0/0/2', 'a/0/1/1', 'a/1/5/1', 'a/1/6/9', 'a/2/4/7', 'swan_sound_data.sdat'], f'Unexpected changed files vs Collection: {changed_vs_col}'
+    expected_changed = [
+        'a/0/0/2', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
+        'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/6/9', 'a/2/4/7',
+        'a/2/8/2', 'a/2/8/3', 'swan_sound_data.sdat',
+    ]
+    assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
+
+    # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
+    n002_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/2']])
+    n002_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/2']])
+    n002_def = ndspy.narc.NARC(r_def.files[f_def['a/0/0/2']])
+    n002_cw  = ndspy.narc.NARC(r_cw.files[r_cw.filenames.idOf('a/0/0/2')])
+    for idx in range(len(n002_enh.files)):
+        if idx == 2:
+            assert bytes(n002_enh.files[idx]) == bytes(n002_cw.files[idx])
+        elif idx in DEF_002_MOVE_INDICES:
+            assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
+        else:
+            assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
+
+    for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
+        assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_def.files[f_def[fn]]), f'Definitive {fn} mismatch!'
+    for fn in ('a/0/9/1', 'a/0/9/2'):
+        assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_bb.files[f_bb[fn]]), f'Clean BB2 {fn} restore mismatch!'
+
+    n024_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/4']])
+    n024_col = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
+    n024_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/4']])
+    for idx in range(len(n024_enh.files)):
+        expected_entry = n024_def.files[idx] if idx in DEF_024_TM_INDICES else n024_col.files[idx]
+        assert bytes(n024_enh.files[idx]) == bytes(expected_entry), f'a/0/2/4[{idx}] mismatch!'
+
+    for fn, target_idx in (('a/0/2/5', 1535), ('a/0/6/5', 844), ('a/2/8/2', 24), ('a/2/8/3', 0)):
+        ne = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
+        nc = ndspy.narc.NARC(r_col.files[f_col[fn]])
+        nd = ndspy.narc.NARC(r_def.files[f_def[fn]])
+        for idx in range(len(ne.files)):
+            expected_entry = nd.files[idx] if idx == target_idx else nc.files[idx]
+            assert bytes(ne.files[idx]) == bytes(expected_entry), f'{fn}[{idx}] mismatch!'
+
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_c['compactHash']
-    print(f'[PASS] NitroFS integrity: ONLY {changed_vs_col} modified on top of Collection r26 (OST PWT + SDAT SHA-256 verified); all {len(f_enh) - 6} Collection files 100% intact!')
+    print(f'[PASS] NitroFS integrity: ONLY {len(changed_vs_col)} expected files modified (Definitive moves/TMs, 3D BGs, AI, OST verified; 0 non-move Definitive leaks; all {len(f_enh) - len(changed_vs_col)} other Collection files 100% intact!)')
     print('\nALL VERIFICATION CHECKS PASSED!')
 
 
