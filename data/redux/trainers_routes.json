@@ -160,9 +160,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -800,10 +800,10 @@
           "level": 74,
           "ability": "Technician",
           "moves": [
-            "Double Hit",
+            "Faint Attack",
             "Dual Wingbeat",
-            "Drill Run",
-            "Faint Attack"
+            "Double Hit",
+            "Thief"
           ],
           "item": "Sitrus Berry"
         }
@@ -826,9 +826,9 @@
           "ability": "Shield Dust",
           "moves": [
             "Bug Buzz",
-            "Sludge Bomb",
+            "Psychic",
             "Energy Ball",
-            "Psychic"
+            "Sludge Bomb"
           ],
           "item": ""
         },
@@ -850,9 +850,9 @@
           "ability": "Shield Dust",
           "moves": [
             "Bug Buzz",
-            "Sludge Bomb",
+            "Psychic",
             "Energy Ball",
-            "Psychic"
+            "Sludge Bomb"
           ],
           "item": "Expert Belt"
         }
@@ -1319,9 +1319,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -1424,10 +1424,10 @@
           "level": 51,
           "ability": "Intimidate",
           "moves": [
-            "Take Down",
-            "Brave Bird",
             "Close Combat",
-            "Aerial Ace"
+            "Brave Bird",
+            "Take Down",
+            "Retaliate"
           ],
           "item": ""
         },
@@ -1461,8 +1461,8 @@
           "ability": "Transistor",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": "Leftovers"
@@ -1560,9 +1560,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": ""
         },
@@ -1596,9 +1596,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": ""
         },
@@ -1706,9 +1706,9 @@
           "ability": "Unburden",
           "moves": [
             "Dark Pulse",
-            "Mystical Fire",
             "Psychic",
-            "Shadow Ball"
+            "Shadow Ball",
+            "Mystical Fire"
           ],
           "item": ""
         },
@@ -1818,7 +1818,7 @@
           "ability": "Intimidate",
           "moves": [
             "Gunk Shot",
-            "Dragon Tail",
+            "Crunch",
             "Earthquake",
             "Poison Fang"
           ],
@@ -1842,7 +1842,7 @@
           "ability": "Water Absorb",
           "moves": [
             "Aqua Tail",
-            "Ice Beam",
+            "Outrage",
             "Boomburst",
             "Surf"
           ],
@@ -2486,9 +2486,9 @@
           "ability": "Rock Head",
           "moves": [
             "Earthquake",
+            "Poltergeist",
             "Double-Edge",
-            "Head Smash",
-            "Thrash"
+            "Head Smash"
           ],
           "item": "Thick Club"
         }
@@ -2729,10 +2729,10 @@
           "level": 76,
           "ability": "Reckless",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Aerial Ace"
+            "Brave Bird",
+            "Double-Edge",
+            "Dual Wingbeat"
           ],
           "item": "Choice Band"
         },
@@ -2778,8 +2778,8 @@
           "ability": "Transistor",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": "Life Orb"
@@ -2915,7 +2915,7 @@
             "Double Hit",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Ice Punch"
           ],
           "item": ""
         },
@@ -2976,7 +2976,7 @@
             "Double-Edge",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Ice Punch"
           ],
           "item": "Life Orb"
         },
@@ -3243,9 +3243,9 @@
           "ability": "Unaware",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": "Leftovers"
         },
@@ -3437,9 +3437,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         }
@@ -4368,8 +4368,8 @@
           "ability": "Sap Sipper",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Superpower",
+            "Headlong Rush",
             "Outrage"
           ],
           "item": "Choice Band"
@@ -4393,9 +4393,9 @@
           "ability": "Levitate",
           "moves": [
             "Ominous Wind",
+            "Moonblast",
             "Dark Pulse",
-            "Power Gem",
-            "Hyper Voice"
+            "Power Gem"
           ],
           "item": ""
         },
@@ -4417,7 +4417,7 @@
           "ability": "Pixilate",
           "moves": [
             "Hyper Voice",
-            "Play Rough",
+            "Moonblast",
             "Wild Charge",
             "Fake Out"
           ],
@@ -5370,9 +5370,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": "Sitrus Berry"
         }
@@ -5579,9 +5579,9 @@
           "ability": "Sharpness",
           "moves": [
             "X-Scissor",
-            "Double Hit",
             "Sacred Sword",
-            "Night Slash"
+            "Night Slash",
+            "Lunge"
           ],
           "item": ""
         },
@@ -5628,9 +5628,9 @@
           "ability": "Flower Gift",
           "moves": [
             "Petal Dance",
+            "Flamethrower",
             "Double-Edge",
-            "Dazzling Gleam",
-            "Bullet Seed"
+            "Dazzling Gleam"
           ],
           "item": ""
         },
@@ -5652,9 +5652,9 @@
           "ability": "Flower Gift",
           "moves": [
             "Petal Dance",
+            "Flamethrower",
             "Double-Edge",
-            "Dazzling Gleam",
-            "Bullet Seed"
+            "Dazzling Gleam"
           ],
           "item": "Leftovers"
         }
@@ -5677,9 +5677,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -5689,9 +5689,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": "Lum Berry"
         }
@@ -6023,8 +6023,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": "Expert Belt"
@@ -6295,7 +6295,7 @@
           "ability": "Pixilate",
           "moves": [
             "Double-Edge",
-            "Play Rough",
+            "Moonblast",
             "Wild Charge",
             "Fake Out"
           ],
@@ -6307,9 +6307,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": "Leftovers"
         }
@@ -6344,9 +6344,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": "Expert Belt"
         },
@@ -6368,9 +6368,9 @@
           "ability": "Levitate",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": "Life Orb"
         },
@@ -7396,9 +7396,9 @@
           "ability": "No Guard",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Iron Tail"
+            "Iron Tail",
+            "Retaliate"
           ],
           "item": "Life Orb"
         },
@@ -7541,10 +7541,10 @@
           "level": 87,
           "ability": "Reckless",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Aerial Ace"
+            "Brave Bird",
+            "Double-Edge",
+            "Dual Wingbeat"
           ],
           "item": "Choice Band"
         },
@@ -7554,9 +7554,9 @@
           "ability": "Levitate",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": "Sitrus Berry"
         }
@@ -7579,9 +7579,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": "Focus Sash"
         },
@@ -7701,9 +7701,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         },
@@ -8018,9 +8018,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Head Smash",
+            "Outrage",
             "Superpower",
-            "Thrash",
-            "Double-Edge"
+            "Thrash"
           ],
           "item": "Choice Scarf"
         },
@@ -8067,9 +8067,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": "Choice Specs"
         },
@@ -8286,9 +8286,9 @@
           "ability": "Tough Claws",
           "moves": [
             "Overheat",
-            "Air Slash",
-            "Dragon Pulse",
-            "Fire Lash"
+            "Draco Meteor",
+            "Focus Blast",
+            "Fire Punch"
           ],
           "item": "Charizardite Y"
         }
@@ -8506,9 +8506,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Scale Shot"
+            "Close Combat"
           ],
           "item": "Lum Berry"
         },
@@ -8578,9 +8578,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge",
+            "Incinerate",
             "Assurance",
-            "Tackle",
-            "Clear Smog"
+            "Tackle"
           ]
         },
         {
@@ -8636,8 +8636,8 @@
           "ability": "Iron Fist",
           "moves": [
             "Shock Wave",
+            "Mach Punch",
             "Swift",
-            "Low Kick",
             "ThunderShock"
           ]
         }
@@ -8764,9 +8764,9 @@
           "ability": "Levitate",
           "moves": [
             "Spark",
-            "Giga Drain",
-            "Tackle",
-            "Charge Beam"
+            "Water Pulse",
+            "Thunder Wave",
+            "Giga Drain"
           ]
         },
         {
@@ -9286,9 +9286,9 @@
           "ability": "Chlorophyll",
           "moves": [
             "Giga Drain",
+            "Draining Kiss",
             "Round",
-            "Sleep Powder",
-            "Facade"
+            "Sleep Powder"
           ]
         },
         {
@@ -9485,9 +9485,9 @@
           "ability": "Triage",
           "moves": [
             "Mega Drain",
+            "Draining Kiss",
             "Magical Leaf",
-            "Absorb",
-            "Baby-Doll Eyes"
+            "Absorb"
           ]
         }
       ]
@@ -9736,9 +9736,9 @@
           "ability": "Rock Head",
           "moves": [
             "Bone Club",
+            "Shadow Bone",
             "Thrash",
-            "Fire Punch",
-            "ThunderPunch"
+            "Bulldoze"
           ]
         }
       ]
@@ -9759,10 +9759,10 @@
           "level": 36,
           "ability": "Intimidate",
           "moves": [
-            "Take Down",
-            "Dual Wingbeat",
             "Close Combat",
-            "Aerial Ace"
+            "Dual Wingbeat",
+            "Take Down",
+            "Retaliate"
           ],
           "item": ""
         },
@@ -9784,8 +9784,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
-            "Tri Attack",
             "Flash Cannon",
+            "Tri Attack",
             "Focus Blast"
           ],
           "item": "Sitrus Berry"
@@ -9821,9 +9821,9 @@
           "ability": "Rock Head",
           "moves": [
             "Earthquake",
+            "Shadow Bone",
             "Head Smash",
-            "Thrash",
-            "Outrage"
+            "Thrash"
           ],
           "item": "Sitrus Berry"
         }
@@ -9870,9 +9870,9 @@
           "ability": "Rock Head",
           "moves": [
             "Earthquake",
+            "Poltergeist",
             "Double-Edge",
-            "Head Smash",
-            "Thrash"
+            "Head Smash"
           ],
           "item": "Sitrus Berry"
         }
@@ -10145,9 +10145,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Bulldoze",
             "Aerial Ace",
-            "Rock Slide"
+            "Rock Slide",
+            "Bulldoze"
           ]
         },
         {
@@ -10241,9 +10241,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Earthquake",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": ""
         },
@@ -10314,9 +10314,9 @@
           "ability": "Sap Sipper",
           "moves": [
             "Head Charge",
-            "Earthquake",
             "Superpower",
-            "Outrage"
+            "Outrage",
+            "Rock Climb"
           ],
           "item": "Leftovers"
         }
@@ -10350,9 +10350,9 @@
           "ability": "Chlorophyll",
           "moves": [
             "Giga Drain",
+            "Dazzling Gleam",
             "Round",
-            "Sleep Powder",
-            "Facade"
+            "Sleep Powder"
           ]
         },
         {
@@ -10566,9 +10566,9 @@
           "ability": "Magic Bounce",
           "moves": [
             "Expanding Force",
+            "Flash Cannon",
             "Uproar",
-            "Signal Beam",
-            "Confusion"
+            "Signal Beam"
           ]
         },
         {
@@ -10577,9 +10577,9 @@
           "ability": "Flower Gift",
           "moves": [
             "Petal Dance",
+            "Flame Burst",
             "Dazzling Gleam",
-            "Round",
-            "Swords Dance"
+            "Bullet Seed"
           ]
         },
         {
@@ -10588,9 +10588,9 @@
           "ability": "Fluffy",
           "moves": [
             "Disarming Voice",
-            "DragonBreath",
             "Dual Wingbeat",
-            "Take Down"
+            "Take Down",
+            "Facade"
           ]
         }
       ]
@@ -10612,9 +10612,9 @@
           "ability": "Drought",
           "moves": [
             "Seed Bomb",
+            "Flame Burst",
             "Facade",
-            "Swords Dance",
-            "Grass Knot"
+            "Secret Power"
           ]
         },
         {
@@ -10623,8 +10623,8 @@
           "ability": "Well-Baked Body",
           "moves": [
             "Play Rough",
-            "Fire Fang",
             "Double-Edge",
+            "Fire Fang",
             "Facade"
           ]
         },
@@ -10875,9 +10875,9 @@
           "ability": "Analytic",
           "moves": [
             "Body Slam",
-            "ThunderPunch",
             "Seed Bomb",
-            "Fire Punch"
+            "Fire Punch",
+            "Ice Punch"
           ]
         }
       ]
@@ -10944,10 +10944,10 @@
           "level": 29,
           "ability": "Moxie",
           "moves": [
-            "Double Hit",
+            "Drill Run",
             "Drill Peck",
             "Jump Kick",
-            "Pluck"
+            "Double Hit"
           ]
         },
         {
@@ -10980,9 +10980,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Crunch",
-            "Rock Smash",
             "Psychic Fangs",
-            "Sucker Punch"
+            "Thunder Fang",
+            "Ice Fang"
           ]
         },
         {
@@ -11026,9 +11026,9 @@
           "ability": "Heavy Metal",
           "moves": [
             "Iron Head",
-            "Rock Slide",
             "Body Slam",
-            "Shadow Claw"
+            "Shadow Claw",
+            "Take Down"
           ]
         },
         {
@@ -11061,9 +11061,9 @@
           "ability": "Download",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Signal Beam",
-            "Expanding Force",
-            "Charge Beam"
+            "Expanding Force"
           ]
         },
         {
@@ -11107,7 +11107,7 @@
           "ability": "Unburden",
           "moves": [
             "Bug Buzz",
-            "Pursuit",
+            "Dark Pulse",
             "Body Slam",
             "Giga Drain"
           ]
@@ -11188,7 +11188,7 @@
           "ability": "Unburden",
           "moves": [
             "Bug Buzz",
-            "Pursuit",
+            "Dark Pulse",
             "Body Slam",
             "Giga Drain"
           ]
@@ -11559,9 +11559,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Poison Fang",
-            "Dragon Tail",
+            "Crunch",
             "Jaw Lock",
-            "Crunch"
+            "Sucker Punch"
           ]
         },
         {
@@ -11716,7 +11716,7 @@
           "ability": "Pixilate",
           "moves": [
             "Double-Edge",
-            "Play Rough",
+            "Moonblast",
             "Wild Charge",
             "Fake Out"
           ],
@@ -11767,7 +11767,7 @@
             "Double-Edge",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Fire Punch"
           ],
           "item": "Leftovers"
         }
@@ -12399,9 +12399,9 @@
           "ability": "Lightningrod",
           "moves": [
             "Thunderbolt",
+            "Flamethrower",
             "Uproar",
-            "Signal Beam",
-            "Swift"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -12411,9 +12411,9 @@
           "ability": "Volt Absorb",
           "moves": [
             "Thunderbolt",
+            "Ice Beam",
             "Uproar",
-            "Signal Beam",
-            "Swift"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -12600,7 +12600,7 @@
           "ability": "Levitate",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -12624,10 +12624,10 @@
           "level": 47,
           "ability": "Flash Fire",
           "moves": [
-            "Stone Edge",
+            "Flash Cannon",
             "Overheat",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -12743,9 +12743,9 @@
           "ability": "Sharpness",
           "moves": [
             "Leaf Blade",
+            "Brick Break",
             "Slash",
-            "Signal Beam",
-            "Facade"
+            "Giga Drain"
           ]
         },
         {
@@ -12953,7 +12953,7 @@
             "Play Rough",
             "Flare Blitz",
             "Double-Edge",
-            "Fire Fang"
+            "Body Press"
           ]
         },
         {
@@ -13180,9 +13180,9 @@
           "ability": "Sap Sipper",
           "moves": [
             "Head Charge",
-            "Earthquake",
             "Superpower",
-            "Outrage"
+            "Outrage",
+            "Rock Climb"
           ],
           "item": ""
         },
@@ -13593,9 +13593,9 @@
           "ability": "Rock Head",
           "moves": [
             "Bone Club",
+            "Shadow Bone",
             "Thrash",
-            "Fire Punch",
-            "ThunderPunch"
+            "Bulldoze"
           ]
         },
         {
@@ -13833,9 +13833,9 @@
           "ability": "Unburden",
           "moves": [
             "Dark Pulse",
-            "Mystical Fire",
             "Psychic",
-            "Shadow Ball"
+            "Shadow Ball",
+            "Mystical Fire"
           ],
           "item": ""
         },
@@ -13922,7 +13922,7 @@
             "Play Rough",
             "Flare Blitz",
             "Double-Edge",
-            "Fire Fang"
+            "Body Slam"
           ],
           "item": ""
         },
@@ -13981,7 +13981,7 @@
           "ability": "Levitate",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -14032,7 +14032,7 @@
             "Play Rough",
             "Flare Blitz",
             "Double-Edge",
-            "Fire Fang"
+            "Body Press"
           ],
           "item": ""
         },
@@ -14930,7 +14930,7 @@
           "ability": "Intimidate",
           "moves": [
             "Flare Blitz",
-            "Drain Punch",
+            "StompingTantrum",
             "ThunderPunch",
             "Body Slam"
           ]
@@ -14976,7 +14976,7 @@
           "ability": "Regenerator",
           "moves": [
             "Razor Shell",
-            "Sacred Sword",
+            "Aura Sphere",
             "Night Slash",
             "Air Slash"
           ]
@@ -15068,9 +15068,9 @@
           "ability": "Rock Head",
           "moves": [
             "Flare Blitz",
-            "Drain Punch",
+            "StompingTantrum",
             "Take Down",
-            "Arm Thrust"
+            "Flame Charge"
           ]
         }
       ]
@@ -15275,9 +15275,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": "Sitrus Berry"
         }
@@ -15520,9 +15520,9 @@
           "ability": "No Guard",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Iron Tail"
+            "Iron Tail",
+            "Retaliate"
           ],
           "item": "Sitrus Berry"
         }
@@ -15909,10 +15909,10 @@
           "level": 72,
           "ability": "Sniper",
           "moves": [
-            "Double Hit",
+            "Night Slash",
             "Brave Bird",
-            "Drill Run",
-            "Quick Attack"
+            "Double Hit",
+            "Faint Attack"
           ],
           "item": ""
         },
@@ -15921,10 +15921,10 @@
           "level": 72,
           "ability": "Reckless",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Aerial Ace"
+            "Brave Bird",
+            "Double-Edge",
+            "Dual Wingbeat"
           ],
           "item": "Expert Belt"
         }
@@ -16020,9 +16020,9 @@
           "ability": "Cloud Nine",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": "Lum Berry"
         }
@@ -16374,10 +16374,10 @@
           "level": 75,
           "ability": "Intimidate",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Take Down"
+            "Brave Bird",
+            "Double-Edge",
+            "Brick Break"
           ],
           "item": ""
         },
@@ -16583,9 +16583,9 @@
           "ability": "Rock Head",
           "moves": [
             "Head Smash",
+            "Outrage",
             "Double-Edge",
-            "Superpower",
-            "Thrash"
+            "Dragon Claw"
           ],
           "item": ""
         },
@@ -17582,10 +17582,10 @@
           "level": 80,
           "ability": "Reckless",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Aerial Ace"
+            "Brave Bird",
+            "Double-Edge",
+            "Dual Wingbeat"
           ],
           "item": ""
         },
@@ -17631,9 +17631,9 @@
           "ability": "Swift Swim",
           "moves": [
             "Liquidation",
-            "Head Smash",
             "Superpower",
-            "Aqua Fang"
+            "Head Smash",
+            "Earthquake"
           ],
           "item": "Expert Belt"
         }
@@ -17948,9 +17948,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": "Leftovers"
         }
@@ -18022,9 +18022,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": "Sitrus Berry"
         }
@@ -18096,9 +18096,9 @@
           "ability": "Tinted Lens",
           "moves": [
             "Bug Buzz",
-            "Sludge Bomb",
+            "Psychic",
             "Energy Ball",
-            "Psychic"
+            "Sludge Bomb"
           ],
           "item": ""
         },
@@ -18219,9 +18219,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -18477,9 +18477,9 @@
           "ability": "Cloud Nine",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": ""
         },
@@ -18587,9 +18587,9 @@
           "ability": "No Guard",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Iron Tail"
+            "Iron Tail",
+            "Retaliate"
           ],
           "item": "Expert Belt"
         }
@@ -18661,9 +18661,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": "Lum Berry"
         }
@@ -18735,9 +18735,9 @@
           "ability": "Shield Dust",
           "moves": [
             "Bug Buzz",
-            "Sludge Bomb",
+            "Psychic",
             "Energy Ball",
-            "Psychic"
+            "Sludge Bomb"
           ],
           "item": ""
         },
@@ -18882,9 +18882,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": "Sitrus Berry"
         }
@@ -19128,9 +19128,9 @@
           "ability": "Unaware",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": ""
         },
@@ -19275,7 +19275,7 @@
             "Double Hit",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Ice Punch"
           ],
           "item": "Focus Sash"
         },
@@ -19297,9 +19297,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         },
@@ -19394,9 +19394,9 @@
           "ability": "Refrigerate",
           "moves": [
             "Aqua Tail",
-            "Ice Beam",
+            "Outrage",
             "Hyper Voice",
-            "Blizzard"
+            "Body Slam"
           ],
           "item": "Leftovers"
         },
@@ -20033,7 +20033,7 @@
           "ability": "Sturdy",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -20069,10 +20069,10 @@
           "level": 61,
           "ability": "Steam Engine",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -20094,8 +20094,8 @@
           "ability": "Rock Head",
           "moves": [
             "Steel Roller",
-            "Head Smash",
             "Double-Edge",
+            "Head Smash",
             "Iron Head"
           ],
           "item": "Sitrus Berry"
@@ -20878,9 +20878,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -20902,9 +20902,9 @@
           "ability": "Levitate",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": ""
         },
@@ -21086,9 +21086,9 @@
           "ability": "Guts",
           "moves": [
             "Thrash",
-            "Superpower",
             "Earthquake",
-            "Hammer Arm"
+            "Superpower",
+            "Slash"
           ],
           "item": ""
         },
@@ -21098,9 +21098,9 @@
           "ability": "No Guard",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Iron Tail"
+            "Iron Tail",
+            "Retaliate"
           ],
           "item": ""
         },
@@ -21157,9 +21157,9 @@
           "ability": "Download",
           "moves": [
             "Swift",
+            "Discharge",
             "Psybeam",
-            "Agility",
-            "Recover"
+            "Tackle"
           ]
         }
       ]
@@ -21284,9 +21284,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         },
@@ -21638,9 +21638,9 @@
           "ability": "Levitate",
           "moves": [
             "Power Gem",
-            "Expanding Force",
+            "Moonblast",
             "Signal Beam",
-            "Moonblast"
+            "Disarming Voice"
           ]
         },
         {
@@ -21823,9 +21823,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": ""
         },
@@ -21860,9 +21860,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": ""
         },
@@ -22130,8 +22130,8 @@
           "ability": "Sturdy",
           "moves": [
             "Stone Edge",
-            "Wood Hammer",
             "Double-Edge",
+            "Wood Hammer",
             "Rock Slide"
           ],
           "item": ""
@@ -22595,7 +22595,7 @@
           "ability": "Levitate",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -22606,10 +22606,10 @@
           "level": 71,
           "ability": "Steam Engine",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": "Leftovers"
         }
@@ -22693,9 +22693,9 @@
           "ability": "Heavy Metal",
           "moves": [
             "Steel Roller",
-            "Head Smash",
             "Superpower",
-            "Double-Edge"
+            "Double-Edge",
+            "Outrage"
           ],
           "item": ""
         },
@@ -22705,9 +22705,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Head Smash",
+            "Outrage",
             "Superpower",
-            "Thrash",
-            "Double-Edge"
+            "Thrash"
           ],
           "item": ""
         },
@@ -23008,8 +23008,8 @@
           "ability": "Rock Head",
           "moves": [
             "Steel Roller",
-            "Head Smash",
             "Double-Edge",
+            "Head Smash",
             "Iron Head"
           ],
           "item": ""
@@ -23020,7 +23020,7 @@
           "ability": "Levitate",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -23045,9 +23045,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Razor Shell",
-            "Stone Edge",
             "Jaw Lock",
-            "Superpower"
+            "Crunch",
+            "Brick Break"
           ],
           "item": ""
         },
@@ -23105,9 +23105,9 @@
           "ability": "Analytic",
           "moves": [
             "Expanding Force",
-            "Charge Beam",
             "Signal Beam",
-            "Confusion"
+            "Charge Beam",
+            "Shadow Ball"
           ]
         },
         {
@@ -23790,8 +23790,8 @@
           "ability": "Psychic Surge",
           "moves": [
             "Future Sight",
-            "Energy Ball",
             "Moonblast",
+            "Energy Ball",
             "Signal Beam"
           ],
           "item": "Sitrus Berry"
@@ -23839,9 +23839,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Psychic",
-            "Thunderbolt",
             "Energy Ball",
-            "Dark Pulse"
+            "Dark Pulse",
+            "Flash Cannon"
           ],
           "item": ""
         },
@@ -23900,9 +23900,9 @@
           "ability": "Mummy",
           "moves": [
             "Ominous Wind",
+            "Flash Cannon",
             "Energy Ball",
-            "Dark Pulse",
-            "Psychic"
+            "Dark Pulse"
           ],
           "item": "Sitrus Berry"
         }
@@ -24035,9 +24035,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Poison Fang",
-            "Dragon Tail",
+            "Crunch",
             "Jaw Lock",
-            "Crunch"
+            "Sucker Punch"
           ],
           "item": ""
         },
@@ -24157,7 +24157,7 @@
           "ability": "Sturdy",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -24242,10 +24242,10 @@
           "level": 22,
           "ability": "Magic Guard",
           "moves": [
-            "Uproar",
-            "Air Slash",
             "Zen Headbutt",
-            "Extrasensory"
+            "Air Slash",
+            "Uproar",
+            "Confusion"
           ]
         },
         {
@@ -24348,7 +24348,7 @@
             "Double Hit",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Fire Punch"
           ]
         },
         {
@@ -24357,9 +24357,9 @@
           "ability": "No Guard",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Iron Tail"
+            "Iron Tail",
+            "Retaliate"
           ]
         }
       ]
@@ -24484,9 +24484,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge",
+            "Flame Burst",
             "Assurance",
-            "Tackle",
-            "Clear Smog"
+            "Tackle"
           ]
         },
         {
@@ -24603,9 +24603,9 @@
           "ability": "Mummy",
           "moves": [
             "Ominous Wind",
+            "Flash Cannon",
             "Energy Ball",
-            "Dark Pulse",
-            "Psychic"
+            "Dark Pulse"
           ],
           "item": "Sitrus Berry"
         }
@@ -25227,9 +25227,9 @@
           "ability": "Unburden",
           "moves": [
             "Dark Pulse",
-            "Mystical Fire",
             "Psychic",
-            "Shadow Ball"
+            "Shadow Ball",
+            "Mystical Fire"
           ],
           "item": ""
         },
@@ -25239,9 +25239,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": ""
         },
@@ -25373,9 +25373,9 @@
           "ability": "Cloud Nine",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": "Leftovers"
         },
@@ -25601,8 +25601,8 @@
           "ability": "Magic Bounce",
           "moves": [
             "Future Sight",
-            "Energy Ball",
             "Moonblast",
+            "Energy Ball",
             "Signal Beam"
           ],
           "item": "Lum Berry"
@@ -25699,9 +25699,9 @@
           "ability": "Mummy",
           "moves": [
             "Ominous Wind",
+            "Flash Cannon",
             "Energy Ball",
-            "Dark Pulse",
-            "Psychic"
+            "Dark Pulse"
           ],
           "item": ""
         },
@@ -26212,9 +26212,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Earthquake"
+            "FirstImpression"
           ],
           "item": "Leftovers"
         }
@@ -26298,9 +26298,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": ""
         },
@@ -26337,7 +26337,7 @@
             "Double-Edge",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Ice Punch"
           ],
           "item": ""
         },
@@ -26494,9 +26494,9 @@
           "ability": "Rivalry",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Scale Shot"
+            "FirstImpression"
           ],
           "item": "Life Orb"
         },
@@ -26866,10 +26866,10 @@
           "level": 22,
           "ability": "Sniper",
           "moves": [
-            "Quick Attack",
-            "Aerial Ace",
             "Assurance",
-            "Pursuit"
+            "Aerial Ace",
+            "Quick Attack",
+            "Fury Attack"
           ]
         }
       ]
@@ -27071,9 +27071,9 @@
           "ability": "Magic Bounce",
           "moves": [
             "Confusion",
+            "Flash Cannon",
             "Uproar",
-            "Astonish",
-            "Wrap"
+            "Mirror Shot"
           ]
         },
         {
@@ -27209,7 +27209,9 @@
           "level": 21,
           "ability": "Marvel Scale",
           "moves": [
-            "Tackle"
+            "Draining Kiss",
+            "Tackle",
+            "Disarming Voice"
           ]
         },
         {
@@ -27310,9 +27312,9 @@
           "ability": "Motor Drive",
           "moves": [
             "Shock Wave",
+            "Brick Break",
             "Swift",
-            "Low Kick",
-            "Electro Ball"
+            "Mach Punch"
           ]
         }
       ]
@@ -27383,9 +27385,9 @@
           "ability": "Shield Dust",
           "moves": [
             "Bug Buzz",
-            "Sludge Bomb",
+            "Psychic",
             "Energy Ball",
-            "Psychic"
+            "Sludge Bomb"
           ],
           "item": ""
         },
@@ -27395,7 +27397,7 @@
           "ability": "Speed Boost",
           "moves": [
             "Bug Buzz",
-            "Air Slash",
+            "Draco Meteor",
             "Psychic",
             "Uproar"
           ],
@@ -27848,8 +27850,8 @@
           "ability": "Sturdy",
           "moves": [
             "Head Smash",
-            "Wood Hammer",
             "Double-Edge",
+            "Wood Hammer",
             "Rock Slide"
           ],
           "item": ""
@@ -28055,10 +28057,10 @@
           "level": 70,
           "ability": "Moxie",
           "moves": [
-            "Thrash",
+            "Earthquake",
             "Brave Bird",
-            "Jump Kick",
-            "Pluck"
+            "Thrash",
+            "Double-Edge"
           ],
           "item": ""
         },
@@ -28067,10 +28069,10 @@
           "level": 70,
           "ability": "Sniper",
           "moves": [
-            "Double Hit",
+            "Night Slash",
             "Brave Bird",
-            "Drill Run",
-            "Quick Attack"
+            "Double Hit",
+            "Faint Attack"
           ],
           "item": "Leftovers"
         }
@@ -28179,9 +28181,9 @@
           "ability": "Dry Skin",
           "moves": [
             "X-Scissor",
+            "Poltergeist",
             "Sappy Seed",
-            "Crabhammer",
-            "Cross Poison"
+            "Crabhammer"
           ],
           "item": ""
         },
@@ -28265,9 +28267,9 @@
           "ability": "Lightningrod",
           "moves": [
             "Thunderbolt",
+            "Flamethrower",
             "Uproar",
-            "Signal Beam",
-            "Swift"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -28277,9 +28279,9 @@
           "ability": "Volt Absorb",
           "moves": [
             "Thunderbolt",
+            "Ice Beam",
             "Uproar",
-            "Signal Beam",
-            "Swift"
+            "Signal Beam"
           ],
           "item": "Lum Berry"
         }
@@ -28582,10 +28584,10 @@
           "level": 71,
           "ability": "Flash Fire",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": "Sitrus Berry"
         }
@@ -28681,7 +28683,7 @@
           "ability": "Levitate",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -28953,9 +28955,9 @@
           "ability": "Water Absorb",
           "moves": [
             "Giga Drain",
+            "Faint Attack",
             "ThunderPunch",
-            "Drain Punch",
-            "Brick Break"
+            "Drain Punch"
           ]
         },
         {
@@ -29170,9 +29172,9 @@
           "ability": "Magic Bounce",
           "moves": [
             "Future Sight",
+            "Dazzling Gleam",
             "Signal Beam",
-            "Charge Beam",
-            "Dazzling Gleam"
+            "Disarming Voice"
           ]
         }
       ]
@@ -29206,8 +29208,8 @@
           "ability": "Competitive",
           "moves": [
             "Future Sight",
-            "Energy Ball",
             "Dark Pulse",
+            "Energy Ball",
             "Thunderbolt"
           ],
           "item": ""
@@ -29341,9 +29343,9 @@
           "ability": "Rock Head",
           "moves": [
             "Earthquake",
+            "Poltergeist",
             "Double-Edge",
-            "Head Smash",
-            "Thrash"
+            "Head Smash"
           ],
           "item": "Leftovers"
         }
@@ -29718,9 +29720,9 @@
           "ability": "Rivalry",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Aqua Tail"
+            "FirstImpression"
           ],
           "item": ""
         },
@@ -29767,9 +29769,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Aqua Tail"
+            "FirstImpression"
           ],
           "item": ""
         },
@@ -30223,8 +30225,8 @@
           "ability": "Sap Sipper",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Superpower",
+            "Headlong Rush",
             "Outrage"
           ],
           "item": "Choice Band"
@@ -30259,9 +30261,9 @@
           "ability": "Intimidate",
           "moves": [
             "Flare Blitz",
+            "Headlong Rush",
             "Superpower",
-            "Thrash",
-            "Brick Break"
+            "Thrash"
           ],
           "item": "Charcoal"
         }
@@ -30308,9 +30310,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         },
@@ -30393,8 +30395,8 @@
           "ability": "Sap Sipper",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Superpower",
+            "Headlong Rush",
             "Outrage"
           ],
           "item": "Choice Band"
@@ -30478,9 +30480,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         },
@@ -30514,9 +30516,9 @@
           "ability": "Rock Head",
           "moves": [
             "Flare Blitz",
-            "Superpower",
+            "Headlong Rush",
             "Head Smash",
-            "Jump Kick"
+            "Wild Charge"
           ],
           "item": "Charcoal"
         }
@@ -30563,8 +30565,8 @@
           "ability": "Sap Sipper",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Superpower",
+            "Headlong Rush",
             "Outrage"
           ],
           "item": "Choice Band"
@@ -30648,9 +30650,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": "Choice Band"
         },
@@ -30757,7 +30759,7 @@
           "ability": "Rock Head",
           "moves": [
             "Flare Blitz",
-            "Superpower",
+            "Headlong Rush",
             "Head Smash",
             "Wild Charge"
           ],
@@ -30953,9 +30955,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": "Leftovers"
         },
@@ -31038,9 +31040,9 @@
           "ability": "Magic Bounce",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": "Leftovers"
         },
@@ -31123,9 +31125,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": "Leftovers"
         },
@@ -31159,9 +31161,9 @@
           "ability": "Rock Head",
           "moves": [
             "Flare Blitz",
-            "Superpower",
+            "Headlong Rush",
             "Head Smash",
-            "Jump Kick"
+            "Wild Charge"
           ],
           "item": "Charcoal"
         }
@@ -31208,9 +31210,9 @@
           "ability": "Rivalry",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Earthquake"
+            "FirstImpression"
           ],
           "item": "Dragon Gem"
         },
@@ -31244,9 +31246,9 @@
           "ability": "Intimidate",
           "moves": [
             "Flare Blitz",
+            "Headlong Rush",
             "Superpower",
-            "Thrash",
-            "Brick Break"
+            "Thrash"
           ],
           "item": "Focus Sash"
         }
@@ -31293,9 +31295,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Earthquake"
+            "FirstImpression"
           ],
           "item": "Dragon Gem"
         },
@@ -31378,9 +31380,9 @@
           "ability": "Rivalry",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Earthquake"
+            "FirstImpression"
           ],
           "item": "Dragon Gem"
         },
@@ -31708,9 +31710,9 @@
           "ability": "Purifying Salt",
           "moves": [
             "Ominous Wind",
+            "Flash Cannon",
             "Energy Ball",
-            "Dark Pulse",
-            "Psychic"
+            "Dark Pulse"
           ],
           "item": "Lum Berry"
         }
@@ -31745,9 +31747,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -31844,8 +31846,8 @@
           "moves": [
             "ThunderPunch",
             "Hammer Arm",
-            "Ice Punch",
-            "Fire Punch"
+            "Fire Punch",
+            "Ice Punch"
           ],
           "item": ""
         },
@@ -32076,9 +32078,9 @@
           "ability": "Dry Skin",
           "moves": [
             "Leech Life",
+            "Shadow Claw",
             "Bullet Seed",
-            "Scratch",
-            "Bug Bite"
+            "Shadow Sneak"
           ]
         },
         {
@@ -32240,9 +32242,9 @@
           "ability": "Cloud Nine",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": ""
         },
@@ -32301,9 +32303,9 @@
           "ability": "Magic Bounce",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": "Leftovers"
         }
@@ -32436,9 +32438,9 @@
           "ability": "Download",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": ""
         },
@@ -32495,9 +32497,9 @@
           "ability": "Sharpness",
           "moves": [
             "Razor Leaf",
+            "Low Sweep",
             "Fury Cutter",
-            "Leafage",
-            "Growth"
+            "Leafage"
           ]
         }
       ]
@@ -32713,8 +32715,8 @@
           "ability": "Lightningrod",
           "moves": [
             "ThunderShock",
+            "Incinerate",
             "Quick Attack",
-            "Spark",
             "Nuzzle"
           ]
         },
@@ -32770,9 +32772,9 @@
           "ability": "No Guard",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Seed Bomb",
-            "Fire Punch"
+            "Fire Punch",
+            "Ice Punch"
           ]
         }
       ]
@@ -33173,8 +33175,8 @@
           "ability": "Rock Head",
           "moves": [
             "Steel Roller",
-            "Head Smash",
             "Double-Edge",
+            "Head Smash",
             "Iron Head"
           ],
           "item": "Rocky Helmet"
@@ -33849,9 +33851,9 @@
           "ability": "Tinted Lens",
           "moves": [
             "Bug Buzz",
+            "Air Slash",
             "Energy Ball",
-            "Psychic",
-            "Air Slash"
+            "Psychic"
           ],
           "item": ""
         },
@@ -33947,9 +33949,9 @@
           "ability": "Intimidate",
           "moves": [
             "Flare Blitz",
+            "Headlong Rush",
             "Superpower",
-            "Thrash",
-            "Brick Break"
+            "Thrash"
           ],
           "item": "Charcoal"
         }
@@ -34328,9 +34330,9 @@
           "ability": "Fur Coat",
           "moves": [
             "Hyper Voice",
+            "Dazzling Gleam",
             "Sucker Punch",
-            "Charge Beam",
-            "Shadow Ball"
+            "Charge Beam"
           ]
         },
         {
@@ -34420,9 +34422,9 @@
           "ability": "Download",
           "moves": [
             "Swift",
+            "Discharge",
             "Signal Beam",
-            "Expanding Force",
-            "Charge Beam"
+            "Expanding Force"
           ]
         },
         {
@@ -34466,7 +34468,7 @@
           "ability": "Slush Rush",
           "moves": [
             "Ice Punch",
-            "Rock Smash",
+            "Brick Break",
             "Night Slash",
             "Shadow Claw"
           ]
@@ -34745,7 +34747,7 @@
           "ability": "Speed Boost",
           "moves": [
             "Bug Buzz",
-            "Air Slash",
+            "Draco Meteor",
             "Psychic",
             "Uproar"
           ],
@@ -34831,9 +34833,9 @@
           "ability": "Analytic",
           "moves": [
             "Psychic",
-            "Thunderbolt",
             "Energy Ball",
-            "Dark Pulse"
+            "Dark Pulse",
+            "Flash Cannon"
           ],
           "item": "Leftovers"
         },
@@ -34985,8 +34987,8 @@
           "ability": "Contrary",
           "moves": [
             "Tackle",
-            "Psybeam",
             "Superpower",
+            "Psybeam",
             "Rock Tomb"
           ]
         },
@@ -35055,9 +35057,9 @@
           "ability": "Aftermath",
           "moves": [
             "Charge Beam",
+            "Mirror Shot",
             "Swift",
-            "Rollout",
-            "Electro Ball"
+            "Tackle"
           ]
         },
         {
@@ -35203,9 +35205,9 @@
           "ability": "Intimidate",
           "moves": [
             "Flare Blitz",
+            "Earthquake",
             "Superpower",
-            "Thrash",
-            "Brick Break"
+            "Thrash"
           ]
         }
       ]
@@ -35651,9 +35653,9 @@
           "ability": "Transistor",
           "moves": [
             "Charge Beam",
+            "Flash Cannon",
             "Tri Attack",
-            "Signal Beam",
-            "Swift"
+            "Signal Beam"
           ]
         },
         {
@@ -36184,9 +36186,9 @@
           "ability": "Sniper",
           "moves": [
             "Megahorn",
-            "Foul Play",
             "Gunk Shot",
-            "Thief"
+            "Foul Play",
+            "Night Slash"
           ],
           "item": "Focus Sash"
         },
@@ -36283,9 +36285,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": ""
         },
@@ -36651,9 +36653,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Psychic",
-            "Thunderbolt",
             "Energy Ball",
-            "Dark Pulse"
+            "Dark Pulse",
+            "Flash Cannon"
           ],
           "item": "Sitrus Berry"
         },
@@ -36663,9 +36665,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": "Life Orb"
         },
@@ -37103,9 +37105,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Liquidation",
-            "Stone Edge",
             "Jaw Lock",
-            "Razor Shell"
+            "Crunch",
+            "Brick Break"
           ],
           "item": "White Herb"
         },
@@ -37200,9 +37202,9 @@
           "ability": "Mold Breaker",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Scale Shot"
+            "FirstImpression"
           ],
           "item": "Lum Berry"
         },
@@ -37224,9 +37226,9 @@
           "ability": "Solar Power",
           "moves": [
             "Overheat",
-            "Air Slash",
-            "Dragon Pulse",
-            "Fire Lash"
+            "Draco Meteor",
+            "Focus Blast",
+            "Fire Punch"
           ],
           "item": "Charizardite G"
         }
@@ -37396,9 +37398,9 @@
           "ability": "Rivalry",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Earthquake"
+            "FirstImpression"
           ],
           "item": ""
         },
@@ -37647,9 +37649,9 @@
           "ability": "Scrappy",
           "moves": [
             "Double Hit",
+            "Drain Punch",
             "Fire Punch",
-            "Ice Punch",
-            "ThunderPunch"
+            "Ice Punch"
           ]
         }
       ]
@@ -38122,10 +38124,10 @@
           "level": 84,
           "ability": "Sniper",
           "moves": [
-            "Double Hit",
+            "Night Slash",
             "Brave Bird",
-            "Drill Run",
-            "Quick Attack"
+            "Double Hit",
+            "Faint Attack"
           ],
           "item": ""
         },
@@ -38211,7 +38213,7 @@
             "Double-Edge",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Ice Punch"
           ],
           "item": ""
         },
@@ -38223,7 +38225,7 @@
             "Play Rough",
             "Flare Blitz",
             "Double-Edge",
-            "Fire Fang"
+            "Body Press"
           ],
           "item": ""
         },
@@ -38467,9 +38469,9 @@
           "ability": "Psychic Surge",
           "moves": [
             "Future Sight",
+            "Moonblast",
             "Energy Ball",
-            "Signal Beam",
-            "Charge Beam"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -38823,9 +38825,9 @@
           "ability": "Swift Swim",
           "moves": [
             "Liquidation",
-            "Head Smash",
             "Superpower",
-            "Aqua Fang"
+            "Head Smash",
+            "Earthquake"
           ],
           "item": ""
         },
@@ -38921,9 +38923,9 @@
           "ability": "Tough Claws",
           "moves": [
             "Fire Pledge",
+            "DragonBreath",
             "AncientPower",
-            "Air Cutter",
-            "Ember"
+            "Fire Fang"
           ],
           "item": ""
         },
@@ -38933,9 +38935,9 @@
           "ability": "Mega Launcher",
           "moves": [
             "Water Pulse",
+            "Mirror Shot",
             "Ice Punch",
-            "Brick Break",
-            "Aqua Jet"
+            "Brick Break"
           ],
           "item": "Leftovers"
         }
@@ -39178,9 +39180,9 @@
           "ability": "Tough Claws",
           "moves": [
             "Overheat",
-            "Air Slash",
-            "Dragon Pulse",
-            "Fire Lash"
+            "Draco Meteor",
+            "Focus Blast",
+            "Fire Punch"
           ],
           "item": "Expert Belt"
         }
@@ -39374,9 +39376,9 @@
           "ability": "Refrigerate",
           "moves": [
             "Aqua Tail",
-            "Ice Beam",
+            "Outrage",
             "Boomburst",
-            "Surf"
+            "Draco Meteor"
           ],
           "item": "Heavy-Duty Boots"
         }
@@ -39499,8 +39501,8 @@
           "ability": "Rock Head",
           "moves": [
             "Head Smash",
-            "Wood Hammer",
             "Double-Edge",
+            "Wood Hammer",
             "Stone Edge"
           ],
           "item": ""
@@ -39682,10 +39684,10 @@
           "level": 84,
           "ability": "Sniper",
           "moves": [
-            "Double Hit",
+            "Night Slash",
             "Brave Bird",
-            "Drill Run",
-            "Quick Attack"
+            "Double Hit",
+            "Faint Attack"
           ],
           "item": ""
         },
@@ -39755,10 +39757,10 @@
           "level": 86,
           "ability": "Reckless",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Aerial Ace"
+            "Brave Bird",
+            "Double-Edge",
+            "Dual Wingbeat"
           ],
           "item": ""
         },
@@ -39891,9 +39893,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Wild Charge",
+            "Aqua Tail",
             "Superpower",
-            "Thrash",
-            "Discharge"
+            "Thrash"
           ],
           "item": ""
         },
@@ -39952,9 +39954,9 @@
           "ability": "Swift Swim",
           "moves": [
             "Liquidation",
-            "Head Smash",
             "Superpower",
-            "Aqua Fang"
+            "Head Smash",
+            "Earthquake"
           ],
           "item": ""
         },
@@ -40724,8 +40726,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": "Light Clay"
@@ -40833,9 +40835,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": "Life Orb"
         }
@@ -40881,10 +40883,10 @@
           "level": 84,
           "ability": "Moxie",
           "moves": [
-            "Thrash",
+            "Earthquake",
             "Brave Bird",
-            "Jump Kick",
-            "Pluck"
+            "Thrash",
+            "Double-Edge"
           ],
           "item": "Expert Belt"
         }
@@ -41005,9 +41007,9 @@
           "ability": "Mummy",
           "moves": [
             "Ominous Wind",
+            "Flash Cannon",
             "Energy Ball",
-            "Dark Pulse",
-            "Psychic"
+            "Dark Pulse"
           ],
           "item": ""
         },
@@ -41212,10 +41214,10 @@
           "level": 82,
           "ability": "Steam Engine",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -41250,9 +41252,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -41323,9 +41325,9 @@
           "ability": "Neutralizing Gas",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": "Heavy-Duty Boots"
         }
@@ -41348,9 +41350,9 @@
           "ability": "Transistor",
           "moves": [
             "Thunderbolt",
+            "Flamethrower",
             "Uproar",
-            "Signal Beam",
-            "Swift"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -41360,9 +41362,9 @@
           "ability": "Prankster",
           "moves": [
             "Thunderbolt",
+            "Ice Beam",
             "Uproar",
-            "Signal Beam",
-            "Nasty Plot"
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -41372,9 +41374,9 @@
           "ability": "Levitate",
           "moves": [
             "Stone Edge",
-            "Zen Headbutt",
             "Flare Blitz",
-            "Rock Slide"
+            "Earthquake",
+            "Rock Tomb"
           ],
           "item": ""
         },
@@ -41384,8 +41386,8 @@
           "ability": "Levitate",
           "moves": [
             "Meteor Beam",
-            "Future Sight",
             "Moonblast",
+            "Future Sight",
             "Earth Power"
           ],
           "item": "Life Orb"
@@ -41458,8 +41460,8 @@
           "ability": "Sturdy",
           "moves": [
             "Head Smash",
-            "Wood Hammer",
             "Double-Edge",
+            "Wood Hammer",
             "Rock Slide"
           ],
           "item": ""
@@ -42266,9 +42268,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -42376,9 +42378,9 @@
           "ability": "Cloud Nine",
           "moves": [
             "Thrash",
-            "Moonblast",
             "Steel Roller",
-            "Body Slam"
+            "Power Whip",
+            "Earthquake"
           ],
           "item": ""
         },
@@ -42511,9 +42513,9 @@
           "ability": "Lightningrod",
           "moves": [
             "Earthquake",
+            "Poltergeist",
             "Thrash",
-            "Outrage",
-            "StompingTantrum"
+            "Double-Edge"
           ],
           "item": ""
         },
@@ -42572,8 +42574,8 @@
           "ability": "Download",
           "moves": [
             "Tri Attack",
-            "Ice Beam",
             "Thunderbolt",
+            "Ice Beam",
             "Psychic"
           ],
           "item": ""
@@ -42633,9 +42635,9 @@
           "ability": "Tough Claws",
           "moves": [
             "Overheat",
-            "Air Slash",
-            "Dragon Pulse",
-            "Fire Lash"
+            "Draco Meteor",
+            "Focus Blast",
+            "Fire Punch"
           ],
           "item": "Leftovers"
         }
@@ -43258,9 +43260,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Poison Fang",
-            "Dragon Tail",
+            "Crunch",
             "Jaw Lock",
-            "Crunch"
+            "Sucker Punch"
           ],
           "item": ""
         },
@@ -43614,9 +43616,9 @@
           "ability": "Refrigerate",
           "moves": [
             "Aqua Tail",
-            "Ice Beam",
+            "Outrage",
             "Boomburst",
-            "Surf"
+            "Draco Meteor"
           ],
           "item": ""
         },
@@ -43871,8 +43873,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": "Life Orb"
@@ -43920,9 +43922,9 @@
           "ability": "Shield Dust",
           "moves": [
             "Bug Buzz",
-            "Sludge Bomb",
+            "Psychic",
             "Energy Ball",
-            "Psychic"
+            "Sludge Bomb"
           ],
           "item": "Expert Belt"
         }
@@ -44165,9 +44167,9 @@
           "ability": "Rock Head",
           "moves": [
             "Earthquake",
+            "Poltergeist",
             "Double-Edge",
-            "Head Smash",
-            "Thrash"
+            "Head Smash"
           ],
           "item": "Life Orb"
         }
@@ -44239,9 +44241,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": ""
         },
@@ -44263,8 +44265,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": "Focus Sash"
@@ -44386,9 +44388,9 @@
           "ability": "Analytic",
           "moves": [
             "Mega Kick",
-            "ThunderPunch",
             "Gunk Shot",
-            "Aqua Tail"
+            "Aqua Tail",
+            "Covet"
           ],
           "item": ""
         },
@@ -44435,7 +44437,7 @@
           "ability": "Fur Coat",
           "moves": [
             "Hyper Voice",
-            "Play Rough",
+            "Moonblast",
             "Wild Charge",
             "Covet"
           ],
@@ -44521,8 +44523,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": ""
@@ -44558,9 +44560,9 @@
           "ability": "Reckless",
           "moves": [
             "Head Charge",
-            "Headlong Rush",
             "Head Smash",
-            "Wild Charge"
+            "Wild Charge",
+            "Superpower"
           ],
           "item": ""
         },
@@ -45000,7 +45002,7 @@
           "ability": "Fur Coat",
           "moves": [
             "Double-Edge",
-            "Play Rough",
+            "Moonblast",
             "Wild Charge",
             "Covet"
           ],
@@ -45072,10 +45074,10 @@
           "level": 90,
           "ability": "Steam Engine",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": "Assault Vest"
         }
@@ -45100,7 +45102,7 @@
             "Play Rough",
             "Flare Blitz",
             "Double-Edge",
-            "Fire Fang"
+            "Body Slam"
           ],
           "item": ""
         },
@@ -45147,9 +45149,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": ""
         },
@@ -45317,10 +45319,10 @@
           "level": 90,
           "ability": "Flash Fire",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": "Leftovers"
         }
@@ -45588,7 +45590,7 @@
           "ability": "Sturdy",
           "moves": [
             "Power Gem",
-            "Flash Cannon",
+            "Thunderbolt",
             "Earth Power",
             "Tri Attack"
           ],
@@ -45686,9 +45688,9 @@
           "ability": "Analytic",
           "moves": [
             "Psychic",
-            "Thunderbolt",
             "Energy Ball",
-            "Dark Pulse"
+            "Dark Pulse",
+            "Flash Cannon"
           ],
           "item": ""
         },
@@ -46298,9 +46300,9 @@
           "ability": "Contrary",
           "moves": [
             "Thrash",
-            "Zen Headbutt",
             "Superpower",
-            "Psybeam"
+            "Wild Charge",
+            "Covet"
           ],
           "item": ""
         },
@@ -46542,10 +46544,10 @@
           "level": 90,
           "ability": "Intimidate",
           "moves": [
-            "Double-Edge",
-            "Brave Bird",
             "Close Combat",
-            "Take Down"
+            "Brave Bird",
+            "Double-Edge",
+            "Brick Break"
           ],
           "item": "Expert Belt"
         }
@@ -46899,9 +46901,9 @@
           "ability": "Triage",
           "moves": [
             "Leech Life",
+            "Poltergeist",
             "Horn Leech",
-            "Crabhammer",
-            "Cross Poison"
+            "Bug Bite"
           ],
           "item": ""
         },
@@ -47021,9 +47023,9 @@
           "ability": "Rivalry",
           "moves": [
             "Outrage",
+            "Iron Head",
             "Superpower",
-            "FirstImpression",
-            "Scale Shot"
+            "FirstImpression"
           ],
           "item": "Heavy-Duty Boots"
         }
@@ -47070,9 +47072,9 @@
           "ability": "Solar Power",
           "moves": [
             "Overheat",
-            "Air Slash",
-            "Dragon Pulse",
-            "Fire Lash"
+            "Draco Meteor",
+            "Focus Blast",
+            "Fire Punch"
           ],
           "item": "Life Orb"
         }
@@ -47242,8 +47244,8 @@
           "ability": "Rock Head",
           "moves": [
             "Steel Roller",
-            "Head Smash",
             "Double-Edge",
+            "Head Smash",
             "Iron Head"
           ],
           "item": ""
@@ -47954,9 +47956,9 @@
           "ability": "Adaptability",
           "moves": [
             "Tri Attack",
+            "Thunderbolt",
             "Dark Pulse",
-            "Ice Beam",
-            "Thunderbolt"
+            "Ice Beam"
           ],
           "item": "Leftovers"
         }
@@ -48053,9 +48055,9 @@
           "ability": "Stakeout",
           "moves": [
             "Dark Pulse",
-            "Mystical Fire",
             "Psychic",
-            "Shadow Ball"
+            "Shadow Ball",
+            "Mystical Fire"
           ],
           "item": ""
         },
@@ -48236,9 +48238,9 @@
           "ability": "Strong Jaw",
           "moves": [
             "Poison Fang",
-            "Dragon Tail",
+            "Crunch",
             "Jaw Lock",
-            "Crunch"
+            "Sucker Punch"
           ],
           "item": "Leftovers"
         }
@@ -48300,7 +48302,7 @@
             "Double-Edge",
             "Close Combat",
             "Iron Tail",
-            "Sky Uppercut"
+            "Ice Punch"
           ],
           "item": ""
         },
@@ -48347,9 +48349,9 @@
           "ability": "Levitate",
           "moves": [
             "Sludge Wave",
+            "Flamethrower",
             "Double Hit",
-            "Dark Pulse",
-            "Flamethrower"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -48677,10 +48679,10 @@
           "level": 82,
           "ability": "Flash Fire",
           "moves": [
-            "Power Gem",
+            "Flash Cannon",
             "Burn Up",
             "Earthquake",
-            "Rock Tomb"
+            "Incinerate"
           ],
           "item": ""
         },
@@ -48729,7 +48731,7 @@
             "Play Rough",
             "Flare Blitz",
             "Double-Edge",
-            "Fire Fang"
+            "Body Press"
           ],
           "item": ""
         },
@@ -48776,8 +48778,8 @@
           "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
+            "Steel Beam",
             "Tri Attack",
-            "Flash Cannon",
             "Focus Blast"
           ],
           "item": ""
