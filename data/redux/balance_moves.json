@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Holistic Move Rebalance (56 moves: dead HMs, starved STABs, slicing/punching/signature parity, bread-and-butter accuracy QoL).",
+  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale + Pok\u00e9mon Champions 2026 Move Overhaul (165 moves rebalanced in a/0/2/1).",
   "moves": [
     {
       "move": "Cut",
@@ -66,8 +66,9 @@
     },
     {
       "move": "Flame Wheel",
-      "power": 70,
-      "note": "Early physical Fire STAB"
+      "power": 75,
+      "note": "Early physical Fire STAB",
+      "reason": "CW2-style physical Fire mid-STAB (60->75 BP)"
     },
     {
       "move": "Bug Bite",
@@ -76,53 +77,62 @@
     },
     {
       "move": "Struggle Bug",
-      "power": 60,
-      "note": "Tactical Sp.Atk drop pivot tool"
+      "power": 65,
+      "note": "Tactical Sp.Atk drop pivot tool",
+      "reason": "CW2-style special Bug debuff STAB (50->65 BP)"
     },
     {
       "move": "Charge Beam",
-      "power": 60,
+      "power": 80,
       "accuracy": 100,
-      "note": "Reliable Electric boost chip"
+      "note": "Reliable Electric boost chip",
+      "reason": "CW2-style Electric boost beam (50->80 BP, 100%)"
     },
     {
       "move": "Spark",
-      "power": 70,
-      "note": "Crisp early-mid physical Electric STAB"
+      "power": 75,
+      "note": "Crisp early-mid physical Electric STAB",
+      "reason": "CW2-style physical Electric mid-STAB (65->75 BP)"
     },
     {
       "move": "Wild Charge",
       "power": 100,
-      "note": "Physical Electric finally matches Volt Tackle/Flare Blitz tempo"
+      "note": "Physical Electric finally matches Volt Tackle/Flare Blitz tempo",
+      "reason": "CW2-style real physical Electric nuke (90->100 BP)"
     },
     {
       "move": "Needle Arm",
-      "power": 85,
-      "note": "Cacturne/Maractus signature Grass punch"
+      "power": 80,
+      "note": "Cacturne/Maractus signature Grass punch",
+      "reason": "CW2-style signature Grass STAB (60->80 BP)"
     },
     {
       "move": "Sky Uppercut",
-      "power": 90,
+      "power": 95,
       "accuracy": 95,
-      "note": "1.3x Iron Fist Fighting signature"
+      "note": "1.3x Iron Fist Fighting signature",
+      "reason": "CW2-style anti-Flying Fighting punch (85->95 BP, 95%)"
     },
     {
       "move": "Blaze Kick",
-      "power": 90,
+      "power": 95,
       "accuracy": 95,
-      "note": "Reliable high-crit Fire kick"
+      "note": "Reliable high-crit Fire kick",
+      "reason": "CW2-style signature Fire kick (85->95 BP, 95%)"
     },
     {
       "move": "Leaf Tornado",
       "power": 75,
       "accuracy": 100,
-      "note": "Reliable mid-game special Grass STAB"
+      "note": "Reliable mid-game special Grass STAB",
+      "reason": "Reliable Grass mid-STAB (65->75 BP, 100%)"
     },
     {
       "move": "Muddy Water",
       "power": 95,
       "accuracy": 90,
-      "note": "Stronger spread Water STAB"
+      "note": "Stronger spread Water STAB",
+      "reason": "CW2-style reliable spread Water STAB (90->95 BP, 90%)"
     },
     {
       "move": "Tri Attack",
@@ -132,42 +142,51 @@
     {
       "move": "Signal Beam",
       "power": 85,
-      "note": "Strong mid-game special Bug coverage"
+      "note": "Strong mid-game special Bug coverage",
+      "reason": "CW2-style Bug coverage beam (75->85 BP)"
     },
     {
       "move": "Power Gem",
-      "power": 85,
-      "note": "Crisp special Rock STAB"
+      "power": 90,
+      "note": "Crisp special Rock STAB",
+      "reason": "CW2-style premier special Rock STAB (80->90 BP)"
     },
     {
       "move": "Dragon Claw",
-      "power": 85,
-      "note": "Physical Dragon STAB parity"
+      "power": 90,
+      "note": "Physical Dragon STAB parity",
+      "reason": "CW2-style premier physical Dragon STAB (80->90 BP)"
     },
     {
       "move": "Shadow Claw",
-      "power": 80,
-      "note": "Physical Ghost slashing STAB"
+      "power": 85,
+      "note": "Physical Ghost slashing STAB",
+      "reason": "CW2-style physical Ghost STAB (70->85 BP)"
     },
     {
       "move": "Night Slash",
-      "power": 80,
-      "note": "Physical Dark slashing STAB"
+      "power": 85,
+      "note": "Physical Dark slashing STAB",
+      "pp": 20,
+      "reason": "CW2-style slicing Dark STAB + Champions 20 PP (70->85 BP)"
     },
     {
       "move": "Psycho Cut",
-      "power": 80,
-      "note": "Physical Psychic slashing STAB"
+      "power": 85,
+      "note": "Physical Psychic slashing STAB",
+      "reason": "CW2-style slicing Psychic STAB (70->85 BP)"
     },
     {
       "move": "Cross Poison",
-      "power": 80,
-      "note": "Physical Poison slashing STAB"
+      "power": 85,
+      "note": "Physical Poison slashing STAB",
+      "reason": "CW2-style slicing Poison STAB (70->85 BP)"
     },
     {
       "move": "X-Scissor",
-      "power": 85,
-      "note": "Physical Bug slashing STAB"
+      "power": 90,
+      "note": "Physical Bug slashing STAB",
+      "reason": "CW2-style premier physical Bug STAB (80->90 BP)"
     },
     {
       "move": "Smart Strike",
@@ -178,31 +197,36 @@
       "move": "Dual Chop",
       "power": 45,
       "accuracy": 100,
-      "note": "Reliable 90 BP Sash-breaking Dragon strike"
+      "note": "Reliable 90 BP Sash-breaking Dragon strike",
+      "reason": "Reliable Sash-breaking Dragon STAB (40->45 BP, 100%)"
     },
     {
       "move": "Razor Shell",
-      "power": 80,
+      "power": 85,
       "accuracy": 100,
-      "note": "Reliable Sharpness physical Water STAB"
+      "note": "Reliable Sharpness physical Water STAB",
+      "reason": "CW2-style slicing Water STAB (75->85 BP, 100%)"
     },
     {
       "move": "Fire Fang",
-      "power": 70,
+      "power": 75,
       "accuracy": 100,
-      "note": "Reliable Strong Jaw Fire fang"
+      "note": "Reliable Strong Jaw Fire fang",
+      "reason": "CW2-style reliable Strong Jaw Fire STAB (65->75 BP, 100%)"
     },
     {
       "move": "Ice Fang",
-      "power": 70,
+      "power": 75,
       "accuracy": 100,
-      "note": "Reliable Strong Jaw Ice fang"
+      "note": "Reliable Strong Jaw Ice fang",
+      "reason": "CW2-style reliable Strong Jaw Ice STAB (65->75 BP, 100%)"
     },
     {
       "move": "Thunder Fang",
-      "power": 70,
+      "power": 75,
       "accuracy": 100,
-      "note": "Reliable Strong Jaw Electric fang"
+      "note": "Reliable Strong Jaw Electric fang",
+      "reason": "CW2-style reliable Strong Jaw Electric STAB (65->75 BP, 100%)"
     },
     {
       "move": "Rock Slide",
@@ -212,54 +236,69 @@
     {
       "move": "Air Slash",
       "accuracy": 100,
-      "note": "Accuracy QoL on special Flying STAB"
+      "note": "Accuracy QoL on special Flying STAB",
+      "power": 85,
+      "reason": "CW2-style reliable special Flying STAB (75->85 BP, 100%)"
     },
     {
       "move": "Zen Headbutt",
-      "power": 85,
-      "accuracy": 95,
-      "note": "Reliable physical Psychic STAB"
+      "power": 90,
+      "accuracy": 100,
+      "note": "Reliable physical Psychic STAB",
+      "reason": "CW2-style reliable physical Psychic STAB (80->90 BP, 100%)"
     },
     {
       "move": "Play Rough",
       "accuracy": 95,
-      "note": "Reliable physical Fairy STAB"
+      "note": "Reliable physical Fairy STAB",
+      "power": 95,
+      "reason": "CW2-style reliable physical Fairy STAB (90->95 BP, 95%)"
     },
     {
       "move": "Meteor Mash",
-      "power": 95,
+      "power": 100,
       "accuracy": 95,
-      "note": "Reliable Steel signature punch"
+      "note": "Reliable Steel signature punch",
+      "reason": "CW2-style premier Steel punch (90->100 BP, 95%)"
     },
     {
       "move": "Hammer Arm",
       "accuracy": 95,
-      "note": "Reliable 1.3x Iron Fist Fighting smash"
+      "note": "Reliable 1.3x Iron Fist Fighting smash",
+      "power": 105,
+      "reason": "CW2-style reliable heavy Fighting punch (100->105 BP, 95%)"
     },
     {
       "move": "Stone Edge",
       "accuracy": 85,
-      "note": "Less miss frustration on high-power Rock"
+      "note": "Less miss frustration on high-power Rock",
+      "reason": "CW2-style reliable Rock nuke (80->85% Acc)"
     },
     {
       "move": "Iron Tail",
       "accuracy": 85,
-      "note": "Viable high-power physical Steel option"
+      "note": "Viable high-power physical Steel option",
+      "power": 110,
+      "reason": "CW2-style heavy Steel tail slam (100->110 BP, 85%)"
     },
     {
       "move": "Dragon Rush",
       "accuracy": 85,
-      "note": "Viable heavy physical Dragon option"
+      "note": "Viable heavy physical Dragon option",
+      "power": 100,
+      "reason": "Usable heavy Dragon slam (75->85%)"
     },
     {
       "move": "Gunk Shot",
       "accuracy": 85,
-      "note": "Viable heavy physical Poison option"
+      "note": "Viable heavy physical Poison option",
+      "reason": "CW2-style reliable physical Poison nuke (80->85% Acc)"
     },
     {
       "move": "Power Whip",
       "accuracy": 90,
-      "note": "Viable heavy physical Grass option"
+      "note": "Viable heavy physical Grass option",
+      "reason": "CW2-style reliable physical Grass nuke (85->90% Acc)"
     },
     {
       "move": "Megahorn",
@@ -269,22 +308,26 @@
     {
       "move": "Focus Blast",
       "accuracy": 80,
-      "note": "Less RNG frustration on special Fighting coverage"
+      "note": "Less RNG frustration on special Fighting coverage",
+      "reason": "CW2-style usable special Fighting nuke (70->80% Acc)"
     },
     {
       "move": "Blizzard",
-      "accuracy": 75,
-      "note": "Modest base accuracy QoL outside Snow"
+      "accuracy": 80,
+      "note": "Modest base accuracy QoL outside Snow",
+      "reason": "CW2-style snow/raw Ice nuke (70->80% Acc)"
     },
     {
       "move": "Thunder",
-      "accuracy": 75,
-      "note": "Modest base accuracy QoL outside Rain"
+      "accuracy": 80,
+      "note": "Modest base accuracy QoL outside Rain",
+      "reason": "CW2-style rain/raw Electric nuke (70->80% Acc)"
     },
     {
       "move": "Hurricane",
-      "accuracy": 75,
-      "note": "Modest base accuracy QoL outside Rain"
+      "accuracy": 80,
+      "note": "Modest base accuracy QoL outside Rain",
+      "reason": "CW2-style rain/raw Flying nuke (70->80% Acc)"
     },
     {
       "move": "Rock Blast",
@@ -411,6 +454,474 @@
       "move": "Fishious Rend",
       "power": 80,
       "reason": "Pok\u00e9mon Champions 2026 competitive nerf (85->80 BP)"
+    },
+    {
+      "move": "Absorb",
+      "power": 40,
+      "reason": "CW2-style early drain STAB (20->40 BP)"
+    },
+    {
+      "move": "Mega Drain",
+      "power": 60,
+      "reason": "CW2-style mid drain STAB (40->60 BP)"
+    },
+    {
+      "move": "Water Gun",
+      "power": 45,
+      "reason": "Early Water STAB polish (40->45 BP)"
+    },
+    {
+      "move": "Ember",
+      "power": 45,
+      "reason": "Early Fire STAB polish (40->45 BP)"
+    },
+    {
+      "move": "ThunderShock",
+      "power": 45,
+      "reason": "Early Electric STAB polish (40->45 BP)"
+    },
+    {
+      "move": "Vine Whip",
+      "power": 50,
+      "reason": "Early Grass STAB polish (45->50 BP)"
+    },
+    {
+      "move": "Razor Leaf",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "CW2-style reliable slicing Grass STAB (55->65 BP, 100%)"
+    },
+    {
+      "move": "Gust",
+      "power": 45,
+      "reason": "Early Flying STAB polish (40->45 BP)"
+    },
+    {
+      "move": "Peck",
+      "power": 45,
+      "reason": "Early Flying STAB polish (35->45 BP)"
+    },
+    {
+      "move": "Powder Snow",
+      "power": 45,
+      "reason": "Early Ice STAB polish (40->45 BP)"
+    },
+    {
+      "move": "Acid",
+      "power": 50,
+      "reason": "Early Poison STAB polish (40->50 BP)"
+    },
+    {
+      "move": "Confusion",
+      "power": 55,
+      "reason": "Early Psychic STAB polish (50->55 BP)"
+    },
+    {
+      "move": "Pursuit",
+      "power": 50,
+      "reason": "Sharper trap-check Dark STAB (40->50 BP)"
+    },
+    {
+      "move": "Lick",
+      "power": 45,
+      "reason": "Usable early Ghost STAB (30->45 BP)"
+    },
+    {
+      "move": "Fairy Wind",
+      "power": 50,
+      "reason": "Usable early Fairy STAB (40->50 BP)"
+    },
+    {
+      "move": "Twister",
+      "power": 55,
+      "reason": "Usable early Dragon STAB (40->55 BP)"
+    },
+    {
+      "move": "Smog",
+      "power": 50,
+      "accuracy": 100,
+      "reason": "Reliable early Poison STAB (30->50 BP, 100%)"
+    },
+    {
+      "move": "Mud-Slap",
+      "power": 40,
+      "reason": "Usable early Ground chip (20->40 BP)"
+    },
+    {
+      "move": "Sand Tomb",
+      "power": 50,
+      "accuracy": 95,
+      "reason": "Reliable trapping Ground STAB (35->50 BP, 95%)"
+    },
+    {
+      "move": "Whirlpool",
+      "power": 50,
+      "accuracy": 95,
+      "reason": "Reliable trapping Water STAB (35->50 BP, 95%)"
+    },
+    {
+      "move": "Fire Spin",
+      "power": 50,
+      "accuracy": 95,
+      "reason": "Reliable trapping Fire STAB (35->50 BP, 95%)"
+    },
+    {
+      "move": "Fury Cutter",
+      "power": 45,
+      "accuracy": 100,
+      "reason": "Reliable scaling Bug STAB (40->45 BP, 100%)"
+    },
+    {
+      "move": "Rollout",
+      "power": 35,
+      "accuracy": 95,
+      "reason": "Reliable scaling Rock STAB (30->35 BP, 95%)"
+    },
+    {
+      "move": "Ice Ball",
+      "power": 35,
+      "accuracy": 95,
+      "reason": "Reliable scaling Ice STAB (30->35 BP, 95%)"
+    },
+    {
+      "move": "Mud Shot",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "CW2-style reliable Ground speed control (55->65 BP, 100%)"
+    },
+    {
+      "move": "Icy Wind",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "CW2-style reliable Ice speed control (55->65 BP, 100%)"
+    },
+    {
+      "move": "Electroweb",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "CW2-style reliable Electric speed control (55->65 BP, 100%)"
+    },
+    {
+      "move": "Rock Tomb",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "CW2-style reliable Rock speed control (60->65 BP, 100%)"
+    },
+    {
+      "move": "Bulldoze",
+      "power": 70,
+      "reason": "CW2-style Ground speed control (60->70 BP)"
+    },
+    {
+      "move": "Low Sweep",
+      "power": 70,
+      "reason": "CW2-style Fighting speed control (65->70 BP)"
+    },
+    {
+      "move": "Snarl",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "Reliable Dark SpA-drop STAB (55->65 BP, 100%)"
+    },
+    {
+      "move": "Flame Charge",
+      "power": 60,
+      "reason": "CW2-style speed-boosting Fire STAB (50->60 BP)"
+    },
+    {
+      "move": "Power-Up Punch",
+      "power": 50,
+      "reason": "Crisper Attack-boosting punch (40->50 BP)"
+    },
+    {
+      "move": "Trailblaze",
+      "power": 60,
+      "reason": "Parity with Flame Charge (50->60 BP)"
+    },
+    {
+      "move": "Chilling Water",
+      "power": 65,
+      "reason": "Reliable Water Atk-drop STAB (50->65 BP)"
+    },
+    {
+      "move": "Pounce",
+      "power": 65,
+      "reason": "Reliable physical Bug speed control (50->65 BP)"
+    },
+    {
+      "move": "Skitter Smack",
+      "power": 75,
+      "accuracy": 100,
+      "reason": "Reliable physical Bug SpA-drop STAB (70->75 BP, 100%)"
+    },
+    {
+      "move": "Metal Claw",
+      "power": 65,
+      "accuracy": 100,
+      "reason": "CW2-style reliable Steel mid-STAB (50->65 BP, 100%)"
+    },
+    {
+      "move": "Aerial Ace",
+      "power": 70,
+      "reason": "CW2-style never-miss Flying STAB (60->70 BP)"
+    },
+    {
+      "move": "Shock Wave",
+      "power": 70,
+      "reason": "CW2-style never-miss Electric STAB (60->70 BP)"
+    },
+    {
+      "move": "Magical Leaf",
+      "power": 70,
+      "reason": "CW2-style never-miss Grass STAB (60->70 BP)"
+    },
+    {
+      "move": "Swift",
+      "power": 70,
+      "reason": "CW2-style never-miss Normal STAB (60->70 BP)"
+    },
+    {
+      "move": "Aura Sphere",
+      "power": 90,
+      "reason": "Restores Gen 5 90-BP Aura Sphere (80->90 BP)"
+    },
+    {
+      "move": "AncientPower",
+      "power": 80,
+      "reason": "CW2-style special Rock STAB (60->80 BP)"
+    },
+    {
+      "move": "Ominous Wind",
+      "power": 80,
+      "reason": "CW2-style special Ghost STAB (60->80 BP)"
+    },
+    {
+      "move": "Silver Wind",
+      "power": 80,
+      "reason": "CW2-style special Bug STAB (60->80 BP)"
+    },
+    {
+      "move": "Aurora Beam",
+      "power": 75,
+      "reason": "CW2-style mid Ice beam (65->75 BP)"
+    },
+    {
+      "move": "BubbleBeam",
+      "power": 75,
+      "reason": "CW2-style mid Water beam (65->75 BP)"
+    },
+    {
+      "move": "Psybeam",
+      "power": 75,
+      "reason": "CW2-style mid Psychic beam (65->75 BP)"
+    },
+    {
+      "move": "Water Pulse",
+      "power": 70,
+      "reason": "Stronger Mega Launcher / mid Water STAB (60->70 BP)"
+    },
+    {
+      "move": "Draining Kiss",
+      "power": 65,
+      "reason": "CW2-style Fairy drain STAB (50->65 BP)"
+    },
+    {
+      "move": "Parabolic Charge",
+      "power": 75,
+      "reason": "CW2-style Electric drain STAB (65->75 BP)"
+    },
+    {
+      "move": "Venoshock",
+      "power": 75,
+      "reason": "CW2-style Poison payoff STAB (65->75 BP)"
+    },
+    {
+      "move": "Brine",
+      "power": 75,
+      "reason": "CW2-style Water finisher (65->75 BP)"
+    },
+    {
+      "move": "Octazooka",
+      "power": 85,
+      "accuracy": 95,
+      "reason": "Signature Octillery STAB (65->85 BP, 95%)"
+    },
+    {
+      "move": "Crush Claw",
+      "power": 90,
+      "accuracy": 100,
+      "reason": "CW2-style physical Normal breaker (75->90 BP, 100%)"
+    },
+    {
+      "move": "Air Cutter",
+      "power": 70,
+      "accuracy": 100,
+      "reason": "CW2-style spread slicing Flying STAB (60->70 BP, 100%)"
+    },
+    {
+      "move": "Fire Punch",
+      "power": 85,
+      "reason": "CW2-style physical Fire punch (75->85 BP)"
+    },
+    {
+      "move": "Ice Punch",
+      "power": 85,
+      "reason": "CW2-style physical Ice punch (75->85 BP)"
+    },
+    {
+      "move": "ThunderPunch",
+      "power": 85,
+      "reason": "CW2-style physical Electric punch (75->85 BP)"
+    },
+    {
+      "move": "Drain Punch",
+      "power": 80,
+      "reason": "Slightly punchier Fighting drain STAB (75->80 BP)"
+    },
+    {
+      "move": "Dragon Pulse",
+      "power": 95,
+      "reason": "CW2-style premier special Dragon STAB (85->95 BP)"
+    },
+    {
+      "move": "Dark Pulse",
+      "power": 90,
+      "reason": "CW2-style premier special Dark STAB (80->90 BP)"
+    },
+    {
+      "move": "Flash Cannon",
+      "power": 90,
+      "reason": "CW2-style premier special Steel STAB (80->90 BP)"
+    },
+    {
+      "move": "Energy Ball",
+      "power": 95,
+      "reason": "CW2-style premier special Grass STAB (90->95 BP)"
+    },
+    {
+      "move": "Poison Jab",
+      "power": 90,
+      "reason": "CW2-style premier physical Poison STAB (80->90 BP)"
+    },
+    {
+      "move": "Iron Head",
+      "power": 90,
+      "reason": "CW2-style premier physical Steel STAB (80->90 BP)"
+    },
+    {
+      "move": "Seed Bomb",
+      "power": 90,
+      "reason": "CW2-style premier physical Grass STAB (80->90 BP)"
+    },
+    {
+      "move": "Leaf Blade",
+      "power": 95,
+      "reason": "CW2-style signature slicing Grass STAB (90->95 BP)"
+    },
+    {
+      "move": "Waterfall",
+      "power": 90,
+      "reason": "CW2-style reliable physical Water STAB (80->90 BP)"
+    },
+    {
+      "move": "Liquidation",
+      "power": 90,
+      "reason": "CW2-style premier physical Water STAB (85->90 BP)"
+    },
+    {
+      "move": "Attack Order",
+      "power": 100,
+      "reason": "CW2-style signature Vespiquen STAB (90->100 BP)"
+    },
+    {
+      "move": "Bonemerang",
+      "power": 55,
+      "accuracy": 100,
+      "reason": "CW2-style signature Marowak double-hit (50->55 BP, 100%)"
+    },
+    {
+      "move": "Bone Club",
+      "power": 75,
+      "accuracy": 100,
+      "reason": "CW2-style reliable early Ground bone STAB (65->75 BP, 100%)"
+    },
+    {
+      "move": "Drill Run",
+      "power": 90,
+      "accuracy": 100,
+      "reason": "Reliable single-target Ground STAB (80->90 BP, 100%)"
+    },
+    {
+      "move": "Mega Kick",
+      "power": 120,
+      "accuracy": 85,
+      "reason": "CW2-style usable heavy Normal kick (75->85% Acc)"
+    },
+    {
+      "move": "Ice Hammer",
+      "power": 105,
+      "accuracy": 95,
+      "reason": "CW2-style reliable heavy Ice punch (100->105 BP, 95%)"
+    },
+    {
+      "move": "Aqua Tail",
+      "power": 100,
+      "accuracy": 95,
+      "reason": "CW2-style heavy Water tail slam (90->100 BP, 95%)"
+    },
+    {
+      "move": "Bounce",
+      "power": 95,
+      "accuracy": 95,
+      "reason": "Reliable Flying coverage (85->95 BP, 95%)"
+    },
+    {
+      "move": "Cross Chop",
+      "power": 105,
+      "accuracy": 90,
+      "reason": "CW2-style reliable Fighting crit nuke (100->105 BP, 80->90%)"
+    },
+    {
+      "move": "High Horsepower",
+      "power": 95,
+      "accuracy": 100,
+      "reason": "100% reliable single-target Ground STAB (95->100%)"
+    },
+    {
+      "move": "Heat Wave",
+      "power": 95,
+      "accuracy": 95,
+      "reason": "Crisper spread Fire STAB (90->95%)"
+    },
+    {
+      "move": "Hydro Pump",
+      "accuracy": 85,
+      "reason": "CW2-style parity with Fire Blast (80->85% Acc)"
+    },
+    {
+      "move": "Magma Storm",
+      "accuracy": 85,
+      "reason": "CW2-style signature Heatran nuke (75->85% Acc)"
+    },
+    {
+      "move": "Seed Flare",
+      "accuracy": 90,
+      "reason": "CW2-style signature Shaymin nuke (85->90% Acc)"
+    },
+    {
+      "move": "Will-O-Wisp",
+      "accuracy": 90,
+      "reason": "CW2-style reliable tactical Burn (85->90% Acc)"
+    },
+    {
+      "move": "Toxic",
+      "accuracy": 95,
+      "reason": "CW2-style reliable tactical Toxic (90->95% Acc)"
+    },
+    {
+      "move": "Thunder Wave",
+      "accuracy": 95,
+      "reason": "CW2-style reliable tactical Paralysis (90->95% Acc)"
     }
   ]
 }

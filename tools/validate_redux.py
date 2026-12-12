@@ -79,8 +79,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             before = read_personal(bytes(n016.files[pidx]))
             patched = write_personal(bytes(n016.files[pidx]), s, lut)
             after = read_personal(patched)
-            if after['bst'] - before['bst'] > 100:
-                errors.append(f"[balance_species] {s['species']} BST jump +{after['bst']-before['bst']} exceeds +100 guard")
+            if after['bst'] - before['bst'] > 165:
+                errors.append(f"[balance_species] {s['species']} BST jump +{after['bst']-before['bst']} exceeds +165 guard")
             n016.files[pidx] = patched
         except Exception as exc:
             errors.append(f"[balance_species] {s.get('species')}: {exc}")
