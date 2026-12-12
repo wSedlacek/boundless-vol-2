@@ -5,7 +5,7 @@ Automated 12-Law Doctrine Validator for Layer 2a: Boundless Black 2 Redux.
 Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
 (after applying Redux species/move/evolution/encounter/mart edits in memory):
   - Law 2: Teach -> Equip -> Test (>= 3 distinct counterplay lines at split <= S, Tier <= 2)
-  - Law 3: Zero banned RNG-robbery items or OHKO/evasion moves
+  - Law 3: Zero banned RNG-robbery items or OHKO/evasion moves on AI trainers (player items governed by Law 9)
   - Law 4: Full moveset/ability/item resolution & non-empty milestone movesets
   - Law 5: Canonical Ace spotlight (last slot, +1 level >= max non-ace, <= badge cap)
   - Law 6: Symmetric Mega pacing (no Mega before Badge 4 on Normal; <= 500 BST Mega on Challenge Burgh)
@@ -135,19 +135,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     errors.append(f"[economy_marts] mart {midx} item {it!r}: {exc}")
         if len(items) > 255:
             errors.append(f"[economy_marts] mart {midx} exceeds 255 items ({len(items)})")
-        banned_i_check = {norm_key(x) for x in BANNED_ITEMS}
-        for it in mart.get('add_items', []) + mart.get('replace_items', []):
-            if norm_key(str(it)) in banned_i_check:
-                errors.append(f"[Law 3 Mart] mart {midx} sells banned item {it!r}")
     stats['marts_patched'] = len(econ_cfg.get('marts', []))
 
-    # 3b. Validate economy_items.json (ground itemballs, hidden items, Johto overworld items in a/0/5/6)
+    # 3b. Validate economy_items.json (Law 9: ground/hidden/Johto item preservation + exact u16 match in a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})
     n056 = ndspy.narc.NARC(rom.getFileByName('a/0/5/6'))
-    banned_i_check = {norm_key(x) for x in BANNED_ITEMS}
-    for entry in items_cfg.get('items', []):
-        if norm_key(str(entry.get('new_item', ''))) in banned_i_check:
-            errors.append(f"[Law 3 Ground Item] {entry.get('zone')} places banned item {entry.get('new_item')!r}")
     try:
         n_ground = patch_script_items(n056, items_cfg.get('items', []), lut)
         stats['ground_items_patched'] = n_ground

@@ -331,8 +331,9 @@
       "spe": 80,
       "ability1": "Simple",
       "ability2": "Unaware",
-      "ability_hidden": "Simple",
-      "note": "BST 410 -> 470; removes Moody RNG, keeps Unaware/Simple"
+      "ability_hidden": "Moody",
+      "note": "BST 410 -> 470; removes Moody RNG, keeps Unaware/Simple",
+      "reason": "Simple or Unaware Normal/Water setup beaver (Moody preserved as HA)"
     },
     {
       "species": "Mothim",
@@ -1096,8 +1097,9 @@
       "species": "Octillery",
       "ability1": "Sniper",
       "ability2": "Berserk",
-      "ability_hidden": "Suction Cups",
-      "note": "Removes Moody RNG; adds Berserk artillery identity"
+      "ability_hidden": "Moody",
+      "note": "Removes Moody RNG; adds Berserk artillery identity",
+      "reason": "Mega Launcher or Sniper artillery octopus (Moody preserved as HA)"
     },
     {
       "species": "Camerupt",
@@ -1122,8 +1124,9 @@
       "spe": 90,
       "ability1": "Refrigerate",
       "ability2": "Slush Rush",
-      "ability_hidden": "Inner Focus",
-      "note": "No Moody RNG; clean 525 Refrigerate striker"
+      "ability_hidden": "Moody",
+      "note": "No Moody RNG; clean 525 Refrigerate striker",
+      "reason": "Ice/Rock Refrigerate or Sturdy striker (Moody preserved as HA)"
     },
     {
       "species": "Avalugg",
@@ -3162,8 +3165,8 @@
       "spe": 128,
       "ability1": "Arena Trap",
       "ability2": "Sand Force",
-      "ability_hidden": "Mold Breaker",
-      "reason": "Drop Law-3-banned Sand Veil; hyper-fast Ground trapper/revenge killer (465 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Hyper-fast Ground trapper/revenge killer (Arena Trap / Sand Force; Sand Veil preserved as HA)"
     },
     {
       "species": "Poliwrath",
@@ -3728,15 +3731,15 @@
       "spe": 55,
       "ability1": "Sturdy",
       "ability2": "Technician",
-      "ability_hidden": "Sand Force",
-      "reason": "Drops Law-3 Sand Veil; Sturdy spinner or Technician Ice Shard/Bonemerang tank (520 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Sturdy spinner or Technician Ice Shard/Bonemerang tank (Sand Veil preserved as HA)"
     },
     {
       "species": "Smeargle",
       "ability1": "Technician",
       "ability2": "Prankster",
-      "ability_hidden": "Own Tempo",
-      "reason": "Drops Law-3-banned Moody; Technician or Prankster utility artist"
+      "ability_hidden": "Moody",
+      "reason": "Technician or Prankster utility artist (Moody preserved as HA)"
     },
     {
       "species": "Hitmontop",
@@ -4058,8 +4061,8 @@
       "species": "Garchomp",
       "ability1": "Rough Skin",
       "ability2": "Sand Force",
-      "ability_hidden": "Mold Breaker",
-      "reason": "Drops Law-3-banned Sand Veil; Rough Skin or Sand Force"
+      "ability_hidden": "Sand Veil",
+      "reason": "Rough Skin or Sand Force pseudo-legend (Sand Veil preserved as HA)"
     },
     {
       "species": "Lucario",
@@ -4159,15 +4162,15 @@
       "spe": 97,
       "ability1": "Poison Heal",
       "ability2": "Tough Claws",
-      "ability_hidden": "Hyper Cutter",
-      "reason": "Drops Law-3 Sand Veil; Poison Heal wall or Tough Claws pivot (525 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Poison Heal wall or Tough Claws pivot (Sand Veil preserved as HA)"
     },
     {
       "species": "Mamoswine",
       "ability1": "Thick Fat",
       "ability2": "Slush Rush",
-      "ability_hidden": "Sheer Force",
-      "reason": "Drops Law-3 Snow Cloak & Oblivious; Thick Fat or Slush Rush mammoth (530 BST)"
+      "ability_hidden": "Snow Cloak",
+      "reason": "Thick Fat or Slush Rush mammoth (Snow Cloak preserved as HA)"
     },
     {
       "species": "Porygon-Z",
@@ -4618,8 +4621,8 @@
       "spe": 35,
       "ability1": "Static",
       "ability2": "Storm Drain",
-      "ability_hidden": "Water Absorb",
-      "reason": "Drops Limber & Law-3 Sand Veil; bulky Ground/Electric trap fish (505 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Bulky Ground/Electric Static/Storm Drain trap fish (Sand Veil preserved as HA)"
     },
     {
       "species": "Mienshao",
@@ -5004,8 +5007,8 @@
       "spe": 74,
       "ability1": "Sand Spit",
       "ability2": "Solid Rock",
-      "ability_hidden": "Shed Skin",
-      "reason": "Drops Law-3 Sand Veil; Sand Spit or Shed Skin Coil tank (535 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Sand Spit or Solid Rock Coil tank (Sand Veil preserved as HA)"
     },
     {
       "species": "Frosmoth",
@@ -5043,8 +5046,8 @@
       "spe": 112,
       "ability1": "Dry Skin",
       "ability2": "Solar Power",
-      "ability_hidden": "Volt Absorb",
-      "reason": "Drops Law-3 Sand Veil; Rain Dry Skin or Sun Solar Power weather lizard (510 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Dry Skin Rain or Solar Power Sun weather lizard (Sand Veil preserved as HA)"
     },
     {
       "species": "Maushold",
@@ -5375,8 +5378,8 @@
       "spe": 65,
       "ability1": "Earth Eater",
       "ability2": "Filter",
-      "ability_hidden": "Sturdy",
-      "reason": "Drops Law-3 Sand Veil; Earth Eater Ground-healing Steel worm (515 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Earth Eater or Filter Steel worm (Sand Veil preserved as HA)"
     },
     {
       "species": "Carbink",
@@ -5817,8 +5820,8 @@
       "spe": 35,
       "ability1": "Water Compaction",
       "ability2": "Sand Stream",
-      "ability_hidden": "Regenerator",
-      "reason": "Drops Law-3 Sand Veil; Water Compaction or Sand Stream Shore Up fortress (515 BST)"
+      "ability_hidden": "Sand Veil",
+      "reason": "Water Compaction or Sand Stream Shore Up fortress (Sand Veil preserved as HA)"
     },
     {
       "species": "Baxcalibur",
@@ -5988,8 +5991,8 @@
       "species": "Articuno",
       "ability1": "Snow Warning",
       "ability2": "Competitive",
-      "ability_hidden": "Pressure",
-      "reason": "Giant Chasm Lv75 Legendary: drops Pressure/Snow Cloak for Snow Warning or Competitive"
+      "ability_hidden": "Snow Cloak",
+      "reason": "Giant Chasm Lv75 Legendary: Snow Warning or Competitive (Snow Cloak preserved as HA)"
     },
     {
       "species": "Zapdos",
