@@ -1,0 +1,6 @@
+[submodule "patches/upstream/bb2-patch-collection"]
+	path = patches/upstream/bb2-patch-collection
+	url = https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection.git
+[submodule "patches/upstream/bb2-ost-patch"]
+	path = patches/upstream/bb2-ost-patch
+	url = https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary.git

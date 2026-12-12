@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "project": "boundless-black2-enhanced",
+  "target_bb2_version": "1.0.10",
+  "vanilla_roms": {
+    "black2_usa_eu": {
+      "description": "Pokémon Black 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
+      "size_bytes": 536870912,
+      "sha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a"
+    },
+    "white2_usa_eu": {
+      "description": "Pokémon White 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
+      "size_bytes": 536870912,
+      "sha256": "3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446"
+    }
+  },
+  "patches": [
+    {
+      "id": "boundless_black2",
+      "name": "Boundless Black 2",
+      "version": "1.0.10",
+      "author": "magickappy",
+      "tracking": "file",
+      "path": "patches/upstream/boundless-black-2-v1.0.10.xdelta",
+      "format": "xdelta",
+      "applies_to": "black2_usa_eu",
+      "sha256": "f1b768825872badcbaed5e2045d3724c2a9ba723a173f1b0a04a172f97f45610",
+      "expected_output_rom": "roms/boundless_black2.nds",
+      "expected_output_sha256": "0461a6c1d68633d9dbe8fc842134d6373cb6221999abfd9881f084dfb1c0d9fc"
+    },
+    {
+      "id": "cascade_white",
+      "name": "Cascade White 2 (source for Battle Scan, 3D BGs, Enemy AI)",
+      "version": "0.1.82",
+      "author": "Cascade White Team",
+      "tracking": "file",
+      "path": "patches/upstream/CascadeWhitePatch_0.1.82.xdelta",
+      "format": "xdelta",
+      "applies_to": "white2_usa_eu",
+      "sha256": "56a595ccb05bc9f3885558727b20ef6a041ae3894612d124486f2c78c1e0bc23",
+      "expected_output_rom": "roms/cascade_white.nds",
+      "expected_output_sha256": "184b2f953768806bdc2dda79dc99aae8cea059d43e270ceeea19db7c5e88e819"
+    },
+    {
+      "id": "overworld_encounters",
+      "name": "Boundless Black 2 Overworld Encounters",
+      "version": "1.0.9",
+      "tracking": "file",
+      "path": "patches/upstream/BoundlessBlack2-v1.0.9-OverworldEncounters.bps",
+      "format": "bps",
+      "sha256": "e055358a4182d5f1db89e952059dff811df3e2d3f65f9176900e7c26e96e3b2c",
+      "extracted_blobs": {
+        "al6": {
+          "path": "patches/ow_encounters_al6.bin",
+          "sha256": "e2c8a6840f995964554f946e1fb703a9b2fe4134997428f3e54f8630c7149eba"
+        },
+        "al7": {
+          "path": "patches/ow_encounters_al7.bin",
+          "sha256": "3e523832d874442f5f7ee6b1ac9fe2f52b2d0d2c44e9f98602bacfdc5809eecf"
+        }
+      }
+    },
+    {
+      "id": "bb2_patch_collection",
+      "name": "Boundless Black 2 Extra Patch Collection",
+      "version": "1.0.10-r26",
+      "author": "mymicrowaveisdry-web",
+      "tracking": "submodule",
+      "upstream_url": "https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection",
+      "submodule_path": "patches/upstream/bb2-patch-collection",
+      "pinned_commit": "47a6d78e614f5cbb4b829f750b00c82bd2396138",
+      "path": "patches/upstream/bb2-patch-collection/patches/v1.0.10/BoundlessCollection-v1.0.10-r26-all-in-one.xdelta",
+      "format": "xdelta",
+      "sha256": "5ca1fc363a86bb3d67435799655d92f619ab2e370a6648bd74a7c8e304878ea2"
+    },
+    {
+      "id": "bb2_ost_patch",
+      "name": "Boundless Black 2 Complete OST Patch (Trainers & Legendaries)",
+      "version": "V24",
+      "author": "teezgo",
+      "tracking": "submodule",
+      "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
+      "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
+      "submodule_path": "patches/upstream/bb2-ost-patch",
+      "pinned_commit": "67b109acd857c1a5bbc7044d65ae506b521f4ce6",
+      "path": "patches/upstream/bb2-ost-patch/index.html",
+      "format": "html-embedded-json",
+      "sha256": "b4445773df3fc0852b7e9575a3a1337457515e4f9775645debf7de6bc9811ed1"
+    }
+  ]
+}
