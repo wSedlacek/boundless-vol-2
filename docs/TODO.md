@@ -6,8 +6,8 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
 
 ## Phase 1: Layer 1 Base Patch + Layer 2b Nuzlocke Isolation
 
-- [ ] **Pull pending OST Patch update (`67b109ac` → `465daa8c`)**
-  - Pull `patches/upstream/bb2-ost-patch`, verify 0 conflicts across `AL[4]`, `OV 36`, `a/2/4/7`, and `swan_sound_data.sdat`, check NTR headroom (`<= 0x1F800000`), and refresh `patches/manifest.json`.
+- [x] **Pull pending OST Patch update (`67b109ac` → `465daa8c`)**
+  - Pulled `patches/upstream/bb2-ost-patch`, relaxed `n >= 6222` in `build_ost_sdat()` for the 5 new tracks (`n=6227`), verified 0 conflicts and `ALL VERIFICATION CHECKS PASSED!` — packed NTR dropped from `501.84 MB` to **`484.37 MB`** (`19.63 MB` headroom!).
 - [ ] **Isolate Nuzlocke Challenge into Optional Layer 2b Patch (`boundless-black2-nuzlocke.xdelta`)**
   - Strip Collection r26's 37 `nuzlocke-*` hooks and Nuzlocke code from Base Enhanced (reclaiming Main RAM in `AL[6]`), and emit Nuzlocke as a clean stackable `.xdelta` on top of Base.
 - [ ] **Add 3D Battle Background Toggle**
