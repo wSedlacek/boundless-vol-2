@@ -147,12 +147,13 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_127] = n127.save()
         print(f'  Patched a/1/2/7: {len(enc_cfg["locations"])} wild encounter tables curated')
 
-    # Step 7: Apply Curated Unova & Johto Trainers (a/0/9/1 & a/0/9/2) + Johto Route Curve Polish
+    # Step 7: Apply ALL Curated Unova, Johto & Route Trainers (a/0/9/1 & a/0/9/2)
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})
     johto_cfg = load_json('trainers_johto.json', {'trainers': []})
+    routes_cfg = load_json('trainers_routes.json', {'trainers': []})
     polish_cfg = load_json('trainer_polish.json', {'level_bands': []})
     curated_ids: set[int] = set()
-    all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', [])
+    all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', []) + routes_cfg.get('trainers', [])
     for tr in all_trainers:
         tid = int(tr['id'])
         curated_ids.add(tid)

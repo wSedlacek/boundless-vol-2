@@ -192,10 +192,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             wild_species_by_split.setdefault(int(split), set()).update(seen_sp)
     stats['encounters_patched'] = len(enc_cfg.get('locations', []))
 
-    # 5. Validate trainers_unova.json + trainers_johto.json (Laws 3, 4, 5, 6, 11)
+    # 5. Validate trainers_unova.json + trainers_johto.json + trainers_routes.json (Laws 3, 4, 5, 6, 11)
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})
     johto_cfg = load_json('trainers_johto.json', {'trainers': []})
-    all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', [])
+    routes_cfg = load_json('trainers_routes.json', {'trainers': []})
+    all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', []) + routes_cfg.get('trainers', [])
     seen_tids: set[int] = set()
     johto_leader_order = ['Falkner', 'Bugsy', 'Whitney', 'Morty', 'Chuck', 'Jasmine', 'Pryce', 'Clair', 'Will', 'Koga', 'Bruno', 'Karen', 'Lance', 'Red']
     johto_max_lv: dict[str, int] = {}
