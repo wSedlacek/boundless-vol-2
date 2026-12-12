@@ -22,28 +22,33 @@ CW_PATCH    := patches/upstream/CascadeWhitePatch_0.1.82.xdelta
 BB2_ROM     := roms/boundless_black2.nds
 CW_ROM      := roms/cascade_white.nds
 ENH_ROM     := roms/boundless_black2_enhanced.nds
+NUZ_ROM     := build/bb2_enhanced_nuzlocke.nds
 
 OUT_BB2_XDELTA := output/boundless-black-2-v1.0.10-cascade-features.xdelta
 OUT_B2_XDELTA  := output/boundless-black-2-v1.0.10-with-cascade-features-from-black2.xdelta
+OUT_NUZ_XDELTA := output/boundless-black2-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom verify xdelta check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke xdelta nuzlocke-xdelta check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
 	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone)"
 	@echo "  make base-roms        Generate roms/boundless_black2.nds and roms/cascade_white.nds from vanilla ROMs"
 	@echo "  make payload          Compile src/*.c + src/trampolines.s -> build/payload.bin"
-	@echo "  make rom              Build roms/boundless_black2_enhanced.nds (all 6 feature suites)"
-	@echo "  make verify           Run exhaustive structural, ARM9, overlay, AI, OST, Collection & asset checks"
-	@echo "  make xdelta           Build & round-trip SHA-256 verify both distributable .xdelta patches"
+	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds)"
+	@echo "  make rom-nuzlocke     Build Layer 1 Base + Layer 2b Optional Nuzlocke ROM (build/bb2_enhanced_nuzlocke.nds)"
+	@echo "  make verify           Run exhaustive verification on Layer 1 Base ROM"
+	@echo "  make verify-nuzlocke  Run exhaustive verification on Layer 1 + Layer 2b Nuzlocke ROM"
+	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
+	@echo "  make nuzlocke-xdelta  Build & round-trip verify Layer 2b optional Nuzlocke .xdelta (on top of Layer 1 Base)"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
-	@echo "  make all              Run payload -> rom -> verify -> xdelta"
+	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
 	@echo "  make clean            Remove build/ and output/ (preserves roms/)"
 
-all: payload rom verify xdelta
+all: payload rom verify xdelta rom-nuzlocke verify-nuzlocke nuzlocke-xdelta
 
 setup:
 	@python3 -m venv .venv
@@ -92,8 +97,27 @@ rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py
 
+rom-nuzlocke: payload
+	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py --with-nuzlocke --out "$(NUZ_ROM)"
+
 verify:
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py
+
+verify-nuzlocke:
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --with-nuzlocke --rom "$(NUZ_ROM)"
+
+nuzlocke-xdelta:
+	@mkdir -p output
+	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
+	@test -f "$(NUZ_ROM)" || (echo "ERROR: $(NUZ_ROM) not found. Run 'make rom-nuzlocke' first." && exit 1)
+	@echo "Generating Layer 2b optional Nuzlocke delta on top of Layer 1 Base Enhanced..."
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" "$(NUZ_ROM)" "$(OUT_NUZ_XDELTA)"
+	@echo "Round-trip verifying $(OUT_NUZ_XDELTA)..."
+	$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_NUZ_XDELTA)" build/_verify_nuz.nds
+	@cmp -s "$(NUZ_ROM)" build/_verify_nuz.nds || (echo "ERROR: Nuzlocke xdelta round-trip mismatch!" && rm -f build/_verify_nuz.nds && exit 1)
+	@rm -f build/_verify_nuz.nds
+	@ls -lh "$(OUT_NUZ_XDELTA)"
 
 xdelta:
 	@mkdir -p output

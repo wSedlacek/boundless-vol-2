@@ -8,8 +8,8 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
 
 - [x] **Pull pending OST Patch update (`67b109ac` → `465daa8c`)**
   - Pulled `patches/upstream/bb2-ost-patch`, relaxed `n >= 6222` in `build_ost_sdat()` for the 5 new tracks (`n=6227`), verified 0 conflicts and `ALL VERIFICATION CHECKS PASSED!` — packed NTR dropped from `501.84 MB` to **`484.37 MB`** (`19.63 MB` headroom!).
-- [ ] **Isolate Nuzlocke Challenge into Optional Layer 2b Patch (`boundless-black2-nuzlocke.xdelta`)**
-  - Strip Collection r26's 37 `nuzlocke-*` hooks and Nuzlocke code from Base Enhanced (reclaiming Main RAM in `AL[6]`), and emit Nuzlocke as a clean stackable `.xdelta` on top of Base.
+- [x] **Isolate Nuzlocke Challenge into Optional Layer 2b Patch (`boundless-black2-nuzlocke.xdelta`)**
+  - Stripped Collection r26's Nuzlocke ARM9 static/AL[4]/AL[6]/9-overlay hooks from Layer 1 Base, placed relocated Definitive moves inside Nuzlocke's freed `AL[6]` rodata hole (`0x02235080..0x02235F20`), reclaimed `+4 KB` Main RAM (`ArenaLo 0x0223A800 -> 0x02239900`, `Heap1 0x19CE00 -> 0x19DE00`, 9 autoloads), and emitted round-trip-verified `output/boundless-black2-nuzlocke.xdelta` (`9.7 KB`).
 - [ ] **Add 3D Battle Background Toggle**
   - Add a persisted ON/OFF toggle gating `Hook_3DBG_SaveBtlFieldStatus` / `Hook_3DBG_SetTrainerLocal` in `src/payload.c`.
 - [ ] **Add Portable PC to the Select Menu**
