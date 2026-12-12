@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Eliminates Mail/Incense clutter & banned Lax Incense, removes BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
+  "description": "Boundless Black 2 Redux \u2014 Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
   "marts": [
     {
       "mart_id": 0,
@@ -286,8 +286,9 @@
     {
       "mart_id": 22,
       "split": 4,
-      "location": "Driftveil Market Held-Item Stall (was Incense Stall)",
-      "replace_items": [
+      "location": "Driftveil Market Stall (Incenses + Mid-Game Held Items)",
+      "note": "Preserves all 9 vanilla breeding Incenses (including Lax Incense) while adding core mid-game competitive items",
+      "add_items": [
         "Muscle Band",
         "Wise Glasses",
         "Expert Belt",
@@ -297,14 +298,14 @@
         "Scope Lens",
         "Eviolite",
         "Metronome"
-      ],
-      "note": "Eliminates Law-3 banned Lax Incense & useless breeding incenses; offers core mid-game competitive items"
+      ]
     },
     {
       "mart_id": 20,
       "split": 7,
-      "location": "Shopping Mall Nine Tactical Gear Clerk (was X-Items)",
-      "replace_items": [
+      "location": "Shopping Mall Nine Battle Clerk (X-Items + Tactical Gear)",
+      "note": "Preserves all 8 vanilla X-Items while adding late-Unova competitive equipment",
+      "add_items": [
         "Heavy-Duty Boots",
         "Assault Vest",
         "Safety Goggles",
@@ -315,8 +316,7 @@
         "Life Orb",
         "Terrain Extender",
         "Shed Shell"
-      ],
-      "note": "Turns Shopping Mall Nine into a true late-Unova competitive equipment hub"
+      ]
     },
     {
       "mart_id": 7,

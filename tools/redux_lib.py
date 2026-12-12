@@ -511,12 +511,20 @@ def build_tm_move_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
     return tm_to_move
 
 
-PROTECTED_ITEM_SUFFIXES = ('ite', 'ite x', 'ite y', 'ite z', 'ite g', 'plate', 'stone', 'mail')
+PROTECTED_ITEM_SUFFIXES = ('ite', 'ite x', 'ite y', 'ite z', 'ite g', 'plate', 'stone', 'mail', 'incense')
 PROTECTED_ITEM_EXACT = {
     'townmap', 'bicycle', 'dexnav', 'keystone', 'colressmchn', 'dnasplicers', 'permit',
     'prisonbottle', 'tealmask', 'droppeditem', 'oaksletter', 'infrarecandy', 'masterball',
     'hm01', 'hm02', 'hm03', 'hm04', 'hm05', 'hm06', 'reinsofunity', 'adamantcrystal',
     'lustrousglobe', 'rustedshield', 'rustedsword', 'ovalcharm', 'shinycharm',
+    # Law 9 Player Item Preservation: never overwrite unique held items on the ground!
+    'brightpowder', 'stickybarb', 'gripclaw', 'smokeball', 'quickclaw', 'kingsrock', 'razorfang',
+    'leftovers', 'blacksludge', 'eviolite', 'rockyhelmet', 'lightclay', 'widelens', 'scopelens',
+    'expertbelt', 'muscleband', 'wiseglasses', 'lifeorb', 'focussash', 'shellbell',
+    'choiceband', 'choicespecs', 'choicescarf', 'assaultvest', 'heavydutyboots',
+    'weaknesspolicy', 'safetygoggles', 'airballoon', 'flameorb', 'toxicorb', 'ejectbutton',
+    'redcard', 'shedshell', 'floatstone', 'ringtarget', 'metronome', 'soothebell', 'destinyknot',
+    'luckyegg', 'expshare', 'amuletcoin', 'cleanse tag',
 }
 
 
