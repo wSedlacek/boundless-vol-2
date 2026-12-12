@@ -28,6 +28,8 @@ __pycache__/
 ref/
 tools/*_disasm.txt
 tools/melon_helper
+research/*.sqlite
+research/sources/
 
 # OS / editor noise
 .DS_Store

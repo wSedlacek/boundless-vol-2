@@ -1,0 +1,39 @@
+# Isolated ROM-Hack Research Suite (`research/`)
+
+This directory contains the completely isolated SQLite database builder and cross-generation analysis scripts powering [docs/REDUX_PHILOSOPHY.md](../docs/REDUX_PHILOSOPHY.md), [docs/TEAM_DESIGN_CASE_STUDIES.md](../docs/TEAM_DESIGN_CASE_STUDIES.md), and [docs/DIFFICULTY_ANATOMY.md](../docs/DIFFICULTY_ANATOMY.md).
+
+Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream downloads in `research/sources/`) are gitignored; all schema, ingestion, and analysis scripts are version-controlled for reproducibility.
+
+## Coverage (21 ROM Hacks Across Gens 1–8)
+- **Sandbox Baseline:** Boundless Black 2 `v1.0.10` + Definitive Moves (`bb2_v10_definitive`)
+- **Legacy Series (4):** Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy
+- **Drayano (6):** FireRed Omega, Sacred Gold / Storm Silver, Blaze Black 1, Blaze Black 2 Redux 1.4, Renegade Platinum, Rising Ruby / Sinking Sapphire
+- **Buffel Saft (3):** Eternal X / Wilting Y, Photonic Sun / Prismatic Moon, Inclement Emerald
+- **Tactical / Modern / Difficulty (7):** Cascade White 2, Radical Red 4.1 (Normal + Hardcore), Pokémon Run & Bun (`dekzeh/calc`), Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo
+
+## Rebuilding & Running Analyses
+```bash
+# 1. Initialize schema (14 tables, 3 views)
+PYTHONPATH=. python3 research/init_db.py
+
+# 2. Ingest datasets (NDS ROM scripts require the repo venv with ndspy)
+PYTHONPATH=. .venv/bin/python3 research/ingest_nds_roms.py
+PYTHONPATH=. python3 research/ingest_legacy.py
+PYTHONPATH=. python3 research/ingest_xy_legacy.py
+PYTHONPATH=. python3 research/ingest_dynamic_calc.py
+PYTHONPATH=. python3 research/ingest_radical_red.py
+PYTHONPATH=. python3 research/ingest_run_and_bun.py
+PYTHONPATH=. .venv/bin/python3 research/ingest_movepools.py
+PYTHONPATH=. .venv/bin/python3 research/ingest_tm_availability.py
+PYTHONPATH=. python3 research/ingest_design_notes.py
+
+# 3. Run analytical reports
+PYTHONPATH=. python3 research/analyze.py
+PYTHONPATH=. python3 research/deep_analysis.py
+PYTHONPATH=. python3 research/analyze_movepools.py
+PYTHONPATH=. python3 research/synergy_and_story_study.py
+PYTHONPATH=. python3 research/johto_routes_ecology_study.py
+PYTHONPATH=. python3 research/analyze_difficulty.py
+PYTHONPATH=. python3 research/analyze_forms_and_megas.py
+PYTHONPATH=. python3 research/analyze_aces.py
+```

@@ -1,0 +1,75 @@
+# Boundless Black 2 Enhanced — Master Roadmap & TODO
+
+See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature matrix and 3-layer patch architecture, and [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md) for the backward-from-milestones design manifesto.
+
+---
+
+## Phase 1: Layer 1 Base Patch + Layer 2b Nuzlocke Isolation
+
+- [ ] **Pull pending OST Patch update (`67b109ac` → `465daa8c`)**
+  - Pull `patches/upstream/bb2-ost-patch`, verify 0 conflicts across `AL[4]`, `OV 36`, `a/2/4/7`, and `swan_sound_data.sdat`, check NTR headroom (`<= 0x1F800000`), and refresh `patches/manifest.json`.
+- [ ] **Isolate Nuzlocke Challenge into Optional Layer 2b Patch (`boundless-black2-nuzlocke.xdelta`)**
+  - Strip Collection r26's 37 `nuzlocke-*` hooks and Nuzlocke code from Base Enhanced (reclaiming Main RAM in `AL[6]`), and emit Nuzlocke as a clean stackable `.xdelta` on top of Base.
+- [ ] **Add 3D Battle Background Toggle**
+  - Add a persisted ON/OFF toggle gating `Hook_3DBG_SaveBtlFieldStatus` / `Hook_3DBG_SetTrainerLocal` in `src/payload.c`.
+- [ ] **Add Portable PC to the Select Menu**
+  - Integrate Portable PC access into the Select / Y-button quick menu (modeled on Kalaay's `PMC.rpm`, with zero Pokémon Center NPC changes).
+- [ ] **Difficulty-Driven Level Caps (Edge EXP) & Options Menu Cleanup**
+  - Update level-cap handling to use **Edge EXP** (stop at 1 EXP shy of the cap instead of losing EXP).
+  - Wire difficulty modes cleanly:
+    - **Easy Mode:** disables level caps; normal Shift/Set option available.
+    - **Normal Mode:** Edge EXP level caps enabled; Shift/Set option available.
+    - **Challenge Mode:** Edge EXP level caps enabled, **forces Set battle style**, and **hides the Set/Shift row** from Options.
+  - **All modes:** remove the **Level Cap** row from the Options menu.
+- [ ] **Verify & Ship Layer 1 Base + Layer 2b Nuzlocke**
+  - Round-trip verify Base Enhanced `.xdelta` and Optional Nuzlocke `.xdelta` via `verify_rom.py` + melonDS boot/battle tests.
+
+---
+
+## Phase 2: Isolated SQLite ROM-Hack Database & Design-Intent Research ✅ COMPLETE
+
+*Runs completely isolated in `research/` (does not touch the ROM build pipeline).*
+
+- [x] **Initialize SQLite Schema (`research/schema.sql`, `research/init_db.py`)**
+  - 14 normalized tables (`hacks`, `design_notes`, `species_changes`, `move_changes`, `ability_changes`, `learnset_changes`, `pokemon_learnsets`, `pokemon_evolutions`, `tm_availability`, `locations`, `encounters`, `trainers`, `trainer_pokemon`, `milestone_curriculum`) + 3 views.
+- [x] **Ingest Sandbox Baseline (`bb2_v10_definitive`) & Cascade White 2 (`cascade_white_2`)**
+  - Full ROM binary ingestion including `a/0/1/6`, `a/0/1/8`, `a/0/1/9`, `a/1/2/4`, `a/0/2/5[1535]` (`TML1` TM96–TM125), ARM9 TM tables, and `CascadeWhite2CodeInjection` C++ / `CascadeWhiteAI.md` audit.
+- [x] **Ingest the Legacy Series (Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy)**
+  - Parsed from pret disassemblies + official `pokemonlegacy.com/data/*/game-data.json` (including full movepools & TM mart/pickup investment).
+- [x] **Ingest Premier Difficulty / Balance Hacks (21 Hacks Total Across Gens 1–8)**
+  - Ingested Radical Red 4.1 (Normal + Hardcore), Pokémon Run & Bun (`dekzeh/calc`), BB2 Redux 1.4, Renegade Platinum, Sacred Gold / Storm Silver, FireRed Omega, Blaze Black 1, Rising Ruby / Sinking Sapphire, Eternal X / Wilting Y, Photonic Sun / Prismatic Moon, Inclement Emerald, Sterling Silver, Luminescent Platinum, Vintage White+, and Emerald Kaizo.
+- [x] **Online Research on Creator Design Intentions**
+  - Cataloged 33 curated design-intent records in `design_notes` covering Legacy Team, Drayano, Buffel Saft, Cascade White 2, Radical Red, Skeli (Unbound), and dekzeh (Run & Bun).
+
+---
+
+## Phase 3: Mass Analysis & Redux Design Philosophy ✅ COMPLETE
+
+- [x] **Run Cross-Hack Quantitative & Contextual Analysis (`research/analyze*.py`)**
+  - Completed school comparisons (`deep_analysis.py`), full movepool + TM/Tutor investment audit (`analyze_movepools.py`), synergy/character-arc/foreshadowing study (`synergy_and_story_study.py`), Johto/route/ecology BST audit (`johto_routes_ecology_study.py`), Radical Red + Run & Bun difficulty dissection (`analyze_difficulty.py`), Mega/G-Max/Regional pacing (`analyze_forms_and_megas.py`), and Signature Pokémon metrics (`analyze_aces.py`).
+- [x] **Author Redux Philosophy, Doctrine & Evidence Handbooks**
+  - Published [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md) (12 Enforceable Doctrine Laws), [TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md), and [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md).
+
+---
+
+## Phase 4: Layer 2a — Optional Boundless Black 2 Redux Patch
+
+- [ ] **Unified Move & Ability Balance Layer (`data/balance/*.yaml` + `tools/apply_balance.py`)**
+  - Apply vetted move, ability, and species buffs consistently across Gens 1–9 (including any missing Cascade White / Gen 6–9 ability/move handlers in `src/`), keeping `a/1/6/9` AI remaps in sync.
+- [ ] **Complete Encounter Table Redux (`data/encounters/*.yaml` + `tools/build_encounters.py`)**
+  - Re-architect all Unova & Johto route, cave, water, fishing, DexNav, gift, and Hidden Grotto encounters using our full Gen 1–9 sandbox.
+- [ ] **Complete Trainer Roster Redux (`data/trainers/*.yaml` + `tools/build_trainers.py`)**
+  - Build Cascade-style curated teams (regular + milestone trainers) with Gen 1–9 Pokémon & Megas, compiled with automated legality/level-cap/AI validation and proper Easy / Normal / Challenge mode scaling.
+- [ ] **Emit Optional Layer 2a Redux `.xdelta`**
+  - Produce `output/boundless-black2-redux.xdelta` (applies cleanly on top of Layer 1 Base, and coexists cleanly with Layer 2b Optional Nuzlocke).
+
+---
+
+## Backlog (Candidate Patches to Evaluate Later)
+
+- [ ] **60 FPS Unlock (Overworld / Menus)** — Scoped outside battle so Collection's 2x/3x/5x battle speed stays intact.
+- [ ] **No-Outlines (3D Graphics)** — Optional visual polish for upscaled melonDS.
+- [ ] **Hidden Grotto QoL** — Faster/guaranteed respawn rates.
+- [ ] **Cascade White Field Effects (`A1_FieldEffects.cpp`)** — Optional arena modifiers for Redux gyms.
+- [ ] **Bag Auto-Sort / Button Script (`01_ButtonScript.dll`)** — Extra field/UI QoL.
+- [ ] **Single-Screen Handheld Converter (`rob-nrv/1screen-convert`)** — Optional post-build output.
