@@ -68,7 +68,8 @@
             "Close Combat",
             "Swords Dance"
           ],
-          "item": "Pinsirite"
+          "item": "Pinsirite",
+          "ability": "Mold Breaker"
         },
         {
           "species": "Volcarona",
@@ -79,7 +80,8 @@
             "Bug Buzz",
             "Giga Drain"
           ],
-          "item": "Heavy-Duty Boots"
+          "item": "Heavy-Duty Boots",
+          "ability": "Flame Body"
         }
       ],
       "note": "Alder Unova Postgame Bridge (76-78) -> Volcarona Ace"
@@ -146,13 +148,13 @@
           "species": "Staraptor",
           "level": 75,
           "moves": [
-            "Brave Bird",
-            "Double-Edge",
             "Close Combat",
+            "Dual Wingbeat",
+            "Roost",
             "U-turn"
           ],
           "item": "Choice Scarf",
-          "ability": "Reckless"
+          "ability": "Intimidate"
         },
         {
           "species": "Pidgeot",
@@ -160,10 +162,11 @@
           "moves": [
             "Hurricane",
             "Heat Wave",
-            "Hyper Beam",
-            "U-turn"
+            "Focus Blast",
+            "Roost"
           ],
-          "item": "Pidgeotite"
+          "item": "Pidgeotite",
+          "ability": "No Guard"
         }
       ],
       "note": "Johto Gym 1 Falkner (Lv 76): Tailwind Flying + Mega Pidgeot Ace"
@@ -219,11 +222,12 @@
           "level": 78,
           "moves": [
             "First Impression",
+            "Leech Life",
             "Liquidation",
-            "Aqua Jet",
             "Close Combat"
           ],
-          "item": "Assault Vest"
+          "item": "Assault Vest",
+          "ability": "Tough Claws"
         },
         {
           "species": "Heracross",
@@ -242,8 +246,8 @@
           "level": 79,
           "moves": [
             "Bullet Punch",
-            "U-turn",
             "Close Combat",
+            "Dual Wingbeat",
             "Swords Dance"
           ],
           "item": "Scizorite",
@@ -290,12 +294,13 @@
           "species": "Lickilicky",
           "level": 80,
           "moves": [
+            "Play Rough",
             "Body Slam",
-            "Earthquake",
-            "Ice Punch",
-            "Knock Off"
+            "Knock Off",
+            "Slack Off"
           ],
-          "item": "Assault Vest"
+          "item": "Assault Vest",
+          "ability": "Unaware"
         },
         {
           "species": "Bewear",
@@ -313,12 +318,13 @@
           "species": "Lopunny",
           "level": 81,
           "moves": [
+            "Close Combat",
             "Fake Out",
-            "Return",
-            "Hi Jump Kick",
-            "U-turn"
+            "Triple Axel",
+            "Swords Dance"
           ],
-          "item": "Lopunnite"
+          "item": "Lopunnite",
+          "ability": "Scrappy"
         },
         {
           "species": "Miltank",
@@ -354,7 +360,8 @@
             "Ice Shard",
             "Low Kick"
           ],
-          "item": "Focus Sash"
+          "item": "Focus Sash",
+          "ability": "Technician"
         },
         {
           "species": "Talonflame",
@@ -395,12 +402,13 @@
           "species": "Alakazam",
           "level": 83,
           "moves": [
-            "Psychic",
+            "Nasty Plot",
+            "Psyshock",
             "Focus Blast",
-            "Shadow Ball",
-            "Dazzling Gleam"
+            "Shadow Ball"
           ],
-          "item": "Alakazite"
+          "item": "Alakazite",
+          "ability": "Magic Guard"
         },
         {
           "species": "Feraligatr",
@@ -455,12 +463,13 @@
           "species": "Dusknoir",
           "level": 83,
           "moves": [
-            "Shadow Sneak",
+            "Drain Punch",
             "Shadow Punch",
-            "Earthquake",
-            "Ice Punch"
+            "Ice Punch",
+            "Will-O-Wisp"
           ],
-          "item": "Assault Vest"
+          "item": "Assault Vest",
+          "ability": "Iron Fist"
         },
         {
           "species": "Golurk",
@@ -483,18 +492,20 @@
             "Mystical Fire",
             "Nasty Plot"
           ],
-          "item": "Focus Sash"
+          "item": "Focus Sash",
+          "ability": "Levitate"
         },
         {
           "species": "Gengar",
           "level": 85,
           "moves": [
+            "Nasty Plot",
             "Shadow Ball",
             "Sludge Wave",
-            "Focus Blast",
-            "Nasty Plot"
+            "Focus Blast"
           ],
-          "item": "Gengarite"
+          "item": "Gengarite",
+          "ability": "Levitate"
         }
       ],
       "note": "Johto Gym 4 Morty (Lv 85): Hex/Status Ghost -> Mega Gengar Ace"
@@ -518,7 +529,8 @@
             "Dark Pulse",
             "Pain Split"
           ],
-          "item": "Leftovers"
+          "item": "Leftovers",
+          "ability": "Intimidate"
         },
         {
           "species": "Milotic",
@@ -541,7 +553,8 @@
             "Shadow Ball",
             "Ice Shard"
           ],
-          "item": "Heavy-Duty Boots"
+          "item": "Heavy-Duty Boots",
+          "ability": "Slush Rush"
         },
         {
           "species": "Togekiss",
@@ -564,18 +577,20 @@
             "ExtremeSpeed",
             "Swords Dance"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Adaptability"
         },
         {
           "species": "Garchomp",
           "level": 86,
           "moves": [
+            "Scale Shot",
             "Earthquake",
-            "Outrage",
-            "Stone Edge",
+            "Iron Head",
             "Swords Dance"
           ],
-          "item": "Garchompite"
+          "item": "Garchompite",
+          "ability": "Rough Skin"
         }
       ],
       "note": "Cynthia Undella (Lv 86) -> Mega Garchomp Ace"
@@ -620,8 +635,8 @@
           "moves": [
             "Aqua Step",
             "Close Combat",
-            "Brave Bird",
-            "U-turn"
+            "Triple Axel",
+            "Flip Turn"
           ],
           "item": "Focus Sash",
           "ability": "Moxie"
@@ -642,12 +657,13 @@
           "species": "Medicham",
           "level": 86,
           "moves": [
-            "Fake Out",
-            "Hi Jump Kick",
+            "Close Combat",
             "Zen Headbutt",
-            "Bullet Punch"
+            "Bullet Punch",
+            "Fake Out"
           ],
-          "item": "Medichamite"
+          "item": "Medichamite",
+          "ability": "Pure Power"
         },
         {
           "species": "Poliwrath",
@@ -679,8 +695,8 @@
           "level": 87,
           "moves": [
             "Stealth Rock",
-            "Spikes",
             "Body Press",
+            "Brave Bird",
             "Roost"
           ],
           "item": "Rocky Helmet",
@@ -704,11 +720,11 @@
           "moves": [
             "Gigaton Hammer",
             "Play Rough",
-            "Fake Out",
-            "Knock Off"
+            "Knock Off",
+            "Swords Dance"
           ],
           "item": "Assault Vest",
-          "ability": "Mold Breaker"
+          "ability": "Steelworker"
         },
         {
           "species": "Kingambit",
@@ -726,9 +742,9 @@
           "species": "Gholdengo",
           "level": 88,
           "moves": [
+            "Nasty Plot",
             "Make It Rain",
             "Shadow Ball",
-            "Focus Blast",
             "Recover"
           ],
           "item": "Choice Scarf",
@@ -775,13 +791,13 @@
           "species": "Lapras",
           "level": 89,
           "moves": [
+            "Hyper Voice",
             "Freeze-Dry",
             "Hydro Pump",
-            "Ice Shard",
             "Thunderbolt"
           ],
           "item": "Leftovers",
-          "ability": "Water Absorb"
+          "ability": "Refrigerate"
         },
         {
           "species": "Avalugg",
@@ -804,7 +820,8 @@
             "Ice Shard",
             "Swords Dance"
           ],
-          "item": "Focus Sash"
+          "item": "Focus Sash",
+          "ability": "Technician"
         },
         {
           "species": "Glalie",
@@ -815,16 +832,17 @@
             "Ice Shard",
             "Explosion"
           ],
-          "item": "Glalitite"
+          "item": "Glalitite",
+          "ability": "Refrigerate"
         },
         {
           "species": "Mamoswine",
           "level": 91,
           "moves": [
+            "High Horsepower",
             "Icicle Crash",
-            "Earthquake",
             "Ice Shard",
-            "Stone Edge"
+            "Knock Off"
           ],
           "item": "Life Orb",
           "ability": "Thick Fat"
@@ -870,9 +888,9 @@
           "species": "Garchomp",
           "level": 91,
           "moves": [
+            "Scale Shot",
             "Earthquake",
-            "Outrage",
-            "Stone Edge",
+            "StompingTantrum",
             "Swords Dance"
           ],
           "item": "Yache Berry",
@@ -894,10 +912,10 @@
           "species": "Dragalge",
           "level": 92,
           "moves": [
+            "Sludge Bomb",
             "Draco Meteor",
-            "Sludge Wave",
-            "Focus Blast",
-            "Flip Turn"
+            "Flip Turn",
+            "Focus Blast"
           ],
           "item": "Assault Vest",
           "ability": "Adaptability"
@@ -936,7 +954,8 @@
             "Ice Shard",
             "Low Kick"
           ],
-          "item": "Focus Sash"
+          "item": "Focus Sash",
+          "ability": "Technician"
         },
         {
           "species": "Magnezone",
@@ -947,7 +966,8 @@
             "Volt Switch",
             "Body Press"
           ],
-          "item": "Air Balloon"
+          "item": "Air Balloon",
+          "ability": "Magnet Pull"
         },
         {
           "species": "Feraligatr",
@@ -983,7 +1003,8 @@
             "Ice Shard",
             "Swords Dance"
           ],
-          "item": "Focus Sash"
+          "item": "Focus Sash",
+          "ability": "Technician"
         },
         {
           "species": "Talonflame",
@@ -1006,7 +1027,8 @@
             "Volt Switch",
             "Body Press"
           ],
-          "item": "Choice Specs"
+          "item": "Choice Specs",
+          "ability": "Magnet Pull"
         },
         {
           "species": "Mimikyu",
@@ -1023,12 +1045,13 @@
           "species": "Alakazam",
           "level": 95,
           "moves": [
-            "Psychic",
+            "Nasty Plot",
+            "Psyshock",
             "Focus Blast",
-            "Shadow Ball",
-            "Dazzling Gleam"
+            "Shadow Ball"
           ],
-          "item": "Alakazite"
+          "item": "Alakazite",
+          "ability": "Magic Guard"
         },
         {
           "species": "Feraligatr",
@@ -1064,7 +1087,8 @@
             "Foul Play",
             "Pain Split"
           ],
-          "item": "Leftovers"
+          "item": "Leftovers",
+          "ability": "Intimidate"
         },
         {
           "species": "Roserade",
@@ -1099,7 +1123,8 @@
             "ExtremeSpeed",
             "Swords Dance"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Adaptability"
         },
         {
           "species": "Milotic",
@@ -1117,12 +1142,13 @@
           "species": "Garchomp",
           "level": 96,
           "moves": [
+            "Scale Shot",
             "Earthquake",
-            "Outrage",
-            "Stone Edge",
+            "Iron Head",
             "Swords Dance"
           ],
-          "item": "Garchompite"
+          "item": "Garchompite",
+          "ability": "Rough Skin"
         }
       ],
       "note": "Cynthia Rematch (Lv 96)"
@@ -1194,7 +1220,8 @@
             "Surf",
             "Recover"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Levitate"
         },
         {
           "species": "Slowbro",
@@ -1205,7 +1232,8 @@
             "Ice Beam",
             "Slack Off"
           ],
-          "item": "Slowbronite"
+          "item": "Slowbronite",
+          "ability": "Regenerator"
         }
       ],
       "note": "Johto E4 Will (Lv 95): Psychic synergy -> Mega Slowbro Ace"
@@ -1276,7 +1304,8 @@
             "Drill Run",
             "Protect"
           ],
-          "item": "Beedrillite"
+          "item": "Beedrillite",
+          "ability": "Technician"
         },
         {
           "species": "Crobat",
@@ -1407,7 +1436,8 @@
             "Ice Shard",
             "Swords Dance"
           ],
-          "item": "Focus Sash"
+          "item": "Focus Sash",
+          "ability": "Technician"
         },
         {
           "species": "Honchkrow",
@@ -1441,7 +1471,8 @@
             "Sludge Bomb",
             "Nasty Plot"
           ],
-          "item": "Houndoominite"
+          "item": "Houndoominite",
+          "ability": "Flash Fire"
         },
         {
           "species": "Umbreon",
@@ -1484,9 +1515,9 @@
           "species": "Garchomp",
           "level": 98,
           "moves": [
+            "Scale Shot",
             "Earthquake",
-            "Outrage",
-            "Stone Edge",
+            "Spikes",
             "Swords Dance"
           ],
           "item": "Focus Sash",
@@ -1501,7 +1532,8 @@
             "Earthquake",
             "Ice Shard"
           ],
-          "item": "Expert Belt"
+          "item": "Expert Belt",
+          "ability": "Thermal Exchange"
         },
         {
           "species": "Roaring Moon",
@@ -1530,9 +1562,9 @@
           "species": "Dragonite",
           "level": 99,
           "moves": [
+            "Scale Shot",
+            "Ice Spinner",
             "ExtremeSpeed",
-            "Outrage",
-            "Earthquake",
             "Dragon Dance"
           ],
           "item": "Heavy-Duty Boots",
@@ -1570,7 +1602,7 @@
             "Giga Drain",
             "Sludge Bomb",
             "Earth Power",
-            "Sleep Powder"
+            "Weather Ball"
           ],
           "item": "Life Orb",
           "ability": "Chlorophyll"
@@ -1580,9 +1612,9 @@
           "level": 99,
           "moves": [
             "Shell Smash",
-            "Hydro Pump",
-            "Ice Beam",
-            "Aura Sphere"
+            "Water Pulse",
+            "Aura Sphere",
+            "Dark Pulse"
           ],
           "item": "White Herb",
           "ability": "Mega Launcher"
@@ -1596,7 +1628,8 @@
             "Ice Beam",
             "Recover"
           ],
-          "item": "Expert Belt"
+          "item": "Expert Belt",
+          "ability": "Psychic Surge"
         },
         {
           "species": "Pikachu",
@@ -1614,12 +1647,13 @@
           "species": "Charizard",
           "level": 100,
           "moves": [
-            "Fire Blast",
+            "Weather Ball",
+            "Heat Wave",
             "SolarBeam",
-            "Focus Blast",
             "Roost"
           ],
-          "item": "Charizardite Y"
+          "item": "Charizardite Y",
+          "ability": "Solar Power"
         }
       ],
       "note": "Mt. Silver Apex Red (Lv 100 cap!): Drought Mega Charizard Y + Chlorophyll Venusaur + Light Ball Pikachu climax"
@@ -1643,7 +1677,8 @@
             "Moonblast",
             "Protect"
           ],
-          "item": "Leftovers"
+          "item": "Leftovers",
+          "ability": "Clear Body"
         },
         {
           "species": "Tornadus",
@@ -1654,7 +1689,8 @@
             "Focus Blast",
             "Nasty Plot"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Prankster"
         },
         {
           "species": "Iron Leaves",
@@ -1698,7 +1734,8 @@
             "Wild Charge",
             "Head Smash"
           ],
-          "item": "Emboarite"
+          "item": "Emboarite",
+          "ability": "Intimidate"
         }
       ],
       "note": "Fixes illegal Lv 101-103 Hilda -> Lv 98-100 Apex with Mega Emboar Ace"
@@ -1722,7 +1759,8 @@
             "Thunderbolt",
             "U-turn"
           ],
-          "item": "Choice Scarf"
+          "item": "Choice Scarf",
+          "ability": "Download"
         },
         {
           "species": "Thundurus",
@@ -1733,7 +1771,8 @@
             "Grass Knot",
             "Nasty Plot"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Prankster"
         },
         {
           "species": "Samurott",
@@ -1744,7 +1783,8 @@
             "Megahorn",
             "Aqua Jet"
           ],
-          "item": "Mystic Water"
+          "item": "Mystic Water",
+          "ability": "Sharpness"
         },
         {
           "species": "Dragapult",
@@ -1777,7 +1817,8 @@
             "Iron Head",
             "Rock Slide"
           ],
-          "item": "Excadrite"
+          "item": "Excadrite",
+          "ability": "Sand Rush"
         }
       ],
       "note": "Fixes illegal Lv 101-103 Hilbert -> Lv 98-100 Apex with Mega Excadrill Ace"

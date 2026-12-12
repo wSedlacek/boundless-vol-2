@@ -26,7 +26,8 @@ from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_DATA_DIR,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS,
     BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
-    write_move, patch_evolution_levels, patch_learnset, encode_trainer, rescale_trainer_levels,
+    write_move, patch_evolution_levels, patch_learnset, patch_script_items,
+    encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
 )
 from research.ingest_nds_roms import ENC_SLOTS
@@ -134,7 +135,25 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     errors.append(f"[economy_marts] mart {midx} item {it!r}: {exc}")
         if len(items) > 255:
             errors.append(f"[economy_marts] mart {midx} exceeds 255 items ({len(items)})")
+        banned_i_check = {norm_key(x) for x in BANNED_ITEMS}
+        for it in mart.get('add_items', []) + mart.get('replace_items', []):
+            if norm_key(str(it)) in banned_i_check:
+                errors.append(f"[Law 3 Mart] mart {midx} sells banned item {it!r}")
     stats['marts_patched'] = len(econ_cfg.get('marts', []))
+
+    # 3b. Validate economy_items.json (ground itemballs, hidden items, Johto overworld items in a/0/5/6)
+    items_cfg = load_json('economy_items.json', {'items': []})
+    n056 = ndspy.narc.NARC(rom.getFileByName('a/0/5/6'))
+    banned_i_check = {norm_key(x) for x in BANNED_ITEMS}
+    for entry in items_cfg.get('items', []):
+        if norm_key(str(entry.get('new_item', ''))) in banned_i_check:
+            errors.append(f"[Law 3 Ground Item] {entry.get('zone')} places banned item {entry.get('new_item')!r}")
+    try:
+        n_ground = patch_script_items(n056, items_cfg.get('items', []), lut)
+        stats['ground_items_patched'] = n_ground
+    except Exception as exc:
+        errors.append(f"[economy_items] {exc}")
+        stats['ground_items_patched'] = 0
 
     # 4. Validate & simulate encounters.json (Law 8: Wild BST ceilings & <=15 species/route)
     enc_cfg = load_json('encounters.json', {'locations': []})

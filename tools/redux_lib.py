@@ -509,3 +509,89 @@ def build_tm_move_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
             item_id = (328 + i) if i < 92 else (618 + (i - 92))
             tm_to_move[item_id] = mid
     return tm_to_move
+
+
+PROTECTED_ITEM_SUFFIXES = ('ite', 'ite x', 'ite y', 'ite z', 'ite g', 'plate', 'stone', 'mail')
+PROTECTED_ITEM_EXACT = {
+    'townmap', 'bicycle', 'dexnav', 'keystone', 'colressmchn', 'dnasplicers', 'permit',
+    'prisonbottle', 'tealmask', 'droppeditem', 'oaksletter', 'infrarecandy', 'masterball',
+    'hm01', 'hm02', 'hm03', 'hm04', 'hm05', 'hm06', 'reinsofunity', 'adamantcrystal',
+    'lustrousglobe', 'rustedshield', 'rustedsword', 'ovalcharm', 'shinycharm',
+}
+
+
+def is_protected_item_name(name: str) -> bool:
+    nk = norm_key(name)
+    if nk in PROTECTED_ITEM_EXACT:
+        return True
+    low = name.strip().lower()
+    if low.startswith('hm0'):
+        return True
+    if any(low.endswith(s) for s in PROTECTED_ITEM_SUFFIXES) and nk not in ('eviolite', 'hardstone', 'floatstone', 'everstone'):
+        return True
+    return False
+
+
+def patch_script_items(n056: ndspy.narc.NARC, items: list[dict], lut: BB2Lookup) -> int:
+    """In-place, 100% byte-length-preserving patching of ground itemballs (1240),
+    hidden items (1241), and Johto script_gift_28 items inside a/0/5/6.
+
+    Asserts exact opcode signature, exact expected_old item match, and refuses to
+    overwrite any Key Item, HM, Mega/G-Max Stone, Plate, or Evolution Stone.
+    """
+    modified_files: dict[int, bytearray] = {}
+    count = 0
+    for entry in items:
+        kind = entry['kind']
+        fid = int(entry['script_file'])
+        expected_old = entry['expected_old']
+        new_item = entry['new_item']
+        new_qty = int(entry.get('new_qty', 1))
+        assert 1 <= new_qty <= 99, f'Invalid qty {new_qty} for {entry}'
+        assert not is_protected_item_name(expected_old), (
+            f'Refusing to overwrite protected item {expected_old!r} in {entry}'
+        )
+        old_id = lut.item_id(expected_old)
+        new_id = lut.item_id(new_item)
+
+        if fid not in modified_files:
+            modified_files[fid] = bytearray(n056.files[fid])
+        buf = modified_files[fid]
+
+        if kind == 'overworld_ball':
+            idx = int(entry['entry_idx'])
+            rel = struct.unpack_from('<I', buf, idx * 4)[0]
+            off = (idx + 1) * 4 + rel
+            assert buf[off:off + 6] == b'\x2e\x00\x28\x00\x0c\x80', f'Bad ball sig at 1240[{idx}]'
+            assert buf[off + 8:off + 12] == b'\x28\x00\x0d\x80', f'Bad ball qty sig at 1240[{idx}]'
+            cur_id = struct.unpack_from('<H', buf, off + 6)[0]
+            assert cur_id == old_id, f'1240[{idx}] expected {expected_old}({old_id}), found {cur_id}'
+            struct.pack_into('<H', buf, off + 6, new_id)
+            struct.pack_into('<H', buf, off + 12, new_qty)
+            count += 1
+        elif kind == 'hidden_item':
+            idx = int(entry['entry_idx'])
+            rel = struct.unpack_from('<I', buf, idx * 4)[0]
+            off = (idx + 1) * 4 + rel
+            assert buf[off:off + 6] == b'\x2e\x00\x2a\x00\x00\x80', f'Bad hidden sig at 1241[{idx}]'
+            assert buf[off + 8:off + 12] == b'\x2a\x00\x01\x80', f'Bad hidden qty sig at 1241[{idx}]'
+            cur_id = struct.unpack_from('<H', buf, off + 6)[0]
+            assert cur_id == old_id, f'1241[{idx}] expected {expected_old}({old_id}), found {cur_id}'
+            struct.pack_into('<H', buf, off + 6, new_id)
+            struct.pack_into('<H', buf, off + 12, new_qty)
+            count += 1
+        elif kind == 'script_gift_28':
+            off = int(entry['offset'])
+            assert buf[off:off + 4] == b'\x28\x00\x00\x80', f'Bad gift_28 sig at {fid}@0x{off:x}'
+            assert buf[off + 6:off + 10] == b'\x28\x00\x01\x80', f'Bad gift_28 qty sig at {fid}@0x{off:x}'
+            cur_id = struct.unpack_from('<H', buf, off + 4)[0]
+            assert cur_id == old_id, f'script {fid}@0x{off:x} expected {expected_old}({old_id}), found {cur_id}'
+            struct.pack_into('<H', buf, off + 4, new_id)
+            struct.pack_into('<H', buf, off + 10, new_qty)
+            count += 1
+        else:
+            raise ValueError(f'Unknown economy_items kind: {kind!r}')
+
+    for fid, buf in modified_files.items():
+        n056.files[fid] = bytes(buf)
+    return count

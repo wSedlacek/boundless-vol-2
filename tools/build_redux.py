@@ -27,7 +27,8 @@ from tools.build_patch import (
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
-    patch_evolution_levels, patch_learnset, encode_trainer, rescale_trainer_levels, patch_encounter_file,
+    patch_evolution_levels, patch_learnset, patch_script_items,
+    encode_trainer, rescale_trainer_levels, patch_encounter_file,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -52,6 +53,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_018 = rom.filenames.idOf('a/0/1/8')
     fid_019 = rom.filenames.idOf('a/0/1/9')
     fid_021 = rom.filenames.idOf('a/0/2/1')
+    fid_056 = rom.filenames.idOf('a/0/5/6')
     fid_091 = rom.filenames.idOf('a/0/9/1')
     fid_092 = rom.filenames.idOf('a/0/9/2')
     fid_127 = rom.filenames.idOf('a/1/2/7')
@@ -62,6 +64,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n018 = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
     n021 = ndspy.narc.NARC(rom.files[fid_021])
+    n056 = ndspy.narc.NARC(rom.files[fid_056])
     n091 = ndspy.narc.NARC(rom.files[fid_091])
     n092 = ndspy.narc.NARC(rom.files[fid_092])
     n127 = ndspy.narc.NARC(rom.files[fid_127])
@@ -126,7 +129,14 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         n283.files[0] = bytes(mart_counts)
         rom.files[fid_282] = n282.save()
         rom.files[fid_283] = n283.save()
-        print(f'  Patched a/2/8/2 & a/2/8/3: {len(econ_cfg["marts"])} PokéMarts updated with Tier 1-2 counterplay TMs')
+        print(f'  Patched a/2/8/2 & a/2/8/3: {len(econ_cfg["marts"])} PokéMarts updated')
+
+    # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance (a/0/5/6)
+    items_cfg = load_json('economy_items.json', {'items': []})
+    if items_cfg.get('items'):
+        n_items = patch_script_items(n056, items_cfg['items'], lut)
+        rom.files[fid_056] = n056.save()
+        print(f'  Patched a/0/5/6: {n_items} overworld/hidden/Johto ground items rebalanced (in-place u16)')
 
     # Step 6: Apply Curated Encounters (a/1/2/7)
     enc_cfg = load_json('encounters.json', {'locations': []})

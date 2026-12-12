@@ -5983,6 +5983,265 @@
       "ability2": "Solid Rock",
       "ability_hidden": "Sand Stream",
       "reason": "Real 55 SpD + Solid Rock so it survives special hits instead of imploding (515 BST)"
+    },
+    {
+      "species": "Articuno",
+      "ability1": "Snow Warning",
+      "ability2": "Competitive",
+      "ability_hidden": "Pressure",
+      "reason": "Giant Chasm Lv75 Legendary: drops Pressure/Snow Cloak for Snow Warning or Competitive"
+    },
+    {
+      "species": "Zapdos",
+      "ability1": "Static",
+      "ability2": "Volt Absorb",
+      "ability_hidden": "Lightningrod",
+      "reason": "Chargestone Cave Lv75 Legendary: drops Pressure for Static or Volt Absorb"
+    },
+    {
+      "species": "Moltres",
+      "ability1": "Flame Body",
+      "ability2": "Solar Power",
+      "ability_hidden": "Magic Guard",
+      "reason": "Reversal Mountain Lv75 Legendary: drops Pressure for Flame Body or Solar Power"
+    },
+    {
+      "species": "Mewtwo",
+      "ability1": "Psychic Surge",
+      "ability2": "Pressure",
+      "ability_hidden": "Unnerve",
+      "reason": "Wellspring Cave Lv80 Apex Legendary: Psychic Surge alongside iconic Pressure"
+    },
+    {
+      "species": "Raikou",
+      "ability1": "Volt Absorb",
+      "ability2": "Inner Focus",
+      "ability_hidden": "Pressure",
+      "reason": "Johto Lv85 Beast: drops Pressure for Volt Absorb or Inner Focus"
+    },
+    {
+      "species": "Entei",
+      "ability1": "Flash Fire",
+      "ability2": "Inner Focus",
+      "ability_hidden": "Pressure",
+      "reason": "Johto Lv85 Beast: drops Pressure for Flash Fire or Inner Focus"
+    },
+    {
+      "species": "Suicune",
+      "ability1": "Water Absorb",
+      "ability2": "Inner Focus",
+      "ability_hidden": "Pressure",
+      "reason": "Johto Lv85 Beast: drops Pressure for Water Absorb or Inner Focus"
+    },
+    {
+      "species": "Lugia",
+      "ability1": "Multiscale",
+      "ability2": "Pressure",
+      "ability_hidden": "Aerilate",
+      "reason": "Whirl Islands Lv100 Guardian: Multiscale accessible in Slot 1"
+    },
+    {
+      "species": "Ho-Oh",
+      "ability1": "Regenerator",
+      "ability2": "Pressure",
+      "ability_hidden": "Magic Guard",
+      "reason": "Bell Tower Lv100 Guardian: Regenerator accessible in Slot 1"
+    },
+    {
+      "species": "Regirock",
+      "ability1": "Solid Rock",
+      "ability2": "Sturdy",
+      "ability_hidden": "Clear Body",
+      "reason": "Rock Peak Chamber Lv75 Regi: Solid Rock or Sturdy"
+    },
+    {
+      "species": "Regice",
+      "ability1": "Ice Scales",
+      "ability2": "Clear Body",
+      "ability_hidden": "Filter",
+      "reason": "Iceberg Chamber Lv75 Regi: Ice Scales special fortress or Clear Body"
+    },
+    {
+      "species": "Registeel",
+      "ability1": "Filter",
+      "ability2": "Clear Body",
+      "ability_hidden": "Light Metal",
+      "reason": "Iron Chamber Lv75 Regi: Filter or Clear Body"
+    },
+    {
+      "species": "Latias",
+      "ability1": "Levitate",
+      "ability2": "Soul-Heart",
+      "ability_hidden": "Magic Guard",
+      "reason": "Dreamyard Lv75 Eon Dragon: Levitate or Soul-Heart"
+    },
+    {
+      "species": "Latios",
+      "ability1": "Levitate",
+      "ability2": "Tinted Lens",
+      "ability_hidden": "Soul-Heart",
+      "reason": "Dreamyard Lv75 Eon Dragon: Levitate or Tinted Lens"
+    },
+    {
+      "species": "Uxie",
+      "ability1": "Levitate",
+      "ability2": "Magic Bounce",
+      "ability_hidden": "Synchronize",
+      "reason": "Nacrene Lv75 Lake Guardian: Levitate or Magic Bounce"
+    },
+    {
+      "species": "Mesprit",
+      "ability1": "Levitate",
+      "ability2": "Psychic Surge",
+      "ability_hidden": "Synchronize",
+      "reason": "Celestial Tower Lv75 Lake Guardian: Levitate or Psychic Surge"
+    },
+    {
+      "species": "Azelf",
+      "ability1": "Levitate",
+      "ability2": "Mold Breaker",
+      "ability_hidden": "Adaptability",
+      "reason": "Route 23 Lv75 Lake Guardian: Levitate or Mold Breaker"
+    },
+    {
+      "species": "Heatran",
+      "ability1": "Flash Fire",
+      "ability2": "Flame Body",
+      "ability_hidden": "Filter",
+      "reason": "Reversal Mountain Lv75 Legendary: Flash Fire or Flame Body"
+    },
+    {
+      "species": "Cresselia",
+      "ability1": "Levitate",
+      "ability2": "Natural Cure",
+      "ability_hidden": "Magic Bounce",
+      "reason": "Marvelous Bridge Lv75 Lunar Guardian: Levitate or Natural Cure"
+    },
+    {
+      "species": "Cobalion",
+      "ability1": "Justified",
+      "ability2": "Sharpness",
+      "ability_hidden": "Stamina",
+      "reason": "Route 13 Lv50 Sword of Justice: Justified or Sharpness Sacred Sword"
+    },
+    {
+      "species": "Terrakion",
+      "ability1": "Justified",
+      "ability2": "Sharpness",
+      "ability_hidden": "Sand Force",
+      "reason": "Route 22 Lv60 Sword of Justice: Justified or Sharpness"
+    },
+    {
+      "species": "Virizion",
+      "ability1": "Justified",
+      "ability2": "Sharpness",
+      "ability_hidden": "Grassy Surge",
+      "reason": "Route 11 Lv50 Sword of Justice: Justified or Sharpness Leaf Blade/Sacred Sword"
+    },
+    {
+      "species": "Keldeo",
+      "ability1": "Justified",
+      "ability2": "Sharpness",
+      "ability_hidden": "Swift Swim",
+      "reason": "Pledge Grove Lv75 Mythical: Justified or Sharpness Secret Sword"
+    },
+    {
+      "species": "Tornadus",
+      "ability1": "Prankster",
+      "ability2": "Defiant",
+      "ability_hidden": "Regenerator",
+      "reason": "Twist Mountain Lv75 Kami: Prankster or Defiant"
+    },
+    {
+      "species": "Thundurus",
+      "ability1": "Prankster",
+      "ability2": "Competitive",
+      "ability_hidden": "Volt Absorb",
+      "reason": "Route 8 Lv75 Kami: Prankster or Competitive"
+    },
+    {
+      "species": "Landorus",
+      "ability1": "Sheer Force",
+      "ability2": "Sand Force",
+      "ability_hidden": "Intimidate",
+      "reason": "Abundant Shrine Lv80 Kami: Sheer Force accessible in Slot 1"
+    },
+    {
+      "species": "Kyurem",
+      "ability1": "Thermal Exchange",
+      "ability2": "Pressure",
+      "ability_hidden": "Refrigerate",
+      "reason": "Giant Chasm Lv85 Apex Dragon: Thermal Exchange alongside Pressure"
+    },
+    {
+      "species": "Meloetta",
+      "ability1": "Serene Grace",
+      "ability2": "Punk Rock",
+      "ability_hidden": "Dancer",
+      "reason": "Nacrene Lv75 Mythical: Serene Grace or Punk Rock Relic Song/Hyper Voice"
+    },
+    {
+      "species": "Genesect",
+      "ability1": "Download",
+      "ability2": "Analytic",
+      "ability_hidden": "Tinted Lens",
+      "reason": "P2 Lab Lv75 Mythical: Download or Analytic"
+    },
+    {
+      "species": "Diancie",
+      "ability1": "Clear Body",
+      "ability2": "Magic Bounce",
+      "ability_hidden": "Solid Rock",
+      "reason": "Victory Road Lv75 Mythical: Clear Body or Magic Bounce"
+    },
+    {
+      "species": "Volcanion",
+      "ability1": "Water Absorb",
+      "ability2": "Mega Launcher",
+      "ability_hidden": "Flame Body",
+      "reason": "Johto Lv90 Mythical: Water Absorb or Mega Launcher"
+    },
+    {
+      "species": "Zarude",
+      "ability1": "Grassy Surge",
+      "ability2": "Tough Claws",
+      "ability_hidden": "Leaf Guard",
+      "reason": "Pinwheel Forest Lv75 Mythical: drops Leaf Guard for Grassy Surge or Tough Claws"
+    },
+    {
+      "species": "Zeraora",
+      "ability1": "Volt Absorb",
+      "ability2": "Tough Claws",
+      "ability_hidden": "Iron Fist",
+      "reason": "Pinwheel Forest Lv75 Mythical: Volt Absorb or Tough Claws Plasma Fists"
+    },
+    {
+      "species": "Marshadow",
+      "ability1": "Technician",
+      "ability2": "Iron Fist",
+      "ability_hidden": "Scrappy",
+      "reason": "Village Bridge Lv75 Mythical: Technician or 1.3x Iron Fist"
+    },
+    {
+      "species": "Zacian",
+      "ability1": "Intrepid Sword",
+      "ability2": "Sharpness",
+      "ability_hidden": "Justified",
+      "reason": "Pledge Grove Lv75 Hero: Intrepid Sword or Sharpness"
+    },
+    {
+      "species": "Zamazenta",
+      "ability1": "Dauntless Shield",
+      "ability2": "Stamina",
+      "ability_hidden": "Filter",
+      "reason": "Guidance Chamber Lv75 Hero: Dauntless Shield or Stamina"
+    },
+    {
+      "species": "Enamorus",
+      "ability1": "Contrary",
+      "ability2": "Serene Grace",
+      "ability_hidden": "Overcoat",
+      "reason": "Route 14 Lv75 Kami: drops Cute Charm for Contrary or Serene Grace"
     }
   ],
   "evolutions": [

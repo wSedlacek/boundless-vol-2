@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Law 8 Curated Unova Wild Encounters (plugs every wild BST leak in Splits 0-7, enforces <=15 species/location, and seeds >=3 counterplay lines per milestone).",
+  "description": "Boundless Black 2 Redux \u2014 Law 8 Curated Unova & Johto Wild Encounters (96 locations including all major Legendary Shrines; plugs every wild BST leak in Splits 0-7, enforces <=15 species/location, and seeds >=3 counterplay lines per milestone).",
   "locations": [
     {
       "enc_id": 128,
@@ -13982,6 +13982,2848 @@
             "species": "Overqwil",
             "min": 80,
             "max": 82
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 12,
+      "split": 3,
+      "name": "Relic Castle (1F)",
+      "note": "Ancient desert shrine leading to Volcarona & Tapu Koko; seeds Larvesta/Yamask/Baltoy/Sableye (<=490 BST)",
+      "methods": {
+        "grass": [
+          {
+            "species": "Yamask",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Yamask",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Yamask",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Sandile",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Sandile",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Baltoy",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Baltoy",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Larvesta",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Larvesta",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Trapinch",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Trapinch",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Sableye",
+            "min": 24,
+            "max": 27
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 13,
+      "split": 3,
+      "name": "Relic Castle (B1F)",
+      "note": "Ancient desert shrine leading to Volcarona & Tapu Koko; seeds Larvesta/Yamask/Baltoy/Sableye (<=490 BST)",
+      "methods": {
+        "grass": [
+          {
+            "species": "Yamask",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Yamask",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Yamask",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Sandile",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Sandile",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Baltoy",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Baltoy",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Larvesta",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Larvesta",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Trapinch",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Trapinch",
+            "min": 24,
+            "max": 27
+          },
+          {
+            "species": "Sableye",
+            "min": 24,
+            "max": 27
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 20,
+      "split": 5,
+      "name": "Chargestone Cave (1F)",
+      "note": "Magnetic Electric/Steel cavern (Zapdos/Regieleki shrine); seeds Skyla counterplay (Ferroseed/Joltik/Tynamo/Tinkatink)",
+      "methods": {
+        "grass": [
+          {
+            "species": "Joltik",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Joltik",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Ferroseed",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Ferroseed",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Klink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Klink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tynamo",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tynamo",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tinkatink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tinkatink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Nosepass",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Charjabug",
+            "min": 31,
+            "max": 34
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Joltik",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Joltik",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Ferroseed",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Ferroseed",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Klink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Klink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tynamo",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tynamo",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tinkatink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Tinkatink",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Nosepass",
+            "min": 31,
+            "max": 34
+          },
+          {
+            "species": "Charjabug",
+            "min": 31,
+            "max": 34
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 21,
+      "split": 5,
+      "name": "Chargestone Cave (B1F)",
+      "note": "Deeper magnetic cavern (Zapdos/Regieleki shrine); seeds Ferroseed/Joltik/Tynamo/Tinkatink/Klink",
+      "methods": {
+        "grass": [
+          {
+            "species": "Joltik",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Joltik",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Ferroseed",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Ferroseed",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Klink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Klink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tynamo",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tynamo",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tinkatink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tinkatink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Nosepass",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Charjabug",
+            "min": 33,
+            "max": 36
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Joltik",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Joltik",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Ferroseed",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Ferroseed",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Klink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Klink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tynamo",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tynamo",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tinkatink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Tinkatink",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Nosepass",
+            "min": 33,
+            "max": 36
+          },
+          {
+            "species": "Charjabug",
+            "min": 33,
+            "max": 36
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 22,
+      "split": 5,
+      "name": "Chargestone Cave (B2F)",
+      "note": "Deepest magnetic core (Zapdos/Regieleki shrine); seeds Skyla counterplay",
+      "methods": {
+        "grass": [
+          {
+            "species": "Joltik",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Joltik",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Ferroseed",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Ferroseed",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Klink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Klink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tynamo",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tynamo",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tinkatink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tinkatink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Nosepass",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Charjabug",
+            "min": 34,
+            "max": 37
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Joltik",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Joltik",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Ferroseed",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Ferroseed",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Klink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Klink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tynamo",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tynamo",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tinkatink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Tinkatink",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Nosepass",
+            "min": 34,
+            "max": 37
+          },
+          {
+            "species": "Charjabug",
+            "min": 34,
+            "max": 37
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 108,
+      "split": 5,
+      "name": "Mistralton Cave (1F)",
+      "note": "Crystalline cavern seeding Axew, Boldore, Drilbur, Aron, Noibat ahead of Skyla/Drayden",
+      "methods": {
+        "grass": [
+          {
+            "species": "Boldore",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Boldore",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Boldore",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Axew",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Axew",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Woobat",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Woobat",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Drilbur",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Drilbur",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Aron",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Aron",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Noibat",
+            "min": 35,
+            "max": 38
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Boldore",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Boldore",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Boldore",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Axew",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Axew",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Woobat",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Woobat",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Drilbur",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Drilbur",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Aron",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Aron",
+            "min": 35,
+            "max": 38
+          },
+          {
+            "species": "Noibat",
+            "min": 35,
+            "max": 38
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 109,
+      "split": 5,
+      "name": "Mistralton Cave (2F)",
+      "note": "Upper cavern leading to Guidance Chamber (Zamazenta Lv75 shrine)",
+      "methods": {
+        "grass": [
+          {
+            "species": "Boldore",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Boldore",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Boldore",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Axew",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Axew",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Woobat",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Woobat",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Drilbur",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Drilbur",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Aron",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Aron",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Noibat",
+            "min": 36,
+            "max": 39
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Boldore",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Boldore",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Boldore",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Axew",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Axew",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Woobat",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Woobat",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Drilbur",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Drilbur",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Aron",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Aron",
+            "min": 36,
+            "max": 39
+          },
+          {
+            "species": "Noibat",
+            "min": 36,
+            "max": 39
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 112,
+      "split": 5,
+      "name": "Celestial Tower (2F)",
+      "note": "Spectral bell tower (Mesprit/Jirachi/Spectrier shrine); Ghost/Psychic ecology",
+      "methods": {
+        "grass": [
+          {
+            "species": "Litwick",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Litwick",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Litwick",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Elgyem",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Elgyem",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Duskull",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Duskull",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Greavard",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Greavard",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Sinistea",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Sinistea",
+            "min": 37,
+            "max": 39
+          },
+          {
+            "species": "Gimmighoul",
+            "min": 37,
+            "max": 39
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 113,
+      "split": 5,
+      "name": "Celestial Tower (3F)",
+      "note": "Spectral bell tower (Mesprit/Jirachi/Spectrier shrine); Ghost/Psychic ecology",
+      "methods": {
+        "grass": [
+          {
+            "species": "Litwick",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Litwick",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Litwick",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Elgyem",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Elgyem",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Duskull",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Duskull",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Greavard",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Greavard",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Sinistea",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Sinistea",
+            "min": 37,
+            "max": 40
+          },
+          {
+            "species": "Gimmighoul",
+            "min": 37,
+            "max": 40
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 61,
+      "split": 6,
+      "name": "Strange House (1F)",
+      "note": "Darkrai nightmare manor showcasing Psychic/Dark Hypno, Ghost/Fairy Mismagius, Spiritomb, Polteageist",
+      "methods": {
+        "grass": [
+          {
+            "species": "Hypno",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Hypno",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Banette",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Banette",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Gothitelle",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Gothitelle",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Mismagius",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Mismagius",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Spiritomb",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Spiritomb",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Polteageist",
+            "min": 41,
+            "max": 44
+          },
+          {
+            "species": "Raticate",
+            "min": 41,
+            "max": 44
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 6,
+      "split": 9,
+      "name": "Dreamyard (Postgame)",
+      "note": "Eon Dragon (Latias/Latios) dream sanctuary featuring Psychic/Fairy Redux stars",
+      "methods": {
+        "grass": [
+          {
+            "species": "Musharna",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Musharna",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Espeon",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Espeon",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Gardevoir",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Gardevoir",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Hatterene",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Hatterene",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Indeedee",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Indeedee",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Orbeetle",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Alakazam",
+            "min": 73,
+            "max": 76
+          }
+        ],
+        "dark_grass": [
+          {
+            "species": "Musharna",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Musharna",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Espeon",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Espeon",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Gardevoir",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Gardevoir",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Hatterene",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Hatterene",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Indeedee",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Indeedee",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Orbeetle",
+            "min": 75,
+            "max": 78
+          },
+          {
+            "species": "Alakazam",
+            "min": 75,
+            "max": 78
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Musharna",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Musharna",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Espeon",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Espeon",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Gardevoir",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Gardevoir",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Hatterene",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Hatterene",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Indeedee",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Indeedee",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Orbeetle",
+            "min": 73,
+            "max": 76
+          },
+          {
+            "species": "Alakazam",
+            "min": 73,
+            "max": 76
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 8,
+      "split": 9,
+      "name": "Pinwheel Forest (Postgame)",
+      "note": "Zarude & Zeraora ancient forest sanctuary showcasing Grass/Bug/Fighting/Electric Redux stars",
+      "methods": {
+        "grass": [
+          {
+            "species": "Leavanny",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Leavanny",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Breloom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Breloom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Lilligant",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Lilligant",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Rillaboom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Rillaboom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Pawmot",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Pawmot",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Scolipede",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Zoroark",
+            "min": 68,
+            "max": 71
+          }
+        ],
+        "dark_grass": [
+          {
+            "species": "Leavanny",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Leavanny",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Breloom",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Breloom",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Lilligant",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Lilligant",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Rillaboom",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Rillaboom",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Pawmot",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Pawmot",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Scolipede",
+            "min": 70,
+            "max": 73
+          },
+          {
+            "species": "Zoroark",
+            "min": 70,
+            "max": 73
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Leavanny",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Leavanny",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Breloom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Breloom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Lilligant",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Lilligant",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Rillaboom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Rillaboom",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Pawmot",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Pawmot",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Scolipede",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Zoroark",
+            "min": 68,
+            "max": 71
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 23,
+      "split": 9,
+      "name": "Twist Mountain (Postgame)",
+      "note": "Tornadus/Glastrier/Regigigas frozen quarry featuring Ice/Rock Redux stars",
+      "methods": {
+        "grass": [
+          {
+            "species": "Cryogonal",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Cryogonal",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Beartic",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Beartic",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Cetitan",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Cetitan",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Mamoswine",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Mamoswine",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Gigalith",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Gigalith",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Frosmoth",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Arctozolt",
+            "min": 68,
+            "max": 71
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Cryogonal",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Cryogonal",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Beartic",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Beartic",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Cetitan",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Cetitan",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Mamoswine",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Mamoswine",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Gigalith",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Gigalith",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Frosmoth",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Arctozolt",
+            "min": 68,
+            "max": 71
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 27,
+      "split": 9,
+      "name": "Dragonspiral Tower (Exterior)",
+      "note": "Reshiram/Zekrom/Regidrago sacred dragon tower ecology",
+      "methods": {
+        "grass": [
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Golurk",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Hydrapple",
+            "min": 71,
+            "max": 73
+          }
+        ],
+        "dark_grass": [
+          {
+            "species": "Druddigon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Druddigon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Haxorus",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Haxorus",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Flygon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Flygon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Drampa",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Drampa",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Noivern",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Noivern",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Golurk",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Hydrapple",
+            "min": 73,
+            "max": 75
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Golurk",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Hydrapple",
+            "min": 71,
+            "max": 73
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 28,
+      "split": 9,
+      "name": "Dragonspiral Tower (Courtyard)",
+      "note": "Reshiram/Zekrom/Regidrago sacred dragon tower & waters",
+      "methods": {
+        "grass": [
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Golurk",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Hydrapple",
+            "min": 71,
+            "max": 73
+          }
+        ],
+        "dark_grass": [
+          {
+            "species": "Druddigon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Druddigon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Haxorus",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Haxorus",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Flygon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Flygon",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Drampa",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Drampa",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Noivern",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Noivern",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Golurk",
+            "min": 73,
+            "max": 75
+          },
+          {
+            "species": "Hydrapple",
+            "min": 73,
+            "max": 75
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Druddigon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Haxorus",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Flygon",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Drampa",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Noivern",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Golurk",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Hydrapple",
+            "min": 71,
+            "max": 73
+          }
+        ],
+        "surf": [
+          {
+            "species": "Dratini",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Dratini",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Dragalge",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Kingdra",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Milotic",
+            "min": 71,
+            "max": 73
+          }
+        ],
+        "rippling_surf": [
+          {
+            "species": "Dratini",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Dratini",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Dragalge",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Kingdra",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Milotic",
+            "min": 71,
+            "max": 73
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 88,
+      "split": 9,
+      "name": "Underground Ruins",
+      "note": "Regi trio ancient monolith chambers featuring Rock/Steel/Ground Redux titans",
+      "methods": {
+        "grass": [
+          {
+            "species": "Garganacl",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Garganacl",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Orthworm",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Orthworm",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Claydol",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Claydol",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Golurk",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Golurk",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Steelix",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Steelix",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Stonjourner",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Bronzong",
+            "min": 74,
+            "max": 77
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Garganacl",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Garganacl",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Orthworm",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Orthworm",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Claydol",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Claydol",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Golurk",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Golurk",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Steelix",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Steelix",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Stonjourner",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Bronzong",
+            "min": 74,
+            "max": 77
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 136,
+      "split": 9,
+      "name": "Flower Paradise",
+      "note": "Shaymin floral meadow showcasing Grass/Fairy Redux stars (Florges, Meganium, Lilligant, Comfey)",
+      "methods": {
+        "grass": [
+          {
+            "species": "Florges",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Florges",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Comfey",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Comfey",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Lilligant",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Lilligant",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Meganium",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Meganium",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Bellossom",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Bellossom",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Ribombee",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Roserade",
+            "min": 74,
+            "max": 77
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Florges",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Florges",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Comfey",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Comfey",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Lilligant",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Lilligant",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Meganium",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Meganium",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Bellossom",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Bellossom",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Ribombee",
+            "min": 74,
+            "max": 77
+          },
+          {
+            "species": "Roserade",
+            "min": 74,
+            "max": 77
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 171,
+      "split": 9,
+      "name": "Burned Tower (Johto)",
+      "note": "Legendary Beasts shrine (Raikou/Entei/Suicune) \u2014 Fire/Ghost/Electric redux ecology",
+      "methods": {
+        "grass": [
+          {
+            "species": "Ceruledge",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Ceruledge",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Chandelure",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Chandelure",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Ninetales",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Ninetales",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Houndoom",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Houndoom",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Magmortar",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Magmortar",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Dusknoir",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Typhlosion",
+            "min": 78,
+            "max": 80
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 188,
+      "split": 9,
+      "name": "Bell Tower (Johto)",
+      "note": "Ho-Oh sacred pagoda \u2014 Golden Fire/Psychic/Ghost redux sanctuary",
+      "methods": {
+        "grass": [
+          {
+            "species": "Armarouge",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Armarouge",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Volcarona",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Volcarona",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Talonflame",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Talonflame",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Espeon",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Espeon",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Xatu",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Xatu",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Ninetales",
+            "min": 86,
+            "max": 88
+          },
+          {
+            "species": "Skeledirge",
+            "min": 86,
+            "max": 88
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 215,
+      "split": 9,
+      "name": "Whirl Islands (Johto)",
+      "note": "Lugia oceanic cavern \u2014 Water/Ice/Psychic redux sanctuary",
+      "methods": {
+        "grass": [
+          {
+            "species": "Kingler",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Kingler",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Starmie",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Starmie",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Lapras",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Lapras",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Clawitzer",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Clawitzer",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Basculegion",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Basculegion",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Dondozo",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Milotic",
+            "min": 79,
+            "max": 81
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 208,
+      "split": 9,
+      "name": "Ice Path (Johto)",
+      "note": "Glacial passage before Blackthorn \u2014 Ice/Steel/Fighting redux ecology",
+      "methods": {
+        "grass": [
+          {
+            "species": "Weavile",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Weavile",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Mamoswine",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Mamoswine",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Frosmoth",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Frosmoth",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Mr. Rime",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Mr. Rime",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Cetitan",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Cetitan",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Arctovish",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Baxcalibur",
+            "min": 89,
+            "max": 91
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 185,
+      "split": 9,
+      "name": "Dragon's Den (Johto)",
+      "note": "Clair's sacred dragon waters \u2014 elite Dragon/Water ecology",
+      "methods": {
+        "surf": [
+          {
+            "species": "Kingdra",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Kingdra",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Dragalge",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Tatsugiri",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Dragonite",
+            "min": 89,
+            "max": 91
+          }
+        ],
+        "super_rod": [
+          {
+            "species": "Gyarados",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Gyarados",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Kingdra",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Milotic",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Basculegion",
+            "min": 89,
+            "max": 91
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 138,
+      "split": 9,
+      "name": "Mt. Silver Cave (Apex)",
+      "note": "Final apex peak before Red (Lv 100) \u2014 premier pseudo-legends & Redux champions",
+      "methods": {
+        "grass": [
+          {
+            "species": "Tyranitar",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Tyranitar",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Garchomp",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Garchomp",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Metagross",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Metagross",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Dragonite",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Dragonite",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Annihilape",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Annihilape",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Kingambit",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Ursaluna",
+            "min": 95,
+            "max": 97
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Tyranitar",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Tyranitar",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Garchomp",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Garchomp",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Metagross",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Metagross",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Dragonite",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Dragonite",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Annihilape",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Annihilape",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Kingambit",
+            "min": 95,
+            "max": 97
+          },
+          {
+            "species": "Ursaluna",
+            "min": 95,
+            "max": 97
+          }
+        ]
+      }
+    },
+    {
+      "enc_id": 139,
+      "split": 9,
+      "name": "Mt. Silver Slopes (Chien-Pao Shrine)",
+      "note": "Chien-Pao Lv95 snowy slopes \u2014 elite Ice/Flying/Fighting Redux apex",
+      "methods": {
+        "grass": [
+          {
+            "species": "Pidgeot",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Pidgeot",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Weavile",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Weavile",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Baxcalibur",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Baxcalibur",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Sirfetch'd",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Sirfetch'd",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Corviknight",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Corviknight",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Noivern",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Lucario",
+            "min": 94,
+            "max": 96
+          }
+        ],
+        "shimmering_grass": [
+          {
+            "species": "Pidgeot",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Pidgeot",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Weavile",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Weavile",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Baxcalibur",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Baxcalibur",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Sirfetch'd",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Sirfetch'd",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Corviknight",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Corviknight",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Noivern",
+            "min": 94,
+            "max": 96
+          },
+          {
+            "species": "Lucario",
+            "min": 94,
+            "max": 96
           }
         ]
       }

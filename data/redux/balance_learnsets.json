@@ -44,8 +44,13 @@
         {
           "level": 46,
           "move": "Earth Power"
+        },
+        {
+          "level": 34,
+          "move": "Weather Ball"
         }
-      ]
+      ],
+      "reason": " + Pok\u00e9mon Champions 2026 staple: Weather Ball & Earth Power"
     },
     {
       "species": "Typhlosion",
@@ -154,8 +159,17 @@
         {
           "level": 46,
           "move": "Focus Blast"
+        },
+        {
+          "level": 38,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 46,
+          "move": "Scorching Sands"
         }
-      ]
+      ],
+      "reason": " + Pok\u00e9mon Champions 2026 staple: Nasty Plot & coverage"
     },
     {
       "species": "Inteleon",
@@ -1652,7 +1666,7 @@
     },
     {
       "species": "Ceruledge",
-      "reason": "Sharpness blade coverage",
+      "reason": "Sharpness blade coverage + Pok\u00e9mon Champions 2026 staple: Poltergeist + Sharpness blades",
       "add_moves": [
         {
           "level": 36,
@@ -1669,6 +1683,10 @@
         {
           "level": 48,
           "move": "Solar Blade"
+        },
+        {
+          "level": 44,
+          "move": "Poltergeist"
         }
       ]
     },
@@ -1793,6 +1811,706 @@
           "move": "First Impression"
         }
       ]
+    },
+    {
+      "species": "Scizor",
+      "add_moves": [
+        {
+          "level": 44,
+          "move": "Close Combat"
+        },
+        {
+          "level": 36,
+          "move": "Dual Wingbeat"
+        },
+        {
+          "level": 40,
+          "move": "Knock Off"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat, Dual Wingbeat, Knock Off"
+    },
+    {
+      "species": "Blaziken",
+      "add_moves": [
+        {
+          "level": 46,
+          "move": "Close Combat"
+        },
+        {
+          "level": 38,
+          "move": "Knock Off"
+        },
+        {
+          "level": 42,
+          "move": "U-turn"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Knock Off"
+    },
+    {
+      "species": "Lopunny",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Close Combat"
+        },
+        {
+          "level": 36,
+          "move": "Swords Dance"
+        },
+        {
+          "level": 32,
+          "move": "Fake Out"
+        },
+        {
+          "level": 44,
+          "move": "Triple Axel"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat, Swords Dance, Triple Axel"
+    },
+    {
+      "species": "Hawlucha",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Close Combat"
+        },
+        {
+          "level": 34,
+          "move": "Acrobatics"
+        },
+        {
+          "level": 38,
+          "move": "Swords Dance"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Swords Dance"
+    },
+    {
+      "species": "Medicham",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Close Combat"
+        },
+        {
+          "level": 34,
+          "move": "Bullet Punch"
+        },
+        {
+          "level": 38,
+          "move": "Zen Headbutt"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Bullet Punch"
+    },
+    {
+      "species": "Barbaracle",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Close Combat"
+        },
+        {
+          "level": 38,
+          "move": "Liquidation"
+        },
+        {
+          "level": 46,
+          "move": "Shell Smash"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Liquidation"
+    },
+    {
+      "species": "Aegislash",
+      "add_moves": [
+        {
+          "level": 44,
+          "move": "Close Combat"
+        },
+        {
+          "level": 40,
+          "move": "Poltergeist"
+        },
+        {
+          "level": 36,
+          "move": "Shadow Sneak"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Poltergeist"
+    },
+    {
+      "species": "Charizard",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 44,
+          "move": "Scale Shot"
+        },
+        {
+          "level": 48,
+          "move": "Scorching Sands"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Weather Ball (Sun) & Scale Shot (Mega X)"
+    },
+    {
+      "species": "Pelipper",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 36,
+          "move": "Hurricane"
+        },
+        {
+          "level": 40,
+          "move": "U-turn"
+        },
+        {
+          "level": 44,
+          "move": "Roost"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Rain Weather Ball, Hurricane, U-turn, Roost"
+    },
+    {
+      "species": "Politoed",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 38,
+          "move": "Earth Power"
+        },
+        {
+          "level": 42,
+          "move": "Ice Beam"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Rain Weather Ball & Earth Power"
+    },
+    {
+      "species": "Torkoal",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 40,
+          "move": "Body Press"
+        },
+        {
+          "level": 44,
+          "move": "Earth Power"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Sun Weather Ball & Body Press"
+    },
+    {
+      "species": "Alakazam",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 42,
+          "move": "Psyshock"
+        },
+        {
+          "level": 46,
+          "move": "Focus Blast"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot sweeper"
+    },
+    {
+      "species": "Froslass",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 40,
+          "move": "Ice Beam"
+        },
+        {
+          "level": 44,
+          "move": "Shadow Ball"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot special ghost"
+    },
+    {
+      "species": "Gholdengo",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 46,
+          "move": "Recover"
+        },
+        {
+          "level": 50,
+          "move": "Focus Blast"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot & Recover"
+    },
+    {
+      "species": "Lucario",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 44,
+          "move": "Close Combat"
+        },
+        {
+          "level": 48,
+          "move": "Meteor Mash"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot & Meteor Mash"
+    },
+    {
+      "species": "Starmie",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 40,
+          "move": "Ice Spinner"
+        },
+        {
+          "level": 44,
+          "move": "Psychic"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Flip Turn & Ice Spinner"
+    },
+    {
+      "species": "Primarina",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Moonblast"
+        },
+        {
+          "level": 46,
+          "move": "Psychic Noise"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Flip Turn & Psychic Noise"
+    },
+    {
+      "species": "Quaquaval",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Close Combat"
+        },
+        {
+          "level": 46,
+          "move": "Triple Axel"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Flip Turn, Close Combat, Triple Axel"
+    },
+    {
+      "species": "Dragalge",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 44,
+          "move": "Sludge Bomb"
+        },
+        {
+          "level": 48,
+          "move": "Draco Meteor"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Flip Turn bulky pivot"
+    },
+    {
+      "species": "Dragonite",
+      "add_moves": [
+        {
+          "level": 48,
+          "move": "Scale Shot"
+        },
+        {
+          "level": 44,
+          "move": "Ice Spinner"
+        },
+        {
+          "level": 52,
+          "move": "ExtremeSpeed"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Scale Shot & Ice Spinner"
+    },
+    {
+      "species": "Garchomp",
+      "add_moves": [
+        {
+          "level": 46,
+          "move": "Scale Shot"
+        },
+        {
+          "level": 40,
+          "move": "Spikes"
+        },
+        {
+          "level": 44,
+          "move": "StompingTantrum"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Scale Shot, Spikes, Stomping Tantrum"
+    },
+    {
+      "species": "Tyranitar",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Knock Off"
+        },
+        {
+          "level": 38,
+          "move": "Rock Blast"
+        },
+        {
+          "level": 46,
+          "move": "Dragon Dance"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Knock Off & Rock Blast"
+    },
+    {
+      "species": "Metagross",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Psychic Fangs"
+        },
+        {
+          "level": 44,
+          "move": "Body Press"
+        },
+        {
+          "level": 40,
+          "move": "StompingTantrum"
+        },
+        {
+          "level": 48,
+          "move": "Bullet Punch"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Psychic Fangs, Body Press, Stomping Tantrum"
+    },
+    {
+      "species": "Swampert",
+      "add_moves": [
+        {
+          "level": 44,
+          "move": "Wave Crash"
+        },
+        {
+          "level": 38,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Bulk Up"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Wave Crash & Flip Turn"
+    },
+    {
+      "species": "Rillaboom",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Grassy Glide"
+        },
+        {
+          "level": 42,
+          "move": "High Horsepower"
+        },
+        {
+          "level": 46,
+          "move": "Knock Off"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Grassy Glide & High Horsepower"
+    },
+    {
+      "species": "Venusaur",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Earth Power"
+        },
+        {
+          "level": 44,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 48,
+          "move": "Sludge Bomb"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Earth Power & Weather Ball"
+    },
+    {
+      "species": "Aerodactyl",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Dual Wingbeat"
+        },
+        {
+          "level": 44,
+          "move": "Stone Edge"
+        },
+        {
+          "level": 48,
+          "move": "Head Smash"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Dual Wingbeat & Rock Head Head Smash"
+    },
+    {
+      "species": "Excadrill",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "High Horsepower"
+        },
+        {
+          "level": 38,
+          "move": "Iron Head"
+        },
+        {
+          "level": 46,
+          "move": "Swords Dance"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: High Horsepower (Doubles/Singles)"
+    },
+    {
+      "species": "Mamoswine",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "High Horsepower"
+        },
+        {
+          "level": 38,
+          "move": "Icicle Crash"
+        },
+        {
+          "level": 46,
+          "move": "Knock Off"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: High Horsepower & Knock Off"
+    },
+    {
+      "species": "Skarmory",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Body Press"
+        },
+        {
+          "level": 34,
+          "move": "Roost"
+        },
+        {
+          "level": 42,
+          "move": "Iron Defense"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Iron Defense + Body Press + Roost"
+    },
+    {
+      "species": "Staraptor",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Dual Wingbeat"
+        },
+        {
+          "level": 44,
+          "move": "Close Combat"
+        },
+        {
+          "level": 48,
+          "move": "Roost"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Dual Wingbeat, Close Combat, Roost (WCS 2026 Rental!)"
+    },
+    {
+      "species": "Hippowdon",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Slack Off"
+        },
+        {
+          "level": 44,
+          "move": "Body Press"
+        },
+        {
+          "level": 48,
+          "move": "Earthquake"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Slack Off & Body Press"
+    },
+    {
+      "species": "Golisopod",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Leech Life"
+        },
+        {
+          "level": 40,
+          "move": "First Impression"
+        },
+        {
+          "level": 44,
+          "move": "Liquidation"
+        },
+        {
+          "level": 48,
+          "move": "Close Combat"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Leech Life & 100-BP First Impression"
+    },
+    {
+      "species": "Indeedee",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Mystical Fire"
+        },
+        {
+          "level": 38,
+          "move": "Expanding Force"
+        },
+        {
+          "level": 42,
+          "move": "Dazzling Gleam"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Mystical Fire & Expanding Force"
+    },
+    {
+      "species": "Archaludon",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Aura Sphere"
+        },
+        {
+          "level": 44,
+          "move": "Body Press"
+        },
+        {
+          "level": 48,
+          "move": "Dragon Pulse"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Aura Sphere & Body Press"
+    },
+    {
+      "species": "Kommo-o",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Aura Sphere"
+        },
+        {
+          "level": 44,
+          "move": "Body Press"
+        },
+        {
+          "level": 48,
+          "move": "Scale Shot"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions 2026 staple: Aura Sphere, Body Press, Scale Shot"
+    },
+    {
+      "species": "Kangaskhan",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Drain Punch"
+        },
+        {
+          "level": 40,
+          "move": "Sucker Punch"
+        },
+        {
+          "level": 44,
+          "move": "Double-Edge"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions WCS 2026 Official Rental set: Fake Out, Drain Punch, Sucker Punch, Double-Edge"
+    },
+    {
+      "species": "Mawile",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Play Rough"
+        },
+        {
+          "level": 38,
+          "move": "Iron Head"
+        },
+        {
+          "level": 42,
+          "move": "Sucker Punch"
+        }
+      ],
+      "reason": "Pok\u00e9mon Champions WCS 2026 Official Rental set"
     }
   ]
 }
