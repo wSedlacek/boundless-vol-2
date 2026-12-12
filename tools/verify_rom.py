@@ -12,6 +12,7 @@ from tools.build_patch import (
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
     ENTRY_HOOK_SITES, AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES, AL6_OPTION_PTR_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
+    OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
@@ -294,6 +295,15 @@ def main():
                 rel = addr - ram
                 assert d_enh[rel:rel + 16] == encode_thumb_safe_jump(addr, tgt)
                 patched_offsets.update(range(rel, rel + 16))
+            if oid == 167:
+                for ptr_addr, sn, _ in OV167_ABILITY_PTR_HOOKS:
+                    rel = ptr_addr - ram
+                    assert struct.unpack_from('<I', d_enh, rel)[0] == (syms[sn] | 1)
+                    patched_offsets.update(range(rel, rel + 4))
+                for patch_addr, _, new_b, _ in OV167_ABILITY_BYTE_PATCHES:
+                    rel = patch_addr - ram
+                    assert d_enh[rel:rel + len(new_b)] == new_b
+                    patched_offsets.update(range(rel, rel + len(new_b)))
             if oid == 166:
                 rel = OV166_HEAP52_MOV_ADDR - ram
                 assert d_enh[rel:rel + 2] == b'\x02\x22'
@@ -386,6 +396,9 @@ def main():
     for idx in range(len(n002_enh.files)):
         if idx == 2:
             assert bytes(n002_enh.files[idx]) == bytes(n002_cw.files[idx])
+        elif idx == 375:
+            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
+            assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
         elif idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
         else:
