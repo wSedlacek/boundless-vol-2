@@ -1,0 +1,36 @@
+# Proprietary NDS ROMs, saves, and savestates — NEVER commit!
+*.nds
+*.sav
+*.ml[0-9]*
+roms/
+
+# Generated build artifacts & output patches
+build/
+output/
+*.o
+*.elf
+*.d
+
+# Screenshots & local test media
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.mp4
+
+# Local virtual environment & Python caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Scratch reverse-engineering dumps & external reference headers
+ref/
+tools/*_disasm.txt
+tools/melon_helper
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
+*.swp

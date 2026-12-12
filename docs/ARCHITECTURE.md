@@ -1,0 +1,103 @@
+# Architecture & Memory Map
+
+This document details how all six feature suites coexist inside **Boundless Black 2 `v1.0.10`** with zero byte conflicts across ARM9, overlays, NitroFS, and NDS RAM.
+
+---
+
+## 1. ARM9 9-Segment Autoload Layout
+
+`tools/build_patch.py` starts from Boundless Black 2 `v1.0.10` patched with **Boundless Collection `r26`**, decompresses ARM9 (`comp_end = 0`), merges **OST `V24`** and **Overworld Encounters** into `AL[4]`, keeps Collection's `AL[6]` untouched, and appends two new autoload segments (`AL[7]` and `AL[8]`):
+
+| Segment | RAM Start | RAM End | Code/Data Size | BSS Size | Owner / Contents |
+|---|---|---|---|---|---|
+| `AL[0]` | `0x01FF8000` | `0x01FF93A0` | `0x0013A0` | `0x0000` | Vanilla / BB2 ITCM (`sinit=0x01FF8000`) |
+| `AL[1]` | `0x02FE0000` | `0x02FE00C0` | `0x0000A0` | `0x0020` | Vanilla / BB2 DTCM (`sinit=0x02FE0000`) |
+| `AL[2]` | `0x02400000` | `0x02400020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x02400000`) |
+| `AL[3]` | `0x06898000` | `0x06898020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x06898000`) |
+| `AL[4]` | `0x021FD080` | `0x02220B48` | `0x023AC8` | `0x0000` | BB2 `v1.0.10` + **Collection `r26`** (6 sites) + **OST `V24`** (68 in-place bytes + `+0x30C` tail `0x0222083C..0x02220B48`) + **OW sprite hook** (`0x0220DD76`) |
+| `AL[5]` | `0x01FF93A0` | `0x01FFFDA0` | `0x006A00` | `0x0000` | Vanilla / BB2 ITCM extension |
+| `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** payload (untouched; Collection reserves `0x02236220..0x02236480` up to `COL_ARENALO_ORIG`) |
+| `AL[7]` | `0x02236480` | `0x02239880` | `0x0026C0` | `0x0D40` | `0x02236480..0x022384E8`: Compiled `build/payload.bin` (Battle Scan + 3D BGs + Enemy AI); `0x02238500..0x02238B40`: Relocated **OW `AL7`** (`0x640 B`); `0x02238B40..0x02239880`: **OW `BSS`** (`0xD40 B`, zeroed by `do_autoload`) |
+| `AL[8]` | `0x02220B50` | `0x02221910` | `0x000DC0` | `0x0000` | Relocated **OW `AL6`** (`0xDB4 B`, padded to `0xDC0 B`) tucked into the unused gap between OST `AL[4]` end (`0x02220B48`) and BB2's `0x02221C80` buffer |
+
+### Main RAM Heap & ArenaLo Budget
+
+- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x02239900`** (`+0x3480` bytes for `AL[7]` code + OW `AL7` + OW `BSS`).
+- **NDS Heap 1 (`0x0208EE70`):** `0x001A1E00` (Collection) → **`0x0019DE00`** (`-16 KB` vs Collection, `-24 KB` vs vanilla; `1,695 KB` remaining).
+- **Top of Heaps:** `ArenaLo (0x02239900) + Heap0 (0x6000) + Heap1 (0x19DE00) = 0x023DD700` — over `10 KB` of headroom below `0x023E0000`.
+
+### `AL[4]` Disjointness Verification
+
+`tools/build_patch.py` and `tools/verify_rom.py` enforce byte-level disjointness inside `AL[4]`:
+- **Collection `r26`:** 6 sites (`0x0221402A`, `0x0221405A`, `0x022148AC`, `0x022148EC`, `0x02214912`, `0x022154BC`)
+- **OST `V24`:** 68 in-place bytes in `0x02215E9E..0x022182CB` + appended tail `0x0222083C..0x02220B48`
+- **Overworld Encounters:** 4-byte Thumb `BL` at `0x0220DD76` (`0x0220EF18` → `Hook_OW_SpriteHook` @ `0x02220B50`)
+
+If an upstream update ever touches the same byte in `AL[4]` or `OV 36`, the build **immediately fails with an assertion** naming the exact colliding RAM address.
+
+---
+
+## 2. Overlay Hook Table
+
+Only five overlays are modified beyond Collection `r26`'s own overlay edits (and all 344 overlays are verified byte-by-byte in `tools/verify_rom.py`):
+
+| Overlay | RAM Address | Hook Type | Feature Suite | Details |
+|---|---|---|---|---|
+| **OV 36** | *(0x196 bytes)* | Byte diff merge | **OST `V24`** | Custom battle music selector (asserted 0 conflicts with Collection `r26`) |
+| **OV 36** | `0x021A1B08` | Thumb `BL` | **3D BGs** | `Hook_3DBG_SaveBtlFieldStatus` (was `0x020173AC`) |
+| **OV 36** | `0x021A1DF6` | Thumb `BL` | **3D BGs** | `Hook_3DBG_SetTrainerLocal` (was `0x020307FC`) |
+| **OV 36** | `0x0218022C` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldInit` (was `0x021A1690`) |
+| **OV 36** | `0x021815E6` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldTick` (was `0x01FFFC34`) |
+| **OV 36** | `0x021A18CA` | Chained Thumb `BL` | **OW + Collection** | `Hook_OW_WildEncounter` (`0x022214E0`) → Collection wild-battle hook (`0x02234195`) → vanilla `StartWildBattle` (`0x02168645`) |
+| **OV 166** | `0x0219CE82` | 2-byte immediate | **3D BGs fix** | `movs r2, #1` (`0x1000`) → `movs r2, #2` (`0x2000`) expanding post-battle Heap `0x52` so 84-entry `a/1/5/1[0]` (`0xE70 B`) never OOMs on battle exit |
+| **OV 167** | `0x021CF240` | Thumb `BL` | **Battle Scan** | `Hook_BattleScan_GetClientID` (was `0x021B9174`) |
+| **OV 167** | `0x0219D604` | 16-byte entry jump | **Enemy AI** | `Hook_AI_InitIllusionDisguise` |
+| **OV 167** | `0x021AB954` | 16-byte entry jump | **Enemy AI** | `Hook_AI_CalcDamage` |
+| **OV 167** | `0x021B51AC` | 16-byte entry jump | **Enemy AI** | `Hook_AI_ShouldSwitchIfChoiced` |
+| **OV 167** | `0x021B5C4C` | 16-byte entry jump | **Enemy AI** | `Hook_AI_PickBestMonToSwitchInto` |
+| **OV 170** | `0x02181920` | 16-byte entry jump | **Enemy AI** | `Hook_AI_GuessAbility` |
+| **OV 170** | `0x02181CB4 + 4*op` | 9 opcode table ptrs | **Enemy AI** | Opcodes `44, 46, 66, 68, 89, 94, 96, 100, 105` |
+| **OV 287** | `0x021F9D10/D4E/D76` | Thumb `BL` (×3) | **Battle Scan** | `Hook_BattleScan_InitSlot` (was `0x021F9AE0`) |
+| **OV 287** | `0x021F6CF8/A170` | Thumb `BL` (×2) | **Battle Scan** | `Hook_BattleScan_CheckCanSwitch` (was `0x021FA0E0`) |
+| **OV 287** | `0x021F8C32` | Thumb `BL` | **Battle Scan** | `Hook_BattleScan_FormatSwitchError` (was `0x021FA158`) |
+
+### Wild-Battle Hook Chaining (`OV 36 @ 0x021A18CA`)
+
+Both **Boundless Collection** and **Overworld Encounters** hook `OV 36 @ 0x021A18CA` (`StartWildBattle` @ `0x02168645`):
+
+```text
+OV 36 @ 0x021A18CA
+  └── BL Hook_OW_WildEncounter (0x022214E0, in AL[8])
+        └── literal pool call (remapped from 0x02168645 -> 0x02234195)
+              └── Boundless Collection wild-battle hook (0x02234194, in AL[6])
+                    └── tail-call -> StartWildBattle (0x02168645)
+```
+
+This guarantees Overworld Encounters spawns work **and** Boundless Collection's DexNav / Shiny / Nuzlocke wild-battle tracking runs on every encounter.
+
+---
+
+## 3. NitroFS File Ownership Matrix
+
+All modified NitroFS files are strictly disjoint between suites:
+
+| NitroFS Path | Owner | Purpose |
+|---|---|---|
+| `a/0/1/8`, `a/0/8/6`, `a/0/9/1`, `a/0/9/2`, `a/1/2/4`, `a/2/9/6` | **Boundless Collection `r26`** | Speed, Battle Info UI, DexNav, Modern Movesets, Nuzlocke |
+| `a/0/0/2` (entry `2`) | **Battle Scan** | Adds message `0x6C` (`"That's not your Pokémon!"`) |
+| `a/0/1/1` (entries `593..889`) | **3D Backgrounds** | Appends 297 Cascade White 3D background model/texture files (`+20` index shift) |
+| `a/1/5/1` (entries `0, 1, 2`) | **3D Backgrounds** | Expands `bgIDs` `22 -> 84`, `modelSets` `48 -> 118`, `pedestalSets` `36 -> 45` |
+| `a/1/6/9` (entries `0, 1, 2, 3, 7`) | **Enemy AI** | Cascade White Battle AI bytecode scripts with CFG-traversed move/ability/item ID remapping to BB2 |
+| `a/2/4/7` (fid `594`) | **OST `V24`** | PWT custom music table |
+| `swan_sound_data.sdat` (fid `346`) | **OST `V24`** | Rebuilt & deduplicated SDAT sound archive |
+
+---
+
+## 4. ROM Size & TWL Region Relocation
+
+Because the OST SDAT and 3D background models grow the packed NTR filesystem past Boundless Black 2's original TWL offset (`0x1DB00000`), `tools/build_patch.py` relocates the TWL/DSi region cleanly to `0x1F800000` (`504 MB`, aligned to `0x80000`):
+
+- Packed NTR end (`header[0x80]`): `0x1F5D0BE0` (`<= 0x1F800000`)
+- Relocated `arm9iOff` (`header[0x1C0]`): `0x1F803000` (`TWL_SHIFT_DELTA = +0x01D00000`)
+- Final ROM size (`header[0x210]`): `0x1F86C400` (`504.42 MB < 512 MB` NDS cartridge limit)
+- NDS Header CRC16 (`header[0x15E]`): recomputed via Modbus CRC-16 and asserted by `tools/verify_rom.py`.

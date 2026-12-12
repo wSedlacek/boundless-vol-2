@@ -1,0 +1,929 @@
+#!/usr/bin/env python3
+"""
+Builds a Boundless Black 2 v1.0.10 ROM enhanced with six feature suites:
+  1. Boundless Black 2 Extra Collection r26 (Speed 2x/3x/5x, Shiny Sparkle, DexNav touch/ORAS/cap/hunt,
+     Battle Info type icons & catch rate, Level Cap toggle, HM Relearner, Shiny Escape, Modern Movesets, Nuzlocke)
+  2. Complete Trainers & Legendary OST Patch (V24)
+  3. Battle Scan (hold L1/R1 when opening Pokémon/Summary in battle to inspect enemy teams)
+  4. 3D Animated Battle Backgrounds (all Unova locations up through Clay split)
+  5. Enemy Battle AI Overhaul (A2_AIChanges.dll + remapped a/1/6/9 Battle AI scripts)
+  6. Overworld Encounters (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
+     chained cleanly with Boundless Collection's wild-battle hook @ 0x02234194)
+"""
+import base64
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import ndspy.rom
+import ndspy.narc
+
+OST_HTML_PATH = 'patches/upstream/bb2-ost-patch/index.html'
+COL_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.0.10/BoundlessCollection-v1.0.10-r26-all-in-one.xdelta'
+COL_BASE_ROM_PATH = 'build/bb2_v10_collection.nds'
+
+COL_AL6_ADDR = 0x02232080
+COL_AL6_SIZE = 0x000041A0
+COL_ARENALO_ORIG = 0x02236480
+COL_WILD_BATTLE_HOOK = 0x02234194  # Collection's OV 36 @ 0x021A18CA wild-battle/Nuzlocke/DexNav hook -> 0x02168645
+
+PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] + BSS (0x02232080..0x02236480)
+ARENALO_ARM9_ADDR = 0x0207B3F0
+NDS_HEAP1_SIZE_ADDR = 0x0208EE70
+NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
+NDS_HEAP1_NEW_SIZE  = 0x0019DE00   # -24 KB from vanilla (1,695 KB of 1,720 KB) -> ArenaLo+Heap0+Heap1 = 0x023DD700 (10+ KB slack)
+OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
+OV170_OPCODE_TABLE_ADDR = 0x02181CB4
+
+# Relocated Overworld Encounters layout (coexisting with Collection AL[6] & OST extended AL[4] ending 0x02220B48):
+# - OW AL6 (0x0DB4 B) fits inside the unused 0x02220B50..0x02221C80 gap below BB2's 0x02221C80 buffer (Autoload[8])
+# - OW AL7 (0x0640 B) sits inside Autoload[7] right after payload.bin at 0x02238500..0x02238B40
+# - OW BSS (0x0D40 B) sits right after OW AL7 at 0x02238B40..0x02239880 via Autoload[7].bss!
+OW_OLD_AL6_BASE = 0x0221F414
+OW_AL6_SIZE     = 0x00000DB4
+OW_OLD_AL7_BASE = 0x02221040
+OW_AL7_SIZE     = 0x00000640
+OW_OLD_BSS_BASE = 0x02220300
+OW_BSS_SIZE     = 0x00000D40
+
+OW_NEW_AL6_BASE = 0x02220B50  # right after OST AL[4] (0x02220B48); ends 0x02221904 <= 0x02221C80
+OW_NEW_AL7_BASE = 0x02238500  # appended inside Autoload[7] after payload.bin (0x02236480..0x022384E8)
+OW_NEW_BSS_BASE = 0x02238B40  # right after OW AL7 (0x02238500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+
+# Relocated TWL/DSi region offset (shifted cleanly past our ~501.7 MB packed NTR data, still < 512 MB!)
+TWL_ORIG_ARM9I_OFF = 0x1DB03000
+TWL_ORIG_TOTAL_END = 0x1DB6C400
+TWL_NEW_BASE       = 0x1F800000  # 504 MB (multiple of 0x80000); TWL end = 0x1F86C400 = 504.42 MB < 512 MB
+TWL_SHIFT_DELTA    = TWL_NEW_BASE - 0x1DB00000  # +0x01D00000
+
+# Verified BB2 v1.0.9 -> v1.0.10 Autoload[4] symbol relocations + Collection wild-battle chain
+OW_AL4_V9_TO_V10 = {
+    0x0220D384: 0x0220D930,  # BL target inside AL6 (+0x5AC)
+    0x0220E918: 0x0220EF18,  # literal pool fn ptr (+0x600)
+    0x0220EA94: 0x0220F094,  # literal pool data table (+0x600)
+    0x02215EBC: 0x0221652C,  # literal pool fn ptr (+0x670)
+    0x02168644: COL_WILD_BATTLE_HOOK,  # Chain OW StartWildBattle -> Collection wild-battle hook -> 0x02168645!
+}
+OW_AL4_HOOK_ADDR = 0x0220DD76       # v1.0.10 equivalent of v1.0.9 0x0220D776
+OW_AL4_HOOK_ORIG = 0x0220EF18       # original BL target at 0x0220DD76 in v1.0.10
+
+# 4-byte Thumb BL hook sites (Battle Scan + 3D Animated Backgrounds + Overworld Encounters)
+HOOK_SITES = [
+    # (overlay_id, ram_addr, symbol_name, expected_orig_target)
+    (167, 0x021CF240, 'Hook_BattleScan_GetClientID',       0x021B9174),
+    (287, 0x021F9D10, 'Hook_BattleScan_InitSlot',          0x021F9AE0),
+    (287, 0x021F9D4E, 'Hook_BattleScan_InitSlot',          0x021F9AE0),
+    (287, 0x021F9D76, 'Hook_BattleScan_InitSlot',          0x021F9AE0),
+    (287, 0x021F6CF8, 'Hook_BattleScan_CheckCanSwitch',    0x021FA0E0),
+    (287, 0x021FA170, 'Hook_BattleScan_CheckCanSwitch',    0x021FA0E0),
+    (287, 0x021F8C32, 'Hook_BattleScan_FormatSwitchError', 0x021FA158),
+    (36,  0x021A1B08, 'Hook_3DBG_SaveBtlFieldStatus',      0x020173AC),
+    (36,  0x021A1DF6, 'Hook_3DBG_SetTrainerLocal',         0x020307FC),
+    # Overworld Encounters (3 OV 36 hooks; 0x021A18CA chains with Collection's 0x02234194!)
+    (36,  0x0218022C, 'Hook_OW_FieldInit',                 0x021A1690),
+    (36,  0x021815E6, 'Hook_OW_FieldTick',                 0x01FFFC34),
+    (36,  0x021A18CA, 'Hook_OW_WildEncounter',             COL_WILD_BATTLE_HOOK),
+]
+
+# 16-byte register-preserving Thumb-1 function entry hooks (Enemy Battle AI)
+ENTRY_HOOK_SITES = [
+    # (overlay_id, ram_addr, symbol_name, expected_first_4_bytes_hex)
+    (167, 0x0219D604, 'Hook_AI_InitIllusionDisguise',      'f8b582b0'),
+    (167, 0x021AB954, 'Hook_AI_CalcDamage',                'f0b58db0'),
+    (167, 0x021B51AC, 'Hook_AI_ShouldSwitchIfChoiced',     'f8b584b0'),
+    (167, 0x021B5C4C, 'Hook_AI_PickBestMonToSwitchInto',   'f8b58ab0'),
+    (170, 0x02181920, 'Hook_AI_GuessAbility',              'f8b584b0'),
+]
+
+# 4-byte OV 170 opcode table function pointer hooks (Enemy Battle AI VM)
+OV170_OPCODE_HOOKS = [
+    # (opcode_idx, symbol_name, expected_orig_fn_addr_without_thumb_bit)
+    (44,  'Hook_AI_Op44_IfTypeEff',          0x02180658),
+    (46,  'Hook_AI_Op46_OppOutspeedsAndKOs', 0x021806BC),
+    (66,  'Hook_AI_Op66_TargetWeakDmg',      0x02180B34),
+    (68,  'Hook_AI_Op68_SleepTurnsRemain',   0x02180B8C),
+    (89,  'Hook_AI_Op89_AllOppsFasterOrTied',0x02180F9C),
+    (94,  'Hook_AI_Op94_TargetAttackerCat',  0x02181144),
+    (96,  'Hook_AI_Op96_MoveKOsCheck',       0x0218119C),
+    (100, 'Hook_AI_Op100_NoOppDealsThirdHP', 0x0218138C),
+    (105, 'Hook_AI_Op105_OppKOsOr2HKOs',     0x02181448),
+]
+
+# Cascade White -> Boundless Black 2 ID remapping for a/1/6/9[0, 1, 2, 3, 7]
+CW_TO_BB2_MOVE_MAP = {
+    21:  693,     # Brutal Swing
+    25:  667,     # High Horsepower
+    49:  0xFFFF,  # Scorching Swarm (CW custom)
+    102: 0xFFFF,  # Psychic Noise (not in BB2)
+    180: 591,     # Diamond Storm
+    186: 577,     # Draining Kiss
+    271: 0xFFFF,  # Weather Crash (CW custom)
+    272: 0xFFFF,  # Barb Barrage (not in BB2)
+    289: 0xFFFF,  # Victory Dance (not in BB2)
+    295: 605,     # Dazzling Gleam
+    301: 586,     # Boomburst
+    316: 598,     # Eerie Impulse
+    364: 590,     # Confide
+    379: 572,     # Petal Blizzard
+    384: 0xFFFF,  # Psyblade (not in BB2)
+    385: 0xFFFF,  # Clanging Scales (not in BB2)
+    485: 815,     # Scorching Sands
+    493: 707,     # Stomping Tantrum
+}
+
+CW_TO_BB2_ABIL_MAP = {
+    6:   171,     # Bulletproof
+    12:  206,     # Galvanize
+    15:  0xFFFF,  # Thunder Armor (CW custom)
+    21:  273,     # Well-Baked Body
+    51:  274,     # Wind Rider
+    77:  202,     # Slush Rush
+    102: 169,     # Fur Coat
+    105: 0xFFFF,  # Moisturize (CW custom)
+    140: 0xFFFF,  # Permafrost (CW custom)
+}
+
+CW_TO_BB2_ITEM_MAP = {
+    160: 0xFFFF,  # Maranga Berry (not in BB2)
+    162: 0xFFFF,  # Kee Berry (not in BB2)
+    206: 0xFFFF,  # Roseli Berry (not in BB2)
+    223: 0xFFFF,  # Ability Drill (CW custom)
+    291: 815,     # Weakness Policy
+    293: 816,     # Safety Goggles
+    305: 0xFFFF,  # Tera W-Policy (CW custom)
+    310: 0xFFFF,  # Tera Drill (CW custom)
+}
+
+CW_AI_OPCODE_INFO = {
+    0:(2,True),  1:(2,True),  2:(2,True),  3:(2,True),  4:(1,False), 5:(3,True),
+    6:(3,True),  7:(3,True),  8:(3,True),  9:(2,True),  10:(2,True), 11:(3,True),
+    12:(3,True), 13:(2,True), 14:(2,True), 15:(3,True), 16:(3,True), 17:(3,True),
+    18:(3,True), 19:(2,True), 20:(2,True), 21:(2,True), 22:(2,True), 23:(2,True),
+    24:(2,True), 25:(2,True), 26:(2,True), 27:(2,True), 28:(2,True), 29:(1,True),
+    30:(1,True), 31:(0,False),32:(1,False),33:(0,False),34:(1,False),35:(1,False),
+    36:(2,True), 37:(2,True), 38:(2,True), 39:(1,False),40:(0,False),41:(0,False),
+    42:(1,False),43:(0,False),44:(2,True), 45:(2,True), 46:(2,True), 47:(0,False),
+    48:(2,True), 49:(2,True), 50:(4,True), 51:(4,True), 52:(4,True), 53:(4,True),
+    54:(2,True), 55:(2,True), 56:(3,True), 57:(3,True), 58:(3,True), 59:(3,True),
+    60:(0,False),61:(0,False),62:(0,False),63:(0,False),64:(1,False),65:(1,False),
+    66:(1,True), 67:(1,False),68:(1,True), 69:(0,False),70:(0,False),71:(1,False),
+    72:(0,False),73:(0,False),74:(0,False),75:(1,False),76:(1,True), 77:(0,False),
+    78:(2,True), 79:(1,True), 80:(1,True), 81:(1,True), 82:(2,False),83:(2,False),
+    84:(2,True), 85:(3,True), 86:(2,True), 87:(2,False),88:(2,True), 89:(1,True),
+    90:(1,False),91:(0,False),92:(2,True), 93:(0,False),94:(0,False),95:(1,False),
+    96:(1,True), 97:(2,True), 98:(1,True), 99:(3,True), 100:(1,True),101:(2,False),
+    102:(0,False),103:(0,False),104:(0,False),105:(1,True),106:(2,True),107:(2,True),
+    108:(1,False),109:(2,True),110:(1,False),111:(2,True),112:(2,True),113:(2,True),
+    114:(2,True),115:(3,True),116:(2,True),117:(2,True),118:(2,True),119:(2,True),
+}
+
+AI_RESULT_SETTERS = {
+    35: 'MOVE', 40: 'MOVE',
+    41: 'EFFECT',
+    42: 'ABILITY',
+    64: 'ITEM',
+    65: 'ITEM_EFF', 90: 'ITEM_EFF',
+    32: 'TYPE', 33: 'TYPE',
+    31: 'OTHER', 34: 'OTHER', 39: 'OTHER', 47: 'OTHER', 67: 'OTHER',
+    69: 'OTHER', 70: 'OTHER', 71: 'OTHER', 73: 'OTHER', 74: 'OTHER',
+    75: 'OTHER', 82: 'OTHER', 83: 'OTHER', 87: 'OTHER', 91: 'OTHER',
+    93: 'OTHER', 94: 'OTHER', 95: 'OTHER', 101: 'OTHER', 108: 'OTHER', 110: 'OTHER',
+}
+
+
+def blz_decompress(raw: bytes) -> bytes:
+    """Standard NDS MIi_UncompressBackward (handles non-0xFF padding bytes)."""
+    size_and_top, extra = struct.unpack_from('<II', raw, len(raw) - 8)
+    top = size_and_top >> 24
+    bottom = size_and_top & 0xFFFFFF
+    out_len = len(raw) + extra
+    out = bytearray(out_len)
+    pe = len(raw) - bottom
+    out[:pe] = raw[:pe]
+    src, dst = len(raw) - top, out_len
+    while src > pe:
+        src -= 1
+        fl = raw[src]
+        for _ in range(8):
+            if src <= pe:
+                break
+            if fl & 0x80:
+                src -= 2
+                b1, b2 = raw[src + 1], raw[src]
+                ln = (b1 >> 4) + 3
+                dp = (((b1 & 0xF) << 8) | b2) + 3
+                for _ in range(ln):
+                    dst -= 1
+                    out[dst] = out[dst + dp]
+            else:
+                src -= 1
+                dst -= 1
+                out[dst] = raw[src]
+            fl <<= 1
+    return bytes(out)
+
+
+def encode_thumb_bl(src_addr: int, dst_addr: int) -> bytes:
+    """Encode a 32-bit Thumb-1 BL instruction from src_addr to dst_addr."""
+    disp = dst_addr - (src_addr + 4)
+    assert -(1 << 22) <= disp < (1 << 22), f'BL out of range: {src_addr:#x} -> {dst_addr:#x} (disp={disp:#x})'
+    assert (disp & 1) == 0, f'BL unaligned disp {disp:#x}'
+    hi = 0xF000 | ((disp >> 12) & 0x7FF)
+    lo = 0xF800 | ((disp >> 1) & 0x7FF)
+    return struct.pack('<HH', hi, lo)
+
+
+def decode_thumb_bl(src_addr: int, raw4: bytes) -> int:
+    h1, h2 = struct.unpack('<HH', raw4)
+    assert (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800, f'Not a Thumb BL at {src_addr:#x}: {raw4.hex()}'
+    imm_hi = h1 & 0x7FF
+    if imm_hi & 0x400:
+        imm_hi -= 0x800
+    imm_lo = h2 & 0x7FF
+    return src_addr + 4 + ((imm_hi << 12) | (imm_lo << 1))
+
+
+def encode_thumb_safe_jump(entry_addr: int, dst_addr: int) -> bytes:
+    """Encode a 16-byte register/stack-preserving Thumb-1 jump for a 4-byte-aligned function entry."""
+    assert (entry_addr & 3) == 0, f'Entry hook must be 4-byte aligned: {entry_addr:#x}'
+    return struct.pack('<6HI', 0xB401, 0x4802, 0x4684, 0xBC01, 0x4760, 0x46C0, dst_addr | 1)
+
+
+def remap_ow_target(addr: int) -> int:
+    """Relocate a BB2 v1.0.9 Overworld Encounters code/data/BSS address to its BB2 v1.0.10 location."""
+    if OW_OLD_AL6_BASE <= addr < OW_OLD_AL6_BASE + OW_AL6_SIZE:
+        return (addr - OW_OLD_AL6_BASE) + OW_NEW_AL6_BASE
+    if OW_OLD_AL7_BASE <= addr < OW_OLD_AL7_BASE + OW_AL7_SIZE:
+        return (addr - OW_OLD_AL7_BASE) + OW_NEW_AL7_BASE
+    if OW_OLD_BSS_BASE <= addr < OW_OLD_BSS_BASE + OW_BSS_SIZE:
+        return (addr - OW_OLD_BSS_BASE) + OW_NEW_BSS_BASE
+    if addr in OW_AL4_V9_TO_V10:
+        return OW_AL4_V9_TO_V10[addr]
+    # Ensure no unmapped v1.0.9 Autoload[4] reference slips through!
+    assert not (0x021FD080 <= addr < 0x02221680), f'Unmapped v1.0.9 AL4/OW address {addr:#010x}!'
+    return addr
+
+
+def relocate_ow_segment(raw: bytes, old_base: int, new_base: int) -> tuple[bytes, int, int]:
+    """Relocate all Thumb BL instructions and PC-relative literal pool pointers in an OW segment."""
+    buf = bytearray(raw)
+    sz = len(buf)
+    assert (old_base & 3) == 0 and (new_base & 3) == 0
+
+    # 1. Identify all literal pool word addresses referenced by ldr rN, [pc, #imm]
+    lit_words = set()
+    for off in range(0, sz - 1, 2):
+        h = struct.unpack_from('<H', buf, off)[0]
+        if (h & 0xF800) == 0x4800:
+            t = ((old_base + off + 4) & ~3) + ((h & 0xFF) << 2)
+            if old_base <= t <= old_base + sz - 4:
+                lit_words.add(t - old_base)
+
+    # 2. Relocate all Thumb BL instructions outside literal pools
+    bl_count = 0
+    for off in range(0, sz - 3, 2):
+        if off in lit_words or (off - 2) in lit_words:
+            continue
+        h1, h2 = struct.unpack_from('<HH', buf, off)
+        if (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800:
+            old_t = decode_thumb_bl(old_base + off, bytes(buf[off:off + 4]))
+            new_t = remap_ow_target(old_t)
+            buf[off:off + 4] = encode_thumb_bl(new_base + off, new_t)
+            assert decode_thumb_bl(new_base + off, bytes(buf[off:off + 4])) == new_t
+            bl_count += 1
+
+    # 3. Relocate all 32-bit addresses inside literal pools
+    ptr_relocs = 0
+    for off in sorted(lit_words):
+        v = struct.unpack_from('<I', buf, off)[0]
+        thumb = v & 1
+        a = v & ~1
+        if 0x01FF8000 <= a < 0x02400000:
+            new_a = remap_ow_target(a)
+            if new_a != a:
+                struct.pack_into('<I', buf, off, new_a | thumb)
+                ptr_relocs += 1
+
+    return bytes(buf), bl_count, ptr_relocs
+
+
+def load_ost_patch_data() -> dict:
+    """Parse the embedded JSON data payload C from patches/ost_patch_page.html."""
+    with open(OST_HTML_PATH, 'r', encoding='utf-8') as f:
+        html = f.read()
+    m = re.search(r'const C=(\{[\s\S]*?\});\s*const \$=', html)
+    assert m, f'Could not parse OST patch JSON from {OST_HTML_PATH}'
+    return json.loads(m.group(1))
+
+
+def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
+    """Rebuild and deduplicate swan_sound_data.sdat exactly like the OST web patcher."""
+    sh = hashlib.sha256(old_sdat).hexdigest()
+    v = next((x for x in ost_c['variants'] if x['oldHash'] == sh), None)
+    assert v is not None, f'Unrecognized source SDAT SHA-256: {sh}'
+    meta = bytearray(base64.b64decode(v['meta']))
+    tail = base64.b64decode(ost_c['tail'])
+    assert hashlib.sha256(meta).hexdigest() == v['metaHash']
+    assert hashlib.sha256(tail).hexdigest() == ost_c['tailHash']
+
+    merged = bytes(meta) + old_sdat[ost_c['oldPayload']:] + tail
+    assert len(merged) == ost_c['mergedSize']
+
+    fo = struct.unpack_from('<I', meta, 32)[0]
+    po = struct.unpack_from('<I', meta, 40)[0]
+    start = po + 16
+    n = struct.unpack_from('<I', meta, fo + 8)[0]
+    assert n == 6222 and meta[:4] == b'SDAT' and struct.unpack_from('<I', meta, 8)[0] == len(merged) and start == len(meta)
+
+    entries = []
+    for i in range(n):
+        a, b = struct.unpack_from('<II', meta, fo + 12 + 16 * i)
+        if b:
+            entries.append((a, i, b))
+    entries.sort()
+
+    repl = ost_c['replacements']
+    canon = ost_c['canonical']
+
+    pieces = [None]
+    cursor = start
+    records = {}
+    shared = 0
+    for a, i, b in entries:
+        z = merged[a : a + b]
+        r = repl.get(str(i))
+        if r is not None:
+            assert hashlib.sha256(z).hexdigest() == r['oldHash'], f'Unexpected original track {i}'
+            nz = base64.b64decode(r['data'])
+            assert len(nz) == r['size'] and hashlib.sha256(nz).hexdigest() == r['hash']
+            z = nz
+        c_key = canon.get(str(i))
+        same = records.get(c_key) if c_key is not None else None
+        if same is not None and same[1] == z:
+            dst = same[0]
+            shared += 1
+        else:
+            dst = (cursor + 31) & ~31
+            if dst > cursor:
+                pieces.append(b'\x00' * (dst - cursor))
+            pieces.append(z)
+            cursor = dst + len(z)
+        records[i] = (dst, z)
+        struct.pack_into('<II', meta, fo + 12 + 16 * i, dst, len(z))
+
+    end = (cursor + 31) & ~31
+    if end > cursor:
+        pieces.append(b'\x00' * (end - cursor))
+    struct.pack_into('<I', meta, 8, end)
+    struct.pack_into('<I', meta, 44, end - po)
+    struct.pack_into('<I', meta, po + 4, end - po)
+    pieces[0] = bytes(meta)
+    out_sdat = b''.join(pieces)
+    out_hash = hashlib.sha256(out_sdat).hexdigest()
+    assert len(out_sdat) == ost_c['compactSize'] and out_hash == ost_c['compactHash'], (
+        f'Compacted SDAT mismatch: len={len(out_sdat)}, sha256={out_hash}'
+    )
+    print(f'  Rebuilt swan_sound_data.sdat: {len(old_sdat):,} -> {len(out_sdat):,} B ({shared} deduplicated tracks, SHA-256 verified)')
+    return out_sdat
+
+
+def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
+    """Build the relocated Overworld Encounters AL6 (for Autoload[8]) and AL7 (for Autoload[7])."""
+    with open('patches/ow_encounters_al6.bin', 'rb') as f:
+        raw6 = f.read()
+    with open('patches/ow_encounters_al7.bin', 'rb') as f:
+        raw7 = f.read()
+    assert len(raw6) == OW_AL6_SIZE and len(raw7) == OW_AL7_SIZE
+
+    rel6, bl6, ptr6 = relocate_ow_segment(raw6, OW_OLD_AL6_BASE, OW_NEW_AL6_BASE)
+    rel7, bl7, ptr7 = relocate_ow_segment(raw7, OW_OLD_AL7_BASE, OW_NEW_AL7_BASE)
+    assert bl6 == 29 and bl7 == 14, f'Unexpected OW BL counts: {bl6}, {bl7}'
+    print(f'  Relocated Overworld Encounters AL6 -> {OW_NEW_AL6_BASE:#010x} ({bl6} BLs, {ptr6} ptrs)')
+    print(f'  Relocated Overworld Encounters AL7 -> {OW_NEW_AL7_BASE:#010x} ({bl7} BLs, {ptr7} ptrs)')
+    print(f'  Allocated Overworld Encounters BSS -> {OW_NEW_BSS_BASE:#010x} ({OW_BSS_SIZE:#x} bytes via AL[7].bss)')
+    return rel6, rel7
+
+
+def _find_llvm_nm() -> str:
+    candidates = [
+        os.environ.get('LLVM_NM'),
+        shutil.which('llvm-nm'),
+        os.path.expanduser('~/.swiftly/bin/llvm-nm'),
+        '/opt/homebrew/opt/llvm/bin/llvm-nm',
+        '/usr/local/opt/llvm/bin/llvm-nm',
+    ]
+    for c in candidates:
+        if c and os.path.exists(c):
+            return c
+    raise FileNotFoundError('llvm-nm not found; set LLVM_NM or add LLVM binutils to PATH')
+
+
+def load_payload_symbols() -> dict[str, int]:
+    out = subprocess.check_output([_find_llvm_nm(), '-n', 'build/payload.elf'], text=True)
+    syms = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 3:
+            syms[parts[2]] = int(parts[0], 16)
+    # Add relocated Overworld Encounters entry points
+    syms['Hook_OW_SpriteHook']    = OW_NEW_AL6_BASE + (0x0221F414 - OW_OLD_AL6_BASE)
+    syms['Hook_OW_FieldTick']     = OW_NEW_AL6_BASE + (0x0221F470 - OW_OLD_AL6_BASE)
+    syms['Hook_OW_FieldInit']     = OW_NEW_AL6_BASE + (0x0221FD1C - OW_OLD_AL6_BASE)
+    syms['Hook_OW_WildEncounter'] = OW_NEW_AL6_BASE + (0x0221FDA4 - OW_OLD_AL6_BASE)
+    return syms
+
+
+def remap_ai_script(raw: bytes, script_idx: int) -> tuple[bytes, int]:
+    """CFG-traverse a Cascade White Battle AI script and remap CW-repurposed IDs to BB2 IDs in-place."""
+    buf = bytearray(raw)
+    visited = set()
+    work = [(0, 'NONE')]
+    patches: dict[int, tuple[str, int, int]] = {}
+
+    def record(off: int, kind: str, old_val: int):
+        mp = {'MOVE': CW_TO_BB2_MOVE_MAP, 'ABILITY': CW_TO_BB2_ABIL_MAP, 'ITEM': CW_TO_BB2_ITEM_MAP}[kind]
+        if old_val in mp:
+            new_val = mp[old_val]
+            if off in patches:
+                assert patches[off] == (kind, old_val, new_val)
+            else:
+                patches[off] = (kind, old_val, new_val)
+
+    while work:
+        pc, rk = work.pop()
+        while (pc, rk) not in visited:
+            assert 0 <= pc and pc + 2 <= len(buf)
+            visited.add((pc, rk))
+            op = struct.unpack_from('<H', buf, pc)[0]
+            assert op in CW_AI_OPCODE_INFO
+            n, jumps = CW_AI_OPCODE_INFO[op]
+            assert pc + 2 + 4 * n <= len(buf)
+            args = [struct.unpack_from('<i', buf, pc + 2 + 4 * i)[0] for i in range(n)]
+            next_pc = pc + 2 + 4 * n
+
+            if op in AI_RESULT_SETTERS:
+                rk = AI_RESULT_SETTERS[op]
+
+            if op in (56, 57):
+                record(pc + 6, 'MOVE', args[1])
+            elif op == 83:
+                record(pc + 6, 'ABILITY', args[1])
+            elif op == 85:
+                record(pc + 6, 'ITEM', args[1])
+            elif op in (19, 20, 21, 22, 23, 24, 36, 37):
+                if rk in ('MOVE', 'ABILITY', 'ITEM'):
+                    record(pc + 2, rk, args[0])
+            elif op in (27, 28):
+                taddr = (pc + 6) + args[0]
+                tp = taddr
+                while tp + 4 <= len(buf):
+                    v = struct.unpack_from('<I', buf, tp)[0]
+                    if v == 0xFFFFFFFF:
+                        break
+                    if rk in ('MOVE', 'ABILITY', 'ITEM'):
+                        record(tp, rk, v)
+                    tp += 4
+                work.append((next_pc + args[1], rk))
+                pc = next_pc
+                continue
+
+            if op == 115:
+                taddr = next_pc + args[2]
+                count = args[1]
+                for k in range(count + 1):
+                    if taddr + 4 * k + 4 <= len(buf):
+                        rel = struct.unpack_from('<i', buf, taddr + 4 * k)[0]
+                        work.append((taddr + rel, rk))
+                break
+            elif op == 76:
+                pc = next_pc + args[0]
+            elif op == 77:
+                break
+            else:
+                if jumps and n > 0:
+                    work.append((next_pc + args[-1], rk))
+                pc = next_pc
+
+    for off, (kind, old_v, new_v) in sorted(patches.items()):
+        cur = struct.unpack_from('<I', buf, off)[0]
+        assert cur == old_v
+        struct.pack_into('<I', buf, off, new_v)
+
+    return bytes(buf), len(patches)
+
+
+def extract_autoloads(a9: bytes, base_ram: int = 0x02004000):
+    """Parse ARM9 moduleParams and return (mp_off, mp_fields, list of [addr, data, sinit, bss])."""
+    mp_magic_off = a9.find(b'\x21\x06\xc0\xde\xde\xc0\x06\x21')
+    assert mp_magic_off >= 0x1C
+    mp_off = mp_magic_off - 0x1C
+    mp_fields = struct.unpack_from('<7I', a9, mp_off)
+    al_list_start, al_list_end, al_data_start = mp_fields[:3]
+    al_tbl = a9[al_list_start - base_ram : al_list_end - base_ram]
+    cur = al_data_start - base_ram
+    segs = []
+    for i in range(0, len(al_tbl), 16):
+        addr, sz, sinit, bss = struct.unpack_from('<4I', al_tbl, i)
+        segs.append([addr, bytearray(a9[cur : cur + sz]), sinit, bss])
+        cur += sz
+    assert cur == al_list_start - base_ram
+    return mp_off, mp_fields, segs
+
+
+def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
+               payload_bytes: bytes, ow_al6: bytes, ow_al7: bytes, ost_c: dict, syms: dict[str, int]) -> int:
+    """
+    Start from Boundless Collection r26 ARM9 (with AL[0..6], Collection AL[6] @ 0x02232080..0x02236220),
+    merge OST's AL[4] in-place hooks + +0x30C tail (0x0222083C..0x02220B48) verifying 0 byte conflicts,
+    patch AL[4] Overworld Encounters sprite hook @ 0x0220DD76,
+    append AL[7] (Payload + OW AL7 @ 0x02236480 + OW BSS @ 0x02238B40) and AL[8] (OW AL6 @ 0x02220B50),
+    and update ArenaLo @ 0x0207B3F0 and NDS Heap 1 @ 0x0208EE70.
+    """
+    base_ram = rom_col.arm9RamAddress
+    assert base_ram == 0x02004000
+
+    # Parse clean BB2 v1.0.10, OST v1.0.10, and Collection r26 ARM9 autoloads
+    a9_clean = blz_decompress(bytes(rom_clean.arm9))
+    ost_v10 = ost_c['v10']
+    ost_arm_comp = base64.b64decode(ost_v10['arm'])
+    assert hashlib.sha256(ost_arm_comp).hexdigest() == ost_v10['newArmHash']
+    a9_ost = blz_decompress(ost_arm_comp)
+    a9_col = bytearray(bytes(rom_col.arm9))
+
+    _, _, segs_clean = extract_autoloads(a9_clean, base_ram)
+    _, _, segs_ost   = extract_autoloads(a9_ost, base_ram)
+    mp_off, mp_fields, segs_col = extract_autoloads(bytes(a9_col), base_ram)
+    al_list_start, al_list_end, al_data_start, bss_s, bss_e, comp_end, sdk_ver = mp_fields
+    assert comp_end == 0 and len(segs_col) == 7
+    assert segs_col[6][0] == COL_AL6_ADDR and len(segs_col[6][1]) == COL_AL6_SIZE
+    print(f'ARM9 (Collection r26) before: len={len(a9_col):#x}, al_list=[{al_list_start:#x}..{al_list_end:#x}], 7 autoloads')
+
+    # Merge OST's AL[4] diff (68 in-place bytes + 0x30C appended bytes) onto Collection's AL[4] with 0-conflict check!
+    al4_addr = segs_col[4][0]
+    assert al4_addr == 0x021FD080 == segs_clean[4][0] == segs_ost[4][0]
+    al4_clean = segs_clean[4][1]
+    al4_ost   = segs_ost[4][1]
+    al4_col   = segs_col[4][1]
+    assert len(al4_clean) == len(al4_col) == 0x237BC and len(al4_ost) == 0x23AC8
+    ost_in_place = 0
+    for i in range(len(al4_clean)):
+        if al4_ost[i] != al4_clean[i]:
+            assert al4_col[i] == al4_clean[i], f'AL[4] conflict between Collection and OST at {al4_addr + i:#010x}!'
+            al4_col[i] = al4_ost[i]
+            ost_in_place += 1
+    al4_col.extend(al4_ost[len(al4_clean):])
+    assert len(al4_col) == 0x23AC8 and al4_addr + len(al4_col) == 0x02220B48
+    print(f'  Merged OST into AL[4]: {ost_in_place} in-place bytes + {len(al4_ost)-len(al4_clean):#x} B tail -> end 0x02220B48 (0 conflicts)')
+
+    # Patch Overworld Encounters sprite hook inside merged AL[4] @ 0x0220DD76
+    hook_rel = OW_AL4_HOOK_ADDR - al4_addr
+    orig_tgt = decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(al4_col[hook_rel:hook_rel + 4]))
+    assert orig_tgt == OW_AL4_HOOK_ORIG, f'AL4 @ {OW_AL4_HOOK_ADDR:#x}: expected BL {OW_AL4_HOOK_ORIG:#x}, got {orig_tgt:#x}'
+    new_tgt = syms['Hook_OW_SpriteHook']
+    al4_col[hook_rel:hook_rel + 4] = encode_thumb_bl(OW_AL4_HOOK_ADDR, new_tgt)
+    assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(al4_col[hook_rel:hook_rel + 4])) == new_tgt
+    print(f'  Patched AL[4] @ {OW_AL4_HOOK_ADDR:#010x}: BL {orig_tgt:#010x} -> {new_tgt:#010x} (Hook_OW_SpriteHook)')
+
+    # Build Autoload[7]: [PAYLOAD_ADDR..OW_NEW_AL7_BASE] payload.bin + [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] OW AL7 + .bss = OW_BSS
+    al7_payload_slot = OW_NEW_AL7_BASE - PAYLOAD_ADDR
+    assert len(payload_bytes) <= al7_payload_slot, (
+        f'Payload len {len(payload_bytes):#x} exceeds slot {al7_payload_slot:#x}!'
+    )
+    al7_image = bytearray(OW_NEW_BSS_BASE - PAYLOAD_ADDR)
+    al7_image[0 : len(payload_bytes)] = payload_bytes
+    al7_image[al7_payload_slot : al7_payload_slot + len(ow_al7)] = ow_al7
+    assert len(al7_image) == OW_NEW_BSS_BASE - PAYLOAD_ADDR
+
+    # Build Autoload[8]: OW AL6 in unused 0x02220B50..0x02221C80 gap below BB2's 0x02221C80 buffer
+    ow_al6_padded_len = (len(ow_al6) + 15) & ~15
+    assert OW_NEW_AL6_BASE + ow_al6_padded_len <= 0x02221C80, (
+        f'OW AL6 end {OW_NEW_AL6_BASE + ow_al6_padded_len:#x} collides with BB2 buffer at 0x02221C80!'
+    )
+    ow_al6_padded = ow_al6 + b'\x00' * (ow_al6_padded_len - len(ow_al6))
+    new_arena_lo = (OW_NEW_BSS_BASE + OW_BSS_SIZE + 0xFF) & ~0xFF  # 0x02239900
+
+    # Update ArenaLo @ 0x0207B3F0 and NDS Heap 1 @ 0x0208EE70 in static section
+    arena_off = ARENALO_ARM9_ADDR - base_ram
+    old_arena = struct.unpack_from('<I', a9_col, arena_off)[0]
+    assert old_arena == COL_ARENALO_ORIG, f'Unexpected Collection ArenaLo: {old_arena:#x}'
+    struct.pack_into('<I', a9_col, arena_off, new_arena_lo)
+    print(f'  Updated ArenaLo @ {ARENALO_ARM9_ADDR:#x}: {old_arena:#x} -> {new_arena_lo:#x} (+{new_arena_lo - old_arena:#x} bytes)')
+
+    h1_off = NDS_HEAP1_SIZE_ADDR - base_ram
+    old_h1 = struct.unpack_from('<I', a9_col, h1_off)[0]
+    assert old_h1 == NDS_HEAP1_COL_SIZE, f'Unexpected Collection Heap 1 size: {old_h1:#x}'
+    struct.pack_into('<I', a9_col, h1_off, NDS_HEAP1_NEW_SIZE)
+    print(f'  Adjusted NDS Heap 1 @ {NDS_HEAP1_SIZE_ADDR:#x}: {old_h1:#x} -> {NDS_HEAP1_NEW_SIZE:#x} (-{old_h1 - NDS_HEAP1_NEW_SIZE:#x} bytes)')
+
+    # Assemble all 9 autoload segments: AL[0..6] (Collection + OST AL[4] + OW hook), AL[7] (Payload+OW_AL7+OW_BSS), AL[8] (OW_AL6)
+    segs_final = segs_col + [
+        [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
+        [OW_NEW_AL6_BASE, bytearray(ow_al6_padded), 0, 0],
+    ]
+
+    new_a9 = bytearray(a9_col[:al_data_start - base_ram])
+    new_al_table = bytearray()
+    for idx, (addr, data, sinit, bss) in enumerate(segs_final):
+        new_a9.extend(data)
+        new_al_table.extend(struct.pack('<4I', addr, len(data), sinit, bss))
+        print(f'  Autoload[{idx}]: ram={addr:#010x} size={len(data):#07x} init={sinit:#x} bss={bss:#x}')
+    new_al_list_start = base_ram + len(new_a9)
+    new_a9.extend(new_al_table)
+    new_al_list_end = base_ram + len(new_a9)
+
+    struct.pack_into('<7I', new_a9, mp_off,
+                     new_al_list_start, new_al_list_end, al_data_start,
+                     bss_s, bss_e, 0, sdk_ver)
+    assert al_data_start + sum(len(s[1]) for s in segs_final) == new_al_list_start
+    assert new_al_list_end < bss_e, f'ARM9 end {new_al_list_end:#x} collides with BSS end {bss_e:#x}'
+
+    rom_col.arm9 = new_a9
+    print(f'ARM9 after:  len={len(new_a9):#x}, al_list=[{new_al_list_start:#x}..{new_al_list_end:#x}], comp_end=0x0')
+    return new_arena_lo
+
+
+def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int]):
+    """Decompress and patch OV 36 (Collection + OST + CW + OW), OV 166, OV 167, OV 170, OV 287."""
+    ost_v10 = ost_c['v10']
+    ost_ov36_comp = base64.b64decode(ost_v10['overlay'])
+    assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v10['newOverlayHash']
+    ost_ov36_decomp = blz_decompress(ost_ov36_comp)
+
+    tbl = bytearray(rom_col.arm9OverlayTable)
+    tbl_clean = rom_clean.arm9OverlayTable
+    bl_by_ov: dict[int, list] = {}
+    for oid, addr, sym_name, expected_tgt in HOOK_SITES:
+        bl_by_ov.setdefault(oid, []).append((addr, sym_name, expected_tgt))
+
+    entry_by_ov: dict[int, list] = {}
+    for oid, addr, sym_name, expected_hex in ENTRY_HOOK_SITES:
+        entry_by_ov.setdefault(oid, []).append((addr, sym_name, expected_hex))
+
+    target_ovs = set(bl_by_ov) | set(entry_by_ov) | {166, 170}
+
+    for off in range(0, len(tbl), 32):
+        ovId, ramAddr, ramSize, bssSize, sInitS, sInitE, fileId, compFlags = struct.unpack_from('<8I', tbl, off)
+        if ovId not in target_ovs:
+            continue
+        raw = bytes(rom_col.files[fileId])
+        flags = compFlags >> 24
+        data = bytearray(blz_decompress(raw) if (flags & 1) else raw)
+        assert len(data) == ramSize
+
+        if ovId == 36:
+            # Merge OST's 0x196-byte OV 36 music selector diff onto Collection's OV 36 with 0-conflict assertion!
+            _, _, _, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_clean, off)
+            raw_c = bytes(rom_clean.files[fid_c])
+            assert hashlib.sha256(raw_c).hexdigest() == ost_v10['overlayHash']
+            clean_ov36 = blz_decompress(raw_c)
+            assert len(clean_ov36) == len(ost_ov36_decomp) == len(data)
+            ost_ov36_cnt = 0
+            for i in range(len(clean_ov36)):
+                if ost_ov36_decomp[i] != clean_ov36[i]:
+                    assert data[i] == clean_ov36[i], f'OV 36 conflict between Collection and OST at {ramAddr + i:#010x}!'
+                    data[i] = ost_ov36_decomp[i]
+                    ost_ov36_cnt += 1
+            print(f'  Merged OST OV 36 diff onto Collection OV 36 ({ost_ov36_cnt} bytes, 0 conflicts)')
+
+        for addr, sym_name, expected_tgt in bl_by_ov.get(ovId, []):
+            rel = addr - ramAddr
+            orig_tgt = decode_thumb_bl(addr, bytes(data[rel:rel + 4]))
+            assert orig_tgt == expected_tgt, (
+                f'OV {ovId} @ {addr:#010x}: expected BL -> {expected_tgt:#010x}, found {orig_tgt:#010x}'
+            )
+            new_tgt = syms[sym_name]
+            data[rel:rel + 4] = encode_thumb_bl(addr, new_tgt)
+            assert decode_thumb_bl(addr, bytes(data[rel:rel + 4])) == new_tgt
+            print(f'  Patched OV {ovId:3d} @ {addr:#010x}: BL {orig_tgt:#010x} -> {new_tgt:#010x} ({sym_name})')
+
+        for addr, sym_name, expected_hex in entry_by_ov.get(ovId, []):
+            rel = addr - ramAddr
+            orig4 = bytes(data[rel:rel + 4]).hex()
+            assert orig4 == expected_hex
+            new_tgt = syms[sym_name]
+            data[rel:rel + 16] = encode_thumb_safe_jump(addr, new_tgt)
+            print(f'  Patched OV {ovId:3d} @ {addr:#010x}: ENTRY_JUMP -> {new_tgt:#010x} ({sym_name})')
+
+        if ovId == 166:
+            # Expand temporary post-battle Heap 0x52 from 0x1000 (4 KB) -> 0x2000 (8 KB)
+            # so our 84-entry a/1/5/1[0] (3,696 B = 0xE70 B) never OOMs during battle exit!
+            rel = OV166_HEAP52_MOV_ADDR - ramAddr
+            assert data[rel:rel + 2] == b'\x01\x22', f'OV 166 @ {OV166_HEAP52_MOV_ADDR:#x}: unexpected {data[rel:rel+2].hex()}'
+            data[rel:rel + 2] = b'\x02\x22'
+            print(f'  Patched OV 166 @ {OV166_HEAP52_MOV_ADDR:#010x}: Heap 0x52 size 0x1000 -> 0x2000 (fixes post-battle OOM)')
+
+        if ovId == 170:
+            for op_idx, sym_name, expected_orig in OV170_OPCODE_HOOKS:
+                ptr_addr = OV170_OPCODE_TABLE_ADDR + op_idx * 4
+                rel = ptr_addr - ramAddr
+                orig_val = struct.unpack_from('<I', data, rel)[0]
+                assert (orig_val & ~1) == expected_orig and (orig_val & 1) == 1
+                new_val = syms[sym_name] | 1
+                struct.pack_into('<I', data, rel, new_val)
+                print(f'  Patched OV 170 op {op_idx:3d} @ {ptr_addr:#010x}: {orig_val:#010x} -> {new_val:#010x} ({sym_name})')
+
+        new_flags = flags & ~1
+        new_comp_flags = (new_flags << 24) | (len(data) & 0xFFFFFF)
+        struct.pack_into('<I', tbl, off + 28, new_comp_flags)
+        rom_col.files[fileId] = bytes(data)
+
+    rom_col.arm9OverlayTable = bytes(tbl)
+
+
+def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_cw: ndspy.rom.NintendoDSRom):
+    """Merge Battle Scan message (a/0/0/2[2]), 3D Backgrounds (a/0/1/1 & a/1/5/1), and remapped AI scripts (a/1/6/9)."""
+    # 1. a/0/0/2[2]
+    fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
+    fid_002_cw = rom_cw.filenames.idOf('a/0/0/2')
+    n002_bb = ndspy.narc.NARC(rom_bb.files[fid_002_bb])
+    n002_cw = ndspy.narc.NARC(rom_cw.files[fid_002_cw])
+    n002_bb.files[2] = bytes(n002_cw.files[2])
+    rom_bb.files[fid_002_bb] = n002_bb.save()
+    print('  Merged a/0/0/2[2]: added Battle Scan message 0x6C ("That\'s not your Pokémon!")')
+
+    # 2. a/0/1/1
+    fid_011_bb = rom_bb.filenames.idOf('a/0/1/1')
+    fid_011_cw = rom_cw.filenames.idOf('a/0/1/1')
+    n011_bb = ndspy.narc.NARC(rom_bb.files[fid_011_bb])
+    n011_cw = ndspy.narc.NARC(rom_cw.files[fid_011_cw])
+    assert len(n011_bb.files) == 593 and len(n011_cw.files) == 870
+    assert n011_bb.files[572] == n011_cw.files[572]
+    FILE_SHIFT = 20
+    for i in range(573, len(n011_cw.files)):
+        n011_bb.files.append(bytes(n011_cw.files[i]))
+    assert len(n011_bb.files) == 890
+    rom_bb.files[fid_011_bb] = n011_bb.save()
+    print(f'  Merged a/0/1/1: 593 -> {len(n011_bb.files)} files (+{FILE_SHIFT} shift)')
+
+    # 3. a/1/5/1
+    fid_151_bb = rom_bb.filenames.idOf('a/1/5/1')
+    fid_151_cw = rom_cw.filenames.idOf('a/1/5/1')
+    n151_bb = ndspy.narc.NARC(rom_bb.files[fid_151_bb])
+    n151_cw = ndspy.narc.NARC(rom_cw.files[fid_151_cw])
+
+    f1_bb = bytearray(n151_bb.files[1])
+    f1_cw = bytes(n151_cw.files[1])
+    assert len(f1_bb) == 48 * 64 and len(f1_cw) == 117 * 64
+    for entry_idx in range(47, 117):
+        entry = bytearray(f1_cw[entry_idx * 64 : (entry_idx + 1) * 64])
+        for pos in range(0, 64, 2):
+            v = struct.unpack_from('<H', entry, pos)[0]
+            if v != 0xFFFF and v >= 573:
+                v += FILE_SHIFT
+                assert v < 890
+                struct.pack_into('<H', entry, pos, v)
+        f1_bb.extend(entry)
+    assert len(f1_bb) == 118 * 64
+
+    f2_bb = bytearray(n151_bb.files[2])
+    f2_cw = bytes(n151_cw.files[2])
+    assert len(f2_bb) == 36 * 66 and len(f2_cw) == 44 * 66 + 2
+    for entry_idx in range(35, 44):
+        raw_e = f2_cw[entry_idx * 66 : (entry_idx + 1) * 66]
+        assert struct.unpack_from('<H', raw_e, 0)[0] == 0
+        entry = bytearray(raw_e)
+        for pos in range(2, 66, 2):
+            v = struct.unpack_from('<H', entry, pos)[0]
+            if v != 0xFFFF and v >= 573:
+                v += FILE_SHIFT
+                assert v < 890
+                struct.pack_into('<H', entry, pos, v)
+        f2_bb.extend(entry)
+    f2_bb.extend(b'\x00\x00')
+    assert len(f2_bb) == 45 * 66 + 2
+
+    f0_bb = bytearray(n151_bb.files[0])
+    f0_cw = bytes(n151_cw.files[0])
+    assert len(f0_bb) == 22 * 44 and len(f0_cw) == 83 * 44
+    for vid in (8, 15, 20):
+        f0_bb[vid * 44 : (vid + 1) * 44] = f0_cw[vid * 44 : (vid + 1) * 44]
+    for cw_bg in range(21, 83):
+        e = bytearray(f0_cw[cw_bg * 44 : (cw_bg + 1) * 44])
+        for j in range(2, 22):
+            if e[j] != 0xFF and e[j] >= 47:
+                e[j] += 1
+        for j in range(22, 42):
+            if e[j] != 0xFF and e[j] >= 35:
+                e[j] += 1
+        f0_bb.extend(e)
+    assert len(f0_bb) == 84 * 44
+
+    n151_bb.files[0] = bytes(f0_bb)
+    n151_bb.files[1] = bytes(f1_bb)
+    n151_bb.files[2] = bytes(f2_bb)
+    rom_bb.files[fid_151_bb] = n151_bb.save()
+    print('  Merged a/1/5/1: bgIDs 22->84, modelSets 48->118, pedestalSets 36->45')
+
+    # 4. a/1/6/9
+    fid_169_bb = rom_bb.filenames.idOf('a/1/6/9')
+    fid_169_cw = rom_cw.filenames.idOf('a/1/6/9')
+    n169_bb = ndspy.narc.NARC(rom_bb.files[fid_169_bb])
+    n169_cw = ndspy.narc.NARC(rom_cw.files[fid_169_cw])
+    assert len(n169_bb.files) == 14 and len(n169_cw.files) == 14
+    total_remaps = 0
+    for idx in (0, 1, 2, 3, 7):
+        remapped, cnt = remap_ai_script(bytes(n169_cw.files[idx]), idx)
+        n169_bb.files[idx] = remapped
+        total_remaps += cnt
+        print(f'  Merged a/1/6/9[{idx}]: {len(remapped)} B ({cnt} CW->BB2 ID remaps applied)')
+    rom_bb.files[fid_169_bb] = n169_bb.save()
+    print(f'  Total Battle AI script ID remaps: {total_remaps}')
+
+
+def crc16_modbus(data: bytes) -> int:
+    crc = 0xFFFF
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc >> 1) ^ 0xA001) if (crc & 1) else (crc >> 1)
+    return crc
+
+
+def main():
+    print('=== Step 1: Load compiled payload, OST patch data & relocate Overworld Encounters ===')
+    with open('build/payload.bin', 'rb') as f:
+        payload_bytes = f.read()
+    ost_c = load_ost_patch_data()
+    ow_al6, ow_al7 = build_ow_encounters_blobs()
+    syms = load_payload_symbols()
+    print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
+    for _, _, sn, _ in HOOK_SITES + ENTRY_HOOK_SITES:
+        assert sn in syms, f'Missing symbol {sn}'
+    for _, sn, _ in OV170_OPCODE_HOOKS:
+        assert sn in syms, f'Missing symbol {sn}'
+
+    print('\n=== Step 2: Apply Boundless Collection r26 base & load Clean BB2 + Cascade White ===')
+    subprocess.run(
+        ['xdelta3', '-f', '-d', '-B', '536870912', '-s', 'roms/boundless_black2.nds', COL_XDELTA_PATH, COL_BASE_ROM_PATH],
+        check=True,
+    )
+    rom_bb    = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
+    rom_clean = ndspy.rom.NintendoDSRom.fromFile('roms/boundless_black2.nds')
+    rom_cw    = ndspy.rom.NintendoDSRom.fromFile('roms/cascade_white.nds')
+
+    print('\n=== Step 3: Patch ARM9 (Collection AL[0..6] + OST AL[4] + OW AL[4] hook + AL[7] + AL[8] + ArenaLo) ===')
+    patch_arm9(rom_bb, rom_clean, payload_bytes, ow_al6, ow_al7, ost_c, syms)
+
+    print('\n=== Step 4: Patch Overlays (OV 36 [Col+OST+CW+OW], OV 166, OV 167, OV 170, OV 287) ===')
+    patch_overlays(rom_bb, rom_clean, ost_c, syms)
+
+    print('\n=== Step 5: Merge NARCs & OST Audio/PWT (a/0/0/2, a/0/1/1, a/1/5/1, a/1/6/9, a/2/4/7, SDAT) ===')
+    merge_narcs(rom_bb, rom_cw)
+
+    # OST PWT music table (a/2/4/7, fid 594)
+    pwt_fid = ost_c['pwtFID']
+    assert rom_bb.filenames.filenameOf(pwt_fid) == 'a/2/4/7'
+    assert hashlib.sha256(bytes(rom_bb.files[pwt_fid])).hexdigest() == ost_c['pwtHash']
+    ost_pwt = base64.b64decode(ost_c['pwt'])
+    assert hashlib.sha256(ost_pwt).hexdigest() == ost_c['newPWTHash']
+    rom_bb.files[pwt_fid] = ost_pwt
+    print(f'  Patched a/2/4/7 (PWT music table, fid {pwt_fid}): {len(ost_pwt)} B (SHA-256 verified)')
+
+    # OST compacted swan_sound_data.sdat (fid 346)
+    sdat_fid = rom_bb.filenames.idOf('swan_sound_data.sdat')
+    assert sdat_fid == 346
+    rom_bb.files[sdat_fid] = build_ost_sdat(bytes(rom_bb.files[sdat_fid]), ost_c)
+
+    out_rom = 'roms/boundless_black2_enhanced.nds'
+    print(f'\n=== Step 6: Save patched ROM to {out_rom} ===')
+    rom_bb.pad200 = bytes(rom_bb.pad200[:0x3E00])
+    ntr_data = bytearray(rom_bb.save(updateDeviceCapacity=True))
+
+    with open('roms/boundless_black2.nds', 'rb') as f:
+        f.seek(0x1C0)
+        arm9i_off = struct.unpack('<I', f.read(4))[0]
+        f.seek(0x210)
+        dsi_total = struct.unpack('<I', f.read(4))[0]
+        assert arm9i_off == TWL_ORIG_ARM9I_OFF and dsi_total == TWL_ORIG_TOTAL_END
+        f.seek(arm9i_off)
+        dsi_region = f.read(dsi_total - arm9i_off)
+
+    new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA  # 0x1F803000
+    new_dsi_total = TWL_ORIG_TOTAL_END + TWL_SHIFT_DELTA  # 0x1F86C400
+    assert len(ntr_data) <= TWL_NEW_BASE, f'Packed NTR {len(ntr_data):#x} exceeds TWL base {TWL_NEW_BASE:#x}!'
+    assert new_dsi_total <= 0x20000000, f'Final ROM {new_dsi_total:#x} exceeds 512 MB NDS limit!'
+
+    # Update TWL/DSi region pointers in header so NTR and TWL regions never overlap, and recompute NDS header CRC16
+    twl_blk = TWL_NEW_BASE >> 19  # 0x03F0
+    struct.pack_into('<HH', ntr_data, 0x90, twl_blk, twl_blk)
+    for hdr_off in (0x1C0, 0x1D0, 0x1E8, 0x220):
+        old_v = struct.unpack_from('<I', ntr_data, hdr_off)[0]
+        struct.pack_into('<I', ntr_data, hdr_off, old_v + TWL_SHIFT_DELTA)
+    struct.pack_into('<I', ntr_data, 0x210, new_dsi_total)
+    struct.pack_into('<H', ntr_data, 0x15E, crc16_modbus(bytes(ntr_data[:0x15E])))
+
+    print(f'  Packed NTR size: {len(ntr_data):#010x} ({len(ntr_data)/(1024*1024):.2f} MB), relocated arm9iOff={new_arm9i_off:#010x}')
+    ntr_data.extend(b'\xFF' * (new_arm9i_off - len(ntr_data)))
+    ntr_data.extend(dsi_region)
+    assert len(ntr_data) == new_dsi_total
+    with open(out_rom, 'wb') as f:
+        f.write(ntr_data)
+    sz = os.path.getsize(out_rom)
+    print(f'Saved {out_rom}: {sz:,} bytes ({sz / (1024 * 1024):.2f} MB)')
+
+
+if __name__ == '__main__':
+    main()
