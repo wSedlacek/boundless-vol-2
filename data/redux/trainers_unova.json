@@ -843,7 +843,7 @@
             "Swords Dance"
           ],
           "item": "Sitrus Berry",
-          "ability": "Swarm"
+          "ability": "Sharpness"
         }
       ],
       "note": "Split 2 Normal (4 mons, zero Mega): Sticky Web -> Sturdy Dwebble -> Leavanny Ace"
@@ -904,7 +904,7 @@
             "U-turn"
           ],
           "item": "Beedrillite",
-          "ability": "Swarm"
+          "ability": "Technician"
         },
         {
           "species": "Leavanny",
@@ -916,7 +916,7 @@
             "Swords Dance"
           ],
           "item": "Life Orb",
-          "ability": "Swarm"
+          "ability": "Sharpness"
         }
       ],
       "note": "Split 2 Challenge (5 mons): First Challenge Mega (Mega Beedrill <=505 BST) + Leavanny Ace"
@@ -1444,7 +1444,7 @@
             "Roost"
           ],
           "item": "Sitrus Berry",
-          "ability": "Hyper Cutter"
+          "ability": "Poison Heal"
         },
         {
           "species": "Excadrill",
@@ -2026,7 +2026,7 @@
             "Roost"
           ],
           "item": "Life Orb",
-          "ability": "Keen Eye"
+          "ability": "No Guard"
         }
       ],
       "note": "Split 5 Challenge (6 mons): DD Mega Altaria + Scarf Defiant Braviary + Swanna Ace"
@@ -2664,7 +2664,7 @@
             "Protect"
           ],
           "item": "Sceptilite",
-          "ability": "Overgrow"
+          "ability": "Sharpness"
         },
         {
           "species": "Haxorus",
@@ -3165,7 +3165,7 @@
             "Flip Turn"
           ],
           "item": "Swampertite",
-          "ability": "Damp"
+          "ability": "Swift Swim"
         },
         {
           "species": "Jellicent",
