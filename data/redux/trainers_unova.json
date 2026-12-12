@@ -1,0 +1,4680 @@
+{
+  "description": "Boundless Black 2 Redux \u2014 Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
+  "trainers": [
+    {
+      "id": 171,
+      "name": "Youngster Pedro",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 100,
+      "pokemon": [
+        {
+          "species": "Teddiursa",
+          "level": 11,
+          "moves": [
+            "Scratch",
+            "Leer",
+            "Lick",
+            "Fake Tears"
+          ]
+        },
+        {
+          "species": "Tandemaus",
+          "level": 11,
+          "moves": [
+            "Pound",
+            "Helping Hand",
+            "Echoed Voice",
+            "Baby-Doll Eyes"
+          ]
+        },
+        {
+          "species": "Litleo",
+          "level": 12,
+          "moves": [
+            "Work Up",
+            "Ember",
+            "Tackle",
+            "Leer"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Foreshadows Cheren Work Up tempo"
+    },
+    {
+      "id": 172,
+      "name": "Lass Serena",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 100,
+      "pokemon": [
+        {
+          "species": "Buneary",
+          "level": 11,
+          "moves": [
+            "Pound",
+            "Quick Attack",
+            "Defense Curl",
+            "Foresight"
+          ]
+        },
+        {
+          "species": "Minccino",
+          "level": 11,
+          "moves": [
+            "Pound",
+            "Tail Slap",
+            "Baby-Doll Eyes",
+            "Tickle"
+          ]
+        },
+        {
+          "species": "Helioptile",
+          "level": 12,
+          "moves": [
+            "Quick Attack",
+            "ThunderShock",
+            "Tail Whip",
+            "Mud-Slap"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Foreshadows priority & stat-drop tempo"
+    },
+    {
+      "id": 156,
+      "name": "Cheren",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 140,
+      "pokemon": [
+        {
+          "species": "Patrat",
+          "level": 13,
+          "moves": [
+            "Work Up",
+            "Bite",
+            "Tackle",
+            "Leer"
+          ],
+          "ability": "Analytic"
+        },
+        {
+          "species": "Stufful",
+          "level": 14,
+          "moves": [
+            "Rock Smash",
+            "Tackle",
+            "Leer",
+            "Baby-Doll Eyes"
+          ],
+          "item": "Oran Berry",
+          "ability": "Fluffy"
+        },
+        {
+          "species": "Lillipup",
+          "level": 15,
+          "moves": [
+            "Work Up",
+            "Tackle",
+            "Bite",
+            "Helping Hand"
+          ],
+          "item": "Oran Berry",
+          "ability": "Vital Spirit"
+        }
+      ],
+      "note": "Split 0 Normal (3 mons): Work Up + Intimidate Lillipup Ace"
+    },
+    {
+      "id": 764,
+      "name": "Cheren",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 200,
+      "pokemon": [
+        {
+          "species": "Patrat",
+          "level": 13,
+          "moves": [
+            "Work Up",
+            "Bite",
+            "Crunch",
+            "Quick Attack"
+          ],
+          "item": "Oran Berry",
+          "ability": "Analytic"
+        },
+        {
+          "species": "Aipom",
+          "level": 13,
+          "moves": [
+            "Fake Out",
+            "Fury Swipes",
+            "Sand-Attack",
+            "Astonish"
+          ],
+          "ability": "Skill Link"
+        },
+        {
+          "species": "Stufful",
+          "level": 14,
+          "moves": [
+            "Rock Smash",
+            "Brutal Swing",
+            "Baby-Doll Eyes",
+            "Endure"
+          ],
+          "item": "Oran Berry",
+          "ability": "Fluffy"
+        },
+        {
+          "species": "Lillipup",
+          "level": 15,
+          "moves": [
+            "Work Up",
+            "Retaliate",
+            "Bite",
+            "Play Rough"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Vital Spirit"
+        }
+      ],
+      "note": "Split 0 Challenge (4 mons): Fake Out + Retaliate + Work Up Ace"
+    },
+    {
+      "id": 166,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 120,
+      "pokemon": [
+        {
+          "species": "Scraggy",
+          "level": 9,
+          "moves": [
+            "Low Kick",
+            "Leer",
+            "Headbutt",
+            "Sand-Attack"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Yamper",
+          "level": 9,
+          "moves": [
+            "Nuzzle",
+            "Tackle",
+            "Tail Whip",
+            "Bite"
+          ]
+        },
+        {
+          "species": "Tepig",
+          "level": 10,
+          "moves": [
+            "Tackle",
+            "Tail Whip",
+            "Ember",
+            "Work Up"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Floccesy Ranch Rival (Tepig)"
+    },
+    {
+      "id": 167,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 120,
+      "pokemon": [
+        {
+          "species": "Scraggy",
+          "level": 9,
+          "moves": [
+            "Low Kick",
+            "Leer",
+            "Headbutt",
+            "Sand-Attack"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Yamper",
+          "level": 9,
+          "moves": [
+            "Nuzzle",
+            "Tackle",
+            "Tail Whip",
+            "Bite"
+          ]
+        },
+        {
+          "species": "Oshawott",
+          "level": 10,
+          "moves": [
+            "Tackle",
+            "Tail Whip",
+            "Water Gun",
+            "Work Up"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Floccesy Ranch Rival (Oshawott)"
+    },
+    {
+      "id": 168,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 120,
+      "pokemon": [
+        {
+          "species": "Scraggy",
+          "level": 9,
+          "moves": [
+            "Low Kick",
+            "Leer",
+            "Headbutt",
+            "Sand-Attack"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Yamper",
+          "level": 9,
+          "moves": [
+            "Nuzzle",
+            "Tackle",
+            "Tail Whip",
+            "Bite"
+          ]
+        },
+        {
+          "species": "Snivy",
+          "level": 10,
+          "moves": [
+            "Tackle",
+            "Tail Whip",
+            "Vine Whip",
+            "Work Up"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Floccesy Ranch Rival (Snivy)"
+    },
+    {
+      "id": 178,
+      "name": "Roughneck Nicky",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 1,
+      "battle_format": "single",
+      "default_ivs": 120,
+      "pokemon": [
+        {
+          "species": "Grimer",
+          "level": 17,
+          "moves": [
+            "Poison Gas",
+            "Mud-Slap",
+            "Disable",
+            "Pound"
+          ]
+        },
+        {
+          "species": "Mareanie",
+          "level": 17,
+          "moves": [
+            "Toxic Spikes",
+            "Poison Sting",
+            "Peck",
+            "Bite"
+          ]
+        },
+        {
+          "species": "Stunky",
+          "level": 18,
+          "moves": [
+            "Acid Spray",
+            "Fury Swipes",
+            "Smokescreen",
+            "Feint"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Foreshadows Toxic Spikes & Acid Spray"
+    },
+    {
+      "id": 179,
+      "name": "Guitarist Billy Jo",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 1,
+      "battle_format": "single",
+      "default_ivs": 120,
+      "pokemon": [
+        {
+          "species": "Venipede",
+          "level": 17,
+          "moves": [
+            "Poison Tail",
+            "Bug Bite",
+            "Defense Curl",
+            "Rollout"
+          ]
+        },
+        {
+          "species": "Koffing",
+          "level": 17,
+          "moves": [
+            "Sludge",
+            "Clear Smog",
+            "Assurance",
+            "Smog"
+          ]
+        },
+        {
+          "species": "Shroodle",
+          "level": 18,
+          "moves": [
+            "Venoshock",
+            "Poison Fang",
+            "Fury Swipes",
+            "Taunt"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Foreshadows Venoshock payoff"
+    },
+    {
+      "id": 157,
+      "name": "Roxie",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 1,
+      "battle_format": "single",
+      "default_ivs": 160,
+      "pokemon": [
+        {
+          "species": "Glimmet",
+          "level": 19,
+          "moves": [
+            "Toxic Spikes",
+            "Rock Throw",
+            "Acid Spray",
+            "Smack Down"
+          ],
+          "ability": "Toxic Debris"
+        },
+        {
+          "species": "Toxel",
+          "level": 19,
+          "moves": [
+            "Acid",
+            "Nuzzle",
+            "Growl",
+            "Tearful Look"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Salandit",
+          "level": 20,
+          "moves": [
+            "Venoshock",
+            "Flame Burst",
+            "Dragon Rage",
+            "Toxic"
+          ],
+          "ability": "Corrosion"
+        },
+        {
+          "species": "Whirlipede",
+          "level": 21,
+          "moves": [
+            "Venoshock",
+            "Bug Bite",
+            "Pursuit",
+            "Protect"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Speed Boost"
+        }
+      ],
+      "note": "Split 1 Normal (4 mons): Toxic Debris Glimmet -> Speed Boost Whirlipede Ace"
+    },
+    {
+      "id": 765,
+      "name": "Roxie",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 1,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Glimmet",
+          "level": 19,
+          "moves": [
+            "Toxic Spikes",
+            "Rock Tomb",
+            "Venoshock",
+            "Mud Shot"
+          ],
+          "item": "Focus Sash",
+          "ability": "Toxic Debris"
+        },
+        {
+          "species": "Koffing",
+          "level": 19,
+          "moves": [
+            "Sludge",
+            "Clear Smog",
+            "Will-O-Wisp",
+            "Pain Split"
+          ],
+          "item": "Black Sludge",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Sneasel",
+          "level": 20,
+          "moves": [
+            "Poison Jab",
+            "Brick Break",
+            "Quick Attack",
+            "Taunt"
+          ],
+          "item": "Expert Belt",
+          "form": 1
+        },
+        {
+          "species": "Salandit",
+          "level": 20,
+          "moves": [
+            "Venoshock",
+            "Incinerate",
+            "Nasty Plot",
+            "Toxic"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Corrosion"
+        },
+        {
+          "species": "Whirlipede",
+          "level": 21,
+          "moves": [
+            "Venoshock",
+            "Steamroller",
+            "Poison Tail",
+            "Protect"
+          ],
+          "item": "Eviolite",
+          "ability": "Speed Boost"
+        }
+      ],
+      "note": "Split 1 Challenge (5 mons): Toxic Debris + Levitate Koffing + Eviolite Whirlipede"
+    },
+    {
+      "id": 588,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 150,
+      "pokemon": [
+        {
+          "species": "Scraggy",
+          "level": 21,
+          "moves": [
+            "Brick Break",
+            "Payback",
+            "Headbutt",
+            "Leer"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Yamper",
+          "level": 21,
+          "moves": [
+            "Spark",
+            "Bite",
+            "Charm",
+            "Play Rough"
+          ]
+        },
+        {
+          "species": "Pignite",
+          "level": 22,
+          "moves": [
+            "Flame Charge",
+            "Arm Thrust",
+            "Work Up",
+            "Quick Attack"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Castelia Sewers Rival (Pignite)"
+    },
+    {
+      "id": 589,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 150,
+      "pokemon": [
+        {
+          "species": "Scraggy",
+          "level": 21,
+          "moves": [
+            "Brick Break",
+            "Payback",
+            "Headbutt",
+            "Leer"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Yamper",
+          "level": 21,
+          "moves": [
+            "Spark",
+            "Bite",
+            "Charm",
+            "Play Rough"
+          ]
+        },
+        {
+          "species": "Dewott",
+          "level": 22,
+          "moves": [
+            "Razor Shell",
+            "Revenge",
+            "Work Up",
+            "Quick Attack"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Castelia Sewers Rival (Dewott)"
+    },
+    {
+      "id": 590,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 150,
+      "pokemon": [
+        {
+          "species": "Scraggy",
+          "level": 21,
+          "moves": [
+            "Brick Break",
+            "Payback",
+            "Headbutt",
+            "Leer"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Yamper",
+          "level": 21,
+          "moves": [
+            "Spark",
+            "Bite",
+            "Charm",
+            "Play Rough"
+          ]
+        },
+        {
+          "species": "Servine",
+          "level": 22,
+          "moves": [
+            "Leaf Tornado",
+            "Slam",
+            "Work Up",
+            "Quick Attack"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Castelia Sewers Rival (Servine)"
+    },
+    {
+      "id": 735,
+      "name": "Harlequin Jack",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 140,
+      "pokemon": [
+        {
+          "species": "Surskit",
+          "level": 23,
+          "moves": [
+            "Struggle Bug",
+            "BubbleBeam",
+            "Quick Attack",
+            "Sticky Web"
+          ]
+        },
+        {
+          "species": "Swadloon",
+          "level": 24,
+          "moves": [
+            "Struggle Bug",
+            "Razor Leaf",
+            "Protect",
+            "String Shot"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Foreshadows Struggle Bug + Sticky Web"
+    },
+    {
+      "id": 736,
+      "name": "Harlequin Gary",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 140,
+      "pokemon": [
+        {
+          "species": "Kricketune",
+          "level": 23,
+          "moves": [
+            "Bug Bite",
+            "Struggle Bug",
+            "Aerial Ace",
+            "Fury Cutter"
+          ]
+        },
+        {
+          "species": "Dwebble",
+          "level": 24,
+          "moves": [
+            "Rock Tomb",
+            "Bug Bite",
+            "Stealth Rock",
+            "Protect"
+          ],
+          "item": "Oran Berry"
+        }
+      ],
+      "note": "Foreshadows Stealth Rock + Bug/Rock anti-Fire tech"
+    },
+    {
+      "id": 737,
+      "name": "Harlequin Anders",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 140,
+      "pokemon": [
+        {
+          "species": "Shelmet",
+          "level": 23,
+          "moves": [
+            "Struggle Bug",
+            "Acid Armor",
+            "Giga Drain",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Dottler",
+          "level": 24,
+          "moves": [
+            "Struggle Bug",
+            "Psybeam",
+            "Reflect",
+            "Light Screen"
+          ],
+          "item": "Light Clay"
+        }
+      ],
+      "note": "Foreshadows Screens + Bug tempo"
+    },
+    {
+      "id": 154,
+      "name": "Burgh",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 180,
+      "pokemon": [
+        {
+          "species": "Ribombee",
+          "level": 26,
+          "moves": [
+            "Sticky Web",
+            "Struggle Bug",
+            "Draining Kiss",
+            "Stun Spore"
+          ],
+          "ability": "Shield Dust"
+        },
+        {
+          "species": "Dwebble",
+          "level": 26,
+          "moves": [
+            "Stealth Rock",
+            "Rock Tomb",
+            "Bug Bite",
+            "Smack Down"
+          ],
+          "item": "Eviolite",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Vivillon",
+          "level": 27,
+          "moves": [
+            "Struggle Bug",
+            "Air Cutter",
+            "Sleep Powder",
+            "Psybeam"
+          ],
+          "item": "Focus Sash",
+          "ability": "Compound Eyes"
+        },
+        {
+          "species": "Leavanny",
+          "level": 28,
+          "moves": [
+            "Leaf Blade",
+            "Bug Bite",
+            "Aerial Ace",
+            "Swords Dance"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Swarm"
+        }
+      ],
+      "note": "Split 2 Normal (4 mons, zero Mega): Sticky Web -> Sturdy Dwebble -> Leavanny Ace"
+    },
+    {
+      "id": 766,
+      "name": "Burgh",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 2,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Ribombee",
+          "level": 26,
+          "moves": [
+            "Sticky Web",
+            "Pollen Puff",
+            "Draining Kiss",
+            "Stun Spore"
+          ],
+          "item": "Focus Sash",
+          "ability": "Shield Dust"
+        },
+        {
+          "species": "Dwebble",
+          "level": 26,
+          "moves": [
+            "Stealth Rock",
+            "Rock Blast",
+            "X-Scissor",
+            "Shell Smash"
+          ],
+          "item": "Eviolite",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Vivillon",
+          "level": 27,
+          "moves": [
+            "Hurricane",
+            "Bug Buzz",
+            "Sleep Powder",
+            "Quiver Dance"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Compound Eyes"
+        },
+        {
+          "species": "Beedrill",
+          "level": 27,
+          "moves": [
+            "Pin Missile",
+            "Poison Jab",
+            "Drill Run",
+            "U-turn"
+          ],
+          "item": "Beedrillite",
+          "ability": "Swarm"
+        },
+        {
+          "species": "Leavanny",
+          "level": 28,
+          "moves": [
+            "Leaf Blade",
+            "X-Scissor",
+            "Shadow Claw",
+            "Swords Dance"
+          ],
+          "item": "Life Orb",
+          "ability": "Swarm"
+        }
+      ],
+      "note": "Split 2 Challenge (5 mons): First Challenge Mega (Mega Beedrill <=505 BST) + Leavanny Ace"
+    },
+    {
+      "id": 358,
+      "name": "Colress",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 3,
+      "battle_format": "single",
+      "default_ivs": 180,
+      "pokemon": [
+        {
+          "species": "Magnemite",
+          "level": 27,
+          "moves": [
+            "Volt Switch",
+            "Flash Cannon",
+            "Thunder Wave",
+            "Reflect"
+          ],
+          "item": "Eviolite",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Elgyem",
+          "level": 27,
+          "moves": [
+            "Psyshock",
+            "Thunderbolt",
+            "Recover",
+            "Light Screen"
+          ],
+          "item": "Light Clay",
+          "ability": "Analytic"
+        },
+        {
+          "species": "Metang",
+          "level": 28,
+          "moves": [
+            "Meteor Mash",
+            "Zen Headbutt",
+            "Bullet Punch",
+            "Agility"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Klink",
+          "level": 29,
+          "moves": [
+            "Gear Grind",
+            "Volt Switch",
+            "Shift Gear",
+            "Protect"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Route 4 Colress science test"
+    },
+    {
+      "id": 207,
+      "name": "Beauty Nikola",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 3,
+      "battle_format": "single",
+      "default_ivs": 160,
+      "pokemon": [
+        {
+          "species": "Elekid",
+          "level": 30,
+          "moves": [
+            "Volt Switch",
+            "Low Kick",
+            "Quick Attack",
+            "Light Screen"
+          ]
+        },
+        {
+          "species": "Voltorb",
+          "level": 31,
+          "moves": [
+            "Volt Switch",
+            "Electro Ball",
+            "Taunt",
+            "Mirror Coat"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Foreshadows Volt Switch momentum"
+    },
+    {
+      "id": 208,
+      "name": "Beauty Fleming",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 3,
+      "battle_format": "single",
+      "default_ivs": 160,
+      "pokemon": [
+        {
+          "species": "Flaaffy",
+          "level": 30,
+          "moves": [
+            "Volt Switch",
+            "Power Gem",
+            "Thunder Wave",
+            "Cotton Guard"
+          ]
+        },
+        {
+          "species": "Kilowattrel",
+          "level": 31,
+          "moves": [
+            "Volt Switch",
+            "Air Slash",
+            "Roost",
+            "Tailwind"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Foreshadows Flying/Electric Ground-bait pivot"
+    },
+    {
+      "id": 148,
+      "name": "Lady Colette",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 3,
+      "battle_format": "single",
+      "default_ivs": 160,
+      "pokemon": [
+        {
+          "species": "Flaaffy",
+          "level": 30,
+          "moves": [
+            "Discharge",
+            "Reflect",
+            "Light Screen",
+            "Signal Beam"
+          ],
+          "item": "Light Clay"
+        },
+        {
+          "species": "Furfrou",
+          "level": 31,
+          "moves": [
+            "Headbutt",
+            "Bite",
+            "Charm",
+            "Cotton Guard"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Foreshadows Screen support"
+    },
+    {
+      "id": 153,
+      "name": "Elesa",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 3,
+      "battle_format": "single",
+      "default_ivs": 200,
+      "pokemon": [
+        {
+          "species": "Pincurchin",
+          "level": 32,
+          "moves": [
+            "Zing Zap",
+            "Scald",
+            "Spikes",
+            "Recover"
+          ],
+          "item": "Terrain Extender",
+          "ability": "Electric Surge"
+        },
+        {
+          "species": "Emolga",
+          "level": 32,
+          "moves": [
+            "Volt Switch",
+            "Acrobatics",
+            "Encore",
+            "Roost"
+          ],
+          "ability": "Motor Drive"
+        },
+        {
+          "species": "Raichu",
+          "level": 33,
+          "moves": [
+            "Volt Switch",
+            "Grass Knot",
+            "Fake Out",
+            "Nuzzle"
+          ],
+          "item": "Air Balloon",
+          "ability": "Lightningrod"
+        },
+        {
+          "species": "Toxtricity",
+          "level": 33,
+          "moves": [
+            "Overdrive",
+            "Sludge Bomb",
+            "Snarl",
+            "Volt Switch"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Punk Rock"
+        },
+        {
+          "species": "Zebstrika",
+          "level": 34,
+          "moves": [
+            "Wild Charge",
+            "Flame Charge",
+            "Volt Switch",
+            "Quick Attack"
+          ],
+          "item": "Life Orb",
+          "ability": "Motor Drive"
+        }
+      ],
+      "note": "Split 3 Normal (5 mons): Electric Surge + Volt Switch chain -> iconic Zebstrika Ace"
+    },
+    {
+      "id": 767,
+      "name": "Elesa",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 3,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Pincurchin",
+          "level": 32,
+          "moves": [
+            "Rising Voltage",
+            "Scald",
+            "Toxic Spikes",
+            "Recover"
+          ],
+          "item": "Terrain Extender",
+          "ability": "Electric Surge"
+        },
+        {
+          "species": "Emolga",
+          "level": 32,
+          "moves": [
+            "Volt Switch",
+            "Air Slash",
+            "Encore",
+            "U-turn"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Motor Drive"
+        },
+        {
+          "species": "Raichu",
+          "level": 33,
+          "moves": [
+            "Rising Voltage",
+            "Surf",
+            "Grass Knot",
+            "Fake Out"
+          ],
+          "item": "Focus Sash",
+          "ability": "Lightningrod"
+        },
+        {
+          "species": "Toxtricity",
+          "level": 33,
+          "moves": [
+            "Overdrive",
+            "Boomburst",
+            "Sludge Bomb",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Punk Rock"
+        },
+        {
+          "species": "Ampharos",
+          "level": 33,
+          "moves": [
+            "Volt Switch",
+            "Dragon Pulse",
+            "Power Gem",
+            "Focus Blast"
+          ],
+          "item": "Ampharosite",
+          "ability": "Static"
+        },
+        {
+          "species": "Zebstrika",
+          "level": 34,
+          "moves": [
+            "Wild Charge",
+            "Flame Charge",
+            "High Horsepower",
+            "Volt Switch"
+          ],
+          "item": "Life Orb",
+          "ability": "Motor Drive"
+        }
+      ],
+      "note": "Split 3 Challenge (6 mons): Electric Surge + Mega Ampharos + Life Orb Zebstrika Ace"
+    },
+    {
+      "id": 319,
+      "name": "Worker Maynard",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 170,
+      "pokemon": [
+        {
+          "species": "Graveler",
+          "level": 34,
+          "moves": [
+            "Sandstorm",
+            "Rock Slide",
+            "Bulldoze",
+            "Stealth Rock"
+          ],
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Sandslash",
+          "level": 35,
+          "moves": [
+            "Earthquake",
+            "Rock Slide",
+            "X-Scissor",
+            "Swords Dance"
+          ],
+          "ability": "Sand Rush"
+        }
+      ],
+      "note": "Foreshadows Sandstorm + Sand Rush"
+    },
+    {
+      "id": 320,
+      "name": "Worker Pasqual",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 170,
+      "pokemon": [
+        {
+          "species": "Machoke",
+          "level": 34,
+          "moves": [
+            "Low Sweep",
+            "Rock Slide",
+            "Knock Off",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Marowak",
+          "level": 34,
+          "moves": [
+            "Bonemerang",
+            "Rock Slide",
+            "Brick Break",
+            "Detect"
+          ]
+        },
+        {
+          "species": "Baltoy",
+          "level": 35,
+          "moves": [
+            "Earth Power",
+            "Psybeam",
+            "Reflect",
+            "Sandstorm"
+          ],
+          "item": "Smooth Rock"
+        }
+      ],
+      "note": "Foreshadows Ground coverage & Sandstorm duration"
+    },
+    {
+      "id": 321,
+      "name": "Worker Tibor",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 170,
+      "pokemon": [
+        {
+          "species": "Donphan",
+          "level": 34,
+          "moves": [
+            "Stealth Rock",
+            "Bulldoze",
+            "Ice Shard",
+            "Knock Off"
+          ],
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Krokorok",
+          "level": 35,
+          "moves": [
+            "Crunch",
+            "Bulldoze",
+            "Rock Tomb",
+            "Taunt"
+          ],
+          "ability": "Intimidate"
+        }
+      ],
+      "note": "Foreshadows Intimidate + Ground speed control"
+    },
+    {
+      "id": 324,
+      "name": "Worker Noel",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 170,
+      "pokemon": [
+        {
+          "species": "Golett",
+          "level": 34,
+          "moves": [
+            "Shadow Punch",
+            "Stomping Tantrum",
+            "DynamicPunch",
+            "Rock Polish"
+          ]
+        },
+        {
+          "species": "Donphan",
+          "level": 35,
+          "moves": [
+            "Earthquake",
+            "Rock Slide",
+            "Ice Shard",
+            "Rapid Spin"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Foreshadows bulky Ground rapid-spin wall"
+    },
+    {
+      "id": 158,
+      "name": "Clay",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Hippowdon",
+          "level": 36,
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Rock Tomb",
+            "Slack Off"
+          ],
+          "item": "Smooth Rock",
+          "ability": "Sand Stream"
+        },
+        {
+          "species": "Krokorok",
+          "level": 36,
+          "moves": [
+            "Crunch",
+            "Bulldoze",
+            "Rock Slide",
+            "Taunt"
+          ],
+          "item": "Eviolite",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Seismitoad",
+          "level": 37,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Sludge Bomb",
+            "Protect"
+          ],
+          "item": "Rindo Berry",
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Gliscor",
+          "level": 37,
+          "moves": [
+            "Acrobatics",
+            "Earthquake",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Hyper Cutter"
+        },
+        {
+          "species": "Excadrill",
+          "level": 38,
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Rock Slide",
+            "Swords Dance"
+          ],
+          "item": "Air Balloon",
+          "ability": "Sand Rush"
+        }
+      ],
+      "note": "Split 4 Normal (5 mons): Sand Stream Hippowdon -> Water Absorb Seismitoad -> Sand Rush Excadrill Ace"
+    },
+    {
+      "id": 768,
+      "name": "Clay",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Hippowdon",
+          "level": 36,
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Ice Fang",
+            "Slack Off"
+          ],
+          "item": "Smooth Rock",
+          "ability": "Sand Stream"
+        },
+        {
+          "species": "Mudsdale",
+          "level": 36,
+          "moves": [
+            "High Horsepower",
+            "Body Press",
+            "Heavy Slam",
+            "Rock Slide"
+          ],
+          "item": "Leftovers",
+          "ability": "Stamina"
+        },
+        {
+          "species": "Seismitoad",
+          "level": 37,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Sludge Bomb",
+            "Knock Off"
+          ],
+          "item": "Rindo Berry",
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Gliscor",
+          "level": 37,
+          "moves": [
+            "Earthquake",
+            "Facade",
+            "U-turn",
+            "Protect"
+          ],
+          "item": "Toxic Orb",
+          "ability": "Poison Heal"
+        },
+        {
+          "species": "Steelix",
+          "level": 37,
+          "moves": [
+            "Heavy Slam",
+            "Earthquake",
+            "Stone Edge",
+            "Curse"
+          ],
+          "item": "Steelixite",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Excadrill",
+          "level": 38,
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Rock Slide",
+            "Swords Dance"
+          ],
+          "item": "Life Orb",
+          "ability": "Sand Rush"
+        }
+      ],
+      "note": "Split 4 Challenge (6 mons): Poison Heal Gliscor + Mega Steelix + Life Orb Sand Rush Excadrill Ace"
+    },
+    {
+      "id": 368,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 200,
+      "pokemon": [
+        {
+          "species": "Scrafty",
+          "level": 37,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Rock Slide",
+            "Bulk Up"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Boltund",
+          "level": 37,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Emboar",
+          "level": 38,
+          "moves": [
+            "Flare Blitz",
+            "Brick Break",
+            "Wild Charge",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Driftveil PWT Rival (Emboar)"
+    },
+    {
+      "id": 369,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 200,
+      "pokemon": [
+        {
+          "species": "Scrafty",
+          "level": 37,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Rock Slide",
+            "Bulk Up"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Boltund",
+          "level": 37,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Samurott",
+          "level": 38,
+          "moves": [
+            "Razor Shell",
+            "Ice Beam",
+            "X-Scissor",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Driftveil PWT Rival (Samurott)"
+    },
+    {
+      "id": 370,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 4,
+      "battle_format": "single",
+      "default_ivs": 200,
+      "pokemon": [
+        {
+          "species": "Scrafty",
+          "level": 37,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Rock Slide",
+            "Bulk Up"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Boltund",
+          "level": 37,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Serperior",
+          "level": 38,
+          "moves": [
+            "Leaf Blade",
+            "Dragon Pulse",
+            "Aqua Tail",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Driftveil PWT Rival (Serperior)"
+    },
+    {
+      "id": 149,
+      "name": "Pilot Flynn",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 190,
+      "pokemon": [
+        {
+          "species": "Staraptor",
+          "level": 41,
+          "moves": [
+            "Brave Bird",
+            "Close Combat",
+            "U-turn",
+            "Quick Attack"
+          ],
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Noctowl",
+          "level": 42,
+          "moves": [
+            "Air Slash",
+            "Hyper Voice",
+            "Moonblast",
+            "Roost"
+          ],
+          "ability": "Tinted Lens"
+        }
+      ],
+      "note": "Foreshadows Intimidate + U-turn & Tinted Lens"
+    },
+    {
+      "id": 150,
+      "name": "Pilot Winslow",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 190,
+      "pokemon": [
+        {
+          "species": "Togekiss",
+          "level": 41,
+          "moves": [
+            "Tailwind",
+            "Air Slash",
+            "Dazzling Gleam",
+            "Roost"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Sigilyph",
+          "level": 42,
+          "moves": [
+            "Air Slash",
+            "Psychic",
+            "Energy Ball",
+            "Heat Wave"
+          ]
+        }
+      ],
+      "note": "Foreshadows Tailwind speed spike"
+    },
+    {
+      "id": 151,
+      "name": "Pilot Ewing",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 190,
+      "pokemon": [
+        {
+          "species": "Pidgeot",
+          "level": 41,
+          "moves": [
+            "Tailwind",
+            "Hurricane",
+            "Heat Wave",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Unfezant",
+          "level": 42,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "ability": "Gale Wings"
+        }
+      ],
+      "note": "Foreshadows priority Gale Wings Tailwind"
+    },
+    {
+      "id": 152,
+      "name": "Pilot Chase",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 190,
+      "pokemon": [
+        {
+          "species": "Mantine",
+          "level": 41,
+          "moves": [
+            "Scald",
+            "Air Slash",
+            "Ice Beam",
+            "Roost"
+          ],
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Gyarados",
+          "level": 42,
+          "moves": [
+            "Waterfall",
+            "Bounce",
+            "Crunch",
+            "Dragon Dance"
+          ],
+          "ability": "Intimidate"
+        }
+      ],
+      "note": "Foreshadows Water/Flying Ground checks"
+    },
+    {
+      "id": 332,
+      "name": "Pilot Elron",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 190,
+      "pokemon": [
+        {
+          "species": "Aerodactyl",
+          "level": 41,
+          "moves": [
+            "Rock Slide",
+            "Dual Wingbeat",
+            "Earthquake",
+            "Taunt"
+          ]
+        },
+        {
+          "species": "Archeops",
+          "level": 42,
+          "moves": [
+            "Acrobatics",
+            "Rock Slide",
+            "U-turn",
+            "Earth Power"
+          ]
+        }
+      ],
+      "note": "Foreshadows Rock/Flying speed control"
+    },
+    {
+      "id": 155,
+      "name": "Skyla",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Skarmory",
+          "level": 43,
+          "moves": [
+            "Stealth Rock",
+            "Brave Bird",
+            "Body Press",
+            "Roost"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Talonflame",
+          "level": 43,
+          "moves": [
+            "Tailwind",
+            "Flare Blitz",
+            "Brave Bird",
+            "U-turn"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Kilowattrel",
+          "level": 43,
+          "moves": [
+            "Volt Switch",
+            "Air Slash",
+            "Thunderbolt",
+            "Roost"
+          ],
+          "item": "Focus Sash",
+          "ability": "Competitive"
+        },
+        {
+          "species": "Braviary",
+          "level": 44,
+          "moves": [
+            "Brave Bird",
+            "Close Combat",
+            "Rock Slide",
+            "U-turn"
+          ],
+          "item": "Expert Belt",
+          "ability": "Sheer Force"
+        },
+        {
+          "species": "Altaria",
+          "level": 44,
+          "moves": [
+            "Hyper Voice",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Roost"
+          ],
+          "item": "Altarianite",
+          "ability": "Natural Cure"
+        },
+        {
+          "species": "Swanna",
+          "level": 45,
+          "moves": [
+            "Scald",
+            "Hurricane",
+            "Ice Beam",
+            "Roost"
+          ],
+          "item": "Life Orb",
+          "ability": "Hydration"
+        }
+      ],
+      "note": "Split 5 Normal (6 mons): First Normal Mega (Altaria) + Gale Wings Tailwind -> iconic Swanna Ace"
+    },
+    {
+      "id": 769,
+      "name": "Skyla",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 5,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Skarmory",
+          "level": 43,
+          "moves": [
+            "Stealth Rock",
+            "Spikes",
+            "Brave Bird",
+            "Roost"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Talonflame",
+          "level": 43,
+          "moves": [
+            "Tailwind",
+            "Flare Blitz",
+            "Brave Bird",
+            "Will-O-Wisp"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Kilowattrel",
+          "level": 44,
+          "moves": [
+            "Hurricane",
+            "Thunderbolt",
+            "Volt Switch",
+            "Weather Ball"
+          ],
+          "item": "Focus Sash",
+          "ability": "Competitive"
+        },
+        {
+          "species": "Braviary",
+          "level": 44,
+          "moves": [
+            "Brave Bird",
+            "Close Combat",
+            "Iron Head",
+            "U-turn"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Altaria",
+          "level": 44,
+          "moves": [
+            "Return",
+            "Earthquake",
+            "Dragon Dance",
+            "Roost"
+          ],
+          "item": "Altarianite",
+          "ability": "Natural Cure"
+        },
+        {
+          "species": "Swanna",
+          "level": 45,
+          "moves": [
+            "Surf",
+            "Hurricane",
+            "Ice Beam",
+            "Roost"
+          ],
+          "item": "Life Orb",
+          "ability": "Keen Eye"
+        }
+      ],
+      "note": "Split 5 Challenge (6 mons): DD Mega Altaria + Scarf Defiant Braviary + Swanna Ace"
+    },
+    {
+      "id": 378,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Unfezant",
+          "level": 46,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Simipour",
+          "level": 46,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Grass Knot",
+            "Acrobatics"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 46,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Megahorn"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Boltund",
+          "level": 46,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Scrafty",
+          "level": 47,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Emboar",
+          "level": 48,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Wild Charge",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Undella Rival (Emboar)"
+    },
+    {
+      "id": 379,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Unfezant",
+          "level": 46,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Simisage",
+          "level": 46,
+          "moves": [
+            "Giga Drain",
+            "Ice Beam",
+            "Grass Knot",
+            "Acrobatics"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 46,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Megahorn"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Boltund",
+          "level": 46,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Scrafty",
+          "level": 47,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Samurott",
+          "level": 48,
+          "moves": [
+            "Razor Shell",
+            "Ice Beam",
+            "Sacred Sword",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Undella Rival (Samurott)"
+    },
+    {
+      "id": 380,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Unfezant",
+          "level": 46,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Simisear",
+          "level": 46,
+          "moves": [
+            "Flamethrower",
+            "Ice Beam",
+            "Grass Knot",
+            "Acrobatics"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 46,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Megahorn"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Boltund",
+          "level": 46,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Expert Belt",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Scrafty",
+          "level": 47,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Serperior",
+          "level": 48,
+          "moves": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Hidden Power",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Undella Rival (Serperior)"
+    },
+    {
+      "id": 381,
+      "name": "Veteran Lucius",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Gabite",
+          "level": 49,
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "Rock Slide",
+            "Stealth Rock"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Zweilous",
+          "level": 49,
+          "moves": [
+            "Crunch",
+            "Dragon Tail",
+            "Fire Fang",
+            "Body Slam"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Fraxure",
+          "level": 50,
+          "moves": [
+            "Dragon Dance",
+            "Dragon Claw",
+            "Poison Jab",
+            "X-Scissor"
+          ],
+          "item": "Eviolite"
+        }
+      ],
+      "note": "Foreshadows Dragon Tail phazing & DD Fraxure"
+    },
+    {
+      "id": 382,
+      "name": "Veteran Jerry",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Flapple",
+          "level": 50,
+          "moves": [
+            "Grav Apple",
+            "Dragon Rush",
+            "Sucker Punch",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Noivern",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Hurricane",
+            "Flamethrower",
+            "U-turn"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Druddigon",
+          "level": 51,
+          "moves": [
+            "Dragon Claw",
+            "Fire Punch",
+            "Sucker Punch",
+            "Glare"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Rough Skin"
+        }
+      ],
+      "note": "Foreshadows Draco Meteor & Glare paralysis"
+    },
+    {
+      "id": 383,
+      "name": "Veteran Rhona",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Appletun",
+          "level": 50,
+          "moves": [
+            "Apple Acid",
+            "Dragon Pulse",
+            "Recover",
+            "Leech Seed"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Sliggoo",
+          "level": 50,
+          "moves": [
+            "Dragon Pulse",
+            "Muddy Water",
+            "Sludge Bomb",
+            "Acid Armor"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Druddigon",
+          "level": 51,
+          "moves": [
+            "Outrage",
+            "Earthquake",
+            "Iron Head",
+            "Gunk Shot"
+          ],
+          "item": "Assault Vest"
+        }
+      ],
+      "note": "Foreshadows bulky Dragon recovery & anti-Fairy"
+    },
+    {
+      "id": 384,
+      "name": "Veteran Ron",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Tatsugiri",
+          "level": 50,
+          "moves": [
+            "Draco Meteor",
+            "Muddy Water",
+            "Icy Wind",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Drakloak",
+          "level": 50,
+          "moves": [
+            "Dragon Darts",
+            "Hex",
+            "Will-O-Wisp",
+            "U-turn"
+          ],
+          "item": "Eviolite"
+        },
+        {
+          "species": "Druddigon",
+          "level": 51,
+          "moves": [
+            "Dragon Claw",
+            "Superpower",
+            "Fire Punch",
+            "Stealth Rock"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Foreshadows fast Dragon pivots"
+    },
+    {
+      "id": 385,
+      "name": "Veteran Denae",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Cyclizar",
+          "level": 50,
+          "moves": [
+            "Dragon Claw",
+            "Rapid Spin",
+            "U-turn",
+            "Knock Off"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Regenerator"
+        },
+        {
+          "species": "Duraludon",
+          "level": 50,
+          "moves": [
+            "Flash Cannon",
+            "Dragon Pulse",
+            "Body Press",
+            "Thunderbolt"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Druddigon",
+          "level": 51,
+          "moves": [
+            "Dragon Claw",
+            "Iron Head",
+            "Earthquake",
+            "Sucker Punch"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Foreshadows Steel/Dragon anti-Fairy coverage"
+    },
+    {
+      "id": 159,
+      "name": "Drayden",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 230,
+      "pokemon": [
+        {
+          "species": "Druddigon",
+          "level": 51,
+          "moves": [
+            "Stealth Rock",
+            "Glare",
+            "Dragon Tail",
+            "Fire Punch"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Flygon",
+          "level": 51,
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "U-turn",
+            "Stone Edge"
+          ],
+          "item": "Expert Belt",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Goodra",
+          "level": 51,
+          "moves": [
+            "Draco Meteor",
+            "Sludge Bomb",
+            "Flamethrower",
+            "Ice Beam"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Drampa",
+          "level": 52,
+          "moves": [
+            "Hyper Voice",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Roost"
+          ],
+          "item": "Leftovers",
+          "ability": "Berserk"
+        },
+        {
+          "species": "Kommo-o",
+          "level": 52,
+          "moves": [
+            "Drain Punch",
+            "Dragon Claw",
+            "Poison Jab",
+            "Bulk Up"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Bulletproof"
+        },
+        {
+          "species": "Haxorus",
+          "level": 53,
+          "moves": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "item": "Lum Berry",
+          "ability": "Mold Breaker"
+        }
+      ],
+      "note": "Split 6 Normal (6 mons): Glare/Rough Skin Druddigon + upgraded Flygon -> Lum DD Haxorus Ace"
+    },
+    {
+      "id": 770,
+      "name": "Drayden",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Druddigon",
+          "level": 51,
+          "moves": [
+            "Stealth Rock",
+            "Glare",
+            "Dragon Tail",
+            "Gunk Shot"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Flygon",
+          "level": 51,
+          "moves": [
+            "Earthquake",
+            "Outrage",
+            "U-turn",
+            "Stone Edge"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Tinted Lens"
+        },
+        {
+          "species": "Goodra",
+          "level": 52,
+          "moves": [
+            "Draco Meteor",
+            "Sludge Wave",
+            "Fire Blast",
+            "Surf"
+          ],
+          "item": "Assault Vest",
+          "ability": "Gooey"
+        },
+        {
+          "species": "Kommo-o",
+          "level": 52,
+          "moves": [
+            "Close Combat",
+            "Clanging Scales",
+            "Flash Cannon",
+            "Flamethrower"
+          ],
+          "item": "Expert Belt",
+          "ability": "Bulletproof"
+        },
+        {
+          "species": "Sceptile",
+          "level": 52,
+          "moves": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Focus Blast",
+            "Protect"
+          ],
+          "item": "Sceptilite",
+          "ability": "Overgrow"
+        },
+        {
+          "species": "Haxorus",
+          "level": 53,
+          "moves": [
+            "Dragon Dance",
+            "Dragon Claw",
+            "Earthquake",
+            "Iron Tail"
+          ],
+          "item": "Focus Sash",
+          "ability": "Mold Breaker"
+        }
+      ],
+      "note": "Split 6 Challenge (6 mons): Mega Sceptile + Scarf Tinted Lens Flygon + Sash DD Haxorus Ace"
+    },
+    {
+      "id": 704,
+      "name": "Zinzolin",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 49,
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Aurora Veil",
+            "Ice Shard"
+          ],
+          "item": "Icy Rock",
+          "ability": "Snow Warning"
+        },
+        {
+          "species": "Cryogonal",
+          "level": 49,
+          "moves": [
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Recover",
+            "Rapid Spin"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Avalugg",
+          "level": 49,
+          "moves": [
+            "Avalanche",
+            "Body Press",
+            "Recover",
+            "Iron Defense"
+          ],
+          "item": "Leftovers",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Weavile",
+          "level": 50,
+          "moves": [
+            "Icicle Crash",
+            "Night Slash",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Zinzolin Snow/Aurora Veil opener"
+    },
+    {
+      "id": 584,
+      "name": "Zinzolin",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 230,
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 53,
+          "moves": [
+            "Blizzard",
+            "Wood Hammer",
+            "Aurora Veil",
+            "Ice Shard"
+          ],
+          "item": "Light Clay",
+          "ability": "Snow Warning"
+        },
+        {
+          "species": "Cryogonal",
+          "level": 53,
+          "moves": [
+            "Freeze-Dry",
+            "Blizzard",
+            "Flash Cannon",
+            "Recover"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Cetitan",
+          "level": 53,
+          "moves": [
+            "Icicle Crash",
+            "Liquidation",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Slush Rush"
+        },
+        {
+          "species": "Weavile",
+          "level": 54,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash"
+        }
+      ],
+      "note": "Zinzolin Frigate Snow+Slush Rush"
+    },
+    {
+      "id": 583,
+      "name": "Shadow Triad",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 6,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Sneasler",
+          "level": 52,
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bisharp",
+          "level": 52,
+          "moves": [
+            "Iron Head",
+            "Sucker Punch",
+            "Night Slash",
+            "Swords Dance"
+          ],
+          "item": "Eviolite",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Absol",
+          "level": 52,
+          "moves": [
+            "Sucker Punch",
+            "Play Rough",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Absolite"
+        },
+        {
+          "species": "Kingambit",
+          "level": 53,
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Low Kick"
+          ],
+          "item": "BlackGlasses"
+        }
+      ],
+      "note": "Shadow Triad Opelucid ambush"
+    },
+    {
+      "id": 308,
+      "name": "Swimmer Kyle",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Pelipper",
+          "level": 53,
+          "moves": [
+            "Scald",
+            "Hurricane",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Damp Rock",
+          "ability": "Drizzle"
+        },
+        {
+          "species": "Swanna",
+          "level": 53,
+          "moves": [
+            "Surf",
+            "Hurricane",
+            "Ice Beam",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Cramorant",
+          "level": 54,
+          "moves": [
+            "Surf",
+            "Hurricane",
+            "Ice Beam",
+            "Roost"
+          ],
+          "item": "Sitrus Berry"
+        }
+      ],
+      "note": "Foreshadows Drizzle + 100% Hurricane"
+    },
+    {
+      "id": 309,
+      "name": "Swimmer Kaoru",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Toxapex",
+          "level": 53,
+          "moves": [
+            "Scald",
+            "Toxic",
+            "Recover",
+            "Baneful Bunker"
+          ],
+          "item": "Black Sludge",
+          "ability": "Regenerator"
+        },
+        {
+          "species": "Clawitzer",
+          "level": 54,
+          "moves": [
+            "Water Pulse",
+            "Dark Pulse",
+            "Aura Sphere",
+            "Ice Beam"
+          ],
+          "item": "Expert Belt"
+        }
+      ],
+      "note": "Foreshadows Regenerator Scald/Toxic bulk"
+    },
+    {
+      "id": 310,
+      "name": "Swimmer Harold",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Grapploct",
+          "level": 53,
+          "moves": [
+            "Drain Punch",
+            "Liquidation",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Octillery",
+          "level": 54,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Flamethrower",
+            "Energy Ball"
+          ],
+          "item": "Expert Belt",
+          "ability": "Sniper"
+        }
+      ],
+      "note": "Foreshadows anti-Grass coverage"
+    },
+    {
+      "id": 311,
+      "name": "Swimmer Desiree",
+      "role": "gym_trainer",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 220,
+      "pokemon": [
+        {
+          "species": "Lapras",
+          "level": 53,
+          "moves": [
+            "Surf",
+            "Freeze-Dry",
+            "Ice Shard",
+            "Thunderbolt"
+          ],
+          "item": "Leftovers",
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Milotic",
+          "level": 54,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Flip Turn"
+          ],
+          "item": "Flame Orb",
+          "ability": "Marvel Scale"
+        }
+      ],
+      "note": "Foreshadows Freeze-Dry & Water Absorb"
+    },
+    {
+      "id": 160,
+      "name": "Marlon",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Pelipper",
+          "level": 56,
+          "moves": [
+            "Scald",
+            "Hurricane",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Damp Rock",
+          "ability": "Drizzle"
+        },
+        {
+          "species": "Barraskewda",
+          "level": 56,
+          "moves": [
+            "Liquidation",
+            "Close Combat",
+            "Poison Jab",
+            "Flip Turn"
+          ],
+          "item": "Expert Belt",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Carracosta",
+          "level": 56,
+          "moves": [
+            "Shell Smash",
+            "Waterfall",
+            "Rock Slide",
+            "Aqua Jet"
+          ],
+          "item": "White Herb",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Wailord",
+          "level": 57,
+          "moves": [
+            "Water Spout",
+            "Ice Beam",
+            "Surf",
+            "Heavy Slam"
+          ],
+          "item": "Leftovers",
+          "ability": "Water Veil"
+        },
+        {
+          "species": "Starmie",
+          "level": 57,
+          "moves": [
+            "Hydro Pump",
+            "Thunder",
+            "Ice Beam",
+            "Psyshock"
+          ],
+          "item": "Life Orb",
+          "ability": "Natural Cure"
+        },
+        {
+          "species": "Jellicent",
+          "level": 58,
+          "moves": [
+            "Water Spout",
+            "Shadow Ball",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Water Absorb"
+        }
+      ],
+      "note": "Split 7 Normal (6 mons): Drizzle Pelipper + Swift Swim Barraskewda + Rain Thunder Starmie -> Jellicent Ace"
+    },
+    {
+      "id": 771,
+      "name": "Marlon",
+      "role": "gym_leader",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Pelipper",
+          "level": 56,
+          "moves": [
+            "Scald",
+            "Hurricane",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Damp Rock",
+          "ability": "Drizzle"
+        },
+        {
+          "species": "Barraskewda",
+          "level": 56,
+          "moves": [
+            "Wave Crash",
+            "Close Combat",
+            "Ice Fang",
+            "Flip Turn"
+          ],
+          "item": "Choice Band",
+          "ability": "Swift Swim"
+        },
+        {
+          "species": "Carracosta",
+          "level": 56,
+          "moves": [
+            "Shell Smash",
+            "Liquidation",
+            "Stone Edge",
+            "Aqua Jet"
+          ],
+          "item": "White Herb",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Starmie",
+          "level": 57,
+          "moves": [
+            "Surf",
+            "Thunder",
+            "Ice Beam",
+            "Rapid Spin"
+          ],
+          "item": "Life Orb",
+          "ability": "Analytic"
+        },
+        {
+          "species": "Swampert",
+          "level": 57,
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Ice Punch",
+            "Flip Turn"
+          ],
+          "item": "Swampertite",
+          "ability": "Damp"
+        },
+        {
+          "species": "Jellicent",
+          "level": 58,
+          "moves": [
+            "Scald",
+            "Hex",
+            "Will-O-Wisp",
+            "Recover"
+          ],
+          "item": "Leftovers",
+          "ability": "Water Absorb"
+        }
+      ],
+      "note": "Split 7 Challenge (6 mons): Drizzle + Choice Band Skewda + Mega Swampert + Hex Jellicent Ace"
+    },
+    {
+      "id": 497,
+      "name": "Zinzolin",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 60,
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Aurora Veil",
+            "Ice Shard"
+          ],
+          "item": "Light Clay",
+          "ability": "Snow Warning"
+        },
+        {
+          "species": "Cryogonal",
+          "level": 60,
+          "moves": [
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Recover",
+            "Rapid Spin"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Avalugg",
+          "level": 60,
+          "moves": [
+            "Avalanche",
+            "Body Press",
+            "Recover",
+            "Iron Defense"
+          ],
+          "item": "Leftovers",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Cetitan",
+          "level": 60,
+          "moves": [
+            "Icicle Crash",
+            "Liquidation",
+            "Earthquake",
+            "Belly Drum"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Slush Rush"
+        },
+        {
+          "species": "Weavile",
+          "level": 61,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Zinzolin Plasma Frigate climax"
+    },
+    {
+      "id": 348,
+      "name": "Shadow Triad",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Sneasler",
+          "level": 61,
+          "moves": [
+            "Close Combat",
+            "Dire Claw",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Scizor",
+          "level": 61,
+          "moves": [
+            "Bullet Punch",
+            "U-turn",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Life Orb",
+          "ability": "Technician"
+        },
+        {
+          "species": "Kingambit",
+          "level": 61,
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Absol",
+          "level": 62,
+          "moves": [
+            "Sucker Punch",
+            "Play Rough",
+            "Close Combat",
+            "Knock Off"
+          ],
+          "item": "Absolite"
+        }
+      ],
+      "note": "Shadow Triad Frigate 1"
+    },
+    {
+      "id": 498,
+      "name": "Shadow Triad",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Ninjask",
+          "level": 61,
+          "moves": [
+            "U-turn",
+            "Dual Wingbeat",
+            "Protect",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash",
+          "ability": "Speed Boost"
+        },
+        {
+          "species": "Escavalier",
+          "level": 61,
+          "moves": [
+            "Megahorn",
+            "Iron Head",
+            "Close Combat",
+            "Knock Off"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Bisharp",
+          "level": 61,
+          "moves": [
+            "Iron Head",
+            "Sucker Punch",
+            "Brick Break",
+            "Swords Dance"
+          ],
+          "item": "Eviolite",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Accelgor",
+          "level": 62,
+          "moves": [
+            "Bug Buzz",
+            "Energy Ball",
+            "Focus Blast",
+            "U-turn"
+          ],
+          "item": "Choice Specs"
+        }
+      ],
+      "note": "Shadow Triad Frigate 2"
+    },
+    {
+      "id": 499,
+      "name": "Shadow Triad",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Sableye",
+          "level": 61,
+          "moves": [
+            "Will-O-Wisp",
+            "Knock Off",
+            "Recover",
+            "Taunt"
+          ],
+          "item": "Leftovers",
+          "ability": "Prankster"
+        },
+        {
+          "species": "Dusknoir",
+          "level": 61,
+          "moves": [
+            "Shadow Sneak",
+            "Shadow Punch",
+            "Earthquake",
+            "Will-O-Wisp"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Gengar",
+          "level": 61,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Banette",
+          "level": 62,
+          "moves": [
+            "Shadow Claw",
+            "Sucker Punch",
+            "Will-O-Wisp",
+            "Play Rough"
+          ],
+          "item": "Banettite"
+        }
+      ],
+      "note": "Shadow Triad Frigate 3"
+    },
+    {
+      "id": 344,
+      "name": "Colress",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 7,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Magnezone",
+          "level": 60,
+          "moves": [
+            "Volt Switch",
+            "Flash Cannon",
+            "Thunderbolt",
+            "Body Press"
+          ],
+          "item": "Air Balloon",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Vikavolt",
+          "level": 60,
+          "moves": [
+            "Bug Buzz",
+            "Thunderbolt",
+            "Energy Ball",
+            "Sticky Web"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Rotom",
+          "level": 60,
+          "moves": [
+            "Volt Switch",
+            "Hydro Pump",
+            "Will-O-Wisp",
+            "Pain Split"
+          ],
+          "item": "Leftovers",
+          "form": 2
+        },
+        {
+          "species": "Beheeyem",
+          "level": 61,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Energy Ball",
+            "Recover"
+          ],
+          "item": "Assault Vest",
+          "ability": "Analytic"
+        },
+        {
+          "species": "Metagross",
+          "level": 61,
+          "moves": [
+            "Meteor Mash",
+            "Earthquake",
+            "Ice Punch",
+            "Bullet Punch"
+          ],
+          "item": "Metagrossite"
+        },
+        {
+          "species": "Klinklang",
+          "level": 62,
+          "moves": [
+            "Shift Gear",
+            "Gear Grind",
+            "Wild Charge",
+            "Facade"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Colress Plasma Frigate: Rotom-Wash + Mega Metagross + Shift Gear Klinklang Ace"
+    },
+    {
+      "id": 345,
+      "name": "Ghetsis",
+      "role": "evil_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Cofagrigus",
+          "level": 63,
+          "moves": [
+            "Will-O-Wisp",
+            "Hex",
+            "Body Press",
+            "Pain Split"
+          ],
+          "item": "Leftovers",
+          "ability": "Mummy"
+        },
+        {
+          "species": "Seismitoad",
+          "level": 63,
+          "moves": [
+            "Stealth Rock",
+            "Scald",
+            "Earth Power",
+            "Sludge Bomb"
+          ],
+          "item": "Rindo Berry",
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Toxicroak",
+          "level": 63,
+          "moves": [
+            "Drain Punch",
+            "Gunk Shot",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash",
+          "ability": "Dry Skin"
+        },
+        {
+          "species": "Eelektross",
+          "level": 64,
+          "moves": [
+            "Volt Switch",
+            "Flamethrower",
+            "Giga Drain",
+            "Drain Punch"
+          ],
+          "item": "Assault Vest",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Malamar",
+          "level": 64,
+          "moves": [
+            "Superpower",
+            "Knock Off",
+            "Psycho Cut",
+            "Rock Slide"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Contrary"
+        },
+        {
+          "species": "Hydreigon",
+          "level": 65,
+          "moves": [
+            "Draco Meteor",
+            "Dark Pulse",
+            "Fire Blast",
+            "Flash Cannon"
+          ],
+          "item": "Life Orb",
+          "ability": "Levitate"
+        }
+      ],
+      "note": "Ghetsis Giant Chasm Climax: Iconic Unova anti-hero squad + Life Orb Hydreigon Ace"
+    },
+    {
+      "id": 684,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Unfezant",
+          "level": 68,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Simipour",
+          "level": 68,
+          "moves": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 68,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Close Combat"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Boltund",
+          "level": 68,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Scrafty",
+          "level": 69,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Emboar",
+          "level": 70,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Wild Charge",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Victory Road Rival (Emboar)"
+    },
+    {
+      "id": 685,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Unfezant",
+          "level": 68,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Simisage",
+          "level": 68,
+          "moves": [
+            "Leaf Storm",
+            "Ice Beam",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 68,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Close Combat"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Boltund",
+          "level": 68,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Scrafty",
+          "level": 69,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Samurott",
+          "level": 70,
+          "moves": [
+            "Liquidation",
+            "Sacred Sword",
+            "Ice Beam",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Victory Road Rival (Samurott)"
+    },
+    {
+      "id": 686,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Unfezant",
+          "level": 68,
+          "moves": [
+            "Brave Bird",
+            "Return",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Simisear",
+          "level": 68,
+          "moves": [
+            "Fire Blast",
+            "Ice Beam",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 68,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Close Combat"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Boltund",
+          "level": 68,
+          "moves": [
+            "Wild Charge",
+            "Crunch",
+            "Play Rough",
+            "Volt Switch"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Strong Jaw"
+        },
+        {
+          "species": "Scrafty",
+          "level": 69,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Serperior",
+          "level": 70,
+          "moves": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Glare",
+            "Protect"
+          ],
+          "item": "Life Orb"
+        }
+      ],
+      "note": "Victory Road Rival (Serperior)"
+    },
+    {
+      "id": 38,
+      "name": "Shauntal",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Cofagrigus",
+          "level": 70,
+          "moves": [
+            "Will-O-Wisp",
+            "Hex",
+            "Body Press",
+            "Pain Split"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Golurk",
+          "level": 70,
+          "moves": [
+            "Earthquake",
+            "Shadow Punch",
+            "DynamicPunch",
+            "Rock Slide"
+          ],
+          "item": "Assault Vest",
+          "ability": "No Guard"
+        },
+        {
+          "species": "Drifblim",
+          "level": 70,
+          "moves": [
+            "Shadow Ball",
+            "Air Slash",
+            "Will-O-Wisp",
+            "Calm Mind"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Unburden"
+        },
+        {
+          "species": "Dragapult",
+          "level": 71,
+          "moves": [
+            "Dragon Darts",
+            "Shadow Ball",
+            "Flamethrower",
+            "U-turn"
+          ],
+          "item": "Expert Belt",
+          "ability": "Infiltrator"
+        },
+        {
+          "species": "Gengar",
+          "level": 71,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Dazzling Gleam"
+          ],
+          "item": "Gengarite"
+        },
+        {
+          "species": "Chandelure",
+          "level": 72,
+          "moves": [
+            "Fire Blast",
+            "Shadow Ball",
+            "Energy Ball",
+            "Trick Room"
+          ],
+          "item": "Focus Sash",
+          "ability": "Flash Fire"
+        }
+      ],
+      "note": "Shauntal Normal: Hex/Will-O-Wisp Ghost + Mega Gengar -> Chandelure Ace"
+    },
+    {
+      "id": 772,
+      "name": "Shauntal",
+      "role": "elite_four",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Cofagrigus",
+          "level": 70,
+          "moves": [
+            "Toxic Spikes",
+            "Will-O-Wisp",
+            "Hex",
+            "Body Press"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Golurk",
+          "level": 70,
+          "moves": [
+            "Earthquake",
+            "Shadow Punch",
+            "DynamicPunch",
+            "Ice Punch"
+          ],
+          "item": "Choice Band",
+          "ability": "No Guard"
+        },
+        {
+          "species": "Dragapult",
+          "level": 71,
+          "moves": [
+            "Dragon Darts",
+            "Hex",
+            "Will-O-Wisp",
+            "U-turn"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Infiltrator"
+        },
+        {
+          "species": "Annihilape",
+          "level": 71,
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Bulk Up",
+            "Taunt"
+          ],
+          "item": "Leftovers",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Gengar",
+          "level": 71,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "item": "Gengarite"
+        },
+        {
+          "species": "Chandelure",
+          "level": 72,
+          "moves": [
+            "Overheat",
+            "Shadow Ball",
+            "Energy Ball",
+            "Flame Charge"
+          ],
+          "item": "Focus Sash",
+          "ability": "Infiltrator"
+        }
+      ],
+      "note": "Shauntal Challenge: Annihilape + Mega Gengar + Infiltrator Chandelure Ace"
+    },
+    {
+      "id": 40,
+      "name": "Grimsley",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Liepard",
+          "level": 70,
+          "moves": [
+            "Fake Out",
+            "Knock Off",
+            "Encore",
+            "U-turn"
+          ],
+          "item": "Focus Sash",
+          "ability": "Prankster"
+        },
+        {
+          "species": "Krookodile",
+          "level": 70,
+          "moves": [
+            "Earthquake",
+            "Knock Off",
+            "Stone Edge",
+            "Stealth Rock"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Scrafty",
+          "level": 70,
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Dragon Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Weavile",
+          "level": 71,
+          "moves": [
+            "Icicle Crash",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Kingambit",
+          "level": 71,
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "BlackGlasses"
+        },
+        {
+          "species": "Absol",
+          "level": 72,
+          "moves": [
+            "Sucker Punch",
+            "Play Rough",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Absolite"
+        }
+      ],
+      "note": "Grimsley Normal: Prankster Liepard + Intimidate core -> Mega Absol Ace"
+    },
+    {
+      "id": 773,
+      "name": "Grimsley",
+      "role": "elite_four",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Liepard",
+          "level": 70,
+          "moves": [
+            "Fake Out",
+            "Thunder Wave",
+            "Encore",
+            "Parting Shot"
+          ],
+          "item": "Focus Sash",
+          "ability": "Prankster"
+        },
+        {
+          "species": "Krookodile",
+          "level": 70,
+          "moves": [
+            "Earthquake",
+            "Crunch",
+            "Close Combat",
+            "Stone Edge"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Moxie"
+        },
+        {
+          "species": "Scrafty",
+          "level": 71,
+          "moves": [
+            "Drain Punch",
+            "Knock Off",
+            "Iron Head",
+            "Dragon Dance"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Weavile",
+          "level": 71,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Kingambit",
+          "level": 71,
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Supreme Overlord"
+        },
+        {
+          "species": "Absol",
+          "level": 72,
+          "moves": [
+            "Sucker Punch",
+            "Play Rough",
+            "Close Combat",
+            "Knock Off"
+          ],
+          "item": "Absolite"
+        }
+      ],
+      "note": "Grimsley Challenge: Parting Shot Liepard + Supreme Overlord Kingambit -> Mega Absol Ace"
+    },
+    {
+      "id": 39,
+      "name": "Marshal",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Throh",
+          "level": 70,
+          "moves": [
+            "Storm Throw",
+            "Knock Off",
+            "Earthquake",
+            "Bulk Up"
+          ],
+          "item": "Leftovers",
+          "ability": "Guts"
+        },
+        {
+          "species": "Sawk",
+          "level": 70,
+          "moves": [
+            "Close Combat",
+            "Stone Edge",
+            "Poison Jab",
+            "Knock Off"
+          ],
+          "item": "Expert Belt",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Mienshao",
+          "level": 70,
+          "moves": [
+            "Hi Jump Kick",
+            "U-turn",
+            "Knock Off",
+            "Fake Out"
+          ],
+          "item": "Life Orb",
+          "ability": "Regenerator"
+        },
+        {
+          "species": "Hawlucha",
+          "level": 71,
+          "moves": [
+            "Acrobatics",
+            "Close Combat",
+            "Swords Dance",
+            "Roost"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Unburden"
+        },
+        {
+          "species": "Lucario",
+          "level": 71,
+          "moves": [
+            "Close Combat",
+            "Meteor Mash",
+            "Bullet Punch",
+            "Swords Dance"
+          ],
+          "item": "Lucarionite"
+        },
+        {
+          "species": "Conkeldurr",
+          "level": 72,
+          "moves": [
+            "Drain Punch",
+            "Mach Punch",
+            "Knock Off",
+            "Facade"
+          ],
+          "item": "Flame Orb",
+          "ability": "Guts"
+        }
+      ],
+      "note": "Marshal Normal: Mega Lucario + Flame Orb Guts Conkeldurr canonical Ace"
+    },
+    {
+      "id": 774,
+      "name": "Marshal",
+      "role": "elite_four",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Mienshao",
+          "level": 70,
+          "moves": [
+            "Close Combat",
+            "U-turn",
+            "Knock Off",
+            "Fake Out"
+          ],
+          "item": "Focus Sash",
+          "ability": "Regenerator"
+        },
+        {
+          "species": "Sawk",
+          "level": 70,
+          "moves": [
+            "Close Combat",
+            "Stone Edge",
+            "Ice Punch",
+            "Earthquake"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Hawlucha",
+          "level": 71,
+          "moves": [
+            "Acrobatics",
+            "Close Combat",
+            "Iron Head",
+            "Swords Dance"
+          ],
+          "item": "White Herb",
+          "ability": "Unburden"
+        },
+        {
+          "species": "Annihilape",
+          "level": 71,
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Leftovers",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Lucario",
+          "level": 71,
+          "moves": [
+            "Aura Sphere",
+            "Flash Cannon",
+            "Vacuum Wave",
+            "Nasty Plot"
+          ],
+          "item": "Lucarionite"
+        },
+        {
+          "species": "Conkeldurr",
+          "level": 72,
+          "moves": [
+            "Drain Punch",
+            "Mach Punch",
+            "Ice Punch",
+            "Facade"
+          ],
+          "item": "Flame Orb",
+          "ability": "Guts"
+        }
+      ],
+      "note": "Marshal Challenge: Special Mega Lucario + White Herb Hawlucha + Guts Conkeldurr Ace"
+    },
+    {
+      "id": 41,
+      "name": "Caitlin",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 240,
+      "pokemon": [
+        {
+          "species": "Musharna",
+          "level": 70,
+          "moves": [
+            "Psychic",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "item": "Leftovers",
+          "ability": "Synchronize"
+        },
+        {
+          "species": "Sigilyph",
+          "level": 70,
+          "moves": [
+            "Air Slash",
+            "Psyshock",
+            "Heat Wave",
+            "Roost"
+          ],
+          "item": "Life Orb",
+          "ability": "Magic Guard"
+        },
+        {
+          "species": "Reuniclus",
+          "level": 70,
+          "moves": [
+            "Psyshock",
+            "Focus Blast",
+            "Shadow Ball",
+            "Recover"
+          ],
+          "item": "Leftovers",
+          "ability": "Magic Guard"
+        },
+        {
+          "species": "Gothitelle",
+          "level": 71,
+          "moves": [
+            "Psychic",
+            "Thunderbolt",
+            "Energy Ball",
+            "Calm Mind"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
+          "species": "Metagross",
+          "level": 71,
+          "moves": [
+            "Meteor Mash",
+            "Earthquake",
+            "Ice Punch",
+            "Bullet Punch"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Gardevoir",
+          "level": 72,
+          "moves": [
+            "Hyper Voice",
+            "Psyshock",
+            "Focus Blast",
+            "Calm Mind"
+          ],
+          "item": "Gardevoirite"
+        }
+      ],
+      "note": "Caitlin Normal: Magic Guard duo + AV Metagross -> Mega Gardevoir Ace"
+    },
+    {
+      "id": 775,
+      "name": "Caitlin",
+      "role": "elite_four",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Indeedee",
+          "level": 70,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Mystical Fire",
+            "Hyper Voice"
+          ],
+          "item": "Terrain Extender",
+          "ability": "Psychic Surge"
+        },
+        {
+          "species": "Sigilyph",
+          "level": 70,
+          "moves": [
+            "Psychic",
+            "Air Slash",
+            "Heat Wave",
+            "Calm Mind"
+          ],
+          "item": "Life Orb",
+          "ability": "Magic Guard"
+        },
+        {
+          "species": "Reuniclus",
+          "level": 71,
+          "moves": [
+            "Psyshock",
+            "Focus Blast",
+            "Calm Mind",
+            "Recover"
+          ],
+          "item": "Life Orb",
+          "ability": "Magic Guard"
+        },
+        {
+          "species": "Gothitelle",
+          "level": 71,
+          "moves": [
+            "Psychic",
+            "Dark Pulse",
+            "Thunderbolt",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Metagross",
+          "level": 71,
+          "moves": [
+            "Meteor Mash",
+            "Earthquake",
+            "ThunderPunch",
+            "Bullet Punch"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Gardevoir",
+          "level": 72,
+          "moves": [
+            "Hyper Voice",
+            "Psyshock",
+            "Mystical Fire",
+            "Calm Mind"
+          ],
+          "item": "Gardevoirite"
+        }
+      ],
+      "note": "Caitlin Challenge: Psychic Surge Indeedee + Magic Guard core -> Mega Gardevoir Ace"
+    },
+    {
+      "id": 341,
+      "name": "Iris",
+      "role": "champion",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Hydreigon",
+          "level": 72,
+          "moves": [
+            "Draco Meteor",
+            "Dark Pulse",
+            "Flamethrower",
+            "Flash Cannon"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Druddigon",
+          "level": 72,
+          "moves": [
+            "Stealth Rock",
+            "Dragon Tail",
+            "Fire Punch",
+            "Gunk Shot"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Goodra",
+          "level": 72,
+          "moves": [
+            "Dragon Pulse",
+            "Muddy Water",
+            "Sludge Bomb",
+            "Ice Beam"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Kommo-o",
+          "level": 73,
+          "moves": [
+            "Close Combat",
+            "Dragon Claw",
+            "Poison Jab",
+            "Dragon Dance"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Bulletproof"
+        },
+        {
+          "species": "Dragonite",
+          "level": 73,
+          "moves": [
+            "ExtremeSpeed",
+            "Outrage",
+            "Earthquake",
+            "Fire Punch"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Multiscale"
+        },
+        {
+          "species": "Haxorus",
+          "level": 74,
+          "moves": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Iron Tail"
+          ],
+          "item": "Focus Sash",
+          "ability": "Mold Breaker"
+        }
+      ],
+      "note": "Champion Iris Normal (Cap 74): Iconic Unova Champion squad -> Focus Sash DD Haxorus Ace"
+    },
+    {
+      "id": 776,
+      "name": "Iris",
+      "role": "champion",
+      "mode": "Challenge",
+      "region": "Unova",
+      "split": 8,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Hydreigon",
+          "level": 72,
+          "moves": [
+            "Draco Meteor",
+            "Dark Pulse",
+            "Fire Blast",
+            "U-turn"
+          ],
+          "item": "Choice Scarf"
+        },
+        {
+          "species": "Goodra",
+          "level": 72,
+          "moves": [
+            "Draco Meteor",
+            "Flamethrower",
+            "Thunderbolt",
+            "Sludge Wave"
+          ],
+          "item": "Assault Vest",
+          "ability": "Gooey"
+        },
+        {
+          "species": "Kommo-o",
+          "level": 73,
+          "moves": [
+            "Drain Punch",
+            "Dragon Claw",
+            "Iron Head",
+            "Dragon Dance"
+          ],
+          "item": "Lum Berry",
+          "ability": "Bulletproof"
+        },
+        {
+          "species": "Salamence",
+          "level": 73,
+          "moves": [
+            "Double-Edge",
+            "Earthquake",
+            "Dragon Dance",
+            "Roost"
+          ],
+          "item": "Salamencite",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Dragonite",
+          "level": 73,
+          "moves": [
+            "ExtremeSpeed",
+            "Dragon Claw",
+            "Earthquake",
+            "Dragon Dance"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Multiscale"
+        },
+        {
+          "species": "Haxorus",
+          "level": 74,
+          "moves": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "item": "Focus Sash",
+          "ability": "Mold Breaker"
+        }
+      ],
+      "note": "Champion Iris Challenge (Cap 74): Scarf Hydreigon + Mega Salamence + Multiscale Dragonite -> Sash DD Haxorus Ace"
+    }
+  ]
+}

@@ -1,0 +1,1628 @@
+{
+  "description": "Boundless Black 2 Redux \u2014 Strict Ascending Johto Postgame Gauntlet (76 -> 100) + Postgame Icons (Alder, Silver, Cynthia, Mt. Silver Red capped at Lv 100).",
+  "trainers": [
+    {
+      "id": 582,
+      "name": "Alder",
+      "role": "postgame_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Hawlucha",
+          "level": 76,
+          "moves": [
+            "Acrobatics",
+            "Close Combat",
+            "Swords Dance",
+            "Roost"
+          ],
+          "item": "White Herb",
+          "ability": "Unburden"
+        },
+        {
+          "species": "Bouffalant",
+          "level": 76,
+          "moves": [
+            "Head Charge",
+            "Earthquake",
+            "Close Combat",
+            "Wild Charge"
+          ],
+          "item": "Assault Vest",
+          "ability": "Sap Sipper"
+        },
+        {
+          "species": "Kleavor",
+          "level": 77,
+          "moves": [
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Focus Sash",
+          "ability": "Sharpness"
+        },
+        {
+          "species": "Annihilape",
+          "level": 77,
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Leftovers",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Pinsir",
+          "level": 77,
+          "moves": [
+            "Return",
+            "Quick Attack",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Pinsirite"
+        },
+        {
+          "species": "Volcarona",
+          "level": 78,
+          "moves": [
+            "Quiver Dance",
+            "Fiery Dance",
+            "Bug Buzz",
+            "Giga Drain"
+          ],
+          "item": "Heavy-Duty Boots"
+        }
+      ],
+      "note": "Alder Unova Postgame Bridge (76-78) -> Volcarona Ace"
+    },
+    {
+      "id": 1086,
+      "name": "Falkner",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Corviknight",
+          "level": 74,
+          "moves": [
+            "Brave Bird",
+            "Body Press",
+            "Iron Defense",
+            "Roost"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Mirror Armor"
+        },
+        {
+          "species": "Gliscor",
+          "level": 74,
+          "moves": [
+            "Earthquake",
+            "Facade",
+            "U-turn",
+            "Protect"
+          ],
+          "item": "Toxic Orb",
+          "ability": "Poison Heal"
+        },
+        {
+          "species": "Togekiss",
+          "level": 74,
+          "moves": [
+            "Air Slash",
+            "Dazzling Gleam",
+            "Flamethrower",
+            "Tailwind"
+          ],
+          "item": "Leftovers",
+          "ability": "Serene Grace"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 75,
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Superpower",
+            "Heat Wave"
+          ],
+          "item": "Life Orb",
+          "ability": "Moxie"
+        },
+        {
+          "species": "Staraptor",
+          "level": 75,
+          "moves": [
+            "Brave Bird",
+            "Double-Edge",
+            "Close Combat",
+            "U-turn"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Reckless"
+        },
+        {
+          "species": "Pidgeot",
+          "level": 76,
+          "moves": [
+            "Hurricane",
+            "Heat Wave",
+            "Hyper Beam",
+            "U-turn"
+          ],
+          "item": "Pidgeotite"
+        }
+      ],
+      "note": "Johto Gym 1 Falkner (Lv 76): Tailwind Flying + Mega Pidgeot Ace"
+    },
+    {
+      "id": 1108,
+      "name": "Bugsy",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Araquanid",
+          "level": 77,
+          "moves": [
+            "Sticky Web",
+            "Liquidation",
+            "Leech Life",
+            "Mirror Coat"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Water Bubble"
+        },
+        {
+          "species": "Yanmega",
+          "level": 77,
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "Giga Drain",
+            "Protect"
+          ],
+          "item": "Life Orb",
+          "ability": "Speed Boost"
+        },
+        {
+          "species": "Kleavor",
+          "level": 77,
+          "moves": [
+            "Stone Axe",
+            "X-Scissor",
+            "Close Combat",
+            "Quick Attack"
+          ],
+          "item": "Focus Sash",
+          "ability": "Sharpness"
+        },
+        {
+          "species": "Golisopod",
+          "level": 78,
+          "moves": [
+            "First Impression",
+            "Liquidation",
+            "Aqua Jet",
+            "Close Combat"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Heracross",
+          "level": 78,
+          "moves": [
+            "Close Combat",
+            "Megahorn",
+            "Stone Edge",
+            "Knock Off"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Moxie"
+        },
+        {
+          "species": "Scizor",
+          "level": 79,
+          "moves": [
+            "Bullet Punch",
+            "U-turn",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "item": "Scizorite",
+          "ability": "Technician"
+        }
+      ],
+      "note": "Johto Gym 2 Bugsy (Lv 79): Sticky Web + Priority Bug -> Mega Scizor Ace"
+    },
+    {
+      "id": 1141,
+      "name": "Whitney",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Farigiraf",
+          "level": 80,
+          "moves": [
+            "Hyper Voice",
+            "Psychic",
+            "Nasty Plot",
+            "Trick Room"
+          ],
+          "item": "Leftovers",
+          "ability": "Armor Tail"
+        },
+        {
+          "species": "Clefable",
+          "level": 80,
+          "moves": [
+            "Moonblast",
+            "Flamethrower",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "item": "Life Orb",
+          "ability": "Magic Guard"
+        },
+        {
+          "species": "Lickilicky",
+          "level": 80,
+          "moves": [
+            "Body Slam",
+            "Earthquake",
+            "Ice Punch",
+            "Knock Off"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Bewear",
+          "level": 81,
+          "moves": [
+            "Drain Punch",
+            "Double-Edge",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Leftovers",
+          "ability": "Fluffy"
+        },
+        {
+          "species": "Lopunny",
+          "level": 81,
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Hi Jump Kick",
+            "U-turn"
+          ],
+          "item": "Lopunnite"
+        },
+        {
+          "species": "Miltank",
+          "level": 82,
+          "moves": [
+            "Body Slam",
+            "Earthquake",
+            "Milk Drink",
+            "Curse"
+          ],
+          "item": "Leftovers",
+          "ability": "Scrappy"
+        }
+      ],
+      "note": "Johto Gym 3 Whitney (Lv 82): Mega Lopunny + iconic Scrappy Miltank Ace in slot 6"
+    },
+    {
+      "id": 1083,
+      "name": "Silver",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Weavile",
+          "level": 82,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Talonflame",
+          "level": 82,
+          "moves": [
+            "Flare Blitz",
+            "Brave Bird",
+            "U-turn",
+            "Will-O-Wisp"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Magnezone",
+          "level": 83,
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Body Press"
+          ],
+          "item": "Air Balloon",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Mimikyu",
+          "level": 83,
+          "moves": [
+            "Play Rough",
+            "Shadow Claw",
+            "Shadow Sneak",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Alakazam",
+          "level": 83,
+          "moves": [
+            "Psychic",
+            "Focus Blast",
+            "Shadow Ball",
+            "Dazzling Gleam"
+          ],
+          "item": "Alakazite"
+        },
+        {
+          "species": "Feraligatr",
+          "level": 84,
+          "moves": [
+            "Dragon Dance",
+            "Liquidation",
+            "Ice Punch",
+            "Crunch"
+          ],
+          "item": "Life Orb",
+          "ability": "Sheer Force"
+        }
+      ],
+      "note": "Silver Johto Midgame Rival (Lv 84)"
+    },
+    {
+      "id": 1070,
+      "name": "Morty",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Drifblim",
+          "level": 83,
+          "moves": [
+            "Will-O-Wisp",
+            "Hex",
+            "Tailwind",
+            "Shadow Ball"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Unburden"
+        },
+        {
+          "species": "Spiritomb",
+          "level": 83,
+          "moves": [
+            "Will-O-Wisp",
+            "Sucker Punch",
+            "Foul Play",
+            "Pain Split"
+          ],
+          "item": "Leftovers",
+          "ability": "Infiltrator"
+        },
+        {
+          "species": "Dusknoir",
+          "level": 83,
+          "moves": [
+            "Shadow Sneak",
+            "Shadow Punch",
+            "Earthquake",
+            "Ice Punch"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Golurk",
+          "level": 84,
+          "moves": [
+            "Earthquake",
+            "Shadow Punch",
+            "DynamicPunch",
+            "Stone Edge"
+          ],
+          "item": "Choice Band",
+          "ability": "No Guard"
+        },
+        {
+          "species": "Mismagius",
+          "level": 84,
+          "moves": [
+            "Shadow Ball",
+            "Moonblast",
+            "Mystical Fire",
+            "Nasty Plot"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Gengar",
+          "level": 85,
+          "moves": [
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "item": "Gengarite"
+        }
+      ],
+      "note": "Johto Gym 4 Morty (Lv 85): Hex/Status Ghost -> Mega Gengar Ace"
+    },
+    {
+      "id": 456,
+      "name": "Cynthia",
+      "role": "postgame_boss",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Spiritomb",
+          "level": 84,
+          "moves": [
+            "Will-O-Wisp",
+            "Sucker Punch",
+            "Dark Pulse",
+            "Pain Split"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Milotic",
+          "level": 84,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Flip Turn"
+          ],
+          "item": "Flame Orb",
+          "ability": "Marvel Scale"
+        },
+        {
+          "species": "Glaceon",
+          "level": 84,
+          "moves": [
+            "Blizzard",
+            "Freeze-Dry",
+            "Shadow Ball",
+            "Ice Shard"
+          ],
+          "item": "Heavy-Duty Boots"
+        },
+        {
+          "species": "Togekiss",
+          "level": 85,
+          "moves": [
+            "Air Slash",
+            "Dazzling Gleam",
+            "Aura Sphere",
+            "Roost"
+          ],
+          "item": "Leftovers",
+          "ability": "Serene Grace"
+        },
+        {
+          "species": "Lucario",
+          "level": 85,
+          "moves": [
+            "Close Combat",
+            "Meteor Mash",
+            "ExtremeSpeed",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Garchomp",
+          "level": 86,
+          "moves": [
+            "Earthquake",
+            "Outrage",
+            "Stone Edge",
+            "Swords Dance"
+          ],
+          "item": "Garchompite"
+        }
+      ],
+      "note": "Cynthia Undella (Lv 86) -> Mega Garchomp Ace"
+    },
+    {
+      "id": 1059,
+      "name": "Chuck",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Hitmontop",
+          "level": 85,
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Sucker Punch",
+            "Rapid Spin"
+          ],
+          "item": "Assault Vest",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Annihilape",
+          "level": 85,
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Leftovers",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Quaquaval",
+          "level": 86,
+          "moves": [
+            "Aqua Step",
+            "Close Combat",
+            "Brave Bird",
+            "U-turn"
+          ],
+          "item": "Focus Sash",
+          "ability": "Moxie"
+        },
+        {
+          "species": "Machamp",
+          "level": 86,
+          "moves": [
+            "DynamicPunch",
+            "Knock Off",
+            "Bullet Punch",
+            "Stone Edge"
+          ],
+          "item": "Choice Band",
+          "ability": "No Guard"
+        },
+        {
+          "species": "Medicham",
+          "level": 86,
+          "moves": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "Zen Headbutt",
+            "Bullet Punch"
+          ],
+          "item": "Medichamite"
+        },
+        {
+          "species": "Poliwrath",
+          "level": 87,
+          "moves": [
+            "Drain Punch",
+            "Liquidation",
+            "Ice Punch",
+            "Belly Drum"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Water Absorb"
+        }
+      ],
+      "note": "Johto Gym 5 Chuck (Lv 87): Mega Medicham + Belly Drum Poliwrath Ace"
+    },
+    {
+      "id": 1061,
+      "name": "Jasmine",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Skarmory",
+          "level": 87,
+          "moves": [
+            "Stealth Rock",
+            "Spikes",
+            "Body Press",
+            "Roost"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Magnezone",
+          "level": 87,
+          "moves": [
+            "Volt Switch",
+            "Flash Cannon",
+            "Thunderbolt",
+            "Body Press"
+          ],
+          "item": "Air Balloon",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Tinkaton",
+          "level": 88,
+          "moves": [
+            "Gigaton Hammer",
+            "Play Rough",
+            "Fake Out",
+            "Knock Off"
+          ],
+          "item": "Assault Vest",
+          "ability": "Mold Breaker"
+        },
+        {
+          "species": "Kingambit",
+          "level": 88,
+          "moves": [
+            "Kowtow Cleave",
+            "Iron Head",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "item": "Leftovers",
+          "ability": "Supreme Overlord"
+        },
+        {
+          "species": "Gholdengo",
+          "level": 88,
+          "moves": [
+            "Make It Rain",
+            "Shadow Ball",
+            "Focus Blast",
+            "Recover"
+          ],
+          "item": "Choice Scarf",
+          "ability": "Good as Gold"
+        },
+        {
+          "species": "Steelix",
+          "level": 89,
+          "moves": [
+            "Heavy Slam",
+            "Earthquake",
+            "Stone Edge",
+            "Curse"
+          ],
+          "item": "Steelixite",
+          "ability": "Sturdy"
+        }
+      ],
+      "note": "Johto Gym 6 Jasmine (Lv 89): Steel Fortress (Gholdengo/Kingambit/Tinkaton) -> Mega Steelix Ace"
+    },
+    {
+      "id": 1153,
+      "name": "Pryce",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 89,
+          "moves": [
+            "Aurora Veil",
+            "Blizzard",
+            "Giga Drain",
+            "Ice Shard"
+          ],
+          "item": "Light Clay",
+          "ability": "Snow Warning"
+        },
+        {
+          "species": "Lapras",
+          "level": 89,
+          "moves": [
+            "Freeze-Dry",
+            "Hydro Pump",
+            "Ice Shard",
+            "Thunderbolt"
+          ],
+          "item": "Leftovers",
+          "ability": "Water Absorb"
+        },
+        {
+          "species": "Avalugg",
+          "level": 89,
+          "moves": [
+            "Avalanche",
+            "Body Press",
+            "Recover",
+            "Rapid Spin"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Sturdy"
+        },
+        {
+          "species": "Weavile",
+          "level": 90,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Glalie",
+          "level": 90,
+          "moves": [
+            "Double-Edge",
+            "Earthquake",
+            "Ice Shard",
+            "Explosion"
+          ],
+          "item": "Glalitite"
+        },
+        {
+          "species": "Mamoswine",
+          "level": 91,
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard",
+            "Stone Edge"
+          ],
+          "item": "Life Orb",
+          "ability": "Thick Fat"
+        }
+      ],
+      "note": "Johto Gym 7 Pryce (Lv 91): Snow + Aurora Veil + Mega Glalie -> iconic Mamoswine Ace"
+    },
+    {
+      "id": 1213,
+      "name": "Clair",
+      "role": "gym_leader",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Gyarados",
+          "level": 91,
+          "moves": [
+            "Waterfall",
+            "Crunch",
+            "Earthquake",
+            "Dragon Dance"
+          ],
+          "item": "Gyaradosite",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Druddigon",
+          "level": 91,
+          "moves": [
+            "Stealth Rock",
+            "Glare",
+            "Dragon Tail",
+            "Fire Punch"
+          ],
+          "item": "Rocky Helmet",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Garchomp",
+          "level": 91,
+          "moves": [
+            "Earthquake",
+            "Outrage",
+            "Stone Edge",
+            "Swords Dance"
+          ],
+          "item": "Yache Berry",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Kommo-o",
+          "level": 92,
+          "moves": [
+            "Close Combat",
+            "Dragon Claw",
+            "Iron Head",
+            "Dragon Dance"
+          ],
+          "item": "Lum Berry",
+          "ability": "Bulletproof"
+        },
+        {
+          "species": "Dragalge",
+          "level": 92,
+          "moves": [
+            "Draco Meteor",
+            "Sludge Wave",
+            "Focus Blast",
+            "Flip Turn"
+          ],
+          "item": "Assault Vest",
+          "ability": "Adaptability"
+        },
+        {
+          "species": "Kingdra",
+          "level": 93,
+          "moves": [
+            "Hydro Pump",
+            "Draco Meteor",
+            "Ice Beam",
+            "Rain Dance"
+          ],
+          "item": "Life Orb",
+          "ability": "Swift Swim"
+        }
+      ],
+      "note": "Johto Gym 8 Clair (Lv 93): Mega Gyarados + Adaptability Dragalge -> iconic Kingdra Ace in slot 6"
+    },
+    {
+      "id": 1244,
+      "name": "Silver",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Weavile",
+          "level": 92,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Magnezone",
+          "level": 92,
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Body Press"
+          ],
+          "item": "Air Balloon"
+        },
+        {
+          "species": "Feraligatr",
+          "level": 93,
+          "moves": [
+            "Dragon Dance",
+            "Liquidation",
+            "Ice Punch",
+            "Crunch"
+          ],
+          "item": "Life Orb",
+          "ability": "Sheer Force"
+        }
+      ],
+      "note": "Silver Johto 3v3 check (Lv 93)"
+    },
+    {
+      "id": 1260,
+      "name": "Silver",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Weavile",
+          "level": 94,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Talonflame",
+          "level": 94,
+          "moves": [
+            "Flare Blitz",
+            "Brave Bird",
+            "U-turn",
+            "Tailwind"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Gale Wings"
+        },
+        {
+          "species": "Magnezone",
+          "level": 95,
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Body Press"
+          ],
+          "item": "Choice Specs"
+        },
+        {
+          "species": "Mimikyu",
+          "level": 95,
+          "moves": [
+            "Play Rough",
+            "Shadow Claw",
+            "Shadow Sneak",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Alakazam",
+          "level": 95,
+          "moves": [
+            "Psychic",
+            "Focus Blast",
+            "Shadow Ball",
+            "Dazzling Gleam"
+          ],
+          "item": "Alakazite"
+        },
+        {
+          "species": "Feraligatr",
+          "level": 96,
+          "moves": [
+            "Dragon Dance",
+            "Liquidation",
+            "Ice Punch",
+            "Crunch"
+          ],
+          "item": "Life Orb",
+          "ability": "Sheer Force"
+        }
+      ],
+      "note": "Silver Mt. Moon / Indigo Apex (Lv 96)"
+    },
+    {
+      "id": 1261,
+      "name": "Cynthia",
+      "role": "postgame_boss",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Spiritomb",
+          "level": 94,
+          "moves": [
+            "Will-O-Wisp",
+            "Sucker Punch",
+            "Foul Play",
+            "Pain Split"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Roserade",
+          "level": 94,
+          "moves": [
+            "Leaf Storm",
+            "Sludge Bomb",
+            "Hidden Power",
+            "Sleep Powder"
+          ],
+          "item": "Focus Sash",
+          "ability": "Technician"
+        },
+        {
+          "species": "Gastrodon",
+          "level": 95,
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Leftovers",
+          "ability": "Storm Drain"
+        },
+        {
+          "species": "Lucario",
+          "level": 95,
+          "moves": [
+            "Close Combat",
+            "Meteor Mash",
+            "ExtremeSpeed",
+            "Swords Dance"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Milotic",
+          "level": 95,
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Flip Turn"
+          ],
+          "item": "Flame Orb",
+          "ability": "Marvel Scale"
+        },
+        {
+          "species": "Garchomp",
+          "level": 96,
+          "moves": [
+            "Earthquake",
+            "Outrage",
+            "Stone Edge",
+            "Swords Dance"
+          ],
+          "item": "Garchompite"
+        }
+      ],
+      "note": "Cynthia Rematch (Lv 96)"
+    },
+    {
+      "id": 1237,
+      "name": "Will",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Bronzong",
+          "level": 94,
+          "moves": [
+            "Stealth Rock",
+            "Gyro Ball",
+            "Earthquake",
+            "Trick Room"
+          ],
+          "item": "Leftovers",
+          "ability": "Levitate"
+        },
+        {
+          "species": "Xatu",
+          "level": 94,
+          "moves": [
+            "Psychic",
+            "Air Slash",
+            "Heat Wave",
+            "U-turn"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Magic Bounce"
+        },
+        {
+          "species": "Farigiraf",
+          "level": 94,
+          "moves": [
+            "Hyper Voice",
+            "Psychic",
+            "Energy Ball",
+            "Nasty Plot"
+          ],
+          "item": "Sitrus Berry",
+          "ability": "Armor Tail"
+        },
+        {
+          "species": "Espathra",
+          "level": 94,
+          "moves": [
+            "Psychic",
+            "Dazzling Gleam",
+            "Calm Mind",
+            "Protect"
+          ],
+          "item": "Focus Sash",
+          "ability": "Speed Boost"
+        },
+        {
+          "species": "Latios",
+          "level": 95,
+          "moves": [
+            "Draco Meteor",
+            "Psyshock",
+            "Surf",
+            "Recover"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Slowbro",
+          "level": 95,
+          "moves": [
+            "Scald",
+            "Psyshock",
+            "Ice Beam",
+            "Slack Off"
+          ],
+          "item": "Slowbronite"
+        }
+      ],
+      "note": "Johto E4 Will (Lv 95): Psychic synergy -> Mega Slowbro Ace"
+    },
+    {
+      "id": 1238,
+      "name": "Koga",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Glimmora",
+          "level": 95,
+          "moves": [
+            "Stealth Rock",
+            "Power Gem",
+            "Sludge Wave",
+            "Earth Power"
+          ],
+          "item": "Focus Sash",
+          "ability": "Toxic Debris"
+        },
+        {
+          "species": "Scolipede",
+          "level": 95,
+          "moves": [
+            "Megahorn",
+            "Poison Jab",
+            "Earthquake",
+            "Protect"
+          ],
+          "item": "Life Orb",
+          "ability": "Speed Boost"
+        },
+        {
+          "species": "Venomoth",
+          "level": 95,
+          "moves": [
+            "Quiver Dance",
+            "Bug Buzz",
+            "Sludge Bomb",
+            "Sleep Powder"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Tinted Lens"
+        },
+        {
+          "species": "Pecharunt",
+          "level": 95,
+          "moves": [
+            "Malignant Chain",
+            "Shadow Ball",
+            "Parting Shot",
+            "Recover"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Beedrill",
+          "level": 96,
+          "moves": [
+            "U-turn",
+            "Poison Jab",
+            "Drill Run",
+            "Protect"
+          ],
+          "item": "Beedrillite"
+        },
+        {
+          "species": "Crobat",
+          "level": 96,
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "U-turn",
+            "Roost"
+          ],
+          "item": "Choice Band",
+          "ability": "Infiltrator"
+        }
+      ],
+      "note": "Johto E4 Koga (Lv 96): Toxic Debris + Mega Beedrill + Crobat Ace"
+    },
+    {
+      "id": 1239,
+      "name": "Bruno",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Hitmontop",
+          "level": 96,
+          "moves": [
+            "Fake Out",
+            "Close Combat",
+            "Sucker Punch",
+            "Rapid Spin"
+          ],
+          "item": "Assault Vest",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Hitmonlee",
+          "level": 96,
+          "moves": [
+            "Close Combat",
+            "Knock Off",
+            "Stone Edge",
+            "Fake Out"
+          ],
+          "item": "Focus Sash",
+          "ability": "Unburden"
+        },
+        {
+          "species": "Annihilape",
+          "level": 96,
+          "moves": [
+            "Rage Fist",
+            "Drain Punch",
+            "Ice Punch",
+            "Bulk Up"
+          ],
+          "item": "Leftovers",
+          "ability": "Defiant"
+        },
+        {
+          "species": "Iron Hands",
+          "level": 96,
+          "moves": [
+            "Drain Punch",
+            "Wild Charge",
+            "Ice Punch",
+            "Fake Out"
+          ],
+          "item": "Assault Vest"
+        },
+        {
+          "species": "Buzzwole",
+          "level": 97,
+          "moves": [
+            "Close Combat",
+            "Leech Life",
+            "Ice Punch",
+            "Roost"
+          ],
+          "item": "Rocky Helmet"
+        },
+        {
+          "species": "Machamp",
+          "level": 97,
+          "moves": [
+            "DynamicPunch",
+            "Knock Off",
+            "Bullet Punch",
+            "Stone Edge"
+          ],
+          "item": "Choice Band",
+          "ability": "No Guard"
+        }
+      ],
+      "note": "Johto E4 Bruno (Lv 97): Heavy Fighting bruisers -> Machamp Ace"
+    },
+    {
+      "id": 1242,
+      "name": "Karen",
+      "role": "elite_four",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Grimmsnarl",
+          "level": 97,
+          "moves": [
+            "Reflect",
+            "Light Screen",
+            "Spirit Break",
+            "Parting Shot"
+          ],
+          "item": "Light Clay",
+          "ability": "Prankster"
+        },
+        {
+          "species": "Weavile",
+          "level": 97,
+          "moves": [
+            "Triple Axel",
+            "Knock Off",
+            "Ice Shard",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Honchkrow",
+          "level": 97,
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Superpower",
+            "Heat Wave"
+          ],
+          "item": "Life Orb",
+          "ability": "Moxie"
+        },
+        {
+          "species": "Darkrai",
+          "level": 98,
+          "moves": [
+            "Dark Pulse",
+            "Ice Beam",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Houndoom",
+          "level": 98,
+          "moves": [
+            "Fire Blast",
+            "Dark Pulse",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ],
+          "item": "Houndoominite"
+        },
+        {
+          "species": "Umbreon",
+          "level": 98,
+          "moves": [
+            "Foul Play",
+            "Toxic",
+            "Moonlight",
+            "Protect"
+          ],
+          "item": "Leftovers",
+          "ability": "Synchronize"
+        }
+      ],
+      "note": "Johto E4 Karen (Lv 98): Dual Screens + Mega Houndoom -> iconic Umbreon Ace"
+    },
+    {
+      "id": 1243,
+      "name": "Lance",
+      "role": "champion",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Gyarados",
+          "level": 98,
+          "moves": [
+            "Waterfall",
+            "Bounce",
+            "Earthquake",
+            "Dragon Dance"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Garchomp",
+          "level": 98,
+          "moves": [
+            "Earthquake",
+            "Outrage",
+            "Stone Edge",
+            "Swords Dance"
+          ],
+          "item": "Focus Sash",
+          "ability": "Rough Skin"
+        },
+        {
+          "species": "Baxcalibur",
+          "level": 98,
+          "moves": [
+            "Glaive Rush",
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Roaring Moon",
+          "level": 98,
+          "moves": [
+            "Knock Off",
+            "Dragon Claw",
+            "Earthquake",
+            "U-turn"
+          ],
+          "item": "Choice Band"
+        },
+        {
+          "species": "Salamence",
+          "level": 99,
+          "moves": [
+            "Double-Edge",
+            "Earthquake",
+            "Dragon Dance",
+            "Roost"
+          ],
+          "item": "Salamencite",
+          "ability": "Intimidate"
+        },
+        {
+          "species": "Dragonite",
+          "level": 99,
+          "moves": [
+            "ExtremeSpeed",
+            "Outrage",
+            "Earthquake",
+            "Dragon Dance"
+          ],
+          "item": "Heavy-Duty Boots",
+          "ability": "Multiscale"
+        }
+      ],
+      "note": "Johto Champion Lance (Lv 99): Mega Salamence + Baxcalibur/Roaring Moon -> Multiscale Dragonite Ace"
+    },
+    {
+      "id": 834,
+      "name": "Red",
+      "role": "postgame_boss",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Snorlax",
+          "level": 98,
+          "moves": [
+            "Body Slam",
+            "Earthquake",
+            "Crunch",
+            "Curse"
+          ],
+          "item": "Leftovers",
+          "ability": "Thick Fat"
+        },
+        {
+          "species": "Venusaur",
+          "level": 99,
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Earth Power",
+            "Sleep Powder"
+          ],
+          "item": "Life Orb",
+          "ability": "Chlorophyll"
+        },
+        {
+          "species": "Blastoise",
+          "level": 99,
+          "moves": [
+            "Shell Smash",
+            "Hydro Pump",
+            "Ice Beam",
+            "Aura Sphere"
+          ],
+          "item": "White Herb",
+          "ability": "Torrent"
+        },
+        {
+          "species": "Mewtwo",
+          "level": 99,
+          "moves": [
+            "Psystrike",
+            "Aura Sphere",
+            "Ice Beam",
+            "Recover"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Pikachu",
+          "level": 99,
+          "moves": [
+            "Volt Tackle",
+            "Fake Out",
+            "ExtremeSpeed",
+            "Grass Knot"
+          ],
+          "item": "Light Ball",
+          "ability": "Lightningrod"
+        },
+        {
+          "species": "Charizard",
+          "level": 100,
+          "moves": [
+            "Fire Blast",
+            "SolarBeam",
+            "Focus Blast",
+            "Roost"
+          ],
+          "item": "Charizardite Y"
+        }
+      ],
+      "note": "Mt. Silver Apex Red (Lv 100 cap!): Drought Mega Charizard Y + Chlorophyll Venusaur + Light Ball Pikachu climax"
+    }
+  ]
+}

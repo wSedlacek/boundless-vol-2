@@ -1,0 +1,68 @@
+{
+  "description": "Boundless Black 2 Redux — Law 9 Economy & Tier 1-2 Counterplay TM Distribution (a/2/8/2 & a/2/8/3). Zero BP grind for tactical counterplay tools.",
+  "marts": [
+    {
+      "mart_id": 0,
+      "split": 0,
+      "location": "Standard PokéMart (0 Badges — Aspertia / Floccesy)",
+      "add_items": ["TM83", "TM17"],
+      "note": "TM83 Work Up & TM17 Protect available from Split 0 (counterplay against Cheren setup & early burst)"
+    },
+    {
+      "mart_id": 1,
+      "split": 1,
+      "location": "Standard PokéMart (1 Badge — Virbank / Castelia)",
+      "add_items": ["TM83", "TM17", "TM12", "TM39", "TM76"],
+      "note": "Adds TM12 Taunt (stops Roxie Toxic Spikes / Burgh setup), TM39 Rock Tomb (speed control vs Burgh), TM76 Struggle Bug"
+    },
+    {
+      "mart_id": 2,
+      "split": 3,
+      "location": "Standard PokéMart (3 Badges — Nimbasa / Driftveil)",
+      "add_items": ["TM83", "TM17", "TM12", "TM39", "TM31", "TM05", "TM47", "TM78", "TM40"],
+      "note": "Adds TM31 Brick Break, TM05 Roar (phazing), TM47 Low Sweep, TM78 Bulldoze (Clay/Elesa speed control), TM40 Aerial Ace"
+    },
+    {
+      "mart_id": 3,
+      "split": 5,
+      "location": "Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)",
+      "add_items": ["TM83", "TM17", "TM12", "TM39", "TM31", "TM05", "TM61", "TM89", "TM72", "TM80", "TM42"],
+      "note": "Adds TM61 Will-O-Wisp (burn physical bosses), TM89 U-turn, TM72 Volt Switch, TM80 Rock Slide (Skyla), TM42 Facade"
+    },
+    {
+      "mart_id": 4,
+      "split": 7,
+      "location": "Standard PokéMart (7 Badges — Opelucid / Humilau)",
+      "add_items": ["TM83", "TM17", "TM12", "TM31", "TM05", "TM61", "TM89", "TM72", "TM75", "TM90", "TM06", "TM92"],
+      "note": "Adds TM75 Swords Dance, TM90 Substitute, TM06 Toxic, TM92 Trick Room for Drayden/Marlon/Plasma climax"
+    },
+    {
+      "mart_id": 5,
+      "split": 8,
+      "location": "Standard PokéMart (8 Badges — Victory Road / Pokémon League)",
+      "add_items": ["TM83", "TM17", "TM12", "TM31", "TM05", "TM61", "TM89", "TM72", "TM75", "TM90", "TM06", "TM92", "TM26", "TM13", "TM24", "TM35"],
+      "note": "Adds TM26 Earthquake, TM13 Ice Beam, TM24 Thunderbolt, TM35 Flamethrower for E4 & Johto prep"
+    },
+    {
+      "mart_id": 10,
+      "split": 3,
+      "location": "Nimbasa City PokéMart Specialty TM Clerk",
+      "add_items": ["TM12", "TM31", "TM05", "TM20"],
+      "note": "Expands Nimbasa utility clerk (already sells TM73 T-Wave, TM74 Gyro Ball, TM16 Light Screen, TM33 Reflect) with Taunt/Brick Break/Roar/Safeguard"
+    },
+    {
+      "mart_id": 12,
+      "split": 5,
+      "location": "Mistralton City PokéMart Weather TM Clerk",
+      "add_items": ["TM61", "TM80", "TM40", "TM62"],
+      "note": "Pairs Mistralton Weather TMs with Will-O-Wisp, Rock Slide, Aerial Ace, Acrobatics"
+    },
+    {
+      "mart_id": 7,
+      "split": 6,
+      "location": "Specialty Setup TM Clerk (Calm Mind / Bulk Up)",
+      "add_items": ["TM75", "TM01", "TM69", "TM90"],
+      "note": "Pairs Calm Mind & Bulk Up with Swords Dance, Hone Claws, Rock Polish, Substitute"
+    }
+  ]
+}

@@ -107,7 +107,7 @@ class BB2Lookup:
             'brambleghast': 'bramblghst',
             'skeledirge': 'skeledirge',
             'meowscarada': 'meowscarad',
-            'squawkabilly': 'squawkably',
+            'squawkabilly': 'squawkbily',
             'farfetchd': 'farfetchd',
             'sirfetchd': 'sirfetchd',
             'mrmime': 'mrmime',
@@ -305,7 +305,7 @@ def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | Non
         method, param, target = struct.unpack_from('<HHH', buf, slot * 6)
         if method == 0:
             continue
-        if method in LEVEL_METHODS and (target_species is None or target == target_species):
+        if method in LEVEL_METHODS and (target_species is None or (target & 0x7FF) == target_species):
             struct.pack_into('<H', buf, slot * 6 + 2, int(new_level))
             changed += 1
     assert changed > 0, f'No level-up evolution found to update (target_species={target_species})'
