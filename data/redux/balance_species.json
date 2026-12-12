@@ -5408,7 +5408,7 @@
     {
       "species": "Sneasler",
       "hp": 82,
-      "atk": 132,
+      "atk": 122,
       "def": 62,
       "spa": 40,
       "spd": 82,
@@ -5416,7 +5416,8 @@
       "ability1": "Unburden",
       "ability2": "Poison Touch",
       "ability_hidden": "Tough Claws",
-      "reason": "Drops Pressure dud; Unburden or Poison Touch Dire Claw assassin (520 BST)"
+      "reason": "Drops Pressure dud; Unburden or Poison Touch Dire Claw assassin (520 BST)",
+      "note": "Gen 8/9 Unburden outlier trim (520->510 BST)"
     },
     {
       "species": "Grimmsnarl",
@@ -5566,13 +5567,14 @@
       "hp": 95,
       "atk": 60,
       "def": 65,
-      "spa": 108,
+      "spa": 98,
       "spd": 67,
-      "spe": 110,
+      "spe": 105,
       "ability1": "Speed Boost",
       "ability2": "Opportunist",
       "ability_hidden": "Dazzling",
-      "reason": "Drops Frisk dud; Speed Boost Lumina Crash sweeper or Opportunist (505 BST)"
+      "reason": "Drops Frisk dud; Speed Boost Lumina Crash sweeper or Opportunist (505 BST)",
+      "note": "Speed Boost + Lumina Crash outlier trim (505->490 BST)"
     },
     {
       "species": "Cyclizar",
@@ -6599,7 +6601,7 @@
       "species": "Darmanitan",
       "form": 2,
       "hp": 105,
-      "atk": 140,
+      "atk": 125,
       "def": 60,
       "spa": 30,
       "spd": 60,
@@ -6607,7 +6609,8 @@
       "ability1": "Gorilla Tactics",
       "ability2": "Zen Mode",
       "ability_hidden": "Slush Rush",
-      "reason": "Galarian Darmanitan Ice cannon (495 BST)"
+      "reason": "Galarian Darmanitan Ice cannon (495 BST)",
+      "note": "Galarian Gorilla Tactics outlier trim (495->480 BST; 125 Atk w/ free Band still nuclear)"
     },
     {
       "species": "Stunfisk",
@@ -12913,6 +12916,120 @@
       "type1": "Steel",
       "type2": "Fairy",
       "note": "Steel/Fairy wishing star pixie (CW2; drops Dark/Ghost weaknesses)"
+    },
+    {
+      "species": "Palafin",
+      "hp": 100,
+      "atk": 135,
+      "def": 92,
+      "spa": 81,
+      "spd": 82,
+      "spe": 90,
+      "note": "Hero Form outlier trim (650->580 BST; elite breaker without out-BSTing Mewtwo)",
+      "form": 1
+    },
+    {
+      "species": "FluttrMane",
+      "hp": 55,
+      "atk": 55,
+      "def": 55,
+      "spa": 125,
+      "spd": 125,
+      "spe": 130,
+      "note": "Gen 9 outlier trim (570->545 BST)"
+    },
+    {
+      "species": "IronBundle",
+      "hp": 56,
+      "atk": 75,
+      "def": 109,
+      "spa": 115,
+      "spd": 60,
+      "spe": 130,
+      "note": "Gen 9 outlier trim (570->545 BST)"
+    },
+    {
+      "species": "Gholdengo",
+      "hp": 87,
+      "atk": 60,
+      "def": 90,
+      "spa": 123,
+      "spd": 91,
+      "spe": 84,
+      "note": "Gen 9 outlier trim (550->535 BST; pairs with Make It Rain 95% acc)"
+    },
+    {
+      "species": "Kingambit",
+      "hp": 100,
+      "atk": 125,
+      "def": 115,
+      "spa": 60,
+      "spd": 85,
+      "spe": 50,
+      "note": "Gen 9 outlier trim (550->535 BST; Supreme Overlord keeps elite closing power)"
+    },
+    {
+      "species": "Urshifu",
+      "hp": 100,
+      "atk": 120,
+      "def": 95,
+      "spa": 63,
+      "spd": 60,
+      "spe": 97,
+      "note": "Gen 8 Single Strike outlier trim (550->535 BST; Unseen Fist + Wicked Blow)"
+    },
+    {
+      "species": "Urshifu",
+      "hp": 100,
+      "atk": 120,
+      "def": 95,
+      "spa": 63,
+      "spd": 60,
+      "spe": 97,
+      "note": "Gen 8 Rapid Strike outlier trim (550->535 BST; Unseen Fist + Surging Strikes)",
+      "form": 1
+    },
+    {
+      "species": "Ursaluna",
+      "hp": 113,
+      "atk": 70,
+      "def": 115,
+      "spa": 125,
+      "spd": 65,
+      "spe": 52,
+      "note": "Bloodmoon outlier trim (555->540 BST; pairs with Blood Moon 130 BP)",
+      "form": 1
+    },
+    {
+      "species": "Chien-Pao",
+      "hp": 80,
+      "atk": 112,
+      "def": 78,
+      "spa": 82,
+      "spd": 65,
+      "spe": 133,
+      "note": "Sword of Ruin outlier trim (570->550 BST; -25% Def aura stays huge)"
+    },
+    {
+      "species": "Chi-Yu",
+      "hp": 55,
+      "atk": 75,
+      "def": 75,
+      "spa": 125,
+      "spd": 120,
+      "spe": 100,
+      "note": "Beads of Ruin outlier trim (570->550 BST; -25% SpD aura stays huge)"
+    },
+    {
+      "species": "Calyrex",
+      "hp": 100,
+      "atk": 85,
+      "def": 80,
+      "spa": 150,
+      "spd": 100,
+      "spe": 140,
+      "note": "Shadow Rider outlier trim (680->655 BST; pairs with Astral Barrage 110 BP)",
+      "form": 2
     }
   ],
   "evolutions": [
