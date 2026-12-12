@@ -955,6 +955,230 @@
       "ability2": "Steely Spirit",
       "ability_hidden": "Battle Armor",
       "note": "BST 440 -> 480; accessible Steely Spirit/Tough Claws Viking"
+    },
+    {
+      "species": "Forretress",
+      "ability1": "Sturdy",
+      "ability2": "Bulletproof",
+      "ability_hidden": "Overcoat",
+      "note": "CW2-inspired Gen 6-9 ability pass: armored shell blocks ball/bomb moves"
+    },
+    {
+      "species": "Cacturne",
+      "ability1": "Wind Rider",
+      "ability2": "Water Absorb",
+      "ability_hidden": "Sand Veil",
+      "note": "Desert cactus gains Wind Rider + standard Water Absorb"
+    },
+    {
+      "species": "Bastiodon",
+      "ability1": "Sturdy",
+      "ability2": "Bulletproof",
+      "ability_hidden": "Soundproof",
+      "note": "Fortress tank blocks Focus Blast / Aura Sphere"
+    },
+    {
+      "species": "Torterra",
+      "ability1": "Overgrow",
+      "ability2": "Bulletproof",
+      "ability_hidden": "Shell Armor",
+      "note": "Continental shell blocks ball/bomb attacks"
+    },
+    {
+      "species": "Golem",
+      "ability1": "Rock Head",
+      "ability2": "Sturdy",
+      "ability_hidden": "Bulletproof",
+      "note": "Replaces Sand Veil with Bulletproof"
+    },
+    {
+      "species": "Dewgong",
+      "ability1": "Thick Fat",
+      "ability2": "Ice Scales",
+      "ability_hidden": "Hydration",
+      "note": "Ice Scales gives Dewgong a genuine special-wall niche"
+    },
+    {
+      "species": "Walrein",
+      "ability1": "Thick Fat",
+      "ability2": "Ice Body",
+      "ability_hidden": "Fur Coat",
+      "note": "Replaces Oblivious with Fur Coat blubber bulk"
+    },
+    {
+      "species": "Swalot",
+      "ability1": "Liquid Ooze",
+      "ability2": "Neutralizing Gas",
+      "ability_hidden": "Gluttony",
+      "note": "Noxious Poison wall gains Neutralizing Gas"
+    },
+    {
+      "species": "Skuntank",
+      "ability1": "Aftermath",
+      "ability2": "Neutralizing Gas",
+      "ability_hidden": "Stench",
+      "note": "Replaces Keen Eye with Neutralizing Gas"
+    },
+    {
+      "species": "Exploud",
+      "ability1": "Soundproof",
+      "ability2": "Punk Rock",
+      "ability_hidden": "Scrappy",
+      "note": "Sound specialist gains Punk Rock Boomburst"
+    },
+    {
+      "species": "Octillery",
+      "ability1": "Sniper",
+      "ability2": "Berserk",
+      "ability_hidden": "Suction Cups",
+      "note": "Removes Moody RNG; adds Berserk artillery identity"
+    },
+    {
+      "species": "Camerupt",
+      "ability1": "Solid Rock",
+      "ability2": "Earth Eater",
+      "ability_hidden": "Anger Point",
+      "note": "Replaces Magma Armor with Earth Eater Ground immunity"
+    },
+    {
+      "species": "Glalie",
+      "ability1": "Inner Focus",
+      "ability2": "Ice Body",
+      "ability_hidden": "Refrigerate",
+      "note": "Removes Moody RNG; adds Refrigerate"
+    },
+    {
+      "species": "Avalugg",
+      "ability1": "Sturdy",
+      "ability2": "Ice Body",
+      "ability_hidden": "Ice Scales",
+      "note": "Replaces Own Tempo with Ice Scales special bulk"
+    },
+    {
+      "species": "Gogoat",
+      "ability1": "Sap Sipper",
+      "ability2": "Grassy Surge",
+      "ability_hidden": "Grass Pelt",
+      "note": "Accessible Grassy Terrain setter"
+    },
+    {
+      "species": "Wailord",
+      "ability1": "Water Veil",
+      "ability2": "Thermal Exchange",
+      "ability_hidden": "Pressure",
+      "note": "Replaces Oblivious with Thermal Exchange"
+    },
+    {
+      "species": "Toucannon",
+      "ability1": "Skill Link",
+      "ability2": "Sheer Force",
+      "ability_hidden": "Keen Eye",
+      "note": "Promotes Sheer Force to standard slot"
+    },
+    {
+      "species": "Flareon",
+      "ability1": "Flash Fire",
+      "ability2": "Fluffy",
+      "ability_hidden": "Guts",
+      "note": "Fluffy gives Flareon real physical durability"
+    },
+    {
+      "species": "Rapidash",
+      "ability1": "Flash Fire",
+      "ability2": "Wind Rider",
+      "ability_hidden": "Flame Body",
+      "note": "Replaces Run Away with Wind Rider"
+    },
+    {
+      "species": "Banette",
+      "ability1": "Insomnia",
+      "ability2": "Prankster",
+      "ability_hidden": "Cursed Body",
+      "note": "Brings Prankster utility to base Banette"
+    },
+    {
+      "species": "Dusknoir",
+      "ability1": "Pressure",
+      "ability2": "Iron Fist",
+      "ability_hidden": "Frisk",
+      "note": "Synergizes with 1.3x Iron Fist + 75 BP Shadow Punch"
+    },
+    {
+      "species": "Claydol",
+      "ability1": "Levitate",
+      "ability2": "Purifying Salt",
+      "ability_hidden": "Levitate",
+      "note": "Ancient idol gains status & Ghost resistance"
+    },
+    {
+      "species": "Vespiquen",
+      "ability1": "Pressure",
+      "ability2": "Queenly Majesty",
+      "ability_hidden": "Unnerve",
+      "note": "Bee Queen gains priority immunity"
+    },
+    {
+      "species": "Beartic",
+      "ability1": "Slush Rush",
+      "ability2": "Swift Swim",
+      "ability_hidden": "Tough Claws",
+      "note": "Removes Snow Cloak RNG; adds Tough Claws"
+    },
+    {
+      "species": "Cryogonal",
+      "ability1": "Levitate",
+      "ability2": "Ice Scales",
+      "ability_hidden": "Levitate",
+      "note": "Crystalline special wall"
+    },
+    {
+      "species": "Heatmor",
+      "ability1": "Flash Fire",
+      "ability2": "Well-Baked Body",
+      "ability_hidden": "White Smoke",
+      "note": "Replaces Gluttony with Well-Baked Body"
+    },
+    {
+      "species": "Turtonator",
+      "ability1": "Shell Armor",
+      "ability2": "Well-Baked Body",
+      "ability_hidden": "Bulletproof",
+      "note": "Replaces triple Shell Armor with Well-Baked Body & Bulletproof"
+    },
+    {
+      "species": "Falinks",
+      "ability1": "Battle Armor",
+      "ability2": "Defiant",
+      "ability_hidden": "Sharpness",
+      "note": "Promotes Defiant + adds Sharpness"
+    },
+    {
+      "species": "Altaria",
+      "ability1": "Natural Cure",
+      "ability2": "Fluffy",
+      "ability_hidden": "Cloud Nine",
+      "note": "Cotton-cloud dragon gains Fluffy"
+    },
+    {
+      "species": "Mismagius",
+      "ability1": "Levitate",
+      "ability2": "Misty Surge",
+      "ability_hidden": "Levitate",
+      "note": "Mystical enchanter gains Misty Surge"
+    },
+    {
+      "species": "Meganium",
+      "ability1": "Overgrow",
+      "ability2": "Grassy Surge",
+      "ability_hidden": "Leaf Guard",
+      "note": "Johto Grass starter gains Grassy Surge identity"
+    },
+    {
+      "species": "Samurott",
+      "ability1": "Torrent",
+      "ability2": "Sharpness",
+      "ability_hidden": "Shell Armor",
+      "note": "Unova Water starter gains Sharpness for Razor Shell/Sacred Sword/Cut"
     }
   ],
   "evolutions": [

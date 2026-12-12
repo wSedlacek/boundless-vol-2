@@ -136,6 +136,9 @@ HOOK_SITES = [
     (140, 0x0219DB72, 'Hook_OV140_AfterLoad',              0x02016AD8),
     # Portable PC on SELECT button (OV 36 FieldEventProvider_Grid_CheckForEvent tail)
     (36,  0x02181840, 'Hook_PortablePC_CheckSelect',       0x02176EC4),
+    # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
+    (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFF918),
+    (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),
 ]
 
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
@@ -157,7 +160,83 @@ ENTRY_HOOK_SITES = [
     (170, 0x02181920, 'Hook_AI_GuessAbility',              'f8b584b0'),
     (140, 0x0219CEC0, 'Hook_OV140_CommitVanilla',          '10b50400'),
     (140, 0x0219E10C, 'Hook_OV140_SaveOptions',            'f0b5bb23'),
+    # Deterministic Ability Modernization entry hook (Overgrow/Blaze/Torrent/Swarm 1.15x/1.5x)
+    (167, 0x021BE4D4, 'Hook_CommonLowHPBoostAbility',      'f8b5061c'),
 ]
+
+# 4-byte OV 167 AbilityEventAddTable pointer swaps (Heatproof, Rivalry, Truant, Heavy/Light Metal, Pickup)
+OV167_ABILITY_PTR_HOOKS = [
+    # (ram_addr, symbol_name, expected_orig_ptr)
+    (0x021D8134, 'Hook_EventAddHeatproof',  0x021C00C5),
+    (0x021D7FAC, 'Hook_EventAddRivalry',    0x021BE905),
+    (0x021D81FC, 'Hook_EventAddTruant',     0x021C0621),
+    (0x021D82CC, 'Hook_EventAddHeavyMetal', 0x021C2405),
+    (0x021D82D4, 'Hook_EventAddLightMetal', 0x021C242D),
+    (0x021D8274, 'Hook_EventAddPickup',     0x021C13F5),
+]
+
+# 2-byte OV 167 constant/instruction patches (Iron Fist 1.2x->1.3x, Regenerator 1/3->1/4 HP)
+OV167_ABILITY_BYTE_PATCHES = [
+    # (ram_addr, expected_orig_bytes, new_bytes, desc)
+    (0x021BE96C, b'\x33\x13', b'\xcd\x14', 'Iron Fist 1.2x -> 1.3x'),
+    (0x021C1DD2, b'\x03\x21', b'\x04\x21', 'Regenerator 1/3 -> 1/4 HP'),
+]
+
+# Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
+ABILITY_DESC_UPDATES = {
+    50:  'Cannot be trapped; sure wild getaway.',
+    53:  'May pick up items; recovers own used item on switch.',
+    54:  "Can't use damaging moves on consecutive turns.",
+    65:  'Powers up Grass moves; boosted further in a pinch.',
+    66:  'Powers up Fire moves; boosted further in a pinch.',
+    67:  'Powers up Water moves; boosted further in a pinch.',
+    68:  'Powers up Bug moves; boosted further in a pinch.',
+    79:  'Powers up moves against foes sharing a type.',
+    85:  'Weakens Fire-type moves and prevents burns.',
+    89:  'Greatly boosts the power of punching moves.',
+    134: 'Boosts Defense and weight, but lowers Speed.',
+    135: 'Boosts Speed and lowers weight and Defense.',
+    139: 'May recycle a used Berry or Herb each turn.',
+    144: 'Restores 1/4 max HP when withdrawn from battle.',
+}
+
+
+def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
+    """Replace specific strings in a single-section Gen 5 text container, preserving all other entries verbatim."""
+    sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
+    assert sec_cnt == 1 and sec_off == 16
+    entries: list[tuple[bytes, int, int]] = []
+    for i in range(str_cnt):
+        off, length, flags = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
+        if i in replacements:
+            text = replacements[i]
+            codes = [0xFFFE if ch == '\n' else ord(ch) for ch in text] + [0xFFFF]
+            n = len(codes)
+            key = (0x2983 * (i + 1)) & 0xFFFF
+            enc = []
+            for c in codes:
+                enc.append(c ^ key)
+                key = ((key << 3) | (key >> 13)) & 0xFFFF
+            blob = struct.pack(f'<{n}H', *enc)
+            entries.append((blob, n, 0))
+        else:
+            pos = sec_off + off
+            entries.append((raw[pos : pos + length * 2], length, flags))
+
+    header_table_sz = 4 + str_cnt * 8
+    cur_off = header_table_sz
+    table_buf = bytearray()
+    str_buf = bytearray()
+    for blob, length, flags in entries:
+        table_buf.extend(struct.pack('<IHH', cur_off, length, flags))
+        str_buf.extend(blob)
+        cur_off += len(blob)
+    sec_sz = header_table_sz + len(str_buf)
+    out = bytearray(struct.pack('<HHIII', sec_cnt, str_cnt, sec_sz, unk, sec_off))
+    out.extend(struct.pack('<I', sec_sz))
+    out.extend(table_buf)
+    out.extend(str_buf)
+    return bytes(out)
 
 # 16-byte Thumb-1 function entry hooks inside ARM9 Autoloads (Edge EXP + Difficulty Level Caps)
 AL4_ENTRY_HOOK_SITES = [
@@ -1136,6 +1215,24 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             data[rel:rel + 16] = encode_thumb_safe_jump(addr, new_tgt)
             print(f'  Patched OV {ovId:3d} @ {addr:#010x}: ENTRY_JUMP -> {new_tgt:#010x} ({sym_name})')
 
+        if ovId == 167:
+            for ptr_addr, sym_name, expected_orig in OV167_ABILITY_PTR_HOOKS:
+                rel = ptr_addr - ramAddr
+                orig_val = struct.unpack_from('<I', data, rel)[0]
+                assert orig_val == expected_orig, (
+                    f'OV 167 ability ptr @ {ptr_addr:#010x}: expected {expected_orig:#010x}, got {orig_val:#010x}'
+                )
+                new_val = syms[sym_name] | 1
+                struct.pack_into('<I', data, rel, new_val)
+                print(f'  Patched OV 167 ability ptr @ {ptr_addr:#010x}: {orig_val:#010x} -> {new_val:#010x} ({sym_name})')
+            for patch_addr, exp_b, new_b, desc in OV167_ABILITY_BYTE_PATCHES:
+                rel = patch_addr - ramAddr
+                assert bytes(data[rel:rel + len(exp_b)]) == exp_b, (
+                    f'OV 167 @ {patch_addr:#010x}: expected {exp_b.hex()}, got {bytes(data[rel:rel+len(exp_b)]).hex()}'
+                )
+                data[rel:rel + len(new_b)] = new_b
+                print(f'  Patched OV 167 @ {patch_addr:#010x}: {exp_b.hex()} -> {new_b.hex()} ({desc})')
+
         if ovId == 166:
             # Expand temporary post-battle Heap 0x52 from 0x1000 (4 KB) -> 0x2000 (8 KB)
             # so our 84-entry a/1/5/1[0] (3,696 B = 0xE70 B) never OOMs during battle exit!
@@ -1175,8 +1272,9 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb.files[2] = bytes(n002_cw.files[2])
     for idx in DEF_002_MOVE_INDICES:
         n002_bb.files[idx] = bytes(n002_def.files[idx])
+    n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
     rom_bb.files[fid_002_bb] = n002_bb.save()
-    print(f'  Merged a/0/0/2: Battle Scan [2] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)}')
+    print(f'  Merged a/0/0/2: Battle Scan [2] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375]')
 
     # 1b. Definitive Edition moves, learnsets, egg moves, animations, and TM120-125 compatibility/items/mart
     # Assert a/0/1/6 ONLY modifies TM bitfield bytes 40..51 (no stat/ability/type changes!)
