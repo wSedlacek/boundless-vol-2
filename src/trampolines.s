@@ -153,3 +153,17 @@ Hook_OV140_SaveOptions:
     push {lr}
     bl   c_hook_ov140_save_options
     pop  {pc}
+
+@ ============================================================================
+@ Feature 4: Portable PC on SELECT Button (OV 36 @ 0x02181840)
+@ ============================================================================
+
+.global Hook_PortablePC_CheckSelect
+.thumb_func
+.align 2
+Hook_PortablePC_CheckSelect:
+    @ Caller (OV 36 @ 0x02181840): r0=field, r1=gameSys, r2=arg2, [sp+0x4c]=moveState
+    ldr  r3, [sp, #0x4c]
+    push {lr}
+    bl   c_hook_portable_pc_check_select
+    pop  {pc}

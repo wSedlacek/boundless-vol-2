@@ -134,6 +134,8 @@ HOOK_SITES = [
     # OV 140 Options Menu: hide Battle Style row in Challenge Mode
     (140, 0x0219D4B2, 'Hook_OV140_ProcInit',               0x0203CE0C),
     (140, 0x0219DB72, 'Hook_OV140_AfterLoad',              0x02016AD8),
+    # Portable PC on SELECT button (OV 36 FieldEventProvider_Grid_CheckForEvent tail)
+    (36,  0x02181840, 'Hook_PortablePC_CheckSelect',       0x02176EC4),
 ]
 
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:

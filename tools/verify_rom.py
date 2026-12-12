@@ -303,7 +303,9 @@ def main():
             for idx in range(rsz):
                 if idx not in patched_offsets:
                     assert d_enh[idx] == d_col[idx], f'Unintended byte diff in OV {oid} at {ram+idx:#x}!'
-    print('[PASS] All 12 BL hooks + 5 Entry hooks + 9 OV170 opcode hooks + OV166 Heap 0x52 + OST OV36 + Definitive OV167 moves + Collection r26 overlays verified; 0 unintended diffs across all 344 overlays')
+    bl_cnt = sum(len(v) for v in bl_map.values())
+    en_cnt = sum(len(v) for v in entry_map.values())
+    print(f'[PASS] All {bl_cnt} BL hooks + {en_cnt} Entry hooks + {len(OV170_OPCODE_HOOKS)} OV170 opcode hooks + OV166 Heap 0x52 + OST OV36 + Definitive OV167 moves + Collection r26 overlays verified; 0 unintended diffs across all 344 overlays')
 
     # 4. Verify Battle AI scripts (a/1/6/9)
     n169_enh = ndspy.narc.NARC(r_enh.files[r_enh.filenames.idOf('a/1/6/9')])
