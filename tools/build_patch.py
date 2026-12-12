@@ -507,7 +507,7 @@ def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
     po = struct.unpack_from('<I', meta, 40)[0]
     start = po + 16
     n = struct.unpack_from('<I', meta, fo + 8)[0]
-    assert n == 6222 and meta[:4] == b'SDAT' and struct.unpack_from('<I', meta, 8)[0] == len(merged) and start == len(meta)
+    assert n >= 6222 and meta[:4] == b'SDAT' and struct.unpack_from('<I', meta, 8)[0] == len(merged) and start == len(meta)
 
     entries = []
     for i in range(n):

@@ -4,12 +4,12 @@
   "target_bb2_version": "1.0.10",
   "vanilla_roms": {
     "black2_usa_eu": {
-      "description": "Pokémon Black 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
+      "description": "Pok\u00e9mon Black 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
       "size_bytes": 536870912,
       "sha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a"
     },
     "white2_usa_eu": {
-      "description": "Pokémon White 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
+      "description": "Pok\u00e9mon White 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
       "size_bytes": 536870912,
       "sha256": "3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446"
     }
@@ -92,10 +92,10 @@
       "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
       "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
       "submodule_path": "patches/upstream/bb2-ost-patch",
-      "pinned_commit": "67b109acd857c1a5bbc7044d65ae506b521f4ce6",
+      "pinned_commit": "465daa8c88734de9546eb2a214c54629167089a9",
       "path": "patches/upstream/bb2-ost-patch/index.html",
       "format": "html-embedded-json",
-      "sha256": "b4445773df3fc0852b7e9575a3a1337457515e4f9775645debf7de6bc9811ed1"
+      "sha256": "1e8999272c05b85a14eedd0a5d7b7fb9d894c2211deaa18ae7244b9247c97bae"
     },
     {
       "id": "bb2_definitive_edition",
