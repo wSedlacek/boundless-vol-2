@@ -916,12 +916,216 @@
     {
       "move": "Toxic",
       "accuracy": 95,
-      "reason": "CW2-style reliable tactical Toxic (90->95% Acc)"
+      "reason": "CW2-style reliable tactical Toxic (90->95% Acc)",
+      "pp": 5,
+      "note": "Tactical PP discipline (10->5 PP, curbs stall loops)"
     },
     {
       "move": "Thunder Wave",
       "accuracy": 95,
       "reason": "CW2-style reliable tactical Paralysis (90->95% Acc)"
+    },
+    {
+      "move": "Astral Barrage",
+      "power": 110,
+      "note": "Champions 2026 nerf (120->110 BP)"
+    },
+    {
+      "move": "Blood Moon",
+      "power": 130,
+      "note": "Champions 2026 nerf (140->130 BP)"
+    },
+    {
+      "move": "Make It Rain",
+      "accuracy": 95,
+      "note": "Champions 2026 nerf (100->95% acc)"
+    },
+    {
+      "move": "Triple Dive",
+      "power": 35,
+      "note": "Champions 2026 nerf (40->35 BP x3 = 105 BP)"
+    },
+    {
+      "move": "Strength Sap",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP, matches Recover/Roost)"
+    },
+    {
+      "move": "Wish",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP, matches 50% recovery)"
+    },
+    {
+      "move": "Protect",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP, trims stall loops)"
+    },
+    {
+      "move": "King's Shield",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP)"
+    },
+    {
+      "move": "Spiky Shield",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP)"
+    },
+    {
+      "move": "Baneful Bunker",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP)"
+    },
+    {
+      "move": "Obstruct",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP)"
+    },
+    {
+      "move": "Sandstorm",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP, matches Sun/Rain)"
+    },
+    {
+      "move": "Snowscape",
+      "pp": 5,
+      "note": "Champions 2026 nerf (10->5 PP, matches Sun/Rain)"
+    },
+    {
+      "move": "Rage Fist",
+      "power": 40,
+      "pp": 5,
+      "note": "Anti-snowball trim (50->40 BP, 10->5 PP)"
+    },
+    {
+      "move": "Last Respects",
+      "power": 35,
+      "pp": 5,
+      "note": "Anti-snowball trim (50->35 BP, 10->5 PP)"
+    },
+    {
+      "move": "Scald",
+      "effect_chance": 20,
+      "note": "Burn-spam trim (30%->20% burn chance)"
+    },
+    {
+      "move": "Shell Smash",
+      "pp": 5,
+      "note": "Tactical PP discipline (15->5 PP)"
+    },
+    {
+      "move": "Quiver Dance",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Dragon Dance",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Tail Glow",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Shift Gear",
+      "pp": 5,
+      "note": "Tactical PP discipline (10->5 PP)"
+    },
+    {
+      "move": "Victory Dance",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Belly Drum",
+      "pp": 5,
+      "note": "Tactical PP discipline (10->5 PP)"
+    },
+    {
+      "move": "Swords Dance",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Nasty Plot",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Calm Mind",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Bulk Up",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Coil",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Iron Defense",
+      "pp": 10,
+      "note": "Tactical PP discipline (15->10 PP)"
+    },
+    {
+      "move": "Amnesia",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Spore",
+      "pp": 5,
+      "note": "Tactical PP discipline (15->5 PP, zero sleep-spam)"
+    },
+    {
+      "move": "Sleep Powder",
+      "pp": 10,
+      "note": "Tactical PP discipline (15->10 PP)"
+    },
+    {
+      "move": "Substitute",
+      "pp": 5,
+      "note": "Tactical PP discipline (10->5 PP)"
+    },
+    {
+      "move": "Stealth Rock",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "Spikes",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Toxic Spikes",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Sticky Web",
+      "pp": 5,
+      "note": "Tactical PP discipline (20->5 PP)"
+    },
+    {
+      "move": "U-turn",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Volt Switch",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Flip Turn",
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
     }
   ]
 }
