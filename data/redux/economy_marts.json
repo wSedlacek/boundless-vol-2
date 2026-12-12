@@ -1,68 +1,396 @@
 {
-  "description": "Boundless Black 2 Redux — Law 9 Economy & Tier 1-2 Counterplay TM Distribution (a/2/8/2 & a/2/8/3). Zero BP grind for tactical counterplay tools.",
+  "description": "Boundless Black 2 Redux \u2014 Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Eliminates Mail/Incense clutter & banned Lax Incense, removes BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
   "marts": [
     {
       "mart_id": 0,
       "split": 0,
-      "location": "Standard PokéMart (0 Badges — Aspertia / Floccesy)",
-      "add_items": ["TM83", "TM17"],
-      "note": "TM83 Work Up & TM17 Protect available from Split 0 (counterplay against Cheren setup & early burst)"
+      "location": "Standard Pok\u00e9Mart (0 Badges \u2014 Aspertia / Floccesy)",
+      "add_items": [
+        "TM83",
+        "TM17",
+        "Oran Berry",
+        "Pecha Berry"
+      ],
+      "note": "Split 0: Work Up, Protect, and early berries ahead of Cheren"
     },
     {
       "mart_id": 1,
       "split": 1,
-      "location": "Standard PokéMart (1 Badge — Virbank / Castelia)",
-      "add_items": ["TM83", "TM17", "TM12", "TM39", "TM76"],
-      "note": "Adds TM12 Taunt (stops Roxie Toxic Spikes / Burgh setup), TM39 Rock Tomb (speed control vs Burgh), TM76 Struggle Bug"
+      "location": "Standard Pok\u00e9Mart (1 Badge \u2014 Virbank / Castelia)",
+      "add_items": [
+        "TM83",
+        "TM17",
+        "TM12",
+        "TM39",
+        "TM76",
+        "TM99",
+        "Sitrus Berry"
+      ],
+      "note": "Split 1-2: Adds Taunt, Rock Tomb, Struggle Bug, Bullet Seed, Sitrus Berry for Roxie & Burgh"
     },
     {
       "mart_id": 2,
       "split": 3,
-      "location": "Standard PokéMart (3 Badges — Nimbasa / Driftveil)",
-      "add_items": ["TM83", "TM17", "TM12", "TM39", "TM31", "TM05", "TM47", "TM78", "TM40"],
-      "note": "Adds TM31 Brick Break, TM05 Roar (phazing), TM47 Low Sweep, TM78 Bulldoze (Clay/Elesa speed control), TM40 Aerial Ace"
+      "location": "Standard Pok\u00e9Mart (3 Badges \u2014 Nimbasa / Driftveil)",
+      "add_items": [
+        "TM83",
+        "TM17",
+        "TM12",
+        "TM39",
+        "TM31",
+        "TM05",
+        "TM47",
+        "TM78",
+        "TM40",
+        "TM115",
+        "TM100",
+        "TM111"
+      ],
+      "note": "Split 3-4: Adds Brick Break, Roar, Low Sweep, Bulldoze, Aerial Ace, Stealth Rock, Giga Drain, Drain Punch for Elesa & Clay"
     },
     {
       "mart_id": 3,
       "split": 5,
-      "location": "Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)",
-      "add_items": ["TM83", "TM17", "TM12", "TM39", "TM31", "TM05", "TM61", "TM89", "TM72", "TM80", "TM42"],
-      "note": "Adds TM61 Will-O-Wisp (burn physical bosses), TM89 U-turn, TM72 Volt Switch, TM80 Rock Slide (Skyla), TM42 Facade"
+      "location": "Standard Pok\u00e9Mart (5 Badges \u2014 Mistralton / Lentimas / Undella)",
+      "add_items": [
+        "TM83",
+        "TM17",
+        "TM12",
+        "TM39",
+        "TM31",
+        "TM05",
+        "TM115",
+        "TM61",
+        "TM89",
+        "TM72",
+        "TM80",
+        "TM42",
+        "TM107",
+        "TM117"
+      ],
+      "note": "Split 5-6: Adds Will-O-Wisp, U-turn, Volt Switch, Rock Slide, Facade, Roost, Dark Pulse for Skyla & Plasma"
     },
     {
       "mart_id": 4,
       "split": 7,
-      "location": "Standard PokéMart (7 Badges — Opelucid / Humilau)",
-      "add_items": ["TM83", "TM17", "TM12", "TM31", "TM05", "TM61", "TM89", "TM72", "TM75", "TM90", "TM06", "TM92"],
-      "note": "Adds TM75 Swords Dance, TM90 Substitute, TM06 Toxic, TM92 Trick Room for Drayden/Marlon/Plasma climax"
+      "location": "Standard Pok\u00e9Mart (7 Badges \u2014 Opelucid / Humilau)",
+      "add_items": [
+        "TM83",
+        "TM17",
+        "TM12",
+        "TM31",
+        "TM05",
+        "TM115",
+        "TM61",
+        "TM89",
+        "TM72",
+        "TM75",
+        "TM90",
+        "TM06",
+        "TM92",
+        "TM110",
+        "TM107",
+        "TM117"
+      ],
+      "note": "Split 7: Adds Swords Dance, Substitute, Toxic, Trick Room, Dragon Pulse for Drayden/Marlon/Plasma climax"
     },
     {
       "mart_id": 5,
       "split": 8,
-      "location": "Standard PokéMart (8 Badges — Victory Road / Pokémon League)",
-      "add_items": ["TM83", "TM17", "TM12", "TM31", "TM05", "TM61", "TM89", "TM72", "TM75", "TM90", "TM06", "TM92", "TM26", "TM13", "TM24", "TM35"],
-      "note": "Adds TM26 Earthquake, TM13 Ice Beam, TM24 Thunderbolt, TM35 Flamethrower for E4 & Johto prep"
+      "location": "Standard Pok\u00e9Mart (8 Badges \u2014 Victory Road / Pok\u00e9mon League)",
+      "add_items": [
+        "TM83",
+        "TM17",
+        "TM12",
+        "TM31",
+        "TM05",
+        "TM115",
+        "TM61",
+        "TM89",
+        "TM72",
+        "TM75",
+        "TM90",
+        "TM06",
+        "TM92",
+        "TM26",
+        "TM13",
+        "TM24",
+        "TM35",
+        "TM36",
+        "TM30",
+        "TM29",
+        "TM53",
+        "TM91",
+        "TM122"
+      ],
+      "note": "Split 8: Full competitive TM arsenal (Earthquake, Ice Beam, Thunderbolt, Flamethrower, Sludge Bomb, Shadow Ball, Psychic, Energy Ball, Flash Cannon, Triple Axel)"
     },
     {
-      "mart_id": 10,
+      "mart_id": 6,
+      "split": 0,
+      "location": "Early Town Specialty Clerk (Aspertia / Floccesy)",
+      "replace_items": [
+        "Quick Ball",
+        "Nest Ball",
+        "Repeat Ball",
+        "Berry Juice",
+        "Oran Berry",
+        "Pecha Berry",
+        "Cheri Berry",
+        "Chesto Berry",
+        "Chople Berry",
+        "Soothe Bell"
+      ],
+      "note": "Replaces 7 Mail items with early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell"
+    },
+    {
+      "mart_id": 9,
+      "split": 1,
+      "location": "Virbank / Castelia Specialty Clerk",
+      "replace_items": [
+        "Heal Ball",
+        "Net Ball",
+        "Nest Ball",
+        "Sitrus Berry",
+        "Lum Berry",
+        "Kebia Berry",
+        "Tanga Berry",
+        "Occa Berry",
+        "Black Sludge",
+        "SilverPowder"
+      ],
+      "note": "Replaces 7 Mail items with Poison/Bug/Fire resist berries & status berries for Roxie & Burgh"
+    },
+    {
+      "mart_id": 28,
       "split": 3,
-      "location": "Nimbasa City PokéMart Specialty TM Clerk",
-      "add_items": ["TM12", "TM31", "TM05", "TM20"],
-      "note": "Expands Nimbasa utility clerk (already sells TM73 T-Wave, TM74 Gyro Ball, TM16 Light Screen, TM33 Reflect) with Taunt/Brick Break/Roar/Safeguard"
+      "location": "Nimbasa City Specialty Clerk",
+      "replace_items": [
+        "Heal Ball",
+        "Net Ball",
+        "Wacan Berry",
+        "Shuca Berry",
+        "Air Balloon",
+        "Light Clay",
+        "Terrain Extender",
+        "Electric Seed",
+        "Wide Lens"
+      ],
+      "note": "Replaces 7 Mail items with Electric/Ground counterplay items & Terrain tools ahead of Elesa"
     },
     {
-      "mart_id": 12,
+      "mart_id": 11,
+      "split": 4,
+      "location": "Driftveil City Specialty Clerk",
+      "replace_items": [
+        "Net Ball",
+        "Nest Ball",
+        "Dusk Ball",
+        "Rindo Berry",
+        "Passho Berry",
+        "Smooth Rock",
+        "Damp Rock",
+        "White Herb",
+        "Mental Herb",
+        "Rocky Helmet"
+      ],
+      "note": "Replaces 8 Mail items with Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay"
+    },
+    {
+      "mart_id": 13,
       "split": 5,
-      "location": "Mistralton City PokéMart Weather TM Clerk",
-      "add_items": ["TM61", "TM80", "TM40", "TM62"],
-      "note": "Pairs Mistralton Weather TMs with Will-O-Wisp, Rock Slide, Aerial Ace, Acrobatics"
+      "location": "Mistralton City Specialty Clerk",
+      "replace_items": [
+        "Dusk Ball",
+        "Timer Ball",
+        "Quick Ball",
+        "Coba Berry",
+        "Charti Berry",
+        "Heavy-Duty Boots",
+        "Safety Goggles",
+        "Power Herb",
+        "Red Card"
+      ],
+      "note": "Replaces 8 Mail items with Flying/Rock berries, Heavy-Duty Boots, Safety Goggles, and Red Card for Skyla"
+    },
+    {
+      "mart_id": 29,
+      "split": 6,
+      "location": "Undella Town Specialty Clerk",
+      "replace_items": [
+        "Luxury Ball",
+        "Dive Ball",
+        "Net Ball",
+        "Yache Berry",
+        "Haban Berry",
+        "Heat Rock",
+        "Icy Rock",
+        "Eject Button",
+        "Shed Shell"
+      ],
+      "note": "Replaces 7 Mail items with Ice/Dragon resist berries, Heat/Icy Rocks, and pivot items ahead of Drayden"
+    },
+    {
+      "mart_id": 18,
+      "split": 6,
+      "location": "Lacunosa Town Specialty Clerk",
+      "replace_items": [
+        "Luxury Ball",
+        "Dive Ball",
+        "Kasib Berry",
+        "Colbur Berry",
+        "Payapa Berry",
+        "Babiri Berry",
+        "Grassy Seed",
+        "Psychic Seed",
+        "Misty Seed"
+      ],
+      "note": "Replaces 7 Mail items with Ghost/Dark/Psychic/Steel berries and Terrain Seeds for E4 prep"
+    },
+    {
+      "mart_id": 31,
+      "split": 7,
+      "location": "Opelucid / League Specialty Clerk",
+      "replace_items": [
+        "Heal Ball",
+        "Nest Ball",
+        "Dusk Ball",
+        "Focus Sash",
+        "Weakness Policy",
+        "Assault Vest",
+        "Choice Band",
+        "Choice Specs",
+        "Choice Scarf",
+        "Life Orb"
+      ],
+      "note": "Replaces 7 Mail items with premier endgame competitive held items"
+    },
+    {
+      "mart_id": 14,
+      "split": 8,
+      "location": "Icirrus / Postgame Specialty Clerk",
+      "replace_items": [
+        "Dusk Ball",
+        "Timer Ball",
+        "Quick Ball",
+        "Leftovers",
+        "Black Sludge",
+        "Rocky Helmet",
+        "Eviolite",
+        "Flame Orb",
+        "Toxic Orb",
+        "Booster Energy"
+      ],
+      "note": "Replaces 8 Mail items with sustain, wall, status-orb, and Paradox Booster Energy items"
+    },
+    {
+      "mart_id": 22,
+      "split": 4,
+      "location": "Driftveil Market Held-Item Stall (was Incense Stall)",
+      "replace_items": [
+        "Muscle Band",
+        "Wise Glasses",
+        "Expert Belt",
+        "Leftovers",
+        "Black Sludge",
+        "Shell Bell",
+        "Scope Lens",
+        "Eviolite",
+        "Metronome"
+      ],
+      "note": "Eliminates Law-3 banned Lax Incense & useless breeding incenses; offers core mid-game competitive items"
+    },
+    {
+      "mart_id": 20,
+      "split": 7,
+      "location": "Shopping Mall Nine Tactical Gear Clerk (was X-Items)",
+      "replace_items": [
+        "Heavy-Duty Boots",
+        "Assault Vest",
+        "Safety Goggles",
+        "Weakness Policy",
+        "Focus Sash",
+        "Air Balloon",
+        "Light Clay",
+        "Life Orb",
+        "Terrain Extender",
+        "Shed Shell"
+      ],
+      "note": "Turns Shopping Mall Nine into a true late-Unova competitive equipment hub"
     },
     {
       "mart_id": 7,
       "split": 6,
-      "location": "Specialty Setup TM Clerk (Calm Mind / Bulk Up)",
-      "add_items": ["TM75", "TM01", "TM69", "TM90"],
-      "note": "Pairs Calm Mind & Bulk Up with Swords Dance, Hone Claws, Rock Polish, Substitute"
+      "location": "Setup TM Clerk (Calm Mind / Bulk Up)",
+      "add_items": [
+        "TM75",
+        "TM01",
+        "TM69",
+        "TM90",
+        "TM92"
+      ],
+      "note": "Pairs Calm Mind & Bulk Up with Swords Dance, Hone Claws, Rock Polish, Substitute, Trick Room"
+    },
+    {
+      "mart_id": 10,
+      "split": 3,
+      "location": "Nimbasa City Utility TM Clerk",
+      "add_items": [
+        "TM12",
+        "TM31",
+        "TM05",
+        "TM20",
+        "TM115",
+        "TM100",
+        "TM111"
+      ],
+      "note": "Pairs Screens & T-Wave with Taunt, Brick Break, Roar, Safeguard, Stealth Rock, Giga Drain, Drain Punch"
+    },
+    {
+      "mart_id": 12,
+      "split": 5,
+      "location": "Mistralton City Weather & Flying TM Clerk",
+      "add_items": [
+        "TM61",
+        "TM80",
+        "TM40",
+        "TM62",
+        "TM107",
+        "TM104"
+      ],
+      "note": "Pairs Weather TMs with Will-O-Wisp, Rock Slide, Aerial Ace, Acrobatics, Roost, Steel Wing"
+    },
+    {
+      "mart_id": 17,
+      "split": 7,
+      "location": "Shopping Mall Nine Power TM Clerk",
+      "add_items": [
+        "TM52",
+        "TM71",
+        "TM50",
+        "TM34",
+        "TM36",
+        "TM53",
+        "TM91",
+        "TM117",
+        "TM110"
+      ],
+      "note": "Pairs Blizzard/Thunder/Fire Blast with Focus Blast, Stone Edge, Overheat, Sludge Wave/Bomb, Energy Ball, Flash Cannon, Dark Pulse, Dragon Pulse"
+    },
+    {
+      "mart_id": 24,
+      "split": 7,
+      "location": "Shopping Mall Nine Modern Gen 8/9 TM Clerk",
+      "add_items": [
+        "TM107",
+        "TM111",
+        "TM115",
+        "TM117",
+        "TM110",
+        "TM99",
+        "TM100"
+      ],
+      "note": "Keeps TM120-125 (Expanding Force, Rising Voltage, Triple Axel, Psychic Noise, Terrain Pulse, Steel Roller) and adds modern staple TMs"
     }
   ]
 }

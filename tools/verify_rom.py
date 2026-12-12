@@ -385,7 +385,7 @@ def main():
         'a/2/8/2', 'a/2/8/3', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/1/2/7'})
+        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/0/5/6', 'a/1/2/7'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
