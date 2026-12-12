@@ -124,6 +124,9 @@ class BB2Lookup:
         for alias, target in sp_aliases.items():
             if alias not in self._species_map and target in self._species_map:
                 self._species_map[alias] = self._species_map[target]
+        # Nidoran gendered species IDs (Gen 5 uses private-use glyph codes for ♀/♂)
+        self._species_map.setdefault('nidoranf', 29)
+        self._species_map.setdefault('nidoranm', 32)
         # Item aliases
         item_aliases = {
             'none': 0,
@@ -410,6 +413,27 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
             raise ValueError(f'Unsupported Redux trainer format {use_fmt3}')
 
     return bytes(hdr), bytes(party_buf)
+
+
+def rescale_trainer_levels(hdr: bytes, party: bytes, target_min: int, target_max: int) -> bytes:
+    """Smoothly rescale all Pokémon levels in an existing trainer party into [target_min, target_max]."""
+    fmt = hdr[0]
+    cnt = hdr[3]
+    rec = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt, 8)
+    buf = bytearray(party)
+    lvs = [struct.unpack_from('<H', buf, k * rec + 2)[0] for k in range(cnt) if (k + 1) * rec <= len(buf)]
+    if not lvs:
+        return bytes(buf)
+    lo, hi = min(lvs), max(lvs)
+    for k, lv in enumerate(lvs):
+        if hi == lo:
+            new_lv = target_max if k == len(lvs) - 1 else target_min
+        else:
+            frac = (lv - lo) / (hi - lo)
+            new_lv = int(round(target_min + frac * (target_max - target_min)))
+        new_lv = max(1, min(100, new_lv))
+        struct.pack_into('<H', buf, k * rec + 2, new_lv)
+    return bytes(buf)
 
 
 def patch_encounter_file(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:

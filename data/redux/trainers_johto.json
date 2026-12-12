@@ -1623,6 +1623,164 @@
         }
       ],
       "note": "Mt. Silver Apex Red (Lv 100 cap!): Drought Mega Charizard Y + Chlorophyll Venusaur + Light Ball Pikachu climax"
+    },
+    {
+      "id": 1254,
+      "name": "Hilda",
+      "role": "postgame_boss",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Diancie",
+          "level": 98,
+          "moves": [
+            "Stealth Rock",
+            "Power Gem",
+            "Moonblast",
+            "Protect"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Tornadus",
+          "level": 98,
+          "moves": [
+            "Hurricane",
+            "Heat Wave",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Iron Leaves",
+          "level": 99,
+          "moves": [
+            "Swords Dance",
+            "Leaf Blade",
+            "Close Combat",
+            "Megahorn"
+          ],
+          "item": "Expert Belt"
+        },
+        {
+          "species": "Dragapult",
+          "level": 99,
+          "moves": [
+            "Draco Meteor",
+            "Shadow Ball",
+            "Flamethrower",
+            "U-turn"
+          ],
+          "item": "Choice Scarf"
+        },
+        {
+          "species": "Reshiram",
+          "level": 99,
+          "moves": [
+            "Blue Flare",
+            "Draco Meteor",
+            "Earth Power",
+            "Focus Blast"
+          ],
+          "item": "Choice Specs"
+        },
+        {
+          "species": "Emboar",
+          "level": 100,
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Wild Charge",
+            "Head Smash"
+          ],
+          "item": "Emboarite"
+        }
+      ],
+      "note": "Fixes illegal Lv 101-103 Hilda -> Lv 98-100 Apex with Mega Emboar Ace"
+    },
+    {
+      "id": 1255,
+      "name": "Hilbert",
+      "role": "postgame_boss",
+      "mode": "Normal",
+      "region": "Johto",
+      "split": 9,
+      "battle_format": "single",
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Genesect",
+          "level": 98,
+          "moves": [
+            "Bug Buzz",
+            "Flamethrower",
+            "Thunderbolt",
+            "U-turn"
+          ],
+          "item": "Choice Scarf"
+        },
+        {
+          "species": "Thundurus",
+          "level": 98,
+          "moves": [
+            "Thunderbolt",
+            "Focus Blast",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "item": "Life Orb"
+        },
+        {
+          "species": "Samurott",
+          "level": 99,
+          "moves": [
+            "Swords Dance",
+            "Waterfall",
+            "Megahorn",
+            "Aqua Jet"
+          ],
+          "item": "Mystic Water"
+        },
+        {
+          "species": "Dragapult",
+          "level": 99,
+          "moves": [
+            "Will-O-Wisp",
+            "Hex",
+            "Draco Meteor",
+            "U-turn"
+          ],
+          "item": "Focus Sash"
+        },
+        {
+          "species": "Reshiram",
+          "level": 99,
+          "moves": [
+            "Calm Mind",
+            "Blue Flare",
+            "Dragon Pulse",
+            "Earth Power"
+          ],
+          "item": "Leftovers"
+        },
+        {
+          "species": "Excadrill",
+          "level": 100,
+          "moves": [
+            "Swords Dance",
+            "Earthquake",
+            "Iron Head",
+            "Rock Slide"
+          ],
+          "item": "Excadrite"
+        }
+      ],
+      "note": "Fixes illegal Lv 101-103 Hilbert -> Lv 98-100 Apex with Mega Excadrill Ace"
     }
   ]
 }
