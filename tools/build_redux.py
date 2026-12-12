@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""
+Layer 2a Compiler: Boundless Black 2 Optional Redux Patch.
+
+Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
+(roms/boundless_black2_enhanced.nds) after passing the full 12-Law Doctrine
+Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
+and preserves exact TWL/DSi relocation + header CRC16.
+
+Modifies ONLY data NARCs (a/0/1/6, a/0/1/9, a/0/2/1, a/0/9/1, a/0/9/2,
+a/1/2/7, a/2/8/2, a/2/8/3) — ZERO ARM9 or overlay bytes — guaranteeing
+100% conflict-free stacking with Layer 2b Optional Nuzlocke!
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import struct
+import sys
+import ndspy.rom
+import ndspy.narc
+
+from tools.build_patch import (
+    TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
+    crc16_modbus,
+)
+from tools.redux_lib import (
+    BASE_ENHANCED_ROM, REDUX_ROM_OUT,
+    BB2Lookup, get_personal_entry_idx, write_personal, write_move,
+    patch_evolution_levels, encode_trainer, patch_encounter_file,
+)
+from tools.validate_redux import load_json, validate_all
+
+
+def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDUX_ROM_OUT):
+    print(f'=== Step 1: Load Layer 1 Base Enhanced ROM ({base_rom_path}) ===')
+    rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
+
+    print('=== Step 2: Run 12-Law Doctrine Validation Gate ===')
+    errors, stats = validate_all(ndspy.rom.NintendoDSRom.fromFile(base_rom_path))
+    if errors:
+        print(f'[FAIL] Aborting build — {len(errors)} doctrine violation(s):')
+        for e in errors:
+            print('  -', e)
+        sys.exit(1)
+    print(f'  [PASS] 0 violations across {stats}')
+
+    lut = BB2Lookup(rom)
+
+    # Load target data NARCs
+    fid_016 = rom.filenames.idOf('a/0/1/6')
+    fid_019 = rom.filenames.idOf('a/0/1/9')
+    fid_021 = rom.filenames.idOf('a/0/2/1')
+    fid_091 = rom.filenames.idOf('a/0/9/1')
+    fid_092 = rom.filenames.idOf('a/0/9/2')
+    fid_127 = rom.filenames.idOf('a/1/2/7')
+    fid_282 = rom.filenames.idOf('a/2/8/2')
+    fid_283 = rom.filenames.idOf('a/2/8/3')
+
+    n016 = ndspy.narc.NARC(rom.files[fid_016])
+    n019 = ndspy.narc.NARC(rom.files[fid_019])
+    n021 = ndspy.narc.NARC(rom.files[fid_021])
+    n091 = ndspy.narc.NARC(rom.files[fid_091])
+    n092 = ndspy.narc.NARC(rom.files[fid_092])
+    n127 = ndspy.narc.NARC(rom.files[fid_127])
+    n282 = ndspy.narc.NARC(rom.files[fid_282])
+    n283 = ndspy.narc.NARC(rom.files[fid_283])
+
+    # Step 3: Apply Move Balance (a/0/2/1)
+    moves_cfg = load_json('balance_moves.json', {'moves': []})
+    for m in moves_cfg.get('moves', []):
+        mid = lut.move_id(m['move'])
+        n021.files[mid] = write_move(bytes(n021.files[mid]), m, lut)
+    if moves_cfg.get('moves'):
+        rom.files[fid_021] = n021.save()
+        print(f'  Patched a/0/2/1: {len(moves_cfg["moves"])} moves rebalanced')
+
+    # Step 4: Apply Species & Evolution Balance (a/0/1/6 & a/0/1/9)
+    sp_cfg = load_json('balance_species.json', {'species': [], 'evolutions': []})
+    for s in sp_cfg.get('species', []):
+        sid = lut.species_id(s['species'])
+        form = int(s.get('form', 0))
+        pidx = get_personal_entry_idx(n016, sid, form)
+        n016.files[pidx] = write_personal(bytes(n016.files[pidx]), s, lut)
+    if sp_cfg.get('species'):
+        rom.files[fid_016] = n016.save()
+        print(f'  Patched a/0/1/6: {len(sp_cfg["species"])} species/forms rebalanced')
+
+    for e in sp_cfg.get('evolutions', []):
+        sid = lut.species_id(e['species'])
+        target = lut.species_id(e['target']) if 'target' in e else None
+        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), target)
+    if sp_cfg.get('evolutions'):
+        rom.files[fid_019] = n019.save()
+        print(f'  Patched a/0/1/9: {len(sp_cfg["evolutions"])} late evolutions smoothed')
+
+    # Step 5: Apply Economy / PokéMart Tier 1-2 Counterplay TMs (a/2/8/2 & a/2/8/3)
+    econ_cfg = load_json('economy_marts.json', {'marts': []})
+    mart_counts = bytearray(n283.files[0])
+    for mart in econ_cfg.get('marts', []):
+        midx = int(mart['mart_id'])
+        if 'replace_items' in mart:
+            items = [lut.item_id(it) for it in mart['replace_items']]
+        else:
+            items = [struct.unpack_from('<H', n282.files[midx], j)[0] for j in range(0, len(n282.files[midx]), 2)]
+            for it in mart.get('add_items', []):
+                iid = lut.item_id(it)
+                if iid not in items:
+                    items.append(iid)
+        n282.files[midx] = b''.join(struct.pack('<H', x) for x in items)
+        mart_counts[midx] = len(items)
+    if econ_cfg.get('marts'):
+        n283.files[0] = bytes(mart_counts)
+        rom.files[fid_282] = n282.save()
+        rom.files[fid_283] = n283.save()
+        print(f'  Patched a/2/8/2 & a/2/8/3: {len(econ_cfg["marts"])} PokéMarts updated with Tier 1-2 counterplay TMs')
+
+    # Step 6: Apply Curated Encounters (a/1/2/7)
+    enc_cfg = load_json('encounters.json', {'locations': []})
+    for loc in enc_cfg.get('locations', []):
+        eid = int(loc['enc_id'])
+        n127.files[eid] = patch_encounter_file(bytes(n127.files[eid]), loc, lut)
+    if enc_cfg.get('locations'):
+        rom.files[fid_127] = n127.save()
+        print(f'  Patched a/1/2/7: {len(enc_cfg["locations"])} wild encounter tables curated')
+
+    # Step 7: Apply Curated Unova & Johto Trainers (a/0/9/1 & a/0/9/2)
+    unova_cfg = load_json('trainers_unova.json', {'trainers': []})
+    johto_cfg = load_json('trainers_johto.json', {'trainers': []})
+    all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', [])
+    for tr in all_trainers:
+        tid = int(tr['id'])
+        hdr, party = encode_trainer(bytes(n091.files[tid]), tr, lut, n016)
+        n091.files[tid] = hdr
+        n092.files[tid] = party
+    if all_trainers:
+        rom.files[fid_091] = n091.save()
+        rom.files[fid_092] = n092.save()
+        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} trainers compiled ({len(unova_cfg.get("trainers", []))} Unova, {len(johto_cfg.get("trainers", []))} Johto)')
+
+    # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
+    print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')
+    os.makedirs(os.path.dirname(out_rom_path), exist_ok=True)
+    rom.pad200 = bytes(rom.pad200[:0x3E00])
+    ntr_data = bytearray(rom.save(updateDeviceCapacity=True))
+    assert len(ntr_data) <= TWL_NEW_BASE, (
+        f'Packed NTR ROM ({len(ntr_data):#x}) exceeds TWL_NEW_BASE ({TWL_NEW_BASE:#x})!'
+    )
+
+    new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
+    new_dsi_total = TWL_ORIG_TOTAL_END + TWL_SHIFT_DELTA
+    with open(base_rom_path, 'rb') as f:
+        f.seek(new_arm9i_off)
+        base_twl_data = f.read(new_dsi_total - new_arm9i_off)
+        f.seek(0x180)
+        base_twl_hdr = f.read(0x280)
+
+    ntr_data[0x180:0x400] = base_twl_hdr
+    ntr_data[0x014] = 0x09  # 512 MB cartridge
+    struct.pack_into('<I', ntr_data, 0x080, len(ntr_data))
+    struct.pack_into('<H', ntr_data, 0x15E, crc16_modbus(bytes(ntr_data[:0x15E])))
+
+    with open(out_rom_path, 'wb') as f:
+        f.write(ntr_data)
+        f.write(b'\xFF' * (new_arm9i_off - len(ntr_data)))
+        f.write(base_twl_data)
+
+    print(f'Saved {out_rom_path}: {new_dsi_total:,} bytes (NTR={len(ntr_data):#x}, TWL @ {new_arm9i_off:#x})')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Compile Layer 2a Boundless Black 2 Redux ROM')
+    parser.add_argument('--base', default=BASE_ENHANCED_ROM)
+    parser.add_argument('--out', default=REDUX_ROM_OUT)
+    args = parser.parse_args()
+    build_redux(args.base, args.out)
+
+
+if __name__ == '__main__':
+    main()

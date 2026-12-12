@@ -23,14 +23,16 @@ BB2_ROM     := roms/boundless_black2.nds
 CW_ROM      := roms/cascade_white.nds
 ENH_ROM     := roms/boundless_black2_enhanced.nds
 NUZ_ROM     := build/bb2_enhanced_nuzlocke.nds
+REDUX_ROM   := build/bb2_enhanced_redux.nds
 
-OUT_BB2_XDELTA := output/boundless-black-2-v1.0.10-cascade-features.xdelta
-OUT_B2_XDELTA  := output/boundless-black-2-v1.0.10-with-cascade-features-from-black2.xdelta
-OUT_NUZ_XDELTA := output/boundless-black2-nuzlocke.xdelta
+OUT_BB2_XDELTA   := output/boundless-black-2-v1.0.10-cascade-features.xdelta
+OUT_B2_XDELTA    := output/boundless-black-2-v1.0.10-with-cascade-features-from-black2.xdelta
+OUT_NUZ_XDELTA   := output/boundless-black2-nuzlocke.xdelta
+OUT_REDUX_XDELTA := output/boundless-black2-redux.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke xdelta nuzlocke-xdelta check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke xdelta nuzlocke-xdelta validate-redux redux redux-xdelta check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
@@ -43,6 +45,9 @@ help:
 	@echo "  make verify-nuzlocke  Run exhaustive verification on Layer 1 + Layer 2b Nuzlocke ROM"
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
 	@echo "  make nuzlocke-xdelta  Build & round-trip verify Layer 2b optional Nuzlocke .xdelta (on top of Layer 1 Base)"
+	@echo "  make validate-redux   Run 12-Law Doctrine validator against data/redux/*.json"
+	@echo "  make redux            Compile Layer 2a Optional Redux ROM (build/bb2_enhanced_redux.nds)"
+	@echo "  make redux-xdelta     Emit & round-trip verify Layer 2a output/boundless-black2-redux.xdelta + Nuzlocke stack check"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
@@ -118,6 +123,27 @@ nuzlocke-xdelta:
 	@cmp -s "$(NUZ_ROM)" build/_verify_nuz.nds || (echo "ERROR: Nuzlocke xdelta round-trip mismatch!" && rm -f build/_verify_nuz.nds && exit 1)
 	@rm -f build/_verify_nuz.nds
 	@ls -lh "$(OUT_NUZ_XDELTA)"
+
+validate-redux:
+	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
+
+redux:
+	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
+	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_ROM)" --out "$(REDUX_ROM)"
+
+redux-xdelta: redux
+	@mkdir -p output
+	@echo "Generating Layer 2a Optional Redux delta on top of Layer 1 Base Enhanced..."
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" "$(REDUX_ROM)" "$(OUT_REDUX_XDELTA)"
+	@echo "Round-trip verifying $(OUT_REDUX_XDELTA)..."
+	$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_REDUX_XDELTA)" build/_verify_redux.nds
+	@cmp -s "$(REDUX_ROM)" build/_verify_redux.nds || (echo "ERROR: Redux xdelta round-trip mismatch!" && rm -f build/_verify_redux.nds && exit 1)
+	@rm -f build/_verify_redux.nds
+	@if [ -f "$(NUZ_ROM)" ]; then \
+		echo "Verifying Layer 2a Redux also compiles cleanly on top of Layer 1 + Layer 2b Nuzlocke..."; \
+		PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(NUZ_ROM)" --out build/_verify_redux_nuz.nds && rm -f build/_verify_redux_nuz.nds; \
+	fi
+	@ls -lh "$(OUT_REDUX_XDELTA)"
 
 xdelta:
 	@mkdir -p output
