@@ -8610,7 +8610,7 @@
         {
           "species": "Voltorb",
           "level": 15,
-          "ability": "Soundproof",
+          "ability": "Chlorophyll",
           "moves": [
             "Shock Wave",
             "Magical Leaf",
@@ -8703,12 +8703,12 @@
         {
           "species": "Geodude",
           "level": 13,
-          "ability": "Magnet Pull",
+          "ability": "Galvanize",
           "moves": [
             "Rock Throw",
             "Spark",
             "Rapid Spin",
-            "Rollout"
+            "Tackle"
           ],
           "form": 1
         },
@@ -9176,7 +9176,7 @@
         {
           "species": "Linoone",
           "level": 25,
-          "ability": "Gluttony",
+          "ability": "Defiant",
           "moves": [
             "Night Slash",
             "Retaliate",
@@ -14766,7 +14766,7 @@
         {
           "species": "Linoone",
           "level": 31,
-          "ability": "Gluttony",
+          "ability": "Defiant",
           "moves": [
             "Night Slash",
             "Retaliate",
@@ -26806,7 +26806,7 @@
         {
           "species": "Meowth",
           "level": 29,
-          "ability": "Pickup",
+          "ability": "Fur Coat",
           "moves": [
             "Snarl",
             "Shadow Ball",
@@ -27171,7 +27171,7 @@
         {
           "species": "Vulpix",
           "level": 22,
-          "ability": "Snow Cloak",
+          "ability": "Snow Warning",
           "moves": [
             "Icy Wind",
             "Extrasensory",
