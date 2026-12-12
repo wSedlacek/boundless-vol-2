@@ -27,7 +27,7 @@ from tools.build_patch import (
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
-    patch_evolution_levels, encode_trainer, rescale_trainer_levels, patch_encounter_file,
+    patch_evolution_levels, patch_learnset, encode_trainer, rescale_trainer_levels, patch_encounter_file,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -49,6 +49,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
 
     # Load target data NARCs
     fid_016 = rom.filenames.idOf('a/0/1/6')
+    fid_018 = rom.filenames.idOf('a/0/1/8')
     fid_019 = rom.filenames.idOf('a/0/1/9')
     fid_021 = rom.filenames.idOf('a/0/2/1')
     fid_091 = rom.filenames.idOf('a/0/9/1')
@@ -58,6 +59,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_283 = rom.filenames.idOf('a/2/8/3')
 
     n016 = ndspy.narc.NARC(rom.files[fid_016])
+    n018 = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
     n021 = ndspy.narc.NARC(rom.files[fid_021])
     n091 = ndspy.narc.NARC(rom.files[fid_091])
@@ -93,6 +95,17 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     if sp_cfg.get('evolutions'):
         rom.files[fid_019] = n019.save()
         print(f'  Patched a/0/1/9: {len(sp_cfg["evolutions"])} late evolutions smoothed')
+
+    # Step 4b: Apply Holistic Learnset Upgrades (a/0/1/8)
+    ls_cfg = load_json('balance_learnsets.json', {'learnsets': []})
+    for ls in ls_cfg.get('learnsets', []):
+        sid = lut.species_id(ls['species'])
+        form = int(ls.get('form', 0))
+        lidx = get_personal_entry_idx(n016, sid, form)
+        n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut)
+    if ls_cfg.get('learnsets'):
+        rom.files[fid_018] = n018.save()
+        print(f'  Patched a/0/1/8: {len(ls_cfg["learnsets"])} holistic level-up learnsets upgraded')
 
     # Step 5: Apply Economy / PokéMart Tier 1-2 Counterplay TMs (a/2/8/2 & a/2/8/3)
     econ_cfg = load_json('economy_marts.json', {'marts': []})

@@ -26,7 +26,7 @@ from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_DATA_DIR,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS,
     BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
-    write_move, patch_evolution_levels, encode_trainer, rescale_trainer_levels,
+    write_move, patch_evolution_levels, patch_learnset, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
 )
 from research.ingest_nds_roms import ENC_SLOTS
@@ -92,6 +92,18 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             errors.append(f"[balance_evolutions] {e.get('species')}: {exc}")
     stats['species_patched'] = len(species_cfg.get('species', []))
     stats['evos_patched'] = len(species_cfg.get('evolutions', []))
+
+    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8)
+    ls_cfg = load_json('balance_learnsets.json', {'learnsets': []})
+    for ls in ls_cfg.get('learnsets', []):
+        try:
+            sid = lut.species_id(ls['species'])
+            form = int(ls.get('form', 0))
+            lidx = get_personal_entry_idx(n016, sid, form)
+            n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut)
+        except Exception as exc:
+            errors.append(f"[balance_learnsets] {ls.get('species')}: {exc}")
+    stats['learnsets_patched'] = len(ls_cfg.get('learnsets', []))
 
     # 3. Validate & simulate economy_marts.json
     econ_cfg = load_json('economy_marts.json', {'marts': []})

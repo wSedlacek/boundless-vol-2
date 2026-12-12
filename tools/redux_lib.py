@@ -99,10 +99,11 @@ class BB2Lookup:
             'kilowattrel': 'kilwattrel',
             'roaringmoon': 'roarngmoon',
             'fletchinder': 'fletchindr',
-            'crabominable': 'crabomnabl',
-            'centiskorch': 'centiskrch',
-            'stonjourner': 'stonjournr',
-            'polteageist': 'polteagest',
+            'crabominable': 'crabmnable',
+            'centiskorch': 'centskorch',
+            'stonjourner': 'stonjorner',
+            'polteageist': 'poltegeist',
+            'dudunsparce': 'dudnsparce',
             'basculegion': 'basculegin',
             'brambleghast': 'bramblghst',
             'skeledirge': 'skeledirge',
@@ -324,6 +325,36 @@ def read_levelup_moves(raw: bytes, max_level: int = 100) -> set[int]:
         if lv <= max_level and mid > 0:
             moves.add(mid)
     return moves
+
+
+def patch_learnset(raw: bytes, add_moves: list[dict], lut: BB2Lookup) -> bytes:
+    """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order & 0xFFFF terminator."""
+    pairs: list[tuple[int, int]] = []  # (level, move_id)
+    for off in range(0, len(raw) - 3, 4):
+        mid, lv = struct.unpack_from('<HH', raw, off)
+        if mid == 0xFFFF and lv == 0xFFFF:
+            break
+        if mid > 0:
+            pairs.append((lv, mid))
+
+    for entry in add_moves:
+        lv = int(entry['level'])
+        mid = lut.move_id(entry['move'])
+        assert 0 <= lv <= 100
+        # If the move is already present at a higher level, move it down; otherwise add it
+        existing_idx = next((i for i, (l, m) in enumerate(pairs) if m == mid), None)
+        if existing_idx is not None:
+            if lv < pairs[existing_idx][0]:
+                pairs[existing_idx] = (lv, mid)
+        else:
+            pairs.append((lv, mid))
+
+    pairs.sort(key=lambda x: (x[0], x[1]))
+    out = bytearray()
+    for lv, mid in pairs:
+        out.extend(struct.pack('<HH', mid, lv))
+    out.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
+    return bytes(out)
 
 
 def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.narc.NARC) -> tuple[bytes, bytes]:
