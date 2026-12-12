@@ -9,7 +9,8 @@ Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
   - Law 4: Full moveset/ability/item resolution & non-empty milestone movesets
   - Law 5: Canonical Ace spotlight (last slot, +1 level >= max non-ace, <= badge cap)
   - Law 6: Symmetric Mega pacing (no Mega before Badge 4 on Normal; <= 500 BST Mega on Challenge Burgh)
-  - Law 8: Wild encounter BST ceilings per Unova split & <= 15 species/location cap
+  - Law 8: Wild encounter BST ceilings per Unova split, <= 15 species/location cap,
+           and 100% Pokédex obtainability (zero lost wild evolutionary families or regional forms)
   - Law 10: Consistent species/move/evo balance ranges
   - Law 11: Strict ascending Johto curve (76 -> 100, zero levels > 100)
 """
@@ -19,6 +20,7 @@ import json
 import os
 import struct
 import sys
+from collections import defaultdict, deque
 import ndspy.rom
 import ndspy.narc
 
@@ -56,6 +58,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n091 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/1')])
     n092 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/2')])
     n127 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
+    base_n127_files = [bytes(f) for f in n127.files]
     n282 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
 
     # 1. Validate & simulate balance_moves.json
@@ -327,6 +330,103 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     seen_all.add(sp_id)
         if len(seen_all) > 15:
             errors.append(f"[ROM-Wide Law 8] enc_{eid} has {len(seen_all)} distinct species (max 15)")
+
+    # 5c. Law 8b Obtainability Gate: Every wild evolutionary family, base-form family,
+    #     and non-cosmetic regional/alternate form in Layer 1 Base a/1/2/7 must remain
+    #     100% wild-obtainable after Redux encounter curation!
+    valid_sp = [
+        sp for sp in range(1, len(lut.species_names))
+        if lut.species_names[sp] and not lut.species_names[sp].startswith('-')
+    ]
+    valid_set = set(valid_sp)
+    pidx_to_sf: dict[int, tuple[int, int]] = {sp: (sp, 0) for sp in valid_sp}
+    for sp in valid_sp:
+        if sp >= len(n016.files):
+            continue
+        raw_p = bytes(n016.files[sp])
+        fb = struct.unpack_from('<H', raw_p, 28)[0]
+        fc = raw_p[32]
+        if fb > 0 and fc > 1:
+            for fm in range(1, fc):
+                idx = fb + fm - 1
+                if idx < len(n016.files) and idx not in pidx_to_sf:
+                    pidx_to_sf[idx] = (sp, fm)
+
+    adj_sp: dict[int, set[int]] = defaultdict(set)
+    for idx, (src_sp, _src_f) in pidx_to_sf.items():
+        if idx >= len(n019.files):
+            continue
+        raw_e = bytes(n019.files[idx])
+        for slot in range(len(raw_e) // 6):
+            method, _param, target_word = struct.unpack_from('<HHH', raw_e, slot * 6)
+            if method == 0:
+                continue
+            tgt = target_word & 0x7FF
+            if tgt in valid_set:
+                adj_sp[src_sp].add(tgt)
+                adj_sp[tgt].add(src_sp)
+
+    comp_of: dict[int, int] = {}
+    for sp in valid_sp:
+        if sp in comp_of:
+            continue
+        q = deque([sp])
+        seen_c = {sp}
+        while q:
+            u = q.popleft()
+            for v in adj_sp[u]:
+                if v not in seen_c:
+                    seen_c.add(v)
+                    q.append(v)
+        root = min(seen_c)
+        for m in seen_c:
+            comp_of[m] = root
+
+    def _scan_wild_sf(files: list[bytes]) -> set[tuple[int, int]]:
+        found: set[tuple[int, int]] = set()
+        for raw_f in files:
+            b = bytes(raw_f)
+            if len(b) < 232:
+                continue
+            for s in range(len(b) // 232):
+                chunk = b[s * 232:(s + 1) * 232]
+                for _mname, off, cnt, _ in ENC_SLOTS:
+                    for k in range(cnt):
+                        word = struct.unpack_from('<H', chunk, off + k * 4)[0]
+                        sp = word & 0x7FF
+                        fm = (word >> 11) & 0x1F
+                        if sp in valid_set:
+                            found.add((sp, fm))
+        return found
+
+    base_wild_sf = _scan_wild_sf(base_n127_files)
+    redux_wild_sf = _scan_wild_sf([bytes(f) for f in n127.files])
+
+    base_wild_fams = {comp_of[sp] for (sp, _fm) in base_wild_sf}
+    redux_wild_fams = {comp_of[sp] for (sp, _fm) in redux_wild_sf}
+    missing_wild_fams = sorted(base_wild_fams - redux_wild_fams)
+    for fam in missing_wild_fams:
+        errors.append(f"[Law 8b Obtainability] Missing wild evolutionary family {lut.species_names[fam]} ({fam})")
+
+    base_f0_fams = {comp_of[sp] for (sp, fm) in base_wild_sf if fm == 0}
+    redux_f0_fams = {comp_of[sp] for (sp, fm) in redux_wild_sf if fm == 0}
+    for fam in sorted(base_f0_fams - redux_f0_fams):
+        if fam not in missing_wild_fams:
+            errors.append(f"[Law 8b Obtainability] Missing base form (form=0) for family {lut.species_names[fam]} ({fam})")
+
+    base_noncosmetic_alt = {
+        (sp, fm) for (sp, fm) in base_wild_sf
+        if fm > 0 and sp < len(n016.files) and struct.unpack_from('<H', bytes(n016.files[sp]), 28)[0] > 0
+    }
+    redux_noncosmetic_alt = {
+        (sp, fm) for (sp, fm) in redux_wild_sf
+        if fm > 0 and sp < len(n016.files) and struct.unpack_from('<H', bytes(n016.files[sp]), 28)[0] > 0
+    }
+    for sp, fm in sorted(base_noncosmetic_alt - redux_noncosmetic_alt):
+        errors.append(f"[Law 8b Obtainability] Missing wild regional/alt form {lut.species_names[sp]} (id={sp}, form={fm})")
+
+    stats['wild_families_kept'] = f"{len(base_wild_fams & redux_wild_fams)}/{len(base_wild_fams)}"
+    stats['wild_alt_forms_kept'] = f"{len(base_noncosmetic_alt & redux_noncosmetic_alt)}/{len(base_noncosmetic_alt)}"
 
     # 6. Law 2 Automated Counterplay Gate on curriculum.json
     curr_cfg = load_json('curriculum.json', {'milestones': []})
