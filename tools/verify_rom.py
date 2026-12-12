@@ -9,8 +9,9 @@ import ndspy.narc
 from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
-    remap_def_move_addr, get_def_moves_base, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    HOOK_SITES, ENTRY_HOOK_SITES, OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
+    remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
+    ENTRY_HOOK_SITES, AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES, AL6_OPTION_PTR_PATCHES,
+    OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
@@ -142,6 +143,9 @@ def main():
                     a = v & ~1
                     if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
                         struct.pack_into('<I', expected_al4, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
+            for h_addr, h_sym, _ in AL4_ENTRY_HOOK_SITES:
+                h_rel = h_addr - addr
+                expected_al4[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
             assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(data[rel:rel + 4])) == syms['Hook_OW_SpriteHook']
             assert data[:rel] == expected_al4[:rel] and data[rel + 4:] == expected_al4[rel + 4:]
         elif i == 5:
@@ -166,15 +170,21 @@ def main():
                         if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
                             expected_al5[hoff:hoff + 4] = encode_thumb_bl(addr + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
             assert data == expected_al5, 'Autoload segment 5 (ITCM) mismatch!'
-        elif i == 6 and not with_nuzlocke:
+        elif i == 6:
             expected_al6 = bytearray(c_data)
-            c_lo, c_hi = NUZ_AL6_DEAD_CODE_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_CODE_HI - COL_AL6_ADDR
-            r_lo, r_hi = NUZ_AL6_DEAD_RODATA_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
-            expected_al6[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
-            expected_al6[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
-            d_lo = DEF_MOVES_BASE_IN_AL6 - COL_AL6_ADDR
-            expected_al6[d_lo : d_lo + len(expected_def_moves)] = expected_def_moves
-            assert data == expected_al6, 'Autoload segment 6 (Nuzlocke-stripped + Def moves) mismatch!'
+            for h_addr, h_sym, _ in AL6_ENTRY_HOOK_SITES:
+                h_rel = h_addr - COL_AL6_ADDR
+                expected_al6[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
+            for p_addr, _, p_sym in AL6_OPTION_PTR_PATCHES:
+                struct.pack_into('<I', expected_al6, p_addr - COL_AL6_ADDR, syms[p_sym])
+            if not with_nuzlocke:
+                c_lo, c_hi = NUZ_AL6_DEAD_CODE_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_CODE_HI - COL_AL6_ADDR
+                r_lo, r_hi = NUZ_AL6_DEAD_RODATA_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
+                expected_al6[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
+                expected_al6[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
+                d_lo = DEF_MOVES_BASE_IN_AL6 - COL_AL6_ADDR
+                expected_al6[d_lo : d_lo + len(expected_def_moves)] = expected_def_moves
+            assert data == expected_al6, 'Autoload segment 6 mismatch!'
         else:
             assert data == c_data, f'Autoload segment {i} ({addr:#x}) mismatch!'
 
@@ -196,10 +206,10 @@ def main():
         al9_addr, al9_data, _, al9_bss = segs_enh_list[9]
         assert al9_addr == DEF_MOVES_BASE_AL9 and len(al9_data) == DEF_MOVES_TOTAL_SIZE and al9_bss == 0
         assert bytes(al9_data) == bytes(expected_def_moves)
-        expected_arena = 0x0223A800
+        expected_arena = 0x0223B800
         expected_h1 = NDS_HEAP1_NUZ_SIZE
     else:
-        expected_arena = 0x02239900
+        expected_arena = 0x0223A900
         expected_h1 = NDS_HEAP1_BASE_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
@@ -218,7 +228,7 @@ def main():
     assert len(tbl_enh) == len(tbl_col) == len(tbl_bb)
 
     bl_map = {}
-    for oid, addr, sn, _ in HOOK_SITES:
+    for oid, addr, sn, _ in get_hook_sites(with_nuzlocke):
         bl_map.setdefault(oid, []).append((addr, syms[sn], sn))
     entry_map = {}
     for oid, addr, sn, _ in ENTRY_HOOK_SITES:

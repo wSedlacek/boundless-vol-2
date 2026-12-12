@@ -10,17 +10,17 @@ See [FEATURE_CATALOG.md](FEATURE_CATALOG.md) for the complete source/feature mat
   - Pulled `patches/upstream/bb2-ost-patch`, relaxed `n >= 6222` in `build_ost_sdat()` for the 5 new tracks (`n=6227`), verified 0 conflicts and `ALL VERIFICATION CHECKS PASSED!` — packed NTR dropped from `501.84 MB` to **`484.37 MB`** (`19.63 MB` headroom!).
 - [x] **Isolate Nuzlocke Challenge into Optional Layer 2b Patch (`boundless-black2-nuzlocke.xdelta`)**
   - Stripped Collection r26's Nuzlocke ARM9 static/AL[4]/AL[6]/9-overlay hooks from Layer 1 Base, placed relocated Definitive moves inside Nuzlocke's freed `AL[6]` rodata hole (`0x02235080..0x02235F20`), reclaimed `+4 KB` Main RAM (`ArenaLo 0x0223A800 -> 0x02239900`, `Heap1 0x19CE00 -> 0x19DE00`, 9 autoloads), and emitted round-trip-verified `output/boundless-black2-nuzlocke.xdelta` (`9.7 KB`).
-- [ ] **Add 3D Battle Background Toggle**
-  - Add a persisted ON/OFF toggle gating `Hook_3DBG_SaveBtlFieldStatus` / `Hook_3DBG_SetTrainerLocal` in `src/payload.c`.
+- [x] **Add 3D Battle Background Toggle**
+  - Repurposed Collection's Options row 15 (`bit 11`, save-persisted, default `ON`) to **`3D BACKDROPS`** (`OPT_STR_3D_TITLE` / `OPT_STR_3D_DESC` in `src/payload.c`), gating `c_hook_save_btl_field_status` and `c_hook_set_trainer_local` so `OFF` cleanly falls back to classic 2D BB2 battle backgrounds.
 - [ ] **Add Portable PC to the Select Menu**
   - Integrate Portable PC access into the Select / Y-button quick menu (modeled on Kalaay's `PMC.rpm`, with zero Pokémon Center NPC changes).
-- [ ] **Difficulty-Driven Level Caps (Edge EXP) & Options Menu Cleanup**
-  - Update level-cap handling to use **Edge EXP** (stop at 1 EXP shy of the cap instead of losing EXP).
-  - Wire difficulty modes cleanly:
-    - **Easy Mode:** disables level caps; normal Shift/Set option available.
-    - **Normal Mode:** Edge EXP level caps enabled; Shift/Set option available.
-    - **Challenge Mode:** Edge EXP level caps enabled, **forces Set battle style**, and **hides the Set/Shift row** from Options.
-  - **All modes:** remove the **Level Cap** row from the Options menu.
+- [x] **Difficulty-Driven Level Caps (Edge EXP) & Options Menu Cleanup**
+  - Hooked `AL[4] @ 0x022148A0` & `0x02214904` for **Edge EXP** (`GetExpForLevel(species, form, cap + 1) - 1`) and `AL[6] @ 0x0223309C` & `0x022330B4` (decoupling DexNav & level caps from Options bit 11).
+  - Wired difficulty modes via `KeySystem_GetDifficulty` (`0x020104A5` / `0x02010529`):
+    - **Easy Mode (`0`):** disables level caps everywhere; Shift/Set option available.
+    - **Normal Mode (`1`):** Edge EXP level caps enabled; Shift/Set option available.
+    - **Challenge Mode (`2`):** Edge EXP level caps enabled, **forces Set battle style** (`OV 167 @ 0x02199AD0` / `0x0219BDCE`), and **hides the Battle Style (Shift/Set) row** seamlessly in `OV 140` Options (collapsing 17→16 rows, 36→34 buttons, 53→50 windows, max scroll `0xE8`).
+  - **All modes:** removed the **Level Cap** row from the Options menu (replaced by `3D BACKDROPS`).
 - [ ] **Verify & Ship Layer 1 Base + Layer 2b Nuzlocke**
   - Round-trip verify Base Enhanced `.xdelta` and Optional Nuzlocke `.xdelta` via `verify_rom.py` + melonDS boot/battle tests.
 
