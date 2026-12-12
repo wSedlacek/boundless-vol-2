@@ -211,7 +211,10 @@ def get_personal_entry_idx(n016: ndspy.narc.NARC, species_id: int, form: int = 0
     base = bytes(n016.files[species_id])
     form_base = struct.unpack_from('<H', base, 28)[0]
     form_cnt  = base[32]
-    if form < form_cnt and form_base > 0 and (form_base + form - 1) < len(n016.files):
+    if form_base == 0:
+        # Cosmetic forms (Sawsbuck, Deerling, Shellos, Gastrodon, Unown, Vivillon, etc.) share base personal stats
+        return species_id
+    if form < form_cnt and (form_base + form - 1) < len(n016.files):
         return form_base + form - 1
     raise ValueError(f'Invalid form {form} for species {species_id} (form_cnt={form_cnt}, form_base={form_base})')
 
