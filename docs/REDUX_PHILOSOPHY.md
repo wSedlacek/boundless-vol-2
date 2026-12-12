@@ -1,0 +1,172 @@
+# Boundless Black 2 Redux — Evidence-Backed Design Philosophy
+
+> This document synthesizes empirical data from **`research/romhack_analysis.sqlite`** (**21 ROM hacks across Gens 1–8**: `15,576` trainers, `3,213` milestones, `47,204` trainer Pokémon, `19,439` encounter records, `301,472` full movepool rows across level-up/evo/TM/HM/tutor/egg, `2,299` evolution edges, `719` TM/HM/Tutor availability & investment records, `8,411` species diffs, `6,000` move diffs, and `32` creator design-intent notes) into concrete, enforceable design rules for our **Layer 2a Boundless Black 2 Redux**.
+>
+> Companion evidence handbooks:
+> - **[TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md)** — Verbatim synergy engines, character arcs, Gym Trainer foreshadowing, Johto audit, Wild BST ceilings, and `CascadeWhiteAI.md` mechanics.
+> - **[DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md)** — Quantitative dissection of what makes battles difficult across Legacy, Drayano, Cascade, Radical Red (Normal vs. Hardcore), Run & Bun, and Emerald Kaizo, plus our Easy/Normal/Challenge knobs.
+
+---
+
+## 1. Comparative Creator Schools (What the Data Shows)
+
+We grouped the 20 ingested hacks into four creator schools and measured how they actually build milestone bosses and rebalance Pokémon (`research/deep_analysis.py`):
+
+| Creator School | Studied Hacks | Milestones | Lead Utility % | Lead Item % | Ace Setup % | Ace Item % | Ace Lv vs Avg | Species Avg / Med BST Lift | Retype % | Ability Change % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Legacy Team** | Yellow, Crystal, Emerald, **X&Y Legacy** | 555 | `33.9%` | `34.4%` | `13.9%` | `50.1%` | `+0.64` | `+23.3 / +15` | `0.0%` | `50.5%` |
+| **Drayano** | FRO, SGSS, BB1, BB2 Redux, RenPlat, RRSS | 712 | `34.4%` | `52.8%` | `18.5%` | `62.5%` | `+0.93` | `+21.1 / +10` | `54.4%` | *(varies)* |
+| **Buffel Saft** | Eternal X/WY, Photonic Sun/PM, Inclement Em | 228 | `40.8%` | `81.1%` | `16.2%` | `81.1%` | `+0.11` | `+17.6 / +15` | `59.6%` | *(varies)* |
+| **Tactical / Modern** | Cascade W2, Sterling Silver, Radical Red, LumiPlat, VW+ | 645 | `51.2%` | `81.2%` | `24.3%` | `83.3%` | `+0.46` | `+38.9 / +30` | `37.2%` | `38.6%` |
+
+### Core Synthesis for Boundless Black 2 Redux
+We deliberately combine the strongest proven techniques from each school rather than blindly copying any single one:
+- **From Legacy Team (especially X&Y, Crystal, Emerald Legacy):** Disciplined team-size scaling (`3 → 5 → 6` mons), **clean route pacing**, **cohesive single-mechanic Gym identities**, **explicit town trades/gifts as counterplay anchors**, **pre-evolution buffs for late-evolving lines**, and **rebalancing the curve so Global EXP Share works intentionally**.
+- **From Drayano (Renegade Platinum, BB2 Redux, SGSS, RRSS):** **Ace spotlight (`+1` level above team average)**, **signature Gym TM woven into the boss's identity** (e.g. Cheren Work Up, Korrina Power-Up Punch), **anti-weakness type-resist berries**, and **thoughtful, modest underdog lifts** so weak lines feel rewarding.
+- **From Buffel Saft & Cascade White 2 (Eternal X, Inclement Emerald, Cascade W2):** **Dedicated utility/field leads**, **real coverage moves that punish mono-type sweeping**, **transparent tactical depth paired with Battle Scan**, and **smart Cascade White AI** that rewards defensive pivoting over glass-cannon spam.
+- **From Run & Bun / Dekzeh & Unbound / Skeli:** **Curated encounter economy over Dex bloat** (every route slot earns its keep) and **mechanically distinct boss puzzles** with multiple discoverable answers.
+
+---
+
+## 2. Backward-From-Milestones Curriculum (The 5-Step Loop)
+
+Every split in Unova and Johto is engineered in strict backward order:
+
+1. **Define the Milestone Exam First:** Every Gym Leader, Rival, Evil Team Admin/Boss, Elite Four, Champion, and Johto/Mt. Silver boss owns one crisp mechanical identity (e.g., Weather + Screens, Baton Pass / Setup Chain, Trick Room, Terrain + Pivot, Hazard + Status/Hex, Priority/Unburden, Double-Battle Synergy) plus a memorable signature Ace.
+2. **Work Backward to Leading Trainers (Signposting & Teaching):** Preceding route/gym trainers introduce the upcoming milestone's mechanic in miniature (e.g., a 2-mon gym trainer running a mini Baton Pass or Weather pair before the Leader runs the full strategy), with battle dialogue tuned where helpful so early lessons feed directly into the next milestone.
+3. **Place Multiple Intended Solutions Along the Route:** Every milestone must have **at least 3 distinct viable counterplay paths** seeded across the split's wild encounters, DexNav/grottos, town trades, gifts, and TMs (e.g., X&Y Legacy placing a `Bergmite` trade in Santalune before Viola and `Rotom` in Snowbelle before Wulfric; seeding `Roar`/`Whirlwind`/`Haze`/`Clear Smog`/`Taunt`/`Unaware` ahead of a setup/Baton Pass boss).
+   - **Discovery gradient:** Splits 1–2 signpost solutions clearly; Splits 3–5 expect active reading of trainer cues + Battle Scan; Splits 6–8 and Johto expect full mastery of pivoting, items, and counter-building.
+4. **Keep Route Trainers Lean & Self-Consistent:**
+   - **Empirical rule:** Regular trainers average **2.2–2.9 mons** with **≤15% held items** (matching BB2 Redux `13.6%`, RenPlat `8.6%`, Sterling Silver `7.8%`, Legacy `5–7%` — explicitly rejecting Emerald Kaizo's `75.8%` route-item exhaustion).
+   - Every regular trainer's team reflects their trainer class and local ecology, with zero random OHKO/evasion cheese.
+5. **Thematic, Curated Wild Encounters Within Split Power Bounds:**
+   - Preserve Boundless Black 2's thematic Gen 1–9 ecology while reducing route bloat from BB2's current **21.05 species/location** toward a disciplined **10–15 curated species/location** across methods (grass, dark grass, water, fishing, DexNav, grottos), ensuring no early-route pseudo-legendary/stat-stick inflation while every split supplies real type & utility breadth.
+
+---
+
+## 3. Concrete Team-Building Techniques (Proven Across 3,166 Milestones)
+
+### Slot Architecture Template (Milestone Bosses)
+Derived directly from X&Y Legacy, Drayano, Buffel Saft, and Cascade White 2:
+- **Slot 1 — The Setter / Tone-Setter Lead (`~40–50%` utility leads):** Establishes the fight's lesson on Turn 1. Proven patterns:
+  - *Field/Screen setter:* `Carbink @ Smooth Rock` (Sandstorm + Reflect + Rock Tomb), `Gigalith @ Smooth Rock`, `Aromatisse` (Aroma Veil blocks Taunt + Trick Room), `Abomasnow` (Snow Warning).
+  - *Momentum / Disruptor:* `Mienfoo` (Fake Out + Knock Off + Power-Up Punch + Baton Pass), `Jumpluff @ Occa Berry` (Sleep Powder + Leech Seed + U-turn), `Dedenne @ Sitrus Berry` (Nuzzle + Electric Terrain).
+- **Middle Slots — Type-Hole Pluggers & Synergy Enablers:** Cover the gym's primary weaknesses through dual typings, immunity abilities (`Levitate`, `Dry Skin`, `Thick Fat`, `Water Absorb`, `Sap Sipper`, `Storm Drain`, `Flash Fire`), or **Type-Resist Berries** (`Occa`, `Rindo`, `Shuca`, `Yache`, `Chople`, `Colbur`, `Kebia`).
+  - *Example (X&Y Legacy Clemont):* `Rotom` (Levitate + Blizzard) + `Heliolisk` (Dry Skin + Surf) both punish mindless Ground-type sweeps without breaking the Electric theme.
+- **Final Slot — The Signature Ace (`+1` level over team avg, `Sitrus Berry` / `Life Orb` / `Mega Stone` / `White Herb` / `Focus Sash`):** Rewards the team's setup or demands an explicit answer (e.g. `Hawlucha @ Sitrus Berry` Unburden + Acrobatics, `Azumarill @ White Herb` Superpower, `Mega Mawile` under Trick Room, `Avalugg @ Custap Berry` Sturdy).
+- **Battle Format Variety:** Use **Double Battles** selectively (`~10–20%` of milestones, like Cascade W2 `8.2%` and Emerald Legacy `35.9%`) where partner synergies (`Friend Guard` + `Tailwind`, `Fake Out` + `Trick Room`, `Surf` + `Water Absorb`/`Dry Skin`) shine.
+
+### Approved Held-Item Escalation Curve & Ban List
+Backed by frequency counts across 9 difficulty hacks (`research/analyze.py`):
+- **Early Splits (Badges 1–2):** `Oran Berry`, `Berry Juice`, `Muscle Band` / `Wise Glasses`, occasional `Smooth Rock` / `Occa`–`Chople` resist berry on the lead/ace.
+- **Mid Splits (Badges 3–5):** `Sitrus Berry` (234 uses), `Lum Berry` (367), `Expert Belt` (60), `White Herb` (97), `Air Balloon` (52), `Eviolite`, Type-Resist Berries, and early `Mega Stones`.
+- **Late Splits & Johto (Badges 6–16):** `Leftovers` (427), `Life Orb` (392), `Focus Sash` (304), `Assault Vest` (75), `Choice Band/Scarf/Specs` (114+), `Custap Berry`, `Weakness Policy`, full `Mega Stones`.
+- **Explicitly Banned Items (Anti-Patterns):** `Bright Powder` (65 legacy uses), `Lax Incense`, `Quick Claw` (50), `King's Rock` flinch cheese, and OHKO moves (`Sheer Cold`/`Fissure`/`Horn Drill`/`Guillotine`) — difficulty must come from strategy, never RNG robbery.
+
+---
+
+## 4. Evidence-Backed Balance Rules (Moves, Abilities & Species Across Gens 1–9)
+
+### Move Buff Rules (Consensus Across 6–9 Independent Hacks)
+Our BB2 + Definitive Moves base already includes official Gen 7–9 buffs (`Leech Life` 80, `Knock Off` 65, `Rock Tomb` 60, `Pin Missile` 25) plus 142 modern moves. Our Redux move layer targets only proven dead slots:
+1. **Dead HM / early utility moves:** `Cut` (50→60 BP Grass or Steel, 100% acc), `Rock Smash` (40→60 BP Fighting, 50% Def drop), `Strength` (80→85 BP or Rock coverage), `Fly` (90→100 BP, 95–100% acc).
+2. **Starved physical/mid-game STAB gaps:** `Shadow Punch` (60→80 BP), `Poison Tail` / `Poison Fang` (50→65–75 BP), `Astonish` (30→50 BP), `Disarming Voice` (40→60 BP), `Parabolic Charge` (50→65 BP), `Mystical Fire` (65→80 BP), `Arm Thrust` (15→25 BP/hit).
+3. **Accuracy QoL (no 75–85% frustration on staple bread-and-butter STAB):** Bring unreliable core moves (like `Rock Slide`/`Air Slash`/`Zen Headbutt`/early fangs) into clean 90–100% bands while keeping high-risk nukes (`Focus Blast`, `Hydro Pump`, `Fire Blast`, `Hurricane`) appropriately risky.
+
+### Species & Ability Balance Rules (Consistent Across All 1,025 Mons)
+1. **Underdog Floor (9-Hack Consensus):** Target **final evolutions under ~465 BST** (e.g., Gen 1–5 staples `Illumise`, `Volbeat`, `Luvdisc`, `Spinda`, `Sableye`, `Mawile`, `Delcatty`, `Ariados`, `Ledian`, `Beedrill`, `Sunflora`, `Glalie`, `Banette`, `Parasect`, `Tropius`, `Magcargo`, `Watchog`, `Liepard`, `Unfezant`, **AND consistently apply the same threshold to Gen 6–9 underperformers** like `Spidops`, `Oinkologne`, `Squawkabilly`, `Gumshoos`, `Dedenne`, `Greedent`, `Boltund`, `Thievul`, `Eldegoss`, `Wugtrio`, `Oricorio`, `Pyukumuku`).
+2. **Prefer Identity Abilities & Surgical BST Lifts (+15 to +60 BST) Over Reckless Retyping:**
+   - Follow **X&Y Legacy's** principle first: fix weak lines with high-impact **abilities** (`Avalugg -> Filter/Sturdy`, `Gogoat -> Reckless`, `Wigglytuff -> Competitive`, `Flygon -> Tinted Lens`) and clean stat redistribution (`+15` to `+50` BST).
+   - Reserve **retyping** only for high-consensus, thematically obvious upgrades (e.g., `Illumise` Bug/Fairy, `Volbeat` Bug/Electric, `Sunflora` Grass/Fire, `Glalie` Ice/Rock, `Luvdisc` Water/Fairy) — never arbitrary type soup.
+3. **Fix Late-Evolving Pre-Evolutions (X&Y Legacy Lesson):** Unova has the worst late-evolution levels in Pokémon (`Larvesta` Lv 59, `Deino` Lv 50, `Pawniard` Lv 52, `Rufflet`/`Vullaby` Lv 54, `Mienfoo` Lv 50, `Golett` Lv 43, plus `Noibat` Lv 48, `Dreepy` Lv 50). Either **lower unreasonable mid-evo levels** OR **lift the pre-evo's stats by `+40 to +75 BST`** (just as X&Y Legacy did for `Noibat`, `Golett`, `Vibrava`, `Slugma`, `Snorunt`) so they are usable in the split where you catch them!
+4. **Cascade White Ability/Move Parity:** Audit Cascade White's `A4_AbilityChanges.cpp` / `A5_MoveChanges.cpp` / `A8_ImportedAbilities.cpp` to backport any genuinely missing Gen 6–9 ability mechanics into `src/`, keeping `a/1/6/9` Battle AI remaps synchronized.
+
+---
+
+## 5. Full Movepools, TM Economy & Player Investment Rules (`research/analyze_movepools.py`)
+
+A counterplay tool does not exist for a milestone unless a player can **actually obtain it at or before that split at reasonable investment**. Analyzing `301,472` movepool entries and `719` TM/HM/Tutor availability records across the Legacy games, Cascade White 2, Radical Red, and Boundless Black 2 reveals four concrete rules:
+
+### 5.1 Investment Tier Standard (T1–T5)
+Every TM, HM, and Move Tutor in our Redux is graded by player friction (`tm_availability.investment_tier`):
+- **Tier 1 (Free / Main-path):** Story gifts, Gym rewards, main-route pickups. *Target: 35–45% of story TMs (matching X&Y Legacy's 42%).*
+- **Tier 2 (Light detour / Affordable Mart `≤$10,000`):** Optional town NPCs, side dungeon pickups, affordable regional PokéMarts. *Target: 35–40% of story TMs.*
+- **Tier 3 (Moderate investment):** Expensive Dept Store nukes (`$30k–$70k`), Surf/Strength backtracks, or modest shard tutors (`2–4` shards).
+- **Tier 4 (High grind — minimize!):** PWT / Battle Subway BP shops (`6–48 BP`), Game Corner coin grinds, `8–12` Shard tutors, daily RNG lotteries. **Never lock a milestone's intended counterplay tool in Tier 4!**
+- **Tier 5 (Postgame / Johto):** Reserved for endgame luxuries, Johto progression rewards, and post-Champion power spikes — never basic mid-game utility.
+
+### 5.2 Concrete BB2 TM & Tutor Economy Fixes Required for Redux
+Our SQLite audit (`research/analyze_movepools.py`) exposed four severe vanilla-BW2 economy bottlenecks currently inherited by Boundless Black 2:
+1. **Unblock Core Counterplay TMs Trapped in Split 8 or BP Grind:**
+   - Currently in BB2: `TM05 Roar` and `TM12 Taunt` do not appear until **Split 8 (Route 23)** (`0` easy TM phazers across Splits 0–4!), while `TM17 Protect` (6 BP), `TM31 Brick Break` (12 BP), `TM89 U-turn` (18 BP), `TM75 Swords Dance` (18 BP), and `TM10 Hidden Power` (18 BP) are trapped in **Tier 4 PWT BP grind**.
+   - **Redux Rule (following X&Y Legacy & Yellow/Crystal Legacy):** Seed early/mid tactical counterplay TMs directly into the split *before* the milestone that tests them (`Protect`, `Taunt`, `Roar`, `U-turn`, `Brick Break`, `Reflect`/`Light Screen`, `Will-O-Wisp`, `Thunder Wave`) as **Tier 1–2** field pickups, NPC gifts, or `$5k–$10k` regional Marts — eliminating repetitive BP farming for core strategy moves.
+2. **Re-Price Color Shard Tutors & Keep High-Value Coverage Accessible:**
+   - Vanilla BW2 charges **8–10 Shards** at Driftveil / Lentimas / Humilau for `Ice/Fire/ThunderPunch`, `Earth Power`, `Knock Off`, `Drain Punch`, `Giga Drain`, `Roost`, `Tailwind`, and `Heal Bell` (Tier 4 dust-cloud grind).
+   - **Redux Rule:** Cut Move Tutor shard costs to **1–4 Shards** (or affordable Pokédollars / guaranteed route shard pickups) so tutors function as genuine mid-game team-building tools rather than tedious grinds.
+3. **Solve the Postgame Day Care / Egg Move Deadlock:**
+   - Boundless Black 2 Definitive already expanded Egg Moves to `8,178` rows (`62%` new), including dozens of early-split counterplay tools (`Encore`, `Yawn`, `Haze`, `Clear Smog`, `Roar`, `Wish`, `Rapid Spin`). **However, Route 3 Day Care is inaccessible until after the Champion in BW2!**
+   - **Redux Rule:** Either surface high-impact Egg Moves into species' **Level-Up / Move Tutor** pools during the main story, or add an accessible **early-game Egg Move Reminder / Mirror Herb NPC** (as Radical Red & Gen 9 do) so egg-move pools actually count toward Splits 1–8 counterplay.
+4. **Preserve Cascade White's Lesson Without Anti-Fun Removals:**
+   - Cascade White 2 replaced 48 of 95 TMs to eliminate filler (`Double Team`, `Attract`, `Round`, `Telekinesis`) and add real attacks (`Dazzling Gleam`, `Mystical Fire`, `Scorching Sands`, `Play Rough`, `Aura Sphere`, `Knock Off`, `Drain Punch`). In Boundless Black 2 we **already have TM96–TM125 + 124 unused TML1 slots**, so we can keep fair utility TMs (`Protect`, `Roar`, `Taunt`, `Trick Room`, `U-turn`) *and* make key modern/Johto TMs (`Stealth Rock`, `Drain Punch`, `Giga Drain`, `Roost`, `Dark Pulse`, `Dragon Pulse`, `Earthquake`, `Stone Edge`, `Sludge Bomb`, `Flash Cannon`) cleanly earnable during the Unova/Johto progression curve rather than dumping 37 TMs into Postgame!
+
+### 5.3 Split Counterplay Verification Gate (Automated SQLite Check)
+Before finalizing any milestone split `S` in Unova or Johto, we run a query against `encounters` ⋈ `pokemon_evolutions` (≤ split cap) ⋈ `pokemon_learnsets` (Level-Up ≤ cap ∪ TMs/Tutors at `split <= S, tier <= 2`) to verify:
+- Every milestone gimmick has **≥3 distinct species lines** reachable at `tier <= 2` that counter it via **Level-Up or low-investment TM/Tutor** (not locked behind Tier 4 grind or Postgame Day Care).
+
+---
+
+## 6. Difficulty Mode Scaling (Easy / Normal / Challenge)
+
+Informed directly by **Radical Red 4.1**, **BB2 Redux 1.4**, and **Pokémon Unbound**:
+
+| Mode | Level Caps | Battle Style | Options Menu | Team & Item Tuning |
+|---|---|---|---|---|
+| **Easy** | **Disabled** | Player choice (Shift / Set) | No Level Cap row | Smaller milestone teams (`-1` mon), simpler held items (berries/basic items), lower enemy IVs, forgiving level curve |
+| **Normal** | **Enabled (Edge EXP)** | Player choice (Shift / Set) | No Level Cap row | Intended Legacy/Drayano core experience: `3→5→6` progression, full thematic leads & aces, selective tactical items, fair counterplay |
+| **Challenge** | **Enabled (Edge EXP)** | **Forced Set** | No Level Cap row; **Set/Shift row hidden** | Full tactical exam: extra synergy slot (`+1` mon on early/mid gyms), full competitive held items (`Leftovers`/`Sash`/`Life Orb`/`Resist Berries`), higher IVs, full Cascade AI + Battle Scan transparency |
+
+---
+
+## 7. Johto Post-Game Curve (Crystal Legacy, SGSS & Sterling Silver Lesson)
+Boundless Black 2 includes Johto as a full second region. Empirical audit (`research/johto_routes_ecology_study.py`) caught an existing **8–10 level inversion** in current BB2 Johto (`Bugsy 88–89` & `Whitney 89–92` > `Morty 82–84`, `Chuck 80–82`, `Jasmine 81–83`):
+- **Strict ascending Johto curve:** Smooth all 8 Johto Gyms through the Johto E4 and Mt. Silver Red (`76 → 79 → 82 → 85 → 87 → 89 → 91 → 93 → E4 95–99 → Red 100`) with zero mid-Johto dip.
+- **No encounter stagnation:** Distribute late-blooming Gen 6–9 lines, Megas/G-Max forms, and regional variants across Johto's routes so Johto feels like a fresh second sandbox with new synergies rather than a victory lap.
+
+---
+
+## 8. The Enforceable Redux Doctrine (12 Non-Negotiable Laws)
+
+Every change compiled into **Layer 2a Boundless Black 2 Redux** must pass these 12 auditable laws:
+
+1. **Backward-From-Milestones First:** Define the Milestone Exam (gimmick, story identity, signature Ace) *before* placing preceding Gym/route trainers, wild encounters, or TMs.
+2. **Teach → Equip → Test:** Every milestone mechanic is previewed in miniature by preceding Gym/route trainers (with dialogue aligned where helpful) and has **≥3 distinct viable counterplay lines** reachable at `investment_tier <= 2` before the fight.
+3. **Symmetrical Chess, Never Asymmetric Bans or RNG Robbery:** Both player and AI obey the same rules (no Hardcore player-only bans on `Protect`/weather/setup; no `Bright Powder`, `Quick Claw`, `King's Rock` flinch cheese, `Double Team`, OHKO moves, or input-reading AI).
+4. **Survival & Coverage Over Stat Inflation:** Difficulty comes from survival/denial items (`Focus Sash`, `Type-Resist Berries`, `Lum`/`Sitrus`, `Eviolite`, `Leftovers`, `Air Balloon`, `Custap+Sturdy`), `2.8–3.2` attacking types/mon, pivots/hazards/priority, and in-team anti-cheese (`Defiant`, `Unaware`, `Clear Smog`, `Knock Off`) — never Box Legendaries dropped onto mid-game Gym Leaders.
+5. **Elevate Canonical Signature Aces — Never Displace Them:** Preserve Unova & Johto's iconic aces (`Herdier`, `Whirlipede`, `Leavanny`, `Zebstrika`, `Excadrill`, `Swanna`, `Haxorus`, `Jellicent`, `Hydreigon`, `Miltank`, `Steelix`, `Kingdra`) with a `+1` level & `+15–30` BST spotlight, one fair anti-counter twist, and last-slot climax alignment with BW2's final-Pokémon music.
+6. **Symmetric Mega & G-Max-as-Mega Escalation:** Keep G-Max forms as balanced `+100 BST` Mega Evolutions (never 2×-HP Dynamax), remove BP locks on Mega Stones, start Normal-mode symmetric Megas at Badge 4 (`Elesa`, after earning the Mega Ring from Burgh), and cap Challenge Burgh at a ~495 BST Mega (`G-Max Butterfree`/`Mega Beedrill`) rather than `600 BST Mega Scizor` at Lv 27.
+7. **Design FOR Our Actual Enemy AI (`CascadeWhiteAI.md`):** Build Singles (`Baton Pass` sponsoring, `Unaware`-aware setup, reserve-aware `Volt Switch`/`U-turn`, `Power Herb` +6 KO, `Pursuit` +7, Turn-1 `Fake Out`/`First Impression`) and Doubles (`Discharge`/`Surf`/`Lava Plume` + ally immunities, ally `Weakness Policy`/`Justified`, `Gastro Acid`/`Skill Swap`/`Entrainment` ally support) around what `a/1/6/9` genuinely plays cleanly.
+8. **Respect Wild BST Envelopes & Cut Route Bloat:** Keep wild routes at `10–15` curated species/location and enforce strict split BST ceilings (`≤410` Split 0, `≤425` Split 1, `≤460` Split 2, `≤490` Split 3, `≤505` Split 4, `≤520` Split 5, `≤540` Split 6, `≤555` Split 7) — plugging BB2's current leaks (`Miltank 490` Split 0, `Excadrill 508`/`Mimikyu`/`Indeedee` Split 2, `Goodra 600` Split 6, `Metagross 600` Split 7).
+9. **Fair TM, Tutor & Egg-Move Economy:** Keep `70%+` of story TMs in **Tier 1–2** (Free or `≤$10k` Mart); move `Protect`, `Roar`, `Taunt`, `U-turn`, `Brick Break`, and key coverage out of PWT BP grind / Split 8 / Postgame; lower Color Shard Tutor costs from `8–10` down to `1–4`; and solve BW2's postgame Route 3 Day Care deadlock so Egg Moves actually count during the main story.
+10. **Uniform Gen 1–9 Species/Move/Ability Balance:** Apply the `<465 BST` underdog floor, ability-first identity upgrades (minimal consensus-only retypes), and late-evolving pre-evo lifts (`Larvesta`, `Deino`, `Pawniard`, `Rufflet`, `Vullaby`, `Mienfoo`, `Golett`, `Noibat`, `Dreepy`, `Skrelp`) consistently across all 1,025 Pokémon.
+11. **Lean, In-Character Route Trainers:** Normal routes stay brisk (`2.2–2.8` mons, `≤15%` items); Challenge routes raise tactical density (`2.8–3.5` mons, `25–35%` thematic items); every trainer class (`Scientist`, `Doctor`, `Musician`, `Harlequin`, `Hiker`, `Roughneck`) expresses its identity through micro-themes.
+12. **Clean Three-Layer Modularity & Mode Discipline:** Layer 1 Base holds engine/QoL/visual/audio/Definitive moves (zero EV/IV editor, zero Pokémon Center NPCs, zero overworld catching, zero Level Cap row in Options); Layer 2a Redux stacks cleanly on Base; Layer 2b Nuzlocke stays isolated to preserve Base RAM/ROM headroom.
+
+---
+
+## 9. Research Corpus & Reproducibility Index
+
+All findings in this doctrine are backed by reproducible scripts in `research/` (rebuilding `research/romhack_analysis.sqlite` from scratch; see [research/README.md](../research/README.md)):
+
+| Document / Script | Scope & Evidence |
+|---|---|
+| [TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md) | 8 verbatim synergy engines, character arcs, Gym Trainer foreshadowing, Unova Split 0–8 blueprint, Johto curve audit, route class fingerprints, wild BST ceilings, `CascadeWhiteAI.md` mechanics, and Signature Pokémon rules |
+| [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) | Quantitative difficulty dissection (`Legacy` → `Drayano` → `Cascade` → `Radical Red Normal/Hardcore` → `Run & Bun` → `Emerald Kaizo`), Fair vs. Unfair matrix, Easy/Normal/Challenge knobs, and Mega/G-Max/Regional pacing |
+| [FEATURE_CATALOG.md](FEATURE_CATALOG.md) | 3-layer patch architecture, complete feature/source matrix, hard user exclusions, and RAM/ROM budgets |
+| [TODO.md](TODO.md) | Phased execution tracker (Phases 1–4) |
+| `research/analyze.py` & `research/deep_analysis.py` | Cross-hack school comparisons, held-item rankings, BST/retype/ability consensus |
+| `research/analyze_movepools.py` | Full movepool (301k rows), TM/Tutor investment tiers (719 rows), Split 0–4 counterplay SQL audit, late-evolving lines |
+| `research/synergy_and_story_study.py` | Synergy prevalence across 3,213 milestones, character-arc progressions, Gym Trainer foreshadowing |
+| `research/johto_routes_ecology_study.py` | Johto level curve audit, route class micro-themes, Unova/Kalos/Kanto wild BST envelopes |
+| `research/analyze_difficulty.py` | Route tax, survival vs. offensive item rates, coverage index, Radical Red Normal vs. Hardcore diff, Run & Bun anatomy |
+| `research/analyze_forms_and_megas.py` & `research/analyze_aces.py` | Mega/G-Max/Z-Move/Regional form pacing & Signature Pokémon spotlight metrics |
+

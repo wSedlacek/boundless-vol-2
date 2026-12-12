@@ -1,0 +1,100 @@
+# Feature & Upstream Source Catalog
+
+This catalog documents every feature, upstream source, patch layer, explicit exclusion, and research reference for **Boundless Black 2 Enhanced**.
+
+---
+
+## 1. Three-Layer Modular Patch Architecture
+
+All distributable output patches are structured into **three cleanly isolated layers** so players can choose their exact experience and the base ROM preserves maximum ARM9 / Main RAM headroom:
+
+```text
+Clean Pokémon Black 2 (USA, Europe)
+  └── Boundless Black 2 v1.0.10 (base hack)
+        └── [Layer 1] Base Enhanced Patch  (all core engine, QoL, OST, moves & visual features)
+              ├── [Layer 2a — Optional] Redux Patch     (curated balance, encounters, trainers & difficulty modes)
+              └── [Layer 2b — Optional] Nuzlocke Patch  (isolated Nuzlocke Challenge mode to save Base RAM/ROM space)
+```
+
+| Layer | Patch Target | Purpose | Status |
+|---|---|---|---|
+| **Layer 1: Base Enhanced** | Clean BB2 `v1.0.10` | All rock-solid engine, QoL, visual, audio, AI, and move-engine features without altering vanilla progression balance or burning RAM on Nuzlocke | Active (`tools/build_patch.py`) — Nuzlocke isolation + new QoL queued |
+| **Layer 2a: Optional Redux** | Layer 1 Base | Complete data-driven overhaul of moves, abilities, species, encounter tables, and trainer teams across Unova & Johto (Gens 1–9), tuned for Easy / Normal / Challenge modes | Planned (after SQLite research & philosophy) |
+| **Layer 2b: Optional Nuzlocke** | Layer 1 Base (or Base + Redux) | Isolated Nuzlocke Challenge ruleset (from Collection r26's 37 `nuzlocke-*` hooks), kept out of Base to reclaim `AL[6]` Main RAM | Planned |
+
+---
+
+## 2. Layer 1 — Base Feature & Source Matrix
+
+### Currently Integrated
+| Feature Suite | Upstream Source | Tracking | What We Take | What We Exclude |
+|---|---|---|---|---|
+| **Boundless Black 2 Base (`v1.0.10`)** | [`magickappy/boundless-black-2`](https://github.com/magickappy/boundless-black-2) ([download](https://magickappy.github.io/boundless-black-2/download/)) | Vendored `.xdelta` + automated GitHub HEAD/blob check (`update_patches.py`) | Full Gens 1–9 Pokédex + Megas, Johto second region, DexNav, Following Pokémon, Global EXP Share, Fairy type, modern mechanics | — |
+| **Boundless Extra Collection (`r26`)** | [`mymicrowaveisdry-web/boundless-black2-patch-collection`](https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection) | Git submodule (`patches/upstream/bb2-patch-collection`) | Instant text/HP/EXP bars, 2x/3x/5x battle speed, Shiny Sparkle, DexNav Touch/ORAS/Cap/Hunt, Battle Info (type icons, effectiveness, catch odds), HM Move Relearner, Shiny Escape | `modern-moves` Showdown stopgap (replaced by Definitive Moves); **Nuzlocke** (queued for Layer 2b isolation); **Options Level Cap row** (queued to be governed by Difficulty Mode) |
+| **Definitive Edition — Moves Only (`v1.0.10.6`)** | [`rep0mancer/boundless-black-2-graf-keks-definitive-edition`](https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition) | Git submodule (`patches/upstream/bb2-definitive-edition`) | 142 added moves + battle handlers (`OV 167`, `AL[4]`, `AL[5]`, relocated `AL[9]`), move animations (`a/0/6/5[844]`), 1,193 level-up learnsets, 729 egg-move lists, TM120–TM125 | 3D backdrops & Options toggle (`OV 140`/`OV 168`), in-game EV/IV editor (`OV 165`/`OV 287`), Pokémon Center Trainer Stylist (`OV 12`/`OV 36`/`a/1/2/6`), Overworld Catching |
+| **Complete OST Patch (`V24` → update pending)** | [`teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary`](https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary) | Git submodule (`patches/upstream/bb2-ost-patch`) | Compacted/deduplicated `swan_sound_data.sdat`, PWT music table (`a/2/4/7`), `AL[4]` tail, `OV 36` track selector | — |
+| **Battle Scan** | Cascade White 2 `0.1.82` + [`GabrielGroenendaal/CascadeWhite2CodeInjection`](https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection) | Vendored `.xdelta` + GitHub code-injection commit check | Hold L/R on Pokémon/Summary in battle to inspect enemy team (`src/payload.c`, `OV 167`, `OV 287`, `a/0/0/2[2]`) | Non-selected Cascade White hacks |
+| **3D Animated Battle Backgrounds** | Cascade White 2 `0.1.82` (`A1_Backgrounds.dll`) | Vendored `.xdelta` + `src/payload.c` + `src/zone_bg_table.h` | Unova 3D battle backgrounds through Clay split + `OV 166` Heap `0x52` expansion (`4 KB → 8 KB`) | Late Unova/Johto gracefully fall back to native BB2 backgrounds |
+| **Enemy Battle AI Overhaul** | Cascade White 2 `0.1.82` (`A2_AIChanges.cpp`) | Vendored `.xdelta` + `src/ai_overhaul.c` | Smarter damage calc, switch-in logic, Illusion tracking, 9 `OV 170` opcode hooks, remapped `a/1/6/9` scripts | Unmapped CW-custom moves/items/abilities cleanly nulled (`0xFFFF`) |
+| **Overworld Encounters (`v1.0.9` ported)** | Community `.bps` (`r/PkmnBoundlessBlack2`) | Vendored `.bps` + `patches/ow_encounters_al{6,7}.bin` | Bump-to-battle roaming wild Pokémon in tall grass, relocated into `AL[7]`/`AL[8]` and chained into Collection's wild-battle hook | Overworld catching (explicitly excluded) |
+
+### Queued Additions for Layer 1 (Base)
+| Feature | Source / Reference | Technical Design |
+|---|---|---|
+| **OST Patch Update** | `bb2-ost-patch` (`67b109ac` → `465daa8c`) | `make update-upstream`, verify 0 byte conflicts & NTR headroom (`<= 0x1F800000`) |
+| **3D Battle Background Toggle** | Custom hook in `src/payload.c` | Gate `Hook_3DBG_SaveBtlFieldStatus` / `Hook_3DBG_SetTrainerLocal` on a persisted toggle bit in Options |
+| **Portable PC in Select Menu** | Kalaay's `PMC.rpm` (`CascadeWhite2CodeInjection/0_KalaayPatches`) | Wire PC Box access into the Select / Y-button quick menu (no Pokémon Center NPCs) |
+| **Edge EXP Level Cap** | Kalaay's `03_EdgeEXP.dll` + Collection `level-cap-exp` | Stop EXP gain at `next_level_exp - 1` when at/approaching the active badge cap instead of zeroing EXP early |
+| **Difficulty-Driven Caps & Options Cleanup** | Custom ARM9/Options hooks (`OV 140` / Collection `options-panel` / battle style) | **Easy Mode:** disables level caps. **Normal Mode:** Edge EXP level caps enabled. **Challenge Mode:** Edge EXP level caps enabled, **forces Set mode**, and **hides the Set/Shift row** in Options. **All modes:** **removes the Level Cap row** from Options entirely |
+| **Isolate Nuzlocke to Layer 2b** | `bb2-patch-collection` (`only-*` patches vs `only-nuzlocke`) | Strip Collection's 37 `nuzlocke-*` hooks & code out of Base to free `AL[6]` Main RAM, and emit Nuzlocke as a stackable optional `.xdelta` |
+
+### Explicitly Excluded (Never Include)
+- **In-game EV/IV Editor** (Definitive Edition `OV 165` / `OV 287`)
+- **Pokémon Center NPC Additions / Trainer Stylist** (Definitive Edition `OV 12` / `OV 36` / `a/1/2/6`)
+- **Overworld Catching** (Definitive Edition `AL[8]` / `OV 36`)
+- **Options Menu Level Cap Toggle** (replaced by Difficulty Mode behavior)
+
+---
+
+## 3. Candidate BW2 Patches (Backlog for Evaluation)
+
+| Patch / Mod | Source | Summary | Notes |
+|---|---|---|---|
+| **60 FPS Unlock (Overworld/Menus)** | Classic B2W2 ARM9 patch | Halves 30 FPS VBlank wait outside battle | Must stay scoped to overworld/menus to avoid clashing with Collection 2x/3x/5x battle speed |
+| **No-Outlines (3D Visuals)** | Classic B2W2 graphics patch | Removes heavy black 3D outlines | Optional visual polish for upscaled melonDS |
+| **Hidden Grotto QoL** | B2W2 script/chance patch | Boosts or guarantees Hidden Grotto regeneration | Eliminates RNG wall for Hidden Abilities |
+| **Cascade White Field Effects** | `CascadeWhite2CodeInjection/A1_FieldEffects.cpp` | Gym/arena environmental battle rules | Optional flavor for Layer 2a Redux |
+| **Bag Auto-Sort / Button Script** | `01_ButtonScript.dll` / `ds-pokemon-hacking/PMC` | Utility field hotkeys & bag management | Low RAM footprint |
+| **Single-Screen Layout** | [`rob-nrv/1screen-convert`](https://github.com/rob-nrv/1screen-convert) | Post-processing converter for single-screen handhelds | External post-build tool |
+
+---
+
+## 4. ROM-Hack Research Sources (for SQLite Analysis & Layer 2a Redux)
+
+These hacks & documentation repositories form the isolated **SQLite ROM-Hack Analysis Database** (`research/romhack_analysis.sqlite`):
+
+### Sandbox Baseline (Our Target Game)
+| Dataset | Source | Scope |
+|---|---|---|
+| **Boundless Black 2 `v1.0.10` + Definitive Moves** | Local ROM (`roms/boundless_black2.nds` + `build/bb2_v10_definitive.nds`) | All 1,025 species (Gens 1–9), 920 moves (incl. 142 Definitive additions), abilities, Unova + Johto routes/encounters, and baseline trainers |
+
+### Legacy Series (Open-Source pret Decompilations)
+| Hack | Source Repo | Why Study It |
+|---|---|---|
+| **Pokémon Yellow Legacy** | [`cRz-Shadows/Pokemon_Yellow_Legacy`](https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy) | Masterclass in faithful-yet-curated early-game encounter variety, move curve fixes, and milestone gym pacing |
+| **Pokémon Crystal Legacy** | [`cRz-Shadows/Pokemon_Crystal_Legacy`](https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy) | Directly relevant to **Johto's level curve, encounter pacing, and post-game balance** (BB2 includes Johto!) |
+| **Pokémon Emerald Legacy** | [`cRz-Shadows/Pokemon_Emerald_Legacy`](https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy) | Polished double-battle gyms, route encounter diversity, and conservative move/species buff philosophy |
+
+### Premier Difficulty & Team-Built ROM Hacks
+| Hack | Primary Data Sources | Why Study It |
+|---|---|---|
+| **Cascade White 2** | Local `roms/cascade_white.nds` + [`GabrielGroenendaal/CascadeWhite2CodeInjection`](https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection) | Same engine (B2W2!), same Battle AI we ported; gold standard for curated synergistic teams, held items, and tactical boss encounters |
+| **Blaze Black 2 / Volt White 2 Redux** | Drayano & AphexCubed public documentation + showdown calc exports | Direct B2W2 encounter/trainer/balance benchmark across Easy / Normal / Challenge modes |
+| **Radical Red (4.1)** | [`JwowSquared/Radical-Red-Pokedex`](https://github.com/JwowSquared/Radical-Red-Pokedex) + official docs | Comprehensive Gen 1–9 species/ability/move buffing philosophy and boss team synergy |
+| **Inclement Emerald** | [`BuffelSaft/pokeemerald`](https://github.com/BuffelSaft/pokeemerald) | Full C source for systematic Gen 1–7 balance buffs, move/ability upgrades, and encounter progression |
+| **Emerald Imperium** | [`emeraldimperium/eidex`](https://github.com/emeraldimperium/eidex) + official docs | Modern Gen 1–9 difficulty-hack team building & learnset pacing |
+| **Pokémon Unbound** | [`Skeli789/Dynamic-Pokemon-Expansion`](https://github.com/Skeli789/Dynamic-Pokemon-Expansion) + official docs | Best-in-class multi-difficulty scaling (Vanilla / Difficult / Expert / Insane) and balanced encounter design |
+| **Elite Redux** | [`ForwardFeed/ER-nextdex`](https://github.com/ForwardFeed/ER-nextdex) | Extreme reference point for ability/move synergy mechanics (useful for studying what works vs what causes power creep) |
+| **Run & Bun** | Public docs & calc exports | Peak tactical Nuzlocke/Challenge trainer composition, pivot/bait engineering, and encounter-box-vs-boss balance |
+| **Renegade Platinum** | Drayano public docs & calc exports | Benchmark for making weak lines viable via clean stat/type/ability adjustments and smooth early-to-late encounter curves |
+| **Vintage White** | Public docs & calc exports | Tightly tuned Gen 5 (BW1) encounter distribution and boss pacing |
