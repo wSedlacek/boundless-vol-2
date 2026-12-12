@@ -26,8 +26,8 @@ from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_DATA_DIR,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS,
     BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
-    write_move, patch_evolution_levels, encode_trainer, patch_encounter_file,
-    read_levelup_moves, build_tm_move_map,
+    write_move, patch_evolution_levels, encode_trainer, rescale_trainer_levels,
+    patch_encounter_file, read_levelup_moves, build_tm_move_map,
 )
 from research.ingest_nds_roms import ENC_SLOTS
 
@@ -53,6 +53,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n019 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
     n021 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n091 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/1')])
+    n092 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/2')])
     n127 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
     n282 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
 
@@ -186,7 +187,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             errors.append(f"[trainers] Out-of-range trainer id {tid}")
             continue
         try:
-            encode_trainer(bytes(n091.files[tid]), tr, lut, n016)
+            hdr, party = encode_trainer(bytes(n091.files[tid]), tr, lut, n016)
+            n091.files[tid] = hdr
+            n092.files[tid] = party
         except Exception as exc:
             errors.append(f"[trainers] {label}: {exc}")
             continue
@@ -247,7 +250,59 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 11 Johto Inversion] {bname} (Lv {lv}) < previous boss {prev_name} (Lv {prev_lv})")
             prev_name, prev_lv = bname, lv
 
+    # Apply trainer_polish.json Johto route curve bands in memory
+    polish_cfg = load_json('trainer_polish.json', {'level_bands': []})
+    rescaled_count = 0
+    for band in polish_cfg.get('level_bands', []):
+        tmin, tmax = int(band['min_level']), int(band['max_level'])
+        for tid in band.get('trainer_ids', []):
+            tid = int(tid)
+            if tid in seen_tids or tid >= len(n091.files) or len(n091.files[tid]) < 4 or n091.files[tid][3] == 0:
+                continue
+            n092.files[tid] = rescale_trainer_levels(bytes(n091.files[tid]), bytes(n092.files[tid]), tmin, tmax)
+            rescaled_count += 1
     stats['trainers_patched'] = len(all_trainers)
+    stats['trainers_rescaled'] = rescaled_count
+
+    # 5b. ROM-Wide Sweep: Verify ZERO banned items/moves or Lv>100 across ALL 1,272 trainers
+    #     and ZERO encounter tables >15 species across ALL 217 locations!
+    banned_i_norm = {norm_key(x) for x in BANNED_ITEMS}
+    banned_m_norm = {norm_key(x) for x in BANNED_MOVES}
+    for tid in range(len(n091.files)):
+        h = n091.files[tid]
+        if len(h) < 4 or h[3] == 0:
+            continue
+        p = n092.files[tid]
+        fmt, cnt = h[0], h[3]
+        rec = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt, 8)
+        for k in range(cnt):
+            if (k + 1) * rec > len(p):
+                break
+            iv, abg, lv, sp, fm = struct.unpack_from('<BBHHH', p, k * rec)
+            if lv > 100:
+                errors.append(f"[ROM-Wide Law 11] tr_{tid} {lut.species_names[sp]} has Lv {lv} > 100")
+            if fmt in (2, 3):
+                it = struct.unpack_from('<H', p, k * rec + 8)[0]
+                if it < len(lut.item_names) and norm_key(lut.item_names[it]) in banned_i_norm:
+                    errors.append(f"[ROM-Wide Law 3] tr_{tid} {lut.species_names[sp]} holds banned {lut.item_names[it]!r}")
+            if fmt in (1, 3):
+                moff = 8 if fmt == 1 else 10
+                for mv in struct.unpack_from('<4H', p, k * rec + moff):
+                    if mv < len(lut.move_names) and norm_key(lut.move_names[mv]) in banned_m_norm:
+                        errors.append(f"[ROM-Wide Law 3] tr_{tid} {lut.species_names[sp]} knows banned {lut.move_names[mv]!r}")
+
+    for eid in range(len(n127.files)):
+        raw = bytes(n127.files[eid])
+        if len(raw) not in (232, 928):
+            continue
+        seen_all = set()
+        for mname, off, cnt, _ in ENC_SLOTS:
+            for k in range(cnt):
+                sp_id = struct.unpack_from('<H', raw, off + k * 4)[0] & 0x7FF
+                if sp_id:
+                    seen_all.add(sp_id)
+        if len(seen_all) > 15:
+            errors.append(f"[ROM-Wide Law 8] enc_{eid} has {len(seen_all)} distinct species (max 15)")
 
     # 6. Law 2 Automated Counterplay Gate on curriculum.json
     curr_cfg = load_json('curriculum.json', {'milestones': []})

@@ -27,7 +27,7 @@ from tools.build_patch import (
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
-    patch_evolution_levels, encode_trainer, patch_encounter_file,
+    patch_evolution_levels, encode_trainer, rescale_trainer_levels, patch_encounter_file,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -124,19 +124,31 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_127] = n127.save()
         print(f'  Patched a/1/2/7: {len(enc_cfg["locations"])} wild encounter tables curated')
 
-    # Step 7: Apply Curated Unova & Johto Trainers (a/0/9/1 & a/0/9/2)
+    # Step 7: Apply Curated Unova & Johto Trainers (a/0/9/1 & a/0/9/2) + Johto Route Curve Polish
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})
     johto_cfg = load_json('trainers_johto.json', {'trainers': []})
+    polish_cfg = load_json('trainer_polish.json', {'level_bands': []})
+    curated_ids: set[int] = set()
     all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', [])
     for tr in all_trainers:
         tid = int(tr['id'])
+        curated_ids.add(tid)
         hdr, party = encode_trainer(bytes(n091.files[tid]), tr, lut, n016)
         n091.files[tid] = hdr
         n092.files[tid] = party
-    if all_trainers:
+    rescaled_count = 0
+    for band in polish_cfg.get('level_bands', []):
+        tmin, tmax = int(band['min_level']), int(band['max_level'])
+        for tid in band.get('trainer_ids', []):
+            tid = int(tid)
+            if tid in curated_ids or tid >= len(n091.files) or len(n091.files[tid]) < 4 or n091.files[tid][3] == 0:
+                continue
+            n092.files[tid] = rescale_trainer_levels(bytes(n091.files[tid]), bytes(n092.files[tid]), tmin, tmax)
+            rescaled_count += 1
+    if all_trainers or rescaled_count:
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
-        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} trainers compiled ({len(unova_cfg.get("trainers", []))} Unova, {len(johto_cfg.get("trainers", []))} Johto)')
+        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled')
 
     # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
     print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')

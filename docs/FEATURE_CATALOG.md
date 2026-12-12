@@ -19,7 +19,7 @@ Clean Pokémon Black 2 (USA, Europe)
 | Layer | Patch Target | Purpose | Status |
 |---|---|---|---|
 | **Layer 1: Base Enhanced** | Clean BB2 `v1.0.10` | All rock-solid engine, QoL, visual, audio, AI, and move-engine features without altering vanilla progression balance or burning RAM on Nuzlocke | **Complete & Verified** (`make all`) |
-| **Layer 2a: Optional Redux** | Layer 1 Base | Complete data-driven overhaul of moves (21), species (40), late evolutions (27), PokéMart counterplay TMs (9), Unova wild encounters (25), and Unova/Johto trainers (99) validated against all 12 Doctrine Laws | **Complete & Verified** (`output/boundless-black2-redux.xdelta`, `17 KB`) |
+| **Layer 2a: Optional Redux** | Layer 1 Base | Complete data-driven overhaul of moves (21), species (73), late evolutions (27), PokéMart counterplay TMs (9), Unova/Johto encounters (72; all 217 locations `<=15` sp), and trainers (122 curated + 234 Johto rescaled; all 1,272 trainers 0 banned cheese & `<=Lv 100`) | **Complete & ROM-Wide Certified** (`output/boundless-black2-redux.xdelta`, `20 KB`) |
 | **Layer 2b: Optional Nuzlocke** | Layer 1 Base (or Base + Redux) | Isolated Nuzlocke Challenge ruleset (from Collection r26's Nuzlocke hooks), kept out of Base to reclaim `AL[6]` Main RAM | **Complete & Verified** (`output/boundless-black2-nuzlocke.xdelta`, `9.7 KB`) |
 
 ---
@@ -47,7 +47,7 @@ Clean Pokémon Black 2 (USA, Europe)
 | **Edge EXP Level Cap** | Custom hooks in `AL[4] @ 0x022148A0` / `0x02214904` | Caps EXP at `GetExpForLevel(species, form, cap + 1) - 1` instead of zeroing early |
 | **Difficulty-Driven Caps & Options Cleanup** | Custom hooks in `AL[4]`, `AL[6]`, `OV 140`, `OV 167` | **Easy (`0`):** caps OFF. **Normal (`1`):** Edge EXP caps ON. **Challenge (`2`):** Edge EXP caps ON, forces Set mode, hides Battle Style row in Options (`17→16` rows). **All modes:** removed Level Cap row |
 | **Layer 2b Optional Nuzlocke** | `output/boundless-black2-nuzlocke.xdelta` (`9.7 KB`) | Isolated Collection r26's Nuzlocke hooks out of Base to reclaim `AL[6]` Main RAM (`ArenaLo 0x02239900`) |
-| **Layer 2a Optional Redux** | `output/boundless-black2-redux.xdelta` (`17 KB`) | Data-NARC-only patch (`a/0/1/6`, `a/0/1/9`, `a/0/2/1`, `a/0/9/1`, `a/0/9/2`, `a/1/2/7`, `a/2/8/2`, `a/2/8/3`) verified against all 12 Doctrine Laws (`0` violations) and stackable with Layer 2b Nuzlocke |
+| **Layer 2a Optional Redux** | `output/boundless-black2-redux.xdelta` (`20 KB`) | Data-NARC-only patch (`a/0/1/6`, `a/0/1/9`, `a/0/2/1`, `a/0/9/1`, `a/0/9/2`, `a/1/2/7`, `a/2/8/2`, `a/2/8/3`) verified ROM-wide against all 12 Doctrine Laws (`0` violations across all 1,272 trainers & 217 encounter tables) and stackable with Layer 2b Nuzlocke |
 
 ### Explicitly Excluded (Never Include)
 - **In-game EV/IV Editor** (Definitive Edition `OV 165` / `OV 287`)
