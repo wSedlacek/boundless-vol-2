@@ -10,7 +10,7 @@ Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
   - Law 5: Canonical Ace spotlight (last slot, +1 level >= max non-ace, <= badge cap)
   - Law 6: Symmetric Mega pacing (no Mega before Badge 4 on Normal; <= 500 BST Mega on Challenge Burgh)
   - Law 8: Wild encounter BST ceilings per Unova split, <= 15 species/location cap,
-           and 100% Pokédex obtainability (zero lost wild evolutionary families or regional forms)
+           100% Pokédex obtainability (Law 8b), and >= 5% minimum encounter rate floor (Law 8c)
   - Law 10: Consistent species/move/evo balance ranges
   - Law 11: Strict ascending Johto curve (76 -> 100, zero levels > 100)
 """
@@ -20,7 +20,7 @@ import json
 import os
 import struct
 import sys
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 import ndspy.rom
 import ndspy.narc
 
@@ -427,6 +427,38 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
 
     stats['wild_families_kept'] = f"{len(base_wild_fams & redux_wild_fams)}/{len(base_wild_fams)}"
     stats['wild_alt_forms_kept'] = f"{len(base_noncosmetic_alt & redux_noncosmetic_alt)}/{len(base_noncosmetic_alt)}"
+
+    # 5d. Law 8c Minimum Encounter Rate Floor: Every wild (species, form) in every active
+    #     method across all 219 encounter tables must have total encounter rate >= 5% (zero 1%-4% grinds).
+    min_enc_rate = 100
+    sub5_violations = 0
+    for eid in range(len(n127.files)):
+        raw = bytes(n127.files[eid])
+        if len(raw) < 232:
+            continue
+        for s in range(len(raw) // 232):
+            chunk = raw[s * 232:(s + 1) * 232]
+            for mname, off, cnt, rates in ENC_SLOTS:
+                method_pct: Counter[tuple[int, int]] = Counter()
+                for k in range(cnt):
+                    word = struct.unpack_from('<H', chunk, off + k * 4)[0]
+                    sp = word & 0x7FF
+                    fm = (word >> 11) & 0x1F
+                    if sp:
+                        method_pct[(sp, fm)] += rates[k]
+                for (sp, fm), pct in method_pct.items():
+                    if pct < min_enc_rate:
+                        min_enc_rate = pct
+                    if pct < 5:
+                        sub5_violations += 1
+                        if sub5_violations <= 20:
+                            sp_lbl = lut.species_names[sp] if sp < len(lut.species_names) else str(sp)
+                            errors.append(
+                                f"[Law 8c Min Rate >=5%] enc_{eid} s={s} {mname}: {sp_lbl} (f={fm}) has {pct}% (< 5%)"
+                            )
+    if sub5_violations > 20:
+        errors.append(f"[Law 8c Min Rate >=5%] ... and {sub5_violations - 20} more sub-5% entries")
+    stats['min_wild_rate_pct'] = f"{min_enc_rate}%"
 
     # 6. Law 2 Automated Counterplay Gate on curriculum.json
     curr_cfg = load_json('curriculum.json', {'milestones': []})
