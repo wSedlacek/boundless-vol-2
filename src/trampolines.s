@@ -66,3 +66,90 @@ Hook_3DBG_SetTrainerLocal:
     push {lr}
     bl   c_hook_set_trainer_local
     pop  {pc}
+
+@ ============================================================================
+@ Feature 3: Difficulty-Driven Edge EXP, Forced Set & OV 140 Options Cleanup
+@ ============================================================================
+
+.global Hook_Difficulty_GetLevelCap
+.thumb_func
+.align 2
+Hook_Difficulty_GetLevelCap:
+    push {lr}
+    bl   c_hook_get_difficulty_level_cap
+    pop  {pc}
+
+.global Hook_EdgeEXP_ClampBattleExp
+.thumb_func
+.align 2
+Hook_EdgeEXP_ClampBattleExp:
+    push {lr}
+    bl   c_hook_clamp_battle_exp_edge
+    pop  {pc}
+
+.global Hook_EdgeEXP_ClampExpAtLevel
+.thumb_func
+.align 2
+Hook_EdgeEXP_ClampExpAtLevel:
+    push {lr}
+    bl   c_hook_clamp_exp_at_level_edge
+    pop  {pc}
+
+.global Hook_DexNav_ClampLevel
+.thumb_func
+.align 2
+Hook_DexNav_ClampLevel:
+    push {lr}
+    bl   c_hook_dexnav_clamp_level
+    pop  {pc}
+
+.global Hook_Challenge_GetBattleStyle
+.thumb_func
+.align 2
+Hook_Challenge_GetBattleStyle:
+    push {lr}
+    bl   c_hook_get_battle_style
+    pop  {pc}
+
+.global Hook_Challenge_GetBattleStyle_Nuz
+.thumb_func
+.align 2
+Hook_Challenge_GetBattleStyle_Nuz:
+    push {lr}
+    bl   c_hook_get_battle_style_nuz
+    pop  {pc}
+
+.global Hook_OV140_ProcInit
+.thumb_func
+.align 2
+Hook_OV140_ProcInit:
+    @ Caller (OV 140 @ 0x0219D4B2): r0=arg0
+    push {lr}
+    bl   c_hook_ov140_proc_init
+    pop  {pc}
+
+.global Hook_OV140_AfterLoad
+.thumb_func
+.align 2
+Hook_OV140_AfterLoad:
+    @ Caller (OV 140 @ 0x0219DB72): r0=arg0, r7=OV140 work ptr
+    push {lr}
+    movs r1, r7
+    bl   c_hook_ov140_after_load
+    pop  {pc}
+
+.global Hook_OV140_CommitVanilla
+.thumb_func
+.align 2
+Hook_OV140_CommitVanilla:
+    push {lr}
+    bl   c_hook_ov140_commit_vanilla
+    pop  {pc}
+
+.global Hook_OV140_SaveOptions
+.thumb_func
+.align 2
+Hook_OV140_SaveOptions:
+    push {lr}
+    bl   c_hook_ov140_save_options
+    pop  {pc}

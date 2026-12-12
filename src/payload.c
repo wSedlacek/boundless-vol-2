@@ -10,9 +10,14 @@
 typedef uint32_t (*fn_u32_void)(void);
 typedef uint32_t (*fn_u32_u32)(uint32_t);
 typedef uint32_t (*fn_u32_u32_u32)(uint32_t, uint32_t);
+typedef uint32_t (*fn_u32_3u32)(uint32_t, uint32_t, uint32_t);
+typedef uint32_t (*fn_u32_ptr)(void*);
+typedef uint32_t (*fn_u32_ptr_u32)(void*, uint32_t);
 typedef void*    (*fn_ptr_ptr)(void*);
 typedef void*    (*fn_ptr_ptr_u32)(void*, uint32_t);
+typedef void     (*fn_void_u32)(uint32_t);
 typedef void     (*fn_void_ptr)(void*);
+typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
 typedef void     (*fn_void_3ptr)(void*, void*, void*);
 
 #define B2_GCTX_HIDGetHeldKeys           ((fn_u32_void)0x0203DF21)
@@ -24,9 +29,34 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_GFL_WordSetFormatStrbuf       ((fn_void_3ptr)0x02024921)
 #define B2_GFL_StrBufFree                ((fn_void_ptr)0x02048565)
 
+// SaveData / Config / KeySystem / EXP / Cache / Sound ARM9 functions
+#define B2_SAVEDATA_GLOBAL_PTR           (*(void**)0x0209A338)
+#define B2_SaveData_GetKeySystem         ((fn_ptr_ptr)0x020104A5)
+#define B2_KeySystem_GetDifficulty       ((fn_u32_ptr)0x02010529)
+#define B2_Config_GetBattleStyle         ((fn_u32_ptr)0x02008A69)
+#define B2_Config_SetTextSpeed           ((fn_void_ptr_u32)0x02008A1D)
+#define B2_Config_SetSound               ((fn_void_ptr_u32)0x02008A39)
+#define B2_Config_SetBattleScene         ((fn_void_ptr_u32)0x02008A55)
+#define B2_Config_SetBattleStyle         ((fn_void_ptr_u32)0x02008A71)
+#define B2_Config_SetButtonMode          ((fn_void_ptr_u32)0x02008AD1)
+#define B2_PML_UtilGetPkmLvExp           ((fn_u32_3u32)0x0201D5B5)
+#define B2_Snd_PlaySE                    ((fn_void_u32)0x02006255)
+#define B2_OV140_ProcInitHelper          ((fn_u32_u32)0x0203CE0D)
+#define B2_OV140_GetGameData             ((fn_ptr_ptr)0x02016AD9)
+// ARM-mode NitroSDK cache maintenance (LSB = 0 for ARM interworking via BLX!)
+#define B2_DC_FlushRange                 ((fn_void_ptr_u32)0x0207B0AC)
+#define B2_IC_InvalidateRange            ((fn_void_ptr_u32)0x0207B0E8)
+
+// Boundless Black 2 AL[4] & Collection AL[6] functions
+#define B2_GetActiveLevelCap             ((fn_u32_void)0x02214861)
+#define B2_Collection_GetOptionFlags     ((fn_u32_void)0x02232089)
+#define B2_Collection_SetOptionFlags     ((fn_void_u32)0x022320AD)
+#define B2_Nuzlocke_GetBattleStyle       ((fn_u32_ptr)0x02233AB1)
+
 // Overlay 167 (Battle Main) functions
 #define B2_OV167_GetPlayerClientID       ((fn_u32_u32)0x021B9175)
 #define B2_OV167_IsMultiBattle           ((fn_u32_u32)0x0219BEED)
+#define B2_OV167_BattleMon_GetLevel      ((fn_u32_ptr_u32)0x021BB1B5)
 
 // Overlay 287 (Battle PokeList / Summary) functions
 #define B2_OV287_InitPokeListSlot        ((fn_void_3ptr)0x021F9AE1)
@@ -113,13 +143,35 @@ uint32_t c_hook_format_switch_error(uint8_t* work) {
 
 // ============================================================================
 // Feature 2: 3D Animated Battle Backgrounds (Cascade White -> Boundless Black 2)
+// Repurposes Collection Options bit 11 (formerly LEVEL CAP):
+//   bit 11 == 0 (default): 3D BACKDROPS ON  (Cascade White 3D scenes)
+//   bit 11 == 1:           3D BACKDROPS OFF (classic 2D BB2 backgrounds)
 // All Cascade White bgIDs >= 21 are shifted by +1 to preserve BB2 bgID 21.
 // Johto zones (zoneID >= 615) fall through untouched to BB2's native ZoneData.
 // ============================================================================
 
+__attribute__((used, aligned(4)))
+const uint16_t OPT_STR_3D_TITLE[] = {
+    '3','D',' ','B','A','C','K','D','R','O','P','S', 0xFFFFu
+};
+
+__attribute__((used, aligned(4)))
+const uint16_t OPT_STR_3D_DESC[] = {
+    'O','N',' ','u','s','e','s',' ','C','a','s','c','a','d','e',' ','W','h','i','t','e',' ','3','D',' ','s','c','e','n','e','s','.', 0xFFFEu,
+    'O','F','F',' ','u','s','e','s',' ','c','l','a','s','s','i','c',' ','2','D',' ','b','a','c','k','g','r','o','u','n','d','s','.', 0xFFFFu
+};
+
+static inline uint32_t is_3d_backdrops_enabled(void) {
+    return (B2_Collection_GetOptionFlags() & (1u << 11)) == 0u;
+}
+
 __attribute__((used))
 uint32_t c_hook_save_btl_field_status(uint32_t gameData, uint32_t zoneID, uint8_t* btlFieldStatus) {
     uint32_t season = B2_GameData_GetSeason(gameData);
+
+    if (!is_3d_backdrops_enabled()) {
+        return season;
+    }
 
     if (zoneID < 615u) {
         *(uint32_t*)btlFieldStatus = (uint32_t)ZONE_BG_TABLE[zoneID];
@@ -165,6 +217,10 @@ uint32_t c_hook_set_trainer_local(uint32_t trClass, uint32_t bgID, uint8_t* btlF
     uint32_t bg = B2_CheckOverridenTrainerBattleBG(trClass, bgID);
     *(uint32_t*)btlFieldStatus = bg;
 
+    if (!is_3d_backdrops_enabled()) {
+        return bg;
+    }
+
     uint16_t zoneID = *(uint16_t*)(btlFieldStatus + 0x0A);
 
     switch (trainerID) {
@@ -202,4 +258,284 @@ uint32_t c_hook_set_trainer_local(uint32_t trClass, uint32_t bgID, uint8_t* btlF
     }
 
     return bg;
+}
+
+// ============================================================================
+// Feature 3: Difficulty-Driven Edge EXP Level Caps, Forced Set & Options Cleanup
+//   - Easy Mode (0):      Level caps OFF; normal Shift/Set option available.
+//   - Normal Mode (1):    Edge EXP level caps ON; Shift/Set option available.
+//   - Challenge Mode (2): Edge EXP level caps ON; forces Set battle style;
+//                         hides the Battle Style (Shift/Set) row in Options.
+//   - All Modes:          LEVEL CAP row removed (repurposed to 3D BACKDROPS).
+// ============================================================================
+
+static uint32_t get_difficulty_mode(void) {
+    void* sd = B2_SAVEDATA_GLOBAL_PTR;
+    if (!sd) return 1u;
+    void* ks = B2_SaveData_GetKeySystem(sd);
+    if (!ks) return 1u;
+    return B2_KeySystem_GetDifficulty(ks);
+}
+
+__attribute__((used))
+uint32_t c_hook_get_difficulty_level_cap(void) {
+    if (get_difficulty_mode() == 0u) {
+        return 0u; // Easy Mode: level caps disabled
+    }
+    return B2_GetActiveLevelCap();
+}
+
+__attribute__((used))
+uint32_t c_hook_clamp_battle_exp_edge(uint8_t* btlMon, uint32_t paramId, uint32_t* expGainPtr) {
+    uint32_t level = B2_OV167_BattleMon_GetLevel(btlMon, paramId);
+    uint32_t cap = c_hook_get_difficulty_level_cap();
+    if (cap == 0u) {
+        return level;
+    }
+    if (level > cap || cap >= 100u) {
+        return 100u;
+    }
+    uint16_t species = *(uint16_t*)(btlMon + 0x0C);
+    uint8_t  form    = *(uint8_t*)(btlMon + 0x141);
+    uint32_t edgeExp = B2_PML_UtilGetPkmLvExp(species, form, cap + 1u) - 1u;
+    uint32_t curExp  = *(uint32_t*)(btlMon + 0x08);
+    if (curExp >= edgeExp) {
+        return 100u;
+    }
+    uint32_t maxGain = edgeExp - curExp;
+    if (*expGainPtr > maxGain) {
+        *expGainPtr = maxGain;
+    }
+    return level;
+}
+
+__attribute__((used))
+uint32_t c_hook_clamp_exp_at_level_edge(uint32_t species, uint32_t form, uint32_t targetLevel, uint8_t* pkm) {
+    uint32_t targetExp = B2_PML_UtilGetPkmLvExp(species, form, targetLevel);
+    uint32_t cap = c_hook_get_difficulty_level_cap();
+    if (cap == 0u) {
+        return targetExp;
+    }
+    uint32_t edgeExp = (cap < 100u)
+        ? (B2_PML_UtilGetPkmLvExp(species, form, cap + 1u) - 1u)
+        : B2_PML_UtilGetPkmLvExp(species, form, 100u);
+    uint32_t curExp = *(uint32_t*)(pkm + 0x08);
+    uint32_t ceilExp = (curExp > edgeExp) ? curExp : edgeExp;
+    return (targetExp > ceilExp) ? ceilExp : targetExp;
+}
+
+__attribute__((used))
+uint32_t c_hook_dexnav_clamp_level(uint32_t level) {
+    uint32_t cap = c_hook_get_difficulty_level_cap();
+    if (cap != 0u && level >= cap) {
+        level = (cap >= 2u) ? (cap - 1u) : 1u;
+    }
+    return level;
+}
+
+__attribute__((used))
+uint32_t c_hook_get_battle_style(void* config) {
+    if (get_difficulty_mode() == 2u) {
+        return 1u; // Challenge Mode: force Set battle style
+    }
+    return B2_Config_GetBattleStyle(config);
+}
+
+__attribute__((used))
+uint32_t c_hook_get_battle_style_nuz(void* config) {
+    if (get_difficulty_mode() == 2u) {
+        return 1u; // Challenge Mode: force Set battle style
+    }
+    return B2_Nuzlocke_GetBattleStyle(config);
+}
+
+// --- OV 140 Options Menu: hide Row 2 (Battle Style) cleanly in Challenge Mode ---
+
+typedef struct __attribute__((packed)) {
+    uint16_t descId;
+    uint16_t count;
+    uint8_t  btns[4];
+} Ov140RowMeta;
+
+typedef struct __attribute__((packed)) {
+    uint32_t row;
+    uint32_t val;
+    uint32_t xText;
+    uint32_t yText;
+    uint16_t xBox;
+    uint16_t yBox;
+    uint16_t wBox;
+    uint16_t hBox;
+} Ov140Button;
+
+typedef struct __attribute__((packed)) {
+    uint16_t msgId;
+    uint16_t pad;
+    uint8_t  x;
+    uint8_t  y;
+    uint8_t  w;
+    uint8_t  h;
+} Ov140Window;
+
+static void patch_hw(uint32_t addr, uint16_t expected, uint16_t replacement) {
+    volatile uint16_t* p = (volatile uint16_t*)addr;
+    if (*p == expected) {
+        *p = replacement;
+    }
+}
+
+static void ov140_hide_battle_style_row(void) {
+    // 1. Shift row stripe palettes (0x0219eed8, 17 bytes)
+    uint8_t* palettes = (uint8_t*)0x0219EED8;
+    for (uint32_t i = 2u; i < 16u; ++i) {
+        palettes[i] = palettes[i + 1u];
+    }
+
+    // 2. Shift row metadata (0x0219eeea, 17 x 8B) and decrement button indices >= 7 by 2
+    Ov140RowMeta* rows = (Ov140RowMeta*)0x0219EEEA;
+    for (uint32_t i = 2u; i < 16u; ++i) {
+        rows[i] = rows[i + 1u];
+        uint32_t cnt = rows[i].count;
+        if (cnt > 4u) cnt = 4u;
+        for (uint32_t k = 0u; k < cnt; ++k) {
+            rows[i].btns[k] = (uint8_t)(rows[i].btns[k] - 2u);
+        }
+    }
+
+    // 3. Shift button descriptors (0x0219ef74, 36 x 24B), decrementing row by 1 & y by 24px
+    Ov140Button* btns = (Ov140Button*)0x0219EF74;
+    for (uint32_t i = 5u; i < 34u; ++i) {
+        btns[i] = btns[i + 2u];
+        btns[i].row   -= 1u;
+        btns[i].yText -= 24u;
+        btns[i].yBox   = (uint16_t)(btns[i].yBox - 24u);
+    }
+
+    // 4. Shift window table (0x0219ebe4, 53 x 8B -> 50 entries: 34 buttons + 16 titles)
+    Ov140Window* wins = (Ov140Window*)0x0219EBE4;
+    for (uint32_t i = 5u; i < 34u; ++i) {
+        wins[i] = wins[i + 2u];
+        wins[i].y = (uint8_t)(wins[i].y - 3u);
+    }
+    wins[34] = wins[36];
+    wins[35] = wins[37];
+    for (uint32_t i = 36u; i < 50u; ++i) {
+        wins[i] = wins[i + 3u];
+        wins[i].y = (uint8_t)(wins[i].y - 3u);
+    }
+
+    // 5. Update 3-choice alignment bitmasks (Speed Level moved from buttons 23..25 -> 21..23)
+    *(volatile uint32_t*)0x0219D8B0 = 0x00200001u;
+    *(volatile uint32_t*)0x0219D8B4 = 0x00800004u;
+    *(volatile uint32_t*)0x0219D8B8 = 0x00400002u;
+    // Update Touch sound-preview state offset (&state[3] 0x2EF -> &state[2] 0x2EE)
+    *(volatile uint32_t*)0x0219E93C = 0x000002EEu;
+
+    // 6. Adjust row/button/window loop bounds & max scroll (17->16 rows, 36->34 btns, 53->50 wins)
+    patch_hw(0x0219CF2Eu, 0x3698u, 0x3690u); // adds r6, #0x98 -> #0x90 (34 sprites)
+    patch_hw(0x0219CF7Eu, 0x2B10u, 0x2B0Fu); // cmp r3, #0x10 -> #0x0f
+    patch_hw(0x0219CFC8u, 0x2D35u, 0x2D32u); // cmp r5, #0x35 -> #0x32 (16 stripes)
+    patch_hw(0x0219D02Au, 0x2F24u, 0x2F22u); // cmp r7, #0x24 -> #0x22 (34 btns)
+    patch_hw(0x0219D032u, 0x3525u, 0x3515u); // adds r5, #0x25 -> #0x15 (&wins[34].x)
+    patch_hw(0x0219D062u, 0x2E11u, 0x2E10u); // cmp r6, #0x11 -> #0x10 (16 rows)
+    patch_hw(0x0219D0DAu, 0x2D24u, 0x2D22u); // cmp r5, #0x24 -> #0x22 (34 sprites)
+    patch_hw(0x0219D76Cu, 0x2B19u, 0x2B17u); // cmp r3, #0x19 -> #0x17 (max 3-choice btn 23)
+    patch_hw(0x0219D81Au, 0x2B35u, 0x2B32u); // cmp r3, #0x35 -> #0x32 (50 wins)
+    patch_hw(0x0219D988u, 0x3390u, 0x3388u); // adds r3, #0x90 -> #0x88 (34 sprites)
+    patch_hw(0x0219DABEu, 0x2324u, 0x2322u); // movs r3, #0x24 -> #0x22 (sentinel)
+    patch_hw(0x0219DE2Eu, 0x2803u, 0x2802u); // cmp r0, #3 -> #2 (Sound row moved 3->2)
+    patch_hw(0x0219DE4Cu, 0x2D10u, 0x2D0Fu); // cmp r5, #0x10 -> #0x0f
+    patch_hw(0x0219E45Eu, 0x2124u, 0x2122u); // movs r1, #0x24 -> #0x22 (sentinel)
+    patch_hw(0x0219E492u, 0x2B10u, 0x2B0Fu); // cmp r3, #0x10 -> #0x0f
+    patch_hw(0x0219E4A6u, 0x2380u, 0x2374u); // movs r3, #0x80 -> #0x74 (max scroll 0xE8)
+    patch_hw(0x0219E4C8u, 0x2B10u, 0x2B0Fu); // cmp r3, #0x10 -> #0x0f
+    patch_hw(0x0219E560u, 0x2B12u, 0x2B11u); // cmp r3, #0x12 -> #0x11 (max cursor CANCEL=17)
+    patch_hw(0x0219E566u, 0x2312u, 0x2311u); // movs r3, #0x12 -> #0x11
+    patch_hw(0x0219E58Cu, 0x2312u, 0x2311u); // movs r3, #0x12 -> #0x11
+    patch_hw(0x0219E5DAu, 0x2A12u, 0x2A11u); // cmp r2, #0x12 -> #0x11
+    patch_hw(0x0219E616u, 0x2810u, 0x280Fu); // cmp r0, #0x10 -> #0x0f (touch row)
+    patch_hw(0x0219E6CCu, 0x2E24u, 0x2E22u); // cmp r6, #0x24 -> #0x22 (touch btns)
+    patch_hw(0x0219E6D4u, 0x2B10u, 0x2B0Fu); // cmp r3, #0x10 -> #0x0f
+    patch_hw(0x0219E6EAu, 0x2B11u, 0x2B10u); // cmp r3, #0x11 -> #0x10 (CONFIRM=16)
+    patch_hw(0x0219E6F0u, 0x2612u, 0x2611u); // movs r6, #0x12 -> #0x11 (CANCEL=17)
+    patch_hw(0x0219E70Au, 0x2E10u, 0x2E0Fu); // cmp r6, #0x10 -> #0x0f
+    patch_hw(0x0219E71Cu, 0x2E12u, 0x2E11u); // cmp r6, #0x12 -> #0x11
+    patch_hw(0x0219E722u, 0x2311u, 0x2310u); // movs r3, #0x11 -> #0x10
+    patch_hw(0x0219E728u, 0x2B12u, 0x2B11u); // cmp r3, #0x12 -> #0x11
+    patch_hw(0x0219E72Cu, 0x2312u, 0x2311u); // movs r3, #0x12 -> #0x11
+    patch_hw(0x0219E744u, 0x2B12u, 0x2B11u); // cmp r3, #0x12 -> #0x11
+    patch_hw(0x0219E748u, 0x2312u, 0x2311u); // movs r3, #0x12 -> #0x11
+    patch_hw(0x0219E758u, 0x2380u, 0x2374u); // movs r3, #0x80 -> #0x74 (drag scroll 0xE8)
+    patch_hw(0x0219E920u, 0x2B11u, 0x2B10u); // cmp r3, #0x11 -> #0x10 (CONFIRM=16)
+    patch_hw(0x0219E924u, 0x2B12u, 0x2B11u); // cmp r3, #0x12 -> #0x11 (CANCEL=17)
+    patch_hw(0x0219E9F0u, 0x2211u, 0x2210u); // movs r2, #0x11 -> #0x10 (memcmp 16 B)
+
+    B2_DC_FlushRange((void*)0x0219CE80, 0x2494u);
+    B2_IC_InvalidateRange((void*)0x0219CE80, 0x2494u);
+}
+
+__attribute__((used))
+uint32_t c_hook_ov140_proc_init(uint32_t arg0) {
+    uint32_t res = B2_OV140_ProcInitHelper(arg0);
+    if (get_difficulty_mode() == 2u) {
+        ov140_hide_battle_style_row();
+    }
+    return res;
+}
+
+__attribute__((used))
+void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
+    if (get_difficulty_mode() == 2u) {
+        uint8_t* s = work + 0x3B4;
+        for (uint32_t i = 2u; i < 16u; ++i) {
+            s[i] = s[i + 1u];
+        }
+        s[16] = 0u;
+    }
+    return B2_OV140_GetGameData(arg0);
+}
+
+__attribute__((used))
+void c_hook_ov140_commit_vanilla(uint8_t* s) {
+    void* cfg = *(void**)(s + 0x14);
+    B2_Config_SetTextSpeed(cfg, s[0]);
+    B2_Config_SetBattleScene(cfg, s[1]);
+    if (get_difficulty_mode() == 2u) {
+        B2_Config_SetBattleStyle(cfg, 1u); // Force Set in Challenge Mode
+        B2_Config_SetSound(cfg, s[2]);
+        B2_Config_SetButtonMode(cfg, s[3]);
+    } else {
+        B2_Config_SetBattleStyle(cfg, s[2]);
+        B2_Config_SetSound(cfg, s[3]);
+        B2_Config_SetButtonMode(cfg, s[4]);
+    }
+}
+
+__attribute__((used))
+void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* work) {
+    (void)unused;
+    uint8_t* s = work + 0x2EC;
+    c_hook_ov140_commit_vanilla(s);
+
+    uint8_t* ext = (get_difficulty_mode() == 2u) ? (s + 4) : (s + 5);
+    uint32_t flags = 0u;
+    if (ext[0]) flags |= (1u << 0);
+    if (ext[1]) flags |= (1u << 1);
+    if (ext[2]) flags |= (1u << 2);
+    if (ext[3]) flags |= (1u << 3);
+    if (ext[4]) flags |= (1u << 4);
+    if (ext[5]) flags |= (1u << 5);
+    flags |= ((uint32_t)(ext[6] & 3u) << 6);
+    if (ext[7]) flags |= (1u << 8);
+    if (ext[8]) flags |= (1u << 9);
+    if (ext[9]) flags |= (1u << 10);
+    if (ext[10] == 0u) flags |= (1u << 11); // 0 = ON (default), 1 = OFF
+    if (ext[11]) flags |= (1u << 12);
+
+    if (B2_Collection_GetOptionFlags() != flags) {
+        B2_Collection_SetOptionFlags(flags);
+    }
+    B2_Snd_PlaySE(0x558u);
+    procState[0] = 0x0219D18Du;
+    procState[2] = 0u;
 }

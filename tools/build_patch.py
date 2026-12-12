@@ -56,16 +56,16 @@ PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] 
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x0019DE00   # Layer 1 Base (-24 KB from vanilla; +4 KB reclaimed from Nuzlocke!)
-NDS_HEAP1_NUZ_SIZE  = 0x0019CE00   # Layer 1 Base + Layer 2b Nuzlocke (-28 KB from vanilla; 10.5 KB slack)
+NDS_HEAP1_BASE_SIZE = 0x0019CE00   # Layer 1 Base (-28 KB from vanilla; 10.25 KB slack, +3 KB payload room)
+NDS_HEAP1_NUZ_SIZE  = 0x0019BE00   # Layer 1 Base + Layer 2b Nuzlocke (-32 KB from vanilla; 10.5 KB slack)
 NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
 # Relocated Overworld Encounters layout (coexisting with Collection AL[6] & OST extended AL[4] ending 0x02220B48):
 # - OW AL6 (0x0DB4 B) fits inside the unused 0x02220B50..0x02221C80 gap below BB2's 0x02221C80 buffer (Autoload[8])
-# - OW AL7 (0x0640 B) sits inside Autoload[7] right after payload.bin at 0x02238500..0x02238B40
-# - OW BSS (0x0D40 B) sits right after OW AL7 at 0x02238B40..0x02239880 via Autoload[7].bss!
+# - OW AL7 (0x0640 B) sits inside Autoload[7] right after payload.bin at 0x02239500..0x02239B40
+# - OW BSS (0x0D40 B) sits right after OW AL7 at 0x02239B40..0x0223A880 via Autoload[7].bss!
 OW_OLD_AL6_BASE = 0x0221F414
 OW_AL6_SIZE     = 0x00000DB4
 OW_OLD_AL7_BASE = 0x02221040
@@ -74,14 +74,14 @@ OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
 OW_NEW_AL6_BASE = 0x02220B50  # right after OST AL[4] (0x02220B48); ends 0x02221904 <= 0x02221C80
-OW_NEW_AL7_BASE = 0x02238500  # appended inside Autoload[7] after payload.bin (0x02236480..0x022384E8)
-OW_NEW_BSS_BASE = 0x02238B40  # right after OW AL7 (0x02238500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL7_BASE = 0x02239500  # appended inside Autoload[7] after payload.bin (0x02236480..0x02239500 = 12,416 B)
+OW_NEW_BSS_BASE = 0x02239B40  # right after OW AL7 (0x02239500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition Moves-Only layout (0x0EA0 B, 5 self-contained blobs):
 # - Layer 1 Base (no Nuzlocke): placed directly inside Nuzlocke's freed AL[6] rodata hole @ 0x02235080..0x02235F20!
-# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x02239900..0x0223A7A0
+# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223A900..0x0223B7A0
 DEF_MOVES_BASE_IN_AL6 = 0x02235080
-DEF_MOVES_BASE_AL9    = 0x02239900
+DEF_MOVES_BASE_AL9    = 0x0223A900
 DEF_MOVES_TOTAL_SIZE  = 0x00000EA0
 DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9  # canonical offset reference for blob relative offsets
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
@@ -115,7 +115,7 @@ OW_AL4_V9_TO_V10 = {
 OW_AL4_HOOK_ADDR = 0x0220DD76       # v1.0.10 equivalent of v1.0.9 0x0220D776
 OW_AL4_HOOK_ORIG = 0x0220EF18       # original BL target at 0x0220DD76 in v1.0.10
 
-# 4-byte Thumb BL hook sites (Battle Scan + 3D Animated Backgrounds + Overworld Encounters)
+# 4-byte Thumb BL hook sites (Battle Scan + 3D Animated Backgrounds + Overworld Encounters + OV 140 Options)
 HOOK_SITES = [
     # (overlay_id, ram_addr, symbol_name, expected_orig_target)
     (167, 0x021CF240, 'Hook_BattleScan_GetClientID',       0x021B9174),
@@ -127,13 +127,25 @@ HOOK_SITES = [
     (287, 0x021F8C32, 'Hook_BattleScan_FormatSwitchError', 0x021FA158),
     (36,  0x021A1B08, 'Hook_3DBG_SaveBtlFieldStatus',      0x020173AC),
     (36,  0x021A1DF6, 'Hook_3DBG_SetTrainerLocal',         0x020307FC),
-    # Overworld Encounters (3 OV 36 hooks; 0x021A18CA chains with Collection's 0x02234194!)
+    # Overworld Encounters (3 OV 36 hooks; 0x021A18CA chains with Collection's 0x02234194 or clean 0x02168644!)
     (36,  0x0218022C, 'Hook_OW_FieldInit',                 0x021A1690),
     (36,  0x021815E6, 'Hook_OW_FieldTick',                 0x01FFFC34),
     (36,  0x021A18CA, 'Hook_OW_WildEncounter',             COL_WILD_BATTLE_HOOK),
+    # OV 140 Options Menu: hide Battle Style row in Challenge Mode
+    (140, 0x0219D4B2, 'Hook_OV140_ProcInit',               0x0203CE0C),
+    (140, 0x0219DB72, 'Hook_OV140_AfterLoad',              0x02016AD8),
 ]
 
-# 16-byte register-preserving Thumb-1 function entry hooks (Enemy Battle AI)
+def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
+    """Return full overlay BL hook list including mode-dependent Challenge Battle Style hooks."""
+    style_sym  = 'Hook_Challenge_GetBattleStyle_Nuz' if with_nuzlocke else 'Hook_Challenge_GetBattleStyle'
+    style_orig = 0x02233AB0 if with_nuzlocke else 0x02008A68
+    return HOOK_SITES + [
+        (167, 0x02199AD0, style_sym, style_orig),
+        (167, 0x0219BDCE, style_sym, style_orig),
+    ]
+
+# 16-byte register-preserving Thumb-1 function entry hooks (Enemy Battle AI + OV 140 Options)
 ENTRY_HOOK_SITES = [
     # (overlay_id, ram_addr, symbol_name, expected_first_4_bytes_hex)
     (167, 0x0219D604, 'Hook_AI_InitIllusionDisguise',      'f8b582b0'),
@@ -141,6 +153,25 @@ ENTRY_HOOK_SITES = [
     (167, 0x021B51AC, 'Hook_AI_ShouldSwitchIfChoiced',     'f8b584b0'),
     (167, 0x021B5C4C, 'Hook_AI_PickBestMonToSwitchInto',   'f8b58ab0'),
     (170, 0x02181920, 'Hook_AI_GuessAbility',              'f8b584b0'),
+    (140, 0x0219CEC0, 'Hook_OV140_CommitVanilla',          '10b50400'),
+    (140, 0x0219E10C, 'Hook_OV140_SaveOptions',            'f0b5bb23'),
+]
+
+# 16-byte Thumb-1 function entry hooks inside ARM9 Autoloads (Edge EXP + Difficulty Level Caps)
+AL4_ENTRY_HOOK_SITES = [
+    # (ram_addr, symbol_name, expected_first_4_bytes_hex)
+    (0x022148A0, 'Hook_EdgeEXP_ClampBattleExp',            '70b50e4b'),
+    (0x02214904, 'Hook_EdgeEXP_ClampExpAtLevel',           'f7b50b4d'),
+]
+AL6_ENTRY_HOOK_SITES = [
+    (0x0223309C, 'Hook_Difficulty_GetLevelCap',            '10b5fef7'),
+    (0x022330B4, 'Hook_DexNav_ClampLevel',                 '10b50400'),
+]
+# Repurpose Collection Options row 15 (bit 11: LEVEL CAP -> 3D BACKDROPS) in AL[6] string pointer table
+AL6_OPTION_PTR_PATCHES = [
+    # (ptr_ram_addr, expected_orig_ptr, target_sym_name)
+    (0x02234F14, 0x02234D64, 'OPT_STR_3D_TITLE'),
+    (0x02234F18, 0x02234D7A, 'OPT_STR_3D_DESC'),
 ]
 
 # 4-byte OV 170 opcode table function pointer hooks (Enemy Battle AI VM)
@@ -870,6 +901,31 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(al4_col[hook_rel:hook_rel + 4])) == new_tgt
     print(f'  Patched AL[4] @ {OW_AL4_HOOK_ADDR:#010x}: BL {orig_tgt:#010x} -> {new_tgt:#010x} (Hook_OW_SpriteHook)')
 
+    # Patch Edge EXP hooks inside AL[4] (0x022148A0 Battle EXP, 0x02214904 EXP ceiling)
+    for addr, sym_name, expected_hex in AL4_ENTRY_HOOK_SITES:
+        rel = addr - al4_addr
+        assert bytes(al4_col[rel:rel + 4]).hex() == expected_hex, (
+            f'AL[4] @ {addr:#x}: expected {expected_hex}, got {bytes(al4_col[rel:rel + 4]).hex()}'
+        )
+        al4_col[rel:rel + 16] = encode_thumb_safe_jump(addr, syms[sym_name])
+        print(f'  Patched AL[4] @ {addr:#010x}: ENTRY_JUMP -> {syms[sym_name]:#010x} ({sym_name})')
+
+    # Patch Difficulty Level Cap + DexNav Cap + 3D Backdrops Options strings inside AL[6]
+    al6_buf = segs_col[6][1]
+    for addr, sym_name, expected_hex in AL6_ENTRY_HOOK_SITES:
+        rel = addr - COL_AL6_ADDR
+        assert bytes(al6_buf[rel:rel + 4]).hex() == expected_hex, (
+            f'AL[6] @ {addr:#x}: expected {expected_hex}, got {bytes(al6_buf[rel:rel + 4]).hex()}'
+        )
+        al6_buf[rel:rel + 16] = encode_thumb_safe_jump(addr, syms[sym_name])
+        print(f'  Patched AL[6] @ {addr:#010x}: ENTRY_JUMP -> {syms[sym_name]:#010x} ({sym_name})')
+    for ptr_addr, exp_orig, sym_name in AL6_OPTION_PTR_PATCHES:
+        rel = ptr_addr - COL_AL6_ADDR
+        orig_ptr = struct.unpack_from('<I', al6_buf, rel)[0]
+        assert orig_ptr == exp_orig, f'AL[6] ptr @ {ptr_addr:#x}: expected {exp_orig:#x}, got {orig_ptr:#x}'
+        struct.pack_into('<I', al6_buf, rel, syms[sym_name])
+        print(f'  Patched AL[6] ptr @ {ptr_addr:#010x}: {orig_ptr:#010x} -> {syms[sym_name]:#010x} ({sym_name})')
+
     # Build Autoload[7]: [PAYLOAD_ADDR..OW_NEW_AL7_BASE] payload.bin + [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] OW AL7 + .bss = OW_BSS
     al7_payload_slot = OW_NEW_AL7_BASE - PAYLOAD_ADDR
     assert len(payload_bytes) <= al7_payload_slot, (
@@ -966,7 +1022,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
     tbl_def = rom_def.arm9OverlayTable
     tbl_nuz = rom_nuz.arm9OverlayTable if (rom_nuz is not None and not with_nuzlocke) else None
     bl_by_ov: dict[int, list] = {}
-    for oid, addr, sym_name, expected_tgt in HOOK_SITES:
+    for oid, addr, sym_name, expected_tgt in get_hook_sites(with_nuzlocke):
         bl_by_ov.setdefault(oid, []).append((addr, sym_name, expected_tgt))
 
     entry_by_ov: dict[int, list] = {}
@@ -1288,9 +1344,13 @@ def main():
     ow_al6, ow_al7 = build_ow_encounters_blobs(with_nuzlocke=with_nuzlocke)
     syms = load_payload_symbols()
     print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
-    for _, _, sn, _ in HOOK_SITES + ENTRY_HOOK_SITES:
+    for _, _, sn, _ in get_hook_sites(with_nuzlocke) + ENTRY_HOOK_SITES:
         assert sn in syms, f'Missing symbol {sn}'
     for _, sn, _ in OV170_OPCODE_HOOKS:
+        assert sn in syms, f'Missing symbol {sn}'
+    for _, sn, _ in AL4_ENTRY_HOOK_SITES + AL6_ENTRY_HOOK_SITES:
+        assert sn in syms, f'Missing symbol {sn}'
+    for _, _, sn in AL6_OPTION_PTR_PATCHES:
         assert sn in syms, f'Missing symbol {sn}'
 
     print('\n=== Step 2: Apply Boundless Collection r26 & Definitive Edition bases & load Clean BB2 + Cascade White ===')
