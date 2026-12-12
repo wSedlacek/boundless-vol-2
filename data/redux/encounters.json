@@ -140,12 +140,12 @@
             "max": 20
           },
           {
-            "species": "Cottonee",
+            "species": "Rellor",
             "min": 17,
             "max": 20
           },
           {
-            "species": "Eevee",
+            "species": "Smoochum",
             "min": 17,
             "max": 20
           },
@@ -180,7 +180,7 @@
             "max": 20
           },
           {
-            "species": "Eevee",
+            "species": "Meowth",
             "min": 18,
             "max": 20
           }
@@ -676,14 +676,15 @@
       "methods": {
         "surf": [
           {
-            "species": "Tentacruel",
+            "species": "Dhelmise",
             "min": 36,
             "max": 41
           },
           {
-            "species": "Tentacruel",
+            "species": "Qwilfish",
             "min": 36,
-            "max": 41
+            "max": 41,
+            "form": 1
           },
           {
             "species": "Qwilfish",
@@ -735,7 +736,7 @@
             "max": 55
           },
           {
-            "species": "Skrelp",
+            "species": "Bruxish",
             "min": 40,
             "max": 55
           },
@@ -797,7 +798,7 @@
             "max": 53
           },
           {
-            "species": "Jellicent",
+            "species": "Eiscue",
             "min": 49,
             "max": 53
           },
@@ -943,7 +944,7 @@
             "max": 76
           },
           {
-            "species": "Hatterene",
+            "species": "Sigilyph",
             "min": 73,
             "max": 76
           },
@@ -953,7 +954,7 @@
             "max": 76
           },
           {
-            "species": "Indeedee",
+            "species": "Audino",
             "min": 73,
             "max": 76
           },
@@ -1726,9 +1727,10 @@
             "max": 26
           },
           {
-            "species": "Gligar",
+            "species": "Diglett",
             "min": 24,
-            "max": 26
+            "max": 26,
+            "form": 1
           }
         ]
       }
@@ -1821,7 +1823,7 @@
             "max": 27
           },
           {
-            "species": "Yamask",
+            "species": "Honedge",
             "min": 24,
             "max": 27
           },
@@ -2386,7 +2388,7 @@
             "max": 34
           },
           {
-            "species": "Ferroseed",
+            "species": "Togedemaru",
             "min": 31,
             "max": 34
           },
@@ -2396,7 +2398,7 @@
             "max": 34
           },
           {
-            "species": "Klink",
+            "species": "Rotom",
             "min": 31,
             "max": 34
           },
@@ -2406,7 +2408,7 @@
             "max": 34
           },
           {
-            "species": "Tynamo",
+            "species": "Mawile",
             "min": 31,
             "max": 34
           },
@@ -2416,9 +2418,10 @@
             "max": 34
           },
           {
-            "species": "Tinkatink",
+            "species": "Graveler",
             "min": 31,
-            "max": 34
+            "max": 34,
+            "form": 1
           },
           {
             "species": "Nosepass",
@@ -2812,9 +2815,10 @@
             "max": 71
           },
           {
-            "species": "Gigalith",
+            "species": "Avalugg",
             "min": 68,
-            "max": 71
+            "max": 71,
+            "form": 1
           },
           {
             "species": "Frosmoth",
@@ -3330,7 +3334,7 @@
             "max": 73
           },
           {
-            "species": "Drampa",
+            "species": "Vanilluxe",
             "min": 71,
             "max": 73
           },
@@ -3340,9 +3344,10 @@
             "max": 73
           },
           {
-            "species": "Noivern",
+            "species": "Mr. Mime",
             "min": 71,
-            "max": 73
+            "max": 73,
+            "form": 1
           },
           {
             "species": "Golurk",
@@ -4044,9 +4049,10 @@
             "max": 57
           },
           {
-            "species": "Clefable",
+            "species": "Darmanitan",
             "min": 54,
-            "max": 57
+            "max": 57,
+            "form": 2
           },
           {
             "species": "Frosmoth",
@@ -4054,9 +4060,10 @@
             "max": 57
           },
           {
-            "species": "Frosmoth",
+            "species": "Ninetales",
             "min": 54,
-            "max": 57
+            "max": 57,
+            "form": 1
           },
           {
             "species": "Cetitan",
@@ -4258,7 +4265,7 @@
             "max": 58
           },
           {
-            "species": "Cryogonal",
+            "species": "Minior",
             "min": 55,
             "max": 58
           }
@@ -5093,9 +5100,10 @@
             "max": 19
           },
           {
-            "species": "Grimer",
+            "species": "Rattata",
             "min": 17,
-            "max": 19
+            "max": 19,
+            "form": 1
           },
           {
             "species": "Gulpin",
@@ -6715,7 +6723,8 @@
           {
             "species": "Growlithe",
             "min": 10,
-            "max": 12
+            "max": 12,
+            "form": 1
           },
           {
             "species": "Toxel",
@@ -6943,7 +6952,7 @@
             "max": 13
           },
           {
-            "species": "Koffing",
+            "species": "Meltan",
             "min": 10,
             "max": 13
           },
@@ -6953,9 +6962,10 @@
             "max": 13
           },
           {
-            "species": "Timburr",
+            "species": "Grimer",
             "min": 10,
-            "max": 13
+            "max": 13,
+            "form": 1
           },
           {
             "species": "Elekid",
@@ -6963,9 +6973,10 @@
             "max": 13
           },
           {
-            "species": "Elekid",
+            "species": "Meowth",
             "min": 10,
-            "max": 13
+            "max": 13,
+            "form": 2
           },
           {
             "species": "Shroodle",
@@ -7147,7 +7158,7 @@
             "max": 43
           },
           {
-            "species": "Drifblim",
+            "species": "Cyclizar",
             "min": 40,
             "max": 43
           },
@@ -7157,7 +7168,7 @@
             "max": 43
           },
           {
-            "species": "Skarmory",
+            "species": "Centskorch",
             "min": 40,
             "max": 43
           },
@@ -7361,9 +7372,10 @@
             "max": 44
           },
           {
-            "species": "Skarmory",
+            "species": "Dugtrio",
             "min": 42,
-            "max": 44
+            "max": 44,
+            "form": 1
           }
         ],
         "shimmering_grass": [
@@ -8925,7 +8937,7 @@
             "max": 44
           },
           {
-            "species": "Mismagius",
+            "species": "Komala",
             "min": 41,
             "max": 44
           },
@@ -8935,9 +8947,10 @@
             "max": 44
           },
           {
-            "species": "Spiritomb",
+            "species": "Raticate",
             "min": 41,
-            "max": 44
+            "max": 44,
+            "form": 1
           },
           {
             "species": "Polteageist",
@@ -11629,9 +11642,10 @@
             "max": 21
           },
           {
-            "species": "Drilbur",
+            "species": "Yamask",
             "min": 19,
-            "max": 21
+            "max": 21,
+            "form": 1
           }
         ],
         "shimmering_grass": [
@@ -12733,7 +12747,7 @@
             "max": 77
           },
           {
-            "species": "Steelix",
+            "species": "Klefki",
             "min": 74,
             "max": 77
           },
@@ -13525,7 +13539,7 @@
             "max": 46
           },
           {
-            "species": "Gastrodon",
+            "species": "Aerodactyl",
             "min": 43,
             "max": 46
           },
@@ -13735,7 +13749,7 @@
             "max": 53
           },
           {
-            "species": "Rhydon",
+            "species": "Tyrantrum",
             "min": 50,
             "max": 53
           },
@@ -13745,7 +13759,7 @@
             "max": 53
           },
           {
-            "species": "Metang",
+            "species": "Bastiodon",
             "min": 50,
             "max": 53
           },
@@ -13775,7 +13789,7 @@
             "max": 53
           },
           {
-            "species": "Metang",
+            "species": "Rampardos",
             "min": 51,
             "max": 53
           }
@@ -14423,9 +14437,10 @@
             "max": 49
           },
           {
-            "species": "Clodsire",
+            "species": "Slowbro",
             "min": 45,
-            "max": 49
+            "max": 49,
+            "form": 1
           },
           {
             "species": "Politoed",
@@ -15871,7 +15886,7 @@
             "max": 22
           },
           {
-            "species": "Trapinch",
+            "species": "Cacnea",
             "min": 20,
             "max": 22
           }
@@ -16207,7 +16222,7 @@
             "max": 29
           },
           {
-            "species": "Trubbish",
+            "species": "Chatot",
             "min": 26,
             "max": 29
           },
@@ -16217,9 +16232,10 @@
             "max": 29
           },
           {
-            "species": "Ferroseed",
+            "species": "Squawkbily",
             "min": 26,
-            "max": 29
+            "max": 29,
+            "form": 1
           },
           {
             "species": "Liepard",
@@ -16381,9 +16397,10 @@
             "max": 33
           },
           {
-            "species": "Foongus",
+            "species": "Vulpix",
             "min": 30,
-            "max": 33
+            "max": 33,
+            "form": 1
           },
           {
             "species": "Steenee",
@@ -16416,9 +16433,10 @@
             "max": 33
           },
           {
-            "species": "Foongus",
+            "species": "Sandshrew",
             "min": 31,
-            "max": 33
+            "max": 33,
+            "form": 1
           },
           {
             "species": "Yanma",
@@ -16942,9 +16960,10 @@
             "max": 40
           },
           {
-            "species": "Axew",
+            "species": "Lycanroc",
             "min": 37,
-            "max": 40
+            "max": 40,
+            "form": 1
           },
           {
             "species": "Boldore",
@@ -17778,9 +17797,10 @@
       "methods": {
         "grass": [
           {
-            "species": "Stunfisk",
+            "species": "Goodra",
             "min": 71,
-            "max": 73
+            "max": 73,
+            "form": 1
           },
           {
             "species": "Toxicroak",
@@ -17823,9 +17843,10 @@
             "max": 73
           },
           {
-            "species": "Stunfisk",
+            "species": "Sliggoo",
             "min": 71,
-            "max": 73
+            "max": 73,
+            "form": 1
           },
           {
             "species": "Toxicroak",
@@ -18023,7 +18044,7 @@
             "max": 51
           },
           {
-            "species": "Pawniard",
+            "species": "Morpeko",
             "min": 48,
             "max": 51
           },
@@ -18033,7 +18054,7 @@
             "max": 51
           },
           {
-            "species": "Scrafty",
+            "species": "Meowstic",
             "min": 48,
             "max": 51
           },
@@ -18043,7 +18064,7 @@
             "max": 51
           },
           {
-            "species": "Garbodor",
+            "species": "Falinks",
             "min": 48,
             "max": 51
           },
@@ -18053,17 +18074,17 @@
             "max": 51
           },
           {
-            "species": "Liepard",
+            "species": "Porygon2",
             "min": 48,
             "max": 51
           },
           {
-            "species": "Revavroom",
+            "species": "Squawkbily",
             "min": 48,
             "max": 51
           },
           {
-            "species": "Revavroom",
+            "species": "Electrode",
             "min": 48,
             "max": 51
           },
@@ -18262,12 +18283,12 @@
             "max": 49
           },
           {
-            "species": "Bronzong",
+            "species": "Eldegoss",
             "min": 47,
             "max": 49
           },
           {
-            "species": "Sneasel",
+            "species": "Ninjask",
             "min": 47,
             "max": 49
           }
@@ -18519,7 +18540,7 @@
             "max": 47
           },
           {
-            "species": "Roserade",
+            "species": "Mothim",
             "min": 44,
             "max": 47
           },
@@ -18529,7 +18550,7 @@
             "max": 47
           },
           {
-            "species": "Heracross",
+            "species": "Illumise",
             "min": 44,
             "max": 47
           },
@@ -18539,7 +18560,7 @@
             "max": 47
           },
           {
-            "species": "Pinsir",
+            "species": "Volbeat",
             "min": 44,
             "max": 47
           },
@@ -18549,19 +18570,20 @@
             "max": 47
           },
           {
-            "species": "Combee",
+            "species": "Beedrill",
             "min": 44,
             "max": 47
           },
           {
-            "species": "Lilligant",
+            "species": "Vivillon",
             "min": 44,
             "max": 47
           },
           {
-            "species": "Lilligant",
+            "species": "Oricorio",
             "min": 44,
-            "max": 47
+            "max": 47,
+            "form": 1
           },
           {
             "species": "Rapidash",
@@ -18569,7 +18591,7 @@
             "max": 47
           },
           {
-            "species": "Sawsbuck",
+            "species": "Spinda",
             "min": 44,
             "max": 47
           }
@@ -18738,9 +18760,10 @@
             "max": 46
           },
           {
-            "species": "Pelipper",
+            "species": "Raichu",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 1
           },
           {
             "species": "Golbat",
@@ -19260,9 +19283,10 @@
             "max": 58
           },
           {
-            "species": "Floatzel",
+            "species": "Tatsugiri",
             "min": 45,
-            "max": 58
+            "max": 58,
+            "form": 1
           },
           {
             "species": "Pelipper",
@@ -19270,9 +19294,10 @@
             "max": 58
           },
           {
-            "species": "Swanna",
+            "species": "Tatsugiri",
             "min": 45,
-            "max": 58
+            "max": 58,
+            "form": 2
           }
         ],
         "rippling_rod": [
@@ -19653,7 +19678,7 @@
             "max": 71
           },
           {
-            "species": "Tauros",
+            "species": "Spinda",
             "min": 68,
             "max": 71
           },
@@ -19663,9 +19688,10 @@
             "max": 71
           },
           {
-            "species": "Marowak",
+            "species": "Oricorio",
             "min": 68,
-            "max": 71
+            "max": 71,
+            "form": 2
           },
           {
             "species": "Sandslash",
@@ -19842,7 +19868,7 @@
             "max": 29
           },
           {
-            "species": "Venipede",
+            "species": "Capsakid",
             "min": 26,
             "max": 29
           },
@@ -19852,9 +19878,10 @@
             "max": 29
           },
           {
-            "species": "Emolga",
+            "species": "Ponyta",
             "min": 26,
-            "max": 29
+            "max": 29,
+            "form": 1
           },
           {
             "species": "Mienfoo",
@@ -20659,9 +20686,10 @@
             "max": 4
           },
           {
-            "species": "Purrloin",
+            "species": "Zigzagoon",
             "min": 3,
-            "max": 4
+            "max": 4,
+            "form": 1
           }
         ],
         "shimmering_grass": [
@@ -20899,9 +20927,10 @@
             "max": 5
           },
           {
-            "species": "Sewaddle",
+            "species": "Wooper",
             "min": 4,
-            "max": 5
+            "max": 5,
+            "form": 1
           }
         ],
         "dark_grass": [
@@ -21186,14 +21215,16 @@
             "max": 54
           },
           {
-            "species": "Pelipper",
+            "species": "Exeggutor",
             "min": 51,
-            "max": 54
+            "max": 54,
+            "form": 1
           },
           {
-            "species": "Golduck",
+            "species": "Persian",
             "min": 51,
-            "max": 54
+            "max": 54,
+            "form": 1
           },
           {
             "species": "Sneasel",
@@ -21201,7 +21232,7 @@
             "max": 54
           },
           {
-            "species": "Pawniard",
+            "species": "Manectric",
             "min": 52,
             "max": 54
           }
@@ -21502,7 +21533,7 @@
             "max": 61
           },
           {
-            "species": "Primeape",
+            "species": "Medicham",
             "min": 58,
             "max": 61
           }
@@ -22122,7 +22153,7 @@
             "max": 6
           },
           {
-            "species": "Ralts",
+            "species": "Wurmple",
             "min": 4,
             "max": 6
           },
@@ -22132,9 +22163,10 @@
             "max": 6
           },
           {
-            "species": "Eevee",
+            "species": "Voltorb",
             "min": 4,
-            "max": 6
+            "max": 6,
+            "form": 1
           },
           {
             "species": "Riolu",
@@ -22142,9 +22174,10 @@
             "max": 6
           },
           {
-            "species": "Riolu",
+            "species": "Farfetch'd",
             "min": 4,
-            "max": 6
+            "max": 6,
+            "form": 1
           },
           {
             "species": "Snivy",
@@ -22274,7 +22307,7 @@
             "max": 77
           },
           {
-            "species": "Bellossom",
+            "species": "Cherrim",
             "min": 74,
             "max": 77
           },
@@ -23636,9 +23669,10 @@
             "max": 50
           },
           {
-            "species": "Rufflet",
+            "species": "Rockruff",
             "min": 47,
-            "max": 50
+            "max": 50,
+            "form": 1
           },
           {
             "species": "Vullaby",
@@ -23646,9 +23680,10 @@
             "max": 50
           },
           {
-            "species": "Vullaby",
+            "species": "Sneasel",
             "min": 47,
-            "max": 50
+            "max": 50,
+            "form": 1
           },
           {
             "species": "Bouffalant",
@@ -23656,9 +23691,10 @@
             "max": 50
           },
           {
-            "species": "Bouffalant",
+            "species": "Tauros",
             "min": 47,
-            "max": 50
+            "max": 50,
+            "form": 3
           },
           {
             "species": "Amoonguss",
@@ -23666,19 +23702,22 @@
             "max": 50
           },
           {
-            "species": "Amoonguss",
+            "species": "Tauros",
             "min": 47,
-            "max": 50
+            "max": 50,
+            "form": 2
           },
           {
-            "species": "Zweilous",
+            "species": "Squawkbily",
             "min": 47,
-            "max": 50
+            "max": 50,
+            "form": 2
           },
           {
-            "species": "Zweilous",
+            "species": "Tauros",
             "min": 47,
-            "max": 50
+            "max": 50,
+            "form": 1
           },
           {
             "species": "Drapion",
@@ -24394,7 +24433,7 @@
             "max": 81
           },
           {
-            "species": "Politoed",
+            "species": "Primarina",
             "min": 79,
             "max": 81
           },
@@ -25006,9 +25045,10 @@
             "max": 81
           },
           {
-            "species": "Ledian",
+            "species": "Oricorio",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 3
           },
           {
             "species": "Noctowl",
@@ -25138,7 +25178,7 @@
             "max": 80
           },
           {
-            "species": "Farigiraf",
+            "species": "SandShocks",
             "min": 78,
             "max": 80
           },
@@ -25268,7 +25308,7 @@
             "max": 81
           },
           {
-            "species": "Lycanroc",
+            "species": "ScreamTail",
             "min": 79,
             "max": 81
           },
@@ -25278,9 +25318,10 @@
             "max": 81
           },
           {
-            "species": "Mudsdale",
+            "species": "Marowak",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 1
           },
           {
             "species": "Skarmory",
@@ -25480,9 +25521,10 @@
             "max": 87
           },
           {
-            "species": "Fearow",
+            "species": "Braviary",
             "min": 85,
-            "max": 87
+            "max": 87,
+            "form": 1
           }
         ],
         "surf": [
@@ -25682,9 +25724,10 @@
             "max": 89
           },
           {
-            "species": "Gyarados",
+            "species": "Greninja",
             "min": 87,
-            "max": 89
+            "max": 89,
+            "form": 2
           },
           {
             "species": "Milotic",
@@ -26140,7 +26183,7 @@
             "max": 80
           },
           {
-            "species": "Houndoom",
+            "species": "Iron Moth",
             "min": 78,
             "max": 80
           },
@@ -26150,9 +26193,10 @@
             "max": 80
           },
           {
-            "species": "Magmortar",
+            "species": "Typhlosion",
             "min": 78,
-            "max": 80
+            "max": 80,
+            "form": 1
           },
           {
             "species": "Dusknoir",
@@ -26220,7 +26264,7 @@
             "max": 80
           },
           {
-            "species": "Magmortar",
+            "species": "FluttrMane",
             "min": 78,
             "max": 80
           },
@@ -26888,9 +26932,10 @@
             "max": 81
           },
           {
-            "species": "Slowbro",
+            "species": "Slowking",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 1
           },
           {
             "species": "Slowking",
@@ -27151,7 +27196,7 @@
             "max": 86
           },
           {
-            "species": "Pinsir",
+            "species": "SlithrWing",
             "min": 84,
             "max": 86
           },
@@ -27161,7 +27206,7 @@
             "max": 86
           },
           {
-            "species": "Volcarona",
+            "species": "BruteBonnt",
             "min": 84,
             "max": 86
           },
@@ -27171,9 +27216,10 @@
             "max": 86
           },
           {
-            "species": "Yanmega",
+            "species": "Lilligant",
             "min": 84,
-            "max": 86
+            "max": 86,
+            "form": 1
           },
           {
             "species": "Kleavor",
@@ -27250,7 +27296,7 @@
             "max": 91
           },
           {
-            "species": "Sandslash",
+            "species": "Great Tusk",
             "min": 89,
             "max": 91
           }
@@ -27857,7 +27903,7 @@
             "max": 88
           },
           {
-            "species": "Xatu",
+            "species": "Charizard",
             "min": 86,
             "max": 88
           },
@@ -28496,7 +28542,7 @@
             "max": 92
           },
           {
-            "species": "Slowbro",
+            "species": "IronThorns",
             "min": 90,
             "max": 92
           }
@@ -28610,7 +28656,7 @@
             "max": 92
           },
           {
-            "species": "Aggron",
+            "species": "IronValint",
             "min": 90,
             "max": 92
           },
@@ -28680,7 +28726,7 @@
             "max": 92
           },
           {
-            "species": "Aggron",
+            "species": "IronTreads",
             "min": 90,
             "max": 92
           },
@@ -28750,7 +28796,7 @@
             "max": 92
           },
           {
-            "species": "Aggron",
+            "species": "RoarngMoon",
             "min": 90,
             "max": 92
           },
@@ -28810,7 +28856,7 @@
             "max": 87
           },
           {
-            "species": "Machamp",
+            "species": "Iron Hands",
             "min": 85,
             "max": 87
           },
@@ -28820,9 +28866,10 @@
             "max": 87
           },
           {
-            "species": "Conkeldurr",
+            "species": "Ursaluna",
             "min": 85,
-            "max": 87
+            "max": 87,
+            "form": 1
           },
           {
             "species": "Annihilape",
@@ -29268,7 +29315,7 @@
             "max": 91
           },
           {
-            "species": "Wobbuffet",
+            "species": "IronJuglis",
             "min": 89,
             "max": 91
           }
@@ -29768,7 +29815,7 @@
             "max": 91
           },
           {
-            "species": "Cetitan",
+            "species": "IronBundle",
             "min": 89,
             "max": 91
           },
