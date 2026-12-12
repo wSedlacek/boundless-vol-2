@@ -25,7 +25,9 @@
       "ability1": "Dry Skin",
       "ability2": "Triage",
       "ability_hidden": "Damp",
-      "note": "BST 405 -> 465; genuine Dry Skin Rain counter"
+      "note": "Bug/Ghost cordyceps zombie (CW2 signature; drops 4x Fire & 4x Flying, STAB Poltergeist)",
+      "type1": "Bug",
+      "type2": "Ghost"
     },
     {
       "species": "Wigglytuff",
@@ -95,7 +97,6 @@
       "ability2": "Stakeout",
       "ability_hidden": "Swarm",
       "note": "BST 400 -> 470; Sticky Web & Sniper hazard setter",
-      "type2": "Dark",
       "reason": "CW2-scale Bug/Dark Sniper/Merciless spider (515 BST)"
     },
     {
@@ -110,7 +111,6 @@
       "ability2": "Rock Head",
       "ability_hidden": "Rattled",
       "note": "BST 410 -> 465; Rock Head recoil tank",
-      "type2": "Grass",
       "reason": "CW2-scale Rock/Grass Rock Head Wood Hammer/Head Smash tree (490 BST)"
     },
     {
@@ -166,7 +166,6 @@
       "ability2": "Strong Jaw",
       "ability_hidden": "Moxie",
       "note": "BST 420 -> 475; Intimidate/Strong Jaw early Dark",
-      "type2": "Fighting",
       "reason": "CW2-scale Dark/Fighting Intimidate/Moxie wolf (505 BST)"
     },
     {
@@ -181,7 +180,6 @@
       "ability2": "Tinted Lens",
       "ability_hidden": "Swarm",
       "note": "BST 395 -> 460; Quiver Dance special Bug",
-      "type2": "Fairy",
       "reason": "CW2-scale Bug/Fairy Quiver Dance butterfly (500 BST)"
     },
     {
@@ -337,7 +335,6 @@
       "ability2": "Sharpness",
       "ability_hidden": "Swarm",
       "note": "BST 384 -> 470; early Technician/Sharpness Bug",
-      "type2": "Normal",
       "reason": "CW2-scale Bug/Normal Technician/Punk Rock maestro (505 BST)"
     },
     {
@@ -392,7 +389,6 @@
       "ability2": "Storm Drain",
       "ability_hidden": "Water Veil",
       "note": "BST 460 -> 515; fast Storm Drain Rain pivot",
-      "type2": "Fairy",
       "reason": "CW2-scale Water/Fairy Storm Drain/Swift Swim butterflyfish (540 BST)"
     },
     {
@@ -407,7 +403,6 @@
       "ability2": "No Guard",
       "ability_hidden": "Stakeout",
       "note": "BST 420 -> 480; Unova Route 19 scout with No Guard / Analytic",
-      "type2": "Electric",
       "reason": "CW2-scale Normal/Electric Analytic/No Guard lookout (510 BST)"
     },
     {
@@ -487,7 +482,6 @@
       "ability2": "Unburden",
       "ability_hidden": "Run Away",
       "note": "BST 455 -> 495; special Stakeout fox",
-      "type2": "Fire",
       "reason": "CW2-scale Dark/Fire Stakeout/Unburden kitsune (525 BST)"
     },
     {
@@ -595,7 +589,9 @@
       "ability1": "Sniper",
       "ability2": "Technician",
       "ability_hidden": "Keen Eye",
-      "note": "BST 442 -> 485; sharp high-speed Drill Peck bird"
+      "note": "Dark/Flying aggressive hawk (4-hack consensus; breaks Normal/Flying clutter)",
+      "type1": "Dark",
+      "type2": "Flying"
     },
     {
       "species": "Arbok",
@@ -608,9 +604,10 @@
       "ability1": "Intimidate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Shed Skin",
-      "note": "BST 448 -> 495; Intimidate/Strong Jaw Coil cobra",
-      "type2": "Dragon",
-      "reason": "CW2-scale Poison/Dragon Intimidate/Shed Skin cobra (530 BST)"
+      "note": "Poison/Dark venomous ambush cobra (4-hack consensus; Strong Jaw Crunch/Sucker Punch STAB)",
+      "type2": "Dark",
+      "reason": "CW2-scale Poison/Dragon Intimidate/Shed Skin cobra (530 BST)",
+      "type1": "Poison"
     },
     {
       "species": "Sandslash",
@@ -746,7 +743,9 @@
       "ability1": "Transistor",
       "ability2": "Lightningrod",
       "ability_hidden": "Plus",
-      "note": "BST 405 -> 470; Transistor fast special Electric"
+      "note": "Electric/Fire positive-charge twin (CW2 duo contrast with Electric/Ice Minun)",
+      "type1": "Electric",
+      "type2": "Fire"
     },
     {
       "species": "Minun",
@@ -759,7 +758,9 @@
       "ability1": "Volt Absorb",
       "ability2": "Prankster",
       "ability_hidden": "Minus",
-      "note": "BST 405 -> 470; Volt Absorb/Prankster support"
+      "note": "Electric/Ice negative-charge twin (CW2 BoltBeam contrast with Electric/Fire Plusle)",
+      "type1": "Electric",
+      "type2": "Ice"
     },
     {
       "species": "Spinda",
@@ -773,7 +774,6 @@
       "ability2": "Simple",
       "ability_hidden": "Own Tempo",
       "note": "BST 360 -> 450 (+90); accessible Contrary Superpower",
-      "type2": "Psychic",
       "reason": "CW2-scale Normal/Psychic Contrary dancer (520 BST)"
     },
     {
@@ -814,7 +814,9 @@
       "ability1": "Flower Gift",
       "ability2": "Flower Gift",
       "ability_hidden": "Chlorophyll",
-      "note": "BST 450 -> 505; real Sun Flower Gift threat"
+      "note": "Grass/Fire Sunshine blossom (CW2; Sun Weather Ball/Flamethrower + Solar Beam)",
+      "type1": "Grass",
+      "type2": "Fire"
     },
     {
       "species": "Purugly",
@@ -854,7 +856,6 @@
       "ability2": "Strong Jaw",
       "ability_hidden": "Levitate",
       "note": "BST 454 -> 510; Levitate/Strong Jaw Power Whip trap",
-      "type2": "Steel",
       "reason": "CW2-scale Grass/Steel Levitate flytrap (535 BST)"
     },
     {
@@ -1242,7 +1243,6 @@
       "ability2": "Wind Rider",
       "ability_hidden": "Flame Body",
       "note": "Blazing Wind Rider physical speedster (525)",
-      "type2": "Fairy",
       "reason": "CW2-scale Fire/Fairy Reckless/Flash Fire unicorn (555 BST)"
     },
     {
@@ -1322,7 +1322,6 @@
       "spa": 105,
       "spd": 135,
       "spe": 105,
-      "type2": "Steel",
       "ability1": "Levitate",
       "ability2": "Ice Scales",
       "ability_hidden": "Levitate",
@@ -1340,7 +1339,6 @@
       "ability2": "Well-Baked Body",
       "ability_hidden": "White Smoke",
       "note": "Well-Baked Body mixed Fire breaker (515)",
-      "type2": "Ground",
       "reason": "CW2-scale Fire/Ground Tough Claws/Flash Fire anteater (550 BST)"
     },
     {
@@ -1522,7 +1520,9 @@
       "ability1": "Intimidate",
       "ability2": "Rock Head",
       "ability_hidden": "Reckless",
-      "note": "Fire/Fighting: Intimidate bruiser vs Rock Head Flare Blitz/Head Smash"
+      "note": "Fire/Ground (breaks 3rd Fire/Fighting starter clone; STAB Earthquake/Headlong Rush)",
+      "type1": "Fire",
+      "type2": "Ground"
     },
     {
       "species": "Chesnaught",
@@ -1616,7 +1616,9 @@
       "ability1": "Aftermath",
       "ability2": "Transistor",
       "ability_hidden": "Soundproof",
-      "note": "Special attack lifted so 150 Spe hits hard (515)"
+      "note": "Electric/Steel metallic Pok\u00e9 Ball (3-hack consensus; 11 resistances + Flash Cannon)",
+      "type1": "Electric",
+      "type2": "Steel"
     },
     {
       "species": "Marowak",
@@ -1629,7 +1631,9 @@
       "ability1": "Rock Head",
       "ability2": "Lightningrod",
       "ability_hidden": "Battle Armor",
-      "note": "Bulkier Thick Club / Rock Head bone warrior (475)"
+      "note": "Ground/Ghost Lavender Tower spirit (CW2/SS; contrasts Alolan Fire/Ghost)",
+      "type1": "Ground",
+      "type2": "Ghost"
     },
     {
       "species": "Weezing",
@@ -1642,7 +1646,9 @@
       "ability1": "Levitate",
       "ability2": "Neutralizing Gas",
       "ability_hidden": "Stench",
-      "note": "Physical wall & ability disruptor (510)"
+      "note": "Poison/Fire burning furnace smog (CW2/SS; Levitate erases 4x Ground + Will-O-Wisp/Flamethrower)",
+      "type1": "Poison",
+      "type2": "Fire"
     },
     {
       "species": "Kabutops",
@@ -1750,7 +1756,9 @@
       "ability1": "Rock Head",
       "ability2": "Heavy Metal",
       "ability_hidden": "Filter",
-      "note": "Rock Head / modernized Heavy Metal titan (545)"
+      "note": "Pure Steel (RR/LumPlat consensus; drops double 4x weaknesses, mirrors Mega Aggron)",
+      "type1": "Steel",
+      "type2": "Steel"
     },
     {
       "species": "Manectric",
@@ -1819,7 +1827,9 @@
       "ability1": "Levitate",
       "ability2": "Levitate",
       "ability_hidden": "Levitate",
-      "note": "Focused cosmic special tank (500)"
+      "note": "Rock/Fairy moon meteorite (CW2 duo with Solrock; Levitate + Moonblast)",
+      "type1": "Rock",
+      "type2": "Fairy"
     },
     {
       "species": "Solrock",
@@ -1832,7 +1842,9 @@
       "ability1": "Levitate",
       "ability2": "Drought",
       "ability_hidden": "Levitate",
-      "note": "Physical sun-stone Drought setter (500)"
+      "note": "Rock/Fire sun meteorite (3-hack consensus; Levitate removes 4x Ground!)",
+      "type1": "Rock",
+      "type2": "Fire"
     },
     {
       "species": "Whiscash",
@@ -1939,7 +1951,9 @@
       "ability1": "Mold Breaker",
       "ability2": "Rock Head",
       "ability_hidden": "Sheer Force",
-      "note": "Rock Head Head Smash + usable 78 Speed (515)"
+      "note": "Rock/Dragon dinosaur (3-hack consensus; resistances + Outrage/Dragon Claw STAB)",
+      "type1": "Rock",
+      "type2": "Dragon"
     },
     {
       "species": "Floatzel",
@@ -1978,7 +1992,9 @@
       "ability1": "Scrappy",
       "ability2": "Reckless",
       "ability_hidden": "Limber",
-      "note": "Accessible Scrappy base Lopunny (510)"
+      "note": "Normal/Fighting (9-hack consensus; Scrappy STAB Close Combat/Hi Jump Kick)",
+      "type1": "Normal",
+      "type2": "Fighting"
     },
     {
       "species": "Spiritomb",
@@ -2096,7 +2112,9 @@
       "ability1": "Sturdy",
       "ability2": "Levitate",
       "ability_hidden": "Magnet Pull",
-      "note": "Levitate removes 4x Ground weakness (545)"
+      "note": "Rock/Electric compass magnet (BB2R; drops 4x Fighting + Magnet Pull Volt Switch)",
+      "type1": "Rock",
+      "type2": "Electric"
     },
     {
       "species": "Froslass",
@@ -2174,7 +2192,9 @@
       "ability1": "Psychic Surge",
       "ability2": "Magic Bounce",
       "ability_hidden": "Synchronize",
-      "note": "Bulky Psychic Surge dream tank (500)"
+      "note": "Psychic/Fairy dream tapir (CW2/BB2R consensus; bulky Trick Room Fairy)",
+      "type1": "Psychic",
+      "type2": "Fairy"
     },
     {
       "species": "Zebstrika",
@@ -2268,7 +2288,6 @@
       "ability2": "Aftermath",
       "ability_hidden": "Weak Armor",
       "note": "Toxic Debris bulky hazard setter (505)",
-      "type2": "Steel",
       "reason": "CW2-scale Poison/Steel Aftermath/Toxic Debris tank (535 BST)"
     },
     {
@@ -2298,7 +2317,6 @@
       "ability2": "Psychic Surge",
       "ability_hidden": "Telepathy",
       "note": "Analytic/Psychic Surge Trick Room star (500)",
-      "type2": "Electric",
       "reason": "CW2-scale Psychic/Electric Analytic/Psychic Surge alien (535 BST)"
     },
     {
@@ -2501,7 +2519,6 @@
       "spa": 50,
       "spd": 85,
       "spe": 98,
-      "type2": "Fire",
       "ability1": "Well-Baked Body",
       "ability2": "Well-Baked Body",
       "ability_hidden": "Aroma Veil",
@@ -2598,7 +2615,9 @@
       "ability1": "Adaptability",
       "ability2": "Contrary",
       "ability_hidden": "Overgrow",
-      "note": "Mid Unova starter: Adaptability or Contrary"
+      "note": "Grass/Dragon bridge to Serperior",
+      "type1": "Grass",
+      "type2": "Dragon"
     },
     {
       "species": "Tepig",
@@ -2612,7 +2631,9 @@
       "ability1": "Intimidate",
       "ability2": "Rock Head",
       "ability_hidden": "Reckless",
-      "note": "Mid Unova starter: Intimidate or Rock Head"
+      "note": "Fire/Ground bridge to Fire/Ground Emboar",
+      "type1": "Fire",
+      "type2": "Ground"
     },
     {
       "species": "Oshawott",
@@ -2626,7 +2647,9 @@
       "ability1": "Sharpness",
       "ability2": "Regenerator",
       "ability_hidden": "Torrent",
-      "note": "Mid Unova starter: Sharpness or Regenerator"
+      "note": "Water/Fighting bridge to Samurott",
+      "type1": "Water",
+      "type2": "Fighting"
     },
     {
       "species": "Venusaur",
@@ -2652,7 +2675,9 @@
       "ability1": "Solar Power",
       "ability2": "Tough Claws",
       "ability_hidden": "Blaze",
-      "note": "Solar Power special nuke vs Tough Claws physical DD (545)"
+      "note": "Fire/Dragon (5-hack consensus; drops 4x Rock weakness, STAB Dragon Pulse/Claw)",
+      "type1": "Fire",
+      "type2": "Dragon"
     },
     {
       "species": "Blaziken",
@@ -2784,7 +2809,10 @@
       "ability1": "Solar Power",
       "ability2": "Tough Claws",
       "ability_hidden": "Blaze",
-      "reason": "Starter mid parity: Solar Power or Tough Claws"
+      "reason": "Starter mid parity: Solar Power or Tough Claws",
+      "type1": "Fire",
+      "type2": "Dragon",
+      "note": "Fire/Dragon bridge to Fire/Dragon Charizard"
     },
     {
       "species": "Squirtle",
@@ -2798,7 +2826,10 @@
       "ability1": "Mega Launcher",
       "ability2": "Filter",
       "ability_hidden": "Rain Dish",
-      "reason": "Starter mid parity: Mega Launcher or Filter"
+      "reason": "Starter mid parity: Mega Launcher or Filter",
+      "type1": "Water",
+      "type2": "Steel",
+      "note": "Water/Steel bridge to Blastoise"
     },
     {
       "species": "Chikorita",
@@ -2812,7 +2843,10 @@
       "ability1": "Grassy Surge",
       "ability2": "Triage",
       "ability_hidden": "Natural Cure",
-      "reason": "Starter mid parity: Grassy Surge or Triage"
+      "reason": "Starter mid parity: Grassy Surge or Triage",
+      "type1": "Grass",
+      "type2": "Fairy",
+      "note": "Grass/Fairy bridge to Meganium"
     },
     {
       "species": "Cyndaquil",
@@ -2826,7 +2860,10 @@
       "ability1": "Flash Fire",
       "ability2": "Drought",
       "ability_hidden": "Blaze",
-      "reason": "Starter mid parity: Flash Fire or Drought"
+      "reason": "Starter mid parity: Flash Fire or Drought",
+      "type1": "Fire",
+      "type2": "Ground",
+      "note": "Fire/Ground bridge to Typhlosion"
     },
     {
       "species": "Totodile",
@@ -2854,7 +2891,10 @@
       "ability1": "Unburden",
       "ability2": "Sharpness",
       "ability_hidden": "Overgrow",
-      "reason": "Starter mid parity: Unburden or Sharpness"
+      "reason": "Starter mid parity: Unburden or Sharpness",
+      "type1": "Grass",
+      "type2": "Dragon",
+      "note": "Grass/Dragon bridge to Sceptile"
     },
     {
       "species": "Torchic",
@@ -3222,7 +3262,10 @@
       "ability1": "Tinted Lens",
       "ability2": "Shield Dust",
       "ability_hidden": "Wonder Skin",
-      "reason": "Quiver Dance Tinted Lens / Shield Dust special moth (495 BST)"
+      "reason": "Quiver Dance Tinted Lens / Shield Dust special moth (495 BST)",
+      "type1": "Bug",
+      "type2": "Psychic",
+      "note": "Bug/Psychic (3-hack consensus; native Gen 1 Psychic movepool + Quiver Dance)"
     },
     {
       "species": "Dugtrio",
@@ -3326,7 +3369,10 @@
       "ability1": "Rock Head",
       "ability2": "Moxie",
       "ability_hidden": "Tangled Feet",
-      "reason": "Normal/Flying Rock Head Double-Edge/Brave Bird or Moxie sprint striker (505 BST)"
+      "reason": "Normal/Flying Rock Head Double-Edge/Brave Bird or Moxie sprint striker (505 BST)",
+      "type1": "Ground",
+      "type2": "Flying",
+      "note": "Ground/Flying flightless roadrunner (CW2/SS; Electric immunity + STAB Drill Run)"
     },
     {
       "species": "Muk",
@@ -3531,7 +3577,10 @@
       "ability1": "Water Absorb",
       "ability2": "Refrigerate",
       "ability_hidden": "Hydration",
-      "reason": "Water Absorb tank or Refrigerate Boomburst/Hyper Voice leviathan (550 BST)"
+      "reason": "Water Absorb tank or Refrigerate Boomburst/Hyper Voice leviathan (550 BST)",
+      "type1": "Water",
+      "type2": "Dragon",
+      "note": "Water/Dragon plesiosaur (3-hack consensus; drops Rock/Fighting/Steel weaknesses)"
     },
     {
       "species": "Ditto",
@@ -3715,8 +3764,7 @@
       "ability1": "Levitate",
       "ability2": "Magic Guard",
       "ability_hidden": "Protean",
-      "reason": "CW2-scale Psychic/Ghost mystical glyph (480 BST)",
-      "type2": "Ghost"
+      "reason": "CW2-scale Psychic/Ghost mystical glyph (480 BST)"
     },
     {
       "species": "Steelix",
@@ -4047,7 +4095,10 @@
       "ability1": "Intimidate",
       "ability2": "Reckless",
       "ability_hidden": "Gale Wings",
-      "reason": "Dual premiere abilities Intimidate or Reckless (510 BST)"
+      "reason": "Dual premiere abilities Intimidate or Reckless (510 BST)",
+      "type1": "Fighting",
+      "type2": "Flying",
+      "note": "Fighting/Flying (CW2/SS consensus; Reckless/Intimidate STAB Close Combat)"
     },
     {
       "species": "Roserade",
@@ -4182,7 +4233,6 @@
       "spa": 85,
       "spd": 100,
       "spe": 50,
-      "type2": "Fairy",
       "ability1": "Unaware",
       "ability2": "Cloud Nine",
       "ability_hidden": "Thick Fat",
@@ -4220,7 +4270,10 @@
       "ability1": "Speed Boost",
       "ability2": "Tinted Lens",
       "ability_hidden": "Compoundeyes",
-      "reason": "Premiere Bug/Flying sweeper with Speed Boost or Tinted Lens (525 BST)"
+      "reason": "Premiere Bug/Flying sweeper with Speed Boost or Tinted Lens (525 BST)",
+      "type1": "Bug",
+      "type2": "Dragon",
+      "note": "Bug/Dragon dragonfly (drops 4x Rock; Tinted Lens/Speed Boost Dragon Pulse)"
     },
     {
       "species": "Gliscor",
@@ -4247,7 +4300,10 @@
       "ability1": "Adaptability",
       "ability2": "Download",
       "ability_hidden": "Analytic",
-      "reason": "Already dual-premiere; locked cleanly (535 BST)"
+      "reason": "Already dual-premiere; locked cleanly (535 BST)",
+      "type1": "Normal",
+      "type2": "Electric",
+      "note": "Normal/Electric corrupted cyber-sweeper (CW2; Adaptability/Download STAB Thunderbolt)"
     },
     {
       "species": "Gallade",
@@ -4411,8 +4467,7 @@
       "ability1": "Adaptability",
       "ability2": "Rock Head",
       "ability_hidden": "Mold Breaker",
-      "reason": "CW2-scale Water/Ghost Adaptability/Rock Head striker (515 BST)",
-      "type2": "Ghost"
+      "reason": "CW2-scale Water/Ghost Adaptability/Rock Head striker (515 BST)"
     },
     {
       "species": "Krookodile",
@@ -4490,7 +4545,10 @@
       "ability1": "Mummy",
       "ability2": "Purifying Salt",
       "ability_hidden": "Magic Bounce",
-      "reason": "Mummy contact punisher or Purifying Salt status-immune fortress (510 BST)"
+      "reason": "Mummy contact punisher or Purifying Salt status-immune fortress (510 BST)",
+      "type1": "Ghost",
+      "type2": "Steel",
+      "note": "Ghost/Steel golden sarcophagus (5-hack consensus; 9 resistances + 3 immunities)"
     },
     {
       "species": "Carracosta",
@@ -4646,7 +4704,10 @@
       "ability1": "Levitate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Volt Absorb",
-      "reason": "Zero-weakness Levitate or Strong Jaw Crunch/Thunder Fang eel (540 BST)"
+      "reason": "Zero-weakness Levitate or Strong Jaw Crunch/Thunder Fang eel (540 BST)",
+      "type1": "Electric",
+      "type2": "Water",
+      "note": "Electric/Water electric eel (VW+; Levitate leaves only Grass weakness + STAB Scald/Flip Turn)"
     },
     {
       "species": "Chandelure",
@@ -4666,7 +4727,10 @@
       "ability1": "Mold Breaker",
       "ability2": "Rivalry",
       "ability_hidden": "Sharpness",
-      "reason": "Mold Breaker or modernized Layer-1 shared-type Rivalry (Sharpness HA, 540 BST)"
+      "reason": "Mold Breaker or modernized Layer-1 shared-type Rivalry (Sharpness HA, 540 BST)",
+      "type1": "Dragon",
+      "type2": "Steel",
+      "note": "Dragon/Steel axe-blade dragon (VW+; Fairy neutrality + STAB Iron Head/Smart Strike)"
     },
     {
       "species": "Accelgor",
@@ -4719,8 +4783,7 @@
       "ability1": "Reckless",
       "ability2": "Sap Sipper",
       "ability_hidden": "Rock Head",
-      "reason": "CW2-scale Normal/Ground Reckless/Sap Sipper bison (540 BST)",
-      "type2": "Ground"
+      "reason": "CW2-scale Normal/Ground Reckless/Sap Sipper bison (540 BST)"
     },
     {
       "species": "Braviary",
@@ -4883,7 +4946,10 @@
       "ability1": "Strong Jaw",
       "ability2": "Swift Swim",
       "ability_hidden": "Solid Rock",
-      "reason": "Drops Shell Armor dud; Strong Jaw or Swift Swim snapping turtle (510 BST)"
+      "reason": "Drops Shell Armor dud; Strong Jaw or Swift Swim snapping turtle (510 BST)",
+      "type1": "Water",
+      "type2": "Fighting",
+      "note": "Water/Fighting snapping-turtle brawler (RR; drops 4x Grass + STAB Close Combat)"
     },
     {
       "species": "Barraskewda",
@@ -5067,7 +5133,10 @@
       "ability1": "Steam Engine",
       "ability2": "Flash Fire",
       "ability_hidden": "Flame Body",
-      "reason": "Steam Engine Water/Fire-speed cannon or Flash Fire wall (535 BST)"
+      "reason": "Steam Engine Water/Fire-speed cannon or Flash Fire wall (535 BST)",
+      "type1": "Steel",
+      "type2": "Fire",
+      "note": "Steel/Fire coal locomotive furnace (RR; drops 4x Water + 9 Steel resistances)"
     },
     {
       "species": "Sandaconda",
@@ -6162,21 +6231,30 @@
       "ability1": "Levitate",
       "ability2": "Magic Bounce",
       "ability_hidden": "Synchronize",
-      "reason": "Nacrene Lv75 Lake Guardian: Levitate or Magic Bounce"
+      "reason": "Nacrene Lv75 Lake Guardian: Levitate or Magic Bounce",
+      "type1": "Psychic",
+      "type2": "Fairy",
+      "note": "Psychic/Fairy Lake Guardian pixie (4-hack consensus)"
     },
     {
       "species": "Mesprit",
       "ability1": "Levitate",
       "ability2": "Psychic Surge",
       "ability_hidden": "Synchronize",
-      "reason": "Celestial Tower Lv75 Lake Guardian: Levitate or Psychic Surge"
+      "reason": "Celestial Tower Lv75 Lake Guardian: Levitate or Psychic Surge",
+      "type1": "Psychic",
+      "type2": "Fairy",
+      "note": "Psychic/Fairy Lake Guardian pixie (4-hack consensus)"
     },
     {
       "species": "Azelf",
       "ability1": "Levitate",
       "ability2": "Mold Breaker",
       "ability_hidden": "Adaptability",
-      "reason": "Route 23 Lv75 Lake Guardian: Levitate or Mold Breaker"
+      "reason": "Route 23 Lv75 Lake Guardian: Levitate or Mold Breaker",
+      "type1": "Psychic",
+      "type2": "Fairy",
+      "note": "Psychic/Fairy Lake Guardian pixie (4-hack consensus)"
     },
     {
       "species": "Heatran",
@@ -6190,7 +6268,10 @@
       "ability1": "Levitate",
       "ability2": "Natural Cure",
       "ability_hidden": "Magic Bounce",
-      "reason": "Marvelous Bridge Lv75 Lunar Guardian: Levitate or Natural Cure"
+      "reason": "Marvelous Bridge Lv75 Lunar Guardian: Levitate or Natural Cure",
+      "type1": "Psychic",
+      "type2": "Fairy",
+      "note": "Psychic/Fairy Lunar Guardian (canonical moon-fairy counterpart to Darkrai)"
     },
     {
       "species": "Cobalion",
@@ -7587,21 +7668,26 @@
       "spa": 41,
       "spd": 41,
       "spe": 80,
-      "reason": "CW2 pre-evo parity with Fearow (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Fearow (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Dark",
+      "type2": "Flying",
+      "note": "Dark/Flying aggressive hawk bridge to Fearow"
     },
     {
       "species": "Ekans",
       "ability1": "Intimidate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Shed Skin",
-      "type2": "Dragon",
+      "type2": "Dark",
       "hp": 45,
       "atk": 70,
       "def": 54,
       "spa": 50,
       "spd": 64,
       "spe": 65,
-      "reason": "CW2 pre-evo parity with Arbok (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Arbok (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Poison",
+      "note": "Poison/Dark venomous ambush serpent (4-hack consensus, matches Arbok)"
     },
     {
       "species": "Pikachu",
@@ -7778,7 +7864,10 @@
       "spa": 55,
       "spd": 65,
       "spe": 35,
-      "reason": "CW2 pre-evo parity with Parasect (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Parasect (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Bug",
+      "type2": "Ghost",
+      "note": "Bug/Ghost cordyceps host bridge to Parasect"
     },
     {
       "species": "Venonat",
@@ -7791,7 +7880,10 @@
       "spa": 46,
       "spd": 61,
       "spe": 51,
-      "reason": "CW2 pre-evo parity with Venomoth (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Venomoth (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Bug",
+      "type2": "Psychic",
+      "note": "Bug/Psychic bridge to Venomoth"
     },
     {
       "species": "Diglett",
@@ -8045,7 +8137,10 @@
       "spa": 41,
       "spd": 41,
       "spe": 81,
-      "reason": "CW2 pre-evo parity with Dodrio (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Dodrio (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Ground",
+      "type2": "Flying",
+      "note": "Ground/Flying roadrunner bridge to Dodrio"
     },
     {
       "species": "Seel",
@@ -8158,7 +8253,10 @@
       "spa": 65,
       "spd": 61,
       "spe": 106,
-      "reason": "CW2 pre-evo parity with Electrode (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Electrode (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Electric",
+      "type2": "Steel",
+      "note": "Electric/Steel metallic ball bridge to Electrode"
     },
     {
       "species": "Exeggcute",
@@ -8210,7 +8308,10 @@
       "spa": 66,
       "spd": 51,
       "spe": 41,
-      "reason": "CW2 pre-evo parity with Weezing (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Weezing (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Poison",
+      "type2": "Fire",
+      "note": "Poison/Fire burning smog bridge to Weezing"
     },
     {
       "species": "Rhyhorn",
@@ -8264,7 +8365,10 @@
       "ability1": "Swift Swim",
       "ability2": "Sniper",
       "ability_hidden": "Mega Launcher",
-      "reason": "CW2 pre-evo parity with Kingdra (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Kingdra (+0 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Water",
+      "type2": "Dragon",
+      "note": "Water/Dragon bridge to Kingdra"
     },
     {
       "species": "Goldeen",
@@ -8351,7 +8455,10 @@
       "spa": 89,
       "spd": 79,
       "spe": 44,
-      "reason": "CW2 pre-evo parity with Porygon-Z (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Porygon-Z (+24 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Normal",
+      "type2": "Electric",
+      "note": "Normal/Electric digital program bridge to Porygon2/Z"
     },
     {
       "species": "Omanyte",
@@ -8423,7 +8530,10 @@
       "spa": 46,
       "spd": 66,
       "spe": 60,
-      "reason": "CW2 pre-evo parity with Noctowl (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Noctowl (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Psychic",
+      "type2": "Flying",
+      "note": "Psychic/Flying bridge to Noctowl"
     },
     {
       "species": "Ledyba",
@@ -8444,7 +8554,6 @@
       "ability1": "Sniper",
       "ability2": "Stakeout",
       "ability_hidden": "Swarm",
-      "type2": "Dark",
       "hp": 50,
       "atk": 70,
       "def": 50,
@@ -8734,7 +8843,10 @@
       "spa": 56,
       "spd": 56,
       "spe": 46,
-      "reason": "CW2 pre-evo parity with Ursaluna (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Ursaluna (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Normal",
+      "type2": "Ground",
+      "note": "Normal/Ground bridge to Ursaring/Ursaluna"
     },
     {
       "species": "Slugma",
@@ -8747,7 +8859,10 @@
       "spa": 80,
       "spd": 50,
       "spe": 30,
-      "reason": "CW2 pre-evo parity with Magcargo (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Magcargo (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Fire",
+      "type2": "Rock",
+      "note": "Fire/Rock bridge to Magcargo"
     },
     {
       "species": "Swinub",
@@ -8774,7 +8889,6 @@
       "ability1": "Sniper",
       "ability2": "Berserk",
       "ability_hidden": "Moody",
-      "type2": "Fire",
       "hp": 41,
       "atk": 75,
       "def": 41,
@@ -8814,7 +8928,10 @@
       "ability1": "Adaptability",
       "ability2": "Download",
       "ability_hidden": "Analytic",
-      "reason": "CW2 pre-evo parity with Porygon-Z (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Porygon-Z (+0 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Normal",
+      "type2": "Electric",
+      "note": "Normal/Electric digital program (CW2; STAB Discharge/Volt Switch/Thunderbolt)"
     },
     {
       "species": "Stantler",
@@ -8901,7 +9018,6 @@
       "ability1": "Intimidate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Moxie",
-      "type2": "Fighting",
       "hp": 50,
       "atk": 70,
       "def": 50,
@@ -9206,14 +9322,20 @@
       "spa": 46,
       "spd": 46,
       "spe": 36,
-      "reason": "CW2 pre-evo parity with Aggron (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Aggron (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Steel",
+      "type2": "Steel",
+      "note": "Pure Steel (drops 4x Ground & Fighting; matches Mega Aggron)"
     },
     {
       "species": "Lairon",
       "ability1": "Rock Head",
       "ability2": "Heavy Metal",
       "ability_hidden": "Filter",
-      "reason": "CW2 pre-evo parity with Aggron (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Aggron (+0 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Steel",
+      "type2": "Steel",
+      "note": "Pure Steel (drops 4x Ground & Fighting; matches Mega Aggron)"
     },
     {
       "species": "Meditite",
@@ -9344,7 +9466,10 @@
       "spa": 91,
       "spd": 46,
       "spe": 41,
-      "reason": "CW2 pre-evo parity with Cacturne (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Cacturne (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Grass",
+      "type2": "Dark",
+      "note": "Grass/Dark bridge to Cacturne"
     },
     {
       "species": "Swablu",
@@ -9352,14 +9477,15 @@
       "ability2": "Fluffy",
       "ability_hidden": "Cloud Nine",
       "type1": "Fairy",
-      "type2": "Dragon",
+      "type2": "Flying",
       "hp": 51,
       "atk": 50,
       "def": 66,
       "spa": 46,
       "spd": 81,
       "spe": 56,
-      "reason": "CW2 pre-evo parity with Altaria (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Altaria (+40 BST, mirrors Slot 1/2 abilities)",
+      "note": "Fairy/Flying pre-evo bridge to Fairy/Dragon Altaria (4-hack consensus)"
     },
     {
       "species": "Barboach",
@@ -9458,7 +9584,6 @@
       "ability1": "Iron Fist",
       "ability2": "Purifying Salt",
       "ability_hidden": "Pressure",
-      "type2": "Fighting",
       "hp": 30,
       "atk": 50,
       "def": 100,
@@ -9472,7 +9597,6 @@
       "ability1": "Iron Fist",
       "ability2": "Purifying Salt",
       "ability_hidden": "Pressure",
-      "type2": "Fighting",
       "reason": "CW2 pre-evo parity with Dusknoir (+0 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9523,7 +9647,6 @@
       "ability1": "Strong Jaw",
       "ability2": "Swift Swim",
       "ability_hidden": "Intimidate",
-      "type2": "Dark",
       "hp": 41,
       "atk": 70,
       "def": 91,
@@ -9616,7 +9739,6 @@
       "ability1": "Technician",
       "ability2": "Sharpness",
       "ability_hidden": "Swarm",
-      "type2": "Normal",
       "hp": 52,
       "atk": 40,
       "def": 56,
@@ -9677,7 +9799,10 @@
       "spa": 34,
       "spd": 34,
       "spe": 62,
-      "reason": "CW2 pre-evo parity with Rampardos (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Rampardos (+24 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Rock",
+      "type2": "Dragon",
+      "note": "Rock/Dragon pachycephalosaurus bridge to Rampardos"
     },
     {
       "species": "Shieldon",
@@ -9742,7 +9867,10 @@
       "spa": 72,
       "spd": 63,
       "spe": 45,
-      "reason": "CW2 pre-evo parity with Cherrim (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Cherrim (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Grass",
+      "type2": "Fire",
+      "note": "Grass/Fire sun-blossom bridge to Cherrim"
     },
     {
       "species": "Shellos",
@@ -9841,7 +9969,6 @@
       "ability1": "Sturdy",
       "ability2": "Rock Head",
       "ability_hidden": "Rattled",
-      "type2": "Grass",
       "hp": 60,
       "atk": 90,
       "def": 105,
@@ -9966,7 +10093,6 @@
       "ability1": "Swift Swim",
       "ability2": "Storm Drain",
       "ability_hidden": "Water Veil",
-      "type2": "Fairy",
       "hp": 55,
       "atk": 59,
       "def": 62,
@@ -10006,7 +10132,6 @@
       "ability1": "Analytic",
       "ability2": "No Guard",
       "ability_hidden": "Stakeout",
-      "type2": "Electric",
       "hp": 55,
       "atk": 65,
       "def": 49,
@@ -10104,7 +10229,10 @@
       "spa": 77,
       "spd": 65,
       "spe": 34,
-      "reason": "CW2 pre-evo parity with Musharna (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Musharna (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Psychic",
+      "type2": "Fairy",
+      "note": "Psychic/Fairy dream-mist bridge to Musharna"
     },
     {
       "species": "Pidove",
@@ -10426,7 +10554,6 @@
       "ability1": "Toxic Debris",
       "ability2": "Aftermath",
       "ability_hidden": "Weak Armor",
-      "type2": "Steel",
       "hp": 56,
       "atk": 60,
       "def": 68,
@@ -10472,7 +10599,10 @@
       "spa": 65,
       "spd": 75,
       "spe": 55,
-      "reason": "CW2 pre-evo parity with Gothitelle (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Gothitelle (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Psychic",
+      "type2": "Dark",
+      "note": "Psychic/Dark bridge to Gothitelle"
     },
     {
       "species": "Gothorita",
@@ -10485,7 +10615,10 @@
       "spa": 79,
       "spd": 89,
       "spe": 59,
-      "reason": "CW2 pre-evo parity with Gothitelle (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Gothitelle (+24 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Psychic",
+      "type2": "Dark",
+      "note": "Psychic/Dark bridge to Gothitelle"
     },
     {
       "species": "Solosis",
@@ -10663,21 +10796,26 @@
       "spa": 55,
       "spd": 50,
       "spe": 70,
-      "reason": "CW2 pre-evo parity with Eelektross (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Eelektross (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Electric",
+      "type2": "Water",
+      "note": "Electric/Water lamprey bridge to Eelektross"
     },
     {
       "species": "Eelektrik",
       "ability1": "Levitate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Volt Absorb",
-      "reason": "CW2 pre-evo parity with Eelektross (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Eelektross (+0 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Electric",
+      "type2": "Water",
+      "note": "Electric/Water lamprey bridge to Eelektross"
     },
     {
       "species": "Elgyem",
       "ability1": "Analytic",
       "ability2": "Psychic Surge",
       "ability_hidden": "Telepathy",
-      "type2": "Electric",
       "hp": 61,
       "atk": 61,
       "def": 61,
@@ -10730,7 +10868,10 @@
       "ability1": "Mold Breaker",
       "ability2": "Rivalry",
       "ability_hidden": "Sharpness",
-      "reason": "CW2 pre-evo parity with Haxorus (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Haxorus (+0 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Dragon",
+      "type2": "Steel",
+      "note": "Dragon/Steel axe-jaw bridge to Haxorus"
     },
     {
       "species": "Cubchoo",
@@ -11165,7 +11306,6 @@
       "ability1": "Stakeout",
       "ability2": "Unburden",
       "ability_hidden": "Run Away",
-      "type2": "Fire",
       "hp": 50,
       "atk": 38,
       "def": 38,
@@ -11207,7 +11347,6 @@
       "ability1": "Well-Baked Body",
       "ability2": "Well-Baked Body",
       "ability_hidden": "Aroma Veil",
-      "type2": "Fire",
       "hp": 43,
       "atk": 65,
       "def": 76,
@@ -12760,6 +12899,20 @@
       "ability1": "Sap Sipper",
       "ability2": "Regenerator",
       "note": "Hisuian Sliggoo -> H-Goodra (452->470 BST, mirrors evolved Slot 1/2 abilities)"
+    },
+    {
+      "species": "Ursaring",
+      "type1": "Normal",
+      "type2": "Ground",
+      "note": "Normal/Ground (4-hack consensus; seamless bridge into Ground/Normal Ursaluna)",
+      "ability1": "Guts",
+      "ability2": "Quick Feet"
+    },
+    {
+      "species": "Jirachi",
+      "type1": "Steel",
+      "type2": "Fairy",
+      "note": "Steel/Fairy wishing star pixie (CW2; drops Dark/Ghost weaknesses)"
     }
   ],
   "evolutions": [

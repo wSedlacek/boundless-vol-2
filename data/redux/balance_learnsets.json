@@ -1028,6 +1028,10 @@
       "species": "Pignite",
       "add_moves": [
         {
+          "level": 17,
+          "move": "Bulldoze"
+        },
+        {
           "level": 20,
           "move": "Drain Punch"
         },
@@ -1036,17 +1040,38 @@
           "move": "Flare Blitz"
         },
         {
+          "level": 28,
+          "move": "Stomping Tantrum"
+        },
+        {
           "level": 30,
           "move": "Bulk Up"
+        },
+        {
+          "level": 36,
+          "move": "Earthquake"
         }
-      ]
+      ],
+      "note": "Fire/Ground STAB progression"
     },
     {
       "species": "Emboar",
       "add_moves": [
         {
+          "level": 17,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 30,
+          "move": "Stomping Tantrum"
+        },
+        {
           "level": 36,
           "move": "Drain Punch"
+        },
+        {
+          "level": 36,
+          "move": "Earthquake"
         },
         {
           "level": 40,
@@ -1058,9 +1083,14 @@
         },
         {
           "level": 48,
+          "move": "Headlong Rush"
+        },
+        {
+          "level": 48,
           "move": "Wild Charge"
         }
-      ]
+      ],
+      "note": "Fire/Ground STAB progression"
     },
     {
       "species": "Oshawott",
@@ -1083,6 +1113,10 @@
       "species": "Dewott",
       "add_moves": [
         {
+          "level": 17,
+          "move": "Revenge"
+        },
+        {
           "level": 18,
           "move": "Razor Shell"
         },
@@ -1091,10 +1125,15 @@
           "move": "Night Slash"
         },
         {
+          "level": 26,
+          "move": "Aura Sphere"
+        },
+        {
           "level": 30,
           "move": "Sacred Sword"
         }
-      ]
+      ],
+      "note": "Water/Fighting STAB"
     },
     {
       "species": "Shiinotic",
@@ -1121,8 +1160,16 @@
       "species": "Parasect",
       "add_moves": [
         {
+          "level": 13,
+          "move": "Shadow Sneak"
+        },
+        {
           "level": 24,
           "move": "Leech Life"
+        },
+        {
+          "level": 24,
+          "move": "Shadow Claw"
         },
         {
           "level": 30,
@@ -1131,15 +1178,28 @@
         {
           "level": 34,
           "move": "Spore"
+        },
+        {
+          "level": 40,
+          "move": "Poltergeist"
         }
-      ]
+      ],
+      "note": "Bug/Ghost cordyceps STAB"
     },
     {
       "species": "Delcatty",
       "add_moves": [
         {
+          "level": 1,
+          "move": "Disarming Voice"
+        },
+        {
           "level": 22,
           "move": "Fake Out"
+        },
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
         },
         {
           "level": 28,
@@ -1150,10 +1210,15 @@
           "move": "Play Rough"
         },
         {
+          "level": 38,
+          "move": "Moonblast"
+        },
+        {
           "level": 40,
           "move": "Calm Mind"
         }
-      ]
+      ],
+      "note": "Normal/Fairy Pixilate STAB"
     },
     {
       "species": "Delibird",
@@ -1327,6 +1392,14 @@
       "reason": "Normal/Flying Rock Head Double-Edge/Brave Bird kit",
       "add_moves": [
         {
+          "level": 22,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 31,
+          "move": "Drill Run"
+        },
+        {
           "level": 32,
           "move": "Jump Kick"
         },
@@ -1343,10 +1416,15 @@
           "move": "Brave Bird"
         },
         {
+          "level": 46,
+          "move": "Earthquake"
+        },
+        {
           "level": 48,
           "move": "Swords Dance"
         }
-      ]
+      ],
+      "note": "Ground/Flying roadrunner STAB"
     },
     {
       "species": "Hitmonchan",
@@ -1743,6 +1821,14 @@
       "reason": "Refrigerate Hyper Voice & Freeze-Dry kit",
       "add_moves": [
         {
+          "level": 22,
+          "move": "DragonBreath"
+        },
+        {
+          "level": 34,
+          "move": "Dragon Pulse"
+        },
+        {
           "level": 36,
           "move": "Hyper Voice"
         },
@@ -1757,8 +1843,13 @@
         {
           "level": 46,
           "move": "Hydro Pump"
+        },
+        {
+          "level": 50,
+          "move": "Draco Meteor"
         }
-      ]
+      ],
+      "note": "Water/Dragon plesiosaur STAB"
     },
     {
       "species": "Noivern",
@@ -1852,23 +1943,36 @@
       "species": "Lopunny",
       "add_moves": [
         {
-          "level": 40,
-          "move": "Close Combat"
+          "level": 1,
+          "move": "Mach Punch"
         },
         {
-          "level": 36,
-          "move": "Swords Dance"
+          "level": 26,
+          "move": "Jump Kick"
         },
         {
           "level": 32,
           "move": "Fake Out"
         },
         {
+          "level": 36,
+          "move": "Swords Dance"
+        },
+        {
+          "level": 38,
+          "move": "Hi Jump Kick"
+        },
+        {
+          "level": 40,
+          "move": "Close Combat"
+        },
+        {
           "level": 44,
           "move": "Triple Axel"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat, Swords Dance, Triple Axel"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat, Swords Dance, Triple Axel",
+      "note": "Normal/Fighting Scrappy STAB"
     },
     {
       "species": "Hawlucha",
@@ -1946,6 +2050,18 @@
       "species": "Charizard",
       "add_moves": [
         {
+          "level": 1,
+          "move": "DragonBreath"
+        },
+        {
+          "level": 28,
+          "move": "Dragon Claw"
+        },
+        {
+          "level": 36,
+          "move": "Dragon Pulse"
+        },
+        {
           "level": 38,
           "move": "Weather Ball"
         },
@@ -1956,9 +2072,14 @@
         {
           "level": 48,
           "move": "Scorching Sands"
+        },
+        {
+          "level": 50,
+          "move": "Draco Meteor"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Weather Ball (Sun) & Scale Shot (Mega X)"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Weather Ball (Sun) & Scale Shot (Mega X)",
+      "note": "Fire/Dragon STAB progression"
     },
     {
       "species": "Pelipper",
@@ -2368,19 +2489,24 @@
       "species": "Staraptor",
       "add_moves": [
         {
-          "level": 40,
-          "move": "Dual Wingbeat"
+          "level": 1,
+          "move": "Brick Break"
         },
         {
-          "level": 44,
+          "level": 34,
           "move": "Close Combat"
+        },
+        {
+          "level": 40,
+          "move": "Dual Wingbeat"
         },
         {
           "level": 48,
           "move": "Roost"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Dual Wingbeat, Close Combat, Roost (WCS 2026 Rental!)"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Dual Wingbeat, Close Combat, Roost (WCS 2026 Rental!)",
+      "note": "Fighting/Flying STAB"
     },
     {
       "species": "Hippowdon",
@@ -2511,6 +2637,1048 @@
         }
       ],
       "reason": "Pok\u00e9mon Champions WCS 2026 Official Rental set"
+    },
+    {
+      "species": "Charmeleon",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "DragonBreath"
+        },
+        {
+          "level": 28,
+          "move": "Dragon Claw"
+        },
+        {
+          "level": 36,
+          "move": "Dragon Pulse"
+        }
+      ],
+      "note": "Fire/Dragon STAB progression"
+    },
+    {
+      "species": "Wartortle",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 30,
+          "move": "Flash Cannon"
+        }
+      ],
+      "note": "Water/Steel STAB progression"
+    },
+    {
+      "species": "Bayleef",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 24,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 34,
+          "move": "Dazzling Gleam"
+        }
+      ],
+      "note": "Grass/Fairy STAB progression"
+    },
+    {
+      "species": "Vulpix",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 22,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 32,
+          "move": "Dazzling Gleam"
+        }
+      ],
+      "note": "Fire/Fairy STAB progression"
+    },
+    {
+      "species": "Paras",
+      "add_moves": [
+        {
+          "level": 13,
+          "move": "Shadow Sneak"
+        },
+        {
+          "level": 22,
+          "move": "Shadow Claw"
+        }
+      ],
+      "note": "Bug/Ghost cordyceps STAB"
+    },
+    {
+      "species": "Spearow",
+      "add_moves": [
+        {
+          "level": 13,
+          "move": "Pursuit"
+        },
+        {
+          "level": 22,
+          "move": "Assurance"
+        },
+        {
+          "level": 30,
+          "move": "Night Slash"
+        }
+      ],
+      "note": "Dark/Flying hawk STAB"
+    },
+    {
+      "species": "Fearow",
+      "add_moves": [
+        {
+          "level": 13,
+          "move": "Pursuit"
+        },
+        {
+          "level": 24,
+          "move": "Night Slash"
+        },
+        {
+          "level": 38,
+          "move": "Sucker Punch"
+        }
+      ],
+      "note": "Dark/Flying hawk STAB"
+    },
+    {
+      "species": "Doduo",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Mud-Slap"
+        },
+        {
+          "level": 22,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 32,
+          "move": "Drill Run"
+        }
+      ],
+      "note": "Ground/Flying roadrunner STAB"
+    },
+    {
+      "species": "Drowzee",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Faint Attack"
+        },
+        {
+          "level": 24,
+          "move": "Night Shade"
+        },
+        {
+          "level": 32,
+          "move": "Dark Pulse"
+        }
+      ],
+      "note": "Psychic/Dark STAB"
+    },
+    {
+      "species": "Voltorb",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 26,
+          "move": "Flash Cannon"
+        }
+      ],
+      "note": "Electric/Steel STAB"
+    },
+    {
+      "species": "Electrode",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 30,
+          "move": "Flash Cannon"
+        },
+        {
+          "level": 48,
+          "move": "Steel Beam"
+        }
+      ],
+      "note": "Electric/Steel STAB"
+    },
+    {
+      "species": "Marowak",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Shadow Sneak"
+        },
+        {
+          "level": 28,
+          "move": "Shadow Bone"
+        },
+        {
+          "level": 44,
+          "move": "Poltergeist"
+        }
+      ],
+      "note": "Ground/Ghost Lavender spirit STAB"
+    },
+    {
+      "species": "Koffing",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Incinerate"
+        },
+        {
+          "level": 24,
+          "move": "Flame Burst"
+        },
+        {
+          "level": 34,
+          "move": "Flamethrower"
+        }
+      ],
+      "note": "Poison/Fire furnace smog STAB"
+    },
+    {
+      "species": "Weezing",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Incinerate"
+        },
+        {
+          "level": 26,
+          "move": "Flame Burst"
+        },
+        {
+          "level": 35,
+          "move": "Flamethrower"
+        },
+        {
+          "level": 46,
+          "move": "Fire Blast"
+        }
+      ],
+      "note": "Poison/Fire furnace smog STAB"
+    },
+    {
+      "species": "Porygon",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Shock Wave"
+        },
+        {
+          "level": 24,
+          "move": "Discharge"
+        },
+        {
+          "level": 36,
+          "move": "Thunderbolt"
+        }
+      ],
+      "note": "Normal/Electric cyber STAB"
+    },
+    {
+      "species": "Porygon2",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Shock Wave"
+        },
+        {
+          "level": 24,
+          "move": "Discharge"
+        },
+        {
+          "level": 36,
+          "move": "Thunderbolt"
+        },
+        {
+          "level": 44,
+          "move": "Volt Switch"
+        }
+      ],
+      "note": "Normal/Electric cyber STAB"
+    },
+    {
+      "species": "Porygon-Z",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Shock Wave"
+        },
+        {
+          "level": 24,
+          "move": "Discharge"
+        },
+        {
+          "level": 36,
+          "move": "Thunderbolt"
+        },
+        {
+          "level": 44,
+          "move": "Volt Switch"
+        }
+      ],
+      "note": "Normal/Electric cyber STAB"
+    },
+    {
+      "species": "Sunkern",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Ember"
+        },
+        {
+          "level": 20,
+          "move": "Flame Burst"
+        }
+      ],
+      "note": "Grass/Fire STAB"
+    },
+    {
+      "species": "Misdreavus",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 38,
+          "move": "Moonblast"
+        }
+      ],
+      "note": "Ghost/Fairy STAB"
+    },
+    {
+      "species": "Snubbull",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Rock Smash"
+        },
+        {
+          "level": 24,
+          "move": "Brick Break"
+        }
+      ],
+      "note": "Fairy/Fighting STAB"
+    },
+    {
+      "species": "Teddiursa",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 26,
+          "move": "Dig"
+        },
+        {
+          "level": 34,
+          "move": "Stomping Tantrum"
+        }
+      ],
+      "note": "Normal/Ground STAB"
+    },
+    {
+      "species": "Ursaring",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 30,
+          "move": "High Horsepower"
+        },
+        {
+          "level": 44,
+          "move": "Earthquake"
+        }
+      ],
+      "note": "Normal/Ground STAB"
+    },
+    {
+      "species": "Octillery",
+      "add_moves": [
+        {
+          "level": 25,
+          "move": "Flame Burst"
+        },
+        {
+          "level": 34,
+          "move": "Flamethrower"
+        },
+        {
+          "level": 48,
+          "move": "Fire Blast"
+        }
+      ],
+      "note": "Water/Fire artillery STAB"
+    },
+    {
+      "species": "Elekid",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 24,
+          "move": "Brick Break"
+        }
+      ],
+      "note": "Electric/Fighting STAB"
+    },
+    {
+      "species": "Electabuzz",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 28,
+          "move": "Brick Break"
+        },
+        {
+          "level": 38,
+          "move": "Drain Punch"
+        }
+      ],
+      "note": "Electric/Fighting STAB"
+    },
+    {
+      "species": "Ledyba",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 20,
+          "move": "Power-Up Punch"
+        }
+      ],
+      "note": "Bug/Fighting STAB"
+    },
+    {
+      "species": "Plusle",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Incinerate"
+        },
+        {
+          "level": 26,
+          "move": "Flame Burst"
+        },
+        {
+          "level": 38,
+          "move": "Flamethrower"
+        }
+      ],
+      "note": "Electric/Fire positive-charge STAB"
+    },
+    {
+      "species": "Minun",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Icy Wind"
+        },
+        {
+          "level": 26,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 38,
+          "move": "Ice Beam"
+        }
+      ],
+      "note": "Electric/Ice negative-charge STAB"
+    },
+    {
+      "species": "Solrock",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Flame Charge"
+        },
+        {
+          "level": 28,
+          "move": "Flame Wheel"
+        },
+        {
+          "level": 38,
+          "move": "Flare Blitz"
+        }
+      ],
+      "note": "Rock/Fire sun meteorite STAB"
+    },
+    {
+      "species": "Lunatone",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 28,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 40,
+          "move": "Moonblast"
+        }
+      ],
+      "note": "Rock/Fairy moon meteorite STAB"
+    },
+    {
+      "species": "Feebas",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 18,
+          "move": "Draining Kiss"
+        }
+      ],
+      "note": "Water/Fairy STAB"
+    },
+    {
+      "species": "Jirachi",
+      "add_moves": [
+        {
+          "level": 20,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 40,
+          "move": "Moonblast"
+        },
+        {
+          "level": 45,
+          "move": "Play Rough"
+        }
+      ],
+      "note": "Steel/Fairy wishing star STAB"
+    },
+    {
+      "species": "Cranidos",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Breaking Swipe"
+        },
+        {
+          "level": 26,
+          "move": "Dragon Claw"
+        }
+      ],
+      "note": "Rock/Dragon STAB"
+    },
+    {
+      "species": "Rampardos",
+      "add_moves": [
+        {
+          "level": 15,
+          "move": "Breaking Swipe"
+        },
+        {
+          "level": 30,
+          "move": "Dragon Claw"
+        },
+        {
+          "level": 48,
+          "move": "Outrage"
+        }
+      ],
+      "note": "Rock/Dragon STAB"
+    },
+    {
+      "species": "Cherubi",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Ember"
+        },
+        {
+          "level": 24,
+          "move": "Flame Burst"
+        }
+      ],
+      "note": "Grass/Fire STAB"
+    },
+    {
+      "species": "Cherrim",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Flame Burst"
+        },
+        {
+          "level": 28,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 38,
+          "move": "Flamethrower"
+        }
+      ],
+      "note": "Grass/Fire Sunshine STAB"
+    },
+    {
+      "species": "Chingling",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 24,
+          "move": "Flash Cannon"
+        }
+      ],
+      "note": "Psychic/Steel STAB"
+    },
+    {
+      "species": "Yanmega",
+      "add_moves": [
+        {
+          "level": 22,
+          "move": "DragonBreath"
+        },
+        {
+          "level": 33,
+          "move": "Dragon Pulse"
+        },
+        {
+          "level": 49,
+          "move": "Draco Meteor"
+        }
+      ],
+      "note": "Bug/Dragon dragonfly STAB"
+    },
+    {
+      "species": "Probopass",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Shock Wave"
+        },
+        {
+          "level": 28,
+          "move": "Volt Switch"
+        },
+        {
+          "level": 38,
+          "move": "Discharge"
+        },
+        {
+          "level": 48,
+          "move": "Thunderbolt"
+        }
+      ],
+      "note": "Rock/Electric magnet STAB"
+    },
+    {
+      "species": "Uxie",
+      "add_moves": [
+        {
+          "level": 25,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 45,
+          "move": "Moonblast"
+        }
+      ],
+      "note": "Psychic/Fairy Lake Guardian STAB"
+    },
+    {
+      "species": "Mesprit",
+      "add_moves": [
+        {
+          "level": 25,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 45,
+          "move": "Moonblast"
+        },
+        {
+          "level": 50,
+          "move": "Play Rough"
+        }
+      ],
+      "note": "Psychic/Fairy Lake Guardian STAB"
+    },
+    {
+      "species": "Azelf",
+      "add_moves": [
+        {
+          "level": 25,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 45,
+          "move": "Moonblast"
+        },
+        {
+          "level": 50,
+          "move": "Play Rough"
+        }
+      ],
+      "note": "Psychic/Fairy Lake Guardian STAB"
+    },
+    {
+      "species": "Cresselia",
+      "add_moves": [
+        {
+          "level": 25,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 45,
+          "move": "Moonblast"
+        }
+      ],
+      "note": "Psychic/Fairy Lunar Guardian STAB"
+    },
+    {
+      "species": "Munna",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 24,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 34,
+          "move": "Dazzling Gleam"
+        }
+      ],
+      "note": "Psychic/Fairy STAB"
+    },
+    {
+      "species": "Musharna",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 28,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 40,
+          "move": "Moonblast"
+        }
+      ],
+      "note": "Psychic/Fairy STAB"
+    },
+    {
+      "species": "Petilil",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Disarming Voice"
+        },
+        {
+          "level": 24,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 32,
+          "move": "Dazzling Gleam"
+        }
+      ],
+      "note": "Grass/Fairy STAB"
+    },
+    {
+      "species": "Cofagrigus",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 34,
+          "move": "Flash Cannon"
+        },
+        {
+          "level": 42,
+          "move": "Iron Defense"
+        },
+        {
+          "level": 46,
+          "move": "Body Press"
+        }
+      ],
+      "note": "Ghost/Steel sarcophagus STAB"
+    },
+    {
+      "species": "Gothita",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Snarl"
+        },
+        {
+          "level": 24,
+          "move": "Dark Pulse"
+        }
+      ],
+      "note": "Psychic/Dark STAB"
+    },
+    {
+      "species": "Gothorita",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Snarl"
+        },
+        {
+          "level": 28,
+          "move": "Dark Pulse"
+        }
+      ],
+      "note": "Psychic/Dark STAB"
+    },
+    {
+      "species": "Klink",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Spark"
+        },
+        {
+          "level": 28,
+          "move": "Wild Charge"
+        }
+      ],
+      "note": "Steel/Electric physical STAB"
+    },
+    {
+      "species": "Klang",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Spark"
+        },
+        {
+          "level": 30,
+          "move": "Wild Charge"
+        }
+      ],
+      "note": "Steel/Electric physical STAB"
+    },
+    {
+      "species": "Tynamo",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Water Gun"
+        },
+        {
+          "level": 12,
+          "move": "Water Pulse"
+        },
+        {
+          "level": 20,
+          "move": "Aqua Jet"
+        }
+      ],
+      "note": "Electric/Water lamprey STAB"
+    },
+    {
+      "species": "Eelektrik",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Water Pulse"
+        },
+        {
+          "level": 24,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 34,
+          "move": "Scald"
+        },
+        {
+          "level": 38,
+          "move": "Liquidation"
+        }
+      ],
+      "note": "Electric/Water lamprey STAB"
+    },
+    {
+      "species": "Eelektross",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 34,
+          "move": "Scald"
+        },
+        {
+          "level": 39,
+          "move": "Liquidation"
+        },
+        {
+          "level": 50,
+          "move": "Hydro Pump"
+        }
+      ],
+      "note": "Electric/Water lamprey STAB"
+    },
+    {
+      "species": "Fraxure",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Smart Strike"
+        },
+        {
+          "level": 38,
+          "move": "Iron Head"
+        }
+      ],
+      "note": "Dragon/Steel axe-blade STAB"
+    },
+    {
+      "species": "Haxorus",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Smart Strike"
+        },
+        {
+          "level": 38,
+          "move": "Iron Head"
+        },
+        {
+          "level": 48,
+          "move": "Heavy Slam"
+        }
+      ],
+      "note": "Dragon/Steel axe-blade STAB"
+    },
+    {
+      "species": "Cubchoo",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Rock Smash"
+        },
+        {
+          "level": 26,
+          "move": "Brick Break"
+        }
+      ],
+      "note": "Ice/Fighting STAB"
+    },
+    {
+      "species": "Shelmet",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Snarl"
+        },
+        {
+          "level": 24,
+          "move": "Dark Pulse"
+        }
+      ],
+      "note": "Bug/Dark STAB"
+    },
+    {
+      "species": "Coalossal",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 34,
+          "move": "Flash Cannon"
+        },
+        {
+          "level": 40,
+          "move": "Heavy Slam"
+        }
+      ],
+      "note": "Steel/Fire locomotive STAB"
+    },
+    {
+      "species": "Drednaw",
+      "add_moves": [
+        {
+          "level": 22,
+          "move": "Brick Break"
+        },
+        {
+          "level": 34,
+          "move": "Superpower"
+        },
+        {
+          "level": 44,
+          "move": "Close Combat"
+        }
+      ],
+      "note": "Water/Fighting snapping-turtle STAB"
+    },
+    {
+      "species": "Fomantis",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Low Sweep"
+        },
+        {
+          "level": 24,
+          "move": "Brick Break"
+        }
+      ],
+      "note": "Grass/Fighting STAB"
     }
   ]
 }
