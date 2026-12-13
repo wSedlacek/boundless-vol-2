@@ -167,3 +167,64 @@ Hook_PortablePC_CheckSelect:
     push {lr}
     bl   c_hook_portable_pc_check_select
     pop  {pc}
+
+@ ============================================================================
+@ Feature 5: Battle Info HUD Redesign (OV 168 + AL[6] replacement)
+@ ============================================================================
+
+.global Hook_BattleInfo_GaugeUpdate
+.thumb_func
+.align 2
+Hook_BattleInfo_GaugeUpdate:
+    @ Replaces Collection AL[6] @ 0x022331BC (called by OV 168 @ 0x021DF274 & FastForward @ 0x02232468)
+    push {lr}
+    bl   c_hook_battle_info_gauge_update
+    pop  {pc}
+
+.global Hook_BattleInfo_GaugeExit
+.thumb_func
+.align 2
+Hook_BattleInfo_GaugeExit:
+    @ Replaces Collection AL[6] @ 0x02233474 (called by OV 168 @ 0x021DF1C2)
+    push {lr}
+    bl   c_hook_battle_info_gauge_exit
+    pop  {pc}
+
+.global Hook_BattleInfo_DrawMoveTiles
+.thumb_func
+.align 2
+Hook_BattleInfo_DrawMoveTiles:
+    @ Replaces Collection AL[6] @ 0x022334B4 (called by OV 168 @ 0x021EAD84)
+    push {lr}
+    bl   c_hook_battle_info_draw_move_tiles
+    pop  {pc}
+
+.global Hook_BattleInfo_GaugeDrawName
+.thumb_func
+.align 2
+Hook_BattleInfo_GaugeDrawName:
+    @ Caller (OV 168 @ 0x021F0F82): r0=bmp, r1=xText, r2=yText(5), r3=str, [sp]=font, r4=gauge, r5=entry
+    push {r4, r5, r6, lr}
+    ldr  r6, [sp, #16]
+    sub  sp, #16
+    str  r4, [sp, #0]
+    str  r5, [sp, #4]
+    str  r2, [sp, #8]
+    movs r2, r3
+    movs r3, r6
+    bl   c_hook_gauge_draw_name
+    add  sp, #16
+    pop  {r4, r5, r6, pc}
+
+.global Hook_BattleInfo_PrintMoveName
+.thumb_func
+.align 2
+Hook_BattleInfo_PrintMoveName:
+    @ Caller (OV 168 @ 0x021EDAB6): r0=bmp, r1=x, r2=y, r3=str, [sp]=font
+    push {r4, lr}
+    ldr  r4, [sp, #8]
+    sub  sp, #8
+    str  r4, [sp, #0]
+    bl   c_hook_print_move_name
+    add  sp, #8
+    pop  {r4, pc}

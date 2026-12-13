@@ -16,14 +16,14 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 | `AL[3]` | `0x06898000` | `0x06898020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x06898000`) |
 | `AL[4]` | `0x021FD080` | `0x02220B48` | `0x023AC8` | `0x0000` | BB2 `v1.0.10` + **Collection `r26`** (6 sites) + **OST `V24`** (68 in-place bytes + `+0x30C` tail `0x0222083C..0x02220B48`) + **Definitive moves/TM120–125** (239 in-place bytes, 6 remapped ptrs) + **OW sprite hook** (`0x0220DD76`) |
 | `AL[5]` | `0x01FF93A0` | `0x01FFFDA0` | `0x006A00` | `0x0000` | Vanilla / BB2 ITCM extension + **Definitive moves** (43 bytes, 6 remapped ptrs, 3 remapped BLs) |
-| `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** (Nuzlocke stripped into Layer 2b) + relocated **Definitive moves/TM120–125** in freed hole (`0x02235080..0x02235F20`) + **`3D BACKDROPS`** Options row 15 strings |
-| `AL[7]` | `0x02236480` | `0x0223A880` | `~0x3660` | `0x0D40` | Compiled `build/payload.bin` (Battle Scan, 3D BGs + toggle, Portable PC on `SELECT`, Edge EXP + Difficulty Caps, 11 deterministic ability hooks, Enemy AI) + Relocated **OW `AL7`** (`0x02239500`, `0x640 B`) + **OW `BSS`** (`0x02239B40`, `0xD40 B`) |
+| `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** (Nuzlocke stripped into Layer 2b; Battle Info entry hooks redirected to `src/battle_info.c`, freed Battle Info BSS `0x02236064..0x02236200` reused by `Bb2TypeIconOverlay`, Battle Bag Catch `%` at `0x02233674` preserved) + relocated **Definitive moves/TM120–125** in freed hole (`0x02235080..0x02235F20`) + **`3D BACKDROPS`** Options row 15 strings |
+| `AL[7]` | `0x02236480` | `0x0223B880` | `0x0046C0` | `0x0D40` | Compiled `build/payload.bin` (`15,128 B`: Battle Scan, 3D BGs + toggle, Portable PC on `SELECT`, Edge EXP + Difficulty Caps, 11 deterministic ability hooks, Battle Info HUD Redesign, Enemy AI) + Relocated **OW `AL7`** (`0x0223A500`, `0x640 B`) + **OW `BSS`** (`0x0223AB40`, `0xD40 B`) |
 | `AL[8]` | `0x02220B50` | `0x02221910` | `0x000DC0` | `0x0000` | Relocated **OW `AL6`** (`0xDB4 B`, padded to `0xDC0 B`) tucked into the unused gap between OST `AL[4]` end (`0x02220B48`) and BB2's `0x02221C80` buffer |
 
 ### Main RAM Heap & ArenaLo Budget
 
-- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x0223A900`** (reclaimed `+4 KB` via Nuzlocke isolation + Definitive hole packing, then used cleanly for custom Layer 1 hooks).
-- **NDS Heap 1 (`0x0208EE70`):** **`0x0019CE00`** (`1,691 KB` remaining; `>10 KB` headroom below `0x023E0000`).
+- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x0223B900`** (Layer 1 Base) / **`0x0223C800`** (+Layer 2b Nuzlocke).
+- **NDS Heap 1 (`0x0208EE70`):** **`0x0019BE00`** (Layer 1 Base) / **`0x0019AE00`** (+Layer 2b Nuzlocke) — `>34 KB` below `0x023E0000` (`ArenaLo + 0x6000 + Heap1 <= 0x023DE000` verified).
 
 ### `AL[4]` Disjointness Verification
 
@@ -48,7 +48,12 @@ Only five overlays are modified beyond Collection `r26`'s own overlay edits (and
 | **OV 36** | `0x0218022C` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldInit` (was `0x021A1690`) |
 | **OV 36** | `0x021815E6` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldTick` (was `0x01FFFC34`) |
 | **OV 36** | `0x021A18CA` | Chained Thumb `BL` | **OW + Collection** | `Hook_OW_WildEncounter` (`0x022214E0`) → Collection wild-battle hook (`0x02234195`) → vanilla `StartWildBattle` (`0x02168645`) |
+| **OV 142** | `0x0219D932` | 2-byte immediate | **Bag Crash Fix** | `movs r0, #54` (`0x36`) → `movs r0, #60` (`0x3C`) in `CellActorUnit_Create` preventing Fairy type icon actor overflow |
+| **OV 144** | `0x0219F5E0` | 2-byte immediate | **Town Map Fix** | `movs r0, #128` (`0x80`) → `movs r0, #192` (`0xC0`) in `CellActorUnit_Create` |
 | **OV 166** | `0x0219CE82` | 2-byte immediate | **3D BGs fix** | `movs r2, #1` (`0x1000`) → `movs r2, #2` (`0x2000`) expanding post-battle Heap `0x52` so 84-entry `a/1/5/1[0]` (`0xE70 B`) never OOMs on battle exit |
+| **OV 168** | `0x021F0F82` | Thumb `BL` | **Battle Info HUD** | `Hook_BattleInfo_GaugeDrawName` (caught wild foe `[Ball] [Type] Name` `xText=12` clamping + `nameLeftX[8]` tracking) |
+| **OV 168** | `0x021EDAB6` | Thumb `BL` | **Battle Info HUD** | `Hook_BattleInfo_PrintMoveName` (right-clamps long move names against rounded effectiveness pills) |
+| **AL[6]** | `0x022331BC/474/4B4` | 16-byte entry jumps (×3) | **Battle Info HUD** | Replaces Collection `r26` gauge update/exit & move effectiveness with 9×9 rounded dual-type badges + rounded Gen 5 pills (`src/battle_info.c`) |
 | **OV 167** | *(543 bytes, 33 BLs)* | Relocated diff merge | **Definitive Moves** | 142 added move battle handlers (33 Thumb BLs relocated to `AL[9]`, 0 conflicts with Collection / Battle Scan / Enemy AI) |
 | **OV 167** | `0x021CF240` | Thumb `BL` | **Battle Scan** | `Hook_BattleScan_GetClientID` (was `0x021B9174`) |
 | **OV 167** | `0x0219D604` | 16-byte entry jump | **Enemy AI** | `Hook_AI_InitIllusionDisguise` |

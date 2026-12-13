@@ -107,7 +107,9 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         sid = lut.species_id(ls['species'])
         form = int(ls.get('form', 0))
         lidx = get_personal_entry_idx(n016, sid, form)
-        n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut)
+        p_raw = n016.files[lidx]
+        mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+        n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut, n021=n021, mon_types=mon_types)
     if ls_cfg.get('learnsets'):
         rom.files[fid_018] = n018.save()
         print(f'  Patched a/0/1/8: {len(ls_cfg["learnsets"])} holistic level-up learnsets upgraded')

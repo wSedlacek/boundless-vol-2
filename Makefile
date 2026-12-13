@@ -89,12 +89,16 @@ build/ability_modernization.o: src/ability_modernization.c
 	@mkdir -p build
 	$(ARM_CC) $(CFLAGS) -c src/ability_modernization.c -o $@
 
+build/battle_info.o: src/battle_info.c
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/battle_info.c -o $@
+
 build/trampolines.o: src/trampolines.s
 	@mkdir -p build
 	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/trampolines.s -o $@
 
-build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o src/linker.ld
-	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o -o $@
+build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o src/linker.ld
+	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o -o $@
 
 build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
