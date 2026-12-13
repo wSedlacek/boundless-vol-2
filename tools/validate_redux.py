@@ -29,7 +29,7 @@ from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_DATA_DIR,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS,
     BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
-    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items,
+    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
     build_tm_bit_map, build_ext_tm_bit_map, read_tml1_compat, patch_tm_compat, patch_tml1_compat,
@@ -238,6 +238,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n056 = ndspy.narc.NARC(rom.getFileByName('a/0/5/6'))
     try:
         n_ground = patch_script_items(n056, items_cfg.get('items', []), lut)
+        disable_infinite_repel_script(n056)
         stats['ground_items_patched'] = n_ground
     except Exception as exc:
         errors.append(f"[economy_items] {exc}")

@@ -27,7 +27,7 @@ from tools.build_patch import (
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
-    patch_evolution_levels, patch_learnset, patch_script_items,
+    patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
@@ -199,12 +199,13 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_024] = n024.save()
         print(f'  Patched a/0/2/4: {len(item_prices)} item prices updated (Poké Balls & Repels)')
 
-    # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance (a/0/5/6)
+    # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance & Remove Infinite Repel Cheat (a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})
     if items_cfg.get('items'):
         n_items = patch_script_items(n056, items_cfg['items'], lut)
+        disable_infinite_repel_script(n056)
         rom.files[fid_056] = n056.save()
-        print(f'  Patched a/0/5/6: {n_items} overworld/hidden/Johto ground items rebalanced (in-place u16)')
+        print(f'  Patched a/0/5/6: {n_items} overworld/hidden/Johto ground items rebalanced + Infinite Repel cheat removed (a/0/5/6[1286])')
 
     # Step 6: Apply Curated Encounters (a/1/2/7) & Sync Pokédex Habitat List (a/2/9/6) + Area Map (a/1/7/6)
     enc_cfg = load_json('encounters.json', {'locations': []})

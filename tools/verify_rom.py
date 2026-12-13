@@ -445,7 +445,7 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             get_personal_entry_idx, BB2Lookup, write_move, write_personal,
-            patch_evolution_levels, patch_learnset, patch_script_items,
+            patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
             patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
         )
         from tools.validate_redux import load_json as load_redux_json
@@ -511,6 +511,7 @@ def main():
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
         if items_rx_cfg.get('items'):
             patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
+        disable_infinite_repel_script(n056_exp)
 
         n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
         for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
