@@ -34,7 +34,7 @@ OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke xdelta nuzlocke-xdelta validate-redux redux redux-xdelta check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
@@ -49,7 +49,8 @@ help:
 	@echo "  make nuzlocke-xdelta  Build & round-trip verify Layer 2b optional Nuzlocke .xdelta (on top of Layer 1 Base)"
 	@echo "  make validate-redux   Run 12-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2a Optional Redux ROM (build/bb2_enhanced_redux.nds)"
-	@echo "  make redux-xdelta     Emit & round-trip verify Layer 2a output/boundless-black2-redux.xdelta + Nuzlocke stack check"
+	@echo "  make verify-redux     Verify all 13 Redux NARCs (incl. byte-exact Pokédex Habitat a/2/9/6 & Area a/1/7/6 sync)"
+	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
@@ -141,6 +142,13 @@ redux:
 	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_ROM)" --out "$(REDUX_ROM)"
 
+verify-redux:
+	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
+	PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
+	@if [ -f build/bb2_enhanced_redux_nuzlocke.nds ]; then \
+		PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom build/bb2_enhanced_redux_nuzlocke.nds --with-nuzlocke --with-redux; \
+	fi
+
 redux-xdelta: redux
 	@mkdir -p output
 	@echo "Generating Layer 2a Optional Redux delta on top of Layer 1 Base Enhanced..."
@@ -163,6 +171,7 @@ redux-xdelta: redux
 		cmp -s build/bb2_enhanced_redux_nuzlocke.nds build/_verify_rx_with_nuz.nds || (echo "ERROR: redux-with-nuzlocke xdelta mismatch!" && rm -f build/_verify_rx_with_nuz.nds && exit 1); \
 		rm -f build/_verify_rx_with_nuz.nds; \
 	fi
+	@$(MAKE) PYTHON="$(PYTHON)" verify-redux
 	@ls -lh output/boundless-black2-redux*.xdelta
 
 xdelta:
