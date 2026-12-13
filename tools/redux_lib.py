@@ -371,7 +371,7 @@ MAX_LEARNSET_MOVES = 25  # ARM9 PML_PokemonCalcLevelUpMoves/LevelUp & AL[4] Move
 
 # Tier 0 filler moves dropped first if a learnset exceeds 25 moves (pure low-value early bloat)
 _LEARNSET_FILLER_MOVES = {
-    'growl', 'tailwhip', 'leer', 'splash', 'playnice', 'holdhands', 'babydolleyes',
+    'growl', 'tailwhip', 'leer', 'splash', 'playnice', 'holdhands',
     'watersport', 'mudsport', 'foresight', 'odorsleuth', 'miracleeye', 'bide', 'flash',
     'sandattack', 'smokescreen', 'harden', 'withdraw', 'defensecurl', 'sharpen',
     'meditate', 'focusenergy', 'laserfocus', 'mindreader', 'lockon', 'scaryface',
@@ -380,7 +380,7 @@ _LEARNSET_FILLER_MOVES = {
     'confuseray', 'sing', 'grasswhistle', 'attract', 'block', 'meanlook', 'spiderweb',
     'stockpile', 'swallow', 'spitup', 'snatch', 'imprison', 'powerswap', 'guardswap',
     'heartswap', 'psychup', 'naturalgift', 'rototiller', 'magneticflux', 'flowerguard',
-    'refresh', 'luckychant', 'mist', 'bestow', 'recycle', 'endure', 'disable', 'torment',
+    'refresh', 'luckychant', 'mist', 'bestow', 'recycle', 'disable', 'torment',
     'gastroacid', 'worryseed', 'entrainment', 'roleplay', 'skillswap',
     'gravity', 'afteryou', 'quash',
     'rest', 'sleeptalk', 'substitute',
@@ -470,10 +470,10 @@ def patch_learnset_detailed(
             m_type = -1
             bp = 0
             prio = 0
-            if n021 is not None and 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 8:
+            if n021 is not None and 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 7:
                 m_type = n021.files[mid][0]
                 bp = n021.files[mid][3]
-                prio = struct.unpack_from('<b', n021.files[mid], 7)[0]
+                prio = struct.unpack_from('<b', n021.files[mid], 6)[0]
             is_stab = 1 if (mon_types is not None and m_type in mon_types) else 0
             if nk in _LEARNSET_PROTECTED_MOVES or prio > 0:
                 return (4, is_stab, bp if bp else 100, lv)
