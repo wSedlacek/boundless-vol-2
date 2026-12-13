@@ -548,7 +548,13 @@ def main():
         n283_exp.files[0] = bytes(mart_counts_exp)
 
         for fn in redux_all_narcs:
-            n_rx = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
+            raw_narc_bytes = bytes(r_enh.files[f_enh[fn]])
+            assert len(raw_narc_bytes) >= 16 and raw_narc_bytes[:4] == b'NARC', f'Redux {fn} invalid NARC magic!'
+            n_bom, n_ver, n_declared_sz, n_hdr_sz, n_chunks = struct.unpack_from('<HHIHH', raw_narc_bytes, 4)
+            assert n_bom == 0xFFFE and n_hdr_sz == 16 and n_chunks == 3, f'Redux {fn} corrupt NARC header {(n_bom, n_hdr_sz, n_chunks)}'
+            assert n_declared_sz == len(raw_narc_bytes), f'Redux {fn} NARC container file_size mismatch ({n_declared_sz} != {len(raw_narc_bytes)})!'
+            n_rx = ndspy.narc.NARC(raw_narc_bytes)
+            assert raw_narc_bytes == n_rx.save(), f'Redux {fn} NARC container bytes deviate from canonical serialization!'
             n_ref = ndspy.narc.NARC(r_col.files[f_col[fn]])
             assert len(n_rx.files) == len(n_ref.files), f'Redux {fn} file count mismatch: {len(n_rx.files)} vs {len(n_ref.files)}'
             if fn == 'a/0/0/3':

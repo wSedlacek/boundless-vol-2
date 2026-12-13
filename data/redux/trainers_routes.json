@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 100% ROM-Wide Route, Dungeon, Plasma & Johto Trainer Overhaul (1004 trainers complementing trainers_unova.json & trainers_johto.json for 1,138/1,138 coverage). Explicit Full-Sandbox Redux abilities, ability-synergized 4-move kits, smoothed evolutions, Law 3 zero-cheese, Law 11 lean items.",
+  "description": "Boundless Black 2 Redux — 100% ROM-Wide Route, Dungeon, Plasma & Johto Trainer Overhaul (1004 trainers complementing trainers_unova.json & trainers_johto.json for 1,138/1,138 coverage). Explicit Full-Sandbox Redux abilities, ability-synergized 4-move kits, smoothed evolutions, Law 3 zero-cheese, Law 11 lean items.",
   "trainers": [
     {
       "id": 1,
@@ -108,7 +108,7 @@
     },
     {
       "id": 4,
-      "name": "\u2486\u2487 Trainer Bianca",
+      "name": "⒆⒇ Trainer Bianca",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -143,7 +143,7 @@
     },
     {
       "id": 5,
-      "name": "\u2486\u2487 Trainer N",
+      "name": "⒆⒇ Trainer N",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -212,7 +212,7 @@
     },
     {
       "id": 6,
-      "name": "\u2486\u2487 Trainer N",
+      "name": "⒆⒇ Trainer N",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -386,7 +386,7 @@
     },
     {
       "id": 10,
-      "name": "Clerk \u246e Trisha",
+      "name": "Clerk ⑮ Trisha",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -734,7 +734,7 @@
     },
     {
       "id": 19,
-      "name": "Clerk \u246d Chaz",
+      "name": "Clerk ⑭ Chaz",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -791,7 +791,7 @@
     },
     {
       "id": 20,
-      "name": "Clerk \u246d Fredric",
+      "name": "Clerk ⑭ Fredric",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -1036,7 +1036,7 @@
     },
     {
       "id": 27,
-      "name": "\u2486\u2487 Ranger Alain",
+      "name": "⒆⒇ Ranger Alain",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -1071,7 +1071,7 @@
     },
     {
       "id": 28,
-      "name": "\u2486\u2487 Ranger Heidi",
+      "name": "⒆⒇ Ranger Heidi",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -4058,7 +4058,7 @@
     },
     {
       "id": 95,
-      "name": "\u2486\u2487 Breeder Owen",
+      "name": "⒆⒇ Breeder Owen",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -4104,7 +4104,7 @@
     },
     {
       "id": 96,
-      "name": "\u2486\u2487 Breeder Brooke",
+      "name": "⒆⒇ Breeder Brooke",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -4479,7 +4479,7 @@
     },
     {
       "id": 107,
-      "name": "Pok\u00e9fan Colin",
+      "name": "Pokéfan Colin",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -4514,7 +4514,7 @@
     },
     {
       "id": 108,
-      "name": "Pok\u00e9fan Darcy",
+      "name": "Pokéfan Darcy",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -4701,7 +4701,7 @@
     },
     {
       "id": 113,
-      "name": "Clerk \u246d Nelson",
+      "name": "Clerk ⑭ Nelson",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -4747,7 +4747,7 @@
     },
     {
       "id": 114,
-      "name": "Clerk \u246e Wren",
+      "name": "Clerk ⑮ Wren",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -5756,7 +5756,7 @@
     },
     {
       "id": 161,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -5780,7 +5780,7 @@
     },
     {
       "id": 162,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -5804,7 +5804,7 @@
     },
     {
       "id": 163,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -7466,7 +7466,7 @@
     },
     {
       "id": 209,
-      "name": "Beauty Amp\u00e8re",
+      "name": "Beauty Ampère",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -7981,7 +7981,7 @@
     },
     {
       "id": 224,
-      "name": "Pok\u00e9fan Norbert",
+      "name": "Pokéfan Norbert",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -8016,7 +8016,7 @@
     },
     {
       "id": 225,
-      "name": "Pok\u00e9fan Sachiko",
+      "name": "Pokéfan Sachiko",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -10350,7 +10350,7 @@
     },
     {
       "id": 292,
-      "name": "\u2486\u2487 Ranger Richard",
+      "name": "⒆⒇ Ranger Richard",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10385,7 +10385,7 @@
     },
     {
       "id": 293,
-      "name": "\u2486\u2487 Ranger Lois",
+      "name": "⒆⒇ Ranger Lois",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10420,7 +10420,7 @@
     },
     {
       "id": 294,
-      "name": "\u2486\u2487 Ranger Daryl",
+      "name": "⒆⒇ Ranger Daryl",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10456,7 +10456,7 @@
     },
     {
       "id": 295,
-      "name": "\u2486\u2487 Ranger Dianne",
+      "name": "⒆⒇ Ranger Dianne",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10491,7 +10491,7 @@
     },
     {
       "id": 296,
-      "name": "\u2486\u2487 Breeder Irene",
+      "name": "⒆⒇ Breeder Irene",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -10526,7 +10526,7 @@
     },
     {
       "id": 297,
-      "name": "\u2486\u2487 Ranger Serenity",
+      "name": "⒆⒇ Ranger Serenity",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10561,7 +10561,7 @@
     },
     {
       "id": 298,
-      "name": "\u2486\u2487 Ranger Forrest",
+      "name": "⒆⒇ Ranger Forrest",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10596,7 +10596,7 @@
     },
     {
       "id": 299,
-      "name": "\u2486\u2487 Breeder Galen",
+      "name": "⒆⒇ Breeder Galen",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -10666,7 +10666,7 @@
     },
     {
       "id": 302,
-      "name": "\u2486\u2487 Breeder Marcus",
+      "name": "⒆⒇ Breeder Marcus",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -10701,7 +10701,7 @@
     },
     {
       "id": 303,
-      "name": "\u2486\u2487 Breeder Magnolia",
+      "name": "⒆⒇ Breeder Magnolia",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10737,7 +10737,7 @@
     },
     {
       "id": 304,
-      "name": "\u2486\u2487 Ranger Thalia",
+      "name": "⒆⒇ Ranger Thalia",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10784,7 +10784,7 @@
     },
     {
       "id": 305,
-      "name": "\u2486\u2487 Ranger Crofton",
+      "name": "⒆⒇ Ranger Crofton",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10924,7 +10924,7 @@
     },
     {
       "id": 314,
-      "name": "Swimmer \u246d Matt",
+      "name": "Swimmer ⑭ Matt",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10959,7 +10959,7 @@
     },
     {
       "id": 315,
-      "name": "Swimmer \u246d Bart",
+      "name": "Swimmer ⑭ Bart",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -10994,7 +10994,7 @@
     },
     {
       "id": 316,
-      "name": "Swimmer \u246d Tim",
+      "name": "Swimmer ⑭ Tim",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -11029,7 +11029,7 @@
     },
     {
       "id": 317,
-      "name": "Swimmer \u246e Arissa",
+      "name": "Swimmer ⑮ Arissa",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -11064,7 +11064,7 @@
     },
     {
       "id": 318,
-      "name": "Swimmer \u246e Mitzi",
+      "name": "Swimmer ⑮ Mitzi",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -11380,7 +11380,7 @@
     },
     {
       "id": 333,
-      "name": "\u2486\u2487 Breeder Addison",
+      "name": "⒆⒇ Breeder Addison",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -12068,7 +12068,7 @@
     },
     {
       "id": 360,
-      "name": "\u2486\u2487 Trainer Nate",
+      "name": "⒆⒇ Trainer Nate",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12103,7 +12103,7 @@
     },
     {
       "id": 361,
-      "name": "\u2486\u2487 Trainer Nate",
+      "name": "⒆⒇ Trainer Nate",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12138,7 +12138,7 @@
     },
     {
       "id": 362,
-      "name": "\u2486\u2487 Trainer Nate",
+      "name": "⒆⒇ Trainer Nate",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12173,7 +12173,7 @@
     },
     {
       "id": 363,
-      "name": "\u2486\u2487 Trainer Rosa",
+      "name": "⒆⒇ Trainer Rosa",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12208,7 +12208,7 @@
     },
     {
       "id": 364,
-      "name": "\u2486\u2487 Trainer Rosa",
+      "name": "⒆⒇ Trainer Rosa",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12243,7 +12243,7 @@
     },
     {
       "id": 365,
-      "name": "\u2486\u2487 Trainer Rosa",
+      "name": "⒆⒇ Trainer Rosa",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12359,7 +12359,7 @@
     },
     {
       "id": 371,
-      "name": "\u2486\u2487 Trainer Cheren",
+      "name": "⒆⒇ Trainer Cheren",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -12606,7 +12606,7 @@
     },
     {
       "id": 386,
-      "name": "\u2486\u2487 Ranger Leaf",
+      "name": "⒆⒇ Ranger Leaf",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -12641,7 +12641,7 @@
     },
     {
       "id": 387,
-      "name": "\u2486\u2487 Ranger Naoko",
+      "name": "⒆⒇ Ranger Naoko",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -12676,7 +12676,7 @@
     },
     {
       "id": 388,
-      "name": "\u2486\u2487 Ranger Bret",
+      "name": "⒆⒇ Ranger Bret",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -12711,7 +12711,7 @@
     },
     {
       "id": 389,
-      "name": "\u2486\u2487 Ranger Malory",
+      "name": "⒆⒇ Ranger Malory",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -13711,7 +13711,7 @@
     },
     {
       "id": 409,
-      "name": "\u2486\u2487 Ranger Rick",
+      "name": "⒆⒇ Ranger Rick",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -13769,7 +13769,7 @@
     },
     {
       "id": 410,
-      "name": "\u2486\u2487 Ranger Audra",
+      "name": "⒆⒇ Ranger Audra",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -14068,7 +14068,7 @@
     },
     {
       "id": 415,
-      "name": "Swimmer \u246d Wright",
+      "name": "Swimmer ⑭ Wright",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -14125,7 +14125,7 @@
     },
     {
       "id": 416,
-      "name": "Swimmer \u246d Jeffery",
+      "name": "Swimmer ⑭ Jeffery",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -14182,7 +14182,7 @@
     },
     {
       "id": 417,
-      "name": "Swimmer \u246e Ruth",
+      "name": "Swimmer ⑮ Ruth",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -14239,7 +14239,7 @@
     },
     {
       "id": 418,
-      "name": "Swimmer \u246e Dara",
+      "name": "Swimmer ⑮ Dara",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -15892,7 +15892,7 @@
     },
     {
       "id": 459,
-      "name": "Clerk \u246e Lana",
+      "name": "Clerk ⑮ Lana",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -16711,7 +16711,7 @@
     },
     {
       "id": 483,
-      "name": "\u2486\u2487 Ranger Lena",
+      "name": "⒆⒇ Ranger Lena",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -16746,7 +16746,7 @@
     },
     {
       "id": 484,
-      "name": "\u2486\u2487 Ranger Steve",
+      "name": "⒆⒇ Ranger Steve",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -17141,7 +17141,7 @@
     },
     {
       "id": 494,
-      "name": "\u2486\u2487 Trainer Chili",
+      "name": "⒆⒇ Trainer Chili",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -17187,7 +17187,7 @@
     },
     {
       "id": 495,
-      "name": "\u2486\u2487 Trainer Cress",
+      "name": "⒆⒇ Trainer Cress",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -17233,7 +17233,7 @@
     },
     {
       "id": 496,
-      "name": "\u2486\u2487 Trainer Cilan",
+      "name": "⒆⒇ Trainer Cilan",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -17315,7 +17315,7 @@
     },
     {
       "id": 501,
-      "name": "Clerk \u246d Clemens",
+      "name": "Clerk ⑭ Clemens",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -17350,7 +17350,7 @@
     },
     {
       "id": 502,
-      "name": "Clerk \u246d Warren",
+      "name": "Clerk ⑭ Warren",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -17628,7 +17628,7 @@
     },
     {
       "id": 508,
-      "name": "\u2486\u2487 Ranger Maxwell",
+      "name": "⒆⒇ Ranger Maxwell",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -17686,7 +17686,7 @@
     },
     {
       "id": 509,
-      "name": "\u2486\u2487 Ranger Katie",
+      "name": "⒆⒇ Ranger Katie",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -17884,7 +17884,7 @@
     },
     {
       "id": 515,
-      "name": "\u2486\u2487 Ranger Lewis",
+      "name": "⒆⒇ Ranger Lewis",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -17919,7 +17919,7 @@
     },
     {
       "id": 516,
-      "name": "\u2486\u2487 Ranger Lewis",
+      "name": "⒆⒇ Ranger Lewis",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -17954,7 +17954,7 @@
     },
     {
       "id": 517,
-      "name": "\u2486\u2487 Ranger Eliza",
+      "name": "⒆⒇ Ranger Eliza",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -17989,7 +17989,7 @@
     },
     {
       "id": 518,
-      "name": "\u2486\u2487 Ranger Eliza",
+      "name": "⒆⒇ Ranger Eliza",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -19011,7 +19011,7 @@
     },
     {
       "id": 543,
-      "name": "\u2486\u2487 Ranger Briana",
+      "name": "⒆⒇ Ranger Briana",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -19046,7 +19046,7 @@
     },
     {
       "id": 544,
-      "name": "\u2486\u2487 Ranger Louis",
+      "name": "⒆⒇ Ranger Louis",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -19243,7 +19243,7 @@
     },
     {
       "id": 549,
-      "name": "Pok\u00e9fan Jude",
+      "name": "Pokéfan Jude",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -19278,7 +19278,7 @@
     },
     {
       "id": 550,
-      "name": "Pok\u00e9fan Georgia",
+      "name": "Pokéfan Georgia",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -20436,7 +20436,7 @@
     },
     {
       "id": 578,
-      "name": "\u2486\u2487 Ranger Parker",
+      "name": "⒆⒇ Ranger Parker",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -20494,7 +20494,7 @@
     },
     {
       "id": 579,
-      "name": "\u2486\u2487 Ranger Elaine",
+      "name": "⒆⒇ Ranger Elaine",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -20581,7 +20581,7 @@
             "Earthquake",
             "Rock Tomb"
           ],
-          "item": "Eviolite"
+          "item": "Hard Stone"
         }
       ]
     },
@@ -22127,7 +22127,7 @@
     },
     {
       "id": 623,
-      "name": "Clerk \u246d Chaz",
+      "name": "Clerk ⑭ Chaz",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -22444,7 +22444,7 @@
     },
     {
       "id": 632,
-      "name": "\u2486\u2487 Trainer Cheren",
+      "name": "⒆⒇ Trainer Cheren",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -22792,7 +22792,7 @@
     },
     {
       "id": 639,
-      "name": "\u2486\u2487 Ranger Ralph",
+      "name": "⒆⒇ Ranger Ralph",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -22838,7 +22838,7 @@
     },
     {
       "id": 640,
-      "name": "\u2486\u2487 Ranger Dwayne",
+      "name": "⒆⒇ Ranger Dwayne",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -22885,7 +22885,7 @@
     },
     {
       "id": 641,
-      "name": "\u2486\u2487 Ranger Melita",
+      "name": "⒆⒇ Ranger Melita",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -22931,7 +22931,7 @@
     },
     {
       "id": 642,
-      "name": "\u2486\u2487 Ranger Hillary",
+      "name": "⒆⒇ Ranger Hillary",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -23235,7 +23235,7 @@
     },
     {
       "id": 649,
-      "name": "Preschooler Jos\u00e9",
+      "name": "Preschooler José",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -23362,7 +23362,7 @@
     },
     {
       "id": 652,
-      "name": "Pok\u00e9fan Elliot",
+      "name": "Pokéfan Elliot",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -23419,7 +23419,7 @@
     },
     {
       "id": 653,
-      "name": "Pok\u00e9fan Lydia",
+      "name": "Pokéfan Lydia",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -23706,7 +23706,7 @@
     },
     {
       "id": 658,
-      "name": "\u2486\u2487 Ranger Eddie",
+      "name": "⒆⒇ Ranger Eddie",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -23753,7 +23753,7 @@
     },
     {
       "id": 659,
-      "name": "\u2486\u2487 Ranger Elle",
+      "name": "⒆⒇ Ranger Elle",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -23987,7 +23987,7 @@
     },
     {
       "id": 666,
-      "name": "\u2486\u2487 Ranger Jaden",
+      "name": "⒆⒇ Ranger Jaden",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -24022,7 +24022,7 @@
     },
     {
       "id": 667,
-      "name": "\u2486\u2487 Ranger Anja",
+      "name": "⒆⒇ Ranger Anja",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -24883,7 +24883,7 @@
     },
     {
       "id": 691,
-      "name": "Clerk \u246e Britney",
+      "name": "Clerk ⑮ Britney",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -24918,7 +24918,7 @@
     },
     {
       "id": 692,
-      "name": "Clerk \u246d Gilligan",
+      "name": "Clerk ⑭ Gilligan",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -24953,7 +24953,7 @@
     },
     {
       "id": 693,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25021,7 +25021,7 @@
     },
     {
       "id": 694,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25089,7 +25089,7 @@
     },
     {
       "id": 695,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25157,7 +25157,7 @@
     },
     {
       "id": 696,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -25225,7 +25225,7 @@
     },
     {
       "id": 697,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -25293,7 +25293,7 @@
     },
     {
       "id": 698,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -25386,7 +25386,7 @@
     },
     {
       "id": 701,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25421,7 +25421,7 @@
     },
     {
       "id": 702,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25456,7 +25456,7 @@
     },
     {
       "id": 703,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25526,7 +25526,7 @@
     },
     {
       "id": 706,
-      "name": "\u2486\u2487 Trainer Bianca",
+      "name": "⒆⒇ Trainer Bianca",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -25595,7 +25595,7 @@
     },
     {
       "id": 707,
-      "name": "\u2486\u2487 Trainer Bianca",
+      "name": "⒆⒇ Trainer Bianca",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -25664,7 +25664,7 @@
     },
     {
       "id": 708,
-      "name": "\u2486\u2487 Trainer Bianca",
+      "name": "⒆⒇ Trainer Bianca",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -25733,7 +25733,7 @@
     },
     {
       "id": 709,
-      "name": "\u2486\u2487 Trainer Cheren",
+      "name": "⒆⒇ Trainer Cheren",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25780,7 +25780,7 @@
     },
     {
       "id": 710,
-      "name": "\u2486\u2487 Trainer Cheren",
+      "name": "⒆⒇ Trainer Cheren",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -25827,7 +25827,7 @@
     },
     {
       "id": 711,
-      "name": "\u2486\u2487 Trainer Cheren",
+      "name": "⒆⒇ Trainer Cheren",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -27000,7 +27000,7 @@
     },
     {
       "id": 752,
-      "name": "\u2486\u2487 Breeder April",
+      "name": "⒆⒇ Breeder April",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -27384,7 +27384,7 @@
     },
     {
       "id": 782,
-      "name": "\u2486\u2487 Trainer N",
+      "name": "⒆⒇ Trainer N",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -27453,7 +27453,7 @@
     },
     {
       "id": 783,
-      "name": "\u2486\u2487 Trainer N",
+      "name": "⒆⒇ Trainer N",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -27522,7 +27522,7 @@
     },
     {
       "id": 784,
-      "name": "\u2486\u2487 Trainer N",
+      "name": "⒆⒇ Trainer N",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -27591,7 +27591,7 @@
     },
     {
       "id": 785,
-      "name": "\u2486\u2487 Trainer N",
+      "name": "⒆⒇ Trainer N",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -27953,7 +27953,7 @@
     },
     {
       "id": 794,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -27988,7 +27988,7 @@
     },
     {
       "id": 795,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -28023,7 +28023,7 @@
     },
     {
       "id": 796,
-      "name": "\u2486\u2487 Trainer Rival",
+      "name": "⒆⒇ Trainer Rival",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -28341,7 +28341,7 @@
     },
     {
       "id": 805,
-      "name": "Clerk \u246d Augustin",
+      "name": "Clerk ⑭ Augustin",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28624,7 +28624,7 @@
     },
     {
       "id": 813,
-      "name": "\u2486\u2487 Trainer Colress",
+      "name": "⒆⒇ Trainer Colress",
       "mode": "Normal",
       "region": "Unova",
       "role": "specialist_route",
@@ -28693,7 +28693,7 @@
     },
     {
       "id": 817,
-      "name": "\u2486\u2487 Trainer Shauna",
+      "name": "⒆⒇ Trainer Shauna",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28728,7 +28728,7 @@
     },
     {
       "id": 818,
-      "name": "\u2486\u2487 Trainer Shauna",
+      "name": "⒆⒇ Trainer Shauna",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28763,7 +28763,7 @@
     },
     {
       "id": 819,
-      "name": "\u2486\u2487 Trainer Shauna",
+      "name": "⒆⒇ Trainer Shauna",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28798,7 +28798,7 @@
     },
     {
       "id": 820,
-      "name": "\u2486\u2487 Trainer Tierno",
+      "name": "⒆⒇ Trainer Tierno",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28834,7 +28834,7 @@
     },
     {
       "id": 821,
-      "name": "\u2486\u2487 Trainer Trevor",
+      "name": "⒆⒇ Trainer Trevor",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28844,7 +28844,7 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Flab\u00e9b\u00e9",
+          "species": "Flabébé",
           "level": 9,
           "ability": "Grassy Surge",
           "moves": [
@@ -28951,7 +28951,7 @@
     },
     {
       "id": 824,
-      "name": "\u2486\u2487 Trainer Hugh",
+      "name": "⒆⒇ Trainer Hugh",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -28986,7 +28986,7 @@
     },
     {
       "id": 825,
-      "name": "\u2486\u2487 Trainer Hugh",
+      "name": "⒆⒇ Trainer Hugh",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -29021,7 +29021,7 @@
     },
     {
       "id": 826,
-      "name": "\u2486\u2487 Trainer Hugh",
+      "name": "⒆⒇ Trainer Hugh",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -29056,7 +29056,7 @@
     },
     {
       "id": 827,
-      "name": "Pok\u00e9fan Pippa",
+      "name": "Pokéfan Pippa",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -29450,7 +29450,7 @@
     },
     {
       "id": 837,
-      "name": "\u2486\u2487 Trainer Gladion",
+      "name": "⒆⒇ Trainer Gladion",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -29924,7 +29924,7 @@
     },
     {
       "id": 847,
-      "name": "\u2486\u2487 Trainer Employee",
+      "name": "⒆⒇ Trainer Employee",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -29971,7 +29971,7 @@
     },
     {
       "id": 848,
-      "name": "\u2486\u2487 Ranger Lusamine",
+      "name": "⒆⒇ Ranger Lusamine",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -30283,7 +30283,7 @@
     },
     {
       "id": 854,
-      "name": "\u2486\u2487 Trainer Cyrus",
+      "name": "⒆⒇ Trainer Cyrus",
       "mode": "Normal",
       "region": "Unova",
       "role": "elite_route",
@@ -30877,7 +30877,7 @@
     },
     {
       "id": 867,
-      "name": "\u2486\u2487 Trainer Dawn",
+      "name": "⒆⒇ Trainer Dawn",
       "mode": "Normal",
       "region": "Unova",
       "role": "regular",
@@ -31328,7 +31328,7 @@
     },
     {
       "id": 1008,
-      "name": "Pok\u00e9fan Brandon",
+      "name": "Pokéfan Brandon",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -31410,7 +31410,7 @@
     },
     {
       "id": 1010,
-      "name": "\u2486\u2487 Trainer Mark",
+      "name": "⒆⒇ Trainer Mark",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -31445,7 +31445,7 @@
     },
     {
       "id": 1011,
-      "name": "\u2486\u2487 Trainer Greg",
+      "name": "⒆⒇ Trainer Greg",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -31492,7 +31492,7 @@
     },
     {
       "id": 1012,
-      "name": "\u2486\u2487 Trainer Nelson",
+      "name": "⒆⒇ Trainer Nelson",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -31703,7 +31703,7 @@
     },
     {
       "id": 1017,
-      "name": "\u2486\u2487 Trainer Nathan",
+      "name": "⒆⒇ Trainer Nathan",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -31995,7 +31995,7 @@
     },
     {
       "id": 1024,
-      "name": "\u2486\u2487 Trainer Phil",
+      "name": "⒆⒇ Trainer Phil",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -32358,7 +32358,7 @@
     },
     {
       "id": 1033,
-      "name": "Pok\u00e9fan Derek",
+      "name": "Pokéfan Derek",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -35408,7 +35408,7 @@
     },
     {
       "id": 1113,
-      "name": "\u2486\u2487 Trainer Lyra",
+      "name": "⒆⒇ Trainer Lyra",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -36273,7 +36273,7 @@
     },
     {
       "id": 1135,
-      "name": "Pok\u00e9fan William",
+      "name": "Pokéfan William",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -37955,7 +37955,7 @@
     },
     {
       "id": 1180,
-      "name": "\u2486\u2487 Trainer Calem",
+      "name": "⒆⒇ Trainer Calem",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -38387,7 +38387,7 @@
     },
     {
       "id": 1191,
-      "name": "\u2486\u2487 Trainer Eli",
+      "name": "⒆⒇ Trainer Eli",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -38515,7 +38515,7 @@
     },
     {
       "id": 1194,
-      "name": "\u2486\u2487 Trainer Vernon",
+      "name": "⒆⒇ Trainer Vernon",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -38924,7 +38924,7 @@
     },
     {
       "id": 1204,
-      "name": "\u2486\u2487 Trainer Gerard",
+      "name": "⒆⒇ Trainer Gerard",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -39052,7 +39052,7 @@
     },
     {
       "id": 1207,
-      "name": "\u2486\u2487 Trainer Proton",
+      "name": "⒆⒇ Trainer Proton",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -40062,7 +40062,7 @@
     },
     {
       "id": 1235,
-      "name": "\u2486\u2487 Trainer Lysandre",
+      "name": "⒆⒇ Trainer Lysandre",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -40108,7 +40108,7 @@
     },
     {
       "id": 1236,
-      "name": "\u2486\u2487 Trainer Lysandre",
+      "name": "⒆⒇ Trainer Lysandre",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",
@@ -40459,7 +40459,7 @@
     },
     {
       "id": 1251,
-      "name": "\u2486\u2487 Trainer Lyra",
+      "name": "⒆⒇ Trainer Lyra",
       "mode": "Normal",
       "region": "Johto",
       "role": "elite_route",

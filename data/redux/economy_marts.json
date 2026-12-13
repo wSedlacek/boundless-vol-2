@@ -1,10 +1,10 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
+  "description": "Boundless Black 2 Redux — Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
   "marts": [
     {
       "mart_id": 0,
       "split": 0,
-      "location": "Standard Pok\u00e9Mart (0 Badges \u2014 Aspertia / Floccesy)",
+      "location": "Standard PokéMart (0 Badges — Aspertia / Floccesy)",
       "add_items": [
         "TM83",
         "TM17",
@@ -16,7 +16,7 @@
     {
       "mart_id": 1,
       "split": 1,
-      "location": "Standard Pok\u00e9Mart (1 Badge \u2014 Virbank / Castelia)",
+      "location": "Standard PokéMart (1 Badge — Virbank / Castelia)",
       "add_items": [
         "TM83",
         "TM17",
@@ -33,7 +33,7 @@
     {
       "mart_id": 2,
       "split": 3,
-      "location": "Standard Pok\u00e9Mart (3 Badges \u2014 Nimbasa / Driftveil)",
+      "location": "Standard PokéMart (3 Badges — Nimbasa / Driftveil)",
       "add_items": [
         "TM83",
         "TM17",
@@ -52,14 +52,21 @@
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard"
+        "Green Shard",
+        "TM10",
+        "TM23",
+        "TM59",
+        "TM88",
+        "TM109",
+        "TM11",
+        "TM18"
       ],
       "note": "Split 3-4: Adds Brick Break, Roar, Low Sweep, Bulldoze, Aerial Ace, Stealth Rock, Giga Drain, Drain Punch for Elesa & Clay"
     },
     {
       "mart_id": 3,
       "split": 5,
-      "location": "Standard Pok\u00e9Mart (5 Badges \u2014 Mistralton / Lentimas / Undella)",
+      "location": "Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)",
       "add_items": [
         "TM83",
         "TM17",
@@ -80,14 +87,19 @@
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard"
+        "Green Shard",
+        "TM79",
+        "TM51",
+        "TM60",
+        "TM77",
+        "TM48"
       ],
       "note": "Split 5-6: Adds Will-O-Wisp, U-turn, Volt Switch, Rock Slide, Facade, Roost, Dark Pulse for Skyla & Plasma"
     },
     {
       "mart_id": 4,
       "split": 7,
-      "location": "Standard Pok\u00e9Mart (7 Badges \u2014 Opelucid / Humilau)",
+      "location": "Standard PokéMart (7 Badges — Opelucid / Humilau)",
       "add_items": [
         "TM83",
         "TM17",
@@ -110,14 +122,15 @@
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard"
+        "Green Shard",
+        "TM64"
       ],
       "note": "Split 7: Adds Swords Dance, Substitute, Toxic, Trick Room, Dragon Pulse for Drayden/Marlon/Plasma climax"
     },
     {
       "mart_id": 5,
       "split": 8,
-      "location": "Standard Pok\u00e9Mart (8 Badges \u2014 Victory Road / Pok\u00e9mon League)",
+      "location": "Standard PokéMart (8 Badges — Victory Road / Pokémon League)",
       "add_items": [
         "TM83",
         "TM17",
@@ -162,7 +175,7 @@
         "Linking Cord",
         "Metal Coat"
       ],
-      "note": "Split 8 (Pok\u00e9mon League / Postgame): Adds final tactical TMs + unlimited Evolution Stones & Evolution Items"
+      "note": "Split 8 (Pokémon League / Postgame): Adds final tactical TMs + unlimited Evolution Stones & Evolution Items"
     },
     {
       "mart_id": 6,
@@ -443,7 +456,7 @@
   ],
   "item_prices": [
     {
-      "item": "Pok\u00e9 Ball",
+      "item": "Poké Ball",
       "price": 100,
       "note": "Base ball lowered 200 -> 100"
     },
@@ -555,17 +568,52 @@
     {
       "item": "Repel",
       "price": 10,
-      "note": "All Repels lowered to \u20bd10"
+      "note": "All Repels lowered to ₽10"
     },
     {
       "item": "Super Repel",
       "price": 10,
-      "note": "All Repels lowered to \u20bd10"
+      "note": "All Repels lowered to ₽10"
     },
     {
       "item": "Max Repel",
       "price": 10,
-      "note": "All Repels lowered to \u20bd10"
+      "note": "All Repels lowered to ₽10"
+    },
+    {
+      "item": "Metal Alloy",
+      "price": 3000,
+      "note": "Fix vanilla ₽0 Mart 86 price -> ₽3,000 (matches Ice Stone / Linking Cord)"
+    },
+    {
+      "item": "Black Augurite",
+      "price": 3000,
+      "note": "Fix vanilla ₽0 Mart 86 price -> ₽3,000 (matches Ice Stone / Linking Cord)"
+    },
+    {
+      "item": "Peat Block",
+      "price": 3000,
+      "note": "Fix vanilla ₽0 Mart 86 price -> ₽3,000 (matches Ice Stone / Linking Cord)"
+    },
+    {
+      "item": "TM07",
+      "price": 10000,
+      "note": "Weather counterplay TM (Hail) lowered ₽50,000 -> ₽10,000 (Tier 2)"
+    },
+    {
+      "item": "TM11",
+      "price": 10000,
+      "note": "Weather counterplay TM (Sunny Day) lowered ₽50,000 -> ₽10,000 (Tier 2)"
+    },
+    {
+      "item": "TM18",
+      "price": 10000,
+      "note": "Weather counterplay TM (Rain Dance) lowered ₽50,000 -> ₽10,000 (Tier 2)"
+    },
+    {
+      "item": "TM37",
+      "price": 10000,
+      "note": "Weather counterplay TM (Sandstorm) lowered ₽50,000 -> ₽10,000 (Tier 2)"
     }
   ]
 }

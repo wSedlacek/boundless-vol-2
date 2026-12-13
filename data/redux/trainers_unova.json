@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
+  "description": "Boundless Black 2 Redux — Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
   "trainers": [
     {
       "id": 171,
@@ -2439,7 +2439,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "triple",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2487,7 +2487,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "rotation",
       "default_ivs": 210,
       "pokemon": [
         {

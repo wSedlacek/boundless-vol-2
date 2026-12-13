@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale + Pok\u00e9mon Champions 2026 Move Overhaul (165 moves rebalanced in a/0/2/1).",
+  "description": "Boundless Black 2 Redux — Cascade-White-2-Scale + Pokémon Champions 2026 Move Overhaul (165 moves rebalanced in a/0/2/1).",
   "moves": [
     {
       "move": "Cut",
@@ -352,108 +352,108 @@
     {
       "move": "Anchor Shot",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Apple Acid",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Grav Apple",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Fire Lash",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "First Impression",
       "power": 100,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (90->100 BP)"
+      "reason": "Pokémon Champions 2026 official buff (90->100 BP)"
     },
     {
       "move": "Spirit Shackle",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Dragon Hammer",
       "power": 100,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (90->100 BP)"
+      "reason": "Pokémon Champions 2026 official buff (90->100 BP)"
     },
     {
       "move": "Gear Grind",
       "power": 60,
       "accuracy": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (50->60 BP, 85->90% Acc)"
+      "reason": "Pokémon Champions 2026 official buff (50->60 BP, 85->90% Acc)"
     },
     {
       "move": "Snipe Shot",
       "power": 85,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (70->85 BP)"
+      "reason": "Pokémon Champions 2026 official buff (70->85 BP)"
     },
     {
       "move": "Trop Kick",
       "power": 85,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (70->85 BP)"
+      "reason": "Pokémon Champions 2026 official buff (70->85 BP)"
     },
     {
       "move": "Slash",
       "power": 80,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (70->80 BP)"
+      "reason": "Pokémon Champions 2026 official buff (70->80 BP)"
     },
     {
       "move": "Night Daze",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (85->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (85->90 BP)"
     },
     {
       "move": "Psyshield Bash",
       "power": 90,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (70->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (70->90 BP)"
     },
     {
       "move": "Beak Blast",
       "power": 120,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (100->120 BP)"
+      "reason": "Pokémon Champions 2026 official buff (100->120 BP)"
     },
     {
       "move": "Hyper Drill",
       "power": 120,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (100->120 BP)"
+      "reason": "Pokémon Champions 2026 official buff (100->120 BP)"
     },
     {
       "move": "RevelationDance",
       "power": 100,
-      "reason": "Pok\u00e9mon Champions 2026 official buff (90->100 BP)"
+      "reason": "Pokémon Champions 2026 official buff (90->100 BP)"
     },
     {
       "move": "Crabhammer",
       "accuracy": 95,
-      "reason": "Pok\u00e9mon Champions 2026 official Acc buff (90->95%)"
+      "reason": "Pokémon Champions 2026 official Acc buff (90->95%)"
     },
     {
       "move": "Frost Breath",
       "accuracy": 100,
-      "reason": "Pok\u00e9mon Champions 2026 official Acc buff (90->100%)"
+      "reason": "Pokémon Champions 2026 official Acc buff (90->100%)"
     },
     {
       "move": "Steel Wing",
       "accuracy": 100,
-      "reason": "Pok\u00e9mon Champions 2026 official Acc buff (90->100%)"
+      "reason": "Pokémon Champions 2026 official Acc buff (90->100%)"
     },
     {
       "move": "Bolt Beak",
       "power": 80,
-      "reason": "Pok\u00e9mon Champions 2026 competitive nerf (85->80 BP)"
+      "reason": "Pokémon Champions 2026 competitive nerf (85->80 BP)"
     },
     {
       "move": "Fishious Rend",
       "power": 80,
-      "reason": "Pok\u00e9mon Champions 2026 competitive nerf (85->80 BP)"
+      "reason": "Pokémon Champions 2026 competitive nerf (85->80 BP)"
     },
     {
       "move": "Absorb",
@@ -1128,6 +1128,410 @@
       "move": "Flip Turn",
       "pp": 10,
       "note": "Tactical PP discipline (20->10 PP)"
+    },
+    {
+      "move": "Screech",
+      "accuracy": 100,
+      "note": "Champions 2026 + Cascade W2: 85% -> 100% reliable Def drop"
+    },
+    {
+      "move": "Metal Sound",
+      "accuracy": 100,
+      "note": "Champions 2026 + Cascade W2: 85% -> 100% reliable SpD drop"
+    },
+    {
+      "move": "Meteor Assault",
+      "power": 170,
+      "note": "Champions 2026 buff: 150 -> 170 BP"
+    },
+    {
+      "move": "Purify",
+      "pp": 5,
+      "note": "Champions 2026 tactical recovery PP trim: 20 -> 5 PP"
+    },
+    {
+      "move": "Shell Trap",
+      "pp": 10,
+      "note": "Champions 2026 buff: 5 -> 10 PP"
+    },
+    {
+      "move": "Spin Out",
+      "pp": 10,
+      "note": "Champions 2026 buff: 5 -> 10 PP"
+    },
+    {
+      "move": "Chatter",
+      "power": 85,
+      "note": "9-hack consensus (CW2/IE/BB2R/Lumi): 65 -> 85 BP"
+    },
+    {
+      "move": "Submission",
+      "power": 95,
+      "accuracy": 95,
+      "note": "7-hack consensus (CW2/IE/RR/VW+): 80/80% -> 95/95%"
+    },
+    {
+      "move": "Twineedle",
+      "power": 40,
+      "note": "6-hack consensus (CW2/IE/BB2R/XYL): 25 -> 40 BP/hit"
+    },
+    {
+      "move": "Triple Kick",
+      "power": 20,
+      "accuracy": 95,
+      "note": "6-hack consensus (CW2/IE/RR/XYL): 10/90% -> 20/95%"
+    },
+    {
+      "move": "Rock Climb",
+      "power": 95,
+      "accuracy": 95,
+      "note": "6-hack consensus (CW2/XYL/VW+): 90/85% -> 95/95%"
+    },
+    {
+      "move": "Spike Cannon",
+      "power": 25,
+      "note": "5-hack consensus (CW2/IE/XYL): 20 -> 25 BP/hit"
+    },
+    {
+      "move": "Comet Punch",
+      "power": 25,
+      "accuracy": 100,
+      "note": "5-hack consensus (CW2/IE/XYL/VW+): 18/85% -> 25/100%"
+    },
+    {
+      "move": "Glaciate",
+      "power": 80,
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/BB2R/IE/RR): 65/95% -> 80/100%"
+    },
+    {
+      "move": "Dive",
+      "power": 95,
+      "note": "4-hack consensus (CW2/BB2R/XYL/VW+): HM 80 -> 95 BP"
+    },
+    {
+      "move": "Steamroller",
+      "power": 85,
+      "note": "3-hack consensus (CW2/BB2R/XYL): 65 -> 85 BP"
+    },
+    {
+      "move": "Sludge",
+      "power": 75,
+      "note": "4-hack consensus (CW2/RenPlat/Lumi/BB2R): 65 -> 75 BP"
+    },
+    {
+      "move": "Snore",
+      "power": 75,
+      "note": "4-hack consensus (CW2/BB2R/XYL): 50 -> 75 BP"
+    },
+    {
+      "move": "Mud Bomb",
+      "power": 75,
+      "accuracy": 95,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 65/85% -> 75/95%"
+    },
+    {
+      "move": "Mirror Shot",
+      "power": 75,
+      "accuracy": 95,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 65/85% -> 75/95%"
+    },
+    {
+      "move": "Rock Throw",
+      "power": 55,
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 50/90% -> 55/100%"
+    },
+    {
+      "move": "Icicle Crash",
+      "accuracy": 95,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 90% -> 95% acc"
+    },
+    {
+      "move": "Tail Slap",
+      "accuracy": 95,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 85% -> 95% acc"
+    },
+    {
+      "move": "Take Down",
+      "accuracy": 95,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 85% -> 95% acc"
+    },
+    {
+      "move": "Double Hit",
+      "accuracy": 95,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 90% -> 95% acc"
+    },
+    {
+      "move": "Head Smash",
+      "accuracy": 85,
+      "note": "4-hack consensus (RR/XYL): 80% -> 85% acc"
+    },
+    {
+      "move": "Fury Swipes",
+      "power": 22,
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 18/80% -> 22/100%"
+    },
+    {
+      "move": "DoubleSlap",
+      "power": 25,
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): 15/85% -> 25/100%"
+    },
+    {
+      "move": "Fury Attack",
+      "power": 22,
+      "accuracy": 100,
+      "note": "Multi-hit QoL parity: 15/85% -> 22/100%"
+    },
+    {
+      "move": "Clamp",
+      "power": 50,
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/XYL/VW+): 35/85% -> 50/100%"
+    },
+    {
+      "move": "Wrap",
+      "power": 35,
+      "accuracy": 100,
+      "note": "4-hack consensus (BB2R/XYL/VW+): 15/90% -> 35/100%"
+    },
+    {
+      "move": "Bind",
+      "power": 35,
+      "accuracy": 100,
+      "note": "Binding move parity with Wrap: 15/85% -> 35/100%"
+    },
+    {
+      "move": "Infestation",
+      "power": 35,
+      "note": "3-hack consensus (BB2R/XYL/CW2): 20 -> 35 BP"
+    },
+    {
+      "move": "Dark Void",
+      "accuracy": 80,
+      "note": "4-hack consensus (CW2/RR/XYL/VW+): restores Darkrai signature 50% -> 80%"
+    },
+    {
+      "move": "Slam",
+      "power": 85,
+      "accuracy": 95,
+      "note": "3-hack consensus (RR/VW+/XYL): 80/75% -> 85/95%"
+    },
+    {
+      "move": "Mega Punch",
+      "power": 85,
+      "accuracy": 95,
+      "note": "3-hack consensus (CW2/XYL/VW+): 80/85% -> 85/95%"
+    },
+    {
+      "move": "Poison Sting",
+      "power": 30,
+      "note": "3-hack consensus (CW2/BB2R/XYL): early Poison STAB 15 -> 30 BP"
+    },
+    {
+      "move": "PoisonPowder",
+      "accuracy": 90,
+      "note": "3-hack consensus (CW2/XYL/VW+): 75% -> 90% acc"
+    },
+    {
+      "move": "Water Pledge",
+      "power": 90,
+      "note": "3-hack consensus (CW2/VW+): starter pledge 80 -> 90 BP"
+    },
+    {
+      "move": "Fire Pledge",
+      "power": 90,
+      "note": "Starter pledge parity with Water Pledge: 80 -> 90 BP"
+    },
+    {
+      "move": "Grass Pledge",
+      "power": 90,
+      "note": "Starter pledge parity with Water Pledge: 80 -> 90 BP"
+    },
+    {
+      "move": "Rock Wrecker",
+      "accuracy": 95,
+      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 95% acc"
+    },
+    {
+      "move": "Psycho Boost",
+      "accuracy": 95,
+      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 95% acc"
+    },
+    {
+      "move": "Dual Wingbeat",
+      "accuracy": 95,
+      "note": "Staple physical Flying STAB QoL: 90% -> 95% acc"
+    },
+    {
+      "move": "Poltergeist",
+      "accuracy": 95,
+      "note": "Staple physical Ghost STAB QoL: 90% -> 95% acc"
+    },
+    {
+      "move": "Triple Axel",
+      "accuracy": 95,
+      "note": "Staple physical Ice STAB QoL: 90% -> 95% acc"
+    },
+    {
+      "move": "Leech Seed",
+      "accuracy": 95,
+      "note": "Grass utility reliability QoL: 90% -> 95% acc"
+    },
+    {
+      "move": "Mystical Fire",
+      "power": 80,
+      "note": "4-hack consensus (XYL/IE/EXWY/PSPM): 75 -> 80 BP"
+    },
+    {
+      "move": "Hyper Fang",
+      "power": 85,
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 80/90% -> 85/100%"
+    },
+    {
+      "move": "Dragon Tail",
+      "accuracy": 95,
+      "note": "3-hack consensus (CW2/RR/VW+): reliable phazing 90% -> 95%"
+    },
+    {
+      "move": "Circle Throw",
+      "accuracy": 95,
+      "note": "Phazing parity with Dragon Tail (CW2/RR): 90% -> 95%"
+    },
+    {
+      "move": "Egg Bomb",
+      "accuracy": 95,
+      "note": "3-hack consensus (CW2/VW+/XYL): 75% -> 95%"
+    },
+    {
+      "move": "Super Fang",
+      "accuracy": 95,
+      "note": "Cascade W2 / VW+ utility QoL: 90% -> 95%"
+    },
+    {
+      "move": "Hydro Cannon",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100%"
+    },
+    {
+      "move": "Frenzy Plant",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100%"
+    },
+    {
+      "move": "Blast Burn",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100%"
+    },
+    {
+      "move": "Hyper Beam",
+      "accuracy": 100,
+      "note": "Cascade W2 / RR consensus: 90% -> 100%"
+    },
+    {
+      "move": "Giga Impact",
+      "accuracy": 100,
+      "note": "Cascade W2 / RR consensus: 90% -> 100%"
+    },
+    {
+      "move": "Rolling Kick",
+      "power": 65,
+      "accuracy": 100,
+      "note": "X&Y Legacy / VW+ consensus: 60/85% -> 65/100%"
+    },
+    {
+      "move": "Relic Song",
+      "power": 85,
+      "note": "Inclement / X&Y Legacy: Meloetta signature 75 -> 85 BP"
+    },
+    {
+      "move": "Magnet Bomb",
+      "power": 75,
+      "note": "Cascade W2 / VW+ consensus: sure-hit Steel 60 -> 75 BP"
+    },
+    {
+      "move": "DragonBreath",
+      "power": 70,
+      "note": "Cascade W2 / BB2R consensus: mid-game Dragon 60 -> 70 BP"
+    },
+    {
+      "move": "Head Charge",
+      "power": 130,
+      "note": "Cascade W2 / X&Y Legacy: Bouffalant signature 120 -> 130 BP"
+    },
+    {
+      "move": "Grassy Glide",
+      "power": 65,
+      "note": "Balanced midpoint between Gen 8 (70) & Gen 9 (55): 55 -> 65 BP"
+    },
+    {
+      "move": "Darkest Lariat",
+      "power": 95,
+      "note": "Inclement / Photonic Sun: Incineroar signature 85 -> 95 BP"
+    },
+    {
+      "move": "Sparkling Aria",
+      "power": 95,
+      "note": "Inclement / Photonic Sun: Primarina signature 90 -> 95 BP"
+    },
+    {
+      "move": "Pay Day",
+      "power": 60,
+      "note": "X&Y Legacy / Cascade W2: early Normal utility 40 -> 60 BP"
+    },
+    {
+      "move": "Barrage",
+      "power": 25,
+      "accuracy": 100,
+      "note": "Cascade W2 / X&Y Legacy: 15/85% -> 25/100%"
+    },
+    {
+      "move": "Steel Beam",
+      "accuracy": 100,
+      "note": "Cascade W2 / RR consensus: 95% -> 100%"
+    },
+    {
+      "move": "Diamond Storm",
+      "accuracy": 100,
+      "note": "Cascade W2 / RR consensus: Diancie signature 95% -> 100%"
+    },
+    {
+      "move": "Meteor Beam",
+      "accuracy": 95,
+      "note": "Cascade W2 / RR consensus: 90% -> 95%"
+    },
+    {
+      "move": "Sky Attack",
+      "accuracy": 95,
+      "note": "Charge-turn payoff reliability: 90% -> 95%"
+    },
+    {
+      "move": "Stun Spore",
+      "accuracy": 85,
+      "note": "Cascade W2 / VW+ consensus: 75% -> 85%"
+    },
+    {
+      "move": "Poison Gas",
+      "accuracy": 100,
+      "note": "Cascade W2 / VW+ consensus: 90% -> 100%"
+    },
+    {
+      "move": "String Shot",
+      "accuracy": 100,
+      "note": "Cascade W2 / VW+ consensus: 95% -> 100%"
+    },
+    {
+      "move": "Kinesis",
+      "accuracy": 100,
+      "note": "X&Y Legacy / VW+ consensus: 80% -> 100%"
+    },
+    {
+      "move": "Dig",
+      "power": 90,
+      "note": "VW+ / HM parity with Dive (95) & Fly (100): 80 -> 90 BP"
     }
   ]
 }

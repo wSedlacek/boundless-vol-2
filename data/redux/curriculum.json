@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Laws 1 & 2 Milestone Curriculum (Teach -> Equip -> Test). Every milestone defines its Cascade-AI-friendly gimmick, foreshadowing trainers, and >=3 distinct Tier <=2 counterplay lines reachable before the battle.",
+  "description": "Boundless Black 2 Redux — Laws 1 & 2 Milestone Curriculum (Teach -> Equip -> Test). Every milestone defines its Cascade-AI-friendly gimmick, foreshadowing trainers, and >=3 distinct Tier <=2 counterplay lines reachable before the battle.",
   "milestones": [
     {
       "name": "Cheren (Aspertia Gym)",
@@ -150,7 +150,7 @@
         "Normal": 154,
         "Challenge": 766
       },
-      "gimmick": "Sticky Web speed control + Struggle Bug Sp.Atk drops + Leavanny/Bug burst (Challenge: Mega Beedrill <=500 BST)",
+      "gimmick": "Sticky Web speed control + Struggle Bug Sp.Atk drops + Mega Scizor debut & Sharpness Leavanny (Challenge adds Ribombee & Vivillon)",
       "foreshadowing_trainers": [
         735,
         736,
