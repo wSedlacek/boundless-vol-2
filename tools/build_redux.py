@@ -29,7 +29,7 @@ from tools.redux_lib import (
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
     patch_evolution_levels, patch_learnset, patch_script_items,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
-    build_tm_bit_map, patch_tm_compat,
+    build_tm_bit_map, patch_tm_compat, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -51,28 +51,36 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
 
     # Load target data NARCs
     fid_003 = rom.filenames.idOf('a/0/0/3')
+    fid_012 = rom.filenames.idOf('a/0/1/2')
     fid_016 = rom.filenames.idOf('a/0/1/6')
     fid_018 = rom.filenames.idOf('a/0/1/8')
     fid_019 = rom.filenames.idOf('a/0/1/9')
     fid_021 = rom.filenames.idOf('a/0/2/1')
     fid_056 = rom.filenames.idOf('a/0/5/6')
+    fid_085 = rom.filenames.idOf('a/0/8/5')
     fid_091 = rom.filenames.idOf('a/0/9/1')
     fid_092 = rom.filenames.idOf('a/0/9/2')
     fid_127 = rom.filenames.idOf('a/1/2/7')
+    fid_176 = rom.filenames.idOf('a/1/7/6')
     fid_282 = rom.filenames.idOf('a/2/8/2')
     fid_283 = rom.filenames.idOf('a/2/8/3')
+    fid_296 = rom.filenames.idOf('a/2/9/6')
 
     n003 = ndspy.narc.NARC(rom.files[fid_003])
+    n012 = ndspy.narc.NARC(rom.files[fid_012])
     n016 = ndspy.narc.NARC(rom.files[fid_016])
     n018 = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
     n021 = ndspy.narc.NARC(rom.files[fid_021])
     n056 = ndspy.narc.NARC(rom.files[fid_056])
+    n085 = ndspy.narc.NARC(rom.files[fid_085])
     n091 = ndspy.narc.NARC(rom.files[fid_091])
     n092 = ndspy.narc.NARC(rom.files[fid_092])
     n127 = ndspy.narc.NARC(rom.files[fid_127])
+    n176 = ndspy.narc.NARC(rom.files[fid_176])
     n282 = ndspy.narc.NARC(rom.files[fid_282])
     n283 = ndspy.narc.NARC(rom.files[fid_283])
+    n296 = ndspy.narc.NARC(rom.files[fid_296])
 
     # Step 3: Apply Move Balance (a/0/2/1)
     moves_cfg = load_json('balance_moves.json', {'moves': []})
@@ -156,7 +164,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_056] = n056.save()
         print(f'  Patched a/0/5/6: {n_items} overworld/hidden/Johto ground items rebalanced (in-place u16)')
 
-    # Step 6: Apply Curated Encounters (a/1/2/7)
+    # Step 6: Apply Curated Encounters (a/1/2/7) & Sync Pokédex Habitat List (a/2/9/6) + Area Map (a/1/7/6)
     enc_cfg = load_json('encounters.json', {'locations': []})
     for loc in enc_cfg.get('locations', []):
         eid = int(loc['enc_id'])
@@ -164,6 +172,12 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     if enc_cfg.get('locations'):
         rom.files[fid_127] = n127.save()
         print(f'  Patched a/1/2/7: {len(enc_cfg["locations"])} wild encounter tables curated')
+        n296_new, hab_counts = rebuild_pokedex_habitat_narc(n127, n296)
+        rom.files[fid_296] = n296_new.save()
+        n176_new, area_pop = rebuild_pokedex_area_narc(n127, n012, n085, n176)
+        rom.files[fid_176] = n176_new.save()
+        print(f'  Synced Pokédex Habitats (a/2/9/6): 58/58 areas (max {max(hab_counts.values())} species/area; [58..61] untouched)')
+        print(f'  Synced Pokédex Area Map (a/1/7/6): {area_pop}/{len(n176_new.files)} species/forms mapped across 85 Town Map slots')
 
     # Step 7: Apply ALL Curated Unova, Johto & Route Trainers (a/0/9/1 & a/0/9/2)
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})

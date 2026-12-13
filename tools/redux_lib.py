@@ -381,17 +381,17 @@ _LEARNSET_FILLER_MOVES = {
     'stockpile', 'swallow', 'spitup', 'snatch', 'imprison', 'powerswap', 'guardswap',
     'heartswap', 'psychup', 'naturalgift', 'rototiller', 'magneticflux', 'flowerguard',
     'refresh', 'luckychant', 'mist', 'bestow', 'recycle', 'endure', 'disable', 'torment',
-    'gastroacid', 'worryseed', 'entrainment', 'roleplay', 'skillswap', 'magiccoat',
-    'gravity', 'afteryou', 'quash', 'allyswitch', 'spotlight', 'quickguard', 'wideguard',
-    'craftyshield', 'matblock', 'detect', 'protect', 'rest', 'sleeptalk', 'substitute',
+    'gastroacid', 'worryseed', 'entrainment', 'roleplay', 'skillswap',
+    'gravity', 'afteryou', 'quash',
+    'rest', 'sleeptalk', 'substitute',
     'falseswipe', 'sonicboom', 'dragonrage', 'flail', 'reversal', 'wringout', 'endeavor',
     'furycutter', 'rollout', 'iceball', 'wrap', 'bind', 'clamp', 'constrict', 'firespin',
     'whirlpool', 'sandtomb', 'doubleslap', 'cometpunch', 'furyattack', 'furyswipes',
     'spikecannon', 'barrage', 'armthrust', 'twineedle', 'pinmissile', 'tackle', 'scratch',
     'pound', 'peck', 'absorb', 'ember', 'watergun', 'vinewhip', 'gust', 'thundershock',
     'powdersnow', 'confusion', 'lick', 'astonish', 'poisonsting', 'smog', 'acid',
-    'mudslap', 'mudshot', 'rockthrow', 'helpinghand', 'charm', 'featherdance', 'nobleroar',
-    'poisonpowder', 'safeguard', 'feint',
+    'mudslap', 'mudshot', 'rockthrow', 'charm', 'featherdance', 'nobleroar',
+    'poisonpowder', 'safeguard',
 }
 
 # Tier 4 protected tactical/setup/hazard/recovery/pivot/priority moves (never dropped over filler/weak moves)
@@ -469,11 +469,13 @@ def patch_learnset_detailed(
             nk = norm_key(mname)
             m_type = -1
             bp = 0
-            if n021 is not None and 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 4:
+            prio = 0
+            if n021 is not None and 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 8:
                 m_type = n021.files[mid][0]
                 bp = n021.files[mid][3]
+                prio = struct.unpack_from('<b', n021.files[mid], 7)[0]
             is_stab = 1 if (mon_types is not None and m_type in mon_types) else 0
-            if nk in _LEARNSET_PROTECTED_MOVES:
+            if nk in _LEARNSET_PROTECTED_MOVES or prio > 0:
                 return (4, is_stab, bp if bp else 100, lv)
             if nk in _LEARNSET_FILLER_MOVES:
                 return (0, is_stab, bp, lv)
@@ -835,3 +837,244 @@ def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes
     out.extend(table_buf)
     out.extend(str_buf)
     return bytes(out)
+
+
+# =============================================================================
+# Pokédex Habitat List (a/2/9/6[0..57]) & Area Detail Map (a/1/7/6[0..1246])
+# =============================================================================
+# Exact 84-entry BB2 form-slot run table (matches sBb2DexFormRuns in bb2_ui.c):
+# (species, form_start, form_count, slot_base) -> file_id = 1086 + slot_base + (form - form_start)
+BB2_DEX_FORM_RUNS: tuple[tuple[int, int, int, int], ...] = (
+    (19, 1, 1, 0), (20, 1, 1, 1), (25, 1, 14, 2), (26, 1, 1, 16),
+    (27, 1, 1, 17), (28, 1, 1, 18), (37, 1, 1, 19), (38, 1, 1, 20),
+    (50, 1, 1, 21), (51, 1, 1, 22), (52, 1, 2, 23), (53, 1, 1, 25),
+    (58, 1, 1, 26), (59, 1, 1, 27), (74, 1, 1, 28), (75, 1, 1, 29),
+    (76, 1, 1, 30), (77, 1, 1, 31), (78, 1, 1, 32), (79, 1, 1, 33),
+    (80, 1, 1, 34), (83, 1, 1, 35), (88, 1, 1, 36), (89, 1, 1, 37),
+    (100, 1, 1, 38), (101, 1, 1, 39), (103, 1, 1, 40), (105, 1, 1, 41),
+    (110, 1, 1, 42), (122, 1, 1, 43), (128, 1, 3, 44), (144, 1, 1, 47),
+    (145, 1, 1, 48), (146, 1, 1, 49), (157, 1, 1, 50), (194, 1, 1, 51),
+    (199, 1, 1, 52), (211, 1, 1, 53), (215, 1, 1, 54), (222, 1, 1, 55),
+    (263, 1, 1, 56), (264, 1, 1, 57), (483, 1, 1, 58), (484, 1, 1, 59),
+    (493, 17, 1, 60), (503, 1, 1, 61), (549, 1, 1, 62), (550, 2, 1, 63),
+    (554, 1, 1, 64), (555, 2, 1, 65), (562, 1, 1, 66), (570, 1, 1, 67),
+    (571, 1, 1, 68), (618, 1, 1, 69), (628, 1, 1, 70),
+    (712, 2, 1, 71), (716, 1, 4, 72), (717, 1, 5, 76), (718, 1, 4, 81),
+    (723, 1, 1, 85), (724, 1, 2, 86), (761, 1, 1, 88), (830, 1, 1, 89),
+    (868, 1, 1, 90), (875, 1, 1, 91), (876, 1, 1, 92), (877, 1, 1, 93),
+    (885, 1, 19, 94), (928, 1, 7, 113), (929, 1, 3, 120), (930, 1, 3, 123),
+    (941, 1, 2, 126), (951, 1, 1, 128), (958, 1, 1, 129), (962, 1, 1, 130),
+    (970, 1, 17, 131), (975, 1, 1, 148), (1008, 1, 3, 149), (1011, 1, 1, 152),
+    (1030, 1, 1, 153), (1048, 1, 2, 154), (1051, 1, 3, 156), (1054, 1, 2, 159),
+    (1065, 1, 1, 161),
+)
+
+
+def bb2_dex_habitat_file_id(species: int, form: int, n_files: int = 1247) -> int:
+    """Resolve (species, form) -> file index inside a/1/7/6 (Pokédex Area Detail Map)."""
+    if form > 0:
+        for sp, f_start, f_cnt, s_base in BB2_DEX_FORM_RUNS:
+            if sp == species and f_start <= form < f_start + f_cnt:
+                fid = 1086 + s_base + (form - f_start)
+                if fid < n_files:
+                    return fid
+                break
+    return species
+
+
+# Exact 58-entry Unova Pokédex Habitat List mapping: a/2/9/6[hidx] -> (place_name_id, label, enc_ids)
+HABITAT_ENC_MAP: dict[int, tuple[int, str, tuple[int, ...]]] = {
+    0: (17, 'Route 4', (104, 105)),
+    1: (28, 'Route 15', (124,)),
+    2: (126, 'Route 21', (134,)),
+    3: (137, 'Clay Tunnel / Underground Ruins', (84, 85, 86, 87, 88, 89, 90, 91, 92)),
+    4: (38, 'Twist Mountain', (23, 24, 25, 26)),
+    5: (67, 'Village Bridge', (97,)),
+    6: (39, 'Dragonspiral Tower', (27, 28, 29, 30)),
+    7: (136, 'Relic Passage', (81, 82, 83)),
+    8: (29, 'Route 16', (125,)),
+    9: (18, 'Route 5', (106,)),
+    10: (68, 'Marvelous Bridge', (98,)),
+    11: (70, 'Abundant Shrine', (123,)),
+    12: (42, 'Undella Town', (132,)),
+    13: (19, 'Route 6', (107,)),
+    14: (71, 'Undella Bay', (43,)),
+    15: (53, 'Wellspring Cave', (102, 103)),
+    16: (147, 'Nature Preserve', (95,)),
+    17: (31, 'Route 18', (127,)),
+    18: (61, 'Giant Chasm', (32, 33, 34, 35, 36)),
+    19: (20, 'Route 7', (111,)),
+    20: (134, 'Victory Road', (71, 72, 73, 74, 75, 76, 77, 78, 79, 80)),
+    21: (35, 'Relic Castle', (12, 13, 14, 15, 16, 17, 18, 19)),
+    22: (6, 'Striaton City', (0,)),
+    23: (124, 'Route 19', (128,)),
+    24: (117, 'Aspertia City', (3,)),
+    25: (21, 'Route 8', (116,)),
+    26: (130, 'Floccesy Ranch', (44, 45)),
+    27: (133, 'Strange House', (61, 62, 63, 64, 65, 66, 67, 68, 69, 70)),
+    28: (125, 'Route 20', (129,)),
+    29: (118, 'Virbank City', (4,)),
+    30: (129, 'Castelia Sewers', (37, 38, 39, 40, 41)),
+    31: (22, 'Route 9', (118,)),
+    32: (131, 'Virbank Complex', (46, 47)),
+    33: (63, 'P2 Laboratory', (42,)),
+    34: (8, 'Castelia City', (1,)),
+    35: (33, 'Pinwheel Forest', (8, 9)),
+    36: (119, 'Humilau City', (5,)),
+    37: (132, 'Reversal Mountain', (48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60)),
+    38: (32, 'Dreamyard', (6, 7)),
+    39: (56, 'Celestial Tower', (112, 113, 114, 115)),
+    40: (127, 'Route 22', (130,)),
+    41: (34, 'Desert Resort', (10, 11)),
+    42: (24, 'Route 11', (119,)),
+    43: (30, 'Route 17', (133,)),
+    44: (14, 'Route 1', (99,)),
+    45: (128, 'Route 23', (131,)),
+    46: (57, 'Moor of Icirrus', (117,)),
+    47: (25, 'Route 12', (120,)),
+    48: (15, 'Route 2', (100,)),
+    49: (54, 'Mistralton Cave / Guidance Chamber', (108, 109, 110)),
+    50: (26, 'Route 13', (121,)),
+    51: (16, 'Route 3', (101,)),
+    52: (12, 'Icirrus City', (2,)),
+    53: (65, 'Driftveil Drawbridge', (96,)),
+    54: (141, 'Seaside Cave', (93, 94)),
+    55: (72, 'Lostlorn Forest', (126,)),
+    56: (27, 'Route 14', (122,)),
+    57: (37, 'Chargestone Cave', (20, 21, 22)),
+}
+
+_ENC_RATE_OFF = {
+    'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2,
+    'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6,
+}
+_ENC_HAB_CAT = {
+    'grass': 0, 'dark_grass': 0, 'shimmering_grass': 0,
+    'surf': 1, 'rippling_surf': 1, 'super_rod': 2, 'rippling_rod': 2,
+}
+_ENC_AREA_BIT = {
+    'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2,
+    'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6,
+}
+
+
+def build_habitat_file(eids: tuple[int, ...] | list[int], n127: ndspy.narc.NARC, icon_u16: int) -> bytes:
+    """Build one a/2/9/6[0..57] Pokédex Habitat List binary directly from patched a/1/2/7."""
+    pres: dict[int, list[int]] = {}
+    forms: dict[int, list[set[int]]] = {}
+    for eid in sorted(eids):
+        raw = n127.files[eid]
+        if len(raw) not in (232, 928):
+            continue
+        n_s = len(raw) // 232
+        for s in range(4):
+            base = (s if n_s == 4 else 0) * 232
+            for mn, off, cnt, _ in ENC_SLOTS:
+                if raw[base + _ENC_RATE_OFF[mn]] == 0:
+                    continue
+                cat = _ENC_HAB_CAT[mn]
+                for k in range(cnt):
+                    w = struct.unpack_from('<H', raw, base + off + k * 4)[0]
+                    sp = w & 0x7FF
+                    fm = (w >> 11) & 0x1F
+                    if sp == 0:
+                        continue
+                    if sp not in pres:
+                        pres[sp] = [0] * 12
+                        forms[sp] = [set() for _ in range(12)]
+                    pres[sp][s * 3 + cat] = 1
+                    # Deerling (585) / Sawsbuck (586) display seasonal form 0..3; others keep lowest form (0 if base present)
+                    forms[sp][s * 3 + cat].add(s if sp in (585, 586) else fm)
+
+    f_out = {sp: [min(fs) if fs else 0 for fs in flist] for sp, flist in forms.items()}
+    has_cat = [int(any(p[s * 3 + c] for p in pres.values() for s in range(4))) for c in range(3)]
+    has_seas = []
+    for c in range(3):
+        per_s = [frozenset((sp, f_out[sp][s * 3 + c]) for sp, p in pres.items() if p[s * 3 + c]) for s in range(4)]
+        has_seas.append(1 if len(set(per_s)) > 1 else 0)
+
+    out = bytearray(bytes(has_seas + has_cat) + struct.pack('<HH', icon_u16, len(pres)))
+    for sp in sorted(pres):
+        out.extend(struct.pack('<H', sp))
+        out.extend(bytes(pres[sp]))
+        out.extend(bytes(f_out[sp]))
+        out.extend(b'\x00\x00')
+    return bytes(out)
+
+
+def rebuild_pokedex_habitat_narc(n127: ndspy.narc.NARC, n296_base: ndspy.narc.NARC) -> tuple[ndspy.narc.NARC, dict[int, int]]:
+    """Rebuild a/2/9/6[0..57] Pokédex Habitat List from patched a/1/2/7, preserving [58..] (DXNV/DXNP/VFLP/PLST) verbatim."""
+    n296 = ndspy.narc.NARC(n296_base.save())
+    counts: dict[int, int] = {}
+    for hidx, (_pid, _name, eids) in HABITAT_ENC_MAP.items():
+        icon_u16 = struct.unpack_from('<H', n296_base.files[hidx], 6)[0]
+        blob = build_habitat_file(eids, n127, icon_u16)
+        n296.files[hidx] = blob
+        counts[hidx] = struct.unpack_from('<H', blob, 8)[0]
+    return n296, counts
+
+
+def rebuild_pokedex_area_narc(
+    n127: ndspy.narc.NARC,
+    n012: ndspy.narc.NARC,
+    n085: ndspy.narc.NARC,
+    n176_base: ndspy.narc.NARC,
+) -> tuple[ndspy.narc.NARC, int]:
+    """Rebuild all 1,247 345-byte Pokédex Area Detail Map files (a/1/7/6) directly from patched a/1/2/7."""
+    n_files = len(n176_base.files)
+    zdata = bytes(n012.files[0])
+    tm0 = bytes(n085.files[0])
+    assert len(tm0) == 85 * 54, f'Unexpected a/0/8/5[0] length {len(tm0)}'
+
+    # Map place_name_id -> enc_ids (preferring HABITAT_ENC_MAP canonical unions for multi-zone dungeons)
+    pid_to_encs: dict[int, tuple[int, ...]] = {pid: eids for _h, (pid, _nm, eids) in HABITAT_ENC_MAP.items()}
+    # Resolve each of the 85 Town Map slots -> enc_ids
+    slot_encs: list[tuple[int, ...]] = []
+    for idx in range(85):
+        zid = struct.unpack_from('<H', tm0, idx * 54)[0]
+        zrec = zdata[zid * 48 : (zid + 1) * 48]
+        pid = zrec[26] | ((zrec[27] & 0x03) << 8)
+        slot_encs.append(pid_to_encs.get(pid, ()))
+
+    # Accumulate 4 seasons x 85 slots bitmasks per a/1/7/6 file ID
+    masks: dict[int, list[bytearray]] = {}
+    for slot_idx, eids in enumerate(slot_encs):
+        for eid in eids:
+            raw = n127.files[eid]
+            if len(raw) not in (232, 928):
+                continue
+            n_s = len(raw) // 232
+            for s in range(4):
+                base = (s if n_s == 4 else 0) * 232
+                for mn, off, cnt, _ in ENC_SLOTS:
+                    if raw[base + _ENC_RATE_OFF[mn]] == 0:
+                        continue
+                    bit = 1 << _ENC_AREA_BIT[mn]
+                    for k in range(cnt):
+                        w = struct.unpack_from('<H', raw, base + off + k * 4)[0]
+                        sp = w & 0x7FF
+                        fm = (w >> 11) & 0x1F
+                        if sp == 0:
+                            continue
+                        fid = bb2_dex_habitat_file_id(sp, fm, n_files)
+                        if fid not in masks:
+                            masks[fid] = [bytearray(85) for _ in range(4)]
+                        masks[fid][s][slot_idx] |= bit
+
+    n176 = ndspy.narc.NARC(n176_base.save())
+    populated = 0
+    for fid in range(n_files):
+        m = masks.get(fid)
+        if m is None:
+            # Area Unknown: allYear=1, each season has none=1 + 85 zeros
+            season_empty = b'\x01' + b'\x00' * 85
+            n176.files[fid] = b'\x01' + season_empty * 4
+        else:
+            populated += 1
+            s_blobs = []
+            for s in range(4):
+                none_flag = 0 if any(m[s]) else 1
+                s_blobs.append(bytes([none_flag]) + bytes(m[s]))
+            all_year = 1 if (s_blobs[0] == s_blobs[1] == s_blobs[2] == s_blobs[3]) else 0
+            n176.files[fid] = bytes([all_year]) + b''.join(s_blobs)
+    return n176, populated

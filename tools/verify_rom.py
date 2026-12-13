@@ -392,7 +392,7 @@ def main():
         'a/2/8/2', 'a/2/8/3', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/0/3', 'a/0/1/9', 'a/0/5/6', 'a/1/2/7'})
+        expected_changed = sorted(set(expected_changed) | {'a/0/0/3', 'a/0/1/9', 'a/0/5/6', 'a/1/2/7', 'a/1/7/6', 'a/2/9/6'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
@@ -439,11 +439,21 @@ def main():
             assert bytes(ne.files[idx]) == bytes(expected_entry), f'{fn}[{idx}] mismatch!'
 
     if with_redux:
-        # Exhaustive content & structural validation of ALL 11 Redux-modified NARCs (zero blind spots!)
+        from tools.redux_lib import (
+            decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
+        )
+        # Exhaustive inner-record & structural validation of ALL 13 Redux-modified NARCs (zero blind spots!)
         redux_all_narcs = (
             'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1',
-            'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/2/8/2', 'a/2/8/3',
+            'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/7/6',
+            'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         )
+        n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
+        max_move_id = len(n021_rx.files)
+        n127_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/7']])
+        n012_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
+        n085_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/5']])
+
         for fn in redux_all_narcs:
             n_rx = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
             n_ref = ndspy.narc.NARC(r_col.files[f_col[fn]])
@@ -451,9 +461,18 @@ def main():
             if fn == 'a/0/0/3':
                 for idx in range(len(n_rx.files)):
                     if bytes(n_rx.files[idx]) != bytes(n_ref.files[idx]):
+                        rec = bytes(n_rx.files[idx])
+                        sec_cnt, str_cnt, _, _, sec_off = struct.unpack_from('<HHIII', rec, 0)
                         s_old = struct.unpack_from('<HH', n_ref.files[idx], 0)
-                        s_new = struct.unpack_from('<HH', n_rx.files[idx], 0)
-                        assert s_old == s_new, f'Redux a/0/0/3[{idx}] text header mismatch: {s_old} vs {s_new}'
+                        assert (sec_cnt, str_cnt) == s_old, f'Redux a/0/0/3[{idx}] text header mismatch'
+                        assert sec_cnt == 1 and sec_off == 16 and sec_off + 4 <= len(rec), f'Redux a/0/0/3[{idx}] bad section offset {sec_off:#x}'
+                        sec_size = struct.unpack_from('<I', rec, sec_off)[0]
+                        assert sec_off + sec_size <= len(rec), f'Redux a/0/0/3[{idx}] section overflow'
+                        for si in range(str_cnt):
+                            soff, slen, _ = struct.unpack_from('<IHH', rec, sec_off + 4 + si * 8)
+                            assert soff + slen * 2 <= sec_size, f'Redux a/0/0/3[{idx}][{si}] string bounds overflow'
+                        decoded = decode_gen5_text(rec)
+                        assert len(decoded) == str_cnt, f'Redux a/0/0/3[{idx}] decode count mismatch'
             elif fn == 'a/0/1/6':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) >= 76, f'Redux a/0/1/6[{idx}] truncated ({len(rec)} B)'
@@ -462,9 +481,18 @@ def main():
                     assert len(rec) <= 104 and len(rec) >= 4 and len(rec) % 4 == 0, f'Redux a/0/1/8[{idx}] invalid learnset length {len(rec)} B'
                     end_m, end_l = struct.unpack_from('<HH', rec, len(rec) - 4)
                     assert (end_m, end_l) == (0xFFFF, 0xFFFF), f'Redux a/0/1/8[{idx}] missing 0xFFFF terminator'
+                    for off in range(0, len(rec) - 4, 4):
+                        mid, lv = struct.unpack_from('<HH', rec, off)
+                        assert 1 <= mid < max_move_id, f'Redux a/0/1/8[{idx}] invalid move ID {mid} (>= {max_move_id})'
+                        assert lv <= 100, f'Redux a/0/1/8[{idx}] invalid level {lv}'
             elif fn == 'a/0/1/9':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) % 6 == 0, f'Redux a/0/1/9[{idx}] non-6B evo table ({len(rec)} B)'
+                    for off in range(0, len(rec), 6):
+                        m, _p, tw = struct.unpack_from('<HHH', rec, off)
+                        if m != 0 and tw != 0:
+                            base_t = tw & 0x7FF
+                            assert 1 <= base_t <= 1085 and not (650 <= base_t <= 699), f'Redux a/0/1/9[{idx}] invalid evo target {tw:#x} (base={base_t})'
             elif fn == 'a/0/2/1':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) == 36, f'Redux a/0/2/1[{idx}] invalid move length {len(rec)} B'
@@ -472,8 +500,33 @@ def main():
                 for idx in range(len(n_rx.files)):
                     assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
             elif fn == 'a/1/2/7':
+                rate_off = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) in (232, 928) or len(rec) == len(n_ref.files[idx]), f'Redux a/1/2/7[{idx}] invalid length {len(rec)}'
+                    if len(rec) in (232, 928):
+                        for s in range(len(rec) // 232):
+                            b = s * 232
+                            for mname, moff, cnt, _ in ENC_SLOTS:
+                                if rec[b + rate_off[mname]] == 0:
+                                    continue
+                                for k in range(cnt):
+                                    w, mn, mx = struct.unpack_from('<HBB', rec, b + moff + k * 4)
+                                    sp = w & 0x7FF
+                                    if sp != 0:
+                                        assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
+                                        assert 1 <= mn <= mx <= 100, f'Redux a/1/2/7[{idx}] s={s} invalid levels {mn}-{mx}'
+            elif fn == 'a/2/9/6':
+                n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)
+                for hidx in range(58):
+                    assert bytes(n_rx.files[hidx]) == bytes(n296_exp.files[hidx]), f'Redux Pokédex Habitat a/2/9/6[{hidx}] out of sync with a/1/2/7!'
+                    assert hab_cnts[hidx] <= 30, f'Redux Pokédex Habitat a/2/9/6[{hidx}] exceeds 30 species ({hab_cnts[hidx]})'
+                for extra_i in range(58, len(n_rx.files)):
+                    assert bytes(n_rx.files[extra_i]) == bytes(n_ref.files[extra_i]), f'Redux a/2/9/6[{extra_i}] (DXNV/VFLP/PLST) modified!'
+            elif fn == 'a/1/7/6':
+                n176_exp, _ = rebuild_pokedex_area_narc(n127_rx, n012_enh, n085_enh, n_ref)
+                for fid_a in range(len(n_rx.files)):
+                    assert len(n_rx.files[fid_a]) == 345, f'Redux Pokédex Area a/1/7/6[{fid_a}] bad len {len(n_rx.files[fid_a])}'
+                    assert bytes(n_rx.files[fid_a]) == bytes(n176_exp.files[fid_a]), f'Redux Pokédex Area a/1/7/6[{fid_a}] out of sync with a/1/2/7!'
             elif fn == 'a/2/8/2':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) % 2 == 0, f'Redux a/2/8/2[{idx}] odd mart byte length {len(rec)}'
@@ -494,7 +547,7 @@ def main():
                 rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(h[0])
                 assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {h[0]}'
                 assert len(n092_rx.files[tid]) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & structurally verified (0 corruptions, exact counts, <=104 B learnsets, in-place scripts, valid trainers)!')
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & inner-record verified (0 corruptions, Pokédex Habitats a/2/9/6 & Area Map a/1/7/6 100% synced, valid move/species/text/evo IDs)!')
 
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_c['compactHash']
