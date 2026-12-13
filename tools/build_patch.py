@@ -139,6 +139,8 @@ HOOK_SITES = [
     # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
     (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFF918),
     (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),
+    # Challenge Mode: disable Battle Bag items in Trainer battles (Easy/Normal allow items; Wild allows Poké Balls)
+    (167, 0x021B17C6, 'Hook_Challenge_NoBattleItems',      0x021B91B0),
     # Battle Info HUD Redesign (OV 168: Caught Wild Foe [Ball][Type] Name layout + Move Name right-clamp)
     (168, 0x021F0F82, 'Hook_BattleInfo_GaugeDrawName',     0x02021CFC),
     (168, 0x021EDAB6, 'Hook_BattleInfo_PrintMoveName',     0x02021CFC),

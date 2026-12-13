@@ -411,7 +411,7 @@ def main():
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
+    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
@@ -424,9 +424,10 @@ def main():
     n024_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/4']])
     n024_col = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
     n024_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/4']])
-    for idx in range(len(n024_enh.files)):
-        expected_entry = n024_def.files[idx] if idx in DEF_024_TM_INDICES else n024_col.files[idx]
-        assert bytes(n024_enh.files[idx]) == bytes(expected_entry), f'a/0/2/4[{idx}] mismatch!'
+    if 'a/0/2/4' not in redux_override_narcs:
+        for idx in range(len(n024_enh.files)):
+            expected_entry = n024_def.files[idx] if idx in DEF_024_TM_INDICES else n024_col.files[idx]
+            assert bytes(n024_enh.files[idx]) == bytes(expected_entry), f'a/0/2/4[{idx}] mismatch!'
 
     for fn, target_idx in (('a/0/2/5', 1535), ('a/0/6/5', 844), ('a/2/8/2', 24), ('a/2/8/3', 0)):
         if fn in redux_override_narcs:
@@ -450,9 +451,9 @@ def main():
         from tools.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 15 Redux-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 16 Redux-modified NARCs!
         redux_all_narcs = (
-            'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/5',
+            'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
             'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         )
@@ -514,6 +515,16 @@ def main():
         n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
         for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
             n127_exp.files[int(loc['enc_id'])] = patch_encounter_file(bytes(n127_exp.files[int(loc['enc_id'])]), loc, lut_rx)
+
+        n024_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
+        for idx in DEF_024_TM_INDICES:
+            n024_exp.files[idx] = bytes(n024_def.files[idx])
+        econ_rx_cfg = load_redux_json('economy_marts.json', {'marts': [], 'item_prices': []})
+        for pe in econ_rx_cfg.get('item_prices', []):
+            iid = lut_rx.item_id(pe['item'])
+            buf_p = bytearray(n024_exp.files[iid])
+            struct.pack_into('<H', buf_p, 0, int(pe['price']) // 10)
+            n024_exp.files[iid] = bytes(buf_p)
 
         n282_exp = ndspy.narc.NARC(r_col.files[f_col['a/2/8/2']])
         n282_def = ndspy.narc.NARC(r_def.files[f_def['a/2/8/2']])
@@ -589,6 +600,9 @@ def main():
                         assert rec[0] < 18, f'Redux a/0/2/1[{idx}] invalid move type {rec[0]}'
                         assert rec[2] <= 2, f'Redux a/0/2/1[{idx}] invalid move category {rec[2]}'
                     assert bytes(rec) == bytes(n021_exp.files[idx]), f'Redux a/0/2/1[{idx}] move record mismatch!'
+            elif fn == 'a/0/2/4':
+                for idx, rec in enumerate(n_rx.files):
+                    assert bytes(rec) == bytes(n024_exp.files[idx]), f'Redux a/0/2/4[{idx}] item data/price mismatch!'
             elif fn == 'a/0/2/5':
                 n025_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/5']])
                 for idx in range(len(n_rx.files)):

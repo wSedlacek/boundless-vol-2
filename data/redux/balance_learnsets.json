@@ -5120,6 +5120,10 @@
         {
           "level": 58,
           "move": "Wave Crash"
+        },
+        {
+          "level": 1,
+          "move": "Leer"
         }
       ]
     },
@@ -9712,6 +9716,10 @@
         {
           "level": 49,
           "move": "Wild Charge"
+        },
+        {
+          "level": 0,
+          "move": "ThunderPunch"
         }
       ]
     },
@@ -9745,6 +9753,10 @@
         {
           "level": 58,
           "move": "Sludge Bomb"
+        },
+        {
+          "level": 0,
+          "move": "Lava Plume"
         }
       ]
     },
@@ -16605,6 +16617,10 @@
         {
           "level": 49,
           "move": "Brave Bird"
+        },
+        {
+          "level": 1,
+          "move": "Growl"
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -16629,7 +16645,7 @@
           "move": "Earth Power"
         },
         {
-          "level": 54,
+          "level": 1,
           "move": "Magma Storm"
         },
         {
@@ -16714,6 +16730,10 @@
         {
           "level": 16,
           "move": "Razor Shell"
+        },
+        {
+          "level": 1,
+          "move": "Water Gun"
         }
       ],
       "reason": "Packed-form evolution inheritance",

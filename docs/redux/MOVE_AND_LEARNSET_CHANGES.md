@@ -376,7 +376,7 @@
 | **Cyndaquil** | Lv 1 Magma Storm, Lv 44 SolarBeam, Lv 49 Shadow Ball | — |  |
 | **Quilava** | Lv 1 Magma Storm, Lv 36 Earth Power, Lv 48 SolarBeam, Lv 53 Shadow Ball | — |  |
 | **Typhlosion** | Lv 1 Magma Storm, Lv 36 Earth Power, Lv 42 Scorching Sands, Lv 48 SolarBeam, Lv 50 Eruption, Lv 53 Shadow Ball | — |  |
-| **Typhlosion (F1)** | Lv 10 Flame Wheel, Lv 32 Mystical Fire, Lv 34 Earth Power, Lv 40 Lava Plume, Lv 44 Flamethrower, Lv 51 Inferno, Lv 54 Magma Storm, Lv 66 Eruption | — | Packed-form evolution inheritance |
+| **Typhlosion (F1)** | Lv 1 Magma Storm, Lv 10 Flame Wheel, Lv 32 Mystical Fire, Lv 34 Earth Power, Lv 40 Lava Plume, Lv 44 Flamethrower, Lv 51 Inferno, Lv 66 Eruption | — | Packed-form evolution inheritance |
 | **Totodile** | Lv 1 Wave Crash, Lv 34 Liquidation, Lv 36 Psychic Fangs, Lv 40 Jaw Lock, Lv 54 Head Smash | — |  |
 | **Croconaw** | Lv 1 Wave Crash, Lv 20 Liquidation, Lv 36 Psychic Fangs, Lv 40 Jaw Lock, Lv 54 Head Smash | — |  |
 | **Feraligatr** | Lv 1 Wave Crash, Lv 24 Liquidation, Lv 28 Aqua Jet, Lv 30 Crunch, Lv 36 Ice Fang, Lv 40 Psychic Fangs, Lv 44 Jaw Lock, Lv 46 Dragon Dance, Lv 58 Head Smash | Lv 1 Leer, Lv 21 Scary Face, Lv 38 Screech |  |
@@ -445,7 +445,7 @@
 | **Skarmory** | Lv 1 Brave Bird, Lv 21 Aerial Ace, Lv 28 Spikes, Lv 34 Roost, Lv 38 Body Press, Lv 42 Iron Defense, Lv 44 Iron Head, Lv 46 Drill Run | — |  |
 | **Houndour** | Lv 54 Fire Blast, Lv 54 Overheat | — |  |
 | **Houndoom** | Lv 58 Fire Blast, Lv 58 Overheat | — |  |
-| **Kingdra** | Lv 58 Clanging Scales, Lv 58 Outrage, Lv 58 Wave Crash | — |  |
+| **Kingdra** | Lv 1 Leer, Lv 58 Clanging Scales, Lv 58 Outrage, Lv 58 Wave Crash | — |  |
 | **Phanpy** | Lv 38 High Horsepower, Lv 43 Play Rough | — |  |
 | **Donphan** | Lv 12 Take Down, Lv 42 High Horsepower, Lv 47 Play Rough | — |  |
 | **Porygon2** | Lv 12 Shock Wave, Lv 24 Discharge, Lv 36 Thunderbolt, Lv 44 Volt Switch | — |  |
@@ -658,8 +658,8 @@
 | **Lickilicky** | Lv 12 Swift, Lv 32 Body Slam, Lv 36 Play Rough, Lv 37 Thrash, Lv 40 Moonblast, Lv 44 Knock Off, Lv 48 Slack Off, Lv 58 Double-Edge, Lv 58 Gunk Shot | — |  |
 | **Rhyperior** | Lv 26 Rock Slide, Lv 44 Earthquake, Lv 53 Double-Edge, Lv 58 Outrage | — |  |
 | **Tangrowth** | Lv 49 SolarBeam | — |  |
-| **Electivire** | Lv 1 Spark, Lv 27 Focus Punch, Lv 28 Brick Break, Lv 36 Drain Punch, Lv 40 Ice Punch, Lv 42 Close Combat, Lv 44 Mach Punch, Lv 48 Plasma Fists, Lv 49 Wild Charge | Lv 1 Leer, Lv 5 ThunderShock, Lv 42 Screech |  |
-| **Magmortar** | Lv 1 Dark Pulse, Lv 36 Aura Sphere, Lv 44 Dragon Pulse, Lv 44 Earth Power, Lv 48 Energy Ball, Lv 55 Searing Shot, Lv 58 Sludge Bomb | Lv 1 Leer |  |
+| **Electivire** | Lv 0 ThunderPunch, Lv 1 Spark, Lv 27 Focus Punch, Lv 28 Brick Break, Lv 36 Drain Punch, Lv 40 Ice Punch, Lv 42 Close Combat, Lv 44 Mach Punch, Lv 48 Plasma Fists, Lv 49 Wild Charge | Lv 1 Leer, Lv 5 ThunderShock, Lv 42 Screech |  |
+| **Magmortar** | Lv 0 Lava Plume, Lv 1 Dark Pulse, Lv 36 Aura Sphere, Lv 44 Dragon Pulse, Lv 44 Earth Power, Lv 48 Energy Ball, Lv 55 Searing Shot, Lv 58 Sludge Bomb | Lv 1 Leer |  |
 | **Togekiss** | Lv 18 Air Cutter, Lv 31 AncientPower, Lv 44 Roost, Lv 56 Moonblast, Lv 58 Hurricane | — |  |
 | **Yanmega** | Lv 1 Silver Wind, Lv 12 Struggle Bug, Lv 22 DragonBreath, Lv 25 Signal Beam, Lv 33 Dragon Pulse, Lv 49 Draco Meteor, Lv 58 Boomburst | — |  |
 | **Leafeon** | Lv 14 Trop Kick, Lv 21 Zen Headbutt, Lv 34 Sacred Sword, Lv 36 Hyper Voice, Lv 40 Calm Mind, Lv 40 High Horsepower, Lv 48 Solar Blade, Lv 58 Wood Hammer | — |  |
@@ -695,7 +695,7 @@
 | **Oshawott** | Lv 14 Razor Shell, Lv 18 Aqua Jet, Lv 20 Night Slash, Lv 22 Aerial Ace, Lv 32 Aqua Cutter, Lv 38 Flip Turn, Lv 52 Crabhammer, Lv 54 Wave Crash | — |  |
 | **Dewott** | Lv 17 Revenge, Lv 18 Razor Shell, Lv 24 Night Slash, Lv 26 Aura Sphere, Lv 30 Sacred Sword, Lv 36 Aqua Cutter, Lv 42 Flip Turn, Lv 56 Crabhammer, Lv 58 Superpower, Lv 58 Wave Crash | Lv 1 Tackle, Lv 1 Focus Energy, Lv 5 Tail Whip |  |
 | **Samurott** | Lv 17 Revenge, Lv 26 Aura Sphere, Lv 28 Razor Shell, Lv 36 Aqua Cutter, Lv 36 Sacred Sword, Lv 42 Flip Turn, Lv 42 Night Slash, Lv 48 Swords Dance, Lv 56 Crabhammer, Lv 58 Superpower, Lv 58 Wave Crash | Lv 1 Tackle, Lv 1 Water Sport, Lv 5 Tail Whip, Lv 13 Focus Energy, Lv 21 Fury Cutter |  |
-| **Samurott (F1)** | Lv 16 Razor Shell, Lv 22 Night Slash, Lv 24 Aura Sphere, Lv 28 Flip Turn, Lv 28 Sacred Sword, Lv 34 Aqua Cutter, Lv 35 Encore, Lv 40 Aqua Tail, Lv 42 Crabhammer, Lv 43 Retaliate, Lv 48 Superpower, Lv 48 Swords Dance, Lv 54 Wave Crash | Lv 1 Tackle, Lv 5 Tail Whip, Lv 13 Focus Energy, Lv 21 Fury Cutter | Packed-form evolution inheritance |
+| **Samurott (F1)** | Lv 1 Water Gun, Lv 16 Razor Shell, Lv 22 Night Slash, Lv 24 Aura Sphere, Lv 28 Flip Turn, Lv 28 Sacred Sword, Lv 34 Aqua Cutter, Lv 35 Encore, Lv 40 Aqua Tail, Lv 42 Crabhammer, Lv 43 Retaliate, Lv 48 Superpower, Lv 48 Swords Dance, Lv 54 Wave Crash | Lv 1 Tackle, Lv 5 Tail Whip, Lv 13 Focus Energy, Lv 21 Fury Cutter | Packed-form evolution inheritance |
 | **Patrat** | Lv 49 Double-Edge, Lv 54 Last Resort | — |  |
 | **Watchog** | Lv 25 Hyper Fang, Lv 53 Double-Edge, Lv 58 Last Resort | — |  |
 | **Lillipup** | Lv 12 Headbutt, Lv 46 Double-Edge, Lv 54 Superpower | — |  |
@@ -997,7 +997,7 @@
 | **Kleavor** | Lv 40 Knock Off, Lv 43 Lunge, Lv 44 Close Combat, Lv 44 Swords Dance | — |  |
 | **Pheromosa** | Lv 12 Mach Punch | — |  |
 | **Decidueye** | Lv 1 Trop Kick, Lv 11 Low Sweep, Lv 34 Shadow Sneak, Lv 40 FirstImpression, Lv 46 Poltergeist, Lv 50 Roost | Lv 1 Growl, Lv 19 Foresight |  |
-| **Decidueye (F1)** | Lv 36 Roost, Lv 38 FirstImpression, Lv 49 Brave Bird | — | Packed-form evolution inheritance |
+| **Decidueye (F1)** | Lv 1 Growl, Lv 36 Roost, Lv 38 FirstImpression, Lv 49 Brave Bird | — | Packed-form evolution inheritance |
 | **Rowlet** | Lv 11 Low Sweep, Lv 36 FirstImpression, Lv 46 Roost | — |  |
 | **Dartrix** | Lv 1 Trop Kick, Lv 11 Low Sweep, Lv 40 FirstImpression, Lv 50 Roost | — |  |
 | **Incineroar** | Lv 28 Fake Out, Lv 36 Knock Off, Lv 42 Parting Shot, Lv 48 Drain Punch | — |  |
