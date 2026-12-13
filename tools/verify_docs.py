@@ -10,6 +10,7 @@ Asserts that:
 from __future__ import annotations
 
 import json
+import re
 import struct
 import sys
 import tempfile
@@ -23,6 +24,7 @@ from tools.redux_lib import BASE_ENHANCED_ROM, BB2Lookup
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data' / 'redux'
+COMPILED_REDUX_ROM = ROOT / 'build' / 'bb2_enhanced_redux.nds'
 
 
 def load(name: str) -> dict:
@@ -55,39 +57,31 @@ def verify_docs() -> list[str]:
     n_curr = len(curr)
     n_dlg = len(dlg)
 
-    # Live-compute exact compiled Split 0-8 Mart TMs <= ₽10,000 directly from ROM + economy_marts.json!
-    n_tm95_cheap, n_tm125_cheap = 51, 66
-    base_rom_path_tm = ROOT / BASE_ENHANCED_ROM
-    if base_rom_path_tm.exists():
-        _rom_tm = ndspy.rom.NintendoDSRom.fromFile(str(base_rom_path_tm))
-        _lut_tm = BB2Lookup(_rom_tm)
-        _n282_tm = ndspy.narc.NARC(_rom_tm.files[_rom_tm.filenames.idOf('a/2/8/2')])
-        _n024_tm = ndspy.narc.NARC(_rom_tm.files[_rom_tm.filenames.idOf('a/0/2/4')])
-        _em_all = load('economy_marts.json')
-        _pov_tm = {_lut_tm.item_id(x['item']): int(x['price']) for x in _em_all.get('item_prices', [])}
-        _s95, _s125 = set(), set()
-        for _mc in _em_all['marts']:
-            if int(_mc.get('split', 99)) > 8:
-                continue
-            _midx = int(_mc['mart_id'])
-            if 'replace_items' in _mc:
-                _iids = [_lut_tm.item_id(x) for x in _mc['replace_items']]
-            else:
-                _iids = [struct.unpack_from('<H', _n282_tm.files[_midx], j)[0] for j in range(0, len(_n282_tm.files[_midx]), 2)]
-                for x in _mc.get('add_items', []):
-                    xi = _lut_tm.item_id(x)
-                    if xi not in _iids:
-                        _iids.append(xi)
-            for xi in _iids:
-                xnm = _lut_tm.item_names[xi] if xi < len(_lut_tm.item_names) else ''
-                if xnm.startswith('TM') and xnm[2:].isdigit():
-                    xp = _pov_tm.get(xi, struct.unpack_from('<H', _n024_tm.files[xi], 0)[0] * 10)
-                    if xp <= 10000:
-                        tnum = int(xnm[2:])
-                        _s125.add(tnum)
-                        if tnum <= 95:
-                            _s95.add(tnum)
-        n_tm95_cheap, n_tm125_cheap = len(_s95), len(_s125)
+    # Live-compute exact compiled Split 0-8 Mart TMs <= ₽10,000 directly from compiled Redux ROM (zero hard-coded fallback!)
+    if not COMPILED_REDUX_ROM.exists():
+        errs.append(f'Missing compiled Redux ROM at {COMPILED_REDUX_ROM} — build Redux before running verify_docs!')
+        return errs
+    _rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(COMPILED_REDUX_ROM))
+    _lut_rx = BB2Lookup(_rom_rx)
+    _n282_rx = ndspy.narc.NARC(_rom_rx.files[_rom_rx.filenames.idOf('a/2/8/2')])
+    _n024_rx = ndspy.narc.NARC(_rom_rx.files[_rom_rx.filenames.idOf('a/0/2/4')])
+    _em_all = load('economy_marts.json')
+    _s95, _s125 = set(), set()
+    for _mc in _em_all['marts']:
+        if int(_mc.get('split', 99)) > 8:
+            continue
+        _midx = int(_mc['mart_id'])
+        _iids = [struct.unpack_from('<H', _n282_rx.files[_midx], j)[0] for j in range(0, len(_n282_rx.files[_midx]), 2)]
+        for xi in _iids:
+            xnm = _lut_rx.item_names[xi] if xi < len(_lut_rx.item_names) else ''
+            if xnm.startswith('TM') and xnm[2:].isdigit():
+                xp = struct.unpack_from('<H', _n024_rx.files[xi], 0)[0] * 10
+                if xp <= 10000:
+                    tnum = int(xnm[2:])
+                    _s125.add(tnum)
+                    if tnum <= 95:
+                        _s95.add(tnum)
+    n_tm95_cheap, n_tm125_cheap = len(_s95), len(_s125)
 
     expected_tokens = {
         'Makefile': [
@@ -97,6 +91,10 @@ def verify_docs() -> list[str]:
             '16 NARCs',
             'a/0/2/4',
             'noItemFlag',
+            'Law 8o',
+            'Law 8p',
+            '438/438',
+            '<= Lv 58',
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
@@ -150,6 +148,10 @@ def verify_docs() -> list[str]:
             '102/102',
             'Ghetsis → Malamarite',
             'Law 8n (Ecological & Biome Integrity)',
+            'Law 8o (Pokédex Visibility',
+            'Law 8p (Wild Ecology Level Ceiling',
+            '438/438',
+            '<= Lv 58',
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
@@ -177,6 +179,8 @@ def verify_docs() -> list[str]:
         '~494 Species + 85 Learnsets',
         '1,058 Species/Forms + 783 Learnsets',
         '1,062 Species/Forms + 834 Learnsets',
+        '1,062 Species/Forms + 837 Learnsets',
+        '837 bio/anatomy-audited',
         'Across all `496` base and regional evolution edges',
         '13 Redux NARCs',
         '13 NARCs:',
@@ -197,6 +201,12 @@ def verify_docs() -> list[str]:
         'higher AI flags',
     ]
 
+    forbidden_patterns = [
+        (re.compile(r'Base\s*\+\s*Redux[^\n]*(?:nuzlocke|redux-on-nuzlocke)', re.I), 'contradicting Base + Redux -> Nuzlocke patch order'),
+        (re.compile(r'Redux\s*(?:→|->)\s*Nuzlocke', re.I), 'contradicting Redux -> Nuzlocke patch order'),
+        (re.compile(r'redux-on-nuzlocke\.xdelta[^\n]*(?:onto|on top of)\s+(?:plain\s+)?(?:Base|Enhanced\s+ROM|Redux)\b', re.I), 'contradicting redux-on-nuzlocke target ROM'),
+    ]
+
     for rel, tokens in expected_tokens.items():
         fp = ROOT / rel
         if not fp.exists():
@@ -209,57 +219,53 @@ def verify_docs() -> list[str]:
         for bad in forbidden_legacy:
             if bad in txt:
                 errs.append(f'{rel}: contains stale legacy string {bad!r}')
+        for pat, desc in forbidden_patterns:
+            if pat.search(txt):
+                errs.append(f'{rel}: contains {desc}')
 
-    # Independent factual verification directly against compiled ROM + JSON (catches generator-side bugs!)
-    base_rom_path = ROOT / BASE_ENHANCED_ROM
-    if base_rom_path.exists():
-        rom = ndspy.rom.NintendoDSRom.fromFile(str(base_rom_path))
-        lut = BB2Lookup(rom)
-        n024 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
-        price_ov_map = {lut.item_id(ov['item']): int(ov['price']) for ov in load('economy_marts.json').get('item_prices', [])}
+    # Independent factual verification directly against compiled Redux ROM + JSON (catches generator-side bugs!)
+    def _eff_price(it_nm: str) -> int:
+        iid = _lut_rx.item_id(it_nm)
+        return struct.unpack_from('<H', _n024_rx.files[iid], 0)[0] * 10
 
-        def _eff_price(it_nm: str) -> int:
-            iid = lut.item_id(it_nm)
-            return price_ov_map.get(iid, struct.unpack_from('<H', n024.files[iid], 0)[0] * 10)
+    roxie_cap = next(int(m['cap']) for m in curr if 'roxie' in m['name'].lower())
+    skyla_cap = next(int(m['cap']) for m in curr if 'skyla' in m['name'].lower())
+    m1_tm_prices = sorted({_eff_price(it) for it in next(m for m in marts if m['mart_id'] == 1)['add_items'] if it.startswith('TM')})
+    m5_evo_prices = sorted({
+        _eff_price(it) for it in next(m for m in marts if m['mart_id'] == 5)['add_items']
+        if not it.startswith('TM') and it not in ('Heart Scale', 'Ability Capsule', 'Red Shard', 'Blue Shard', 'Yellow Shard', 'Green Shard')
+    })
 
-        roxie_cap = next(int(m['cap']) for m in curr if 'roxie' in m['name'].lower())
-        skyla_cap = next(int(m['cap']) for m in curr if 'skyla' in m['name'].lower())
-        m1_tm_prices = sorted({_eff_price(it) for it in next(m for m in marts if m['mart_id'] == 1)['add_items'] if it.startswith('TM')})
-        m5_evo_prices = sorted({
-            _eff_price(it) for it in next(m for m in marts if m['mart_id'] == 5)['add_items']
-            if not it.startswith('TM') and it not in ('Heart Scale', 'Ability Capsule', 'Red Shard', 'Blue Shard', 'Yellow Shard', 'Green Shard')
-        })
+    im_path = ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md'
+    if im_path.exists():
+        im_txt = im_path.read_text(encoding='utf-8')
+        factual_im_tokens = [
+            f'Before Roxie (Split 1, Cap Lv {roxie_cap})',
+            f'Before Skyla (Split 5, Cap Lv {skyla_cap})',
+            f'₽{_eff_price("Poké Ball"):,}–₽{_eff_price("Poké Ball") * 2:,}',
+            f'`₽{_eff_price("Repel")}` Repels',
+            f'₽{m1_tm_prices[0]:,}',
+            f'₽{m5_evo_prices[0]:,}–₽{m5_evo_prices[-1]:,}',
+            '| **Linking Cord** |',
+            'Alolan Sandshrew→Alolan Sandslash',
+            'Hisuian Growlithe→Hisuian Arcanine',
+            'Petilil→Hisuian Lilligant',
+            'Scyther→Scizor [S4]',
+        ]
+        for tok in factual_im_tokens:
+            if tok not in im_txt:
+                errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual ROM/JSON check failed — missing {tok!r}')
+        for stale in ('Cap Lv 18', 'Cap Lv 42', '₽3,000–₽5,000', 'max ~20 wild encounters'):
+            if stale in im_txt:
+                errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual error — stale string {stale!r}')
 
-        im_path = ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md'
-        if im_path.exists():
-            im_txt = im_path.read_text(encoding='utf-8')
-            factual_im_tokens = [
-                f'Before Roxie (Split 1, Cap Lv {roxie_cap})',
-                f'Before Skyla (Split 5, Cap Lv {skyla_cap})',
-                f'₽{_eff_price("Poké Ball"):,}–₽{_eff_price("Poké Ball") * 2:,}',
-                f'`₽{_eff_price("Repel")}` Repels',
-                f'₽{m1_tm_prices[0]:,}',
-                f'₽{m5_evo_prices[0]:,}–₽{m5_evo_prices[-1]:,}',
-                '| **Linking Cord** |',
-                'Alolan Sandshrew→Alolan Sandslash',
-                'Hisuian Growlithe→Hisuian Arcanine',
-                'Petilil→Hisuian Lilligant',
-                'Scyther→Scizor [S4]',
-            ]
-            for tok in factual_im_tokens:
-                if tok not in im_txt:
-                    errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual ROM/JSON check failed — missing {tok!r}')
-            for stale in ('Cap Lv 18', 'Cap Lv 42', '₽3,000–₽5,000', 'max ~20 wild encounters'):
-                if stale in im_txt:
-                    errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual error — stale string {stale!r}')
-
-        mb_path = ROOT / 'docs' / 'redux' / 'MILESTONES_AND_BOSSES.md'
-        if mb_path.exists():
-            mb_txt = mb_path.read_text(encoding='utf-8')
-            if 'Native No Bag Items in Trainer Battles' not in mb_txt:
-                errs.append('docs/redux/MILESTONES_AND_BOSSES.md: missing Challenge Mode Native No Bag Items documentation')
-            if 'Grimsley' in mb_txt and 'Pursuit' in mb_txt.split('## 3. Law 2')[0]:
-                errs.append('docs/redux/MILESTONES_AND_BOSSES.md: Plaza Statue briefing still references phantom Pursuit')
+    mb_path = ROOT / 'docs' / 'redux' / 'MILESTONES_AND_BOSSES.md'
+    if mb_path.exists():
+        mb_txt = mb_path.read_text(encoding='utf-8')
+        if 'Native No Bag Items in Trainer Battles' not in mb_txt:
+            errs.append('docs/redux/MILESTONES_AND_BOSSES.md: missing Challenge Mode Native No Bag Items documentation')
+        if 'Grimsley' in mb_txt and 'Pursuit' in mb_txt.split('## 3. Law 2')[0]:
+            errs.append('docs/redux/MILESTONES_AND_BOSSES.md: Plaza Statue briefing still references phantom Pursuit')
 
     # Byte-for-byte parity check: regenerate all 6 docs/redux/*.md into a temp dir and diff!
     with tempfile.TemporaryDirectory() as td:

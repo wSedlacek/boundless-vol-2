@@ -730,6 +730,68 @@ class TestReduxGates(unittest.TestCase):
             Path.read_text = orig_read_text
         self.assertTrue(any('FEATURE_CATALOG.md' in x for x in e6))
 
+    def test_27_reject_law4d_dups_ability_synergy_law8o_preevo_law8p_wild_cap_rom_fmt_and_contradicting_docs(self):
+        # 1. Duplicate move & missing Rock move on Rocky Payload Bombirdier -> rejected by Law 4d!
+        def mut_dup_and_rock(r):
+            for t in r['trainers']:
+                if t['id'] == 1224:
+                    t['pokemon'][1]['moves'] = ['Dual Wingbeat', 'Foul Play', 'Drill Run', 'Dual Wingbeat']
+                    break
+        e1 = self._validate_with_override('trainers_routes.json', mut_dup_and_rock)
+        self.assertTrue(any('[Law 4d Duplicate Move]' in x and '1224' in x for x in e1))
+        self.assertTrue(any('[Law 4d AI Synergy]' in x and 'Rocky Payload' in x for x in e1))
+
+        # 2. Removing Caterpie from its only trainer (tr_626) -> rejected by Law 8o Pre-Evo Visibility!
+        def mut_hide_caterpie(r):
+            for t in r['trainers']:
+                for p in t['pokemon']:
+                    if p['species'] == 'Caterpie':
+                        p['species'] = 'Butterfree'
+        e2 = self._validate_with_override('trainers_routes.json', mut_hide_caterpie)
+        self.assertTrue(any('[Law 8o Pre-Evo Visibility]' in x and 'Caterpie' in x for x in e2))
+
+        # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 8p Wild Level Cap (<=58)!
+        def mut_lv90_wild(e):
+            loc = next(x for x in e['locations'] if x['enc_id'] == 138)
+            loc['methods']['grass'][0]['min'] = 90
+            loc['methods']['grass'][0]['max'] = 92
+        e3 = self._validate_with_override('encounters.json', mut_lv90_wild)
+        self.assertTrue(any('[Law 8p Wild Level Cap]' in x and 'enc_138' in x for x in e3))
+
+        # 4. Mutating Base Rotation trainer tr_385 -> Double directly in ROM a/0/9/1 bytes -> rejected by verify_rom!
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        with tempfile.TemporaryDirectory() as td:
+            tmp_rom = Path(td) / 'mut_fmt385.nds'
+            _mutate_rom_narc_in_place(
+                REDUX_ROM,
+                tmp_rom,
+                'a/0/9/1',
+                lambda n: n.files.__setitem__(385, bytes(n.files[385][:2]) + bytes([1]) + bytes(n.files[385][3:])),
+            )
+            r = subprocess.run(
+                [sys.executable, str(ROOT / 'tools' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
+                capture_output=True, text=True, cwd=str(ROOT),
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('altered Base BB2 battle format 3 -> 1', r.stdout + r.stderr)
+
+        # 5. Appending a contradicting wrong-order patch sentence to FEATURE_CATALOG.md -> rejected by verify_docs!
+        orig_read_text = Path.read_text
+        fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
+
+        def fake_read_text(self_p: Path, *args, **kwargs):
+            txt = orig_read_text(self_p, *args, **kwargs)
+            if self_p.resolve() == fc_p:
+                return txt + '\nNote: You can also apply Redux -> Nuzlocke directly.\n'
+            return txt
+
+        Path.read_text = fake_read_text
+        try:
+            e5 = verify_docs()
+        finally:
+            Path.read_text = orig_read_text
+        self.assertTrue(any('FEATURE_CATALOG.md' in x and 'Redux -> Nuzlocke' in x for x in e5))
+
 
 if __name__ == '__main__':
     unittest.main()

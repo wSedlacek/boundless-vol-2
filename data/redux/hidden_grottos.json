@@ -1048,25 +1048,25 @@
       "pokemon_tiers": [
         [
           {
-            "species": "Mankey",
+            "species": "Primeape",
             "min_level": 38,
             "max_level": 42,
             "gender_pct": 30
           },
           {
-            "species": "Mankey",
+            "species": "Primeape",
             "min_level": 38,
             "max_level": 42,
             "gender_pct": 30
           },
           {
-            "species": "Mankey",
+            "species": "Primeape",
             "min_level": 38,
             "max_level": 42,
             "gender_pct": 30
           },
           {
-            "species": "Mankey",
+            "species": "Primeape",
             "min_level": 38,
             "max_level": 42,
             "gender_pct": 30
@@ -1931,25 +1931,25 @@
       "pokemon_tiers": [
         [
           {
-            "species": "Bagon",
+            "species": "Shelgon",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
           },
           {
-            "species": "Bagon",
+            "species": "Shelgon",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
           },
           {
-            "species": "Bagon",
+            "species": "Shelgon",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
           },
           {
-            "species": "Bagon",
+            "species": "Shelgon",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
@@ -1957,25 +1957,25 @@
         ],
         [
           {
-            "species": "Gible",
+            "species": "Gabite",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
           },
           {
-            "species": "Gible",
+            "species": "Gabite",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
           },
           {
-            "species": "Gible",
+            "species": "Gabite",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
           },
           {
-            "species": "Gible",
+            "species": "Gabite",
             "min_level": 52,
             "max_level": 56,
             "gender_pct": 30
@@ -2199,25 +2199,25 @@
         ],
         [
           {
-            "species": "Dreepy",
+            "species": "Drakloak",
             "min_level": 58,
             "max_level": 62,
             "gender_pct": 30
           },
           {
-            "species": "Dreepy",
+            "species": "Drakloak",
             "min_level": 58,
             "max_level": 62,
             "gender_pct": 30
           },
           {
-            "species": "Dreepy",
+            "species": "Drakloak",
             "min_level": 58,
             "max_level": 62,
             "gender_pct": 30
           },
           {
-            "species": "Dreepy",
+            "species": "Drakloak",
             "min_level": 58,
             "max_level": 62,
             "gender_pct": 30

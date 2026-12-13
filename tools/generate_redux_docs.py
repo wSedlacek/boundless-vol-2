@@ -285,6 +285,8 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'## 5. Extended TML1 TM96–TM125 Compatibility Additions ({len(ext_tm_adds)} Pokémon/Forms)',
         '',
+        '> Note: BB2\'s vanilla `TM01–TM95` bitfield contains 0 Fairy-type TMs; Fairy TM access (`TM124 Misty Terrain`) is granted cleanly via the extended TML1 table `a/0/2/5[1535]` (including Fire/Fairy `Ponyta` and `Rapidash`, alongside their level-up `Disarming Voice`, `Play Rough`, and `Dazzling Gleam`).',
+        '',
         '| Pokémon | Added Extended TMs (`a/0/2/5[1535]`) |',
         '|---|---|',
     ]
@@ -307,6 +309,8 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '> - **Law 8a:** `<= 15` curated species per location & strict split BST ceilings across Unova Splits 0–7.',
         '> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries). All `27/27` wild starters intentionally spawn as Stage-1 base forms (`0` Splits 0–3, `1/split` Splits 4–8, `22` Postgame/Johto across all 4 seasons) so players can complete Stage-1 Pokédex entries directly without waiting for postgame Day Care breeding.',
         '> - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM! Zero-rate seasonal methods are omitted.',
+        '> - **Law 8o (Pokédex Visibility):** `438/438` (**100%**) of all pre-evolutions are either directly wild-obtainable (`a/1/2/7`/`a/2/7/3`) OR fielded by an active trainer by end-of-game — zero breeding required to register any "Seen" entry.',
+        "> - **Law 8p (Wild Level Lore Cap & Two-Region Balance):** Wild encounters across all 219 zones cap at **`<= Lv 58`** (Story Splits 0–8 `<= Lv 54`; Starter Johto countryside `Lv 8–18`; Mid-Johto seas & towers `Lv 26–44`; Apex sanctuaries & Mt. Silver Cave Apex `Lv 46–58`), reserving `Lv 60–100` strictly for trained Pokémon and static Legendaries — while Johto Youngsters (`Lv 10–18`, incl. Youngster Joey's `Lv 12 Rattata`) and everyday hobbyists (`Lv 32–46`) match their local wildlife alongside `222` elite `Lv 76–95` sparring trainers.",
         '',
     ]
     for loc in sorted(enc_cfg['locations'], key=lambda x: x['enc_id']):
@@ -651,7 +655,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         '- **Easy Mode:** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, **Bag items allowed in battle**, B2W2 dynamic `-1..-5` enemy level scaling, and Normal boss rosters (`0` EVs, selective held items).',
         f'- **Normal Mode:** **Edge EXP Level Caps ON**, Shift/Set choice, **Bag items allowed in battle**, brisk Law 11 route pacing (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` 6-mon route teams), and focused Normal boss progression (`3→4→4→5→5→5→5→6` Gyms, `5`-mon E4 R1, `0` EVs across all 18 Normal counterparts incl. Normal Iris R1 `22` / R2 `25` IVs, selective tactical items).',
-        '- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled in Trainer battles; Wild battles still allow Poké Balls), B2W2 `+1..+5` route scaling (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + Cascade White AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated **31 IVs + 508 effective EVs** across all 18/18 Challenge bosses (**55/55 synced Nature/IV/EV overrides in `a/0/9/2[1272..1326]`**).',
+        '- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+5` route scaling (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + Cascade White AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated **31 IVs + 508 effective EVs** across all 18/18 Challenge bosses (**55/55 synced Nature/IV/EV overrides in `a/0/9/2[1272..1326]`**).',
         '',
         '## 2. Law 2 Gym Guide & League Tactical Briefings (`a/0/0/3`)',
         '',

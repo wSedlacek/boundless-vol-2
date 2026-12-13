@@ -1702,8 +1702,13 @@
         {
           "level": 18,
           "move": "Disarming Voice"
+        },
+        {
+          "level": 38,
+          "move": "Dazzling Gleam"
         }
-      ]
+      ],
+      "note": "Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain"
     },
     {
       "species": "Rapidash",
@@ -1727,8 +1732,13 @@
         {
           "level": 18,
           "move": "Disarming Voice"
+        },
+        {
+          "level": 38,
+          "move": "Dazzling Gleam"
         }
-      ]
+      ],
+      "note": "Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain"
     },
     {
       "species": "Slowpoke",
@@ -5894,7 +5904,13 @@
     },
     {
       "species": "Seedot",
-      "add_moves": []
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Nature Power"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Nuzleaf",
@@ -6926,8 +6942,13 @@
         {
           "level": 38,
           "move": "U-turn"
+        },
+        {
+          "level": 29,
+          "move": "Earthquake"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Vibrava",
@@ -9572,8 +9593,17 @@
         {
           "level": 58,
           "move": "Hurricane"
+        },
+        {
+          "level": 32,
+          "move": "Air Slash"
+        },
+        {
+          "level": 44,
+          "move": "Hydro Pump"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Snover",
@@ -13233,8 +13263,21 @@
         {
           "level": 12,
           "move": "Metal Claw"
+        },
+        {
+          "level": 42,
+          "move": "Iron Defense"
+        },
+        {
+          "level": 44,
+          "move": "Night Slash"
+        },
+        {
+          "level": 46,
+          "move": "Sucker Punch"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Bisharp",
@@ -13242,8 +13285,17 @@
         {
           "level": 12,
           "move": "Assurance"
+        },
+        {
+          "level": 46,
+          "move": "Night Slash"
+        },
+        {
+          "level": 49,
+          "move": "Sucker Punch"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Bouffalant",
@@ -13276,8 +13328,17 @@
         {
           "level": 28,
           "move": "Aerial Ace"
+        },
+        {
+          "level": 42,
+          "move": "Crush Claw"
+        },
+        {
+          "level": 48,
+          "move": "Double-Edge"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Braviary",
@@ -13826,8 +13887,17 @@
         {
           "level": 58,
           "move": "Head Smash"
+        },
+        {
+          "level": 35,
+          "move": "Crunch"
+        },
+        {
+          "level": 43,
+          "move": "Stone Edge"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Lycanroc",
@@ -14652,10 +14722,15 @@
           "move": "Stealth Rock"
         },
         {
-          "level": 46,
+          "level": 41,
           "move": "Swords Dance"
+        },
+        {
+          "level": 47,
+          "move": "Knock Off"
         }
-      ]
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
     },
     {
       "species": "Tinkatuff",
@@ -18237,6 +18312,120 @@
         }
       ],
       "reason": "Native STAB moves for 3-pillar Redux retype"
+    },
+    {
+      "species": "Girafarig",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 45,
+          "move": "Psychic"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Vigoroth",
+      "add_moves": [
+        {
+          "level": 52,
+          "move": "Double-Edge"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Nymble",
+      "add_moves": [
+        {
+          "level": 30,
+          "move": "Sucker Punch"
+        },
+        {
+          "level": 36,
+          "move": "FirstImpression"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Hatenna",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 32,
+          "move": "Psychic"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Hattrem",
+      "add_moves": [
+        {
+          "level": 33,
+          "move": "Psychic"
+        },
+        {
+          "level": 36,
+          "move": "Healing Wish"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Dottler",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Psychic"
+        },
+        {
+          "level": 38,
+          "move": "Calm Mind"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Flittle",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 43,
+          "move": "Psychic"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Finizen",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Hydro Pump"
+        }
+      ],
+      "note": "Delayed-evo reward: learns signature/core STAB earlier than evolution"
+    },
+    {
+      "species": "Slakoth",
+      "add_moves": [
+        {
+          "level": 47,
+          "move": "Double-Edge"
+        }
+      ],
+      "note": "Delayed-evo family parity"
     }
   ],
   "tm_additions": [
