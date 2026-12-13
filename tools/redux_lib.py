@@ -367,6 +367,62 @@ def patch_tm_compat(raw: bytes, add_tms: list[str], tm_bit_by_move: dict[int, in
     return bytes(buf)
 
 
+def build_ext_tm_bit_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
+    """Return {move_id: tml_index (101..254)} for BB2's extended TM96-TM125 + HM07 (TML1 in a/0/2/5[1535])."""
+    a9 = bytes(rom.arm9)
+    ext_sig = struct.pack('<HHBBHHBB', 1024, 581, 101, 96, 1025, 264, 102, 97)
+    ext_pos = a9.rfind(ext_sig)
+    assert ext_pos != -1, 'Could not locate BB2 extended TM table in ARM9'
+    m: dict[int, int] = {}
+    off = ext_pos
+    while off + 6 <= len(a9):
+        iid, mid, tml_idx, _tm_num = struct.unpack_from('<HHBB', a9, off)
+        if iid == 0 or mid == 0:
+            break
+        if tml_idx >= 101:
+            m[mid] = tml_idx
+        off += 6
+    return m
+
+
+def read_tml1_compat(tml_raw: bytes, data_id: int, ext_tm_by_move: dict[int, int]) -> set[int]:
+    """Return set of extended TM move IDs compatible with `data_id` inside a/0/2/5[1535] (TML1)."""
+    if len(tml_raw) < 8 or tml_raw[:4] != b'TML1':
+        return set()
+    entries, stride = struct.unpack_from('<HH', tml_raw, 4)
+    if data_id >= entries or stride == 0:
+        return set()
+    out: set[int] = set()
+    for mid, tml_idx in ext_tm_by_move.items():
+        off = 8 + (tml_idx - 101) * stride + (data_id >> 3)
+        if off < len(tml_raw) and ((tml_raw[off] >> (data_id & 7)) & 1):
+            out.add(mid)
+    return out
+
+
+def patch_tml1_compat(
+    tml_buf: bytearray,
+    data_id: int,
+    add_tms: list[str],
+    ext_tm_by_move: dict[int, int],
+    lut: BB2Lookup,
+) -> int:
+    """Set extended TM96-TM125 / HM07 compatibility bits for `data_id` inside TML1 buffer in place."""
+    assert len(tml_buf) >= 8 and bytes(tml_buf[:4]) == b'TML1', 'Invalid TML1 header'
+    entries, stride = struct.unpack_from('<HH', tml_buf, 4)
+    assert 0 <= data_id < entries, f'data_id {data_id} out of TML1 range ({entries})'
+    granted = 0
+    for mname in add_tms:
+        mid = lut.move_id(mname)
+        assert mid in ext_tm_by_move, f'Move {mname!r} (id={mid}) is not in BB2 extended TML1 table'
+        tml_idx = ext_tm_by_move[mid]
+        off = 8 + (tml_idx - 101) * stride + (data_id >> 3)
+        assert off < len(tml_buf), f'TML1 offset {off} out of bounds ({len(tml_buf)})'
+        tml_buf[off] |= (1 << (data_id & 7))
+        granted += 1
+    return granted
+
+
 MAX_LEARNSET_MOVES = 25  # ARM9 PML_PokemonCalcLevelUpMoves/LevelUp & AL[4] Move Relearner allocate 0x68 (26 * 4 B incl. 0xFFFF terminator)
 
 # Tier 0 filler moves dropped first if a learnset exceeds 25 moves (pure low-value early bloat)
@@ -1078,3 +1134,138 @@ def rebuild_pokedex_area_narc(
             all_year = 1 if (s_blobs[0] == s_blobs[1] == s_blobs[2] == s_blobs[3]) else 0
             n176.files[fid] = bytes([all_year]) + b''.join(s_blobs)
     return n176, populated
+
+
+# =============================================================================
+# Boss Trainer Nature / IV / EV Override Sync (a/0/9/2[1272..1326] via AL[4])
+# =============================================================================
+
+AL4_BOSS_TR_IDS = 0x02215D5C
+AL4_BOSS_TR_COUNTS = 0x02215DCA
+AL4_BOSS_TR_NUM = 55
+
+
+def read_boss_override_table(arm9_raw: bytes) -> list[tuple[int, int]]:
+    """Read BB2's 55-entry (trainer_id, max_slots) boss override table from ARM9 AL[4]."""
+    from tools.build_patch import blz_decompress, extract_autoloads
+    a9_dec = blz_decompress(arm9_raw)
+    _, _, segs = extract_autoloads(a9_dec)
+    al4 = next(s for s in segs if s[0] <= AL4_BOSS_TR_IDS < s[0] + len(s[1]))
+    ids = struct.unpack_from(f'<{AL4_BOSS_TR_NUM}H', al4[1], AL4_BOSS_TR_IDS - al4[0])
+    cnts = list(al4[1][AL4_BOSS_TR_COUNTS - al4[0] : AL4_BOSS_TR_COUNTS - al4[0] + AL4_BOSS_TR_NUM])
+    return list(zip(ids, cnts))
+
+
+def compute_boss_slot_override(
+    mon: dict,
+    team_moves_nk: set[str],
+    orig_entry: bytes,
+    lut: BB2Lookup,
+    n016: ndspy.narc.NARC,
+    n021: ndspy.narc.NARC,
+) -> bytes:
+    """Compute a 16-byte a/0/9/2 boss override record matched to the Redux mon's actual stats & moveset."""
+    orig_flags = orig_entry[0] if len(orig_entry) >= 16 else 0x07
+    use_evs = bool(orig_flags & 4) or (orig_flags == 0)
+    is_shiny = bool(orig_flags & 8)
+    orig_ivs = list(orig_entry[2:8]) if len(orig_entry) >= 8 and orig_flags != 0 else [31] * 6
+    ivs = [31 if v == 0xFF else v for v in orig_ivs]
+
+    sid = lut.species_id(mon['species'])
+    pidx = get_personal_entry_idx(n016, sid, int(mon.get('form', 0)))
+    pr = read_personal(bytes(n016.files[pidx]))
+
+    phys_cnt = spec_cnt = 0
+    mon_moves_nk = {norm_key(m) for m in mon.get('moves', [])}
+    for mv in mon.get('moves', []):
+        mid = lut.move_id(mv)
+        if 0 < mid < len(n021.files):
+            cat = n021.files[mid][2]
+            if cat == 1:
+                phys_cnt += 1
+            elif cat == 2:
+                spec_cnt += 1
+
+    # Mega Stone orientation hints (e.g. Charizardite Y -> Special, Charizardite X -> Physical)
+    it_nk = norm_key(mon.get('item') or '')
+    if it_nk == 'charizarditey':
+        spec_cnt += 2
+    elif it_nk == 'charizarditex':
+        phys_cnt += 2
+
+    is_phys = (phys_cnt > spec_cnt) or (phys_cnt == spec_cnt and pr['atk'] >= pr['spa'])
+    is_wall = (phys_cnt + spec_cnt <= 1) or (
+        max(pr['atk'], pr['spa']) <= 85 and (pr['hp'] + pr['def'] + pr['spd']) >= 260
+    )
+    is_tr_slow = ('trickroom' in team_moves_nk or 'gyroball' in mon_moves_nk) and pr['spe'] <= 55
+
+    # Nature IDs: 2=Brave, 3=Adamant, 5=Bold, 8=Impish, 10=Timid, 13=Jolly, 15=Modest, 17=Quiet, 20=Calm, 23=Careful
+    if is_wall:
+        if pr['def'] >= pr['spd']:
+            nature = 8 if is_phys else 5
+            evs = [252, 0, 252, 0, 0, 4]
+        else:
+            nature = 23 if is_phys else 20
+            evs = [252, 0, 4, 0, 0, 252]
+    elif is_phys:
+        if is_tr_slow:
+            nature = 2
+            evs = [252, 252, 4, 0, 0, 0]
+            ivs[3] = 0
+        elif pr['spe'] >= 85:
+            nature = 13
+            evs = [4, 252, 0, 252, 0, 0]
+        else:
+            nature = 3
+            evs = [4, 252, 0, 252, 0, 0] if pr['spe'] >= 70 else [252, 252, 4, 0, 0, 0]
+    else:
+        if is_tr_slow:
+            nature = 17
+            evs = [252, 0, 0, 0, 252, 4]
+            ivs[3] = 0
+        elif pr['spe'] >= 85:
+            nature = 10
+            evs = [4, 0, 0, 252, 252, 0]
+        else:
+            nature = 15
+            evs = [4, 0, 0, 252, 252, 0] if pr['spe'] >= 70 else [252, 0, 0, 0, 252, 4]
+
+    if not use_evs:
+        evs = [0, 0, 0, 0, 0, 0]
+
+    flags = 0x03 | (0x04 if use_evs else 0) | (0x08 if is_shiny else 0)
+    return struct.pack('<BB6B6B2B', flags, nature, *ivs, *evs, 0, 0)
+
+
+def sync_boss_trainer_overrides(
+    n092: ndspy.narc.NARC,
+    arm9_raw: bytes,
+    trainers_by_id: dict[int, dict],
+    lut: BB2Lookup,
+    n016: ndspy.narc.NARC,
+    n021: ndspy.narc.NARC,
+) -> int:
+    """Sync all 55 BB2 boss override tables (a/0/9/2[1272..1326]) to compiled Redux boss parties."""
+    boss_tbl = read_boss_override_table(arm9_raw)
+    synced = 0
+    for idx, (tid, max_slots) in enumerate(boss_tbl):
+        n092_idx = 1272 + idx
+        if n092_idx >= len(n092.files):
+            continue
+        t = trainers_by_id.get(tid)
+        if not t:
+            continue
+        orig = bytes(n092.files[n092_idx])
+        total_slots = max(max_slots, len(orig) // 16)
+        team_moves_nk = {norm_key(m) for p in t['pokemon'] for m in p.get('moves', [])}
+        out = bytearray()
+        for k in range(total_slots):
+            orig_slot = orig[k * 16 : (k + 1) * 16] if (k + 1) * 16 <= len(orig) else b'\x00' * 16
+            if k < len(t['pokemon']):
+                out.extend(compute_boss_slot_override(t['pokemon'][k], team_moves_nk, orig_slot, lut, n016, n021))
+            else:
+                out.extend(b'\x00' * 16)
+        n092.files[n092_idx] = bytes(out)
+        synced += 1
+    return synced
+

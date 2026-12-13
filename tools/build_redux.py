@@ -29,7 +29,9 @@ from tools.redux_lib import (
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
     patch_evolution_levels, patch_learnset, patch_script_items,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
-    build_tm_bit_map, patch_tm_compat, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
+    build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
+    rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
+    sync_boss_trainer_overrides,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -56,6 +58,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_018 = rom.filenames.idOf('a/0/1/8')
     fid_019 = rom.filenames.idOf('a/0/1/9')
     fid_021 = rom.filenames.idOf('a/0/2/1')
+    fid_025 = rom.filenames.idOf('a/0/2/5')
     fid_056 = rom.filenames.idOf('a/0/5/6')
     fid_085 = rom.filenames.idOf('a/0/8/5')
     fid_091 = rom.filenames.idOf('a/0/9/1')
@@ -72,6 +75,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n018 = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
     n021 = ndspy.narc.NARC(rom.files[fid_021])
+    n025 = ndspy.narc.NARC(rom.files[fid_025])
     n056 = ndspy.narc.NARC(rom.files[fid_056])
     n085 = ndspy.narc.NARC(rom.files[fid_085])
     n091 = ndspy.narc.NARC(rom.files[fid_091])
@@ -135,6 +139,20 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             tm_grants += len(entry['add_tms'])
         rom.files[fid_016] = n016.save()
         print(f'  Patched a/0/1/6 TM compat: {len(tm_adds)} species ({tm_grants} TM01-TM95 grants)')
+
+    ext_tm_adds = ls_cfg.get('ext_tm_additions', [])
+    if ext_tm_adds:
+        ext_tm_map = build_ext_tm_bit_map(rom)
+        tml_buf = bytearray(n025.files[1535])
+        ext_grants = 0
+        for entry in ext_tm_adds:
+            sid = lut.species_id(entry['species'])
+            form = int(entry.get('form', 0))
+            pidx = get_personal_entry_idx(n016, sid, form)
+            ext_grants += patch_tml1_compat(tml_buf, pidx, entry['add_tms'], ext_tm_map, lut)
+        n025.files[1535] = bytes(tml_buf)
+        rom.files[fid_025] = n025.save()
+        print(f'  Patched a/0/2/5[1535] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM125 grants)')
 
     # Step 5: Apply Economy / PokéMart Tier 1-2 Counterplay TMs (a/2/8/2 & a/2/8/3)
     econ_cfg = load_json('economy_marts.json', {'marts': []})
@@ -207,9 +225,12 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             n092.files[tid] = rescale_trainer_levels(bytes(n091.files[tid]), bytes(n092.files[tid]), tmin, tmax)
             rescaled_count += 1
     if all_trainers or rescaled_count:
+        boss_synced = sync_boss_trainer_overrides(
+            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021,
+        )
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
-        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled')
+        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/55 boss Nature/IV/EV overrides synced')
 
     # Step 7b: Apply Law 2 Milestone Gym Guide Dialogue Hints (a/0/0/3)
     dlg_cfg = load_json('dialogue_hints.json', {'hints': []})

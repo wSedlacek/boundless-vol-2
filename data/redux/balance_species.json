@@ -1091,7 +1091,7 @@
       "spd": 95,
       "spe": 65,
       "ability1": "Thick Fat",
-      "ability2": "Fur Coat",
+      "ability2": "Slush Rush",
       "ability_hidden": "Ice Body",
       "note": "Fur Coat / Thick Fat polar tank (545)"
     },
@@ -1323,7 +1323,7 @@
       "spd": 135,
       "spe": 105,
       "ability1": "Levitate",
-      "ability2": "Ice Scales",
+      "ability2": "Filter",
       "ability_hidden": "Levitate",
       "note": "Ice/Steel Levitate/Ice Scales fortress (535)"
     },
@@ -6204,7 +6204,7 @@
     },
     {
       "species": "Regice",
-      "ability1": "Ice Scales",
+      "ability1": "Snow Warning",
       "ability2": "Clear Body",
       "ability_hidden": "Filter",
       "reason": "Iceberg Chamber Lv75 Regi: Ice Scales special fortress or Clear Body"
@@ -9654,7 +9654,7 @@
     {
       "species": "Spheal",
       "ability1": "Thick Fat",
-      "ability2": "Fur Coat",
+      "ability2": "Slush Rush",
       "ability_hidden": "Ice Body",
       "hp": 80,
       "atk": 50,
@@ -9667,7 +9667,7 @@
     {
       "species": "Sealeo",
       "ability1": "Thick Fat",
-      "ability2": "Fur Coat",
+      "ability2": "Slush Rush",
       "ability_hidden": "Ice Body",
       "reason": "CW2 pre-evo parity with Walrein (+0 BST, mirrors Slot 1/2 abilities)"
     },

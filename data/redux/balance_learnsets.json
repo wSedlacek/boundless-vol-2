@@ -449,10 +449,6 @@
           "move": "Assurance"
         },
         {
-          "level": 30,
-          "move": "Night Slash"
-        },
-        {
           "level": 38,
           "move": "Sucker Punch"
         },
@@ -479,7 +475,7 @@
         },
         {
           "level": 24,
-          "move": "Night Slash"
+          "move": "Assurance"
         },
         {
           "level": 38,
@@ -1019,7 +1015,7 @@
         },
         {
           "level": 17,
-          "move": "Razor Shell"
+          "move": "Leech Life"
         },
         {
           "level": 22,
@@ -1052,15 +1048,11 @@
         },
         {
           "level": 17,
-          "move": "Razor Shell"
+          "move": "Leech Life"
         },
         {
           "level": 22,
           "move": "Skitter Smack"
-        },
-        {
-          "level": 24,
-          "move": "Leech Life"
         },
         {
           "level": 24,
@@ -2206,19 +2198,11 @@
         },
         {
           "level": 28,
-          "move": "Bullet Punch"
-        },
-        {
-          "level": 34,
           "move": "Iron Head"
         },
         {
           "level": 38,
           "move": "Rock Slide"
-        },
-        {
-          "level": 39,
-          "move": "Hammer Arm"
         },
         {
           "level": 42,
@@ -2239,10 +2223,6 @@
       "add_moves": [
         {
           "level": 28,
-          "move": "Bullet Punch"
-        },
-        {
-          "level": 34,
           "move": "Iron Head"
         },
         {
@@ -3237,7 +3217,7 @@
         },
         {
           "level": 54,
-          "move": "Aqua Tail"
+          "move": "Liquidation"
         },
         {
           "level": 58,
@@ -3262,7 +3242,7 @@
         },
         {
           "level": 54,
-          "move": "Aqua Tail"
+          "move": "Liquidation"
         },
         {
           "level": 58,
@@ -3660,7 +3640,7 @@
         },
         {
           "level": 24,
-          "move": "Razor Shell"
+          "move": "Liquidation"
         },
         {
           "level": 28,
@@ -3673,10 +3653,6 @@
         {
           "level": 36,
           "move": "Ice Fang"
-        },
-        {
-          "level": 38,
-          "move": "Liquidation"
         },
         {
           "level": 40,
@@ -3808,10 +3784,6 @@
           "move": "Power-Up Punch"
         },
         {
-          "level": 24,
-          "move": "Sky Uppercut"
-        },
-        {
           "level": 28,
           "move": "Drain Punch"
         },
@@ -3826,10 +3798,6 @@
         {
           "level": 42,
           "move": "Swords Dance"
-        },
-        {
-          "level": 48,
-          "move": "Hammer Arm"
         },
         {
           "level": 58,
@@ -4759,7 +4727,7 @@
       "add_moves": [
         {
           "level": 8,
-          "move": "Poison Tail"
+          "move": "Poison Jab"
         },
         {
           "level": 32,
@@ -7204,7 +7172,7 @@
       "add_moves": [
         {
           "level": 1,
-          "move": "Iron Tail"
+          "move": "Metal Claw"
         },
         {
           "level": 51,
@@ -7221,7 +7189,7 @@
       "add_moves": [
         {
           "level": 1,
-          "move": "Iron Tail"
+          "move": "Metal Claw"
         },
         {
           "level": 51,
@@ -8086,7 +8054,7 @@
         },
         {
           "level": 22,
-          "move": "Razor Shell"
+          "move": "Seed Bomb"
         },
         {
           "level": 38,
@@ -8107,7 +8075,7 @@
         },
         {
           "level": 22,
-          "move": "Razor Shell"
+          "move": "Seed Bomb"
         },
         {
           "level": 38,
@@ -8128,10 +8096,6 @@
         },
         {
           "level": 22,
-          "move": "Razor Shell"
-        },
-        {
-          "level": 38,
           "move": "Wood Hammer"
         },
         {
@@ -11354,10 +11318,6 @@
           "move": "Razor Leaf"
         },
         {
-          "level": 22,
-          "move": "X-Scissor"
-        },
-        {
           "level": 25,
           "move": "Skitter Smack"
         },
@@ -11380,7 +11340,7 @@
         },
         {
           "level": 22,
-          "move": "X-Scissor"
+          "move": "Bug Bite"
         },
         {
           "level": 25,
@@ -11421,10 +11381,6 @@
           "move": "Poison Fang"
         },
         {
-          "level": 17,
-          "move": "X-Scissor"
-        },
-        {
           "level": 47,
           "move": "Cross Poison"
         },
@@ -11443,7 +11399,7 @@
         },
         {
           "level": 17,
-          "move": "X-Scissor"
+          "move": "Bug Bite"
         },
         {
           "level": 47,
@@ -12548,16 +12504,8 @@
           "move": "Water Gun"
         },
         {
-          "level": 10,
-          "move": "Bite"
-        },
-        {
           "level": 12,
           "move": "Water Pulse"
-        },
-        {
-          "level": 18,
-          "move": "Thunder Fang"
         },
         {
           "level": 20,
@@ -13615,16 +13563,7 @@
     },
     {
       "species": "Pawmi",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Mach Punch"
-        },
-        {
-          "level": 22,
-          "move": "ThunderPunch"
-        }
-      ]
+      "add_moves": []
     },
     {
       "species": "Pawmo",
@@ -14536,7 +14475,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Poison Fang"
+          "move": "Poison Jab"
         }
       ]
     },
@@ -15599,10 +15538,6 @@
     {
       "species": "Rowlet",
       "add_moves": [
-        {
-          "level": 1,
-          "move": "Trop Kick"
-        },
         {
           "level": 11,
           "move": "Low Sweep"
@@ -18234,9 +18169,7 @@
     },
     {
       "species": "Yanmega",
-      "add_tms": [
-        "Dragon Tail"
-      ]
+      "add_tms": []
     },
     {
       "species": "Leafeon",
@@ -19152,6 +19085,641 @@
       "species": "Dudnsparce",
       "add_tms": [
         "Rock Smash"
+      ]
+    }
+  ],
+  "ext_tm_additions": [
+    {
+      "species": "Absol",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Accelgor",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Altaria",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Aromatisse",
+      "add_tms": [
+        "Expanding Force",
+        "Psychic Noise"
+      ]
+    },
+    {
+      "species": "Azelf",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Bayleef",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Bellossom",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Blastoise",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Clobbopus",
+      "add_tms": [
+        "Water Pulse"
+      ]
+    },
+    {
+      "species": "Coalossal",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Cresselia",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Croconaw",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Delcatty",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Dodrio",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Doduo",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Drowzee",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Eelektrik",
+      "add_tms": [
+        "Brine",
+        "Water Pulse"
+      ]
+    },
+    {
+      "species": "Eelektross",
+      "add_tms": [
+        "Brine",
+        "Water Pulse"
+      ]
+    },
+    {
+      "species": "Electrode",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Emboar",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Fearow",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Feebas",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Feraligatr",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_tms": [
+        "Bullet Seed"
+      ]
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 2
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 3
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 4
+    },
+    {
+      "species": "Floette",
+      "add_tms": [
+        "Bullet Seed"
+      ]
+    },
+    {
+      "species": "Floette",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Floette",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 2
+    },
+    {
+      "species": "Floette",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 3
+    },
+    {
+      "species": "Floette",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 4
+    },
+    {
+      "species": "Florges",
+      "add_tms": [
+        "Bullet Seed"
+      ]
+    },
+    {
+      "species": "Florges",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Florges",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 2
+    },
+    {
+      "species": "Florges",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 3
+    },
+    {
+      "species": "Florges",
+      "add_tms": [
+        "Bullet Seed"
+      ],
+      "form": 4
+    },
+    {
+      "species": "Gogoat",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Goodra",
+      "add_tms": [
+        "Brine"
+      ]
+    },
+    {
+      "species": "Gorebyss",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Grapploct",
+      "add_tms": [
+        "Water Pulse"
+      ]
+    },
+    {
+      "species": "Grovyle",
+      "add_tms": [
+        "Dragon Pulse"
+      ]
+    },
+    {
+      "species": "Hoothoot",
+      "add_tms": [
+        "Expanding Force",
+        "Psychic Noise"
+      ]
+    },
+    {
+      "species": "Huntail",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Hypno",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Illumise",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Jirachi",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Kingler",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Klang",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Klink",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Krabby",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Lechonk",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Lilligant",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Lilligant",
+      "add_tms": [
+        "Misty Terrain"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Lunatone",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Luvdisc",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Luxio",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Luxray",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Masquerain",
+      "add_tms": [
+        "Brine"
+      ]
+    },
+    {
+      "species": "Meganium",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Mesprit",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Milotic",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Minun",
+      "add_tms": [
+        "Avalanche"
+      ]
+    },
+    {
+      "species": "Misdreavus",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Mismagius",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Munna",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Musharna",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Ninetales",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Oinkologne",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Oinkologne",
+      "add_tms": [
+        "Stealth Rock"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Petilil",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Pignite",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Porygon",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Porygon-Z",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Porygon2",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Probopass",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Quilava",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Servine",
+      "add_tms": [
+        "Dragon Pulse"
+      ]
+    },
+    {
+      "species": "Shelmet",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Shinx",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Skiddo",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Skitty",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Spearow",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Spidops",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Spritzee",
+      "add_tms": [
+        "Expanding Force",
+        "Psychic Noise"
+      ]
+    },
+    {
+      "species": "Swablu",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Tarountula",
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Teddiursa",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Tynamo",
+      "add_tms": [
+        "Brine",
+        "Water Pulse"
+      ]
+    },
+    {
+      "species": "Typhlosion",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Typhlosion",
+      "add_tms": [
+        "Stealth Rock"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Ursaluna",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Ursaring",
+      "add_tms": [
+        "Stealth Rock"
+      ]
+    },
+    {
+      "species": "Uxie",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Venomoth",
+      "add_tms": [
+        "Expanding Force"
+      ]
+    },
+    {
+      "species": "Venonat",
+      "add_tms": [
+        "Expanding Force"
+      ]
+    },
+    {
+      "species": "Volbeat",
+      "add_tms": [
+        "Rising Voltage"
+      ]
+    },
+    {
+      "species": "Voltorb",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Vulpix",
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Wartortle",
+      "add_tms": [
+        "Steel Roller"
+      ]
+    },
+    {
+      "species": "Yanmega",
+      "add_tms": [
+        "Dragon Pulse"
       ]
     }
   ]

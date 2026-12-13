@@ -184,7 +184,7 @@ def main() -> None:
     mv_lines = [
         '# Boundless Black 2 Redux — Move, Level-Up Learnset & TM Compatibility Changes',
         '',
-        f'> Auto-generated from `data/redux/balance_moves.json` ({len(moves_cfg["moves"])} moves) and `data/redux/balance_learnsets.json` ({len(ls_cfg["learnsets"])} custom level-up learnsets, {len(ls_cfg.get("tm_additions", []))} TM01–TM95 compatibility additions).',
+        f'> Auto-generated from `data/redux/balance_moves.json` ({len(moves_cfg["moves"])} moves) and `data/redux/balance_learnsets.json` ({len(ls_cfg["learnsets"])} custom level-up learnsets, {len(ls_cfg.get("tm_additions", []))} TM01–TM95 compatibility additions, {len(ls_cfg.get("ext_tm_additions", []))} TML1 TM96–TM125 compatibility additions).',
         '',
         f'## 1. Move Buffs & Modernizations ({len(buff_mv_rows)})',
         '',
@@ -232,6 +232,19 @@ def main() -> None:
         '|---|---|',
     ]
     for te in sorted(tm_adds, key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
+        fm = int(te.get('form', 0))
+        flbl = f" (F{fm})" if fm else ''
+        mv_lines.append(f"| **{te['species']}{flbl}** | {', '.join(te['add_tms'])} |")
+
+    ext_tm_adds = ls_cfg.get('ext_tm_additions', [])
+    mv_lines += [
+        '',
+        f'## 5. Extended TML1 TM96–TM125 Compatibility Additions ({len(ext_tm_adds)} Pokémon/Forms)',
+        '',
+        '| Pokémon | Added Extended TMs (`a/0/2/5[1535]`) |',
+        '|---|---|',
+    ]
+    for te in sorted(ext_tm_adds, key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
         fm = int(te.get('form', 0))
         flbl = f" (F{fm})" if fm else ''
         mv_lines.append(f"| **{te['species']}{flbl}** | {', '.join(te['add_tms'])} |")
@@ -349,12 +362,19 @@ def main() -> None:
     # =========================================================================
     # 5. MILESTONES_AND_BOSSES.md
     # =========================================================================
+    curr_cfg = load_json('curriculum.json')
     mb_lines = [
-        '# Boundless Black 2 Redux — Milestones, Boss Rosters & Gym Briefings',
+        '# Boundless Black 2 Redux — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings',
         '',
-        f'> Auto-generated from `trainers_unova.json` ({len(unova_cfg["trainers"])}), `trainers_johto.json` ({len(johto_cfg["trainers"])}), `trainers_routes.json` ({len(routes_cfg["trainers"])} route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), and `dialogue_hints.json` ({len(dlg_cfg["hints"])} Law 2 Gym Guide briefings).',
+        f'> Auto-generated from `trainers_unova.json` ({len(unova_cfg["trainers"])}), `trainers_johto.json` ({len(johto_cfg["trainers"])}), `trainers_routes.json` ({len(routes_cfg["trainers"])} route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` ({len(curr_cfg["milestones"])} granular Law 2 counterplay milestones), and `dialogue_hints.json` ({len(dlg_cfg["hints"])} Law 2 Gym Guide briefings).',
         '',
-        '## 1. Law 2 Gym Guide Tactical Briefings (`a/0/0/3`)',
+        '## 1. Difficulty Mode Scaling (Easy / Normal / Challenge)',
+        '',
+        '- **Easy Mode:** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, B2W2 dynamic `-1..-5` enemy level scaling, and Normal boss rosters (`0` EVs, selective held items).',
+        '- **Normal Mode:** **Edge EXP Level Caps ON**, Shift/Set choice, brisk Law 11 route pacing (`2.63` avg mons, `14.5%` items, `0` 6-mon route teams), and focused Normal boss progression (`3→4→4→5→5→5→5→6` Gyms, `5`-mon E4 R1, `0` EVs, selective tactical items).',
+        '- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), B2W2 `+1..+5` route scaling + heightened AI flags, and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and **55/55 synced Nature/IV/EV overrides (`a/0/9/2[1272..1326]`)**.',
+        '',
+        '## 2. Law 2 Gym Guide Tactical Briefings (`a/0/0/3`)',
         '',
     ]
     for h in dlg_cfg['hints']:
@@ -362,6 +382,20 @@ def main() -> None:
             continue
         clean = h['text'].replace('[PAGE]\n', ' / ').replace('[SCROLL]\n', ' ').replace('\n', ' ')
         mb_lines.append(f"- **{h['gym']}:** *\"{clean}\"*")
+
+    mb_lines += [
+        '',
+        f'## 3. Law 2 Verified Counterplay Curriculum ({len(curr_cfg["milestones"])} Milestones)',
+        '',
+        '| Milestone | Split / Cap | Verified Tier 1–2 Counterplay Lines (Real Encounter Source + Moves) |',
+        '|---|---|---|',
+    ]
+    for ms in curr_cfg['milestones']:
+        sols_s = '; '.join(
+            f"**{s['species']}** ({s['source']}: {', '.join(s['moves'])})"
+            for s in ms['intended_solutions']
+        )
+        mb_lines.append(f"| **{ms['name']}** | Split {ms['split']} / Lv {ms['cap']} | {sols_s} |")
 
     def render_boss_section(title: str, trainers: list[dict]):
         mb_lines.extend(['', f'## {title} ({len(trainers)} Trainers)', ''])
@@ -381,30 +415,32 @@ def main() -> None:
                 mb_lines.append(f"| {m['level']} | **{m['species']}{fm}** | {ab} | {it} | {mvs} |")
             mb_lines.append('')
 
-    render_boss_section('2. Unova Milestone & Key Trainers', unova_cfg['trainers'])
-    render_boss_section('3. Johto Gyms, Elite Four, Champion & Legends', johto_cfg['trainers'])
+    render_boss_section('4. Unova Milestone & Key Trainers', unova_cfg['trainers'])
+    render_boss_section('5. Johto Gyms, Elite Four, Champion & Legends', johto_cfg['trainers'])
     (OUT_DIR / 'MILESTONES_AND_BOSSES.md').write_text('\n'.join(mb_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 6. docs/redux/README.md (Player Hub)
     # =========================================================================
+    tm_grants_cnt = sum(len(x['add_tms']) for x in ls_cfg.get('tm_additions', []))
+    ext_tm_grants_cnt = sum(len(x['add_tms']) for x in ls_cfg.get('ext_tm_additions', []))
     hub = f"""# Boundless Black 2 Redux — Player Reference Hub
 
 **Layer 2a (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced**. To combine **Redux + Nuzlocke**, either apply `output/boundless-black2-redux-with-nuzlocke.xdelta` directly onto Layer 1 Base, or apply `output/boundless-black2-nuzlocke.xdelta` followed by `output/boundless-black2-redux-on-nuzlocke.xdelta`.
 
 ## At a Glance
 - **{len(sp_cfg['species'])} Rebalanced Pokémon & Forms** (all playable FE mons, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 37 catchable Legendaries, **{len(retype_rows)}** 3-pillar audited retypes, **{len(nerf_rows)}** surgical Gen 8–9 outlier trims, and **{len(sp_cfg['evolutions'])}** smoothed late evolutions).
-- **{len(moves_cfg['moves'])} Rebalanced Moves, {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets & {len(ls_cfg.get('tm_additions', []))} TM01–TM95 Compatibility Additions** (Cascade White 2-scale STAB polish, official **Pokémon Champions 2026** buffs & nerfs, `5–10 PP` tactical setup/stall discipline, bio/anatomy-audited movesets, 100% canonical signature moves, zero protected moves cap-trimmed).
-- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables) & Pokédex Habitat/Area Sync:** `<=15` curated species/season, authentic 4-season ecology restored across all 29 seasonal tables, re-weighted/elevated rippling Surf/Rod pools, strict split BST ceilings, **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms), **`>=5%` minimum encounter rate floor** (zero `1%` or `4%` grinds), and **100% synced in-game Pokédex Habitat List (`a/2/9/6`, 58/58 areas, <=30 species/area) & Area Detail Map (`a/1/7/6`, 1,247 entries)**.
-- **100% ROM-Wide Trainer Overhaul (`1,138 / 1,138` active trainers):** `134` hand-crafted Unova & Johto milestones + `1,004` overhauled route/dungeon/Plasma/Johto trainers with zero RNG-robbery cheese, zero Choice/Assault Vest bugs, and **16 in-game Law 2 Gym Guide briefings** (`a/0/0/3`).
-- **Complete Item & Mart Economy:** `{len(marts_cfg['marts'])}` curated PokéMarts + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
+- **{len(moves_cfg['moves'])} Rebalanced Moves, {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets, {len(ls_cfg.get('tm_additions', []))} TM01–TM95 Additions ({tm_grants_cnt} grants) & {len(ls_cfg.get('ext_tm_additions', []))} TML1 TM96–TM125 Additions ({ext_tm_grants_cnt} grants)** (Cascade White 2-scale STAB polish, official **Pokémon Champions 2026** buffs & nerfs, `5–10 PP` tactical setup/stall discipline, systematic morphological anatomy checks, 100% canonical signature moves, zero protected/priority moves cap-trimmed).
+- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables) & Pokédex Habitat/Area Sync:** `<=15` curated species/season, authentic 4-season ecology restored across all 29 seasonal tables, **100% distinct rippling Surf (`76/76`) & Rod (`76/76`) species rosters**, strictly monotonic Spring wild BST curve across Splits `0..9`, `0` identical multi-floor dungeons, **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms), **`>=5%` minimum encounter rate floor**, and **100% synced in-game Pokédex Habitat List (`a/2/9/6`, 58/58 areas, <=30 species/area) & Area Detail Map (`a/1/7/6`, 1,247 entries)**.
+- **100% ROM-Wide Trainer Overhaul (`1,138 / 1,138` active trainers):** `134` hand-crafted Unova & Johto milestones (`18/18` sharply differentiated Normal vs Challenge pairs + **55/55 synced boss Nature/IV/EV overrides** in `a/0/9/2[1272..1326]`) + `1,004` brisk Law 11 route trainers (`2.63` avg mons, `14.5%` items, `0` six-mon route teams, `0` AI anti-synergies), **17 granular Law 2 counterplay milestones**, and **16 in-game Law 2 Gym Guide briefings** (`a/0/0/3`).
+- **Complete Grind-Free Item & Mart Economy:** `{len(marts_cfg['marts'])}` curated PokéMarts (including `₽100 Heart Scale`, `₽10,000 Ability Capsule`, and `₽200` Red/Blue/Yellow/Green Shards in badge marts) + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
 
 ## Guides
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all {len(sp_cfg['species'])} species/forms
-- [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All {len(moves_cfg['moves'])} move changes and {len(ls_cfg['learnsets'])} custom level-up learnsets
-- [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact `>=5%` rates and level ranges
-- [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All {len(marts_cfg['marts'])} PokéMarts and {len(items_cfg['items'])} ground/hidden/Johto item upgrades
-- [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Gym Guide briefings and all 134 Unova & Johto boss rosters
+- [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All {len(moves_cfg['moves'])} move changes, {len(ls_cfg['learnsets'])} learnsets, TM01–TM95 & TML1 TM96–TM125 additions
+- [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact `>=5%` rates, seasonal ecology, and distinct rippling pools
+- [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All {len(marts_cfg['marts'])} PokéMarts (incl. Heart Scales, Ability Capsules & Shards) and {len(items_cfg['items'])} item upgrades
+- [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Easy/Normal/Challenge scaling, Gym Guide briefings, {len(curr_cfg['milestones'])} Law 2 curricula, and all 134 Unova & Johto boss rosters
 
 For design rationale and the 12 Enforceable Doctrine Laws, see [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md).
 """
