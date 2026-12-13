@@ -1,5 +1,5 @@
 {
-  "description": "Full-sandbox Redux level-up learnsets (cross-hack CW2/RR/Champions + early/late STAB curve + bidirectional family inheritance, <=25 moves / 104 B ARM9 cap) and TM01-TM95 compatibility additions (retyped species + CW2∩RR consensus).",
+  "description": "Full-sandbox Redux level-up learnsets (cross-hack CW2/RR/Champions + early/late STAB curve + bidirectional family inheritance, <=25 moves / 104 B ARM9 cap) and TM01-TM95 compatibility additions (retyped species + CW2\u2229RR consensus).",
   "learnsets": [
     {
       "species": "Bulbasaur",
@@ -3840,6 +3840,9 @@
           "level": 58,
           "move": "Superpower"
         }
+      ],
+      "remove_moves": [
+        "Victory Dance"
       ]
     },
     {
@@ -4226,6 +4229,10 @@
         {
           "level": 54,
           "move": "Boomburst"
+        },
+        {
+          "level": 16,
+          "move": "Rain Dance"
         }
       ]
     },
@@ -4527,6 +4534,14 @@
         {
           "level": 58,
           "move": "Future Sight"
+        },
+        {
+          "level": 12,
+          "move": "Psybeam"
+        },
+        {
+          "level": 9,
+          "move": "Water Pulse"
         }
       ]
     },
@@ -4635,7 +4650,7 @@
       "species": "Steelix",
       "add_moves": [
         {
-          "level": 25,
+          "level": 10,
           "move": "Bulldoze"
         },
         {
@@ -4645,6 +4660,10 @@
         {
           "level": 50,
           "move": "Head Smash"
+        },
+        {
+          "level": 10,
+          "move": "Rock Tomb"
         }
       ]
     },
@@ -7315,7 +7334,7 @@
       "species": "Milotic",
       "add_moves": [
         {
-          "level": 32,
+          "level": 16,
           "move": "Draining Kiss"
         },
         {
@@ -7337,6 +7356,10 @@
         {
           "level": 58,
           "move": "Alluring Voice"
+        },
+        {
+          "level": 10,
+          "move": "Disarming Voice"
         }
       ]
     },
@@ -9625,7 +9648,7 @@
       "species": "Rhyperior",
       "add_moves": [
         {
-          "level": 31,
+          "level": 26,
           "move": "Rock Slide"
         },
         {
@@ -9635,6 +9658,10 @@
         {
           "level": 58,
           "move": "Outrage"
+        },
+        {
+          "level": 44,
+          "move": "Earthquake"
         }
       ]
     },
@@ -13563,7 +13590,7 @@
       ]
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_moves": [
         {
           "level": 30,
@@ -14113,6 +14140,10 @@
         {
           "level": 42,
           "move": "Moonblast"
+        },
+        {
+          "level": 48,
+          "move": "Disarming Voice"
         }
       ]
     },
@@ -16198,6 +16229,22 @@
         {
           "level": 44,
           "move": "Earthquake"
+        },
+        {
+          "level": 40,
+          "move": "Thrash"
+        },
+        {
+          "level": 36,
+          "move": "Rest"
+        },
+        {
+          "level": 32,
+          "move": "Scary Face"
+        },
+        {
+          "level": 48,
+          "move": "Close Combat"
         }
       ]
     },
@@ -16520,6 +16567,14 @@
         {
           "level": 38,
           "move": "Recover"
+        },
+        {
+          "level": 10,
+          "move": "DragonBreath"
+        },
+        {
+          "level": 40,
+          "move": "Dragon Pulse"
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -16544,8 +16599,12 @@
           "move": "Roost"
         },
         {
-          "level": 44,
+          "level": 38,
           "move": "FirstImpression"
+        },
+        {
+          "level": 49,
+          "move": "Brave Bird"
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -16566,12 +16625,36 @@
       "species": "Typhlosion",
       "add_moves": [
         {
-          "level": 38,
+          "level": 34,
           "move": "Earth Power"
         },
         {
           "level": 54,
           "move": "Magma Storm"
+        },
+        {
+          "level": 44,
+          "move": "Flamethrower"
+        },
+        {
+          "level": 10,
+          "move": "Flame Wheel"
+        },
+        {
+          "level": 66,
+          "move": "Eruption"
+        },
+        {
+          "level": 40,
+          "move": "Lava Plume"
+        },
+        {
+          "level": 51,
+          "move": "Inferno"
+        },
+        {
+          "level": 32,
+          "move": "Mystical Fire"
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -16593,7 +16676,7 @@
           "move": "Crabhammer"
         },
         {
-          "level": 44,
+          "level": 24,
           "move": "Aura Sphere"
         },
         {
@@ -16603,6 +16686,34 @@
         {
           "level": 54,
           "move": "Wave Crash"
+        },
+        {
+          "level": 48,
+          "move": "Swords Dance"
+        },
+        {
+          "level": 35,
+          "move": "Encore"
+        },
+        {
+          "level": 22,
+          "move": "Night Slash"
+        },
+        {
+          "level": 40,
+          "move": "Aqua Tail"
+        },
+        {
+          "level": 43,
+          "move": "Retaliate"
+        },
+        {
+          "level": 28,
+          "move": "Sacred Sword"
+        },
+        {
+          "level": 16,
+          "move": "Razor Shell"
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -17101,6 +17212,878 @@
         }
       ],
       "reason": "Stone-evo family sync (pre-evo learns 2 levels later)"
+    },
+    {
+      "species": "Sandslash",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Ice Shard"
+        },
+        {
+          "level": 14,
+          "move": "Metal Claw"
+        },
+        {
+          "level": 18,
+          "move": "Rapid Spin"
+        },
+        {
+          "level": 22,
+          "move": "Icicle Spear"
+        },
+        {
+          "level": 26,
+          "move": "Iron Head"
+        },
+        {
+          "level": 30,
+          "move": "Icicle Crash"
+        },
+        {
+          "level": 36,
+          "move": "Swords Dance"
+        },
+        {
+          "level": 42,
+          "move": "Earthquake"
+        },
+        {
+          "level": 48,
+          "move": "Triple Axel"
+        },
+        {
+          "level": 20,
+          "move": "Avalanche"
+        },
+        {
+          "level": 34,
+          "move": "Steel Roller"
+        },
+        {
+          "level": 44,
+          "move": "Mountain Gale"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Ninetales",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Icy Wind"
+        },
+        {
+          "level": 14,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 18,
+          "move": "Aurora Beam"
+        },
+        {
+          "level": 24,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 28,
+          "move": "Moonblast"
+        },
+        {
+          "level": 34,
+          "move": "Aurora Veil"
+        },
+        {
+          "level": 40,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 40,
+          "move": "Blizzard"
+        },
+        {
+          "level": 16,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 22,
+          "move": "Encore"
+        },
+        {
+          "level": 32,
+          "move": "Ice Beam"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Arcanine",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Flame Wheel"
+        },
+        {
+          "level": 16,
+          "move": "Rock Blast"
+        },
+        {
+          "level": 22,
+          "move": "Fire Fang"
+        },
+        {
+          "level": 28,
+          "move": "Rock Slide"
+        },
+        {
+          "level": 34,
+          "move": "Crunch"
+        },
+        {
+          "level": 40,
+          "move": "Flare Blitz"
+        },
+        {
+          "level": 44,
+          "move": "ExtremeSpeed"
+        },
+        {
+          "level": 48,
+          "move": "Head Smash"
+        },
+        {
+          "level": 18,
+          "move": "Flame Charge"
+        },
+        {
+          "level": 26,
+          "move": "Accelerock"
+        },
+        {
+          "level": 32,
+          "move": "Wild Charge"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Florges",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 34,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 36,
+          "move": "Psychic"
+        },
+        {
+          "level": 38,
+          "move": "Synthesis"
+        },
+        {
+          "level": 40,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 44,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 42,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 56,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 28,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Florges",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 34,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 36,
+          "move": "Psychic"
+        },
+        {
+          "level": 38,
+          "move": "Synthesis"
+        },
+        {
+          "level": 40,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 44,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 42,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 56,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 28,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 2
+    },
+    {
+      "species": "Florges",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 34,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 36,
+          "move": "Psychic"
+        },
+        {
+          "level": 38,
+          "move": "Synthesis"
+        },
+        {
+          "level": 40,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 44,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 42,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 56,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 28,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 3
+    },
+    {
+      "species": "Florges",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 34,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 36,
+          "move": "Psychic"
+        },
+        {
+          "level": 38,
+          "move": "Synthesis"
+        },
+        {
+          "level": 40,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 44,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 42,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 56,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 28,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 4
+    },
+    {
+      "species": "Lilligant",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Sleep Powder"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Braviary",
+      "add_moves": [
+        {
+          "level": 53,
+          "move": "Whirlwind"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Avalugg",
+      "add_moves": [
+        {
+          "level": 47,
+          "move": "Double-Edge"
+        },
+        {
+          "level": 45,
+          "move": "Recover"
+        },
+        {
+          "level": 37,
+          "move": "Avalanche"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Darmanitan",
+      "add_moves": [
+        {
+          "level": 42,
+          "move": "Thrash"
+        },
+        {
+          "level": 38,
+          "move": "Blizzard"
+        },
+        {
+          "level": 34,
+          "move": "Belly Drum"
+        },
+        {
+          "level": 46,
+          "move": "Superpower"
+        }
+      ],
+      "form": 2
+    },
+    {
+      "species": "Sandshrew",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Ice Shard"
+        },
+        {
+          "level": 16,
+          "move": "Metal Claw"
+        },
+        {
+          "level": 20,
+          "move": "Rapid Spin"
+        },
+        {
+          "level": 24,
+          "move": "Icicle Spear"
+        },
+        {
+          "level": 28,
+          "move": "Iron Head"
+        },
+        {
+          "level": 32,
+          "move": "Icicle Crash"
+        },
+        {
+          "level": 38,
+          "move": "Swords Dance"
+        },
+        {
+          "level": 44,
+          "move": "Earthquake"
+        },
+        {
+          "level": 50,
+          "move": "Triple Axel"
+        },
+        {
+          "level": 22,
+          "move": "Avalanche"
+        },
+        {
+          "level": 36,
+          "move": "Steel Roller"
+        },
+        {
+          "level": 46,
+          "move": "Mountain Gale"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Vulpix",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Icy Wind"
+        },
+        {
+          "level": 16,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 20,
+          "move": "Aurora Beam"
+        },
+        {
+          "level": 26,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 30,
+          "move": "Moonblast"
+        },
+        {
+          "level": 36,
+          "move": "Aurora Veil"
+        },
+        {
+          "level": 42,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 42,
+          "move": "Blizzard"
+        },
+        {
+          "level": 18,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 24,
+          "move": "Encore"
+        },
+        {
+          "level": 34,
+          "move": "Ice Beam"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Growlithe",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Flame Wheel"
+        },
+        {
+          "level": 18,
+          "move": "Rock Blast"
+        },
+        {
+          "level": 24,
+          "move": "Fire Fang"
+        },
+        {
+          "level": 30,
+          "move": "Rock Slide"
+        },
+        {
+          "level": 36,
+          "move": "Crunch"
+        },
+        {
+          "level": 42,
+          "move": "Flare Blitz"
+        },
+        {
+          "level": 46,
+          "move": "ExtremeSpeed"
+        },
+        {
+          "level": 50,
+          "move": "Head Smash"
+        },
+        {
+          "level": 20,
+          "move": "Flame Charge"
+        },
+        {
+          "level": 28,
+          "move": "Accelerock"
+        },
+        {
+          "level": 34,
+          "move": "Wild Charge"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Floette",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 36,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 38,
+          "move": "Psychic"
+        },
+        {
+          "level": 40,
+          "move": "Synthesis"
+        },
+        {
+          "level": 42,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 46,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 44,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 58,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 30,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Floette",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 36,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 38,
+          "move": "Psychic"
+        },
+        {
+          "level": 40,
+          "move": "Synthesis"
+        },
+        {
+          "level": 42,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 46,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 44,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 58,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 30,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 2
+    },
+    {
+      "species": "Floette",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 36,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 38,
+          "move": "Psychic"
+        },
+        {
+          "level": 40,
+          "move": "Synthesis"
+        },
+        {
+          "level": 42,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 46,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 44,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 58,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 30,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 3
+    },
+    {
+      "species": "Floette",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 36,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 38,
+          "move": "Psychic"
+        },
+        {
+          "level": 40,
+          "move": "Synthesis"
+        },
+        {
+          "level": 42,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 46,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 44,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 58,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 30,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 4
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_moves": [
+        {
+          "level": 22,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 32,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 34,
+          "move": "Psychic"
+        },
+        {
+          "level": 36,
+          "move": "Synthesis"
+        },
+        {
+          "level": 38,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 42,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 40,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 54,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 26,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 1
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_moves": [
+        {
+          "level": 22,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 32,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 34,
+          "move": "Psychic"
+        },
+        {
+          "level": 36,
+          "move": "Synthesis"
+        },
+        {
+          "level": 38,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 42,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 40,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 54,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 26,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 2
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_moves": [
+        {
+          "level": 22,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 32,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 34,
+          "move": "Psychic"
+        },
+        {
+          "level": 36,
+          "move": "Synthesis"
+        },
+        {
+          "level": 38,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 42,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 40,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 54,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 26,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 3
+    },
+    {
+      "species": "Flab\u00e9b\u00e9",
+      "add_moves": [
+        {
+          "level": 22,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 32,
+          "move": "Giga Drain"
+        },
+        {
+          "level": 34,
+          "move": "Psychic"
+        },
+        {
+          "level": 36,
+          "move": "Synthesis"
+        },
+        {
+          "level": 38,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 42,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 40,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 54,
+          "move": "SolarBeam"
+        },
+        {
+          "level": 26,
+          "move": "Draining Kiss"
+        }
+      ],
+      "form": 4
     }
   ],
   "tm_additions": [
@@ -19932,34 +20915,34 @@
       ]
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_tms": [
         "Bullet Seed"
       ]
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_tms": [
         "Bullet Seed"
       ],
       "form": 1
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_tms": [
         "Bullet Seed"
       ],
       "form": 2
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_tms": [
         "Bullet Seed"
       ],
       "form": 3
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_tms": [
         "Bullet Seed"
       ],

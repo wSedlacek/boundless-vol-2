@@ -94,6 +94,10 @@ def verify_docs() -> list[str]:
             f'**{n_ext_tm}** extended TML1 TM96–TM125 compatibility upgrades (`{n_ext_grants}` grants',
             f'**{n_evos}** smoothed late evolutions',
             'aiFlags = 0x07',
+            '508 effective EVs',
+            '102/102',
+            'Ghetsis → Malamarite',
+            'Law 8n (Ecological & Biome Integrity)',
             '532',
         ],
         'docs/redux/README.md': [
@@ -114,6 +118,11 @@ def verify_docs() -> list[str]:
         '14 Redux NARCs',
         '14 NARCs:',
         'heightened AI flags',
+        '510 EVs',
+        '62/62',
+        'Shadow Triad → Malamarite',
+        'different AI flags',
+        'higher AI flags',
     ]
 
     for rel, tokens in expected_tokens.items():

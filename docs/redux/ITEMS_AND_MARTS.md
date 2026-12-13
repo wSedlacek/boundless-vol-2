@@ -54,6 +54,30 @@
 | **Yellow Shard** | — | Mart 2 (Split 3) | ₽200 |
 | **Green Shard** | — | Mart 2 (Split 3) | ₽200 |
 
+## 2b. Scarce Early Evolution Stone Opportunity Cost & Normal-Mode Replacement Budget
+
+Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, each earned Split 1–6 exploration stone creates a meaningful build decision across competing lines:
+
+| Earned Item (Splits 1–6) | First Earned Location | Competing Evolution Branches |
+|---|---|---|
+| **Metal Coat** | Split 1 — Virbank Complex | 2 lines: Onix→Steelix, Scyther→Scizor |
+| **Fire Stone** | Split 2 — Castelia Sewers | 5 lines: Capsakid→Scovillain, Eevee→Flareon, Growlithe→Arcanine, Pansear→Simisear, Vulpix→Ninetales |
+| **Sun Stone** | Split 3 — Route 16 | 5 lines: Cottonee→Whimsicott, Gloom→Bellossom, Helioptile→Heliolisk, Petilil→Lilligant, Sunkern→Sunflora |
+| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Charjabug→Vikavolt, Eelektrik→Eelektross, Eevee→Jolteon, Magneton→Magnezone, Nosepass→Probopass, Pikachu→Raichu, Tadbulb→Bellibolt |
+| **Leaf Stone** | Split 3 — Route 16 | 7 lines: Eevee→Leafeon, Exeggcute→Exeggutor, Gloom→Vileplume, Nuzleaf→Shiftry, Pansage→Simisage, Petilil→Lilligant, Weepinbell→Victreebel |
+| **Water Stone** | Split 4 — Driftveil City | 5 lines: Lombre→Ludicolo, Panpour→Simipour, Poliwhirl→Poliwrath, Shellder→Cloyster, Staryu→Starmie |
+| **Moon Stone** | Split 4 — Route 5 | 6 lines: Clefairy→Clefable, Jigglypuff→Wigglytuff, Munna→Musharna, Nidorina→Nidoqueen, Nidorino→Nidoking, Skitty→Delcatty |
+| **Shiny Stone** | Split 5 — Route 6 | 5 lines: Dartrix→Decidueye, Floette→Florges, Minccino→Cinccino, Roselia→Roserade, Togetic→Togekiss |
+| **Dusk Stone** | Split 5 — Route 7 | 6 lines: Dewott→Samurott, Doublade→Aegislash, Lampent→Chandelure, Misdreavus→Mismagius, Murkrow→Honchkrow, Quilava→Typhlosion |
+| **Razor Claw** | Split 6 — Route 13 | 1 lines: Sneasel→Weavile |
+| **Dawn Stone** | Split 6 — Route 14 | 3 lines: Kirlia→Gallade, Rufflet→Braviary, Snorunt→Froslass |
+| **Ice Stone** | Split 6 — Undella Town | 4 lines: Bergmite→Avalugg, Cetoddle→Cetitan, Crabrawler→Crabmnable, Eevee→Glaceon |
+
+### Normal-Mode Counter Replacement Resource Budget
+- **Before Roxie (Split 1, Cap Lv 18):** Wild counters spawn at **>=5% floor** (max ~20 wild encounters, 1–2 Poké Balls = **₽200–₽400**); Move Relearner Heart Scale in Mart 1 = **₽100**; early Mart 1 TM counterplay = **₽3,000–₽5,000**; **0 BP / 0 Shard grind**.
+- **Before Skyla (Split 5, Cap Lv 42):** Wild counters at **>=5%** (1–2 Great/Dusk Balls = **₽600–₽2,000**); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional; Slot 1/2 are both viable).
+- **Before Unova League (Split 8, Cap Lv 72–74):** Unlimited Evolution Stones & Items in **League Mart 5** (`₽2,100–₽3,000` each), `₽100` Heart Scales, `₽200` Shards, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
+
 ## 3. Overworld, Hidden & Johto Item Upgrades (131)
 
 | Kind | Location / Script | Replaced Item | New Redux Reward |

@@ -480,6 +480,7 @@ def patch_learnset_detailed(
     lut: BB2Lookup,
     n021: ndspy.narc.NARC | None = None,
     mon_types: tuple[int, int] | None = None,
+    remove_moves: list[str] | None = None,
 ) -> tuple[bytes, list[tuple[int, int]]]:
     """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order,
     <= 25 moves (104 B cap), & 0xFFFF terminator. Returns (patched_bytes, trimmed_pairs).
@@ -493,6 +494,10 @@ def patch_learnset_detailed(
         if mid > 0:
             if mid not in by_mid or lv < by_mid[mid]:
                 by_mid[mid] = lv
+
+    if remove_moves:
+        for mname in remove_moves:
+            by_mid.pop(lut.move_id(mname), None)
 
     added_mids: set[int] = set()
     for entry in add_moves:
@@ -561,9 +566,12 @@ def patch_learnset(
     lut: BB2Lookup,
     n021: ndspy.narc.NARC | None = None,
     mon_types: tuple[int, int] | None = None,
+    remove_moves: list[str] | None = None,
 ) -> bytes:
     """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order, <= 25 moves (104 B cap), & 0xFFFF terminator."""
-    out, _ = patch_learnset_detailed(raw, add_moves, lut, n021=n021, mon_types=mon_types)
+    out, _ = patch_learnset_detailed(
+        raw, add_moves, lut, n021=n021, mon_types=mon_types, remove_moves=remove_moves
+    )
     return out
 
 
