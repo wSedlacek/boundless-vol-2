@@ -19,26 +19,28 @@
         {
           "species": "Riolu",
           "tier": 1,
-          "source": "Floccesy Ranch (enc_45)",
+          "source": "Floccesy Ranch (Inner) (enc_45)",
           "moves": [
             "Counter",
             "Quick Attack",
             "Force Palm"
           ],
           "tm": "TM83",
-          "role": "Fighting STAB breaks Normal cores & Counter punishes +1 Take Down"
+          "role": "Fighting STAB breaks Normal cores & Counter punishes +1 Take Down",
+          "source_enc_id": 45
         },
         {
           "species": "Machop",
           "tier": 1,
-          "source": "Floccesy Ranch (enc_45)",
+          "source": "Floccesy Ranch (Inner) (enc_45)",
           "moves": [
             "Low Kick",
             "Mach Punch",
             "Karate Chop"
           ],
           "ability": "Guts",
-          "role": "Bulky early Fighting STAB that shrugs off early Normal hits"
+          "role": "Bulky early Fighting STAB that shrugs off early Normal hits",
+          "source_enc_id": 45
         },
         {
           "species": "Rookidee",
@@ -50,19 +52,21 @@
             "Leer"
           ],
           "tm": "TM17",
-          "role": "Fast defensive flyer with Protect/stat control to disrupt Work Up"
+          "role": "Fast defensive flyer with Protect/stat control to disrupt Work Up",
+          "source_enc_id": 129
         },
         {
           "species": "Mareep",
           "tier": 1,
-          "source": "Floccesy Ranch (enc_45)",
+          "source": "Floccesy Ranch (Inner) (enc_45)",
           "moves": [
             "Thunder Wave",
             "Growl",
             "ThunderShock"
           ],
           "ability": "Electric Surge",
-          "role": "Electric Surge + Thunder Wave speed control & Growl neutralizes Work Up"
+          "role": "Electric Surge + Thunder Wave speed control & Growl neutralizes Work Up",
+          "source_enc_id": 45
         }
       ]
     },
@@ -84,19 +88,20 @@
         {
           "species": "Magnemite",
           "tier": 1,
-          "source": "Virbank Complex (enc_46/47)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Shock Wave",
             "Spark",
             "Thunder Wave"
           ],
           "ability": "Analytic",
-          "role": "Steel-type is completely immune to Poison & Toxic Spikes"
+          "role": "Steel-type is completely immune to Poison & Toxic Spikes",
+          "source_enc_id": 46
         },
         {
           "species": "Koffing",
           "tier": 1,
-          "source": "Virbank Complex (enc_46/47)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Clear Smog",
             "Sludge",
@@ -104,24 +109,26 @@
           ],
           "ability": "Neutralizing Gas",
           "tm": "TM12",
-          "role": "Neutralizing Gas Koffing is grounded to absorb Toxic Spikes; Clear Smog / Taunt halts setup"
+          "role": "Neutralizing Gas Koffing is grounded to absorb Toxic Spikes; Clear Smog / Taunt halts setup",
+          "source_enc_id": 46
         },
         {
           "species": "Growlithe",
           "tier": 1,
-          "source": "Virbank Complex (enc_46)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Flame Wheel",
             "Bite",
             "Helping Hand"
           ],
           "ability": "Intimidate",
-          "role": "Intimidate weakens Whirlipede/Sneasel & Fire STAB melts Whirlipede"
+          "role": "Intimidate weakens Whirlipede/Sneasel & Fire STAB melts Whirlipede",
+          "source_enc_id": 46
         },
         {
           "species": "Timburr",
           "tier": 1,
-          "source": "Virbank Complex (enc_46/47)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Low Kick",
             "Rock Throw",
@@ -129,7 +136,8 @@
           ],
           "ability": "Guts",
           "tm": "TM12",
-          "role": "Guts weaponizes Roxie's poison into a +50% Attack sweep"
+          "role": "Guts weaponizes Roxie's poison into a +50% Attack sweep",
+          "source_enc_id": 46
         }
       ]
     },
@@ -152,43 +160,46 @@
         {
           "species": "Fletchinder",
           "tier": 1,
-          "source": "Route 19 / Castelia Park (enc_128/1)",
+          "source": "Route 19 (enc_128, catch Fletchling)",
           "moves": [
             "Flame Charge",
             "Peck",
             "Quick Attack"
           ],
           "tm": "TM17",
-          "role": "Fire/Flying is immune to Sticky Web & 4x resists Bug/Grass"
+          "role": "Fire/Flying is immune to Sticky Web & 4x resists Bug/Grass",
+          "source_enc_id": 128
         },
         {
           "species": "Growlithe",
           "tier": 1,
-          "source": "Virbank Complex / Castelia Park (enc_46/1)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Flame Wheel",
             "Fire Fang",
             "Reversal"
           ],
           "ability": "Intimidate",
-          "role": "Intimidate + Fire STAB cleanly destroys Leavanny & Dwebble"
+          "role": "Intimidate + Fire STAB cleanly destroys Leavanny & Dwebble",
+          "source_enc_id": 46
         },
         {
           "species": "Golbat",
           "tier": 1,
-          "source": "Castelia Sewers (enc_37-41)",
+          "source": "Castelia Sewers 1 (enc_37, catch Zubat)",
           "moves": [
             "Wing Attack",
             "Confuse Ray",
             "Bite"
           ],
           "tm": "TM12",
-          "role": "Poison/Flying 4x resists Bug & Grass, immune to Sticky Web, fast Taunt"
+          "role": "Poison/Flying 4x resists Bug & Grass, immune to Sticky Web, fast Taunt",
+          "source_enc_id": 37
         },
         {
           "species": "Boldore",
           "tier": 1,
-          "source": "Relic Passage (enc_81)",
+          "source": "Relic Passage (Castelia Side) (enc_81)",
           "moves": [
             "Rock Blast",
             "Smack Down",
@@ -196,7 +207,8 @@
           ],
           "ability": "Sturdy",
           "tm": "TM39",
-          "role": "Physical Rock wall that OHKOs Vivillon/Ribombee/Beedrill with Rock Tomb"
+          "role": "Physical Rock wall that OHKOs Vivillon/Ribombee/Beedrill with Rock Tomb",
+          "source_enc_id": 81
         }
       ]
     },
@@ -219,7 +231,7 @@
         {
           "species": "Krokorok",
           "tier": 1,
-          "source": "Route 4 / Desert Resort (enc_104/10)",
+          "source": "Desert Resort (Inner) (enc_11, catch Sandile)",
           "moves": [
             "Bulldoze",
             "Crunch",
@@ -227,12 +239,13 @@
           ],
           "ability": "Intimidate",
           "tm": "TM78",
-          "role": "Ground immunity hard-stops Volt Switch chains + Intimidate checks Zebstrika"
+          "role": "Ground immunity hard-stops Volt Switch chains + Intimidate checks Zebstrika",
+          "source_enc_id": 11
         },
         {
           "species": "Vibrava",
           "tier": 1,
-          "source": "Desert Resort (enc_10/11)",
+          "source": "Relic Castle (1F) (enc_12, catch Trapinch)",
           "moves": [
             "Earth Power",
             "Rock Slide",
@@ -240,31 +253,34 @@
           ],
           "ability": "Levitate",
           "tm": "TM78",
-          "role": "Ground/Dragon resists Fire & Electric, stops Volt Switch cold"
+          "role": "Ground/Dragon resists Fire & Electric, stops Volt Switch cold",
+          "source_enc_id": 12
         },
         {
           "species": "Gligar",
           "tier": 1,
-          "source": "Desert Resort (enc_10/11)",
+          "source": "Desert Resort (Outer) (enc_10)",
           "moves": [
             "Acrobatics",
             "Knock Off",
             "U-turn"
           ],
           "tm": "TM78",
-          "role": "Bulky Ground/Flying blocks Volt Switch and beats Emolga/Pincurchin"
+          "role": "Bulky Ground/Flying blocks Volt Switch and beats Emolga/Pincurchin",
+          "source_enc_id": 10
         },
         {
           "species": "Lilligant",
           "tier": 2,
-          "source": "Lostlorn Forest (enc_126)",
+          "source": "Route 16 (Main) (enc_125, catch Petilil)",
           "moves": [
             "Giga Drain",
             "Quiver Dance",
             "Sleep Powder"
           ],
           "tm": "TM17",
-          "role": "Electric resistance + Protect/Quiver Dance breaks Electric Terrain momentum"
+          "role": "Electric resistance + Protect/Quiver Dance breaks Electric Terrain momentum",
+          "source_enc_id": 125
         }
       ]
     },
@@ -288,7 +304,7 @@
         {
           "species": "Azumarill",
           "tier": 1,
-          "source": "Floccesy Ranch (enc_45)",
+          "source": "Floccesy Ranch (Inner) (enc_45, catch Azurill)",
           "moves": [
             "Aqua Jet",
             "Aqua Tail",
@@ -296,24 +312,26 @@
           ],
           "ability": "Huge Power",
           "tm": "TM17",
-          "role": "Huge Power Aqua Jet bypasses Sand Rush Excadrill speed & level-up Rain Dance breaks Sand"
+          "role": "Huge Power Aqua Jet bypasses Sand Rush Excadrill speed & level-up Rain Dance breaks Sand",
+          "source_enc_id": 45
         },
         {
           "species": "Ferroseed",
           "tier": 1,
-          "source": "Route 5 / Chargestone approach",
+          "source": "Route 5 (Main) (enc_106)",
           "moves": [
             "Iron Defense",
             "Gyro Ball",
             "Leech Seed"
           ],
           "ability": "Iron Barbs",
-          "role": "Physical tank punishing Sand Rush contact moves"
+          "role": "Physical tank punishing Sand Rush contact moves",
+          "source_enc_id": 106
         },
         {
           "species": "Roselia",
           "tier": 1,
-          "source": "Lostlorn Forest (enc_126)",
+          "source": "Pledge Grove (Early Forest) (enc_135, catch Budew)",
           "moves": [
             "Giga Drain",
             "Toxic Spikes",
@@ -321,12 +339,13 @@
           ],
           "ability": "Natural Cure",
           "tm": "TM100",
-          "role": "Grass STAB destroys Hippowdon/Seismitoad/Mudsdale"
+          "role": "Grass STAB destroys Hippowdon/Seismitoad/Mudsdale",
+          "source_enc_id": 135
         },
         {
           "species": "Palpitoad",
           "tier": 1,
-          "source": "Lostlorn Forest / Relic Passage (enc_126/82 Tympole)",
+          "source": "Lostlorn Forest (enc_126, catch Tympole)",
           "moves": [
             "Muddy Water",
             "Bulldoze",
@@ -334,7 +353,8 @@
           ],
           "ability": "Water Absorb",
           "tm": "TM78",
-          "role": "Water/Ground resists Rock/Steel and overwrites Sand with level-up Rain Dance"
+          "role": "Water/Ground resists Rock/Steel and overwrites Sand with level-up Rain Dance",
+          "source_enc_id": 126
         }
       ]
     },
@@ -359,7 +379,7 @@
         {
           "species": "Magnezone",
           "tier": 1,
-          "source": "Virbank Complex / Chargestone Cave (enc_46/20)",
+          "source": "Virbank Complex (Outer) (enc_46, catch Magnemite)",
           "moves": [
             "Discharge",
             "Flash Cannon",
@@ -367,12 +387,13 @@
           ],
           "ability": "Analytic",
           "tm": "TM72",
-          "role": "4x resists Flying STAB & Volt Switches cleanly around Tailwind"
+          "role": "4x resists Flying STAB & Volt Switches cleanly around Tailwind",
+          "source_enc_id": 46
         },
         {
           "species": "Galvantula",
           "tier": 1,
-          "source": "Chargestone Cave (enc_20)",
+          "source": "Chargestone Cave (1F) (enc_20, catch Joltik)",
           "moves": [
             "Thunder",
             "Bug Buzz",
@@ -380,12 +401,13 @@
           ],
           "ability": "Compoundeyes",
           "tm": "TM72",
-          "role": "Fast Electric STAB threatens Skyla's entire Flying core"
+          "role": "Fast Electric STAB threatens Skyla's entire Flying core",
+          "source_enc_id": 20
         },
         {
           "species": "Ferrothorn",
           "tier": 1,
-          "source": "Chargestone Cave (enc_20)",
+          "source": "Route 5 (Main) (enc_106, catch Ferroseed)",
           "moves": [
             "Gyro Ball",
             "Power Whip",
@@ -393,12 +415,13 @@
           ],
           "ability": "Iron Barbs",
           "tm": "TM17",
-          "role": "Walls physical Flying attackers & stalls out Tailwind turns with Protect"
+          "role": "Walls physical Flying attackers & stalls out Tailwind turns with Protect",
+          "source_enc_id": 106
         },
         {
           "species": "Gigalith",
           "tier": 1,
-          "source": "Relic Passage (enc_81/82)",
+          "source": "Relic Passage (Castelia Side) (enc_81, catch Boldore)",
           "moves": [
             "Rock Slide",
             "Stealth Rock",
@@ -406,7 +429,8 @@
           ],
           "ability": "Sturdy",
           "tm": "TM80",
-          "role": "Stealth Rock punishes Skyla's pivots & Rock Slide cleans Flying threats"
+          "role": "Stealth Rock punishes Skyla's pivots & Rock Slide cleans Flying threats",
+          "source_enc_id": 81
         }
       ]
     },
@@ -431,7 +455,7 @@
         {
           "species": "Clefable",
           "tier": 1,
-          "source": "Route 14 / Castelia Park Fairy lines",
+          "source": "Route 13 (enc_121, catch Clefairy)",
           "moves": [
             "Moonblast",
             "Encore",
@@ -439,43 +463,47 @@
           ],
           "ability": "Magic Guard",
           "tm": "TM17",
-          "role": "Fairy immunity stops Outrage/Dragon Claw cold"
+          "role": "Fairy immunity stops Outrage/Dragon Claw cold",
+          "source_enc_id": 121
         },
         {
           "species": "Weavile",
           "tier": 1,
-          "source": "Route 14 / Route 22 (enc_122/130)",
+          "source": "Route 11 (enc_119, catch Sneasel)",
           "moves": [
             "Ice Shard",
             "Icicle Crash",
             "Night Slash"
           ],
           "tm": "TM75",
-          "role": "Priority Ice Shard stops +1 Dragon Dance Haxorus & Flygon"
+          "role": "Priority Ice Shard stops +1 Dragon Dance Haxorus & Flygon",
+          "source_enc_id": 119
         },
         {
           "species": "Skarmory",
           "tier": 1,
-          "source": "Reversal Mountain / Route 11",
+          "source": "Reversal Mountain (Tunnel 55) (enc_55)",
           "moves": [
             "Roost",
             "Steel Wing",
             "Spikes"
           ],
           "tm": "TM05",
-          "role": "Physical Steel wall + Roar phazes Dragon Dance boosts"
+          "role": "Physical Steel wall + Roar phazes Dragon Dance boosts",
+          "source_enc_id": 55
         },
         {
           "species": "Jellicent",
           "tier": 1,
-          "source": "Undella Bay / Virbank Surf",
+          "source": "Virbank Complex (Outer) (enc_46, catch Frillish)",
           "moves": [
             "Will-O-Wisp",
             "Hex",
             "Recover"
           ],
           "tm": "TM61",
-          "role": "Will-O-Wisp halves Haxorus/Druddigon Attack & boosted Hex punishes burned Dragons"
+          "role": "Will-O-Wisp halves Haxorus/Druddigon Attack & boosted Hex punishes burned Dragons",
+          "source_enc_id": 46
         }
       ]
     },
@@ -499,31 +527,33 @@
         {
           "species": "Gastrodon",
           "tier": 1,
-          "source": "Seaside Cave / Castelia Sewers Surf (enc_93/37)",
+          "source": "Castelia Sewers 1 (enc_37, catch Shellos)",
           "moves": [
             "Earth Power",
             "Recover",
             "Toxic"
           ],
           "ability": "Storm Drain",
-          "role": "Storm Drain completely walls Water STAB & gains +1 Sp.Atk"
+          "role": "Storm Drain completely walls Water STAB & gains +1 Sp.Atk",
+          "source_enc_id": 37
         },
         {
           "species": "Amoonguss",
           "tier": 1,
-          "source": "Route 6 / Route 22 (enc_107/130)",
+          "source": "Lostlorn Forest (enc_126, catch Foongus)",
           "moves": [
             "Giga Drain",
             "Spore",
             "Sludge Bomb"
           ],
           "ability": "Regenerator",
-          "role": "Resists Water/Electric/Fighting & puts Swift Swim sweepers to sleep"
+          "role": "Resists Water/Electric/Fighting & puts Swift Swim sweepers to sleep",
+          "source_enc_id": 126
         },
         {
           "species": "Torkoal",
           "tier": 1,
-          "source": "Reversal Mountain (enc_49)",
+          "source": "Reversal Mountain (Tunnel 55) (enc_55)",
           "moves": [
             "Lava Plume",
             "Earth Power",
@@ -531,12 +561,13 @@
           ],
           "ability": "Drought",
           "tm": "TM17",
-          "role": "Drought overwrites Drizzle immediately, cutting Swift Swim speed in half"
+          "role": "Drought overwrites Drizzle immediately, cutting Swift Swim speed in half",
+          "source_enc_id": 55
         },
         {
           "species": "Eelektross",
           "tier": 1,
-          "source": "Seaside Cave / Chargestone Cave (enc_93/20)",
+          "source": "Chargestone Cave (1F) (enc_20, catch Tynamo)",
           "moves": [
             "Thunderbolt",
             "Giga Drain",
@@ -544,7 +575,8 @@
           ],
           "ability": "Levitate",
           "tm": "TM72",
-          "role": "Zero weaknesses + Electric/Grass coverage melts Marlon's Rain core"
+          "role": "Zero weaknesses + Electric/Grass coverage melts Marlon's Rain core",
+          "source_enc_id": 20
         }
       ]
     },
@@ -564,37 +596,40 @@
         {
           "species": "Excadrill",
           "tier": 1,
-          "source": "Relic Passage (enc_81/82)",
+          "source": "Relic Passage (Castelia Side) (enc_81, catch Drilbur)",
           "moves": [
             "Earthquake",
             "Rock Slide",
             "Swords Dance"
           ],
           "ability": "Mold Breaker",
-          "role": "Mold Breaker Earthquake bypasses Rotom/Vikavolt Levitate & Magnezone Sturdy"
+          "role": "Mold Breaker Earthquake bypasses Rotom/Vikavolt Levitate & Magnezone Sturdy",
+          "source_enc_id": 81
         },
         {
           "species": "Volcarona",
           "tier": 1,
-          "source": "Relic Castle / Larvesta evo Lv44",
+          "source": "Relic Castle (1F) (enc_12, catch Larvesta)",
           "moves": [
             "Fiery Dance",
             "Quiver Dance",
             "Bug Buzz"
           ],
-          "role": "Fire STAB sweeps Steel/Electric squad once hazards are controlled"
+          "role": "Fire STAB sweeps Steel/Electric squad once hazards are controlled",
+          "source_enc_id": 12
         },
         {
           "species": "Chandelure",
           "tier": 1,
-          "source": "Celestial Tower (Litwick evo Lv34)",
+          "source": "Celestial Tower (2F) (enc_112, catch Litwick)",
           "moves": [
             "Flamethrower",
             "Shadow Ball",
             "Will-O-Wisp"
           ],
           "tm": "TM61",
-          "role": "Special Fire/Ghost wallbreaker shreds Metagross/Beheeyem/Klinklang"
+          "role": "Special Fire/Ghost wallbreaker shreds Metagross/Beheeyem/Klinklang",
+          "source_enc_id": 112
         }
       ]
     },
@@ -615,7 +650,7 @@
         {
           "species": "Mienshao",
           "tier": 1,
-          "source": "Route 14 / Route 22 (enc_122/130)",
+          "source": "Route 16 (Main) (enc_125, catch Mienfoo)",
           "moves": [
             "Hi Jump Kick",
             "U-turn",
@@ -623,23 +658,25 @@
           ],
           "ability": "Regenerator",
           "tm": "TM89",
-          "role": "Outspeeds and OHKOs Hydreigon while pivoting safely around Cofagrigus"
+          "role": "Outspeeds and OHKOs Hydreigon while pivoting safely around Cofagrigus",
+          "source_enc_id": 125
         },
         {
           "species": "Gardevoir",
           "tier": 1,
-          "source": "Route 14 / Castelia Fairy pool",
+          "source": "Pledge Grove (Early Forest) (enc_135, catch Ralts)",
           "moves": [
             "Moonblast",
             "Psychic",
             "Calm Mind"
           ],
-          "role": "Fairy/Psychic breaks Hydreigon, Toxicroak, and Malamar cleanly"
+          "role": "Fairy/Psychic breaks Hydreigon, Toxicroak, and Malamar cleanly",
+          "source_enc_id": 135
         },
         {
           "species": "Bisharp",
           "tier": 1,
-          "source": "Route 22 (enc_130)",
+          "source": "Route 11 (enc_119, catch Pawniard)",
           "moves": [
             "Sucker Punch",
             "Iron Head",
@@ -647,63 +684,264 @@
           ],
           "ability": "Defiant",
           "tm": "TM75",
-          "role": "Defiant punishes stat drops & Sucker Punch checks Cofagrigus/Hydreigon"
+          "role": "Defiant punishes stat drops & Sucker Punch checks Cofagrigus/Hydreigon",
+          "source_enc_id": 119
         }
       ]
     },
     {
-      "name": "Unova Elite Four & Champion Iris",
-      "region": "Unova",
+      "name": "Elite Four Shauntal (Unova League)",
       "split": 8,
-      "cap": 74,
-      "trainer_ids": {
-        "Normal": 341,
-        "Challenge": 776
-      },
-      "gimmick": "4 Archetype Masters (Hex Ghost, Dark Priority, Fighting Wallbreakers, Psychic Terrain) into Champion Iris's Dragon/Mega Climax",
+      "cap": 72,
       "foreshadowing_trainers": [
         38,
-        40,
-        39,
-        41
+        772
       ],
+      "lesson": "Break Ghost wallbreakers & spinblockers using fast Dark/Steel pursuit pressure and priority.",
       "intended_solutions": [
         {
           "species": "Weavile",
           "tier": 1,
-          "source": "Route 14 / Route 22 (enc_122/130)",
+          "tm": "TM75",
           "moves": [
             "Icicle Crash",
             "Night Slash",
             "Ice Shard"
           ],
-          "tm": "TM75",
-          "role": "Threatens Shauntal, Caitlin, and Iris's Dragon core simultaneously"
+          "source_enc_id": 119,
+          "source": "Route 11 (enc_119, catch Sneasel)"
         },
         {
           "species": "Kingambit",
           "tier": 1,
-          "source": "Route 22 Pawniard -> Bisharp 38 -> Kingambit 56",
+          "tm": "TM75",
           "moves": [
             "Iron Head",
             "Sucker Punch",
             "Swords Dance"
           ],
+          "source_enc_id": 119,
+          "source": "Route 11 (enc_119, catch Pawniard)"
+        },
+        {
+          "species": "Krookodile",
+          "tier": 1,
+          "ability": "Intimidate",
+          "moves": [
+            "Crunch",
+            "Earthquake",
+            "Rock Slide"
+          ],
+          "source_enc_id": 11,
+          "source": "Desert Resort (Inner) (enc_11, catch Sandile)"
+        }
+      ]
+    },
+    {
+      "name": "Elite Four Grimsley (Unova League)",
+      "split": 8,
+      "cap": 72,
+      "foreshadowing_trainers": [
+        40,
+        773
+      ],
+      "lesson": "Punish Dark pivots & Sucker Punch mindgames with Fighting/Fairy priority and Regenerator pivots.",
+      "intended_solutions": [
+        {
+          "species": "Mienshao",
+          "tier": 1,
+          "ability": "Regenerator",
+          "tm": "TM89",
+          "moves": [
+            "Hi Jump Kick",
+            "U-turn",
+            "Fake Out"
+          ],
+          "source_enc_id": 125,
+          "source": "Route 16 (Main) (enc_125, catch Mienfoo)"
+        },
+        {
+          "species": "Lucario",
+          "tier": 1,
           "tm": "TM75",
-          "role": "Steel/Dark walls Ghost/Psychic/Dragon & sweeps late-game"
+          "moves": [
+            "Close Combat",
+            "ExtremeSpeed",
+            "Aura Sphere"
+          ],
+          "source_enc_id": 45,
+          "source": "Floccesy Ranch (Inner) (enc_45, catch Riolu)"
         },
         {
           "species": "Togekiss",
           "tier": 2,
-          "source": "Route 14 (enc_122 Togetic)",
+          "ability": "Serene Grace",
+          "tm": "TM73",
           "moves": [
             "Moonblast",
             "Air Slash",
             "Roost"
           ],
+          "source_enc_id": 122,
+          "source": "Route 14 (enc_122, catch Togetic)"
+        }
+      ]
+    },
+    {
+      "name": "Elite Four Marshal (Unova League)",
+      "split": 8,
+      "cap": 72,
+      "foreshadowing_trainers": [
+        39,
+        774
+      ],
+      "lesson": "Check Guts/Sturdy Fighting wallbreakers with Fairy/Psychic/Ghost immunities and burn/recovery.",
+      "intended_solutions": [
+        {
+          "species": "Gardevoir",
+          "tier": 1,
+          "moves": [
+            "Moonblast",
+            "Psychic",
+            "Calm Mind"
+          ],
+          "source_enc_id": 135,
+          "source": "Pledge Grove (Early Forest) (enc_135, catch Ralts)"
+        },
+        {
+          "species": "Togekiss",
+          "tier": 2,
           "ability": "Serene Grace",
           "tm": "TM73",
-          "role": "Fairy/Flying answers Grimsley, Marshal, and Iris's Dragons"
+          "moves": [
+            "Moonblast",
+            "Air Slash",
+            "Roost"
+          ],
+          "source_enc_id": 122,
+          "source": "Route 14 (enc_122, catch Togetic)"
+        },
+        {
+          "species": "Chandelure",
+          "tier": 1,
+          "tm": "TM61",
+          "moves": [
+            "Flamethrower",
+            "Shadow Ball",
+            "Will-O-Wisp"
+          ],
+          "source_enc_id": 112,
+          "source": "Celestial Tower (2F) (enc_112, catch Litwick)"
+        }
+      ]
+    },
+    {
+      "name": "Elite Four Caitlin (Unova League)",
+      "split": 8,
+      "cap": 72,
+      "foreshadowing_trainers": [
+        41,
+        775
+      ],
+      "lesson": "Overwhelm Magic Guard / Psychic Terrain setup cores with Dark/Bug/Ghost pressure.",
+      "intended_solutions": [
+        {
+          "species": "Kingambit",
+          "tier": 1,
+          "tm": "TM75",
+          "moves": [
+            "Iron Head",
+            "Sucker Punch",
+            "Swords Dance"
+          ],
+          "source_enc_id": 119,
+          "source": "Route 11 (enc_119, catch Pawniard)"
+        },
+        {
+          "species": "Weavile",
+          "tier": 1,
+          "tm": "TM75",
+          "moves": [
+            "Icicle Crash",
+            "Night Slash",
+            "Ice Shard"
+          ],
+          "source_enc_id": 119,
+          "source": "Route 11 (enc_119, catch Sneasel)"
+        },
+        {
+          "species": "Volcarona",
+          "tier": 1,
+          "moves": [
+            "Fiery Dance",
+            "Quiver Dance",
+            "Bug Buzz"
+          ],
+          "source_enc_id": 12,
+          "source": "Relic Castle (1F) (enc_12, catch Larvesta)"
+        }
+      ]
+    },
+    {
+      "name": "Champion Iris (Unova League)",
+      "split": 8,
+      "cap": 74,
+      "foreshadowing_trainers": [
+        341,
+        776
+      ],
+      "lesson": "Disrupt Dragon Dance + Multiscale/Mold Breaker sweeps with Fairy immunities, Ice priority, and Steel walls.",
+      "intended_solutions": [
+        {
+          "species": "Weavile",
+          "tier": 1,
+          "tm": "TM75",
+          "moves": [
+            "Icicle Crash",
+            "Night Slash",
+            "Ice Shard"
+          ],
+          "source_enc_id": 119,
+          "source": "Route 11 (enc_119, catch Sneasel)"
+        },
+        {
+          "species": "Clefable",
+          "tier": 1,
+          "ability": "Magic Guard",
+          "tm": "TM17",
+          "moves": [
+            "Moonblast",
+            "Encore",
+            "Moonlight"
+          ],
+          "source_enc_id": 121,
+          "source": "Route 13 (enc_121, catch Clefairy)"
+        },
+        {
+          "species": "Togekiss",
+          "tier": 2,
+          "ability": "Serene Grace",
+          "tm": "TM73",
+          "moves": [
+            "Moonblast",
+            "Air Slash",
+            "Roost"
+          ],
+          "source_enc_id": 122,
+          "source": "Route 14 (enc_122, catch Togetic)"
+        },
+        {
+          "species": "Ferrothorn",
+          "tier": 1,
+          "ability": "Iron Barbs",
+          "tm": "TM17",
+          "moves": [
+            "Gyro Ball",
+            "Power Whip",
+            "Leech Seed"
+          ],
+          "source_enc_id": 106,
+          "source": "Route 5 (Main) (enc_106, catch Ferroseed)"
         }
       ]
     },
@@ -729,35 +967,38 @@
         {
           "species": "Magnezone",
           "tier": 1,
-          "source": "Unova Story",
+          "source": "Virbank Complex (Outer) (enc_46, catch Magnemite)",
           "moves": [
             "Thunderbolt",
             "Flash Cannon",
             "Volt Switch"
           ],
-          "role": "Checks Falkner, Jasmine, Pryce, and Clair pivots"
+          "role": "Checks Falkner, Jasmine, Pryce, and Clair pivots",
+          "source_enc_id": 46
         },
         {
           "species": "Garchomp",
           "tier": 1,
-          "source": "Unova Postgame / Victory Road",
+          "source": "Victory Road (Sector 1) (enc_31, catch Gabite)",
           "moves": [
             "Earthquake",
             "Dragon Claw",
             "Swords Dance"
           ],
-          "role": "Breaks Jasmine, Bugsy, and Whitney cores"
+          "role": "Breaks Jasmine, Bugsy, and Whitney cores",
+          "source_enc_id": 31
         },
         {
           "species": "Clefable",
           "tier": 1,
-          "source": "Unova Story",
+          "source": "Route 13 (enc_121, catch Clefairy)",
           "moves": [
             "Moonblast",
             "Flamethrower",
             "Protect"
           ],
-          "role": "Anchors against Chuck, Clair, and Lance"
+          "role": "Anchors against Chuck, Clair, and Lance",
+          "source_enc_id": 121
         }
       ]
     },
@@ -781,36 +1022,39 @@
         {
           "species": "Tyranitar",
           "tier": 1,
-          "source": "Unova Postgame / Route 15",
+          "source": "Rock Peak Chamber (enc_90)",
           "moves": [
             "Stone Edge",
             "Crunch",
             "Earthquake"
           ],
           "ability": "Sand Stream",
-          "role": "Disrupts Red's weather & threatens Charizard/Pikachu/Mewtwo"
+          "role": "Disrupts Red's weather & threatens Charizard/Pikachu/Mewtwo",
+          "source_enc_id": 90
         },
         {
           "species": "Ferrothorn",
           "tier": 1,
-          "source": "Chargestone Cave",
+          "source": "Route 5 (Main) (enc_106, catch Ferroseed)",
           "moves": [
             "Power Whip",
             "Gyro Ball",
             "Leech Seed"
           ],
-          "role": "Checks Blastoise, Pikachu, and Snorlax"
+          "role": "Checks Blastoise, Pikachu, and Snorlax",
+          "source_enc_id": 106
         },
         {
           "species": "Dragapult",
           "tier": 1,
-          "source": "Dreepy smoothed evo (36/54)",
+          "source": "Mt. Silver 3F (enc_140)",
           "moves": [
             "Dragon Darts",
             "Shadow Ball",
             "U-turn"
           ],
-          "role": "Outspeeds Mewtwo & pivots through Red's Mega/Legend core"
+          "role": "Outspeeds Mewtwo & pivots through Red's Mega/Legend core",
+          "source_enc_id": 140
         }
       ]
     }

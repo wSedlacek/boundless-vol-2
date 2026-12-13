@@ -1,8 +1,14 @@
-# Boundless Black 2 Redux — Milestones, Boss Rosters & Gym Briefings
+# Boundless Black 2 Redux — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings
 
-> Auto-generated from `trainers_unova.json` (112), `trainers_johto.json` (22), `trainers_routes.json` (1004 route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), and `dialogue_hints.json` (16 Law 2 Gym Guide briefings).
+> Auto-generated from `trainers_unova.json` (112), `trainers_johto.json` (22), `trainers_routes.json` (1004 route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` (17 granular Law 2 counterplay milestones), and `dialogue_hints.json` (16 Law 2 Gym Guide briefings).
 
-## 1. Law 2 Gym Guide Tactical Briefings (`a/0/0/3`)
+## 1. Difficulty Mode Scaling (Easy / Normal / Challenge)
+
+- **Easy Mode:** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, B2W2 dynamic `-1..-5` enemy level scaling, and Normal boss rosters (`0` EVs, selective held items).
+- **Normal Mode:** **Edge EXP Level Caps ON**, Shift/Set choice, brisk Law 11 route pacing (`2.63` avg mons, `14.5%` items, `0` 6-mon route teams), and focused Normal boss progression (`3→4→4→5→5→5→5→6` Gyms, `5`-mon E4 R1, `0` EVs, selective tactical items).
+- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), B2W2 `+1..+5` route scaling + heightened AI flags, and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and **55/55 synced Nature/IV/EV overrides (`a/0/9/2[1272..1326]`)**.
+
+## 2. Law 2 Gym Guide Tactical Briefings (`a/0/0/3`)
 
 - **Aspertia City Gym (Cheren):** *"Watch out for Cheren's Work Up strategy and his ace Lillipup! / Fighting moves, Intimidate, or status will shut down his setup fast! / Tip: Every wild Pokémon in Redux has at least a 5% encounter rate!"*
 - **Virbank City Gym (Roxie):** *"The Trainers here all use Poison-type Pokémon and Toxic Spikes! / Watch out for Speed Boost Whirlipede and Poison/Fire Koffing on Challenge! / Ground, Psychic, or Poison absorbers and Pecha Berries will carry you far!"*
@@ -20,7 +26,29 @@
 - **Olivine City Gym (Jasmine):** *"Jasmine leads pure-Steel Aggron, Mega Steelix, Tinkaton, and Gholdengo! / Fire, Fighting, and Ground coverage will crack her iron defense!"*
 - **Blackthorn City Gym (Clair):** *"Yo! Champ in the making! / Clair commands mythical Dragons, including swift Kingdra and heavy sweepers with sharp coverage! / Ice, Fairy, and Dragon moves--plus speed control--will claim her Badge!"*
 
-## 2. Unova Milestone & Key Trainers (112 Trainers)
+## 3. Law 2 Verified Counterplay Curriculum (17 Milestones)
+
+| Milestone | Split / Cap | Verified Tier 1–2 Counterplay Lines (Real Encounter Source + Moves) |
+|---|---|---|
+| **Cheren (Aspertia Gym)** | Split 0 / Lv 15 | **Riolu** (Floccesy Ranch (Inner) (enc_45): Counter, Quick Attack, Force Palm); **Machop** (Floccesy Ranch (Inner) (enc_45): Low Kick, Mach Punch, Karate Chop); **Rookidee** (Route 20 (enc_129): Hone Claws, Peck, Leer); **Mareep** (Floccesy Ranch (Inner) (enc_45): Thunder Wave, Growl, ThunderShock) |
+| **Roxie (Virbank Gym)** | Split 1 / Lv 21 | **Magnemite** (Virbank Complex (Outer) (enc_46): Shock Wave, Spark, Thunder Wave); **Koffing** (Virbank Complex (Outer) (enc_46): Clear Smog, Sludge, Incinerate); **Growlithe** (Virbank Complex (Outer) (enc_46): Flame Wheel, Bite, Helping Hand); **Timburr** (Virbank Complex (Outer) (enc_46): Low Kick, Rock Throw, Focus Energy) |
+| **Burgh (Castelia Gym)** | Split 2 / Lv 28 | **Fletchinder** (Route 19 (enc_128, catch Fletchling): Flame Charge, Peck, Quick Attack); **Growlithe** (Virbank Complex (Outer) (enc_46): Flame Wheel, Fire Fang, Reversal); **Golbat** (Castelia Sewers 1 (enc_37, catch Zubat): Wing Attack, Confuse Ray, Bite); **Boldore** (Relic Passage (Castelia Side) (enc_81): Rock Blast, Smack Down, Iron Defense) |
+| **Elesa (Nimbasa Gym)** | Split 3 / Lv 34 | **Krokorok** (Desert Resort (Inner) (enc_11, catch Sandile): Bulldoze, Crunch, Sand Tomb); **Vibrava** (Relic Castle (1F) (enc_12, catch Trapinch): Earth Power, Rock Slide, Bulldoze); **Gligar** (Desert Resort (Outer) (enc_10): Acrobatics, Knock Off, U-turn); **Lilligant** (Route 16 (Main) (enc_125, catch Petilil): Giga Drain, Quiver Dance, Sleep Powder) |
+| **Clay (Driftveil Gym)** | Split 4 / Lv 38 | **Azumarill** (Floccesy Ranch (Inner) (enc_45, catch Azurill): Aqua Jet, Aqua Tail, Rain Dance); **Ferroseed** (Route 5 (Main) (enc_106): Iron Defense, Gyro Ball, Leech Seed); **Roselia** (Pledge Grove (Early Forest) (enc_135, catch Budew): Giga Drain, Toxic Spikes, Sleep Powder); **Palpitoad** (Lostlorn Forest (enc_126, catch Tympole): Muddy Water, Bulldoze, Rain Dance) |
+| **Skyla (Mistralton Gym)** | Split 5 / Lv 45 | **Magnezone** (Virbank Complex (Outer) (enc_46, catch Magnemite): Discharge, Flash Cannon, Thunder Wave); **Galvantula** (Chargestone Cave (1F) (enc_20, catch Joltik): Thunder, Bug Buzz, Volt Switch); **Ferrothorn** (Route 5 (Main) (enc_106, catch Ferroseed): Gyro Ball, Power Whip, Leech Seed); **Gigalith** (Relic Passage (Castelia Side) (enc_81, catch Boldore): Rock Slide, Stealth Rock, Explosion) |
+| **Drayden (Opelucid Gym)** | Split 6 / Lv 53 | **Clefable** (Route 13 (enc_121, catch Clefairy): Moonblast, Encore, Moonlight); **Weavile** (Route 11 (enc_119, catch Sneasel): Ice Shard, Icicle Crash, Night Slash); **Skarmory** (Reversal Mountain (Tunnel 55) (enc_55): Roost, Steel Wing, Spikes); **Jellicent** (Virbank Complex (Outer) (enc_46, catch Frillish): Will-O-Wisp, Hex, Recover) |
+| **Marlon (Humilau Gym)** | Split 7 / Lv 58 | **Gastrodon** (Castelia Sewers 1 (enc_37, catch Shellos): Earth Power, Recover, Toxic); **Amoonguss** (Lostlorn Forest (enc_126, catch Foongus): Giga Drain, Spore, Sludge Bomb); **Torkoal** (Reversal Mountain (Tunnel 55) (enc_55): Lava Plume, Earth Power, Protect); **Eelektross** (Chargestone Cave (1F) (enc_20, catch Tynamo): Thunderbolt, Giga Drain, Volt Switch) |
+| **Colress (Plasma Frigate)** | Split 7 / Lv 62 | **Excadrill** (Relic Passage (Castelia Side) (enc_81, catch Drilbur): Earthquake, Rock Slide, Swords Dance); **Volcarona** (Relic Castle (1F) (enc_12, catch Larvesta): Fiery Dance, Quiver Dance, Bug Buzz); **Chandelure** (Celestial Tower (2F) (enc_112, catch Litwick): Flamethrower, Shadow Ball, Will-O-Wisp) |
+| **Ghetsis (Giant Chasm)** | Split 8 / Lv 66 | **Mienshao** (Route 16 (Main) (enc_125, catch Mienfoo): Hi Jump Kick, U-turn, Fake Out); **Gardevoir** (Pledge Grove (Early Forest) (enc_135, catch Ralts): Moonblast, Psychic, Calm Mind); **Bisharp** (Route 11 (enc_119, catch Pawniard): Sucker Punch, Iron Head, Swords Dance) |
+| **Elite Four Shauntal (Unova League)** | Split 8 / Lv 72 | **Weavile** (Route 11 (enc_119, catch Sneasel): Icicle Crash, Night Slash, Ice Shard); **Kingambit** (Route 11 (enc_119, catch Pawniard): Iron Head, Sucker Punch, Swords Dance); **Krookodile** (Desert Resort (Inner) (enc_11, catch Sandile): Crunch, Earthquake, Rock Slide) |
+| **Elite Four Grimsley (Unova League)** | Split 8 / Lv 72 | **Mienshao** (Route 16 (Main) (enc_125, catch Mienfoo): Hi Jump Kick, U-turn, Fake Out); **Lucario** (Floccesy Ranch (Inner) (enc_45, catch Riolu): Close Combat, ExtremeSpeed, Aura Sphere); **Togekiss** (Route 14 (enc_122, catch Togetic): Moonblast, Air Slash, Roost) |
+| **Elite Four Marshal (Unova League)** | Split 8 / Lv 72 | **Gardevoir** (Pledge Grove (Early Forest) (enc_135, catch Ralts): Moonblast, Psychic, Calm Mind); **Togekiss** (Route 14 (enc_122, catch Togetic): Moonblast, Air Slash, Roost); **Chandelure** (Celestial Tower (2F) (enc_112, catch Litwick): Flamethrower, Shadow Ball, Will-O-Wisp) |
+| **Elite Four Caitlin (Unova League)** | Split 8 / Lv 72 | **Kingambit** (Route 11 (enc_119, catch Pawniard): Iron Head, Sucker Punch, Swords Dance); **Weavile** (Route 11 (enc_119, catch Sneasel): Icicle Crash, Night Slash, Ice Shard); **Volcarona** (Relic Castle (1F) (enc_12, catch Larvesta): Fiery Dance, Quiver Dance, Bug Buzz) |
+| **Champion Iris (Unova League)** | Split 8 / Lv 74 | **Weavile** (Route 11 (enc_119, catch Sneasel): Icicle Crash, Night Slash, Ice Shard); **Clefable** (Route 13 (enc_121, catch Clefairy): Moonblast, Encore, Moonlight); **Togekiss** (Route 14 (enc_122, catch Togetic): Moonblast, Air Slash, Roost); **Ferrothorn** (Route 5 (Main) (enc_106, catch Ferroseed): Gyro Ball, Power Whip, Leech Seed) |
+| **Johto Postgame Gauntlet (Falkner 76 -> Clair 93)** | Split 9 / Lv 93 | **Magnezone** (Virbank Complex (Outer) (enc_46, catch Magnemite): Thunderbolt, Flash Cannon, Volt Switch); **Garchomp** (Victory Road (Sector 1) (enc_31, catch Gabite): Earthquake, Dragon Claw, Swords Dance); **Clefable** (Route 13 (enc_121, catch Clefairy): Moonblast, Flamethrower, Protect) |
+| **Johto League & Mt. Silver Red (95 -> 100)** | Split 9 / Lv 100 | **Tyranitar** (Rock Peak Chamber (enc_90): Stone Edge, Crunch, Earthquake); **Ferrothorn** (Route 5 (Main) (enc_106, catch Ferroseed): Power Whip, Gyro Ball, Leech Seed); **Dragapult** (Mt. Silver 3F (enc_140): Dragon Darts, Shadow Ball, U-turn) |
+
+## 4. Unova Milestone & Key Trainers (112 Trainers)
 
 ### Youngster Pedro [Normal] (`tr_171`, `gym_trainer`, Split 0)
 
@@ -43,7 +71,7 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 13 | **Patrat** | Analytic | — | Work Up, Bite, Tackle, Leer |
-| 14 | **Stufful** | Fluffy | Oran Berry | Rock Smash, Tackle, Leer, Baby-Doll Eyes |
+| 14 | **Stufful** | Fluffy | — | Rock Smash, Tackle, Leer, Baby-Doll Eyes |
 | 15 | **Lillipup** | Scrappy | Oran Berry | Work Up, Tackle, Bite, Quick Attack |
 
 ### Cheren [Challenge] (`tr_764`, `gym_leader`, Split 0)
@@ -69,7 +97,7 @@
 |---:|---|---|---|---|
 | 9 | **Scraggy** | Intimidate | — | Low Kick, Leer, Headbutt, Sand-Attack |
 | 9 | **Yamper** | Default | — | Nuzzle, Tackle, Tail Whip, Bite |
-| 10 | **Oshawott** | Sharpness | Oran Berry | Tackle, Tail Whip, Water Gun, Work Up |
+| 10 | **Oshawott** | Regenerator | Oran Berry | Tackle, Tail Whip, Water Gun, Work Up |
 
 ### Hugh [Normal] (`tr_168`, `rival`, Split 0)
 
@@ -165,7 +193,7 @@
 |---:|---|---|---|---|
 | 26 | **Ribombee** | Shield Dust | — | Sticky Web, Struggle Bug, Draining Kiss, Stun Spore |
 | 26 | **Dwebble** | Sturdy | Eviolite | Stealth Rock, Rock Tomb, Bug Bite, Smack Down |
-| 27 | **Vivillon** | Compound Eyes | Focus Sash | Struggle Bug, Air Cutter, Sleep Powder, Psybeam |
+| 27 | **Vivillon** | Compound Eyes | — | Struggle Bug, Air Cutter, Sleep Powder, Psybeam |
 | 28 | **Leavanny** | Sharpness | Sitrus Berry | Leaf Blade, Bug Bite, Aerial Ace, Swords Dance |
 
 ### Burgh [Challenge] (`tr_766`, `gym_leader`, Split 2)
@@ -214,9 +242,9 @@
 |---:|---|---|---|---|
 | 32 | **Pincurchin** | Electric Surge | Terrain Extender | Zing Zap, Poison Jab, Scald, Recover |
 | 32 | **Emolga** | Motor Drive | — | Volt Switch, Acrobatics, Encore, Roost |
-| 33 | **Raichu** | Surge Surfer | Air Balloon | Volt Switch, Surf, Grass Knot, Fake Out |
+| 33 | **Raichu** | Surge Surfer | — | Volt Switch, Surf, Grass Knot, Fake Out |
 | 33 | **Toxtricity** | Punk Rock | Sitrus Berry | Overdrive, Sludge Bomb, Snarl, Volt Switch |
-| 34 | **Zebstrika** | Motor Drive | Life Orb | Wild Charge, Flame Charge, Volt Switch, Quick Attack |
+| 34 | **Zebstrika** | Motor Drive | Magnet | Wild Charge, Flame Charge, Volt Switch, Quick Attack |
 
 ### Elesa [Challenge] (`tr_767`, `gym_leader`, Split 3)
 
@@ -263,9 +291,9 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 36 | **Hippowdon** | Sand Stream | Smooth Rock | Stealth Rock, Earthquake, Body Press, Slack Off |
-| 36 | **Krokorok** | Intimidate | Eviolite | Crunch, Bulldoze, Rock Slide, Taunt |
+| 36 | **Krokorok** | Intimidate | — | Crunch, Bulldoze, Rock Slide, Taunt |
 | 37 | **Seismitoad** | Water Absorb | Rindo Berry | Scald, Earth Power, Sludge Bomb, Protect |
-| 37 | **Gliscor** | Poison Heal | Sitrus Berry | Acrobatics, Earthquake, U-turn, Roost |
+| 37 | **Gliscor** | Poison Heal | — | Acrobatics, Earthquake, U-turn, Roost |
 | 38 | **Excadrill** | Sand Rush | Air Balloon | Earthquake, Iron Head, Rock Slide, Swords Dance |
 
 ### Clay [Challenge] (`tr_768`, `gym_leader`, Split 4)
@@ -343,11 +371,10 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 43 | **Skarmory** | Sturdy | Rocky Helmet | Stealth Rock, Brave Bird, Body Press, Roost |
-| 43 | **Talonflame** | Gale Wings | Heavy-Duty Boots | Tailwind, Flare Blitz, Brave Bird, U-turn |
-| 43 | **Kilowattrel** | Competitive | Focus Sash | Volt Switch, Air Slash, Thunderbolt, Roost |
-| 44 | **Braviary** | Sheer Force | Expert Belt | Brave Bird, Close Combat, Rock Slide, U-turn |
-| 44 | **Pidgeot** | Competitive | Pidgeotite | Hurricane, Heat Wave, U-turn, Roost |
-| 45 | **Swanna** | No Guard | Life Orb | Hurricane, Hydro Pump, Ice Beam, Roost |
+| 43 | **Talonflame** | Gale Wings | — | Tailwind, Flare Blitz, Brave Bird, U-turn |
+| 43 | **Kilowattrel** | Competitive | — | Volt Switch, Air Slash, Thunderbolt, Roost |
+| 44 | **Braviary** | Sheer Force | Sitrus Berry | Brave Bird, Close Combat, Rock Slide, U-turn |
+| 45 | **Swanna** | No Guard | Expert Belt | Hurricane, Hydro Pump, Ice Beam, Roost |
 
 ### Skyla [Challenge] (`tr_769`, `gym_leader`, Split 5)
 
@@ -438,10 +465,9 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 51 | **Druddigon** | Rough Skin | Rocky Helmet | Stealth Rock, Glare, Dragon Tail, Fire Punch |
-| 51 | **Flygon** | Tinted Lens | Expert Belt | Earthquake, Dragon Claw, U-turn, Stone Edge |
-| 51 | **Goodra** | Sap Sipper | Assault Vest | Draco Meteor, Surf, Sludge Bomb, Flamethrower |
+| 51 | **Flygon** | Tinted Lens | — | Earthquake, Dragon Claw, U-turn, Stone Edge |
+| 51 | **Goodra** | Sap Sipper | — | Draco Meteor, Surf, Sludge Bomb, Flamethrower |
 | 52 | **Drampa** | Berserk | Leftovers | Hyper Voice, Dragon Pulse, Flamethrower, Roost |
-| 52 | **Kommo-o** | Bulletproof | Sitrus Berry | Drain Punch, Dragon Claw, Poison Jab, Bulk Up |
 | 53 | **Haxorus** | Mold Breaker | Lum Berry | Scale Shot, Iron Head, Earthquake, Dragon Dance |
 
 ### Drayden [Challenge] (`tr_770`, `gym_leader`, Split 6)
@@ -452,7 +478,7 @@
 | 51 | **Flygon** | Tinted Lens | Choice Scarf | Earthquake, Outrage, U-turn, Stone Edge |
 | 52 | **Goodra** | Regenerator | Assault Vest | Draco Meteor, Sludge Wave, Fire Blast, Surf |
 | 52 | **Kommo-o** | Bulletproof | Expert Belt | Scale Shot, Body Press, Iron Head, Dragon Dance |
-| 52 | **Sceptile** | Sharpness | Sceptilite | Leaf Storm, Dragon Pulse, Focus Blast, Protect |
+| 52 | **Sceptile** | Overgrow | Sceptilite | Leaf Storm, Dragon Pulse, Focus Blast, Protect |
 | 53 | **Haxorus** | Mold Breaker | Focus Sash | Scale Shot, Iron Head, Earthquake, Dragon Dance |
 
 ### Zinzolin [Normal] (`tr_704`, `evil_boss`, Split 6)
@@ -479,7 +505,7 @@
 |---:|---|---|---|---|
 | 52 | **Sneasler** | Unburden | Focus Sash | Close Combat, Dire Claw, Acrobatics, U-turn |
 | 52 | **Bisharp** | Defiant | Eviolite | Iron Head, Sucker Punch, Night Slash, Swords Dance |
-| 52 | **Absol** | Sharpness | Absolite | Sucker Punch, Play Rough, Close Combat, Swords Dance |
+| 52 | **Absol** | Sharpness | Absolite | Night Slash, Play Rough, Close Combat, Swords Dance |
 | 53 | **Kingambit** | Default | BlackGlasses | Kowtow Cleave, Iron Head, Sucker Punch, Low Kick |
 
 ### Swimmer Kyle [Normal] (`tr_308`, `gym_trainer`, Split 7)
@@ -501,7 +527,7 @@
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 53 | **Grapploct** | Technician | Leftovers | Drain Punch, Liquidation, Ice Punch, Bulk Up |
+| 53 | **Grapploct** | Iron Fist | Leftovers | Drain Punch, Liquidation, Ice Punch, Bulk Up |
 | 54 | **Octillery** | Sniper | Expert Belt | Hydro Pump, Ice Beam, Flamethrower, Energy Ball |
 
 ### Swimmer Desiree [Normal] (`tr_311`, `gym_trainer`, Split 7)
@@ -516,10 +542,10 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 56 | **Pelipper** | Drizzle | Damp Rock | Weather Ball, Hurricane, U-turn, Roost |
-| 56 | **Barraskewda** | Swift Swim | Expert Belt | Liquidation, Close Combat, Poison Jab, Flip Turn |
+| 56 | **Barraskewda** | Swift Swim | — | Liquidation, Close Combat, Poison Jab, Flip Turn |
 | 56 | **Carracosta** | Sturdy | White Herb | Shell Smash, Waterfall, Rock Slide, Aqua Jet |
 | 57 | **Wailord** | Multiscale | Leftovers | Water Spout, Ice Beam, Heavy Slam, Protect |
-| 57 | **Starmie** | Natural Cure | Life Orb | Hydro Pump, Thunder, Ice Beam, Psyshock |
+| 57 | **Starmie** | Natural Cure | — | Hydro Pump, Thunder, Ice Beam, Psyshock |
 | 58 | **Jellicent** | Water Absorb | Sitrus Berry | Water Spout, Shadow Ball, Ice Beam, Recover |
 
 ### Marlon [Challenge] (`tr_771`, `gym_leader`, Split 7)
@@ -550,7 +576,7 @@
 | 61 | **Sneasler** | Unburden | Focus Sash | Close Combat, Dire Claw, Acrobatics, U-turn |
 | 61 | **Scizor** | Technician | Life Orb | Bullet Punch, U-turn, Close Combat, Swords Dance |
 | 61 | **Kingambit** | Default | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
-| 62 | **Absol** | Sharpness | Absolite | Sucker Punch, Play Rough, Close Combat, Knock Off |
+| 62 | **Absol** | Sharpness | Absolite | Night Slash, Play Rough, Close Combat, Knock Off |
 
 ### Shadow Triad [Normal] (`tr_498`, `evil_boss`, Split 7)
 
@@ -630,9 +656,8 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 70 | **Cofagrigus** | Mummy | Leftovers | Will-O-Wisp, Hex, Flash Cannon, Body Press |
-| 70 | **Golurk** | No Guard | Assault Vest | Earthquake, Shadow Punch, DynamicPunch, Rock Slide |
-| 70 | **Drifblim** | Unburden | Sitrus Berry | Shadow Ball, Air Slash, Will-O-Wisp, Calm Mind |
-| 71 | **Dragapult** | Infiltrator | Expert Belt | Dragon Darts, Shadow Ball, Flamethrower, U-turn |
+| 70 | **Golurk** | No Guard | — | Earthquake, Shadow Punch, DynamicPunch, Rock Slide |
+| 70 | **Drifblim** | Aftermath | — | Shadow Ball, Air Slash, Will-O-Wisp, Calm Mind |
 | 71 | **Gengar** | Levitate | Gengarite | Shadow Ball, Sludge Wave, Focus Blast, Dazzling Gleam |
 | 72 | **Chandelure** | Flash Fire | Focus Sash | Fire Blast, Shadow Ball, Energy Ball, Trick Room |
 
@@ -652,11 +677,10 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 70 | **Liepard** | Prankster | Focus Sash | Fake Out, Knock Off, Encore, U-turn |
-| 70 | **Krookodile** | Intimidate | Rocky Helmet | Earthquake, Knock Off, Stone Edge, Stealth Rock |
+| 70 | **Krookodile** | Intimidate | — | Earthquake, Knock Off, Stone Edge, Stealth Rock |
 | 70 | **Scrafty** | Intimidate | Leftovers | Drain Punch, Crunch, Ice Punch, Dragon Dance |
-| 71 | **Weavile** | Technician | Expert Belt | Icicle Crash, Knock Off, Ice Shard, Low Kick |
-| 71 | **Kingambit** | Default | BlackGlasses | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
-| 72 | **Absol** | Sharpness | Absolite | Sucker Punch, Play Rough, Close Combat, Swords Dance |
+| 71 | **Weavile** | Technician | — | Icicle Crash, Knock Off, Ice Shard, Low Kick |
+| 72 | **Absol** | Sharpness | Absolite | Night Slash, Play Rough, Close Combat, Swords Dance |
 
 ### Grimsley [Challenge] (`tr_773`, `elite_four`, Split 8)
 
@@ -667,16 +691,15 @@
 | 71 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Knock Off, Iron Head, Dragon Dance |
 | 71 | **Weavile** | Technician | Life Orb | Triple Axel, Knock Off, Ice Shard, Swords Dance |
 | 71 | **Kingambit** | Supreme Overlord | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
-| 72 | **Absol** | Sharpness | Absolite | Sucker Punch, Play Rough, Close Combat, Knock Off |
+| 72 | **Absol** | Sharpness | Absolite | Night Slash, Play Rough, Close Combat, Knock Off |
 
 ### Marshal [Normal] (`tr_39`, `elite_four`, Split 8)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 70 | **Throh** | Guts | Leftovers | Storm Throw, Knock Off, Earthquake, Bulk Up |
-| 70 | **Sawk** | Sturdy | Expert Belt | Close Combat, Stone Edge, Poison Jab, Knock Off |
-| 70 | **Mienshao** | Regenerator | Life Orb | Hi Jump Kick, U-turn, Knock Off, Fake Out |
-| 71 | **Hawlucha** | Unburden | Sitrus Berry | Acrobatics, Close Combat, Swords Dance, Roost |
+| 70 | **Sawk** | Sturdy | — | Close Combat, Stone Edge, Poison Jab, Knock Off |
+| 70 | **Mienshao** | Regenerator | — | Hi Jump Kick, U-turn, Knock Off, Fake Out |
 | 71 | **Lucario** | Adaptability | Lucarionite | Close Combat, Meteor Mash, Bullet Punch, Swords Dance |
 | 72 | **Conkeldurr** | Guts | Flame Orb | Drain Punch, Mach Punch, Knock Off, Facade |
 
@@ -696,10 +719,9 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 70 | **Musharna** | Synchronize | Leftovers | Psychic, Moonblast, Calm Mind, Moonlight |
-| 70 | **Sigilyph** | Magic Guard | Life Orb | Air Slash, Psyshock, Heat Wave, Roost |
+| 70 | **Sigilyph** | Magic Guard | — | Air Slash, Psyshock, Heat Wave, Roost |
 | 70 | **Reuniclus** | Magic Guard | Leftovers | Psyshock, Focus Blast, Shadow Ball, Recover |
-| 71 | **Gothitelle** | Competitive | Sitrus Berry | Psychic, Dark Pulse, Thunderbolt, Calm Mind |
-| 71 | **Metagross** | Clear Body | Assault Vest | Meteor Mash, Earthquake, Ice Punch, Bullet Punch |
+| 71 | **Metagross** | Clear Body | — | Meteor Mash, Earthquake, Ice Punch, Bullet Punch |
 | 72 | **Gardevoir** | Trace | Gardevoirite | Hyper Voice, Psyshock, Focus Blast, Calm Mind |
 
 ### Caitlin [Challenge] (`tr_775`, `elite_four`, Split 8)
@@ -717,8 +739,8 @@
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 72 | **Hydreigon** | Default | Expert Belt | Draco Meteor, Dark Pulse, Flamethrower, Flash Cannon |
-| 72 | **Druddigon** | Rough Skin | Rocky Helmet | Stealth Rock, Dragon Tail, Fire Punch, Gunk Shot |
+| 72 | **Hydreigon** | Default | — | Draco Meteor, Dark Pulse, Flamethrower, Flash Cannon |
+| 72 | **Druddigon** | Rough Skin | — | Stealth Rock, Dragon Tail, Fire Punch, Gunk Shot |
 | 72 | **Goodra** | Sap Sipper | Assault Vest | Dragon Pulse, Surf, Sludge Bomb, Ice Beam |
 | 73 | **Kommo-o** | Bulletproof | Sitrus Berry | Close Combat, Dragon Claw, Poison Jab, Dragon Dance |
 | 73 | **Dragonite** | Multiscale | Heavy-Duty Boots | ExtremeSpeed, Outrage, Earthquake, Fire Punch |
@@ -832,8 +854,8 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 80 | **Froslass** | Cursed Body | Focus Sash | Nasty Plot, Ice Beam, Shadow Ball, Destiny Bond |
-| 80 | **Cofagrigus** | Purifying Salt | Leftovers | Will-O-Wisp, Hex, Flash Cannon, Body Press |
-| 81 | **Dragapult** | Default | Choice Scarf | Dragon Darts, Shadow Ball, Flamethrower, U-turn |
+| 80 | **Cofagrigus** | Purifying Salt | — | Will-O-Wisp, Hex, Flash Cannon, Body Press |
+| 81 | **Dragapult** | Default | — | Dragon Darts, Shadow Ball, Flamethrower, U-turn |
 | 81 | **Spectrier** | Default | Life Orb | Shadow Ball, Dark Pulse, Will-O-Wisp, Calm Mind |
 | 81 | **Gengar** | Levitate | Gengarite | Shadow Ball, Sludge Wave, Focus Blast, Nasty Plot |
 | 82 | **Chandelure** | Infiltrator | Focus Sash | Fire Blast, Shadow Ball, Energy Ball, Trick Room |
@@ -854,11 +876,11 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 80 | **Throh** | Guts | Leftovers | Storm Throw, Knock Off, Earthquake, Bulk Up |
-| 80 | **Machamp** | No Guard | Assault Vest | DynamicPunch, Knock Off, Bullet Punch, Stone Edge |
-| 81 | **Mienshao** | Regenerator | Life Orb | Close Combat, U-turn, Knock Off, Fake Out |
+| 80 | **Machamp** | No Guard | — | DynamicPunch, Knock Off, Bullet Punch, Stone Edge |
+| 81 | **Mienshao** | Regenerator | — | Close Combat, U-turn, Knock Off, Fake Out |
 | 81 | **Urshifu** | Default | Choice Band | Close Combat, Sucker Punch, Iron Head, U-turn |
 | 81 | **Lucario** | Adaptability | Lucarionite | Close Combat, Meteor Mash, Bullet Punch, Swords Dance |
-| 82 | **Conkeldurr** | Iron Fist | Flame Orb | Drain Punch, Mach Punch, Knock Off, Facade |
+| 82 | **Conkeldurr** | Guts | Flame Orb | Drain Punch, Mach Punch, Knock Off, Facade |
 
 ### Marshal [Challenge] (`tr_779`, `elite_four`, Split 9)
 
@@ -869,18 +891,18 @@
 | 82 | **Iron Hands** | Default | Assault Vest | Drain Punch, Wild Charge, Ice Punch, Fake Out |
 | 82 | **Urshifu** | Default | Choice Scarf | Close Combat, Sucker Punch, Poison Jab, U-turn |
 | 82 | **Lucario** | Adaptability | Lucarionite | Aura Sphere, Flash Cannon, Vacuum Wave, Nasty Plot |
-| 83 | **Conkeldurr** | Iron Fist | Flame Orb | Drain Punch, Mach Punch, Ice Punch, Facade |
+| 83 | **Conkeldurr** | Guts | Flame Orb | Drain Punch, Mach Punch, Ice Punch, Facade |
 
 ### Grimsley [Normal] (`tr_145`, `elite_four`, Split 9)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 80 | **Liepard** | Prankster | Focus Sash | Fake Out, Thunder Wave, Encore, Parting Shot |
-| 80 | **Tyranitar** | Sand Stream | Smooth Rock | Stealth Rock, Rock Blast, Knock Off, Earthquake |
-| 81 | **Houndoom** | Flash Fire | Life Orb | Fire Blast, Dark Pulse, Sludge Bomb, Nasty Plot |
+| 80 | **Tyranitar** | Sand Stream | — | Stealth Rock, Rock Blast, Knock Off, Earthquake |
+| 81 | **Houndoom** | Flash Fire | — | Fire Blast, Dark Pulse, Sludge Bomb, Nasty Plot |
 | 81 | **Kingambit** | Supreme Overlord | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
 | 81 | **Yveltal** | Default | Heavy-Duty Boots | Oblivion Wing, Dark Pulse, Heat Wave, Sucker Punch |
-| 82 | **Absol** | Sharpness | Absolite | Sucker Punch, Play Rough, Close Combat, Swords Dance |
+| 82 | **Absol** | Sharpness | Absolite | Night Slash, Play Rough, Close Combat, Swords Dance |
 
 ### Grimsley [Challenge] (`tr_778`, `elite_four`, Split 9)
 
@@ -891,15 +913,15 @@
 | 82 | **Weavile** | Technician | Focus Sash | Triple Axel, Knock Off, Ice Shard, Swords Dance |
 | 82 | **Kingambit** | Supreme Overlord | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
 | 82 | **Yveltal** | Default | Life Orb | Oblivion Wing, Dark Pulse, Focus Blast, U-turn |
-| 83 | **Absol** | Sharpness | Absolite | Sucker Punch, Play Rough, Close Combat, Knock Off |
+| 83 | **Absol** | Sharpness | Absolite | Night Slash, Play Rough, Close Combat, Knock Off |
 
 ### Caitlin [Normal] (`tr_146`, `elite_four`, Split 9)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 80 | **Tapu Lele** | Psychic Surge | Terrain Extender | Psychic, Moonblast, Focus Blast, Shadow Ball |
-| 80 | **Gothitelle** | Competitive | Leftovers | Psychic, Dark Pulse, Thunderbolt, Calm Mind |
-| 81 | **Gallade** | Sharpness | Life Orb | Sacred Sword, Psycho Cut, Leaf Blade, Night Slash |
+| 80 | **Musharna** | Magic Bounce | Leftovers | Psychic, Moonblast, Calm Mind, Moonlight |
+| 80 | **Gothitelle** | Competitive | — | Psychic, Dark Pulse, Thunderbolt, Calm Mind |
+| 81 | **Gallade** | Sharpness | — | Sacred Sword, Psycho Cut, Leaf Blade, Night Slash |
 | 81 | **Reuniclus** | Magic Guard | Leftovers | Psyshock, Focus Blast, Shadow Ball, Recover |
 | 81 | **Metagross** | Clear Body | Assault Vest | Psychic Fangs, Meteor Mash, Body Press, Bullet Punch |
 | 82 | **Gardevoir** | Trace | Gardevoirite | Hyper Voice, Psyshock, Mystical Fire, Calm Mind |
@@ -920,8 +942,8 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 82 | **Druddigon** | Rough Skin | Rocky Helmet | Stealth Rock, Glare, Dragon Tail, Fire Punch |
-| 82 | **Hydreigon** | Default | Choice Scarf | Draco Meteor, Dark Pulse, Fire Blast, Flash Cannon |
-| 83 | **Salamence** | Intimidate | Salamencite | Double-Edge, Earthquake, Dragon Dance, Roost |
+| 82 | **Hydreigon** | Default | — | Draco Meteor, Dark Pulse, Fire Blast, Flash Cannon |
+| 83 | **Salamence** | Intimidate | — | Double-Edge, Earthquake, Dragon Dance, Roost |
 | 83 | **Dragonite** | Multiscale | Heavy-Duty Boots | Scale Shot, Ice Spinner, ExtremeSpeed, Dragon Dance |
 | 84 | **Rayquaza** | Default | Life Orb | Dragon Ascent, ExtremeSpeed, Earthquake, Fire Blast |
 | 85 | **Haxorus** | Mold Breaker | Focus Sash | Scale Shot, Iron Head, Earthquake, Dragon Dance |
@@ -1035,7 +1057,7 @@
 | 60 | **Arcanine** | Intimidate | Sitrus Berry | Flare Blitz, ExtremeSpeed, Wild Charge, Close Combat |
 
 
-## 3. Johto Gyms, Elite Four, Champion & Legends (22 Trainers)
+## 5. Johto Gyms, Elite Four, Champion & Legends (22 Trainers)
 
 ### Alder [Normal] (`tr_582`, `postgame_boss`, Split 9)
 
@@ -1207,7 +1229,7 @@
 | 95 | **Scolipede** | Speed Boost | Life Orb | Megahorn, Poison Jab, Earthquake, Protect |
 | 95 | **Weezing** | Levitate | Black Sludge | Sludge Bomb, Flamethrower, Will-O-Wisp, Pain Split |
 | 95 | **Pecharunt** | Default | Leftovers | Malignant Chain, Shadow Ball, Parting Shot, Recover |
-| 96 | **Beedrill** | Technician | Beedrillite | U-turn, Poison Jab, Drill Run, Protect |
+| 96 | **Beedrill** | Sniper | Beedrillite | U-turn, Poison Jab, Drill Run, Protect |
 | 96 | **Crobat** | Infiltrator | Choice Band | Brave Bird, Cross Poison, U-turn, Crunch |
 
 ### Bruno [Normal] (`tr_1239`, `elite_four`, Split 9)

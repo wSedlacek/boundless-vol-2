@@ -411,7 +411,7 @@ def main():
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
+    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
@@ -441,10 +441,11 @@ def main():
     if with_redux:
         from tools.redux_lib import (
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
+            read_boss_override_table, read_personal, BB2Lookup,
         )
-        # Exhaustive inner-record & structural validation of ALL 13 Redux-modified NARCs (zero blind spots!)
+        # Exhaustive inner-record & structural validation of ALL 14 Redux-modified NARCs (zero blind spots!)
         redux_all_narcs = (
-            'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1',
+            'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/5',
             'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/7/6',
             'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         )
@@ -497,6 +498,15 @@ def main():
             elif fn == 'a/0/2/1':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) == 36, f'Redux a/0/2/1[{idx}] invalid move length {len(rec)} B'
+            elif fn == 'a/0/2/5':
+                n025_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/5']])
+                for idx in range(len(n_rx.files)):
+                    if idx != 1535:
+                        assert bytes(n_rx.files[idx]) == bytes(n_ref.files[idx]), f'Redux a/0/2/5[{idx}] unintended modification!'
+                tml = bytes(n_rx.files[1535])
+                assert len(tml) == len(n025_def.files[1535]) == 29884, f'Redux TML1 length {len(tml)} != 29884'
+                magic, entries, stride = struct.unpack_from('<4sHH', tml, 0)
+                assert magic == b'TML1' and entries == 1547 and stride == 194, f'Redux TML1 corrupt header {(magic, entries, stride)}'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
                     assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
@@ -539,7 +549,7 @@ def main():
                     assert counts[midx] <= len(n282_rx.files[midx]) // 2, f'Redux a/2/8/3[0][{midx}] count {counts[midx]} > {len(n282_rx.files[midx])//2}'
                     if counts[midx] != n_ref.files[0][midx]:
                         assert counts[midx] == len(n282_rx.files[midx]) // 2, f'Redux modified mart {midx} count {counts[midx]} != {len(n282_rx.files[midx])//2}'
-        # Cross-check a/0/9/1 headers against a/0/9/2 party blobs
+        # Cross-check a/0/9/1 headers against a/0/9/2 party blobs AND validate all 55 boss override tables (a/0/9/2[1272..1326])
         n091_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/1']])
         n092_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
         for tid in range(len(n091_rx.files)):
@@ -548,7 +558,19 @@ def main():
                 rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(h[0])
                 assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {h[0]}'
                 assert len(n092_rx.files[tid]) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & inner-record verified (0 corruptions, Pokédex Habitats a/2/9/6 & Area Map a/1/7/6 100% synced, valid move/species/text/evo IDs)!')
+        boss_tbl = read_boss_override_table(bytes(r_enh.arm9))
+        assert len(boss_tbl) == 55, f'Unexpected boss override table length {len(boss_tbl)}'
+        for b_idx, (btid, max_slots) in enumerate(boss_tbl):
+            ovr = bytes(n092_rx.files[1272 + b_idx])
+            assert len(ovr) >= max_slots * 16 and len(ovr) % 16 == 0, f'Redux boss override a/0/9/2[{1272+b_idx}] bad len {len(ovr)}'
+            for k in range(len(ovr) // 16):
+                e = ovr[k * 16 : (k + 1) * 16]
+                if e[0] == 0:
+                    continue
+                assert e[1] < 25, f'Redux boss tr_{btid} slot {k} invalid nature {e[1]}'
+                assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Redux boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
+                assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & inner-record verified (0 corruptions, TML1 + 55 boss EV/Nature overrides + Pokédex Habitats a/2/9/6 & Area Map a/1/7/6 100% synced, valid move/species/text/evo IDs)!')
 
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_c['compactHash']

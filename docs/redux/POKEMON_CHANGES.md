@@ -625,9 +625,9 @@
 | 360 | Wynaut | Psychic | 320 (+60) | `105/33/58/33/58/33` | Shadow Tag *(HA: Telepathy)* |
 | 361 | Snorunt | Ice | 340 (+40) | `56/60/56/56/56/56` | Refrigerate / Slush Rush *(HA: Moody)* |
 | 362 | Glalie | Ice | 525 (+45) | `85/95/80/95/80/90` | Refrigerate / Slush Rush *(HA: Moody)* |
-| 363 | Spheal | Ice/Water | 350 (+60) | `80/50/60/65/60/35` | Thick Fat / Fur Coat *(HA: Ice Body)* |
-| 364 | Sealeo | Ice/Water | 410 | `90/60/70/75/70/45` | Thick Fat / Fur Coat *(HA: Ice Body)* |
-| 365 | Walrein | Ice/Water | 545 (+15) | `115/75/95/100/95/65` | Thick Fat / Fur Coat *(HA: Ice Body)* |
+| 363 | Spheal | Ice/Water | 350 (+60) | `80/50/60/65/60/35` | Thick Fat / Slush Rush *(HA: Ice Body)* |
+| 364 | Sealeo | Ice/Water | 410 | `90/60/70/75/70/45` | Thick Fat / Slush Rush *(HA: Ice Body)* |
+| 365 | Walrein | Ice/Water | 545 (+15) | `115/75/95/100/95/65` | Thick Fat / Slush Rush *(HA: Ice Body)* |
 | 366 | Clamperl | Water | 385 (+40) | `41/70/91/84/61/38` | Strong Jaw / Swift Swim *(HA: Intimidate)* |
 | 367 | Huntail | **Water/Dark** *(was Water)* | 515 (+30) | `65/112/108/94/75/61` | Strong Jaw / Swift Swim *(HA: Intimidate)* |
 | 368 | Gorebyss | **Water/Fairy** *(was Water)* | 515 (+30) | `65/84/105/120/80/61` | Swift Swim / Dazzling *(HA: Hydration)* |
@@ -640,7 +640,7 @@
 | 375 | Metang | Steel/Psychic | 420 | `60/75/100/55/80/50` | Clear Body / Light Metal *(HA: Tough Claws)* |
 | 376 | Metagross | Steel/Psychic | 600 | `80/135/130/95/90/70` | Clear Body / Light Metal *(HA: Tough Claws)* |
 | 377 | Regirock | Rock | 580 | `80/100/200/50/100/50` | Solid Rock / Sturdy *(HA: Clear Body)* |
-| 378 | Regice | Ice | 580 | `80/50/100/100/200/50` | Ice Scales / Clear Body *(HA: Filter)* |
+| 378 | Regice | Ice | 580 | `80/50/100/100/200/50` | Snow Warning / Clear Body *(HA: Filter)* |
 | 379 | Registeel | Steel | 580 | `80/75/150/75/150/50` | Filter / Clear Body *(HA: Light Metal)* |
 | 380 | Latias | Dragon/Psychic | 600 | `80/80/90/110/130/110` | Levitate / Soul-Heart *(HA: Magic Guard)* |
 | 381 | Latios | Dragon/Psychic | 600 | `80/90/80/130/110/110` | Levitate / Tinted Lens *(HA: Soul-Heart)* |
@@ -887,7 +887,7 @@
 | 612 | Haxorus | **Dragon/Steel** *(was Dragon)* | 540 | `76/147/90/60/70/97` | Mold Breaker / Rivalry *(HA: Sharpness)* |
 | 613 | Cubchoo | **Ice/Fighting** *(was Ice)* | 345 (+40) | `61/86/46/60/46/46` | Slush Rush / Tough Claws *(HA: Swift Swim)* |
 | 614 | Beartic | **Ice/Fighting** *(was Ice)* | 525 (+20) | `95/130/85/60/85/70` | Slush Rush / Tough Claws *(HA: Swift Swim)* |
-| 615 | Cryogonal | Ice | 535 (+20) | `85/45/60/105/135/105` | Levitate / Ice Scales *(HA: Levitate)* |
+| 615 | Cryogonal | Ice | 535 (+20) | `85/45/60/105/135/105` | Levitate / Filter *(HA: Levitate)* |
 | 616 | Shelmet | **Bug/Dark** *(was Bug)* | 345 (+40) | `57/50/90/46/71/31` | Unburden / Sheer Force *(HA: Infiltrator)* |
 | 617 | Accelgor | **Bug/Dark** *(was Bug)* | 520 (+25) | `80/70/45/112/68/145` | Unburden / Sheer Force *(HA: Infiltrator)* |
 | 618 | Stunfisk | Ground/Electric | 505 (+34) | `112/66/92/95/105/35` | Static / Storm Drain *(HA: Sand Veil)* |

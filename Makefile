@@ -138,6 +138,12 @@ nuzlocke-xdelta:
 validate-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 
+verify-docs:
+	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
+
+test-redux:
+	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_gates.py -v
+
 redux:
 	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_ROM)" --out "$(REDUX_ROM)"

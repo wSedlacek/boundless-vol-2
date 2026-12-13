@@ -31,9 +31,11 @@ from tools.redux_lib import (
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
-    build_tm_bit_map, patch_tm_compat, decode_evo_target, _LEARNSET_PROTECTED_MOVES,
+    build_tm_bit_map, build_ext_tm_bit_map, read_tml1_compat, patch_tm_compat, patch_tml1_compat,
+    decode_evo_target, _LEARNSET_PROTECTED_MOVES,
     HABITAT_ENC_MAP, bb2_dex_habitat_file_id,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
+    read_boss_override_table, sync_boss_trainer_overrides,
 )
 from research.ingest_nds_roms import ENC_SLOTS
 
@@ -63,6 +65,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n019 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
     n021 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n024 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
+    n025 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/5')])
     n085 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/8/5')])
     n091 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/1')])
     n092 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/2')])
@@ -111,11 +114,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     stats['species_patched'] = len(species_cfg.get('species', []))
     stats['evos_patched'] = len(species_cfg.get('evolutions', []))
 
-    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8 + a/0/1/6 TM01-TM95 compat)
-    ls_cfg = load_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': []})
+    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8 + a/0/1/6 TM01-TM95 + a/0/2/5[1535] TML1 TM96-TM125)
+    ls_cfg = load_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
     tm_bit_map = build_tm_bit_map(rom)
+    ext_tm_map = build_ext_tm_bit_map(rom)
+    tml_buf = bytearray(n025.files[1535])
     redux_added_moves: dict[int, set[int]] = {}
     redux_added_tms: dict[int, set[int]] = {}
+    redux_added_ext_tms: dict[int, set[int]] = {}
     protected_trimmed_count = 0
     for ls in ls_cfg.get('learnsets', []):
         try:
@@ -156,8 +162,23 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 redux_added_tms.setdefault(sid, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
         except Exception as exc:
             errors.append(f"[tm_additions] {tm_entry.get('species')}: {exc}")
+    ext_tm_grants_total = 0
+    for ext_entry in ls_cfg.get('ext_tm_additions', []):
+        try:
+            sid = lut.species_id(ext_entry['species'])
+            if sid == 0 or 650 <= sid <= 699:
+                errors.append(f"[ext_tm_additions] Pokestar/Egg prop {ext_entry['species']!r} (id={sid}) is not allowed")
+                continue
+            form = int(ext_entry.get('form', 0))
+            pidx = get_personal_entry_idx(n016, sid, form)
+            ext_tm_grants_total += patch_tml1_compat(tml_buf, pidx, ext_entry['add_tms'], ext_tm_map, lut)
+            redux_added_ext_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in ext_entry['add_tms'])
+        except Exception as exc:
+            errors.append(f"[ext_tm_additions] {ext_entry.get('species')}: {exc}")
+    tml_patched = bytes(tml_buf)
     stats['learnsets_patched'] = len(ls_cfg.get('learnsets', []))
     stats['tm_compat_patched'] = f"{len(ls_cfg.get('tm_additions', []))} ({tm_grants_total} grants)"
+    stats['ext_tm_compat_patched'] = f"{len(ls_cfg.get('ext_tm_additions', []))} ({ext_tm_grants_total} TML1 grants)"
 
     # 3. Validate & simulate economy_marts.json
     econ_cfg = load_json('economy_marts.json', {'marts': []})
@@ -612,6 +633,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             'Abra', 'Beldum', 'Wimpod', 'Snom', 'Pyukumuku', 'Caterpie', 'Weedle', 'Wurmple',
             'Kricketot', 'Burmy', 'Combee', 'Scatterbug', 'Blipbug', 'Tarountula', 'Wynaut',
             'Happiny', 'Tynamo', 'Metapod', 'Kakuna', 'Silcoon', 'Cascoon', 'Spewpa',
+            'Swadloon', 'Whirlipede', 'Pawmi', 'Ledyba', 'Krabby',
         )
     }
     INTENTIONAL_MOVE_SKIP_EVO = {norm_key('Shedinja')}
@@ -703,14 +725,21 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             if (na, nb) not in INTENTIONAL_EVO_TYPE_TRANSITIONS:
                 errors.append(f"[Law 8e Evo Type] {na}(f={fm_a})->{nb}(f={fm_b}) Redux retype mismatch (add to INTENTIONAL_EVO_TYPE_TRANSITIONS if intentional)")
 
-        # Law 8f: Family Move & TM Inheritance (base forms; skips branched-evo reverse checks)
+        # Law 8f: Family Move & TM Inheritance (TM01-TM95 + TML1 TM96-TM125 across base + regional form edges)
+        dropped_types = ta_r - tb_r
+        gained_types = tb_r - ta_r
+        if norm_key(nb) not in INTENTIONAL_MOVE_SKIP_EVO:
+            tms_b_all = _tm_ids(bytes(n016.files[pb_idx])) | read_tml1_compat(tml_patched, pb_idx, ext_tm_map)
+            for mid in redux_added_ext_tms.get(pa_idx, set()):
+                if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+                    continue
+                if mid not in tms_b_all:
+                    errors.append(f"[Law 8f Family TML1] Pre-evo {na}(f={fm_a}) got Redux ext-TM {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
         if fm_a == 0 and fm_b == 0:
-            dropped_types = ta_r - tb_r
-            gained_types = tb_r - ta_r
-            # 1) Pre-evo -> Evo Redux level-up moves (must never be lost unless evo dropped that type or Shedinja)
+            # 1) Pre-evo -> Evo Redux level-up moves & TM01-TM95 (must never be lost unless evo dropped that type or Shedinja)
             if norm_key(nb) not in INTENTIONAL_MOVE_SKIP_EVO:
                 moves_b = _learnset_ids(bytes(n018.files[sid_b]))
-                tms_b = _tm_ids(bytes(n016.files[sid_b]))
+                tms_b = _tm_ids(bytes(n016.files[sid_b])) | read_tml1_compat(tml_patched, sid_b, ext_tm_map)
                 for mid in redux_added_moves.get(sid_a, set()):
                     if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
                         continue
@@ -746,7 +775,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         new_types = {p_r['type1'], p_r['type2']} - {p_b['type1'], p_b['type2']}
         if not new_types:
             continue
-        known_mids = _learnset_ids(bytes(n018.files[pidx])) | _tm_ids(bytes(n016.files[pidx]))
+        known_mids = _learnset_ids(bytes(n018.files[pidx])) | _tm_ids(bytes(n016.files[pidx])) | read_tml1_compat(tml_patched, pidx, ext_tm_map)
         for nt in new_types:
             has_dmg_stab = any(
                 0 < mid < len(n021.files) and n021.files[mid][0] == nt and n021.files[mid][2] in (1, 2)
@@ -839,23 +868,29 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     stats['pokedex_habitats_synced'] = f'{len(hab_counts)}/58 (max {max(hab_counts.values())} sp)'
     stats['pokedex_areas_mapped'] = f'{area_pop}/{len(n176_sim.files)}'
 
-    # Law 8j: Automated Bio/Anatomy Moveset Guard (blocks anatomically impossible Redux move additions!)
-    _PUNCH_MOVES = {'machpunch', 'firepunch', 'icepunch', 'thunderpunch', 'drainpunch', 'poweruppunch', 'shadowpunch', 'focuspunch', 'dynamicpunch', 'bulletpunch', 'hammerarm', 'icehammer', 'cometpunch', 'megapunch', 'dizzypunch', 'skyuppercut'}
+    # Law 8j: Automated Systematic Morphological Anatomy Guard (blocks anatomically impossible Redux move/TM additions!)
+    _PUNCH_MOVES = {'machpunch', 'firepunch', 'icepunch', 'thunderpunch', 'drainpunch', 'poweruppunch', 'shadowpunch', 'focuspunch', 'dynamicpunch', 'bulletpunch', 'hammerarm', 'icehammer', 'cometpunch', 'megapunch', 'dizzypunch', 'skyuppercut', 'jetpunch', 'plasmafists'}
     _WING_MOVES = {'wingattack', 'steelwing', 'dualwingbeat', 'roost', 'oblivionwing'}
-    _CLAW_MOVES = {'metalclaw', 'dragonclaw', 'shadowclaw', 'crushclaw', 'honeclaws'}
-    _FANG_MOVES = {'poisonfang', 'icefang', 'firefang', 'thunderfang', 'psychicfangs', 'hyperfang', 'superfang', 'crunch', 'bite'}
+    _CLAW_MOVES = {'metalclaw', 'dragonclaw', 'shadowclaw', 'crushclaw', 'honeclaws', 'xscissor', 'nightslash'}
+    _FANG_MOVES = {'poisonfang', 'icefang', 'firefang', 'thunderfang', 'psychicfangs', 'hyperfang', 'superfang', 'crunch', 'bite', 'jawlock'}
     _KICK_MOVES = {'jumpkick', 'hijumpkick', 'tropkick', 'blazekick', 'lowkick', 'megakick', 'rollingkick', 'triplekick', 'tripleaxel'}
+    _TAIL_MOVES = {'irontail', 'aquatail', 'dragontail', 'poisontail', 'tailslap', 'tailglow', 'shedtail'}
+    _SHELL_MOVES = {'razorshell', 'shellsmash'}
     _ANATOMY_BANS: list[tuple[set[str], set[str], str]] = [
-        # Armless / wing-only birds / quadruped wolves / spheres / limbless pre-evos cannot learn punch moves
-        ({norm_key(x) for x in ('Delibird', 'Duskull', 'Shuppet', 'Flamigo', 'Zamazenta', "Farfetch'd", 'Ho-Oh', 'Tepig', 'Litten', 'Torracat', 'Bounsweet', 'Snivy', 'Servine', 'Serperior', 'Lapras', 'Bronzor', 'Bronzong', 'Orthworm', 'Pincurchin', 'Clamperl', 'Voltorb', 'Electrode', 'Gastly', 'Koffing', 'Weezing', 'Diglett', 'Dugtrio', 'Ekans', 'Arbok', 'Seviper', 'Milotic', 'Magikarp', 'Feebas', 'Wooper', 'Unown', 'Pineco', 'Forretress', 'Solrock', 'Lunatone', 'Baltoy', 'Beldum', 'Chingling', 'Chimecho', 'Cryogonal', 'Tynamo', 'Eelektrik', 'Klink', 'Klang', 'Klinklang', 'Hitmonlee')}, _PUNCH_MOVES, 'no punching limbs'),
+        # Armless / wing-only birds / quadrupeds / spheres / limbless pre-evos cannot learn punch moves
+        ({norm_key(x) for x in ('Delibird', 'Duskull', 'Shuppet', 'Flamigo', 'Zamazenta', "Farfetch'd", 'Ho-Oh', 'Tepig', 'Litten', 'Torracat', 'Bounsweet', 'Snivy', 'Servine', 'Serperior', 'Lapras', 'Bronzor', 'Bronzong', 'Orthworm', 'Pincurchin', 'Clamperl', 'Voltorb', 'Electrode', 'Gastly', 'Koffing', 'Weezing', 'Diglett', 'Dugtrio', 'Ekans', 'Arbok', 'Seviper', 'Milotic', 'Magikarp', 'Feebas', 'Wooper', 'Unown', 'Pineco', 'Forretress', 'Solrock', 'Lunatone', 'Baltoy', 'Beldum', 'Chingling', 'Chimecho', 'Cryogonal', 'Tynamo', 'Eelektrik', 'Klink', 'Klang', 'Klinklang', 'Hitmonlee', 'Pawmi', 'Krabby')}, _PUNCH_MOVES, 'no punching fists'),
         # Wingless mons cannot learn wing moves
-        ({norm_key(x) for x in ('Hoppip', 'Skiploom', 'Jumpluff', 'Rayquaza', 'Landorus', 'Minior', 'Grubbin', 'Charjabug', 'Diglett', 'Dugtrio', 'Snivy', 'Servine', 'Serperior', 'Gastly', 'Orthworm', 'Pincurchin')}, _WING_MOVES, 'no wings'),
-        # Clawless mons cannot learn claw moves
-        ({norm_key(x) for x in ('Bronzor', 'Bronzong', 'Shieldon', 'Bastiodon', 'Varoom', 'Revavroom', 'Orthworm', 'Cufant', 'Copperajah', 'Togedemaru', 'Jirachi', 'Meltan', 'Honedge', 'Doublade', 'Aegislash', 'Falinks', 'Carnivine', 'Dracovish', 'Servine', 'Serperior', 'Lapras', 'Shuppet', 'Pidove', 'Tranquill', 'Unfezant', 'Basculin')}, _CLAW_MOVES, 'no claws'),
-        # Fangless / jawless / beak-only mons cannot learn fang/bite moves
-        ({norm_key(x) for x in ('Pincurchin', 'Bellsprout', 'Weepinbell', 'Victreebel', 'Trubbish', 'Garbodor', 'Pawniard', 'Bisharp', 'Kingambit', 'Cacnea', 'Cacturne', 'Vullaby', 'Mandibuzz', 'Clamperl', 'Gorebyss', 'Metang')}, _FANG_MOVES, 'no fangs/biting jaws'),
-        # Legless / punching-only mons cannot learn kick moves
-        ({norm_key(x) for x in ('Bounsweet', 'Hitmonchan', 'Gastly', 'Diglett', 'Dugtrio', 'Snivy', 'Servine', 'Serperior', 'Orthworm', 'Clamperl')}, _KICK_MOVES, 'no kicking legs'),
+        ({norm_key(x) for x in ('Hoppip', 'Skiploom', 'Jumpluff', 'Rayquaza', 'Landorus', 'Minior', 'Grubbin', 'Charjabug', 'Diglett', 'Dugtrio', 'Snivy', 'Servine', 'Serperior', 'Gastly', 'Orthworm', 'Pincurchin', 'Blastoise', 'Wartortle', 'Squirtle')}, _WING_MOVES, 'no wings'),
+        # Clawless / cocoon / beak-only mons cannot learn claw/scissor/slash moves
+        ({norm_key(x) for x in ('Bronzor', 'Bronzong', 'Shieldon', 'Bastiodon', 'Varoom', 'Revavroom', 'Orthworm', 'Cufant', 'Copperajah', 'Togedemaru', 'Jirachi', 'Meltan', 'Honedge', 'Doublade', 'Aegislash', 'Falinks', 'Carnivine', 'Dracovish', 'Servine', 'Serperior', 'Lapras', 'Shuppet', 'Pidove', 'Tranquill', 'Unfezant', 'Basculin', 'Swadloon', 'Whirlipede', 'Spearow', 'Fearow')}, _CLAW_MOVES, 'no claws/blades'),
+        # Fangless / jawless / beak-only / spine-only mons cannot learn fang/bite moves
+        ({norm_key(x) for x in ('Pincurchin', 'Bellsprout', 'Weepinbell', 'Victreebel', 'Trubbish', 'Garbodor', 'Pawniard', 'Bisharp', 'Kingambit', 'Cacnea', 'Cacturne', 'Vullaby', 'Mandibuzz', 'Clamperl', 'Gorebyss', 'Metang', 'Tynamo', 'Overqwil')}, _FANG_MOVES, 'no fangs/biting jaws'),
+        # Legless / punching-only / baby-round mons cannot learn kick moves
+        ({norm_key(x) for x in ('Bounsweet', 'Hitmonchan', 'Gastly', 'Diglett', 'Dugtrio', 'Snivy', 'Servine', 'Serperior', 'Orthworm', 'Clamperl', 'Rowlet')}, _KICK_MOVES, 'no kicking legs'),
+        # Tailless crustaceans / crabs / pufferfish / dragonflies cannot learn whip-tail moves
+        ({norm_key(x) for x in ('Corphish', 'Crawdaunt', 'Kabuto', 'Kabutops', 'Qwilfish', 'Overqwil', 'Yanmega', 'Krabby', 'Kingler', 'Voltorb', 'Electrode', 'Bronzor', 'Bronzong')}, _TAIL_MOVES, 'no whip tail'),
+        # Shell-less reptiles / mushrooms cannot learn Razor Shell
+        ({norm_key(x) for x in ('Feraligatr', 'Totodile', 'Croconaw', 'Paras', 'Parasect', 'Turtwig', 'Grotle', 'Torterra')}, {'razorshell'}, 'no aquatic razor shell'),
     ]
     for ls in ls_cfg.get('learnsets', []):
         sp_nk = norm_key(ls['species'])
@@ -864,13 +899,173 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             for sp_set, mv_set, why in _ANATOMY_BANS:
                 if sp_nk in sp_set and mv_nk in mv_set:
                     errors.append(f"[Law 8j Anatomy] {ls['species']} cannot learn Redux move {m['move']!r} ({why})")
-    for te in ls_cfg.get('tm_additions', []):
+    for te in ls_cfg.get('tm_additions', []) + ls_cfg.get('ext_tm_additions', []):
         sp_nk = norm_key(te['species'])
         for mv in te.get('add_tms', []):
             mv_nk = norm_key(mv)
             for sp_set, mv_set, why in _ANATOMY_BANS:
                 if sp_nk in sp_set and mv_nk in mv_set:
                     errors.append(f"[Law 8j Anatomy] {te['species']} cannot learn Redux TM {mv!r} ({why})")
+
+    # Law 8k: 100% Distinct Rippling Surf/Rod Species Rosters + Monotonic Spring Wild BST Curve + Zero Duplicate Multi-Floor Dungeons
+    same_rip_surf = same_rip_rod = 0
+    spring_bst_by_split: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    by_eid_cfg = {int(loc['enc_id']): loc for loc in enc_cfg.get('locations', [])}
+    for loc in enc_cfg.get('locations', []):
+        eid = int(loc['enc_id'])
+        spl = int(loc['split']) if loc.get('split') is not None else 9
+        raw_e = bytes(n127.files[eid])
+        n_s = len(raw_e) // 232 if len(raw_e) in (232, 928) else 1
+        m_base = loc.get('methods', {})
+        for mn, sls in m_base.items():
+            if mn in ('surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
+                continue
+            for sl, wt in zip(sls, [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]):
+                sp_id = lut.species_id(sl['species'])
+                pidx = get_personal_entry_idx(n016, sp_id, int(sl.get('form', 0)))
+                spring_bst_by_split[spl].append((read_personal(bytes(n016.files[pidx]))['bst'], wt))
+        for s_idx in range(n_s):
+            b = s_idx * 232
+            eff = dict(m_base)
+            if s_idx > 0:
+                eff.update(loc.get('season_methods', {}).get(str(s_idx), {}))
+            if raw_e[b + 3] > 0 and raw_e[b + 4] > 0 and 'surf' in eff and 'rippling_surf' in eff:
+                s1 = {(x['species'], int(x.get('form', 0))) for x in eff['surf']}
+                s2 = {(x['species'], int(x.get('form', 0))) for x in eff['rippling_surf']}
+                if s1 == s2:
+                    same_rip_surf += 1
+                    errors.append(f"[Law 8k Rippling] enc_{eid} s={s_idx} ({loc.get('name')}) rippling_surf shares exact species set with surf")
+            if raw_e[b + 5] > 0 and raw_e[b + 6] > 0 and 'super_rod' in eff and 'rippling_rod' in eff:
+                s1 = {(x['species'], int(x.get('form', 0))) for x in eff['super_rod']}
+                s2 = {(x['species'], int(x.get('form', 0))) for x in eff['rippling_rod']}
+                if s1 == s2:
+                    same_rip_rod += 1
+                    errors.append(f"[Law 8k Rippling] enc_{eid} s={s_idx} ({loc.get('name')}) rippling_rod shares exact species set with super_rod")
+    prev_mean = -1.0
+    prev_spl = -1
+    for spl in sorted(spring_bst_by_split):
+        tw = sum(w for _, w in spring_bst_by_split[spl])
+        mean_bst = sum(b * w for b, w in spring_bst_by_split[spl]) / tw if tw else 0.0
+        if prev_spl >= 0 and mean_bst < prev_mean:
+            errors.append(f"[Law 8k Wild Curve] Split {spl} Spring mean BST {mean_bst:.1f} dips below Split {prev_spl} ({prev_mean:.1f})")
+        prev_mean, prev_spl = mean_bst, spl
+    for hidx, (_pid, nm, eids) in HABITAT_ENC_MAP.items():
+        if len(eids) <= 1:
+            continue
+        seen_sigs: dict[str, int] = {}
+        for eid in eids:
+            if eid not in by_eid_cfg:
+                continue
+            sig = json.dumps(by_eid_cfg[eid].get('methods', {}), sort_keys=True)
+            if sig in seen_sigs:
+                errors.append(f"[Law 8k Dungeon] {nm} enc_{eid} is byte-identical to enc_{seen_sigs[sig]}")
+            else:
+                seen_sigs[sig] = eid
+    stats['rippling_distinct'] = f'Surf {76-same_rip_surf}/76, Rod {76-same_rip_rod}/76'
+
+    # Law 4d (Zero Trainer AI Anti-Synergies), Law 4e (55 Boss EV/Nature Overrides), Law 6b (Normal vs Challenge Differentiation), Law 11 (Normal Route Pacing)
+    _BITE_MVS = {'bite','crunch','firefang','icefang','thunderfang','poisonfang','psychicfangs','hyperfang','jawlock','fishiousrend'}
+    _PUNCH_MVS = {'firepunch','icepunch','thunderpunch','drainpunch','machpunch','bulletpunch','shadowpunch','focuspunch','dynamicpunch','poweruppunch','hammerarm','icehammer','skyuppercut','dizzypunch','megapunch','cometpunch','plasmafists','wickedblow','surgingstrikes','jetpunch','ragefist','headlongrush'}
+    _SLICE_MVS = {'aircutter','airslash','aquacutter','behemothblade','bitterblade','ceaselessedge','crosspoison','cut','furycutter','kowtowcleave','leafblade','nightslash','populationbomb','psychocut','razorshell','razorleaf','sacredsword','secretsword','slash','solarblade','stoneaxe','xscissor'}
+    _PULSE_MVS = {'aurasphere','darkpulse','dragonpulse','healpulse','originpulse','terrainpulse','waterpulse'}
+    _MULTI_MVS = {'bulletseed','iciclespear','rockblast','pinmissile','bonerush','tailslap','watershuriken','scaleshot','armthrust','furyattack','furyswipes','spikecannon','barrage','cometpunch','doubleslap','tripleaxel','triplekick','populationbomb','doublehit','bonemerang','dualwingbeat','dualchop','geargrind','surgingstrikes','twinbeam','tachyoncutter'}
+    _CONSUMABLES = {'flyinggem','normalgem','focussash','sitrusberry','lumberry','whiteherb','powerherb','mentalherb','weaknesspolicy','redcard','ejectbutton','airballoon','electricseed','grassyseed','mistyseed','psychicseed','berryjuice','oranberry','liechiberry','salacberry','petayaberry','custapberry','boosterenergy','yacheberry','occaberry','passhoberry','wacanberry','rindoberry','chopleberry','kebiaberry','shucaberry','cobaberry','payapaberry','tangaberry','chartiberry','kasibberry','habanberry','colburberry','babiriberry','roseliberry','chilanberry'}
+    all_tr_by_id: dict[int, dict] = {}
+    for tr_obj in all_trainers:
+        all_tr_by_id[int(tr_obj['id'])] = tr_obj
+        tid = int(tr_obj['id'])
+        mons = tr_obj.get('pokemon', [])
+        team_mvs = {norm_key(m) for p in mons for m in p.get('moves', [])}
+        team_abs = {norm_key(p.get('ability', '')) for p in mons}
+        for p in mons:
+            mvs_nk = [norm_key(m) for m in p.get('moves', [])]
+            ab_nk = norm_key(p.get('ability', ''))
+            it_nk = norm_key(p.get('item', ''))
+            if 'acrobatics' in mvs_nk and it_nk and it_nk not in _CONSUMABLES:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Acrobatics + permanent item {p.get('item')}")
+            if ab_nk in ('harvest', 'cheekpouch', 'ripen') and 'berry' not in it_nk:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} {p.get('ability')} without Berry")
+            if ab_nk == 'ironfist' and not (set(mvs_nk) & _PUNCH_MVS):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Iron Fist with 0 punching moves")
+            if ab_nk == 'ironfist' and it_nk == 'flameorb':
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Iron Fist with Flame Orb (burn halves Atk)")
+            if ab_nk == 'megalauncher' and not (set(mvs_nk) & _PULSE_MVS):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Mega Launcher with 0 pulse moves")
+            if ab_nk == 'sharpness' and not (set(mvs_nk) & _SLICE_MVS):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Sharpness with 0 slicing moves")
+            if ab_nk == 'skilllink' and not (set(mvs_nk) & _MULTI_MVS):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Skill Link with 0 multi-hit moves")
+            if ab_nk == 'strongjaw' and not (set(mvs_nk) & _BITE_MVS):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Strong Jaw with 0 biting moves")
+            if ab_nk == 'technician' and not any(0 < lut.move_id(m) < len(n021.files) and 1 <= n021.files[lut.move_id(m)][3] <= 60 for m in p.get('moves', [])):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Technician with 0 <=60 BP moves")
+            if ab_nk == 'unburden' and not it_nk:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Unburden without held item")
+            if 'risingvoltage' in mvs_nk and not (team_mvs & {'electricterrain', 'electerrain'}) and 'electricsurge' not in team_abs:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Rising Voltage without team Electric Terrain")
+            if 'expandingforce' in mvs_nk and not (team_mvs & {'psychicterrain', 'psyterrain'}) and 'psychicsurge' not in team_abs:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Expanding Force without team Psychic Terrain")
+            if ('solarbeam' in mvs_nk or 'solarblade' in mvs_nk) and it_nk not in ('powerherb', 'charizarditey') and 'sunnyday' not in team_mvs and 'drought' not in team_abs and 'orichalcumpulse' not in team_abs:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Solar Beam/Blade without Sun/Power Herb")
+            pr = read_personal(bytes(n016.files[get_personal_entry_idx(n016, lut.species_id(p['species']), int(p.get('form', 0)))]))
+            cats = [n021.files[lut.move_id(m)][2] for m in p.get('moves', []) if 0 < lut.move_id(m) < len(n021.files)]
+            if pr['atk'] - pr['spa'] >= 35 and 2 in cats and 1 not in cats:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} pure physical (Atk={pr['atk']},SpA={pr['spa']}) has only special attacks")
+            if pr['spa'] - pr['atk'] >= 35 and 1 in cats and 2 not in cats:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} pure special (Atk={pr['atk']},SpA={pr['spa']}) has only physical attacks")
+
+    # Law 4e: Boss EV/Nature Override Sync Check across all 55 AL[4] bosses
+    n092_sim = ndspy.narc.NARC(n092.save())
+    boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021)
+    if boss_synced != 55:
+        errors.append(f"[Law 4e Boss Overrides] Synced {boss_synced}/55 BB2 boss override tables")
+    stats['boss_overrides_synced'] = f'{boss_synced}/55'
+
+    # Law 6b: Normal vs Challenge Boss Differentiation Monotonicity (all 18 pairs)
+    _DIFF_PAIRS = [
+        (156, 764), (157, 765), (154, 766), (153, 767), (158, 768), (155, 769), (159, 770), (160, 771),
+        (38, 772), (40, 773), (39, 774), (41, 775), (341, 776),
+        (143, 777), (145, 778), (144, 779), (146, 780), (536, 781),
+    ]
+    strictly_larger_cnt = 0
+    for nid, cid in _DIFF_PAIRS:
+        nt, ct = all_tr_by_id.get(nid), all_tr_by_id.get(cid)
+        if not nt or not ct:
+            errors.append(f"[Law 6b Difficulty] Missing Normal/Challenge pair tr_{nid}/tr_{cid}")
+            continue
+        if len(ct['pokemon']) < len(nt['pokemon']):
+            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} has fewer mons ({len(ct['pokemon'])}) than Normal tr_{nid} ({len(nt['pokemon'])})")
+        if len(ct['pokemon']) > len(nt['pokemon']):
+            strictly_larger_cnt += 1
+        n_items = sum(1 for p in nt['pokemon'] if p.get('item'))
+        c_items = sum(1 for p in ct['pokemon'] if p.get('item'))
+        if c_items <= n_items:
+            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} items ({c_items}) not strictly greater than Normal tr_{nid} ({n_items})")
+        if int(ct.get('default_ivs', 0)) < int(nt.get('default_ivs', 0)):
+            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} IVs < Normal tr_{nid}")
+        n_sps = {p['species'] for p in nt['pokemon']}
+        c_sps = {p['species'] for p in ct['pokemon']}
+        if n_sps == c_sps:
+            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} and Normal tr_{nid} have identical species rosters!")
+    if strictly_larger_cnt < 10:
+        errors.append(f"[Law 6b Difficulty] Only {strictly_larger_cnt}/18 Challenge bosses have strictly larger party sizes (min 10)")
+    stats['difficulty_pairs_verified'] = f'18/18 ({strictly_larger_cnt} +1 mon)'
+
+    # Law 11: Normal Route Pacing Gate (2.2-2.8 avg mons, <= 15% items, 0 6-mon route teams)
+    route_list = routes_cfg.get('trainers', [])
+    if route_list:
+        r_mons = sum(len(t['pokemon']) for t in route_list)
+        r_avg = r_mons / len(route_list)
+        r_items = sum(1 for t in route_list for m in t['pokemon'] if m.get('item'))
+        r_item_pct = 100.0 * r_items / r_mons if r_mons else 0.0
+        r_six = sum(1 for t in route_list if len(t['pokemon']) == 6)
+        if not (2.2 <= r_avg <= 2.8):
+            errors.append(f"[Law 11 Route Pacing] Normal route avg mons {r_avg:.2f} outside [2.20, 2.80]")
+        if r_item_pct > 15.0:
+            errors.append(f"[Law 11 Route Pacing] Normal route item rate {r_item_pct:.1f}% exceeds 15.0% cap")
+        if r_six > 0:
+            errors.append(f"[Law 11 Route Pacing] Found {r_six} 6-Pokémon route trainers (must be 0)")
+        stats['route_pacing'] = f'avg {r_avg:.2f} mons, {r_item_pct:.1f}% items, {r_six} 6-mon'
 
     # 6. Law 2 Automated Counterplay Gate on curriculum.json (strict completeness, uniqueness, reachability, Slot 1/2 ability, move<=cap, TM compat & mart split/price!)
     curr_cfg = load_json('curriculum.json', {'milestones': []})
@@ -950,7 +1145,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         for sol in solutions:
             try:
                 sp_id = lut.species_id(sol['species'])
-                if not str(sol.get('source', '')).strip():
+                src_str = str(sol.get('source', '')).strip()
+                if not src_str:
                     errors.append(f"[Law 2 Source] {ms_name} {sol['species']} missing source description")
                 sol_moves = sol.get('moves', [])
                 distinct_sol_moves = {norm_key(str(m)) for m in sol_moves if str(m).strip()}
@@ -961,10 +1157,27 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 anc_base = _ancestors_base(sp_id)
                 anc_pidx = _ancestors_pidx(pidx)
 
-                # 1) Wild reachability at <= split
+                # 1) Wild reachability at <= split AND real verified source_enc_id (rejects fictional sources!)
                 best_spl = min((earliest_wild_split[a] for a in anc_base if a in earliest_wild_split), default=99)
                 if best_spl > split:
                     errors.append(f"[Law 2 Reachability] {ms_name} (split {split}) {sol['species']} not wild-obtainable at <= split {split} (earliest={best_spl})")
+                src_eid = sol.get('source_enc_id')
+                if src_eid is None or int(src_eid) not in by_eid_cfg:
+                    errors.append(f"[Law 2 Source] {ms_name} {sol['species']} missing valid source_enc_id (got {src_eid!r})")
+                else:
+                    src_loc = by_eid_cfg[int(src_eid)]
+                    src_loc_name = str(src_loc.get('name', ''))
+                    if src_loc_name and norm_key(src_loc_name) not in norm_key(src_str):
+                        errors.append(f"[Law 2 Source] {ms_name} {sol['species']} source {src_str!r} does not match real zone name {src_loc_name!r} (enc_{src_eid})")
+                    src_spl = int(src_loc['split']) if src_loc.get('split') is not None else 9
+                    found_in_src = False
+                    for mn_s, sls_s in src_loc.get('methods', {}).items():
+                        eff_s = max(src_spl, 5) if mn_s in ('surf', 'rippling_surf') else (max(src_spl, 9) if mn_s in ('super_rod', 'rippling_rod') else src_spl)
+                        if eff_s <= split and any(lut.species_id(sl['species']) in anc_base for sl in sls_s):
+                            found_in_src = True
+                            break
+                    if not found_in_src:
+                        errors.append(f"[Law 2 Source] {ms_name} (split {split}) {sol['species']} / ancestors do not spawn at claimed enc_{src_eid} ({src_loc_name}) at <= split {split}")
 
                 # 2) Slot 1/2 ability (NEVER Hidden!)
                 if 'ability' in sol:
@@ -975,12 +1188,12 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                             f"(Slot1={lut.ability_names[p_r['ability1']]}, Slot2={lut.ability_names[p_r['ability2']]})"
                         )
 
-                # 3) All listed moves learnable at <= cap (level-up of species/ancestors OR compatible TM reachable at <= split, and <= ₽10,000 for Tier <= 2!)
+                # 3) All listed moves learnable at <= cap (level-up of species/ancestors OR compatible TM01-TM125 reachable at <= split, and <= ₽10,000 for Tier <= 2!)
                 lvl_mids: set[int] = set()
                 tm_compat_mids: set[int] = set()
                 for a_idx in anc_pidx:
                     lvl_mids |= read_levelup_moves(bytes(n018.files[a_idx]), max_level=cap)
-                    tm_compat_mids |= _tm_ids(bytes(n016.files[a_idx]))
+                    tm_compat_mids |= _tm_ids(bytes(n016.files[a_idx])) | read_tml1_compat(tml_patched, a_idx, ext_tm_map)
                 avail_tm_iids_by_move: dict[int, list[int]] = {}
                 for iid, s_avail in earliest_item_split.items():
                     if s_avail <= split and iid in tm_to_move:

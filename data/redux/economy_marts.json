@@ -24,7 +24,8 @@
         "TM39",
         "TM76",
         "TM99",
-        "Sitrus Berry"
+        "Sitrus Berry",
+        "Heart Scale"
       ],
       "note": "Split 1-2: Adds Taunt, Rock Tomb, Struggle Bug, Bullet Seed, Sitrus Berry for Roxie & Burgh"
     },
@@ -44,7 +45,13 @@
         "TM40",
         "TM115",
         "TM100",
-        "TM111"
+        "TM111",
+        "Heart Scale",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard"
       ],
       "note": "Split 3-4: Adds Brick Break, Roar, Low Sweep, Bulldoze, Aerial Ace, Stealth Rock, Giga Drain, Drain Punch for Elesa & Clay"
     },
@@ -66,7 +73,13 @@
         "TM80",
         "TM42",
         "TM107",
-        "TM117"
+        "TM117",
+        "Heart Scale",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard"
       ],
       "note": "Split 5-6: Adds Will-O-Wisp, U-turn, Volt Switch, Rock Slide, Facade, Roost, Dark Pulse for Skyla & Plasma"
     },
@@ -90,7 +103,13 @@
         "TM92",
         "TM110",
         "TM107",
-        "TM117"
+        "TM117",
+        "Heart Scale",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard"
       ],
       "note": "Split 7: Adds Swords Dance, Substitute, Toxic, Trick Room, Dragon Pulse for Drayden/Marlon/Plasma climax"
     },
@@ -121,7 +140,13 @@
         "TM29",
         "TM53",
         "TM91",
-        "TM122"
+        "TM122",
+        "Heart Scale",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard"
       ],
       "note": "Split 8: Full competitive TM arsenal (Earthquake, Ice Beam, Thunderbolt, Flamethrower, Sludge Bomb, Shadow Ball, Psychic, Energy Ball, Flash Cannon, Triple Axel)"
     },
@@ -141,7 +166,8 @@
         "Chople Berry",
         "Soothe Bell"
       ],
-      "note": "Replaces 7 Mail items with early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell"
+      "note": "Replaces 7 Mail items with early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell",
+      "add_items": []
     },
     {
       "mart_id": 9,
@@ -159,7 +185,8 @@
         "Black Sludge",
         "SilverPowder"
       ],
-      "note": "Replaces 7 Mail items with Poison/Bug/Fire resist berries & status berries for Roxie & Burgh"
+      "note": "Replaces 7 Mail items with Poison/Bug/Fire resist berries & status berries for Roxie & Burgh",
+      "add_items": []
     },
     {
       "mart_id": 28,
@@ -176,7 +203,8 @@
         "Electric Seed",
         "Wide Lens"
       ],
-      "note": "Replaces 7 Mail items with Electric/Ground counterplay items & Terrain tools ahead of Elesa"
+      "note": "Replaces 7 Mail items with Electric/Ground counterplay items & Terrain tools ahead of Elesa",
+      "add_items": []
     },
     {
       "mart_id": 11,
@@ -194,7 +222,8 @@
         "Mental Herb",
         "Rocky Helmet"
       ],
-      "note": "Replaces 8 Mail items with Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay"
+      "note": "Replaces 8 Mail items with Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay",
+      "add_items": []
     },
     {
       "mart_id": 13,
@@ -211,7 +240,8 @@
         "Power Herb",
         "Red Card"
       ],
-      "note": "Replaces 8 Mail items with Flying/Rock berries, Heavy-Duty Boots, Safety Goggles, and Red Card for Skyla"
+      "note": "Replaces 8 Mail items with Flying/Rock berries, Heavy-Duty Boots, Safety Goggles, and Red Card for Skyla",
+      "add_items": []
     },
     {
       "mart_id": 29,
@@ -228,7 +258,8 @@
         "Eject Button",
         "Shed Shell"
       ],
-      "note": "Replaces 7 Mail items with Ice/Dragon resist berries, Heat/Icy Rocks, and pivot items ahead of Drayden"
+      "note": "Replaces 7 Mail items with Ice/Dragon resist berries, Heat/Icy Rocks, and pivot items ahead of Drayden",
+      "add_items": []
     },
     {
       "mart_id": 18,
@@ -245,7 +276,8 @@
         "Psychic Seed",
         "Misty Seed"
       ],
-      "note": "Replaces 7 Mail items with Ghost/Dark/Psychic/Steel berries and Terrain Seeds for E4 prep"
+      "note": "Replaces 7 Mail items with Ghost/Dark/Psychic/Steel berries and Terrain Seeds for E4 prep",
+      "add_items": []
     },
     {
       "mart_id": 31,
@@ -263,7 +295,8 @@
         "Choice Scarf",
         "Life Orb"
       ],
-      "note": "Replaces 7 Mail items with premier endgame competitive held items"
+      "note": "Replaces 7 Mail items with premier endgame competitive held items",
+      "add_items": []
     },
     {
       "mart_id": 14,
@@ -281,7 +314,8 @@
         "Toxic Orb",
         "Booster Energy"
       ],
-      "note": "Replaces 8 Mail items with sustain, wall, status-orb, and Paradox Booster Energy items"
+      "note": "Replaces 8 Mail items with sustain, wall, status-orb, and Paradox Booster Energy items",
+      "add_items": []
     },
     {
       "mart_id": 22,
