@@ -606,3 +606,63 @@ def patch_script_items(n056: ndspy.narc.NARC, items: list[dict], lut: BB2Lookup)
     for fid, buf in modified_files.items():
         n056.files[fid] = bytes(buf)
     return count
+
+
+def encode_gen5_dialogue_codes(text: str) -> list[int]:
+    """Encode plain dialogue text with \\n, [SCROLL], and [PAGE] tags into Gen 5 UTF-16 codewords."""
+    codes: list[int] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        if text.startswith('[PAGE]', i):
+            codes.extend((0xF000, 0xBE01, 0x0000))
+            i += 6
+        elif text.startswith('[SCROLL]', i):
+            codes.extend((0xF000, 0xBE00, 0x0000))
+            i += 8
+        elif text[i] == '\n':
+            codes.append(0xFFFE)
+            i += 1
+        else:
+            codes.append(ord(text[i]))
+            i += 1
+    codes.append(0xFFFF)
+    return codes
+
+
+def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes:
+    """Replace specific strings in a single-section Gen 5 text container (a/0/0/3),
+    preserving every untouched string verbatim and encrypting patched strings cleanly."""
+    sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
+    assert sec_cnt == 1 and sec_off == 16, f'Unexpected Gen 5 text header: sec_cnt={sec_cnt}, sec_off={sec_off}'
+    entries: list[tuple[bytes, int, int]] = []
+    for i in range(str_cnt):
+        off, length, flags = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
+        if i in replacements:
+            codes = encode_gen5_dialogue_codes(replacements[i])
+            n_codes = len(codes)
+            key = (0x2983 * (i + 1)) & 0xFFFF
+            enc = []
+            for c in codes:
+                enc.append(c ^ key)
+                key = ((key << 3) | (key >> 13)) & 0xFFFF
+            blob = struct.pack(f'<{n_codes}H', *enc)
+            entries.append((blob, n_codes, 0))
+        else:
+            pos = sec_off + off
+            entries.append((raw[pos : pos + length * 2], length, flags))
+
+    header_table_sz = 4 + str_cnt * 8
+    cur_off = header_table_sz
+    table_buf = bytearray()
+    str_buf = bytearray()
+    for blob, length, flags in entries:
+        table_buf.extend(struct.pack('<IHH', cur_off, length, flags))
+        str_buf.extend(blob)
+        cur_off += len(blob)
+    sec_sz = header_table_sz + len(str_buf)
+    out = bytearray(struct.pack('<HHIII', sec_cnt, str_cnt, sec_sz, unk, sec_off))
+    out.extend(struct.pack('<I', sec_sz))
+    out.extend(table_buf)
+    out.extend(str_buf)
+    return bytes(out)

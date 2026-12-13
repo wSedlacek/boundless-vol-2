@@ -29,7 +29,7 @@ from tools.redux_lib import (
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS,
     BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset, patch_script_items,
-    encode_trainer, rescale_trainer_levels,
+    patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
 )
 from research.ingest_nds_roms import ENC_SLOTS
@@ -51,6 +51,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         rom = ndspy.rom.NintendoDSRom.fromFile(BASE_ENHANCED_ROM)
     lut = BB2Lookup(rom)
 
+    n003 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/3')])
     n016 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
     n018 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
     n019 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
@@ -495,6 +496,27 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             except Exception as exc:
                 errors.append(f"[Law 2 Curriculum] {ms_name} solution {sol.get('species')}: {exc}")
     stats['curriculum_milestones'] = len(curr_cfg.get('milestones', []))
+
+    # 7. Law 2 Dialogue Hints Validation (a/0/0/3 round-trip check)
+    dlg_cfg = load_json('dialogue_hints.json', {'hints': []})
+    by_bank: dict[int, dict[int, str]] = {}
+    for h in dlg_cfg.get('hints', []):
+        bid, lid, txt = int(h['bank_id']), int(h['line_id']), str(h['text'])
+        if not (0 <= bid < len(n003.files)):
+            errors.append(f"[dialogue_hints] Invalid a/0/0/3 bank_id {bid} ({h.get('gym')})")
+            continue
+        by_bank.setdefault(bid, {})[lid] = txt
+    for bid, repl in by_bank.items():
+        try:
+            patched_bank = patch_gen5_dialogue_table(bytes(n003.files[bid]), repl)
+            # Sanity-check header & string count preserved
+            _, sc_old = struct.unpack_from('<HH', bytes(n003.files[bid]), 0)
+            _, sc_new = struct.unpack_from('<HH', patched_bank, 0)
+            if sc_old != sc_new:
+                errors.append(f"[dialogue_hints] a/0/0/3[{bid}] string count changed {sc_old}->{sc_new}")
+        except Exception as exc:
+            errors.append(f"[dialogue_hints] a/0/0/3[{bid}]: {exc}")
+    stats['dialogue_hints_patched'] = len(dlg_cfg.get('hints', []))
 
     return errors, stats
 

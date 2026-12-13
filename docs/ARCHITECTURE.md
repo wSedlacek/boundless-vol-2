@@ -4,9 +4,9 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 
 ---
 
-## 1. ARM9 10-Segment Autoload Layout
+## 1. ARM9 9-Segment Autoload Layout (Layer 1 Base)
 
-`tools/build_patch.py` starts from Boundless Black 2 `v1.0.10` patched with **Boundless Collection `r26`**, decompresses ARM9 (`comp_end = 0`), merges **OST `V24`**, **Definitive Edition moves/TMs**, and **Overworld Encounters** into `AL[4]` / `AL[5]`, keeps Collection's `AL[6]` untouched, and appends three new autoload segments (`AL[7]`, `AL[8]`, `AL[9]`):
+`tools/build_patch.py` starts from Boundless Black 2 `v1.0.10` patched with **Boundless Collection `r26`** (with Nuzlocke hooks stripped into optional Layer 2b `boundless-black2-nuzlocke.xdelta`), decompresses ARM9 (`comp_end = 0`), merges **OST `V24+`**, **Definitive Edition moves/TMs**, and **Overworld Encounters** into `AL[4]` / `AL[5]`, places relocated Definitive move handlers inside Nuzlocke's freed `AL[6]` hole (`0x02235080..0x02235F20`), and appends two autoload segments (`AL[7]`, `AL[8]`):
 
 | Segment | RAM Start | RAM End | Code/Data Size | BSS Size | Owner / Contents |
 |---|---|---|---|---|---|
@@ -16,16 +16,14 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 | `AL[3]` | `0x06898000` | `0x06898020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x06898000`) |
 | `AL[4]` | `0x021FD080` | `0x02220B48` | `0x023AC8` | `0x0000` | BB2 `v1.0.10` + **Collection `r26`** (6 sites) + **OST `V24`** (68 in-place bytes + `+0x30C` tail `0x0222083C..0x02220B48`) + **Definitive moves/TM120–125** (239 in-place bytes, 6 remapped ptrs) + **OW sprite hook** (`0x0220DD76`) |
 | `AL[5]` | `0x01FF93A0` | `0x01FFFDA0` | `0x006A00` | `0x0000` | Vanilla / BB2 ITCM extension + **Definitive moves** (43 bytes, 6 remapped ptrs, 3 remapped BLs) |
-| `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** payload (untouched; Collection reserves `0x02236220..0x02236480` up to `COL_ARENALO_ORIG`) |
-| `AL[7]` | `0x02236480` | `0x02239880` | `0x0026C0` | `0x0D40` | `0x02236480..0x022384E8`: Compiled `build/payload.bin` (Battle Scan + 3D BGs + Enemy AI); `0x02238500..0x02238B40`: Relocated **OW `AL7`** (`0x640 B`); `0x02238B40..0x02239880`: **OW `BSS`** (`0xD40 B`, zeroed by `do_autoload`) |
+| `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** (Nuzlocke stripped into Layer 2b) + relocated **Definitive moves/TM120–125** in freed hole (`0x02235080..0x02235F20`) + **`3D BACKDROPS`** Options row 15 strings |
+| `AL[7]` | `0x02236480` | `0x0223A880` | `~0x3660` | `0x0D40` | Compiled `build/payload.bin` (Battle Scan, 3D BGs + toggle, Portable PC on `SELECT`, Edge EXP + Difficulty Caps, 11 deterministic ability hooks, Enemy AI) + Relocated **OW `AL7`** (`0x02239500`, `0x640 B`) + **OW `BSS`** (`0x02239B40`, `0xD40 B`) |
 | `AL[8]` | `0x02220B50` | `0x02221910` | `0x000DC0` | `0x0000` | Relocated **OW `AL6`** (`0xDB4 B`, padded to `0xDC0 B`) tucked into the unused gap between OST `AL[4]` end (`0x02220B48`) and BB2's `0x02221C80` buffer |
-| `AL[9]` | `0x02239900` | `0x0223A7A0` | `0x000EA0` | `0x0000` | Relocated **Definitive Edition moves/TM120–125** handlers & tables (5 self-contained blobs: `DEF_AL4_TAIL`, `DEF_AL9_ALL`, `DEF_AL10_MOVES`, `DEF_AL7_MOVES`, `DEF_AL8_MOVES`) |
 
 ### Main RAM Heap & ArenaLo Budget
 
-- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x0223A800`** (`+0x4380` bytes for `AL[7]` code + OW `AL7` + OW `BSS` + `AL[9]` Definitive moves).
-- **NDS Heap 1 (`0x0208EE70`):** `0x001A1E00` (Collection) → **`0x0019CE00`** (`-20 KB` vs Collection, `-28 KB` vs vanilla; `1,691 KB` remaining).
-- **Top of Heaps:** `ArenaLo (0x0223A800) + Heap0 (0x6000) + Heap1 (0x19CE00) = 0x023DD600` — over `10.5 KB` of headroom below `0x023E0000`.
+- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x0223A900`** (reclaimed `+4 KB` via Nuzlocke isolation + Definitive hole packing, then used cleanly for custom Layer 1 hooks).
+- **NDS Heap 1 (`0x0208EE70`):** **`0x0019CE00`** (`1,691 KB` remaining; `>10 KB` headroom below `0x023E0000`).
 
 ### `AL[4]` Disjointness Verification
 
@@ -95,7 +93,9 @@ All modified NitroFS files are strictly disjoint between suites:
 | `a/1/5/1` (entries `0, 1, 2`) | **3D Backgrounds** | Expands `bgIDs` `22 -> 84`, `modelSets` `48 -> 118`, `pedestalSets` `36 -> 45` |
 | `a/1/6/9` (entries `0, 1, 2, 3, 7`) | **Enemy AI** | Cascade White Battle AI bytecode scripts with CFG-traversed move/ability/item ID remapping to BB2 |
 | `a/2/4/7` (fid `594`) | **OST `V24`** | PWT custom music table |
-| `swan_sound_data.sdat` (fid `346`) | **OST `V24`** | Rebuilt & deduplicated SDAT sound archive |
+| `a/0/0/2` (entry `375`) | **Deterministic Abilities** | Updates 14 in-game ability descriptions matching `src/ability_modernization.c` |
+| `a/0/0/3`, `a/0/1/6`, `a/0/1/8`, `a/0/1/9`, `a/0/2/1`, `a/0/5/6`, `a/0/9/1`, `a/0/9/2`, `a/1/2/7`, `a/2/8/2`, `a/2/8/3` | **Layer 2a Optional Redux** | Pure data-NARC overhaul (ZERO ARM9/overlay edits): Gym Guide dialogue briefings, species/forms, learnsets, evolutions, moves, overworld ground items, trainers, wild encounters, PokéMarts |
+| `swan_sound_data.sdat` (fid `346`) | **OST `V24+`** | Rebuilt & deduplicated SDAT sound archive (`n=6227`) |
 
 ---
 
@@ -103,7 +103,7 @@ All modified NitroFS files are strictly disjoint between suites:
 
 Because the OST SDAT and 3D background models grow the packed NTR filesystem past Boundless Black 2's original TWL offset (`0x1DB00000`), `tools/build_patch.py` relocates the TWL/DSi region cleanly to `0x1F800000` (`504 MB`, aligned to `0x80000`):
 
-- Packed NTR end (`header[0x80]`): `0x1F5D0BE0` (`<= 0x1F800000`)
+- Packed NTR end (`header[0x80]`): `0x1E466068` (`484.4 MB <= 0x1F800000`, `~19.6 MB` headroom)
 - Relocated `arm9iOff` (`header[0x1C0]`): `0x1F803000` (`TWL_SHIFT_DELTA = +0x01D00000`)
 - Final ROM size (`header[0x210]`): `0x1F86C400` (`504.42 MB < 512 MB` NDS cartridge limit)
 - NDS Header CRC16 (`header[0x15E]`): recomputed via Modbus CRC-16 and asserted by `tools/verify_rom.py`.

@@ -1,0 +1,101 @@
+{
+  "description": "Law 2 Teach->Equip->Test Gym Guide tactical briefings in a/0/0/3 covering all 8 Unova Gyms (Clyde) and 7 Johto Gyms. Preserves all puzzle hints and native Gen 5 textbox pagination ([PAGE] = clear box, [SCROLL] = scroll line, \\n = newline).",
+  "hints": [
+    {
+      "gym": "Aspertia City Gym (Cheren)",
+      "bank_id": 171,
+      "line_id": 22,
+      "text": "Watch out for Cheren's Work Up[SCROLL]\nstrategy and his ace Herdier![PAGE]\nFighting moves, Intimidate, or status[SCROLL]\nwill shut down his setup fast![PAGE]\nTip: Every wild Pokémon in Redux has[SCROLL]\nat least a 5% encounter rate!"
+    },
+    {
+      "gym": "Virbank City Gym (Roxie)",
+      "bank_id": 181,
+      "line_id": 1,
+      "text": "The Trainers here all use Poison-type[SCROLL]\nPokémon and Toxic Spikes![PAGE]\nWatch out for Speed Boost Whirlipede[SCROLL]\nand Poison/Fire Koffing on Challenge![PAGE]\nGround, Psychic, or Poison absorbers[SCROLL]\nand Pecha Berries will carry you far!"
+    },
+    {
+      "gym": "Castelia City Gym (Burgh)",
+      "bank_id": 35,
+      "line_id": 6,
+      "text": "The theme of this Gym is cocoons![SCROLL]\nClimb inside to travel up the threads![PAGE]\nBurgh loves Sticky Web and his ace[SCROLL]\nSharpness Leavanny--watch for new[SCROLL]\nBug/Ghost and Bug/Ground twists![PAGE]\nFire, Flying, Rock, or priority moves[SCROLL]\nwill tear straight through his web!"
+    },
+    {
+      "gym": "Nimbasa City Gym (Elesa)",
+      "bank_id": 73,
+      "line_id": 20,
+      "text": "Defeat the Trainers on the catwalk[SCROLL]\nto reach the main stage![PAGE]\nElesa chains Volt Switch under[SCROLL]\nElectric Terrain--and watch out for[SCROLL]\nEmolga, Electric/Poison Pincurchin,[SCROLL]\nand Electric/Fire Zebstrika![PAGE]\nGround types, Volt Absorb, or Grass[SCROLL]\nand Rock coverage can break her rhythm!"
+    },
+    {
+      "gym": "Driftveil City Gym (Clay)",
+      "bank_id": 108,
+      "line_id": 22,
+      "text": "Gym Leader Clay rules Sandstorm[SCROLL]\nwith Ground-type powerhouses![PAGE]\nHis Sand Rush Excadrill is blazing[SCROLL]\nfast--and watch for Water counters![PAGE]\nWater, Grass, Ice, Air Balloon, or a[SCROLL]\nweather change can turn the tide![PAGE]\nOh, and the floor lights up where[SCROLL]\nyou've walked to guide your way!"
+    },
+    {
+      "gym": "Mistralton City Gym (Skyla)",
+      "bank_id": 127,
+      "line_id": 8,
+      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla runs Tailwind speed control,[SCROLL]\nMega Pidgeot, and No Guard Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves can ground her fleet!"
+    },
+    {
+      "gym": "Mistralton City Gym (Skyla - alt line)",
+      "bank_id": 127,
+      "line_id": 9,
+      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla runs Tailwind speed control,[SCROLL]\nMega Pidgeot, and No Guard Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves can ground her fleet!"
+    },
+    {
+      "gym": "Opelucid City Gym (Drayden)",
+      "bank_id": 140,
+      "line_id": 21,
+      "text": "Climb onto the dragon's head and aim[SCROLL]\nfor Drayden at the top![PAGE]\nHe commands Dragon Dance sweepers,[SCROLL]\nDragon/Water Goodra, and his newly[SCROLL]\narmored Dragon/Steel ace Haxorus![PAGE]\nFairy alone gets punished by Iron Head[SCROLL]\n--bring Ground, Fighting, or Ice too!"
+    },
+    {
+      "gym": "Humilau City Gym (Marlon)",
+      "bank_id": 190,
+      "line_id": 10,
+      "text": "Hop across the lily pads and glide[SCROLL]\nacross the water to reach Marlon![PAGE]\nHe unleashes Rain offense, Swift Swim[SCROLL]\nspeedsters, Water/Fighting bruisers,[SCROLL]\nand his bulky ace Jellicent![PAGE]\nGrass, Electric, Water absorbers, or[SCROLL]\nweather control will shut him down!"
+    },
+    {
+      "gym": "Violet City Gym (Falkner)",
+      "bank_id": 783,
+      "line_id": 1,
+      "text": "Yo, Champ in the making![PAGE]\nFalkner commands Tailwind and sharp[SCROLL]\nFighting/Flying Staraptor offense![PAGE]\nElectric, Rock, and Ice moves--or[SCROLL]\nTrick Room--will clip his wings!"
+    },
+    {
+      "gym": "Azalea Town Gym (Bugsy)",
+      "bank_id": 798,
+      "line_id": 0,
+      "text": "Yo, challenger! Bugsy's nest is packed[SCROLL]\nwith fierce Bug-type specialists![PAGE]\nWatch out for Bug/Dragon Yanmega[SCROLL]\nand his Mega Scizor finisher![PAGE]\nFire, Flying, and Rock moves will[SCROLL]\nburn right through his swarm!"
+    },
+    {
+      "gym": "Goldenrod City Gym (Whitney)",
+      "bank_id": 819,
+      "line_id": 8,
+      "text": "Yo! Champ in the making![PAGE]\nWhitney's Normal-type squad packs[SCROLL]\nNormal/Fighting Lopunny, bulky tanks,[SCROLL]\nand her iconic ace Miltank![PAGE]\nStrong Fighting moves, Will-O-Wisp,[SCROLL]\nand Knock Off will break her wall!"
+    },
+    {
+      "gym": "Ecruteak City Gym (Morty)",
+      "bank_id": 771,
+      "line_id": 7,
+      "text": "Yo! Champ in the making![PAGE]\nMorty commands tricky Ghost variants:[SCROLL]\nGhost/Steel Cofagrigus, Ghost/Fighting[SCROLL]\nDusknoir, and Ghost/Fairy Mismagius![PAGE]\nDark coverage, Knock Off, and status[SCROLL]\nprotection will pierce his fog!"
+    },
+    {
+      "gym": "Cianwood City Gym (Chuck)",
+      "bank_id": 754,
+      "line_id": 2,
+      "text": "Chuck's Fighting-type brawlers hit[SCROLL]\nlike boulders with ruthless priority![PAGE]\nFairy, Psychic, and Flying moves--or[SCROLL]\nIntimidate--will break their guard.[PAGE]\nStop the pounding waterfall first so[SCROLL]\nChuck can hear your challenge!"
+    },
+    {
+      "gym": "Olivine City Gym (Jasmine)",
+      "bank_id": 749,
+      "line_id": 9,
+      "text": "Jasmine leads pure-Steel Aggron,[SCROLL]\nMega Steelix, Tinkaton, and Gholdengo![PAGE]\nFire, Fighting, and Ground coverage[SCROLL]\nwill crack her iron defense!"
+    },
+    {
+      "gym": "Blackthorn City Gym (Clair)",
+      "bank_id": 845,
+      "line_id": 0,
+      "text": "Yo! Champ in the making![PAGE]\nClair commands mythical Dragons,[SCROLL]\nincluding swift Kingdra and heavy[SCROLL]\nsweepers with sharp coverage![PAGE]\nIce, Fairy, and Dragon moves--plus[SCROLL]\nspeed control--will claim her Badge!"
+    }
+  ]
+}
