@@ -28410,52 +28410,42 @@
       "methods": {
         "grass": [
           {
-            "species": "Furret",
+            "species": "Sentret",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Pidgeot",
+            "species": "Pidgey",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Noctowl",
+            "species": "Hoothoot",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Jumpluff",
+            "species": "Hoppip",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Oinkologne",
+            "species": "Lechonk",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Linoone",
+            "species": "Zigzagoon",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Dudunsparce",
+            "species": "Dunsparce",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Furret",
-            "min": 8,
-            "max": 11
-          },
-          {
-            "species": "Grookey",
-            "min": 8,
-            "max": 11
-          },
-          {
-            "species": "Furret",
+            "species": "Sentret",
             "min": 8,
             "max": 11
           },
@@ -28465,7 +28455,17 @@
             "max": 11
           },
           {
-            "species": "Furret",
+            "species": "Sentret",
+            "min": 8,
+            "max": 11
+          },
+          {
+            "species": "Grookey",
+            "min": 8,
+            "max": 11
+          },
+          {
+            "species": "Sentret",
             "min": 8,
             "max": 11
           }
@@ -28474,57 +28474,47 @@
     },
     {
       "enc_id": 149,
-      "name": "Zone enc_149",
+      "name": "Route 30 (Johto)",
       "note": "Law 8 consolidation: focuses bloated 22-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Unfezant",
+            "species": "Pidove",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Maushold",
+            "species": "Tandemaus",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Orbeetle",
+            "species": "Blipbug",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Spidops",
+            "species": "Tarountula",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Honchkrow",
+            "species": "Murkrow",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Florges",
+            "species": "Flabébé",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Rapidash",
+            "species": "Ponyta",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Lokix",
-            "min": 8,
-            "max": 11
-          },
-          {
-            "species": "Scorbunny",
-            "min": 8,
-            "max": 11
-          },
-          {
-            "species": "Unfezant",
+            "species": "Oddish",
             "min": 8,
             "max": 11
           },
@@ -28534,46 +28524,56 @@
             "max": 11
           },
           {
-            "species": "Unfezant",
+            "species": "Pidove",
+            "min": 8,
+            "max": 11
+          },
+          {
+            "species": "Scorbunny",
+            "min": 8,
+            "max": 11
+          },
+          {
+            "species": "Pidove",
             "min": 8,
             "max": 11
           }
         ],
         "surf": [
           {
-            "species": "Slowbro",
+            "species": "Slowpoke",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Gastrodon",
+            "species": "Shellos",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 8,
             "max": 11
           }
         ],
         "super_rod": [
           {
-            "species": "Poliwrath",
+            "species": "Poliwag",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Whiscash",
+            "species": "Barboach",
             "min": 8,
             "max": 11
           },
@@ -28603,52 +28603,42 @@
       "methods": {
         "grass": [
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Ledian",
+            "species": "Ledyba",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Ariados",
+            "species": "Spinarak",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Honchkrow",
+            "species": "Murkrow",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Lokix",
+            "species": "Oddish",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Spidops",
+            "species": "Tarountula",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Victreebel",
-            "min": 8,
-            "max": 11
-          },
-          {
-            "species": "Sobble",
-            "min": 8,
-            "max": 11
-          },
-          {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
@@ -28658,7 +28648,17 @@
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
+            "min": 8,
+            "max": 11
+          },
+          {
+            "species": "Sobble",
+            "min": 8,
+            "max": 11
+          },
+          {
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           }
@@ -28673,12 +28673,12 @@
       "methods": {
         "surf": [
           {
-            "species": "Poliwrath",
+            "species": "Poliwag",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Politoed",
+            "species": "Poliwag",
             "min": 8,
             "max": 11
           },
@@ -28688,39 +28688,39 @@
             "max": 11
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 8,
             "max": 11
           }
         ],
         "super_rod": [
           {
-            "species": "Gyarados",
+            "species": "Magikarp",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Kingler",
+            "species": "Krabby",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Whiscash",
+            "species": "Barboach",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Lanturn",
+            "species": "Chinchou",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Lanturn",
+            "species": "Chinchou",
             "min": 8,
             "max": 11
           }
@@ -28729,57 +28729,47 @@
     },
     {
       "enc_id": 152,
-      "name": "Zone enc_152",
+      "name": "Route 32 (Johto)",
       "note": "Law 8 consolidation: focuses bloated 22-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Jumpluff",
+            "species": "Hoppip",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Ampharos",
+            "species": "Mareep",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Swoobat",
+            "species": "Woobat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Arbok",
+            "species": "Ekans",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Exeggutor",
+            "species": "Exeggcute",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Bellossom",
+            "species": "Oddish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Sunflora",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Sprigatito",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Victreebel",
+            "species": "Sunkern",
             "min": 12,
             "max": 15
           },
@@ -28789,19 +28779,29 @@
             "max": 15
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Sprigatito",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Bellsprout",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Carracosta",
+            "species": "Tirtouga",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Jellicent",
+            "species": "Frillish",
             "min": 12,
             "max": 15
           },
@@ -28811,24 +28811,24 @@
             "max": 15
           },
           {
-            "species": "Swanna",
+            "species": "Ducklett",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Swanna",
+            "species": "Ducklett",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Golisopod",
+            "species": "Wimpod",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Carracosta",
+            "species": "Tirtouga",
             "min": 12,
             "max": 15
           },
@@ -28858,7 +28858,7 @@
       "methods": {
         "grass": [
           {
-            "species": "Politoed",
+            "species": "Poliwag",
             "min": 12,
             "max": 15
           },
@@ -28868,22 +28868,22 @@
             "max": 15
           },
           {
-            "species": "Kleavor",
+            "species": "Scyther",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Scizor",
+            "species": "Scyther",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Yanmega",
+            "species": "Yanma",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Ribombee",
+            "species": "Cutiefly",
             "min": 12,
             "max": 15
           },
@@ -28893,7 +28893,7 @@
             "max": 15
           },
           {
-            "species": "Politoed",
+            "species": "Poliwag",
             "min": 12,
             "max": 15
           },
@@ -28903,7 +28903,7 @@
             "max": 15
           },
           {
-            "species": "Politoed",
+            "species": "Poliwag",
             "min": 12,
             "max": 15
           },
@@ -28913,7 +28913,7 @@
             "max": 15
           },
           {
-            "species": "Politoed",
+            "species": "Poliwag",
             "min": 12,
             "max": 15
           }
@@ -29989,123 +29989,123 @@
     },
     {
       "enc_id": 162,
-      "name": "Zone enc_162",
+      "name": "Ruins of Alph (Outside)",
       "note": "Law 8 consolidation: focuses bloated 22-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Xatu",
-            "min": 36,
-            "max": 40
+            "species": "Natu",
+            "min": 12,
+            "max": 15
           },
           {
             "species": "Smeargle",
-            "min": 36,
-            "max": 40
+            "min": 12,
+            "max": 15
           },
           {
             "species": "Runerigus",
-            "min": 36,
-            "max": 40
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Musharna",
-            "min": 36,
-            "max": 40
+            "species": "Munna",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Beheeyem",
-            "min": 36,
-            "max": 40
+            "species": "Elgyem",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Dusknoir",
-            "min": 36,
-            "max": 40
+            "species": "Duskull",
+            "min": 12,
+            "max": 15
           },
           {
             "species": "Stonjorner",
-            "min": 36,
-            "max": 40
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Espathra",
-            "min": 36,
-            "max": 40
+            "species": "Flittle",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Gardevoir",
-            "min": 36,
-            "max": 40
+            "species": "Ralts",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Xatu",
-            "min": 36,
-            "max": 40
+            "species": "Natu",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Gardevoir",
-            "min": 36,
-            "max": 40
+            "species": "Ralts",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Xatu",
-            "min": 36,
-            "max": 40
+            "species": "Natu",
+            "min": 12,
+            "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Swampert",
-            "min": 36,
-            "max": 40
+            "species": "Wooper",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Pelipper",
-            "min": 36,
-            "max": 40
+            "species": "Wingull",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Quagsire",
-            "min": 36,
-            "max": 40
+            "species": "Wooper",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Quagsire",
-            "min": 36,
-            "max": 40
+            "species": "Wooper",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Quagsire",
-            "min": 36,
-            "max": 40
+            "species": "Wooper",
+            "min": 12,
+            "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Gyarados",
-            "min": 36,
-            "max": 40
+            "species": "Magikarp",
+            "min": 12,
+            "max": 15
           },
           {
-            "species": "Politoed",
-            "min": 36,
-            "max": 40
-          },
-          {
-            "species": "Veluza",
-            "min": 36,
-            "max": 40
+            "species": "Poliwag",
+            "min": 12,
+            "max": 15
           },
           {
             "species": "Veluza",
-            "min": 36,
-            "max": 40
+            "min": 12,
+            "max": 15
           },
           {
             "species": "Veluza",
-            "min": 36,
-            "max": 40
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Veluza",
+            "min": 12,
+            "max": 15
           }
         ]
       }
@@ -31934,27 +31934,27 @@
       "methods": {
         "grass": [
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Gengar",
+            "species": "Gastly",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Mismagius",
+            "species": "Misdreavus",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Raticate",
+            "species": "Rattata",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Hypno",
+            "species": "Drowzee",
             "min": 8,
             "max": 11
           },
@@ -31969,27 +31969,27 @@
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Mismagius",
+            "species": "Misdreavus",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Mismagius",
+            "species": "Misdreavus",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           }
@@ -32004,17 +32004,17 @@
       "methods": {
         "grass": [
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Gengar",
+            "species": "Gastly",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Mismagius",
+            "species": "Misdreavus",
             "min": 8,
             "max": 11
           },
@@ -32024,42 +32024,42 @@
             "max": 11
           },
           {
-            "species": "Trevenant",
+            "species": "Phantump",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Hypno",
+            "species": "Drowzee",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Brambleghast",
+            "species": "Bramblin",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Mismagius",
+            "species": "Misdreavus",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Mismagius",
+            "species": "Misdreavus",
             "min": 8,
             "max": 11
           },
           {
-            "species": "Victreebel",
+            "species": "Bellsprout",
             "min": 8,
             "max": 11
           }
@@ -32068,37 +32068,37 @@
     },
     {
       "enc_id": 175,
-      "name": "Zone enc_175",
+      "name": "Union Cave (1F)",
       "note": "Law 8 consolidation: focuses bloated 22-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Golem",
+            "species": "Geodude",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Sandslash",
+            "species": "Sandshrew",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Steelix",
+            "species": "Onix",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Excadrill",
+            "species": "Drilbur",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Gigalith",
+            "species": "Roggenrola",
             "min": 12,
             "max": 15
           },
@@ -32108,81 +32108,81 @@
             "max": 15
           },
           {
-            "species": "Garganacl",
+            "species": "Nacli",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Noivern",
+            "species": "Noibat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Golem",
+            "species": "Geodude",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Noivern",
+            "species": "Noibat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Golem",
+            "species": "Geodude",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Jellicent",
+            "species": "Frillish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Gastrodon",
+            "species": "Shellos",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Gyarados",
+            "species": "Magikarp",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Whiscash",
+            "species": "Barboach",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           }
@@ -32191,57 +32191,47 @@
     },
     {
       "enc_id": 176,
-      "name": "Zone enc_176",
+      "name": "Union Cave (B1F)",
       "note": "Law 8 consolidation: focuses bloated 22-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Golem",
+            "species": "Geodude",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Sandslash",
+            "species": "Sandshrew",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Steelix",
+            "species": "Onix",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Swoobat",
+            "species": "Woobat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Probopass",
+            "species": "Nosepass",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Aggron",
+            "species": "Aron",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Conkeldurr",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Sableye",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Golem",
+            "species": "Timburr",
             "min": 12,
             "max": 15
           },
@@ -32251,61 +32241,71 @@
             "max": 15
           },
           {
-            "species": "Golem",
+            "species": "Geodude",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Sableye",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Geodude",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Jellicent",
+            "species": "Frillish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Gastrodon",
+            "species": "Shellos",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Gyarados",
+            "species": "Magikarp",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Whiscash",
+            "species": "Barboach",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           }
@@ -32314,37 +32314,37 @@
     },
     {
       "enc_id": 177,
-      "name": "Zone enc_177",
+      "name": "Union Cave (B2F)",
       "note": "Law 8 consolidation: focuses bloated 22-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Raticate",
+            "species": "Rattata",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Golem",
+            "species": "Geodude",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Steelix",
+            "species": "Onix",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Drapion",
+            "species": "Skorupi",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Claydol",
+            "species": "Baltoy",
             "min": 12,
             "max": 15
           },
@@ -32354,66 +32354,66 @@
             "max": 15
           },
           {
-            "species": "Magnezone",
+            "species": "Magnemite",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Tinkaton",
+            "species": "Tinkatink",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Tinkaton",
+            "species": "Tinkatink",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Tentacruel",
+            "species": "Tentacool",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Omastar",
+            "species": "Omanyte",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Barbaracle",
+            "species": "Binacle",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Kingler",
+            "species": "Krabby",
             "min": 12,
             "max": 15
           },
@@ -32437,58 +32437,47 @@
     },
     {
       "enc_id": 178,
-      "name": "Zone enc_178",
+      "name": "Ilex Forest (Johto)",
       "note": "Law 8 consolidation: focuses bloated 19-species pool to <=15 thematic species",
       "methods": {
         "grass": [
           {
-            "species": "Butterfree",
+            "species": "Caterpie",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Parasect",
+            "species": "Paras",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Vileplume",
+            "species": "Oddish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Decidueye",
-            "form": 1,
+            "species": "Oddish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Breloom",
+            "species": "Shroomish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Trevenant",
+            "species": "Phantump",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Shiinotic",
+            "species": "Morelull",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Forretress",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Sirfetch'd",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Decidueye",
+            "species": "Pineco",
             "min": 12,
             "max": 15
           },
@@ -32498,61 +32487,71 @@
             "max": 15
           },
           {
-            "species": "Decidueye",
+            "species": "Oddish",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Sirfetch'd",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Oddish",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Golduck",
+            "species": "Psyduck",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Ludicolo",
+            "species": "Lotad",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Masquerain",
+            "species": "Surskit",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Masquerain",
+            "species": "Surskit",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Masquerain",
+            "species": "Surskit",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Basculgion",
+            "species": "Basculin",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Poliwrath",
+            "species": "Poliwag",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           }
@@ -32562,53 +32561,42 @@
         "1": {
           "grass": [
             {
-              "species": "Butterfree",
+              "species": "Caterpie",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Parasect",
+              "species": "Paras",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Vileplume",
+              "species": "Oddish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Decidueye",
-              "min": 12,
-              "max": 15,
-              "form": 1
-            },
-            {
-              "species": "Breloom",
+              "species": "Oddish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Trevenant",
+              "species": "Shroomish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Shiinotic",
+              "species": "Phantump",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Forretress",
+              "species": "Morelull",
               "min": 12,
               "max": 15
             },
             {
-              "species": "BruteBonnt",
-              "min": 12,
-              "max": 15
-            },
-            {
-              "species": "Butterfree",
+              "species": "Pineco",
               "min": 12,
               "max": 15
             },
@@ -32618,7 +32606,17 @@
               "max": 15
             },
             {
-              "species": "Butterfree",
+              "species": "Caterpie",
+              "min": 12,
+              "max": 15
+            },
+            {
+              "species": "BruteBonnt",
+              "min": 12,
+              "max": 15
+            },
+            {
+              "species": "Caterpie",
               "min": 12,
               "max": 15
             }
@@ -32627,63 +32625,62 @@
         "2": {
           "grass": [
             {
-              "species": "Butterfree",
+              "species": "Caterpie",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Parasect",
+              "species": "Paras",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Vileplume",
+              "species": "Oddish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Decidueye",
-              "min": 12,
-              "max": 15,
-              "form": 1
-            },
-            {
-              "species": "Breloom",
+              "species": "Oddish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Trevenant",
+              "species": "Shroomish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Shiinotic",
+              "species": "Phantump",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Forretress",
+              "species": "Morelull",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Butterfree",
+              "species": "Pineco",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Parasect",
+              "species": "Caterpie",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Butterfree",
+              "species": "Paras",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Parasect",
+              "species": "Caterpie",
+              "min": 12,
+              "max": 15
+            },
+            {
+              "species": "Paras",
               "min": 12,
               "max": 15
             }
@@ -32692,53 +32689,42 @@
         "3": {
           "grass": [
             {
-              "species": "Butterfree",
+              "species": "Caterpie",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Parasect",
+              "species": "Paras",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Vileplume",
+              "species": "Oddish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Decidueye",
-              "min": 12,
-              "max": 15,
-              "form": 1
-            },
-            {
-              "species": "Breloom",
+              "species": "Oddish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Trevenant",
+              "species": "Shroomish",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Shiinotic",
+              "species": "Phantump",
               "min": 12,
               "max": 15
             },
             {
-              "species": "Forretress",
+              "species": "Morelull",
               "min": 12,
               "max": 15
             },
             {
-              "species": "BruteBonnt",
-              "min": 12,
-              "max": 15
-            },
-            {
-              "species": "Butterfree",
+              "species": "Pineco",
               "min": 12,
               "max": 15
             },
@@ -32748,7 +32734,17 @@
               "max": 15
             },
             {
-              "species": "Butterfree",
+              "species": "Caterpie",
+              "min": 12,
+              "max": 15
+            },
+            {
+              "species": "BruteBonnt",
+              "min": 12,
+              "max": 15
+            },
+            {
+              "species": "Caterpie",
               "min": 12,
               "max": 15
             }
@@ -32764,28 +32760,27 @@
       "methods": {
         "grass": [
           {
-            "species": "Slowbro",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
-            "max": 15,
-            "form": 1
+            "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
@@ -32795,22 +32790,12 @@
             "max": 15
           },
           {
-            "species": "Gastrodon",
+            "species": "Shellos",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowbro",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Totodile",
-            "min": 12,
-            "max": 15
-          },
-          {
-            "species": "Crobat",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
@@ -32820,61 +32805,71 @@
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Totodile",
+            "min": 12,
+            "max": 15
+          },
+          {
+            "species": "Zubat",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Slowbro",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Kingler",
+            "species": "Krabby",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Lanturn",
+            "species": "Chinchou",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crawdaunt",
+            "species": "Corphish",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Seaking",
+            "species": "Goldeen",
             "min": 12,
             "max": 15
           }
@@ -32889,17 +32884,17 @@
       "methods": {
         "grass": [
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowbro",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
@@ -32909,96 +32904,96 @@
             "max": 15
           },
           {
-            "species": "Quagsire",
+            "species": "Wooper",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Gastrodon",
+            "species": "Shellos",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Crobat",
+            "species": "Zubat",
             "min": 12,
             "max": 15
           }
         ],
         "surf": [
           {
-            "species": "Slowking",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Slowbro",
+            "species": "Slowpoke",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Toxapex",
+            "species": "Mareanie",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Toxapex",
+            "species": "Mareanie",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Toxapex",
+            "species": "Mareanie",
             "min": 12,
             "max": 15
           }
         ],
         "super_rod": [
           {
-            "species": "Basculegion",
+            "species": "Basculin",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Milotic",
+            "species": "Feebas",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Dragalge",
+            "species": "Skrelp",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Kingler",
+            "species": "Krabby",
             "min": 12,
             "max": 15
           },
           {
-            "species": "Kingler",
+            "species": "Krabby",
             "min": 12,
             "max": 15
           }
@@ -35324,7 +35319,8 @@
             "max": 50
           },
           {
-            "species": "Metagross",
+            "species": "Decidueye",
+            "form": 1,
             "min": 46,
             "max": 50
           },
@@ -35394,7 +35390,8 @@
             "max": 50
           },
           {
-            "species": "Metagross",
+            "species": "Slowking",
+            "form": 1,
             "min": 46,
             "max": 50
           },

@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Move, Level-Up Learnset & TM Compatibility Changes
 
-> Auto-generated from `data/redux/balance_moves.json` (282 moves) and `data/redux/balance_learnsets.json` (846 custom level-up learnsets, 428 TM01–TM95 compatibility additions, 108 TML1 TM96–TM125 compatibility additions).
+> Auto-generated from `data/redux/balance_moves.json` (282 moves) and `data/redux/balance_learnsets.json` (849 custom level-up learnsets, 428 TM01–TM95 compatibility additions, 108 TML1 TM96–TM125 compatibility additions).
 
 ## 1. Move Buffs & Modernizations (234)
 
@@ -169,7 +169,7 @@
 | **RevelationDance** | Normal | Spec | 90 → **100** | 100 | 15 |  |
 | **Rock Blast** | Rock | Phys | 25 | 90 → **95** | 10 | Reliable multi-hit Rock STAB |
 | **Rock Climb** | Normal | Phys | 90 → **95** | 85 → **95** | 20 | 6-hack consensus (CW2/XYL/VW+): 90/85% -> 95/95% |
-| **Rock Slide** | Rock | Phys | 75 | 90 → **95** | 10 | Accuracy QoL on bread-and-butter Rock coverage |
+| **Rock Slide** | Rock | Phys | 75 | 90 → **95** | 10 | Champions 2026: 90->95% Acc, 30->20% flinch |
 | **Rock Smash** | Fighting | Phys | 40 → **60** | 100 | 15 → **20** | Viable early Fighting HM & Technician STAB |
 | **Rock Throw** | Rock | Phys | 50 → **55** | 90 → **100** | 15 | 4-hack consensus (CW2/RR/XYL/VW+): 50/90% -> 55/100% |
 | **Rock Tomb** | Rock | Phys | 60 → **65** | 95 → **100** | 15 |  |
@@ -294,7 +294,7 @@
 | **Volt Switch** | Electric | Spec | 70 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
 | **Wish** | Normal | Status | 0 | — | 10 → **5** | Champions 2026 nerf (10->5 PP, matches 50% recovery) |
 
-## 3. Custom Level-Up Learnset Additions (846 Pokémon/Forms)
+## 3. Custom Level-Up Learnset Additions (849 Pokémon/Forms)
 
 | Pokémon | Added Level-Up Moves | Trimmed Filler (25-Move Cap) | Rationale |
 |---|---|---|---|
@@ -375,8 +375,8 @@
 | **Geodude** | Lv 1 Skull Bash, Lv 12 Bulldoze, Lv 38 Drill Run, Lv 54 Rock Wrecker | — |  |
 | **Graveler** | Lv 1 Skull Bash, Lv 42 Drill Run, Lv 58 Rock Wrecker | — |  |
 | **Golem** | Lv 1 Skull Bash, Lv 42 Drill Run, Lv 58 Rock Wrecker | — |  |
-| **Ponyta** | Lv 18 Disarming Voice, Lv 25 Blaze Kick, Lv 38 Dazzling Gleam, Lv 38 Double-Edge, Lv 48 Play Rough, Lv 54 Hi Jump Kick | — | Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain |
-| **Rapidash** | Lv 18 Disarming Voice, Lv 29 Blaze Kick, Lv 38 Dazzling Gleam, Lv 42 Double-Edge, Lv 50 Play Rough, Lv 58 Hi Jump Kick | Lv 1 Growl | Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain |
+| **Ponyta** | Lv 18 Disarming Voice, Lv 25 Blaze Kick, Lv 38 Dazzling Gleam, Lv 38 Double-Edge, Lv 48 Play Rough, Lv 54 Hi Jump Kick | — | Special Fairy STAB alongside Play Rough & TML1 TM96 Misty Terrain |
+| **Rapidash** | Lv 18 Disarming Voice, Lv 29 Blaze Kick, Lv 38 Dazzling Gleam, Lv 42 Double-Edge, Lv 50 Play Rough, Lv 58 Hi Jump Kick | Lv 1 Growl | Special Fairy STAB alongside Play Rough & TML1 TM96 Misty Terrain |
 | **Slowpoke** | Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
 | **Slowbro** | Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
 | **Magnemite** | Lv 1 Overheat, Lv 18 Spark, Lv 54 Steel Beam, Lv 54 Thunder | — |  |
@@ -421,6 +421,7 @@
 | **Staryu** | Lv 34 Flip Turn, Lv 40 Ice Spinner | — |  |
 | **Starmie** | Lv 17 Brine, Lv 34 Flip Turn, Lv 35 Power Gem, Lv 39 Psychic Noise, Lv 40 Ice Spinner, Lv 44 Psychic, Lv 58 Psystrike | — |  |
 | **Mr. Mime** | Lv 12 Disarming Voice, Lv 20 Icy Wind | Lv 29 Substitute, Lv 32 Recycle |  |
+| **Mr. Mime (F1)** | Lv 32 Freeze-Dry, Lv 44 Psychic | — | Delayed-evo reward: Galarian Mr. Mime learns Freeze-Dry (32 vs 35) & Psychic (44 vs 48) earlier than Mr. Rime |
 | **Scyther** | Lv 12 Wing Attack, Lv 36 Dual Wingbeat, Lv 40 Knock Off, Lv 44 Close Combat, Lv 44 Swords Dance, Lv 45 Lunge | — |  |
 | **Jynx** | Lv 18 Lovely Kiss, Lv 30 Extrasensory, Lv 36 Hyper Voice, Lv 40 Psyshock, Lv 44 Nasty Plot, Lv 48 Focus Blast, Lv 52 Psychic Noise | Lv 25 Mean Look, Lv 28 Fake Tears, Lv 49 Wring Out |  |
 | **Electabuzz** | Lv 1 Spark, Lv 15 Mach Punch, Lv 27 Focus Punch, Lv 28 Brick Break, Lv 38 Drain Punch, Lv 40 Ice Punch, Lv 42 Close Combat, Lv 49 Wild Charge | — |  |
@@ -506,6 +507,7 @@
 | **Snubbull** | Lv 10 Low Sweep, Lv 11 Rock Smash, Lv 12 Disarming Voice, Lv 24 Brick Break, Lv 32 Close Combat, Lv 49 Skull Bash, Lv 54 Spirit Break | — |  |
 | **Granbull** | Lv 10 Low Sweep, Lv 12 Disarming Voice, Lv 15 Rock Smash, Lv 28 Brick Break, Lv 36 Close Combat, Lv 40 Play Rough, Lv 44 Ice Fang, Lv 53 Skull Bash, Lv 58 Spirit Break | — |  |
 | **Qwilfish** | Lv 8 Poison Jab, Lv 32 Toxic, Lv 33 Throat Chop, Lv 36 Flip Turn, Lv 44 Gunk Shot | — |  |
+| **Qwilfish (F1)** | Lv 30 Throat Chop, Lv 54 Gunk Shot | — | Delayed-evo reward: Hisuian Qwilfish learns Throat Chop (30 vs 33) & Gunk Shot (54 vs 60) earlier than Overqwil |
 | **Scizor** | Lv 36 Dual Wingbeat, Lv 40 Knock Off, Lv 44 Close Combat, Lv 44 Swords Dance, Lv 45 Lunge | — |  |
 | **Heracross** | Lv 1 Bug Bite, Lv 12 Mach Punch, Lv 26 Skitter Smack, Lv 32 FirstImpression, Lv 38 Lunge, Lv 44 Scale Shot, Lv 48 Swords Dance | — |  |
 | **Sneasel** | Lv 40 Knock Off, Lv 44 Icicle Crash, Lv 46 Triple Axel, Lv 50 Swords Dance | — |  |
@@ -1125,6 +1127,7 @@
 | **Cursola** | Lv 12 AncientPower, Lv 38 Power Gem, Lv 44 Meteor Beam, Lv 48 Shadow Ball | — |  |
 | **Mr. Rime** | Lv 44 Ice Beam, Lv 56 Frost Breath | Lv 1 Safeguard, Lv 1 Recycle |  |
 | **Dracozolt** | Lv 12 Twister, Lv 44 Dragon Claw | — |  |
+| **Arctibax** | Lv 38 Icicle Crash, Lv 42 Crunch | — | Delayed-evo reward: learns Icicle Crash (38 vs 41) & Crunch (42 vs 45) earlier than Baxcalibur |
 | **Fezandipti** | Lv 55 Moonblast, Lv 65 Sludge Bomb, Lv 75 U-turn | — | Static National Park Loyal Three polish |
 | **Enamorus** | Lv 35 Air Slash | — | Native Flying STAB |
 | **Dudnsparce** | Lv 12 Quick Attack, Lv 28 Uproar, Lv 32 Coil, Lv 36 Earth Power, Lv 38 Roost, Lv 42 Earthquake, Lv 44 Moonblast, Lv 50 Boomburst | Lv 1 Defense Curl, Lv 1 Flail, Lv 3 Rollout, Lv 6 Spite, Lv 11 Screech |  |
@@ -1580,7 +1583,7 @@
 
 ## 5. Extended TML1 TM96–TM125 Compatibility Additions (108 Pokémon/Forms)
 
-> Note: BB2's vanilla `TM01–TM95` bitfield contains 0 Fairy-type TMs; Fairy TM access (`TM124 Misty Terrain`) is granted cleanly via the extended TML1 table `a/0/2/5[1535]` (including Fire/Fairy `Ponyta` and `Rapidash`, alongside their level-up `Disarming Voice`, `Play Rough`, and `Dazzling Gleam`).
+> Note: BB2's vanilla `TM01–TM95` bitfield contains 0 Fairy-type TMs; Fairy TM access (`TM96 Misty Terrain`, item `1024`) is granted cleanly via the extended TML1 table `a/0/2/5[1535]` (including Fire/Fairy `Ponyta` and `Rapidash`, alongside their level-up `Disarming Voice`, `Play Rough`, and `Dazzling Gleam`).
 
 | Pokémon | Added Extended TMs (`a/0/2/5[1535]`) |
 |---|---|

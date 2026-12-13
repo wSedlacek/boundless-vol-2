@@ -88,6 +88,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         except Exception as exc:
             errors.append(f"[balance_moves] {m.get('move')}: {exc}")
     stats['moves_patched'] = len(moves_cfg.get('moves', []))
+    # Redux Dynamic Level Cap Fingerprint (src/payload.c:c_hook_get_difficulty_level_cap):
+    # Layer 1 Base detects Redux via Cut (move 15) == 65 BP & Rock Smash (move 249) == 60 BP.
+    # Protecting both powers prevents silently reverting Redux level caps to vanilla [15..74].
+    if n021.files[15][3] != 65 or n021.files[249][3] != 60:
+        errors.append(
+            f"[Redux Cap Fingerprint] src/payload.c detects Layer 2a Redux via Cut=65 BP & Rock Smash=60 BP "
+            f"(got Cut={n021.files[15][3]}, Rock Smash={n021.files[249][3]})!"
+        )
 
     # 2. Validate & simulate balance_species.json (personal + evolution levels)
     species_cfg = load_json('balance_species.json', {'species': [], 'evolutions': []})
@@ -965,6 +973,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     def _resolved_method_set(slots_list: list[dict]) -> set[tuple[int, int]]:
         return {(lut.species_id(x['species']), int(x.get('form', 0))) for x in slots_list}
 
+    _STARTER_JOHTO_EIDS = {148, 149, 150, 151, 152, 153, 162, 173, 174, 175, 176, 177, 178, 179, 180, 218}
     for loc in enc_cfg.get('locations', []):
         eid = int(loc['enc_id'])
         spl = int(loc['split']) if loc.get('split') is not None else 9
@@ -980,9 +989,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 sp_id = lut.species_id(sl['species'])
                 pidx = get_personal_entry_idx(n016, sp_id, int(sl.get('form', 0)))
                 bst_val = read_personal(bytes(n016.files[pidx]))['bst']
-                spring_all_bst_by_split[eff_spl].append((bst_val, wt))
-                if mn not in ('surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
-                    spring_land_bst_by_split[spl].append((bst_val, wt))
+                if eid not in _STARTER_JOHTO_EIDS:
+                    spring_all_bst_by_split[eff_spl].append((bst_val, wt))
+                    if mn not in ('surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
+                        spring_land_bst_by_split[spl].append((bst_val, wt))
         for s_idx in range(n_s):
             b = s_idx * 232
             eff = dict(m_base)
@@ -1401,6 +1411,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     # Whenever a higher-stage evolution is wild-obtainable to match the level curve, every pre-evolution
     # MUST be EITHER directly wild-obtainable (a/1/2/7 or a/2/7/3) OR fielded by an active trainer so
     # players can fill 100% of "Seen" Pokédex entries by end-of-game without breeding!
+    # Build evolved-species set from a/0/1/9 so Law 8p can also forbid evolved stage-2/3 spawns in Lv 8-15 Starter Johto
+    _evolved_base_sp: set[int] = set()
+    for _esid in range(1, min(len(n019.files), 1029)):
+        _eraw = bytes(n019.files[_esid])
+        for _eoff in range(0, len(_eraw) - 5, 6):
+            _em, _ep, _et = struct.unpack_from('<HHH', _eraw, _eoff)
+            if _em != 0:
+                _etid, _etf = decode_evo_target(_et)
+                if 1 <= _etid <= 1028 and _etf == 0:
+                    _evolved_base_sp.add(_etid)
+
     _law8o_wild_sp: set[int] = set()
     _law8p_max_lv = 0
     _rate_off_8o = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
@@ -1424,32 +1445,69 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                             errors.append(
                                 f"[Law 8p Wild Level Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} ({lut.species_names[_sp8o] if _sp8o < len(lut.species_names) else _sp8o}) Lv {_mn8o}-{_mx8o} exceeds Lore Cap Lv 58!"
                             )
-                        if _eid8o in (148, 150, 151, 153, 173, 174, 179, 180) and _mx8o > 20:
-                            errors.append(
-                                f"[Law 8p Peaceful Johto Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} Lv {_mn8o}-{_mx8o} exceeds starter Johto countryside cap Lv 20!"
-                            )
-    stats['max_wild_level'] = f'Lv {_law8p_max_lv} (<=58 lore cap; starter Johto <=20)'
+                        if _eid8o in _STARTER_JOHTO_EIDS:
+                            if _mx8o > 20:
+                                errors.append(
+                                    f"[Law 8p Peaceful Johto Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} Lv {_mn8o}-{_mx8o} exceeds starter Johto countryside cap Lv 20!"
+                                )
+                            if _sp8o in _evolved_base_sp:
+                                errors.append(
+                                    f"[Law 8p Starter Johto Stage] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} ({lut.species_names[_sp8o]}) is an evolved stage in Lv {_mn8o}-{_mx8o} Starter Johto countryside!"
+                                )
+    # Also enforce Law 8p Lore Cap Lv 58 across ALL 20 Hidden Grottos (a/2/7/3)!
+    for _gr8p in grottos_list:
+        for _ti8p, _tier8p in enumerate(_gr8p.get('pokemon_tiers', [])):
+            for _sl8p in _tier8p:
+                _gmn, _gmx = int(_sl8p['min_level']), int(_sl8p['max_level'])
+                if _gmx > _law8p_max_lv:
+                    _law8p_max_lv = _gmx
+                if _gmx > 58 or _gmn > 58:
+                    errors.append(
+                        f"[Law 8p Grotto Level Cap] Grotto {_gr8p.get('grotto_id')} tier {_ti8p} ({_sl8p.get('species')}) Lv {_gmn}-{_gmx} exceeds Lore Cap Lv 58!"
+                    )
+    stats['max_wild_level'] = f'Lv {_law8p_max_lv} (<=58 lore cap incl. Grottos; 16 Starter Johto <=20 base-stage)'
     _johto_elite_tr = 0
+    _UNOVA_STORY_CAPS = {0: 13, 1: 18, 2: 24, 3: 30, 4: 35, 5: 41, 6: 47, 7: 52}
     for _tr8p in all_trainers:
-        if str(_tr8p.get('region', '')).lower() != 'johto':
-            continue
         _lvs8p = [int(p['level']) for p in _tr8p.get('pokemon', [])]
         if not _lvs8p:
             continue
-        if str(_tr8p.get('name', '')).startswith('Youngster') and max(_lvs8p) > 20:
+        _reg8p = str(_tr8p.get('region', '')).lower()
+        if _reg8p != 'johto' and _tr8p.get('split') in _UNOVA_STORY_CAPS:
+            _cap8p = _UNOVA_STORY_CAPS[int(_tr8p['split'])]
+            if max(_lvs8p) > _cap8p:
+                errors.append(
+                    f"[Law 4c Story Cap] tr_{_tr8p['id']} ({_tr8p.get('name')}) Split {_tr8p['split']} max Lv {max(_lvs8p)} exceeds Unova split cap Lv {_cap8p}!"
+                )
+        if _reg8p != 'johto':
+            continue
+        if str(_tr8p.get('name', '')).startswith('Youngster'):
+            if max(_lvs8p) > 20:
+                errors.append(
+                    f"[Law 8p Casual Johto Cap] tr_{_tr8p['id']} ({_tr8p.get('name')}) max Lv {max(_lvs8p)} exceeds starter Johto Youngster cap Lv 20!"
+                )
+        elif max(_lvs8p) < 32:
             errors.append(
-                f"[Law 8p Casual Johto Cap] tr_{_tr8p['id']} ({_tr8p.get('name')}) max Lv {max(_lvs8p)} exceeds starter Johto Youngster cap Lv 20!"
+                f"[Law 8p Johto Band] tr_{_tr8p['id']} ({_tr8p.get('name')}) max Lv {max(_lvs8p)} falls outside Johto hobbyist (32-46) / elite (64-88) bands!"
             )
-        if max(_lvs8p) >= 62:
+        if max(_lvs8p) >= 64:
             _johto_elite_tr += 1
     if _johto_elite_tr < 180:
-        errors.append(f"[Law 8p Johto Sparring Circuit] Only {_johto_elite_tr} high-level (>=Lv62) Johto trainers (min 180 for endgame training)!")
+        errors.append(f"[Law 8p Johto Sparring Circuit] Only {_johto_elite_tr} high-level (>=Lv64) Johto trainers (min 180 for endgame training)!")
     for _gr8o in grottos_list:
         for _tier8o in _gr8o.get('pokemon_tiers', []):
             for _sl8o in _tier8o:
                 _law8o_wild_sp.add(lut.species_id(_sl8o['species']))
-    _law8o_tr_sp: set[int] = {lut.species_id(p['species']) for tr_o in all_trainers for p in tr_o.get('pokemon', [])}
-    _law8o_total, _law8o_seen = 0, 0
+    # Enforce Law 8o independently per difficulty mode (Easy/Normal vs Challenge — never pool mutually exclusive rosters!)
+    _chal_only_ids = {int(t['id']) for t in all_trainers if t.get('mode') == 'Challenge'}
+    _chal_pair_keys = {(t.get('name'), t.get('split'), t.get('role')) for t in all_trainers if t.get('mode') == 'Challenge'}
+    _norm_only_ids = {
+        int(t['id']) for t in all_trainers
+        if t.get('mode') == 'Normal' and (t.get('name'), t.get('split'), t.get('role')) in _chal_pair_keys
+    }
+    _law8o_norm_tr_sp: set[int] = {lut.species_id(p['species']) for tr_o in all_trainers if int(tr_o['id']) not in _chal_only_ids for p in tr_o.get('pokemon', [])}
+    _law8o_chal_tr_sp: set[int] = {lut.species_id(p['species']) for tr_o in all_trainers if int(tr_o['id']) not in _norm_only_ids for p in tr_o.get('pokemon', [])}
+    _law8o_total, _law8o_norm_seen, _law8o_chal_seen = 0, 0, 0
     for _sp8o in range(1, min(len(n019.files), 1026)):
         _ev8o = bytes(n019.files[_sp8o])
         _has_ev8o = any(
@@ -1459,13 +1517,25 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         if not _has_ev8o:
             continue
         _law8o_total += 1
-        if _sp8o in _law8o_wild_sp or _sp8o in _law8o_tr_sp:
-            _law8o_seen += 1
+        _in_norm = _sp8o in _law8o_wild_sp or _sp8o in _law8o_norm_tr_sp
+        _in_chal = _sp8o in _law8o_wild_sp or _sp8o in _law8o_chal_tr_sp
+        if _in_norm:
+            _law8o_norm_seen += 1
         else:
             errors.append(
-                f"[Law 8o Pre-Evo Visibility] {lut.species_names[_sp8o]} (#{_sp8o}) is neither directly wild nor on any active trainer (unseen without breeding)!"
+                f"[Law 8o Pre-Evo Visibility (Easy/Normal)] {lut.species_names[_sp8o]} (#{_sp8o}) is neither directly wild nor on any Easy/Normal-reachable trainer!"
             )
-    stats['preevo_visibility'] = f'{_law8o_seen}/{_law8o_total} (100% wild or trainer)' if _law8o_seen == _law8o_total else f'{_law8o_seen}/{_law8o_total}'
+        if _in_chal:
+            _law8o_chal_seen += 1
+        else:
+            errors.append(
+                f"[Law 8o Pre-Evo Visibility (Challenge)] {lut.species_names[_sp8o]} (#{_sp8o}) is neither directly wild nor on any Challenge-reachable trainer!"
+            )
+    stats['preevo_visibility'] = (
+        f'{_law8o_norm_seen}/{_law8o_total} Normal & {_law8o_chal_seen}/{_law8o_total} Challenge (100% per-mode)'
+        if (_law8o_norm_seen == _law8o_total and _law8o_chal_seen == _law8o_total)
+        else f'{_law8o_norm_seen}/{_law8o_total} Normal, {_law8o_chal_seen}/{_law8o_total} Challenge'
+    )
 
     # Law 4e: Boss EV/Nature Override Sync Check across all 55 AL[4] bosses
     n092_sim = ndspy.narc.NARC(n092.save())

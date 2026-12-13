@@ -5,7 +5,7 @@
 > - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries). All `27/27` wild starters intentionally spawn as Stage-1 base forms (`0` Splits 0–3, `1/split` Splits 4–8, `22` Postgame/Johto across all 4 seasons) so players can complete Stage-1 Pokédex entries directly without waiting for postgame Day Care breeding.
 > - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM! Zero-rate seasonal methods are omitted.
 > - **Law 8o (Pokédex Visibility):** `438/438` (**100%**) of all pre-evolutions are either directly wild-obtainable (`a/1/2/7`/`a/2/7/3`) OR fielded by an active trainer by end-of-game — zero breeding required to register any "Seen" entry.
-> - **Law 8p (Wild Level Lore Cap & Two-Region EXP-Calibrated Balance):** Wild encounters across all 219 zones cap at **`<= Lv 58`** (Story Splits 0–8 `<= Lv 52`; Starter Johto countryside `Lv 8–18`; Mid-Johto seas & towers `Lv 26–44`; Apex sanctuaries & Mt. Silver Cave Apex `Lv 46–58`), reserving `Lv 60–100` strictly for trained Pokémon and static Legendaries — Unova badges scale cleanly `13 → 18 → 24 → 30 → 35 → 41 → 47 → 52 → E4 60 / Iris 62`, opening `33` full postgame levels (`62 → 95`) for Johto where Youngsters (`Lv 10–18`, incl. Youngster Joey's `Lv 12 Rattata`) and everyday hobbyists (`Lv 32–46`) match their local wildlife alongside `221` elite `Lv 62–88` sparring trainers.
+> - **Law 8p (Wild Level Lore Cap & Two-Region EXP-Calibrated Balance):** Wild encounters across all 219 zones (`a/1/2/7`) and all 20 Hidden Grottos (`a/2/7/3`) cap at **`<= Lv 58`** (Story Splits 0–8 `<= Lv 52`; 16 Starter Johto countryside zones `Lv 8–15` base-stage only; Mid-Johto seas & towers `Lv 26–44`; Apex sanctuaries & Mt. Silver Cave Apex `Lv 46–58`), reserving `Lv 60–100` strictly for trained Pokémon and static Legendaries — Unova badges scale cleanly `13 → 18 → 24 → 30 → 35 → 41 → 47 → 52 → E4 60 / Iris 62`, opening `33` full postgame levels (`62 → 95`) for Johto where Youngsters (`Lv 10–18`, incl. Youngster Joey's `Lv 12 Rattata`) and everyday hobbyists (`Lv 34–46`) match their local wildlife alongside `221` elite `Lv 64–88` sparring trainers.
 
 ### Striaton City (Waters) (`enc_0`, Split 9)
 
@@ -1120,32 +1120,32 @@
 
 ### Route 29 (Johto) (`enc_148`, Split 9)
 
-- **Grass:** Furret (30%, Lv 8–11), Pidgeot (20%, Lv 8–11), Noctowl (10%, Lv 8–11), Jumpluff (10%, Lv 8–11), Linoone (10%, Lv 8–11), Oinkologne (10%, Lv 8–11), Grookey (5%, Lv 8–11), Dudnsparce (5%, Lv 8–11)
+- **Grass:** Sentret (30%, Lv 8–11), Pidgey (20%, Lv 8–11), Hoothoot (10%, Lv 8–11), Hoppip (10%, Lv 8–11), Zigzagoon (10%, Lv 8–11), Lechonk (10%, Lv 8–11), Dunsparce (5%, Lv 8–11), Grookey (5%, Lv 8–11)
 
-### Zone enc_149 (`enc_149`, Postgame/Special)
+### Route 30 (Johto) (`enc_149`, Postgame/Special)
 
-- **Grass:** Unfezant (25%, Lv 8–11), Maushold (20%, Lv 8–11), Honchkrow (10%, Lv 8–11), Florges (10%, Lv 8–11), Spidops (10%, Lv 8–11), Orbeetle (10%, Lv 8–11), Rapidash (5%, Lv 8–11), Lokix (5%, Lv 8–11), Scorbunny (5%, Lv 8–11)
-- **Surf:** Slowbro (60%, Lv 8–11), Gastrodon (30%, Lv 8–11), Quagsire (10%, Lv 8–11)
-- **Super Rod:** Poliwrath (40%, Lv 8–11), Whiscash (40%, Lv 8–11), Wishiwashi (20%, Lv 8–11)
+- **Grass:** Pidove (25%, Lv 8–11), Tandemaus (20%, Lv 8–11), Murkrow (10%, Lv 8–11), Flabébé (10%, Lv 8–11), Tarountula (10%, Lv 8–11), Blipbug (10%, Lv 8–11), Oddish (5%, Lv 8–11), Ponyta (5%, Lv 8–11), Scorbunny (5%, Lv 8–11)
+- **Surf:** Slowpoke (60%, Lv 8–11), Shellos (30%, Lv 8–11), Wooper (10%, Lv 8–11)
+- **Super Rod:** Poliwag (40%, Lv 8–11), Barboach (40%, Lv 8–11), Wishiwashi (20%, Lv 8–11)
 
 ### Route 31 (Johto) (`enc_150`, Split 9)
 
-- **Grass:** Victreebel (30%, Lv 8–11), Ledian (20%, Lv 8–11), Ariados (10%, Lv 8–11), Crobat (10%, Lv 8–11), Honchkrow (10%, Lv 8–11), Lokix (10%, Lv 8–11), Spidops (5%, Lv 8–11), Sobble (5%, Lv 8–11)
+- **Grass:** Bellsprout (30%, Lv 8–11), Ledyba (20%, Lv 8–11), Zubat (10%, Lv 8–11), Oddish (10%, Lv 8–11), Spinarak (10%, Lv 8–11), Murkrow (10%, Lv 8–11), Tarountula (5%, Lv 8–11), Sobble (5%, Lv 8–11)
 
 ### Violet City (Waters) (`enc_151`, Split 9)
 
-- **Surf:** Poliwrath (60%, Lv 8–11), Politoed (30%, Lv 8–11), Quagsire (5%, Lv 8–11), Clodsire (5%, Lv 8–11)
-- **Super Rod:** Kingler (40%, Lv 8–11), Gyarados (40%, Lv 8–11), Whiscash (15%, Lv 8–11), Lanturn (5%, Lv 8–11)
+- **Surf:** Poliwag (90%, Lv 8–11), Wooper (5%, Lv 8–11), Clodsire (5%, Lv 8–11)
+- **Super Rod:** Krabby (40%, Lv 8–11), Magikarp (40%, Lv 8–11), Barboach (15%, Lv 8–11), Chinchou (5%, Lv 8–11)
 
-### Zone enc_152 (`enc_152`, Postgame/Special)
+### Route 32 (Johto) (`enc_152`, Postgame/Special)
 
-- **Grass:** Victreebel (25%, Lv 12–15), Jumpluff (20%, Lv 12–15), Arbok (10%, Lv 12–15), Exeggutor (10%, Lv 12–15), Ampharos (10%, Lv 12–15), Swoobat (10%, Lv 12–15), Bellossom (5%, Lv 12–15), Sunflora (5%, Lv 12–15), Sprigatito (5%, Lv 12–15)
-- **Surf:** Carracosta (60%, Lv 12–15), Jellicent (30%, Lv 12–15), Swanna (5%, Lv 12–15), Cramorant (5%, Lv 12–15)
-- **Super Rod:** Carracosta (40%, Lv 12–15), Golisopod (40%, Lv 12–15), Overqwil (20%, Lv 12–15)
+- **Grass:** Bellsprout (25%, Lv 12–15), Hoppip (20%, Lv 12–15), Ekans (10%, Lv 12–15), Exeggcute (10%, Lv 12–15), Mareep (10%, Lv 12–15), Woobat (10%, Lv 12–15), Oddish (5%, Lv 12–15), Sunkern (5%, Lv 12–15), Sprigatito (5%, Lv 12–15)
+- **Surf:** Tirtouga (60%, Lv 12–15), Frillish (30%, Lv 12–15), Ducklett (5%, Lv 12–15), Cramorant (5%, Lv 12–15)
+- **Super Rod:** Tirtouga (40%, Lv 12–15), Wimpod (40%, Lv 12–15), Overqwil (20%, Lv 12–15)
 
 ### Route 33 (Johto) (`enc_153`, Split 9)
 
-- **Grass:** Politoed (30%, Lv 12–15), Heracross (20%, Lv 12–15), Scizor (10%, Lv 12–15), Yanmega (10%, Lv 12–15), Ribombee (10%, Lv 12–15), Kleavor (10%, Lv 12–15), Pinsir (5%, Lv 12–15), Fuecoco (5%, Lv 12–15)
+- **Grass:** Poliwag (30%, Lv 12–15), Scyther (20%, Lv 12–15), Heracross (20%, Lv 12–15), Yanma (10%, Lv 12–15), Cutiefly (10%, Lv 12–15), Pinsir (5%, Lv 12–15), Fuecoco (5%, Lv 12–15)
 
 ### Zone enc_154 (`enc_154`, Postgame/Special)
 
@@ -1198,11 +1198,11 @@
 **Winter:**
 - **Grass:** Fearow (20%, Lv 36–40), Golem (20%, Lv 36–40), Raticate [F1] (10%, Lv 36–40), Mienshao (10%, Lv 36–40), Klawf (10%, Lv 36–40), Noivern (10%, Lv 36–40), Dugtrio (5%, Lv 36–40), Oshawott (5%, Lv 36–40), Heatmor (5%, Lv 36–40), Kilwattrel (5%, Lv 36–40)
 
-### Zone enc_162 (`enc_162`, Postgame/Special)
+### Ruins of Alph (Outside) (`enc_162`, Postgame/Special)
 
-- **Grass:** Xatu (25%, Lv 36–40), Smeargle (20%, Lv 36–40), Dusknoir (10%, Lv 36–40), Musharna (10%, Lv 36–40), Beheeyem (10%, Lv 36–40), Runerigus (10%, Lv 36–40), Gardevoir (5%, Lv 36–40), Espathra (5%, Lv 36–40), Stonjorner (5%, Lv 36–40)
-- **Surf:** Swampert (60%, Lv 36–40), Pelipper (30%, Lv 36–40), Quagsire (10%, Lv 36–40)
-- **Super Rod:** Gyarados (40%, Lv 36–40), Politoed (40%, Lv 36–40), Veluza (20%, Lv 36–40)
+- **Grass:** Natu (25%, Lv 12–15), Smeargle (20%, Lv 12–15), Duskull (10%, Lv 12–15), Munna (10%, Lv 12–15), Elgyem (10%, Lv 12–15), Runerigus (10%, Lv 12–15), Ralts (5%, Lv 12–15), Flittle (5%, Lv 12–15), Stonjorner (5%, Lv 12–15)
+- **Surf:** Wooper (70%, Lv 12–15), Wingull (30%, Lv 12–15)
+- **Super Rod:** Poliwag (40%, Lv 12–15), Magikarp (40%, Lv 12–15), Veluza (20%, Lv 12–15)
 
 ### Zone enc_163 (`enc_163`, Postgame/Special)
 
@@ -1298,60 +1298,60 @@
 
 ### Sprout Tower (2F) (`enc_173`, Split 9)
 
-- **Grass:** Victreebel (30%, Lv 8–11), Gengar (20%, Lv 8–11), Mismagius (15%, Lv 8–11), Raticate (10%, Lv 8–11), Hypno (10%, Lv 8–11), Sableye (10%, Lv 8–11), Sinistcha (5%, Lv 8–11)
+- **Grass:** Bellsprout (30%, Lv 8–11), Gastly (20%, Lv 8–11), Misdreavus (15%, Lv 8–11), Rattata (10%, Lv 8–11), Drowzee (10%, Lv 8–11), Sableye (10%, Lv 8–11), Sinistcha (5%, Lv 8–11)
 
 ### Sprout Tower (3F) (`enc_174`, Split 9)
 
-- **Grass:** Victreebel (30%, Lv 8–11), Gengar (20%, Lv 8–11), Mismagius (15%, Lv 8–11), Hypno (10%, Lv 8–11), Trevenant (10%, Lv 8–11), Sinistcha (10%, Lv 8–11), Bramblghst (5%, Lv 8–11)
+- **Grass:** Bellsprout (30%, Lv 8–11), Gastly (20%, Lv 8–11), Misdreavus (15%, Lv 8–11), Drowzee (10%, Lv 8–11), Phantump (10%, Lv 8–11), Sinistcha (10%, Lv 8–11), Bramblin (5%, Lv 8–11)
 
-### Zone enc_175 (`enc_175`, Postgame/Special)
+### Union Cave (1F) (`enc_175`, Postgame/Special)
 
-- **Grass:** Golem (25%, Lv 12–15), Sandslash (20%, Lv 12–15), Crobat (10%, Lv 12–15), Steelix (10%, Lv 12–15), Gigalith (10%, Lv 12–15), Excadrill (10%, Lv 12–15), Durant (5%, Lv 12–15), Garganacl (5%, Lv 12–15), Noivern (5%, Lv 12–15)
-- **Surf:** Jellicent (60%, Lv 12–15), Gastrodon (30%, Lv 12–15), Quagsire (10%, Lv 12–15)
-- **Super Rod:** Gyarados (40%, Lv 12–15), Whiscash (40%, Lv 12–15), Seaking (20%, Lv 12–15)
+- **Grass:** Geodude (25%, Lv 12–15), Sandshrew (20%, Lv 12–15), Zubat (10%, Lv 12–15), Onix (10%, Lv 12–15), Roggenrola (10%, Lv 12–15), Drilbur (10%, Lv 12–15), Durant (5%, Lv 12–15), Nacli (5%, Lv 12–15), Noibat (5%, Lv 12–15)
+- **Surf:** Frillish (60%, Lv 12–15), Shellos (30%, Lv 12–15), Wooper (10%, Lv 12–15)
+- **Super Rod:** Magikarp (40%, Lv 12–15), Barboach (40%, Lv 12–15), Goldeen (20%, Lv 12–15)
 
-### Zone enc_176 (`enc_176`, Postgame/Special)
+### Union Cave (B1F) (`enc_176`, Postgame/Special)
 
-- **Grass:** Golem (25%, Lv 12–15), Sandslash (20%, Lv 12–15), Crobat (10%, Lv 12–15), Steelix (10%, Lv 12–15), Probopass (10%, Lv 12–15), Swoobat (10%, Lv 12–15), Sableye (5%, Lv 12–15), Aggron (5%, Lv 12–15), Conkeldurr (5%, Lv 12–15)
-- **Surf:** Jellicent (60%, Lv 12–15), Gastrodon (30%, Lv 12–15), Quagsire (10%, Lv 12–15)
-- **Super Rod:** Gyarados (40%, Lv 12–15), Whiscash (40%, Lv 12–15), Seaking (20%, Lv 12–15)
+- **Grass:** Geodude (25%, Lv 12–15), Sandshrew (20%, Lv 12–15), Zubat (10%, Lv 12–15), Onix (10%, Lv 12–15), Nosepass (10%, Lv 12–15), Woobat (10%, Lv 12–15), Sableye (5%, Lv 12–15), Aron (5%, Lv 12–15), Timburr (5%, Lv 12–15)
+- **Surf:** Frillish (60%, Lv 12–15), Shellos (30%, Lv 12–15), Wooper (10%, Lv 12–15)
+- **Super Rod:** Magikarp (40%, Lv 12–15), Barboach (40%, Lv 12–15), Goldeen (20%, Lv 12–15)
 
-### Zone enc_177 (`enc_177`, Postgame/Special)
+### Union Cave (B2F) (`enc_177`, Postgame/Special)
 
-- **Grass:** Crobat (25%, Lv 12–15), Raticate (20%, Lv 12–15), Golem (10%, Lv 12–15), Steelix (10%, Lv 12–15), Claydol (10%, Lv 12–15), Drapion (10%, Lv 12–15), Shuckle (5%, Lv 12–15), Magnezone (5%, Lv 12–15), Tinkaton (5%, Lv 12–15)
-- **Surf:** Tentacruel (60%, Lv 12–15), Omastar (30%, Lv 12–15), Quagsire (10%, Lv 12–15)
-- **Super Rod:** Kingler (40%, Lv 12–15), Barbaracle (40%, Lv 12–15), Corsola (20%, Lv 12–15)
+- **Grass:** Zubat (25%, Lv 12–15), Rattata (20%, Lv 12–15), Geodude (10%, Lv 12–15), Onix (10%, Lv 12–15), Baltoy (10%, Lv 12–15), Skorupi (10%, Lv 12–15), Magnemite (5%, Lv 12–15), Shuckle (5%, Lv 12–15), Tinkatink (5%, Lv 12–15)
+- **Surf:** Tentacool (60%, Lv 12–15), Omanyte (30%, Lv 12–15), Wooper (10%, Lv 12–15)
+- **Super Rod:** Krabby (40%, Lv 12–15), Binacle (40%, Lv 12–15), Corsola (20%, Lv 12–15)
 
-### Zone enc_178 (`enc_178`, Postgame/Special)
+### Ilex Forest (Johto) (`enc_178`, Postgame/Special)
 
 **Spring:**
-- **Grass:** Butterfree (20%, Lv 12–15), Parasect (20%, Lv 12–15), Vileplume (10%, Lv 12–15), Breloom (10%, Lv 12–15), Trevenant (10%, Lv 12–15), Decidueye [F1] (10%, Lv 12–15), Forretress (5%, Lv 12–15), Shiinotic (5%, Lv 12–15), Decidueye (5%, Lv 12–15), Sirfetch'd (5%, Lv 12–15)
-- **Surf:** Golduck (60%, Lv 12–15), Ludicolo (30%, Lv 12–15), Masquerain (10%, Lv 12–15)
-- **Super Rod:** Poliwrath (40%, Lv 12–15), Basculgion (40%, Lv 12–15), Seaking (20%, Lv 12–15)
+- **Grass:** Oddish (25%, Lv 12–15), Caterpie (20%, Lv 12–15), Paras (20%, Lv 12–15), Shroomish (10%, Lv 12–15), Phantump (10%, Lv 12–15), Pineco (5%, Lv 12–15), Morelull (5%, Lv 12–15), Sirfetch'd (5%, Lv 12–15)
+- **Surf:** Psyduck (60%, Lv 12–15), Lotad (30%, Lv 12–15), Surskit (10%, Lv 12–15)
+- **Super Rod:** Poliwag (40%, Lv 12–15), Basculin (40%, Lv 12–15), Goldeen (20%, Lv 12–15)
 **Summer:**
-- **Grass:** Butterfree (25%, Lv 12–15), Parasect (20%, Lv 12–15), Vileplume (10%, Lv 12–15), Breloom (10%, Lv 12–15), Trevenant (10%, Lv 12–15), Decidueye [F1] (10%, Lv 12–15), Forretress (5%, Lv 12–15), Shiinotic (5%, Lv 12–15), BruteBonnt (5%, Lv 12–15)
-- **Surf:** Golduck (60%, Lv 12–15), Ludicolo (30%, Lv 12–15), Masquerain (10%, Lv 12–15)
-- **Super Rod:** Poliwrath (40%, Lv 12–15), Basculgion (40%, Lv 12–15), Seaking (20%, Lv 12–15)
+- **Grass:** Caterpie (25%, Lv 12–15), Oddish (20%, Lv 12–15), Paras (20%, Lv 12–15), Shroomish (10%, Lv 12–15), Phantump (10%, Lv 12–15), Pineco (5%, Lv 12–15), Morelull (5%, Lv 12–15), BruteBonnt (5%, Lv 12–15)
+- **Surf:** Psyduck (60%, Lv 12–15), Lotad (30%, Lv 12–15), Surskit (10%, Lv 12–15)
+- **Super Rod:** Poliwag (40%, Lv 12–15), Basculin (40%, Lv 12–15), Goldeen (20%, Lv 12–15)
 **Autumn:**
-- **Grass:** Butterfree (25%, Lv 12–15), Parasect (25%, Lv 12–15), Vileplume (10%, Lv 12–15), Breloom (10%, Lv 12–15), Trevenant (10%, Lv 12–15), Decidueye [F1] (10%, Lv 12–15), Forretress (5%, Lv 12–15), Shiinotic (5%, Lv 12–15)
-- **Surf:** Golduck (60%, Lv 12–15), Ludicolo (30%, Lv 12–15), Masquerain (10%, Lv 12–15)
-- **Super Rod:** Poliwrath (40%, Lv 12–15), Basculgion (40%, Lv 12–15), Seaking (20%, Lv 12–15)
+- **Grass:** Caterpie (25%, Lv 12–15), Paras (25%, Lv 12–15), Oddish (20%, Lv 12–15), Shroomish (10%, Lv 12–15), Phantump (10%, Lv 12–15), Pineco (5%, Lv 12–15), Morelull (5%, Lv 12–15)
+- **Surf:** Psyduck (60%, Lv 12–15), Lotad (30%, Lv 12–15), Surskit (10%, Lv 12–15)
+- **Super Rod:** Poliwag (40%, Lv 12–15), Basculin (40%, Lv 12–15), Goldeen (20%, Lv 12–15)
 **Winter:**
-- **Grass:** Butterfree (25%, Lv 12–15), Parasect (20%, Lv 12–15), Vileplume (10%, Lv 12–15), Breloom (10%, Lv 12–15), Trevenant (10%, Lv 12–15), Decidueye [F1] (10%, Lv 12–15), Forretress (5%, Lv 12–15), Shiinotic (5%, Lv 12–15), BruteBonnt (5%, Lv 12–15)
-- **Surf:** Golduck (60%, Lv 12–15), Ludicolo (30%, Lv 12–15), Masquerain (10%, Lv 12–15)
-- **Super Rod:** Poliwrath (40%, Lv 12–15), Basculgion (40%, Lv 12–15), Seaking (20%, Lv 12–15)
+- **Grass:** Caterpie (25%, Lv 12–15), Oddish (20%, Lv 12–15), Paras (20%, Lv 12–15), Shroomish (10%, Lv 12–15), Phantump (10%, Lv 12–15), Pineco (5%, Lv 12–15), Morelull (5%, Lv 12–15), BruteBonnt (5%, Lv 12–15)
+- **Surf:** Psyduck (60%, Lv 12–15), Lotad (30%, Lv 12–15), Surskit (10%, Lv 12–15)
+- **Super Rod:** Poliwag (40%, Lv 12–15), Basculin (40%, Lv 12–15), Goldeen (20%, Lv 12–15)
 
 ### Slowpoke Well (1F) (`enc_179`, Split 9)
 
-- **Grass:** Slowbro (25%, Lv 12–15), Slowking (20%, Lv 12–15), Crobat (15%, Lv 12–15), Quagsire (10%, Lv 12–15), Slowking [F1] (10%, Lv 12–15), Clodsire (10%, Lv 12–15), Totodile (5%, Lv 12–15), Gastrodon (5%, Lv 12–15)
-- **Surf:** Slowbro (60%, Lv 12–15), Slowking (30%, Lv 12–15), Quagsire (10%, Lv 12–15)
-- **Super Rod:** Kingler (40%, Lv 12–15), Lanturn (40%, Lv 12–15), Crawdaunt (15%, Lv 12–15), Seaking (5%, Lv 12–15)
+- **Grass:** Slowpoke (55%, Lv 12–15), Zubat (15%, Lv 12–15), Wooper (10%, Lv 12–15), Clodsire (10%, Lv 12–15), Totodile (5%, Lv 12–15), Shellos (5%, Lv 12–15)
+- **Surf:** Slowpoke (90%, Lv 12–15), Wooper (10%, Lv 12–15)
+- **Super Rod:** Krabby (40%, Lv 12–15), Chinchou (40%, Lv 12–15), Corphish (15%, Lv 12–15), Goldeen (5%, Lv 12–15)
 
 ### Slowpoke Well (B2F) (`enc_180`, Split 9)
 
-- **Grass:** Slowking (35%, Lv 12–15), Slowbro (20%, Lv 12–15), Crobat (15%, Lv 12–15), Quagsire (10%, Lv 12–15), Gastrodon (10%, Lv 12–15), Clodsire (10%, Lv 12–15)
-- **Surf:** Slowking (60%, Lv 12–15), Slowbro (30%, Lv 12–15), Toxapex (10%, Lv 12–15)
-- **Super Rod:** Milotic (40%, Lv 12–15), Basculgion (40%, Lv 12–15), Dragalge (15%, Lv 12–15), Kingler (5%, Lv 12–15)
+- **Grass:** Slowpoke (55%, Lv 12–15), Zubat (15%, Lv 12–15), Wooper (10%, Lv 12–15), Shellos (10%, Lv 12–15), Clodsire (10%, Lv 12–15)
+- **Surf:** Slowpoke (90%, Lv 12–15), Mareanie (10%, Lv 12–15)
+- **Super Rod:** Feebas (40%, Lv 12–15), Basculin (40%, Lv 12–15), Skrelp (15%, Lv 12–15), Krabby (5%, Lv 12–15)
 
 ### National Park (Johto) (`enc_181`, Split 9)
 
@@ -1457,11 +1457,11 @@
 
 ### Johto Victory Road (1F) (`enc_198`, Split 9)
 
-- **Grass:** Donphan (20%, Lv 46–50), Tyranitar (20%, Lv 46–50), Ursaluna (15%, Lv 46–50), Steelix (10%, Lv 46–50), Aggron (10%, Lv 46–50), IronValint (10%, Lv 46–50), Primeape (5%, Lv 46–50), Metagross (5%, Lv 46–50), Annihilape (5%, Lv 46–50)
+- **Grass:** Donphan (20%, Lv 46–50), Tyranitar (20%, Lv 46–50), Ursaluna (15%, Lv 46–50), Steelix (10%, Lv 46–50), Aggron (10%, Lv 46–50), IronValint (10%, Lv 46–50), Primeape (5%, Lv 46–50), Decidueye [F1] (5%, Lv 46–50), Annihilape (5%, Lv 46–50)
 
 ### Johto Victory Road (2F) (`enc_199`, Split 9)
 
-- **Grass:** Tyranitar (25%, Lv 46–50), Donphan (20%, Lv 46–50), Ursaluna (15%, Lv 46–50), Steelix (10%, Lv 46–50), Aggron (10%, Lv 46–50), IronTreads (10%, Lv 46–50), Metagross (5%, Lv 46–50), Annihilape (5%, Lv 46–50)
+- **Grass:** Tyranitar (25%, Lv 46–50), Donphan (20%, Lv 46–50), Ursaluna (15%, Lv 46–50), Steelix (10%, Lv 46–50), Aggron (10%, Lv 46–50), IronTreads (10%, Lv 46–50), Slowking [F1] (5%, Lv 46–50), Annihilape (5%, Lv 46–50)
 
 ### Johto Victory Road (3F) (`enc_200`, Split 9)
 

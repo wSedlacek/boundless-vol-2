@@ -19932,6 +19932,17 @@
       "ai_flags": 7,
       "pokemon": [
         {
+          "species": "Aipom",
+          "level": 31,
+          "ability": "Technician",
+          "moves": [
+            "Fake Out",
+            "Double Hit",
+            "Knock Off",
+            "Acrobatics"
+          ]
+        },
+        {
           "species": "Ambipom",
           "level": 32,
           "ability": "Technician",
@@ -31985,7 +31996,7 @@
       "pokemon": [
         {
           "species": "Ivysaur",
-          "level": 24,
+          "level": 34,
           "ability": "Thick Fat",
           "moves": [
             "Grass Pledge",
@@ -31996,7 +32007,7 @@
         },
         {
           "species": "Wartortle",
-          "level": 24,
+          "level": 34,
           "ability": "Mega Launcher",
           "moves": [
             "Water Pulse",

@@ -285,6 +285,7 @@ def read_move(raw: bytes) -> dict:
         'pp': raw[5],
         'priority': struct.unpack_from('<b', raw, 6)[0],
         'effect_chance': raw[10],
+        'flinch_chance': raw[15],
     }
 
 
@@ -305,6 +306,8 @@ def write_move(raw: bytes, patch: dict, lut: BB2Lookup) -> bytes:
         struct.pack_into('<b', buf, 6, int(patch['priority']))
     if 'effect_chance' in patch:
         buf[10] = int(patch['effect_chance'])
+    if 'flinch_chance' in patch:
+        buf[15] = int(patch['flinch_chance'])
     return bytes(buf)
 
 
@@ -851,8 +854,9 @@ def disable_infinite_repel_script(n056: ndspy.narc.NARC) -> None:
 
     - Replaces 0x0304..0x030F (`CmpVar 0x5011, 1; JumpIf EQ +14`) with
       `SetVar 0x5011 = 0; Jump +0x17` (landing cleanly on `0x0327: ListMenuAdd "Close"`),
-      hiding the Infinite Repel option AND clearing Var 0x5011 even on existing saves.
-    - Replaces 0x0390 (`SetVar 0x5011 = 1`) with `SetVar 0x5011 = 0` as defense-in-depth.
+      hiding the Infinite Repel menu option and clearing Var 0x5011 whenever the
+      Xtransceiver menu is opened.
+    - Replaces 0x0391..0x0396 (`SetVar 0x5011 = 1`) with `SetVar 0x5011 = 0` as defense-in-depth.
     """
     buf = bytearray(n056.files[1286])
     assert len(buf) == 949, f'Unexpected a/0/5/6[1286] length {len(buf)} != 949'
