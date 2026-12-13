@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Move & Level-Up Learnset Changes
 
-> Auto-generated from `data/redux/balance_moves.json` (205 moves) and `data/redux/balance_learnsets.json` (808 custom level-up learnsets).
+> Auto-generated from `data/redux/balance_moves.json` (205 moves) and `data/redux/balance_learnsets.json` (809 custom level-up learnsets).
 
 ## 1. Move Buffs & Modernizations (159)
 
@@ -217,7 +217,7 @@
 | **Volt Switch** | Electric | Spec | 70 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
 | **Wish** | Normal | Status | 0 | — | 10 → **5** | Champions 2026 nerf (10->5 PP, matches 50% recovery) |
 
-## 3. Custom Level-Up Learnset Additions (808 Pokémon)
+## 3. Custom Level-Up Learnset Additions (809 Pokémon)
 
 | Pokémon | Added Level-Up Moves | Rationale |
 |---|---|---|
@@ -322,7 +322,7 @@
 | **Cubone** | Lv 1 Superpower, Lv 58 Head Smash |  |
 | **Marowak** | Lv 1 Shadow Sneak, Lv 1 Superpower, Lv 28 Shadow Bone, Lv 41 Shadow Punch, Lv 44 Poltergeist, Lv 58 Head Smash |  |
 | **Hitmonlee** | Lv 1 Head Smash, Lv 1 Superpower, Lv 10 Mach Punch, Lv 15 Vital Throw, Lv 16 Bullet Punch, Lv 30 Fire Punch, Lv 30 Ice Punch, Lv 30 ThunderPunch, Lv 36 Drain Punch, Lv 46 Hammer Arm, Lv 54 Close Combat |  |
-| **Hitmonchan** | Lv 1 Head Smash, Lv 15 Vital Throw, Lv 20 Mach Punch, Lv 24 Bullet Punch, Lv 30 Fire Punch, Lv 30 Ice Punch, Lv 30 ThunderPunch, Lv 32 Blaze Kick, Lv 36 Drain Punch, Lv 46 Close Combat, Lv 46 Hammer Arm, Lv 58 Superpower |  |
+| **Hitmonchan** | Lv 1 Head Smash, Lv 15 Vital Throw, Lv 20 Mach Punch, Lv 24 Bullet Punch, Lv 30 Fire Punch, Lv 30 Ice Punch, Lv 30 ThunderPunch, Lv 32 Blaze Kick, Lv 32 Jet Punch, Lv 36 Drain Punch, Lv 46 Close Combat, Lv 46 Hammer Arm, Lv 58 Superpower |  |
 | **Lickitung** | Lv 12 Swift, Lv 32 Body Slam, Lv 36 Play Rough, Lv 37 Thrash, Lv 40 Moonblast, Lv 48 Slack Off, Lv 58 Double-Edge, Lv 58 Gunk Shot |  |
 | **Koffing** | Lv 14 Incinerate, Lv 24 Flame Burst, Lv 28 Gunk Shot, Lv 32 Toxic, Lv 34 Flamethrower, Lv 42 Heat Wave, Lv 43 Lava Plume, Lv 46 Fire Blast |  |
 | **Weezing** | Lv 14 Incinerate, Lv 26 Flame Burst, Lv 28 Gunk Shot, Lv 32 Toxic, Lv 35 Flamethrower, Lv 42 Heat Wave, Lv 43 Lava Plume, Lv 46 Fire Blast |  |
@@ -338,7 +338,7 @@
 | **Starmie** | Lv 17 Brine, Lv 34 Flip Turn, Lv 39 Psychic Noise, Lv 40 Ice Spinner, Lv 44 Psychic, Lv 58 Psystrike |  |
 | **Mr. Mime** | Lv 12 Disarming Voice, Lv 20 Icy Wind |  |
 | **Scyther** | Lv 12 Wing Attack, Lv 36 Dual Wingbeat, Lv 40 Knock Off, Lv 44 Close Combat, Lv 44 Swords Dance, Lv 45 Lunge |  |
-| **Jynx** | Lv 30 Extrasensory, Lv 36 Hyper Voice, Lv 40 Psyshock, Lv 44 Nasty Plot, Lv 48 Focus Blast, Lv 52 Psychic Noise |  |
+| **Jynx** | Lv 18 Lovely Kiss, Lv 30 Extrasensory, Lv 36 Hyper Voice, Lv 40 Psyshock, Lv 44 Nasty Plot, Lv 48 Focus Blast, Lv 52 Psychic Noise |  |
 | **Electabuzz** | Lv 1 Spark, Lv 15 Mach Punch, Lv 27 Focus Punch, Lv 28 Brick Break, Lv 38 Drain Punch, Lv 40 Ice Punch, Lv 42 Close Combat, Lv 49 Wild Charge |  |
 | **Magmar** | Lv 18 Water Pulse, Lv 28 Dark Pulse, Lv 38 Aura Sphere, Lv 44 Dragon Pulse, Lv 44 Earth Power, Lv 48 Energy Ball, Lv 55 Searing Shot, Lv 58 Sludge Bomb |  |
 | **Pinsir** | Lv 12 Bulldoze, Lv 25 Skitter Smack, Lv 30 X-Scissor, Lv 32 Dig, Lv 34 High Horsepower, Lv 42 Earthquake, Lv 45 Drill Run, Lv 46 Close Combat, Lv 52 Megahorn |  |
@@ -441,7 +441,7 @@
 | **Porygon2** | Lv 12 Shock Wave, Lv 24 Discharge, Lv 36 Thunderbolt, Lv 44 Volt Switch |  |
 | **Tyrogue** | Lv 1 Head Smash, Lv 10 Mach Punch, Lv 15 Vital Throw, Lv 16 Bullet Punch, Lv 30 Fire Punch, Lv 30 Ice Punch, Lv 30 ThunderPunch, Lv 32 Blaze Kick, Lv 36 Drain Punch, Lv 46 Close Combat, Lv 46 Hammer Arm, Lv 58 Superpower |  |
 | **Hitmontop** | Lv 1 Head Smash, Lv 15 Vital Throw, Lv 16 Bullet Punch, Lv 30 Fire Punch, Lv 30 Ice Punch, Lv 30 ThunderPunch, Lv 32 Blaze Kick, Lv 36 Drain Punch, Lv 46 Hammer Arm, Lv 58 Superpower |  |
-| **Smoochum** | Lv 30 Extrasensory, Lv 36 Hyper Voice, Lv 40 Psyshock, Lv 44 Nasty Plot, Lv 48 Focus Blast, Lv 52 Psychic Noise |  |
+| **Smoochum** | Lv 18 Lovely Kiss, Lv 30 Extrasensory, Lv 36 Hyper Voice, Lv 40 Psyshock, Lv 44 Nasty Plot, Lv 48 Focus Blast, Lv 52 Psychic Noise |  |
 | **Elekid** | Lv 1 Spark, Lv 15 Mach Punch, Lv 24 Brick Break, Lv 27 Focus Punch, Lv 38 Drain Punch, Lv 40 Ice Punch, Lv 42 Close Combat, Lv 49 Wild Charge |  |
 | **Magby** | Lv 18 Water Pulse, Lv 26 Dark Pulse, Lv 34 Aura Sphere, Lv 44 Dragon Pulse, Lv 44 Earth Power, Lv 48 Energy Ball, Lv 55 Searing Shot, Lv 58 Sludge Bomb |  |
 | **Miltank** | Lv 14 Headbutt, Lv 45 High Horsepower, Lv 48 Play Rough |  |
@@ -504,7 +504,7 @@
 | **Electrike** | Lv 23 Volt Switch, Lv 48 Overheat |  |
 | **Manectric** | Lv 23 Volt Switch, Lv 48 Overheat |  |
 | **Plusle** | Lv 1 Fire Pledge, Lv 14 Incinerate, Lv 26 Flame Burst, Lv 38 Flamethrower, Lv 49 Searing Shot, Lv 58 Overheat |  |
-| **Minun** | Lv 14 Icy Wind, Lv 26 Freeze-Dry, Lv 31 Aurora Beam, Lv 38 Ice Beam, Lv 53 Thunder, Lv 58 Blizzard |  |
+| **Minun** | Lv 10 Helping Hand, Lv 14 Icy Wind, Lv 26 Freeze-Dry, Lv 31 Aurora Beam, Lv 38 Ice Beam, Lv 53 Thunder, Lv 58 Blizzard |  |
 | **Volbeat** | Lv 12 Spark, Lv 31 Zing Zap, Lv 32 Wild Charge, Lv 36 Volt Switch, Lv 40 U-turn |  |
 | **Illumise** | Lv 12 Disarming Voice, Lv 24 Draining Kiss, Lv 32 Dazzling Gleam, Lv 38 Moonblast, Lv 42 Bug Buzz |  |
 | **Roselia** | Lv 38 Sludge Bomb, Lv 44 Aura Sphere, Lv 54 SolarBeam |  |
@@ -547,7 +547,7 @@
 | **Banette** | Lv 24 Take Down, Lv 35 Shadow Claw, Lv 52 Crush Claw |  |
 | **Duskull** | Lv 1 Ice Hammer, Lv 14 Shadow Punch, Lv 24 Power-Up Punch |  |
 | **Dusclops** | Lv 1 Ice Hammer, Lv 24 Power-Up Punch |  |
-| **Tropius** | Lv 34 Giga Drain, Lv 48 Energy Ball, Lv 58 Hurricane |  |
+| **Tropius** | Lv 34 Giga Drain, Lv 44 Leaf Blade, Lv 48 Energy Ball, Lv 58 Hurricane |  |
 | **Chimecho** | Lv 26 Mirror Shot, Lv 34 Flash Cannon, Lv 38 Future Sight, Lv 40 Recover, Lv 44 Moonblast, Lv 58 Boomburst, Lv 58 Doom Desire |  |
 | **Absol** | Lv 1 Megahorn, Lv 12 Disarming Voice, Lv 30 Play Rough, Lv 36 Night Slash, Lv 36 Sacred Sword, Lv 42 Foul Play, Lv 44 Psycho Cut, Lv 58 Spirit Break |  |
 | **Snorunt** | Lv 1 Earth Power, Lv 1 Head Charge, Lv 36 Freeze-Dry, Lv 36 Nasty Plot, Lv 40 Ice Beam, Lv 48 Icicle Crash, Lv 55 Alluring Voice, Lv 58 Head Smash |  |
@@ -670,6 +670,7 @@
 | **Dialga** | Lv 12 DragonBreath, Lv 33 Earth Power, Lv 46 Draco Meteor, Lv 55 Steel Beam |  |
 | **Palkia** | Lv 12 DragonBreath, Lv 19 Power Gem, Lv 33 Earth Power, Lv 44 Scald, Lv 46 Draco Meteor |  |
 | **Heatran** | Lv 12 Mirror Shot, Lv 44 Flash Cannon, Lv 58 Earth Power, Lv 58 Heat Wave |  |
+| **Regigigas** | Lv 75 Crush Grip |  |
 | **Giratina** | Lv 6 Ominous Wind, Lv 12 Twister, Lv 42 Shadow Claw, Lv 50 Hex |  |
 | **Cresselia** | Lv 12 Disarming Voice, Lv 25 Dazzling Gleam, Lv 45 Moonblast, Lv 58 Play Rough |  |
 | **Darkrai** | Lv 12 Snarl, Lv 44 Dark Pulse |  |
@@ -784,8 +785,8 @@
 | **Tynamo** | Lv 1 Water Gun, Lv 10 Bite, Lv 12 Water Pulse, Lv 18 Thunder Fang, Lv 20 Aqua Jet |  |
 | **Eelektrik** | Lv 1 Water Gun, Lv 1 Water Pulse, Lv 10 Bite, Lv 18 Thunder Fang, Lv 20 Aqua Jet, Lv 24 Flip Turn, Lv 34 Scald, Lv 38 Liquidation, Lv 47 Dive, Lv 50 Hydro Pump, Lv 58 Close Combat |  |
 | **Eelektross** | Lv 1 Flip Turn, Lv 1 Water Gun, Lv 1 Water Pulse, Lv 10 Bite, Lv 20 Aqua Jet, Lv 30 Thunder Fang, Lv 34 Scald, Lv 39 Liquidation, Lv 47 Dive, Lv 50 Hydro Pump, Lv 58 Close Combat |  |
-| **Elgyem** | Lv 35 Psyshock, Lv 50 Psychic Noise, Lv 58 Psycho Boost |  |
-| **Beheeyem** | Lv 35 Psyshock, Lv 50 Psychic Noise, Lv 58 Psycho Boost |  |
+| **Elgyem** | Lv 35 Psyshock, Lv 36 Simple Beam, Lv 50 Psychic Noise, Lv 58 Psycho Boost |  |
+| **Beheeyem** | Lv 35 Psyshock, Lv 36 Simple Beam, Lv 50 Psychic Noise, Lv 58 Psycho Boost |  |
 | **Litwick** | Lv 36 Mystical Fire, Lv 38 Fiery Dance, Lv 44 Earth Power, Lv 48 Energy Ball |  |
 | **Lampent** | Lv 36 Mystical Fire, Lv 38 Fiery Dance, Lv 44 Earth Power, Lv 48 Energy Ball |  |
 | **Chandelure** | Lv 1 Inferno, Lv 36 Mystical Fire, Lv 38 Fiery Dance, Lv 44 Earth Power, Lv 48 Energy Ball |  |
@@ -810,7 +811,7 @@
 | **Vullaby** | Lv 1 Sky Attack, Lv 12 Bite, Lv 32 Foul Play, Lv 52 Knock Off |  |
 | **Mandibuzz** | Lv 1 Sky Attack, Lv 12 Bite, Lv 32 Foul Play, Lv 52 Knock Off |  |
 | **Heatmor** | Lv 41 Cross Chop, Lv 44 Iron Tail, Lv 58 Overheat |  |
-| **Durant** | Lv 23 Skitter Smack, Lv 53 Lunge, Lv 58 Superpower |  |
+| **Durant** | Lv 23 Skitter Smack, Lv 40 First Impression, Lv 53 Lunge, Lv 58 Superpower |  |
 | **Deino** | Lv 58 Clanging Scales, Lv 58 Draco Meteor, Lv 58 Night Daze |  |
 | **Zweilous** | Lv 58 Clanging Scales, Lv 58 Draco Meteor, Lv 58 Night Daze |  |
 | **Hydreigon** | Lv 58 Clanging Scales, Lv 58 Draco Meteor, Lv 58 Night Daze |  |
@@ -964,7 +965,7 @@
 | **Minior** | Lv 12 Rock Throw, Lv 12 Wing Attack, Lv 44 Acrobatics |  |
 | **Oricorio** | Lv 12 Ember, Lv 44 Flamethrower |  |
 | **Turtonator** | Lv 12 DragonBreath |  |
-| **Duraludon** | Lv 40 Aura Sphere, Lv 44 Body Press |  |
+| **Duraludon** | Lv 40 Aura Sphere, Lv 44 Body Press, Lv 60 Steel Beam |  |
 | **Wishiwashi** | Lv 41 Dragon Pulse, Lv 54 Outrage, Lv 58 Dragon Hammer |  |
 | **Jangmo-o** | Lv 12 Twister, Lv 48 Scale Shot |  |
 | **Hakamo-o** | Lv 12 Twister, Lv 40 Aura Sphere, Lv 44 Body Press, Lv 48 Scale Shot |  |
@@ -1022,7 +1023,7 @@
 | **Magearna** | Lv 12 Disarming Voice, Lv 12 Mirror Shot, Lv 44 Moonblast |  |
 | **Nihilego** | Lv 12 AncientPower |  |
 | **Sirfetch'd** | Lv 34 Leaf Blade, Lv 36 Psycho Cut, Lv 38 Night Slash, Lv 40 Sacred Sword, Lv 44 FirstImpression |  |
-| **Archaludon** | Lv 40 Aura Sphere, Lv 44 Body Press, Lv 48 Dragon Pulse |  |
+| **Archaludon** | Lv 40 Aura Sphere, Lv 44 Body Press, Lv 48 Dragon Pulse, Lv 60 Steel Beam |  |
 | **Oranguru** | Lv 12 Swift |  |
 | **Cursola** | Lv 12 AncientPower, Lv 38 Power Gem, Lv 44 Meteor Beam, Lv 48 Shadow Ball |  |
 | **Mr. Rime** | Lv 44 Ice Beam, Lv 56 Frost Breath |  |
