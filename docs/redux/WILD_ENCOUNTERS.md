@@ -2,7 +2,7 @@
 
 > Auto-generated from `data/redux/encounters.json`. Guarantees enforced by `validate_redux.py`:
 > - **Law 8a:** `<= 15` curated species per location & strict split BST ceilings across Unova Splits 0–7.
-> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries).
+> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries). All `27/27` wild starters intentionally spawn as Stage-1 base forms (`0` Splits 0–3, `1/split` Splits 4–8, `22` Postgame/Johto across all 4 seasons) so players can complete Stage-1 Pokédex entries directly without waiting for postgame Day Care breeding.
 > - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM! Zero-rate seasonal methods are omitted.
 
 ### Striaton City (Waters) (`enc_0`, Split 9)
@@ -297,42 +297,42 @@
 ### Castelia Sewers 1 (`enc_37`, Split 2)
 
 - **Grass:** Grimer (20%, Lv 17–19), Stunky (20%, Lv 17–19), Rattata (10%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata [F1] (5%, Lv 17–19), Koffing (5%, Lv 17–19)
-- **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Gastrodon (5%, Lv 12–19)
-- **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
-- **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (20%, Lv 50–59)
+- **Surf:** Tentacool (60%, Lv 10–15), Shellos (35%, Lv 10–15), Skrelp (5%, Lv 10–15)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Gastrodon (35%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Super Rod:** Qwilfish (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Tentacool (5%, Lv 45–55)
+- **Rippling Rod:** Tentacruel (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Qwilfish (20%, Lv 50–59)
 
 ### Castelia Sewers 2 (`enc_38`, Split 2)
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
-- **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Sliggoo (5%, Lv 12–19)
-- **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
-- **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (20%, Lv 50–59)
+- **Surf:** Tentacool (60%, Lv 10–15), Shellos (35%, Lv 10–15), Skrelp (5%, Lv 10–15)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Gastrodon (30%, Lv 12–19), Tentacruel (5%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Super Rod:** Qwilfish (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Tentacool (5%, Lv 45–55)
+- **Rippling Rod:** Tentacruel (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Qwilfish (20%, Lv 50–59)
 
 ### Castelia Sewers 3 (`enc_39`, Split 2)
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
-- **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Muk (5%, Lv 12–19), Shellos (5%, Lv 12–19)
-- **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
-- **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (15%, Lv 50–59), Skrelp (5%, Lv 50–59)
+- **Surf:** Tentacool (60%, Lv 10–15), Shellos (35%, Lv 10–15), Skrelp (5%, Lv 10–15)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Gastrodon (30%, Lv 12–19), Tentacruel (5%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Super Rod:** Qwilfish (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Tentacool (5%, Lv 45–55)
+- **Rippling Rod:** Dragalge (45%, Lv 50–59), Tentacruel (40%, Lv 50–59), Qwilfish (15%, Lv 50–59)
 
 ### Castelia Sewers 4 (`enc_40`, Split 2)
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
-- **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Dragalge (5%, Lv 12–19)
-- **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
-- **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (15%, Lv 50–59), Skrelp (5%, Lv 50–59)
+- **Surf:** Tentacool (60%, Lv 10–15), Shellos (35%, Lv 10–15), Skrelp (5%, Lv 10–15)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Gastrodon (30%, Lv 12–19), Shellos (5%, Lv 12–19), Dragalge (5%, Lv 12–19)
+- **Super Rod:** Qwilfish (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Tentacool (5%, Lv 45–55)
+- **Rippling Rod:** Dragalge (45%, Lv 50–59), Tentacruel (40%, Lv 50–59), Qwilfish (15%, Lv 50–59)
 
 ### Castelia Sewers 5 (`enc_41`, Split 2)
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
-- **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Gastrodon (5%, Lv 12–19)
-- **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
-- **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (15%, Lv 50–59), Skrelp (5%, Lv 50–59)
+- **Surf:** Tentacool (60%, Lv 10–15), Shellos (35%, Lv 10–15), Skrelp (5%, Lv 10–15)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Gastrodon (35%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Super Rod:** Qwilfish (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Tentacool (5%, Lv 45–55)
+- **Rippling Rod:** Dragalge (45%, Lv 50–59), Tentacruel (40%, Lv 50–59), Qwilfish (15%, Lv 50–59)
 
 ### Zone enc_42 (`enc_42`, Postgame/Special)
 
@@ -503,7 +503,7 @@
 
 ### Victory Road (Sector 3) (`enc_72`, Split 8)
 
-- **Grass:** Breloom (25%, Lv 64–67), Sceptile (20%, Lv 64–67), Roserade (15%, Lv 64–67), Leavanny (15%, Lv 64–67), Braviary (10%, Lv 64–67), Mandibuzz (10%, Lv 64–67), Altaria (5%, Lv 64–67)
+- **Grass:** Sceptile (20%, Lv 64–67), Breloom (20%, Lv 64–67), Roserade (15%, Lv 64–67), Leavanny (15%, Lv 64–67), Braviary (10%, Lv 64–67), Mandibuzz (10%, Lv 64–67), Treecko (5%, Lv 54–57), Altaria (5%, Lv 64–67)
 - **Dark Grass:** Breloom (25%, Lv 66–69), Sceptile (20%, Lv 66–69), Roserade (15%, Lv 66–69), Leavanny (15%, Lv 66–69), Braviary (10%, Lv 66–69), Mandibuzz (10%, Lv 66–69), Zweilous (5%, Lv 66–69)
 - **Shimmering Grass:** Breloom (25%, Lv 64–67), Sceptile (20%, Lv 64–67), Roserade (15%, Lv 64–67), Leavanny (15%, Lv 64–67), Braviary (10%, Lv 64–67), Mandibuzz (10%, Lv 64–67), Excadrill (5%, Lv 64–67)
 

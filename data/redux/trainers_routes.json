@@ -9518,7 +9518,7 @@
       "format_flag": 1,
       "battle_format": 2,
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Swanna",
@@ -9540,6 +9540,17 @@
             "Dual Wingbeat",
             "Night Slash",
             "Quick Attack"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 40,
+          "ability": "Natural Cure",
+          "moves": [
+            "Dragon Pulse",
+            "Moonblast",
+            "Air Slash",
+            "Roost"
           ]
         }
       ]
@@ -9575,6 +9586,17 @@
             "Superpower",
             "Wild Charge",
             "Covet"
+          ]
+        },
+        {
+          "species": "Cinccino",
+          "level": 40,
+          "ability": "Skill Link",
+          "moves": [
+            "Tail Slap",
+            "Rock Blast",
+            "Bullet Seed",
+            "U-turn"
           ]
         }
       ]
@@ -9915,7 +9937,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Ribombee",
@@ -10451,6 +10473,17 @@
             "Earth Power",
             "Tri Attack"
           ]
+        },
+        {
+          "species": "Magnezone",
+          "level": 47,
+          "ability": "Sturdy",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Tri Attack"
+          ]
         }
       ]
     },
@@ -10463,7 +10496,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Coalossal",
@@ -10485,6 +10518,17 @@
             "Outrage",
             "Boomburst",
             "Earth Power"
+          ]
+        },
+        {
+          "species": "Excadrill",
+          "level": 47,
+          "ability": "Mold Breaker",
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Rock Slide",
+            "Swords Dance"
           ]
         }
       ]
@@ -11653,7 +11697,7 @@
       "format_flag": 1,
       "battle_format": 2,
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Tirtouga",
@@ -11675,6 +11719,17 @@
             "Aerial Ace",
             "Shadow Claw",
             "AncientPower"
+          ]
+        },
+        {
+          "species": "Krokorok",
+          "level": 26,
+          "ability": "Intimidate",
+          "moves": [
+            "Dig",
+            "Crunch",
+            "Rock Tomb",
+            "Swagger"
           ]
         }
       ]
@@ -12285,7 +12340,7 @@
       "format_flag": 1,
       "battle_format": 2,
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Sigilyph",
@@ -12353,6 +12408,17 @@
             "Aerial Ace",
             "Shadow Claw",
             "AncientPower"
+          ]
+        },
+        {
+          "species": "Krokorok",
+          "level": 26,
+          "ability": "Intimidate",
+          "moves": [
+            "Dig",
+            "Crunch",
+            "Rock Tomb",
+            "Taunt"
           ]
         }
       ]
@@ -12858,7 +12924,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Xatu",
@@ -14567,7 +14633,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Kingdra",
@@ -18195,6 +18261,17 @@
             "Outrage",
             "Crunch"
           ]
+        },
+        {
+          "species": "Hariyama",
+          "level": 43,
+          "ability": "Thick Fat",
+          "moves": [
+            "Close Combat",
+            "Knock Off",
+            "Fake Out",
+            "Bullet Punch"
+          ]
         }
       ]
     },
@@ -18207,7 +18284,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Mienshao",
@@ -18229,6 +18306,17 @@
             "Ice Hammer",
             "Earthquake",
             "Gunk Shot"
+          ]
+        },
+        {
+          "species": "Medicham",
+          "level": 43,
+          "ability": "Pure Power",
+          "moves": [
+            "Hi Jump Kick",
+            "Zen Headbutt",
+            "Ice Punch",
+            "Fake Out"
           ]
         }
       ]
@@ -18714,7 +18802,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Carracosta",
@@ -19134,7 +19222,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Sandslash",
@@ -20225,7 +20313,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Politoed",
@@ -24716,7 +24804,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Mienshao",
@@ -26240,7 +26328,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pawmot",
@@ -26262,6 +26350,17 @@
             "Close Combat",
             "Earthquake",
             "Thunderbolt"
+          ]
+        },
+        {
+          "species": "Jolteon",
+          "level": 49,
+          "ability": "Volt Absorb",
+          "moves": [
+            "Thunderbolt",
+            "Shadow Ball",
+            "Volt Switch",
+            "Signal Beam"
           ]
         }
       ]
@@ -26345,7 +26444,7 @@
       "format_flag": 3,
       "battle_format": 2,
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Cinderace",
@@ -26367,6 +26466,17 @@
             "Dragon Pulse",
             "Aura Sphere",
             "Dark Pulse"
+          ]
+        },
+        {
+          "species": "Arcanine",
+          "level": 49,
+          "ability": "Intimidate",
+          "moves": [
+            "Flare Blitz",
+            "ExtremeSpeed",
+            "Wild Charge",
+            "Close Combat"
           ]
         }
       ]

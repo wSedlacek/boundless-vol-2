@@ -667,6 +667,69 @@ class TestReduxGates(unittest.TestCase):
             Path.read_text = orig_read_text
         self.assertTrue(any('README.md' in e and '881' in e for e in errs))
 
+    def test_26_reject_opus_efd91ab_findings_party_size_format_swap_ai80_statue_mode_and_muk_rod(self):
+        # 1. Trimming Triple trainer tr_269 to 2 mons -> rejected by Law 4f Party Size!
+        def mut_triple_2mon(r):
+            for t in r['trainers']:
+                if t['id'] == 269:
+                    t['pokemon'] = t['pokemon'][:2]
+                    break
+        e1 = self._validate_with_override('trainers_routes.json', mut_triple_2mon)
+        self.assertTrue(any('[Law 4f Party Size]' in x and '269' in x for x in e1))
+
+        # 2. Swapping Rotation tr_385 -> Double -> rejected by Law 4f Battle Format!
+        def mut_rot_to_dbl(u):
+            for t in u['trainers']:
+                if t['id'] == 385:
+                    t['battle_format'] = 'double'
+                    break
+        e2 = self._validate_with_override('trainers_unova.json', mut_rot_to_dbl)
+        self.assertTrue(any('[Law 4f Battle Format]' in x and '385' in x for x in e2))
+
+        # 3. Dropping 0x80 multi-battle AI flag on Triple tr_384 -> rejected by Law 4f Multi-Battle AI!
+        def mut_drop_ai80(u):
+            for t in u['trainers']:
+                if t['id'] == 384:
+                    t['ai_flags'] = 7
+                    break
+        e3 = self._validate_with_override('trainers_unova.json', mut_drop_ai80)
+        self.assertTrue(any('[Law 4f Multi-Battle AI]' in x and '384' in x for x in e3))
+
+        # 4. Removing '(on Challenge)' qualifier from Grimsley's Sucker Punch on Plaza Statue -> rejected by Law 2b Briefing Mode!
+        def mut_statue_mode(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 156 and h.get('line_id') == 0:
+                    h['text'] = h['text'].replace('(Sucker Punch on Challenge)', 'and Sucker Punch')
+                    break
+        e4 = self._validate_with_override('dialogue_hints.json', mut_statue_mode)
+        self.assertTrue(any('[Law 2b Briefing Mode]' in x and 'Sucker Punch' in x for x in e4))
+
+        # 5. Putting Muk on Castelia Sewers Fishing Rod -> rejected by Law 8n Ecology!
+        def mut_muk_rod(e):
+            for loc in e['locations']:
+                if loc['enc_id'] == 37:
+                    loc['methods']['super_rod'][0]['species'] = 'Muk'
+                    break
+        e5 = self._validate_with_override('encounters.json', mut_muk_rod)
+        self.assertTrue(any('[Law 8n Ecology]' in x and 'Muk' in x for x in e5))
+
+        # 6. Wrong sequential patch order in FEATURE_CATALOG.md -> rejected by verify_docs!
+        orig_read_text = Path.read_text
+        fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
+
+        def fake_read_text(self_p: Path, *args, **kwargs):
+            txt = orig_read_text(self_p, *args, **kwargs)
+            if self_p.resolve() == fc_p:
+                return txt.replace('apply `Base → Nuzlocke → boundless-black2-redux-on-nuzlocke.xdelta`', 'apply `Base + Redux → boundless-black2-redux-on-nuzlocke.xdelta`')
+            return txt
+
+        Path.read_text = fake_read_text
+        try:
+            e6 = verify_docs()
+        finally:
+            Path.read_text = orig_read_text
+        self.assertTrue(any('FEATURE_CATALOG.md' in x for x in e6))
+
 
 if __name__ == '__main__':
     unittest.main()

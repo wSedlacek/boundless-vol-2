@@ -55,6 +55,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     n024_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
     n024_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
     n127_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
+    n282_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
 
     moves_cfg = load_json('balance_moves.json')
     sp_cfg = load_json('balance_species.json')
@@ -304,7 +305,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         '> Auto-generated from `data/redux/encounters.json`. Guarantees enforced by `validate_redux.py`:',
         '> - **Law 8a:** `<= 15` curated species per location & strict split BST ceilings across Unova Splits 0–7.',
-        '> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries).',
+        '> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries). All `27/27` wild starters intentionally spawn as Stage-1 base forms (`0` Splits 0–3, `1/split` Splits 4–8, `22` Postgame/Johto across all 4 seasons) so players can complete Stage-1 Pokédex entries directly without waiting for postgame Day Care breeding.',
         '> - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM! Zero-rate seasonal methods are omitted.',
         '',
     ]
@@ -387,13 +388,38 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             inv = '+ ' + ', '.join(m.get('add_items', []))
         im_lines.append(f"| {m['mart_id']} | **{m.get('name', m.get('location', '?'))}** | {mode} | {inv} |")
 
+    # Live-compute exact compiled Split 0-8 Mart TMs <= ₽10,000 directly from economy_marts.json + a/2/8/2 + a/0/2/4
+    tm95_cheap_set, tm125_cheap_set = set(), set()
+    for m_c in marts_cfg['marts']:
+        if int(m_c.get('split', 99)) > 8:
+            continue
+        midx_c = int(m_c['mart_id'])
+        if 'replace_items' in m_c:
+            iids_c = [lut.item_id(x) for x in m_c['replace_items']]
+        else:
+            iids_c = [struct.unpack_from('<H', n282_base.files[midx_c], j)[0] for j in range(0, len(n282_base.files[midx_c]), 2)]
+            for x in m_c.get('add_items', []):
+                xi = lut.item_id(x)
+                if xi not in iids_c:
+                    iids_c.append(xi)
+        for xi in iids_c:
+            xnm = lut.item_names[xi] if xi < len(lut.item_names) else ''
+            if xnm.startswith('TM') and xnm[2:].isdigit():
+                xp = struct.unpack_from('<H', n024_redux.files[xi], 0)[0] * 10
+                if xp <= 10000:
+                    tnum = int(xnm[2:])
+                    tm125_cheap_set.add(tnum)
+                    if tnum <= 95:
+                        tm95_cheap_set.add(tnum)
+    n_tm95_cheap, n_tm125_cheap = len(tm95_cheap_set), len(tm125_cheap_set)
+
     price_ovs = marts_cfg.get('item_prices', [])
     if price_ovs:
         im_lines += [
             '',
             f'## 1b. Curated Item Price Overrides (`a/0/2/4`, {len(price_ovs)} Items)',
             '',
-            'All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10**, all four **Weather TMs = ₽10,000** (`93.2%` of story TMs in Tier 1–2!), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:',
+            f'All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10**, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`{n_tm125_cheap}` TMs ≤ ₽10,000**, incl. **`{n_tm95_cheap}/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:',
             '',
             '| Item | Vanilla Price | Redux Price | Note |',
             '|---|---:|---:|---|',
@@ -686,7 +712,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
 - **{len(moves_cfg['moves'])} Rebalanced Moves, {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets, {len(ls_cfg.get('tm_additions', []))} TM01–TM95 Additions ({tm_grants_cnt} grants) & {len(ls_cfg.get('ext_tm_additions', []))} TML1 TM96–TM125 Additions ({ext_tm_grants_cnt} grants)** (Cascade White 2-scale STAB polish, 100% of official **Pokémon Champions 2026** changes, `5–10 PP` tactical setup/stall discipline, systematic morphological anatomy & branch-identity checks, **102/102** stone/item/regional-item evolution learnsets accelerated with `0` literal slower shared moves incl. Lv 0/1 and `>=8` moves above Lv 1, 100% canonical signature moves, zero protected/priority moves cap-trimmed).
 - **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables, `881` active seasonal pools / `629` active zone-method pairs), Law 8n Ecological Integrity, Zero-Grind Hidden Grottos (`20/20`) & Pokédex Habitat/Area Sync:** `<=15` curated species/season, authentic 4-season ecology restored across all 29 seasonal tables, **100% distinct phenomenon/special pools across all seasons (`76/76` Rippling Surf, `76/76` Rippling Rod, `48/48` Dark Grass, `124/124` Shimmering Grass / Dust Clouds)**, strictly monotonic Spring wild BST curves (both land-only and all-accessible) across Splits `0..9`, `0` identical multi-floor dungeons, **Law 8n Ecological Integrity** across all 4 seasons (`0` fish/marine on land, `0` grounded terrestrial in Surf, `0` birds/non-aquatic on Fishing Rods, `0` Ice in volcanic/desert zones), **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms, **all `27/27` Starters wild-obtainable in all 4 seasons** paced at `0` in Splits 0–3, `1/split` in Splits 4–8, and `22` in Postgame/Johto), **20/20 Hidden Grottos (`a/2/7/3`)** upgraded into HA & treasure jackpots with **100% direct `(species, form)` wild availability**, **`>=5%` minimum encounter rate floor**, and **100% synced in-game Pokédex Habitat List (`a/2/9/6`, 58/58 areas, <=30 species/area) & Unova Pokédex Area Map (`a/1/7/6`, `133/133` Unova Town-Map tables across `57/57` slots; Johto's `84` zones documented in `WILD_ENCOUNTERS.md`)**.
 - **100% ROM-Wide Trainer Overhaul (`1,138 / 1,138` active trainers) & Native Challenge Mode Rules:** `134` hand-crafted Unova & Johto milestones (`18/18` sharply differentiated Normal vs Challenge pairs with 18/18 escalated effective IVs & `508` effective Challenge EVs, Easy/Normal allow Bag items in battle while **Challenge Mode enforces BW2's native no-Bag-items-in-Trainer-battles flag**, **17/17 canonical Mega-Boss → Mega-Stone reward loops & 9/9 reward scripts synced** incl. Normal & Challenge Burgh Mega Scizor and Ghetsis Mega Malamar, true Olivine-first Johto progression with open non-linear Act II branches, + **55/55 synced boss Nature/IV/EV overrides** in `a/0/9/2[1272..1326]`) + `1,004` brisk Law 11 route trainers (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` six-mon route teams, `0` AI/item anti-synergies), **{len(curr_cfg['milestones'])} granular Law 2 counterplay milestones**, and **{len(dlg_cfg['hints'])} in-game Law 2 Gym Guide & League briefings** (`a/0/0/3`, incl. room-by-room E4 & Champion briefings on the League Plaza Statue).
-- **Complete Reward-Driven Item & Mart Economy (`16` Redux NARCs incl. `a/0/2/4`):** `{len(marts_cfg['marts'])}` curated PokéMarts (**`93.2%` story TMs in Tier 1–2**, `₽100 Heart Scale` & `₽10,000 Ability Capsule` in Mart 1 Split 1, `₽200` Color Shards in Mart 2+, and **unlimited Evolution Stones & Items in Split 8+ League Mart 5** alongside vanilla Mart 86), **{len(price_ovs)} `a/0/2/4` price updates** (all Poké Balls 50% off from `₽100` base, all Repels `₽10`, 4 Weather TMs `₽10,000`, 3 Mart 86 Gen 9 evo items fixed `₽0→₽3,000`), + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (incl. **13 scarce early/mid-game Evolution Stone & Item exploration rewards** across Splits 1–6; all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
+- **Complete Reward-Driven Item & Mart Economy (`16` Redux NARCs incl. `a/0/2/4`):** `{len(marts_cfg['marts'])}` curated PokéMarts (**`{n_tm125_cheap}` Split 0–8 Mart TMs `<= ₽10,000`** incl. `{n_tm95_cheap}/95` TM01–TM95, `₽100 Heart Scale` & `₽10,000 Ability Capsule` in Mart 1 Split 1, `₽200` Color Shards in Mart 2+, and **unlimited Evolution Stones & Items in Split 8+ League Mart 5** alongside vanilla Mart 86), **{len(price_ovs)} `a/0/2/4` price updates** (all Poké Balls 50% off from `₽100` base, all Repels `₽10`, 4 Weather TMs `₽10,000`, 3 Mart 86 Gen 9 evo items fixed `₽0→₽3,000`), + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (incl. **13 scarce early/mid-game Evolution Stone & Item exploration rewards** across Splits 1–6; all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
 
 ## Guides
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all {len(sp_cfg['species'])} species/forms

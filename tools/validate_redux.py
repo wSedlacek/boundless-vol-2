@@ -1215,7 +1215,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     }
     _ALLOWED_AQUATIC_NON_WATER = {
         'dragalge','dhelmise','dratini','dragonair','dragonite','stunfisk','pincurchin','qwilfish','overqwil',
-        'clodsire','wooper','eiscue','grimer','muk','goomy','sliggoo','goodra','tynamo','eelektrik','eelektross',
+        'clodsire','wooper','eiscue','tynamo','eelektrik','eelektross',
         'inkay','malamar','clobbopus','grapploct','anorith','armaldo','lileep','cradily','masquerain','surskit',
         'cursola','corsola','tadbulb','bellibolt','slowbro',
     }
@@ -1304,13 +1304,21 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     for tr_obj in all_trainers:
         all_tr_by_id[int(tr_obj['id'])] = tr_obj
         tid = int(tr_obj['id'])
-        # Law 4f: Never downgrade a Base BB2 Double/Triple/Rotation battle to Single!
+        # Law 4f: Exact Base BB2 non-Single format preservation, minimum format party sizes, & 0x80 Multi-Battle AI flag!
         base_fmt = base_n091_fmts.get(tid, 0)
-        if base_fmt != 0:
-            raw_rf = tr_obj.get('battle_format', base_fmt)
-            rf_id = {'single': 0, 'double': 1, 'triple': 2, 'rotation': 3}.get(str(raw_rf).lower(), int(raw_rf) if str(raw_rf).isdigit() else 0)
-            if rf_id == 0:
-                errors.append(f"[Law 4f Battle Format] tr_{tid} ({tr_obj.get('name')}) downgraded Base BB2 format {base_fmt} to Single!")
+        raw_rf = tr_obj.get('battle_format', base_fmt)
+        rf_id = {'single': 0, 'double': 1, 'triple': 2, 'rotation': 3}.get(str(raw_rf).lower(), int(raw_rf) if str(raw_rf).isdigit() else 0)
+        if base_fmt != 0 and rf_id != base_fmt:
+            errors.append(f"[Law 4f Battle Format] tr_{tid} ({tr_obj.get('name')}) altered Base BB2 format {base_fmt} -> {rf_id}!")
+        mons_cnt_f = len(tr_obj.get('pokemon', []))
+        if rf_id == 1 and mons_cnt_f < 2:
+            errors.append(f"[Law 4f Party Size] Double trainer tr_{tid} ({tr_obj.get('name')}) has only {mons_cnt_f} Pokémon (min 2)!")
+        if rf_id in (2, 3) and mons_cnt_f < 3:
+            errors.append(f"[Law 4f Party Size] Triple/Rotation trainer tr_{tid} ({tr_obj.get('name')}) has only {mons_cnt_f} Pokémon (min 3)!")
+        if rf_id in (1, 2):
+            tr_ai_f = int(tr_obj.get('ai_flags', 0x87))
+            if (tr_ai_f & 0x80) == 0:
+                errors.append(f"[Law 4f Multi-Battle AI] Double/Triple trainer tr_{tid} ({tr_obj.get('name')}) missing 0x80 multi-battle AI flag (got {tr_ai_f:#x})!")
         mons = tr_obj.get('pokemon', [])
         team_mvs = {norm_key(m) for p in mons for m in p.get('moves', [])}
         resolved_abs = [_effective_ability_nk(p, tid) for p in mons]
@@ -1884,7 +1892,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         ('iris',     (341, 776)),
     ]
 
-    def _check_briefing_moves(req_bank: int, req_line: int, txt_chunk: str, tids: tuple[int, ...], label: str = '') -> None:
+    def _check_briefing_moves(req_bank: int, req_line: int, txt_chunk: str, tids: tuple[int, ...], label: str = '', normal_tid: int | None = None) -> None:
         roster_mvs = {
             norm_key(mv)
             for rtid in tids
@@ -1892,6 +1900,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             for p in all_tr_by_id[rtid]['pokemon']
             for mv in p.get('moves', [])
         }
+        normal_mvs = {
+            norm_key(mv)
+            for p in all_tr_by_id[normal_tid]['pokemon']
+            for mv in p.get('moves', [])
+        } if (normal_tid is not None and normal_tid in all_tr_by_id) else roster_mvs
         flat_txt = txt_chunk.replace('[SCROLL]\n', ' ').replace('\n', ' ')
         for page_blk in flat_txt.split('[PAGE]'):
             for sent in re.split(r'[.!]', page_blk):
@@ -1903,12 +1916,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     continue
                 if any(p in low_s for p in ('will carry', 'will shut', 'will tear', 'can break', 'can turn', 'can ground', 'will clip', 'will burn', 'will break', 'will pierce', 'will crack', 'will claim', 'will melt')):
                     continue
+                # Strip parenthetical "(... on Challenge)" clauses when checking unconditional Normal-mode accuracy
+                uncond_sl = re.sub(r'\([^)]*challenge[^)]*\)', '', sl, flags=re.IGNORECASE)
                 for mv_nm, mrx in move_word_re.items():
-                    if mrx.search(sl) and norm_key(mv_nm) not in roster_mvs:
-                        # Avoid 'Psychic' matching 'Psychic-type' or 'Psychic Terrain' or 'Psychic setup'
+                    if mrx.search(sl):
                         if mv_nm.lower() == 'psychic' and re.search(r'Psychic(?:-type| Terrain| setup| moves| coverage)', sl):
                             continue
-                        errors.append(f"[Law 2b Briefing Move] a/0/0/3[{req_bank}][{req_line}]{label} warns about {mv_nm!r} which is not on that leader's roster")
+                        if norm_key(mv_nm) not in roster_mvs:
+                            errors.append(f"[Law 2b Briefing Move] a/0/0/3[{req_bank}][{req_line}]{label} warns about {mv_nm!r} which is not on that leader's roster")
+                        elif normal_tid is not None and mrx.search(uncond_sl) and norm_key(mv_nm) not in normal_mvs:
+                            errors.append(f"[Law 2b Briefing Mode] a/0/0/3[{req_bank}][{req_line}]{label} lists Challenge-only move {mv_nm!r} without '(... on Challenge)' qualifier!")
 
     for (req_bank, req_line), req_kws in sorted(_REQUIRED_BRIEFING_LINES.items()):
         if req_bank not in by_bank or req_line not in by_bank[req_bank]:
@@ -1919,7 +1936,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 if kw.lower() not in btxt.lower():
                     errors.append(f"[Law 2b Briefing Content] a/0/0/3[{req_bank}][{req_line}] missing required tactical keyword {kw!r}")
             if req_bank == 156 and req_line == 0:
-                # Per-chamber verification on League Plaza Statue!
+                # Per-chamber verification on League Plaza Statue (enforcing BOTH roster membership AND Normal vs Challenge qualifier!)
                 for pg in btxt.split('[PAGE]'):
                     pg_low = pg.lower()
                     matched_tids = None
@@ -1930,7 +1947,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                             matched_lbl = f' ({ch_kw.title()})'
                             break
                     if matched_tids is not None:
-                        _check_briefing_moves(req_bank, req_line, pg, matched_tids, matched_lbl)
+                        _check_briefing_moves(req_bank, req_line, pg, matched_tids, matched_lbl, normal_tid=matched_tids[0])
             elif req_bank in _GYM_BANK_ROSTERS:
                 _check_briefing_moves(req_bank, req_line, btxt, _GYM_BANK_ROSTERS[req_bank])
     for bid, repl in by_bank.items():

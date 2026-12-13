@@ -55,6 +55,40 @@ def verify_docs() -> list[str]:
     n_curr = len(curr)
     n_dlg = len(dlg)
 
+    # Live-compute exact compiled Split 0-8 Mart TMs <= ₽10,000 directly from ROM + economy_marts.json!
+    n_tm95_cheap, n_tm125_cheap = 51, 66
+    base_rom_path_tm = ROOT / BASE_ENHANCED_ROM
+    if base_rom_path_tm.exists():
+        _rom_tm = ndspy.rom.NintendoDSRom.fromFile(str(base_rom_path_tm))
+        _lut_tm = BB2Lookup(_rom_tm)
+        _n282_tm = ndspy.narc.NARC(_rom_tm.files[_rom_tm.filenames.idOf('a/2/8/2')])
+        _n024_tm = ndspy.narc.NARC(_rom_tm.files[_rom_tm.filenames.idOf('a/0/2/4')])
+        _em_all = load('economy_marts.json')
+        _pov_tm = {_lut_tm.item_id(x['item']): int(x['price']) for x in _em_all.get('item_prices', [])}
+        _s95, _s125 = set(), set()
+        for _mc in _em_all['marts']:
+            if int(_mc.get('split', 99)) > 8:
+                continue
+            _midx = int(_mc['mart_id'])
+            if 'replace_items' in _mc:
+                _iids = [_lut_tm.item_id(x) for x in _mc['replace_items']]
+            else:
+                _iids = [struct.unpack_from('<H', _n282_tm.files[_midx], j)[0] for j in range(0, len(_n282_tm.files[_midx]), 2)]
+                for x in _mc.get('add_items', []):
+                    xi = _lut_tm.item_id(x)
+                    if xi not in _iids:
+                        _iids.append(xi)
+            for xi in _iids:
+                xnm = _lut_tm.item_names[xi] if xi < len(_lut_tm.item_names) else ''
+                if xnm.startswith('TM') and xnm[2:].isdigit():
+                    xp = _pov_tm.get(xi, struct.unpack_from('<H', _n024_tm.files[xi], 0)[0] * 10)
+                    if xp <= 10000:
+                        tnum = int(xnm[2:])
+                        _s125.add(tnum)
+                        if tnum <= 95:
+                            _s95.add(tnum)
+        n_tm95_cheap, n_tm125_cheap = len(_s95), len(_s125)
+
     expected_tokens = {
         'Makefile': [
             'Verify all 16 Redux NARCs',
@@ -66,7 +100,7 @@ def verify_docs() -> list[str]:
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
-            '93.2%` story TMs in Tier 1–2',
+            f'`{n_tm125_cheap}` Split 0–8 Mart TMs `<= ₽10,000`** incl. `{n_tm95_cheap}/95` TM01–TM95',
             f'`{n_sp:,}` species/forms',
             f'`{n_moves}` rebalanced moves',
             f'`{n_ls}` bio/anatomy-audited custom level-up learnsets',
@@ -89,8 +123,8 @@ def verify_docs() -> list[str]:
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
-            'boundless-black2-redux-on-nuzlocke.xdelta',
-            '93.2%` story TMs in Tier 1–2',
+            'apply `Base → Nuzlocke → boundless-black2-redux-on-nuzlocke.xdelta`',
+            f'**`{n_tm125_cheap}`** Split 0–8 Mart TMs `<= ₽10,000` incl. `{n_tm95_cheap}/95` TM01–TM95',
             f'**{n_moves}** moves',
             f'**{n_sp:,}** species/forms',
             f'**{n_ls}** bio/anatomy-audited custom learnsets',
@@ -119,6 +153,7 @@ def verify_docs() -> list[str]:
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
+            f'`{n_tm125_cheap}` Split 0–8 Mart TMs',
             'Native No Bag Items in Trainer Battles',
             '532',
         ],
@@ -127,7 +162,7 @@ def verify_docs() -> list[str]:
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
-            '93.2%` story TMs in Tier 1–2',
+            f'**`{n_tm125_cheap}` Split 0–8 Mart TMs `<= ₽10,000`** incl. `{n_tm95_cheap}/95` TM01–TM95',
             'native no-Bag-items-in-Trainer-battles',
             f'**{n_sp} Rebalanced Pokémon & Forms**',
             f'**{n_moves} Rebalanced Moves, {n_ls} Custom Level-Up Learnsets, {n_tm} TM01–TM95 Additions ({n_tm_grants} grants) & {n_ext_tm} TML1 TM96–TM125 Additions ({n_ext_grants} grants)**',
@@ -152,6 +187,8 @@ def verify_docs() -> list[str]:
         '15 NARCs',
         '632` pools',
         '(or Base + Redux)',
+        'Base + Redux →',
+        '93.2%',
         'heightened AI flags',
         '510 EVs',
         '62/62',

@@ -3,7 +3,7 @@ SHELL := /bin/zsh
 
 PYTHON      ?= .venv/bin/python3
 XDELTA3     ?= xdelta3
-ARM_CC      ?= clang
+ARM_CC      ?= $(shell [ -x /usr/bin/clang ] && echo /usr/bin/clang || echo clang)
 
 # Auto-detect LLVM linker/binutils (PATH, then ~/.swiftly/bin, then Homebrew llvm)
 LLVM_SEARCH := $(shell for d in "" "$(HOME)/.swiftly/bin/" "/opt/homebrew/opt/llvm/bin/" "/usr/local/opt/llvm/bin/"; do \
