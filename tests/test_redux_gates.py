@@ -792,6 +792,14 @@ class TestReduxGates(unittest.TestCase):
             Path.read_text = orig_read_text
         self.assertTrue(any('FEATURE_CATALOG.md' in x and 'Redux -> Nuzlocke' in x for x in e5))
 
+        # 6. Verify Infinite Repel cheat is removed from a/0/5/6[1286] in compiled Redux ROM!
+        rx_rom_ir = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        n056_ir = ndspy.narc.NARC(rx_rom_ir.getFileByName('a/0/5/6'))
+        s1286 = bytes(n056_ir.files[1286])
+        self.assertEqual(len(s1286), 949)
+        self.assertEqual(s1286[0x0304:0x0310], bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00'))
+        self.assertEqual(s1286[0x0391:0x0397], bytes.fromhex('28 00 11 50 00 00'))
+
 
 if __name__ == '__main__':
     unittest.main()

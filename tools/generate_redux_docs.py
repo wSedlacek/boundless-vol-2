@@ -423,7 +423,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             '',
             f'## 1b. Curated Item Price Overrides (`a/0/2/4`, {len(price_ovs)} Items)',
             '',
-            f'All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10**, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`{n_tm125_cheap}` TMs ≤ ₽10,000**, incl. **`{n_tm95_cheap}/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:',
+            f'All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2\'s **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`{n_tm125_cheap}` TMs ≤ ₽10,000**, incl. **`{n_tm95_cheap}/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:',
             '',
             '| Item | Vanilla Price | Redux Price | Note |',
             '|---|---:|---:|---|',

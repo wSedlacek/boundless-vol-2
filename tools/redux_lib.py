@@ -845,6 +845,34 @@ def patch_script_items(n056: ndspy.narc.NARC, items: list[dict], lut: BB2Lookup)
     return count
 
 
+def disable_infinite_repel_script(n056: ndspy.narc.NARC) -> None:
+    """In-place, 100% byte-length-preserving removal of BB2's Infinite Repel cheat
+    from the Xtransceiver QoL common script a/0/5/6[1286] (keeps Auto Run & Close).
+
+    - Replaces 0x0304..0x030F (`CmpVar 0x5011, 1; JumpIf EQ +14`) with
+      `SetVar 0x5011 = 0; Jump +0x17` (landing cleanly on `0x0327: ListMenuAdd "Close"`),
+      hiding the Infinite Repel option AND clearing Var 0x5011 even on existing saves.
+    - Replaces 0x0390 (`SetVar 0x5011 = 1`) with `SetVar 0x5011 = 0` as defense-in-depth.
+    """
+    buf = bytearray(n056.files[1286])
+    assert len(buf) == 949, f'Unexpected a/0/5/6[1286] length {len(buf)} != 949'
+    exp_head = bytes.fromhex('19 00 11 50 01 00 1F 00 01 0E 00 00')
+    assert bytes(buf[0x0304:0x0310]) == exp_head, (
+        f'Unexpected a/0/5/6[1286]@0x0304 bytes: {buf[0x0304:0x0310].hex()}'
+    )
+    assert bytes(buf[0x0327:0x032F]) == bytes.fromhex('AF 00 05 00 FF FF 02 00'), (
+        f'Unexpected Close ListMenuAdd at 0x0327: {buf[0x0327:0x032F].hex()}'
+    )
+    assert bytes(buf[0x0391:0x0397]) == bytes.fromhex('28 00 11 50 01 00'), (
+        f'Unexpected SetVar 0x5011=1 at 0x0391: {buf[0x0391:0x0397].hex()}'
+    )
+    # SetVar 0x5011 = 0 (6B) + Jump +0x17 -> 0x0310 + 0x17 = 0x0327 (6B)
+    buf[0x0304:0x0310] = bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00')
+    # Defense-in-depth: never allow SetVar 0x5011 = 1
+    buf[0x0391:0x0397] = bytes.fromhex('28 00 11 50 00 00')
+    n056.files[1286] = bytes(buf)
+
+
 def encode_gen5_dialogue_codes(text: str) -> list[int]:
     """Encode plain dialogue text with \\n, [SCROLL], and [PAGE] tags into Gen 5 UTF-16 codewords."""
     codes: list[int] = []
