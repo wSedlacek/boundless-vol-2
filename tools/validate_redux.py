@@ -1325,7 +1325,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         team_abs = {ab_nk for ab_nk, _ in resolved_abs}
         for p, (ab_nk, ab_lbl) in zip(mons, resolved_abs):
             mvs_nk = [norm_key(m) for m in p.get('moves', [])]
+            if len(mvs_nk) != len(set(mvs_nk)):
+                errors.append(f"[Law 4d Duplicate Move] tr_{tid} {p['species']} has duplicate moves {p.get('moves')}")
             it_nk = norm_key(str(p.get('item') or ''))
+            mv_ids_p = [lut.move_id(m) for m in p.get('moves', []) if 0 < lut.move_id(m) < len(n021.files)]
+            mv_types_p = {n021.files[mid][0] for mid in mv_ids_p}
             if 'acrobatics' in mvs_nk and it_nk and it_nk not in _CONSUMABLES:
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Acrobatics + permanent item {p.get('item')}")
             if ab_nk in ('harvest', 'cheekpouch', 'ripen') and 'berry' not in it_nk:
@@ -1342,8 +1346,22 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Skill Link with 0 variable 2-5 hit moves")
             if ab_nk == 'strongjaw' and not (set(mvs_nk) & _BITE_MVS):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Strong Jaw with 0 biting moves")
-            if ab_nk == 'technician' and not any(0 < lut.move_id(m) < len(n021.files) and 1 <= n021.files[lut.move_id(m)][3] <= 60 for m in p.get('moves', [])):
+            if ab_nk == 'technician' and not any(1 <= n021.files[mid][3] <= 60 for mid in mv_ids_p):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Technician with 0 <=60 BP moves")
+            if ab_nk == 'rockypayload' and mv_ids_p and 5 not in mv_types_p:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Rocky Payload with 0 Rock moves")
+            if ab_nk == 'steelworker' and mv_ids_p and 8 not in mv_types_p:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Steelworker with 0 Steel moves")
+            if ab_nk == 'transistor' and mv_ids_p and 12 not in mv_types_p:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Transistor with 0 Electric moves")
+            if ab_nk == 'dragonsmaw' and mv_ids_p and 15 not in mv_types_p:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Dragon's Maw with 0 Dragon moves")
+            if ab_nk == 'galewings' and mv_ids_p and 2 not in mv_types_p:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Gale Wings with 0 Flying moves")
+            if ab_nk in ('pixilate', 'aerilate', 'refrigerate', 'galvanize') and mv_ids_p and not any(n021.files[mid][0] == 0 and n021.files[mid][2] in (1, 2) for mid in mv_ids_p):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} {ab_lbl} with 0 Normal attacking moves")
+            if ab_nk == 'triage' and mv_ids_p and not (set(mvs_nk) & {'absorb', 'bitterblade', 'drainpunch', 'drainingkiss', 'floralhealing', 'gigadrain', 'healorder', 'healpulse', 'hornleech', 'leechlife', 'matchagotcha', 'megadrain', 'milkdrink', 'moonlight', 'morningsun', 'oblivionwing', 'paraboliccharge', 'purify', 'recover', 'rest', 'roost', 'shoreup', 'slackoff', 'softboiled', 'strengthsap', 'swallow', 'synthesis', 'wish'}):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Triage with 0 healing/draining moves")
             if ab_nk == 'unburden' and it_nk not in _CONSUMABLES:
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Unburden requires consumable item (got {p.get('item')!r})")
             if 'risingvoltage' in mvs_nk and not (team_mvs & {'electricterrain', 'electerrain'}) and 'electricsurge' not in team_abs:
@@ -1377,6 +1395,76 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} holds Flame Orb without synergy ability/move")
             if it_nk == 'toxicorb' and ab_nk not in ('poisonheal', 'guts', 'quickfeet', 'toxicboost', 'magicguard', 'immunity', 'pastelvel', 'purifyingsalt') and not (set(mvs_nk) & {'trick', 'switcheroo', 'fling', 'facade'}):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} holds Toxic Orb without synergy ability/move")
+
+    # Law 8o (Pokédex Visibility — No Unseen Pre-Evolutions):
+    # Whenever a higher-stage evolution is wild-obtainable to match the level curve, every pre-evolution
+    # MUST be EITHER directly wild-obtainable (a/1/2/7 or a/2/7/3) OR fielded by an active trainer so
+    # players can fill 100% of "Seen" Pokédex entries by end-of-game without breeding!
+    _law8o_wild_sp: set[int] = set()
+    _law8p_max_lv = 0
+    _rate_off_8o = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
+    for _eid8o, _raw127 in enumerate(n127.files):
+        if len(_raw127) not in (232, 928):
+            continue
+        for _s8o in range(len(_raw127) // 232):
+            _b8o = _s8o * 232
+            for _mname8o, _moff8o, _cnt8o, _ in ENC_SLOTS:
+                if _raw127[_b8o + _rate_off_8o[_mname8o]] == 0:
+                    continue
+                for _k8o in range(_cnt8o):
+                    _w8o, _mn8o, _mx8o = struct.unpack_from('<HBB', _raw127, _b8o + _moff8o + _k8o * 4)
+                    _sp8o = _w8o & 0x7FF
+                    if 1 <= _sp8o <= 1025:
+                        _law8o_wild_sp.add(_sp8o)
+                    if _sp8o != 0:
+                        if _mx8o > _law8p_max_lv:
+                            _law8p_max_lv = _mx8o
+                        if _mx8o > 58 or _mn8o > 58:
+                            errors.append(
+                                f"[Law 8p Wild Level Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} ({lut.species_names[_sp8o] if _sp8o < len(lut.species_names) else _sp8o}) Lv {_mn8o}-{_mx8o} exceeds Lore Cap Lv 58!"
+                            )
+                        if _eid8o in (148, 150, 151, 153, 173, 174, 179, 180) and _mx8o > 20:
+                            errors.append(
+                                f"[Law 8p Peaceful Johto Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} Lv {_mn8o}-{_mx8o} exceeds starter Johto countryside cap Lv 20!"
+                            )
+    stats['max_wild_level'] = f'Lv {_law8p_max_lv} (<=58 lore cap; starter Johto <=20)'
+    _johto_elite_tr = 0
+    for _tr8p in all_trainers:
+        if str(_tr8p.get('region', '')).lower() != 'johto':
+            continue
+        _lvs8p = [int(p['level']) for p in _tr8p.get('pokemon', [])]
+        if not _lvs8p:
+            continue
+        if str(_tr8p.get('name', '')).startswith('Youngster') and max(_lvs8p) > 20:
+            errors.append(
+                f"[Law 8p Casual Johto Cap] tr_{_tr8p['id']} ({_tr8p.get('name')}) max Lv {max(_lvs8p)} exceeds starter Johto Youngster cap Lv 20!"
+            )
+        if max(_lvs8p) >= 75:
+            _johto_elite_tr += 1
+    if _johto_elite_tr < 180:
+        errors.append(f"[Law 8p Johto Sparring Circuit] Only {_johto_elite_tr} high-level (>=Lv75) Johto trainers (min 180 for endgame training)!")
+    for _gr8o in grottos_list:
+        for _tier8o in _gr8o.get('pokemon_tiers', []):
+            for _sl8o in _tier8o:
+                _law8o_wild_sp.add(lut.species_id(_sl8o['species']))
+    _law8o_tr_sp: set[int] = {lut.species_id(p['species']) for tr_o in all_trainers for p in tr_o.get('pokemon', [])}
+    _law8o_total, _law8o_seen = 0, 0
+    for _sp8o in range(1, min(len(n019.files), 1026)):
+        _ev8o = bytes(n019.files[_sp8o])
+        _has_ev8o = any(
+            struct.unpack_from('<HHH', _ev8o, _oe)[0] != 0 and 1 <= decode_evo_target(struct.unpack_from('<HHH', _ev8o, _oe)[2])[0] <= 1025
+            for _oe in range(0, len(_ev8o) - 5, 6)
+        )
+        if not _has_ev8o:
+            continue
+        _law8o_total += 1
+        if _sp8o in _law8o_wild_sp or _sp8o in _law8o_tr_sp:
+            _law8o_seen += 1
+        else:
+            errors.append(
+                f"[Law 8o Pre-Evo Visibility] {lut.species_names[_sp8o]} (#{_sp8o}) is neither directly wild nor on any active trainer (unseen without breeding)!"
+            )
+    stats['preevo_visibility'] = f'{_law8o_seen}/{_law8o_total} (100% wild or trainer)' if _law8o_seen == _law8o_total else f'{_law8o_seen}/{_law8o_total}'
 
     # Law 4e: Boss EV/Nature Override Sync Check across all 55 AL[4] bosses
     n092_sim = ndspy.narc.NARC(n092.save())

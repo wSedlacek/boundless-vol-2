@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Move, Level-Up Learnset & TM Compatibility Changes
 
-> Auto-generated from `data/redux/balance_moves.json` (282 moves) and `data/redux/balance_learnsets.json` (837 custom level-up learnsets, 428 TM01–TM95 compatibility additions, 108 TML1 TM96–TM125 compatibility additions).
+> Auto-generated from `data/redux/balance_moves.json` (282 moves) and `data/redux/balance_learnsets.json` (846 custom level-up learnsets, 428 TM01–TM95 compatibility additions, 108 TML1 TM96–TM125 compatibility additions).
 
 ## 1. Move Buffs & Modernizations (234)
 
@@ -294,7 +294,7 @@
 | **Volt Switch** | Electric | Spec | 70 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
 | **Wish** | Normal | Status | 0 | — | 10 → **5** | Champions 2026 nerf (10->5 PP, matches 50% recovery) |
 
-## 3. Custom Level-Up Learnset Additions (837 Pokémon/Forms)
+## 3. Custom Level-Up Learnset Additions (846 Pokémon/Forms)
 
 | Pokémon | Added Level-Up Moves | Trimmed Filler (25-Move Cap) | Rationale |
 |---|---|---|---|
@@ -375,8 +375,8 @@
 | **Geodude** | Lv 1 Skull Bash, Lv 12 Bulldoze, Lv 38 Drill Run, Lv 54 Rock Wrecker | — |  |
 | **Graveler** | Lv 1 Skull Bash, Lv 42 Drill Run, Lv 58 Rock Wrecker | — |  |
 | **Golem** | Lv 1 Skull Bash, Lv 42 Drill Run, Lv 58 Rock Wrecker | — |  |
-| **Ponyta** | Lv 18 Disarming Voice, Lv 25 Blaze Kick, Lv 38 Double-Edge, Lv 48 Play Rough, Lv 54 Hi Jump Kick | — |  |
-| **Rapidash** | Lv 18 Disarming Voice, Lv 29 Blaze Kick, Lv 42 Double-Edge, Lv 50 Play Rough, Lv 58 Hi Jump Kick | — |  |
+| **Ponyta** | Lv 18 Disarming Voice, Lv 25 Blaze Kick, Lv 38 Dazzling Gleam, Lv 38 Double-Edge, Lv 48 Play Rough, Lv 54 Hi Jump Kick | — | Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain |
+| **Rapidash** | Lv 18 Disarming Voice, Lv 29 Blaze Kick, Lv 38 Dazzling Gleam, Lv 42 Double-Edge, Lv 50 Play Rough, Lv 58 Hi Jump Kick | Lv 1 Growl | Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain |
 | **Slowpoke** | Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
 | **Slowbro** | Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
 | **Magnemite** | Lv 1 Overheat, Lv 54 Steel Beam, Lv 54 Thunder | — |  |
@@ -497,6 +497,7 @@
 | **Murkrow** | Lv 34 Drill Peck, Lv 40 Sucker Punch, Lv 58 Brave Bird | — |  |
 | **Slowking** | Lv 9 Water Pulse, Lv 12 Psybeam, Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
 | **Misdreavus** | Lv 14 Disarming Voice, Lv 20 Confuse Ray, Lv 26 Dazzling Gleam, Lv 28 Draining Kiss, Lv 36 Nasty Plot, Lv 38 Moonblast, Lv 44 Mystical Fire, Lv 46 Energy Ball, Lv 58 Alluring Voice | — |  |
+| **Girafarig** | Lv 42 Nasty Plot, Lv 45 Psychic | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Pineco** | Lv 46 Steamroller | — |  |
 | **Forretress** | Lv 44 Iron Head, Lv 50 Steamroller | — |  |
 | **Dunsparce** | Lv 12 Quick Attack, Lv 17 Uproar, Lv 38 Earthquake, Lv 40 Moonblast | Lv 1 Defense Curl, Lv 3 Rollout, Lv 6 Spite |  |
@@ -556,7 +557,7 @@
 | **Lotad** | Lv 16 Water Pulse, Lv 35 Muddy Water | — |  |
 | **Lombre** | Lv 20 Water Pulse, Lv 39 Muddy Water | — |  |
 | **Ludicolo** | Lv 20 Water Pulse, Lv 21 Giga Drain, Lv 25 Uproar, Lv 39 Muddy Water, Lv 42 Hydro Pump | — |  |
-| **Seedot** |  | — |  |
+| **Seedot** | Lv 12 Nature Power | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Nuzleaf** | Lv 38 Dark Pulse | — |  |
 | **Shiftry** | Lv 0 Fake Out, Lv 0 Razor Leaf, Lv 25 Leaf Blade, Lv 38 Dark Pulse, Lv 46 Solar Blade | — |  |
 | **Taillow** | Lv 10 Hyper Voice, Lv 18 Chip Away, Lv 40 Boomburst, Lv 42 Heat Wave, Lv 54 Drill Peck | — |  |
@@ -570,6 +571,8 @@
 | **Masquerain** | Lv 1 Silver Wind, Lv 13 Struggle Bug, Lv 22 Signal Beam, Lv 22 Water Pulse, Lv 30 Scald, Lv 36 Hydro Pump, Lv 40 Quiver Dance | — |  |
 | **Shroomish** | Lv 54 Power Whip | — |  |
 | **Breloom** | Lv 44 Hammer Arm, Lv 58 Power Whip, Lv 58 Superpower | — |  |
+| **Slakoth** | Lv 47 Double-Edge | — | Delayed-evo family parity |
+| **Vigoroth** | Lv 52 Double-Edge | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Nincada** | Lv 12 Bulldoze, Lv 31 Night Slash, Lv 37 Leech Life, Lv 58 Superpower | — |  |
 | **Ninjask** | Lv 31 Night Slash, Lv 37 Leech Life, Lv 44 Acrobatics, Lv 58 Superpower | — |  |
 | **Whismur** | Lv 23 Bug Buzz, Lv 28 Overdrive, Lv 44 Boomburst, Lv 44 Clanging Scales, Lv 54 Overheat | — |  |
@@ -607,7 +610,7 @@
 | **Spoink** | Lv 18 Snarl, Lv 32 Dark Pulse, Lv 40 Foul Play | — | Native STAB moves for 3-pillar Redux retype |
 | **Grumpig** | Lv 18 Snarl, Lv 32 Dark Pulse, Lv 44 Foul Play | — | Native STAB moves for 3-pillar Redux retype |
 | **Spinda** | Lv 28 Hyper Voice, Lv 42 Crush Claw, Lv 58 Close Combat | — |  |
-| **Trapinch** | Lv 31 FirstImpression, Lv 38 U-turn | — |  |
+| **Trapinch** | Lv 29 Earthquake, Lv 31 FirstImpression, Lv 38 U-turn | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Vibrava** | Lv 10 Dig, Lv 31 FirstImpression, Lv 38 U-turn, Lv 54 Clanging Scales, Lv 54 Draco Meteor | — |  |
 | **Flygon** | Lv 10 Dig, Lv 35 FirstImpression, Lv 40 Dragon Dance, Lv 42 U-turn, Lv 44 Earthquake, Lv 48 Bug Buzz, Lv 52 Boomburst, Lv 58 Clanging Scales, Lv 58 Draco Meteor | Lv 1 SonicBoom, Lv 19 Supersonic, Lv 22 Screech |  |
 | **Cacnea** | Lv 1 Snap Trap, Lv 12 Faint Attack, Lv 24 Giga Drain, Lv 40 Night Slash, Lv 49 Leaf Storm | — |  |
@@ -730,7 +733,7 @@
 | **Carnivine** | Lv 1 Cut, Lv 22 Mirror Shot, Lv 26 Crunch, Lv 38 Snap Trap, Lv 43 Iron Head, Lv 46 Heavy Slam, Lv 46 Power Whip | — |  |
 | **Finneon** | Lv 1 Blizzard, Lv 49 Thunder, Lv 54 Electro Shot | — |  |
 | **Lumineon** | Lv 1 Blizzard, Lv 53 Thunder, Lv 58 Electro Shot | — |  |
-| **Mantyke** | Lv 14 Brine, Lv 38 Surf, Lv 58 Hurricane | — |  |
+| **Mantyke** | Lv 14 Brine, Lv 32 Air Slash, Lv 38 Surf, Lv 44 Hydro Pump, Lv 58 Hurricane | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Snover** | Lv 9 Razor Leaf, Lv 36 Hammer Arm | — |  |
 | **Abomasnow** | Lv 9 Razor Leaf, Lv 40 Hammer Arm | — |  |
 | **Weavile** | Lv 34 Ice Shard, Lv 40 Knock Off, Lv 44 Icicle Crash, Lv 46 Triple Axel, Lv 50 Swords Dance | — |  |
@@ -898,10 +901,10 @@
 | **Druddigon** | Lv 1 Aqua Tail, Lv 1 Iron Tail, Lv 12 Twister, Lv 48 Dragon Rush | — |  |
 | **Golett** | Lv 1 Meteor Mash, Lv 24 ThunderPunch, Lv 42 Stone Edge | — |  |
 | **Golurk** | Lv 1 Meteor Mash, Lv 28 ThunderPunch, Lv 46 Stone Edge | — |  |
-| **Pawniard** | Lv 12 Assurance, Lv 12 Metal Claw | — |  |
-| **Bisharp** | Lv 12 Assurance | — |  |
+| **Pawniard** | Lv 12 Assurance, Lv 12 Metal Claw, Lv 42 Iron Defense, Lv 44 Night Slash, Lv 46 Sucker Punch | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
+| **Bisharp** | Lv 12 Assurance, Lv 46 Night Slash, Lv 49 Sucker Punch | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Bouffalant** | Lv 24 Bulldoze, Lv 28 Take Down, Lv 48 Earthquake, Lv 51 High Horsepower, Lv 58 Double-Edge | — |  |
-| **Rufflet** | Lv 28 Aerial Ace | — |  |
+| **Rufflet** | Lv 28 Aerial Ace, Lv 42 Crush Claw, Lv 48 Double-Edge | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Braviary** | Lv 28 Aerial Ace | — |  |
 | **Braviary (F1)** | Lv 53 Whirlwind | — |  |
 | **Vullaby** | Lv 1 Sky Attack, Lv 12 Pursuit, Lv 28 Foul Play, Lv 48 Knock Off | — |  |
@@ -942,9 +945,10 @@
 | **Florges (F2)** | Lv 24 Dazzling Gleam, Lv 28 Draining Kiss, Lv 34 Giga Drain, Lv 36 Psychic, Lv 38 Synthesis, Lv 40 Energy Ball, Lv 42 Calm Mind, Lv 44 Shadow Ball, Lv 56 SolarBeam | — |  |
 | **Florges (F3)** | Lv 24 Dazzling Gleam, Lv 28 Draining Kiss, Lv 34 Giga Drain, Lv 36 Psychic, Lv 38 Synthesis, Lv 40 Energy Ball, Lv 42 Calm Mind, Lv 44 Shadow Ball, Lv 56 SolarBeam | — |  |
 | **Florges (F4)** | Lv 24 Dazzling Gleam, Lv 28 Draining Kiss, Lv 34 Giga Drain, Lv 36 Psychic, Lv 38 Synthesis, Lv 40 Energy Ball, Lv 42 Calm Mind, Lv 44 Shadow Ball, Lv 56 SolarBeam | — |  |
-| **Rockruff** | Lv 1 Thrash, Lv 58 Head Smash | — |  |
+| **Rockruff** | Lv 1 Thrash, Lv 35 Crunch, Lv 43 Stone Edge, Lv 58 Head Smash | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Lycanroc** | Lv 1 Thrash, Lv 58 Head Smash | — |  |
 | **Lycanroc (F1)** | Lv 36 Thrash | — | Packed-form evolution inheritance |
+| **Nymble** | Lv 30 Sucker Punch, Lv 36 FirstImpression | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Lokix** | Lv 44 Night Slash | — |  |
 | **Pawmi** |  | — |  |
 | **Pawmo** | Lv 12 Mach Punch, Lv 22 ThunderPunch | — |  |
@@ -996,12 +1000,14 @@
 | **Charcadet** |  | — |  |
 | **Armarouge** | Lv 36 Aura Sphere, Lv 40 Psychic, Lv 42 Armor Cannon, Lv 42 Dark Pulse, Lv 44 Dragon Pulse, Lv 48 Energy Ball, Lv 52 Calm Mind | — |  |
 | **Ceruledge** | Lv 36 Psycho Cut, Lv 36 Shadow Sneak, Lv 38 Night Slash, Lv 42 Bitter Blade, Lv 42 Sacred Sword, Lv 44 Poltergeist, Lv 48 Close Combat, Lv 48 Solar Blade | — |  |
-| **Tinkatink** | Lv 36 Encore, Lv 42 Stealth Rock, Lv 46 Swords Dance | — |  |
+| **Tinkatink** | Lv 36 Encore, Lv 41 Swords Dance, Lv 42 Stealth Rock, Lv 47 Knock Off | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Tinkatuff** | Lv 36 Encore, Lv 42 Stealth Rock, Lv 46 Swords Dance | — |  |
 | **Tinkaton** | Lv 34 Knock Off, Lv 40 Encore, Lv 46 Stealth Rock, Lv 50 Swords Dance | — |  |
 | **Overqwil** | Lv 12 Poison Jab | — |  |
 | **Fomantis** | Lv 14 Low Sweep, Lv 24 Brick Break, Lv 34 X-Scissor, Lv 42 Superpower, Lv 46 FirstImpression | — |  |
 | **Lurantis** | Lv 14 Low Sweep, Lv 24 Brick Break, Lv 34 X-Scissor, Lv 38 Leaf Blade, Lv 42 Superpower, Lv 46 FirstImpression | — |  |
+| **Hatenna** | Lv 26 Dazzling Gleam, Lv 32 Psychic | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
+| **Hattrem** | Lv 33 Psychic, Lv 36 Healing Wish | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Noibat** | Lv 14 Ominous Wind, Lv 40 Flamethrower, Lv 44 Boomburst, Lv 44 Nasty Plot | — |  |
 | **Noivern** | Lv 18 Ominous Wind, Lv 36 Air Slash, Lv 40 Roost, Lv 42 Dragon Pulse, Lv 44 Flamethrower, Lv 48 Boomburst, Lv 48 Nasty Plot, Lv 52 Aeroblast | — |  |
 | **Klefki** | Lv 12 Mirror Shot, Lv 44 Flash Cannon | — |  |
@@ -1026,7 +1032,9 @@
 | **Indeedee** | Lv 12 Swift, Lv 34 Mystical Fire, Lv 38 Expanding Force, Lv 42 Dazzling Gleam | — |  |
 | **Orthworm** | Lv 22 Iron Head | — |  |
 | **Carbink** | Lv 12 Disarming Voice | — |  |
+| **Dottler** | Lv 32 Psychic, Lv 38 Calm Mind | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Morpeko** | Lv 12 Bite | — |  |
+| **Flittle** | Lv 38 Dazzling Gleam, Lv 43 Psychic | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Tyrunt** | Lv 12 Twister | — |  |
 | **Tyrantrum** | Lv 12 Twister | — |  |
 | **Bounsweet** | Lv 10 Take Down | — |  |
@@ -1050,6 +1058,7 @@
 | **Oricorio (F3)** | Lv 28 Shadow Ball | — | Sensu Ghost STAB |
 | **Turtonator** | Lv 12 DragonBreath | — |  |
 | **Duraludon** | Lv 40 Aura Sphere, Lv 44 Body Press, Lv 60 Steel Beam | — |  |
+| **Finizen** | Lv 42 Hydro Pump | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Wishiwashi** | Lv 41 Dragon Pulse, Lv 54 Outrage, Lv 58 Dragon Hammer | — |  |
 | **Jangmo-o** | Lv 12 Twister, Lv 44 Scale Shot | — |  |
 | **Hakamo-o** | Lv 12 Twister, Lv 36 Aura Sphere, Lv 40 Body Press, Lv 44 Scale Shot | — |  |
@@ -1570,6 +1579,8 @@
 | **Dudnsparce** | Rock Smash |
 
 ## 5. Extended TML1 TM96–TM125 Compatibility Additions (108 Pokémon/Forms)
+
+> Note: BB2's vanilla `TM01–TM95` bitfield contains 0 Fairy-type TMs; Fairy TM access (`TM124 Misty Terrain`) is granted cleanly via the extended TML1 table `a/0/2/5[1535]` (including Fire/Fairy `Ponyta` and `Rapidash`, alongside their level-up `Disarming Voice`, `Play Rough`, and `Dazzling Gleam`).
 
 | Pokémon | Added Extended TMs (`a/0/2/5[1535]`) |
 |---|---|

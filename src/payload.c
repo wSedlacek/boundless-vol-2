@@ -365,7 +365,8 @@ __attribute__((used))
 void c_hook_challenge_no_battle_items(void* client) {
     // Call original OV 167 helper (0x021B91B0) called from BattleClient_Create @ 0x021B17C6
     ((fn_void_ptr)0x021B91B1)(client);
-    if (get_difficulty_mode() == 2u && client != (void*)0) {
+    // Restrict strictly to human player clients (client->clientType @ +0x1AF == 0; AI clients == 1 stay untouched)
+    if (get_difficulty_mode() == 2u && client != (void*)0 && *((uint8_t*)client + 0x1AF) == 0u) {
         void* main_mod = *(void**)client;
         // BattleMain_GetCompetitor(main_mod): 0=Wild, 1=Trainer, 2=Subway, 3=Comm
         if (main_mod != (void*)0 && ((fn_u32_ptr)0x0219BED5)(main_mod) == 1u) {

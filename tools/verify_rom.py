@@ -644,7 +644,7 @@ def main():
                                     sp = w & 0x7FF
                                     if sp != 0:
                                         assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
-                                        assert 1 <= mn <= mx <= 100, f'Redux a/1/2/7[{idx}] s={s} invalid levels {mn}-{mx}'
+                                        assert 1 <= mn <= mx <= 58, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 8p Lore Cap Lv 58'
                     assert bytes(rec) == bytes(n127_exp.files[idx]), f'Redux a/1/2/7[{idx}] encounter table mismatch!'
             elif fn == 'a/2/9/6':
                 n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)
@@ -681,6 +681,7 @@ def main():
         # Cross-check ALL a/0/9/1 headers & a/0/9/2 party blobs (structural bounds + byte-exact match + 55 boss overrides!)
         n091_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/1']])
         n092_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
+        n091_base = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/1']])
         n091_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/1']])
         n092_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
         all_tr_rx = {}
@@ -702,18 +703,23 @@ def main():
 
         for tid in range(len(n091_rx.files)):
             h = n091_rx.files[tid]
-            assert bytes(h) == bytes(n091_exp.files[tid]), f'Redux trainer header a/0/9/1[{tid}] mismatch!'
             if len(h) >= 4 and h[3] > 0:
                 fmt = h[0]
                 btype = h[2]
-                if tid in all_tr_rx:
-                    if btype == 1:
-                        assert h[3] >= 2, f'Redux Double trainer tr_{tid} has only {h[3]} mons (min 2)!'
-                    elif btype in (2, 3):
-                        assert h[3] >= 3, f'Redux Triple/Rotation trainer tr_{tid} has only {h[3]} mons (min 3)!'
-                    if btype in (1, 2):
-                        ai_val = struct.unpack_from('<I', h, 12)[0]
-                        assert (ai_val & 0x80) != 0, f'Redux Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
+                if tid < len(n091_base.files) and len(n091_base.files[tid]) >= 4:
+                    base_btype = n091_base.files[tid][2]
+                    if base_btype != 0:
+                        assert btype == base_btype, f'Redux tr_{tid} altered Base BB2 battle format {base_btype} -> {btype}!'
+                if btype == 1:
+                    assert h[3] >= 2, f'Redux Double trainer tr_{tid} has only {h[3]} mons (min 2)!'
+                elif btype in (2, 3):
+                    assert h[3] >= 3, f'Redux Triple/Rotation trainer tr_{tid} has only {h[3]} mons (min 3)!'
+                if btype in (1, 2):
+                    ai_val = struct.unpack_from('<I', h, 12)[0]
+                    assert (ai_val & 0x80) != 0, f'Redux Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
+            assert bytes(h) == bytes(n091_exp.files[tid]), f'Redux trainer header a/0/9/1[{tid}] mismatch!'
+            if len(h) >= 4 and h[3] > 0:
+                fmt = h[0]
                 rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
                 assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {fmt}'
                 pblob = bytes(n092_rx.files[tid])
