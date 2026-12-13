@@ -134,15 +134,21 @@ def main() -> None:
             'prio': struct.unpack_from('<b', raw, 6)[0],
         }
 
-    # Build level-up evolution lookup from patched a/0/1/9: sp_id -> (evo_lv, target_id)
+    # Build evolution lookup from patched a/0/1/9:
+    # - level_evo: sp_id -> (evo_lv, target_id) for standard level-up evolutions
+    # - late_evo:  sp_id -> target_id for stone/friendship/trade evolutions on Lv >= 50 non-Preschooler trainers
     level_evo: dict[int, tuple[int, int]] = {}
+    late_evo: dict[int, int] = {}
     for sid, raw in enumerate(n019.files):
         for slot in range(len(raw) // 6):
             method, param, target = struct.unpack_from('<HHH', raw, slot * 6)
-            # Standard level-up evolution methods in Gen 5 (method 4 = level, 9..15 = stat/gender level)
-            if method == 4 and 1 <= param <= 100 and 1 <= target < len(lut.species_names):
-                level_evo[sid] = (param, target)
-                break
+            tgt_id = target & 0x7FF
+            if not (1 <= tgt_id < len(lut.species_names)):
+                continue
+            if method == 4 and 1 <= param <= 100 and sid not in level_evo:
+                level_evo[sid] = (param, tgt_id)
+            elif method in (1, 2, 3, 5, 6, 7, 8, 17, 18, 19, 20, 21) and sid not in late_evo:
+                late_evo[sid] = tgt_id
 
     # Load BB2 TM/Tutor/Egg movepools from research SQLite for mid/late coverage depth
     tm_pool_by_sp: dict[str, set[int]] = defaultdict(set)
@@ -195,8 +201,11 @@ def main() -> None:
                         continue
                     cands.add(mid)
 
-        # Filter invalid/avoid moves
-        cands = {mid for mid in cands if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES}
+        # Filter invalid/avoid moves + enforce real early-game BP cap (no 90-120 BP nukes at Lv <= 16!)
+        hard_bp_cap = 70 if lv <= 16 else (85 if lv <= 24 else 255)
+        raw_cands = {mid for mid in cands if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES}
+        capped = {mid for mid in raw_cands if move_meta[mid]['cat'] == 0 or move_meta[mid]['bp'] <= hard_bp_cap}
+        cands = capped if len(capped) >= 2 else raw_cands
         if not cands:
             cands = {mid for mid in get_lu(pidx, 100) if mid in move_meta}
 
@@ -347,6 +356,9 @@ def main() -> None:
                     if sp in level_evo and lv >= level_evo[sp][0] + 4:
                         sp = level_evo[sp][1]
                         evolved_mons += 1
+                    elif lv >= 52 and 'Preschooler' not in cls_name and sp in late_evo:
+                        sp = late_evo[sp]
+                        evolved_mons += 1
                     else:
                         break
             pidx = get_personal_entry_idx(n016, sp, form)
@@ -357,21 +369,34 @@ def main() -> None:
             ab_name = lut.ability_names[pick_ab_id] if pick_ab_id < len(lut.ability_names) else ''
 
             mv_names = pick_moves(sp, form, lv, pdata, ab_name, m['moves'])
+            has_status_mv = any(move_meta[lut.move_id(mn)]['cat'] == 0 for mn in mv_names if lut.move_id(mn) in move_meta)
+            has_nontrick_status = any(
+                move_meta[lut.move_id(mn)]['cat'] == 0 and norm_key(mn) not in ('trick', 'switcheroo', 'sleeptalk')
+                for mn in mv_names if lut.move_id(mn) in move_meta
+            )
 
             # Lean Law 11 item logic: preserve clean non-banned existing items, else give ace-only berry/gear on elites/specialists
             item_name = ''
             if use_items:
                 if m['item_id'] and m['item_id'] < len(lut.item_names):
                     orig_it = lut.item_names[m['item_id']]
-                    if norm_key(orig_it) not in banned_item_keys:
-                        item_name = orig_it
+                    orig_nk = norm_key(orig_it)
+                    if orig_nk not in banned_item_keys:
+                        if not (orig_nk == 'assaultvest' and has_status_mv) and not (
+                            orig_nk in ('choiceband', 'choicespecs', 'choicescarf') and has_nontrick_status
+                        ):
+                            item_name = orig_it
                 if not item_name and idx == len(raw_mons) - 1:
                     if is_elite and max_lv >= 70:
-                        item_name = ('Life Orb', 'Expert Belt', 'Focus Sash', 'Leftovers', 'Assault Vest', 'Heavy-Duty Boots')[(tid) % 6]
+                        pool = ('Life Orb', 'Expert Belt', 'Focus Sash', 'Leftovers', 'Heavy-Duty Boots') if has_status_mv else ('Life Orb', 'Expert Belt', 'Focus Sash', 'Leftovers', 'Assault Vest', 'Heavy-Duty Boots')
+                        item_name = pool[tid % len(pool)]
                     elif is_elite or max_lv >= 45:
                         item_name = ('Sitrus Berry', 'Expert Belt', 'Leftovers', 'Lum Berry')[(tid) % 4]
                     else:
                         item_name = 'Sitrus Berry'
+
+            # Soften IVs on early-game (Lv <= 16) trainers holding newly buffed >=470 BST single-stagers so pacing stays fair
+            mon_ivs = 60 if (lv <= 16 and pdata['bst'] >= 470) else None
 
             mon_entry = {
                 'species': lut.species_names[sp],
@@ -379,6 +404,8 @@ def main() -> None:
                 'ability': ab_name,
                 'moves': mv_names,
             }
+            if mon_ivs is not None:
+                mon_entry['ivs'] = mon_ivs
             if form:
                 mon_entry['form'] = form
             if use_items:

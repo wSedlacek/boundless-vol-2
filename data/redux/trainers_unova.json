@@ -16,7 +16,7 @@
           "level": 11,
           "moves": [
             "Scratch",
-            "Leer",
+            "Bulldoze",
             "Lick",
             "Fake Tears"
           ]
@@ -404,9 +404,9 @@
           "level": 17,
           "moves": [
             "Sludge",
+            "Incinerate",
             "Clear Smog",
-            "Assurance",
-            "Smog"
+            "Assurance"
           ]
         },
         {
@@ -438,9 +438,9 @@
           "level": 19,
           "moves": [
             "Toxic Spikes",
-            "Rock Throw",
+            "AncientPower",
             "Acid Spray",
-            "Smack Down"
+            "Venoshock"
           ],
           "ability": "Toxic Debris"
         },
@@ -508,7 +508,7 @@
           "level": 19,
           "moves": [
             "Sludge",
-            "Clear Smog",
+            "Incinerate",
             "Will-O-Wisp",
             "Pain Split"
           ],
@@ -525,7 +525,8 @@
             "Taunt"
           ],
           "item": "Expert Belt",
-          "form": 1
+          "form": 1,
+          "ability": "Poison Touch"
         },
         {
           "species": "Salandit",
@@ -590,9 +591,9 @@
           "level": 22,
           "moves": [
             "Flame Charge",
+            "Bulldoze",
             "Arm Thrust",
-            "Work Up",
-            "Quick Attack"
+            "Work Up"
           ],
           "item": "Sitrus Berry",
           "ability": "Intimidate"
@@ -682,9 +683,9 @@
           "level": 22,
           "moves": [
             "Leaf Tornado",
-            "Slam",
+            "DragonBreath",
             "Work Up",
-            "Quick Attack"
+            "Glare"
           ],
           "item": "Sitrus Berry",
           "ability": "Adaptability"
@@ -776,7 +777,7 @@
           "level": 23,
           "moves": [
             "Struggle Bug",
-            "Acid Armor",
+            "Snarl",
             "Giga Drain",
             "Protect"
           ]
@@ -1012,9 +1013,9 @@
           "level": 31,
           "moves": [
             "Volt Switch",
+            "Mirror Shot",
             "Electro Ball",
-            "Taunt",
-            "Mirror Coat"
+            "Taunt"
           ],
           "item": "Sitrus Berry"
         }
@@ -1107,8 +1108,8 @@
           "level": 32,
           "moves": [
             "Zing Zap",
+            "Poison Jab",
             "Scald",
-            "Spikes",
             "Recover"
           ],
           "item": "Terrain Extender",
@@ -1179,7 +1180,7 @@
           "level": 32,
           "moves": [
             "Rising Voltage",
-            "Scald",
+            "Sludge Bomb",
             "Toxic Spikes",
             "Recover"
           ],
@@ -1232,7 +1233,7 @@
             "Focus Blast"
           ],
           "item": "Ampharosite",
-          "ability": "Static"
+          "ability": "Mold Breaker"
         },
         {
           "species": "Zebstrika",
@@ -1309,9 +1310,9 @@
           "level": 34,
           "moves": [
             "Bonemerang",
+            "Shadow Bone",
             "Rock Slide",
-            "Brick Break",
-            "Detect"
+            "Brick Break"
           ],
           "ability": "Rock Head"
         },
@@ -1596,9 +1597,9 @@
           "level": 38,
           "moves": [
             "Flare Blitz",
+            "Earthquake",
             "Brick Break",
-            "Wild Charge",
-            "Protect"
+            "Wild Charge"
           ],
           "item": "Life Orb",
           "ability": "Intimidate"
@@ -1645,9 +1646,9 @@
           "level": 38,
           "moves": [
             "Razor Shell",
+            "Sacred Sword",
             "Ice Beam",
-            "X-Scissor",
-            "Protect"
+            "Flip Turn"
           ],
           "item": "Life Orb",
           "ability": "Sharpness"
@@ -1693,10 +1694,10 @@
           "species": "Serperior",
           "level": 38,
           "moves": [
-            "Leaf Blade",
+            "Giga Drain",
             "Dragon Pulse",
-            "Aqua Tail",
-            "Protect"
+            "Aura Sphere",
+            "Glare"
           ],
           "item": "Life Orb",
           "ability": "Adaptability"
@@ -1730,7 +1731,7 @@
           "level": 42,
           "moves": [
             "Air Slash",
-            "Hyper Voice",
+            "Psychic",
             "Moonblast",
             "Roost"
           ],
@@ -1939,16 +1940,16 @@
           "ability": "Sheer Force"
         },
         {
-          "species": "Altaria",
+          "species": "Pidgeot",
           "level": 44,
           "moves": [
-            "Hyper Voice",
-            "Dragon Pulse",
-            "Flamethrower",
+            "Hurricane",
+            "Heat Wave",
+            "U-turn",
             "Roost"
           ],
-          "item": "Altarianite",
-          "ability": "Natural Cure"
+          "item": "Pidgeotite",
+          "ability": "Competitive"
         },
         {
           "species": "Swanna",
@@ -2024,16 +2025,16 @@
           "ability": "Defiant"
         },
         {
-          "species": "Altaria",
+          "species": "Pidgeot",
           "level": 44,
           "moves": [
-            "Return",
-            "Earthquake",
-            "Dragon Dance",
+            "Hurricane",
+            "Heat Wave",
+            "Focus Blast",
             "Roost"
           ],
-          "item": "Altarianite",
-          "ability": "Natural Cure"
+          "item": "Pidgeotite",
+          "ability": "Competitive"
         },
         {
           "species": "Swanna",
@@ -2125,9 +2126,9 @@
           "level": 48,
           "moves": [
             "Flare Blitz",
+            "Earthquake",
             "Superpower",
-            "Wild Charge",
-            "Protect"
+            "Wild Charge"
           ],
           "item": "Life Orb",
           "ability": "Intimidate"
@@ -2343,7 +2344,7 @@
           "moves": [
             "Dragon Dance",
             "Dragon Claw",
-            "Poison Jab",
+            "Iron Head",
             "X-Scissor"
           ],
           "item": "Eviolite"
@@ -2582,9 +2583,9 @@
           "level": 51,
           "moves": [
             "Draco Meteor",
+            "Surf",
             "Sludge Bomb",
-            "Flamethrower",
-            "Ice Beam"
+            "Flamethrower"
           ],
           "item": "Assault Vest",
           "ability": "Sap Sipper"
@@ -2618,8 +2619,8 @@
           "level": 53,
           "moves": [
             "Scale Shot",
+            "Iron Head",
             "Earthquake",
-            "Poison Jab",
             "Dragon Dance"
           ],
           "item": "Lum Berry",
@@ -2703,7 +2704,7 @@
           "level": 53,
           "moves": [
             "Scale Shot",
-            "Close Combat",
+            "Iron Head",
             "Earthquake",
             "Dragon Dance"
           ],
@@ -3032,8 +3033,8 @@
           "level": 53,
           "moves": [
             "Surf",
+            "Dragon Pulse",
             "Freeze-Dry",
-            "Ice Shard",
             "Thunderbolt"
           ],
           "item": "Leftovers",
@@ -3044,9 +3045,9 @@
           "level": 54,
           "moves": [
             "Scald",
+            "Moonblast",
             "Ice Beam",
-            "Recover",
-            "Flip Turn"
+            "Recover"
           ],
           "item": "Flame Orb",
           "ability": "Marvel Scale"
@@ -3408,8 +3409,8 @@
           "level": 62,
           "moves": [
             "Bug Buzz",
+            "Dark Pulse",
             "Energy Ball",
-            "Focus Blast",
             "U-turn"
           ],
           "item": "Choice Specs",
@@ -3446,8 +3447,8 @@
           "moves": [
             "Shadow Sneak",
             "Shadow Punch",
-            "Earthquake",
-            "Will-O-Wisp"
+            "Drain Punch",
+            "Earthquake"
           ],
           "item": "Assault Vest",
           "ability": "Iron Fist"
@@ -3469,9 +3470,9 @@
           "level": 62,
           "moves": [
             "Shadow Claw",
+            "Double-Edge",
             "Sucker Punch",
-            "Will-O-Wisp",
-            "Play Rough"
+            "Will-O-Wisp"
           ],
           "item": "Banettite",
           "ability": "Prankster"
@@ -3534,7 +3535,7 @@
             "Energy Ball",
             "Recover"
           ],
-          "item": "Assault Vest",
+          "item": "Leftovers",
           "ability": "Analytic"
         },
         {
@@ -3580,8 +3581,8 @@
           "moves": [
             "Will-O-Wisp",
             "Hex",
-            "Body Press",
-            "Pain Split"
+            "Flash Cannon",
+            "Body Press"
           ],
           "item": "Leftovers",
           "ability": "Mummy"
@@ -3615,9 +3616,9 @@
           "level": 64,
           "moves": [
             "Volt Switch",
+            "Scald",
             "Flamethrower",
-            "Giga Drain",
-            "Drain Punch"
+            "Giga Drain"
           ],
           "item": "Assault Vest",
           "ability": "Levitate"
@@ -3724,9 +3725,9 @@
           "level": 70,
           "moves": [
             "Flare Blitz",
+            "Headlong Rush",
             "Superpower",
-            "Wild Charge",
-            "Protect"
+            "Wild Charge"
           ],
           "item": "Life Orb",
           "ability": "Intimidate"
@@ -3920,8 +3921,8 @@
           "moves": [
             "Will-O-Wisp",
             "Hex",
-            "Body Press",
-            "Pain Split"
+            "Flash Cannon",
+            "Body Press"
           ],
           "item": "Leftovers",
           "ability": "Mummy"
@@ -4003,9 +4004,9 @@
           "species": "Cofagrigus",
           "level": 70,
           "moves": [
-            "Toxic Spikes",
             "Will-O-Wisp",
             "Hex",
+            "Flash Cannon",
             "Body Press"
           ],
           "item": "Leftovers",
@@ -4464,8 +4465,8 @@
           "level": 71,
           "moves": [
             "Psychic",
+            "Dark Pulse",
             "Thunderbolt",
-            "Energy Ball",
             "Calm Mind"
           ],
           "item": "Sitrus Berry",
@@ -4621,7 +4622,7 @@
           "level": 72,
           "moves": [
             "Dragon Pulse",
-            "Muddy Water",
+            "Surf",
             "Sludge Bomb",
             "Ice Beam"
           ],
@@ -4656,10 +4657,10 @@
           "species": "Haxorus",
           "level": 74,
           "moves": [
-            "Dragon Dance",
-            "Outrage",
+            "Scale Shot",
+            "Iron Head",
             "Earthquake",
-            "Iron Tail"
+            "Dragon Dance"
           ],
           "item": "Focus Sash",
           "ability": "Mold Breaker"
@@ -4693,7 +4694,7 @@
           "level": 72,
           "moves": [
             "Draco Meteor",
-            "Flamethrower",
+            "Surf",
             "Thunderbolt",
             "Sludge Wave"
           ],
@@ -4740,10 +4741,10 @@
           "species": "Haxorus",
           "level": 74,
           "moves": [
-            "Dragon Dance",
-            "Outrage",
+            "Scale Shot",
+            "Iron Head",
             "Earthquake",
-            "Poison Jab"
+            "Dragon Dance"
           ],
           "item": "Focus Sash",
           "ability": "Mold Breaker"
@@ -4785,7 +4786,7 @@
           "species": "Volbeat",
           "level": 13,
           "moves": [
-            "Tackle",
+            "ThunderShock",
             "Quick Attack",
             "Confuse Ray",
             "Moonlight"
@@ -4796,7 +4797,7 @@
           "species": "Illumise",
           "level": 13,
           "moves": [
-            "Tackle",
+            "Disarming Voice",
             "Charm",
             "Moonlight",
             "Sweet Scent"
@@ -4901,7 +4902,7 @@
           "level": 30,
           "moves": [
             "Spark",
-            "Rollout",
+            "Flash Cannon",
             "Screech",
             "Charge Beam"
           ],
@@ -4948,10 +4949,10 @@
           "species": "Aggron",
           "level": 77,
           "moves": [
-            "Head Smash",
             "Iron Head",
+            "Body Press",
             "Earthquake",
-            "Rock Polish"
+            "Stone Edge"
           ],
           "item": "Assault Vest",
           "ability": "Rock Head"
@@ -5075,10 +5076,10 @@
           "species": "Audino",
           "level": 26,
           "moves": [
-            "DoubleSlap",
-            "Secret Power",
-            "Refresh",
-            "Take Down"
+            "Disarming Voice",
+            "Hyper Voice",
+            "Dazzling Gleam",
+            "Wish"
           ],
           "ability": "Regenerator"
         },
@@ -5240,9 +5241,9 @@
           "species": "Accelgor",
           "level": 30,
           "moves": [
-            "Struggle Bug",
+            "Bug Buzz",
+            "Dark Pulse",
             "Giga Drain",
-            "Acid Spray",
             "U-turn"
           ],
           "item": "Focus Sash",
@@ -5340,8 +5341,8 @@
           "moves": [
             "Will-O-Wisp",
             "Hex",
-            "Body Press",
-            "Pain Split"
+            "Flash Cannon",
+            "Body Press"
           ],
           "item": "Leftovers",
           "ability": "Purifying Salt"
@@ -5840,8 +5841,8 @@
           "level": 80,
           "moves": [
             "Psychic",
+            "Dark Pulse",
             "Thunderbolt",
-            "Energy Ball",
             "Calm Mind"
           ],
           "item": "Leftovers",
@@ -5912,10 +5913,10 @@
           "species": "Tapu Lele",
           "level": 81,
           "moves": [
-            "Psyshock",
+            "Psychic",
             "Moonblast",
             "Focus Blast",
-            "Calm Mind"
+            "Energy Ball"
           ],
           "item": "Choice Scarf",
           "ability": "Psychic Surge"
@@ -6056,7 +6057,7 @@
           "level": 85,
           "moves": [
             "Scale Shot",
-            "Close Combat",
+            "Iron Head",
             "Earthquake",
             "Dragon Dance"
           ],
@@ -6139,7 +6140,7 @@
           "level": 86,
           "moves": [
             "Scale Shot",
-            "Close Combat",
+            "Iron Head",
             "Earthquake",
             "Dragon Dance"
           ],
@@ -6553,7 +6554,7 @@
           "item": "",
           "moves": [
             "Liquidation",
-            "Stone Edge",
+            "Close Combat",
             "Crunch",
             "Swords Dance"
           ]

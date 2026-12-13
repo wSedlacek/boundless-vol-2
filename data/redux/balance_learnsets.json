@@ -6,21 +6,30 @@
       "add_moves": [
         {
           "level": 36,
-          "move": "Flash Cannon"
-        },
-        {
-          "level": 40,
           "move": "Aura Sphere"
         },
         {
-          "level": 44,
+          "level": 36,
+          "move": "Flash Cannon"
+        },
+        {
+          "level": 42,
           "move": "Dark Pulse"
         },
         {
           "level": 48,
           "move": "Dragon Pulse"
+        },
+        {
+          "level": 48,
+          "move": "Shell Smash"
+        },
+        {
+          "level": 52,
+          "move": "Flip Turn"
         }
-      ]
+      ],
+      "note": "Mega Launcher + Shell Smash"
     },
     {
       "species": "Meganium",
@@ -38,19 +47,24 @@
           "move": "Dazzling Gleam"
         },
         {
+          "level": 34,
+          "move": "Weather Ball"
+        },
+        {
+          "level": 38,
+          "move": "Earth Power"
+        },
+        {
           "level": 40,
           "move": "Moonblast"
         },
         {
           "level": 46,
-          "move": "Earth Power"
-        },
-        {
-          "level": 34,
-          "move": "Weather Ball"
+          "move": "Synthesis"
         }
       ],
-      "reason": " + Pok\u00e9mon Champions 2026 staple: Weather Ball & Earth Power"
+      "reason": " + Pok\u00e9mon Champions 2026 staple: Weather Ball & Earth Power",
+      "note": "Grass/Fairy tank coverage"
     },
     {
       "species": "Typhlosion",
@@ -64,14 +78,23 @@
           "move": "Scorching Sands"
         },
         {
+          "level": 48,
+          "move": "SolarBeam"
+        },
+        {
           "level": 50,
           "move": "Eruption"
         }
-      ]
+      ],
+      "note": "Drought Fire/Ground nuke"
     },
     {
       "species": "Feraligatr",
       "add_moves": [
+        {
+          "level": 28,
+          "move": "Aqua Jet"
+        },
         {
           "level": 30,
           "move": "Crunch"
@@ -81,14 +104,23 @@
           "move": "Ice Fang"
         },
         {
+          "level": 38,
+          "move": "Liquidation"
+        },
+        {
           "level": 40,
           "move": "Psychic Fangs"
+        },
+        {
+          "level": 44,
+          "move": "Jaw Lock"
         },
         {
           "level": 46,
           "move": "Dragon Dance"
         }
-      ]
+      ],
+      "note": "Sheer Force/Strong Jaw sweeper"
     },
     {
       "species": "Sceptile",
@@ -98,21 +130,38 @@
           "move": "Dragon Pulse"
         },
         {
-          "level": 42,
+          "level": 38,
           "move": "Aura Sphere"
+        },
+        {
+          "level": 44,
+          "move": "Earth Power"
         },
         {
           "level": 48,
           "move": "Draco Meteor"
+        },
+        {
+          "level": 48,
+          "move": "Leaf Blade"
         }
-      ]
+      ],
+      "note": "Sharpness/Special Dragon coverage"
     },
     {
       "species": "Serperior",
       "add_moves": [
         {
+          "level": 32,
+          "move": "Glare"
+        },
+        {
           "level": 36,
           "move": "Dragon Pulse"
+        },
+        {
+          "level": 44,
+          "move": "Aura Sphere"
         },
         {
           "level": 44,
@@ -122,7 +171,8 @@
           "level": 48,
           "move": "Leaf Storm"
         }
-      ]
+      ],
+      "note": "Contrary coverage"
     },
     {
       "species": "Samurott",
@@ -133,17 +183,26 @@
         },
         {
           "level": 36,
+          "move": "Aqua Cutter"
+        },
+        {
+          "level": 36,
           "move": "Sacred Sword"
+        },
+        {
+          "level": 42,
+          "move": "Flip Turn"
         },
         {
           "level": 42,
           "move": "Night Slash"
         },
         {
-          "level": 46,
-          "move": "Aqua Cutter"
+          "level": 48,
+          "move": "Swords Dance"
         }
-      ]
+      ],
+      "note": "Sharpness Water/Fighting kit"
     },
     {
       "species": "Delphox",
@@ -153,12 +212,8 @@
           "move": "Mystical Fire"
         },
         {
-          "level": 42,
+          "level": 38,
           "move": "Dazzling Gleam"
-        },
-        {
-          "level": 46,
-          "move": "Focus Blast"
         },
         {
           "level": 38,
@@ -166,10 +221,15 @@
         },
         {
           "level": 46,
+          "move": "Focus Blast"
+        },
+        {
+          "level": 46,
           "move": "Scorching Sands"
         }
       ],
-      "reason": " + Pok\u00e9mon Champions 2026 staple: Nasty Plot & coverage"
+      "reason": " + Pok\u00e9mon Champions 2026 staple: Nasty Plot & coverage",
+      "note": "Magic Guard Fire/Psychic kit"
     },
     {
       "species": "Inteleon",
@@ -179,14 +239,27 @@
           "move": "Dark Pulse"
         },
         {
+          "level": 36,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Freeze-Dry"
+        },
+        {
           "level": 42,
           "move": "Ice Beam"
         },
         {
           "level": 48,
           "move": "Focus Energy"
+        },
+        {
+          "level": 48,
+          "move": "Nasty Plot"
         }
-      ]
+      ],
+      "note": "Sniper Water/Dark striker"
     },
     {
       "species": "Ledian",
@@ -330,14 +403,19 @@
           "move": "Dazzling Gleam"
         },
         {
+          "level": 36,
+          "move": "Shadow Ball"
+        },
+        {
           "level": 38,
           "move": "Moonblast"
         },
         {
-          "level": 44,
+          "level": 42,
           "move": "Nasty Plot"
         }
-      ]
+      ],
+      "note": "3-hack consensus Shadow Ball"
     },
     {
       "species": "Golduck",
@@ -385,14 +463,27 @@
           "move": "Dragon Pulse"
         },
         {
+          "level": 36,
+          "move": "Volt Switch"
+        },
+        {
           "level": 38,
           "move": "Power Gem"
         },
         {
           "level": 44,
+          "move": "Focus Blast"
+        },
+        {
+          "level": 44,
           "move": "Parabolic Charge"
+        },
+        {
+          "level": 50,
+          "move": "Tail Glow"
         }
-      ]
+      ],
+      "note": "CW2/Drayano Tail Glow beacon"
     },
     {
       "species": "Bellossom",
@@ -520,14 +611,19 @@
           "move": "Draining Kiss"
         },
         {
+          "level": 36,
+          "move": "Flip Turn"
+        },
+        {
           "level": 40,
           "move": "Moonblast"
         },
         {
-          "level": 46,
-          "move": "Flip Turn"
+          "level": 42,
+          "move": "Calm Mind"
         }
-      ]
+      ],
+      "note": "Water/Fairy pivot"
     },
     {
       "species": "Absol",
@@ -541,14 +637,15 @@
           "move": "Night Slash"
         },
         {
-          "level": 40,
+          "level": 36,
           "move": "Sacred Sword"
         },
         {
           "level": 44,
           "move": "Psycho Cut"
         }
-      ]
+      ],
+      "note": "Sharpness/Super Luck Dark/Fairy"
     },
     {
       "species": "Luxray",
@@ -559,21 +656,34 @@
         },
         {
           "level": 34,
+          "move": "Ice Fang"
+        },
+        {
+          "level": 34,
           "move": "Thunder Fang"
         },
         {
-          "level": 38,
-          "move": "Ice Fang"
+          "level": 40,
+          "move": "Play Rough"
         },
         {
           "level": 42,
           "move": "Psychic Fangs"
         },
         {
+          "level": 44,
+          "move": "Sucker Punch"
+        },
+        {
           "level": 46,
           "move": "Wild Charge"
+        },
+        {
+          "level": 50,
+          "move": "Volt Tackle"
         }
-      ]
+      ],
+      "note": "Strong Jaw/Intimidate icon"
     },
     {
       "species": "Mismagius",
@@ -604,31 +714,45 @@
           "move": "Ice Punch"
         },
         {
+          "level": 42,
+          "move": "Close Combat"
+        },
+        {
           "level": 44,
           "move": "Mach Punch"
         },
         {
           "level": 48,
-          "move": "Close Combat"
+          "move": "Plasma Fists"
         }
-      ]
+      ],
+      "note": "Iron Fist Electric/Fighting icon"
     },
     {
       "species": "Magmortar",
       "add_moves": [
         {
+          "level": 1,
+          "move": "Dark Pulse"
+        },
+        {
           "level": 36,
           "move": "Aura Sphere"
         },
         {
-          "level": 40,
-          "move": "Dark Pulse"
+          "level": 44,
+          "move": "Dragon Pulse"
         },
         {
           "level": 44,
-          "move": "Dragon Pulse"
+          "move": "Earth Power"
+        },
+        {
+          "level": 48,
+          "move": "Energy Ball"
         }
-      ]
+      ],
+      "note": "Mega Launcher + cross-hack coverage"
     },
     {
       "species": "Dusknoir",
@@ -753,7 +877,7 @@
       "species": "Goodra",
       "add_moves": [
         {
-          "level": 44,
+          "level": 42,
           "move": "Scald"
         },
         {
@@ -761,10 +885,19 @@
           "move": "Hydro Pump"
         },
         {
+          "level": 48,
+          "move": "Recover"
+        },
+        {
           "level": 52,
           "move": "Flip Turn"
+        },
+        {
+          "level": 52,
+          "move": "Sludge Bomb"
         }
-      ]
+      ],
+      "note": "Regenerator Dragon/Water tank"
     },
     {
       "species": "Lurantis",
@@ -960,8 +1093,16 @@
       "species": "Flygon",
       "add_moves": [
         {
+          "level": 35,
+          "move": "First Impression"
+        },
+        {
           "level": 40,
           "move": "Dragon Dance"
+        },
+        {
+          "level": 42,
+          "move": "U-turn"
         },
         {
           "level": 44,
@@ -970,8 +1111,13 @@
         {
           "level": 48,
           "move": "Bug Buzz"
+        },
+        {
+          "level": 52,
+          "move": "Boomburst"
         }
-      ]
+      ],
+      "note": "CW2+RR Flygon iconic kit"
     },
     {
       "species": "Snivy",
@@ -1408,6 +1554,10 @@
           "move": "Drill Peck"
         },
         {
+          "level": 38,
+          "move": "High Horsepower"
+        },
+        {
           "level": 40,
           "move": "Double-Edge"
         },
@@ -1422,9 +1572,13 @@
         {
           "level": 48,
           "move": "Swords Dance"
+        },
+        {
+          "level": 52,
+          "move": "Headlong Rush"
         }
       ],
-      "note": "Ground/Flying roadrunner STAB"
+      "note": "Ground/Flying roadrunner STAB; CW2+RR Ground/Flying payoff"
     },
     {
       "species": "Hitmonchan",
@@ -1465,12 +1619,20 @@
       "reason": "Fast Electric coverage & Nasty Plot",
       "add_moves": [
         {
+          "level": 1,
+          "move": "Thunder Wave"
+        },
+        {
           "level": 28,
           "move": "Volt Switch"
         },
         {
           "level": 32,
           "move": "Nasty Plot"
+        },
+        {
+          "level": 36,
+          "move": "Light Screen"
         },
         {
           "level": 36,
@@ -1481,10 +1643,15 @@
           "move": "Grass Knot"
         },
         {
+          "level": 44,
+          "move": "Thunder"
+        },
+        {
           "level": 46,
           "move": "Focus Blast"
         }
-      ]
+      ],
+      "note": "4-hack consensus Raichu kit"
     },
     {
       "species": "Lickilicky",
@@ -1725,7 +1892,7 @@
       "reason": "Mega Launcher pulse arsenal",
       "add_moves": [
         {
-          "level": 38,
+          "level": 36,
           "move": "Aura Sphere"
         },
         {
@@ -1734,13 +1901,26 @@
         },
         {
           "level": 42,
+          "move": "Armor Cannon"
+        },
+        {
+          "level": 42,
           "move": "Dark Pulse"
         },
         {
           "level": 44,
           "move": "Dragon Pulse"
+        },
+        {
+          "level": 48,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 52,
+          "move": "Calm Mind"
         }
-      ]
+      ],
+      "note": "Mega Launcher/Flash Fire nuker"
     },
     {
       "species": "Ceruledge",
@@ -1751,22 +1931,35 @@
           "move": "Psycho Cut"
         },
         {
+          "level": 36,
+          "move": "Shadow Sneak"
+        },
+        {
           "level": 38,
           "move": "Night Slash"
+        },
+        {
+          "level": 42,
+          "move": "Bitter Blade"
         },
         {
           "level": 42,
           "move": "Sacred Sword"
         },
         {
-          "level": 48,
-          "move": "Solar Blade"
-        },
-        {
           "level": 44,
           "move": "Poltergeist"
+        },
+        {
+          "level": 48,
+          "move": "Close Combat"
+        },
+        {
+          "level": 48,
+          "move": "Solar Blade"
         }
-      ]
+      ],
+      "note": "Sharpness/Flash Fire sweeper"
     },
     {
       "species": "Jynx",
@@ -1874,8 +2067,17 @@
         {
           "level": 48,
           "move": "Boomburst"
+        },
+        {
+          "level": 48,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 52,
+          "move": "Aeroblast"
         }
-      ]
+      ],
+      "note": "Infiltrator/Frisk speedster"
     },
     {
       "species": "Sirfetch'd",
@@ -1907,25 +2109,30 @@
       "species": "Scizor",
       "add_moves": [
         {
-          "level": 44,
-          "move": "Close Combat"
-        },
-        {
           "level": 36,
           "move": "Dual Wingbeat"
         },
         {
           "level": 40,
           "move": "Knock Off"
+        },
+        {
+          "level": 44,
+          "move": "Close Combat"
+        },
+        {
+          "level": 44,
+          "move": "Swords Dance"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat, Dual Wingbeat, Knock Off"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat, Dual Wingbeat, Knock Off",
+      "note": "4-hack consensus Scizor kit"
     },
     {
       "species": "Blaziken",
       "add_moves": [
         {
-          "level": 46,
+          "level": 38,
           "move": "Close Combat"
         },
         {
@@ -1935,9 +2142,14 @@
         {
           "level": 42,
           "move": "U-turn"
+        },
+        {
+          "level": 46,
+          "move": "Flare Blitz"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Knock Off"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Close Combat & Knock Off",
+      "note": "Speed Boost/Reckless kit"
     },
     {
       "species": "Lopunny",
@@ -2144,6 +2356,10 @@
       "add_moves": [
         {
           "level": 38,
+          "move": "Aura Sphere"
+        },
+        {
+          "level": 38,
           "move": "Nasty Plot"
         },
         {
@@ -2151,15 +2367,28 @@
           "move": "Psyshock"
         },
         {
+          "level": 44,
+          "move": "Dazzling Gleam"
+        },
+        {
           "level": 46,
           "move": "Focus Blast"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot sweeper"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot sweeper",
+      "note": "Magic Guard Psychic sweeper"
     },
     {
       "species": "Froslass",
       "add_moves": [
+        {
+          "level": 24,
+          "move": "Bitter Malice"
+        },
+        {
+          "level": 36,
+          "move": "Freeze-Dry"
+        },
         {
           "level": 36,
           "move": "Nasty Plot"
@@ -2173,7 +2402,8 @@
           "move": "Shadow Ball"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot special ghost"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Nasty Plot special ghost",
+      "note": "CW2+RR offensive Ice/Ghost kit"
     },
     {
       "species": "Gholdengo",
@@ -2233,8 +2463,12 @@
       "species": "Primarina",
       "add_moves": [
         {
-          "level": 38,
+          "level": 36,
           "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Calm Mind"
         },
         {
           "level": 42,
@@ -2245,7 +2479,8 @@
           "move": "Psychic Noise"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Flip Turn & Psychic Noise"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Flip Turn & Psychic Noise",
+      "note": "Liquid Voice/Torrent kit"
     },
     {
       "species": "Quaquaval",
@@ -2287,19 +2522,28 @@
       "species": "Dragonite",
       "add_moves": [
         {
-          "level": 48,
-          "move": "Scale Shot"
+          "level": 44,
+          "move": "Dual Wingbeat"
         },
         {
           "level": 44,
           "move": "Ice Spinner"
         },
         {
-          "level": 52,
+          "level": 48,
+          "move": "Scale Shot"
+        },
+        {
+          "level": 50,
           "move": "ExtremeSpeed"
+        },
+        {
+          "level": 54,
+          "move": "Roost"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Scale Shot & Ice Spinner"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Scale Shot & Ice Spinner",
+      "note": "Multiscale Dragon icon"
     },
     {
       "species": "Garchomp",
@@ -2345,43 +2589,53 @@
           "move": "Psychic Fangs"
         },
         {
-          "level": 44,
-          "move": "Body Press"
-        },
-        {
           "level": 40,
           "move": "StompingTantrum"
         },
         {
-          "level": 48,
+          "level": 44,
+          "move": "Body Press"
+        },
+        {
+          "level": 44,
           "move": "Bullet Punch"
+        },
+        {
+          "level": 50,
+          "move": "Shift Gear"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Psychic Fangs, Body Press, Stomping Tantrum"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Psychic Fangs, Body Press, Stomping Tantrum",
+      "note": "Tough Claws/Clear Body kit"
     },
     {
       "species": "Swampert",
       "add_moves": [
         {
-          "level": 44,
-          "move": "Wave Crash"
-        },
-        {
-          "level": 38,
+          "level": 36,
           "move": "Flip Turn"
         },
         {
           "level": 42,
           "move": "Bulk Up"
+        },
+        {
+          "level": 44,
+          "move": "Wave Crash"
+        },
+        {
+          "level": 50,
+          "move": "Headlong Rush"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Wave Crash & Flip Turn"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Wave Crash & Flip Turn",
+      "note": "Bulky Water/Ground pivot"
     },
     {
       "species": "Rillaboom",
       "add_moves": [
         {
-          "level": 38,
+          "level": 36,
           "move": "Grassy Glide"
         },
         {
@@ -2389,15 +2643,24 @@
           "move": "High Horsepower"
         },
         {
-          "level": 46,
+          "level": 42,
           "move": "Knock Off"
+        },
+        {
+          "level": 46,
+          "move": "U-turn"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Grassy Glide & High Horsepower"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Grassy Glide & High Horsepower",
+      "note": "Grassy Surge pivot"
     },
     {
       "species": "Venusaur",
       "add_moves": [
+        {
+          "level": 38,
+          "move": "Sludge Bomb"
+        },
         {
           "level": 40,
           "move": "Earth Power"
@@ -2405,20 +2668,25 @@
         {
           "level": 44,
           "move": "Weather Ball"
-        },
-        {
-          "level": 48,
-          "move": "Sludge Bomb"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Earth Power & Weather Ball"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Earth Power & Weather Ball",
+      "note": "Starters cross-hack coverage"
     },
     {
       "species": "Aerodactyl",
       "add_moves": [
         {
+          "level": 36,
+          "move": "Accelerock"
+        },
+        {
           "level": 38,
           "move": "Dual Wingbeat"
+        },
+        {
+          "level": 42,
+          "move": "Brave Bird"
         },
         {
           "level": 44,
@@ -2427,9 +2695,14 @@
         {
           "level": 48,
           "move": "Head Smash"
+        },
+        {
+          "level": 52,
+          "move": "Dragon Dance"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Dual Wingbeat & Rock Head Head Smash"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Dual Wingbeat & Rock Head Head Smash",
+      "note": "Rock Head cross-hack icon"
     },
     {
       "species": "Excadrill",
@@ -2453,19 +2726,28 @@
       "species": "Mamoswine",
       "add_moves": [
         {
-          "level": 42,
-          "move": "High Horsepower"
+          "level": 36,
+          "move": "Ice Shard"
         },
         {
           "level": 38,
           "move": "Icicle Crash"
         },
         {
+          "level": 42,
+          "move": "High Horsepower"
+        },
+        {
           "level": 46,
           "move": "Knock Off"
+        },
+        {
+          "level": 48,
+          "move": "Headlong Rush"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: High Horsepower & Knock Off"
+      "reason": "Pok\u00e9mon Champions 2026 staple: High Horsepower & Knock Off",
+      "note": "Thick Fat Ground/Ice juggernaut"
     },
     {
       "species": "Skarmory",
@@ -2531,11 +2813,19 @@
       "add_moves": [
         {
           "level": 36,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 36,
           "move": "Leech Life"
         },
         {
           "level": 40,
           "move": "First Impression"
+        },
+        {
+          "level": 42,
+          "move": "Sucker Punch"
         },
         {
           "level": 44,
@@ -2546,7 +2836,8 @@
           "move": "Close Combat"
         }
       ],
-      "reason": "Pok\u00e9mon Champions 2026 staple: Leech Life & 100-BP First Impression"
+      "reason": "Pok\u00e9mon Champions 2026 staple: Leech Life & 100-BP First Impression",
+      "note": "Priority/pivot bruiser"
     },
     {
       "species": "Indeedee",
@@ -2872,15 +3163,23 @@
           "move": "Flame Burst"
         },
         {
+          "level": 32,
+          "move": "Toxic"
+        },
+        {
           "level": 35,
           "move": "Flamethrower"
+        },
+        {
+          "level": 42,
+          "move": "Heat Wave"
         },
         {
           "level": 46,
           "move": "Fire Blast"
         }
       ],
-      "note": "Poison/Fire furnace smog STAB"
+      "note": "Poison/Fire furnace smog STAB; CW2+RR Poison/Fire kit"
     },
     {
       "species": "Porygon",
@@ -3516,15 +3815,23 @@
           "move": "Water Gun"
         },
         {
+          "level": 10,
+          "move": "Bite"
+        },
+        {
           "level": 12,
           "move": "Water Pulse"
+        },
+        {
+          "level": 18,
+          "move": "Thunder Fang"
         },
         {
           "level": 20,
           "move": "Aqua Jet"
         }
       ],
-      "note": "Electric/Water lamprey STAB"
+      "note": "Electric/Water lamprey STAB; Strong Jaw fang synergy"
     },
     {
       "species": "Eelektrik",
@@ -3679,6 +3986,1234 @@
         }
       ],
       "note": "Grass/Fighting STAB"
+    },
+    {
+      "species": "Roggenrola",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Smack Down"
+        },
+        {
+          "level": 22,
+          "move": "Rock Slide"
+        }
+      ],
+      "note": "Early Rock STAB QoL"
+    },
+    {
+      "species": "Timburr",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Rock Smash"
+        },
+        {
+          "level": 22,
+          "move": "Drain Punch"
+        }
+      ],
+      "note": "Early Fighting STAB QoL"
+    },
+    {
+      "species": "Yamper",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Spark"
+        },
+        {
+          "level": 26,
+          "move": "Wild Charge"
+        }
+      ],
+      "note": "Early Electric STAB QoL"
+    },
+    {
+      "species": "Meltan",
+      "add_moves": [
+        {
+          "level": 8,
+          "move": "Metal Claw"
+        },
+        {
+          "level": 16,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 28,
+          "move": "Flash Cannon"
+        }
+      ],
+      "note": "Early Steel STAB QoL"
+    },
+    {
+      "species": "Magby",
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Water Pulse"
+        },
+        {
+          "level": 26,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 34,
+          "move": "Aura Sphere"
+        }
+      ],
+      "note": "Mega Launcher pulse synergy"
+    },
+    {
+      "species": "Magmar",
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Water Pulse"
+        },
+        {
+          "level": 28,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 38,
+          "move": "Aura Sphere"
+        }
+      ],
+      "note": "Mega Launcher pulse synergy"
+    },
+    {
+      "species": "Wiglett",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Water Shuriken"
+        },
+        {
+          "level": 22,
+          "move": "Rock Blast"
+        }
+      ],
+      "note": "Skill Link multi-hit synergy"
+    },
+    {
+      "species": "Wugtrio",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Water Shuriken"
+        },
+        {
+          "level": 26,
+          "move": "Rock Blast"
+        },
+        {
+          "level": 38,
+          "move": "Triple Dive"
+        }
+      ],
+      "note": "Skill Link multi-hit synergy"
+    },
+    {
+      "species": "Sewaddle",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Fury Cutter"
+        },
+        {
+          "level": 18,
+          "move": "Razor Leaf"
+        }
+      ],
+      "note": "Sharpness slicing synergy"
+    },
+    {
+      "species": "Swadloon",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Fury Cutter"
+        },
+        {
+          "level": 22,
+          "move": "X-Scissor"
+        },
+        {
+          "level": 30,
+          "move": "Leaf Blade"
+        }
+      ],
+      "note": "Sharpness slicing synergy"
+    },
+    {
+      "species": "Kabuto",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Fury Cutter"
+        },
+        {
+          "level": 22,
+          "move": "Razor Shell"
+        },
+        {
+          "level": 32,
+          "move": "Aqua Cutter"
+        }
+      ],
+      "note": "Sharpness slicing synergy"
+    },
+    {
+      "species": "Treecko",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Fury Cutter"
+        },
+        {
+          "level": 24,
+          "move": "Leaf Blade"
+        }
+      ],
+      "note": "Sharpness slicing synergy"
+    },
+    {
+      "species": "Torchic",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Flame Charge"
+        },
+        {
+          "level": 22,
+          "move": "Take Down"
+        }
+      ],
+      "note": "Reckless recoil synergy"
+    },
+    {
+      "species": "Chimchar",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 22,
+          "move": "Fire Punch"
+        }
+      ],
+      "note": "Iron Fist punch synergy"
+    },
+    {
+      "species": "Mankey",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 20,
+          "move": "Power-Up Punch"
+        },
+        {
+          "level": 28,
+          "move": "Drain Punch"
+        }
+      ],
+      "note": "Iron Fist punch synergy"
+    },
+    {
+      "species": "Tyrogue",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 16,
+          "move": "Bullet Punch"
+        }
+      ],
+      "note": "Iron Fist punch synergy"
+    },
+    {
+      "species": "Pawmi",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 22,
+          "move": "ThunderPunch"
+        }
+      ],
+      "note": "Iron Fist punch synergy"
+    },
+    {
+      "species": "Duskull",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Shadow Punch"
+        },
+        {
+          "level": 24,
+          "move": "Power-Up Punch"
+        }
+      ],
+      "note": "Iron Fist punch synergy"
+    },
+    {
+      "species": "Clobbopus",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 24,
+          "move": "Drain Punch"
+        },
+        {
+          "level": 32,
+          "move": "Ice Punch"
+        }
+      ],
+      "note": "Iron Fist punch synergy"
+    },
+    {
+      "species": "Bounsweet",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Take Down"
+        },
+        {
+          "level": 22,
+          "move": "Jump Kick"
+        }
+      ],
+      "note": "Reckless recoil synergy"
+    },
+    {
+      "species": "Steenee",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Take Down"
+        },
+        {
+          "level": 24,
+          "move": "Jump Kick"
+        },
+        {
+          "level": 34,
+          "move": "Hi Jump Kick"
+        }
+      ],
+      "note": "Reckless recoil synergy"
+    },
+    {
+      "species": "Charcadet",
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 26,
+          "move": "Aura Sphere"
+        }
+      ],
+      "note": "Mega Launcher pulse synergy"
+    },
+    {
+      "species": "Clamperl",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Bite"
+        },
+        {
+          "level": 20,
+          "move": "Ice Fang"
+        }
+      ],
+      "note": "Strong Jaw fang synergy"
+    },
+    {
+      "species": "Kricketot",
+      "add_moves": [
+        {
+          "level": 8,
+          "move": "Fury Cutter"
+        },
+        {
+          "level": 14,
+          "move": "Aerial Ace"
+        }
+      ],
+      "note": "Sharpness slicing synergy"
+    },
+    {
+      "species": "Steelix",
+      "add_moves": [
+        {
+          "level": 44,
+          "move": "Earthquake"
+        },
+        {
+          "level": 50,
+          "move": "Head Smash"
+        }
+      ],
+      "note": "5-hack consensus Earthquake"
+    },
+    {
+      "species": "Carnivine",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Crunch"
+        },
+        {
+          "level": 38,
+          "move": "Snap Trap"
+        },
+        {
+          "level": 46,
+          "move": "Power Whip"
+        }
+      ],
+      "note": "CW2+RR Strong Jaw Grass kit"
+    },
+    {
+      "species": "Qwilfish",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Toxic"
+        },
+        {
+          "level": 44,
+          "move": "Gunk Shot"
+        },
+        {
+          "level": 36,
+          "move": "Flip Turn"
+        }
+      ],
+      "note": "CW2+RR Poison/Water kit"
+    },
+    {
+      "species": "Dugtrio",
+      "add_moves": [
+        {
+          "level": 26,
+          "move": "Rock Slide"
+        },
+        {
+          "level": 36,
+          "move": "Iron Head"
+        }
+      ],
+      "note": "CW2+RR coverage"
+    },
+    {
+      "species": "Scyther",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Dual Wingbeat"
+        },
+        {
+          "level": 44,
+          "move": "Swords Dance"
+        }
+      ],
+      "note": "4-hack consensus Swords Dance"
+    },
+    {
+      "species": "Rhyhorn",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Rock Slide"
+        }
+      ],
+      "note": "4-hack consensus Rock Slide"
+    },
+    {
+      "species": "Rhydon",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Rock Slide"
+        },
+        {
+          "level": 46,
+          "move": "Earthquake"
+        }
+      ],
+      "note": "4-hack consensus Rock Slide"
+    },
+    {
+      "species": "Spinarak",
+      "add_moves": [
+        {
+          "level": 20,
+          "move": "Leech Life"
+        }
+      ],
+      "note": "4-hack consensus Leech Life"
+    },
+    {
+      "species": "Ariados",
+      "add_moves": [
+        {
+          "level": 20,
+          "move": "Leech Life"
+        },
+        {
+          "level": 36,
+          "move": "Cross Poison"
+        },
+        {
+          "level": 42,
+          "move": "Sucker Punch"
+        }
+      ],
+      "note": "4-hack consensus Leech Life"
+    },
+    {
+      "species": "Murkrow",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Drill Peck"
+        },
+        {
+          "level": 40,
+          "move": "Sucker Punch"
+        }
+      ],
+      "note": "4-hack consensus Drill Peck"
+    },
+    {
+      "species": "Clefable",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Encore"
+        },
+        {
+          "level": 36,
+          "move": "Moonlight"
+        },
+        {
+          "level": 44,
+          "move": "Moonblast"
+        }
+      ],
+      "note": "4-hack consensus Clefable kit"
+    },
+    {
+      "species": "Vileplume",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Moonlight"
+        },
+        {
+          "level": 42,
+          "move": "Sludge Bomb"
+        },
+        {
+          "level": 48,
+          "move": "Strength Sap"
+        }
+      ],
+      "note": "4-hack consensus Vileplume kit"
+    },
+    {
+      "species": "Pikachu",
+      "add_moves": [
+        {
+          "level": 46,
+          "move": "Volt Tackle"
+        }
+      ],
+      "note": "3-hack consensus Volt Tackle"
+    },
+    {
+      "species": "Nidoking",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Earth Power"
+        },
+        {
+          "level": 44,
+          "move": "Sludge Wave"
+        },
+        {
+          "level": 48,
+          "move": "Ice Beam"
+        }
+      ],
+      "note": "Sheer Force cross-hack kit"
+    },
+    {
+      "species": "Nidoqueen",
+      "add_moves": [
+        {
+          "level": 35,
+          "move": "Sludge Bomb"
+        },
+        {
+          "level": 40,
+          "move": "Earth Power"
+        },
+        {
+          "level": 48,
+          "move": "Ice Beam"
+        }
+      ],
+      "note": "3-hack consensus Sheer Force kit"
+    },
+    {
+      "species": "Beedrill",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Swords Dance"
+        },
+        {
+          "level": 38,
+          "move": "X-Scissor"
+        },
+        {
+          "level": 44,
+          "move": "Poison Jab"
+        }
+      ],
+      "note": "3-hack consensus Swords Dance"
+    },
+    {
+      "species": "Articuno",
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 46,
+          "move": "Ice Beam"
+        },
+        {
+          "level": 52,
+          "move": "Roost"
+        }
+      ],
+      "note": "4-hack consensus Articuno kit"
+    },
+    {
+      "species": "Lickitung",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Body Slam"
+        }
+      ],
+      "note": "3-hack consensus Body Slam"
+    },
+    {
+      "species": "Grimer",
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Knock Off"
+        },
+        {
+          "level": 34,
+          "move": "Toxic"
+        }
+      ],
+      "note": "CW2+RR Knock Off/Toxic"
+    },
+    {
+      "species": "Muk",
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Knock Off"
+        },
+        {
+          "level": 34,
+          "move": "Toxic"
+        },
+        {
+          "level": 46,
+          "move": "Drain Punch"
+        }
+      ],
+      "note": "CW2+RR Knock Off/Toxic"
+    },
+    {
+      "species": "Flareon",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Flame Charge"
+        },
+        {
+          "level": 36,
+          "move": "Flare Blitz"
+        },
+        {
+          "level": 44,
+          "move": "Superpower"
+        },
+        {
+          "level": 52,
+          "move": "Sacred Fire"
+        }
+      ],
+      "note": "Best-of-hacks physical Fire icon"
+    },
+    {
+      "species": "Jolteon",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Volt Switch"
+        },
+        {
+          "level": 38,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 44,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 50,
+          "move": "Aura Sphere"
+        }
+      ],
+      "note": "Best-of-hacks special coverage"
+    },
+    {
+      "species": "Vaporeon",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 40,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 46,
+          "move": "Calm Mind"
+        }
+      ],
+      "note": "Best-of-hacks bulky pivot"
+    },
+    {
+      "species": "Espeon",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Mystical Fire"
+        },
+        {
+          "level": 38,
+          "move": "Power Gem"
+        },
+        {
+          "level": 46,
+          "move": "Aura Sphere"
+        }
+      ],
+      "note": "Best-of-hacks coverage"
+    },
+    {
+      "species": "Umbreon",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Foul Play"
+        },
+        {
+          "level": 38,
+          "move": "Toxic"
+        },
+        {
+          "level": 46,
+          "move": "Slack Off"
+        }
+      ],
+      "note": "Best-of-hacks reliable wall"
+    },
+    {
+      "species": "Leafeon",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Sacred Sword"
+        },
+        {
+          "level": 40,
+          "move": "High Horsepower"
+        },
+        {
+          "level": 48,
+          "move": "Solar Blade"
+        }
+      ],
+      "note": "Best-of-hacks Sharpness/Sun sweeper"
+    },
+    {
+      "species": "Glaceon",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 40,
+          "move": "Earth Power"
+        },
+        {
+          "level": 46,
+          "move": "Calm Mind"
+        }
+      ],
+      "note": "Best-of-hacks Ice/Ground coverage"
+    },
+    {
+      "species": "Sylveon",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Mystical Fire"
+        },
+        {
+          "level": 40,
+          "move": "Psyshock"
+        },
+        {
+          "level": 46,
+          "move": "Calm Mind"
+        }
+      ],
+      "note": "Best-of-hacks Pixilate wallbreaker"
+    },
+    {
+      "species": "Torterra",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Wood Hammer"
+        },
+        {
+          "level": 46,
+          "move": "Headlong Rush"
+        },
+        {
+          "level": 52,
+          "move": "Shell Smash"
+        }
+      ],
+      "note": "Gen 9 + cross-hack Shell Smash"
+    },
+    {
+      "species": "Infernape",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 36,
+          "move": "Drain Punch"
+        },
+        {
+          "level": 44,
+          "move": "U-turn"
+        },
+        {
+          "level": 48,
+          "move": "Nasty Plot"
+        }
+      ],
+      "note": "Iron Fist/mixed ape kit"
+    },
+    {
+      "species": "Empoleon",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Flash Cannon"
+        },
+        {
+          "level": 48,
+          "move": "Roost"
+        }
+      ],
+      "note": "Competitive Steel/Water pivot"
+    },
+    {
+      "species": "Chesnaught",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Drain Punch"
+        },
+        {
+          "level": 44,
+          "move": "Body Press"
+        },
+        {
+          "level": 48,
+          "move": "Synthesis"
+        }
+      ],
+      "note": "Bulletproof physical wall"
+    },
+    {
+      "species": "Greninja",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 42,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 48,
+          "move": "Ice Beam"
+        },
+        {
+          "level": 52,
+          "move": "Gunk Shot"
+        }
+      ],
+      "note": "Protean/Technician kit"
+    },
+    {
+      "species": "Decidueye",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Shadow Sneak"
+        },
+        {
+          "level": 40,
+          "move": "First Impression"
+        },
+        {
+          "level": 46,
+          "move": "Poltergeist"
+        },
+        {
+          "level": 50,
+          "move": "Roost"
+        }
+      ],
+      "note": "Sniper/Long Reach assassin"
+    },
+    {
+      "species": "Incineroar",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Fake Out"
+        },
+        {
+          "level": 36,
+          "move": "Knock Off"
+        },
+        {
+          "level": 42,
+          "move": "Parting Shot"
+        },
+        {
+          "level": 48,
+          "move": "Drain Punch"
+        }
+      ],
+      "note": "VGC/Champions pivot kit"
+    },
+    {
+      "species": "Cinderace",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Pyro Ball"
+        },
+        {
+          "level": 42,
+          "move": "U-turn"
+        },
+        {
+          "level": 48,
+          "move": "Hi Jump Kick"
+        },
+        {
+          "level": 52,
+          "move": "Sucker Punch"
+        }
+      ],
+      "note": "Libero/Reckless striker"
+    },
+    {
+      "species": "Crobat",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Dual Wingbeat"
+        },
+        {
+          "level": 40,
+          "move": "U-turn"
+        },
+        {
+          "level": 46,
+          "move": "Gunk Shot"
+        },
+        {
+          "level": 50,
+          "move": "Nasty Plot"
+        }
+      ],
+      "note": "Fast pivot/wallbreaker"
+    },
+    {
+      "species": "Heracross",
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "First Impression"
+        },
+        {
+          "level": 38,
+          "move": "Lunge"
+        },
+        {
+          "level": 44,
+          "move": "Scale Shot"
+        },
+        {
+          "level": 48,
+          "move": "Swords Dance"
+        }
+      ],
+      "note": "Moxie/Skill Link kit"
+    },
+    {
+      "species": "Roserade",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Sludge Bomb"
+        },
+        {
+          "level": 44,
+          "move": "Aura Sphere"
+        },
+        {
+          "level": 50,
+          "move": "Quiver Dance"
+        }
+      ],
+      "note": "Technician/Natural Cure sweeper"
+    },
+    {
+      "species": "Weavile",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Ice Shard"
+        },
+        {
+          "level": 40,
+          "move": "Knock Off"
+        },
+        {
+          "level": 46,
+          "move": "Triple Axel"
+        },
+        {
+          "level": 50,
+          "move": "Swords Dance"
+        }
+      ],
+      "note": "Gen 8/9 Weavile kit"
+    },
+    {
+      "species": "Chandelure",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Fiery Dance"
+        },
+        {
+          "level": 44,
+          "move": "Earth Power"
+        },
+        {
+          "level": 48,
+          "move": "Energy Ball"
+        }
+      ],
+      "note": "Flash Fire/Shadow Tag nuker"
+    },
+    {
+      "species": "Vikavolt",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Volt Switch"
+        },
+        {
+          "level": 40,
+          "move": "Energy Ball"
+        },
+        {
+          "level": 46,
+          "move": "Roost"
+        },
+        {
+          "level": 50,
+          "move": "Quiver Dance"
+        }
+      ],
+      "note": "Levitate Bug/Electric sweeper"
+    },
+    {
+      "species": "Corvknight",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Body Press"
+        },
+        {
+          "level": 44,
+          "move": "Roost"
+        },
+        {
+          "level": 48,
+          "move": "Defog"
+        },
+        {
+          "level": 50,
+          "move": "U-turn"
+        }
+      ],
+      "note": "Mirror Armor Steel/Flying wall"
+    },
+    {
+      "species": "Tinkaton",
+      "add_moves": [
+        {
+          "level": 34,
+          "move": "Knock Off"
+        },
+        {
+          "level": 40,
+          "move": "Encore"
+        },
+        {
+          "level": 46,
+          "move": "Stealth Rock"
+        },
+        {
+          "level": 50,
+          "move": "Swords Dance"
+        }
+      ],
+      "note": "Mold Breaker Fairy/Steel utility"
+    },
+    {
+      "species": "Gengar",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Sludge Wave"
+        },
+        {
+          "level": 44,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 48,
+          "move": "Focus Blast"
+        }
+      ],
+      "note": "Levitate/Cursed Body sweeper"
+    },
+    {
+      "species": "Machamp",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Mach Punch"
+        },
+        {
+          "level": 36,
+          "move": "Bullet Punch"
+        },
+        {
+          "level": 42,
+          "move": "Drain Punch"
+        }
+      ],
+      "note": "No Guard/Guts brawler"
+    },
+    {
+      "species": "Snorlax",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Drain Punch"
+        },
+        {
+          "level": 42,
+          "move": "Earthquake"
+        },
+        {
+          "level": 48,
+          "move": "Slack Off"
+        }
+      ],
+      "note": "Thick Fat reliable tank"
+    },
+    {
+      "species": "Gyarados",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 44,
+          "move": "Power Whip"
+        }
+      ],
+      "note": "Intimidate/Moxie kit"
     }
   ]
 }
