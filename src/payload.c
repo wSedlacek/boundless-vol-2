@@ -51,6 +51,7 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_Config_SetBattleStyle         ((fn_void_ptr_u32)0x02008A71)
 #define B2_Config_SetButtonMode          ((fn_void_ptr_u32)0x02008AD1)
 #define B2_PML_UtilGetPkmLvExp           ((fn_u32_3u32)0x0201D5B5)
+#define B2_PML_MoveGetBasePower          ((fn_u32_u32)0x02021731)
 #define B2_Snd_PlaySE                    ((fn_void_u32)0x02006255)
 #define B2_OV140_ProcInitHelper          ((fn_u32_u32)0x0203CE0D)
 #define B2_OV140_GetGameData             ((fn_ptr_ptr)0x02016AD9)
@@ -293,7 +294,24 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
     if (get_difficulty_mode() == 0u) {
         return 0u; // Easy Mode: level caps disabled
     }
-    return B2_GetActiveLevelCap();
+    uint32_t cap = B2_GetActiveLevelCap();
+    // Layer 2a Redux EXP-calibrated Unova level caps (auto-detected cleanly from Redux a/0/2/1: Cut=65 BP & Rock Smash=60 BP).
+    // Layer 1 Base (Cut=50, Rock Smash=40) retains vanilla BB2 caps [15,21,28,34,38,45,53,58,74] untouched!
+    if (B2_PML_MoveGetBasePower(15u) == 65u && B2_PML_MoveGetBasePower(249u) == 60u) {
+        switch (cap) {
+            case 15u: return 13u; // Badge 1: Cheren
+            case 21u: return 18u; // Badge 2: Roxie
+            case 28u: return 24u; // Badge 3: Burgh
+            case 34u: return 30u; // Badge 4: Elesa
+            case 38u: return 35u; // Badge 5: Clay
+            case 45u: return 41u; // Badge 6: Skyla
+            case 53u: return 47u; // Badge 7: Drayden
+            case 58u: return 52u; // Badge 8: Marlon
+            case 74u: return 62u; // Unova League: E4 (60) & Iris (62)
+            default:  break;      // Postgame / Johto (>=100 or 0) unchanged
+        }
+    }
+    return cap;
 }
 
 __attribute__((used))

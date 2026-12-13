@@ -255,7 +255,7 @@ def verify_docs() -> list[str]:
         for tok in factual_im_tokens:
             if tok not in im_txt:
                 errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual ROM/JSON check failed — missing {tok!r}')
-        for stale in ('Cap Lv 18', 'Cap Lv 42', '₽3,000–₽5,000', 'max ~20 wild encounters'):
+        for stale in ('Cap Lv 15', 'Cap Lv 45', '₽3,000–₽5,000', 'max ~20 wild encounters'):
             if stale in im_txt:
                 errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual error — stale string {stale!r}')
 

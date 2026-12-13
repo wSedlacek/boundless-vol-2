@@ -231,7 +231,7 @@
 | **Ponyta** | Rapidash | **Lv 34** | 40 -> 34 |
 | **Rhyhorn** | Rhydon | **Lv 36** | 42 -> 36 |
 | **Wailmer** | Wailord | **Lv 36** | 40 -> 36 |
-| **Trapinch** | Vibrava | **Lv 32** | 35 -> 32 (usable as Vibrava before Elesa Lv 34 cap) |
+| **Trapinch** | Vibrava | **Lv 30** | 35 -> 32 (usable as Vibrava before Elesa Lv 34 cap) |
 
 ## 4. Complete Rebalanced Species & Forms Index (1062 Entries)
 

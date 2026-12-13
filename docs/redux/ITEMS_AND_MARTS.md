@@ -114,9 +114,9 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | **Ice Stone** | Split 6 — Undella Town | 7 lines: Eevee→Glaceon [S0], Alolan Sandshrew→Alolan Sandslash [S5], Alolan Vulpix→Alolan Ninetales [S5], Crabrawler→Crabmnable [S7], Bergmite→Avalugg (F1), Cetoddle→Cetitan, Galarian Darumaka→Galarian Darmanitan |
 
 ### Normal-Mode Counter Replacement Resource Budget (Live-Computed from `curriculum.json` & `a/0/2/4`)
-- **Before Roxie (Split 1, Cap Lv 21):** Wild counters spawn at **>=5% floor** (expected `20` encounters, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽10,000** each; **0 BP / 0 Shard grind**.
-- **Before Skyla (Split 5, Cap Lv 45):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional since Slot 1/2 are both viable).
-- **Before Unova League (Split 8, Cap Lv 72–74):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽100–₽3,000**, from `₽100` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽100` Heart Scales, `₽200` Shards, `₽10` Repels, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
+- **Before Roxie (Split 1, Cap Lv 18):** Wild counters spawn at **>=5% floor** (expected `20` encounters, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽10,000** each; **0 BP / 0 Shard grind**.
+- **Before Skyla (Split 5, Cap Lv 41):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional since Slot 1/2 are both viable).
+- **Before Unova League (Split 8, Cap Lv 72–62):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽100–₽3,000**, from `₽100` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽100` Heart Scales, `₽200` Shards, `₽10` Repels, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
 
 ## 3. Overworld, Hidden & Johto Item Upgrades (131)
 

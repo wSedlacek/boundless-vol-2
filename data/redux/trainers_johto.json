@@ -13,7 +13,7 @@
       "pokemon": [
         {
           "species": "Hawlucha",
-          "level": 76,
+          "level": 64,
           "moves": [
             "Acrobatics",
             "Close Combat",
@@ -25,7 +25,7 @@
         },
         {
           "species": "Bouffalant",
-          "level": 76,
+          "level": 64,
           "moves": [
             "Head Charge",
             "Earthquake",
@@ -37,7 +37,7 @@
         },
         {
           "species": "Kleavor",
-          "level": 77,
+          "level": 65,
           "moves": [
             "Stone Axe",
             "X-Scissor",
@@ -49,7 +49,7 @@
         },
         {
           "species": "Annihilape",
-          "level": 77,
+          "level": 65,
           "moves": [
             "Rage Fist",
             "Drain Punch",
@@ -61,7 +61,7 @@
         },
         {
           "species": "Pinsir",
-          "level": 77,
+          "level": 65,
           "moves": [
             "Return",
             "Earthquake",
@@ -73,7 +73,7 @@
         },
         {
           "species": "Volcarona",
-          "level": 78,
+          "level": 66,
           "moves": [
             "Quiver Dance",
             "Fiery Dance",
@@ -98,7 +98,7 @@
       "pokemon": [
         {
           "species": "Corviknight",
-          "level": 85,
+          "level": 70,
           "moves": [
             "Brave Bird",
             "Body Press",
@@ -110,7 +110,7 @@
         },
         {
           "species": "Gliscor",
-          "level": 85,
+          "level": 70,
           "moves": [
             "Earthquake",
             "Facade",
@@ -122,7 +122,7 @@
         },
         {
           "species": "Togekiss",
-          "level": 85,
+          "level": 70,
           "moves": [
             "Air Slash",
             "Dazzling Gleam",
@@ -134,7 +134,7 @@
         },
         {
           "species": "Honchkrow",
-          "level": 86,
+          "level": 71,
           "moves": [
             "Brave Bird",
             "Sucker Punch",
@@ -146,7 +146,7 @@
         },
         {
           "species": "Staraptor",
-          "level": 86,
+          "level": 71,
           "moves": [
             "Brave Bird",
             "Close Combat",
@@ -158,7 +158,7 @@
         },
         {
           "species": "Pidgeot",
-          "level": 87,
+          "level": 72,
           "moves": [
             "Hurricane",
             "Heat Wave",
@@ -183,7 +183,7 @@
       "pokemon": [
         {
           "species": "Araquanid",
-          "level": 87,
+          "level": 72,
           "moves": [
             "Sticky Web",
             "Liquidation",
@@ -195,7 +195,7 @@
         },
         {
           "species": "Yanmega",
-          "level": 87,
+          "level": 72,
           "moves": [
             "Bug Buzz",
             "Dragon Pulse",
@@ -207,7 +207,7 @@
         },
         {
           "species": "Kleavor",
-          "level": 87,
+          "level": 72,
           "moves": [
             "Stone Axe",
             "X-Scissor",
@@ -219,7 +219,7 @@
         },
         {
           "species": "Golisopod",
-          "level": 88,
+          "level": 73,
           "moves": [
             "First Impression",
             "Leech Life",
@@ -231,7 +231,7 @@
         },
         {
           "species": "Heracross",
-          "level": 88,
+          "level": 73,
           "moves": [
             "Close Combat",
             "Megahorn",
@@ -243,7 +243,7 @@
         },
         {
           "species": "Scizor",
-          "level": 89,
+          "level": 74,
           "moves": [
             "Bullet Punch",
             "Close Combat",
@@ -268,7 +268,7 @@
       "pokemon": [
         {
           "species": "Farigiraf",
-          "level": 89,
+          "level": 74,
           "moves": [
             "Hyper Voice",
             "Psychic",
@@ -280,7 +280,7 @@
         },
         {
           "species": "Clefable",
-          "level": 89,
+          "level": 74,
           "moves": [
             "Moonblast",
             "Flamethrower",
@@ -292,7 +292,7 @@
         },
         {
           "species": "Lickilicky",
-          "level": 89,
+          "level": 74,
           "moves": [
             "Play Rough",
             "Body Slam",
@@ -304,7 +304,7 @@
         },
         {
           "species": "Bewear",
-          "level": 90,
+          "level": 75,
           "moves": [
             "Drain Punch",
             "Double-Edge",
@@ -316,7 +316,7 @@
         },
         {
           "species": "Lopunny",
-          "level": 90,
+          "level": 75,
           "moves": [
             "Close Combat",
             "Fake Out",
@@ -328,7 +328,7 @@
         },
         {
           "species": "Miltank",
-          "level": 91,
+          "level": 76,
           "moves": [
             "Body Slam",
             "Earthquake",
@@ -353,7 +353,7 @@
       "pokemon": [
         {
           "species": "Weavile",
-          "level": 82,
+          "level": 65,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -365,7 +365,7 @@
         },
         {
           "species": "Talonflame",
-          "level": 82,
+          "level": 65,
           "moves": [
             "Flare Blitz",
             "Brave Bird",
@@ -377,7 +377,7 @@
         },
         {
           "species": "Magnezone",
-          "level": 83,
+          "level": 66,
           "moves": [
             "Thunderbolt",
             "Flash Cannon",
@@ -389,7 +389,7 @@
         },
         {
           "species": "Mimikyu",
-          "level": 83,
+          "level": 66,
           "moves": [
             "Play Rough",
             "Shadow Claw",
@@ -400,7 +400,7 @@
         },
         {
           "species": "Alakazam",
-          "level": 83,
+          "level": 66,
           "moves": [
             "Nasty Plot",
             "Psyshock",
@@ -412,7 +412,7 @@
         },
         {
           "species": "Feraligatr",
-          "level": 84,
+          "level": 67,
           "moves": [
             "Dragon Dance",
             "Liquidation",
@@ -437,7 +437,7 @@
       "pokemon": [
         {
           "species": "Drifblim",
-          "level": 84,
+          "level": 68,
           "moves": [
             "Will-O-Wisp",
             "Hex",
@@ -449,7 +449,7 @@
         },
         {
           "species": "Spiritomb",
-          "level": 84,
+          "level": 68,
           "moves": [
             "Will-O-Wisp",
             "Sucker Punch",
@@ -461,7 +461,7 @@
         },
         {
           "species": "Dusknoir",
-          "level": 84,
+          "level": 68,
           "moves": [
             "Shadow Sneak",
             "Poltergeist",
@@ -473,7 +473,7 @@
         },
         {
           "species": "Golurk",
-          "level": 85,
+          "level": 69,
           "moves": [
             "Earthquake",
             "Shadow Punch",
@@ -485,7 +485,7 @@
         },
         {
           "species": "Mismagius",
-          "level": 85,
+          "level": 69,
           "moves": [
             "Shadow Ball",
             "Moonblast",
@@ -497,7 +497,7 @@
         },
         {
           "species": "Gengar",
-          "level": 86,
+          "level": 70,
           "moves": [
             "Nasty Plot",
             "Shadow Ball",
@@ -522,7 +522,7 @@
       "pokemon": [
         {
           "species": "Spiritomb",
-          "level": 84,
+          "level": 72,
           "moves": [
             "Will-O-Wisp",
             "Sucker Punch",
@@ -534,7 +534,7 @@
         },
         {
           "species": "Milotic",
-          "level": 84,
+          "level": 72,
           "moves": [
             "Scald",
             "Moonblast",
@@ -546,7 +546,7 @@
         },
         {
           "species": "Glaceon",
-          "level": 84,
+          "level": 72,
           "moves": [
             "Blizzard",
             "Freeze-Dry",
@@ -558,7 +558,7 @@
         },
         {
           "species": "Togekiss",
-          "level": 85,
+          "level": 73,
           "moves": [
             "Air Slash",
             "Dazzling Gleam",
@@ -570,7 +570,7 @@
         },
         {
           "species": "Lucario",
-          "level": 85,
+          "level": 73,
           "moves": [
             "Close Combat",
             "Meteor Mash",
@@ -582,7 +582,7 @@
         },
         {
           "species": "Garchomp",
-          "level": 86,
+          "level": 74,
           "moves": [
             "Scale Shot",
             "Earthquake",
@@ -607,7 +607,7 @@
       "pokemon": [
         {
           "species": "Hitmontop",
-          "level": 80,
+          "level": 64,
           "moves": [
             "Fake Out",
             "Close Combat",
@@ -619,7 +619,7 @@
         },
         {
           "species": "Annihilape",
-          "level": 80,
+          "level": 64,
           "moves": [
             "Rage Fist",
             "Drain Punch",
@@ -631,7 +631,7 @@
         },
         {
           "species": "Quaquaval",
-          "level": 81,
+          "level": 65,
           "moves": [
             "Aqua Step",
             "Close Combat",
@@ -643,7 +643,7 @@
         },
         {
           "species": "Machamp",
-          "level": 81,
+          "level": 65,
           "moves": [
             "DynamicPunch",
             "Knock Off",
@@ -655,7 +655,7 @@
         },
         {
           "species": "Medicham",
-          "level": 81,
+          "level": 65,
           "moves": [
             "Close Combat",
             "Zen Headbutt",
@@ -667,7 +667,7 @@
         },
         {
           "species": "Poliwrath",
-          "level": 82,
+          "level": 66,
           "moves": [
             "Drain Punch",
             "Liquidation",
@@ -692,7 +692,7 @@
       "pokemon": [
         {
           "species": "Skarmory",
-          "level": 82,
+          "level": 66,
           "moves": [
             "Stealth Rock",
             "Body Press",
@@ -704,7 +704,7 @@
         },
         {
           "species": "Magnezone",
-          "level": 82,
+          "level": 66,
           "moves": [
             "Volt Switch",
             "Flash Cannon",
@@ -716,7 +716,7 @@
         },
         {
           "species": "Tinkaton",
-          "level": 83,
+          "level": 67,
           "moves": [
             "Gigaton Hammer",
             "Play Rough",
@@ -728,7 +728,7 @@
         },
         {
           "species": "Kingambit",
-          "level": 83,
+          "level": 67,
           "moves": [
             "Kowtow Cleave",
             "Iron Head",
@@ -740,7 +740,7 @@
         },
         {
           "species": "Gholdengo",
-          "level": 83,
+          "level": 67,
           "moves": [
             "Nasty Plot",
             "Make It Rain",
@@ -752,7 +752,7 @@
         },
         {
           "species": "Steelix",
-          "level": 84,
+          "level": 68,
           "moves": [
             "Heavy Slam",
             "Earthquake",
@@ -777,7 +777,7 @@
       "pokemon": [
         {
           "species": "Abomasnow",
-          "level": 88,
+          "level": 73,
           "moves": [
             "Aurora Veil",
             "Blizzard",
@@ -789,7 +789,7 @@
         },
         {
           "species": "Arctozolt",
-          "level": 88,
+          "level": 73,
           "moves": [
             "Bolt Beak",
             "Blizzard",
@@ -801,7 +801,7 @@
         },
         {
           "species": "Avalugg",
-          "level": 88,
+          "level": 73,
           "moves": [
             "Avalanche",
             "Body Press",
@@ -813,7 +813,7 @@
         },
         {
           "species": "Weavile",
-          "level": 89,
+          "level": 74,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -825,7 +825,7 @@
         },
         {
           "species": "Glalie",
-          "level": 89,
+          "level": 74,
           "moves": [
             "Double-Edge",
             "Earthquake",
@@ -837,7 +837,7 @@
         },
         {
           "species": "Mamoswine",
-          "level": 90,
+          "level": 75,
           "moves": [
             "High Horsepower",
             "Icicle Crash",
@@ -862,7 +862,7 @@
       "pokemon": [
         {
           "species": "Gyarados",
-          "level": 91,
+          "level": 76,
           "moves": [
             "Waterfall",
             "Crunch",
@@ -874,7 +874,7 @@
         },
         {
           "species": "Druddigon",
-          "level": 91,
+          "level": 76,
           "moves": [
             "Stealth Rock",
             "Glare",
@@ -886,7 +886,7 @@
         },
         {
           "species": "Garchomp",
-          "level": 91,
+          "level": 76,
           "moves": [
             "Scale Shot",
             "Earthquake",
@@ -898,7 +898,7 @@
         },
         {
           "species": "Kommo-o",
-          "level": 92,
+          "level": 77,
           "moves": [
             "Close Combat",
             "Dragon Claw",
@@ -910,7 +910,7 @@
         },
         {
           "species": "Dragalge",
-          "level": 92,
+          "level": 77,
           "moves": [
             "Sludge Bomb",
             "Draco Meteor",
@@ -922,7 +922,7 @@
         },
         {
           "species": "Kingdra",
-          "level": 93,
+          "level": 78,
           "moves": [
             "Hydro Pump",
             "Draco Meteor",
@@ -933,7 +933,7 @@
           "ability": "Swift Swim"
         }
       ],
-      "note": "Johto Gym 8 Clair (Lv 93): Mega Gyarados + Adaptability Dragalge -> iconic Kingdra Ace in slot 6"
+      "note": "Johto Gym 8 Clair (Lv 78): Mega Gyarados + Adaptability Dragalge -> iconic Kingdra Ace in slot 6"
     },
     {
       "id": 1244,
@@ -947,7 +947,7 @@
       "pokemon": [
         {
           "species": "Weavile",
-          "level": 92,
+          "level": 79,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -959,7 +959,7 @@
         },
         {
           "species": "Magnezone",
-          "level": 92,
+          "level": 79,
           "moves": [
             "Thunderbolt",
             "Flash Cannon",
@@ -971,7 +971,7 @@
         },
         {
           "species": "Feraligatr",
-          "level": 93,
+          "level": 80,
           "moves": [
             "Dragon Dance",
             "Liquidation",
@@ -982,7 +982,7 @@
           "ability": "Sheer Force"
         }
       ],
-      "note": "Silver Johto 3v3 check (Lv 93)"
+      "note": "Silver Johto 3v3 check (Lv 78)"
     },
     {
       "id": 1260,
@@ -996,7 +996,7 @@
       "pokemon": [
         {
           "species": "Weavile",
-          "level": 94,
+          "level": 88,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -1008,7 +1008,7 @@
         },
         {
           "species": "Talonflame",
-          "level": 94,
+          "level": 88,
           "moves": [
             "Flare Blitz",
             "Brave Bird",
@@ -1020,7 +1020,7 @@
         },
         {
           "species": "Magnezone",
-          "level": 95,
+          "level": 89,
           "moves": [
             "Thunderbolt",
             "Flash Cannon",
@@ -1032,7 +1032,7 @@
         },
         {
           "species": "Mimikyu",
-          "level": 95,
+          "level": 89,
           "moves": [
             "Play Rough",
             "Shadow Claw",
@@ -1043,7 +1043,7 @@
         },
         {
           "species": "Alakazam",
-          "level": 95,
+          "level": 89,
           "moves": [
             "Nasty Plot",
             "Psyshock",
@@ -1055,7 +1055,7 @@
         },
         {
           "species": "Feraligatr",
-          "level": 96,
+          "level": 90,
           "moves": [
             "Dragon Dance",
             "Liquidation",
@@ -1080,7 +1080,7 @@
       "pokemon": [
         {
           "species": "Spiritomb",
-          "level": 94,
+          "level": 88,
           "moves": [
             "Will-O-Wisp",
             "Sucker Punch",
@@ -1092,7 +1092,7 @@
         },
         {
           "species": "Roserade",
-          "level": 94,
+          "level": 88,
           "moves": [
             "Leaf Storm",
             "Sludge Bomb",
@@ -1104,7 +1104,7 @@
         },
         {
           "species": "Gastrodon",
-          "level": 95,
+          "level": 89,
           "moves": [
             "Scald",
             "Earth Power",
@@ -1116,7 +1116,7 @@
         },
         {
           "species": "Lucario",
-          "level": 95,
+          "level": 89,
           "moves": [
             "Close Combat",
             "Meteor Mash",
@@ -1128,7 +1128,7 @@
         },
         {
           "species": "Milotic",
-          "level": 95,
+          "level": 89,
           "moves": [
             "Scald",
             "Moonblast",
@@ -1140,7 +1140,7 @@
         },
         {
           "species": "Garchomp",
-          "level": 96,
+          "level": 90,
           "moves": [
             "Scale Shot",
             "Earthquake",
@@ -1165,7 +1165,7 @@
       "pokemon": [
         {
           "species": "Bronzong",
-          "level": 94,
+          "level": 81,
           "moves": [
             "Stealth Rock",
             "Gyro Ball",
@@ -1177,7 +1177,7 @@
         },
         {
           "species": "Xatu",
-          "level": 94,
+          "level": 81,
           "moves": [
             "Psychic",
             "Air Slash",
@@ -1189,7 +1189,7 @@
         },
         {
           "species": "Farigiraf",
-          "level": 94,
+          "level": 81,
           "moves": [
             "Hyper Voice",
             "Psychic",
@@ -1201,7 +1201,7 @@
         },
         {
           "species": "Espathra",
-          "level": 94,
+          "level": 81,
           "moves": [
             "Psychic",
             "Dazzling Gleam",
@@ -1213,7 +1213,7 @@
         },
         {
           "species": "Latios",
-          "level": 95,
+          "level": 82,
           "moves": [
             "Draco Meteor",
             "Psyshock",
@@ -1225,7 +1225,7 @@
         },
         {
           "species": "Slowbro",
-          "level": 95,
+          "level": 82,
           "moves": [
             "Scald",
             "Psyshock",
@@ -1250,7 +1250,7 @@
       "pokemon": [
         {
           "species": "Glimmora",
-          "level": 95,
+          "level": 83,
           "moves": [
             "Stealth Rock",
             "Power Gem",
@@ -1262,7 +1262,7 @@
         },
         {
           "species": "Scolipede",
-          "level": 95,
+          "level": 83,
           "moves": [
             "Megahorn",
             "Poison Jab",
@@ -1274,7 +1274,7 @@
         },
         {
           "species": "Weezing",
-          "level": 95,
+          "level": 83,
           "moves": [
             "Sludge Bomb",
             "Flamethrower",
@@ -1286,7 +1286,7 @@
         },
         {
           "species": "Pecharunt",
-          "level": 95,
+          "level": 83,
           "moves": [
             "Malignant Chain",
             "Shadow Ball",
@@ -1297,7 +1297,7 @@
         },
         {
           "species": "Beedrill",
-          "level": 96,
+          "level": 84,
           "moves": [
             "U-turn",
             "Poison Jab",
@@ -1309,7 +1309,7 @@
         },
         {
           "species": "Crobat",
-          "level": 96,
+          "level": 84,
           "moves": [
             "Brave Bird",
             "Cross Poison",
@@ -1334,7 +1334,7 @@
       "pokemon": [
         {
           "species": "Hitmontop",
-          "level": 96,
+          "level": 85,
           "moves": [
             "Fake Out",
             "Close Combat",
@@ -1346,7 +1346,7 @@
         },
         {
           "species": "Hitmonlee",
-          "level": 96,
+          "level": 85,
           "moves": [
             "Close Combat",
             "Knock Off",
@@ -1358,7 +1358,7 @@
         },
         {
           "species": "Annihilape",
-          "level": 96,
+          "level": 85,
           "moves": [
             "Rage Fist",
             "Drain Punch",
@@ -1370,7 +1370,7 @@
         },
         {
           "species": "Iron Hands",
-          "level": 96,
+          "level": 85,
           "moves": [
             "Drain Punch",
             "Wild Charge",
@@ -1381,7 +1381,7 @@
         },
         {
           "species": "Buzzwole",
-          "level": 97,
+          "level": 86,
           "moves": [
             "Close Combat",
             "Leech Life",
@@ -1392,7 +1392,7 @@
         },
         {
           "species": "Machamp",
-          "level": 97,
+          "level": 86,
           "moves": [
             "DynamicPunch",
             "Knock Off",
@@ -1417,7 +1417,7 @@
       "pokemon": [
         {
           "species": "Grimmsnarl",
-          "level": 97,
+          "level": 87,
           "moves": [
             "Reflect",
             "Light Screen",
@@ -1429,7 +1429,7 @@
         },
         {
           "species": "Weavile",
-          "level": 97,
+          "level": 87,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -1441,7 +1441,7 @@
         },
         {
           "species": "Honchkrow",
-          "level": 97,
+          "level": 87,
           "moves": [
             "Brave Bird",
             "Sucker Punch",
@@ -1453,7 +1453,7 @@
         },
         {
           "species": "Darkrai",
-          "level": 98,
+          "level": 88,
           "moves": [
             "Dark Pulse",
             "Ice Beam",
@@ -1464,7 +1464,7 @@
         },
         {
           "species": "Houndoom",
-          "level": 98,
+          "level": 88,
           "moves": [
             "Fire Blast",
             "Dark Pulse",
@@ -1476,7 +1476,7 @@
         },
         {
           "species": "Umbreon",
-          "level": 98,
+          "level": 88,
           "moves": [
             "Foul Play",
             "Toxic",
@@ -1501,7 +1501,7 @@
       "pokemon": [
         {
           "species": "Gyarados",
-          "level": 98,
+          "level": 89,
           "moves": [
             "Waterfall",
             "Bounce",
@@ -1513,7 +1513,7 @@
         },
         {
           "species": "Garchomp",
-          "level": 98,
+          "level": 89,
           "moves": [
             "Scale Shot",
             "Earthquake",
@@ -1525,7 +1525,7 @@
         },
         {
           "species": "Baxcalibur",
-          "level": 98,
+          "level": 89,
           "moves": [
             "Glaive Rush",
             "Icicle Crash",
@@ -1537,7 +1537,7 @@
         },
         {
           "species": "Roaring Moon",
-          "level": 98,
+          "level": 89,
           "moves": [
             "Knock Off",
             "Dragon Claw",
@@ -1548,7 +1548,7 @@
         },
         {
           "species": "Salamence",
-          "level": 99,
+          "level": 90,
           "moves": [
             "Double-Edge",
             "Earthquake",
@@ -1560,7 +1560,7 @@
         },
         {
           "species": "Dragonite",
-          "level": 99,
+          "level": 90,
           "moves": [
             "Scale Shot",
             "Ice Spinner",
@@ -1585,7 +1585,7 @@
       "pokemon": [
         {
           "species": "Snorlax",
-          "level": 98,
+          "level": 93,
           "moves": [
             "Body Slam",
             "Earthquake",
@@ -1597,7 +1597,7 @@
         },
         {
           "species": "Venusaur",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Giga Drain",
             "Sludge Bomb",
@@ -1609,7 +1609,7 @@
         },
         {
           "species": "Blastoise",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Shell Smash",
             "Water Pulse",
@@ -1621,7 +1621,7 @@
         },
         {
           "species": "Mewtwo",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Psystrike",
             "Aura Sphere",
@@ -1633,7 +1633,7 @@
         },
         {
           "species": "Pikachu",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Volt Tackle",
             "Fake Out",
@@ -1645,7 +1645,7 @@
         },
         {
           "species": "Charizard",
-          "level": 100,
+          "level": 95,
           "moves": [
             "Weather Ball",
             "Dragon Pulse",
@@ -1670,7 +1670,7 @@
       "pokemon": [
         {
           "species": "Diancie",
-          "level": 98,
+          "level": 93,
           "moves": [
             "Stealth Rock",
             "Power Gem",
@@ -1682,7 +1682,7 @@
         },
         {
           "species": "Tornadus",
-          "level": 98,
+          "level": 93,
           "moves": [
             "Hurricane",
             "Heat Wave",
@@ -1694,7 +1694,7 @@
         },
         {
           "species": "Iron Leaves",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Swords Dance",
             "Leaf Blade",
@@ -1705,7 +1705,7 @@
         },
         {
           "species": "Dragapult",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Draco Meteor",
             "Shadow Ball",
@@ -1716,7 +1716,7 @@
         },
         {
           "species": "Reshiram",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Blue Flare",
             "Draco Meteor",
@@ -1727,7 +1727,7 @@
         },
         {
           "species": "Emboar",
-          "level": 100,
+          "level": 95,
           "moves": [
             "Flare Blitz",
             "Headlong Rush",
@@ -1752,7 +1752,7 @@
       "pokemon": [
         {
           "species": "Genesect",
-          "level": 98,
+          "level": 93,
           "moves": [
             "Bug Buzz",
             "Flamethrower",
@@ -1764,7 +1764,7 @@
         },
         {
           "species": "Thundurus",
-          "level": 98,
+          "level": 93,
           "moves": [
             "Thunderbolt",
             "Focus Blast",
@@ -1776,7 +1776,7 @@
         },
         {
           "species": "Samurott",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Swords Dance",
             "Waterfall",
@@ -1788,7 +1788,7 @@
         },
         {
           "species": "Dragapult",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Will-O-Wisp",
             "Hex",
@@ -1799,7 +1799,7 @@
         },
         {
           "species": "Reshiram",
-          "level": 99,
+          "level": 94,
           "moves": [
             "Calm Mind",
             "Blue Flare",
@@ -1810,7 +1810,7 @@
         },
         {
           "species": "Excadrill",
-          "level": 100,
+          "level": 95,
           "moves": [
             "Swords Dance",
             "Earthquake",

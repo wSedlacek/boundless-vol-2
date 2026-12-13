@@ -1439,10 +1439,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             errors.append(
                 f"[Law 8p Casual Johto Cap] tr_{_tr8p['id']} ({_tr8p.get('name')}) max Lv {max(_lvs8p)} exceeds starter Johto Youngster cap Lv 20!"
             )
-        if max(_lvs8p) >= 75:
+        if max(_lvs8p) >= 62:
             _johto_elite_tr += 1
     if _johto_elite_tr < 180:
-        errors.append(f"[Law 8p Johto Sparring Circuit] Only {_johto_elite_tr} high-level (>=Lv75) Johto trainers (min 180 for endgame training)!")
+        errors.append(f"[Law 8p Johto Sparring Circuit] Only {_johto_elite_tr} high-level (>=Lv62) Johto trainers (min 180 for endgame training)!")
     for _gr8o in grottos_list:
         for _tier8o in _gr8o.get('pokemon_tiers', []):
             for _sl8o in _tier8o:
@@ -1605,8 +1605,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         'Elite Four Shauntal (Unova League)', 'Elite Four Grimsley (Unova League)',
         'Elite Four Marshal (Unova League)', 'Elite Four Caitlin (Unova League)',
         'Champion Iris (Unova League)',
-        'Johto Postgame Gauntlet (Chuck 82 -> Clair 93)',
-        'Johto League & Mt. Silver Red (95 -> 100)',
+        'Johto Postgame Gauntlet (Chuck 66 -> Clair 78)',
+        'Johto League & Mt. Silver Red (82 -> 95)',
     }
     present_ms_names = {str(m.get('name', '')) for m in milestones_list}
     for req_ms in sorted(_REQUIRED_MILESTONES - present_ms_names):
@@ -1740,8 +1740,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         'Elite Four Marshal (Unova League)': (39, 8),
         'Elite Four Caitlin (Unova League)': (41, 8),
         'Champion Iris (Unova League)': (341, 8),
-        'Johto Postgame Gauntlet (Chuck 82 -> Clair 93)': (1213, 9),
-        'Johto League & Mt. Silver Red (95 -> 100)': (834, 9),
+        'Johto Postgame Gauntlet (Chuck 66 -> Clair 78)': (1213, 9),
+        'Johto League & Mt. Silver Red (82 -> 95)': (834, 9),
     }
     seen_ms_names: set[str] = set()
     for ms in milestones_list:

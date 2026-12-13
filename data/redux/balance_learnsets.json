@@ -1796,6 +1796,10 @@
         {
           "level": 54,
           "move": "Thunder"
+        },
+        {
+          "level": 18,
+          "move": "Spark"
         }
       ]
     },
@@ -1813,6 +1817,10 @@
         {
           "level": 58,
           "move": "Thunder"
+        },
+        {
+          "level": 18,
+          "move": "Spark"
         }
       ]
     },
@@ -6064,6 +6072,14 @@
         {
           "level": 1,
           "move": "Alluring Voice"
+        },
+        {
+          "level": 30,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 46,
+          "move": "Moonblast"
         }
       ]
     },
@@ -6073,6 +6089,14 @@
         {
           "level": 1,
           "move": "Alluring Voice"
+        },
+        {
+          "level": 32,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 49,
+          "move": "Moonblast"
         }
       ]
     },
@@ -6090,6 +6114,14 @@
         {
           "level": 48,
           "move": "Psychic"
+        },
+        {
+          "level": 34,
+          "move": "Calm Mind"
+        },
+        {
+          "level": 52,
+          "move": "Moonblast"
         }
       ]
     },
@@ -9354,6 +9386,10 @@
         {
           "level": 44,
           "move": "Close Combat"
+        },
+        {
+          "level": 13,
+          "move": "Force Palm"
         }
       ]
     },
@@ -9379,6 +9415,10 @@
         {
           "level": 58,
           "move": "Steel Beam"
+        },
+        {
+          "level": 13,
+          "move": "Force Palm"
         }
       ]
     },
@@ -9674,6 +9714,10 @@
         {
           "level": 0,
           "move": "Tri Attack"
+        },
+        {
+          "level": 18,
+          "move": "Spark"
         }
       ]
     },
@@ -10043,6 +10087,10 @@
         {
           "level": 45,
           "move": "Cross Poison"
+        },
+        {
+          "level": 30,
+          "move": "Calm Mind"
         }
       ]
     },
