@@ -19859,7 +19859,7 @@
         {
           "species": "Ambipom",
           "level": 36,
-          "ability": "Skill Link",
+          "ability": "Technician",
           "moves": [
             "Double Hit",
             "Gunk Shot",
@@ -31036,17 +31036,6 @@
           ]
         },
         {
-          "species": "Ribombee",
-          "level": 73,
-          "ability": "Tinted Lens",
-          "moves": [
-            "Bug Buzz",
-            "Moonblast",
-            "Energy Ball",
-            "Psychic"
-          ]
-        },
-        {
           "species": "Golisopod",
           "level": 75,
           "ability": "Tough Claws",
@@ -31128,17 +31117,6 @@
           ]
         },
         {
-          "species": "Dudnsparce",
-          "level": 73,
-          "ability": "Simple",
-          "moves": [
-            "Boomburst",
-            "Earthquake",
-            "Outrage",
-            "Facade"
-          ]
-        },
-        {
           "species": "Crobat",
           "level": 75,
           "ability": "Infiltrator",
@@ -31206,17 +31184,6 @@
             "Earthquake",
             "Thrash",
             "Bulldoze"
-          ]
-        },
-        {
-          "species": "Clawitzer",
-          "level": 74,
-          "ability": "Filter",
-          "moves": [
-            "Snipe Shot",
-            "Dragon Pulse",
-            "Sludge Wave",
-            "Aura Sphere"
           ]
         },
         {
@@ -31290,17 +31257,6 @@
           ]
         },
         {
-          "species": "Sandslash",
-          "level": 82,
-          "ability": "Tough Claws",
-          "moves": [
-            "Earthquake",
-            "Iron Head",
-            "Poison Jab",
-            "X-Scissor"
-          ]
-        },
-        {
           "species": "Fearow",
           "level": 84,
           "ability": "Sniper",
@@ -31320,8 +31276,7 @@
             "Thrash",
             "Headlong Rush",
             "Rock Slide"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -31367,8 +31322,7 @@
             "Thrash",
             "Outrage",
             "Close Combat"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -31392,17 +31346,6 @@
             "Close Combat",
             "Iron Tail",
             "Fire Punch"
-          ]
-        },
-        {
-          "species": "Dachsbun",
-          "level": 84,
-          "ability": "Well-Baked Body",
-          "moves": [
-            "Play Rough",
-            "Flare Blitz",
-            "Double-Edge",
-            "Body Press"
           ]
         },
         {
@@ -31461,8 +31404,7 @@
             "Thrash",
             "Outrage",
             "Close Combat"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -31489,17 +31431,6 @@
           ]
         },
         {
-          "species": "Meowstic",
-          "level": 83,
-          "ability": "Competitive",
-          "moves": [
-            "Psychic",
-            "Energy Ball",
-            "Dark Pulse",
-            "Thunderbolt"
-          ]
-        },
-        {
           "species": "Alakazam",
           "level": 84,
           "ability": "Magic Guard",
@@ -31508,8 +31439,7 @@
             "Energy Ball",
             "Aura Sphere",
             "Focus Blast"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -31583,17 +31513,6 @@
           ]
         },
         {
-          "species": "Gallade",
-          "level": 82,
-          "ability": "Justified",
-          "moves": [
-            "Zen Headbutt",
-            "Close Combat",
-            "Earthquake",
-            "Leaf Blade"
-          ]
-        },
-        {
           "species": "Slowking",
           "level": 84,
           "ability": "Regenerator",
@@ -31603,8 +31522,7 @@
             "Power Gem",
             "Flamethrower"
           ],
-          "form": 1,
-          "item": "Assault Vest"
+          "form": 1
         }
       ]
     },
@@ -31650,8 +31568,7 @@
             "Flamethrower",
             "Ice Beam",
             "Thunderbolt"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -31675,17 +31592,6 @@
             "Double Hit",
             "Bullet Seed",
             "Fell Stinger"
-          ]
-        },
-        {
-          "species": "Toxtricity",
-          "level": 83,
-          "ability": "Punk Rock",
-          "moves": [
-            "Wild Charge",
-            "Gunk Shot",
-            "Boomburst",
-            "Poison Jab"
           ]
         },
         {
@@ -31744,8 +31650,7 @@
             "Aerial Ace",
             "Double-Edge",
             "Bullet Seed"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -31772,17 +31677,6 @@
           ]
         },
         {
-          "species": "Gogoat",
-          "level": 83,
-          "ability": "Grassy Surge",
-          "moves": [
-            "Leaf Blade",
-            "Earthquake",
-            "Superpower",
-            "Double-Edge"
-          ]
-        },
-        {
           "species": "Mamoswine",
           "level": 83,
           "ability": "Thick Fat",
@@ -31803,8 +31697,7 @@
             "Superpower",
             "Double-Edge"
           ],
-          "form": 1,
-          "item": "Focus Sash"
+          "form": 1
         }
       ]
     },
@@ -31878,17 +31771,6 @@
           ]
         },
         {
-          "species": "Torkoal",
-          "level": 87,
-          "ability": "Solid Rock",
-          "moves": [
-            "Eruption",
-            "Superpower",
-            "Earthquake",
-            "Flame Charge"
-          ]
-        },
-        {
           "species": "Rhyperior",
           "level": 88,
           "ability": "Solid Rock",
@@ -31897,8 +31779,7 @@
             "Stone Edge",
             "Superpower",
             "Outrage"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -31944,8 +31825,7 @@
             "Hurricane",
             "Thrash",
             "Outrage"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -31969,17 +31849,6 @@
             "Earth Power",
             "Hyper Voice",
             "Ice Beam"
-          ]
-        },
-        {
-          "species": "Drednaw",
-          "level": 87,
-          "ability": "Swift Swim",
-          "moves": [
-            "Liquidation",
-            "Superpower",
-            "Head Smash",
-            "Earthquake"
           ]
         },
         {
@@ -32038,8 +31907,7 @@
             "Thrash",
             "Outrage",
             "Earthquake"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -32148,17 +32016,6 @@
           ]
         },
         {
-          "species": "Bronzong",
-          "level": 91,
-          "ability": "Heatproof",
-          "moves": [
-            "Iron Head",
-            "Future Sight",
-            "Earthquake",
-            "Signal Beam"
-          ]
-        },
-        {
           "species": "Espeon",
           "level": 92,
           "ability": "Magic Bounce",
@@ -32167,8 +32024,7 @@
             "Aura Sphere",
             "Power Gem",
             "Hyper Voice"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -32214,8 +32070,7 @@
             "Flamethrower",
             "Gunk Shot",
             "Energy Ball"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -32239,17 +32094,6 @@
             "Flare Blitz",
             "Double-Edge",
             "Overheat"
-          ]
-        },
-        {
-          "species": "Togekiss",
-          "level": 91,
-          "ability": "Super Luck",
-          "moves": [
-            "Moonblast",
-            "Air Slash",
-            "Future Sight",
-            "Draining Kiss"
           ]
         },
         {
@@ -32308,8 +32152,7 @@
             "Draco Meteor",
             "Focus Blast",
             "Fire Punch"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -32336,17 +32179,6 @@
           ]
         },
         {
-          "species": "Jellicent",
-          "level": 84,
-          "ability": "Cursed Body",
-          "moves": [
-            "Water Spout",
-            "Ominous Wind",
-            "Energy Ball",
-            "Sludge Wave"
-          ]
-        },
-        {
           "species": "Dragalge",
           "level": 86,
           "ability": "Adaptability",
@@ -32355,8 +32187,7 @@
             "Draco Meteor",
             "Thunderbolt",
             "Focus Blast"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -32419,17 +32250,6 @@
           ]
         },
         {
-          "species": "Carracosta",
-          "level": 84,
-          "ability": "Swift Swim",
-          "moves": [
-            "Wave Crash",
-            "Stone Edge",
-            "Superpower",
-            "Rock Slide"
-          ]
-        },
-        {
           "species": "Golisopod",
           "level": 84,
           "ability": "Tough Claws",
@@ -32449,8 +32269,7 @@
             "Flash Cannon",
             "Dragon Pulse",
             "Iron Tail"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -32496,8 +32315,7 @@
             "Outrage",
             "Boomburst",
             "Draco Meteor"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -32523,17 +32341,6 @@
             "Knock Off"
           ],
           "form": 1
-        },
-        {
-          "species": "Kilwattrel",
-          "level": 80,
-          "ability": "Volt Absorb",
-          "moves": [
-            "Thunderbolt",
-            "Air Slash",
-            "Uproar",
-            "ThunderShock"
-          ]
         },
         {
           "species": "Kingler",
@@ -32581,8 +32388,7 @@
             "Focus Blast",
             "ThunderPunch"
           ],
-          "form": 1,
-          "item": "Expert Belt"
+          "form": 1
         }
       ]
     },
@@ -32609,17 +32415,6 @@
           ]
         },
         {
-          "species": "Sudowoodo",
-          "level": 80,
-          "ability": "Rock Head",
-          "moves": [
-            "Head Smash",
-            "Double-Edge",
-            "Wood Hammer",
-            "Stone Edge"
-          ]
-        },
-        {
           "species": "Hitmontop",
           "level": 80,
           "ability": "Intimidate",
@@ -32639,8 +32434,7 @@
             "Air Slash",
             "Future Sight",
             "Draining Kiss"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -32722,8 +32516,7 @@
             "Drain Punch",
             "Double-Edge",
             "Brick Break"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -32769,8 +32562,7 @@
             "Liquidation",
             "Ice Punch",
             "Brick Break"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -32794,17 +32586,6 @@
             "Brave Bird",
             "Double Hit",
             "Faint Attack"
-          ]
-        },
-        {
-          "species": "Talonflame",
-          "level": 80,
-          "ability": "Flame Body",
-          "moves": [
-            "Flare Blitz",
-            "Brave Bird",
-            "Facade",
-            "Secret Power"
           ]
         },
         {
@@ -32844,17 +32625,6 @@
           ]
         },
         {
-          "species": "Xatu",
-          "level": 80,
-          "ability": "Magic Bounce",
-          "moves": [
-            "Future Sight",
-            "Air Slash",
-            "Heat Wave",
-            "Signal Beam"
-          ]
-        },
-        {
           "species": "Staraptor",
           "level": 81,
           "ability": "Reckless",
@@ -32874,8 +32644,7 @@
             "Draco Meteor",
             "Boomburst",
             "Air Slash"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -32910,8 +32679,7 @@
             "Play Rough",
             "Iron Head",
             "Hyper Voice"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -32985,17 +32753,6 @@
           ]
         },
         {
-          "species": "Eelektross",
-          "level": 84,
-          "ability": "Levitate",
-          "moves": [
-            "Wild Charge",
-            "Aqua Tail",
-            "Superpower",
-            "Thrash"
-          ]
-        },
-        {
           "species": "Politoed",
           "level": 86,
           "ability": "Drizzle",
@@ -33004,8 +32761,7 @@
             "Earth Power",
             "Hyper Voice",
             "Ice Beam"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -33032,17 +32788,6 @@
           ]
         },
         {
-          "species": "Golurk",
-          "level": 84,
-          "ability": "Iron Fist",
-          "moves": [
-            "Headlong Rush",
-            "Shadow Punch",
-            "Hammer Arm",
-            "Superpower"
-          ]
-        },
-        {
           "species": "Drednaw",
           "level": 86,
           "ability": "Swift Swim",
@@ -33062,8 +32807,7 @@
             "Stone Edge",
             "Earthquake",
             "Revenge"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -33087,17 +32831,6 @@
             "Moonblast",
             "Sludge Bomb",
             "Uproar"
-          ]
-        },
-        {
-          "species": "Lanturn",
-          "level": 84,
-          "ability": "Water Absorb",
-          "moves": [
-            "Hydro Pump",
-            "Thunderbolt",
-            "Ice Beam",
-            "Signal Beam"
           ]
         },
         {
@@ -33156,8 +32889,7 @@
             "Poison Jab",
             "Bouncy Bubble",
             "Sucker Punch"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -33184,17 +32916,6 @@
           ]
         },
         {
-          "species": "Overqwil",
-          "level": 86,
-          "ability": "Swift Swim",
-          "moves": [
-            "Throat Chop",
-            "Gunk Shot",
-            "Aqua Tail",
-            "Thief"
-          ]
-        },
-        {
           "species": "Swanna",
           "level": 86,
           "ability": "No Guard",
@@ -33203,8 +32924,7 @@
             "Hurricane",
             "Blizzard",
             "Air Cutter"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -33267,17 +32987,6 @@
           ]
         },
         {
-          "species": "Crabmnable",
-          "level": 86,
-          "ability": "Thick Fat",
-          "moves": [
-            "Superpower",
-            "Ice Hammer",
-            "Gigaton Hammer",
-            "Ice Punch"
-          ]
-        },
-        {
           "species": "Palossand",
           "level": 86,
           "ability": "Water Compaction",
@@ -33286,8 +32995,7 @@
             "Earth Power",
             "Energy Ball",
             "Sludge Bomb"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -33314,17 +33022,6 @@
           ]
         },
         {
-          "species": "Walrein",
-          "level": 84,
-          "ability": "Thick Fat",
-          "moves": [
-            "Ice Beam",
-            "Surf",
-            "Iron Head",
-            "Frost Breath"
-          ]
-        },
-        {
           "species": "Electivire",
           "level": 85,
           "ability": "Motor Drive",
@@ -33344,8 +33041,7 @@
             "Draco Meteor",
             "Earth Power",
             "Tri Attack"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -33369,17 +33065,6 @@
             "Megahorn",
             "Poison Jab",
             "Drill Run"
-          ]
-        },
-        {
-          "species": "Primarina",
-          "level": 86,
-          "ability": "Pixilate",
-          "moves": [
-            "Sparkling Aria",
-            "Moonblast",
-            "Hyper Voice",
-            "Uproar"
           ]
         },
         {
@@ -33427,8 +33112,7 @@
             "Moonblast",
             "Dark Pulse",
             "Disarming Voice"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -33455,17 +33139,6 @@
           ]
         },
         {
-          "species": "Eiscue",
-          "level": 86,
-          "ability": "Ice Face",
-          "moves": [
-            "Ice Punch",
-            "Double-Edge",
-            "Head Smash",
-            "Ice Beam"
-          ]
-        },
-        {
           "species": "Cetitan",
           "level": 86,
           "ability": "Thick Fat",
@@ -33474,8 +33147,7 @@
             "Superpower",
             "Double-Edge",
             "Ice Spinner"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -33549,17 +33221,6 @@
           ]
         },
         {
-          "species": "Pyukumuku",
-          "level": 84,
-          "ability": "Innards Out",
-          "moves": [
-            "Facade",
-            "Secret Power",
-            "Taunt",
-            "Toxic"
-          ]
-        },
-        {
           "species": "Lanturn",
           "level": 85,
           "ability": "Volt Absorb",
@@ -33579,8 +33240,7 @@
             "Shadow Ball",
             "Double-Edge",
             "Draco Meteor"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -33626,8 +33286,7 @@
             "Close Combat",
             "Earthquake",
             "Leaf Blade"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -33654,17 +33313,6 @@
           ]
         },
         {
-          "species": "Alakazam",
-          "level": 84,
-          "ability": "Psychic Surge",
-          "moves": [
-            "Future Sight",
-            "Energy Ball",
-            "Aura Sphere",
-            "Focus Blast"
-          ]
-        },
-        {
           "species": "Hawlucha",
           "level": 86,
           "ability": "Unburden",
@@ -33674,7 +33322,7 @@
             "Poison Jab",
             "X-Scissor"
           ],
-          "item": "Life Orb"
+          "item": "White Herb"
         }
       ]
     },
@@ -33709,8 +33357,7 @@
             "Superpower",
             "Iron Tail",
             "ThunderPunch"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -33737,17 +33384,6 @@
           ]
         },
         {
-          "species": "Scrafty",
-          "level": 84,
-          "ability": "Moxie",
-          "moves": [
-            "Foul Play",
-            "Hi Jump Kick",
-            "Outrage",
-            "Crunch"
-          ]
-        },
-        {
           "species": "Heracross",
           "level": 84,
           "ability": "Guts",
@@ -33767,8 +33403,7 @@
             "Close Combat",
             "Earthquake",
             "Sludge Wave"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -33795,17 +33430,6 @@
           ]
         },
         {
-          "species": "Hypno",
-          "level": 84,
-          "ability": "No Guard",
-          "moves": [
-            "Future Sight",
-            "Dark Pulse",
-            "Focus Blast",
-            "Psychic"
-          ]
-        },
-        {
           "species": "Xatu",
           "level": 85,
           "ability": "Magic Bounce",
@@ -33813,17 +33437,6 @@
             "Future Sight",
             "Air Slash",
             "Heat Wave",
-            "Signal Beam"
-          ]
-        },
-        {
-          "species": "Bronzong",
-          "level": 85,
-          "ability": "Levitate",
-          "moves": [
-            "Iron Head",
-            "Future Sight",
-            "Earthquake",
             "Signal Beam"
           ]
         },
@@ -33836,8 +33449,7 @@
             "Moonblast",
             "Hyper Voice",
             "Psychic"
-          ],
-          "item": "Gardevoirite"
+          ]
         }
       ]
     },
@@ -33861,17 +33473,6 @@
             "Volt Tackle",
             "Facade",
             "Secret Power"
-          ]
-        },
-        {
-          "species": "Mr. Mime",
-          "level": 82,
-          "ability": "Filter",
-          "moves": [
-            "Future Sight",
-            "Sparkly Swirl",
-            "Energy Ball",
-            "Thunderbolt"
           ]
         },
         {
@@ -33930,8 +33531,7 @@
             "Brave Bird",
             "Thrash",
             "Double-Edge"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -33958,17 +33558,6 @@
           ]
         },
         {
-          "species": "Alcremie",
-          "level": 84,
-          "ability": "Aroma Veil",
-          "moves": [
-            "Moonblast",
-            "Energy Ball",
-            "Psychic",
-            "Psyshock"
-          ]
-        },
-        {
           "species": "Ampharos",
           "level": 84,
           "ability": "Mold Breaker",
@@ -33977,8 +33566,7 @@
             "Dragon Pulse",
             "Power Gem",
             "Focus Blast"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -34052,17 +33640,6 @@
           ]
         },
         {
-          "species": "Jellicent",
-          "level": 82,
-          "ability": "Cursed Body",
-          "moves": [
-            "Water Spout",
-            "Ominous Wind",
-            "Energy Ball",
-            "Sludge Wave"
-          ]
-        },
-        {
           "species": "Trevenant",
           "level": 84,
           "ability": "Natural Cure",
@@ -34071,8 +33648,7 @@
             "Wood Hammer",
             "Earthquake",
             "Foul Play"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -34107,8 +33683,7 @@
             "Ominous Wind",
             "Thunderbolt",
             "Psychic"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -34132,17 +33707,6 @@
             "Shadow Claw",
             "Poison Jab",
             "Zen Headbutt"
-          ]
-        },
-        {
-          "species": "Gourgeist",
-          "level": 82,
-          "ability": "Prankster",
-          "moves": [
-            "Shadow Ball",
-            "Seed Bomb",
-            "Foul Play",
-            "Giga Drain"
           ]
         },
         {
@@ -34182,17 +33746,6 @@
           ]
         },
         {
-          "species": "Poltegeist",
-          "level": 82,
-          "ability": "Weak Armor",
-          "moves": [
-            "Ominous Wind",
-            "Dark Pulse",
-            "Psychic",
-            "Psyshock"
-          ]
-        },
-        {
           "species": "Runerigus",
           "level": 84,
           "ability": "Wandering Spirit",
@@ -34212,8 +33765,7 @@
             "Poltergeist",
             "Facade",
             "Secret Power"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -34287,17 +33839,6 @@
           ]
         },
         {
-          "species": "Torkoal",
-          "level": 82,
-          "ability": "Solid Rock",
-          "moves": [
-            "Eruption",
-            "Superpower",
-            "Earthquake",
-            "Flame Charge"
-          ]
-        },
-        {
           "species": "Houndoom",
           "level": 84,
           "ability": "Flash Fire",
@@ -34306,8 +33847,7 @@
             "Overheat",
             "Hyper Voice",
             "Sludge Bomb"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -34353,8 +33893,7 @@
             "Flamethrower",
             "Double Hit",
             "Incinerate"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -34376,17 +33915,6 @@
           "moves": [
             "Thunderbolt",
             "Flamethrower",
-            "Uproar",
-            "Signal Beam"
-          ]
-        },
-        {
-          "species": "Minun",
-          "level": 82,
-          "ability": "Prankster",
-          "moves": [
-            "Thunderbolt",
-            "Ice Beam",
             "Uproar",
             "Signal Beam"
           ]
@@ -34458,8 +33986,7 @@
             "Sludge Wave",
             "Sucker Punch",
             "Leech Life"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -34486,17 +34013,6 @@
           ]
         },
         {
-          "species": "Stonjorner",
-          "level": 73,
-          "ability": "Solid Rock",
-          "moves": [
-            "Stone Edge",
-            "Superpower",
-            "Earthquake",
-            "Rock Tomb"
-          ]
-        },
-        {
           "species": "Victreebel",
           "level": 75,
           "ability": "Chlorophyll",
@@ -34505,8 +34021,7 @@
             "Sludge Wave",
             "Sucker Punch",
             "Leech Life"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -34580,17 +34095,6 @@
           ]
         },
         {
-          "species": "Espathra",
-          "level": 73,
-          "ability": "Opportunist",
-          "moves": [
-            "Psychic",
-            "Energy Ball",
-            "Flash Cannon",
-            "Hyper Voice"
-          ]
-        },
-        {
           "species": "Victreebel",
           "level": 75,
           "ability": "Chlorophyll",
@@ -34599,8 +34103,7 @@
             "Sludge Wave",
             "Sucker Punch",
             "Leech Life"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -34646,8 +34149,7 @@
             "Sludge Wave",
             "Sucker Punch",
             "Leech Life"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -34671,17 +34173,6 @@
             "Energy Ball",
             "Dark Pulse",
             "Thunderbolt"
-          ]
-        },
-        {
-          "species": "Noctowl",
-          "level": 73,
-          "ability": "Magic Guard",
-          "moves": [
-            "Psychic",
-            "Air Slash",
-            "Moonblast",
-            "Hyper Voice"
           ]
         },
         {
@@ -34718,17 +34209,6 @@
             "Air Slash",
             "Moonblast",
             "Hyper Voice"
-          ]
-        },
-        {
-          "species": "Oranguru",
-          "level": 73,
-          "ability": "Inner Focus",
-          "moves": [
-            "Hyper Voice",
-            "Future Sight",
-            "Energy Ball",
-            "Round"
           ]
         },
         {
@@ -34778,17 +34258,6 @@
           ]
         },
         {
-          "species": "Vikavolt",
-          "level": 73,
-          "ability": "Levitate",
-          "moves": [
-            "Bug Buzz",
-            "Thunderbolt",
-            "Energy Ball",
-            "Flash Cannon"
-          ]
-        },
-        {
           "species": "Crustle",
           "level": 75,
           "ability": "Sturdy",
@@ -34821,17 +34290,6 @@
             "RevelationDance",
             "Icy Wind",
             "Round"
-          ]
-        },
-        {
-          "species": "Kilwattrel",
-          "level": 73,
-          "ability": "Volt Absorb",
-          "moves": [
-            "Thunderbolt",
-            "Air Slash",
-            "Uproar",
-            "ThunderShock"
           ]
         },
         {
@@ -34962,17 +34420,6 @@
           ]
         },
         {
-          "species": "Seaking",
-          "level": 77,
-          "ability": "Swift Swim",
-          "moves": [
-            "Aqua Tail",
-            "Megahorn",
-            "Poison Jab",
-            "Drill Run"
-          ]
-        },
-        {
           "species": "Dondozo",
           "level": 78,
           "ability": "Unaware",
@@ -35054,17 +34501,6 @@
           ]
         },
         {
-          "species": "Archeops",
-          "level": 76,
-          "ability": "Tough Claws",
-          "moves": [
-            "Head Smash",
-            "Aerial Ace",
-            "Thrash",
-            "Outrage"
-          ]
-        },
-        {
           "species": "Bombirdier",
           "level": 77,
           "ability": "Rocky Payload",
@@ -35130,8 +34566,7 @@
             "Headlong Rush",
             "Superpower",
             "Double-Edge"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -35155,17 +34590,6 @@
             "Earthquake",
             "Double-Edge",
             "Bulldoze"
-          ]
-        },
-        {
-          "species": "Rhyperior",
-          "level": 78,
-          "ability": "Reckless",
-          "moves": [
-            "Earthquake",
-            "Stone Edge",
-            "Superpower",
-            "Double-Edge"
           ]
         },
         {
@@ -35224,8 +34648,7 @@
             "Thrash",
             "Headlong Rush",
             "Close Combat"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -35252,17 +34675,6 @@
           ]
         },
         {
-          "species": "Torkoal",
-          "level": 78,
-          "ability": "Solid Rock",
-          "moves": [
-            "Eruption",
-            "Superpower",
-            "Earthquake",
-            "Flame Charge"
-          ]
-        },
-        {
           "species": "Scovillain",
           "level": 78,
           "ability": "Drought",
@@ -35271,8 +34683,7 @@
             "Overheat",
             "Zen Headbutt",
             "Round"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -35346,17 +34757,6 @@
           ]
         },
         {
-          "species": "Lickilicky",
-          "level": 78,
-          "ability": "Cloud Nine",
-          "moves": [
-            "Thrash",
-            "Iron Head",
-            "Power Whip",
-            "Earthquake"
-          ]
-        },
-        {
           "species": "Mimikyu",
           "level": 78,
           "ability": "Disguise",
@@ -35411,8 +34811,7 @@
             "Superpower",
             "Head Smash",
             "Gunk Shot"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -35436,17 +34835,6 @@
             "Headlong Rush",
             "Double-Edge",
             "Earthquake"
-          ]
-        },
-        {
-          "species": "Machamp",
-          "level": 78,
-          "ability": "Guts",
-          "moves": [
-            "Superpower",
-            "Earthquake",
-            "Poison Jab",
-            "Submission"
           ]
         },
         {
@@ -35532,17 +34920,6 @@
           ]
         },
         {
-          "species": "Porygon-Z",
-          "level": 76,
-          "ability": "Download",
-          "moves": [
-            "Tri Attack",
-            "Thunderbolt",
-            "Dark Pulse",
-            "Ice Beam"
-          ]
-        },
-        {
           "species": "Rotom",
           "level": 78,
           "ability": "Levitate",
@@ -35625,17 +35002,6 @@
           ]
         },
         {
-          "species": "Espeon",
-          "level": 76,
-          "ability": "Psychic Surge",
-          "moves": [
-            "Future Sight",
-            "Aura Sphere",
-            "Power Gem",
-            "Hyper Voice"
-          ]
-        },
-        {
           "species": "Umbreon",
           "level": 76,
           "ability": "Filter",
@@ -35655,8 +35021,7 @@
             "X-Scissor",
             "Sacred Sword",
             "Bullet Seed"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -35702,8 +35067,7 @@
             "Moonblast",
             "Hyper Voice",
             "Uproar"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -35727,17 +35091,6 @@
             "Sucker Punch",
             "Axe Kick",
             "Knock Off"
-          ]
-        },
-        {
-          "species": "Frosmoth",
-          "level": 76,
-          "ability": "Shield Dust",
-          "moves": [
-            "Ice Beam",
-            "Bug Buzz",
-            "Giga Drain",
-            "Powder Snow"
           ]
         },
         {
@@ -35822,17 +35175,6 @@
           ]
         },
         {
-          "species": "Scolipede",
-          "level": 76,
-          "ability": "Merciless",
-          "moves": [
-            "Megahorn",
-            "Poison Jab",
-            "Steel Roller",
-            "Superpower"
-          ]
-        },
-        {
           "species": "Centskorch",
           "level": 78,
           "ability": "Flash Fire",
@@ -35865,17 +35207,6 @@
             "Wild Charge",
             "Double-Edge",
             "Spark"
-          ]
-        },
-        {
-          "species": "Illumise",
-          "level": 76,
-          "ability": "Prankster",
-          "moves": [
-            "Bug Buzz",
-            "Moonblast",
-            "Thunderbolt",
-            "Thunder"
           ]
         },
         {
@@ -36052,17 +35383,6 @@
           ]
         },
         {
-          "species": "Drapion",
-          "level": 76,
-          "ability": "Tough Claws",
-          "moves": [
-            "Poison Jab",
-            "Night Slash",
-            "Earthquake",
-            "Knock Off"
-          ]
-        },
-        {
           "species": "Klefki",
           "level": 76,
           "ability": "Prankster",
@@ -36163,8 +35483,7 @@
             "Brave Bird",
             "Superpower",
             "Drill Peck"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -36199,8 +35518,7 @@
             "Flash Cannon",
             "Tri Attack",
             "Signal Beam"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -36271,8 +35589,7 @@
             "Sludge Wave",
             "Energy Ball",
             "Dark Pulse"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -36299,17 +35616,6 @@
           ]
         },
         {
-          "species": "Whimsicott",
-          "level": 80,
-          "ability": "Infiltrator",
-          "moves": [
-            "Energy Ball",
-            "Moonblast",
-            "Psychic",
-            "Hurricane"
-          ]
-        },
-        {
           "species": "Venusaur",
           "level": 81,
           "ability": "Thick Fat",
@@ -36318,8 +35624,7 @@
             "Sludge Bomb",
             "Earth Power",
             "Double-Edge"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -36393,17 +35698,6 @@
           ]
         },
         {
-          "species": "Hariyama",
-          "level": 80,
-          "ability": "Guts",
-          "moves": [
-            "Superpower",
-            "Headlong Rush",
-            "Poison Jab",
-            "Iron Head"
-          ]
-        },
-        {
           "species": "Copperajah",
           "level": 81,
           "ability": "Sheer Force",
@@ -36412,8 +35706,7 @@
             "Superpower",
             "Outrage",
             "Earthquake"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -36459,8 +35752,7 @@
             "Megahorn",
             "Poison Jab",
             "Drill Run"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -36484,17 +35776,6 @@
             "Air Slash",
             "Ice Beam",
             "Uproar"
-          ]
-        },
-        {
-          "species": "Kingdra",
-          "level": 79,
-          "ability": "Sniper",
-          "moves": [
-            "Hydro Pump",
-            "Outrage",
-            "Flash Cannon",
-            "Ice Beam"
           ]
         },
         {
@@ -36553,8 +35834,7 @@
             "Ice Beam",
             "Iron Head",
             "Razor Shell"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -36581,17 +35861,6 @@
           ]
         },
         {
-          "species": "Maushold",
-          "level": 80,
-          "ability": "Friend Guard",
-          "moves": [
-            "Double Hit",
-            "Seed Bomb",
-            "Play Rough",
-            "Shadow Claw"
-          ]
-        },
-        {
           "species": "Ninetales",
           "level": 81,
           "ability": "Flash Fire",
@@ -36600,8 +35869,7 @@
             "Moonblast",
             "Energy Ball",
             "Incinerate"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -36664,17 +35932,6 @@
           ]
         },
         {
-          "species": "Lokix",
-          "level": 80,
-          "ability": "Tough Claws",
-          "moves": [
-            "FirstImpression",
-            "Sucker Punch",
-            "Axe Kick",
-            "Knock Off"
-          ]
-        },
-        {
           "species": "Raichu",
           "level": 81,
           "ability": "Lightningrod",
@@ -36683,8 +35940,7 @@
             "ExtremeSpeed",
             "Surf",
             "Focus Blast"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -36730,8 +35986,7 @@
             "Brave Bird",
             "X-Scissor",
             "Zen Headbutt"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -36755,17 +36010,6 @@
             "Volt Tackle",
             "Facade",
             "Secret Power"
-          ]
-        },
-        {
-          "species": "Cryogonal",
-          "level": 80,
-          "ability": "Filter",
-          "moves": [
-            "Freezy Frost",
-            "Flash Cannon",
-            "Signal Beam",
-            "AncientPower"
           ]
         },
         {
@@ -36824,8 +36068,7 @@
             "Psychic",
             "Energy Ball",
             "Sludge Bomb"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -36852,17 +36095,6 @@
           ]
         },
         {
-          "species": "Kilwattrel",
-          "level": 80,
-          "ability": "Volt Absorb",
-          "moves": [
-            "Thunderbolt",
-            "Air Slash",
-            "Uproar",
-            "ThunderShock"
-          ]
-        },
-        {
           "species": "Pidgeot",
           "level": 81,
           "ability": "No Guard",
@@ -36871,8 +36103,7 @@
             "Hurricane",
             "Focus Blast",
             "Air Cutter"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -36946,17 +36177,6 @@
           ]
         },
         {
-          "species": "Archaludon",
-          "level": 80,
-          "ability": "Sturdy",
-          "moves": [
-            "Iron Head",
-            "Draco Meteor",
-            "Electro Shot",
-            "Outrage"
-          ]
-        },
-        {
           "species": "Tangrowth",
           "level": 81,
           "ability": "Regenerator",
@@ -36965,8 +36185,7 @@
             "Earthquake",
             "Poison Jab",
             "Sludge Bomb"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -37012,8 +36231,7 @@
             "Jaw Lock",
             "Outrage",
             "Crunch"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -37037,17 +36255,6 @@
             "Play Rough",
             "Wood Hammer",
             "X-Scissor"
-          ]
-        },
-        {
-          "species": "Vileplume",
-          "level": 80,
-          "ability": "Effect Spore",
-          "moves": [
-            "Petal Dance",
-            "Sludge Wave",
-            "Moonblast",
-            "Seed Bomb"
           ]
         },
         {
@@ -37106,8 +36313,7 @@
             "ExtremeSpeed",
             "Surf",
             "Focus Blast"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -37134,17 +36340,6 @@
           ]
         },
         {
-          "species": "Bellossom",
-          "level": 80,
-          "ability": "Dancer",
-          "moves": [
-            "Petal Dance",
-            "Moonblast",
-            "Sludge Bomb",
-            "Uproar"
-          ]
-        },
-        {
           "species": "Electrode",
           "level": 81,
           "ability": "Aftermath",
@@ -37153,8 +36348,7 @@
             "Steel Beam",
             "Tri Attack",
             "Focus Blast"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -37236,8 +36430,7 @@
             "Arm Thrust",
             "Gunk Shot",
             "Foul Play"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -37283,8 +36476,7 @@
             "Crunch",
             "Thunder Fang",
             "Ice Fang"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -37308,17 +36500,6 @@
             "Foul Play",
             "Iron Tail",
             "Play Rough"
-          ]
-        },
-        {
-          "species": "Delcatty",
-          "level": 79,
-          "ability": "Fur Coat",
-          "moves": [
-            "Hyper Voice",
-            "Moonblast",
-            "Wild Charge",
-            "Covet"
           ]
         },
         {
@@ -37366,8 +36547,7 @@
             "Future Sight",
             "Power Gem",
             "Flamethrower"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -37449,8 +36629,7 @@
             "Wild Charge",
             "Zen Headbutt",
             "Iron Tail"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -37496,8 +36675,7 @@
             "Fire Punch",
             "Ice Punch",
             "ThunderPunch"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -37560,17 +36738,6 @@
           ]
         },
         {
-          "species": "Vikavolt",
-          "level": 86,
-          "ability": "Levitate",
-          "moves": [
-            "Bug Buzz",
-            "Thunderbolt",
-            "Energy Ball",
-            "Flash Cannon"
-          ]
-        },
-        {
           "species": "Kingambit",
           "level": 87,
           "ability": "Supreme Overlord",
@@ -37590,8 +36757,7 @@
             "Overheat",
             "Uproar",
             "Signal Beam"
-          ],
-          "item": "Manectite"
+          ]
         }
       ]
     },
@@ -37618,17 +36784,6 @@
           ]
         },
         {
-          "species": "Froslass",
-          "level": 88,
-          "ability": "Cursed Body",
-          "moves": [
-            "Ice Beam",
-            "Ominous Wind",
-            "Thunderbolt",
-            "Psychic"
-          ]
-        },
-        {
           "species": "Glaceon",
           "level": 90,
           "ability": "Slush Rush",
@@ -37637,8 +36792,7 @@
             "Earth Power",
             "Hyper Voice",
             "Signal Beam"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -37709,8 +36863,7 @@
             "Surf",
             "Iron Head",
             "Frost Breath"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -37756,8 +36909,7 @@
             "Ice Beam",
             "Iron Head",
             "Razor Shell"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -37820,17 +36972,6 @@
           ]
         },
         {
-          "species": "Lanturn",
-          "level": 89,
-          "ability": "Water Absorb",
-          "moves": [
-            "Hydro Pump",
-            "Thunderbolt",
-            "Ice Beam",
-            "Signal Beam"
-          ]
-        },
-        {
           "species": "Whiscash",
           "level": 90,
           "ability": "Water Absorb",
@@ -37839,8 +36980,7 @@
             "Earthquake",
             "Thrash",
             "Bulldoze"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -37914,17 +37054,6 @@
           ]
         },
         {
-          "species": "Crobat",
-          "level": 89,
-          "ability": "Merciless",
-          "moves": [
-            "Gunk Shot",
-            "Brave Bird",
-            "X-Scissor",
-            "Zen Headbutt"
-          ]
-        },
-        {
           "species": "Coalossal",
           "level": 90,
           "ability": "Steam Engine",
@@ -37933,8 +37062,7 @@
             "Burn Up",
             "Earthquake",
             "Flame Charge"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -37980,8 +37108,7 @@
             "Muddy Water",
             "Icy Wind",
             "Round"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -38005,17 +37132,6 @@
             "Thunderbolt",
             "Dark Pulse",
             "Ice Beam"
-          ]
-        },
-        {
-          "species": "Rotom",
-          "level": 89,
-          "ability": "Levitate",
-          "moves": [
-            "Thunderbolt",
-            "Ominous Wind",
-            "Dark Pulse",
-            "Uproar"
           ]
         },
         {
@@ -38074,8 +37190,7 @@
             "Seed Bomb",
             "Play Rough",
             "Shadow Claw"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -38102,17 +37217,6 @@
           ]
         },
         {
-          "species": "Ledian",
-          "level": 89,
-          "ability": "Iron Fist",
-          "moves": [
-            "FirstImpression",
-            "Close Combat",
-            "Ice Punch",
-            "ThunderPunch"
-          ]
-        },
-        {
           "species": "Nidoking",
           "level": 90,
           "ability": "Sheer Force",
@@ -38121,8 +37225,7 @@
             "Earthquake",
             "Superpower",
             "Thrash"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -38196,17 +37299,6 @@
           ]
         },
         {
-          "species": "Talonflame",
-          "level": 89,
-          "ability": "Flame Body",
-          "moves": [
-            "Flare Blitz",
-            "Brave Bird",
-            "Facade",
-            "Secret Power"
-          ]
-        },
-        {
           "species": "Lucario",
           "level": 90,
           "ability": "Adaptability",
@@ -38215,8 +37307,7 @@
             "Meteor Mash",
             "Earthquake",
             "Metal Claw"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -38251,8 +37342,7 @@
             "Sludge Wave",
             "Energy Ball",
             "Earth Power"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -38276,17 +37366,6 @@
             "Play Rough",
             "Iron Head",
             "Hyper Voice"
-          ]
-        },
-        {
-          "species": "Milotic",
-          "level": 90,
-          "ability": "Competitive",
-          "moves": [
-            "Bouncy Bubble",
-            "Moonblast",
-            "Dragon Pulse",
-            "Ice Beam"
           ]
         },
         {
@@ -38345,8 +37424,7 @@
             "Foul Play",
             "Outrage",
             "Crunch"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -38373,17 +37451,6 @@
           ]
         },
         {
-          "species": "Krookodile",
-          "level": 90,
-          "ability": "Moxie",
-          "moves": [
-            "Earthquake",
-            "Foul Play",
-            "Superpower",
-            "Double-Edge"
-          ]
-        },
-        {
           "species": "Hippowdon",
           "level": 90,
           "ability": "Sand Stream",
@@ -38392,8 +37459,7 @@
             "Superpower",
             "Double-Edge",
             "Bulldoze"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -38467,17 +37533,6 @@
           ]
         },
         {
-          "species": "Revavroom",
-          "level": 89,
-          "ability": "Speed Boost",
-          "moves": [
-            "Iron Head",
-            "Gunk Shot",
-            "Zen Headbutt",
-            "Facade"
-          ]
-        },
-        {
           "species": "Garbodor",
           "level": 90,
           "ability": "Toxic Debris",
@@ -38486,8 +37541,7 @@
             "Earthquake",
             "Seed Bomb",
             "Body Slam"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -38533,8 +37587,7 @@
             "Flash Cannon",
             "Tri Attack",
             "Signal Beam"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -38605,8 +37658,7 @@
             "Dark Pulse",
             "Energy Ball",
             "Aura Sphere"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -38633,17 +37685,6 @@
           ]
         },
         {
-          "species": "Mandibuzz",
-          "level": 89,
-          "ability": "Regenerator",
-          "moves": [
-            "Foul Play",
-            "Brave Bird",
-            "Bone Rush",
-            "Retaliate"
-          ]
-        },
-        {
           "species": "Gengar",
           "level": 90,
           "ability": "Levitate",
@@ -38652,8 +37693,7 @@
             "Sludge Wave",
             "Energy Ball",
             "Dark Pulse"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -38724,8 +37764,7 @@
             "Overheat",
             "Psychic",
             "Hurricane"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -38760,8 +37799,7 @@
             "Double-Edge",
             "Gunk Shot",
             "Cross Chop"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -38832,8 +37870,7 @@
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -38865,8 +37902,7 @@
             "Hammer Arm",
             "Earthquake",
             "Rock Smash"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -38940,17 +37976,6 @@
           ]
         },
         {
-          "species": "Goodra",
-          "level": 88,
-          "ability": "Regenerator",
-          "moves": [
-            "Draco Meteor",
-            "Hydro Pump",
-            "Sludge Wave",
-            "DragonBreath"
-          ]
-        },
-        {
           "species": "Greninja",
           "level": 90,
           "ability": "Protean",
@@ -38959,8 +37984,7 @@
             "Dark Pulse",
             "Gunk Shot",
             "Sludge Wave"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -39006,8 +38030,7 @@
             "Dual Wingbeat",
             "Thrash",
             "Double-Edge"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -39089,8 +38112,7 @@
             "Megahorn",
             "Poison Jab",
             "Drill Run"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -39117,17 +38139,6 @@
           ]
         },
         {
-          "species": "Vivillon",
-          "level": 91,
-          "ability": "Shield Dust",
-          "moves": [
-            "Bug Buzz",
-            "Air Slash",
-            "Energy Ball",
-            "Psychic"
-          ]
-        },
-        {
           "species": "Rhyperior",
           "level": 92,
           "ability": "Solid Rock",
@@ -39136,8 +38147,7 @@
             "Stone Edge",
             "Superpower",
             "Outrage"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -39219,8 +38229,7 @@
             "Crunch",
             "Wild Charge",
             "Bite"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -39266,8 +38275,7 @@
             "Headlong Rush",
             "Double-Edge",
             "Earthquake"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -39291,17 +38299,6 @@
             "Flash Cannon",
             "Tri Attack",
             "Signal Beam"
-          ]
-        },
-        {
-          "species": "Quagsire",
-          "level": 90,
-          "ability": "Water Absorb",
-          "moves": [
-            "Aqua Tail",
-            "Earthquake",
-            "Iron Tail",
-            "Muddy Water"
           ]
         },
         {
@@ -39349,8 +38346,7 @@
             "Brave Bird",
             "Double-Edge",
             "Brick Break"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -39377,17 +38373,6 @@
           ]
         },
         {
-          "species": "Electivire",
-          "level": 92,
-          "ability": "Motor Drive",
-          "moves": [
-            "Wild Charge",
-            "Close Combat",
-            "Earthquake",
-            "Thunderbolt"
-          ]
-        },
-        {
           "species": "Zebstrika",
           "level": 90,
           "ability": "Motor Drive",
@@ -39396,8 +38381,7 @@
             "Flare Blitz",
             "Thrash",
             "Double-Edge"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -39471,17 +38455,6 @@
           ]
         },
         {
-          "species": "Nidoqueen",
-          "level": 90,
-          "ability": "Rivalry",
-          "moves": [
-            "Sludge Wave",
-            "Earthquake",
-            "Superpower",
-            "Outrage"
-          ]
-        },
-        {
           "species": "Starmie",
           "level": 92,
           "ability": "Natural Cure",
@@ -39490,8 +38463,7 @@
             "Psychic",
             "Meteor Beam",
             "Power Gem"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -39537,8 +38509,7 @@
             "Dragon Pulse",
             "Sludge Wave",
             "Aura Sphere"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -39620,8 +38591,7 @@
             "Flamethrower",
             "Ice Beam",
             "Thunderbolt"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -39648,17 +38618,6 @@
           ]
         },
         {
-          "species": "Kingler",
-          "level": 92,
-          "ability": "Tough Claws",
-          "moves": [
-            "Crabhammer",
-            "Meteor Mash",
-            "Superpower",
-            "Ice Hammer"
-          ]
-        },
-        {
           "species": "Flareon",
           "level": 92,
           "ability": "Flash Fire",
@@ -39667,8 +38626,7 @@
             "Superpower",
             "Iron Tail",
             "Retaliate"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -39742,17 +38700,6 @@
           ]
         },
         {
-          "species": "Ampharos",
-          "level": 90,
-          "ability": "Electric Surge",
-          "moves": [
-            "Thunderbolt",
-            "Dragon Pulse",
-            "Power Gem",
-            "Focus Blast"
-          ]
-        },
-        {
           "species": "Jolteon",
           "level": 92,
           "ability": "Volt Absorb",
@@ -39761,8 +38708,7 @@
             "Aura Sphere",
             "Hyper Voice",
             "Signal Beam"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -39808,8 +38754,7 @@
             "Iron Head",
             "Superpower",
             "FirstImpression"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -39833,17 +38778,6 @@
             "Outrage",
             "Flash Cannon",
             "Ice Beam"
-          ]
-        },
-        {
-          "species": "Aerodactyl",
-          "level": 91,
-          "ability": "Tough Claws",
-          "moves": [
-            "Head Smash",
-            "Brave Bird",
-            "Earthquake",
-            "Rock Tomb"
           ]
         },
         {
@@ -39883,17 +38817,6 @@
           ]
         },
         {
-          "species": "Dragalge",
-          "level": 90,
-          "ability": "Adaptability",
-          "moves": [
-            "Sludge Wave",
-            "Draco Meteor",
-            "Surf",
-            "Thunderbolt"
-          ]
-        },
-        {
           "species": "Goodra",
           "level": 92,
           "ability": "Regenerator",
@@ -39913,8 +38836,7 @@
             "Outrage",
             "Superpower",
             "Thrash"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -39949,8 +38871,7 @@
             "Superpower",
             "X-Scissor",
             "Petal Blizzard"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -40024,17 +38945,6 @@
           ]
         },
         {
-          "species": "Houndoom",
-          "level": 81,
-          "ability": "Solar Power",
-          "moves": [
-            "Dark Pulse",
-            "Overheat",
-            "Hyper Voice",
-            "Sludge Bomb"
-          ]
-        },
-        {
           "species": "Electivire",
           "level": 82,
           "ability": "Iron Fist",
@@ -40054,8 +38964,7 @@
             "Shadow Punch",
             "Outrage",
             "Fire Punch"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -40101,8 +39010,7 @@
             "Play Rough",
             "Superpower",
             "Sucker Punch"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -40165,17 +39073,6 @@
           ]
         },
         {
-          "species": "Overqwil",
-          "level": 91,
-          "ability": "Intimidate",
-          "moves": [
-            "Throat Chop",
-            "Gunk Shot",
-            "Aqua Tail",
-            "Thief"
-          ]
-        },
-        {
           "species": "Salazzle",
           "level": 91,
           "ability": "Merciless",
@@ -40195,8 +39092,7 @@
             "Sludge Wave",
             "Energy Ball",
             "Earth Power"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -40223,17 +39119,6 @@
           ]
         },
         {
-          "species": "Dracozolt",
-          "level": 90,
-          "ability": "Sand Rush",
-          "moves": [
-            "Wild Charge",
-            "Outrage",
-            "Earthquake",
-            "Dragon Pulse"
-          ]
-        },
-        {
           "species": "Hydreigon",
           "level": 92,
           "ability": "Levitate",
@@ -40242,8 +39127,7 @@
             "Draco Meteor",
             "Earth Power",
             "Tri Attack"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -40306,17 +39190,6 @@
           ]
         },
         {
-          "species": "Metagross",
-          "level": 90,
-          "ability": "Light Metal",
-          "moves": [
-            "Meteor Mash",
-            "Zen Headbutt",
-            "Earthquake",
-            "Hammer Arm"
-          ]
-        },
-        {
           "species": "Archaludon",
           "level": 92,
           "ability": "Stamina",
@@ -40325,8 +39198,7 @@
             "Draco Meteor",
             "Electro Shot",
             "Outrage"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -40361,8 +39233,7 @@
             "Ice Fang",
             "Earthquake",
             "Aqua Tail"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -40425,17 +39296,6 @@
           ]
         },
         {
-          "species": "Corvknight",
-          "level": 91,
-          "ability": "Intimidate",
-          "moves": [
-            "Brave Bird",
-            "Iron Head",
-            "Body Press",
-            "Retaliate"
-          ]
-        },
-        {
           "species": "Persian",
           "level": 92,
           "ability": "Technician",
@@ -40444,8 +39304,7 @@
             "Bullet Seed",
             "Gunk Shot",
             "Foul Play"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -40516,8 +39375,7 @@
             "Air Slash",
             "Energy Ball",
             "Psychic"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -40563,8 +39421,7 @@
             "Foul Play",
             "Superpower",
             "Double-Edge"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -40635,8 +39492,7 @@
             "Play Rough",
             "Sacred Sword",
             "X-Scissor"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -40671,8 +39527,7 @@
             "Thrash",
             "Headlong Rush",
             "Close Combat"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -40743,8 +39598,7 @@
             "Moonblast",
             "Energy Ball",
             "Dark Pulse"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -40779,8 +39633,7 @@
             "Psychic",
             "Ice Beam",
             "Signal Beam"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -40804,17 +39657,6 @@
             "Psychic",
             "Shadow Ball",
             "Mystical Fire"
-          ]
-        },
-        {
-          "species": "Grafaiai",
-          "level": 90,
-          "ability": "Prankster",
-          "moves": [
-            "Gunk Shot",
-            "Double-Edge",
-            "Foul Play",
-            "Sludge Bomb"
           ]
         },
         {
@@ -40855,17 +39697,6 @@
           "item": "Focus Sash"
         },
         {
-          "species": "Vikavolt",
-          "level": 90,
-          "ability": "Levitate",
-          "moves": [
-            "Bug Buzz",
-            "Thunderbolt",
-            "Energy Ball",
-            "Flash Cannon"
-          ]
-        },
-        {
           "species": "Kingambit",
           "level": 91,
           "ability": "Supreme Overlord",
@@ -40885,8 +39716,7 @@
             "Overheat",
             "Uproar",
             "Signal Beam"
-          ],
-          "item": "Manectite"
+          ]
         }
       ]
     },
@@ -40913,17 +39743,6 @@
           ]
         },
         {
-          "species": "Skarmory",
-          "level": 90,
-          "ability": "Mirror Armor",
-          "moves": [
-            "Iron Head",
-            "Brave Bird",
-            "X-Scissor",
-            "Night Slash"
-          ]
-        },
-        {
           "species": "Seviper",
           "level": 92,
           "ability": "Strong Jaw",
@@ -40932,8 +39751,7 @@
             "Crunch",
             "Earthquake",
             "Knock Off"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -41015,8 +39833,7 @@
             "Overheat",
             "Zen Headbutt",
             "Round"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -41062,8 +39879,7 @@
             "RevelationDance",
             "Icy Wind",
             "Round"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -41134,8 +39950,7 @@
             "Sludge Wave",
             "Energy Ball",
             "Earth Power"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -41162,17 +39977,6 @@
           ]
         },
         {
-          "species": "Grimmsnarl",
-          "level": 92,
-          "ability": "Intimidate",
-          "moves": [
-            "Foul Play",
-            "Play Rough",
-            "Superpower",
-            "Sucker Punch"
-          ]
-        },
-        {
           "species": "Cinccino",
           "level": 92,
           "ability": "Skill Link",
@@ -41181,8 +39985,7 @@
             "Bullet Seed",
             "Rock Blast",
             "Retaliate"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -41245,17 +40048,6 @@
           ]
         },
         {
-          "species": "Heatmor",
-          "level": 90,
-          "ability": "Well-Baked Body",
-          "moves": [
-            "Flare Blitz",
-            "Superpower",
-            "ThunderPunch",
-            "Night Slash"
-          ]
-        },
-        {
           "species": "Bewear",
           "level": 92,
           "ability": "Fluffy",
@@ -41264,8 +40056,7 @@
             "Superpower",
             "Earthquake",
             "Stomp"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -41292,17 +40083,6 @@
           ]
         },
         {
-          "species": "Honchkrow",
-          "level": 93,
-          "ability": "Moxie",
-          "moves": [
-            "Foul Play",
-            "Brave Bird",
-            "Superpower",
-            "Drill Peck"
-          ]
-        },
-        {
           "species": "Aegislash",
           "level": 94,
           "ability": "Stance Change",
@@ -41314,17 +40094,6 @@
           ]
         },
         {
-          "species": "Pyroar",
-          "level": 94,
-          "ability": "Rivalry",
-          "moves": [
-            "Overheat",
-            "Hyper Voice",
-            "Dark Pulse",
-            "Ember"
-          ]
-        },
-        {
           "species": "Gyarados",
           "level": 95,
           "ability": "Intimidate",
@@ -41333,8 +40102,7 @@
             "Hurricane",
             "Thrash",
             "Outrage"
-          ],
-          "item": "Gyaradosite"
+          ]
         }
       ]
     },
@@ -41386,17 +40154,6 @@
           ]
         },
         {
-          "species": "Coalossal",
-          "level": 82,
-          "ability": "Flash Fire",
-          "moves": [
-            "Flash Cannon",
-            "Burn Up",
-            "Earthquake",
-            "Flame Charge"
-          ]
-        },
-        {
           "species": "Annihilape",
           "level": 83,
           "ability": "Defiant",
@@ -41405,8 +40162,7 @@
             "Shadow Claw",
             "Outrage",
             "Shadow Punch"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -41452,8 +40208,7 @@
             "Thrash",
             "Megahorn",
             "Wild Charge"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -41527,17 +40282,6 @@
           ]
         },
         {
-          "species": "Mismagius",
-          "level": 92,
-          "ability": "Misty Surge",
-          "moves": [
-            "Ominous Wind",
-            "Moonblast",
-            "Energy Ball",
-            "Dark Pulse"
-          ]
-        },
-        {
           "species": "Rhyperior",
           "level": 92,
           "ability": "Solid Rock",
@@ -41546,8 +40290,7 @@
             "Stone Edge",
             "Superpower",
             "Outrage"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -41593,8 +40336,7 @@
             "Earthquake",
             "Poison Jab",
             "Submission"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -41618,17 +40360,6 @@
             "Night Slash",
             "Thrash",
             "Double-Edge"
-          ]
-        },
-        {
-          "species": "Seviper",
-          "level": 90,
-          "ability": "Merciless",
-          "moves": [
-            "Gunk Shot",
-            "Dark Pulse",
-            "Earthquake",
-            "Knock Off"
           ]
         },
         {
@@ -41687,8 +40418,7 @@
             "Draco Meteor",
             "Earth Power",
             "Tri Attack"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -41715,17 +40445,6 @@
           ]
         },
         {
-          "species": "Gliscor",
-          "level": 92,
-          "ability": "Tough Claws",
-          "moves": [
-            "Earthquake",
-            "Aerial Ace",
-            "Double-Edge",
-            "Bulldoze"
-          ]
-        },
-        {
           "species": "Zoroark",
           "level": 92,
           "ability": "Illusion",
@@ -41734,8 +40453,7 @@
             "Hyper Voice",
             "Flamethrower",
             "Sludge Bomb"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -41817,8 +40535,7 @@
             "Foul Play",
             "Superpower",
             "Needle Arm"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -41864,8 +40581,7 @@
             "Earthquake",
             "Seed Bomb",
             "Body Slam"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -41892,17 +40608,6 @@
           ]
         },
         {
-          "species": "Nidoqueen",
-          "level": 88,
-          "ability": "Rivalry",
-          "moves": [
-            "Sludge Wave",
-            "Earthquake",
-            "Superpower",
-            "Outrage"
-          ]
-        },
-        {
           "species": "Kangaskhan",
           "level": 89,
           "ability": "Scrappy",
@@ -41911,8 +40616,7 @@
             "Outrage",
             "Earthquake",
             "Hammer Arm"
-          ],
-          "item": "Focus Sash"
+          ]
         }
       ]
     },
@@ -41975,17 +40679,6 @@
           ]
         },
         {
-          "species": "Seaking",
-          "level": 87,
-          "ability": "Swift Swim",
-          "moves": [
-            "Aqua Tail",
-            "Megahorn",
-            "Poison Jab",
-            "Drill Run"
-          ]
-        },
-        {
           "species": "Floatzel",
           "level": 88,
           "ability": "Swift Swim",
@@ -41994,8 +40687,7 @@
             "Double Hit",
             "Iron Tail",
             "Ice Punch"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -42022,17 +40714,6 @@
           ]
         },
         {
-          "species": "Machamp",
-          "level": 88,
-          "ability": "No Guard",
-          "moves": [
-            "Superpower",
-            "Stone Edge",
-            "Earthquake",
-            "Revenge"
-          ]
-        },
-        {
           "species": "Gallade",
           "level": 89,
           "ability": "Justified",
@@ -42052,8 +40733,7 @@
             "Shadow Claw",
             "Outrage",
             "Shadow Punch"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -42080,17 +40760,6 @@
           ]
         },
         {
-          "species": "Kingambit",
-          "level": 94,
-          "ability": "Supreme Overlord",
-          "moves": [
-            "Foul Play",
-            "Iron Head",
-            "Poison Jab",
-            "X-Scissor"
-          ]
-        },
-        {
           "species": "Ceruledge",
           "level": 94,
           "ability": "Flash Fire",
@@ -42102,17 +40771,6 @@
           ]
         },
         {
-          "species": "Aegislash",
-          "level": 94,
-          "ability": "Stance Change",
-          "moves": [
-            "Flash Cannon",
-            "Poltergeist",
-            "Close Combat",
-            "Shadow Ball"
-          ]
-        },
-        {
           "species": "Golurk",
           "level": 95,
           "ability": "No Guard",
@@ -42121,8 +40779,7 @@
             "Poltergeist",
             "Superpower",
             "Shadow Punch"
-          ],
-          "item": "Expert Belt"
+          ]
         }
       ]
     },
@@ -42204,8 +40861,7 @@
             "Play Rough",
             "Iron Head",
             "Hyper Voice"
-          ],
-          "item": "Assault Vest"
+          ]
         }
       ]
     },
@@ -42232,17 +40888,6 @@
           ]
         },
         {
-          "species": "Cloyster",
-          "level": 81,
-          "ability": "Skill Link",
-          "moves": [
-            "Hydro Pump",
-            "Icicle Spear",
-            "Iron Head",
-            "Razor Shell"
-          ]
-        },
-        {
           "species": "Altaria",
           "level": 82,
           "ability": "Fluffy",
@@ -42262,8 +40907,7 @@
             "Facade",
             "Wake-Up Slap",
             "Knock Off"
-          ],
-          "item": "Heavy-Duty Boots"
+          ]
         }
       ]
     },
@@ -42287,17 +40931,6 @@
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
-          ]
-        },
-        {
-          "species": "Magmortar",
-          "level": 81,
-          "ability": "Flame Body",
-          "moves": [
-            "Overheat",
-            "Steam Eruption",
-            "Dragon Pulse",
-            "Energy Ball"
           ]
         },
         {
@@ -42367,8 +41000,7 @@
             "Aura Sphere",
             "Power Gem",
             "Hyper Voice"
-          ],
-          "item": "TwistedSpoon"
+          ]
         }
       ]
     },
@@ -42396,17 +41028,6 @@
           "form": 1
         },
         {
-          "species": "Toxtricity",
-          "level": 94,
-          "ability": "Punk Rock",
-          "moves": [
-            "Wild Charge",
-            "Gunk Shot",
-            "Boomburst",
-            "Poison Jab"
-          ]
-        },
-        {
           "species": "Jolteon",
           "level": 96,
           "ability": "Volt Absorb",
@@ -42415,8 +41036,7 @@
             "Aura Sphere",
             "Hyper Voice",
             "Signal Beam"
-          ],
-          "item": "Magnet"
+          ]
         }
       ]
     },
@@ -42490,17 +41110,6 @@
           ]
         },
         {
-          "species": "Delphox",
-          "level": 93,
-          "ability": "Psychic Surge",
-          "moves": [
-            "Overheat",
-            "Future Sight",
-            "Hyper Voice",
-            "Focus Blast"
-          ]
-        },
-        {
           "species": "Flareon",
           "level": 95,
           "ability": "Flash Fire",
@@ -42509,8 +41118,7 @@
             "Superpower",
             "Iron Tail",
             "Retaliate"
-          ],
-          "item": "Choice Band"
+          ]
         }
       ]
     },
@@ -42556,8 +41164,7 @@
             "Hyper Voice",
             "Psychic",
             "Iron Tail"
-          ],
-          "item": "Leftovers"
+          ]
         }
       ]
     }

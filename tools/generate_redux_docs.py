@@ -40,16 +40,18 @@ def fmt_type(t1: int, t2: int) -> str:
     return TYPES[t1] if t1 == t2 else f'{TYPES[t1]}/{TYPES[t2]}'
 
 
-def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def generate_all(out_dir: Path = OUT_DIR) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
     rom = ndspy.rom.NintendoDSRom.fromFile(str(ROOT / BASE_ENHANCED_ROM))
     lut = BB2Lookup(rom)
 
     n016_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
     n016_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
     n018_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
+    n019_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
     n021_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n021_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
+    n024_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
     n127_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
 
     moves_cfg = load_json('balance_moves.json')
@@ -106,6 +108,28 @@ def main() -> None:
     retype_rows.sort(key=lambda x: x[0])
     nerf_rows.sort(key=lambda x: (x[5], x[0]))
 
+    # Compute exact live FE non-legendary BST distribution directly from compiled personal data
+    fe_base_bsts, fe_redux_bsts = [], []
+    for sid in range(1, min(len(lut.species_names), len(n016_redux.files))):
+        if 650 <= sid <= 699 or not lut.species_names[sid] or lut.species_names[sid].startswith('-'):
+            continue
+        ef = n019_base.files[sid] if sid < len(n019_base.files) else b''
+        has_evo = any(struct.unpack_from('<HHH', ef, o)[0] != 0 and struct.unpack_from('<HHH', ef, o)[2] != 0 for o in range(0, len(ef) - 5, 6))
+        if has_evo:
+            continue
+        pb = read_personal(bytes(n016_base.files[sid]))
+        pr = read_personal(bytes(n016_redux.files[sid]))
+        if pb['bst'] >= 570:
+            continue
+        fe_base_bsts.append(pb['bst'])
+        fe_redux_bsts.append(pr['bst'])
+    fe_base_bsts.sort()
+    fe_redux_bsts.sort()
+    fe_avg = sum(fe_redux_bsts) / len(fe_redux_bsts) if fe_redux_bsts else 0.0
+    fe_med = fe_redux_bsts[len(fe_redux_bsts) // 2] if fe_redux_bsts else 0
+    fe_p10_b = fe_base_bsts[len(fe_base_bsts) // 10] if fe_base_bsts else 0
+    fe_p10_r = fe_redux_bsts[len(fe_redux_bsts) // 10] if fe_redux_bsts else 0
+
     pk_lines = [
         '# Boundless Black 2 Redux — Pokémon, Retype & Evolution Changes',
         '',
@@ -113,7 +137,7 @@ def main() -> None:
         '',
         '## Highlights',
         '- **Zero Dud Slot 1/2 Abilities From Lv 5:** Every playable non-legendary Pokémon, all **27 starter lines**, **389 non-starter pre-evolutions**, **all 24 regional pre-evolutions**, and **102 regional/alternate/mid-battle forms** roll meaningful, build-defining abilities in Slots 1 & 2.',
-        '- **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries average **`516.3` BST** (`520` median; bottom 10th percentile lifted from `425 → 485`) while preserving pseudo-legendary and Legendary prestige.',
+        f'- **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries (`n={len(fe_redux_bsts)}`) average **`{fe_avg:.1f}` BST** (`{fe_med}` median; bottom 10th percentile lifted from `{fe_p10_b} → {fe_p10_r}`) while preserving pseudo-legendary and Legendary prestige.',
         '- **100% 3-Pillar Audited Retypes:** Every retype combines authentic lore/biology, competitive/defensive value, and native level-up STAB moves in `a/0/1/8` (`0` fake-STAB retypes).',
         '',
         f'## 1. Audited Retypes ({len(retype_rows)} Base Species)',
@@ -156,7 +180,7 @@ def main() -> None:
         d_disp = f'{rbst} ({dbst:+d})' if dbst != 0 else f'{rbst}'
         pk_lines.append(f'| {sid} | {nm} | {t_disp} | {d_disp} | `{st}` | {ab_str} |')
 
-    (OUT_DIR / 'POKEMON_CHANGES.md').write_text('\n'.join(pk_lines) + '\n', encoding='utf-8')
+    (out_dir / 'POKEMON_CHANGES.md').write_text('\n'.join(pk_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 2. MOVE_AND_LEARNSET_CHANGES.md
@@ -249,7 +273,7 @@ def main() -> None:
         flbl = f" (F{fm})" if fm else ''
         mv_lines.append(f"| **{te['species']}{flbl}** | {', '.join(te['add_tms'])} |")
 
-    (OUT_DIR / 'MOVE_AND_LEARNSET_CHANGES.md').write_text('\n'.join(mv_lines) + '\n', encoding='utf-8')
+    (out_dir / 'MOVE_AND_LEARNSET_CHANGES.md').write_text('\n'.join(mv_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 3. WILD_ENCOUNTERS.md
@@ -319,7 +343,7 @@ def main() -> None:
             enc_lines.extend(s0_lines)
         enc_lines.append('')
 
-    (OUT_DIR / 'WILD_ENCOUNTERS.md').write_text('\n'.join(enc_lines) + '\n', encoding='utf-8')
+    (out_dir / 'WILD_ENCOUNTERS.md').write_text('\n'.join(enc_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 4. ITEMS_AND_MARTS.md
@@ -344,9 +368,43 @@ def main() -> None:
             inv = '+ ' + ', '.join(m.get('add_items', []))
         im_lines.append(f"| {m['mart_id']} | **{m.get('name', m.get('location', '?'))}** | {mode} | {inv} |")
 
+    # Build Recovery & Evolution Item Availability summary directly from economy_items.json (scarce early rewards) + economy_marts.json (late/postgame unlimited)
+    featured_items = [
+        'Heart Scale', 'Ability Capsule',
+        'Metal Coat', 'Fire Stone', 'Sun Stone', 'Thunderstone', 'Leaf Stone', 'Water Stone',
+        'Moon Stone', 'Linking Cord', 'Shiny Stone', 'Dusk Stone', 'Razor Claw', 'Dawn Stone', 'Ice Stone',
+        'Red Shard', 'Blue Shard', 'Yellow Shard', 'Green Shard',
+    ]
     im_lines += [
         '',
-        f'## 2. Overworld, Hidden & Johto Item Upgrades ({len(items_cfg["items"])})',
+        '## 2. Recovery, Ability & Evolution Item Availability (Scarce Early Rewards → Unlimited Split 8+ Mart)',
+        '',
+        '| Item | Earliest Earned Ground/Hidden Reward | Unlimited Mart Stock | Mart Price |',
+        '|---|---|---|---|',
+    ]
+    for it_nm in featured_items:
+        iid = lut.item_id(it_nm)
+        price = struct.unpack_from('<H', n024_base.files[iid], 0)[0] * 10 if iid < len(n024_base.files) else 0
+        best_g = None
+        for git in items_cfg['items']:
+            if lut.item_id(git['new_item']) == iid and git.get('split') is not None:
+                gspl = int(git['split'])
+                if best_g is None or gspl < best_g[0]:
+                    best_g = (gspl, git.get('zone') or git.get('location') or '?')
+        best_m = None
+        for m in marts_cfg['marts']:
+            stock = m.get('replace_items', []) + m.get('add_items', [])
+            if any(lut.item_id(x) == iid for x in stock):
+                spl = int(m.get('split', 99))
+                if best_m is None or spl < best_m[0]:
+                    best_m = (spl, m['mart_id'], m.get('name', m.get('location', '?')))
+        g_str = f"Split {best_g[0]} — {best_g[1]} (Free)" if best_g else '—'
+        m_str = f"Mart {best_m[1]} (Split {best_m[0]})" if best_m else 'Mart 86 (Postgame)'
+        im_lines.append(f"| **{it_nm}** | {g_str} | {m_str} | ₽{price:,} |")
+
+    im_lines += [
+        '',
+        f'## 3. Overworld, Hidden & Johto Item Upgrades ({len(items_cfg["items"])})',
         '',
         '| Kind | Location / Script | Replaced Item | New Redux Reward |',
         '|---|---|---|---|',
@@ -357,24 +415,33 @@ def main() -> None:
         loc_lbl = it.get('zone') or it.get('location') or it.get('note') or f"script_{it['script_file']}"
         im_lines.append(f"| `{it['kind']}` | {loc_lbl} | ~~{it['expected_old']}~~ | {rew} |")
 
-    (OUT_DIR / 'ITEMS_AND_MARTS.md').write_text('\n'.join(im_lines) + '\n', encoding='utf-8')
+    (out_dir / 'ITEMS_AND_MARTS.md').write_text('\n'.join(im_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 5. MILESTONES_AND_BOSSES.md
     # =========================================================================
     curr_cfg = load_json('curriculum.json')
+    route_tr = routes_cfg['trainers']
+    r_all_avg = sum(len(t['pokemon']) for t in route_tr) / len(route_tr)
+    r_all_pct = 100.0 * sum(1 for t in route_tr for m in t['pokemon'] if m.get('item')) / sum(len(t['pokemon']) for t in route_tr)
+    u_rt = [t for t in route_tr if t.get('region') == 'Unova']
+    j_rt = [t for t in route_tr if t.get('region') == 'Johto']
+    r_u_avg = sum(len(t['pokemon']) for t in u_rt) / len(u_rt)
+    r_u_pct = 100.0 * sum(1 for t in u_rt for m in t['pokemon'] if m.get('item')) / sum(len(t['pokemon']) for t in u_rt)
+    r_j_avg = sum(len(t['pokemon']) for t in j_rt) / len(j_rt)
+    r_j_pct = 100.0 * sum(1 for t in j_rt for m in t['pokemon'] if m.get('item')) / sum(len(t['pokemon']) for t in j_rt)
     mb_lines = [
         '# Boundless Black 2 Redux — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings',
         '',
-        f'> Auto-generated from `trainers_unova.json` ({len(unova_cfg["trainers"])}), `trainers_johto.json` ({len(johto_cfg["trainers"])}), `trainers_routes.json` ({len(routes_cfg["trainers"])} route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` ({len(curr_cfg["milestones"])} granular Law 2 counterplay milestones), and `dialogue_hints.json` ({len(dlg_cfg["hints"])} Law 2 Gym Guide briefings).',
+        f'> Auto-generated from `trainers_unova.json` ({len(unova_cfg["trainers"])}), `trainers_johto.json` ({len(johto_cfg["trainers"])}), `trainers_routes.json` ({len(routes_cfg["trainers"])} route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` ({len(curr_cfg["milestones"])} granular Law 2 counterplay milestones), and `dialogue_hints.json` ({len(dlg_cfg["hints"])} Law 2 Gym Guide & League briefings).',
         '',
         '## 1. Difficulty Mode Scaling (Easy / Normal / Challenge)',
         '',
         '- **Easy Mode:** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, B2W2 dynamic `-1..-5` enemy level scaling, and Normal boss rosters (`0` EVs, selective held items).',
-        '- **Normal Mode:** **Edge EXP Level Caps ON**, Shift/Set choice, brisk Law 11 route pacing (`2.63` avg mons, `14.5%` items, `0` 6-mon route teams), and focused Normal boss progression (`3→4→4→5→5→5→5→6` Gyms, `5`-mon E4 R1, `0` EVs, selective tactical items).',
-        '- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), B2W2 `+1..+5` route scaling + heightened AI flags, and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and **55/55 synced Nature/IV/EV overrides (`a/0/9/2[1272..1326]`)**.',
+        f'- **Normal Mode:** **Edge EXP Level Caps ON**, Shift/Set choice, brisk Law 11 route pacing (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` 6-mon route teams), and focused Normal boss progression (`3→4→4→5→5→5→5→6` Gyms, `5`-mon E4 R1, `0` EVs across all 18 Normal counterparts incl. Normal Iris R1 `22` / R2 `25` IVs, selective tactical items).',
+        '- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), B2W2 `+1..+5` route scaling (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + Cascade White AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated **31 IVs + 510 EVs** across all 18/18 Challenge bosses (**55/55 synced Nature/IV/EV overrides in `a/0/9/2[1272..1326]`**).',
         '',
-        '## 2. Law 2 Gym Guide Tactical Briefings (`a/0/0/3`)',
+        '## 2. Law 2 Gym Guide & League Tactical Briefings (`a/0/0/3`)',
         '',
     ]
     for h in dlg_cfg['hints']:
@@ -417,7 +484,7 @@ def main() -> None:
 
     render_boss_section('4. Unova Milestone & Key Trainers', unova_cfg['trainers'])
     render_boss_section('5. Johto Gyms, Elite Four, Champion & Legends', johto_cfg['trainers'])
-    (OUT_DIR / 'MILESTONES_AND_BOSSES.md').write_text('\n'.join(mb_lines) + '\n', encoding='utf-8')
+    (out_dir / 'MILESTONES_AND_BOSSES.md').write_text('\n'.join(mb_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 6. docs/redux/README.md (Player Hub)
@@ -429,23 +496,28 @@ def main() -> None:
 **Layer 2a (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced**. To combine **Redux + Nuzlocke**, either apply `output/boundless-black2-redux-with-nuzlocke.xdelta` directly onto Layer 1 Base, or apply `output/boundless-black2-nuzlocke.xdelta` followed by `output/boundless-black2-redux-on-nuzlocke.xdelta`.
 
 ## At a Glance
-- **{len(sp_cfg['species'])} Rebalanced Pokémon & Forms** (all playable FE mons, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 37 catchable Legendaries, **{len(retype_rows)}** 3-pillar audited retypes, **{len(nerf_rows)}** surgical Gen 8–9 outlier trims, and **{len(sp_cfg['evolutions'])}** smoothed late evolutions).
-- **{len(moves_cfg['moves'])} Rebalanced Moves, {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets, {len(ls_cfg.get('tm_additions', []))} TM01–TM95 Additions ({tm_grants_cnt} grants) & {len(ls_cfg.get('ext_tm_additions', []))} TML1 TM96–TM125 Additions ({ext_tm_grants_cnt} grants)** (Cascade White 2-scale STAB polish, official **Pokémon Champions 2026** buffs & nerfs, `5–10 PP` tactical setup/stall discipline, systematic morphological anatomy checks, 100% canonical signature moves, zero protected/priority moves cap-trimmed).
-- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables) & Pokédex Habitat/Area Sync:** `<=15` curated species/season, authentic 4-season ecology restored across all 29 seasonal tables, **100% distinct rippling Surf (`76/76`) & Rod (`76/76`) species rosters**, strictly monotonic Spring wild BST curve across Splits `0..9`, `0` identical multi-floor dungeons, **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms), **`>=5%` minimum encounter rate floor**, and **100% synced in-game Pokédex Habitat List (`a/2/9/6`, 58/58 areas, <=30 species/area) & Area Detail Map (`a/1/7/6`, 1,247 entries)**.
-- **100% ROM-Wide Trainer Overhaul (`1,138 / 1,138` active trainers):** `134` hand-crafted Unova & Johto milestones (`18/18` sharply differentiated Normal vs Challenge pairs + **55/55 synced boss Nature/IV/EV overrides** in `a/0/9/2[1272..1326]`) + `1,004` brisk Law 11 route trainers (`2.63` avg mons, `14.5%` items, `0` six-mon route teams, `0` AI anti-synergies), **17 granular Law 2 counterplay milestones**, and **16 in-game Law 2 Gym Guide briefings** (`a/0/0/3`).
-- **Complete Grind-Free Item & Mart Economy:** `{len(marts_cfg['marts'])}` curated PokéMarts (including `₽100 Heart Scale`, `₽10,000 Ability Capsule`, and `₽200` Red/Blue/Yellow/Green Shards in badge marts) + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
+- **{len(sp_cfg['species'])} Rebalanced Pokémon & Forms** (all playable FE mons averaging `{fe_avg:.1f}` BST / `{fe_med}` median, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 41 catchable Legendaries, **{len(retype_rows)}** 3-pillar audited retypes, **{len(nerf_rows)}** surgical outlier trims, and **{len(sp_cfg['evolutions'])}** smoothed late evolutions).
+- **{len(moves_cfg['moves'])} Rebalanced Moves, {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets, {len(ls_cfg.get('tm_additions', []))} TM01–TM95 Additions ({tm_grants_cnt} grants) & {len(ls_cfg.get('ext_tm_additions', []))} TML1 TM96–TM125 Additions ({ext_tm_grants_cnt} grants)** (Cascade White 2-scale STAB polish, official **Pokémon Champions 2026** buffs & nerfs, `5–10 PP` tactical setup/stall discipline, systematic morphological anatomy & branch-identity checks, 100% canonical signature moves, zero protected/priority moves cap-trimmed).
+- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables), Zero-Grind Hidden Grottos (`20/20`) & Pokédex Habitat/Area Sync:** `<=15` curated species/season, authentic 4-season ecology restored across all 29 seasonal tables, **100% distinct phenomenon/special pools across all seasons (`76/76` Rippling Surf, `76/76` Rippling Rod, `48/48` Dark Grass, `124/124` Shimmering Grass / Dust Clouds)**, strictly monotonic Spring wild BST curves (both land-only and all-accessible) across Splits `0..9`, `0` identical multi-floor dungeons, **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms, **all `27/27` Starters wild-obtainable** with zero Grotto grind), **20/20 Hidden Grottos (`a/2/7/3`)** upgraded into HA & treasure jackpots, **`>=5%` minimum encounter rate floor**, and **100% synced in-game Pokédex Habitat List (`a/2/9/6`, 58/58 areas, <=30 species/area) & Area Detail Map (`a/1/7/6`, 1,247 entries)**.
+- **100% ROM-Wide Trainer Overhaul (`1,138 / 1,138` active trainers):** `134` hand-crafted Unova & Johto milestones (`18/18` sharply differentiated Normal vs Challenge pairs with 18/18 escalated effective IVs & EVs, **17/17 canonical Mega-Boss → Mega-Stone reward loops synced** incl. Normal & Challenge Burgh Mega Scizor, true Olivine-first Johto progression with open non-linear Act II branches, + **55/55 synced boss Nature/IV/EV overrides** in `a/0/9/2[1272..1326]`) + `1,004` brisk Law 11 route trainers (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` six-mon route teams, `0` AI anti-synergies), **{len(curr_cfg['milestones'])} granular Law 2 counterplay milestones**, and **{len(dlg_cfg['hints'])} in-game Law 2 Gym Guide & League briefings** (`a/0/0/3`).
+- **Complete Reward-Driven Item & Mart Economy:** `{len(marts_cfg['marts'])}` curated PokéMarts (including `₽100 Heart Scale` & `₽10,000 Ability Capsule` in Mart 1 Split 1, `₽200` Color Shards in Mart 2+, and **unlimited Evolution Stones & Items in Split 8+ League Mart 5** alongside vanilla Mart 86) + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (incl. **13 scarce early/mid-game Evolution Stone & Item exploration rewards** across Splits 1–6; all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
 
 ## Guides
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all {len(sp_cfg['species'])} species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All {len(moves_cfg['moves'])} move changes, {len(ls_cfg['learnsets'])} learnsets, TM01–TM95 & TML1 TM96–TM125 additions
-- [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact `>=5%` rates, seasonal ecology, and distinct rippling pools
-- [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All {len(marts_cfg['marts'])} PokéMarts (incl. Heart Scales, Ability Capsules & Shards) and {len(items_cfg['items'])} item upgrades
-- [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Easy/Normal/Challenge scaling, Gym Guide briefings, {len(curr_cfg['milestones'])} Law 2 curricula, and all 134 Unova & Johto boss rosters
+- [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact `>=5%` rates, seasonal ecology, and distinct phenomenon pools
+- [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All {len(marts_cfg['marts'])} PokéMarts (incl. Heart Scales, Ability Capsules, Shards & Split 8+ unlimited Evo Stones/Items) and {len(items_cfg['items'])} item upgrades
+- [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Easy/Normal/Challenge scaling, {len(dlg_cfg['hints'])} Gym/League briefings, {len(curr_cfg['milestones'])} Law 2 curricula, and all 134 Unova & Johto boss rosters
 
 For design rationale and the 12 Enforceable Doctrine Laws, see [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md).
 """
-    (OUT_DIR / 'README.md').write_text(hub, encoding='utf-8')
-    print(f'Generated 6 player-facing Markdown guides in {OUT_DIR}/!')
+    (out_dir / 'README.md').write_text(hub, encoding='utf-8')
+    if out_dir == OUT_DIR:
+        print(f'Generated 6 player-facing Markdown guides in {out_dir}/!')
+
+
+def main() -> None:
+    generate_all(OUT_DIR)
 
 
 if __name__ == '__main__':

@@ -392,7 +392,7 @@ def main():
         'a/2/8/2', 'a/2/8/3', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/0/3', 'a/0/1/9', 'a/0/5/6', 'a/1/2/7', 'a/1/7/6', 'a/2/9/6'})
+        expected_changed = sorted(set(expected_changed) | {'a/0/0/3', 'a/0/1/9', 'a/0/5/6', 'a/1/2/7', 'a/1/7/6', 'a/2/7/3', 'a/2/9/6'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
@@ -441,13 +441,17 @@ def main():
     if with_redux:
         from tools.redux_lib import (
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
-            read_boss_override_table, read_personal, BB2Lookup,
+            read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
+            patch_tml1_compat, patch_hidden_grotto, get_personal_entry_idx, BB2Lookup,
         )
-        # Exhaustive inner-record & structural validation of ALL 14 Redux-modified NARCs (zero blind spots!)
+        from tools.validate_redux import load_json as load_redux_json
+        lut_rx = BB2Lookup(r_enh)
+        n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
+        # Exhaustive inner-record & structural validation of ALL 15 Redux-modified NARCs (zero blind spots!)
         redux_all_narcs = (
             'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/5',
             'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/7/6',
-            'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
+            'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         )
         n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
         max_move_id = len(n021_rx.files)
@@ -507,6 +511,14 @@ def main():
                 assert len(tml) == len(n025_def.files[1535]) == 29884, f'Redux TML1 length {len(tml)} != 29884'
                 magic, entries, stride = struct.unpack_from('<4sHH', tml, 0)
                 assert magic == b'TML1' and entries == 1547 and stride == 194, f'Redux TML1 corrupt header {(magic, entries, stride)}'
+                # Exact byte-for-byte TML1 content verification against declared ext_tm_additions!
+                exp_tml = bytearray(n025_def.files[1535])
+                ext_tm_map_rx = build_ext_tm_bit_map(r_enh)
+                ls_rx = load_redux_json('balance_learnsets.json', {'ext_tm_additions': []})
+                for te in ls_rx.get('ext_tm_additions', []):
+                    pidx = get_personal_entry_idx(n016_rx_cur, lut_rx.species_id(te['species']), int(te.get('form', 0)))
+                    patch_tml1_compat(exp_tml, pidx, te['add_tms'], ext_tm_map_rx, lut_rx)
+                assert tml == bytes(exp_tml), 'Redux a/0/2/5[1535] TML1 compiled bitfield does not match declared ext_tm_additions!'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
                     assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
@@ -538,6 +550,13 @@ def main():
                 for fid_a in range(len(n_rx.files)):
                     assert len(n_rx.files[fid_a]) == 345, f'Redux Pokédex Area a/1/7/6[{fid_a}] bad len {len(n_rx.files[fid_a])}'
                     assert bytes(n_rx.files[fid_a]) == bytes(n176_exp.files[fid_a]), f'Redux Pokédex Area a/1/7/6[{fid_a}] out of sync with a/1/2/7!'
+            elif fn == 'a/2/7/3':
+                gr_cfg = load_redux_json('hidden_grottos.json', {'grottos': []})
+                gr_by_id = {int(g['grotto_id']): g for g in gr_cfg.get('grottos', [])}
+                for gi in range(len(n_rx.files)):
+                    assert len(n_rx.files[gi]) == 220, f'Redux Hidden Grotto a/2/7/3[{gi}] bad len {len(n_rx.files[gi])}'
+                    exp_g = patch_hidden_grotto(bytes(n_ref.files[gi]), gr_by_id[gi], lut_rx) if gi in gr_by_id else bytes(n_ref.files[gi])
+                    assert bytes(n_rx.files[gi]) == exp_g, f'Redux Hidden Grotto a/2/7/3[{gi}] mismatch!'
             elif fn == 'a/2/8/2':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) % 2 == 0, f'Redux a/2/8/2[{idx}] odd mart byte length {len(rec)}'
@@ -560,6 +579,13 @@ def main():
                 assert len(n092_rx.files[tid]) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
         boss_tbl = read_boss_override_table(bytes(r_enh.arm9))
         assert len(boss_tbl) == 55, f'Unexpected boss override table length {len(boss_tbl)}'
+        # Exact byte-for-byte verification of all 55 compiled boss Nature/IV/EV overrides against expected spreads!
+        all_tr_rx = {}
+        for tfn in ('trainers_unova.json', 'trainers_johto.json', 'trainers_routes.json'):
+            for t in load_redux_json(tfn, {'trainers': []}).get('trainers', []):
+                all_tr_rx[int(t['id'])] = t
+        n092_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
+        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_rx_cur, n021_rx)
         for b_idx, (btid, max_slots) in enumerate(boss_tbl):
             ovr = bytes(n092_rx.files[1272 + b_idx])
             assert len(ovr) >= max_slots * 16 and len(ovr) % 16 == 0, f'Redux boss override a/0/9/2[{1272+b_idx}] bad len {len(ovr)}'
@@ -570,7 +596,8 @@ def main():
                 assert e[1] < 25, f'Redux boss tr_{btid} slot {k} invalid nature {e[1]}'
                 assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Redux boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
                 assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & inner-record verified (0 corruptions, TML1 + 55 boss EV/Nature overrides + Pokédex Habitats a/2/9/6 & Area Map a/1/7/6 100% synced, valid move/species/text/evo IDs)!')
+            assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & inner-record verified (0 corruptions, byte-exact TML1 + 55 boss EV/Nature overrides + Pokédex Habitats a/2/9/6 & Area Map a/1/7/6 100% synced, valid move/species/text/evo IDs)!')
 
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_c['compactHash']

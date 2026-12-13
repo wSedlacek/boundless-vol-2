@@ -31,7 +31,7 @@ from tools.redux_lib import (
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
-    sync_boss_trainer_overrides,
+    sync_boss_trainer_overrides, patch_hidden_grotto,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -65,6 +65,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_092 = rom.filenames.idOf('a/0/9/2')
     fid_127 = rom.filenames.idOf('a/1/2/7')
     fid_176 = rom.filenames.idOf('a/1/7/6')
+    fid_273 = rom.filenames.idOf('a/2/7/3')
     fid_282 = rom.filenames.idOf('a/2/8/2')
     fid_283 = rom.filenames.idOf('a/2/8/3')
     fid_296 = rom.filenames.idOf('a/2/9/6')
@@ -82,6 +83,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n092 = ndspy.narc.NARC(rom.files[fid_092])
     n127 = ndspy.narc.NARC(rom.files[fid_127])
     n176 = ndspy.narc.NARC(rom.files[fid_176])
+    n273 = ndspy.narc.NARC(rom.files[fid_273])
     n282 = ndspy.narc.NARC(rom.files[fid_282])
     n283 = ndspy.narc.NARC(rom.files[fid_283])
     n296 = ndspy.narc.NARC(rom.files[fid_296])
@@ -201,6 +203,15 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         assert all(bytes(n176_chk.files[i]) == bytes(n176_new.files[i]) for i in range(len(n176_new.files))), 'a/1/7/6 save drift!'
         print(f'  Synced Pokédex Habitats (a/2/9/6): 58/58 areas (max {max(hab_counts.values())} species/area; [58..61] untouched)')
         print(f'  Synced Pokédex Area Map (a/1/7/6): {area_pop}/{len(n176_new.files)} species/forms mapped across 85 Town Map slots')
+
+    # Step 6b: Apply Reward-First Hidden Grottos (a/2/7/3)
+    grotto_cfg = load_json('hidden_grottos.json', {'grottos': []})
+    for gr in grotto_cfg.get('grottos', []):
+        gid = int(gr['grotto_id'])
+        n273.files[gid] = patch_hidden_grotto(bytes(n273.files[gid]), gr, lut)
+    if grotto_cfg.get('grottos'):
+        rom.files[fid_273] = n273.save()
+        print(f'  Patched a/2/7/3: {len(grotto_cfg["grottos"])}/20 Hidden Grottos upgraded to zero-grind HA & treasure jackpots')
 
     # Step 7: Apply ALL Curated Unova, Johto & Route Trainers (a/0/9/1 & a/0/9/2)
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})

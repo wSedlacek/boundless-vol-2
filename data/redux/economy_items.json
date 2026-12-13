@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Law 9 Overworld Ground Itemball (a/0/5/6[1240]), Hidden Item (a/0/5/6[1241]), and Johto Overworld Item (a/0/5/6[1291+]) Rebalance. 100% byte-length-preserving in-place u16 edits; only replaces redundant consumables, dead Pass Orbs, and duplicate late TMs \u2014 zero Key Items, HMs, Mega Stones, Incenses, or unique held items (BrightPowder, Sticky Barb, Grip Claw, Smoke Ball, etc.) overwritten.",
+  "description": "Boundless Black 2 Redux — Law 9 Overworld Ground Itemball (a/0/5/6[1240]), Hidden Item (a/0/5/6[1241]), and Johto Overworld Item (a/0/5/6[1291+]) Rebalance. 100% byte-length-preserving in-place u16 edits; only replaces redundant consumables, dead Pass Orbs, and duplicate late TMs — zero Key Items, HMs, Mega Stones, Incenses, or unique held items (BrightPowder, Sticky Barb, Grip Claw, Smoke Ball, etc.) overwritten.",
   "items": [
     {
       "kind": "overworld_ball",
@@ -68,10 +68,10 @@
       "entry_idx": 22,
       "zone": "Virbank City",
       "split": 1,
-      "expected_old": "Pok\u00e9 Toy",
+      "expected_old": "Poké Toy",
       "new_item": "Pecha Berry",
       "new_qty": 3,
-      "reason": "Replaces Pok\u00e9 Toy with Poison-cure berries right outside Roxie Gym"
+      "reason": "Replaces Poké Toy with Poison-cure berries right outside Roxie Gym"
     },
     {
       "kind": "overworld_ball",
@@ -153,9 +153,10 @@
       "zone": "Castelia Sewers",
       "split": 2,
       "expected_old": "Pearl",
-      "new_item": "Eject Button",
+      "new_item": "Fire Stone",
       "new_qty": 1,
-      "reason": "Replaces Pearl with Eject Button pivot tool"
+      "reason": "Replaces Pearl with Eject Button pivot tool",
+      "note": "Scarce early Fire Stone reward in Castelia Sewers (Growlithe/Vulpix/Eevee trade-off)"
     },
     {
       "kind": "overworld_ball",
@@ -693,9 +694,10 @@
       "zone": "Route 16",
       "split": 3,
       "expected_old": "TinyMushroom",
-      "new_item": "Big Root",
+      "new_item": "Sun Stone",
       "new_qty": 1,
-      "reason": "Replaces TinyMushroom with Big Root for Giga Drain/Drain Punch"
+      "reason": "Replaces TinyMushroom with Big Root for Giga Drain/Drain Punch",
+      "note": "Scarce earned Sun Stone on Route 16 (Petilil->Lilligant / Cottonee->Whimsicott / Helioptile)"
     },
     {
       "kind": "hidden_item",
@@ -705,9 +707,10 @@
       "zone": "Route 6",
       "split": 5,
       "expected_old": "Big Mushroom",
-      "new_item": "Red Card",
+      "new_item": "Shiny Stone",
       "new_qty": 1,
-      "reason": "Replaces Big Mushroom with Red Card phazing tool"
+      "reason": "Replaces Big Mushroom with Red Card phazing tool",
+      "note": "Scarce earned Shiny Stone on Route 6 (Togetic->Togekiss/Roselia/Minccino/Floette trade-off)"
     },
     {
       "kind": "hidden_item",
@@ -717,9 +720,10 @@
       "zone": "Route 7",
       "split": 5,
       "expected_old": "TinyMushroom",
-      "new_item": "Colbur Berry",
+      "new_item": "Dusk Stone",
       "new_qty": 2,
-      "reason": "Replaces TinyMushroom with Dark-resist berries"
+      "reason": "Replaces TinyMushroom with Dark-resist berries",
+      "note": "Scarce earned Dusk Stone on Route 7 near Celestial Tower (Lampent/Misdreavus/Murkrow/Doublade)"
     },
     {
       "kind": "hidden_item",
@@ -775,11 +779,12 @@
       "script_id": 8009,
       "entry_idx": 9,
       "zone": "Nimbasa City",
-      "split": 4,
+      "split": 3,
       "expected_old": "Pass Orb",
-      "new_item": "Ability Capsule",
+      "new_item": "Thunderstone",
       "new_qty": 1,
-      "reason": "Replaces unusable Entralink Pass Orb in Nimbasa City with Ability Capsule"
+      "reason": "Replaces unusable Entralink Pass Orb in Nimbasa City with Ability Capsule",
+      "note": "Scarce earned Thunderstone in Nimbasa City (Pikachu/Magneton/Eelektrik/Eevee trade-off)"
     },
     {
       "kind": "hidden_item",
@@ -789,9 +794,10 @@
       "zone": "Driftveil City",
       "split": 4,
       "expected_old": "Pass Orb",
-      "new_item": "White Herb",
+      "new_item": "Water Stone",
       "new_qty": 1,
-      "reason": "Replaces unusable Entralink Pass Orb in Driftveil City with White Herb"
+      "reason": "Replaces unusable Entralink Pass Orb in Driftveil City with White Herb",
+      "note": "Scarce earned Water Stone in Driftveil City (Poliwhirl/Shellder/Staryu/Lombre/Eevee trade-off)"
     },
     {
       "kind": "hidden_item",
@@ -799,11 +805,12 @@
       "script_id": 8011,
       "entry_idx": 11,
       "zone": "Mistralton City",
-      "split": 4,
+      "split": 5,
       "expected_old": "Pass Orb",
-      "new_item": "Mental Herb",
+      "new_item": "Linking Cord",
       "new_qty": 1,
-      "reason": "Replaces unusable Entralink Pass Orb in Mistralton City with Mental Herb"
+      "reason": "Replaces unusable Entralink Pass Orb in Mistralton City with Mental Herb",
+      "note": "Scarce earned Linking Cord in Mistralton City (Boldore->Gigalith/Haunter/Machoke/Kadabra trade-off)"
     },
     {
       "kind": "hidden_item",
@@ -847,11 +854,12 @@
       "script_id": 8015,
       "entry_idx": 15,
       "zone": "Undella Town",
-      "split": 4,
+      "split": 6,
       "expected_old": "Pass Orb",
-      "new_item": "Wacan Berry",
+      "new_item": "Ice Stone",
       "new_qty": 2,
-      "reason": "Replaces unusable Entralink Pass Orb in Undella Town with Wacan Berry"
+      "reason": "Replaces unusable Entralink Pass Orb in Undella Town with Wacan Berry",
+      "note": "Scarce earned Ice Stone in Undella Town (Alolan Vulpix/Sandshrew/Cetoddle/Eevee->Glaceon)"
     },
     {
       "kind": "hidden_item",
@@ -1005,9 +1013,10 @@
       "zone": "Route 5",
       "split": 4,
       "expected_old": "Pass Orb",
-      "new_item": "Ability Patch",
+      "new_item": "Moon Stone",
       "new_qty": 1,
-      "reason": "Replaces unusable Entralink Pass Orb in Route 5 with Ability Patch"
+      "reason": "Replaces unusable Entralink Pass Orb in Route 5 with Ability Patch",
+      "note": "Scarce earned Moon Stone on Route 5 (Clefairy/Nidorina/Nidorino/Munna trade-off)"
     },
     {
       "kind": "hidden_item",
@@ -1087,11 +1096,12 @@
       "script_id": 8035,
       "entry_idx": 35,
       "zone": "Route 13",
-      "split": 4,
+      "split": 6,
       "expected_old": "Pass Orb",
-      "new_item": "Ability Capsule",
+      "new_item": "Razor Claw",
       "new_qty": 1,
-      "reason": "Replaces unusable Entralink Pass Orb in Route 13 with Ability Capsule"
+      "reason": "Replaces unusable Entralink Pass Orb in Route 13 with Ability Capsule",
+      "note": "Scarce earned Razor Claw on Route 13 (Sneasel->Weavile ahead of Drayden)"
     },
     {
       "kind": "hidden_item",
@@ -1099,11 +1109,12 @@
       "script_id": 8036,
       "entry_idx": 36,
       "zone": "Route 14",
-      "split": 4,
+      "split": 6,
       "expected_old": "Pass Orb",
-      "new_item": "Lum Berry",
+      "new_item": "Dawn Stone",
       "new_qty": 2,
-      "reason": "Replaces unusable Entralink Pass Orb in Route 14 with Lum Berry"
+      "reason": "Replaces unusable Entralink Pass Orb in Route 14 with Lum Berry",
+      "note": "Scarce earned Dawn Stone on Route 14 (Kirlia->Gallade / Snorunt->Froslass)"
     },
     {
       "kind": "hidden_item",
@@ -1135,11 +1146,12 @@
       "script_id": 8039,
       "entry_idx": 39,
       "zone": "Route 16",
-      "split": 4,
+      "split": 3,
       "expected_old": "Pass Orb",
-      "new_item": "Booster Energy",
+      "new_item": "Leaf Stone",
       "new_qty": 1,
-      "reason": "Replaces unusable Entralink Pass Orb in Route 16 with Booster Energy"
+      "reason": "Replaces unusable Entralink Pass Orb in Route 16 with Booster Energy",
+      "note": "Scarce earned Leaf Stone on Route 16 (Gloom/Weepinbell/Exeggcute/Nuzleaf trade-off)"
     },
     {
       "kind": "script_gift_28",

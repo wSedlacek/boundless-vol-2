@@ -1,5 +1,5 @@
 {
-  "description": "Law 2 Teach->Equip->Test Gym Guide tactical briefings in a/0/0/3 covering all 8 Unova Gyms (Clyde) and 7 Johto Gyms. Preserves all puzzle hints and native Gen 5 textbox pagination ([PAGE] = clear box, [SCROLL] = scroll line, \\n = newline).",
+  "description": "Law 2 Teach->Equip->Test Gym Guide & League tactical briefings in a/0/0/3 covering all 8 Unova Gyms (Clyde), the Unova Pokémon League Lobby, and all 8 Johto Gyms (18 lines total). Preserves all puzzle hints and native Gen 5 textbox pagination ([PAGE] = clear box, [SCROLL] = scroll line, \\n = newline).",
   "hints": [
     {
       "gym": "Aspertia City Gym (Cheren)",
@@ -17,43 +17,43 @@
       "gym": "Castelia City Gym (Burgh)",
       "bank_id": 35,
       "line_id": 6,
-      "text": "The theme of this Gym is cocoons![SCROLL]\nClimb inside to travel up the threads![PAGE]\nBurgh loves Sticky Web and his ace[SCROLL]\nSharpness Leavanny--watch for new[SCROLL]\nBug/Ghost and Bug/Ground twists![PAGE]\nFire, Flying, Rock, or priority moves[SCROLL]\nwill tear straight through his web!"
+      "text": "The theme of this Gym is cocoons![SCROLL]\nClimb inside to travel up the threads![PAGE]\nBurgh loves Sticky Web, Mega Scizor,[SCROLL]\nand his Sharpness ace Leavanny--watch[SCROLL]\nfor Ribombee and Vivillon on Challenge![PAGE]\nFire, Flying, Rock, or priority moves[SCROLL]\nwill tear straight through his web!"
     },
     {
       "gym": "Nimbasa City Gym (Elesa)",
       "bank_id": 73,
       "line_id": 20,
-      "text": "Defeat the Trainers on the catwalk[SCROLL]\nto reach the main stage![PAGE]\nElesa chains Volt Switch under[SCROLL]\nElectric Terrain--and watch out for[SCROLL]\nEmolga, Electric/Poison Pincurchin,[SCROLL]\nand Electric/Fire Zebstrika![PAGE]\nGround types, Volt Absorb, or Grass[SCROLL]\nand Rock coverage can break her rhythm!"
+      "text": "Defeat the Trainers on the catwalk[SCROLL]\nto reach the main stage![PAGE]\nElesa chains Volt Switch under[SCROLL]\nElectric Terrain with Pincurchin,[SCROLL]\nMega Eelektross, and Electric/Fire[SCROLL]\nace Zebstrika![PAGE]\nGround types, Volt Absorb, or Grass[SCROLL]\nand Rock coverage can break her rhythm!"
     },
     {
       "gym": "Driftveil City Gym (Clay)",
       "bank_id": 108,
       "line_id": 22,
-      "text": "Gym Leader Clay rules Sandstorm[SCROLL]\nwith Ground-type powerhouses![PAGE]\nHis Sand Rush Excadrill is blazing[SCROLL]\nfast--and watch for Water counters![PAGE]\nWater, Grass, Ice, Air Balloon, or a[SCROLL]\nweather change can turn the tide![PAGE]\nOh, and the floor lights up where[SCROLL]\nyou've walked to guide your way!"
+      "text": "Gym Leader Clay rules Sandstorm[SCROLL]\nwith Ground-type powerhouses![PAGE]\nHis Sand Rush Mega Excadrill is blazing[SCROLL]\nfast--and watch for Seismitoad![PAGE]\nWater, Grass, Ice, Air Balloon, or a[SCROLL]\nweather change can turn the tide![PAGE]\nOh, and the floor lights up where[SCROLL]\nyou've walked to guide your way!"
     },
     {
       "gym": "Mistralton City Gym (Skyla)",
       "bank_id": 127,
       "line_id": 8,
-      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla runs Tailwind speed control,[SCROLL]\nMega Pidgeot, and No Guard Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves can ground her fleet!"
+      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla runs Tailwind speed control,[SCROLL]\nMega Altaria, and No Guard Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves can ground her fleet!"
     },
     {
       "gym": "Mistralton City Gym (Skyla - alt line)",
       "bank_id": 127,
       "line_id": 9,
-      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla runs Tailwind speed control,[SCROLL]\nMega Pidgeot, and No Guard Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves can ground her fleet!"
+      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla runs Tailwind speed control,[SCROLL]\nMega Altaria, and No Guard Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves can ground her fleet!"
     },
     {
       "gym": "Opelucid City Gym (Drayden)",
       "bank_id": 140,
       "line_id": 21,
-      "text": "Climb onto the dragon's head and aim[SCROLL]\nfor Drayden at the top![PAGE]\nHe commands Dragon Dance sweepers,[SCROLL]\nDragon/Water Goodra, and his newly[SCROLL]\narmored Dragon/Steel ace Haxorus![PAGE]\nFairy alone gets punished by Iron Head[SCROLL]\n--bring Ground, Fighting, or Ice too!"
+      "text": "Climb onto the dragon's head and aim[SCROLL]\nfor Drayden at the top![PAGE]\nHe commands Mega Drampa, Dragon/Water[SCROLL]\nGoodra, and his newly armored[SCROLL]\nDragon/Steel ace Haxorus![PAGE]\nFairy alone gets punished by Iron Head[SCROLL]\n--bring Ground, Fighting, or Ice too!"
     },
     {
       "gym": "Humilau City Gym (Marlon)",
       "bank_id": 190,
       "line_id": 10,
-      "text": "Hop across the lily pads and glide[SCROLL]\nacross the water to reach Marlon![PAGE]\nHe unleashes Rain offense, Swift Swim[SCROLL]\nspeedsters, Water/Fighting bruisers,[SCROLL]\nand his bulky ace Jellicent![PAGE]\nGrass, Electric, Water absorbers, or[SCROLL]\nweather control will shut him down!"
+      "text": "Hop across the lily pads and glide[SCROLL]\nacross the water to reach Marlon![PAGE]\nHe unleashes Rain offense, Swift Swim[SCROLL]\nBarraskewda, Mega Starmie, and his[SCROLL]\nbulky ace Jellicent![PAGE]\nGrass, Electric, Water absorbers, or[SCROLL]\nweather control will shut him down!"
     },
     {
       "gym": "Violet City Gym (Falkner)",
@@ -77,7 +77,7 @@
       "gym": "Ecruteak City Gym (Morty)",
       "bank_id": 771,
       "line_id": 7,
-      "text": "Yo! Champ in the making![PAGE]\nMorty commands tricky Ghost variants:[SCROLL]\nGhost/Steel Cofagrigus, Ghost/Fighting[SCROLL]\nDusknoir, and Ghost/Fairy Mismagius![PAGE]\nDark coverage, Knock Off, and status[SCROLL]\nprotection will pierce his fog!"
+      "text": "Yo! Champ in the making![PAGE]\nMorty commands tricky Ghost variants:[SCROLL]\nGhost/Fighting Dusknoir, Ghost/Fairy[SCROLL]\nMismagius, and Mega Gengar![PAGE]\nDark coverage, Knock Off, and status[SCROLL]\nprotection will pierce his fog!"
     },
     {
       "gym": "Cianwood City Gym (Chuck)",
@@ -89,13 +89,25 @@
       "gym": "Olivine City Gym (Jasmine)",
       "bank_id": 749,
       "line_id": 9,
-      "text": "Jasmine leads pure-Steel Aggron,[SCROLL]\nMega Steelix, Tinkaton, and Gholdengo![PAGE]\nFire, Fighting, and Ground coverage[SCROLL]\nwill crack her iron defense!"
+      "text": "Jasmine leads Rocky Helmet Skarmory,[SCROLL]\nMagnezone, Tinkaton, Kingambit,[SCROLL]\nGholdengo, and Mega Steelix![PAGE]\nFire, Fighting, and Ground coverage[SCROLL]\nwill crack her iron defense!"
     },
     {
       "gym": "Blackthorn City Gym (Clair)",
       "bank_id": 845,
       "line_id": 0,
-      "text": "Yo! Champ in the making![PAGE]\nClair commands mythical Dragons,[SCROLL]\nincluding swift Kingdra and heavy[SCROLL]\nsweepers with sharp coverage![PAGE]\nIce, Fairy, and Dragon moves--plus[SCROLL]\nspeed control--will claim her Badge!"
+      "text": "Yo! Champ in the making![PAGE]\nClair commands mythical Dragons,[SCROLL]\nincluding Mega Dragalge, Garchomp,[SCROLL]\nand her swift ace Kingdra![PAGE]\nIce, Fairy, and Dragon moves--plus[SCROLL]\nspeed control--will claim her Badge!"
+    },
+    {
+      "gym": "Mahogany Town Gym (Pryce)",
+      "bank_id": 835,
+      "line_id": 0,
+      "text": "Pryce commands Snow Warning Mega[SCROLL]\nAbomasnow, Slush Rush Arctozolt,[SCROLL]\nWeavile, and Thick Fat Mamoswine![PAGE]\nBrick Break, Fire, Fighting, and Steel[SCROLL]\nmoves--or weather control--will melt[SCROLL]\nhis frozen fortress!"
+    },
+    {
+      "gym": "Unova Pokémon League Lobby (Elite Four & Iris)",
+      "bank_id": 165,
+      "line_id": 1,
+      "text": "The Elite Four test four pillars:[SCROLL]\nShauntal's Ghosts, Grimsley's Dark[SCROLL]\npivots, Marshal's Fighting bruisers,[SCROLL]\nand Caitlin's Psychic setup--before[SCROLL]\nChampion Iris's Dragons![PAGE]\nOn Challenge Mode, expect full 6-mon[SCROLL]\nEV-trained squads and Mega threats!"
     }
   ]
 }

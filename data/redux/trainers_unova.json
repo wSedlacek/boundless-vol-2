@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
+  "description": "Boundless Black 2 Redux — Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
   "trainers": [
     {
       "id": 171,
@@ -779,7 +779,8 @@
             "Snarl",
             "Giga Drain",
             "Protect"
-          ]
+          ],
+          "ability": "Sheer Force"
         },
         {
           "species": "Dottler",
@@ -808,48 +809,49 @@
         {
           "species": "Ribombee",
           "level": 26,
+          "ability": "Shield Dust",
           "moves": [
             "Sticky Web",
-            "Struggle Bug",
             "Draining Kiss",
+            "Struggle Bug",
             "Stun Spore"
-          ],
-          "ability": "Shield Dust"
+          ]
         },
         {
           "species": "Dwebble",
           "level": 26,
+          "ability": "Sturdy",
+          "item": "Eviolite",
           "moves": [
             "Stealth Rock",
             "Rock Tomb",
             "Bug Bite",
             "Smack Down"
-          ],
-          "item": "Eviolite",
-          "ability": "Sturdy"
+          ]
         },
         {
-          "species": "Vivillon",
+          "species": "Scizor",
           "level": 27,
+          "ability": "Technician",
+          "item": "Scizorite",
           "moves": [
-            "Struggle Bug",
-            "Air Cutter",
-            "Sleep Powder",
-            "Psybeam"
-          ],
-          "ability": "Compound Eyes"
+            "Bullet Punch",
+            "Bug Bite",
+            "Quick Attack",
+            "Focus Energy"
+          ]
         },
         {
           "species": "Leavanny",
           "level": 28,
+          "ability": "Sharpness",
+          "item": "Sitrus Berry",
           "moves": [
             "Leaf Blade",
-            "Bug Bite",
-            "Aerial Ace",
+            "X-Scissor",
+            "Shadow Claw",
             "Swords Dance"
-          ],
-          "item": "Sitrus Berry",
-          "ability": "Sharpness"
+          ]
         }
       ],
       "note": "Split 2 Normal (4 mons, zero Mega): Sticky Web -> Sturdy Dwebble -> Leavanny Ace"
@@ -867,62 +869,62 @@
         {
           "species": "Ribombee",
           "level": 26,
+          "ability": "Shield Dust",
+          "item": "Focus Sash",
           "moves": [
             "Sticky Web",
-            "Pollen Puff",
-            "Draining Kiss",
-            "Stun Spore"
-          ],
-          "item": "Focus Sash",
-          "ability": "Shield Dust"
+            "Moonblast",
+            "Bug Buzz",
+            "Energy Ball"
+          ]
         },
         {
           "species": "Dwebble",
           "level": 26,
+          "ability": "Sturdy",
+          "item": "Eviolite",
           "moves": [
             "Stealth Rock",
             "Rock Blast",
             "X-Scissor",
             "Shell Smash"
-          ],
-          "item": "Eviolite",
-          "ability": "Sturdy"
+          ]
         },
         {
           "species": "Vivillon",
           "level": 27,
+          "ability": "Compound Eyes",
+          "item": "Sitrus Berry",
           "moves": [
+            "Sleep Powder",
             "Hurricane",
             "Bug Buzz",
-            "Sleep Powder",
-            "Quiver Dance"
-          ],
-          "item": "Sitrus Berry",
-          "ability": "Compound Eyes"
+            "Energy Ball"
+          ]
         },
         {
-          "species": "Beedrill",
+          "species": "Scizor",
           "level": 27,
+          "ability": "Technician",
+          "item": "Scizorite",
           "moves": [
-            "Pin Missile",
-            "Poison Jab",
-            "Drill Run",
-            "U-turn"
-          ],
-          "item": "Beedrillite",
-          "ability": "Technician"
+            "Bullet Punch",
+            "U-turn",
+            "Aerial Ace",
+            "Pursuit"
+          ]
         },
         {
           "species": "Leavanny",
           "level": 28,
+          "ability": "Sharpness",
+          "item": "Life Orb",
           "moves": [
             "Leaf Blade",
             "X-Scissor",
-            "Shadow Claw",
+            "Night Slash",
             "Swords Dance"
-          ],
-          "item": "Life Orb",
-          "ability": "Sharpness"
+          ]
         }
       ],
       "note": "Split 2 Challenge (5 mons): First Challenge Mega (Mega Beedrill <=505 BST) + Leavanny Ace"
@@ -1004,7 +1006,8 @@
             "Low Kick",
             "Quick Attack",
             "Light Screen"
-          ]
+          ],
+          "ability": "Motor Drive"
         },
         {
           "species": "Voltorb",
@@ -1104,60 +1107,60 @@
         {
           "species": "Pincurchin",
           "level": 32,
-          "moves": [
-            "Zing Zap",
-            "Poison Jab",
-            "Scald",
-            "Recover"
-          ],
+          "ability": "Electric Surge",
           "item": "Terrain Extender",
-          "ability": "Electric Surge"
+          "moves": [
+            "Volt Switch",
+            "Sludge Bomb",
+            "Scald",
+            "Spikes"
+          ]
         },
         {
           "species": "Emolga",
           "level": 32,
+          "ability": "Motor Drive",
           "moves": [
             "Volt Switch",
-            "Acrobatics",
+            "Air Slash",
             "Encore",
             "Roost"
-          ],
-          "ability": "Motor Drive"
+          ]
         },
         {
           "species": "Raichu",
           "level": 33,
+          "ability": "Surge Surfer",
           "moves": [
-            "Volt Switch",
+            "Rising Voltage",
             "Surf",
             "Grass Knot",
-            "Fake Out"
-          ],
-          "ability": "Surge Surfer"
+            "Nasty Plot"
+          ]
         },
         {
-          "species": "Toxtricity",
+          "species": "Eelektross",
           "level": 33,
+          "ability": "Levitate",
+          "item": "Eelektrossite",
           "moves": [
-            "Overdrive",
-            "Sludge Bomb",
-            "Snarl",
+            "Discharge",
+            "Acid Spray",
+            "Crunch",
             "Volt Switch"
-          ],
-          "item": "Sitrus Berry",
-          "ability": "Punk Rock"
+          ]
         },
         {
           "species": "Zebstrika",
           "level": 34,
-          "moves": [
-            "Wild Charge",
-            "Flame Charge",
-            "Volt Switch",
-            "Quick Attack"
-          ],
+          "ability": "Motor Drive",
           "item": "Magnet",
-          "ability": "Motor Drive"
+          "moves": [
+            "Volt Switch",
+            "Flame Charge",
+            "Wild Charge",
+            "Quick Attack"
+          ]
         }
       ],
       "note": "Split 3 Normal (5 mons): Electric Surge + Volt Switch chain -> iconic Zebstrika Ace"
@@ -1175,74 +1178,74 @@
         {
           "species": "Pincurchin",
           "level": 32,
-          "moves": [
-            "Rising Voltage",
-            "Sludge Bomb",
-            "Toxic Spikes",
-            "Recover"
-          ],
+          "ability": "Electric Surge",
           "item": "Terrain Extender",
-          "ability": "Electric Surge"
+          "moves": [
+            "Volt Switch",
+            "Sludge Bomb",
+            "Scald",
+            "Spikes"
+          ]
         },
         {
           "species": "Emolga",
           "level": 32,
+          "ability": "Motor Drive",
+          "item": "Heavy-Duty Boots",
           "moves": [
             "Volt Switch",
             "Air Slash",
             "Encore",
-            "U-turn"
-          ],
-          "item": "Heavy-Duty Boots",
-          "ability": "Motor Drive"
+            "Roost"
+          ]
         },
         {
           "species": "Raichu",
           "level": 33,
+          "ability": "Surge Surfer",
+          "item": "Focus Sash",
           "moves": [
             "Rising Voltage",
             "Surf",
             "Grass Knot",
-            "Fake Out"
-          ],
-          "item": "Focus Sash",
-          "ability": "Surge Surfer"
+            "Nasty Plot"
+          ]
         },
         {
           "species": "Toxtricity",
           "level": 33,
+          "ability": "Punk Rock",
+          "item": "Expert Belt",
           "moves": [
             "Overdrive",
-            "Boomburst",
             "Sludge Bomb",
+            "Boomburst",
             "Volt Switch"
-          ],
-          "item": "Expert Belt",
-          "ability": "Punk Rock"
+          ]
         },
         {
-          "species": "Ampharos",
+          "species": "Eelektross",
           "level": 33,
+          "ability": "Levitate",
+          "item": "Eelektrossite",
           "moves": [
-            "Volt Switch",
-            "Dragon Pulse",
-            "Power Gem",
-            "Focus Blast"
-          ],
-          "item": "Ampharosite",
-          "ability": "Mold Breaker"
+            "Thunderbolt",
+            "Flamethrower",
+            "Giga Drain",
+            "Volt Switch"
+          ]
         },
         {
           "species": "Zebstrika",
           "level": 34,
-          "moves": [
-            "Wild Charge",
-            "Flame Charge",
-            "High Horsepower",
-            "Volt Switch"
-          ],
+          "ability": "Motor Drive",
           "item": "Life Orb",
-          "ability": "Motor Drive"
+          "moves": [
+            "Volt Switch",
+            "Flare Blitz",
+            "Wild Charge",
+            "High Horsepower"
+          ]
         }
       ],
       "note": "Split 3 Challenge (6 mons): Electric Surge + Mega Ampharos + Life Orb Zebstrika Ace"
@@ -1462,7 +1465,7 @@
             "Rock Slide",
             "Swords Dance"
           ],
-          "item": "Air Balloon",
+          "item": "Excadrite",
           "ability": "Sand Rush"
         }
       ],
@@ -1527,16 +1530,16 @@
           "ability": "Poison Heal"
         },
         {
-          "species": "Steelix",
+          "species": "Krookodile",
           "level": 37,
+          "ability": "Intimidate",
+          "item": "Focus Sash",
           "moves": [
-            "Heavy Slam",
             "Earthquake",
-            "Stone Edge",
-            "Curse"
-          ],
-          "item": "Steelixite",
-          "ability": "Sturdy"
+            "Crunch",
+            "Rock Slide",
+            "Stealth Rock"
+          ]
         },
         {
           "species": "Excadrill",
@@ -1547,7 +1550,7 @@
             "Rock Slide",
             "Swords Dance"
           ],
-          "item": "Life Orb",
+          "item": "Excadrite",
           "ability": "Sand Rush"
         }
       ],
@@ -1921,16 +1924,16 @@
           "ability": "Competitive"
         },
         {
-          "species": "Braviary",
+          "species": "Altaria",
           "level": 44,
+          "ability": "Natural Cure",
+          "item": "Altarianite",
           "moves": [
-            "Brave Bird",
-            "Close Combat",
-            "Rock Slide",
-            "U-turn"
-          ],
-          "item": "Sitrus Berry",
-          "ability": "Sheer Force"
+            "Hyper Voice",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Roost"
+          ]
         },
         {
           "species": "Swanna",
@@ -2006,16 +2009,16 @@
           "ability": "Defiant"
         },
         {
-          "species": "Pidgeot",
+          "species": "Altaria",
           "level": 44,
+          "ability": "Natural Cure",
+          "item": "Altarianite",
           "moves": [
-            "Hurricane",
-            "Heat Wave",
-            "Focus Blast",
+            "Hyper Voice",
+            "Dragon Pulse",
+            "Fire Blast",
             "Roost"
-          ],
-          "item": "Pidgeotite",
-          "ability": "Competitive"
+          ]
         },
         {
           "species": "Swanna",
@@ -2572,14 +2575,14 @@
         {
           "species": "Drampa",
           "level": 52,
+          "ability": "Berserk",
+          "item": "Drampanite",
           "moves": [
             "Hyper Voice",
             "Dragon Pulse",
             "Flamethrower",
             "Roost"
-          ],
-          "item": "Leftovers",
-          "ability": "Berserk"
+          ]
         },
         {
           "species": "Haxorus",
@@ -2655,16 +2658,16 @@
           "ability": "Bulletproof"
         },
         {
-          "species": "Sceptile",
+          "species": "Drampa",
           "level": 52,
+          "ability": "Berserk",
+          "item": "Drampanite",
           "moves": [
-            "Leaf Storm",
-            "Dragon Pulse",
-            "Focus Blast",
-            "Protect"
-          ],
-          "item": "Sceptilite",
-          "ability": "Overgrow"
+            "Hyper Voice",
+            "Draco Meteor",
+            "Fire Blast",
+            "Focus Blast"
+          ]
         },
         {
           "species": "Haxorus",
@@ -3076,19 +3079,20 @@
             "Heavy Slam",
             "Protect"
           ],
-          "item": "Leftovers",
+          "item": null,
           "ability": "Multiscale"
         },
         {
           "species": "Starmie",
           "level": 57,
+          "ability": "Natural Cure",
+          "item": "Starminite",
           "moves": [
-            "Hydro Pump",
-            "Thunder",
+            "Surf",
+            "Psychic",
             "Ice Beam",
-            "Psyshock"
-          ],
-          "ability": "Natural Cure"
+            "Recover"
+          ]
         },
         {
           "species": "Jellicent",
@@ -3152,28 +3156,28 @@
           "ability": "Sturdy"
         },
         {
+          "species": "Kingdra",
+          "level": 57,
+          "ability": "Swift Swim",
+          "item": "Life Orb",
+          "moves": [
+            "Hydro Pump",
+            "Dragon Pulse",
+            "Ice Beam",
+            "Hurricane"
+          ]
+        },
+        {
           "species": "Starmie",
           "level": 57,
+          "ability": "Analytic",
+          "item": "Starminite",
           "moves": [
             "Hydro Pump",
             "Psychic",
-            "Ice Spinner",
-            "Flip Turn"
-          ],
-          "item": "Life Orb",
-          "ability": "Analytic"
-        },
-        {
-          "species": "Swampert",
-          "level": 57,
-          "moves": [
-            "Wave Crash",
-            "Earthquake",
-            "Ice Punch",
-            "Flip Turn"
-          ],
-          "item": "Swampertite",
-          "ability": "Swift Swim"
+            "Thunder",
+            "Ice Beam"
+          ]
         },
         {
           "species": "Jellicent",
@@ -3309,16 +3313,16 @@
           "item": "Leftovers"
         },
         {
-          "species": "Absol",
+          "species": "Malamar",
           "level": 62,
+          "ability": "Contrary",
+          "item": "Malamarite",
           "moves": [
+            "Superpower",
             "Night Slash",
-            "Play Rough",
-            "Close Combat",
-            "Knock Off"
-          ],
-          "item": "Absolite",
-          "ability": "Sharpness"
+            "Psycho Cut",
+            "Rock Slide"
+          ]
         }
       ],
       "note": "Shadow Triad Frigate 1"
@@ -3379,7 +3383,7 @@
             "U-turn"
           ],
           "item": "Choice Specs",
-          "ability": "Unburden"
+          "ability": "Sheer Force"
         }
       ],
       "note": "Shadow Triad Frigate 2"
@@ -3682,7 +3686,7 @@
             "Ice Punch",
             "Dragon Dance"
           ],
-          "item": "Leftovers",
+          "item": "Scraftinite",
           "ability": "Intimidate"
         },
         {
@@ -3767,7 +3771,7 @@
             "Ice Punch",
             "Dragon Dance"
           ],
-          "item": "Leftovers",
+          "item": "Scraftinite",
           "ability": "Intimidate"
         },
         {
@@ -3852,7 +3856,7 @@
             "Ice Punch",
             "Dragon Dance"
           ],
-          "item": "Leftovers",
+          "item": "Scraftinite",
           "ability": "Intimidate"
         },
         {
@@ -3923,7 +3927,7 @@
             "Focus Blast",
             "Dazzling Gleam"
           ],
-          "item": "Gengarite",
+          "item": null,
           "ability": "Levitate"
         },
         {
@@ -3935,7 +3939,7 @@
             "Energy Ball",
             "Trick Room"
           ],
-          "item": "Focus Sash",
+          "item": "Chandelurite",
           "ability": "Flash Fire"
         }
       ],
@@ -4008,7 +4012,7 @@
             "Focus Blast",
             "Nasty Plot"
           ],
-          "item": "Gengarite",
+          "item": "Focus Sash",
           "ability": "Levitate"
         },
         {
@@ -4020,7 +4024,7 @@
             "Energy Ball",
             "Flame Charge"
           ],
-          "item": "Focus Sash",
+          "item": "Chandelurite",
           "ability": "Infiltrator"
         }
       ],

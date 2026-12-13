@@ -1,10 +1,10 @@
 # Boundless Black 2 Redux — Pokémon, Retype & Evolution Changes
 
-> Auto-generated from `data/redux/balance_species.json` (1058 species/forms, 158 audited base-species retypes, 12 surgical outlier trims, 28 smoothed late evolutions).
+> Auto-generated from `data/redux/balance_species.json` (1062 species/forms, 158 audited base-species retypes, 13 surgical outlier trims, 28 smoothed late evolutions).
 
 ## Highlights
 - **Zero Dud Slot 1/2 Abilities From Lv 5:** Every playable non-legendary Pokémon, all **27 starter lines**, **389 non-starter pre-evolutions**, **all 24 regional pre-evolutions**, and **102 regional/alternate/mid-battle forms** roll meaningful, build-defining abilities in Slots 1 & 2.
-- **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries average **`516.3` BST** (`520` median; bottom 10th percentile lifted from `425 → 485`) while preserving pseudo-legendary and Legendary prestige.
+- **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries (`n=452`) average **`512.6` BST** (`520` median; bottom 10th percentile lifted from `425 → 483`) while preserving pseudo-legendary and Legendary prestige.
 - **100% 3-Pillar Audited Retypes:** Every retype combines authentic lore/biology, competitive/defensive value, and native level-up STAB moves in `a/0/1/8` (`0` fake-STAB retypes).
 
 ## 1. Audited Retypes (158 Base Species)
@@ -53,7 +53,7 @@
 | 163 | **Hoothoot** | Normal/Flying | **Psychic/Flying** | 322 | Tinted Lens / Magic Guard *(HA: Insomnia)* | Psychic/Flying bridge to Noctowl |
 | 164 | **Noctowl** | Normal/Flying | **Psychic/Flying** | 505 | Tinted Lens / Magic Guard *(HA: Insomnia)* | Psychic/Flying Tinted Lens owl (505) |
 | 165 | **Ledyba** | Bug/Flying | **Bug/Fighting** | 325 | Huge Power / Iron Fist *(HA: Tinted Lens)* |  |
-| 166 | **Ledian** | Bug/Flying | **Bug/Fighting** | 500 | Huge Power / Iron Fist *(HA: Tinted Lens)* | BST 390 -> 500 (Bug/Fighting Huge Power/Iron Fist, balanced 60 base Atk) |
+| 166 | **Ledian** | Bug/Flying | **Bug/Fighting** | 500 | Huge Power / Iron Fist *(HA: Tinted Lens)* | Bug/Fighting puncher (500 BST, Azumarill-parity 50 Atk Huge Power or Iron Fist, bulky 90/90/125 defensive frame) |
 | 181 | **Ampharos** | Electric | **Electric/Dragon** | 545 | Mold Breaker / Electric Surge *(HA: Static)* | Electric/Dragon bulky lighthouse dragon (530) |
 | 182 | **Bellossom** | Grass | **Grass/Fairy** | 535 | Chlorophyll / Dancer *(HA: Healer)* | Grass/Fairy Quiver Dance bloom (515) |
 | 191 | **Sunkern** | Grass | **Grass/Fire** | 270 | Chlorophyll / Drought *(HA: Solar Power)* |  |
@@ -170,7 +170,7 @@
 | 1023 | **Cursola** | Ghost | **Ghost/Rock** | 525 | Regenerator / Perish Body *(HA: Weak Armor)* | Ghost/Rock Regenerator coral specter (525) |
 | 1031 | **Dudnsparce** | Normal | **Normal/Ground** | 540 | Serene Grace / Simple *(HA: Rattled)* |  |
 
-## 2. Surgical Gen 8–9 Outlier Trims (12 Species/Forms)
+## 2. Surgical Gen 8–9 Outlier Trims (13 Species/Forms)
 
 | Pokémon | Old BST | New BST | ΔBST | New Stats (HP/Atk/Def/SpA/SpD/Spe) | Rationale |
 |---|---:|---:|---:|---|---|
@@ -179,6 +179,7 @@
 | **FluttrMane** | 570 | **545** | -25 | `55/55/55/125/125/130` | Gen 9 outlier trim (570->545 BST) |
 | **IronBundle** | 570 | **545** | -25 | `56/75/109/115/60/130` | Gen 9 outlier trim (570->545 BST) |
 | **Archeops** | 567 | **545** | -22 | `75/130/65/100/65/110` | Replaces crippling Defeatist with Rock Head/Tough Claws (545) |
+| **Regigigas** | 670 | **650** | -20 | `110/140/110/80/110/100` | Static Twist Mountain Lv 80 Legendary: Clear Body/Mold Breaker replaces crippling Slow Start with measured 650 BST |
 | **Chi-Yu** | 570 | **550** | -20 | `55/75/75/125/120/100` | Beads of Ruin outlier trim (570->550 BST; -25% SpD aura stays huge) |
 | **Chien-Pao** | 570 | **550** | -20 | `80/112/78/82/65/133` | Sword of Ruin outlier trim (570->550 BST; -25% Def aura stays huge) |
 | **Gholdengo** | 550 | **535** | -15 | `87/60/90/123/91/84` | Gen 9 outlier trim (550->535 BST; pairs with Make It Rain 95% acc) |
@@ -220,7 +221,7 @@
 | **Wailmer** | Wailord | **Lv 36** | 40 -> 36 |
 | **Trapinch** | Vibrava | **Lv 32** | 35 -> 32 (usable as Vibrava before Elesa Lv 34 cap) |
 
-## 4. Complete Rebalanced Species & Forms Index (1058 Entries)
+## 4. Complete Rebalanced Species & Forms Index (1062 Entries)
 
 | # | Pokémon | Type | BST (Δ) | Stats (HP/Atk/Def/SpA/SpD/Spe) | Abilities |
 |---:|---|---|---:|---|---|
@@ -422,7 +423,7 @@
 | 163 | Hoothoot | **Psychic/Flying** *(was Normal/Flying)* | 322 (+60) | `70/40/40/46/66/60` | Tinted Lens / Magic Guard *(HA: Insomnia)* |
 | 164 | Noctowl | **Psychic/Flying** *(was Normal/Flying)* | 505 (+53) | `105/50/65/105/100/80` | Tinted Lens / Magic Guard *(HA: Insomnia)* |
 | 165 | Ledyba | **Bug/Fighting** *(was Bug/Flying)* | 325 (+60) | `50/30/40/50/90/65` | Huge Power / Iron Fist *(HA: Tinted Lens)* |
-| 166 | Ledian | **Bug/Fighting** *(was Bug/Flying)* | 500 (+110) | `78/60/75/62/125/100` | Huge Power / Iron Fist *(HA: Tinted Lens)* |
+| 166 | Ledian | **Bug/Fighting** *(was Bug/Flying)* | 500 (+110) | `90/50/90/55/125/90` | Huge Power / Iron Fist *(HA: Tinted Lens)* |
 | 167 | Spinarak | Bug/Poison | 310 (+60) | `50/70/50/50/50/40` | Sniper / Stakeout *(HA: Swarm)* |
 | 168 | Ariados | Bug/Poison | 515 (+115) | `82/110/82/65/82/94` | Sniper / Stakeout *(HA: Swarm)* |
 | 169 | Crobat | Poison/Flying | 535 | `85/90/80/70/80/130` | Infiltrator / Merciless *(HA: Inner Focus)* |
@@ -751,9 +752,12 @@
 | 480 | Uxie | **Psychic/Fairy** *(was Psychic)* | 580 | `75/75/130/75/130/95` | Levitate / Magic Bounce *(HA: Synchronize)* |
 | 481 | Mesprit | **Psychic/Fairy** *(was Psychic)* | 580 | `80/105/105/105/105/80` | Levitate / Psychic Surge *(HA: Synchronize)* |
 | 482 | Azelf | **Psychic/Fairy** *(was Psychic)* | 580 | `75/125/70/125/70/115` | Levitate / Mold Breaker *(HA: Adaptability)* |
+| 483 | Dialga | Steel/Dragon | 680 | `100/120/120/150/100/90` | Filter / Telepathy *(HA: Pressure)* |
 | 483 | Dialga (Form 1) | Steel/Dragon | 680 | `100/100/120/150/120/90` | Telepathy / Filter *(HA: Pressure)* |
+| 484 | Palkia | Water/Dragon | 680 | `90/120/100/150/120/100` | Super Luck / Telepathy *(HA: Pressure)* |
 | 484 | Palkia (Form 1) | Water/Dragon | 680 | `90/100/100/150/120/120` | Telepathy / Regenerator *(HA: Pressure)* |
 | 485 | Heatran | Fire/Steel | 600 | `91/90/106/130/106/77` | Flash Fire / Flame Body *(HA: Filter)* |
+| 486 | Regigigas | Normal | 650 (-20) | `110/140/110/80/110/100` | Clear Body / Mold Breaker *(HA: Slow Start)* |
 | 488 | Cresselia | **Psychic/Fairy** *(was Psychic)* | 580 | `120/70/110/75/120/85` | Levitate / Natural Cure *(HA: Magic Bounce)* |
 | 489 | Phione | Water | 550 (+70) | `90/90/90/95/95/90` | Hydration / Drizzle *(HA: Regenerator)* |
 | 495 | Snivy | Grass | 308 | `45/45/55/45/55/63` | Adaptability / Contrary *(HA: Overgrow)* |
@@ -1272,6 +1276,7 @@
 | 1036 | Hydrapple | Grass/Dragon | 550 (+10) | `108/80/112/122/82/46` | Regenerator / Supersweet Syrup *(HA: Thick Fat)* |
 | 1045 | Meltan | Steel | 340 (+40) | `58/75/71/61/41/34` | Magnet Pull *(HA: Magnet Pull)* |
 | 1047 | Zarude | Dark/Grass | 600 | `105/120/105/70/95/105` | Grassy Surge / Tough Claws *(HA: Leaf Guard)* |
+| 1048 | Calyrex | Psychic/Grass | 530 (+30) | `100/80/85/95/85/85` | Magic Guard / Psychic Surge *(HA: Unnerve)* |
 | 1048 | Calyrex (Form 2) | Psychic/Ghost | 655 (-25) | `100/85/80/150/100/140` | As One *(HA: As One)* |
 | 1049 | Bramblghst | Grass/Ghost | 520 (+40) | `68/120/75/80/78/99` | Wind Rider / Infiltrator *(HA: Prankster)* |
 | 1050 | Poltchgist | Grass/Ghost | 348 (+40) | `46/51/51/84/60/56` | Heatproof / Hospitality *(HA: Regenerator)* |
