@@ -314,9 +314,22 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     errors.append(f"[ROM-Wide Law 3] tr_{tid} {lut.species_names[sp]} holds banned {lut.item_names[it]!r}")
             if fmt in (1, 3):
                 moff = 8 if fmt == 1 else 10
-                for mv in struct.unpack_from('<4H', p, k * rec + moff):
+                mvs = struct.unpack_from('<4H', p, k * rec + moff)
+                for mv in mvs:
                     if mv < len(lut.move_names) and norm_key(lut.move_names[mv]) in banned_m_norm:
                         errors.append(f"[ROM-Wide Law 3] tr_{tid} {lut.species_names[sp]} knows banned {lut.move_names[mv]!r}")
+                # Law 4b Item/Move Hygiene: zero Assault Vest + status move or Choice Item + non-Trick status move!
+                if fmt == 3:
+                    it_id = struct.unpack_from('<H', p, k * rec + 8)[0]
+                    it_nk = norm_key(lut.item_names[it_id]) if it_id < len(lut.item_names) else ''
+                    if it_nk == 'assaultvest':
+                        for mv in mvs:
+                            if mv and mv < len(n021.files) and n021.files[mv][2] == 0:
+                                errors.append(f"[ROM-Wide Law 4 Hygiene] tr_{tid} {lut.species_names[sp]} has Assault Vest + status {lut.move_names[mv]!r}")
+                    elif it_nk in ('choiceband', 'choicespecs', 'choicescarf'):
+                        for mv in mvs:
+                            if mv and mv < len(n021.files) and n021.files[mv][2] == 0 and norm_key(lut.move_names[mv]) not in ('trick', 'switcheroo', 'sleeptalk'):
+                                errors.append(f"[ROM-Wide Law 4 Hygiene] tr_{tid} {lut.species_names[sp]} has {lut.item_names[it_id]} + status {lut.move_names[mv]!r}")
 
     for eid in range(len(n127.files)):
         raw = bytes(n127.files[eid])

@@ -64,7 +64,7 @@
           "level": 77,
           "moves": [
             "Return",
-            "Quick Attack",
+            "Earthquake",
             "Close Combat",
             "Swords Dance"
           ],
@@ -148,10 +148,10 @@
           "species": "Staraptor",
           "level": 75,
           "moves": [
+            "Brave Bird",
             "Close Combat",
-            "Dual Wingbeat",
-            "Roost",
-            "U-turn"
+            "U-turn",
+            "Double-Edge"
           ],
           "item": "Choice Scarf",
           "ability": "Intimidate"
@@ -198,7 +198,7 @@
           "level": 77,
           "moves": [
             "Bug Buzz",
-            "Air Slash",
+            "Dragon Pulse",
             "Giga Drain",
             "Protect"
           ],
@@ -299,7 +299,7 @@
             "Knock Off",
             "Slack Off"
           ],
-          "item": "Assault Vest",
+          "item": "Leftovers",
           "ability": "Unaware"
         },
         {
@@ -463,10 +463,10 @@
           "species": "Dusknoir",
           "level": 83,
           "moves": [
+            "Shadow Sneak",
+            "Poltergeist",
             "Drain Punch",
-            "Shadow Punch",
-            "Ice Punch",
-            "Will-O-Wisp"
+            "Earthquake"
           ],
           "item": "Assault Vest",
           "ability": "Iron Fist"
@@ -537,9 +537,9 @@
           "level": 84,
           "moves": [
             "Scald",
+            "Moonblast",
             "Ice Beam",
-            "Recover",
-            "Flip Turn"
+            "Recover"
           ],
           "item": "Flame Orb",
           "ability": "Marvel Scale"
@@ -723,7 +723,7 @@
             "Knock Off",
             "Swords Dance"
           ],
-          "item": "Assault Vest",
+          "item": "Air Balloon",
           "ability": "Steelworker"
         },
         {
@@ -747,7 +747,7 @@
             "Shadow Ball",
             "Recover"
           ],
-          "item": "Choice Scarf",
+          "item": "Leftovers",
           "ability": "Good as Gold"
         },
         {
@@ -788,16 +788,16 @@
           "ability": "Snow Warning"
         },
         {
-          "species": "Lapras",
+          "species": "Arctozolt",
           "level": 89,
           "moves": [
-            "Hyper Voice",
+            "Bolt Beak",
+            "Blizzard",
             "Freeze-Dry",
-            "Hydro Pump",
-            "Thunderbolt"
+            "Low Kick"
           ],
-          "item": "Leftovers",
-          "ability": "Refrigerate"
+          "item": "Heavy-Duty Boots",
+          "ability": "Slush Rush"
         },
         {
           "species": "Avalugg",
@@ -1131,9 +1131,9 @@
           "level": 95,
           "moves": [
             "Scald",
+            "Moonblast",
             "Ice Beam",
-            "Recover",
-            "Flip Turn"
+            "Recover"
           ],
           "item": "Flame Orb",
           "ability": "Marvel Scale"
@@ -1273,16 +1273,16 @@
           "ability": "Speed Boost"
         },
         {
-          "species": "Venomoth",
+          "species": "Weezing",
           "level": 95,
           "moves": [
-            "Quiver Dance",
-            "Bug Buzz",
             "Sludge Bomb",
-            "Sleep Powder"
+            "Flamethrower",
+            "Will-O-Wisp",
+            "Pain Split"
           ],
-          "item": "Heavy-Duty Boots",
-          "ability": "Tinted Lens"
+          "item": "Black Sludge",
+          "ability": "Levitate"
         },
         {
           "species": "Pecharunt",
@@ -1314,7 +1314,7 @@
             "Brave Bird",
             "Cross Poison",
             "U-turn",
-            "Roost"
+            "Crunch"
           ],
           "item": "Choice Band",
           "ability": "Infiltrator"
@@ -1613,8 +1613,8 @@
           "moves": [
             "Shell Smash",
             "Water Pulse",
-            "Aura Sphere",
-            "Dark Pulse"
+            "Flash Cannon",
+            "Aura Sphere"
           ],
           "item": "White Herb",
           "ability": "Mega Launcher"
@@ -1648,7 +1648,7 @@
           "level": 100,
           "moves": [
             "Weather Ball",
-            "Heat Wave",
+            "Dragon Pulse",
             "SolarBeam",
             "Roost"
           ],
@@ -1730,9 +1730,9 @@
           "level": 100,
           "moves": [
             "Flare Blitz",
+            "Headlong Rush",
             "Superpower",
-            "Wild Charge",
-            "Head Smash"
+            "Wild Charge"
           ],
           "item": "Emboarite",
           "ability": "Intimidate"
@@ -1780,7 +1780,7 @@
           "moves": [
             "Swords Dance",
             "Waterfall",
-            "Megahorn",
+            "Sacred Sword",
             "Aqua Jet"
           ],
           "item": "Mystic Water",
