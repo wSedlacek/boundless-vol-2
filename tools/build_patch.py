@@ -278,6 +278,7 @@ OV170_OPCODE_HOOKS = [
     (46,  'Hook_AI_Op46_OppOutspeedsAndKOs', 0x021806BC),
     (66,  'Hook_AI_Op66_TargetWeakDmg',      0x02180B34),
     (68,  'Hook_AI_Op68_SleepTurnsRemain',   0x02180B8C),
+    (81,  'Hook_AI_Op81_IfTargetIsAlly',     0x02180D68),
     (89,  'Hook_AI_Op89_AllOppsFasterOrTied',0x02180F9C),
     (94,  'Hook_AI_Op94_TargetAttackerCat',  0x02181144),
     (96,  'Hook_AI_Op96_MoveKOsCheck',       0x0218119C),
@@ -840,6 +841,16 @@ def remap_ai_script(raw: bytes, script_idx: int) -> tuple[bytes, int]:
         cur = struct.unpack_from('<I', buf, off)[0]
         assert cur == old_v
         struct.pack_into('<I', buf, off, new_v)
+
+    # Fix upstream Cascade White dead-AND bug in Basic AI a/1/6/9[0] @ 0x0246..0x0259:
+    # `GetAbility(0); IfNotEqual(157, +122); IfNotEqual(142, +112)` could never be true
+    # (no mon has both Sap Sipper 157 and Overcoat 142 simultaneously), rendering the entire
+    # Sap Sipper powder-move penalty block unreachable. Overcoat is already handled at 0x016A.
+    if script_idx == 0 and len(buf) >= 0x025A:
+        op1, ab1 = struct.unpack_from('<HI', buf, 0x0246)
+        op2, ab2 = struct.unpack_from('<HI', buf, 0x0250)
+        if op1 == 22 and ab1 == 157 and op2 == 22 and ab2 == 142:
+            struct.pack_into('<I', buf, 0x0252, 157)
 
     return bytes(buf), len(patches)
 
