@@ -176,6 +176,11 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_296] = n296_new.save()
         n176_new, area_pop = rebuild_pokedex_area_narc(n127, n012, n085, n176)
         rom.files[fid_176] = n176_new.save()
+        # Immediate round-trip self-check: re-parse saved NARCs to guarantee 0 habitat/area drift
+        n296_chk = ndspy.narc.NARC(rom.files[fid_296])
+        n176_chk = ndspy.narc.NARC(rom.files[fid_176])
+        assert all(bytes(n296_chk.files[i]) == bytes(n296_new.files[i]) for i in range(len(n296_new.files))), 'a/2/9/6 save drift!'
+        assert all(bytes(n176_chk.files[i]) == bytes(n176_new.files[i]) for i in range(len(n176_new.files))), 'a/1/7/6 save drift!'
         print(f'  Synced Pokédex Habitats (a/2/9/6): 58/58 areas (max {max(hab_counts.values())} species/area; [58..61] untouched)')
         print(f'  Synced Pokédex Area Map (a/1/7/6): {area_pop}/{len(n176_new.files)} species/forms mapped across 85 Town Map slots')
 

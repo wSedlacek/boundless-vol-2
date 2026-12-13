@@ -32,6 +32,7 @@ from tools.redux_lib import (
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
     build_tm_bit_map, patch_tm_compat, decode_evo_target, _LEARNSET_PROTECTED_MOVES,
+    HABITAT_ENC_MAP, bb2_dex_habitat_file_id,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
 )
 from research.ingest_nds_roms import ENC_SLOTS
@@ -755,6 +756,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 8h Retype STAB] {s['species']}(f={fm}) gained type {nt} with 0 damaging STAB moves")
 
     # Law 8i: Pokédex Habitat List (a/2/9/6[0..57]) & Area Detail Map (a/1/7/6[0..1246]) Parity Gate
+    # 1) Verify every a/0/1/2 zone belonging to any of the 58 habitat place_name_ids is covered in HABITAT_ENC_MAP
+    zdata = bytes(n012.files[0])
+    hab_pids = {pid for pid, _nm, _eids in HABITAT_ENC_MAP.values()}
+    mapped_eids = {eid for _pid, _nm, eids in HABITAT_ENC_MAP.values() for eid in eids}
+    for zid in range(len(zdata) // 48):
+        zrec = zdata[zid * 48 : (zid + 1) * 48]
+        eid = zrec[20]
+        pid = zrec[26] | ((zrec[27] & 0x03) << 8)
+        if pid in hab_pids and eid < len(n127.files) and eid not in mapped_eids:
+            errors.append(f"[Law 8i Habitat Coverage] Zone {zid} (pid={pid}) enc_{eid} missing from HABITAT_ENC_MAP")
+
     n296_sim, hab_counts = rebuild_pokedex_habitat_narc(n127, n296)
     for hidx, cnt in hab_counts.items():
         if cnt > 30:
@@ -762,6 +774,24 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         expected_len = 10 + cnt * 28
         if len(n296_sim.files[hidx]) != expected_len:
             errors.append(f"[Law 8i Habitat Len] a/2/9/6[{hidx}] length {len(n296_sim.files[hidx])} != {expected_len}")
+        # Verify every active wild species in HABITAT_ENC_MAP[hidx] is listed in rebuilt a/2/9/6[hidx]
+        rec_sps = {struct.unpack_from('<H', n296_sim.files[hidx], 10 + k * 28)[0] for k in range(cnt)}
+        enc_sps_union = set()
+        for eid in HABITAT_ENC_MAP[hidx][2]:
+            raw_e = bytes(n127.files[eid])
+            if len(raw_e) not in (232, 928):
+                continue
+            for s in range(len(raw_e) // 232):
+                b = s * 232
+                for mn, off, c_s, _ in ENC_SLOTS:
+                    if raw_e[b + _RATE_OFF[mn]] == 0:
+                        continue
+                    for k in range(c_s):
+                        sp_w = struct.unpack_from('<H', raw_e, b + off + k * 4)[0] & 0x7FF
+                        if sp_w:
+                            enc_sps_union.add(sp_w)
+        if rec_sps != enc_sps_union:
+            errors.append(f"[Law 8i Habitat Sync] a/2/9/6[{hidx}] species mismatch vs a/1/2/7 (+{len(enc_sps_union - rec_sps)} -{len(rec_sps - enc_sps_union)})")
     for extra_idx in range(58, len(n296.files)):
         if bytes(n296_sim.files[extra_idx]) != bytes(n296.files[extra_idx]):
             errors.append(f"[Law 8i Habitat Preserve] a/2/9/6[{extra_idx}] was unexpectedly modified")
@@ -769,6 +799,30 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     for fid_a, blob in enumerate(n176_sim.files):
         if len(blob) != 345:
             errors.append(f"[Law 8i Area Len] a/1/7/6[{fid_a}] length {len(blob)} != 345")
+    # Verify every wild (species, form) in the 57 Town Map areas has non-zero bits in rebuilt a/1/7/6
+    tm0 = bytes(n085.files[0])
+    pid_to_encs = {pid: eids for _h, (pid, _nm, eids) in HABITAT_ENC_MAP.items()}
+    for slot_idx in range(85):
+        zid = struct.unpack_from('<H', tm0, slot_idx * 54)[0]
+        zrec = zdata[zid * 48 : (zid + 1) * 48]
+        pid = zrec[26] | ((zrec[27] & 0x03) << 8)
+        for eid in pid_to_encs.get(pid, ()):
+            raw_e = bytes(n127.files[eid])
+            if len(raw_e) not in (232, 928):
+                continue
+            n_s = len(raw_e) // 232
+            for s in range(4):
+                b = (s if n_s == 4 else 0) * 232
+                for mn, off, c_s, _ in ENC_SLOTS:
+                    if raw_e[b + _RATE_OFF[mn]] == 0:
+                        continue
+                    for k in range(c_s):
+                        w = struct.unpack_from('<H', raw_e, b + off + k * 4)[0]
+                        sp_w, fm_w = w & 0x7FF, (w >> 11) & 0x1F
+                        if sp_w:
+                            afid = bb2_dex_habitat_file_id(sp_w, fm_w, len(n176_sim.files))
+                            if n176_sim.files[afid][1 + s * 86 + 1 + slot_idx] == 0:
+                                errors.append(f"[Law 8i Area Sync] sp={sp_w}(f={fm_w}) missing from a/1/7/6[{afid}] slot={slot_idx} s={s}")
     stats['pokedex_habitats_synced'] = f'{len(hab_counts)}/58 (max {max(hab_counts.values())} sp)'
     stats['pokedex_areas_mapped'] = f'{area_pop}/{len(n176_sim.files)}'
 
