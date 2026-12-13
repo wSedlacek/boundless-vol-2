@@ -36121,6 +36121,18 @@
       "ai_flags": 7,
       "pokemon": [
         {
+          "species": "Beheeyem",
+          "level": 80,
+          "ability": "Psychic Surge",
+          "moves": [
+            "Psychic",
+            "Energy Ball",
+            "Dark Pulse",
+            "Flash Cannon"
+          ],
+          "item": "Sitrus Berry"
+        },
+        {
           "species": "Magnezone",
           "level": 80,
           "ability": "Magnet Pull",
@@ -36156,18 +36168,6 @@
           ],
           "form": 2,
           "item": "Leftovers"
-        },
-        {
-          "species": "Beheeyem",
-          "level": 80,
-          "ability": "Psychic Surge",
-          "moves": [
-            "Psychic",
-            "Energy Ball",
-            "Dark Pulse",
-            "Flash Cannon"
-          ],
-          "item": "Sitrus Berry"
         },
         {
           "species": "Porygon-Z",
@@ -40879,18 +40879,6 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Bronzong",
-          "level": 73,
-          "ability": "Heatproof",
-          "moves": [
-            "Steel Roller",
-            "Future Sight",
-            "Earthquake",
-            "Signal Beam"
-          ],
-          "item": ""
-        },
-        {
           "species": "Indeedee",
           "level": 73,
           "ability": "Psychic Surge",
@@ -40899,6 +40887,18 @@
             "Hyper Voice",
             "Energy Ball",
             "Round"
+          ],
+          "item": ""
+        },
+        {
+          "species": "Bronzong",
+          "level": 73,
+          "ability": "Heatproof",
+          "moves": [
+            "Steel Roller",
+            "Future Sight",
+            "Earthquake",
+            "Signal Beam"
           ],
           "item": ""
         },
@@ -42620,17 +42620,6 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Azumarill",
-          "level": 78,
-          "ability": "Sap Sipper",
-          "moves": [
-            "Hydro Pump",
-            "Play Rough",
-            "Steel Roller",
-            "Hyper Voice"
-          ]
-        },
-        {
           "species": "Meganium",
           "level": 76,
           "ability": "Grassy Surge",
@@ -42639,6 +42628,17 @@
             "Moonblast",
             "Earth Power",
             "Outrage"
+          ]
+        },
+        {
+          "species": "Azumarill",
+          "level": 78,
+          "ability": "Sap Sipper",
+          "moves": [
+            "Hydro Pump",
+            "Play Rough",
+            "Steel Roller",
+            "Hyper Voice"
           ]
         },
         {
@@ -48500,18 +48500,6 @@
       "ai_flags": 7,
       "pokemon": [
         {
-          "species": "Azumarill",
-          "level": 90,
-          "ability": "Sap Sipper",
-          "moves": [
-            "Hydro Pump",
-            "Play Rough",
-            "Steel Roller",
-            "Hyper Voice"
-          ],
-          "item": "Sitrus Berry"
-        },
-        {
           "species": "Meganium",
           "level": 90,
           "ability": "Grassy Surge",
@@ -48522,6 +48510,18 @@
             "Outrage"
           ],
           "item": "Leftovers"
+        },
+        {
+          "species": "Azumarill",
+          "level": 90,
+          "ability": "Sap Sipper",
+          "moves": [
+            "Hydro Pump",
+            "Play Rough",
+            "Steel Roller",
+            "Hyper Voice"
+          ],
+          "item": "Sitrus Berry"
         },
         {
           "species": "Togekiss",

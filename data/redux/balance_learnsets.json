@@ -4440,10 +4440,6 @@
       "species": "Wooper",
       "add_moves": [
         {
-          "level": 30,
-          "move": "Ice Punch"
-        },
-        {
           "level": 33,
           "move": "Waterfall"
         },
@@ -7429,15 +7425,6 @@
       ]
     },
     {
-      "species": "Duskull",
-      "add_moves": [
-        {
-          "level": 14,
-          "move": "Shadow Punch"
-        }
-      ]
-    },
-    {
       "species": "Dusclops",
       "add_moves": [
         {
@@ -7880,10 +7867,6 @@
         {
           "level": 20,
           "move": "Psycho Cut"
-        },
-        {
-          "level": 38,
-          "move": "Psychic Fangs"
         },
         {
           "level": 39,
