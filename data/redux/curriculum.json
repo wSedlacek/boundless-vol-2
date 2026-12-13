@@ -637,7 +637,7 @@
       "name": "Ghetsis (Giant Chasm)",
       "region": "Unova",
       "split": 8,
-      "cap": 66,
+      "cap": 65,
       "trainer_ids": {
         "Normal": 345
       },
@@ -735,7 +735,11 @@
           "source_enc_id": 11,
           "source": "Desert Resort (Inner) (enc_11, catch Sandile)"
         }
-      ]
+      ],
+      "trainer_ids": {
+        "Normal": 38,
+        "Challenge": 772
+      }
     },
     {
       "name": "Elite Four Grimsley (Unova League)",
@@ -785,7 +789,11 @@
           "source_enc_id": 122,
           "source": "Route 14 (enc_122, catch Togetic)"
         }
-      ]
+      ],
+      "trainer_ids": {
+        "Normal": 40,
+        "Challenge": 773
+      }
     },
     {
       "name": "Elite Four Marshal (Unova League)",
@@ -833,7 +841,11 @@
           "source_enc_id": 112,
           "source": "Celestial Tower (2F) (enc_112, catch Litwick)"
         }
-      ]
+      ],
+      "trainer_ids": {
+        "Normal": 39,
+        "Challenge": 774
+      }
     },
     {
       "name": "Elite Four Caitlin (Unova League)",
@@ -880,7 +892,11 @@
           "source_enc_id": 12,
           "source": "Relic Castle (1F) (enc_12, catch Larvesta)"
         }
-      ]
+      ],
+      "trainer_ids": {
+        "Normal": 41,
+        "Challenge": 775
+      }
     },
     {
       "name": "Champion Iris (Unova League)",
@@ -943,7 +959,11 @@
           "source_enc_id": 106,
           "source": "Route 5 (Main) (enc_106, catch Ferroseed)"
         }
-      ]
+      ],
+      "trainer_ids": {
+        "Normal": 341,
+        "Challenge": 776
+      }
     },
     {
       "name": "Johto Postgame Gauntlet (Chuck 82 -> Clair 93)",

@@ -9,7 +9,7 @@
 
 - **Surf:** Lapras (60%, Lv 74–76), Basculgion (30%, Lv 74–76), Dondozo (5%, Lv 74–76), Tatsugiri (5%, Lv 74–76)
 - **Rippling Surf:** Basculgion (60%, Lv 76–80), Dondozo (30%, Lv 76–80), Palafin (5%, Lv 76–80), Tatsugiri (5%, Lv 76–80)
-- **Super Rod:** Gyarados (40%, Lv 74–76), Kingdra (40%, Lv 74–76), Barrskewda (15%, Lv 74–76), Wailord (5%, Lv 74–76)
+- **Super Rod:** Gyarados (40%, Lv 74–76), Kingdra (40%, Lv 74–76), Arctovish (15%, Lv 74–76), Wailord (5%, Lv 74–76)
 - **Rippling Rod:** Gyarados (40%, Lv 76–80), Dondozo (40%, Lv 76–80), Tatsugiri (15%, Lv 76–80), Wailord (5%, Lv 76–80)
 
 ### Castelia Park (`enc_1`, Split 2)
@@ -48,7 +48,7 @@
 
 ### Humilau City (Waters) (`enc_5`, Split 7)
 
-- **Surf:** Jellicent (60%, Lv 49–53), Eiscue (30%, Lv 49–53), Starmie (5%, Lv 49–53), Milotic (5%, Lv 49–53)
+- **Surf:** Jellicent (60%, Lv 49–53), Eiscue (30%, Lv 49–53), Starmie (5%, Lv 49–53), Pincurchin (5%, Lv 49–53)
 - **Rippling Surf:** Jellicent (60%, Lv 49–53), Milotic (30%, Lv 49–53), Starmie (5%, Lv 49–53), Pelipper (5%, Lv 49–53)
 - **Super Rod:** Dragalge (40%, Lv 50–60), Clawitzer (40%, Lv 50–60), Kingler (15%, Lv 50–60), Sharpedo (5%, Lv 50–60)
 - **Rippling Rod:** Dragalge (40%, Lv 52–64), Dhelmise (40%, Lv 52–64), Kingler (15%, Lv 52–64), Sharpedo (5%, Lv 52–64)
@@ -56,7 +56,7 @@
 ### Dreamyard (Postgame) (`enc_6`, Split 9)
 
 - **Grass:** Musharna (25%, Lv 73–76), Espeon (20%, Lv 73–76), Gardevoir (10%, Lv 73–76), Sigilyph (10%, Lv 73–76), Hatterene (10%, Lv 73–76), Indeedee (10%, Lv 73–76), Audino (5%, Lv 73–76), Orbeetle (5%, Lv 73–76), Litten (5%, Lv 73–76)
-- **Dark Grass:** Musharna (30%, Lv 75–78), Espeon (20%, Lv 75–78), Gardevoir (15%, Lv 75–78), Hatterene (10%, Lv 75–78), Indeedee (10%, Lv 75–78), Orbeetle (10%, Lv 75–78), Alakazam (5%, Lv 75–78)
+- **Dark Grass:** Musharna (30%, Lv 75–78), Espeon (20%, Lv 75–78), Gardevoir (10%, Lv 75–78), Hatterene (10%, Lv 75–78), Indeedee (10%, Lv 75–78), Orbeetle (10%, Lv 75–78), Alakazam (5%, Lv 75–78), Togepi (5%, Lv 75–78)
 - **Shimmering Grass:** Musharna (30%, Lv 73–76), Espeon (20%, Lv 73–76), Gardevoir (15%, Lv 73–76), Hatterene (10%, Lv 73–76), Indeedee (10%, Lv 73–76), Orbeetle (10%, Lv 73–76), Alakazam (5%, Lv 73–76)
 
 ### Dreamyard (B1F) (`enc_7`, Split 9)
@@ -72,8 +72,8 @@
 ### Zone enc_9 (`enc_9`, Postgame/Special)
 
 - **Grass:** Swadloon (25%, Lv 68–71), Whirlipede (20%, Lv 68–71), Vigoroth (10%, Lv 68–71), Leavanny (10%, Lv 68–71), Scolipede (10%, Lv 68–71), Whimsicott (10%, Lv 68–71), Shiftry (5%, Lv 68–71), Lurantis (5%, Lv 68–71), Tsareena (5%, Lv 68–71)
-- **Dark Grass:** Swadloon (25%, Lv 70–73), Whirlipede (20%, Lv 70–73), Vigoroth (10%, Lv 70–73), Leavanny (10%, Lv 70–73), Scolipede (10%, Lv 70–73), Whimsicott (10%, Lv 70–73), Seaking (5%, Lv 70–73), Shiftry (5%, Lv 70–73), Tsareena (5%, Lv 70–73)
-- **Shimmering Grass:** Swadloon (25%, Lv 68–71), Whirlipede (20%, Lv 68–71), Vigoroth (10%, Lv 68–71), Leavanny (10%, Lv 68–71), Scolipede (10%, Lv 68–71), Whimsicott (10%, Lv 68–71), Seaking (5%, Lv 68–71), Shiftry (5%, Lv 68–71), Tsareena (5%, Lv 68–71)
+- **Dark Grass:** Scolipede (30%, Lv 70–73), Whirlipede (20%, Lv 70–73), Leavanny (15%, Lv 70–73), Vigoroth (10%, Lv 70–73), Whimsicott (10%, Lv 70–73), Shiftry (5%, Lv 70–73), Lurantis (5%, Lv 70–73), Tsareena (5%, Lv 70–73)
+- **Shimmering Grass:** Whimsicott (35%, Lv 68–71), Whirlipede (20%, Lv 68–71), Vigoroth (10%, Lv 68–71), Leavanny (10%, Lv 68–71), Scolipede (10%, Lv 68–71), Shiftry (5%, Lv 68–71), Swadloon (5%, Lv 68–71), Tsareena (5%, Lv 68–71)
 - **Surf:** Basculin (60%, Lv 68–71), Basculin [F1] (30%, Lv 68–71), Azumarill (5%, Lv 68–71), Araquanid (5%, Lv 68–71)
 - **Rippling Surf:** Basculin [F1] (60%, Lv 70–75), Araquanid (30%, Lv 70–75), Azumarill (5%, Lv 70–75), Frillish (5%, Lv 70–75)
 - **Super Rod:** Basculin (40%, Lv 68–71), Basculin [F1] (40%, Lv 68–71), Barrskewda (15%, Lv 68–71), Seaking (5%, Lv 68–71)
@@ -81,11 +81,11 @@
 
 ### Desert Resort (Outer) (`enc_10`, Split 3)
 
-- **Grass:** Sandslash (20%, Lv 23–26), Magneton (20%, Lv 23–26), Gligar (10%, Lv 23–26), Skorupi (10%, Lv 23–26), Maractus (10%, Lv 23–26), Dwebble (10%, Lv 23–26), Charmander (5%, Lv 23–26), Diglett [F1] (5%, Lv 24–26), Hippopotas (5%, Lv 23–26), Flittle (5%, Lv 23–26)
+- **Grass:** Sandslash (20%, Lv 23–26), Magneton (20%, Lv 23–26), Gligar (10%, Lv 23–26), Skorupi (10%, Lv 23–26), Maractus (10%, Lv 23–26), Dwebble (10%, Lv 23–26), Diglett [F1] (5%, Lv 24–26), Hippopotas (5%, Lv 23–26), Darumaka (5%, Lv 23–26), Flittle (5%, Lv 23–26)
 
 ### Desert Resort (Inner) (`enc_11`, Split 3)
 
-- **Grass:** Maractus (30%, Lv 23–26), Magneton (20%, Lv 23–26), Gligar (10%, Lv 23–26), Skorupi (10%, Lv 23–26), Dwebble (10%, Lv 23–26), Cyndaquil (5%, Lv 23–26), Hippopotas (5%, Lv 23–26), Sandile (5%, Lv 23–26), Flittle (5%, Lv 23–26)
+- **Grass:** Maractus (30%, Lv 23–26), Magneton (20%, Lv 23–26), Gligar (10%, Lv 23–26), Skorupi (10%, Lv 23–26), Dwebble (10%, Lv 23–26), Hippopotas (5%, Lv 23–26), Sandile (5%, Lv 23–26), Larvesta (5%, Lv 23–26), Flittle (5%, Lv 23–26)
 
 ### Relic Castle (1F) (`enc_12`, Split 3)
 
@@ -131,7 +131,7 @@
 
 ### Chargestone Cave (B2F) (`enc_22`, Split 5)
 
-- **Grass:** Unfezant (20%, Lv 34–37), Galvantula (20%, Lv 34–37), Nosepass (10%, Lv 34–37), Joltik (10%, Lv 34–37), Klang (10%, Lv 34–37), Fraxure (10%, Lv 34–37), Charjabug (10%, Lv 34–37), Piplup (5%, Lv 34–37), Tinkatink (5%, Lv 34–37)
+- **Grass:** Unfezant (20%, Lv 34–37), Galvantula (20%, Lv 34–37), Nosepass (10%, Lv 34–37), Joltik (10%, Lv 34–37), Klang (10%, Lv 34–37), Fraxure (10%, Lv 34–37), Charjabug (10%, Lv 34–37), Magneton (5%, Lv 34–37), Tinkatink (5%, Lv 34–37)
 - **Shimmering Grass:** Joltik (30%, Lv 34–37), Ferroseed (20%, Lv 34–37), Klink (15%, Lv 34–37), Nosepass (10%, Lv 34–37), Tynamo (10%, Lv 34–37), Tinkatink (10%, Lv 34–37), Charjabug (5%, Lv 34–37)
 
 ### Twist Mountain (Postgame) (`enc_23`, Split 9)
@@ -197,7 +197,7 @@
 ### Dragonspiral Tower (Exterior) (`enc_27`, Split 9)
 
 **Spring:**
-- **Grass:** Druddigon (25%, Lv 71–73), Haxorus (20%, Lv 71–73), Flygon (10%, Lv 71–73), Vanilluxe (10%, Lv 71–73), Noivern (10%, Lv 71–73), Drampa (10%, Lv 71–73), Mr. Mime [F1] (5%, Lv 71–73), Golurk (5%, Lv 71–73), Hydrapple (5%, Lv 71–73)
+- **Grass:** Druddigon (25%, Lv 71–73), Haxorus (20%, Lv 71–73), Flygon (10%, Lv 71–73), Vanilluxe (10%, Lv 71–73), Noivern (10%, Lv 71–73), Drampa (10%, Lv 71–73), Mr. Mime [F1] (5%, Lv 71–73), Golurk (5%, Lv 71–73), Froakie (5%, Lv 71–73)
 - **Shimmering Grass:** Druddigon (30%, Lv 71–73), Haxorus (20%, Lv 71–73), Flygon (15%, Lv 71–73), Golurk (10%, Lv 71–73), Noivern (10%, Lv 71–73), Drampa (10%, Lv 71–73), Hydrapple (5%, Lv 71–73)
 **Summer:**
 - **Grass:** Sawsbuck [F1] (20%, Lv 71–73), Mienshao (20%, Lv 71–73), Altaria (10%, Lv 71–73), Unfezant (10%, Lv 71–73), Druddigon (10%, Lv 71–73), Braviary (10%, Lv 71–73), Garchomp (5%, Lv 71–73), Haxorus (5%, Lv 71–73), Noivern (5%, Lv 71–73), Kommo-o (5%, Lv 71–73)
@@ -255,7 +255,7 @@
 
 ### Victory Road (Sector 1) (`enc_31`, Split 8)
 
-- **Grass:** Excadrill (30%, Lv 66–69), Druddigon (20%, Lv 66–69), Aggron (15%, Lv 66–69), Steelix (10%, Lv 66–69), Golurk (10%, Lv 66–69), Zweilous (10%, Lv 66–69), Gabite (5%, Lv 66–69)
+- **Grass:** Excadrill (30%, Lv 66–69), Druddigon (20%, Lv 66–69), Steelix (10%, Lv 66–69), Aggron (10%, Lv 66–69), Golurk (10%, Lv 66–69), Zweilous (10%, Lv 66–69), Gible (5%, Lv 66–69), Gabite (5%, Lv 66–69)
 - **Shimmering Grass:** Excadrill (30%, Lv 66–69), Druddigon (20%, Lv 66–69), Aggron (15%, Lv 66–69), Steelix (10%, Lv 66–69), Golurk (10%, Lv 66–69), Zweilous (10%, Lv 66–69), Drilbur (5%, Lv 66–69)
 
 ### Giant Chasm (Crater 1) (`enc_32`, Split 8)
@@ -268,16 +268,16 @@
 
 - **Grass:** Bronzong (20%, Lv 55–58), Beheeyem (20%, Lv 55–58), Glalie (10%, Lv 55–58), Weavile (10%, Lv 55–58), Froslass (10%, Lv 55–58), Cryogonal (10%, Lv 55–58), Sandslash [F1] (5%, Lv 55–58), Reuniclus (5%, Lv 55–58), Carbink (5%, Lv 55–58), Minior (5%, Lv 55–58)
 - **Shimmering Grass:** Beheeyem (25%, Lv 55–58), Bronzong (20%, Lv 55–58), Glalie (10%, Lv 55–58), Weavile (10%, Lv 55–58), Froslass (10%, Lv 55–58), Cryogonal (10%, Lv 55–58), Sandslash [F1] (5%, Lv 55–58), Reuniclus (5%, Lv 55–58), Carbink (5%, Lv 55–58)
-- **Surf:** Walrein (60%, Lv 55–59), Cloyster (30%, Lv 55–59), Dewgong (10%, Lv 55–59)
+- **Surf:** Walrein (65%, Lv 55–59), Cloyster (30%, Lv 55–59), Dewgong (5%, Lv 55–59)
 - **Rippling Surf:** Cloyster (60%, Lv 57–63), Kingdra (30%, Lv 57–63), Dewgong (10%, Lv 57–63)
 - **Super Rod:** Dewgong (40%, Lv 56–65), Cloyster (40%, Lv 56–65), Dragonair (20%, Lv 56–65)
 - **Rippling Rod:** Cloyster (40%, Lv 58–69), Kingdra (40%, Lv 58–69), Dewgong (15%, Lv 58–69), Dragonair (5%, Lv 58–69)
 
 ### Giant Chasm (Crater 2) (`enc_34`, Split 8)
 
-- **Grass:** Abomasnow (30%, Lv 56–59), Walrein (20%, Lv 56–59), Beartic (15%, Lv 56–59), Glalie (10%, Lv 56–59), Mr. Rime (10%, Lv 56–59), Arctozolt (10%, Lv 56–59), Arctovish (5%, Lv 56–59)
-- **Dark Grass:** Abomasnow (30%, Lv 58–61), Walrein (20%, Lv 58–61), Beartic (15%, Lv 58–61), Glalie (10%, Lv 58–61), Mr. Rime (10%, Lv 58–61), Arctozolt (10%, Lv 58–61), Metang (5%, Lv 58–61)
-- **Shimmering Grass:** Abomasnow (30%, Lv 56–59), Walrein (20%, Lv 56–59), Beartic (15%, Lv 56–59), Glalie (10%, Lv 56–59), Mr. Rime (10%, Lv 56–59), Arctozolt (10%, Lv 56–59), Drilbur (5%, Lv 56–59)
+- **Grass:** Abomasnow (30%, Lv 56–59), Froslass (20%, Lv 56–59), Beartic (15%, Lv 56–59), Glalie (10%, Lv 56–59), Mr. Rime (10%, Lv 56–59), Arctozolt (10%, Lv 56–59), Cryogonal (5%, Lv 56–59)
+- **Dark Grass:** Abomasnow (30%, Lv 58–61), Froslass (20%, Lv 58–61), Beartic (15%, Lv 58–61), Glalie (10%, Lv 58–61), Mr. Rime (10%, Lv 58–61), Arctozolt (10%, Lv 58–61), Metang (5%, Lv 58–61)
+- **Shimmering Grass:** Abomasnow (30%, Lv 56–59), Froslass (20%, Lv 56–59), Beartic (15%, Lv 56–59), Glalie (10%, Lv 56–59), Mr. Rime (10%, Lv 56–59), Arctozolt (10%, Lv 56–59), Drilbur (5%, Lv 56–59)
 
 ### Giant Chasm (Crater 3) (`enc_35`, Split 8)
 
@@ -289,7 +289,7 @@
 
 - **Grass:** Beheeyem (25%, Lv 55–58), Bronzong (20%, Lv 55–58), Glalie (10%, Lv 55–58), Weavile (10%, Lv 55–58), Froslass (10%, Lv 55–58), Cryogonal (10%, Lv 55–58), Sandslash [F1] (5%, Lv 55–58), Reuniclus (5%, Lv 55–58), Carbink (5%, Lv 55–58)
 - **Shimmering Grass:** Beheeyem (25%, Lv 55–58), Bronzong (20%, Lv 55–58), Glalie (10%, Lv 55–58), Weavile (10%, Lv 55–58), Froslass (10%, Lv 55–58), Cryogonal (10%, Lv 55–58), Sandslash (5%, Lv 55–58), Sandslash [F1] (5%, Lv 55–58), Carbink (5%, Lv 55–58)
-- **Surf:** Walrein (60%, Lv 55–59), Cloyster (30%, Lv 55–59), Dewgong (10%, Lv 55–59)
+- **Surf:** Walrein (60%, Lv 55–59), Cloyster (35%, Lv 55–59), Dewgong (5%, Lv 55–59)
 - **Rippling Surf:** Cloyster (60%, Lv 57–63), Gyarados (30%, Lv 57–63), Dewgong (5%, Lv 57–63), Kingdra (5%, Lv 57–63)
 - **Super Rod:** Dewgong (40%, Lv 56–65), Cloyster (40%, Lv 56–65), Dragonair (20%, Lv 56–65)
 - **Rippling Rod:** Cloyster (40%, Lv 58–69), Kingdra (40%, Lv 58–69), Dewgong (15%, Lv 58–69), Dragonair (5%, Lv 58–69)
@@ -298,7 +298,7 @@
 
 - **Grass:** Grimer (20%, Lv 17–19), Stunky (20%, Lv 17–19), Rattata (10%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata [F1] (5%, Lv 17–19), Koffing (5%, Lv 17–19)
 - **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Zubat (5%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Gastrodon (5%, Lv 12–19)
 - **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
 - **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (20%, Lv 50–59)
 
@@ -306,7 +306,7 @@
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
 - **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Shroodle (5%, Lv 12–19)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Sliggoo (5%, Lv 12–19)
 - **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
 - **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (20%, Lv 50–59)
 
@@ -314,7 +314,7 @@
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
 - **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Koffing (5%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Muk (5%, Lv 12–19), Shellos (5%, Lv 12–19)
 - **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
 - **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (15%, Lv 50–59), Skrelp (5%, Lv 50–59)
 
@@ -322,7 +322,7 @@
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
 - **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Rattata (5%, Lv 12–19), Shellos (5%, Lv 12–19)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Dragalge (5%, Lv 12–19)
 - **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
 - **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (15%, Lv 50–59), Skrelp (5%, Lv 50–59)
 
@@ -330,14 +330,14 @@
 
 - **Grass:** Koffing (20%, Lv 17–19), Stunky (20%, Lv 17–19), Grimer (15%, Lv 17–19), Zubat (10%, Lv 17–19), Gastly (10%, Lv 17–19), Gulpin (10%, Lv 17–19), Shroodle (10%, Lv 17–19), Rattata (5%, Lv 17–19)
 - **Surf:** Grimer (60%, Lv 10–15), Shellos (30%, Lv 10–15), Skrelp (5%, Lv 10–15), Goomy (5%, Lv 10–15)
-- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Stunky (5%, Lv 12–19)
+- **Rippling Surf:** Skrelp (60%, Lv 12–19), Goomy (30%, Lv 12–19), Shellos (5%, Lv 12–19), Gastrodon (5%, Lv 12–19)
 - **Super Rod:** Muk (40%, Lv 40–50), Dragalge (40%, Lv 48–55), Gastrodon (15%, Lv 45–55), Sliggoo (5%, Lv 45–55)
 - **Rippling Rod:** Muk (40%, Lv 50–59), Dragalge (40%, Lv 50–59), Sliggoo (15%, Lv 50–59), Skrelp (5%, Lv 50–59)
 
 ### Zone enc_42 (`enc_42`, Postgame/Special)
 
 - **Grass:** Magnezone (20%, Lv 78–80), Klinklang (20%, Lv 78–80), Weezing (10%, Lv 78–80), Scrafty (10%, Lv 78–80), Garbodor (10%, Lv 78–80), Type: Null (10%, Lv 78–80), Muk [F1] (5%, Lv 78–80), Weezing [F1] (5%, Lv 78–80), Bronzong (5%, Lv 78–80), Vikavolt (5%, Lv 78–80)
-- **Shimmering Grass:** Magnezone (20%, Lv 78–80), Klinklang (20%, Lv 78–80), Weezing (10%, Lv 78–80), Scrafty (10%, Lv 78–80), Garbodor (10%, Lv 78–80), Type: Null (10%, Lv 78–80), Tentacruel (5%, Lv 78–80), Muk [F1] (5%, Lv 78–80), Bronzong (5%, Lv 78–80), Vikavolt (5%, Lv 78–80)
+- **Shimmering Grass:** Magnezone (40%, Lv 78–80), Weezing (10%, Lv 78–80), Scrafty (10%, Lv 78–80), Garbodor (10%, Lv 78–80), Type: Null (10%, Lv 78–80), Muk [F1] (5%, Lv 78–80), Weezing [F1] (5%, Lv 78–80), Bronzong (5%, Lv 78–80), Vikavolt (5%, Lv 78–80)
 - **Surf:** Tentacruel (60%, Lv 78–80), Jellicent (30%, Lv 78–80), Alomomola (10%, Lv 78–80)
 - **Rippling Surf:** Tentacruel (60%, Lv 80–84), Lumineon (30%, Lv 80–84), Jellicent (5%, Lv 80–84), Alomomola (5%, Lv 80–84)
 - **Super Rod:** Kingdra (40%, Lv 78–80), Lumineon (40%, Lv 78–80), Lanturn (20%, Lv 78–80)
@@ -347,7 +347,7 @@
 
 **Spring:**
 - **Surf:** Jellicent (60%, Lv 41–45), Milotic (30%, Lv 41–45), Starmie (5%, Lv 41–45), Pelipper (5%, Lv 41–45)
-- **Rippling Surf:** Pelipper (60%, Lv 43–49), Starmie (30%, Lv 43–49), Gastrodon (5%, Lv 43–49), Jellicent (5%, Lv 43–49)
+- **Rippling Surf:** Pelipper (60%, Lv 43–49), Starmie (30%, Lv 43–49), Sealeo (5%, Lv 43–49), Jellicent (5%, Lv 43–49)
 - **Super Rod:** Dragalge (40%, Lv 45–60), Clawitzer (40%, Lv 45–60), Kingler (15%, Lv 45–60), Sharpedo (5%, Lv 45–60)
 - **Rippling Rod:** Kingler (40%, Lv 47–64), Milotic (40%, Lv 47–64), Barrskewda (15%, Lv 47–64), Sharpedo (5%, Lv 47–64)
 **Winter:**
@@ -358,7 +358,7 @@
 
 ### Floccesy Ranch (Pond) (`enc_44`, Split 6)
 
-- **Surf:** Buizel (60%, Lv 5–15), Finizen (30%, Lv 5–15), Slowpoke (5%, Lv 5–15), Marill (5%, Lv 5–15)
+- **Surf:** Buizel (60%, Lv 5–15), Finizen (30%, Lv 5–15), Poliwag (5%, Lv 5–15), Slowpoke (5%, Lv 5–15)
 - **Rippling Surf:** Slowpoke (60%, Lv 7–19), Poliwhirl (30%, Lv 7–19), Lanturn (5%, Lv 7–19), Buizel (5%, Lv 7–19)
 - **Super Rod:** Gyarados (40%, Lv 40–55), Barrskewda (40%, Lv 40–55), Lanturn (15%, Lv 40–55), Whiscash (5%, Lv 40–55)
 - **Rippling Rod:** Gyarados (40%, Lv 42–59), Dhelmise (40%, Lv 42–59), Barrskewda (20%, Lv 42–59)
@@ -377,13 +377,13 @@
 - **Grass:** Magnemite (20%, Lv 10–12), Timburr (20%, Lv 10–12), Growlithe (10%, Lv 10–12), Growlithe [F1] (10%, Lv 10–12), Koffing (10%, Lv 10–12), Klink (10%, Lv 10–12), Grimer (5%, Lv 10–12), Elekid (5%, Lv 10–12), Magby (5%, Lv 10–12), Toxel (5%, Lv 10–12)
 - **Shimmering Grass:** Magnemite (20%, Lv 11–13), Timburr (20%, Lv 11–13), Growlithe (15%, Lv 11–13), Koffing (10%, Lv 11–13), Klink (10%, Lv 11–13), Toxel (10%, Lv 11–13), Grimer (5%, Lv 11–13), Elekid (5%, Lv 11–13), Magby (5%, Lv 11–13)
 - **Surf:** Frillish (65%, Lv 10–15), Tentacool (30%, Lv 10–15), Mareanie (5%, Lv 10–15)
-- **Rippling Surf:** Mareanie (60%, Lv 12–19), Tentacool (30%, Lv 12–19), Magby (5%, Lv 12–19), Frillish (5%, Lv 12–19)
+- **Rippling Surf:** Mareanie (60%, Lv 12–19), Tentacool (30%, Lv 12–19), Tentacruel (5%, Lv 12–19), Frillish (5%, Lv 12–19)
 - **Super Rod:** Tentacruel (40%, Lv 40–50), Jellicent (40%, Lv 40–50), Toxapex (20%, Lv 45–55)
 - **Rippling Rod:** Tentacruel (40%, Lv 47–59), Jellicent (40%, Lv 47–59), Toxapex (15%, Lv 47–59), Tentacool (5%, Lv 47–59)
 
 ### Virbank Complex (Outer) (`enc_47`, Split 1)
 
-- **Grass:** Growlithe (20%, Lv 10–13), Magnemite (20%, Lv 10–13), Grimer [F1] (10%, Lv 10–13), Koffing (10%, Lv 10–13), Timburr (10%, Lv 10–13), Meltan (10%, Lv 10–13), Meowth [F2] (5%, Lv 10–13), Elekid (5%, Lv 10–13), Tepig (5%, Lv 10–13), Glimmet (5%, Lv 10–13)
+- **Grass:** Growlithe (20%, Lv 10–13), Magnemite (20%, Lv 10–13), Grimer [F1] (10%, Lv 10–13), Koffing (10%, Lv 10–13), Timburr (10%, Lv 10–13), Meltan (10%, Lv 10–13), Meowth [F2] (5%, Lv 10–13), Houndour (5%, Lv 10–13), Elekid (5%, Lv 10–13), Glimmet (5%, Lv 10–13)
 - **Dark Grass:** Magnemite (30%, Lv 12–15), Growlithe (20%, Lv 12–15), Koffing (15%, Lv 12–15), Elekid (10%, Lv 12–15), Timburr (10%, Lv 12–15), Shroodle (10%, Lv 12–15), Glimmet (5%, Lv 12–15)
 - **Shimmering Grass:** Magnemite (30%, Lv 10–13), Growlithe (20%, Lv 10–13), Koffing (15%, Lv 10–13), Elekid (10%, Lv 10–13), Timburr (10%, Lv 10–13), Shroodle (10%, Lv 10–13), Glimmet (5%, Lv 10–13)
 
@@ -395,12 +395,12 @@
 
 ### Reversal Mountain (Interior 1) (`enc_49`, Split 6)
 
-- **Grass:** Torkoal (20%, Lv 41–44), Drapion (20%, Lv 41–44), Dugtrio (10%, Lv 41–44), Magcargo (10%, Lv 41–44), Heatmor (10%, Lv 41–44), Durant (10%, Lv 41–44), Dugtrio [F1] (5%, Lv 42–44), Skarmory (5%, Lv 41–44), Numel (5%, Lv 41–44), Vibrava (5%, Lv 41–44)
+- **Grass:** Torkoal (20%, Lv 41–44), Drapion (20%, Lv 41–44), Dugtrio (10%, Lv 41–44), Magcargo (10%, Lv 41–44), Heatmor (10%, Lv 41–44), Durant (10%, Lv 41–44), Charmander (5%, Lv 41–44), Dugtrio [F1] (5%, Lv 42–44), Skarmory (5%, Lv 41–44), Vibrava (5%, Lv 41–44)
 - **Shimmering Grass:** Skarmory (20%, Lv 42–44), Torkoal (20%, Lv 42–44), Growlithe (10%, Lv 42–44), Vibrava (10%, Lv 42–44), Drapion (10%, Lv 42–44), Durant (10%, Lv 42–44), Dugtrio (5%, Lv 42–44), Magcargo (5%, Lv 42–44), Numel (5%, Lv 42–44), Heatmor (5%, Lv 42–44)
 
 ### Reversal Mountain (Zone 50) (`enc_50`, Split 6)
 
-- **Grass:** Camerupt (30%, Lv 41–44), Torkoal (20%, Lv 41–44), Coalossal (15%, Lv 41–44), Skarmory (10%, Lv 41–44), Drifblim (10%, Lv 41–44), Salazzle (10%, Lv 41–44), Turtonator (5%, Lv 41–44)
+- **Grass:** Camerupt (30%, Lv 41–44), Torkoal (25%, Lv 41–44), Skarmory (10%, Lv 41–44), Drifblim (10%, Lv 41–44), Coalossal (10%, Lv 41–44), Salazzle (10%, Lv 41–44), Turtonator (5%, Lv 41–44)
 - **Shimmering Grass:** Camerupt (30%, Lv 41–44), Torkoal (20%, Lv 41–44), Coalossal (15%, Lv 41–44), Skarmory (10%, Lv 41–44), Drifblim (10%, Lv 41–44), Salazzle (10%, Lv 41–44), Boldore (5%, Lv 41–44)
 
 ### Reversal Mountain (Zone 51) (`enc_51`, Split 6)
@@ -425,17 +425,17 @@
 
 ### Reversal Mountain (Tunnel 55) (`enc_55`, Split 5)
 
-- **Grass:** Magneton (20%, Lv 31–35), Skarmory (20%, Lv 31–35), Piloswine (10%, Lv 31–35), Numel (10%, Lv 31–35), Dusclops (10%, Lv 31–35), Klang (10%, Lv 31–35), Salandit (10%, Lv 31–35), Trapinch (5%, Lv 31–35), Carkol (5%, Lv 31–35)
+- **Grass:** Magneton (20%, Lv 31–35), Skarmory (20%, Lv 31–35), Numel (10%, Lv 31–35), Dusclops (10%, Lv 31–35), Boldore (10%, Lv 31–35), Klang (10%, Lv 31–35), Salandit (10%, Lv 31–35), Trapinch (5%, Lv 31–35), Carkol (5%, Lv 31–35)
 - **Shimmering Grass:** Numel (30%, Lv 32–35), Torkoal (20%, Lv 32–35), Carkol (15%, Lv 32–35), Skarmory (10%, Lv 32–35), Trapinch (10%, Lv 32–35), Boldore (10%, Lv 32–35), Salandit (5%, Lv 32–35)
 
 ### Reversal Mountain (Tunnel 56) (`enc_56`, Split 5)
 
-- **Grass:** Skarmory (20%, Lv 31–35), Dusclops (20%, Lv 31–35), Piloswine (10%, Lv 31–35), Numel (10%, Lv 31–35), Klang (10%, Lv 31–35), Fraxure (10%, Lv 31–35), Salandit (10%, Lv 31–35), Trapinch (5%, Lv 31–35), Carkol (5%, Lv 31–35)
+- **Grass:** Skarmory (20%, Lv 31–35), Dusclops (20%, Lv 31–35), Numel (10%, Lv 31–35), Torkoal (10%, Lv 31–35), Klang (10%, Lv 31–35), Fraxure (10%, Lv 31–35), Salandit (10%, Lv 31–35), Trapinch (5%, Lv 31–35), Carkol (5%, Lv 31–35)
 - **Shimmering Grass:** Numel (30%, Lv 32–35), Torkoal (20%, Lv 32–35), Carkol (15%, Lv 32–35), Skarmory (10%, Lv 32–35), Trapinch (10%, Lv 32–35), Boldore (10%, Lv 32–35), Salandit (5%, Lv 32–35)
 
 ### Reversal Mountain (Tunnel 57) (`enc_57`, Split 5)
 
-- **Grass:** Torkoal (20%, Lv 31–35), Galvantula (20%, Lv 31–35), Piloswine (10%, Lv 31–35), Numel (10%, Lv 31–35), Klang (10%, Lv 31–35), Fraxure (10%, Lv 31–35), Salandit (10%, Lv 31–35), Trapinch (5%, Lv 31–35), Carkol (5%, Lv 31–35)
+- **Grass:** Torkoal (20%, Lv 31–35), Galvantula (20%, Lv 31–35), Magcargo (10%, Lv 31–35), Numel (10%, Lv 31–35), Klang (10%, Lv 31–35), Fraxure (10%, Lv 31–35), Salandit (10%, Lv 31–35), Trapinch (5%, Lv 31–35), Carkol (5%, Lv 31–35)
 - **Shimmering Grass:** Numel (30%, Lv 32–35), Torkoal (20%, Lv 32–35), Carkol (15%, Lv 32–35), Skarmory (10%, Lv 32–35), Trapinch (10%, Lv 32–35), Boldore (10%, Lv 32–35), Salandit (5%, Lv 32–35)
 
 ### Reversal Mountain (Tunnel 58) (`enc_58`, Split 5)
@@ -455,7 +455,7 @@
 
 ### Strange House (1F) (`enc_61`, Split 6)
 
-- **Grass:** Hypno (25%, Lv 41–44), Banette (20%, Lv 41–44), Mismagius (10%, Lv 41–44), Spiritomb (10%, Lv 41–44), Gothitelle (10%, Lv 41–44), Komala (10%, Lv 41–44), Raticate [F1] (5%, Lv 41–44), Froakie (5%, Lv 41–44), Poltegeist (5%, Lv 41–44)
+- **Grass:** Hypno (25%, Lv 41–44), Banette (20%, Lv 41–44), Mismagius (10%, Lv 41–44), Spiritomb (10%, Lv 41–44), Gothitelle (10%, Lv 41–44), Komala (10%, Lv 41–44), Raticate [F1] (5%, Lv 41–44), Hatenna (5%, Lv 41–44), Poltegeist (5%, Lv 41–44)
 
 ### Strange House (Room 2) (`enc_62`, Split 6)
 
@@ -581,7 +581,7 @@
 
 ### Relic Passage (Center) (`enc_83`, Split 4)
 
-- **Grass:** Boldore (25%, Lv 33–36), Swoobat (20%, Lv 33–36), Baltoy (10%, Lv 33–36), Woobat (10%, Lv 33–36), Yamask (10%, Lv 33–36), Naclstack (10%, Lv 33–36), Rhyhorn (5%, Lv 33–36), Totodile (5%, Lv 33–36), Gligar (5%, Lv 33–36)
+- **Grass:** Boldore (25%, Lv 33–36), Swoobat (20%, Lv 33–36), Baltoy (10%, Lv 33–36), Woobat (10%, Lv 33–36), Yamask (10%, Lv 33–36), Naclstack (10%, Lv 33–36), Rhyhorn (5%, Lv 33–36), Gligar (5%, Lv 33–36), Drilbur (5%, Lv 33–36)
 - **Shimmering Grass:** Drilbur (25%, Lv 34–36), Boldore (20%, Lv 34–36), Naclstack (15%, Lv 34–36), Baltoy (10%, Lv 34–36), Woobat (10%, Lv 34–36), Yamask (10%, Lv 34–36), Rhyhorn (5%, Lv 34–36), Gligar (5%, Lv 34–36)
 
 ### Clay Tunnel (`enc_84`, Split 9)
@@ -639,8 +639,8 @@
 
 ### Seaside Cave 1F (`enc_93`, Split 7)
 
-- **Grass:** Barbaracle (30%, Lv 43–46), Aerodactyl (20%, Lv 43–46), Shuckle (10%, Lv 43–46), Eelektrik (10%, Lv 43–46), Toxapex (10%, Lv 43–46), Pincurchin (10%, Lv 43–46), Archen (5%, Lv 43–46), Crabrawler (5%, Lv 43–46)
-- **Shimmering Grass:** Archen (25%, Lv 44–46), Eelektrik (25%, Lv 44–46), Gastrodon (10%, Lv 44–46), Toxapex (10%, Lv 44–46), Pincurchin (10%, Lv 44–46), Barbaracle (10%, Lv 44–46), Shuckle (5%, Lv 44–46), Crabrawler (5%, Lv 44–46)
+- **Grass:** Barbaracle (40%, Lv 43–46), Aerodactyl (20%, Lv 43–46), Shuckle (10%, Lv 43–46), Piplup (10%, Lv 43–46), Eelektrik (10%, Lv 43–46), Archen (5%, Lv 43–46), Crabrawler (5%, Lv 43–46)
+- **Shimmering Grass:** Archen (25%, Lv 44–46), Aerodactyl (20%, Lv 44–46), Barbaracle (20%, Lv 44–46), Crabrawler (15%, Lv 44–46), Gastrodon (10%, Lv 44–46), Shuckle (5%, Lv 44–46), Eelektrik (5%, Lv 44–46)
 - **Surf:** Gastrodon (65%, Lv 43–47), Malamar (30%, Lv 43–47), Clamperl (5%, Lv 43–47)
 - **Rippling Surf:** Clamperl (60%, Lv 45–51), Kingdra (30%, Lv 45–51), Gastrodon (5%, Lv 45–51), Basculgion (5%, Lv 45–51)
 - **Super Rod:** Overqwil (40%, Lv 46–58), Barbaracle (40%, Lv 46–58), Malamar (15%, Lv 46–58), Grapploct (5%, Lv 46–58)
@@ -654,8 +654,8 @@
 ### Zone enc_95 (`enc_95`, Postgame/Special)
 
 - **Grass:** Blissey (25%, Lv 80–82), Togekiss (20%, Lv 80–82), Snorlax (10%, Lv 80–82), Salamence (10%, Lv 80–82), Garchomp (10%, Lv 80–82), Lucario (10%, Lv 80–82), Tyranitar (5%, Lv 80–82), Metagross (5%, Lv 80–82), Mimikyu (5%, Lv 80–82)
-- **Dark Grass:** Blissey (25%, Lv 81–83), Togekiss (20%, Lv 81–83), Snorlax (10%, Lv 81–83), Salamence (10%, Lv 81–83), Garchomp (10%, Lv 81–83), Lucario (10%, Lv 81–83), Gyarados (5%, Lv 81–83), Tyranitar (5%, Lv 81–83), Mimikyu (5%, Lv 81–83)
-- **Shimmering Grass:** Blissey (25%, Lv 80–82), Togekiss (20%, Lv 80–82), Snorlax (10%, Lv 80–82), Salamence (10%, Lv 80–82), Garchomp (10%, Lv 80–82), Lucario (10%, Lv 80–82), Gyarados (5%, Lv 80–82), Tyranitar (5%, Lv 80–82), Mimikyu (5%, Lv 80–82)
+- **Dark Grass:** Salamence (30%, Lv 81–83), Togekiss (20%, Lv 81–83), Garchomp (15%, Lv 81–83), Snorlax (10%, Lv 81–83), Lucario (10%, Lv 81–83), Tyranitar (5%, Lv 81–83), Metagross (5%, Lv 81–83), Mimikyu (5%, Lv 81–83)
+- **Shimmering Grass:** Tyranitar (25%, Lv 80–82), Togekiss (20%, Lv 80–82), Lucario (15%, Lv 80–82), Snorlax (10%, Lv 80–82), Salamence (10%, Lv 80–82), Garchomp (10%, Lv 80–82), Blissey (5%, Lv 80–82), Mimikyu (5%, Lv 80–82)
 - **Surf:** Milotic (60%, Lv 80–83), Gyarados (30%, Lv 80–83), Floatzel (10%, Lv 80–83)
 - **Rippling Surf:** Gyarados (60%, Lv 82–87), Dondozo (30%, Lv 82–87), Dragonair (5%, Lv 82–87), Milotic (5%, Lv 82–87)
 - **Super Rod:** Gyarados (40%, Lv 80–83), Basculgion (40%, Lv 80–83), Milotic (20%, Lv 80–83)
@@ -691,14 +691,14 @@
 
 ### Route 2 (Postgame) (`enc_100`, Split 9)
 
-- **Grass:** Furfrou (30%, Lv 74–76), Watchog (20%, Lv 74–76), Stoutland (15%, Lv 74–76), Pidgeot (10%, Lv 74–76), Cinccino (10%, Lv 74–76), Dudnsparce (10%, Lv 74–76), Ambipom (5%, Lv 74–76)
+- **Grass:** Furfrou (30%, Lv 74–76), Watchog (20%, Lv 74–76), Pidgeot (10%, Lv 74–76), Stoutland (10%, Lv 74–76), Cinccino (10%, Lv 74–76), Dudnsparce (10%, Lv 74–76), Ambipom (5%, Lv 74–76), Snivy (5%, Lv 74–76)
 - **Shimmering Grass:** Furfrou (30%, Lv 74–76), Watchog (20%, Lv 74–76), Stoutland (15%, Lv 74–76), Pidgeot (10%, Lv 74–76), Cinccino (10%, Lv 74–76), Dudnsparce (10%, Lv 74–76), Audino (5%, Lv 74–76)
 
 ### Zone enc_101 (`enc_101`, Postgame/Special)
 
 - **Grass:** Watchog (25%, Lv 71–73), Unfezant (20%, Lv 71–73), Stoutland (10%, Lv 71–73), Liepard (10%, Lv 71–73), Zebstrika (10%, Lv 71–73), Dubwool (10%, Lv 71–73), Tauros (5%, Lv 71–73), Ampharos (5%, Lv 71–73), Miltank (5%, Lv 71–73)
-- **Dark Grass:** Watchog (25%, Lv 73–75), Unfezant (20%, Lv 73–75), Stoutland (10%, Lv 73–75), Liepard (10%, Lv 73–75), Zebstrika (10%, Lv 73–75), Dubwool (10%, Lv 73–75), Seaking (5%, Lv 73–75), Ampharos (5%, Lv 73–75), Miltank (5%, Lv 73–75)
-- **Shimmering Grass:** Watchog (25%, Lv 71–73), Unfezant (20%, Lv 71–73), Stoutland (10%, Lv 71–73), Liepard (10%, Lv 71–73), Zebstrika (10%, Lv 71–73), Dubwool (10%, Lv 71–73), Seaking (5%, Lv 71–73), Ampharos (5%, Lv 71–73), Miltank (5%, Lv 71–73)
+- **Dark Grass:** Tauros (20%, Lv 73–75), Unfezant (20%, Lv 73–75), Stoutland (15%, Lv 73–75), Miltank (10%, Lv 73–75), Liepard (10%, Lv 73–75), Zebstrika (10%, Lv 73–75), Dubwool (10%, Lv 73–75), Ampharos (5%, Lv 73–75)
+- **Shimmering Grass:** Ampharos (30%, Lv 71–73), Unfezant (20%, Lv 71–73), Stoutland (10%, Lv 71–73), Liepard (10%, Lv 71–73), Zebstrika (10%, Lv 71–73), Dubwool (10%, Lv 71–73), Miltank (5%, Lv 71–73), Watchog (5%, Lv 71–73)
 - **Surf:** Basculin (60%, Lv 71–74), Basculin [F1] (30%, Lv 71–74), Quagsire (5%, Lv 71–74), Crawdaunt (5%, Lv 71–74)
 - **Rippling Surf:** Basculin [F1] (60%, Lv 73–78), Lanturn (30%, Lv 73–78), Quagsire (5%, Lv 73–78), Crawdaunt (5%, Lv 73–78)
 - **Super Rod:** Whiscash (40%, Lv 71–74), Basculin (40%, Lv 71–74), Seaking (20%, Lv 71–74)
@@ -740,8 +740,8 @@
 
 ### Route 5 (Main) (`enc_106`, Split 4)
 
-- **Grass:** Liepard (25%, Lv 26–29), Herdier (20%, Lv 26–29), Chatot (10%, Lv 26–29), Trubbish (10%, Lv 26–29), Solosis (10%, Lv 26–29), Ferroseed (10%, Lv 26–29), Squirtle (5%, Lv 26–29), Minccino (5%, Lv 26–29), Squawkbily [F1] (5%, Lv 26–29)
-- **Dark Grass:** Liepard (30%, Lv 28–31), Herdier (20%, Lv 28–31), Trubbish (10%, Lv 28–31), Minccino (10%, Lv 28–31), Solosis (10%, Lv 28–31), Ferroseed (10%, Lv 28–31), Chikorita (5%, Lv 28–31), Tandemaus (5%, Lv 28–31)
+- **Grass:** Liepard (25%, Lv 26–29), Herdier (20%, Lv 26–29), Chatot (10%, Lv 26–29), Trubbish (10%, Lv 26–29), Solosis (10%, Lv 26–29), Ferroseed (10%, Lv 26–29), Bulbasaur (5%, Lv 26–29), Minccino (5%, Lv 26–29), Squawkbily [F1] (5%, Lv 26–29)
+- **Dark Grass:** Liepard (30%, Lv 28–31), Herdier (20%, Lv 28–31), Trubbish (10%, Lv 28–31), Minccino (10%, Lv 28–31), Solosis (10%, Lv 28–31), Ferroseed (10%, Lv 28–31), Roselia (5%, Lv 28–31), Tandemaus (5%, Lv 28–31)
 - **Shimmering Grass:** Minccino (30%, Lv 26–29), Gothita (20%, Lv 26–29), Solosis (15%, Lv 26–29), Liepard (10%, Lv 26–29), Trubbish (10%, Lv 26–29), Ferroseed (10%, Lv 26–29), Tandemaus (5%, Lv 26–29)
 
 ### Route 6 (`enc_107`, Split 5)
@@ -751,7 +751,7 @@
 - **Dark Grass:** Yanma (20%, Lv 32–35), Swadloon (20%, Lv 32–35), Deerling (20%, Lv 32–35), Karrablast (10%, Lv 32–35), Foongus (10%, Lv 32–35), Toedscool (10%, Lv 32–35), Shelmet (5%, Lv 32–35), Steenee (5%, Lv 32–35)
 - **Shimmering Grass:** Foongus (25%, Lv 31–33), Deerling (20%, Lv 31–33), Yanma (15%, Lv 31–33), Karrablast (10%, Lv 31–33), Toedscool (10%, Lv 31–33), Steenee (10%, Lv 31–33), Swadloon (5%, Lv 31–33), Shelmet (5%, Lv 31–33)
 - **Surf:** Azumarill (60%, Lv 33–38), Golduck (30%, Lv 33–38), Quagsire (5%, Lv 33–38), Crawdaunt (5%, Lv 33–38)
-- **Rippling Surf:** Crawdaunt (60%, Lv 35–42), Quagsire (30%, Lv 35–42), Golduck (5%, Lv 35–42), Karrablast (5%, Lv 35–42)
+- **Rippling Surf:** Crawdaunt (60%, Lv 35–42), Quagsire (30%, Lv 35–42), Golduck (5%, Lv 35–42), Milotic (5%, Lv 35–42)
 - **Super Rod:** Golduck (40%, Lv 45–55), Crawdaunt (40%, Lv 45–55), Quagsire (15%, Lv 45–55), Azumarill (5%, Lv 45–55)
 - **Rippling Rod:** Golduck (40%, Lv 45–55), Milotic (40%, Lv 45–55), Quagsire (15%, Lv 45–55), Azumarill (5%, Lv 45–55)
 **Summer:**
@@ -898,8 +898,8 @@
 - **Shimmering Grass:** Sneasel (20%, Lv 44–46), Absol (20%, Lv 44–46), Clefairy (15%, Lv 44–46), Tangela (10%, Lv 44–46), Pelipper (10%, Lv 44–46), Drifblim (10%, Lv 44–46), Golbat (5%, Lv 44–46), Lunatone (5%, Lv 44–46), Solrock (5%, Lv 44–46)
 - **Surf:** Pelipper (60%, Lv 43–47), Staryu (35%, Lv 43–47), Frillish (5%, Lv 43–47)
 - **Rippling Surf:** Frillish (60%, Lv 45–51), Kingdra (30%, Lv 45–51), Pelipper (10%, Lv 45–51)
-- **Super Rod:** Starmie (40%, Lv 46–56), Jellicent (40%, Lv 46–56), Pelipper (20%, Lv 46–56)
-- **Rippling Rod:** Starmie (40%, Lv 48–60), Kingdra (40%, Lv 48–60), Jellicent (15%, Lv 48–60), Pelipper (5%, Lv 48–60)
+- **Super Rod:** Starmie (40%, Lv 46–56), Jellicent (40%, Lv 46–56), Staryu (15%, Lv 46–56), Frillish (5%, Lv 46–56)
+- **Rippling Rod:** Starmie (80%, Lv 48–60), Jellicent (15%, Lv 48–60), Staryu (5%, Lv 48–60)
 
 ### Route 14 (`enc_122`, Split 6)
 
@@ -909,7 +909,7 @@
 - **Surf:** Floatzel (60%, Lv 42–46), Pelipper (35%, Lv 42–46), Drednaw (5%, Lv 42–46)
 - **Rippling Surf:** Pelipper (65%, Lv 44–50), Drednaw (30%, Lv 44–50), Palafin (5%, Lv 44–50)
 - **Super Rod:** Poliwrath (40%, Lv 45–58), Drednaw (40%, Lv 45–58), Tatsugiri [F1] (15%, Lv 45–58), Tatsugiri [F2] (5%, Lv 45–58)
-- **Rippling Rod:** Poliwrath (40%, Lv 45–58), Drednaw (40%, Lv 45–58), Floatzel (15%, Lv 45–58), Pelipper (5%, Lv 45–58)
+- **Rippling Rod:** Poliwrath (40%, Lv 45–58), Drednaw (40%, Lv 45–58), Floatzel (15%, Lv 45–58), Palafin (5%, Lv 45–58)
 
 ### Zone enc_123 (`enc_123`, Postgame/Special)
 
@@ -923,14 +923,14 @@
 
 ### Route 15 (Postgame) (`enc_124`, Split 9)
 
-- **Grass:** Gliscor (25%, Lv 68–71), Bisharp (20%, Lv 68–71), Kangaskhan (10%, Lv 68–71), Tauros (10%, Lv 68–71), Tyranitar (10%, Lv 68–71), Spinda (10%, Lv 68–71), Sandslash (5%, Lv 68–71), Marowak (5%, Lv 68–71), Oricorio [F2] (5%, Lv 68–71)
+- **Grass:** Gliscor (25%, Lv 68–71), Bisharp (20%, Lv 68–71), Kangaskhan (10%, Lv 68–71), Tauros (10%, Lv 68–71), Tyranitar (10%, Lv 68–71), Spinda (10%, Lv 68–71), Marowak (5%, Lv 68–71), Tepig (5%, Lv 68–71), Oricorio [F2] (5%, Lv 68–71)
 - **Dark Grass:** Gliscor (30%, Lv 70–73), Bisharp (20%, Lv 70–73), Kangaskhan (15%, Lv 70–73), Marowak (10%, Lv 70–73), Tauros (10%, Lv 70–73), Tyranitar (10%, Lv 70–73), Sandslash (5%, Lv 70–73)
 - **Shimmering Grass:** Gliscor (30%, Lv 68–71), Bisharp (20%, Lv 68–71), Kangaskhan (15%, Lv 68–71), Marowak (10%, Lv 68–71), Tauros (10%, Lv 68–71), Tyranitar (10%, Lv 68–71), Sandslash (5%, Lv 68–71)
 
 ### Route 16 (Main) (`enc_125`, Split 3)
 
-- **Grass:** Roselia (25%, Lv 26–29), Cottonee (20%, Lv 26–29), Venipede (10%, Lv 26–29), Petilil (10%, Lv 26–29), Emolga (10%, Lv 26–29), Capsakid (10%, Lv 26–29), Bulbasaur (5%, Lv 26–29), Ponyta [F1] (5%, Lv 26–29), Mienfoo (5%, Lv 26–29)
-- **Dark Grass:** Roselia (30%, Lv 28–31), Cottonee (20%, Lv 28–31), Venipede (10%, Lv 28–31), Petilil (10%, Lv 28–31), Emolga (10%, Lv 28–31), Mienfoo (10%, Lv 28–31), Treecko (5%, Lv 28–31), Shroodle (5%, Lv 28–31)
+- **Grass:** Roselia (25%, Lv 26–29), Cottonee (20%, Lv 26–29), Venipede (10%, Lv 26–29), Petilil (10%, Lv 26–29), Emolga (10%, Lv 26–29), Capsakid (10%, Lv 26–29), Ponyta [F1] (5%, Lv 26–29), Deerling (5%, Lv 26–29), Mienfoo (5%, Lv 26–29)
+- **Dark Grass:** Roselia (30%, Lv 28–31), Cottonee (20%, Lv 28–31), Venipede (10%, Lv 28–31), Petilil (10%, Lv 28–31), Emolga (10%, Lv 28–31), Mienfoo (10%, Lv 28–31), Fomantis (5%, Lv 28–31), Shroodle (5%, Lv 28–31)
 - **Shimmering Grass:** Roselia (30%, Lv 26–29), Cottonee (20%, Lv 26–29), Petilil (15%, Lv 26–29), Venipede (10%, Lv 26–29), Emolga (10%, Lv 26–29), Mienfoo (10%, Lv 26–29), Shroodle (5%, Lv 26–29)
 
 ### Lostlorn Forest (`enc_126`, Split 3)
@@ -939,7 +939,7 @@
 - **Dark Grass:** Roselia (25%, Lv 28–31), Zorua (20%, Lv 28–31), Cottonee (10%, Lv 28–31), Petilil (10%, Lv 28–31), Karrablast (10%, Lv 28–31), Shelmet (10%, Lv 28–31), Venonat (5%, Lv 28–31), Combee (5%, Lv 28–31), Foongus (5%, Lv 28–31)
 - **Shimmering Grass:** Roselia (25%, Lv 27–29), Petilil (20%, Lv 27–29), Cottonee (10%, Lv 27–29), Zorua (10%, Lv 27–29), Karrablast (10%, Lv 27–29), Foongus (10%, Lv 27–29), Venonat (5%, Lv 27–29), Combee (5%, Lv 27–29), Shelmet (5%, Lv 27–29)
 - **Surf:** Surskit (60%, Lv 30–35), Buizel (30%, Lv 30–35), Lombre (10%, Lv 30–35)
-- **Rippling Surf:** Lombre (60%, Lv 32–39), Buizel (30%, Lv 32–39), Venonat (5%, Lv 32–39), Surskit (5%, Lv 32–39)
+- **Rippling Surf:** Lombre (60%, Lv 32–39), Buizel (30%, Lv 32–39), Surskit (5%, Lv 32–39), Floatzel (5%, Lv 32–39)
 - **Super Rod:** Ludicolo (40%, Lv 40–55), Floatzel (40%, Lv 40–55), Lombre (20%, Lv 45–55)
 - **Rippling Rod:** Ludicolo (40%, Lv 47–59), Floatzel (40%, Lv 47–59), Buizel (20%, Lv 47–59)
 
@@ -1004,8 +1004,8 @@
 - **Shimmering Grass:** Sneasel (25%, Lv 52–54), Pawniard (25%, Lv 52–54), Snover (10%, Lv 52–54), Amoonguss (10%, Lv 52–54), Fraxure (10%, Lv 52–54), Mienfoo (10%, Lv 52–54), Golduck (5%, Lv 52–54), Pelipper (5%, Lv 52–54)
 - **Surf:** Golduck (65%, Lv 51–55), Pelipper (30%, Lv 51–55), Gastrodon (5%, Lv 51–55)
 - **Rippling Surf:** Gastrodon (60%, Lv 53–59), Basculgion (30%, Lv 53–59), Golduck (5%, Lv 53–59), Milotic (5%, Lv 53–59)
-- **Super Rod:** Golduck (40%, Lv 52–60), Milotic (40%, Lv 52–60), Gastrodon (15%, Lv 52–60), Pelipper (5%, Lv 52–60)
-- **Rippling Rod:** Golduck (40%, Lv 54–64), Dragalge (40%, Lv 54–64), Gastrodon (15%, Lv 54–64), Pelipper (5%, Lv 54–64)
+- **Super Rod:** Golduck (40%, Lv 52–60), Milotic (40%, Lv 52–60), Gastrodon (15%, Lv 52–60), Basculgion (5%, Lv 52–60)
+- **Rippling Rod:** Dragalge (80%, Lv 54–64), Gastrodon (15%, Lv 54–64), Basculgion (5%, Lv 54–64)
 
 ### Route 23 (`enc_131`, Postgame/Special)
 
@@ -1040,12 +1040,12 @@
 
 ### Pledge Grove (Early Forest) (`enc_135`, Split 0)
 
-- **Grass:** Shroomish (20%, Lv 4–6), Budew (20%, Lv 4–6), Voltorb [F1] (10%, Lv 4–6), Eevee (10%, Lv 4–6), Wurmple (10%, Lv 4–6), Ralts (10%, Lv 4–6), Farfetch'd [F1] (5%, Lv 4–6), Riolu (5%, Lv 4–6), Snivy (5%, Lv 4–6), Nymble (5%, Lv 4–6)
-- **Shimmering Grass:** Shroomish (30%, Lv 4–6), Budew (20%, Lv 4–6), Ralts (15%, Lv 4–6), Eevee (10%, Lv 4–6), Riolu (10%, Lv 4–6), Snivy (10%, Lv 4–6), Nymble (5%, Lv 4–6)
+- **Grass:** Shroomish (20%, Lv 4–6), Budew (20%, Lv 4–6), Voltorb [F1] (10%, Lv 4–6), Eevee (10%, Lv 4–6), Wurmple (10%, Lv 4–6), Ralts (10%, Lv 4–6), Farfetch'd [F1] (5%, Lv 4–6), Riolu (5%, Lv 4–6), Petilil (5%, Lv 4–6), Nymble (5%, Lv 4–6)
+- **Shimmering Grass:** Shroomish (30%, Lv 4–6), Budew (20%, Lv 4–6), Ralts (15%, Lv 4–6), Eevee (10%, Lv 4–6), Riolu (10%, Lv 4–6), Cottonee (10%, Lv 4–6), Nymble (5%, Lv 4–6)
 
 ### Flower Paradise (`enc_136`, Split 9)
 
-- **Grass:** Florges (25%, Lv 74–77), Comfey (20%, Lv 74–77), Lilligant (15%, Lv 74–77), Meganium (10%, Lv 74–77), Bellossom (10%, Lv 74–77), Cherrim (10%, Lv 74–77), Roserade (5%, Lv 74–77), Ribombee (5%, Lv 74–77)
+- **Grass:** Florges (20%, Lv 74–77), Comfey (20%, Lv 74–77), Lilligant (15%, Lv 74–77), Meganium (10%, Lv 74–77), Bellossom (10%, Lv 74–77), Cherrim (10%, Lv 74–77), Treecko (5%, Lv 74–77), Roserade (5%, Lv 74–77), Ribombee (5%, Lv 74–77)
 - **Shimmering Grass:** Florges (30%, Lv 74–77), Comfey (20%, Lv 74–77), Lilligant (15%, Lv 74–77), Meganium (10%, Lv 74–77), Bellossom (10%, Lv 74–77), Ribombee (10%, Lv 74–77), Roserade (5%, Lv 74–77)
 
 ### Zone enc_137 (`enc_137`, Postgame/Special)
@@ -1083,12 +1083,12 @@
 
 ### Mt. Silver Foothills (`enc_142`, Split 9)
 
-- **Grass:** Salamence (30%, Lv 92–94), Goodra (20%, Lv 92–94), Kommo-o (15%, Lv 92–94), Kingambit (10%, Lv 92–94), Ursaluna (10%, Lv 92–94), Archaludon (10%, Lv 92–94), Volcarona (5%, Lv 92–94)
+- **Grass:** Salamence (30%, Lv 92–94), Goodra (20%, Lv 92–94), Kommo-o (10%, Lv 92–94), Kingambit (10%, Lv 92–94), Ursaluna (10%, Lv 92–94), Archaludon (10%, Lv 92–94), Bagon (5%, Lv 92–94), Volcarona (5%, Lv 92–94)
 - **Shimmering Grass:** Salamence (30%, Lv 92–94), Goodra (20%, Lv 92–94), Kommo-o (15%, Lv 92–94), Kingambit (10%, Lv 92–94), Ursaluna (10%, Lv 92–94), Archaludon (10%, Lv 92–94), Drilbur (5%, Lv 92–94)
 
 ### Mt. Silver Chamber A (`enc_143`, Split 9)
 
-- **Grass:** Tyranitar (30%, Lv 92–94), Garchomp (20%, Lv 92–94), Metagross (15%, Lv 92–94), Dragonite (10%, Lv 92–94), Hydreigon (10%, Lv 92–94), Baxcalibur (10%, Lv 92–94), Dragapult (5%, Lv 92–94)
+- **Grass:** Tyranitar (30%, Lv 92–94), Garchomp (20%, Lv 92–94), Dragonite (10%, Lv 92–94), Metagross (10%, Lv 92–94), Hydreigon (10%, Lv 92–94), Baxcalibur (10%, Lv 92–94), Dreepy (5%, Lv 92–94), Dragapult (5%, Lv 92–94)
 - **Shimmering Grass:** Tyranitar (30%, Lv 92–94), Garchomp (20%, Lv 92–94), Metagross (15%, Lv 92–94), Dragonite (10%, Lv 92–94), Hydreigon (10%, Lv 92–94), Baxcalibur (10%, Lv 92–94), Drilbur (5%, Lv 92–94)
 
 ### Mt. Silver Chamber B (`enc_144`, Split 9)
@@ -1105,7 +1105,7 @@
 ### Zone enc_146 (`enc_146`, Postgame/Special)
 
 - **Grass:** Ditto (25%, Lv 92–94), Togekiss (20%, Lv 92–94), Eevee (10%, Lv 92–94), Blissey (10%, Lv 92–94), Absol (10%, Lv 92–94), Mimikyu (10%, Lv 92–94), Spiritomb (5%, Lv 92–94), Lucario (5%, Lv 92–94), Zoroark (5%, Lv 92–94)
-- **Shimmering Grass:** Ditto (25%, Lv 92–94), Togekiss (20%, Lv 92–94), Eevee (10%, Lv 92–94), Blissey (10%, Lv 92–94), Absol (10%, Lv 92–94), Mimikyu (10%, Lv 92–94), Lapras (5%, Lv 92–94), Lucario (5%, Lv 92–94), Zoroark (5%, Lv 92–94)
+- **Shimmering Grass:** Zoroark (25%, Lv 92–94), Togekiss (20%, Lv 92–94), Eevee (15%, Lv 92–94), Blissey (10%, Lv 92–94), Absol (10%, Lv 92–94), Mimikyu (10%, Lv 92–94), Spiritomb (5%, Lv 92–94), Lucario (5%, Lv 92–94)
 - **Surf:** Lapras (60%, Lv 92–94), Mantine (30%, Lv 92–94), Alomomola (10%, Lv 92–94)
 - **Rippling Surf:** Lapras (60%, Lv 94–98), Milotic (30%, Lv 94–98), Mantine (5%, Lv 94–98), Alomomola (5%, Lv 94–98)
 - **Super Rod:** Kingdra (40%, Lv 92–94), Milotic (40%, Lv 92–94), Relicanth (20%, Lv 92–94)
@@ -1138,8 +1138,8 @@
 ### Zone enc_152 (`enc_152`, Postgame/Special)
 
 - **Grass:** Victreebel (25%, Lv 79–81), Jumpluff (20%, Lv 79–81), Arbok (10%, Lv 79–81), Exeggutor (10%, Lv 79–81), Ampharos (10%, Lv 79–81), Swoobat (10%, Lv 79–81), Bellossom (5%, Lv 79–81), Sunflora (5%, Lv 79–81), Sprigatito (5%, Lv 79–81)
-- **Surf:** Carracosta (60%, Lv 79–81), Jellicent (30%, Lv 79–81), Swanna (10%, Lv 79–81)
-- **Super Rod:** Golisopod (40%, Lv 79–81), Cramorant (40%, Lv 79–81), Overqwil (20%, Lv 79–81)
+- **Surf:** Carracosta (60%, Lv 79–81), Jellicent (30%, Lv 79–81), Swanna (5%, Lv 79–81), Cramorant (5%, Lv 79–81)
+- **Super Rod:** Carracosta (40%, Lv 79–81), Golisopod (40%, Lv 79–81), Overqwil (20%, Lv 79–81)
 
 ### Route 33 (Johto) (`enc_153`, Split 9)
 
@@ -1159,7 +1159,7 @@
 
 ### Route 36 (Johto) (`enc_156`, Split 9)
 
-- **Grass:** Sudowoodo (30%, Lv 84–86), Arcanine (20%, Lv 84–86), Ninetales (10%, Lv 84–86), Roserade (10%, Lv 84–86), Trevenant (10%, Lv 84–86), Wyrdeer (10%, Lv 84–86), Turtwig (5%, Lv 84–86), Florges (5%, Lv 84–86)
+- **Grass:** Sudowoodo (25%, Lv 84–86), Arcanine (20%, Lv 84–86), Ninetales (10%, Lv 84–86), Roserade (10%, Lv 84–86), Trevenant (10%, Lv 84–86), Wyrdeer (10%, Lv 84–86), Vulpix (5%, Lv 84–86), Turtwig (5%, Lv 84–86), Florges (5%, Lv 84–86)
 
 ### Route 37 (Johto) (`enc_157`, Split 9)
 
@@ -1275,7 +1275,7 @@
 ### Burned Tower (Johto) (`enc_171`, Split 9)
 
 **Spring:**
-- **Grass:** Ceruledge (25%, Lv 78–80), Chandelure (20%, Lv 78–80), Ninetales (10%, Lv 78–80), Houndoom (10%, Lv 78–80), Magmortar (10%, Lv 78–80), Iron Moth (10%, Lv 78–80), Typhlosion (5%, Lv 78–80), Typhlosion [F1] (5%, Lv 78–80), Dusknoir (5%, Lv 78–80)
+- **Grass:** Ceruledge (25%, Lv 78–80), Chandelure (20%, Lv 78–80), Ninetales (10%, Lv 78–80), Houndoom (10%, Lv 78–80), Magmortar (10%, Lv 78–80), Iron Moth (10%, Lv 78–80), Typhlosion [F1] (5%, Lv 78–80), Dusknoir (5%, Lv 78–80), Charcadet (5%, Lv 78–80)
 **Summer:**
 - **Grass:** Raticate (20%, Lv 78–80), Weezing (20%, Lv 78–80), Typhlosion [F1] (10%, Lv 78–80), Magcargo (10%, Lv 78–80), Mismagius (10%, Lv 78–80), Salazzle (10%, Lv 78–80), Houndoom (5%, Lv 78–80), Drifblim (5%, Lv 78–80), Spiritomb (5%, Lv 78–80), Iron Moth (5%, Lv 78–80)
 **Autumn:**
@@ -1286,7 +1286,7 @@
 ### Burned Tower (B1F) (`enc_172`, Split 9)
 
 **Spring:**
-- **Grass:** Ceruledge (25%, Lv 78–80), Chandelure (20%, Lv 78–80), Houndoom (15%, Lv 78–80), Typhlosion (10%, Lv 78–80), Magmortar (10%, Lv 78–80), FluttrMane (10%, Lv 78–80), Ninetales (5%, Lv 78–80), Dusknoir (5%, Lv 78–80)
+- **Grass:** Chandelure (20%, Lv 78–80), Ceruledge (20%, Lv 78–80), Houndoom (15%, Lv 78–80), Typhlosion (10%, Lv 78–80), Magmortar (10%, Lv 78–80), FluttrMane (10%, Lv 78–80), Ninetales (5%, Lv 78–80), Cyndaquil (5%, Lv 78–80), Dusknoir (5%, Lv 78–80)
 **Summer:**
 - **Grass:** Raticate (20%, Lv 78–80), Weezing (20%, Lv 78–80), Typhlosion [F1] (10%, Lv 78–80), Mismagius (10%, Lv 78–80), Magmortar (10%, Lv 78–80), Salazzle (10%, Lv 78–80), Houndoom (5%, Lv 78–80), Drifblim (5%, Lv 78–80), Spiritomb (5%, Lv 78–80), FluttrMane (5%, Lv 78–80)
 **Autumn:**
@@ -1341,20 +1341,20 @@
 
 ### Slowpoke Well (1F) (`enc_179`, Split 9)
 
-- **Grass:** Slowbro (30%, Lv 79–81), Slowking (20%, Lv 79–81), Crobat (15%, Lv 79–81), Quagsire (10%, Lv 79–81), Slowking [F1] (10%, Lv 79–81), Clodsire (10%, Lv 79–81), Gastrodon (5%, Lv 79–81)
+- **Grass:** Slowbro (25%, Lv 79–81), Slowking (20%, Lv 79–81), Crobat (15%, Lv 79–81), Quagsire (10%, Lv 79–81), Slowking [F1] (10%, Lv 79–81), Clodsire (10%, Lv 79–81), Totodile (5%, Lv 79–81), Gastrodon (5%, Lv 79–81)
 - **Surf:** Slowbro (60%, Lv 79–81), Slowking (30%, Lv 79–81), Quagsire (10%, Lv 79–81)
 - **Super Rod:** Kingler (40%, Lv 79–81), Lanturn (40%, Lv 79–81), Crawdaunt (15%, Lv 79–81), Seaking (5%, Lv 79–81)
 
 ### Slowpoke Well (B2F) (`enc_180`, Split 9)
 
-- **Grass:** Slowking (35%, Lv 79–81), Slowbro (20%, Lv 79–81), Crobat (15%, Lv 79–81), Gastrodon (10%, Lv 79–81), Clodsire (10%, Lv 79–81), Toxapex (10%, Lv 79–81)
+- **Grass:** Slowking (35%, Lv 79–81), Slowbro (20%, Lv 79–81), Crobat (15%, Lv 79–81), Quagsire (10%, Lv 79–81), Gastrodon (10%, Lv 79–81), Clodsire (10%, Lv 79–81)
 - **Surf:** Slowking (60%, Lv 79–81), Slowbro (30%, Lv 79–81), Toxapex (10%, Lv 79–81)
 - **Super Rod:** Milotic (40%, Lv 79–81), Basculgion (40%, Lv 79–81), Dragalge (15%, Lv 79–81), Kingler (5%, Lv 79–81)
 
 ### National Park (Johto) (`enc_181`, Split 9)
 
 **Spring:**
-- **Grass:** Scizor (20%, Lv 84–86), Heracross (20%, Lv 84–86), Pinsir (10%, Lv 84–86), Volcarona (10%, Lv 84–86), BruteBonnt (10%, Lv 84–86), SlithrWing (10%, Lv 84–86), Yanmega (5%, Lv 84–86), Lilligant [F1] (5%, Lv 84–86), Ribombee (5%, Lv 84–86), Kleavor (5%, Lv 84–86)
+- **Grass:** Scizor (20%, Lv 84–86), Heracross (20%, Lv 84–86), Pinsir (10%, Lv 84–86), Volcarona (10%, Lv 84–86), BruteBonnt (10%, Lv 84–86), SlithrWing (10%, Lv 84–86), Scyther (5%, Lv 84–86), Chikorita (5%, Lv 84–86), Yanmega (5%, Lv 84–86), Lilligant [F1] (5%, Lv 84–86)
 **Summer:**
 - **Grass:** Butterfree (20%, Lv 84–86), Sunflora (20%, Lv 84–86), Beedrill (10%, Lv 84–86), Volbeat (10%, Lv 84–86), Illumise (10%, Lv 84–86), Kricketune (10%, Lv 84–86), Scyther (5%, Lv 84–86), Spidops (5%, Lv 84–86), Rabsca (5%, Lv 84–86), SlithrWing (5%, Lv 84–86)
 **Autumn:**
@@ -1455,7 +1455,7 @@
 
 ### Johto Victory Road (1F) (`enc_198`, Split 9)
 
-- **Grass:** Tyranitar (25%, Lv 90–92), Donphan (20%, Lv 90–92), Ursaluna (15%, Lv 90–92), Steelix (10%, Lv 90–92), Aggron (10%, Lv 90–92), IronValint (10%, Lv 90–92), Metagross (5%, Lv 90–92), Annihilape (5%, Lv 90–92)
+- **Grass:** Donphan (20%, Lv 90–92), Tyranitar (20%, Lv 90–92), Ursaluna (15%, Lv 90–92), Steelix (10%, Lv 90–92), Aggron (10%, Lv 90–92), IronValint (10%, Lv 90–92), Mankey (5%, Lv 90–92), Metagross (5%, Lv 90–92), Annihilape (5%, Lv 90–92)
 
 ### Johto Victory Road (2F) (`enc_199`, Split 9)
 
@@ -1526,16 +1526,16 @@
 
 ### Ice Path (Johto) (`enc_208`, Split 9)
 
-- **Grass:** Weavile (30%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Cetitan (10%, Lv 89–91), Arctovish (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
+- **Grass:** Weavile (30%, Lv 89–91), Mamoswine (20%, Lv 89–91), Cryogonal (10%, Lv 89–91), Frosmoth (10%, Lv 89–91), Cetitan (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), Baxcalibur (5%, Lv 89–91), Frigibax (5%, Lv 89–91)
 
 ### Ice Path (B1F) (`enc_209`, Split 9)
 
-- **Grass:** Weavile (30%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Cetitan (10%, Lv 89–91), Arctovish (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
+- **Grass:** Weavile (30%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Glaceon (10%, Lv 89–91), Cetitan (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
 
 ### Ice Path (B2F) (`enc_210`, Split 9)
 
 **Spring:**
-- **Grass:** Weavile (25%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Cetitan (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), IronBundle (10%, Lv 89–91), Arctovish (5%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
+- **Grass:** Weavile (25%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Cetitan (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), IronBundle (10%, Lv 89–91), Aurorus (5%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
 **Summer:**
 - **Grass:** Mamoswine (20%, Lv 89–91), Beartic (20%, Lv 89–91), Jynx (10%, Lv 89–91), Delibird (10%, Lv 89–91), Avalugg (10%, Lv 89–91), Arctozolt (10%, Lv 89–91), Sandslash [F1] (5%, Lv 89–91), Vanilluxe (5%, Lv 89–91), Frosmoth (5%, Lv 89–91), IronBundle (5%, Lv 89–91)
 **Autumn:**
@@ -1545,7 +1545,7 @@
 
 ### Ice Path (B3F) (`enc_211`, Split 9)
 
-- **Grass:** Weavile (30%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Cetitan (10%, Lv 89–91), Arctovish (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
+- **Grass:** Weavile (30%, Lv 89–91), Mamoswine (20%, Lv 89–91), Frosmoth (15%, Lv 89–91), Beartic (10%, Lv 89–91), Cetitan (10%, Lv 89–91), Mr. Rime (10%, Lv 89–91), Baxcalibur (5%, Lv 89–91)
 
 ### Zone enc_212 (`enc_212`, Postgame/Special)
 
@@ -1555,27 +1555,27 @@
 
 ### Cliff Cave (Johto) (`enc_213`, Split 9)
 
-- **Grass:** Steelix (30%, Lv 79–81), Crobat (20%, Lv 79–81), Kingler (15%, Lv 79–81), Machamp (10%, Lv 79–81), Garganacl (10%, Lv 79–81), Kleavor (10%, Lv 79–81), Lycanroc (5%, Lv 79–81)
+- **Grass:** Steelix (30%, Lv 79–81), Crobat (20%, Lv 79–81), Machamp (10%, Lv 79–81), Kingler (10%, Lv 79–81), Garganacl (10%, Lv 79–81), Kleavor (10%, Lv 79–81), Squirtle (5%, Lv 79–81), Lycanroc (5%, Lv 79–81)
 
 ### Zone enc_214 (`enc_214`, Postgame/Special)
 
-- **Grass:** Dewgong (25%, Lv 79–81), Barbaracle (20%, Lv 79–81), Hariyama (10%, Lv 79–81), Absol (10%, Lv 79–81), Gastrodon (10%, Lv 79–81), Carracosta (10%, Lv 79–81), Chimecho (5%, Lv 79–81), Bronzong (5%, Lv 79–81), Pyukumuku (5%, Lv 79–81)
-- **Surf:** Tentacruel (60%, Lv 79–81), Jellicent (30%, Lv 79–81), Seadra (10%, Lv 79–81)
-- **Super Rod:** Gyarados (40%, Lv 79–81), Overqwil (40%, Lv 79–81), Gorebyss (20%, Lv 79–81)
+- **Grass:** Carracosta (35%, Lv 79–81), Barbaracle (25%, Lv 79–81), Hariyama (10%, Lv 79–81), Absol (10%, Lv 79–81), Gastrodon (10%, Lv 79–81), Chimecho (5%, Lv 79–81), Bronzong (5%, Lv 79–81)
+- **Surf:** Tentacruel (60%, Lv 79–81), Jellicent (30%, Lv 79–81), Dewgong (5%, Lv 79–81), Seadra (5%, Lv 79–81)
+- **Super Rod:** Gyarados (40%, Lv 79–81), Overqwil (40%, Lv 79–81), Pyukumuku (15%, Lv 79–81), Gorebyss (5%, Lv 79–81)
 
 ### Whirl Islands (Johto) (`enc_215`, Split 9)
 
-- **Grass:** Kingler (30%, Lv 79–81), Starmie (20%, Lv 79–81), Lapras (15%, Lv 79–81), Clawitzer (10%, Lv 79–81), Dondozo (10%, Lv 79–81), Basculgion (10%, Lv 79–81), Milotic (5%, Lv 79–81)
+- **Grass:** Golduck (20%, Lv 79–81), Slowbro (20%, Lv 79–81), Kingler (10%, Lv 79–81), Crobat (10%, Lv 79–81), Gastrodon (10%, Lv 79–81), Barbaracle (10%, Lv 79–81), Poliwrath (5%, Lv 79–81), Kabutops (5%, Lv 79–81), Crawdaunt (5%, Lv 79–81), Carracosta (5%, Lv 79–81)
 
 ### Zone enc_216 (`enc_216`, Postgame/Special)
 
-- **Grass:** Dewgong (25%, Lv 80–82), Barbaracle (20%, Lv 80–82), Hariyama (10%, Lv 80–82), Absol (10%, Lv 80–82), Gastrodon (10%, Lv 80–82), Carracosta (10%, Lv 80–82), Chimecho (5%, Lv 80–82), Bronzong (5%, Lv 80–82), Pyukumuku (5%, Lv 80–82)
-- **Surf:** Tentacruel (60%, Lv 80–82), Jellicent (30%, Lv 80–82), Seadra (10%, Lv 80–82)
-- **Super Rod:** Gyarados (40%, Lv 80–82), Overqwil (40%, Lv 80–82), Gorebyss (20%, Lv 80–82)
+- **Grass:** Gastrodon (35%, Lv 80–82), Barbaracle (25%, Lv 80–82), Hariyama (10%, Lv 80–82), Absol (10%, Lv 80–82), Carracosta (10%, Lv 80–82), Chimecho (5%, Lv 80–82), Bronzong (5%, Lv 80–82)
+- **Surf:** Tentacruel (60%, Lv 80–82), Jellicent (30%, Lv 80–82), Seadra (5%, Lv 80–82), Pyukumuku (5%, Lv 80–82)
+- **Super Rod:** Gyarados (40%, Lv 80–82), Overqwil (40%, Lv 80–82), Dewgong (15%, Lv 80–82), Gorebyss (5%, Lv 80–82)
 
 ### Whirl Islands (Deep) (`enc_217`, Split 9)
 
-- **Grass:** Kingler (30%, Lv 80–82), Starmie (20%, Lv 80–82), Lapras (15%, Lv 80–82), Clawitzer (10%, Lv 80–82), Dondozo (10%, Lv 80–82), Basculgion (10%, Lv 80–82), Milotic (5%, Lv 80–82)
+- **Grass:** Poliwrath (20%, Lv 80–82), Slowking (20%, Lv 80–82), Omastar (10%, Lv 80–82), Crobat (10%, Lv 80–82), Crawdaunt (10%, Lv 80–82), Drednaw (10%, Lv 80–82), Golduck (5%, Lv 80–82), Floatzel (5%, Lv 80–82), Gastrodon (5%, Lv 80–82), Barbaracle (5%, Lv 80–82)
 
 ### Ruins of Alph (`enc_218`, Split 9)
 

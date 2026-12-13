@@ -1,12 +1,12 @@
 # Boundless Black 2 Redux — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings
 
-> Auto-generated from `trainers_unova.json` (112), `trainers_johto.json` (22), `trainers_routes.json` (1004 route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` (17 granular Law 2 counterplay milestones), and `dialogue_hints.json` (18 Law 2 Gym Guide & League briefings).
+> Auto-generated from `trainers_unova.json` (112), `trainers_johto.json` (22), `trainers_routes.json` (1004 route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` (17 granular Law 2 counterplay milestones), and `dialogue_hints.json` (19 Law 2 Gym Guide & League briefings).
 
 ## 1. Difficulty Mode Scaling (Easy / Normal / Challenge)
 
 - **Easy Mode:** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, B2W2 dynamic `-1..-5` enemy level scaling, and Normal boss rosters (`0` EVs, selective held items).
 - **Normal Mode:** **Edge EXP Level Caps ON**, Shift/Set choice, brisk Law 11 route pacing (`2.52` avg mons & `9.2%` items overall — Unova `2.55`/`8.2%`, Johto `2.44`/`12.5%`, `0` 6-mon route teams), and focused Normal boss progression (`3→4→4→5→5→5→5→6` Gyms, `5`-mon E4 R1, `0` EVs across all 18 Normal counterparts incl. Normal Iris R1 `22` / R2 `25` IVs, selective tactical items).
-- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), B2W2 `+1..+5` route scaling (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + Cascade White AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated **31 IVs + 510 EVs** across all 18/18 Challenge bosses (**55/55 synced Nature/IV/EV overrides in `a/0/9/2[1272..1326]`**).
+- **Challenge Mode:** **Edge EXP Level Caps ON**, **Forced Set** (Battle Style hidden in Options), B2W2 `+1..+5` route scaling (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + Cascade White AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated **31 IVs + 508 effective EVs** across all 18/18 Challenge bosses (**55/55 synced Nature/IV/EV overrides in `a/0/9/2[1272..1326]`**).
 
 ## 2. Law 2 Gym Guide & League Tactical Briefings (`a/0/0/3`)
 
@@ -26,7 +26,8 @@
 - **Olivine City Gym (Jasmine):** *"Jasmine leads Rocky Helmet Skarmory, Magnezone, Tinkaton, Kingambit, Gholdengo, and Mega Steelix! / Fire, Fighting, and Ground coverage will crack her iron defense!"*
 - **Blackthorn City Gym (Clair):** *"Yo! Champ in the making! / Clair commands mythical Dragons, including Mega Dragalge, Garchomp, and her swift ace Kingdra! / Ice, Fairy, and Dragon moves--plus speed control--will claim her Badge!"*
 - **Mahogany Town Gym (Pryce):** *"Pryce commands Snow Warning Mega Abomasnow, Slush Rush Arctozolt, Weavile, and Thick Fat Mamoswine! / Brick Break, Fire, Fighting, and Steel moves--or weather control--will melt his frozen fortress!"*
-- **Unova Pokémon League Lobby (Elite Four & Iris):** *"The Elite Four test four pillars: Shauntal's Ghosts, Grimsley's Dark pivots, Marshal's Fighting bruisers, and Caitlin's Psychic setup--before Champion Iris's Dragons! / On Challenge Mode, expect full 6-mon EV-trained squads and Mega threats!"*
+- **Unova Pokémon League Lobby (Elite Four & Iris):** *"The Elite Four test four pillars: Shauntal's Ghosts, Grimsley's Dark pivots, Marshal's Fighting bruisers, and Caitlin's Psychic setup--before Champion Iris's Dragons! / Read the central plaza statue for per-room briefings, stock unlimited Evolution Stones at the Lobby Mart, and expect full 6-mon EV squads on Challenge Mode!"*
+- **Unova Pokémon League Plaza Statue (Individual E4 & Iris Briefings):** *"Engraved on the League Statue: / SW - Shauntal: Hex, Will-O-Wisp, and Mega Chandelure. Bring Dark breakers! / NW - Grimsley: Sucker Punch, Pursuit, and Moxie pivots. Bring Fairy/Fight! / SE - Marshal: Guts & Unburden bruisers (Hawlucha White Herb). Bring Flying! / NE - Caitlin: Psychic Terrain & Calm Mind sweepers. Bring Dark or Steel! / Summit - Champion Iris: Hydreigon, Haxorus, Dragonite & Dragon cores! Prep Fairy, Ice, and priority moves!"*
 
 ## 3. Law 2 Verified Counterplay Curriculum (17 Milestones)
 
@@ -41,7 +42,7 @@
 | **Drayden (Opelucid Gym)** | Split 6 / Lv 53 | **Clefable** (Route 13 (enc_121, catch Clefairy): Moonblast, Encore, Moonlight); **Weavile** (Route 11 (enc_119, catch Sneasel): Ice Shard, Icicle Crash, Night Slash); **Skarmory** (Reversal Mountain (Tunnel 55) (enc_55): Roost, Steel Wing, Spikes); **Jellicent** (Virbank Complex (Outer) (enc_46, catch Frillish): Will-O-Wisp, Hex, Recover) |
 | **Marlon (Humilau Gym)** | Split 7 / Lv 58 | **Gastrodon** (Castelia Sewers 1 (enc_37, catch Shellos): Earth Power, Recover, Toxic); **Amoonguss** (Lostlorn Forest (enc_126, catch Foongus): Giga Drain, Spore, Sludge Bomb); **Torkoal** (Reversal Mountain (Tunnel 55) (enc_55): Lava Plume, Earth Power, Protect); **Eelektross** (Chargestone Cave (1F) (enc_20, catch Tynamo): Thunderbolt, Giga Drain, Volt Switch) |
 | **Colress (Plasma Frigate)** | Split 7 / Lv 62 | **Excadrill** (Relic Passage (Castelia Side) (enc_81, catch Drilbur): Earthquake, Rock Slide, Swords Dance); **Volcarona** (Relic Castle (1F) (enc_12, catch Larvesta): Fiery Dance, Quiver Dance, Bug Buzz); **Chandelure** (Celestial Tower (2F) (enc_112, catch Litwick): Flamethrower, Shadow Ball, Will-O-Wisp) |
-| **Ghetsis (Giant Chasm)** | Split 8 / Lv 66 | **Mienshao** (Route 16 (Main) (enc_125, catch Mienfoo): Hi Jump Kick, U-turn, Fake Out); **Gardevoir** (Pledge Grove (Early Forest) (enc_135, catch Ralts): Moonblast, Psychic, Calm Mind); **Bisharp** (Route 11 (enc_119, catch Pawniard): Sucker Punch, Iron Head, Swords Dance) |
+| **Ghetsis (Giant Chasm)** | Split 8 / Lv 65 | **Mienshao** (Route 16 (Main) (enc_125, catch Mienfoo): Hi Jump Kick, U-turn, Fake Out); **Gardevoir** (Pledge Grove (Early Forest) (enc_135, catch Ralts): Moonblast, Psychic, Calm Mind); **Bisharp** (Route 11 (enc_119, catch Pawniard): Sucker Punch, Iron Head, Swords Dance) |
 | **Elite Four Shauntal (Unova League)** | Split 8 / Lv 72 | **Weavile** (Route 11 (enc_119, catch Sneasel): Icicle Crash, Night Slash, Ice Shard); **Kingambit** (Route 11 (enc_119, catch Pawniard): Iron Head, Sucker Punch, Swords Dance); **Krookodile** (Desert Resort (Inner) (enc_11, catch Sandile): Crunch, Earthquake, Rock Slide) |
 | **Elite Four Grimsley (Unova League)** | Split 8 / Lv 72 | **Mienshao** (Route 16 (Main) (enc_125, catch Mienfoo): Hi Jump Kick, U-turn, Fake Out); **Lucario** (Floccesy Ranch (Inner) (enc_45, catch Riolu): Close Combat, ExtremeSpeed, Aura Sphere); **Togekiss** (Route 14 (enc_122, catch Togetic): Moonblast, Air Slash, Roost) |
 | **Elite Four Marshal (Unova League)** | Split 8 / Lv 72 | **Gardevoir** (Pledge Grove (Early Forest) (enc_135, catch Ralts): Moonblast, Psychic, Calm Mind); **Togekiss** (Route 14 (enc_122, catch Togetic): Moonblast, Air Slash, Roost); **Chandelure** (Celestial Tower (2F) (enc_112, catch Litwick): Flamethrower, Shadow Ball, Will-O-Wisp) |
@@ -578,7 +579,7 @@
 | 61 | **Sneasler** | Unburden | Focus Sash | Close Combat, Dire Claw, Acrobatics, U-turn |
 | 61 | **Scizor** | Technician | Life Orb | Bullet Punch, U-turn, Close Combat, Swords Dance |
 | 61 | **Kingambit** | Default | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
-| 62 | **Malamar** | Contrary | Malamarite | Superpower, Night Slash, Psycho Cut, Rock Slide |
+| 62 | **Malamar** | Contrary | Leftovers | Superpower, Night Slash, Psycho Cut, Rock Slide |
 
 ### Shadow Triad [Normal] (`tr_498`, `evil_boss`, Split 7)
 
@@ -617,7 +618,7 @@
 | 63 | **Seismitoad** | Water Absorb | Rindo Berry | Stealth Rock, Scald, Earth Power, Sludge Bomb |
 | 63 | **Toxicroak** | Dry Skin | Focus Sash | Drain Punch, Gunk Shot, Sucker Punch, Swords Dance |
 | 64 | **Eelektross** | Levitate | Assault Vest | Volt Switch, Scald, Flamethrower, Giga Drain |
-| 64 | **Malamar** | Contrary | Sitrus Berry | Superpower, Knock Off, Psycho Cut, Rock Slide |
+| 64 | **Malamar** | Contrary | Malamarite | Superpower, Knock Off, Psycho Cut, Rock Slide |
 | 65 | **Hydreigon** | Levitate | Life Orb | Draco Meteor, Dark Pulse, Fire Blast, Flash Cannon |
 
 ### Hugh [Normal] (`tr_684`, `rival`, Split 8)

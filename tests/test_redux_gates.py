@@ -355,6 +355,128 @@ class TestReduxGates(unittest.TestCase):
         e_jh = self._validate_with_override('trainers_johto.json', mut_johto)
         self.assertTrue(any('[Law 11 Johto Inversion]' in e for e in e_jh))
 
+    def test_17_verify_rom_rejects_species_65535_ai0_type255_power0_script_and_dialogue_drift(self):
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        with tempfile.TemporaryDirectory() as td:
+            cases = [
+                # a) tr_207 species ID = 65535
+                ('a/0/9/2', lambda n: n.files.__setitem__(207, bytes(bytearray(n.files[207])[:4] + b'\xff\xff' + bytearray(n.files[207])[6:])), 'invalid species ID'),
+                # b) Challenge Burgh (tr_766) AI flags = 0
+                ('a/0/9/1', lambda n: n.files.__setitem__(766, bytes(bytearray(n.files[766])[:12] + b'\x00\x00\x00\x00' + bytearray(n.files[766])[16:])), 'trainer header a/0/9/1[766] mismatch'),
+                # c) Blastoise (species 9) type byte = 255
+                ('a/0/1/6', lambda n: n.files.__setitem__(9, bytes(bytearray(n.files[9])[:6] + b'\xff' + bytearray(n.files[9])[7:])), 'invalid personal types'),
+                # d) Parabolic Charge (move 570) power = 0
+                ('a/0/2/1', lambda n: n.files.__setitem__(570, bytes(bytearray(n.files[570])[:3] + b'\x00' + bytearray(n.files[570])[4:])), 'move record mismatch'),
+                # e) Burgh Scizorite reward script (a/0/5/6[976]@650) swapped to Beedrillite (651)
+                ('a/0/5/6', lambda n: n.files.__setitem__(976, bytes(bytearray(n.files[976])[:650] + struct.pack('<H', 651) + bytearray(n.files[976])[652:])), 'overworld/reward script mismatch'),
+                # f) Altered Gym Guide text in a/0/0/3[35]
+                ('a/0/0/3', lambda n: n.files.__setitem__(35, bytes(bytearray(n.files[35])[:-2] + bytes([n.files[35][-2] ^ 1, n.files[35][-1]]))), 'dialogue mismatch'),
+            ]
+            for idx, (narc_path, mut_fn, expected_msg) in enumerate(cases):
+                out_p = Path(td) / f'mut_{idx}.nds'
+                _mutate_rom_narc_in_place(REDUX_ROM, out_p, narc_path, mut_fn)
+                res = subprocess.run([sys.executable, str(ROOT / 'tools/verify_rom.py'), '--rom', str(out_p), '--with-redux'], capture_output=True, text=True)
+                self.assertNotEqual(res.returncode, 0, f'Case {idx} ({narc_path}) unexpectedly exited 0!')
+                self.assertIn(expected_msg, res.stdout + res.stderr, f'Case {idx} missing {expected_msg!r}')
+
+    def test_18_reject_validator_bypasses_grotto_ability_mask_cap_johto_region_and_guide(self):
+        # a) Duplicate Grotto ID + out-of-range form 31 + reversed level bounds
+        def mut_grotto_bad(g):
+            g['grottos'][1]['grotto_id'] = 0
+            g['grottos'][0]['pokemon_tiers'][0][0]['form'] = 31
+            g['grottos'][0]['pokemon_tiers'][0][0]['min_level'] = 60
+            g['grottos'][0]['pokemon_tiers'][0][0]['max_level'] = 40
+        e_g = self._validate_with_override('hidden_grottos.json', mut_grotto_bad)
+        self.assertTrue(any('Duplicate grotto_id' in e for e in e_g))
+        self.assertTrue(any('out-of-range form' in e for e in e_g))
+        self.assertTrue(any('invalid levels' in e for e in e_g))
+
+        # b) Law 4d ability_slot masking (ability string disagrees with compiled ability_slot!)
+        def mut_mask(u):
+            u['trainers'][0]['pokemon'][0]['ability_slot'] = 1
+            u['trainers'][0]['pokemon'][0]['ability'] = 'Levitate'
+        e_m = self._validate_with_override('trainers_unova.json', mut_mask)
+        self.assertTrue(any('[Law 4d Ability Mask]' in e for e in e_m))
+
+        # c) Law 2 Cheren cap inflated to 100
+        def mut_cap(c):
+            c['milestones'][0]['cap'] = 100
+        e_c = self._validate_with_override('curriculum.json', mut_cap)
+        self.assertTrue(any('[Law 2 Cap Binding]' in e for e in e_c))
+
+        # d) Law 11 Renamed Chuck at Lv 100 (bound by trainer ID 1059, not name!)
+        def mut_chuck(j):
+            for t in j['trainers']:
+                if t['id'] == 1059:
+                    t['name'] = 'RenamedChuck'
+                    for p in t['pokemon']:
+                        p['level'] = 100
+        e_j = self._validate_with_override('trainers_johto.json', mut_chuck)
+        self.assertTrue(any('[Law 11 Johto Inversion]' in e for e in e_j))
+
+        # e) Law 11 Route trainer with empty region tag
+        def mut_reg(r):
+            r['trainers'][0]['region'] = ''
+        e_r = self._validate_with_override('trainers_routes.json', mut_reg)
+        self.assertTrue(any('[Law 11 Route Region]' in e for e in e_r))
+
+        # f) Law 2b Deleting Burgh's Gym Guide (bank 35)
+        def mut_del_burgh(d):
+            d['hints'] = [h for h in d['hints'] if int(h['bank_id']) != 35]
+        e_d = self._validate_with_override('dialogue_hints.json', mut_del_burgh)
+        self.assertTrue(any('[Law 2b Missing Briefing]' in e and '35' in e for e in e_d))
+
+    def test_19_law_8n_ecology_and_option1_starter_pacing(self):
+        # a) Strict fish on land -> rejected
+        def mut_fish_land(e):
+            e['locations'][1]['methods']['grass'][0]['species'] = 'Seaking'
+        e1 = self._validate_with_override('encounters.json', mut_fish_land)
+        self.assertTrue(any('[Law 8n Ecology] Land table' in x for x in e1))
+
+        # b) Grounded terrestrial Fire mon in Surf -> rejected
+        def mut_land_surf(e):
+            for loc in e['locations']:
+                if 'surf' in loc['methods']:
+                    loc['methods']['surf'][0]['species'] = 'Magby'
+                    break
+        e2 = self._validate_with_override('encounters.json', mut_land_surf)
+        self.assertTrue(any('[Law 8n Ecology] Surf table' in x for x in e2))
+
+        # c) Bird on Fishing Rod -> rejected
+        def mut_bird_rod(e):
+            for loc in e['locations']:
+                if 'super_rod' in loc['methods']:
+                    loc['methods']['super_rod'][0]['species'] = 'Pelipper'
+                    break
+        e3 = self._validate_with_override('encounters.json', mut_bird_rod)
+        self.assertTrue(any('[Law 8n Ecology] Fishing table' in x for x in e3))
+
+        # d) Early wild starter in Split 0 -> rejected
+        def mut_early_starter(e):
+            for loc in e['locations']:
+                if loc.get('split') == 0 and 'grass' in loc['methods']:
+                    loc['methods']['grass'][0]['species'] = 'Snivy'
+                    break
+        e4 = self._validate_with_override('encounters.json', mut_early_starter)
+        self.assertTrue(any('[Law 8m Starter Pacing]' in x for x in e4))
+
+    def test_20_verify_docs_rejects_stale_difficulty_claims_in_hand_maintained_doctrine(self):
+        orig_read_text = Path.read_text
+        target = (ROOT / 'docs' / 'REDUX_PHILOSOPHY.md').resolve()
+
+        def fake_read_text(self_p: Path, *args, **kwargs):
+            txt = orig_read_text(self_p, *args, **kwargs)
+            if self_p.resolve() == target:
+                return txt + '\nChallenge bosses carry 510 EVs and higher AI flags.\n'
+            return txt
+
+        Path.read_text = fake_read_text
+        try:
+            errs = verify_docs()
+        finally:
+            Path.read_text = orig_read_text
+        self.assertTrue(any('REDUX_PHILOSOPHY.md' in e and '510 EVs' in e for e in errs))
+
 
 if __name__ == '__main__':
     unittest.main()

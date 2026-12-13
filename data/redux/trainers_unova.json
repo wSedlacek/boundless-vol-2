@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux — Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
+  "description": "Boundless Black 2 Redux \u2014 Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
   "trainers": [
     {
       "id": 171,
@@ -3316,7 +3316,7 @@
           "species": "Malamar",
           "level": 62,
           "ability": "Contrary",
-          "item": "Malamarite",
+          "item": "Leftovers",
           "moves": [
             "Superpower",
             "Night Slash",
@@ -3601,7 +3601,7 @@
             "Psycho Cut",
             "Rock Slide"
           ],
-          "item": "Sitrus Berry",
+          "item": "Malamarite",
           "ability": "Contrary"
         },
         {

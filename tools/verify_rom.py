@@ -442,12 +442,15 @@ def main():
         from tools.redux_lib import (
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
-            patch_tml1_compat, patch_hidden_grotto, get_personal_entry_idx, BB2Lookup,
+            build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
+            get_personal_entry_idx, BB2Lookup, write_move, write_personal,
+            patch_evolution_levels, patch_learnset, patch_script_items,
+            patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
         )
         from tools.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record & structural validation of ALL 15 Redux-modified NARCs (zero blind spots!)
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 15 Redux-modified NARCs!
         redux_all_narcs = (
             'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/5',
             'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/7/6',
@@ -458,6 +461,80 @@ def main():
         n127_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/7']])
         n012_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
         n085_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/5']])
+
+        # Independent expected NARC reconstruction from clean base ROMs + data/redux/*.json
+        n021_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/2/1']])
+        for m in load_redux_json('balance_moves.json', {'moves': []}).get('moves', []):
+            mid = lut_rx.move_id(m['move'])
+            n021_exp.files[mid] = write_move(bytes(n021_exp.files[mid]), m, lut_rx)
+
+        n016_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']])
+        sp_cfg_rx = load_redux_json('balance_species.json', {'species': [], 'evolutions': []})
+        for s in sp_cfg_rx.get('species', []):
+            pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(s['species']), int(s.get('form', 0)))
+            n016_exp.files[pidx] = write_personal(bytes(n016_exp.files[pidx]), s, lut_rx)
+
+        n019_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/9']])
+        for ev in sp_cfg_rx.get('evolutions', []):
+            sid = lut_rx.species_id(ev['species'])
+            tgt = lut_rx.species_id(ev['target']) if 'target' in ev else None
+            n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt)
+
+        ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
+        n018_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
+        for ls in ls_rx_cfg.get('learnsets', []):
+            lidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(ls['species']), int(ls.get('form', 0)))
+            p_raw = n016_exp.files[lidx]
+            mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+            n018_exp.files[lidx] = patch_learnset(
+                bytes(n018_exp.files[lidx]),
+                ls.get('add_moves', []),
+                lut_rx,
+                n021=n021_exp,
+                mon_types=mon_types,
+                remove_moves=ls.get('remove_moves'),
+            )
+        tm_bit_map_rx = build_tm_bit_map(r_enh)
+        for te in ls_rx_cfg.get('tm_additions', []):
+            pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(te['species']), int(te.get('form', 0)))
+            n016_exp.files[pidx] = patch_tm_compat(bytes(n016_exp.files[pidx]), te['add_tms'], tm_bit_map_rx, lut_rx)
+
+        n003_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
+        by_bank_rx: dict[int, dict[int, str]] = {}
+        for h in load_redux_json('dialogue_hints.json', {'hints': []}).get('hints', []):
+            by_bank_rx.setdefault(int(h['bank_id']), {})[int(h['line_id'])] = h['text']
+        for bid, repl in by_bank_rx.items():
+            n003_exp.files[bid] = patch_gen5_dialogue_table(bytes(n003_exp.files[bid]), repl)
+
+        n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
+        items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
+        if items_rx_cfg.get('items'):
+            patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
+
+        n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
+        for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
+            n127_exp.files[int(loc['enc_id'])] = patch_encounter_file(bytes(n127_exp.files[int(loc['enc_id'])]), loc, lut_rx)
+
+        n282_exp = ndspy.narc.NARC(r_col.files[f_col['a/2/8/2']])
+        n282_def = ndspy.narc.NARC(r_def.files[f_def['a/2/8/2']])
+        n282_exp.files[24] = bytes(n282_def.files[24])
+        n283_exp = ndspy.narc.NARC(r_col.files[f_col['a/2/8/3']])
+        n283_def = ndspy.narc.NARC(r_def.files[f_def['a/2/8/3']])
+        n283_exp.files[0] = bytes(n283_def.files[0])
+        mart_counts_exp = bytearray(n283_exp.files[0])
+        for mart in load_redux_json('economy_marts.json', {'marts': []}).get('marts', []):
+            midx = int(mart['mart_id'])
+            if 'replace_items' in mart:
+                m_items = [lut_rx.item_id(it) for it in mart['replace_items']]
+            else:
+                m_items = [struct.unpack_from('<H', n282_exp.files[midx], j)[0] for j in range(0, len(n282_exp.files[midx]), 2)]
+                for it in mart.get('add_items', []):
+                    iid = lut_rx.item_id(it)
+                    if iid not in m_items:
+                        m_items.append(iid)
+            n282_exp.files[midx] = b''.join(struct.pack('<H', x) for x in m_items)
+            mart_counts_exp[midx] = len(m_items)
+        n283_exp.files[0] = bytes(mart_counts_exp)
 
         for fn in redux_all_narcs:
             n_rx = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
@@ -478,9 +555,13 @@ def main():
                             assert soff + slen * 2 <= sec_size, f'Redux a/0/0/3[{idx}][{si}] string bounds overflow'
                         decoded = decode_gen5_text(rec)
                         assert len(decoded) == str_cnt, f'Redux a/0/0/3[{idx}] decode count mismatch'
+                    assert bytes(n_rx.files[idx]) == bytes(n003_exp.files[idx]), f'Redux a/0/0/3[{idx}] dialogue mismatch vs dialogue_hints.json!'
             elif fn == 'a/0/1/6':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) >= 76, f'Redux a/0/1/6[{idx}] truncated ({len(rec)} B)'
+                    if idx != 709:  # 709 is BB2's untouched Gen-6 boundary metadata table
+                        assert rec[6] < 18 and rec[7] < 18, f'Redux a/0/1/6[{idx}] invalid personal types ({rec[6]}, {rec[7]})'
+                    assert bytes(rec) == bytes(n016_exp.files[idx]), f'Redux a/0/1/6[{idx}] personal record mismatch!'
             elif fn == 'a/0/1/8':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) <= 104 and len(rec) >= 4 and len(rec) % 4 == 0, f'Redux a/0/1/8[{idx}] invalid learnset length {len(rec)} B'
@@ -490,6 +571,7 @@ def main():
                         mid, lv = struct.unpack_from('<HH', rec, off)
                         assert 1 <= mid < max_move_id, f'Redux a/0/1/8[{idx}] invalid move ID {mid} (>= {max_move_id})'
                         assert lv <= 100, f'Redux a/0/1/8[{idx}] invalid level {lv}'
+                    assert bytes(rec) == bytes(n018_exp.files[idx]), f'Redux a/0/1/8[{idx}] learnset mismatch!'
             elif fn == 'a/0/1/9':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) % 6 == 0, f'Redux a/0/1/9[{idx}] non-6B evo table ({len(rec)} B)'
@@ -499,9 +581,14 @@ def main():
                             assert tw != 0, f'Redux a/0/1/9[{idx}] active evo method {m} has zero target species'
                             base_t = tw & 0x7FF
                             assert 1 <= base_t <= 1085 and not (650 <= base_t <= 699), f'Redux a/0/1/9[{idx}] invalid evo target {tw:#x} (base={base_t})'
+                    assert bytes(rec) == bytes(n019_exp.files[idx]), f'Redux a/0/1/9[{idx}] evolution table mismatch!'
             elif fn == 'a/0/2/1':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) == 36, f'Redux a/0/2/1[{idx}] invalid move length {len(rec)} B'
+                    if idx > 0:
+                        assert rec[0] < 18, f'Redux a/0/2/1[{idx}] invalid move type {rec[0]}'
+                        assert rec[2] <= 2, f'Redux a/0/2/1[{idx}] invalid move category {rec[2]}'
+                    assert bytes(rec) == bytes(n021_exp.files[idx]), f'Redux a/0/2/1[{idx}] move record mismatch!'
             elif fn == 'a/0/2/5':
                 n025_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/5']])
                 for idx in range(len(n_rx.files)):
@@ -514,14 +601,14 @@ def main():
                 # Exact byte-for-byte TML1 content verification against declared ext_tm_additions!
                 exp_tml = bytearray(n025_def.files[1535])
                 ext_tm_map_rx = build_ext_tm_bit_map(r_enh)
-                ls_rx = load_redux_json('balance_learnsets.json', {'ext_tm_additions': []})
-                for te in ls_rx.get('ext_tm_additions', []):
+                for te in ls_rx_cfg.get('ext_tm_additions', []):
                     pidx = get_personal_entry_idx(n016_rx_cur, lut_rx.species_id(te['species']), int(te.get('form', 0)))
                     patch_tml1_compat(exp_tml, pidx, te['add_tms'], ext_tm_map_rx, lut_rx)
                 assert tml == bytes(exp_tml), 'Redux a/0/2/5[1535] TML1 compiled bitfield does not match declared ext_tm_additions!'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
                     assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
+                    assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Redux a/0/5/6[{idx}] overworld/reward script mismatch!'
             elif fn == 'a/1/2/7':
                 rate_off = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
                 for idx, rec in enumerate(n_rx.files):
@@ -538,6 +625,7 @@ def main():
                                     if sp != 0:
                                         assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
                                         assert 1 <= mn <= mx <= 100, f'Redux a/1/2/7[{idx}] s={s} invalid levels {mn}-{mx}'
+                    assert bytes(rec) == bytes(n127_exp.files[idx]), f'Redux a/1/2/7[{idx}] encounter table mismatch!'
             elif fn == 'a/2/9/6':
                 n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)
                 for hidx in range(58):
@@ -560,6 +648,7 @@ def main():
             elif fn == 'a/2/8/2':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) % 2 == 0, f'Redux a/2/8/2[{idx}] odd mart byte length {len(rec)}'
+                    assert bytes(rec) == bytes(n282_exp.files[idx]), f'Redux a/2/8/2[{idx}] mart inventory mismatch!'
             elif fn == 'a/2/8/3':
                 n282_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/2/8/2']])
                 counts = n_rx.files[0]
@@ -568,24 +657,53 @@ def main():
                     assert counts[midx] <= len(n282_rx.files[midx]) // 2, f'Redux a/2/8/3[0][{midx}] count {counts[midx]} > {len(n282_rx.files[midx])//2}'
                     if counts[midx] != n_ref.files[0][midx]:
                         assert counts[midx] == len(n282_rx.files[midx]) // 2, f'Redux modified mart {midx} count {counts[midx]} != {len(n282_rx.files[midx])//2}'
-        # Cross-check a/0/9/1 headers against a/0/9/2 party blobs AND validate all 55 boss override tables (a/0/9/2[1272..1326])
+                assert bytes(counts) == bytes(n283_exp.files[0]), 'Redux a/2/8/3[0] mart counts mismatch!'
+        # Cross-check ALL a/0/9/1 headers & a/0/9/2 party blobs (structural bounds + byte-exact match + 55 boss overrides!)
         n091_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/1']])
         n092_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
-        for tid in range(len(n091_rx.files)):
-            h = n091_rx.files[tid]
-            if len(h) >= 4 and h[3] > 0:
-                rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(h[0])
-                assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {h[0]}'
-                assert len(n092_rx.files[tid]) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
-        boss_tbl = read_boss_override_table(bytes(r_enh.arm9))
-        assert len(boss_tbl) == 55, f'Unexpected boss override table length {len(boss_tbl)}'
-        # Exact byte-for-byte verification of all 55 compiled boss Nature/IV/EV overrides against expected spreads!
+        n091_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/1']])
+        n092_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
         all_tr_rx = {}
         for tfn in ('trainers_unova.json', 'trainers_johto.json', 'trainers_routes.json'):
             for t in load_redux_json(tfn, {'trainers': []}).get('trainers', []):
-                all_tr_rx[int(t['id'])] = t
-        n092_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
-        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_rx_cur, n021_rx)
+                tid = int(t['id'])
+                all_tr_rx[tid] = t
+                hdr_e, party_e = encode_trainer(bytes(n091_exp.files[tid]), t, lut_rx, n016_exp)
+                n091_exp.files[tid] = hdr_e
+                n092_exp.files[tid] = party_e
+        for band in load_redux_json('trainer_polish.json', {'level_bands': []}).get('level_bands', []):
+            tmin, tmax = int(band['min_level']), int(band['max_level'])
+            for tid in band.get('trainer_ids', []):
+                tid = int(tid)
+                if tid in all_tr_rx or tid >= len(n091_exp.files) or len(n091_exp.files[tid]) < 4 or n091_exp.files[tid][3] == 0:
+                    continue
+                n092_exp.files[tid] = rescale_trainer_levels(bytes(n091_exp.files[tid]), bytes(n092_exp.files[tid]), tmin, tmax)
+        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp)
+
+        for tid in range(len(n091_rx.files)):
+            h = n091_rx.files[tid]
+            assert bytes(h) == bytes(n091_exp.files[tid]), f'Redux trainer header a/0/9/1[{tid}] mismatch!'
+            if len(h) >= 4 and h[3] > 0:
+                fmt = h[0]
+                rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
+                assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {fmt}'
+                pblob = bytes(n092_rx.files[tid])
+                assert len(pblob) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
+                for k in range(h[3]):
+                    off = k * rec_sz
+                    lv = struct.unpack_from('<H', pblob, off + 2)[0]
+                    sp = struct.unpack_from('<H', pblob, off + 4)[0]
+                    assert 1 <= lv <= 100, f'Redux tr_{tid} slot {k} invalid level {lv}'
+                    assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux tr_{tid} slot {k} invalid species ID {sp}'
+                    if fmt in (1, 3):
+                        mv_off = off + (10 if fmt == 3 else 8)
+                        for m_i in range(4):
+                            mid = struct.unpack_from('<H', pblob, mv_off + m_i * 2)[0]
+                            assert mid < max_move_id, f'Redux tr_{tid} slot {k} invalid move ID {mid}'
+            assert bytes(n092_rx.files[tid]) == bytes(n092_exp.files[tid]), f'Redux trainer party a/0/9/2[{tid}] mismatch!'
+
+        boss_tbl = read_boss_override_table(bytes(r_enh.arm9))
+        assert len(boss_tbl) == 55, f'Unexpected boss override table length {len(boss_tbl)}'
         for b_idx, (btid, max_slots) in enumerate(boss_tbl):
             ovr = bytes(n092_rx.files[1272 + b_idx])
             assert len(ovr) >= max_slots * 16 and len(ovr) % 16 == 0, f'Redux boss override a/0/9/2[{1272+b_idx}] bad len {len(ovr)}'
@@ -597,7 +715,7 @@ def main():
                 assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Redux boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
                 assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
             assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & inner-record verified (0 corruptions, byte-exact TML1 + 55 boss EV/Nature overrides + Pokédex Habitats a/2/9/6 & Area Map a/1/7/6 100% synced, valid move/species/text/evo IDs)!')
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, 55 boss overrides, Pokédex Habitats & Areas)!')
 
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_c['compactHash']
