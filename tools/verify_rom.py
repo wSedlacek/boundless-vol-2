@@ -490,7 +490,8 @@ def main():
                     assert len(rec) % 6 == 0, f'Redux a/0/1/9[{idx}] non-6B evo table ({len(rec)} B)'
                     for off in range(0, len(rec), 6):
                         m, _p, tw = struct.unpack_from('<HHH', rec, off)
-                        if m != 0 and tw != 0:
+                        if m != 0:
+                            assert tw != 0, f'Redux a/0/1/9[{idx}] active evo method {m} has zero target species'
                             base_t = tw & 0x7FF
                             assert 1 <= base_t <= 1085 and not (650 <= base_t <= 699), f'Redux a/0/1/9[{idx}] invalid evo target {tw:#x} (base={base_t})'
             elif fn == 'a/0/2/1':

@@ -9099,29 +9099,29 @@
           ],
           "rippling_surf": [
             {
-              "species": "Tentacruel",
-              "min": 41,
-              "max": 45
+              "species": "Walrein",
+              "min": 43,
+              "max": 49
             },
             {
-              "species": "Walrein",
-              "min": 41,
-              "max": 45
+              "species": "Tentacruel",
+              "min": 43,
+              "max": 49
             },
             {
               "species": "Dewgong",
-              "min": 41,
-              "max": 45
+              "min": 43,
+              "max": 49
             },
             {
               "species": "Palafin",
-              "min": 41,
-              "max": 45
+              "min": 43,
+              "max": 49
             },
             {
               "species": "Palafin",
-              "min": 41,
-              "max": 45
+              "min": 43,
+              "max": 49
             }
           ],
           "super_rod": [

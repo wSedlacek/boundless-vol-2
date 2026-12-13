@@ -583,7 +583,7 @@
 | **Infernape** | Lv 22 Fire Punch, Lv 28 Mach Punch, Lv 36 Drain Punch, Lv 36 Sky Uppercut, Lv 44 U-turn, Lv 47 Hammer Arm, Lv 48 Nasty Plot, Lv 58 Overheat | — |  |
 | **Piplup** | Lv 1 Hurricane, Lv 13 Chilling Water, Lv 36 Flip Turn, Lv 48 Roost | — |  |
 | **Prinplup** | Lv 1 Hurricane, Lv 13 Chilling Water, Lv 36 Flip Turn, Lv 48 Roost | — |  |
-| **Empoleon** | Lv 1 Hurricane, Lv 13 Chilling Water, Lv 36 Flip Turn, Lv 42 Flash Cannon, Lv 48 Roost, Lv 58 Steel Beam | Lv 1 FeatherDance, Lv 4 Growl, Lv 13 Baby-Doll Eyes, Lv 24 Swagger |  |
+| **Empoleon** | Lv 1 Hurricane, Lv 13 Chilling Water, Lv 36 Flip Turn, Lv 42 Flash Cannon, Lv 48 Roost, Lv 58 Steel Beam | Lv 1 FeatherDance, Lv 4 Growl, Lv 24 Swagger, Lv 46 Mist |  |
 | **Starly** | Lv 46 Drill Peck, Lv 48 Roost | — |  |
 | **Staravia** | Lv 46 Drill Peck, Lv 48 Roost | — |  |
 | **Staraptor** | Lv 1 Brick Break, Lv 13 Submission, Lv 34 Close Combat, Lv 40 Dual Wingbeat, Lv 46 Drill Peck, Lv 48 Roost, Lv 58 Superpower | — |  |
@@ -614,7 +614,7 @@
 | **Drifloon** | Lv 24 Uproar, Lv 27 Air Cutter, Lv 58 Heat Wave | — |  |
 | **Drifblim** | Lv 24 Uproar, Lv 27 Air Cutter, Lv 58 Heat Wave | — |  |
 | **Buneary** | Lv 33 Retaliate, Lv 36 Swords Dance, Lv 44 Body Slam, Lv 44 Triple Axel, Lv 58 Last Resort | — |  |
-| **Lopunny** | Lv 1 Mach Punch, Lv 1 Sky Uppercut, Lv 26 Jump Kick, Lv 32 Fake Out, Lv 33 Retaliate, Lv 36 Swords Dance, Lv 38 Hi Jump Kick, Lv 40 Close Combat, Lv 44 Body Slam, Lv 44 Triple Axel, Lv 58 Last Resort | Lv 1 Rototiller, Lv 13 Baby-Doll Eyes, Lv 46 Charm |  |
+| **Lopunny** | Lv 1 Mach Punch, Lv 1 Sky Uppercut, Lv 26 Jump Kick, Lv 32 Fake Out, Lv 33 Retaliate, Lv 36 Swords Dance, Lv 38 Hi Jump Kick, Lv 40 Close Combat, Lv 44 Body Slam, Lv 44 Triple Axel, Lv 58 Last Resort | Lv 1 Defense Curl, Lv 1 Rototiller, Lv 46 Charm |  |
 | **Mismagius** | Lv 14 Disarming Voice, Lv 28 Draining Kiss, Lv 30 Dazzling Gleam, Lv 38 Moonblast, Lv 44 Mystical Fire, Lv 50 Shadow Ball, Lv 58 Alluring Voice | — |  |
 | **Honchkrow** | Lv 58 Brave Bird | — |  |
 | **Glameow** | Lv 30 Thrash, Lv 39 Slash, Lv 58 Last Resort | — |  |
@@ -657,7 +657,7 @@
 | **Leafeon** | Lv 14 Trop Kick, Lv 21 Zen Headbutt, Lv 34 Sacred Sword, Lv 36 Hyper Voice, Lv 40 Calm Mind, Lv 40 High Horsepower, Lv 48 Solar Blade, Lv 58 Wood Hammer | — |  |
 | **Glaceon** | Lv 17 Uproar, Lv 32 Freeze-Dry, Lv 36 Dazzling Gleam, Lv 36 Hyper Voice, Lv 40 Earth Power, Lv 46 Calm Mind, Lv 53 Steel Beam | — |  |
 | **Gliscor** | Lv 21 Bone Club, Lv 30 Aerial Ace | — |  |
-| **Mamoswine** | Lv 36 Ice Shard, Lv 38 Icicle Crash, Lv 42 High Horsepower, Lv 46 Knock Off, Lv 48 Headlong Rush, Lv 58 Double-Edge | Lv 1 Baby-Doll Eyes |  |
+| **Mamoswine** | Lv 36 Ice Shard, Lv 38 Icicle Crash, Lv 42 High Horsepower, Lv 46 Knock Off, Lv 48 Headlong Rush, Lv 58 Double-Edge | Lv 1 Scary Face |  |
 | **Porygon-Z** | Lv 12 Shock Wave, Lv 24 Discharge, Lv 36 Thunderbolt, Lv 44 Volt Switch | — |  |
 | **Gallade** | Lv 45 Cross Poison | — |  |
 | **Probopass** | Lv 1 AncientPower, Lv 1 Shock Wave, Lv 28 Volt Switch, Lv 38 Discharge, Lv 48 Thunderbolt, Lv 58 Steel Beam | Lv 1 Block, Lv 1 Gravity |  |
@@ -682,7 +682,7 @@
 | **Serperior** | Lv 22 DragonBreath, Lv 32 Glare, Lv 36 Dragon Pulse, Lv 44 Aura Sphere, Lv 44 Draco Meteor, Lv 46 Energy Ball, Lv 48 Leaf Storm | — |  |
 | **Tepig** | Lv 12 Flame Wheel, Lv 13 Temper Flare, Lv 16 Headbutt, Lv 20 Take Down, Lv 30 Bulk Up, Lv 48 Wild Charge | — |  |
 | **Pignite** | Lv 12 Flame Wheel, Lv 13 Temper Flare, Lv 16 Headbutt, Lv 17 Bulldoze, Lv 20 Drain Punch, Lv 26 Flare Blitz, Lv 28 StompingTantrum, Lv 30 Bulk Up, Lv 36 Earthquake, Lv 39 High Horsepower, Lv 48 Wild Charge | Lv 1 Tail Whip, Lv 1 Odor Sleuth, Lv 13 Defense Curl |  |
-| **Emboar** | Lv 1 Rock Wrecker, Lv 12 Flame Wheel, Lv 13 Temper Flare, Lv 16 Headbutt, Lv 17 Bulldoze, Lv 30 Bulk Up, Lv 30 StompingTantrum, Lv 36 Drain Punch, Lv 36 Earthquake, Lv 39 High Horsepower, Lv 40 Flare Blitz, Lv 44 Head Smash, Lv 48 Headlong Rush, Lv 48 Wild Charge | Lv 1 Tackle, Lv 1 Tail Whip, Lv 1 Ember, Lv 1 Odor Sleuth, Lv 13 Defense Curl, Lv 23 Rollout |  |
+| **Emboar** | Lv 1 Rock Wrecker, Lv 12 Flame Wheel, Lv 13 Temper Flare, Lv 16 Headbutt, Lv 17 Bulldoze, Lv 30 Bulk Up, Lv 30 StompingTantrum, Lv 36 Drain Punch, Lv 36 Earthquake, Lv 39 High Horsepower, Lv 40 Flare Blitz, Lv 44 Head Smash, Lv 48 Headlong Rush, Lv 48 Wild Charge | Lv 1 Tackle, Lv 1 Tail Whip, Lv 1 Arm Thrust, Lv 1 Odor Sleuth, Lv 13 Defense Curl, Lv 23 Rollout |  |
 | **Oshawott** | Lv 14 Razor Shell, Lv 18 Aqua Jet, Lv 22 Aerial Ace, Lv 24 Night Slash, Lv 36 Aqua Cutter, Lv 42 Flip Turn, Lv 56 Crabhammer, Lv 58 Wave Crash | — |  |
 | **Dewott** | Lv 17 Revenge, Lv 18 Razor Shell, Lv 24 Night Slash, Lv 26 Aura Sphere, Lv 30 Sacred Sword, Lv 36 Aqua Cutter, Lv 42 Flip Turn, Lv 56 Crabhammer, Lv 58 Superpower, Lv 58 Wave Crash | Lv 1 Tackle, Lv 1 Focus Energy, Lv 5 Tail Whip |  |
 | **Samurott** | Lv 17 Revenge, Lv 26 Aura Sphere, Lv 28 Razor Shell, Lv 36 Aqua Cutter, Lv 36 Sacred Sword, Lv 42 Flip Turn, Lv 42 Night Slash, Lv 48 Swords Dance, Lv 56 Crabhammer, Lv 58 Superpower, Lv 58 Wave Crash | Lv 1 Tackle, Lv 1 Water Sport, Lv 5 Tail Whip, Lv 13 Focus Energy, Lv 21 Fury Cutter |  |
@@ -797,7 +797,7 @@
 | **Fraxure** | Lv 24 Smart Strike, Lv 38 Iron Head, Lv 48 Heavy Slam, Lv 49 Iron Tail, Lv 58 Close Combat, Lv 58 Dragon Rush | — |  |
 | **Haxorus** | Lv 24 Smart Strike, Lv 38 Iron Head, Lv 48 Heavy Slam, Lv 49 Iron Tail, Lv 58 Close Combat, Lv 58 Dragon Rush | — |  |
 | **Cubchoo** | Lv 16 Rock Smash, Lv 20 Focus Punch, Lv 26 Brick Break, Lv 38 Cross Chop, Lv 42 Close Combat, Lv 46 Ice Shard | — |  |
-| **Beartic** | Lv 16 Rock Smash, Lv 20 Focus Punch, Lv 37 Brick Break, Lv 38 Cross Chop, Lv 42 Close Combat, Lv 46 Ice Shard, Lv 58 Play Rough | Lv 1 Growl, Lv 15 Play Nice, Lv 25 Endure |  |
+| **Beartic** | Lv 16 Rock Smash, Lv 20 Focus Punch, Lv 37 Brick Break, Lv 38 Cross Chop, Lv 42 Close Combat, Lv 46 Ice Shard, Lv 58 Play Rough | Lv 1 Growl, Lv 15 Play Nice, Lv 29 Swagger |  |
 | **Cryogonal** | Lv 31 Dazzling Gleam, Lv 32 Flash Cannon, Lv 38 Freeze-Dry, Lv 44 Recover | — |  |
 | **Shelmet** | Lv 14 Snarl, Lv 20 Signal Beam, Lv 24 Dark Pulse, Lv 40 Energy Ball, Lv 40 Muddy Water, Lv 42 Sludge Bomb, Lv 46 Focus Blast | — |  |
 | **Accelgor** | Lv 16 Snarl, Lv 20 Signal Beam, Lv 34 Dark Pulse, Lv 38 Bug Buzz, Lv 40 Energy Ball, Lv 40 Muddy Water, Lv 42 Sludge Bomb, Lv 46 Focus Blast | — |  |
@@ -1001,7 +1001,7 @@
 | **Cursola** | Lv 12 AncientPower, Lv 38 Power Gem, Lv 44 Meteor Beam, Lv 48 Shadow Ball | — |  |
 | **Mr. Rime** | Lv 44 Ice Beam, Lv 56 Frost Breath | Lv 1 Safeguard, Lv 1 Recycle |  |
 | **Dracozolt** | Lv 12 Twister, Lv 44 Dragon Claw | — |  |
-| **Dudnsparce** | Lv 12 Quick Attack, Lv 28 Uproar, Lv 32 Coil, Lv 36 Earth Power, Lv 38 Roost, Lv 42 Earthquake, Lv 44 Moonblast, Lv 50 Boomburst | Lv 1 Defense Curl, Lv 3 Rollout, Lv 6 Spite, Lv 11 Screech, Lv 48 Endure |  |
+| **Dudnsparce** | Lv 12 Quick Attack, Lv 28 Uproar, Lv 32 Coil, Lv 36 Earth Power, Lv 38 Roost, Lv 42 Earthquake, Lv 44 Moonblast, Lv 50 Boomburst | Lv 1 Defense Curl, Lv 1 Flail, Lv 3 Rollout, Lv 6 Spite, Lv 11 Screech |  |
 | **Meltan** | Lv 12 Gyro Ball, Lv 16 Mirror Shot, Lv 28 Flash Cannon | — |  |
 | **Melmetal** | Lv 12 Gyro Ball, Lv 16 Mirror Shot, Lv 28 Flash Cannon | — | Packed-form evolution inheritance |
 

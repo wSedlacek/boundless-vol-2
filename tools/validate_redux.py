@@ -132,7 +132,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[balance_learnsets] {ls.get('species')} exceeds 104 B (25 moves) ARM9 cap: {len(patched)} B")
             for _lv, tmid in trimmed:
                 tname = lut.move_names[tmid] if 0 <= tmid < len(lut.move_names) else ''
-                prio = struct.unpack_from('<b', n021.files[tmid], 7)[0] if 0 <= tmid < len(n021.files) and len(n021.files[tmid]) >= 8 else 0
+                prio = struct.unpack_from('<b', n021.files[tmid], 6)[0] if 0 <= tmid < len(n021.files) and len(n021.files[tmid]) >= 7 else 0
                 if norm_key(tname) in _LEARNSET_PROTECTED_MOVES or prio > 0:
                     protected_trimmed_count += 1
                     errors.append(f"[Law 8g Protected Trim] {ls['species']}(f={form}) cap-trimmed protected/priority move {tname!r}")
@@ -756,16 +756,29 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 8h Retype STAB] {s['species']}(f={fm}) gained type {nt} with 0 damaging STAB moves")
 
     # Law 8i: Pokédex Habitat List (a/2/9/6[0..57]) & Area Detail Map (a/1/7/6[0..1246]) Parity Gate
-    # 1) Verify every a/0/1/2 zone belonging to any of the 58 habitat place_name_ids is covered in HABITAT_ENC_MAP
+    # 1) Verify every a/0/1/2 zone-to-place_name_id mapping matches HABITAT_ENC_MAP per habitat (catches swaps!)
     zdata = bytes(n012.files[0])
-    hab_pids = {pid for pid, _nm, _eids in HABITAT_ENC_MAP.values()}
-    mapped_eids = {eid for _pid, _nm, eids in HABITAT_ENC_MAP.values() for eid in eids}
+    pid_to_zone_eids: dict[int, set[int]] = {}
     for zid in range(len(zdata) // 48):
         zrec = zdata[zid * 48 : (zid + 1) * 48]
         eid = zrec[20]
         pid = zrec[26] | ((zrec[27] & 0x03) << 8)
-        if pid in hab_pids and eid < len(n127.files) and eid not in mapped_eids:
-            errors.append(f"[Law 8i Habitat Coverage] Zone {zid} (pid={pid}) enc_{eid} missing from HABITAT_ENC_MAP")
+        if eid < len(n127.files) and len(n127.files[eid]) in (232, 928):
+            pid_to_zone_eids.setdefault(pid, set()).add(eid)
+    # Canonical multi-place dungeons combining adjacent sub-chambers under one Pokédex Habitat entry:
+    # - hab[3] Clay Tunnel (137) + Underground Ruins (149) + Iron/Iceberg/Rock Peak Chambers (150..152)
+    # - hab[49] Mistralton Cave (54) + Guidance Chamber (74)
+    _HABITAT_SUB_PIDS: dict[int, set[int]] = {
+        137: {137, 149, 150, 151, 152},
+        54: {54, 74},
+    }
+    for hidx, (pid, _nm, eids) in HABITAT_ENC_MAP.items():
+        allowed_pids = _HABITAT_SUB_PIDS.get(pid, {pid})
+        expected_eids = set().union(*(pid_to_zone_eids.get(p, set()) for p in allowed_pids))
+        if set(eids) != expected_eids:
+            errors.append(
+                f"[Law 8i Habitat Zone Map] a/2/9/6[{hidx}] (pid={pid}) eids={sorted(eids)} != a/0/1/2 expected {sorted(expected_eids)}"
+            )
 
     n296_sim, hab_counts = rebuild_pokedex_habitat_narc(n127, n296)
     for hidx, cnt in hab_counts.items():
@@ -799,14 +812,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     for fid_a, blob in enumerate(n176_sim.files):
         if len(blob) != 345:
             errors.append(f"[Law 8i Area Len] a/1/7/6[{fid_a}] length {len(blob)} != 345")
-    # Verify every wild (species, form) in the 57 Town Map areas has non-zero bits in rebuilt a/1/7/6
+    # Verify every wild (species, form) in the 57 Town Map areas (resolved directly via a/0/1/2) has non-zero bits in rebuilt a/1/7/6
     tm0 = bytes(n085.files[0])
-    pid_to_encs = {pid: eids for _h, (pid, _nm, eids) in HABITAT_ENC_MAP.items()}
     for slot_idx in range(85):
         zid = struct.unpack_from('<H', tm0, slot_idx * 54)[0]
         zrec = zdata[zid * 48 : (zid + 1) * 48]
         pid = zrec[26] | ((zrec[27] & 0x03) << 8)
-        for eid in pid_to_encs.get(pid, ()):
+        slot_eids = sorted(set().union(*(pid_to_zone_eids.get(p, set()) for p in _HABITAT_SUB_PIDS.get(pid, {pid}))))
+        for eid in slot_eids:
             raw_e = bytes(n127.files[eid])
             if len(raw_e) not in (232, 928):
                 continue
@@ -925,16 +938,24 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 2 Foreshadow] {ms_name} foreshadowing trainer tr_{ftid} does not exist or is empty")
         solutions = ms.get('intended_solutions', [])
         distinct_sol_species = {norm_key(str(s.get('species', ''))) for s in solutions if s.get('species')}
+        distinct_tier2_species = {
+            norm_key(str(s.get('species', '')))
+            for s in solutions
+            if s.get('species') and int(s.get('tier', 1)) <= 2
+        }
         if len(solutions) < 3 or len(distinct_sol_species) < 3:
             errors.append(f"[Law 2 Counterplay] {ms_name} lists only {len(distinct_sol_species)} distinct intended solutions (min 3)")
+        if len(distinct_tier2_species) < 3:
+            errors.append(f"[Law 2 Tier<=2] {ms_name} lists only {len(distinct_tier2_species)} distinct Tier<=2 intended solutions (min 3)")
         for sol in solutions:
             try:
                 sp_id = lut.species_id(sol['species'])
                 if not str(sol.get('source', '')).strip():
                     errors.append(f"[Law 2 Source] {ms_name} {sol['species']} missing source description")
                 sol_moves = sol.get('moves', [])
-                if len(sol_moves) < 2:
-                    errors.append(f"[Law 2 Moves] {ms_name} {sol['species']} lists only {len(sol_moves)} moves (min 2)")
+                distinct_sol_moves = {norm_key(str(m)) for m in sol_moves if str(m).strip()}
+                if len(sol_moves) < 2 or len(distinct_sol_moves) < 2:
+                    errors.append(f"[Law 2 Moves] {ms_name} {sol['species']} lists only {len(distinct_sol_moves)} distinct moves (min 2)")
                 pidx = get_personal_entry_idx(n016, sp_id, int(sol.get('form', 0)))
                 p_r = read_personal(bytes(n016.files[pidx]))
                 anc_base = _ancestors_base(sp_id)
@@ -954,21 +975,31 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                             f"(Slot1={lut.ability_names[p_r['ability1']]}, Slot2={lut.ability_names[p_r['ability2']]})"
                         )
 
-                # 3) All listed moves learnable at <= cap (level-up of species/ancestors OR compatible TM reachable at <= split)
+                # 3) All listed moves learnable at <= cap (level-up of species/ancestors OR compatible TM reachable at <= split, and <= ₽10,000 for Tier <= 2!)
                 lvl_mids: set[int] = set()
                 tm_compat_mids: set[int] = set()
                 for a_idx in anc_pidx:
                     lvl_mids |= read_levelup_moves(bytes(n018.files[a_idx]), max_level=cap)
                     tm_compat_mids |= _tm_ids(bytes(n016.files[a_idx]))
-                avail_tm_mids = {
-                    tm_to_move[iid]
-                    for iid, s_avail in earliest_item_split.items()
-                    if s_avail <= split and iid in tm_to_move
-                }
+                avail_tm_iids_by_move: dict[int, list[int]] = {}
+                for iid, s_avail in earliest_item_split.items():
+                    if s_avail <= split and iid in tm_to_move:
+                        avail_tm_iids_by_move.setdefault(tm_to_move[iid], []).append(iid)
+                sol_tier = int(sol.get('tier', 1))
                 for mv in sol_moves:
                     mid = lut.move_id(mv)
-                    if mid not in lvl_mids and not (mid in tm_compat_mids and mid in avail_tm_mids):
+                    if mid in lvl_mids:
+                        continue
+                    matching_tm_iids = avail_tm_iids_by_move.get(mid, [])
+                    if not (mid in tm_compat_mids and matching_tm_iids):
                         errors.append(f"[Law 2 Move] {ms_name} (cap {cap}, split {split}) {sol['species']} cannot learn {mv!r} by Lv<={cap} or reachable TM")
+                    elif sol_tier <= 2:
+                        min_tm_price = min(
+                            (struct.unpack_from('<H', n024.files[tiid], 0)[0] * 10 if tiid < len(n024.files) else 0)
+                            for tiid in matching_tm_iids
+                        )
+                        if min_tm_price > 10000:
+                            errors.append(f"[Law 2 Move TM Price] {ms_name} Tier {sol_tier} {sol['species']} move {mv!r} requires TM costing ₽{min_tm_price} (> ₽10,000 ceiling)")
 
                 # 4) Listed TM must be a real TM in build_tm_move_map, compatible, reachable <= split, and <= ₽10,000 for Tier <= 2!
                 if 'tm' in sol:

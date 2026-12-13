@@ -352,7 +352,7 @@
 - **Rippling Rod:** Sharpedo (40%, Lv 47–64), Milotic (40%, Lv 47–64), Barrskewda (15%, Lv 47–64), Kingler (5%, Lv 47–64)
 **Winter:**
 - **Surf:** Tentacruel (60%, Lv 41–45), Walrein (30%, Lv 41–45), Dewgong (5%, Lv 41–45), Palafin (5%, Lv 41–45)
-- **Rippling Surf:** Tentacruel (60%, Lv 41–45), Walrein (30%, Lv 41–45), Dewgong (5%, Lv 41–45), Palafin (5%, Lv 41–45)
+- **Rippling Surf:** Walrein (60%, Lv 43–49), Tentacruel (30%, Lv 43–49), Dewgong (5%, Lv 43–49), Palafin (5%, Lv 43–49)
 - **Super Rod:** Lanturn (40%, Lv 45–60), Octillery (40%, Lv 45–60), Clawitzer (15%, Lv 45–60), Dragalge (5%, Lv 45–60)
 - **Rippling Rod:** Sharpedo (40%, Lv 47–64), Milotic (40%, Lv 47–64), Barrskewda (15%, Lv 47–64), Kingler (5%, Lv 47–64)
 
