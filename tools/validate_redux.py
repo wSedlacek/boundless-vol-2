@@ -31,6 +31,7 @@ from tools.redux_lib import (
     write_move, patch_evolution_levels, patch_learnset, patch_script_items,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
+    build_tm_bit_map, patch_tm_compat,
 )
 from research.ingest_nds_roms import ENC_SLOTS
 
@@ -53,7 +54,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
 
     n003 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/3')])
     n016 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
+    base_n016_files = [bytes(f) for f in n016.files]
     n018 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
+    base_n018_files = [bytes(f) for f in n018.files]
     n019 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
     n021 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n091 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/1')])
@@ -98,8 +101,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     stats['species_patched'] = len(species_cfg.get('species', []))
     stats['evos_patched'] = len(species_cfg.get('evolutions', []))
 
-    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8, enforcing <= 25 moves / 104 B ARM9 buffer cap)
-    ls_cfg = load_json('balance_learnsets.json', {'learnsets': []})
+    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8 + a/0/1/6 TM01-TM95 compat)
+    ls_cfg = load_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': []})
+    tm_bit_map = build_tm_bit_map(rom)
+    redux_added_moves: dict[int, set[int]] = {}
+    redux_added_tms: dict[int, set[int]] = {}
     for ls in ls_cfg.get('learnsets', []):
         try:
             sid = lut.species_id(ls['species'])
@@ -111,9 +117,24 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             if len(patched) > 104:
                 errors.append(f"[balance_learnsets] {ls.get('species')} exceeds 104 B (25 moves) ARM9 cap: {len(patched)} B")
             n018.files[lidx] = patched
+            if form == 0:
+                redux_added_moves.setdefault(sid, set()).update(lut.move_id(m['move']) for m in ls['add_moves'])
         except Exception as exc:
             errors.append(f"[balance_learnsets] {ls.get('species')}: {exc}")
+    tm_grants_total = 0
+    for tm_entry in ls_cfg.get('tm_additions', []):
+        try:
+            sid = lut.species_id(tm_entry['species'])
+            form = int(tm_entry.get('form', 0))
+            pidx = get_personal_entry_idx(n016, sid, form)
+            n016.files[pidx] = patch_tm_compat(bytes(n016.files[pidx]), tm_entry['add_tms'], tm_bit_map, lut)
+            tm_grants_total += len(tm_entry['add_tms'])
+            if form == 0:
+                redux_added_tms.setdefault(sid, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
+        except Exception as exc:
+            errors.append(f"[tm_additions] {tm_entry.get('species')}: {exc}")
     stats['learnsets_patched'] = len(ls_cfg.get('learnsets', []))
+    stats['tm_compat_patched'] = f"{len(ls_cfg.get('tm_additions', []))} ({tm_grants_total} grants)"
 
     # 3. Validate & simulate economy_marts.json
     econ_cfg = load_json('economy_marts.json', {'marts': []})
@@ -478,6 +499,147 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     if sub5_violations > 20:
         errors.append(f"[Law 8c Min Rate >=5%] ... and {sub5_violations - 20} more sub-5% entries")
     stats['min_wild_rate_pct'] = f"{min_enc_rate}%"
+
+    # 5e. Law 8d / 8e / 8f — Automated Evolution Family Consistency Gates:
+    #     8d: Evolving must NEVER reduce any individual stat (unless vanilla already drops it or explicitly allowlisted)
+    #     8e: Redux retypes must stay consistent across evolution stages (unless explicitly allowlisted)
+    #     8f: Redux-added level-up moves & TMs must propagate consistently across evolution families (unless intentional)
+    INTENTIONAL_STAT_DROP_EVOS = {
+        ('Nincada', 'Shedinja'),  # Wonder Guard 1-HP hollowed husk
+    }
+    INTENTIONAL_EVO_TYPE_TRANSITIONS = {
+        # Stage 1 pure-type starters gaining secondary type at Stage 2 (consistent across all retyped starter lines)
+        ('Charmander', 'Charmeleon'), ('Squirtle', 'Wartortle'),
+        ('Chikorita', 'Bayleef'), ('Cyndaquil', 'Quilava'), ('Totodile', 'Croconaw'),
+        ('Treecko', 'Grovyle'), ('Snivy', 'Servine'), ('Tepig', 'Pignite'), ('Oshawott', 'Dewott'),
+        # Canonical / thematic evolution type awakenings (just like vanilla Onix->Steelix, Swablu->Altaria, etc.)
+        ('Gloom', 'Bellossom'), ('Cubone', 'Marowak'), ('Horsea', 'Seadra'), ('Flaaffy', 'Ampharos'),
+        ('Yanma', 'Yanmega'), ('Dunsparce', 'Dudnsparce'), ('Remoraid', 'Octillery'),
+        ('Nosepass', 'Probopass'), ('Swablu', 'Altaria'), ('Shuppet', 'Banette'), ('Dusclops', 'Dusknoir'),
+        ('Clamperl', 'Huntail'), ('Clamperl', 'Gorebyss'), ('Staravia', 'Staraptor'), ('Buneary', 'Lopunny'),
+        ('Yamask', 'Cofagrigus'), ('Axew', 'Fraxure'), ('Chewtle', 'Drednaw'), ('Carkol', 'Coalossal'),
+        ('Sliggoo', 'Goodra'), ('Steenee', 'Tsareena'), ('Drizzile', 'Inteleon'), ('Corsola', 'Cursola'),
+    }
+    INTENTIONAL_MOVE_SKIP_PRE = {
+        norm_key(x) for x in (
+            'Magikarp', 'Feebas', 'Ditto', 'Unown', 'Wobbuffet', 'Smeargle', 'Cosmog', 'Cosmoem',
+            'Abra', 'Beldum', 'Wimpod', 'Snom', 'Pyukumuku', 'Caterpie', 'Weedle', 'Wurmple',
+            'Kricketot', 'Burmy', 'Combee', 'Scatterbug', 'Blipbug', 'Tarountula', 'Wynaut',
+            'Happiny', 'Tynamo', 'Metapod', 'Kakuna', 'Silcoon', 'Cascoon', 'Spewpa',
+        )
+    }
+    INTENTIONAL_MOVE_SKIP_EVO = {norm_key('Shedinja')}
+    INTENTIONAL_FINAL_STAGE_MOVES = {
+        norm_key(x) for x in (
+            # Signature / final-stage capstone moves intentionally unlocked only upon reaching final evolution
+            'Armor Cannon', 'Bitter Blade', 'Pyro Ball', 'Torch Song',
+            'Volt Tackle', 'Plasma Fists', 'ExtremeSpeed', 'Tail Glow',
+            'Aeroblast', 'Shift Gear', 'Rock Wrecker', 'Headlong Rush',
+            'Shell Smash', 'Quiver Dance', 'Dragon Dance',
+        )
+    }
+
+    sf_by_pidx: dict[int, tuple[int, int]] = {}
+    for sid in range(1, 1026):
+        sf_by_pidx[sid] = (sid, 0)
+        for fm in range(1, 30):
+            try:
+                pi = get_personal_entry_idx(n016, sid, fm)
+            except ValueError:
+                break
+            sf_by_pidx[pi] = (sid, fm)
+
+    evo_edges: list[tuple[int, int, int, int]] = []
+    for sid in range(1, 1026):
+        if sid >= len(n019.files):
+            break
+        ef = n019.files[sid]
+        for off in range(0, len(ef) - 5, 6):
+            m, _, t = struct.unpack_from('<HHH', ef, off)
+            if m != 0 and 0 < t <= 1025:
+                evo_edges.append((sid, 0, t, 0))
+    for pidx in range(1026, len(n019.files)):
+        if pidx not in sf_by_pidx or pidx in (1410, 1486):  # Eternal Flower Floette / GMax Duraludon non-evolving forms
+            continue
+        sid_a, fm_a = sf_by_pidx[pidx]
+        ef = n019.files[pidx]
+        for off in range(0, len(ef) - 5, 6):
+            m, _, t = struct.unpack_from('<HHH', ef, off)
+            if m != 0 and 0 < t <= 1025:
+                try:
+                    _ = get_personal_entry_idx(n016, t, fm_a)
+                    evo_edges.append((sid_a, fm_a, t, fm_a))
+                except ValueError:
+                    evo_edges.append((sid_a, fm_a, t, 0))
+
+    def _learnset_ids(raw_ls: bytes) -> set[int]:
+        res: set[int] = set()
+        for o in range(0, len(raw_ls) - 3, 4):
+            mi, lv = struct.unpack_from('<HH', raw_ls, o)
+            if mi == 0xFFFF and lv == 0xFFFF:
+                break
+            if mi > 0:
+                res.add(mi)
+        return res
+
+    def _tm_ids(raw_p: bytes) -> set[int]:
+        bits = raw_p[40:53]
+        return {mid for mid, b in tm_bit_map.items() if (bits[b >> 3] >> (b & 7)) & 1}
+
+    STAT_KEYS = ('hp', 'atk', 'def', 'spe', 'spa', 'spd')
+    for sid_a, fm_a, sid_b, fm_b in evo_edges:
+        na, nb = lut.species_names[sid_a], lut.species_names[sid_b]
+        pa_idx = get_personal_entry_idx(n016, sid_a, fm_a)
+        pb_idx = get_personal_entry_idx(n016, sid_b, fm_b)
+        pa_b, pb_b = read_personal(base_n016_files[pa_idx]), read_personal(base_n016_files[pb_idx])
+        pa_r, pb_r = read_personal(bytes(n016.files[pa_idx])), read_personal(bytes(n016.files[pb_idx]))
+
+        # Law 8d: Evolution Stat Non-Regression
+        if (na, nb) not in INTENTIONAL_STAT_DROP_EVOS:
+            if pb_r['bst'] < pa_r['bst'] and pb_b['bst'] >= pa_b['bst']:
+                errors.append(f"[Law 8d Evo Stat] {na}(f={fm_a})->{nb}(f={fm_b}) BST drops {pa_r['bst']}->{pb_r['bst']}")
+            for st in STAT_KEYS:
+                if pb_r[st] < pa_r[st] and pb_b[st] >= pa_b[st]:
+                    errors.append(f"[Law 8d Evo Stat] {na}(f={fm_a})->{nb}(f={fm_b}) {st} drops {pa_r[st]}->{pb_r[st]}")
+
+        # Law 8e: Evolution Type Consistency
+        ta_b, tb_b = {pa_b['type1'], pa_b['type2']}, {pb_b['type1'], pb_b['type2']}
+        ta_r, tb_r = {pa_r['type1'], pa_r['type2']}, {pb_r['type1'], pb_r['type2']}
+        if ta_r != tb_r and (ta_r != ta_b or tb_r != tb_b):
+            if (na, nb) not in INTENTIONAL_EVO_TYPE_TRANSITIONS:
+                errors.append(f"[Law 8e Evo Type] {na}(f={fm_a})->{nb}(f={fm_b}) Redux retype mismatch (add to INTENTIONAL_EVO_TYPE_TRANSITIONS if intentional)")
+
+        # Law 8f: Family Move & TM Inheritance (base forms)
+        if fm_a == 0 and fm_b == 0:
+            dropped_types = ta_r - tb_r
+            gained_types = tb_r - ta_r
+            # 1) Pre-evo -> Evo Redux level-up moves (must never be lost unless evo dropped that type or Shedinja)
+            if norm_key(nb) not in INTENTIONAL_MOVE_SKIP_EVO:
+                moves_b = _learnset_ids(bytes(n018.files[sid_b]))
+                for mid in redux_added_moves.get(sid_a, set()):
+                    if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+                        continue
+                    if mid not in moves_b and len(moves_b) < 25:
+                        errors.append(f"[Law 8f Family Move] Pre-evo {na} got Redux move {lut.move_names[mid]!r} missing on {nb}")
+                # Pre-evo -> Evo Redux TMs
+                tms_b = _tm_ids(bytes(n016.files[sid_b]))
+                for mid in redux_added_tms.get(sid_a, set()):
+                    if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+                        continue
+                    if mid not in tms_b:
+                        errors.append(f"[Law 8f Family TM] Pre-evo {na} got Redux TM {lut.move_names[mid]!r} missing on {nb}")
+            # 2) Evo -> Pre-evo Redux level-up moves (if same type already present and pre-evo isn't a cocoon/gimmick or at 25-move cap)
+            if norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE:
+                moves_a = _learnset_ids(bytes(n018.files[sid_a]))
+                if len(moves_a) < 25:
+                    for mid in redux_added_moves.get(sid_b, set()):
+                        if mid < len(n021.files) and n021.files[mid][0] in gained_types:
+                            continue
+                        if norm_key(lut.move_names[mid]) in INTENTIONAL_FINAL_STAGE_MOVES:
+                            continue
+                        if mid not in moves_a and mid not in _learnset_ids(base_n018_files[sid_a]):
+                            errors.append(f"[Law 8f Family Move] Evo {nb} got Redux move {lut.move_names[mid]!r} missing on pre-evo {na}")
+    stats['evo_edges_audited'] = len(evo_edges)
 
     # 6. Law 2 Automated Counterplay Gate on curriculum.json
     curr_cfg = load_json('curriculum.json', {'milestones': []})
