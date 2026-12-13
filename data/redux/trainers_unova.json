@@ -26,7 +26,7 @@
           "level": 11,
           "moves": [
             "Pound",
-            "Helping Hand",
+            "Quick Attack",
             "Echoed Voice",
             "Baby-Doll Eyes"
           ]
@@ -129,7 +129,7 @@
             "Work Up",
             "Tackle",
             "Bite",
-            "Helping Hand"
+            "Quick Attack"
           ],
           "item": "Oran Berry",
           "ability": "Scrappy"
@@ -3494,12 +3494,12 @@
           "species": "Magnezone",
           "level": 60,
           "moves": [
+            "Elec. Terrain",
             "Volt Switch",
             "Flash Cannon",
-            "Thunderbolt",
             "Body Press"
           ],
-          "item": "Air Balloon",
+          "item": "Terrain Extender",
           "ability": "Sturdy"
         },
         {
@@ -3507,7 +3507,7 @@
           "level": 60,
           "moves": [
             "Bug Buzz",
-            "Thunderbolt",
+            "Rising Voltage",
             "Energy Ball",
             "Sticky Web"
           ],
@@ -3531,7 +3531,7 @@
           "level": 61,
           "moves": [
             "Psychic",
-            "Thunderbolt",
+            "Rising Voltage",
             "Energy Ball",
             "Recover"
           ],

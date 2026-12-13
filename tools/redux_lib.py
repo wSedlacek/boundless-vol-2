@@ -308,6 +308,16 @@ def write_move(raw: bytes, patch: dict, lut: BB2Lookup) -> bytes:
     return bytes(buf)
 
 
+def decode_evo_target(target_word: int) -> tuple[int, int]:
+    """Decode a/0/1/9 target word -> (base_species_id, target_form).
+    BB2 packs form-specific evolution targets as (base_id & 0x7FF) | ((target_form + 1) << 11).
+    """
+    base_id = target_word & 0x7FF
+    hi = target_word >> 11
+    target_form = (hi - 1) if hi > 0 else 0
+    return base_id, target_form
+
+
 def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | None = None) -> bytes:
     """Update level-up evolution threshold(s) in a 42-byte a/0/1/9 evolution table."""
     buf = bytearray(raw)
@@ -359,6 +369,133 @@ def patch_tm_compat(raw: bytes, add_tms: list[str], tm_bit_by_move: dict[int, in
 
 MAX_LEARNSET_MOVES = 25  # ARM9 PML_PokemonCalcLevelUpMoves/LevelUp & AL[4] Move Relearner allocate 0x68 (26 * 4 B incl. 0xFFFF terminator)
 
+# Tier 0 filler moves dropped first if a learnset exceeds 25 moves (pure low-value early bloat)
+_LEARNSET_FILLER_MOVES = {
+    'growl', 'tailwhip', 'leer', 'splash', 'playnice', 'holdhands', 'babydolleyes',
+    'watersport', 'mudsport', 'foresight', 'odorsleuth', 'miracleeye', 'bide', 'flash',
+    'sandattack', 'smokescreen', 'harden', 'withdraw', 'defensecurl', 'sharpen',
+    'meditate', 'focusenergy', 'laserfocus', 'mindreader', 'lockon', 'scaryface',
+    'screech', 'metalsound', 'faketears', 'tickle', 'captivate', 'sweetscent',
+    'stringshot', 'cottonspore', 'spite', 'grudge', 'swagger', 'flatter', 'supersonic',
+    'confuseray', 'sing', 'grasswhistle', 'attract', 'block', 'meanlook', 'spiderweb',
+    'stockpile', 'swallow', 'spitup', 'snatch', 'imprison', 'powerswap', 'guardswap',
+    'heartswap', 'psychup', 'naturalgift', 'rototiller', 'magneticflux', 'flowerguard',
+    'refresh', 'luckychant', 'mist', 'bestow', 'recycle', 'endure', 'disable', 'torment',
+    'gastroacid', 'worryseed', 'entrainment', 'roleplay', 'skillswap', 'magiccoat',
+    'gravity', 'afteryou', 'quash', 'allyswitch', 'spotlight', 'quickguard', 'wideguard',
+    'craftyshield', 'matblock', 'detect', 'protect', 'rest', 'sleeptalk', 'substitute',
+    'falseswipe', 'sonicboom', 'dragonrage', 'flail', 'reversal', 'wringout', 'endeavor',
+    'furycutter', 'rollout', 'iceball', 'wrap', 'bind', 'clamp', 'constrict', 'firespin',
+    'whirlpool', 'sandtomb', 'doubleslap', 'cometpunch', 'furyattack', 'furyswipes',
+    'spikecannon', 'barrage', 'armthrust', 'twineedle', 'pinmissile', 'tackle', 'scratch',
+    'pound', 'peck', 'absorb', 'ember', 'watergun', 'vinewhip', 'gust', 'thundershock',
+    'powdersnow', 'confusion', 'lick', 'astonish', 'poisonsting', 'smog', 'acid',
+    'mudslap', 'mudshot', 'rockthrow', 'helpinghand', 'charm', 'featherdance', 'nobleroar',
+    'poisonpowder', 'safeguard', 'feint',
+}
+
+# Tier 4 protected tactical/setup/hazard/recovery/pivot/priority moves (never dropped over filler/weak moves)
+_LEARNSET_PROTECTED_MOVES = {
+    'swordsdance', 'nastyplot', 'dragondance', 'quiverdance', 'shellsmash', 'shiftgear',
+    'victorydance', 'coil', 'bulkup', 'calmmind', 'curse', 'bellydrum', 'agility',
+    'rockpolish', 'autotomize', 'irondefense', 'cottonguard', 'acidarmor', 'amnesia',
+    'tailglow', 'growth', 'workup', 'honeclaws', 'geomancy', 'clangoroussoul', 'noretreat',
+    'tidyup', 'filletaway', 'stealthrock', 'spikes', 'toxicspikes', 'stickyweb',
+    'rapidspin', 'defog', 'mortalspin', 'courtchange', 'encore', 'taunt', 'trick',
+    'switcheroo', 'roar', 'whirlwind', 'dragontail', 'circlethrow', 'haze', 'clearsmog',
+    'destinybond', 'perishsong', 'healingwish', 'lunardance', 'memento', 'partingshot',
+    'batonpass', 'lightscreen', 'reflect', 'auroraveil', 'trickroom', 'tailwind',
+    'raindance', 'sunnyday', 'sandstorm', 'hail', 'snowscape', 'electricterrain',
+    'grassyterrain', 'mistyterrain', 'psychicterrain', 'willowisp', 'thunderwave',
+    'glare', 'toxic', 'spore', 'sleeppowder', 'hypnosis', 'yawn', 'darkvoid', 'lovelykiss',
+    'leechseed', 'roost', 'recover', 'softboiled', 'milkdrink', 'slackoff', 'moonlight',
+    'morningsun', 'synthesis', 'wish', 'shoreup', 'strengthsap', 'painsplit',
+    'aromatherapy', 'healbell', 'fakeout', 'suckerpunch', 'firstimpression', 'extremespeed',
+    'aquajet', 'machpunch', 'bulletpunch', 'iceshard', 'shadowsneak', 'vacuumwave',
+    'accelerock', 'jetpunch', 'grassyglide', 'pursuit', 'uturn', 'voltswitch', 'flipturn',
+    'knockoff', 'superfang', 'seismictoss', 'drainingkiss', 'gyroball', 'bodypress',
+    'foulplay', 'mirrorcoat', 'counter', 'crushgrip', 'simplebeam', 'barrier', 'quickattack',
+}
+
+
+def patch_learnset_detailed(
+    raw: bytes,
+    add_moves: list[dict],
+    lut: BB2Lookup,
+    n021: ndspy.narc.NARC | None = None,
+    mon_types: tuple[int, int] | None = None,
+) -> tuple[bytes, list[tuple[int, int]]]:
+    """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order,
+    <= 25 moves (104 B cap), & 0xFFFF terminator. Returns (patched_bytes, trimmed_pairs).
+    """
+    # Deduplicate any duplicate move IDs already present in base a/0/1/8 (keep earliest level)
+    by_mid: dict[int, int] = {}
+    for off in range(0, len(raw) - 3, 4):
+        mid, lv = struct.unpack_from('<HH', raw, off)
+        if mid == 0xFFFF and lv == 0xFFFF:
+            break
+        if mid > 0:
+            if mid not in by_mid or lv < by_mid[mid]:
+                by_mid[mid] = lv
+
+    added_mids: set[int] = set()
+    for entry in add_moves:
+        lv = int(entry['level'])
+        mid = lut.move_id(entry['move'])
+        assert 0 <= lv <= 100
+        added_mids.add(mid)
+        if mid not in by_mid or lv < by_mid[mid]:
+            by_mid[mid] = lv
+
+    pairs: list[tuple[int, int]] = [(lv, mid) for mid, lv in by_mid.items()]
+    trimmed: list[tuple[int, int]] = []
+
+    if len(pairs) > MAX_LEARNSET_MOVES:
+        # Compute strongest BP per move type so weak redundant STABs can be dropped before tactical utility
+        max_bp_by_type: dict[int, int] = {}
+        if n021 is not None:
+            for _, mid in pairs:
+                if 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 4:
+                    mt = n021.files[mid][0]
+                    bp = n021.files[mid][3]
+                    if bp > max_bp_by_type.get(mt, 0):
+                        max_bp_by_type[mt] = bp
+
+        def _drop_rank(item: tuple[int, int]) -> tuple[int, int, int, int]:
+            lv, mid = item
+            if mid in added_mids:
+                return (5, 1, 999, lv)
+            mname = lut.move_names[mid] if 0 <= mid < len(lut.move_names) else ''
+            nk = norm_key(mname)
+            m_type = -1
+            bp = 0
+            if n021 is not None and 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 4:
+                m_type = n021.files[mid][0]
+                bp = n021.files[mid][3]
+            is_stab = 1 if (mon_types is not None and m_type in mon_types) else 0
+            if nk in _LEARNSET_PROTECTED_MOVES:
+                return (4, is_stab, bp if bp else 100, lv)
+            if nk in _LEARNSET_FILLER_MOVES:
+                return (0, is_stab, bp, lv)
+            if bp > 0 and bp <= 60 and not is_stab:
+                return (1, 0, bp, lv)
+            if bp > 0 and bp <= 55 and is_stab and max_bp_by_type.get(m_type, 0) >= bp + 15:
+                return (2, 1, bp, lv)
+            return (3, is_stab, bp, lv)
+
+        drop_order = sorted(range(len(pairs)), key=lambda idx: _drop_rank(pairs[idx]))
+        to_drop = set(drop_order[: len(pairs) - MAX_LEARNSET_MOVES])
+        trimmed = [p for idx, p in enumerate(pairs) if idx in to_drop]
+        pairs = [p for idx, p in enumerate(pairs) if idx not in to_drop]
+
+    pairs.sort(key=lambda x: (x[0], x[1]))
+    out = bytearray()
+    for lv, mid in pairs:
+        out.extend(struct.pack('<HH', mid, lv))
+    out.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
+    assert len(out) <= (MAX_LEARNSET_MOVES + 1) * 4, f'Learnset overflow: {len(out)} B > 104 B!'
+    return bytes(out), trimmed
+
 
 def patch_learnset(
     raw: bytes,
@@ -368,56 +505,8 @@ def patch_learnset(
     mon_types: tuple[int, int] | None = None,
 ) -> bytes:
     """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order, <= 25 moves (104 B cap), & 0xFFFF terminator."""
-    pairs: list[tuple[int, int]] = []  # (level, move_id)
-    for off in range(0, len(raw) - 3, 4):
-        mid, lv = struct.unpack_from('<HH', raw, off)
-        if mid == 0xFFFF and lv == 0xFFFF:
-            break
-        if mid > 0:
-            pairs.append((lv, mid))
-
-    added_mids: set[int] = set()
-    for entry in add_moves:
-        lv = int(entry['level'])
-        mid = lut.move_id(entry['move'])
-        assert 0 <= lv <= 100
-        added_mids.add(mid)
-        # If the move is already present at a higher level, move it down; otherwise add it
-        existing_idx = next((i for i, (l, m) in enumerate(pairs) if m == mid), None)
-        if existing_idx is not None:
-            if lv < pairs[existing_idx][0]:
-                pairs[existing_idx] = (lv, mid)
-        else:
-            pairs.append((lv, mid))
-
-    if len(pairs) > MAX_LEARNSET_MOVES:
-        # Trim excess non-added base filler moves so binary size never overflows ARM9's 0x68 (104 B) buffer!
-        # Rank candidates from lowest to highest value: drop non-STAB weak/filler moves first, preserve all Redux additions & STABs.
-        def _drop_rank(item: tuple[int, int]) -> tuple[int, int, int, int]:
-            lv, mid = item
-            is_added = 1 if mid in added_mids else 0
-            is_stab = 0
-            bp = 0
-            if n021 is not None and 0 <= mid < len(n021.files):
-                m_raw = n021.files[mid]
-                if len(m_raw) >= 4:
-                    m_type = m_raw[0]
-                    bp = m_raw[3]
-                    if mon_types is not None and m_type in mon_types:
-                        is_stab = 1
-            return (is_added, is_stab, bp, lv)
-
-        drop_order = sorted(range(len(pairs)), key=lambda idx: _drop_rank(pairs[idx]))
-        to_drop = set(drop_order[: len(pairs) - MAX_LEARNSET_MOVES])
-        pairs = [p for idx, p in enumerate(pairs) if idx not in to_drop]
-
-    pairs.sort(key=lambda x: (x[0], x[1]))
-    out = bytearray()
-    for lv, mid in pairs:
-        out.extend(struct.pack('<HH', mid, lv))
-    out.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
-    assert len(out) <= (MAX_LEARNSET_MOVES + 1) * 4, f'Learnset overflow: {len(out)} B > 104 B!'
-    return bytes(out)
+    out, _ = patch_learnset_detailed(raw, add_moves, lut, n021=n021, mon_types=mon_types)
+    return out
 
 
 def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.narc.NARC) -> tuple[bytes, bytes]:
@@ -531,18 +620,24 @@ def rescale_trainer_levels(hdr: bytes, party: bytes, target_min: int, target_max
 
 
 def patch_encounter_file(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
-    """Rewrite specified encounter method slots across all seasons (1 or 4) of an a/1/2/7 file."""
+    """Rewrite specified encounter method slots across all seasons (1 or 4) of an a/1/2/7 file.
+    Supports optional per-season overrides via spec['season_methods']['0'..'3'].
+    """
     buf = bytearray(raw)
     assert len(buf) in (232, 928), f'Unexpected encounter file length {len(buf)}'
     seasons = len(buf) // 232
     method_meta = {name: (off, count) for name, off, count, _ in ENC_SLOTS}
+    season_overrides = spec.get('season_methods', {})
 
-    for method_name, entries in spec.get('methods', {}).items():
-        if method_name not in method_meta:
-            raise KeyError(f'Unknown encounter method: {method_name!r}')
-        off, count = method_meta[method_name]
-        assert len(entries) == count, f'{spec.get("name")} {method_name}: expected {count} slots, got {len(entries)}'
-        for s in range(seasons):
+    for s in range(seasons):
+        s_methods = dict(spec.get('methods', {}))
+        if str(s) in season_overrides:
+            s_methods.update(season_overrides[str(s)])
+        for method_name, entries in s_methods.items():
+            if method_name not in method_meta:
+                raise KeyError(f'Unknown encounter method: {method_name!r}')
+            off, count = method_meta[method_name]
+            assert len(entries) == count, f'{spec.get("name")} s={s} {method_name}: expected {count} slots, got {len(entries)}'
             base = s * 232 + off
             for idx, e in enumerate(entries):
                 sp_id = lut.species_id(e['species'])
@@ -556,21 +651,35 @@ def patch_encounter_file(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
 
 
 def build_tm_move_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
-    """Return {tm_item_id: move_id} for TM01..TM125 (standard BW2 + BB2/Definitive extended TMs)."""
-    # Standard BW2 TM01..TM92 are item IDs 328..419, TM93..TM95 are 618..620;
-    # BB2 Definitive TM96..TM125 are read from a/0/2/5[1535] (TML1 table) & ARM9 TM table.
-    lut = BB2Lookup(rom)
-    # Use a/0/0/2[64] item names + ARM9 TM->Move table (verified at 0x02094B50 in BW2/BB2)
+    """Return {tm_item_id: move_id} for TM01..TM125 + HM01..HM07 (standard BW2 + BB2 extended TMs)."""
+    # Standard BW2 ARM9 TM table (101 u16s):
+    #   indices 0..91  -> TM01..TM92 (item IDs 328..419)
+    #   indices 92..97 -> HM01..HM06 (item IDs 420..425)
+    #   indices 98..100 -> TM93..TM95 (item IDs 618..620: Wild Charge, Rock Smash, Snarl)
+    # BB2 v1.0.10 extended ARM9 TM table (6-byte records <HHBB terminated by item_id==0):
+    #   TM96..TM125 (item IDs 1024..1053) + HM07 (item ID 1178 = Rock Climb).
     a9 = bytes(rom.arm9)
-    # Locate TM01=Hone Claws (468), TM02=Dragon Claw (337), TM03=Psyshock (473), TM04=Calm Mind (347), TM05=Roar (46)
     pat = struct.pack('<5H', 468, 337, 473, 347, 46)
     pos = a9.find(pat)
     tm_to_move: dict[int, int] = {}
     if pos != -1:
-        for i in range(95):
-            mid = struct.unpack_from('<H', a9, pos + i * 2)[0]
-            item_id = (328 + i) if i < 92 else (618 + (i - 92))
-            tm_to_move[item_id] = mid
+        for i in range(92):
+            tm_to_move[328 + i] = struct.unpack_from('<H', a9, pos + i * 2)[0]
+        for i in range(6):
+            tm_to_move[420 + i] = struct.unpack_from('<H', a9, pos + (92 + i) * 2)[0]
+        for i in range(3):
+            tm_to_move[618 + i] = struct.unpack_from('<H', a9, pos + (98 + i) * 2)[0]
+    # Locate the live v1.0.10 extended TM table (last match of TM96=Misty Terrain + TM97=Focus Punch)
+    ext_sig = struct.pack('<HHBBHHBB', 1024, 581, 101, 96, 1025, 264, 102, 97)
+    ext_pos = a9.rfind(ext_sig)
+    if ext_pos != -1:
+        off = ext_pos
+        while off + 6 <= len(a9):
+            iid, mid, _b4, _b5 = struct.unpack_from('<HHBB', a9, off)
+            if iid == 0 or mid == 0:
+                break
+            tm_to_move[iid] = mid
+            off += 6
     return tm_to_move
 
 

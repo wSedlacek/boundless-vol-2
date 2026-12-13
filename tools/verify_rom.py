@@ -438,6 +438,64 @@ def main():
             expected_entry = nd.files[idx] if idx == target_idx else nc.files[idx]
             assert bytes(ne.files[idx]) == bytes(expected_entry), f'{fn}[{idx}] mismatch!'
 
+    if with_redux:
+        # Exhaustive content & structural validation of ALL 11 Redux-modified NARCs (zero blind spots!)
+        redux_all_narcs = (
+            'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1',
+            'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/2/8/2', 'a/2/8/3',
+        )
+        for fn in redux_all_narcs:
+            n_rx = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
+            n_ref = ndspy.narc.NARC(r_col.files[f_col[fn]])
+            assert len(n_rx.files) == len(n_ref.files), f'Redux {fn} file count mismatch: {len(n_rx.files)} vs {len(n_ref.files)}'
+            if fn == 'a/0/0/3':
+                for idx in range(len(n_rx.files)):
+                    if bytes(n_rx.files[idx]) != bytes(n_ref.files[idx]):
+                        s_old = struct.unpack_from('<HH', n_ref.files[idx], 0)
+                        s_new = struct.unpack_from('<HH', n_rx.files[idx], 0)
+                        assert s_old == s_new, f'Redux a/0/0/3[{idx}] text header mismatch: {s_old} vs {s_new}'
+            elif fn == 'a/0/1/6':
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) >= 76, f'Redux a/0/1/6[{idx}] truncated ({len(rec)} B)'
+            elif fn == 'a/0/1/8':
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) <= 104 and len(rec) >= 4 and len(rec) % 4 == 0, f'Redux a/0/1/8[{idx}] invalid learnset length {len(rec)} B'
+                    end_m, end_l = struct.unpack_from('<HH', rec, len(rec) - 4)
+                    assert (end_m, end_l) == (0xFFFF, 0xFFFF), f'Redux a/0/1/8[{idx}] missing 0xFFFF terminator'
+            elif fn == 'a/0/1/9':
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) % 6 == 0, f'Redux a/0/1/9[{idx}] non-6B evo table ({len(rec)} B)'
+            elif fn == 'a/0/2/1':
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) == 36, f'Redux a/0/2/1[{idx}] invalid move length {len(rec)} B'
+            elif fn == 'a/0/5/6':
+                for idx in range(len(n_rx.files)):
+                    assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
+            elif fn == 'a/1/2/7':
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) in (232, 928) or len(rec) == len(n_ref.files[idx]), f'Redux a/1/2/7[{idx}] invalid length {len(rec)}'
+            elif fn == 'a/2/8/2':
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) % 2 == 0, f'Redux a/2/8/2[{idx}] odd mart byte length {len(rec)}'
+            elif fn == 'a/2/8/3':
+                n282_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/2/8/2']])
+                counts = n_rx.files[0]
+                assert len(counts) == len(n_ref.files[0]), f'Redux a/2/8/3[0] length mismatch'
+                for midx in range(min(len(counts), len(n282_rx.files))):
+                    assert counts[midx] <= len(n282_rx.files[midx]) // 2, f'Redux a/2/8/3[0][{midx}] count {counts[midx]} > {len(n282_rx.files[midx])//2}'
+                    if counts[midx] != n_ref.files[0][midx]:
+                        assert counts[midx] == len(n282_rx.files[midx]) // 2, f'Redux modified mart {midx} count {counts[midx]} != {len(n282_rx.files[midx])//2}'
+        # Cross-check a/0/9/1 headers against a/0/9/2 party blobs
+        n091_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/1']])
+        n092_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
+        for tid in range(len(n091_rx.files)):
+            h = n091_rx.files[tid]
+            if len(h) >= 4 and h[3] > 0:
+                rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(h[0])
+                assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {h[0]}'
+                assert len(n092_rx.files[tid]) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs parsed & structurally verified (0 corruptions, exact counts, <=104 B learnsets, in-place scripts, valid trainers)!')
+
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_c['compactHash']
     print(f'[PASS] NitroFS integrity: ONLY {len(changed_vs_col)} expected files modified (Definitive moves/TMs, 3D BGs, AI, OST verified; 0 non-move Definitive leaks; all {len(f_enh) - len(changed_vs_col)} other Collection files 100% intact!)')

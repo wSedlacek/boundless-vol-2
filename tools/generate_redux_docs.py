@@ -19,6 +19,7 @@ from tools.redux_lib import (
     BB2Lookup,
     get_personal_entry_idx,
     patch_encounter_file,
+    patch_learnset_detailed,
     read_move,
     read_personal,
     write_move,
@@ -46,6 +47,7 @@ def main() -> None:
 
     n016_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
     n016_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
+    n018_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
     n021_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n021_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n127_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
@@ -180,9 +182,9 @@ def main() -> None:
         (trim_mv_rows if is_trim else buff_mv_rows).append(row)
 
     mv_lines = [
-        '# Boundless Black 2 Redux — Move & Level-Up Learnset Changes',
+        '# Boundless Black 2 Redux — Move, Level-Up Learnset & TM Compatibility Changes',
         '',
-        f'> Auto-generated from `data/redux/balance_moves.json` ({len(moves_cfg["moves"])} moves) and `data/redux/balance_learnsets.json` ({len(ls_cfg["learnsets"])} custom level-up learnsets).',
+        f'> Auto-generated from `data/redux/balance_moves.json` ({len(moves_cfg["moves"])} moves) and `data/redux/balance_learnsets.json` ({len(ls_cfg["learnsets"])} custom level-up learnsets, {len(ls_cfg.get("tm_additions", []))} TM01–TM95 compatibility additions).',
         '',
         f'## 1. Move Buffs & Modernizations ({len(buff_mv_rows)})',
         '',
@@ -204,57 +206,104 @@ def main() -> None:
 
     mv_lines += [
         '',
-        f'## 3. Custom Level-Up Learnset Additions ({len(ls_cfg["learnsets"])} Pokémon)',
+        f'## 3. Custom Level-Up Learnset Additions ({len(ls_cfg["learnsets"])} Pokémon/Forms)',
         '',
-        '| Pokémon | Added Level-Up Moves | Rationale |',
-        '|---|---|---|',
+        '| Pokémon | Added Level-Up Moves | Trimmed Filler (25-Move Cap) | Rationale |',
+        '|---|---|---|---|',
     ]
-    for ls in sorted(ls_cfg['learnsets'], key=lambda x: lut.species_id(x['species'])):
+    for ls in sorted(ls_cfg['learnsets'], key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
+        sid = lut.species_id(ls['species'])
+        fm = int(ls.get('form', 0))
+        lidx = get_personal_entry_idx(n016_redux, sid, fm)
+        p_raw = n016_redux.files[lidx]
+        mtypes = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+        _, trimmed = patch_learnset_detailed(bytes(n018_base.files[lidx]), ls['add_moves'], lut, n021=n021_redux, mon_types=mtypes)
+        tr_str = ', '.join(f"Lv {lv} {lut.move_names[mid]}" for lv, mid in sorted(trimmed)) if trimmed else '—'
+        flbl = f" (F{fm})" if fm else ''
         mvs = ', '.join(f"Lv {a['level']} {a['move']}" for a in sorted(ls['add_moves'], key=lambda z: (z['level'], z['move'])))
-        mv_lines.append(f"| **{ls['species']}** | {mvs} | {ls.get('note', '')} |")
+        mv_lines.append(f"| **{ls['species']}{flbl}** | {mvs} | {tr_str} | {ls.get('reason', ls.get('note', ''))} |")
+
+    tm_adds = ls_cfg.get('tm_additions', [])
+    mv_lines += [
+        '',
+        f'## 4. TM01–TM95 Compatibility Additions ({len(tm_adds)} Pokémon/Forms)',
+        '',
+        '| Pokémon | Added Compatible TMs |',
+        '|---|---|',
+    ]
+    for te in sorted(tm_adds, key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
+        fm = int(te.get('form', 0))
+        flbl = f" (F{fm})" if fm else ''
+        mv_lines.append(f"| **{te['species']}{flbl}** | {', '.join(te['add_tms'])} |")
 
     (OUT_DIR / 'MOVE_AND_LEARNSET_CHANGES.md').write_text('\n'.join(mv_lines) + '\n', encoding='utf-8')
 
     # =========================================================================
     # 3. WILD_ENCOUNTERS.md
     # =========================================================================
+    RATE_OFF = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
+    SEASON_NAMES = ('Spring', 'Summer', 'Autumn', 'Winter')
     enc_lines = [
         '# Boundless Black 2 Redux — Complete Wild Encounter Guide (All 219 Locations)',
         '',
         '> Auto-generated from `data/redux/encounters.json`. Guarantees enforced by `validate_redux.py`:',
-        '> - **Law 8a:** `<= 15` curated species per location (`9.8` avg) & strict split BST ceilings across Unova Splits 0–7.',
+        '> - **Law 8a:** `<= 15` curated species per location & strict split BST ceilings across Unova Splits 0–7.',
         '> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries).',
-        '> - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM!',
+        '> - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM! Zero-rate seasonal methods are omitted.',
         '',
     ]
     for loc in sorted(enc_cfg['locations'], key=lambda x: x['enc_id']):
         eid = int(loc['enc_id'])
         patched = patch_encounter_file(bytes(n127_base.files[eid]), loc, lut)
+        seasons = len(patched) // 232
         split_lbl = f"Split {loc['split']}" if loc.get('split') is not None else 'Postgame/Special'
         enc_lines.append(f"### {loc['name']} (`enc_{eid}`, {split_lbl})")
         enc_lines.append('')
-        for mname, off, cnt, rates in ENC_SLOTS:
-            pcts: Counter[tuple[int, int]] = Counter()
-            lvs: dict[tuple[int, int], tuple[int, int]] = {}
-            for k in range(cnt):
-                word, mn, mx = struct.unpack_from('<HBB', patched, off + k * 4)
-                sp, fm = word & 0x7FF, (word >> 11) & 0x1F
-                if sp:
-                    pcts[(sp, fm)] += rates[k]
-                    if (sp, fm) not in lvs:
-                        lvs[(sp, fm)] = (mn, mx)
-                    else:
-                        old_mn, old_mx = lvs[(sp, fm)]
-                        lvs[(sp, fm)] = (min(old_mn, mn), max(old_mx, mx))
-            if not pcts:
-                continue
-            parts = []
-            for (sp, fm), pct in sorted(pcts.items(), key=lambda x: (-x[1], x[0])):
-                mn, mx = lvs[(sp, fm)]
-                flbl = f' [F{fm}]' if fm else ''
-                lv_s = f'Lv {mn}' if mn == mx else f'Lv {mn}–{mx}'
-                parts.append(f'{lut.species_names[sp]}{flbl} ({pct}%, {lv_s})')
-            enc_lines.append(f"- **{mname.replace('_', ' ').title()}:** " + ', '.join(parts))
+
+        def _render_season(s_idx: int) -> list[str]:
+            base_off = s_idx * 232
+            lines_s = []
+            for mname, off, cnt, rates in ENC_SLOTS:
+                if patched[base_off + RATE_OFF[mname]] == 0:
+                    continue
+                pcts: Counter[tuple[int, int]] = Counter()
+                lvs: dict[tuple[int, int], tuple[int, int]] = {}
+                for k in range(cnt):
+                    word, mn, mx = struct.unpack_from('<HBB', patched, base_off + off + k * 4)
+                    sp, fm = word & 0x7FF, (word >> 11) & 0x1F
+                    if sp:
+                        pcts[(sp, fm)] += rates[k]
+                        if (sp, fm) not in lvs:
+                            lvs[(sp, fm)] = (mn, mx)
+                        else:
+                            old_mn, old_mx = lvs[(sp, fm)]
+                            lvs[(sp, fm)] = (min(old_mn, mn), max(old_mx, mx))
+                if not pcts:
+                    continue
+                parts = []
+                for (sp, fm), pct in sorted(pcts.items(), key=lambda x: (-x[1], x[0])):
+                    mn, mx = lvs[(sp, fm)]
+                    flbl = f' [F{fm}]' if fm else ''
+                    lv_s = f'Lv {mn}' if mn == mx else f'Lv {mn}–{mx}'
+                    parts.append(f'{lut.species_names[sp]}{flbl} ({pct}%, {lv_s})')
+                lines_s.append(f"- **{mname.replace('_', ' ').title()}:** " + ', '.join(parts))
+            return lines_s
+
+        s0_lines = _render_season(0)
+        if seasons == 4:
+            other_seasons = [(s, _render_season(s)) for s in (1, 2, 3)]
+            has_diff = any(ls != s0_lines for _, ls in other_seasons)
+            if has_diff:
+                enc_lines.append('**Spring:**')
+                enc_lines.extend(s0_lines)
+                for s, ls in other_seasons:
+                    if ls != s0_lines:
+                        enc_lines.append(f'**{SEASON_NAMES[s]}:**')
+                        enc_lines.extend(ls)
+            else:
+                enc_lines.extend(s0_lines)
+        else:
+            enc_lines.extend(s0_lines)
         enc_lines.append('')
 
     (OUT_DIR / 'WILD_ENCOUNTERS.md').write_text('\n'.join(enc_lines) + '\n', encoding='utf-8')
@@ -292,7 +341,7 @@ def main() -> None:
     for it in items_cfg['items']:
         qty = int(it.get('new_qty', 1))
         rew = f"**{it['new_item']}**" + (f' ×{qty}' if qty > 1 else '')
-        loc_lbl = it.get('location') or it.get('note') or f"script_{it['script_file']}"
+        loc_lbl = it.get('zone') or it.get('location') or it.get('note') or f"script_{it['script_file']}"
         im_lines.append(f"| `{it['kind']}` | {loc_lbl} | ~~{it['expected_old']}~~ | {rew} |")
 
     (OUT_DIR / 'ITEMS_AND_MARTS.md').write_text('\n'.join(im_lines) + '\n', encoding='utf-8')
@@ -341,12 +390,12 @@ def main() -> None:
     # =========================================================================
     hub = f"""# Boundless Black 2 Redux — Player Reference Hub
 
-**Layer 2a (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced** (and is 100% compatible with **Layer 2b Optional Nuzlocke**).
+**Layer 2a (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced**. To combine **Redux + Nuzlocke**, either apply `output/boundless-black2-redux-with-nuzlocke.xdelta` directly onto Layer 1 Base, or apply `output/boundless-black2-nuzlocke.xdelta` followed by `output/boundless-black2-redux-on-nuzlocke.xdelta`.
 
 ## At a Glance
 - **{len(sp_cfg['species'])} Rebalanced Pokémon & Forms** (all playable FE mons, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 37 catchable Legendaries, **{len(retype_rows)}** 3-pillar audited retypes, **{len(nerf_rows)}** surgical Gen 8–9 outlier trims, and **{len(sp_cfg['evolutions'])}** smoothed late evolutions).
-- **{len(moves_cfg['moves'])} Rebalanced Moves & {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets** (Cascade White 2-scale STAB polish, official **Pokémon Champions 2026** buffs & nerfs, `5–10 PP` tactical setup/stall discipline, zero ability-synergy gaps, zero early-wild STAB dead-zones).
-- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables):** `<=15` curated species/location (`9.8` avg), strict split BST ceilings, **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms), and a **`>=5%` minimum encounter rate floor** (zero `1%` or `4%` grinds).
+- **{len(moves_cfg['moves'])} Rebalanced Moves, {len(ls_cfg['learnsets'])} Custom Level-Up Learnsets & {len(ls_cfg.get('tm_additions', []))} TM01–TM95 Compatibility Additions** (Cascade White 2-scale STAB polish, official **Pokémon Champions 2026** buffs & nerfs, `5–10 PP` tactical setup/stall discipline, bio/anatomy-audited movesets, 100% canonical signature moves, zero protected moves cap-trimmed).
+- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables):** `<=15` curated species/location, authentic 4-season ecology restored across all 29 seasonal tables, distinct rippling Surf/Rod pools, strict split BST ceilings, **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms), and a **`>=5%` minimum encounter rate floor** (zero `1%` or `4%` grinds).
 - **100% ROM-Wide Trainer Overhaul (`1,138 / 1,138` active trainers):** `134` hand-crafted Unova & Johto milestones + `1,004` overhauled route/dungeon/Plasma/Johto trainers with zero RNG-robbery cheese, zero Choice/Assault Vest bugs, and **16 in-game Law 2 Gym Guide briefings** (`a/0/0/3`).
 - **Complete Item & Mart Economy:** `{len(marts_cfg['marts'])}` curated PokéMarts + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
 
