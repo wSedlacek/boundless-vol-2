@@ -861,6 +861,16 @@ class TestReduxGates(unittest.TestCase):
                 f'verify_docs missed prose paraphrase: {sent!r} (got {errs_p})',
             )
 
+        # 6. Verify OV 170 op 81 ability-absorption guard & fixed a/1/6/9[0] Sap Sipper bytecode!
+        rx_rom_ai = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        ov170_ai = rx_rom_ai.loadArm9Overlays([170])[170]
+        op81_ptr = struct.unpack_from('<I', ov170_ai.data, (0x02181CB4 - ov170_ai.ramAddress) + 81 * 4)[0]
+        self.assertGreaterEqual(op81_ptr, 0x02236480, f'OV 170 op 81 not hooked to payload: {op81_ptr:#x}')
+        n169_ai = ndspy.narc.NARC(rx_rom_ai.getFileByName('a/1/6/9'))
+        op1_ai, ab1_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0246)
+        op2_ai, ab2_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0250)
+        self.assertEqual((op1_ai, ab1_ai, op2_ai, ab2_ai), (22, 157, 22, 157))
+
 
 if __name__ == '__main__':
     unittest.main()

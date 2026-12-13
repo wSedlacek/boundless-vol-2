@@ -163,6 +163,7 @@ enum {
     ABIL_SCRAPPY         = 113,
     ABIL_STORM_DRAIN     = 114,
     ABIL_FLOWER_GIFT     = 122,
+    ABIL_OVERCOAT        = 142,
     ABIL_ILLUSION        = 149,
     ABIL_SAP_SIPPER      = 157,
     ABIL_TURBOBLAZE      = 163,
@@ -174,10 +175,14 @@ enum {
     ABIL_AERILATE        = 184,
     ABIL_GALVANIZE       = 206,
     ABIL_CORROSION       = 212,
+    ABIL_QUEENLY_MAJESTY = 214,
     ABIL_FLUFFY          = 218,
+    ABIL_DAZZLING        = 219,
     ABIL_PURIFYING_SALT  = 272,
     ABIL_WELL_BAKED_BODY = 273,
     ABIL_WIND_RIDER      = 274,
+    ABIL_GOOD_AS_GOLD    = 283,
+    ABIL_ARMOR_TAIL      = 296,
     ABIL_EARTH_EATER     = 297,
 };
 
@@ -275,6 +280,7 @@ enum {
     ITEM_CHILL_DRIVE = 119,
     ITEM_POWER_HERB  = 271,
     ITEM_FLYING_GEM  = 556,
+    ITEM_SAFETY_GOGGLES = 816,
 };
 
 // Put Illusion disguise index in .data so it's included in flat payload.bin (no .bss needed)
@@ -1382,5 +1388,121 @@ uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
             }
         }
     }
+    return *(uint32_t*)(ai + 0xC4);
+}
+
+static int is_powder_move(uint32_t moveId) {
+    return (moveId == 77  /* PoisonPowder */ ||
+            moveId == 78  /* Stun Spore */   ||
+            moveId == 79  /* Sleep Powder */ ||
+            moveId == 147 /* Spore */        ||
+            moveId == 178 /* Cotton Spore */);
+}
+
+static int is_opponent_targeting_move(uint32_t moveId) {
+    // a/0/2/1 byte 20 via PML_MoveGetParam(moveId, 27):
+    // 0=OtherSelect, 3=EnemySelect, 4=OtherAll, 5=EnemyAll, 9=EnemyRandom, 13=OtherSelectAny
+    // Excludes Self (7), Ally (1,2,6), All/Haze (8), Field (10), EnemySide/Hazards (11), FriendSide (12)
+    uint32_t tgt = B2_PML_MoveGetParam(moveId, 27);
+    return (tgt == 0 || tgt == 3 || tgt == 4 || tgt == 5 || tgt == 9 || tgt == 13);
+}
+
+// op 81 (0x51): IfTargetIsAlly — runs as the entry instruction of Basic AI (a/1/6/9[0] @ 0x0000).
+// When evaluating an opponent-targeting move in Basic AI (ai[0x45] == 0), penalize moves
+// that are absorbed or nullified by the defender's ability / powder immunity — covering BOTH
+// damaging AND status moves (e.g. Stun Spore / Sleep Powder / Leech Seed / Strength Sap vs Sap Sipper,
+// Thunder Wave / Eerie Impulse vs Lightning Rod / Volt Absorb / Motor Drive,
+// Will-O-Wisp vs Flash Fire / Well-Baked Body, Soak vs Water Absorb / Storm Drain / Dry Skin,
+// Ground vs Earth Eater, Wind vs Wind Rider, Sound vs Soundproof, Status vs Good as Gold,
+// Priority vs Dazzling / Queenly Majesty / Armor Tail, Powder vs Grass / Overcoat / Safety Goggles).
+__attribute__((used, section(".text.ai_entry")))
+uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
+    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
+    uint32_t atkSide = (uint32_t)(ai[0x94] & 1u);
+    uint32_t defSide = (uint32_t)(ai[0x95] & 1u);
+
+    if (ai[0x45] == 0 && atkSide != defSide) {
+        void* atk = *(void**)(ai + 0xBC);
+        void* def = *(void**)(ai + 0xC0);
+        uint32_t moveId = (uint32_t)(*(uint16_t*)(ai + 2));
+        uint32_t slot = (uint32_t)ai[1];
+
+        if (atk && def && moveId != 0 && slot < 4 && is_opponent_targeting_move(moveId)) {
+            int isDamaging = (B2_PML_MoveIsDamaging(moveId) != 0);
+            uint32_t moveType = B2_PML_MoveGetType(moveId);
+            int32_t atkAbil = B2_GetBattleMonStat(atk, 0x11);
+
+            if (isDamaging) {
+                if (moveType == TYPE_NORMAL) {
+                    if (atkAbil == ABIL_GALVANIZE)        moveType = TYPE_ELECTRIC;
+                    else if (atkAbil == ABIL_REFRIGERATE) moveType = TYPE_ICE;
+                    else if (atkAbil == ABIL_AERILATE)    moveType = TYPE_FLYING;
+                    else if (atkAbil == ABIL_PIXILATE)    moveType = TYPE_FAIRY;
+                } else if (atkAbil == ABIL_NORMALIZE) {
+                    moveType = TYPE_NORMAL;
+                }
+                if (moveId == MOVE_WEATHER_BALL) {
+                    uint32_t w = B2_BattleField_GetWeather();
+                    if (w == 1)      moveType = TYPE_FIRE;
+                    else if (w == 2) moveType = TYPE_WATER;
+                    else if (w == 3) moveType = TYPE_ICE;
+                    else if (w == 4) moveType = TYPE_ROCK;
+                }
+            }
+
+            int blocked = 0;
+
+            // Non-ability powder immunities (Grass typing & Safety Goggles bypass Mold Breaker)
+            if (is_powder_move(moveId)) {
+                if (B2_DoesMonHaveType(def, TYPE_GRASS) ||
+                    (B2_GetBattleMonHeldItem(def) & 0xFFFFu) == ITEM_SAFETY_GOGGLES) {
+                    blocked = 1;
+                }
+            }
+
+            // Ability-based absorption & immunities (unless Mold Breaker / Gastro Acid suppressed)
+            if (!blocked && !has_mold_breaker(atk) && !B2_CheckCondition(def, 0x10)) {
+                int32_t defAbil = B2_GetBattleMonStat(def, 0x11);
+
+                // Type-absorbing abilities apply to BOTH damaging AND status opponent-targeting moves!
+                if (moveType == TYPE_GRASS && defAbil == ABIL_SAP_SIPPER) {
+                    blocked = 1;
+                } else if (moveType == TYPE_ELECTRIC &&
+                           (defAbil == ABIL_VOLT_ABSORB || defAbil == ABIL_LIGHTNINGROD || defAbil == ABIL_MOTOR_DRIVE)) {
+                    blocked = 1;
+                } else if (moveType == TYPE_WATER &&
+                           (defAbil == ABIL_WATER_ABSORB || defAbil == ABIL_STORM_DRAIN || defAbil == ABIL_DRY_SKIN)) {
+                    blocked = 1;
+                } else if (moveType == TYPE_FIRE &&
+                           (defAbil == ABIL_FLASH_FIRE || defAbil == ABIL_WELL_BAKED_BODY)) {
+                    blocked = 1;
+                } else if (moveType == TYPE_GROUND &&
+                           (defAbil == ABIL_EARTH_EATER || (isDamaging && defAbil == ABIL_LEVITATE))) {
+                    blocked = 1;
+                } else if (defAbil == ABIL_OVERCOAT && is_powder_move(moveId)) {
+                    blocked = 1;
+                } else if (defAbil == ABIL_SOUNDPROOF && B2_PML_MoveGetFlag(moveId, 8) != 0) {
+                    blocked = 1;
+                } else if (defAbil == ABIL_BULLETPROOF && move_in_table(kBulletproofMoves, sizeof(kBulletproofMoves)/2, moveId)) {
+                    blocked = 1;
+                } else if (defAbil == ABIL_WIND_RIDER && move_in_table(kWindMoves, sizeof(kWindMoves)/2, moveId)) {
+                    blocked = 1;
+                } else if (!isDamaging && defAbil == ABIL_GOOD_AS_GOLD) {
+                    blocked = 1;
+                } else if ((defAbil == ABIL_QUEENLY_MAJESTY || defAbil == ABIL_DAZZLING || defAbil == ABIL_ARMOR_TAIL) &&
+                           (int8_t)B2_PML_MoveGetParam(moveId, 6) > 0) {
+                    blocked = 1;
+                }
+            }
+
+            if (blocked) {
+                int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);
+                int32_t sc = *scorePtr - 20;
+                *scorePtr = (sc < 0) ? 0 : sc;
+            }
+        }
+    }
+
+    B2_AIConditionalJump(vm, 2 /* EQ */, (int32_t)atkSide, (int32_t)defSide, jumpOff);
     return *(uint32_t*)(ai + 0xC4);
 }
