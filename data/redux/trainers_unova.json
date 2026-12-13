@@ -2478,7 +2478,8 @@
           "ability": "Rough Skin"
         }
       ],
-      "note": "Foreshadows fast Dragon pivots"
+      "note": "Foreshadows fast Dragon pivots",
+      "ai_flags": 135
     },
     {
       "id": 385,
@@ -4717,7 +4718,8 @@
           "ability": "Prankster"
         }
       ],
-      "note": "Law 3 fix: replaces Volbeat Double Team with Quick Attack"
+      "note": "Law 3 fix: replaces Volbeat Double Team with Quick Attack",
+      "ai_flags": 135
     },
     {
       "id": 197,

@@ -600,9 +600,11 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
         iid = lut.item_id(bag_items[i]) if i < len(bag_items) else 0
         struct.pack_into('<H', hdr, 4 + i * 2, iid)
 
-    # AI flags: default 7 (Basic + CheckBadMove + Expert); add Double AI bit (0x80) for Doubles
-    default_ai = 0x87 if hdr[2] == 1 else 0x07
+    # AI flags: default 7 (Basic + CheckBadMove + Expert); add Double/Multi AI bit (0x80) for Doubles & Triples!
+    default_ai = 0x87 if hdr[2] in (1, 2) else 0x07
     ai_flags = int(spec.get('ai_flags', default_ai))
+    if hdr[2] in (1, 2):
+        ai_flags |= 0x80
     struct.pack_into('<I', hdr, 12, ai_flags)
 
     if 'healer' in spec:

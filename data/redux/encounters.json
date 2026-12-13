@@ -7897,7 +7897,7 @@
         ],
         "surf": [
           {
-            "species": "Grimer",
+            "species": "Tentacool",
             "min": 10,
             "max": 15
           },
@@ -7907,7 +7907,7 @@
             "max": 15
           },
           {
-            "species": "Goomy",
+            "species": "Shellos",
             "min": 10,
             "max": 15
           },
@@ -7929,7 +7929,7 @@
             "max": 19
           },
           {
-            "species": "Goomy",
+            "species": "Gastrodon",
             "min": 12,
             "max": 19
           },
@@ -7951,7 +7951,7 @@
         ],
         "super_rod": [
           {
-            "species": "Muk",
+            "species": "Qwilfish",
             "min": 40,
             "max": 50
           },
@@ -7966,19 +7966,19 @@
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 50,
             "max": 59
           },
@@ -7988,17 +7988,17 @@
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           }
@@ -8075,7 +8075,7 @@
         ],
         "surf": [
           {
-            "species": "Grimer",
+            "species": "Tentacool",
             "min": 10,
             "max": 15
           },
@@ -8085,7 +8085,7 @@
             "max": 15
           },
           {
-            "species": "Goomy",
+            "species": "Shellos",
             "min": 10,
             "max": 15
           },
@@ -8107,7 +8107,7 @@
             "max": 19
           },
           {
-            "species": "Goomy",
+            "species": "Gastrodon",
             "min": 12,
             "max": 19
           },
@@ -8117,19 +8117,19 @@
             "max": 19
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacruel",
             "min": 12,
             "max": 19
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacruel",
             "min": 12,
             "max": 19
           }
         ],
         "super_rod": [
           {
-            "species": "Muk",
+            "species": "Qwilfish",
             "min": 40,
             "max": 50
           },
@@ -8144,19 +8144,19 @@
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 50,
             "max": 59
           },
@@ -8166,17 +8166,17 @@
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           }
@@ -8253,7 +8253,7 @@
         ],
         "surf": [
           {
-            "species": "Grimer",
+            "species": "Tentacool",
             "min": 10,
             "max": 15
           },
@@ -8263,7 +8263,7 @@
             "max": 15
           },
           {
-            "species": "Goomy",
+            "species": "Shellos",
             "min": 10,
             "max": 15
           },
@@ -8285,7 +8285,7 @@
             "max": 19
           },
           {
-            "species": "Goomy",
+            "species": "Gastrodon",
             "min": 12,
             "max": 19
           },
@@ -8295,19 +8295,19 @@
             "max": 19
           },
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 12,
             "max": 19
           },
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 12,
             "max": 19
           }
         ],
         "super_rod": [
           {
-            "species": "Muk",
+            "species": "Qwilfish",
             "min": 40,
             "max": 50
           },
@@ -8322,19 +8322,19 @@
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 50,
             "max": 59
           },
@@ -8344,17 +8344,17 @@
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           }
@@ -8431,7 +8431,7 @@
         ],
         "surf": [
           {
-            "species": "Grimer",
+            "species": "Tentacool",
             "min": 10,
             "max": 15
           },
@@ -8441,7 +8441,7 @@
             "max": 15
           },
           {
-            "species": "Goomy",
+            "species": "Shellos",
             "min": 10,
             "max": 15
           },
@@ -8463,7 +8463,7 @@
             "max": 19
           },
           {
-            "species": "Goomy",
+            "species": "Gastrodon",
             "min": 12,
             "max": 19
           },
@@ -8485,7 +8485,7 @@
         ],
         "super_rod": [
           {
-            "species": "Muk",
+            "species": "Qwilfish",
             "min": 40,
             "max": 50
           },
@@ -8500,19 +8500,19 @@
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 50,
             "max": 59
           },
@@ -8522,17 +8522,17 @@
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           }
@@ -8609,7 +8609,7 @@
         ],
         "surf": [
           {
-            "species": "Grimer",
+            "species": "Tentacool",
             "min": 10,
             "max": 15
           },
@@ -8619,7 +8619,7 @@
             "max": 15
           },
           {
-            "species": "Goomy",
+            "species": "Shellos",
             "min": 10,
             "max": 15
           },
@@ -8641,7 +8641,7 @@
             "max": 19
           },
           {
-            "species": "Goomy",
+            "species": "Gastrodon",
             "min": 12,
             "max": 19
           },
@@ -8663,7 +8663,7 @@
         ],
         "super_rod": [
           {
-            "species": "Muk",
+            "species": "Qwilfish",
             "min": 40,
             "max": 50
           },
@@ -8678,19 +8678,19 @@
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Sliggoo",
+            "species": "Tentacool",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Muk",
+            "species": "Tentacruel",
             "min": 50,
             "max": 59
           },
@@ -8700,17 +8700,17 @@
             "max": 59
           },
           {
-            "species": "Sliggoo",
+            "species": "Qwilfish",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           }
@@ -12665,9 +12665,10 @@
             "max": 67
           },
           {
-            "species": "Breloom",
-            "min": 64,
-            "max": 67
+            "species": "Treecko",
+            "form": 0,
+            "min": 54,
+            "max": 57
           },
           {
             "species": "Roserade",
@@ -12675,9 +12676,10 @@
             "max": 67
           },
           {
-            "species": "Breloom",
-            "min": 64,
-            "max": 67
+            "species": "Treecko",
+            "form": 0,
+            "min": 54,
+            "max": 57
           },
           {
             "species": "Roserade",

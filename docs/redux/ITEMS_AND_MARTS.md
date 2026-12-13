@@ -32,7 +32,7 @@
 
 ## 1b. Curated Item Price Overrides (`a/0/2/4`, 32 Items)
 
-All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10**, all four **Weather TMs = ₽10,000** (`93.2%` of story TMs in Tier 1–2!), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
+All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10**, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`66` TMs ≤ ₽10,000**, incl. **`51/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
 
 | Item | Vanilla Price | Redux Price | Note |
 |---|---:|---:|---|

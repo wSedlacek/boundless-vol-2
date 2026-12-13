@@ -705,6 +705,15 @@ def main():
             assert bytes(h) == bytes(n091_exp.files[tid]), f'Redux trainer header a/0/9/1[{tid}] mismatch!'
             if len(h) >= 4 and h[3] > 0:
                 fmt = h[0]
+                btype = h[2]
+                if tid in all_tr_rx:
+                    if btype == 1:
+                        assert h[3] >= 2, f'Redux Double trainer tr_{tid} has only {h[3]} mons (min 2)!'
+                    elif btype in (2, 3):
+                        assert h[3] >= 3, f'Redux Triple/Rotation trainer tr_{tid} has only {h[3]} mons (min 3)!'
+                    if btype in (1, 2):
+                        ai_val = struct.unpack_from('<I', h, 12)[0]
+                        assert (ai_val & 0x80) != 0, f'Redux Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
                 rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
                 assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {fmt}'
                 pblob = bytes(n092_rx.files[tid])
