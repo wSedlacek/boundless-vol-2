@@ -1,17 +1,17 @@
 {
-  "description": "Law 2 Teach->Equip->Test Gym Guide & League tactical briefings in a/0/0/3 covering all 8 Unova Gyms (Clyde), the Unova Pok\u00e9mon League Lobby, and all 8 Johto Gyms (18 lines total). Preserves all puzzle hints and native Gen 5 textbox pagination ([PAGE] = clear box, [SCROLL] = scroll line, \\n = newline).",
+  "description": "Law 2 Teach->Equip->Test Gym Guide & League tactical briefings in a/0/0/3 covering all 8 Unova Gyms (Clyde), the Unova Pokémon League Lobby, and all 8 Johto Gyms (18 lines total). Preserves all puzzle hints and native Gen 5 textbox pagination ([PAGE] = clear box, [SCROLL] = scroll line, \\n = newline).",
   "hints": [
     {
       "gym": "Aspertia City Gym (Cheren)",
       "bank_id": 171,
       "line_id": 22,
-      "text": "Watch out for Cheren's Work Up[SCROLL]\nstrategy and his ace Lillipup![PAGE]\nFighting moves, Intimidate, or status[SCROLL]\nwill shut down his setup fast![PAGE]\nTip: Every wild Pok\u00e9mon in Redux has[SCROLL]\nat least a 5% encounter rate!"
+      "text": "Watch out for Cheren's Work Up[SCROLL]\nstrategy and his ace Lillipup![PAGE]\nFighting moves, Intimidate, or status[SCROLL]\nwill shut down his setup fast![PAGE]\nTip: Every wild Pokémon in Redux has[SCROLL]\nat least a 5% encounter rate!"
     },
     {
       "gym": "Virbank City Gym (Roxie)",
       "bank_id": 181,
       "line_id": 1,
-      "text": "The Trainers here all use Poison-type[SCROLL]\nPok\u00e9mon and Toxic Spikes![PAGE]\nWatch out for Speed Boost Whirlipede[SCROLL]\nand Poison/Fire Koffing on Challenge![PAGE]\nGround, Psychic, or Poison absorbers[SCROLL]\nand Pecha Berries will carry you far!"
+      "text": "The Trainers here all use Poison-type[SCROLL]\nPokémon and Toxic Spikes![PAGE]\nWatch out for Speed Boost Whirlipede[SCROLL]\nand Poison/Fire Koffing on Challenge![PAGE]\nGround, Psychic, or Poison absorbers[SCROLL]\nand Pecha Berries will carry you far!"
     },
     {
       "gym": "Castelia City Gym (Burgh)",
@@ -104,16 +104,16 @@
       "text": "Pryce commands Snow Warning Mega[SCROLL]\nAbomasnow, Slush Rush Arctozolt,[SCROLL]\nWeavile, and Thick Fat Mamoswine![PAGE]\nBrick Break, Fire, Fighting, and Steel[SCROLL]\nmoves--or weather control--will melt[SCROLL]\nhis frozen fortress!"
     },
     {
-      "gym": "Unova Pok\u00e9mon League Lobby (Elite Four & Iris)",
+      "gym": "Unova Pokémon League Lobby (Elite Four & Iris)",
       "bank_id": 165,
       "line_id": 1,
       "text": "The Elite Four test four pillars:[SCROLL]\nShauntal's Ghosts, Grimsley's Dark[SCROLL]\npivots, Marshal's Fighting bruisers,[SCROLL]\nand Caitlin's Psychic setup--before[SCROLL]\nChampion Iris's Dragons![PAGE]\nRead the central plaza statue for[SCROLL]\nper-room briefings, stock unlimited[SCROLL]\nEvolution Stones at the Lobby Mart,[SCROLL]\nand expect full 6-mon EV squads on[SCROLL]\nChallenge Mode!"
     },
     {
-      "gym": "Unova Pok\u00e9mon League Plaza Statue (Individual E4 & Iris Briefings)",
+      "gym": "Unova Pokémon League Plaza Statue (Individual E4 & Iris Briefings)",
       "bank_id": 156,
       "line_id": 0,
-      "text": "Engraved on the League Statue:[PAGE]\nSW - Shauntal: Hex, Will-O-Wisp, and[SCROLL]\nMega Chandelure. Bring Dark breakers![PAGE]\nNW - Grimsley: Sucker Punch, Knock Off,[SCROLL]\nand Moxie pivots. Bring Fairy/Fight![PAGE]\nSE - Marshal: Guts & Unburden bruisers[SCROLL]\n(Hawlucha White Herb). Bring Flying![PAGE]\nNE - Caitlin: Psychic Terrain & Calm[SCROLL]\nMind sweepers. Bring Dark or Steel![PAGE]\nSummit - Champion Iris: Hydreigon,[SCROLL]\nHaxorus, Dragonite & Dragon cores![SCROLL]\nPrep Fairy, Ice, and priority moves!"
+      "text": "Engraved on the League Statue:[PAGE]\nSW - Shauntal: Hex, Will-O-Wisp, and[SCROLL]\nMega Chandelure. Bring Dark breakers![PAGE]\nNW - Grimsley: Knock Off & Dark pivots[SCROLL]\n(Sucker Punch on Challenge). Bring Fairy/Fight![PAGE]\nSE - Marshal: Guts & Unburden bruisers[SCROLL]\n(Hawlucha White Herb). Bring Flying![PAGE]\nNE - Caitlin: Psychic Terrain & Calm[SCROLL]\nMind sweepers. Bring Dark or Steel![PAGE]\nSummit - Champion Iris: Hydreigon,[SCROLL]\nHaxorus, Dragonite & Dragon cores![SCROLL]\nPrep Fairy, Ice, and priority moves!"
     }
   ]
 }

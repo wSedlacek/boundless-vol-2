@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 100% ROM-Wide Curated Wild Encounters (ALL 219/219 encounter tables in a/1/2/7!). Covers every Unova route, multi-room dungeon, Legendary Shrine, city water, Johto route, and Mt. Silver peak; strictly enforces Law 8 split BST ceilings and <=15 distinct species/location.",
+  "description": "Boundless Black 2 Redux — 100% ROM-Wide Curated Wild Encounters (ALL 219/219 encounter tables in a/1/2/7!). Covers every Unova route, multi-room dungeon, Legendary Shrine, city water, Johto route, and Mt. Silver peak; strictly enforces Law 8 split BST ceilings and <=15 distinct species/location.",
   "locations": [
     {
       "enc_id": 0,
@@ -3072,9 +3072,10 @@
               "max": 71
             },
             {
-              "species": "Tinkaton",
-              "min": 68,
-              "max": 71
+              "species": "Popplio",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Klawf",
@@ -3082,9 +3083,10 @@
               "max": 71
             },
             {
-              "species": "Tinkaton",
-              "min": 68,
-              "max": 71
+              "species": "Popplio",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Klawf",
@@ -3200,9 +3202,10 @@
               "max": 71
             },
             {
-              "species": "Tinkaton",
-              "min": 68,
-              "max": 71
+              "species": "Popplio",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Klawf",
@@ -3210,9 +3213,10 @@
               "max": 71
             },
             {
-              "species": "Tinkaton",
-              "min": 68,
-              "max": 71
+              "species": "Popplio",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Klawf",
@@ -3327,9 +3331,10 @@
               "max": 71
             },
             {
-              "species": "Mamoswine",
-              "min": 68,
-              "max": 71
+              "species": "Popplio",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Cetitan",
@@ -3337,9 +3342,10 @@
               "max": 71
             },
             {
-              "species": "Mamoswine",
-              "min": 68,
-              "max": 71
+              "species": "Popplio",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Cetitan",
@@ -5199,9 +5205,10 @@
               "max": 73
             },
             {
-              "species": "Kommo-o",
-              "min": 71,
-              "max": 73
+              "species": "Froakie",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Garchomp",
@@ -5209,9 +5216,10 @@
               "max": 73
             },
             {
-              "species": "Kommo-o",
-              "min": 71,
-              "max": 73
+              "species": "Froakie",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Garchomp",
@@ -5326,9 +5334,10 @@
               "max": 73
             },
             {
-              "species": "Kommo-o",
-              "min": 71,
-              "max": 73
+              "species": "Froakie",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Garchomp",
@@ -5336,9 +5345,10 @@
               "max": 73
             },
             {
-              "species": "Kommo-o",
-              "min": 71,
-              "max": 73
+              "species": "Froakie",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Garchomp",
@@ -5454,9 +5464,10 @@
               "max": 73
             },
             {
-              "species": "Arctibax",
-              "min": 71,
-              "max": 73
+              "species": "Froakie",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Altaria",
@@ -5464,9 +5475,10 @@
               "max": 73
             },
             {
-              "species": "Arctibax",
-              "min": 71,
-              "max": 73
+              "species": "Froakie",
+              "form": 0,
+              "min": 60,
+              "max": 63
             },
             {
               "species": "Altaria",
@@ -9138,13 +9150,15 @@
               "max": 60
             },
             {
-              "species": "Dragalge",
-              "min": 45,
+              "species": "Arctovish",
+              "form": 0,
+              "min": 55,
               "max": 60
             },
             {
-              "species": "Dragalge",
-              "min": 45,
+              "species": "Arctovish",
+              "form": 0,
+              "min": 55,
               "max": 60
             }
           ]
@@ -16330,9 +16344,10 @@
             "max": 46
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
             "species": "Piplup",
@@ -16345,9 +16360,10 @@
             "max": 46
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
             "species": "Eelektrik",
@@ -16365,24 +16381,28 @@
             "max": 46
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 43,
-            "max": 46
+            "max": 46,
+            "form": 0
           }
         ],
         "shimmering_grass": [
@@ -16407,14 +16427,16 @@
             "max": 46
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 44,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
-            "species": "Barbaracle",
+            "species": "Crustle",
             "min": 44,
-            "max": 46
+            "max": 46,
+            "form": 0
           },
           {
             "species": "Shuckle",
@@ -26848,7 +26870,7 @@
       "enc_id": 138,
       "split": 9,
       "name": "Mt. Silver Cave (Apex)",
-      "note": "Final apex peak before Red (Lv 100) \u2014 premier pseudo-legends & Redux champions",
+      "note": "Final apex peak before Red (Lv 100) — premier pseudo-legends & Redux champions",
       "methods": {
         "grass": [
           {
@@ -26980,7 +27002,7 @@
       "enc_id": 139,
       "split": 9,
       "name": "Mt. Silver Slopes (Chien-Pao Shrine)",
-      "note": "Chien-Pao Lv95 snowy slopes \u2014 elite Ice/Flying/Fighting Redux apex",
+      "note": "Chien-Pao Lv95 snowy slopes — elite Ice/Flying/Fighting Redux apex",
       "methods": {
         "grass": [
           {
@@ -29460,9 +29482,10 @@
               "form": 1
             },
             {
-              "species": "SandShocks",
-              "min": 78,
-              "max": 80
+              "species": "Chespin",
+              "form": 0,
+              "min": 68,
+              "max": 72
             },
             {
               "species": "Farigiraf",
@@ -29470,9 +29493,10 @@
               "max": 80
             },
             {
-              "species": "SandShocks",
-              "min": 78,
-              "max": 80
+              "species": "Chespin",
+              "form": 0,
+              "min": 68,
+              "max": 72
             },
             {
               "species": "Farigiraf",
@@ -29525,9 +29549,10 @@
               "form": 2
             },
             {
-              "species": "Raticate",
-              "min": 78,
-              "max": 80
+              "species": "Chespin",
+              "form": 0,
+              "min": 68,
+              "max": 72
             },
             {
               "species": "Farigiraf",
@@ -29535,9 +29560,10 @@
               "max": 80
             },
             {
-              "species": "Raticate",
-              "min": 78,
-              "max": 80
+              "species": "Chespin",
+              "form": 0,
+              "min": 68,
+              "max": 72
             },
             {
               "species": "Farigiraf",
@@ -29590,9 +29616,10 @@
               "form": 3
             },
             {
-              "species": "SandShocks",
-              "min": 78,
-              "max": 80
+              "species": "Chespin",
+              "form": 0,
+              "min": 68,
+              "max": 72
             },
             {
               "species": "Farigiraf",
@@ -29600,9 +29627,10 @@
               "max": 80
             },
             {
-              "species": "SandShocks",
-              "min": 78,
-              "max": 80
+              "species": "Chespin",
+              "form": 0,
+              "min": 68,
+              "max": 72
             },
             {
               "species": "Farigiraf",
@@ -29798,9 +29826,10 @@
               "max": 81
             },
             {
-              "species": "ScreamTail",
-              "min": 79,
-              "max": 81
+              "species": "Oshawott",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Kilwattrel",
@@ -29808,9 +29837,10 @@
               "max": 81
             },
             {
-              "species": "ScreamTail",
-              "min": 79,
-              "max": 81
+              "species": "Oshawott",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Kilwattrel",
@@ -29863,9 +29893,10 @@
               "max": 81
             },
             {
-              "species": "Golem",
-              "min": 79,
-              "max": 81
+              "species": "Oshawott",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Kilwattrel",
@@ -29873,9 +29904,10 @@
               "max": 81
             },
             {
-              "species": "Golem",
-              "min": 79,
-              "max": 81
+              "species": "Oshawott",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Kilwattrel",
@@ -29928,9 +29960,10 @@
               "max": 81
             },
             {
-              "species": "ScreamTail",
-              "min": 79,
-              "max": 81
+              "species": "Oshawott",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Kilwattrel",
@@ -29938,9 +29971,10 @@
               "max": 81
             },
             {
-              "species": "ScreamTail",
-              "min": 79,
-              "max": 81
+              "species": "Oshawott",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Kilwattrel",
@@ -30242,10 +30276,10 @@
               "max": 87
             },
             {
-              "species": "Braviary",
-              "min": 85,
-              "max": 87,
-              "form": 1
+              "species": "Quaxly",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Braviary",
@@ -30253,10 +30287,10 @@
               "max": 87
             },
             {
-              "species": "Braviary",
-              "min": 85,
-              "max": 87,
-              "form": 1
+              "species": "Quaxly",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Braviary",
@@ -30308,9 +30342,10 @@
               "max": 87
             },
             {
-              "species": "Primeape",
-              "min": 85,
-              "max": 87
+              "species": "Quaxly",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Braviary",
@@ -30318,9 +30353,10 @@
               "max": 87
             },
             {
-              "species": "Primeape",
-              "min": 85,
-              "max": 87
+              "species": "Quaxly",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Braviary",
@@ -30372,10 +30408,10 @@
               "max": 87
             },
             {
-              "species": "Braviary",
-              "min": 85,
-              "max": 87,
-              "form": 1
+              "species": "Quaxly",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Braviary",
@@ -30383,10 +30419,10 @@
               "max": 87
             },
             {
-              "species": "Braviary",
-              "min": 85,
-              "max": 87,
-              "form": 1
+              "species": "Quaxly",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Braviary",
@@ -31351,7 +31387,7 @@
       "enc_id": 171,
       "split": 9,
       "name": "Burned Tower (Johto)",
-      "note": "Legendary Beasts shrine (Raikou/Entei/Suicune) \u2014 Fire/Ghost/Electric redux ecology",
+      "note": "Legendary Beasts shrine (Raikou/Entei/Suicune) — Fire/Ghost/Electric redux ecology",
       "methods": {
         "grass": [
           {
@@ -31729,9 +31765,10 @@
               "max": 80
             },
             {
-              "species": "FluttrMane",
-              "min": 78,
-              "max": 80
+              "species": "Cyndaquil",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Houndoom",
@@ -31739,9 +31776,10 @@
               "max": 80
             },
             {
-              "species": "FluttrMane",
-              "min": 78,
-              "max": 80
+              "species": "Cyndaquil",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Houndoom",
@@ -31794,9 +31832,10 @@
               "max": 80
             },
             {
-              "species": "Raticate",
-              "min": 78,
-              "max": 80
+              "species": "Cyndaquil",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Houndoom",
@@ -31804,9 +31843,10 @@
               "max": 80
             },
             {
-              "species": "Raticate",
-              "min": 78,
-              "max": 80
+              "species": "Cyndaquil",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Houndoom",
@@ -31859,9 +31899,10 @@
               "max": 80
             },
             {
-              "species": "FluttrMane",
-              "min": 78,
-              "max": 80
+              "species": "Cyndaquil",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Houndoom",
@@ -31869,9 +31910,10 @@
               "max": 80
             },
             {
-              "species": "FluttrMane",
-              "min": 78,
-              "max": 80
+              "species": "Cyndaquil",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Houndoom",
@@ -33075,9 +33117,10 @@
               "max": 86
             },
             {
-              "species": "SlithrWing",
-              "min": 84,
-              "max": 86
+              "species": "Chikorita",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Scyther",
@@ -33085,9 +33128,10 @@
               "max": 86
             },
             {
-              "species": "SlithrWing",
-              "min": 84,
-              "max": 86
+              "species": "Chikorita",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Scyther",
@@ -33139,9 +33183,10 @@
               "max": 86
             },
             {
-              "species": "Butterfree",
-              "min": 84,
-              "max": 86
+              "species": "Chikorita",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Scyther",
@@ -33149,9 +33194,10 @@
               "max": 86
             },
             {
-              "species": "Butterfree",
-              "min": 84,
-              "max": 86
+              "species": "Chikorita",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Scyther",
@@ -33203,9 +33249,10 @@
               "max": 86
             },
             {
-              "species": "SlithrWing",
-              "min": 84,
-              "max": 86
+              "species": "Chikorita",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Scyther",
@@ -33213,9 +33260,10 @@
               "max": 86
             },
             {
-              "species": "SlithrWing",
-              "min": 84,
-              "max": 86
+              "species": "Chikorita",
+              "form": 0,
+              "min": 70,
+              "max": 74
             },
             {
               "species": "Scyther",
@@ -33987,7 +34035,7 @@
       "enc_id": 185,
       "split": 9,
       "name": "Dragon's Den (Johto)",
-      "note": "Clair's sacred dragon waters \u2014 elite Dragon/Water ecology",
+      "note": "Clair's sacred dragon waters — elite Dragon/Water ecology",
       "methods": {
         "surf": [
           {
@@ -34234,7 +34282,7 @@
       "enc_id": 188,
       "split": 9,
       "name": "Bell Tower (Johto)",
-      "note": "Ho-Oh sacred pagoda \u2014 Golden Fire/Psychic/Ghost redux sanctuary",
+      "note": "Ho-Oh sacred pagoda — Golden Fire/Psychic/Ghost redux sanctuary",
       "methods": {
         "grass": [
           {
@@ -35912,9 +35960,10 @@
             "max": 87
           },
           {
-            "species": "Barbaracle",
+            "species": "Pupitar",
             "min": 85,
-            "max": 87
+            "max": 87,
+            "form": 0
           },
           {
             "species": "Crobat",
@@ -35942,9 +35991,10 @@
             "max": 87
           },
           {
-            "species": "Barbaracle",
+            "species": "Pupitar",
             "min": 85,
-            "max": 87
+            "max": 87,
+            "form": 0
           },
           {
             "species": "Armaldo",
@@ -36890,7 +36940,7 @@
       "enc_id": 208,
       "split": 9,
       "name": "Ice Path (Johto)",
-      "note": "Glacial passage before Blackthorn \u2014 Ice/Steel/Fighting redux ecology",
+      "note": "Glacial passage before Blackthorn — Ice/Steel/Fighting redux ecology",
       "methods": {
         "grass": [
           {
@@ -37566,19 +37616,22 @@
       "methods": {
         "grass": [
           {
-            "species": "Carracosta",
+            "species": "Boldore",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
-            "species": "Barbaracle",
+            "species": "Graveler",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
-            "species": "Carracosta",
+            "species": "Boldore",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
             "species": "Hariyama",
@@ -37606,24 +37659,28 @@
             "max": 81
           },
           {
-            "species": "Barbaracle",
+            "species": "Graveler",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
-            "species": "Carracosta",
+            "species": "Boldore",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
-            "species": "Barbaracle",
+            "species": "Graveler",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
-            "species": "Carracosta",
+            "species": "Boldore",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           }
         ],
         "surf": [
@@ -37686,7 +37743,7 @@
       "enc_id": 215,
       "split": 9,
       "name": "Whirl Islands (Johto)",
-      "note": "Lugia oceanic cavern \u2014 Water/Ice/Psychic redux sanctuary",
+      "note": "Lugia oceanic cavern — Water/Ice/Psychic redux sanctuary",
       "methods": {
         "grass": [
           {
@@ -37700,9 +37757,10 @@
             "max": 81
           },
           {
-            "species": "Barbaracle",
+            "species": "Rhydon",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
             "species": "Gastrodon",
@@ -37730,9 +37788,10 @@
             "max": 81
           },
           {
-            "species": "Carracosta",
+            "species": "Lycanroc",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
             "species": "Crawdaunt",
@@ -37740,9 +37799,10 @@
             "max": 81
           },
           {
-            "species": "Carracosta",
+            "species": "Lycanroc",
             "min": 79,
-            "max": 81
+            "max": 81,
+            "form": 0
           },
           {
             "species": "Crawdaunt",
@@ -37764,14 +37824,16 @@
             "max": 82
           },
           {
-            "species": "Barbaracle",
+            "species": "Graveler",
             "min": 80,
-            "max": 82
+            "max": 82,
+            "form": 0
           },
           {
-            "species": "Carracosta",
+            "species": "Boldore",
             "min": 80,
-            "max": 82
+            "max": 82,
+            "form": 0
           },
           {
             "species": "Hariyama",
@@ -37799,9 +37861,10 @@
             "max": 82
           },
           {
-            "species": "Barbaracle",
+            "species": "Graveler",
             "min": 80,
-            "max": 82
+            "max": 82,
+            "form": 0
           },
           {
             "species": "Gastrodon",
@@ -37809,9 +37872,10 @@
             "max": 82
           },
           {
-            "species": "Barbaracle",
+            "species": "Graveler",
             "min": 80,
-            "max": 82
+            "max": 82,
+            "form": 0
           },
           {
             "species": "Gastrodon",
@@ -37913,9 +37977,10 @@
             "max": 82
           },
           {
-            "species": "Barbaracle",
+            "species": "Golem",
             "min": 80,
-            "max": 82
+            "max": 82,
+            "form": 0
           },
           {
             "species": "Floatzel",

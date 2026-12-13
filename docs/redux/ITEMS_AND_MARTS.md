@@ -9,9 +9,9 @@
 |---:|---|---|---|
 | 0 | **Standard PokéMart (0 Badges — Aspertia / Floccesy)** | Expanded (`add_items`) | + TM83, TM17, Oran Berry, Pecha Berry |
 | 1 | **Standard PokéMart (1 Badge — Virbank / Castelia)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM76, TM99, Sitrus Berry, Heart Scale, Ability Capsule |
-| 2 | **Standard PokéMart (3 Badges — Nimbasa / Driftveil)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM47, TM78, TM40, TM115, TM100, TM111, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
-| 3 | **Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM115, TM61, TM89, TM72, TM80, TM42, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
-| 4 | **Standard PokéMart (7 Badges — Opelucid / Humilau)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM110, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
+| 2 | **Standard PokéMart (3 Badges — Nimbasa / Driftveil)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM47, TM78, TM40, TM115, TM100, TM111, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM10, TM23, TM59, TM88, TM109, TM11, TM18 |
+| 3 | **Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM115, TM61, TM89, TM72, TM80, TM42, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM79, TM51, TM60, TM77, TM48 |
+| 4 | **Standard PokéMart (7 Badges — Opelucid / Humilau)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM110, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM64 |
 | 5 | **Standard PokéMart (8 Badges — Victory Road / Pokémon League)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM26, TM13, TM24, TM35, TM36, TM30, TM29, TM53, TM91, TM122, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Thunderstone, Fire Stone, Water Stone, Leaf Stone, Moon Stone, Sun Stone, Shiny Stone, Dusk Stone, Dawn Stone, Ice Stone, Razor Claw, Linking Cord, Metal Coat |
 | 6 | **Early Town Specialty Clerk (Aspertia / Floccesy)** | Curated Stock | Quick Ball, Nest Ball, Repeat Ball, Berry Juice, Oran Berry, Pecha Berry, Cheri Berry, Chesto Berry, Chople Berry, Soothe Bell |
 | 9 | **Virbank / Castelia Specialty Clerk** | Curated Stock | Heal Ball, Net Ball, Nest Ball, Sitrus Berry, Lum Berry, Kebia Berry, Tanga Berry, Occa Berry, Black Sludge, SilverPowder |
@@ -30,9 +30,9 @@
 | 17 | **Shopping Mall Nine Power TM Clerk** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM117, TM110 |
 | 24 | **Shopping Mall Nine Modern Gen 8/9 TM Clerk** | Expanded (`add_items`) | + TM107, TM111, TM115, TM117, TM110, TM99, TM100 |
 
-## 1b. Lowered Poké Ball & Repel Prices (`a/0/2/4`, 25 Items)
+## 1b. Curated Item Price Overrides (`a/0/2/4`, 32 Items)
 
-All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally) and all three **Repels = ₽10** so team-building and wild-counter replacement stay frictionless:
+All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10**, all four **Weather TMs = ₽10,000** (`93.2%` of story TMs in Tier 1–2!), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
 
 | Item | Vanilla Price | Redux Price | Note |
 |---|---:|---:|---|
@@ -61,6 +61,13 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **Repel** | ₽350 | **₽10** | All Repels lowered to ₽10 |
 | **Super Repel** | ₽500 | **₽10** | All Repels lowered to ₽10 |
 | **Max Repel** | ₽700 | **₽10** | All Repels lowered to ₽10 |
+| **Metal Alloy** | ₽0 | **₽3,000** | Fix vanilla ₽0 Mart 86 price -> ₽3,000 (matches Ice Stone / Linking Cord) |
+| **Black Augurite** | ₽0 | **₽3,000** | Fix vanilla ₽0 Mart 86 price -> ₽3,000 (matches Ice Stone / Linking Cord) |
+| **Peat Block** | ₽0 | **₽3,000** | Fix vanilla ₽0 Mart 86 price -> ₽3,000 (matches Ice Stone / Linking Cord) |
+| **TM07** | ₽50,000 | **₽10,000** | Weather counterplay TM (Hail) lowered ₽50,000 -> ₽10,000 (Tier 2) |
+| **TM11** | ₽50,000 | **₽10,000** | Weather counterplay TM (Sunny Day) lowered ₽50,000 -> ₽10,000 (Tier 2) |
+| **TM18** | ₽50,000 | **₽10,000** | Weather counterplay TM (Rain Dance) lowered ₽50,000 -> ₽10,000 (Tier 2) |
+| **TM37** | ₽50,000 | **₽10,000** | Weather counterplay TM (Sandstorm) lowered ₽50,000 -> ₽10,000 (Tier 2) |
 
 ## 2. Recovery, Ability & Evolution Item Availability (Scarce Early Rewards → Unlimited Split 8+ Mart)
 

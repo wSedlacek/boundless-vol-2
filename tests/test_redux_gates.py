@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
 import struct
 import subprocess
 import sys
@@ -114,10 +115,10 @@ class TestReduxGates(unittest.TestCase):
     def test_05_reject_expensive_tm_sneaked_under_moves(self):
         def mut(c):
             for ms in c['milestones']:
-                if ms['split'] >= 6:
+                if ms['split'] >= 7:
                     ms['intended_solutions'].append({
                         'species': 'Tyranitar', 'tier': 1, 'source': 'Route 15',
-                        'source_enc_id': 123, 'moves': ['Crunch', 'Rain Dance'],
+                        'source_enc_id': 123, 'moves': ['Crunch', 'Blizzard'],
                     })
                     break
 
@@ -568,6 +569,103 @@ class TestReduxGates(unittest.TestCase):
         finally:
             Path.read_text = orig_read_text
         self.assertTrue(any('ITEMS_AND_MARTS.md' in e and 'Cap Lv 18' in e for e in errs))
+
+    def test_24_reject_sol_ea59541_validator_bypasses_statue_split_eviolite_and_seasonal_starters(self):
+        # 1. Statue "Grimsley uses Sacred Fire" (outside old 15-move allowlist) -> rejected!
+        def mut_sacred_fire(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 156 and h.get('line_id') == 0:
+                    h['text'] = h['text'].replace('NW - Grimsley: Knock Off', 'NW - Grimsley: Sacred Fire, Knock Off')
+                    break
+        e1 = self._validate_with_override('dialogue_hints.json', mut_sacred_fire)
+        self.assertTrue(any('[Law 2b Briefing Move]' in x and 'Sacred Fire' in x for x in e1))
+
+        # 2. Statue "Grimsley uses Calm Mind" (belongs to Caitlin, NOT Grimsley!) -> rejected!
+        def mut_calm_mind(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 156 and h.get('line_id') == 0:
+                    h['text'] = h['text'].replace('NW - Grimsley: Knock Off', 'NW - Grimsley: Calm Mind, Knock Off')
+                    break
+        e2 = self._validate_with_override('dialogue_hints.json', mut_calm_mind)
+        self.assertTrue(any('[Law 2b Briefing Move]' in x and 'Calm Mind' in x and 'Grimsley' in x for x in e2))
+
+        # 3. Changing Cheren's split from 0 -> 9 -> rejected by Law 2 Split Binding!
+        def mut_cheren_split(c):
+            for ms in c['milestones']:
+                if 'Cheren' in ms['name']:
+                    ms['split'] = 9
+                    break
+        e3 = self._validate_with_override('curriculum.json', mut_cheren_split)
+        self.assertTrue(any('[Law 2 Split Binding]' in x for x in e3))
+
+        # 4. Eviolite on fully-evolved Gigalith (tr_580) -> rejected by Law 4d Item Coherence!
+        def mut_eviolite_fe(r):
+            for t in r['trainers']:
+                if t['id'] == 580:
+                    t['pokemon'][1]['item'] = 'Eviolite'
+                    break
+        e4 = self._validate_with_override('trainers_routes.json', mut_eviolite_fe)
+        self.assertTrue(any('[Law 4d AI Synergy]' in x and 'Eviolite' in x for x in e4))
+
+        # 5. Removing Popplio from Twist Mountain Winter grass (season 3) -> rejected by Law 8m 4-season starter gate!
+        def mut_spring_only_starter(e):
+            for loc in e['locations']:
+                if loc['enc_id'] == 23:
+                    for sl in loc['season_methods']['3']['grass']:
+                        if sl['species'] == 'Popplio':
+                            sl['species'] = 'Beartic'
+                    break
+        e5 = self._validate_with_override('encounters.json', mut_spring_only_starter)
+        self.assertTrue(any('[Law 8m Seasonal Starters]' in x and 'Popplio' in x for x in e5))
+
+    def test_25_verify_rom_rejects_narc_container_header_corruption_and_readme_pool_drift(self):
+        # 1. Corrupt declared NARC file_size byte in a/0/2/4 container header in-place via FAT offset (zero RAM spike!)
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        with tempfile.TemporaryDirectory() as td:
+            tmp_rom = Path(td) / 'mut_narc_hdr.nds'
+            shutil.copyfile(REDUX_ROM, tmp_rom)
+            fid = self.rom.filenames.idOf('a/0/2/4')
+            with open(tmp_rom, 'r+b') as f:
+                f.seek(0x48)
+                fat_off = struct.unpack('<I', f.read(4))[0]
+                f.seek(fat_off + fid * 8)
+                start_off, _end_off = struct.unpack('<II', f.read(8))
+                f.seek(start_off + 8)
+                old_sz = struct.unpack('<I', f.read(4))[0]
+                f.seek(start_off + 8)
+                f.write(struct.pack('<I', old_sz ^ 0x10))
+            r = subprocess.run(
+                [sys.executable, str(ROOT / 'tools' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
+                capture_output=True, text=True, cwd=str(ROOT),
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('NARC container file_size mismatch', r.stdout + r.stderr)
+
+        # 2. Downgrading Base BB2 Triple battle tr_384 to Single -> rejected by Law 4f!
+        def mut_downgrade_fmt(u):
+            for t in u['trainers']:
+                if t['id'] == 384:
+                    t['battle_format'] = 'single'
+                    break
+        ef = self._validate_with_override('trainers_unova.json', mut_downgrade_fmt)
+        self.assertTrue(any('[Law 4f Battle Format]' in x and '384' in x for x in ef))
+
+        # 3. Mutate 881 -> 999 in README.md -> verify_docs rejects!
+        orig_read_text = Path.read_text
+        readme_p = (ROOT / 'README.md').resolve()
+
+        def fake_read_text(self_p: Path, *args, **kwargs):
+            txt = orig_read_text(self_p, *args, **kwargs)
+            if self_p.resolve() == readme_p:
+                return txt.replace('881` active seasonal pools', '999` active seasonal pools')
+            return txt
+
+        Path.read_text = fake_read_text
+        try:
+            errs = verify_docs()
+        finally:
+            Path.read_text = orig_read_text
+        self.assertTrue(any('README.md' in e and '881' in e for e in errs))
 
 
 if __name__ == '__main__':

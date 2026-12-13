@@ -1,5 +1,5 @@
 {
-  "description": "Full-sandbox Redux level-up learnsets (cross-hack CW2/RR/Champions + early/late STAB curve + bidirectional family inheritance, <=25 moves / 104 B ARM9 cap) and TM01-TM95 compatibility additions (retyped species + CW2\u2229RR consensus).",
+  "description": "Full-sandbox Redux level-up learnsets (cross-hack CW2/RR/Champions + early/late STAB curve + bidirectional family inheritance, <=25 moves / 104 B ARM9 cap) and TM01-TM95 compatibility additions (retyped species + CW2∩RR consensus).",
   "learnsets": [
     {
       "species": "Bulbasaur",
@@ -1698,6 +1698,10 @@
         {
           "level": 54,
           "move": "Hi Jump Kick"
+        },
+        {
+          "level": 18,
+          "move": "Disarming Voice"
         }
       ]
     },
@@ -1719,6 +1723,10 @@
         {
           "level": 58,
           "move": "Hi Jump Kick"
+        },
+        {
+          "level": 18,
+          "move": "Disarming Voice"
         }
       ]
     },
@@ -3863,6 +3871,14 @@
         {
           "level": 19,
           "move": "Skitter Smack"
+        },
+        {
+          "level": 14,
+          "move": "Bite"
+        },
+        {
+          "level": 24,
+          "move": "Night Slash"
         }
       ]
     },
@@ -3888,6 +3904,14 @@
         {
           "level": 42,
           "move": "Sucker Punch"
+        },
+        {
+          "level": 14,
+          "move": "Bite"
+        },
+        {
+          "level": 24,
+          "move": "Night Slash"
         }
       ]
     },
@@ -7569,6 +7593,14 @@
         {
           "level": 58,
           "move": "Head Smash"
+        },
+        {
+          "level": 24,
+          "move": "Rock Slide"
+        },
+        {
+          "level": 42,
+          "move": "Stone Edge"
         }
       ]
     },
@@ -9481,6 +9513,14 @@
         {
           "level": 46,
           "move": "Power Whip"
+        },
+        {
+          "level": 22,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 46,
+          "move": "Heavy Slam"
         }
       ]
     },
@@ -9651,6 +9691,10 @@
     {
       "species": "Rhyperior",
       "add_moves": [
+        {
+          "level": 0,
+          "move": "Hammer Arm"
+        },
         {
           "level": 26,
           "move": "Rock Slide"
@@ -10013,6 +10057,10 @@
       "species": "Dusknoir",
       "add_moves": [
         {
+          "level": 0,
+          "move": "Shadow Punch"
+        },
+        {
           "level": 1,
           "move": "Ice Hammer"
         },
@@ -10023,10 +10071,6 @@
         {
           "level": 37,
           "move": "Drain Punch"
-        },
-        {
-          "level": 40,
-          "move": "Shadow Punch"
         },
         {
           "level": 44,
@@ -11778,6 +11822,14 @@
         {
           "level": 58,
           "move": "Overheat"
+        },
+        {
+          "level": 24,
+          "move": "Scorching Sands"
+        },
+        {
+          "level": 38,
+          "move": "Earth Power"
         }
       ]
     },
@@ -13207,6 +13259,14 @@
         {
           "level": 58,
           "move": "Double-Edge"
+        },
+        {
+          "level": 24,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 48,
+          "move": "Earthquake"
         }
       ]
     },
@@ -13284,6 +13344,18 @@
         {
           "level": 58,
           "move": "Overheat"
+        },
+        {
+          "level": 26,
+          "move": "Flash Cannon"
+        },
+        {
+          "level": 36,
+          "move": "Iron Head"
+        },
+        {
+          "level": 46,
+          "move": "Heavy Slam"
         }
       ]
     },
@@ -13602,7 +13674,7 @@
       ]
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_moves": [
         {
           "level": 30,
@@ -16227,6 +16299,10 @@
       "species": "Ursaluna",
       "add_moves": [
         {
+          "level": 0,
+          "move": "Body Slam"
+        },
+        {
           "level": 15,
           "move": "Bulldoze"
         },
@@ -16607,6 +16683,10 @@
       "species": "Decidueye",
       "add_moves": [
         {
+          "level": 0,
+          "move": "Sucker Punch"
+        },
+        {
           "level": 36,
           "move": "Roost"
         },
@@ -16679,6 +16759,10 @@
     {
       "species": "Samurott",
       "add_moves": [
+        {
+          "level": 0,
+          "move": "Aqua Jet"
+        },
         {
           "level": 28,
           "move": "Flip Turn"
@@ -17938,7 +18022,7 @@
       "form": 4
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_moves": [
         {
           "level": 22,
@@ -17980,7 +18064,7 @@
       "form": 1
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_moves": [
         {
           "level": 22,
@@ -18022,7 +18106,7 @@
       "form": 2
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_moves": [
         {
           "level": 22,
@@ -18064,7 +18148,7 @@
       "form": 3
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_moves": [
         {
           "level": 22,
@@ -18104,6 +18188,55 @@
         }
       ],
       "form": 4
+    },
+    {
+      "species": "Shuppet",
+      "form": 0,
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Take Down"
+        }
+      ],
+      "reason": "Native STAB moves for 3-pillar Redux retype"
+    },
+    {
+      "species": "Spoink",
+      "form": 0,
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Snarl"
+        },
+        {
+          "level": 32,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 40,
+          "move": "Foul Play"
+        }
+      ],
+      "reason": "Native STAB moves for 3-pillar Redux retype"
+    },
+    {
+      "species": "Grumpig",
+      "form": 0,
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Snarl"
+        },
+        {
+          "level": 32,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 44,
+          "move": "Foul Play"
+        }
+      ],
+      "reason": "Native STAB moves for 3-pillar Redux retype"
     }
   ],
   "tm_additions": [
@@ -20479,7 +20612,9 @@
     {
       "species": "Bouffalant",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Bulldoze",
+        "Earthquake"
       ]
     },
     {
@@ -20509,7 +20644,8 @@
     {
       "species": "Heatmor",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Flash Cannon"
       ]
     },
     {
@@ -20790,6 +20926,63 @@
       "add_tms": [
         "Rock Smash"
       ]
+    },
+    {
+      "species": "Shuppet",
+      "form": 0,
+      "add_tms": [
+        "Return",
+        "Facade"
+      ]
+    },
+    {
+      "species": "Glalie",
+      "form": 0,
+      "add_tms": [
+        "Rock Tomb",
+        "Rock Slide",
+        "Stone Edge"
+      ]
+    },
+    {
+      "species": "Spinarak",
+      "form": 0,
+      "add_tms": [
+        "Snarl",
+        "Thief"
+      ]
+    },
+    {
+      "species": "Ariados",
+      "form": 0,
+      "add_tms": [
+        "Snarl",
+        "Thief"
+      ]
+    },
+    {
+      "species": "Maractus",
+      "form": 0,
+      "add_tms": [
+        "Bulldoze",
+        "Earthquake"
+      ]
+    },
+    {
+      "species": "Spoink",
+      "form": 0,
+      "add_tms": [
+        "Snarl",
+        "Thief"
+      ]
+    },
+    {
+      "species": "Grumpig",
+      "form": 0,
+      "add_tms": [
+        "Snarl",
+        "Thief"
+      ]
     }
   ],
   "ext_tm_additions": [
@@ -20935,34 +21128,34 @@
       ]
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_tms": [
         "Bullet Seed"
       ]
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_tms": [
         "Bullet Seed"
       ],
       "form": 1
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_tms": [
         "Bullet Seed"
       ],
       "form": 2
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_tms": [
         "Bullet Seed"
       ],
       "form": 3
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "add_tms": [
         "Bullet Seed"
       ],
@@ -21424,6 +21617,48 @@
       "species": "Yanmega",
       "add_tms": [
         "Dragon Pulse"
+      ]
+    },
+    {
+      "species": "Ponyta",
+      "form": 0,
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Rapidash",
+      "form": 0,
+      "add_tms": [
+        "Misty Terrain"
+      ]
+    },
+    {
+      "species": "Spinarak",
+      "form": 0,
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Ariados",
+      "form": 0,
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Spoink",
+      "form": 0,
+      "add_tms": [
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Grumpig",
+      "form": 0,
+      "add_tms": [
+        "Dark Pulse"
       ]
     }
   ]

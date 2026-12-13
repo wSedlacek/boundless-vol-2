@@ -96,8 +96,10 @@
       "ability1": "Sniper",
       "ability2": "Stakeout",
       "ability_hidden": "Swarm",
-      "note": "BST 400 -> 470; Sticky Web & Sniper hazard setter",
-      "reason": "CW2-scale Bug/Dark Sniper/Merciless spider (515 BST)"
+      "note": "Nocturnal Stakeout ambush spider (Cascade/Sterling)",
+      "reason": "CW2-scale Bug/Dark Sniper/Merciless spider (515 BST)",
+      "type1": "Bug",
+      "type2": "Dark"
     },
     {
       "species": "Sudowoodo",
@@ -855,8 +857,10 @@
       "ability1": "Levitate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Levitate",
-      "note": "BST 454 -> 510; Levitate/Strong Jaw Power Whip trap",
-      "reason": "CW2-scale Grass/Steel Levitate flytrap (535 BST)"
+      "note": "Steel-jawed bear-trap flytrap + Levitate (only Fire weak; Cascade/Sterling/Lumi)",
+      "reason": "CW2-scale Grass/Steel Levitate flytrap (535 BST)",
+      "type1": "Grass",
+      "type2": "Steel"
     },
     {
       "species": "Swoobat",
@@ -897,7 +901,9 @@
       "ability1": "Storm Drain",
       "ability2": "Chlorophyll",
       "ability_hidden": "Water Absorb",
-      "note": "BST 461 -> 488; Storm Drain Spikes desert cactus (fits Split 3 <=490 ceiling)"
+      "note": "Desert cactus + Storm Drain Water immunity (Cascade W2 gem)",
+      "type1": "Grass",
+      "type2": "Ground"
     },
     {
       "species": "Emolga",
@@ -1173,8 +1179,10 @@
       "ability1": "Refrigerate",
       "ability2": "Slush Rush",
       "ability_hidden": "Moody",
-      "note": "No Moody RNG; clean 525 Refrigerate striker",
-      "reason": "Ice/Rock Refrigerate or Sturdy striker (Moody preserved as HA)"
+      "note": "Armored rock-core ice boulder (10/10 hack consensus)",
+      "reason": "Ice/Rock Refrigerate or Sturdy striker (Moody preserved as HA)",
+      "type1": "Ice",
+      "type2": "Rock"
     },
     {
       "species": "Avalugg",
@@ -1242,8 +1250,10 @@
       "ability1": "Flash Fire",
       "ability2": "Wind Rider",
       "ability_hidden": "Flame Body",
-      "note": "Blazing Wind Rider physical speedster (525)",
-      "reason": "CW2-scale Fire/Fairy Reckless/Flash Fire unicorn (555 BST)"
+      "note": "Flaming unicorn Fire/Fairy (Cascade/BB2R/RR consensus, distinct from Galarian Psychic/Fairy)",
+      "reason": "CW2-scale Fire/Fairy Reckless/Flash Fire unicorn (555 BST)",
+      "type1": "Fire",
+      "type2": "Fairy"
     },
     {
       "species": "Banette",
@@ -1338,8 +1348,10 @@
       "ability1": "Flash Fire",
       "ability2": "Well-Baked Body",
       "ability_hidden": "White Smoke",
-      "note": "Well-Baked Body mixed Fire breaker (515)",
-      "reason": "CW2-scale Fire/Ground Tough Claws/Flash Fire anteater (550 BST)"
+      "note": "Metallic-vented Durant predator + Flash Fire/Well-Baked Body (Cascade W2 gem)",
+      "reason": "CW2-scale Fire/Ground Tough Claws/Flash Fire anteater (550 BST)",
+      "type1": "Fire",
+      "type2": "Steel"
     },
     {
       "species": "Turtonator",
@@ -1784,7 +1796,9 @@
       "ability1": "Thick Fat",
       "ability2": "Magic Bounce",
       "ability_hidden": "Own Tempo",
-      "note": "Bulky Thick Fat / Magic Bounce Psychic (510)"
+      "note": "Black-pearl psychic pig + Thick Fat/Magic Bounce (Cascade/VW+/Sterling)",
+      "type1": "Psychic",
+      "type2": "Dark"
     },
     {
       "species": "Zangoose",
@@ -4785,7 +4799,10 @@
       "ability1": "Reckless",
       "ability2": "Sap Sipper",
       "ability_hidden": "Rock Head",
-      "reason": "CW2-scale Normal/Ground Reckless/Sap Sipper bison (540 BST)"
+      "reason": "CW2-scale Normal/Ground Reckless/Sap Sipper bison (540 BST)",
+      "type1": "Normal",
+      "type2": "Ground",
+      "note": "Stamping prairie bison with Head Charge & High Horsepower (Cascade/VW+)"
     },
     {
       "species": "Braviary",
@@ -8097,7 +8114,10 @@
       "ability1": "Flash Fire",
       "ability2": "Wind Rider",
       "ability_hidden": "Flame Body",
-      "reason": "CW2 pre-evo parity with Rapidash (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Rapidash (+0 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Fire",
+      "type2": "Fairy",
+      "note": "Flaming unicorn pre-evo (Cascade/BB2R/RR consensus)"
     },
     {
       "species": "Slowpoke",
@@ -8578,7 +8598,10 @@
       "spa": 50,
       "spd": 50,
       "spe": 40,
-      "reason": "CW2 pre-evo parity with Ariados (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Ariados (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Bug",
+      "type2": "Dark",
+      "note": "Nocturnal ambush spider pre-evo matching Ariados (Cascade/Sterling)"
     },
     {
       "species": "Chinchou",
@@ -9451,7 +9474,10 @@
       "spa": 80,
       "spd": 86,
       "spe": 66,
-      "reason": "CW2 pre-evo parity with Grumpig (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Grumpig (+40 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Psychic",
+      "type2": "Dark",
+      "note": "Black-pearl mind-manipulator pre-evo (Cascade/VW+/Sterling)"
     },
     {
       "species": "Trapinch",
@@ -9601,7 +9627,10 @@
       "spa": 73,
       "spd": 43,
       "spe": 55,
-      "reason": "CW2 pre-evo parity with Banette (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Banette (+60 BST, mirrors Slot 1/2 abilities)",
+      "type1": "Ghost",
+      "type2": "Normal",
+      "note": "Matches Redux Ghost/Normal Banette (6-hack consensus)"
     },
     {
       "species": "Duskull",
