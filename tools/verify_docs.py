@@ -199,12 +199,17 @@ def verify_docs() -> list[str]:
         'Shadow Triad → Malamarite',
         'different AI flags',
         'higher AI flags',
+        'TM124 Misty Terrain',
     ]
 
     forbidden_patterns = [
         (re.compile(r'Base\s*\+\s*Redux[^\n]*(?:nuzlocke|redux-on-nuzlocke)', re.I), 'contradicting Base + Redux -> Nuzlocke patch order'),
         (re.compile(r'Redux\s*(?:→|->)\s*Nuzlocke', re.I), 'contradicting Redux -> Nuzlocke patch order'),
-        (re.compile(r'redux-on-nuzlocke\.xdelta[^\n]*(?:onto|on top of)\s+(?:plain\s+)?(?:Base|Enhanced\s+ROM|Redux)\b', re.I), 'contradicting redux-on-nuzlocke target ROM'),
+        (re.compile(r'Redux\b[^\n.]{0,35}\bfirst\b[^\n.]{0,40}\bNuzlocke\b', re.I), 'contradicting Redux-first then Nuzlocke prose'),
+        (re.compile(r'(?:then|after(?:\s+installing)?)\s+Redux\b[^\n.]{0,25}\bthen\s+Nuzlocke\b', re.I), 'contradicting Base, then Redux, then Nuzlocke prose'),
+        (re.compile(r'Redux,\s*then\s+Nuzlocke\b', re.I), 'contradicting Redux, then Nuzlocke prose'),
+        (re.compile(r'\bNuzlocke(?:\.xdelta|\s+patch)?\s+(?:onto|on\s+top\s+of|after(?:\s+installing)?)\s+(?:your\s+|a\s+|the\s+)?(?:Base\s*\+\s*)?Redux\b', re.I), 'contradicting applying Nuzlocke onto/after Redux prose'),
+        (re.compile(r'redux-on-nuzlocke\.xdelta[^\n.]{0,40}(?:onto|on\s+top\s+of|to)\s+(?:the\s+|a\s+|your\s+)?(?:plain\s+|Layer\s+1\s+)?(?:Base(?:\s+Enhanced)?|Enhanced\s+ROM|Redux)\b(?![^\n.]{0,25}Nuzlocke)', re.I), 'contradicting redux-on-nuzlocke target ROM'),
     ]
 
     for rel, tokens in expected_tokens.items():

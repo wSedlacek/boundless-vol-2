@@ -1708,7 +1708,7 @@
           "move": "Dazzling Gleam"
         }
       ],
-      "note": "Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain"
+      "note": "Special Fairy STAB alongside Play Rough & TML1 TM96 Misty Terrain"
     },
     {
       "species": "Rapidash",
@@ -1738,7 +1738,7 @@
           "move": "Dazzling Gleam"
         }
       ],
-      "note": "Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain"
+      "note": "Special Fairy STAB alongside Play Rough & TML1 TM96 Misty Terrain"
     },
     {
       "species": "Slowpoke",
@@ -18474,6 +18474,51 @@
         }
       ],
       "note": "Delayed-evo family parity"
+    },
+    {
+      "species": "Arctibax",
+      "form": 0,
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Icicle Crash"
+        },
+        {
+          "level": 42,
+          "move": "Crunch"
+        }
+      ],
+      "note": "Delayed-evo reward: learns Icicle Crash (38 vs 41) & Crunch (42 vs 45) earlier than Baxcalibur"
+    },
+    {
+      "species": "Mr. Mime",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 32,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 44,
+          "move": "Psychic"
+        }
+      ],
+      "note": "Delayed-evo reward: Galarian Mr. Mime learns Freeze-Dry (32 vs 35) & Psychic (44 vs 48) earlier than Mr. Rime"
+    },
+    {
+      "species": "Qwilfish",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 30,
+          "move": "Throat Chop"
+        },
+        {
+          "level": 54,
+          "move": "Gunk Shot"
+        }
+      ],
+      "note": "Delayed-evo reward: Hisuian Qwilfish learns Throat Chop (30 vs 33) & Gunk Shot (54 vs 60) earlier than Overqwil"
     }
   ],
   "tm_additions": [

@@ -607,6 +607,16 @@ def main():
                         assert rec[0] < 18, f'Redux a/0/2/1[{idx}] invalid move type {rec[0]}'
                         assert rec[2] <= 2, f'Redux a/0/2/1[{idx}] invalid move category {rec[2]}'
                     assert bytes(rec) == bytes(n021_exp.files[idx]), f'Redux a/0/2/1[{idx}] move record mismatch!'
+                # Independently verify Redux dynamic level-cap fingerprint (src/payload.c:c_hook_get_difficulty_level_cap)
+                assert n_rx.files[15][3] == 65 and n_rx.files[249][3] == 60, (
+                    f'Redux cap fingerprint broken in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
+                )
+                assert n_ref.files[15][3] == 50 and n_ref.files[249][3] == 40, (
+                    f'Base cap fingerprint unexpected in a/0/2/1: Cut={n_ref.files[15][3]}, Rock Smash={n_ref.files[249][3]}'
+                )
+                assert n_rx.files[157][4] == 95 and n_rx.files[157][15] == 20, (
+                    f'Rock Slide Champions parity mismatch: acc={n_rx.files[157][4]}, flinch={n_rx.files[157][15]}'
+                )
             elif fn == 'a/0/2/4':
                 for idx, rec in enumerate(n_rx.files):
                     assert bytes(rec) == bytes(n024_exp.files[idx]), f'Redux a/0/2/4[{idx}] item data/price mismatch!'
@@ -630,6 +640,15 @@ def main():
                 for idx in range(len(n_rx.files)):
                     assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
                     assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Redux a/0/5/6[{idx}] overworld/reward script mismatch!'
+                # Independent hardcoded byte check for Infinite Repel removal in Xtransceiver script a/0/5/6[1286]
+                sc_repel = bytes(n_rx.files[1286])
+                assert len(sc_repel) == 949, f'Redux a/0/5/6[1286] unexpected len {len(sc_repel)}'
+                assert sc_repel[0x0304:0x0310] == bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00'), (
+                    f'Redux a/0/5/6[1286]@0x0304 Infinite Repel jump/clear mismatch: {sc_repel[0x0304:0x0310].hex()}'
+                )
+                assert sc_repel[0x0391:0x0397] == bytes.fromhex('28 00 11 50 00 00'), (
+                    f'Redux a/0/5/6[1286]@0x0391 Infinite Repel setter mismatch: {sc_repel[0x0391:0x0397].hex()}'
+                )
             elif fn == 'a/1/2/7':
                 rate_off = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
                 for idx, rec in enumerate(n_rx.files):
@@ -663,9 +682,21 @@ def main():
                 gr_cfg = load_redux_json('hidden_grottos.json', {'grottos': []})
                 gr_by_id = {int(g['grotto_id']): g for g in gr_cfg.get('grottos', [])}
                 for gi in range(len(n_rx.files)):
-                    assert len(n_rx.files[gi]) == 220, f'Redux Hidden Grotto a/2/7/3[{gi}] bad len {len(n_rx.files[gi])}'
+                    rec_g = bytes(n_rx.files[gi])
+                    assert len(rec_g) == 220, f'Redux Hidden Grotto a/2/7/3[{gi}] bad len {len(rec_g)}'
+                    for ver_base in (0x00, 0x4E):
+                        for t_idx in range(3):
+                            off_g = ver_base + t_idx * 26
+                            for k_g in range(4):
+                                sp_g = struct.unpack_from('<H', rec_g, off_g + k_g * 2)[0]
+                                mx_g = rec_g[off_g + 8 + k_g]
+                                mn_g = rec_g[off_g + 12 + k_g]
+                                if sp_g != 0:
+                                    assert 1 <= mn_g <= mx_g <= 58, (
+                                        f'Redux Hidden Grotto a/2/7/3[{gi}] tier {t_idx} slot {k_g} Lv {mn_g}-{mx_g} exceeds Law 8p Lore Cap Lv 58!'
+                                    )
                     exp_g = patch_hidden_grotto(bytes(n_ref.files[gi]), gr_by_id[gi], lut_rx) if gi in gr_by_id else bytes(n_ref.files[gi])
-                    assert bytes(n_rx.files[gi]) == exp_g, f'Redux Hidden Grotto a/2/7/3[{gi}] mismatch!'
+                    assert rec_g == exp_g, f'Redux Hidden Grotto a/2/7/3[{gi}] mismatch!'
             elif fn == 'a/2/8/2':
                 for idx, rec in enumerate(n_rx.files):
                     assert len(rec) % 2 == 0, f'Redux a/2/8/2[{idx}] odd mart byte length {len(rec)}'

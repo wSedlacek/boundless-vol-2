@@ -231,7 +231,8 @@
     {
       "move": "Rock Slide",
       "accuracy": 95,
-      "note": "Accuracy QoL on bread-and-butter Rock coverage"
+      "note": "Champions 2026: 90->95% Acc, 30->20% flinch",
+      "flinch_chance": 20
     },
     {
       "move": "Air Slash",

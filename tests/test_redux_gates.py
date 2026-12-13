@@ -741,14 +741,13 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('[Law 4d Duplicate Move]' in x and '1224' in x for x in e1))
         self.assertTrue(any('[Law 4d AI Synergy]' in x and 'Rocky Payload' in x for x in e1))
 
-        # 2. Removing Caterpie from its only trainer (tr_626) -> rejected by Law 8o Pre-Evo Visibility!
-        def mut_hide_caterpie(r):
+        # 2. Removing Aipom from Normal-mode route trainer tr_565 (leaving it only on Challenge Cheren tr_764) -> rejected by per-mode Law 8o!
+        def mut_hide_aipom(r):
             for t in r['trainers']:
-                for p in t['pokemon']:
-                    if p['species'] == 'Caterpie':
-                        p['species'] = 'Butterfree'
-        e2 = self._validate_with_override('trainers_routes.json', mut_hide_caterpie)
-        self.assertTrue(any('[Law 8o Pre-Evo Visibility]' in x and 'Caterpie' in x for x in e2))
+                if t['id'] == 565:
+                    t['pokemon'] = [p for p in t['pokemon'] if p['species'] != 'Aipom']
+        e2 = self._validate_with_override('trainers_routes.json', mut_hide_aipom)
+        self.assertTrue(any('[Law 8o Pre-Evo Visibility (Easy/Normal)]' in x and 'Aipom' in x for x in e2))
 
         # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 8p Wild Level Cap (<=58)!
         def mut_lv90_wild(e):
@@ -799,6 +798,68 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(len(s1286), 949)
         self.assertEqual(s1286[0x0304:0x0310], bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00'))
         self.assertEqual(s1286[0x0391:0x0397], bytes.fromhex('28 00 11 50 00 00'))
+
+    def test_28_reject_sol_opus_3c42cfb_findings_cap_fingerprint_grottos_starter_johto_story_cap_and_prose_order(self):
+        # 1. Mutating Cut power 65 -> 70 BP -> rejected by Redux Cap Fingerprint guard!
+        def mut_cut70(m):
+            for entry in m['moves']:
+                if entry.get('move') == 'Cut':
+                    entry['power'] = 70
+        e1 = self._validate_with_override('balance_moves.json', mut_cut70)
+        self.assertTrue(any('[Redux Cap Fingerprint]' in x and 'Cut=70' in x for x in e1))
+
+        # 2. Raising Hidden Grotto 11 to Lv 73 -> rejected by Law 8p Grotto Level Cap!
+        def mut_grotto73(g):
+            g11 = next(x for x in g['grottos'] if x['grotto_id'] == 11)
+            g11['pokemon_tiers'][0][0]['max_level'] = 73
+        e2 = self._validate_with_override('hidden_grottos.json', mut_grotto73)
+        self.assertTrue(any('[Law 8p Grotto Level Cap]' in x and 'Grotto 11' in x for x in e2))
+
+        # 3. Putting evolved Pidgeot on Starter Johto Route 29 OR raising Route 30 (enc_149) to Lv 40 -> rejected by Law 8p!
+        def mut_starter_johto(e):
+            e148 = next(x for x in e['locations'] if x['enc_id'] == 148)
+            e148['methods']['grass'][0]['species'] = 'Pidgeot'
+            e149 = next(x for x in e['locations'] if x['enc_id'] == 149)
+            e149['methods']['grass'][0]['min'] = 38
+            e149['methods']['grass'][0]['max'] = 40
+        e3 = self._validate_with_override('encounters.json', mut_starter_johto)
+        self.assertTrue(any('[Law 8p Starter Johto Stage]' in x and 'Pidgeot' in x for x in e3))
+        self.assertTrue(any('[Law 8p Peaceful Johto Cap]' in x and 'enc_149' in x for x in e3))
+
+        # 4. Raising Split 4 story rival Hugh (tr_368) to Lv 36 (> cap 35) -> rejected by Law 4c Story Cap!
+        def mut_hugh36(u):
+            t368 = next(x for x in u['trainers'] if x['id'] == 368)
+            t368['pokemon'][-1]['level'] = 36
+        e4 = self._validate_with_override('trainers_unova.json', mut_hugh36)
+        self.assertTrue(any('[Law 4c Story Cap]' in x and 'tr_368' in x for x in e4))
+
+        # 5. All 7 Sol + Opus prose patch-order paraphrases -> rejected by verify_docs!
+        bad_sentences = [
+            'Apply the Nuzlocke patch on top of Base + Redux.',
+            'For the sequential stack, apply the Nuzlocke patch after installing Redux.',
+            'Apply the Redux patch first, then the Nuzlocke patch.',
+            'Patch Base, then Redux, then Nuzlocke.',
+            'Apply nuzlocke.xdelta onto your Redux ROM.',
+            'Apply redux-on-nuzlocke.xdelta to the Layer 1 Base Enhanced ROM.',
+            'Install Redux, then Nuzlocke.',
+        ]
+        orig_read_text = Path.read_text
+        fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
+        for sent in bad_sentences:
+            def fake_rt(self_p: Path, *args, _s=sent, **kwargs):
+                txt = orig_read_text(self_p, *args, **kwargs)
+                if self_p.resolve() == fc_p:
+                    return txt + f'\n{_s}\n'
+                return txt
+            Path.read_text = fake_rt
+            try:
+                errs_p = verify_docs()
+            finally:
+                Path.read_text = orig_read_text
+            self.assertTrue(
+                any('FEATURE_CATALOG.md' in x and 'contradicting' in x for x in errs_p),
+                f'verify_docs missed prose paraphrase: {sent!r} (got {errs_p})',
+            )
 
 
 if __name__ == '__main__':

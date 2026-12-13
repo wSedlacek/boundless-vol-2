@@ -314,25 +314,25 @@
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 35 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Crunch, Rock Slide, Bulk Up |
-| 35 | **Boltund** | Strong Jaw | Expert Belt | Wild Charge, Crunch, Play Rough, Volt Switch |
-| 36 | **Emboar** | Intimidate | Life Orb | Flare Blitz, Earthquake, Brick Break, Wild Charge |
+| 34 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Crunch, Rock Slide, Bulk Up |
+| 34 | **Boltund** | Strong Jaw | Expert Belt | Wild Charge, Crunch, Play Rough, Volt Switch |
+| 35 | **Emboar** | Intimidate | Life Orb | Flare Blitz, Earthquake, Brick Break, Wild Charge |
 
 ### Hugh [Normal] (`tr_369`, `rival`, Split 4)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 35 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Crunch, Rock Slide, Bulk Up |
-| 35 | **Boltund** | Strong Jaw | Expert Belt | Wild Charge, Crunch, Play Rough, Volt Switch |
-| 36 | **Samurott** | Sharpness | Life Orb | Razor Shell, Sacred Sword, Ice Beam, Flip Turn |
+| 34 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Crunch, Rock Slide, Bulk Up |
+| 34 | **Boltund** | Strong Jaw | Expert Belt | Wild Charge, Crunch, Play Rough, Volt Switch |
+| 35 | **Samurott** | Sharpness | Life Orb | Razor Shell, Sacred Sword, Ice Beam, Flip Turn |
 
 ### Hugh [Normal] (`tr_370`, `rival`, Split 4)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 35 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Crunch, Rock Slide, Bulk Up |
-| 35 | **Boltund** | Strong Jaw | Expert Belt | Wild Charge, Crunch, Play Rough, Volt Switch |
-| 36 | **Serperior** | Adaptability | Life Orb | Giga Drain, Dragon Pulse, Aura Sphere, Glare |
+| 34 | **Scrafty** | Intimidate | Sitrus Berry | Drain Punch, Crunch, Rock Slide, Bulk Up |
+| 34 | **Boltund** | Strong Jaw | Expert Belt | Wild Charge, Crunch, Play Rough, Volt Switch |
+| 35 | **Serperior** | Adaptability | Life Orb | Giga Drain, Dragon Pulse, Aura Sphere, Glare |
 
 ### Pilot Flynn [Normal] (`tr_149`, `gym_trainer`, Split 5)
 
@@ -566,40 +566,40 @@
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 52 | **Abomasnow** | Snow Warning | Light Clay | Blizzard, Giga Drain, Aurora Veil, Ice Shard |
-| 52 | **Cryogonal** | Levitate | Heavy-Duty Boots | Freeze-Dry, Flash Cannon, Recover, Rapid Spin |
-| 52 | **Avalugg** | Sturdy | Leftovers | Avalanche, Body Press, Recover, Iron Defense |
-| 52 | **Cetitan** | Slush Rush | Sitrus Berry | Icicle Crash, Liquidation, Earthquake, Belly Drum |
-| 53 | **Weavile** | Technician | Life Orb | Triple Axel, Knock Off, Ice Shard, Low Kick |
+| 51 | **Abomasnow** | Snow Warning | Light Clay | Blizzard, Giga Drain, Aurora Veil, Ice Shard |
+| 51 | **Cryogonal** | Levitate | Heavy-Duty Boots | Freeze-Dry, Flash Cannon, Recover, Rapid Spin |
+| 51 | **Avalugg** | Sturdy | Leftovers | Avalanche, Body Press, Recover, Iron Defense |
+| 51 | **Cetitan** | Slush Rush | Sitrus Berry | Icicle Crash, Liquidation, Earthquake, Belly Drum |
+| 52 | **Weavile** | Technician | Life Orb | Triple Axel, Knock Off, Ice Shard, Low Kick |
 
 ### Shadow Triad [Normal] (`tr_348`, `evil_boss`, Split 7)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 53 | **Sneasler** | Unburden | Focus Sash | Close Combat, Dire Claw, Acrobatics, U-turn |
-| 53 | **Scizor** | Technician | Life Orb | Bullet Punch, U-turn, Close Combat, Swords Dance |
-| 53 | **Kingambit** | Default | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
-| 54 | **Malamar** | Contrary | Leftovers | Superpower, Night Slash, Psycho Cut, Rock Slide |
+| 51 | **Sneasler** | Unburden | Focus Sash | Close Combat, Dire Claw, Acrobatics, U-turn |
+| 51 | **Scizor** | Technician | Life Orb | Bullet Punch, U-turn, Close Combat, Swords Dance |
+| 51 | **Kingambit** | Default | Leftovers | Kowtow Cleave, Iron Head, Sucker Punch, Swords Dance |
+| 52 | **Malamar** | Contrary | Leftovers | Superpower, Night Slash, Psycho Cut, Rock Slide |
 
 ### Shadow Triad [Normal] (`tr_498`, `evil_boss`, Split 7)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 53 | **Ninjask** | Speed Boost | Focus Sash | U-turn, Dual Wingbeat, Protect, Swords Dance |
-| 53 | **Escavalier** | Overcoat | Assault Vest | Megahorn, Iron Head, Close Combat, Knock Off |
-| 53 | **Bisharp** | Defiant | Eviolite | Iron Head, Sucker Punch, Brick Break, Swords Dance |
-| 54 | **Accelgor** | Sheer Force | Choice Specs | Bug Buzz, Dark Pulse, Energy Ball, U-turn |
+| 51 | **Ninjask** | Speed Boost | Focus Sash | U-turn, Dual Wingbeat, Protect, Swords Dance |
+| 51 | **Escavalier** | Overcoat | Assault Vest | Megahorn, Iron Head, Close Combat, Knock Off |
+| 51 | **Bisharp** | Defiant | Eviolite | Iron Head, Sucker Punch, Brick Break, Swords Dance |
+| 52 | **Accelgor** | Sheer Force | Choice Specs | Bug Buzz, Dark Pulse, Energy Ball, U-turn |
 
 ### Shadow Triad [Normal] (`tr_499`, `evil_boss`, Split 7)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 53 | **Sableye** | Prankster | Leftovers | Will-O-Wisp, Knock Off, Recover, Taunt |
-| 53 | **Dusknoir** | Iron Fist | Assault Vest | Shadow Sneak, Shadow Punch, Drain Punch, Earthquake |
-| 53 | **Gengar** | Levitate | Focus Sash | Shadow Ball, Sludge Wave, Focus Blast, Nasty Plot |
-| 54 | **Banette** | Prankster | Banettite | Shadow Claw, Double-Edge, Sucker Punch, Will-O-Wisp |
+| 51 | **Sableye** | Prankster | Leftovers | Will-O-Wisp, Knock Off, Recover, Taunt |
+| 51 | **Dusknoir** | Iron Fist | Assault Vest | Shadow Sneak, Shadow Punch, Drain Punch, Earthquake |
+| 51 | **Gengar** | Levitate | Focus Sash | Shadow Ball, Sludge Wave, Focus Blast, Nasty Plot |
+| 52 | **Banette** | Prankster | Banettite | Shadow Claw, Double-Edge, Sucker Punch, Will-O-Wisp |
 
-### Colress [Normal] (`tr_344`, `evil_boss`, Split 7)
+### Colress [Normal] (`tr_344`, `evil_boss`, Split 8)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|

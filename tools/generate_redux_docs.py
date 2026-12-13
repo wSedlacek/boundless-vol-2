@@ -285,7 +285,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'## 5. Extended TML1 TM96–TM125 Compatibility Additions ({len(ext_tm_adds)} Pokémon/Forms)',
         '',
-        '> Note: BB2\'s vanilla `TM01–TM95` bitfield contains 0 Fairy-type TMs; Fairy TM access (`TM124 Misty Terrain`) is granted cleanly via the extended TML1 table `a/0/2/5[1535]` (including Fire/Fairy `Ponyta` and `Rapidash`, alongside their level-up `Disarming Voice`, `Play Rough`, and `Dazzling Gleam`).',
+        '> Note: BB2\'s vanilla `TM01–TM95` bitfield contains 0 Fairy-type TMs; Fairy TM access (`TM96 Misty Terrain`, item `1024`) is granted cleanly via the extended TML1 table `a/0/2/5[1535]` (including Fire/Fairy `Ponyta` and `Rapidash`, alongside their level-up `Disarming Voice`, `Play Rough`, and `Dazzling Gleam`).',
         '',
         '| Pokémon | Added Extended TMs (`a/0/2/5[1535]`) |',
         '|---|---|',
@@ -310,7 +310,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '> - **Law 8b:** **100% Pokédex Obtainability** (`421/421` wild families, `418/418` base forms, `55/55` non-cosmetic regional/alternate forms, plus untouched starters, gifts, fossils, Hidden Grottos, and static Legendaries). All `27/27` wild starters intentionally spawn as Stage-1 base forms (`0` Splits 0–3, `1/split` Splits 4–8, `22` Postgame/Johto across all 4 seasons) so players can complete Stage-1 Pokédex entries directly without waiting for postgame Day Care breeding.',
         '> - **Law 8c:** **`>= 5%` Minimum Encounter Rate Floor** — zero `1%` or `4%` grinds anywhere in the ROM! Zero-rate seasonal methods are omitted.',
         '> - **Law 8o (Pokédex Visibility):** `438/438` (**100%**) of all pre-evolutions are either directly wild-obtainable (`a/1/2/7`/`a/2/7/3`) OR fielded by an active trainer by end-of-game — zero breeding required to register any "Seen" entry.',
-        "> - **Law 8p (Wild Level Lore Cap & Two-Region EXP-Calibrated Balance):** Wild encounters across all 219 zones cap at **`<= Lv 58`** (Story Splits 0–8 `<= Lv 52`; Starter Johto countryside `Lv 8–18`; Mid-Johto seas & towers `Lv 26–44`; Apex sanctuaries & Mt. Silver Cave Apex `Lv 46–58`), reserving `Lv 60–100` strictly for trained Pokémon and static Legendaries — Unova badges scale cleanly `13 → 18 → 24 → 30 → 35 → 41 → 47 → 52 → E4 60 / Iris 62`, opening `33` full postgame levels (`62 → 95`) for Johto where Youngsters (`Lv 10–18`, incl. Youngster Joey's `Lv 12 Rattata`) and everyday hobbyists (`Lv 32–46`) match their local wildlife alongside `221` elite `Lv 62–88` sparring trainers.",
+        "> - **Law 8p (Wild Level Lore Cap & Two-Region EXP-Calibrated Balance):** Wild encounters across all 219 zones (`a/1/2/7`) and all 20 Hidden Grottos (`a/2/7/3`) cap at **`<= Lv 58`** (Story Splits 0–8 `<= Lv 52`; 16 Starter Johto countryside zones `Lv 8–15` base-stage only; Mid-Johto seas & towers `Lv 26–44`; Apex sanctuaries & Mt. Silver Cave Apex `Lv 46–58`), reserving `Lv 60–100` strictly for trained Pokémon and static Legendaries — Unova badges scale cleanly `13 → 18 → 24 → 30 → 35 → 41 → 47 → 52 → E4 60 / Iris 62`, opening `33` full postgame levels (`62 → 95`) for Johto where Youngsters (`Lv 10–18`, incl. Youngster Joey's `Lv 12 Rattata`) and everyday hobbyists (`Lv 34–46`) match their local wildlife alongside `221` elite `Lv 64–88` sparring trainers.",
         '',
     ]
     for loc in sorted(enc_cfg['locations'], key=lambda x: x['enc_id']):

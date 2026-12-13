@@ -1568,7 +1568,7 @@
       "pokemon": [
         {
           "species": "Scrafty",
-          "level": 35,
+          "level": 34,
           "moves": [
             "Drain Punch",
             "Crunch",
@@ -1580,7 +1580,7 @@
         },
         {
           "species": "Boltund",
-          "level": 35,
+          "level": 34,
           "moves": [
             "Wild Charge",
             "Crunch",
@@ -1592,7 +1592,7 @@
         },
         {
           "species": "Emboar",
-          "level": 36,
+          "level": 35,
           "moves": [
             "Flare Blitz",
             "Earthquake",
@@ -1617,7 +1617,7 @@
       "pokemon": [
         {
           "species": "Scrafty",
-          "level": 35,
+          "level": 34,
           "moves": [
             "Drain Punch",
             "Crunch",
@@ -1629,7 +1629,7 @@
         },
         {
           "species": "Boltund",
-          "level": 35,
+          "level": 34,
           "moves": [
             "Wild Charge",
             "Crunch",
@@ -1641,7 +1641,7 @@
         },
         {
           "species": "Samurott",
-          "level": 36,
+          "level": 35,
           "moves": [
             "Razor Shell",
             "Sacred Sword",
@@ -1666,7 +1666,7 @@
       "pokemon": [
         {
           "species": "Scrafty",
-          "level": 35,
+          "level": 34,
           "moves": [
             "Drain Punch",
             "Crunch",
@@ -1678,7 +1678,7 @@
         },
         {
           "species": "Boltund",
-          "level": 35,
+          "level": 34,
           "moves": [
             "Wild Charge",
             "Crunch",
@@ -1690,7 +1690,7 @@
         },
         {
           "species": "Serperior",
-          "level": 36,
+          "level": 35,
           "moves": [
             "Giga Drain",
             "Dragon Pulse",
@@ -3207,7 +3207,7 @@
       "pokemon": [
         {
           "species": "Abomasnow",
-          "level": 52,
+          "level": 51,
           "moves": [
             "Blizzard",
             "Giga Drain",
@@ -3219,7 +3219,7 @@
         },
         {
           "species": "Cryogonal",
-          "level": 52,
+          "level": 51,
           "moves": [
             "Freeze-Dry",
             "Flash Cannon",
@@ -3231,7 +3231,7 @@
         },
         {
           "species": "Avalugg",
-          "level": 52,
+          "level": 51,
           "moves": [
             "Avalanche",
             "Body Press",
@@ -3243,7 +3243,7 @@
         },
         {
           "species": "Cetitan",
-          "level": 52,
+          "level": 51,
           "moves": [
             "Icicle Crash",
             "Liquidation",
@@ -3255,7 +3255,7 @@
         },
         {
           "species": "Weavile",
-          "level": 53,
+          "level": 52,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -3280,7 +3280,7 @@
       "pokemon": [
         {
           "species": "Sneasler",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Close Combat",
             "Dire Claw",
@@ -3292,7 +3292,7 @@
         },
         {
           "species": "Scizor",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Bullet Punch",
             "U-turn",
@@ -3304,7 +3304,7 @@
         },
         {
           "species": "Kingambit",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Kowtow Cleave",
             "Iron Head",
@@ -3315,7 +3315,7 @@
         },
         {
           "species": "Malamar",
-          "level": 54,
+          "level": 52,
           "ability": "Contrary",
           "item": "Leftovers",
           "moves": [
@@ -3340,7 +3340,7 @@
       "pokemon": [
         {
           "species": "Ninjask",
-          "level": 53,
+          "level": 51,
           "moves": [
             "U-turn",
             "Dual Wingbeat",
@@ -3352,7 +3352,7 @@
         },
         {
           "species": "Escavalier",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Megahorn",
             "Iron Head",
@@ -3364,7 +3364,7 @@
         },
         {
           "species": "Bisharp",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Iron Head",
             "Sucker Punch",
@@ -3376,7 +3376,7 @@
         },
         {
           "species": "Accelgor",
-          "level": 54,
+          "level": 52,
           "moves": [
             "Bug Buzz",
             "Dark Pulse",
@@ -3401,7 +3401,7 @@
       "pokemon": [
         {
           "species": "Sableye",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Will-O-Wisp",
             "Knock Off",
@@ -3413,7 +3413,7 @@
         },
         {
           "species": "Dusknoir",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Shadow Sneak",
             "Shadow Punch",
@@ -3425,7 +3425,7 @@
         },
         {
           "species": "Gengar",
-          "level": 53,
+          "level": 51,
           "moves": [
             "Shadow Ball",
             "Sludge Wave",
@@ -3437,7 +3437,7 @@
         },
         {
           "species": "Banette",
-          "level": 54,
+          "level": 52,
           "moves": [
             "Shadow Claw",
             "Double-Edge",
@@ -3456,7 +3456,7 @@
       "role": "evil_boss",
       "mode": "Normal",
       "region": "Unova",
-      "split": 7,
+      "split": 8,
       "battle_format": "single",
       "default_ivs": 255,
       "pokemon": [
