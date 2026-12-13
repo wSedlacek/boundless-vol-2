@@ -4,8 +4,9 @@ This directory contains the completely isolated SQLite database builder and cros
 
 Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream downloads in `research/sources/`) are gitignored; all schema, ingestion, and analysis scripts are version-controlled for reproducibility.
 
-## Coverage (21 ROM Hacks Across Gens 1–8)
+## Coverage (22 Datasets Across Gens 1–9 + Champions 2026)
 - **Sandbox Baseline:** Boundless Black 2 `v1.0.10` + Definitive Moves (`bb2_v10_definitive`)
+- **Official Modern Competitive Reference (1):** Pokémon Champions (2026) (`pokemon_champions` — 428 species/Megas, 25,905 movepools, 60 move changes, 443 Smogon + 23 official WCS 2026 rental sets)
 - **Legacy Series (4):** Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy
 - **Drayano (6):** FireRed Omega, Sacred Gold / Storm Silver, Blaze Black 1, Blaze Black 2 Redux 1.4, Renegade Platinum, Rising Ruby / Sinking Sapphire
 - **Buffel Saft (3):** Eternal X / Wilting Y, Photonic Sun / Prismatic Moon, Inclement Emerald
@@ -26,6 +27,7 @@ PYTHONPATH=. python3 research/ingest_run_and_bun.py
 PYTHONPATH=. .venv/bin/python3 research/ingest_movepools.py
 PYTHONPATH=. .venv/bin/python3 research/ingest_tm_availability.py
 PYTHONPATH=. python3 research/ingest_design_notes.py
+PYTHONPATH=. .venv/bin/python3 research/ingest_champions.py
 
 # 3. Run analytical reports
 PYTHONPATH=. python3 research/analyze.py
@@ -36,4 +38,5 @@ PYTHONPATH=. python3 research/johto_routes_ecology_study.py
 PYTHONPATH=. python3 research/analyze_difficulty.py
 PYTHONPATH=. python3 research/analyze_forms_and_megas.py
 PYTHONPATH=. python3 research/analyze_aces.py
+PYTHONPATH=. python3 research/analyze_champions.py
 ```

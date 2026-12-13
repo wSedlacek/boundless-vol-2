@@ -28,7 +28,7 @@ from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
     patch_evolution_levels, patch_learnset, patch_script_items,
-    encode_trainer, rescale_trainer_levels, patch_encounter_file,
+    patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -49,6 +49,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     lut = BB2Lookup(rom)
 
     # Load target data NARCs
+    fid_003 = rom.filenames.idOf('a/0/0/3')
     fid_016 = rom.filenames.idOf('a/0/1/6')
     fid_018 = rom.filenames.idOf('a/0/1/8')
     fid_019 = rom.filenames.idOf('a/0/1/9')
@@ -60,6 +61,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_282 = rom.filenames.idOf('a/2/8/2')
     fid_283 = rom.filenames.idOf('a/2/8/3')
 
+    n003 = ndspy.narc.NARC(rom.files[fid_003])
     n016 = ndspy.narc.NARC(rom.files[fid_016])
     n018 = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
@@ -173,6 +175,17 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
         print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled')
+
+    # Step 7b: Apply Law 2 Milestone Gym Guide Dialogue Hints (a/0/0/3)
+    dlg_cfg = load_json('dialogue_hints.json', {'hints': []})
+    if dlg_cfg.get('hints'):
+        by_bank: dict[int, dict[int, str]] = {}
+        for h in dlg_cfg['hints']:
+            by_bank.setdefault(int(h['bank_id']), {})[int(h['line_id'])] = h['text']
+        for bid, repl in by_bank.items():
+            n003.files[bid] = patch_gen5_dialogue_table(bytes(n003.files[bid]), repl)
+        rom.files[fid_003] = n003.save()
+        print(f'  Patched a/0/0/3: {len(dlg_cfg["hints"])} Law 2 Gym Guide dialogue briefings updated')
 
     # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
     print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')
