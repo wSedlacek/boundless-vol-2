@@ -10,11 +10,16 @@ Asserts that:
 from __future__ import annotations
 
 import json
+import struct
 import sys
 import tempfile
 from pathlib import Path
 
+import ndspy.narc
+import ndspy.rom
+
 from tools.generate_redux_docs import generate_all
+from tools.redux_lib import BASE_ENHANCED_ROM, BB2Lookup
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data' / 'redux'
@@ -52,10 +57,12 @@ def verify_docs() -> list[str]:
 
     expected_tokens = {
         'Makefile': [
-            'Verify all 15 Redux NARCs',
+            'Verify all 16 Redux NARCs',
         ],
         'README.md': [
-            '15 NARCs',
+            '16 NARCs',
+            'a/0/2/4',
+            'noItemFlag',
             f'`{n_sp:,}` species/forms',
             f'`{n_moves}` moves',
             f'`{n_ls}` bio/anatomy-audited custom level-up learnsets',
@@ -70,9 +77,12 @@ def verify_docs() -> list[str]:
             f'`{n_dlg}` Law 2 Gym Guide & League briefings',
         ],
         'docs/FEATURE_CATALOG.md': [
-            '15 NARCs:',
+            '16 NARCs:',
+            'a/0/2/4',
             'a/0/2/5',
             'a/2/7/3',
+            'Hook_Challenge_NoBattleItems',
+            '881` active seasonal pools',
             f'**{n_moves}** moves',
             f'**{n_sp:,}** species/forms',
             f'**{n_ls}** bio/anatomy-audited custom learnsets',
@@ -98,9 +108,14 @@ def verify_docs() -> list[str]:
             '102/102',
             'Ghetsis → Malamarite',
             'Law 8n (Ecological & Biome Integrity)',
+            '881` active seasonal pools',
+            'Native No Bag Items in Trainer Battles',
             '532',
         ],
         'docs/redux/README.md': [
+            '16` Redux NARCs incl. `a/0/2/4`',
+            '881` active seasonal pools',
+            'native no-Bag-items-in-Trainer-battles',
             f'**{n_sp} Rebalanced Pokémon & Forms**',
             f'**{n_moves} Rebalanced Moves, {n_ls} Custom Level-Up Learnsets, {n_tm} TM01–TM95 Additions ({n_tm_grants} grants) & {n_ext_tm} TML1 TM96–TM125 Additions ({n_ext_grants} grants)**',
             f'`{len(enc)} / {len(enc)}` tables',
@@ -112,11 +127,16 @@ def verify_docs() -> list[str]:
 
     forbidden_legacy = [
         '~494 Species + 85 Learnsets',
+        '1,058 Species/Forms + 783 Learnsets',
         'Across all `496` base and regional evolution edges',
         '13 Redux NARCs',
         '13 NARCs:',
         '14 Redux NARCs',
         '14 NARCs:',
+        '15 Redux NARCs',
+        '15 NARCs:',
+        '15 NARCs',
+        '632` pools',
         'heightened AI flags',
         '510 EVs',
         '62/62',
@@ -137,6 +157,57 @@ def verify_docs() -> list[str]:
         for bad in forbidden_legacy:
             if bad in txt:
                 errs.append(f'{rel}: contains stale legacy string {bad!r}')
+
+    # Independent factual verification directly against compiled ROM + JSON (catches generator-side bugs!)
+    base_rom_path = ROOT / BASE_ENHANCED_ROM
+    if base_rom_path.exists():
+        rom = ndspy.rom.NintendoDSRom.fromFile(str(base_rom_path))
+        lut = BB2Lookup(rom)
+        n024 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
+        price_ov_map = {lut.item_id(ov['item']): int(ov['price']) for ov in load('economy_marts.json').get('item_prices', [])}
+
+        def _eff_price(it_nm: str) -> int:
+            iid = lut.item_id(it_nm)
+            return price_ov_map.get(iid, struct.unpack_from('<H', n024.files[iid], 0)[0] * 10)
+
+        roxie_cap = next(int(m['cap']) for m in curr if 'roxie' in m['name'].lower())
+        skyla_cap = next(int(m['cap']) for m in curr if 'skyla' in m['name'].lower())
+        m1_tm_prices = sorted({_eff_price(it) for it in next(m for m in marts if m['mart_id'] == 1)['add_items'] if it.startswith('TM')})
+        m5_evo_prices = sorted({
+            _eff_price(it) for it in next(m for m in marts if m['mart_id'] == 5)['add_items']
+            if not it.startswith('TM') and it not in ('Heart Scale', 'Ability Capsule', 'Red Shard', 'Blue Shard', 'Yellow Shard', 'Green Shard')
+        })
+
+        im_path = ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md'
+        if im_path.exists():
+            im_txt = im_path.read_text(encoding='utf-8')
+            factual_im_tokens = [
+                f'Before Roxie (Split 1, Cap Lv {roxie_cap})',
+                f'Before Skyla (Split 5, Cap Lv {skyla_cap})',
+                f'₽{_eff_price("Poké Ball"):,}–₽{_eff_price("Poké Ball") * 2:,}',
+                f'`₽{_eff_price("Repel")}` Repels',
+                f'₽{m1_tm_prices[0]:,}',
+                f'₽{m5_evo_prices[0]:,}–₽{m5_evo_prices[-1]:,}',
+                '| **Linking Cord** |',
+                'Alolan Sandshrew→Alolan Sandslash',
+                'Hisuian Growlithe→Hisuian Arcanine',
+                'Petilil→Hisuian Lilligant',
+                'Scyther→Scizor [S4]',
+            ]
+            for tok in factual_im_tokens:
+                if tok not in im_txt:
+                    errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual ROM/JSON check failed — missing {tok!r}')
+            for stale in ('Cap Lv 18', 'Cap Lv 42', '₽3,000–₽5,000', 'max ~20 wild encounters'):
+                if stale in im_txt:
+                    errs.append(f'docs/redux/ITEMS_AND_MARTS.md: factual error — stale string {stale!r}')
+
+        mb_path = ROOT / 'docs' / 'redux' / 'MILESTONES_AND_BOSSES.md'
+        if mb_path.exists():
+            mb_txt = mb_path.read_text(encoding='utf-8')
+            if 'Native No Bag Items in Trainer Battles' not in mb_txt:
+                errs.append('docs/redux/MILESTONES_AND_BOSSES.md: missing Challenge Mode Native No Bag Items documentation')
+            if 'Grimsley' in mb_txt and 'Pursuit' in mb_txt.split('## 3. Law 2')[0]:
+                errs.append('docs/redux/MILESTONES_AND_BOSSES.md: Plaza Statue briefing still references phantom Pursuit')
 
     # Byte-for-byte parity check: regenerate all 6 docs/redux/*.md into a temp dir and diff!
     with tempfile.TemporaryDirectory() as td:

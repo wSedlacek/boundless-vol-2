@@ -360,6 +360,20 @@ uint32_t c_hook_get_battle_style_nuz(void* config) {
     return B2_Nuzlocke_GetBattleStyle(config);
 }
 
+// --- Challenge Mode: disable Battle Bag items in Trainer battles (Easy/Normal allow items; Wild allows Poké Balls) ---
+__attribute__((used))
+void c_hook_challenge_no_battle_items(void* client) {
+    // Call original OV 167 helper (0x021B91B0) called from BattleClient_Create @ 0x021B17C6
+    ((fn_void_ptr)0x021B91B1)(client);
+    if (get_difficulty_mode() == 2u && client != (void*)0) {
+        void* main_mod = *(void**)client;
+        // BattleMain_GetCompetitor(main_mod): 0=Wild, 1=Trainer, 2=Subway, 3=Comm
+        if (main_mod != (void*)0 && ((fn_u32_ptr)0x0219BED5)(main_mod) == 1u) {
+            *((uint8_t*)client + 0x1B2) = 1u; // Native client->noItemFlag = 1
+        }
+    }
+}
+
 // --- OV 140 Options Menu: hide Row 2 (Battle Style) cleanly in Challenge Mode ---
 
 typedef struct __attribute__((packed)) {

@@ -119,6 +119,15 @@ Hook_Challenge_GetBattleStyle_Nuz:
     bl   c_hook_get_battle_style_nuz
     pop  {pc}
 
+.global Hook_Challenge_NoBattleItems
+.thumb_func
+.align 2
+Hook_Challenge_NoBattleItems:
+    @ Caller (OV 167 BattleClient_Create @ 0x021B17C6): r0 = BattleClient* client
+    push {lr}
+    bl   c_hook_challenge_no_battle_items
+    pop  {pc}
+
 .global Hook_OV140_ProcInit
 .thumb_func
 .align 2

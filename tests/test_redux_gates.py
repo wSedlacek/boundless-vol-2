@@ -477,6 +477,98 @@ class TestReduxGates(unittest.TestCase):
             Path.read_text = orig_read_text
         self.assertTrue(any('REDUX_PHILOSOPHY.md' in e and '510 EVs' in e for e in errs))
 
+    def test_21_seasonal_overrides_cannot_bypass_ecology_or_starter_pacing(self):
+        # Summer-only Magikarp in Twist Mountain grass (enc_23) -> rejected by Law 8n
+        def mut_summer_fish(e):
+            for loc in e['locations']:
+                if loc['enc_id'] == 23:
+                    loc['season_methods']['1']['grass'][0]['species'] = 'Magikarp'
+                    break
+        e1 = self._validate_with_override('encounters.json', mut_summer_fish)
+        self.assertTrue(any('[Law 8n Ecology]' in x and 'Magikarp' in x for x in e1))
+
+        # Summer-only Snivy in Split 0 Route 20 grass (enc_129) -> rejected by Law 8m
+        def mut_summer_starter(e):
+            for loc in e['locations']:
+                if loc['enc_id'] == 129:
+                    loc['season_methods']['1']['grass'][0]['species'] = 'Snivy'
+                    break
+        e2 = self._validate_with_override('encounters.json', mut_summer_starter)
+        self.assertTrue(any('[Law 8m Starter Pacing]' in x and 'Snivy' in x for x in e2))
+
+    def test_22_canonical_milestone_id_and_briefing_anchors_resist_tampering(self):
+        # Rebinding Cheren to Red tr_834 at cap 100 -> rejected by Law 2 canonical ID check
+        def mut_rebind_cheren(c):
+            for ms in c['milestones']:
+                if 'Cheren' in ms['name']:
+                    ms['trainer_ids']['Normal'] = 834
+                    ms['cap'] = 100
+                    break
+        e1 = self._validate_with_override('curriculum.json', mut_rebind_cheren)
+        self.assertTrue(any('[Law 2 Trainer Binding]' in x for x in e1))
+
+        # Relocating Burgh briefing from bank 35 line 6 to line 0 -> rejected by Law 2b
+        def mut_reloc_burgh(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 35 and h.get('line_id') == 6:
+                    h['line_id'] = 0
+                    break
+        e2 = self._validate_with_override('dialogue_hints.json', mut_reloc_burgh)
+        self.assertTrue(any('[Law 2b' in x and '35][6]' in x for x in e2))
+
+        # Replacing Plaza Statue with unrelated prose -> rejected by Law 2b
+        def mut_statue_prose(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 156 and h.get('line_id') == 0:
+                    h['text'] = 'Welcome to the Unova Pokemon League plaza!'
+                    break
+        e3 = self._validate_with_override('dialogue_hints.json', mut_statue_prose)
+        self.assertTrue(any('[Law 2b' in x and '156][0]' in x for x in e3))
+
+        # Mentioning phantom Pursuit on Plaza Statue (not on Grimsley) -> rejected by Law 2b
+        def mut_statue_pursuit(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 156 and h.get('line_id') == 0:
+                    h['text'] = h['text'].replace('Knock Off', 'Pursuit')
+                    break
+        e4 = self._validate_with_override('dialogue_hints.json', mut_statue_pursuit)
+        self.assertTrue(any('[Law 2b' in x and 'Pursuit' in x for x in e4))
+
+    def test_23_rom_verifier_checks_item_prices_and_docs_verifier_checks_facts(self):
+        # 1. Mutate a/0/2/4 Poké Ball price in compiled Redux ROM -> verify_rom rejects
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        with tempfile.TemporaryDirectory() as td:
+            tmp_rom = Path(td) / 'mut_price.nds'
+            _mutate_rom_narc_in_place(
+                REDUX_ROM,
+                tmp_rom,
+                'a/0/2/4',
+                lambda n: n.files.__setitem__(4, struct.pack('<H', 20) + bytes(n.files[4][2:])),
+            )
+            r = subprocess.run(
+                [sys.executable, str(ROOT / 'tools' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
+                capture_output=True, text=True, cwd=str(ROOT),
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('a/0/2/4', r.stdout + r.stderr)
+
+        # 2. Inject factual cap/price error directly into ITEMS_AND_MARTS.md -> verify_docs rejects
+        orig_read_text = Path.read_text
+        target = (ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md').resolve()
+
+        def fake_read_text(self_p: Path, *args, **kwargs):
+            txt = orig_read_text(self_p, *args, **kwargs)
+            if self_p.resolve() == target:
+                return txt.replace('Before Roxie (Split 1, Cap Lv 21)', 'Before Roxie (Split 1, Cap Lv 18)')
+            return txt
+
+        Path.read_text = fake_read_text
+        try:
+            errs = verify_docs()
+        finally:
+            Path.read_text = orig_read_text
+        self.assertTrue(any('ITEMS_AND_MARTS.md' in e and 'Cap Lv 18' in e for e in errs))
+
 
 if __name__ == '__main__':
     unittest.main()

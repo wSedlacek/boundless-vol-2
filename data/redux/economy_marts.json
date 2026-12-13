@@ -1,10 +1,10 @@
 {
-  "description": "Boundless Black 2 Redux — Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
+  "description": "Boundless Black 2 Redux \u2014 Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
   "marts": [
     {
       "mart_id": 0,
       "split": 0,
-      "location": "Standard PokéMart (0 Badges — Aspertia / Floccesy)",
+      "location": "Standard Pok\u00e9Mart (0 Badges \u2014 Aspertia / Floccesy)",
       "add_items": [
         "TM83",
         "TM17",
@@ -16,7 +16,7 @@
     {
       "mart_id": 1,
       "split": 1,
-      "location": "Standard PokéMart (1 Badge — Virbank / Castelia)",
+      "location": "Standard Pok\u00e9Mart (1 Badge \u2014 Virbank / Castelia)",
       "add_items": [
         "TM83",
         "TM17",
@@ -33,7 +33,7 @@
     {
       "mart_id": 2,
       "split": 3,
-      "location": "Standard PokéMart (3 Badges — Nimbasa / Driftveil)",
+      "location": "Standard Pok\u00e9Mart (3 Badges \u2014 Nimbasa / Driftveil)",
       "add_items": [
         "TM83",
         "TM17",
@@ -59,7 +59,7 @@
     {
       "mart_id": 3,
       "split": 5,
-      "location": "Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)",
+      "location": "Standard Pok\u00e9Mart (5 Badges \u2014 Mistralton / Lentimas / Undella)",
       "add_items": [
         "TM83",
         "TM17",
@@ -87,7 +87,7 @@
     {
       "mart_id": 4,
       "split": 7,
-      "location": "Standard PokéMart (7 Badges — Opelucid / Humilau)",
+      "location": "Standard Pok\u00e9Mart (7 Badges \u2014 Opelucid / Humilau)",
       "add_items": [
         "TM83",
         "TM17",
@@ -117,7 +117,7 @@
     {
       "mart_id": 5,
       "split": 8,
-      "location": "Standard PokéMart (8 Badges — Victory Road / Pokémon League)",
+      "location": "Standard Pok\u00e9Mart (8 Badges \u2014 Victory Road / Pok\u00e9mon League)",
       "add_items": [
         "TM83",
         "TM17",
@@ -162,7 +162,7 @@
         "Linking Cord",
         "Metal Coat"
       ],
-      "note": "Split 8 (Pokémon League / Postgame): Adds final tactical TMs + unlimited Evolution Stones & Evolution Items"
+      "note": "Split 8 (Pok\u00e9mon League / Postgame): Adds final tactical TMs + unlimited Evolution Stones & Evolution Items"
     },
     {
       "mart_id": 6,
@@ -439,6 +439,133 @@
         "TM100"
       ],
       "note": "Keeps TM120-125 (Expanding Force, Rising Voltage, Triple Axel, Psychic Noise, Terrain Pulse, Steel Roller) and adds modern staple TMs"
+    }
+  ],
+  "item_prices": [
+    {
+      "item": "Pok\u00e9 Ball",
+      "price": 100,
+      "note": "Base ball lowered 200 -> 100"
+    },
+    {
+      "item": "Premier Ball",
+      "price": 100,
+      "note": "Scaled 50% (200 -> 100)"
+    },
+    {
+      "item": "Cherish Ball",
+      "price": 100,
+      "note": "Scaled 50% (200 -> 100)"
+    },
+    {
+      "item": "Heal Ball",
+      "price": 150,
+      "note": "Scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Great Ball",
+      "price": 300,
+      "note": "Scaled 50% (600 -> 300)"
+    },
+    {
+      "item": "Net Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Dive Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Nest Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Repeat Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Timer Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Luxury Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Dusk Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Quick Ball",
+      "price": 500,
+      "note": "Scaled 50% (1000 -> 500)"
+    },
+    {
+      "item": "Ultra Ball",
+      "price": 600,
+      "note": "Scaled 50% (1200 -> 600)"
+    },
+    {
+      "item": "Fast Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Level Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Lure Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Heavy Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Love Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Friend Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Moon Ball",
+      "price": 150,
+      "note": "Apricorn ball scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Sport Ball",
+      "price": 150,
+      "note": "Scaled 50% (300 -> 150)"
+    },
+    {
+      "item": "Repel",
+      "price": 10,
+      "note": "All Repels lowered to \u20bd10"
+    },
+    {
+      "item": "Super Repel",
+      "price": 10,
+      "note": "All Repels lowered to \u20bd10"
+    },
+    {
+      "item": "Max Repel",
+      "price": 10,
+      "note": "All Repels lowered to \u20bd10"
     }
   ]
 }

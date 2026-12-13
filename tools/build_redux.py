@@ -58,6 +58,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_018 = rom.filenames.idOf('a/0/1/8')
     fid_019 = rom.filenames.idOf('a/0/1/9')
     fid_021 = rom.filenames.idOf('a/0/2/1')
+    fid_024 = rom.filenames.idOf('a/0/2/4')
     fid_025 = rom.filenames.idOf('a/0/2/5')
     fid_056 = rom.filenames.idOf('a/0/5/6')
     fid_085 = rom.filenames.idOf('a/0/8/5')
@@ -76,6 +77,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n018 = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
     n021 = ndspy.narc.NARC(rom.files[fid_021])
+    n024 = ndspy.narc.NARC(rom.files[fid_024])
     n025 = ndspy.narc.NARC(rom.files[fid_025])
     n056 = ndspy.narc.NARC(rom.files[fid_056])
     n085 = ndspy.narc.NARC(rom.files[fid_085])
@@ -183,6 +185,19 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_282] = n282.save()
         rom.files[fid_283] = n283.save()
         print(f'  Patched a/2/8/2 & a/2/8/3: {len(econ_cfg["marts"])} PokéMarts updated')
+
+    # Step 5a: Apply Item Price Overrides in a/0/2/4 (Poké Balls scaled 50% from ₽100, Repels -> ₽10)
+    item_prices = econ_cfg.get('item_prices', [])
+    if item_prices:
+        for pe in item_prices:
+            iid = lut.item_id(pe['item'])
+            price = int(pe['price'])
+            assert price >= 10 and price % 10 == 0, f"Invalid item price {price} for {pe['item']}"
+            buf = bytearray(n024.files[iid])
+            struct.pack_into('<H', buf, 0, price // 10)
+            n024.files[iid] = bytes(buf)
+        rom.files[fid_024] = n024.save()
+        print(f'  Patched a/0/2/4: {len(item_prices)} item prices updated (Poké Balls & Repels)')
 
     # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance (a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})

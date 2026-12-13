@@ -30,6 +30,38 @@
 | 17 | **Shopping Mall Nine Power TM Clerk** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM117, TM110 |
 | 24 | **Shopping Mall Nine Modern Gen 8/9 TM Clerk** | Expanded (`add_items`) | + TM107, TM111, TM115, TM117, TM110, TM99, TM100 |
 
+## 1b. Lowered Poké Ball & Repel Prices (`a/0/2/4`, 25 Items)
+
+All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally) and all three **Repels = ₽10** so team-building and wild-counter replacement stay frictionless:
+
+| Item | Vanilla Price | Redux Price | Note |
+|---|---:|---:|---|
+| **Poké Ball** | ₽200 | **₽100** | Base ball lowered 200 -> 100 |
+| **Premier Ball** | ₽200 | **₽100** | Scaled 50% (200 -> 100) |
+| **Cherish Ball** | ₽200 | **₽100** | Scaled 50% (200 -> 100) |
+| **Heal Ball** | ₽300 | **₽150** | Scaled 50% (300 -> 150) |
+| **Great Ball** | ₽600 | **₽300** | Scaled 50% (600 -> 300) |
+| **Net Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Dive Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Nest Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Repeat Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Timer Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Luxury Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Dusk Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Quick Ball** | ₽1,000 | **₽500** | Scaled 50% (1000 -> 500) |
+| **Ultra Ball** | ₽1,200 | **₽600** | Scaled 50% (1200 -> 600) |
+| **Fast Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Level Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Lure Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Heavy Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Love Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Friend Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Moon Ball** | ₽300 | **₽150** | Apricorn ball scaled 50% (300 -> 150) |
+| **Sport Ball** | ₽300 | **₽150** | Scaled 50% (300 -> 150) |
+| **Repel** | ₽350 | **₽10** | All Repels lowered to ₽10 |
+| **Super Repel** | ₽500 | **₽10** | All Repels lowered to ₽10 |
+| **Max Repel** | ₽700 | **₽10** | All Repels lowered to ₽10 |
+
 ## 2. Recovery, Ability & Evolution Item Availability (Scarce Early Rewards → Unlimited Split 8+ Mart)
 
 | Item | Earliest Earned Ground/Hidden Reward | Unlimited Mart Stock | Mart Price |
@@ -54,29 +86,30 @@
 | **Yellow Shard** | — | Mart 2 (Split 3) | ₽200 |
 | **Green Shard** | — | Mart 2 (Split 3) | ₽200 |
 
-## 2b. Scarce Early Evolution Stone Opportunity Cost & Normal-Mode Replacement Budget
+## 2b. Scarce Early Evolution Stone & Item Opportunity Cost (Base + Regional Forms) & Normal-Mode Replacement Budget
 
-Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, each earned Split 1–6 exploration stone creates a meaningful build decision across competing lines:
+Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, each earned Split 1–6 exploration reward creates a real build decision across base and regional branches (bracketed `[S#]` = earliest Unova wild split for the pre-evolution):
 
-| Earned Item (Splits 1–6) | First Earned Location | Competing Evolution Branches |
+| Earned Item (Splits 1–6) | First Earned Location | Competing Evolution Branches (Base + Regional) |
 |---|---|---|
-| **Metal Coat** | Split 1 — Virbank Complex | 2 lines: Onix→Steelix, Scyther→Scizor |
-| **Fire Stone** | Split 2 — Castelia Sewers | 5 lines: Capsakid→Scovillain, Eevee→Flareon, Growlithe→Arcanine, Pansear→Simisear, Vulpix→Ninetales |
-| **Sun Stone** | Split 3 — Route 16 | 5 lines: Cottonee→Whimsicott, Gloom→Bellossom, Helioptile→Heliolisk, Petilil→Lilligant, Sunkern→Sunflora |
-| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Charjabug→Vikavolt, Eelektrik→Eelektross, Eevee→Jolteon, Magneton→Magnezone, Nosepass→Probopass, Pikachu→Raichu, Tadbulb→Bellibolt |
-| **Leaf Stone** | Split 3 — Route 16 | 7 lines: Eevee→Leafeon, Exeggcute→Exeggutor, Gloom→Vileplume, Nuzleaf→Shiftry, Pansage→Simisage, Petilil→Lilligant, Weepinbell→Victreebel |
-| **Water Stone** | Split 4 — Driftveil City | 5 lines: Lombre→Ludicolo, Panpour→Simipour, Poliwhirl→Poliwrath, Shellder→Cloyster, Staryu→Starmie |
-| **Moon Stone** | Split 4 — Route 5 | 6 lines: Clefairy→Clefable, Jigglypuff→Wigglytuff, Munna→Musharna, Nidorina→Nidoqueen, Nidorino→Nidoking, Skitty→Delcatty |
-| **Shiny Stone** | Split 5 — Route 6 | 5 lines: Dartrix→Decidueye, Floette→Florges, Minccino→Cinccino, Roselia→Roserade, Togetic→Togekiss |
-| **Dusk Stone** | Split 5 — Route 7 | 6 lines: Dewott→Samurott, Doublade→Aegislash, Lampent→Chandelure, Misdreavus→Mismagius, Murkrow→Honchkrow, Quilava→Typhlosion |
-| **Razor Claw** | Split 6 — Route 13 | 1 lines: Sneasel→Weavile |
-| **Dawn Stone** | Split 6 — Route 14 | 3 lines: Kirlia→Gallade, Rufflet→Braviary, Snorunt→Froslass |
-| **Ice Stone** | Split 6 — Undella Town | 4 lines: Bergmite→Avalugg, Cetoddle→Cetitan, Crabrawler→Crabmnable, Eevee→Glaceon |
+| **Metal Coat** | Split 1 — Virbank Complex | 2 lines: Onix→Steelix [S2], Scyther→Scizor [S4] |
+| **Fire Stone** | Split 2 — Castelia Sewers | 6 lines: Eevee→Flareon [S0], Growlithe→Arcanine [S1], Hisuian Growlithe→Hisuian Arcanine [S1], Capsakid→Scovillain [S3], Vulpix→Ninetales [S9], Pansear→Simisear |
+| **Sun Stone** | Split 3 — Route 16 | 5 lines: Cottonee→Whimsicott [S0], Petilil→Lilligant [S0], Sunkern→Sunflora [S0], Helioptile→Heliolisk [S3], Gloom→Bellossom |
+| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Eevee→Jolteon [S0], Tadbulb→Bellibolt [S0], Magneton→Magnezone [S3], Charjabug→Vikavolt [S5], Nosepass→Probopass [S5], Eelektrik→Eelektross [S7], Pikachu→Raichu |
+| **Leaf Stone** | Split 3 — Route 16 | 8 lines: Eevee→Leafeon [S0], Hisuian Voltorb→Hisuian Electrode [S0], Petilil→Hisuian Lilligant [S0], Exeggcute→Exeggutor, Gloom→Vileplume, Nuzleaf→Shiftry, Pansage→Simisage, Weepinbell→Victreebel |
+| **Water Stone** | Split 4 — Driftveil City | 5 lines: Lombre→Ludicolo [S3], Poliwhirl→Poliwrath [S5], Staryu→Starmie [S6], Panpour→Simipour, Shellder→Cloyster |
+| **Moon Stone** | Split 4 — Route 5 | 6 lines: Skitty→Delcatty [S2], Clefairy→Clefable [S6], Jigglypuff→Wigglytuff, Munna→Musharna, Nidorina→Nidoqueen, Nidorino→Nidoking |
+| **Linking Cord** | Split 5 — Mistralton City | 11 lines: Boldore→Gigalith [S2], Karrablast→Escavalier [S3], Shelmet→Accelgor [S3], Alolan Graveler→Alolan Golem [S5], Gurdurr→Conkeldurr [S5], Haunter→Gengar [S6], Graveler→Golem, Kadabra→Alakazam, Machoke→Machamp, Phantump→Trevenant, Pumpkaboo→Gourgeist |
+| **Shiny Stone** | Split 5 — Route 6 | 10 lines: Roselia→Roserade [S3], Minccino→Cinccino [S4], Togetic→Togekiss [S6], Dartrix→Decidueye (F1), Floette (F1)→Florges, Floette (F2)→Florges, Floette (F3)→Florges, Floette (F4)→Florges, Floette (F6)→Florges, Floette→Florges |
+| **Dusk Stone** | Split 5 — Route 7 | 6 lines: Murkrow→Honchkrow [S4], Lampent→Chandelure [S5], Dewott→Hisuian Samurott, Doublade→Aegislash, Misdreavus→Mismagius, Quilava→Hisuian Typhlosion |
+| **Razor Claw** | Split 6 — Route 13 | 2 lines: Sneasel→Weavile [S6], Hisuian Sneasel→Sneasler [S7] |
+| **Dawn Stone** | Split 6 — Route 14 | 3 lines: Kirlia→Gallade [S5], Rufflet→Hisuian Braviary [S7], Snorunt→Froslass |
+| **Ice Stone** | Split 6 — Undella Town | 7 lines: Eevee→Glaceon [S0], Alolan Sandshrew→Alolan Sandslash [S5], Alolan Vulpix→Alolan Ninetales [S5], Crabrawler→Crabmnable [S7], Bergmite→Avalugg (F1), Cetoddle→Cetitan, Galarian Darumaka→Galarian Darmanitan |
 
-### Normal-Mode Counter Replacement Resource Budget
-- **Before Roxie (Split 1, Cap Lv 18):** Wild counters spawn at **>=5% floor** (max ~20 wild encounters, 1–2 Poké Balls = **₽200–₽400**); Move Relearner Heart Scale in Mart 1 = **₽100**; early Mart 1 TM counterplay = **₽3,000–₽5,000**; **0 BP / 0 Shard grind**.
-- **Before Skyla (Split 5, Cap Lv 42):** Wild counters at **>=5%** (1–2 Great/Dusk Balls = **₽600–₽2,000**); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional; Slot 1/2 are both viable).
-- **Before Unova League (Split 8, Cap Lv 72–74):** Unlimited Evolution Stones & Items in **League Mart 5** (`₽2,100–₽3,000` each), `₽100` Heart Scales, `₽200` Shards, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
+### Normal-Mode Counter Replacement Resource Budget (Live-Computed from `curriculum.json` & `a/0/2/4`)
+- **Before Roxie (Split 1, Cap Lv 21):** Wild counters spawn at **>=5% floor** (expected `20` encounters, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽10,000** each; **0 BP / 0 Shard grind**.
+- **Before Skyla (Split 5, Cap Lv 45):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional since Slot 1/2 are both viable).
+- **Before Unova League (Split 8, Cap Lv 72–74):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽100–₽3,000**, from `₽100` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽100` Heart Scales, `₽200` Shards, `₽10` Repels, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
 
 ## 3. Overworld, Hidden & Johto Item Upgrades (131)
 
