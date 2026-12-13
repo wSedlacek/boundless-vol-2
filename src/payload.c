@@ -17,6 +17,7 @@ typedef void*    (*fn_ptr_ptr)(void*);
 typedef void*    (*fn_ptr_ptr_u32)(void*, uint32_t);
 typedef void*    (*fn_ptr_3ptr)(void*, void*, void*);
 typedef void*    (*fn_ptr_evscript)(void*, uint32_t, void*, uint32_t);
+typedef uint16_t* (*fn_u16ptr_ptr_u32)(void*, uint32_t);
 typedef void     (*fn_void_u32)(uint32_t);
 typedef void     (*fn_void_ptr)(void*);
 typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
@@ -29,6 +30,8 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_GameData_GetParty             ((fn_ptr_ptr)0x02017365)
 #define B2_PokeParty_GetPkmCount         ((fn_u32_ptr)0x0201FDF9)
 #define B2_GameData_GetSeason            ((fn_u32_u32)0x020173AD)
+#define B2_EventWork_GetWorkPtr          ((fn_u16ptr_ptr_u32)0x02019295)
+#define B2_RTC_GetDate                   ((fn_void_ptr)0x0204424D)
 #define B2_GameData_GetPlayerState       ((fn_ptr_ptr)0x020171F5)
 #define B2_PlayerState_GetWPos           ((fn_ptr_ptr)0x0201751D)
 #define B2_CheckOverridenTrainerBattleBG ((fn_u32_u32_u32)0x020307FD)
@@ -585,10 +588,10 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
 }
 
 // ============================================================================
-// Feature 4: Portable PC on SELECT Button (Overworld, Indoors & Outdoors)
+// Feature 4: SELECT Quick Menu (Portable PC, Change Season, Auto Run, Close)
 // Hooks OV 36 @ 0x02181840 (end of FieldEventProvider_Grid_CheckForEvent).
-// Pressing SELECT while standing idle with >= 1 party Pokémon launches BW2's
-// native PC System common script (10090 = 0x276A) with zero Pokémon Center edits.
+// Pressing SELECT while standing idle with >= 1 party Pokémon launches common
+// script 10091 (appended inside a/0/5/6[1244], right alongside PC script 10090).
 // ============================================================================
 
 __attribute__((used))
@@ -619,5 +622,66 @@ void* c_hook_portable_pc_check_select(void* field, void* gameSys, void* arg2, ui
         return 0;
     }
     uint32_t heapID = *(uint16_t*)field;
-    return B2_OV12_EventScriptCall_Create(gameSys, 10090u, 0, heapID);
+    return B2_OV12_EventScriptCall_Create(gameSys, 10091u, 0, heapID);
+}
+
+// ============================================================================
+// Feature 4b: Persistent Season Override (ARM9 @ 0x02034F6C, RTC_GetCurrentSeason)
+// Reads BB2 persistent EventWork var 0x5014 (0=Auto/RTC, 1..4=Spring..Winter).
+// ============================================================================
+
+__attribute__((used))
+uint32_t c_hook_rtc_get_season(void) {
+    uint16_t* p = B2_EventWork_GetWorkPtr((void*)0, 0x5014u);
+    if (p != (void*)0) {
+        uint16_t v = *p;
+        if (v >= 1u && v <= 4u) {
+            return (uint32_t)(v - 1u);
+        }
+    }
+    uint32_t date[4];
+    B2_RTC_GetDate(date);
+    return (date[1] - 1u) & 3u;
+}
+
+// ============================================================================
+// Feature 6: Overworld Encounter Transient Actor (0xE000..0xEFFF) Save Exclusion
+// ARM9 @ 0x0200FB70 (ActorSave_Save) & 0x0200FBB8 (ActorSave_Load).
+// Prevents transient wild overworld Pokemon actors from persisting in save RAM.
+// ============================================================================
+
+typedef void     (*fn_actor_init)(void*);
+typedef uint32_t (*fn_actor_iter_save)(void*, void**, uint32_t*);
+typedef void     (*fn_actor_save_one)(void*, void*);
+typedef void*    (*fn_actor_iter_load)(void*);
+typedef void     (*fn_actor_load_one)(void*, void*, void*);
+
+__attribute__((used))
+void c_hook_actor_save_save(void* system, void* save) {
+    ((fn_actor_init)0x0200FB5Du)(save);
+    uint32_t index = 0u;
+    void* actor = (void*)0;
+    uint8_t* entry = (uint8_t*)save;
+    while (((fn_actor_iter_save)0x0200FDD9u)(system, &actor, &index) == 1u) {
+        uint32_t moveFlags = *(const uint32_t*)((const uint8_t*)actor + 4u);
+        uint16_t modelId   = *(const uint16_t*)((const uint8_t*)actor + 10u);
+        if ((moveFlags & 0x00100000u) == 0u && (modelId & 0xF000u) != 0xE000u) {
+            ((fn_actor_save_one)0x0200FBE5u)(actor, entry);
+            entry += 0x50u;
+        }
+    }
+}
+
+__attribute__((used))
+void c_hook_actor_save_load(void* system, void* save) {
+    uint8_t* entry = (uint8_t*)save;
+    for (uint32_t i = 0u; i < 64u; i++, entry += 0x50u) {
+        uint32_t flags   = *(const uint32_t*)(entry + 0u);
+        uint16_t modelId = *(const uint16_t*)(entry + 16u);
+        if ((flags & 1u) != 0u && (modelId & 0xF000u) != 0xE000u) {
+            void* actor = ((fn_actor_iter_load)0x0200FE11u)(system);
+            ((fn_actor_load_one)0x0200FC85u)(actor, entry, system);
+        }
+    }
+    *(uint16_t*)((uint8_t*)system + 6u) = 64u;
 }

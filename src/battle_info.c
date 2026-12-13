@@ -35,6 +35,7 @@ typedef void     (*fn_void_ptr)(void*);
 typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
 typedef void     (*fn_void_ptr_2u32)(void*, uint32_t, uint32_t);
 typedef void     (*fn_void_2ptr)(void*, const void*);
+typedef void     (*fn_void_3ptr)(void*, void*, void*);
 typedef void     (*fn_void_ptr_ptr_u32)(void*, void*, uint32_t);
 typedef void     (*fn_void_u32_ptr_u32)(uint32_t, const void*, uint32_t);
 typedef uint32_t (*fn_load_pltt)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
@@ -60,10 +61,12 @@ typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 #define B2_OV167_GetPokeType          ((fn_u32_ptr)0x021BAFFDu)
 #define B2_OV167_IsFainted            ((fn_u32_ptr)0x021BB369u)
 #define B2_OV167_GetTypePairEff       ((fn_u32_2u32)0x021BD1B1u)
+#define B2_OV167_StartTargetSelect    ((fn_void_3ptr)0x021CEF95u)
 
 #define B2_OV168_GetPaletteFade       ((fn_u32_void)0x021E00B9u)
 #define B2_OV168_GetBattleType        ((fn_u32_void)0x021E00F9u)
 #define B2_OV168_DrawMoveTiles        ((fn_void_2ptr)0x021ED81Du)
+#define B2_OV168_DrawTargetPanels     ((fn_void_3ptr)0x021EDC59u)
 
 #define B2_PML_MoveGetParam           ((fn_u32_2u32)0x02021281u)
 #define B2_TextRendererDrawToBitmap   ((fn_text_draw)0x02021CFDu)
@@ -129,6 +132,7 @@ typedef struct {
     uint8_t  types[8][2];
     int8_t   nameLeftX[8];
     uint16_t palBuf[48];
+    uint16_t targetMove;
 } Bb2TypeIconOverlay;
 
 #define S_OVERLAY ((Bb2TypeIconOverlay*)0x02236064u)
@@ -319,15 +323,11 @@ static void type_overlay_free(void) {
     s->gauge = (void*)0;
 }
 
-static int view_core_is_type_icon_active(void* vc) {
-    uint32_t fn = *(const uint32_t*)((const uint8_t*)vc + 0x14u);
-    return (fn == 0x021CEED9u || fn == 0x021CF111u || fn == 0x021CEF51u);
-}
-
 __attribute__((used))
 void c_hook_battle_info_gauge_exit(void* gauge) {
     type_overlay_free();
     mem_zero(S_OVERLAY->nameLeftX, sizeof(S_OVERLAY->nameLeftX));
+    S_OVERLAY->targetMove = 0u;
     *B2_COL_VIEW_CORE_PTR = (void*)0;
     B2_AL4_BattleViewGauge_Exit(gauge);
 }
@@ -338,7 +338,6 @@ void c_hook_battle_info_gauge_update(void* gauge) {
 
     void* vc = *B2_COL_VIEW_CORE_PTR;
     if (gauge == (void*)0 || !battle_info_enabled() || vc == (void*)0 ||
-        !view_core_is_type_icon_active(vc) ||
         ((*(const uint32_t*)((const uint8_t*)gauge + 0x460u)) & 0x03000000u) != 0u) {
         type_overlay_free();
         return;
@@ -361,8 +360,11 @@ void c_hook_battle_info_gauge_update(void* gauge) {
             s->palBuf[p * 16 + 2] = BB2_RGB555(255, 255, 255);
             s->palBuf[p * 16 + 3] = BB2_RGB555(224, 232, 244);
         }
+        // Rows 13..15 (0x1A0..0x1FF) are unused in normal battles (rows 10..12 at
+        // 0x140..0x180 are used by BattleViewCellActor move effect actors; row 13
+        // is Pokestar Studios film mode only, which studioMode == 0 excludes).
         s->pltt_res = B2_CLACT_LoadPlttRange(
-            arc, B2_AppMenu_GetTypePlttFile(), 0u, 0x140u, 0u, 3u, heapId);
+            arc, B2_AppMenu_GetTypePlttFile(), 0u, 0x1A0u, 0u, 3u, heapId);
         type_overlay_upload_pals();
         s->cell_anim_res = B2_CLACT_LoadCellAnims(
             arc, B2_AppMenu_GetTypeCellFile(1u), B2_AppMenu_GetTypeAnimFile(1u), heapId);
@@ -513,7 +515,7 @@ __attribute__((used))
 void c_hook_print_move_name(void* bmp, int32_t x, int32_t y, void* str, void* font) {
     if (battle_info_enabled()) {
         int32_t w = (int32_t)B2_FontGetBlockWidth(str, font, 0u);
-        int32_t tileLeft = (x < 128) ? 8 : 136;
+        int32_t tileLeft = (x < 128) ? 14 : 142;
         int32_t maxRight = (x < 128) ? 87 : 215;
         if (x + w > maxRight) {
             x = maxRight - w;
@@ -623,6 +625,48 @@ static void eff_draw_capsule(void* bmp, int x0, int y0, int w, int h,
     }
 }
 
+static void eff_load_palette(void) {
+    void* pf = (void*)B2_OV168_GetPaletteFade();
+    if (pf != (void*)0) {
+        B2_PaletteFade_WriteData(pf, kEffPalSlots11To15, 1u /* SUB_BG */,
+                                 0xD0u + 11u, sizeof(kEffPalSlots11To15));
+    }
+}
+
+static int eff_resolve_pill(uint32_t eff, const uint8_t** outToks, int* outTokCount,
+                            uint8_t* outFill, uint8_t* outHi, uint8_t* outShade, int* outW) {
+    static const uint8_t kTImmune[3]  = { EFF_G_NO, EFF_G_0, EFF_G_X };
+    static const uint8_t kTQuarter[4] = { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_4 };
+    static const uint8_t kTHalf[4]    = { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_2 };
+    static const uint8_t kTDouble[3]  = { EFF_G_UP, EFF_G_2, EFF_G_X };
+    static const uint8_t kTQuad[3]    = { EFF_G_UP, EFF_G_4, EFF_G_X };
+
+    switch (eff) {
+    case 0u:
+        *outFill = 14u; *outHi = 2u;  *outShade = 11u;
+        *outToks = kTImmune;  *outTokCount = 3; *outW = 22;
+        return 1;
+    case 1u:
+        *outFill = 8u;  *outHi = 13u; *outShade = 11u;
+        *outToks = kTQuarter; *outTokCount = 4; *outW = 25;
+        return 1;
+    case 2u:
+        *outFill = 13u; *outHi = 7u;  *outShade = 8u;
+        *outToks = kTHalf;    *outTokCount = 4; *outW = 25;
+        return 1;
+    case 4u:
+        *outFill = 12u; *outHi = 9u;  *outShade = 10u;
+        *outToks = kTDouble;  *outTokCount = 3; *outW = 22;
+        return 1;
+    case 5u:
+        *outFill = 15u; *outHi = 3u;  *outShade = 4u;
+        *outToks = kTQuad;    *outTokCount = 3; *outW = 22;
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 __attribute__((used))
 void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
     B2_OV168_DrawMoveTiles(input, moves);
@@ -638,11 +682,7 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
         return;
     }
 
-    void* pf = (void*)B2_OV168_GetPaletteFade();
-    if (pf != (void*)0) {
-        B2_PaletteFade_WriteData(pf, kEffPalSlots11To15, 1u /* SUB_BG */,
-                                 0xD0u + 11u, sizeof(kEffPalSlots11To15));
-    }
+    eff_load_palette();
 
     int targetCount = 1;
     uint32_t startViewPos = 1u;
@@ -664,12 +704,6 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
         yOff[2] = 22;
     }
 
-    static const uint8_t kTImmune[3]  = { EFF_G_NO, EFF_G_0, EFF_G_X };
-    static const uint8_t kTQuarter[4] = { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_4 };
-    static const uint8_t kTHalf[4]    = { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_2 };
-    static const uint8_t kTDouble[3]  = { EFF_G_UP, EFF_G_2, EFF_G_X };
-    static const uint8_t kTQuad[3]    = { EFF_G_UP, EFF_G_4, EFF_G_X };
-
     for (int m = 0; m < 4; m++) {
         uint16_t move = moves[m];
         if (move == 0u || B2_PML_MoveGetParam(move, 2u /* CATEGORY */) == 0u) {
@@ -687,37 +721,118 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
             uint32_t eff = B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(foe));
 
             const uint8_t* toks;
-            int tokCount;
+            int tokCount, pillW;
             uint8_t fillC, hiC, shC;
-            int pillW;
-
-            switch (eff) {
-            case 0u:
-                fillC = 14u; hiC = 2u;  shC = 11u;
-                toks = kTImmune;  tokCount = 3; pillW = 22;
-                break;
-            case 1u:
-                fillC = 8u;  hiC = 13u; shC = 11u;
-                toks = kTQuarter; tokCount = 4; pillW = 25;
-                break;
-            case 2u:
-                fillC = 13u; hiC = 7u;  shC = 8u;
-                toks = kTHalf;    tokCount = 4; pillW = 25;
-                break;
-            case 4u:
-                fillC = 12u; hiC = 9u;  shC = 10u;
-                toks = kTDouble;  tokCount = 3; pillW = 22;
-                break;
-            case 5u:
-                fillC = 15u; hiC = 3u;  shC = 4u;
-                toks = kTQuad;    tokCount = 3; pillW = 22;
-                break;
-            default:
+            if (!eff_resolve_pill(eff, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
                 continue;
             }
 
             eff_draw_capsule(bmp, xRight - pillW, yBase + yOff[t], pillW, pillH,
                              fillC, hiC, shC, toks, tokCount);
         }
+    }
+}
+
+// ============================================================================
+// Target-Select Effectiveness Pills (Doubles & Triples: OV 167 + OV 168)
+// ============================================================================
+
+__attribute__((used))
+void c_hook_battle_info_start_target_select(void* lowerScreen, void* procMon, void* actionParam) {
+    uint16_t mv = 0u;
+    if (actionParam != (void*)0) {
+        uint32_t raw = *(const uint32_t*)actionParam;
+        mv = (uint16_t)((raw << 9) >> 16);
+    }
+    S_OVERLAY->targetMove = mv;
+    B2_OV167_StartTargetSelect(lowerScreen, procMon, actionParam);
+}
+
+static int target_slot_pill(void* work, const void* targetParam, int slot,
+                            const uint8_t** outToks, int* outTokCount,
+                            uint8_t* outFill, uint8_t* outHi, uint8_t* outShade, int* outW) {
+    void* vc = *B2_COL_VIEW_CORE_PTR;
+    uint16_t mv = S_OVERLAY->targetMove;
+    if (work == (void*)0 || targetParam == (void*)0 || !battle_info_enabled() ||
+        vc == (void*)0 || mv == 0u) {
+        return 0;
+    }
+    uint32_t battleRule = *(const uint32_t*)((const uint8_t*)work + 0x50u);
+    int count = (battleRule == 2u /* TRIPLE */) ? 6 : 4;
+    if (slot < 0 || slot >= count) {
+        return 0;
+    }
+    if (B2_PML_MoveGetParam(mv, 2u /* CATEGORY */) == 0u) {
+        return 0;
+    }
+    const uint8_t* slotPtr = (const uint8_t*)targetParam + (uint32_t)slot * 12u;
+    int16_t hp = *(const int16_t*)(slotPtr + 4u);
+    uint8_t selectable = (uint8_t)((slotPtr[0] >> 2) & 1u);
+    if (hp == 0 || selectable == 0u) {
+        return 0;
+    }
+    void* targetMon = B2_OV167_ViewCore_GetMon(vc, (uint32_t)(slot + 2));
+    if (targetMon == (void*)0 || B2_OV167_IsFainted(targetMon) != 0u) {
+        return 0;
+    }
+    uint32_t moveType = B2_AL4_GetMoveType(mv, work);
+    uint32_t eff = B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(targetMon));
+    return eff_resolve_pill(eff, outToks, outTokCount, outFill, outHi, outShade, outW);
+}
+
+__attribute__((used))
+void c_hook_print_target_name(void* bmp, int32_t x, int32_t y, void* str, void* font,
+                              void* work, int32_t slot, const void* param) {
+    const uint8_t* toks;
+    int tokCount, pillW;
+    uint8_t fillC, hiC, shC;
+    if ((slot & 1) == 0 &&
+        target_slot_pill(work, param, slot, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
+        y -= 4;
+    }
+    B2_TextRendererDrawToBitmap(bmp, x, y, str, font);
+}
+
+__attribute__((used))
+void c_hook_battle_info_draw_target_panels(void* work, void* task, void* targetParam) {
+    static const uint8_t kTargetCenterX[2][6] = {
+        { 64u, 192u, 192u,  64u,   0u,  0u },
+        { 48u, 208u, 128u, 128u, 208u, 48u },
+    };
+
+    B2_OV168_DrawTargetPanels(work, task, targetParam);
+
+    void* vc = *B2_COL_VIEW_CORE_PTR;
+    uint16_t mv = S_OVERLAY->targetMove;
+    if (work == (void*)0 || targetParam == (void*)0 || !battle_info_enabled() ||
+        vc == (void*)0 || mv == 0u) {
+        return;
+    }
+    if (B2_PML_MoveGetParam(mv, 2u /* CATEGORY */) == 0u) {
+        return;
+    }
+    void* bmp = *(void* const*)((const uint8_t*)work + 0x2B0u);
+    if (bmp == (void*)0) {
+        return;
+    }
+
+    eff_load_palette();
+
+    uint32_t battleRule = *(const uint32_t*)((const uint8_t*)work + 0x50u);
+    int triple = (battleRule == 2u /* TRIPLE */) ? 1 : 0;
+    int count  = triple ? 6 : 4;
+
+    for (int i = 0; i < count; i++) {
+        const uint8_t* toks;
+        int tokCount, pillW;
+        uint8_t fillC, hiC, shC;
+        if (!target_slot_pill(work, targetParam, i, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
+            continue;
+        }
+        int isFoe = (i & 1);
+        int pillH = (triple || !isFoe) ? 9 : 10;
+        int x0    = (int)kTargetCenterX[triple][i] - (pillW >> 1);
+        int y0    = isFoe ? 35 : 78;
+        eff_draw_capsule(bmp, x0, y0, pillW, pillH, fillC, hiC, shC, toks, tokCount);
     }
 }
