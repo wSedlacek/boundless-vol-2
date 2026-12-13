@@ -2490,6 +2490,10 @@
           "move": "Blaze Kick"
         },
         {
+          "level": 32,
+          "move": "Jet Punch"
+        },
+        {
           "level": 36,
           "move": "Drain Punch"
         },
@@ -2845,6 +2849,10 @@
     {
       "species": "Jynx",
       "add_moves": [
+        {
+          "level": 18,
+          "move": "Lovely Kiss"
+        },
         {
           "level": 30,
           "move": "Extrasensory"
@@ -5437,6 +5445,10 @@
       "species": "Smoochum",
       "add_moves": [
         {
+          "level": 18,
+          "move": "Lovely Kiss"
+        },
+        {
           "level": 30,
           "move": "Extrasensory"
         },
@@ -6820,6 +6832,10 @@
       "species": "Minun",
       "add_moves": [
         {
+          "level": 10,
+          "move": "Helping Hand"
+        },
+        {
           "level": 14,
           "move": "Icy Wind"
         },
@@ -7689,6 +7705,10 @@
         {
           "level": 34,
           "move": "Giga Drain"
+        },
+        {
+          "level": 44,
+          "move": "Leaf Blade"
         },
         {
           "level": 48,
@@ -10627,6 +10647,15 @@
       ]
     },
     {
+      "species": "Regigigas",
+      "add_moves": [
+        {
+          "level": 75,
+          "move": "Crush Grip"
+        }
+      ]
+    },
+    {
       "species": "Giratina",
       "add_moves": [
         {
@@ -13036,6 +13065,10 @@
           "move": "Psyshock"
         },
         {
+          "level": 36,
+          "move": "Simple Beam"
+        },
+        {
           "level": 50,
           "move": "Psychic Noise"
         },
@@ -13051,6 +13084,10 @@
         {
           "level": 35,
           "move": "Psyshock"
+        },
+        {
+          "level": 36,
+          "move": "Simple Beam"
         },
         {
           "level": 50,
@@ -13556,6 +13593,10 @@
         {
           "level": 23,
           "move": "Skitter Smack"
+        },
+        {
+          "level": 40,
+          "move": "First Impression"
         },
         {
           "level": 53,
@@ -16198,6 +16239,10 @@
         {
           "level": 44,
           "move": "Body Press"
+        },
+        {
+          "level": 60,
+          "move": "Steel Beam"
         }
       ]
     },
@@ -17080,6 +17125,10 @@
         {
           "level": 48,
           "move": "Dragon Pulse"
+        },
+        {
+          "level": 60,
+          "move": "Steel Beam"
         }
       ]
     },

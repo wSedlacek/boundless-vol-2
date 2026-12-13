@@ -535,7 +535,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             'Armor Cannon', 'Bitter Blade', 'Pyro Ball', 'Torch Song',
             'Volt Tackle', 'Plasma Fists', 'ExtremeSpeed', 'Tail Glow',
             'Aeroblast', 'Shift Gear', 'Rock Wrecker', 'Headlong Rush',
-            'Shell Smash', 'Quiver Dance', 'Dragon Dance',
+            'Shell Smash', 'Quiver Dance', 'Dragon Dance', 'Jet Punch',
         )
     }
 
