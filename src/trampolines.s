@@ -237,3 +237,69 @@ Hook_BattleInfo_PrintMoveName:
     bl   c_hook_print_move_name
     add  sp, #8
     pop  {r4, pc}
+
+.global Hook_BattleInfo_StartTargetSelect
+.thumb_func
+.align 2
+Hook_BattleInfo_StartTargetSelect:
+    @ Caller (OV 167 @ 0x021CEF72): r0=lowerScreen, r1=procMon, r2=actionParam
+    push {lr}
+    bl   c_hook_battle_info_start_target_select
+    pop  {pc}
+
+.global Hook_BattleInfo_DrawTargetPanels
+.thumb_func
+.align 2
+Hook_BattleInfo_DrawTargetPanels:
+    @ Caller (OV 168 @ 0x021EAE44): r0=work, r1=task, r2=targetParam
+    push {lr}
+    bl   c_hook_battle_info_draw_target_panels
+    pop  {pc}
+
+.global Hook_BattleInfo_PrintTargetName
+.thumb_func
+.align 2
+Hook_BattleInfo_PrintTargetName:
+    @ Caller (OV 168 @ 0x021EDD70): r0=bmp, r1=x, r2=y, r3=str, [sp]=font, r4=work, r5=i, r6=param
+    push {r4, r5, r6, r7, lr}
+    ldr  r7, [sp, #20]
+    sub  sp, #20
+    str  r7, [sp, #0]
+    str  r4, [sp, #4]
+    str  r5, [sp, #8]
+    str  r6, [sp, #12]
+    bl   c_hook_print_target_name
+    add  sp, #20
+    pop  {r4, r5, r6, r7, pc}
+
+@ ============================================================================
+@ Feature 4b: Persistent Season Override (ARM9 @ 0x02034F6C, RTC_GetCurrentSeason)
+@ ============================================================================
+
+.global Hook_Season_GetRTC
+.thumb_func
+.align 2
+Hook_Season_GetRTC:
+    push {lr}
+    bl   c_hook_rtc_get_season
+    pop  {pc}
+
+@ ============================================================================
+@ Feature 6: Overworld Transient Actor (0xE000..0xEFFF) Save/Load Exclusion
+@ ============================================================================
+
+.global Hook_ActorSave_Save
+.thumb_func
+.align 2
+Hook_ActorSave_Save:
+    push {lr}
+    bl   c_hook_actor_save_save
+    pop  {pc}
+
+.global Hook_ActorSave_Load
+.thumb_func
+.align 2
+Hook_ActorSave_Load:
+    push {lr}
+    bl   c_hook_actor_save_load
+    pop  {pc}

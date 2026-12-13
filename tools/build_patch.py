@@ -56,8 +56,8 @@ PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] 
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x0019BE00   # Layer 1 Base (-32 KB from vanilla; 34.25 KB below 0x023E0000)
-NDS_HEAP1_NUZ_SIZE  = 0x0019AE00   # Layer 1 Base + Layer 2b Nuzlocke (-36 KB from vanilla; 34.5 KB below 0x023E0000)
+NDS_HEAP1_BASE_SIZE = 0x0019AE00   # Layer 1 Base (-36 KB from vanilla; 34.25 KB below 0x023E0000)
+NDS_HEAP1_NUZ_SIZE  = 0x00199E00   # Layer 1 Base + Layer 2b Nuzlocke (-40 KB from vanilla; 34.5 KB below 0x023E0000)
 NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
@@ -74,14 +74,14 @@ OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
 OW_NEW_AL6_BASE = 0x02220B50  # right after OST AL[4] (0x02220B48); ends 0x02221904 <= 0x02221C80
-OW_NEW_AL7_BASE = 0x0223A500  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223A500 = 16,512 B)
-OW_NEW_BSS_BASE = 0x0223AB40  # right after OW AL7 (0x0223A500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL7_BASE = 0x0223B500  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223B500 = 20,608 B)
+OW_NEW_BSS_BASE = 0x0223BB40  # right after OW AL7 (0x0223B500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition Moves-Only layout (0x0EA0 B, 5 self-contained blobs):
 # - Layer 1 Base (no Nuzlocke): placed directly inside Nuzlocke's freed AL[6] rodata hole @ 0x02235080..0x02235F20!
-# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223B900..0x0223C7A0
+# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223C900..0x0223D7A0
 DEF_MOVES_BASE_IN_AL6 = 0x02235080
-DEF_MOVES_BASE_AL9    = 0x0223B900
+DEF_MOVES_BASE_AL9    = 0x0223C900
 DEF_MOVES_TOTAL_SIZE  = 0x00000EA0
 DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9  # canonical offset reference for blob relative offsets
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
@@ -141,9 +141,12 @@ HOOK_SITES = [
     (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),
     # Challenge Mode: disable Battle Bag items in Trainer battles (Easy/Normal allow items; Wild allows Poké Balls)
     (167, 0x021B17C6, 'Hook_Challenge_NoBattleItems',      0x021B91B0),
-    # Battle Info HUD Redesign (OV 168: Caught Wild Foe [Ball][Type] Name layout + Move Name right-clamp)
+    # Battle Info HUD Redesign (OV 167/168: Caught Wild Foe [Ball][Type] Name, Move Name clamp, Target-Select pills)
     (168, 0x021F0F82, 'Hook_BattleInfo_GaugeDrawName',     0x02021CFC),
     (168, 0x021EDAB6, 'Hook_BattleInfo_PrintMoveName',     0x02021CFC),
+    (167, 0x021CEF72, 'Hook_BattleInfo_StartTargetSelect', 0x021CEF94),
+    (168, 0x021EAE44, 'Hook_BattleInfo_DrawTargetPanels',  0x021EDC58),
+    (168, 0x021EDD70, 'Hook_BattleInfo_PrintTargetName',   0x02021CFC),
 ]
 
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
@@ -187,6 +190,42 @@ OV167_ABILITY_BYTE_PATCHES = [
     (0x021C1DD2, b'\x03\x21', b'\x04\x21', 'Regenerator 1/3 -> 1/4 HP'),
 ]
 
+# ARM9 static 16-byte entry hooks (Season Override + Overworld 0xE000 Transient Actor Save/Load Exclusion)
+ARM9_ENTRY_HOOK_SITES = [
+    # (ram_addr, symbol_name, expected_first_4_bytes_hex)
+    (0x02034F6C, 'Hook_Season_GetRTC',  '08b584b0'),  # RTC_GetCurrentSeason (persistent EventWork 0x5014 override)
+    (0x0200FB70, 'Hook_ActorSave_Save', 'f8b582b0'),  # ActorSave_Save (exclude 0xE000..0xEFFF transient OW actors)
+    (0x0200FBB8, 'Hook_ActorSave_Load', 'f8b5061c'),  # ActorSave_Load (exclude 0xE000..0xEFFF transient OW actors)
+]
+
+# Collection AL[6] in-place byte patches: default BB2_COL_OPT_BATTLE_INFO (bit 12 = 0x1000) to ON on uninitialized saves
+AL6_BYTE_PATCHES = [
+    (
+        0x02232092,
+        bytes.fromhex('0723428800201340012b00d1d00810bdc046'),
+        bytes.fromhex('42880723102000021340012b00d1d00810bd'),
+        'Collection_GetOptionFlags default uninitialized -> 0x1000 (Battle Info ON)',
+    ),
+]
+
+# BB2 native DexNav UI (a/2/9/6[58], loaded @ 0x021998C0): allow searching area species without catching/seeing first
+DEXNAV_UI_BYTE_PATCHES = [
+    (0x0FCC, b'\x29\xd0', b'\xc0\x46', 'DexNav A-search gate (0x0219A88C): NOP unseen beq'),
+    (0x1032, b'\x0e\xd0', b'\xc0\x46', 'DexNav confirm-SE gate (0x0219A8F2): NOP unseen beq'),
+]
+
+
+def patch_dexnav_ui_search_uncaught(raw_58: bytes) -> bytes:
+    """Allow searching any listed species in BB2's native DexNav UI (a/2/9/6[58]) without catching/seeing it first."""
+    buf = bytearray(raw_58)
+    for off, exp_b, new_b, desc in DEXNAV_UI_BYTE_PATCHES:
+        assert bytes(buf[off : off + len(exp_b)]) == exp_b, (
+            f'a/2/9/6[58] @ {off:#x} ({desc}): expected {exp_b.hex()}, got {bytes(buf[off:off+len(exp_b)]).hex()}'
+        )
+        buf[off : off + len(new_b)] = new_b
+    return bytes(buf)
+
+
 # General overlay bugfix byte patches (backported from 3DS port)
 OVERLAY_BYTE_PATCHES = [
     # (overlay_id, ram_addr, expected_orig_bytes, new_bytes, desc)
@@ -214,12 +253,12 @@ ABILITY_DESC_UPDATES = {
 
 
 def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
-    """Replace specific strings in a single-section Gen 5 text container, preserving all other entries verbatim."""
+    """Replace or append specific strings in a single-section Gen 5 text container, preserving all other entries verbatim."""
     sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
     assert sec_cnt == 1 and sec_off == 16
+    new_cnt = max(str_cnt, max(replacements) + 1) if replacements else str_cnt
     entries: list[tuple[bytes, int, int]] = []
-    for i in range(str_cnt):
-        off, length, flags = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
+    for i in range(new_cnt):
         if i in replacements:
             text = replacements[i]
             codes = [0xFFFE if ch == '\n' else ord(ch) for ch in text] + [0xFFFF]
@@ -231,11 +270,15 @@ def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
                 key = ((key << 3) | (key >> 13)) & 0xFFFF
             blob = struct.pack(f'<{n}H', *enc)
             entries.append((blob, n, 0))
-        else:
+        elif i < str_cnt:
+            off, length, flags = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
             pos = sec_off + off
             entries.append((raw[pos : pos + length * 2], length, flags))
+        else:
+            key = (0x2983 * (i + 1)) & 0xFFFF
+            entries.append((struct.pack('<H', 0xFFFF ^ key), 1, 0))
 
-    header_table_sz = 4 + str_cnt * 8
+    header_table_sz = 4 + new_cnt * 8
     cur_off = header_table_sz
     table_buf = bytearray()
     str_buf = bytearray()
@@ -244,10 +287,183 @@ def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
         str_buf.extend(blob)
         cur_off += len(blob)
     sec_sz = header_table_sz + len(str_buf)
-    out = bytearray(struct.pack('<HHIII', sec_cnt, str_cnt, sec_sz, unk, sec_off))
+    out = bytearray(struct.pack('<HHIII', sec_cnt, new_cnt, sec_sz, unk, sec_off))
     out.extend(struct.pack('<I', sec_sz))
     out.extend(table_buf)
     out.extend(str_buf)
+    return bytes(out)
+
+
+# SELECT Quick Menu (script 10091 in a/0/5/6[1244], text entries 42..58 in a/0/0/3[479])
+SELECT_MENU_TEXT_ENTRIES = {
+    42: 'Quick Menu: What would you like to use?',
+    43: 'Portable PC',
+    44: 'Season: Auto',
+    45: 'Season: Spring',
+    46: 'Season: Summer',
+    47: 'Season: Autumn',
+    48: 'Season: Winter',
+    49: 'Auto Run: OFF',
+    50: 'Auto Run: ON',
+    51: 'Close',
+    52: 'Choose a season (applies on next area change).',
+    53: 'Auto (DS Clock)',
+    54: 'Spring',
+    55: 'Summer',
+    56: 'Autumn',
+    57: 'Winter',
+    58: 'Back',
+}
+
+
+def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
+    """Append common script 10091 (SELECT Quick Menu: Portable PC, Season, Auto Run, Close)
+    to a/0/5/6[1244] (PC System script 10090), preserving script 10090 verbatim.
+
+    Persistent EventWork variables used:
+      - 0x5014: Season Override (0=Auto/DS Clock, 1=Spring, 2=Summer, 3=Autumn, 4=Winter)
+      - 0x500F: Auto Run toggle (0=OFF, 1=ON)
+    """
+    assert len(orig_1244) == 1632, f'Unexpected a/0/5/6[1244] len {len(orig_1244)}'
+    assert orig_1244[:6] == b'\x1a\x00\x00\x00\x13\xfd', f'Unexpected 1244 header: {orig_1244[:6].hex()}'
+    assert orig_1244[0x001E:0x0026] == b'\x2e\x00\x28\x00\x24\x80\x00\x00', (
+        f'Unexpected 1244 PC entry @ 0x001E: {orig_1244[0x001E:0x0026].hex()}'
+    )
+
+    # New header adds 4 bytes (rel1) right before 0xFD13, shifting original body by +4:
+    #   0x0000: rel0 = 0x001E  (4 + 0x1E = 0x22 -> LockAll of script 10090)
+    #   0x0004: rel1 = len(orig_1244) + 4 - 8  (8 + rel1 = 1636 -> entry of script 10091)
+    #   0x0008: 13 fd
+    #   0x000A..0x0663: orig_1244[6:] verbatim
+    #   0x0664..: script 10091 bytecode
+    s10091_base = len(orig_1244) + 4
+    pc_after_lockall_abs = 0x0020 + 4  # 0x0024: SetVar 8024=0 right after 10090's LockAll
+
+    buf = bytearray()
+    labels: dict[str, int] = {'pc_after_lockall': pc_after_lockall_abs}
+    fixups: list[tuple[int, str]] = []  # (patch_pos_in_buf, target_label)
+
+    def cur_abs() -> int:
+        return s10091_base + len(buf)
+
+    def label(name: str) -> None:
+        assert name not in labels
+        labels[name] = cur_abs()
+
+    def emit(b: bytes) -> None:
+        buf.extend(b)
+
+    def set_var(var_id: int, val: int) -> None:
+        emit(struct.pack('<HHH', 0x0028, var_id, val))
+
+    def cmp_var(var_id: int, val: int) -> None:
+        emit(struct.pack('<HHH', 0x0019, var_id, val))
+
+    def msg(msg_id: int) -> None:
+        emit(struct.pack('<HHH', 0x0034, msg_id, 2))
+
+    def list_create(cursor_var: int, result_var: int) -> None:
+        emit(struct.pack('<HBBHBH', 0x00B2, 31, 1, cursor_var, 1, result_var))
+
+    def list_add(msg_id: int, ret_val: int) -> None:
+        emit(struct.pack('<HHHH', 0x00AF, msg_id, 0xFFFF, ret_val))
+
+    def jump(target: str) -> None:
+        emit(struct.pack('<H', 0x001E))
+        fixups.append((len(buf), target))
+        emit(b'\x00\x00\x00\x00')
+
+    def jump_eq(target: str) -> None:
+        emit(struct.pack('<HB', 0x001F, 0x01))
+        fixups.append((len(buf), target))
+        emit(b'\x00\x00\x00\x00')
+
+    # Entry of script 10091
+    emit(struct.pack('<H', 0x002E))  # LockAll
+    set_var(0x8026, 0)               # main menu initial cursor = 0
+
+    label('main_loop')
+    msg(42)                          # "Quick Menu — What would you like to use?"
+    set_var(0x8025, 0)               # result var
+    list_create(0x8026, 0x8025)
+    list_add(43, 0)                  # 0: Portable PC
+
+    # Dynamic Season label from EventWork 0x5014 (0=Auto, 1=Spring, 2=Summer, 3=Autumn, 4=Winter)
+    cmp_var(0x5014, 1); jump_eq('s_lbl_1')
+    cmp_var(0x5014, 2); jump_eq('s_lbl_2')
+    cmp_var(0x5014, 3); jump_eq('s_lbl_3')
+    cmp_var(0x5014, 4); jump_eq('s_lbl_4')
+    list_add(44, 1); jump('s_lbl_done')
+    label('s_lbl_1'); list_add(45, 1); jump('s_lbl_done')
+    label('s_lbl_2'); list_add(46, 1); jump('s_lbl_done')
+    label('s_lbl_3'); list_add(47, 1); jump('s_lbl_done')
+    label('s_lbl_4'); list_add(48, 1)
+    label('s_lbl_done')
+
+    # Dynamic Auto Run label from EventWork 0x500F (0=OFF, 1=ON)
+    cmp_var(0x500F, 1); jump_eq('ar_lbl_on')
+    list_add(49, 2); jump('ar_lbl_done')
+    label('ar_lbl_on'); list_add(50, 2)
+    label('ar_lbl_done')
+
+    list_add(51, 3)                  # 3: Close
+    emit(struct.pack('<H', 0x00B0))  # ListMenuShow
+    emit(struct.pack('<H', 0x003F))  # CloseMessage
+
+    cmp_var(0x8025, 0); jump_eq('pc_after_lockall')
+    cmp_var(0x8025, 1); jump_eq('season_menu')
+    cmp_var(0x8025, 2); jump_eq('toggle_autorun')
+    jump('do_close')                 # Close (3) or B-cancel (0xFFFE)
+
+    label('toggle_autorun')
+    set_var(0x8026, 2)
+    cmp_var(0x500F, 1); jump_eq('ar_turn_off')
+    set_var(0x500F, 1); jump('main_loop')
+    label('ar_turn_off')
+    set_var(0x500F, 0); jump('main_loop')
+
+    label('season_menu')
+    set_var(0x8026, 1)
+    set_var(0x8024, 0)
+    msg(52)                          # "Choose a season (applies on next area change)."
+    set_var(0x8025, 0)
+    list_create(0x8024, 0x8025)
+    list_add(53, 0)                  # Auto (DS Clock)
+    list_add(54, 1)                  # Spring
+    list_add(55, 2)                  # Summer
+    list_add(56, 3)                  # Autumn
+    list_add(57, 4)                  # Winter
+    list_add(58, 5)                  # Back
+    emit(struct.pack('<H', 0x00B0))  # ListMenuShow
+    emit(struct.pack('<H', 0x003F))  # CloseMessage
+
+    cmp_var(0x8025, 0); jump_eq('set_s0')
+    cmp_var(0x8025, 1); jump_eq('set_s1')
+    cmp_var(0x8025, 2); jump_eq('set_s2')
+    cmp_var(0x8025, 3); jump_eq('set_s3')
+    cmp_var(0x8025, 4); jump_eq('set_s4')
+    jump('main_loop')                # Back (5) or B-cancel (0xFFFE)
+
+    for sv in range(5):
+        label(f'set_s{sv}')
+        set_var(0x5014, sv)
+        jump('main_loop')
+
+    label('do_close')
+    set_var(0x8026, 0)
+    emit(struct.pack('<HHH', 0x0030, 0x002F, 0x0002))  # CloseWait, UnlockAll, End
+
+    # Resolve all relative 32-bit jump offsets
+    for patch_pos, target_lbl in fixups:
+        next_ip = s10091_base + patch_pos + 4
+        rel = labels[target_lbl] - next_ip
+        struct.pack_into('<i', buf, patch_pos, rel)
+
+    out = bytearray()
+    out.extend(struct.pack('<IIH', 0x001E, s10091_base - 8, 0xFD13))
+    out.extend(orig_1244[6:])
+    assert len(out) == s10091_base
+    out.extend(buf)
     return bytes(out)
 
 # 16-byte Thumb-1 function entry hooks inside ARM9 Autoloads (Edge EXP + Difficulty Level Caps)
@@ -919,6 +1135,15 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         segs_col[4][1][al4_nuz_off] = segs_clean[4][1][al4_nuz_off]
         print('  Stripped Nuzlocke ARM9 hooks (0x0201dd9c, 0x02020ec8) + AL[4] @ 0x022154bc')
 
+    # Patch ARM9 static entry hooks (Season Override + Overworld 0xE000 Transient Actor Save/Load Exclusion)
+    for arm9_addr, sym_name, exp_hex in ARM9_ENTRY_HOOK_SITES:
+        arm9_off = arm9_addr - base_ram
+        assert bytes(a9_col[arm9_off : arm9_off + 4]).hex() == exp_hex, (
+            f'ARM9 @ {arm9_addr:#x}: expected {exp_hex}, got {bytes(a9_col[arm9_off:arm9_off+4]).hex()}'
+        )
+        a9_col[arm9_off : arm9_off + 16] = encode_thumb_safe_jump(arm9_addr, syms[sym_name])
+        print(f'  Patched ARM9 @ {arm9_addr:#010x}: ENTRY_JUMP -> {syms[sym_name]:#010x} ({sym_name})')
+
     # Merge OST's AL[4] diff (68 in-place bytes + 0x30C appended bytes) onto Collection's AL[4] with 0-conflict check!
     al4_addr = segs_col[4][0]
     assert al4_addr == 0x021FD080 == segs_clean[4][0] == segs_ost[4][0] == segs_def[4][0]
@@ -1033,6 +1258,13 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         assert orig_ptr == exp_orig, f'AL[6] ptr @ {ptr_addr:#x}: expected {exp_orig:#x}, got {orig_ptr:#x}'
         struct.pack_into('<I', al6_buf, rel, syms[sym_name])
         print(f'  Patched AL[6] ptr @ {ptr_addr:#010x}: {orig_ptr:#010x} -> {syms[sym_name]:#010x} ({sym_name})')
+    for patch_addr, exp_b, new_b, desc in AL6_BYTE_PATCHES:
+        rel = patch_addr - COL_AL6_ADDR
+        assert bytes(al6_buf[rel : rel + len(exp_b)]) == exp_b, (
+            f'AL[6] @ {patch_addr:#x} ({desc}): expected {exp_b.hex()}, got {bytes(al6_buf[rel:rel+len(exp_b)]).hex()}'
+        )
+        al6_buf[rel : rel + len(new_b)] = new_b
+        print(f'  Patched AL[6] @ {patch_addr:#010x}: {desc}')
 
     # Build Autoload[7]: [PAYLOAD_ADDR..OW_NEW_AL7_BASE] payload.bin + [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] OW AL7 + .bss = OW_BSS
     al7_payload_slot = OW_NEW_AL7_BASE - PAYLOAD_ADDR
@@ -1455,6 +1687,25 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         print(f'  Merged a/1/6/9[{idx}]: {len(remapped)} B ({cnt} CW->BB2 ID remaps applied)')
     rom_bb.files[fid_169_bb] = n169_bb.save()
     print(f'  Total Battle AI script ID remaps: {total_remaps}')
+
+    # 5. SELECT Quick Menu: append script 10091 to a/0/5/6[1244] & menu text 42..58 to a/0/0/3[479]
+    fid_003_bb = rom_bb.filenames.idOf('a/0/0/3')
+    n003_bb = ndspy.narc.NARC(rom_bb.files[fid_003_bb])
+    n003_bb.files[479] = patch_gen5_text_table(bytes(n003_bb.files[479]), SELECT_MENU_TEXT_ENTRIES)
+    rom_bb.files[fid_003_bb] = n003_bb.save()
+
+    fid_056_bb = rom_bb.filenames.idOf('a/0/5/6')
+    n056_bb = ndspy.narc.NARC(rom_bb.files[fid_056_bb])
+    n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
+    rom_bb.files[fid_056_bb] = n056_bb.save()
+    print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
+
+    # 6. Native DexNav UI (a/2/9/6[58]): allow searching any listed area species without catching/seeing first
+    fid_296_bb = rom_bb.filenames.idOf('a/2/9/6')
+    n296_bb = ndspy.narc.NARC(rom_bb.files[fid_296_bb])
+    n296_bb.files[58] = patch_dexnav_ui_search_uncaught(bytes(n296_bb.files[58]))
+    rom_bb.files[fid_296_bb] = n296_bb.save()
+    print('  Patched DexNav UI (a/2/9/6[58]): enabled searching uncaught/unseen area species')
 
 
 def crc16_modbus(data: bytes) -> int:

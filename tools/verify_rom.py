@@ -10,9 +10,11 @@ from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    ENTRY_HOOK_SITES, AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES, AL6_OPTION_PTR_PATCHES,
+    ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
+    AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
+    SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, patch_dexnav_ui_search_uncaught,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
@@ -113,6 +115,13 @@ def main():
         expected_static = a9_col[soff : soff + s_len] if with_nuzlocke else a9_bb[soff : soff + s_len]
         assert a9_enh[soff : soff + s_len] == expected_static, f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
 
+    # Verify ARM9 static entry hooks (Season Override + Overworld 0xE000 Transient Actor Save/Load Exclusion)
+    for arm9_addr, sym_name, _ in ARM9_ENTRY_HOOK_SITES:
+        arm9_off = arm9_addr - 0x02004000
+        assert a9_enh[arm9_off : arm9_off + 16] == encode_thumb_safe_jump(arm9_addr, syms[sym_name]), (
+            f'ARM9 @ {arm9_addr:#x} {sym_name} mismatch!'
+        )
+
     with open('build/payload.bin', 'rb') as f:
         payload_bin = f.read()
     expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs(with_nuzlocke=with_nuzlocke)
@@ -181,6 +190,9 @@ def main():
                 expected_al6[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
             for p_addr, _, p_sym in AL6_OPTION_PTR_PATCHES:
                 struct.pack_into('<I', expected_al6, p_addr - COL_AL6_ADDR, syms[p_sym])
+            for b_addr, _, b_new, _ in AL6_BYTE_PATCHES:
+                b_rel = b_addr - COL_AL6_ADDR
+                expected_al6[b_rel : b_rel + len(b_new)] = b_new
             if not with_nuzlocke:
                 c_lo, c_hi = NUZ_AL6_DEAD_CODE_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_CODE_HI - COL_AL6_ADDR
                 r_lo, r_hi = NUZ_AL6_DEAD_RODATA_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
@@ -210,10 +222,10 @@ def main():
         al9_addr, al9_data, _, al9_bss = segs_enh_list[9]
         assert al9_addr == DEF_MOVES_BASE_AL9 and len(al9_data) == DEF_MOVES_TOTAL_SIZE and al9_bss == 0
         assert bytes(al9_data) == bytes(expected_def_moves)
-        expected_arena = 0x0223C800
+        expected_arena = 0x0223D800
         expected_h1 = NDS_HEAP1_NUZ_SIZE
     else:
-        expected_arena = 0x0223B900
+        expected_arena = 0x0223C900
         expected_h1 = NDS_HEAP1_BASE_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
@@ -387,13 +399,42 @@ def main():
     assert set(f_enh.keys()) == set(f_col.keys()) == set(f_bb.keys()) == set(f_def.keys())
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
-        'a/0/0/2', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-        'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/6/9', 'a/2/4/7',
-        'a/2/8/2', 'a/2/8/3', 'swan_sound_data.sdat',
+        'a/0/0/2', 'a/0/0/3', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
+        'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/6/9', 'a/2/4/7',
+        'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/0/3', 'a/0/1/9', 'a/0/5/6', 'a/1/2/7', 'a/1/7/6', 'a/2/7/3', 'a/2/9/6'})
+        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/1/2/7', 'a/1/7/6', 'a/2/7/3'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
+
+    # Verify DexNav UI uncaught search patch (a/2/9/6[58]) in all builds
+    n296_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/2/9/6']])
+    n296_col = ndspy.narc.NARC(r_col.files[f_col['a/2/9/6']])
+    expected_296_58 = patch_dexnav_ui_search_uncaught(bytes(n296_col.files[58]))
+    assert bytes(n296_enh.files[58]) == expected_296_58, 'a/2/9/6[58] DexNav uncaught search patch mismatch!'
+    if not with_redux:
+        for idx in range(len(n296_enh.files)):
+            if idx != 58:
+                assert bytes(n296_enh.files[idx]) == bytes(n296_col.files[idx]), f'Unintended a/2/9/6[{idx}] change!'
+
+    # Verify SELECT Quick Menu text (a/0/0/3[479]) & script (a/0/5/6[1244]) in all builds
+    n003_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/3']])
+    n003_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
+    expected_479 = patch_gen5_text_table(bytes(n003_col.files[479]), SELECT_MENU_TEXT_ENTRIES)
+    assert bytes(n003_enh.files[479]) == expected_479, 'a/0/0/3[479] SELECT Quick Menu text mismatch!'
+    if not with_redux:
+        for idx in range(len(n003_enh.files)):
+            if idx != 479:
+                assert bytes(n003_enh.files[idx]) == bytes(n003_col.files[idx]), f'Unintended a/0/0/3[{idx}] change!'
+
+    n056_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/5/6']])
+    n056_col = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
+    expected_1244 = build_select_quick_menu_script(bytes(n056_col.files[1244]))
+    assert bytes(n056_enh.files[1244]) == expected_1244, 'a/0/5/6[1244] SELECT Quick Menu script 10091 mismatch!'
+    if not with_redux:
+        for idx in range(len(n056_enh.files)):
+            if idx != 1244:
+                assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
     n002_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/2']])
@@ -501,6 +542,7 @@ def main():
             n016_exp.files[pidx] = patch_tm_compat(bytes(n016_exp.files[pidx]), te['add_tms'], tm_bit_map_rx, lut_rx)
 
         n003_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
+        n003_exp.files[479] = patch_gen5_text_table(bytes(n003_exp.files[479]), SELECT_MENU_TEXT_ENTRIES)
         by_bank_rx: dict[int, dict[int, str]] = {}
         for h in load_redux_json('dialogue_hints.json', {'hints': []}).get('hints', []):
             by_bank_rx.setdefault(int(h['bank_id']), {})[int(h['line_id'])] = h['text']
@@ -508,6 +550,7 @@ def main():
             n003_exp.files[bid] = patch_gen5_dialogue_table(bytes(n003_exp.files[bid]), repl)
 
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
+        n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
         if items_rx_cfg.get('items'):
             patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
@@ -564,7 +607,8 @@ def main():
                         rec = bytes(n_rx.files[idx])
                         sec_cnt, str_cnt, _, _, sec_off = struct.unpack_from('<HHIII', rec, 0)
                         s_old = struct.unpack_from('<HH', n_ref.files[idx], 0)
-                        assert (sec_cnt, str_cnt) == s_old, f'Redux a/0/0/3[{idx}] text header mismatch'
+                        exp_hdr = (1, max(s_old[1], max(SELECT_MENU_TEXT_ENTRIES) + 1)) if idx == 479 else s_old
+                        assert (sec_cnt, str_cnt) == exp_hdr, f'Redux a/0/0/3[{idx}] text header mismatch'
                         assert sec_cnt == 1 and sec_off == 16 and sec_off + 4 <= len(rec), f'Redux a/0/0/3[{idx}] bad section offset {sec_off:#x}'
                         sec_size = struct.unpack_from('<I', rec, sec_off)[0]
                         assert sec_off + sec_size <= len(rec), f'Redux a/0/0/3[{idx}] section overflow'
@@ -638,7 +682,8 @@ def main():
                 assert tml == bytes(exp_tml), 'Redux a/0/2/5[1535] TML1 compiled bitfield does not match declared ext_tm_additions!'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
-                    assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
+                    if idx != 1244:
+                        assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
                     assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Redux a/0/5/6[{idx}] overworld/reward script mismatch!'
                 # Independent hardcoded byte check for Infinite Repel removal in Xtransceiver script a/0/5/6[1286]
                 sc_repel = bytes(n_rx.files[1286])
@@ -671,8 +716,11 @@ def main():
                 for hidx in range(58):
                     assert bytes(n_rx.files[hidx]) == bytes(n296_exp.files[hidx]), f'Redux Pokédex Habitat a/2/9/6[{hidx}] out of sync with a/1/2/7!'
                     assert hab_cnts[hidx] <= 30, f'Redux Pokédex Habitat a/2/9/6[{hidx}] exceeds 30 species ({hab_cnts[hidx]})'
-                for extra_i in range(58, len(n_rx.files)):
-                    assert bytes(n_rx.files[extra_i]) == bytes(n_ref.files[extra_i]), f'Redux a/2/9/6[{extra_i}] (DXNV/VFLP/PLST) modified!'
+                assert bytes(n_rx.files[58]) == patch_dexnav_ui_search_uncaught(bytes(n_ref.files[58])), (
+                    'Redux a/2/9/6[58] (DXNV) uncaught search patch mismatch!'
+                )
+                for extra_i in range(59, len(n_rx.files)):
+                    assert bytes(n_rx.files[extra_i]) == bytes(n_ref.files[extra_i]), f'Redux a/2/9/6[{extra_i}] (VFLP/PLST) modified!'
             elif fn == 'a/1/7/6':
                 n176_exp, _ = rebuild_pokedex_area_narc(n127_rx, n012_enh, n085_enh, n_ref)
                 for fid_a in range(len(n_rx.files)):

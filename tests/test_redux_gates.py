@@ -871,6 +871,119 @@ class TestReduxGates(unittest.TestCase):
         op2_ai, ab2_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0250)
         self.assertEqual((op1_ai, ab1_ai, op2_ai, ab2_ai), (22, 157, 22, 157))
 
+    def test_29_select_quick_menu_and_season_override(self):
+        """Verify SELECT Quick Menu (script 10091 in a/0/5/6[1244], text 42..58 in a/0/0/3[479])
+        and persistent Season override hook (ARM9 @ 0x02034F6C -> Hook_Season_GetRTC)."""
+        from tools.build_patch import SELECT_MENU_TEXT_ENTRIES, load_payload_symbols
+        from tools.redux_lib import decode_gen5_text
+
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        syms = load_payload_symbols()
+
+        # 1. ARM9 @ 0x02034F6C -> Hook_Season_GetRTC (uncompressed ARM9 in Enhanced builds)
+        raw_a9 = bytes(rx_rom.arm9)
+        season_off = 0x02034F6C - rx_rom.arm9RamAddress
+        stub = raw_a9[season_off : season_off + 16]
+        dst = struct.unpack_from('<I', stub, 12)[0]
+        self.assertEqual(dst, syms['Hook_Season_GetRTC'] | 1)
+
+        # 2. Text bank a/0/0/3[479] decodes cleanly with all 17 SELECT Quick Menu strings (pure ASCII)
+        n003 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/3'))
+        lines = decode_gen5_text(bytes(n003.files[479]))
+        self.assertEqual(len(lines), 59)
+        self.assertIn('booted up the PC', lines[0])
+        for idx, expected_txt in SELECT_MENU_TEXT_ENTRIES.items():
+            self.assertEqual(lines[idx], expected_txt)
+            self.assertTrue(all(0x20 <= ord(ch) <= 0x7E for ch in expected_txt), f'Non-ASCII char in line {idx}')
+
+        # 3. Script a/0/5/6[1244] contains 10090 (PC) & 10091 (SELECT Quick Menu)
+        n056 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/5/6'))
+        sc = bytes(n056.files[1244])
+        rel0, rel1, sentinel = struct.unpack_from('<IIH', sc, 0)
+        self.assertEqual(sentinel, 0xFD13)
+        self.assertEqual(4 + rel0, 0x0022)
+        self.assertEqual(sc[0x0022:0x0024], b'\x2e\x00')  # LockAll of script 10090
+        s10091_off = 8 + rel1
+        self.assertEqual(s10091_off, 1636)
+        self.assertEqual(sc[s10091_off : s10091_off + 2], b'\x2e\x00')  # LockAll of script 10091
+        tail = sc[s10091_off:]
+        # All 5 Season override setters (SetVar 0x5014, 0..4) + Auto Run toggles (SetVar 0x500F, 0/1)
+        for sv in range(5):
+            self.assertIn(struct.pack('<HHH', 0x0028, 0x5014, sv), tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x500F, 0), tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x500F, 1), tail)
+        # Verify JumpIf EQ to PC entry (0x0024) right after LockAll
+        pc_jump_found = False
+        for i in range(len(tail) - 7):
+            if tail[i : i + 3] == b'\x1f\x00\x01':
+                rel = struct.unpack_from('<i', tail, i + 3)[0]
+                if (s10091_off + i + 7 + rel) == 0x0024:
+                    pc_jump_found = True
+                    break
+        self.assertTrue(pc_jump_found, 'Script 10091 missing jump to PC System entry (0x0024)')
+
+    def test_30_3ds_backport_parity(self):
+        """Verify 3DS-backported Battle Info upgrades, DexNav uncaught search, and OW 0xE000 actor save exclusion."""
+        from tools.build_patch import (
+            AL6_BYTE_PATCHES, COL_AL6_ADDR, DEXNAV_UI_BYTE_PATCHES,
+            decode_thumb_bl, extract_autoloads, load_payload_symbols,
+        )
+
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        syms = load_payload_symbols()
+        raw_a9 = bytes(rx_rom.arm9)
+
+        # 1. Battle Info defaults to ON on fresh/uninitialized saves (AL[6] @ 0x02232092 -> 0x1000)
+        _, _, segs = extract_autoloads(raw_a9)
+        al6_addr, al6_data, _, _ = segs[6]
+        self.assertEqual(al6_addr, COL_AL6_ADDR)
+        for patch_addr, _, new_b, _ in AL6_BYTE_PATCHES:
+            rel = patch_addr - al6_addr
+            self.assertEqual(bytes(al6_data[rel : rel + len(new_b)]), new_b)
+
+        # 2. Target-Select effectiveness pills hooks in OV 167 & OV 168
+        ov167 = rx_rom.loadArm9Overlays([167])[167]
+        ov168 = rx_rom.loadArm9Overlays([168])[168]
+        for ov, addr, sym in (
+            (ov167, 0x021CEF72, 'Hook_BattleInfo_StartTargetSelect'),
+            (ov168, 0x021EAE44, 'Hook_BattleInfo_DrawTargetPanels'),
+            (ov168, 0x021EDD70, 'Hook_BattleInfo_PrintTargetName'),
+        ):
+            rel = addr - ov.ramAddress
+            self.assertEqual(decode_thumb_bl(addr, bytes(ov.data[rel : rel + 4])), syms[sym])
+
+        # 3. Always-On Battle Type Icons + VRAM palette rows 13..15 (0x1A0) inside compiled payload
+        al7_addr, al7_data, _, _ = segs[7]
+        gauge_off = syms['c_hook_battle_info_gauge_update'] - al7_addr
+        gauge_code = bytes(al7_data[gauge_off : gauge_off + 0x460])
+        # Old move/target-select-only state pointer 0x021CEED9 must NOT be checked
+        self.assertNotIn(struct.pack('<I', 0x021CEED9), gauge_code)
+        # VRAM palette offset 0x1A0 (rows 13..15) is passed instead of colliding 0x140 (rows 10..12):
+        # Clang encodes 0x1A0 as (0x100 + 0xA0) via `adds r3, #0xA0` (0x33A0) or literal 0x1A0
+        has_1a0 = (
+            struct.pack('<I', 0x1A0) in gauge_code
+            or b'\xa0\x33' in gauge_code
+            or any(gauge_code[i : i + 2] in (b'\xd0\x20', b'\xd0\x21', b'\xd0\x22', b'\xd0\x23')
+                   for i in range(0, len(gauge_code), 2))
+        )
+        self.assertTrue(has_1a0, 'c_hook_battle_info_gauge_update missing 0x1A0 VRAM palette offset')
+        self.assertNotIn(b'\x40\x33', gauge_code[:0x100])  # old 0x100 + 0x40 = 0x140 gone
+
+        # 4. DexNav uncaught/unseen search enabled in a/2/9/6[58] (and preserved across Redux habitat rebuild)
+        n296 = ndspy.narc.NARC(rx_rom.getFileByName('a/2/9/6'))
+        d58 = bytes(n296.files[58])
+        for off, _, new_b, _ in DEXNAV_UI_BYTE_PATCHES:
+            self.assertEqual(d58[off : off + len(new_b)], new_b)
+
+        # 5. Overworld 0xE000 transient actor save/load exclusion hooks in ARM9
+        for addr, sym in (
+            (0x0200FB70, 'Hook_ActorSave_Save'),
+            (0x0200FBB8, 'Hook_ActorSave_Load'),
+        ):
+            off = addr - rx_rom.arm9RamAddress
+            stub = raw_a9[off : off + 16]
+            self.assertEqual(struct.unpack_from('<I', stub, 12)[0], syms[sym] | 1)
+
 
 if __name__ == '__main__':
     unittest.main()
