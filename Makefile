@@ -49,7 +49,7 @@ help:
 	@echo "  make nuzlocke-xdelta  Build & round-trip verify Layer 2b optional Nuzlocke .xdelta (on top of Layer 1 Base)"
 	@echo "  make validate-redux   Run 12-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2a Optional Redux ROM (build/bb2_enhanced_redux.nds)"
-	@echo "  make verify-redux     Verify all 13 Redux NARCs (incl. byte-exact Pokédex Habitat a/2/9/6 & Area a/1/7/6 sync)"
+	@echo "  make verify-redux     Verify all 15 Redux NARCs (incl. byte-exact TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"

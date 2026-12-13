@@ -8,11 +8,11 @@
 | Mart ID | Location / Clerk | Mode | Inventory / Additions |
 |---:|---|---|---|
 | 0 | **Standard PokéMart (0 Badges — Aspertia / Floccesy)** | Expanded (`add_items`) | + TM83, TM17, Oran Berry, Pecha Berry |
-| 1 | **Standard PokéMart (1 Badge — Virbank / Castelia)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM76, TM99, Sitrus Berry, Heart Scale |
+| 1 | **Standard PokéMart (1 Badge — Virbank / Castelia)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM76, TM99, Sitrus Berry, Heart Scale, Ability Capsule |
 | 2 | **Standard PokéMart (3 Badges — Nimbasa / Driftveil)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM47, TM78, TM40, TM115, TM100, TM111, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
 | 3 | **Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM115, TM61, TM89, TM72, TM80, TM42, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
 | 4 | **Standard PokéMart (7 Badges — Opelucid / Humilau)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM110, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
-| 5 | **Standard PokéMart (8 Badges — Victory Road / Pokémon League)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM26, TM13, TM24, TM35, TM36, TM30, TM29, TM53, TM91, TM122, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
+| 5 | **Standard PokéMart (8 Badges — Victory Road / Pokémon League)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM26, TM13, TM24, TM35, TM36, TM30, TM29, TM53, TM91, TM122, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Thunderstone, Fire Stone, Water Stone, Leaf Stone, Moon Stone, Sun Stone, Shiny Stone, Dusk Stone, Dawn Stone, Ice Stone, Razor Claw, Linking Cord, Metal Coat |
 | 6 | **Early Town Specialty Clerk (Aspertia / Floccesy)** | Curated Stock | Quick Ball, Nest Ball, Repeat Ball, Berry Juice, Oran Berry, Pecha Berry, Cheri Berry, Chesto Berry, Chople Berry, Soothe Bell |
 | 9 | **Virbank / Castelia Specialty Clerk** | Curated Stock | Heal Ball, Net Ball, Nest Ball, Sitrus Berry, Lum Berry, Kebia Berry, Tanga Berry, Occa Berry, Black Sludge, SilverPowder |
 | 28 | **Nimbasa City Specialty Clerk** | Curated Stock | Heal Ball, Net Ball, Wacan Berry, Shuca Berry, Air Balloon, Light Clay, Terrain Extender, Electric Seed, Wide Lens |
@@ -30,7 +30,31 @@
 | 17 | **Shopping Mall Nine Power TM Clerk** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM117, TM110 |
 | 24 | **Shopping Mall Nine Modern Gen 8/9 TM Clerk** | Expanded (`add_items`) | + TM107, TM111, TM115, TM117, TM110, TM99, TM100 |
 
-## 2. Overworld, Hidden & Johto Item Upgrades (131)
+## 2. Recovery, Ability & Evolution Item Availability (Scarce Early Rewards → Unlimited Split 8+ Mart)
+
+| Item | Earliest Earned Ground/Hidden Reward | Unlimited Mart Stock | Mart Price |
+|---|---|---|---|
+| **Heart Scale** | Split 6 — Undella Town (Free) | Mart 1 (Split 1) | ₽100 |
+| **Ability Capsule** | Split 1 — Virbank Complex (Free) | Mart 1 (Split 1) | ₽10,000 |
+| **Metal Coat** | Split 1 — Virbank Complex (Free) | Mart 5 (Split 8) | ₽100 |
+| **Fire Stone** | Split 2 — Castelia Sewers (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Sun Stone** | Split 3 — Route 16 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Thunderstone** | Split 3 — Nimbasa City (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Leaf Stone** | Split 3 — Route 16 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Water Stone** | Split 4 — Driftveil City (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Moon Stone** | Split 4 — Route 5 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Linking Cord** | Split 5 — Mistralton City (Free) | Mart 5 (Split 8) | ₽3,000 |
+| **Shiny Stone** | Split 5 — Route 6 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Dusk Stone** | Split 5 — Route 7 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Razor Claw** | Split 6 — Route 13 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Dawn Stone** | Split 6 — Route 14 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Ice Stone** | Split 6 — Undella Town (Free) | Mart 5 (Split 8) | ₽3,000 |
+| **Red Shard** | — | Mart 2 (Split 3) | ₽200 |
+| **Blue Shard** | — | Mart 2 (Split 3) | ₽200 |
+| **Yellow Shard** | — | Mart 2 (Split 3) | ₽200 |
+| **Green Shard** | — | Mart 2 (Split 3) | ₽200 |
+
+## 3. Overworld, Hidden & Johto Item Upgrades (131)
 
 | Kind | Location / Script | Replaced Item | New Redux Reward |
 |---|---|---|---|
@@ -46,7 +70,7 @@
 | `overworld_ball` | Castelia City | ~~Repel~~ | **Occa Berry** ×2 |
 | `overworld_ball` | Castelia Sewers | ~~X Special~~ | **Safety Goggles** |
 | `overworld_ball` | Castelia Sewers | ~~X Sp. Def~~ | **Lum Berry** ×2 |
-| `overworld_ball` | Castelia Sewers | ~~Pearl~~ | **Eject Button** |
+| `overworld_ball` | Castelia Sewers | ~~Pearl~~ | **Fire Stone** |
 | `overworld_ball` | Route 4 | ~~Stardust~~ | **Terrain Extender** |
 | `overworld_ball` | Desert Resort | ~~Stardust~~ | **Smooth Rock** |
 | `overworld_ball` | Desert Resort | ~~Nugget~~ | **Focus Sash** |
@@ -91,20 +115,20 @@
 | `hidden_item` | Virbank City | ~~Antidote~~ | **Pecha Berry** ×3 |
 | `hidden_item` | Virbank Complex | ~~Pearl~~ | **Metal Coat** |
 | `hidden_item` | Virbank Complex | ~~TinyMushroom~~ | **Ability Capsule** |
-| `hidden_item` | Route 16 | ~~TinyMushroom~~ | **Big Root** |
-| `hidden_item` | Route 6 | ~~Big Mushroom~~ | **Red Card** |
-| `hidden_item` | Route 7 | ~~TinyMushroom~~ | **Colbur Berry** ×2 |
+| `hidden_item` | Route 16 | ~~TinyMushroom~~ | **Sun Stone** |
+| `hidden_item` | Route 6 | ~~Big Mushroom~~ | **Shiny Stone** |
+| `hidden_item` | Route 7 | ~~TinyMushroom~~ | **Dusk Stone** ×2 |
 | `hidden_item` | Undella Town | ~~Pearl~~ | **Heart Scale** ×2 |
 | `hidden_item` | Abundant Shrine | ~~Big Mushroom~~ | **Grassy Seed** |
 | `hidden_item` | Abundant Shrine | ~~TinyMushroom~~ | **Ability Patch** |
 | `hidden_item` | Village Bridge | ~~Big Mushroom~~ | **Bottle Cap** |
-| `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Ability Capsule** |
-| `hidden_item` | Driftveil City | ~~Pass Orb~~ | **White Herb** |
-| `hidden_item` | Mistralton City | ~~Pass Orb~~ | **Mental Herb** |
+| `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Thunderstone** |
+| `hidden_item` | Driftveil City | ~~Pass Orb~~ | **Water Stone** |
+| `hidden_item` | Mistralton City | ~~Pass Orb~~ | **Linking Cord** |
 | `hidden_item` | Icirrus City | ~~Pass Orb~~ | **Sitrus Berry** ×2 |
 | `hidden_item` | Opelucid City | ~~Pass Orb~~ | **Ability Patch** |
 | `hidden_item` | Lacunosa Town | ~~Pass Orb~~ | **Shed Shell** |
-| `hidden_item` | Undella Town | ~~Pass Orb~~ | **Wacan Berry** ×2 |
+| `hidden_item` | Undella Town | ~~Pass Orb~~ | **Ice Stone** ×2 |
 | `hidden_item` | Black City | ~~Pass Orb~~ | **Red Card** |
 | `hidden_item` | White Forest | ~~Pass Orb~~ | **Ability Capsule** |
 | `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Yache Berry** ×2 |
@@ -117,18 +141,18 @@
 | `hidden_item` | Undella Town | ~~Pass Orb~~ | **Assault Vest** |
 | `hidden_item` | Black City | ~~Pass Orb~~ | **Leftovers** |
 | `hidden_item` | White Forest | ~~Pass Orb~~ | **Choice Scarf** |
-| `hidden_item` | Route 5 | ~~Pass Orb~~ | **Ability Patch** |
+| `hidden_item` | Route 5 | ~~Pass Orb~~ | **Moon Stone** |
 | `hidden_item` | Route 6 | ~~Pass Orb~~ | **Eviolite** |
 | `hidden_item` | Route 7 | ~~Pass Orb~~ | **Heavy-Duty Boots** |
 | `hidden_item` | Route 8 | ~~Pass Orb~~ | **Life Orb** |
 | `hidden_item` | Route 9 | ~~Pass Orb~~ | **Gold Bottle Cap** |
 | `hidden_item` | Route 11 | ~~Pass Orb~~ | **Rocky Helmet** |
 | `hidden_item` | Route 12 | ~~Pass Orb~~ | **Bottle Cap** |
-| `hidden_item` | Route 13 | ~~Pass Orb~~ | **Ability Capsule** |
-| `hidden_item` | Route 14 | ~~Pass Orb~~ | **Lum Berry** ×2 |
+| `hidden_item` | Route 13 | ~~Pass Orb~~ | **Razor Claw** |
+| `hidden_item` | Route 14 | ~~Pass Orb~~ | **Dawn Stone** ×2 |
 | `hidden_item` | Route 15 | ~~Pass Orb~~ | **Power Herb** |
 | `hidden_item` | Route 15 | ~~Pass Orb~~ | **Safety Goggles** |
-| `hidden_item` | Route 16 | ~~Pass Orb~~ | **Booster Energy** |
+| `hidden_item` | Route 16 | ~~Pass Orb~~ | **Leaf Stone** |
 | `script_gift_28` | Route 10 | ~~Max Potion~~ | **Heavy-Duty Boots** |
 | `script_gift_28` | Olivine City | ~~Full Heal~~ | **Choice Scarf** |
 | `script_gift_28` | Olivine City | ~~Pearl~~ | **Choice Band** |

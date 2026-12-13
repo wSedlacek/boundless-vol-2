@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 100% ROM-Wide Curated Wild Encounters (ALL 219/219 encounter tables in a/1/2/7!). Covers every Unova route, multi-room dungeon, Legendary Shrine, city water, Johto route, and Mt. Silver peak; strictly enforces Law 8 split BST ceilings and <=15 distinct species/location.",
+  "description": "Boundless Black 2 Redux — 100% ROM-Wide Curated Wild Encounters (ALL 219/219 encounter tables in a/1/2/7!). Covers every Unova route, multi-room dungeon, Legendary Shrine, city water, Johto route, and Mt. Silver peak; strictly enforces Law 8 split BST ceilings and <=15 distinct species/location.",
   "locations": [
     {
       "enc_id": 0,
@@ -9,12 +9,12 @@
       "methods": {
         "surf": [
           {
-            "species": "Basculegion",
+            "species": "Lapras",
             "min": 74,
             "max": 76
           },
           {
-            "species": "Lapras",
+            "species": "Basculegion",
             "min": 74,
             "max": 76
           },
@@ -36,7 +36,7 @@
         ],
         "rippling_surf": [
           {
-            "species": "Tatsugiri",
+            "species": "Basculegion",
             "min": 76,
             "max": 80
           },
@@ -46,17 +46,17 @@
             "max": 80
           },
           {
+            "species": "Tatsugiri",
+            "min": 76,
+            "max": 80
+          },
+          {
             "species": "Palafin",
             "min": 76,
             "max": 80
           },
           {
-            "species": "Basculegion",
-            "min": 76,
-            "max": 80
-          },
-          {
-            "species": "Basculegion",
+            "species": "Palafin",
             "min": 76,
             "max": 80
           }
@@ -90,12 +90,12 @@
         ],
         "rippling_rod": [
           {
-            "species": "Wailord",
+            "species": "Dondozo",
             "min": 76,
             "max": 80
           },
           {
-            "species": "Dondozo",
+            "species": "Gyarados",
             "min": 76,
             "max": 80
           },
@@ -105,12 +105,12 @@
             "max": 80
           },
           {
-            "species": "Gyarados",
+            "species": "Wailord",
             "min": 76,
             "max": 80
           },
           {
-            "species": "Gyarados",
+            "species": "Wailord",
             "min": 76,
             "max": 80
           }
@@ -442,37 +442,32 @@
         ],
         "surf": [
           {
-            "species": "Stunfisk",
-            "min": 68,
-            "max": 71
-          },
-          {
             "species": "Seismitoad",
             "min": 68,
             "max": 71
           },
           {
+            "species": "Stunfisk",
+            "min": 68,
+            "max": 71
+          },
+          {
             "species": "Azumarill",
             "min": 68,
             "max": 71
           },
           {
-            "species": "Stunfisk",
+            "species": "Azumarill",
             "min": 68,
             "max": 71
           },
           {
-            "species": "Stunfisk",
+            "species": "Azumarill",
             "min": 68,
             "max": 71
           }
         ],
         "rippling_surf": [
-          {
-            "species": "Azumarill",
-            "min": 70,
-            "max": 75
-          },
           {
             "species": "Basculgion",
             "min": 70,
@@ -489,14 +484,20 @@
             "max": 75
           },
           {
-            "species": "Stunfisk",
+            "species": "Azumarill",
+            "min": 70,
+            "max": 75
+          },
+          {
+            "species": "Azumarill",
             "min": 70,
             "max": 75
           }
         ],
         "super_rod": [
           {
-            "species": "Whiscash",
+            "species": "Samurott",
+            "form": 1,
             "min": 68,
             "max": 71
           },
@@ -506,8 +507,7 @@
             "max": 71
           },
           {
-            "species": "Samurott",
-            "form": 1,
+            "species": "Whiscash",
             "min": 68,
             "max": 71
           },
@@ -745,39 +745,44 @@
         ],
         "super_rod": [
           {
+            "species": "Clawitzer",
+            "min": 40,
+            "max": 55
+          },
+          {
+            "species": "Dragalge",
+            "min": 40,
+            "max": 55
+          },
+          {
             "species": "Basculin",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Carvanha",
+            "species": "Sharpedo",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Clauncher",
-            "min": 40,
-            "max": 55
-          },
-          {
-            "species": "Skrelp",
-            "min": 40,
-            "max": 55
-          },
-          {
-            "species": "Skrelp",
+            "species": "Sharpedo",
             "min": 40,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Skrelp",
+            "species": "Milotic",
             "min": 42,
             "max": 59
           },
           {
-            "species": "Milotic",
+            "species": "Dragalge",
+            "min": 42,
+            "max": 59
+          },
+          {
+            "species": "Basculin",
             "min": 42,
             "max": 59
           },
@@ -787,12 +792,7 @@
             "max": 59
           },
           {
-            "species": "Basculin",
-            "min": 42,
-            "max": 59
-          },
-          {
-            "species": "Basculin",
+            "species": "Barraskewda",
             "min": 42,
             "max": 59
           }
@@ -862,7 +862,12 @@
         ],
         "super_rod": [
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
+            "min": 40,
+            "max": 55
+          },
+          {
+            "species": "Basculin",
             "min": 40,
             "max": 55
           },
@@ -872,29 +877,24 @@
             "max": 55
           },
           {
-            "species": "Carvanha",
+            "species": "Sharpedo",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Basculin",
-            "min": 40,
-            "max": 55
-          },
-          {
-            "species": "Basculin",
+            "species": "Sharpedo",
             "min": 40,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Skrelp",
+            "species": "Kingdra",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Carvanha",
+            "species": "Dragalge",
             "min": 40,
             "max": 55
           },
@@ -904,12 +904,12 @@
             "max": 55
           },
           {
-            "species": "Horsea",
+            "species": "Sharpedo",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Horsea",
+            "species": "Sharpedo",
             "min": 40,
             "max": 55
           }
@@ -978,17 +978,17 @@
         ],
         "super_rod": [
           {
-            "species": "Kingler",
-            "min": 50,
-            "max": 60
-          },
-          {
             "species": "Clawitzer",
             "min": 50,
             "max": 60
           },
           {
             "species": "Dragalge",
+            "min": 50,
+            "max": 60
+          },
+          {
+            "species": "Kingler",
             "min": 50,
             "max": 60
           },
@@ -1005,11 +1005,6 @@
         ],
         "rippling_rod": [
           {
-            "species": "Sharpedo",
-            "min": 52,
-            "max": 64
-          },
-          {
             "species": "Dhelmise",
             "min": 52,
             "max": 64
@@ -1025,7 +1020,12 @@
             "max": 64
           },
           {
-            "species": "Kingler",
+            "species": "Sharpedo",
+            "min": 52,
+            "max": 64
+          },
+          {
+            "species": "Sharpedo",
             "min": 52,
             "max": 64
           }
@@ -1080,7 +1080,7 @@
             "max": 76
           },
           {
-            "species": "Alakazam",
+            "species": "Litten",
             "min": 73,
             "max": 76
           },
@@ -1090,7 +1090,7 @@
             "max": 76
           },
           {
-            "species": "Alakazam",
+            "species": "Litten",
             "min": 73,
             "max": 76
           },
@@ -1344,7 +1344,7 @@
             "max": 71
           },
           {
-            "species": "Lilligant",
+            "species": "Rowlet",
             "min": 68,
             "max": 71
           },
@@ -1354,7 +1354,7 @@
             "max": 71
           },
           {
-            "species": "Lilligant",
+            "species": "Rowlet",
             "min": 68,
             "max": 71
           },
@@ -1396,7 +1396,7 @@
             "max": 73
           },
           {
-            "species": "Zoroark",
+            "species": "Golbat",
             "min": 70,
             "max": 73
           },
@@ -1458,7 +1458,7 @@
             "max": 71
           },
           {
-            "species": "Zoroark",
+            "species": "Audino",
             "min": 68,
             "max": 71
           },
@@ -1589,7 +1589,7 @@
             "max": 73
           },
           {
-            "species": "Lurantis",
+            "species": "Seaking",
             "min": 70,
             "max": 73
           },
@@ -1651,7 +1651,7 @@
             "max": 71
           },
           {
-            "species": "Lurantis",
+            "species": "Seaking",
             "min": 68,
             "max": 71
           },
@@ -1688,11 +1688,6 @@
             "max": 71
           },
           {
-            "species": "Azumarill",
-            "min": 68,
-            "max": 71
-          },
-          {
             "species": "Basculin",
             "form": 1,
             "min": 68,
@@ -1704,22 +1699,27 @@
             "max": 71
           },
           {
-            "species": "Araquanid",
+            "species": "Azumarill",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Azumarill",
             "min": 68,
             "max": 71
           }
         ],
         "rippling_surf": [
           {
-            "species": "Araquanid",
-            "min": 70,
-            "max": 75
-          },
-          {
             "species": "Basculin",
             "min": 70,
             "max": 75,
             "form": 1
+          },
+          {
+            "species": "Araquanid",
+            "min": 70,
+            "max": 75
           },
           {
             "species": "Azumarill",
@@ -1739,11 +1739,6 @@
         ],
         "super_rod": [
           {
-            "species": "Seaking",
-            "min": 68,
-            "max": 71
-          },
-          {
             "species": "Basculin",
             "min": 68,
             "max": 71
@@ -1760,17 +1755,17 @@
             "max": 71
           },
           {
-            "species": "Barrskewda",
+            "species": "Seaking",
+            "min": 68,
+            "max": 71
+          },
+          {
+            "species": "Seaking",
             "min": 68,
             "max": 71
           }
         ],
         "rippling_rod": [
-          {
-            "species": "Barrskewda",
-            "min": 70,
-            "max": 75
-          },
           {
             "species": "Basculin",
             "min": 70,
@@ -1779,6 +1774,11 @@
           },
           {
             "species": "Basculin",
+            "min": 70,
+            "max": 75
+          },
+          {
+            "species": "Barrskewda",
             "min": 70,
             "max": 75
           },
@@ -1843,7 +1843,7 @@
             "max": 26
           },
           {
-            "species": "Klawf",
+            "species": "Charmander",
             "min": 23,
             "max": 26
           },
@@ -1854,7 +1854,7 @@
             "form": 1
           },
           {
-            "species": "Klawf",
+            "species": "Charmander",
             "min": 23,
             "max": 26
           },
@@ -1915,7 +1915,7 @@
             "max": 26
           },
           {
-            "species": "Klawf",
+            "species": "Cyndaquil",
             "min": 23,
             "max": 26
           },
@@ -1925,7 +1925,7 @@
             "max": 26
           },
           {
-            "species": "Klawf",
+            "species": "Cyndaquil",
             "min": 23,
             "max": 26
           },
@@ -2435,7 +2435,7 @@
       "methods": {
         "grass": [
           {
-            "species": "Rhydon",
+            "species": "Baltoy",
             "min": 35,
             "max": 38
           },
@@ -2445,7 +2445,7 @@
             "max": 38
           },
           {
-            "species": "Baltoy",
+            "species": "Rhydon",
             "min": 35,
             "max": 38
           },
@@ -2679,7 +2679,7 @@
             "max": 36
           },
           {
-            "species": "Klink",
+            "species": "Mudkip",
             "min": 33,
             "max": 36
           },
@@ -2689,7 +2689,7 @@
             "max": 36
           },
           {
-            "species": "Klink",
+            "species": "Mudkip",
             "min": 33,
             "max": 36
           },
@@ -2811,7 +2811,7 @@
             "max": 37
           },
           {
-            "species": "Klink",
+            "species": "Piplup",
             "min": 34,
             "max": 37
           },
@@ -2821,7 +2821,7 @@
             "max": 37
           },
           {
-            "species": "Klink",
+            "species": "Piplup",
             "min": 34,
             "max": 37
           },
@@ -2944,7 +2944,7 @@
             "max": 71
           },
           {
-            "species": "Cryogonal",
+            "species": "Popplio",
             "min": 68,
             "max": 71
           },
@@ -2954,7 +2954,7 @@
             "max": 71
           },
           {
-            "species": "Cryogonal",
+            "species": "Popplio",
             "min": 68,
             "max": 71
           },
@@ -3094,12 +3094,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -3222,12 +3222,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -3349,12 +3349,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Beartic",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -3512,7 +3512,7 @@
             "max": 71
           },
           {
-            "species": "Arctozolt",
+            "species": "Drilbur",
             "min": 68,
             "max": 71
           },
@@ -3610,12 +3610,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -3738,12 +3738,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -3865,12 +3865,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Beartic",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -4028,7 +4028,7 @@
             "max": 71
           },
           {
-            "species": "Arctozolt",
+            "species": "Drilbur",
             "min": 68,
             "max": 71
           },
@@ -4126,12 +4126,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -4254,12 +4254,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -4381,12 +4381,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Beartic",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -4544,7 +4544,7 @@
             "max": 71
           },
           {
-            "species": "Arctozolt",
+            "species": "Drilbur",
             "min": 68,
             "max": 71
           },
@@ -4642,12 +4642,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -4770,12 +4770,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Excadrill",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -4897,12 +4897,12 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Gigalith",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
             {
-              "species": "Beartic",
+              "species": "Drilbur",
               "min": 68,
               "max": 71
             },
@@ -5221,15 +5221,14 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Mienshao",
+              "species": "Blissey",
               "min": 71,
               "max": 73
             },
             {
-              "species": "Sawsbuck",
+              "species": "Blissey",
               "min": 71,
-              "max": 73,
-              "form": 1
+              "max": 73
             },
             {
               "species": "Unfezant",
@@ -5349,15 +5348,14 @@
           ],
           "shimmering_grass": [
             {
-              "species": "Mienshao",
+              "species": "Blissey",
               "min": 71,
               "max": 73
             },
             {
-              "species": "Sawsbuck",
+              "species": "Blissey",
               "min": 71,
-              "max": 73,
-              "form": 2
+              "max": 73
             },
             {
               "species": "Unfezant",
@@ -5525,7 +5523,7 @@
               "max": 75
             },
             {
-              "species": "Altaria",
+              "species": "Vanilluxe",
               "min": 73,
               "max": 75
             },
@@ -5535,22 +5533,21 @@
               "max": 75
             },
             {
-              "species": "Altaria",
+              "species": "Vanilluxe",
               "min": 73,
               "max": 75
             }
           ],
           "shimmering_grass": [
             {
-              "species": "Vanilluxe",
+              "species": "Blissey",
               "min": 71,
               "max": 73
             },
             {
-              "species": "Sawsbuck",
+              "species": "Blissey",
               "min": 71,
-              "max": 73,
-              "form": 3
+              "max": 73
             },
             {
               "species": "Mienshao",
@@ -5707,7 +5704,7 @@
             "max": 75
           },
           {
-            "species": "Hydrapple",
+            "species": "Dratini",
             "min": 73,
             "max": 75
           },
@@ -5769,7 +5766,7 @@
             "max": 73
           },
           {
-            "species": "Hydrapple",
+            "species": "Dratini",
             "min": 71,
             "max": 73
           },
@@ -5801,16 +5798,6 @@
         ],
         "surf": [
           {
-            "species": "Dratini",
-            "min": 71,
-            "max": 73
-          },
-          {
-            "species": "Dragalge",
-            "min": 71,
-            "max": 73
-          },
-          {
             "species": "Kingdra",
             "min": 71,
             "max": 73
@@ -5821,7 +5808,17 @@
             "max": 73
           },
           {
-            "species": "Milotic",
+            "species": "Dragalge",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Dratini",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Dratini",
             "min": 71,
             "max": 73
           }
@@ -5855,34 +5852,34 @@
         ],
         "super_rod": [
           {
+            "species": "Milotic",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Basculin",
+            "min": 71,
+            "max": 73
+          },
+          {
             "species": "Dragonair",
             "min": 71,
             "max": 73
           },
           {
-            "species": "Basculin",
+            "species": "Dragonair",
             "min": 71,
             "max": 73
           },
           {
-            "species": "Basculin",
-            "min": 71,
-            "max": 73
-          },
-          {
-            "species": "Milotic",
-            "min": 71,
-            "max": 73
-          },
-          {
-            "species": "Milotic",
+            "species": "Dragonair",
             "min": 71,
             "max": 73
           }
         ],
         "rippling_rod": [
           {
-            "species": "Basculin",
+            "species": "Dragonite",
             "min": 71,
             "max": 73
           },
@@ -5897,12 +5894,12 @@
             "max": 73
           },
           {
-            "species": "Dragonite",
+            "species": "Basculin",
             "min": 71,
             "max": 73
           },
           {
-            "species": "Dragonite",
+            "species": "Basculin",
             "min": 71,
             "max": 73
           }
@@ -6553,7 +6550,7 @@
       "methods": {
         "grass": [
           {
-            "species": "Druddigon",
+            "species": "Flygon",
             "min": 73,
             "max": 75
           },
@@ -6563,7 +6560,7 @@
             "max": 75
           },
           {
-            "species": "Flygon",
+            "species": "Druddigon",
             "min": 73,
             "max": 75
           },
@@ -6715,7 +6712,7 @@
             "max": 69
           },
           {
-            "species": "Gabite",
+            "species": "Drilbur",
             "min": 66,
             "max": 69
           },
@@ -7078,17 +7075,17 @@
         ],
         "surf": [
           {
-            "species": "Dewgong",
-            "min": 55,
-            "max": 59
-          },
-          {
             "species": "Walrein",
             "min": 55,
             "max": 59
           },
           {
             "species": "Cloyster",
+            "min": 55,
+            "max": 59
+          },
+          {
+            "species": "Dewgong",
             "min": 55,
             "max": 59
           },
@@ -7147,19 +7144,24 @@
             "max": 65
           },
           {
-            "species": "Cloyster",
+            "species": "Dragonair",
             "min": 56,
             "max": 65
           },
           {
-            "species": "Cloyster",
+            "species": "Dragonair",
             "min": 56,
             "max": 65
           }
         ],
         "rippling_rod": [
           {
-            "species": "Dragonair",
+            "species": "Cloyster",
+            "min": 58,
+            "max": 69
+          },
+          {
+            "species": "Kingdra",
             "min": 58,
             "max": 69
           },
@@ -7169,17 +7171,12 @@
             "max": 69
           },
           {
-            "species": "Cloyster",
+            "species": "Dragonair",
             "min": 58,
             "max": 69
           },
           {
-            "species": "Kingdra",
-            "min": 58,
-            "max": 69
-          },
-          {
-            "species": "Kingdra",
+            "species": "Dragonair",
             "min": 58,
             "max": 69
           }
@@ -7286,7 +7283,7 @@
             "max": 61
           },
           {
-            "species": "Arctovish",
+            "species": "Metang",
             "min": 58,
             "max": 61
           },
@@ -7348,7 +7345,7 @@
             "max": 59
           },
           {
-            "species": "Arctovish",
+            "species": "Drilbur",
             "min": 56,
             "max": 59
           },
@@ -7480,7 +7477,7 @@
             "max": 61
           },
           {
-            "species": "Cryogonal",
+            "species": "Sandslash",
             "min": 58,
             "max": 61
           },
@@ -7542,7 +7539,7 @@
             "max": 59
           },
           {
-            "species": "Cryogonal",
+            "species": "Drilbur",
             "min": 56,
             "max": 59
           },
@@ -7675,7 +7672,7 @@
             "max": 58
           },
           {
-            "species": "Reuniclus",
+            "species": "Sandslash",
             "min": 55,
             "max": 58
           },
@@ -7709,17 +7706,17 @@
         ],
         "surf": [
           {
-            "species": "Dewgong",
-            "min": 55,
-            "max": 59
-          },
-          {
             "species": "Walrein",
             "min": 55,
             "max": 59
           },
           {
             "species": "Cloyster",
+            "min": 55,
+            "max": 59
+          },
+          {
+            "species": "Dewgong",
             "min": 55,
             "max": 59
           },
@@ -7778,19 +7775,24 @@
             "max": 65
           },
           {
-            "species": "Cloyster",
+            "species": "Dragonair",
             "min": 56,
             "max": 65
           },
           {
-            "species": "Cloyster",
+            "species": "Dragonair",
             "min": 56,
             "max": 65
           }
         ],
         "rippling_rod": [
           {
-            "species": "Dragonair",
+            "species": "Cloyster",
+            "min": 58,
+            "max": 69
+          },
+          {
+            "species": "Kingdra",
             "min": 58,
             "max": 69
           },
@@ -7800,17 +7802,12 @@
             "max": 69
           },
           {
-            "species": "Cloyster",
+            "species": "Dragonair",
             "min": 58,
             "max": 69
           },
           {
-            "species": "Kingdra",
-            "min": 58,
-            "max": 69
-          },
-          {
-            "species": "Kingdra",
+            "species": "Dragonair",
             "min": 58,
             "max": 69
           }
@@ -7942,54 +7939,54 @@
         ],
         "super_rod": [
           {
-            "species": "Gastrodon",
-            "min": 45,
-            "max": 55
-          },
-          {
             "species": "Muk",
             "min": 40,
             "max": 50
           },
           {
+            "species": "Dragalge",
+            "min": 48,
+            "max": 55
+          },
+          {
+            "species": "Gastrodon",
+            "min": 45,
+            "max": 55
+          },
+          {
             "species": "Sliggoo",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Dragalge",
-            "min": 48,
-            "max": 55
-          },
-          {
-            "species": "Dragalge",
-            "min": 48,
+            "species": "Sliggoo",
+            "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
-          {
-            "species": "Dragalge",
-            "min": 50,
-            "max": 59
-          },
-          {
-            "species": "Sliggoo",
-            "min": 50,
-            "max": 59
-          },
           {
             "species": "Muk",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Sliggoo",
+            "min": 50,
+            "max": 59
+          },
+          {
+            "species": "Sliggoo",
+            "min": 50,
+            "max": 59
+          },
+          {
+            "species": "Sliggoo",
             "min": 50,
             "max": 59
           }
@@ -8120,54 +8117,54 @@
         ],
         "super_rod": [
           {
-            "species": "Gastrodon",
-            "min": 45,
-            "max": 55
-          },
-          {
             "species": "Muk",
             "min": 40,
             "max": 50
           },
           {
+            "species": "Dragalge",
+            "min": 48,
+            "max": 55
+          },
+          {
+            "species": "Gastrodon",
+            "min": 45,
+            "max": 55
+          },
+          {
             "species": "Sliggoo",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Dragalge",
-            "min": 48,
-            "max": 55
-          },
-          {
-            "species": "Dragalge",
-            "min": 48,
+            "species": "Sliggoo",
+            "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
-          {
-            "species": "Dragalge",
-            "min": 50,
-            "max": 59
-          },
-          {
-            "species": "Sliggoo",
-            "min": 50,
-            "max": 59
-          },
           {
             "species": "Muk",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Dragalge",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Skrelp",
+            "species": "Sliggoo",
+            "min": 50,
+            "max": 59
+          },
+          {
+            "species": "Sliggoo",
+            "min": 50,
+            "max": 59
+          },
+          {
+            "species": "Sliggoo",
             "min": 50,
             "max": 59
           }
@@ -8298,32 +8295,37 @@
         ],
         "super_rod": [
           {
-            "species": "Gastrodon",
-            "min": 45,
-            "max": 55
-          },
-          {
             "species": "Muk",
             "min": 40,
             "max": 50
           },
           {
+            "species": "Dragalge",
+            "min": 48,
+            "max": 55
+          },
+          {
+            "species": "Gastrodon",
+            "min": 45,
+            "max": 55
+          },
+          {
             "species": "Sliggoo",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Dragalge",
-            "min": 48,
-            "max": 55
-          },
-          {
-            "species": "Dragalge",
-            "min": 48,
+            "species": "Sliggoo",
+            "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
+          {
+            "species": "Muk",
+            "min": 50,
+            "max": 59
+          },
           {
             "species": "Dragalge",
             "min": 50,
@@ -8331,11 +8333,6 @@
           },
           {
             "species": "Sliggoo",
-            "min": 50,
-            "max": 59
-          },
-          {
-            "species": "Muk",
             "min": 50,
             "max": 59
           },
@@ -8476,32 +8473,37 @@
         ],
         "super_rod": [
           {
-            "species": "Gastrodon",
-            "min": 45,
-            "max": 55
-          },
-          {
             "species": "Muk",
             "min": 40,
             "max": 50
           },
           {
+            "species": "Dragalge",
+            "min": 48,
+            "max": 55
+          },
+          {
+            "species": "Gastrodon",
+            "min": 45,
+            "max": 55
+          },
+          {
             "species": "Sliggoo",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Dragalge",
-            "min": 48,
-            "max": 55
-          },
-          {
-            "species": "Dragalge",
-            "min": 48,
+            "species": "Sliggoo",
+            "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
+          {
+            "species": "Muk",
+            "min": 50,
+            "max": 59
+          },
           {
             "species": "Dragalge",
             "min": 50,
@@ -8509,11 +8511,6 @@
           },
           {
             "species": "Sliggoo",
-            "min": 50,
-            "max": 59
-          },
-          {
-            "species": "Muk",
             "min": 50,
             "max": 59
           },
@@ -8654,32 +8651,37 @@
         ],
         "super_rod": [
           {
-            "species": "Gastrodon",
-            "min": 45,
-            "max": 55
-          },
-          {
             "species": "Muk",
             "min": 40,
             "max": 50
           },
           {
+            "species": "Dragalge",
+            "min": 48,
+            "max": 55
+          },
+          {
+            "species": "Gastrodon",
+            "min": 45,
+            "max": 55
+          },
+          {
             "species": "Sliggoo",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Dragalge",
-            "min": 48,
-            "max": 55
-          },
-          {
-            "species": "Dragalge",
-            "min": 48,
+            "species": "Sliggoo",
+            "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
+          {
+            "species": "Muk",
+            "min": 50,
+            "max": 59
+          },
           {
             "species": "Dragalge",
             "min": 50,
@@ -8687,11 +8689,6 @@
           },
           {
             "species": "Sliggoo",
-            "min": 50,
-            "max": 59
-          },
-          {
-            "species": "Muk",
             "min": 50,
             "max": 59
           },
@@ -8809,10 +8806,9 @@
             "max": 80
           },
           {
-            "species": "Weezing",
+            "species": "Tentacruel",
             "min": 78,
-            "max": 80,
-            "form": 1
+            "max": 80
           },
           {
             "species": "Muk",
@@ -8843,16 +8839,6 @@
         ],
         "surf": [
           {
-            "species": "Jellicent",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Alomomola",
-            "min": 78,
-            "max": 80
-          },
-          {
             "species": "Tentacruel",
             "min": 78,
             "max": 80
@@ -8863,7 +8849,17 @@
             "max": 80
           },
           {
-            "species": "Jellicent",
+            "species": "Alomomola",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Alomomola",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Alomomola",
             "min": 78,
             "max": 80
           }
@@ -8875,7 +8871,7 @@
             "max": 84
           },
           {
-            "species": "Alomomola",
+            "species": "Lumineon",
             "min": 80,
             "max": 84
           },
@@ -8885,12 +8881,12 @@
             "max": 84
           },
           {
-            "species": "Lumineon",
+            "species": "Alomomola",
             "min": 80,
             "max": 84
           },
           {
-            "species": "Lumineon",
+            "species": "Alomomola",
             "min": 80,
             "max": 84
           }
@@ -8912,22 +8908,17 @@
             "max": 80
           },
           {
-            "species": "Kingdra",
+            "species": "Lanturn",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Kingdra",
+            "species": "Lanturn",
             "min": 78,
             "max": 80
           }
         ],
         "rippling_rod": [
-          {
-            "species": "Lanturn",
-            "min": 80,
-            "max": 84
-          },
           {
             "species": "Lumineon",
             "min": 80,
@@ -8935,6 +8926,11 @@
           },
           {
             "species": "Kingdra",
+            "min": 80,
+            "max": 84
+          },
+          {
+            "species": "Lanturn",
             "min": 80,
             "max": 84
           },
@@ -9013,17 +9009,17 @@
         ],
         "super_rod": [
           {
-            "species": "Kingler",
-            "min": 45,
-            "max": 60
-          },
-          {
             "species": "Clawitzer",
             "min": 45,
             "max": 60
           },
           {
             "species": "Dragalge",
+            "min": 45,
+            "max": 60
+          },
+          {
+            "species": "Kingler",
             "min": 45,
             "max": 60
           },
@@ -9040,12 +9036,12 @@
         ],
         "rippling_rod": [
           {
-            "species": "Sharpedo",
+            "species": "Milotic",
             "min": 47,
             "max": 64
           },
           {
-            "species": "Milotic",
+            "species": "Kingler",
             "min": 47,
             "max": 64
           },
@@ -9055,12 +9051,12 @@
             "max": 64
           },
           {
-            "species": "Kingler",
+            "species": "Sharpedo",
             "min": 47,
             "max": 64
           },
           {
-            "species": "Kingler",
+            "species": "Sharpedo",
             "min": 47,
             "max": 64
           }
@@ -9216,39 +9212,34 @@
         ],
         "super_rod": [
           {
-            "species": "Magikarp",
+            "species": "Gyarados",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Barboach",
+            "species": "Barraskewda",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Chinchou",
+            "species": "Lanturn",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Arrokuda",
+            "species": "Whiscash",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Arrokuda",
+            "species": "Whiscash",
             "min": 40,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Arrokuda",
-            "min": 42,
-            "max": 59
-          },
-          {
-            "species": "Barraskewda",
+            "species": "Gyarados",
             "min": 42,
             "max": 59
           },
@@ -9258,12 +9249,17 @@
             "max": 59
           },
           {
-            "species": "Magikarp",
+            "species": "Barraskewda",
             "min": 42,
             "max": 59
           },
           {
-            "species": "Magikarp",
+            "species": "Barraskewda",
+            "min": 42,
+            "max": 59
+          },
+          {
+            "species": "Barraskewda",
             "min": 42,
             "max": 59
           }
@@ -9370,7 +9366,7 @@
             "max": 8
           },
           {
-            "species": "Yamper",
+            "species": "Marill",
             "min": 6,
             "max": 8
           },
@@ -9456,11 +9452,6 @@
         ],
         "super_rod": [
           {
-            "species": "Azumarill",
-            "min": 40,
-            "max": 50
-          },
-          {
             "species": "Golduck",
             "min": 40,
             "max": 50
@@ -9479,16 +9470,26 @@
             "species": "Azumarill",
             "min": 40,
             "max": 50
+          },
+          {
+            "species": "Azumarill",
+            "min": 40,
+            "max": 50
           }
         ],
         "rippling_rod": [
           {
-            "species": "Quagsire",
+            "species": "Golduck",
             "min": 47,
             "max": 59
           },
           {
-            "species": "Golduck",
+            "species": "Wailord",
+            "min": 47,
+            "max": 59
+          },
+          {
+            "species": "Quagsire",
             "min": 47,
             "max": 59
           },
@@ -9498,12 +9499,7 @@
             "max": 59
           },
           {
-            "species": "Wailmer",
-            "min": 47,
-            "max": 59
-          },
-          {
-            "species": "Wailmer",
+            "species": "Azumarill",
             "min": 47,
             "max": 59
           }
@@ -9697,12 +9693,12 @@
         ],
         "super_rod": [
           {
-            "species": "Jellicent",
+            "species": "Tentacruel",
             "min": 40,
             "max": 50
           },
           {
-            "species": "Tentacruel",
+            "species": "Jellicent",
             "min": 40,
             "max": 50
           },
@@ -9712,22 +9708,17 @@
             "max": 55
           },
           {
-            "species": "Jellicent",
-            "min": 40,
-            "max": 50
+            "species": "Toxapex",
+            "min": 45,
+            "max": 55
           },
           {
-            "species": "Jellicent",
-            "min": 40,
-            "max": 50
+            "species": "Toxapex",
+            "min": 45,
+            "max": 55
           }
         ],
         "rippling_rod": [
-          {
-            "species": "Toxapex",
-            "min": 47,
-            "max": 59
-          },
           {
             "species": "Tentacruel",
             "min": 47,
@@ -9735,6 +9726,11 @@
           },
           {
             "species": "Jellicent",
+            "min": 47,
+            "max": 59
+          },
+          {
+            "species": "Toxapex",
             "min": 47,
             "max": 59
           },
@@ -9801,7 +9797,7 @@
             "form": 2
           },
           {
-            "species": "Shroodle",
+            "species": "Tepig",
             "min": 10,
             "max": 13
           },
@@ -9811,7 +9807,7 @@
             "max": 13
           },
           {
-            "species": "Shroodle",
+            "species": "Tepig",
             "min": 10,
             "max": 13
           },
@@ -10375,7 +10371,7 @@
             "max": 44
           },
           {
-            "species": "Turtonator",
+            "species": "Boldore",
             "min": 41,
             "max": 44
           },
@@ -10507,7 +10503,7 @@
             "max": 44
           },
           {
-            "species": "Turtonator",
+            "species": "Boldore",
             "min": 41,
             "max": 44
           },
@@ -10639,7 +10635,7 @@
             "max": 44
           },
           {
-            "species": "Turtonator",
+            "species": "Boldore",
             "min": 41,
             "max": 44
           },
@@ -10771,7 +10767,7 @@
             "max": 44
           },
           {
-            "species": "Turtonator",
+            "species": "Boldore",
             "min": 41,
             "max": 44
           },
@@ -10903,7 +10899,7 @@
             "max": 44
           },
           {
-            "species": "Turtonator",
+            "species": "Boldore",
             "min": 41,
             "max": 44
           },
@@ -11776,7 +11772,7 @@
             "max": 44
           },
           {
-            "species": "Raticate",
+            "species": "Froakie",
             "min": 41,
             "max": 44
           },
@@ -11786,7 +11782,7 @@
             "max": 44
           },
           {
-            "species": "Raticate",
+            "species": "Froakie",
             "min": 41,
             "max": 44
           },
@@ -12552,16 +12548,6 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
-            "min": 64,
-            "max": 72
-          },
-          {
-            "species": "Kingler",
-            "min": 64,
-            "max": 72
-          },
-          {
             "species": "Gyarados",
             "min": 64,
             "max": 72
@@ -12572,19 +12558,34 @@
             "max": 72
           },
           {
-            "species": "Clawitzer",
+            "species": "Kingler",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
             "min": 64,
             "max": 72
           }
         ],
         "rippling_rod": [
           {
-            "species": "Clawitzer",
+            "species": "Gyarados",
             "min": 66,
             "max": 76
           },
           {
-            "species": "Gyarados",
+            "species": "Poliwrath",
+            "min": 66,
+            "max": 76
+          },
+          {
+            "species": "Clawitzer",
             "min": 66,
             "max": 76
           },
@@ -12594,12 +12595,7 @@
             "max": 76
           },
           {
-            "species": "Poliwrath",
-            "min": 66,
-            "max": 76
-          },
-          {
-            "species": "Poliwrath",
+            "species": "Kingler",
             "min": 66,
             "max": 76
           }
@@ -12706,7 +12702,7 @@
             "max": 69
           },
           {
-            "species": "Altaria",
+            "species": "Zweilous",
             "min": 66,
             "max": 69
           },
@@ -12768,7 +12764,7 @@
             "max": 67
           },
           {
-            "species": "Altaria",
+            "species": "Excadrill",
             "min": 64,
             "max": 67
           },
@@ -12900,7 +12896,7 @@
             "max": 69
           },
           {
-            "species": "Gabite",
+            "species": "Golduck",
             "min": 66,
             "max": 69
           },
@@ -12962,7 +12958,7 @@
             "max": 67
           },
           {
-            "species": "Gabite",
+            "species": "Golduck",
             "min": 64,
             "max": 67
           },
@@ -13048,16 +13044,6 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
-            "min": 64,
-            "max": 72
-          },
-          {
-            "species": "Kingler",
-            "min": 64,
-            "max": 72
-          },
-          {
             "species": "Gyarados",
             "min": 64,
             "max": 72
@@ -13068,19 +13054,34 @@
             "max": 72
           },
           {
-            "species": "Clawitzer",
+            "species": "Kingler",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
             "min": 64,
             "max": 72
           }
         ],
         "rippling_rod": [
           {
-            "species": "Clawitzer",
+            "species": "Gyarados",
             "min": 66,
             "max": 76
           },
           {
-            "species": "Gyarados",
+            "species": "Poliwrath",
+            "min": 66,
+            "max": 76
+          },
+          {
+            "species": "Clawitzer",
             "min": 66,
             "max": 76
           },
@@ -13090,12 +13091,7 @@
             "max": 76
           },
           {
-            "species": "Poliwrath",
-            "min": 66,
-            "max": 76
-          },
-          {
-            "species": "Poliwrath",
+            "species": "Kingler",
             "min": 66,
             "max": 76
           }
@@ -13202,7 +13198,7 @@
             "max": 65
           },
           {
-            "species": "Ceruledge",
+            "species": "Excadrill",
             "min": 62,
             "max": 65
           },
@@ -13334,7 +13330,7 @@
             "max": 67
           },
           {
-            "species": "Altaria",
+            "species": "Golduck",
             "min": 64,
             "max": 67
           },
@@ -13420,16 +13416,6 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
-            "min": 64,
-            "max": 72
-          },
-          {
-            "species": "Kingler",
-            "min": 64,
-            "max": 72
-          },
-          {
             "species": "Gyarados",
             "min": 64,
             "max": 72
@@ -13440,19 +13426,34 @@
             "max": 72
           },
           {
-            "species": "Clawitzer",
+            "species": "Kingler",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
             "min": 64,
             "max": 72
           }
         ],
         "rippling_rod": [
           {
-            "species": "Clawitzer",
+            "species": "Gyarados",
             "min": 66,
             "max": 76
           },
           {
-            "species": "Gyarados",
+            "species": "Poliwrath",
+            "min": 66,
+            "max": 76
+          },
+          {
+            "species": "Clawitzer",
             "min": 66,
             "max": 76
           },
@@ -13462,12 +13463,7 @@
             "max": 76
           },
           {
-            "species": "Poliwrath",
-            "min": 66,
-            "max": 76
-          },
-          {
-            "species": "Poliwrath",
+            "species": "Kingler",
             "min": 66,
             "max": 76
           }
@@ -13574,7 +13570,7 @@
             "max": 69
           },
           {
-            "species": "Gabite",
+            "species": "Lucario",
             "min": 66,
             "max": 69
           },
@@ -13636,7 +13632,7 @@
             "max": 67
           },
           {
-            "species": "Gabite",
+            "species": "Golduck",
             "min": 64,
             "max": 67
           },
@@ -13676,7 +13672,7 @@
       "methods": {
         "grass": [
           {
-            "species": "Lucario",
+            "species": "Gallade",
             "min": 74,
             "max": 77
           },
@@ -13686,7 +13682,7 @@
             "max": 77
           },
           {
-            "species": "Gallade",
+            "species": "Lucario",
             "min": 74,
             "max": 77
           },
@@ -13768,7 +13764,7 @@
             "max": 77
           },
           {
-            "species": "Ceruledge",
+            "species": "Excadrill",
             "min": 74,
             "max": 77
           },
@@ -13924,16 +13920,6 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
-            "min": 64,
-            "max": 72
-          },
-          {
-            "species": "Kingler",
-            "min": 64,
-            "max": 72
-          },
-          {
             "species": "Gyarados",
             "min": 64,
             "max": 72
@@ -13944,19 +13930,34 @@
             "max": 72
           },
           {
-            "species": "Clawitzer",
+            "species": "Kingler",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
             "min": 64,
             "max": 72
           }
         ],
         "rippling_rod": [
           {
-            "species": "Clawitzer",
+            "species": "Gyarados",
             "min": 66,
             "max": 76
           },
           {
-            "species": "Gyarados",
+            "species": "Poliwrath",
+            "min": 66,
+            "max": 76
+          },
+          {
+            "species": "Clawitzer",
             "min": 66,
             "max": 76
           },
@@ -13966,12 +13967,7 @@
             "max": 76
           },
           {
-            "species": "Poliwrath",
-            "min": 66,
-            "max": 76
-          },
-          {
-            "species": "Poliwrath",
+            "species": "Kingler",
             "min": 66,
             "max": 76
           }
@@ -14078,7 +14074,7 @@
             "max": 69
           },
           {
-            "species": "Gabite",
+            "species": "Golduck",
             "min": 66,
             "max": 69
           },
@@ -14140,7 +14136,7 @@
             "max": 67
           },
           {
-            "species": "Gabite",
+            "species": "Golduck",
             "min": 64,
             "max": 67
           },
@@ -14226,16 +14222,6 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
-            "min": 64,
-            "max": 72
-          },
-          {
-            "species": "Kingler",
-            "min": 64,
-            "max": 72
-          },
-          {
             "species": "Gyarados",
             "min": 64,
             "max": 72
@@ -14246,19 +14232,34 @@
             "max": 72
           },
           {
-            "species": "Clawitzer",
+            "species": "Kingler",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
+            "min": 64,
+            "max": 72
+          },
+          {
+            "species": "Basculin",
             "min": 64,
             "max": 72
           }
         ],
         "rippling_rod": [
           {
-            "species": "Clawitzer",
+            "species": "Gyarados",
             "min": 66,
             "max": 76
           },
           {
-            "species": "Gyarados",
+            "species": "Poliwrath",
+            "min": 66,
+            "max": 76
+          },
+          {
+            "species": "Clawitzer",
             "min": 66,
             "max": 76
           },
@@ -14268,12 +14269,7 @@
             "max": 76
           },
           {
-            "species": "Poliwrath",
-            "min": 66,
-            "max": 76
-          },
-          {
-            "species": "Poliwrath",
+            "species": "Kingler",
             "min": 66,
             "max": 76
           }
@@ -14380,7 +14376,7 @@
             "max": 77
           },
           {
-            "species": "Ceruledge",
+            "species": "Excadrill",
             "min": 74,
             "max": 77
           },
@@ -14646,7 +14642,7 @@
             "max": 36
           },
           {
-            "species": "Rhyhorn",
+            "species": "Omanyte",
             "min": 34,
             "max": 36
           },
@@ -14747,19 +14743,19 @@
             "max": 55
           },
           {
-            "species": "Seismitoad",
+            "species": "Omastar",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Seismitoad",
+            "species": "Omastar",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Omastar",
+            "species": "Seismitoad",
             "min": 47,
             "max": 59
           },
@@ -14769,7 +14765,7 @@
             "max": 59
           },
           {
-            "species": "Seismitoad",
+            "species": "Omastar",
             "min": 47,
             "max": 59
           },
@@ -14834,7 +14830,7 @@
             "max": 36
           },
           {
-            "species": "Boldore",
+            "species": "Totodile",
             "min": 33,
             "max": 36
           },
@@ -14844,7 +14840,7 @@
             "max": 36
           },
           {
-            "species": "Boldore",
+            "species": "Totodile",
             "min": 33,
             "max": 36
           },
@@ -15018,7 +15014,7 @@
             "max": 77
           },
           {
-            "species": "Rhyperior",
+            "species": "Tyranitar",
             "min": 74,
             "max": 77
           },
@@ -15149,7 +15145,7 @@
             "max": 77
           },
           {
-            "species": "Diggersby",
+            "species": "Steelix",
             "min": 74,
             "max": 77
           },
@@ -15181,42 +15177,32 @@
         ],
         "surf": [
           {
-            "species": "Basculin",
-            "min": 74,
-            "max": 78
-          },
-          {
             "species": "Seismitoad",
             "min": 74,
             "max": 78
           },
           {
+            "species": "Basculin",
+            "min": 74,
+            "max": 78
+          },
+          {
             "species": "Clodsire",
             "min": 74,
             "max": 78
           },
           {
-            "species": "Basculin",
+            "species": "Clodsire",
             "min": 74,
             "max": 78
           },
           {
-            "species": "Basculin",
+            "species": "Clodsire",
             "min": 74,
             "max": 78
           }
         ],
         "rippling_surf": [
-          {
-            "species": "Clodsire",
-            "min": 76,
-            "max": 82
-          },
-          {
-            "species": "Basculin",
-            "min": 76,
-            "max": 82
-          },
           {
             "species": "Dragalge",
             "min": 76,
@@ -15228,22 +15214,22 @@
             "max": 82
           },
           {
-            "species": "Basculin",
+            "species": "Clodsire",
+            "min": 76,
+            "max": 82
+          },
+          {
+            "species": "Clodsire",
+            "min": 76,
+            "max": 82
+          },
+          {
+            "species": "Clodsire",
             "min": 76,
             "max": 82
           }
         ],
         "super_rod": [
-          {
-            "species": "Basculin",
-            "min": 75,
-            "max": 82
-          },
-          {
-            "species": "Whiscash",
-            "min": 75,
-            "max": 82
-          },
           {
             "species": "Seismitoad",
             "min": 75,
@@ -15255,7 +15241,17 @@
             "max": 82
           },
           {
-            "species": "Basculin",
+            "species": "Whiscash",
+            "min": 75,
+            "max": 82
+          },
+          {
+            "species": "Whiscash",
+            "min": 75,
+            "max": 82
+          },
+          {
+            "species": "Whiscash",
             "min": 75,
             "max": 82
           }
@@ -15267,11 +15263,6 @@
             "max": 86
           },
           {
-            "species": "Whiscash",
-            "min": 77,
-            "max": 86
-          },
-          {
             "species": "Basculin",
             "min": 77,
             "max": 86
@@ -15282,7 +15273,12 @@
             "max": 86
           },
           {
-            "species": "Barraskewda",
+            "species": "Whiscash",
+            "min": 77,
+            "max": 86
+          },
+          {
+            "species": "Whiscash",
             "min": 77,
             "max": 86
           }
@@ -15296,7 +15292,7 @@
       "methods": {
         "grass": [
           {
-            "species": "Durant",
+            "species": "Klinklang",
             "min": 74,
             "max": 77
           },
@@ -15306,7 +15302,7 @@
             "max": 77
           },
           {
-            "species": "Klinklang",
+            "species": "Durant",
             "min": 74,
             "max": 77
           },
@@ -15388,7 +15384,7 @@
             "max": 77
           },
           {
-            "species": "Diggersby",
+            "species": "Steelix",
             "min": 74,
             "max": 77
           },
@@ -15420,12 +15416,12 @@
         ],
         "surf": [
           {
-            "species": "Basculin",
+            "species": "Seismitoad",
             "min": 74,
             "max": 78
           },
           {
-            "species": "Seismitoad",
+            "species": "Basculin",
             "min": 74,
             "max": 78
           },
@@ -15435,44 +15431,49 @@
             "max": 78
           },
           {
-            "species": "Basculin",
+            "species": "Clodsire",
             "min": 74,
             "max": 78
           },
           {
-            "species": "Basculin",
+            "species": "Clodsire",
             "min": 74,
             "max": 78
           }
         ],
         "rippling_surf": [
           {
+            "species": "Dragalge",
+            "min": 76,
+            "max": 82
+          },
+          {
+            "species": "Basculin",
+            "min": 76,
+            "max": 82
+          },
+          {
             "species": "Clodsire",
             "min": 76,
             "max": 82
           },
           {
-            "species": "Dragalge",
+            "species": "Clodsire",
             "min": 76,
             "max": 82
           },
           {
-            "species": "Dragalge",
-            "min": 76,
-            "max": 82
-          },
-          {
-            "species": "Basculin",
-            "min": 76,
-            "max": 82
-          },
-          {
-            "species": "Basculin",
+            "species": "Clodsire",
             "min": 76,
             "max": 82
           }
         ],
         "super_rod": [
+          {
+            "species": "Seismitoad",
+            "min": 75,
+            "max": 82
+          },
           {
             "species": "Basculin",
             "min": 75,
@@ -15484,17 +15485,12 @@
             "max": 82
           },
           {
-            "species": "Seismitoad",
+            "species": "Whiscash",
             "min": 75,
             "max": 82
           },
           {
-            "species": "Basculin",
-            "min": 75,
-            "max": 82
-          },
-          {
-            "species": "Basculin",
+            "species": "Whiscash",
             "min": 75,
             "max": 82
           }
@@ -15506,11 +15502,6 @@
             "max": 86
           },
           {
-            "species": "Whiscash",
-            "min": 77,
-            "max": 86
-          },
-          {
             "species": "Basculin",
             "min": 77,
             "max": 86
@@ -15521,7 +15512,12 @@
             "max": 86
           },
           {
-            "species": "Barraskewda",
+            "species": "Whiscash",
+            "min": 77,
+            "max": 86
+          },
+          {
+            "species": "Whiscash",
             "min": 77,
             "max": 86
           }
@@ -15760,7 +15756,7 @@
             "max": 77
           },
           {
-            "species": "Bronzong",
+            "species": "Excadrill",
             "min": 74,
             "max": 77
           },
@@ -15892,7 +15888,7 @@
             "max": 77
           },
           {
-            "species": "Bronzong",
+            "species": "Excadrill",
             "min": 74,
             "max": 77
           },
@@ -16024,7 +16020,7 @@
             "max": 77
           },
           {
-            "species": "Garganacl",
+            "species": "Excadrill",
             "min": 74,
             "max": 77
           },
@@ -16156,7 +16152,7 @@
             "max": 77
           },
           {
-            "species": "Cryogonal",
+            "species": "Excadrill",
             "min": 74,
             "max": 77
           },
@@ -16288,7 +16284,7 @@
             "max": 77
           },
           {
-            "species": "Klinklang",
+            "species": "Tyranitar",
             "min": 74,
             "max": 77
           },
@@ -16511,7 +16507,7 @@
             "max": 58
           },
           {
-            "species": "Grapploct",
+            "species": "Barbaracle",
             "min": 46,
             "max": 58
           },
@@ -16521,18 +16517,23 @@
             "max": 58
           },
           {
-            "species": "Barbaracle",
+            "species": "Grapploct",
             "min": 46,
             "max": 58
           },
           {
-            "species": "Barbaracle",
+            "species": "Grapploct",
             "min": 46,
             "max": 58
           }
         ],
         "rippling_rod": [
           {
+            "species": "Kingdra",
+            "min": 48,
+            "max": 62
+          },
+          {
             "species": "Barbaracle",
             "min": 48,
             "max": 62
@@ -16548,12 +16549,7 @@
             "max": 62
           },
           {
-            "species": "Kingdra",
-            "min": 48,
-            "max": 62
-          },
-          {
-            "species": "Kingdra",
+            "species": "Grapploct",
             "min": 48,
             "max": 62
           }
@@ -16791,7 +16787,7 @@
             "max": 83
           },
           {
-            "species": "Metagross",
+            "species": "Gyarados",
             "min": 81,
             "max": 83
           },
@@ -16853,7 +16849,7 @@
             "max": 82
           },
           {
-            "species": "Metagross",
+            "species": "Gyarados",
             "min": 80,
             "max": 82
           },
@@ -16890,22 +16886,22 @@
             "max": 83
           },
           {
-            "species": "Floatzel",
-            "min": 80,
-            "max": 83
-          },
-          {
             "species": "Gyarados",
             "min": 80,
             "max": 83
           },
           {
-            "species": "Milotic",
+            "species": "Floatzel",
             "min": 80,
             "max": 83
           },
           {
-            "species": "Milotic",
+            "species": "Floatzel",
+            "min": 80,
+            "max": 83
+          },
+          {
+            "species": "Floatzel",
             "min": 80,
             "max": 83
           }
@@ -16913,11 +16909,6 @@
         "rippling_surf": [
           {
             "species": "Gyarados",
-            "min": 82,
-            "max": 87
-          },
-          {
-            "species": "Dragonair",
             "min": 82,
             "max": 87
           },
@@ -16932,14 +16923,19 @@
             "max": 87
           },
           {
-            "species": "Milotic",
+            "species": "Dragonair",
+            "min": 82,
+            "max": 87
+          },
+          {
+            "species": "Dragonair",
             "min": 82,
             "max": 87
           }
         ],
         "super_rod": [
           {
-            "species": "Milotic",
+            "species": "Basculgion",
             "min": 80,
             "max": 83
           },
@@ -16949,7 +16945,7 @@
             "max": 83
           },
           {
-            "species": "Basculgion",
+            "species": "Milotic",
             "min": 80,
             "max": 83
           },
@@ -17162,7 +17158,7 @@
             "max": 50
           },
           {
-            "species": "Staraptor",
+            "species": "Slowbro",
             "min": 47,
             "max": 50
           },
@@ -17224,7 +17220,7 @@
             "max": 48
           },
           {
-            "species": "Staraptor",
+            "species": "Slowbro",
             "min": 45,
             "max": 48
           },
@@ -17256,12 +17252,18 @@
         ],
         "surf": [
           {
-            "species": "Clodsire",
+            "species": "Politoed",
             "min": 45,
             "max": 49
           },
           {
-            "species": "Politoed",
+            "species": "Slowbro",
+            "min": 45,
+            "max": 49,
+            "form": 1
+          },
+          {
+            "species": "Clodsire",
             "min": 45,
             "max": 49
           },
@@ -17271,26 +17273,19 @@
             "max": 49
           },
           {
-            "species": "Slowbro",
+            "species": "Bibarel",
             "min": 45,
-            "max": 49,
-            "form": 1
-          },
-          {
-            "species": "Slowbro",
-            "min": 45,
-            "max": 49,
-            "form": 1
+            "max": 49
           }
         ],
         "rippling_surf": [
           {
-            "species": "Clodsire",
+            "species": "Politoed",
             "min": 45,
             "max": 49
           },
           {
-            "species": "Politoed",
+            "species": "Clodsire",
             "min": 45,
             "max": 49
           },
@@ -17300,24 +17295,24 @@
             "max": 49
           },
           {
-            "species": "Clodsire",
+            "species": "Bibarel",
             "min": 45,
             "max": 49
           },
           {
-            "species": "Clodsire",
+            "species": "Bibarel",
             "min": 45,
             "max": 49
           }
         ],
         "super_rod": [
           {
-            "species": "Whiscash",
+            "species": "Basculin",
             "min": 47,
             "max": 62
           },
           {
-            "species": "Basculin",
+            "species": "Whiscash",
             "min": 47,
             "max": 62
           },
@@ -17327,19 +17322,19 @@
             "max": 62
           },
           {
-            "species": "Whiscash",
+            "species": "Clodsire",
             "min": 47,
             "max": 62
           },
           {
-            "species": "Whiscash",
+            "species": "Clodsire",
             "min": 47,
             "max": 62
           }
         ],
         "rippling_rod": [
           {
-            "species": "Clodsire",
+            "species": "Politoed",
             "min": 49,
             "max": 66
           },
@@ -17354,12 +17349,12 @@
             "max": 66
           },
           {
-            "species": "Politoed",
+            "species": "Clodsire",
             "min": 49,
             "max": 66
           },
           {
-            "species": "Politoed",
+            "species": "Clodsire",
             "min": 49,
             "max": 66
           }
@@ -17535,7 +17530,7 @@
             "max": 78
           },
           {
-            "species": "Mightyena",
+            "species": "Dragonair",
             "min": 76,
             "max": 78
           },
@@ -17597,7 +17592,7 @@
             "max": 77
           },
           {
-            "species": "Mightyena",
+            "species": "Dragonair",
             "min": 75,
             "max": 77
           },
@@ -17634,27 +17629,32 @@
             "max": 77
           },
           {
-            "species": "Azumarill",
-            "min": 75,
-            "max": 77
-          },
-          {
             "species": "Quagsire",
             "min": 75,
             "max": 77
           },
           {
-            "species": "Basculin",
+            "species": "Azumarill",
             "min": 75,
             "max": 77
           },
           {
-            "species": "Basculin",
+            "species": "Azumarill",
+            "min": 75,
+            "max": 77
+          },
+          {
+            "species": "Azumarill",
             "min": 75,
             "max": 77
           }
         ],
         "rippling_surf": [
+          {
+            "species": "Basculin",
+            "min": 77,
+            "max": 81
+          },
           {
             "species": "Quagsire",
             "min": 77,
@@ -17666,17 +17666,12 @@
             "max": 81
           },
           {
-            "species": "Basculin",
+            "species": "Dragonair",
             "min": 77,
             "max": 81
           },
           {
-            "species": "Basculin",
-            "min": 77,
-            "max": 81
-          },
-          {
-            "species": "Basculin",
+            "species": "Dragonair",
             "min": 77,
             "max": 81
           }
@@ -17688,38 +17683,28 @@
             "max": 77
           },
           {
+            "species": "Barraskewda",
+            "min": 75,
+            "max": 77
+          },
+          {
             "species": "Whiscash",
             "min": 75,
             "max": 77
           },
           {
-            "species": "Barrskewda",
+            "species": "Whiscash",
             "min": 75,
             "max": 77
           },
           {
-            "species": "Basculin",
-            "min": 75,
-            "max": 77
-          },
-          {
-            "species": "Basculin",
+            "species": "Whiscash",
             "min": 75,
             "max": 77
           }
         ],
         "rippling_rod": [
           {
-            "species": "Barrskewda",
-            "min": 77,
-            "max": 81
-          },
-          {
-            "species": "Whiscash",
-            "min": 77,
-            "max": 81
-          },
-          {
             "species": "Basculin",
             "min": 77,
             "max": 81
@@ -17730,7 +17715,17 @@
             "max": 81
           },
           {
-            "species": "Barraskewda",
+            "species": "Whiscash",
+            "min": 77,
+            "max": 81
+          },
+          {
+            "species": "Dragonair",
+            "min": 77,
+            "max": 81
+          },
+          {
+            "species": "Dragonair",
             "min": 77,
             "max": 81
           }
@@ -17837,7 +17832,7 @@
             "max": 76
           },
           {
-            "species": "Ambipom",
+            "species": "Audino",
             "min": 74,
             "max": 76
           },
@@ -17968,7 +17963,7 @@
             "max": 75
           },
           {
-            "species": "Tauros",
+            "species": "Seaking",
             "min": 73,
             "max": 75
           },
@@ -18030,7 +18025,7 @@
             "max": 73
           },
           {
-            "species": "Tauros",
+            "species": "Seaking",
             "min": 71,
             "max": 73
           },
@@ -18067,6 +18062,12 @@
             "max": 74
           },
           {
+            "species": "Basculin",
+            "form": 1,
+            "min": 71,
+            "max": 74
+          },
+          {
             "species": "Crawdaunt",
             "min": 71,
             "max": 74
@@ -18077,14 +18078,7 @@
             "max": 74
           },
           {
-            "species": "Basculin",
-            "form": 1,
-            "min": 71,
-            "max": 74
-          },
-          {
-            "species": "Basculin",
-            "form": 1,
+            "species": "Quagsire",
             "min": 71,
             "max": 74
           }
@@ -18097,7 +18091,7 @@
             "form": 1
           },
           {
-            "species": "Quagsire",
+            "species": "Lanturn",
             "min": 73,
             "max": 78
           },
@@ -18107,22 +18101,17 @@
             "max": 78
           },
           {
-            "species": "Lanturn",
+            "species": "Quagsire",
             "min": 73,
             "max": 78
           },
           {
-            "species": "Lanturn",
+            "species": "Quagsire",
             "min": 73,
             "max": 78
           }
         ],
         "super_rod": [
-          {
-            "species": "Seaking",
-            "min": 71,
-            "max": 74
-          },
           {
             "species": "Basculin",
             "min": 71,
@@ -18130,6 +18119,11 @@
           },
           {
             "species": "Whiscash",
+            "min": 71,
+            "max": 74
+          },
+          {
+            "species": "Seaking",
             "min": 71,
             "max": 74
           },
@@ -18146,12 +18140,12 @@
         ],
         "rippling_rod": [
           {
-            "species": "Whiscash",
+            "species": "Basculin",
             "min": 73,
             "max": 78
           },
           {
-            "species": "Basculin",
+            "species": "Whiscash",
             "min": 73,
             "max": 78
           },
@@ -18272,7 +18266,7 @@
             "max": 73
           },
           {
-            "species": "Sableye",
+            "species": "Poliwrath",
             "min": 71,
             "max": 73
           },
@@ -18304,12 +18298,18 @@
         ],
         "surf": [
           {
+            "species": "Poliwrath",
+            "min": 71,
+            "max": 74
+          },
+          {
             "species": "Basculin",
             "min": 71,
             "max": 74
           },
           {
-            "species": "Poliwrath",
+            "species": "Basculin",
+            "form": 1,
             "min": 71,
             "max": 74
           },
@@ -18319,19 +18319,17 @@
             "max": 74
           },
           {
-            "species": "Basculin",
-            "form": 1,
-            "min": 71,
-            "max": 74
-          },
-          {
-            "species": "Basculin",
-            "form": 1,
+            "species": "Quagsire",
             "min": 71,
             "max": 74
           }
         ],
         "rippling_surf": [
+          {
+            "species": "Dragalge",
+            "min": 73,
+            "max": 78
+          },
           {
             "species": "Basculin",
             "min": 73,
@@ -18339,7 +18337,7 @@
             "form": 1
           },
           {
-            "species": "Dragalge",
+            "species": "Basculin",
             "min": 73,
             "max": 78
           },
@@ -18349,12 +18347,7 @@
             "max": 78
           },
           {
-            "species": "Basculin",
-            "min": 73,
-            "max": 78
-          },
-          {
-            "species": "Basculin",
+            "species": "Dragonair",
             "min": 73,
             "max": 78
           }
@@ -18371,19 +18364,18 @@
             "max": 74
           },
           {
+            "species": "Basculin",
+            "form": 1,
+            "min": 71,
+            "max": 74
+          },
+          {
             "species": "Whiscash",
             "min": 71,
             "max": 74
           },
           {
-            "species": "Basculin",
-            "form": 1,
-            "min": 71,
-            "max": 74
-          },
-          {
-            "species": "Basculin",
-            "form": 1,
+            "species": "Whiscash",
             "min": 71,
             "max": 74
           }
@@ -18396,12 +18388,12 @@
             "form": 1
           },
           {
-            "species": "Whiscash",
+            "species": "Basculin",
             "min": 73,
             "max": 78
           },
           {
-            "species": "Basculin",
+            "species": "Whiscash",
             "min": 73,
             "max": 78
           },
@@ -18517,7 +18509,7 @@
             "max": 74
           },
           {
-            "species": "Durant",
+            "species": "Poliwrath",
             "min": 72,
             "max": 74
           },
@@ -18549,12 +18541,18 @@
         ],
         "surf": [
           {
+            "species": "Poliwrath",
+            "min": 72,
+            "max": 75
+          },
+          {
             "species": "Basculin",
             "min": 72,
             "max": 75
           },
           {
-            "species": "Poliwrath",
+            "species": "Basculin",
+            "form": 1,
             "min": 72,
             "max": 75
           },
@@ -18564,30 +18562,12 @@
             "max": 75
           },
           {
-            "species": "Basculin",
-            "form": 1,
-            "min": 72,
-            "max": 75
-          },
-          {
-            "species": "Basculin",
-            "form": 1,
+            "species": "Quagsire",
             "min": 72,
             "max": 75
           }
         ],
         "rippling_surf": [
-          {
-            "species": "Basculin",
-            "min": 74,
-            "max": 79,
-            "form": 1
-          },
-          {
-            "species": "Dragonair",
-            "min": 74,
-            "max": 79
-          },
           {
             "species": "Poliwrath",
             "min": 74,
@@ -18596,10 +18576,21 @@
           {
             "species": "Basculin",
             "min": 74,
-            "max": 79
+            "max": 79,
+            "form": 1
           },
           {
             "species": "Basculin",
+            "min": 74,
+            "max": 79
+          },
+          {
+            "species": "Dragonair",
+            "min": 74,
+            "max": 79
+          },
+          {
+            "species": "Dragonair",
             "min": 74,
             "max": 79
           }
@@ -18616,24 +18607,28 @@
             "max": 75
           },
           {
+            "species": "Basculin",
+            "form": 1,
+            "min": 72,
+            "max": 75
+          },
+          {
             "species": "Whiscash",
             "min": 72,
             "max": 75
           },
           {
-            "species": "Basculin",
-            "form": 1,
-            "min": 72,
-            "max": 75
-          },
-          {
-            "species": "Basculin",
-            "form": 1,
+            "species": "Whiscash",
             "min": 72,
             "max": 75
           }
         ],
         "rippling_rod": [
+          {
+            "species": "Gyarados",
+            "min": 74,
+            "max": 79
+          },
           {
             "species": "Basculin",
             "min": 74,
@@ -18641,22 +18636,17 @@
             "form": 1
           },
           {
-            "species": "Whiscash",
-            "min": 74,
-            "max": 79
-          },
-          {
             "species": "Basculin",
             "min": 74,
             "max": 79
           },
           {
-            "species": "Gyarados",
+            "species": "Whiscash",
             "min": 74,
             "max": 79
           },
           {
-            "species": "Gyarados",
+            "species": "Whiscash",
             "min": 74,
             "max": 79
           }
@@ -18787,12 +18777,12 @@
         ],
         "super_rod": [
           {
-            "species": "Jellicent",
+            "species": "Basculin",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Basculin",
+            "species": "Jellicent",
             "min": 45,
             "max": 55
           },
@@ -18802,19 +18792,19 @@
             "max": 55
           },
           {
-            "species": "Jellicent",
+            "species": "Gastrodon",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Jellicent",
+            "species": "Gastrodon",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Gastrodon",
+            "species": "Jellicent",
             "min": 47,
             "max": 59
           },
@@ -18824,17 +18814,17 @@
             "max": 59
           },
           {
-            "species": "Jellicent",
+            "species": "Gastrodon",
             "min": 47,
             "max": 59
           },
           {
-            "species": "Jellicent",
+            "species": "Gastrodon",
             "min": 47,
             "max": 59
           },
           {
-            "species": "Jellicent",
+            "species": "Gastrodon",
             "min": 47,
             "max": 59
           }
@@ -18965,54 +18955,54 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
+            "species": "Tentacruel",
             "min": 40,
             "max": 70
           },
           {
-            "species": "Carvanha",
+            "species": "Clawitzer",
             "min": 40,
             "max": 70
           },
           {
-            "species": "Clauncher",
+            "species": "Dragalge",
             "min": 40,
             "max": 70
           },
           {
-            "species": "Skrelp",
+            "species": "Lanturn",
             "min": 40,
             "max": 70
           },
           {
-            "species": "Skrelp",
+            "species": "Lanturn",
             "min": 40,
             "max": 70
           }
         ],
         "rippling_rod": [
           {
-            "species": "Skrelp",
+            "species": "Clawitzer",
             "min": 42,
             "max": 74
           },
           {
-            "species": "Clauncher",
+            "species": "Dragalge",
             "min": 42,
             "max": 74
           },
           {
-            "species": "Carvanha",
+            "species": "Jellicent",
             "min": 42,
             "max": 74
           },
           {
-            "species": "Frillish",
+            "species": "Lanturn",
             "min": 42,
             "max": 74
           },
           {
-            "species": "Frillish",
+            "species": "Lanturn",
             "min": 42,
             "max": 74
           }
@@ -19068,7 +19058,7 @@
             "max": 29
           },
           {
-            "species": "Tandemaus",
+            "species": "Squirtle",
             "min": 26,
             "max": 29
           },
@@ -19078,7 +19068,7 @@
             "max": 29
           },
           {
-            "species": "Tandemaus",
+            "species": "Squirtle",
             "min": 26,
             "max": 29
           },
@@ -19130,7 +19120,7 @@
             "max": 31
           },
           {
-            "species": "Solosis",
+            "species": "Chikorita",
             "min": 28,
             "max": 31
           },
@@ -19140,7 +19130,7 @@
             "max": 31
           },
           {
-            "species": "Solosis",
+            "species": "Chikorita",
             "min": 28,
             "max": 31
           },
@@ -19465,12 +19455,12 @@
         ],
         "super_rod": [
           {
-            "species": "Azumarill",
+            "species": "Golduck",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Golduck",
+            "species": "Crawdaunt",
             "min": 45,
             "max": 55
           },
@@ -19480,19 +19470,19 @@
             "max": 55
           },
           {
-            "species": "Crawdaunt",
+            "species": "Azumarill",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Crawdaunt",
+            "species": "Azumarill",
             "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Azumarill",
+            "species": "Milotic",
             "min": 45,
             "max": 55
           },
@@ -19507,12 +19497,12 @@
             "max": 55
           },
           {
-            "species": "Milotic",
+            "species": "Azumarill",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Milotic",
+            "species": "Azumarill",
             "min": 45,
             "max": 55
           }
@@ -20313,7 +20303,7 @@
             "max": 41
           },
           {
-            "species": "Deerling",
+            "species": "Golbat",
             "min": 38,
             "max": 41
           },
@@ -20517,7 +20507,7 @@
               "max": 41
             },
             {
-              "species": "Tauros",
+              "species": "Unfezant",
               "min": 38,
               "max": 41
             },
@@ -20527,19 +20517,19 @@
               "max": 41
             },
             {
-              "species": "Tauros",
+              "species": "Unfezant",
               "min": 38,
               "max": 41
             }
           ],
           "shimmering_grass": [
             {
-              "species": "Unfezant",
+              "species": "Blissey",
               "min": 36,
               "max": 39
             },
             {
-              "species": "Zebstrika",
+              "species": "Blissey",
               "min": 36,
               "max": 39
             },
@@ -20705,7 +20695,7 @@
               "max": 41
             },
             {
-              "species": "Tauros",
+              "species": "Unfezant",
               "min": 38,
               "max": 41
             },
@@ -20715,19 +20705,19 @@
               "max": 41
             },
             {
-              "species": "Tauros",
+              "species": "Unfezant",
               "min": 38,
               "max": 41
             }
           ],
           "shimmering_grass": [
             {
-              "species": "Unfezant",
+              "species": "Blissey",
               "min": 36,
               "max": 39
             },
             {
-              "species": "Zebstrika",
+              "species": "Blissey",
               "min": 36,
               "max": 39
             },
@@ -20893,7 +20883,7 @@
               "max": 41
             },
             {
-              "species": "Tauros",
+              "species": "Unfezant",
               "min": 38,
               "max": 41
             },
@@ -20903,19 +20893,19 @@
               "max": 41
             },
             {
-              "species": "Tauros",
+              "species": "Unfezant",
               "min": 38,
               "max": 41
             }
           ],
           "shimmering_grass": [
             {
-              "species": "Unfezant",
+              "species": "Blissey",
               "min": 36,
               "max": 39
             },
             {
-              "species": "Zebstrika",
+              "species": "Blissey",
               "min": 36,
               "max": 39
             },
@@ -21393,32 +21383,27 @@
             "max": 71
           },
           {
+            "species": "Gastrodon",
+            "min": 68,
+            "max": 71
+          },
+          {
             "species": "Quagsire",
             "min": 68,
             "max": 71
           },
           {
-            "species": "Gastrodon",
+            "species": "Quagsire",
             "min": 68,
             "max": 71
           },
           {
-            "species": "Seismitoad",
-            "min": 68,
-            "max": 71
-          },
-          {
-            "species": "Seismitoad",
+            "species": "Quagsire",
             "min": 68,
             "max": 71
           }
         ],
         "rippling_surf": [
-          {
-            "species": "Gastrodon",
-            "min": 70,
-            "max": 75
-          },
           {
             "species": "Gyarados",
             "min": 70,
@@ -21435,14 +21420,19 @@
             "max": 75
           },
           {
-            "species": "Seismitoad",
+            "species": "Gastrodon",
+            "min": 70,
+            "max": 75
+          },
+          {
+            "species": "Gastrodon",
             "min": 70,
             "max": 75
           }
         ],
         "super_rod": [
           {
-            "species": "Whiscash",
+            "species": "Basculgion",
             "min": 68,
             "max": 71
           },
@@ -21452,7 +21442,7 @@
             "max": 71
           },
           {
-            "species": "Basculgion",
+            "species": "Whiscash",
             "min": 68,
             "max": 71
           },
@@ -21479,17 +21469,17 @@
             "max": 75
           },
           {
+            "species": "Clawitzer",
+            "min": 70,
+            "max": 75
+          },
+          {
             "species": "Whiscash",
             "min": 70,
             "max": 75
           },
           {
-            "species": "Clawitzer",
-            "min": 70,
-            "max": 75
-          },
-          {
-            "species": "Clawitzer",
+            "species": "Whiscash",
             "min": 70,
             "max": 75
           }
@@ -21765,16 +21755,6 @@
         ],
         "surf": [
           {
-            "species": "Stunfisk",
-            "min": 71,
-            "max": 73
-          },
-          {
-            "species": "Crawdaunt",
-            "min": 71,
-            "max": 73
-          },
-          {
             "species": "Politoed",
             "min": 71,
             "max": 73
@@ -21785,19 +21765,29 @@
             "max": 73
           },
           {
-            "species": "Stunfisk",
+            "species": "Crawdaunt",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Crawdaunt",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Crawdaunt",
             "min": 71,
             "max": 73
           }
         ],
         "rippling_surf": [
           {
-            "species": "Politoed",
+            "species": "Seismitoad",
             "min": 73,
             "max": 77
           },
           {
-            "species": "Crawdaunt",
+            "species": "Politoed",
             "min": 73,
             "max": 77
           },
@@ -21807,28 +21797,18 @@
             "max": 77
           },
           {
-            "species": "Seismitoad",
+            "species": "Crawdaunt",
             "min": 73,
             "max": 77
           },
           {
-            "species": "Seismitoad",
+            "species": "Crawdaunt",
             "min": 73,
             "max": 77
           }
         ],
         "super_rod": [
           {
-            "species": "Whiscash",
-            "min": 71,
-            "max": 73
-          },
-          {
-            "species": "Crawdaunt",
-            "min": 71,
-            "max": 73
-          },
-          {
             "species": "Poliwrath",
             "min": 71,
             "max": 73
@@ -21839,19 +21819,29 @@
             "max": 73
           },
           {
-            "species": "Whiscash",
+            "species": "Crawdaunt",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Crawdaunt",
+            "min": 71,
+            "max": 73
+          },
+          {
+            "species": "Crawdaunt",
             "min": 71,
             "max": 73
           }
         ],
         "rippling_rod": [
           {
-            "species": "Poliwrath",
+            "species": "Seismitoad",
             "min": 73,
             "max": 77
           },
           {
-            "species": "Crawdaunt",
+            "species": "Poliwrath",
             "min": 73,
             "max": 77
           },
@@ -21861,12 +21851,12 @@
             "max": 77
           },
           {
-            "species": "Seismitoad",
+            "species": "Crawdaunt",
             "min": 73,
             "max": 77
           },
           {
-            "species": "Seismitoad",
+            "species": "Crawdaunt",
             "min": 73,
             "max": 77
           }
@@ -22504,12 +22494,12 @@
         ],
         "super_rod": [
           {
-            "species": "Floatzel",
+            "species": "Golduck",
             "min": 48,
             "max": 58
           },
           {
-            "species": "Golduck",
+            "species": "Floatzel",
             "min": 48,
             "max": 58
           },
@@ -22519,29 +22509,29 @@
             "max": 58
           },
           {
-            "species": "Floatzel",
+            "species": "Gastrodon",
             "min": 48,
             "max": 58
           },
           {
-            "species": "Floatzel",
+            "species": "Gastrodon",
             "min": 48,
             "max": 58
           }
         ],
         "rippling_rod": [
           {
-            "species": "Gastrodon",
-            "min": 50,
-            "max": 62
-          },
-          {
             "species": "Golduck",
             "min": 50,
             "max": 62
           },
           {
             "species": "Floatzel",
+            "min": 50,
+            "max": 62
+          },
+          {
+            "species": "Gastrodon",
             "min": 50,
             "max": 62
           },
@@ -23018,19 +23008,24 @@
             "max": 56
           },
           {
-            "species": "Starmie",
+            "species": "Pelipper",
             "min": 46,
             "max": 56
           },
           {
-            "species": "Starmie",
+            "species": "Pelipper",
             "min": 46,
             "max": 56
           }
         ],
         "rippling_rod": [
           {
-            "species": "Pelipper",
+            "species": "Kingdra",
+            "min": 48,
+            "max": 60
+          },
+          {
+            "species": "Starmie",
             "min": 48,
             "max": 60
           },
@@ -23040,17 +23035,12 @@
             "max": 60
           },
           {
-            "species": "Starmie",
+            "species": "Pelipper",
             "min": 48,
             "max": 60
           },
           {
-            "species": "Kingdra",
-            "min": 48,
-            "max": 60
-          },
-          {
-            "species": "Kingdra",
+            "species": "Pelipper",
             "min": 48,
             "max": 60
           }
@@ -23461,7 +23451,7 @@
             "max": 68
           },
           {
-            "species": "Nidoqueen",
+            "species": "Slowbro",
             "min": 65,
             "max": 68
           },
@@ -23523,7 +23513,7 @@
             "max": 66
           },
           {
-            "species": "Nidoqueen",
+            "species": "Slowbro",
             "min": 63,
             "max": 66
           },
@@ -23555,7 +23545,7 @@
         ],
         "surf": [
           {
-            "species": "Azumarill",
+            "species": "Vaporeon",
             "min": 63,
             "max": 67
           },
@@ -23565,7 +23555,7 @@
             "max": 67
           },
           {
-            "species": "Vaporeon",
+            "species": "Azumarill",
             "min": 63,
             "max": 67
           },
@@ -23587,6 +23577,11 @@
             "max": 71
           },
           {
+            "species": "Crawdaunt",
+            "min": 65,
+            "max": 71
+          },
+          {
             "species": "Quagsire",
             "min": 65,
             "max": 71
@@ -23597,22 +23592,12 @@
             "max": 71
           },
           {
-            "species": "Crawdaunt",
-            "min": 65,
-            "max": 71
-          },
-          {
-            "species": "Crawdaunt",
+            "species": "Azumarill",
             "min": 65,
             "max": 71
           }
         ],
         "super_rod": [
-          {
-            "species": "Crawdaunt",
-            "min": 63,
-            "max": 73
-          },
           {
             "species": "Kingler",
             "min": 63,
@@ -23620,6 +23605,11 @@
           },
           {
             "species": "Slowbro",
+            "min": 63,
+            "max": 73
+          },
+          {
+            "species": "Crawdaunt",
             "min": 63,
             "max": 73
           },
@@ -23636,7 +23626,7 @@
         ],
         "rippling_rod": [
           {
-            "species": "Slowbro",
+            "species": "Vaporeon",
             "min": 65,
             "max": 77
           },
@@ -23646,17 +23636,17 @@
             "max": 77
           },
           {
+            "species": "Slowbro",
+            "min": 65,
+            "max": 77
+          },
+          {
             "species": "Crawdaunt",
             "min": 65,
             "max": 77
           },
           {
-            "species": "Vaporeon",
-            "min": 65,
-            "max": 77
-          },
-          {
-            "species": "Vaporeon",
+            "species": "Crawdaunt",
             "min": 65,
             "max": 77
           }
@@ -23907,7 +23897,7 @@
             "max": 29
           },
           {
-            "species": "Shroodle",
+            "species": "Bulbasaur",
             "min": 26,
             "max": 29
           },
@@ -23917,7 +23907,7 @@
             "max": 29
           },
           {
-            "species": "Shroodle",
+            "species": "Bulbasaur",
             "min": 26,
             "max": 29
           },
@@ -23969,7 +23959,7 @@
             "max": 31
           },
           {
-            "species": "Petilil",
+            "species": "Treecko",
             "min": 28,
             "max": 31
           },
@@ -23979,7 +23969,7 @@
             "max": 31
           },
           {
-            "species": "Petilil",
+            "species": "Treecko",
             "min": 28,
             "max": 31
           },
@@ -24301,12 +24291,12 @@
         ],
         "super_rod": [
           {
-            "species": "Floatzel",
+            "species": "Ludicolo",
             "min": 40,
             "max": 55
           },
           {
-            "species": "Masquerain",
+            "species": "Floatzel",
             "min": 40,
             "max": 55
           },
@@ -24316,29 +24306,29 @@
             "max": 55
           },
           {
-            "species": "Floatzel",
-            "min": 40,
+            "species": "Lombre",
+            "min": 45,
             "max": 55
           },
           {
-            "species": "Floatzel",
-            "min": 40,
+            "species": "Lombre",
+            "min": 45,
             "max": 55
           }
         ],
         "rippling_rod": [
           {
-            "species": "Lombre",
-            "min": 47,
-            "max": 59
-          },
-          {
-            "species": "Masquerain",
+            "species": "Ludicolo",
             "min": 47,
             "max": 59
           },
           {
             "species": "Floatzel",
+            "min": 47,
+            "max": 59
+          },
+          {
+            "species": "Buizel",
             "min": 47,
             "max": 59
           },
@@ -24454,7 +24444,7 @@
             "max": 80
           },
           {
-            "species": "Tropius",
+            "species": "Corsola",
             "min": 78,
             "max": 80
           },
@@ -24516,7 +24506,7 @@
             "max": 79
           },
           {
-            "species": "Passimian",
+            "species": "Corsola",
             "min": 77,
             "max": 79
           },
@@ -24563,19 +24553,24 @@
             "max": 79
           },
           {
-            "species": "Jellicent",
+            "species": "Wailord",
             "min": 77,
             "max": 79
           },
           {
-            "species": "Jellicent",
+            "species": "Wailord",
             "min": 77,
             "max": 79
           }
         ],
         "rippling_surf": [
           {
-            "species": "Wailord",
+            "species": "Lumineon",
+            "min": 79,
+            "max": 83
+          },
+          {
+            "species": "Jellicent",
             "min": 79,
             "max": 83
           },
@@ -24585,27 +24580,17 @@
             "max": 83
           },
           {
-            "species": "Jellicent",
+            "species": "Wailord",
             "min": 79,
             "max": 83
           },
           {
-            "species": "Lumineon",
-            "min": 79,
-            "max": 83
-          },
-          {
-            "species": "Lumineon",
+            "species": "Wailord",
             "min": 79,
             "max": 83
           }
         ],
         "super_rod": [
-          {
-            "species": "Corsola",
-            "min": 77,
-            "max": 79
-          },
           {
             "species": "Lumineon",
             "min": 77,
@@ -24613,6 +24598,11 @@
           },
           {
             "species": "Octillery",
+            "min": 77,
+            "max": 79
+          },
+          {
+            "species": "Corsola",
             "min": 77,
             "max": 79
           },
@@ -24639,17 +24629,17 @@
             "max": 83
           },
           {
+            "species": "Alomomola",
+            "min": 79,
+            "max": 83
+          },
+          {
             "species": "Corsola",
             "min": 79,
             "max": 83
           },
           {
-            "species": "Alomomola",
-            "min": 79,
-            "max": 83
-          },
-          {
-            "species": "Alomomola",
+            "species": "Corsola",
             "min": 79,
             "max": 83
           }
@@ -24853,17 +24843,17 @@
             "max": 55
           },
           {
+            "species": "Araquanid",
+            "min": 45,
+            "max": 55
+          },
+          {
             "species": "Wugtrio",
             "min": 45,
             "max": 55
           },
           {
-            "species": "Araquanid",
-            "min": 45,
-            "max": 55
-          },
-          {
-            "species": "Araquanid",
+            "species": "Wugtrio",
             "min": 45,
             "max": 55
           }
@@ -24873,6 +24863,11 @@
             "species": "Basculin",
             "min": 40,
             "max": 50
+          },
+          {
+            "species": "Bellibolt",
+            "min": 45,
+            "max": 55
           },
           {
             "species": "Barraskewda",
@@ -24885,12 +24880,7 @@
             "max": 55
           },
           {
-            "species": "Bellibolt",
-            "min": 45,
-            "max": 55
-          },
-          {
-            "species": "Bellibolt",
+            "species": "Wugtrio",
             "min": 45,
             "max": 55
           }
@@ -25147,16 +25137,6 @@
         ],
         "super_rod": [
           {
-            "species": "Basculin",
-            "min": 40,
-            "max": 50
-          },
-          {
-            "species": "Drednaw",
-            "min": 45,
-            "max": 55
-          },
-          {
             "species": "Dragalge",
             "min": 48,
             "max": 55
@@ -25167,9 +25147,19 @@
             "max": 50
           },
           {
-            "species": "Basculin",
-            "min": 40,
-            "max": 50
+            "species": "Drednaw",
+            "min": 45,
+            "max": 55
+          },
+          {
+            "species": "Drednaw",
+            "min": 45,
+            "max": 55
+          },
+          {
+            "species": "Drednaw",
+            "min": 45,
+            "max": 55
           }
         ],
         "rippling_rod": [
@@ -25179,12 +25169,12 @@
             "max": 59
           },
           {
-            "species": "Drednaw",
+            "species": "Basculin",
             "min": 50,
             "max": 59
           },
           {
-            "species": "Basculin",
+            "species": "Drednaw",
             "min": 50,
             "max": 59
           },
@@ -25645,17 +25635,17 @@
         ],
         "super_rod": [
           {
+            "species": "Milotic",
+            "min": 52,
+            "max": 60
+          },
+          {
             "species": "Golduck",
             "min": 52,
             "max": 60
           },
           {
             "species": "Gastrodon",
-            "min": 52,
-            "max": 60
-          },
-          {
-            "species": "Milotic",
             "min": 52,
             "max": 60
           },
@@ -25672,7 +25662,7 @@
         ],
         "rippling_rod": [
           {
-            "species": "Pelipper",
+            "species": "Golduck",
             "min": 54,
             "max": 64
           },
@@ -25687,12 +25677,12 @@
             "max": 64
           },
           {
-            "species": "Golduck",
+            "species": "Pelipper",
             "min": 54,
             "max": 64
           },
           {
-            "species": "Golduck",
+            "species": "Pelipper",
             "min": 54,
             "max": 64
           }
@@ -25892,37 +25882,32 @@
         ],
         "surf": [
           {
-            "species": "Seismitoad",
-            "min": 58,
-            "max": 62
-          },
-          {
             "species": "Basculgion",
             "min": 58,
             "max": 62
           },
           {
+            "species": "Seismitoad",
+            "min": 58,
+            "max": 62
+          },
+          {
             "species": "Politoed",
             "min": 58,
             "max": 62
           },
           {
-            "species": "Seismitoad",
+            "species": "Politoed",
             "min": 58,
             "max": 62
           },
           {
-            "species": "Seismitoad",
+            "species": "Politoed",
             "min": 58,
             "max": 62
           }
         ],
         "rippling_surf": [
-          {
-            "species": "Politoed",
-            "min": 60,
-            "max": 66
-          },
           {
             "species": "Milotic",
             "min": 60,
@@ -25934,23 +25919,23 @@
             "max": 66
           },
           {
-            "species": "Seismitoad",
+            "species": "Politoed",
             "min": 60,
             "max": 66
           },
           {
-            "species": "Seismitoad",
+            "species": "Politoed",
+            "min": 60,
+            "max": 66
+          },
+          {
+            "species": "Politoed",
             "min": 60,
             "max": 66
           }
         ],
         "super_rod": [
           {
-            "species": "Barrskewda",
-            "min": 58,
-            "max": 68
-          },
-          {
             "species": "Basculgion",
             "min": 58,
             "max": 68
@@ -25961,29 +25946,34 @@
             "max": 68
           },
           {
-            "species": "Barrskewda",
+            "species": "Barraskewda",
             "min": 58,
             "max": 68
           },
           {
-            "species": "Barrskewda",
+            "species": "Barraskewda",
+            "min": 58,
+            "max": 68
+          },
+          {
+            "species": "Barraskewda",
             "min": 58,
             "max": 68
           }
         ],
         "rippling_rod": [
           {
-            "species": "Seismitoad",
-            "min": 60,
-            "max": 72
-          },
-          {
             "species": "Basculgion",
             "min": 60,
             "max": 72
           },
           {
-            "species": "Barrskewda",
+            "species": "Milotic",
+            "min": 60,
+            "max": 72
+          },
+          {
+            "species": "Seismitoad",
             "min": 60,
             "max": 72
           },
@@ -26062,17 +26052,17 @@
         ],
         "super_rod": [
           {
-            "species": "Kingler",
-            "min": 45,
-            "max": 60
-          },
-          {
             "species": "Clawitzer",
             "min": 45,
             "max": 60
           },
           {
             "species": "Dragalge",
+            "min": 45,
+            "max": 60
+          },
+          {
+            "species": "Kingler",
             "min": 45,
             "max": 60
           },
@@ -26089,16 +26079,6 @@
         ],
         "rippling_rod": [
           {
-            "species": "Sharpedo",
-            "min": 47,
-            "max": 64
-          },
-          {
-            "species": "Barraskewda",
-            "min": 47,
-            "max": 64
-          },
-          {
             "species": "Dhelmise",
             "min": 47,
             "max": 64
@@ -26109,7 +26089,17 @@
             "max": 64
           },
           {
-            "species": "Kingler",
+            "species": "Barraskewda",
+            "min": 47,
+            "max": 64
+          },
+          {
+            "species": "Sharpedo",
+            "min": 47,
+            "max": 64
+          },
+          {
+            "species": "Sharpedo",
             "min": 47,
             "max": 64
           }
@@ -26124,12 +26114,12 @@
       "methods": {
         "surf": [
           {
-            "species": "Basculegion",
+            "species": "Lapras",
             "min": 77,
             "max": 79
           },
           {
-            "species": "Lapras",
+            "species": "Basculegion",
             "min": 77,
             "max": 79
           },
@@ -26151,6 +26141,16 @@
         ],
         "rippling_surf": [
           {
+            "species": "Basculegion",
+            "min": 79,
+            "max": 83
+          },
+          {
+            "species": "Dragalge",
+            "min": 79,
+            "max": 83
+          },
+          {
             "species": "Tatsugiri",
             "min": 79,
             "max": 83
@@ -26161,17 +26161,7 @@
             "max": 83
           },
           {
-            "species": "Dragalge",
-            "min": 79,
-            "max": 83
-          },
-          {
-            "species": "Basculegion",
-            "min": 79,
-            "max": 83
-          },
-          {
-            "species": "Basculegion",
+            "species": "Palafin",
             "min": 79,
             "max": 83
           }
@@ -26205,16 +26195,6 @@
         ],
         "rippling_rod": [
           {
-            "species": "Wailord",
-            "min": 79,
-            "max": 83
-          },
-          {
-            "species": "Tatsugiri",
-            "min": 79,
-            "max": 83
-          },
-          {
             "species": "Basculgion",
             "min": 79,
             "max": 83
@@ -26225,7 +26205,17 @@
             "max": 83
           },
           {
-            "species": "Gyarados",
+            "species": "Tatsugiri",
+            "min": 79,
+            "max": 83
+          },
+          {
+            "species": "Wailord",
+            "min": 79,
+            "max": 83
+          },
+          {
+            "species": "Wailord",
             "min": 79,
             "max": 83
           }
@@ -26294,17 +26284,17 @@
         ],
         "super_rod": [
           {
-            "species": "Kingler",
-            "min": 50,
-            "max": 60
-          },
-          {
             "species": "Clawitzer",
             "min": 50,
             "max": 60
           },
           {
             "species": "Dragalge",
+            "min": 50,
+            "max": 60
+          },
+          {
+            "species": "Kingler",
             "min": 50,
             "max": 60
           },
@@ -26321,7 +26311,7 @@
         ],
         "rippling_rod": [
           {
-            "species": "Sharpedo",
+            "species": "Milotic",
             "min": 52,
             "max": 64
           },
@@ -26331,17 +26321,17 @@
             "max": 64
           },
           {
-            "species": "Milotic",
-            "min": 52,
-            "max": 64
-          },
-          {
             "species": "Kingler",
             "min": 52,
             "max": 64
           },
           {
-            "species": "Kingler",
+            "species": "Sharpedo",
+            "min": 52,
+            "max": 64
+          },
+          {
+            "species": "Sharpedo",
             "min": 52,
             "max": 64
           }
@@ -26713,7 +26703,7 @@
             "max": 93
           },
           {
-            "species": "Abomasnow",
+            "species": "Poliwrath",
             "min": 91,
             "max": 93
           },
@@ -26760,19 +26750,24 @@
             "max": 93
           },
           {
-            "species": "Politoed",
+            "species": "Azumarill",
             "min": 91,
             "max": 93
           },
           {
-            "species": "Politoed",
+            "species": "Azumarill",
             "min": 91,
             "max": 93
           }
         ],
         "rippling_surf": [
           {
-            "species": "Azumarill",
+            "species": "Politoed",
+            "min": 93,
+            "max": 97
+          },
+          {
+            "species": "Whiscash",
             "min": 93,
             "max": 97
           },
@@ -26782,17 +26777,12 @@
             "max": 97
           },
           {
-            "species": "Politoed",
+            "species": "Azumarill",
             "min": 93,
             "max": 97
           },
           {
-            "species": "Whiscash",
-            "min": 93,
-            "max": 97
-          },
-          {
-            "species": "Whiscash",
+            "species": "Azumarill",
             "min": 93,
             "max": 97
           }
@@ -26804,39 +26794,39 @@
             "max": 93
           },
           {
-            "species": "Seaking",
-            "min": 91,
-            "max": 93
-          },
-          {
             "species": "Whiscash",
             "min": 91,
             "max": 93
           },
           {
-            "species": "Poliwrath",
+            "species": "Seaking",
             "min": 91,
             "max": 93
           },
           {
-            "species": "Poliwrath",
+            "species": "Seaking",
+            "min": 91,
+            "max": 93
+          },
+          {
+            "species": "Seaking",
             "min": 91,
             "max": 93
           }
         ],
         "rippling_rod": [
           {
+            "species": "Poliwrath",
+            "min": 93,
+            "max": 97
+          },
+          {
             "species": "Whiscash",
             "min": 93,
             "max": 97
           },
           {
             "species": "Seaking",
-            "min": 93,
-            "max": 97
-          },
-          {
-            "species": "Poliwrath",
             "min": 93,
             "max": 97
           },
@@ -26857,7 +26847,7 @@
       "enc_id": 138,
       "split": 9,
       "name": "Mt. Silver Cave (Apex)",
-      "note": "Final apex peak before Red (Lv 100) \u2014 premier pseudo-legends & Redux champions",
+      "note": "Final apex peak before Red (Lv 100) — premier pseudo-legends & Redux champions",
       "methods": {
         "grass": [
           {
@@ -26953,7 +26943,7 @@
             "max": 97
           },
           {
-            "species": "Ursaluna",
+            "species": "Drilbur",
             "min": 95,
             "max": 97
           },
@@ -26989,7 +26979,7 @@
       "enc_id": 139,
       "split": 9,
       "name": "Mt. Silver Slopes (Chien-Pao Shrine)",
-      "note": "Chien-Pao Lv95 snowy slopes \u2014 elite Ice/Flying/Fighting Redux apex",
+      "note": "Chien-Pao Lv95 snowy slopes — elite Ice/Flying/Fighting Redux apex",
       "methods": {
         "grass": [
           {
@@ -27085,7 +27075,7 @@
             "max": 96
           },
           {
-            "species": "Lucario",
+            "species": "Drilbur",
             "min": 94,
             "max": 96
           },
@@ -27217,7 +27207,7 @@
             "max": 95
           },
           {
-            "species": "Dragapult",
+            "species": "Drilbur",
             "min": 93,
             "max": 95
           },
@@ -27348,7 +27338,7 @@
             "max": 94
           },
           {
-            "species": "Gliscor",
+            "species": "Golduck",
             "min": 92,
             "max": 94
           },
@@ -27380,16 +27370,6 @@
         ],
         "surf": [
           {
-            "species": "Golduck",
-            "min": 92,
-            "max": 94
-          },
-          {
-            "species": "Quagsire",
-            "min": 92,
-            "max": 94
-          },
-          {
             "species": "Poliwrath",
             "min": 92,
             "max": 94
@@ -27400,19 +27380,29 @@
             "max": 94
           },
           {
-            "species": "Golduck",
+            "species": "Quagsire",
+            "min": 92,
+            "max": 94
+          },
+          {
+            "species": "Quagsire",
+            "min": 92,
+            "max": 94
+          },
+          {
+            "species": "Quagsire",
             "min": 92,
             "max": 94
           }
         ],
         "rippling_surf": [
           {
-            "species": "Poliwrath",
+            "species": "Gyarados",
             "min": 94,
             "max": 98
           },
           {
-            "species": "Quagsire",
+            "species": "Poliwrath",
             "min": 94,
             "max": 98
           },
@@ -27422,22 +27412,17 @@
             "max": 98
           },
           {
-            "species": "Gyarados",
+            "species": "Quagsire",
             "min": 94,
             "max": 98
           },
           {
-            "species": "Gyarados",
+            "species": "Quagsire",
             "min": 94,
             "max": 98
           }
         ],
         "super_rod": [
-          {
-            "species": "Seaking",
-            "min": 92,
-            "max": 94
-          },
           {
             "species": "Gyarados",
             "min": 92,
@@ -27445,6 +27430,11 @@
           },
           {
             "species": "Whiscash",
+            "min": 92,
+            "max": 94
+          },
+          {
+            "species": "Seaking",
             "min": 92,
             "max": 94
           },
@@ -27461,12 +27451,17 @@
         ],
         "rippling_rod": [
           {
-            "species": "Whiscash",
+            "species": "Gyarados",
             "min": 94,
             "max": 98
           },
           {
-            "species": "Gyarados",
+            "species": "Poliwrath",
+            "min": 94,
+            "max": 98
+          },
+          {
+            "species": "Whiscash",
             "min": 94,
             "max": 98
           },
@@ -27476,12 +27471,7 @@
             "max": 98
           },
           {
-            "species": "Poliwrath",
-            "min": 94,
-            "max": 98
-          },
-          {
-            "species": "Poliwrath",
+            "species": "Seaking",
             "min": 94,
             "max": 98
           }
@@ -27588,7 +27578,7 @@
             "max": 94
           },
           {
-            "species": "Volcarona",
+            "species": "Drilbur",
             "min": 92,
             "max": 94
           },
@@ -27720,7 +27710,7 @@
             "max": 94
           },
           {
-            "species": "Dragapult",
+            "species": "Drilbur",
             "min": 92,
             "max": 94
           },
@@ -27852,7 +27842,7 @@
             "max": 94
           },
           {
-            "species": "Volcarona",
+            "species": "Drilbur",
             "min": 92,
             "max": 94
           },
@@ -28185,7 +28175,7 @@
             "max": 94
           },
           {
-            "species": "Spiritomb",
+            "species": "Lapras",
             "min": 92,
             "max": 94
           },
@@ -28232,19 +28222,24 @@
             "max": 94
           },
           {
-            "species": "Lapras",
+            "species": "Alomomola",
             "min": 92,
             "max": 94
           },
           {
-            "species": "Lapras",
+            "species": "Alomomola",
             "min": 92,
             "max": 94
           }
         ],
         "rippling_surf": [
           {
-            "species": "Alomomola",
+            "species": "Lapras",
+            "min": 94,
+            "max": 98
+          },
+          {
+            "species": "Milotic",
             "min": 94,
             "max": 98
           },
@@ -28254,27 +28249,17 @@
             "max": 98
           },
           {
-            "species": "Lapras",
+            "species": "Alomomola",
             "min": 94,
             "max": 98
           },
           {
-            "species": "Milotic",
-            "min": 94,
-            "max": 98
-          },
-          {
-            "species": "Milotic",
+            "species": "Alomomola",
             "min": 94,
             "max": 98
           }
         ],
         "super_rod": [
-          {
-            "species": "Relicanth",
-            "min": 92,
-            "max": 94
-          },
           {
             "species": "Kingdra",
             "min": 92,
@@ -28282,6 +28267,11 @@
           },
           {
             "species": "Milotic",
+            "min": 92,
+            "max": 94
+          },
+          {
+            "species": "Relicanth",
             "min": 92,
             "max": 94
           },
@@ -28333,12 +28323,12 @@
       "methods": {
         "surf": [
           {
-            "species": "Basculegion",
+            "species": "Lapras",
             "min": 77,
             "max": 79
           },
           {
-            "species": "Lapras",
+            "species": "Basculegion",
             "min": 77,
             "max": 79
           },
@@ -28435,7 +28425,7 @@
             "max": 81
           },
           {
-            "species": "Noctowl",
+            "species": "Grookey",
             "min": 79,
             "max": 81
           },
@@ -28445,7 +28435,7 @@
             "max": 81
           },
           {
-            "species": "Noctowl",
+            "species": "Grookey",
             "min": 79,
             "max": 81
           },
@@ -28504,7 +28494,7 @@
             "max": 81
           },
           {
-            "species": "Thievul",
+            "species": "Scorbunny",
             "min": 79,
             "max": 81
           },
@@ -28514,7 +28504,7 @@
             "max": 81
           },
           {
-            "species": "Thievul",
+            "species": "Scorbunny",
             "min": 79,
             "max": 81
           },
@@ -28526,12 +28516,12 @@
         ],
         "surf": [
           {
-            "species": "Gastrodon",
+            "species": "Slowbro",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Slowbro",
+            "species": "Gastrodon",
             "min": 79,
             "max": 81
           },
@@ -28541,12 +28531,12 @@
             "max": 81
           },
           {
-            "species": "Gastrodon",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Gastrodon",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           }
@@ -28568,12 +28558,12 @@
             "max": 81
           },
           {
-            "species": "Poliwrath",
+            "species": "Wishiwashi",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Poliwrath",
+            "species": "Wishiwashi",
             "min": 79,
             "max": 81
           }
@@ -28628,7 +28618,7 @@
             "max": 81
           },
           {
-            "species": "Ariados",
+            "species": "Sobble",
             "min": 79,
             "max": 81
           },
@@ -28638,7 +28628,7 @@
             "max": 81
           },
           {
-            "species": "Ariados",
+            "species": "Sobble",
             "min": 79,
             "max": 81
           },
@@ -28658,12 +28648,17 @@
       "methods": {
         "surf": [
           {
+            "species": "Poliwrath",
+            "min": 79,
+            "max": 81
+          },
+          {
             "species": "Politoed",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Poliwrath",
+            "species": "Clodsire",
             "min": 79,
             "max": 81
           },
@@ -28673,12 +28668,7 @@
             "max": 81
           },
           {
-            "species": "Clodsire",
-            "min": 79,
-            "max": 81
-          },
-          {
-            "species": "Clodsire",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           }
@@ -28686,6 +28676,11 @@
         "super_rod": [
           {
             "species": "Gyarados",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Kingler",
             "min": 79,
             "max": 81
           },
@@ -28700,12 +28695,7 @@
             "max": 81
           },
           {
-            "species": "Kingler",
-            "min": 79,
-            "max": 81
-          },
-          {
-            "species": "Kingler",
+            "species": "Lanturn",
             "min": 79,
             "max": 81
           }
@@ -28759,7 +28749,7 @@
             "max": 81
           },
           {
-            "species": "Toedscruel",
+            "species": "Sprigatito",
             "min": 79,
             "max": 81
           },
@@ -28769,7 +28759,7 @@
             "max": 81
           },
           {
-            "species": "Toedscruel",
+            "species": "Sprigatito",
             "min": 79,
             "max": 81
           },
@@ -28781,7 +28771,7 @@
         ],
         "surf": [
           {
-            "species": "Swanna",
+            "species": "Carracosta",
             "min": 79,
             "max": 81
           },
@@ -28791,7 +28781,7 @@
             "max": 81
           },
           {
-            "species": "Carracosta",
+            "species": "Swanna",
             "min": 79,
             "max": 81
           },
@@ -28808,12 +28798,12 @@
         ],
         "super_rod": [
           {
-            "species": "Cramorant",
+            "species": "Golisopod",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Golisopod",
+            "species": "Cramorant",
             "min": 79,
             "max": 81
           },
@@ -28823,12 +28813,12 @@
             "max": 81
           },
           {
-            "species": "Cramorant",
+            "species": "Overqwil",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Cramorant",
+            "species": "Overqwil",
             "min": 79,
             "max": 81
           }
@@ -28883,7 +28873,7 @@
             "max": 83
           },
           {
-            "species": "Kleavor",
+            "species": "Fuecoco",
             "min": 81,
             "max": 83
           },
@@ -28893,7 +28883,7 @@
             "max": 83
           },
           {
-            "species": "Kleavor",
+            "species": "Fuecoco",
             "min": 81,
             "max": 83
           },
@@ -28990,12 +28980,12 @@
             "max": 85
           },
           {
-            "species": "Tentacruel",
+            "species": "Huntail",
             "min": 83,
             "max": 85
           },
           {
-            "species": "Tentacruel",
+            "species": "Huntail",
             "min": 83,
             "max": 85
           }
@@ -29007,22 +28997,22 @@
             "max": 85
           },
           {
-            "species": "Corsola",
-            "min": 83,
-            "max": 85
-          },
-          {
             "species": "Luvdisc",
             "min": 83,
             "max": 85
           },
           {
-            "species": "Kingler",
+            "species": "Corsola",
             "min": 83,
             "max": 85
           },
           {
-            "species": "Kingler",
+            "species": "Corsola",
+            "min": 83,
+            "max": 85
+          },
+          {
+            "species": "Corsola",
             "min": 83,
             "max": 85
           }
@@ -29076,7 +29066,7 @@
             "max": 86
           },
           {
-            "species": "Toucannon",
+            "species": "Torchic",
             "min": 84,
             "max": 86
           },
@@ -29086,7 +29076,7 @@
             "max": 86
           },
           {
-            "species": "Toucannon",
+            "species": "Torchic",
             "min": 84,
             "max": 86
           },
@@ -29098,12 +29088,12 @@
         ],
         "surf": [
           {
-            "species": "Golduck",
+            "species": "Poliwrath",
             "min": 84,
             "max": 86
           },
           {
-            "species": "Poliwrath",
+            "species": "Golduck",
             "min": 84,
             "max": 86
           },
@@ -29113,12 +29103,12 @@
             "max": 86
           },
           {
-            "species": "Golduck",
+            "species": "Bellibolt",
             "min": 84,
             "max": 86
           },
           {
-            "species": "Golduck",
+            "species": "Bellibolt",
             "min": 84,
             "max": 86
           }
@@ -29140,12 +29130,12 @@
             "max": 86
           },
           {
-            "species": "Poliwrath",
+            "species": "Whiscash",
             "min": 84,
             "max": 86
           },
           {
-            "species": "Poliwrath",
+            "species": "Whiscash",
             "min": 84,
             "max": 86
           }
@@ -29200,7 +29190,7 @@
             "max": 86
           },
           {
-            "species": "Ninetales",
+            "species": "Turtwig",
             "min": 84,
             "max": 86
           },
@@ -29210,7 +29200,7 @@
             "max": 86
           },
           {
-            "species": "Ninetales",
+            "species": "Turtwig",
             "min": 84,
             "max": 86
           },
@@ -29271,7 +29261,7 @@
             "max": 81
           },
           {
-            "species": "Ninetales",
+            "species": "Chimchar",
             "min": 79,
             "max": 81
           },
@@ -29281,7 +29271,7 @@
             "max": 81
           },
           {
-            "species": "Ninetales",
+            "species": "Chimchar",
             "min": 79,
             "max": 81
           },
@@ -29301,17 +29291,17 @@
       "methods": {
         "surf": [
           {
+            "species": "Milotic",
+            "min": 78,
+            "max": 80
+          },
+          {
             "species": "Slowbro",
             "min": 78,
             "max": 80
           },
           {
             "species": "Slowking",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Milotic",
             "min": 78,
             "max": 80
           },
@@ -29333,11 +29323,6 @@
             "max": 80
           },
           {
-            "species": "Seaking",
-            "min": 78,
-            "max": 80
-          },
-          {
             "species": "Huntail",
             "min": 78,
             "max": 80
@@ -29348,7 +29333,12 @@
             "max": 80
           },
           {
-            "species": "Gorebyss",
+            "species": "Seaking",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Seaking",
             "min": 78,
             "max": 80
           }
@@ -29403,7 +29393,7 @@
             "max": 80
           },
           {
-            "species": "Miltank",
+            "species": "Chespin",
             "min": 78,
             "max": 80
           },
@@ -29413,7 +29403,7 @@
             "max": 80
           },
           {
-            "species": "Miltank",
+            "species": "Chespin",
             "min": 78,
             "max": 80
           },
@@ -29670,7 +29660,7 @@
             "max": 78
           },
           {
-            "species": "Bouffalant",
+            "species": "Fennekin",
             "min": 76,
             "max": 78
           },
@@ -29680,7 +29670,7 @@
             "max": 78
           },
           {
-            "species": "Bouffalant",
+            "species": "Fennekin",
             "min": 76,
             "max": 78
           },
@@ -29741,7 +29731,7 @@
             "max": 81
           },
           {
-            "species": "Braviary",
+            "species": "Oshawott",
             "min": 79,
             "max": 81
           },
@@ -29751,7 +29741,7 @@
             "max": 81
           },
           {
-            "species": "Braviary",
+            "species": "Oshawott",
             "min": 79,
             "max": 81
           },
@@ -30029,11 +30019,6 @@
         ],
         "surf": [
           {
-            "species": "Quagsire",
-            "min": 79,
-            "max": 81
-          },
-          {
             "species": "Swampert",
             "min": 79,
             "max": 81
@@ -30052,16 +30037,21 @@
             "species": "Quagsire",
             "min": 79,
             "max": 81
+          },
+          {
+            "species": "Quagsire",
+            "min": 79,
+            "max": 81
           }
         ],
         "super_rod": [
           {
-            "species": "Politoed",
+            "species": "Gyarados",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Gyarados",
+            "species": "Politoed",
             "min": 79,
             "max": 81
           },
@@ -30071,12 +30061,12 @@
             "max": 81
           },
           {
-            "species": "Politoed",
+            "species": "Veluza",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Politoed",
+            "species": "Veluza",
             "min": 79,
             "max": 81
           }
@@ -30130,7 +30120,7 @@
             "max": 87
           },
           {
-            "species": "Braviary",
+            "species": "Quaxly",
             "min": 85,
             "max": 87
           },
@@ -30141,7 +30131,7 @@
             "form": 1
           },
           {
-            "species": "Braviary",
+            "species": "Quaxly",
             "min": 85,
             "max": 87
           },
@@ -30153,11 +30143,6 @@
           }
         ],
         "surf": [
-          {
-            "species": "Seaking",
-            "min": 85,
-            "max": 87
-          },
           {
             "species": "Simipour",
             "min": 85,
@@ -30177,14 +30162,14 @@
             "species": "Seaking",
             "min": 85,
             "max": 87
-          }
-        ],
-        "super_rod": [
+          },
           {
             "species": "Seaking",
             "min": 85,
             "max": 87
-          },
+          }
+        ],
+        "super_rod": [
           {
             "species": "Drednaw",
             "min": 85,
@@ -30192,6 +30177,11 @@
           },
           {
             "species": "Stunfisk",
+            "min": 85,
+            "max": 87
+          },
+          {
+            "species": "Seaking",
             "min": 85,
             "max": 87
           },
@@ -30475,7 +30465,7 @@
         ],
         "surf": [
           {
-            "species": "Azumarill",
+            "species": "Seismitoad",
             "min": 86,
             "max": 88
           },
@@ -30485,7 +30475,7 @@
             "max": 88
           },
           {
-            "species": "Seismitoad",
+            "species": "Azumarill",
             "min": 86,
             "max": 88
           },
@@ -30517,12 +30507,12 @@
             "max": 88
           },
           {
-            "species": "Poliwrath",
+            "species": "Clodsire",
             "min": 86,
             "max": 88
           },
           {
-            "species": "Poliwrath",
+            "species": "Clodsire",
             "min": 86,
             "max": 88
           }
@@ -30740,12 +30730,6 @@
             "max": 89
           },
           {
-            "species": "Greninja",
-            "min": 87,
-            "max": 89,
-            "form": 2
-          },
-          {
             "species": "Milotic",
             "min": 87,
             "max": 89
@@ -30756,12 +30740,24 @@
             "max": 89
           },
           {
-            "species": "Kingdra",
+            "species": "Greninja",
             "min": 87,
-            "max": 89
+            "max": 89,
+            "form": 2
+          },
+          {
+            "species": "Greninja",
+            "min": 87,
+            "max": 89,
+            "form": 2
           }
         ],
         "super_rod": [
+          {
+            "species": "Basculegion",
+            "min": 87,
+            "max": 89
+          },
           {
             "species": "Gyarados",
             "min": 87,
@@ -30778,12 +30774,7 @@
             "max": 89
           },
           {
-            "species": "Basculegion",
-            "min": 87,
-            "max": 89
-          },
-          {
-            "species": "Basculegion",
+            "species": "Barraskewda",
             "min": 87,
             "max": 89
           }
@@ -30859,12 +30850,12 @@
         ],
         "surf": [
           {
-            "species": "Politoed",
+            "species": "Walrein",
             "min": 88,
             "max": 90
           },
           {
-            "species": "Walrein",
+            "species": "Politoed",
             "min": 88,
             "max": 90
           },
@@ -30874,12 +30865,12 @@
             "max": 90
           },
           {
-            "species": "Politoed",
+            "species": "Dewgong",
             "min": 88,
             "max": 90
           },
           {
-            "species": "Politoed",
+            "species": "Dewgong",
             "min": 88,
             "max": 90
           }
@@ -30901,12 +30892,12 @@
             "max": 90
           },
           {
-            "species": "Octillery",
+            "species": "Seaking",
             "min": 88,
             "max": 90
           },
           {
-            "species": "Octillery",
+            "species": "Seaking",
             "min": 88,
             "max": 90
           }
@@ -31115,6 +31106,11 @@
       "methods": {
         "surf": [
           {
+            "species": "Lapras",
+            "min": 89,
+            "max": 91
+          },
+          {
             "species": "Kingdra",
             "min": 89,
             "max": 91
@@ -31130,12 +31126,7 @@
             "max": 91
           },
           {
-            "species": "Lapras",
-            "min": 89,
-            "max": 91
-          },
-          {
-            "species": "Lapras",
+            "species": "Tatsugiri",
             "min": 89,
             "max": 91
           }
@@ -31143,11 +31134,6 @@
         "super_rod": [
           {
             "species": "Gyarados",
-            "min": 89,
-            "max": 91
-          },
-          {
-            "species": "Dracovish",
             "min": 89,
             "max": 91
           },
@@ -31162,7 +31148,12 @@
             "max": 91
           },
           {
-            "species": "Kingdra",
+            "species": "Dracovish",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Dracovish",
             "min": 89,
             "max": 91
           }
@@ -31177,6 +31168,16 @@
       "methods": {
         "surf": [
           {
+            "species": "Tentacruel",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Starmie",
+            "min": 78,
+            "max": 80
+          },
+          {
             "species": "Mantine",
             "min": 78,
             "max": 80
@@ -31187,24 +31188,24 @@
             "max": 80
           },
           {
-            "species": "Starmie",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Tentacruel",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Tentacruel",
+            "species": "Lanturn",
             "min": 78,
             "max": 80
           }
         ],
         "super_rod": [
           {
+            "species": "Clawitzer",
+            "min": 78,
+            "max": 80
+          },
+          {
             "species": "Kingler",
+            "min": 78,
+            "max": 80
+          },
+          {
+            "species": "Wailord",
             "min": 78,
             "max": 80
           },
@@ -31214,17 +31215,7 @@
             "max": 80
           },
           {
-            "species": "Clawitzer",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Wailord",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Wailord",
+            "species": "Sharpedo",
             "min": 78,
             "max": 80
           }
@@ -31239,12 +31230,12 @@
       "methods": {
         "surf": [
           {
-            "species": "Poliwrath",
+            "species": "Tentacruel",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Tentacruel",
+            "species": "Poliwrath",
             "min": 78,
             "max": 80
           },
@@ -31266,12 +31257,12 @@
         ],
         "super_rod": [
           {
-            "species": "Kingler",
+            "species": "Octillery",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Crawdaunt",
+            "species": "Kingler",
             "min": 78,
             "max": 80
           },
@@ -31281,12 +31272,12 @@
             "max": 80
           },
           {
-            "species": "Octillery",
+            "species": "Crawdaunt",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Octillery",
+            "species": "Crawdaunt",
             "min": 78,
             "max": 80
           }
@@ -31301,12 +31292,17 @@
       "methods": {
         "surf": [
           {
+            "species": "Lapras",
+            "min": 78,
+            "max": 80
+          },
+          {
             "species": "Mantine",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Lapras",
+            "species": "Jellicent",
             "min": 78,
             "max": 80
           },
@@ -31316,12 +31312,7 @@
             "max": 80
           },
           {
-            "species": "Jellicent",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Jellicent",
+            "species": "Pelipper",
             "min": 78,
             "max": 80
           }
@@ -31359,7 +31350,7 @@
       "enc_id": 171,
       "split": 9,
       "name": "Burned Tower (Johto)",
-      "note": "Legendary Beasts shrine (Raikou/Entei/Suicune) \u2014 Fire/Ghost/Electric redux ecology",
+      "note": "Legendary Beasts shrine (Raikou/Entei/Suicune) — Fire/Ghost/Electric redux ecology",
       "methods": {
         "grass": [
           {
@@ -32099,7 +32090,7 @@
         ],
         "surf": [
           {
-            "species": "Quagsire",
+            "species": "Jellicent",
             "min": 79,
             "max": 81
           },
@@ -32109,7 +32100,7 @@
             "max": 81
           },
           {
-            "species": "Jellicent",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           },
@@ -32126,17 +32117,17 @@
         ],
         "super_rod": [
           {
-            "species": "Seaking",
-            "min": 79,
-            "max": 81
-          },
-          {
             "species": "Gyarados",
             "min": 79,
             "max": 81
           },
           {
             "species": "Whiscash",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Seaking",
             "min": 79,
             "max": 81
           },
@@ -32222,7 +32213,7 @@
         ],
         "surf": [
           {
-            "species": "Quagsire",
+            "species": "Jellicent",
             "min": 79,
             "max": 81
           },
@@ -32232,7 +32223,7 @@
             "max": 81
           },
           {
-            "species": "Jellicent",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           },
@@ -32249,17 +32240,17 @@
         ],
         "super_rod": [
           {
-            "species": "Seaking",
-            "min": 79,
-            "max": 81
-          },
-          {
             "species": "Gyarados",
             "min": 79,
             "max": 81
           },
           {
             "species": "Whiscash",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Seaking",
             "min": 79,
             "max": 81
           },
@@ -32350,37 +32341,27 @@
             "max": 82
           },
           {
-            "species": "Quagsire",
-            "min": 80,
-            "max": 82
-          },
-          {
             "species": "Omastar",
             "min": 80,
             "max": 82
           },
           {
-            "species": "Tentacruel",
+            "species": "Quagsire",
             "min": 80,
             "max": 82
           },
           {
-            "species": "Tentacruel",
+            "species": "Quagsire",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "species": "Quagsire",
             "min": 80,
             "max": 82
           }
         ],
         "super_rod": [
-          {
-            "species": "Kingler",
-            "min": 80,
-            "max": 82
-          },
-          {
-            "species": "Corsola",
-            "min": 80,
-            "max": 82
-          },
           {
             "species": "Barbaracle",
             "min": 80,
@@ -32392,7 +32373,17 @@
             "max": 82
           },
           {
-            "species": "Kingler",
+            "species": "Corsola",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "species": "Corsola",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "species": "Corsola",
             "min": 80,
             "max": 82
           }
@@ -32484,27 +32475,17 @@
             "max": 84
           },
           {
-            "species": "Golduck",
+            "species": "Masquerain",
             "min": 82,
             "max": 84
           },
           {
-            "species": "Golduck",
+            "species": "Masquerain",
             "min": 82,
             "max": 84
           }
         ],
         "super_rod": [
-          {
-            "species": "Poliwrath",
-            "min": 82,
-            "max": 84
-          },
-          {
-            "species": "Seaking",
-            "min": 82,
-            "max": 84
-          },
           {
             "species": "Basculgion",
             "min": 82,
@@ -32516,7 +32497,17 @@
             "max": 84
           },
           {
-            "species": "Poliwrath",
+            "species": "Seaking",
+            "min": 82,
+            "max": 84
+          },
+          {
+            "species": "Seaking",
+            "min": 82,
+            "max": 84
+          },
+          {
+            "species": "Seaking",
             "min": 82,
             "max": 84
           }
@@ -32806,12 +32797,12 @@
             "max": 81
           },
           {
-            "species": "Slowbro",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Slowbro",
+            "species": "Quagsire",
             "min": 79,
             "max": 81
           }
@@ -32819,6 +32810,11 @@
         "super_rod": [
           {
             "species": "Kingler",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Lanturn",
             "min": 79,
             "max": 81
           },
@@ -32833,12 +32829,7 @@
             "max": 81
           },
           {
-            "species": "Lanturn",
-            "min": 79,
-            "max": 81
-          },
-          {
-            "species": "Lanturn",
+            "species": "Seaking",
             "min": 79,
             "max": 81
           }
@@ -32930,24 +32921,24 @@
             "max": 81
           },
           {
-            "species": "Slowking",
+            "species": "Toxapex",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Slowking",
+            "species": "Toxapex",
             "min": 79,
             "max": 81
           }
         ],
         "super_rod": [
           {
-            "species": "Kingler",
+            "species": "Basculegion",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Basculegion",
+            "species": "Milotic",
             "min": 79,
             "max": 81
           },
@@ -32957,12 +32948,12 @@
             "max": 81
           },
           {
-            "species": "Milotic",
+            "species": "Kingler",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Milotic",
+            "species": "Kingler",
             "min": 79,
             "max": 81
           }
@@ -33303,11 +33294,6 @@
         ],
         "surf": [
           {
-            "species": "Quagsire",
-            "min": 89,
-            "max": 91
-          },
-          {
             "species": "Whiscash",
             "min": 89,
             "max": 91
@@ -33326,14 +33312,14 @@
             "species": "Quagsire",
             "min": 89,
             "max": 91
+          },
+          {
+            "species": "Quagsire",
+            "min": 89,
+            "max": 91
           }
         ],
         "super_rod": [
-          {
-            "species": "Whiscash",
-            "min": 89,
-            "max": 91
-          },
           {
             "species": "Gorebyss",
             "min": 89,
@@ -33341,6 +33327,11 @@
           },
           {
             "species": "Barrskewda",
+            "min": 89,
+            "max": 91
+          },
+          {
+            "species": "Whiscash",
             "min": 89,
             "max": 91
           },
@@ -33625,34 +33616,34 @@
             "max": 92
           },
           {
-            "species": "Pelipper",
-            "min": 90,
-            "max": 92
-          },
-          {
             "species": "Barbaracle",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Tentacruel",
+            "species": "Pelipper",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Tentacruel",
+            "species": "Pelipper",
+            "min": 90,
+            "max": 92
+          },
+          {
+            "species": "Pelipper",
             "min": 90,
             "max": 92
           }
         ],
         "super_rod": [
           {
-            "species": "Kingler",
+            "species": "Octillery",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Octillery",
+            "species": "Kingler",
             "min": 90,
             "max": 92
           },
@@ -33662,12 +33653,12 @@
             "max": 92
           },
           {
-            "species": "Kingler",
+            "species": "Qwilfish",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Kingler",
+            "species": "Qwilfish",
             "min": 90,
             "max": 92
           }
@@ -33758,22 +33749,17 @@
             "max": 92
           },
           {
-            "species": "Tentacruel",
+            "species": "Toxapex",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Tentacruel",
+            "species": "Toxapex",
             "min": 90,
             "max": 92
           }
         ],
         "super_rod": [
-          {
-            "species": "Lanturn",
-            "min": 90,
-            "max": 92
-          },
           {
             "species": "Cloyster",
             "min": 90,
@@ -33781,6 +33767,11 @@
           },
           {
             "species": "Starmie",
+            "min": 90,
+            "max": 92
+          },
+          {
+            "species": "Lanturn",
             "min": 90,
             "max": 92
           },
@@ -33995,9 +33986,14 @@
       "enc_id": 185,
       "split": 9,
       "name": "Dragon's Den (Johto)",
-      "note": "Clair's sacred dragon waters \u2014 elite Dragon/Water ecology",
+      "note": "Clair's sacred dragon waters — elite Dragon/Water ecology",
       "methods": {
         "surf": [
+          {
+            "species": "Dragonite",
+            "min": 89,
+            "max": 91
+          },
           {
             "species": "Kingdra",
             "min": 89,
@@ -34014,17 +34010,17 @@
             "max": 91
           },
           {
-            "species": "Dragonite",
-            "min": 89,
-            "max": 91
-          },
-          {
-            "species": "Dragonite",
+            "species": "Tatsugiri",
             "min": 89,
             "max": 91
           }
         ],
         "super_rod": [
+          {
+            "species": "Basculegion",
+            "min": 89,
+            "max": 91
+          },
           {
             "species": "Gyarados",
             "min": 89,
@@ -34041,12 +34037,7 @@
             "max": 91
           },
           {
-            "species": "Basculegion",
-            "min": 89,
-            "max": 91
-          },
-          {
-            "species": "Basculegion",
+            "species": "Milotic",
             "min": 89,
             "max": 91
           }
@@ -34061,12 +34052,12 @@
       "methods": {
         "surf": [
           {
-            "species": "Gastrodon",
+            "species": "Poliwrath",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Quagsire",
+            "species": "Gastrodon",
             "min": 78,
             "max": 80
           },
@@ -34076,17 +34067,22 @@
             "max": 80
           },
           {
-            "species": "Poliwrath",
+            "species": "Quagsire",
             "min": 78,
             "max": 80
           },
           {
-            "species": "Poliwrath",
+            "species": "Quagsire",
             "min": 78,
             "max": 80
           }
         ],
         "super_rod": [
+          {
+            "species": "Octillery",
+            "min": 78,
+            "max": 80
+          },
           {
             "species": "Kingler",
             "min": 78,
@@ -34103,12 +34099,7 @@
             "max": 80
           },
           {
-            "species": "Octillery",
-            "min": 78,
-            "max": 80
-          },
-          {
-            "species": "Octillery",
+            "species": "Sharpedo",
             "min": 78,
             "max": 80
           }
@@ -34184,11 +34175,6 @@
         ],
         "surf": [
           {
-            "species": "Seaking",
-            "min": 85,
-            "max": 87
-          },
-          {
             "species": "Golduck",
             "min": 85,
             "max": 87
@@ -34207,11 +34193,16 @@
             "species": "Seaking",
             "min": 85,
             "max": 87
+          },
+          {
+            "species": "Seaking",
+            "min": 85,
+            "max": 87
           }
         ],
         "super_rod": [
           {
-            "species": "Seaking",
+            "species": "Basculin",
             "min": 85,
             "max": 87
           },
@@ -34221,7 +34212,7 @@
             "max": 87
           },
           {
-            "species": "Basculin",
+            "species": "Seaking",
             "min": 85,
             "max": 87
           },
@@ -34242,7 +34233,7 @@
       "enc_id": 188,
       "split": 9,
       "name": "Bell Tower (Johto)",
-      "note": "Ho-Oh sacred pagoda \u2014 Golden Fire/Psychic/Ghost redux sanctuary",
+      "note": "Ho-Oh sacred pagoda — Golden Fire/Psychic/Ghost redux sanctuary",
       "methods": {
         "grass": [
           {
@@ -34937,7 +34928,7 @@
         ],
         "surf": [
           {
-            "species": "Seaking",
+            "species": "Floatzel",
             "min": 90,
             "max": 92
           },
@@ -34947,7 +34938,7 @@
             "max": 92
           },
           {
-            "species": "Floatzel",
+            "species": "Seaking",
             "min": 90,
             "max": 92
           },
@@ -34964,12 +34955,12 @@
         ],
         "super_rod": [
           {
-            "species": "Seaking",
+            "species": "Basculin",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Basculin",
+            "species": "Seaking",
             "min": 90,
             "max": 92
           },
@@ -34979,12 +34970,12 @@
             "max": 92
           },
           {
-            "species": "Seaking",
+            "species": "Wugtrio",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Seaking",
+            "species": "Wugtrio",
             "min": 90,
             "max": 92
           }
@@ -35977,11 +35968,6 @@
         ],
         "surf": [
           {
-            "species": "Seaking",
-            "min": 85,
-            "max": 87
-          },
-          {
             "species": "Golduck",
             "min": 85,
             "max": 87
@@ -36000,11 +35986,16 @@
             "species": "Seaking",
             "min": 85,
             "max": 87
+          },
+          {
+            "species": "Seaking",
+            "min": 85,
+            "max": 87
           }
         ],
         "super_rod": [
           {
-            "species": "Seaking",
+            "species": "Basculin",
             "min": 85,
             "max": 87
           },
@@ -36014,7 +36005,7 @@
             "max": 87
           },
           {
-            "species": "Basculin",
+            "species": "Seaking",
             "min": 85,
             "max": 87
           },
@@ -36100,11 +36091,6 @@
         ],
         "surf": [
           {
-            "species": "Seaking",
-            "min": 85,
-            "max": 87
-          },
-          {
             "species": "Golduck",
             "min": 85,
             "max": 87
@@ -36123,11 +36109,16 @@
             "species": "Seaking",
             "min": 85,
             "max": 87
+          },
+          {
+            "species": "Seaking",
+            "min": 85,
+            "max": 87
           }
         ],
         "super_rod": [
           {
-            "species": "Seaking",
+            "species": "Basculin",
             "min": 85,
             "max": 87
           },
@@ -36137,7 +36128,7 @@
             "max": 87
           },
           {
-            "species": "Basculin",
+            "species": "Seaking",
             "min": 85,
             "max": 87
           },
@@ -36223,7 +36214,7 @@
         ],
         "surf": [
           {
-            "species": "Seaking",
+            "species": "Lumineon",
             "min": 79,
             "max": 81
           },
@@ -36233,7 +36224,7 @@
             "max": 81
           },
           {
-            "species": "Lumineon",
+            "species": "Seaking",
             "min": 79,
             "max": 81
           },
@@ -36250,7 +36241,7 @@
         ],
         "super_rod": [
           {
-            "species": "Seaking",
+            "species": "Lumineon",
             "min": 79,
             "max": 81
           },
@@ -36260,7 +36251,7 @@
             "max": 81
           },
           {
-            "species": "Lumineon",
+            "species": "Seaking",
             "min": 79,
             "max": 81
           },
@@ -36346,7 +36337,7 @@
         ],
         "surf": [
           {
-            "species": "Seaking",
+            "species": "Barrskewda",
             "min": 89,
             "max": 91
           },
@@ -36356,7 +36347,7 @@
             "max": 91
           },
           {
-            "species": "Barrskewda",
+            "species": "Seaking",
             "min": 89,
             "max": 91
           },
@@ -36373,7 +36364,7 @@
         ],
         "super_rod": [
           {
-            "species": "Seaking",
+            "species": "Basculgion",
             "min": 89,
             "max": 91
           },
@@ -36383,7 +36374,7 @@
             "max": 91
           },
           {
-            "species": "Basculgion",
+            "species": "Seaking",
             "min": 89,
             "max": 91
           },
@@ -36717,7 +36708,7 @@
         ],
         "surf": [
           {
-            "species": "Swanna",
+            "species": "Eelektross",
             "min": 80,
             "max": 82
           },
@@ -36727,7 +36718,7 @@
             "max": 82
           },
           {
-            "species": "Eelektross",
+            "species": "Swanna",
             "min": 80,
             "max": 82
           },
@@ -36744,17 +36735,17 @@
         ],
         "super_rod": [
           {
-            "species": "Crawdaunt",
-            "min": 80,
-            "max": 82
-          },
-          {
             "species": "Drednaw",
             "min": 80,
             "max": 82
           },
           {
             "species": "Stunfisk",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "species": "Crawdaunt",
             "min": 80,
             "max": 82
           },
@@ -36855,27 +36846,17 @@
             "max": 92
           },
           {
-            "species": "Poliwrath",
+            "species": "Masquerain",
             "min": 90,
             "max": 92
           },
           {
-            "species": "Poliwrath",
+            "species": "Masquerain",
             "min": 90,
             "max": 92
           }
         ],
         "super_rod": [
-          {
-            "species": "Poliwrath",
-            "min": 90,
-            "max": 92
-          },
-          {
-            "species": "Whiscash",
-            "min": 90,
-            "max": 92
-          },
           {
             "species": "Basculgion",
             "min": 90,
@@ -36887,7 +36868,17 @@
             "max": 92
           },
           {
-            "species": "Poliwrath",
+            "species": "Whiscash",
+            "min": 90,
+            "max": 92
+          },
+          {
+            "species": "Whiscash",
+            "min": 90,
+            "max": 92
+          },
+          {
+            "species": "Whiscash",
             "min": 90,
             "max": 92
           }
@@ -36898,7 +36889,7 @@
       "enc_id": 208,
       "split": 9,
       "name": "Ice Path (Johto)",
-      "note": "Glacial passage before Blackthorn \u2014 Ice/Steel/Fighting redux ecology",
+      "note": "Glacial passage before Blackthorn — Ice/Steel/Fighting redux ecology",
       "methods": {
         "grass": [
           {
@@ -37443,7 +37434,7 @@
         ],
         "surf": [
           {
-            "species": "Jellicent",
+            "species": "Golisopod",
             "min": 79,
             "max": 81
           },
@@ -37453,7 +37444,7 @@
             "max": 81
           },
           {
-            "species": "Golisopod",
+            "species": "Jellicent",
             "min": 79,
             "max": 81
           },
@@ -37470,12 +37461,12 @@
         ],
         "super_rod": [
           {
-            "species": "Alomomola",
+            "species": "Grapploct",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Grapploct",
+            "species": "Alomomola",
             "min": 79,
             "max": 81
           },
@@ -37485,12 +37476,12 @@
             "max": 81
           },
           {
-            "species": "Alomomola",
+            "species": "Luvdisc",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Alomomola",
+            "species": "Luvdisc",
             "min": 79,
             "max": 81
           }
@@ -37641,22 +37632,22 @@
             "max": 81
           },
           {
-            "species": "Seadra",
-            "min": 79,
-            "max": 81
-          },
-          {
             "species": "Jellicent",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Tentacruel",
+            "species": "Seadra",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Tentacruel",
+            "species": "Seadra",
+            "min": 79,
+            "max": 81
+          },
+          {
+            "species": "Seadra",
             "min": 79,
             "max": 81
           }
@@ -37678,12 +37669,12 @@
             "max": 81
           },
           {
-            "species": "Gyarados",
+            "species": "Gorebyss",
             "min": 79,
             "max": 81
           },
           {
-            "species": "Gyarados",
+            "species": "Gorebyss",
             "min": 79,
             "max": 81
           }
@@ -37694,7 +37685,7 @@
       "enc_id": 215,
       "split": 9,
       "name": "Whirl Islands (Johto)",
-      "note": "Lugia oceanic cavern \u2014 Water/Ice/Psychic redux sanctuary",
+      "note": "Lugia oceanic cavern — Water/Ice/Psychic redux sanctuary",
       "methods": {
         "grass": [
           {
@@ -37834,22 +37825,22 @@
             "max": 82
           },
           {
-            "species": "Seadra",
-            "min": 80,
-            "max": 82
-          },
-          {
             "species": "Jellicent",
             "min": 80,
             "max": 82
           },
           {
-            "species": "Tentacruel",
+            "species": "Seadra",
             "min": 80,
             "max": 82
           },
           {
-            "species": "Tentacruel",
+            "species": "Seadra",
+            "min": 80,
+            "max": 82
+          },
+          {
+            "species": "Seadra",
             "min": 80,
             "max": 82
           }
@@ -37871,12 +37862,12 @@
             "max": 82
           },
           {
-            "species": "Gyarados",
+            "species": "Gorebyss",
             "min": 80,
             "max": 82
           },
           {
-            "species": "Gyarados",
+            "species": "Gorebyss",
             "min": 80,
             "max": 82
           }

@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
+  "description": "Boundless Black 2 Redux — Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
   "species": [
     {
       "species": "Beedrill",
@@ -72,17 +72,17 @@
     },
     {
       "species": "Ledian",
-      "hp": 78,
-      "atk": 60,
-      "def": 75,
-      "spa": 62,
+      "hp": 90,
+      "atk": 50,
+      "def": 90,
+      "spa": 55,
       "spd": 125,
-      "spe": 100,
+      "spe": 90,
       "type2": "Fighting",
       "ability1": "Huge Power",
       "ability2": "Iron Fist",
       "ability_hidden": "Tinted Lens",
-      "note": "BST 390 -> 500 (Bug/Fighting Huge Power/Iron Fist, balanced 60 base Atk)",
+      "note": "Bug/Fighting puncher (500 BST, Azumarill-parity 50 Atk Huge Power or Iron Fist, bulky 90/90/125 defensive frame)",
       "reason": "Balanced Huge Power/Iron Fist Bug/Fighting striker (500 BST; 60 Atk avoids Ubers power creep)"
     },
     {
@@ -1093,7 +1093,7 @@
       "ability1": "Thick Fat",
       "ability2": "Slush Rush",
       "ability_hidden": "Ice Body",
-      "note": "Fur Coat / Thick Fat polar tank (545)"
+      "note": "Water/Ice bulky tank with Thick Fat / Slush Rush snow synergy"
     },
     {
       "species": "Swalot",
@@ -1325,7 +1325,7 @@
       "ability1": "Levitate",
       "ability2": "Filter",
       "ability_hidden": "Levitate",
-      "note": "Ice/Steel Levitate/Ice Scales fortress (535)"
+      "note": "Fast Ice utility spinner with Levitate / Filter defensive niche"
     },
     {
       "species": "Heatmor",
@@ -1616,7 +1616,7 @@
       "ability1": "Aftermath",
       "ability2": "Transistor",
       "ability_hidden": "Soundproof",
-      "note": "Electric/Steel metallic Pok\u00e9 Ball (3-hack consensus; 11 resistances + Flash Cannon)",
+      "note": "Electric/Steel metallic Poké Ball (3-hack consensus; 11 resistances + Flash Cannon)",
       "type1": "Electric",
       "type2": "Steel"
     },
@@ -1798,7 +1798,7 @@
       "ability1": "Toxic Boost",
       "ability2": "Tough Claws",
       "ability_hidden": "Immunity",
-      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 \u2014 fits Split 6 cleanly)",
+      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 — fits Split 6 cleanly)",
       "reason": "CW2-scale Normal/Fighting Toxic Boost/Tough Claws mongoose (525 BST)"
     },
     {
@@ -6207,7 +6207,8 @@
       "ability1": "Snow Warning",
       "ability2": "Clear Body",
       "ability_hidden": "Filter",
-      "reason": "Iceberg Chamber Lv75 Regi: Ice Scales special fortress or Clear Body"
+      "reason": "Iceberg Chamber Lv75 Regi: Ice Scales special fortress or Clear Body",
+      "note": "Legendary special wall with Snow Warning / Clear Body snow-setting niche"
     },
     {
       "species": "Registeel",
@@ -7721,7 +7722,7 @@
       "reason": "CW2 pre-evo parity with Sandslash (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran\u246e",
+      "species": "Nidoran⑮",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -7747,7 +7748,7 @@
       "reason": "CW2 pre-evo parity with Nidoqueen (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran\u246d",
+      "species": "Nidoran⑭",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -9662,14 +9663,16 @@
       "spa": 65,
       "spd": 60,
       "spe": 35,
-      "reason": "CW2 pre-evo parity with Walrein (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Walrein (+60 BST, mirrors Slot 1/2 abilities)",
+      "note": "Water/Ice bulky tank with Thick Fat / Slush Rush snow synergy"
     },
     {
       "species": "Sealeo",
       "ability1": "Thick Fat",
       "ability2": "Slush Rush",
       "ability_hidden": "Ice Body",
-      "reason": "CW2 pre-evo parity with Walrein (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Walrein (+0 BST, mirrors Slot 1/2 abilities)",
+      "note": "Water/Ice bulky tank with Thick Fat / Slush Rush snow synergy"
     },
     {
       "species": "Clamperl",
@@ -11042,7 +11045,7 @@
       "reason": "CW2 pre-evo parity with Talonflame (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
       "ability_hidden": "Natural Cure",
@@ -12474,7 +12477,7 @@
       "note": "Form parity with Vivillon Redux (450 BST)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 1,
       "hp": 50,
       "atk": 44,
@@ -12486,10 +12489,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 2,
       "hp": 50,
       "atk": 44,
@@ -12501,10 +12504,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 3,
       "hp": 50,
       "atk": 44,
@@ -12516,10 +12519,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 4,
       "hp": 50,
       "atk": 44,
@@ -12531,7 +12534,7 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
       "species": "Floette",
@@ -13056,6 +13059,50 @@
       "spe": 140,
       "note": "Shadow Rider outlier trim (680->655 BST; pairs with Astral Barrage 110 BP)",
       "form": 2
+    },
+    {
+      "species": "Regigigas",
+      "form": 0,
+      "hp": 110,
+      "atk": 140,
+      "def": 110,
+      "spa": 80,
+      "spd": 110,
+      "spe": 100,
+      "ability1": "Clear Body",
+      "ability2": "Mold Breaker",
+      "ability_hidden": "Slow Start",
+      "note": "Static Twist Mountain Lv 80 Legendary: Clear Body/Mold Breaker replaces crippling Slow Start with measured 650 BST"
+    },
+    {
+      "species": "Dialga",
+      "form": 0,
+      "ability1": "Filter",
+      "ability2": "Telepathy",
+      "ability_hidden": "Pressure",
+      "note": "Static Reversal Mountain Lv 80 Legendary: Filter replaces generic Pressure for rewarding postgame build-around bulk"
+    },
+    {
+      "species": "Palkia",
+      "form": 0,
+      "ability1": "Super Luck",
+      "ability2": "Telepathy",
+      "ability_hidden": "Pressure",
+      "note": "Static Seaside Cave Lv 80 Legendary: Super Luck + Spacial Rend synergy replaces generic Pressure"
+    },
+    {
+      "species": "Calyrex",
+      "form": 0,
+      "hp": 100,
+      "atk": 80,
+      "def": 85,
+      "spa": 95,
+      "spd": 85,
+      "spe": 85,
+      "ability1": "Magic Guard",
+      "ability2": "Psychic Surge",
+      "ability_hidden": "Unnerve",
+      "note": "Base Calyrex lifted 500->530 BST with Magic Guard/Psychic Surge replacing dud Unnerve"
     }
   ],
   "evolutions": [

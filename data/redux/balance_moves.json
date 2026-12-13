@@ -728,7 +728,9 @@
     {
       "move": "Parabolic Charge",
       "power": 75,
-      "reason": "CW2-style Electric drain STAB (65->75 BP)"
+      "reason": "CW2-style Electric drain STAB (65->75 BP)",
+      "pp": 15,
+      "note": "Draining Electric STAB parity with Giga Drain / Drain Punch (75 BP, 15 PP)"
     },
     {
       "move": "Venoshock",

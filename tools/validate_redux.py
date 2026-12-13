@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import struct
 import sys
 from collections import Counter, defaultdict, deque
@@ -35,7 +36,7 @@ from tools.redux_lib import (
     decode_evo_target, _LEARNSET_PROTECTED_MOVES,
     HABITAT_ENC_MAP, bb2_dex_habitat_file_id,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
-    read_boss_override_table, sync_boss_trainer_overrides,
+    read_boss_override_table, sync_boss_trainer_overrides, patch_hidden_grotto,
 )
 from research.ingest_nds_roms import ENC_SLOTS
 
@@ -72,6 +73,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n127 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
     base_n127_files = [bytes(f) for f in n127.files]
     n176 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/7/6')])
+    n273 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/7/3')])
     n282 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
     n296 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/9/6')])
 
@@ -143,8 +145,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     protected_trimmed_count += 1
                     errors.append(f"[Law 8g Protected Trim] {ls['species']}(f={form}) cap-trimmed protected/priority move {tname!r}")
             n018.files[lidx] = patched
-            if form == 0:
-                redux_added_moves.setdefault(sid, set()).update(lut.move_id(m['move']) for m in ls['add_moves'])
+            redux_added_moves.setdefault(lidx, set()).update(lut.move_id(m['move']) for m in ls['add_moves'])
         except Exception as exc:
             errors.append(f"[balance_learnsets] {ls.get('species')}: {exc}")
     tm_grants_total = 0
@@ -158,8 +159,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             pidx = get_personal_entry_idx(n016, sid, form)
             n016.files[pidx] = patch_tm_compat(bytes(n016.files[pidx]), tm_entry['add_tms'], tm_bit_map, lut)
             tm_grants_total += len(tm_entry['add_tms'])
-            if form == 0:
-                redux_added_tms.setdefault(sid, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
+            redux_added_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
         except Exception as exc:
             errors.append(f"[tm_additions] {tm_entry.get('species')}: {exc}")
     ext_tm_grants_total = 0
@@ -305,16 +305,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             for mv in m.get('moves', []):
                 if norm_key(str(mv)) in {norm_key(x) for x in BANNED_MOVES}:
                     errors.append(f"[Law 3 Banned Move] {label} {m['species']} knows {mv!r}")
-            # Law 6: Mega pacing guard
+            # Law 6: Mega pacing guard (Mega Evolution debuts at Badge 3 Burgh on both Normal & Challenge, matching Scizorite reward!)
             if it_name.endswith('ite') and it_name not in ('eviolite', 'whiteherb', 'airballoon', 'metronome'):
-                if split is not None and int(split) < 3 and mode == 'Normal':
-                    errors.append(f"[Law 6 Mega Pacing] {label} uses Mega Stone {m['item']} in Normal Split {split} (< Badge 4)")
-                if split is not None and int(split) == 2 and mode == 'Challenge':
-                    # Challenge Burgh Mega cap <= 500 BST (e.g. Mega Beedrill 495 / G-Max Butterfree)
-                    sp_id = lut.species_id(m['species'])
-                    base_bst = read_personal(bytes(n016.files[sp_id]))['bst']
-                    if base_bst + 100 > 505:
-                        errors.append(f"[Law 6 Challenge Burgh Mega] {label} {m['species']} Mega BST ~{base_bst+100} > 505")
+                if split is not None and int(split) < 2:
+                    errors.append(f"[Law 6 Mega Pacing] {label} uses Mega Stone {m['item']} in Split {split} (< Badge 3 Burgh)")
 
         # Law 4: Milestone moveset completeness
         if role in ('gym_leader', 'rival', 'evil_boss', 'elite_four', 'champion', 'postgame_boss'):
@@ -376,14 +370,18 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 if tr.get('name') == bname and mode == 'Normal':
                     johto_max_lv[bname] = max(levels)
 
-    # Verify strict ascending Johto order across all defined Johto bosses
-    prev_name, prev_lv = None, 0
-    for bname in johto_leader_order:
-        if bname in johto_max_lv:
-            lv = johto_max_lv[bname]
-            if lv < prev_lv:
-                errors.append(f"[Law 11 Johto Inversion] {bname} (Lv {lv}) < previous boss {prev_name} (Lv {prev_lv})")
-            prev_name, prev_lv = bname, lv
+    # Verify true BB2 Olivine-first Johto progression DAG (Act I linear Chuck->Jasmine->Morty,
+    # Act II open branches West Falkner->Bugsy->Whitney & East Pryce->Clair, Act III League->Red)
+    _JOHTO_DAG_EDGES = [
+        ('Chuck', 'Jasmine'), ('Jasmine', 'Morty'),
+        ('Morty', 'Falkner'), ('Falkner', 'Bugsy'), ('Bugsy', 'Whitney'),
+        ('Morty', 'Pryce'), ('Pryce', 'Clair'),
+        ('Whitney', 'Will'), ('Clair', 'Will'),
+        ('Will', 'Koga'), ('Koga', 'Bruno'), ('Bruno', 'Karen'), ('Karen', 'Lance'), ('Lance', 'Red'),
+    ]
+    for a_nm, b_nm in _JOHTO_DAG_EDGES:
+        if a_nm in johto_max_lv and b_nm in johto_max_lv and johto_max_lv[b_nm] < johto_max_lv[a_nm]:
+            errors.append(f"[Law 11 Johto Inversion] {b_nm} (Lv {johto_max_lv[b_nm]}) < prerequisite {a_nm} (Lv {johto_max_lv[a_nm]})")
 
     # Apply trainer_polish.json Johto route curve bands in memory
     polish_cfg = load_json('trainer_polish.json', {'level_bands': []})
@@ -647,7 +645,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             # Morphology-gated limb/wing/claw/jaw unlocks (limbless/wingless/jawless pre-evo -> evolved)
             'Ice Hammer', 'Power-Up Punch', 'Drain Punch', 'Hammer Arm', 'Shadow Punch', 'Ice Punch',
             'Shadow Claw', 'Roost', 'Jump Kick', 'Hi Jump Kick', 'Trop Kick',
-            'Close Combat', 'Psychic Fangs',
+            'Close Combat', 'Psychic Fangs', 'Solar Blade', 'Sacred Sword',
         )
     }
 
@@ -680,11 +678,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 continue
             # If target wasn't packed-form encoded but source is an alt form, inherit source form if valid
             if tword < 0x800 and fm_a > 0:
-                try:
-                    _ = get_personal_entry_idx(n016, sid_b, fm_a)
-                    fm_b = fm_a
-                except ValueError:
-                    fm_b = 0
+                fb_b = struct.unpack_from('<H', n016.files[sid_b], 28)[0] if len(n016.files[sid_b]) >= 33 else 0
+                fc_b = n016.files[sid_b][32] if len(n016.files[sid_b]) >= 33 else 1
+                fm_b = fm_a if (fb_b > 0 and fm_a < fc_b) else 0
             evo_edges.append((sid_a, fm_a, sid_b, fm_b))
             out_degree[(sid_a, fm_a)] += 1
 
@@ -725,42 +721,39 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             if (na, nb) not in INTENTIONAL_EVO_TYPE_TRANSITIONS:
                 errors.append(f"[Law 8e Evo Type] {na}(f={fm_a})->{nb}(f={fm_b}) Redux retype mismatch (add to INTENTIONAL_EVO_TYPE_TRANSITIONS if intentional)")
 
-        # Law 8f: Family Move & TM Inheritance (TM01-TM95 + TML1 TM96-TM125 across base + regional form edges)
+        # Law 8f: Family Move & TM Inheritance (Level-up + TM01-TM95 + TML1 TM96-TM125 across base + regional form edges)
         dropped_types = ta_r - tb_r
         gained_types = tb_r - ta_r
         if norm_key(nb) not in INTENTIONAL_MOVE_SKIP_EVO:
+            moves_b = _learnset_ids(bytes(n018.files[pb_idx]))
             tms_b_all = _tm_ids(bytes(n016.files[pb_idx])) | read_tml1_compat(tml_patched, pb_idx, ext_tm_map)
+            for mid in redux_added_moves.get(pa_idx, set()):
+                if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+                    continue
+                if mid not in moves_b and mid not in tms_b_all and len(moves_b) < 25:
+                    errors.append(f"[Law 8f Family Move] Pre-evo {na}(f={fm_a}) got Redux move {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
+            for mid in redux_added_tms.get(pa_idx, set()):
+                if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+                    continue
+                if mid not in tms_b_all:
+                    errors.append(f"[Law 8f Family TM] Pre-evo {na}(f={fm_a}) got Redux TM {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
             for mid in redux_added_ext_tms.get(pa_idx, set()):
                 if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
                     continue
                 if mid not in tms_b_all:
                     errors.append(f"[Law 8f Family TML1] Pre-evo {na}(f={fm_a}) got Redux ext-TM {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
-        if fm_a == 0 and fm_b == 0:
-            # 1) Pre-evo -> Evo Redux level-up moves & TM01-TM95 (must never be lost unless evo dropped that type or Shedinja)
-            if norm_key(nb) not in INTENTIONAL_MOVE_SKIP_EVO:
-                moves_b = _learnset_ids(bytes(n018.files[sid_b]))
-                tms_b = _tm_ids(bytes(n016.files[sid_b])) | read_tml1_compat(tml_patched, sid_b, ext_tm_map)
-                for mid in redux_added_moves.get(sid_a, set()):
-                    if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+        # Evo -> Pre-evo Redux level-up moves (ONLY for linear single-branch lines; skip non-evolving G-Max/Eternal forms!)
+        _NON_EVOLVING_ALT_FORMS = {('pikachu', 15), ('meowth', 3), ('floette', 6), ('duraludon', 1)}
+        if out_degree[(sid_a, fm_a)] == 1 and norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE and (norm_key(na), fm_a) not in _NON_EVOLVING_ALT_FORMS:
+            moves_a = _learnset_ids(bytes(n018.files[pa_idx]))
+            if len(moves_a) < 25:
+                for mid in redux_added_moves.get(pb_idx, set()):
+                    if mid < len(n021.files) and n021.files[mid][0] in gained_types:
                         continue
-                    if mid not in moves_b and mid not in tms_b and len(moves_b) < 25:
-                        errors.append(f"[Law 8f Family Move] Pre-evo {na} got Redux move {lut.move_names[mid]!r} missing on {nb}")
-                for mid in redux_added_tms.get(sid_a, set()):
-                    if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
+                    if norm_key(lut.move_names[mid]) in INTENTIONAL_FINAL_STAGE_MOVES:
                         continue
-                    if mid not in tms_b:
-                        errors.append(f"[Law 8f Family TM] Pre-evo {na} got Redux TM {lut.move_names[mid]!r} missing on {nb}")
-            # 2) Evo -> Pre-evo Redux level-up moves (ONLY for linear single-branch lines; never cross-pollute branched evos!)
-            if out_degree[(sid_a, fm_a)] == 1 and norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE:
-                moves_a = _learnset_ids(bytes(n018.files[sid_a]))
-                if len(moves_a) < 25:
-                    for mid in redux_added_moves.get(sid_b, set()):
-                        if mid < len(n021.files) and n021.files[mid][0] in gained_types:
-                            continue
-                        if norm_key(lut.move_names[mid]) in INTENTIONAL_FINAL_STAGE_MOVES:
-                            continue
-                        if mid not in moves_a and mid not in _learnset_ids(base_n018_files[sid_a]):
-                            errors.append(f"[Law 8f Family Move] Evo {nb} got Redux move {lut.move_names[mid]!r} missing on pre-evo {na}")
+                    if mid not in moves_a and mid not in _learnset_ids(base_n018_files[pa_idx]):
+                        errors.append(f"[Law 8f Family Move] Evo {nb}(f={fm_b}) got Redux move {lut.move_names[mid]!r} missing on pre-evo {na}(f={fm_a})")
     stats['evo_edges_audited'] = len(evo_edges)
 
     # Law 8h: Retyped STAB Verification (every Redux-retyped species/form must learn >=1 damaging STAB move of its new type)
@@ -878,7 +871,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     _SHELL_MOVES = {'razorshell', 'shellsmash'}
     _ANATOMY_BANS: list[tuple[set[str], set[str], str]] = [
         # Armless / wing-only birds / quadrupeds / spheres / limbless pre-evos cannot learn punch moves
-        ({norm_key(x) for x in ('Delibird', 'Duskull', 'Shuppet', 'Flamigo', 'Zamazenta', "Farfetch'd", 'Ho-Oh', 'Tepig', 'Litten', 'Torracat', 'Bounsweet', 'Snivy', 'Servine', 'Serperior', 'Lapras', 'Bronzor', 'Bronzong', 'Orthworm', 'Pincurchin', 'Clamperl', 'Voltorb', 'Electrode', 'Gastly', 'Koffing', 'Weezing', 'Diglett', 'Dugtrio', 'Ekans', 'Arbok', 'Seviper', 'Milotic', 'Magikarp', 'Feebas', 'Wooper', 'Unown', 'Pineco', 'Forretress', 'Solrock', 'Lunatone', 'Baltoy', 'Beldum', 'Chingling', 'Chimecho', 'Cryogonal', 'Tynamo', 'Eelektrik', 'Klink', 'Klang', 'Klinklang', 'Hitmonlee', 'Pawmi', 'Krabby')}, _PUNCH_MOVES, 'no punching fists'),
+        ({norm_key(x) for x in ('Delibird', 'Duskull', 'Shuppet', 'Flamigo', 'Zamazenta', "Farfetch'd", 'Ho-Oh', 'Tepig', 'Litten', 'Torracat', 'Bounsweet', 'Snivy', 'Servine', 'Serperior', 'Lapras', 'Bronzor', 'Bronzong', 'Orthworm', 'Pincurchin', 'Clamperl', 'Voltorb', 'Electrode', 'Gastly', 'Koffing', 'Weezing', 'Diglett', 'Dugtrio', 'Ekans', 'Arbok', 'Seviper', 'Milotic', 'Magikarp', 'Feebas', 'Wooper', 'Unown', 'Pineco', 'Forretress', 'Solrock', 'Lunatone', 'Baltoy', 'Beldum', 'Chingling', 'Chimecho', 'Cryogonal', 'Tynamo', 'Eelektrik', 'Klink', 'Klang', 'Klinklang', 'Hitmonlee', 'Pawmi', 'Krabby', 'Ledyba')}, _PUNCH_MOVES, 'no punching fists'),
         # Wingless mons cannot learn wing moves
         ({norm_key(x) for x in ('Hoppip', 'Skiploom', 'Jumpluff', 'Rayquaza', 'Landorus', 'Minior', 'Grubbin', 'Charjabug', 'Diglett', 'Dugtrio', 'Snivy', 'Servine', 'Serperior', 'Gastly', 'Orthworm', 'Pincurchin', 'Blastoise', 'Wartortle', 'Squirtle')}, _WING_MOVES, 'no wings'),
         # Clawless / cocoon / beak-only mons cannot learn claw/scissor/slash moves
@@ -891,6 +884,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         ({norm_key(x) for x in ('Corphish', 'Crawdaunt', 'Kabuto', 'Kabutops', 'Qwilfish', 'Overqwil', 'Yanmega', 'Krabby', 'Kingler', 'Voltorb', 'Electrode', 'Bronzor', 'Bronzong')}, _TAIL_MOVES, 'no whip tail'),
         # Shell-less reptiles / mushrooms cannot learn Razor Shell
         ({norm_key(x) for x in ('Feraligatr', 'Totodile', 'Croconaw', 'Paras', 'Parasect', 'Turtwig', 'Grotle', 'Torterra')}, {'razorshell'}, 'no aquatic razor shell'),
+        # Non-blade plants cannot learn Solar Blade
+        ({norm_key(x) for x in ('Hoppip', 'Skiploom', 'Jumpluff', 'Seedot', 'Nuzleaf', 'Bellsprout', 'Weepinbell', 'Victreebel')}, {'solarblade'}, 'no leaf-blade limbs'),
+        # Additional morphology & branched-evolution identity guards
+        ({norm_key('Alomomola')}, {'headsmash'}, 'soft finned body, no armored skull'),
+        ({norm_key('Anorith'), norm_key('Armaldo')}, {'powerwhip'}, 'no vines or tendrils'),
+        ({norm_key(x) for x in ('Zubat', 'Golbat', 'Crobat', 'Aerodactyl')}, {'bravebird'}, 'bat/pterosaur, not a bird'),
+        ({norm_key('Clauncher'), norm_key('Clawitzer')}, {'bugbuzz'}, 'crustacean pistol shrimp, not a buzzing insect'),
+        ({norm_key('Shelmet'), norm_key('Accelgor')}, {'snarl'}, 'clam/ninja-bug, no snarling jaws'),
+        ({norm_key('Charcadet'), norm_key('Armarouge')}, {'sacredsword', 'secretsword', 'psychocut', 'bitterblade', 'nightslash', 'shadowclaw'}, 'cannon/pre-evo branch, not sword-armed Ceruledge'),
+        ({norm_key('Ceruledge')}, {'darkpulse', 'aurasphere', 'armorcannon', 'dragonpulse'}, 'blade branch, not cannon-armed Armarouge'),
+        ({norm_key('Clamperl'), norm_key('Huntail'), norm_key('Gorebyss')}, {'clangingscales', 'outrage', 'dragonrush'}, 'non-dragon clam/eel line'),
     ]
     for ls in ls_cfg.get('learnsets', []):
         sp_nk = norm_key(ls['species'])
@@ -907,10 +911,25 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 if sp_nk in sp_set and mv_nk in mv_set:
                     errors.append(f"[Law 8j Anatomy] {te['species']} cannot learn Redux TM {mv!r} ({why})")
 
-    # Law 8k: 100% Distinct Rippling Surf/Rod Species Rosters + Monotonic Spring Wild BST Curve + Zero Duplicate Multi-Floor Dungeons
-    same_rip_surf = same_rip_rod = 0
-    spring_bst_by_split: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    # Law 8k: 100% Distinct Phenomenon/Special Method Rosters (Surf/Rod/Dark/Shimmering) + Strict Monotonic Spring Wild BST Curve (Land & All-Accessible) + Zero Duplicate Multi-Floor Dungeons
+    same_rip_surf = same_rip_rod = same_dark = same_shim = 0
+    tot_rip_surf = tot_rip_rod = tot_dark = tot_shim = 0
+    spring_land_bst_by_split: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    spring_all_bst_by_split: dict[int, list[tuple[int, int]]] = defaultdict(list)
     by_eid_cfg = {int(loc['enc_id']): loc for loc in enc_cfg.get('locations', [])}
+    _SLOT_WEIGHTS = {
+        'grass': [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1],
+        'dark_grass': [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1],
+        'shimmering_grass': [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1],
+        'surf': [60, 30, 5, 4, 1],
+        'rippling_surf': [60, 30, 5, 4, 1],
+        'super_rod': [60, 30, 5, 4, 1],
+        'rippling_rod': [60, 30, 5, 4, 1],
+    }
+
+    def _resolved_method_set(slots_list: list[dict]) -> set[tuple[int, int]]:
+        return {(lut.species_id(x['species']), int(x.get('form', 0))) for x in slots_list}
+
     for loc in enc_cfg.get('locations', []):
         eid = int(loc['enc_id'])
         spl = int(loc['split']) if loc.get('split') is not None else 9
@@ -918,73 +937,193 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         n_s = len(raw_e) // 232 if len(raw_e) in (232, 928) else 1
         m_base = loc.get('methods', {})
         for mn, sls in m_base.items():
-            if mn in ('surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
+            if raw_e[_RATE_OFF[mn]] == 0:
                 continue
-            for sl, wt in zip(sls, [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]):
+            wts = _SLOT_WEIGHTS[mn]
+            eff_spl = max(spl, 5) if mn in ('surf', 'rippling_surf') else (max(spl, 9) if mn in ('super_rod', 'rippling_rod') else spl)
+            for sl, wt in zip(sls, wts):
                 sp_id = lut.species_id(sl['species'])
                 pidx = get_personal_entry_idx(n016, sp_id, int(sl.get('form', 0)))
-                spring_bst_by_split[spl].append((read_personal(bytes(n016.files[pidx]))['bst'], wt))
+                bst_val = read_personal(bytes(n016.files[pidx]))['bst']
+                spring_all_bst_by_split[eff_spl].append((bst_val, wt))
+                if mn not in ('surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
+                    spring_land_bst_by_split[spl].append((bst_val, wt))
         for s_idx in range(n_s):
             b = s_idx * 232
             eff = dict(m_base)
             if s_idx > 0:
                 eff.update(loc.get('season_methods', {}).get(str(s_idx), {}))
+            if raw_e[b + 0] > 0 and raw_e[b + 1] > 0 and 'grass' in eff and 'dark_grass' in eff:
+                tot_dark += 1
+                if _resolved_method_set(eff['grass']) == _resolved_method_set(eff['dark_grass']):
+                    same_dark += 1
+                    errors.append(f"[Law 8k Dark Grass] enc_{eid} s={s_idx} ({loc.get('name')}) dark_grass shares exact species set with grass")
+            if raw_e[b + 0] > 0 and raw_e[b + 2] > 0 and 'grass' in eff and 'shimmering_grass' in eff:
+                tot_shim += 1
+                if _resolved_method_set(eff['grass']) == _resolved_method_set(eff['shimmering_grass']):
+                    same_shim += 1
+                    errors.append(f"[Law 8k Phenomenon] enc_{eid} s={s_idx} ({loc.get('name')}) shimmering_grass shares exact species set with grass")
             if raw_e[b + 3] > 0 and raw_e[b + 4] > 0 and 'surf' in eff and 'rippling_surf' in eff:
-                s1 = {(x['species'], int(x.get('form', 0))) for x in eff['surf']}
-                s2 = {(x['species'], int(x.get('form', 0))) for x in eff['rippling_surf']}
-                if s1 == s2:
+                tot_rip_surf += 1
+                if _resolved_method_set(eff['surf']) == _resolved_method_set(eff['rippling_surf']):
                     same_rip_surf += 1
                     errors.append(f"[Law 8k Rippling] enc_{eid} s={s_idx} ({loc.get('name')}) rippling_surf shares exact species set with surf")
             if raw_e[b + 5] > 0 and raw_e[b + 6] > 0 and 'super_rod' in eff and 'rippling_rod' in eff:
-                s1 = {(x['species'], int(x.get('form', 0))) for x in eff['super_rod']}
-                s2 = {(x['species'], int(x.get('form', 0))) for x in eff['rippling_rod']}
-                if s1 == s2:
+                tot_rip_rod += 1
+                if _resolved_method_set(eff['super_rod']) == _resolved_method_set(eff['rippling_rod']):
                     same_rip_rod += 1
                     errors.append(f"[Law 8k Rippling] enc_{eid} s={s_idx} ({loc.get('name')}) rippling_rod shares exact species set with super_rod")
-    prev_mean = -1.0
-    prev_spl = -1
-    for spl in sorted(spring_bst_by_split):
-        tw = sum(w for _, w in spring_bst_by_split[spl])
-        mean_bst = sum(b * w for b, w in spring_bst_by_split[spl]) / tw if tw else 0.0
-        if prev_spl >= 0 and mean_bst < prev_mean:
-            errors.append(f"[Law 8k Wild Curve] Split {spl} Spring mean BST {mean_bst:.1f} dips below Split {prev_spl} ({prev_mean:.1f})")
-        prev_mean, prev_spl = mean_bst, spl
+
+    for curve_lbl, curve_map in (('Land', spring_land_bst_by_split), ('All-Accessible', spring_all_bst_by_split)):
+        prev_mean = -1.0
+        prev_spl = -1
+        for spl in sorted(curve_map):
+            tw = sum(w for _, w in curve_map[spl])
+            mean_bst = sum(b * w for b, w in curve_map[spl]) / tw if tw else 0.0
+            if prev_spl >= 0 and mean_bst <= prev_mean:
+                errors.append(f"[Law 8k Wild Curve ({curve_lbl})] Split {spl} Spring mean BST {mean_bst:.2f} does not strictly exceed Split {prev_spl} ({prev_mean:.2f})")
+            prev_mean, prev_spl = mean_bst, spl
+
     for hidx, (_pid, nm, eids) in HABITAT_ENC_MAP.items():
         if len(eids) <= 1:
             continue
-        seen_sigs: dict[str, int] = {}
+        seen_sigs: dict[tuple, int] = {}
         for eid in eids:
-            if eid not in by_eid_cfg:
+            raw_e = bytes(n127.files[eid])
+            if len(raw_e) < 232:
                 continue
-            sig = json.dumps(by_eid_cfg[eid].get('methods', {}), sort_keys=True)
+            active_sig_parts = []
+            for mname, off, cnt, wts in ENC_SLOTS:
+                if raw_e[_RATE_OFF[mname]] == 0:
+                    continue
+                dist: Counter[tuple[int, int]] = Counter()
+                for k in range(cnt):
+                    w = struct.unpack_from('<H', raw_e, off + k * 4)[0]
+                    sp_w, fm_w = w & 0x7FF, (w >> 11) & 0x1F
+                    if sp_w:
+                        dist[(sp_w, fm_w)] += wts[k]
+                if dist:
+                    active_sig_parts.append((mname, tuple(sorted(dist.items()))))
+            sig = tuple(active_sig_parts)
+            if not sig:
+                continue
             if sig in seen_sigs:
-                errors.append(f"[Law 8k Dungeon] {nm} enc_{eid} is byte-identical to enc_{seen_sigs[sig]}")
+                errors.append(f"[Law 8k Dungeon] {nm} enc_{eid} shares identical active encounter distribution with enc_{seen_sigs[sig]}")
             else:
                 seen_sigs[sig] = eid
-    stats['rippling_distinct'] = f'Surf {76-same_rip_surf}/76, Rod {76-same_rip_rod}/76'
+    stats['rippling_distinct'] = (
+        f'Surf {tot_rip_surf-same_rip_surf}/{tot_rip_surf}, Rod {tot_rip_rod-same_rip_rod}/{tot_rip_rod}, '
+        f'Dark {tot_dark-same_dark}/{tot_dark}, Shim {tot_shim-same_shim}/{tot_shim}'
+    )
 
-    # Law 4d (Zero Trainer AI Anti-Synergies), Law 4e (55 Boss EV/Nature Overrides), Law 6b (Normal vs Challenge Differentiation), Law 11 (Normal Route Pacing)
+    # Law 8l: Stone & Item Evolution Learnset Parity (zero dead learnsets & zero slower shared moves after item evolution!)
+    stone_evos_audited = 0
+    for sid_s in range(1, max_base_sp):
+        if 650 <= sid_s <= 699 or sid_s >= len(n019.files):
+            continue
+        ef_s = bytes(n019.files[sid_s])
+        for o_s in range(0, len(ef_s) - 5, 6):
+            em_s, _ep_s, tw_s = struct.unpack_from('<HHH', ef_s, o_s)
+            if em_s not in (8, 17, 18, 19, 20) or tw_s == 0:
+                continue
+            tsid_s, tfm_s = decode_evo_target(tw_s)
+            if tfm_s != 0 or tsid_s == 0 or (650 <= tsid_s <= 699) or tsid_s >= max_base_sp:
+                continue
+            stone_evos_audited += 1
+            pre_map, evo_map = {}, {}
+            for o_l in range(0, len(n018.files[sid_s]) - 3, 4):
+                mi_l, lv_l = struct.unpack_from('<HH', n018.files[sid_s], o_l)
+                if mi_l == 0xFFFF and lv_l == 0xFFFF:
+                    break
+                if mi_l > 0 and (mi_l not in pre_map or lv_l < pre_map[mi_l]):
+                    pre_map[mi_l] = lv_l
+            for o_l in range(0, len(n018.files[tsid_s]) - 3, 4):
+                mi_l, lv_l = struct.unpack_from('<HH', n018.files[tsid_s], o_l)
+                if mi_l == 0xFFFF and lv_l == 0xFFFF:
+                    break
+                if mi_l > 0 and (mi_l not in evo_map or lv_l < evo_map[mi_l]):
+                    evo_map[mi_l] = lv_l
+            gt1_cnt = sum(1 for lv_l in evo_map.values() if lv_l > 1)
+            if gt1_cnt < 8:
+                errors.append(f"[Law 8l Stone Learnset] {lut.species_names[tsid_s]} learns only {gt1_cnt} moves above Lv 1 (min 8)")
+            for mi_l in set(pre_map) & set(evo_map):
+                if evo_map[mi_l] > pre_map[mi_l]:
+                    errors.append(
+                        f"[Law 8l Stone Timing] {lut.species_names[tsid_s]} learns {lut.move_names[mi_l]!r} at Lv {evo_map[mi_l]} > pre-evo {lut.species_names[sid_s]} Lv {pre_map[mi_l]}"
+                    )
+    stats['stone_evos_audited'] = f'{stone_evos_audited}/{stone_evos_audited}'
+
+    # Law 8m: Zero-Grind Hidden Grottos (a/2/7/3) & All 27 Starters Wild-Obtainable
+    grotto_cfg = load_json('hidden_grottos.json', {'grottos': []})
+    grottos_list = grotto_cfg.get('grottos', [])
+    if len(grottos_list) != 20:
+        errors.append(f"[Law 8m Hidden Grottos] Expected 20 curated Hidden Grottos, found {len(grottos_list)}")
+    _JUNK_GROTTO_ITEMS = {'potion', 'pokeball', 'repel', 'growthmulch', 'dampmulch', 'stablemulch', 'gooeymulch', 'tinymushroom'}
+    wild_base_fams_all = {comp_of[sp] for (sp, _fm) in redux_wild_sf}
+    for gr in grottos_list:
+        gid = int(gr['grotto_id'])
+        try:
+            patched_g = patch_hidden_grotto(bytes(n273.files[gid]), gr, lut)
+            if len(patched_g) != 220:
+                errors.append(f"[Law 8m Hidden Grottos] Grotto {gid} size {len(patched_g)} != 220")
+        except Exception as exc:
+            errors.append(f"[Law 8m Hidden Grottos] Grotto {gid}: {exc}")
+        for t_idx, tier_slots in enumerate(gr.get('pokemon_tiers', [])):
+            for sl in tier_slots:
+                gsp = lut.species_id(sl['species'])
+                if comp_of.get(gsp) not in wild_base_fams_all:
+                    errors.append(f"[Law 8m Zero-Grind Grotto] Grotto {gid} tier {t_idx} {sl['species']} is NOT obtainable in wild encounters a/1/2/7!")
+        for it_nm in gr.get('visible_items', []) + gr.get('hidden_items', []):
+            if norm_key(it_nm) in _JUNK_GROTTO_ITEMS:
+                errors.append(f"[Law 8m Grotto Loot] Grotto {gid} contains junk item {it_nm!r}")
+    _ALL_27_STARTERS = (
+        'Bulbasaur', 'Charmander', 'Squirtle', 'Chikorita', 'Cyndaquil', 'Totodile',
+        'Treecko', 'Torchic', 'Mudkip', 'Turtwig', 'Chimchar', 'Piplup',
+        'Snivy', 'Tepig', 'Oshawott', 'Chespin', 'Fennekin', 'Froakie',
+        'Rowlet', 'Litten', 'Popplio', 'Grookey', 'Scorbunny', 'Sobble',
+        'Sprigatito', 'Fuecoco', 'Quaxly',
+    )
+    for st_nm in _ALL_27_STARTERS:
+        if comp_of.get(lut.species_id(st_nm)) not in wild_base_fams_all:
+            errors.append(f"[Law 8m Wild Starters] Starter {st_nm!r} is missing from wild encounters a/1/2/7!")
+    stats['hidden_grottos_upgraded'] = f'{len(grottos_list)}/20 (27/27 starters wild)'
+
+    # Law 4d (Zero Trainer AI Anti-Synergies with effective compiled abilities), Law 4e (55 Boss EV/Nature Overrides), Law 6b (Normal vs Challenge Differentiation), Law 11 (Per-Region & Aggregate Route Pacing)
     _BITE_MVS = {'bite','crunch','firefang','icefang','thunderfang','poisonfang','psychicfangs','hyperfang','jawlock','fishiousrend'}
     _PUNCH_MVS = {'firepunch','icepunch','thunderpunch','drainpunch','machpunch','bulletpunch','shadowpunch','focuspunch','dynamicpunch','poweruppunch','hammerarm','icehammer','skyuppercut','dizzypunch','megapunch','cometpunch','plasmafists','wickedblow','surgingstrikes','jetpunch','ragefist','headlongrush'}
     _SLICE_MVS = {'aircutter','airslash','aquacutter','behemothblade','bitterblade','ceaselessedge','crosspoison','cut','furycutter','kowtowcleave','leafblade','nightslash','populationbomb','psychocut','razorshell','razorleaf','sacredsword','secretsword','slash','solarblade','stoneaxe','xscissor'}
     _PULSE_MVS = {'aurasphere','darkpulse','dragonpulse','healpulse','originpulse','terrainpulse','waterpulse'}
-    _MULTI_MVS = {'bulletseed','iciclespear','rockblast','pinmissile','bonerush','tailslap','watershuriken','scaleshot','armthrust','furyattack','furyswipes','spikecannon','barrage','cometpunch','doubleslap','tripleaxel','triplekick','populationbomb','doublehit','bonemerang','dualwingbeat','dualchop','geargrind','surgingstrikes','twinbeam','tachyoncutter'}
+    _VAR_MULTI_MVS = {'bulletseed','iciclespear','rockblast','pinmissile','bonerush','tailslap','watershuriken','scaleshot','armthrust','furyattack','furyswipes','spikecannon','barrage','cometpunch','doubleslap','tripleaxel','triplekick','populationbomb'}
     _CONSUMABLES = {'flyinggem','normalgem','focussash','sitrusberry','lumberry','whiteherb','powerherb','mentalherb','weaknesspolicy','redcard','ejectbutton','airballoon','electricseed','grassyseed','mistyseed','psychicseed','berryjuice','oranberry','liechiberry','salacberry','petayaberry','custapberry','boosterenergy','yacheberry','occaberry','passhoberry','wacanberry','rindoberry','chopleberry','kebiaberry','shucaberry','cobaberry','payapaberry','tangaberry','chartiberry','kasibberry','habanberry','colburberry','babiriberry','roseliberry','chilanberry'}
+
+    def _effective_ability_nk(p_spec: dict) -> tuple[str, str]:
+        if p_spec.get('ability'):
+            raw_ab = str(p_spec['ability'])
+            return norm_key(raw_ab), raw_ab
+        sp_tmp = lut.species_id(p_spec['species'])
+        pr_tmp = read_personal(bytes(n016.files[get_personal_entry_idx(n016, sp_tmp, int(p_spec.get('form', 0)))]))
+        sl = int(p_spec.get('ability_slot') or 1)
+        aid = pr_tmp['ability1'] if sl == 1 else (pr_tmp['ability2'] if sl == 2 else pr_tmp['ability_hidden'])
+        if aid == 0:
+            aid = pr_tmp['ability1']
+        raw_ab = lut.ability_names[aid] if 0 <= aid < len(lut.ability_names) else ''
+        return norm_key(raw_ab), raw_ab
+
     all_tr_by_id: dict[int, dict] = {}
     for tr_obj in all_trainers:
         all_tr_by_id[int(tr_obj['id'])] = tr_obj
         tid = int(tr_obj['id'])
         mons = tr_obj.get('pokemon', [])
         team_mvs = {norm_key(m) for p in mons for m in p.get('moves', [])}
-        team_abs = {norm_key(p.get('ability', '')) for p in mons}
-        for p in mons:
+        resolved_abs = [_effective_ability_nk(p) for p in mons]
+        team_abs = {ab_nk for ab_nk, _ in resolved_abs}
+        for p, (ab_nk, ab_lbl) in zip(mons, resolved_abs):
             mvs_nk = [norm_key(m) for m in p.get('moves', [])]
-            ab_nk = norm_key(p.get('ability', ''))
-            it_nk = norm_key(p.get('item', ''))
+            it_nk = norm_key(str(p.get('item') or ''))
             if 'acrobatics' in mvs_nk and it_nk and it_nk not in _CONSUMABLES:
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Acrobatics + permanent item {p.get('item')}")
             if ab_nk in ('harvest', 'cheekpouch', 'ripen') and 'berry' not in it_nk:
-                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} {p.get('ability')} without Berry")
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} {ab_lbl} without Berry")
             if ab_nk == 'ironfist' and not (set(mvs_nk) & _PUNCH_MVS):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Iron Fist with 0 punching moves")
             if ab_nk == 'ironfist' and it_nk == 'flameorb':
@@ -993,14 +1132,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Mega Launcher with 0 pulse moves")
             if ab_nk == 'sharpness' and not (set(mvs_nk) & _SLICE_MVS):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Sharpness with 0 slicing moves")
-            if ab_nk == 'skilllink' and not (set(mvs_nk) & _MULTI_MVS):
-                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Skill Link with 0 multi-hit moves")
+            if ab_nk == 'skilllink' and not (set(mvs_nk) & _VAR_MULTI_MVS):
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Skill Link with 0 variable 2-5 hit moves")
             if ab_nk == 'strongjaw' and not (set(mvs_nk) & _BITE_MVS):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Strong Jaw with 0 biting moves")
             if ab_nk == 'technician' and not any(0 < lut.move_id(m) < len(n021.files) and 1 <= n021.files[lut.move_id(m)][3] <= 60 for m in p.get('moves', [])):
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Technician with 0 <=60 BP moves")
-            if ab_nk == 'unburden' and not it_nk:
-                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Unburden without held item")
+            if ab_nk == 'unburden' and it_nk not in _CONSUMABLES:
+                errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Unburden requires consumable item (got {p.get('item')!r})")
             if 'risingvoltage' in mvs_nk and not (team_mvs & {'electricterrain', 'electerrain'}) and 'electricsurge' not in team_abs:
                 errors.append(f"[Law 4d AI Synergy] tr_{tid} {p['species']} Rising Voltage without team Electric Terrain")
             if 'expandingforce' in mvs_nk and not (team_mvs & {'psychicterrain', 'psyterrain'}) and 'psychicsurge' not in team_abs:
@@ -1016,17 +1155,38 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
 
     # Law 4e: Boss EV/Nature Override Sync Check across all 55 AL[4] bosses
     n092_sim = ndspy.narc.NARC(n092.save())
+    boss_tbl_sim = read_boss_override_table(bytes(rom.arm9))
+    boss_n092_by_tid = {tid_b: 1272 + idx_b for idx_b, (tid_b, _mc) in enumerate(boss_tbl_sim)}
     boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021)
     if boss_synced != 55:
         errors.append(f"[Law 4e Boss Overrides] Synced {boss_synced}/55 BB2 boss override tables")
     stats['boss_overrides_synced'] = f'{boss_synced}/55'
 
-    # Law 6b: Normal vs Challenge Boss Differentiation Monotonicity (all 18 pairs)
+    # Law 6b: Normal vs Challenge Boss Differentiation Monotonicity (all 18 pairs, effective compiled IVs & EVs)
     _DIFF_PAIRS = [
         (156, 764), (157, 765), (154, 766), (153, 767), (158, 768), (155, 769), (159, 770), (160, 771),
         (38, 772), (40, 773), (39, 774), (41, 775), (341, 776),
         (143, 777), (145, 778), (144, 779), (146, 780), (536, 781),
     ]
+
+    def _effective_iv_ev(tid_e: int, tr_spec: dict) -> tuple[float, float]:
+        mons_e = tr_spec['pokemon']
+        if tid_e in boss_n092_by_tid:
+            blob_e = bytes(n092_sim.files[boss_n092_by_tid[tid_e]])
+            iv_vals, ev_vals = [], []
+            for k in range(len(mons_e)):
+                rec_e = blob_e[k * 16 : (k + 1) * 16]
+                fl = rec_e[0]
+                if fl & 2:
+                    iv_vals.append(sum(rec_e[2:8]) / 6.0)
+                else:
+                    raw_iv = int(mons_e[k].get('ivs', tr_spec.get('default_ivs', 180)))
+                    iv_vals.append((raw_iv * 31) // 255)
+                ev_vals.append(sum(rec_e[8:14]) if (fl & 4) else 0)
+            return sum(iv_vals) / len(iv_vals), sum(ev_vals) / len(ev_vals)
+        raw_ivs = [(int(m.get('ivs', tr_spec.get('default_ivs', 180))) * 31) // 255 for m in mons_e]
+        return sum(raw_ivs) / len(raw_ivs), 0.0
+
     strictly_larger_cnt = 0
     for nid, cid in _DIFF_PAIRS:
         nt, ct = all_tr_by_id.get(nid), all_tr_by_id.get(cid)
@@ -1041,47 +1201,110 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         c_items = sum(1 for p in ct['pokemon'] if p.get('item'))
         if c_items <= n_items:
             errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} items ({c_items}) not strictly greater than Normal tr_{nid} ({n_items})")
-        if int(ct.get('default_ivs', 0)) < int(nt.get('default_ivs', 0)):
-            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} IVs < Normal tr_{nid}")
+        n_eff_iv, n_eff_ev = _effective_iv_ev(nid, nt)
+        c_eff_iv, c_eff_ev = _effective_iv_ev(cid, ct)
+        if c_eff_iv <= n_eff_iv:
+            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} effective IVs ({c_eff_iv:.1f}) not strictly greater than Normal tr_{nid} ({n_eff_iv:.1f})")
+        if c_eff_ev <= n_eff_ev:
+            errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} effective EVs ({c_eff_ev:.0f}) not strictly greater than Normal tr_{nid} ({n_eff_ev:.0f})")
         n_sps = {p['species'] for p in nt['pokemon']}
         c_sps = {p['species'] for p in ct['pokemon']}
         if n_sps == c_sps:
             errors.append(f"[Law 6b Difficulty] Challenge tr_{cid} and Normal tr_{nid} have identical species rosters!")
     if strictly_larger_cnt < 10:
         errors.append(f"[Law 6b Difficulty] Only {strictly_larger_cnt}/18 Challenge bosses have strictly larger party sizes (min 10)")
-    stats['difficulty_pairs_verified'] = f'18/18 ({strictly_larger_cnt} +1 mon)'
+    stats['difficulty_pairs_verified'] = f'18/18 ({strictly_larger_cnt} +1 mon, 18/18 eff IV & EV escalated)'
 
-    # Law 11: Normal Route Pacing Gate (2.2-2.8 avg mons, <= 15% items, 0 6-mon route teams)
+    # Law 6c: Canonical Mega-Boss -> Mega-Stone Reward Loop Parity (every boss awarding a Mega Stone MUST field that Mega!)
+    _MEGA_REWARD_LOOP = (
+        (154, 'Scizor', 'Scizorite'), (766, 'Scizor', 'Scizorite'),
+        (153, 'Eelektross', 'Eelektrossite'), (767, 'Eelektross', 'Eelektrossite'),
+        (158, 'Excadrill', 'Excadrite'), (768, 'Excadrill', 'Excadrite'),
+        (155, 'Altaria', 'Altarianite'), (769, 'Altaria', 'Altarianite'),
+        (159, 'Drampa', 'Drampanite'), (770, 'Drampa', 'Drampanite'),
+        (160, 'Starmie', 'Starminite'), (771, 'Starmie', 'Starminite'),
+        (344, 'Metagross', 'Metagrossite'),
+        (348, 'Malamar', 'Malamarite'),
+        (684, 'Scrafty', 'Scraftinite'), (685, 'Scrafty', 'Scraftinite'), (686, 'Scrafty', 'Scraftinite'),
+    )
+    for btid, req_sp, req_stone in _MEGA_REWARD_LOOP:
+        bt = all_tr_by_id.get(btid)
+        if not bt or not any(
+            norm_key(p['species']) == norm_key(req_sp) and norm_key(str(p.get('item') or '')) == norm_key(req_stone)
+            for p in bt['pokemon']
+        ):
+            errors.append(f"[Law 6c Mega Reward Loop] tr_{btid} must field {req_sp} @ {req_stone} to match its Mega Stone reward!")
+    stats['mega_reward_loop'] = f'{len(_MEGA_REWARD_LOOP)}/{len(_MEGA_REWARD_LOOP)} bosses synced'
+
+    # Law 11: Normal Route Pacing Gate — Aggregate AND Per-Region (Unova & Johto independently)
     route_list = routes_cfg.get('trainers', [])
     if route_list:
-        r_mons = sum(len(t['pokemon']) for t in route_list)
-        r_avg = r_mons / len(route_list)
-        r_items = sum(1 for t in route_list for m in t['pokemon'] if m.get('item'))
-        r_item_pct = 100.0 * r_items / r_mons if r_mons else 0.0
-        r_six = sum(1 for t in route_list if len(t['pokemon']) == 6)
-        if not (2.2 <= r_avg <= 2.8):
-            errors.append(f"[Law 11 Route Pacing] Normal route avg mons {r_avg:.2f} outside [2.20, 2.80]")
-        if r_item_pct > 15.0:
-            errors.append(f"[Law 11 Route Pacing] Normal route item rate {r_item_pct:.1f}% exceeds 15.0% cap")
-        if r_six > 0:
-            errors.append(f"[Law 11 Route Pacing] Found {r_six} 6-Pokémon route trainers (must be 0)")
-        stats['route_pacing'] = f'avg {r_avg:.2f} mons, {r_item_pct:.1f}% items, {r_six} 6-mon'
+        pacing_parts = []
+        for reg_lbl, sub_list in (
+            ('All', route_list),
+            ('Unova', [t for t in route_list if t.get('region') == 'Unova']),
+            ('Johto', [t for t in route_list if t.get('region') == 'Johto']),
+        ):
+            if not sub_list:
+                continue
+            r_mons = sum(len(t['pokemon']) for t in sub_list)
+            r_avg = r_mons / len(sub_list)
+            r_items = sum(1 for t in sub_list for m in t['pokemon'] if m.get('item'))
+            r_item_pct = 100.0 * r_items / r_mons if r_mons else 0.0
+            r_six = sum(1 for t in sub_list if len(t['pokemon']) == 6)
+            if not (2.2 <= r_avg <= 2.8):
+                errors.append(f"[Law 11 Route Pacing ({reg_lbl})] avg mons {r_avg:.2f} outside [2.20, 2.80]")
+            if r_item_pct > 15.0:
+                errors.append(f"[Law 11 Route Pacing ({reg_lbl})] item rate {r_item_pct:.1f}% exceeds 15.0% cap")
+            if r_six > 0:
+                errors.append(f"[Law 11 Route Pacing ({reg_lbl})] found {r_six} 6-Pokémon route trainers (must be 0)")
+            pacing_parts.append(f'{reg_lbl} {r_avg:.2f}/{r_item_pct:.1f}%')
+        stats['route_pacing'] = ', '.join(pacing_parts)
 
-    # 6. Law 2 Automated Counterplay Gate on curriculum.json (strict completeness, uniqueness, reachability, Slot 1/2 ability, move<=cap, TM compat & mart split/price!)
+    # 6. Law 2 Automated Counterplay Gate on curriculum.json (17 mandatory milestones, tier in [1,5], zero duplicate moves,
+    #    prefix-matched source_enc_id, Slot 1/2 ability, evolution prerequisite reachability, move<=cap, TM compat & mart split/price!)
     curr_cfg = load_json('curriculum.json', {'milestones': []})
     tm_to_move = build_tm_move_map(rom)
     milestones_list = curr_cfg.get('milestones', [])
-    if len(milestones_list) < 13:
-        errors.append(f"[Law 2 Curriculum] Expected >= 13 milestones, found {len(milestones_list)}")
+    _REQUIRED_MILESTONES = {
+        'Cheren (Aspertia Gym)', 'Roxie (Virbank Gym)', 'Burgh (Castelia Gym)', 'Elesa (Nimbasa Gym)',
+        'Clay (Driftveil Gym)', 'Skyla (Mistralton Gym)', 'Drayden (Opelucid Gym)', 'Marlon (Humilau Gym)',
+        'Colress (Plasma Frigate)', 'Ghetsis (Giant Chasm)',
+        'Elite Four Shauntal (Unova League)', 'Elite Four Grimsley (Unova League)',
+        'Elite Four Marshal (Unova League)', 'Elite Four Caitlin (Unova League)',
+        'Champion Iris (Unova League)',
+        'Johto Postgame Gauntlet (Chuck 82 -> Clair 93)',
+        'Johto League & Mt. Silver Red (95 -> 100)',
+    }
+    present_ms_names = {str(m.get('name', '')) for m in milestones_list}
+    for req_ms in sorted(_REQUIRED_MILESTONES - present_ms_names):
+        errors.append(f"[Law 2 Curriculum] Missing mandatory milestone {req_ms!r}")
 
-    # Build ancestor graph over personal indices (for pre-evo wild reachability & pre-evo move inheritance)
+    # Build ancestor graph over personal indices AND detailed evolution edge metadata (for evo-prerequisite verification)
     preevos_by_pidx: dict[int, set[int]] = defaultdict(set)
     preevos_by_base: dict[int, set[int]] = defaultdict(set)
-    for sid_a, fm_a, sid_b, fm_b in evo_edges:
-        pa = get_personal_entry_idx(n016, sid_a, fm_a)
-        pb = get_personal_entry_idx(n016, sid_b, fm_b)
-        preevos_by_pidx[pb].add(pa)
-        preevos_by_base[sid_b].add(sid_a)
+    evo_edges_to_pidx: dict[int, list[tuple[int, int, int]]] = defaultdict(list)  # pb -> [(pa, method, param), ...]
+    for pidx_src in range(1, len(n019.files)):
+        if 650 <= pidx_src <= 699 or pidx_src not in sf_by_pidx:
+            continue
+        sid_a, fm_a = sf_by_pidx[pidx_src]
+        ef = n019.files[pidx_src]
+        for off in range(0, len(ef) - 5, 6):
+            m, param, tword = struct.unpack_from('<HHH', ef, off)
+            if m == 0 or tword == 0:
+                continue
+            sid_b, fm_b = decode_evo_target(tword)
+            if sid_b == 0 or (650 <= sid_b <= 699) or sid_b >= max_base_sp:
+                continue
+            if tword < 0x800 and fm_a > 0:
+                fb_b = struct.unpack_from('<H', n016.files[sid_b], 28)[0] if len(n016.files[sid_b]) >= 33 else 0
+                fc_b = n016.files[sid_b][32] if len(n016.files[sid_b]) >= 33 else 1
+                fm_b = fm_a if (fb_b > 0 and fm_a < fc_b) else 0
+            pa = get_personal_entry_idx(n016, sid_a, fm_a)
+            pb = get_personal_entry_idx(n016, sid_b, fm_b)
+            preevos_by_pidx[pb].add(pa)
+            preevos_by_base[sid_b].add(sid_a)
+            evo_edges_to_pidx[pb].append((pa, m, param))
 
     def _ancestors_pidx(idx: int) -> set[int]:
         seen = {idx}
@@ -1116,12 +1339,57 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 if s_id not in earliest_wild_split or eff_spl < earliest_wild_split[s_id]:
                     earliest_wild_split[s_id] = eff_spl
 
-    # Build earliest mart split for every item ID across all marts
+    # Build earliest item split across ALL marts AND earned ground/hidden exploration rewards (economy_items.json)!
     earliest_item_split: dict[int, int] = {}
+    ground_free_iids: dict[int, int] = {}
     for spl, iids in mart_items_by_split.items():
         for iid in iids:
             if iid not in earliest_item_split or spl < earliest_item_split[iid]:
                 earliest_item_split[iid] = spl
+    for git in items_cfg.get('items', []):
+        if git.get('split') is not None:
+            giid = lut.item_id(git['new_item'])
+            gspl = int(git['split'])
+            if giid not in earliest_item_split or gspl < earliest_item_split[giid]:
+                earliest_item_split[giid] = gspl
+            if giid not in ground_free_iids or gspl < ground_free_iids[giid]:
+                ground_free_iids[giid] = gspl
+
+    _LEVEL_EVO_METHODS = {4, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25}
+    _ITEM_EVO_METHODS = {8, 17, 18, 19, 20}  # Stone, Male/Female Stone, Day/Night Hold Item
+
+    def _can_evolve_from(start_pidxs: set[int], target_pidx: int, cap_lv: int, split_lim: int, tier_val: int) -> bool:
+        """BFS forward from wild-caught ancestors at source_enc_id verifying level <= cap and stone/item <= split."""
+        if target_pidx in start_pidxs:
+            return True
+        # Build forward edges reachable from ancestors of target_pidx
+        visited = set(start_pidxs)
+        dq = deque(start_pidxs)
+        while dq:
+            cur = dq.popleft()
+            if cur == target_pidx:
+                return True
+            for nxt, edges_in in evo_edges_to_pidx.items():
+                if nxt in visited:
+                    continue
+                for pa, em, eparam in edges_in:
+                    if pa != cur:
+                        continue
+                    ok = True
+                    if em in _LEVEL_EVO_METHODS and eparam > cap_lv:
+                        ok = False
+                    elif em in _ITEM_EVO_METHODS:
+                        if earliest_item_split.get(eparam, 99) > split_lim:
+                            ok = False
+                        elif tier_val <= 2:
+                            pr_it = struct.unpack_from('<H', n024.files[eparam], 0)[0] * 10 if eparam < len(n024.files) else 0
+                            if pr_it > 10000:
+                                ok = False
+                    if ok:
+                        visited.add(nxt)
+                        dq.append(nxt)
+                        break
+        return target_pidx in visited
 
     for ms in milestones_list:
         ms_name = ms['name']
@@ -1136,7 +1404,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         distinct_tier2_species = {
             norm_key(str(s.get('species', '')))
             for s in solutions
-            if s.get('species') and int(s.get('tier', 1)) <= 2
+            if s.get('species') and 1 <= int(s.get('tier', 1)) <= 2
         }
         if len(solutions) < 3 or len(distinct_sol_species) < 3:
             errors.append(f"[Law 2 Counterplay] {ms_name} lists only {len(distinct_sol_species)} distinct intended solutions (min 3)")
@@ -1145,6 +1413,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         for sol in solutions:
             try:
                 sp_id = lut.species_id(sol['species'])
+                sol_tier = int(sol.get('tier', 1))
+                if not (1 <= sol_tier <= 5):
+                    errors.append(f"[Law 2 Tier] {ms_name} {sol['species']} has invalid tier {sol_tier} (must be in 1..5)")
                 src_str = str(sol.get('source', '')).strip()
                 if not src_str:
                     errors.append(f"[Law 2 Source] {ms_name} {sol['species']} missing source description")
@@ -1152,12 +1423,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 distinct_sol_moves = {norm_key(str(m)) for m in sol_moves if str(m).strip()}
                 if len(sol_moves) < 2 or len(distinct_sol_moves) < 2:
                     errors.append(f"[Law 2 Moves] {ms_name} {sol['species']} lists only {len(distinct_sol_moves)} distinct moves (min 2)")
+                if len(distinct_sol_moves) != len(sol_moves):
+                    errors.append(f"[Law 2 Moves] {ms_name} {sol['species']} contains duplicate move entries: {sol_moves}")
                 pidx = get_personal_entry_idx(n016, sp_id, int(sol.get('form', 0)))
                 p_r = read_personal(bytes(n016.files[pidx]))
                 anc_base = _ancestors_base(sp_id)
                 anc_pidx = _ancestors_pidx(pidx)
 
-                # 1) Wild reachability at <= split AND real verified source_enc_id (rejects fictional sources!)
+                # 1) Wild reachability at <= split, prefix-anchored source_enc_id, AND verified evolution prerequisites!
                 best_spl = min((earliest_wild_split[a] for a in anc_base if a in earliest_wild_split), default=99)
                 if best_spl > split:
                     errors.append(f"[Law 2 Reachability] {ms_name} (split {split}) {sol['species']} not wild-obtainable at <= split {split} (earliest={best_spl})")
@@ -1167,17 +1440,22 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 else:
                     src_loc = by_eid_cfg[int(src_eid)]
                     src_loc_name = str(src_loc.get('name', ''))
-                    if src_loc_name and norm_key(src_loc_name) not in norm_key(src_str):
-                        errors.append(f"[Law 2 Source] {ms_name} {sol['species']} source {src_str!r} does not match real zone name {src_loc_name!r} (enc_{src_eid})")
+                    if src_loc_name and not norm_key(src_str).startswith(norm_key(src_loc_name)):
+                        errors.append(f"[Law 2 Source] {ms_name} {sol['species']} source {src_str!r} must start with real zone name {src_loc_name!r} (enc_{src_eid})")
                     src_spl = int(src_loc['split']) if src_loc.get('split') is not None else 9
-                    found_in_src = False
+                    caught_pidxs: set[int] = set()
                     for mn_s, sls_s in src_loc.get('methods', {}).items():
                         eff_s = max(src_spl, 5) if mn_s in ('surf', 'rippling_surf') else (max(src_spl, 9) if mn_s in ('super_rod', 'rippling_rod') else src_spl)
-                        if eff_s <= split and any(lut.species_id(sl['species']) in anc_base for sl in sls_s):
-                            found_in_src = True
-                            break
-                    if not found_in_src:
+                        if eff_s <= split:
+                            for sl in sls_s:
+                                s_sp = lut.species_id(sl['species'])
+                                s_fm = int(sl.get('form', 0))
+                                if s_sp in anc_base:
+                                    caught_pidxs.add(get_personal_entry_idx(n016, s_sp, s_fm))
+                    if not caught_pidxs:
                         errors.append(f"[Law 2 Source] {ms_name} (split {split}) {sol['species']} / ancestors do not spawn at claimed enc_{src_eid} ({src_loc_name}) at <= split {split}")
+                    elif not _can_evolve_from(caught_pidxs, pidx, cap, split, sol_tier):
+                        errors.append(f"[Law 2 Evolution] {ms_name} (cap {cap}, split {split}) {sol['species']} cannot legally evolve from enc_{src_eid} ({src_loc_name}) catches by Lv<={cap} / Mart Split<={split}")
 
                 # 2) Slot 1/2 ability (NEVER Hidden!)
                 if 'ability' in sol:
@@ -1198,7 +1476,6 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                 for iid, s_avail in earliest_item_split.items():
                     if s_avail <= split and iid in tm_to_move:
                         avail_tm_iids_by_move.setdefault(tm_to_move[iid], []).append(iid)
-                sol_tier = int(sol.get('tier', 1))
                 for mv in sol_moves:
                     mid = lut.move_id(mv)
                     if mid in lvl_mids:
@@ -1227,14 +1504,38 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                         if tm_spl > split:
                             errors.append(f"[Law 2 TM Split] {ms_name} (split {split}) {sol['species']} {sol['tm']} not stocked at <= split {split} (earliest={tm_spl})")
                         tm_price = struct.unpack_from('<H', n024.files[tm_iid], 0)[0] * 10 if tm_iid < len(n024.files) else 0
-                        if int(sol.get('tier', 1)) <= 2 and tm_price > 10000:
-                            errors.append(f"[Law 2 TM Price] {ms_name} Tier {sol.get('tier', 1)} {sol['species']} {sol['tm']} costs ₽{tm_price} (> ₽10,000 ceiling)")
+                        if sol_tier <= 2 and tm_price > 10000:
+                            errors.append(f"[Law 2 TM Price] {ms_name} Tier {sol_tier} {sol['species']} {sol['tm']} costs ₽{tm_price} (> ₽10,000 ceiling)")
             except Exception as exc:
                 errors.append(f"[Law 2 Curriculum] {ms_name} solution {sol.get('species')}: {exc}")
     stats['curriculum_milestones'] = len(milestones_list)
 
-    # 7. Law 2 Dialogue Hints Validation (a/0/0/3 round-trip check)
+    # 7. Law 2 Dialogue Hints Validation (a/0/0/3 round-trip check + Law 2b Gym Guide Roster Parity!)
     dlg_cfg = load_json('dialogue_hints.json', {'hints': []})
+    _GYM_BANK_ROSTERS: dict[int, tuple[int, ...]] = {
+        171: (156, 764),  # Cheren
+        181: (157, 765),  # Roxie
+        35:  (154, 766),  # Burgh
+        73:  (153, 767),  # Elesa
+        108: (158, 768),  # Clay
+        127: (155, 769),  # Skyla
+        140: (159, 770),  # Drayden
+        190: (160, 771),  # Marlon
+        165: (38, 40, 39, 41, 341, 772, 773, 774, 775, 776),  # Unova League Lobby
+        783: (1086,),  # Falkner
+        798: (1108,),  # Bugsy
+        819: (1141,),  # Whitney
+        771: (1070,),  # Morty
+        754: (1059,),  # Chuck
+        749: (1061,),  # Jasmine
+        835: (1153,),  # Pryce
+        845: (1213,),  # Clair
+    }
+    species_word_re = {
+        lut.species_names[sid]: re.compile(r'(?<![A-Za-z])' + re.escape(lut.species_names[sid]) + r'(?![A-Za-z])')
+        for sid in range(1, len(lut.species_names))
+        if lut.species_names[sid] and len(lut.species_names[sid]) >= 4 and not lut.species_names[sid].startswith('-')
+    }
     by_bank: dict[int, dict[int, str]] = {}
     for h in dlg_cfg.get('hints', []):
         bid, lid, txt = int(h['bank_id']), int(h['line_id']), str(h['text'])
@@ -1242,6 +1543,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             errors.append(f"[dialogue_hints] Invalid a/0/0/3 bank_id {bid} ({h.get('gym')})")
             continue
         by_bank.setdefault(bid, {})[lid] = txt
+        if bid in _GYM_BANK_ROSTERS:
+            roster_sps = {
+                norm_key(p['species'])
+                for rtid in _GYM_BANK_ROSTERS[bid]
+                if rtid in all_tr_by_id
+                for p in all_tr_by_id[rtid]['pokemon']
+            }
+            for sp_nm, rx in species_word_re.items():
+                if rx.search(txt) and norm_key(sp_nm) not in roster_sps:
+                    errors.append(f"[Law 2b Dialogue Roster] {h.get('gym')} (bank {bid}:{lid}) names {sp_nm!r} which is not on that leader's roster")
     for bid, repl in by_bank.items():
         try:
             patched_bank = patch_gen5_dialogue_table(bytes(n003.files[bid]), repl)

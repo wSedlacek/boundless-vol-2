@@ -1,0 +1,2533 @@
+{
+  "description": "All 20 Hidden Grottos (a/2/7/3) upgraded into zero-grind Hidden Ability & treasure jackpots (Evolution Stones, Shards, Heart Scales, Rare Candies, PP Ups). Every Grotto species is also obtainable in wild encounters (a/1/2/7).",
+  "grottos": [
+    {
+      "grotto_id": 0,
+      "name": "Starter Bonus Grotto #0 (Snivy/Tepig/Oshawott)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Snivy",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Tepig",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Oshawott",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Snivy",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Snivy",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Tepig",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Oshawott",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Snivy",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Snivy",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Tepig",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Oshawott",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Snivy",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 1,
+      "name": "Starter Bonus Grotto #1 (Bulbasaur/Charmander/Squirtle)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Bulbasaur",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Charmander",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Squirtle",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Bulbasaur",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Bulbasaur",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Charmander",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Squirtle",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Bulbasaur",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Bulbasaur",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Charmander",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Squirtle",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Bulbasaur",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Moon Stone",
+        "Sun Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Ultra Ball",
+        "Hyper Potion",
+        "Hyper Potion",
+        "Max Repel",
+        "Revive"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 2,
+      "name": "Starter Bonus Grotto #2 (Chikorita/Cyndaquil/Totodile)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Chikorita",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Cyndaquil",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Totodile",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chikorita",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Chikorita",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Cyndaquil",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Totodile",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chikorita",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Chikorita",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Cyndaquil",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Totodile",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chikorita",
+            "min_level": 32,
+            "max_level": 33,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Moon Stone",
+        "Sun Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Ultra Ball",
+        "Hyper Potion",
+        "Hyper Potion",
+        "Max Repel",
+        "Revive"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 3,
+      "name": "Starter Bonus Grotto #3 (Treecko/Torchic/Mudkip)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Treecko",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Torchic",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Mudkip",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Treecko",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Treecko",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Torchic",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Mudkip",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Treecko",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Treecko",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Torchic",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Mudkip",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Treecko",
+            "min_level": 43,
+            "max_level": 44,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 4,
+      "name": "Route 18 / Mid-Unova Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Gligar",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Gligar",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Gligar",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Gligar",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Scyther",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Scyther",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Scyther",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Scyther",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Sneasel",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Sneasel",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Sneasel",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          },
+          {
+            "species": "Sneasel",
+            "min_level": 26,
+            "max_level": 30,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Moon Stone",
+        "Sun Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Ultra Ball",
+        "Hyper Potion",
+        "Hyper Potion",
+        "Max Repel",
+        "Revive"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 5,
+      "name": "Starter Bonus Grotto #5 (Turtwig/Chimchar/Piplup)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Turtwig",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chimchar",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Piplup",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Turtwig",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Turtwig",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chimchar",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Piplup",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Turtwig",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Turtwig",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chimchar",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Piplup",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Turtwig",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 6,
+      "name": "Starter Bonus Grotto #6 (Chespin/Fennekin/Froakie)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Chespin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Fennekin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Froakie",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chespin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Chespin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Fennekin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Froakie",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chespin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Chespin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Fennekin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Froakie",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Chespin",
+            "min_level": 51,
+            "max_level": 52,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 7,
+      "name": "Route 7 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Eevee",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Eevee",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Eevee",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Eevee",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Vulpix",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Vulpix",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Vulpix",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Vulpix",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Poliwag",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Poliwag",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Poliwag",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          },
+          {
+            "species": "Poliwag",
+            "min_level": 36,
+            "max_level": 40,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 8,
+      "name": "Route 9 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Mankey",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Mankey",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Mankey",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Mankey",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Pawniard",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Pawniard",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Pawniard",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Pawniard",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Hatenna",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Hatenna",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Hatenna",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          },
+          {
+            "species": "Hatenna",
+            "min_level": 38,
+            "max_level": 42,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 9,
+      "name": "Giant Chasm Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Ditto",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Ditto",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Ditto",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Ditto",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Metang",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Metang",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Metang",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Metang",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Clefairy",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Clefairy",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Clefairy",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          },
+          {
+            "species": "Clefairy",
+            "min_level": 46,
+            "max_level": 50,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 10,
+      "name": "Starter Bonus Grotto #10 (Rowlet/Litten/Popplio)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Rowlet",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Litten",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Popplio",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Rowlet",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Rowlet",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Litten",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Popplio",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Rowlet",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Rowlet",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Litten",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Popplio",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Rowlet",
+            "min_level": 56,
+            "max_level": 57,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 11,
+      "name": "Starter Bonus Grotto #11 (Sprigatito/Fuecoco/Quaxly)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Sprigatito",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Fuecoco",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Quaxly",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Sprigatito",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Sprigatito",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Fuecoco",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Quaxly",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Sprigatito",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Sprigatito",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Fuecoco",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Quaxly",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Sprigatito",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 12,
+      "name": "Starter Bonus Grotto #12 (Grookey/Scorbunny/Sobble)",
+      "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Grookey",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Scorbunny",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Sobble",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Grookey",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Grookey",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Scorbunny",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Sobble",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Grookey",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ],
+        [
+          {
+            "species": "Grookey",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Scorbunny",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Sobble",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          },
+          {
+            "species": "Grookey",
+            "min_level": 72,
+            "max_level": 73,
+            "gender_pct": 12,
+            "form": 0
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 13,
+      "name": "Route 13 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Fletchling",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Fletchling",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Fletchling",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Fletchling",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Shroomish",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Shroomish",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Shroomish",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Shroomish",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Larvesta",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Larvesta",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Larvesta",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          },
+          {
+            "species": "Larvesta",
+            "min_level": 40,
+            "max_level": 44,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Thunderstone",
+        "Leaf Stone",
+        "Heart Scale",
+        "Heart Scale",
+        "Dusk Ball",
+        "Quick Ball",
+        "Ultra Ball",
+        "Timer Ball",
+        "Max Repel",
+        "Full Restore"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 14,
+      "name": "Pinwheel Forest Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Tangela",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Tangela",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Tangela",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Tangela",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Breloom",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Breloom",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Breloom",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Breloom",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Murkrow",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Murkrow",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Murkrow",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Murkrow",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 15,
+      "name": "Route 22 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Bagon",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Bagon",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Bagon",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Bagon",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Gible",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Gible",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Gible",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Gible",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Riolu",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Riolu",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Riolu",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          },
+          {
+            "species": "Riolu",
+            "min_level": 52,
+            "max_level": 56,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 16,
+      "name": "Route 23 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Charcadet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Charcadet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Charcadet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Charcadet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Tinkatink",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Tinkatink",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Tinkatink",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Tinkatink",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Glimmet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Glimmet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Glimmet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          },
+          {
+            "species": "Glimmet",
+            "min_level": 56,
+            "max_level": 60,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 17,
+      "name": "Route 2 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Dratini",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dratini",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dratini",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dratini",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Dreepy",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dreepy",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dreepy",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dreepy",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Frigibax",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Frigibax",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Frigibax",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Frigibax",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 18,
+      "name": "Route 3 Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Growlithe",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Growlithe",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Growlithe",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Growlithe",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Togepi",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Togepi",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Togepi",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Togepi",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Ralts",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Ralts",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Ralts",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Ralts",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    },
+    {
+      "grotto_id": 19,
+      "name": "Abundant Shrine Grotto",
+      "note": "Zero-grind HA fan-favorite jackpot (all 3 species also obtainable in wild encounters)",
+      "pokemon_tiers": [
+        [
+          {
+            "species": "Dragonite",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dragonite",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dragonite",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Dragonite",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Milotic",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Milotic",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Milotic",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Milotic",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ],
+        [
+          {
+            "species": "Togekiss",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Togekiss",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Togekiss",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          },
+          {
+            "species": "Togekiss",
+            "min_level": 58,
+            "max_level": 62,
+            "gender_pct": 30
+          }
+        ]
+      ],
+      "visible_items": [
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ice Stone",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Moon Stone",
+        "Heart Scale",
+        "Max Revive",
+        "Full Restore",
+        "Ultra Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball",
+        "Max Elixir"
+      ],
+      "hidden_items": [
+        "PP Max",
+        "Rare Candy",
+        "Rare Candy",
+        "Big Nugget",
+        "PP Up",
+        "PP Up",
+        "Star Piece",
+        "Star Piece",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Heart Scale",
+        "Red Shard",
+        "Blue Shard"
+      ]
+    }
+  ]
+}

@@ -1163,13 +1163,27 @@ def compute_boss_slot_override(
     lut: BB2Lookup,
     n016: ndspy.narc.NARC,
     n021: ndspy.narc.NARC,
+    trainer_id: int = 0,
+    trainer_mode: str = 'Normal',
 ) -> bytes:
     """Compute a 16-byte a/0/9/2 boss override record matched to the Redux mon's actual stats & moveset."""
     orig_flags = orig_entry[0] if len(orig_entry) >= 16 else 0x07
-    use_evs = bool(orig_flags & 4) or (orig_flags == 0)
     is_shiny = bool(orig_flags & 8)
-    orig_ivs = list(orig_entry[2:8]) if len(orig_entry) >= 8 and orig_flags != 0 else [31] * 6
-    ivs = [31 if v == 0xFF else v for v in orig_ivs]
+    # Normal-mode bosses that have dedicated Challenge counterparts (Normal Iris R1=341, R2=536)
+    # stay strictly EV-free with moderate IVs (22 / 25) so Challenge Mode (31 IVs + 510 EVs) is unmistakably distinct!
+    if trainer_id == 341:
+        use_evs = False
+        ivs = [22] * 6
+    elif trainer_id == 536:
+        use_evs = False
+        ivs = [25] * 6
+    elif trainer_mode == 'Challenge':
+        use_evs = True
+        ivs = [31] * 6
+    else:
+        use_evs = bool(orig_flags & 4) or (orig_flags == 0)
+        orig_ivs = list(orig_entry[2:8]) if len(orig_entry) >= 8 and orig_flags != 0 else [31] * 6
+        ivs = [31 if v == 0xFF else v for v in orig_ivs]
 
     sid = lut.species_id(mon['species'])
     pidx = get_personal_entry_idx(n016, sid, int(mon.get('form', 0)))
@@ -1262,10 +1276,54 @@ def sync_boss_trainer_overrides(
         for k in range(total_slots):
             orig_slot = orig[k * 16 : (k + 1) * 16] if (k + 1) * 16 <= len(orig) else b'\x00' * 16
             if k < len(t['pokemon']):
-                out.extend(compute_boss_slot_override(t['pokemon'][k], team_moves_nk, orig_slot, lut, n016, n021))
+                out.extend(compute_boss_slot_override(
+                    t['pokemon'][k], team_moves_nk, orig_slot, lut, n016, n021,
+                    trainer_id=tid, trainer_mode=str(t.get('mode', 'Normal')),
+                ))
             else:
                 out.extend(b'\x00' * 16)
         n092.files[n092_idx] = bytes(out)
         synced += 1
     return synced
+
+
+# =============================================================================
+# Hidden Grotto Patcher (a/2/7/3[0..19], 220 bytes per grotto)
+# =============================================================================
+# B2W2 a/2/7/3[gi] binary layout (220 bytes):
+#   0x00..0x4D (78 B): Black 2 Pokémon (3 rarity tiers x 26 B: 4x u16 sp, 4x u8 maxlv, 4x u8 minlv, 4x u8 gender, 4x u8 form, 2x u8 pad)
+#   0x4E..0x9B (78 B): White 2 Pokémon (mirror same structure)
+#   0x9C..0xBB (32 B): Visible items (16x u16 item_id: 4 rarity tiers x 4 slots)
+#   0xBC..0xDB (32 B): Hidden items  (16x u16 item_id: 4 rarity tiers x 4 slots)
+
+def patch_hidden_grotto(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
+    """Patch a 220-byte B2W2 Hidden Grotto table (a/2/7/3[gi]) with reward Pokémon & items."""
+    assert len(raw) == 220, f'Unexpected hidden grotto size {len(raw)} != 220'
+    buf = bytearray(raw)
+    tiers = spec.get('pokemon_tiers')
+    if tiers is not None:
+        assert len(tiers) == 3, f'Hidden grotto must define 3 pokemon_tiers (got {len(tiers)})'
+        for ver_base in (0x00, 0x4E):
+            for t_idx, slots in enumerate(tiers):
+                assert len(slots) == 4, f'Grotto tier {t_idx} must have 4 slots'
+                off = ver_base + t_idx * 26
+                for k, sl in enumerate(slots):
+                    sp_id = lut.species_id(sl['species'])
+                    struct.pack_into('<H', buf, off + k * 2, sp_id)
+                    buf[off + 8 + k] = int(sl['max_level'])
+                    buf[off + 12 + k] = int(sl['min_level'])
+                    buf[off + 16 + k] = int(sl.get('gender_pct', 30))
+                    buf[off + 20 + k] = int(sl.get('form', 0))
+    vis_items = spec.get('visible_items')
+    if vis_items is not None:
+        assert len(vis_items) == 16, f'Grotto visible_items must have 16 entries (got {len(vis_items)})'
+        for k, it in enumerate(vis_items):
+            struct.pack_into('<H', buf, 0x9C + k * 2, lut.item_id(it))
+    hid_items = spec.get('hidden_items')
+    if hid_items is not None:
+        assert len(hid_items) == 16, f'Grotto hidden_items must have 16 entries (got {len(hid_items)})'
+        for k, it in enumerate(hid_items):
+            struct.pack_into('<H', buf, 0xBC + k * 2, lut.item_id(it))
+    return bytes(buf)
+
 
