@@ -56,8 +56,8 @@ PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] 
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x0019CE00   # Layer 1 Base (-28 KB from vanilla; 10.25 KB slack, +3 KB payload room)
-NDS_HEAP1_NUZ_SIZE  = 0x0019BE00   # Layer 1 Base + Layer 2b Nuzlocke (-32 KB from vanilla; 10.5 KB slack)
+NDS_HEAP1_BASE_SIZE = 0x0019BE00   # Layer 1 Base (-32 KB from vanilla; 34.25 KB below 0x023E0000)
+NDS_HEAP1_NUZ_SIZE  = 0x0019AE00   # Layer 1 Base + Layer 2b Nuzlocke (-36 KB from vanilla; 34.5 KB below 0x023E0000)
 NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
@@ -74,14 +74,14 @@ OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
 OW_NEW_AL6_BASE = 0x02220B50  # right after OST AL[4] (0x02220B48); ends 0x02221904 <= 0x02221C80
-OW_NEW_AL7_BASE = 0x02239500  # appended inside Autoload[7] after payload.bin (0x02236480..0x02239500 = 12,416 B)
-OW_NEW_BSS_BASE = 0x02239B40  # right after OW AL7 (0x02239500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL7_BASE = 0x0223A500  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223A500 = 16,512 B)
+OW_NEW_BSS_BASE = 0x0223AB40  # right after OW AL7 (0x0223A500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition Moves-Only layout (0x0EA0 B, 5 self-contained blobs):
 # - Layer 1 Base (no Nuzlocke): placed directly inside Nuzlocke's freed AL[6] rodata hole @ 0x02235080..0x02235F20!
-# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223A900..0x0223B7A0
+# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223B900..0x0223C7A0
 DEF_MOVES_BASE_IN_AL6 = 0x02235080
-DEF_MOVES_BASE_AL9    = 0x0223A900
+DEF_MOVES_BASE_AL9    = 0x0223B900
 DEF_MOVES_TOTAL_SIZE  = 0x00000EA0
 DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9  # canonical offset reference for blob relative offsets
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
@@ -139,6 +139,9 @@ HOOK_SITES = [
     # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
     (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFF918),
     (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),
+    # Battle Info HUD Redesign (OV 168: Caught Wild Foe [Ball][Type] Name layout + Move Name right-clamp)
+    (168, 0x021F0F82, 'Hook_BattleInfo_GaugeDrawName',     0x02021CFC),
+    (168, 0x021EDAB6, 'Hook_BattleInfo_PrintMoveName',     0x02021CFC),
 ]
 
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
@@ -180,6 +183,13 @@ OV167_ABILITY_BYTE_PATCHES = [
     # (ram_addr, expected_orig_bytes, new_bytes, desc)
     (0x021BE96C, b'\x33\x13', b'\xcd\x14', 'Iron Fist 1.2x -> 1.3x'),
     (0x021C1DD2, b'\x03\x21', b'\x04\x21', 'Regenerator 1/3 -> 1/4 HP'),
+]
+
+# General overlay bugfix byte patches (backported from 3DS port)
+OVERLAY_BYTE_PATCHES = [
+    # (overlay_id, ram_addr, expected_orig_bytes, new_bytes, desc)
+    (142, 0x0219D932, b'\x36\x20', b'\x3c\x20', 'Field Bag CellActorUnit_Create capacity 54 -> 60 (Fairy icon overflow fix)'),
+    (144, 0x0219F5E0, b'\x80\x20', b'\xc0\x20', 'Town Map CellActorUnit_Create capacity 128 -> 192'),
 ]
 
 # Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
@@ -247,6 +257,10 @@ AL4_ENTRY_HOOK_SITES = [
 AL6_ENTRY_HOOK_SITES = [
     (0x0223309C, 'Hook_Difficulty_GetLevelCap',            '10b5fef7'),
     (0x022330B4, 'Hook_DexNav_ClampLevel',                 '10b50400'),
+    # Battle Info HUD Redesign (replaces Collection r26 type icons + move effectiveness pills)
+    (0x022331BC, 'Hook_BattleInfo_GaugeUpdate',            'f0b58b4b'),
+    (0x02233474, 'Hook_BattleInfo_GaugeExit',              '074b10b5'),
+    (0x022334B4, 'Hook_BattleInfo_DrawMoveTiles',          'ac23f0b5'),
 ]
 # Repurpose Collection Options row 15 (bit 11: LEVEL CAP -> 3D BACKDROPS) in AL[6] string pointer table
 AL6_OPTION_PTR_PATCHES = [
@@ -1110,7 +1124,11 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
     for oid, addr, sym_name, expected_hex in ENTRY_HOOK_SITES:
         entry_by_ov.setdefault(oid, []).append((addr, sym_name, expected_hex))
 
-    target_ovs = set(bl_by_ov) | set(entry_by_ov) | {166, 170}
+    byte_patches_by_ov: dict[int, list] = {}
+    for oid, addr, exp_b, new_b, desc in OVERLAY_BYTE_PATCHES:
+        byte_patches_by_ov.setdefault(oid, []).append((addr, exp_b, new_b, desc))
+
+    target_ovs = set(bl_by_ov) | set(entry_by_ov) | set(byte_patches_by_ov) | {166, 170}
     if not with_nuzlocke:
         target_ovs |= set(NUZ_STRIP_OVS)
 
@@ -1232,6 +1250,14 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                 )
                 data[rel:rel + len(new_b)] = new_b
                 print(f'  Patched OV 167 @ {patch_addr:#010x}: {exp_b.hex()} -> {new_b.hex()} ({desc})')
+
+        for patch_addr, exp_b, new_b, desc in byte_patches_by_ov.get(ovId, []):
+            rel = patch_addr - ramAddr
+            assert bytes(data[rel:rel + len(exp_b)]) == exp_b, (
+                f'OV {ovId} @ {patch_addr:#010x}: expected {exp_b.hex()}, got {bytes(data[rel:rel+len(exp_b)]).hex()}'
+            )
+            data[rel:rel + len(new_b)] = new_b
+            print(f'  Patched OV {ovId:3d} @ {patch_addr:#010x}: {exp_b.hex()} -> {new_b.hex()} ({desc})')
 
         if ovId == 166:
             # Expand temporary post-battle Heap 0x52 from 0x1000 (4 KB) -> 0x2000 (8 KB)

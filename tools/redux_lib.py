@@ -330,8 +330,17 @@ def read_levelup_moves(raw: bytes, max_level: int = 100) -> set[int]:
     return moves
 
 
-def patch_learnset(raw: bytes, add_moves: list[dict], lut: BB2Lookup) -> bytes:
-    """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order & 0xFFFF terminator."""
+MAX_LEARNSET_MOVES = 25  # ARM9 PML_PokemonCalcLevelUpMoves/LevelUp & AL[4] Move Relearner allocate 0x68 (26 * 4 B incl. 0xFFFF terminator)
+
+
+def patch_learnset(
+    raw: bytes,
+    add_moves: list[dict],
+    lut: BB2Lookup,
+    n021: ndspy.narc.NARC | None = None,
+    mon_types: tuple[int, int] | None = None,
+) -> bytes:
+    """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order, <= 25 moves (104 B cap), & 0xFFFF terminator."""
     pairs: list[tuple[int, int]] = []  # (level, move_id)
     for off in range(0, len(raw) - 3, 4):
         mid, lv = struct.unpack_from('<HH', raw, off)
@@ -340,10 +349,12 @@ def patch_learnset(raw: bytes, add_moves: list[dict], lut: BB2Lookup) -> bytes:
         if mid > 0:
             pairs.append((lv, mid))
 
+    added_mids: set[int] = set()
     for entry in add_moves:
         lv = int(entry['level'])
         mid = lut.move_id(entry['move'])
         assert 0 <= lv <= 100
+        added_mids.add(mid)
         # If the move is already present at a higher level, move it down; otherwise add it
         existing_idx = next((i for i, (l, m) in enumerate(pairs) if m == mid), None)
         if existing_idx is not None:
@@ -352,11 +363,33 @@ def patch_learnset(raw: bytes, add_moves: list[dict], lut: BB2Lookup) -> bytes:
         else:
             pairs.append((lv, mid))
 
+    if len(pairs) > MAX_LEARNSET_MOVES:
+        # Trim excess non-added base filler moves so binary size never overflows ARM9's 0x68 (104 B) buffer!
+        # Rank candidates from lowest to highest value: drop non-STAB weak/filler moves first, preserve all Redux additions & STABs.
+        def _drop_rank(item: tuple[int, int]) -> tuple[int, int, int, int]:
+            lv, mid = item
+            is_added = 1 if mid in added_mids else 0
+            is_stab = 0
+            bp = 0
+            if n021 is not None and 0 <= mid < len(n021.files):
+                m_raw = n021.files[mid]
+                if len(m_raw) >= 4:
+                    m_type = m_raw[0]
+                    bp = m_raw[3]
+                    if mon_types is not None and m_type in mon_types:
+                        is_stab = 1
+            return (is_added, is_stab, bp, lv)
+
+        drop_order = sorted(range(len(pairs)), key=lambda idx: _drop_rank(pairs[idx]))
+        to_drop = set(drop_order[: len(pairs) - MAX_LEARNSET_MOVES])
+        pairs = [p for idx, p in enumerate(pairs) if idx not in to_drop]
+
     pairs.sort(key=lambda x: (x[0], x[1]))
     out = bytearray()
     for lv, mid in pairs:
         out.extend(struct.pack('<HH', mid, lv))
     out.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
+    assert len(out) <= (MAX_LEARNSET_MOVES + 1) * 4, f'Learnset overflow: {len(out)} B > 104 B!'
     return bytes(out)
 
 

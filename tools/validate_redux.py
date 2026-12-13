@@ -98,14 +98,19 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     stats['species_patched'] = len(species_cfg.get('species', []))
     stats['evos_patched'] = len(species_cfg.get('evolutions', []))
 
-    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8)
+    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8, enforcing <= 25 moves / 104 B ARM9 buffer cap)
     ls_cfg = load_json('balance_learnsets.json', {'learnsets': []})
     for ls in ls_cfg.get('learnsets', []):
         try:
             sid = lut.species_id(ls['species'])
             form = int(ls.get('form', 0))
             lidx = get_personal_entry_idx(n016, sid, form)
-            n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut)
+            p_raw = n016.files[lidx]
+            mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+            patched = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut, n021=n021, mon_types=mon_types)
+            if len(patched) > 104:
+                errors.append(f"[balance_learnsets] {ls.get('species')} exceeds 104 B (25 moves) ARM9 cap: {len(patched)} B")
+            n018.files[lidx] = patched
         except Exception as exc:
             errors.append(f"[balance_learnsets] {ls.get('species')}: {exc}")
     stats['learnsets_patched'] = len(ls_cfg.get('learnsets', []))

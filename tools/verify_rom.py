@@ -12,7 +12,7 @@ from tools.build_patch import (
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
     ENTRY_HOOK_SITES, AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES, AL6_OPTION_PTR_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
-    OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
+    OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
@@ -210,10 +210,10 @@ def main():
         al9_addr, al9_data, _, al9_bss = segs_enh_list[9]
         assert al9_addr == DEF_MOVES_BASE_AL9 and len(al9_data) == DEF_MOVES_TOTAL_SIZE and al9_bss == 0
         assert bytes(al9_data) == bytes(expected_def_moves)
-        expected_arena = 0x0223B800
+        expected_arena = 0x0223C800
         expected_h1 = NDS_HEAP1_NUZ_SIZE
     else:
-        expected_arena = 0x0223A900
+        expected_arena = 0x0223B900
         expected_h1 = NDS_HEAP1_BASE_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
@@ -237,7 +237,10 @@ def main():
     entry_map = {}
     for oid, addr, sn, _ in ENTRY_HOOK_SITES:
         entry_map.setdefault(oid, []).append((addr, syms[sn], sn))
-    patched_ovs = set(bl_map) | set(entry_map) | {166, 170}
+    byte_patch_map = {}
+    for oid, addr, _, new_b, desc in OVERLAY_BYTE_PATCHES:
+        byte_patch_map.setdefault(oid, []).append((addr, new_b, desc))
+    patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | {166, 170}
     if not with_nuzlocke:
         patched_ovs |= set(NUZ_STRIP_OVS)
 
@@ -304,6 +307,10 @@ def main():
                     rel = patch_addr - ram
                     assert d_enh[rel:rel + len(new_b)] == new_b
                     patched_offsets.update(range(rel, rel + len(new_b)))
+            for patch_addr, new_b, _ in byte_patch_map.get(oid, []):
+                rel = patch_addr - ram
+                assert d_enh[rel:rel + len(new_b)] == new_b
+                patched_offsets.update(range(rel, rel + len(new_b)))
             if oid == 166:
                 rel = OV166_HEAP52_MOV_ADDR - ram
                 assert d_enh[rel:rel + 2] == b'\x02\x22'
