@@ -5,7 +5,7 @@
       "name": "Cheren (Aspertia Gym)",
       "region": "Unova",
       "split": 0,
-      "cap": 15,
+      "cap": 13,
       "trainer_ids": {
         "Normal": 156,
         "Challenge": 764
@@ -74,7 +74,7 @@
       "name": "Roxie (Virbank Gym)",
       "region": "Unova",
       "split": 1,
-      "cap": 21,
+      "cap": 18,
       "trainer_ids": {
         "Normal": 157,
         "Challenge": 765
@@ -145,7 +145,7 @@
       "name": "Burgh (Castelia Gym)",
       "region": "Unova",
       "split": 2,
-      "cap": 28,
+      "cap": 24,
       "trainer_ids": {
         "Normal": 154,
         "Challenge": 766
@@ -216,7 +216,7 @@
       "name": "Elesa (Nimbasa Gym)",
       "region": "Unova",
       "split": 3,
-      "cap": 34,
+      "cap": 30,
       "trainer_ids": {
         "Normal": 153,
         "Challenge": 767
@@ -288,7 +288,7 @@
       "name": "Clay (Driftveil Gym)",
       "region": "Unova",
       "split": 4,
-      "cap": 38,
+      "cap": 35,
       "trainer_ids": {
         "Normal": 158,
         "Challenge": 768
@@ -362,7 +362,7 @@
       "name": "Skyla (Mistralton Gym)",
       "region": "Unova",
       "split": 5,
-      "cap": 45,
+      "cap": 41,
       "trainer_ids": {
         "Normal": 155,
         "Challenge": 769
@@ -438,7 +438,7 @@
       "name": "Drayden (Opelucid Gym)",
       "region": "Unova",
       "split": 6,
-      "cap": 53,
+      "cap": 47,
       "trainer_ids": {
         "Normal": 159,
         "Challenge": 770
@@ -511,7 +511,7 @@
       "name": "Marlon (Humilau Gym)",
       "region": "Unova",
       "split": 7,
-      "cap": 58,
+      "cap": 52,
       "trainer_ids": {
         "Normal": 160,
         "Challenge": 771
@@ -584,7 +584,7 @@
       "name": "Colress (Plasma Frigate)",
       "region": "Unova",
       "split": 7,
-      "cap": 62,
+      "cap": 55,
       "trainer_ids": {
         "Normal": 344
       },
@@ -637,7 +637,7 @@
       "name": "Ghetsis (Giant Chasm)",
       "region": "Unova",
       "split": 8,
-      "cap": 65,
+      "cap": 57,
       "trainer_ids": {
         "Normal": 345
       },
@@ -692,7 +692,7 @@
     {
       "name": "Elite Four Shauntal (Unova League)",
       "split": 8,
-      "cap": 72,
+      "cap": 60,
       "foreshadowing_trainers": [
         38,
         772
@@ -744,7 +744,7 @@
     {
       "name": "Elite Four Grimsley (Unova League)",
       "split": 8,
-      "cap": 72,
+      "cap": 60,
       "foreshadowing_trainers": [
         40,
         773
@@ -798,7 +798,7 @@
     {
       "name": "Elite Four Marshal (Unova League)",
       "split": 8,
-      "cap": 72,
+      "cap": 60,
       "foreshadowing_trainers": [
         39,
         774
@@ -850,7 +850,7 @@
     {
       "name": "Elite Four Caitlin (Unova League)",
       "split": 8,
-      "cap": 72,
+      "cap": 60,
       "foreshadowing_trainers": [
         41,
         775
@@ -901,7 +901,7 @@
     {
       "name": "Champion Iris (Unova League)",
       "split": 8,
-      "cap": 74,
+      "cap": 62,
       "foreshadowing_trainers": [
         341,
         776
@@ -966,14 +966,14 @@
       }
     },
     {
-      "name": "Johto Postgame Gauntlet (Chuck 82 -> Clair 93)",
+      "name": "Johto Postgame Gauntlet (Chuck 66 -> Clair 78)",
       "region": "Johto",
       "split": 9,
-      "cap": 93,
+      "cap": 78,
       "trainer_ids": {
         "Normal": 1213
       },
-      "gimmick": "Strict ascending 8-Gym Postgame Archetype Gauntlet (76 -> 79 -> 82 -> 85 -> 87 -> 89 -> 91 -> 93) with full Mega & Gen 1-9 synergies",
+      "gimmick": "Olivine-first ascending 8-Gym Postgame Gauntlet (Act I Chuck 66 -> Jasmine 68 -> Morty 70; Act II Falkner 72/Bugsy 74/Whitney 76 & Pryce 75/Clair 78) with full Mega & Gen 1-9 synergies",
       "foreshadowing_trainers": [
         1086,
         1108,
@@ -1023,10 +1023,10 @@
       ]
     },
     {
-      "name": "Johto League & Mt. Silver Red (95 -> 100)",
+      "name": "Johto League & Mt. Silver Red (82 -> 95)",
       "region": "Johto",
       "split": 9,
-      "cap": 100,
+      "cap": 95,
       "trainer_ids": {
         "Normal": 834
       },

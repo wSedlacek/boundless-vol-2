@@ -379,8 +379,8 @@
 | **Rapidash** | Lv 18 Disarming Voice, Lv 29 Blaze Kick, Lv 38 Dazzling Gleam, Lv 42 Double-Edge, Lv 50 Play Rough, Lv 58 Hi Jump Kick | Lv 1 Growl | Special Fairy STAB alongside Play Rough & TML1 TM124 Misty Terrain |
 | **Slowpoke** | Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
 | **Slowbro** | Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight | — |  |
-| **Magnemite** | Lv 1 Overheat, Lv 54 Steel Beam, Lv 54 Thunder | — |  |
-| **Magneton** | Lv 1 Overheat, Lv 58 Steel Beam, Lv 58 Thunder | — |  |
+| **Magnemite** | Lv 1 Overheat, Lv 18 Spark, Lv 54 Steel Beam, Lv 54 Thunder | — |  |
+| **Magneton** | Lv 1 Overheat, Lv 18 Spark, Lv 58 Steel Beam, Lv 58 Thunder | — |  |
 | **Farfetch'd** | Lv 12 Quick Attack, Lv 20 Brutal Swing, Lv 24 Leaf Blade, Lv 30 Sacred Sword, Lv 32 Low Kick, Lv 36 Night Slash, Lv 40 Brave Bird, Lv 58 Wood Hammer | — |  |
 | **Farfetch'd (F1)** | Lv 18 FirstImpression, Lv 26 Night Slash, Lv 34 Psycho Cut | — |  |
 | **Doduo** | Lv 10 Mud-Slap, Lv 18 Bulldoze, Lv 19 Aerial Ace, Lv 27 Drill Run, Lv 34 High Horsepower, Lv 36 Double-Edge, Lv 40 Brave Bird, Lv 42 Earthquake, Lv 54 Head Smash, Lv 54 Hi Jump Kick | — |  |
@@ -564,9 +564,9 @@
 | **Swellow** | Lv 14 Hyper Voice, Lv 18 Quick Attack, Lv 22 Chip Away, Lv 30 Facade, Lv 40 Brave Bird, Lv 44 Boomburst, Lv 46 Heat Wave, Lv 58 Drill Peck | — |  |
 | **Wingull** | Lv 11 Chilling Water, Lv 28 Weather Ball, Lv 36 U-turn, Lv 37 Scald | — |  |
 | **Pelipper** | Lv 11 Chilling Water, Lv 32 Weather Ball, Lv 36 Hurricane, Lv 40 U-turn, Lv 41 Scald, Lv 44 Roost | — |  |
-| **Ralts** | Lv 1 Alluring Voice | — |  |
-| **Kirlia** | Lv 1 Alluring Voice | — |  |
-| **Gardevoir** | Lv 1 Alluring Voice, Lv 13 Psybeam, Lv 48 Psychic | — |  |
+| **Ralts** | Lv 1 Alluring Voice, Lv 30 Calm Mind, Lv 46 Moonblast | — |  |
+| **Kirlia** | Lv 1 Alluring Voice, Lv 32 Calm Mind, Lv 49 Moonblast | — |  |
+| **Gardevoir** | Lv 1 Alluring Voice, Lv 13 Psybeam, Lv 34 Calm Mind, Lv 48 Psychic, Lv 52 Moonblast | — |  |
 | **Surskit** | Lv 1 Silver Wind, Lv 13 Struggle Bug, Lv 18 Water Pulse, Lv 32 Hydro Pump | — |  |
 | **Masquerain** | Lv 1 Silver Wind, Lv 13 Struggle Bug, Lv 22 Signal Beam, Lv 22 Water Pulse, Lv 30 Scald, Lv 36 Hydro Pump, Lv 40 Quiver Dance | — |  |
 | **Shroomish** | Lv 54 Power Whip | — |  |
@@ -722,8 +722,8 @@
 | **Gabite** | Lv 12 Twister, Lv 36 Spikes, Lv 40 StompingTantrum, Lv 42 Scale Shot, Lv 54 Outrage, Lv 54 Stone Edge | — |  |
 | **Garchomp** | Lv 12 Twister, Lv 40 Spikes, Lv 44 StompingTantrum, Lv 46 Scale Shot, Lv 58 Outrage, Lv 58 Stone Edge | — |  |
 | **Munchlax** | Lv 36 Drain Punch, Lv 42 Earthquake, Lv 48 Slack Off, Lv 58 Double-Edge, Lv 58 Hammer Arm, Lv 58 Superpower | — |  |
-| **Riolu** | Lv 29 Crunch, Lv 40 Nasty Plot, Lv 44 Close Combat | — |  |
-| **Lucario** | Lv 29 Crunch, Lv 40 Nasty Plot, Lv 44 Close Combat, Lv 48 Meteor Mash, Lv 58 Steel Beam | Lv 1 Foresight |  |
+| **Riolu** | Lv 13 Force Palm, Lv 29 Crunch, Lv 40 Nasty Plot, Lv 44 Close Combat | — |  |
+| **Lucario** | Lv 13 Force Palm, Lv 29 Crunch, Lv 40 Nasty Plot, Lv 44 Close Combat, Lv 48 Meteor Mash, Lv 58 Steel Beam | Lv 1 Foresight, Lv 1 Laser Focus |  |
 | **Hippopotas** | Lv 1 Snap Trap, Lv 12 Bulldoze, Lv 36 Slack Off, Lv 40 Body Press | — |  |
 | **Hippowdon** | Lv 1 Snap Trap, Lv 23 Bulldoze, Lv 40 Slack Off, Lv 44 Body Press, Lv 48 Earthquake | — |  |
 | **Skorupi** | Lv 11 Poison Tail, Lv 12 Bug Bite, Lv 12 Poison Fang, Lv 18 X-Scissor, Lv 42 Needle Arm | — |  |
@@ -737,7 +737,7 @@
 | **Snover** | Lv 9 Razor Leaf, Lv 36 Hammer Arm | — |  |
 | **Abomasnow** | Lv 9 Razor Leaf, Lv 40 Hammer Arm | — |  |
 | **Weavile** | Lv 34 Ice Shard, Lv 40 Knock Off, Lv 44 Icicle Crash, Lv 46 Triple Axel, Lv 50 Swords Dance | — |  |
-| **Magnezone** | Lv 0 Tri Attack, Lv 1 Overheat, Lv 58 Steel Beam, Lv 58 Thunder | Lv 1 Supersonic, Lv 39 Screech |  |
+| **Magnezone** | Lv 0 Tri Attack, Lv 1 Overheat, Lv 18 Spark, Lv 58 Steel Beam, Lv 58 Thunder | Lv 1 Supersonic, Lv 39 Screech |  |
 | **Lickilicky** | Lv 12 Swift, Lv 32 Body Slam, Lv 36 Play Rough, Lv 37 Thrash, Lv 40 Moonblast, Lv 44 Knock Off, Lv 48 Slack Off, Lv 58 Double-Edge, Lv 58 Gunk Shot | — |  |
 | **Rhyperior** | Lv 0 Hammer Arm, Lv 26 Rock Slide, Lv 44 Earthquake, Lv 53 Double-Edge, Lv 58 Outrage | — |  |
 | **Tangrowth** | Lv 49 SolarBeam | — |  |
@@ -750,7 +750,7 @@
 | **Gliscor** | Lv 10 Bulldoze, Lv 21 Bone Club, Lv 30 Aerial Ace, Lv 58 Earthquake | — |  |
 | **Mamoswine** | Lv 36 Ice Shard, Lv 38 Icicle Crash, Lv 42 High Horsepower, Lv 46 Knock Off, Lv 48 Headlong Rush, Lv 58 Double-Edge | Lv 1 Scary Face |  |
 | **Porygon-Z** | Lv 12 Shock Wave, Lv 24 Discharge, Lv 36 Thunderbolt, Lv 44 Volt Switch | — |  |
-| **Gallade** | Lv 45 Cross Poison | — |  |
+| **Gallade** | Lv 30 Calm Mind, Lv 45 Cross Poison | — |  |
 | **Probopass** | Lv 1 AncientPower, Lv 1 Rock Blast, Lv 1 Shock Wave, Lv 17 Discharge, Lv 23 Earth Power, Lv 28 Volt Switch, Lv 48 Thunderbolt, Lv 58 Steel Beam | Lv 1 Block, Lv 1 Gravity |  |
 | **Dusknoir** | Lv 0 Shadow Punch, Lv 1 Ice Hammer, Lv 24 Power-Up Punch, Lv 37 Drain Punch, Lv 44 Mach Punch, Lv 48 Ice Punch, Lv 50 Focus Punch, Lv 58 Superpower | Lv 1 Leer, Lv 1 Disable, Lv 1 Gravity, Lv 14 Foresight |  |
 | **Froslass** | Lv 24 Bitter Malice, Lv 35 Frost Breath, Lv 36 Freeze-Dry, Lv 36 Nasty Plot, Lv 40 Ice Beam, Lv 44 Blizzard, Lv 44 Shadow Ball, Lv 48 Snowscape, Lv 55 Alluring Voice | — |  |

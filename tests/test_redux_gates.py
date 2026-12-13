@@ -560,7 +560,7 @@ class TestReduxGates(unittest.TestCase):
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
             if self_p.resolve() == target:
-                return txt.replace('Before Roxie (Split 1, Cap Lv 21)', 'Before Roxie (Split 1, Cap Lv 18)')
+                return txt.replace('Before Roxie (Split 1, Cap Lv 18)', 'Before Roxie (Split 1, Cap Lv 15)')
             return txt
 
         Path.read_text = fake_read_text
@@ -568,7 +568,7 @@ class TestReduxGates(unittest.TestCase):
             errs = verify_docs()
         finally:
             Path.read_text = orig_read_text
-        self.assertTrue(any('ITEMS_AND_MARTS.md' in e and 'Cap Lv 18' in e for e in errs))
+        self.assertTrue(any('ITEMS_AND_MARTS.md' in e and 'Cap Lv 15' in e for e in errs))
 
     def test_24_reject_sol_ea59541_validator_bypasses_statue_split_eviolite_and_seasonal_starters(self):
         # 1. Statue "Grimsley uses Sacred Fire" (outside old 15-move allowlist) -> rejected!

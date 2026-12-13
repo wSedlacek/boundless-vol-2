@@ -40,7 +40,7 @@ BANNED_MOVES = {
 }
 
 # BB2 native Unova badge level caps (AL[4] @ 0x02214940)
-UNOVA_BADGE_CAPS = [15, 21, 28, 34, 38, 45, 53, 58, 74]
+UNOVA_BADGE_CAPS = [13, 18, 24, 30, 35, 41, 47, 52, 62]
 
 # Doctrine Law 8: Strict wild encounter BST ceilings per Unova split (0..7)
 SPLIT_WILD_BST_CEILINGS = {
