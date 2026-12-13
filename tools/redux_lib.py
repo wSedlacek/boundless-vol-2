@@ -153,6 +153,11 @@ class BB2Lookup:
     def species_id(self, name: str | int) -> int:
         if isinstance(name, int):
             return name
+        if 'Nidoran' in name or 'nidoran' in name:
+            if '⑭' in name or '♂' in name:
+                return 32
+            if '⑮' in name or '♀' in name:
+                return 29
         k = norm_key(name)
         if k in self._species_map:
             return self._species_map[k]
@@ -328,6 +333,28 @@ def read_levelup_moves(raw: bytes, max_level: int = 100) -> set[int]:
         if lv <= max_level and mid > 0:
             moves.add(mid)
     return moves
+
+
+def build_tm_bit_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
+    """Return {move_id: bit_index (0..100)} for BB2's a/0/1/6 TM01-TM92 + HM01-HM06 + TM93-TM95 bitfield (bytes 40..52)."""
+    a9 = bytes(rom.arm9)
+    sig = struct.pack('<6H', 468, 337, 473, 347, 46, 92)
+    off = a9.find(sig)
+    assert off >= 0, 'Could not locate BW2 TM01-TM95 move table in ARM9!'
+    tm_moves = struct.unpack_from('<101H', a9, off)
+    return {mid: idx for idx, mid in enumerate(tm_moves)}
+
+
+def patch_tm_compat(raw: bytes, add_tms: list[str], tm_bit_by_move: dict[int, int], lut: BB2Lookup) -> bytes:
+    """Enable TM01-TM95 / HM01-HM06 compatibility bits in a Gen 5 a/0/1/6 personal entry (bytes 40..52)."""
+    buf = bytearray(raw)
+    assert len(buf) >= 53, f'Personal record too short for TM bitfield: {len(buf)}'
+    for mname in add_tms:
+        mid = lut.move_id(mname)
+        assert mid in tm_bit_by_move, f'Move {mname!r} (id={mid}) is not in BB2 TM01-TM95 / HM01-HM06 bitfield'
+        bit = tm_bit_by_move[mid]
+        buf[40 + (bit >> 3)] |= (1 << (bit & 7))
+    return bytes(buf)
 
 
 MAX_LEARNSET_MOVES = 25  # ARM9 PML_PokemonCalcLevelUpMoves/LevelUp & AL[4] Move Relearner allocate 0x68 (26 * 4 B incl. 0xFFFF terminator)

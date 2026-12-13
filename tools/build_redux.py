@@ -29,6 +29,7 @@ from tools.redux_lib import (
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
     patch_evolution_levels, patch_learnset, patch_script_items,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
+    build_tm_bit_map, patch_tm_compat,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -101,8 +102,8 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_019] = n019.save()
         print(f'  Patched a/0/1/9: {len(sp_cfg["evolutions"])} late evolutions smoothed')
 
-    # Step 4b: Apply Holistic Learnset Upgrades (a/0/1/8)
-    ls_cfg = load_json('balance_learnsets.json', {'learnsets': []})
+    # Step 4b: Apply Holistic Learnset Upgrades (a/0/1/8) & TM01-TM95 Compatibility Additions (a/0/1/6 bytes 40..52)
+    ls_cfg = load_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': []})
     for ls in ls_cfg.get('learnsets', []):
         sid = lut.species_id(ls['species'])
         form = int(ls.get('form', 0))
@@ -113,6 +114,19 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     if ls_cfg.get('learnsets'):
         rom.files[fid_018] = n018.save()
         print(f'  Patched a/0/1/8: {len(ls_cfg["learnsets"])} holistic level-up learnsets upgraded')
+
+    tm_adds = ls_cfg.get('tm_additions', [])
+    if tm_adds:
+        tm_bit_map = build_tm_bit_map(rom)
+        tm_grants = 0
+        for entry in tm_adds:
+            sid = lut.species_id(entry['species'])
+            form = int(entry.get('form', 0))
+            pidx = get_personal_entry_idx(n016, sid, form)
+            n016.files[pidx] = patch_tm_compat(bytes(n016.files[pidx]), entry['add_tms'], tm_bit_map, lut)
+            tm_grants += len(entry['add_tms'])
+        rom.files[fid_016] = n016.save()
+        print(f'  Patched a/0/1/6 TM compat: {len(tm_adds)} species ({tm_grants} TM01-TM95 grants)')
 
     # Step 5: Apply Economy / PokéMart Tier 1-2 Counterplay TMs (a/2/8/2 & a/2/8/3)
     econ_cfg = load_json('economy_marts.json', {'marts': []})

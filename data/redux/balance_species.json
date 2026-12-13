@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
+  "description": "Boundless Black 2 Redux — Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
   "species": [
     {
       "species": "Beedrill",
@@ -1616,7 +1616,7 @@
       "ability1": "Aftermath",
       "ability2": "Transistor",
       "ability_hidden": "Soundproof",
-      "note": "Electric/Steel metallic Pok\u00e9 Ball (3-hack consensus; 11 resistances + Flash Cannon)",
+      "note": "Electric/Steel metallic Poké Ball (3-hack consensus; 11 resistances + Flash Cannon)",
       "type1": "Electric",
       "type2": "Steel"
     },
@@ -1798,7 +1798,7 @@
       "ability1": "Toxic Boost",
       "ability2": "Tough Claws",
       "ability_hidden": "Immunity",
-      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 \u2014 fits Split 6 cleanly)",
+      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 — fits Split 6 cleanly)",
       "reason": "CW2-scale Normal/Fighting Toxic Boost/Tough Claws mongoose (525 BST)"
     },
     {
@@ -2877,7 +2877,9 @@
       "ability1": "Sheer Force",
       "ability2": "Strong Jaw",
       "ability_hidden": "Torrent",
-      "reason": "Starter mid parity: Sheer Force or Strong Jaw"
+      "reason": "Starter mid parity: Sheer Force or Strong Jaw",
+      "type1": "Water",
+      "type2": "Dark"
     },
     {
       "species": "Treecko",
@@ -7185,9 +7187,9 @@
     {
       "species": "Basculin",
       "form": 2,
-      "hp": 78,
+      "hp": 80,
       "atk": 112,
-      "def": 70,
+      "def": 68,
       "spa": 80,
       "spd": 65,
       "spe": 110,
@@ -7719,7 +7721,7 @@
       "reason": "CW2 pre-evo parity with Sandslash (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran\u246e",
+      "species": "Nidoran⑮",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -7745,13 +7747,13 @@
       "reason": "CW2 pre-evo parity with Nidoqueen (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran\u246d",
+      "species": "Nidoran⑭",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
       "hp": 56,
-      "atk": 67,
-      "def": 50,
+      "atk": 66,
+      "def": 51,
       "spa": 50,
       "spd": 50,
       "spe": 60,
@@ -7963,12 +7965,12 @@
       "ability1": "Water Absorb",
       "ability2": "Swift Swim",
       "ability_hidden": "Iron Fist",
-      "hp": 46,
+      "hp": 47,
       "atk": 60,
-      "def": 46,
+      "def": 47,
       "spa": 46,
       "spd": 46,
-      "spe": 96,
+      "spe": 94,
       "reason": "CW2 pre-evo parity with Poliwrath (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8081,11 +8083,11 @@
       "ability1": "Rock Head",
       "ability2": "Bulletproof",
       "ability_hidden": "Sturdy",
-      "hp": 59,
-      "atk": 99,
+      "hp": 61,
+      "atk": 100,
       "def": 119,
-      "spa": 49,
-      "spd": 49,
+      "spa": 45,
+      "spd": 50,
       "spe": 39,
       "reason": "CW2 pre-evo parity with Golem (+24 BST, mirrors Slot 1/2 abilities)"
     },
@@ -8412,14 +8414,26 @@
       "ability2": "Motor Drive",
       "ability_hidden": "Vital Spirit",
       "type2": "Fighting",
-      "reason": "CW2 pre-evo parity with Electivire (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Electivire (+0 BST, mirrors Slot 1/2 abilities)",
+      "hp": 65,
+      "atk": 93,
+      "def": 57,
+      "spe": 105,
+      "spa": 85,
+      "spd": 85
     },
     {
       "species": "Magmar",
       "ability1": "Mega Launcher",
       "ability2": "Flame Body",
       "ability_hidden": "Vital Spirit",
-      "reason": "CW2 pre-evo parity with Magmortar (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Magmortar (+0 BST, mirrors Slot 1/2 abilities)",
+      "hp": 65,
+      "atk": 80,
+      "def": 57,
+      "spe": 93,
+      "spa": 115,
+      "spd": 85
     },
     {
       "species": "Magikarp",
@@ -8427,11 +8441,11 @@
       "ability2": "Moxie",
       "ability_hidden": "Multiscale",
       "hp": 35,
-      "atk": 25,
+      "atk": 39,
       "def": 70,
       "spa": 30,
       "spd": 35,
-      "spe": 95,
+      "spe": 81,
       "reason": "CW2 pre-evo parity with Gyarados (+90 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8440,10 +8454,10 @@
       "ability2": "Competitive",
       "ability_hidden": "Cute Charm",
       "hp": 61,
-      "atk": 65,
-      "def": 56,
-      "spa": 51,
-      "spd": 71,
+      "atk": 55,
+      "def": 63,
+      "spa": 55,
+      "spd": 70,
       "spe": 61,
       "reason": "CW2 pre-evo parity with Sylveon (+40 BST, mirrors Slot 1/2 abilities)"
     },
@@ -8481,12 +8495,12 @@
       "ability1": "Swift Swim",
       "ability2": "Sharpness",
       "ability_hidden": "Weak Armor",
-      "hp": 34,
-      "atk": 84,
+      "hp": 36,
+      "atk": 85,
       "def": 94,
-      "spa": 59,
+      "spa": 55,
       "spd": 49,
-      "spe": 59,
+      "spe": 60,
       "reason": "CW2 pre-evo parity with Kabutops (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8517,9 +8531,9 @@
       "hp": 50,
       "atk": 61,
       "def": 49,
-      "spa": 50,
+      "spa": 45,
       "spd": 60,
-      "spe": 35,
+      "spe": 40,
       "reason": "CW2 pre-evo parity with Furret (+90 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8570,12 +8584,12 @@
       "ability1": "Volt Absorb",
       "ability2": "Water Absorb",
       "ability_hidden": "Regenerator",
-      "hp": 81,
+      "hp": 82,
       "atk": 44,
       "def": 44,
       "spa": 66,
       "spd": 62,
-      "spe": 73,
+      "spe": 72,
       "reason": "CW2 pre-evo parity with Lanturn (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8750,9 +8764,9 @@
       "hp": 69,
       "atk": 69,
       "def": 49,
-      "spa": 79,
+      "spa": 81,
       "spd": 49,
-      "spe": 99,
+      "spe": 97,
       "reason": "CW2 pre-evo parity with Yanmega (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8781,7 +8795,13 @@
       "ability2": "Misty Surge",
       "ability_hidden": "Levitate",
       "type2": "Fairy",
-      "reason": "CW2 pre-evo parity with Mismagius (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Mismagius (+0 BST, mirrors Slot 1/2 abilities)",
+      "hp": 60,
+      "atk": 55,
+      "def": 60,
+      "spe": 85,
+      "spa": 90,
+      "spd": 85
     },
     {
       "species": "Girafarig",
@@ -8872,12 +8892,12 @@
       "ability1": "Thick Fat",
       "ability2": "Slush Rush",
       "ability_hidden": "Snow Cloak",
-      "hp": 60,
-      "atk": 60,
+      "hp": 65,
+      "atk": 65,
       "def": 50,
       "spa": 40,
       "spd": 40,
-      "spe": 60,
+      "spe": 50,
       "reason": "CW2 pre-evo parity with Mamoswine (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -8918,8 +8938,8 @@
       "ability1": "Sturdy",
       "ability2": "Technician",
       "ability_hidden": "Sand Veil",
-      "hp": 96,
-      "atk": 70,
+      "hp": 95,
+      "atk": 71,
       "def": 66,
       "spa": 46,
       "spd": 46,
@@ -8949,10 +8969,10 @@
       "ability2": "Technician",
       "ability_hidden": "Inner Focus",
       "hp": 50,
-      "atk": 50,
+      "atk": 53,
       "def": 50,
-      "spa": 50,
-      "spd": 50,
+      "spa": 35,
+      "spd": 62,
       "spe": 50,
       "reason": "CW2 pre-evo parity with Hitmonchan (+90 BST, mirrors Slot 1/2 abilities)"
     },
@@ -9178,9 +9198,9 @@
       "ability2": "Pixilate",
       "ability_hidden": "Psychic Surge",
       "hp": 48,
-      "atk": 45,
+      "atk": 55,
       "def": 45,
-      "spa": 75,
+      "spa": 65,
       "spd": 65,
       "spe": 60,
       "reason": "CW2 pre-evo parity with Gardevoir (+60 BST, mirrors Slot 1/2 abilities)"
@@ -9204,11 +9224,11 @@
       "ability1": "Technician",
       "ability2": "Poison Heal",
       "ability_hidden": "Effect Spore",
-      "hp": 70,
-      "atk": 50,
+      "hp": 65,
+      "atk": 57,
       "def": 70,
       "spa": 50,
-      "spd": 70,
+      "spd": 68,
       "spe": 45,
       "reason": "CW2 pre-evo parity with Breloom (+60 BST, mirrors Slot 1/2 abilities)"
     },
@@ -9279,12 +9299,12 @@
       "ability1": "Huge Power",
       "ability2": "Sap Sipper",
       "ability_hidden": "Thick Fat",
-      "hp": 65,
-      "atk": 35,
+      "hp": 70,
+      "atk": 30,
       "def": 55,
-      "spa": 35,
+      "spa": 30,
       "spd": 55,
-      "spe": 35,
+      "spe": 40,
       "reason": "CW2 pre-evo parity with Azumarill (+90 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9495,12 +9515,12 @@
       "ability1": "Water Absorb",
       "ability2": "Simple",
       "ability_hidden": "Hydration",
-      "hp": 60,
+      "hp": 65,
       "atk": 58,
       "def": 53,
       "spa": 56,
       "spd": 51,
-      "spe": 70,
+      "spe": 65,
       "reason": "CW2 pre-evo parity with Whiscash (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9564,9 +9584,9 @@
       "hp": 35,
       "atk": 30,
       "def": 35,
-      "spa": 25,
+      "spa": 39,
       "spd": 70,
-      "spe": 95,
+      "spe": 81,
       "reason": "CW2 pre-evo parity with Milotic (+90 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9589,10 +9609,10 @@
       "ability_hidden": "Pressure",
       "hp": 30,
       "atk": 50,
-      "def": 100,
+      "def": 105,
       "spa": 40,
-      "spd": 100,
-      "spe": 35,
+      "spd": 105,
+      "spe": 25,
       "reason": "CW2 pre-evo parity with Dusknoir (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9600,7 +9620,13 @@
       "ability1": "Iron Fist",
       "ability2": "Purifying Salt",
       "ability_hidden": "Pressure",
-      "reason": "CW2 pre-evo parity with Dusknoir (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Dusknoir (+0 BST, mirrors Slot 1/2 abilities)",
+      "hp": 40,
+      "atk": 75,
+      "def": 130,
+      "spe": 25,
+      "spa": 55,
+      "spd": 130
     },
     {
       "species": "Wynaut",
@@ -9665,10 +9691,10 @@
       "ability_hidden": "Aerilate",
       "hp": 51,
       "atk": 85,
-      "def": 66,
+      "def": 72,
       "spa": 46,
       "spd": 36,
-      "spe": 56,
+      "spe": 50,
       "reason": "CW2 pre-evo parity with Salamence (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9814,10 +9840,10 @@
       "ability_hidden": "Soundproof",
       "hp": 34,
       "atk": 46,
-      "def": 122,
+      "def": 124,
       "spa": 46,
-      "spd": 92,
-      "spe": 34,
+      "spd": 94,
+      "spe": 30,
       "reason": "CW2 pre-evo parity with Bastiodon (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9828,9 +9854,9 @@
       "hp": 55,
       "atk": 44,
       "def": 60,
-      "spa": 44,
-      "spd": 60,
-      "spe": 51,
+      "spa": 45,
+      "spd": 65,
+      "spe": 45,
       "reason": "CW2 pre-evo parity with Wormadam (+90 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9998,9 +10024,9 @@
       "ability1": "Natural Cure",
       "ability2": "Serene Grace",
       "ability_hidden": "Friend Guard",
-      "hp": 115,
-      "atk": 20,
-      "def": 20,
+      "hp": 145,
+      "atk": 5,
+      "def": 5,
       "spa": 30,
       "spd": 80,
       "spe": 45,
@@ -10148,12 +10174,12 @@
       "ability1": "Intimidate",
       "ability2": "Sand Rush",
       "ability_hidden": "Scrappy",
-      "hp": 55,
+      "hp": 56,
       "atk": 70,
       "def": 55,
       "spa": 35,
       "spd": 55,
-      "spe": 65,
+      "spe": 64,
       "reason": "CW2 pre-evo parity with Stoutland (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10228,10 +10254,10 @@
       "ability_hidden": "Synchronize",
       "hp": 86,
       "atk": 35,
-      "def": 55,
-      "spa": 77,
+      "def": 56,
+      "spa": 78,
       "spd": 65,
-      "spe": 34,
+      "spe": 32,
       "reason": "CW2 pre-evo parity with Musharna (+60 BST, mirrors Slot 1/2 abilities)",
       "type1": "Psychic",
       "type2": "Fairy",
@@ -10283,11 +10309,11 @@
       "ability2": "Sturdy",
       "ability_hidden": "Solid Rock",
       "hp": 65,
-      "atk": 85,
+      "atk": 86,
       "def": 95,
       "spa": 35,
       "spd": 35,
-      "spe": 25,
+      "spe": 24,
       "reason": "CW2 pre-evo parity with Gigalith (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10336,10 +10362,10 @@
       "ability_hidden": "Sheer Force",
       "hp": 81,
       "atk": 90,
-      "def": 61,
+      "def": 62,
       "spa": 31,
       "spd": 41,
-      "spe": 41,
+      "spe": 40,
       "reason": "CW2 pre-evo parity with Conkeldurr (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10354,12 +10380,12 @@
       "ability1": "Swift Swim",
       "ability2": "Water Absorb",
       "ability_hidden": "Poison Touch",
-      "hp": 60,
+      "hp": 61,
       "atk": 60,
       "def": 50,
       "spa": 60,
       "spd": 50,
-      "spe": 74,
+      "spe": 73,
       "reason": "CW2 pre-evo parity with Seismitoad (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10382,10 +10408,10 @@
       "ability_hidden": "Swarm",
       "hp": 51,
       "atk": 63,
-      "def": 76,
+      "def": 77,
       "spa": 46,
-      "spd": 66,
-      "spe": 48,
+      "spd": 67,
+      "spe": 46,
       "reason": "CW2 pre-evo parity with Leavanny (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10397,8 +10423,8 @@
       "atk": 67,
       "def": 94,
       "spa": 54,
-      "spd": 84,
-      "spe": 46,
+      "spd": 80,
+      "spe": 50,
       "reason": "CW2 pre-evo parity with Leavanny (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10526,10 +10552,10 @@
       "ability_hidden": "Magic Bounce",
       "hp": 44,
       "atk": 36,
-      "def": 91,
+      "def": 93,
       "spa": 65,
       "spd": 71,
-      "spe": 36,
+      "spe": 34,
       "reason": "CW2 pre-evo parity with Cofagrigus (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10641,10 +10667,10 @@
       "ability1": "Magic Guard",
       "ability2": "Regenerator",
       "ability_hidden": "Overcoat",
-      "hp": 69,
+      "hp": 70,
       "atk": 44,
       "def": 54,
-      "spa": 129,
+      "spa": 128,
       "spd": 64,
       "spe": 34,
       "reason": "CW2 pre-evo parity with Reuniclus (+24 BST, mirrors Slot 1/2 abilities)"
@@ -10834,10 +10860,10 @@
       "ability_hidden": "Flame Body",
       "hp": 60,
       "atk": 40,
-      "def": 65,
+      "def": 64,
       "spa": 75,
-      "spd": 65,
-      "spe": 30,
+      "spd": 64,
+      "spe": 32,
       "reason": "CW2 pre-evo parity with Chandelure (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -10883,9 +10909,9 @@
       "ability_hidden": "Swift Swim",
       "type2": "Fighting",
       "hp": 61,
-      "atk": 80,
+      "atk": 86,
       "def": 46,
-      "spa": 66,
+      "spa": 60,
       "spd": 46,
       "spe": 46,
       "reason": "CW2 pre-evo parity with Beartic (+40 BST, mirrors Slot 1/2 abilities)"
@@ -11016,7 +11042,7 @@
       "reason": "CW2 pre-evo parity with Talonflame (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
       "ability_hidden": "Natural Cure",
@@ -11143,8 +11169,8 @@
       "atk": 45,
       "def": 55,
       "spa": 68,
-      "spd": 61,
-      "spe": 40,
+      "spd": 64,
+      "spe": 37,
       "reason": "CW2 pre-evo parity with Arboliva (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -11230,12 +11256,12 @@
       "ability1": "Electromorphosis",
       "ability2": "Regenerator",
       "ability_hidden": "Static",
-      "hp": 71,
+      "hp": 72,
       "atk": 41,
-      "def": 51,
-      "spa": 69,
-      "spd": 45,
-      "spe": 55,
+      "def": 55,
+      "spa": 70,
+      "spd": 49,
+      "spe": 45,
       "reason": "CW2 pre-evo parity with Bellibolt (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -11516,8 +11542,8 @@
       "ability_hidden": "Levitate",
       "hp": 53,
       "atk": 72,
-      "def": 51,
-      "spa": 61,
+      "def": 57,
+      "spa": 55,
       "spd": 51,
       "spe": 52,
       "reason": "CW2 pre-evo parity with Vikavolt (+40 BST, mirrors Slot 1/2 abilities)"
@@ -11560,11 +11586,11 @@
       "ability1": "Purifying Salt",
       "ability2": "Sturdy",
       "ability_hidden": "Clear Body",
-      "hp": 65,
-      "atk": 65,
-      "def": 85,
-      "spa": 45,
-      "spd": 45,
+      "hp": 64,
+      "atk": 64,
+      "def": 87,
+      "spa": 39,
+      "spd": 51,
       "spe": 35,
       "reason": "CW2 pre-evo parity with Garganacl (+60 BST, mirrors Slot 1/2 abilities)"
     },
@@ -11573,12 +11599,12 @@
       "ability1": "Purifying Salt",
       "ability2": "Sturdy",
       "ability_hidden": "Clear Body",
-      "hp": 64,
-      "atk": 64,
+      "hp": 66,
+      "atk": 66,
       "def": 104,
       "spa": 39,
       "spd": 69,
-      "spe": 39,
+      "spe": 35,
       "reason": "CW2 pre-evo parity with Garganacl (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -11664,9 +11690,9 @@
       "ability1": "Regenerator",
       "ability2": "Merciless",
       "ability_hidden": "Iron Barbs",
-      "hp": 56,
+      "hp": 55,
       "atk": 63,
-      "def": 68,
+      "def": 69,
       "spa": 49,
       "spd": 58,
       "spe": 51,
@@ -11914,11 +11940,11 @@
       "ability2": "Competitive",
       "ability_hidden": "Infiltrator",
       "hp": 66,
-      "atk": 52,
+      "atk": 50,
       "def": 58,
       "spa": 67,
       "spd": 64,
-      "spe": 72,
+      "spe": 74,
       "reason": "CW2 pre-evo parity with Meowstic (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -11999,8 +12025,8 @@
       "ability2": "Hustle",
       "ability_hidden": "Ripen",
       "hp": 50,
-      "atk": 50,
-      "def": 90,
+      "atk": 58,
+      "def": 82,
       "spa": 50,
       "spd": 50,
       "spe": 30,
@@ -12038,9 +12064,9 @@
       "ability2": "Regenerator",
       "ability_hidden": "Synchronize",
       "hp": 51,
-      "atk": 60,
+      "atk": 50,
       "def": 70,
-      "spa": 41,
+      "spa": 51,
       "spd": 68,
       "spe": 40,
       "reason": "CW2 pre-evo parity with Rabsca (+60 BST, mirrors Slot 1/2 abilities)"
@@ -12284,10 +12310,10 @@
       "ability_hidden": "Ice Body",
       "hp": 61,
       "atk": 79,
-      "def": 91,
+      "def": 97,
       "spa": 38,
       "spd": 41,
-      "spe": 34,
+      "spe": 28,
       "reason": "CW2 pre-evo parity with Avalugg (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -12448,7 +12474,7 @@
       "note": "Form parity with Vivillon Redux (450 BST)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 1,
       "hp": 50,
       "atk": 44,
@@ -12460,10 +12486,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 2,
       "hp": 50,
       "atk": 44,
@@ -12475,10 +12501,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 3,
       "hp": 50,
       "atk": 44,
@@ -12490,10 +12516,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 4,
       "hp": 50,
       "atk": 44,
@@ -12505,7 +12531,7 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
       "species": "Floette",
@@ -12724,11 +12750,11 @@
     {
       "species": "Slowpoke",
       "form": 1,
-      "hp": 100,
+      "hp": 98,
       "atk": 70,
       "def": 70,
-      "spa": 45,
-      "spd": 45,
+      "spa": 46,
+      "spd": 46,
       "spe": 20,
       "ability1": "Regenerator",
       "ability2": "Quick Draw",
@@ -12789,12 +12815,12 @@
     {
       "species": "Qwilfish",
       "form": 1,
-      "hp": 70,
-      "atk": 100,
+      "hp": 72,
+      "atk": 102,
       "def": 90,
       "spa": 55,
       "spd": 55,
-      "spe": 90,
+      "spe": 86,
       "ability1": "Intimidate",
       "ability2": "Swift Swim",
       "note": "Hisuian Qwilfish -> Overqwil (440->460 BST, mirrors evolved Slot 1/2 abilities)"
@@ -12905,8 +12931,8 @@
     },
     {
       "species": "Ursaring",
-      "type1": "Normal",
-      "type2": "Ground",
+      "type1": "Ground",
+      "type2": "Normal",
       "note": "Normal/Ground (4-hack consensus; seamless bridge into Ground/Normal Ursaluna)",
       "ability1": "Guts",
       "ability2": "Quick Feet"
