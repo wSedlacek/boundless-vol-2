@@ -34,134 +34,134 @@
 
 | Kind | Location / Script | Replaced Item | New Redux Reward |
 |---|---|---|---|
-| `overworld_ball` | script_1240 | ~~Potion~~ | **Oran Berry** ×3 |
-| `overworld_ball` | script_1240 | ~~X Speed~~ | **Soothe Bell** |
-| `overworld_ball` | script_1240 | ~~Dire Hit~~ | **Muscle Band** |
-| `overworld_ball` | script_1240 | ~~X Attack~~ | **Berry Juice** |
-| `overworld_ball` | script_1240 | ~~Potion~~ | **Chople Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Poké Toy~~ | **Pecha Berry** ×3 |
-| `overworld_ball` | script_1240 | ~~X Accuracy~~ | **Kebia Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Super Potion~~ | **TM111** |
-| `overworld_ball` | script_1240 | ~~Guard Spec.~~ | **Heavy-Duty Boots** |
-| `overworld_ball` | script_1240 | ~~Repel~~ | **Occa Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~X Special~~ | **Safety Goggles** |
-| `overworld_ball` | script_1240 | ~~X Sp. Def~~ | **Lum Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Pearl~~ | **Eject Button** |
-| `overworld_ball` | script_1240 | ~~Stardust~~ | **Terrain Extender** |
-| `overworld_ball` | script_1240 | ~~Stardust~~ | **Smooth Rock** |
-| `overworld_ball` | script_1240 | ~~Nugget~~ | **Focus Sash** |
-| `overworld_ball` | script_1240 | ~~Ultra Ball~~ | **TM115** |
-| `overworld_ball` | script_1240 | ~~Parlyz Heal~~ | **Shuca Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Heal Ball~~ | **White Herb** |
-| `overworld_ball` | script_1240 | ~~Ultra Ball~~ | **TM100** |
-| `overworld_ball` | script_1240 | ~~Super Repel~~ | **Damp Rock** |
-| `overworld_ball` | script_1240 | ~~Hyper Potion~~ | **Rindo Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Big Pearl~~ | **Weakness Policy** |
-| `overworld_ball` | script_1240 | ~~Escape Rope~~ | **Assault Vest** |
-| `overworld_ball` | script_1240 | ~~Ultra Ball~~ | **TM107** |
-| `overworld_ball` | script_1240 | ~~Full Heal~~ | **Electric Seed** |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Choice Scarf** |
-| `overworld_ball` | script_1240 | ~~Escape Rope~~ | **Charti Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Hyper Potion~~ | **Coba Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Heavy-Duty Boots** |
-| `overworld_ball` | script_1240 | ~~Hyper Potion~~ | **Kasib Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Life Orb** |
-| `overworld_ball` | script_1240 | ~~Hyper Potion~~ | **Mental Herb** |
-| `overworld_ball` | script_1240 | ~~Full Heal~~ | **TM117** |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Choice Band** |
-| `overworld_ball` | script_1240 | ~~Hyper Potion~~ | **Yache Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Big Pearl~~ | **Weakness Policy** |
-| `overworld_ball` | script_1240 | ~~Max Potion~~ | **Choice Specs** |
-| `overworld_ball` | script_1240 | ~~Ultra Ball~~ | **Leftovers** |
-| `overworld_ball` | script_1240 | ~~Full Heal~~ | **TM110** |
-| `overworld_ball` | script_1240 | ~~Quick Ball~~ | **Haban Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Big Pearl~~ | **Heavy-Duty Boots** |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Passho Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Max Potion~~ | **Assault Vest** |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **TM122** |
-| `overworld_ball` | script_1240 | ~~Star Piece~~ | **Icy Rock** |
-| `overworld_ball` | script_1240 | ~~Star Piece~~ | **Choice Band** |
-| `overworld_ball` | script_1240 | ~~TM05~~ | **TM26** |
-| `overworld_ball` | script_1240 | ~~TM12~~ | **TM75** |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Life Orb** |
-| `overworld_ball` | script_1240 | ~~Escape Rope~~ | **Focus Sash** |
-| `overworld_ball` | script_1240 | ~~Max Repel~~ | **Choice Specs** |
-| `overworld_ball` | script_1240 | ~~Full Restore~~ | **Booster Energy** |
-| `hidden_item` | script_1241 | ~~Big Mushroom~~ | **Oran Berry** ×3 |
-| `hidden_item` | script_1241 | ~~Antidote~~ | **Pecha Berry** ×3 |
-| `hidden_item` | script_1241 | ~~Pearl~~ | **Metal Coat** |
-| `hidden_item` | script_1241 | ~~TinyMushroom~~ | **Ability Capsule** |
-| `hidden_item` | script_1241 | ~~TinyMushroom~~ | **Big Root** |
-| `hidden_item` | script_1241 | ~~Big Mushroom~~ | **Red Card** |
-| `hidden_item` | script_1241 | ~~TinyMushroom~~ | **Colbur Berry** ×2 |
-| `hidden_item` | script_1241 | ~~Pearl~~ | **Heart Scale** ×2 |
-| `hidden_item` | script_1241 | ~~Big Mushroom~~ | **Grassy Seed** |
-| `hidden_item` | script_1241 | ~~TinyMushroom~~ | **Ability Patch** |
-| `hidden_item` | script_1241 | ~~Big Mushroom~~ | **Bottle Cap** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Ability Capsule** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **White Herb** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Mental Herb** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Sitrus Berry** ×2 |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Ability Patch** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Shed Shell** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Wacan Berry** ×2 |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Red Card** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Ability Capsule** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Yache Berry** ×2 |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Choice Band** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Choice Specs** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Ability Patch** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Haban Berry** ×2 |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Weakness Policy** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Focus Sash** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Assault Vest** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Leftovers** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Choice Scarf** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Ability Patch** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Eviolite** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Heavy-Duty Boots** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Life Orb** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Gold Bottle Cap** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Rocky Helmet** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Bottle Cap** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Ability Capsule** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Lum Berry** ×2 |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Power Herb** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Safety Goggles** |
-| `hidden_item` | script_1241 | ~~Pass Orb~~ | **Booster Energy** |
-| `script_gift_28` | script_1327 | ~~Max Potion~~ | **Heavy-Duty Boots** |
-| `script_gift_28` | script_1331 | ~~Full Heal~~ | **Choice Scarf** |
-| `script_gift_28` | script_1333 | ~~Pearl~~ | **Choice Band** |
-| `script_gift_28` | script_1339 | ~~Max Potion~~ | **Choice Specs** |
-| `script_gift_28` | script_1347 | ~~Max Potion~~ | **Life Orb** |
-| `script_gift_28` | script_1351 | ~~Max Potion~~ | **Assault Vest** |
-| `script_gift_28` | script_1355 | ~~Max Potion~~ | **Leftovers** |
-| `script_gift_28` | script_1359 | ~~Full Heal~~ | **Focus Sash** |
-| `script_gift_28` | script_1361 | ~~Max Potion~~ | **Weakness Policy** |
-| `script_gift_28` | script_1363 | ~~Max Potion~~ | **Rocky Helmet** |
-| `script_gift_28` | script_1367 | ~~Full Heal~~ | **Ability Patch** |
-| `script_gift_28` | script_1367 | ~~TM94~~ | **Gold Bottle Cap** |
-| `script_gift_28` | script_1371 | ~~Max Potion~~ | **Booster Energy** |
-| `script_gift_28` | script_1375 | ~~X Attack~~ | **Eviolite** |
-| `script_gift_28` | script_1381 | ~~Great Ball~~ | **Safety Goggles** |
-| `script_gift_28` | script_1383 | ~~Max Potion~~ | **Terrain Extender** |
-| `script_gift_28` | script_1389 | ~~Max Potion~~ | **Ability Capsule** |
-| `script_gift_28` | script_1405 | ~~Max Potion~~ | **Bottle Cap** |
-| `script_gift_28` | script_1411 | ~~Max Potion~~ | **Air Balloon** |
-| `script_gift_28` | script_1469 | ~~Full Heal~~ | **White Herb** |
-| `script_gift_28` | script_1509 | ~~Full Heal~~ | **TM120** |
-| `script_gift_28` | script_1511 | ~~X Speed~~ | **TM121** |
-| `script_gift_28` | script_1523 | ~~Full Heal~~ | **TM122** |
-| `script_gift_28` | script_1523 | ~~Max Potion~~ | **TM123** |
-| `script_gift_28` | script_1523 | ~~Full Heal~~ | **TM124** |
-| `script_gift_28` | script_1527 | ~~Great Ball~~ | **TM125** |
-| `script_gift_28` | script_1529 | ~~Max Potion~~ | **Heavy-Duty Boots** |
-| `script_gift_28` | script_1529 | ~~Full Heal~~ | **Choice Scarf** |
-| `script_gift_28` | script_1541 | ~~Full Heal~~ | **Choice Band** |
-| `script_gift_28` | script_1541 | ~~Full Heal~~ | **Choice Specs** |
-| `script_gift_28` | script_1603 | ~~Full Heal~~ | **Life Orb** |
-| `script_gift_28` | script_1647 | ~~Max Potion~~ | **Assault Vest** |
-| `overworld_ball` | script_1240 | ~~Parlyz Heal~~ | **Wise Glasses** |
-| `hidden_item` | script_1241 | ~~Hyper Potion~~ | **Air Balloon** |
-| `hidden_item` | script_1241 | ~~Stardust~~ | **Wacan Berry** ×2 |
-| `overworld_ball` | script_1240 | ~~Nugget~~ | **Heat Rock** |
+| `overworld_ball` | Route 19 | ~~Potion~~ | **Oran Berry** ×3 |
+| `overworld_ball` | Floccesy Town | ~~X Speed~~ | **Soothe Bell** |
+| `overworld_ball` | Route 20 | ~~Dire Hit~~ | **Muscle Band** |
+| `overworld_ball` | Floccesy Ranch | ~~X Attack~~ | **Berry Juice** |
+| `overworld_ball` | Floccesy Ranch | ~~Potion~~ | **Chople Berry** ×2 |
+| `overworld_ball` | Virbank City | ~~Poké Toy~~ | **Pecha Berry** ×3 |
+| `overworld_ball` | Virbank Complex | ~~X Accuracy~~ | **Kebia Berry** ×2 |
+| `overworld_ball` | Virbank Complex | ~~Super Potion~~ | **TM111** |
+| `overworld_ball` | Castelia City | ~~Guard Spec.~~ | **Heavy-Duty Boots** |
+| `overworld_ball` | Castelia City | ~~Repel~~ | **Occa Berry** ×2 |
+| `overworld_ball` | Castelia Sewers | ~~X Special~~ | **Safety Goggles** |
+| `overworld_ball` | Castelia Sewers | ~~X Sp. Def~~ | **Lum Berry** ×2 |
+| `overworld_ball` | Castelia Sewers | ~~Pearl~~ | **Eject Button** |
+| `overworld_ball` | Route 4 | ~~Stardust~~ | **Terrain Extender** |
+| `overworld_ball` | Desert Resort | ~~Stardust~~ | **Smooth Rock** |
+| `overworld_ball` | Desert Resort | ~~Nugget~~ | **Focus Sash** |
+| `overworld_ball` | Relic Castle | ~~Ultra Ball~~ | **TM115** |
+| `overworld_ball` | Nimbasa City | ~~Parlyz Heal~~ | **Shuca Berry** ×2 |
+| `overworld_ball` | Route 16 | ~~Heal Ball~~ | **White Herb** |
+| `overworld_ball` | Lostlorn Forest | ~~Ultra Ball~~ | **TM100** |
+| `overworld_ball` | Route 5 | ~~Super Repel~~ | **Damp Rock** |
+| `overworld_ball` | Route 5 | ~~Hyper Potion~~ | **Rindo Berry** ×2 |
+| `overworld_ball` | Relic Passage | ~~Big Pearl~~ | **Weakness Policy** |
+| `overworld_ball` | Relic Passage | ~~Escape Rope~~ | **Assault Vest** |
+| `overworld_ball` | Route 6 | ~~Ultra Ball~~ | **TM107** |
+| `overworld_ball` | Chargestone Cave | ~~Full Heal~~ | **Electric Seed** |
+| `overworld_ball` | Chargestone Cave | ~~Max Repel~~ | **Choice Scarf** |
+| `overworld_ball` | Chargestone Cave | ~~Escape Rope~~ | **Charti Berry** ×2 |
+| `overworld_ball` | Mistralton Cave | ~~Hyper Potion~~ | **Coba Berry** ×2 |
+| `overworld_ball` | Mistralton City | ~~Max Repel~~ | **Heavy-Duty Boots** |
+| `overworld_ball` | Celestial Tower | ~~Hyper Potion~~ | **Kasib Berry** ×2 |
+| `overworld_ball` | Reversal Mountain | ~~Max Repel~~ | **Life Orb** |
+| `overworld_ball` | Reversal Mountain | ~~Hyper Potion~~ | **Mental Herb** |
+| `overworld_ball` | Strange House | ~~Full Heal~~ | **TM117** |
+| `overworld_ball` | Route 13 | ~~Max Repel~~ | **Choice Band** |
+| `overworld_ball` | Route 13 | ~~Hyper Potion~~ | **Yache Berry** ×2 |
+| `overworld_ball` | Route 14 | ~~Big Pearl~~ | **Weakness Policy** |
+| `overworld_ball` | Route 12 | ~~Max Potion~~ | **Choice Specs** |
+| `overworld_ball` | Village Bridge | ~~Ultra Ball~~ | **Leftovers** |
+| `overworld_ball` | Route 11 | ~~Full Heal~~ | **TM110** |
+| `overworld_ball` | Route 9 | ~~Quick Ball~~ | **Haban Berry** ×2 |
+| `overworld_ball` | Route 21 | ~~Big Pearl~~ | **Heavy-Duty Boots** |
+| `overworld_ball` | Seaside Cave | ~~Max Repel~~ | **Passho Berry** ×2 |
+| `overworld_ball` | Route 22 | ~~Max Potion~~ | **Assault Vest** |
+| `overworld_ball` | Giant Chasm | ~~Max Repel~~ | **TM122** |
+| `overworld_ball` | Giant Chasm | ~~Star Piece~~ | **Icy Rock** |
+| `overworld_ball` | Route 23 | ~~Star Piece~~ | **Choice Band** |
+| `overworld_ball` | Route 23 | ~~TM05~~ | **TM26** |
+| `overworld_ball` | Route 23 | ~~TM12~~ | **TM75** |
+| `overworld_ball` | Victory Road | ~~Max Repel~~ | **Life Orb** |
+| `overworld_ball` | Victory Road | ~~Escape Rope~~ | **Focus Sash** |
+| `overworld_ball` | Victory Road | ~~Max Repel~~ | **Choice Specs** |
+| `overworld_ball` | Twist Mountain | ~~Full Restore~~ | **Booster Energy** |
+| `hidden_item` | Route 20 | ~~Big Mushroom~~ | **Oran Berry** ×3 |
+| `hidden_item` | Virbank City | ~~Antidote~~ | **Pecha Berry** ×3 |
+| `hidden_item` | Virbank Complex | ~~Pearl~~ | **Metal Coat** |
+| `hidden_item` | Virbank Complex | ~~TinyMushroom~~ | **Ability Capsule** |
+| `hidden_item` | Route 16 | ~~TinyMushroom~~ | **Big Root** |
+| `hidden_item` | Route 6 | ~~Big Mushroom~~ | **Red Card** |
+| `hidden_item` | Route 7 | ~~TinyMushroom~~ | **Colbur Berry** ×2 |
+| `hidden_item` | Undella Town | ~~Pearl~~ | **Heart Scale** ×2 |
+| `hidden_item` | Abundant Shrine | ~~Big Mushroom~~ | **Grassy Seed** |
+| `hidden_item` | Abundant Shrine | ~~TinyMushroom~~ | **Ability Patch** |
+| `hidden_item` | Village Bridge | ~~Big Mushroom~~ | **Bottle Cap** |
+| `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Ability Capsule** |
+| `hidden_item` | Driftveil City | ~~Pass Orb~~ | **White Herb** |
+| `hidden_item` | Mistralton City | ~~Pass Orb~~ | **Mental Herb** |
+| `hidden_item` | Icirrus City | ~~Pass Orb~~ | **Sitrus Berry** ×2 |
+| `hidden_item` | Opelucid City | ~~Pass Orb~~ | **Ability Patch** |
+| `hidden_item` | Lacunosa Town | ~~Pass Orb~~ | **Shed Shell** |
+| `hidden_item` | Undella Town | ~~Pass Orb~~ | **Wacan Berry** ×2 |
+| `hidden_item` | Black City | ~~Pass Orb~~ | **Red Card** |
+| `hidden_item` | White Forest | ~~Pass Orb~~ | **Ability Capsule** |
+| `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Yache Berry** ×2 |
+| `hidden_item` | Driftveil City | ~~Pass Orb~~ | **Choice Band** |
+| `hidden_item` | Mistralton City | ~~Pass Orb~~ | **Choice Specs** |
+| `hidden_item` | Icirrus City | ~~Pass Orb~~ | **Ability Patch** |
+| `hidden_item` | Opelucid City | ~~Pass Orb~~ | **Haban Berry** ×2 |
+| `hidden_item` | Opelucid City | ~~Pass Orb~~ | **Weakness Policy** |
+| `hidden_item` | Lacunosa Town | ~~Pass Orb~~ | **Focus Sash** |
+| `hidden_item` | Undella Town | ~~Pass Orb~~ | **Assault Vest** |
+| `hidden_item` | Black City | ~~Pass Orb~~ | **Leftovers** |
+| `hidden_item` | White Forest | ~~Pass Orb~~ | **Choice Scarf** |
+| `hidden_item` | Route 5 | ~~Pass Orb~~ | **Ability Patch** |
+| `hidden_item` | Route 6 | ~~Pass Orb~~ | **Eviolite** |
+| `hidden_item` | Route 7 | ~~Pass Orb~~ | **Heavy-Duty Boots** |
+| `hidden_item` | Route 8 | ~~Pass Orb~~ | **Life Orb** |
+| `hidden_item` | Route 9 | ~~Pass Orb~~ | **Gold Bottle Cap** |
+| `hidden_item` | Route 11 | ~~Pass Orb~~ | **Rocky Helmet** |
+| `hidden_item` | Route 12 | ~~Pass Orb~~ | **Bottle Cap** |
+| `hidden_item` | Route 13 | ~~Pass Orb~~ | **Ability Capsule** |
+| `hidden_item` | Route 14 | ~~Pass Orb~~ | **Lum Berry** ×2 |
+| `hidden_item` | Route 15 | ~~Pass Orb~~ | **Power Herb** |
+| `hidden_item` | Route 15 | ~~Pass Orb~~ | **Safety Goggles** |
+| `hidden_item` | Route 16 | ~~Pass Orb~~ | **Booster Energy** |
+| `script_gift_28` | Route 10 | ~~Max Potion~~ | **Heavy-Duty Boots** |
+| `script_gift_28` | Olivine City | ~~Full Heal~~ | **Choice Scarf** |
+| `script_gift_28` | Olivine City | ~~Pearl~~ | **Choice Band** |
+| `script_gift_28` | New Bark Town | ~~Max Potion~~ | **Choice Specs** |
+| `script_gift_28` | Route 30 | ~~Max Potion~~ | **Life Orb** |
+| `script_gift_28` | Violet City | ~~Max Potion~~ | **Assault Vest** |
+| `script_gift_28` | Route 32 | ~~Max Potion~~ | **Leftovers** |
+| `script_gift_28` | Azalea Town | ~~Full Heal~~ | **Focus Sash** |
+| `script_gift_28` | Route 34 | ~~Max Potion~~ | **Weakness Policy** |
+| `script_gift_28` | Goldenrod City | ~~Max Potion~~ | **Rocky Helmet** |
+| `script_gift_28` | Route 36 | ~~Full Heal~~ | **Ability Patch** |
+| `script_gift_28` | Route 36 | ~~TM94~~ | **Gold Bottle Cap** |
+| `script_gift_28` | Ecruteak City | ~~Max Potion~~ | **Booster Energy** |
+| `script_gift_28` | Route 39 | ~~X Attack~~ | **Eviolite** |
+| `script_gift_28` | Ruins of Alph | ~~Great Ball~~ | **Safety Goggles** |
+| `script_gift_28` | Route 42 | ~~Max Potion~~ | **Terrain Extender** |
+| `script_gift_28` | Lake of Rage | ~~Max Potion~~ | **Ability Capsule** |
+| `script_gift_28` | Route 40 | ~~Max Potion~~ | **Bottle Cap** |
+| `script_gift_28` | Olivine Lighthouse | ~~Max Potion~~ | **Air Balloon** |
+| `script_gift_28` | Burned Tower | ~~Full Heal~~ | **White Herb** |
+| `script_gift_28` | Union Cave | ~~Full Heal~~ | **TM120** |
+| `script_gift_28` | Union Cave | ~~X Speed~~ | **TM121** |
+| `script_gift_28` | Ilex Forest | ~~Full Heal~~ | **TM122** |
+| `script_gift_28` | Ilex Forest | ~~Max Potion~~ | **TM123** |
+| `script_gift_28` | Ilex Forest | ~~Full Heal~~ | **TM124** |
+| `script_gift_28` | Slowpoke Well | ~~Great Ball~~ | **TM125** |
+| `script_gift_28` | Slowpoke Well | ~~Max Potion~~ | **Heavy-Duty Boots** |
+| `script_gift_28` | Slowpoke Well | ~~Full Heal~~ | **Choice Scarf** |
+| `script_gift_28` | National Park | ~~Full Heal~~ | **Choice Band** |
+| `script_gift_28` | National Park | ~~Full Heal~~ | **Choice Specs** |
+| `script_gift_28` | Mahogany Town | ~~Full Heal~~ | **Life Orb** |
+| `script_gift_28` | Dragon's Den | ~~Max Potion~~ | **Assault Vest** |
+| `overworld_ball` | Route 20 | ~~Parlyz Heal~~ | **Wise Glasses** |
+| `hidden_item` | Route 4 | ~~Hyper Potion~~ | **Air Balloon** |
+| `hidden_item` | Route 4 | ~~Stardust~~ | **Wacan Berry** ×2 |
+| `overworld_ball` | Reversal Mountain | ~~Nugget~~ | **Heat Rock** |

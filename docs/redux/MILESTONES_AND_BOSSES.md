@@ -4,7 +4,7 @@
 
 ## 1. Law 2 Gym Guide Tactical Briefings (`a/0/0/3`)
 
-- **Aspertia City Gym (Cheren):** *"Watch out for Cheren's Work Up strategy and his ace Herdier! / Fighting moves, Intimidate, or status will shut down his setup fast! / Tip: Every wild Pokémon in Redux has at least a 5% encounter rate!"*
+- **Aspertia City Gym (Cheren):** *"Watch out for Cheren's Work Up strategy and his ace Lillipup! / Fighting moves, Intimidate, or status will shut down his setup fast! / Tip: Every wild Pokémon in Redux has at least a 5% encounter rate!"*
 - **Virbank City Gym (Roxie):** *"The Trainers here all use Poison-type Pokémon and Toxic Spikes! / Watch out for Speed Boost Whirlipede and Poison/Fire Koffing on Challenge! / Ground, Psychic, or Poison absorbers and Pecha Berries will carry you far!"*
 - **Castelia City Gym (Burgh):** *"The theme of this Gym is cocoons! Climb inside to travel up the threads! / Burgh loves Sticky Web and his ace Sharpness Leavanny--watch for new Bug/Ghost and Bug/Ground twists! / Fire, Flying, Rock, or priority moves will tear straight through his web!"*
 - **Nimbasa City Gym (Elesa):** *"Defeat the Trainers on the catwalk to reach the main stage! / Elesa chains Volt Switch under Electric Terrain--and watch out for Emolga, Electric/Poison Pincurchin, and Electric/Fire Zebstrika! / Ground types, Volt Absorb, or Grass and Rock coverage can break her rhythm!"*
@@ -27,7 +27,7 @@
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 11 | **Teddiursa** | Default | — | Scratch, Bulldoze, Lick, Fake Tears |
-| 11 | **Tandemaus** | Default | — | Pound, Helping Hand, Echoed Voice, Baby-Doll Eyes |
+| 11 | **Tandemaus** | Default | — | Pound, Quick Attack, Echoed Voice, Baby-Doll Eyes |
 | 12 | **Litleo** | Default | Oran Berry | Work Up, Ember, Tackle, Leer |
 
 ### Lass Serena [Normal] (`tr_172`, `gym_trainer`, Split 0)
@@ -44,7 +44,7 @@
 |---:|---|---|---|---|
 | 13 | **Patrat** | Analytic | — | Work Up, Bite, Tackle, Leer |
 | 14 | **Stufful** | Fluffy | Oran Berry | Rock Smash, Tackle, Leer, Baby-Doll Eyes |
-| 15 | **Lillipup** | Scrappy | Oran Berry | Work Up, Tackle, Bite, Helping Hand |
+| 15 | **Lillipup** | Scrappy | Oran Berry | Work Up, Tackle, Bite, Quick Attack |
 
 ### Cheren [Challenge] (`tr_764`, `gym_leader`, Split 0)
 
@@ -574,10 +574,10 @@
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 60 | **Magnezone** | Sturdy | Air Balloon | Volt Switch, Flash Cannon, Thunderbolt, Body Press |
-| 60 | **Vikavolt** | Levitate | Heavy-Duty Boots | Bug Buzz, Thunderbolt, Energy Ball, Sticky Web |
+| 60 | **Magnezone** | Sturdy | Terrain Extender | Elec. Terrain, Volt Switch, Flash Cannon, Body Press |
+| 60 | **Vikavolt** | Levitate | Heavy-Duty Boots | Bug Buzz, Rising Voltage, Energy Ball, Sticky Web |
 | 60 | **Rotom (F2)** | Default | Leftovers | Volt Switch, Hydro Pump, Will-O-Wisp, Pain Split |
-| 61 | **Beheeyem** | Analytic | Leftovers | Psychic, Thunderbolt, Energy Ball, Recover |
+| 61 | **Beheeyem** | Analytic | Leftovers | Psychic, Rising Voltage, Energy Ball, Recover |
 | 61 | **Metagross** | Clear Body | Metagrossite | Meteor Mash, Earthquake, Ice Punch, Bullet Punch |
 | 62 | **Klinklang** | Clear Body | Life Orb | Shift Gear, Gear Grind, Wild Charge, Facade |
 

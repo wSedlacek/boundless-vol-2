@@ -1,5 +1,5 @@
 {
-  "description": "Full-sandbox Redux level-up learnsets (cross-hack CW2/RR/Champions + early/late STAB curve + bidirectional family inheritance, <=25 moves / 104 B ARM9 cap) and TM01-TM95 compatibility additions (retyped species + CW2∩RR consensus).",
+  "description": "Full-sandbox Redux level-up learnsets (cross-hack CW2/RR/Champions + early/late STAB curve + bidirectional family inheritance, <=25 moves / 104 B ARM9 cap) and TM01-TM95 compatibility additions (retyped species + CW2\u2229RR consensus).",
   "learnsets": [
     {
       "species": "Bulbasaur",
@@ -1035,7 +1035,7 @@
         },
         {
           "level": 30,
-          "move": "Horn Leech"
+          "move": "Seed Bomb"
         },
         {
           "level": 40,
@@ -1072,7 +1072,7 @@
         },
         {
           "level": 30,
-          "move": "Horn Leech"
+          "move": "Seed Bomb"
         },
         {
           "level": 34,
@@ -1353,10 +1353,6 @@
         },
         {
           "level": 58,
-          "move": "Boomburst"
-        },
-        {
-          "level": 58,
           "move": "Wave Crash"
         }
       ]
@@ -1379,10 +1375,6 @@
         {
           "level": 42,
           "move": "Ice Beam"
-        },
-        {
-          "level": 58,
-          "move": "Boomburst"
         },
         {
           "level": 58,
@@ -1416,10 +1408,6 @@
         {
           "level": 42,
           "move": "Ice Beam"
-        },
-        {
-          "level": 58,
-          "move": "Boomburst"
         },
         {
           "level": 58,
@@ -1556,12 +1544,12 @@
       "species": "Bellsprout",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Poison Fang"
+          "level": 14,
+          "move": "Acid Spray"
         },
         {
-          "level": 48,
-          "move": "Cross Poison"
+          "level": 42,
+          "move": "Poison Jab"
         },
         {
           "level": 55,
@@ -1577,12 +1565,12 @@
       "species": "Weepinbell",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Poison Fang"
+          "level": 14,
+          "move": "Acid Spray"
         },
         {
-          "level": 48,
-          "move": "Cross Poison"
+          "level": 42,
+          "move": "Poison Jab"
         },
         {
           "level": 55,
@@ -1598,12 +1586,12 @@
       "species": "Victreebel",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Poison Fang"
+          "level": 14,
+          "move": "Acid Spray"
         },
         {
-          "level": 48,
-          "move": "Cross Poison"
+          "level": 42,
+          "move": "Poison Jab"
         },
         {
           "level": 55,
@@ -1819,7 +1807,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Mach Punch"
+          "move": "Quick Attack"
         },
         {
           "level": 20,
@@ -1834,12 +1822,12 @@
           "move": "Sacred Sword"
         },
         {
-          "level": 36,
-          "move": "Night Slash"
+          "level": 32,
+          "move": "Low Kick"
         },
         {
-          "level": 39,
-          "move": "Brick Break"
+          "level": 36,
+          "move": "Night Slash"
         },
         {
           "level": 40,
@@ -2409,58 +2397,34 @@
       "species": "Hitmonlee",
       "add_moves": [
         {
-          "level": 1,
-          "move": "Head Smash"
-        },
-        {
-          "level": 1,
-          "move": "Superpower"
-        },
-        {
-          "level": 10,
-          "move": "Mach Punch"
-        },
-        {
           "level": 15,
           "move": "Vital Throw"
         },
         {
-          "level": 16,
-          "move": "Bullet Punch"
+          "level": 26,
+          "move": "Low Sweep"
         },
         {
-          "level": 30,
-          "move": "Fire Punch"
+          "level": 32,
+          "move": "Blaze Kick"
         },
         {
-          "level": 30,
-          "move": "Ice Punch"
-        },
-        {
-          "level": 30,
-          "move": "ThunderPunch"
-        },
-        {
-          "level": 36,
-          "move": "Drain Punch"
+          "level": 42,
+          "move": "Trop Kick"
         },
         {
           "level": 46,
-          "move": "Hammer Arm"
+          "move": "Close Combat"
         },
         {
           "level": 54,
-          "move": "Close Combat"
+          "move": "Superpower"
         }
       ]
     },
     {
       "species": "Hitmonchan",
       "add_moves": [
-        {
-          "level": 1,
-          "move": "Head Smash"
-        },
         {
           "level": 15,
           "move": "Vital Throw"
@@ -2484,10 +2448,6 @@
         {
           "level": 30,
           "move": "ThunderPunch"
-        },
-        {
-          "level": 32,
-          "move": "Blaze Kick"
         },
         {
           "level": 32,
@@ -2920,10 +2880,6 @@
       "species": "Magmar",
       "add_moves": [
         {
-          "level": 18,
-          "move": "Water Pulse"
-        },
-        {
           "level": 28,
           "move": "Dark Pulse"
         },
@@ -3093,44 +3049,12 @@
       "species": "Eevee",
       "add_moves": [
         {
-          "level": 32,
-          "move": "Mystical Fire"
-        },
-        {
-          "level": 38,
-          "move": "Power Gem"
-        },
-        {
-          "level": 38,
-          "move": "Toxic"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 40,
-          "move": "Earth Power"
-        },
-        {
-          "level": 40,
-          "move": "Psyshock"
-        },
-        {
-          "level": 44,
-          "move": "Superpower"
-        },
-        {
-          "level": 46,
-          "move": "Aura Sphere"
-        },
-        {
-          "level": 46,
           "move": "Calm Mind"
-        },
-        {
-          "level": 46,
-          "move": "Slack Off"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         }
       ]
     },
@@ -3168,39 +3092,19 @@
       "add_moves": [
         {
           "level": 32,
-          "move": "Mystical Fire"
-        },
-        {
-          "level": 32,
           "move": "Volt Switch"
         },
         {
-          "level": 38,
-          "move": "Power Gem"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 38,
           "move": "Shadow Ball"
         },
         {
-          "level": 38,
-          "move": "Toxic"
-        },
-        {
-          "level": 40,
-          "move": "Earth Power"
-        },
-        {
-          "level": 40,
-          "move": "Psyshock"
-        },
-        {
           "level": 44,
           "move": "Calm Mind"
-        },
-        {
-          "level": 44,
-          "move": "Superpower"
         },
         {
           "level": 46,
@@ -3213,10 +3117,6 @@
         {
           "level": 53,
           "move": "Energy Ball"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         },
         {
           "level": 58,
@@ -3240,40 +3140,20 @@
           "move": "Temper Flare"
         },
         {
-          "level": 32,
-          "move": "Mystical Fire"
-        },
-        {
           "level": 36,
           "move": "Flare Blitz"
         },
         {
-          "level": 38,
-          "move": "Power Gem"
-        },
-        {
-          "level": 38,
-          "move": "Toxic"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 40,
-          "move": "Earth Power"
-        },
-        {
-          "level": 40,
-          "move": "Psyshock"
+          "move": "Calm Mind"
         },
         {
           "level": 44,
           "move": "Superpower"
-        },
-        {
-          "level": 46,
-          "move": "Aura Sphere"
-        },
-        {
-          "level": 46,
-          "move": "Calm Mind"
         },
         {
           "level": 46,
@@ -3282,10 +3162,6 @@
         {
           "level": 52,
           "move": "Sacred Fire"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         }
       ]
     },
@@ -4158,6 +4034,14 @@
           "move": "Air Cutter"
         },
         {
+          "level": 44,
+          "move": "Roost"
+        },
+        {
+          "level": 56,
+          "move": "Moonblast"
+        },
+        {
           "level": 58,
           "move": "Hurricane"
         }
@@ -4368,7 +4252,7 @@
           "move": "Ice Beam"
         },
         {
-          "level": 58,
+          "level": 54,
           "move": "Boomburst"
         },
         {
@@ -4382,7 +4266,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Wing Attack"
+          "move": "Gust"
         },
         {
           "level": 31,
@@ -4407,7 +4291,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Wing Attack"
+          "move": "Gust"
         },
         {
           "level": 31,
@@ -4432,7 +4316,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Wing Attack"
+          "move": "Gust"
         },
         {
           "level": 31,
@@ -4594,28 +4478,16 @@
           "move": "Psychic Noise"
         },
         {
-          "level": 32,
-          "move": "Mystical Fire"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 38,
           "move": "Power Gem"
         },
         {
-          "level": 38,
-          "move": "Toxic"
-        },
-        {
-          "level": 40,
-          "move": "Earth Power"
-        },
-        {
           "level": 40,
           "move": "Psyshock"
-        },
-        {
-          "level": 44,
-          "move": "Superpower"
         },
         {
           "level": 46,
@@ -4624,10 +4496,6 @@
         {
           "level": 46,
           "move": "Calm Mind"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         },
         {
           "level": 58,
@@ -4647,32 +4515,12 @@
           "move": "Foul Play"
         },
         {
-          "level": 32,
-          "move": "Mystical Fire"
-        },
-        {
-          "level": 38,
-          "move": "Power Gem"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 38,
           "move": "Toxic"
-        },
-        {
-          "level": 40,
-          "move": "Earth Power"
-        },
-        {
-          "level": 40,
-          "move": "Psyshock"
-        },
-        {
-          "level": 44,
-          "move": "Superpower"
-        },
-        {
-          "level": 46,
-          "move": "Aura Sphere"
         },
         {
           "level": 46,
@@ -4685,10 +4533,6 @@
         {
           "level": 46,
           "move": "Slack Off"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         },
         {
           "level": 58,
@@ -5228,6 +5072,10 @@
           "move": "Aerial Ace"
         },
         {
+          "level": 28,
+          "move": "Spikes"
+        },
+        {
           "level": 34,
           "move": "Roost"
         },
@@ -5244,8 +5092,8 @@
           "move": "Iron Head"
         },
         {
-          "level": 58,
-          "move": "High Horsepower"
+          "level": 46,
+          "move": "Drill Run"
         }
       ]
     },
@@ -5347,52 +5195,12 @@
       "species": "Tyrogue",
       "add_moves": [
         {
-          "level": 1,
-          "move": "Head Smash"
-        },
-        {
-          "level": 10,
-          "move": "Mach Punch"
-        },
-        {
           "level": 15,
           "move": "Vital Throw"
         },
         {
-          "level": 16,
-          "move": "Bullet Punch"
-        },
-        {
-          "level": 30,
-          "move": "Fire Punch"
-        },
-        {
-          "level": 30,
-          "move": "Ice Punch"
-        },
-        {
-          "level": 30,
-          "move": "ThunderPunch"
-        },
-        {
-          "level": 32,
-          "move": "Blaze Kick"
-        },
-        {
           "level": 36,
-          "move": "Drain Punch"
-        },
-        {
-          "level": 46,
           "move": "Close Combat"
-        },
-        {
-          "level": 46,
-          "move": "Hammer Arm"
-        },
-        {
-          "level": 58,
-          "move": "Superpower"
         }
       ]
     },
@@ -5400,10 +5208,6 @@
       "species": "Hitmontop",
       "add_moves": [
         {
-          "level": 1,
-          "move": "Head Smash"
-        },
-        {
           "level": 15,
           "move": "Vital Throw"
         },
@@ -5412,28 +5216,12 @@
           "move": "Bullet Punch"
         },
         {
-          "level": 30,
-          "move": "Fire Punch"
-        },
-        {
-          "level": 30,
-          "move": "Ice Punch"
-        },
-        {
-          "level": 30,
-          "move": "ThunderPunch"
-        },
-        {
           "level": 32,
-          "move": "Blaze Kick"
-        },
-        {
-          "level": 36,
-          "move": "Drain Punch"
+          "move": "Triple Axel"
         },
         {
           "level": 46,
-          "move": "Hammer Arm"
+          "move": "Close Combat"
         },
         {
           "level": 58,
@@ -5514,10 +5302,6 @@
     {
       "species": "Magby",
       "add_moves": [
-        {
-          "level": 18,
-          "move": "Water Pulse"
-        },
         {
           "level": 26,
           "move": "Dark Pulse"
@@ -5689,12 +5473,12 @@
           "move": "Wing Attack"
         },
         {
-          "level": 44,
-          "move": "Acrobatics"
+          "level": 24,
+          "move": "Flame Charge"
         },
         {
           "level": 44,
-          "move": "Fire Punch"
+          "move": "Acrobatics"
         }
       ]
     },
@@ -6246,10 +6030,6 @@
         {
           "level": 1,
           "move": "Alluring Voice"
-        },
-        {
-          "level": 45,
-          "move": "Cross Poison"
         }
       ]
     },
@@ -6259,10 +6039,6 @@
         {
           "level": 1,
           "move": "Alluring Voice"
-        },
-        {
-          "level": 45,
-          "move": "Cross Poison"
         }
       ]
     },
@@ -6276,10 +6052,6 @@
         {
           "level": 13,
           "move": "Psybeam"
-        },
-        {
-          "level": 45,
-          "move": "Cross Poison"
         },
         {
           "level": 48,
@@ -6657,10 +6429,6 @@
         {
           "level": 42,
           "move": "Sucker Punch"
-        },
-        {
-          "level": 58,
-          "move": "Iron Tail"
         },
         {
           "level": 58,
@@ -7218,7 +6986,7 @@
         },
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Faint Attack"
         },
         {
           "level": 28,
@@ -7243,7 +7011,7 @@
         },
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Faint Attack"
         },
         {
           "level": 28,
@@ -7644,15 +7412,6 @@
       ]
     },
     {
-      "species": "Shuppet",
-      "add_moves": [
-        {
-          "level": 35,
-          "move": "Shadow Claw"
-        }
-      ]
-    },
-    {
       "species": "Banette",
       "add_moves": [
         {
@@ -7673,16 +7432,8 @@
       "species": "Duskull",
       "add_moves": [
         {
-          "level": 1,
-          "move": "Ice Hammer"
-        },
-        {
           "level": 14,
           "move": "Shadow Punch"
-        },
-        {
-          "level": 24,
-          "move": "Power-Up Punch"
         }
       ]
     },
@@ -7794,6 +7545,27 @@
       "species": "Snorunt",
       "add_moves": [
         {
+          "level": 36,
+          "move": "Freeze-Dry"
+        },
+        {
+          "level": 36,
+          "move": "Nasty Plot"
+        },
+        {
+          "level": 40,
+          "move": "Ice Beam"
+        },
+        {
+          "level": 48,
+          "move": "Icicle Crash"
+        }
+      ]
+    },
+    {
+      "species": "Glalie",
+      "add_moves": [
+        {
           "level": 1,
           "move": "Earth Power"
         },
@@ -7816,39 +7588,6 @@
         {
           "level": 48,
           "move": "Icicle Crash"
-        },
-        {
-          "level": 55,
-          "move": "Alluring Voice"
-        },
-        {
-          "level": 58,
-          "move": "Head Smash"
-        }
-      ]
-    },
-    {
-      "species": "Glalie",
-      "add_moves": [
-        {
-          "level": 1,
-          "move": "Earth Power"
-        },
-        {
-          "level": 1,
-          "move": "Head Charge"
-        },
-        {
-          "level": 36,
-          "move": "Nasty Plot"
-        },
-        {
-          "level": 48,
-          "move": "Icicle Crash"
-        },
-        {
-          "level": 55,
-          "move": "Alluring Voice"
         },
         {
           "level": 58,
@@ -7898,18 +7637,6 @@
     {
       "species": "Clamperl",
       "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 20,
-          "move": "Ice Fang"
-        },
-        {
-          "level": 34,
-          "move": "Psychic Fangs"
-        },
         {
           "level": 34,
           "move": "Surf"
@@ -8009,20 +7736,8 @@
       "species": "Gorebyss",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 20,
-          "move": "Ice Fang"
-        },
-        {
           "level": 26,
           "move": "Draining Kiss"
-        },
-        {
-          "level": 34,
-          "move": "Psychic Fangs"
         },
         {
           "level": 34,
@@ -8332,8 +8047,8 @@
       "species": "Rayquaza",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Wing Attack"
+          "level": 16,
+          "move": "Air Cutter"
         },
         {
           "level": 44,
@@ -8349,8 +8064,8 @@
           "move": "Disarming Voice"
         },
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 14,
+          "move": "Mirror Shot"
         },
         {
           "level": 20,
@@ -8954,8 +8669,8 @@
       "species": "Shieldon",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 24,
+          "move": "Iron Head"
         },
         {
           "level": 54,
@@ -8975,8 +8690,8 @@
       "species": "Bastiodon",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 24,
+          "move": "Iron Head"
         },
         {
           "level": 54,
@@ -9019,10 +8734,6 @@
         {
           "level": 31,
           "move": "Skitter Smack"
-        },
-        {
-          "level": 55,
-          "move": "Megahorn"
         }
       ]
     },
@@ -9413,8 +9124,8 @@
       "species": "Bronzor",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 16,
+          "move": "Gyro Ball"
         },
         {
           "level": 39,
@@ -9430,8 +9141,8 @@
       "species": "Bronzong",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 16,
+          "move": "Gyro Ball"
         },
         {
           "level": 39,
@@ -9823,10 +9534,6 @@
           "move": "Cut"
         },
         {
-          "level": 19,
-          "move": "Metal Claw"
-        },
-        {
           "level": 26,
           "move": "Crunch"
         },
@@ -9841,10 +9548,6 @@
         {
           "level": 46,
           "move": "Power Whip"
-        },
-        {
-          "level": 57,
-          "move": "Iron Tail"
         }
       ]
     },
@@ -10083,10 +9786,6 @@
           "move": "Dark Pulse"
         },
         {
-          "level": 18,
-          "move": "Water Pulse"
-        },
-        {
           "level": 36,
           "move": "Aura Sphere"
         },
@@ -10122,6 +9821,14 @@
         {
           "level": 38,
           "move": "AncientPower"
+        },
+        {
+          "level": 44,
+          "move": "Roost"
+        },
+        {
+          "level": 56,
+          "move": "Moonblast"
         },
         {
           "level": 58,
@@ -10174,52 +9881,24 @@
           "move": "Zen Headbutt"
         },
         {
-          "level": 32,
-          "move": "Mystical Fire"
-        },
-        {
           "level": 34,
           "move": "Sacred Sword"
         },
         {
-          "level": 38,
-          "move": "Power Gem"
-        },
-        {
-          "level": 38,
-          "move": "Toxic"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 40,
-          "move": "Earth Power"
+          "move": "Calm Mind"
         },
         {
           "level": 40,
           "move": "High Horsepower"
         },
         {
-          "level": 40,
-          "move": "Psyshock"
-        },
-        {
-          "level": 44,
-          "move": "Superpower"
-        },
-        {
-          "level": 46,
-          "move": "Aura Sphere"
-        },
-        {
-          "level": 46,
-          "move": "Calm Mind"
-        },
-        {
           "level": 48,
           "move": "Solar Blade"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         },
         {
           "level": 58,
@@ -10239,44 +9918,20 @@
           "move": "Freeze-Dry"
         },
         {
-          "level": 32,
-          "move": "Mystical Fire"
-        },
-        {
           "level": 36,
           "move": "Dazzling Gleam"
         },
         {
-          "level": 38,
-          "move": "Power Gem"
-        },
-        {
-          "level": 38,
-          "move": "Toxic"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 40,
           "move": "Earth Power"
         },
         {
-          "level": 40,
-          "move": "Psyshock"
-        },
-        {
-          "level": 44,
-          "move": "Superpower"
-        },
-        {
-          "level": 46,
-          "move": "Aura Sphere"
-        },
-        {
           "level": 46,
           "move": "Calm Mind"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         },
         {
           "level": 53,
@@ -10426,14 +10081,6 @@
       "species": "Froslass",
       "add_moves": [
         {
-          "level": 1,
-          "move": "Earth Power"
-        },
-        {
-          "level": 1,
-          "move": "Head Charge"
-        },
-        {
           "level": 24,
           "move": "Bitter Malice"
         },
@@ -10460,10 +10107,6 @@
         {
           "level": 55,
           "move": "Alluring Voice"
-        },
-        {
-          "level": 58,
-          "move": "Head Smash"
         }
       ]
     },
@@ -10779,14 +10422,6 @@
         {
           "level": 46,
           "move": "Energy Ball"
-        },
-        {
-          "level": 58,
-          "move": "Thunder"
-        },
-        {
-          "level": 58,
-          "move": "Zap Cannon"
         }
       ]
     },
@@ -10816,14 +10451,6 @@
         {
           "level": 46,
           "move": "Energy Ball"
-        },
-        {
-          "level": 58,
-          "move": "Thunder"
-        },
-        {
-          "level": 58,
-          "move": "Zap Cannon"
         }
       ]
     },
@@ -10857,14 +10484,6 @@
         {
           "level": 48,
           "move": "Leaf Storm"
-        },
-        {
-          "level": 58,
-          "move": "Thunder"
-        },
-        {
-          "level": 58,
-          "move": "Zap Cannon"
         }
       ]
     },
@@ -10882,10 +10501,6 @@
         {
           "level": 16,
           "move": "Headbutt"
-        },
-        {
-          "level": 20,
-          "move": "Drain Punch"
         },
         {
           "level": 20,
@@ -11397,10 +11012,6 @@
       "species": "Pidove",
       "add_moves": [
         {
-          "level": 33,
-          "move": "Crush Claw"
-        },
-        {
           "level": 58,
           "move": "Double-Edge"
         },
@@ -11414,10 +11025,6 @@
       "species": "Tranquill",
       "add_moves": [
         {
-          "level": 33,
-          "move": "Crush Claw"
-        },
-        {
           "level": 58,
           "move": "Double-Edge"
         },
@@ -11430,10 +11037,6 @@
     {
       "species": "Unfezant",
       "add_moves": [
-        {
-          "level": 33,
-          "move": "Crush Claw"
-        },
         {
           "level": 58,
           "move": "Double-Edge"
@@ -12313,15 +11916,11 @@
       "add_moves": [
         {
           "level": 20,
-          "move": "Poison Fang"
+          "move": "Acid Spray"
         },
         {
           "level": 30,
           "move": "Drain Punch"
-        },
-        {
-          "level": 43,
-          "move": "Hammer Arm"
         }
       ]
     },
@@ -12330,7 +11929,7 @@
       "add_moves": [
         {
           "level": 20,
-          "move": "Poison Fang"
+          "move": "Acid Spray"
         },
         {
           "level": 30,
@@ -12726,6 +12325,10 @@
           "move": "Foul Play"
         },
         {
+          "level": 54,
+          "move": "Spore"
+        },
+        {
           "level": 58,
           "move": "Gunk Shot"
         }
@@ -12741,6 +12344,10 @@
         {
           "level": 53,
           "move": "Foul Play"
+        },
+        {
+          "level": 54,
+          "move": "Spore"
         },
         {
           "level": 58,
@@ -12807,6 +12414,10 @@
       "species": "Joltik",
       "add_moves": [
         {
+          "level": 42,
+          "move": "Bug Buzz"
+        },
+        {
           "level": 45,
           "move": "Volt Switch"
         },
@@ -12815,7 +12426,7 @@
           "move": "Sludge Bomb"
         },
         {
-          "level": 58,
+          "level": 44,
           "move": "Thunder"
         }
       ]
@@ -12824,6 +12435,10 @@
       "species": "Galvantula",
       "add_moves": [
         {
+          "level": 42,
+          "move": "Bug Buzz"
+        },
+        {
           "level": 45,
           "move": "Volt Switch"
         },
@@ -12832,7 +12447,7 @@
           "move": "Sludge Bomb"
         },
         {
-          "level": 58,
+          "level": 44,
           "move": "Thunder"
         }
       ]
@@ -12847,6 +12462,10 @@
         {
           "level": 12,
           "move": "Razor Leaf"
+        },
+        {
+          "level": 26,
+          "move": "Leech Seed"
         },
         {
           "level": 35,
@@ -12864,6 +12483,10 @@
         {
           "level": 12,
           "move": "Razor Leaf"
+        },
+        {
+          "level": 26,
+          "move": "Leech Seed"
         },
         {
           "level": 35,
@@ -12995,16 +12618,16 @@
           "move": "Liquidation"
         },
         {
+          "level": 42,
+          "move": "Giga Drain"
+        },
+        {
           "level": 47,
           "move": "Dive"
         },
         {
           "level": 50,
           "move": "Hydro Pump"
-        },
-        {
-          "level": 58,
-          "move": "Close Combat"
         }
       ]
     },
@@ -13042,6 +12665,10 @@
         {
           "level": 39,
           "move": "Liquidation"
+        },
+        {
+          "level": 42,
+          "move": "Giga Drain"
         },
         {
           "level": 47,
@@ -13476,7 +13103,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Assurance"
         },
         {
           "level": 12,
@@ -13489,7 +13116,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Assurance"
         }
       ]
     },
@@ -13537,7 +13164,7 @@
         },
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Pursuit"
         },
         {
           "level": 32,
@@ -13558,7 +13185,7 @@
         },
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Pursuit"
         },
         {
           "level": 32,
@@ -13791,8 +13418,8 @@
       "species": "Landorus",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Wing Attack"
+          "level": 16,
+          "move": "Air Cutter"
         },
         {
           "level": 44,
@@ -13831,529 +13458,6 @@
         {
           "level": 58,
           "move": "Steel Beam"
-        }
-      ]
-    },
-    {
-      "species": "Egg",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Gust"
-        },
-        {
-          "level": 12,
-          "move": "Heart Stamp"
-        },
-        {
-          "level": 12,
-          "move": "Mirror Shot"
-        },
-        {
-          "level": 44,
-          "move": "Air Slash"
-        },
-        {
-          "level": 44,
-          "move": "Flash Cannon"
-        }
-      ]
-    },
-    {
-      "species": "Bad Egg",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Gust"
-        },
-        {
-          "level": 12,
-          "move": "Mirror Shot"
-        },
-        {
-          "level": 44,
-          "move": "Air Slash"
-        },
-        {
-          "level": 44,
-          "move": "Flash Cannon"
-        }
-      ]
-    },
-    {
-      "species": "UFO",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Spark"
-        },
-        {
-          "level": 12,
-          "move": "Wing Attack"
-        },
-        {
-          "level": 44,
-          "move": "Acrobatics"
-        }
-      ]
-    },
-    {
-      "species": "Brycen-Man",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 12,
-          "move": "Heart Stamp"
-        },
-        {
-          "level": 44,
-          "move": "Night Slash"
-        },
-        {
-          "level": 44,
-          "move": "Zen Headbutt"
-        }
-      ]
-    },
-    {
-      "species": "MT",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "MT2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 12,
-          "move": "Spark"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Transport",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Giant ⑮",
-      "add_moves": [
-        {
-          "level": 44,
-          "move": "Body Slam"
-        }
-      ]
-    },
-    {
-      "species": "Humanoid",
-      "add_moves": [
-        {
-          "level": 44,
-          "move": "Body Slam"
-        }
-      ]
-    },
-    {
-      "species": "Monster",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 44,
-          "move": "Night Slash"
-        }
-      ]
-    },
-    {
-      "species": "F-00",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Body Slam"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Spirit",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 12,
-          "move": "Shadow Sneak"
-        },
-        {
-          "level": 44,
-          "move": "Night Slash"
-        },
-        {
-          "level": 44,
-          "move": "Shadow Claw"
-        }
-      ]
-    },
-    {
-      "species": "White Door",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Flame Charge"
-        },
-        {
-          "level": 44,
-          "move": "Fire Punch"
-        }
-      ]
-    },
-    {
-      "species": "Black Door",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Razor Leaf"
-        },
-        {
-          "level": 44,
-          "move": "Seed Bomb"
-        }
-      ]
-    },
-    {
-      "species": "Prop U1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Spark"
-        },
-        {
-          "level": 12,
-          "move": "Wing Attack"
-        },
-        {
-          "level": 44,
-          "move": "Acrobatics"
-        }
-      ]
-    },
-    {
-      "species": "Prop U2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Heart Stamp"
-        },
-        {
-          "level": 12,
-          "move": "Spark"
-        },
-        {
-          "level": 44,
-          "move": "Zen Headbutt"
-        }
-      ]
-    },
-    {
-      "species": "Prop H1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 12,
-          "move": "Heart Stamp"
-        },
-        {
-          "level": 44,
-          "move": "Night Slash"
-        },
-        {
-          "level": 44,
-          "move": "Zen Headbutt"
-        }
-      ]
-    },
-    {
-      "species": "Prop M1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Prop M2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 12,
-          "move": "Spark"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Prop T1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Prop O1",
-      "add_moves": [
-        {
-          "level": 44,
-          "move": "Body Slam"
-        }
-      ]
-    },
-    {
-      "species": "Prop O2",
-      "add_moves": [
-        {
-          "level": 44,
-          "move": "Body Slam"
-        }
-      ]
-    },
-    {
-      "species": "Prop C1",
-      "add_moves": [
-        {
-          "level": 44,
-          "move": "Body Slam"
-        }
-      ]
-    },
-    {
-      "species": "Prop C2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 44,
-          "move": "Night Slash"
-        }
-      ]
-    },
-    {
-      "species": "Prop G1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Bite"
-        },
-        {
-          "level": 12,
-          "move": "Shadow Sneak"
-        },
-        {
-          "level": 44,
-          "move": "Night Slash"
-        },
-        {
-          "level": 44,
-          "move": "Shadow Claw"
-        }
-      ]
-    },
-    {
-      "species": "Prop W1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Flame Charge"
-        },
-        {
-          "level": 44,
-          "move": "Fire Punch"
-        }
-      ]
-    },
-    {
-      "species": "Prop W2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Razor Leaf"
-        },
-        {
-          "level": 44,
-          "move": "Seed Bomb"
-        }
-      ]
-    },
-    {
-      "species": "Prop R1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Body Slam"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Prop R2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Body Slam"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Prop K1",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Mach Punch"
-        },
-        {
-          "level": 44,
-          "move": "Brick Break"
-        }
-      ]
-    },
-    {
-      "species": "UFO 2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Heart Stamp"
-        },
-        {
-          "level": 12,
-          "move": "Spark"
-        },
-        {
-          "level": 44,
-          "move": "Zen Headbutt"
-        }
-      ]
-    },
-    {
-      "species": "Giant ⑮ 2",
-      "add_moves": [
-        {
-          "level": 44,
-          "move": "Body Slam"
-        }
-      ]
-    },
-    {
-      "species": "F-002",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
-          "level": 44,
-          "move": "Body Slam"
-        },
-        {
-          "level": 44,
-          "move": "Iron Head"
-        }
-      ]
-    },
-    {
-      "species": "Black Belt",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Mach Punch"
-        },
-        {
-          "level": 44,
-          "move": "Brick Break"
-        }
-      ]
-    },
-    {
-      "species": "Smeargle 2",
-      "add_moves": [
-        {
-          "level": 12,
-          "move": "Quick Attack"
-        },
-        {
-          "level": 44,
-          "move": "Body Slam"
         }
       ]
     },
@@ -14425,7 +13529,7 @@
       ]
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "add_moves": [
         {
           "level": 34,
@@ -14915,8 +14019,8 @@
       "species": "Varoom",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 22,
+          "move": "Iron Head"
         }
       ]
     },
@@ -14924,8 +14028,8 @@
       "species": "Revavroom",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 22,
+          "move": "Iron Head"
         }
       ]
     },
@@ -14974,10 +14078,6 @@
         {
           "level": 40,
           "move": "Energy Ball"
-        },
-        {
-          "level": 46,
-          "move": "Roost"
         }
       ]
     },
@@ -14991,10 +14091,6 @@
         {
           "level": 40,
           "move": "Energy Ball"
-        },
-        {
-          "level": 46,
-          "move": "Roost"
         }
       ]
     },
@@ -15227,8 +14323,8 @@
       "species": "Cufant",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 22,
+          "move": "Iron Head"
         }
       ]
     },
@@ -15236,8 +14332,8 @@
       "species": "Copperajah",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 22,
+          "move": "Iron Head"
         }
       ]
     },
@@ -15590,8 +14686,8 @@
       "species": "Togedemaru",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 22,
+          "move": "Iron Head"
         }
       ]
     },
@@ -15673,10 +14769,6 @@
       "species": "Falinks",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
-        },
-        {
           "level": 32,
           "move": "Iron Head"
         },
@@ -15694,8 +14786,8 @@
       "species": "Pincurchin",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Poison Fang"
+          "level": 14,
+          "move": "Acid Spray"
         },
         {
           "level": 28,
@@ -15875,8 +14967,8 @@
       "species": "Orthworm",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 22,
+          "move": "Iron Head"
         }
       ]
     },
@@ -15922,18 +15014,6 @@
         {
           "level": 14,
           "move": "Take Down"
-        },
-        {
-          "level": 22,
-          "move": "Jump Kick"
-        },
-        {
-          "level": 34,
-          "move": "Hi Jump Kick"
-        },
-        {
-          "level": 38,
-          "move": "Trop Kick"
         }
       ]
     },
@@ -15988,11 +15068,11 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Metal Claw"
+          "move": "Shadow Sneak"
         },
         {
-          "level": 12,
-          "move": "Shadow Sneak"
+          "level": 16,
+          "move": "Smart Strike"
         },
         {
           "level": 40,
@@ -16008,8 +15088,8 @@
       "species": "Doublade",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 16,
+          "move": "Smart Strike"
         },
         {
           "level": 40,
@@ -16025,8 +15105,8 @@
       "species": "Aegislash",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Metal Claw"
+          "level": 16,
+          "move": "Smart Strike"
         },
         {
           "level": 36,
@@ -16148,36 +15228,16 @@
           "move": "Mystical Fire"
         },
         {
-          "level": 38,
-          "move": "Power Gem"
-        },
-        {
-          "level": 38,
-          "move": "Toxic"
-        },
-        {
-          "level": 40,
-          "move": "Earth Power"
+          "level": 36,
+          "move": "Hyper Voice"
         },
         {
           "level": 40,
           "move": "Psyshock"
         },
         {
-          "level": 44,
-          "move": "Superpower"
-        },
-        {
-          "level": 46,
-          "move": "Aura Sphere"
-        },
-        {
           "level": 46,
           "move": "Calm Mind"
-        },
-        {
-          "level": 53,
-          "move": "SolarBeam"
         }
       ]
     },
@@ -16186,7 +15246,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Mach Punch"
+          "move": "Quick Attack"
         }
       ]
     },
@@ -16198,8 +15258,8 @@
           "move": "Rock Throw"
         },
         {
-          "level": 12,
-          "move": "Wing Attack"
+          "level": 16,
+          "move": "Air Cutter"
         },
         {
           "level": 44,
@@ -16397,7 +15457,7 @@
       "add_moves": [
         {
           "level": 12,
-          "move": "Bite"
+          "move": "Assurance"
         }
       ]
     },
@@ -16419,7 +15479,7 @@
         },
         {
           "level": 44,
-          "move": "Dragon Claw"
+          "move": "Dragon Rush"
         }
       ]
     },
@@ -16592,24 +15652,6 @@
         {
           "level": 50,
           "move": "Roost"
-        }
-      ]
-    },
-    {
-      "species": "Litten",
-      "add_moves": [
-        {
-          "level": 48,
-          "move": "Drain Punch"
-        }
-      ]
-    },
-    {
-      "species": "Torracat",
-      "add_moves": [
-        {
-          "level": 48,
-          "move": "Drain Punch"
         }
       ]
     },
@@ -16953,12 +15995,12 @@
       "species": "Zamazenta",
       "add_moves": [
         {
-          "level": 12,
-          "move": "Mach Punch"
+          "level": 20,
+          "move": "Revenge"
         },
         {
           "level": 44,
-          "move": "Brick Break"
+          "move": "Body Press"
         }
       ]
     },
@@ -17192,6 +16234,14 @@
       "species": "Dudnsparce",
       "add_moves": [
         {
+          "level": 12,
+          "move": "Quick Attack"
+        },
+        {
+          "level": 28,
+          "move": "Uproar"
+        },
+        {
           "level": 32,
           "move": "Coil"
         },
@@ -17208,6 +16258,10 @@
           "move": "Earthquake"
         },
         {
+          "level": 44,
+          "move": "Moonblast"
+        },
+        {
           "level": 50,
           "move": "Boomburst"
         }
@@ -17217,8 +16271,8 @@
       "species": "Meltan",
       "add_moves": [
         {
-          "level": 8,
-          "move": "Metal Claw"
+          "level": 12,
+          "move": "Gyro Ball"
         },
         {
           "level": 16,
@@ -17229,6 +16283,224 @@
           "move": "Flash Cannon"
         }
       ]
+    },
+    {
+      "species": "Basculin",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Astonish"
+        },
+        {
+          "level": 24,
+          "move": "Hex"
+        },
+        {
+          "level": 36,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 45,
+          "move": "Psychic Fangs"
+        },
+        {
+          "level": 48,
+          "move": "Phantom Force"
+        },
+        {
+          "level": 52,
+          "move": "Dive"
+        }
+      ],
+      "reason": "Water/Ghost Basculin STAB progression (Blue/White-Striped)",
+      "form": 1
+    },
+    {
+      "species": "Basculin",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Astonish"
+        },
+        {
+          "level": 24,
+          "move": "Hex"
+        },
+        {
+          "level": 36,
+          "move": "Shadow Ball"
+        },
+        {
+          "level": 45,
+          "move": "Psychic Fangs"
+        },
+        {
+          "level": 48,
+          "move": "Phantom Force"
+        },
+        {
+          "level": 52,
+          "move": "Dive"
+        }
+      ],
+      "reason": "Water/Ghost Basculin STAB progression (Blue/White-Striped)",
+      "form": 2
+    },
+    {
+      "species": "Fletchinder",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Flame Charge"
+        }
+      ],
+      "reason": "Pre-Burgh Fire STAB pacing (<= Lv 28 cap)"
+    },
+    {
+      "species": "Talonflame",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Flame Charge"
+        }
+      ],
+      "reason": "Pre-Burgh Fire STAB pacing (<= Lv 28 cap)"
+    },
+    {
+      "species": "Melmetal",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Gyro Ball"
+        },
+        {
+          "level": 16,
+          "move": "Mirror Shot"
+        },
+        {
+          "level": 28,
+          "move": "Flash Cannon"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance"
+    },
+    {
+      "species": "Basculgion",
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Astonish"
+        },
+        {
+          "level": 45,
+          "move": "Psychic Fangs"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance"
+    },
+    {
+      "species": "Sliggoo",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Recover"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance",
+      "form": 1
+    },
+    {
+      "species": "Goodra",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Recover"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance",
+      "form": 1
+    },
+    {
+      "species": "Decidueye",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Roost"
+        },
+        {
+          "level": 44,
+          "move": "FirstImpression"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance",
+      "form": 1
+    },
+    {
+      "species": "Lycanroc",
+      "add_moves": [
+        {
+          "level": 36,
+          "move": "Thrash"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance",
+      "form": 1
+    },
+    {
+      "species": "Typhlosion",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Earth Power"
+        },
+        {
+          "level": 54,
+          "move": "Magma Storm"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance",
+      "form": 1
+    },
+    {
+      "species": "Samurott",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Flip Turn"
+        },
+        {
+          "level": 34,
+          "move": "Aqua Cutter"
+        },
+        {
+          "level": 42,
+          "move": "Crabhammer"
+        },
+        {
+          "level": 44,
+          "move": "Aura Sphere"
+        },
+        {
+          "level": 48,
+          "move": "Superpower"
+        },
+        {
+          "level": 54,
+          "move": "Wave Crash"
+        }
+      ],
+      "reason": "Packed-form evolution inheritance",
+      "form": 1
+    },
+    {
+      "species": "Togepi",
+      "add_moves": [
+        {
+          "level": 56,
+          "move": "Moonblast"
+        }
+      ],
+      "reason": "Pre-E4 Fairy STAB alignment with Togetic/Togekiss"
     }
   ],
   "tm_additions": [
@@ -17724,7 +16996,6 @@
     {
       "species": "Lapras",
       "add_tms": [
-        "Dragon Claw",
         "Dragon Tail"
       ]
     },
@@ -18719,7 +17990,6 @@
     {
       "species": "Staraptor",
       "add_tms": [
-        "Brick Break",
         "Bulk Up",
         "Low Sweep"
       ]
@@ -19090,14 +18360,12 @@
     {
       "species": "Servine",
       "add_tms": [
-        "Dragon Claw",
         "Dragon Tail"
       ]
     },
     {
       "species": "Serperior",
       "add_tms": [
-        "Dragon Claw",
         "Rock Smash"
       ]
     },
@@ -19838,7 +19106,6 @@
     {
       "species": "Tsareena",
       "add_tms": [
-        "Brick Break",
         "Bulk Up"
       ]
     },
@@ -19880,6 +19147,26 @@
     },
     {
       "species": "Ursaluna",
+      "add_tms": [
+        "Rock Smash"
+      ]
+    },
+    {
+      "species": "Basculin",
+      "form": 1,
+      "add_tms": [
+        "Shadow Ball"
+      ]
+    },
+    {
+      "species": "Basculin",
+      "form": 2,
+      "add_tms": [
+        "Shadow Ball"
+      ]
+    },
+    {
+      "species": "Dudnsparce",
       "add_tms": [
         "Rock Smash"
       ]

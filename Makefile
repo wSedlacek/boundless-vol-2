@@ -28,7 +28,9 @@ REDUX_ROM   := build/bb2_enhanced_redux.nds
 OUT_BB2_XDELTA   := output/boundless-black-2-v1.0.10-cascade-features.xdelta
 OUT_B2_XDELTA    := output/boundless-black-2-v1.0.10-with-cascade-features-from-black2.xdelta
 OUT_NUZ_XDELTA   := output/boundless-black2-nuzlocke.xdelta
-OUT_REDUX_XDELTA := output/boundless-black2-redux.xdelta
+OUT_REDUX_XDELTA         := output/boundless-black2-redux.xdelta
+OUT_REDUX_ON_NUZ_XDELTA  := output/boundless-black2-redux-on-nuzlocke.xdelta
+OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
@@ -148,10 +150,20 @@ redux-xdelta: redux
 	@cmp -s "$(REDUX_ROM)" build/_verify_redux.nds || (echo "ERROR: Redux xdelta round-trip mismatch!" && rm -f build/_verify_redux.nds && exit 1)
 	@rm -f build/_verify_redux.nds
 	@if [ -f "$(NUZ_ROM)" ]; then \
-		echo "Verifying Layer 2a Redux also compiles cleanly on top of Layer 1 + Layer 2b Nuzlocke..."; \
-		PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(NUZ_ROM)" --out build/_verify_redux_nuz.nds && rm -f build/_verify_redux_nuz.nds; \
+		echo "Building Layer 1 + Layer 2b Nuzlocke + Layer 2a Redux combined ROM..."; \
+		PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(NUZ_ROM)" --out build/bb2_enhanced_redux_nuzlocke.nds; \
+		echo "Generating sequential stack patch ($(OUT_REDUX_ON_NUZ_XDELTA): Layer 1+Nuzlocke -> +Redux)..."; \
+		$(XDELTA3) -f -e -9 -B 536870912 -s "$(NUZ_ROM)" build/bb2_enhanced_redux_nuzlocke.nds "$(OUT_REDUX_ON_NUZ_XDELTA)"; \
+		$(XDELTA3) -f -d -B 536870912 -s "$(NUZ_ROM)" "$(OUT_REDUX_ON_NUZ_XDELTA)" build/_verify_rx_on_nuz.nds; \
+		cmp -s build/bb2_enhanced_redux_nuzlocke.nds build/_verify_rx_on_nuz.nds || (echo "ERROR: redux-on-nuzlocke xdelta mismatch!" && rm -f build/_verify_rx_on_nuz.nds && exit 1); \
+		rm -f build/_verify_rx_on_nuz.nds; \
+		echo "Generating combined single-step patch ($(OUT_REDUX_WITH_NUZ_XDELTA): Layer 1 Base -> +Nuzlocke+Redux)..."; \
+		$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" build/bb2_enhanced_redux_nuzlocke.nds "$(OUT_REDUX_WITH_NUZ_XDELTA)"; \
+		$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_REDUX_WITH_NUZ_XDELTA)" build/_verify_rx_with_nuz.nds; \
+		cmp -s build/bb2_enhanced_redux_nuzlocke.nds build/_verify_rx_with_nuz.nds || (echo "ERROR: redux-with-nuzlocke xdelta mismatch!" && rm -f build/_verify_rx_with_nuz.nds && exit 1); \
+		rm -f build/_verify_rx_with_nuz.nds; \
 	fi
-	@ls -lh "$(OUT_REDUX_XDELTA)"
+	@ls -lh output/boundless-black2-redux*.xdelta
 
 xdelta:
 	@mkdir -p output
