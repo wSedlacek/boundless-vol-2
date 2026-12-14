@@ -186,14 +186,23 @@ def main() -> None:
         sp_name = lut.species_names[sp_id]
         ab_nk = norm_key(ab_name)
 
-        # Gather legal level-up moves up to lv + 4 (small grace)
-        cands: set[int] = set(get_lu(pidx, max(lv + 4, 15)))
-        # Keep any clean existing trainer moves (excluding banned/avoid)
-        for mid in existing_moves:
-            if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES:
-                cands.add(mid)
-        # Add TM/Tutor coverage for Lv >= 24 (scales with progression)
-        if lv >= 24:
+        # Law 4d Early-Game Move Legality & Power Curve:
+        # - Lv <= 15: STRICT level-up moves at Lv <= lv (zero future moves, zero TMs, zero unchecked vanilla leaks!)
+        # - Lv 16..23: Level-up moves at Lv <= lv + 2 (still zero high-BP TM nukes)
+        # - Lv >= 24: Level-up moves at Lv <= lv + 2 + legal TM/Tutor coverage scaled by BP
+        if lv <= 15:
+            cands: set[int] = set(get_lu(pidx, lv))
+        elif lv <= 23:
+            cands = set(get_lu(pidx, lv + 2))
+            for mid in existing_moves:
+                if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES:
+                    if mid in get_lu(pidx, lv + 2) or mid in tm_pool_by_sp.get(norm_key(sp_name), ()):
+                        cands.add(mid)
+        else:
+            cands = set(get_lu(pidx, lv + 2))
+            for mid in existing_moves:
+                if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES:
+                    cands.add(mid)
             for mid in tm_pool_by_sp.get(norm_key(sp_name), ()):
                 if mid in move_meta:
                     bp = move_meta[mid]['bp']
@@ -201,18 +210,32 @@ def main() -> None:
                         continue
                     cands.add(mid)
 
-        # Filter invalid/avoid moves + enforce real early-game BP cap (no 90-120 BP nukes at Lv <= 16!)
-        hard_bp_cap = 70 if lv <= 16 else (85 if lv <= 24 else 255)
+        # Stepped Law 4d early-game BP ceiling so low-level fights stay fair against starter power!
+        if lv <= 5:
+            hard_bp_cap = 45
+        elif lv <= 8:
+            hard_bp_cap = 55
+        elif lv <= 12:
+            hard_bp_cap = 65
+        elif lv <= 16:
+            hard_bp_cap = 70
+        elif lv <= 24:
+            hard_bp_cap = 85
+        else:
+            hard_bp_cap = 255
         raw_cands = {mid for mid in cands if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES}
         capped = {mid for mid in raw_cands if move_meta[mid]['cat'] == 0 or move_meta[mid]['bp'] <= hard_bp_cap}
-        cands = capped if len(capped) >= 2 else raw_cands
+        # Only fall back to over-cap Lv<=lv moves if the mon has ZERO damaging moves within cap!
+        has_capped_atk = any(move_meta[mid]['cat'] != 0 and move_meta[mid]['bp'] > 0 for mid in capped)
+        cands = capped if has_capped_atk else raw_cands
+        if not cands:
+            cands = {mid for mid in get_lu(pidx, lv) if mid in move_meta}
         if not cands:
             cands = {mid for mid in get_lu(pidx, 100) if mid in move_meta}
 
         atk, spa = pdata['atk'], pdata['spa']
         t1, t2 = pdata['type1'], pdata['type2']
-        # Respect level-appropriate BP ceiling for early trainers (<22)
-        bp_cap = 65 if lv < 16 else (85 if lv < 28 else 140)
+        bp_cap = hard_bp_cap if lv <= 24 else (95 if lv < 36 else 140)
 
         def score_move(mid: int) -> float:
             m = move_meta[mid]

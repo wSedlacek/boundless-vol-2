@@ -56,8 +56,8 @@ PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] 
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x0019AE00   # Layer 1 Base (-36 KB from vanilla; 34.25 KB below 0x023E0000)
-NDS_HEAP1_NUZ_SIZE  = 0x00199E00   # Layer 1 Base + Layer 2b Nuzlocke (-40 KB from vanilla; 34.5 KB below 0x023E0000)
+NDS_HEAP1_BASE_SIZE = 0x00197E00   # Layer 1 Base (-48 KB from vanilla; 34.25 KB below 0x023E0000)
+NDS_HEAP1_NUZ_SIZE  = 0x00196E00   # Layer 1 Base + Layer 2b Nuzlocke (-52 KB from vanilla; 34.5 KB below 0x023E0000)
 NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
@@ -74,14 +74,14 @@ OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
 OW_NEW_AL6_BASE = 0x02220B50  # right after OST AL[4] (0x02220B48); ends 0x02221904 <= 0x02221C80
-OW_NEW_AL7_BASE = 0x0223B500  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223B500 = 20,608 B)
-OW_NEW_BSS_BASE = 0x0223BB40  # right after OW AL7 (0x0223B500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL7_BASE = 0x0223E500  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223E500 = 32,896 B)
+OW_NEW_BSS_BASE = 0x0223EB40  # right after OW AL7 (0x0223E500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition Moves-Only layout (0x0EA0 B, 5 self-contained blobs):
 # - Layer 1 Base (no Nuzlocke): placed directly inside Nuzlocke's freed AL[6] rodata hole @ 0x02235080..0x02235F20!
-# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223C900..0x0223D7A0
+# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223F900..0x022407A0
 DEF_MOVES_BASE_IN_AL6 = 0x02235080
-DEF_MOVES_BASE_AL9    = 0x0223C900
+DEF_MOVES_BASE_AL9    = 0x0223F900
 DEF_MOVES_TOTAL_SIZE  = 0x00000EA0
 DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9  # canonical offset reference for blob relative offsets
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
@@ -127,13 +127,25 @@ HOOK_SITES = [
     (287, 0x021F8C32, 'Hook_BattleScan_FormatSwitchError', 0x021FA158),
     (36,  0x021A1B08, 'Hook_3DBG_SaveBtlFieldStatus',      0x020173AC),
     (36,  0x021A1DF6, 'Hook_3DBG_SetTrainerLocal',         0x020307FC),
-    # Overworld Encounters (3 OV 36 hooks; 0x021A18CA chains with Collection's 0x02234194 or clean 0x02168644!)
+    # Overworld Encounters (3 OV 36 hooks; FieldTick & WildEncounter gated by Options -> OVERWORLD ENC. toggle!)
     (36,  0x0218022C, 'Hook_OW_FieldInit',                 0x021A1690),
-    (36,  0x021815E6, 'Hook_OW_FieldTick',                 0x01FFFC34),
-    (36,  0x021A18CA, 'Hook_OW_WildEncounter',             COL_WILD_BATTLE_HOOK),
-    # OV 140 Options Menu: hide Battle Style row in Challenge Mode
-    (140, 0x0219D4B2, 'Hook_OV140_ProcInit',               0x0203CE0C),
+    (36,  0x021815E6, 'Hook_OW_FieldTick_Gate',            0x01FFFC34),
+    (36,  0x021A18CA, 'Hook_OW_WildEncounter_Gate',        COL_WILD_BATTLE_HOOK),
+    # OV 140 Options Menu: Add OVERWORLD ENC. row (18 rows Easy/Normal, 17 rows Challenge with Battle Style hidden)
+    (140, 0x0219D4CA, 'Hook_OV140_AllocWork',              0x0203AAEC),
     (140, 0x0219DB72, 'Hook_OV140_AfterLoad',              0x02016AD8),
+    (140, 0x0219D2E6, 'Hook_OV140_GetExtString',           0x022320C8),
+    (140, 0x0219D7AC, 'Hook_OV140_GetExtString',           0x022320C8),
+    (140, 0x0219D7E2, 'Hook_OV140_CreateWin',              0x020480C0),
+    (140, 0x0219DA06, 'Hook_OV140_AfterCreateSprites',     0x0204C378),
+    (140, 0x0219DD04, 'Hook_OV140_Scroll',                 0x0219CEEE),
+    (140, 0x0219E4B0, 'Hook_OV140_Scroll',                 0x0219CEEE),
+    (140, 0x0219E764, 'Hook_OV140_Scroll',                 0x0219CEEE),
+    (140, 0x0219D0D6, 'Hook_OV140_SetBtnSpriteAnm',        0x0204C4B8),
+    (140, 0x0219EAF0, 'Hook_OV140_TickSprites',            0x0204B794),
+    (140, 0x0219E03E, 'Hook_OV140_FreeSprites',            0x0204BF98),
+    (140, 0x0219E06A, 'Hook_OV140_FreeWins',               0x0203A24C),
+    (140, 0x0219E6E4, 'Hook_OV140_Step',                   0x0219DE44),
     # Portable PC on SELECT button (OV 36 FieldEventProvider_Grid_CheckForEvent tail)
     (36,  0x02181840, 'Hook_PortablePC_CheckSelect',       0x02176EC4),
     # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
@@ -147,6 +159,45 @@ HOOK_SITES = [
     (167, 0x021CEF72, 'Hook_BattleInfo_StartTargetSelect', 0x021CEF94),
     (168, 0x021EAE44, 'Hook_BattleInfo_DrawTargetPanels',  0x021EDC58),
     (168, 0x021EDD70, 'Hook_BattleInfo_PrintTargetName',   0x02021CFC),
+    # Backported Stability Fixes (OV 287 Battle Party Summary word-wrap, OV 36 NULL-frame & SCRIPT_ACTOR_SELF)
+    (287, 0x021F6308, 'Hook_OV287_LoadWrapAbilityDesc',    0x0204898C),
+    (287, 0x021F6688, 'Hook_OV287_LoadWrapMoveDesc',       0x0204898C),
+    (36,  0x02183AE8, 'Hook_G3DActorSetAnimFrame_Zero',    0x020499E4),
+    (36,  0x021A98E0, 'Hook_FindScriptActor_Self',         0x02155184),
+    # Backported Field QoL: Quick Save (OV 12) + Persistent Touch-Only Quick Field Menu (OV 35, OV 36)
+    (12,  0x0215C54E, 'Hook_EventSave_Update',             0x02163B38),
+    (35,  0x0217E85E, 'Hook_QuickMenu_LoadZoneSetSubscreen', 0x020173E0),
+    (36,  0x021817F0, 'Hook_QuickMenu_OnX_Grid',           0x0215A7A4),
+    (36,  0x02181C52, 'Hook_QuickMenu_OnX_NoGrid',         0x0215A7A4),
+    (36,  0x0218180C, 'Hook_QuickMenu_CheckSubscreen',     0x02198378),
+    (36,  0x02181C78, 'Hook_QuickMenu_CheckSubscreen',     0x02198378),
+    (36,  0x0219FB3C, 'Hook_QuickMenu_MenuCreated',        0x02042BA8),
+    (36,  0x0219882A, 'Hook_QuickMenu_MenuFree',           0x0219FB68),
+    (36,  0x0219883C, 'Hook_QuickMenu_MenuUpdate',         0x0219FC60),
+    (36,  0x0219FC9C, 'Hook_QuickMenu_LoadBackdrop',       0x02198884),
+    (36,  0x0219FD0C, 'Hook_QuickMenu_LoadBackdrop',       0x02198884),
+    (36,  0x0219FD14, 'Hook_QuickMenu_UpdateKeys',         0x021A05B8),
+    (36,  0x0219FD1A, 'Hook_QuickMenu_UpdateTouch',        0x021A06C8),
+    # Backported Visual Customization: UI Theme (Black 2 / White 2) & 8-Color Accent Theme
+    (36,  0x021B4F46, 'Hook_UiTheme_IsWhite2',             0x021B4EB4),
+    (36,  0x021B6B22, 'Hook_UiTheme_GetGameVersion',       0x02015878),
+    (36,  0x021A037C, 'Hook_Accent_IsPink',                0x02008BF0),
+    (36,  0x021C6D78, 'Hook_Accent_IsPink',                0x02008BF0),
+    (79,  0x021EC6C8, 'Hook_CGear_InitBaseGender',         0x02008BF0),
+    (142, 0x0219D82C, 'Hook_Accent_IsPink',                0x02008BF0),
+    (145, 0x0219D430, 'Hook_MedalBox_GetRankPalette',      0x0219D4CC),
+    (145, 0x0219D64E, 'Hook_MedalBox_GetRankPalette',      0x0219D4CC),
+    (162, 0x0219E6F8, 'Hook_StartMenu_LoadBG_Tail',        0x0204B0B8),
+    (162, 0x0219E934, 'Hook_StartMenu_PrintPlayerName',    0x02021C7C),
+    (186, 0x021A776E, 'Hook_TC_InitRank',                  0x021A9C80),
+    (186, 0x021A7ED0, 'Hook_TC_LoadCardPalette',           0x021A7CDC),
+    (186, 0x021A7F64, 'Hook_TC_GetFrontChar_r5',           0x021A7EA0),
+    (186, 0x021A7F84, 'Hook_TC_GetFrontScreen_r5',         0x021A7EB0),
+    (186, 0x021A813A, 'Hook_TC_GetFrontScreen_r4',         0x021A7EB0),
+    (186, 0x021A8160, 'Hook_TC_LoadBackScreen',            0x021A80D8),
+    (186, 0x021A8D92, 'Hook_TC_LoadBackScreen',            0x021A80D8),
+    (187, 0x021E957C, 'Hook_UiTheme_GetGameVersion',       0x02015878),
+    (294, 0x021A393C, 'Hook_IntroG3d_NewScene',            0x02049E00),
 ]
 
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
@@ -196,17 +247,49 @@ ARM9_ENTRY_HOOK_SITES = [
     (0x02034F6C, 'Hook_Season_GetRTC',  '08b584b0'),  # RTC_GetCurrentSeason (persistent EventWork 0x5014 override)
     (0x0200FB70, 'Hook_ActorSave_Save', 'f8b582b0'),  # ActorSave_Save (exclude 0xE000..0xEFFF transient OW actors)
     (0x0200FBB8, 'Hook_ActorSave_Load', 'f8b5061c'),  # ActorSave_Load (exclude 0xE000..0xEFFF transient OW actors)
+    (0x0204B37C, 'Hook_ReadNCLR_Arc',   '70b5151c'),  # GFL_G2DIOReadNCLRArc (UI Theme + Accent Color recolor)
 ]
 
-# Collection AL[6] in-place byte patches: default BB2_COL_OPT_BATTLE_INFO (bit 12 = 0x1000) to ON on uninitialized saves
-AL6_BYTE_PATCHES = [
-    (
-        0x02232092,
-        bytes.fromhex('0723428800201340012b00d1d00810bdc046'),
-        bytes.fromhex('42880723102000021340012b00d1d00810bd'),
-        'Collection_GetOptionFlags default uninitialized -> 0x1000 (Battle Info ON)',
-    ),
+# ARM9 static 4-byte Thumb BL hook sites
+ARM9_BL_HOOK_SITES = [
+    # (ram_addr, symbol_name, expected_orig_target)
+    (0x0204AA48, 'Hook_Arc_TrackCreate',       0x02214B9C),  # GFL_ArcSystemCreateFileHandle: track ArcTool* -> arcId
+    (0x0204AB16, 'Hook_Arc_TrackFree',         0x0203A24C),  # GFL_ArcToolFree: untrack ArcTool*
+    (0x0204B10A, 'Hook_NCLR_ReadById',         0x0204B4E4),  # GFL_G2DIOLoadNCLR: UI Theme + Accent Color
+    (0x0204B13E, 'Hook_NCLR_ReadByArc',        0x0204B600),  # GFL_G2DIOLoadArcNCLR: UI Theme + Accent Color
+    (0x0204B35C, 'Hook_ReadNCLR_ById',         0x0204B4E4),  # GFL_G2DIOReadNCLR: UI Theme
+    (0x0204BC0C, 'Hook_Clact_LoadPlttData',    0x02214C00),  # CellActorSystem_LoadPlttRange: Accent Color
+    (0x0204BC2C, 'Hook_Clact_SetupPlttRange',  0x0204D9F4),  # CellActorSystem_LoadPlttRange: recolor before VRAM upload
 ]
+
+# ARM9 static 4-byte BLX->Thumb-BL hook sites (replace ARM BLX with Thumb BL)
+ARM9_BLX_TO_BL_SITES = [
+    # (ram_addr, symbol_name, expected_orig_4bytes)
+    (0x0204B1BA, 'Hook_NCLR_RecolorAndFlush', b'\x2f\xf0\x78\xef'),  # GFL_BGSystemLoadNCLR: recolor + DC_FlushRange
+]
+
+# General 4-byte overlay pointer swaps (Thumb LSB=1 written automatically)
+OVERLAY_PTR_HOOKS = [
+    # (overlay_id, ram_addr, symbol_name, expected_orig_ptr)
+    (12, 0x0215A838, 'Hook_EventFieldMenu_Callback', 0x0215A875),  # Quick Menu EventFieldMenu_Callback wrapper
+]
+
+# ARM9 static 4-byte Thumb pointer swaps (Thumb LSB=1 written automatically)
+ARM9_PTR_HOOK_SITES = [
+    # (ram_addr, symbol_name, expected_orig_ptr)
+    (0x020074A8, 'Hook_SaveControl_InitNewGame', 0x0203AD95),  # Reset B2DEXEXT & B2DEXNAV RAM on New Game
+    (0x020074B0, 'Hook_SaveControl_Erase',       0x02203E69),  # Reset B2DEXEXT & B2DEXNAV RAM after Save Erase
+]
+
+# ARM9 static in-place bugfix byte patches
+ARM9_BYTE_PATCHES = [
+    # (ram_addr, expected_orig_bytes, new_bytes, desc)
+    (0x020304C2, b'\x00\x28\x00\xda', b'\x41\x04\x00\xd5', 'WalkingPokemon GetFieldPokemonActorLUTIndex: clamp unsigned 0xFFFF -> 0'),
+    (0x02041DB0, b'\x04\xd0',         b'\x10\xd0',         'NetState_End: return early when _pNetState == NULL'),
+]
+
+# Collection AL[6] in-place byte patches (GetOptionFlags now handled via AL6_ENTRY_HOOK_SITES Hook_Collection_GetOptionFlags)
+AL6_BYTE_PATCHES = []
 
 # BB2 native DexNav UI (a/2/9/6[58], loaded @ 0x021998C0): allow searching area species without catching/seeing first
 DEXNAV_UI_BYTE_PATCHES = [
@@ -231,6 +314,9 @@ OVERLAY_BYTE_PATCHES = [
     # (overlay_id, ram_addr, expected_orig_bytes, new_bytes, desc)
     (142, 0x0219D932, b'\x36\x20', b'\x3c\x20', 'Field Bag CellActorUnit_Create capacity 54 -> 60 (Fairy icon overflow fix)'),
     (144, 0x0219F5E0, b'\x80\x20', b'\xc0\x20', 'Town Map CellActorUnit_Create capacity 128 -> 192'),
+    (36,  0x02188EB4, b'\x06\x60', b'\xc0\x46', 'MessageBGPrinter_DeleteAllSubMessageWindow: NOP premature NULL clear'),
+    (36,  0x021A98E4, b'\x03\xe0', b'\x02\xe0', 'FindScriptActor(SCRIPT_ACTOR_SELF): store returned actor in r6'),
+    (197, 0x021BCC24, b'\xc9\x68', b'\xc0\x46', 'MysteryAlbum_LoadIcon: pass NNSG2dPaletteData* instead of pRawData'),
 ]
 
 # Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
@@ -263,7 +349,7 @@ def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
             text = replacements[i]
             codes = [0xFFFE if ch == '\n' else ord(ch) for ch in text] + [0xFFFF]
             n = len(codes)
-            key = (0x2983 * (i + 1)) & 0xFFFF
+            key = (0x2983 * (i + 3)) & 0xFFFF
             enc = []
             for c in codes:
                 enc.append(c ^ key)
@@ -275,7 +361,7 @@ def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
             pos = sec_off + off
             entries.append((raw[pos : pos + length * 2], length, flags))
         else:
-            key = (0x2983 * (i + 1)) & 0xFFFF
+            key = (0x2983 * (i + 3)) & 0xFFFF
             entries.append((struct.pack('<H', 0xFFFF ^ key), 1, 0))
 
     header_table_sz = 4 + new_cnt * 8
@@ -473,6 +559,7 @@ AL4_ENTRY_HOOK_SITES = [
     (0x02214904, 'Hook_EdgeEXP_ClampExpAtLevel',           'f7b50b4d'),
 ]
 AL6_ENTRY_HOOK_SITES = [
+    (0x02232088, 'Hook_Collection_GetOptionFlags',         '064b10b5'),
     (0x0223309C, 'Hook_Difficulty_GetLevelCap',            '10b5fef7'),
     (0x022330B4, 'Hook_DexNav_ClampLevel',                 '10b50400'),
     # Battle Info HUD Redesign (replaces Collection r26 type icons + move effectiveness pills)
@@ -1144,6 +1231,41 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         a9_col[arm9_off : arm9_off + 16] = encode_thumb_safe_jump(arm9_addr, syms[sym_name])
         print(f'  Patched ARM9 @ {arm9_addr:#010x}: ENTRY_JUMP -> {syms[sym_name]:#010x} ({sym_name})')
 
+    for arm9_addr, sym_name, exp_tgt in ARM9_BL_HOOK_SITES:
+        arm9_off = arm9_addr - base_ram
+        orig_tgt = decode_thumb_bl(arm9_addr, bytes(a9_col[arm9_off : arm9_off + 4]))
+        assert orig_tgt == exp_tgt, f'ARM9 @ {arm9_addr:#x}: expected BL {exp_tgt:#x}, got {orig_tgt:#x}'
+        new_tgt = syms[sym_name]
+        a9_col[arm9_off : arm9_off + 4] = encode_thumb_bl(arm9_addr, new_tgt)
+        assert decode_thumb_bl(arm9_addr, bytes(a9_col[arm9_off : arm9_off + 4])) == new_tgt
+        print(f'  Patched ARM9 @ {arm9_addr:#010x}: BL {orig_tgt:#010x} -> {new_tgt:#010x} ({sym_name})')
+
+    for arm9_addr, sym_name, exp_bytes in ARM9_BLX_TO_BL_SITES:
+        arm9_off = arm9_addr - base_ram
+        assert bytes(a9_col[arm9_off : arm9_off + 4]) == exp_bytes, (
+            f'ARM9 BLX @ {arm9_addr:#x}: expected {exp_bytes.hex()}, got {bytes(a9_col[arm9_off:arm9_off+4]).hex()}'
+        )
+        new_tgt = syms[sym_name]
+        a9_col[arm9_off : arm9_off + 4] = encode_thumb_bl(arm9_addr, new_tgt)
+        assert decode_thumb_bl(arm9_addr, bytes(a9_col[arm9_off : arm9_off + 4])) == new_tgt
+        print(f'  Patched ARM9 @ {arm9_addr:#010x}: BLX -> BL {new_tgt:#010x} ({sym_name})')
+
+    for arm9_addr, sym_name, exp_ptr in ARM9_PTR_HOOK_SITES:
+        arm9_off = arm9_addr - base_ram
+        orig_ptr = struct.unpack_from('<I', a9_col, arm9_off)[0]
+        assert orig_ptr == exp_ptr, f'ARM9 ptr @ {arm9_addr:#x}: expected {exp_ptr:#x}, got {orig_ptr:#x}'
+        new_ptr = syms[sym_name] | 1
+        struct.pack_into('<I', a9_col, arm9_off, new_ptr)
+        print(f'  Patched ARM9 ptr @ {arm9_addr:#010x}: {orig_ptr:#010x} -> {new_ptr:#010x} ({sym_name})')
+
+    for arm9_addr, exp_b, new_b, desc in ARM9_BYTE_PATCHES:
+        arm9_off = arm9_addr - base_ram
+        assert bytes(a9_col[arm9_off : arm9_off + len(exp_b)]) == exp_b, (
+            f'ARM9 @ {arm9_addr:#x} ({desc}): expected {exp_b.hex()}, got {bytes(a9_col[arm9_off:arm9_off+len(exp_b)]).hex()}'
+        )
+        a9_col[arm9_off : arm9_off + len(new_b)] = new_b
+        print(f'  Patched ARM9 @ {arm9_addr:#010x}: {desc}')
+
     # Merge OST's AL[4] diff (68 in-place bytes + 0x30C appended bytes) onto Collection's AL[4] with 0-conflict check!
     al4_addr = segs_col[4][0]
     assert al4_addr == 0x021FD080 == segs_clean[4][0] == segs_ost[4][0] == segs_def[4][0]
@@ -1313,6 +1435,14 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
             [DEF_MOVES_BASE_AL9, def_moves_image, 0, 0],
         ]
 
+    # Patch ARM9 TrainerData_MakeParty hook pointer @ 0x020308C4 (0x02215BDD -> Hook_TrainerParty_Difficulty)
+    tr_hook_off = 0x020308C4 - base_ram
+    orig_tr_ptr = struct.unpack_from('<I', a9_col, tr_hook_off)[0]
+    assert orig_tr_ptr == 0x02215BDD, f'ARM9 @ 0x020308C4: expected 0x02215BDD, got {orig_tr_ptr:#x}'
+    new_tr_ptr = syms['Hook_TrainerParty_Difficulty'] | 1
+    struct.pack_into('<I', a9_col, tr_hook_off, new_tr_ptr)
+    print(f'  Patched ARM9 @ 0x020308c4: {orig_tr_ptr:#010x} -> {new_tr_ptr:#010x} (Hook_TrainerParty_Difficulty)')
+
     # Update ArenaLo @ 0x0207B3F0 and NDS Heap 1 @ 0x0208EE70 in static section
     arena_off = ARENALO_ARM9_ADDR - base_ram
     old_arena = struct.unpack_from('<I', a9_col, arena_off)[0]
@@ -1373,7 +1503,11 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
     for oid, addr, exp_b, new_b, desc in OVERLAY_BYTE_PATCHES:
         byte_patches_by_ov.setdefault(oid, []).append((addr, exp_b, new_b, desc))
 
-    target_ovs = set(bl_by_ov) | set(entry_by_ov) | set(byte_patches_by_ov) | {166, 170}
+    ptr_hooks_by_ov: dict[int, list] = {}
+    for oid, addr, sym_name, exp_ptr in OVERLAY_PTR_HOOKS:
+        ptr_hooks_by_ov.setdefault(oid, []).append((addr, sym_name, exp_ptr))
+
+    target_ovs = set(bl_by_ov) | set(entry_by_ov) | set(byte_patches_by_ov) | set(ptr_hooks_by_ov) | {166, 170}
     if not with_nuzlocke:
         target_ovs |= set(NUZ_STRIP_OVS)
 
@@ -1504,6 +1638,16 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             data[rel:rel + len(new_b)] = new_b
             print(f'  Patched OV {ovId:3d} @ {patch_addr:#010x}: {exp_b.hex()} -> {new_b.hex()} ({desc})')
 
+        for ptr_addr, sym_name, exp_ptr in ptr_hooks_by_ov.get(ovId, []):
+            rel = ptr_addr - ramAddr
+            orig_val = struct.unpack_from('<I', data, rel)[0]
+            assert orig_val == exp_ptr, (
+                f'OV {ovId} ptr @ {ptr_addr:#010x}: expected {exp_ptr:#010x}, got {orig_val:#010x}'
+            )
+            new_val = syms[sym_name] | 1
+            struct.pack_into('<I', data, rel, new_val)
+            print(f'  Patched OV {ovId:3d} ptr @ {ptr_addr:#010x}: {orig_val:#010x} -> {new_val:#010x} ({sym_name})')
+
         if ovId == 166:
             # Expand temporary post-battle Heap 0x52 from 0x1000 (4 KB) -> 0x2000 (8 KB)
             # so our 84-entry a/1/5/1[0] (3,696 B = 0xE70 B) never OOMs during battle exit!
@@ -1577,7 +1721,13 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     for fn in ('a/0/9/1', 'a/0/9/2'):
         fid = rom_bb.filenames.idOf(fn)
         rom_bb.files[fid] = rom_clean.files[fid]
-    print('  Restored clean BB2 a/0/9/1 & a/0/9/2 (replaced Collection modern-moves stopgap with Definitive moves)')
+    # Append empty TR3D stub as a/0/9/2[1327] (count=0) so Layer 1 Base Enhanced ROM runs untouched while Layer 2a Redux populates all 1,272 trainers x 3 tiers
+    fid_092 = rom_bb.filenames.idOf('a/0/9/2')
+    n092_bb = ndspy.narc.NARC(rom_bb.files[fid_092])
+    assert len(n092_bb.files) == 1327, f'Expected 1327 files in clean BB2 a/0/9/2, got {len(n092_bb.files)}'
+    n092_bb.files.append(struct.pack('<4sHHII', b'TR3D', 1, 0, 288, 0))
+    rom_bb.files[fid_092] = n092_bb.save()
+    print('  Restored clean BB2 a/0/9/1 & a/0/9/2 + appended TR3D stub at a/0/9/2[1327]')
 
     # Surgical per-entry NARC merges for TM120-125 items, extended TM compatibility, move animations, and TM mart
     fid_024 = rom_bb.filenames.idOf('a/0/2/4')

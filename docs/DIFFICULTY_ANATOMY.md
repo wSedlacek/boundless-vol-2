@@ -82,7 +82,7 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
 
 | Dimension | **ADOPT (Fair Chess Difficulty)** | **REJECT (Artificial / Unfun Difficulty)** |
 |---|---|---|
-| **Battle Rules** | Forced Set in Challenge; Edge EXP caps in Normal/Challenge; symmetric rules for player & AI | Asymmetric bans forbidding player `Protect`/Weather/Setup while bosses get permanent un-clearable fields |
+| **Battle Rules** | Forced Set & No Bag Items in Normal/Challenge; full-game Edge EXP caps ON in Normal/Challenge (OFF in Easy); symmetric rules for player & AI | Asymmetric bans forbidding player `Protect`/Weather/Setup while bosses get permanent un-clearable fields |
 | **Enemy Items** | `Focus Sash`, `Type-Resist Berries`, `Lum`/`Sitrus`, `Eviolite`, `Leftovers`, `Air Balloon`, `White/Power Herb`, `Assault Vest`, `Choice`/`Life Orb`, `Custap + Sturdy` | `Bright Powder`, `Lax Incense`, `Quick Claw`, `King's Rock` flinch cheese |
 | **Enemy Moves** | `2.8–3.2` coverage types/mon, pivots, hazards, priority, weather/terrain/TR, `Defiant`/`Unaware`/`Clear Smog` anti-cheese | OHKO moves (`Sheer Cold`/`Fissure`/`Horn Drill`), `Double Team`/`Minimize`, `Swagger` confusion RNG |
 | **AI & Information** | Deterministic `Cascade White AI` + visible `Battle Scan` info; Doubles ally-synergy combos | Input-reading AI that peeks at the player's chosen action after selection |
@@ -97,8 +97,9 @@ Using the 7 levers above, every milestone & split in our Redux scales along **fi
 
 | Knob | **Easy Mode** | **Normal Mode** *(Legacy + Drayano + Cascade Core)* | **Challenge Mode** *(Run & Bun / RR-Normal Chess)* |
 |---|---|---|---|
-| **Level Caps** | **Disabled** | **Enabled (Edge EXP)** | **Enabled (Edge EXP)** |
-| **Battle Style** | Shift / Set (player choice) | Shift / Set (player choice) | **Forced Set** (Set/Shift hidden in Options) |
+| **Level Caps** | **OFF** | **ON** (Full-game Edge EXP) | **ON** (Full-game Edge EXP) |
+| **Battle Style** | Shift / Set (player choice) | **Forced Set** (Set/Shift hidden in Options) | **Forced Set** (Set/Shift hidden in Options) |
+| **Trainer Bag Items** | **Allowed** | **Disabled** (Native `noItemFlag`) | **Disabled** (Native `noItemFlag`) |
 | **Milestone Team Size** | `2 → 4 → 5` mons | `3 → 5 → 6` mons | `4 → 6 → 6` mons (full synergy slots earlier) |
 | **Survival/Tactical Items** | `~20%` (Oran/Sitrus/basic berries) | `~55%` (Ace/Lead tactical items + select Resist Berries) | `~90–100%` (Full Sash, Resist Berries, Lum, Eviolite, Leftovers, LO, Megas) |
 | **Enemy Coverage & IVs** | Clean STAB + 1 coverage, `10–15` IVs | `2.8` attack types/mon, `20–25` IVs, clear single gimmick | `3.0–3.2` attack types/mon, `31` IVs, anti-cheese slots (`Defiant`/`Lum`/`Priority`/`Pivots`), selective Doubles/Trick Room/Weather layers |

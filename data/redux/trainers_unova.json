@@ -2,6 +2,72 @@
   "description": "Boundless Black 2 Redux — Curated Unova Story, Foreshadowing Gym Trainers, Distinct Normal/Challenge Gym Leaders, Plasma Climax, Elite Four & Champion Iris.",
   "trainers": [
     {
+      "id": 161,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 60,
+      "pokemon": [
+        {
+          "species": "Tepig",
+          "level": 5,
+          "ability": "Rock Head",
+          "moves": [
+            "Tackle",
+            "Tail Whip"
+          ]
+        }
+      ],
+      "note": "Aspertia City Opening Duel (vs Snivy) — strict Lv 5 mirror-match symmetry"
+    },
+    {
+      "id": 162,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 60,
+      "pokemon": [
+        {
+          "species": "Oshawott",
+          "level": 5,
+          "ability": "Regenerator",
+          "moves": [
+            "Tackle",
+            "Tail Whip"
+          ]
+        }
+      ],
+      "note": "Aspertia City Opening Duel (vs Tepig) — strict Lv 5 mirror-match symmetry"
+    },
+    {
+      "id": 163,
+      "name": "Hugh",
+      "role": "rival",
+      "mode": "Normal",
+      "region": "Unova",
+      "split": 0,
+      "battle_format": "single",
+      "default_ivs": 60,
+      "pokemon": [
+        {
+          "species": "Snivy",
+          "level": 5,
+          "ability": "Adaptability",
+          "moves": [
+            "Tackle",
+            "Leer"
+          ]
+        }
+      ],
+      "note": "Aspertia City Opening Duel (vs Oshawott) — strict Lv 5 mirror-match symmetry"
+    },
+    {
       "id": 171,
       "name": "Youngster Pedro",
       "role": "gym_trainer",
@@ -16,8 +82,8 @@
           "level": 9,
           "moves": [
             "Scratch",
-            "Bulldoze",
             "Lick",
+            "Fury Swipes",
             "Fake Tears"
           ]
         },
@@ -26,9 +92,9 @@
           "level": 9,
           "moves": [
             "Pound",
-            "Quick Attack",
             "Echoed Voice",
-            "Baby-Doll Eyes"
+            "Baby-Doll Eyes",
+            "Round"
           ]
         },
         {
@@ -59,10 +125,10 @@
           "species": "Buneary",
           "level": 9,
           "moves": [
-            "Pound",
-            "Quick Attack",
+            "Fake Out",
             "Defense Curl",
-            "Foresight"
+            "Foresight",
+            "Endure"
           ]
         },
         {
@@ -70,19 +136,20 @@
           "level": 9,
           "moves": [
             "Pound",
-            "Tail Slap",
+            "Echoed Voice",
             "Baby-Doll Eyes",
             "Tickle"
-          ]
+          ],
+          "ability": "Technician"
         },
         {
           "species": "Helioptile",
           "level": 10,
           "moves": [
-            "Quick Attack",
+            "Pound",
             "ThunderShock",
             "Tail Whip",
-            "Mud-Slap"
+            "Round"
           ],
           "item": "Oran Berry"
         }
@@ -114,7 +181,7 @@
           "species": "Stufful",
           "level": 12,
           "moves": [
-            "Rock Smash",
+            "Mach Punch",
             "Tackle",
             "Leer",
             "Baby-Doll Eyes"
@@ -128,7 +195,7 @@
             "Work Up",
             "Tackle",
             "Bite",
-            "Quick Attack"
+            "Baby-Doll Eyes"
           ],
           "item": "Oran Berry",
           "ability": "Scrappy"
@@ -152,8 +219,8 @@
           "moves": [
             "Work Up",
             "Bite",
-            "Crunch",
-            "Quick Attack"
+            "Round",
+            "Detect"
           ],
           "item": "Oran Berry",
           "ability": "Analytic"
@@ -163,20 +230,20 @@
           "level": 11,
           "moves": [
             "Fake Out",
-            "Fury Swipes",
-            "Sand-Attack",
-            "Astonish"
+            "Quick Attack",
+            "Astonish",
+            "Tail Whip"
           ],
-          "ability": "Skill Link"
+          "ability": "Technician"
         },
         {
           "species": "Stufful",
           "level": 12,
           "moves": [
-            "Rock Smash",
+            "Mach Punch",
             "Brutal Swing",
-            "Baby-Doll Eyes",
-            "Endure"
+            "Payback",
+            "Baby-Doll Eyes"
           ],
           "item": "Oran Berry",
           "ability": "Fluffy"
@@ -188,7 +255,7 @@
             "Work Up",
             "Retaliate",
             "Bite",
-            "Play Rough"
+            "Rock Tomb"
           ],
           "item": "Sitrus Berry",
           "ability": "Intimidate"
@@ -210,10 +277,10 @@
           "species": "Scraggy",
           "level": 7,
           "moves": [
-            "Low Kick",
             "Leer",
-            "Headbutt",
-            "Sand-Attack"
+            "Smack Down",
+            "Payback",
+            "Thief"
           ],
           "ability": "Intimidate"
         },
@@ -224,8 +291,9 @@
             "Nuzzle",
             "Tackle",
             "Tail Whip",
-            "Bite"
-          ]
+            "Round"
+          ],
+          "ability": "Competitive"
         },
         {
           "species": "Tepig",
@@ -234,7 +302,7 @@
             "Tackle",
             "Tail Whip",
             "Ember",
-            "Work Up"
+            "Flame Charge"
           ],
           "item": "Oran Berry",
           "ability": "Intimidate"
@@ -256,10 +324,10 @@
           "species": "Scraggy",
           "level": 7,
           "moves": [
-            "Low Kick",
             "Leer",
-            "Headbutt",
-            "Sand-Attack"
+            "Smack Down",
+            "Payback",
+            "Thief"
           ],
           "ability": "Intimidate"
         },
@@ -270,8 +338,9 @@
             "Nuzzle",
             "Tackle",
             "Tail Whip",
-            "Bite"
-          ]
+            "Round"
+          ],
+          "ability": "Competitive"
         },
         {
           "species": "Oshawott",
@@ -279,8 +348,8 @@
           "moves": [
             "Tackle",
             "Tail Whip",
-            "Water Gun",
-            "Work Up"
+            "Water Pulse",
+            "False Swipe"
           ],
           "item": "Oran Berry",
           "ability": "Regenerator"
@@ -302,10 +371,10 @@
           "species": "Scraggy",
           "level": 7,
           "moves": [
-            "Low Kick",
             "Leer",
-            "Headbutt",
-            "Sand-Attack"
+            "Smack Down",
+            "Payback",
+            "Thief"
           ],
           "ability": "Intimidate"
         },
@@ -316,17 +385,18 @@
             "Nuzzle",
             "Tackle",
             "Tail Whip",
-            "Bite"
-          ]
+            "Round"
+          ],
+          "ability": "Competitive"
         },
         {
           "species": "Snivy",
           "level": 8,
           "moves": [
             "Tackle",
-            "Tail Whip",
-            "Vine Whip",
-            "Work Up"
+            "Leer",
+            "Mega Drain",
+            "Flash"
           ],
           "item": "Oran Berry",
           "ability": "Adaptability"
@@ -368,9 +438,9 @@
           "species": "Stunky",
           "level": 16,
           "moves": [
-            "Acid Spray",
-            "Fury Swipes",
-            "Smokescreen",
+            "Scratch",
+            "Poison Gas",
+            "Bite",
             "Feint"
           ],
           "item": "Oran Berry"
@@ -392,17 +462,17 @@
           "species": "Venipede",
           "level": 15,
           "moves": [
-            "Poison Tail",
-            "Bug Bite",
-            "Defense Curl",
-            "Rollout"
+            "Venoshock",
+            "Poison Fang",
+            "Rollout",
+            "Defense Curl"
           ]
         },
         {
           "species": "Koffing",
           "level": 15,
           "moves": [
-            "Sludge",
+            "Venoshock",
             "Incinerate",
             "Clear Smog",
             "Assurance"
@@ -436,10 +506,10 @@
           "species": "Glimmet",
           "level": 16,
           "moves": [
-            "Toxic Spikes",
-            "AncientPower",
             "Acid Spray",
-            "Venoshock"
+            "Rock Throw",
+            "Venoshock",
+            "Rock Polish"
           ],
           "ability": "Toxic Debris"
         },
@@ -459,9 +529,9 @@
           "level": 17,
           "moves": [
             "Venoshock",
-            "Flame Burst",
-            "Dragon Rage",
-            "Toxic"
+            "Flame Charge",
+            "Toxic",
+            "Smog"
           ],
           "ability": "Corrosion"
         },
@@ -471,7 +541,7 @@
           "moves": [
             "Venoshock",
             "Bug Bite",
-            "Pursuit",
+            "Toxic Spikes",
             "Protect"
           ],
           "item": "Sitrus Berry",
@@ -494,10 +564,10 @@
           "species": "Glimmet",
           "level": 16,
           "moves": [
-            "Toxic Spikes",
+            "Acid Spray",
             "Rock Tomb",
             "Venoshock",
-            "Mud Shot"
+            "Stealth Rock"
           ],
           "item": "Focus Sash",
           "ability": "Toxic Debris"
@@ -506,9 +576,9 @@
           "species": "Koffing",
           "level": 16,
           "moves": [
-            "Sludge",
-            "Incinerate",
-            "Will-O-Wisp",
+            "Venoshock",
+            "Clear Smog",
+            "Toxic Spikes",
             "Pain Split"
           ],
           "item": "Black Sludge",
@@ -518,7 +588,7 @@
           "species": "Sneasel",
           "level": 17,
           "moves": [
-            "Poison Jab",
+            "Venoshock",
             "Brick Break",
             "Quick Attack",
             "Taunt"
@@ -532,9 +602,9 @@
           "level": 17,
           "moves": [
             "Venoshock",
-            "Incinerate",
-            "Nasty Plot",
-            "Toxic"
+            "Flame Charge",
+            "Toxic",
+            "Taunt"
           ],
           "item": "Sitrus Berry",
           "ability": "Corrosion"
@@ -544,8 +614,8 @@
           "level": 18,
           "moves": [
             "Venoshock",
-            "Steamroller",
-            "Poison Tail",
+            "Bug Bite",
+            "Poison Fang",
             "Protect"
           ],
           "item": "Eviolite",
@@ -581,8 +651,8 @@
           "moves": [
             "Spark",
             "Bite",
-            "Charm",
-            "Play Rough"
+            "Volt Switch",
+            "Nuzzle"
           ]
         },
         {
@@ -592,7 +662,7 @@
             "Flame Charge",
             "Bulldoze",
             "Arm Thrust",
-            "Work Up"
+            "Rock Tomb"
           ],
           "item": "Sitrus Berry",
           "ability": "Intimidate"
@@ -627,8 +697,8 @@
           "moves": [
             "Spark",
             "Bite",
-            "Charm",
-            "Play Rough"
+            "Volt Switch",
+            "Nuzzle"
           ]
         },
         {
@@ -637,8 +707,8 @@
           "moves": [
             "Razor Shell",
             "Revenge",
-            "Work Up",
-            "Quick Attack"
+            "Aqua Jet",
+            "Fury Cutter"
           ],
           "item": "Sitrus Berry",
           "ability": "Sharpness"
@@ -673,8 +743,8 @@
           "moves": [
             "Spark",
             "Bite",
-            "Charm",
-            "Play Rough"
+            "Volt Switch",
+            "Nuzzle"
           ]
         },
         {
@@ -683,8 +753,8 @@
           "moves": [
             "Leaf Tornado",
             "DragonBreath",
-            "Work Up",
-            "Glare"
+            "Glare",
+            "Growth"
           ],
           "item": "Sitrus Berry",
           "ability": "Adaptability"
@@ -707,9 +777,9 @@
           "level": 20,
           "moves": [
             "Struggle Bug",
-            "BubbleBeam",
+            "Water Pulse",
             "Quick Attack",
-            "Sticky Web"
+            "Sweet Scent"
           ]
         },
         {
@@ -776,8 +846,8 @@
           "level": 20,
           "moves": [
             "Struggle Bug",
-            "Snarl",
-            "Giga Drain",
+            "Mega Drain",
+            "Acid",
             "Protect"
           ],
           "ability": "Sheer Force"
@@ -836,7 +906,7 @@
           "item": "Scizorite",
           "moves": [
             "Bullet Punch",
-            "Bug Bite",
+            "Pounce",
             "Quick Attack",
             "Focus Energy"
           ]
@@ -847,8 +917,8 @@
           "ability": "Sharpness",
           "item": "Sitrus Berry",
           "moves": [
-            "Leaf Blade",
-            "X-Scissor",
+            "Razor Leaf",
+            "Lunge",
             "Shadow Claw",
             "Swords Dance"
           ]
@@ -873,9 +943,9 @@
           "item": "Focus Sash",
           "moves": [
             "Sticky Web",
-            "Moonblast",
-            "Bug Buzz",
-            "Energy Ball"
+            "Draining Kiss",
+            "Silver Wind",
+            "Calm Mind"
           ]
         },
         {
@@ -886,8 +956,8 @@
           "moves": [
             "Stealth Rock",
             "Rock Blast",
-            "X-Scissor",
-            "Shell Smash"
+            "Skitter Smack",
+            "Rock Polish"
           ]
         },
         {
@@ -897,9 +967,9 @@
           "item": "Sitrus Berry",
           "moves": [
             "Sleep Powder",
-            "Hurricane",
-            "Bug Buzz",
-            "Energy Ball"
+            "Air Slash",
+            "Struggle Bug",
+            "Psybeam"
           ]
         },
         {
@@ -909,7 +979,7 @@
           "item": "Scizorite",
           "moves": [
             "Bullet Punch",
-            "U-turn",
+            "Pounce",
             "Aerial Ace",
             "Pursuit"
           ]
@@ -920,9 +990,9 @@
           "ability": "Sharpness",
           "item": "Life Orb",
           "moves": [
-            "Leaf Blade",
+            "Razor Leaf",
             "X-Scissor",
-            "Night Slash",
+            "Shadow Claw",
             "Swords Dance"
           ]
         }
@@ -957,7 +1027,7 @@
           "moves": [
             "Psyshock",
             "Thunderbolt",
-            "Recover",
+            "Calm Mind",
             "Light Screen"
           ],
           "item": "Light Clay",
@@ -4699,10 +4769,10 @@
           "species": "Volbeat",
           "level": 11,
           "moves": [
-            "ThunderShock",
+            "Round",
             "Quick Attack",
             "Confuse Ray",
-            "Moonlight"
+            "Thunder Wave"
           ],
           "ability": "Prankster"
         },
@@ -4710,9 +4780,9 @@
           "species": "Illumise",
           "level": 11,
           "moves": [
+            "Covet",
             "Disarming Voice",
             "Charm",
-            "Moonlight",
             "Sweet Scent"
           ],
           "ability": "Prankster"
@@ -4806,7 +4876,7 @@
           "level": 24,
           "moves": [
             "Assurance",
-            "Mud-Slap",
+            "Bulldoze",
             "Bite",
             "Sand Tomb"
           ]
@@ -4982,8 +5052,8 @@
           "moves": [
             "Rapid Spin",
             "Magical Leaf",
-            "DoubleSlap",
-            "Stomp"
+            "Razor Leaf",
+            "Sweet Scent"
           ]
         },
         {
@@ -4991,9 +5061,9 @@
           "level": 22,
           "moves": [
             "Disarming Voice",
-            "Hyper Voice",
-            "Dazzling Gleam",
-            "Wish"
+            "Secret Power",
+            "Refresh",
+            "Light Screen"
           ],
           "ability": "Regenerator"
         },
@@ -5001,9 +5071,9 @@
           "species": "Clefairy",
           "level": 23,
           "moves": [
-            "Stored Power",
-            "Cosmic Power",
-            "Wake-Up Slap",
+            "Disarming Voice",
+            "Magical Leaf",
+            "Wish",
             "Sing"
           ]
         },
@@ -5011,9 +5081,9 @@
           "species": "Chansey",
           "level": 23,
           "moves": [
+            "Pound",
             "DoubleSlap",
             "Softboiled",
-            "Take Down",
             "Refresh"
           ]
         }
@@ -5954,7 +6024,8 @@
             "Earthquake",
             "Fire Blast"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "shiny": true
         },
         {
           "species": "Haxorus",
@@ -6037,7 +6108,8 @@
             "Earthquake",
             "Dragon Dance"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "shiny": true
         },
         {
           "species": "Haxorus",

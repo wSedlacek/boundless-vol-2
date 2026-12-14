@@ -10,7 +10,9 @@ from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
+    ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
+    ARM9_PTR_HOOK_SITES, ARM9_BYTE_PATCHES, OVERLAY_PTR_HOOKS,
+    AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
@@ -115,12 +117,29 @@ def main():
         expected_static = a9_col[soff : soff + s_len] if with_nuzlocke else a9_bb[soff : soff + s_len]
         assert a9_enh[soff : soff + s_len] == expected_static, f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
 
-    # Verify ARM9 static entry hooks (Season Override + Overworld 0xE000 Transient Actor Save/Load Exclusion)
+    # Verify ARM9 static entry hooks, BL hooks, ptr swaps, and bugfix byte patches
     for arm9_addr, sym_name, _ in ARM9_ENTRY_HOOK_SITES:
         arm9_off = arm9_addr - 0x02004000
         assert a9_enh[arm9_off : arm9_off + 16] == encode_thumb_safe_jump(arm9_addr, syms[sym_name]), (
             f'ARM9 @ {arm9_addr:#x} {sym_name} mismatch!'
         )
+    for arm9_addr, sym_name, _ in ARM9_BL_HOOK_SITES:
+        arm9_off = arm9_addr - 0x02004000
+        assert decode_thumb_bl(arm9_addr, a9_enh[arm9_off : arm9_off + 4]) == syms[sym_name], (
+            f'ARM9 BL @ {arm9_addr:#x} {sym_name} mismatch!'
+        )
+    for arm9_addr, sym_name, _ in ARM9_BLX_TO_BL_SITES:
+        arm9_off = arm9_addr - 0x02004000
+        assert decode_thumb_bl(arm9_addr, a9_enh[arm9_off : arm9_off + 4]) == syms[sym_name], (
+            f'ARM9 BLX->BL @ {arm9_addr:#x} {sym_name} mismatch!'
+        )
+    for arm9_addr, sym_name, _ in ARM9_PTR_HOOK_SITES:
+        arm9_off = arm9_addr - 0x02004000
+        got_ptr = struct.unpack_from('<I', a9_enh, arm9_off)[0]
+        assert got_ptr == (syms[sym_name] | 1), f'ARM9 ptr @ {arm9_addr:#x} {sym_name}: got {got_ptr:#x}'
+    for arm9_addr, _, new_b, desc in ARM9_BYTE_PATCHES:
+        arm9_off = arm9_addr - 0x02004000
+        assert a9_enh[arm9_off : arm9_off + len(new_b)] == new_b, f'ARM9 byte patch @ {arm9_addr:#x} ({desc}) mismatch!'
 
     with open('build/payload.bin', 'rb') as f:
         payload_bin = f.read()
@@ -222,10 +241,10 @@ def main():
         al9_addr, al9_data, _, al9_bss = segs_enh_list[9]
         assert al9_addr == DEF_MOVES_BASE_AL9 and len(al9_data) == DEF_MOVES_TOTAL_SIZE and al9_bss == 0
         assert bytes(al9_data) == bytes(expected_def_moves)
-        expected_arena = 0x0223D800
+        expected_arena = (DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE + 0xFF) & ~0xFF
         expected_h1 = NDS_HEAP1_NUZ_SIZE
     else:
-        expected_arena = 0x0223C900
+        expected_arena = (OW_NEW_BSS_BASE + OW_BSS_SIZE + 0xFF) & ~0xFF
         expected_h1 = NDS_HEAP1_BASE_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
@@ -252,7 +271,10 @@ def main():
     byte_patch_map = {}
     for oid, addr, _, new_b, desc in OVERLAY_BYTE_PATCHES:
         byte_patch_map.setdefault(oid, []).append((addr, new_b, desc))
-    patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | {166, 170}
+    ptr_hook_map = {}
+    for oid, addr, sn, _ in OVERLAY_PTR_HOOKS:
+        ptr_hook_map.setdefault(oid, []).append((addr, syms[sn] | 1, sn))
+    patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | set(ptr_hook_map) | {166, 170}
     if not with_nuzlocke:
         patched_ovs |= set(NUZ_STRIP_OVS)
 
@@ -323,6 +345,10 @@ def main():
                 rel = patch_addr - ram
                 assert d_enh[rel:rel + len(new_b)] == new_b
                 patched_offsets.update(range(rel, rel + len(new_b)))
+            for ptr_addr, exp_val, sn in ptr_hook_map.get(oid, []):
+                rel = ptr_addr - ram
+                assert struct.unpack_from('<I', d_enh, rel)[0] == exp_val, f'OV {oid} ptr @ {ptr_addr:#x} ({sn}) mismatch'
+                patched_offsets.update(range(rel, rel + 4))
             if oid == 166:
                 rel = OV166_HEAP52_MOV_ADDR - ram
                 assert d_enh[rel:rel + 2] == b'\x02\x22'
@@ -404,7 +430,7 @@ def main():
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/1/2/7', 'a/1/7/6', 'a/2/7/3'})
+        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify DexNav UI uncaught search patch (a/2/9/6[58]) in all builds
@@ -417,11 +443,28 @@ def main():
             if idx != 58:
                 assert bytes(n296_enh.files[idx]) == bytes(n296_col.files[idx]), f'Unintended a/2/9/6[{idx}] change!'
 
+    def _verify_gen5_forward_key(raw_tbl: bytes, indices, label: str) -> None:
+        """Independently verify BW2 engine forward decryption key = ((msg_id + 3) * 0x2983) & 0xFFFF."""
+        _sc, _cnt, _, _, _soff = struct.unpack_from('<HHIII', raw_tbl, 0)
+        for _si in indices:
+            _off, _ln, _ = struct.unpack_from('<IHH', raw_tbl, _soff + 4 + _si * 8)
+            _words = struct.unpack_from(f'<{_ln}H', raw_tbl, _soff + _off)
+            _k = ((_si + 3) * 0x2983) & 0xFFFF
+            _dec = []
+            for _w in _words:
+                _dec.append(_w ^ _k)
+                _k = ((_k << 3) | (_k >> 13)) & 0xFFFF
+            assert _dec and _dec[-1] == 0xFFFF, (
+                f'{label}[{_si}] fails BW2 forward decryption key ((id+3)*0x2983): '
+                f'last word={_dec[-1] if _dec else None:#x} (expected 0xFFFF)!'
+            )
+
     # Verify SELECT Quick Menu text (a/0/0/3[479]) & script (a/0/5/6[1244]) in all builds
     n003_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/3']])
     n003_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
     expected_479 = patch_gen5_text_table(bytes(n003_col.files[479]), SELECT_MENU_TEXT_ENTRIES)
     assert bytes(n003_enh.files[479]) == expected_479, 'a/0/0/3[479] SELECT Quick Menu text mismatch!'
+    _verify_gen5_forward_key(bytes(n003_enh.files[479]), [0, 1] + list(SELECT_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[479]')
     if not with_redux:
         for idx in range(len(n003_enh.files)):
             if idx != 479:
@@ -447,20 +490,28 @@ def main():
         elif idx == 375:
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
+            _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
         elif idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
+        elif with_redux and idx in (442, 444):
+            continue
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
+    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
         assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_def.files[f_def[fn]]), f'Definitive {fn} mismatch!'
-    for fn in ('a/0/9/1', 'a/0/9/2'):
-        if fn in redux_override_narcs:
-            continue
-        assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_bb.files[f_bb[fn]]), f'Clean BB2 {fn} restore mismatch!'
+    if 'a/0/9/1' not in redux_override_narcs:
+        assert bytes(r_enh.files[f_enh['a/0/9/1']]) == bytes(r_bb.files[f_bb['a/0/9/1']]), 'Clean BB2 a/0/9/1 restore mismatch!'
+    if 'a/0/9/2' not in redux_override_narcs:
+        n092_e = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
+        n092_b = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
+        assert len(n092_e.files) == len(n092_b.files) + 1 == 1328, f'Expected 1328 files in Base a/0/9/2, got {len(n092_e.files)}'
+        for _i92 in range(len(n092_b.files)):
+            assert bytes(n092_e.files[_i92]) == bytes(n092_b.files[_i92]), f'Clean BB2 a/0/9/2[{_i92}] restore mismatch!'
+        assert bytes(n092_e.files[1327]) == struct.pack('<4sHHII', b'TR3D', 1, 0, 288, 0), 'Base a/0/9/2[1327] TR3D stub mismatch!'
 
     n024_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/4']])
     n024_col = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
@@ -485,17 +536,18 @@ def main():
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
-            get_personal_entry_idx, BB2Lookup, write_move, write_personal,
+            get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
             patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
             patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
+            parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
         )
         from tools.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 16 Redux-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 19 Redux-modified NARCs!
         redux_all_narcs = (
-            'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-            'a/0/5/6', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/7/6',
+            'a/0/0/2', 'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
+            'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         )
         n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
@@ -511,7 +563,8 @@ def main():
             n021_exp.files[mid] = write_move(bytes(n021_exp.files[mid]), m, lut_rx)
 
         n016_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']])
-        sp_cfg_rx = load_redux_json('balance_species.json', {'species': [], 'evolutions': []})
+        n016_van_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']])
+        sp_cfg_rx = load_redux_json('balance_species.json', {'species': [], 'evolutions': [], 'mega_overrides': []})
         for s in sp_cfg_rx.get('species', []):
             pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(s['species']), int(s.get('form', 0)))
             n016_exp.files[pidx] = write_personal(bytes(n016_exp.files[pidx]), s, lut_rx)
@@ -524,6 +577,7 @@ def main():
 
         ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
+        n018_van_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
         for ls in ls_rx_cfg.get('learnsets', []):
             lidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(ls['species']), int(ls.get('form', 0)))
             p_raw = n016_exp.files[lidx]
@@ -541,6 +595,26 @@ def main():
             pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(te['species']), int(te.get('form', 0)))
             n016_exp.files[pidx] = patch_tm_compat(bytes(n016_exp.files[pidx]), te['add_tms'], tm_bit_map_rx, lut_rx)
 
+        n025_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/5']])
+        tml_van_exp = bytes(n025_def.files[1535])
+        exp_tml = bytearray(tml_van_exp)
+        ext_tm_map_rx = build_ext_tm_bit_map(r_enh)
+        for te in ls_rx_cfg.get('ext_tm_additions', []):
+            pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(te['species']), int(te.get('form', 0)))
+            patch_tml1_compat(exp_tml, pidx, te['add_tms'], ext_tm_map_rx, lut_rx)
+
+        n065_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/6/5']])
+        n065_def = ndspy.narc.NARC(r_def.files[f_def['a/0/6/5']])
+        n065_exp.files[844] = bytes(n065_def.files[844])
+        sync_mega_forms(
+            n065_exp, n016_exp, n018_exp, exp_tml, n016_van_exp,
+            sp_cfg_rx.get('mega_overrides', []), lut_rx,
+        )
+        sync_alternate_forms(
+            n065_exp, n016_exp, n018_exp, exp_tml,
+            n016_van_exp, n018_van_exp, tml_van_exp, n021_exp, lut_rx,
+        )
+
         n003_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
         n003_exp.files[479] = patch_gen5_text_table(bytes(n003_exp.files[479]), SELECT_MENU_TEXT_ENTRIES)
         by_bank_rx: dict[int, dict[int, str]] = {}
@@ -552,9 +626,17 @@ def main():
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
+        tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': []})
         if items_rx_cfg.get('items'):
             patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
+        if tg_rx_cfg.get('gift_patches'):
+            patch_gift_scripts(n056_exp, tg_rx_cfg['gift_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
+
+        n163_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/6/3']])
+        for tr_s in tg_rx_cfg.get('trades', []):
+            tidx = int(tr_s['index'])
+            n163_exp.files[tidx] = patch_field_trade(bytes(n163_exp.files[tidx]), tr_s, lut_rx)
 
         n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
         for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
@@ -600,8 +682,29 @@ def main():
             n_rx = ndspy.narc.NARC(raw_narc_bytes)
             assert raw_narc_bytes == n_rx.save(), f'Redux {fn} NARC container bytes deviate from canonical serialization!'
             n_ref = ndspy.narc.NARC(r_col.files[f_col[fn]])
-            assert len(n_rx.files) == len(n_ref.files), f'Redux {fn} file count mismatch: {len(n_rx.files)} vs {len(n_ref.files)}'
-            if fn == 'a/0/0/3':
+            exp_cnt = len(n_ref.files) + (1 if fn == 'a/0/9/2' else 0)
+            assert len(n_rx.files) == exp_cnt, f'Redux {fn} file count mismatch: {len(n_rx.files)} vs {exp_cnt}'
+            if fn == 'a/0/0/2':
+                dex_cfg_rx = load_redux_json('pokedex_entries.json', {'bank442_overrides': {}})
+                dex_ov_rx = {int(k): str(v) for k, v in dex_cfg_rx.get('bank442_overrides', {}).items()}
+                exp_442 = patch_gen5_dialogue_table(bytes(n002_col.files[442]), dex_ov_rx) if dex_ov_rx else bytes(n002_col.files[442])
+                dex_ov_444 = {k: v for k, v in dex_ov_rx.items() if 1 <= k <= 493}
+                exp_444 = patch_gen5_dialogue_table(bytes(n002_col.files[444]), dex_ov_444) if dex_ov_444 else bytes(n002_col.files[444])
+                assert bytes(n_rx.files[442]) == exp_442, 'Redux a/0/0/2[442] curated Pokédex entries mismatch!'
+                assert bytes(n_rx.files[444]) == exp_444, 'Redux a/0/0/2[444] curated Pokédex entries mismatch!'
+                if dex_ov_rx:
+                    _verify_gen5_forward_key(bytes(n_rx.files[442]), sorted(dex_ov_rx.keys()), 'Redux a/0/0/2[442]')
+                    _verify_gen5_forward_key(bytes(n_rx.files[444]), sorted(dex_ov_444.keys()), 'Redux a/0/0/2[444]')
+                    from tools.redux_lib import build_sid_nat_dex_maps
+                    _, _nat_to_sid = build_sid_nat_dex_maps(lut_rx)
+                    for _dn_s, _sp_rec in dex_cfg_rx.get('species', {}).items():
+                        _dn = int(_dn_s)
+                        _exp_idx = _dn if _dn <= 649 else (_nat_to_sid[_dn] + 23)
+                        assert int(_sp_rec['bank442_idx']) == _exp_idx, (
+                            f'Curated Pokédex bank442_idx mismatch for #{_dn} ({_sp_rec.get("species_name")}): '
+                            f'got {_sp_rec["bank442_idx"]}, expected {_exp_idx}'
+                        )
+            elif fn == 'a/0/0/3':
                 for idx in range(len(n_rx.files)):
                     if bytes(n_rx.files[idx]) != bytes(n_ref.files[idx]):
                         rec = bytes(n_rx.files[idx])
@@ -617,6 +720,8 @@ def main():
                             assert soff + slen * 2 <= sec_size, f'Redux a/0/0/3[{idx}][{si}] string bounds overflow'
                         decoded = decode_gen5_text(rec)
                         assert len(decoded) == str_cnt, f'Redux a/0/0/3[{idx}] decode count mismatch'
+                        if idx in by_bank_rx:
+                            _verify_gen5_forward_key(rec, list(by_bank_rx[idx].keys()), f'Redux a/0/0/3[{idx}]')
                     assert bytes(n_rx.files[idx]) == bytes(n003_exp.files[idx]), f'Redux a/0/0/3[{idx}] dialogue mismatch vs dialogue_hints.json!'
             elif fn == 'a/0/1/6':
                 for idx, rec in enumerate(n_rx.files):
@@ -665,7 +770,6 @@ def main():
                 for idx, rec in enumerate(n_rx.files):
                     assert bytes(rec) == bytes(n024_exp.files[idx]), f'Redux a/0/2/4[{idx}] item data/price mismatch!'
             elif fn == 'a/0/2/5':
-                n025_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/5']])
                 for idx in range(len(n_rx.files)):
                     if idx != 1535:
                         assert bytes(n_rx.files[idx]) == bytes(n_ref.files[idx]), f'Redux a/0/2/5[{idx}] unintended modification!'
@@ -673,13 +777,37 @@ def main():
                 assert len(tml) == len(n025_def.files[1535]) == 29884, f'Redux TML1 length {len(tml)} != 29884'
                 magic, entries, stride = struct.unpack_from('<4sHH', tml, 0)
                 assert magic == b'TML1' and entries == 1547 and stride == 194, f'Redux TML1 corrupt header {(magic, entries, stride)}'
-                # Exact byte-for-byte TML1 content verification against declared ext_tm_additions!
-                exp_tml = bytearray(n025_def.files[1535])
-                ext_tm_map_rx = build_ext_tm_bit_map(r_enh)
-                for te in ls_rx_cfg.get('ext_tm_additions', []):
-                    pidx = get_personal_entry_idx(n016_rx_cur, lut_rx.species_id(te['species']), int(te.get('form', 0)))
-                    patch_tml1_compat(exp_tml, pidx, te['add_tms'], ext_tm_map_rx, lut_rx)
-                assert tml == bytes(exp_tml), 'Redux a/0/2/5[1535] TML1 compiled bitfield does not match declared ext_tm_additions!'
+                assert tml == bytes(exp_tml), 'Redux a/0/2/5[1535] TML1 compiled bitfield does not match declared ext_tm_additions + Mega sync!'
+            elif fn == 'a/0/6/5':
+                for idx in range(len(n_rx.files)):
+                    assert bytes(n_rx.files[idx]) == bytes(n065_exp.files[idx]), f'Redux a/0/6/5[{idx}] mismatch!'
+                # Independent compiled-ROM Law 8q Mega Evolution parity checks across all 128 Megas
+                mega_recs_cur = parse_mega_table(bytes(n_rx.files[845]), lut_rx)
+                n018_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
+                seen_mk = set()
+                for mr in mega_recs_cur:
+                    mk = (mr['species_id'], mr['form'])
+                    if mk in seen_mk:
+                        continue
+                    seen_mk.add(mk)
+                    p0 = get_personal_entry_idx(n016_rx_cur, mr['species_id'], 0)
+                    pf = get_personal_entry_idx(n016_rx_cur, mr['species_id'], mr['form'])
+                    b0_v = read_personal(bytes(n016_van_exp.files[p0]))
+                    mf_v = read_personal(bytes(n016_van_exp.files[pf]))
+                    b0_c = read_personal(bytes(n016_rx_cur.files[p0]))
+                    mf_c = read_personal(bytes(n016_rx_cur.files[pf]))
+                    exp_hp = max(1, min(255, b0_c['hp'] + (mf_v['hp'] - b0_v['hp'])))
+                    assert mf_c['hp'] == exp_hp, f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} HP {mf_c["hp"]} != expected {exp_hp}'
+                    assert (mf_c['ability1'], mf_c['ability2'], mf_c['ability_hidden']) == (mr['ability_id'], mr['ability_id'], mr['ability_id']), (
+                        f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} a/0/1/6 abilities != a/0/6/5[845] ({mr["ability_id"]})'
+                    )
+                    assert bytes(n018_rx_cur.files[pf]) == bytes(n018_rx_cur.files[p0]), (
+                        f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} learnset out of sync with Form 0'
+                    )
+                    assert bytes(n016_rx_cur.files[pf])[0x28:0x35] == bytes(n016_rx_cur.files[p0])[0x28:0x35], (
+                        f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} TM01-95 bits out of sync with Form 0'
+                    )
+                assert len(seen_mk) == 128, f'Expected 128 unique Mega forms in a/0/6/5[845], found {len(seen_mk)}'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
                     if idx != 1244:
@@ -694,6 +822,16 @@ def main():
                 assert sc_repel[0x0391:0x0397] == bytes.fromhex('28 00 11 50 00 00'), (
                     f'Redux a/0/5/6[1286]@0x0391 Infinite Repel setter mismatch: {sc_repel[0x0391:0x0397].hex()}'
                 )
+            elif fn == 'a/1/6/3':
+                assert len(n_rx.files) == 35, f'Redux a/1/6/3 trade count {len(n_rx.files)} != 35'
+                for idx, rec in enumerate(n_rx.files):
+                    assert len(rec) == 108, f'Redux a/1/6/3[{idx}] invalid length {len(rec)}'
+                    u_tr = struct.unpack('<27I', rec)
+                    assert u_tr[0] == idx, f'Redux a/1/6/3[{idx}] index mismatch {u_tr[0]}'
+                    assert u_tr[11] not in (0, 6, 12, 18, 24, 255), f'Redux a/1/6/3[{idx}] neutral/random nature {u_tr[11]}'
+                    assert all(15 <= v <= 31 for v in u_tr[4:10]), f'Redux a/1/6/3[{idx}] invalid IVs {u_tr[4:10]}'
+                    assert u_tr[19] != 0, f'Redux a/1/6/3[{idx}] missing held item'
+                    assert bytes(rec) == bytes(n163_exp.files[idx]), f'Redux a/1/6/3[{idx}] compiled trade mismatch vs trades_gifts.json!'
             elif fn == 'a/1/2/7':
                 rate_off = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
                 for idx, rec in enumerate(n_rx.files):
@@ -779,7 +917,8 @@ def main():
                 if tid in all_tr_rx or tid >= len(n091_exp.files) or len(n091_exp.files[tid]) < 4 or n091_exp.files[tid][3] == 0:
                     continue
                 n092_exp.files[tid] = rescale_trainer_levels(bytes(n091_exp.files[tid]), bytes(n092_exp.files[tid]), tmin, tmax)
-        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp)
+        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp)
+        assert len(n092_rx.files) == 1328 and bytes(n092_rx.files[1327]) == bytes(n092_exp.files[1327]), 'Redux Law 12 TR3D table a/0/9/2[1327] mismatch!'
 
         for tid in range(len(n091_rx.files)):
             h = n091_rx.files[tid]

@@ -72,7 +72,7 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(errs, [], f'Baseline validation failed: {errs[:5]}')
         self.assertEqual(stats['rippling_distinct'], 'Surf 76/76, Rod 76/76, Dark 48/48, Shim 124/124')
         self.assertEqual(stats['boss_overrides_synced'], '55/55')
-        self.assertEqual(stats['curriculum_milestones'], 17)
+        self.assertEqual(stats['curriculum_milestones'], 62)
         self.assertEqual(verify_docs(), [])
 
     def test_02_zero_positive_priority_trims_offset_6(self):
@@ -887,14 +887,37 @@ class TestReduxGates(unittest.TestCase):
         dst = struct.unpack_from('<I', stub, 12)[0]
         self.assertEqual(dst, syms['Hook_Season_GetRTC'] | 1)
 
-        # 2. Text bank a/0/0/3[479] decodes cleanly with all 17 SELECT Quick Menu strings (pure ASCII)
+        # 2. Text bank a/0/0/3[479], a/0/0/2[375], and Law 2 briefings decrypt cleanly with BW2's exact
+        #    forward engine key ((messageId + 3) * 0x2983) & 0xFFFF (preventing ???????? corruption in-game)
+        from tools.build_patch import ABILITY_DESC_UPDATES
+        def _bw2_forward_decode(raw_tbl: bytes, msg_id: int) -> str:
+            _sc, _cnt, _, _, _soff = struct.unpack_from('<HHIII', raw_tbl, 0)
+            _off, _ln, _ = struct.unpack_from('<IHH', raw_tbl, _soff + 4 + msg_id * 8)
+            _words = struct.unpack_from(f'<{_ln}H', raw_tbl, _soff + _off)
+            _k = ((msg_id + 3) * 0x2983) & 0xFFFF
+            _dec = []
+            for _w in _words:
+                _dec.append(_w ^ _k)
+                _k = ((_k << 3) | (_k >> 13)) & 0xFFFF
+            self.assertEqual(_dec[-1], 0xFFFF, f'msg {msg_id} failed BW2 forward key ((id+3)*0x2983)')
+            return ''.join('\n' if c == 0xFFFE else (chr(c) if 0x20 <= c < 0xF000 else '') for c in _dec[:-1])
+
         n003 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/3'))
-        lines = decode_gen5_text(bytes(n003.files[479]))
+        raw_479 = bytes(n003.files[479])
+        lines = decode_gen5_text(raw_479)
         self.assertEqual(len(lines), 59)
-        self.assertIn('booted up the PC', lines[0])
+        self.assertIn('booted up the PC', _bw2_forward_decode(raw_479, 0))
         for idx, expected_txt in SELECT_MENU_TEXT_ENTRIES.items():
             self.assertEqual(lines[idx], expected_txt)
+            self.assertEqual(_bw2_forward_decode(raw_479, idx), expected_txt)
             self.assertTrue(all(0x20 <= ord(ch) <= 0x7E for ch in expected_txt), f'Non-ASCII char in line {idx}')
+        n002 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/2'))
+        raw_375 = bytes(n002.files[375])
+        for ab_id, expected_desc in ABILITY_DESC_UPDATES.items():
+            self.assertEqual(_bw2_forward_decode(raw_375, ab_id), expected_desc)
+        dlg_cfg = json.loads((DATA_DIR / 'dialogue_hints.json').read_text())
+        for h in dlg_cfg['hints']:
+            _bw2_forward_decode(bytes(n003.files[int(h['bank_id'])]), int(h['line_id']))
 
         # 3. Script a/0/5/6[1244] contains 10090 (PC) & 10091 (SELECT Quick Menu)
         n056 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/5/6'))
@@ -983,6 +1006,305 @@ class TestReduxGates(unittest.TestCase):
             off = addr - rx_rom.arm9RamAddress
             stub = raw_a9[off : off + 16]
             self.assertEqual(struct.unpack_from('<I', stub, 12)[0], syms[sym] | 1)
+
+        # 6. Shiny Sparkle (bit 8) + DexNav Shiny (bit 9) + Shiny Odds (bit 10) hard-locked ON (0x1700 default, no menu row)
+        opt_off = syms['c_hook_collection_get_option_flags'] - al7_addr
+        opt_code = bytes(al7_data[opt_off : opt_off + 0x80])
+        has_1700 = (
+            struct.pack('<I', 0x1700) in opt_code
+            or any(opt_code[i : i + 2] in (b'\x17\x20', b'\x17\x21', b'\x17\x22', b'\x17\x23', b'\x17\x24', b'\x17\x25')
+                   for i in range(0, len(opt_code), 2))
+        )
+        self.assertTrue(has_1700, 'c_hook_collection_get_option_flags must default to 0x1700 (Shiny Sparkle always ON)')
+        has_0700 = (
+            struct.pack('<I', 0x0700) in opt_code
+            or any(opt_code[i : i + 2] in (b'\x07\x20', b'\x07\x21', b'\x07\x22', b'\x07\x23', b'\x07\x24', b'\x07\x25')
+                   for i in range(0, len(opt_code), 2))
+        )
+        self.assertTrue(has_0700, 'c_hook_collection_get_option_flags must OR 0x0700 (bits 8, 9, 10) on initialized saves')
+        payload_src = (Path(__file__).resolve().parents[1] / 'src/payload.c').read_text(encoding='utf-8')
+        self.assertNotIn('src_rows[num_rows++] = 11u', payload_src, 'SPEED LEVEL row (11) must not appear in Options menu')
+        self.assertNotIn('src_rows[num_rows++] = 12u', payload_src, 'SHINY SPARKLE row (12) must not appear in Options menu')
+
+    def test_31_mega_evolution_parity(self):
+        """Verify Law 8q: all 128 Mega forms synced across a/0/6/5[845], a/0/1/6, a/0/1/8, and TML1."""
+        from tools.redux_lib import (
+            BB2Lookup, get_personal_entry_idx, parse_mega_table, read_personal,
+            build_ext_tm_bit_map, read_tml1_compat,
+        )
+        from research.ingest_nds_roms import TYPES
+
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        bs_rom = ndspy.rom.NintendoDSRom.fromFile(str(BASE_ROM))
+        lut = BB2Lookup(rx_rom)
+        n065 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/6/5'))
+        n016_rx = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
+        n016_bs = ndspy.narc.NARC(bs_rom.getFileByName('a/0/1/6'))
+        n018_rx = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/8'))
+        tml_rx = bytes(ndspy.narc.NARC(rx_rom.getFileByName('a/0/2/5')).files[1535])
+        ext_map = build_ext_tm_bit_map(rx_rom)
+
+        recs = parse_mega_table(bytes(n065.files[845]), lut)
+        by_key = {(r['species_id'], r['form']): r for r in recs}
+        self.assertEqual(len(by_key), 128)
+
+        # Spot-check iconic & upgraded Mega abilities, types, and stats in compiled ROM
+        # 1. Mega Blastoise: Mega Launcher, Water/Steel, HP preserved (79), BST 640
+        bl_id = lut.species_id('Blastoise')
+        bl_p0 = get_personal_entry_idx(n016_rx, bl_id, 0)
+        bl_pf = get_personal_entry_idx(n016_rx, bl_id, 1)
+        bl_m = read_personal(bytes(n016_rx.files[bl_pf]))
+        self.assertEqual(lut.ability_names[by_key[(bl_id, 1)]['ability_id']], 'Mega Launcher')
+        self.assertEqual(lut.ability_names[bl_m['ability1']], 'Mega Launcher')
+        self.assertEqual(lut.ability_names[bl_m['ability_hidden']], 'Mega Launcher')
+        self.assertEqual((TYPES[bl_m['type1']], TYPES[bl_m['type2']]), ('Water', 'Steel'))
+        self.assertEqual(bl_m['hp'], read_personal(bytes(n016_rx.files[bl_p0]))['hp'])
+
+        # 2. Upgraded Mega abilities in both a/0/6/5[845] and a/0/1/6
+        for sp_nm, fm, exp_ab in (
+            ('Gallade', 1, 'Sharpness'),
+            ('Audino', 1, 'Regenerator'),
+            ('Butterfree', 1, 'Compoundeyes'),
+            ('Charizard', 1, 'Tough Claws'),
+            ('Charizard', 2, 'Drought'),
+            ('Eelektross', 1, 'Eelevate'),
+        ):
+            sid = lut.species_id(sp_nm)
+            self.assertEqual(lut.ability_names[by_key[(sid, fm)]['ability_id']], exp_ab)
+            pf = get_personal_entry_idx(n016_rx, sid, fm)
+            pr = read_personal(bytes(n016_rx.files[pf]))
+            self.assertEqual(lut.ability_names[pr['ability1']], exp_ab)
+            self.assertEqual(lut.ability_names[pr['ability_hidden']], exp_ab)
+
+        # 3. Exhaustive parity across all 128 Megas (HP delta, abilities, learnset, TM01-95, TML1)
+        for (sp, fm), r in by_key.items():
+            p0 = get_personal_entry_idx(n016_rx, sp, 0)
+            pf = get_personal_entry_idx(n016_rx, sp, fm)
+            b0_r = read_personal(bytes(n016_rx.files[p0]))
+            mf_r = read_personal(bytes(n016_rx.files[pf]))
+            b0_v = read_personal(bytes(n016_bs.files[p0]))
+            mf_v = read_personal(bytes(n016_bs.files[pf]))
+            self.assertEqual(mf_r['hp'], max(1, min(255, b0_r['hp'] + (mf_v['hp'] - b0_v['hp']))))
+            self.assertEqual((mf_r['ability1'], mf_r['ability2'], mf_r['ability_hidden']), (r['ability_id'],) * 3)
+            self.assertEqual(bytes(n018_rx.files[pf]), bytes(n018_rx.files[p0]))
+            self.assertEqual(bytes(n016_rx.files[pf])[0x28:0x35], bytes(n016_rx.files[p0])[0x28:0x35])
+            self.assertEqual(read_tml1_compat(tml_rx, pf, ext_map), read_tml1_compat(tml_rx, p0, ext_map))
+
+        # 4. Mega-ability move synergies compiled (Pixilate Hyper Voice on Gardevoir & Altaria, etc.)
+        for sp_nm, mv_nm in (('Gardevoir', 'Hyper Voice'), ('Altaria', 'Hyper Voice'), ('Pinsir', 'Quick Attack')):
+            sid = lut.species_id(sp_nm)
+            mid = lut.move_id(mv_nm)
+            raw = bytes(n018_rx.files[sid])
+            mids = {struct.unpack_from('<HH', raw, o)[0] for o in range(0, len(raw) - 3, 4)}
+            self.assertIn(mid, mids, f'{sp_nm} missing {mv_nm} in compiled a/0/1/8')
+
+    def test_32_trade_and_gift_parity(self):
+        """Verify Law 8r: all 35 in-game trades (a/1/6/3) and 9 scripted gift patches (a/0/5/6) compiled cleanly."""
+        from tools.redux_lib import BB2Lookup, TRADE_NATURE_NAMES
+
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        lut = BB2Lookup(rx_rom)
+        n163 = ndspy.narc.NARC(rx_rom.getFileByName('a/1/6/3'))
+        n056 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/5/6'))
+        self.assertEqual(len(n163.files), 35)
+
+        # Every trade has non-neutral nature, >=2x31 IVs, and a worthwhile held item
+        for idx, rec in enumerate(n163.files):
+            self.assertEqual(len(rec), 108)
+            u = struct.unpack('<27I', rec)
+            self.assertEqual(u[0], idx)
+            self.assertNotIn(u[11], (0, 6, 12, 18, 24, 255), f'Trade #{idx} neutral/random nature')
+            self.assertGreaterEqual(sum(1 for v in u[4:10] if v == 31), 2, f'Trade #{idx} weak IVs {u[4:10]}')
+            self.assertNotEqual(u[19], 0, f'Trade #{idx} missing held item')
+
+        # Spot-check milestone-helping overworld trades
+        def check_trade(idx, exp_sp, exp_lv, exp_nat, exp_item):
+            u = struct.unpack('<27I', n163.files[idx])
+            self.assertEqual(lut.species_names[u[1]], exp_sp)
+            self.assertEqual(u[3], exp_lv)
+            self.assertEqual(TRADE_NATURE_NAMES[u[11]], exp_nat)
+            self.assertEqual(lut.item_names[u[19]], exp_item)
+
+        check_trade(24, 'Petilil', 24, 'Timid', 'Sun Stone')
+        check_trade(26, 'Gigalith', 38, 'Adamant', 'Hard Stone')
+        check_trade(27, 'Tangrowth', 48, 'Bold', 'Rocky Helmet')
+        check_trade(30, 'Alakazam', 62, 'Timid', 'Life Orb')
+        check_trade(31, 'Electrode', 65, 'Timid', 'Expert Belt')
+        check_trade(32, 'Onix', 70, 'Impish', 'Metal Coat')
+        check_trade(33, 'Machoke', 74, 'Adamant', 'Flame Orb')
+        check_trade(34, 'Dodrio', 76, 'Jolly', 'Choice Band')
+
+        # Spot-check scripted gift patches in a/0/5/6
+        # Castelia Amanita HA Eevee: Lv 18 + Soothe Bell
+        self.assertEqual(struct.unpack_from('<H', n056.files[988], 894 + 8)[0], 18)
+        self.assertEqual(lut.item_names[struct.unpack_from('<H', n056.files[988], 894 + 16)[0]], 'Soothe Bell')
+        # Pokestar Pikachu: Lv 20
+        self.assertEqual(struct.unpack_from('<H', n056.files[1136], 202 + 8)[0], 20)
+        # Dragon's Den Dratini: Lv 54
+        self.assertEqual(struct.unpack_from('<H', n056.files[1649], 1680 + 8)[0], 54)
+
+    def test_33_hm_item_reachability_and_split_gate(self):
+        """Verify Law 8s: compiled-ROM HM & zone-split item reachability + solo-overworld stone gate."""
+        from tools.redux_lib import ZoneHMAnalyzer, ENTRALINK_FUNFEST_ZIDS
+
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        ana = ZoneHMAnalyzer(rx_rom)
+        locs = ana.locate_script_items()
+
+        # 1. Compiled Route 19 reachability: only scr=7323 is walkable on Split 0; 7001/7002/8192 need Surf (Split 5)
+        self.assertEqual(ana.required_hm(*locs[7323]), ('NONE', 0))
+        for surf_scr in (7001, 7002, 8192):
+            hm, sp = ana.required_hm(*locs[surf_scr])
+            self.assertEqual((hm, sp), ('Surf', 5), f'Route 19 scr={surf_scr} expected Surf (S5), got {(hm, sp)}')
+
+        # 2. Moved early scarce items are truly walkable on foot & outside Entralink Funfest zones
+        for walk_scr in (8211, 8085, 7033, 8002, 8184, 8147, 8005, 8006, 8204, 8170):
+            zid, gx, gz = locs[walk_scr]
+            self.assertNotIn(zid, ENTRALINK_FUNFEST_ZIDS, f'scr={walk_scr} still in Entralink z{zid}')
+            self.assertEqual(ana.required_hm(zid, gx, gz), ('NONE', 0), f'scr={walk_scr} not walkable on foot')
+
+        # 3. Negative mutations: Law 8s actively rejects HM-gated early splits, premature zone splits, & Entralink stones
+        def mut_strength_early(cfg):
+            it = next(x for x in cfg['items'] if x.get('script_id') == 7020)
+            it['split'] = 1
+        e_str = self._validate_with_override('economy_items.json', mut_strength_early)
+        self.assertTrue(any('[Law 8s HM Gate]' in x and '7020' in x and 'Strength' in x for x in e_str), e_str)
+
+        def mut_surf_early(cfg):
+            it = next(x for x in cfg['items'] if x.get('script_id') == 7035)
+            it['split'] = 2
+        e_surf = self._validate_with_override('economy_items.json', mut_surf_early)
+        self.assertTrue(any('[Law 8s HM Gate]' in x and '7035' in x and 'Surf' in x for x in e_surf), e_surf)
+
+        def mut_r19_surf_s0(cfg):
+            cfg['items'].append({
+                'kind': 'overworld_ball', 'script_file': 1240, 'script_id': 7001, 'entry_idx': 1,
+                'zone': 'Route 19', 'split': 0, 'expected_old': 'Super Potion',
+                'new_item': 'Expert Belt', 'new_qty': 1,
+            })
+        e_r19 = self._validate_with_override('economy_items.json', mut_r19_surf_s0)
+        self.assertTrue(any('[Law 8s HM Gate]' in x and '7001' in x and 'Surf' in x for x in e_r19), e_r19)
+
+        def mut_zone_split(cfg):
+            it = next(x for x in cfg['items'] if x.get('script_id') == 8012)
+            it['split'] = 4
+        e_zn = self._validate_with_override('economy_items.json', mut_zone_split)
+        self.assertTrue(any('[Law 8s Zone Split]' in x and '8012' in x for x in e_zn), e_zn)
+
+        def mut_entralink_stone(cfg):
+            it = next(x for x in cfg['items'] if x.get('script_id') == 8013)
+            it['new_item'] = 'Fire Stone'
+        e_ent = self._validate_with_override('economy_items.json', mut_entralink_stone)
+        self.assertTrue(any('[Law 8s Entralink]' in x and '8013' in x for x in e_ent), e_ent)
+
+    def test_29_curated_pinnacle_boss_shiny_aces(self):
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        from tools.redux_lib import read_boss_override_table, sync_boss_trainer_overrides
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        n092 = ndspy.narc.NARC(rx_rom.files[rx_rom.filenames.idOf('a/0/9/2')])
+        boss_tbl = read_boss_override_table(bytes(rx_rom.arm9))
+        expected_shiny = {
+            536: {4},   # Champion Iris (Rematch Normal) -> Shiny Rayquaza
+            781: {4},   # Champion Iris (Rematch Challenge) -> Shiny Rayquaza
+            834: {5},   # Red (Mt. Silver Final Boss) -> Shiny Charizard
+            456: {0},   # Cynthia (Undella) -> Shiny Spiritomb
+            1261: {0},  # Cynthia (Johto Rematch) -> Shiny Spiritomb
+            202: {2},   # Benga (Black Tower / Treehollow Apex) -> Shiny Haxorus
+            1254: {5},  # Hilda (Lv 95 Superboss) -> Shiny Emboar
+            1255: {0},  # Hilbert (Lv 95 Superboss) -> Shiny Genesect
+        }
+        seen_tids = set()
+        for idx, (tid, _cnt) in enumerate(boss_tbl):
+            raw = bytes(n092.files[1272 + idx])
+            got = {k for k in range(len(raw) // 16) if raw[k * 16] & 0x08}
+            want = expected_shiny.get(tid, set())
+            self.assertEqual(got, want, f'AL[4] TID {tid} shiny slots mismatch: got {got}, expected {want}')
+            if want:
+                seen_tids.add(tid)
+        self.assertEqual(seen_tids, set(expected_shiny.keys()))
+
+    def test_30_law_6d_mega_stone_pre_obtainability(self):
+        # Negative mutation: removing Electrike from Split <=3 must fail Law 6d for Manectite!
+        def mut_drop_electrike(cfg):
+            for loc in cfg['locations']:
+                if loc.get('split') is not None and int(loc['split']) <= 3:
+                    for md in [loc.get('methods') or {}] + list((loc.get('season_methods') or {}).values()):
+                        for slots in md.values():
+                            for sl in slots:
+                                if sl.get('species') in ('Electrike', 'Manectric'):
+                                    sl['species'] = 'Blitzle'
+        errs = self._validate_with_override('encounters.json', mut_drop_electrike)
+        self.assertTrue(any('[Law 6d Mega Stone Pre-Obtainability]' in e and 'Manectite' in e for e in errs), errs)
+
+    def test_31_law_2_expanded_important_trainers_coverage(self):
+        # Negative mutations: dropping any Rival, Cameo, Villain Admin, individual Johto Gym, Superboss,
+        # or emptying a milestone's tactical gimmick MUST fail Law 2 validation!
+        for target_nm in (
+            'Rival Hugh #4 (PWT Driftveil)',
+            'Nessa (Humilau Boardwalk Cameo)',
+            'Sage Zinzolin (Opelucid Siege)',
+            'Jasmine (Olivine Gym)',
+            'Sinnoh Champion Cynthia (Undella Villa)',
+            'Unova Legend Hilbert (Mt. Silver Summit)',
+        ):
+            errs = self._validate_with_override(
+                'curriculum.json',
+                lambda c, _n=target_nm: c.__setitem__('milestones', [m for m in c['milestones'] if m['name'] != _n]),
+            )
+            self.assertTrue(any('[Law 2 Curriculum]' in e and target_nm in e for e in errs), f'Missing {target_nm} not caught: {errs}')
+
+        def mut_empty_gimmick(cfg):
+            cfg['milestones'][0]['gimmick'] = ''
+        errs_g = self._validate_with_override('curriculum.json', mut_empty_gimmick)
+        self.assertTrue(any('[Law 2 Strategy]' in e for e in errs_g), errs_g)
+
+    def test_32_law12_three_tier_difficulty_iv_ev_nature_doctrine(self):
+        # Verify compiled TR3D table in Redux ROM enforces Law 12 across Easy < Normal < Challenge:
+        #   - Easy is ALWAYS 0 IV / 0 EV / Hardy (0) Nature
+        #   - Bianca (4, 706..708) stays modest/incompetent in Normal
+        #   - Dawn (867, Lv 21) stays low-IV / low-EV in Normal, strictly higher in Challenge
+        #   - Red (834, Lv 95) has AT MOST 1 perfect mon (Ace only!) in Normal, 0 in Easy, 6 in Challenge
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        n092 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/2'))
+        self.assertEqual(len(n092.files), 1328)
+        tr3d = rl.parse_tr3d_table(bytes(n092.files[rl.TR3D_FILE_IDX]))
+        self.assertEqual(len(tr3d), 1272)
+
+        # 1. Red (tr_834): 0 perfect in Easy, EXACTLY 1 perfect (last-slot Ace) in Normal, 6 in Challenge
+        e_red, n_red, c_red = tr3d[834]
+        for k in range(6):
+            self.assertEqual(e_red[k]['ivs'], [0] * 6)
+            self.assertEqual(e_red[k]['evs'], [0] * 6)
+            self.assertEqual(e_red[k]['nature'], 0)
+            self.assertEqual(sum(c_red[k]['evs']), 508)
+            self.assertEqual(min(c_red[k]['ivs']), 31)
+        for k in range(5):
+            self.assertLess(sum(n_red[k]['evs']), 500, f'Red non-ace slot {k} must not have perfect EVs in Normal')
+            self.assertLess(min(n_red[k]['ivs']), 31, f'Red non-ace slot {k} must not have all-31 IVs in Normal')
+        self.assertEqual(sum(n_red[5]['evs']), 508)
+        self.assertEqual(min(n_red[5]['ivs']), 31)
+
+        # 2. Dawn (tr_867, Lv 21) & Bianca (tr_706, Lv 68): strict Easy < Normal < Challenge + lore caps
+        e_dn, n_dn, c_dn = tr3d[867]
+        self.assertEqual(e_dn[0]['ivs'], [0] * 6)
+        self.assertLessEqual(max(n_dn[0]['ivs']), 16)
+        self.assertLessEqual(sum(n_dn[0]['evs']), 88)
+        self.assertGreater(sum(c_dn[0]['evs']), sum(n_dn[0]['evs']))
+
+        e_bi, n_bi, c_bi = tr3d[706]
+        self.assertEqual(e_bi[0]['ivs'], [0] * 6)
+        self.assertLessEqual(max(n_bi[0]['ivs']), 12)
+        self.assertLessEqual(sum(n_bi[0]['evs']), 40)
+        self.assertEqual(n_bi[0]['nature'], 0)
+        self.assertGreater(sum(c_bi[0]['evs']), sum(n_bi[0]['evs']))
+
+        # 3. Verify ARM9 @ 0x020308C4 hooks TrainerData_MakeParty to Hook_TrainerParty_Difficulty (not 0x02215BDD)
+        from tools.build_patch import blz_decompress
+        a9 = blz_decompress(bytes(rx_rom.arm9))
+        ptr = struct.unpack_from('<I', a9, 0x020308C4 - 0x02004000)[0]
+        self.assertNotEqual(ptr, 0x02215BDD, 'ARM9 0x020308C4 still points to legacy AL[4] hook!')
+        self.assertGreaterEqual(ptr, 0x02236480)
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux — Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
+  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
   "species": [
     {
       "species": "Beedrill",
@@ -1628,7 +1628,7 @@
       "ability1": "Aftermath",
       "ability2": "Transistor",
       "ability_hidden": "Soundproof",
-      "note": "Electric/Steel metallic Poké Ball (3-hack consensus; 11 resistances + Flash Cannon)",
+      "note": "Electric/Steel metallic Pok\u00e9 Ball (3-hack consensus; 11 resistances + Flash Cannon)",
       "type1": "Electric",
       "type2": "Steel"
     },
@@ -1812,7 +1812,7 @@
       "ability1": "Toxic Boost",
       "ability2": "Tough Claws",
       "ability_hidden": "Immunity",
-      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 — fits Split 6 cleanly)",
+      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 \u2014 fits Split 6 cleanly)",
       "reason": "CW2-scale Normal/Fighting Toxic Boost/Tough Claws mongoose (525 BST)"
     },
     {
@@ -7739,7 +7739,7 @@
       "reason": "CW2 pre-evo parity with Sandslash (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran⑮",
+      "species": "Nidoran\u246e",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -7765,7 +7765,7 @@
       "reason": "CW2 pre-evo parity with Nidoqueen (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran⑭",
+      "species": "Nidoran\u246d",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -11074,7 +11074,7 @@
       "reason": "CW2 pre-evo parity with Talonflame (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
       "ability_hidden": "Natural Cure",
@@ -12506,7 +12506,7 @@
       "note": "Form parity with Vivillon Redux (450 BST)"
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "form": 1,
       "hp": 50,
       "atk": 44,
@@ -12518,10 +12518,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "form": 2,
       "hp": 50,
       "atk": 44,
@@ -12533,10 +12533,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "form": 3,
       "hp": 50,
       "atk": 44,
@@ -12548,10 +12548,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flabébé",
+      "species": "Flab\u00e9b\u00e9",
       "form": 4,
       "hp": 50,
       "atk": 44,
@@ -12563,7 +12563,7 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
     },
     {
       "species": "Floette",
@@ -13302,6 +13302,111 @@
       "target": "Vibrava",
       "new_level": 30,
       "note": "35 -> 32 (usable as Vibrava before Elesa Lv 34 cap)"
+    }
+  ],
+  "mega_overrides": [
+    {
+      "species": "Gallade",
+      "form": 1,
+      "ability": "Sharpness",
+      "reason": "Mega Gallade keeps Redux Gallade's signature Sharpness blade ability instead of downgrading to Inner Focus"
+    },
+    {
+      "species": "Audino",
+      "form": 1,
+      "ability": "Regenerator",
+      "reason": "Mega Audino keeps Redux Audino's Regenerator instead of downgrading to doubles-only Healer"
+    },
+    {
+      "species": "Butterfree",
+      "form": 1,
+      "ability": "Compoundeyes",
+      "reason": "Mega Butterfree G keeps Butterfree's iconic Compoundeyes accuracy identity instead of downgrading to Effect Spore"
+    },
+    {
+      "species": "Mawile",
+      "form": 1,
+      "hp": 65,
+      "atk": 110,
+      "def": 145,
+      "spa": 55,
+      "spd": 120,
+      "spe": 60,
+      "reason": "Keeps HP=65 and BST=555 while capping Huge Power Attack at 110 (instead of 120) so Steel walls remain playable"
+    },
+    {
+      "species": "Pidgeot",
+      "form": 1,
+      "hp": 85,
+      "atk": 75,
+      "def": 90,
+      "spa": 155,
+      "spd": 93,
+      "spe": 132,
+      "reason": "Keeps HP=85 and BST=630 while capping No Guard SpA at 155 (instead of 173) and bolstering bulk"
+    },
+    {
+      "species": "Banette",
+      "form": 1,
+      "hp": 78,
+      "atk": 165,
+      "def": 95,
+      "spa": 95,
+      "spd": 104,
+      "spe": 98,
+      "reason": "Keeps HP=78 and BST=635 while capping Attack at canonical 165 (instead of 178) and bolstering bulk"
+    },
+    {
+      "species": "Absol",
+      "form": 2,
+      "hp": 70,
+      "atk": 154,
+      "def": 78,
+      "spa": 65,
+      "spd": 77,
+      "spe": 156,
+      "reason": "Keeps HP=70 and BST=600 while capping Mega Absol Z Speed at 156 (instead of 181) and reinforcing defenses"
+    },
+    {
+      "species": "Centskorch",
+      "form": 1,
+      "ability": "Tough Claws",
+      "reason": "Mega Centiskorch G keeps Redux Centiskorch's Tough Claws so signature Fire Lash, X-Scissor, Lunge, and Bug Bite scale instead of downgrading to Strong Jaw"
+    },
+    {
+      "species": "Skarmory",
+      "form": 1,
+      "ability": "Rock Head",
+      "reason": "Upgrades Mega Skarmory from Doubles-only Stalwart to Rock Head for recoil-free 145 Atk STAB Brave Bird across Singles and Doubles"
+    },
+    {
+      "species": "Steelix",
+      "form": 1,
+      "ability": "Sheer Force",
+      "reason": "Mega Steelix keeps Redux Steelix's Sheer Force so Iron Head, Crunch, Rock Slide, and elemental Fangs stay boosted outside Sandstorm"
+    },
+    {
+      "species": "Sceptile",
+      "form": 1,
+      "ability": "Competitive",
+      "reason": "Upgrades Grass/Dragon Mega Sceptile from rarely-triggered Lightningrod to Competitive to punish Intimidate and stat drops"
+    },
+    {
+      "species": "Mewtwo",
+      "form": 1,
+      "ability": "Scrappy",
+      "reason": "Upgrades Mega Mewtwo X from flinch-only Steadfast to Scrappy so 190 Atk Fighting STAB hits Ghost types and blocks Intimidate"
+    },
+    {
+      "species": "Inteleon",
+      "form": 1,
+      "hp": 70,
+      "atk": 75,
+      "def": 85,
+      "spa": 165,
+      "spd": 100,
+      "spe": 145,
+      "reason": "Aligns Mega Inteleon G from +80 (620) to standard +100 starter Mega parity (640 BST) while keeping Deadeye"
     }
   ]
 }

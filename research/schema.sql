@@ -241,7 +241,23 @@ CREATE TABLE IF NOT EXISTS tm_availability (
     UNIQUE(hack_id, machine_type, code, move_name, location)
 );
 
+-- Multi-game official Pokedex flavor entries (extracted from Gen 1-5 ROMs + Gen 6-9 PokeAPI + BB2 forms)
+CREATE TABLE IF NOT EXISTS pokedex_entries (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    dex_number      INTEGER NOT NULL,
+    species_name    TEXT NOT NULL,
+    form_name       TEXT DEFAULT '',
+    game_slug       TEXT NOT NULL,              -- e.g. 'red', 'gold', 'emerald', 'platinum', 'black_2', 'moon', 'legends_arceus', 'violet'
+    game_name       TEXT NOT NULL,              -- e.g. 'Red', 'Gold', 'Emerald', 'Platinum', 'Black 2', 'Moon', 'Legends: Arceus', 'Violet'
+    gen             INTEGER NOT NULL,           -- 1..9
+    entry_text      TEXT NOT NULL,
+    source          TEXT NOT NULL,              -- 'rom_gb', 'rom_gbc', 'rom_gba', 'rom_nds', 'pokeapi_csv', 'bb2_rom'
+    UNIQUE(dex_number, form_name, game_slug)
+);
+
 -- Indexes for fast cross-hack mass analysis
+CREATE INDEX IF NOT EXISTS idx_pokedex_entries_dex  ON pokedex_entries(dex_number, form_name);
+CREATE INDEX IF NOT EXISTS idx_pokedex_entries_game ON pokedex_entries(game_slug);
 CREATE INDEX IF NOT EXISTS idx_species_changes_name ON species_changes(species_name);
 CREATE INDEX IF NOT EXISTS idx_move_changes_name    ON move_changes(move_name);
 CREATE INDEX IF NOT EXISTS idx_ability_changes_name ON ability_changes(ability_name);
