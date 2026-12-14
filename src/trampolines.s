@@ -128,13 +128,22 @@ Hook_Challenge_NoBattleItems:
     bl   c_hook_challenge_no_battle_items
     pop  {pc}
 
-.global Hook_OV140_ProcInit
+.global Hook_Collection_GetOptionFlags
 .thumb_func
 .align 2
-Hook_OV140_ProcInit:
-    @ Caller (OV 140 @ 0x0219D4B2): r0=arg0
+Hook_Collection_GetOptionFlags:
+    @ Replaces Collection AL[6] @ 0x02232088: defaults Battle Info ON & hard-locks DexNav Shiny -> ORAS (bit 9)
     push {lr}
-    bl   c_hook_ov140_proc_init
+    bl   c_hook_collection_get_option_flags
+    pop  {pc}
+
+.global Hook_OV140_AllocWork
+.thumb_func
+.align 2
+Hook_OV140_AllocWork:
+    @ Caller (OV 140 @ 0x0219D4CA): r0=proc, r1=origSize(0x3E8), r2=heapId(0x1C)
+    push {lr}
+    bl   c_hook_ov140_alloc_work
     pop  {pc}
 
 .global Hook_OV140_AfterLoad
@@ -162,6 +171,137 @@ Hook_OV140_SaveOptions:
     push {lr}
     bl   c_hook_ov140_save_options
     pop  {pc}
+
+.global Hook_OV140_GetExtString
+.thumb_func
+.align 2
+Hook_OV140_GetExtString:
+    @ Callers (OV 140 @ 0x0219D2E6 & 0x0219D7AC): r0=extStringIdx
+    push {lr}
+    bl   c_hook_ov140_get_ext_string
+    pop  {pc}
+
+.global Hook_OV140_CreateWin
+.thumb_func
+.align 2
+Hook_OV140_CreateWin:
+    @ Caller (OV 140 @ 0x0219D7E2): r0..r3 & [sp+0..8]=GFL_BMPWIN_Create args, [sp+0x14]=winIdx, r5=dstPtr
+    push {r0, r1}
+    ldr  r0, [sp, #0x1c]
+    cmp  r0, #0
+    bne  1f
+    ldr  r1, =s_ov140_tbl
+    ldr  r1, [r1]
+    movs r5, r1
+1:
+    ldr  r1, =s_ov140_color_btn_idx
+    ldr  r1, [r1]
+    cmp  r0, r1
+    bne  2f
+    movs r3, #12
+2:
+    ldr  r0, =0x020480C1
+    mov  ip, r0
+    pop  {r0, r1}
+    bx   ip
+
+.global Hook_OV140_Step
+.thumb_func
+.align 2
+Hook_OV140_Step:
+    @ Caller (OV 140 @ 0x0219E6E4): r0=scroll, r1=dir
+    push {lr}
+    bl   c_hook_ov140_step
+    pop  {pc}
+
+.global Hook_OV140_AfterCreateSprites
+.thumb_func
+.align 2
+Hook_OV140_AfterCreateSprites:
+    @ Caller (OV 140 @ 0x0219DA06): r0=cursorSpr, r1=6, r2=1, r7=work, r5=heap
+    push {r4, lr}
+    sub  sp, #8
+    str  r5, [sp, #0]
+    movs r3, r7
+    bl   c_hook_ov140_after_create_sprites
+    add  sp, #8
+    pop  {r4, pc}
+
+.global Hook_OV140_Scroll
+.thumb_func
+.align 2
+Hook_OV140_Scroll:
+    @ Callers (OV 140 @ 0x0219DD04, 0x0219E4B0, 0x0219E764): r0=subWork, r1=delta, r2=minY, r3=maxY
+    push {lr}
+    bl   c_hook_ov140_scroll
+    pop  {pc}
+
+.global Hook_OV140_SetBtnSpriteAnm
+.thumb_func
+.align 2
+Hook_OV140_SetBtnSpriteAnm:
+    @ Caller (OV 140 @ 0x0219D0D6): r0=spr, r1=anm, r4=subWork, r5=nextIdx(1..36), [sp+8]=highlightActive
+    push {r6, lr}
+    ldr  r6, [sp, #16]
+    sub  sp, #8
+    str  r6, [sp, #0]
+    movs r2, r4
+    movs r3, r5
+    bl   c_hook_ov140_set_btn_sprite_anm
+    add  sp, #8
+    pop  {r6, pc}
+
+.global Hook_OV140_TickSprites
+.thumb_func
+.align 2
+Hook_OV140_TickSprites:
+    @ Caller (OV 140 @ 0x0219EAF0): r6=work+0x1C4 (frameCounterPtr)
+    push {lr}
+    movs r0, r6
+    bl   c_hook_ov140_tick_sprites
+    pop  {pc}
+
+.global Hook_OV140_FreeSprites
+.thumb_func
+.align 2
+Hook_OV140_FreeSprites:
+    @ Caller (OV 140 @ 0x0219E03E): r0=clactUnit
+    push {lr}
+    bl   c_hook_ov140_free_sprites
+    pop  {pc}
+
+.global Hook_OV140_FreeWins
+.thumb_func
+.align 2
+Hook_OV140_FreeWins:
+    @ Caller (OV 140 @ 0x0219E06A): r0=arg0
+    push {lr}
+    bl   c_hook_ov140_free_wins
+    pop  {pc}
+
+.global Hook_OW_FieldTick_Gate
+.thumb_func
+.align 2
+Hook_OW_FieldTick_Gate:
+    @ Caller (OV 36 @ 0x021815E6): r0, r1, r2
+    push {lr}
+    bl   c_hook_ow_field_tick
+    pop  {pc}
+
+.global Hook_OW_WildEncounter_Gate
+.thumb_func
+.align 2
+Hook_OW_WildEncounter_Gate:
+    @ Caller (OV 36 @ 0x021A18CA): r0..r3, [sp+0]=arg4, [sp+4]=arg5
+    push {r4, r5, lr}
+    ldr  r4, [sp, #12]
+    ldr  r5, [sp, #16]
+    sub  sp, #12
+    str  r4, [sp, #0]
+    str  r5, [sp, #4]
+    bl   c_hook_ow_wild_encounter
+    add  sp, #12
+    pop  {r4, r5, pc}
 
 @ ============================================================================
 @ Feature 4: Portable PC on SELECT Button (OV 36 @ 0x02181840)
@@ -302,4 +442,417 @@ Hook_ActorSave_Save:
 Hook_ActorSave_Load:
     push {lr}
     bl   c_hook_actor_save_load
+    pop  {pc}
+
+@ ============================================================================
+@ Feature 7: 3-Difficulty Trainer Nature / IV / EV / Shiny Override (TR3D)
+@ ============================================================================
+
+.global Hook_TrainerParty_Difficulty
+.thumb_func
+.align 2
+Hook_TrainerParty_Difficulty:
+    @ Replaces AL[4] entry pointer at ARM9 0x020308C4 (r0=trainerId, r1=pokeParty, r2=heapId)
+    push {lr}
+    bl   c_hook_trainer_party_difficulty
+    pop  {pc}
+
+@ ============================================================================
+@ Feature 8: Backported Stability Fixes (Battle Party Wrap, NewGame/Erase RAM,
+@            OV 36 G3DActorSetAnimFrame NULL guard & FindScriptActor SELF)
+@ ============================================================================
+
+.global Hook_OV287_LoadWrapAbilityDesc
+.thumb_func
+.align 2
+Hook_OV287_LoadWrapAbilityDesc:
+    @ Caller (OV 287 @ 0x021F6308): r0=msgData, r1=abilityId, r5=BattlePartyListWork*
+    push {lr}
+    movs r2, r5
+    bl   c_hook_ov287_load_wrap_ability_desc
+    pop  {pc}
+
+.global Hook_OV287_LoadWrapMoveDesc
+.thumb_func
+.align 2
+Hook_OV287_LoadWrapMoveDesc:
+    @ Caller (OV 287 @ 0x021F6688): r0=msgData, r1=moveDescId, r5=BattlePartyListWork*, r6=windowIdx
+    push {lr}
+    movs r2, r5
+    movs r3, r6
+    bl   c_hook_ov287_load_wrap_move_desc
+    pop  {pc}
+
+.global Hook_SaveControl_InitNewGame
+.thumb_func
+.align 2
+Hook_SaveControl_InitNewGame:
+    @ Replaces ARM9 @ 0x020074A8 tail pointer (r0=save->sv)
+    push {lr}
+    bl   c_hook_save_init_new_game
+    pop  {pc}
+
+.global Hook_SaveControl_Erase
+.thumb_func
+.align 2
+Hook_SaveControl_Erase:
+    @ Replaces ARM9 @ 0x020074B0 tail pointer (r0=SaveControl* save)
+    push {lr}
+    bl   c_hook_save_erase
+    pop  {pc}
+
+.global Hook_G3DActorSetAnimFrame_Zero
+.thumb_func
+.align 2
+Hook_G3DActorSetAnimFrame_Zero:
+    @ Caller (OV 36 @ 0x02183AE8): r0=actor, r1=idx, r2=framePtr (was NULL)
+    push {lr}
+    bl   c_hook_g3d_set_anim_frame_zero
+    pop  {pc}
+
+.global Hook_FindScriptActor_Self
+.thumb_func
+.align 2
+Hook_FindScriptActor_Self:
+    @ Caller (OV 36 @ 0x021A98E0): r0=FieldScriptEnv* env
+    push {lr}
+    bl   c_hook_find_script_actor_self
+    pop  {pc}
+
+@ ============================================================================
+@ Feature 9-12: Quick Save, Quick Menu, UI Theme (B2/W2) & 8-Color Accent Theme
+@ ============================================================================
+
+.global Hook_EventSave_Update
+.thumb_func
+.align 2
+Hook_EventSave_Update:
+    @ Caller (OV 12 @ 0x0215C54E): r0=work, r1=state
+    push {lr}
+    bl   c_hook_event_save_update
+    pop  {pc}
+
+.global Hook_QuickMenu_LoadZoneSetSubscreen
+.thumb_func
+.align 2
+Hook_QuickMenu_LoadZoneSetSubscreen:
+    @ Caller (OV 35 @ 0x0217E85E): r0=gameData, r1=subscreenId(0)
+    push {lr}
+    bl   c_hook_qm_load_zone_set_subscreen
+    pop  {pc}
+
+.global Hook_QuickMenu_OnX_Grid
+.thumb_func
+.align 2
+Hook_QuickMenu_OnX_Grid:
+    @ Caller (OV 36 @ 0x021817F0): r0=gsys, r1=field, r2=heapId, [sp+8]=menuOpenedOut
+    ldr  r3, [sp, #8]
+    push {lr}
+    bl   c_hook_qm_on_x
+    pop  {pc}
+
+.global Hook_QuickMenu_OnX_NoGrid
+.thumb_func
+.align 2
+Hook_QuickMenu_OnX_NoGrid:
+    @ Caller (OV 36 @ 0x02181C52): r0=gsys, r1=field, r2=heapId
+    movs r3, #0
+    push {lr}
+    bl   c_hook_qm_on_x
+    pop  {pc}
+
+.global Hook_QuickMenu_CheckSubscreen
+.thumb_func
+.align 2
+Hook_QuickMenu_CheckSubscreen:
+    @ Callers (OV 36 @ 0x0218180C, 0x02181C78): r0=subscreen, r1=enabled, r5=gsys, r4=field
+    push {lr}
+    movs r2, r5
+    movs r3, r4
+    bl   c_hook_qm_check_subscreen
+    pop  {pc}
+
+.global Hook_QuickMenu_MenuCreated
+.thumb_func
+.align 2
+Hook_QuickMenu_MenuCreated:
+    @ Caller (OV 36 @ 0x0219FB3C): r0=0, r1=tmpHeapId, r4=menu
+    push {lr}
+    movs r2, r4
+    bl   c_hook_qm_menu_created
+    pop  {pc}
+
+.global Hook_QuickMenu_MenuFree
+.thumb_func
+.align 2
+Hook_QuickMenu_MenuFree:
+    @ Caller (OV 36 @ 0x0219882A): r0=menu
+    push {lr}
+    bl   c_hook_qm_menu_free
+    pop  {pc}
+
+.global Hook_QuickMenu_MenuUpdate
+.thumb_func
+.align 2
+Hook_QuickMenu_MenuUpdate:
+    @ Caller (OV 36 @ 0x0219883C): r0=menu, r1=active
+    push {lr}
+    bl   c_hook_qm_menu_update
+    pop  {pc}
+
+.global Hook_QuickMenu_LoadBackdrop
+.thumb_func
+.align 2
+Hook_QuickMenu_LoadBackdrop:
+    @ Callers (OV 36 @ 0x0219FC9C, 0x0219FD0C): r0=subscreen, r1=tmpHeapId, r4=menu
+    push {lr}
+    movs r2, r4
+    bl   c_hook_qm_load_backdrop
+    pop  {pc}
+
+.global Hook_QuickMenu_UpdateKeys
+.thumb_func
+.align 2
+Hook_QuickMenu_UpdateKeys:
+    @ Caller (OV 36 @ 0x0219FD14): r0=menu
+    push {lr}
+    bl   c_hook_qm_update_keys
+    pop  {pc}
+
+.global Hook_QuickMenu_UpdateTouch
+.thumb_func
+.align 2
+Hook_QuickMenu_UpdateTouch:
+    @ Caller (OV 36 @ 0x0219FD1A): r0=menu
+    push {lr}
+    bl   c_hook_qm_update_touch
+    pop  {pc}
+
+.global Hook_EventFieldMenu_Callback
+.thumb_func
+.align 2
+Hook_EventFieldMenu_Callback:
+    @ Replaces OV 12 @ 0x0215A838 callback ptr (r0=event, r1=state, r2=work)
+    push {lr}
+    bl   c_hook_qm_event_callback
+    pop  {pc}
+
+.global Hook_Arc_TrackCreate
+.thumb_func
+.align 2
+Hook_Arc_TrackCreate:
+    @ Caller (ARM9 @ 0x0204AA48): r0=arc, r1=arcId
+    push {lr}
+    bl   c_hook_arc_track_create
+    pop  {pc}
+
+.global Hook_Arc_TrackFree
+.thumb_func
+.align 2
+Hook_Arc_TrackFree:
+    @ Caller (ARM9 @ 0x0204AB16): r0=arc
+    push {lr}
+    bl   c_hook_arc_track_free
+    pop  {pc}
+
+.global Hook_NCLR_ReadById
+.thumb_func
+.align 2
+Hook_NCLR_ReadById:
+    @ Caller (ARM9 @ 0x0204B10A): r0=arcId, r1=fileId, r2=comp, r3=heapId
+    push {lr}
+    bl   c_hook_nclr_read_by_id
+    pop  {pc}
+
+.global Hook_NCLR_ReadByArc
+.thumb_func
+.align 2
+Hook_NCLR_ReadByArc:
+    @ Caller (ARM9 @ 0x0204B13E): r0=arc, r1=fileId, r2=comp, r3=heapId
+    push {lr}
+    bl   c_hook_nclr_read_by_arc
+    pop  {pc}
+
+.global Hook_NCLR_RecolorAndFlush
+.thumb_func
+.align 2
+Hook_NCLR_RecolorAndFlush:
+    @ Caller (ARM9 @ 0x0204B1BA): r0=pRawData, r1=size
+    push {lr}
+    bl   c_hook_nclr_recolor_and_flush
+    pop  {pc}
+
+.global Hook_ReadNCLR_ById
+.thumb_func
+.align 2
+Hook_ReadNCLR_ById:
+    @ Caller (ARM9 @ 0x0204B35C): r0=arcId, r1=fileId, r2=comp, r3=heapId
+    push {lr}
+    bl   c_hook_g2dio_read_nclr_by_id
+    pop  {pc}
+
+.global Hook_ReadNCLR_Arc
+.thumb_func
+.align 2
+Hook_ReadNCLR_Arc:
+    @ Entry hook (ARM9 @ 0x0204B37C): r0=arc, r1=fileId, r2=outPltt, r3=heapId
+    push {lr}
+    bl   c_hook_g2dio_read_nclr_arc
+    pop  {pc}
+
+.global Hook_Clact_LoadPlttData
+.thumb_func
+.align 2
+Hook_Clact_LoadPlttData:
+    @ Caller (ARM9 @ 0x0204BC0C): r0=arc, r1=fileId, r2=heapId, r3=arg3
+    push {lr}
+    bl   c_hook_clact_load_pltt_data
+    pop  {pc}
+
+.global Hook_Clact_SetupPlttRange
+.thumb_func
+.align 2
+Hook_Clact_SetupPlttRange:
+    @ Caller (ARM9 @ 0x0204BC2C): r0=mgr, r1=idx, r2=rawFile, r3=vramType, [sp+0..8]=offset,start,count
+    push {r4, r5, r6, lr}
+    ldr  r4, [sp, #16]
+    ldr  r5, [sp, #20]
+    ldr  r6, [sp, #24]
+    sub  sp, #16
+    str  r4, [sp, #0]
+    str  r5, [sp, #4]
+    str  r6, [sp, #8]
+    bl   c_hook_clact_setup_pltt_range
+    add  sp, #16
+    pop  {r4, r5, r6, pc}
+
+.global Hook_UiTheme_IsWhite2
+.thumb_func
+.align 2
+Hook_UiTheme_IsWhite2:
+    push {lr}
+    bl   c_hook_ui_theme_is_white2
+    pop  {pc}
+
+.global Hook_UiTheme_GetGameVersion
+.thumb_func
+.align 2
+Hook_UiTheme_GetGameVersion:
+    push {lr}
+    bl   c_hook_ui_theme_get_game_version
+    pop  {pc}
+
+.global Hook_Accent_IsPink
+.thumb_func
+.align 2
+Hook_Accent_IsPink:
+    push {lr}
+    bl   c_hook_accent_is_pink
+    pop  {pc}
+
+.global Hook_CGear_InitBaseGender
+.thumb_func
+.align 2
+Hook_CGear_InitBaseGender:
+    push {lr}
+    bl   c_hook_cgear_init_base_gender
+    pop  {pc}
+
+.global Hook_StartMenu_LoadBG_Tail
+.thumb_func
+.align 2
+Hook_StartMenu_LoadBG_Tail:
+    @ Caller (OV 162 @ 0x0219E6F8): r0..r3, [sp+0]=size, [sp+4]=heapId
+    push {r4, r5, lr}
+    ldr  r4, [sp, #12]
+    ldr  r5, [sp, #16]
+    sub  sp, #12
+    str  r4, [sp, #0]
+    str  r5, [sp, #4]
+    bl   c_hook_start_menu_load_bg_tail
+    add  sp, #12
+    pop  {r4, r5, pc}
+
+.global Hook_StartMenu_PrintPlayerName
+.thumb_func
+.align 2
+Hook_StartMenu_PrintPlayerName:
+    @ Caller (OV 162 @ 0x0219E934): r0..r3, [sp+0]=str, [sp+4]=font, [sp+8]=origColor
+    push {r4, r5, r6, lr}
+    ldr  r4, [sp, #16]
+    ldr  r5, [sp, #20]
+    ldr  r6, [sp, #24]
+    sub  sp, #16
+    str  r4, [sp, #0]
+    str  r5, [sp, #4]
+    str  r6, [sp, #8]
+    bl   c_hook_start_menu_print_player_name
+    add  sp, #16
+    pop  {r4, r5, r6, pc}
+
+.global Hook_MedalBox_GetRankPalette
+.thumb_func
+.align 2
+Hook_MedalBox_GetRankPalette:
+    push {lr}
+    bl   c_hook_medal_box_get_rank_palette
+    pop  {pc}
+
+.global Hook_IntroG3d_NewScene
+.thumb_func
+.align 2
+Hook_IntroG3d_NewScene:
+    push {lr}
+    bl   c_hook_intro_g3d_new_scene
+    pop  {pc}
+
+.global Hook_TC_InitRank
+.thumb_func
+.align 2
+Hook_TC_InitRank:
+    push {lr}
+    bl   c_hook_tc_init_rank
+    pop  {pc}
+
+.global Hook_TC_LoadCardPalette
+.thumb_func
+.align 2
+Hook_TC_LoadCardPalette:
+    push {lr}
+    bl   c_hook_tc_load_card_palette
+    pop  {pc}
+
+.global Hook_TC_GetFrontChar_r5
+.thumb_func
+.align 2
+Hook_TC_GetFrontChar_r5:
+    push {lr}
+    movs r1, r5
+    bl   c_hook_tc_get_front_char
+    pop  {pc}
+
+.global Hook_TC_GetFrontScreen_r5
+.thumb_func
+.align 2
+Hook_TC_GetFrontScreen_r5:
+    push {lr}
+    movs r1, r5
+    bl   c_hook_tc_get_front_screen
+    pop  {pc}
+
+.global Hook_TC_GetFrontScreen_r4
+.thumb_func
+.align 2
+Hook_TC_GetFrontScreen_r4:
+    push {lr}
+    movs r1, r4
+    bl   c_hook_tc_get_front_screen
+    pop  {pc}
+
+.global Hook_TC_LoadBackScreen
+.thumb_func
+.align 2
+Hook_TC_LoadBackScreen:
+    push {lr}
+    bl   c_hook_tc_load_back_screen
     pop  {pc}

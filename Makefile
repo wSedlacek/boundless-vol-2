@@ -49,7 +49,7 @@ help:
 	@echo "  make nuzlocke-xdelta  Build & round-trip verify Layer 2b optional Nuzlocke .xdelta (on top of Layer 1 Base)"
 	@echo "  make validate-redux   Run 12-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2a Optional Redux ROM (build/bb2_enhanced_redux.nds)"
-	@echo "  make verify-redux     Verify all 16 Redux NARCs (incl. byte-exact a/0/2/4 prices, TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
+	@echo "  make verify-redux     Verify all 18 Redux NARCs (incl. byte-exact a/0/2/4 prices, a/0/6/5[845] 128 Megas, a/1/6/3 35 trades, TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
@@ -96,12 +96,16 @@ build/battle_info.o: src/battle_info.c
 	@mkdir -p build
 	$(ARM_CC) $(CFLAGS) -c src/battle_info.c -o $@
 
+build/qol_themes.o: src/qol_themes.c
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/qol_themes.c -o $@
+
 build/trampolines.o: src/trampolines.s
 	@mkdir -p build
 	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/trampolines.s -o $@
 
-build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o src/linker.ld
-	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o -o $@
+build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o src/linker.ld
+	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o -o $@
 
 build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@

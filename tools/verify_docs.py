@@ -85,11 +85,15 @@ def verify_docs() -> list[str]:
 
     expected_tokens = {
         'Makefile': [
-            'Verify all 16 Redux NARCs',
+            'Verify all 18 Redux NARCs',
         ],
         'README.md': [
-            '16 NARCs',
+            '18 NARCs',
             'a/0/2/4',
+            'a/0/6/5',
+            'a/1/6/3',
+            'Law 8q',
+            'Law 8r',
             'noItemFlag',
             'Law 8o',
             'Law 8p',
@@ -113,9 +117,11 @@ def verify_docs() -> list[str]:
             f'`{n_dlg}` Law 2 Gym Guide & League briefings',
         ],
         'docs/FEATURE_CATALOG.md': [
-            '16 NARCs:',
+            '18 NARCs:',
             'a/0/2/4',
             'a/0/2/5',
+            'a/0/6/5',
+            'a/1/6/3',
             'a/2/7/3',
             'Hook_Challenge_NoBattleItems',
             '881` active seasonal pools',
@@ -157,10 +163,12 @@ def verify_docs() -> list[str]:
             '133/133` Unova Town-Map tables',
             f'`{n_tm125_cheap}` Split 0–8 Mart TMs',
             'Native No Bag Items in Trainer Battles',
+            'Three-Tier Difficulty IV, EV & Nature Architecture',
+            'TR3D',
             '532',
         ],
         'docs/redux/README.md': [
-            '16` Redux NARCs incl. `a/0/2/4`',
+            '17` Redux NARCs incl. `a/0/2/4` & `a/0/6/5`',
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',

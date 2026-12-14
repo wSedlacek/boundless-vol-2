@@ -530,7 +530,8 @@
             "Pain Split"
           ],
           "item": "Leftovers",
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "shiny": true
         },
         {
           "species": "Milotic",
@@ -1088,7 +1089,8 @@
             "Pain Split"
           ],
           "item": "Leftovers",
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "shiny": true
         },
         {
           "species": "Roserade",
@@ -1633,6 +1635,7 @@
         },
         {
           "species": "Pikachu",
+          "form": 13,
           "level": 94,
           "moves": [
             "Volt Tackle",
@@ -1641,7 +1644,7 @@
             "Grass Knot"
           ],
           "item": "Light Ball",
-          "ability": "Lightningrod"
+          "ability": "Underdog"
         },
         {
           "species": "Charizard",
@@ -1653,10 +1656,11 @@
             "Roost"
           ],
           "item": "Charizardite Y",
-          "ability": "Solar Power"
+          "ability": "Solar Power",
+          "shiny": true
         }
       ],
-      "note": "Mt. Silver Apex Red (Lv 100 cap!): Drought Mega Charizard Y + Chlorophyll Venusaur + Light Ball Pikachu climax"
+      "note": "Mt. Silver Apex Red (Lv 100 cap!): Drought Mega Charizard Y + Chlorophyll Venusaur + Light Ball Underdog Partner Cap Pikachu climax"
     },
     {
       "id": 1254,
@@ -1735,7 +1739,8 @@
             "Wild Charge"
           ],
           "item": "Emboarite",
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "shiny": true
         }
       ],
       "note": "Fixes illegal Lv 101-103 Hilda -> Lv 98-100 Apex with Mega Emboar Ace"
@@ -1760,7 +1765,8 @@
             "U-turn"
           ],
           "item": "Choice Scarf",
-          "ability": "Download"
+          "ability": "Download",
+          "shiny": true
         },
         {
           "species": "Thundurus",

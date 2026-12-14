@@ -1,0 +1,283 @@
+{
+  "description": "Curated Redux rebalancing of all 35 in-game trades (a/1/6/3: 11 Unova & Johto overworld NPC trades + 24 Curtis/Yancy Xtransceiver trades) and 6 scripted gift Pokemon (a/0/5/6). Preserves every wanted/offered species for 100% NPC dialogue parity while upgrading levels, natures, abilities, IVs, and milestone-synergy held items so every trade feels genuinely rewarding and helps solve upcoming milestones.",
+  "iv_order": ["hp", "atk", "def", "spe", "spa", "spd"],
+  "trades": [
+    {
+      "index": 0, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Mankey", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Jolly", "ivs": [31, 31, 28, 31, 15, 28],
+      "held_item": "Black Belt", "note": "Defiant Mankey (evolves to Primeape/Annihilape) with 31 HP/Atk/Spe and Black Belt."
+    },
+    {
+      "index": 1, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Wobbuffet", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Bold", "ivs": [31, 15, 31, 20, 15, 31],
+      "held_item": "Sitrus Berry", "note": "Shadow Tag trapping Wobbuffet with 31 HP/Def/SpD and Sitrus Berry."
+    },
+    {
+      "index": 2, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Ralts", "form": 0,
+      "level": 50, "ability_slot": 2, "nature": "Timid", "ivs": [28, 15, 28, 31, 31, 31],
+      "held_item": "Dawn Stone", "note": "Psychic Surge HA Ralts holding a Dawn Stone for instant Gardevoir or Gallade flexibility."
+    },
+    {
+      "index": 3, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Cranidos", "form": 0,
+      "level": 50, "ability_slot": 2, "nature": "Jolly", "ivs": [28, 31, 24, 31, 15, 24],
+      "held_item": "Life Orb", "note": "Sheer Force HA Cranidos + zero-recoil Life Orb Rampardos breaker."
+    },
+    {
+      "index": 4, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Rhyhorn", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Adamant", "ivs": [31, 31, 31, 20, 15, 28],
+      "held_item": "Protector", "note": "Solid Rock Rhyhorn holding a Protector for immediate Rhyperior evolution."
+    },
+    {
+      "index": 5, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Shellos", "form": 1,
+      "level": 50, "ability_slot": 0, "nature": "Bold", "ivs": [31, 15, 31, 20, 31, 31],
+      "held_item": "Leftovers", "note": "Storm Drain East-Sea Shellos with 4x31 bulk/SpA IVs and Leftovers."
+    },
+    {
+      "index": 6, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Sableye", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Careful", "ivs": [31, 28, 31, 20, 15, 31],
+      "held_item": "Leftovers", "note": "Prankster Sableye (replaces useless Keen Eye HA) with 31 HP/Def/SpD and Leftovers."
+    },
+    {
+      "index": 7, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Spiritomb", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Bold", "ivs": [31, 24, 31, 15, 31, 31],
+      "held_item": "Leftovers", "note": "Intimidate Spiritomb with 4x31 defensive/SpA IVs and Leftovers."
+    },
+    {
+      "index": 8, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Snorlax", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Careful", "ivs": [31, 31, 31, 15, 15, 31],
+      "held_item": "Leftovers", "note": "Thick Fat Snorlax with 31 HP/Atk/Def/SpD and Leftovers."
+    },
+    {
+      "index": 9, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Phanpy", "form": 0,
+      "level": 50, "ability_slot": 1, "nature": "Adamant", "ivs": [31, 31, 31, 24, 15, 28],
+      "held_item": "Rocky Helmet", "note": "Technician Phanpy (evolves to Donphan) with 31 HP/Atk/Def and Rocky Helmet."
+    },
+    {
+      "index": 10, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Spinda", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Timid", "ivs": [28, 28, 28, 31, 31, 28],
+      "held_item": "Focus Sash", "note": "Contrary Spinda (Superpower/V-create/Psycho Boost snowballer!) with Focus Sash."
+    },
+    {
+      "index": 11, "category": "xtransceiver", "location": "Xtransceiver (Yancy)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Togepi", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Timid", "ivs": [31, 15, 28, 31, 31, 31],
+      "held_item": "Shiny Stone", "note": "Serene Grace Togepi holding a Shiny Stone for instant Togekiss evolution."
+    },
+    {
+      "index": 12, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Meowth", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Jolly", "ivs": [28, 31, 24, 31, 28, 24],
+      "held_item": "Silk Scarf", "note": "Technician Meowth (Fake Out / Bite / Tail Slap) with 31 Atk/Spe and Silk Scarf."
+    },
+    {
+      "index": 13, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Wobbuffet", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Calm", "ivs": [31, 15, 31, 20, 15, 31],
+      "held_item": "Sitrus Berry", "note": "Shadow Tag trapping Wobbuffet with 31 HP/Def/SpD and Sitrus Berry."
+    },
+    {
+      "index": 14, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Ralts", "form": 0,
+      "level": 50, "ability_slot": 1, "nature": "Timid", "ivs": [28, 15, 28, 31, 31, 31],
+      "held_item": "Dawn Stone", "note": "Pixilate Ralts holding a Dawn Stone with 31 Spe/SpA/SpD."
+    },
+    {
+      "index": 15, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Shieldon", "form": 0,
+      "level": 50, "ability_slot": 1, "nature": "Impish", "ivs": [31, 28, 31, 15, 15, 31],
+      "held_item": "Leftovers", "note": "Sturdy Shieldon with 31 HP/Def/SpD and Leftovers."
+    },
+    {
+      "index": 16, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Rhyhorn", "form": 0,
+      "level": 50, "ability_slot": 1, "nature": "Adamant", "ivs": [31, 31, 31, 20, 15, 28],
+      "held_item": "Protector", "note": "Reckless Rhyhorn holding a Protector for instant Rhyperior evolution."
+    },
+    {
+      "index": 17, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Shellos", "form": 0,
+      "level": 50, "ability_slot": 1, "nature": "Calm", "ivs": [31, 15, 31, 20, 31, 31],
+      "held_item": "Leftovers", "note": "Regenerator West-Sea Shellos with 4x31 bulk/SpA IVs and Leftovers."
+    },
+    {
+      "index": 18, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Mawile", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Adamant", "ivs": [31, 31, 31, 24, 15, 28],
+      "held_item": "Life Orb", "note": "Intimidate Mawile (pre-Mega pivot!) with 31 HP/Atk/Def and Life Orb."
+    },
+    {
+      "index": 19, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Spiritomb", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Calm", "ivs": [31, 24, 31, 15, 31, 31],
+      "held_item": "Leftovers", "note": "Intimidate Spiritomb with 4x31 defensive/SpA IVs and Leftovers."
+    },
+    {
+      "index": 20, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Snorlax", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Adamant", "ivs": [31, 31, 31, 15, 15, 31],
+      "held_item": "Assault Vest", "note": "Thick Fat Snorlax with 31 HP/Atk/Def/SpD and Assault Vest."
+    },
+    {
+      "index": 21, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Teddiursa", "form": 0,
+      "level": 50, "ability_slot": 1, "nature": "Adamant", "ivs": [31, 31, 28, 31, 15, 28],
+      "held_item": "Flame Orb", "note": "Quick Feet Teddiursa + Flame Orb (evolves into Ursaring/Ursaluna Guts juggernaut!)."
+    },
+    {
+      "index": 22, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Spinda", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Jolly", "ivs": [28, 31, 28, 31, 28, 28],
+      "held_item": "Focus Sash", "note": "Contrary Spinda with 31 Atk/Spe and Focus Sash."
+    },
+    {
+      "index": 23, "category": "xtransceiver", "location": "Xtransceiver (Curtis)", "split": 9,
+      "milestone": "Unova Postgame / Johto", "wanted_species": "Any", "species": "Togepi", "form": 0,
+      "level": 50, "ability_slot": 0, "nature": "Modest", "ivs": [31, 15, 28, 31, 31, 31],
+      "held_item": "Shiny Stone", "note": "Serene Grace Togepi holding a Shiny Stone for instant Togekiss evolution."
+    },
+    {
+      "index": 24, "category": "overworld", "location": "Route 4 (East House)", "split": 3,
+      "milestone": "Elesa (Cap 30) & Clay (Cap 35)", "wanted_species": "Cottonee", "species": "Petilil", "form": 0,
+      "level": 24, "ability_slot": 1, "nature": "Timid", "ivs": [28, 15, 28, 31, 31, 28],
+      "held_item": "Sun Stone",
+      "note": "Holds a scarce mid-game Sun Stone to evolve immediately into Grass/Fairy Triage Lilligant (resists Elesa's Electric core and shreds Clay's Ground squad!)."
+    },
+    {
+      "index": 25, "category": "overworld", "location": "Route 4 (West House · W2 Variant)", "split": 3,
+      "milestone": "Elesa (Cap 30) & Clay (Cap 35)", "wanted_species": "Petilil", "species": "Cottonee", "form": 0,
+      "level": 24, "ability_slot": 0, "nature": "Timid", "ivs": [28, 15, 28, 31, 31, 28],
+      "held_item": "Sun Stone",
+      "note": "Holds a scarce Sun Stone to evolve immediately into Prankster Grass/Fairy Whimsicott for priority Tailwind, Encore, and Leech Seed."
+    },
+    {
+      "index": 26, "category": "overworld", "location": "Route 7 (Cabin)", "split": 5,
+      "milestone": "Skyla (Cap 41)", "wanted_species": "Emolga", "species": "Gigalith", "form": 0,
+      "level": 38, "ability_slot": 0, "nature": "Adamant", "ivs": [31, 31, 31, 20, 15, 31],
+      "held_item": "Hard Stone",
+      "note": "Premier Skyla counter right before Mistralton Gym: Sand Stream (+50% SpD), 4x31 bulk/Atk, Adamant, and Hard Stone-boosted Rock Slide to crush Tailwind + Mega Altaria."
+    },
+    {
+      "index": 27, "category": "overworld", "location": "Humilau City (House)", "split": 7,
+      "milestone": "Marlon (Cap 52)", "wanted_species": "Mantine", "species": "Tangrowth", "form": 0,
+      "level": 48, "ability_slot": 0, "nature": "Bold", "ivs": [31, 28, 31, 24, 31, 31],
+      "held_item": "Rocky Helmet",
+      "note": "Hard-counters Marlon's Rain + Mega Swampert right in Humilau City: upgraded Hardy -> Bold, Regenerator, 4x31 bulk/SpA, and Rocky Helmet chip."
+    },
+    {
+      "index": 28, "category": "overworld", "location": "Route 15 (Trailer)", "split": 9,
+      "milestone": "League R2 (Lv 72) & Johto Act I", "wanted_species": "Ditto", "species": "Rotom", "form": 0,
+      "level": 60, "ability_slot": 0, "nature": "Timid", "ivs": [31, 15, 31, 31, 31, 31],
+      "held_item": "Leftovers",
+      "note": "5x31 Timid Levitate Rotom with Leftovers—ready to swap into Wash/Heat/Mow appliances at Shopping Mall 9 for League R2 and Johto."
+    },
+    {
+      "index": 29, "category": "overworld", "location": "Accumula Town (House #1)", "split": 9,
+      "milestone": "League R2 & Johto Act I", "wanted_species": "Excadrill", "species": "Ambipom", "form": 0,
+      "level": 62, "ability_slot": 1, "nature": "Jolly", "ivs": [31, 31, 28, 31, 15, 28],
+      "held_item": "Silk Scarf",
+      "note": "Scaled from Lv 40 -> Lv 62 for postgame readiness with Skill Link, 31 HP/Atk/Spe, Jolly nature, and Silk Scarf Fake Out/Tail Slap pressure."
+    },
+    {
+      "index": 30, "category": "overworld", "location": "Accumula Town (House #2)", "split": 9,
+      "milestone": "League R2 & Chuck (Lv 66)", "wanted_species": "Hippowdon", "species": "Alakazam", "form": 0,
+      "level": 62, "ability_slot": 0, "nature": "Timid", "ivs": [31, 15, 28, 31, 31, 31],
+      "held_item": "Life Orb",
+      "note": "Scaled Lv 40 -> Lv 62 with Magic Guard + zero-recoil Life Orb and 4x31 IVs—obliterates Marshal R2 and Johto Act I Gym #9 Chuck (Lv 66)!"
+    },
+    {
+      "index": 31, "category": "overworld", "location": "Olivine City (House)", "split": 9,
+      "milestone": "Chuck (Lv 66) & Jasmine (Lv 68)", "wanted_species": "Kingler", "species": "Electrode", "form": 1,
+      "level": 65, "ability_slot": 1, "nature": "Timid", "ivs": [31, 15, 28, 31, 31, 31],
+      "held_item": "Expert Belt",
+      "note": "Scaled Lv 76 -> Lv 65 to match Johto Act I, upgraded Hardy/Cheri Berry -> Timid/Expert Belt Electric/Grass Hisuian Electrode with 4x31 IVs."
+    },
+    {
+      "index": 32, "category": "overworld", "location": "Violet City (House)", "split": 9,
+      "milestone": "Falkner (Lv 72) & Whitney (Lv 76)", "wanted_species": "Victreebel", "species": "Onix", "form": 0,
+      "level": 70, "ability_slot": 1, "nature": "Impish", "ivs": [31, 31, 31, 20, 15, 31],
+      "held_item": "Metal Coat",
+      "note": "Scaled Lv 76 -> Lv 70 and fixed Hasty (-Def) -> Impish (+Def) Sturdy Onix holding Metal Coat (evolves on trade to Steelix—walls Falkner & Whitney!)."
+    },
+    {
+      "index": 33, "category": "overworld", "location": "Goldenrod City (Dept. Store 5F)", "split": 9,
+      "milestone": "Whitney (Lv 76) & Pryce (Lv 75)", "wanted_species": "Hypno", "species": "Machoke", "form": 0,
+      "level": 74, "ability_slot": 1, "nature": "Adamant", "ivs": [31, 31, 31, 28, 15, 31],
+      "held_item": "Flame Orb",
+      "note": "Scaled Lv 76 -> Lv 74 and upgraded Lonely/Macho Brace -> Adamant Guts Flame Orb Machoke (evolves on trade to Machamp—crushes Whitney & Pryce!)."
+    },
+    {
+      "index": 34, "category": "overworld", "location": "Blackthorn City (House)", "split": 9,
+      "milestone": "Clair (Lv 78) & Indigo Plateau", "wanted_species": "Dragonair", "species": "Dodrio", "form": 0,
+      "level": 76, "ability_slot": 1, "nature": "Jolly", "ivs": [31, 31, 28, 31, 15, 28],
+      "held_item": "Choice Band",
+      "note": "Upgraded Impish/Smoke Ball -> Jolly Choice Band Moxie Dodrio with 31 HP/Atk/Spe—lethal fast snowballer for Clair & Indigo Plateau."
+    }
+  ],
+  "gift_patches": [
+    {
+      "scr_id": 1136, "offset": 202, "opcode": 268,
+      "location": "Pokestar Studios", "split": 1,
+      "species": "Pikachu", "form": 1, "old_level": 25, "new_level": 20,
+      "note": "Aligned Partner/Cosplay Pikachu from Lv 25 -> Lv 20 so it fits cleanly under Burgh's Cap Lv 24 without overleveling."
+    },
+    {
+      "scr_id": 988, "offset": 894, "opcode": 270,
+      "location": "Castelia City (Amanita)", "split": 2,
+      "species": "Eevee", "form": 0, "old_level": 10, "new_level": 18, "new_item": "Soothe Bell",
+      "note": "Bumped Amanita's Hidden Ability Eevee from Lv 10 -> Lv 18 and equipped Soothe Bell so it's immediately ready for Burgh (Fire Stone -> Flareon) or friendship evos."
+    },
+    {
+      "scr_id": 664, "offset": 949, "opcode": 270,
+      "location": "Route 6 (Season Research Lab · Spring)", "split": 5,
+      "species": "Deerling", "form": 0, "old_level": 30, "new_level": 33, "new_item": "Miracle Seed",
+      "note": "Bumped HA Spring Deerling Lv 30 -> Lv 33 (1 level from Sawsbuck!) holding Miracle Seed."
+    },
+    {
+      "scr_id": 664, "offset": 994, "opcode": 270,
+      "location": "Route 6 (Season Research Lab · Summer)", "split": 5,
+      "species": "Deerling", "form": 1, "old_level": 30, "new_level": 33, "new_item": "Miracle Seed",
+      "note": "Bumped HA Summer Deerling Lv 30 -> Lv 33 (1 level from Sawsbuck!) holding Miracle Seed."
+    },
+    {
+      "scr_id": 664, "offset": 1039, "opcode": 270,
+      "location": "Route 6 (Season Research Lab · Autumn)", "split": 5,
+      "species": "Deerling", "form": 2, "old_level": 30, "new_level": 33, "new_item": "Miracle Seed",
+      "note": "Bumped HA Autumn Deerling Lv 30 -> Lv 33 (1 level from Sawsbuck!) holding Miracle Seed."
+    },
+    {
+      "scr_id": 664, "offset": 1084, "opcode": 270,
+      "location": "Route 6 (Season Research Lab · Winter)", "split": 5,
+      "species": "Deerling", "form": 3, "old_level": 30, "new_level": 33, "new_item": "Miracle Seed",
+      "note": "Bumped HA Winter Deerling Lv 30 -> Lv 33 (1 level from Sawsbuck!) holding Miracle Seed."
+    },
+    {
+      "scr_id": 1551, "offset": 190, "opcode": 268,
+      "location": "Goldenrod City (Bill)", "split": 9,
+      "species": "Eevee", "form": 0, "old_level": 5, "new_level": 55,
+      "note": "Scaled Bill's Eevee Lv 5 -> Lv 55 so it can evolve immediately with League Mart stones for Johto Act II."
+    },
+    {
+      "scr_id": 1731, "offset": 360, "opcode": 268,
+      "location": "Mt. Mortar (Karate King Kiyo)", "split": 9,
+      "species": "Tyrogue", "form": 0, "old_level": 10, "new_level": 55,
+      "note": "Scaled Kiyo's Tyrogue Lv 10 -> Lv 55 (evolves in 1 level into Hitmonlee/Hitmonchan/Hitmontop right for Johto Act II)."
+    },
+    {
+      "scr_id": 1649, "offset": 1680, "opcode": 268,
+      "location": "Dragon's Den (Dragon Master)", "split": 9,
+      "species": "Dratini", "form": 0, "old_level": 15, "new_level": 54,
+      "note": "Scaled Extreme Speed Dratini Lv 15 -> Lv 54 (evolves immediately into Dragonair/Dragonite for Indigo Plateau & Mt. Silver!)."
+    }
+  ]
+}

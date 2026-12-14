@@ -23,7 +23,7 @@ typedef uint32_t (*fn_u32_2u32)(uint32_t, uint32_t);
 #define B2_PML_MoveGetType         ((fn_u32_u32)0x02021721)
 #define B2_PML_MoveGetBasePower    ((fn_u32_u32)0x02021731)
 #define B2_PML_MoveIsDamaging      ((fn_u32_u32)0x0202186D)
-#define B2_PML_ItemIsBerry         ((fn_u32_u32)0x02026BA1)
+#define B2_PML_ItemIsBerry         ((fn_u32_u32)0x02026BF5)
 
 // Overlay 167 (Battle Main)
 typedef uint32_t (*fn_u32_void)(void);

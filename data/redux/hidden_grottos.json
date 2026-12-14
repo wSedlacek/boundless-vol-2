@@ -8,28 +8,28 @@
       "pokemon_tiers": [
         [
           {
-            "species": "Snivy",
+            "species": "Chespin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Tepig",
+            "species": "Fennekin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Oshawott",
+            "species": "Froakie",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Snivy",
+            "species": "Chespin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
@@ -38,28 +38,28 @@
         ],
         [
           {
-            "species": "Snivy",
+            "species": "Chespin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Tepig",
+            "species": "Fennekin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Oshawott",
+            "species": "Froakie",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Snivy",
+            "species": "Chespin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
@@ -68,28 +68,28 @@
         ],
         [
           {
-            "species": "Snivy",
+            "species": "Chespin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Tepig",
+            "species": "Fennekin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Oshawott",
+            "species": "Froakie",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Snivy",
+            "species": "Chespin",
             "min_level": 43,
             "max_level": 44,
             "gender_pct": 12,
@@ -794,28 +794,28 @@
       "pokemon_tiers": [
         [
           {
-            "species": "Chespin",
+            "species": "Grookey",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Fennekin",
+            "species": "Scorbunny",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Froakie",
+            "species": "Sobble",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Chespin",
+            "species": "Grookey",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
@@ -824,28 +824,28 @@
         ],
         [
           {
-            "species": "Chespin",
+            "species": "Grookey",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Fennekin",
+            "species": "Scorbunny",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Froakie",
+            "species": "Sobble",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Chespin",
+            "species": "Grookey",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
@@ -854,28 +854,28 @@
         ],
         [
           {
-            "species": "Chespin",
+            "species": "Grookey",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Fennekin",
+            "species": "Scorbunny",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Froakie",
+            "species": "Sobble",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Chespin",
+            "species": "Grookey",
             "min_level": 51,
             "max_level": 52,
             "gender_pct": 12,
@@ -1556,28 +1556,28 @@
       "pokemon_tiers": [
         [
           {
-            "species": "Grookey",
+            "species": "Snivy",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Scorbunny",
+            "species": "Tepig",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Sobble",
+            "species": "Oshawott",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Grookey",
+            "species": "Snivy",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
@@ -1586,28 +1586,28 @@
         ],
         [
           {
-            "species": "Grookey",
+            "species": "Snivy",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Scorbunny",
+            "species": "Tepig",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Sobble",
+            "species": "Oshawott",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Grookey",
+            "species": "Snivy",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
@@ -1616,28 +1616,28 @@
         ],
         [
           {
-            "species": "Grookey",
+            "species": "Snivy",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Scorbunny",
+            "species": "Tepig",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Sobble",
+            "species": "Oshawott",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,
             "form": 0
           },
           {
-            "species": "Grookey",
+            "species": "Snivy",
             "min_level": 52,
             "max_level": 55,
             "gender_pct": 12,

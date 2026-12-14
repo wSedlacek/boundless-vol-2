@@ -31,7 +31,8 @@ from tools.redux_lib import (
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
-    sync_boss_trainer_overrides, patch_hidden_grotto,
+    sync_boss_trainer_overrides, patch_hidden_grotto, sync_mega_forms, sync_alternate_forms,
+    patch_field_trade, patch_gift_scripts,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -52,6 +53,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     lut = BB2Lookup(rom)
 
     # Load target data NARCs
+    fid_002 = rom.filenames.idOf('a/0/0/2')
     fid_003 = rom.filenames.idOf('a/0/0/3')
     fid_012 = rom.filenames.idOf('a/0/1/2')
     fid_016 = rom.filenames.idOf('a/0/1/6')
@@ -61,29 +63,37 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_024 = rom.filenames.idOf('a/0/2/4')
     fid_025 = rom.filenames.idOf('a/0/2/5')
     fid_056 = rom.filenames.idOf('a/0/5/6')
+    fid_065 = rom.filenames.idOf('a/0/6/5')
     fid_085 = rom.filenames.idOf('a/0/8/5')
     fid_091 = rom.filenames.idOf('a/0/9/1')
     fid_092 = rom.filenames.idOf('a/0/9/2')
     fid_127 = rom.filenames.idOf('a/1/2/7')
+    fid_163 = rom.filenames.idOf('a/1/6/3')
     fid_176 = rom.filenames.idOf('a/1/7/6')
     fid_273 = rom.filenames.idOf('a/2/7/3')
     fid_282 = rom.filenames.idOf('a/2/8/2')
     fid_283 = rom.filenames.idOf('a/2/8/3')
     fid_296 = rom.filenames.idOf('a/2/9/6')
 
+    n002 = ndspy.narc.NARC(rom.files[fid_002])
     n003 = ndspy.narc.NARC(rom.files[fid_003])
     n012 = ndspy.narc.NARC(rom.files[fid_012])
     n016 = ndspy.narc.NARC(rom.files[fid_016])
+    n016_vanilla = ndspy.narc.NARC(rom.files[fid_016])
     n018 = ndspy.narc.NARC(rom.files[fid_018])
+    n018_vanilla = ndspy.narc.NARC(rom.files[fid_018])
     n019 = ndspy.narc.NARC(rom.files[fid_019])
     n021 = ndspy.narc.NARC(rom.files[fid_021])
     n024 = ndspy.narc.NARC(rom.files[fid_024])
     n025 = ndspy.narc.NARC(rom.files[fid_025])
+    tml_vanilla = bytes(n025.files[1535])
     n056 = ndspy.narc.NARC(rom.files[fid_056])
+    n065 = ndspy.narc.NARC(rom.files[fid_065])
     n085 = ndspy.narc.NARC(rom.files[fid_085])
     n091 = ndspy.narc.NARC(rom.files[fid_091])
     n092 = ndspy.narc.NARC(rom.files[fid_092])
     n127 = ndspy.narc.NARC(rom.files[fid_127])
+    n163 = ndspy.narc.NARC(rom.files[fid_163])
     n176 = ndspy.narc.NARC(rom.files[fid_176])
     n273 = ndspy.narc.NARC(rom.files[fid_273])
     n282 = ndspy.narc.NARC(rom.files[fid_282])
@@ -165,6 +175,32 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_025] = n025.save()
         print(f'  Patched a/0/2/5[1535] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM125 grants)')
 
+    # Step 4c: Audit & Sync All 128 Mega / G-Max / Ultra Forms + Non-Mega Alternate Forms (Law 8q & Law 8t)
+    tml_mega_buf = bytearray(n025.files[1535])
+    mega_stats = sync_mega_forms(
+        n065, n016, n018, tml_mega_buf, n016_vanilla,
+        sp_cfg.get('mega_overrides', []), lut,
+    )
+    alt_stats = sync_alternate_forms(
+        n065, n016, n018, tml_mega_buf,
+        n016_vanilla, n018_vanilla, tml_vanilla, n021, lut,
+    )
+    n025.files[1535] = bytes(tml_mega_buf)
+    rom.files[fid_065] = n065.save()
+    rom.files[fid_016] = n016.save()
+    rom.files[fid_018] = n018.save()
+    rom.files[fid_025] = n025.save()
+    print(
+        f'  Synced Mega Forms (a/0/6/5[845] + a/0/1/6 + a/0/1/8 + TML1): '
+        f'{mega_stats["megas_synced"]} Megas ({mega_stats["ab_overrides"]} ability upgrades, '
+        f'{mega_stats["stats_updated"]} stat-delta syncs, {mega_stats["types_synced"]} retype syncs)'
+    )
+    print(
+        f'  Synced Alternate Forms (Law 8t a/0/1/8 + TM01-TM125): '
+        f'{alt_stats["forms_synced"]} forms ({alt_stats["ls_synced"]} learnsets, '
+        f'{alt_stats["tm_synced"]} TM01-TM95, {alt_stats["tml_synced"]} TML1)'
+    )
+
     # Step 5: Apply Economy / PokéMart Tier 1-2 Counterplay TMs (a/2/8/2 & a/2/8/3)
     econ_cfg = load_json('economy_marts.json', {'marts': []})
     mart_counts = bytearray(n283.files[0])
@@ -199,13 +235,23 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_024] = n024.save()
         print(f'  Patched a/0/2/4: {len(item_prices)} item prices updated (Poké Balls & Repels)')
 
-    # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance & Remove Infinite Repel Cheat (a/0/5/6)
+    # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance, Gift Polish & Remove Infinite Repel Cheat (a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})
-    if items_cfg.get('items'):
-        n_items = patch_script_items(n056, items_cfg['items'], lut)
+    tg_cfg = load_json('trades_gifts.json', {'trades': [], 'gift_patches': []})
+    if items_cfg.get('items') or tg_cfg.get('gift_patches'):
+        n_items = patch_script_items(n056, items_cfg.get('items', []), lut)
+        n_gifts = patch_gift_scripts(n056, tg_cfg.get('gift_patches', []), lut)
         disable_infinite_repel_script(n056)
         rom.files[fid_056] = n056.save()
-        print(f'  Patched a/0/5/6: {n_items} overworld/hidden/Johto ground items rebalanced + Infinite Repel cheat removed (a/0/5/6[1286])')
+        print(f'  Patched a/0/5/6: {n_items} ground items + {n_gifts} scripted gift patches + Infinite Repel cheat removed (a/0/5/6[1286])')
+
+    # Step 5c: Apply Curated In-Game Trades Rebalance (a/1/6/3: 11 Overworld + 24 Xtransceiver)
+    if tg_cfg.get('trades'):
+        for tr_spec in tg_cfg['trades']:
+            tidx = int(tr_spec['index'])
+            n163.files[tidx] = patch_field_trade(bytes(n163.files[tidx]), tr_spec, lut)
+        rom.files[fid_163] = n163.save()
+        print(f'  Patched a/1/6/3: {len(tg_cfg["trades"])}/35 in-game trades upgraded (natures, IVs, abilities, milestone held items)')
 
     # Step 6: Apply Curated Encounters (a/1/2/7) & Sync Pokédex Habitat List (a/2/9/6) + Area Map (a/1/7/6)
     enc_cfg = load_json('encounters.json', {'locations': []})
@@ -260,11 +306,11 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             rescaled_count += 1
     if all_trainers or rescaled_count:
         boss_synced = sync_boss_trainer_overrides(
-            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021,
+            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021, n091=n091,
         )
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
-        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/55 boss Nature/IV/EV overrides synced')
+        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/55 boss overrides + 1,272x3 Law 12 TR3D table')
 
     # Step 7b: Apply Law 2 Milestone Gym Guide Dialogue Hints (a/0/0/3)
     dlg_cfg = load_json('dialogue_hints.json', {'hints': []})
@@ -276,6 +322,17 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             n003.files[bid] = patch_gen5_dialogue_table(bytes(n003.files[bid]), repl)
         rom.files[fid_003] = n003.save()
         print(f'  Patched a/0/0/3: {len(dlg_cfg["hints"])} Law 2 Gym Guide dialogue briefings updated')
+
+    # Step 7c: Apply Curated All-Game Pokédex Entries (a/0/0/2[442] & a/0/0/2[444])
+    dex_cfg = load_json('pokedex_entries.json', {'bank442_overrides': {}})
+    dex_ov = {int(k): str(v) for k, v in dex_cfg.get('bank442_overrides', {}).items()}
+    if dex_ov:
+        n002.files[442] = patch_gen5_dialogue_table(bytes(n002.files[442]), dex_ov)
+        dex_ov_444 = {k: v for k, v in dex_ov.items() if 1 <= k <= 493}
+        if dex_ov_444:
+            n002.files[444] = patch_gen5_dialogue_table(bytes(n002.files[444]), dex_ov_444)
+        rom.files[fid_002] = n002.save()
+        print(f'  Patched a/0/0/2[442,444]: {len(dex_ov)} curated Pokédex entries updated (BW2 forward-key encrypted)')
 
     # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
     print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')

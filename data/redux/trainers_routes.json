@@ -53,9 +53,9 @@
           "ability": "Sheer Force",
           "moves": [
             "Fire Punch",
-            "Thrash",
             "Brick Break",
-            "Rock Slide"
+            "Rock Slide",
+            "Facade"
           ]
         },
         {
@@ -504,9 +504,9 @@
           "ability": "Super Luck",
           "moves": [
             "Slash",
-            "Dual Wingbeat",
+            "Wing Attack",
             "Night Slash",
-            "Air Cutter"
+            "Quick Attack"
           ]
         },
         {
@@ -1757,10 +1757,10 @@
           "level": 20,
           "ability": "Gale Wings",
           "moves": [
-            "Slash",
-            "Wing Attack",
             "Quick Attack",
-            "Roost"
+            "Wing Attack",
+            "Roost",
+            "Leer"
           ]
         }
       ]
@@ -5750,78 +5750,6 @@
       ]
     },
     {
-      "id": 161,
-      "name": "⒆⒇ Trainer Rival",
-      "mode": "Normal",
-      "region": "Unova",
-      "role": "regular",
-      "format_flag": 1,
-      "battle_format": 0,
-      "default_ivs": 110,
-      "ai_flags": 7,
-      "pokemon": [
-        {
-          "species": "Tepig",
-          "level": 5,
-          "ability": "Rock Head",
-          "moves": [
-            "Flame Charge",
-            "Tackle",
-            "Ember",
-            "Tail Whip"
-          ]
-        }
-      ]
-    },
-    {
-      "id": 162,
-      "name": "⒆⒇ Trainer Rival",
-      "mode": "Normal",
-      "region": "Unova",
-      "role": "regular",
-      "format_flag": 1,
-      "battle_format": 0,
-      "default_ivs": 110,
-      "ai_flags": 7,
-      "pokemon": [
-        {
-          "species": "Oshawott",
-          "level": 5,
-          "ability": "Regenerator",
-          "moves": [
-            "Water Pulse",
-            "Aerial Ace",
-            "Tackle",
-            "Tail Whip"
-          ]
-        }
-      ]
-    },
-    {
-      "id": 163,
-      "name": "⒆⒇ Trainer Rival",
-      "mode": "Normal",
-      "region": "Unova",
-      "role": "regular",
-      "format_flag": 1,
-      "battle_format": 0,
-      "default_ivs": 110,
-      "ai_flags": 7,
-      "pokemon": [
-        {
-          "species": "Snivy",
-          "level": 5,
-          "ability": "Contrary",
-          "moves": [
-            "Mega Drain",
-            "Aerial Ace",
-            "Tackle",
-            "Growth"
-          ]
-        }
-      ]
-    },
-    {
       "id": 164,
       "name": "Youngster Terrell",
       "mode": "Normal",
@@ -5835,12 +5763,10 @@
         {
           "species": "Fletchling",
           "level": 3,
-          "ability": "Gale Wings",
+          "ability": "Flame Body",
           "moves": [
-            "Quick Attack",
-            "Aerial Ace",
-            "Peck",
-            "Tackle"
+            "Tackle",
+            "Growl"
           ]
         },
         {
@@ -5848,8 +5774,6 @@
           "level": 4,
           "ability": "No Guard",
           "moves": [
-            "Headbutt",
-            "Bite",
             "Tackle",
             "Leer"
           ]
@@ -5872,10 +5796,8 @@
           "level": 4,
           "ability": "Tinted Lens",
           "moves": [
-            "Struggle Bug",
             "Fairy Wind",
-            "Mega Drain",
-            "Stun Spore"
+            "Mega Drain"
           ]
         },
         {
@@ -5883,8 +5805,6 @@
           "level": 5,
           "ability": "Prankster",
           "moves": [
-            "Pursuit",
-            "Fury Swipes",
             "Scratch",
             "Growl"
           ]
@@ -5907,10 +5827,8 @@
           "level": 7,
           "ability": "Rock Head",
           "moves": [
-            "Rock Throw",
-            "Low Kick",
-            "Flail",
-            "Fake Tears"
+            "Fake Tears",
+            "Flail"
           ]
         },
         {
@@ -5918,10 +5836,9 @@
           "level": 8,
           "ability": "Swift Swim",
           "moves": [
-            "Mega Drain",
-            "Bubble",
             "Absorb",
-            "Aurora Beam"
+            "Astonish",
+            "Growl"
           ]
         }
       ]
@@ -5942,8 +5859,7 @@
           "level": 7,
           "ability": "Ice Scales",
           "moves": [
-            "Powder Snow",
-            "Struggle Bug"
+            "Powder Snow"
           ]
         },
         {
@@ -5951,10 +5867,10 @@
           "level": 7,
           "ability": "Solar Power",
           "moves": [
-            "Incinerate",
             "Lick",
-            "Fury Swipes",
-            "Scratch"
+            "Scratch",
+            "Leer",
+            "Play Nice"
           ]
         }
       ]
@@ -6007,13 +5923,13 @@
       "pokemon": [
         {
           "species": "Smoochum",
-          "level": 10,
+          "level": 11,
           "ability": "Dry Skin",
           "moves": [
             "Icy Wind",
-            "Confusion",
             "Lick",
-            "Pound"
+            "Pound",
+            "Sweet Kiss"
           ]
         },
         {
@@ -6021,10 +5937,10 @@
           "level": 11,
           "ability": "Sheer Force",
           "moves": [
-            "Aerial Ace",
-            "Pluck",
+            "Echoed Voice",
             "Peck",
-            "Rock Smash"
+            "Rock Smash",
+            "Growl"
           ]
         }
       ]
@@ -6046,7 +5962,6 @@
           "ability": "Natural Cure",
           "moves": [
             "Pound",
-            "Sweet Kiss",
             "Charm",
             "Refresh"
           ]
@@ -6056,9 +5971,9 @@
           "level": 12,
           "ability": "Serene Grace",
           "moves": [
-            "Dual Wingbeat",
+            "Quick Attack",
             "Pursuit",
-            "Rollout",
+            "Screech",
             "Rage"
           ]
         }
@@ -6126,10 +6041,8 @@
           "level": 6,
           "ability": "Stakeout",
           "moves": [
-            "Headbutt",
-            "Rock Tomb",
-            "Pursuit",
-            "Payback"
+            "Tackle",
+            "Leer"
           ]
         },
         {
@@ -6138,9 +6051,9 @@
           "ability": "Huge Power",
           "moves": [
             "Quick Attack",
-            "Mud-Slap",
-            "Tackle",
-            "DoubleSlap"
+            "Agility",
+            "Leer",
+            "Tackle"
           ]
         }
       ]
@@ -6161,10 +6074,9 @@
           "level": 6,
           "ability": "Infiltrator",
           "moves": [
-            "Mega Drain",
-            "Fairy Wind",
             "Absorb",
-            "Leech Seed"
+            "Fairy Wind",
+            "Growth"
           ]
         },
         {
@@ -6173,9 +6085,8 @@
           "ability": "Regenerator",
           "moves": [
             "Fairy Wind",
-            "Echoed Voice",
-            "Sweet Scent",
-            "Sweet Kiss"
+            "Sweet Kiss",
+            "Sweet Scent"
           ]
         }
       ]
@@ -6196,7 +6107,6 @@
           "level": 6,
           "ability": "Sniper",
           "moves": [
-            "Bug Bite",
             "Poison Sting",
             "String Shot"
           ]
@@ -6208,7 +6118,7 @@
           "moves": [
             "ThunderShock",
             "Tackle",
-            "Charge",
+            "Thunder Wave",
             "Growl"
           ]
         }
@@ -7289,7 +7199,8 @@
             "Iron Head",
             "Superpower",
             "Close Combat"
-          ]
+          ],
+          "shiny": true
         },
         {
           "species": "Garchomp",
@@ -7343,10 +7254,10 @@
           "level": 14,
           "ability": "Flame Body",
           "moves": [
-            "Fire Spin",
-            "Water Pulse",
+            "Ember",
             "Faint Attack",
-            "Clear Smog"
+            "Smog",
+            "Leer"
           ]
         }
       ]
@@ -7369,8 +7280,8 @@
           "moves": [
             "Shock Wave",
             "Magical Leaf",
-            "Swift",
-            "Absorb"
+            "Tackle",
+            "Screech"
           ],
           "form": 1
         },
@@ -7379,10 +7290,10 @@
           "level": 14,
           "ability": "Volt Absorb",
           "moves": [
-            "Spark",
-            "Dig",
             "Nuzzle",
-            "Quick Attack"
+            "Quick Attack",
+            "Charge",
+            "Growl"
           ]
         }
       ]
@@ -7403,10 +7314,10 @@
           "level": 13,
           "ability": "Mold Breaker",
           "moves": [
-            "Metal Claw",
-            "Rapid Spin",
-            "Mud-Slap",
-            "Fury Swipes"
+            "Bulldoze",
+            "Fury Swipes",
+            "Mud Sport",
+            "Rapid Spin"
           ]
         },
         {
@@ -7438,10 +7349,10 @@
           "level": 11,
           "ability": "Galvanize",
           "moves": [
-            "Rock Throw",
+            "Rollout",
             "Rapid Spin",
-            "Tackle",
-            "Rollout"
+            "Rock Polish",
+            "Charge"
           ],
           "form": 1
         },
@@ -7450,9 +7361,9 @@
           "level": 12,
           "ability": "Adaptability",
           "moves": [
-            "Force Palm",
-            "Quick Attack",
             "Mach Punch",
+            "Quick Attack",
+            "Foresight",
             "Feint"
           ]
         }
@@ -7546,8 +7457,8 @@
           "moves": [
             "Water Pulse",
             "Confusion",
-            "Icy Wind",
-            "Fury Swipes"
+            "Fury Swipes",
+            "Scratch"
           ]
         },
         {
@@ -7582,8 +7493,8 @@
           "moves": [
             "Bite",
             "Tackle",
-            "Assurance",
-            "Sand-Attack"
+            "Howl",
+            "Odor Sleuth"
           ]
         },
         {
@@ -7615,7 +7526,7 @@
           "level": 14,
           "ability": "Moxie",
           "moves": [
-            "Bulldoze",
+            "Sand Tomb",
             "Bite",
             "Rock Throw",
             "Rage"
@@ -7626,10 +7537,10 @@
           "level": 14,
           "ability": "Truant",
           "moves": [
-            "Covet",
             "Scratch",
             "Faint Attack",
-            "Slack Off"
+            "Encore",
+            "Yawn"
           ]
         }
       ]
@@ -7651,9 +7562,9 @@
           "ability": "Adaptability",
           "moves": [
             "Drain Punch",
-            "Ice Punch",
-            "ThunderPunch",
-            "Shadow Claw"
+            "Shadow Claw",
+            "Quick Attack",
+            "Feint"
           ]
         },
         {
@@ -7732,7 +7643,7 @@
           "ability": "Intimidate",
           "moves": [
             "Bulldoze",
-            "Crunch",
+            "Bite",
             "Thunder Fang",
             "Fire Fang"
           ]
@@ -7753,12 +7664,12 @@
         {
           "species": "Mienfoo",
           "level": 21,
-          "ability": "Reckless",
+          "ability": "Regenerator",
           "moves": [
             "Drain Punch",
             "Aerial Ace",
             "Rock Slide",
-            "Jump Kick"
+            "Rock Tomb"
           ]
         },
         {
@@ -7767,9 +7678,9 @@
           "ability": "Sheer Force",
           "moves": [
             "Fire Punch",
-            "Thrash",
             "Brick Break",
-            "Rock Slide"
+            "Rock Slide",
+            "Facade"
           ]
         }
       ]
@@ -7802,9 +7713,9 @@
           "ability": "Guts",
           "moves": [
             "Drain Punch",
-            "Fire Punch",
-            "Ice Punch",
-            "ThunderPunch"
+            "Chip Away",
+            "Rock Throw",
+            "Pound"
           ]
         }
       ]
@@ -7871,7 +7782,7 @@
           "level": 22,
           "ability": "Super Luck",
           "moves": [
-            "Snarl",
+            "Pursuit",
             "Drill Peck",
             "Shadow Ball",
             "Psychic Noise"
@@ -7896,9 +7807,9 @@
           "ability": "Sand Rush",
           "moves": [
             "Retaliate",
-            "Crunch",
+            "Bite",
             "Rock Smash",
-            "Tackle"
+            "Yawn"
           ]
         }
       ]
@@ -7920,9 +7831,9 @@
           "ability": "Adaptability",
           "moves": [
             "Force Palm",
-            "ThunderPunch",
             "Quick Attack",
-            "Feint"
+            "Foresight",
+            "Mach Punch"
           ]
         },
         {
@@ -7931,9 +7842,9 @@
           "ability": "Iron Fist",
           "moves": [
             "Drain Punch",
-            "Chip Away",
             "Rock Throw",
-            "Pound"
+            "Pound",
+            "Leer"
           ]
         }
       ]
@@ -7955,9 +7866,9 @@
           "ability": "Unaware",
           "moves": [
             "Esper Wing",
-            "Air Cutter",
+            "Gust",
             "Assurance",
-            "Confusion"
+            "Odor Sleuth"
           ]
         },
         {
@@ -7965,10 +7876,10 @@
           "level": 18,
           "ability": "Gale Wings",
           "moves": [
-            "Slash",
-            "Wing Attack",
             "Quick Attack",
-            "Gust"
+            "Wing Attack",
+            "Roost",
+            "Leer"
           ]
         }
       ]
@@ -7989,10 +7900,9 @@
           "level": 18,
           "ability": "Intimidate",
           "moves": [
-            "Fire Fang",
+            "Flame Wheel",
             "Bite",
-            "Reversal",
-            "Flame Wheel"
+            "Leer"
           ]
         },
         {
@@ -8024,7 +7934,7 @@
           "level": 19,
           "ability": "Sheer Force",
           "moves": [
-            "Fire Punch",
+            "Fire Fang",
             "Facade",
             "Rollout",
             "Rage"
@@ -8059,10 +7969,10 @@
           "level": 17,
           "ability": "Triage",
           "moves": [
-            "Mega Drain",
-            "Draining Kiss",
             "Magical Leaf",
-            "Absorb"
+            "Alluring Voice",
+            "Synthesis",
+            "Sleep Powder"
           ]
         }
       ]
@@ -8083,10 +7993,10 @@
           "level": 24,
           "ability": "Thick Fat",
           "moves": [
-            "Focus Punch",
             "Vital Throw",
-            "Force Palm",
-            "High Horsepower"
+            "Knock Off",
+            "Fake Out",
+            "Tackle"
           ]
         },
         {
@@ -8398,10 +8308,10 @@
           "level": 24,
           "ability": "Chlorophyll",
           "moves": [
-            "Leaf Blade",
+            "Razor Leaf",
             "Night Slash",
-            "Sucker Punch",
-            "Razor Leaf"
+            "Fake Out",
+            "Pound"
           ]
         },
         {
@@ -8609,10 +8519,10 @@
           "level": 24,
           "ability": "Chlorophyll",
           "moves": [
-            "X-Scissor",
-            "Leaf Blade",
-            "Facade",
-            "Secret Power"
+            "Skitter Smack",
+            "Razor Leaf",
+            "Secret Power",
+            "Facade"
           ]
         },
         {
@@ -8750,7 +8660,7 @@
           "ability": "Infiltrator",
           "moves": [
             "Giga Drain",
-            "Dazzling Gleam",
+            "Draining Kiss",
             "Round",
             "Taunt"
           ]
@@ -10101,9 +10011,9 @@
           "ability": "Adaptability",
           "moves": [
             "Slash",
-            "Ice Punch",
-            "Fire Punch",
-            "ThunderPunch"
+            "Agility",
+            "Coil",
+            "Foresight"
           ]
         },
         {
@@ -10114,7 +10024,7 @@
             "Slash",
             "Aerial Ace",
             "Night Slash",
-            "Air Cutter"
+            "Quick Attack"
           ]
         }
       ]
@@ -11721,10 +11631,10 @@
           "level": 22,
           "ability": "Stamina",
           "moves": [
-            "High Horsepower",
             "Bulldoze",
             "Stomp",
-            "Double Kick"
+            "Double Kick",
+            "Mud-Slap"
           ]
         }
       ]
@@ -11759,7 +11669,7 @@
             "Water Pulse",
             "Air Cutter",
             "Quick Attack",
-            "Pursuit"
+            "Growl"
           ]
         }
       ]
@@ -12029,7 +11939,7 @@
             "Bulldoze",
             "Bite",
             "Rock Throw",
-            "Mud-Slap"
+            "Rage"
           ]
         },
         {
@@ -12073,9 +11983,9 @@
           "ability": "Magic Guard",
           "moves": [
             "Disarming Voice",
-            "Signal Beam",
             "Charge Beam",
-            "Psyshock"
+            "Psyshock",
+            "Magical Leaf"
           ]
         }
       ]
@@ -12168,9 +12078,9 @@
           "ability": "Swift Swim",
           "moves": [
             "Scald",
-            "Ice Punch",
             "Shadow Claw",
-            "Facade"
+            "Facade",
+            "Fury Swipes"
           ]
         },
         {
@@ -12273,9 +12183,9 @@
           "ability": "Competitive",
           "moves": [
             "Scald",
-            "Ice Punch",
             "Shadow Claw",
-            "Facade"
+            "Facade",
+            "Fury Swipes"
           ]
         },
         {
@@ -12407,10 +12317,10 @@
           "level": 22,
           "ability": "Intimidate",
           "moves": [
-            "Dig",
-            "Crunch",
+            "Bulldoze",
+            "Bite",
             "Rock Tomb",
-            "Taunt"
+            "Rage"
           ]
         }
       ]
@@ -12889,7 +12799,6 @@
           "ability": "Swift Swim",
           "moves": [
             "Bubble",
-            "Round",
             "Supersonic",
             "Growl"
           ]
@@ -12901,7 +12810,6 @@
           "moves": [
             "Peck",
             "Power Trip",
-            "Fury Attack",
             "Leer"
           ]
         }
@@ -16057,9 +15965,9 @@
           "ability": "Sand Rush",
           "moves": [
             "Retaliate",
-            "Crunch",
-            "Tackle",
-            "Bite"
+            "Bite",
+            "Work Up",
+            "Yawn"
           ]
         },
         {
@@ -16069,8 +15977,8 @@
           "moves": [
             "Draining Kiss",
             "Metal Claw",
-            "Brutal Swing",
-            "Covet"
+            "Covet",
+            "Rock Smash"
           ]
         }
       ]
@@ -16128,9 +16036,9 @@
           "ability": "Analytic",
           "moves": [
             "Shock Wave",
-            "Mirror Shot",
+            "Magnet Bomb",
             "Tackle",
-            "SonicBoom"
+            "Light Screen"
           ]
         },
         {
@@ -16203,10 +16111,10 @@
           "level": 19,
           "ability": "Filter",
           "moves": [
-            "Iron Head",
             "Bulldoze",
             "Smack Down",
-            "Mud-Slap"
+            "Tackle",
+            "Wrap"
           ]
         }
       ]
@@ -16229,8 +16137,8 @@
           "moves": [
             "Bulldoze",
             "Smack Down",
-            "Chip Away",
-            "Stomp"
+            "Stomp",
+            "Horn Attack"
           ]
         },
         {
@@ -17397,7 +17305,7 @@
           "ability": "Download",
           "moves": [
             "Swift",
-            "Discharge",
+            "Shock Wave",
             "Psybeam",
             "Tackle"
           ]
@@ -17453,9 +17361,9 @@
           "ability": "Competitive",
           "moves": [
             "Psyshock",
-            "Disarming Voice",
             "Covet",
-            "Fake Out"
+            "Light Screen",
+            "Thunder Wave"
           ]
         },
         {
@@ -17464,9 +17372,9 @@
           "ability": "Intimidate",
           "moves": [
             "Retaliate",
-            "Crunch",
+            "Bite",
             "Rock Smash",
-            "Tackle"
+            "Yawn"
           ]
         }
       ]
@@ -17811,10 +17719,10 @@
           "level": 22,
           "ability": "Levitate",
           "moves": [
-            "Power Gem",
-            "Moonblast",
-            "Signal Beam",
-            "Disarming Voice"
+            "Rock Slide",
+            "Disarming Voice",
+            "Psyshock",
+            "Psybeam"
           ]
         },
         {
@@ -17822,10 +17730,10 @@
           "level": 23,
           "ability": "Magic Bounce",
           "moves": [
-            "Psystrike",
-            "Air Cutter",
             "Confusion",
-            "Ominous Wind"
+            "Air Cutter",
+            "Ominous Wind",
+            "Peck"
           ]
         }
       ]
@@ -17846,9 +17754,9 @@
           "level": 22,
           "ability": "Magic Guard",
           "moves": [
-            "Psychic",
-            "Energy Ball",
-            "Signal Beam",
+            "Psybeam",
+            "Disable",
+            "Miracle Eye",
             "Confusion"
           ]
         },
@@ -17857,10 +17765,10 @@
           "level": 23,
           "ability": "Magic Guard",
           "moves": [
-            "Future Sight",
-            "Flash Cannon",
-            "Signal Beam",
-            "Confusion"
+            "Psyshock",
+            "Rollout",
+            "Recover",
+            "Light Screen"
           ]
         }
       ]
@@ -19866,8 +19774,8 @@
           "level": 19,
           "ability": "Magic Guard",
           "moves": [
-            "Extrasensory",
-            "Air Slash",
+            "Psybeam",
+            "Wing Attack",
             "Tackle",
             "Echoed Voice"
           ]
@@ -19878,9 +19786,9 @@
           "ability": "Sand Rush",
           "moves": [
             "Retaliate",
-            "Crunch",
+            "Bite",
             "Rock Smash",
-            "Tackle"
+            "Yawn"
           ]
         }
       ]
@@ -20018,9 +19926,9 @@
           "ability": "Sharpness",
           "moves": [
             "Rock Tomb",
-            "Razor Shell",
+            "Aqua Jet",
             "Fury Cutter",
-            "Mud Shot"
+            "Scratch"
           ]
         },
         {
@@ -20063,8 +19971,8 @@
           "moves": [
             "BubbleBeam",
             "Shock Wave",
-            "Spark",
-            "Bubble"
+            "Thunder Wave",
+            "Confuse Ray"
           ]
         }
       ]
@@ -20685,10 +20593,7 @@
           "level": 1,
           "ability": "No Guard",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -20861,9 +20766,9 @@
           "ability": "Intimidate",
           "moves": [
             "Discharge",
-            "Signal Beam",
             "Swift",
-            "Flame Burst"
+            "Flame Burst",
+            "Quick Attack"
           ]
         }
       ]
@@ -22035,10 +21940,7 @@
           "level": 1,
           "ability": "Analytic",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -22059,10 +21961,7 @@
           "level": 1,
           "ability": "No Guard",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -22083,10 +21982,7 @@
           "level": 1,
           "ability": "Analytic",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -22107,10 +22003,7 @@
           "level": 1,
           "ability": "No Guard",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -22131,10 +22024,7 @@
           "level": 1,
           "ability": "Analytic",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -22191,9 +22081,9 @@
           "ability": "Quick Feet",
           "moves": [
             "Headbutt",
-            "Covet",
-            "Fury Swipes",
-            "Tackle"
+            "Tail Whip",
+            "Mud Sport",
+            "Growl"
           ]
         },
         {
@@ -22201,7 +22091,7 @@
           "level": 19,
           "ability": "Sniper",
           "moves": [
-            "Assurance",
+            "Pursuit",
             "Aerial Ace",
             "Quick Attack",
             "Fury Attack"
@@ -22225,10 +22115,10 @@
           "level": 18,
           "ability": "Technician",
           "moves": [
-            "BubbleBeam",
+            "Water Gun",
             "Pursuit",
-            "Swift",
-            "Quick Attack"
+            "Quick Attack",
+            "Growl"
           ]
         },
         {
@@ -22270,7 +22160,7 @@
           "ability": "Rock Head",
           "moves": [
             "Aqua Jet",
-            "Headbutt",
+            "Astonish",
             "Bite",
             "Water Gun"
           ],
@@ -22341,8 +22231,8 @@
           "moves": [
             "Giga Drain",
             "Sludge",
-            "Magical Leaf",
-            "Mega Drain"
+            "Leech Seed",
+            "Growth"
           ]
         }
       ]
@@ -22365,8 +22255,8 @@
           "moves": [
             "Snarl",
             "Quick Attack",
-            "Sucker Punch",
-            "Assurance"
+            "Nasty Plot",
+            "Hone Claws"
           ]
         },
         {
@@ -22398,10 +22288,10 @@
           "level": 18,
           "ability": "Technician",
           "moves": [
-            "Headbutt",
+            "Fury Swipes",
             "Bullet Seed",
-            "Bite",
-            "Fake Out"
+            "Metal Claw",
+            "Scratch"
           ]
         },
         {
@@ -22482,8 +22372,8 @@
           "moves": [
             "Ominous Wind",
             "Mega Drain",
-            "Sucker Punch",
-            "Astonish"
+            "Will-O-Wisp",
+            "Withdraw"
           ]
         }
       ]
@@ -23894,10 +23784,7 @@
           "level": 1,
           "ability": "Analytic",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -23918,10 +23805,7 @@
           "level": 1,
           "ability": "No Guard",
           "moves": [
-            "Headbutt",
-            "Bite",
-            "Tackle",
-            "Leer"
+            "Tackle"
           ]
         }
       ]
@@ -23943,7 +23827,7 @@
           "ability": "Intimidate",
           "moves": [
             "Bulldoze",
-            "Crunch",
+            "Bite",
             "Thunder Fang",
             "Fire Fang"
           ]
@@ -23954,9 +23838,9 @@
           "ability": "Sand Stream",
           "moves": [
             "Bulldoze",
-            "Crunch",
             "Rock Slide",
-            "Sand Tomb"
+            "Bite",
+            "Tackle"
           ]
         }
       ]
@@ -24046,8 +23930,8 @@
           "moves": [
             "Giga Drain",
             "Faint Attack",
-            "ThunderPunch",
-            "Drain Punch"
+            "Drain Punch",
+            "Absorb"
           ]
         },
         {
@@ -24056,9 +23940,9 @@
           "ability": "Rock Head",
           "moves": [
             "Bone Club",
-            "Superpower",
-            "Bonemerang",
-            "Headbutt"
+            "Headbutt",
+            "Tail Whip",
+            "Leer"
           ]
         }
       ]
@@ -24079,10 +23963,10 @@
           "level": 22,
           "ability": "Sheer Force",
           "moves": [
-            "Razor Shell",
+            "BubbleBeam",
             "Metal Claw",
-            "Stomp",
-            "ViceGrip"
+            "ViceGrip",
+            "Mud Shot"
           ]
         },
         {
@@ -24091,9 +23975,9 @@
           "ability": "Sheer Force",
           "moves": [
             "Fire Punch",
-            "Thrash",
             "Brick Break",
-            "Rock Slide"
+            "Rock Slide",
+            "Facade"
           ]
         }
       ]
@@ -24125,10 +24009,10 @@
           "level": 23,
           "ability": "Flame Body",
           "moves": [
-            "Fire Punch",
+            "Flame Burst",
             "ThunderPunch",
-            "Dark Pulse",
-            "Brick Break"
+            "Brick Break",
+            "Fire Spin"
           ]
         }
       ]
@@ -24149,10 +24033,10 @@
           "level": 22,
           "ability": "Simple",
           "moves": [
-            "Psychic",
+            "Esper Wing",
             "Air Cutter",
-            "Signal Beam",
-            "Confusion"
+            "Assurance",
+            "Odor Sleuth"
           ]
         },
         {
@@ -24160,10 +24044,10 @@
           "level": 23,
           "ability": "Tinted Lens",
           "moves": [
-            "Psychic",
+            "Psyshock",
             "Air Slash",
-            "Signal Beam",
-            "Drill Peck"
+            "Ominous Wind",
+            "Peck"
           ]
         }
       ]
@@ -24184,8 +24068,8 @@
           "level": 22,
           "ability": "Heatproof",
           "moves": [
-            "Future Sight",
-            "Signal Beam",
+            "Gyro Ball",
+            "Psybeam",
             "Charge Beam",
             "Shadow Ball"
           ]
@@ -24195,10 +24079,10 @@
           "level": 23,
           "ability": "Magic Bounce",
           "moves": [
-            "Future Sight",
-            "Dazzling Gleam",
-            "Signal Beam",
-            "Disarming Voice"
+            "Psybeam",
+            "Draining Kiss",
+            "Moonlight",
+            "Yawn"
           ]
         }
       ]
@@ -24941,9 +24825,8 @@
           "ability": "Adaptability",
           "moves": [
             "Headbutt",
-            "Quick Attack",
-            "Scratch",
-            "Follow Me"
+            "Foresight",
+            "Defense Curl"
           ]
         },
         {
@@ -24951,10 +24834,10 @@
           "level": 17,
           "ability": "Mycelium Might",
           "moves": [
-            "Mud Shot",
+            "Mud-Slap",
             "Giga Drain",
             "Rapid Spin",
-            "Tackle"
+            "Wrap"
           ]
         }
       ]
@@ -24977,8 +24860,8 @@
           "moves": [
             "Mega Drain",
             "Acid",
-            "Absorb",
-            "Poison Sting"
+            "Worry Seed",
+            "Growth"
           ]
         },
         {
@@ -25010,10 +24893,10 @@
           "level": 19,
           "ability": "Gale Wings",
           "moves": [
-            "Slash",
-            "Wing Attack",
             "Quick Attack",
-            "Roost"
+            "Wing Attack",
+            "Roost",
+            "Leer"
           ]
         },
         {
@@ -25453,10 +25336,10 @@
           "level": 1,
           "ability": "Mold Breaker",
           "moves": [
-            "Metal Claw",
-            "Rapid Spin",
             "Mud-Slap",
-            "Fury Swipes"
+            "Scratch",
+            "Rototiller",
+            "Mud Sport"
           ],
           "ivs": 60
         }
@@ -25991,9 +25874,9 @@
           "ability": "Huge Power",
           "moves": [
             "Struggle Bug",
-            "Mach Punch",
             "Swift",
-            "Tackle"
+            "Light Screen",
+            "Reflect"
           ]
         }
       ]
@@ -26014,10 +25897,10 @@
           "level": 13,
           "ability": "Guts",
           "moves": [
-            "Rock Smash",
-            "Rock Throw",
+            "Low Sweep",
             "Pound",
-            "Low Kick"
+            "Leer",
+            "Focus Energy"
           ]
         }
       ]
@@ -26062,10 +25945,10 @@
           "level": 13,
           "ability": "Intimidate",
           "moves": [
-            "Faint Attack",
+            "Knock Off",
             "Low Sweep",
             "Headbutt",
-            "Low Kick"
+            "Leer"
           ]
         }
       ]
@@ -26084,12 +25967,12 @@
         {
           "species": "Timburr",
           "level": 13,
-          "ability": "Iron Fist",
+          "ability": "Guts",
           "moves": [
-            "Rock Smash",
-            "Rock Throw",
-            "Mach Punch",
-            "Low Kick"
+            "Low Sweep",
+            "Pound",
+            "Leer",
+            "Focus Energy"
           ]
         }
       ]
@@ -26560,7 +26443,7 @@
             "DragonBreath",
             "Mega Drain",
             "Bite",
-            "Agility"
+            "Screech"
           ]
         },
         {
@@ -26868,8 +26751,8 @@
           "moves": [
             "Bite",
             "Tackle",
-            "Baby-Doll Eyes",
-            "Leer"
+            "Leer",
+            "Charge"
           ]
         },
         {
@@ -26878,7 +26761,6 @@
           "ability": "Queenly Majesty",
           "moves": [
             "Razor Leaf",
-            "Take Down",
             "Rapid Spin",
             "Play Nice"
           ]
@@ -26902,7 +26784,7 @@
           "ability": "Speed Boost",
           "moves": [
             "Bug Bite",
-            "Mud-Slap",
+            "Bulldoze",
             "Fury Swipes",
             "Scratch"
           ]
@@ -26912,10 +26794,10 @@
           "level": 15,
           "ability": "Intimidate",
           "moves": [
-            "Wing Attack",
             "Quick Attack",
-            "Tackle",
-            "Endeavor"
+            "Wing Attack",
+            "Growl",
+            "Tackle"
           ]
         }
       ]
@@ -26937,8 +26819,8 @@
           "ability": "Analytic",
           "moves": [
             "Shock Wave",
-            "Magnet Bomb",
             "Tackle",
+            "Thunder Wave",
             "Supersonic"
           ]
         },
@@ -26947,9 +26829,6 @@
           "level": 8,
           "ability": "Chlorophyll",
           "moves": [
-            "Mega Drain",
-            "Nature Power",
-            "Growth",
             "Harden"
           ]
         }
@@ -26971,10 +26850,10 @@
           "level": 7,
           "ability": "Sturdy",
           "moves": [
-            "Mud-Slap",
-            "Ice Shard",
             "Rapid Spin",
-            "Tackle"
+            "Growl",
+            "Defense Curl",
+            "Flail"
           ]
         },
         {
@@ -26982,10 +26861,10 @@
           "level": 7,
           "ability": "Competitive",
           "moves": [
-            "Water Pulse",
             "Lick",
-            "Fury Swipes",
-            "Scratch"
+            "Scratch",
+            "Leer",
+            "Play Nice"
           ]
         }
       ]
@@ -27006,9 +26885,7 @@
           "level": 7,
           "ability": "Flash Fire",
           "moves": [
-            "Rock Blast",
-            "Scorching Sands",
-            "Incinerate",
+            "Smack Down",
             "Rapid Spin"
           ]
         },
@@ -27017,10 +26894,10 @@
           "level": 8,
           "ability": "Sheer Force",
           "moves": [
-            "Incinerate",
             "Lick",
-            "Fury Swipes",
-            "Scratch"
+            "Scratch",
+            "Leer",
+            "Play Nice"
           ]
         }
       ]
@@ -27043,7 +26920,6 @@
           "moves": [
             "ThunderShock",
             "Tackle",
-            "Nuzzle",
             "Tail Whip"
           ],
           "ivs": 60
@@ -27053,10 +26929,10 @@
           "level": 7,
           "ability": "Tough Claws",
           "moves": [
-            "Mega Drain",
             "Lick",
-            "Fury Swipes",
-            "Scratch"
+            "Scratch",
+            "Leer",
+            "Play Nice"
           ]
         }
       ]
@@ -27461,9 +27337,9 @@
           "ability": "Prankster",
           "moves": [
             "Assurance",
-            "Fake Out",
-            "Pursuit",
-            "Fury Swipes"
+            "Fury Swipes",
+            "Torment",
+            "Growl"
           ]
         },
         {
@@ -27472,9 +27348,9 @@
           "ability": "Hustle",
           "moves": [
             "Ice Fang",
-            "Headbutt",
             "Bite",
-            "Tackle"
+            "Tackle",
+            "Powder Snow"
           ],
           "form": 1
         }
@@ -28803,8 +28679,8 @@
           "ability": "Sheer Force",
           "moves": [
             "Fairy Wind",
-            "Covet",
             "Tackle",
+            "Play Nice",
             "Sweet Scent"
           ]
         },
@@ -28813,10 +28689,10 @@
           "level": 9,
           "ability": "Protean",
           "moves": [
-            "Water Pulse",
-            "Aerial Ace",
+            "Bubble",
             "Quick Attack",
-            "Lick"
+            "Growl",
+            "Pound"
           ]
         }
       ]
@@ -28838,8 +28714,8 @@
           "ability": "Sheer Force",
           "moves": [
             "Fairy Wind",
-            "Covet",
             "Tackle",
+            "Play Nice",
             "Sweet Scent"
           ]
         },
@@ -28850,8 +28726,8 @@
           "moves": [
             "Razor Leaf",
             "Rock Tomb",
-            "Bite",
-            "Tackle"
+            "Tackle",
+            "Growl"
           ]
         }
       ]
@@ -28873,8 +28749,8 @@
           "ability": "Sheer Force",
           "moves": [
             "Fairy Wind",
-            "Covet",
             "Tackle",
+            "Play Nice",
             "Sweet Scent"
           ]
         },
@@ -28883,10 +28759,10 @@
           "level": 9,
           "ability": "Magic Guard",
           "moves": [
-            "Incinerate",
+            "Ember",
             "Scratch",
-            "Grass Knot",
-            "Ember"
+            "Will-O-Wisp",
+            "Tail Whip"
           ]
         }
       ]
@@ -28907,10 +28783,7 @@
           "level": 7,
           "ability": "Contrary",
           "moves": [
-            "Tackle",
-            "Rock Tomb",
-            "Faint Attack",
-            "Teeter Dance"
+            "Tackle"
           ],
           "ivs": 60
         },
@@ -28944,9 +28817,8 @@
           "ability": "Grassy Surge",
           "moves": [
             "Fairy Wind",
-            "Magical Leaf",
-            "Tackle",
-            "Vine Whip"
+            "Vine Whip",
+            "Tackle"
           ]
         },
         {
@@ -28954,10 +28826,10 @@
           "level": 8,
           "ability": "Contrary",
           "moves": [
-            "Payback",
             "Peck",
             "Tackle",
-            "Wrap"
+            "Reflect",
+            "Constrict"
           ]
         }
       ]
@@ -28978,10 +28850,10 @@
           "level": 16,
           "ability": "Aftermath",
           "moves": [
-            "Charge Beam",
-            "Mirror Shot",
-            "Swift",
-            "Tackle"
+            "Shock Wave",
+            "Tackle",
+            "Rollout",
+            "Screech"
           ]
         },
         {
@@ -28991,8 +28863,8 @@
           "moves": [
             "ThunderShock",
             "Quick Attack",
-            "Fake Out",
-            "Feint"
+            "Thunder Wave",
+            "Baby-Doll Eyes"
           ]
         }
       ]
@@ -30998,8 +30870,8 @@
           "moves": [
             "Incinerate",
             "Extrasensory",
-            "Swift",
-            "Ember"
+            "Quick Attack",
+            "Tackle"
           ]
         },
         {
@@ -31157,10 +31029,9 @@
           "species": "Pidgey",
           "level": 10,
           "moves": [
+            "Tackle",
             "Gust",
-            "Quick Attack",
-            "Sand Attack",
-            "Wing Attack"
+            "FeatherDance"
           ],
           "ability": "No Guard"
         },
@@ -31170,8 +31041,8 @@
           "moves": [
             "Quick Attack",
             "Bite",
-            "Tail Whip",
-            "Tackle"
+            "Focus Energy",
+            "Tail Whip"
           ],
           "ability": "Guts"
         }
@@ -31194,8 +31065,8 @@
           "moves": [
             "Wing Attack",
             "Bite",
-            "Supersonic",
-            "Poison Fang"
+            "Astonish",
+            "Absorb"
           ],
           "ability": "Infiltrator"
         },
@@ -31203,10 +31074,10 @@
           "species": "Sentret",
           "level": 14,
           "moves": [
-            "Quick Attack",
-            "Fury Swipes",
+            "Headbutt",
+            "Foresight",
             "Defense Curl",
-            "Slam"
+            "Quick Attack"
           ],
           "ability": "Adaptability"
         }
@@ -31299,8 +31170,8 @@
           "moves": [
             "Water Gun",
             "Mud Shot",
-            "Slam",
-            "Yawn"
+            "Mud Sport",
+            "Tail Whip"
           ],
           "ability": "Unaware"
         },
@@ -31309,9 +31180,9 @@
           "level": 14,
           "moves": [
             "Struggle Bug",
-            "Double Kick",
-            "Quick Attack",
-            "Astonish"
+            "Assurance",
+            "Astonish",
+            "Tackle"
           ],
           "ability": "Tinted Lens"
         }
@@ -31345,8 +31216,8 @@
           "moves": [
             "Rock Throw",
             "Bite",
-            "Howl",
-            "Quick Attack"
+            "Tackle",
+            "Leer"
           ],
           "ability": "Sand Rush"
         }
@@ -35716,9 +35587,9 @@
           "level": 16,
           "moves": [
             "Bulldoze",
-            "Sucker Punch",
+            "Rock Blast",
             "Scratch",
-            "Sand Attack"
+            "Growl"
           ],
           "ability": "Arena Trap"
         },
@@ -35727,8 +35598,8 @@
           "level": 18,
           "moves": [
             "Karate Chop",
-            "Fury Swipes",
-            "Focus Energy",
+            "Rock Tomb",
+            "Covet",
             "Pursuit"
           ],
           "ability": "Defiant"
@@ -38276,7 +38147,7 @@
             "Quick Attack",
             "Bite",
             "Focus Energy",
-            "Hyper Fang"
+            "Tail Whip"
           ],
           "ability": "Guts"
         }

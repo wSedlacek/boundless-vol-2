@@ -10,6 +10,8 @@ SECTIONS {
     }
     .data : ALIGN(4) {
         *(.data*)
+        *(.bss*)
+        *(COMMON)
     }
     /DISCARD/ : {
         *(.ARM.attributes)

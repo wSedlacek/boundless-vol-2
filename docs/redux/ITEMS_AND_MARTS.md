@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — PokéMarts & Overworld Items Guide
 
-> Auto-generated from `data/redux/economy_marts.json` (22 PokéMarts) and `data/redux/economy_items.json` (131 ground/hidden/Johto items).
+> Auto-generated from `data/redux/economy_marts.json` (22 PokéMarts) and `data/redux/economy_items.json` (133 ground/hidden/Johto items).
 > **Law 9 Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
 
 ## 1. Curated PokéMarts (22)
@@ -79,7 +79,7 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **Fire Stone** | Split 2 — Castelia Sewers (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Sun Stone** | Split 3 — Route 16 (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Thunderstone** | Split 3 — Nimbasa City (Free) | Mart 5 (Split 8) | ₽2,100 |
-| **Leaf Stone** | Split 3 — Route 16 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Leaf Stone** | Split 3 — Lostlorn Forest (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Water Stone** | Split 4 — Driftveil City (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Moon Stone** | Split 4 — Route 5 (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Linking Cord** | Split 5 — Mistralton City (Free) | Mart 5 (Split 8) | ₽3,000 |
@@ -102,23 +102,23 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | **Metal Coat** | Split 1 — Virbank Complex | 2 lines: Onix→Steelix [S2], Scyther→Scizor [S4] |
 | **Fire Stone** | Split 2 — Castelia Sewers | 6 lines: Eevee→Flareon [S0], Growlithe→Arcanine [S1], Hisuian Growlithe→Hisuian Arcanine [S1], Capsakid→Scovillain [S3], Vulpix→Ninetales [S9], Pansear→Simisear |
 | **Sun Stone** | Split 3 — Route 16 | 5 lines: Cottonee→Whimsicott [S0], Petilil→Lilligant [S0], Sunkern→Sunflora [S0], Helioptile→Heliolisk [S3], Gloom→Bellossom |
-| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Eevee→Jolteon [S0], Tadbulb→Bellibolt [S0], Magneton→Magnezone [S3], Charjabug→Vikavolt [S5], Nosepass→Probopass [S5], Eelektrik→Eelektross [S7], Pikachu→Raichu |
-| **Leaf Stone** | Split 3 — Route 16 | 8 lines: Eevee→Leafeon [S0], Hisuian Voltorb→Hisuian Electrode [S0], Petilil→Hisuian Lilligant [S0], Exeggcute→Exeggutor, Gloom→Vileplume, Nuzleaf→Shiftry, Pansage→Simisage, Weepinbell→Victreebel |
+| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Eevee→Jolteon [S0], Tadbulb→Bellibolt [S0], Pikachu→Raichu [S2], Magneton→Magnezone [S3], Charjabug→Vikavolt [S5], Nosepass→Probopass [S5], Eelektrik→Eelektross [S7] |
+| **Leaf Stone** | Split 3 — Lostlorn Forest | 8 lines: Eevee→Leafeon [S0], Hisuian Voltorb→Hisuian Electrode [S0], Petilil→Hisuian Lilligant [S0], Exeggcute→Exeggutor, Gloom→Vileplume, Nuzleaf→Shiftry, Pansage→Simisage, Weepinbell→Victreebel |
 | **Water Stone** | Split 4 — Driftveil City | 5 lines: Lombre→Ludicolo [S3], Poliwhirl→Poliwrath [S5], Staryu→Starmie [S6], Panpour→Simipour, Shellder→Cloyster |
-| **Moon Stone** | Split 4 — Route 5 | 6 lines: Skitty→Delcatty [S2], Clefairy→Clefable [S6], Jigglypuff→Wigglytuff, Munna→Musharna, Nidorina→Nidoqueen, Nidorino→Nidoking |
+| **Moon Stone** | Split 4 — Route 5 | 6 lines: Clefairy→Clefable [S2], Skitty→Delcatty [S2], Jigglypuff→Wigglytuff, Munna→Musharna, Nidorina→Nidoqueen, Nidorino→Nidoking |
 | **Linking Cord** | Split 5 — Mistralton City | 11 lines: Boldore→Gigalith [S2], Karrablast→Escavalier [S3], Shelmet→Accelgor [S3], Alolan Graveler→Alolan Golem [S5], Gurdurr→Conkeldurr [S5], Haunter→Gengar [S6], Phantump→Trevenant [S9], Graveler→Golem, Kadabra→Alakazam, Machoke→Machamp, Pumpkaboo→Gourgeist |
-| **Shiny Stone** | Split 5 — Route 6 | 10 lines: Roselia→Roserade [S3], Minccino→Cinccino [S4], Togetic→Togekiss [S6], Dartrix→Decidueye (F1), Floette (F1)→Florges, Floette (F2)→Florges, Floette (F3)→Florges, Floette (F4)→Florges, Floette (F6)→Florges, Floette→Florges |
+| **Shiny Stone** | Split 5 — Route 6 | 10 lines: Roselia→Roserade [S3], Minccino→Cinccino [S4], Togetic→Togekiss [S6], Dartrix→Decidueye (F1), Floette (F1)→Florges (F1), Floette (F2)→Florges (F2), Floette (F3)→Florges (F3), Floette (F4)→Florges (F4), Floette (F6)→Florges, Floette→Florges |
 | **Dusk Stone** | Split 5 — Route 7 | 6 lines: Murkrow→Honchkrow [S4], Lampent→Chandelure [S5], Misdreavus→Mismagius [S9], Dewott→Hisuian Samurott, Doublade→Aegislash, Quilava→Hisuian Typhlosion |
 | **Razor Claw** | Split 6 — Route 13 | 2 lines: Sneasel→Weavile [S6], Hisuian Sneasel→Sneasler [S7] |
-| **Dawn Stone** | Split 6 — Route 14 | 3 lines: Kirlia→Gallade [S5], Rufflet→Hisuian Braviary [S7], Snorunt→Froslass |
+| **Dawn Stone** | Split 6 — Route 14 | 3 lines: Kirlia→Gallade [S5], Snorunt→Froslass [S5], Rufflet→Hisuian Braviary [S7] |
 | **Ice Stone** | Split 6 — Undella Town | 7 lines: Eevee→Glaceon [S0], Alolan Sandshrew→Alolan Sandslash [S5], Alolan Vulpix→Alolan Ninetales [S5], Crabrawler→Crabmnable [S7], Bergmite→Avalugg (F1), Cetoddle→Cetitan, Galarian Darumaka→Galarian Darmanitan |
 
 ### Normal-Mode Counter Replacement Resource Budget (Live-Computed from `curriculum.json` & `a/0/2/4`)
-- **Before Roxie (Split 1, Cap Lv 18):** Wild counters spawn at **>=5% floor** (expected `20` encounters, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽10,000** each; **0 BP / 0 Shard grind**.
+- **Before Roxie (Split 1, Cap Lv 18):** Standard wild counters spawn at **>=5% floor** (`16` curated ultra-rares at `4%`, `<2%` of Dex; expected `20` encounters at `5%`, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽10,000** each; **0 BP / 0 Shard grind**.
 - **Before Skyla (Split 5, Cap Lv 41):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional since Slot 1/2 are both viable).
 - **Before Unova League (Split 8, Cap Lv 72–62):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽100–₽3,000**, from `₽100` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽100` Heart Scales, `₽200` Shards, `₽10` Repels, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
 
-## 3. Overworld, Hidden & Johto Item Upgrades (131)
+## 3. Overworld, Hidden & Johto Item Upgrades (133)
 
 | Kind | Location / Script | Replaced Item | New Redux Reward |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `overworld_ball` | Castelia City | ~~Repel~~ | **Occa Berry** ×2 |
 | `overworld_ball` | Castelia Sewers | ~~X Special~~ | **Safety Goggles** |
 | `overworld_ball` | Castelia Sewers | ~~X Sp. Def~~ | **Lum Berry** ×2 |
-| `overworld_ball` | Castelia Sewers | ~~Pearl~~ | **Fire Stone** |
+| `overworld_ball` | Castelia Sewers | ~~Rare Bone~~ | **Fire Stone** |
 | `overworld_ball` | Route 4 | ~~Stardust~~ | **Terrain Extender** |
 | `overworld_ball` | Desert Resort | ~~Stardust~~ | **Smooth Rock** |
 | `overworld_ball` | Desert Resort | ~~Nugget~~ | **Focus Sash** |
@@ -175,9 +175,9 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `overworld_ball` | Victory Road | ~~Escape Rope~~ | **Focus Sash** |
 | `overworld_ball` | Victory Road | ~~Max Repel~~ | **Choice Specs** |
 | `overworld_ball` | Twist Mountain | ~~Full Restore~~ | **Booster Energy** |
-| `hidden_item` | Route 20 | ~~Big Mushroom~~ | **Oran Berry** ×3 |
+| `hidden_item` | Route 20 | ~~Poké Ball~~ | **Oran Berry** ×3 |
 | `hidden_item` | Virbank City | ~~Antidote~~ | **Pecha Berry** ×3 |
-| `hidden_item` | Virbank Complex | ~~Pearl~~ | **Metal Coat** |
+| `hidden_item` | Virbank Complex | ~~Great Ball~~ | **Metal Coat** |
 | `hidden_item` | Virbank Complex | ~~TinyMushroom~~ | **Ability Capsule** |
 | `hidden_item` | Route 16 | ~~TinyMushroom~~ | **Sun Stone** |
 | `hidden_item` | Route 6 | ~~Big Mushroom~~ | **Shiny Stone** |
@@ -186,13 +186,13 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `hidden_item` | Abundant Shrine | ~~Big Mushroom~~ | **Grassy Seed** |
 | `hidden_item` | Abundant Shrine | ~~TinyMushroom~~ | **Ability Patch** |
 | `hidden_item` | Village Bridge | ~~Big Mushroom~~ | **Bottle Cap** |
-| `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Thunderstone** |
-| `hidden_item` | Driftveil City | ~~Pass Orb~~ | **Water Stone** |
-| `hidden_item` | Mistralton City | ~~Pass Orb~~ | **Linking Cord** |
+| `hidden_item` | Nimbasa City | ~~Thunderstone~~ | **Thunderstone** |
+| `hidden_item` | Driftveil City | ~~Rare Bone~~ | **Water Stone** |
+| `hidden_item` | Mistralton City | ~~Flying Gem~~ | **Linking Cord** |
 | `hidden_item` | Icirrus City | ~~Pass Orb~~ | **Sitrus Berry** ×2 |
 | `hidden_item` | Opelucid City | ~~Pass Orb~~ | **Ability Patch** |
 | `hidden_item` | Lacunosa Town | ~~Pass Orb~~ | **Shed Shell** |
-| `hidden_item` | Undella Town | ~~Pass Orb~~ | **Ice Stone** ×2 |
+| `hidden_item` | Undella Town | ~~Pearl~~ | **Ice Stone** ×2 |
 | `hidden_item` | Black City | ~~Pass Orb~~ | **Red Card** |
 | `hidden_item` | White Forest | ~~Pass Orb~~ | **Ability Capsule** |
 | `hidden_item` | Nimbasa City | ~~Pass Orb~~ | **Yache Berry** ×2 |
@@ -205,18 +205,18 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `hidden_item` | Undella Town | ~~Pass Orb~~ | **Assault Vest** |
 | `hidden_item` | Black City | ~~Pass Orb~~ | **Leftovers** |
 | `hidden_item` | White Forest | ~~Pass Orb~~ | **Choice Scarf** |
-| `hidden_item` | Route 5 | ~~Pass Orb~~ | **Moon Stone** |
+| `hidden_item` | Route 5 | ~~Hyper Potion~~ | **Moon Stone** |
 | `hidden_item` | Route 6 | ~~Pass Orb~~ | **Eviolite** |
 | `hidden_item` | Route 7 | ~~Pass Orb~~ | **Heavy-Duty Boots** |
 | `hidden_item` | Route 8 | ~~Pass Orb~~ | **Life Orb** |
 | `hidden_item` | Route 9 | ~~Pass Orb~~ | **Gold Bottle Cap** |
 | `hidden_item` | Route 11 | ~~Pass Orb~~ | **Rocky Helmet** |
 | `hidden_item` | Route 12 | ~~Pass Orb~~ | **Bottle Cap** |
-| `hidden_item` | Route 13 | ~~Pass Orb~~ | **Razor Claw** |
-| `hidden_item` | Route 14 | ~~Pass Orb~~ | **Dawn Stone** ×2 |
+| `hidden_item` | Route 13 | ~~Big Pearl~~ | **Razor Claw** |
+| `overworld_ball` | Route 14 | ~~Heart Scale~~ | **Dawn Stone** ×2 |
 | `hidden_item` | Route 15 | ~~Pass Orb~~ | **Power Herb** |
 | `hidden_item` | Route 15 | ~~Pass Orb~~ | **Safety Goggles** |
-| `hidden_item` | Route 16 | ~~Pass Orb~~ | **Leaf Stone** |
+| `hidden_item` | Lostlorn Forest | ~~Leaf Stone~~ | **Leaf Stone** |
 | `script_gift_28` | Route 10 | ~~Max Potion~~ | **Heavy-Duty Boots** |
 | `script_gift_28` | Olivine City | ~~Full Heal~~ | **Choice Scarf** |
 | `script_gift_28` | Olivine City | ~~Pearl~~ | **Choice Band** |
@@ -253,3 +253,5 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `hidden_item` | Route 4 | ~~Hyper Potion~~ | **Air Balloon** |
 | `hidden_item` | Route 4 | ~~Stardust~~ | **Wacan Berry** ×2 |
 | `overworld_ball` | Reversal Mountain | ~~Nugget~~ | **Heat Rock** |
+| `overworld_ball` | Lostlorn Forest | ~~Pinsirite~~ | **Beedrillite** |
+| `script_gift_28_800c` | Route 12 | ~~Beedrillite~~ | **Pinsirite** |
