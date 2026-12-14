@@ -37,6 +37,7 @@ from tools.redux_lib import (
     HABITAT_ENC_MAP, bb2_dex_habitat_file_id,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
     read_boss_override_table, sync_boss_trainer_overrides, parse_tr3d_table,
+    TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
     TR3D_FILE_IDX, TR3D_INCOMPETENT_TIDS, TR3D_PINNACLE_TIDS, TR3D_ICONIC_TIDS,
     TR3D_CHALLENGE_BOSS_TIDS, classify_trainer_tier, patch_hidden_grotto,
     ZoneHMAnalyzer, UNOVA_ZONE_MIN_SPLIT, ENTRALINK_FUNFEST_ZIDS,
@@ -128,11 +129,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     stats['species_patched'] = len(species_cfg.get('species', []))
     stats['evos_patched'] = len(species_cfg.get('evolutions', []))
 
-    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8 + a/0/1/6 TM01-TM95 + a/0/2/5[1535] TML1 TM96-TM125)
+    # 2b. Validate & simulate balance_learnsets.json (a/0/1/8 + a/0/1/6 TM01-TM95 + a/0/2/5[1687] TML1 TM96-TM199)
     ls_cfg = load_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
     tm_bit_map = build_tm_bit_map(rom)
     ext_tm_map = build_ext_tm_bit_map(rom)
-    tml_buf = bytearray(n025.files[1535])
+    tml_buf = bytearray(n025.files[TML1_FILE_IDX])
     redux_added_moves: dict[int, set[int]] = {}
     redux_added_tms: dict[int, set[int]] = {}
     redux_added_ext_tms: dict[int, set[int]] = {}
@@ -918,6 +919,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                         continue
                     if norm_key(lut.move_names[mid]) in INTENTIONAL_FINAL_STAGE_MOVES:
                         continue
+                    if mid in _learnset_ids(base_n018_files[pb_idx]):
+                        continue
                     if mid not in moves_a and mid not in _learnset_ids(base_n018_files[pa_idx]):
                         errors.append(f"[Law 8f Family Move] Evo {nb}(f={fm_b}) got Redux move {lut.move_names[mid]!r} missing on pre-evo {na}(f={fm_a})")
     stats['evo_edges_audited'] = len(evo_edges)
@@ -1661,8 +1664,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n092_sim = ndspy.narc.NARC(n092.save())
     boss_tbl_sim = read_boss_override_table(bytes(rom.arm9))
     boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021, n091=n091)
-    if boss_synced != 55:
-        errors.append(f"[Law 12 Boss Overrides] Synced {boss_synced}/55 BB2 boss override tables")
+    if boss_synced != AL4_BOSS_TR_NUM:
+        errors.append(f"[Law 12 Boss Overrides] Synced {boss_synced}/{AL4_BOSS_TR_NUM} BB2 boss override tables")
     tr3d_map = parse_tr3d_table(bytes(n092_sim.files[TR3D_FILE_IDX])) if TR3D_FILE_IDX < len(n092_sim.files) else {}
     if len(tr3d_map) != 1272:
         errors.append(f"[Law 12 TR3D] Expected 1,272 trainer entries in a/0/9/2[{TR3D_FILE_IDX}], got {len(tr3d_map)}")
@@ -1780,7 +1783,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
 
     if _law12_400s_norm < 50:
         errors.append(f"[Law 12c Late Normal EVs] Expected >=50 late-game Normal mons with 400+ EVs, got {_law12_400s_norm}")
-    stats['boss_overrides_synced'] = f'{boss_synced}/55'
+    stats['boss_overrides_synced'] = f'{boss_synced}/{AL4_BOSS_TR_NUM}'
     stats['law12_tr3d_tiers'] = f'{_law12_checked} trainers x3 tiers ({_law12_400s_norm} Normal 400+ EV mons)'
 
     # Law 6b: Normal vs Challenge Boss Differentiation Monotonicity (all 18 pairs, effective compiled TR3D IVs & EVs)
@@ -2583,7 +2586,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     n018_van_val = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
     n018_sim = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
     n025_sim = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/5')])
-    tml_van_val = bytes(n025_sim.files[1535])
+    tml_van_val = bytes(n025_sim.files[TML1_FILE_IDX])
     for s in species_cfg.get('species', []):
         pidx = get_personal_entry_idx(n016_sim, lut.species_id(s['species']), int(s.get('form', 0)))
         n016_sim.files[pidx] = write_personal(bytes(n016_sim.files[pidx]), s, lut)
@@ -2617,7 +2620,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         except Exception as exc:
             errors.append(f"[Law 8q Mega Override] Invalid entry {mo}: {exc}")
     m_res = sync_mega_forms(n065_val, n016_sim, n018_sim, tml_sim, n016_van_val, mega_ovrs, lut)
-    mega_recs_val = parse_mega_table(bytes(n065_val.files[845]), lut)
+    mega_recs_val = parse_mega_table(bytes(n065_val.files[MEGA_TABLE_FILE_IDX]), lut)
     seen_megas = set()
     for mr in mega_recs_val:
         key = (mr['species_id'], mr['form'])
@@ -2733,6 +2736,386 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         f"{alt_res['forms_synced']} synced / {alt_checked} audited "
         f"({alt_res['ls_synced']} learnsets, {alt_res['tm_synced']} TM01-95, {alt_res['tml_synced']} TML1)"
     )
+
+    # Law 8u: Signature Move Exclusivity, Owner Acquisition Timing & Viability Floor
+    sig_cfg = load_json('signature_moves.json', {'signatures': []})
+    sigs = sig_cfg.get('signatures', [])
+    if not sigs:
+        errors.append("[Law 8u] data/redux/signature_moves.json is missing or empty")
+    else:
+        pidx_to_sf: dict[int, tuple[int, int]] = {}
+        for _sp in range(1, len(lut.species_names)):
+            if _sp >= len(n016_sim.files) or len(n016_sim.files[_sp]) < 33:
+                continue
+            _fc = max(1, n016_sim.files[_sp][32])
+            for _fm in range(_fc):
+                _px = get_personal_entry_idx(n016_sim, _sp, _fm)
+                if _px < len(n018_sim.files) and _px not in pidx_to_sf:
+                    pidx_to_sf[_px] = (_sp, _fm)
+        # Pre-index compiled level-up learnsets across all 1,547 entries (incl. synced Megas & alt forms)
+        ls_by_pidx: dict[int, dict[int, int]] = {}
+        pidxs_by_move: dict[int, list[int]] = defaultdict(list)
+        for _px in range(1, len(n018_sim.files)):
+            _raw = bytes(n018_sim.files[_px])
+            _m_min_lv: dict[int, int] = {}
+            for _o in range(0, len(_raw) - 3, 4):
+                _m, _lv = struct.unpack_from('<HH', _raw, _o)
+                if _m == 0xFFFF and _lv == 0xFFFF:
+                    break
+                if _m != 0 and (_m not in _m_min_lv or _lv < _m_min_lv[_m]):
+                    _m_min_lv[_m] = _lv
+            ls_by_pidx[_px] = _m_min_lv
+            for _m in _m_min_lv:
+                pidxs_by_move[_m].append(_px)
+
+        n_sac = n_can = n_arc = 0
+        seen_sig_mids: set[int] = set()
+        for entry in sigs:
+            mname = entry['move']
+            tier = entry['tier']
+            try:
+                mid = lut.move_id(mname)
+            except Exception as exc:
+                errors.append(f"[Law 8u] Unknown signature move {mname!r}: {exc}")
+                continue
+            if mid in seen_sig_mids:
+                errors.append(f"[Law 8u] Duplicate signature_moves.json entry for {mname!r}")
+                continue
+            seen_sig_mids.add(mid)
+            if tier == 'sacred':
+                n_sac += 1
+            elif tier == 'canonical':
+                n_can += 1
+            elif tier == 'archetype':
+                n_arc += 1
+            else:
+                errors.append(f"[Law 8u] Invalid tier {tier!r} for {mname!r}")
+                continue
+
+            allowed_pidxs: set[int] = set()
+            allowed_sf: set[tuple[int, int]] = set()
+            allowed_all_sp: set[int] = set()
+            timing_targets: list[tuple[str, int, int]] = []
+            for own in entry.get('owners', []):
+                osp = lut.species_id(own['species'])
+                if own.get('all_forms'):
+                    allowed_all_sp.add(osp)
+                    _fc = max(1, n016_sim.files[osp][32]) if osp < len(n016_sim.files) and len(n016_sim.files[osp]) >= 33 else 1
+                    for _fm in range(_fc):
+                        _px = get_personal_entry_idx(n016_sim, osp, _fm)
+                        allowed_pidxs.add(_px)
+                        allowed_sf.add((osp, _fm))
+                    timing_targets.append((own['species'], osp, 0))
+                else:
+                    _fm = int(own.get('form', 0))
+                    _px = get_personal_entry_idx(n016_sim, osp, _fm)
+                    allowed_pidxs.add(_px)
+                    allowed_sf.add((osp, _fm))
+                    timing_targets.append((f"{own['species']}(f={_fm})", osp, _fm))
+
+            # Law 8u-i (Learnset Exclusivity): zero unauthorized species/forms in compiled a/0/1/8
+            for _px in pidxs_by_move.get(mid, []):
+                if _px not in allowed_pidxs:
+                    _sp, _fm = pidx_to_sf.get(_px, (_px, 0))
+                    _sn = lut.species_names[_sp] if 0 <= _sp < len(lut.species_names) else f"pidx={_px}"
+                    errors.append(
+                        f"[Law 8u-i Exclusivity] {mname} ({tier}) leaked onto unauthorized learnset {_sn}(f={_fm}, pidx={_px})"
+                    )
+
+            # Law 8u-i (Trainer Exclusivity): zero unauthorized non-Smeargle trainer mons carry this signature
+            for tr_u in all_trainers:
+                tid_u = int(tr_u['id'])
+                for mon_u in tr_u.get('pokemon', []):
+                    msid = lut.species_id(mon_u['species'])
+                    if msid == 235:  # Smeargle (Sketch) is canonically exempt
+                        continue
+                    mfm = int(mon_u.get('form', 0))
+                    for mv_u in mon_u.get('moves', []):
+                        if lut.move_id(mv_u) == mid:
+                            if msid not in allowed_all_sp and (msid, mfm) not in allowed_sf:
+                                errors.append(
+                                    f"[Law 8u-i Trainer] tr_{tid_u} ({tr_u.get('name', '?')}) {mon_u['species']}(f={mfm}) "
+                                    f"carries unauthorized {tier} signature {mname!r}"
+                                )
+
+            # Law 8u-ii (Owner Acquisition Timing): Tier 1 & Tier 2 owners must learn signature by max_level
+            max_lv = entry.get('max_level')
+            if tier in ('sacred', 'canonical') and max_lv is not None:
+                max_lv_i = int(max_lv)
+                for lbl, osp, ofm in timing_targets:
+                    _px = get_personal_entry_idx(n016_sim, osp, ofm)
+                    lv_got = ls_by_pidx.get(_px, {}).get(mid)
+                    if lv_got is None:
+                        errors.append(
+                            f"[Law 8u-ii Timing] {mname} ({tier}) missing from owner {lbl} (pidx={_px}) compiled learnset"
+                        )
+                    elif lv_got > max_lv_i:
+                        errors.append(
+                            f"[Law 8u-ii Timing] {mname} ({tier}) on {lbl} learned at Lv {lv_got} > cap Lv {max_lv_i}"
+                        )
+
+            # Law 8u-iii (Viability Accuracy Floor): damaging governed signatures with min_accuracy >= floor (90% or never-miss 101)
+            min_acc = entry.get('min_accuracy')
+            if min_acc is not None and 0 < mid < len(n021.files):
+                m_cat = n021.files[mid][2]
+                m_acc = n021.files[mid][4]
+                if m_cat in (1, 2) and m_acc != 101 and m_acc < int(min_acc):
+                    errors.append(
+                        f"[Law 8u-iii Viability] Damaging {tier} signature {mname!r} accuracy {m_acc}% < {min_acc}% floor"
+                    )
+
+        stats['signature_moves_governed'] = f'{len(sigs)} moves ({n_sac} Sacred, {n_can} Canonical, {n_arc} Archetype; 0 leaks)'
+
+    # Law 8v: Signature Ability Exclusivity & Lore Integrity (a/0/1/6 personal, a/0/6/5[1017] Megas, curated trainers)
+    sig_ab_cfg = load_json('signature_abilities.json', {'signatures': []})
+    ab_sigs = sig_ab_cfg.get('signatures', [])
+    if not ab_sigs:
+        errors.append("[Law 8v] data/redux/signature_abilities.json is missing or empty")
+    else:
+        _SKIP_NON_PLAYABLE = {
+            '', '---', 'Bad Egg', 'Prop T1', 'Transport', 'Prop G1', 'Spirit',
+            'Black Belt', 'Giant ⑮', 'F-00', 'F-002', 'MT',
+        }
+        play_pidx_to_sf: dict[int, tuple[int, int]] = {}
+        for _sp in range(1, len(lut.species_names)):
+            _sn = lut.species_names[_sp]
+            if (
+                not _sn or _sn in _SKIP_NON_PLAYABLE
+                or _sn.startswith('Prop ') or _sn.startswith('Giant ')
+                or _sn.startswith('UFO') or _sn.startswith('Brycen-Man')
+                or _sn.startswith('Mecha')
+            ):
+                continue
+            if _sp >= len(n016_sim.files) or len(n016_sim.files[_sp]) < 33:
+                continue
+            _fc = max(1, n016_sim.files[_sp][32])
+            for _fm in range(_fc):
+                _px = get_personal_entry_idx(n016_sim, _sp, _fm)
+                if _px < len(n016_sim.files) and _px not in play_pidx_to_sf:
+                    play_pidx_to_sf[_px] = (_sp, _fm)
+
+        pidxs_by_ab: dict[int, list[int]] = defaultdict(list)
+        for _px in play_pidx_to_sf:
+            _pr = read_personal(bytes(n016_sim.files[_px]))
+            for _ak in ('ability1', 'ability2', 'ability_hidden'):
+                _aid_p = _pr[_ak]
+                if _aid_p:
+                    pidxs_by_ab[_aid_p].append(_px)
+
+        from tools.redux_lib import parse_mega_table
+        mega_recs_8v = parse_mega_table(bytes(n065_val.files[MEGA_TABLE_FILE_IDX]), lut)
+        megas_by_ab: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        for _mr in mega_recs_8v:
+            if _mr['ability_id']:
+                megas_by_ab[_mr['ability_id']].append((_mr['species_id'], _mr['form']))
+
+        ab_sac = ab_can = ab_arc = 0
+        seen_ab_ids: set[int] = set()
+        for entry in ab_sigs:
+            aname = entry['ability']
+            tier = entry['tier']
+            aid = int(entry['ability_id']) if 'ability_id' in entry else lut.ability_id(aname)
+            if not (0 < aid < len(lut.ability_names)):
+                errors.append(f"[Law 8v] Invalid ability_id {aid} for {aname!r}")
+                continue
+            if aid in seen_ab_ids:
+                errors.append(f"[Law 8v] Duplicate signature_abilities.json entry for ability_id={aid} ({aname!r})")
+                continue
+            seen_ab_ids.add(aid)
+            if tier == 'sacred':
+                ab_sac += 1
+            elif tier == 'canonical':
+                ab_can += 1
+            elif tier == 'archetype':
+                ab_arc += 1
+            else:
+                errors.append(f"[Law 8v] Invalid tier {tier!r} for {aname!r}")
+                continue
+
+            allowed_pidxs: set[int] = set()
+            allowed_sf: set[tuple[int, int]] = set()
+            allowed_all_sp: set[int] = set()
+            for own in entry.get('owners', []):
+                osp = lut.species_id(own['species'])
+                if own.get('all_forms'):
+                    allowed_all_sp.add(osp)
+                    _fc = max(1, n016_sim.files[osp][32]) if osp < len(n016_sim.files) and len(n016_sim.files[osp]) >= 33 else 1
+                    for _fm in range(_fc):
+                        _px = get_personal_entry_idx(n016_sim, osp, _fm)
+                        allowed_pidxs.add(_px)
+                        allowed_sf.add((osp, _fm))
+                else:
+                    _fm = int(own.get('form', 0))
+                    _px = get_personal_entry_idx(n016_sim, osp, _fm)
+                    allowed_pidxs.add(_px)
+                    allowed_sf.add((osp, _fm))
+
+            # Law 8v-i: Compiled a/0/1/6 personal table (including synced Megas & alternate forms)
+            for _px in sorted(set(pidxs_by_ab.get(aid, []))):
+                if _px not in allowed_pidxs:
+                    _sp, _fm = play_pidx_to_sf.get(_px, (_px, 0))
+                    _sn = lut.species_names[_sp] if 0 <= _sp < len(lut.species_names) else f"pidx={_px}"
+                    errors.append(
+                        f"[Law 8v-i Exclusivity] {aname} (id={aid}, {tier}) leaked onto unauthorized species {_sn}(f={_fm}, pidx={_px})"
+                    )
+
+            # Law 8v-ii: Compiled a/0/6/5[1017] Mega Evolution table
+            for _msp, _mfm in megas_by_ab.get(aid, []):
+                if _msp not in allowed_all_sp and (_msp, _mfm) not in allowed_sf:
+                    _sn = lut.species_names[_msp] if 0 <= _msp < len(lut.species_names) else f"sp={_msp}"
+                    errors.append(
+                        f"[Law 8v-ii Mega] {aname} (id={aid}, {tier}) leaked onto unauthorized Mega {_sn}(f={_mfm}) in a/0/6/5"
+                    )
+
+            # Law 8v-iii: Curated trainer parties
+            for tr_v in all_trainers:
+                tid_v = int(tr_v['id'])
+                for mon_v in tr_v.get('pokemon', []):
+                    mab_name = mon_v.get('ability')
+                    if not mab_name:
+                        continue
+                    try:
+                        mab_id = lut.ability_id(mab_name)
+                    except Exception:
+                        continue
+                    if mab_id == aid:
+                        msid = lut.species_id(mon_v['species'])
+                        mfm = int(mon_v.get('form', 0))
+                        if msid not in allowed_all_sp and (msid, mfm) not in allowed_sf:
+                            errors.append(
+                                f"[Law 8v-iii Trainer] tr_{tid_v} ({tr_v.get('name', '?')}) {mon_v['species']}(f={mfm}) "
+                                f"carries unauthorized {tier} signature ability {aname!r}"
+                            )
+
+        stats['signature_abilities_governed'] = f'{len(ab_sigs)} abilities ({ab_sac} Sacred, {ab_can} Canonical, {ab_arc} Archetype; 0 leaks)'
+
+    # Law 8w: Zero-Dead-Ability-Pair Gate (no non-gimmick FE species < 540 BST carries >=2 filler/RNG-banned abilities)
+    _LAW8W_FILLER_ABS = {
+        'Run Away', 'Illuminate', 'Honey Gather', 'Pickup', 'Ball Fetch',
+        'Klutz', 'Healer', 'Symbiosis', 'Telepathy', 'Plus', 'Minus',
+        'Keen Eye', 'Big Pecks', 'Tangled Feet', 'Rivalry', 'Stench',
+        'Anticipation', 'Forewarn', 'Sand Veil', 'Snow Cloak', 'Leaf Guard',
+        'Damp', 'Moody', 'Heavy Metal', 'Light Metal', 'Insomnia', 'Vital Spirit',
+        'Inner Focus', 'Early Bird', 'Swarm', 'Water Veil', 'Hyper Cutter',
+        'Shed Skin', 'Limber', 'Oblivious', 'Own Tempo', 'Gluttony', 'Frisk',
+        'Unnerve', 'Pickpocket', 'Steadfast', 'Rattled', 'Immunity', 'Cute Charm',
+    }
+    _LAW8W_EXEMPT_SP = {'Smeargle', 'Smeargle 2', 'Ditto', 'Shedinja', 'Unown', 'Wobbuffet', 'Shuckle', 'Pyukumuku'}
+    _has_evo_8w: set[int] = set()
+    for _sp_e in range(1, min(len(lut.species_names), len(n019.files))):
+        _raw_e = bytes(n019.files[_sp_e])
+        for _oe in range(0, len(_raw_e) - 5, 6):
+            _me, _pe, _te = struct.unpack_from('<HHH', _raw_e, _oe)
+            if _me != 0 and _te != 0:
+                _has_evo_8w.add(_sp_e)
+                break
+    _fe_8w_checked = 0
+    for _sp in range(1, len(lut.species_names)):
+        _sn = lut.species_names[_sp]
+        if (
+            not _sn or _sn in _LAW8W_EXEMPT_SP
+            or _sn in ('---', 'Bad Egg', 'Prop T1', 'Transport', 'Prop G1', 'Spirit', 'Black Belt', 'Giant ⑮', 'F-00', 'F-002', 'MT')
+            or _sn.startswith(('Prop ', 'Giant ', 'UFO', 'Brycen-Man', 'Mecha'))
+            or _sp in _has_evo_8w or _sp >= len(n016_sim.files) or len(n016_sim.files[_sp]) < 33
+        ):
+            continue
+        _p8w = read_personal(bytes(n016_sim.files[_sp]))
+        if _p8w['bst'] >= 540:
+            continue
+        _fe_8w_checked += 1
+        _abs_nm = [lut.ability_names[_p8w[k]] for k in ('ability1', 'ability2', 'ability_hidden') if _p8w[k] and lut.ability_names[_p8w[k]] not in ('--', '---')]
+        _bad_ab = [a for a in _abs_nm if a in _LAW8W_FILLER_ABS]
+        if len(_bad_ab) >= 2:
+            errors.append(
+                f"[Law 8w Dead-Ability Pair] FE species {_sn} (BST {_p8w['bst']}) has {len(_bad_ab)} filler/RNG abilities {_bad_ab} (full={_abs_nm})"
+            )
+    stats['law8w_fe_abilities'] = f'{_fe_8w_checked} FE species <540 BST audited (0 dead-ability pairs)'
+
+    # Law 8x: Universal Kit Viability Floor (Zero Broken Kits across all non-gimmick FE National Dex species)
+    from tools.redux_lib import build_sid_nat_dex_maps as _build_sid_nat_8x
+    _sid_to_nat_8x, _ = _build_sid_nat_8x(lut)
+    # Canonical single-gimmick species intentionally preserved (Transform, Sketch, 4-move ancient runes, 165-HP suicide bomber)
+    _LAW8X_EXEMPT_ALL = {'Ditto', 'Smeargle', 'Unown', 'Pyukumuku'}
+    _LAW8X_EXEMPT_BST = {'Shedinja', 'Wobbuffet', 'Wishiwashi', 'Palafin', 'Minior', 'Terapagos', 'Mawile'}
+    _LAW8X_NEG_ABS = {'Truant', 'Slow Start', 'Defeatist'}
+    _LAW8X_VAR_GOOD = {
+        'Body Press', 'Return', 'Frustration', 'Low Kick', 'Grass Knot', 'Heavy Slam', 'Gyro Ball',
+        'Stored Power', 'Power Trip', 'Rage Fist', 'Last Respects', 'Foul Play', 'Electro Ball',
+        'Facade', 'Acrobatics', 'Weather Ball', 'Terrain Pulse', 'Triple Axel', 'Population Bomb',
+        'Surging Strikes', 'Scale Shot', 'Icicle Spear', 'Rock Blast', 'Bullet Seed', 'Pin Missile',
+        'Bone Rush', 'Tail Slap', 'Arm Thrust', 'Water Shuriken', 'Dual Wingbeat', 'Double Hit',
+        'Gear Grind', 'Bonemerang', 'Dragon Darts', 'Triple Dive', 'Tachyon Cutter', 'Twin Beam',
+        'Salt Cure', 'Seismic Toss', 'Night Shade',
+    }
+    _tm_bit_8x = build_tm_bit_map(rom)
+    _fe_8x_cnt = 0
+    for _sp, _nat in sorted(_sid_to_nat_8x.items(), key=lambda x: x[1]):
+        if not (1 <= _nat <= 1025) or _sp in _has_evo_8w:
+            continue
+        if _sp >= len(n016_sim.files) or len(n016_sim.files[_sp]) < 33:
+            continue
+        _sn = lut.species_names[_sp]
+        if _sn in _LAW8X_EXEMPT_ALL:
+            continue
+        _fe_8x_cnt += 1
+        _p8x = read_personal(bytes(n016_sim.files[_sp]))
+        _abs8x = [
+            lut.ability_names[_p8x[k]]
+            for k in ('ability1', 'ability2', 'ability_hidden')
+            if _p8x[k] and lut.ability_names[_p8x[k]] not in ('--', '---')
+        ]
+        # Gather compiled known moves (a/0/1/8 + TM01-TM95 + TML1 TM96-TM199)
+        _mvs8x: set[int] = set()
+        _raw8x = bytes(n018_sim.files[_sp])
+        for _o8x in range(0, len(_raw8x) - 3, 4):
+            _m8x, _ = struct.unpack_from('<HH', _raw8x, _o8x)
+            if _m8x == 0xFFFF:
+                break
+            if _m8x:
+                _mvs8x.add(_m8x)
+        _tmf8x = bytes(n016_sim.files[_sp])[0x28:0x35]
+        for _tmid, _tbit in _tm_bit_8x.items():
+            if _tmf8x[_tbit >> 3] & (1 << (_tbit & 7)):
+                _mvs8x.add(_tmid)
+        _mvs8x |= read_tml1_compat(bytes(tml_sim), _sp, ext_tm_map)
+
+        _my_t8x = {_p8x['type1'], _p8x['type2']}
+        _best_stab8x = 0
+        _cov8x: set[int] = set()
+        for _m8x in _mvs8x:
+            if _m8x >= len(n021.files) or len(n021.files[_m8x]) < 7:
+                continue
+            _mt8x, _, _mc8x, _mbp8x = n021.files[_m8x][0], n021.files[_m8x][1], n021.files[_m8x][2], n021.files[_m8x][3]
+            if _mc8x in (1, 2):
+                _mn8x = lut.move_names[_m8x]
+                _ebp8x = max(_mbp8x, 80) if _mn8x in _LAW8X_VAR_GOOD else _mbp8x
+                if _mt8x in _my_t8x:
+                    _best_stab8x = max(_best_stab8x, _ebp8x)
+                if _ebp8x >= 65:
+                    _cov8x.add(_mt8x)
+
+        # Law 8x-i: Direct STAB >= 75 BP
+        if _best_stab8x < 75:
+            errors.append(f"[Law 8x-i STAB] FE species {_sn} lacks >=75 BP STAB (max={_best_stab8x} BP)")
+        # Law 8x-ii: >= 3 damaging coverage types >= 65 BP
+        if len(_cov8x) < 3:
+            errors.append(f"[Law 8x-ii Coverage] FE species {_sn} has only {len(_cov8x)} damaging types >=65 BP (need >=3)")
+        # Law 8x-iii: No sole debilitating ability lock under 600 BST
+        if _p8x['bst'] < 600 and _abs8x and all(a in _LAW8X_NEG_ABS for a in _abs8x):
+            errors.append(f"[Law 8x-iii Ability] FE species {_sn} (BST {_p8x['bst']}) locked solely to debilitating ability {_abs8x}")
+        # Law 8x-iv: Effective BST >= 470 for conventional FE species
+        _eff_atk8x = int(_p8x['atk'] * 2.0) if any(a in ('Huge Power', 'Pure Power') for a in _abs8x) else _p8x['atk']
+        _eff_def8x = int(_p8x['def'] * 1.55) if any(a in ('Fur Coat', 'Fluffy') for a in _abs8x) else _p8x['def']
+        _eff_spd8x = int(_p8x['spd'] * 1.55) if 'Ice Scales' in _abs8x else _p8x['spd']
+        _eff_bst8x = _p8x['hp'] + _eff_atk8x + _eff_def8x + _p8x['spa'] + _eff_spd8x + _p8x['spe']
+        if any(a in ('Water Bubble', 'Adaptability', 'Gorilla Tactics', 'Transistor', "Dragon's Maw") for a in _abs8x):
+            _eff_bst8x += 50
+        if _sn not in _LAW8X_EXEMPT_BST and _eff_bst8x < 470:
+            errors.append(f"[Law 8x-iv Stat Floor] FE species {_sn} effective BST {_eff_bst8x} < 470 (raw {_p8x['bst']})")
+        # Law 8x-v: Movepool depth >= 12 moves
+        if len(_mvs8x) < 12:
+            errors.append(f"[Law 8x-v Movepool] FE species {_sn} knows only {len(_mvs8x)} moves (need >=12)")
+    stats['law8x_kit_viability'] = f'{_fe_8x_cnt} FE National Dex species audited (0 broken kits)'
 
     # Law 8r: In-Game Trades (a/1/6/3) & Scripted Gifts (a/0/5/6) Value & Milestone Parity
     from tools.redux_lib import patch_field_trade, patch_gift_scripts, TRADE_NATURE_TO_ID

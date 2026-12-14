@@ -1183,7 +1183,7 @@
           "tier": 1,
           "source": "Zone enc_137 (enc_137)",
           "moves": [
-            "Mountain Gale",
+            "Blizzard",
             "Rock Slide",
             "Wood Hammer"
           ],
@@ -1525,7 +1525,7 @@
           "source": "Zone enc_214 (enc_214)",
           "moves": [
             "Synchronoise",
-            "Doom Desire",
+            "Flash Cannon",
             "Boomburst"
           ],
           "role": "Psychic/Steel counter (Synchronoise, Doom Desire) pressuring Psychic/Steel-weak threats cleanly",
@@ -1651,7 +1651,7 @@
           "moves": [
             "Hi Jump Kick",
             "Stone Edge",
-            "Pyro Ball"
+            "Blaze Kick"
           ],
           "role": "Fighting counter (Hi Jump Kick, Stone Edge) pressuring Fighting/Fire-weak threats cleanly",
           "source_enc_id": 201,
@@ -1692,7 +1692,7 @@
           "tier": 1,
           "source": "Zone enc_137 (enc_137)",
           "moves": [
-            "Mountain Gale",
+            "Blizzard",
             "Rock Slide",
             "Wood Hammer"
           ],
@@ -3393,7 +3393,7 @@
           "tier": 1,
           "source": "Zone enc_204 (enc_204)",
           "moves": [
-            "Electro Shot",
+            "Thunderbolt",
             "Hydro Pump",
             "Ice Beam"
           ],
@@ -3407,7 +3407,7 @@
           "tier": 1,
           "source": "Zone enc_206 (enc_206)",
           "moves": [
-            "Volt Tackle",
+            "Supercell Slam",
             "Play Rough",
             "Crunch"
           ],
@@ -3420,7 +3420,7 @@
           "tier": 1,
           "source": "Zone enc_85 (enc_85)",
           "moves": [
-            "Volt Tackle",
+            "Wild Charge",
             "Iron Head",
             "Facade"
           ],
@@ -3534,7 +3534,7 @@
           "tier": 1,
           "source": "Zone enc_206 (enc_206)",
           "moves": [
-            "Volt Tackle",
+            "Supercell Slam",
             "Superpower",
             "Crunch"
           ],

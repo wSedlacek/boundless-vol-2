@@ -44,7 +44,7 @@ typedef uint32_t (*fn_u32_4ptr)(void*, void*, void*, void*);
 #define B2_OV167_DivideMaxHp        ((fn_u32_ptr_u32)0x021BD375u)
 #define B2_OV167_PokeType_Get1      ((fn_u32_u32)0x021CE53Du)
 #define B2_OV167_PokeType_Get2      ((fn_u32_u32)0x021CE545u)
-#define B2_ITCM_CheckTrapped        ((fn_u32_4ptr)0x01FFF919u)
+#define B2_ITCM_CheckTrapped        ((fn_u32_4ptr)0x01FFFAF1u)
 
 typedef struct {
     uint32_t event;

@@ -392,7 +392,7 @@
           "level": 66,
           "moves": [
             "Play Rough",
-            "Shadow Claw",
+            "Poltergeist",
             "Shadow Sneak",
             "Swords Dance"
           ],
@@ -403,7 +403,7 @@
           "level": 66,
           "moves": [
             "Nasty Plot",
-            "Psyshock",
+            "Psychic Noise",
             "Focus Blast",
             "Shadow Ball"
           ],
@@ -476,7 +476,7 @@
           "level": 69,
           "moves": [
             "Earthquake",
-            "Shadow Punch",
+            "Poltergeist",
             "DynamicPunch",
             "Stone Edge"
           ],
@@ -757,7 +757,7 @@
           "moves": [
             "Heavy Slam",
             "Earthquake",
-            "Stone Edge",
+            "Body Press",
             "Curse"
           ],
           "item": "Steelixite",
@@ -804,7 +804,7 @@
           "species": "Avalugg",
           "level": 73,
           "moves": [
-            "Avalanche",
+            "Mountain Gale",
             "Body Press",
             "Recover",
             "Rapid Spin"
@@ -902,7 +902,7 @@
           "level": 77,
           "moves": [
             "Close Combat",
-            "Dragon Claw",
+            "Scale Shot",
             "Iron Head",
             "Dragon Dance"
           ],
@@ -1036,7 +1036,7 @@
           "level": 89,
           "moves": [
             "Play Rough",
-            "Shadow Claw",
+            "Poltergeist",
             "Shadow Sneak",
             "Swords Dance"
           ],
@@ -1047,7 +1047,7 @@
           "level": 89,
           "moves": [
             "Nasty Plot",
-            "Psyshock",
+            "Psychic Noise",
             "Focus Blast",
             "Shadow Ball"
           ],
@@ -1194,7 +1194,7 @@
           "level": 81,
           "moves": [
             "Hyper Voice",
-            "Psychic",
+            "Psychic Noise",
             "Energy Ball",
             "Nasty Plot"
           ],
@@ -1230,7 +1230,7 @@
           "level": 82,
           "moves": [
             "Scald",
-            "Psyshock",
+            "Psychic Noise",
             "Ice Beam",
             "Slack Off"
           ],
@@ -1375,7 +1375,7 @@
           "level": 85,
           "moves": [
             "Drain Punch",
-            "Wild Charge",
+            "Supercell Slam",
             "Ice Punch",
             "Fake Out"
           ],
@@ -1542,7 +1542,7 @@
           "level": 89,
           "moves": [
             "Knock Off",
-            "Dragon Claw",
+            "Scale Shot",
             "Earthquake",
             "U-turn"
           ],
@@ -1703,7 +1703,7 @@
             "Swords Dance",
             "Leaf Blade",
             "Close Combat",
-            "Megahorn"
+            "Psyblade"
           ],
           "item": "Expert Belt"
         },

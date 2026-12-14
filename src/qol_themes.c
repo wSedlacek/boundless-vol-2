@@ -75,9 +75,9 @@ typedef void     (*fn_printq_print_color)(void*, void*, uint32_t, uint32_t, void
 #define B2_GFL_G2DIOReadFileByArc          ((fn_ptr_ptr_u32_u32_u32)0x0204B601u)
 #define B2_CLACT_SetVisible                ((fn_void_ptr_u32)0x0204C125u)
 #define B2_CLACT_SetAnmSeq                 ((fn_void_ptr_u32)0x0204C4B9u)
-#define B2_CLACT_LoadPlttDataFromArc       ((fn_ptr_ptr_u32_u32_u32)0x02214C01u)
+#define B2_CLACT_LoadPlttDataFromArc       ((fn_ptr_ptr_u32_u32_u32)0x02215AB5u)
 #define B2_CLACT_ResSetupPlttRange         ((fn_void_clact_setup)0x0204D9F5u)
-#define B2_BB2_InitArcHandle               ((fn_void_ptr_u32)0x02214B9Du)
+#define B2_BB2_InitArcHandle               ((fn_void_ptr_u32)0x02215A51u)
 #define B2_DC_FlushRange                   ((fn_void_ptr_u32)0x0207B0ACu)
 
 // OV 12 / OV 36 functions

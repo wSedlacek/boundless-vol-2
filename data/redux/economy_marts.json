@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux — Reimagined 22-Mart Economy (a/2/8/2 & a/2/8/3). Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
+  "description": "Boundless Black 2 Redux — Reimagined 23-Mart Economy (a/2/8/2 & a/2/8/3) with full TM01–TM199 split pacing. Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP/Coin grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
   "marts": [
     {
       "mart_id": 0,
@@ -26,9 +26,15 @@
         "TM99",
         "Sitrus Berry",
         "Heart Scale",
-        "Ability Capsule"
+        "Ability Capsule",
+        "TM186",
+        "TM169",
+        "TM130",
+        "TM134",
+        "TM133",
+        "TM132"
       ],
-      "note": "Split 1-2: Adds Taunt, Rock Tomb, Struggle Bug, Bullet Seed, Sitrus Berry for Roxie & Burgh"
+      "note": "Split 1-2: Adds Taunt, Rock Tomb, Struggle Bug, Bullet Seed, Disarming Voice, Pounce, Trailblaze, Chilling Water, Mud Shot, Swift & Sitrus Berry"
     },
     {
       "mart_id": 2,
@@ -59,9 +65,20 @@
         "TM88",
         "TM109",
         "TM11",
-        "TM18"
+        "TM18",
+        "TM164",
+        "TM150",
+        "TM181",
+        "TM140",
+        "TM154",
+        "TM155",
+        "TM156",
+        "TM157",
+        "TM179",
+        "TM138",
+        "TM122"
       ],
-      "note": "Split 3-4: Adds Brick Break, Roar, Low Sweep, Bulldoze, Aerial Ace, Stealth Rock, Giga Drain, Drain Punch for Elesa & Clay"
+      "note": "Split 3-4: Adds Brick Break, Stealth Rock, Giga Drain, Drain Punch, Draining Kiss, Skitter Smack, Hex, Elemental Fangs, Rock Blast, Icicle Spear, Weather Ball & Stomping Tantrum"
     },
     {
       "mart_id": 3,
@@ -92,9 +109,21 @@
         "TM51",
         "TM60",
         "TM77",
-        "TM48"
+        "TM48",
+        "TM163",
+        "TM192",
+        "TM190",
+        "TM172",
+        "TM127",
+        "TM123",
+        "TM125",
+        "TM120",
+        "TM178",
+        "TM191",
+        "TM182",
+        "TM165"
       ],
-      "note": "Split 5-6: Adds Will-O-Wisp, U-turn, Volt Switch, Rock Slide, Facade, Roost, Dark Pulse for Skyla & Plasma"
+      "note": "Split 5-6: Adds Will-O-Wisp, U-turn, Volt Switch, Roost, Dark Pulse, Scorching Sands, Mystical Fire, Power Gem, Flip Turn, Body Press, Crunch, Throat Chop, Breaking Swipe & Spikes"
     },
     {
       "mart_id": 4,
@@ -123,9 +152,24 @@
         "Blue Shard",
         "Yellow Shard",
         "Green Shard",
-        "TM64"
+        "TM64",
+        "TM135",
+        "TM124",
+        "TM126",
+        "TM129",
+        "TM152",
+        "TM189",
+        "TM158",
+        "TM197",
+        "TM174",
+        "TM173",
+        "TM148",
+        "TM149",
+        "TM166",
+        "TM167",
+        "TM177"
       ],
-      "note": "Split 7: Adds Swords Dance, Substitute, Toxic, Trick Room, Dragon Pulse for Drayden/Marlon/Plasma climax"
+      "note": "Split 7: Adds Swords Dance, Substitute, Toxic, Trick Room, Dazzling Gleam, Play Rough, Liquidation, High Horsepower, Psychic Fangs, Aura Sphere, Bug Buzz, Psychic Noise & Terrain TMs"
     },
     {
       "mart_id": 5,
@@ -173,9 +217,25 @@
         "Ice Stone",
         "Razor Claw",
         "Linking Cord",
-        "Metal Coat"
+        "Metal Coat",
+        "TM128",
+        "TM153",
+        "TM176",
+        "TM180",
+        "TM184",
+        "TM193",
+        "TM161",
+        "TM162",
+        "TM175",
+        "TM185",
+        "TM188",
+        "TM194",
+        "TM195",
+        "TM196",
+        "TM198",
+        "TM199"
       ],
-      "note": "Split 8 (Pokémon League / Postgame): Adds final tactical TMs + unlimited Evolution Stones & Evolution Items"
+      "note": "Split 8 (Pokémon League / Postgame): Adds premier endgame TMs (Close Combat, Flare Blitz, Poltergeist, Triple Axel, Scale Shot, Terrain nukes) + unlimited Evolution Stones"
     },
     {
       "mart_id": 6,
@@ -388,7 +448,11 @@
         "TM01",
         "TM69",
         "TM90",
-        "TM92"
+        "TM92",
+        "TM141",
+        "TM142",
+        "TM183",
+        "TM146"
       ],
       "note": "Pairs Calm Mind & Bulk Up with Swords Dance, Hone Claws, Rock Polish, Substitute, Trick Room"
     },
@@ -403,7 +467,12 @@
         "TM20",
         "TM115",
         "TM100",
-        "TM111"
+        "TM111",
+        "TM168",
+        "TM144",
+        "TM143",
+        "TM145",
+        "TM147"
       ],
       "note": "Pairs Screens & T-Wave with Taunt, Brick Break, Roar, Safeguard, Stealth Rock, Giga Drain, Drain Punch"
     },
@@ -417,7 +486,10 @@
         "TM40",
         "TM62",
         "TM107",
-        "TM104"
+        "TM104",
+        "TM137",
+        "TM151",
+        "TM138"
       ],
       "note": "Pairs Weather TMs with Will-O-Wisp, Rock Slide, Aerial Ace, Acrobatics, Roost, Steel Wing"
     },
@@ -434,7 +506,13 @@
         "TM53",
         "TM91",
         "TM117",
-        "TM110"
+        "TM110",
+        "TM136",
+        "TM159",
+        "TM160",
+        "TM187",
+        "TM121",
+        "TM139"
       ],
       "note": "Pairs Blizzard/Thunder/Fire Blast with Focus Blast, Stone Edge, Overheat, Sludge Wave/Bomb, Energy Ball, Flash Cannon, Dark Pulse, Dragon Pulse"
     },
@@ -451,7 +529,31 @@
         "TM99",
         "TM100"
       ],
-      "note": "Keeps TM120-125 (Expanding Force, Rising Voltage, Triple Axel, Psychic Noise, Terrain Pulse, Steel Roller) and adds modern staple TMs"
+      "note": "Shopping Mall Nine Classic Power TM Counter (TM15/TM68 + modern staple TMs)"
+    },
+    {
+      "mart_id": 103,
+      "split": 7,
+      "location": "Shopping Mall Nine Expanded TM120–TM199 Counter",
+      "add_items": [
+        "TM153",
+        "TM158",
+        "TM161",
+        "TM162",
+        "TM163",
+        "TM168",
+        "TM172",
+        "TM176",
+        "TM183",
+        "TM187",
+        "TM189",
+        "TM190",
+        "TM191",
+        "TM192",
+        "TM193",
+        "TM194"
+      ],
+      "note": "Expands Mall Nine TM counter with remaining non-mart v1.1.0 + Definitive TMs (Flare Blitz, Bug Buzz, Meteor/Steel Beam, Scorching Sands, Flip Turn, Poltergeist, Dragon Dance, Aura Sphere, Power Gem, Spikes, Mystical Fire, Megahorn, Baton Pass)"
     }
   ],
   "item_prices": [
@@ -614,6 +716,61 @@
       "item": "TM37",
       "price": 10000,
       "note": "Weather counterplay TM (Sandstorm) lowered ₽50,000 -> ₽10,000 (Tier 2)"
+    },
+    {
+      "item": "TM130",
+      "price": 5000,
+      "note": "Early-game tactical TM (Trailblaze) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM132",
+      "price": 5000,
+      "note": "Early-game tactical TM (Swift) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM133",
+      "price": 5000,
+      "note": "Early-game tactical TM (Mud Shot) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM134",
+      "price": 5000,
+      "note": "Early-game tactical TM (Chilling Water) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM169",
+      "price": 5000,
+      "note": "Early-game tactical TM (Pounce) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM186",
+      "price": 5000,
+      "note": "Early-game tactical TM (Disarming Voice) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM164",
+      "price": 5000,
+      "note": "Early-game tactical TM (Draining Kiss) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM181",
+      "price": 5000,
+      "note": "Early-game tactical TM (Brutal Swing) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM145",
+      "price": 5000,
+      "note": "Early-game tactical TM (Charm) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM147",
+      "price": 5000,
+      "note": "Early-game tactical TM (Confuse Ray) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM171",
+      "price": 5000,
+      "note": "Early-game tactical TM (Whirlpool) priced at ₽5,000 for Splits 1-3 affordability"
     }
   ]
 }

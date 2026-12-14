@@ -11,7 +11,7 @@
 //      using unused PALFADE_BUFFER_SUB_BG Palette 13 slots 11..15 with 1px dark
 //      rim, glossy top bevel, and 5px drop-shadowed glyphs (Singles/Doubles/Triples),
 //      plus move-name right-clamping so long names never collide with pills.
-//   4. Preserves Collection r26's Battle Bag Poke Ball Catch % overlay (0x02233674)
+//   4. Preserves Collection r27's Battle Bag Poke Ball Catch % overlay (0x02233664)
 //      and Options Menu BATTLE INFO toggle bit (Config::padding2 bit 12).
 
 #include <stdint.h>
@@ -51,11 +51,11 @@ typedef void     (*fn_text_draw)(void*, int32_t, int32_t, void*, void*);
 typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 
 #define B2_Col_GetFlags               ((fn_u32_void)0x02232089u)
-#define B2_COL_VIEW_CORE_PTR          ((void* volatile*)0x02236060u)
+#define B2_COL_VIEW_CORE_PTR          ((void* volatile*)0x02236050u)
 
-#define B2_AL4_BattleViewGauge_Main   ((fn_void_ptr)0x02220475u)
-#define B2_AL4_BattleViewGauge_Exit   ((fn_void_ptr)0x02220485u)
-#define B2_AL4_GetMoveType            ((fn_get_move_type)0x02210FDDu)
+#define B2_AL4_BattleViewGauge_Main   ((fn_void_ptr)0x02221731u)
+#define B2_AL4_BattleViewGauge_Exit   ((fn_void_ptr)0x02221741u)
+#define B2_AL4_GetMoveType            ((fn_get_move_type)0x0221183Du)
 
 #define B2_OV167_ViewCore_GetMon      ((fn_ptr_ptr_u32)0x021CEEC1u)
 #define B2_OV167_GetPokeType          ((fn_u32_ptr)0x021BAFFDu)
@@ -119,7 +119,7 @@ typedef struct {
     int16_t y;
 } CellActorPos;
 
-// Stored directly in Collection r26's freed Battle Info BSS (0x02236064..0x02236200,
+// Stored directly in Collection r27's freed Battle Info BSS (0x02236054..0x022361F0,
 // 412 bytes zeroed by do_autoload at boot -> 0 bytes added to payload.bin!).
 typedef struct {
     void*    gauge;
@@ -135,7 +135,7 @@ typedef struct {
     uint16_t targetMove;
 } Bb2TypeIconOverlay;
 
-#define S_OVERLAY ((Bb2TypeIconOverlay*)0x02236064u)
+#define S_OVERLAY ((Bb2TypeIconOverlay*)0x02236054u)
 
 static inline int battle_info_enabled(void) {
     return (B2_Col_GetFlags() & (1u << 12)) != 0u;

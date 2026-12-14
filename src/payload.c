@@ -76,11 +76,11 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_IC_InvalidateRange            ((fn_void_ptr_u32)0x0207B0E8)
 
 // Boundless Black 2 AL[4] & Collection AL[6] functions
-#define B2_GetActiveLevelCap             ((fn_u32_void)0x02214861)
+#define B2_GetActiveLevelCap             ((fn_u32_void)0x02215715)
 #define B2_Collection_GetOptionFlags     ((fn_u32_void)0x02232089)
 #define B2_Collection_SetOptionFlags     ((fn_void_u32)0x022320AD)
 #define B2_Collection_GetOptionStr       ((fn_u32_u32)0x022320C9)
-#define B2_Nuzlocke_GetBattleStyle       ((fn_u32_ptr)0x02233AB1)
+#define B2_Nuzlocke_GetBattleStyle       ((fn_u32_ptr)0x02233AA1)
 
 // OV 140 & Overworld Encounters helper addresses
 #define B2_GFL_BMPWIN_Delete             ((fn_void_ptr)0x02048211)
@@ -99,14 +99,14 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_ARM_UDiv                      ((fn_u32_u32_u32)0x0208D868)
 
 // Relocated Overworld Encounters addresses (matching tools/build_patch.py)
-#define BB2_OW_AL6_BASE                  0x02220B50u
-#define BB2_OW_BSS_BASE                  0x0223EB40u
+#define BB2_OW_AL6_BASE                  0x0223D800u
+#define BB2_OW_BSS_BASE                  0x0223EC40u
 #define BB2_OW_BSS_SIZE                  0x00000D40u
 #define BB2_OW_FIELD_TICK_FN             ((fn_u32_3u32)(BB2_OW_AL6_BASE + 0x005Cu + 1u))
 #define BB2_OW_DESPAWN_SLOT_FN           ((fn_void_ptr_ptr_u32)(BB2_OW_AL6_BASE + 0x0804u + 1u))
 #define BB2_OW_WILD_ENCOUNTER_FN         ((fn_u32_6u32)(BB2_OW_AL6_BASE + 0x0990u + 1u))
 #define BB2_OW_ORIG_WILD_FN_PTR          ((const uint32_t*)(BB2_OW_AL6_BASE + 0x0AE0u))
-#define BB2_OW_ORIG_FIELD_TICK_FN        ((fn_u32_3u32)0x01FFFC35u)
+#define BB2_OW_ORIG_FIELD_TICK_FN        ((fn_u32_3u32)0x01FFFE5Du)
 #define BB2_OV36_GET_ACTORSYS_FN         ((fn_ptr_ptr)0x021804B9u)
 
 // Unused bit 15 of vanilla Config+0 (bits 0..10 are vanilla BW2 options; bits 11..15 are unused).
@@ -465,11 +465,11 @@ void c_hook_challenge_no_battle_items(void* client) {
     }
 }
 
-// --- Feature 7: 3-Difficulty Trainer Nature / IV / EV / Shiny Override (a/0/9/2[1327] 'TR3D') ---
+// --- Feature 7: 3-Difficulty Trainer Nature / IV / EV / Shiny Override (a/0/9/2[1329] 'TR3D') ---
 // Header (16 B): u32 magic ('TR3D'), u16 version (1), u16 trainer_count (0 in Base, 1272 in Redux), u32 stride (288), u32 rsv
 // Body: trainer_count * 3 tiers (0=Easy, 1=Normal, 2=Challenge) * 6 slots * 16 B:
 //   [0]=flags (bit0=Nature, bit1=IVs, bit2=EVs, bit3=Shiny), [1]=nature, [2..7]=ivs[6], [8..13]=evs[6], [14..15]=pad
-#define B2_AL4_TrainerParty_Orig         ((fn_void_u32_ptr_u32)0x02215BDDu)
+#define B2_AL4_TrainerParty_Orig         ((fn_void_u32_ptr_u32)0x02216AB9u)
 #define B2_ArcSys_ReadDataOffset         ((fn_void_ptr_4u32)0x0204A941u)
 #define B2_PokeParty_GetPkm              ((fn_ptr_ptr_u32)0x0201FF09u)
 #define B2_PokePara_SetParam             ((fn_void_ptr_2u32)0x0201CD1Du)
@@ -481,10 +481,10 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     // 1. Run original TrainerData_MakeParty + BB2 AL[4] legacy hook first
     B2_AL4_TrainerParty_Orig(trainerId, pokeParty, heapId);
 
-    // 2. Read 16-byte TR3D header from a/0/9/2[1327] (NARC 0x5C)
+    // 2. Read 16-byte TR3D header from a/0/9/2[1329] (NARC 0x5C)
     uint32_t hdr[4];
     hdr[0] = 0u; hdr[1] = 0u;
-    B2_ArcSys_ReadDataOffset(hdr, 0x5Cu, 1327u, 0u, 16u);
+    B2_ArcSys_ReadDataOffset(hdr, 0x5Cu, 1329u, 0u, 16u);
     uint32_t tr_count = (hdr[1] >> 16) & 0xFFFFu;
     if (hdr[0] != 0x44335254u || trainerId >= tr_count) {
         return; // Base Enhanced ROM (count=0) or out of range: leave original intact
@@ -495,7 +495,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     if (diff > 2u) diff = 1u;
     uint8_t slots[96];
     uint32_t off = 16u + (trainerId * 3u + diff) * 96u;
-    B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1327u, off, 96u);
+    B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, off, 96u);
 
     uint32_t n = B2_PokeParty_GetPkmCount(pokeParty);
     if (n > 6u) n = 6u;
@@ -934,7 +934,7 @@ static uint32_t is_battle_style_locked(void) {
         return 1u; // Normal & Challenge Mode: always locked to Set
     }
     // In Nuzlocke builds, Nuzlocke Active (0x3B9A) + Forced Set (0x3B9E) also locks Battle Style to Set on Easy Mode
-    if (*(const uint32_t*)0x02233AB0u == 0xB5704B0Cu) {
+    if (*(const uint32_t*)0x02233AA0u == 0xB5704B0Cu) {
         void* sd = B2_SAVEDATA_GLOBAL_PTR;
         if (sd) {
             void* ew = ((fn_ptr_ptr)0x02017A5Du)(sd);
@@ -1480,33 +1480,33 @@ static void mem_fill8(void* dst, uint8_t val, uint32_t n) {
 }
 
 static void bb2_reset_ext_save_ram(void* sv, uint32_t markFresh) {
-    // Matches BB2 AL[4] @ 0x02203760..0x02203814 fresh-state initialization
-    uint32_t* aux = (uint32_t*)0x022081B0u;
-    uint32_t* ext = (uint32_t*)0x02208DFCu;
+    // Matches BB2 v1.1.0 AL[4] @ 0x02203CF0..0x02203DA4 fresh-state initialization
+    uint32_t* aux = (uint32_t*)0x022088C4u;
+    uint32_t* ext = (uint32_t*)0x02209510u;
     aux[0x58u >> 2] += 1u; // load_generation++
 
-    mem_fill8((void*)0x02208E24u, 0u, 0x0080u); // B2DEXEXT header
-    mem_fill8((void*)0x02208F24u, 0u, 0x2722u); // B2DEXEXT payload
-    mem_fill8((void*)0x0220BCA0u, 0u, 0x0180u);
-    mem_fill8((void*)0x0220BB88u, 0u, 0x0118u);
+    mem_fill8((void*)0x02209538u, 0u, 0x0080u); // B2DEXEXT header
+    mem_fill8((void*)0x02209638u, 0u, 0x2722u); // B2DEXEXT payload
+    mem_fill8((void*)0x0220C3B4u, 0u, 0x0180u);
+    mem_fill8((void*)0x0220C29Cu, 0u, 0x0118u);
     aux[0] = 0u;
     aux[1] = 0u;
-    mem_fill8((void*)0x022081B8u, 0u, 0x0040u);
+    mem_fill8((void*)0x022088CCu, 0u, 0x0040u);
     aux[0x48u >> 2] = 0u;
     aux[0x4Cu >> 2] = 0u;
     aux[0x50u >> 2] = 0u;
     aux[0x54u >> 2] = 0u;
-    mem_fill8((void*)0x0220BA08u, 0u, 0x0180u);
-    mem_fill8((void*)0x0220B7C8u, 0u, 0x0240u);
-    mem_fill8((void*)0x0220B748u, 0u, 0x0080u);
-    mem_fill8((void*)0x022083F0u, 0u, 0x0A0Cu); // B2DEXNAV RAM
+    mem_fill8((void*)0x0220C11Cu, 0u, 0x0180u);
+    mem_fill8((void*)0x0220BEDCu, 0u, 0x0240u);
+    mem_fill8((void*)0x0220BE5Cu, 0u, 0x0080u);
+    mem_fill8((void*)0x02208B04u, 0u, 0x0A0Cu); // B2DEXNAV RAM
 
-    copy_bytes((void*)0x02208E24u, (const void*)0x022076A0u, 8u);   // "B2DEXEXT"
+    copy_bytes((void*)0x02209538u, (const void*)0x02207DB0u, 8u);   // "B2DEXEXT"
     ext[0x30u >> 2] = 0x00800001u;
-    *(uint32_t*)0x02208E30u = 0x000044E0u;
-    *(uint32_t*)0x02208E34u = 0x00001000u;
-    copy_bytes((void*)0x02208E48u, (const void*)0x022076A8u, 16u);  // salt
-    mem_fill8((void*)0x0220964Eu, 0xFFu, 0x09A0u);
+    *(uint32_t*)0x02209544u = 0x000044E0u;
+    *(uint32_t*)0x02209548u = 0x00001000u;
+    copy_bytes((void*)0x0220955Cu, (const void*)0x02207DB8u, 16u);  // salt
+    mem_fill8((void*)0x02209D62u, 0xFFu, 0x09A0u);
 
     if (markFresh) {
         ext[0x00u >> 2] = (uint32_t)sv;
@@ -1530,7 +1530,7 @@ void c_hook_save_init_new_game(void* sv) {
 
 __attribute__((used))
 void c_hook_save_erase(void* saveCtrl) {
-    ((fn_void_ptr)0x02203E69u)(saveCtrl); // BB2 flash erase + SaveData_Erase
+    ((fn_void_ptr)0x022043F9u)(saveCtrl); // BB2 v1.1.0 flash erase + SaveData_Erase
     bb2_reset_ext_save_ram((void*)0, 0u);
 }
 

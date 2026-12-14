@@ -16,7 +16,7 @@ LLVM_NM     ?= $(LLVM_SEARCH)llvm-nm
 BLACK2_ROM  ?= $(HOME)/ROMS/Pokémon/NDS/Pokémon Black 2 (USA, Europe).nds
 WHITE2_ROM  ?= $(HOME)/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds
 
-BB2_PATCH   := patches/upstream/boundless-black-2-v1.0.10.xdelta
+BB2_PATCH   := patches/upstream/boundless-black-2-v1.1.0.xdelta
 CW_PATCH    := patches/upstream/CascadeWhitePatch_0.1.82.xdelta
 
 BB2_ROM     := roms/boundless_black2.nds
@@ -25,8 +25,8 @@ ENH_ROM     := roms/boundless_black2_enhanced.nds
 NUZ_ROM     := build/bb2_enhanced_nuzlocke.nds
 REDUX_ROM   := build/bb2_enhanced_redux.nds
 
-OUT_BB2_XDELTA   := output/boundless-black-2-v1.0.10-cascade-features.xdelta
-OUT_B2_XDELTA    := output/boundless-black-2-v1.0.10-with-cascade-features-from-black2.xdelta
+OUT_BB2_XDELTA   := output/boundless-black-2-v1.1.0-cascade-features.xdelta
+OUT_B2_XDELTA    := output/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta
 OUT_NUZ_XDELTA   := output/boundless-black2-nuzlocke.xdelta
 OUT_REDUX_XDELTA         := output/boundless-black2-redux.xdelta
 OUT_REDUX_ON_NUZ_XDELTA  := output/boundless-black2-redux-on-nuzlocke.xdelta
@@ -189,7 +189,7 @@ redux-xdelta: redux
 xdelta:
 	@mkdir -p output
 	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
-	@echo "Generating delta on top of Boundless Black 2 v1.0.10..."
+	@echo "Generating delta on top of Boundless Black 2 v1.1.0..."
 	$(XDELTA3) -f -e -9 -B 536870912 -s "$(BB2_ROM)" "$(ENH_ROM)" "$(OUT_BB2_XDELTA)"
 	@echo "Round-trip verifying $(OUT_BB2_XDELTA)..."
 	$(XDELTA3) -f -d -B 536870912 -s "$(BB2_ROM)" "$(OUT_BB2_XDELTA)" build/_verify_bb2.nds

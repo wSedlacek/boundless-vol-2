@@ -2260,6 +2260,15 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'desc': 'Return to Castelia’s GAME FREAK HQ after the Hall of Fame to rematch **Morimoto** and **Nishino** at full 5-Pokémon Lv 67 strength—both developer rosters are listed below!',
             'tids': [140, 591],
         },
+        {
+            'placement': 'area', 'zid': 64, 'order': 10, 'kind': 'PALDEA CAMEO · NIMBASA POSTGAME', 'accent': '#eab308',
+            'title': 'Iono',
+            'sub': 'Levincia’s Supercharged Streamer',
+            'loc': 'Nimbasa City',
+            'reward': '💿 TM184 Supercell Slam',
+            'desc': 'Return to Nimbasa City in the postgame to battle visiting Paldea Electric Gym Leader **Iono** (Lv 80–82: Hisuian Electrode, Kilowattrel, Guts Luxray, Mismagius, Magnezone, Electromorphosis Bellibolt) and earn **TM184 Supercell Slam**!',
+            'tids': [870],
+        },
     ],
     'ch-11': [
         {

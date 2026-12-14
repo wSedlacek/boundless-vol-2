@@ -71,7 +71,7 @@ class TestReduxGates(unittest.TestCase):
         errs, stats = vr.validate_all(self.rom)
         self.assertEqual(errs, [], f'Baseline validation failed: {errs[:5]}')
         self.assertEqual(stats['rippling_distinct'], 'Surf 76/76, Rod 76/76, Dark 48/48, Shim 124/124')
-        self.assertEqual(stats['boss_overrides_synced'], '55/55')
+        self.assertEqual(stats['boss_overrides_synced'], f'{rl.AL4_BOSS_TR_NUM}/{rl.AL4_BOSS_TR_NUM}')
         self.assertEqual(stats['curriculum_milestones'], 62)
         self.assertEqual(verify_docs(), [])
 
@@ -194,12 +194,12 @@ class TestReduxGates(unittest.TestCase):
             self.assertNotEqual(res1.returncode, 0)
             self.assertIn('zero target species', res1.stdout + res1.stderr)
 
-            # b) a/0/2/5[1535] corrupt TML1 header
+            # b) a/0/2/5[TML1_FILE_IDX] corrupt TML1 header
             p2 = Path(td) / 'mut_tml1.nds'
             def mut_tml(n):
-                b = bytearray(n.files[1535])
+                b = bytearray(n.files[rl.TML1_FILE_IDX])
                 b[0:4] = b'BAD!'
-                n.files[1535] = bytes(b)
+                n.files[rl.TML1_FILE_IDX] = bytes(b)
             _mutate_rom_narc_in_place(REDUX_ROM, p2, 'a/0/2/5', mut_tml)
             res2 = subprocess.run([sys.executable, str(ROOT / 'tools/verify_rom.py'), '--rom', str(p2), '--with-redux'], capture_output=True, text=True)
             self.assertNotEqual(res2.returncode, 0)
@@ -287,15 +287,15 @@ class TestReduxGates(unittest.TestCase):
         boss_tbl = rl.read_boss_override_table(bytes(self.rom.arm9))
         burgh_chal_n092 = next(1272 + i for i, (tid, _) in enumerate(boss_tbl) if tid == 766)
         with tempfile.TemporaryDirectory() as td:
-            # a) Clear Blastoise's extended-TM bit inside a/0/2/5[1535] with intact TML1 header
+            # a) Clear Blastoise's extended-TM bit inside a/0/2/5[TML1_FILE_IDX] with intact TML1 header
             p1 = Path(td) / 'mut_tml1_bit.nds'
             def mut_bit(n):
-                b = bytearray(n.files[1535])
+                b = bytearray(n.files[rl.TML1_FILE_IDX])
                 _, _entries, stride = struct.unpack_from('<4sHH', b, 0)
-                # Flip bit for Blastoise (species 9) in TML1 (TM125 / last ext TM byte)
+                # Flip bit for Blastoise (species 9) in TML1
                 row_off = 8 + 9 * stride
                 b[row_off] ^= 0xFF
-                n.files[1535] = bytes(b)
+                n.files[rl.TML1_FILE_IDX] = bytes(b)
             _mutate_rom_narc_in_place(REDUX_ROM, p1, 'a/0/2/5', mut_bit)
             res1 = subprocess.run([sys.executable, str(ROOT / 'tools/verify_rom.py'), '--rom', str(p1), '--with-redux'], capture_output=True, text=True)
             self.assertNotEqual(res1.returncode, 0)
@@ -1041,10 +1041,10 @@ class TestReduxGates(unittest.TestCase):
         n016_rx = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
         n016_bs = ndspy.narc.NARC(bs_rom.getFileByName('a/0/1/6'))
         n018_rx = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/8'))
-        tml_rx = bytes(ndspy.narc.NARC(rx_rom.getFileByName('a/0/2/5')).files[1535])
+        tml_rx = bytes(ndspy.narc.NARC(rx_rom.getFileByName('a/0/2/5')).files[rl.TML1_FILE_IDX])
         ext_map = build_ext_tm_bit_map(rx_rom)
 
-        recs = parse_mega_table(bytes(n065.files[845]), lut)
+        recs = parse_mega_table(bytes(n065.files[rl.MEGA_TABLE_FILE_IDX]), lut)
         by_key = {(r['species_id'], r['form']): r for r in recs}
         self.assertEqual(len(by_key), 128)
 
@@ -1267,7 +1267,7 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         n092 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/2'))
-        self.assertEqual(len(n092.files), 1328)
+        self.assertEqual(len(n092.files), rl.TR3D_FILE_IDX + 1)
         tr3d = rl.parse_tr3d_table(bytes(n092.files[rl.TR3D_FILE_IDX]))
         self.assertEqual(len(tr3d), 1272)
 
@@ -1305,6 +1305,134 @@ class TestReduxGates(unittest.TestCase):
         ptr = struct.unpack_from('<I', a9, 0x020308C4 - 0x02004000)[0]
         self.assertNotEqual(ptr, 0x02215BDD, 'ARM9 0x020308C4 still points to legacy AL[4] hook!')
         self.assertGreaterEqual(ptr, 0x02236480)
+
+    def test_34_law_8u_signature_move_exclusivity_timing_and_viability(self):
+        """Verify Law 8u: signature move exclusivity (learnsets + trainers), owner timing, and >=90% accuracy floor."""
+        # 1. Negative mutation: leaking a Tier-1 Sacred signature (Aeroblast) onto Pidgeot must fail Law 8u-i
+        def mut_leak_sacred(cfg):
+            cfg['learnsets'].append({
+                'species': 'Pidgeot',
+                'add_moves': [{'level': 35, 'move': 'Aeroblast'}],
+            })
+        errs_sac = self._validate_with_override('balance_learnsets.json', mut_leak_sacred)
+        self.assertTrue(any('[Law 8u-i Exclusivity]' in e and 'Aeroblast' in e for e in errs_sac), errs_sac)
+
+        # 2. Negative mutation: leaking a Tier-2 Canonical signature (Clanging Scales) onto Kingdra must fail Law 8u-i
+        def mut_leak_canon(cfg):
+            cfg['learnsets'].append({
+                'species': 'Kingdra',
+                'add_moves': [{'level': 45, 'move': 'Clanging Scales'}],
+            })
+        errs_can = self._validate_with_override('balance_learnsets.json', mut_leak_canon)
+        self.assertTrue(any('[Law 8u-i Exclusivity]' in e and 'Clanging Scales' in e for e in errs_can), errs_can)
+
+        # 3. Negative mutation: delaying Sirfetch'd Meteor Assault past Tier-2 cap (Lv 52 -> Lv 70) must fail Law 8u-ii
+        def mut_late_sig(cfg):
+            for entry in cfg['learnsets']:
+                if entry.get('species') == "Sirfetch'd" and int(entry.get('form', 0)) == 0:
+                    entry['add_moves'] = [
+                        {'level': 70, 'move': m['move']} if m.get('move') == 'Meteor Assault' else m
+                        for m in entry.get('add_moves', [])
+                    ]
+                    return
+        errs_late = self._validate_with_override('balance_learnsets.json', mut_late_sig)
+        self.assertTrue(any('[Law 8u-ii Timing]' in e and 'Meteor Assault' in e for e in errs_late), errs_late)
+
+        # 4. Negative mutation: dropping damaging Tier-1 signature Bolt Strike below 90% acc must fail Law 8u-iii
+        def mut_low_acc(cfg):
+            for m in cfg['moves']:
+                if m.get('move') == 'Bolt Strike':
+                    m['accuracy'] = 85
+                    return
+            cfg['moves'].append({'move': 'Bolt Strike', 'accuracy': 85})
+        errs_acc = self._validate_with_override('balance_moves.json', mut_low_acc)
+        self.assertTrue(any('[Law 8u-iii Viability]' in e and 'Bolt Strike' in e for e in errs_acc), errs_acc)
+
+        # 5. Negative mutation: putting a leaked signature (Aeroblast) on a non-owner trainer mon must fail Law 8u-i Trainer
+        def mut_trainer_leak(cfg):
+            cfg['trainers'][0]['pokemon'][0]['moves'] = ['Aeroblast', 'Tackle']
+        errs_tr = self._validate_with_override('trainers_unova.json', mut_trainer_leak)
+        self.assertTrue(any('[Law 8u-i Trainer]' in e and 'Aeroblast' in e for e in errs_tr), errs_tr)
+
+    def test_35_law_8v_signature_ability_exclusivity(self):
+        """Verify Law 8v: signature ability exclusivity across a/0/1/6 personal, a/0/6/5 Megas, and curated trainers."""
+        # 1. Negative mutation: leaking a Tier-1 Sacred ability (Transistor) onto Jolteon must fail Law 8v-i
+        def mut_sacred_ab(cfg):
+            for s in cfg['species']:
+                if s.get('species') == 'Jolteon' and int(s.get('form', 0)) == 0:
+                    s['ability2'] = 'Transistor'
+                    return
+        errs_sac = self._validate_with_override('balance_species.json', mut_sacred_ab)
+        self.assertTrue(any('[Law 8v-i Exclusivity]' in e and 'Transistor' in e for e in errs_sac), errs_sac)
+
+        # 2. Negative mutation: leaking a Tier-2 Canonical ability (Thermal Exchange) onto Kyurem must fail Law 8v-i
+        def mut_canon_ab(cfg):
+            for s in cfg['species']:
+                if s.get('species') == 'Kyurem' and int(s.get('form', 0)) == 0:
+                    s['ability1'] = 'Thermal Exchange'
+                    return
+        errs_can = self._validate_with_override('balance_species.json', mut_canon_ab)
+        self.assertTrue(any('[Law 8v-i Exclusivity]' in e and 'Thermal Exchange' in e for e in errs_can), errs_can)
+
+        # 3. Negative mutation: leaking a Tier-1 Sacred ability via Mega table (Fairy Aura on Audino f=1) must fail Law 8v-ii
+        def mut_mega_ab(cfg):
+            for m in cfg['mega_overrides']:
+                if m.get('species') == 'Audino' and int(m.get('form', 0)) == 1:
+                    m['ability'] = 'Fairy Aura'
+                    return
+        errs_mega = self._validate_with_override('balance_species.json', mut_mega_ab)
+        self.assertTrue(any('[Law 8v-ii Mega]' in e and 'Fairy Aura' in e for e in errs_mega), errs_mega)
+
+        # 4. Negative mutation: putting a leaked signature ability (Bad Dreams) on a non-owner trainer mon must fail Law 8v-iii
+        def mut_tr_ab(cfg):
+            cfg['trainers'][0]['pokemon'][0]['ability'] = 'Bad Dreams'
+        errs_tr = self._validate_with_override('trainers_unova.json', mut_tr_ab)
+        self.assertTrue(any('[Law 8v-iii Trainer]' in e and 'Bad Dreams' in e for e in errs_tr), errs_tr)
+
+    def test_36_law_8w_zero_dead_ability_pair(self):
+        """Verify Law 8w: no non-gimmick FE species <540 BST carries >=2 filler/RNG-banned abilities."""
+        def mut_dead_pair(cfg):
+            for s in cfg['species']:
+                if s.get('species') == 'Pyroar' and int(s.get('form', 0)) == 0:
+                    s['ability2'] = 'Rivalry'
+                    s['ability_hidden'] = 'Unnerve'
+                    return
+        errs = self._validate_with_override('balance_species.json', mut_dead_pair)
+        self.assertTrue(any('[Law 8w Dead-Ability Pair]' in e and 'Pyroar' in e for e in errs), errs)
+
+    def test_37_law_8x_universal_kit_viability_floor(self):
+        """Verify Law 8x: zero broken kits (STAB>=75BP, >=3 cov types, >=12 moves, eff BST>=470, no <600BST negative lock)."""
+        # 1. Stripping Wobbuffet's expanded learnset & TMs must fail Law 8x-i, 8x-ii, and 8x-v!
+        def mut_strip_wobbuffet(cfg):
+            cfg['learnsets'] = [e for e in cfg['learnsets'] if e.get('species') != 'Wobbuffet']
+            cfg['tm_additions'] = [e for e in cfg.get('tm_additions', []) if e.get('species') != 'Wobbuffet']
+            cfg['ext_tm_additions'] = [e for e in cfg.get('ext_tm_additions', []) if e.get('species') != 'Wobbuffet']
+        errs_w = self._validate_with_override('balance_learnsets.json', mut_strip_wobbuffet)
+        self.assertTrue(any('[Law 8x-i STAB]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
+        self.assertTrue(any('[Law 8x-ii Coverage]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
+        self.assertTrue(any('[Law 8x-v Movepool]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
+
+        # 2. Locking Archeops solely to Defeatist must fail Law 8x-iii!
+        def mut_defeatist(cfg):
+            for s in cfg['species']:
+                if s.get('species') == 'Archeops' and int(s.get('form', 0)) == 0:
+                    s['ability1'] = 'Defeatist'
+                    s['ability2'] = 'Defeatist'
+                    s['ability_hidden'] = 'Defeatist'
+                    return
+        errs_a = self._validate_with_override('balance_species.json', mut_defeatist)
+        self.assertTrue(any('[Law 8x-iii Ability]' in e and 'Archeops' in e for e in errs_a), errs_a)
+
+        # 3. Dropping Delibird below 470 effective BST must fail Law 8x-iv!
+        def mut_weak_delibird(cfg):
+            for s in cfg['species']:
+                if s.get('species') == 'Delibird' and int(s.get('form', 0)) == 0:
+                    s['hp'] = 45
+                    s['atk'] = 55
+                    s['spa'] = 65
+                    return
+        errs_d = self._validate_with_override('balance_species.json', mut_weak_delibird)
+        self.assertTrue(any('[Law 8x-iv Stat Floor]' in e and 'Delibird' in e for e in errs_d), errs_d)
 
 
 if __name__ == '__main__':

@@ -661,7 +661,7 @@
           "moves": [
             "Flame Charge",
             "Bulldoze",
-            "Arm Thrust",
+            "Power-Up Punch",
             "Rock Tomb"
           ],
           "item": "Sitrus Berry",
@@ -708,7 +708,7 @@
             "Razor Shell",
             "Revenge",
             "Aqua Jet",
-            "Fury Cutter"
+            "Aerial Ace"
           ],
           "item": "Sitrus Berry",
           "ability": "Sharpness"
@@ -908,7 +908,7 @@
             "Bullet Punch",
             "Pounce",
             "Quick Attack",
-            "Focus Energy"
+            "Dual Wingbeat"
           ]
         },
         {
@@ -917,10 +917,10 @@
           "ability": "Sharpness",
           "item": "Sitrus Berry",
           "moves": [
+            "Trailblaze",
             "Razor Leaf",
             "Lunge",
-            "Shadow Claw",
-            "Swords Dance"
+            "Shadow Claw"
           ]
         }
       ],
@@ -980,7 +980,7 @@
           "moves": [
             "Bullet Punch",
             "Pounce",
-            "Aerial Ace",
+            "Dual Wingbeat",
             "Pursuit"
           ]
         },
@@ -990,7 +990,7 @@
           "ability": "Sharpness",
           "item": "Life Orb",
           "moves": [
-            "Razor Leaf",
+            "Trailblaze",
             "X-Scissor",
             "Shadow Claw",
             "Swords Dance"
@@ -1200,7 +1200,7 @@
         {
           "species": "Raichu",
           "level": 29,
-          "ability": "Surge Surfer",
+          "ability": "Lightningrod",
           "moves": [
             "Rising Voltage",
             "Surf",
@@ -1228,7 +1228,7 @@
           "moves": [
             "Volt Switch",
             "Flame Charge",
-            "Wild Charge",
+            "Supercell Slam",
             "Quick Attack"
           ]
         }
@@ -1272,7 +1272,7 @@
         {
           "species": "Raichu",
           "level": 29,
-          "ability": "Surge Surfer",
+          "ability": "Lightningrod",
           "item": "Focus Sash",
           "moves": [
             "Rising Voltage",
@@ -1313,7 +1313,7 @@
           "moves": [
             "Volt Switch",
             "Flare Blitz",
-            "Wild Charge",
+            "Supercell Slam",
             "High Horsepower"
           ]
         }
@@ -2528,7 +2528,7 @@
           "species": "Drakloak",
           "level": 45,
           "moves": [
-            "Dragon Darts",
+            "Dragon Pulse",
             "Hex",
             "Will-O-Wisp",
             "U-turn"
@@ -2626,7 +2626,7 @@
           "level": 45,
           "moves": [
             "Earthquake",
-            "Dragon Claw",
+            "Scale Shot",
             "U-turn",
             "Stone Edge"
           ],
@@ -3972,7 +3972,7 @@
           "level": 58,
           "moves": [
             "Earthquake",
-            "Shadow Punch",
+            "Poltergeist",
             "DynamicPunch",
             "Rock Slide"
           ],
@@ -4043,7 +4043,7 @@
           "level": 58,
           "moves": [
             "Earthquake",
-            "Shadow Punch",
+            "Poltergeist",
             "DynamicPunch",
             "Ice Punch"
           ],
@@ -4427,7 +4427,7 @@
           "species": "Musharna",
           "level": 58,
           "moves": [
-            "Psychic",
+            "Psychic Noise",
             "Moonblast",
             "Calm Mind",
             "Moonlight"
@@ -4450,7 +4450,7 @@
           "species": "Reuniclus",
           "level": 58,
           "moves": [
-            "Psyshock",
+            "Psychic Noise",
             "Focus Blast",
             "Shadow Ball",
             "Recover"
@@ -4522,7 +4522,7 @@
           "species": "Reuniclus",
           "level": 59,
           "moves": [
-            "Psyshock",
+            "Psychic Noise",
             "Focus Blast",
             "Calm Mind",
             "Recover"
@@ -4534,7 +4534,7 @@
           "species": "Gothitelle",
           "level": 59,
           "moves": [
-            "Psychic",
+            "Psychic Noise",
             "Dark Pulse",
             "Thunderbolt",
             "Nasty Plot"
@@ -4617,7 +4617,7 @@
           "level": 61,
           "moves": [
             "Close Combat",
-            "Dragon Claw",
+            "Scale Shot",
             "Poison Jab",
             "Dragon Dance"
           ],
@@ -4689,7 +4689,7 @@
           "level": 61,
           "moves": [
             "Drain Punch",
-            "Dragon Claw",
+            "Scale Shot",
             "Iron Head",
             "Dragon Dance"
           ],
@@ -5582,7 +5582,7 @@
           "level": 72,
           "moves": [
             "Drain Punch",
-            "Wild Charge",
+            "Supercell Slam",
             "Ice Punch",
             "Fake Out"
           ],
@@ -5808,7 +5808,7 @@
           "item": "Leftovers",
           "ability": "Magic Bounce",
           "moves": [
-            "Psychic",
+            "Psychic Noise",
             "Moonblast",
             "Calm Mind",
             "Moonlight"
@@ -5840,7 +5840,7 @@
           "species": "Reuniclus",
           "level": 71,
           "moves": [
-            "Psyshock",
+            "Psychic Noise",
             "Focus Blast",
             "Shadow Ball",
             "Recover"
@@ -5913,7 +5913,7 @@
           "species": "Reuniclus",
           "level": 72,
           "moves": [
-            "Psyshock",
+            "Psychic Noise",
             "Focus Blast",
             "Calm Mind",
             "Recover"
@@ -5925,7 +5925,7 @@
           "species": "Gothitelle",
           "level": 72,
           "moves": [
-            "Psychic",
+            "Psychic Noise",
             "Dark Pulse",
             "Thunderbolt",
             "Nasty Plot"
@@ -6698,6 +6698,90 @@
             "ExtremeSpeed",
             "Wild Charge",
             "Close Combat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 870,
+      "name": "Iono",
+      "role": "Cameo Boss",
+      "region": "Unova",
+      "split": 9,
+      "mode": "Normal",
+      "ai": 7,
+      "pokemon": [
+        {
+          "species": "Electrode",
+          "form": 1,
+          "level": 80,
+          "ability": "Aftermath",
+          "item": "Focus Sash",
+          "moves": [
+            "Taunt",
+            "Thunderbolt",
+            "Energy Ball",
+            "Volt Switch"
+          ]
+        },
+        {
+          "species": "Kilwattrel",
+          "level": 80,
+          "ability": "Competitive",
+          "item": "Choice Specs",
+          "moves": [
+            "Hurricane",
+            "Thunderbolt",
+            "Volt Switch",
+            "Air Slash"
+          ]
+        },
+        {
+          "species": "Luxray",
+          "level": 80,
+          "ability": "Guts",
+          "item": "Flame Orb",
+          "moves": [
+            "Supercell Slam",
+            "Facade",
+            "Crunch",
+            "Ice Fang"
+          ]
+        },
+        {
+          "species": "Mismagius",
+          "level": 80,
+          "ability": "Levitate",
+          "item": "Life Orb",
+          "moves": [
+            "Nasty Plot",
+            "Shadow Ball",
+            "Thunderbolt",
+            "Dazzling Gleam"
+          ]
+        },
+        {
+          "species": "Magnezone",
+          "level": 80,
+          "ability": "Analytic",
+          "item": "Assault Vest",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Body Press",
+            "Volt Switch"
+          ]
+        },
+        {
+          "species": "Bellibolt",
+          "level": 82,
+          "ability": "Electromorphosis",
+          "item": "Leftovers",
+          "moves": [
+            "ParabolicCharge",
+            "Muddy Water",
+            "Slack Off",
+            "Chilling Water"
           ]
         }
       ]
