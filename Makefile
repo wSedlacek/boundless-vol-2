@@ -34,7 +34,7 @@ OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
@@ -51,6 +51,8 @@ help:
 	@echo "  make redux            Compile Layer 2a Optional Redux ROM (build/bb2_enhanced_redux.nds)"
 	@echo "  make verify-redux     Verify all 18 Redux NARCs (incl. byte-exact a/0/2/4 prices, a/0/6/5[845] 128 Megas, a/1/6/3 35 trades, TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
+	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
+	@echo "  make guide            Build the self-contained Redux HTML Strategy Guide (docs/redux/redux_full_guide.html)"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
@@ -204,6 +206,21 @@ xdelta:
 		echo "Skipping clean-Black-2 xdelta (BLACK2_ROM not found at $(BLACK2_ROM))."; \
 	fi
 	@ls -lh output/*.xdelta
+
+build/nds_map_render: tools/guide/nds_map_render.c
+	@mkdir -p build
+	$(ARM_CC) -O3 -Wall -Wextra tools/guide/nds_map_render.c -o $@ -lz -lm
+
+guide-maps: build/nds_map_render
+	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
+	PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py
+
+guide: build/nds_map_render
+	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
+	@if [ ! -f build/guide_assets/maps/maps_manifest.json ]; then \
+		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \
+	fi
+	PYTHONPATH=. $(PYTHON) tools/guide/build_full_guide.py
 
 check-patches:
 	PYTHONPATH=. $(PYTHON) tools/update_patches.py --check

@@ -1,0 +1,1752 @@
+#!/usr/bin/env python3
+"""Batch-render all Unova & Johto route, city, and major dungeon 3D maps
+directly from build/bb2_enhanced_redux.nds using scratch/nds_map_render,
+and extract exact pixel-aligned a/1/2/6 POI pins (Trainers, Item Balls,
+Hidden Items, Hidden Grottos, and Route/Dungeon Exits).
+
+Writes:
+  scratch/guide_assets/maps/z_<zone_id>.png
+  scratch/guide_assets/maps/maps_manifest.json
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import json
+import math
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict, deque
+from pathlib import Path
+
+GUIDE_DIR = Path(__file__).resolve().parent
+REPO = GUIDE_DIR.parent.parent
+RENDERER = REPO / 'build' / 'nds_map_render'
+MAPS_DIR = REPO / 'build' / 'guide_assets' / 'maps'
+ROM_PATH = REPO / 'build' / 'bb2_enhanced_redux.nds'
+
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+import ndspy.narc
+import ndspy.rom
+from tools.redux_lib import BB2Lookup, ZoneHMAnalyzer, _parse_chunk_flags, _hm_bfs, _WATER_BEHS
+
+CH_FIRST_SPLIT: dict[str, int] = {
+    'ch-1': 0, 'ch-2': 1, 'ch-3': 2, 'ch-4': 3, 'ch-5': 4,
+    'ch-6': 5, 'ch-7': 6, 'ch-8': 7, 'ch-9': 8,
+    'ch-10': 9, 'ch-11': 9, 'ch-12': 9, 'ch-13': 9,
+}
+HM_UNLOCK_CH: dict[int, str] = {
+    1: 'Ch. 2 (Virbank)',
+    3: 'Ch. 4 (Nimbasa)',
+    5: 'Ch. 6 (Route 6)',
+    8: 'Ch. 9 (Victory Road)',
+}
+# Route 20 south-bank Autumn leaf-pile pickups lie across the Surf river (not reachable on Ch. 1 foot visit)
+SEASONAL_HM_OVERRIDES: dict[int, tuple[str, int]] = {
+    7007: ('Surf + Autumn', 5),
+    7008: ('Surf + Autumn', 5),
+    7010: ('Surf + Autumn', 5),
+}
+# Zones with genuine compiled multi-variant map matrices (Season / Story state):
+# Index 0 is the primary/default PNG (z_{zid}.png), index 1+ renders z_{zid}_{suffix}.png
+# with identical framing/bounds so every map pin stays 100% pixel-aligned when toggling!
+ZONE_VARIANT_SPECS: dict[int, list[tuple[str, str, int, int]]] = {
+    495: [
+        ('',   '🍂❄️ Autumn / Winter (Drained · Dry Canals)',   292, 0),
+        ('v1', '🌸☀️ Spring / Summer (Flooded · Surf Canals)', 293, 0),
+    ],
+    232: [
+        ('',   '🌿 Normal Meteor Crater',                      250, 0),
+        ('v1', '❄️ Frozen Crater (Kyurem Climax)',             251, 0),
+    ],
+    206: [
+        ('',   '🌸☀️🍂 Spring / Summer / Autumn',               208, 0),
+        ('v1', '❄️ Winter (Snow)',                              207, 3),
+    ],
+    614: [
+        ('',   '🌸☀️🍂 Spring / Summer / Autumn',               414, 0),
+        ('v1', '❄️ Winter (Frozen Pond & Snow)',                415, 3),
+    ],
+}
+
+PROP_OFFSETS = {b'WB': (12, 16), b'GC': (16, 20), b'NG': (8, 12), b'RD': (12, 16)}
+BG_STRUCT = struct.Struct('<HHHH12s')
+NPC_STRUCT = struct.Struct('<12HI8s')
+WARP_STRUCT = struct.Struct('<HHBBH12s')
+TRIG_STRUCT = struct.Struct('<HHHHHHHHHhH')
+DIR_ARROWS = {0: '↑', 1: '↓', 2: '←', 3: '→'}
+FMT_NAMES = {0: 'SINGLE', 1: 'DOUBLE', 2: 'TRIPLE', 3: 'ROTATION'}
+FC_PATH = GUIDE_DIR / 'field_commands.json'
+
+# Curated Chapter -> list of (zone_id, display_title, subtitle) covering EVERY
+# Unova & Johto route, city/town, and major dungeon across Chapters 1-13!
+CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
+    ('ch-1', [
+        (427, 'Aspertia City', 'Starting City · Gym #1 (Cheren)'),
+        (437, 'Route 19', 'Early Grass & Berries'),
+        (439, 'Floccesy Town', 'Alder’s House & Soothe Bell'),
+        (446, 'Route 20', 'Path to Floccesy Ranch & Virbank'),
+        (445, 'Floccesy Ranch', 'Rival & Wild Riolu / Mareep'),
+    ]),
+    ('ch-2', [
+        (448, 'Virbank City', 'Port City · Gym #2 (Roxie)'),
+        (456, 'Virbank Complex (Outer)', 'Harbor Yard'),
+        (457, 'Virbank Complex (Inner)', 'Steel / Poison / Fighting Counters'),
+    ]),
+    ('ch-3', [
+        (495, 'Castelia Sewers', 'Autumn/Winter Drained (Dry Canals) ↔ Spring/Summer Flooded (Surf) · Safety Goggles & Fire Stone'),
+        (500, 'Castelia Park', 'Reached ONLY via Castelia Sewers · Opens right after Sewers Plasma Battle (Pidgeotite unlocks after Burgh)'),
+        (503, 'Relic Passage (Castelia)', 'Underground Ruin Tunnel'),
+    ]),
+    ('ch-4', [
+        (326, 'Route 4', 'Desert Highway · Colress Battle'),
+        (158, 'Desert Resort', 'Deep Sand Basin · Ground & Rock Wilds'),
+        (160, 'Relic Castle (1F)', 'Ancient Buried Tower Entrance'),
+        (161, 'Relic Castle (B1F)', 'Sinking Sand Chamber'),
+        (383, 'Route 16', 'East Gate to Lostlorn Forest'),
+        (62,  'Nimbasa City', 'Theme Park Hub · Gear Station, Musical Theater & Sports Domes'),
+        (64,  'Nimbasa Amusement Park', 'Gym #4 (Elesa’s Neon Runway), Old Gym & Rondez-View Ferris Wheel'),
+    ]),
+    ('ch-5', [
+        (329, 'Route 5', 'First Wild Starter (Bulbasaur) & Hidden Grotto'),
+        (385, 'Lostlorn Forest', 'Shaded Woods & Hidden Grotto'),
+        (253, 'Driftveil Drawbridge', 'Crossing to Driftveil'),
+        (96,  'Driftveil City', 'Market Hub · Gym #5 (Clay)'),
+        (504, 'Relic Passage (Driftveil)', 'North Cavern Entrance'),
+        (505, 'Relic Passage (Center)', 'Central Underground Crossing'),
+    ]),
+    ('ch-6', [
+        (331, 'Route 6', 'Seasonal River Road & Hidden Grottos'),
+        (195, 'Chargestone Cave (1F)', 'Floating Magnetic Stones · Magnezone Evolution'),
+        (196, 'Chargestone Cave (B1F)', 'Middle Magnetic Cavern'),
+        (197, 'Chargestone Cave (B2F)', 'Deep Magnetic Floor'),
+        (107, 'Mistralton City', 'Runway Hub · Gym #6 (Skyla)'),
+        (337, 'Route 7', 'Elevated Walkways & Hidden Grotto'),
+        (333, 'Mistralton Cave (1F)', 'Surf Cavern to Cobalion'),
+        (339, 'Celestial Tower (2F)', 'Ghost-Type Training Spire'),
+    ]),
+    ('ch-7', [
+        (458, 'Lentimas Town', 'Volcanic Outpost'),
+        (461, 'Reversal Mountain (Outer)', 'Scorched Crater Rim'),
+        (533, 'Reversal Mountain (Inner)', 'Water & Steam Cavern Network (Black 2)'),
+        (462, 'Strange House (1F)', 'Haunted Manor'),
+        (412, 'Undella Town', 'Coastal Resort'),
+        (240, 'Undella Bay', 'East Sea Waters'),
+        (370, 'Route 13', 'Cliffside Trail & Hidden Grotto'),
+        (374, 'Route 14', 'Waterfalls & Mist'),
+        (368, 'Route 12', 'Rolling Meadows'),
+        (255, 'Village Bridge', 'Historic River Span'),
+        (365, 'Route 11', 'River Crossing to Opelucid'),
+        (120, 'Opelucid City', 'Dragon Capital · Gym #7 (Drayden)'),
+    ]),
+    ('ch-8', [
+        (348, 'Route 9', 'Shopping Mall 9 & Hidden Grotto'),
+        (463, 'Route 21', 'Sea Channel to Humilau'),
+        (465, 'Humilau City', 'Stilt Resort · Gym #8 (Marlon)'),
+        (515, 'Seaside Cave (1F)', 'Coastal Cavern'),
+        (516, 'Seaside Cave (B1F)', 'Lower Tidal Chamber'),
+        (474, 'Route 22', 'Highland Path & Hidden Grotto'),
+    ]),
+    ('ch-9', [
+        (231, 'Giant Chasm (Cave)', 'Entrance Tunnel'),
+        (232, 'Giant Chasm (Crater)', 'Meteor Forest · Plasma Frigate & Ghetsis'),
+        (475, 'Route 23', 'Final Gauntlet & Hidden Grotto'),
+        (587, 'Victory Road (Outer Cliffs)', 'Approaching the Ruins'),
+        (589, 'Victory Road (Grove)', 'Overgrown Ruin Courtyard'),
+        (592, 'Victory Road (Main Cavern)', 'Central Mountain Chambers'),
+        (594, 'Victory Road (Summit Trail)', 'Final Ascent to League'),
+        (137, 'Pokémon League', 'Plaza Statue, Tier 5 Mart & Elite Four'),
+    ]),
+    ('ch-10', [
+        (389, 'Nuvema Town', 'Southeastern Coastal Town'),
+        (317, 'Route 1', 'Postgame Shore Trail'),
+        (397, 'Accumula Town', 'Hillside Town'),
+        (319, 'Route 2', 'Northern Meadow Path'),
+        (6,   'Striaton City', 'Elemental Garden City'),
+        (152, 'Dreamyard', 'Ruined Factory Grounds'),
+        (321, 'Route 3', 'Day-Care & Pond Road'),
+        (324, 'Wellspring Cave', 'Subterranean Pool'),
+        (16,  'Nacrene City', 'Museum District'),
+        (154, 'Pinwheel Forest (Outer)', 'Training Clearing & Hidden Grotto'),
+        (155, 'Pinwheel Forest (Inner)', 'Deep Canopy Maze & Hidden Grotto'),
+        (614, 'Pledge Grove', 'Secret Forest Clearing (Postgame Lv 75 Keldeo Sanctuary)'),
+        (378, 'Route 15', 'Eastern Highlands'),
+        (263, 'Marvelous Bridge', 'Cresselia Shrine Span'),
+        (376, 'Abundant Shrine', 'Sacred Postgame Grove'),
+        (199, 'Twist Mountain', 'Seasonal Mining Basin'),
+        (113, 'Icirrus City', 'Wetland Basin'),
+        (206, 'Dragonspiral Tower', 'Ancient Pillar Courtyard'),
+        (345, 'Route 8', 'Marshland Crossing'),
+        (346, 'Moor of Icirrus', 'Flooded Sanctuary'),
+        (423, 'Route 17', 'Western Sea Currents'),
+        (387, 'Route 18', 'Island Cliffs & Hidden Grotto'),
+        (238, 'P2 Laboratory', 'Plasma Research Outpost'),
+        (508, 'Clay Tunnel', 'Underground Mineshaft'),
+        (565, 'Underground Ruins', 'Ancient Regi Chamber'),
+        (584, 'Nature Preserve', 'Completionist Sanctuary'),
+        (635, 'Route 10', 'Eternatus Shrine Road'),
+        (616, 'Flower Paradise', 'Shaymin Sanctuary'),
+        (636, 'Faraway Island', 'Mew Sanctuary'),
+    ]),
+    ('ch-11', [
+        (1024, 'Olivine City', 'Johto Landing Harbor · Gym #10 (Jasmine)'),
+        (1061, 'Route 40', 'West Sea Approach'),
+        (1080, 'Route 41', 'Whirl Islands Strait'),
+        (1079, 'Cianwood City', 'Cliffside Beach · Gym #9 (Chuck)'),
+        (1045, 'Route 38', 'Pasture Trail to Ecruteak'),
+        (1046, 'Route 39', 'Moomoo Farm Road'),
+        (1044, 'Ecruteak City', 'Historic Capital · Gym #11 (Morty)'),
+        (1092, 'Burned Tower (1F)', 'Legendary Beasts’ Ruin'),
+        (1028, 'New Bark Town', 'Professor Elm’s Home Town'),
+        (1027, 'Route 29', 'Starter Countryside (Lv 8–15)'),
+        (1031, 'Cherrygrove City', 'Seaside Starter Town'),
+        (1032, 'Route 30', 'Youngster Joey’s Road (Lv 8–15)'),
+        (1033, 'Route 31', 'Dark Cave Approach'),
+        (1036, 'Route 32', 'Long Coastal Bridge'),
+        (1113, 'Union Cave (1F)', 'Subterranean Passage'),
+        (1037, 'Route 33', 'Rainy Approach to Azalea'),
+        (1123, 'Slowpoke Well (1F)', 'Underground Wellspring'),
+        (1120, 'Ilex Forest', 'Sacred Woodland Shrine'),
+        (1049, 'Ruins of Alph', 'Ancient Unown Complex'),
+    ]),
+    ('ch-12', [
+        (1034, 'Violet City', 'Ancient Town · Gym #12 (Falkner)'),
+        (1108, 'Sprout Tower (2F)', 'Swaying Pillar Spire'),
+        (1038, 'Azalea Town', 'Charcoal Town · Gym #13 (Bugsy)'),
+        (1039, 'Route 34', 'Day-Care Highway'),
+        (1040, 'Goldenrod City', 'Johto Metropolis · Gym #14 (Whitney)'),
+        (1041, 'Route 35', 'Road to National Park'),
+        (1129, 'National Park', 'Bug-Catching Courtyard'),
+        (1042, 'Route 36', 'Sudowoodo Crossroads'),
+        (1043, 'Route 37', 'Apricorn Grove'),
+        (1050, 'Route 42', 'Mt. Mortar Lakeshore'),
+        (1222, 'Mt. Mortar (Center)', 'Deep Waterfall Cavern'),
+        (1051, 'Mahogany Town', 'Mountain Village · Gym #15 (Pryce)'),
+        (1052, 'Route 43', 'Road to Lake of Rage'),
+        (1053, 'Lake of Rage', 'Northern Crater Lake'),
+        (1054, 'Route 44', 'Icy Pond Approach'),
+        (1238, 'Ice Path (1F)', 'Frozen Sliding Cavern'),
+        (1055, 'Blackthorn City', 'Dragon Valley · Gym #16 (Clair)'),
+        (1168, 'Route 45', 'Mountain Ledge Descent'),
+        (1048, 'Route 46', 'Southern Mountain Base'),
+        (1246, 'Route 47', 'Cliffside Bridges & Waterfalls'),
+        (1247, 'Cliff Cave', 'Route 47 Cliffside Tunnel'),
+        (1228, 'Route 48', 'Safari Zone Approach'),
+        (1225, 'Dark Cave (South)', 'Pitch-Black Cavern'),
+        (1207, 'Bell Tower (1F)', 'Ho-Oh’s Sacred Pagoda'),
+    ]),
+    ('ch-13', [
+        (1182, 'Dragon’s Den', 'Ancient Dragon Shrine'),
+        (1250, 'Whirl Islands (Main)', 'Lugia’s Sea Cavern'),
+        (1178, 'Route 27', 'Eastern Sea Crossing'),
+        (1218, 'Tohjo Falls', 'Border Waterfall Cave'),
+        (1179, 'Route 26', 'Road to Victory Road'),
+        (1219, 'Johto Victory Road (1F)', 'First Chamber'),
+        (1220, 'Johto Victory Road (2F)', 'Middle Chamber'),
+        (1221, 'Johto Victory Road (3F)', 'Final Ascent'),
+        (1180, 'Indigo Plateau', 'Johto Elite Four & Champion Lance'),
+        (1234, 'Route 28', 'Mt. Silver Approach'),
+        (617,  'Mt. Silver (Exterior)', 'Base Camp & Healing Point'),
+        (622,  'Mt. Silver (1F)', 'Lower Mountain Cavern'),
+        (623,  'Mt. Silver Foothills', 'Lower Outer Ledges & Waterfall Basin'),
+        (624,  'Mt. Silver Chamber A', 'Western Side Chamber'),
+        (625,  'Mt. Silver Chamber B', 'Eastern Side Chamber'),
+        (621,  'Mt. Silver (3F)', 'Upper Cavern Ascent'),
+        (620,  'Mt. Silver Slopes', 'Snowy Exterior Ridge · Chien-Pao Shrine'),
+        (619,  'Mt. Silver Cave (Apex)', 'Upper Alpine Cavern'),
+        (618,  'Mt. Silver Summit', 'Ultimate Battle vs. Trainer Red (Lv 95)'),
+    ]),
+]
+
+
+def decode_text_file(data: bytes) -> list[str]:
+    if len(data) < 16:
+        return []
+    _n_sec, n_str = struct.unpack_from('<HH', data, 0)
+    sec_off = struct.unpack_from('<I', data, 12)[0]
+    res: list[str] = []
+    for i in range(n_str):
+        str_off, str_len, _flag = struct.unpack_from('<IHH', data, sec_off + 4 + i * 8)
+        chars = list(struct.unpack_from(f'<{str_len}H', data, sec_off + str_off))
+        k = chars[-1] ^ 0xFFFF if chars else 0
+        out = []
+        for c in reversed(chars):
+            out.append(c ^ k)
+            k = ((k >> 3) | (k << 13)) & 0xFFFF
+        out.reverse()
+        s = []
+        j = 0
+        while j < len(out):
+            c = out[j]
+            if c == 0xFFFF:
+                break
+            elif c == 0xF000:
+                j += 2 + (out[j + 1] if j + 1 < len(out) else 0)
+                continue
+            elif c == 0xFFFE:
+                s.append(' ')
+            else:
+                s.append(chr(c))
+            j += 1
+        res.append(''.join(s))
+    return res
+
+
+def parse_ab_props(ab_data: bytes) -> dict[int, bytes]:
+    if len(ab_data) < 4 or ab_data[:2] != b'AB':
+        return {}
+    cnt = struct.unpack_from('<H', ab_data, 2)[0]
+    half = cnt >> 1
+    offs = [struct.unpack_from('<I', ab_data, 4 + i * 4)[0] for i in range(cnt + 1)]
+    res: dict[int, bytes] = {}
+    for i in range(half):
+        info = ab_data[offs[i]:offs[i + 1]]
+        model = ab_data[offs[half + i]:offs[half + i + 1]]
+        if len(info) >= 2 and len(model) >= 16 and model[:4] == b'BMD0':
+            rid = struct.unpack_from('<H', info, 0)[0]
+            res[rid] = bytes(model)
+    return res
+
+
+def decode_script_item(scr_bytes: bytes, script_1based: int, is_hidden: bool = False) -> tuple[int, int] | None:
+    """Decode item_id and qty from a B2W2 item-ball (28 00 0c 80) or hidden-item (2a 00 00 80) script."""
+    idx = script_1based - 1 if not is_hidden else script_1based
+    if idx < 0 or (idx + 1) * 4 > len(scr_bytes):
+        return None
+    rel = struct.unpack_from('<i', scr_bytes, idx * 4)[0]
+    off = idx * 4 + 4 + rel
+    if off < 0 or off + 14 > len(scr_bytes):
+        return None
+    chunk = scr_bytes[off:off + 96]
+    # Look for SetVar 0x800C <item> / SetVar 0x800D <qty> (item ball)
+    p1 = chunk.find(b'\x28\x00\x0c\x80')
+    if p1 != -1 and p1 + 6 <= len(chunk):
+        iid = struct.unpack_from('<H', chunk, p1 + 4)[0]
+        p2 = chunk.find(b'\x28\x00\x0d\x80')
+        qty = struct.unpack_from('<H', chunk, p2 + 4)[0] if (p2 != -1 and p2 + 6 <= len(chunk)) else 1
+        return (iid, qty)
+    # Look for SetVar 0x8000 <item> / SetVar 0x8001 <qty> (hidden item / gift ball)
+    h1 = chunk.find(b'\x2a\x00\x00\x80')
+    if h1 != -1 and h1 + 6 <= len(chunk):
+        iid = struct.unpack_from('<H', chunk, h1 + 4)[0]
+        h2 = chunk.find(b'\x2a\x00\x01\x80')
+        qty = struct.unpack_from('<H', chunk, h2 + 4)[0] if (h2 != -1 and h2 + 6 <= len(chunk)) else 1
+        return (iid, qty)
+    return None
+
+
+def load_op_fmts() -> dict[int, tuple[str, int]]:
+    fc = json.loads(FC_PATH.read_text())
+    af = {'u8': 'B', 's8': 'b', 'u16': 'H', 's16': 'h', 'var': 'H', 'any': 'H', 'u32': 'I', 's32': 'i', 'fx32': 'i'}
+    out: dict[int, tuple[str, int]] = {}
+    for k, info in fc['commands'].items():
+        fmt = '<' + ''.join(af.get(a, 'H') for a in info.get('args', []))
+        out[int(k)] = (fmt, struct.calcsize(fmt))
+    return out
+
+
+def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tuple[str, int]], max_sp: int, max_it: int) -> dict:
+    idx = entry_1based - 1
+    if idx < 0 or (idx + 1) * 4 > len(blob):
+        return {}
+    rel = struct.unpack_from('<i', blob, idx * 4)[0]
+    start = idx * 4 + 4 + rel
+    if not (0 <= start < len(blob)):
+        return {}
+    visited: set[int] = set()
+    q = [(start, {})]
+    var_vals: dict[int, set[int]] = defaultdict(set)
+    out = {'statics': [], 'gifts': [], 'eggs': [], 'items': [], 'trainers': [], 'heals': False, 'msgs': [], 'warps': []}
+    steps = 0
+    while q and steps < 1200:
+        ip, cur_vars = q.pop(0)
+        cur_vars = dict(cur_vars)
+        while 0 <= ip + 2 <= len(blob) and ip not in visited and steps < 1200:
+            visited.add(ip)
+            steps += 1
+            op = struct.unpack_from('<H', blob, ip)[0]
+            if op not in op_fmts:
+                break
+            fmt, sz = op_fmts[op]
+            if ip + 2 + sz > len(blob):
+                break
+            vals = struct.unpack_from(fmt, blob, ip + 2) if sz else ()
+            nip = ip + 2 + sz
+            if op in (0x0028, 0x002A):
+                var_vals[vals[0]].add(vals[1])
+                cur_vars[vals[0]] = vals[1]
+            elif op == 0x0029 and vals[1] in cur_vars:
+                cur_vars[vals[0]] = cur_vars[vals[1]]
+            elif op == 0x001C:
+                g = vals[0]
+                if g in (2801, 2802, 2805, 2806, 2807, 2811):
+                    iid = cur_vars.get(0x8000, 0)
+                    qty = cur_vars.get(0x8001, 1)
+                    if 0 < iid < max_it:
+                        out['items'].append((iid, min(max(1, qty), 99)))
+                elif g == 7400:
+                    iid = cur_vars.get(0x800C, 0)
+                    qty = cur_vars.get(0x800D, 1)
+                    if 0 < iid < max_it:
+                        out['items'].append((iid, min(max(1, qty), 99)))
+            elif op == 0x00B5:
+                c_it = var_vals[vals[0]] if vals[0] >= 0x4000 else {vals[0]}
+                c_qt = var_vals[vals[1]] if vals[1] >= 0x4000 else {vals[1]}
+                for iid in sorted(c_it):
+                    if 0 < iid < max_it:
+                        out['items'].append((iid, min(max(1, max(c_qt) if c_qt else 1), 99)))
+            elif op == 0x0174:
+                fl_vals = var_vals[vals[2]] if vals[2] >= 0x4000 else {vals[2]}
+                if not (fl_vals and all(f & 0x0800 for f in fl_vals)):
+                    c_sp = var_vals[vals[0]] if vals[0] >= 0x4000 else {vals[0]}
+                    c_lv = var_vals[vals[1]] if vals[1] >= 0x4000 else {vals[1]}
+                    for sp in sorted(c_sp):
+                        for lv in sorted(c_lv):
+                            if 0 < sp < max_sp and 1 <= lv <= 100:
+                                out['statics'].append((sp, 0, lv))
+            elif op == 0x0297:
+                fl_vals = var_vals[vals[3]] if vals[3] >= 0x4000 else {vals[3]}
+                if not (fl_vals and all(f & 0x0800 for f in fl_vals)):
+                    c_sp = var_vals[vals[0]] if vals[0] >= 0x4000 else {vals[0]}
+                    c_lv = var_vals[vals[1]] if vals[1] >= 0x4000 else {vals[1]}
+                    c_fm = var_vals[vals[2]] if vals[2] >= 0x4000 else {vals[2]}
+                    for sp in sorted(c_sp):
+                        for fm in sorted(c_fm):
+                            for lv in sorted(c_lv):
+                                if 0 < sp < max_sp and 1 <= lv <= 100:
+                                    out['statics'].append((sp, fm, lv))
+            elif op in (0x010C, 0x010E):
+                c_sp = var_vals[vals[1]] if vals[1] >= 0x4000 else {vals[1]}
+                c_fm = var_vals[vals[2]] if vals[2] >= 0x4000 else {vals[2]}
+                c_lv = var_vals[vals[3]] if vals[3] >= 0x4000 else {vals[3]}
+                for sp in sorted(c_sp):
+                    for fm in sorted(c_fm):
+                        for lv in sorted(c_lv):
+                            if 0 < sp < max_sp and 1 <= lv <= 100:
+                                out['gifts'].append((sp, fm, lv))
+            elif op == 0x010F:
+                c_sp = var_vals[vals[1]] if vals[1] >= 0x4000 else {vals[1]}
+                for sp in sorted(c_sp):
+                    if 0 < sp < max_sp:
+                        out['eggs'].append(sp)
+            elif op == 0x0085:
+                for tid in (vals[0], vals[1]):
+                    c_t = var_vals[tid] if tid >= 0x4000 else {tid}
+                    for t in sorted(c_t):
+                        if 0 < t < 1300:
+                            out['trainers'].append(t)
+            elif op == 0x0104:
+                out['heals'] = True
+            elif op in (0x00BE, 0x00BF, 0x00C0, 0x00C1) and vals:
+                dzn_w = vals[0]
+                if 0 < dzn_w < 2000:
+                    out['warps'].append((op, dzn_w))
+            elif op in (0x003C, 0x003D):
+                if vals[1] < 2000:
+                    out['msgs'].append(vals[1])
+            elif op in (0x0034, 0x0038):
+                if vals[0] < 2000:
+                    out['msgs'].append(vals[0])
+            if op in (0x001E, 0x0004):
+                t = nip + struct.unpack('<i', struct.pack('<I', vals[0]))[0]
+                if 0 <= t < len(blob) and t not in visited:
+                    q.append((t, cur_vars))
+                if op == 0x001E:
+                    break
+            elif op in (0x001F, 0x0020):
+                t = nip + struct.unpack('<i', struct.pack('<I', vals[1]))[0]
+                if 0 <= t < len(blob) and t not in visited:
+                    q.append((t, cur_vars))
+            elif op in (0x0002, 0x0005, 0x001D):
+                break
+            ip = nip
+    return out
+
+
+def clean_dialogue_snippet(raw: str) -> str:
+    s = ' '.join(raw.replace('\n', ' ').split()).strip()
+    if s.startswith(':'):
+        s = s[1:].strip()
+    if s.startswith('! '):
+        s = s[2:].strip()
+    if len(s) > 105:
+        s = s[:102].rstrip() + '…'
+    return s
+
+
+def main() -> None:
+    MAPS_DIR.mkdir(parents=True, exist_ok=True)
+    print(f'[maps] Loading ROM {ROM_PATH}...')
+    rom = ndspy.rom.NintendoDSRom.fromFile(str(ROM_PATH))
+    lut = BB2Lookup(rom)
+
+    zdata = bytes(ndspy.narc.NARC(rom.getFileByName('a/0/1/2')).files[0])
+    n_zones = len(zdata) // 48
+    area_raw = bytes(rom.getFileByName('a/0/1/3'))
+    mat_narc = ndspy.narc.NARC(rom.getFileByName('a/0/0/9'))
+    map_narc = ndspy.narc.NARC(rom.getFileByName('a/0/0/8'))
+    tex_narc = ndspy.narc.NARC(rom.getFileByName('a/0/1/4'))
+    ext_prop_narc = ndspy.narc.NARC(rom.getFileByName('a/2/2/5'))
+    ext_ptex_narc = ndspy.narc.NARC(rom.getFileByName('a/1/7/4'))
+    int_prop_narc = ndspy.narc.NARC(rom.getFileByName('a/2/2/6'))
+    int_ptex_narc = ndspy.narc.NARC(rom.getFileByName('a/1/7/5'))
+    ent_narc = ndspy.narc.NARC(rom.getFileByName('a/1/2/6'))
+    scr_narc = ndspy.narc.NARC(rom.getFileByName('a/0/5/6'))
+    msg_narc = ndspy.narc.NARC(rom.getFileByName('a/0/0/2'))
+    t3_narc = ndspy.narc.NARC(rom.getFileByName('a/0/0/3'))
+    n091 = ndspy.narc.NARC(rom.getFileByName('a/0/9/1'))
+    n092 = ndspy.narc.NARC(rom.getFileByName('a/0/9/2'))
+    op_fmts = load_op_fmts()
+    pins_only = '--pins-only' in sys.argv
+
+    places = decode_text_file(bytes(msg_narc.files[109]))
+    item_names = decode_text_file(bytes(msg_narc.files[64]))
+    tr_names_rom = decode_text_file(bytes(msg_narc.files[382])) if 382 < len(msg_narc.files) else []
+    tr_classes_rom = decode_text_file(bytes(msg_narc.files[383])) if 383 < len(msg_narc.files) else []
+
+    f1240 = bytes(scr_narc.files[1240])
+    f1241 = bytes(scr_narc.files[1241])
+
+    # Load Redux trainer JSONs for rich trainer metadata (name, format, moves, items, abilities)
+    tr_json_by_id: dict[int, dict] = {}
+    for fname in ('trainers_unova.json', 'trainers_johto.json', 'trainers_routes.json'):
+        p = REPO / 'data' / 'redux' / fname
+        if p.exists():
+            d = json.load(open(p))
+            for t in d.get('trainers', []):
+                tr_json_by_id[int(t['id'])] = t
+
+    # Load encounters JSON to attach enc_id metadata if present
+    enc_data = json.load(open(REPO / 'data' / 'redux' / 'encounters.json'))
+    enc_ids_valid = {int(e['enc_id']) for e in enc_data['locations']}
+
+    # Pre-parse AB prop bundles cache
+    ab_cache: dict[tuple[int, int], dict[int, bytes]] = {}
+
+    def get_props(is_ext: int, pb: int) -> dict[int, bytes]:
+        key = (is_ext, pb)
+        if key not in ab_cache:
+            pnarc = ext_prop_narc if is_ext else int_prop_narc
+            ab_cache[key] = parse_ab_props(bytes(pnarc.files[pb])) if pb < len(pnarc.files) else {}
+        return ab_cache[key]
+
+    def trainer_summary(tid: int) -> dict:
+        if tid in tr_json_by_id:
+            t = tr_json_by_id[tid]
+            bf = t.get('battle_format', 0)
+            if isinstance(bf, str):
+                bf_lbl = bf.upper()
+            else:
+                bf_lbl = FMT_NAMES.get(int(bf or 0), 'SINGLE')
+            mons = []
+            for p in t.get('pokemon', []):
+                it = f' @ {p["item"]}' if p.get('item') else ''
+                mons.append(f'{p["species"]} Lv{p["level"]}{it}')
+            return {
+                'id': tid,
+                'name': t.get('name') or f'Trainer #{tid}',
+                'fmt': bf_lbl,
+                'team': ', '.join(mons),
+                'ace': max((int(p['level']) for p in t.get('pokemon', [])), default=0),
+            }
+        # Fallback: decode directly from compiled ROM a/0/9/1 + a/0/9/2
+        if tid < len(n091.files) and tid < len(n092.files):
+            h = bytes(n091.files[tid])
+            p = bytes(n092.files[tid])
+            if len(h) >= 4:
+                flags, tcls, bfmt, nmon = h[0], h[1], h[2], h[3]
+                has_mv = bool(flags & 1)
+                has_it = bool(flags & 2)
+                esz = 8 + (2 if has_it else 0) + (8 if has_mv else 0)
+                mons = []
+                ace = 0
+                for mi in range(nmon):
+                    if (mi + 1) * esz > len(p):
+                        break
+                    lv = struct.unpack_from('<H', p, mi * esz + 2)[0]
+                    sp = struct.unpack_from('<H', p, mi * esz + 4)[0]
+                    spn = lut.species_names[sp] if sp < len(lut.species_names) else f'#{sp}'
+                    ace = max(ace, lv)
+                    mons.append(f'{spn} Lv{lv}')
+                cls_nm = tr_classes_rom[tcls] if tcls < len(tr_classes_rom) else ''
+                tr_nm = tr_names_rom[tid] if tid < len(tr_names_rom) else f'#{tid}'
+                full_nm = f'{cls_nm} {tr_nm}'.strip() or f'Trainer #{tid}'
+                return {
+                    'id': tid,
+                    'name': full_nm,
+                    'fmt': FMT_NAMES.get(bfmt, 'SINGLE'),
+                    'team': ', '.join(mons),
+                    'ace': ace,
+                }
+        return {'id': tid, 'name': f'Trainer #{tid}', 'fmt': 'SINGLE', 'team': '', 'ace': 0}
+
+    hm_analyzer = ZoneHMAnalyzer(rom)
+
+    def _classify_item_pin(ch_id: str, zid: int, gx: float, gz: float, scr: int, orig_kind: str) -> tuple[str, dict]:
+        # Castelia Park Pidgeotite (scr 7393) is guarded by 3 Pidgey until Badge #3 (Burgh / Insect Badge)
+        if zid == 500 and scr == 7393:
+            return 'postgame', {
+                'unlock': 'After defeating Burgh (Badge #3 — Insect Badge); 3 Pidgey clear the Poké Ball',
+                'sub': 'Guarded by 3 Pidgey until you win Burgh’s Insect Badge!',
+            }
+        ch_sp = CH_FIRST_SPLIT.get(ch_id, 9)
+        if scr in SEASONAL_HM_OVERRIDES:
+            hm_req, hm_sp = SEASONAL_HM_OVERRIDES[scr]
+        else:
+            hm_req, hm_sp = hm_analyzer.required_hm(zid, int(round(gx)), int(round(gz)))
+        if hm_req != 'OTHER' and hm_sp > ch_sp:
+            # Castelia Sewers lower-canal items are reachable on foot in Autumn/Winter (Drained) OR via Surf in Spring/Summer!
+            if zid == 495 and 'Surf' in hm_req:
+                return 'later', {
+                    'orig_k': orig_kind,
+                    'hm': 'Autumn/Winter (Dry) or Surf',
+                    'hm_ch': 'Switch Season (SELECT) or Ch. 6 Surf',
+                }
+            return 'later', {
+                'orig_k': orig_kind,
+                'hm': hm_req,
+                'hm_ch': HM_UNLOCK_CH.get(hm_sp, f'Split {hm_sp}'),
+            }
+        extra: dict = {}
+        if scr == 7004:
+            extra['sub'] = 'Autumn only (use SELECT → Season)'
+        elif hm_req not in ('NONE', 'OTHER'):
+            extra['sub'] = f'Requires {hm_req}'
+        return orig_kind, extra
+
+    # Map every rendered zone ID to its guide title & short floor label for intra-dungeon ladders/stairs/holes!
+    rendered_zid_to_title: dict[int, str] = {}
+    for _ch_id, _specs in CHAPTER_MAP_SPECS:
+        for _zid, _title, _sub in _specs:
+            rendered_zid_to_title[_zid] = _title
+
+    INTRA_FLOOR_NAMES: dict[int, str] = {
+        194: 'Route 6 Entrance',
+        200: 'Twist Mountain (Lower Cavern)',
+        201: 'Twist Mountain (Middle Cavern)',
+        202: 'Twist Mountain (Upper Cavern)',
+        204: 'Twist Mountain (Ice Rock Room)',
+        205: 'Dragonspiral Tower (1F)',
+        207: 'Dragonspiral Tower (3F)',
+        228: 'Victory Road (Upper Exit)',
+        230: 'Giant Chasm (Entrance)',
+        233: 'Giant Chasm (Crater)',
+        234: 'Kyurem’s Cave',
+        325: 'Wellspring Cave (B1F)',
+        334: 'Mistralton Cave (2F)',
+        338: 'Celestial Tower (1F)',
+        340: 'Celestial Tower (3F)',
+        496: 'Sewers Side Room (SW)',
+        497: 'Sewers Side Room (SE)',
+        498: 'Sewers Side Room (N)',
+        499: 'Sewers Side Room (S)',
+        507: 'Clay Tunnel (West)',
+        531: 'Reversal Mtn (Cave N)',
+        532: 'Reversal Mtn (Cave E)',
+        534: 'Reversal Mtn (Cave S)',
+        535: 'Reversal Mtn (Cave W)',
+        536: 'Reversal Mtn (Heatran Room)',
+        537: 'Reversal Mtn (Cave N)',
+        541: 'Reversal Mtn (Cave W)',
+        573: 'Victory Road (Gate)',
+        588: 'Victory Road (Badge Gate)',
+        590: 'Victory Road (Ruins)',
+        591: 'Victory Road (N’s Castle Path)',
+        593: 'Victory Road (Upper Cave)',
+        595: 'Victory Road (Grove)',
+        596: 'Victory Road (Side Cave)',
+        621: 'Mt. Silver (3F)',
+        1093: 'Burned Tower (B1F)',
+        1099: 'Bell Tower (Exterior)',
+        1107: 'Sprout Tower (1F)',
+        1109: 'Sprout Tower (3F)',
+        1114: 'Union Cave (B1F)',
+        1115: 'Union Cave (B2F)',
+        1208: 'Bell Tower (2F)',
+        1239: 'Ice Path (B1F)',
+    }
+
+    def _short_floor_label(src_title: str, dst_zid: int, fallback_dpname: str) -> str:
+        dst_full = rendered_zid_to_title.get(dst_zid) or INTRA_FLOOR_NAMES.get(dst_zid) or fallback_dpname
+        # If both share the same dungeon prefix (e.g. "Johto Victory Road (3F)" -> "Johto Victory Road (2F)"),
+        # keep the crisp parenthesized floor tag ("2F", "B1F", "Inner") so ladder badges stay compact & readable!
+        if '(' in src_title and '(' in dst_full:
+            spfx = src_title.split('(', 1)[0].strip()
+            dpfx, dtag = dst_full.split('(', 1)
+            if spfx.lower() == dpfx.strip().lower():
+                return dtag.rstrip(')').strip()
+        return dst_full
+
+    # Pre-scan reciprocal warp pairs between rendered dungeon floors so multiple ladders between
+    # the exact same two floors (e.g. Johto Victory Road 2F <-> 3F, Chargestone 1F <-> B1F) get
+    # matching pair letters (A), (B), (C), (D) on BOTH floors!
+    _raw_warps_by_zid: dict[int, list[tuple[int, int, int, float, float]]] = {}
+    for _rzid in rendered_zid_to_title:
+        if _rzid >= n_zones:
+            continue
+        _ent_id = struct.unpack_from('<H', zdata, _rzid * 48 + 22)[0]
+        if _ent_id >= len(ent_narc.files):
+            continue
+        _ed = bytes(ent_narc.files[_ent_id])
+        if len(_ed) < 8:
+            continue
+        _nb, _nn, _nw, _nt = _ed[4], _ed[5], _ed[6], _ed[7]
+        _pos = 8 + _nb * 20 + _nn * 36
+        _wlist = []
+        for _wi in range(_nw):
+            if _pos + 20 > len(_ed):
+                break
+            _dzn, _dwp, _u4, _tr, _isr, _u = WARP_STRUCT.unpack_from(_ed, _pos)
+            _pos += 20
+            if _isr or _dzn == 0xFFFF or _dzn >= n_zones:
+                continue
+            _wxp, _wyp, _wzp = struct.unpack_from('<3H', _u, 0)
+            _wlist.append((_wi, _dzn, _dwp, _wxp / 16.0 - 0.5, _wzp / 16.0 - 0.5))
+        _raw_warps_by_zid[_rzid] = _wlist
+
+    # Map (src_zid, warp_idx) -> pair letter ('A', 'B', ...) when two zones have >= 2 distinct connections
+    warp_pair_letter: dict[tuple[int, int], str] = {}
+    _pair_groups: dict[tuple[int, int], list[tuple[int, int, int, int]]] = defaultdict(list)
+    for _sz, _wlist in _raw_warps_by_zid.items():
+        for _wi, _dz, _dwp, _wx, _wz in _wlist:
+            if _dz == _sz or _dz not in rendered_zid_to_title:
+                continue
+            _spid = struct.unpack_from('<H', zdata, _sz * 48 + 26)[0] & 0x3FF
+            _dpid = struct.unpack_from('<H', zdata, _dz * 48 + 26)[0] & 0x3FF
+            if _spid != _dpid:
+                continue
+            _lo, _hi = min(_sz, _dz), max(_sz, _dz)
+            # Identify canonical warp index on the _lo side!
+            if _sz == _lo:
+                _pair_groups[(_lo, _hi)].append((_wi, _sz, _wi, _dwp))
+            else:
+                _pair_groups[(_lo, _hi)].append((_dwp, _sz, _wi, _dwp))
+    for (_lo, _hi), _items in _pair_groups.items():
+        # Cluster _lo warp indices that sit within 3 tiles of each other on _lo (double-tile ladders!)
+        _lo_coords = {wi: (wx, wz) for wi, dz, _dw, wx, wz in _raw_warps_by_zid.get(_lo, []) if dz == _hi}
+        _lo_clusters: list[set[int]] = []
+        for _lwi in sorted(_lo_coords):
+            _lx, _lz = _lo_coords[_lwi]
+            _placed = False
+            for _cl in _lo_clusters:
+                _rwi = next(iter(_cl))
+                _rx, _rz = _lo_coords[_rwi]
+                if abs(_lx - _rx) <= 3.0 and abs(_lz - _rz) <= 3.0:
+                    _cl.add(_lwi)
+                    _placed = True
+                    break
+            if not _placed:
+                _lo_clusters.append({_lwi})
+        if len(_lo_clusters) >= 2:
+            _lwi_to_letter: dict[int, str] = {}
+            for _ci, _cl in enumerate(_lo_clusters):
+                _ltr = chr(ord('A') + _ci)
+                for _lwi in _cl:
+                    _lwi_to_letter[_lwi] = _ltr
+            for _lwi_ref, _sz, _wi, _dwp in _items:
+                if _lwi_ref in _lwi_to_letter:
+                    warp_pair_letter[(_sz, _wi)] = _lwi_to_letter[_lwi_ref]
+
+    def prepare_zone_job(ch_id: str, zid: int, title: str, subtitle: str) -> dict | None:
+        if zid >= n_zones:
+            return None
+        rec = zdata[zid * 48:(zid + 1) * 48]
+        area_id, mat_id, scr_id = struct.unpack_from('<HHH', rec, 2)
+        vspecs = ZONE_VARIANT_SPECS.get(zid)
+        if vspecs:
+            # Use variant 0 as primary matrix/area (e.g. Castelia Sewers mat 292 Drained!)
+            mat_id = vspecs[0][2]
+            area_id = area_id + vspecs[0][3]
+        txt_id = struct.unpack_from('<H', rec, 10)[0]
+        enc_raw, ent_id = struct.unpack_from('<HH', rec, 20)
+        zone_txt = decode_text_file(bytes(t3_narc.files[txt_id])) if txt_id < len(t3_narc.files) else []
+        enc_id = enc_raw & 0x1FFF
+        has_enc = enc_id in enc_ids_valid
+        pname_id = struct.unpack_from('<H', rec, 26)[0] & 0x3FF
+        pname = places[pname_id] if pname_id < len(places) else title
+
+        if area_id * 10 + 10 > len(area_raw) or mat_id >= len(mat_narc.files):
+            return None
+        prop_b, tex_id, _, is_ext = struct.unpack_from('<HHHB', area_raw, area_id * 10)
+        md = bytes(mat_narc.files[mat_id])
+        if len(md) < 8:
+            return None
+        hh, mw, mh = struct.unpack_from('<IHH', md, 0)
+        nc = mw * mh
+        cids = struct.unpack_from(f'<{nc}I', md, 8)
+        zids = struct.unpack_from(f'<{nc}I', md, 8 + nc * 4) if hh else [zid] * nc
+
+        target_cells = []
+        cell_set: set[tuple[int, int]] = set()
+        own_grid: dict[tuple[int, int], int] = {}
+        land_xs, land_zs = [], []
+        water_xs, water_zs = [], []
+        ch_x_min, ch_x_max, ch_z_min, ch_z_max = 10**9, -10**9, 10**9, -10**9
+
+        for z in range(mh):
+            for x in range(mw):
+                idx = z * mw + x
+                cid = cids[idx]
+                if cid == 0xFFFFFFFF or cid >= len(map_narc.files):
+                    continue
+                if hh and zids[idx] != zid:
+                    continue
+                target_cells.append((x, z, cid))
+                cell_set.add((x, z))
+                ch_x_min = min(ch_x_min, x * 32)
+                ch_x_max = max(ch_x_max, x * 32 + 31)
+                ch_z_min = min(ch_z_min, z * 32)
+                ch_z_max = max(ch_z_max, z * 32 + 31)
+                _parse_chunk_flags(bytes(map_narc.files[cid]), x, z, own_grid)
+
+        if not target_cells:
+            return None
+
+        for (gx, gz), flags in own_grid.items():
+            if (flags & 0x00010000) == 0:
+                if (flags & 0xFF) in _WATER_BEHS:
+                    water_xs.append(gx); water_zs.append(gz)
+                else:
+                    land_xs.append(gx); land_zs.append(gz)
+
+        # Fallback bounds from all walkable tiles (overridden below by exact player-reachable BFS!)
+        tot_walk = len(land_xs) + len(water_xs)
+        if land_xs and (len(water_xs) < tot_walk * 0.45):
+            px_min, px_max = min(land_xs), max(land_xs)
+            pz_min, pz_max = min(land_zs), max(land_zs)
+        elif tot_walk > 0:
+            all_x = land_xs + water_xs
+            all_z = land_zs + water_zs
+            px_min, px_max = min(all_x), max(all_x)
+            pz_min, pz_max = min(all_z), max(all_z)
+        else:
+            px_min, px_max, pz_min, pz_max = ch_x_min, ch_x_max, ch_z_min, ch_z_max
+
+        # Parse a/1/2/6 entities & collect exact in-zone reachability seeds + warp doorway coords
+        raw_pins: list[dict] = []
+        bfs_seeds: list[tuple[int, int]] = []
+        warp_tile_pts: list[tuple[int, int]] = []
+        grotto_pts: dict[int, list[tuple[int, int, int]]] = defaultdict(list)
+        warp_groups: dict[str, list[tuple[float, float, float]]] = defaultdict(list)
+
+        if ent_id < len(ent_narc.files):
+            ed = bytes(ent_narc.files[ent_id])
+            if len(ed) >= 8:
+                nb, nn, nw, _nt = ed[4:8]
+                # Pre-scan all active a/1/2/6 BGs, NPCs, Warps & Triggers for exact BFS reachability seeds
+                _p = 8
+                for _ in range(nb):
+                    if _p + 20 > len(ed):
+                        break
+                    _, _, _, _ir, _u = BG_STRUCT.unpack_from(ed, _p); _p += 20
+                    if not _ir:
+                        _gx, _gz, _ = struct.unpack_from('<iii', _u)
+                        if ch_x_min - 2 <= _gx <= ch_x_max + 2 and ch_z_min - 2 <= _gz <= ch_z_max + 2:
+                            bfs_seeds.append((_gx, _gz))
+                for _ in range(nn):
+                    if _p + 36 > len(ed):
+                        break
+                    _nv = NPC_STRUCT.unpack_from(ed, _p); _p += 36
+                    if not _nv[12]:
+                        _gx, _gz, _ = struct.unpack_from('<HHi', _nv[13])
+                        if ch_x_min - 2 <= _gx <= ch_x_max + 2 and ch_z_min - 2 <= _gz <= ch_z_max + 2:
+                            bfs_seeds.append((_gx, _gz))
+                for _ in range(nw):
+                    if _p + 20 > len(ed):
+                        break
+                    _, _, _, _, _ir, _u = WARP_STRUCT.unpack_from(ed, _p); _p += 20
+                    if not _ir:
+                        _wx, _wy, _wz, _ww, _wh, _ = struct.unpack_from('<6H', _u)
+                        if not (_wx == 0 and _wz >= 60000):
+                            _gx, _gz = int(round(_wx / 16.0)), int(round(_wz / 16.0))
+                            if ch_x_min - 2 <= _gx <= ch_x_max + 2 and ch_z_min - 2 <= _gz <= ch_z_max + 2:
+                                bfs_seeds.append((_gx, _gz))
+                                warp_tile_pts.append((_gx, _gz))
+                for _ in range(_nt):
+                    if _p + 22 > len(ed):
+                        break
+                    _tv = TRIG_STRUCT.unpack_from(ed, _p); _p += 22
+                    _gx, _gz = _tv[2], _tv[3]
+                    if ch_x_min - 2 <= _gx <= ch_x_max + 2 and ch_z_min - 2 <= _gz <= ch_z_max + 2:
+                        bfs_seeds.append((_gx, _gz))
+                pos = 8
+                # BG events: Hidden Items & Hidden Grottos
+                for _ in range(nb):
+                    if pos + 20 > len(ed):
+                        break
+                    scr, cond, _d, is_r, u = BG_STRUCT.unpack_from(ed, pos)
+                    pos += 20
+                    if is_r:
+                        continue
+                    gx, gz, gy = struct.unpack_from('<iii', u)
+                    if cond == 2 and scr >= 8000:
+                        dec = decode_script_item(f1241, scr - 8000, is_hidden=True)
+                        if dec:
+                            iid, qty = dec
+                            iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
+                            lbl = f'{qty}× {iname}' if qty > 1 else iname
+                            pk, pex = _classify_item_pin(ch_id, zid, gx, gz, scr, 'hidden')
+                            raw_pins.append({'kind': pk, 'gx': gx, 'gz': gz, 'gy': float(gy), 'label': lbl, 'item': iname, **pex})
+                    elif 10790 <= scr <= 10820:
+                        grotto_pts[scr].append((gx, gz, gy))
+
+                # Deduplicate 2-tile Hidden Grotto entrances
+                for gscr, pts in grotto_pts.items():
+                    agx = sum(p[0] for p in pts) / len(pts)
+                    agz = sum(p[1] for p in pts) / len(pts)
+                    agy = sum(p[2] for p in pts) / len(pts)
+                    raw_pins.append({'kind': 'grotto', 'gx': agx, 'gz': agz, 'gy': float(agy), 'label': 'Hidden Grotto'})
+
+                # NPC events: Trainers, Item Balls, Static Encounters, Gift NPCs, Key Item NPCs, & Healers
+                zone_scr = bytes(scr_narc.files[scr_id]) if scr_id < len(scr_narc.files) else b''
+                seen_tr = set()
+                seen_npc_ev = set()
+                for _ in range(nn):
+                    if pos + 36 > len(ed):
+                        break
+                    _uid, model, _mv, kind, _flag, scr, dr, p0, _p1, _p2, _w, _h, is_r, u = NPC_STRUCT.unpack_from(ed, pos)
+                    pos += 36
+                    if is_r:
+                        continue
+                    gx, gz, gy_fx = struct.unpack_from('<HHi', u)
+                    gy = gy_fx / 4096.0
+                    if 3000 <= scr < 7000:
+                        tid = scr - (5000 if scr >= 5000 else 3000)
+                        if tid in seen_tr:
+                            continue
+                        seen_tr.add(tid)
+                        ts = trainer_summary(tid)
+                        raw_pins.append({
+                            'kind': 'trainer',
+                            'gx': float(gx), 'gz': float(gz), 'gy': gy,
+                            'dir': DIR_ARROWS.get(dr, '•'),
+                            'sight': p0,
+                            'label': ts['name'],
+                            'fmt': ts['fmt'],
+                            'team': ts['team'],
+                            'ace': ts['ace'],
+                            'tid': tid,
+                        })
+                    elif model == 110:
+                        if scr == 10520:
+                            raw_pins.append({'kind': 'static', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': 'Foongus / Amoonguss Ambush', 'sub': 'Fake Poké Ball encounter'})
+                            continue
+                        dec = None
+                        if 7000 <= scr < 8000:
+                            dec = decode_script_item(f1240, scr - 7000 + 1, is_hidden=False)
+                        elif 1 <= scr < 2000 and zone_scr:
+                            dec = decode_script_item(zone_scr, scr, is_hidden=False)
+                        if dec:
+                            iid, qty = dec
+                            iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
+                            lbl = f'{qty}× {iname}' if qty > 1 else iname
+                            pk, pex = _classify_item_pin(ch_id, zid, float(gx), float(gz), scr, 'item')
+                            raw_pins.append({'kind': pk, 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': lbl, 'item': iname, **pex})
+                        elif 1 <= scr < 2000 and zone_scr:
+                            info = analyze_script_entry(zone_scr, scr, op_fmts, len(lut.species_names), len(item_names))
+                            if info.get('items'):
+                                iid, qty = info['items'][0]
+                                iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
+                                lbl = f'{qty}× {iname}' if qty > 1 else iname
+                                pk, pex = _classify_item_pin(ch_id, zid, float(gx), float(gz), scr, 'item')
+                                raw_pins.append({'kind': pk, 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': lbl, 'item': iname, **pex})
+                            else:
+                                m0 = clean_dialogue_snippet(zone_txt[info['msgs'][0]]) if info.get('msgs') and info['msgs'][0] < len(zone_txt) else 'Decoy Poké Ball'
+                                raw_pins.append({'kind': 'event', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': 'Decoy Poké Ball', 'sub': m0})
+                    elif 1 <= scr < 2000 and zone_scr:
+                        info = analyze_script_entry(zone_scr, scr, op_fmts, len(lut.species_names), len(item_names))
+                        if not info:
+                            continue
+                        m0 = clean_dialogue_snippet(zone_txt[info['msgs'][0]]) if info.get('msgs') and info['msgs'][0] < len(zone_txt) else ''
+                        if info['statics']:
+                            sp_labels = []
+                            for sp_i, fm_i, lv_i in sorted(set(info['statics'])):
+                                spn = lut.species_names[sp_i]
+                                if fm_i and sp_i in (144, 145, 146):
+                                    spn = f'Galarian {spn}'
+                                sp_labels.append(f'{spn} (Lv {lv_i})')
+                            lbl = ' / '.join(sp_labels[:2])
+                            evk = ('static', scr, lbl)
+                            if evk not in seen_npc_ev:
+                                seen_npc_ev.add(evk)
+                                raw_pins.append({'kind': 'static', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': f'Static: {lbl}', 'sub': m0 or 'Overworld static encounter'})
+                        elif info['gifts'] or info['eggs']:
+                            g_labels = []
+                            for sp_i, fm_i, lv_i in sorted(set(info['gifts'])):
+                                spn = lut.species_names[sp_i]
+                                if sp_i == 717 and fm_i == 5:
+                                    spn = 'Eternal Flower Floette'
+                                g_labels.append(f'{spn} (Lv {lv_i})')
+                            for sp_i in sorted(set(info['eggs'])):
+                                g_labels.append(f'{lut.species_names[sp_i]} Egg')
+                            if zid == 427 and scr == 7:
+                                lbl = 'Starter: Snivy / Tepig / Oshawott (Lv 5)'
+                            else:
+                                lbl = ' / '.join(g_labels[:3])
+                            evk = ('gift', scr, lbl)
+                            if evk not in seen_npc_ev:
+                                seen_npc_ev.add(evk)
+                                raw_pins.append({'kind': 'gift', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': f'Gift: {lbl}', 'sub': m0 or 'Talk to claim Gift Pokémon'})
+                        elif info['items']:
+                            seen_it = set()
+                            for iid, qty in info['items']:
+                                if iid in seen_it or iid == 0:
+                                    continue
+                                seen_it.add(iid)
+                                iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
+                                lbl = f'{qty}× {iname} (NPC)' if qty > 1 else f'{iname} (NPC)'
+                                evk = ('npc_item', scr, iid)
+                                if evk not in seen_npc_ev:
+                                    seen_npc_ev.add(evk)
+                                    raw_pins.append({'kind': 'item', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': lbl, 'item': iname})
+                        elif info['trainers']:
+                            tids = sorted(set(info['trainers']))
+                            tnames = sorted(set(trainer_summary(t)['name'] for t in tids))
+                            evk = ('npc_tr', scr, tuple(tnames[:2]))
+                            if evk not in seen_npc_ev:
+                                seen_npc_ev.add(evk)
+                                sub_t = trainer_summary(tids[0])['team']
+                                raw_pins.append({'kind': 'event', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': f'Battle: {" / ".join(tnames[:2])}', 'sub': sub_t or m0})
+                        elif info['heals']:
+                            evk = ('heal', scr)
+                            if evk not in seen_npc_ev:
+                                seen_npc_ev.add(evk)
+                                raw_pins.append({'kind': 'event', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': 'Full Party Healer', 'sub': m0 or 'Talk to fully heal your party'})
+
+                # Warps: Route / Dungeon / Gate exits + Intra-Dungeon Ladders, Stairs & Sub-Floor Connections!
+                # Keyed by (label, dest_zid) so clicks scroll straight to rendered destination floors!
+                warp_groups: dict[tuple[str, int], list[tuple[float, float, float]]] = defaultdict(list)
+                _is_dungeon_zone = (not is_ext) or any(
+                    k in title.lower() for k in (
+                        'cave', 'tunnel', 'sewer', 'passage', 'tower', 'victory road',
+                        'chasm', 'mountain', 'complex', 'pinwheel', 'mt. silver', 'ice path', 'whirl',
+                    )
+                )
+                # Explicit same-city Gym Door & Landmark Warps (so every Gym #1-16 + Nimbasa Amusement Park is pinned on its city map!)
+                _SPECIAL_CITY_WARPS: dict[tuple[int, int], tuple[str, str | None, int | None]] = {
+                    # (src_zid, dest_zid): (label, anchor_th, target_zid)
+                    (427, 436):  ('🏛 Gym #1 (Cheren)',         'boss-cheren',  None),
+                    (448, 455):  ('🏛 Gym #2 (Roxie)',          'boss-roxie',   None),
+                    (62,  64):   ('🎡 Amusement Park (Gym #4)', None,           64),
+                    (64,  63):   ('🏛 Gym #4 (Elesa)',          'boss-elesa',   None),
+                    (64,  585):  ('🎢 Old Gym',                 None,           None),
+                    (64,  62):   ('← Nimbasa City',             None,           62),
+                    (96,  98):   ('🏛 Gym #5 (Clay)',           'boss-clay',    None),
+                    (107, 108):  ('🏛 Gym #6 (Skyla)',          'boss-skyla',   None),
+                    (120, 123):  ('🏛 Gym #7 (Drayden)',        'boss-drayden', None),
+                    (465, 473):  ('🏛 Gym #8 (Marlon)',         'boss-marlon',  None),
+                    (1079, 1087):('🏛 Johto Gym #1 (Chuck)',    'boss-chuck',   None),
+                    (1024, 1076):('🏛 Johto Gym #2 (Jasmine)',  'boss-jasmine', None),
+                    (1044, 1098):('🏛 Johto Gym #3 (Morty)',    'boss-morty',   None),
+                    (1034, 1110):('🏛 Johto Gym #4 (Falkner)',  'boss-falkner', None),
+                    (1038, 1125):('🏛 Johto Gym #5 (Bugsy)',    'boss-bugsy',   None),
+                    (1040, 1146):('🏛 Johto Gym #6 (Whitney)',  'boss-whitney', None),
+                    (1051, 1162):('🏛 Johto Gym #7 (Pryce)',    'boss-pryce',   None),
+                    (1055, 1172):('🏛 Johto Gym #8 (Clair)',    'boss-clair',   None),
+                }
+                _special_warp_th: dict[tuple[str, int], str] = {}
+                for wi_idx in range(nw):
+                    if pos + 20 > len(ed):
+                        break
+                    dzn, _dwp, _u4, _tr, is_r, u = WARP_STRUCT.unpack_from(ed, pos)
+                    pos += 20
+                    if is_r or dzn == 0xFFFF or dzn >= n_zones or dzn == zid:
+                        continue
+                    wx_px, wy_px, wz_px, _ww, _wh, _u0a = struct.unpack_from('<6H', u)
+                    if wx_px == 0 and wz_px >= 60000:
+                        continue  # skip invalid/unused dummy warp coordinates (e.g. Celestial Tower 0xFFFF)
+                    if (zid, dzn) in _SPECIAL_CITY_WARPS:
+                        _slbl, _sth, _stz = _SPECIAL_CITY_WARPS[(zid, dzn)]
+                        _key_dzn = _stz if _stz is not None else dzn
+                        warp_groups[(_slbl, _key_dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                        if _sth:
+                            _special_warp_th[(_slbl, _key_dzn)] = _sth
+                        continue
+                    dpid = struct.unpack_from('<H', zdata, dzn * 48 + 26)[0] & 0x3FF
+                    dpname = places[dpid] if dpid < len(places) else ''
+                    # Disambiguate Castelia Sewers warps so Castelia Park & Back Alley are clearly labeled!
+                    if zid == 495:
+                        if dzn == 500:
+                            dpname = 'Castelia Park'
+                        elif dzn == 501:
+                            dpname = 'Castelia Back Alley'
+                        elif dzn == 40:
+                            dpname = 'Castelia City (Pier)'
+                    if not dpname or dpname.startswith('－'):
+                        continue
+                    if dpname == pname:
+                        # Skip town house doors on exterior cities/routes; KEEP all intra-dungeon ladders/stairs/sub-floors!
+                        if not _is_dungeon_zone:
+                            continue
+                        if dzn not in rendered_zid_to_title and dzn not in INTRA_FLOOR_NAMES:
+                            continue
+                        # Skip Castelia Sewers tiny empty side rooms (496-499) unless needed
+                        if zid == 495 and dzn in (496, 497, 498, 499):
+                            continue
+                        fl_lbl = _short_floor_label(title, dzn, dpname)
+                        pair_ltr = warp_pair_letter.get((zid, wi_idx))
+                        wlbl = f'→ {fl_lbl} ({pair_ltr})' if pair_ltr else f'→ {fl_lbl}'
+                        warp_groups[(wlbl, dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                    else:
+                        warp_groups[(f'→ {dpname}', dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+
+                # Trigger / Coord Events (Story Cutscenes, Rival Ambushes, Key Encounters)
+                trig_groups: dict[tuple[int, int], list[tuple[float, float, float]]] = defaultdict(list)
+                for _ in range(_nt):
+                    if pos + 22 > len(ed):
+                        break
+                    t_scr, t_val, t_var, _u6, _u8, t_gx, t_gz, t_w, t_h, t_gy, _u20 = TRIG_STRUCT.unpack_from(ed, pos)
+                    pos += 22
+                    if not (1 <= t_scr < 2000) or not zone_scr:
+                        continue
+                    cx = t_gx + max(0, t_w - 1) * 0.5
+                    cz = t_gz + max(0, t_h - 1) * 0.5
+                    trig_groups[(t_scr, t_var)].append((cx, cz, float(t_gy)))
+
+                for (t_scr, _t_var), pts in sorted(trig_groups.items()):
+                    info = analyze_script_entry(zone_scr, t_scr, op_fmts, len(lut.species_names), len(item_names))
+                    if not info:
+                        continue
+                    m0 = clean_dialogue_snippet(zone_txt[info['msgs'][0]]) if info.get('msgs') and info['msgs'][0] < len(zone_txt) else ''
+                    if 'face board' in m0.lower():
+                        continue
+                    agx = sum(p[0] for p in pts) / len(pts)
+                    agz = sum(p[1] for p in pts) / len(pts)
+                    agy = sum(p[2] for p in pts) / len(pts)
+                    if info['trainers']:
+                        tids = sorted(set(info['trainers']))
+                        tnames = sorted(set(trainer_summary(t)['name'] for t in tids))
+                        sub_t = trainer_summary(tids[0])['team']
+                        raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': f'Event Battle: {" / ".join(tnames[:2])}', 'sub': sub_t or m0})
+                    elif info['items']:
+                        iid, qty = info['items'][0]
+                        iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
+                        if zid == 495 and iid == 423:
+                            raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': 'Story Event: Team Plasma Double Battle (HM04 Strength)', 'sub': 'Partner with Hugh to defeat Neo Team Plasma! Burgh & Colress appear, and the Castelia Park blocker at E2 clears.'})
+                        else:
+                            raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': f'Story Event ({iname})', 'sub': m0 or f'Receive {iname}'})
+                    elif info.get('warps') and _is_dungeon_zone:
+                        w_op, w_dzn = info['warps'][0]
+                        if w_dzn != zid and (w_dzn in rendered_zid_to_title or w_dzn in INTRA_FLOOR_NAMES):
+                            fl_lbl = _short_floor_label(title, w_dzn, '')
+                            pfx = '↓ Drop to' if w_op == 0x00C1 else '→'
+                            for pt in pts:
+                                w_pin = {'kind': 'warp', 'gx': pt[0], 'gz': pt[1], 'gy': pt[2], 'label': f'{pfx} {fl_lbl}'}
+                                if w_dzn in rendered_zid_to_title:
+                                    w_pin['tz'] = w_dzn
+                                raw_pins.append(w_pin)
+                    elif m0 and len(m0) >= 12:
+                        if zid == 495 and 'waitasecond' in m0.lower():
+                            raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': 'Blocker NPC: Castelia Park Stairs', 'sub': 'Blocks Castelia Park while paired with Hugh — disappears immediately after beating Team Plasma at E1!'})
+                        else:
+                            raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': 'Story Event', 'sub': m0})
+
+                # Cluster nearby warps to the same destination (within 3 tiles so distinct ladders/stairs stay separate!)
+                for (wlbl, w_dzn), pts in warp_groups.items():
+                    clusters: list[list[tuple[float, float, float]]] = []
+                    for pt in pts:
+                        placed = False
+                        for cl in clusters:
+                            if abs(pt[0] - cl[0][0]) <= 3.0 and abs(pt[1] - cl[0][1]) <= 3.0:
+                                cl.append(pt)
+                                placed = True
+                                break
+                        if not placed:
+                            clusters.append([pt])
+                    for cl in clusters:
+                        agx = sum(p[0] for p in cl) / len(cl)
+                        agz = sum(p[1] for p in cl) / len(cl)
+                        agy = sum(p[2] for p in cl) / len(cl)
+                        w_pin = {'kind': 'warp', 'gx': agx, 'gz': agz, 'gy': agy, 'label': wlbl}
+                        if (wlbl, w_dzn) in _special_warp_th:
+                            w_pin['th'] = _special_warp_th[(wlbl, w_dzn)]
+                        elif w_dzn in rendered_zid_to_title:
+                            w_pin['tz'] = w_dzn
+                        else:
+                            _clean_wl = wlbl.lstrip('→←↑↓ ').split(' (')[0].strip().lower()
+                            for _rz, _rt in rendered_zid_to_title.items():
+                                if _rt.lower() == _clean_wl or _rt.lower().startswith(_clean_wl + ' ('):
+                                    w_pin['tz'] = _rz
+                                    break
+                        raw_pins.append(w_pin)
+
+        # Compute exact player-reachable tile bounds via full-HM BFS (Walk + Cut + Strength + Surf + Waterfall + Ledges)
+        # seeded from all in-zone entities (BGs, NPCs, Warps, Triggers) + adjacent-zone land road seams.
+        # This automatically trims unreachable outer ocean, solid tree walls, and cliff voids on ALL Unova & Johto maps!
+        _FULL_ISLAND_SILHOUETTE_ZIDS = {616, 636}  # Flower Paradise & Faraway Island: preserve full decorative island outline
+        _border_seams: dict[tuple[int, int, int], list[tuple[int, int]]] = defaultdict(list)
+        if own_grid and zid not in _FULL_ISLAND_SILHOUETTE_ZIDS:
+            if hh and is_ext:
+                for (cx, cz) in cell_set:
+                    for dcx, dcz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, nz = cx + dcx, cz + dcz
+                        if not (0 <= nx < mw and 0 <= nz < mh):
+                            continue
+                        nidx = nz * mw + nx
+                        ncid = cids[nidx]
+                        nz_id = int(zids[nidx])
+                        if ncid == 0xFFFFFFFF or ncid >= len(map_narc.files) or nz_id == zid:
+                            continue
+                        ng: dict[tuple[int, int], int] = {}
+                        _parse_chunk_flags(bytes(map_narc.files[ncid]), nx, nz, ng)
+                        for k in range(32):
+                            if dcx == 1:    a, b = (cx * 32 + 31, cz * 32 + k), (nx * 32,      nz * 32 + k)
+                            elif dcx == -1: a, b = (cx * 32,      cz * 32 + k), (nx * 32 + 31, nz * 32 + k)
+                            elif dcz == 1:  a, b = (cx * 32 + k,  cz * 32 + 31), (nx * 32 + k, nz * 32)
+                            else:           a, b = (cx * 32 + k,  cz * 32),      (nx * 32 + k, nz * 32 + 31)
+                            af = own_grid.get(a, 0x00010000)
+                            bf = ng.get(b, 0x00010000)
+                            a_pass = (af & 0x00010000) == 0
+                            b_pass = (bf & 0x00010000) == 0
+                            if a_pass and b_pass:
+                                a_wat = (af & 0xFF) in _WATER_BEHS
+                                b_wat = (bf & 0xFF) in _WATER_BEHS
+                                if not a_wat and not b_wat:
+                                    bfs_seeds.append(a)
+                                    _border_seams[(nz_id, dcx, dcz)].append(a)
+                                elif a_wat and b_wat:
+                                    _border_seams[(nz_id, dcx, dcz)].append(a)
+            vis_reach = _hm_bfs(own_grid, set(), set(), bfs_seeds, True, True, True, True)
+            # Also flood from any entity sitting directly on passable water (e.g., Swimmer trainers on open sea routes)
+            w_seeds = [p for p in bfs_seeds if p in own_grid and p not in vis_reach and (own_grid[p] & 0x00010000) == 0 and (own_grid[p] & 0xFF) in _WATER_BEHS]
+            if w_seeds:
+                wq = deque(w_seeds)
+                for p in w_seeds:
+                    vis_reach.add(p)
+                while wq:
+                    cx, cz = wq.popleft()
+                    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        np = (cx + dx, cz + dz)
+                        if np in own_grid and np not in vis_reach and (own_grid[np] & 0x00010000) == 0:
+                            vis_reach.add(np)
+                            wq.append(np)
+            if vis_reach:
+                px_min = min(p[0] for p in vis_reach)
+                px_max = max(p[0] for p in vis_reach)
+                pz_min = min(p[1] for p in vis_reach)
+                pz_max = max(p[1] for p in vis_reach)
+
+            # Emit seamless matrix-adjacent border exit pins (roads & sea lanes that have no a/1/2/6 door warp!)
+            if _border_seams and vis_reach:
+                _EDGE_ARROWS = {(1, 0): '→', (-1, 0): '←', (0, 1): '↓', (0, -1): '↑'}
+                _existing_warps = [rp for rp in raw_pins if rp.get('kind') == 'warp']
+                for (nz_id, dcx, dcz), seam_pts in sorted(_border_seams.items()):
+                    if nz_id >= n_zones or nz_id == zid:
+                        continue
+                    # Keep only seam tiles actually reachable by the player (filters decorative scenery gaps)
+                    reach_pts = [p for p in seam_pts if p in vis_reach]
+                    if not reach_pts:
+                        continue
+                    nb_title = rendered_zid_to_title.get(nz_id, '')
+                    if not nb_title:
+                        npid = struct.unpack_from('<H', zdata, nz_id * 48 + 26)[0] & 0x3FF
+                        nb_title = places[npid] if npid < len(places) else ''
+                    if not nb_title or nb_title.startswith('－') or nb_title == pname:
+                        continue
+                    # Group contiguous seam tiles along the border axis (gap <= 3 tiles) into distinct openings
+                    reach_pts.sort(key=(lambda p: p[1]) if dcx != 0 else (lambda p: p[0]))
+                    spans: list[list[tuple[int, int]]] = []
+                    for pt in reach_pts:
+                        if not spans:
+                            spans.append([pt])
+                        else:
+                            prev = spans[-1][-1]
+                            gap = abs(pt[1] - prev[1]) if dcx != 0 else abs(pt[0] - prev[0])
+                            same_line = (pt[0] == prev[0]) if dcx != 0 else (pt[1] == prev[1])
+                            if same_line and gap <= 3:
+                                spans[-1].append(pt)
+                            else:
+                                spans.append([pt])
+                    # Prefer land road openings over pure water openings if both exist to the same neighbor on the same edge
+                    land_spans = [sp for sp in spans if any((own_grid.get(p, 0) & 0xFF) not in _WATER_BEHS for p in sp)]
+                    chosen_spans = land_spans if land_spans else spans
+                    # Keep the widest opening per (neighbor, edge) to avoid noisy multi-label spam along wide coastlines
+                    chosen_spans.sort(key=len, reverse=True)
+                    for sp in chosen_spans[:1]:
+                        agx = sum(p[0] for p in sp) / len(sp)
+                        agz = sum(p[1] for p in sp) / len(sp)
+                        # Skip if an explicit gate/door warp already points to this same neighbor nearby
+                        if any(
+                            (ew.get('tz') == nz_id or nb_title.lower() in ew.get('label', '').lower())
+                            and abs(ew['gx'] - agx) <= 14.0 and abs(ew['gz'] - agz) <= 14.0
+                            for ew in _existing_warps
+                        ):
+                            continue
+                        arr = _EDGE_ARROWS[(dcx, dcz)]
+                        w_pin = {'kind': 'warp', 'gx': agx, 'gz': agz, 'gy': 0.0, 'label': f'{arr} {nb_title}'}
+                        if nz_id in rendered_zid_to_title:
+                            w_pin['tz'] = nz_id
+                        else:
+                            _nb_l = nb_title.strip().lower()
+                            for _rz, _rt in rendered_zid_to_title.items():
+                                if _rt.lower() == _nb_l or _rt.lower().startswith(_nb_l + ' ('):
+                                    w_pin['tz'] = _rz
+                                    break
+                        raw_pins.append(w_pin)
+                        _existing_warps.append(w_pin)
+
+        # Fallback if PER had no walkable tiles (e.g., NG / special zones)
+        if px_min > px_max:
+            px_min, px_max, pz_min, pz_max = ch_x_min, ch_x_max, ch_z_min, ch_z_max
+
+        # Include all in-chunk pin coords inside bounding box
+        for rp in raw_pins:
+            if ch_x_min - 2 <= rp['gx'] <= ch_x_max + 2 and ch_z_min - 2 <= rp['gz'] <= ch_z_max + 2:
+                px_min = min(px_min, int(math.floor(rp['gx'])))
+                px_max = max(px_max, int(math.ceil(rp['gx'])))
+                pz_min = min(pz_min, int(math.floor(rp['gz'])))
+                pz_max = max(pz_max, int(math.ceil(rp['gz'])))
+
+        low_t = title.lower()
+        is_dark_interior = (
+            (not is_ext)
+            or any(k in low_t for k in (
+                'cave', 'tunnel', 'sewer', 'passage', 'tower', 'castle', 'house', 'well',
+                'path', 'whirl', 'mortar', 'den', 'cavern', 'chasm', 'apex', '1f', '2f', '3f', 'b1f', 'b2f', 'inner',
+            ))
+        )
+        bg_rgb = (0, 0, 0) if is_dark_interior else (12, 20, 16)
+
+        # Aesthetic framing overrides ONLY where 3D camera geometry needs extra scenery beyond walkable tiles
+        ZONE_CAM_OVERRIDES = {
+            618: (22, 38, 7, 37, 2, 2, 2, 2),  # Mt. Silver Summit: centered symmetric snowy ridge around Red (x=30)
+        }
+        if zid in ZONE_CAM_OVERRIDES:
+            px_min, px_max, pz_min, pz_max, pad_l, pad_r, pad_t, pad_b = ZONE_CAM_OVERRIDES[zid]
+        elif is_dark_interior:
+            # Caves & interiors sit inside seamless black void: clean breathing room around walls & cave archways
+            span_t = max(px_max - px_min + 1, pz_max - pz_min + 1)
+            cpad = max(4, min(7, int(round(span_t * 0.14))))
+            pad_l = pad_r = pad_b = cpad
+            pad_t = cpad + 2
+        else:
+            # Tight strategy-guide frame around exact BFS-reachable terrain, with automatic 3D building/gate clearance
+            # whenever a doorway warp sits right on an edge of the playable area!
+            pad_l, pad_r, pad_t, pad_b = 2, 2, 3, 2
+            if any(wz <= pz_min + 3 for _wx, wz in warp_tile_pts):
+                pad_t = max(pad_t, 5)
+            if any(wx >= px_max - 2 for wx, _wz in warp_tile_pts):
+                pad_r = max(pad_r, 6)
+            if any(wx <= px_min + 2 for wx, _wz in warp_tile_pts):
+                pad_l = max(pad_l, 5)
+            if any(wz >= pz_max - 2 for _wx, wz in warp_tile_pts):
+                pad_b = max(pad_b, 5)
+            if zid == 1180:
+                # Indigo Plateau: frame the full Pokémon League building facade & twin ceremonial gates cleanly
+                pad_l, pad_r, pad_t, pad_b = 5, 5, 9, 2
+            elif zid == 1042:
+                # Route 36: trim National Park's brick courtyard to the left of the park gate
+                px_min = max(px_min, 47)
+                pad_l = 1
+            elif zid == 326:
+                # Route 4: keep Castelia Gate seam aligned with Part 1/Part 2 split
+                pz_max = min(pz_max, 599)
+            elif zid == 1246:
+                # Route 47: tight coastal/cliff framing around the playable bridges, waterfalls & buoy cove
+                pad_l, pad_r, pad_t, pad_b = 2, 3, 2, 2
+            elif zid == 263:
+                # Marvelous Bridge: generous symmetric vertical framing so upper cables, towers, road deck & lower arches are completely unclipped!
+                pad_l, pad_r, pad_t, pad_b = 2, 2, 13, 13
+            elif zid == 253:
+                # Driftveil Drawbridge: generous symmetric vertical framing so tall red suspension towers, upper deck & river piers are completely unclipped!
+                pad_l, pad_r, pad_t, pad_b = 2, 2, 16, 16
+        w_min_x = (px_min - pad_l) * 16.0 - 256.0
+        w_max_x = (px_max + 1 + pad_r) * 16.0 - 256.0
+        w_min_z = (pz_min - pad_t) * 16.0 - 256.0
+        w_max_z = (pz_max + 1 + pad_b) * 16.0 - 256.0
+
+        # Check valid matrix chunk extents around exterior zones; if no neighbor chunk exists on a side, clamp tightly.
+        # Skip hard chunk-edge clamping on dark caves/interiors so their black void padding breathes cleanly around walls!
+        z_xs = [x for x, _z, _c in target_cells]
+        z_zs = [z for _x, z, _c in target_cells]
+        if z_xs and z_zs and not is_dark_interior:
+            min_cx, max_cx = min(z_xs), max(z_xs)
+            min_cz, max_cz = min(z_zs), max(z_zs)
+            def _has_row(rz: int) -> bool:
+                return 0 <= rz < mh and all(cids[rz * mw + cx] != 0xFFFFFFFF for cx in range(min_cx, max_cx + 1))
+            def _has_col(rx: int) -> bool:
+                return 0 <= rx < mw and all(cids[cz * mw + rx] != 0xFFFFFFFF for cz in range(min_cz, max_cz + 1))
+            if not _has_col(min_cx - 1):
+                w_min_x = max(w_min_x, min_cx * 512.0 - 256.0)
+            if not _has_col(max_cx + 1):
+                w_max_x = min(w_max_x, (max_cx + 1) * 512.0 - 256.0)
+            if not _has_row(min_cz - 1):
+                w_min_z = max(w_min_z, min_cz * 512.0 - 256.0)
+            if not _has_row(max_cz + 1):
+                w_max_z = min(w_max_z, (max_cz + 1) * 512.0 - 256.0)
+
+        span_x = max(128.0, w_max_x - w_min_x)
+        span_z = max(128.0, w_max_z - w_min_z)
+        # High-res native 3D renders for multi-part split routes (tall & wide), panoramas & small shrines!
+        _HI_RES_SPLIT_ZIDS = {
+            326: 1800.0, 446: 1440.0, 374: 1360.0,
+            475: 1600.0, 370: 1500.0, 331: 1500.0, 337: 1500.0, 155: 1600.0,
+            1036: 1700.0, 1168: 1900.0, 1179: 1550.0, 1032: 1440.0, 1039: 1400.0,
+            1178: 2200.0, 263: 2000.0, 253: 2000.0, 1050: 1800.0, 589: 1800.0,
+        }
+        aspect = span_x / span_z
+        if zid in _HI_RES_SPLIT_ZIDS:
+            _max_dim = _HI_RES_SPLIT_ZIDS[zid]
+            scale = min(2.0, _max_dim / max(span_x, span_z))
+        elif aspect >= 3.2:
+            # Ultra-wide panoramic crossings & bridges (Route 27 5.8:1, Marvelous Bridge 5:1, Driftveil Drawbridge 4.5:1):
+            # render at crisp ~300px vertical height (up to 1800px wide) so tiles & pins stay generously readable!
+            scale = min(1.25, max(300.0 / span_z, 1400.0 / span_x), 1800.0 / span_x)
+        elif aspect >= 2.2:
+            # Wide panoramic routes (Route 42, Route 29, Route 44, Route 10, Route 36, Victory Road Grove):
+            scale = min(1.10, max(340.0 / span_z, 1140.0 / span_x), 1320.0 / span_x)
+        elif aspect >= 1.15:
+            # Landscape routes & cities (Route 19, Virbank, Nimbasa, Driftveil, Opelucid, etc.):
+            # render crisp native 820px-wide maps so filling 100% of the map column is razor-sharp 1:1!
+            scale = min(1.15, 820.0 / span_x)
+        elif aspect <= 0.48:
+            # Tall narrow routes (Route 32, Route 45, Route 26, etc.): ensure readable horizontal width!
+            scale = min(0.90, max(240.0 / span_x, 620.0 / span_z), 1100.0 / span_z)
+        else:
+            # Square & standard portrait routes, towns & compact shrines: crisp 600px framing!
+            scale = min(1.15, 600.0 / max(span_x, span_z))
+        img_w = max(80, int(round(span_x * scale)))
+        img_h = max(80, int(round(span_z * scale)))
+        # If either dimension ever clamped up, expand world bounds symmetrically so the map stays 100% centered!
+        if img_w / scale > span_x + 0.5:
+            extra_x = (img_w / scale - span_x) * 0.5
+            w_min_x -= extra_x
+            w_max_x += extra_x
+            span_x = w_max_x - w_min_x
+        if img_h / scale > span_z + 0.5:
+            extra_z = (img_h / scale - span_z) * 0.5
+            w_min_z -= extra_z
+            w_max_z += extra_z
+            span_z = w_max_z - w_min_z
+        tilt = 0.30
+
+        # Seamless canvas background: pitch black (0,0,0) for caves/dungeons/interiors, deep earth for outdoor routes
+        # bg_rgb & is_dark_interior already computed above for cave/interior framing padding
+
+        # Project pins to exact image percentages [0..100] & assign Official Guide Callout Codes
+        pins_out = []
+        code_cnt: dict[str, int] = defaultdict(int)
+        for rp in raw_pins:
+            wx = (rp['gx'] + 0.5) * 16.0 - 256.0
+            wz = (rp['gz'] + 0.5) * 16.0 - 256.0
+            sx = (wx - w_min_x) * scale
+            sy = (wz - w_min_z - tilt * rp['gy']) * scale
+            xp = round(sx * 100.0 / img_w, 2)
+            yp = round(sy * 100.0 / img_h, 2)
+            if -1.0 <= xp <= 101.0 and -1.0 <= yp <= 101.0:
+                kd = rp['kind']
+                code_cnt[kd] += 1
+                n = code_cnt[kd]
+                if kd == 'item':
+                    code = str(n)
+                elif kd == 'hidden':
+                    code = f'H{n}'
+                elif kd == 'later':
+                    hm_lbl = rp.get('hm', 'Surf')
+                    hm_ic = '💧' if 'Waterfall' in hm_lbl else ('🌊' if 'Surf' in hm_lbl else ('💪' if 'Strength' in hm_lbl else '✂'))
+                    ok = rp.get('orig_k', 'item')
+                    sub_key = f'later_{hm_ic}_{ok}'
+                    code_cnt[sub_key] += 1
+                    code = f'{hm_ic}H{code_cnt[sub_key]}' if ok == 'hidden' else f'{hm_ic}{code_cnt[sub_key]}'
+                elif kd == 'postgame':
+                    code = f'🔒{n}'
+                elif kd == 'event':
+                    code = f'E{n}'
+                elif kd in ('static', 'gift'):
+                    code = f'★{code_cnt["static"] + code_cnt["gift"]}'
+                elif kd == 'trainer':
+                    code = f'T{n}'
+                elif kd == 'grotto':
+                    code = f'G{n}'
+                else:
+                    code = '→'
+                pin = {
+                    'k': kd,
+                    'c': code,
+                    'x': max(1.5, min(98.5, xp)),
+                    'y': max(2.0, min(98.0, yp)),
+                    'l': rp['label'],
+                }
+                if rp.get('sub'):
+                    pin['s'] = rp['sub']
+                if rp.get('tz'):
+                    pin['tz'] = rp['tz']
+                if rp.get('th'):
+                    pin['th'] = rp['th']
+                if kd == 'trainer':
+                    pin['d'] = rp['dir']
+                    pin['f'] = rp['fmt']
+                    pin['t'] = rp['team']
+                    pin['a'] = rp['ace']
+                    pin['id'] = rp['tid']
+                elif kd in ('item', 'hidden', 'later', 'postgame'):
+                    if rp.get('item'):
+                        pin['it'] = rp['item']
+                    if kd == 'later':
+                        pin['hm'] = rp.get('hm', 'Surf')
+                        pin['hc'] = rp.get('hm_ch', '')
+                        pin['ok'] = rp.get('orig_k', 'item')
+                    elif kd == 'postgame' and rp.get('unlock'):
+                        pin['unlock'] = rp['unlock']
+                pins_out.append(pin)
+
+        # Gather all overlapping chunks (+ 1-ring neighbors on multi-zone matrices for zero dark borders!)
+        cx_lo = max(0, int((w_min_x + 256.0) // 512.0) - 1)
+        cx_hi = min(mw - 1, int((w_max_x + 256.0) // 512.0) + 1)
+        cz_lo = max(0, int((w_min_z + 256.0) // 512.0) - 1)
+        cz_hi = min(mh - 1, int((w_max_z + 256.0) // 512.0) + 1)
+        render_cells = []
+        neighbor_areas = set()
+        for z in range(cz_lo, cz_hi + 1):
+            for x in range(cx_lo, cx_hi + 1):
+                idx = z * mw + x
+                cid = cids[idx]
+                _UNOVA_SEA_ZONES = (463, 465, 421, 423, 387, 238)
+                if cid == 0xFFFFFFFF or cid >= len(map_narc.files):
+                    # In-game Unova land overworld (mat 0) fills empty L-corner cells with dense forest border chunk 104!
+                    if mat_id == 0 and is_ext and zid not in _UNOVA_SEA_ZONES:
+                        render_cells.append((x, z, 104, area_id, 0.0))
+                    continue
+                nzid = zids[idx] if hh else zid
+                narea = struct.unpack_from('<H', zdata, nzid * 48 + 2)[0] if nzid < n_zones else area_id
+                if narea != area_id:
+                    neighbor_areas.add(narea)
+                render_cells.append((x, z, cid, narea, 0.0))
+                # Half-modeled Unova border chunks (e.g. Route 23 southern cliffs cid 383/384):
+                # lay dense forest chunk 104 slightly underneath (y = -1.0) so unmodeled back halves never expose void!
+                if mat_id == 0 and is_ext and hh and nzid == 0xFFFFFFFF and cid != 104 and zid not in _UNOVA_SEA_ZONES:
+                    render_cells.append((x, z, 104, area_id, -1.0))
+
+        # Build extra variant render specs (identical viewport bounds so pins stay 100% aligned!)
+        alt_variants = []
+        if vspecs:
+            base_area_id = struct.unpack_from('<H', rec, 2)[0]
+            for vsuf, vlbl, vmat, vaoff in vspecs:
+                if not vsuf:
+                    continue
+                v_area = base_area_id + vaoff
+                if v_area * 10 + 10 > len(area_raw) or vmat >= len(mat_narc.files):
+                    continue
+                _, v_tex, _, _ = struct.unpack_from('<HHHB', area_raw, v_area * 10)
+                vmd = bytes(mat_narc.files[vmat])
+                vhh, vmw, vmh = struct.unpack_from('<IHH', vmd, 0)
+                vcids = struct.unpack_from(f'<{vmw * vmh}I', vmd, 8)
+                vcells = []
+                for vz in range(cz_lo, min(vmh - 1, cz_hi) + 1):
+                    for vx in range(cx_lo, min(vmw - 1, cx_hi) + 1):
+                        vcid = vcids[vz * vmw + vx]
+                        if vcid != 0xFFFFFFFF and vcid < len(map_narc.files):
+                            vcells.append((vx, vz, vcid, v_area))
+                if vcells:
+                    alt_variants.append({
+                        'suffix': vsuf,
+                        'label': vlbl,
+                        'tex_id': v_tex,
+                        'render_cells': vcells,
+                    })
+
+        return {
+            'ch': ch_id,
+            'zid': zid,
+            'title': title,
+            'subtitle': subtitle,
+            'enc_id': enc_id if has_enc else -1,
+            'region': 'Johto' if ch_id in ('ch-11', 'ch-12', 'ch-13') else 'Unova',
+            'w': img_w,
+            'h': img_h,
+            'w_min_x': w_min_x,
+            'w_min_z': w_min_z,
+            'scale': scale,
+            'tilt': tilt,
+            'tex_id': tex_id,
+            'bg_rgb': bg_rgb,
+            'neighbor_areas': sorted(neighbor_areas),
+            'render_cells': render_cells,
+            'pins': pins_out,
+            'primary_variant_label': vspecs[0][1] if vspecs else '',
+            'alt_variants': alt_variants,
+        }
+
+    def _run_render_png(out_png: Path, job: dict, tex_id: int, render_cells: list) -> bool:
+        with tempfile.TemporaryDirectory() as td:
+            bg_r, bg_g, bg_b = job.get('bg_rgb', (12, 20, 16))
+            cmd = [
+                str(RENDERER), str(out_png),
+                str(job['w']), str(job['h']),
+                f"{job['w_min_x']:.2f}", f"{job['w_min_z']:.2f}",
+                f"{job['scale']:.5f}", f"{job['tilt']:.4f}",
+                '-bg', str(bg_r), str(bg_g), str(bg_b),
+            ]
+            used_tex = set()
+            if tex_id < len(tex_narc.files) and len(tex_narc.files[tex_id]) >= 16:
+                p = os.path.join(td, f'tex_{tex_id}.btx')
+                open(p, 'wb').write(tex_narc.files[tex_id])
+                cmd += ['-t', p]
+                used_tex.add(tex_id)
+            for na in job['neighbor_areas']:
+                if na * 10 + 10 <= len(area_raw):
+                    ntex = struct.unpack_from('<H', area_raw, na * 10 + 2)[0]
+                    if ntex not in used_tex and ntex < len(tex_narc.files) and len(tex_narc.files[ntex]) >= 16:
+                        p = os.path.join(td, f'ntex_{ntex}.btx')
+                        open(p, 'wb').write(tex_narc.files[ntex])
+                        cmd += ['-t', p]
+                        used_tex.add(ntex)
+
+            prop_jobs = []
+            n_chunks = 0
+            for cell_tup in render_cells:
+                cx, cz, cid, cell_area = cell_tup[:4]
+                cy_off = cell_tup[4] if len(cell_tup) > 4 else 0.0
+                ch = bytes(map_narc.files[cid])
+                magic = ch[:2]
+                if magic not in PROP_OFFSETS or len(ch) < 16:
+                    continue
+                o0, o1 = struct.unpack_from('<II', ch, 4)
+                bmd = ch[o0:o1]
+                if len(bmd) < 16 or bmd[:4] != b'BMD0':
+                    continue
+                bf = os.path.join(td, f'c_{cx}_{cz}_{cid}_{n_chunks}.bmd')
+                open(bf, 'wb').write(bmd)
+                wx, wz = cx * 512.0, cz * 512.0
+                cmd += ['-m', bf, f'{wx:.1f}', f'{cy_off:.1f}', f'{wz:.1f}', '0']
+                n_chunks += 1
+                if cy_off < 0.0:
+                    continue
+                po0, po1 = PROP_OFFSETS[magic]
+                if po0 + 4 <= len(ch):
+                    p_start = struct.unpack_from('<I', ch, po0)[0]
+                    p_end = struct.unpack_from('<I', ch, po1)[0] if (magic != b'NG' and po1 + 4 <= len(ch)) else len(ch)
+                    if p_start < p_end <= len(ch):
+                        bld = ch[p_start:p_end]
+                        if len(bld) >= 4:
+                            pcnt = struct.unpack_from('<I', bld, 0)[0]
+                            if pcnt < 500:
+                                for pi in range(pcnt):
+                                    if 4 + (pi + 1) * 16 > len(bld):
+                                        break
+                                    bx, by, bz, rot, hi, lo = struct.unpack_from('<iiiHBB', bld, 4 + pi * 16)
+                                    rid = lo | (hi << 8)
+                                    prop_jobs.append((cell_area, rid, wx + bx / 4096.0, by / 4096.0, wz - bz / 4096.0, rot * 360.0 / 65536.0))
+
+            if n_chunks == 0:
+                return False
+
+            by_bundle: dict[tuple[int, int], list] = defaultdict(list)
+            for cell_area, rid, px, py, pz, deg in prop_jobs:
+                if cell_area * 10 + 10 > len(area_raw):
+                    continue
+                pb, _, _, ext_f = struct.unpack_from('<HHHB', area_raw, cell_area * 10)
+                by_bundle[(ext_f, pb)].append((rid, px, py, pz, deg))
+
+            for (ext_f, pb), items in by_bundle.items():
+                pmap = get_props(ext_f, pb)
+                if not pmap:
+                    continue
+                ptex_narc = ext_ptex_narc if ext_f else int_ptex_narc
+                if pb < len(ptex_narc.files) and len(ptex_narc.files[pb]) >= 16:
+                    ptf = os.path.join(td, f'pt_{ext_f}_{pb}.btx')
+                    open(ptf, 'wb').write(ptex_narc.files[pb])
+                    cmd += ['-b', ptf]
+                pfiles = {}
+                for rid, mbytes in pmap.items():
+                    pf = os.path.join(td, f'pr_{ext_f}_{pb}_{rid}.bmd')
+                    open(pf, 'wb').write(mbytes)
+                    pfiles[rid] = pf
+                for rid, px, py, pz, deg in items:
+                    if rid in pfiles:
+                        cmd += ['-m', pfiles[rid], f'{px:.2f}', f'{py:.2f}', f'{pz:.2f}', f'{deg:.2f}']
+
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode != 0 or not out_png.exists():
+                print(f'  [WARN] Zone {job["zid"]} ({out_png.name}) failed: rc={r.returncode} {r.stderr.strip()}')
+                return False
+            return True
+
+    def execute_render(job: dict) -> dict | None:
+        zid = job['zid']
+        out_png = MAPS_DIR / f'z_{zid}.png'
+        _FORCE_REROLL_ZIDS: set[int] = set()
+        def _png_dims_match(p: Path, tw: int, th: int) -> bool:
+            if not p.exists():
+                return False
+            try:
+                hdr = p.read_bytes()[:24]
+                dw, dh = struct.unpack('>II', hdr[16:24])
+                return dw == tw and dh == th
+            except Exception:
+                return False
+
+        force_render = (zid in ZONE_VARIANT_SPECS) or (zid in _FORCE_REROLL_ZIDS) or not _png_dims_match(out_png, job['w'], job['h'])
+        if not (pins_only and not force_render and out_png.exists()):
+            if not _run_render_png(out_png, job, job['tex_id'], job['render_cells']):
+                return None
+
+        variants_out = []
+        if job.get('alt_variants'):
+            variants_out.append({'k': str(zid), 'l': job['primary_variant_label'], 'file': f'z_{zid}.png'})
+            for av in job['alt_variants']:
+                v_png = MAPS_DIR / f'z_{zid}_{av["suffix"]}.png'
+                if _run_render_png(v_png, job, av['tex_id'], av['render_cells']):
+                    variants_out.append({'k': f'{zid}_{av["suffix"]}', 'l': av['label'], 'file': v_png.name})
+
+        res = {
+            'ch': job['ch'],
+            'zid': zid,
+            'title': job['title'],
+            'subtitle': job['subtitle'],
+            'enc_id': job['enc_id'],
+            'region': job['region'],
+            'file': f'z_{zid}.png',
+            'w': job['w'],
+            'h': job['h'],
+            'bytes': out_png.stat().st_size,
+            'pins': job['pins'],
+        }
+        if len(variants_out) > 1:
+            res['variants'] = variants_out
+        return res
+
+    jobs = []
+    seen_zids = set()
+    for ch_id, specs in CHAPTER_MAP_SPECS:
+        for zid, title, sub in specs:
+            if zid in seen_zids:
+                continue
+            seen_zids.add(zid)
+            j = prepare_zone_job(ch_id, zid, title, sub)
+            if j:
+                jobs.append(j)
+            else:
+                print(f'  [SKIP] Zone {zid} ({title}) has no renderable chunks!')
+
+    print(f'[maps] Prepared {len(jobs)} maps across 13 chapters; rendering with 8 threads...')
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        for res in ex.map(execute_render, jobs):
+            if res:
+                results.append(res)
+
+    manifest_path = MAPS_DIR / 'maps_manifest.json'
+    with open(manifest_path, 'w') as f:
+        json.dump(results, f, separators=(',', ':'))
+
+    total_kb = sum(r['bytes'] for r in results) / 1024.0
+    n_tr = sum(sum(1 for p in r['pins'] if p['k'] == 'trainer') for r in results)
+    n_it = sum(sum(1 for p in r['pins'] if p['k'] == 'item') for r in results)
+    n_hi = sum(sum(1 for p in r['pins'] if p['k'] == 'hidden') for r in results)
+    n_lt = sum(sum(1 for p in r['pins'] if p['k'] == 'later') for r in results)
+    n_gr = sum(sum(1 for p in r['pins'] if p['k'] == 'grotto') for r in results)
+    n_wp = sum(sum(1 for p in r['pins'] if p['k'] == 'warp') for r in results)
+    n_ev = sum(sum(1 for p in r['pins'] if p['k'] == 'event') for r in results)
+    n_st = sum(sum(1 for p in r['pins'] if p['k'] == 'static') for r in results)
+    n_gf = sum(sum(1 for p in r['pins'] if p['k'] == 'gift') for r in results)
+    print(f'[maps] DONE! Rendered {len(results)}/{len(jobs)} maps ({total_kb/1024.0:.2f} MB total PNGs, avg {total_kb/max(1,len(results)):.1f} KB/map)')
+    print(f'[maps] POIs pinned: {n_ev} Story Events · {n_st} Static Mons · {n_gf} Gift NPCs · {n_it} Items · {n_hi} Hidden · {n_lt} Later-HM · {n_tr} Trainers · {n_gr} Grottos · {n_wp} Exits')
+
+
+if __name__ == '__main__':
+    main()

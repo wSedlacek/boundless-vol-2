@@ -14,6 +14,7 @@ output/
 # Screenshots & local test media
 screenshots/
 *.png
+!tools/guide/assets/badges/*.png
 *.jpg
 *.jpeg
 *.mp4

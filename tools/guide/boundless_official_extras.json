@@ -1,0 +1,2701 @@
+{
+  "secrets": [
+    {
+      "title": "Shiny Hisuian Zorua Lv 34",
+      "needs": "",
+      "where": "Driftveil City",
+      "trigger": "Take N's Zorua (or Zoroark) to Anthea in Rood's house, then talk to the disguised Ace Trainer with Zorua following you."
+    },
+    {
+      "title": "Shiny Tyranitar Lv 95",
+      "needs": "Champion",
+      "where": "Mt. Silver 1F",
+      "trigger": ""
+    },
+    {
+      "title": "Shiny Musharna Lv 75",
+      "needs": "",
+      "where": "Dreamyard",
+      "trigger": "Fridays, after you free it from Team Skull."
+    },
+    {
+      "title": "Cosplay Pikachu Lv 20",
+      "needs": "",
+      "where": "Pokéstar Studios",
+      "trigger": "A gift from Stu Deeoh after your first film."
+    },
+    {
+      "title": "Original Cap Pikachu Lv 50",
+      "needs": "Champion",
+      "where": "World Tournament lobby",
+      "trigger": "A gift from the Poké Fan for each region whose heroes you beat in the Heroes Tournament: its own cap (Johto the Partner Cap, Galar the World Cap)."
+    },
+    {
+      "title": "Shiny Johto starter Lv 5",
+      "needs": "",
+      "where": "Professor Elm's lab, New Bark Town",
+      "trigger": "Check the device beside Professor Elm. He gives you a shiny Chikorita, Cyndaquil or Totodile, once."
+    }
+  ],
+  "key_items": {
+    "Tools": [
+      {
+        "name": "DexNav",
+        "where": "Bianca, after her catching lesson on Route 19.",
+        "req": ""
+      },
+      {
+        "name": "Coin Case",
+        "where": "The doorman of Castelia's secret Game Corner (across the alley from Café Sonata), on your first visit.",
+        "req": ""
+      },
+      {
+        "name": "HM01 Cut",
+        "where": "Roxie, at the Virbank docks after her Gym.",
+        "req": ""
+      },
+      {
+        "name": "HM04 Strength",
+        "where": "Hugh, after the Team Plasma battle in the Castelia Sewers.",
+        "req": ""
+      },
+      {
+        "name": "Key Stone",
+        "where": "Colress, after his battle on Route 4.",
+        "req": ""
+      },
+      {
+        "name": "Town Map + HM02",
+        "where": "Bianca gives HM02 on Route 5. With it in the Bag, fly from the Town Map.",
+        "req": ""
+      },
+      {
+        "name": "HM03 Surf",
+        "where": "Cheren, after the Plasma Frigate.",
+        "req": ""
+      },
+      {
+        "name": "HM07 Waterfall / Rock Climb",
+        "where": "N, after Team Flare's field test in the Goldenrod Underground.",
+        "req": ""
+      },
+      {
+        "name": "Clear Bell + Silver Wing",
+        "where": "The Kimono Girls in Ecruteak's Dance Theater: talk to Zuki with Ho-Oh following you and beat all five in a row.",
+        "req": ""
+      },
+      {
+        "name": "Oak's Letter",
+        "where": "Professor Oak, at the Aspertia lookout. Show it to the Liberty Pier sailor to sail to Flower Paradise.",
+        "req": ""
+      },
+      {
+        "name": "Old Sea Map",
+        "where": "N, at the hero's homecoming in Nuvema Town. Show it to the Liberty Pier sailor to sail to Faraway Island.",
+        "req": ""
+      }
+    ],
+    "Form Items": [
+      {
+        "name": "Fighting Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Flying Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Poison Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Ground Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Rock Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Bug Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Ghost Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Steel Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Fire Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Water Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Grass Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Electric Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Psychic Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Ice Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Dragon Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Dark Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Fairy Memory",
+        "where": "Driftveil City's market, a former Team Skull Grunt, ₽1,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Splash Plate",
+        "where": "Undella Bay, by Surf.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Draco Plate",
+        "where": "Undella Bay, by Surf.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "DNA Splicers",
+        "where": "Giant Chasm, after Ghetsis's battle.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Griseous Orb",
+        "where": "Dragonspiral Tower, an upper floor, with the Adamant and Lustrous Orbs.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Adamant Crystal",
+        "where": "Dragonspiral Tower 3F, on Regidrago's floor.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Lustrous Globe",
+        "where": "Dragonspiral Tower 3F, on Regidrago's floor.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Red Orb",
+        "where": "The Embedded Tower, behind Rayquaza.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Blue Orb",
+        "where": "The Embedded Tower, behind Rayquaza.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Gracidea",
+        "where": "Flower Paradise, where Shaymin rested, once it's caught; or Striaton City and Goldenrod's flower shop, with Shaymin in your party.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Reveal Glass",
+        "where": "Abundant Shrine, the old man, with Landorus in your party.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Douse Drive",
+        "where": "P2 Laboratory, with Genesect in your party.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Shock Drive",
+        "where": "P2 Laboratory, with Genesect in your party.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Burn Drive",
+        "where": "P2 Laboratory, with Genesect in your party.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Chill Drive",
+        "where": "P2 Laboratory, with Genesect in your party.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Rusted Sword",
+        "where": "Pledge Grove, beside Zacian.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Rusted Shield",
+        "where": "Guidance Chamber, beside Zamazenta.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Reins of Unity",
+        "where": "Village Bridge, beside Calyrex.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Prison Bottle",
+        "where": "Relic Passage, beside Hoopa.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "N-Solarizer",
+        "where": "Lillie, in Juniper's lab, with Necrozma following you.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "N-Lunarizer",
+        "where": "Lillie, in Juniper's lab, with Necrozma following you.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Teal Mask",
+        "where": "Victory Road, where Ogerpon stood, once it's caught.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Wellspring Mask",
+        "where": "Ilex Forest, where Munkidori stood, once it is caught or gone.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Hearthflame Mask",
+        "where": "National Park, where Fezandipiti stood, once it is caught or gone.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Cornerstone Mask",
+        "where": "Dark Cave (Blackthorn side), where Okidogi stood, once it is caught or gone.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Flame Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Zap Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Meadow Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Icicle Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Fist Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Toxic Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Earth Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Sky Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Mind Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Insect Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Stone Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Spooky Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Dread Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Iron Plate",
+        "where": "Abyssal Ruins 1F (HM06 Dive, from Hugh in Undella Town after the Champion).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Pixie Plate",
+        "where": "Sinjoh Ruins, near the Mystri Stage.",
+        "req": "After the Champion"
+      }
+    ],
+    "Mega Stones": [
+      {
+        "name": "Scizorite",
+        "where": "Burgh, after his Gym battle.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Mawilite",
+        "where": "Valerie, after her battle outside Elesa's Gym.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Gengarite",
+        "where": "BP exchange, 64 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Lopunnite",
+        "where": "Find the Musical Theater boy's lost Buneary in Lostlorn Forest.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Pidgeotite",
+        "where": "Castelia's park.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Sablenite",
+        "where": "Relic Castle.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Houndoominite",
+        "where": "Desert Resort.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Manectite",
+        "where": "Wattson, after his battle in the Small Court's stands.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Pinsirite",
+        "where": "Lostlorn Forest.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Butterfreeite G",
+        "where": "Route 5: a passing Butterfree drops it.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Pikachunite G",
+        "where": "Pokéfan Pippa, in Game Freak's office in Castelia.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Meowthite G",
+        "where": "A Rich Boy in Café Sonata, ₽25,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Clefablite",
+        "where": "Castelia's secret Game Corner prize, 10,000 Coins.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Scolipite",
+        "where": "Route 16.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Pyroarite",
+        "where": "Route 4.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Garbodorite G",
+        "where": "Hidden in a trash can in Nimbasa's amusement park.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Lucarionite",
+        "where": "BP exchange, 64 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Garchompite",
+        "where": "BP exchange, 64 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Eelektrossite",
+        "where": "Elesa, after her Gym battle.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Kangaskhanite",
+        "where": "Route 6.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Meowsticite",
+        "where": "A Pokémon Breeder in Driftveil's market, while an Espurr or Meowstic follows you.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Delphoxite",
+        "where": "Driftveil City's market, the Kalos Veteran, ₽50,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Skarmorite",
+        "where": "Driftveil Drawbridge.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Greninjite",
+        "where": "Driftveil City's market, the Kalos Veteran, ₽50,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Chesnaughtite",
+        "where": "Driftveil City's market, the Kalos Veteran, ₽50,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Excadrite",
+        "where": "Clay, after his Gym battle.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Chandelurite",
+        "where": "Celestial Tower roof.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Venusaurite",
+        "where": "Mistralton City.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Steelixite",
+        "where": "Mistralton Cave, lower floor.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Ampharosite",
+        "where": "Chargestone Cave.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Galladite",
+        "where": "Celestial Tower 3F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Medichamite",
+        "where": "World Tournament grounds.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Blastoisinite",
+        "where": "Route 20, by Surf.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Slowbronite",
+        "where": "World Tournament grounds.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Victreebelite",
+        "where": "Route 6, by Surf.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Absolite",
+        "where": "Route 7.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Aggronite",
+        "where": "Relic Passage.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Staraptite",
+        "where": "Mistralton City.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Sandacondite G",
+        "where": "Relic Castle depths (from Relic Passage).",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Sceptilite",
+        "where": "Route 6, by Surf.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Glimmoranite",
+        "where": "Chargestone Cave B2F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Altarianite",
+        "where": "Skyla, after her Gym battle.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Barbaracite",
+        "where": "Gentleman Stonewall on Village Bridge, after you break his 999-win streak.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Banettite",
+        "where": "Strange House, Psychic Lynette's room.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Abomasite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Kinglerite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Glalitite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Cameruptite",
+        "where": "Reversal Mountain.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Drednawite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Charizardite X",
+        "where": "Route 13.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Charizardite Y",
+        "where": "Route 13.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Alakazite",
+        "where": "Strange House, the Psychic's side room.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Gardevoirite",
+        "where": "Diantha, after her battle in Shopping Mall Nine.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Golurkite",
+        "where": "Lacunosa Town.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Hawluchanite",
+        "where": "Route 14.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Froslassite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Coalossalite G",
+        "where": "Undella Town.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Blazikenite",
+        "where": "Route 10.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Swampertite",
+        "where": "Undella Bay, by Surf.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Dragalgite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Falinksite",
+        "where": "Route 10.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Laprasite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Orbeetlite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Hatterenite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Gyaradosite",
+        "where": "Misty, after her battle on Undella Town's beach.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Golisopite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Scovillainite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Tatsugirinite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Raichunite X",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Raichunite Y",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Audinite",
+        "where": "Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Rillaboomite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Cinderacite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Inteleonite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Duraludonite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Beedrillite",
+        "where": "Route 12.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Venusaurite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Gengarite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Snorlaxite G",
+        "where": "Reversal Mountain: beat the Snorlax that Ethan wakes (Lv 50).",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Eeveeite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Melmetalite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Centiskorchite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Grimmsnarlite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Copperajite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Toxtricite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Urshifite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Alcremite G",
+        "where": "Sonia, in Shopping Mall Nine, ₽50,000.",
+        "req": "6 badges (after Skyla)"
+      },
+      {
+        "name": "Drampanite",
+        "where": "Drayden, after his Gym battle.",
+        "req": "7 badges (after Drayden)"
+      },
+      {
+        "name": "Sharpedonite",
+        "where": "Route 21, by Surf.",
+        "req": "7 badges (after Drayden)"
+      },
+      {
+        "name": "Emboarite",
+        "where": "Route 22.",
+        "req": "7 badges (after Drayden)"
+      },
+      {
+        "name": "Meganiumite",
+        "where": "Route 22.",
+        "req": "7 badges (after Drayden)"
+      },
+      {
+        "name": "Feraligite",
+        "where": "Humilau City.",
+        "req": "7 badges (after Drayden)"
+      },
+      {
+        "name": "Blastoisinite G",
+        "where": "Nessa, after her battle in Humilau City.",
+        "req": "7 badges (after Drayden)"
+      },
+      {
+        "name": "Starminite",
+        "where": "Marlon, after his Gym battle.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Metagrossite",
+        "where": "Colress, after his battle on the Plasma Frigate.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Malamarite",
+        "where": "The Shadow Triad, after Ghetsis's battle in Giant Chasm.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Heracronite",
+        "where": "Veteran Murphy, after his battle in Lostlorn Forest (Surf and Waterfall).",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Chimechite",
+        "where": "Victory Road.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Corviknightite G",
+        "where": "Route 23.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Scraftinite",
+        "where": "Hugh, after your battle in Victory Road.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Machampite G",
+        "where": "Victory Road's ruins.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Charizardite G",
+        "where": "Leon, after his battle in Opelucid City, once it thaws.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Salamencite",
+        "where": "Victory Road.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Dragoninite",
+        "where": "Route 11, by Waterfall.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Lucarionite Z",
+        "where": "Victory Road.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Absolite Z",
+        "where": "Victory Road.",
+        "req": "8 badges (after Marlon)"
+      },
+      {
+        "name": "Aerodactylite",
+        "where": "Nacrene City's museum.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Crabominite",
+        "where": "Brycen, after his battle in the old Icirrus Gym.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Tyranitarite",
+        "where": "Mt. Silver 1F, behind a shiny Tyranitar.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Baxcalibrite",
+        "where": "Mt. Silver.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Garchompite Z",
+        "where": "Cynthia, after your first battle at her villa in Undella Town.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Floettite",
+        "where": "AZ in Ecruteak City, after his battle (with Ho-Oh following you).",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Mewtwonite X",
+        "where": "Wellspring Cave, lower floor.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Mewtwonite Y",
+        "where": "Wellspring Cave, lower floor.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Latiasite",
+        "where": "Steven, in Nacrene's museum, while Latias follows you.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Latiosite",
+        "where": "Steven, in Nacrene's museum, while Latios follows you.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Heatranite",
+        "where": "Reversal Mountain, beside Heatran.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Zygardite",
+        "where": "Dragon's Den, beside Zygarde.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Diancite",
+        "where": "Victory Road, beside Diancie.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Zeraorite",
+        "where": "Pinwheel Forest, beside Zeraora.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Darkranite",
+        "where": "Strange House, the Lunar Wing's room.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Magearnite",
+        "where": "Plasma Frigate, beside Magearna.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Terapagosite",
+        "where": "Mt. Silver 1F's side chamber, where Terapagos slept, once it's caught.",
+        "req": "After the Champion"
+      },
+      {
+        "name": "Ultranecrozium Z",
+        "where": "Lillie, in Juniper's lab, with Dusk Mane or Dawn Wings Necrozma following you.",
+        "req": "After the Champion"
+      }
+    ],
+    "Cosplay Pikachu Costumes": [
+      {
+        "name": "Rock Star Costume",
+        "where": "Dawn, at Pokéstar Studios, after you beat her (with the Belle Costume).",
+        "req": ""
+      },
+      {
+        "name": "Belle Costume",
+        "where": "Dawn, at Pokéstar Studios, after you beat her (with the Rock Star Costume).",
+        "req": ""
+      },
+      {
+        "name": "Pop Star Costume",
+        "where": "May, outside Nimbasa's Musical Theater on your first visit.",
+        "req": ""
+      },
+      {
+        "name": "Ph.D. Costume",
+        "where": "Clemont, in Route 6's Season Research Lab, after you beat him.",
+        "req": ""
+      },
+      {
+        "name": "Libre Costume",
+        "where": "Korrina, on Mistralton City's runway, after you beat her.",
+        "req": ""
+      }
+    ],
+    "Evolution Items": [
+      {
+        "name": "Fire Stone",
+        "where": "BP exchange, 3 BP (World Tournament lobby or Battle Subway); or Driftveil's market or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Water Stone",
+        "where": "BP exchange, 3 BP (World Tournament lobby or Battle Subway); or Driftveil's market or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Thunderstone",
+        "where": "BP exchange, 3 BP (World Tournament lobby or Battle Subway); or Driftveil's market or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Leaf Stone",
+        "where": "BP exchange, 3 BP (World Tournament lobby or Battle Subway); or Driftveil's market or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Dusk Stone",
+        "where": "Nimbasa City's amusement park, an item ball in the hedges south of the Gym. More: Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Razor Claw",
+        "where": "BP exchange, 8 BP (World Tournament lobby or Battle Subway); or Driftveil's market or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Razor Fang",
+        "where": "BP exchange, 8 BP (World Tournament lobby or Battle Subway); or Driftveil's market or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Moon Stone",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Sun Stone",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Shiny Stone",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Dawn Stone",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Ice Stone",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Oval Stone",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Metal Alloy",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Auspicious Armor",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Malicious Armor",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Black Augurite",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Peat Block",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Gimmighoul Coin",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Galarica Cuff",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Galarica Wreath",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Linking Cord",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽3,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "King's Rock",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Metal Coat",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Dragon Scale",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Up-Grade",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Dubious Disc",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Protector",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Electirizer",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Magmarizer",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Reaper Cloth",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Prism Scale",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "DeepSeaTooth",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "DeepSeaScale",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Sachet",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Whipped Dream",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,000.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Tart Apple",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,200.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Sweet Apple",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,200.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Syrupy Apple",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽2,200.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Cracked Pot",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽1,600.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Unremarkable Cup",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽1,600.",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Strawberry Sweet",
+        "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽500.",
+        "req": "4 badges (after Elesa)"
+      }
+    ],
+    "Stat Items": [
+      {
+        "name": "Power Weight",
+        "where": "BP exchange, 16 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Power Bracer",
+        "where": "BP exchange, 16 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Power Belt",
+        "where": "BP exchange, 16 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Power Lens",
+        "where": "BP exchange, 16 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Power Band",
+        "where": "BP exchange, 16 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Power Anklet",
+        "where": "BP exchange, 16 BP (World Tournament lobby or Battle Subway).",
+        "req": "3 badges (after Burgh)"
+      },
+      {
+        "name": "Health Wing",
+        "where": "The flying shadows on Driftveil Drawbridge (and Marvelous Bridge, after the Champion).",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Muscle Wing",
+        "where": "The flying shadows on Driftveil Drawbridge (and Marvelous Bridge, after the Champion).",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Resist Wing",
+        "where": "The flying shadows on Driftveil Drawbridge (and Marvelous Bridge, after the Champion).",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Genius Wing",
+        "where": "The flying shadows on Driftveil Drawbridge (and Marvelous Bridge, after the Champion).",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Clever Wing",
+        "where": "The flying shadows on Driftveil Drawbridge (and Marvelous Bridge, after the Champion).",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Swift Wing",
+        "where": "The flying shadows on Driftveil Drawbridge (and Marvelous Bridge, after the Champion).",
+        "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Lonely Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Adamant Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Naughty Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Brave Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Bold Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Impish Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Lax Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Relaxed Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Modest Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Mild Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Rash Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Quiet Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Calm Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Gentle Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Careful Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Sassy Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Timid Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Hasty Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Jolly Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Naive Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Serious Mint",
+        "where": "From the reminder girl, World Tournament grounds, ₽20,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Bottle Cap",
+        "where": "From the reminder girl, World Tournament grounds, ₽50,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Gold Bottle Cap",
+        "where": "From the reminder girl, World Tournament grounds, ₽300,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Ability Capsule",
+        "where": "Unova PokéMarts (3+ Badges, ₽10,000) or the Reminder Girl at World Tournament grounds.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Ability Patch",
+        "where": "From the reminder girl, World Tournament grounds, ₽100,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "HP Up",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Protein",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Iron",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Calcium",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Zinc",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Carbos",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Pomeg Berry",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Kelpsy Berry",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Qualot Berry",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Hondew Berry",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Grepa Berry",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Tamato Berry",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Fresh Start Mochi",
+        "where": "The doctor, World Tournament grounds: vitamins ₽1,000, EV Berries ₽200, Fresh Start Mochi ₽5,000. Vitamins also: BP exchange, Shopping Mall Nine, Goldenrod Dept. Store 4F.",
+        "req": "5 badges (after Clay)"
+      }
+    ],
+    "Battle Items": [
+      {
+        "name": "Assault Vest",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Heavy-Duty Boots",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Weakness Policy",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Safety Goggles",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Electric Seed",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Grassy Seed",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Misty Seed",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Psychic Seed",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Terrain Extender",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Booster Energy",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Life Orb",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Choice Band",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Choice Specs",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Choice Scarf",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Expert Belt",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Focus Sash",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Leftovers",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Black Sludge",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Rocky Helmet",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Eviolite",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Air Balloon",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Light Clay",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Toxic Orb",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Flame Orb",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "White Herb",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Mental Herb",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Power Herb",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Red Card",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Eject Button",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Shed Shell",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Damp Rock",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Heat Rock",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Smooth Rock",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Icy Rock",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽4,000.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Lum Berry",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽1,000 each.",
+        "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Sitrus Berry",
+        "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽1,000 each.",
+        "req": "5 badges (after Clay)"
+      }
+    ],
+    "Cheats": [
+      {
+        "name": "Inf. Rare Candy",
+        "where": "The Wii in your room in Aspertia City: its cheat menu, once.",
+        "req": ""
+      },
+      {
+        "name": "Master Ball ×999",
+        "where": "The Wii in your room in Aspertia City: its cheat menu, any time (a full stack of 999).",
+        "req": ""
+      },
+      {
+        "name": "Bottle Caps ×999",
+        "where": "The Wii's cheat menu, any time: 999 Bottle Caps and 999 Gold Bottle Caps.",
+        "req": ""
+      },
+      {
+        "name": "Mints ×999",
+        "where": "The Wii's cheat menu, any time: 999 of each of the 21 Nature Mints.",
+        "req": ""
+      },
+      {
+        "name": "Ability Capsules ×999",
+        "where": "The Wii's cheat menu, any time: 999 Ability Capsules and 999 Ability Patches.",
+        "req": ""
+      },
+      {
+        "name": "EV Items ×999",
+        "where": "The Wii's cheat menu, any time: 999 of each vitamin (HP Up, Protein, Iron, Calcium, Zinc, Carbos) and 999 Fresh Start Mochi.",
+        "req": ""
+      },
+      {
+        "name": "Max BP",
+        "where": "The Wii's cheat menu, any time: fills your Battle Points to 9,999.",
+        "req": ""
+      },
+      {
+        "name": "Shards ×999",
+        "where": "The Wii's cheat menu, any time: 999 each of Red, Blue, Yellow and Green Shards, for the Move Tutors.",
+        "req": ""
+      },
+      {
+        "name": "Egg Move Relearner",
+        "where": "The Wii's cheat menu: Egg Move Relearner: ON makes the Move Relearner also offer every Egg move a Pokémon (or its earlier stages) can have, so you don't have to breed for them. Pick it again for OFF.",
+        "req": ""
+      }
+    ]
+  },
+  "legendaries": [
+    {
+      "name": "Cobalion",
+      "level": 50,
+      "needs": "6 badges",
+      "where": "Route 13",
+      "trigger": ""
+    },
+    {
+      "name": "Virizion",
+      "level": 50,
+      "needs": "6 badges",
+      "where": "Route 11",
+      "trigger": ""
+    },
+    {
+      "name": "Terrakion",
+      "level": 60,
+      "needs": "8 badges",
+      "where": "Route 22",
+      "trigger": "Once Colress meets you on the route."
+    },
+    {
+      "name": "Victini",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Liberty Garden",
+      "trigger": ""
+    },
+    {
+      "name": "Keldeo",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Pledge Grove",
+      "trigger": "After catching Cobalion, Terrakion and Virizion."
+    },
+    {
+      "name": "Cresselia",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Marvelous Bridge",
+      "trigger": "Hold up the Lunar Wing from the Strange House."
+    },
+    {
+      "name": "Azelf",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Route 23",
+      "trigger": "After the Cave of Being scene."
+    },
+    {
+      "name": "Mesprit",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Celestial Tower",
+      "trigger": "After the Cave of Being scene."
+    },
+    {
+      "name": "Uxie",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Nacrene City",
+      "trigger": "After the Cave of Being scene."
+    },
+    {
+      "name": "Zekrom",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Dragonspiral Tower",
+      "trigger": "After beating N in N's Castle."
+    },
+    {
+      "name": "Reshiram",
+      "level": 100,
+      "needs": "Champion",
+      "where": "Dragonspiral Tower",
+      "trigger": "With the Light Stone from the hero of two years ago, after Zekrom."
+    },
+    {
+      "name": "Kyurem",
+      "level": 85,
+      "needs": "Champion",
+      "where": "Giant Chasm",
+      "trigger": "After Zekrom."
+    },
+    {
+      "name": "Latios",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Dreamyard",
+      "trigger": ""
+    },
+    {
+      "name": "Latias",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Dreamyard",
+      "trigger": "After catching Latios, come back with it leading your party."
+    },
+    {
+      "name": "Heatran",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Reversal Mountain",
+      "trigger": "Find the Magma Stone on Route 18, then set it down in the deepest room."
+    },
+    {
+      "name": "Regirock",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Underground Ruins",
+      "trigger": "Step on the switch 6 down, 9 right of the great door's panel."
+    },
+    {
+      "name": "Registeel",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Underground Ruins",
+      "trigger": "After catching Regirock, pick the Iron Chamber at the great door."
+    },
+    {
+      "name": "Regice",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Underground Ruins",
+      "trigger": "After catching Regirock, pick the Iceberg Chamber at the great door."
+    },
+    {
+      "name": "Regigigas",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Twist Mountain",
+      "trigger": "Talk to the statue with Regirock, Regice and Registeel in your party."
+    },
+    {
+      "name": "Tornadus",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Twist Mountain",
+      "trigger": ""
+    },
+    {
+      "name": "Thundurus",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Route 8",
+      "trigger": ""
+    },
+    {
+      "name": "Landorus",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Abundant Shrine",
+      "trigger": "Inspect the shrine with Tornadus and Thundurus in your party."
+    },
+    {
+      "name": "Darkrai",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Strange House",
+      "trigger": "Enter the Lunar Wing's room after catching Cresselia."
+    },
+    {
+      "name": "Zapdos",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Chargestone Cave",
+      "trigger": ""
+    },
+    {
+      "name": "Articuno",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Giant Chasm",
+      "trigger": ""
+    },
+    {
+      "name": "Moltres",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Reversal Mountain",
+      "trigger": ""
+    },
+    {
+      "name": "Zarude",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Pinwheel Forest",
+      "trigger": "After Cheren's Pinwheel Forest event."
+    },
+    {
+      "name": "Celebi",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Pinwheel Forest",
+      "trigger": ""
+    },
+    {
+      "name": "Ogerpon",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Victory Road",
+      "trigger": ""
+    },
+    {
+      "name": "Mewtwo",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Wellspring Cave, lower floor",
+      "trigger": ""
+    },
+    {
+      "name": "Jirachi",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Celestial Tower roof",
+      "trigger": "While Mesprit isn't there."
+    },
+    {
+      "name": "Manaphy",
+      "level": 0,
+      "needs": "Champion",
+      "where": "Humilau City",
+      "trigger": "Ranger Kate gives you its Egg. Breed it with Ditto at the Day Care for Phione."
+    },
+    {
+      "name": "Meloetta",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Nacrene City",
+      "trigger": "While Uxie isn't there."
+    },
+    {
+      "name": "Tapu Bulu",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Abundant Shrine",
+      "trigger": "Once Landorus has been caught or defeated here."
+    },
+    {
+      "name": "Tapu Fini",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Abyssal Ruins 3F",
+      "trigger": ""
+    },
+    {
+      "name": "Tapu Lele",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Lostlorn Forest",
+      "trigger": ""
+    },
+    {
+      "name": "Tapu Koko",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Relic Castle",
+      "trigger": ""
+    },
+    {
+      "name": "Regieleki",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Chargestone Cave B2F",
+      "trigger": ""
+    },
+    {
+      "name": "Glastrier",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Twist Mountain, lowest floor",
+      "trigger": ""
+    },
+    {
+      "name": "Spectrier",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Celestial Tower 1F",
+      "trigger": ""
+    },
+    {
+      "name": "Calyrex",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Village Bridge",
+      "trigger": "The Reins of Unity are in the item ball beside it."
+    },
+    {
+      "name": "Marshadow",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Village Bridge",
+      "trigger": ""
+    },
+    {
+      "name": "Wo-Chien",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Moor of Icirrus",
+      "trigger": ""
+    },
+    {
+      "name": "Ting-Lu",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Desert Resort",
+      "trigger": ""
+    },
+    {
+      "name": "Chi-Yu",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Lentimas Town",
+      "trigger": ""
+    },
+    {
+      "name": "Chien-Pao",
+      "level": 95,
+      "needs": "Champion",
+      "where": "Mt. Silver",
+      "trigger": ""
+    },
+    {
+      "name": "Terapagos",
+      "level": 95,
+      "needs": "Champion",
+      "where": "Mt. Silver 1F",
+      "trigger": "After catching Koraidon and Miraidon."
+    },
+    {
+      "name": "Zamazenta",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Guidance Chamber",
+      "trigger": "The Rusted Shield is in the item ball beside it."
+    },
+    {
+      "name": "Zacian",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Pledge Grove",
+      "trigger": "Once you have caught Keldeo here. The Rusted Sword is in the item ball beside it."
+    },
+    {
+      "name": "Enamorus",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Route 14",
+      "trigger": "Once you have caught Landorus at Abundant Shrine."
+    },
+    {
+      "name": "Kyogre",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Abyssal Ruins, deepest chamber",
+      "trigger": ""
+    },
+    {
+      "name": "Genesect",
+      "level": 75,
+      "needs": "Champion",
+      "where": "P2 Laboratory",
+      "trigger": ""
+    },
+    {
+      "name": "Shaymin",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Flower Paradise",
+      "trigger": "Sail from Liberty Pier with Oak's Letter. Caught, it gives a Gracidea."
+    },
+    {
+      "name": "Mew",
+      "level": 100,
+      "needs": "Champion",
+      "where": "Faraway Island",
+      "trigger": "Sail from Liberty Pier with N's Old Sea Map. In the tall grass of the forest's clearing."
+    },
+    {
+      "name": "Lunala",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Giant Chasm",
+      "trigger": "Lillie's story, if Nebby became Solgaleo."
+    },
+    {
+      "name": "Solgaleo",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Giant Chasm",
+      "trigger": "Lillie's story, if Nebby became Lunala."
+    },
+    {
+      "name": "Nihilego",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Kartana",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Celesteela",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Pheromosa",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Buzzwole",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Xurkitree",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Guzzlord",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Stakataka",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Blacephalon",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Necrozma",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Ultra Deep Sea",
+      "trigger": "Warp Ride, grade 4 wormhole."
+    },
+    {
+      "name": "Palkia",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Seaside Cave B1F",
+      "trigger": "Team Galactic's story, after Colress's battle in their hideout."
+    },
+    {
+      "name": "Dialga",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Reversal Mountain",
+      "trigger": "Team Galactic's story, after Palkia."
+    },
+    {
+      "name": "Giratina",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Distortion World (the rift in Anville Town)",
+      "trigger": "Team Galactic's story, after Dialga. In its Origin Forme."
+    },
+    {
+      "name": "Kubfu",
+      "level": 10,
+      "needs": "Champion",
+      "where": "Floccesy Town, Alder's house",
+      "trigger": "A gift from Alder after his post-game battle."
+    },
+    {
+      "name": "Cosmog",
+      "level": 5,
+      "needs": "Champion",
+      "where": "Juniper's lab, Nuvema Town",
+      "trigger": "A gift from Lillie once her story is over. With Necrozma following you, she also gives the N-Solarizer and N-Lunarizer."
+    },
+    {
+      "name": "Poipole",
+      "level": 40,
+      "needs": "Champion",
+      "where": "Giant Chasm",
+      "trigger": "A gift from Soliera once you have caught five Ultra Beasts."
+    },
+    {
+      "name": "Regidrago",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Dragonspiral Tower 3F",
+      "trigger": ""
+    },
+    {
+      "name": "Raikou",
+      "level": 85,
+      "needs": "Champion",
+      "where": "Violet City",
+      "trigger": "After the beasts flee the Burned Tower."
+    },
+    {
+      "name": "Entei",
+      "level": 85,
+      "needs": "Champion",
+      "where": "Route 32",
+      "trigger": "After the beasts flee the Burned Tower."
+    },
+    {
+      "name": "Suicune",
+      "level": 85,
+      "needs": "Champion",
+      "where": "Route 45",
+      "trigger": "After the Cianwood and Route 42 sightings."
+    },
+    {
+      "name": "Ho-Oh",
+      "level": 100,
+      "needs": "Champion",
+      "where": "Bell Tower",
+      "trigger": "After the hero and N leave the roof."
+    },
+    {
+      "name": "Lugia",
+      "level": 100,
+      "needs": "Champion",
+      "where": "Whirl Islands",
+      "trigger": "Show the monk on B2F the Silver Wing (the Kimono Girls' test), then go down to the deepest chamber."
+    },
+    {
+      "name": "Xerneas",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Ilex Forest",
+      "trigger": "After Team Flare takes the Radio Tower."
+    },
+    {
+      "name": "Yveltal",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Lake of Rage",
+      "trigger": "After Team Flare is beaten at the Radio Tower."
+    },
+    {
+      "name": "Volcanion",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Burned Tower B1F",
+      "trigger": "After Team Flare is beaten at the Radio Tower."
+    },
+    {
+      "name": "Galarian Moltres",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Mt. Mortar",
+      "trigger": ""
+    },
+    {
+      "name": "Galarian Zapdos",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Victory Road (Johto) 3F",
+      "trigger": ""
+    },
+    {
+      "name": "Galarian Articuno",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Ice Path B3F",
+      "trigger": ""
+    },
+    {
+      "name": "Okidogi",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Dark Cave (Blackthorn side)",
+      "trigger": ""
+    },
+    {
+      "name": "Munkidori",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Ilex Forest",
+      "trigger": ""
+    },
+    {
+      "name": "Fezandipiti",
+      "level": 90,
+      "needs": "Champion",
+      "where": "National Park",
+      "trigger": ""
+    },
+    {
+      "name": "Pecharunt",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Slowpoke Well B2F",
+      "trigger": ""
+    },
+    {
+      "name": "Iron Crown",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Goldenrod City",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Walking Wake",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Lake of Rage",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Iron Boulder",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Blackthorn City",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Gouging Fire",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Route 39",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Raging Bolt",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Cianwood City",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Iron Leaves",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Route 27",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Miraidon",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Tohjo Falls",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "Koraidon",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Victory Road 2F",
+      "trigger": "After Professor Sada's scene in Ilex Forest."
+    },
+    {
+      "name": "50% Zygarde",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Dragon's Den",
+      "trigger": "It has Power Construct."
+    },
+    {
+      "name": "10% Zygarde",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Route 42, on the ledge above the pond",
+      "trigger": "It has Power Construct."
+    },
+    {
+      "name": "Rayquaza",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Embedded Tower (Route 47)",
+      "trigger": ""
+    },
+    {
+      "name": "Deoxys",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Route 47",
+      "trigger": "Change its Forme at the Nacrene Museum's meteorite, with Deoxys in your party."
+    },
+    {
+      "name": "Eternal Floette",
+      "level": 90,
+      "needs": "Champion",
+      "where": "Ecruteak City",
+      "trigger": "Once Team Rocket has left the Bell Tower, beat AZ with Ho-Oh following you. He gives it to you with Floettite."
+    },
+    {
+      "name": "Arceus",
+      "level": 100,
+      "needs": "Champion",
+      "where": "Sinjoh Ruins",
+      "trigger": "With Giratina in your party, beat Cynthia (Lv 94-96) in the cabin. After her tour, light its three patterns with Dialga, Palkia and Giratina."
+    },
+    {
+      "name": "Magearna",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Plasma Frigate",
+      "trigger": ""
+    },
+    {
+      "name": "Groudon",
+      "level": 80,
+      "needs": "Champion",
+      "where": "Clay Tunnel",
+      "trigger": ""
+    },
+    {
+      "name": "Zeraora",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Pinwheel Forest",
+      "trigger": ""
+    },
+    {
+      "name": "Hoopa",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Relic Passage",
+      "trigger": ""
+    },
+    {
+      "name": "Diancie",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Victory Road",
+      "trigger": ""
+    },
+    {
+      "name": "Eternatus",
+      "level": 75,
+      "needs": "Champion",
+      "where": "Route 10",
+      "trigger": ""
+    }
+  ],
+  "warp_ride": [
+    {
+      "grade": "Grade 1",
+      "subtitle": "Ultra Deep Sea · Lv 70–75",
+      "pools": [
+        {
+          "label": "Ultra Deep Sea · Lv 70–75",
+          "note": "",
+          "mons": [
+            "Carbink",
+            "Sableye",
+            "Gigalith",
+            "Probopass",
+            "Toxapex",
+            "Lanturn",
+            "Jellicent",
+            "Pyukumuku",
+            "Leavanny",
+            "Lurantis",
+            "Shiftry",
+            "Breloom",
+            "Victreebel",
+            "Pangoro",
+            "Tangrowth",
+            "Sawsbuck",
+            "Magcargo",
+            "Torkoal",
+            "Camerupt",
+            "Skarmory",
+            "Bronzong",
+            "Solrock",
+            "Lunatone",
+            "Heatmor",
+            "Sandslash",
+            "Dugtrio",
+            "Maractus",
+            "Sandaconda",
+            "Hippowdon",
+            "Krookodile",
+            "Crustle",
+            "Heliolisk",
+            "Tropius",
+            "Carnivine",
+            "Pinsir",
+            "Ariados",
+            "Galvantula",
+            "Vespiquen",
+            "Arbok",
+            "Vileplume"
+          ]
+        }
+      ]
+    },
+    {
+      "grade": "Grade 2",
+      "subtitle": "Ultra Deep Sea · Lv 75–80",
+      "pools": [
+        {
+          "label": "Ultra Deep Sea · Lv 75–80",
+          "note": "",
+          "mons": [
+            "Glimmora",
+            "Garganacl",
+            "Minior",
+            "Cursola",
+            "Dhelmise",
+            "Relicanth",
+            "Dragalge",
+            "Golisopod",
+            "Scizor",
+            "Ferrothorn",
+            "Tsareena",
+            "Toucannon",
+            "Passimian",
+            "Oranguru",
+            "Lilligant",
+            "Cacturne",
+            "Corviknight",
+            "Turtonator",
+            "Coalossal",
+            "Magmortar",
+            "Klinklang",
+            "Excadrill",
+            "Orthworm",
+            "Armarouge",
+            "Gliscor",
+            "Mudsdale",
+            "Palossand",
+            "Rhyperior",
+            "Sigilyph",
+            "Cofagrigus",
+            "Houndoom",
+            "Toedscruel",
+            "Conkeldurr",
+            "Machamp",
+            "Hawlucha",
+            "Escavalier",
+            "Vikavolt",
+            "Scolipede",
+            "Seviper",
+            "Amoonguss"
+          ]
+        }
+      ]
+    },
+    {
+      "grade": "Grade 3",
+      "subtitle": "Ultra Deep Sea · Lv 80–85",
+      "pools": [
+        {
+          "label": "Ultra Deep Sea · Lv 80–85",
+          "note": "",
+          "mons": [
+            "Tyranitar",
+            "Kingdra",
+            "Aurorus",
+            "Klawf",
+            "Kingambit",
+            "Gallade",
+            "Aegislash",
+            "Sirfetch’d",
+            "Kleavor",
+            "Lokix",
+            "Aggron",
+            "Copperajah",
+            "Revavroom",
+            "Magnezone",
+            "Volcarona",
+            "Flygon",
+            "Golurk",
+            "Brambleghast",
+            "Annihilape",
+            "Yanmega",
+            "Heracross"
+          ]
+        }
+      ]
+    },
+    {
+      "grade": "Grade 4",
+      "subtitle": "Ultra Deep Sea",
+      "pools": [
+        {
+          "label": "Not yet caught Lv 80",
+          "note": "Caught: gone. Defeated or fled: back after your next Hall of Fame.",
+          "mons": [
+            "Nihilego",
+            "Kartana",
+            "Celesteela",
+            "Pheromosa",
+            "Buzzwole",
+            "Xurkitree",
+            "Guzzlord",
+            "Stakataka",
+            "Blacephalon",
+            "Necrozma"
+          ]
+        },
+        {
+          "label": "After that Lv 85",
+          "note": "",
+          "mons": [
+            "Garchomp",
+            "Metagross",
+            "Gholdengo",
+            "Hydrapple",
+            "Kommo-o",
+            "Ceruledge",
+            "Archaludon",
+            "Tyranitar",
+            "Lucario"
+          ]
+        }
+      ]
+    }
+  ],
+  "venues": [
+    {
+      "name": "Royal Unova",
+      "loc": "Castelia City — Unity Pier",
+      "when": "Every evening (5:00–7:59 PM Spring/Summer, 4:00–6:59 PM Autumn, 5:00–6:59 PM Winter)",
+      "desc": "Board the luxury cruise liner at Castelia Pier for a timed gauntlet of onboard Trainers. Defeat every Trainer before the ship docks to win daily rare items (Rare Candy, Lava Cookie, Old Gateau, Casteliacone, Evolution items)."
+    },
+    {
+      "name": "Big Stadium",
+      "loc": "Nimbasa City (North)",
+      "when": "Daily! Baseball (Sun/Mon/Thu, closed 2–5 PM) · Soccer (Tue/Fri, closed 2–4 PM) · Football (Wed/Sat, closed 2–4 PM)",
+      "desc": "Challenge rotating daily Athletes, Gym Leaders, and Specialists on the field for high-EXP daily rematches and rare item rewards (Vitamins, Ultra Balls, Rare Candies)."
+    },
+    {
+      "name": "Small Court",
+      "loc": "Nimbasa City (North)",
+      "when": "Daily! Tennis (Sun/Mon/Wed/Fri, closed 10–11 AM) · Basketball (Tue/Thu/Sat, closed 10 AM–noon)",
+      "desc": "Daily court battles against Tennis & Basketball athletes and visiting Trainers—plus **Hoenn Gym Leader Wattson** waits in the Small Court stands to award **Manectite**!"
+    },
+    {
+      "name": "Nimbasa Ferris Wheel",
+      "loc": "Nimbasa City — Amusement Park",
+      "when": "Once daily (different partner each season: Spring, Summer, Autumn, Winter — use SELECT → Change Season!)",
+      "desc": "Ride the Ferris Wheel once per day to battle seasonal partners (including N on Fridays in Postgame!), and meet **Valerie** outside the Gym for **Mawilite** + check the park trash can for **Garbodorite G**."
+    },
+    {
+      "name": "Pokémon World Tournament (PWT)",
+      "loc": "South Driftveil City",
+      "when": "Unlocks after Gym #5 Clay (Postgame adds Champions & Heroes Tournaments!)",
+      "desc": "Battle Unova & worldwide Gym Leaders and Champions for **Battle Points (BP)**! The PWT lobby hosts the **BP Exchange** (64 BP Mega Stones like Gengarite, Lucarionite, Garchompite), the **Veteran** selling 36 competitive Battle Items (₽4,000 each: Assault Vest, Heavy-Duty Boots, Weakness Policy, Booster Energy, Loaded Dice), the **Reminder Girl** (Bottle Caps, Ability Patch), and the **Poké Fan** awarding all 8 **Regional Cap Pikachus (Lv 50)** as you win the Heroes Tournament!"
+    },
+    {
+      "name": "Battle Subway",
+      "loc": "Nimbasa City — Gear Station",
+      "when": "Available from Chapter 4 onward (Super Trains unlock after Champion)",
+      "desc": "Challenge 7-battle Single, Double, and Multi Subway Trains to earn Battle Points (BP) and face Subway Bosses Ingo & Emmet on battle #21 and #49. Shares the 64 BP Mega Stone & Battle Item exchange."
+    },
+    {
+      "name": "Black Tower & White Treehollow",
+      "loc": "Black City / White Forest (Eastern Unova Postgame)",
+      "when": "Unlocks after becoming Unova Champion",
+      "desc": "Climb 10 Areas of intense no-Bag-item trainer floors culminating in **Benga (Area 10)**—who rewards a **Shiny Gible** (Black Tower) or **Shiny Dratini** (White Treehollow) at Floccesy Town! **Unlocking White Forest / White Treehollow:** Clear every Area of Black Tower and talk to the researcher in its lobby for the **White Key**, then activate it in **Unova Link → Keys** on the title screen to switch Black City into White Forest!"
+    }
+  ]
+}
