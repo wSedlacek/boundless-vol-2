@@ -541,7 +541,7 @@
       "zone": "Giant Chasm",
       "split": 8,
       "expected_old": "Max Repel",
-      "new_item": "TM122",
+      "new_item": "TM180",
       "new_qty": 1,
       "reason": "Replaces Max Repel with TM122 Triple Axel in Giant Chasm!"
     },
@@ -1160,7 +1160,7 @@
     {
       "kind": "script_gift_28",
       "script_file": 1327,
-      "offset": 300,
+      "offset": 304,
       "zone": "Route 10",
       "split": 9,
       "expected_old": "Max Potion",
@@ -1384,7 +1384,7 @@
       "zone": "Union Cave",
       "split": 9,
       "expected_old": "Full Heal",
-      "new_item": "TM120",
+      "new_item": "TM195",
       "new_qty": 1,
       "reason": "Johto postgame item upgrade in Union Cave (was Full Heal)"
     },
@@ -1395,7 +1395,7 @@
       "zone": "Union Cave",
       "split": 9,
       "expected_old": "X Speed",
-      "new_item": "TM121",
+      "new_item": "TM196",
       "new_qty": 1,
       "reason": "Johto postgame item upgrade in Union Cave (was X Speed)"
     },
@@ -1406,7 +1406,7 @@
       "zone": "Ilex Forest",
       "split": 9,
       "expected_old": "Full Heal",
-      "new_item": "TM122",
+      "new_item": "TM180",
       "new_qty": 1,
       "reason": "Johto postgame item upgrade in Ilex Forest (was Full Heal)"
     },
@@ -1417,7 +1417,7 @@
       "zone": "Ilex Forest",
       "split": 9,
       "expected_old": "Max Potion",
-      "new_item": "TM123",
+      "new_item": "TM197",
       "new_qty": 1,
       "reason": "Johto postgame item upgrade in Ilex Forest (was Max Potion)"
     },
@@ -1428,7 +1428,7 @@
       "zone": "Ilex Forest",
       "split": 9,
       "expected_old": "Full Heal",
-      "new_item": "TM124",
+      "new_item": "TM198",
       "new_qty": 1,
       "reason": "Johto postgame item upgrade in Ilex Forest (was Full Heal)"
     },
@@ -1439,7 +1439,7 @@
       "zone": "Slowpoke Well",
       "split": 9,
       "expected_old": "Great Ball",
-      "new_item": "TM125",
+      "new_item": "TM199",
       "new_qty": 1,
       "reason": "Johto postgame item upgrade in Slowpoke Well (was Great Ball)"
     },
@@ -1573,7 +1573,7 @@
     {
       "kind": "script_gift_28_800c",
       "script_file": 736,
-      "offset": 102,
+      "offset": 106,
       "zone": "Route 12",
       "split": 6,
       "expected_old": "Beedrillite",

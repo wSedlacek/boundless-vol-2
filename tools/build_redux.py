@@ -26,6 +26,7 @@ from tools.build_patch import (
 )
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
+    TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
     patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
@@ -86,7 +87,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n021 = ndspy.narc.NARC(rom.files[fid_021])
     n024 = ndspy.narc.NARC(rom.files[fid_024])
     n025 = ndspy.narc.NARC(rom.files[fid_025])
-    tml_vanilla = bytes(n025.files[1535])
+    tml_vanilla = bytes(n025.files[TML1_FILE_IDX])
     n056 = ndspy.narc.NARC(rom.files[fid_056])
     n065 = ndspy.narc.NARC(rom.files[fid_065])
     n085 = ndspy.narc.NARC(rom.files[fid_085])
@@ -164,19 +165,19 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     ext_tm_adds = ls_cfg.get('ext_tm_additions', [])
     if ext_tm_adds:
         ext_tm_map = build_ext_tm_bit_map(rom)
-        tml_buf = bytearray(n025.files[1535])
+        tml_buf = bytearray(n025.files[TML1_FILE_IDX])
         ext_grants = 0
         for entry in ext_tm_adds:
             sid = lut.species_id(entry['species'])
             form = int(entry.get('form', 0))
             pidx = get_personal_entry_idx(n016, sid, form)
             ext_grants += patch_tml1_compat(tml_buf, pidx, entry['add_tms'], ext_tm_map, lut)
-        n025.files[1535] = bytes(tml_buf)
+        n025.files[TML1_FILE_IDX] = bytes(tml_buf)
         rom.files[fid_025] = n025.save()
-        print(f'  Patched a/0/2/5[1535] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM125 grants)')
+        print(f'  Patched a/0/2/5[{TML1_FILE_IDX}] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM199 grants)')
 
     # Step 4c: Audit & Sync All 128 Mega / G-Max / Ultra Forms + Non-Mega Alternate Forms (Law 8q & Law 8t)
-    tml_mega_buf = bytearray(n025.files[1535])
+    tml_mega_buf = bytearray(n025.files[TML1_FILE_IDX])
     mega_stats = sync_mega_forms(
         n065, n016, n018, tml_mega_buf, n016_vanilla,
         sp_cfg.get('mega_overrides', []), lut,
@@ -185,18 +186,18 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         n065, n016, n018, tml_mega_buf,
         n016_vanilla, n018_vanilla, tml_vanilla, n021, lut,
     )
-    n025.files[1535] = bytes(tml_mega_buf)
+    n025.files[TML1_FILE_IDX] = bytes(tml_mega_buf)
     rom.files[fid_065] = n065.save()
     rom.files[fid_016] = n016.save()
     rom.files[fid_018] = n018.save()
     rom.files[fid_025] = n025.save()
     print(
-        f'  Synced Mega Forms (a/0/6/5[845] + a/0/1/6 + a/0/1/8 + TML1): '
+        f'  Synced Mega Forms (a/0/6/5[{MEGA_TABLE_FILE_IDX}] + a/0/1/6 + a/0/1/8 + TML1): '
         f'{mega_stats["megas_synced"]} Megas ({mega_stats["ab_overrides"]} ability upgrades, '
         f'{mega_stats["stats_updated"]} stat-delta syncs, {mega_stats["types_synced"]} retype syncs)'
     )
     print(
-        f'  Synced Alternate Forms (Law 8t a/0/1/8 + TM01-TM125): '
+        f'  Synced Alternate Forms (Law 8t a/0/1/8 + TM01-TM199): '
         f'{alt_stats["forms_synced"]} forms ({alt_stats["ls_synced"]} learnsets, '
         f'{alt_stats["tm_synced"]} TM01-TM95, {alt_stats["tml_synced"]} TML1)'
     )
@@ -209,7 +210,9 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         if 'replace_items' in mart:
             items = [lut.item_id(it) for it in mart['replace_items']]
         else:
-            items = [struct.unpack_from('<H', n282.files[midx], j)[0] for j in range(0, len(n282.files[midx]), 2)]
+            orig_cnt = mart_counts[midx] if midx < len(mart_counts) else (len(n282.files[midx]) // 2)
+            max_u16 = min(orig_cnt, len(n282.files[midx]) // 2)
+            items = [struct.unpack_from('<H', n282.files[midx], j * 2)[0] for j in range(max_u16)]
             for it in mart.get('add_items', []):
                 iid = lut.item_id(it)
                 if iid not in items:
@@ -310,7 +313,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         )
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
-        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/55 boss overrides + 1,272x3 Law 12 TR3D table')
+        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/{AL4_BOSS_TR_NUM} boss overrides + 1,272x3 Law 12 TR3D table')
 
     # Step 7b: Apply Law 2 Milestone Gym Guide Dialogue Hints (a/0/0/3)
     dlg_cfg = load_json('dialogue_hints.json', {'hints': []})

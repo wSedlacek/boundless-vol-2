@@ -1,0 +1,2820 @@
+{
+  "description": "Law 8v Authoritative Signature Ability Registry (Tier 1 Sacred Legendary/Mythical/Paradox/Mega-Exclusive, Tier 2 Canonical Species/Starter/Regional-Identity, Tier 3 Anatomy-Capped Semi-Signature Archetypes).",
+  "rules": {
+    "enforce_personal_narc": true,
+    "enforce_mega_table": true,
+    "enforce_curated_trainers": true,
+    "exempt_non_signatures": [
+      "Weather setters (Drizzle, Drought, Sand Stream, Snow Warning)",
+      "Terrain setters (Electric Surge, Psychic Surge, Misty Surge, Grassy Surge)",
+      "Type converters (Pixilate, Refrigerate, Aerilate, Galvanize)",
+      "Broad multi-family combat abilities (Sharpness, Tough Claws, Strong Jaw, Magic Guard, Magic Bounce, No Guard, Filter, Solid Rock, Slush Rush, Stamina, Corrosion, Wind Rider, Fluffy, Merciless, Huge Power, Skill Link, Speed Boost, Contrary, Defiant, Competitive, Shadow Tag, Poison Heal, Prankster, Tinted Lens, Adaptability, Unaware, Serene Grace, Reckless, Scrappy, Stakeout, Bulletproof, Iron Barbs, Berserk, Cud Chew, Guard Dog)"
+    ]
+  },
+  "signatures": [
+    {
+      "ability_id": 76,
+      "ability": "Air Lock",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Rayquaza",
+          "all_forms": true
+        }
+      ],
+      "note": "Rayquaza atmospheric negation"
+    },
+    {
+      "ability_id": 121,
+      "ability": "Multitype",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Arceus",
+          "all_forms": true
+        }
+      ],
+      "note": "Arceus Plate type-shift"
+    },
+    {
+      "ability_id": 123,
+      "ability": "Bad Dreams",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Darkrai",
+          "all_forms": true
+        },
+        {
+          "species": "Drowzee",
+          "all_forms": true
+        },
+        {
+          "species": "Hypno",
+          "all_forms": true
+        }
+      ],
+      "note": "Darkrai + dream-eating Hypno line"
+    },
+    {
+      "ability_id": 162,
+      "ability": "Victory Star",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Victini",
+          "all_forms": true
+        }
+      ],
+      "note": "Victini accuracy-aura signature"
+    },
+    {
+      "ability_id": 163,
+      "ability": "Turboblaze",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Reshiram",
+          "all_forms": true
+        },
+        {
+          "species": "Kyurem",
+          "form": 1
+        }
+      ],
+      "note": "Reshiram & White Kyurem"
+    },
+    {
+      "ability_id": 164,
+      "ability": "Teravolt",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zekrom",
+          "all_forms": true
+        },
+        {
+          "species": "Kyurem",
+          "form": 2
+        }
+      ],
+      "note": "Zekrom & Black Kyurem"
+    },
+    {
+      "ability_id": 185,
+      "ability": "Parental Bond",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Kangaskhan",
+          "form": 1
+        }
+      ],
+      "note": "Mega Kangaskhan parent-child double strike"
+    },
+    {
+      "ability_id": 186,
+      "ability": "Dark Aura",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Yveltal",
+          "all_forms": true
+        }
+      ],
+      "note": "Yveltal destruction aura"
+    },
+    {
+      "ability_id": 187,
+      "ability": "Fairy Aura",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Xerneas",
+          "all_forms": true
+        },
+        {
+          "species": "Floette",
+          "form": 6
+        }
+      ],
+      "note": "Xerneas & Mega Eternal Floette (official Pokemon Champions canon)"
+    },
+    {
+      "ability_id": 188,
+      "ability": "Aura Break",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zygarde",
+          "all_forms": true
+        }
+      ],
+      "note": "Zygarde aura reversal"
+    },
+    {
+      "ability_id": 189,
+      "ability": "Primordial Sea",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Kyogre",
+          "form": 1
+        }
+      ],
+      "note": "Primal Kyogre primordial ocean"
+    },
+    {
+      "ability_id": 190,
+      "ability": "Desolate Land",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Groudon",
+          "form": 1
+        }
+      ],
+      "note": "Primal Groudon desolate sun"
+    },
+    {
+      "ability_id": 191,
+      "ability": "Delta Stream",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Rayquaza",
+          "form": 1
+        }
+      ],
+      "note": "Mega Rayquaza sky-emperor wind"
+    },
+    {
+      "ability_id": 210,
+      "ability": "Battle Bond",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Greninja",
+          "form": 2
+        },
+        {
+          "species": "Greninja",
+          "form": 3
+        }
+      ],
+      "note": "Ash-Greninja Battle Bond"
+    },
+    {
+      "ability_id": 211,
+      "ability": "Power Construct",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zygarde",
+          "all_forms": true
+        }
+      ],
+      "note": "Zygarde Complete cell assembly"
+    },
+    {
+      "ability_id": 220,
+      "ability": "Soul-Heart",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Magearna",
+          "all_forms": true
+        },
+        {
+          "species": "Luvdisc",
+          "all_forms": true
+        }
+      ],
+      "note": "Magearna + heart-underdog Luvdisc"
+    },
+    {
+      "ability_id": 224,
+      "ability": "Beast Boost",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Pheromosa",
+          "all_forms": true
+        },
+        {
+          "species": "Buzzwole",
+          "all_forms": true
+        },
+        {
+          "species": "Nihilego",
+          "all_forms": true
+        },
+        {
+          "species": "Xurkitree",
+          "all_forms": true
+        },
+        {
+          "species": "Celesteela",
+          "all_forms": true
+        },
+        {
+          "species": "Kartana",
+          "all_forms": true
+        },
+        {
+          "species": "Guzzlord",
+          "all_forms": true
+        },
+        {
+          "species": "Poipole",
+          "all_forms": true
+        },
+        {
+          "species": "Naganadel",
+          "all_forms": true
+        },
+        {
+          "species": "Stakataka",
+          "all_forms": true
+        },
+        {
+          "species": "Blacphalon",
+          "all_forms": true
+        }
+      ],
+      "note": "Ultra Beast dimensional surge"
+    },
+    {
+      "ability_id": 225,
+      "ability": "RKS System",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Silvally",
+          "all_forms": true
+        }
+      ],
+      "note": "Silvally Memory drive system"
+    },
+    {
+      "ability_id": 230,
+      "ability": "Full Metal Body",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Solgaleo",
+          "all_forms": true
+        }
+      ],
+      "note": "Solgaleo sun-forged armor"
+    },
+    {
+      "ability_id": 231,
+      "ability": "Shadow Shield",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Lunala",
+          "all_forms": true
+        }
+      ],
+      "note": "Lunala lunar veil"
+    },
+    {
+      "ability_id": 232,
+      "ability": "Prism Armor",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Necrozma",
+          "all_forms": true
+        }
+      ],
+      "note": "Necrozma light-refraction armor"
+    },
+    {
+      "ability_id": 233,
+      "ability": "Neuroforce",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Necrozma",
+          "form": 3
+        }
+      ],
+      "note": "Ultra Necrozma photonic overdrive"
+    },
+    {
+      "ability_id": 234,
+      "ability": "Intrepid Sword",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zacian",
+          "all_forms": true
+        }
+      ],
+      "note": "Zacian hero blade"
+    },
+    {
+      "ability_id": 235,
+      "ability": "Dauntless Shield",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zamazenta",
+          "all_forms": true
+        }
+      ],
+      "note": "Zamazenta hero shield"
+    },
+    {
+      "ability_id": 260,
+      "ability": "Unseen Fist",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Urshifu",
+          "all_forms": true
+        },
+        {
+          "species": "Golurk",
+          "form": 1
+        }
+      ],
+      "note": "Urshifu & Mega Golurk (official Pokemon Champions canon)"
+    },
+    {
+      "ability_id": 262,
+      "ability": "Transistor",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Regieleki",
+          "all_forms": true
+        },
+        {
+          "species": "Plusle",
+          "all_forms": true
+        },
+        {
+          "species": "Volbeat",
+          "all_forms": true
+        }
+      ],
+      "note": "Regieleki + tiny electric underdogs Plusle/Volbeat"
+    },
+    {
+      "ability_id": 263,
+      "ability": "Dragon's Maw",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Regidrago",
+          "all_forms": true
+        },
+        {
+          "species": "Duraludon",
+          "form": 1
+        }
+      ],
+      "note": "Regidrago & Mega Duraludon G (Singles-viable Mega identity)"
+    },
+    {
+      "ability_id": 264,
+      "ability": "Chilling Neigh",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Glastrier",
+          "all_forms": true
+        }
+      ],
+      "note": "Glastrier glacial steed surge"
+    },
+    {
+      "ability_id": 265,
+      "ability": "Grim Neigh",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Spectrier",
+          "all_forms": true
+        }
+      ],
+      "note": "Spectrier spectral steed surge"
+    },
+    {
+      "ability_id": 266,
+      "ability": "As One",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Calyrex",
+          "form": 1
+        }
+      ],
+      "note": "Calyrex Ice Rider Unnerve + Chilling Neigh"
+    },
+    {
+      "ability_id": 267,
+      "ability": "As One",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Calyrex",
+          "form": 2
+        }
+      ],
+      "note": "Calyrex Shadow Rider Unnerve + Grim Neigh"
+    },
+    {
+      "ability_id": 281,
+      "ability": "Protosynthesis",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Great Tusk",
+          "all_forms": true
+        },
+        {
+          "species": "ScreamTail",
+          "all_forms": true
+        },
+        {
+          "species": "BruteBonnt",
+          "all_forms": true
+        },
+        {
+          "species": "FluttrMane",
+          "all_forms": true
+        },
+        {
+          "species": "SlithrWing",
+          "all_forms": true
+        },
+        {
+          "species": "SandShocks",
+          "all_forms": true
+        },
+        {
+          "species": "RoarngMoon",
+          "all_forms": true
+        },
+        {
+          "species": "WalkngWake",
+          "all_forms": true
+        },
+        {
+          "species": "GougngFire",
+          "all_forms": true
+        },
+        {
+          "species": "RagingBolt",
+          "all_forms": true
+        }
+      ],
+      "note": "Ancient Paradox sunlight resonance"
+    },
+    {
+      "ability_id": 282,
+      "ability": "Quark Drive",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "IronTreads",
+          "all_forms": true
+        },
+        {
+          "species": "IronBundle",
+          "all_forms": true
+        },
+        {
+          "species": "Iron Hands",
+          "all_forms": true
+        },
+        {
+          "species": "IronJuglis",
+          "all_forms": true
+        },
+        {
+          "species": "Iron Moth",
+          "all_forms": true
+        },
+        {
+          "species": "IronThorns",
+          "all_forms": true
+        },
+        {
+          "species": "IronValint",
+          "all_forms": true
+        },
+        {
+          "species": "IronLeaves",
+          "all_forms": true
+        },
+        {
+          "species": "IronBouldr",
+          "all_forms": true
+        },
+        {
+          "species": "Iron Crown",
+          "all_forms": true
+        }
+      ],
+      "note": "Future Paradox electric-terrain resonance"
+    },
+    {
+      "ability_id": 284,
+      "ability": "Vessel of Ruin",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Ting-Lu",
+          "all_forms": true
+        }
+      ],
+      "note": "Ting-Lu Ruinous vessel"
+    },
+    {
+      "ability_id": 285,
+      "ability": "Sword of Ruin",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Chien-Pao",
+          "all_forms": true
+        }
+      ],
+      "note": "Chien-Pao Ruinous blade"
+    },
+    {
+      "ability_id": 286,
+      "ability": "Tablets of Ruin",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Wo-Chien",
+          "all_forms": true
+        }
+      ],
+      "note": "Wo-Chien Ruinous tablets"
+    },
+    {
+      "ability_id": 287,
+      "ability": "Beads of Ruin",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Chi-Yu",
+          "all_forms": true
+        }
+      ],
+      "note": "Chi-Yu Ruinous beads"
+    },
+    {
+      "ability_id": 288,
+      "ability": "Orichalcum Pulse",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Koraidon",
+          "all_forms": true
+        }
+      ],
+      "note": "Koraidon ancient sun engine"
+    },
+    {
+      "ability_id": 289,
+      "ability": "Hadron Engine",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Miraidon",
+          "all_forms": true
+        }
+      ],
+      "note": "Miraidon future hadron engine"
+    },
+    {
+      "ability_id": 302,
+      "ability": "Toxic Chain",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Okidogi",
+          "all_forms": true
+        },
+        {
+          "species": "Munkidori",
+          "all_forms": true
+        },
+        {
+          "species": "Fezandipti",
+          "all_forms": true
+        },
+        {
+          "species": "Garbodor",
+          "form": 1
+        }
+      ],
+      "note": "Loyal Three & Mega Garbodor G (G-Max Malodor poison kaiju)"
+    },
+    {
+      "ability_id": 304,
+      "ability": "Tera Shift",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Terapagos",
+          "all_forms": true
+        }
+      ],
+      "note": "Terapagos Tera Shift"
+    },
+    {
+      "ability_id": 305,
+      "ability": "Tera Shell",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Terapagos",
+          "all_forms": true
+        }
+      ],
+      "note": "Terapagos Tera Shell"
+    },
+    {
+      "ability_id": 306,
+      "ability": "Teraform Zero",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Terapagos",
+          "all_forms": true
+        }
+      ],
+      "note": "Terapagos Stellar Teraform Zero"
+    },
+    {
+      "ability_id": 307,
+      "ability": "Poison Puppeteer",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Pecharunt",
+          "all_forms": true
+        }
+      ],
+      "note": "Pecharunt toxic puppetry"
+    },
+    {
+      "ability_id": 308,
+      "ability": "Piercing Drill",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Excadrill",
+          "form": 1
+        }
+      ],
+      "note": "Mega Excadrill signature"
+    },
+    {
+      "ability_id": 309,
+      "ability": "Dragonize",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Feraligatr",
+          "form": 1
+        }
+      ],
+      "note": "Mega Feraligatr signature"
+    },
+    {
+      "ability_id": 310,
+      "ability": "Mega Sol",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Meganium",
+          "form": 1
+        }
+      ],
+      "note": "Mega Meganium signature"
+    },
+    {
+      "ability_id": 311,
+      "ability": "Spicy Spray",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Scovillain",
+          "form": 1
+        }
+      ],
+      "note": "Mega Scovillain signature"
+    },
+    {
+      "ability_id": 312,
+      "ability": "Eelevate",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Eelektross",
+          "form": 1
+        }
+      ],
+      "note": "Mega Eelektross signature"
+    },
+    {
+      "ability_id": 313,
+      "ability": "Fire Mane",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Pyroar",
+          "form": 1
+        }
+      ],
+      "note": "Mega Pyroar signature"
+    },
+    {
+      "ability_id": 314,
+      "ability": "Aura Guard",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Lucario",
+          "form": 2
+        }
+      ],
+      "note": "Mega Lucario Z signature"
+    },
+    {
+      "ability_id": 400,
+      "ability": "Canopy",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Venusaur",
+          "form": 2
+        }
+      ],
+      "note": "Mega Venusaur G signature"
+    },
+    {
+      "ability_id": 401,
+      "ability": "Deadeye",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Inteleon",
+          "form": 1
+        }
+      ],
+      "note": "Mega Inteleon G signature"
+    },
+    {
+      "ability_id": 402,
+      "ability": "Boiler",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Coalossal",
+          "form": 1
+        }
+      ],
+      "note": "Mega Coalossal G signature"
+    },
+    {
+      "ability_id": 403,
+      "ability": "Quicksand",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Sandaconda",
+          "form": 1
+        }
+      ],
+      "note": "Mega Sandaconda G signature"
+    },
+    {
+      "ability_id": 404,
+      "ability": "Stun Shock",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Toxtricity",
+          "form": 2
+        }
+      ],
+      "note": "Mega Toxtricity G signature"
+    },
+    {
+      "ability_id": 405,
+      "ability": "One Blow",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Urshifu",
+          "form": 2
+        }
+      ],
+      "note": "Mega Urshifu Single Strike G signature"
+    },
+    {
+      "ability_id": 406,
+      "ability": "Rapid Flow",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Urshifu",
+          "form": 3
+        }
+      ],
+      "note": "Mega Urshifu Rapid Strike G signature"
+    },
+    {
+      "ability_id": 407,
+      "ability": "Soul Engine",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Magearna",
+          "form": 1
+        }
+      ],
+      "note": "Mega Magearna signature"
+    },
+    {
+      "ability_id": 408,
+      "ability": "Underdog",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Pikachu",
+          "form": 7
+        },
+        {
+          "species": "Pikachu",
+          "form": 8
+        },
+        {
+          "species": "Pikachu",
+          "form": 9
+        },
+        {
+          "species": "Pikachu",
+          "form": 10
+        },
+        {
+          "species": "Pikachu",
+          "form": 11
+        },
+        {
+          "species": "Pikachu",
+          "form": 12
+        },
+        {
+          "species": "Pikachu",
+          "form": 13
+        },
+        {
+          "species": "Pikachu",
+          "form": 14
+        }
+      ],
+      "note": "Cap Pikachu Underdog signature"
+    },
+    {
+      "ability_id": 409,
+      "ability": "Molten Core",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Heatran",
+          "form": 1
+        }
+      ],
+      "note": "Mega Heatran signature"
+    },
+    {
+      "ability_id": 410,
+      "ability": "Thunder Fist",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zeraora",
+          "form": 1
+        }
+      ],
+      "note": "Mega Zeraora signature"
+    },
+    {
+      "ability_id": 411,
+      "ability": "Storm Commander",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Tatsugiri",
+          "form": 3
+        },
+        {
+          "species": "Tatsugiri",
+          "form": 4
+        },
+        {
+          "species": "Tatsugiri",
+          "form": 5
+        }
+      ],
+      "note": "Mega Tatsugiri signature"
+    },
+    {
+      "ability_id": 413,
+      "ability": "Endless Nightmare",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Darkrai",
+          "form": 1
+        }
+      ],
+      "note": "Mega Darkrai signature"
+    },
+    {
+      "ability_id": 16,
+      "ability": "Color Change",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Kecleon",
+          "all_forms": true
+        }
+      ],
+      "note": "Kecleon chameleon camouflage"
+    },
+    {
+      "ability_id": 25,
+      "ability": "Wonder Guard",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Shedinja",
+          "all_forms": true
+        }
+      ],
+      "note": "Shedinja hollow-shell immunity"
+    },
+    {
+      "ability_id": 59,
+      "ability": "Forecast",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Castform",
+          "all_forms": true
+        }
+      ],
+      "note": "Castform weather metamorphosis"
+    },
+    {
+      "ability_id": 74,
+      "ability": "Pure Power",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Meditite",
+          "all_forms": true
+        },
+        {
+          "species": "Medicham",
+          "all_forms": true
+        }
+      ],
+      "note": "Medicham line yoga power"
+    },
+    {
+      "ability_id": 88,
+      "ability": "Download",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Porygon",
+          "all_forms": true
+        },
+        {
+          "species": "Porygon2",
+          "all_forms": true
+        },
+        {
+          "species": "Porygon-Z",
+          "all_forms": true
+        },
+        {
+          "species": "Genesect",
+          "all_forms": true
+        }
+      ],
+      "note": "Digital/cybernetic data-scan"
+    },
+    {
+      "ability_id": 96,
+      "ability": "Normalize",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Skitty",
+          "all_forms": true
+        },
+        {
+          "species": "Delcatty",
+          "all_forms": true
+        }
+      ],
+      "note": "Skitty line Normal conversion"
+    },
+    {
+      "ability_id": 100,
+      "ability": "Stall",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Sableye",
+          "all_forms": true
+        }
+      ],
+      "note": "Sableye ambush delay"
+    },
+    {
+      "ability_id": 112,
+      "ability": "Slow Start",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Regigigas",
+          "all_forms": true
+        },
+        {
+          "species": "Varoom",
+          "all_forms": true
+        }
+      ],
+      "note": "Regigigas & Varoom warm-up ignition"
+    },
+    {
+      "ability_id": 122,
+      "ability": "Flower Gift",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Cherubi",
+          "all_forms": true
+        },
+        {
+          "species": "Cherrim",
+          "all_forms": true
+        }
+      ],
+      "note": "Cherrim line sunshine bloom"
+    },
+    {
+      "ability_id": 129,
+      "ability": "Defeatist",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Archen",
+          "all_forms": true
+        },
+        {
+          "species": "Archeops",
+          "all_forms": true
+        }
+      ],
+      "note": "Archeops line fragility drawback"
+    },
+    {
+      "ability_id": 136,
+      "ability": "Multiscale",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Lugia",
+          "all_forms": true
+        },
+        {
+          "species": "Dratini",
+          "all_forms": true
+        },
+        {
+          "species": "Dragonair",
+          "all_forms": true
+        },
+        {
+          "species": "Dragonite",
+          "all_forms": true
+        },
+        {
+          "species": "Magikarp",
+          "all_forms": true
+        },
+        {
+          "species": "Gyarados",
+          "all_forms": true
+        },
+        {
+          "species": "Wailmer",
+          "all_forms": true
+        },
+        {
+          "species": "Wailord",
+          "all_forms": true
+        }
+      ],
+      "note": "Lugia, Dragonite line + Gyarados HA & Water Spout Wailord"
+    },
+    {
+      "ability_id": 137,
+      "ability": "Toxic Boost",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Zangoose",
+          "all_forms": true
+        }
+      ],
+      "note": "Zangoose viper-rival fury"
+    },
+    {
+      "ability_id": 138,
+      "ability": "Flare Boost",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Drifloon",
+          "all_forms": true
+        },
+        {
+          "species": "Drifblim",
+          "all_forms": true
+        }
+      ],
+      "note": "Drifblim line thermal-lift burn"
+    },
+    {
+      "ability_id": 149,
+      "ability": "Illusion",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Zorua",
+          "all_forms": true
+        },
+        {
+          "species": "Zoroark",
+          "all_forms": true
+        }
+      ],
+      "note": "Zoroark line master illusionist"
+    },
+    {
+      "ability_id": 150,
+      "ability": "Imposter",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Ditto",
+          "all_forms": true
+        }
+      ],
+      "note": "Ditto instant transform"
+    },
+    {
+      "ability_id": 152,
+      "ability": "Mummy",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Yamask",
+          "form": 0
+        },
+        {
+          "species": "Cofagrigus",
+          "all_forms": true
+        }
+      ],
+      "note": "Unovan Yamask/Cofagrigus mummy curse"
+    },
+    {
+      "ability_id": 161,
+      "ability": "Zen Mode",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Darmanitan",
+          "all_forms": true
+        }
+      ],
+      "note": "Darmanitan Zen meditation"
+    },
+    {
+      "ability_id": 168,
+      "ability": "Protean",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Kecleon",
+          "all_forms": true
+        },
+        {
+          "species": "Froakie",
+          "all_forms": true
+        },
+        {
+          "species": "Frogadier",
+          "all_forms": true
+        },
+        {
+          "species": "Greninja",
+          "all_forms": true
+        },
+        {
+          "species": "Sprigatito",
+          "all_forms": true
+        },
+        {
+          "species": "Floragato",
+          "all_forms": true
+        },
+        {
+          "species": "Meowscarada",
+          "all_forms": true
+        },
+        {
+          "species": "Unown",
+          "all_forms": true
+        },
+        {
+          "species": "Mew",
+          "all_forms": true
+        }
+      ],
+      "note": "Kecleon, Greninja, Meowscarada & Hidden-Power glyph Unown"
+    },
+    {
+      "ability_id": 176,
+      "ability": "Stance Change",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Aegislash",
+          "all_forms": true
+        }
+      ],
+      "note": "Aegislash Blade/Shield stance"
+    },
+    {
+      "ability_id": 177,
+      "ability": "Gale Wings",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Fletchling",
+          "all_forms": true
+        },
+        {
+          "species": "Fletchindr",
+          "all_forms": true
+        },
+        {
+          "species": "Talonflame",
+          "all_forms": true
+        },
+        {
+          "species": "Pidgey",
+          "all_forms": true
+        },
+        {
+          "species": "Pidgeotto",
+          "all_forms": true
+        },
+        {
+          "species": "Pidgeot",
+          "all_forms": true
+        },
+        {
+          "species": "Pidove",
+          "all_forms": true
+        },
+        {
+          "species": "Tranquill",
+          "all_forms": true
+        },
+        {
+          "species": "Unfezant",
+          "all_forms": true
+        },
+        {
+          "species": "Emolga",
+          "all_forms": true
+        }
+      ],
+      "note": "Talonflame line + classic swift underdog birds (Pidgeot, Unfezant, Emolga)"
+    },
+    {
+      "ability_id": 179,
+      "ability": "Grass Pelt",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Skiddo",
+          "all_forms": true
+        },
+        {
+          "species": "Gogoat",
+          "all_forms": true
+        }
+      ],
+      "note": "Gogoat line grassy armor"
+    },
+    {
+      "ability_id": 193,
+      "ability": "Wimp Out",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Wimpod",
+          "all_forms": true
+        }
+      ],
+      "note": "Wimpod skittish retreat"
+    },
+    {
+      "ability_id": 194,
+      "ability": "Emergency Exit",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Golisopod",
+          "all_forms": true
+        }
+      ],
+      "note": "Golisopod tactical retreat"
+    },
+    {
+      "ability_id": 195,
+      "ability": "Water Compaction",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Sandygast",
+          "all_forms": true
+        },
+        {
+          "species": "Palossand",
+          "all_forms": true
+        }
+      ],
+      "note": "Palossand line wet-sand hardening"
+    },
+    {
+      "ability_id": 197,
+      "ability": "Shields Down",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Minior",
+          "all_forms": true
+        }
+      ],
+      "note": "Minior meteor shell"
+    },
+    {
+      "ability_id": 199,
+      "ability": "Water Bubble",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Dewpider",
+          "all_forms": true
+        },
+        {
+          "species": "Araquanid",
+          "all_forms": true
+        }
+      ],
+      "note": "Araquanid line diving-bell bubble"
+    },
+    {
+      "ability_id": 200,
+      "ability": "Steelworker",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Dhelmise",
+          "all_forms": true
+        },
+        {
+          "species": "Tinkatink",
+          "all_forms": true
+        },
+        {
+          "species": "Tinkatuff",
+          "all_forms": true
+        },
+        {
+          "species": "Tinkaton",
+          "all_forms": true
+        },
+        {
+          "species": "Melmetal",
+          "form": 1
+        }
+      ],
+      "note": "Dhelmise, hammer-wielding Tinkaton line & Mega Melmetal G"
+    },
+    {
+      "ability_id": 203,
+      "ability": "Long Reach",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Rowlet",
+          "all_forms": true
+        },
+        {
+          "species": "Dartrix",
+          "all_forms": true
+        },
+        {
+          "species": "Decidueye",
+          "form": 0
+        }
+      ],
+      "note": "Alolan Decidueye archer signature"
+    },
+    {
+      "ability_id": 204,
+      "ability": "Liquid Voice",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Popplio",
+          "all_forms": true
+        },
+        {
+          "species": "Brionne",
+          "all_forms": true
+        },
+        {
+          "species": "Primarina",
+          "all_forms": true
+        }
+      ],
+      "note": "Primarina line siren voice"
+    },
+    {
+      "ability_id": 207,
+      "ability": "Surge Surfer",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Raichu",
+          "form": 1
+        }
+      ],
+      "note": "Alolan Raichu psychic tail-surf"
+    },
+    {
+      "ability_id": 208,
+      "ability": "Schooling",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Wishiwashi",
+          "all_forms": true
+        }
+      ],
+      "note": "Wishiwashi schooling formation"
+    },
+    {
+      "ability_id": 209,
+      "ability": "Disguise",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Mimikyu",
+          "all_forms": true
+        }
+      ],
+      "note": "Mimikyu rag disguise"
+    },
+    {
+      "ability_id": 213,
+      "ability": "Comatose",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Komala",
+          "all_forms": true
+        }
+      ],
+      "note": "Komala eternal slumber"
+    },
+    {
+      "ability_id": 214,
+      "ability": "Queenly Majesty",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Bounsweet",
+          "all_forms": true
+        },
+        {
+          "species": "Steenee",
+          "all_forms": true
+        },
+        {
+          "species": "Tsareena",
+          "all_forms": true
+        },
+        {
+          "species": "Combee",
+          "all_forms": true
+        },
+        {
+          "species": "Vespiquen",
+          "all_forms": true
+        }
+      ],
+      "note": "Tsareena line + Queen Bee Vespiquen"
+    },
+    {
+      "ability_id": 215,
+      "ability": "Innards Out",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Pyukumuku",
+          "all_forms": true
+        },
+        {
+          "species": "Victreebel",
+          "form": 1
+        }
+      ],
+      "note": "Pyukumuku & Mega Victreebel (official Pokemon Champions canon)"
+    },
+    {
+      "ability_id": 217,
+      "ability": "Battery",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Charjabug",
+          "all_forms": true
+        }
+      ],
+      "note": "Charjabug living battery"
+    },
+    {
+      "ability_id": 221,
+      "ability": "Tangling Hair",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Diglett",
+          "form": 1
+        },
+        {
+          "species": "Dugtrio",
+          "form": 1
+        }
+      ],
+      "note": "Alolan Dugtrio metallic whiskers"
+    },
+    {
+      "ability_id": 222,
+      "ability": "Receiver",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Passimian",
+          "all_forms": true
+        }
+      ],
+      "note": "Passimian teamwork pass"
+    },
+    {
+      "ability_id": 223,
+      "ability": "Power of Alchemy",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Grimer",
+          "form": 1
+        },
+        {
+          "species": "Muk",
+          "form": 1
+        }
+      ],
+      "note": "Alolan Muk chemical absorption"
+    },
+    {
+      "ability_id": 236,
+      "ability": "Libero",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Scorbunny",
+          "all_forms": true
+        },
+        {
+          "species": "Raboot",
+          "all_forms": true
+        },
+        {
+          "species": "Cinderace",
+          "all_forms": true
+        }
+      ],
+      "note": "Cinderace line striker type-shift"
+    },
+    {
+      "ability_id": 237,
+      "ability": "Ball Fetch",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Yamper",
+          "all_forms": true
+        }
+      ],
+      "note": "Yamper fetch"
+    },
+    {
+      "ability_id": 238,
+      "ability": "Cotton Down",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Gossifleur",
+          "all_forms": true
+        },
+        {
+          "species": "Eldegoss",
+          "all_forms": true
+        }
+      ],
+      "note": "Eldegoss line cotton spore cloud"
+    },
+    {
+      "ability_id": 239,
+      "ability": "Propeller Tail",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Arrokuda",
+          "all_forms": true
+        },
+        {
+          "species": "Barrskewda",
+          "all_forms": true
+        }
+      ],
+      "note": "Barraskewda line torpedo targeting"
+    },
+    {
+      "ability_id": 240,
+      "ability": "Mirror Armor",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Rookidee",
+          "all_forms": true
+        },
+        {
+          "species": "Corvsquire",
+          "all_forms": true
+        },
+        {
+          "species": "Corvknight",
+          "all_forms": true
+        },
+        {
+          "species": "Skarmory",
+          "all_forms": true
+        }
+      ],
+      "note": "Corviknight line + mirror-feathered Skarmory"
+    },
+    {
+      "ability_id": 241,
+      "ability": "Gulp Missile",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Cramorant",
+          "all_forms": true
+        }
+      ],
+      "note": "Cramorant gulping projectile"
+    },
+    {
+      "ability_id": 242,
+      "ability": "Stalwart",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Duraludon",
+          "all_forms": true
+        },
+        {
+          "species": "Archaludon",
+          "all_forms": true
+        }
+      ],
+      "note": "Duraludon line unwavering aim"
+    },
+    {
+      "ability_id": 243,
+      "ability": "Steam Engine",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Rolycoly",
+          "all_forms": true
+        },
+        {
+          "species": "Carkol",
+          "all_forms": true
+        },
+        {
+          "species": "Coalossal",
+          "all_forms": true
+        }
+      ],
+      "note": "Coalossal line locomotive boiler"
+    },
+    {
+      "ability_id": 245,
+      "ability": "Sand Spit",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Silicobra",
+          "all_forms": true
+        },
+        {
+          "species": "Sandaconda",
+          "all_forms": true
+        }
+      ],
+      "note": "Sandaconda line nostril sandblast"
+    },
+    {
+      "ability_id": 247,
+      "ability": "Ripen",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Applin",
+          "all_forms": true
+        },
+        {
+          "species": "Flapple",
+          "all_forms": true
+        },
+        {
+          "species": "Appletun",
+          "all_forms": true
+        }
+      ],
+      "note": "Applin line orchard ripening"
+    },
+    {
+      "ability_id": 248,
+      "ability": "Ice Face",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Eiscue",
+          "all_forms": true
+        }
+      ],
+      "note": "Eiscue ice-cube mask"
+    },
+    {
+      "ability_id": 249,
+      "ability": "Power Spot",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Stonjorner",
+          "all_forms": true
+        }
+      ],
+      "note": "Stonjourner megalith resonance"
+    },
+    {
+      "ability_id": 250,
+      "ability": "Mimicry",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Stunfisk",
+          "form": 1
+        }
+      ],
+      "note": "Galarian Stunfisk terrain trap"
+    },
+    {
+      "ability_id": 251,
+      "ability": "Screen Cleaner",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Mr. Mime",
+          "form": 1
+        },
+        {
+          "species": "Mr. Rime",
+          "all_forms": true
+        }
+      ],
+      "note": "Galarian Mr. Mime / Mr. Rime barrier sweep"
+    },
+    {
+      "ability_id": 252,
+      "ability": "Steely Spirit",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Meowth",
+          "form": 2
+        },
+        {
+          "species": "Perrserker",
+          "all_forms": true
+        }
+      ],
+      "note": "Perrserker Viking steel aura"
+    },
+    {
+      "ability_id": 253,
+      "ability": "Perish Body",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Corsola",
+          "form": 1
+        },
+        {
+          "species": "Cursola",
+          "all_forms": true
+        }
+      ],
+      "note": "Cursola coral curse"
+    },
+    {
+      "ability_id": 254,
+      "ability": "Wandering Spirit",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Yamask",
+          "form": 1
+        },
+        {
+          "species": "Runerigus",
+          "all_forms": true
+        }
+      ],
+      "note": "Galarian Yamask / Runerigus rune spirit"
+    },
+    {
+      "ability_id": 255,
+      "ability": "Gorilla Tactics",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Darmanitan",
+          "form": 2
+        }
+      ],
+      "note": "Galarian Darmanitan single-minded focus"
+    },
+    {
+      "ability_id": 257,
+      "ability": "Pastel Veil",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Ponyta",
+          "form": 1
+        },
+        {
+          "species": "Rapidash",
+          "form": 1
+        }
+      ],
+      "note": "Galarian Rapidash healing horn veil"
+    },
+    {
+      "ability_id": 258,
+      "ability": "Hunger Switch",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Morpeko",
+          "all_forms": true
+        }
+      ],
+      "note": "Morpeko hangry mode switch"
+    },
+    {
+      "ability_id": 259,
+      "ability": "Quick Draw",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Slowpoke",
+          "form": 1
+        },
+        {
+          "species": "Slowbro",
+          "form": 1
+        }
+      ],
+      "note": "Galarian Slowbro arm-cannon draw"
+    },
+    {
+      "ability_id": 261,
+      "ability": "Curious Medicine",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Slowking",
+          "form": 1
+        }
+      ],
+      "note": "Galarian Slowking Shellder elixir"
+    },
+    {
+      "ability_id": 268,
+      "ability": "Lingering Aroma",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Lechonk",
+          "all_forms": true
+        },
+        {
+          "species": "Oinkologne",
+          "all_forms": true
+        }
+      ],
+      "note": "Oinkologne line perfume"
+    },
+    {
+      "ability_id": 269,
+      "ability": "Seed Sower",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Smoliv",
+          "all_forms": true
+        },
+        {
+          "species": "Dolliv",
+          "all_forms": true
+        },
+        {
+          "species": "Arboliva",
+          "all_forms": true
+        }
+      ],
+      "note": "Arboliva line olive-grove bloom"
+    },
+    {
+      "ability_id": 270,
+      "ability": "Thermal Exchange",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Frigibax",
+          "all_forms": true
+        },
+        {
+          "species": "Arctibax",
+          "all_forms": true
+        },
+        {
+          "species": "Baxcalibur",
+          "all_forms": true
+        }
+      ],
+      "note": "Baxcalibur line thermal fin"
+    },
+    {
+      "ability_id": 271,
+      "ability": "Anger Shell",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Klawf",
+          "all_forms": true
+        }
+      ],
+      "note": "Klawf shell-shed adrenaline"
+    },
+    {
+      "ability_id": 272,
+      "ability": "Purifying Salt",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Nacli",
+          "all_forms": true
+        },
+        {
+          "species": "Naclstack",
+          "all_forms": true
+        },
+        {
+          "species": "Garganacl",
+          "all_forms": true
+        },
+        {
+          "species": "Baltoy",
+          "all_forms": true
+        },
+        {
+          "species": "Claydol",
+          "all_forms": true
+        },
+        {
+          "species": "Duskull",
+          "all_forms": true
+        },
+        {
+          "species": "Dusclops",
+          "all_forms": true
+        },
+        {
+          "species": "Dusknoir",
+          "all_forms": true
+        },
+        {
+          "species": "Yamask",
+          "all_forms": true
+        },
+        {
+          "species": "Cofagrigus",
+          "all_forms": true
+        }
+      ],
+      "note": "Garganacl line + warded ancient mineral/spirit guardians"
+    },
+    {
+      "ability_id": 273,
+      "ability": "Well-Baked Body",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Fidough",
+          "all_forms": true
+        },
+        {
+          "species": "Dachsbun",
+          "all_forms": true
+        },
+        {
+          "species": "Turtonator",
+          "all_forms": true
+        }
+      ],
+      "note": "Dachsbun line + kiln-shelled Turtonator"
+    },
+    {
+      "ability_id": 276,
+      "ability": "Rocky Payload",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Bombirdier",
+          "all_forms": true
+        }
+      ],
+      "note": "Bombirdier rock-drop payload"
+    },
+    {
+      "ability_id": 277,
+      "ability": "Wind Power",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Wattrel",
+          "all_forms": true
+        },
+        {
+          "species": "Kilwattrel",
+          "all_forms": true
+        }
+      ],
+      "note": "Kilowattrel line wind-turbine charge"
+    },
+    {
+      "ability_id": 278,
+      "ability": "Zero to Hero",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Palafin",
+          "all_forms": true
+        }
+      ],
+      "note": "Palafin superhero transformation"
+    },
+    {
+      "ability_id": 280,
+      "ability": "Electromorphosis",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Tadbulb",
+          "all_forms": true
+        },
+        {
+          "species": "Bellibolt",
+          "all_forms": true
+        }
+      ],
+      "note": "Bellibolt line elastic dynamo"
+    },
+    {
+      "ability_id": 283,
+      "ability": "Good as Gold",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Gholdengo",
+          "all_forms": true
+        },
+        {
+          "species": "Meowth",
+          "form": 3
+        }
+      ],
+      "note": "Gholdengo + giant coin cat Mega Meowth G"
+    },
+    {
+      "ability_id": 290,
+      "ability": "Opportunist",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Flittle",
+          "all_forms": true
+        },
+        {
+          "species": "Espathra",
+          "all_forms": true
+        }
+      ],
+      "note": "Espathra line stat-mirror"
+    },
+    {
+      "ability_id": 293,
+      "ability": "Supreme Overlord",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Kingambit",
+          "all_forms": true
+        }
+      ],
+      "note": "Kingambit fallen-army general"
+    },
+    {
+      "ability_id": 294,
+      "ability": "Costar",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Flamigo",
+          "all_forms": true
+        },
+        {
+          "species": "Pikachu",
+          "form": 1
+        }
+      ],
+      "note": "Flamigo (& Cosplay Pikachu Pop Star) synchrony"
+    },
+    {
+      "ability_id": 296,
+      "ability": "Armor Tail",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Girafarig",
+          "all_forms": true
+        },
+        {
+          "species": "Farigiraf",
+          "all_forms": true
+        }
+      ],
+      "note": "Farigiraf line hood-tail priority block"
+    },
+    {
+      "ability_id": 297,
+      "ability": "Earth Eater",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Orthworm",
+          "all_forms": true
+        },
+        {
+          "species": "Numel",
+          "all_forms": true
+        },
+        {
+          "species": "Camerupt",
+          "all_forms": true
+        }
+      ],
+      "note": "Orthworm + volcanic Ground-healing Camerupt line"
+    },
+    {
+      "ability_id": 298,
+      "ability": "Mycelium Might",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Toedscool",
+          "all_forms": true
+        },
+        {
+          "species": "Toedscruel",
+          "all_forms": true
+        }
+      ],
+      "note": "Toedscruel line mycelial status bypass"
+    },
+    {
+      "ability_id": 299,
+      "ability": "Mind's Eye",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Ursaluna",
+          "form": 1
+        }
+      ],
+      "note": "Bloodmoon Ursaluna spirit-piercing eye"
+    },
+    {
+      "ability_id": 300,
+      "ability": "Supersweet Syrup",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Dipplin",
+          "all_forms": true
+        },
+        {
+          "species": "Hydrapple",
+          "all_forms": true
+        }
+      ],
+      "note": "Dipplin / Hydrapple syrupy nectar"
+    },
+    {
+      "ability_id": 301,
+      "ability": "Hospitality",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Poltchgist",
+          "all_forms": true
+        },
+        {
+          "species": "Sinistcha",
+          "all_forms": true
+        }
+      ],
+      "note": "Poltchageist / Sinistcha matcha hospitality"
+    },
+    {
+      "ability_id": 169,
+      "ability": "Fur Coat",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Furfrou",
+          "all_forms": true
+        },
+        {
+          "species": "Meowth",
+          "all_forms": true
+        },
+        {
+          "species": "Persian",
+          "all_forms": true
+        },
+        {
+          "species": "Sentret",
+          "all_forms": true
+        },
+        {
+          "species": "Furret",
+          "all_forms": true
+        },
+        {
+          "species": "Skitty",
+          "all_forms": true
+        },
+        {
+          "species": "Delcatty",
+          "all_forms": true
+        },
+        {
+          "species": "Pachirisu",
+          "all_forms": true
+        },
+        {
+          "species": "Grimmsnarl",
+          "form": 1
+        },
+        {
+          "species": "Spheal",
+          "all_forms": true
+        },
+        {
+          "species": "Sealeo",
+          "all_forms": true
+        },
+        {
+          "species": "Walrein",
+          "all_forms": true
+        }
+      ],
+      "note": "Thick-furred mammal archetype"
+    },
+    {
+      "ability_id": 178,
+      "ability": "Mega Launcher",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Clauncher",
+          "all_forms": true
+        },
+        {
+          "species": "Clawitzer",
+          "all_forms": true
+        },
+        {
+          "species": "Squirtle",
+          "all_forms": true
+        },
+        {
+          "species": "Wartortle",
+          "all_forms": true
+        },
+        {
+          "species": "Blastoise",
+          "all_forms": true
+        },
+        {
+          "species": "Horsea",
+          "all_forms": true
+        },
+        {
+          "species": "Seadra",
+          "all_forms": true
+        },
+        {
+          "species": "Kingdra",
+          "all_forms": true
+        },
+        {
+          "species": "Magby",
+          "all_forms": true
+        },
+        {
+          "species": "Magmar",
+          "all_forms": true
+        },
+        {
+          "species": "Magmortar",
+          "all_forms": true
+        },
+        {
+          "species": "Charcadet",
+          "all_forms": true
+        },
+        {
+          "species": "Armarouge",
+          "all_forms": true
+        },
+        {
+          "species": "Volcanion",
+          "all_forms": true
+        },
+        {
+          "species": "Remoraid",
+          "all_forms": true
+        },
+        {
+          "species": "Octillery",
+          "all_forms": true
+        }
+      ],
+      "note": "Cannon/blaster-armed aura & pulse archetype"
+    },
+    {
+      "ability_id": 205,
+      "ability": "Triage",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Comfey",
+          "all_forms": true
+        },
+        {
+          "species": "Paras",
+          "all_forms": true
+        },
+        {
+          "species": "Parasect",
+          "all_forms": true
+        },
+        {
+          "species": "Chikorita",
+          "all_forms": true
+        },
+        {
+          "species": "Bayleef",
+          "all_forms": true
+        },
+        {
+          "species": "Meganium",
+          "all_forms": true
+        },
+        {
+          "species": "Petilil",
+          "all_forms": true
+        },
+        {
+          "species": "Lilligant",
+          "all_forms": true
+        },
+        {
+          "species": "Morelull",
+          "all_forms": true
+        },
+        {
+          "species": "Shiinotic",
+          "all_forms": true
+        },
+        {
+          "species": "Hatenna",
+          "all_forms": true
+        },
+        {
+          "species": "Hattrem",
+          "all_forms": true
+        },
+        {
+          "species": "Hatterene",
+          "all_forms": true
+        },
+        {
+          "species": "Milcery",
+          "all_forms": true
+        },
+        {
+          "species": "Alcremie",
+          "all_forms": true
+        },
+        {
+          "species": "Celebi",
+          "all_forms": true
+        }
+      ],
+      "note": "Floral/fairy healing-spirit archetype"
+    },
+    {
+      "ability_id": 216,
+      "ability": "Dancer",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Oricorio",
+          "all_forms": true
+        },
+        {
+          "species": "Bellossom",
+          "all_forms": true
+        },
+        {
+          "species": "Lotad",
+          "all_forms": true
+        },
+        {
+          "species": "Lombre",
+          "all_forms": true
+        },
+        {
+          "species": "Ludicolo",
+          "all_forms": true
+        },
+        {
+          "species": "Meloetta",
+          "all_forms": true
+        }
+      ],
+      "note": "Performing dancer archetype"
+    },
+    {
+      "ability_id": 219,
+      "ability": "Dazzling",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Bruxish",
+          "all_forms": true
+        },
+        {
+          "species": "Gorebyss",
+          "all_forms": true
+        },
+        {
+          "species": "Cutiefly",
+          "all_forms": true
+        },
+        {
+          "species": "Ribombee",
+          "all_forms": true
+        },
+        {
+          "species": "Flittle",
+          "all_forms": true
+        },
+        {
+          "species": "Espathra",
+          "all_forms": true
+        },
+        {
+          "species": "Finneon",
+          "all_forms": true
+        },
+        {
+          "species": "Lumineon",
+          "all_forms": true
+        }
+      ],
+      "note": "Iridescent/dazzling priority-blocking archetype"
+    },
+    {
+      "ability_id": 244,
+      "ability": "Punk Rock",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Toxel",
+          "all_forms": true
+        },
+        {
+          "species": "Toxtricity",
+          "all_forms": true
+        },
+        {
+          "species": "Pikachu",
+          "form": 2
+        },
+        {
+          "species": "Whismur",
+          "all_forms": true
+        },
+        {
+          "species": "Loudred",
+          "all_forms": true
+        },
+        {
+          "species": "Exploud",
+          "all_forms": true
+        },
+        {
+          "species": "Chatot",
+          "all_forms": true
+        },
+        {
+          "species": "Noibat",
+          "all_forms": true
+        },
+        {
+          "species": "Noivern",
+          "all_forms": true
+        },
+        {
+          "species": "Meloetta",
+          "all_forms": true
+        },
+        {
+          "species": "Fuecoco",
+          "all_forms": true
+        },
+        {
+          "species": "Crocalor",
+          "all_forms": true
+        },
+        {
+          "species": "Skeledirge",
+          "all_forms": true
+        },
+        {
+          "species": "Litleo",
+          "all_forms": true
+        },
+        {
+          "species": "Pyroar",
+          "all_forms": true
+        }
+      ],
+      "note": "Acoustic/rock-musician vocalizer archetype"
+    },
+    {
+      "ability_id": 246,
+      "ability": "Ice Scales",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Snom",
+          "all_forms": true
+        },
+        {
+          "species": "Frosmoth",
+          "all_forms": true
+        },
+        {
+          "species": "Pikachu",
+          "form": 3
+        },
+        {
+          "species": "Seel",
+          "all_forms": true
+        },
+        {
+          "species": "Dewgong",
+          "all_forms": true
+        },
+        {
+          "species": "Glaceon",
+          "all_forms": true
+        },
+        {
+          "species": "Vanillite",
+          "all_forms": true
+        },
+        {
+          "species": "Vanillish",
+          "all_forms": true
+        },
+        {
+          "species": "Vanilluxe",
+          "all_forms": true
+        },
+        {
+          "species": "Bergmite",
+          "all_forms": true
+        },
+        {
+          "species": "Avalugg",
+          "all_forms": true
+        }
+      ],
+      "note": "Crystalline/frost-plated Ice archetype"
+    },
+    {
+      "ability_id": 256,
+      "ability": "Neutralizing Gas",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Koffing",
+          "all_forms": true
+        },
+        {
+          "species": "Weezing",
+          "all_forms": true
+        },
+        {
+          "species": "Gulpin",
+          "all_forms": true
+        },
+        {
+          "species": "Swalot",
+          "all_forms": true
+        },
+        {
+          "species": "Stunky",
+          "all_forms": true
+        },
+        {
+          "species": "Skuntank",
+          "all_forms": true
+        }
+      ],
+      "note": "Toxic-smog & gas emitter archetype"
+    },
+    {
+      "ability_id": 295,
+      "ability": "Toxic Debris",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Glimmet",
+          "all_forms": true
+        },
+        {
+          "species": "Glimmora",
+          "all_forms": true
+        },
+        {
+          "species": "Trubbish",
+          "all_forms": true
+        },
+        {
+          "species": "Garbodor",
+          "all_forms": true
+        },
+        {
+          "species": "Foongus",
+          "all_forms": true
+        },
+        {
+          "species": "Amoonguss",
+          "all_forms": true
+        },
+        {
+          "species": "Pincurchin",
+          "all_forms": true
+        },
+        {
+          "species": "Qwilfish",
+          "all_forms": true
+        }
+      ],
+      "note": "Toxic spore/sludge/spine spreader archetype"
+    }
+  ]
+}

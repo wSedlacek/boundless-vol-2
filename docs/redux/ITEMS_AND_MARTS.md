@@ -1,18 +1,18 @@
 # Boundless Black 2 Redux — PokéMarts & Overworld Items Guide
 
-> Auto-generated from `data/redux/economy_marts.json` (22 PokéMarts) and `data/redux/economy_items.json` (133 ground/hidden/Johto items).
+> Auto-generated from `data/redux/economy_marts.json` (23 PokéMarts) and `data/redux/economy_items.json` (133 ground/hidden/Johto items).
 > **Law 9 Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
 
-## 1. Curated PokéMarts (22)
+## 1. Curated PokéMarts (23)
 
 | Mart ID | Location / Clerk | Mode | Inventory / Additions |
 |---:|---|---|---|
 | 0 | **Standard PokéMart (0 Badges — Aspertia / Floccesy)** | Expanded (`add_items`) | + TM83, TM17, Oran Berry, Pecha Berry |
-| 1 | **Standard PokéMart (1 Badge — Virbank / Castelia)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM76, TM99, Sitrus Berry, Heart Scale, Ability Capsule |
-| 2 | **Standard PokéMart (3 Badges — Nimbasa / Driftveil)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM47, TM78, TM40, TM115, TM100, TM111, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM10, TM23, TM59, TM88, TM109, TM11, TM18 |
-| 3 | **Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM115, TM61, TM89, TM72, TM80, TM42, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM79, TM51, TM60, TM77, TM48 |
-| 4 | **Standard PokéMart (7 Badges — Opelucid / Humilau)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM110, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM64 |
-| 5 | **Standard PokéMart (8 Badges — Victory Road / Pokémon League)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM26, TM13, TM24, TM35, TM36, TM30, TM29, TM53, TM91, TM122, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Thunderstone, Fire Stone, Water Stone, Leaf Stone, Moon Stone, Sun Stone, Shiny Stone, Dusk Stone, Dawn Stone, Ice Stone, Razor Claw, Linking Cord, Metal Coat |
+| 1 | **Standard PokéMart (1 Badge — Virbank / Castelia)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM76, TM99, Sitrus Berry, Heart Scale, Ability Capsule, TM186, TM169, TM130, TM134, TM133, TM132 |
+| 2 | **Standard PokéMart (3 Badges — Nimbasa / Driftveil)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM47, TM78, TM40, TM115, TM100, TM111, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM10, TM23, TM59, TM88, TM109, TM11, TM18, TM164, TM150, TM181, TM140, TM154, TM155, TM156, TM157, TM179, TM138, TM122 |
+| 3 | **Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM39, TM31, TM05, TM115, TM61, TM89, TM72, TM80, TM42, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM79, TM51, TM60, TM77, TM48, TM163, TM192, TM190, TM172, TM127, TM123, TM125, TM120, TM178, TM191, TM182, TM165 |
+| 4 | **Standard PokéMart (7 Badges — Opelucid / Humilau)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM110, TM107, TM117, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM64, TM135, TM124, TM126, TM129, TM152, TM189, TM158, TM197, TM174, TM173, TM148, TM149, TM166, TM167, TM177 |
+| 5 | **Standard PokéMart (8 Badges — Victory Road / Pokémon League)** | Expanded (`add_items`) | + TM83, TM17, TM12, TM31, TM05, TM115, TM61, TM89, TM72, TM75, TM90, TM06, TM92, TM26, TM13, TM24, TM35, TM36, TM30, TM29, TM53, TM91, TM122, Heart Scale, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Thunderstone, Fire Stone, Water Stone, Leaf Stone, Moon Stone, Sun Stone, Shiny Stone, Dusk Stone, Dawn Stone, Ice Stone, Razor Claw, Linking Cord, Metal Coat, TM128, TM153, TM176, TM180, TM184, TM193, TM161, TM162, TM175, TM185, TM188, TM194, TM195, TM196, TM198, TM199 |
 | 6 | **Early Town Specialty Clerk (Aspertia / Floccesy)** | Curated Stock | Quick Ball, Nest Ball, Repeat Ball, Berry Juice, Oran Berry, Pecha Berry, Cheri Berry, Chesto Berry, Chople Berry, Soothe Bell |
 | 9 | **Virbank / Castelia Specialty Clerk** | Curated Stock | Heal Ball, Net Ball, Nest Ball, Sitrus Berry, Lum Berry, Kebia Berry, Tanga Berry, Occa Berry, Black Sludge, SilverPowder |
 | 28 | **Nimbasa City Specialty Clerk** | Curated Stock | Heal Ball, Net Ball, Wacan Berry, Shuca Berry, Air Balloon, Light Clay, Terrain Extender, Electric Seed, Wide Lens |
@@ -24,15 +24,16 @@
 | 14 | **Icirrus / Postgame Specialty Clerk** | Curated Stock | Dusk Ball, Timer Ball, Quick Ball, Leftovers, Black Sludge, Rocky Helmet, Eviolite, Flame Orb, Toxic Orb, Booster Energy |
 | 22 | **Driftveil Market Stall (Incenses + Mid-Game Held Items)** | Expanded (`add_items`) | + Muscle Band, Wise Glasses, Expert Belt, Leftovers, Black Sludge, Shell Bell, Scope Lens, Eviolite, Metronome |
 | 20 | **Shopping Mall Nine Battle Clerk (X-Items + Tactical Gear)** | Expanded (`add_items`) | + Heavy-Duty Boots, Assault Vest, Safety Goggles, Weakness Policy, Focus Sash, Air Balloon, Light Clay, Life Orb, Terrain Extender, Shed Shell |
-| 7 | **Setup TM Clerk (Calm Mind / Bulk Up)** | Expanded (`add_items`) | + TM75, TM01, TM69, TM90, TM92 |
-| 10 | **Nimbasa City Utility TM Clerk** | Expanded (`add_items`) | + TM12, TM31, TM05, TM20, TM115, TM100, TM111 |
-| 12 | **Mistralton City Weather & Flying TM Clerk** | Expanded (`add_items`) | + TM61, TM80, TM40, TM62, TM107, TM104 |
-| 17 | **Shopping Mall Nine Power TM Clerk** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM117, TM110 |
+| 7 | **Setup TM Clerk (Calm Mind / Bulk Up)** | Expanded (`add_items`) | + TM75, TM01, TM69, TM90, TM92, TM141, TM142, TM183, TM146 |
+| 10 | **Nimbasa City Utility TM Clerk** | Expanded (`add_items`) | + TM12, TM31, TM05, TM20, TM115, TM100, TM111, TM168, TM144, TM143, TM145, TM147 |
+| 12 | **Mistralton City Weather & Flying TM Clerk** | Expanded (`add_items`) | + TM61, TM80, TM40, TM62, TM107, TM104, TM137, TM151, TM138 |
+| 17 | **Shopping Mall Nine Power TM Clerk** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM117, TM110, TM136, TM159, TM160, TM187, TM121, TM139 |
 | 24 | **Shopping Mall Nine Modern Gen 8/9 TM Clerk** | Expanded (`add_items`) | + TM107, TM111, TM115, TM117, TM110, TM99, TM100 |
+| 103 | **Shopping Mall Nine Expanded TM120–TM199 Counter** | Expanded (`add_items`) | + TM153, TM158, TM161, TM162, TM163, TM168, TM172, TM176, TM183, TM187, TM189, TM190, TM191, TM192, TM193, TM194 |
 
-## 1b. Curated Item Price Overrides (`a/0/2/4`, 32 Items)
+## 1b. Curated Item Price Overrides (`a/0/2/4`, 43 Items)
 
-All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2's **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`66` TMs ≤ ₽10,000**, incl. **`51/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
+All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2's **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`138` TMs ≤ ₽10,000**, incl. **`51/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
 
 | Item | Vanilla Price | Redux Price | Note |
 |---|---:|---:|---|
@@ -68,6 +69,17 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **TM11** | ₽50,000 | **₽10,000** | Weather counterplay TM (Sunny Day) lowered ₽50,000 -> ₽10,000 (Tier 2) |
 | **TM18** | ₽50,000 | **₽10,000** | Weather counterplay TM (Rain Dance) lowered ₽50,000 -> ₽10,000 (Tier 2) |
 | **TM37** | ₽50,000 | **₽10,000** | Weather counterplay TM (Sandstorm) lowered ₽50,000 -> ₽10,000 (Tier 2) |
+| **TM130** | ₽10,000 | **₽5,000** | Early-game tactical TM (Trailblaze) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM132** | ₽10,000 | **₽5,000** | Early-game tactical TM (Swift) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM133** | ₽10,000 | **₽5,000** | Early-game tactical TM (Mud Shot) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM134** | ₽10,000 | **₽5,000** | Early-game tactical TM (Chilling Water) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM169** | ₽10,000 | **₽5,000** | Early-game tactical TM (Pounce) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM186** | ₽10,000 | **₽5,000** | Early-game tactical TM (Disarming Voice) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM164** | ₽10,000 | **₽5,000** | Early-game tactical TM (Draining Kiss) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM181** | ₽10,000 | **₽5,000** | Early-game tactical TM (Brutal Swing) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM145** | ₽10,000 | **₽5,000** | Early-game tactical TM (Charm) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM147** | ₽10,000 | **₽5,000** | Early-game tactical TM (Confuse Ray) priced at ₽5,000 for Splits 1-3 affordability |
+| **TM171** | ₽10,000 | **₽5,000** | Early-game tactical TM (Whirlpool) priced at ₽5,000 for Splits 1-3 affordability |
 
 ## 2. Recovery, Ability & Evolution Item Availability (Scarce Early Rewards → Unlimited Split 8+ Mart)
 
@@ -114,7 +126,7 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | **Ice Stone** | Split 6 — Undella Town | 7 lines: Eevee→Glaceon [S0], Alolan Sandshrew→Alolan Sandslash [S5], Alolan Vulpix→Alolan Ninetales [S5], Crabrawler→Crabmnable [S7], Bergmite→Avalugg (F1), Cetoddle→Cetitan, Galarian Darumaka→Galarian Darmanitan |
 
 ### Normal-Mode Counter Replacement Resource Budget (Live-Computed from `curriculum.json` & `a/0/2/4`)
-- **Before Roxie (Split 1, Cap Lv 18):** Standard wild counters spawn at **>=5% floor** (`16` curated ultra-rares at `4%`, `<2%` of Dex; expected `20` encounters at `5%`, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽10,000** each; **0 BP / 0 Shard grind**.
+- **Before Roxie (Split 1, Cap Lv 18):** Standard wild counters spawn at **>=5% floor** (`16` curated ultra-rares at `4%`, `<2%` of Dex; expected `20` encounters at `5%`, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽100**; optional Mart 1 counterplay TMs = **₽5,000–₽10,000** each; **0 BP / 0 Shard grind**.
 - **Before Skyla (Split 5, Cap Lv 41):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); Heart Scale relearn = **₽100**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽10,000** (optional since Slot 1/2 are both viable).
 - **Before Unova League (Split 8, Cap Lv 72–62):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽100–₽3,000**, from `₽100` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽100` Heart Scales, `₽200` Shards, `₽10` Repels, and `₽10,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind.
 
@@ -166,7 +178,7 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `overworld_ball` | Route 21 | ~~Big Pearl~~ | **Heavy-Duty Boots** |
 | `overworld_ball` | Seaside Cave | ~~Max Repel~~ | **Passho Berry** ×2 |
 | `overworld_ball` | Route 22 | ~~Max Potion~~ | **Assault Vest** |
-| `overworld_ball` | Giant Chasm | ~~Max Repel~~ | **TM122** |
+| `overworld_ball` | Giant Chasm | ~~Max Repel~~ | **TM180** |
 | `overworld_ball` | Giant Chasm | ~~Star Piece~~ | **Icy Rock** |
 | `overworld_ball` | Route 23 | ~~Star Piece~~ | **Choice Band** |
 | `overworld_ball` | Route 23 | ~~TM05~~ | **TM26** |
@@ -237,12 +249,12 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `script_gift_28` | Route 40 | ~~Max Potion~~ | **Bottle Cap** |
 | `script_gift_28` | Olivine Lighthouse | ~~Max Potion~~ | **Air Balloon** |
 | `script_gift_28` | Burned Tower | ~~Full Heal~~ | **White Herb** |
-| `script_gift_28` | Union Cave | ~~Full Heal~~ | **TM120** |
-| `script_gift_28` | Union Cave | ~~X Speed~~ | **TM121** |
-| `script_gift_28` | Ilex Forest | ~~Full Heal~~ | **TM122** |
-| `script_gift_28` | Ilex Forest | ~~Max Potion~~ | **TM123** |
-| `script_gift_28` | Ilex Forest | ~~Full Heal~~ | **TM124** |
-| `script_gift_28` | Slowpoke Well | ~~Great Ball~~ | **TM125** |
+| `script_gift_28` | Union Cave | ~~Full Heal~~ | **TM195** |
+| `script_gift_28` | Union Cave | ~~X Speed~~ | **TM196** |
+| `script_gift_28` | Ilex Forest | ~~Full Heal~~ | **TM180** |
+| `script_gift_28` | Ilex Forest | ~~Max Potion~~ | **TM197** |
+| `script_gift_28` | Ilex Forest | ~~Full Heal~~ | **TM198** |
+| `script_gift_28` | Slowpoke Well | ~~Great Ball~~ | **TM199** |
 | `script_gift_28` | Slowpoke Well | ~~Max Potion~~ | **Heavy-Duty Boots** |
 | `script_gift_28` | Slowpoke Well | ~~Full Heal~~ | **Choice Scarf** |
 | `script_gift_28` | National Park | ~~Full Heal~~ | **Choice Band** |

@@ -1,0 +1,2913 @@
+{
+  "description": "Law 8u Authoritative Signature Move Registry (Tier 1 Sacred Legendary/Mythical/Paradox, Tier 2 Canonical Species/Starter/Hisuian/Partner-Family, Tier 3 Anatomy-Capped Semi-Signature Archetypes).",
+  "rules": {
+    "sacred_max_level": 65,
+    "canonical_max_level": 52,
+    "damaging_min_accuracy": 90,
+    "exempt_non_signatures": [
+      "Wave Crash",
+      "Headlong Rush",
+      "Darkest Lariat",
+      "Pollen Puff",
+      "Sacred Sword",
+      "First Impression",
+      "Electroweb",
+      "Leaf Blade",
+      "Blaze Kick",
+      "Muddy Water",
+      "Raging Fury",
+      "All TM01-TM199 moves"
+    ]
+  },
+  "signatures": [
+    {
+      "move": "Sacred Fire",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Ho-Oh",
+          "all_forms": true
+        },
+        {
+          "species": "Entei",
+          "all_forms": true
+        },
+        {
+          "species": "Flareon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Ho-Oh & Entei sacred flame"
+    },
+    {
+      "move": "Aeroblast",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Lugia",
+          "all_forms": true
+        },
+        {
+          "species": "Togekiss",
+          "all_forms": true
+        },
+        {
+          "species": "Noivern",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Lugia sea-guardian tempest (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Doom Desire",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Jirachi",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Jirachi wish-star signature"
+    },
+    {
+      "move": "Origin Pulse",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Kyogre",
+          "all_forms": true
+        },
+        {
+          "species": "Clauncher",
+          "all_forms": true
+        },
+        {
+          "species": "Clawitzer",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Kyogre oceanic pulse"
+    },
+    {
+      "move": "PrecipiceBlades",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Groudon",
+          "all_forms": true
+        },
+        {
+          "species": "Lycanroc",
+          "form": 1
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Groudon tectonic blades (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Dragon Ascent",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Rayquaza",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Rayquaza sky-emperor mega trigger"
+    },
+    {
+      "move": "Roar of Time",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Dialga",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Dialga temporal distortion"
+    },
+    {
+      "move": "Spacial Rend",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Palkia",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Palkia spatial tear"
+    },
+    {
+      "move": "Crush Grip",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Regigigas",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Regigigas colossus crush"
+    },
+    {
+      "move": "Dark Void",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Darkrai",
+          "all_forms": true
+        },
+        {
+          "species": "Hypno",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Darkrai nightmare slumber (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Dark Hole",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Darkrai",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Darkrai abyssal signature"
+    },
+    {
+      "move": "Judgment",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Arceus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Arceus multitype judgment"
+    },
+    {
+      "move": "Soul Robbery",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Mewtwo",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Mewtwo psychic apex"
+    },
+    {
+      "move": "V-create",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Victini",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Victini victory flame"
+    },
+    {
+      "move": "Bolt Strike",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Zekrom",
+          "all_forms": true
+        },
+        {
+          "species": "Victini",
+          "all_forms": true
+        },
+        {
+          "species": "Zebstrika",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zekrom ideals thunder (+ Victini event canon) (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Blue Flare",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Reshiram",
+          "all_forms": true
+        },
+        {
+          "species": "Victini",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Reshiram truth flame (+ Victini event canon)"
+    },
+    {
+      "move": "Fusion Bolt",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Zekrom",
+          "all_forms": true
+        },
+        {
+          "species": "Kyurem",
+          "form": 2
+        },
+        {
+          "species": "Victini",
+          "all_forms": true
+        },
+        {
+          "species": "IronThorns",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zekrom / Kyurem-Black fusion (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Fusion Flare",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Reshiram",
+          "all_forms": true
+        },
+        {
+          "species": "Kyurem",
+          "form": 1
+        },
+        {
+          "species": "Victini",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Reshiram / Kyurem-White fusion"
+    },
+    {
+      "move": "Glaciate",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Kyurem",
+          "all_forms": true
+        },
+        {
+          "species": "Victini",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Kyurem cryogenic wave"
+    },
+    {
+      "move": "Freeze Shock",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Kyurem",
+          "form": 2
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Kyurem-Black signature"
+    },
+    {
+      "move": "Ice Burn",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Kyurem",
+          "form": 1
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Kyurem-White signature"
+    },
+    {
+      "move": "Secret Sword",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Keldeo",
+          "all_forms": true
+        },
+        {
+          "species": "Iron Crown",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Keldeo resolute blade (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Relic Song",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Meloetta",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Meloetta form-shift melody"
+    },
+    {
+      "move": "Techno Blast",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Genesect",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Genesect drive cannon"
+    },
+    {
+      "move": "Geomancy",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Xerneas",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Xerneas fairy aura boost"
+    },
+    {
+      "move": "Oblivion Wing",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Yveltal",
+          "all_forms": true
+        },
+        {
+          "species": "Noctowl",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Yveltal life-drain wing (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Thousand Arrows",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Zygarde",
+          "all_forms": true
+        },
+        {
+          "species": "Decidueye",
+          "form": 0
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zygarde anti-air order (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Thousand Waves",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zygarde",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zygarde trapping order"
+    },
+    {
+      "move": "Core Enforcer",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zygarde",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zygarde ability-suppressing beam"
+    },
+    {
+      "move": "Nihil Light",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zygarde",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zygarde apex light"
+    },
+    {
+      "move": "Diamond Storm",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Diancie",
+          "all_forms": true
+        },
+        {
+          "species": "Aurorus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Diancie diamond tempest (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Steam Eruption",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Volcanion",
+          "all_forms": true
+        },
+        {
+          "species": "Camerupt",
+          "all_forms": true
+        },
+        {
+          "species": "Magmortar",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Volcanion scalding geyser (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Light of Ruin",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Floette",
+          "form": 5
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Eternal Flower Floette signature"
+    },
+    {
+      "move": "Hyperspace Hole",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Hoopa",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Hoopa dimensional ring"
+    },
+    {
+      "move": "Hyperspace Fury",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Hoopa",
+          "form": 1
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Hoopa Unbound signature"
+    },
+    {
+      "move": "Moongeist Beam",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Lunala",
+          "all_forms": true
+        },
+        {
+          "species": "Necrozma",
+          "form": 2
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Lunala / Dawn Wings signature"
+    },
+    {
+      "move": "Sunsteel Strike",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Solgaleo",
+          "all_forms": true
+        },
+        {
+          "species": "Necrozma",
+          "form": 1
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Solgaleo / Dusk Mane signature"
+    },
+    {
+      "move": "Photon Geyser",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Necrozma",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Necrozma prism burst"
+    },
+    {
+      "move": "Prismatic Laser",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Necrozma",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Necrozma apex laser"
+    },
+    {
+      "move": "Spectral Thief",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Marshadow",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Marshadow stat-steal strike"
+    },
+    {
+      "move": "Fleur Cannon",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Magearna",
+          "all_forms": true
+        },
+        {
+          "species": "Enamorus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Magearna soul-heart cannon (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Plasma Fists",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Zeraora",
+          "all_forms": true
+        },
+        {
+          "species": "Electivire",
+          "all_forms": true
+        },
+        {
+          "species": "Iron Hands",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Zeraora ion-normalizing fists (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Mind Blown",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Blacphalon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Blacephalon firework blast"
+    },
+    {
+      "move": "Dynamax Cannon",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Eternatus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Eternatus core beam"
+    },
+    {
+      "move": "Eternabeam",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Eternatus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Eternatus ultimate beam"
+    },
+    {
+      "move": "Wicked Blow",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Urshifu",
+          "form": 0
+        },
+        {
+          "species": "Urshifu",
+          "form": 2
+        },
+        {
+          "species": "Urshifu",
+          "form": 3
+        },
+        {
+          "species": "Skorupi",
+          "all_forms": true
+        },
+        {
+          "species": "Drapion",
+          "all_forms": true
+        },
+        {
+          "species": "Sandile",
+          "all_forms": true
+        },
+        {
+          "species": "Krokorok",
+          "all_forms": true
+        },
+        {
+          "species": "Krookodile",
+          "all_forms": true
+        },
+        {
+          "species": "Pancham",
+          "all_forms": true
+        },
+        {
+          "species": "Pangoro",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Urshifu Single Strike signature"
+    },
+    {
+      "move": "Surging Strikes",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Urshifu",
+          "form": 1
+        },
+        {
+          "species": "Poliwrath",
+          "all_forms": true
+        },
+        {
+          "species": "Buizel",
+          "all_forms": true
+        },
+        {
+          "species": "Floatzel",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Urshifu Rapid Strike signature"
+    },
+    {
+      "move": "Glacial Lance",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Calyrex",
+          "form": 1
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Calyrex Ice Rider signature"
+    },
+    {
+      "move": "Astral Barrage",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Calyrex",
+          "form": 2
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Calyrex Shadow Rider signature"
+    },
+    {
+      "move": "Freezing Glare",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Articuno",
+          "form": 1
+        },
+        {
+          "species": "Jynx",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Galarian Articuno psychic glare (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Thunderous Kick",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Zapdos",
+          "form": 1
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Galarian Zapdos armor-break kick"
+    },
+    {
+      "move": "Fiery Wrath",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Moltres",
+          "form": 1
+        },
+        {
+          "species": "Houndoom",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Galarian Moltres dark aura (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "SpringtideStorm",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Enamorus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Enamorus spring gale"
+    },
+    {
+      "move": "Bleakwind Storm",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Tornadus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Tornadus winter gale"
+    },
+    {
+      "move": "Wildbolt Storm",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Thundurus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Thundurus lightning gale"
+    },
+    {
+      "move": "Sandsear Storm",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Landorus",
+          "all_forms": true
+        },
+        {
+          "species": "Flygon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Landorus desert gale (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "CollisionCourse",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Koraidon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Koraidon apex impact"
+    },
+    {
+      "move": "Electro Drift",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Miraidon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Miraidon apex surge"
+    },
+    {
+      "move": "Ruination",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Wo-Chien",
+          "all_forms": true
+        },
+        {
+          "species": "Ting-Lu",
+          "all_forms": true
+        },
+        {
+          "species": "Chi-Yu",
+          "all_forms": true
+        },
+        {
+          "species": "Chien-Pao",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Treasures of Ruin signature"
+    },
+    {
+      "move": "Hydro Steam",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "WalkngWake",
+          "all_forms": true
+        },
+        {
+          "species": "Volcanion",
+          "all_forms": true
+        },
+        {
+          "species": "Camerupt",
+          "all_forms": true
+        },
+        {
+          "species": "Magmortar",
+          "all_forms": true
+        },
+        {
+          "species": "Coalossal",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Walking Wake sun-water beam (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Psyblade",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "IronLeaves",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Iron Leaves electric-terrain blade"
+    },
+    {
+      "move": "Thunderclap",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "RagingBolt",
+          "all_forms": true
+        },
+        {
+          "species": "Raichu",
+          "all_forms": true
+        },
+        {
+          "species": "Eelektross",
+          "all_forms": true
+        },
+        {
+          "species": "Vikavolt",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Raging Bolt priority thunder (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Burning Bulwark",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "GougngFire",
+          "all_forms": true
+        },
+        {
+          "species": "Coalossal",
+          "all_forms": true
+        },
+        {
+          "species": "Turtonator",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Gouging Fire flame bastion (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Tachyon Cutter",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Iron Crown",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Iron Crown twin laser"
+    },
+    {
+      "move": "Mighty Cleave",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "IronBouldr",
+          "all_forms": true
+        },
+        {
+          "species": "Barbaracle",
+          "all_forms": true
+        },
+        {
+          "species": "Lycanroc",
+          "form": 2
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Iron Boulder protect-piercing slash (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Ivy Cudgel",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Ogerpon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Ogerpon mask-shifting cudgel"
+    },
+    {
+      "move": "Tera Starstorm",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Terapagos",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Terapagos stellar storm"
+    },
+    {
+      "move": "Malignant Chain",
+      "tier": "sacred",
+      "owners": [
+        {
+          "species": "Pecharunt",
+          "all_forms": true
+        }
+      ],
+      "max_level": 65,
+      "min_accuracy": 90,
+      "note": "Pecharunt toxic chain"
+    },
+    {
+      "move": "Spirit Shackle",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Decidueye",
+          "form": 0
+        },
+        {
+          "species": "Dhelmise",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Decidueye shadow-stitch arrow (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Sparkling Aria",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Primarina",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Primarina healing-burn aria"
+    },
+    {
+      "move": "Drum Beating",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Rillaboom",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Rillaboom root percussion"
+    },
+    {
+      "move": "Pyro Ball",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Cinderace",
+          "all_forms": true
+        },
+        {
+          "species": "Hitmonlee",
+          "all_forms": true
+        },
+        {
+          "species": "Infernape",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Cinderace blazing soccer strike (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Snipe Shot",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Inteleon",
+          "all_forms": true
+        },
+        {
+          "species": "Octillery",
+          "all_forms": true
+        },
+        {
+          "species": "Kingdra",
+          "all_forms": true
+        },
+        {
+          "species": "Clawitzer",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Inteleon sniper water jet (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Flower Trick",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Meowscrada",
+          "all_forms": true
+        },
+        {
+          "species": "Maractus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Meowscarada guaranteed-crit bouquet (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Torch Song",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Skeledirge",
+          "all_forms": true
+        },
+        {
+          "species": "Pyroar",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Skeledirge +SpA flame ballad (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Aqua Step",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Quaquaval",
+          "all_forms": true
+        },
+        {
+          "species": "Ludicolo",
+          "all_forms": true
+        },
+        {
+          "species": "Hitmonlee",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Quaquaval +Spe dance kick (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Stone Axe",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Kleavor",
+          "all_forms": true
+        },
+        {
+          "species": "Kabutops",
+          "all_forms": true
+        },
+        {
+          "species": "Lycanroc",
+          "form": 1
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Kleavor Stealth Rock cleaver (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Ceaseless Edge",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Samurott",
+          "form": 1
+        },
+        {
+          "species": "Shiftry",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Samurott Spikes slash (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Victory Dance",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Lilligant",
+          "form": 1
+        },
+        {
+          "species": "Ledian",
+          "all_forms": true
+        },
+        {
+          "species": "Leavanny",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Lilligant warrior dance (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Esper Wing",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Braviary",
+          "form": 1
+        },
+        {
+          "species": "Noctowl",
+          "all_forms": true
+        },
+        {
+          "species": "Natu",
+          "all_forms": true
+        },
+        {
+          "species": "Xatu",
+          "all_forms": true
+        },
+        {
+          "species": "Woobat",
+          "all_forms": true
+        },
+        {
+          "species": "Swoobat",
+          "all_forms": true
+        },
+        {
+          "species": "Sigilyph",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Braviary +Spe psychic wing (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Barb Barrage",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Qwilfish",
+          "all_forms": true
+        },
+        {
+          "species": "Overqwil",
+          "all_forms": true
+        },
+        {
+          "species": "Victreebel",
+          "all_forms": true
+        },
+        {
+          "species": "Carnivine",
+          "all_forms": true
+        },
+        {
+          "species": "Beedrill",
+          "all_forms": true
+        },
+        {
+          "species": "Cacnea",
+          "all_forms": true
+        },
+        {
+          "species": "Cacturne",
+          "all_forms": true
+        },
+        {
+          "species": "Nidorino",
+          "all_forms": true
+        },
+        {
+          "species": "Nidoking",
+          "all_forms": true
+        },
+        {
+          "species": "Nidorina",
+          "all_forms": true
+        },
+        {
+          "species": "Nidoqueen",
+          "all_forms": true
+        },
+        {
+          "species": "Nidoran⑮",
+          "all_forms": true
+        },
+        {
+          "species": "Nidoran⑭",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Qwilfish / Overqwil venoshock barbs (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Psyshield Bash",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Stantler",
+          "all_forms": true
+        },
+        {
+          "species": "Wyrdeer",
+          "all_forms": true
+        },
+        {
+          "species": "Bronzong",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Stantler / Wyrdeer +Def ram (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Chloroblast",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Electrode",
+          "form": 1
+        },
+        {
+          "species": "Venusaur",
+          "all_forms": true
+        },
+        {
+          "species": "Exeggutor",
+          "all_forms": true
+        },
+        {
+          "species": "Lilligant",
+          "all_forms": true
+        },
+        {
+          "species": "Rotom",
+          "form": 5
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Electrode recoil seed-blast (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Mountain Gale",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Avalugg",
+          "all_forms": true
+        },
+        {
+          "species": "Abomasnow",
+          "all_forms": true
+        },
+        {
+          "species": "Mamoswine",
+          "all_forms": true
+        },
+        {
+          "species": "Glastrier",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Avalugg / Hisuian Avalugg glacial boulder (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Infernal Parade",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Typhlosion",
+          "form": 1
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Typhlosion hex flames"
+    },
+    {
+      "move": "Bitter Malice",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Zorua",
+          "form": 1
+        },
+        {
+          "species": "Zoroark",
+          "form": 1
+        },
+        {
+          "species": "Froslass",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Zoroark line chill"
+    },
+    {
+      "move": "Triple Arrows",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Decidueye",
+          "form": 1
+        },
+        {
+          "species": "Blaziken",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hisuian Decidueye crit/flinch volley (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Blood Moon",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Ursaluna",
+          "form": 1
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Bloodmoon Ursaluna lunar nuke"
+    },
+    {
+      "move": "Chilly Reception",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Slowking",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Slowking / Galarian Slowking snow pivot"
+    },
+    {
+      "move": "Clanging Scales",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Kommo-o",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Kommo-o armored-scale clamor"
+    },
+    {
+      "move": "Clangorous Soul",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Kommo-o",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Kommo-o omniboost anthem"
+    },
+    {
+      "move": "Salt Cure",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Naclstack",
+          "all_forms": true
+        },
+        {
+          "species": "Garganacl",
+          "all_forms": true
+        },
+        {
+          "species": "Regirock",
+          "all_forms": true
+        },
+        {
+          "species": "Carracosta",
+          "all_forms": true
+        },
+        {
+          "species": "Corsola",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Garganacl line salt DoT (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Jet Punch",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Palafin",
+          "all_forms": true
+        },
+        {
+          "species": "Poliwrath",
+          "all_forms": true
+        },
+        {
+          "species": "Hitmonchan",
+          "all_forms": true
+        },
+        {
+          "species": "Grapploct",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Palafin hero priority punch (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Rage Fist",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Primeape",
+          "all_forms": true
+        },
+        {
+          "species": "Annihilape",
+          "all_forms": true
+        },
+        {
+          "species": "Golurk",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Annihilape line vengeance fist (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Last Respects",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Houndstone",
+          "all_forms": true
+        },
+        {
+          "species": "Basculgion",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Houndstone & Basculegion spectral power"
+    },
+    {
+      "move": "Population Bomb",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Tandemaus",
+          "all_forms": true
+        },
+        {
+          "species": "Maushold",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Maushold line 10-hit swarm"
+    },
+    {
+      "move": "Gigaton Hammer",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Tinkaton",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Tinkaton 160 BP steel hammer"
+    },
+    {
+      "move": "Kowtow Cleave",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Kingambit",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Kingambit never-miss dark slash"
+    },
+    {
+      "move": "Bitter Blade",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Ceruledge",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Ceruledge draining flame sword"
+    },
+    {
+      "move": "Armor Cannon",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Armarouge",
+          "all_forms": true
+        },
+        {
+          "species": "Turtonator",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Armarouge blazing cannon (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Lumina Crash",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Espathra",
+          "all_forms": true
+        },
+        {
+          "species": "Lunatone",
+          "all_forms": true
+        },
+        {
+          "species": "Celebi",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Espathra -2 SpD psychic beam (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Matcha Gotcha",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Sinistcha",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Sinistcha draining burn tea"
+    },
+    {
+      "move": "Syrup Bomb",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Dipplin",
+          "all_forms": true
+        },
+        {
+          "species": "Hydrapple",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Dipplin / Hydrapple speed-drop syrup"
+    },
+    {
+      "move": "Electro Shot",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Archaludon",
+          "all_forms": true
+        },
+        {
+          "species": "Raikou",
+          "all_forms": true
+        },
+        {
+          "species": "Chinchou",
+          "all_forms": true
+        },
+        {
+          "species": "Lanturn",
+          "all_forms": true
+        },
+        {
+          "species": "Mantyke",
+          "all_forms": true
+        },
+        {
+          "species": "Mantine",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Archaludon bridge railgun (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Make It Rain",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Gholdengo",
+          "all_forms": true
+        },
+        {
+          "species": "Empoleon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Gholdengo golden coin storm (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Glaive Rush",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Baxcalibur",
+          "all_forms": true
+        },
+        {
+          "species": "Haxorus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Baxcalibur dragon-blade charge (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Fickle Beam",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Hydrapple",
+          "all_forms": true
+        },
+        {
+          "species": "Hydreigon",
+          "all_forms": true
+        },
+        {
+          "species": "Exeggutor",
+          "form": 1
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hydrapple multi-head dragon beam (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Fishious Rend",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Dracovish",
+          "all_forms": true
+        },
+        {
+          "species": "Arctovish",
+          "all_forms": true
+        },
+        {
+          "species": "Seaking",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Galar Fish-fossil bite (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Bolt Beak",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Dracozolt",
+          "all_forms": true
+        },
+        {
+          "species": "Arctozolt",
+          "all_forms": true
+        },
+        {
+          "species": "Zapdos",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Galar Zolt-fossil beak (+ RR/CW2 cross-hack co-owners)"
+    },
+    {
+      "move": "Overdrive",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Toxtricity",
+          "all_forms": true
+        },
+        {
+          "species": "Exploud",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Toxtricity punk-guitar chord (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Apple Acid",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Appletun",
+          "all_forms": true
+        },
+        {
+          "species": "Gloom",
+          "all_forms": true
+        },
+        {
+          "species": "Vileplume",
+          "all_forms": true
+        },
+        {
+          "species": "Roserade",
+          "all_forms": true
+        },
+        {
+          "species": "Lilligant",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Appletun -SpD tart nectar (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Grav Apple",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Flapple",
+          "all_forms": true
+        },
+        {
+          "species": "Cherubi",
+          "all_forms": true
+        },
+        {
+          "species": "Cherrim",
+          "all_forms": true
+        },
+        {
+          "species": "Bounsweet",
+          "all_forms": true
+        },
+        {
+          "species": "Steenee",
+          "all_forms": true
+        },
+        {
+          "species": "Tsareena",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Flapple -Def falling apple (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Triple Dive",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Wiglett",
+          "all_forms": true
+        },
+        {
+          "species": "Wugtrio",
+          "all_forms": true
+        },
+        {
+          "species": "Feraligatr",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Wugtrio line 3-hit dive (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Mortal Spin",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Glimmora",
+          "all_forms": true
+        },
+        {
+          "species": "Venipede",
+          "all_forms": true
+        },
+        {
+          "species": "Whirlipede",
+          "all_forms": true
+        },
+        {
+          "species": "Scolipede",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Glimmora poison rapid-spin"
+    },
+    {
+      "move": "Bonemerang",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Cubone",
+          "all_forms": true
+        },
+        {
+          "species": "Marowak",
+          "all_forms": true
+        },
+        {
+          "species": "Vullaby",
+          "all_forms": true
+        },
+        {
+          "species": "Mandibuzz",
+          "all_forms": true
+        },
+        {
+          "species": "Phanpy",
+          "all_forms": true
+        },
+        {
+          "species": "Donphan",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Cubone / Marowak twin bone throw"
+    },
+    {
+      "move": "Volt Tackle",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Pichu",
+          "all_forms": true
+        },
+        {
+          "species": "Pikachu",
+          "all_forms": true
+        },
+        {
+          "species": "Raichu",
+          "all_forms": true
+        },
+        {
+          "species": "Luxray",
+          "all_forms": true
+        },
+        {
+          "species": "Klinklang",
+          "all_forms": true
+        },
+        {
+          "species": "Golem",
+          "form": 1
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Pikachu family signature charge (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Meteor Assault",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Sirfetch'd",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Sirfetchd leek lance"
+    },
+    {
+      "move": "Aura Wheel",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Morpeko",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Morpeko hunger-switch wheel"
+    },
+    {
+      "move": "Dragon Darts",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Dragapult",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Dragapult twin Dreepy launch"
+    },
+    {
+      "move": "No Retreat",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Falinks",
+          "all_forms": true
+        },
+        {
+          "species": "Dunsparce",
+          "all_forms": true
+        },
+        {
+          "species": "Magcargo",
+          "all_forms": true
+        },
+        {
+          "species": "Dudnsparce",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Falinks phalanx omniboost (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Beak Blast",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Toucannon",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Toucannon superheated beak"
+    },
+    {
+      "move": "Shell Trap",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Turtonator",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Turtonator explosive carapace"
+    },
+    {
+      "move": "Anchor Shot",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Dhelmise",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Dhelmise trapping anchor"
+    },
+    {
+      "move": "Flying Press",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Hawlucha",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Hawlucha dual-type luchador dive"
+    },
+    {
+      "move": "Silk Trap",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Spidops",
+          "all_forms": true
+        },
+        {
+          "species": "Beautifly",
+          "all_forms": true
+        },
+        {
+          "species": "Spinarak",
+          "all_forms": true
+        },
+        {
+          "species": "Ariados",
+          "all_forms": true
+        },
+        {
+          "species": "Joltik",
+          "all_forms": true
+        },
+        {
+          "species": "Galvantula",
+          "all_forms": true
+        },
+        {
+          "species": "Sewaddle",
+          "all_forms": true
+        },
+        {
+          "species": "Swadloon",
+          "all_forms": true
+        },
+        {
+          "species": "Leavanny",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Spidops ambush web shield (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Hyper Drill",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Dunsparce",
+          "all_forms": true
+        },
+        {
+          "species": "Dudnsparce",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Dudunsparce protect-piercing drill"
+    },
+    {
+      "move": "Twin Beam",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Girafarig",
+          "all_forms": true
+        },
+        {
+          "species": "Farigiraf",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Farigiraf line double psychic beam"
+    },
+    {
+      "move": "Spicy Extract",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Scovillain",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Scovillain pepper extract"
+    },
+    {
+      "move": "Tidy Up",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Tandemaus",
+          "all_forms": true
+        },
+        {
+          "species": "Maushold",
+          "all_forms": true
+        },
+        {
+          "species": "Minccino",
+          "all_forms": true
+        },
+        {
+          "species": "Cinccino",
+          "all_forms": true
+        },
+        {
+          "species": "Sentret",
+          "all_forms": true
+        },
+        {
+          "species": "Furret",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Maushold line hazard-clear boost"
+    },
+    {
+      "move": "Zippy Zap",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Pikachu",
+          "all_forms": true
+        },
+        {
+          "species": "Raichu",
+          "all_forms": true
+        },
+        {
+          "species": "Zebstrika",
+          "all_forms": true
+        },
+        {
+          "species": "Togedemaru",
+          "all_forms": true
+        },
+        {
+          "species": "Morpeko",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Pikachu / Raichu guaranteed-crit priority spark (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Bouncy Bubble",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Vaporeon",
+          "all_forms": true
+        },
+        {
+          "species": "Wailord",
+          "all_forms": true
+        },
+        {
+          "species": "Milotic",
+          "all_forms": true
+        },
+        {
+          "species": "Pincurchin",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Vaporeon draining water signature (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Sappy Seed",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Leafeon",
+          "all_forms": true
+        },
+        {
+          "species": "Parasect",
+          "all_forms": true
+        },
+        {
+          "species": "Cradily",
+          "all_forms": true
+        },
+        {
+          "species": "Maractus",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Leafeon leech-seed vine signature (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Freezy Frost",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Glaceon",
+          "all_forms": true
+        },
+        {
+          "species": "Regice",
+          "all_forms": true
+        },
+        {
+          "species": "Cryogonal",
+          "all_forms": true
+        },
+        {
+          "species": "Mr. Mime",
+          "form": 1
+        },
+        {
+          "species": "Mr. Rime",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Glaceon haze-clearing frost signature (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Sparkly Swirl",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Sylveon",
+          "all_forms": true
+        },
+        {
+          "species": "Mr. Mime",
+          "all_forms": true
+        },
+        {
+          "species": "Aromatisse",
+          "all_forms": true
+        },
+        {
+          "species": "Shiinotic",
+          "all_forms": true
+        },
+        {
+          "species": "Comfey",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Sylveon cleric-healing fairy swirl (+ cross-hack CW2/RR fun-factor co-owners)"
+    },
+    {
+      "move": "Spore",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Paras",
+          "all_forms": true
+        },
+        {
+          "species": "Parasect",
+          "all_forms": true
+        },
+        {
+          "species": "Shroomish",
+          "all_forms": true
+        },
+        {
+          "species": "Breloom",
+          "all_forms": true
+        },
+        {
+          "species": "Foongus",
+          "all_forms": true
+        },
+        {
+          "species": "Amoonguss",
+          "all_forms": true
+        },
+        {
+          "species": "Toedscool",
+          "all_forms": true
+        },
+        {
+          "species": "Toedscruel",
+          "all_forms": true
+        },
+        {
+          "species": "Morelull",
+          "all_forms": true
+        },
+        {
+          "species": "Shiinotic",
+          "all_forms": true
+        },
+        {
+          "species": "BruteBonnt",
+          "all_forms": true
+        }
+      ],
+      "note": "True mushroom Pokémon only"
+    },
+    {
+      "move": "Shell Smash",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Squirtle",
+          "all_forms": true
+        },
+        {
+          "species": "Wartortle",
+          "all_forms": true
+        },
+        {
+          "species": "Blastoise",
+          "all_forms": true
+        },
+        {
+          "species": "Shellder",
+          "all_forms": true
+        },
+        {
+          "species": "Cloyster",
+          "all_forms": true
+        },
+        {
+          "species": "Omanyte",
+          "all_forms": true
+        },
+        {
+          "species": "Omastar",
+          "all_forms": true
+        },
+        {
+          "species": "Shuckle",
+          "all_forms": true
+        },
+        {
+          "species": "Magcargo",
+          "all_forms": true
+        },
+        {
+          "species": "Torkoal",
+          "all_forms": true
+        },
+        {
+          "species": "Clamperl",
+          "all_forms": true
+        },
+        {
+          "species": "Huntail",
+          "all_forms": true
+        },
+        {
+          "species": "Gorebyss",
+          "all_forms": true
+        },
+        {
+          "species": "Torterra",
+          "all_forms": true
+        },
+        {
+          "species": "Samurott",
+          "all_forms": true
+        },
+        {
+          "species": "Dwebble",
+          "all_forms": true
+        },
+        {
+          "species": "Crustle",
+          "all_forms": true
+        },
+        {
+          "species": "Tirtouga",
+          "all_forms": true
+        },
+        {
+          "species": "Carracosta",
+          "all_forms": true
+        },
+        {
+          "species": "Sinistea",
+          "all_forms": true
+        },
+        {
+          "species": "Poltegeist",
+          "all_forms": true
+        },
+        {
+          "species": "Minior",
+          "all_forms": true
+        },
+        {
+          "species": "Turtonator",
+          "all_forms": true
+        },
+        {
+          "species": "Binacle",
+          "all_forms": true
+        },
+        {
+          "species": "Barbaracle",
+          "all_forms": true
+        }
+      ],
+      "note": "True shelled / armored-carapace lines only"
+    },
+    {
+      "move": "Quiver Dance",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Butterfree",
+          "all_forms": true
+        },
+        {
+          "species": "Venomoth",
+          "all_forms": true
+        },
+        {
+          "species": "Bellossom",
+          "all_forms": true
+        },
+        {
+          "species": "Beautifly",
+          "all_forms": true
+        },
+        {
+          "species": "Dustox",
+          "all_forms": true
+        },
+        {
+          "species": "Masquerain",
+          "all_forms": true
+        },
+        {
+          "species": "Roserade",
+          "all_forms": true
+        },
+        {
+          "species": "Wormadam",
+          "all_forms": true
+        },
+        {
+          "species": "Mothim",
+          "all_forms": true
+        },
+        {
+          "species": "Lilligant",
+          "all_forms": true
+        },
+        {
+          "species": "Volcarona",
+          "all_forms": true
+        },
+        {
+          "species": "Cutiefly",
+          "all_forms": true
+        },
+        {
+          "species": "Ribombee",
+          "all_forms": true
+        },
+        {
+          "species": "Vikavolt",
+          "all_forms": true
+        },
+        {
+          "species": "Frosmoth",
+          "all_forms": true
+        },
+        {
+          "species": "Vivillon",
+          "all_forms": true
+        },
+        {
+          "species": "Oricorio",
+          "all_forms": true
+        },
+        {
+          "species": "Pheromosa",
+          "all_forms": true
+        },
+        {
+          "species": "Finneon",
+          "all_forms": true
+        },
+        {
+          "species": "Lumineon",
+          "all_forms": true
+        },
+        {
+          "species": "Volbeat",
+          "all_forms": true
+        }
+      ],
+      "note": "Moth, butterfly & floral-dancer lines only"
+    },
+    {
+      "move": "Shift Gear",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Klink",
+          "all_forms": true
+        },
+        {
+          "species": "Klang",
+          "all_forms": true
+        },
+        {
+          "species": "Klinklang",
+          "all_forms": true
+        },
+        {
+          "species": "Genesect",
+          "all_forms": true
+        },
+        {
+          "species": "Revavroom",
+          "all_forms": true
+        },
+        {
+          "species": "Toxtricity",
+          "all_forms": true
+        },
+        {
+          "species": "Cyclizar",
+          "all_forms": true
+        },
+        {
+          "species": "Magearna",
+          "all_forms": true
+        }
+      ],
+      "note": "Mechanical gear, engine & punk-drive lines only"
+    },
+    {
+      "move": "Sticky Web",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Spinarak",
+          "all_forms": true
+        },
+        {
+          "species": "Ariados",
+          "all_forms": true
+        },
+        {
+          "species": "Shuckle",
+          "all_forms": true
+        },
+        {
+          "species": "Surskit",
+          "all_forms": true
+        },
+        {
+          "species": "Masquerain",
+          "all_forms": true
+        },
+        {
+          "species": "Kricketune",
+          "all_forms": true
+        },
+        {
+          "species": "Sewaddle",
+          "all_forms": true
+        },
+        {
+          "species": "Swadloon",
+          "all_forms": true
+        },
+        {
+          "species": "Galvantula",
+          "all_forms": true
+        },
+        {
+          "species": "Tarountula",
+          "all_forms": true
+        },
+        {
+          "species": "Spidops",
+          "all_forms": true
+        },
+        {
+          "species": "Slurpuff",
+          "all_forms": true
+        },
+        {
+          "species": "Grubbin",
+          "all_forms": true
+        },
+        {
+          "species": "Charjabug",
+          "all_forms": true
+        },
+        {
+          "species": "Vikavolt",
+          "all_forms": true
+        },
+        {
+          "species": "Cutiefly",
+          "all_forms": true
+        },
+        {
+          "species": "Ribombee",
+          "all_forms": true
+        },
+        {
+          "species": "Dewpider",
+          "all_forms": true
+        },
+        {
+          "species": "Araquanid",
+          "all_forms": true
+        },
+        {
+          "species": "Joltik",
+          "all_forms": true
+        },
+        {
+          "species": "Leavanny",
+          "all_forms": true
+        },
+        {
+          "species": "Orbeetle",
+          "all_forms": true
+        }
+      ],
+      "note": "Web / silk / sticky-string lines only"
+    }
+  ]
+}

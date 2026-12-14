@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "boundless-black2-enhanced",
-  "target_bb2_version": "1.0.10",
+  "target_bb2_version": "1.1.0",
   "vanilla_roms": {
     "black2_usa_eu": {
       "description": "Pok\u00e9mon Black 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
@@ -18,21 +18,21 @@
     {
       "id": "boundless_black2",
       "name": "Boundless Black 2",
-      "version": "1.0.10",
+      "version": "1.1.0",
       "author": "magickappy",
       "tracking": "file",
       "upstream_url": "https://github.com/magickappy/boundless-black-2",
       "pages_url": "https://magickappy.github.io/boundless-black-2/download/",
       "upstream_repo": "magickappy/boundless-black-2",
       "upstream_download_dir": "download",
-      "pinned_commit": "64abe217f7b0a9c54c540df334f169403f88f4fd",
-      "upstream_blob_sha": "d1835af24e5bacd98f3cce8596e5c0ee5e27ff15",
-      "path": "patches/upstream/boundless-black-2-v1.0.10.xdelta",
+      "pinned_commit": "348454c436257fcbf6416c04489d905f37672d3f",
+      "upstream_blob_sha": "716b91216c7b4d75230a4ccce43c3e5f34165d55",
+      "path": "patches/upstream/boundless-black-2-v1.1.0.xdelta",
       "format": "xdelta",
       "applies_to": "black2_usa_eu",
-      "sha256": "f1b768825872badcbaed5e2045d3724c2a9ba723a173f1b0a04a172f97f45610",
+      "sha256": "f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516",
       "expected_output_rom": "roms/boundless_black2.nds",
-      "expected_output_sha256": "0461a6c1d68633d9dbe8fc842134d6373cb6221999abfd9881f084dfb1c0d9fc"
+      "expected_output_sha256": "de9de7d5d0bb6acd1e6fd7275b88ee84957cb1e9b2f87acb7f5b4c5813864949"
     },
     {
       "id": "cascade_white",
@@ -73,44 +73,44 @@
     {
       "id": "bb2_patch_collection",
       "name": "Boundless Black 2 Extra Patch Collection",
-      "version": "1.0.10-r26",
+      "version": "1.1.0-r27",
       "author": "mymicrowaveisdry-web",
       "tracking": "submodule",
       "upstream_url": "https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection",
       "submodule_path": "patches/upstream/bb2-patch-collection",
-      "pinned_commit": "47a6d78e614f5cbb4b829f750b00c82bd2396138",
-      "path": "patches/upstream/bb2-patch-collection/patches/v1.0.10/BoundlessCollection-v1.0.10-r26-all-in-one.xdelta",
+      "pinned_commit": "bf476efcf2ad743e63d66e6817021ba0851cbec7",
+      "path": "patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r27-all-in-one.xdelta",
       "format": "xdelta",
-      "sha256": "5ca1fc363a86bb3d67435799655d92f619ab2e370a6648bd74a7c8e304878ea2"
+      "sha256": "af92cd3255323466582e61063ffc974f9bc04bbf261e5dc8cfa64ac00ef18e2d"
     },
     {
       "id": "bb2_ost_patch",
       "name": "Boundless Black 2 Complete OST Patch (Trainers & Legendaries)",
-      "version": "V24",
+      "version": "V25 (v1.1.0)",
       "author": "teezgo",
       "tracking": "submodule",
       "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
       "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
       "submodule_path": "patches/upstream/bb2-ost-patch",
-      "pinned_commit": "465daa8c88734de9546eb2a214c54629167089a9",
+      "pinned_commit": "dac3904cfcfce0fc4b984b4d3c8483106cd851a7",
       "path": "patches/upstream/bb2-ost-patch/index.html",
       "format": "html-embedded-json",
-      "sha256": "1e8999272c05b85a14eedd0a5d7b7fb9d894c2211deaa18ae7244b9247c97bae"
+      "sha256": "9b5b339f06565afa625c7c4c4ef05e5a6a165b4d1571956e7697a329563d8a64"
     },
     {
       "id": "bb2_definitive_edition",
-      "name": "Boundless Black 2 Definitive Edition (moves, learnsets & TM120-125 only)",
-      "version": "1.0.10.6",
+      "name": "Boundless Black 2 Definitive Edition (moves, learnsets & TM195-199 only)",
+      "version": "1.1.0.5",
       "author": "Background_Border_33 / rep0mancer",
       "tracking": "submodule",
       "upstream_url": "https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition",
       "pages_url": "https://rep0mancer.github.io/boundless-black-2-graf-keks-definitive-edition/",
       "submodule_path": "patches/upstream/bb2-definitive-edition",
-      "pinned_commit": "28f3db9309de80d38b3c396d324f8e515d40f7b4",
-      "path": "patches/upstream/bb2-definitive-edition/assets/definitive-v1.0.10.6.bps",
+      "pinned_commit": "854d79b73d128277d5fd547ccb71130e0a32779c",
+      "path": "patches/upstream/bb2-definitive-edition/assets/definitive-v1.1.0.5.bps",
       "format": "bps",
-      "sha256": "a2de1f46312863aa30a18eab46cc598fe0dd1cda9417e79144d956d09d8dad27",
-      "expected_output_sha256": "4b68898b53b0ec4671575506be25415777a0a39d82618477a99e545ade1747c4"
+      "sha256": "0347045f0062189df027b7f39ac77c100cc0f408d3a2de1fc1b69d69bab0209e",
+      "expected_output_sha256": "2c3eb84b9dac6bbf91be703f2055f5b234d55f6cdbef7b9535363255370c6a71"
     }
   ]
 }

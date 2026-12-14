@@ -483,26 +483,37 @@ def patch_tm_compat(raw: bytes, add_tms: list[str], tm_bit_by_move: dict[int, in
     return bytes(buf)
 
 
-def build_ext_tm_bit_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
-    """Return {move_id: tml_index (101..254)} for BB2's extended TM96-TM125 + HM07 (TML1 in a/0/2/5[1535])."""
+TML1_FILE_IDX = 1687          # BB2 v1.1.0 extended TM96-TM199 + HM07 compatibility table (a/0/2/5[1687])
+MEGA_TABLE_FILE_IDX = 1017    # BB2 v1.1.0 Mega / G-Max / Ultra evolution table (a/0/6/5[1017])
+SCN1_PRIMARY_FILE_IDX = 1016  # BB2 v1.1.0 SCN1 move animation table primary (a/0/6/5[1016])
+SCN1_SECONDARY_FILE_IDX = 1018
+
+
+def build_ext_tm_entries(rom: ndspy.rom.NintendoDSRom) -> list[tuple[int, int, int, int]]:
+    """Return ordered list of (item_id, move_id, tm_num, tml_index) for BB2 v1.1.0 + Definitive v1.1.0.5
+    extended TMs (TM96-TM199 + HM07, 105 entries in DEF_AL13_TMTBL or 100 in clean v1.1.0 AL[4])."""
     a9 = bytes(rom.arm9)
-    ext_sig = struct.pack('<HHBBHHBB', 1024, 581, 101, 96, 1025, 264, 102, 97)
+    ext_sig = struct.pack('<8H', 1024, 581, 96, 101, 1025, 264, 97, 102)
     ext_pos = a9.rfind(ext_sig)
-    assert ext_pos != -1, 'Could not locate BB2 extended TM table in ARM9'
-    m: dict[int, int] = {}
+    assert ext_pos != -1, 'Could not locate BB2 v1.1.0 extended TM table in ARM9'
+    entries: list[tuple[int, int, int, int]] = []
     off = ext_pos
-    while off + 6 <= len(a9):
-        iid, mid, tml_idx, _tm_num = struct.unpack_from('<HHBB', a9, off)
-        if iid == 0 or mid == 0:
+    while off + 8 <= len(a9):
+        iid, mid, tm_num, tml_idx = struct.unpack_from('<HHHH', a9, off)
+        if iid == 0 or mid == 0 or tml_idx < 101 or tml_idx > 254:
             break
-        if tml_idx >= 101:
-            m[mid] = tml_idx
-        off += 6
-    return m
+        entries.append((iid, mid, tm_num, tml_idx))
+        off += 8
+    return entries
+
+
+def build_ext_tm_bit_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
+    """Return {move_id: tml_index (101..254)} for BB2 v1.1.0 extended TM96-TM199 + HM07 (TML1 in a/0/2/5[1687])."""
+    return {mid: tml_idx for _iid, mid, _tm_num, tml_idx in build_ext_tm_entries(rom)}
 
 
 def read_tml1_compat(tml_raw: bytes, data_id: int, ext_tm_by_move: dict[int, int]) -> set[int]:
-    """Return set of extended TM move IDs compatible with `data_id` inside a/0/2/5[1535] (TML1)."""
+    """Return set of extended TM move IDs compatible with `data_id` inside a/0/2/5[1687] (TML1)."""
     if len(tml_raw) < 8 or tml_raw[:4] != b'TML1':
         return set()
     entries, stride = struct.unpack_from('<HH', tml_raw, 4)
@@ -835,13 +846,13 @@ def patch_encounter_file(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
 
 
 def build_tm_move_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
-    """Return {tm_item_id: move_id} for TM01..TM125 + HM01..HM07 (standard BW2 + BB2 extended TMs)."""
+    """Return {tm_item_id: move_id} for TM01..TM199 + HM01..HM07 (standard BW2 + BB2 v1.1.0/Def extended TMs)."""
     # Standard BW2 ARM9 TM table (101 u16s):
     #   indices 0..91  -> TM01..TM92 (item IDs 328..419)
     #   indices 92..97 -> HM01..HM06 (item IDs 420..425)
     #   indices 98..100 -> TM93..TM95 (item IDs 618..620: Wild Charge, Rock Smash, Snarl)
-    # BB2 v1.0.10 extended ARM9 TM table (6-byte records <HHBB terminated by item_id==0):
-    #   TM96..TM125 (item IDs 1024..1053) + HM07 (item ID 1178 = Rock Climb).
+    # BB2 v1.1.0 + Definitive v1.1.0.5 extended ARM9 TM table (8-byte records <HHHH):
+    #   TM96..TM199 (item IDs 1024..1127) + HM07 (item ID 1178 = Rock Climb).
     a9 = bytes(rom.arm9)
     pat = struct.pack('<5H', 468, 337, 473, 347, 46)
     pos = a9.find(pat)
@@ -853,17 +864,8 @@ def build_tm_move_map(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
             tm_to_move[420 + i] = struct.unpack_from('<H', a9, pos + (92 + i) * 2)[0]
         for i in range(3):
             tm_to_move[618 + i] = struct.unpack_from('<H', a9, pos + (98 + i) * 2)[0]
-    # Locate the live v1.0.10 extended TM table (last match of TM96=Misty Terrain + TM97=Focus Punch)
-    ext_sig = struct.pack('<HHBBHHBB', 1024, 581, 101, 96, 1025, 264, 102, 97)
-    ext_pos = a9.rfind(ext_sig)
-    if ext_pos != -1:
-        off = ext_pos
-        while off + 6 <= len(a9):
-            iid, mid, _b4, _b5 = struct.unpack_from('<HHBB', a9, off)
-            if iid == 0 or mid == 0:
-                break
-            tm_to_move[iid] = mid
-            off += 6
+    for iid, mid, _tm_num, _tml_idx in build_ext_tm_entries(rom):
+        tm_to_move[iid] = mid
     return tm_to_move
 
 
@@ -1311,14 +1313,14 @@ def rebuild_pokedex_area_narc(
 
 
 # =============================================================================
-# Law 12: Three-Tier Difficulty Nature / IV / EV Engine (a/0/9/2[1327] 'TR3D')
-#   + Legacy Boss Override Sync (a/0/9/2[1272..1326] via AL[4])
+# Law 12: Three-Tier Difficulty Nature / IV / EV Engine (a/0/9/2[1329] 'TR3D')
+#   + Legacy Boss Override Sync (a/0/9/2[1272..1328] via AL[4])
 # =============================================================================
 
-AL4_BOSS_TR_IDS = 0x02215D5C
-AL4_BOSS_TR_COUNTS = 0x02215DCA
-AL4_BOSS_TR_NUM = 55
-TR3D_FILE_IDX = 1327
+AL4_BOSS_TR_IDS = 0x02216D20
+AL4_BOSS_TR_COUNTS = 0x02216D92
+AL4_BOSS_TR_NUM = 57
+TR3D_FILE_IDX = 1329
 TR3D_MAGIC = b'TR3D'
 TR3D_TRAINER_COUNT = 1272
 TR3D_STRIDE = 288  # 3 difficulties (Easy=0, Normal=1, Challenge=2) * 6 slots * 16 B
@@ -1341,7 +1343,7 @@ TR3D_PINNACLE_TIDS: frozenset[int] = frozenset({
 # Iconic cameo & story boss TIDs whose JSON role may say regular/specialist_route/elite_route
 TR3D_ICONIC_TIDS: frozenset[int] = frozenset({
     5, 201, 202, 582, 822, 823, 832, 833, 844, 849, 854, 855, 856, 857, 858, 859,
-    867, 868, 869, 1083, 1235, 1260, 1262,
+    867, 868, 869, 870, 1083, 1235, 1260, 1262,
 })
 
 TR3D_ICONIC_ROLES: frozenset[str] = frozenset({
@@ -1929,20 +1931,20 @@ def sync_mega_forms(
         fm = int(o['form'])
         ovr_by_key[(sid, fm)] = o
 
-    buf845 = bytearray(n065.files[845])
-    records = parse_mega_table(bytes(buf845), lut)
+    buf_mega = bytearray(n065.files[MEGA_TABLE_FILE_IDX])
+    records = parse_mega_table(bytes(buf_mega), lut)
 
-    # 1. Apply ability overrides directly to a/0/6/5[845] (handles duplicate rows like Necrozma)
+    # 1. Apply ability overrides directly to a/0/6/5[1017] (handles duplicate rows like Necrozma)
     ab_overrides_applied = 0
     for rec in records:
         key = (rec['species_id'], rec['form'])
         ovr = ovr_by_key.get(key)
         if ovr and 'ability' in ovr:
             new_ab = lut.ability_id(ovr['ability'])
-            struct.pack_into('<H', buf845, rec['offset'] + 6, new_ab)
+            struct.pack_into('<H', buf_mega, rec['offset'] + 6, new_ab)
             rec['ability_id'] = new_ab
             ab_overrides_applied += 1
-    n065.files[845] = bytes(buf845)
+    n065.files[MEGA_TABLE_FILE_IDX] = bytes(buf_mega)
 
     # TML1 metadata for copying Form 0 extended TM bits
     has_tml = len(tml_buf) >= 8 and bytes(tml_buf[:4]) == b'TML1'
@@ -2117,7 +2119,7 @@ def sync_alternate_forms(
       their unique signature moves and ARM9's 25-move learnset ceiling.
     - Newly added TM01-TM95 and TML1 TM96-TM125 bits on Form 0 are OR'd onto each synced form.
     """
-    mega_recs = parse_mega_table(bytes(n065.files[845]), lut)
+    mega_recs = parse_mega_table(bytes(n065.files[MEGA_TABLE_FILE_IDX]), lut)
     mega_pidxs = {get_personal_entry_idx(n016, r['species_id'], r['form']) for r in mega_recs}
 
     has_tml = len(tml_buf) >= 8 and bytes(tml_buf[:4]) == b'TML1' and len(tml_vanilla) == len(tml_buf)

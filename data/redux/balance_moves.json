@@ -45,9 +45,9 @@
     },
     {
       "move": "Poison Tail",
-      "power": 75,
+      "power": 85,
       "pp": 20,
-      "note": "High-crit physical Poison STAB"
+      "note": "8-hack consensus: 75 -> 85 BP high-crit Poison tail"
     },
     {
       "move": "Astonish",
@@ -102,15 +102,15 @@
     },
     {
       "move": "Needle Arm",
-      "power": 80,
-      "note": "Cacturne/Maractus signature Grass punch",
+      "power": 90,
+      "note": "13-hack consensus: 80 -> 90 BP Grass contact flinch",
       "reason": "CW2-style signature Grass STAB (60->80 BP)"
     },
     {
       "move": "Sky Uppercut",
       "power": 95,
-      "accuracy": 95,
-      "note": "1.3x Iron Fist Fighting signature",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy",
       "reason": "CW2-style anti-Flying Fighting punch (85->95 BP, 95%)"
     },
     {
@@ -264,21 +264,21 @@
     },
     {
       "move": "Hammer Arm",
-      "accuracy": 95,
-      "note": "Reliable 1.3x Iron Fist Fighting smash",
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/RR/VW+/XYL): 95% -> 100% accuracy",
       "power": 105,
       "reason": "CW2-style reliable heavy Fighting punch (100->105 BP, 95%)"
     },
     {
       "move": "Stone Edge",
-      "accuracy": 85,
-      "note": "Less miss frustration on high-power Rock",
+      "accuracy": 90,
+      "note": "Anti-RNG mastery (RR/VW+): 85% -> 90% accuracy",
       "reason": "CW2-style reliable Rock nuke (80->85% Acc)"
     },
     {
       "move": "Iron Tail",
-      "accuracy": 85,
-      "note": "Viable high-power physical Steel option",
+      "accuracy": 90,
+      "note": "Anti-RNG mastery (VW+/XYL): 85% -> 90% accuracy",
       "power": 110,
       "reason": "CW2-style heavy Steel tail slam (100->110 BP, 85%)"
     },
@@ -291,8 +291,8 @@
     },
     {
       "move": "Gunk Shot",
-      "accuracy": 85,
-      "note": "Viable heavy physical Poison option",
+      "accuracy": 90,
+      "note": "Anti-RNG mastery (CW2/VW+): 85% -> 90% accuracy",
       "reason": "CW2-style reliable physical Poison nuke (80->85% Acc)"
     },
     {
@@ -332,8 +332,8 @@
     },
     {
       "move": "Rock Blast",
-      "accuracy": 95,
-      "note": "Reliable multi-hit Rock STAB"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Pin Missile",
@@ -388,13 +388,14 @@
     {
       "move": "Gear Grind",
       "power": 60,
-      "accuracy": 90,
-      "reason": "Pokémon Champions 2026 official buff (50->60 BP, 85->90% Acc)"
+      "accuracy": 100,
+      "reason": "Pokémon Champions 2026 official buff (50->60 BP, 85->90% Acc)",
+      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy"
     },
     {
       "move": "Snipe Shot",
       "power": 85,
-      "reason": "Pokémon Champions 2026 official buff (70->85 BP)"
+      "reason": "Inteleon crit-signature polish (80->85 BP)"
     },
     {
       "move": "Trop Kick",
@@ -409,12 +410,15 @@
     {
       "move": "Night Daze",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (85->90 BP)"
+      "reason": "Pokémon Champions 2026 official buff (85->90 BP)",
+      "accuracy": 100,
+      "note": "4-hack consensus (CW2/RR/VW+/XYL): 95% -> 100% accuracy"
     },
     {
       "move": "Psyshield Bash",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (70->90 BP)"
+      "reason": "Reliable Psychic signature defense-booster (70->90 BP, 90%->95% acc)",
+      "accuracy": 95
     },
     {
       "move": "Beak Blast",
@@ -433,8 +437,9 @@
     },
     {
       "move": "Crabhammer",
-      "accuracy": 95,
-      "reason": "Pokémon Champions 2026 official Acc buff (90->95%)"
+      "accuracy": 100,
+      "reason": "Pokémon Champions 2026 official Acc buff (90->95%)",
+      "note": "3-hack consensus (CW2/VW+/XYL): 95% -> 100% accuracy"
     },
     {
       "move": "Frost Breath",
@@ -444,7 +449,9 @@
     {
       "move": "Steel Wing",
       "accuracy": 100,
-      "reason": "Pokémon Champions 2026 official Acc buff (90->100%)"
+      "reason": "Pokémon Champions 2026 official Acc buff (90->100%)",
+      "power": 90,
+      "note": "6-hack consensus: 70 -> 90 BP Steel wing strike"
     },
     {
       "move": "Bolt Beak",
@@ -454,7 +461,8 @@
     {
       "move": "Fishious Rend",
       "power": 80,
-      "reason": "Pokémon Champions 2026 competitive nerf (85->80 BP)"
+      "reason": "Competitive balance: 85->80 BP, 5 PP discipline on double-power strike",
+      "pp": 5
     },
     {
       "move": "Absorb",
@@ -869,8 +877,9 @@
     {
       "move": "Aqua Tail",
       "power": 100,
-      "accuracy": 95,
-      "reason": "CW2-style heavy Water tail slam (90->100 BP, 95%)"
+      "accuracy": 100,
+      "reason": "CW2-style heavy Water tail slam (90->100 BP, 95%)",
+      "note": "3-hack consensus (RR/VW+/XYL): 95% -> 100% accuracy"
     },
     {
       "move": "Bounce",
@@ -946,7 +955,7 @@
     {
       "move": "Triple Dive",
       "power": 35,
-      "note": "Champions 2026 nerf (40->35 BP x3 = 105 BP)"
+      "note": "Crisp multi-hit Water signature (30->35 BP x3 = 105 BP, 95% acc)"
     },
     {
       "move": "Strength Sap",
@@ -1038,7 +1047,7 @@
     {
       "move": "Victory Dance",
       "pp": 5,
-      "note": "Tactical PP discipline (20->5 PP)"
+      "note": "Tactical PP discipline (10->5 PP)"
     },
     {
       "move": "Belly Drum",
@@ -1185,13 +1194,15 @@
     {
       "move": "Rock Climb",
       "power": 95,
-      "accuracy": 95,
-      "note": "6-hack consensus (CW2/XYL/VW+): 90/85% -> 95/95%"
+      "accuracy": 100,
+      "note": "6-hack consensus: Rock-type reliable physical Rock attack",
+      "type": "Rock"
     },
     {
       "move": "Spike Cannon",
       "power": 25,
-      "note": "5-hack consensus (CW2/IE/XYL): 20 -> 25 BP/hit"
+      "note": "4-hack consensus (CW2/XYL/EL/CL): Steel-type Skill Link multi-hit",
+      "type": "Steel"
     },
     {
       "move": "Comet Punch",
@@ -1228,14 +1239,14 @@
     {
       "move": "Mud Bomb",
       "power": 75,
-      "accuracy": 95,
-      "note": "4-hack consensus (CW2/RR/XYL/VW+): 65/85% -> 75/95%"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Mirror Shot",
       "power": 75,
-      "accuracy": 95,
-      "note": "4-hack consensus (CW2/RR/XYL/VW+): 65/85% -> 75/95%"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Rock Throw",
@@ -1245,13 +1256,13 @@
     },
     {
       "move": "Icicle Crash",
-      "accuracy": 95,
-      "note": "4-hack consensus (CW2/RR/XYL/VW+): 90% -> 95% acc"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Tail Slap",
-      "accuracy": 95,
-      "note": "4-hack consensus (CW2/RR/XYL/VW+): 85% -> 95% acc"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Take Down",
@@ -1260,8 +1271,8 @@
     },
     {
       "move": "Double Hit",
-      "accuracy": 95,
-      "note": "4-hack consensus (CW2/RR/XYL/VW+): 90% -> 95% acc"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Head Smash",
@@ -1338,28 +1349,28 @@
     },
     {
       "move": "Water Pledge",
-      "power": 90,
-      "note": "3-hack consensus (CW2/VW+): starter pledge 80 -> 90 BP"
+      "power": 100,
+      "note": "6-hack consensus: 90 -> 100 BP starter payoff"
     },
     {
       "move": "Fire Pledge",
-      "power": 90,
-      "note": "Starter pledge parity with Water Pledge: 80 -> 90 BP"
+      "power": 100,
+      "note": "6-hack consensus: 90 -> 100 BP starter payoff"
     },
     {
       "move": "Grass Pledge",
-      "power": 90,
-      "note": "Starter pledge parity with Water Pledge: 80 -> 90 BP"
+      "power": 100,
+      "note": "6-hack consensus: 90 -> 100 BP starter payoff"
     },
     {
       "move": "Rock Wrecker",
-      "accuracy": 95,
-      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 95% acc"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Psycho Boost",
-      "accuracy": 95,
-      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 95% acc"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Dual Wingbeat",
@@ -1394,18 +1405,19 @@
     },
     {
       "move": "Dragon Tail",
-      "accuracy": 95,
-      "note": "3-hack consensus (CW2/RR/VW+): reliable phazing 90% -> 95%"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Circle Throw",
-      "accuracy": 95,
-      "note": "Phazing parity with Dragon Tail (CW2/RR): 90% -> 95%"
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
     },
     {
       "move": "Egg Bomb",
-      "accuracy": 95,
-      "note": "3-hack consensus (CW2/VW+/XYL): 75% -> 95%"
+      "accuracy": 100,
+      "note": "8-hack consensus: Grass-type 100 BP / 100% accuracy",
+      "type": "Grass"
     },
     {
       "move": "Super Fang",
@@ -1533,6 +1545,104 @@
       "move": "Dig",
       "power": 90,
       "note": "VW+ / HM parity with Dive (95) & Fly (100): 80 -> 90 BP"
+    },
+    {
+      "move": "Syrup Bomb",
+      "power": 65,
+      "accuracy": 95,
+      "note": "Reliable Grass Speed-drop signature (60/85% -> 65/95%)"
+    },
+    {
+      "move": "Eerie Spell",
+      "power": 85,
+      "pp": 10,
+      "note": "Usable Psychic PP-drain signature (80/5 PP -> 85/10 PP)"
+    },
+    {
+      "move": "Mountain Gale",
+      "accuracy": 90,
+      "note": "Reliable heavy Ice signature parity with Icicle Crash (85% -> 90%)"
+    },
+    {
+      "move": "Matcha Gotcha",
+      "accuracy": 95,
+      "pp": 10,
+      "note": "Reliable Grass drain STAB with tactical PP discipline (90%/15 PP -> 95%/10 PP)"
+    },
+    {
+      "move": "SpringtideStorm",
+      "accuracy": 90,
+      "note": "Law 8u signature reliability floor (100 BP, 80% -> 90% acc)"
+    },
+    {
+      "move": "Bleakwind Storm",
+      "accuracy": 90,
+      "note": "Law 8u signature reliability floor (100 BP, 80% -> 90% acc)"
+    },
+    {
+      "move": "BurningJealousy",
+      "pp": 10,
+      "note": "Practical anti-setup Fire TM173 PP (5 -> 10 PP)"
+    },
+    {
+      "move": "Lash Out",
+      "pp": 10,
+      "note": "Practical Dark punishment TM148 PP (5 -> 10 PP)"
+    },
+    {
+      "move": "Scorching Sands",
+      "power": 75,
+      "note": "Reliable special Ground burn STAB TM163 (70 -> 75 BP)"
+    },
+    {
+      "move": "Breaking Swipe",
+      "power": 65,
+      "note": "Reliable physical Dragon Atk-drop TM178 (60 -> 65 BP)"
+    },
+    {
+      "move": "Bolt Strike",
+      "accuracy": 90,
+      "note": "Law 8u signature reliability floor (130 BP, 85% -> 90% acc)"
+    },
+    {
+      "move": "Blue Flare",
+      "accuracy": 90,
+      "note": "Law 8u signature reliability floor (130 BP, 85% -> 90% acc)"
+    },
+    {
+      "move": "Origin Pulse",
+      "accuracy": 90,
+      "note": "Law 8u signature reliability floor (110 BP, 85% -> 90% acc)"
+    },
+    {
+      "move": "PrecipiceBlades",
+      "accuracy": 90,
+      "note": "Law 8u signature reliability floor (120 BP, 85% -> 90% acc)"
+    },
+    {
+      "move": "Draco Meteor",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy"
+    },
+    {
+      "move": "Leaf Storm",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy"
+    },
+    {
+      "move": "Overheat",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy"
+    },
+    {
+      "move": "Aeroblast",
+      "accuracy": 100,
+      "note": "3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy"
+    },
+    {
+      "move": "Covet",
+      "type": "Fairy",
+      "note": "4-hack consensus (BB2R/CW2/RR/XYL): early 60 BP physical Fairy STAB"
     }
   ]
 }

@@ -80,6 +80,8 @@ from tools.redux_lib import (
     parse_mega_table,
     read_boss_override_table,
     parse_tr3d_table,
+    TML1_FILE_IDX,
+    MEGA_TABLE_FILE_IDX,
     TR3D_FILE_IDX,
     TR3D_CHALLENGE_BOSS_TIDS,
     read_move,
@@ -509,7 +511,8 @@ MART_LABELS = {
     18: 'Opelucid Dark/Ghost/Psychic Berry & Terrain Counter',
     20: 'Shopping Mall 9 Competitive Equipment Counter',
     22: 'Driftveil Market — Herbs, Incenses & Tactical Items',
-    24: 'Extended TML1 Counter (TM120–TM125)',
+    24: 'Shopping Mall Nine Classic Power TM Counter',
+    103: 'Shopping Mall Nine Expanded TM120–TM199 Counter',
     28: 'Nimbasa City PokéMart — Battle Gear & TMs',
     29: 'Opelucid Ice/Dragon Resist-Berry Counter',
     31: 'Humilau Premier Competitive Held-Item Counter',
@@ -1707,11 +1710,11 @@ def main() -> None:
     curr_cfg = json.load(open(REPO / 'data/redux/curriculum.json'))['milestones']
     hints_cfg = json.load(open(REPO / 'data/redux/dialogue_hints.json'))['hints']
 
-    # Build TM01-TM125 complete map
+    # Build TM01-TM199 complete map
     tm_move_map = build_tm_move_map(rom_rx)       # item_id -> move_id
     tm_bit_map = build_tm_bit_map(rom_rx)         # move_id -> bit (0..94 for TM01-TM95)
-    ext_tm_bit_map = build_ext_tm_bit_map(rom_rx) # move_id -> bit (0..29 for TM96-TM125)
-    tml1_raw = bytes(n025_rx.files[1535])
+    ext_tm_bit_map = build_ext_tm_bit_map(rom_rx) # move_id -> tml_index (101..254 for TM96-TM199 + HM07)
+    tml1_raw = bytes(n025_rx.files[TML1_FILE_IDX])
 
     # Reverse map bit -> TM label + move name
     tm_entries: list[dict] = []
@@ -1805,7 +1808,35 @@ def main() -> None:
     n071_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/7/1'))
     n065_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/6/5'))
 
-    # On-demand genuine in-game DS trainer battle portrait cache (ARM9 @ 0xb8eb8 class -> a/0/7/1 idx)
+    # Dynamically locate the ARM9 Trainer Class -> a/0/7/1 battle sprite index table
+    # (shifted from 0xb8eb8 in BB2 v1.0.9 to 0xb9f58 in BB2 v1.1.0) using canonical Unova bosses.
+    _TR_CLS_SPR_ANCHORS = (
+        (112, 94), (113, 95), (114, 96), (116, 98), (117, 99),
+        (118, 100), (119, 101), (186, 148), (189, 151), (193, 155), (197, 97),
+    )
+    _tr_cls_spr_table_off: int | None = None
+    _c0_a, _i0_a = _TR_CLS_SPR_ANCHORS[0]
+    _needle_a = struct.pack('<H', _i0_a)
+    _pos_a = 0
+    while True:
+        _hit_a = arm9_rx.find(_needle_a, _pos_a)
+        if _hit_a < 0:
+            break
+        _pos_a = _hit_a + 1
+        _cand_base = _hit_a - _c0_a * 2
+        if _cand_base < 0 or (_cand_base & 1):
+            continue
+        if all(
+            _cand_base + _ac * 2 + 2 <= len(arm9_rx)
+            and struct.unpack_from('<H', arm9_rx, _cand_base + _ac * 2)[0] == _ai
+            for _ac, _ai in _TR_CLS_SPR_ANCHORS
+        ):
+            _tr_cls_spr_table_off = _cand_base
+            break
+    if _tr_cls_spr_table_off is None:
+        raise RuntimeError("Failed to locate ARM9 Trainer Class -> a/0/7/1 sprite table!")
+
+    # On-demand genuine in-game DS trainer battle portrait cache (ARM9 class -> a/0/7/1 idx)
     tr_spr_b64: dict[str, str] = {}
 
     def get_trainer_sprite_idx(tid: int) -> int | None:
@@ -1815,7 +1846,7 @@ def main() -> None:
         if len(h_b) < 17:
             return None
         cls = h_b[1] + (256 if (h_b[16] & 0x02) else 0)
-        off = 0xb8eb8 + cls * 2
+        off = _tr_cls_spr_table_off + cls * 2
         if off + 2 > len(arm9_rx):
             return None
         idx = struct.unpack_from('<H', arm9_rx, off)[0]
@@ -1828,7 +1859,7 @@ def main() -> None:
         return idx
     mega_form_by_sp_item: dict[tuple[int, int], int] = {
         (r['species_id'], r['item_id']): r['form']
-        for r in parse_mega_table(bytes(n065_rx.files[845]), lut)
+        for r in parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
     }
     tr3d_by_tid: dict[int, list[list[dict]]] = (
         parse_tr3d_table(bytes(n092_rx.files[TR3D_FILE_IDX]))
@@ -3243,7 +3274,13 @@ def main() -> None:
         )
 
     def _clean_pin_txt(s: str) -> str:
-        return (s or '').replace('\u2486\u2487', 'Pokémon').replace('⒆⒇', 'Pokémon')
+        return (
+            (s or '')
+            .replace('\u2486\u2487', 'Pokémon')
+            .replace('⒆⒇', 'Pokémon')
+            .replace('\u246d', '♂')
+            .replace('\u246e', '♀')
+        )
 
     # Resolve 100% of map warp pins to exact guide targets (zone spreads, encounter cards, or story/boss sections)
     # using both the compiled ROM's a/0/1/2 + a/1/2/6 warp graph (2-hop through Gates) and split-route awareness!
@@ -4486,7 +4523,7 @@ def main() -> None:
     # Full Story Walkthrough & Upcoming Gift Pokémon Feature Page Renderers
     # ------------------------------------------------------------------
     n065_early = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/6/5')])
-    mega_recs_early = parse_mega_table(bytes(n065_early.files[845]), lut)
+    mega_recs_early = parse_mega_table(bytes(n065_early.files[MEGA_TABLE_FILE_IDX]), lut)
     mega_by_sid_early: dict[int, list[dict]] = defaultdict(list)
     for _mr in mega_recs_early:
         mega_by_sid_early[_mr['species_id']].append(_mr)
@@ -5157,19 +5194,21 @@ def main() -> None:
                     tabs_h.append(tb_e)
                     panes_h.append(pn_e)
                 if len(evo_targets) > 1:
-                    evo_hdr = custom_evo_hdr or f'🧬 Evolution Choices ({len(evo_targets)} Forms · Click Tab to Compare, Card for Pokédex)'
+                    _evo_title = custom_evo_hdr.split('(')[0].strip() if custom_evo_hdr else '🧬 Evolution Choices'
                     evo_card = (
                         f'<div class="gp-evo-box">'
-                        f'<div class="gp-subhdr">{evo_hdr}</div>'
+                        f'<div class="gp-subhdr"><span class="gp-subhdr-t">{html.escape(_evo_title)}</span>'
+                        f'<span class="gp-subhdr-meta">{len(evo_targets)} Forms</span></div>'
                         f'<div class="gp-evo-tabs">{"".join(tabs_h)}</div>'
                         f'{"".join(panes_h)}</div>'
                     )
                 else:
                     _single_is_mega = any(mr['species_id'] == evo_targets[0][0] and mr['form'] == evo_targets[0][1] for mr in m_cands)
-                    _single_hdr = '💎 Mega Evolution Preview (Click for Pokédex)' if _single_is_mega else '🧬 Final Evolution / Target Form Preview (Click for Pokédex)'
+                    _single_hdr = '💎 Mega Evolution' if _single_is_mega else '🧬 Final Evolution'
                     evo_card = (
                         f'<div class="gp-evo-box">'
-                        f'<div class="gp-subhdr">{_single_hdr}</div>'
+                        f'<div class="gp-subhdr"><span class="gp-subhdr-t">{_single_hdr}</span>'
+                        f'<span class="gp-subhdr-meta">Pokédex ↗</span></div>'
                         f'{panes_h[0]}</div>'
                     )
             mega_note = ''
@@ -5270,7 +5309,7 @@ def main() -> None:
                 tips_inline = ''
                 tips_footer = (
                     f'<div class="gp-tips gp-tips-wide">'
-                    f'<div class="gp-subhdr">🧠 Trainer’s Build &amp; Strategy Tips</div>'
+                    f'<div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Build &amp; Strategy Tips</span></div>'
                     f'<p class="gp-tips-sum">{_fmt_prose(g["summary"])}</p>'
                     f'<div class="gp-tip-grid">'
                     f'<div class="gp-tip-col"><span class="gp-tip-lbl">Recommended Nature</span><p>{_fmt_prose(g["nature"])}</p></div>'
@@ -5281,7 +5320,7 @@ def main() -> None:
             else:
                 tips_inline = (
                     f'<div class="gp-tips">'
-                    f'<div class="gp-subhdr">🧠 Trainer’s Build &amp; Strategy Tips</div>'
+                    f'<div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Build &amp; Strategy Tips</span></div>'
                     f'<p class="gp-tips-sum">{_fmt_prose(g["summary"])}</p>'
                     f'<ul class="gp-tip-ul">'
                     f'<li><b>Recommended Nature:</b> {_fmt_prose(g["nature"])}</li>'
@@ -5307,13 +5346,17 @@ def main() -> None:
                 f'{tips_inline}'
                 f'</div>'
                 f'<div class="gp-col-right">'
-                f'<div class="gp-subhdr">📖 Level-Up Moveset — {html.escape(ls_owner)} ({len(ls_rows)} Moves · ★ = New Move)</div>'
+                f'<div class="gp-subhdr" title="Level-Up Moveset — {html.escape(ls_owner)} ({len(ls_rows)} Moves · ★ = New Move)">'
+                f'<span class="gp-subhdr-t">📖 Moveset — {html.escape(ls_owner)}</span>'
+                f'<span class="gp-subhdr-meta">{len(ls_rows)} · ★ New</span></div>'
                 f'<div class="gp-ls-shell"><div class="gp-ls-frame">'
                 f'<div class="ls-head-bar"><table class="ls-tbl ls-head-tbl"><thead><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th></tr></thead></table></div>'
                 f'<div class="sc-shell sc-shell-flush gp-ls-sc"><div class="gp-ls-wrap sc-mask-y"><table class="ls-tbl">'
                 f'<tbody>{"".join(ls_rows)}</tbody></table></div></div></div></div>'
                 f'<div class="gp-tm-block">'
-                f'<div class="gp-subhdr">💿 Recommended Compatible TMs ({len(compat_tms)} Total in ROM)</div>'
+                f'<div class="gp-subhdr" title="Recommended Compatible TMs ({len(compat_tms)} Total in ROM)">'
+                f'<span class="gp-subhdr-t">💿 Compatible TMs</span>'
+                f'<span class="gp-subhdr-meta">{len(compat_tms)} in ROM</span></div>'
                 f'<div class="tm-bag">{"".join(tm_chips_html)}</div>'
                 f'</div>'
                 f'</div>'
@@ -9059,7 +9102,7 @@ def main() -> None:
     pidx_to_meta: dict[int, tuple[int, str, int]] = {}
 
     n065_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/6/5')])
-    mega_records = parse_mega_table(bytes(n065_rx.files[845]), lut)
+    mega_records = parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
     mega_by_key: dict[tuple[int, int], dict] = {}
     for mr in mega_records:
         key = (mr['species_id'], mr['form'])
@@ -10035,6 +10078,14 @@ def main() -> None:
         if _anc: _rec['a'] = _anc
         if _meta.get('pin'): _rec['pin'] = html.unescape(str(_meta['pin'])).replace('\u00a0', ' ')
         trainer_db[str(_tid_k)] = _rec
+    _missing_tr_spr = [
+        f"tr_{k} ({v.get('n')})" for k, v in trainer_db.items() if 's' not in v
+    ]
+    if _missing_tr_spr:
+        raise RuntimeError(
+            f"Trainer sprite resolution failed for {len(_missing_tr_spr)} trainers "
+            f"(ARM9 table @ 0x{_tr_cls_spr_table_off:x}): {_missing_tr_spr[:8]}"
+        )
 
     # Build Complete Beginner-to-Master Trainer's School & Mechanics Manual (Stats, Natures, IVs, EVs, Status, Field, Items, QoL)
     trainers_school_html = build_trainers_school_html(cat_logo_img, item_img_tag, status_icon_img)
@@ -13201,12 +13252,14 @@ html[data-theme="dark"] .pano-track {{ border-color: #27272a; }}
 }}
 html[data-theme="dark"] .gp-ls-frame {{ border-color: #27272a; background: #0a0a0c; }}
 .gp-ls-sc {{ flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }}
+.gp-ls-wrap {{ flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; border: 0; border-radius: 0; overscroll-behavior-y: contain; }}
 .gp-tm-block {{ margin-top: 12px; flex-shrink: 0; }}
 @media (max-width: 880px) {{
   .gp-grid {{ grid-template-columns: 1fr; align-items: start; }}
   .gp-ls-shell {{ position: static; flex: none; min-height: 0; }}
-  .gp-ls-frame {{ position: static; max-height: 320px; }}
-  .gp-ls-wrap {{ max-height: 290px !important; }}
+  .gp-ls-frame {{ position: static; height: auto; max-height: 320px; }}
+  .gp-ls-sc {{ flex: 0 1 auto; min-height: 0; }}
+  .gp-ls-wrap {{ flex: 0 1 auto; min-height: 0; max-height: 286px !important; }}
   .gp-tip-grid {{ grid-template-columns: 1fr !important; }}
   .gp-tip-col + .gp-tip-col {{ border-left: 0 !important; padding-left: 0 !important; border-top: 1px solid #bfdbfe; padding-top: 8px; }}
   html[data-theme="dark"] .gp-tip-col + .gp-tip-col {{ border-top-color: #27272a; }}
@@ -13219,7 +13272,10 @@ html[data-theme="dark"] .gp-ls-frame {{ border-color: #27272a; background: #0a0a
 .gp-srow {{ display: grid; grid-template-columns: 32px 62px 1fr; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 3px; }}
 .gp-strack {{ height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }}
 .gp-sfill {{ height: 8px; border-radius: 4px; }}
-.gp-subhdr {{ font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 7px; }}
+.gp-subhdr {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; min-width: 0; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 7px; }}
+.gp-subhdr-t {{ min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.gp-subhdr-meta {{ flex-shrink: 0; white-space: nowrap; font-size: 10px; font-weight: 800; color: #64748b; letter-spacing: .02em; }}
+html[data-theme="dark"] .gp-subhdr-meta {{ color: #a1a1aa; }}
 .gp-evo-box {{ background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }}
 .gp-evo-tabs {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }}
 .gp-evo-tab {{
@@ -13295,7 +13351,6 @@ html[data-theme="dark"] .gp-ls-frame {{ border-color: #27272a; background: #0a0a
 .gp-tip-col p {{ margin: 0; font-size: 11.8px; color: #1e3a8a; line-height: 1.48; }}
 .gp-tip-ul {{ margin: 0; padding-left: 16px; font-size: 12px; color: #1e3a8a; line-height: 1.5; }}
 .gp-tip-ul li {{ margin-bottom: 3px; }}
-.gp-ls-wrap {{ flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; border: 0; border-radius: 0; overscroll-behavior-y: contain; }}
 
 /* Chapter Rebalanced In-Game Trade Cards */
 .tr-section {{ margin: 16px 0 20px; }}
@@ -16022,7 +16077,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
             <a class="tb-ref-open-all" href="#vol-ref" onclick="closeRefMenu()">Open Page →</a>
           </div>
           <div class="tb-ref-grid">
-            <a class="tb-ref-item" href="#app-tms" onclick="closeRefMenu()">💿 TM01–TM125</a>
+            <a class="tb-ref-item" href="#app-tms" onclick="closeRefMenu()">💿 TM01–TM199</a>
             <a class="tb-ref-item" href="#app-grottos" onclick="closeRefMenu()">🌳 Hidden Grottos</a>
             <a class="tb-ref-item" href="#app-econ" onclick="closeRefMenu()">🛒 Economy &amp; Marts</a>
             <a class="tb-ref-item" href="#app-moves" onclick="closeRefMenu()">⚡ Moves &amp; Evos</a>
@@ -16138,7 +16193,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   <p class="cover-sub">
     Volume 1 Unova &amp; Johto Walkthrough + Volume 2 National Pokédex Companion — featuring the interactive
     Unova Region Map, full 3D route &amp; dungeon maps with every item and event marked, all 219 wild encounter
-    tables across all 4 seasons, 29 Milestone Boss spreads, complete TM01–TM125 locations, and full level-up
+    tables across all 4 seasons, 29 Milestone Boss spreads, complete TM01–TM199 locations, and full level-up
     learnsets &amp; evolution chains for every Pokémon.
   </p>
   <div class="cover-stats">
@@ -16146,7 +16201,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
     <div class="cstat"><b>16 Badges</b><span>2 Leagues &amp; Mt. Silver</span></div>
     <div class="cstat"><b>Gen 1–9</b><span>{len(dex_json_records):,} Pokémon Forms</span></div>
     <div class="cstat"><b>27 Starters</b><span>All 9 Gens Catchable</span></div>
-    <div class="cstat"><b>125 TMs</b><span>Reusable TM01–TM125</span></div>
+    <div class="cstat"><b>199 TMs</b><span>Reusable TM01–TM199</span></div>
     <div class="cstat"><b>Lv 13 → 95</b><span>Megas &amp; Challenge Mode</span></div>
   </div>
 </header>
@@ -16271,7 +16326,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
       </div>
     </div>
     <div class="toc-ref-shelf">
-      <a class="toc-ref-tile" href="#app-tms"><span class="toc-ref-ico">💿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix A</span><span class="toc-ref-t">TM01–TM125 Directory</span></div><span class="toc-cap">125 TMs</span></a>
+      <a class="toc-ref-tile" href="#app-tms"><span class="toc-ref-ico">💿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix A</span><span class="toc-ref-t">TM01–TM199 Directory</span></div><span class="toc-cap">199 TMs</span></a>
       <a class="toc-ref-tile" href="#app-grottos"><span class="toc-ref-ico">🌿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix B</span><span class="toc-ref-t">Hidden Grottos (All 20)</span></div><span class="toc-cap">HA Spawns</span></a>
       <a class="toc-ref-tile" href="#app-econ"><span class="toc-ref-ico">🛒</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix C</span><span class="toc-ref-t">PokéMarts &amp; Evolution Levels</span></div><span class="toc-cap">32 + 28</span></a>
       <a class="toc-ref-tile" href="#app-moves"><span class="toc-ref-ico">⚡</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix D</span><span class="toc-ref-t">Updated Moves Reference</span></div><span class="toc-cap">282 Moves</span></a>
@@ -16324,7 +16379,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
       <ul class="ctl-list">
         <li><b>Free Space Pocket:</b> Move your everyday essentials ({item_img_tag('Poké Ball')} Poké Balls, {item_img_tag('Repel')} Repels, {item_img_tag('Heart Scale')} Heart Scales, Mega Stones, held items) into <b>Free Space</b> so they live together in one clutter-free tab.</li>
         <li><b>Auto-Sort &amp; Smart Repels:</b> Press <b>SELECT</b> inside any Bag pocket to sort by Name, Type, or Quantity. When a Repel wears off, you’re prompted to spray another immediately!</li>
-        <li><b>125 Reusable TMs:</b> Every TM (<code>TM01–TM125</code>) has infinite uses—teach and re-teach freely as your team evolves.</li>
+        <li><b>199 Reusable TMs:</b> Every TM (<code>TM01–TM199</code>) has infinite uses—teach and re-teach freely as your team evolves.</li>
       </ul>
     </div>
 
@@ -16395,7 +16450,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
     Every Technical Machine, Hidden Grotto, PokéMart price, updated move &amp; evolution, static Legendary &amp; gift, in-game trade, Mega Stone, key item, secret, and battle venue in Boundless Black 2 Redux—compiled live from the ROM.
   </p>
   <nav class="ref-jump-bar" id="ref-jump-bar" aria-label="Jump to Appendix">
-    <a class="ref-jump-pill" href="#app-tms" data-ref-sec="app-tms">💿 TM01–TM125</a>
+    <a class="ref-jump-pill" href="#app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
     <a class="ref-jump-pill" href="#app-grottos" data-ref-sec="app-grottos">🌳 Hidden Grottos</a>
     <a class="ref-jump-pill" href="#app-econ" data-ref-sec="app-econ">🛒 Marts &amp; Evos</a>
     <a class="ref-jump-pill" href="#app-moves" data-ref-sec="app-moves">⚡ Moves ({len(move_rows)})</a>
@@ -16411,7 +16466,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
 
 <section class="appendix lazy-sec" id="app-tms"{_lazy_sec_style("app-tms")}>
   <div class="sec-eyebrow">Volume 1 · Appendix A</div>
-  <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete TM01–TM125 Directory</h2>
+  <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete TM01–TM199 Directory</h2>
   <template class="sec-tpl">
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     Every reusable Technical Machine available across Unova and Johto, with full battle stats, PokéMart prices, and where to find each one.
@@ -16576,7 +16631,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
     </div>
   </div>
   <p style="font-size:13px;color:#475569;margin:0 0 14px">
-    Includes Normal &amp; ✨ Shiny sprites and Pokédex entries for every playable Pokémon! Click any card to compare Normal vs. Shiny sprites and view its <b>complete level-up learnset</b>, <b>TM01–TM125 compatibility</b>, <b>evolution chain</b>, and <b>4-season catch locations</b>.
+    Includes Normal &amp; ✨ Shiny sprites and Pokédex entries for every playable Pokémon! Click any card to compare Normal vs. Shiny sprites and view its <b>complete level-up learnset</b>, <b>TM01–TM199 compatibility</b>, <b>evolution chain</b>, and <b>4-season catch locations</b>.
   </p>
   <div class="filter-bar dex-filter-bar">
     <div class="dex-fb-top">
@@ -17144,7 +17199,7 @@ observeLazyImgs(document);
 
 // Interactive Full 3D Route, City & Dungeon Atlas Renderer (All 142 Maps Visible Directly On Page!)
 const atlasTip = document.getElementById('atlas-tip');
-function cleanPin(s) {{ return String(s || '').replace(/\u2486\u2487/g, 'Pokémon'); }}
+function cleanPin(s) {{ return String(s || '').replace(/\u2486\u2487/g, 'Pokémon').replace(/\u2472\u2473/g, 'Pokémon').replace(/\u246d/g, '♂').replace(/\u246e/g, '♀'); }}
 function showAtlasTip(e, htmlStr) {{
   const am = document.getElementById('atlas-modal');
   const host = (am && am.classList.contains('is-open')) ? am : document.body;
@@ -19509,7 +19564,7 @@ function openTrackerModal(preserveScroll) {{
     ['📖 National Pokédex Caught', st.caughtSpecies, TRK_TOTALS.dexSpecies, dexSub, "closeGuideModal();setGuideView('dex')", ''],
     ['🗺 Overworld Map Pickups &amp; Hidden', st.done.mp, TRK_TOTALS.mp, 'Map items, Dowsing spots, HM pickups, Static &amp; Grottos', "closeGuideModal();scrollToMapTarget('ch-1')", ''],
     ['🎒 Key Treasures &amp; Mega Stones', st.done.ki, TRK_TOTALS.ki, 'Highlighted chapter checklist pickups &amp; Mega Stones', "closeGuideModal();scrollToMapTarget('ch-1')", ''],
-    ['💿 TMs Collected (TM01–TM125)', st.done.tm, TRK_TOTALS.tm, 'All 125 reusable Technical Machines across Unova &amp; Johto', "closeGuideModal();scrollToMapTarget('app-tms')", ''],
+    ['💿 TMs Collected (TM01–TM199)', st.done.tm, TRK_TOTALS.tm, 'All 199 reusable Technical Machines across Unova &amp; Johto', "closeGuideModal();scrollToMapTarget('app-tms')", ''],
     ['🌿 Hidden Grottos Discovered', st.done.gr, TRK_TOTALS.gr, 'All 20 Unova Hidden Grottos (Hidden Abilities)', "closeGuideModal();scrollToMapTarget('app-grottos')", ''],
     ['🎁 Spotlight Gift Pokémon', st.done.gift, TRK_TOTALS.gift, 'Major story &amp; postgame Gift Pokémon spotlights', "closeGuideModal();scrollToMapTarget('ch-1')", ''],
     ['🤝 In-Game Trades Completed', st.done.trade, TRK_TOTALS.trade, '11 Overworld Milestone + 24 Xtransceiver Trades', "closeGuideModal();scrollToMapTarget('app-trades')", ''],
@@ -20196,7 +20251,7 @@ document.addEventListener('keydown', (e) => {{ if (e.key === 'Escape') closeAllT
   ];
   const refAnchors = [
     {{ id: 'vol-ref', title: 'Reference Compendium', color: '#a855f7' }},
-    {{ id: 'app-tms', title: 'Appendix A · TM01–TM125', color: '#a855f7' }},
+    {{ id: 'app-tms', title: 'Appendix A · TM01–TM199', color: '#a855f7' }},
     {{ id: 'app-grottos', title: 'Appendix B · Hidden Grottos (20)', color: '#10b981' }},
     {{ id: 'app-econ', title: 'Appendix C · Economy & Marts', color: '#f59e0b' }},
     {{ id: 'app-moves', title: 'Appendix D · Move & Evo Changes', color: '#ec4899' }},
@@ -20684,7 +20739,12 @@ const PF_DATA = {pf_data_json};
 </html>
 '''
 
-    html_doc = html_doc.replace('\u2486\u2487', 'Pokémon').replace('\\u2486\\u2487', 'Pokémon')
+    html_doc = (
+        html_doc.replace('\u2486\u2487', 'Pokémon').replace('\\u2486\\u2487', 'Pokémon')
+        .replace('\u2472\u2473', 'Pokémon').replace('\\u2472\\u2473', 'Pokémon')
+        .replace('\u246d', '♂').replace('\\u246d', '♂')
+        .replace('\u246e', '♀').replace('\\u246e', '♀')
+    )
 
     # Holistic non-breaking token guard across the entire static HTML body (never touches <script> or tag attributes!)
     # Prevents mid-token wraps like "Lv\n50", "BST\n580", "Cap\nLv 24", "31\nIVs", "Ch.\n10", "Split\n4", "Zone\n#326".

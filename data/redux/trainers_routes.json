@@ -169,7 +169,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -235,10 +235,10 @@
         {
           "species": "Klinklang",
           "level": 70,
-          "ability": "Steelworker",
+          "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -1163,7 +1163,7 @@
         {
           "species": "Electrode",
           "level": 47,
-          "ability": "Transistor",
+          "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
             "Steel Beam",
@@ -1976,7 +1976,7 @@
           "level": 67,
           "ability": "Motor Drive",
           "moves": [
-            "Bolt Strike",
+            "Supercell Slam",
             "Flare Blitz",
             "Double-Edge",
             "Overheat"
@@ -2022,7 +2022,7 @@
           "level": 64,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Round"
@@ -2070,7 +2070,7 @@
           "moves": [
             "Close Combat",
             "Earthquake",
-            "Jet Punch",
+            "Drain Punch",
             "Thief"
           ]
         },
@@ -2316,7 +2316,7 @@
         {
           "species": "Electrode",
           "level": 67,
-          "ability": "Transistor",
+          "ability": "Aftermath",
           "moves": [
             "Thunderbolt",
             "Steel Beam",
@@ -2354,7 +2354,7 @@
           "ability": "Reckless",
           "moves": [
             "Hi Jump Kick",
-            "Pyro Ball",
+            "Blaze Kick",
             "Earthquake",
             "Revenge"
           ]
@@ -3064,7 +3064,7 @@
           "ability": "Technician",
           "moves": [
             "Superpower",
-            "Jet Punch",
+            "Liquidation",
             "Brutal Swing",
             "Ice Punch"
           ]
@@ -3258,7 +3258,7 @@
           "level": 67,
           "ability": "Motor Drive",
           "moves": [
-            "Bolt Strike",
+            "Supercell Slam",
             "Flare Blitz",
             "Double-Edge",
             "Overheat"
@@ -3707,7 +3707,7 @@
           "level": 67,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Round"
@@ -3938,7 +3938,7 @@
         {
           "species": "Tropius",
           "level": 56,
-          "ability": "Thick Fat",
+          "ability": "Wind Rider",
           "moves": [
             "Leaf Storm",
             "Draco Barrage",
@@ -3974,7 +3974,7 @@
         {
           "species": "Jolteon",
           "level": 56,
-          "ability": "Transistor",
+          "ability": "Competitive",
           "moves": [
             "Thunderbolt",
             "Aura Sphere",
@@ -5032,7 +5032,7 @@
           "ability": "Filter",
           "moves": [
             "Future Sight",
-            "Sparkly Swirl",
+            "Dazzling Gleam",
             "Energy Ball",
             "Thunderbolt"
           ]
@@ -5043,7 +5043,7 @@
           "ability": "Filter",
           "moves": [
             "Future Sight",
-            "Sparkly Swirl",
+            "Dazzling Gleam",
             "Energy Ball",
             "Thunderbolt"
           ]
@@ -5430,7 +5430,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -5615,7 +5615,7 @@
             "Wild Charge",
             "Flare Blitz",
             "Double-Edge",
-            "Bolt Strike"
+            "Supercell Slam"
           ]
         }
       ]
@@ -5796,8 +5796,7 @@
           "level": 4,
           "ability": "Tinted Lens",
           "moves": [
-            "Fairy Wind",
-            "Mega Drain"
+            "Absorb"
           ]
         },
         {
@@ -5892,7 +5891,7 @@
           "ability": "Immunity",
           "moves": [
             "Tackle",
-            "Lick",
+            "Metronome",
             "Amnesia",
             "Defense Curl"
           ]
@@ -5973,7 +5972,6 @@
           "moves": [
             "Quick Attack",
             "Pursuit",
-            "Screech",
             "Rage"
           ]
         }
@@ -6196,7 +6194,7 @@
         {
           "species": "Unfezant",
           "level": 62,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Brave Bird",
@@ -6336,7 +6334,7 @@
           "level": 66,
           "ability": "Infiltrator",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Air Slash"
@@ -6348,7 +6346,7 @@
           "ability": "Swift Swim",
           "moves": [
             "Wave Crash",
-            "Spirit Shackle",
+            "Poltergeist",
             "Double-Edge",
             "Outrage"
           ],
@@ -6452,7 +6450,7 @@
           "level": 70,
           "ability": "Motor Drive",
           "moves": [
-            "Bolt Strike",
+            "Supercell Slam",
             "Flare Blitz",
             "Double-Edge",
             "Overheat"
@@ -6673,7 +6671,7 @@
           "level": 75,
           "ability": "Sharpness",
           "moves": [
-            "Stone Axe",
+            "Stone Edge",
             "Razor Shell",
             "Sacred Sword",
             "X-Scissor"
@@ -6836,7 +6834,7 @@
           "level": 78,
           "ability": "Competitive",
           "moves": [
-            "Bouncy Bubble",
+            "Scald",
             "Moonblast",
             "Dragon Pulse",
             "Ice Beam"
@@ -7021,7 +7019,7 @@
           "level": 79,
           "ability": "Volt Absorb",
           "moves": [
-            "Electro Shot",
+            "Thunderbolt",
             "Signal Beam",
             "Extrasensory",
             "Scald"
@@ -7124,7 +7122,7 @@
         {
           "species": "Latias",
           "level": 70,
-          "ability": "Soul-Heart",
+          "ability": "Serene Grace",
           "moves": [
             "Draco Meteor",
             "Mist Ball",
@@ -7865,7 +7863,7 @@
           "level": 18,
           "ability": "Unaware",
           "moves": [
-            "Esper Wing",
+            "Air Slash",
             "Gust",
             "Assurance",
             "Odor Sleuth"
@@ -7874,7 +7872,7 @@
         {
           "species": "Pidove",
           "level": 18,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Quick Attack",
             "Wing Attack",
@@ -8240,7 +8238,7 @@
           "moves": [
             "Hi Jump Kick",
             "Earthquake",
-            "Jet Punch",
+            "Drain Punch",
             "Thief"
           ]
         },
@@ -9438,7 +9436,7 @@
         {
           "species": "Unfezant",
           "level": 38,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -10019,7 +10017,7 @@
         {
           "species": "Tranquill",
           "level": 22,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Aerial Ace",
@@ -11035,7 +11033,7 @@
         {
           "species": "Wailord",
           "level": 41,
-          "ability": "Thermal Exchange",
+          "ability": "Thick Fat",
           "moves": [
             "Water Spout",
             "Iron Head",
@@ -11421,7 +11419,7 @@
         {
           "species": "Heatmor",
           "level": 44,
-          "ability": "Well-Baked Body",
+          "ability": "Tough Claws",
           "moves": [
             "Overheat",
             "Superpower",
@@ -11725,7 +11723,7 @@
           "level": 53,
           "ability": "Filter",
           "moves": [
-            "Freezy Frost",
+            "Freeze-Dry",
             "Flash Cannon",
             "Signal Beam",
             "AncientPower"
@@ -12385,7 +12383,7 @@
         {
           "species": "Monferno",
           "level": 35,
-          "ability": "Download",
+          "ability": "Iron Fist",
           "moves": [
             "Close Combat",
             "Sky Uppercut",
@@ -12899,7 +12897,7 @@
           "level": 60,
           "ability": "Triage",
           "moves": [
-            "Sparkly Swirl",
+            "Energy Ball",
             "Petal Dance",
             "Draining Kiss",
             "Taunt"
@@ -13334,7 +13332,7 @@
         {
           "species": "Tropius",
           "level": 64,
-          "ability": "Thick Fat",
+          "ability": "Wind Rider",
           "moves": [
             "Leaf Storm",
             "Draco Barrage",
@@ -13441,7 +13439,7 @@
           "level": 64,
           "ability": "Sharpness",
           "moves": [
-            "Stone Axe",
+            "Stone Edge",
             "Razor Shell",
             "Sacred Sword",
             "X-Scissor"
@@ -13782,7 +13780,7 @@
           "level": 66,
           "ability": "Natural Cure",
           "moves": [
-            "Sparkly Swirl",
+            "Draining Kiss",
             "Petal Dance",
             "Round",
             "Taunt"
@@ -13967,7 +13965,7 @@
           "level": 67,
           "ability": "Marvel Scale",
           "moves": [
-            "Bouncy Bubble",
+            "Scald",
             "Moonblast",
             "Dragon Pulse",
             "Ice Beam"
@@ -14024,7 +14022,7 @@
           "level": 67,
           "ability": "Filter",
           "moves": [
-            "Snipe Shot",
+            "Water Pulse",
             "Dragon Pulse",
             "Sludge Wave",
             "Aura Sphere"
@@ -14482,7 +14480,7 @@
           "level": 70,
           "ability": "Punk Rock",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Dragon Pulse"
@@ -14832,7 +14830,7 @@
           "level": 51,
           "ability": "Punk Rock",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Dragon Pulse"
@@ -15327,7 +15325,7 @@
         {
           "species": "Heatmor",
           "level": 51,
-          "ability": "Well-Baked Body",
+          "ability": "Tough Claws",
           "moves": [
             "Flare Blitz",
             "Superpower",
@@ -15364,7 +15362,7 @@
           "level": 51,
           "ability": "Infiltrator",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Air Slash"
@@ -16179,7 +16177,7 @@
         {
           "species": "Unfezant",
           "level": 40,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -17166,7 +17164,7 @@
           "ability": "Swift Swim",
           "moves": [
             "Wave Crash",
-            "Spirit Shackle",
+            "Poltergeist",
             "Double-Edge",
             "Outrage"
           ]
@@ -17211,7 +17209,7 @@
           "level": 64,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Round"
@@ -17437,7 +17435,7 @@
         {
           "species": "Latias",
           "level": 80,
-          "ability": "Soul-Heart",
+          "ability": "Serene Grace",
           "moves": [
             "Draco Meteor",
             "Mist Ball",
@@ -17798,7 +17796,7 @@
         {
           "species": "Wailmer",
           "level": 40,
-          "ability": "Thermal Exchange",
+          "ability": "Thick Fat",
           "moves": [
             "Water Spout",
             "Dive",
@@ -18290,7 +18288,7 @@
           "ability": "Galvanize",
           "moves": [
             "Head Smash",
-            "Volt Tackle",
+            "Supercell Slam",
             "Double-Edge",
             "ThunderPunch"
           ],
@@ -18405,7 +18403,7 @@
           "ability": "Slush Rush",
           "moves": [
             "Wood Hammer",
-            "Mountain Gale",
+            "Blizzard",
             "Double-Edge",
             "Outrage"
           ]
@@ -19144,7 +19142,7 @@
         {
           "species": "Klang",
           "level": 38,
-          "ability": "Steelworker",
+          "ability": "Clear Body",
           "moves": [
             "Iron Head",
             "Wild Charge",
@@ -19529,7 +19527,7 @@
         {
           "species": "Galvantula",
           "level": 57,
-          "ability": "Transistor",
+          "ability": "Tinted Lens",
           "moves": [
             "Bug Buzz",
             "Thunderbolt",
@@ -20233,7 +20231,7 @@
         {
           "species": "Jolteon",
           "level": 60,
-          "ability": "Transistor",
+          "ability": "Competitive",
           "moves": [
             "Thunderbolt",
             "Aura Sphere",
@@ -20305,7 +20303,7 @@
           "ability": "Adaptability",
           "moves": [
             "Wave Crash",
-            "Spirit Shackle",
+            "Poltergeist",
             "Thrash",
             "Double-Edge"
           ]
@@ -20361,7 +20359,7 @@
           "level": 61,
           "ability": "Filter",
           "moves": [
-            "Snipe Shot",
+            "Water Pulse",
             "Dragon Pulse",
             "Sludge Wave",
             "Aura Sphere"
@@ -20418,7 +20416,7 @@
           "level": 61,
           "ability": "Marvel Scale",
           "moves": [
-            "Bouncy Bubble",
+            "Scald",
             "Moonblast",
             "Dragon Pulse",
             "Ice Beam"
@@ -21134,7 +21132,7 @@
           "level": 58,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Round"
@@ -21217,7 +21215,7 @@
           "level": 57,
           "ability": "Natural Cure",
           "moves": [
-            "Sparkly Swirl",
+            "Draining Kiss",
             "Petal Dance",
             "Round",
             "Taunt"
@@ -21264,7 +21262,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -21330,7 +21328,7 @@
         {
           "species": "Galvantula",
           "level": 58,
-          "ability": "Transistor",
+          "ability": "Tinted Lens",
           "moves": [
             "Bug Buzz",
             "Thunderbolt",
@@ -21426,7 +21424,7 @@
           "level": 58,
           "ability": "Motor Drive",
           "moves": [
-            "Bolt Strike",
+            "Supercell Slam",
             "Flare Blitz",
             "Double-Edge",
             "Overheat"
@@ -22834,7 +22832,7 @@
           "level": 60,
           "ability": "Strong Jaw",
           "moves": [
-            "Volt Tackle",
+            "Supercell Slam",
             "Crunch",
             "Psychic Fangs",
             "Superpower"
@@ -22895,7 +22893,7 @@
             "Wild Charge",
             "Flare Blitz",
             "Double-Edge",
-            "Bolt Strike"
+            "Supercell Slam"
           ]
         }
       ]
@@ -22974,7 +22972,7 @@
           "level": 60,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -23022,7 +23020,7 @@
           "ability": "Flame Body",
           "moves": [
             "Overheat",
-            "Steam Eruption",
+            "Flamethrower",
             "Dragon Pulse",
             "Energy Ball"
           ]
@@ -23149,7 +23147,7 @@
           "level": 59,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Leaf Storm",
             "Psychic",
             "Sludge Bomb",
             "Confusion"
@@ -23233,7 +23231,7 @@
           "moves": [
             "X-Scissor",
             "Poltergeist",
-            "Sappy Seed",
+            "Seed Bomb",
             "Crabhammer"
           ]
         },
@@ -23713,7 +23711,7 @@
           "level": 58,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -23751,7 +23749,7 @@
           "moves": [
             "Eruption",
             "Earthquake",
-            "Steam Eruption",
+            "Scorching Sands",
             "Flame Charge"
           ]
         },
@@ -23761,7 +23759,7 @@
           "ability": "Flame Body",
           "moves": [
             "Overheat",
-            "Steam Eruption",
+            "Flamethrower",
             "Dragon Pulse",
             "Energy Ball"
           ]
@@ -24033,7 +24031,7 @@
           "level": 22,
           "ability": "Simple",
           "moves": [
-            "Esper Wing",
+            "Air Slash",
             "Air Cutter",
             "Assurance",
             "Odor Sleuth"
@@ -24266,7 +24264,7 @@
           "ability": "Reckless",
           "moves": [
             "Superpower",
-            "Pyro Ball",
+            "Blaze Kick",
             "Earthquake",
             "Hi Jump Kick"
           ]
@@ -24313,7 +24311,7 @@
           "moves": [
             "Close Combat",
             "Earthquake",
-            "Jet Punch",
+            "Drain Punch",
             "Thief"
           ]
         },
@@ -24647,7 +24645,7 @@
         {
           "species": "Scizor",
           "level": 62,
-          "ability": "Light Metal",
+          "ability": "Tough Claws",
           "moves": [
             "X-Scissor",
             "Iron Head",
@@ -24891,7 +24889,7 @@
         {
           "species": "Pidove",
           "level": 19,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Quick Attack",
             "Wing Attack",
@@ -24994,7 +24992,7 @@
         {
           "species": "Unfezant",
           "level": 60,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -25130,7 +25128,7 @@
         {
           "species": "Unfezant",
           "level": 63,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -25266,7 +25264,7 @@
         {
           "species": "Unfezant",
           "level": 63,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -25394,7 +25392,7 @@
         {
           "species": "Unfezant",
           "level": 43,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -26015,7 +26013,7 @@
         {
           "species": "Galvantula",
           "level": 37,
-          "ability": "Transistor",
+          "ability": "Tinted Lens",
           "moves": [
             "Signal Beam",
             "Thunderbolt",
@@ -26111,7 +26109,7 @@
         {
           "species": "Cofagrigus",
           "level": 37,
-          "ability": "Purifying Salt",
+          "ability": "Mummy",
           "moves": [
             "Ominous Wind",
             "Flash Cannon",
@@ -26300,7 +26298,7 @@
           "level": 45,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Round"
@@ -26577,7 +26575,7 @@
           "ability": "Filter",
           "moves": [
             "Future Sight",
-            "Sparkly Swirl",
+            "Dazzling Gleam",
             "Energy Ball",
             "Thunderbolt"
           ]
@@ -26704,7 +26702,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -26818,7 +26816,7 @@
           "level": 7,
           "ability": "Analytic",
           "moves": [
-            "Shock Wave",
+            "ThunderShock",
             "Tackle",
             "Thunder Wave",
             "Supersonic"
@@ -27463,7 +27461,7 @@
           "level": 74,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Leaf Storm",
             "Sludge Bomb",
             "Earth Power",
             "Double-Edge"
@@ -27519,7 +27517,7 @@
         {
           "species": "Scizor",
           "level": 73,
-          "ability": "Light Metal",
+          "ability": "Tough Claws",
           "moves": [
             "X-Scissor",
             "Iron Head",
@@ -27580,7 +27578,7 @@
           "ability": "Slush Rush",
           "moves": [
             "Wood Hammer",
-            "Mountain Gale",
+            "Blizzard",
             "Double-Edge",
             "Outrage"
           ]
@@ -27621,7 +27619,7 @@
         {
           "species": "Kyurem",
           "level": 76,
-          "ability": "Thermal Exchange",
+          "ability": "Pressure",
           "moves": [
             "Outrage",
             "Ice Beam",
@@ -27936,7 +27934,7 @@
         {
           "species": "Unfezant",
           "level": 53,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -28006,7 +28004,7 @@
         {
           "species": "Unfezant",
           "level": 53,
-          "ability": "Gale Wings",
+          "ability": "Super Luck",
           "moves": [
             "Slash",
             "Dual Wingbeat",
@@ -28041,7 +28039,7 @@
         {
           "species": "Galvantula",
           "level": 51,
-          "ability": "Transistor",
+          "ability": "Tinted Lens",
           "moves": [
             "Bug Buzz",
             "Thunderbolt",
@@ -28394,7 +28392,7 @@
         {
           "species": "Tropius",
           "level": 52,
-          "ability": "Thick Fat",
+          "ability": "Wind Rider",
           "moves": [
             "Leaf Storm",
             "Draco Barrage",
@@ -28655,7 +28653,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -28859,7 +28857,7 @@
         {
           "species": "Pikachu",
           "level": 16,
-          "ability": "Surge Surfer",
+          "ability": "Lightningrod",
           "moves": [
             "ThunderShock",
             "Quick Attack",
@@ -29091,7 +29089,7 @@
         {
           "species": "Jolteon",
           "level": 39,
-          "ability": "Transistor",
+          "ability": "Competitive",
           "moves": [
             "Thunderbolt",
             "Hyper Voice",
@@ -29348,7 +29346,7 @@
           "level": 61,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -29695,7 +29693,7 @@
           "moves": [
             "Superpower",
             "Ice Hammer",
-            "Gigaton Hammer",
+            "Close Combat",
             "ThunderPunch"
           ]
         }
@@ -29962,7 +29960,7 @@
           "level": 68,
           "ability": "Triage",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Giga Drain"
@@ -29984,7 +29982,7 @@
           "level": 68,
           "ability": "Competitive",
           "moves": [
-            "Bouncy Bubble",
+            "Scald",
             "Moonblast",
             "Dragon Pulse",
             "Ice Beam"
@@ -30031,7 +30029,7 @@
           "level": 71,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Energy Ball",
             "Moonblast",
             "Earth Power",
             "Round"
@@ -30179,10 +30177,10 @@
         {
           "species": "Klinklang",
           "level": 70,
-          "ability": "Steelworker",
+          "ability": "Clear Body",
           "moves": [
             "Steel Roller",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -30345,7 +30343,7 @@
           "level": 62,
           "ability": "Levitate",
           "moves": [
-            "Freezy Frost",
+            "Freeze-Dry",
             "Flash Cannon",
             "Signal Beam",
             "AncientPower"
@@ -30369,7 +30367,7 @@
           "moves": [
             "Superpower",
             "Ice Hammer",
-            "Gigaton Hammer",
+            "Close Combat",
             "Ice Punch"
           ]
         },
@@ -31422,7 +31420,7 @@
         {
           "species": "Galvantula",
           "level": 75,
-          "ability": "Transistor",
+          "ability": "Tinted Lens",
           "moves": [
             "Bug Buzz",
             "Thunderbolt",
@@ -31567,7 +31565,7 @@
           "level": 73,
           "ability": "Natural Cure",
           "moves": [
-            "Sparkly Swirl",
+            "Draining Kiss",
             "Petal Dance",
             "Round",
             "Taunt"
@@ -31636,7 +31634,7 @@
           "ability": "Magnet Pull",
           "moves": [
             "Head Smash",
-            "Volt Tackle",
+            "Supercell Slam",
             "Superpower",
             "Double-Edge"
           ],
@@ -31742,7 +31740,7 @@
           "level": 42,
           "ability": "Sniper",
           "moves": [
-            "Mighty Cleave",
+            "Stone Edge",
             "Liquidation",
             "Superpower",
             "Close Combat"
@@ -32033,7 +32031,7 @@
           "level": 82,
           "ability": "Motor Drive",
           "moves": [
-            "Bolt Strike",
+            "Supercell Slam",
             "Flare Blitz",
             "Double-Edge",
             "Overheat"
@@ -32490,7 +32488,7 @@
           "level": 40,
           "ability": "Tough Claws",
           "moves": [
-            "Mighty Cleave",
+            "Stone Edge",
             "Liquidation",
             "Superpower",
             "Close Combat"
@@ -32583,7 +32581,7 @@
           "level": 71,
           "ability": "Infiltrator",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Air Slash"
@@ -32830,7 +32828,7 @@
           "moves": [
             "Thunderbolt",
             "Poison Jab",
-            "Bouncy Bubble",
+            "Scald",
             "Sucker Punch"
           ]
         }
@@ -32888,7 +32886,7 @@
           "ability": "Swift Swim",
           "moves": [
             "Wave Crash",
-            "Spirit Shackle",
+            "Poltergeist",
             "Double-Edge",
             "Outrage"
           ]
@@ -32898,7 +32896,7 @@
           "level": 77,
           "ability": "Tough Claws",
           "moves": [
-            "Mighty Cleave",
+            "Stone Edge",
             "Liquidation",
             "Superpower",
             "Close Combat"
@@ -33204,7 +33202,7 @@
           "ability": "Reckless",
           "moves": [
             "Hi Jump Kick",
-            "Pyro Ball",
+            "Blaze Kick",
             "Earthquake",
             "Mega Kick"
           ]
@@ -33413,7 +33411,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -33682,7 +33680,7 @@
           "level": 73,
           "ability": "Mold Breaker",
           "moves": [
-            "Spirit Shackle",
+            "Poltergeist",
             "Power Whip",
             "Iron Head",
             "Shadow Claw"
@@ -33751,7 +33749,7 @@
           "ability": "Flame Body",
           "moves": [
             "Overheat",
-            "Steam Eruption",
+            "Flamethrower",
             "Dragon Pulse",
             "Energy Ball"
           ],
@@ -34670,7 +34668,7 @@
           "moves": [
             "Eruption",
             "Earthquake",
-            "Steam Eruption",
+            "Scorching Sands",
             "Flame Charge"
           ],
           "item": "Leftovers"
@@ -34891,7 +34889,7 @@
           "level": 66,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Leaf Storm",
             "Sludge Bomb",
             "Earth Power",
             "Double-Edge"
@@ -35212,7 +35210,7 @@
         {
           "species": "Pyroar",
           "level": 68,
-          "ability": "Rivalry",
+          "ability": "Punk Rock",
           "moves": [
             "Overheat",
             "Hyper Voice",
@@ -35563,7 +35561,7 @@
           "level": 71,
           "ability": "Thick Fat",
           "moves": [
-            "Chloroblast",
+            "Leaf Storm",
             "Sludge Bomb",
             "Earth Power",
             "Double-Edge"
@@ -35902,7 +35900,7 @@
           "level": 70,
           "ability": "Infiltrator",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Air Slash"
@@ -35938,7 +35936,7 @@
           "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -36077,7 +36075,7 @@
           "ability": "Flame Body",
           "moves": [
             "Overheat",
-            "Steam Eruption",
+            "Flamethrower",
             "Dragon Pulse",
             "Energy Ball"
           ],
@@ -36238,7 +36236,7 @@
         {
           "species": "Raichu",
           "level": 41,
-          "ability": "Surge Surfer",
+          "ability": "Lightningrod",
           "moves": [
             "Wild Charge",
             "ExtremeSpeed",
@@ -36814,7 +36812,7 @@
           "level": 80,
           "ability": "Filter",
           "moves": [
-            "Freezy Frost",
+            "Freeze-Dry",
             "Flash Cannon",
             "Signal Beam",
             "AncientPower"
@@ -36827,7 +36825,7 @@
           "moves": [
             "Superpower",
             "Ice Hammer",
-            "Gigaton Hammer",
+            "Close Combat",
             "ThunderPunch"
           ]
         },
@@ -37223,7 +37221,7 @@
           "level": 80,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -37330,7 +37328,7 @@
           "ability": "Reckless",
           "moves": [
             "Hi Jump Kick",
-            "Pyro Ball",
+            "Blaze Kick",
             "Earthquake",
             "Mega Kick"
           ]
@@ -37490,10 +37488,10 @@
         {
           "species": "Klinklang",
           "level": 80,
-          "ability": "Steelworker",
+          "ability": "Clear Body",
           "moves": [
             "Gear Grind",
-            "Volt Tackle",
+            "Wild Charge",
             "Facade",
             "Secret Power"
           ]
@@ -37538,7 +37536,7 @@
           "level": 80,
           "ability": "Infiltrator",
           "moves": [
-            "Aeroblast",
+            "Hurricane",
             "Draco Meteor",
             "Boomburst",
             "Air Slash"
@@ -37797,7 +37795,7 @@
           "level": 82,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -38118,7 +38116,7 @@
         {
           "species": "Pidgeot",
           "level": 84,
-          "ability": "Gale Wings",
+          "ability": "No Guard",
           "moves": [
             "Uproar",
             "Air Slash",
@@ -38169,7 +38167,7 @@
           "level": 84,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Leaf Storm",
             "Sludge Bomb",
             "Earth Power",
             "Double-Edge"
@@ -38226,7 +38224,7 @@
           "level": 84,
           "ability": "Chlorophyll",
           "moves": [
-            "Chloroblast",
+            "Leaf Storm",
             "Psychic",
             "Sludge Bomb",
             "Confusion"
@@ -38297,7 +38295,7 @@
           "level": 82,
           "ability": "Motor Drive",
           "moves": [
-            "Bolt Strike",
+            "Supercell Slam",
             "Flare Blitz",
             "Thrash",
             "Double-Edge"
@@ -38425,7 +38423,7 @@
           "level": 46,
           "ability": "Filter",
           "moves": [
-            "Snipe Shot",
+            "Water Pulse",
             "Dragon Pulse",
             "Sludge Wave",
             "Aura Sphere"
@@ -38483,7 +38481,7 @@
         {
           "species": "Raichu",
           "level": 82,
-          "ability": "Surge Surfer",
+          "ability": "Lightningrod",
           "moves": [
             "Wild Charge",
             "ExtremeSpeed",
@@ -38869,7 +38867,7 @@
           "level": 73,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -39255,7 +39253,7 @@
           "level": 84,
           "ability": "Tough Claws",
           "moves": [
-            "Mighty Cleave",
+            "Stone Edge",
             "Liquidation",
             "Superpower",
             "Close Combat"
@@ -39315,7 +39313,7 @@
           "level": 82,
           "ability": "Filter",
           "moves": [
-            "Snipe Shot",
+            "Water Pulse",
             "Dragon Pulse",
             "Sludge Wave",
             "Aura Sphere"
@@ -39856,7 +39854,7 @@
           "ability": "Flame Body",
           "moves": [
             "Overheat",
-            "Steam Eruption",
+            "Flamethrower",
             "Dragon Pulse",
             "Energy Ball"
           ]
@@ -40168,7 +40166,7 @@
         {
           "species": "Scizor",
           "level": 84,
-          "ability": "Light Metal",
+          "ability": "Tough Claws",
           "moves": [
             "X-Scissor",
             "Iron Head",
@@ -40323,7 +40321,7 @@
           "level": 84,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"
@@ -40628,7 +40626,7 @@
           "ability": "Reckless",
           "moves": [
             "Hi Jump Kick",
-            "Pyro Ball",
+            "Blaze Kick",
             "Earthquake",
             "Mega Kick"
           ]
@@ -40847,7 +40845,7 @@
           "level": 71,
           "ability": "Iron Fist",
           "moves": [
-            "Plasma Fists",
+            "Supercell Slam",
             "Hammer Arm",
             "Fire Punch",
             "Ice Punch"

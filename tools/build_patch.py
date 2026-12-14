@@ -26,18 +26,18 @@ import ndspy.rom
 import ndspy.narc
 
 OST_HTML_PATH = 'patches/upstream/bb2-ost-patch/index.html'
-COL_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.0.10/BoundlessCollection-v1.0.10-r26-all-in-one.xdelta'
-COL_BASE_ROM_PATH = 'build/bb2_v10_collection.nds'
-NUZ_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.0.10/BoundlessCollection-v1.0.10-r26-only-nuzlocke.xdelta'
-NUZ_BASE_ROM_PATH = 'build/bb2_v10_nuzlocke.nds'
-DEF_BPS_PATH = 'patches/upstream/bb2-definitive-edition/assets/definitive-v1.0.10.6.bps'
-DEF_BASE_ROM_PATH = 'build/bb2_v10_definitive.nds'
-DEF_EXPECTED_ROM_SHA256 = '4b68898b53b0ec4671575506be25415777a0a39d82618477a99e545ade1747c4'
+COL_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r27-all-in-one.xdelta'
+COL_BASE_ROM_PATH = 'build/bb2_v110_collection.nds'
+NUZ_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r27-only-nuzlocke.xdelta'
+NUZ_BASE_ROM_PATH = 'build/bb2_v110_nuzlocke.nds'
+DEF_BPS_PATH = 'patches/upstream/bb2-definitive-edition/assets/definitive-v1.1.0.5.bps'
+DEF_BASE_ROM_PATH = 'build/bb2_v110_definitive.nds'
+DEF_EXPECTED_ROM_SHA256 = '2c3eb84b9dac6bbf91be703f2055f5b234d55f6cdbef7b9535363255370c6a71'
 
 COL_AL6_ADDR = 0x02232080
-COL_AL6_SIZE = 0x000041A0
+COL_AL6_SIZE = 0x00004180
 COL_ARENALO_ORIG = 0x02236480
-COL_WILD_BATTLE_HOOK = 0x02234194  # Collection's OV 36 @ 0x021A18CA wild-battle/Nuzlocke hook -> 0x02168645
+COL_WILD_BATTLE_HOOK = 0x02234184  # Collection r27's OV 36 @ 0x021A18CA wild-battle/Nuzlocke hook -> 0x02168645
 CLEAN_WILD_BATTLE_FN = 0x02168644  # Clean BB2 OV 36 @ 0x021A18CA wild-battle target (no Nuzlocke)
 
 # Nuzlocke isolation constants (stripped in Layer 1 Base; kept in Layer 2b Optional Nuzlocke)
@@ -45,27 +45,28 @@ NUZ_ARM9_STATIC_REVERTS = (
     (0x0201DD9C, 4),  # nuzlocke-recalc-hp
     (0x02020EC8, 8),  # nuzlocke-recover
 )
-NUZ_AL4_REVERT_ADDR = 0x022154BC  # 1 B: 0x0F -> 0x06
-NUZ_STRIP_OVS = (12, 162, 165, 166, 167, 286, 294, 295, 297)
-NUZ_AL6_DEAD_CODE_LO   = 0x02233A40
-NUZ_AL6_DEAD_CODE_HI   = 0x02234430
-NUZ_AL6_DEAD_RODATA_LO = 0x02235054
-NUZ_AL6_DEAD_RODATA_HI = 0x02236024
+NUZ_AL4_REVERT_ADDR = 0x02216370  # 1 B: 0x0F -> 0x06
+NUZ_STRIP_OVS = (12, 162, 165, 166, 167, 207, 286, 294, 295, 297)
+NUZ_AL6_DEAD_CODE_LO   = 0x02233A30
+NUZ_AL6_DEAD_CODE_HI   = 0x02234420
+NUZ_AL6_DEAD_RODATA_LO = 0x02235044
+NUZ_AL6_DEAD_RODATA_HI = 0x02236014
 
 PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] + BSS (0x02232080..0x02236480)
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x00197E00   # Layer 1 Base (-48 KB from vanilla; 34.25 KB below 0x023E0000)
-NDS_HEAP1_NUZ_SIZE  = 0x00196E00   # Layer 1 Base + Layer 2b Nuzlocke (-52 KB from vanilla; 34.5 KB below 0x023E0000)
+NDS_HEAP1_BASE_SIZE = 0x00196E00   # Layer 1 Base (-52 KB from vanilla; 33.5 KB safely below 0x023E0000)
+NDS_HEAP1_NUZ_SIZE  = 0x00196E00   # Layer 1 Base + Layer 2b Nuzlocke (-52 KB from vanilla; 33.5 KB below 0x023E0000)
 NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
-# Relocated Overworld Encounters layout (coexisting with Collection AL[6] & OST extended AL[4] ending 0x02220B48):
-# - OW AL6 (0x0DB4 B) fits inside the unused 0x02220B50..0x02221C80 gap below BB2's 0x02221C80 buffer (Autoload[8])
-# - OW AL7 (0x0640 B) sits inside Autoload[7] right after payload.bin at 0x02239500..0x02239B40
-# - OW BSS (0x0D40 B) sits right after OW AL7 at 0x02239B40..0x0223A880 via Autoload[7].bss!
+# Relocated Overworld Encounters layout (all inside Autoload[7] above payload.bin, zero conflict with BB2 v1.1.0 + OST AL[4]!):
+# - payload.bin: 0x02236480..0x0223D800 (29,568 B max)
+# - OW AL6 (0x0DB4 B): 0x0223D800..0x0223E5B4
+# - OW AL7 (0x0640 B): 0x0223E600..0x0223EC40
+# - OW BSS (0x0D40 B): 0x0223EC40..0x0223F980 via Autoload[7].bss!
 OW_OLD_AL6_BASE = 0x0221F414
 OW_AL6_SIZE     = 0x00000DB4
 OW_OLD_AL7_BASE = 0x02221040
@@ -73,47 +74,46 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x02220B50  # right after OST AL[4] (0x02220B48); ends 0x02221904 <= 0x02221C80
-OW_NEW_AL7_BASE = 0x0223E500  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223E500 = 32,896 B)
-OW_NEW_BSS_BASE = 0x0223EB40  # right after OW AL7 (0x0223E500 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL6_BASE = 0x0223D800  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223D800 = 29,568 B)
+OW_NEW_AL7_BASE = 0x0223E600  # right after OW AL6 (0x0223D800 + 0x0DB4, aligned to 0x20)
+OW_NEW_BSS_BASE = 0x0223EC40  # right after OW AL7 (0x0223E600 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
-# Relocated Definitive Edition Moves-Only layout (0x0EA0 B, 5 self-contained blobs):
-# - Layer 1 Base (no Nuzlocke): placed directly inside Nuzlocke's freed AL[6] rodata hole @ 0x02235080..0x02235F20!
-# - Layer 2b (+Nuzlocke):       placed in Autoload[9] @ 0x0223F900..0x022407A0
-DEF_MOVES_BASE_IN_AL6 = 0x02235080
-DEF_MOVES_BASE_AL9    = 0x0223F900
-DEF_MOVES_TOTAL_SIZE  = 0x00000EA0
-DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9  # canonical offset reference for blob relative offsets
+# Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (0x11F0 B, 6 self-contained blobs in Autoload[8]):
+DEF_MOVES_BASE_IN_AL6 = 0x0223FA00
+DEF_MOVES_BASE_AL9    = 0x0223FA00
+DEF_MOVES_TOTAL_SIZE  = 0x000011F0
+DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
 DEF_MOVE_BLOBS = (
-    ('DEF_AL4_TAIL',    4, 0x237BC, 0x0222083C, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),
-    ('DEF_AL9_ALL',     9, 0x00000, 0x022208C0, 0x0324, 0x0080, 0x0210, 0x0324,  0, 0),
-    ('DEF_AL10_MOVES', 10, 0x001F0, 0x02220DF0, 0x0210, 0x03B0, 0x0000, 0x0210,  2, 0),
-    ('DEF_AL7_MOVES',   7, 0x006E0, 0x02221720, 0x0558, 0x05C0, 0x0000, 0x0480, 44, 0),
+    ('DEF_AL4_TAIL',   12, 0x00000, 0x02235340, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),
+    ('DEF_AL9_ALL',     9, 0x00000, 0x022353C4, 0x0324, 0x0080, 0x0210, 0x0324,  0, 0),
+    ('DEF_AL10_MOVES', 10, 0x001F0, 0x022358F4, 0x0210, 0x03B0, 0x0000, 0x0210,  2, 0),
+    ('DEF_AL7_MOVES',   7, 0x006E0, 0x02236224, 0x0558, 0x05C0, 0x0000, 0x0480, 44, 0),
     ('DEF_AL8_MOVES',   8, 0x01380, 0x02233400, 0x0380, 0x0B20, 0x0000, 0x0340, 28, 1),
+    ('DEF_AL13_TMTBL', 13, 0x00000, 0x02236B80, 0x0348, 0x0EA0, 0x0000, 0x0000,  0, 0),
 )
-DEF_MOVES_END = DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE  # 0x0223A7A0
-DEF_CUSTOM_RAM_LO = 0x0222083C
-DEF_CUSTOM_RAM_HI = 0x02235000
+DEF_MOVES_END = DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE  # 0x02240BF0
+DEF_CUSTOM_RAM_LO = 0x02232080
+DEF_CUSTOM_RAM_HI = 0x02237210
 DEF_002_MOVE_INDICES = (17, 19, 63, 64, 402, 403)
-DEF_024_TM_INDICES = (1048, 1049, 1050, 1051, 1052, 1053)
+DEF_024_TM_INDICES = (1123, 1124, 1125, 1126, 1127)
 
-# Relocated TWL/DSi region offset (shifted cleanly past our ~501.7 MB packed NTR data, still < 512 MB!)
-TWL_ORIG_ARM9I_OFF = 0x1DB03000
-TWL_ORIG_TOTAL_END = 0x1DB6C400
+# Relocated TWL/DSi region offset (shifted cleanly past our packed NTR data, still < 512 MB!)
+TWL_ORIG_ARM9I_OFF = 0x1DB83000
+TWL_ORIG_TOTAL_END = 0x1DBEC400
 TWL_NEW_BASE       = 0x1F800000  # 504 MB (multiple of 0x80000); TWL end = 0x1F86C400 = 504.42 MB < 512 MB
-TWL_SHIFT_DELTA    = TWL_NEW_BASE - 0x1DB00000  # +0x01D00000
+TWL_SHIFT_DELTA    = TWL_NEW_BASE - 0x1DB80000  # +0x01C80000
 
-# Verified BB2 v1.0.9 -> v1.0.10 Autoload[4] symbol relocations + Collection wild-battle chain
+# Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] symbol relocations + Collection r27 wild-battle chain
 OW_AL4_V9_TO_V10 = {
-    0x0220D384: 0x0220D930,  # BL target inside AL6 (+0x5AC)
-    0x0220E918: 0x0220EF18,  # literal pool fn ptr (+0x600)
-    0x0220EA94: 0x0220F094,  # literal pool data table (+0x600)
-    0x02215EBC: 0x0221652C,  # literal pool fn ptr (+0x670)
+    0x0220D384: 0x0220E044,  # BL target inside AL6 (+0xCC0)
+    0x0220E918: 0x0220F62C,  # literal pool fn ptr (+0xD14)
+    0x0220EA94: 0x0220F7A8,  # literal pool data table (+0xD14)
+    0x02215EBC: 0x022174F4,  # literal pool fn ptr (+0x1638)
     0x02168644: COL_WILD_BATTLE_HOOK,  # Chain OW StartWildBattle -> Collection wild-battle hook -> 0x02168645!
 }
-OW_AL4_HOOK_ADDR = 0x0220DD76       # v1.0.10 equivalent of v1.0.9 0x0220D776
-OW_AL4_HOOK_ORIG = 0x0220EF18       # original BL target at 0x0220DD76 in v1.0.10
+OW_AL4_HOOK_ADDR = 0x0220E48A       # v1.1.0 equivalent of v1.0.9 0x0220D776
+OW_AL4_HOOK_ORIG = 0x0220F62C       # original BL target at 0x0220E48A in v1.1.0
 
 # 4-byte Thumb BL hook sites (Battle Scan + 3D Animated Backgrounds + Overworld Encounters + OV 140 Options)
 HOOK_SITES = [
@@ -129,7 +129,7 @@ HOOK_SITES = [
     (36,  0x021A1DF6, 'Hook_3DBG_SetTrainerLocal',         0x020307FC),
     # Overworld Encounters (3 OV 36 hooks; FieldTick & WildEncounter gated by Options -> OVERWORLD ENC. toggle!)
     (36,  0x0218022C, 'Hook_OW_FieldInit',                 0x021A1690),
-    (36,  0x021815E6, 'Hook_OW_FieldTick_Gate',            0x01FFFC34),
+    (36,  0x021815E6, 'Hook_OW_FieldTick_Gate',            0x01FFFE5C),
     (36,  0x021A18CA, 'Hook_OW_WildEncounter_Gate',        COL_WILD_BATTLE_HOOK),
     # OV 140 Options Menu: Add OVERWORLD ENC. row (18 rows Easy/Normal, 17 rows Challenge with Battle Style hidden)
     (140, 0x0219D4CA, 'Hook_OV140_AllocWork',              0x0203AAEC),
@@ -149,7 +149,7 @@ HOOK_SITES = [
     # Portable PC on SELECT button (OV 36 FieldEventProvider_Grid_CheckForEvent tail)
     (36,  0x02181840, 'Hook_PortablePC_CheckSelect',       0x02176EC4),
     # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
-    (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFF918),
+    (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFFAF0),
     (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),
     # Challenge Mode: disable Battle Bag items in Trainer battles (Easy/Normal allow items; Wild allows Poké Balls)
     (167, 0x021B17C6, 'Hook_Challenge_NoBattleItems',      0x021B91B0),
@@ -203,7 +203,7 @@ HOOK_SITES = [
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
     """Return full overlay BL hook list including mode-dependent Challenge Battle Style hooks."""
     style_sym  = 'Hook_Challenge_GetBattleStyle_Nuz' if with_nuzlocke else 'Hook_Challenge_GetBattleStyle'
-    style_orig = 0x02233AB0 if with_nuzlocke else 0x02008A68
+    style_orig = 0x02233AA0 if with_nuzlocke else 0x02008A68
     return HOOK_SITES + [
         (167, 0x02199AD0, style_sym, style_orig),
         (167, 0x0219BDCE, style_sym, style_orig),
@@ -253,12 +253,12 @@ ARM9_ENTRY_HOOK_SITES = [
 # ARM9 static 4-byte Thumb BL hook sites
 ARM9_BL_HOOK_SITES = [
     # (ram_addr, symbol_name, expected_orig_target)
-    (0x0204AA48, 'Hook_Arc_TrackCreate',       0x02214B9C),  # GFL_ArcSystemCreateFileHandle: track ArcTool* -> arcId
+    (0x0204AA48, 'Hook_Arc_TrackCreate',       0x02215A50),  # GFL_ArcSystemCreateFileHandle: track ArcTool* -> arcId
     (0x0204AB16, 'Hook_Arc_TrackFree',         0x0203A24C),  # GFL_ArcToolFree: untrack ArcTool*
     (0x0204B10A, 'Hook_NCLR_ReadById',         0x0204B4E4),  # GFL_G2DIOLoadNCLR: UI Theme + Accent Color
     (0x0204B13E, 'Hook_NCLR_ReadByArc',        0x0204B600),  # GFL_G2DIOLoadArcNCLR: UI Theme + Accent Color
     (0x0204B35C, 'Hook_ReadNCLR_ById',         0x0204B4E4),  # GFL_G2DIOReadNCLR: UI Theme
-    (0x0204BC0C, 'Hook_Clact_LoadPlttData',    0x02214C00),  # CellActorSystem_LoadPlttRange: Accent Color
+    (0x0204BC0C, 'Hook_Clact_LoadPlttData',    0x02215AB4),  # CellActorSystem_LoadPlttRange: Accent Color
     (0x0204BC2C, 'Hook_Clact_SetupPlttRange',  0x0204D9F4),  # CellActorSystem_LoadPlttRange: recolor before VRAM upload
 ]
 
@@ -278,7 +278,7 @@ OVERLAY_PTR_HOOKS = [
 ARM9_PTR_HOOK_SITES = [
     # (ram_addr, symbol_name, expected_orig_ptr)
     (0x020074A8, 'Hook_SaveControl_InitNewGame', 0x0203AD95),  # Reset B2DEXEXT & B2DEXNAV RAM on New Game
-    (0x020074B0, 'Hook_SaveControl_Erase',       0x02203E69),  # Reset B2DEXEXT & B2DEXNAV RAM after Save Erase
+    (0x020074B0, 'Hook_SaveControl_Erase',       0x022043F9),  # Reset B2DEXEXT & B2DEXNAV RAM after Save Erase
 ]
 
 # ARM9 static in-place bugfix byte patches
@@ -291,10 +291,10 @@ ARM9_BYTE_PATCHES = [
 # Collection AL[6] in-place byte patches (GetOptionFlags now handled via AL6_ENTRY_HOOK_SITES Hook_Collection_GetOptionFlags)
 AL6_BYTE_PATCHES = []
 
-# BB2 native DexNav UI (a/2/9/6[58], loaded @ 0x021998C0): allow searching area species without catching/seeing first
+# BB2 v1.1.0 native DexNav UI (a/2/9/6[58], loaded @ 0x021998C0): allow searching area species without catching/seeing first
 DEXNAV_UI_BYTE_PATCHES = [
-    (0x0FCC, b'\x29\xd0', b'\xc0\x46', 'DexNav A-search gate (0x0219A88C): NOP unseen beq'),
-    (0x1032, b'\x0e\xd0', b'\xc0\x46', 'DexNav confirm-SE gate (0x0219A8F2): NOP unseen beq'),
+    (0x0FCE, b'\x2e\xd0', b'\xc0\x46', 'DexNav A-search gate (0x0219A88E): NOP unseen beq'),
+    (0x1040, b'\x1a\xd0', b'\xc0\x46', 'DexNav confirm-SE gate (0x0219A900): NOP unseen beq'),
 ]
 
 
@@ -555,23 +555,23 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
 # 16-byte Thumb-1 function entry hooks inside ARM9 Autoloads (Edge EXP + Difficulty Level Caps)
 AL4_ENTRY_HOOK_SITES = [
     # (ram_addr, symbol_name, expected_first_4_bytes_hex)
-    (0x022148A0, 'Hook_EdgeEXP_ClampBattleExp',            '70b50e4b'),
-    (0x02214904, 'Hook_EdgeEXP_ClampExpAtLevel',           'f7b50b4d'),
+    (0x02215754, 'Hook_EdgeEXP_ClampBattleExp',            '70b50e4b'),
+    (0x022157B8, 'Hook_EdgeEXP_ClampExpAtLevel',           'f7b50b4d'),
 ]
 AL6_ENTRY_HOOK_SITES = [
     (0x02232088, 'Hook_Collection_GetOptionFlags',         '064b10b5'),
-    (0x0223309C, 'Hook_Difficulty_GetLevelCap',            '10b5fef7'),
-    (0x022330B4, 'Hook_DexNav_ClampLevel',                 '10b50400'),
-    # Battle Info HUD Redesign (replaces Collection r26 type icons + move effectiveness pills)
-    (0x022331BC, 'Hook_BattleInfo_GaugeUpdate',            'f0b58b4b'),
-    (0x02233474, 'Hook_BattleInfo_GaugeExit',              '074b10b5'),
-    (0x022334B4, 'Hook_BattleInfo_DrawMoveTiles',          'ac23f0b5'),
+    (0x0223308C, 'Hook_Difficulty_GetLevelCap',            '10b5fef7'),
+    (0x022330A4, 'Hook_DexNav_ClampLevel',                 '10b50400'),
+    # Battle Info HUD Redesign (replaces Collection r27 type icons + move effectiveness pills)
+    (0x022331AC, 'Hook_BattleInfo_GaugeUpdate',            'f0b58b4b'),
+    (0x02233464, 'Hook_BattleInfo_GaugeExit',              '074b10b5'),
+    (0x022334A4, 'Hook_BattleInfo_DrawMoveTiles',          'ac23f0b5'),
 ]
 # Repurpose Collection Options row 15 (bit 11: LEVEL CAP -> 3D BACKDROPS) in AL[6] string pointer table
 AL6_OPTION_PTR_PATCHES = [
     # (ptr_ram_addr, expected_orig_ptr, target_sym_name)
-    (0x02234F14, 0x02234D64, 'OPT_STR_3D_TITLE'),
-    (0x02234F18, 0x02234D7A, 'OPT_STR_3D_DESC'),
+    (0x02234F04, 0x02234D54, 'OPT_STR_3D_TITLE'),
+    (0x02234F08, 0x02234D6A, 'OPT_STR_3D_DESC'),
 ]
 
 # 4-byte OV 170 opcode table function pointer hooks (Enemy Battle AI VM)
@@ -594,19 +594,19 @@ CW_TO_BB2_MOVE_MAP = {
     21:  693,     # Brutal Swing
     25:  667,     # High Horsepower
     49:  0xFFFF,  # Scorching Swarm (CW custom)
-    102: 0xFFFF,  # Psychic Noise (not in BB2)
+    102: 917,     # Psychic Noise (BB2 v1.1.0 + Def v1.1.0.5)
     180: 591,     # Diamond Storm
     186: 577,     # Draining Kiss
     271: 0xFFFF,  # Weather Crash (CW custom)
-    272: 0xFFFF,  # Barb Barrage (not in BB2)
-    289: 0xFFFF,  # Victory Dance (not in BB2)
+    272: 839,     # Barb Barrage (BB2 v1.1.0 + Def v1.1.0.5)
+    289: 837,     # Victory Dance (BB2 v1.1.0 + Def v1.1.0.5)
     295: 605,     # Dazzling Gleam
     301: 586,     # Boomburst
     316: 598,     # Eerie Impulse
     364: 590,     # Confide
     379: 572,     # Petal Blizzard
-    384: 0xFFFF,  # Psyblade (not in BB2)
-    385: 0xFFFF,  # Clanging Scales (not in BB2)
+    384: 875,     # Psyblade (BB2 v1.1.0 + Def v1.1.0.5)
+    385: 691,     # Clanging Scales (BB2 v1.1.0 + Def v1.1.0.5)
     485: 815,     # Scorching Sands
     493: 707,     # Stomping Tantrum
 }
@@ -872,11 +872,13 @@ def get_def_moves_base(with_nuzlocke: bool = False) -> int:
     return DEF_MOVES_BASE_AL9 if with_nuzlocke else DEF_MOVES_BASE_IN_AL6
 
 
-def remap_def_move_addr(addr: int, def_moves_base: int = DEF_MOVES_BASE_IN_AL6) -> int:
+def remap_def_move_addr(addr: int, def_moves_base: int = DEF_MOVES_BASE_AL9) -> int:
     """Relocate a Definitive Edition move-handler/table address to def_moves_base."""
-    for _, _, _, old_base, sz, rel_off, _, _, _, _ in DEF_MOVE_BLOBS:
+    for name, _, _, old_base, sz, rel_off, _, _, _, _ in DEF_MOVE_BLOBS:
         if old_base <= addr < old_base + sz:
             return (addr - old_base) + (def_moves_base + rel_off)
+        if name == 'DEF_AL13_TMTBL' and addr == old_base + sz:
+            return (def_moves_base + rel_off) + sz
     assert not (DEF_CUSTOM_RAM_LO <= addr < DEF_CUSTOM_RAM_HI), (
         f'Unmapped Definitive custom RAM address {addr:#010x} (belongs to non-move feature)!'
     )
@@ -953,73 +955,29 @@ def load_ost_patch_data() -> dict:
 
 
 def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
-    """Rebuild and deduplicate swan_sound_data.sdat exactly like the OST web patcher."""
+    """Rebuild and deduplicate swan_sound_data.sdat for BB2 v1.1.0 using OST patch's v11 manifest."""
+    v11_s = ost_c['v11']['sound']
     sh = hashlib.sha256(old_sdat).hexdigest()
-    v = next((x for x in ost_c['variants'] if x['oldHash'] == sh), None)
-    assert v is not None, f'Unrecognized source SDAT SHA-256: {sh}'
-    meta = bytearray(base64.b64decode(v['meta']))
+    assert sh == v11_s['oldHash'], f'Unrecognized v1.1.0 source SDAT SHA-256: {sh}'
+    meta = base64.b64decode(v11_s['meta'])
     tail = base64.b64decode(ost_c['tail'])
-    assert hashlib.sha256(meta).hexdigest() == v['metaHash']
+    assert hashlib.sha256(meta).hexdigest() == v11_s['metaHash']
     assert hashlib.sha256(tail).hexdigest() == ost_c['tailHash']
 
-    merged = bytes(meta) + old_sdat[ost_c['oldPayload']:] + tail
-    assert len(merged) == ost_c['mergedSize']
-
-    fo = struct.unpack_from('<I', meta, 32)[0]
-    po = struct.unpack_from('<I', meta, 40)[0]
-    start = po + 16
-    n = struct.unpack_from('<I', meta, fo + 8)[0]
-    assert n >= 6222 and meta[:4] == b'SDAT' and struct.unpack_from('<I', meta, 8)[0] == len(merged) and start == len(meta)
-
-    entries = []
-    for i in range(n):
-        a, b = struct.unpack_from('<II', meta, fo + 12 + 16 * i)
-        if b:
-            entries.append((a, i, b))
-    entries.sort()
-
-    repl = ost_c['replacements']
-    canon = ost_c['canonical']
-
-    pieces = [None]
-    cursor = start
-    records = {}
-    shared = 0
-    for a, i, b in entries:
-        z = merged[a : a + b]
-        r = repl.get(str(i))
-        if r is not None:
-            assert hashlib.sha256(z).hexdigest() == r['oldHash'], f'Unexpected original track {i}'
-            nz = base64.b64decode(r['data'])
-            assert len(nz) == r['size'] and hashlib.sha256(nz).hexdigest() == r['hash']
-            z = nz
-        c_key = canon.get(str(i))
-        same = records.get(c_key) if c_key is not None else None
-        if same is not None and same[1] == z:
-            dst = same[0]
-            shared += 1
-        else:
-            dst = (cursor + 31) & ~31
-            if dst > cursor:
-                pieces.append(b'\x00' * (dst - cursor))
-            pieces.append(z)
-            cursor = dst + len(z)
-        records[i] = (dst, z)
-        struct.pack_into('<II', meta, fo + 12 + 16 * i, dst, len(z))
-
-    end = (cursor + 31) & ~31
-    if end > cursor:
-        pieces.append(b'\x00' * (end - cursor))
-    struct.pack_into('<I', meta, 8, end)
-    struct.pack_into('<I', meta, 44, end - po)
-    struct.pack_into('<I', meta, po + 4, end - po)
-    pieces[0] = bytes(meta)
-    out_sdat = b''.join(pieces)
+    out = bytearray(v11_s['size'])
+    out[:len(meta)] = meta
+    cursor = len(meta)
+    for source, off, length, dst in v11_s['manifest']:
+        assert dst >= cursor and length > 0 and source in (0, 1)
+        chunk = old_sdat[off : off + length] if source == 0 else tail[off : off + length]
+        assert len(chunk) == length
+        out[dst : dst + length] = chunk
+        cursor = dst + length
+    assert cursor <= v11_s['size']
+    out_sdat = bytes(out)
     out_hash = hashlib.sha256(out_sdat).hexdigest()
-    assert len(out_sdat) == ost_c['compactSize'] and out_hash == ost_c['compactHash'], (
-        f'Compacted SDAT mismatch: len={len(out_sdat)}, sha256={out_hash}'
-    )
-    print(f'  Rebuilt swan_sound_data.sdat: {len(old_sdat):,} -> {len(out_sdat):,} B ({shared} deduplicated tracks, SHA-256 verified)')
+    assert out_hash == v11_s['hash'], f'Compacted v1.1.0 SDAT mismatch: sha256={out_hash}'
+    print(f'  Rebuilt swan_sound_data.sdat (v1.1.0): {len(old_sdat):,} -> {len(out_sdat):,} B ({len(v11_s["manifest"])} chunks, SHA-256 verified)')
     return out_sdat
 
 
@@ -1190,11 +1148,11 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     assert base_ram == 0x02004000
     def_moves_base = get_def_moves_base(with_nuzlocke)
 
-    # Parse clean BB2 v1.0.10, OST v1.0.10, Definitive v1.0.10.6, and Collection r26 ARM9 autoloads
+    # Parse clean BB2 v1.1.0, OST v1.1.0, Definitive v1.1.0.5, and Collection r27 ARM9 autoloads
     a9_clean = blz_decompress(bytes(rom_clean.arm9))
-    ost_v10 = ost_c['v10']
-    ost_arm_comp = base64.b64decode(ost_v10['arm'])
-    assert hashlib.sha256(ost_arm_comp).hexdigest() == ost_v10['newArmHash']
+    ost_v11 = ost_c['v11']
+    ost_arm_comp = base64.b64decode(ost_v11['arm'])
+    assert hashlib.sha256(ost_arm_comp).hexdigest() == ost_v11['newArmHash']
     a9_ost = blz_decompress(ost_arm_comp)
     raw_def_a9 = bytes(rom_def.arm9)
     def_mp_off = raw_def_a9.find(b'\x21\x06\xc0\xde\xde\xc0\x06\x21') - 0x1C
@@ -1207,9 +1165,9 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     _, _, segs_def   = extract_autoloads(a9_def, base_ram)
     mp_off, mp_fields, segs_col = extract_autoloads(bytes(a9_col), base_ram)
     al_list_start, al_list_end, al_data_start, bss_s, bss_e, comp_end, sdk_ver = mp_fields
-    assert comp_end == 0 and len(segs_col) == 7 and len(segs_def) == 11
+    assert comp_end == 0 and len(segs_col) == 7 and len(segs_def) == 14
     assert segs_col[6][0] == COL_AL6_ADDR and len(segs_col[6][1]) == COL_AL6_SIZE
-    print(f'ARM9 (Collection r26) before: len={len(a9_col):#x}, al_list=[{al_list_start:#x}..{al_list_end:#x}], 7 autoloads (with_nuzlocke={with_nuzlocke})')
+    print(f'ARM9 (Collection r27) before: len={len(a9_col):#x}, al_list=[{al_list_start:#x}..{al_list_end:#x}], 7 autoloads (with_nuzlocke={with_nuzlocke})')
 
     if not with_nuzlocke:
         # Revert Nuzlocke's 2 ARM9 static hooks (nuzlocke-recalc-hp, nuzlocke-recover)
@@ -1266,14 +1224,14 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         a9_col[arm9_off : arm9_off + len(new_b)] = new_b
         print(f'  Patched ARM9 @ {arm9_addr:#010x}: {desc}')
 
-    # Merge OST's AL[4] diff (68 in-place bytes + 0x30C appended bytes) onto Collection's AL[4] with 0-conflict check!
+    # Merge OST's AL[4] diff (in-place bytes + 0x670 appended bytes) onto Collection's AL[4] with 0-conflict check!
     al4_addr = segs_col[4][0]
     assert al4_addr == 0x021FD080 == segs_clean[4][0] == segs_ost[4][0] == segs_def[4][0]
     al4_clean = segs_clean[4][1]
     al4_ost   = segs_ost[4][1]
     al4_def   = segs_def[4][1]
     al4_col   = segs_col[4][1]
-    assert len(al4_clean) == len(al4_col) == 0x237BC and len(al4_ost) == 0x23AC8
+    assert len(al4_clean) == len(al4_col) == 0x24A74 and len(al4_ost) == 0x250E4
     ost_in_place = 0
     for i in range(len(al4_clean)):
         if al4_ost[i] != al4_clean[i]:
@@ -1281,10 +1239,10 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
             al4_col[i] = al4_ost[i]
             ost_in_place += 1
     al4_col.extend(al4_ost[len(al4_clean):])
-    assert len(al4_col) == 0x23AC8 and al4_addr + len(al4_col) == 0x02220B48
-    print(f'  Merged OST into AL[4]: {ost_in_place} in-place bytes + {len(al4_ost)-len(al4_clean):#x} B tail -> end 0x02220B48 (0 conflicts)')
+    assert len(al4_col) == 0x250E4 and al4_addr + len(al4_col) == 0x02222164
+    print(f'  Merged OST into AL[4]: {ost_in_place} in-place bytes + {len(al4_ost)-len(al4_clean):#x} B tail -> end 0x02222164 (0 conflicts)')
 
-    # Merge Definitive Edition's moves/TM in-place AL[4] diff (skipping OW sprite hook @ 0x0220DD76..0x0220DD7A)
+    # Merge Definitive Edition v1.1.0.5's moves/TM96-199 in-place AL[4] diff (skipping OW sprite hook @ 0x0220E48A..0x0220E48E)
     ow_skip_lo = OW_AL4_HOOK_ADDR - al4_addr
     ow_skip_hi = ow_skip_lo + 4
     def_al4_bytes = 0
@@ -1305,7 +1263,7 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
             if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
                 struct.pack_into('<I', al4_col, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
                 def_al4_ptrs += 1
-    assert def_al4_ptrs == 6, f'Expected 6 remapped AL[4] pointers for Definitive moves/TMs, got {def_al4_ptrs}'
+    assert def_al4_ptrs == 14, f'Expected 14 remapped AL[4] pointers for Definitive moves/TMs, got {def_al4_ptrs}'
     print(f'  Merged Definitive moves/TMs into AL[4]: {def_al4_bytes} bytes, {def_al4_ptrs} remapped ptrs (0 conflicts)')
 
     # Merge Definitive Edition's moves in-place AL[5] (ITCM) diff
@@ -1314,7 +1272,7 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     al5_clean = segs_clean[5][1]
     al5_def   = segs_def[5][1]
     al5_col   = segs_col[5][1]
-    assert len(al5_clean) == len(al5_col) == len(al5_def) == 0x6A00
+    assert len(al5_clean) == len(al5_col) == len(al5_def) == 0x6C28
     def_al5_bytes = 0
     def_al5_touched = set()
     for i in range(len(al5_clean)):
@@ -1342,8 +1300,8 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
                     al5_col[hoff:hoff + 4] = encode_thumb_bl(al5_addr + hoff, new_t)
                     assert decode_thumb_bl(al5_addr + hoff, bytes(al5_col[hoff:hoff + 4])) == new_t
                     def_al5_bls += 1
-    assert def_al5_ptrs == 6 and def_al5_bls == 3, (
-        f'Expected 6 ptrs & 3 BLs in AL[5], got ptrs={def_al5_ptrs}, bls={def_al5_bls}'
+    assert def_al5_ptrs == 5 and def_al5_bls == 2, (
+        f'Expected 5 ptrs & 2 BLs in AL[5], got ptrs={def_al5_ptrs}, bls={def_al5_bls}'
     )
     print(f'  Merged Definitive moves into AL[5] (ITCM): {def_al5_bytes} bytes, {def_al5_ptrs} ptrs, {def_al5_bls} BLs (0 conflicts)')
 
@@ -1388,24 +1346,21 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         al6_buf[rel : rel + len(new_b)] = new_b
         print(f'  Patched AL[6] @ {patch_addr:#010x}: {desc}')
 
-    # Build Autoload[7]: [PAYLOAD_ADDR..OW_NEW_AL7_BASE] payload.bin + [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] OW AL7 + .bss = OW_BSS
-    al7_payload_slot = OW_NEW_AL7_BASE - PAYLOAD_ADDR
+    # Build Autoload[7]: payload.bin [PAYLOAD_ADDR..OW_NEW_AL6_BASE] + OW AL6 [OW_NEW_AL6_BASE..OW_NEW_AL7_BASE] + OW AL7 [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] + .bss = OW_BSS
+    al7_payload_slot = OW_NEW_AL6_BASE - PAYLOAD_ADDR
     assert len(payload_bytes) <= al7_payload_slot, (
         f'Payload len {len(payload_bytes):#x} exceeds slot {al7_payload_slot:#x}!'
     )
+    al7_ow6_off = OW_NEW_AL6_BASE - PAYLOAD_ADDR
+    al7_ow7_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR
+    assert al7_ow6_off + len(ow_al6) <= al7_ow7_off
     al7_image = bytearray(OW_NEW_BSS_BASE - PAYLOAD_ADDR)
     al7_image[0 : len(payload_bytes)] = payload_bytes
-    al7_image[al7_payload_slot : al7_payload_slot + len(ow_al7)] = ow_al7
+    al7_image[al7_ow6_off : al7_ow6_off + len(ow_al6)] = ow_al6
+    al7_image[al7_ow7_off : al7_ow7_off + len(ow_al7)] = ow_al7
     assert len(al7_image) == OW_NEW_BSS_BASE - PAYLOAD_ADDR
 
-    # Build Autoload[8]: OW AL6 in unused 0x02220B50..0x02221C80 gap below BB2's 0x02221C80 buffer
-    ow_al6_padded_len = (len(ow_al6) + 15) & ~15
-    assert OW_NEW_AL6_BASE + ow_al6_padded_len <= 0x02221C80, (
-        f'OW AL6 end {OW_NEW_AL6_BASE + ow_al6_padded_len:#x} collides with BB2 buffer at 0x02221C80!'
-    )
-    ow_al6_padded = ow_al6 + b'\x00' * (ow_al6_padded_len - len(ow_al6))
-
-    # Build Definitive Edition moves/TM image (in freed Nuzlocke AL[6] hole for Base, or AL[9] when +Nuzlocke)
+    # Build Definitive Edition v1.1.0.5 moves + TM96-199 image in Autoload[8] @ DEF_MOVES_BASE_AL9 (0x0223FA00..0x02240BF0)
     def_moves_image = build_definitive_moves_al9(segs_def, def_moves_base=def_moves_base)
     if not with_nuzlocke:
         al6_buf = segs_col[6][1]
@@ -1415,30 +1370,18 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         r_hi = NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
         al6_buf[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
         al6_buf[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
-        d_lo = DEF_MOVES_BASE_IN_AL6 - COL_AL6_ADDR
-        assert d_lo >= r_lo and d_lo + len(def_moves_image) <= r_hi
-        al6_buf[d_lo : d_lo + len(def_moves_image)] = def_moves_image
-        print(f'  Reclaimed Nuzlocke AL[6] hole: placed Definitive moves ({len(def_moves_image):#x} B) @ {DEF_MOVES_BASE_IN_AL6:#010x}..{DEF_MOVES_BASE_IN_AL6 + len(def_moves_image):#010x}')
-        new_arena_lo = (OW_NEW_BSS_BASE + OW_BSS_SIZE + 0xFF) & ~0xFF  # 0x02239900
-        heap1_target = NDS_HEAP1_BASE_SIZE
-        segs_final = segs_col + [
-            [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
-            [OW_NEW_AL6_BASE, bytearray(ow_al6_padded), 0, 0],
-        ]
-    else:
-        assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE_AL9
-        new_arena_lo = (DEF_MOVES_BASE_AL9 + len(def_moves_image) + 0xFF) & ~0xFF  # 0x0223A800
-        heap1_target = NDS_HEAP1_NUZ_SIZE
-        segs_final = segs_col + [
-            [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
-            [OW_NEW_AL6_BASE, bytearray(ow_al6_padded), 0, 0],
-            [DEF_MOVES_BASE_AL9, def_moves_image, 0, 0],
-        ]
+    assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE_AL9
+    new_arena_lo = (DEF_MOVES_BASE_AL9 + len(def_moves_image) + 0xFF) & ~0xFF  # 0x02240C00
+    heap1_target = NDS_HEAP1_NUZ_SIZE if with_nuzlocke else NDS_HEAP1_BASE_SIZE
+    segs_final = segs_col + [
+        [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
+        [DEF_MOVES_BASE_AL9, def_moves_image, 0, 0],
+    ]
 
-    # Patch ARM9 TrainerData_MakeParty hook pointer @ 0x020308C4 (0x02215BDD -> Hook_TrainerParty_Difficulty)
+    # Patch ARM9 TrainerData_MakeParty hook pointer @ 0x020308C4 (0x02216AB9 -> Hook_TrainerParty_Difficulty)
     tr_hook_off = 0x020308C4 - base_ram
     orig_tr_ptr = struct.unpack_from('<I', a9_col, tr_hook_off)[0]
-    assert orig_tr_ptr == 0x02215BDD, f'ARM9 @ 0x020308C4: expected 0x02215BDD, got {orig_tr_ptr:#x}'
+    assert orig_tr_ptr == 0x02216AB9, f'ARM9 @ 0x020308C4: expected 0x02216AB9, got {orig_tr_ptr:#x}'
     new_tr_ptr = syms['Hook_TrainerParty_Difficulty'] | 1
     struct.pack_into('<I', a9_col, tr_hook_off, new_tr_ptr)
     print(f'  Patched ARM9 @ 0x020308c4: {orig_tr_ptr:#010x} -> {new_tr_ptr:#010x} (Hook_TrainerParty_Difficulty)')
@@ -1481,9 +1424,9 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                    rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
                    rom_nuz: ndspy.rom.NintendoDSRom | None = None, with_nuzlocke: bool = False):
     """Decompress and patch overlays (stripping Nuzlocke hooks in Base, plus OST, Definitive moves, Battle Scan, 3D BGs, AI, OW)."""
-    ost_v10 = ost_c['v10']
-    ost_ov36_comp = base64.b64decode(ost_v10['overlay'])
-    assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v10['newOverlayHash']
+    ost_v11 = ost_c['v11']
+    ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
+    assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v11['newOverlayHash']
     ost_ov36_decomp = blz_decompress(ost_ov36_comp)
     def_moves_base = get_def_moves_base(with_nuzlocke)
 
@@ -1540,7 +1483,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             # Merge OST's 0x196-byte OV 36 music selector diff onto Collection's OV 36 with 0-conflict assertion!
             _, _, _, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_clean, off)
             raw_c = bytes(rom_clean.files[fid_c])
-            assert hashlib.sha256(raw_c).hexdigest() == ost_v10['overlayHash']
+            assert hashlib.sha256(raw_c).hexdigest() == ost_v11['overlayHash']
             clean_ov36 = blz_decompress(raw_c)
             assert len(clean_ov36) == len(ost_ov36_decomp) == len(data)
             ost_ov36_cnt = 0
@@ -1590,7 +1533,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                     assert not (DEF_CUSTOM_RAM_LO <= v < DEF_CUSTOM_RAM_HI), (
                         f'Unexpected unmapped OV 167 pointer to Definitive custom RAM at {ramAddr + woff:#010x} -> {v:#010x}'
                     )
-            assert def_ov167_bls == 33, f'Expected 33 remapped OV 167 BLs for Definitive moves, got {def_ov167_bls}'
+            assert def_ov167_bls == 19, f'Expected 19 remapped OV 167 BLs for Definitive moves, got {def_ov167_bls}'
             print(f'  Merged Definitive moves into OV 167: {def_ov167_bytes} bytes, {def_ov167_bls} remapped BLs (0 conflicts)')
 
         for addr, sym_name, expected_tgt in bl_by_ov.get(ovId, []):
@@ -1717,19 +1660,19 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         rom_bb.files[fid] = rom_def.files[fid]
         print(f'  Merged Definitive {fn}: {desc}')
 
-    # Restore clean BB2 v1.0.10 trainer data/teams (removing Collection r26's modern-moves Showdown stopgap overrides)
+    # Restore clean BB2 v1.1.0 trainer data/teams
     for fn in ('a/0/9/1', 'a/0/9/2'):
         fid = rom_bb.filenames.idOf(fn)
         rom_bb.files[fid] = rom_clean.files[fid]
-    # Append empty TR3D stub as a/0/9/2[1327] (count=0) so Layer 1 Base Enhanced ROM runs untouched while Layer 2a Redux populates all 1,272 trainers x 3 tiers
+    # Append empty TR3D stub as a/0/9/2[1329] (count=0) so Layer 1 Base Enhanced ROM runs untouched while Layer 2a Redux populates all 1,272 trainers x 3 tiers
     fid_092 = rom_bb.filenames.idOf('a/0/9/2')
     n092_bb = ndspy.narc.NARC(rom_bb.files[fid_092])
-    assert len(n092_bb.files) == 1327, f'Expected 1327 files in clean BB2 a/0/9/2, got {len(n092_bb.files)}'
+    assert len(n092_bb.files) == 1329, f'Expected 1329 files in clean BB2 v1.1.0 a/0/9/2, got {len(n092_bb.files)}'
     n092_bb.files.append(struct.pack('<4sHHII', b'TR3D', 1, 0, 288, 0))
     rom_bb.files[fid_092] = n092_bb.save()
-    print('  Restored clean BB2 a/0/9/1 & a/0/9/2 + appended TR3D stub at a/0/9/2[1327]')
+    print('  Restored clean BB2 v1.1.0 a/0/9/1 & a/0/9/2 + appended TR3D stub at a/0/9/2[1329]')
 
-    # Surgical per-entry NARC merges for TM120-125 items, extended TM compatibility, move animations, and TM mart
+    # Surgical per-entry NARC merges for TM195-199 items, extended TM compatibility, move animations, and TM marts
     fid_024 = rom_bb.filenames.idOf('a/0/2/4')
     n024_bb = ndspy.narc.NARC(rom_bb.files[fid_024])
     n024_def = ndspy.narc.NARC(rom_def.files[fid_024])
@@ -1738,10 +1681,12 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     rom_bb.files[fid_024] = n024_bb.save()
 
     for fn, idx, desc in (
-        ('a/0/2/5', 1535, 'extended TM100-TM125 compatibility table'),
-        ('a/0/6/5', 844,  'move animation table (SCN1)'),
-        ('a/2/8/2', 24,   'TM120-TM125 mart inventory'),
-        ('a/2/8/3', 0,    'TM120-TM125 mart entry count'),
+        ('a/0/2/5', 1687, 'extended TM96-TM199 compatibility table (TML1)'),
+        ('a/0/6/5', 1016, 'move animation table (SCN1 primary)'),
+        ('a/0/6/5', 1018, 'move animation table (SCN1 secondary)'),
+        ('a/2/8/2', 26,   'Shopping Mall Nine upstairs TM mart (TM159-160, 164-167)'),
+        ('a/2/8/2', 103,  'Shopping Mall Nine TM mart (TM180, TM195-199)'),
+        ('a/2/8/3', 0,    'Shopping Mall Nine mart entry counts'),
     ):
         fid = rom_bb.filenames.idOf(fn)
         n_bb = ndspy.narc.NARC(rom_bb.files[fid])
