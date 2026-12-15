@@ -1533,7 +1533,7 @@ html[data-theme="dark"] .wh-mini-chip { color: #7dd3fc; }
   .qx-lang select { height: 22px; padding: 0 4px; font-size: 10px; }
   .qx-sep { height: 12px; margin: 0 1px; }
   .qx-mini-prof { display: none; }
-  .qx-team-pop { position: fixed; top: calc(var(--nav-h, 66px) + var(--qx-h, 29px) + 4px); left: 8px; right: 8px; width: auto; }
+  .qx-team-pop { position: fixed; top: calc(var(--nav-h, 66px) + var(--qx-h, 29px) + 4px); left: auto; right: 8px; width: min(332px, calc(100vw - 16px)); }
 }
 @media (max-width: 540px) {
   .qx-lbl { display: none; }

@@ -256,17 +256,17 @@ html[data-theme="dark"] .ja-tip-hdr { color: #fde68a; }
 html[data-theme="dark"] .trk-confirm-txt { color: #fca5a5; }
 .guide-toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 2600;
-  transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+  transform: translate(-50%, 14px); opacity: 0; visibility: hidden; pointer-events: none;
   max-width: min(92vw, 460px); padding: 10px 16px; border-radius: 12px;
   background: rgba(255, 255, 255, .97); color: #0f172a;
   border: 1.5px solid #10b981;
   box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
   font-size: 12.5px; font-weight: 800; line-height: 1.35; text-align: center;
   backdrop-filter: blur(8px);
-  transition: opacity .2s ease, transform .2s ease;
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
   cursor: pointer;
 }
-.guide-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.guide-toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; }
 .guide-toast.is-err { background: #fef2f2; color: #991b1b; border-color: #f87171; }
 .guide-toast.is-info { border-color: #3b82f6; }
 .trk-act-btn {

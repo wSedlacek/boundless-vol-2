@@ -39,6 +39,8 @@ import {
   STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL,
   computeStickyHeaderOffset,
 } from './sticky-scroll';
+import { canModalScrollInDirection } from './modal-scroll';
+import { computeTopMenuPosition } from './topbar-dropdown';
 
 let _profileLoader = () => Promise.resolve();
 export function setProfileLoader(fn) {
@@ -1922,28 +1924,31 @@ function hiCastelia(cid, on) {
 
 // Zero-reflow background scroll lock: never uses showModal() inert walk or <html>/<body> overflow mutations!
 function isModalOpen(el) { return !!(el && el.classList && el.classList.contains('is-open')); }
-function syncModalScrollLock() { /* Handled natively via contain:strict + overscroll-behavior:contain + backdrop guard */ }
+function syncModalScrollLock() { /* Handled natively via contain:strict + overscroll-behavior:none + backdrop/boundary guard */ }
 ['atlas-modal', 'guide-modal'].forEach(id => {
   const dlg = document.getElementById(id);
   if (!dlg) return;
+  let lastTouchX = 0;
+  let lastTouchY = 0;
+  dlg.addEventListener('touchstart', (e) => {
+    if (!isModalOpen(dlg) || !e.touches || e.touches.length !== 1) return;
+    lastTouchX = e.touches[0].clientX;
+    lastTouchY = e.touches[0].clientY;
+  }, { passive: true });
   const guardBgScroll = (e) => {
     if (!isModalOpen(dlg)) return;
-    if (e.target && e.target.closest && e.target.closest('.gm-hdr, .atlas-modal-hdr') && !e.target.closest('.dex-form-track')) {
-      if (e.cancelable) e.preventDefault();
-      return;
+    const isTouch = e.type === 'touchmove';
+    if (isTouch && (!e.touches || e.touches.length !== 1)) return;
+    let delta = null;
+    if (isTouch) {
+      const t = e.touches[0];
+      delta = { dx: t.clientX - lastTouchX, dy: t.clientY - lastTouchY };
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
     }
-    let node = e.target;
-    let canScroll = false;
-    while (node && node !== dlg) {
-      if (node.matches && node.matches('.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll')) {
-        if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) {
-          canScroll = true;
-          break;
-        }
-      }
-      node = node.parentElement;
+    if (!canModalScrollInDirection(e.target, dlg, delta) && e.cancelable) {
+      e.preventDefault();
     }
-    if (!canScroll && e.cancelable) e.preventDefault();
   };
   dlg.addEventListener('wheel', guardBgScroll, { passive: false });
   dlg.addEventListener('touchmove', guardBgScroll, { passive: false });
@@ -4868,7 +4873,6 @@ function applyDiffScaling(root) {
     const raw = allMons[box.dataset.stTmk];
     if (!raw) return;
     const sm = getScaledMon(raw);
-    const delta = sm.lvDelta || 0;
     const vals = box.querySelectorAll('.ms-val, .mcb-bval');
     const lbls = box.querySelectorAll('.ms-lbl, .mcb-blbl');
     const cells = box.querySelectorAll('.ms-cell, .mcb-bar-row');
@@ -4915,15 +4919,6 @@ function applyDiffScaling(root) {
     const hdrL = box.querySelector('.ms-hdr-l, .mcb-sec-ttl');
     if (hdrL) {
       hdrL.innerHTML = `<b>${esc(natShort)}</b> · ${esc(ivSum)} · ${evSum}`;
-      if (delta !== 0) {
-        const chip = document.createElement('span');
-        chip.className = 'diff-lv-chip ' + (delta > 0 ? 'is-up' : 'is-dn');
-        chip.textContent = (delta > 0 ? '+' : '') + delta + ' Lv';
-        chip.title = delta > 0
-          ? `Challenge Mode: +${delta} Lv & recalculated stats (Base Lv ${sm.baseLv} → Lv ${sm.lv})`
-          : `Easy Mode: ${delta} Lv & recalculated stats (Base Lv ${sm.baseLv} → Lv ${sm.lv})`;
-        hdrL.appendChild(chip);
-      }
     }
   });
 }
@@ -5203,12 +5198,40 @@ syncStarterBtns();
 hydrateGiftChoices();
 
 // Unified Header Dropdown Popovers (Reference, Starter, Difficulty) + Live Journey Path Scroll-Spy
+function positionTopMenu(w) {
+  if (!w || !w.classList.contains('open')) return;
+  const pop = w.querySelector('.tb-pop');
+  const btn = w.querySelector('button[aria-expanded]');
+  if (!pop || !btn) return;
+  if (window.innerWidth <= 720) {
+    const tr = btn.getBoundingClientRect();
+    const popW = pop.offsetWidth || pop.getBoundingClientRect().width || 278;
+    const { top, left } = computeTopMenuPosition(tr, popW, window.innerWidth, 8, 6);
+    pop.style.top = top + 'px';
+    pop.style.left = left + 'px';
+    pop.style.right = 'auto';
+  } else {
+    pop.style.top = '';
+    pop.style.left = '';
+    pop.style.right = '';
+    const pr = pop.getBoundingClientRect();
+    if (pr.left < 8) {
+      pop.style.right = Math.round(pr.left - 8) + 'px';
+    }
+  }
+}
 function closeAllTopMenus(exceptId) {
   document.querySelectorAll('.topbar .tb-dd.open').forEach(w => {
     if (exceptId && w.id === exceptId) return;
     w.classList.remove('open');
     const b = w.querySelector('button[aria-expanded]');
     if (b) b.setAttribute('aria-expanded', 'false');
+    const pop = w.querySelector('.tb-pop');
+    if (pop) {
+      pop.style.top = '';
+      pop.style.left = '';
+      pop.style.right = '';
+    }
   });
 }
 function toggleTopMenu(wrapId, ev) {
@@ -5221,14 +5244,20 @@ function toggleTopMenu(wrapId, ev) {
   w.classList.toggle('open', open);
   const b = w.querySelector('button[aria-expanded]');
   if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
-  const pop = w.querySelector('.tb-pop');
-  const tb = document.getElementById('guide-topbar');
-  if (open && pop && tb && window.innerWidth <= 720) {
-    pop.style.top = (Math.round(tb.getBoundingClientRect().bottom) + 4) + 'px';
-  } else if (pop && window.innerWidth > 720) {
-    pop.style.top = '';
+  if (open) {
+    positionTopMenu(w);
+  } else {
+    const pop = w.querySelector('.tb-pop');
+    if (pop) {
+      pop.style.top = '';
+      pop.style.left = '';
+      pop.style.right = '';
+    }
   }
 }
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.topbar .tb-dd.open').forEach(positionTopMenu);
+}, { passive: true });
 function toggleRefMenu(ev) { toggleTopMenu('tb-ref-wrap', ev); }
 function closeRefMenu() { closeAllTopMenus(); }
 document.addEventListener('click', (e) => {

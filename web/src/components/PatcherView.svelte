@@ -25,11 +25,18 @@
   } from '../lib/patcher-client';
   import { appState, consumePendingPatcherDrop, showGuideToast } from '../lib/state.svelte';
   import { classifyDroppedFiles, extractDroppedFiles } from '../lib/drop-router';
-
-  const CLEAN_B2_SHA256 = '2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a';
-  const CLEAN_B2_SIZE = 536870912;
-  const CASCADE_W2_SHA256 = '184b2f953768806bdc2dda79dc99aae8cea059d43e270ceeea19db7c5e88e819';
-  const CASCADE_W2_SIZE = 319291392;
+  import {
+    CASCADE_W2_SHA256,
+    CASCADE_W2_SIZE,
+    CLEAN_B2_SHA256,
+    CLEAN_B2_SIZE,
+    detectAlternateBuildOption,
+    formatBuildSummaryLabel,
+    pickInitialFormState,
+    resolvePatcherRelease,
+    type BuildSource,
+    type OutputPlatform,
+  } from '../lib/patcher-form';
 
   type RomSlotKey = 'black2' | 'cascade-w2' | 'custom';
 
@@ -40,10 +47,12 @@
 
   let manifest = $state<PatchManifest | null>(null);
   let manifestLoaded = $state(false);
-  let selectedId = $state<string>('custom');
+  let buildSource = $state<BuildSource>('hosted');
+  let outputPlatform = $state<OutputPlatform>('nds-rom');
+  let use3dBackgrounds = $state<boolean>(false);
 
-  // Remember inspected ROMs per input family so switching between Level 1 (Black 2)
-  // and Level 2 (Cascade White 2) restores the matching ROM without re-hashing.
+  // Remember inspected ROMs per input family so toggling between Classic 2D (Black 2)
+  // and 3D Backgrounds (Cascade White 2) restores the matching ROM without re-hashing.
   let cachedRoms = $state<Partial<Record<RomSlotKey, CachedRomEntry>>>({});
 
   let romFile = $state.raw<File | null>(null);
@@ -52,7 +61,7 @@
   let romInspectProgress = $state<PatchProgressEvent | null>(null);
   let romError = $state('');
 
-  // Shared companion patch (e.g. boundless-black-2-v1.1.0.xdelta) — persisted across Level 1 & Level 2
+  // Shared companion patch (e.g. boundless-black-2-v1.1.0.xdelta) — persisted across Classic 2D & 3D builds
   let companionFile = $state.raw<File | null>(null);
   let companionInfo = $state<FileInspectResult | null>(null);
   let companionInspecting = $state(false);
@@ -75,40 +84,43 @@
   let copiedKey = $state<string>('');
   let _copyTimer: ReturnType<typeof setTimeout> | null = null;
 
+  const isCustomMode = $derived<boolean>(buildSource === 'custom');
+
   const selectedRelease = $derived<PatchReleaseEntry | null>(
-    selectedId === 'custom'
-      ? null
-      : (manifest?.releases.find((r) => r.id === selectedId) ?? null),
+    isCustomMode ? null : resolvePatcherRelease(manifest?.releases, outputPlatform, use3dBackgrounds),
   );
 
   const companionSpec = $derived<PatchCompanionSpec | null>(
     selectedRelease?.companionPatch ?? null,
   );
 
-  const level1Releases = $derived<PatchReleaseEntry[]>(
-    (manifest?.releases ?? []).filter((r) => r.level === 1),
+  const hasOfficialReleases = $derived<boolean>((manifest?.releases?.length ?? 0) > 0);
+  const hasNdsOption = $derived<boolean>(
+    !hasOfficialReleases || (manifest?.releases ?? []).some((r) => r.platform === 'nds-rom'),
   );
-  const level2Releases = $derived<PatchReleaseEntry[]>(
-    (manifest?.releases ?? []).filter((r) => r.level === 2),
+  const hasCiaOption = $derived<boolean>(
+    !hasOfficialReleases || (manifest?.releases ?? []).some((r) => r.platform === '3ds-cia'),
   );
-  const otherReleases = $derived<PatchReleaseEntry[]>(
-    (manifest?.releases ?? []).filter((r) => r.level !== 1 && r.level !== 2),
+  const hasClassicOption = $derived<boolean>(
+    !hasOfficialReleases ||
+      (manifest?.releases ?? []).some((r) => r.platform === outputPlatform && !r.has3dBackgrounds),
   );
-  const hasMultiLevelGroups = $derived<boolean>(
-    level1Releases.length > 0 && level2Releases.length > 0,
+  const has3dOption = $derived<boolean>(
+    !hasOfficialReleases ||
+      (manifest?.releases ?? []).some((r) => r.platform === outputPlatform && Boolean(r.has3dBackgrounds)),
   );
 
   function slotKeyForRelease(rel: PatchReleaseEntry | null): RomSlotKey {
     if (!rel) return 'custom';
     const sha = rel.expectedInputSha256?.toLowerCase();
-    if (sha === CASCADE_W2_SHA256 || rel.level === 2 || rel.expectedInputGameCode === 'IRDO') {
+    if (sha === CASCADE_W2_SHA256 || Boolean(rel.has3dBackgrounds) || rel.expectedInputGameCode === 'IRDO') {
       return 'cascade-w2';
     }
     return 'black2';
   }
 
   const activeSlotKey = $derived<RomSlotKey>(slotKeyForRelease(selectedRelease));
-  const isLevel2Selected = $derived<boolean>(activeSlotKey === 'cascade-w2');
+  const requiresCascadeRom = $derived<boolean>(activeSlotKey === 'cascade-w2');
 
   const expectedInputTitle = $derived<string>(
     selectedRelease?.expectedInputTitle || 'Pokémon Black 2 (USA, Europe).nds',
@@ -123,7 +135,7 @@
     (selectedRelease?.expectedInputSha256 || CLEAN_B2_SHA256).toLowerCase(),
   );
   const expectedInputShortName = $derived<string>(
-    isLevel2Selected ? 'Cascade White 2' : 'Clean Black 2',
+    requiresCascadeRom ? 'Cascade White 2' : 'Clean Black 2',
   );
 
   const hasHostedParts = $derived<boolean>(
@@ -151,34 +163,20 @@
     return companionInfo.sha256 === companionSpec.sha256.toLowerCase() ? 'exact' : 'mismatch';
   })());
 
-  // Detect when a user dropped the valid ROM for the *other* level so we can offer a 1-click switch.
-  const detectedOtherLevel = $derived<{ level: 1 | 2; label: string; targetId: string } | null>((() => {
-    if (!romInfo || romMatchState !== 'mismatch' || selectedId === 'custom') return null;
-    const isB2 =
-      romInfo.rawSha256 === CLEAN_B2_SHA256 ||
-      (romInfo.isTrimmed && romInfo.virtualSize === CLEAN_B2_SIZE && romInfo.paddedSha256 === CLEAN_B2_SHA256);
-    const isCw2 = romInfo.rawSha256 === CASCADE_W2_SHA256;
-    const preferredPlatform = selectedRelease?.platform;
-
-    if (isCw2 && !isLevel2Selected && level2Releases.length > 0) {
-      const target =
-        level2Releases.find((r) => r.platform === preferredPlatform && r.parts.length > 0) ||
-        level2Releases.find((r) => r.platform === preferredPlatform) ||
-        level2Releases[0];
-      return { level: 2, label: 'Cascade White 2 v0.1.82 ROM', targetId: target.id };
-    }
-    if (isB2 && isLevel2Selected && level1Releases.length > 0) {
-      const target =
-        level1Releases.find((r) => r.platform === preferredPlatform && r.parts.length > 0) ||
-        level1Releases.find((r) => r.platform === preferredPlatform) ||
-        level1Releases[0];
-      return { level: 1, label: 'Clean Pokémon Black 2 ROM', targetId: target.id };
-    }
-    return null;
-  })());
+  // Detect when a user dropped the valid ROM for the alternate background option so we can offer a 1-click toggle.
+  const alternateSuggestion = $derived(
+    detectAlternateBuildOption(
+      romInfo,
+      romMatchState,
+      buildSource,
+      outputPlatform,
+      use3dBackgrounds,
+      manifest?.releases,
+    ),
+  );
 
   const targetReady = $derived<boolean>(
-    selectedId === 'custom' ? !!localPatchFile : hasHostedParts,
+    isCustomMode ? !!localPatchFile : hasHostedParts,
   );
 
   const companionReady = $derived<boolean>(
@@ -189,26 +187,33 @@
     !!romFile &&
       !!romInfo &&
       !romInspecting &&
-      (selectedId === 'custom' || romMatchState === 'exact' || romMatchState === 'trimmed-ok'),
+      (isCustomMode || romMatchState === 'exact' || romMatchState === 'trimmed-ok'),
   );
 
-  const inputsReady = $derived<boolean>(romReady && companionReady);
+  const inputsReady = $derived<boolean>(
+    isCustomMode ? romReady && !!localPatchFile : romReady && companionReady,
+  );
 
   const outputName = $derived<string>(
-    selectedId === 'custom'
+    isCustomMode
       ? (customOutputName.trim() || 'patched-output.nds')
-      : (selectedRelease?.outputFilename || 'boundless-black2-enhanced-redux.nds'),
+      : (selectedRelease?.outputFilename ||
+          `boundless-black2-enhanced-redux${use3dBackgrounds ? '-3d' : ''}${outputPlatform === '3ds-cia' ? '.cia' : '.nds'}`),
   );
 
   const outputExt = $derived<'.nds' | '.cia'>(
-    selectedRelease?.platform === 'nds-rom' || (selectedId === 'custom' && /\.nds$/i.test(outputName))
-      ? '.nds'
-      : '.cia',
+    isCustomMode
+      ? (/\.cia$/i.test(outputName) ? '.cia' : '.nds')
+      : (outputPlatform === '3ds-cia' ? '.cia' : '.nds'),
+  );
+
+  const buildSummaryLabel = $derived<string>(
+    formatBuildSummaryLabel(buildSource, outputPlatform, use3dBackgrounds, localPatchFile?.name),
   );
 
   const canStartPatch = $derived<boolean>((() => {
     if (patching || romInspecting || companionInspecting || !romFile || !romInfo) return false;
-    if (selectedId === 'custom') {
+    if (isCustomMode) {
       return !!localPatchFile;
     }
     if (!selectedRelease || !hasHostedParts) return false;
@@ -222,20 +227,20 @@
     if (companionInspecting) return `Verifying ${companionSpec?.filename || 'companion patch'} checksum…`;
     if (!romFile) return `Select or drop your ${expectedInputTitle} in Step 2 first.`;
     if (!romInfo) return 'Resolve the ROM error in Step 2 before building.';
-    if (selectedId === 'custom' && !localPatchFile) {
+    if (isCustomMode && !localPatchFile) {
       return 'Drop or browse for a local .vcdiff.gz or .xdelta patch file in Step 2 to enable building.';
     }
     if (selectedRelease && romMatchState === 'mismatch') {
-      return `Your .nds SHA-256 does not match ${expectedInputTitle}. Supply the matching ROM or switch target level.`;
+      return `Your .nds SHA-256 does not match ${expectedInputTitle}. Supply the matching ROM or toggle Battle Backgrounds in Step 1.`;
     }
     if (companionSpec && !companionFile) {
-      return `Select or drop ${companionSpec.filename} in Step 2 (required for both Level 1 & Level 2 builds).`;
+      return `Select or drop ${companionSpec.filename} in Step 2 to continue.`;
     }
     if (companionSpec && companionMatchState === 'mismatch') {
       return `Your companion patch SHA-256 does not match ${companionSpec.filename}. Use the official v1.1.0 release.`;
     }
     if (selectedRelease && !hasHostedParts) {
-      return 'Hosted release chunks are not uploaded to CDN yet — switch to Custom Local Patch File to apply a local .vcdiff.gz / .xdelta patch.';
+      return 'Hosted release chunks are not uploaded to CDN yet — switch to Custom Local Patch in Step 1 to apply a local .vcdiff.gz / .xdelta patch.';
     }
     return '';
   })());
@@ -247,7 +252,7 @@
     if (companionSpec?.mode === 'composite') {
       return `cat "CascadeWhite2.nds" ${companionSpec.filename} > merged.bin && gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s merged.bin - ${outputName}`;
     }
-    const srcName = isLevel2Selected ? 'CascadeWhite2.nds' : 'Black 2.nds';
+    const srcName = requiresCascadeRom ? 'CascadeWhite2.nds' : 'Black 2.nds';
     return `gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s "${srcName}" - ${outputName}`;
   })());
 
@@ -285,22 +290,16 @@
       .then((m) => {
         manifest = m;
         manifestLoaded = true;
-        if (m && m.releases.length > 0) {
-          if (!localPatchFile) {
-            const playable =
-              m.releases.find((r) => r.featured && r.parts.length > 0) ||
-              m.releases.find((r) => r.parts.length > 0) ||
-              m.releases.find((r) => r.featured) ||
-              m.releases[0];
-            selectedId = playable ? playable.id : 'custom';
-          }
-        } else {
-          selectedId = 'custom';
+        if (!localPatchFile) {
+          const init = pickInitialFormState(m?.releases);
+          buildSource = init.source;
+          outputPlatform = init.platform;
+          use3dBackgrounds = init.use3dBackgrounds;
         }
       })
       .catch(() => {
         manifestLoaded = true;
-        selectedId = 'custom';
+        buildSource = 'custom';
       });
   });
 
@@ -308,10 +307,10 @@
     void appState.patcherDropSeq;
     const { rom, patch } = consumePendingPatcherDrop();
     if (patch) {
-      if (companionSpec && selectedId !== 'custom') {
+      if (companionSpec && !isCustomMode) {
         handleCompanionPicked(patch);
       } else {
-        selectedId = 'custom';
+        setBuildSource('custom');
         handleLocalPatchPicked(patch);
       }
     }
@@ -320,14 +319,12 @@
     }
   });
 
-  function selectTarget(id: string): void {
-    if (patching) return;
-    selectedId = id;
+  function syncRomForForm(nextSource: BuildSource, nextPlatform: OutputPlatform, nextUse3d: boolean): void {
     patchError = '';
     patchResult = null;
     romError = '';
 
-    const nextRel = id === 'custom' ? null : (manifest?.releases.find((r) => r.id === id) ?? null);
+    const nextRel = nextSource === 'custom' ? null : resolvePatcherRelease(manifest?.releases, nextPlatform, nextUse3d);
     const nextSlot = slotKeyForRelease(nextRel);
     const cached = cachedRoms[nextSlot];
     if (cached) {
@@ -346,6 +343,24 @@
     }
   }
 
+  function setBuildSource(next: BuildSource): void {
+    if (patching || buildSource === next) return;
+    buildSource = next;
+    syncRomForForm(next, outputPlatform, use3dBackgrounds);
+  }
+
+  function setOutputPlatform(next: OutputPlatform): void {
+    if (patching || outputPlatform === next) return;
+    outputPlatform = next;
+    syncRomForForm(buildSource, next, use3dBackgrounds);
+  }
+
+  function setUse3dBackgrounds(next: boolean): void {
+    if (patching || use3dBackgrounds === next) return;
+    use3dBackgrounds = next;
+    syncRomForForm(buildSource, outputPlatform, next);
+  }
+
   async function handleRomPicked(file: File | null | undefined): Promise<void> {
     if (!file || patching) return;
     romFile = file;
@@ -358,7 +373,7 @@
 
     try {
       const inspectExpectedSize =
-        selectedId === 'custom'
+        isCustomMode
           ? (customPadTo512 && file.size < CLEAN_B2_SIZE ? CLEAN_B2_SIZE : file.size)
           : expectedInputSize;
 
@@ -377,7 +392,7 @@
         cachedRoms = { ...cachedRoms, black2: { file, info } };
       } else if (info.rawSha256 === CASCADE_W2_SHA256) {
         cachedRoms = { ...cachedRoms, 'cascade-w2': { file, info } };
-      } else if (selectedId === 'custom') {
+      } else if (isCustomMode) {
         cachedRoms = { ...cachedRoms, custom: { file, info } };
       }
     } catch (err) {
@@ -478,10 +493,10 @@
       (window as any).__bb2HandleDroppedFiles([saveFile]);
     }
     if (patchFile) {
-      if (companionSpec && selectedId !== 'custom') {
+      if (companionSpec && !isCustomMode) {
         handleCompanionPicked(patchFile);
       } else {
-        selectedId = 'custom';
+        setBuildSource('custom');
         handleLocalPatchPicked(patchFile);
       }
     }
@@ -586,7 +601,7 @@
 
     patching = true;
     patchProgress = {
-      phase: companionSpec?.mode === 'chain' ? 'stage-1' : selectedId === 'custom' ? 'apply-patch' : 'download-patch',
+      phase: companionSpec?.mode === 'chain' ? 'stage-1' : isCustomMode ? 'apply-patch' : 'download-patch',
       stageIndex: 1,
       stageCount: companionSpec?.mode === 'chain' ? 2 : 1,
       fraction: 0,
@@ -597,13 +612,13 @@
           ? `Stage 1/2: Applying ${companionSpec.stage1OutputLabel || companionSpec.filename}...`
           : companionSpec?.mode === 'composite'
             ? 'Preparing 3-way merge stream...'
-            : selectedId === 'custom'
+            : isCustomMode
               ? 'Reading local patch...'
               : 'Connecting to patch stream...',
     };
 
     const virtualRomSize =
-      selectedId === 'custom'
+      isCustomMode
         ? (customPadTo512 && romFile.size < CLEAN_B2_SIZE ? CLEAN_B2_SIZE : romFile.size)
         : (romMatchState === 'trimmed-ok' ? selectedRelease!.expectedInputSize : romFile.size);
 
@@ -617,8 +632,8 @@
       companionStage1ExpectedSize: companionSpec?.stage1OutputSize,
       companionStage1ExpectedSha256: companionSpec?.stage1OutputSha256,
       companionStage1Label: companionSpec?.stage1OutputLabel,
-      localPatchFile: selectedId === 'custom' ? localPatchFile! : undefined,
-      parts: selectedId === 'custom' ? undefined : parts,
+      localPatchFile: isCustomMode ? localPatchFile! : undefined,
+      parts: isCustomMode ? undefined : parts,
       totalPatchSize: selectedRelease?.patchSize,
       expectedOutputSize: selectedRelease?.outputSize,
       expectedOutputSha256: selectedRelease?.outputSha256,
@@ -665,68 +680,15 @@
   }
 </script>
 
-{#snippet releaseCard(rel: PatchReleaseEntry)}
-  {@const active = selectedId === rel.id}
-  {@const hosted = rel.parts && rel.parts.length > 0}
-  <button
-    type="button"
-    class="patch-target"
-    class:active
-    class:is-unhosted={!hosted}
-    class:is-level2={rel.level === 2}
-    role="radio"
-    aria-checked={active}
-    disabled={patching}
-    onclick={() => selectTarget(rel.id)}
-  >
-    <div class="pt-head">
-      <span class="pt-radio" aria-hidden="true">
-        {#if active}
-          <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg>
-        {/if}
-      </span>
-      <span class="pt-title">{rel.title}</span>
-      {#if rel.levelLabel}
-        <span class="pt-badge" class:pt-badge-l1={rel.level === 1} class:pt-badge-l2={rel.level === 2}>{rel.levelLabel}</span>
-      {/if}
-      {#if rel.badge}
-        <span class="pt-badge" class:pt-badge-cia={rel.platform === '3ds-cia'}>{rel.badge}</span>
-      {/if}
-    </div>
-    <div class="pt-sub">{rel.subtitle}</div>
-    <div class="pt-meta-chips">
-      <span class="pt-chip">v{rel.version}</span>
-      <span class="pt-chip">Base: {rel.expectedInputGameCode === 'IRDO' ? 'Cascade White 2' : 'Black 2'} ({rel.expectedInputGameCode})</span>
-      {#if rel.companionPatch}
-        <span class="pt-chip">{rel.companionPatch.mode === 'composite' ? '3-Way Merge + BB2 Patch' : '2-Stage + BB2 Patch'}</span>
-      {/if}
-      <span class="pt-chip">{rel.patchSize > 0 ? `Delta ${formatBytes(rel.patchSize)}` : 'Delta not hosted'}</span>
-      {#if rel.outputSize > 0}
-        <span class="pt-chip">Output {formatBytes(rel.outputSize)}</span>
-      {/if}
-      {#if rel.titleId}
-        <span class="pt-chip is-mono">TID {rel.titleId}</span>
-      {/if}
-    </div>
-    {#if !hosted}
-      <div class="pt-unhosted">
-        <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-warn"/></svg>
-        <span>CDN chunks not published yet — generate locally via <code>{rel.platform === 'nds-rom' ? 'make release-web-local' : 'make release-cia-local'}</code> or use <strong>Custom Local Patch</strong> below.</span>
-      </div>
-    {/if}
-  </button>
-{/snippet}
-
-<section id="vol-patcher" class="patch-wrap" aria-label="Multi-Level ROM &amp; 3DS CIA Patcher">
+<section id="vol-patcher" class="patch-wrap" aria-label="Client-Side ROM &amp; 3DS CIA Patcher">
   <!-- Header matching Strategy Guide & Trainer Profile hierarchy -->
   <header class="patch-top-hdr">
     <div class="patch-top-copy">
-      <div class="patch-kicker">100% Client-Side · Multi-Level &amp; 3-Way Merge · Zero ROM Upload</div>
+      <div class="patch-kicker">100% Client-Side · Zero ROM Upload · SHA-256 Verified</div>
       <h1 class="patch-title">ROM &amp; New 3DS CIA Patcher</h1>
       <p class="patch-sub">
-        Build <strong>Level 1</strong> (main Redux without 3D backgrounds) from clean <strong>Pokémon Black 2</strong> +
-        <strong>Boundless Black 2 v1.1.0</strong>, or build <strong>Level 2</strong> (full Redux + 84 3D backgrounds) via
-        a 1-pass 3-way merge of your <strong>Cascade White 2</strong> ROM + <strong>Boundless Black 2 v1.1.0</strong> patch.
+        Pick your output format and battle backgrounds below, supply your ROM and <strong>Boundless Black 2 v1.1.0</strong> patch,
+        and build your DS ROM or native New 3DS CIA locally in the browser.
       </p>
     </div>
     <div class="patch-spec-strip" aria-label="Patcher guarantees">
@@ -736,7 +698,7 @@
       </span>
       <span class="patch-spec-chip">
         <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-sliders"/></svg>
-        <span>3-Way Merge</span>
+        <span>100% Local</span>
       </span>
       <span class="patch-spec-chip">
         <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-shield"/></svg>
@@ -756,14 +718,14 @@
         {/if}
       </span>
       <div class="ps-copy">
-        <b>Output Target</b>
+        <b>Configure Build</b>
         <span>
-          {#if selectedId === 'custom'}
-            {localPatchFile ? localPatchFile.name : 'Custom local patch'}
+          {#if isCustomMode}
+            {buildSummaryLabel}
           {:else if hasHostedParts}
-            {selectedRelease?.levelLabel || selectedRelease?.badge || 'Hosted release'}
+            {buildSummaryLabel}
           {:else}
-            Release not hosted yet
+            {buildSummaryLabel} · Not hosted
           {/if}
         </span>
       </div>
@@ -774,31 +736,33 @@
     <div
       class="ps-step"
       class:is-done={inputsReady}
-      class:is-warn={(romMatchState === 'mismatch' || companionMatchState === 'mismatch') && selectedId !== 'custom'}
+      class:is-warn={(romMatchState === 'mismatch' || companionMatchState === 'mismatch') && !isCustomMode}
       class:is-active={targetReady && !inputsReady}
     >
       <span class="ps-dot" aria-hidden="true">
         {#if inputsReady}
           <svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg>
-        {:else if (romMatchState === 'mismatch' || companionMatchState === 'mismatch') && selectedId !== 'custom'}
+        {:else if (romMatchState === 'mismatch' || companionMatchState === 'mismatch') && !isCustomMode}
           <svg class="ui-ic" aria-hidden="true"><use href="#ic-warn"/></svg>
         {:else}
           2
         {/if}
       </span>
       <div class="ps-copy">
-        <b>{companionSpec ? 'ROM + BB2 Patch' : 'Base .nds ROM'}</b>
+        <b>{isCustomMode ? 'ROM + Local Patch' : companionSpec ? 'ROM + BB2 Patch' : 'Base .nds ROM'}</b>
         <span>
           {#if romInspecting || companionInspecting}
             Verifying checksums…
           {:else if inputsReady}
-            {companionSpec ? `Verified ${expectedInputGameCode} + BB2 v1.1.0` : `Verified ${expectedInputGameCode}`}
+            {isCustomMode ? 'ROM & patch loaded' : companionSpec ? `Verified ${expectedInputGameCode} + BB2 v1.1.0` : `Verified ${expectedInputGameCode}`}
           {:else if romMatchState === 'mismatch' || companionMatchState === 'mismatch'}
             Checksum mismatch
           {:else if romReady && companionSpec && !companionFile}
             ROM verified · add BB2 patch
+          {:else if romReady && isCustomMode && !localPatchFile}
+            ROM loaded · add local patch
           {:else}
-            Drop {expectedInputGameCode} .nds{companionSpec ? ' + BB2 .xdelta' : ''}
+            Drop {expectedInputGameCode} .nds{companionSpec ? ' + BB2 .xdelta' : isCustomMode ? ' + local patch' : ''}
           {/if}
         </span>
       </div>
@@ -833,7 +797,7 @@
 
   <!-- Main 2-Column Workspace -->
   <div class="patch-grid">
-    <!-- STEP 1: Output Target -->
+    <!-- STEP 1: Build Configuration Form -->
     <div class="patch-card">
       <div class="patch-card-head">
         <div class="patch-head-id">
@@ -845,12 +809,12 @@
             </svg>
           </span>
           <div class="patch-head-titles">
-            <h2>1. Choose Build Level &amp; Format</h2>
-            <p>Pick Level 1 (Black 2 + BB2 · No 3D BGs), Level 2 (Cascade White 2 + BB2 · 3-Way Merge), or local patch</p>
+            <h2>1. Configure Build</h2>
+            <p>Select your output format, battle backgrounds, or a local patch file</p>
           </div>
         </div>
-        <span class="patch-status-pill" class:is-ok={targetReady} class:is-warn={selectedRelease && !hasHostedParts}>
-          {#if selectedId === 'custom'}
+        <span class="patch-status-pill" class:is-ok={targetReady} class:is-warn={!isCustomMode && !!selectedRelease && !hasHostedParts}>
+          {#if isCustomMode}
             {localPatchFile ? 'Patch Loaded' : 'Local Mode'}
           {:else if hasHostedParts}
             Hosted Ready
@@ -860,74 +824,204 @@
         </span>
       </div>
 
-      <div class="patch-targets" role="radiogroup" aria-label="Patch target builds">
-        {#if manifest && manifest.releases.length > 0}
-          {#if hasMultiLevelGroups}
-            <div class="pt-level-hdr">
-              <span class="pt-level-tag is-l1">Level 1 · Main Redux (No 3D Backgrounds)</span>
-              <span class="pt-level-req">Needs <code>Black 2.nds</code> + <code>BB2 v1.1.0.xdelta</code></span>
-            </div>
-            {#each level1Releases as rel (rel.id)}
-              {@render releaseCard(rel)}
-            {/each}
+      <div class="pform">
+        <!-- Patch Source Segmented Control -->
+        <div class="pform-field">
+          <div class="pform-lbl">Patch Source</div>
+          <div class="pform-seg" role="tablist" aria-label="Patch source">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isCustomMode}
+              class="pform-seg-btn"
+              class:active={!isCustomMode}
+              disabled={patching || (manifestLoaded && !hasOfficialReleases)}
+              onclick={() => setBuildSource('hosted')}
+            >
+              Official Release
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isCustomMode}
+              class="pform-seg-btn"
+              class:active={isCustomMode}
+              disabled={patching}
+              onclick={() => setBuildSource('custom')}
+            >
+              Custom Local Patch
+            </button>
+          </div>
+        </div>
 
-            <div class="pt-level-hdr">
-              <span class="pt-level-tag is-l2">Level 2 · Full Build + 3D Backgrounds</span>
-              <span class="pt-level-req">Needs <code>Cascade White 2.nds</code> + <code>BB2 v1.1.0.xdelta</code></span>
-            </div>
-            {#each level2Releases as rel (rel.id)}
-              {@render releaseCard(rel)}
-            {/each}
-
-            {#if otherReleases.length > 0}
-              <div class="pt-level-hdr">
-                <span class="pt-level-tag">Additional Builds</span>
-              </div>
-              {#each otherReleases as rel (rel.id)}
-                {@render releaseCard(rel)}
-              {/each}
-            {/if}
+        {#if !isCustomMode}
+          {#if !manifestLoaded}
+            <div class="patch-muted-note">Loading release manifest…</div>
           {:else}
-            {#each manifest.releases as rel (rel.id)}
-              {@render releaseCard(rel)}
-            {/each}
-          {/if}
-        {:else if !manifestLoaded}
-          <div class="patch-muted-note">Loading release manifest…</div>
-        {/if}
+            <!-- Output Format Field -->
+            <div class="pform-field">
+              <div class="pform-lbl">Output Format</div>
+              <div class="pform-choices" role="radiogroup" aria-label="Output format">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={outputPlatform === 'nds-rom'}
+                  class="pform-choice"
+                  class:active={outputPlatform === 'nds-rom'}
+                  disabled={patching || !hasNdsOption}
+                  onclick={() => setOutputPlatform('nds-rom')}
+                >
+                  <div class="pform-ch-top">
+                    <span class="pform-ch-title">DS ROM</span>
+                    <span class="pform-pill is-nds">.nds</span>
+                  </div>
+                  <span class="pform-ch-desc">melonDS, Delta, RetroArch &amp; TWiLight</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={outputPlatform === '3ds-cia'}
+                  class="pform-choice"
+                  class:active={outputPlatform === '3ds-cia'}
+                  disabled={patching || !hasCiaOption}
+                  onclick={() => setOutputPlatform('3ds-cia')}
+                >
+                  <div class="pform-ch-top">
+                    <span class="pform-ch-title">New 3DS</span>
+                    <span class="pform-pill is-cia">.cia</span>
+                  </div>
+                  <span class="pform-ch-desc">Widescreen, 3D, speed-up &amp; LiveSync</span>
+                </button>
+              </div>
+            </div>
 
-        <button
-          type="button"
-          class="patch-target"
-          class:active={selectedId === 'custom'}
-          role="radio"
-          aria-checked={selectedId === 'custom'}
-          disabled={patching}
-          onclick={() => selectTarget('custom')}
-        >
-          <div class="pt-head">
-            <span class="pt-radio" aria-hidden="true">
-              {#if selectedId === 'custom'}
-                <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg>
-              {/if}
+            <!-- Battle Backgrounds Field -->
+            <div class="pform-field">
+              <div class="pform-lbl">Battle Backgrounds</div>
+              <div class="pform-choices" role="radiogroup" aria-label="Battle backgrounds">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!use3dBackgrounds}
+                  class="pform-choice"
+                  class:active={!use3dBackgrounds}
+                  disabled={patching || !hasClassicOption}
+                  onclick={() => setUse3dBackgrounds(false)}
+                >
+                  <div class="pform-ch-top">
+                    <span class="pform-ch-title">Classic 2D</span>
+                    <span class="pform-pill is-2d">2D</span>
+                  </div>
+                  <span class="pform-ch-desc">Uses clean <code>Black 2.nds</code></span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={use3dBackgrounds}
+                  class="pform-choice"
+                  class:active={use3dBackgrounds}
+                  disabled={patching || !has3dOption}
+                  onclick={() => setUse3dBackgrounds(true)}
+                >
+                  <div class="pform-ch-top">
+                    <span class="pform-ch-title">3D Backdrops</span>
+                    <span class="pform-pill is-3d">84 3D</span>
+                  </div>
+                  <span class="pform-ch-desc">Uses <code>Cascade White 2.nds</code></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Resolved Build Summary -->
+            {#if selectedRelease}
+              <div class="pform-summary">
+                <div class="pform-sum-hdr">
+                  <span class="pform-sum-k">Build Summary</span>
+                  <span class="pform-sum-ver">v{selectedRelease.version}</span>
+                </div>
+                <dl class="pform-sum-grid">
+                  <div class="pform-sum-row">
+                    <dt>Output</dt>
+                    <dd class="is-mono">{selectedRelease.outputFilename}</dd>
+                  </div>
+                  <div class="pform-sum-row">
+                    <dt>Base ROM</dt>
+                    <dd>{requiresCascadeRom ? 'Cascade White 2 v0.1.82' : 'Pokémon Black 2'} (<code>{selectedRelease.expectedInputGameCode}</code>)</dd>
+                  </div>
+                  {#if selectedRelease.companionPatch}
+                    <div class="pform-sum-row">
+                      <dt>Patch</dt>
+                      <dd class="is-mono">{selectedRelease.companionPatch.filename}</dd>
+                    </div>
+                  {/if}
+                  <div class="pform-sum-row">
+                    <dt>Delta</dt>
+                    <dd>
+                      {#if selectedRelease.patchSize > 0}
+                        {formatBytes(selectedRelease.patchSize)}
+                        {#if selectedRelease.outputSize > 0}
+                          → {formatBytes(selectedRelease.outputSize)}
+                        {/if}
+                      {:else}
+                        Not hosted yet
+                      {/if}
+                    </dd>
+                  </div>
+                  {#if selectedRelease.titleId}
+                    <div class="pform-sum-row">
+                      <dt>Title ID</dt>
+                      <dd class="is-mono">{selectedRelease.titleId}</dd>
+                    </div>
+                  {/if}
+                </dl>
+
+                {#if !hasHostedParts}
+                  <div class="pform-unhosted">
+                    <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-warn"/></svg>
+                    <span>
+                      CDN chunks not published yet — generate locally via
+                      <code>{outputPlatform === 'nds-rom' ? 'make release-web-local' : 'make release-cia-local'}</code>
+                      or switch to <strong>Custom Local Patch</strong> above.
+                    </span>
+                  </div>
+                {/if}
+              </div>
+            {/if}
+          {/if}
+        {:else}
+          <!-- Custom Local Patch Form Options -->
+          <div class="pform-custom-note">
+            Apply any local <code>.vcdiff.gz</code> or uncompressed <code>.xdelta</code>
+            (<code>xdelta3 -S none</code>) 100% offline. Supports both <code>.nds</code> and <code>.cia</code> outputs.
+          </div>
+
+          <label class="custom-field">
+            <span>Output Filename</span>
+            <input
+              type="text"
+              bind:value={customOutputName}
+              disabled={patching}
+              placeholder="boundless-black2-enhanced-redux.nds"
+            />
+          </label>
+
+          <label class="patch-toggle-row">
+            <span class="patch-toggle-lbl">
+              <b>Auto-pad trimmed <code>.nds</code> to 512 MB</b>
+              <span>Fills trailing bytes with <code>0xFF</code> to match untrimmed Black 2 dumps (disable for Cascade White 2 ROMs)</span>
             </span>
-            <span class="pt-title">Custom Local Patch File</span>
-            <span class="pt-badge pt-badge-custom">Offline / Local</span>
-          </div>
-          <div class="pt-sub">
-            Apply any <code>.vcdiff.gz</code> or uncompressed <code>.xdelta</code> (<code>xdelta3 -S none</code>) generated by <code>make release-web</code> or <code>make release-cia</code>.
-          </div>
-          <div class="pt-meta-chips">
-            <span class="pt-chip">100% Offline</span>
-            <span class="pt-chip">Supports .nds &amp; .cia</span>
-          </div>
-        </button>
+            <span class="patch-switch">
+              <input type="checkbox" bind:checked={customPadTo512} disabled={patching} />
+              <span class="patch-switch-track"></span>
+            </span>
+          </label>
+        {/if}
       </div>
 
-      {#if selectedRelease?.highlights && selectedRelease.highlights.length > 0}
+      {#if !isCustomMode && selectedRelease?.highlights && selectedRelease.highlights.length > 0}
         <ul class="patch-highlights">
           {#each selectedRelease.highlights as hl}
-            <li title={hl.replace(/`/g, '')}>
+            <li>
               <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-check"/></svg>
               <span>
                 {#each parseInlineCode(hl) as seg}
@@ -959,9 +1053,13 @@
           <div class="patch-head-titles">
             <h2>2. Supply Required Files</h2>
             <p>
-              <strong>{expectedInputTitle}</strong> (<code>{expectedInputGameCode}</code>)
-              {#if companionSpec}
-                + <strong>{companionSpec.filename}</strong>
+              {#if isCustomMode}
+                Base <strong>.nds ROM</strong> + local <strong>.vcdiff.gz / .xdelta</strong> patch
+              {:else}
+                <strong>{expectedInputTitle}</strong> (<code>{expectedInputGameCode}</code>)
+                {#if companionSpec}
+                  + <strong>{companionSpec.filename}</strong>
+                {/if}
               {/if}
             </p>
           </div>
@@ -969,16 +1067,16 @@
         <span
           class="patch-status-pill"
           class:is-ok={inputsReady}
-          class:is-warn={romMatchState === 'mismatch' || companionMatchState === 'mismatch'}
+          class:is-warn={!isCustomMode && (romMatchState === 'mismatch' || companionMatchState === 'mismatch')}
           class:is-sky={romInspecting || companionInspecting}
         >
           {#if romInspecting || companionInspecting}
             Verifying…
           {:else if inputsReady}
             All Verified
-          {:else if romMatchState === 'mismatch' || companionMatchState === 'mismatch'}
+          {:else if !isCustomMode && (romMatchState === 'mismatch' || companionMatchState === 'mismatch')}
             Mismatch
-          {:else if romReady && companionSpec}
+          {:else if romReady && (companionSpec || isCustomMode)}
             1 / 2 Ready
           {:else}
             Awaiting Files
@@ -986,8 +1084,8 @@
         </span>
       </div>
 
-      {#if companionSpec}
-        <div class="patch-level2-note" class:is-level1-flow={companionSpec.mode === 'chain'}>
+      {#if companionSpec && !isCustomMode}
+        <div class="patch-pipeline-note" class:is-chain-flow={companionSpec.mode === 'chain'}>
           <div class="pl2-flow" aria-label="Patch pipeline flow">
             {#if companionSpec.mode === 'chain'}
               <span class="pl2-node">Black 2.nds</span>
@@ -996,7 +1094,7 @@
               <span class="pl2-arrow" aria-hidden="true">→</span>
               <span class="pl2-node is-accent">+ Redux Delta</span>
               <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-done">No-3D Build</span>
+              <span class="pl2-node is-done">Classic 2D Build</span>
             {:else}
               <span class="pl2-node">Cascade White 2 ROM</span>
               <span class="pl2-arrow" aria-hidden="true">+</span>
@@ -1004,7 +1102,7 @@
               <span class="pl2-arrow" aria-hidden="true">→</span>
               <span class="pl2-node is-accent">3-Way Merge Delta</span>
               <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-done">Full Redux + 3D BGs</span>
+              <span class="pl2-node is-done">+3D Backdrops Build</span>
             {/if}
           </div>
           <p>{companionSpec.description || selectedRelease?.inputHint}</p>
@@ -1013,8 +1111,10 @@
 
       <!-- Input 2A: Base .nds ROM -->
       <div class="patch-sub-label">
-        <span>2A. {isLevel2Selected ? 'Cascade White 2 v0.1.82 ROM' : 'Base Pokémon Black 2 ROM'}</span>
-        <code>{expectedInputGameCode}</code>
+        <span>2A. {isCustomMode ? 'Base .nds ROM' : requiresCascadeRom ? 'Cascade White 2 v0.1.82 ROM' : 'Base Pokémon Black 2 ROM'}</span>
+        {#if !isCustomMode}
+          <code>{expectedInputGameCode}</code>
+        {/if}
       </div>
       <label
         class="patch-dropzone"
@@ -1041,9 +1141,9 @@
             <div class="dz-name">{romFile.name}</div>
             <div class="dz-hint">{formatBytes(romFile.size)} · Drop another <code>.nds</code> or click to replace</div>
           {:else}
-            <div class="dz-name">Drop <code>{expectedInputTitle}</code> here</div>
+            <div class="dz-name">Drop <code>{isCustomMode ? 'your base .nds ROM' : expectedInputTitle}</code> here</div>
             <div class="dz-hint">
-              {#if isLevel2Selected}
+              {#if !isCustomMode && requiresCascadeRom}
                 Expected {formatBytes(CASCADE_W2_SIZE)} Cascade White 2 v0.1.82 ROM · Processed locally
               {:else}
                 Trimmed dumps auto-padded to 512 MB · Processed locally
@@ -1109,29 +1209,29 @@
             <div class="rs-mismatch-note">
               Expected <code>{expectedInputSha256.slice(0, 24)}…</code>
               ({expectedInputTitle}).
-              {#if detectedOtherLevel}
+              {#if alternateSuggestion}
                 <div class="rs-switch-row">
-                  <span>Detected valid <strong>{detectedOtherLevel.label}</strong>!</span>
+                  <span>Detected valid <strong>{alternateSuggestion.label}</strong>!</span>
                   <button
                     type="button"
                     class="patch-hint-link"
-                    onclick={() => selectTarget(detectedOtherLevel!.targetId)}
+                    onclick={() => setUse3dBackgrounds(alternateSuggestion!.use3dBackgrounds)}
                   >
-                    Switch to Level {detectedOtherLevel.level} →
+                    {alternateSuggestion.actionLabel}
                   </button>
                 </div>
-              {:else if selectedId === 'custom'}
+              {:else if isCustomMode}
                 Custom Local Patch mode still allows building if your patch targets this ROM.
               {:else}
-                Hosted release patching requires the matching base ROM for this build level.
+                Official release patching requires the matching base ROM for your selected battle backgrounds option.
               {/if}
             </div>
           {/if}
         </div>
       {/if}
 
-      <!-- Input 2B: Required Companion Patch (Boundless Black 2 v1.1.0 .xdelta for BOTH Level 1 & Level 2) -->
-      {#if companionSpec && selectedId !== 'custom'}
+      <!-- Input 2B: Required Companion Patch (Boundless Black 2 v1.1.0 .xdelta) -->
+      {#if companionSpec && !isCustomMode}
         <div class="patch-companion-box">
           <div class="patch-sub-label">
             <span>2B. {companionSpec.title}</span>
@@ -1175,10 +1275,10 @@
             <div class="dz-main dz-main-left">
               {#if companionFile}
                 <div class="dz-name">{companionFile.name}</div>
-                <div class="dz-hint">{formatBytes(companionFile.size)} · Shared across Level 1 &amp; Level 2</div>
+                <div class="dz-hint">{formatBytes(companionFile.size)} · Shared across all official builds</div>
               {:else}
                 <div class="dz-name">Drop <code>{companionSpec.filename}</code> here</div>
-                <div class="dz-hint">Expected {formatBytes(companionSpec.size)} · Required for both Level 1 &amp; Level 2</div>
+                <div class="dz-hint">Expected {formatBytes(companionSpec.size)} · Required for all official builds</div>
               {/if}
             </div>
             <span class="dz-browse-pill dz-browse-sm">{companionFile ? 'Replace' : 'Choose .xdelta'}</span>
@@ -1240,9 +1340,9 @@
         </div>
       {/if}
 
-      {#if selectedId === 'custom'}
+      {#if isCustomMode}
         <div class="patch-custom-box">
-          <div class="patch-sub-label"><span>Local Delta Patch File</span></div>
+          <div class="patch-sub-label"><span>2B. Local Delta Patch File</span></div>
           <label
             class="patch-dropzone patch-dropzone-sm"
             class:drag-over={dragPatchOver}
@@ -1271,23 +1371,6 @@
             </div>
             <span class="dz-browse-pill dz-browse-sm">{localPatchFile ? 'Replace' : 'Browse'}</span>
           </label>
-
-          <div class="custom-opts">
-            <label class="custom-field">
-              <span>Output filename</span>
-              <input type="text" bind:value={customOutputName} disabled={patching} placeholder="boundless-black2-enhanced-redux.nds" />
-            </label>
-            <label class="patch-toggle-row">
-              <span class="patch-toggle-lbl">
-                <b>Auto-pad trimmed <code>.nds</code> to 512 MB</b>
-                <span>Fills trailing bytes with <code>0xFF</code> to match untrimmed Black 2 dumps (disable for Cascade White 2 ROMs)</span>
-              </span>
-              <span class="patch-switch">
-                <input type="checkbox" bind:checked={customPadTo512} disabled={patching} />
-                <span class="patch-switch-track"></span>
-              </span>
-            </label>
-          </div>
         </div>
       {/if}
     </div>
@@ -1346,11 +1429,6 @@
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-warn"/></svg>
           <span>{disabledReason}</span>
         </div>
-        {#if selectedRelease && !hasHostedParts}
-          <button type="button" class="patch-hint-link" onclick={() => selectTarget('custom')}>
-            Use Custom Local Patch →
-          </button>
-        {/if}
       </div>
     {/if}
 
@@ -1444,11 +1522,11 @@
         <h3>2. Exact 1 MiB Save Parity</h3>
       </div>
       <p>
-        Level 1 and Level 2 share byte-for-byte compatible 1 MiB saves
+        All builds share byte-for-byte compatible 1 MiB saves
         {#if outputExt === '.cia'}
           at <code>{selectedRelease?.savePath || 'sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav'}</code>
         {/if}
-        — seamlessly transferable between No-3D, Full 3D, melonDS, TWiLight Menu++, and New 3DS.
+        — seamlessly transferable between Classic 2D, 3D Backdrops, melonDS, TWiLight Menu++, and New 3DS.
       </p>
       <button type="button" class="pic-action-btn" onclick={openTrainerProfile}>
         <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg>

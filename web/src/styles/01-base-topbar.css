@@ -389,12 +389,12 @@ html[data-diff="challenge"] .tb-diff-dot { background: #dc2626; box-shadow: 0 0 
   padding: 9px;
   background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
   box-shadow: 0 16px 40px rgba(15,23,42,.18);
-  touch-action: pan-y; overscroll-behavior: contain;
+  touch-action: pan-y; overscroll-behavior: none;
 }
 .tb-dd.open .tb-pop { display: block; }
-.tb-ref-pop { width: 416px; max-width: 92vw; }
-.tb-menu-pop { width: 278px; max-width: 92vw; }
-#tb-diff-pop { width: 318px; max-width: 92vw; }
+.tb-ref-pop { width: 416px; max-width: calc(100vw - 16px); }
+.tb-menu-pop { width: 278px; max-width: calc(100vw - 16px); }
+#tb-diff-pop { width: 318px; max-width: calc(100vw - 16px); }
 .tb-ref-hdr {
   font-size: 10px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase;
   color: #475569; margin: 0 0 7px 2px;

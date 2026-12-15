@@ -1254,9 +1254,9 @@ BOSS_TRAINER_N071_IDX = {
     'hugh': 127, 'plasma_m': 149, 'plasma_f': 150, 'rood': 152, 'zinzolin': 153,
     'shadow': 154, 'alder': 88, 'benga': 185, 'cynthia': 91, 'ingo': 87,
     'emmet': 92, 'galactic': 210, 'cyrus': 201, 'proton': 231, 'rocket': 250,
-    'silver': 293, 'lyra': 269, 'az': 194, 'gladion': 211, 'lusamine': 268,
-    'nessa': 278, 'eusine': 237, 'n': 40, 'xerosic': 314, 'aliana': 271,
-    'lysandre': 270, 'calem': 199, 'bianca': 38, 'hilda': 145, 'hilbert': 144,
+    'silver': 294, 'lyra': 270, 'az': 194, 'gladion': 211, 'lusamine': 269,
+    'nessa': 279, 'eusine': 237, 'n': 40, 'xerosic': 315, 'aliana': 272,
+    'lysandre': 271, 'calem': 199, 'bianca': 38, 'hilda': 145, 'hilbert': 144,
 }
 
 
