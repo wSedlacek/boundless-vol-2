@@ -10,7 +10,7 @@
 ## Local Verification
 <!-- No cloud CI beyond GitHub Pages — check what was verified locally. -->
 - [ ] `make payload && make rom && make verify`
-- [ ] `make validate-redux && make redux && make verify-redux`
-- [ ] `.venv/bin/pytest tests/test_redux_gates.py`
+- [ ] `make validate-redux && make redux && make verify-redux && make verify-docs`
+- [ ] `make test-redux` (`.venv/bin/pytest tests/test_redux_gates.py`)
 - [ ] `make guide-pages` (or `cd web && bun run check && bun run build && bun test`)
-- [ ] Headless NDS visual check (`tools/headless_nds.py`), if UI/overworld/battle changed
+- [ ] `make test-nds` / `make test-battles` (if UI/overworld/battle changed)

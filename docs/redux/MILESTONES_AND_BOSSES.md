@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Milestones, Difficulty Modes, Boss Rosters & Gym Briefings
 
-> Auto-generated from `trainers_unova.json` (116), `trainers_johto.json` (22), `trainers_routes.json` (1001 route/dungeon/Plasma/Johto trainers = **1,138 / 1,138 active trainers**), `curriculum.json` (62 granular Law 2 counterplay milestones), and `dialogue_hints.json` (19 Law 2 Gym Guide & League briefings).
+> Auto-generated from `trainers_unova.json` (116), `trainers_johto.json` (22), `trainers_routes.json` (1001 route/dungeon/Plasma/Johto trainers = **1,139 / 1,139 active trainers**), `curriculum.json` (62 granular Law 2 counterplay milestones), and `dialogue_hints.json` (19 Law 2 Gym Guide & League briefings).
 
 ## 1. Difficulty Mode Scaling (Easy / Normal / Challenge)
 
