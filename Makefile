@@ -52,9 +52,9 @@ help:
 	@echo "  make verify-redux     Verify all 18 Redux NARCs (incl. byte-exact a/0/2/4 prices, a/0/6/5[845] 128 Megas, a/1/6/3 35 trades, TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
 	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
-	@echo "  make guide            Build the self-contained Redux HTML Strategy Guide (docs/redux/redux_full_guide.html)"
-	@echo "  make guide-pages      Export data/WebP assets and build the Svelte 5 + Vite PWA bundle (web/dist/)"
-	@echo "  make serve-pages      Build & preview the production PWA locally on http://127.0.0.1:4173"
+	@echo "  make guide            Unified build: extract ROM data/maps/animations -> docs/redux/guide_assets.zip & build Svelte 5 PWA (web/dist/)"
+	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
+	@echo "  make serve-pages      Build & preview the production Svelte 5 PWA locally on http://127.0.0.1:4173"
 	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
@@ -223,12 +223,16 @@ guide: build/nds_map_render
 	@if [ ! -f build/guide_assets/maps/maps_manifest.json ]; then \
 		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \
 	fi
+	@if [ ! -f docs/redux/rom_ani.bin ] || [ "$(REDUX_ROM)" -nt docs/redux/rom_ani.bin ]; then \
+		PYTHONPATH=. $(PYTHON) tools/guide/export_rom_ani.py; \
+	fi
 	PYTHONPATH=. $(PYTHON) tools/guide/build_full_guide.py
+	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
 
 guide-pages:
 	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
-	PYTHONPATH=. "$$PY" tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web
-	@cd web && (test -d node_modules || bun install) && bun run build
+	"$$PY" tools/guide/export_web_data.py --unpack --web web
+	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
 
 serve-pages: guide-pages
 	@echo "Serving Svelte 5 PWA production bundle at http://127.0.0.1:4173/ (Ctrl+C to stop)"
@@ -237,7 +241,7 @@ serve-pages: guide-pages
 web-dev:
 	@if [ ! -f web/src/generated/meta.json ]; then \
 		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
-		PYTHONPATH=. "$$PY" tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web; \
+		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
 	fi
 	@cd web && (test -d node_modules || bun install) && bun run dev
 

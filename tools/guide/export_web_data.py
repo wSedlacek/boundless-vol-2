@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Export ROM-derived data, WebP assets, HTML chunks, PWA icons, and generated metadata
-from docs/redux/redux_full_guide.html into the Svelte 5 + Vite web app (`web/`).
+"""Unified Strategy Guide Asset & Data Pipeline for the Svelte 5 + Vite PWA (`web/`).
 
-Runs in ~4 seconds with ZERO proprietary .nds ROM dependencies (usable directly in GitHub Actions).
+Two modes:
+  1. `export_from_builder(payload, ...)` — called directly by `tools/guide/build_full_guide.py`
+     during a ROM build to encode WebP maps/sprites/icons, build binary sprite packs & lazy
+     HTML/JSON chunks, write the compact committed ROM snapshot (`docs/redux/guide_assets.zip`),
+     and populate `web/` directly.
+  2. `--unpack` (default CLI mode) — pure Python stdlib (zero Pillow / zero `.nds` ROM needed):
+     unpacks `docs/redux/guide_assets.zip` + `docs/redux/rom_ani.bin` into `web/` in < 0.5s.
+     Used by `make guide-pages`, `make web-dev`, and GitHub Actions CI.
 """
 from __future__ import annotations
 
@@ -16,13 +22,13 @@ import re
 import shutil
 import struct
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 REPO = Path(__file__).resolve().parent.parent.parent
-DEFAULT_SRC = REPO / 'docs' / 'redux' / 'redux_full_guide.html'
+DEFAULT_SNAPSHOT = REPO / 'docs' / 'redux' / 'guide_assets.zip'
+DEFAULT_ROM_ANI = REPO / 'docs' / 'redux' / 'rom_ani.bin'
 DEFAULT_WEB = REPO / 'web'
 
 PNG_DATA_URI_RE = re.compile(r'data:image/png;base64,([A-Za-z0-9+/=]+)')
@@ -208,6 +214,8 @@ def png_b64_to_webp(
     quality: int = 92,
     method: int = 4,
 ) -> bytes:
+    from PIL import Image
+
     raw = base64.b64decode(b64_str)
     im = Image.open(io.BytesIO(raw))
     if max_dim and max(im.size) > max_dim:
@@ -229,9 +237,11 @@ def png_b64_to_webp(
 
 def generate_pwa_icons(icons_dir: Path) -> None:
     """Render crisp supersampled Pokéball Collector's Edition PNG icons for PWA & iOS Home Screen."""
+    from PIL import Image, ImageDraw
+
     icons_dir.mkdir(parents=True, exist_ok=True)
 
-    def _render(size: int, maskable: bool = False, solid_bg: bool = True) -> Image.Image:
+    def _render(size: int, maskable: bool = False, solid_bg: bool = True):
         ss = 4  # 4x supersampling for crisp anti-aliased edges
         S = size * ss
         bg = (11, 15, 25, 255) if solid_bg else (0, 0, 0, 0)
@@ -331,6 +341,8 @@ def build_sprite_pack(pub_dir: Path, stem: str, groups: dict[str, tuple[str, lis
 def build_map_lqip_json(pub_dir: Path, map_keys: list[str], workers: int) -> str:
     """Generate tiny ~36px blurred WebP previews for all 3D maps in ONE ~60 KB JSON file
     so maps show instant terrain colors before full-res lossless WebP finishes loading."""
+    from PIL import Image
+
     maps_dir = pub_dir / 'maps'
 
     def _make_one(k: str) -> tuple[str, str]:
@@ -621,151 +633,99 @@ def split_ref_sections(view_ref_html: str) -> tuple[str, list[dict]]:
     return extract_section_blocks(html)
 
 
-def write_modular_styles(css_raw: str, styles_dir: Path) -> list[str]:
-    """Split the monolithic stylesheet into 9 clean, human-editable CSS modules in web/src/styles/
-    (stripping the 37 base64 image rules which are emitted separately to web/src/generated/ui-css.css)."""
-    styles_dir.mkdir(parents=True, exist_ok=True)
-    # Remove the 37 single-line data:image/png background-image rules (emitted to generated/ui-css.css)
-    css_lines = []
-    for line in css_raw.splitlines():
-        if 'data:image/png;base64,' in line and (
-            line.strip().startswith('.t-bg-')
-            or line.strip().startswith('.cat-bg-')
-            or line.strip().startswith('.gb-bg-')
-        ):
-            continue
-        css_lines.append(line)
 
-    # Locate clean section landmarks dynamically so line shifts never break splitting
-    def _find_line(needle: str, start: int = 0) -> int:
-        for idx in range(start, len(css_lines)):
-            if needle in css_lines[idx]:
-                return idx
-        raise RuntimeError(f'CSS section landmark not found: {needle!r}')
-
-    i_cover = _find_line("/* Collector's Cover */")
-    i_modals = _find_line('/* Global Clickable Guide Links & Unified Interactive Encyclopedia Modal */', i_cover)
-    i_atlas = _find_line('/* Full In-Game 3D Route & Dungeon Atlas */', i_modals)
-    i_school = _find_line("/* Complete Trainer's School & Pokémon Fundamentals Manual */", i_atlas)
-    i_dark = _find_line('Dark Mode Theme', i_school) - 1
-    i_tracker = _find_line('Badge Obtained', i_dark) - 1
-    # Find the major comment banner before Mobile Phones
-    i_mobile = _find_line('/* Mobile Phones (<= 720px)', i_tracker)
-    # Back up to the === banner right before mobile if present
-    for back in range(i_mobile - 1, max(i_tracker, i_mobile - 60), -1):
-        if '/* ===' in css_lines[back] and back + 1 < len(css_lines) and ('Responsive' in css_lines[back + 1] or 'Mobile' in css_lines[back + 1]):
-            i_mobile = back
-            break
-    i_profile = _find_line('Floating LiveSync Status Pill', i_mobile)
-    for back in range(i_profile - 1, max(i_mobile, i_profile - 30), -1):
-        if '/* ===' in css_lines[back]:
-            i_profile = back
-            break
-
-    slices = [
-        ('01-base-topbar.css', css_lines[0:i_cover]),
-        ('02-walkthrough-dex.css', css_lines[i_cover:i_modals]),
-        ('03-modals.css', css_lines[i_modals:i_atlas]),
-        ('04-atlas.css', css_lines[i_atlas:i_school]),
-        ('05-school.css', css_lines[i_school:i_dark]),
-        ('06-dark.css', css_lines[i_dark:i_tracker]),
-        ('07-tracker-badges.css', css_lines[i_tracker:i_mobile]),
-        ('08-mobile.css', css_lines[i_mobile:i_profile]),
-        ('09-profile.css', css_lines[i_profile:]),
-    ]
-
-    # Verify balanced braces across every emitted module
-    written = []
-    for fname, lines in slices:
-        content = '\n'.join(lines).strip() + '\n'
-        no_cmt = re.sub(r'/\*.*?\*/', '', content, flags=re.S)
-        if no_cmt.count('{') != no_cmt.count('}'):
-            raise RuntimeError(f'Unbalanced braces in split CSS module {fname}: {no_cmt.count("{")} vs {no_cmt.count("}")}')
-        (styles_dir / fname).write_text(content, encoding='utf-8')
-        written.append(fname)
-    return written
+def _unpack_rom_ani(pub_dir: Path, rom_ani_path: Path) -> list[str]:
+    """Unpack genuine in-game ROM B2ST animations (docs/redux/rom_ani.bin -> web/public/ani/<mkey>.b2a)."""
+    ani_keys: list[str] = []
+    ani_dir = pub_dir / 'ani'
+    if ani_dir.exists():
+        shutil.rmtree(ani_dir)
+    if rom_ani_path.exists():
+        raw_ani = rom_ani_path.read_bytes()
+        if len(raw_ani) >= 8:
+            ahdr_len = struct.unpack_from('<I', raw_ani, 0)[0]
+            aidx = json.loads(raw_ani[4:4 + ahdr_len].decode('utf-8'))
+            adata = raw_ani[4 + ahdr_len:]
+            ani_dir.mkdir(parents=True, exist_ok=True)
+            for mk, span in aidx.items():
+                off, ln = int(span[0]), int(span[1])
+                (ani_dir / f'{mk}.b2a').write_bytes(adata[off:off + ln])
+                ani_keys.append(mk)
+            ani_keys.sort()
+    return ani_keys
 
 
-def build_profile_engine_module(profile_js_raw: str) -> str:
-    """Wrap the extracted Profile / Save Parser / LiveSync / Damage Calc / Unova Connect JS
-    as a clean ES module that dynamically imports `jsqr` from npm only when QR scanning is used."""
-    jsqr_start = profile_js_raw.find('/*!\n * Minified by jsDelivr')
-    if jsqr_start < 0:
-        jsqr_start = profile_js_raw.find('/*\n * Minified by jsDelivr')
-    if jsqr_start < 0:
-        jsqr_start = profile_js_raw.find('!function(o,e){"object"==typeof exports')
-    if jsqr_start < 0:
-        raise RuntimeError('Could not locate embedded jsqr inside profile JS')
-    jsqr_line_end = profile_js_raw.find('\n', profile_js_raw.find('!function(o,e){', jsqr_start))
-    pjs = profile_js_raw[:jsqr_start] + profile_js_raw[jsqr_line_end + 1:]
-
-    # Inject dynamic npm `import('jsqr')` right before QR decode & camera start
-    old_dec = '  async function lsDecodeQrBitmap(src, srcW, srcH) {'
-    if old_dec not in pjs:
-        raise RuntimeError('Expected lsDecodeQrBitmap in profile JS')
-    pjs = pjs.replace(
-        old_dec,
-        old_dec + '\n    await __loadJsQr();',
-        1,
-    )
-    old_cam = '  async function lsQrStartCamera() {'
-    if old_cam not in pjs:
-        raise RuntimeError('Expected lsQrStartCamera in profile JS')
-    pjs = pjs.replace(
-        old_cam,
-        old_cam + '\n    __loadJsQr().catch(() => {});',
-        1,
-    )
-
-    old_init = """  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initProfileSuite);
-  else initProfileSuite();"""
-    if old_init not in pjs:
-        raise RuntimeError('Expected profile auto-init lines not found')
-    pjs = pjs.replace(old_init, '  initProfileSuite();', 1)
-
-    return (
-        '// Auto-generated from docs/redux/redux_full_guide.html by tools/guide/export_web_data.py\n'
-        '// Loaded lazily via dynamic import() when the Trainer Profile / LiveSync view is used.\n'
-        'let _jsQrPromise = null;\n'
-        'function __loadJsQr() {\n'
-        '  if (typeof window.jsQR === "function") return Promise.resolve();\n'
-        '  if (!_jsQrPromise) {\n'
-        '    _jsQrPromise = import("jsqr").then((m) => {\n'
-        '      window.jsQR = m.default || m;\n'
-        '    });\n'
-        '  }\n'
-        '  return _jsQrPromise;\n'
-        '}\n\n'
-        'let _initialized = false;\n'
-        'export function initProfileEngine(deps) {\n'
-        '  if (_initialized) return;\n'
-        '  _initialized = true;\n'
-        '  const {\n'
-        '    PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,\n'
-        '    MON_IMG, MOVES, ITEMS_DB, ABILITIES_DB,\n'
-        '    TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,\n'
-        '    TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,\n'
-        '    esc, tpill, catImg, getTrainers, getTrainerMons, getShinyImg,\n'
-        '    openDexModal, openTrainerModal, openItemModal,\n'
-        '    setGuideView, scrollToAnchor, showGuideToast,\n'
-        '    setDifficulty, setStarter, trkKeyForTid,\n'
-        '  } = deps;\n'
-        + pjs
-        + '\n}\n'
-    )
+def _unpack_sprite_pack_fallbacks(pub_dir: Path, pack_rel: str, group_to_dir: dict[str, str]) -> None:
+    """Reconstruct loose WebP fallback files in web/public/{mon,shiny,tr,items}/ directly from the binary sprite pack."""
+    pack_path = pub_dir / pack_rel
+    if not pack_path.is_file():
+        return
+    raw = pack_path.read_bytes()
+    hdr_len = struct.unpack_from('<I', raw, 0)[0]
+    idx = json.loads(raw[4:4 + hdr_len].decode('utf-8'))
+    blob_data = raw[4 + hdr_len:]
+    for grp, subdir in group_to_dir.items():
+        d = pub_dir / subdir
+        d.mkdir(parents=True, exist_ok=True)
+        for k, span in idx.get(grp, {}).items():
+            off, ln = int(span[0]), int(span[1])
+            (d / f'{k}.webp').write_bytes(blob_data[off:off + ln])
 
 
-def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: bool = False) -> None:
-    t0 = time.monotonic()
-    if not src_html.is_file():
-        raise FileNotFoundError(f'Source strategy guide not found: {src_html}')
-
-    raw = src_html.read_text(encoding='utf-8')
+def _write_snapshot_zip(web_dir: Path, snapshot_zip: Path) -> None:
+    """Pack pre-built ROM-derived web assets (WebP maps, binary sprite packs, UI graphics,
+    PWA icons, hashed data JSONs, virtualized chunks, and generated meta/ui-css) into one compact
+    deterministic archive (`docs/redux/guide_assets.zip`) so CI & `make web-dev` run without the .nds ROM."""
     pub_dir = web_dir / 'public'
     gen_dir = web_dir / 'src' / 'generated'
-    styles_dir = web_dir / 'src' / 'styles'
+    snapshot_zip.parent.mkdir(parents=True, exist_ok=True)
+    tmp_zip = snapshot_zip.with_suffix('.zip.tmp')
 
-    # Clean generated asset directories (preserve manifest.webmanifest & sw.js in public/)
+    # Already-compressed binary/image formats use ZIP_STORED; JSON/CSS use ZIP_DEFLATED level 9
+    STORE_EXTS = {'.webp', '.png', '.bin', '.b2a'}
+    # Exclude loose mon/shiny/tr/items WebPs (reconstructed in ~100ms from sprites-core.bin + sprites-shiny.bin)
+    # and ani/*.b2a (stored separately in docs/redux/rom_ani.bin)
+    INCLUDE_PUB_DIRS = ('maps', 'ui', 'icons', 'data', 'chunks')
+
+    with zipfile.ZipFile(tmp_zip, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        def _add_file(fp: Path, arcname: str) -> None:
+            comp = zipfile.ZIP_STORED if fp.suffix.lower() in STORE_EXTS else zipfile.ZIP_DEFLATED
+            zi = zipfile.ZipInfo(arcname, date_time=(2026, 1, 1, 0, 0, 0))
+            zi.compress_type = comp
+            zf.writestr(zi, fp.read_bytes())
+
+        for sub in INCLUDE_PUB_DIRS:
+            d = pub_dir / sub
+            if not d.is_dir():
+                continue
+            for fp in sorted(d.rglob('*')):
+                if fp.is_file():
+                    _add_file(fp, f'public/{fp.relative_to(pub_dir).as_posix()}')
+
+        for fp in sorted(gen_dir.rglob('*')):
+            if fp.is_file():
+                _add_file(fp, f'generated/{fp.relative_to(gen_dir).as_posix()}')
+
+    tmp_zip.replace(snapshot_zip)
+
+
+def export_from_builder(
+    payload: dict,
+    *,
+    snapshot_zip: Path = DEFAULT_SNAPSHOT,
+    rom_ani_path: Path = DEFAULT_ROM_ANI,
+    web_dir: Path = DEFAULT_WEB,
+    workers: int | None = None,
+) -> dict:
+    """Directly export ROM-extracted dicts & Walkthrough/Reference HTML from `build_full_guide.py`
+    into `web/` AND write the compact committed ROM snapshot `docs/redux/guide_assets.zip`."""
+    t0 = time.monotonic()
+    if workers is None:
+        workers = min(8, os.cpu_count() or 4)
+
+    pub_dir = web_dir / 'public'
+    gen_dir = web_dir / 'src' / 'generated'
+
     for sub in ('maps', 'mon', 'shiny', 'tr', 'items', 'ui', 'chunks', 'data', 'icons'):
         p = pub_dir / sub
         if p.exists():
@@ -775,45 +735,18 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         shutil.rmtree(gen_dir)
     (gen_dir / 'ui').mkdir(parents=True, exist_ok=True)
 
-    # 1. Extract major regions
-    head_end = raw.find('</head>')
-    head_html = raw[:head_end]
-    head_styles = list(re.finditer(r'<style[^>]*>(.*?)</style>', head_html, flags=re.S))
-    css_raw = head_styles[1].group(1)
+    map_img_dict: dict[str, str] = payload['map_img_b64']
+    mon_img_dict: dict[str, str] = payload['rom_mon_b64']
+    shiny_img_dict: dict[str, str] = payload['rom_mon_shiny_b64']
+    tr_spr_dict: dict[str, str] = payload['tr_spr_b64']
+    item_icons_dict: dict[str, str] = payload['item_icons_b64']
+    type_img_list: list[str] = payload['type_img_list']
+    cat_img_list: list[str] = payload['cat_img_list']
+    ui_css_raw_rules: list[str] = payload['ui_css_raw_rules']
 
-    json_tag_start = raw.find('<script type="application/json" id="data-map-img">')
-    body_html = raw[head_end + len('</head>'):json_tag_start]
-    tail_html = raw[json_tag_start:]
-
-    def _extract_json_tag(tag_id: str) -> str:
-        m = re.search(rf'<script type="application/json" id="{re.escape(tag_id)}">(.*?)</script>', tail_html, flags=re.S)
-        if not m:
-            raise RuntimeError(f'Missing JSON script tag #{tag_id}')
-        return m.group(1)
-
-    map_img_dict: dict[str, str] = json.loads(_extract_json_tag('data-map-img'))
-    shiny_img_dict: dict[str, str] = json.loads(_extract_json_tag('data-shiny-img'))
-    tr_mons_raw = _extract_json_tag('data-tr-mons')
-    trainers_raw = _extract_json_tag('data-trainers')
-
-    after_trainers = tail_html.find('</script>', tail_html.find('id="data-trainers"')) + len('</script>')
-    full_js = re.search(r'<script>(.*?)</script>', tail_html[after_trainers:], flags=re.S).group(1)
-
-    pf_pos = full_js.find('\nconst PF_DATA = ')
-    main_js_raw = full_js[:pf_pos]
-    pf_section = full_js[pf_pos + 1:]
-    pf_line_end = pf_section.find(';\n')
-    pf_data_raw = pf_section[len('const PF_DATA = '):pf_line_end]
-    profile_js_raw = pf_section[pf_line_end + 2:]
-
-    mon_img_dict: dict[str, str] = json.loads(extract_json_const(main_js_raw, 'MON_IMG'))
-    tr_spr_dict: dict[str, str] = json.loads(extract_json_const(main_js_raw, 'TR_SPR_IMG'))
-    item_icons_dict: dict[str, str] = json.loads(extract_json_const(main_js_raw, 'ITEM_ICONS'))
-    type_img_list: list[str] = json.loads(extract_json_const(main_js_raw, 'TYPE_IMG'))
-    cat_img_list: list[str] = json.loads(extract_json_const(main_js_raw, 'CAT_IMG'))
-
-    # 2. Convert all sprites & maps to lossless WebP in parallel
-    print(f'[1/6] Converting {len(map_img_dict)+len(mon_img_dict)+len(shiny_img_dict)+len(tr_spr_dict)+len(item_icons_dict):,} images to lossless WebP ({workers} workers)...')
+    # 1. Convert all sprites & 3D maps to lossless WebP in parallel
+    total_imgs = len(map_img_dict) + len(mon_img_dict) + len(shiny_img_dict) + len(tr_spr_dict) + len(item_icons_dict)
+    print(f'[1/6] Converting {total_imgs:,} ROM images to lossless WebP ({workers} workers)...')
     batch: list[tuple[str, str, Path, int | None]] = []
     for k, uri in map_img_dict.items():
         batch.append((k, uri, pub_dir / 'maps' / f'{k}.webp', None))
@@ -828,12 +761,12 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     png_tot, webp_tot = write_webp_batch(batch, workers)
     print(f'      {png_tot/1024/1024:.2f} MB PNG -> {webp_tot/1024/1024:.2f} MB WebP ({webp_tot/max(1,png_tot)*100:.1f}%)')
 
-    # Generate PWA icons
+    # 2. Generate PWA icons
     print('[2/6] Generating PWA icons (192, 512, maskable, Apple touch)...')
     generate_pwa_icons(pub_dir / 'icons')
 
-    # 3. Extract CSS UI icons & badges (for Vite-resolved ui-css.css) and HTML inline PNGs (public/ui/)
-    print('[3/6] Extracting UI graphics (badges, type/cat icons, Unova Town Map)...')
+    # 3. Convert UI graphics (badges, type/cat icons, Unova Town Map)
+    print('[3/6] Generating UI graphics (badges, type/cat icons, Unova Town Map)...')
     ui_pub_cache: dict[str, str] = {}
     ui_gen_cache: dict[str, str] = {}
 
@@ -856,17 +789,13 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         return ui_gen_cache[ck]
 
     ui_css_rules = []
-    for line in css_raw.splitlines():
-        st = line.strip()
+    for st in ui_css_raw_rules:
+        st = st.strip()
         if 'data:image/png;base64,' in st and (st.startswith('.t-bg-') or st.startswith('.cat-bg-') or st.startswith('.gb-bg-')):
             max_d = 96 if st.startswith('.gb-bg-') else None
             new_line = PNG_DATA_URI_RE.sub(lambda m: f'./ui/{_save_ui_gen(m.group(1), max_dim=max_d)}', st)
             ui_css_rules.append(new_line)
     (gen_dir / 'ui-css.css').write_text('\n'.join(ui_css_rules) + '\n', encoding='utf-8')
-
-    if write_styles:
-        written_css = write_modular_styles(css_raw, styles_dir)
-        print(f'      Wrote {len(written_css)} modular CSS files to {styles_dir}')
 
     def _inline_ui_webp(b64: str) -> str:
         w = png_b64_to_webp(b64, lossless=True)
@@ -882,18 +811,14 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
             return f'ui/{_save_ui_pub(m.group(1))}'
         out = PNG_DATA_URI_RE.sub(_rep, h)
         out = MAPS_META_INLINE_RE.sub(r"(MAPS_META['\1']||{p:[]})", out)
-        # Prevent native browser tooltip on .atlas-viewport from overlapping custom map pin tooltips
         out = out.replace(' title="Click map to open zoomed full-screen viewer"', ' aria-label="Open zoomed full-screen map viewer"')
         out = replace_ui_emojis(out)
         return out
 
-    # 4. Slice Walkthrough, Reference, Topbar, LiveBar, and Profile HTML cleanly
-    print('[4/6] Exporting lazy Walkthrough/Reference/Profile chunks & anchor index...')
-    tb_start = body_html.find('<nav class="topbar"')
-    tb_end = body_html.find('</nav>', tb_start) + len('</nav>')
-    topbar_html = _opt_html_imgs(body_html[tb_start:tb_end])
-    # Match hydrated default state in SSR topbar so zero horizontal/visual shift occurs when JS mounts!
-    _svg_auto = '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor"/></svg> Auto'
+    # 4. Slice & virtualize Walkthrough & Reference HTML chunks
+    print('[4/6] Virtualizing Walkthrough & Reference HTML chunks & anchor index...')
+    topbar_html = _opt_html_imgs(payload['topbar_html'])
+    _svg_auto = '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor"/></svg><span>Auto</span>'
     topbar_html = re.sub(
         r'(<button\b[^>]*\bid="theme-btn"[^>]*>).*?(</button>)',
         rf'\1{_svg_auto}\2',
@@ -903,34 +828,9 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     )
     topbar_html = topbar_html.replace('<a class="j-step" ', '<a class="j-step current" ', 1)
 
-    vg_start = body_html.find('<div id="view-guide">') + len('<div id="view-guide">')
-    vr_tag = body_html.find('<div id="view-ref"')
-    vg_end = body_html.rfind('</div>', vg_start, vr_tag)
-    view_guide_inner = body_html[vg_start:vg_end]
+    guide_intro_raw, guide_secs_raw = extract_section_blocks(payload['view_guide_inner'])
+    ref_hdr_raw, ref_secs_raw = split_ref_sections(payload['view_ref_inner'])
 
-    vr_start = body_html.find('>', vr_tag) + 1
-    vd_tag = body_html.find('<div id="view-dex"')
-    vr_end = body_html.rfind('</div>', vr_start, vd_tag)
-    view_ref_inner = body_html[vr_start:vr_end]
-
-    lb_start = body_html.find('<div id="ls-live-bar"')
-    vp_tag = body_html.find('<div id="view-profile"')
-    live_bar_html = _opt_html_imgs(body_html[lb_start:vp_tag].strip())
-
-    vp_start = body_html.find('>', vp_tag) + 1
-    ft_tag = body_html.find('<footer class="footer">', vp_start)
-    if ft_tag < 0:
-        raise RuntimeError('Missing <footer class="footer"> after #view-profile')
-    ft_end = body_html.find('</footer>', ft_tag) + len('</footer>')
-    footer_html = _opt_html_imgs(body_html[ft_tag:ft_end].strip())
-    vp_end = body_html.rfind('</div>', vp_start, ft_tag)
-    view_profile_inner = _opt_html_imgs(body_html[vp_start:vp_end].strip())
-
-    guide_intro_raw, guide_secs_raw = extract_section_blocks(view_guide_inner)
-    ref_hdr_raw, ref_secs_raw = split_ref_sections(view_ref_inner)
-
-    # Split guide_intro_raw so ONLY Cover + Difficulty + TOC (~23 KB, ~950 DOM nodes) are eager on boot!
-    # Controls, Type Chart, Trainer's School, and Ch. 1 (436 KB, 7,300 nodes!) become virtualized sections.
     eager_intro_parts: list[str] = []
     pre_guide_secs: list[dict] = []
     for sig, blk_html in split_html_top_level(guide_intro_raw):
@@ -946,7 +846,6 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
             cls_val = (cls_m.group(1) if cls_m else 'chapter')
             if 'lazy-sec' not in cls_val:
                 cls_val += ' lazy-sec'
-            # For ch-1, keep its .ch-banner header visible immediately!
             hdr_part = ''
             body_part = inner_sec
             if sec_id == 'ch-1':
@@ -964,7 +863,7 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
                 'bodyHtml': body_part,
             })
         elif sig == 'div#guide-end':
-            continue  # Rendered at the very bottom of WalkthroughView after ch-13
+            continue
         else:
             eager_intro_parts.append(blk_html)
 
@@ -974,16 +873,14 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     guide_sections_meta: list[dict] = []
     ref_sections_meta: list[dict] = []
 
-    def _emit_chunk(stem: str, text: str, ext: str = 'html') -> str:
+    def _emit_chunk(stem: str, text: str, ext: str = 'json') -> str:
         rel = f'chunks/{stem}.{sha8(text)}.{ext}'
         (pub_dir / rel).write_text(text, encoding='utf-8')
         return rel
 
     eager_intro_html = _opt_html_imgs('\n'.join(eager_intro_parts).strip())
-    view_profile_chunk = _emit_chunk('view-profile', view_profile_inner, 'html')
 
     total_vblocks = 0
-    total_packs = 0
     PACK_HEAD = 2
     PACK_SIZE = 4
     for sec in guide_secs_raw:
@@ -1007,7 +904,6 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
                 pack_rel = _emit_chunk(f"{sec['id']}.p{p_num}", pack_json, 'json')
                 packs_meta.append({'start': start_i, 'count': len(sub), 'url': pack_rel})
                 p_num += 1
-                total_packs += 1
         else:
             head_blocks = vblocks
         chunk_payload = json.dumps({'shell': shell_html, 'blocks': head_blocks, 'packs': packs_meta}, separators=(',', ':'))
@@ -1040,21 +936,11 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
 
     print(f'      Exported {len(guide_sections_meta)} guide chunks ({total_vblocks} virtualized atlas blocks) + {len(ref_sections_meta)} ref chunks ({len(id_to_sec):,} deep-link IDs)')
 
-    # 5. Write external hashed JSON data bundles
-    print('[5/6] Exporting JSON data bundles & Profile ES module...')
-    core_payload = {
-        'MAPS_META': json.loads(extract_json_const(main_js_raw, 'MAPS_META')),
-        'MOVES': json.loads(extract_json_const(main_js_raw, 'MOVES')),
-        'TM_STD': json.loads(extract_json_const(main_js_raw, 'TM_STD')),
-        'TM_EXT': json.loads(extract_json_const(main_js_raw, 'TM_EXT')),
-        'ITEMS_DB': json.loads(extract_json_const(main_js_raw, 'ITEMS_DB')),
-        'ABILITIES_DB': json.loads(extract_json_const(main_js_raw, 'ABILITIES_DB')),
-        'EVO_EDGES': json.loads(extract_json_const(main_js_raw, 'EVO_EDGES')),
-        'trainers': json.loads(trainers_raw),
-    }
-    core_json = json.dumps(core_payload, separators=(',', ':'))
-    dex_raw = extract_json_const(main_js_raw, 'DEX')
-    dex_list = json.loads(dex_raw)
+    # 5. Write external hashed JSON data bundles & binary sprite packs
+    print('[5/6] Writing binary sprite packs & hashed JSON data bundles...')
+    core_json = json.dumps(payload['core_payload'], separators=(',', ':'))
+    dex_list = payload['dex_list']
+    dex_raw = json.dumps(dex_list, separators=(',', ':'))
     dex_idx_list = [
         {
             'i': p['i'],
@@ -1079,6 +965,8 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         for p in dex_list
     ]
     dex_idx_json = json.dumps(dex_idx_list, separators=(',', ':'))
+    tr_mons_raw = json.dumps(payload['tr_mons'], separators=(',', ':'))
+    pf_data_raw = json.dumps(payload['pf_data'], separators=(',', ':'))
     id_map_json = json.dumps(id_to_sec, separators=(',', ':'))
 
     def _emit_data(stem: str, text: str) -> str:
@@ -1108,40 +996,21 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         'mapLqip': map_lqip_rel,
     }
 
-    (gen_dir / 'profile-engine.js').write_text(build_profile_engine_module(profile_js_raw), encoding='utf-8')
+    ani_keys = _unpack_rom_ani(pub_dir, rom_ani_path)
 
-    # Unpack genuine in-game ROM B2ST animations (docs/redux/rom_ani.bin -> web/public/ani/<mkey>.b2a)
-    ani_keys: list[str] = []
-    rom_ani_path = REPO / 'docs' / 'redux' / 'rom_ani.bin'
-    ani_dir = pub_dir / 'ani'
-    if ani_dir.exists():
-        shutil.rmtree(ani_dir)
-    if rom_ani_path.exists():
-        raw_ani = rom_ani_path.read_bytes()
-        if len(raw_ani) >= 8:
-            ahdr_len = struct.unpack_from('<I', raw_ani, 0)[0]
-            aidx = json.loads(raw_ani[4:4 + ahdr_len].decode('utf-8'))
-            adata = raw_ani[4 + ahdr_len:]
-            ani_dir.mkdir(parents=True, exist_ok=True)
-            for mk, span in aidx.items():
-                off, ln = int(span[0]), int(span[1])
-                (ani_dir / f'{mk}.b2a').write_bytes(adata[off:off + ln])
-                ani_keys.append(mk)
-            ani_keys.sort()
-
-    # 6. Write compact Svelte metadata bundle
-    print('[6/6] Writing web/src/generated/meta.json...')
+    # 6. Write compact Svelte metadata bundle & pack committed snapshot archive
+    print('[6/6] Writing web/src/generated/meta.json & packing compact ROM snapshot...')
     retyped_cnt = sum(1 for p in dex_list if p.get('r'))
     changed_cnt = sum(1 for p in dex_list if p.get('c'))
     meta = {
-        'types': json.loads(extract_json_const(main_js_raw, 'TYPES')),
-        'tcol': json.loads(extract_json_const(main_js_raw, 'TCOL')),
-        'typeEff': json.loads(extract_json_const(main_js_raw, 'TYPE_EFF')),
+        'types': payload['types'],
+        'tcol': payload['tcol'],
+        'typeEff': payload['type_eff'],
         'typeUrls': type_urls,
         'catUrls': cat_urls,
-        'gymBadges': json.loads(extract_json_const(main_js_raw, 'GYM_BADGES')),
-        'trkTotalsInit': json.loads(extract_json_const(main_js_raw, 'TRK_TOTALS_INIT')),
-        'trTidToKey': json.loads(extract_json_const(main_js_raw, 'TR_TID_TO_KEY')),
+        'gymBadges': payload['gym_badges'],
+        'trkTotalsInit': payload['trk_totals_init'],
+        'trTidToKey': payload['tr_tid_to_key'],
         'mapKeys': list(map_img_dict.keys()),
         'shinyKeys': list(shiny_img_dict.keys()),
         'monKeys': list(mon_img_dict.keys()),
@@ -1149,17 +1018,12 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         'trSprKeys': list(tr_spr_dict.keys()),
         'itemKeys': list(item_icons_dict.keys()),
         'data': data_urls,
-        'chunks': {
-            'viewProfile': view_profile_chunk,
-        },
         'introHtml': eager_intro_html,
         'guideSections': guide_sections_meta,
         'refHeaderHtml': _opt_html_imgs(ref_hdr_raw.strip()),
         'refSections': ref_sections_meta,
         'refSecIds': [s['id'] for s in ref_sections_meta],
         'topbarHtml': topbar_html,
-        'liveBarHtml': live_bar_html,
-        'footerHtml': footer_html,
         'dexCounts': {
             'total': len(dex_list),
             'retyped': retyped_cnt,
@@ -1167,17 +1031,79 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         },
     }
     (gen_dir / 'meta.json').write_text(json.dumps(meta, separators=(',', ':')), encoding='utf-8')
-    print(f'Done in {time.monotonic() - t0:.1f}s -> {web_dir}')
+    _write_snapshot_zip(web_dir, snapshot_zip)
+    snap_mb = snapshot_zip.stat().st_size / 1024 / 1024
+    print(f'Done in {time.monotonic() - t0:.1f}s -> {web_dir} & {snapshot_zip} ({snap_mb:.2f} MB)')
+    return meta
+
+
+def unpack_snapshot(
+    snapshot_zip: Path = DEFAULT_SNAPSHOT,
+    web_dir: Path = DEFAULT_WEB,
+    rom_ani_path: Path = DEFAULT_ROM_ANI,
+) -> None:
+    """Fast pure-stdlib unpack of `docs/redux/guide_assets.zip` + `docs/redux/rom_ani.bin` into `web/`.
+    Requires ZERO `.nds` ROM and ZERO Pillow — runs in < 0.5s locally and in GitHub Actions CI."""
+    t0 = time.monotonic()
+    if not snapshot_zip.is_file():
+        raise FileNotFoundError(
+            f'ROM asset snapshot not found: {snapshot_zip}\n'
+            'Run `make guide` locally with the Redux ROM to generate it.'
+        )
+
+    pub_dir = web_dir / 'public'
+    gen_dir = web_dir / 'src' / 'generated'
+
+    for sub in ('maps', 'mon', 'shiny', 'tr', 'items', 'ui', 'chunks', 'data', 'icons', 'ani'):
+        p = pub_dir / sub
+        if p.exists():
+            shutil.rmtree(p)
+        p.mkdir(parents=True, exist_ok=True)
+    if gen_dir.exists():
+        shutil.rmtree(gen_dir)
+    gen_dir.mkdir(parents=True, exist_ok=True)
+
+    with zipfile.ZipFile(snapshot_zip, 'r') as zf:
+        for zi in zf.infolist():
+            if zi.is_dir():
+                continue
+            name = zi.filename
+            if name.startswith('public/'):
+                dest = pub_dir / name[len('public/'):]
+            elif name.startswith('generated/'):
+                dest = gen_dir / name[len('generated/'):]
+            else:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(zf.read(zi))
+
+    meta_path = gen_dir / 'meta.json'
+    meta = json.loads(meta_path.read_text(encoding='utf-8'))
+
+    # Reconstruct loose fallback WebPs from the binary sprite packs (so every fallback URL resolves 200 OK)
+    _unpack_sprite_pack_fallbacks(pub_dir, meta['data']['spritesCore'], {'m': 'mon', 't': 'tr', 'i': 'items'})
+    _unpack_sprite_pack_fallbacks(pub_dir, meta['data']['spritesShiny'], {'s': 'shiny'})
+
+    # Unpack genuine in-game B2ST animations from docs/redux/rom_ani.bin and sync aniKeys
+    ani_keys = _unpack_rom_ani(pub_dir, rom_ani_path)
+    if meta.get('aniKeys') != ani_keys:
+        meta['aniKeys'] = ani_keys
+        meta_path.write_text(json.dumps(meta, separators=(',', ':')), encoding='utf-8')
+
+    print(
+        f'Unpacked {snapshot_zip.name} ({snapshot_zip.stat().st_size/1024/1024:.2f} MB) + '
+        f'{len(ani_keys)} ROM animations -> {web_dir} in {time.monotonic() - t0:.2f}s'
+    )
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description='Export strategy guide assets/data/chunks into the Svelte web app.')
-    ap.add_argument('--src', type=Path, default=DEFAULT_SRC)
+    ap = argparse.ArgumentParser(description='Unpack committed ROM asset snapshot into the Svelte web app.')
+    ap.add_argument('--unpack', action='store_true', default=True, help='Unpack docs/redux/guide_assets.zip into web/ (default)')
+    ap.add_argument('--snapshot', type=Path, default=DEFAULT_SNAPSHOT)
+    ap.add_argument('--rom-ani', type=Path, default=DEFAULT_ROM_ANI)
     ap.add_argument('--web', type=Path, default=DEFAULT_WEB)
-    ap.add_argument('--workers', type=int, default=min(8, os.cpu_count() or 4))
-    ap.add_argument('--write-styles', action='store_true', help='Also split & write modular CSS into web/src/styles/')
     args = ap.parse_args()
-    export_web_data(args.src, args.web, args.workers, write_styles=args.write_styles)
+    unpack_snapshot(args.snapshot, args.web, args.rom_ani)
 
 
 if __name__ == '__main__':

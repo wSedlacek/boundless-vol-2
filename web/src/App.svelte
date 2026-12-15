@@ -5,12 +5,13 @@
   import WalkthroughView from './components/WalkthroughView.svelte';
   import ReferenceView from './components/ReferenceView.svelte';
   import PokedexView from './components/PokedexView.svelte';
+  import LiveSyncBar from './components/LiveSyncBar.svelte';
+  import Footer from './components/Footer.svelte';
   import ProfileSkeleton from './components/ProfileSkeleton.svelte';
   import AtlasModal from './components/AtlasModal.svelte';
   import GuideModal from './components/GuideModal.svelte';
   import Toast from './components/Toast.svelte';
-  import { META } from './lib/assets';
-  import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded, prefetchChunk } from './lib/data';
+  import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded } from './lib/data';
   import { mountGuideEngine, setProfileLoader } from './lib/guide-engine';
   import { initPwa } from './lib/pwa';
   import { appState } from './lib/state.svelte';
@@ -22,8 +23,7 @@
   function loadProfileSuite(): Promise<void> {
     if (appState.profileLoaded) return Promise.resolve();
     if (!_profileLoadPromise) {
-      // Kick off HTML chunk + data JSONs in parallel with JS chunk download (eliminates 2-step waterfall!)
-      prefetchChunk(META.chunks.viewProfile);
+      // Kick off data JSONs in parallel with lazy ProfileView JS chunk download
       ensureCoreLoaded().catch(() => {});
       ensureDexLoaded().catch(() => {});
       ensureTrMonsLoaded().catch(() => {});
@@ -66,7 +66,7 @@
   <WalkthroughView />
   <ReferenceView />
   <PokedexView />
-  {@html META.liveBarHtml}
+  <LiveSyncBar />
   <div id="view-profile" hidden={appState.view !== 'profile'}>
     {#if ProfileComp}
       <ProfileComp onReady={handleProfileReady} />
@@ -74,7 +74,7 @@
       <ProfileSkeleton />
     {/if}
   </div>
-  {@html META.footerHtml}
+  <Footer />
 </div>
 
 <Toast />

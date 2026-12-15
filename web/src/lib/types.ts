@@ -162,8 +162,8 @@ export interface GuideMeta {
     spritesShiny: string;
     mapLqip: string;
   };
-  chunks: {
-    viewProfile: string;
+  chunks?: {
+    viewProfile?: string;
   };
   introHtml: string;
   guideSections: SectionMeta[];
@@ -171,8 +171,8 @@ export interface GuideMeta {
   refSections: SectionMeta[];
   refSecIds: string[];
   topbarHtml: string;
-  liveBarHtml: string;
-  footerHtml: string;
+  liveBarHtml?: string;
+  footerHtml?: string;
   dexCounts: {
     total: number;
     retyped: number;

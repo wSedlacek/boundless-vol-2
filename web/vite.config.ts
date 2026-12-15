@@ -12,7 +12,8 @@ function inlineBootShellPlugin(): Plugin {
       if (!fs.existsSync(metaPath)) return html;
       try {
         const meta = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
-        const shell = `<div class="page-shell" id="ssr-shell">${meta.topbarHtml || ''}<div id="view-guide">${meta.introHtml || ''}</div>${meta.footerHtml || ''}</div>${ssrHydrateScript}`;
+        const footerHtml = `<footer class="footer"><b>Pokémon Boundless Black 2 Redux — Complete Official Strategy Guide &amp; National Pokédex</b><br>100% original prose · 100% live compiled data &amp; genuine in-game DS sprites/maps/icons extracted read-only from <code>build/bb2_enhanced_redux.nds</code> &amp; <code>data/redux/</code>.</footer>`;
+        const shell = `<div class="page-shell" id="ssr-shell">${meta.topbarHtml || ''}<div id="view-guide">${meta.introHtml || ''}</div>${footerHtml}</div>${ssrHydrateScript}`;
         return html.replace('<div id="app"></div>', `<div id="app">${shell}</div>`);
       } catch {
         return html;
@@ -35,7 +36,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/jsqr')) return 'jsqr';
-          if (id.includes('profile-engine') || id.includes('ProfileView')) return 'profile';
+          if (id.includes('profile-engine') || id.includes('profile-view') || id.includes('ProfileView')) return 'profile';
         },
       },
     },
