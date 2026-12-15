@@ -27,3 +27,38 @@ export function ensureTopbarPatcherButtonHtml(rawHtml: string): string {
   }
   return rawHtml;
 }
+
+const JOURNEY_START_RE = /<div\b[^>]*\bid=["']journey-sc["'][^>]*>/;
+const DIV_TAG_RE = /<\/?div\b[^>]*>/gi;
+
+/**
+ * Splits `#journey-sc` out of `<nav class="topbar">` so the Quick Companion Bar
+ * (`.qx-ribbon`) stays pinned directly beneath Row 1 with zero vertical shift
+ * when switching between Walkthrough and non-Walkthrough views.
+ */
+export function splitTopbarJourneyHtml(rawHtml: string): { navHtml: string; journeyHtml: string } {
+  if (!rawHtml) return { navHtml: rawHtml, journeyHtml: '' };
+  const m = JOURNEY_START_RE.exec(rawHtml);
+  if (!m) return { navHtml: rawHtml, journeyHtml: '' };
+  const start = m.index;
+  DIV_TAG_RE.lastIndex = start;
+  let depth = 0;
+  let end = -1;
+  let tag: RegExpExecArray | null;
+  while ((tag = DIV_TAG_RE.exec(rawHtml)) !== null) {
+    if (tag[0].startsWith('</')) {
+      depth--;
+      if (depth === 0) {
+        end = tag.index + tag[0].length;
+        break;
+      }
+    } else {
+      depth++;
+    }
+  }
+  if (end === -1) return { navHtml: rawHtml, journeyHtml: '' };
+  const journeyHtml = rawHtml.slice(start, end);
+  const before = rawHtml.slice(0, start).replace(/[ \t]*\r?\n[ \t]*$/, '\n');
+  const after = rawHtml.slice(end).replace(/^[ \t]*\r?\n/, '');
+  return { navHtml: before + after, journeyHtml };
+}

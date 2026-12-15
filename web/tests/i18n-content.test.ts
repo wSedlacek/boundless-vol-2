@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  ensureLangPackLoaded,
   isLangPackLoaded,
   lookupInstantTranslation,
+  materializePrefetchedPack,
+  preloadLangPacks,
   preserveEdgeSpace,
   protectTokens,
   registerStaticLangPack,
@@ -94,5 +97,62 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(lookupInstantTranslation('4 Locations', 'ja')).toBe('4か所');
     expect(lookupInstantTranslation('Goldenrod Dept. 3F', 'es')).toBe('C. C. Trigal P3');
     expect(lookupInstantTranslation('Goldenrod Dept. 3F', 'ja')).toBe('コガネ百貨店 3F');
+  });
+
+  test('preloadLangPacks pre-downloads unloaded packs once and reuses in-flight fetches on selection', async () => {
+    const requestedUrls: string[] = [];
+    let releaseIt!: (text: string) => void;
+    const itPending = new Promise<string>((resolve) => {
+      releaseIt = resolve;
+    });
+
+    const mockFetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes('/i18n/es.json')) {
+        return {
+          ok: true,
+          text: async () => JSON.stringify({ 'Select Your Starter': 'Elige tu inicial' }),
+        } as Response;
+      }
+      if (url.includes('/i18n/it.json')) {
+        return {
+          ok: true,
+          text: () => itPending,
+        } as Response;
+      }
+      return { ok: false, text: async () => '' } as Response;
+    }) as typeof fetch;
+
+    // fr & ja are already registered by earlier tests; only es & it should be fetched
+    preloadLangPacks(mockFetch);
+    // Repeated trigger (e.g. pointerdown + focus) must deduplicate in-flight requests
+    preloadLangPacks(mockFetch);
+
+    expect(requestedUrls.length).toBe(2);
+    expect(requestedUrls.some((u) => u.includes('/i18n/es.json'))).toBe(true);
+    expect(requestedUrls.some((u) => u.includes('/i18n/it.json'))).toBe(true);
+    expect(requestedUrls.some((u) => u.includes('/i18n/fr.json'))).toBe(false);
+    expect(requestedUrls.some((u) => u.includes('/i18n/ja.json'))).toBe(false);
+
+    // Wait a tick for es.json text() to settle — it stays raw until materialized (no eager Map indexing)
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(isLangPackLoaded('es')).toBe(false);
+
+    // Synchronous materialization turns prefetched es.json into an instant loaded pack
+    const esPack = materializePrefetchedPack('es');
+    expect(esPack).not.toBeNull();
+    expect(isLangPackLoaded('es')).toBe(true);
+    expect(lookupInstantTranslation('Select Your Starter', 'es')).toBe('Elige tu inicial');
+
+    // Selecting it while still in-flight reuses the existing fetch (no second request)
+    const itLoadPromise = ensureLangPackLoaded('it', mockFetch);
+    expect(requestedUrls.length).toBe(2);
+    releaseIt(JSON.stringify({ 'Select Your Starter': 'Scegli il tuo starter' }));
+    const itPack = await itLoadPromise;
+    expect(itPack).not.toBeNull();
+    expect(isLangPackLoaded('it')).toBe(true);
+    expect(lookupInstantTranslation('Select Your Starter', 'it')).toBe('Scegli il tuo starter');
   });
 });

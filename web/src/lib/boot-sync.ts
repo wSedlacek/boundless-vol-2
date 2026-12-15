@@ -1,5 +1,5 @@
 import { TRK } from './state.svelte';
-import { stripTopbarPatcherButtonHtml } from './topbar-patcher-btn';
+import { splitTopbarJourneyHtml, stripTopbarPatcherButtonHtml } from './topbar-patcher-btn';
 
 const SVG_AUTO =
   '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor"/></svg>';
@@ -93,6 +93,15 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
   });
 
   return tpl.innerHTML;
+}
+
+/**
+ * Prepares the boot topbar HTML and splits the Walkthrough Journey Track
+ * (`#journey-sc`) out of `<nav class="topbar">` so `.qx-ribbon` can render
+ * between Row 1 and the track without shifting vertically across tab switches.
+ */
+export function splitBootTopbarHtml(rawHtml: string): { navHtml: string; journeyHtml: string } {
+  return splitTopbarJourneyHtml(prepareBootTopbarHtml(rawHtml));
 }
 
 /**

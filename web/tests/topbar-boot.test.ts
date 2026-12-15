@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   TOPBAR_PATCHER_BTN_HTML,
   ensureTopbarPatcherButtonHtml,
+  splitTopbarJourneyHtml,
   stripTopbarPatcherButtonHtml,
 } from '../src/lib/topbar-patcher-btn';
 
@@ -55,5 +56,48 @@ describe('ensureTopbarPatcherButtonHtml', () => {
     const out = ensureTopbarPatcherButtonHtml(noProf);
     expect(out).toContain(TOPBAR_PATCHER_BTN_HTML);
     expect(out.endsWith('</div>')).toBe(true);
+  });
+});
+
+describe('splitTopbarJourneyHtml', () => {
+  const TOPBAR_WITH_JOURNEY = `<nav class="topbar" id="guide-topbar">
+  <div class="topbar-row1">
+    <div class="topbar-tools">
+      <button type="button" class="theme-btn" id="theme-btn">Auto</button>
+    </div>
+  </div>
+  <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">
+    <div class="journey-bar" id="journey-bar">
+      <div class="journey-inner" id="journey-inner">
+        <div class="journey-track"><div class="journey-fill" id="journey-fill"></div></div>
+        <a class="j-step" href="#ch-1"><span class="j-dot"></span><span class="j-lbl">Start</span></a>
+      </div>
+    </div>
+  </div>
+</nav>`;
+
+  test('extracts #journey-sc out of <nav class="topbar"> while preserving Row 1 intact', () => {
+    const { navHtml, journeyHtml } = splitTopbarJourneyHtml(TOPBAR_WITH_JOURNEY);
+    expect(navHtml).toContain('id="guide-topbar"');
+    expect(navHtml).toContain('class="topbar-row1"');
+    expect(navHtml).not.toContain('id="journey-sc"');
+    expect(navHtml).not.toContain('id="journey-bar"');
+    expect(navHtml.trim().endsWith('</nav>')).toBe(true);
+
+    expect(journeyHtml.startsWith('<div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">')).toBe(true);
+    expect(journeyHtml).toContain('id="journey-bar"');
+    expect(journeyHtml).toContain('id="journey-fill"');
+    expect(journeyHtml.endsWith('</div>')).toBe(true);
+  });
+
+  test('returns original HTML and empty journeyHtml when #journey-sc is absent', () => {
+    expect(splitTopbarJourneyHtml(LEGACY_TOPBAR)).toEqual({
+      navHtml: LEGACY_TOPBAR,
+      journeyHtml: '',
+    });
+    expect(splitTopbarJourneyHtml('')).toEqual({
+      navHtml: '',
+      journeyHtml: '',
+    });
   });
 });
