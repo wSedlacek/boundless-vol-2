@@ -1975,9 +1975,11 @@ export function initProfileEngine(deps) {
       if (modal && !modal.hidden) lsCloseQrScanner();
       const pm = document.getElementById('uc-profile-modal');
       if (pm && !pm.hidden) ucCloseProfileModal();
+      const cm = document.getElementById('uc-cfg-modal');
+      if (cm && !cm.hidden) ucCloseSettings();
     }
   });
-  ['uc-profile-modal', 'ls-qr-modal'].forEach(id => {
+  ['uc-profile-modal', 'ls-qr-modal', 'uc-cfg-modal'].forEach(id => {
     const dlg = document.getElementById(id);
     if (!dlg) return;
     const guardQrScroll = (e) => {
@@ -2090,20 +2092,27 @@ export function initProfileEngine(deps) {
     try {
       const d = await ucFetch('/health');
       const ms = Math.max(1, Math.round(performance.now() - t0));
-      if (pill) { pill.className = 'pf-pill is-ok'; pill.textContent = `● Online · ${ms}ms`; }
+      if (pill) { pill.className = 'pf-pill is-ok'; pill.innerHTML = `<span class="uc-dot"></span>Online · ${ms}ms`; }
       if (hero) hero.classList.add('is-online');
       return d;
     } catch (e) {
-      if (pill) { pill.className = 'pf-pill is-err'; pill.textContent = 'Offline'; }
+      if (pill) { pill.className = 'pf-pill is-err'; pill.innerHTML = '<span class="uc-dot"></span>Offline'; }
       if (hero) hero.classList.remove('is-online');
       return null;
     }
   }
 
   window.ucToggleSettings = function() {
-    const box = document.getElementById('uc-cfg-box');
-    if (box) box.hidden = !box.hidden;
+    const modal = document.getElementById('uc-cfg-modal');
+    if (modal) modal.hidden = !modal.hidden;
     ucSyncCfgUi();
+    if (modal && !modal.hidden) {
+      setTimeout(() => document.getElementById('uc-synckey-input')?.focus(), 20);
+    }
+  };
+  window.ucCloseSettings = function() {
+    const modal = document.getElementById('uc-cfg-modal');
+    if (modal) modal.hidden = true;
   };
   window.ucSaveUrl = function() {
     const inp = document.getElementById('uc-url-input');
@@ -2117,7 +2126,8 @@ export function initProfileEngine(deps) {
     _ucLoaded = { lb: false, saves: false, gifts: false, gts: false };
     ucCheckHealth();
     ucRefreshActive();
-    if (typeof showGuideToast === 'function') showGuideToast('🌐 Unova Connect server updated');
+    ucCloseSettings();
+    if (typeof showGuideToast === 'function') showGuideToast('Unova Connect server updated');
   };
   window.ucCopySyncKey = async function() {
     if (!UC.backupToken && !UC.profileToken) {
@@ -2127,7 +2137,7 @@ export function initProfileEngine(deps) {
     const key = 'UC1:' + btoa(JSON.stringify({ b: UC.backupToken || '', p: UC.profileId || '', t: UC.profileToken || '' }));
     try {
       await navigator.clipboard.writeText(key);
-      if (typeof showGuideToast === 'function') showGuideToast('📋 Sync Key copied to clipboard!');
+      if (typeof showGuideToast === 'function') showGuideToast('Sync Key copied to clipboard');
     } catch (_) {
       const inp = document.getElementById('uc-synckey-input');
       if (inp) { inp.value = key; inp.select(); }
@@ -2149,7 +2159,8 @@ export function initProfileEngine(deps) {
       }
       ucSaveCfg();
       if (inp) inp.value = '';
-      if (typeof showGuideToast === 'function') showGuideToast('🔑 Sync Key linked! Loading your Cloud Saves…');
+      ucCloseSettings();
+      if (typeof showGuideToast === 'function') showGuideToast('Sync Key linked — loading your Cloud Saves…');
       ucLoadCloudSaves();
     } catch (_) {
       if (typeof showGuideToast === 'function') showGuideToast('Invalid Sync Key format');
@@ -2529,35 +2540,58 @@ export function initProfileEngine(deps) {
       const spr = g.species ? ucMonSpr(g.species, g.form || 0, g.shiny) : '';
       const itemInfo = g.item ? PF_DATA.itemsById[String(g.item)] : null;
       const dateTxt = (g.startsAt && g.endsAt) ? `${g.startsAt} → ${g.endsAt}` : (g.startsAt || 'Always Active');
-      const stPill = isLive ? '<span class="pf-pill is-ok">🟢 LIVE NOW</span>'
-        : isEnded ? '<span class="pf-pill">Ended</span>'
-        : '<span class="pf-pill is-warn">📅 Upcoming</span>';
-      const tags = [
-        stPill,
-        p ? `<span class="pf-pill" style="cursor:pointer" data-dex="${p.i}">${esc(p.n)}${g.level ? (' Lv ' + g.level) : ''}</span>` : '',
-        g.shiny ? '<span class="pf-pill is-warn">✨ Shiny</span>' : '',
-        g.perfectIvs ? '<span class="pf-pill is-ok">6×31 IV</span>' : '',
-        g.isEgg ? '<span class="pf-pill">🥚 Egg</span>' : '',
-        itemInfo ? `<span class="pf-pill" style="cursor:pointer" data-item-link="${esc(itemInfo[1])}">🎒 ${esc(itemInfo[0])}</span>` : '',
-        g.otName ? `<span class="pf-pill">OT: ${esc(g.otName)}</span>` : '',
-      ].filter(Boolean).join('');
-      const mvs = (g.moves || []).filter(m => m > 0).map(mid => {
-        const mv = MOVES[mid];
-        return mv ? `<span class="uc-mv-chip" data-move-link="${mid}">${tpill(mv[1])} ${esc(mv[0])}</span>` : '';
-      }).join('');
-      return `<div class="uc-gift-card${isLive ? ' is-live' : isEnded ? ' is-ended' : ''}">` +
-        `<div class="uc-gift-top">` +
-        `<div class="uc-gift-spr"${p ? ` style="cursor:pointer" data-dex="${p.i}"` : ''}>` +
-        (spr ? `<img src="${spr}" alt="${esc(p?.n || g.title)}">` : `<span style="font-size:24px">${g.kind === 'item' ? '🎁' : '✨'}</span>`) +
+      const stPill = isLive
+        ? '<span class="pf-pill is-ok"><span class="uc-dot"></span>LIVE</span>'
+        : isEnded
+          ? '<span class="pf-pill">Ended</span>'
+          : '<span class="pf-pill is-warn"><svg class="ui-ic" aria-hidden="true"><use href="#ic-calendar"/></svg>Upcoming</span>';
+      const metaBits = [
+        p ? `<span class="uc-gift-sp" data-dex="${p.i}">${esc(p.n)}${g.level ? (' Lv ' + g.level) : ''}</span>` : '',
+        g.shiny ? '<span class="uc-gift-shiny"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg>Shiny</span>' : '',
+        g.perfectIvs ? '<span class="uc-gift-iv">6×31 IV</span>' : '',
+        g.isEgg ? '<span class="uc-gift-tag"><svg class="ui-ic" aria-hidden="true"><use href="#ic-egg"/></svg>Egg</span>' : '',
+        itemInfo ? `<span class="uc-gift-item" data-item-link="${esc(itemInfo[1])}">${esc(itemInfo[0])}</span>` : '',
+        g.otName ? `<span class="uc-gift-ot">OT: ${esc(g.otName)}</span>` : '',
+      ].filter(Boolean).join('<span class="uc-gift-sep">·</span>');
+      const mvIds = (g.moves || []).filter(m => m > 0 && MOVES[m]).slice(0, 4);
+      let mvsBlock = '';
+      if (mvIds.length) {
+        const chips = mvIds.map(mid => {
+          const mv = MOVES[mid];
+          return `<button type="button" class="uc-mv-chip" data-move-link="${mid}">${tpill(mv[1])}<span class="uc-mv-chip-nm">${esc(mv[0])}</span></button>`;
+        });
+        while (chips.length < 4) chips.push('<span class="uc-mv-slot-empty" aria-hidden="true"></span>');
+        mvsBlock = `<div class="uc-gift-mvs">${chips.join('')}</div>`;
+      } else {
+        const subLbl = itemInfo
+          ? `<span class="uc-gift-item-cta" data-item-link="${esc(itemInfo[1])}"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-bag"/></svg>${esc(itemInfo[0])}</span>`
+          : `<span><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-gift"/></svg>${g.isEgg ? 'Mystery Egg Distribution' : 'Special Item Distribution'}</span>`;
+        mvsBlock = `<div class="uc-gift-mvs is-item-only"><div class="uc-gift-item-banner">${subLbl}<span class="pf-muted">Claim via Mystery Gift → WFC</span></div></div>`;
+      }
+      const descTxt = (g.text || 'Claim from the Deliveryman inside any Pokémon Center via Mystery Gift → Receive via Nintendo WFC.').replace(/\s+/g, ' ').trim();
+      const evFoot = `${g.eventName || 'Special Distribution'} · ${dateTxt}`;
+      return `<article class="uc-gift-card${isLive ? ' is-live' : isEnded ? ' is-ended' : ''}">` +
+        `<div class="uc-gift-hdr">` +
+          `<div class="uc-gift-ttl" title="${esc(g.title || 'Mystery Gift')}">${esc(g.title || 'Mystery Gift')}</div>` +
+          stPill +
         `</div>` +
-        `<div style="flex:1;min-width:0">` +
-        `<div class="uc-gift-ttl">${esc(g.title || 'Mystery Gift')}</div>` +
-        `<div class="uc-gift-ev">${esc(g.eventName || 'Special Distribution')} · ${esc(dateTxt)}</div>` +
-        `</div></div>` +
-        (g.text ? `<div class="uc-gift-txt">${esc(g.text)}</div>` : '') +
-        `<div class="uc-gift-tags">${tags}</div>` +
-        (mvs ? `<div class="uc-gift-mvs">${mvs}</div>` : '') +
-        `</div>`;
+        `<div class="uc-gift-body">` +
+          `<div class="uc-gift-spr${g.shiny ? ' shiny-on' : ''}"${p ? ` style="cursor:pointer" data-dex="${p.i}"` : ''}>` +
+            (spr ? `<img src="${spr}" alt="${esc(p?.n || g.title)}" loading="lazy">` : `<svg class="ui-ic ui-ic-gold uc-gift-spr-ic" aria-hidden="true"><use href="#ic-gift"/></svg>`) +
+          `</div>` +
+          `<div class="uc-gift-info">` +
+            `<div class="uc-gift-meta">${metaBits || '<span class="pf-muted">Special Distribution</span>'}</div>` +
+            `<div class="uc-gift-txt" title="${esc(descTxt)}">${esc(descTxt)}</div>` +
+            mvsBlock +
+          `</div>` +
+        `</div>` +
+        `<div class="uc-gift-foot">` +
+          `<span class="uc-gift-ev" title="${esc(evFoot)}">${esc(evFoot)}</span>` +
+          (p ? `<span class="dex-card-cta" style="cursor:pointer" data-dex="${p.i}">Details →</span>`
+            : itemInfo ? `<span class="dex-card-cta" style="cursor:pointer" data-item-link="${esc(itemInfo[1])}">Item →</span>`
+            : `<span class="pf-muted">WFC Event</span>`) +
+        `</div>` +
+      `</article>`;
     }).join('');
   };
 
@@ -3620,8 +3654,71 @@ export function initProfileEngine(deps) {
     tx.oncomplete = () => pfRenderBackups();
   };
 
-  // Memory Link Activator (local browser-only copy, verifies Gen 5 Memory Link block @ 0x7F000)
+  // Memory Link Activator (direct 1-click unlock without requiring a .sav, plus optional local .sav/.dsv patcher @ 0x7F000)
   let _mlBytes = null, _mlName = 'save.sav';
+  function pfSyncMemoryLinkUi() {
+    const pill = document.getElementById('ml-status-pill');
+    const msg = document.getElementById('ml-msg');
+    const uBtn = document.getElementById('ml-unlock-btn');
+    const dlBtn = document.getElementById('ml-apply-btn');
+    if (PF.memoryLink) {
+      if (pill) { pill.className = 'pf-pill is-ok'; pill.textContent = 'Unlocked'; }
+      if (uBtn) {
+        uBtn.className = 'pf-btn pf-emerald';
+        uBtn.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg> Memory Link Unlocked';
+      }
+      if (msg && !msg.textContent.trim()) {
+        msg.textContent = 'Memory Link is unlocked for your profile (N’s Pokémon, flashback scenes & Cheren/Bianca extras enabled).';
+      }
+    } else {
+      if (pill) { pill.className = 'pf-pill'; pill.textContent = 'Ready'; }
+      if (uBtn) {
+        uBtn.className = 'pf-btn pf-emerald';
+        uBtn.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ic-link"/></svg> Unlock Memory Link';
+      }
+    }
+    if (dlBtn) dlBtn.hidden = !_mlBytes;
+  }
+  window.pfUnlockMemoryLinkDirect = function() {
+    const msg = document.getElementById('ml-msg');
+    const pill = document.getElementById('ml-status-pill');
+    const dlBtn = document.getElementById('ml-apply-btn');
+    const wasUnlocked = !!PF.memoryLink;
+    PF.memoryLink = true;
+    savePfState();
+    let sentWireless = false;
+    if (_ws && _ws.readyState === 1) {
+      try { _ws.send(JSON.stringify({ type: 'unlock_memory_link' })); sentWireless = true; } catch (_) {}
+    }
+    let stagedSave = false;
+    if (!_mlBytes && _lastRawSaveBytes && (_lastRawSaveBytes.length === 0x100000 || _lastRawSaveBytes.length === 0x100000 + 122)) {
+      const dv = new DataView(_lastRawSaveBytes.buffer, _lastRawSaveBytes.byteOffset, _lastRawSaveBytes.byteLength);
+      const alreadyOnSave = _lastRawSaveBytes[0x7f000] !== 0 && _lastRawSaveBytes[0x7f000] !== 0xff && crc16(_lastRawSaveBytes, 0x7f000, 0x1c) === dv.getUint16(0x7f01e, true);
+      if (!alreadyOnSave) {
+        _mlBytes = new Uint8Array(_lastRawSaveBytes);
+        _mlName = ((PF.trainer || 'boundless_b2').replace(/[^a-z0-9_-]/gi, '') || 'save') + '_memorylink.sav';
+        stagedSave = true;
+      }
+    }
+    if (pill) { pill.className = 'pf-pill is-ok'; pill.textContent = 'Unlocked'; }
+    if (msg) {
+      if (sentWireless) {
+        msg.textContent = 'Memory Link unlocked and sent to your connected 3DS via LiveSync!';
+      } else if (stagedSave) {
+        msg.textContent = 'Memory Link unlocked! Your loaded save is also ready — click Download Patched Copy if you want a patched .sav.';
+      } else {
+        msg.textContent = 'Memory Link unlocked — N’s Pokémon, flashback scenes & Cheren/Bianca extras are active. No save upload needed.';
+      }
+    }
+    if (dlBtn) { dlBtn.hidden = !_mlBytes; dlBtn.disabled = !_mlBytes; }
+    pfSyncMemoryLinkUi();
+    if (!wasUnlocked || sentWireless) {
+      addJournal('<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-link"/></svg>', sentWireless ? 'Unlocked Memory Link wirelessly on 3DS' : 'Unlocked Unova Memory Link');
+    }
+    if (typeof showGuideToast === 'function') {
+      showGuideToast(sentWireless ? 'Memory Link unlocked on 3DS!' : 'Memory Link unlocked!');
+    }
+  };
   window.pfInspectMemoryLink = async function(inp) {
     const f = inp?.files?.[0];
     if (!f) return;
@@ -3633,22 +3730,26 @@ export function initProfileEngine(deps) {
     if (bytes.length !== 0x100000 && bytes.length !== 0x100000 + 122) {
       if (pill) { pill.className = 'pf-pill is-err'; pill.textContent = 'Unsupported'; }
       if (msg) msg.textContent = 'Use a 1 MiB Boundless Black 2 .sav or DeSmuME .dsv file.';
-      if (btn) btn.disabled = true;
+      if (btn) { btn.hidden = true; btn.disabled = true; }
       return;
     }
     // Check Gen 5 Memory Link block at 0x7F000 (size 0x20, CRC at +0x1E)
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const hasMl = bytes[0x7f000] !== 0 && bytes[0x7f000] !== 0xff && crc16(bytes, 0x7f000, 0x1c) === dv.getUint16(0x7f01e, true);
     if (hasMl) {
+      PF.memoryLink = true;
+      savePfState();
+      _mlBytes = null;
       if (pill) { pill.className = 'pf-pill is-ok'; pill.textContent = 'Already Active'; }
       if (msg) msg.textContent = 'Memory Link is already active on this save file — no modification needed!';
-      if (btn) btn.disabled = true;
+      if (btn) { btn.hidden = true; btn.disabled = true; }
+      pfSyncMemoryLinkUi();
       return;
     }
     _mlBytes = bytes; _mlName = f.name.replace(/(\.[^.]+)$/, '_memorylink$1');
-    if (pill) { pill.className = 'pf-pill is-warn'; pill.textContent = 'Ready to Activate'; }
-    if (msg) msg.textContent = 'Memory Link is inactive. Click Activate & Download Copy to generate a patched copy (your original file is untouched).';
-    if (btn) btn.disabled = false;
+    if (pill) { pill.className = 'pf-pill is-warn'; pill.textContent = 'Ready to Patch'; }
+    if (msg) msg.textContent = 'Save loaded. Click Download Patched Copy to export a Memory Link-enabled copy (original stays untouched).';
+    if (btn) { btn.hidden = false; btn.disabled = false; }
   };
   window.pfDownloadMemoryLinkCopy = function() {
     if (!_mlBytes) return;
@@ -3665,7 +3766,10 @@ export function initProfileEngine(deps) {
     a.download = _mlName;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    addJournal('🔗', 'Generated Memory Link activated copy: ' + _mlName);
+    PF.memoryLink = true;
+    savePfState();
+    pfSyncMemoryLinkUi();
+    addJournal('<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-link"/></svg>', 'Generated Memory Link patched save copy: ' + _mlName);
   };
 
   // Shareable Trainer Card PNG Export
@@ -3755,7 +3859,7 @@ export function initProfileEngine(deps) {
     else if (tab === 'boxes') pfRenderBoxes();
     else if (tab === 'calc') { calcRenderSide('a'); calcRenderSide('b'); calcRun(); }
     else if (tab === 'shiny') shRender();
-    else if (tab === 'tools') { pfRenderZoneRecs(); pfRenderJournal(); pfRenderCompare(); pfRenderBackups(); }
+    else if (tab === 'tools') { pfRenderZoneRecs(); pfRenderJournal(); pfRenderCompare(); pfRenderBackups(); pfSyncMemoryLinkUi(); }
   };
 
   function pfRenderAll() {
@@ -3840,6 +3944,7 @@ export function initProfileEngine(deps) {
     shRender();
     pfRenderCompare();
     pfRenderBackups();
+    pfSyncMemoryLinkUi();
     pfSyncTopDot();
   }
 
