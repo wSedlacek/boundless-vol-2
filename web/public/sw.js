@@ -1,7 +1,7 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
-// Cache-first for immutable hashed bundles, WebP sprites/maps, chunks & JSON data;
-// Stale-while-revalidate for instant (<20ms) HTML navigations with background updates.
-const CACHE_NAME = 'bb2-redux-guide-v3';
+// Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
+// Network-first (with 900ms offline timeout fallback) for HTML navigations so deploys never serve stale index.html.
+const CACHE_NAME = 'bb2-redux-guide-v4';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/maps/', '/mon/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
 
 self.addEventListener('install', (event) => {
@@ -32,22 +32,23 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation / index.html: stale-while-revalidate for instant native-like reloads
+  // Navigation / index.html: network-first (900ms cap when cached) so new deploys never load stale asset URLs
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(req).then((cached) => {
-          const net = fetch(req)
+          const fallback = cached || cache.match('./index.html').then((r) => r || cache.match('./'));
+          const net = fetch(req, { cache: 'no-cache' })
             .then((res) => {
               if (res && res.ok) cache.put(req, res.clone());
               return res;
             })
-            .catch(() => cached || cache.match('./index.html') || cache.match('./'));
-          if (cached) {
-            event.waitUntil(net);
-            return cached;
-          }
-          return net;
+            .catch(() => fallback);
+          if (!cached) return net;
+          return Promise.race([
+            net,
+            new Promise((resolve) => setTimeout(() => resolve(cached), 900)),
+          ]);
         })
       )
     );

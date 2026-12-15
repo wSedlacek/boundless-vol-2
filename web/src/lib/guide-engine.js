@@ -15,7 +15,7 @@ import {
   ensureCoreLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensureIdMapLoaded,
   getIdMapSync, getTrainers, getTrainerMons, getBossByPidx,
   getCachedSectionChunkSync, fetchSectionChunk, prefetchSectionChunk,
-  fetchBlockPack, prefetchBlockPack, onDexReady,
+  fetchBlockPack, prefetchBlockPack, setPackEvictHandler, onDexReady,
 } from './data';
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
@@ -333,8 +333,21 @@ if (_tbEl) {
 
 const _sectionBlocks = Object.create(null);
 const _sectionPacks = Object.create(null);
+const _packUrlToMeta = Object.create(null);
 const _mountedVBlocks = new Set();
 let _evictTimer = 0;
+
+// When a pack ages out of the bounded LRU RAM cache, release its strings from _sectionBlocks
+// so JS heap stays strictly capped on mobile (re-reads from Service Worker Cache Storage in ~2ms).
+setPackEvictHandler(url => {
+  const info = _packUrlToMeta[url];
+  if (!info) return;
+  const list = _sectionBlocks[info.secId];
+  if (!list) return;
+  for (let k = 0; k < info.count; k++) {
+    list[info.start + k] = undefined;
+  }
+});
 
 function _findPackForIndex(secId, idx) {
   const packs = _sectionPacks[secId];
@@ -567,7 +580,12 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
       if (blocks[0]) _preloadMapsInHtml(blocks[0]);
       if (blocks[1]) _preloadMapsInHtml(blocks[1]);
     }
-    if (Array.isArray(packs) && packs.length) _sectionPacks[sec.id] = packs;
+    if (Array.isArray(packs) && packs.length) {
+      _sectionPacks[sec.id] = packs;
+      for (let pi = 0; pi < packs.length; pi++) {
+        _packUrlToMeta[packs[pi].url] = { secId: sec.id, start: packs[pi].start, count: packs[pi].count };
+      }
+    }
   }
   _prehydrateFragment(frag);
   sec.appendChild(frag);
@@ -2883,8 +2901,8 @@ function openItemModal(itemKey, restoreScroll) {
   _showGuideModal('ITEM & TREASURE DIRECTORY', nm, body, {t: 'item', k: ik}, 'item', restoreScroll);
 }
 
-function openMoveModal(mid, restoreScroll) {
-  if (!coreReady || !dexReady) { Promise.all([ensureCoreLoaded(), ensureDexLoaded()]).then(() => openMoveModal(mid, restoreScroll)); return; }
+function openMoveModal(mid, restoreScroll, _sprTried) {
+  if (!coreReady || !dexReady || (!isSpritePackReady() && !_sprTried)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), ensureSpritePackLoaded()]).then(() => openMoveModal(mid, restoreScroll, true)); return; }
   const mv = MOVES[mid];
   if (!mv) return;
   const [nm, tp, cat, bp, acc, pp, desc, rxNote, tmLbl] = mv;
@@ -2911,7 +2929,7 @@ function openMoveModal(mid, restoreScroll) {
   }
   const learnTiles = learners.map(([p, lv]) => {
     const lvS = lv === 0 ? 'Evo' : 'Lv ' + lv;
-    return `<div class="gm-mon-tile" data-dex="${p.i}"><img src="${MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="${esc(p.n)}">` +
+    return `<div class="gm-mon-tile" data-dex="${p.i}"><img src="${MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="${esc(p.n)}" decoding="sync">` +
       `<div class="gm-mon-tile-info"><div class="gm-mon-tile-nm">${esc(p.n)}</div>` +
       `<div class="gm-mon-tile-sub">${lvS}</div></div></div>`;
   }).join('');
@@ -2930,8 +2948,8 @@ function openMoveModal(mid, restoreScroll) {
   _showGuideModal('MOVE COMPENDIUM', nm, body, {t: 'move', m: Number(mid)}, 'move', restoreScroll);
 }
 
-function openAbilityModal(abKey, restoreScroll) {
-  if (!coreReady || !dexReady) { Promise.all([ensureCoreLoaded(), ensureDexLoaded()]).then(() => openAbilityModal(abKey, restoreScroll)); return; }
+function openAbilityModal(abKey, restoreScroll, _sprTried) {
+  if (!coreReady || !dexReady || (!isSpritePackReady() && !_sprTried)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), ensureSpritePackLoaded()]).then(() => openAbilityModal(abKey, restoreScroll, true)); return; }
   const ak = String(abKey || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const rec = ABILITIES_DB[ak];
   if (!rec) return;
@@ -2954,9 +2972,9 @@ function openAbilityModal(abKey, restoreScroll) {
     _AB_BEARERS_CACHE[ak] = bearers;
   }
   const tiles = bearers.map(([p, isHa]) =>
-    `<div class="gm-mon-tile" data-dex="${p.i}"><img src="${MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="${esc(p.n)}">` +
+    `<div class="gm-mon-tile" data-dex="${p.i}"><img src="${MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="${esc(p.n)}" decoding="sync">` +
     `<div class="gm-mon-tile-info"><div class="gm-mon-tile-nm">${esc(p.n)}</div>` +
-    `<div class="gm-mon-tile-sub">${p.t.map(ti => `<img class="t-img-sm" style="width:auto;height:12px" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}">`).join('')}${isHa ? '<span class="gm-ha-tag">HA</span>' : ''}</div>` +
+    `<div class="gm-mon-tile-sub">${p.t.map(ti => `<img class="t-img-sm" style="width:auto;height:12px" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}" decoding="sync">`).join('')}${isHa ? '<span class="gm-ha-tag">HA</span>' : ''}</div>` +
     `</div></div>`
   ).join('');
   const body = `<div class="gm-effect-card"><div class="gm-effect-k">Ability Effect</div>` +

@@ -181,14 +181,25 @@ export function getMapImg(k: string | number): string {
   return MAP_KEY_SET.has(s) ? `${BASE}maps/${s}.webp` : '';
 }
 
-// Keep a bounded 24-slot ring of pre-decoded 3D map Images so Safari keeps them hot in GPU/RAM!
+// Keep a bounded adaptive ring of pre-decoded 3D map Images so Safari keeps them hot in GPU/RAM
+// without blowing mobile Safari's Jetsam RAM budget (6 maps ~15-20MB on mobile, 20 on desktop).
 const _preloadedMapKeys = new Set<string>();
 const _decodedMapRing: HTMLImageElement[] = [];
-const MAX_DECODED_MAPS = 24;
+function _getMaxDecodedMaps(): number {
+  if (typeof navigator !== 'undefined') {
+    const dm = (navigator as any).deviceMemory;
+    if (typeof dm === 'number' && dm <= 4) return 6;
+  }
+  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+    return 6;
+  }
+  return 20;
+}
 
 export function preloadMapImg(k: string | number): void {
   const s = String(k || '');
   if (!s || !MAP_KEY_SET.has(s) || _preloadedMapKeys.has(s)) return;
+  if (typeof navigator !== 'undefined' && (navigator as any).connection && (navigator as any).connection.saveData) return;
   _preloadedMapKeys.add(s);
   if (typeof Image === 'undefined') return;
   const im = new Image();
@@ -197,7 +208,8 @@ export function preloadMapImg(k: string | number): void {
   im.src = `${BASE}maps/${s}.webp`;
   if (typeof im.decode === 'function') im.decode().catch(() => {});
   _decodedMapRing.push(im);
-  if (_decodedMapRing.length > MAX_DECODED_MAPS) {
+  const maxMaps = _getMaxDecodedMaps();
+  while (_decodedMapRing.length > maxMaps) {
     const old = _decodedMapRing.shift();
     if (old) {
       const m = old.src.match(/\/maps\/([^/.]+)\.webp$/);
@@ -229,12 +241,12 @@ export function tpill(ti: number): string {
   const nm = TYPES[ti] || 'Normal';
   const u = TYPE_IMG[ti] || '';
   return u
-    ? `<img class="t-img" src="${u}" alt="${nm}" title="${nm}" decoding="async">`
+    ? `<img class="t-img" src="${u}" alt="${nm}" title="${nm}" decoding="sync">`
     : `<span class="t-pill" style="background:${TCOL[ti]};color:${TFG[ti]}">${nm}</span>`;
 }
 
 export function catImg(ci: number): string {
   const u = CAT_IMG[ci] || '';
   const l = CAT_LBL[ci] || 'Status';
-  return u ? `<img class="cat-img" src="${u}" alt="${l}" title="${l}" decoding="async">` : l;
+  return u ? `<img class="cat-img" src="${u}" alt="${l}" title="${l}" decoding="sync">` : l;
 }
