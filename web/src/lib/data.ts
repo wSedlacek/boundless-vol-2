@@ -32,6 +32,7 @@ let _trMonsPromise: Promise<void> | null = null;
 let _pfPromise: Promise<void> | null = null;
 let _idMapPromise: Promise<Record<string, string>> | null = null;
 const _chunkPromises: Record<string, Promise<string>> = Object.create(null);
+const _chunkTextCache: Record<string, string> = Object.create(null);
 
 const _onDexReadyListeners: Array<() => void> = [];
 export function onDexReady(fn: () => void): void {
@@ -160,12 +161,23 @@ export function getBossByPidx(): Record<number, any[]> {
   return _bossByPidxCache || {};
 }
 
+export function getCachedChunkSync(relUrl: string): string | null {
+  return _chunkTextCache[relUrl] ?? null;
+}
+
 export function fetchChunk(relUrl: string): Promise<string> {
+  if (_chunkTextCache[relUrl] !== undefined) {
+    return Promise.resolve(_chunkTextCache[relUrl]);
+  }
   if (!_chunkPromises[relUrl]) {
     _chunkPromises[relUrl] = fetch(BASE + relUrl)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status} loading ${relUrl}`);
         return r.text();
+      })
+      .then((txt) => {
+        _chunkTextCache[relUrl] = txt;
+        return txt;
       })
       .catch((err) => {
         delete _chunkPromises[relUrl];
@@ -176,6 +188,6 @@ export function fetchChunk(relUrl: string): Promise<string> {
 }
 
 export function prefetchChunk(relUrl: string): void {
-  if (!relUrl || _chunkPromises[relUrl]) return;
+  if (!relUrl || _chunkTextCache[relUrl] !== undefined || _chunkPromises[relUrl]) return;
   fetchChunk(relUrl).catch(() => {});
 }
