@@ -424,8 +424,8 @@ function _evictVBlock(el, measuredH) {
   if (!el || el.dataset.vbMounted !== '1') return;
   if (el.contains(document.activeElement)) return;
   if (el.querySelector('details[open]')) return;
-  const h = measuredH > 0 ? measuredH : Math.round(el.getBoundingClientRect().height);
-  if (h > 0) el.style.minHeight = h + 'px';
+  const h = measuredH > 0 ? measuredH : el.getBoundingClientRect().height;
+  if (h > 0) el.style.minHeight = h.toFixed(2) + 'px';
   el.innerHTML = '';
   delete el.dataset.vbMounted;
   el.dataset.vbEvicted = '1';
@@ -440,13 +440,44 @@ function _evictFarVBlocks() {
   const vh = window.innerHeight || 900;
   // Phase 1: Pure layout reads (zero writes — avoids N forced reflows!)
   const toEvict = [];
+  let hasAbove = false;
   _mountedVBlocks.forEach(el => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.bottom < -3600 || r.top > vh + 3600) toEvict.push([el, Math.round(r.height)]);
+    if (r.bottom < -3600) {
+      toEvict.push([el, r.height]);
+      hasAbove = true;
+    } else if (r.top > vh + 3600) {
+      toEvict.push([el, r.height]);
+    }
   });
+  if (!toEvict.length) return;
+  // Capture visual anchor BEFORE evicting blocks above the viewport so Safari never bounces
+  let anchorEl = null;
+  let prevAnchorTop = null;
+  if (hasAbove) {
+    if (_activeAnchor && _activeAnchor.el && document.body.contains(_activeAnchor.el)) {
+      anchorEl = _activeAnchor.el;
+    } else {
+      const probeY = Math.min(vh - 20, getStickyHeaderOffset() + 24);
+      const hit = document.elementFromPoint(Math.round((window.innerWidth || 1200) / 2), probeY);
+      anchorEl = (hit && hit.closest && hit.closest('section.chapter, section.appendix, .route-spread, .boss-spread, .area-card, .ch-banner')) || hit;
+    }
+    if (anchorEl && anchorEl.getBoundingClientRect) {
+      prevAnchorTop = anchorEl.getBoundingClientRect().top;
+    }
+  }
   // Phase 2: Pure DOM writes
   for (let i = 0; i < toEvict.length; i++) _evictVBlock(toEvict[i][0], toEvict[i][1]);
+  // Compensate synchronously before paint so eviction above the viewport causes 0.0px jump
+  if (hasAbove && !_pinActiveAnchor() && anchorEl && prevAnchorTop !== null && anchorEl.isConnected) {
+    const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
+    if (Math.abs(residual) >= 1) {
+      window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
+      _lastScrollY = window.scrollY || window.pageYOffset || 0;
+      _lastScrollTs = performance.now();
+    }
+  }
 }
 
 function _schedEvictVBlocks() {
