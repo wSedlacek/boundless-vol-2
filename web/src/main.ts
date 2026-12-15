@@ -12,14 +12,56 @@ import './generated/ui-css.css';
 
 import { mount } from 'svelte';
 import App from './App.svelte';
-import { ensureCoreLoaded, ensureDexIndexLoaded } from './lib/data';
-import { ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
+import { ensureCoreLoaded, ensureDexIndexLoaded, ensureIdMapLoaded, prefetchSectionChunk } from './lib/data';
+import { META, ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
 
 // Start loading core metadata, lightweight Pokédex index, 1-request binary sprite pack, and map LQIPs in parallel!
 ensureCoreLoaded().catch(() => {});
 ensureDexIndexLoaded().catch(() => {});
 ensureSpritePackLoaded().catch(() => {});
 ensureMapLqipLoaded().catch(() => {});
+
+const bootHash = (location.hash || '').slice(1);
+const NON_DEEP_HASHES = new Set([
+  '',
+  'top',
+  'view-guide',
+  'vol2-dex',
+  'view-dex',
+  'vol-profile',
+  'view-profile',
+  'vol-patcher',
+  'view-patcher',
+  'vol-ref',
+  'view-ref',
+]);
+const isDeepBootHash = !!bootHash && !NON_DEEP_HASHES.has(bootHash) && !bootHash.startsWith('pf-');
+
+if (isDeepBootHash) {
+  document.documentElement.dataset.bootHash = '1';
+  document.documentElement.classList.add('no-trans');
+  const allSections = [...(META.guideSections || []), ...(META.refSections || [])];
+  const directSec = allSections.find((s) => s.id === bootHash);
+  if (directSec?.chunkUrl) {
+    prefetchSectionChunk(directSec.chunkUrl);
+  } else {
+    ensureIdMapLoaded()
+      .then((map) => {
+        const loc = map?.[bootHash];
+        const secId = loc ? String(loc).split(':')[0] : '';
+        const targetSec = secId ? allSections.find((s) => s.id === secId) : undefined;
+        if (targetSec?.chunkUrl) prefetchSectionChunk(targetSec.chunkUrl);
+      })
+      .catch(() => {});
+  }
+  // Failsafe so a stalled/offline chunk fetch can never leave the page hidden.
+  window.setTimeout(() => {
+    if (document.documentElement.dataset.bootHash === '1') {
+      delete document.documentElement.dataset.bootHash;
+      document.documentElement.classList.remove('no-trans');
+    }
+  }, 1500);
+}
 
 const appRoot = document.getElementById('app')!;
 appRoot.textContent = '';

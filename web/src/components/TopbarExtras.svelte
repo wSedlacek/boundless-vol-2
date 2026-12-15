@@ -23,19 +23,42 @@
     party: MiniPartyMon[];
   }
 
-  let lang = $state<GuideLang>('en');
+  function readInitialSummary(): MiniProfileSummary {
+    const empty: MiniProfileSummary = {
+      source: 'manual',
+      trainer: '',
+      firstLeague: false,
+      johtoLeague: false,
+      money: null,
+      playSeconds: null,
+      dexCaught: 0,
+      party: [],
+    };
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('bb2_redux_profile_v1') : null;
+      if (raw) {
+        const pf = JSON.parse(raw);
+        if (pf && (pf.trainer || (pf.caughtIds && pf.caughtIds.length))) {
+          return {
+            source: pf.source || 'manual',
+            trainer: pf.trainer || '',
+            firstLeague: !!pf.firstLeague,
+            johtoLeague: !!pf.johtoLeague,
+            money: pf.money ?? null,
+            playSeconds: pf.playSeconds ?? null,
+            dexCaught: Array.isArray(pf.caughtIds) ? pf.caughtIds.length : 0,
+            party: [],
+          };
+        }
+      }
+    } catch {}
+    return empty;
+  }
+
+  let lang = $state<GuideLang>(getLang());
   let translating = $state(false);
   let teamOpen = $state(false);
-  let summary = $state<MiniProfileSummary>({
-    source: 'manual',
-    trainer: '',
-    firstLeague: false,
-    johtoLeague: false,
-    money: null,
-    playSeconds: null,
-    dexCaught: 0,
-    party: [],
-  });
+  let summary = $state<MiniProfileSummary>(readInitialSummary());
 
   const w = () => window as any;
 
@@ -70,25 +93,6 @@
   onMount(() => {
     lang = initLang();
     document.documentElement.classList.remove('compact-trainers');
-    try {
-      // Hydrate initial mini-profile immediately from cached profile state if available
-      const raw = localStorage.getItem('bb2_redux_profile_v1');
-      if (raw) {
-        const pf = JSON.parse(raw);
-        if (pf && (pf.trainer || (pf.caughtIds && pf.caughtIds.length))) {
-          summary = {
-            source: pf.source || 'manual',
-            trainer: pf.trainer || '',
-            firstLeague: !!pf.firstLeague,
-            johtoLeague: !!pf.johtoLeague,
-            money: pf.money ?? null,
-            playSeconds: pf.playSeconds ?? null,
-            dexCaught: Array.isArray(pf.caughtIds) ? pf.caughtIds.length : 0,
-            party: [],
-          };
-        }
-      }
-    } catch {}
 
     const onSummary = (ev: Event) => {
       const detail = (ev as CustomEvent<MiniProfileSummary>).detail;

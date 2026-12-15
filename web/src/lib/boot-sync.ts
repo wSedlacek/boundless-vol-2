@@ -92,6 +92,30 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
     if (slug && TRK['boss:' + slug]) el.classList.add('cleared');
   });
 
+  const bootHash = typeof location !== 'undefined' ? (location.hash || '').slice(1) : '';
+  const jSteps = Array.from(root.querySelectorAll<HTMLElement>('#journey-bar .j-step'));
+  if (jSteps.length > 1) {
+    let curIdx = 0;
+    if (bootHash) {
+      for (let i = 0; i < jSteps.length; i++) {
+        const ds = jSteps[i].dataset;
+        if (ds.sec === bootHash || (ds.boss && 'boss-' + ds.boss === bootHash)) {
+          curIdx = i;
+          break;
+        }
+      }
+    }
+    for (let i = 0; i < jSteps.length; i++) {
+      jSteps[i].classList.toggle('current', i === curIdx);
+      jSteps[i].classList.toggle('passed', i < curIdx);
+    }
+    const jFill = root.querySelector('#journey-fill') as HTMLElement | null;
+    if (jFill) {
+      const ratio = curIdx / (jSteps.length - 1);
+      jFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+  }
+
   return tpl.innerHTML;
 }
 
