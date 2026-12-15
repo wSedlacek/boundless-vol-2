@@ -31,7 +31,7 @@ make verify-docs
 
 ## 2. Interactive Strategy Guide & Patcher PWA (`web/`)
 
-The Svelte 5 + Vite + Bun offline PWA lives in `web/` and deploys automatically to GitHub Pages (`https://wsedlacek.github.io/bw2-boundless/`) via `.github/workflows/pages.yml` on pushes to `main`.
+The Svelte 5 + Vite + Bun offline PWA lives in `web/` and deploys automatically to GitHub Pages (`https://boundless.pokebw.dev/`) via `.github/workflows/pages.yml` on pushes to `main`.
 
 ```sh
 # Rebuild ROM-derived assets (docs/redux/guide_assets.zip + rom_ani.bin) & build PWA
