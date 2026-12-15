@@ -2,7 +2,7 @@
 
 A reproducible, two-layer ARM9/overlay/NARC build pipeline on top of **Pokémon Boundless Black 2 `v1.1.0`** with zero memory, overlay, or NitroFS conflicts, emitting round-trip-verified `.xdelta` patches, an interactive Svelte 5 Strategy Guide & Client-Side Patcher PWA (`web/`), and the formal `output/handoff.json` build contract for the companion native New 3DS engine [`bw2-3ds`](https://github.com/wSedlacek/bw2-3ds).
 
-> **Important:** This repository tracks **only** source code, data specs, build/verification tooling, documentation, and upstream binary patches/submodules. **No proprietary Nintendo DS ROMs (`.nds`) or save files (`.sav`) are committed.**
+> **Important:** This repository tracks **only** source code, data specs, build/verification tooling, documentation, and allowed upstream patches/submodules. **No proprietary Nintendo DS ROMs (`.nds`), save files (`.sav`), or third-party Cascade White 2 patches (`patches/local/`) are committed.**
 
 ---
 
@@ -48,9 +48,11 @@ Clean Pokémon Black 2 (USA, Europe)
   - `xdelta3` (`brew install xdelta`)
   - `clang` with `armv5te-none-eabi` target support
   - LLVM binutils: `ld.lld`, `llvm-objcopy`, `llvm-nm`
-- **Clean vanilla ROMs** (supply locally; never commit):
-  - **Pokémon Black 2 (USA, Europe).nds** (`512 MB`, SHA-256 `2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a`)
-  - **Pokémon White 2 (USA, Europe).nds** (`512 MB`, SHA-256 `3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446`)
+- **Clean vanilla ROMs & local Cascade White 2 patch** (place locally in gitignored `roms/` and `patches/local/`; never commit):
+  - `roms/Pokémon Black 2 (USA, Europe).nds` (`512 MB`, SHA-256 `2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a`)
+  - `roms/Pokémon White 2 (USA, Europe).nds` (`512 MB`, SHA-256 `3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446`)
+  - `roms/Pokémon Black (USA, Europe).nds` (`256 MB`, SHA-256 `b9979189d299a0231d01c8885c0d054b706976ffc75427ca59d84e0ce1493034`, for BW1 protagonist Hilbert/Hilda assets)
+  - `patches/local/CascadeWhitePatch_0.1.82.xdelta` (SHA-256 `56a595ccb05bc9f3885558727b20ef6a041ae3894612d124486f2c78c1e0bc23`, obtained from the Cascade White 2 Discord / Google Drive)
 
 ---
 
@@ -68,10 +70,9 @@ make doctor
 # 3. Verify all tracked base patches & submodules match patches/manifest.json
 make check-patches
 
-# 4. Build untracked intermediate base ROMs from your local vanilla ROMs
-make base-roms \
-  BLACK2_ROM="/path/to/Pokémon Black 2 (USA, Europe).nds" \
-  WHITE2_ROM="/path/to/Pokémon White 2 (USA, Europe).nds"
+# 4. Build untracked intermediate base ROMs from your local vanilla ROMs in roms/ & patches/local/
+make base-roms
+# (or override paths explicitly: make base-roms BLACK2_ROM=... WHITE2_ROM=... CW_PATCH=...)
 
 # 5. Fast dev loop (Layer 1 Enhanced + Layer 2 Redux + verify + output/handoff.json)
 make dev

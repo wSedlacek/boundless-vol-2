@@ -18,6 +18,9 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
+
+from tools.workspace import search_roots
 
 MANIFEST_PATH = 'patches/manifest.json'
 HTTP_HEADERS = {
@@ -133,6 +136,16 @@ def inspect_ost_version(html_path: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def resolve_local_path(rel_path: str) -> str | None:
+    if os.path.exists(rel_path):
+        return rel_path
+    for base in search_roots():
+        cand = base / rel_path
+        if cand.exists():
+            return str(cand)
+    return None
+
+
 def cmd_check(manifest: dict, check_remote: bool = True) -> int:
     ok = True
     print('=== Checking Tracked Upstream Patches ===')
@@ -202,7 +215,18 @@ def cmd_check(manifest: dict, check_remote: bool = True) -> int:
         elif entry.get('distribution_note') and entry['tracking'] != 'submodule' and not entry.get('upstream_url'):
             print(f"  [INFO] {entry['distribution_note']}")
 
-        if not os.path.exists(path):
+        if entry['tracking'] == 'local':
+            resolved = resolve_local_path(path)
+            if resolved is None:
+                print(f'  [LOCAL] Optional untracked patch not present: {path} (place locally in patches/local/ to run `make base-roms`)')
+            else:
+                actual = sha256_file(resolved)
+                if actual == expected:
+                    print(f'  [PASS] {resolved} ({os.path.getsize(resolved):,} B, SHA-256 verified, untracked local)')
+                else:
+                    print(f'  [DIFF] {resolved} SHA-256 mismatch!\n         expected: {expected}\n         actual:   {actual}')
+                    ok = False
+        elif not os.path.exists(path):
             print(f'  [MISS] File not found: {path}')
             ok = False
         else:
@@ -244,14 +268,15 @@ def cmd_check(manifest: dict, check_remote: bool = True) -> int:
         out_rom = entry.get('expected_output_rom')
         if not out_rom:
             continue
-        if not os.path.exists(out_rom):
+        resolved_rom = resolve_local_path(out_rom)
+        if resolved_rom is None:
             print(f'  [INFO] {out_rom} not built yet (run `make base-roms`)')
         else:
-            actual = sha256_file(out_rom)
+            actual = sha256_file(resolved_rom)
             if actual == entry['expected_output_sha256']:
-                print(f'  [PASS] {out_rom} SHA-256 matches manifest')
+                print(f'  [PASS] {resolved_rom} SHA-256 matches manifest')
             else:
-                print(f'  [DIFF] {out_rom} SHA-256 differs from manifest ({actual[:16]}...)')
+                print(f'  [DIFF] {resolved_rom} SHA-256 differs from manifest ({actual[:16]}...)')
 
     return 0 if ok else 1
 
@@ -342,10 +367,13 @@ def cmd_update_manifest(manifest: dict) -> int:
         if entry['tracking'] == 'submodule':
             sub = entry['submodule_path']
             entry['pinned_commit'] = git_rev_parse(sub)
-        if os.path.exists(entry['path']):
-            entry['sha256'] = sha256_file(entry['path'])
+        resolved = resolve_local_path(entry['path']) if entry['tracking'] == 'local' else (
+            entry['path'] if os.path.exists(entry['path']) else None
+        )
+        if resolved:
+            entry['sha256'] = sha256_file(resolved)
             if 'upstream_blob_sha' in entry:
-                local_blob = git_blob_sha(entry['path'])
+                local_blob = git_blob_sha(resolved)
                 entry['upstream_blob_sha'] = local_blob
                 if entry.get('upstream_url'):
                     remote_sha = git_remote_head(entry['upstream_url'])

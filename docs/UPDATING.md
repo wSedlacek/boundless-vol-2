@@ -82,9 +82,9 @@ Upstream: `https://github.com/magickappy/boundless-black-2` (`download/boundless
 
 ## 4. Updating Cascade White (`0.1.82` → newer)
 
-Code-injection source repo: `https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection` (checked automatically by `make check-patches`; compiled `.xdelta` builds are distributed via the Cascade White 2 Discord / Google Drive).
+Code-injection source repo: `https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection` (checked automatically by `make check-patches`; compiled `.xdelta` builds are distributed via the Cascade White 2 Discord / Google Drive and are **never committed** to this repository).
 
-1. Replace `patches/upstream/CascadeWhitePatch_0.1.82.xdelta` with the new patch, update `CW_PATCH` in `Makefile`, and run `make base-roms`.
+1. Place the new `.xdelta` in gitignored `patches/local/` (replacing `patches/local/CascadeWhitePatch_0.1.82.xdelta`), update `CW_PATCH` in `Makefile` and `CASCADE_W2_PATCH_FILENAME` in `tools/workspace.py` if the filename changed, and run `make base-roms`.
 2. Run `make dev`:
    - If Cascade White added new 3D Battle Backgrounds (`a/0/1/1` count > 870 or `a/1/5/1` entries > 83), update the size assertions in `merge_narcs()` (`tools/build_patch.py`) and regenerate `src/zone_bg_table.h` from Cascade White's updated `A1_Backgrounds.dll` using `tools/disasm_dlxf.py`.
    - If Cascade White updated `a/1/6/9` AI scripts with new custom move/ability/item IDs, update `CW_TO_BB2_MOVE_MAP`, `CW_TO_BB2_ABIL_MAP`, or `CW_TO_BB2_ITEM_MAP` in `tools/build_patch.py`.

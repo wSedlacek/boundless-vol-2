@@ -4,6 +4,10 @@
 *.ml[0-9]*
 /roms
 
+# Untracked local third-party patches (e.g. Cascade White 2 .xdelta) — NEVER commit!
+patches/local/
+*CascadeWhite*.xdelta
+
 # Generated build artifacts & output patches
 build/
 output/

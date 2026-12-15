@@ -12,12 +12,37 @@ ARM_LD      ?= $(LLVM_SEARCH)ld.lld
 ARM_OBJCOPY ?= $(LLVM_SEARCH)llvm-objcopy
 LLVM_NM     ?= $(LLVM_SEARCH)llvm-nm
 
-# Paths to clean vanilla ROMs (override on command line or env: make base-roms BLACK2_ROM=... WHITE2_ROM=...)
-BLACK2_ROM  ?= $(HOME)/ROMS/Pokémon/NDS/Pokémon Black 2 (USA, Europe).nds
-WHITE2_ROM  ?= $(HOME)/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds
+# Auto-detect local clean vanilla ROMs & untracked Cascade White 2 patch (prefer repo-local roms/ & patches/local/, including main checkout when in a linked worktree, then ~/ROMS)
+MAIN_REPO   := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null); if [ "$$d" = ".git" ]; then pwd; elif [ -n "$$d" ]; then dirname "$$d"; fi)
+BLACK2_ROM  ?= $(shell for p in \
+	"roms/Pokémon Black 2 (USA, Europe).nds" \
+	"roms/Pokémon Black 2 (USA, Europe).nds" \
+	"roms/black2.nds" \
+	"$(MAIN_REPO)/roms/Pokémon Black 2 (USA, Europe).nds" \
+	"$(MAIN_REPO)/roms/Pokémon Black 2 (USA, Europe).nds" \
+	"$(MAIN_REPO)/roms/black2.nds" \
+	"$(HOME)/ROMS/Pokémon/NDS/Pokémon Black 2 (USA, Europe).nds" \
+	"$(HOME)/ROMS/Pokémon/NDS/Pokémon Black 2 (USA, Europe).nds"; do \
+	[ -f "$$p" ] && echo "$$p" && break; done)
+WHITE2_ROM  ?= $(shell for p in \
+	"roms/Pokémon White 2 (USA, Europe).nds" \
+	"roms/Pokémon White 2 (USA, Europe).nds" \
+	"roms/white2.nds" \
+	"$(MAIN_REPO)/roms/Pokémon White 2 (USA, Europe).nds" \
+	"$(MAIN_REPO)/roms/Pokémon White 2 (USA, Europe).nds" \
+	"$(MAIN_REPO)/roms/white2.nds" \
+	"$(HOME)/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds" \
+	"$(HOME)/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds"; do \
+	[ -f "$$p" ] && echo "$$p" && break; done)
 
 BB2_PATCH   := patches/upstream/boundless-black-2-v1.1.0.xdelta
-CW_PATCH    := patches/upstream/CascadeWhitePatch_0.1.82.xdelta
+CW_PATCH    ?= $(shell for p in \
+	"patches/local/CascadeWhitePatch_0.1.82.xdelta" \
+	"$(MAIN_REPO)/patches/local/CascadeWhitePatch_0.1.82.xdelta"; do \
+	[ -f "$$p" ] && echo "$$p" && break; done)
+ifeq ($(strip $(CW_PATCH)),)
+CW_PATCH    := patches/local/CascadeWhitePatch_0.1.82.xdelta
+endif
 
 BB2_ROM        := roms/boundless_black2.nds
 CW_ROM         := roms/cascade_white.nds
@@ -121,8 +146,9 @@ setup:
 
 base-roms:
 	@mkdir -p roms
-	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found at: $(BLACK2_ROM)" && echo "Pass BLACK2_ROM=/path/to/Black2.nds" && exit 1)
-	@test -f "$(WHITE2_ROM)" || (echo "ERROR: Clean White 2 ROM not found at: $(WHITE2_ROM)" && echo "Pass WHITE2_ROM=/path/to/White2.nds" && exit 1)
+	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found at: $(BLACK2_ROM)" && echo "Place it in roms/ or pass BLACK2_ROM=/path/to/Black2.nds" && exit 1)
+	@test -f "$(WHITE2_ROM)" || (echo "ERROR: Clean White 2 ROM not found at: $(WHITE2_ROM)" && echo "Place it in roms/ or pass WHITE2_ROM=/path/to/White2.nds" && exit 1)
+	@test -f "$(CW_PATCH)" || (echo "ERROR: Cascade White 2 patch not found at: $(CW_PATCH)" && echo "Place CascadeWhitePatch_0.1.82.xdelta in patches/local/ or pass CW_PATCH=/path/to/CascadeWhitePatch_0.1.82.xdelta" && exit 1)
 	@echo "Patching clean Black 2 -> $(BB2_ROM)..."
 	$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(BB2_PATCH)" "$(BB2_ROM)"
 	@echo "Patching clean White 2 -> $(CW_ROM)..."

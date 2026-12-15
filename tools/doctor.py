@@ -13,11 +13,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from workspace import (  # noqa: E402
     find_bw2_3ds,
+    find_cascade_white_patch,
     find_libretro_core,
     find_shared_save_collection,
     find_vanilla_black1,
     find_vanilla_black2,
     find_vanilla_white2,
+    search_roots,
 )
 
 
@@ -73,9 +75,11 @@ def main() -> int:
     b2 = find_vanilla_black2()
     w2 = find_vanilla_white2()
     b1 = find_vanilla_black1()
-    row(b2 is not None, "Vanilla Black 2 ROM", str(b2) if b2 else "set BLACK2_ROM")
-    row(w2 is not None, "Vanilla White 2 ROM", str(w2) if w2 else "set WHITE2_ROM")
-    row(b1 is not None, "Vanilla Black 1 ROM", str(b1) if b1 else "set BLACK1_ROM")
+    cw_patch = find_cascade_white_patch()
+    row(b2 is not None, "Vanilla Black 2 ROM", str(b2) if b2 else "place in roms/ or set BLACK2_ROM")
+    row(w2 is not None, "Vanilla White 2 ROM", str(w2) if w2 else "place in roms/ or set WHITE2_ROM")
+    row(b1 is not None, "Vanilla Black 1 ROM", str(b1) if b1 else "place in roms/ or set BLACK1_ROM")
+    row(cw_patch is not None, "Local Cascade Patch", str(cw_patch) if cw_patch else "place CascadeWhitePatch_0.1.82.xdelta in patches/local/")
 
     for label, rel in (
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
@@ -83,8 +87,12 @@ def main() -> int:
         ("Layer 1 Enhanced ROM", "roms/boundless_black2_enhanced.nds"),
         ("Layer 2 Redux ROM", "build/bb2_enhanced_redux.nds"),
     ):
-        p = ROOT / rel
-        row(p.is_file(), label, f"{p.stat().st_size / 1048576:.1f} MB" if p.is_file() else f"missing ({rel})")
+        found_rom = next((base / rel for base in search_roots() if (base / rel).is_file()), None)
+        if found_rom is not None:
+            suffix = "" if found_rom.parent.parent == ROOT else f" ({found_rom})"
+            row(True, label, f"{found_rom.stat().st_size / 1048576:.1f} MB{suffix}")
+        else:
+            row(False, label, f"missing ({rel})")
 
     handoff = ROOT / "output" / "handoff.json"
     if handoff.is_file():

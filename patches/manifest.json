@@ -12,6 +12,11 @@
       "description": "Pok\u00e9mon White 2 (USA, Europe) clean NDS ROM (NOT tracked in git)",
       "size_bytes": 536870912,
       "sha256": "3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446"
+    },
+    "black1_usa_eu": {
+      "description": "Pok\u00e9mon Black (USA, Europe) clean NDS ROM for BW1 protagonist assets (NOT tracked in git)",
+      "size_bytes": 268435456,
+      "sha256": "b9979189d299a0231d01c8885c0d054b706976ffc75427ca59d84e0ce1493034"
     }
   },
   "patches": [
@@ -39,11 +44,11 @@
       "name": "Cascade White 2 (source for Battle Scan, 3D BGs, Enemy AI)",
       "version": "0.1.82",
       "author": "Cascade White Team (Trusty Peaches)",
-      "tracking": "file",
+      "tracking": "local",
       "source_repo_url": "https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection",
       "source_pinned_commit": "aa9628d875d83714c418faea60490c1483247a7c",
-      "distribution_note": "Compiled .xdelta patches are distributed via the Cascade White 2 Discord / Google Drive; source_repo_url tracks upstream C++/AI code-injection commits.",
-      "path": "patches/upstream/CascadeWhitePatch_0.1.82.xdelta",
+      "distribution_note": "NOT tracked in git. Download CascadeWhitePatch_0.1.82.xdelta from the Cascade White 2 Discord / Google Drive and place it in gitignored patches/local/; source_repo_url tracks upstream C++/AI code-injection commits.",
+      "path": "patches/local/CascadeWhitePatch_0.1.82.xdelta",
       "format": "xdelta",
       "applies_to": "white2_usa_eu",
       "sha256": "56a595ccb05bc9f3885558727b20ef6a041ae3894612d124486f2c78c1e0bc23",

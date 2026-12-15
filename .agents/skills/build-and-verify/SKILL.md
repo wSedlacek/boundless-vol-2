@@ -63,6 +63,6 @@ make prune-stale       # Remove stale v1.0.x ROM/xdelta leftovers under build/ a
 
 ## Core Invariants
 
-- **Never commit** `.nds` ROMs, `.sav` files, `output/*.xdelta`, `output/handoff.json`, or anything under `build/` or `roms/`.
+- **Never commit** `.nds` ROMs, `.sav` files, `output/*.xdelta`, `output/handoff.json`, or anything under `build/`, `roms/`, or `patches/local/`.
 - Always run `make verify` (or `make dev` / `make verify-redux`) after modifying ARM9 payloads (`src/*.c`, `src/*.s`), `tools/patch_features.py`, or `tools/build_patch.py`.
 - Always rebuild ROMs (`make dev`) **before** running headless NDS tests so `build/bb2_enhanced_redux.nds` includes your latest payload changes.
