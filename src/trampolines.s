@@ -876,3 +876,36 @@ Hook_Dex_RegisterForm:
     push {lr}
     bl   c_hook_dex_register_form
     pop  {pc}
+
+@ ============================================================================
+@ Feature 13: Bag Auto-Sort (OV 142 Field Bag + OV 286 Battle Bag)
+@ ============================================================================
+
+.global Hook_Bag_InitAutoSort
+.thumb_func
+.align 2
+Hook_Bag_InitAutoSort:
+    @ Caller (OV 142 @ 0x0219C4BA): r0=bag, r4=ItemMenuWork* work
+    push {lr}
+    movs r1, r4
+    bl   c_hook_bag_init_autosort
+    pop  {pc}
+
+.global Hook_Bag_MenuSort
+.thumb_func
+.align 2
+Hook_Bag_MenuSort:
+    @ Callers (OV 142 @ 0x0219CDEA, 0x0219CE06): r0=ItemMenuWork* work, r1=sortType
+    push {lr}
+    bl   c_hook_bag_menu_sort
+    pop  {pc}
+
+.global Hook_BattleBag_AutoSort
+.thumb_func
+.align 2
+Hook_BattleBag_AutoSort:
+    @ Caller (OV 286 @ 0x021F4D5E): r0=arcId(0xE4), r1=fileId(0), r2=heapId, r6=BattleBagWork* work
+    push {lr}
+    movs r3, r6
+    bl   c_hook_battle_bag_autosort
+    pop  {pc}
