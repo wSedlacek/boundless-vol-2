@@ -21,7 +21,14 @@ const uint16_t OPT_STR_3D_DESC[] = {
     'O','F','F',' ','u','s','e','s',' ','c','l','a','s','s','i','c',' ','2','D',' ','b','a','c','k','g','r','o','u','n','d','s','.', 0xFFFFu
 };
 
+// Patched to 0 by tools/build_patch.py --no-3d-bgs when Cascade White 3D assets are excluded.
+__attribute__((used, aligned(4)))
+const uint32_t BB2_HAS_3D_BACKDROPS = 1u;
+
 static inline uint32_t is_3d_backdrops_enabled(void) {
+    if (*(const volatile uint32_t*)&BB2_HAS_3D_BACKDROPS == 0u) {
+        return 0u;
+    }
     return (B2_Collection_GetOptionFlags() & (1u << 11)) == 0u;
 }
 

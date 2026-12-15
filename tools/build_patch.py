@@ -1482,7 +1482,7 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
 
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                    rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
-                   hooks: dict[str, list]):
+                   hooks: dict[str, list], *, include_3d_bgs: bool = True):
     """Decompress and patch overlays (preserving Collection r29.1 hooks, plus OST, Definitive moves & all 17 Layer 1 features)."""
     ost_v11 = ost_c['v11']
     ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
@@ -1650,6 +1650,10 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                 ov140_ext = bytearray(of.read())
             if len(ov140_ext) % 4:
                 ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
+            if not include_3d_bgs:
+                flag_off = syms['OV140_HAS_3D_BACKDROPS'] - 0x0219F314
+                assert struct.unpack_from('<I', ov140_ext, flag_off)[0] == 1
+                struct.pack_into('<I', ov140_ext, flag_off, 0)
             assert ramAddr + len(data) == 0x0219F314, f'Unexpected OV 140 end: {ramAddr + len(data):#x}'
             data.extend(ov140_ext)
             struct.pack_into('<I', tbl, off + 8, len(data))
@@ -1856,8 +1860,8 @@ def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[byte
 
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                 rom_cw: ndspy.rom.NintendoDSRom, rom_def: ndspy.rom.NintendoDSRom,
-                rom_bw1: ndspy.rom.NintendoDSRom):
-    """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, 3D Backgrounds (a/0/1/1 & a/1/5/1), and remapped AI scripts (a/1/6/9)."""
+                rom_bw1: ndspy.rom.NintendoDSRom, *, include_3d_bgs: bool = True):
+    """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, optional 3D Backgrounds (a/0/1/1 & a/1/5/1), and remapped AI scripts (a/1/6/9)."""
     # 1. a/0/0/2: Battle Scan [2] + Definitive battle message [17, 19], TM120-125 [63, 64], Move descs/names [402, 403]
     fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
     fid_002_cw = rom_cw.filenames.idOf('a/0/0/2')
@@ -1934,78 +1938,81 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         rom_bb.files[fid] = n_bb.save()
         print(f'  Merged Definitive {fn}[{idx}]: {desc}')
 
-    # 2. a/0/1/1
-    fid_011_bb = rom_bb.filenames.idOf('a/0/1/1')
-    fid_011_cw = rom_cw.filenames.idOf('a/0/1/1')
-    n011_bb = ndspy.narc.NARC(rom_bb.files[fid_011_bb])
-    n011_cw = ndspy.narc.NARC(rom_cw.files[fid_011_cw])
-    assert len(n011_bb.files) == 593 and len(n011_cw.files) == 870
-    assert n011_bb.files[572] == n011_cw.files[572]
-    FILE_SHIFT = 20
-    for i in range(573, len(n011_cw.files)):
-        n011_bb.files.append(bytes(n011_cw.files[i]))
-    assert len(n011_bb.files) == 890
-    rom_bb.files[fid_011_bb] = n011_bb.save()
-    print(f'  Merged a/0/1/1: 593 -> {len(n011_bb.files)} files (+{FILE_SHIFT} shift)')
+    if include_3d_bgs:
+        # 2. a/0/1/1
+        fid_011_bb = rom_bb.filenames.idOf('a/0/1/1')
+        fid_011_cw = rom_cw.filenames.idOf('a/0/1/1')
+        n011_bb = ndspy.narc.NARC(rom_bb.files[fid_011_bb])
+        n011_cw = ndspy.narc.NARC(rom_cw.files[fid_011_cw])
+        assert len(n011_bb.files) == 593 and len(n011_cw.files) == 870
+        assert n011_bb.files[572] == n011_cw.files[572]
+        FILE_SHIFT = 20
+        for i in range(573, len(n011_cw.files)):
+            n011_bb.files.append(bytes(n011_cw.files[i]))
+        assert len(n011_bb.files) == 890
+        rom_bb.files[fid_011_bb] = n011_bb.save()
+        print(f'  Merged a/0/1/1: 593 -> {len(n011_bb.files)} files (+{FILE_SHIFT} shift)')
 
-    # 3. a/1/5/1
-    fid_151_bb = rom_bb.filenames.idOf('a/1/5/1')
-    fid_151_cw = rom_cw.filenames.idOf('a/1/5/1')
-    n151_bb = ndspy.narc.NARC(rom_bb.files[fid_151_bb])
-    n151_cw = ndspy.narc.NARC(rom_cw.files[fid_151_cw])
+        # 3. a/1/5/1
+        fid_151_bb = rom_bb.filenames.idOf('a/1/5/1')
+        fid_151_cw = rom_cw.filenames.idOf('a/1/5/1')
+        n151_bb = ndspy.narc.NARC(rom_bb.files[fid_151_bb])
+        n151_cw = ndspy.narc.NARC(rom_cw.files[fid_151_cw])
 
-    f1_bb = bytearray(n151_bb.files[1])
-    f1_cw = bytes(n151_cw.files[1])
-    assert len(f1_bb) == 48 * 64 and len(f1_cw) == 117 * 64
-    for entry_idx in range(47, 117):
-        entry = bytearray(f1_cw[entry_idx * 64 : (entry_idx + 1) * 64])
-        for pos in range(0, 64, 2):
-            v = struct.unpack_from('<H', entry, pos)[0]
-            if v != 0xFFFF and v >= 573:
-                v += FILE_SHIFT
-                assert v < 890
-                struct.pack_into('<H', entry, pos, v)
-        f1_bb.extend(entry)
-    assert len(f1_bb) == 118 * 64
+        f1_bb = bytearray(n151_bb.files[1])
+        f1_cw = bytes(n151_cw.files[1])
+        assert len(f1_bb) == 48 * 64 and len(f1_cw) == 117 * 64
+        for entry_idx in range(47, 117):
+            entry = bytearray(f1_cw[entry_idx * 64 : (entry_idx + 1) * 64])
+            for pos in range(0, 64, 2):
+                v = struct.unpack_from('<H', entry, pos)[0]
+                if v != 0xFFFF and v >= 573:
+                    v += FILE_SHIFT
+                    assert v < 890
+                    struct.pack_into('<H', entry, pos, v)
+            f1_bb.extend(entry)
+        assert len(f1_bb) == 118 * 64
 
-    f2_bb = bytearray(n151_bb.files[2])
-    f2_cw = bytes(n151_cw.files[2])
-    assert len(f2_bb) == 36 * 66 and len(f2_cw) == 44 * 66 + 2
-    for entry_idx in range(35, 44):
-        raw_e = f2_cw[entry_idx * 66 : (entry_idx + 1) * 66]
-        assert struct.unpack_from('<H', raw_e, 0)[0] == 0
-        entry = bytearray(raw_e)
-        for pos in range(2, 66, 2):
-            v = struct.unpack_from('<H', entry, pos)[0]
-            if v != 0xFFFF and v >= 573:
-                v += FILE_SHIFT
-                assert v < 890
-                struct.pack_into('<H', entry, pos, v)
-        f2_bb.extend(entry)
-    f2_bb.extend(b'\x00\x00')
-    assert len(f2_bb) == 45 * 66 + 2
+        f2_bb = bytearray(n151_bb.files[2])
+        f2_cw = bytes(n151_cw.files[2])
+        assert len(f2_bb) == 36 * 66 and len(f2_cw) == 44 * 66 + 2
+        for entry_idx in range(35, 44):
+            raw_e = f2_cw[entry_idx * 66 : (entry_idx + 1) * 66]
+            assert struct.unpack_from('<H', raw_e, 0)[0] == 0
+            entry = bytearray(raw_e)
+            for pos in range(2, 66, 2):
+                v = struct.unpack_from('<H', entry, pos)[0]
+                if v != 0xFFFF and v >= 573:
+                    v += FILE_SHIFT
+                    assert v < 890
+                    struct.pack_into('<H', entry, pos, v)
+            f2_bb.extend(entry)
+        f2_bb.extend(b'\x00\x00')
+        assert len(f2_bb) == 45 * 66 + 2
 
-    f0_bb = bytearray(n151_bb.files[0])
-    f0_cw = bytes(n151_cw.files[0])
-    assert len(f0_bb) == 22 * 44 and len(f0_cw) == 83 * 44
-    for vid in (8, 15, 20):
-        f0_bb[vid * 44 : (vid + 1) * 44] = f0_cw[vid * 44 : (vid + 1) * 44]
-    for cw_bg in range(21, 83):
-        e = bytearray(f0_cw[cw_bg * 44 : (cw_bg + 1) * 44])
-        for j in range(2, 22):
-            if e[j] != 0xFF and e[j] >= 47:
-                e[j] += 1
-        for j in range(22, 42):
-            if e[j] != 0xFF and e[j] >= 35:
-                e[j] += 1
-        f0_bb.extend(e)
-    assert len(f0_bb) == 84 * 44
+        f0_bb = bytearray(n151_bb.files[0])
+        f0_cw = bytes(n151_cw.files[0])
+        assert len(f0_bb) == 22 * 44 and len(f0_cw) == 83 * 44
+        for vid in (8, 15, 20):
+            f0_bb[vid * 44 : (vid + 1) * 44] = f0_cw[vid * 44 : (vid + 1) * 44]
+        for cw_bg in range(21, 83):
+            e = bytearray(f0_cw[cw_bg * 44 : (cw_bg + 1) * 44])
+            for j in range(2, 22):
+                if e[j] != 0xFF and e[j] >= 47:
+                    e[j] += 1
+            for j in range(22, 42):
+                if e[j] != 0xFF and e[j] >= 35:
+                    e[j] += 1
+            f0_bb.extend(e)
+        assert len(f0_bb) == 84 * 44
 
-    n151_bb.files[0] = bytes(f0_bb)
-    n151_bb.files[1] = bytes(f1_bb)
-    n151_bb.files[2] = bytes(f2_bb)
-    rom_bb.files[fid_151_bb] = n151_bb.save()
-    print('  Merged a/1/5/1: bgIDs 22->84, modelSets 48->118, pedestalSets 36->45')
+        n151_bb.files[0] = bytes(f0_bb)
+        n151_bb.files[1] = bytes(f1_bb)
+        n151_bb.files[2] = bytes(f2_bb)
+        rom_bb.files[fid_151_bb] = n151_bb.save()
+        print('  Merged a/1/5/1: bgIDs 22->84, modelSets 48->118, pedestalSets 36->45')
+    else:
+        print('  Skipped 3D Battle Backgrounds (--no-3d-bgs): kept native BB2 a/0/1/1 (593 files) & a/1/5/1 (22 bgIDs)')
 
     # 4. a/1/6/9
     fid_169_bb = rom_bb.filenames.idOf('a/1/6/9')
@@ -2106,16 +2113,25 @@ def crc16_modbus(data: bytes) -> int:
 def main():
     parser = argparse.ArgumentParser(description='Build Boundless Black 2 Enhanced Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
-                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds)')
+                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds, or *_no3d.nds with --no-3d-bgs)')
+    parser.add_argument('--no-3d-bgs', action='store_true',
+                        help='Omit Cascade White 3D battle backgrounds (a/0/1/1 & a/1/5/1) and disable 3D backdrop hooks/menu row')
     args = parser.parse_args()
-    out_rom = args.out or 'roms/boundless_black2_enhanced.nds'
+    include_3d_bgs = not args.no_3d_bgs
+    default_out = 'roms/boundless_black2_enhanced.nds' if include_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
+    out_rom = args.out or default_out
 
-    print('=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters ===')
+    print(f'=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters (3D BGs={include_3d_bgs}) ===')
     with open('build/payload.bin', 'rb') as f:
-        payload_bytes = f.read()
+        payload_buf = bytearray(f.read())
     ost_c = load_ost_patch_data()
     ow_al6, ow_al7 = build_ow_encounters_blobs()
     syms = load_payload_symbols()
+    if not include_3d_bgs:
+        bg_flag_off = syms['BB2_HAS_3D_BACKDROPS'] - PAYLOAD_ADDR
+        assert struct.unpack_from('<I', payload_buf, bg_flag_off)[0] == 1
+        struct.pack_into('<I', payload_buf, bg_flag_off, 0)
+    payload_bytes = bytes(payload_buf)
     feat_counts = validate_feature_registry(LAYER1_FEATURES, syms)
     hooks = collect_hooks(LAYER1_FEATURES)
     print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
@@ -2141,10 +2157,10 @@ def main():
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
 
     print('\n=== Step 4: Patch Overlays (Collection r29.1 + OST + Def moves + all 17 Layer 1 features) ===')
-    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks)
+    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, include_3d_bgs=include_3d_bgs)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
-    merge_narcs(rom_bb, rom_clean, rom_cw, rom_def, rom_bw1)
+    merge_narcs(rom_bb, rom_clean, rom_cw, rom_def, rom_bw1, include_3d_bgs=include_3d_bgs)
 
     # OST PWT music table (a/2/4/7, fid 594)
     pwt_fid = ost_c['pwtFID']

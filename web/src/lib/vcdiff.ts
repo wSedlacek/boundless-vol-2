@@ -130,6 +130,48 @@ export class LruBlockSource implements RandomAccessSource {
   }
 }
 
+/**
+ * Concatenates multiple RandomAccessSource instances virtually end-to-end
+ * (zero-copy 3-way merge source, e.g. [CascadeWhite2.nds || boundless-black-2-v1.1.0.xdelta]).
+ */
+export class CompositeSource implements RandomAccessSource {
+  readonly size: number;
+  private readonly sources: RandomAccessSource[];
+  private readonly offsets: number[];
+
+  constructor(sources: RandomAccessSource[]) {
+    this.sources = sources;
+    this.offsets = [];
+    let total = 0;
+    for (const s of sources) {
+      this.offsets.push(total);
+      total += s.size;
+    }
+    this.size = total;
+  }
+
+  read(offset: number, length: number, dest: Uint8Array, destOffset: number): void {
+    if (offset < 0 || length < 0 || offset + length > this.size) {
+      throw new Error(`CompositeSource read out of bounds: offset=${offset}, length=${length}, size=${this.size}`);
+    }
+    let pos = offset;
+    let remaining = length;
+    let outPos = destOffset;
+    for (let i = 0; i < this.sources.length && remaining > 0; i++) {
+      const start = this.offsets[i];
+      const src = this.sources[i];
+      const end = start + src.size;
+      if (pos >= end) continue;
+      const localOff = pos - start;
+      const take = Math.min(remaining, src.size - localOff);
+      src.read(localOff, take, dest, outPos);
+      pos += take;
+      outPos += take;
+      remaining -= take;
+    }
+  }
+}
+
 // RFC 3284 Section 5.6 Default Code Table (packed into flat typed arrays for fast lookup)
 interface CodeTable {
   type1: Uint8Array;

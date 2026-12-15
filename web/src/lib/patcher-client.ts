@@ -1,4 +1,5 @@
 import type {
+  FileInspectResult,
   PatchDoneResult,
   PatchManifest,
   PatchPart,
@@ -101,6 +102,45 @@ export function inspectRomInWorker(
   });
 }
 
+export function inspectFileInWorker(
+  file: File,
+  opts: { onProgress?: (p: PatchProgressEvent) => void } = {},
+): Promise<FileInspectResult> {
+  const worker = getWorker();
+  const id = _reqId++;
+
+  return new Promise<FileInspectResult>((resolve, reject) => {
+    const onMessage = (ev: MessageEvent) => {
+      const msg = ev.data;
+      if (!msg || msg.id !== id) return;
+      if (msg.type === 'progress') {
+        opts.onProgress?.(msg.progress);
+      } else if (msg.type === 'done') {
+        cleanup();
+        resolve(msg.result as FileInspectResult);
+      } else if (msg.type === 'error') {
+        cleanup();
+        reject(new Error(msg.error || 'File inspection failed'));
+      }
+    };
+    const onError = (ev: ErrorEvent) => {
+      cleanup();
+      reject(new Error(ev.message || 'Patcher worker crashed'));
+    };
+    const cleanup = () => {
+      worker.removeEventListener('message', onMessage);
+      worker.removeEventListener('error', onError);
+    };
+    worker.addEventListener('message', onMessage);
+    worker.addEventListener('error', onError);
+    worker.postMessage({
+      type: 'inspect-file',
+      id,
+      file,
+    });
+  });
+}
+
 export interface ApplyPatchJob {
   promise: Promise<PatchDoneResult>;
   cancel: () => void;
@@ -109,6 +149,11 @@ export interface ApplyPatchJob {
 export function applyPatchInWorker(opts: {
   romFile: File;
   virtualRomSize?: number;
+  companionFile?: File;
+  companionMode?: 'chain' | 'composite';
+  companionStage1ExpectedSize?: number;
+  companionStage1ExpectedSha256?: string;
+  companionStage1Label?: string;
   localPatchFile?: File;
   parts?: PatchPart[];
   totalPatchSize?: number;
@@ -152,6 +197,11 @@ export function applyPatchInWorker(opts: {
       id,
       romFile: opts.romFile,
       virtualRomSize: opts.virtualRomSize,
+      companionFile: opts.companionFile,
+      companionMode: opts.companionMode,
+      companionStage1ExpectedSize: opts.companionStage1ExpectedSize,
+      companionStage1ExpectedSha256: opts.companionStage1ExpectedSha256,
+      companionStage1Label: opts.companionStage1Label,
       localPatchFile: opts.localPatchFile,
       parts: opts.parts,
       totalPatchSize: opts.totalPatchSize,
@@ -214,7 +264,10 @@ export async function cleanupStaleOpfsTempFiles(): Promise<void> {
     const root = (await navigator.storage.getDirectory()) as any;
     if (typeof root.entries !== 'function') return;
     for await (const [name] of root.entries()) {
-      if (typeof name === 'string' && name.startsWith('bb2-patch-out-')) {
+      if (
+        typeof name === 'string' &&
+        (name.startsWith('bb2-patch-out-') || name.startsWith('bb2-patch-stage1-'))
+      ) {
         try {
           await root.removeEntry(name);
         } catch {}

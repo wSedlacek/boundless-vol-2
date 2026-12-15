@@ -19,20 +19,24 @@ WHITE2_ROM  ?= $(HOME)/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds
 BB2_PATCH   := patches/upstream/boundless-black-2-v1.1.0.xdelta
 CW_PATCH    := patches/upstream/CascadeWhitePatch_0.1.82.xdelta
 
-BB2_ROM     := roms/boundless_black2.nds
-CW_ROM      := roms/cascade_white.nds
-ENH_ROM     := roms/boundless_black2_enhanced.nds
-REDUX_ROM   := build/bb2_enhanced_redux.nds
+BB2_ROM        := roms/boundless_black2.nds
+CW_ROM         := roms/cascade_white.nds
+ENH_ROM        := roms/boundless_black2_enhanced.nds
+ENH_NO3D_ROM   := roms/boundless_black2_enhanced_no3d.nds
+REDUX_ROM      := build/bb2_enhanced_redux.nds
+REDUX_NO3D_ROM := build/bb2_enhanced_redux_no3d.nds
 
-OUT_BB2_XDELTA   := output/boundless-black-2-v1.1.0-cascade-features.xdelta
-OUT_B2_XDELTA    := output/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta
-OUT_REDUX_XDELTA := output/boundless-black2-redux.xdelta
+OUT_BB2_XDELTA        := output/boundless-black-2-v1.1.0-cascade-features.xdelta
+OUT_B2_XDELTA         := output/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta
+OUT_B2_NO3D_XDELTA    := output/boundless-black-2-v1.1.0-enhanced-no3d-from-black2.xdelta
+OUT_REDUX_XDELTA      := output/boundless-black2-redux.xdelta
+OUT_REDUX_NO3D_XDELTA := output/boundless-black2-redux-no3d.xdelta
 
 CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto
 
 .NOTPARALLEL:
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom verify verify-redux xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
@@ -51,19 +55,26 @@ help:
 	@echo "  make verify-docs      Verify single-source documentation parity across README and docs/"
 	@echo "  make payload          Compile per-feature ARM9/overlay C & asm -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin"
 	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds, incl. opt-in Nuzlocke)"
+	@echo "  make rom-no3d         Build Layer 1 Base Enhanced ROM without Cascade White 3D backgrounds (roms/boundless_black2_enhanced_no3d.nds)"
 	@echo "  make verify           Run exhaustive verification on Layer 1 Base ROM"
+	@echo "  make verify-no3d      Run exhaustive verification on Layer 1 No-3D Base ROM"
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
 	@echo "  make validate-redux   Run 13-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
+	@echo "  make redux-no3d       Compile Layer 2 Optional Redux No-3D ROM (build/bb2_enhanced_redux_no3d.nds)"
 	@echo "  make verify-redux     Verify all 27 Redux NARCs (incl. byte-exact a/0/0/2 Mega/Regional Pokédex entries, a/0/1/2 Challenge offsets, a/0/2/4 117 prices, a/0/6/5[1017] 128 Megas, a/1/2/4 164 egg moves, a/1/6/3 35 trades, TML1, 20 Grottos, 57 boss overrides, Pokédex Habitats & Areas)"
+	@echo "  make verify-redux-no3d Verify all 27 Redux NARCs on the No-3D Redux ROM"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify Layer 2 Redux .xdelta patch"
+	@echo "  make redux-no3d-xdelta Emit, verify-redux-no3d & round-trip verify No-3D Enhanced + Redux .xdelta patches"
 	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
 	@echo "  make guide            Unified build: extract ROM data/maps/animations -> docs/redux/guide_assets.zip & build Svelte 5 PWA (web/dist/)"
 	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
 	@echo "  make serve-pages      Build & preview the production Svelte 5 PWA locally on http://127.0.0.1:4173"
 	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
-	@echo "  make release-cia      Full release: build Enhanced+Redux -> plug into bw2-3ds -> build .cia -> diff vs vanilla Black 2 -> update web patcher manifest"
+	@echo "  make release-cia      Full multi-level release: Level 1 (No-3D vs Black 2) + Level 2 (Full 3D vs Cascade White 2) NDS & 3DS CIA web patches"
 	@echo "  make release-cia-local Same as release-cia + stages local chunks in web/public/patcher/releases/ for instant preview"
+	@echo "  make release-web      Multi-level NDS ROM web patches only (Level 1 No-3D vs Black 2 + Level 2 Full 3D vs Cascade White 2)"
+	@echo "  make release-web-local Same as release-web + stages local chunks in web/public/patcher/releases/ for instant preview"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make prune-stale      Remove stale v1.0.x ROM/xdelta leftovers under build/ and output/"
@@ -260,8 +271,15 @@ rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py
 
+rom-no3d: payload
+	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py --no-3d-bgs --out "$(ENH_NO3D_ROM)"
+
 verify:
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py
+
+verify-no3d:
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --no-3d-bgs --rom "$(ENH_NO3D_ROM)"
 
 validate-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
@@ -293,9 +311,33 @@ redux:
 	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_ROM)" --out "$(REDUX_ROM)"
 
+redux-no3d:
+	@test -f "$(ENH_NO3D_ROM)" || (echo "ERROR: $(ENH_NO3D_ROM) not found. Run 'make rom-no3d' first." && exit 1)
+	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_NO3D_ROM)" --out "$(REDUX_NO3D_ROM)"
+
 verify-redux:
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
+
+verify-redux-no3d:
+	@test -f "$(REDUX_NO3D_ROM)" || (echo "ERROR: $(REDUX_NO3D_ROM) not found. Run 'make redux-no3d' first." && exit 1)
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_NO3D_ROM)" --with-redux --no-3d-bgs
+
+redux-no3d-xdelta: redux-no3d
+	@mkdir -p output
+	@echo "Generating Layer 1 No-3D delta from clean Black 2..."
+	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found at: $(BLACK2_ROM)" && exit 1)
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(BLACK2_ROM)" "$(ENH_NO3D_ROM)" "$(OUT_B2_NO3D_XDELTA)"
+	$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(OUT_B2_NO3D_XDELTA)" build/_verify_b2_no3d.nds
+	@cmp -s "$(ENH_NO3D_ROM)" build/_verify_b2_no3d.nds || (echo "ERROR: Black 2 No-3D xdelta round-trip mismatch!" && rm -f build/_verify_b2_no3d.nds && exit 1)
+	@rm -f build/_verify_b2_no3d.nds
+	@echo "Generating Layer 2 No-3D Redux delta on top of Layer 1 No-3D Base Enhanced..."
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_NO3D_ROM)" "$(REDUX_NO3D_ROM)" "$(OUT_REDUX_NO3D_XDELTA)"
+	$(XDELTA3) -f -d -B 536870912 -s "$(ENH_NO3D_ROM)" "$(OUT_REDUX_NO3D_XDELTA)" build/_verify_redux_no3d.nds
+	@cmp -s "$(REDUX_NO3D_ROM)" build/_verify_redux_no3d.nds || (echo "ERROR: No-3D Redux xdelta round-trip mismatch!" && rm -f build/_verify_redux_no3d.nds && exit 1)
+	@rm -f build/_verify_redux_no3d.nds
+	@$(MAKE) PYTHON="$(PYTHON)" verify-redux-no3d
+	@ls -lh "$(OUT_B2_NO3D_XDELTA)" "$(OUT_REDUX_NO3D_XDELTA)"
 
 redux-xdelta: redux
 	@mkdir -p output
@@ -382,7 +424,9 @@ release-cia:
 	"$$PY" tools/release_cia.py \
 		$(if $(BW2_3DS_DIR),--bw2-3ds "$(BW2_3DS_DIR)") \
 		--vanilla-rom "$(BLACK2_ROM)" \
+		--cascade-rom "$(CW_ROM)" \
 		$(if $(CIA_BASE_URL),--base-url "$(CIA_BASE_URL)") \
+		--include-nds \
 		--include-vanilla-cia \
 		$(CIA_FLAGS)
 
@@ -392,7 +436,27 @@ release-cia-local:
 	"$$PY" tools/release_cia.py \
 		$(if $(BW2_3DS_DIR),--bw2-3ds "$(BW2_3DS_DIR)") \
 		--vanilla-rom "$(BLACK2_ROM)" \
+		--cascade-rom "$(CW_ROM)" \
+		--include-nds \
 		--include-vanilla-cia \
+		--stage-web-public \
+		$(CIA_FLAGS)
+
+release-web:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	"$$PY" tools/release_cia.py \
+		--nds-only \
+		--vanilla-rom "$(BLACK2_ROM)" \
+		--cascade-rom "$(CW_ROM)" \
+		$(if $(CIA_BASE_URL),--base-url "$(CIA_BASE_URL)") \
+		$(CIA_FLAGS)
+
+release-web-local:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	"$$PY" tools/release_cia.py \
+		--nds-only \
+		--vanilla-rom "$(BLACK2_ROM)" \
+		--cascade-rom "$(CW_ROM)" \
 		--stage-web-public \
 		$(CIA_FLAGS)
 
