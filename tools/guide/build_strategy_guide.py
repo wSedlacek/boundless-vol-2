@@ -127,6 +127,7 @@ MEGA_STONE_SPECIES = {
 
 # BB2 custom/Z-A megas without Showdown home mega art gracefully fall back to base species art
 REGIONAL_FORM_SLUGS = {
+    ('rattata', 1): 'rattata-alola', ('raticate', 1): 'raticate-alola',
     ('vulpix', 1): 'vulpix-alola', ('ninetales', 1): 'ninetales-alola',
     ('sandshrew', 1): 'sandshrew-alola', ('sandslash', 1): 'sandslash-alola',
     ('raichu', 1): 'raichu-alola', ('diglett', 1): 'diglett-alola', ('dugtrio', 1): 'dugtrio-alola',
@@ -161,6 +162,36 @@ REGIONAL_FORM_SLUGS = {
     ('urshifu', 1): 'urshifu-rapidstrike', ('oinkologne', 1): 'oinkologne-f',
     ('palafin', 1): 'palafin-hero', ('gimmighoul', 1): 'gimmighoul-roaming',
 }
+
+
+def format_mon_name(species: str, form: int = 0) -> str:
+    """Format a species + form index into a clean human-readable name (never 'F1')."""
+    if not form:
+        return species
+    base = norm_key(species)
+    slug = REGIONAL_FORM_SLUGS.get((base, form), '')
+    if '-alola' in slug:
+        return f'Alolan {species}'
+    if '-galar' in slug:
+        return f'Galarian {species}'
+    if '-hisui' in slug:
+        return f'Hisuian {species}'
+    if slug.endswith('-paldeacombat'):
+        return f'Paldean {species} (Combat)'
+    if slug.endswith('-paldeablaze'):
+        return f'Paldean {species} (Blaze)'
+    if slug.endswith('-paldeaaqua'):
+        return f'Paldean {species} (Aqua)'
+    if '-paldea' in slug:
+        return f'Paldean {species}'
+    if slug and '-' in slug:
+        suf = slug.split('-', 1)[1]
+        special = {
+            'f': 'Female', 'lowkey': 'Low Key', 'rapidstrike': 'Rapid Strike',
+            'pompom': 'Pom-Pom', 'pau': "Pa'u",
+        }
+        return f'{species} ({special.get(suf, suf.title())})'
+    return species
 
 
 def showdown_slug(species: str, form: int = 0, held_item: str = '') -> tuple[str, str, bool]:
@@ -1114,7 +1145,7 @@ def main():
                 {sprite_img(sp, fm, it, 84, 'poke-art')}
                 <div class="mon-ribbons">{''.join(extra_badges)}</div>
               </div>
-              <div class="mon-name">{html.escape(sp)}{f' (F{fm})' if fm else ''}</div>
+              <div class="mon-name">{html.escape(format_mon_name(sp, fm))}</div>
               <div class="mon-types">{''.join(render_type_badge(t) for t in tps)}</div>
               <div class="mon-info">
                 <div><strong>Ability:</strong> {html.escape(str(ab))}</div>

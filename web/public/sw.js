@@ -1,7 +1,7 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
 // Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
 // Network-first (with 900ms offline timeout fallback) for HTML navigations so deploys never serve stale index.html.
-const CACHE_NAME = 'bb2-redux-guide-v8';
+const CACHE_NAME = 'bb2-redux-guide-v9';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/maps/', '/mon/', '/ani/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
 
 self.addEventListener('install', (event) => {
@@ -62,7 +62,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(req).then((res) => {
+      // Avoid poisoning a fresh SW cache with stale browser HTTP-disk-cached copies of unhashed sprite/asset URLs.
+      const isUnhashedAsset = !url.search && ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/'].some((p) => url.pathname.includes(p));
+      return fetch(req, isUnhashedAsset ? { cache: 'no-cache' } : undefined).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy));
