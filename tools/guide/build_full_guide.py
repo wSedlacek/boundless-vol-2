@@ -1990,6 +1990,8 @@ def main() -> None:
     rendered_trainer_ids: set[int] = set()
     rendered_trainer_anchor: dict[int, str] = {}
     gift_anchor_by_sp: dict[tuple[str, int], str] = {}
+    gift_anchors_list_by_sp: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
+    _used_gift_ids: set[str] = set()
     leg_anchor_by_sp: dict[tuple[str, int], str] = {}
     trainer_mon_db: dict[str, dict] = {}
     trainer_meta_db: dict[int, dict] = {}
@@ -2971,7 +2973,7 @@ def main() -> None:
                 def _r14l_keep(p):
                     if p.get('k') == 'later' and 'Waterfall' in p.get('hm', ''):
                         return False
-                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 75)', '→ Abundant Shrine'):
+                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 66)', '→ Abundant Shrine'):
                         return False
                     return float(p['x']) >= 34.0
                 l_pins = _remap_split_pins(src_pins, lx0, ly0, lx1, ly1, _r14l_keep)
@@ -2992,7 +2994,7 @@ def main() -> None:
                 def _r14u_keep(p):
                     if p.get('k') == 'later' and 'Waterfall' in p.get('hm', ''):
                         return True
-                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 75)', '→ Abundant Shrine'):
+                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 66)', '→ Abundant Shrine'):
                         return True
                     return False
                 def _r14u_xform(np):
@@ -3007,10 +3009,10 @@ def main() -> None:
                 extra_inserts.append(('ch-10', 13, {
                     'ch': 'ch-10', 'zid': 37402, 'orig_zid': 374,
                     'title': 'Route 14 — Upper Waterfall Plateau & Shrine Approach',
-                    'subtitle': 'Requires HM05 Waterfall · Black Belt Jay (Lv 58), Hawluchanite & Enamorus (Lv 75)',
+                    'subtitle': 'Requires HM05 Waterfall · Black Belt Jay (Lv 58), Hawluchanite & Enamorus (Lv 66)',
                     'enc_id': 122, 'enc_methods': ['dark_grass', 'shimmering_grass'], 'enc_title': 'Route 14 — Upper Plateau Dark Grass',
                     'region': 'Unova', 'file': 'z_37402.png', 'w': uw, 'h': uh, 'pins': u_pins,
-                    'split_note': '💧 <b>Part 2 of 2 (HM05 Waterfall Unlocked):</b> Climb Route 14’s western waterfalls to battle Black Belt Jay (Lv 58), claim <b>Hawluchanite</b>, confront static <b>Enamorus (Lv 75)</b>, and step straight west into <b>Abundant Shrine</b> below!',
+                    'split_note': '💧 <b>Part 2 of 2 (HM05 Waterfall Unlocked):</b> Climb Route 14’s western waterfalls to battle Black Belt Jay (Lv 58), claim <b>Hawluchanite</b>, confront static <b>Enamorus (Lv 66)</b>, and step straight west into <b>Abundant Shrine</b> below!',
                 }))
                 continue
 
@@ -5699,8 +5701,16 @@ def main() -> None:
 
     def render_gift_page_card(g: dict) -> str:
         d = _build_gift_parts(g)
-        gid_anc = f'gift-{d["sid"]}-{d["fm"]}'
+        base_anc = f'gift-{d["sid"]}-{d["fm"]}'
+        gid_anc = base_anc
+        _g_dup = 2
+        while gid_anc in _used_gift_ids:
+            gid_anc = f'{base_anc}-{_g_dup}'
+            _g_dup += 1
+        _used_gift_ids.add(gid_anc)
+        _g_ctx = f"{g.get('giver', '')} {g.get('badge', '')} {g.get('headline', '')}".lower()
         gift_anchor_by_sp.setdefault((norm_key(d['nm']), d['fm']), gid_anc)
+        gift_anchors_list_by_sp[(norm_key(d['nm']), d['fm'])].append((gid_anc, _g_ctx))
         _gb_parts = [x.strip() for x in str(g['badge']).split('·') if x.strip()]
         _gb_pri = _gb_parts[0] if _gb_parts else str(g['badge'])
         _gb_ext = ' · '.join(_gb_parts[1:])
@@ -9062,10 +9072,10 @@ def main() -> None:
         (645, 1, '🪞 Reveal Glass — On Landorus||Use Reveal Glass on Landorus (Abundant Shrine, Lv 66)'),
         (1030, 1, '🪞 Reveal Glass — On Enamorus||Use Reveal Glass on Enamorus (Route 14, Lv 66)'),
         (647, 1, '⚔️ Form Change — Secret Sword||Teach Secret Sword to Keldeo (Pledge Grove, Lv 66)'),
-        (648, 1, '🎵 Battle Form — Relic Song||Use Relic Song in battle with Meloetta (Nacrene City, Lv 75)'),
-        (1065, 1, '🏺 Prison Bottle — Use on Hoopa||Use Prison Bottle on Hoopa (Relic Passage, Lv 75)'),
-        (1048, 1, '👑 Reins of Unity — + Glastrier||Fuse Calyrex (Village Bridge, Lv 75) with Glastrier (Twist Mountain, Lv 75)'),
-        (1048, 2, '👑 Reins of Unity — + Spectrier||Fuse Calyrex (Village Bridge, Lv 75) with Spectrier (Celestial Tower, Lv 75)'),
+        (648, 1, '🎵 Battle Form — Relic Song||Use Relic Song in battle with Meloetta (Nacrene City, Lv 66)'),
+        (1065, 1, '🏺 Prison Bottle — Use on Hoopa||Use Prison Bottle on Hoopa (Relic Passage, Lv 66)'),
+        (1048, 1, '👑 Reins of Unity — + Glastrier||Fuse Calyrex (Village Bridge, Lv 66) with Glastrier (Twist Mountain, Lv 66)'),
+        (1048, 2, '👑 Reins of Unity — + Spectrier||Fuse Calyrex (Village Bridge, Lv 66) with Spectrier (Celestial Tower, Lv 66)'),
         (1054, 1, '☀️ N-Solarizer — + Solgaleo||Fuse Necrozma (Ultra Space, Lv 80) with Solgaleo (Giant Chasm / P2 Lab)'),
         (1054, 2, '🌙 N-Lunarizer — + Lunala||Fuse Necrozma (Ultra Space, Lv 80) with Lunala (Giant Chasm / P2 Lab)'),
         (1003, 1, '⚔️ Battle Form — Rusted Sword||Hold Rusted Sword on Zacian (Pledge Grove, Lv 75)'),
@@ -10246,7 +10256,17 @@ def main() -> None:
             tip = raw_s.split('||', 1)[1] if '||' in raw_s else ''
             anc = ''
             if head.startswith(('🎁', '🥚')):
-                anc = gift_anchor_by_sp.get((sp_k, fm_i)) or leg_anchor_by_sp.get((sp_k, fm_i)) or ''
+                _g_cands = gift_anchors_list_by_sp.get((sp_k, fm_i), [])
+                if len(_g_cands) > 1:
+                    _hl = (head + ' ' + tip).lower()
+                    _best_anc = ''
+                    for _ga, _gctx in _g_cands:
+                        if any(tok in _hl and tok in _gctx for tok in ('bill', 'goldenrod', 'amanita', 'castelia', 'benga', 'alder', 'floccesy', 'az', 'ecruteak', 'shrine')):
+                            _best_anc = _ga
+                            break
+                    anc = _best_anc or _g_cands[0][0]
+                else:
+                    anc = gift_anchor_by_sp.get((sp_k, fm_i)) or leg_anchor_by_sp.get((sp_k, fm_i)) or ''
             elif head.startswith('🌌'):
                 anc = leg_anchor_by_sp.get((sp_k, fm_i)) or 'app-legends'
             elif head.startswith('💎') and 'Mega' in head:

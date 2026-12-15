@@ -103,14 +103,14 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '3.2', 'Castelia Sewers & Castelia Park', 'Multi-Battle with Hugh, Seasonal Water Levels, Colress & Castelia Park Unlock',
                 'Descend the eastern pier staircase into Castelia Sewers, where Hugh immediately partners with you for full Double Battles (he heals your entire party automatically after every battle—an amazing free training zone!). '
                 'Watch the season! Castelia Sewers has two distinct layouts (use the Map Variant toggle above or SELECT → Change Season in-game): in **Autumn & Winter**, the canals drain completely dry so you can walk down into the lower floor on foot for Lum Berry, Pearl, Black Sludge, TM41 Torment, and hidden loot without Surf; in **Spring & Summer**, the canals flood for Surf & Fishing encounters. '
-                'While partnered with Hugh, an NPC at Pin E2 blocks the stairs to Castelia Park ("Waitasecond! I dropped something here!"). Grab Safety Goggles (blocks Vivillon’s Sleep Powder!) and the scarce early Fire Stone, then defeat the two Team Plasma Grunts alongside Hugh at Pin E1—Burgh arrives, Hugh awards HM04 Strength, Colress makes his debut from Relic Passage, and **the Castelia Park blocker at E2 immediately clears**! '
+                'While partnered with Hugh, an NPC at Pin E2 blocks the stairs to Castelia Park ("Waitasecond! I dropped something here!"). Grab Safety Goggles (blocks Challenge Vivillon’s Sleep Powder!) and the scarce early Fire Stone, then defeat the two Team Plasma Grunts alongside Hugh at Pin E1—Burgh arrives, Hugh awards HM04 Strength, Colress makes his debut from Relic Passage, and **the Castelia Park blocker at E2 immediately clears**! '
                 'Climb the Castelia Park stairs right away (before challenging Burgh!) to catch rare urban encounters (Eevee, Fletchling, Skitty, and dark-grass Milcery) and claim the Miracle Seed. Note that the **Pidgeotite** Poké Ball at the back of Castelia Park is guarded by three Pidgey that only clear **after you defeat Burgh (Badge #3 — Insect Badge)**.',
                 'DUNGEON + STORY'
             ),
             (
                 '3.3', 'Relic Passage & Castelia Gym', 'Burgh’s Cocoon Maze & Your First Mega Evolution Showdown (Mega Scizor)',
                 'Optional detour: step into the northern archway inside Castelia Sewers to explore the southern chamber of Relic Passage (catch Sturdy Roggenrola, Drilbur, or Woobat and grab early ground pickups). '
-                'Then enter Castelia Gym, navigate the silk-cocoon elevators up to Burgh’s art studio, and prepare for a landmark Redux battle: Burgh debuts Mega Scizor on BOTH Normal and Challenge modes, supported by Sticky Web and Vivillon’s Sleep Powder! '
+                'Then enter Castelia Gym, navigate the silk-cocoon elevators up to Burgh’s art studio, and prepare for a landmark Redux battle: Burgh debuts Mega Scizor on BOTH Normal and Challenge modes, supported by Ribombee’s Sticky Web (plus Vivillon’s Sleep Powder on Challenge)! '
                 'Defeating Burgh (Cap Lv 24) awards the Insect Badge, TM76 Struggle Bug, AND your very first Mega Stone—Scizorite—matching his Mega ace.',
                 'GYM #3 + MEGA'
             ),
@@ -445,7 +445,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '13.5', 'Indigo Plateau & Mt. Silver Summit', 'Johto Elite Four (Lv 87–89), Champion Lance (Lv 90) & Trainer Red (Lv 95)',
-                'After Clair’s Rising Badge unlocks the Act III Victory Road cap (**Lv 87** — spanning the 5 Kimono Girls, Bell Tower, AZ, and Johto Victory Road; clearing Rival Silver #3 at the Victory Road exit unlocks **Lv 90** for Indigo Plateau), face the **Indigo Plateau Pokémon League**: Psychic Will (Lv 87–88), Poison ninja Koga (Lv 87–88), Fighting master Bruno (Lv 88–89), Dark tactician Karen (Lv 88–89), and **Champion Lance (Lv 90)**! '
+                'Once all 8 Johto Badges are earned, your Act III Victory Road cap unlocks to **Lv 87** (spanning the 5 Kimono Girls, Bell Tower, AZ, and Johto Victory Road; clearing Rival Silver #3 at the Victory Road exit raises the cap to **Lv 90** for Indigo Plateau). Then face the **Indigo Plateau Pokémon League**: Psychic Will (Lv 87–88), Poison ninja Koga (Lv 87–88), Fighting master Bruno (Lv 88–89), Dark tactician Karen (Lv 88–89), and **Champion Lance (Lv 90)**! '
                 'Earning the Johto Championship unlocks Route 28 and the towering peak of **Mt. Silver**—the ultimate proving ground of Boundless Black 2 Redux. '
                 'Climb through Mt. Silver’s slopes (**Chien-Pao Lv 95**), Chamber A (**Terapagos Lv 95**), and Chamber B (**Tyranitar Lv 95**) all the way to the blizzard-swept **Mt. Silver Summit**, where Living Legend **Trainer Red (Lv 95)** awaits in silence for the final battle of the entire game!',
                 'GRAND FINALE'
@@ -580,7 +580,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'summary': 'Collector’s Lv 50 Cap Pikachus from the PWT Heroes Tournament—like Cosplay Pikachu, they **cannot evolve into Raichu**, instead boasting **430 BST**, **120 Speed**, and **Underdog** ready for Postgame Unova and Johto challenges.',
             'nature': 'Timid (+Spe / -Atk) or Jolly (+Spe / -SpA)',
             'ability_tip': 'All 8 Cap Pikachus carry **Underdog** (boosts damage against higher-BST opponents) and pair cleanly with a **Light Ball** to double both Attack and Special Attack for Thunderbolt, Volt Tackle, Iron Tail, and Grass Knot OHKOs.',
-            'matchups': 'Shines against Johto’s water routes, Falkner, Pryce, and Lance’s Gyarados/Aerodactyl.',
+            'matchups': 'Shines against Johto’s water routes, Falkner, Pryce, and Lance’s Gyarados/Salamence.',
             'key_tms': ['TM24 Thunderbolt', 'TM72 Volt Switch', 'TM86 Grass Knot', 'TM17 Protect', 'TM73 Thunder Wave'],
         },
         {
@@ -623,14 +623,14 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-12': [
         {
             'species_id': 133, 'form': 0, 'evo_sid': 197, 'evo_fm': 0,
-            'level': 55, 'badge': 'JOHTO CLASSIC GIFT · GOLDENROD CITY',
+            'level': 66, 'badge': 'JOHTO CLASSIC GIFT · GOLDENROD CITY',
             'giver': 'Bill (Bill’s House, West of Goldenrod City Pokémon Center)',
             'when': 'After meeting Bill in Ecruteak Pokémon Center, visit his house in Goldenrod City to receive a Lv 66 Gift Eevee ready for instant Johto Act II evolution!',
             'headline': 'Bill’s Eevee (Second Eeveelution Builder for Johto!)',
             'summary': 'Missed a second Eeveelution earlier? Bill’s Eevee lets you add another tailored specialist—such as Toxic/Foul Play wall **Umbreon**, speedy **Jolteon**, bulky **Vaporeon**, or **Glaceon**—using unlimited Tier 5 League Mart Evolution Stones!',
             'nature': 'Calm/Careful (Umbreon) · Timid (Jolteon/Espeon) · Modest (Sylveon/Glaceon)',
             'ability_tip': 'With unlimited Evolution Stones from the Pokémon League Mart and ₽1,000 Heart Scales at Mistralton’s Move Relearner, you can evolve Bill’s Eevee immediately and load its full move kit in 60 seconds.',
-            'matchups': 'Customize to cover your exact Johto League & Mt. Silver weak spots (Umbreon walls Will/Karen; Jolteon outspeeds Lance’s Gyarados/Aerodactyl).',
+            'matchups': 'Customize to cover your exact Johto League & Mt. Silver weak spots (Umbreon walls Will/Karen; Jolteon outspeeds Lance’s Gyarados/Salamence).',
             'key_tms': ['TM30 Shadow Ball', 'TM06 Toxic', 'TM24 Thunderbolt', 'TM13 Ice Beam', 'TM105 Dazzling Gleam', 'TM17 Protect'],
         },
     ],
@@ -656,7 +656,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'summary': 'A classic Johto gift with three distinct Redux Fighting builds: Atk > Def gives Unburden/Reckless **Hitmonlee** (blistering High Jump Kick breaker), Def > Atk gives Iron Fist **Hitmonchan** (elemental punch coverage + Drain Punch), and Atk == Def gives Intimidate/Technician **Hitmontop** (Fake Out + Rapid Spin + Triple Axel support)!',
             'nature': 'Jolly/Adamant (Hitmonlee / Hitmonchan) · Impish/Adamant (Hitmontop)',
             'ability_tip': 'Use Vitamins or Tier 2+ Mart EV items before leveling once to steer Atk vs Def cleanly to your chosen Hitmon evolution—Intimidate + Fake Out Hitmontop is an S-tier Double Battle partner!',
-            'matchups': 'Destroys Karen’s Dark squad (Ch. 13) and threatens Red’s Snorlax and Lapras atop Mt. Silver.',
+            'matchups': 'Destroys Karen’s Dark squad (Ch. 13) and threatens Red’s Snorlax and Blastoise atop Mt. Silver.',
             'key_tms': ['TM31 Brick Break', 'TM80 Rock Slide', 'TM26 Earthquake', 'TM08 Bulk Up', 'TM71 Stone Edge', 'TM52 Focus Blast'],
         },
         {
@@ -2528,7 +2528,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Welcome to the very top of Unova! My Dragons and I have been waiting to battle you with all our hearts!”',
         'bio': (
             'Raised in the Village of Dragons and mentored personally by Drayden, young Iris ascended from Opelucid’s Gym prodigy to become Unova’s radiant Champion. '
-            'Beneath her cheerful grin lies a ferocious, balanced championship squad combining Dragon Dance sweepers, Archeops/Lapras/Aggron type coverage, and a devastating Mega Dragon ace.'
+            'Beneath her cheerful grin lies a ferocious Dragon championship squad combining Hydreigon, Goodra, Multiscale Dragonite, Dragon/Steel Haxorus, and a devastating Mega Salamence ace.'
         ),
         'signature': 'Championship Dragon + Coverage Core — Covers Ice/Fairy weaknesses with Steel/Fire/Rock; bring a Fairy wall, Ice priority, and hazard control.',
     },
@@ -2539,7 +2539,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“WAHAHAHA! I lift boulders under waterfalls every morning—let’s see if your Unova team can take a punch!”',
         'bio': (
             'The first Johto Gym Leader awaiting Unova Champions who sail across the sea to Olivine and Cianwood! A boisterous martial artist who trains under freezing cascades, '
-            'Chuck kicks off Johto’s Lv 66+ postgame gauntlet with heavy-hitting Fighting brawlers, Focus Punch / Bulk Up pressure, and Mega Poliwrath/Machamp/Heracross power.'
+            'Chuck kicks off Johto’s Lv 66+ postgame gauntlet with heavy-hitting Fighting brawlers, Pure Power Mega Medicham, and a Belly Drum + Sitrus Berry Water Absorb Poliwrath ace.'
         ),
         'signature': 'Johto Act I Gatekeeper (Lv 66) — High-octane Fighting physical breakers backed by anti-Flying coverage.',
     },
@@ -2626,10 +2626,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Psychic'],
         'quote': '“I have trained all around the world to sharpen my Psychic craft. Losing is not an option!”',
         'bio': (
-            'Opening the Johto Elite Four gauntlet at Lv 87–88, the enigmatic masked Psychic Will wields Psychic Terrain, Expanding Force, Trick Room twists, '
-            'and blistering Special sweepers designed to punish anyone who brings a slow, Dark-less team into Indigo Plateau.'
+            'Opening the Johto Elite Four gauntlet at Lv 87–88, the enigmatic masked Psychic Will wields Trick Room Bronzong, Magic Bounce Xatu, '
+            'Speed Boost Focus Sash Espathra, Life Orb Latios, and Mega Slowbro to punish anyone who enters Indigo Plateau without Dark or U-turn pressure.'
         ),
-        'signature': 'Psychic Terrain + Special Sweeper Core (Lv 87–88) — Dark-types, U-turn momentum, and Terrain overwrites break his rhythm.',
+        'signature': 'Trick Room + Speed Boost & Mega Slowbro Core (Lv 87–88) — Dark-types, U-turn momentum, and priority checks break his rhythm.',
     },
     'koga': {
         'epithet': 'Master Ninja of Indigo Plateau',
@@ -2671,9 +2671,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“There is no need for words now—we will battle to determine who is the stronger of the two of us!”',
         'bio': (
             'Born of Blackthorn’s Dragon clan, sworn protector of justice across Kanto and Johto, and victor alongside you against villain plots, Champion Lance '
-            'stands at the summit of Indigo Plateau at Lv 90. His iconic Dragon/Flying armada features Multiscale Dragonite, Gyarados, Aerodactyl, and apocalyptic Mega Dragon firepower.'
+            'stands at the summit of Indigo Plateau at Lv 90. His iconic Dragon armada features Gyarados, Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Mega Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
         ),
-        'signature': 'Indigo Dragon Armada + Mega Dragon Ace (Lv 90) — Stealth Rock breaks Multiscale; Ice, Fairy, and Rock/Electric precision claim the crown.',
+        'signature': 'Indigo Dragon Armada + Mega Salamence & Boots Dragonite (Lv 90) — Stealth Rock chips his Flyers/Baxcalibur; multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
     },
     'red': {
         'epithet': 'Silent Legend of Mt. Silver',
@@ -2683,7 +2683,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'bio': (
             'Three years after toppling Team Rocket and conquering Kanto’s Pokémon League as a ten-year-old prodigy, Red ascended the frozen summit of Mt. Silver '
             'to train in utter silence far above the world. At Lv 95—the pinnacle encounter of Boundless Black 2 Redux—his legendary Kanto dream team (Light Ball Pikachu, '
-            'Lapras, Snorlax, Venusaur, Blastoise, and Mega Charizard) demands every ounce of strategy you mastered across both regions.'
+            'Mewtwo, Snorlax, Venusaur, Blastoise, and Mega Charizard Y) demands every ounce of strategy you mastered across both regions.'
         ),
         'signature': 'Ultimate Lv 95 Dual-Region Climax — Balanced Kanto Legends with Weather/Mega pressure, max IVs, and 508 Challenge EVs. Zero weak links!',
     },
@@ -2843,7 +2843,7 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Oak’s Letter — Sailing to Flower Paradise (Shaymin)',
             'giver': 'Professor Oak (Aspertia City Lookout — spawns after Champion)',
             'points': [
-                ('Mythical Island Pass:', 'Speak with **Professor Oak** atop Aspertia City Lookout after entering the Hall of Fame to receive **Oak’s Letter**, then show it to the **Castelia Liberty Pier** sailor to sail to **Flower Paradise** for **Shaymin (Lv 80)**!'),
+                ('Mythical Island Pass:', 'Speak with **Professor Oak** atop Aspertia City Lookout after entering the Hall of Fame to receive **Oak’s Letter**, then show it to the **Castelia Liberty Pier** sailor to sail to **Flower Paradise** for **Shaymin (Lv 66)**!'),
             ],
         },
     ],

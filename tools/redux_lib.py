@@ -1664,6 +1664,7 @@ def compute_trainer_slot_spread(
     is_ace: bool,
     is_shiny: bool = False,
     slot_lv: int = 0,
+    zone_off: int | None = None,
 ) -> bytes:
     """Compute a 16-byte Law 12 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
     pidx = get_personal_entry_idx(n016, sid, form)
@@ -1753,11 +1754,11 @@ def compute_trainer_slot_spread(
 
     scattered = (diff in (0, 1) and tier == 'incompetent')
     evs = _allocate_role_evs(ev_budget, primary, secondary, tertiary, scattered=scattered)
-    # Belly Drum + Sitrus Berry parity: ensure even max HP at the LIVE battle level (including Challenge +1..+4 / Easy -1..-4 offsets!)
+    # Belly Drum + Sitrus Berry parity: ensure even max HP at the LIVE battle level (using real a/0/1/2 zone offset when available!)
     if 'bellydrum' in mon_moves_nk and item_nk == 'sitrusberry' and not scattered:
         base_lv = max(1, min(100, slot_lv or lv_ref))
-        zone_off = 4 if base_lv >= 47 else (3 if base_lv >= 35 else (2 if base_lv >= 24 else 1))
-        eff_lv = min(100, base_lv + zone_off) if diff == 2 else (max(1, base_lv - zone_off) if diff == 0 else base_lv)
+        z_off = zone_off if zone_off is not None else (4 if base_lv >= 47 else (3 if base_lv >= 35 else (2 if base_lv >= 24 else 1)))
+        eff_lv = min(100, base_lv + z_off) if diff == 2 else (max(1, base_lv - z_off) if diff == 0 else base_lv)
         def _hp_at(hp_ev: int) -> int:
             return ((2 * pr['hp'] + ivs[0] + (hp_ev >> 2)) * eff_lv) // 100 + eff_lv + 10
         if _hp_at(evs[0]) % 2 == 1:
@@ -1857,8 +1858,20 @@ def sync_boss_trainer_overrides(
     n016: ndspy.narc.NARC,
     n021: ndspy.narc.NARC,
     n091: ndspy.narc.NARC | None = None,
+    n012: ndspy.narc.NARC | None = None,
 ) -> int:
-    """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 12 TR3D table at a/0/9/2[1327]."""
+    """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 12 TR3D table at a/0/9/2[1329]."""
+    _z012_buf = bytes(n012.files[0]) if (n012 is not None and n012.files) else b''
+    def _zone_off_for_tid(t_spec: dict | None, tid_: int) -> int | None:
+        if not _z012_buf:
+            return None
+        zid = t_spec.get('zone_id') if isinstance(t_spec, dict) else None
+        if zid is None:
+            zid = {497: 561, 1059: 1087}.get(tid_)
+        if zid is not None and 0 <= int(zid) < len(_z012_buf) // 48:
+            off_val = _z012_buf[int(zid) * 48 + 35] >> 5
+            return min(4, off_val) if int(zid) < 640 and off_val == 5 else off_val
+        return None
     boss_tbl = read_boss_override_table(arm9_raw)
     orig_shiny_by_tid: dict[int, set[int]] = {}
     for idx, (tid, max_slots) in enumerate(boss_tbl):
@@ -1897,7 +1910,7 @@ def sync_boss_trainer_overrides(
         n092.files[n092_idx] = bytes(out)
         synced += 1
 
-    # 2. Build complete 1,272-trainer x 3-difficulty Law 12 TR3D table at a/0/9/2[1327]
+    # 2. Build complete 1,272-trainer x 3-difficulty Law 12 TR3D table at a/0/9/2[1329]
     tr3d = bytearray(struct.pack('<4sHHII', TR3D_MAGIC, 1, TR3D_TRAINER_COUNT, TR3D_STRIDE, 0))
     for tid in range(TR3D_TRAINER_COUNT):
         t = trainers_by_id.get(tid)
@@ -1948,6 +1961,7 @@ def sync_boss_trainer_overrides(
                             team_moves_nk=team_moves_nk, lut=lut, n016=n016, n021=n021,
                             tier=tier, diff=diff, lv_ref=lv_ref,
                             is_ace=(k == n_mons - 1), is_shiny=is_sh, slot_lv=slv,
+                            zone_off=_zone_off_for_tid(t, tid),
                         ))
                     else:
                         tr3d.extend(b'\x00' * 16)
@@ -1975,7 +1989,7 @@ def sync_boss_trainer_overrides(
 
 
 def parse_tr3d_table(raw: bytes) -> dict[int, list[list[dict]]]:
-    """Parse a/0/9/2[1327] TR3D table -> {tid: [easy_slots, normal_slots, challenge_slots]}."""
+    """Parse a/0/9/2[1329] TR3D table -> {tid: [easy_slots, normal_slots, challenge_slots]}."""
     if len(raw) < 16:
         return {}
     magic, ver, count, stride, _ = struct.unpack_from('<4sHHII', raw, 0)

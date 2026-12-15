@@ -336,8 +336,11 @@ static void type_overlay_free(void) {
     s->gauge = (void*)0;
 }
 
+extern void ai_reset_revealed_moves(void);
+
 __attribute__((used))
 void c_hook_battle_info_gauge_exit(void* gauge) {
+    ai_reset_revealed_moves();
     type_overlay_free();
     mem_zero(S_OVERLAY->nameLeftX, sizeof(S_OVERLAY->nameLeftX));
     S_OVERLAY->targetMove = 0u;
@@ -689,9 +692,8 @@ static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId,
         (12u << 10) |  78u, /* Motor Drive */
     };
     uint32_t s = *(const uint32_t*)((const uint8_t*)work + 0x68u);
-    uint32_t slotIdx = s >> 17;
-    void* atk = (s != 0xFFFFFFFFu && slotIdx < 6u)
-        ? *(void* const*)((const uint8_t*)work + 0x330u + (slotIdx * 12u))
+    void* atk = (s != 0xFFFFFFFFu)
+        ? *(void* const*)((const uint8_t*)work + 0x330u + ((s >> 17) & 0xCu))
         : (void*)0;
     if (atk == (void*)0) atk = *(void* const*)0x02211FA8u;
     uint32_t aab = (atk != (void*)0) ? B2_OV167_GetBattleMonStat(atk, 0x11u) : 0u;

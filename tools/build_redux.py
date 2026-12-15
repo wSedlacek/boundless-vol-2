@@ -310,8 +310,9 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             n092.files[tid] = rescale_trainer_levels(bytes(n091.files[tid]), bytes(n092.files[tid]), tmin, tmax)
             rescaled_count += 1
     if all_trainers or rescaled_count:
+        _n012_tr = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/2')])
         boss_synced = sync_boss_trainer_overrides(
-            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021, n091=n091,
+            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021, n091=n091, n012=_n012_tr,
         )
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()

@@ -1311,6 +1311,24 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             errors.append(f"[Law 8m Hidden Grottos] Grotto {gid} must provide 16 hidden_items")
         try:
             patched_g = patch_hidden_grotto(bytes(n273.files[gid]), gr, lut)
+            # Law 8m Grotto Sell Cap: verify ALL 32 compiled visible/hidden slots (0x9C..0xDC) resell for <= ₽1,500
+            _COLLECTOR_RESALE_8M = {
+                'TinyMushroom': 500, 'Big Mushroom': 5000, 'BalmMushroom': 25000,
+                'Pearl': 1400, 'Big Pearl': 7500, 'Pearl String': 30000,
+                'Stardust': 2000, 'Star Piece': 9800, 'Comet Shard': 60000,
+                'Nugget': 10000, 'Big Nugget': 30000, 'Rare Bone': 10000,
+                'Relic Copper': 1000, 'Relic Silver': 5000, 'Relic Gold': 10000,
+                'Relic Vase': 50000, 'Relic Band': 100000, 'Relic Statue': 200000, 'Relic Crown': 300000,
+            }
+            for _goff in range(0x9C, 0xDC, 2):
+                _giid = struct.unpack_from('<H', patched_g, _goff)[0]
+                _gbuy = struct.unpack_from('<H', n024.files[_giid], 0)[0] * 10 if _giid < len(n024.files) else 0
+                _gnm = lut.item_names[_giid] if _giid < len(lut.item_names) else f'#{_giid}'
+                _gresale = max(_gbuy // 2, _COLLECTOR_RESALE_8M.get(_gnm, 0))
+                if _gresale > 1500:
+                    errors.append(
+                        f"[Law 8m Grotto Sell Cap] Grotto {gid} +0x{_goff:x} {_gnm!r} resells for ₽{_gresale} (> ₽1,500 cap)"
+                    )
             if len(patched_g) != 220:
                 errors.append(f"[Law 8m Hidden Grottos] Grotto {gid} size {len(patched_g)} != 220")
         except Exception as exc:
@@ -1842,10 +1860,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         else f'{_law8o_norm_seen}/{_law8o_total} Normal, {_law8o_chal_seen}/{_law8o_total} Challenge'
     )
 
-    # Law 12: Three-Tier Difficulty IV, EV & Nature Architecture (Easy < Normal < Challenge, TR3D @ a/0/9/2[1327])
+    # Law 12: Three-Tier Difficulty IV, EV & Nature Architecture (Easy < Normal < Challenge, TR3D @ a/0/9/2[1329])
     n092_sim = ndspy.narc.NARC(n092.save())
     boss_tbl_sim = read_boss_override_table(bytes(rom.arm9))
-    boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021, n091=n091)
+    boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021, n091=n091, n012=n012)
     if boss_synced != AL4_BOSS_TR_NUM:
         errors.append(f"[Law 12 Boss Overrides] Synced {boss_synced}/{AL4_BOSS_TR_NUM} BB2 boss override tables")
     tr3d_map = parse_tr3d_table(bytes(n092_sim.files[TR3D_FILE_IDX])) if TR3D_FILE_IDX < len(n092_sim.files) else {}
@@ -3963,7 +3981,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     if _payload_c.exists():
         _pc_txt = _payload_c.read_text(encoding='utf-8')
         _m_jcaps = re.search(r'kJohtoReduxCaps\[9\]\s*=\s*\{([^}]+)\}', _pc_txt)
-        _m_act2 = re.search(r'kAct2Gyms\[8\]\[3\]\s*=\s*\{(.*?)\};', _pc_txt, re.S)
+        _m_act2 = re.search(r'kAct2Gyms\[\d+\]\[3\]\s*=\s*\{(.*?)\};', _pc_txt, re.S)
         if not _m_jcaps or not _m_act2:
             errors.append('[Law 1c C-Sync] Failed to parse kJohtoReduxCaps / kAct2Gyms from src/payload.c')
         else:

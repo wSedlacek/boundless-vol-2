@@ -329,8 +329,8 @@ CHAPTER_META = [
             ),
             (
                 'Fast Taunt + Sturdy Rock Wall',
-                'Golbat with TM12 Taunt (Castelia Sewers) paired with Sturdy Boldore (Relic Passage) carrying TM39 Rock Tomb.',
-                'Open with Golbat’s fast Taunt to prevent Sticky Web on Turn 1, then pivot to Boldore. Sturdy guarantees Boldore survives any single hit while Rock Tomb obliterates Vivillon, Ribombee, and Yanma.',
+                'Golbat with TM12 Taunt (Castelia Sewers) paired with Sturdy Roggenrola/Boldore (Relic Passage) carrying TM39 Rock Tomb.',
+                'Open with Golbat’s fast Taunt to prevent Ribombee’s Sticky Web on Turn 1, then pivot to Roggenrola/Boldore. Sturdy guarantees it survives any single hit while Rock Tomb obliterates Ribombee, Dwebble, and (on Challenge) Vivillon.',
             ),
         ],
     ),
@@ -364,7 +364,7 @@ CHAPTER_META = [
         badge='Quake Badge', theme='#a16207', split='Driftveil City', cap=35,
         location='Driftveil City Gym', reward='Quake Badge · Excadrite · Lv 41 Cap Unlock',
         normal_tid=158, challenge_tid=768, curr_match='Clay', hint_bank=108,
-        gimmick='Sandstorm engine (Hippopotas/Gigalith) powering Sand Rush Mega Excadrill, backed by Water-immune Seismitoad.',
+        gimmick='Sandstorm engine (Smooth Rock Hippowdon) powering Sand Rush Mega Excadrill, backed by Water-immune Seismitoad and Poison Heal Gliscor.',
         prep='Stock up on TM100 Giga Drain, TM111 Drain Punch, and TM05 Roar at Driftveil/Nimbasa PokéMarts—and check Route 5 if you want Scyther (evolves with your Virbank Metal Coat) or Ferroseed.',
         strategies=[
             (
@@ -517,7 +517,7 @@ CHAPTER_META = [
         badge='Elite Four · SW', theme='#7e22ce', split='Unova League', cap=60,
         location='Unova Pokémon League (SW Chamber)', reward='1 of 4 League Chambers Cleared',
         normal_tid=38, challenge_tid=772, curr_match='Shauntal', hint_bank=156,
-        gimmick='Will-O-Wisp + Hex 130 BP bursts + Mega Chandelure nuke + Disguise/Focus Sash Ghost utility.',
+        gimmick='Will-O-Wisp + Hex 130 BP bursts + Mega Chandelure nuke + Mummy/Levitate utility (Challenge adds Infiltrator Dragapult & Defiant Annihilape).',
         prep='Visit the Pokémon League Lobby PokéMart for unlimited Evolution Stones/Items, ₽1,200 Ethers, and ₽2,400 Rare Candies—and grab ₽1,000 Heart Scales, Ability Capsules, and Lum Berries at Driftveil / Shopping Mall Nine.',
         strategies=[
             (
@@ -542,18 +542,18 @@ CHAPTER_META = [
         badge='Elite Four · NW', theme='#334155', split='Unova League', cap=60,
         location='Unova Pokémon League (NW Chamber)', reward='1 of 4 League Chambers Cleared',
         normal_tid=40, challenge_tid=773, curr_match='Grimsley', hint_bank=156,
-        gimmick='Sucker Punch mindgames, Knock Off item removal, and Moxie snowball sweepers (Krookodile / Honchkrow / Bisharp).',
-        prep='Avoid relying on fragile held items against Knock Off, and bring Substitute, Will-O-Wisp, or Fighting priority to beat Sucker Punch cleanly.',
+        gimmick='Prankster Liepard disruption, Knock Off pressure, Intimidate Krookodile/Scrafty, Life Orb Houndoom & Sharpness Mega Absol (Challenge adds Scarf Moxie Krookodile, Technician Weavile & Supreme Overlord Kingambit).',
+        prep='Avoid relying on fragile held items against Knock Off, and bring Substitute, Will-O-Wisp, or Fighting priority to check Mega Absol and Challenge Kingambit’s Sucker Punch cleanly.',
         strategies=[
             (
                 'Bulky Fighting Drain Punch Core',
                 'Mienshao (Route 16), Lucario (Floccesy Riolu), or Conkeldurr with TM111 Drain Punch / Mach Punch.',
-                'Resist every Dark attack—including Sucker Punch—while healing off chip damage with Drain Punch. Use priority Mach Punch to finish weakened Moxie sweepers before they can claim a KO.',
+                'Resist every Dark attack—including Sucker Punch—while healing off chip damage with Drain Punch. Use priority Mach Punch to drop Houndoom, Weavile, Kingambit, and Mega Absol before they snowball.',
             ),
             (
-                'Fairy-Type Moxie Wall',
-                'Togekiss (Route 14), Azumarill, or Sylveon + Fire or Fighting coverage for Bisharp.',
-                'Switch your Fairy-type into Krookodile, Scrafty, or Liepard to shut down their Dark STABs and OHKO with Moonblast/Dazzling Gleam. Keep Fire or Fighting coverage ready whenever Steel-typed Bisharp enters.',
+                'Fairy-Type Dark-Wall + Fire/Ground Partner',
+                'Togekiss (Route 14), Azumarill, or Sylveon + Ground or Fighting coverage for Houndoom & Challenge Kingambit.',
+                'Switch your Fairy-type into Krookodile, Scrafty, or Liepard to shut down their Dark STABs and OHKO with Moonblast/Dazzling Gleam. Keep a Ground or Water partner ready for Houndoom (Normal) and Fighting/Fire for Kingambit (Challenge).',
             ),
             (
                 'Outplay Sucker Punch with Status & Substitute',
@@ -567,13 +567,13 @@ CHAPTER_META = [
         badge='Elite Four · SE', theme='#ea580c', split='Unova League', cap=60,
         location='Unova Pokémon League (SE Chamber)', reward='1 of 4 League Chambers Cleared',
         normal_tid=39, challenge_tid=774, curr_match='Marshal', hint_bank=156,
-        gimmick='Guts physical wallbreakers + White Herb Unburden Hawlucha + Sturdy/Rock coverage punishing fragile Flying-types.',
-        prep='Every Fighting threat here carries Rock Slide or Stone Edge—pair your Psychic/Flying sweepers with a Ghost or Steel pivot and Stealth Rock to break Sturdy.',
+        gimmick='Flame Orb Guts Conkeldurr + Adaptability Mega Lucario + Sturdy/Rock coverage punishing fragile Flying-types (Challenge adds White Herb Unburden Hawlucha & Defiant Annihilape).',
+        prep='Every Fighting threat here carries Rock Slide, Stone Edge, or Ice Punch—pair your Psychic/Flying sweepers with a Ghost or Steel pivot and Stealth Rock to break Sawk’s Sturdy.',
         strategies=[
             (
                 'Ghost & Fairy Physical Fortress',
                 'Chandelure (Celestial Tower), Jellicent, or Togekiss (Route 14) with TM61 Will-O-Wisp.',
-                'Switch your Ghost-type in freely on Close Combat for zero damage, burn Marshal’s heavy physical attackers, and let Togekiss clean up weakened bruisers and Unburden Hawlucha with Air Slash / Dazzling Gleam.',
+                'Switch your Ghost-type in freely on Close Combat for zero damage, burn Marshal’s heavy physical attackers (watch Flame Orb Guts Conkeldurr!), and let Togekiss clean up Throh, Sawk, and Challenge Hawlucha with Air Slash / Dazzling Gleam.',
             ),
             (
                 'Stealth Rock + Fast Psychic Sweep',
@@ -581,9 +581,9 @@ CHAPTER_META = [
                 'Drop Stealth Rock on Turn 1 to shatter Sawk’s Sturdy before it even enters. Once Sturdy is broken, bring in your fast Psychic sweeper to OHKO Marshal’s slower Fighting slots one after another.',
             ),
             (
-                'Priority Check for Unburden Hawlucha',
-                'Ice Shard (Weavile/Mamoswine), Extreme Speed (Lucario), or Gale Wings Brave Bird (Talonflame).',
-                'After Hawlucha consumes its White Herb, its Speed doubles via Unburden—do not try to outrun it naturally. Bring in a priority attacker to drop it before Acrobatics lands.',
+                'Priority Check for Mega Lucario & Challenge Hawlucha',
+                'Ice Shard (Weavile/Mamoswine), Mach Punch (Conkeldurr), or Gale Wings Brave Bird (Talonflame).',
+                'Mega Lucario hits hard on the special side with Adaptability Aura Sphere & Flash Cannon, and on Challenge Mode Hawlucha doubles its Speed via White Herb Unburden—keep priority or a bulky Fire/Ground check ready.',
             ),
         ],
     ),
@@ -592,18 +592,18 @@ CHAPTER_META = [
         badge='Elite Four · NE', theme='#db2777', split='Unova League', cap=60,
         location='Unova Pokémon League (NE Chamber)', reward='1 of 4 League Chambers Cleared',
         normal_tid=41, challenge_tid=775, curr_match='Caitlin', hint_bank=156,
-        gimmick='Psychic Terrain (blocks priority!) + Calm Mind setup sweepers (Reuniclus / Sigilyph / Gothitelle / Metagross).',
-        prep='Keep in mind that Psychic Terrain blocks Sucker Punch and Shadow Sneak against grounded Pokémon—rely on naturally fast attackers or bulky Steel/Bug pivots instead.',
+        gimmick='Calm Mind setup sweepers (Musharna / Sigilyph / Reuniclus / Metagross) + Pixilate Mega Gardevoir (Challenge adds Psychic Surge Indeedee & Shadow Tag Gothitelle).',
+        prep='On Challenge Mode, Indeedee’s Psychic Terrain blocks Sucker Punch and Shadow Sneak against grounded Pokémon—rely on naturally fast Dark attackers or bulky Steel/Bug pivots instead.',
         strategies=[
             (
                 'Fast Dark-Type Physical Breaker',
                 'Weavile (Route 11), Hydreigon, or Kingambit with Knock Off / Crunch / Night Slash.',
-                'Take advantage of Dark’s immunity to Psychic and Psyshock to come in safely and target Caitlin’s lower Defense stats with physical Dark moves. Watch out for Focus Blast from Reuniclus and pivot if needed.',
+                'Take advantage of Dark’s immunity to Psychic and Psyshock to come in safely and target Caitlin’s lower Defense stats with physical Dark moves. Watch out for Moonblast on Musharna/Mega Gardevoir and Focus Blast on Reuniclus.',
             ),
             (
                 'Steel/Bug U-turn Pivot Core',
                 'Volcarona (Relic Castle), Scizor, or Metagross with TM89 U-turn / Bug Buzz.',
-                'Resist Psychic and Fairy coverage while firing super-effective Bug moves. Best of all, U-turn lets you escape Gothitelle’s Shadow Tag trap immediately while chunking it for big damage.',
+                'Resist Psychic and Fairy coverage while firing super-effective Bug moves. Best of all, U-turn lets you escape Challenge Gothitelle’s Shadow Tag trap immediately while chunking Caitlin’s Psychic walls.',
             ),
             (
                 'Roar / Haze Setup Reset',
@@ -617,23 +617,23 @@ CHAPTER_META = [
         badge='Unova Champion', theme='#d946ef', split='Unova League Summit', cap=62,
         location='Unova Pokémon League Summit', reward='Hall of Fame · Johto Ferry (Olivine City) Unlocked!',
         normal_tid=341, challenge_tid=776, curr_match='Iris', hint_bank=165,
-        gimmick='Full Dragon-core climax: Hydreigon, Multiscale Dragonite, Dragon/Steel Haxorus, plus Rock/Water/Steel coverage.',
+        gimmick='Full Dragon-core climax: Hydreigon, Goodra, Mega Salamence, Multiscale Dragonite, and Dragon/Steel Haxorus (Druddigon on Normal; Kommo-o on Challenge).',
         prep='Heal to full before entering the Champion chamber and check your held items (Focus Sash, Leftovers, Lum Berries). Stealth Rock is your single highest-value Turn-1 move here.',
         strategies=[
             (
                 'Stealth Rock + Ice Shard Execution',
                 'Stealth Rock setter (Ferrothorn, Excadrill, or Mamoswine) + Weavile or Mamoswine with Ice Shard.',
-                'Set Stealth Rock on Turn 1—it breaks Dragonite’s Multiscale AND shatters Haxorus’s Focus Sash the instant they enter. Once hazards are up, Weavile or Mamoswine tears through Iris’s Dragons with Icicle Crash and priority Ice Shard.',
+                'Set Stealth Rock on Turn 1—it breaks Dragonite’s Multiscale, chips Mega Salamence for 25%, and shatters Focus Sash if present. Once hazards are up, Weavile or Mamoswine tears through Iris’s Dragons with Icicle Crash and priority Ice Shard.',
             ),
             (
                 'Fairy + Steel Defensive Pivot',
                 'Clefable (Route 13) or Togekiss (Route 14) paired with Ferrothorn (Route 5), Excadrill, or Metagross.',
-                'Use your Fairy-type to shut down Hydreigon and Druddigon, then pivot cleanly to your Steel-type whenever Archeops or Iron Head Haxorus comes out to absorb physical hits and retaliate.',
+                'Use your Fairy-type to shut down Hydreigon, Druddigon/Kommo-o, and Salamence’s Dragon STABs, then pivot cleanly to your Steel-type whenever Iron Head Haxorus or Goodra’s coverage comes out.',
             ),
             (
                 'Quiver Dance / Dragon Dance Setup Sweep',
                 'Volcarona, Gyarados, or Dragonite holding Lum Berry or Leftovers.',
-                'Wait for a passive matchup like Lapras or Aggron, grab 1–2 setup boosts safely, and sweep Iris’s back line before her Dragons can move first.',
+                'Wait for a favorable matchup like Goodra or Druddigon, grab 1–2 setup boosts safely, and sweep Iris’s back line before Mega Salamence and Dragonite can move first.',
             ),
         ],
     ),
@@ -801,7 +801,7 @@ CHAPTER_META = [
             (
                 'Heavy Fighting Wallbreaker',
                 'Urshifu, Annihilape (Mankey), Conkeldurr, or Iron Hands with Drain Punch / Close Combat.',
-                'Smash straight through Blissey, Snorlax, and Miltank before Milk Drink or Soft-Boiled stall loops stabilize. Annihilape thrives here—taking chip hits powers up Rage Fist while Drain Punch keeps it healthy.',
+                'Smash straight through Farigiraf, Lickilicky, Bewear, and Miltank before Slack Off or Milk Drink stall loops stabilize. Annihilape thrives here—taking chip hits powers up Rage Fist while Drain Punch keeps it healthy (watch Scrappy on Lopunny & Miltank!).',
             ),
             (
                 'Knock Off + Burn Stall-Break',
@@ -885,13 +885,13 @@ CHAPTER_META = [
         badge='Johto E4 · #1', theme='#ec4899', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 1)', reward='1 of 4 Johto League Chambers',
         normal_tid=1237, challenge_tid=None, curr_match=None, hint_bank=None,
-        gimmick='High-level Psychic terrain/trickery squad with Xatu, Slowbro, and heavy special Psychic wallbreakers.',
+        gimmick='Trick Room Bronzong, Magic Bounce Xatu, Armor Tail Farigiraf, Speed Boost Focus Sash Espathra, Life Orb Latios & Mega Slowbro.',
         prep='Stock Ethers, Full Restores, and tailor held items—the Johto League climbs from Lv 87 to Champion Lance at Lv 90 under the Lv 90 cap.',
         strategies=[
             (
                 'Dark-Type Psychic Immunity Sweep',
                 'Kingambit, Hydreigon, Weavile, or Tyranitar with Knock Off / Dark Pulse / Crunch.',
-                'Switch in freely on Psychic STABs for zero damage and target Will’s leads immediately with Dark STAB before Trick Room or Calm Mind can go up.',
+                'Switch in freely on Psychic STABs for zero damage and pressure Bronzong, Xatu, and Latios immediately before Trick Room or Speed Boost Espathra can snowball.',
             ),
             (
                 'Fast Bug/Ghost Wallbreakers',
@@ -915,18 +915,18 @@ CHAPTER_META = [
         badge='Johto E4 · #2', theme='#7e22ce', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 2)', reward='2 of 4 Johto League Chambers',
         normal_tid=1238, challenge_tid=None, curr_match=None, hint_bank=None,
-        gimmick='Ninja Poison hazard & pivot squad with Crobat, Venomoth, Muk, and toxic chip pressure.',
-        prep='Bring a Steel-type (immune to Poison/Toxic) or a grounded Poison-type to absorb Toxic Spikes on entry.',
+        gimmick='Toxic Debris Glimmora lead, Speed Boost Scolipede, Levitate Weezing, Poison Puppeteer Pecharunt, Mega Beedrill & Choice Band Crobat.',
+        prep='Bring a Steel-type (immune to Poison/Toxic) or a grounded Poison-type to absorb Glimmora’s Toxic Spikes on entry.',
         strategies=[
             (
                 'Poison-Immune Steel/Ground Sweep',
-                'Excadrill, Metagross (Giant Chasm Beldum), or Garchomp with Earthquake & Psychic Fangs.',
-                'Lead your Steel-type to ignore Toxic and Poison completely, then tear through Koga’s grounded Poison-types with Earthquake and answer Crobat/Venomoth with Psychic Fangs or Rock Slide.',
+                'Excadrill, Metagross (Giant Chasm Metang / Mt. Silver Beldum), or Garchomp with Earthquake & Psychic Fangs.',
+                'Lead your Steel-type to ignore Toxic and Poison completely, use special or Steel moves on Glimmora so Toxic Debris doesn’t trigger, then tear through Scolipede, Pecharunt, and Mega Beedrill while answering Crobat & Levitate Weezing with Psychic Fangs or Rock Slide.',
             ),
             (
                 'Fast Psychic Burst',
                 'Alakazam, Espeon, or Tapu Lele with Psychic / Psyshock.',
-                'Hit hard on Turn 1 to drop Crobat and Venomoth before Toxic Spikes or Quiver Dance can get rolling.',
+                'Hit hard on Turn 1 to drop Glimmora (break Focus Sash!), Weezing, and Crobat before hazards or Speed Boost Scolipede can get rolling.',
             ),
             (
                 'Poison Heal / Magic Guard Anti-Chip',
@@ -936,7 +936,7 @@ CHAPTER_META = [
         ],
         johto_counters=[
             ('Gliscor', 'Route 11 (Gligar + Razor Fang)', 'Poison Heal', ['Earthquake', 'Facade', 'Protect'], 'Heals from Toxic instead of taking damage and demolishes Poison-types.'),
-            ('Metagross', 'Giant Chasm (catch Beldum)', 'Clear Body', ['Psychic Fangs', 'Earthquake', 'Bullet Punch'], 'Immune to Poison and hits every slot super-effectively.'),
+            ('Metagross', 'Giant Chasm (Metang) / Mt. Silver (Beldum)', 'Clear Body', ['Psychic Fangs', 'Earthquake', 'Bullet Punch'], 'Immune to Poison and hits every slot super-effectively.'),
             ('Reuniclus', 'Route 9 (catch Solosis)', 'Magic Guard', ['Psychic', 'Focus Blast', 'Recover'], 'Ignores Toxic & hazards while sweeping Koga’s Poison lineup.'),
         ],
     ),
@@ -945,29 +945,29 @@ CHAPTER_META = [
         badge='Johto E4 · #3', theme='#c2410c', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 3)', reward='3 of 4 Johto League Chambers',
         normal_tid=1239, challenge_tid=None, curr_match=None, hint_bank=None,
-        gimmick='Brute-force Fighting & Rock/Ground heavyweights (Machamp, Hitmon-trio, Steelix/Lucario) with Rock coverage for Flyers.',
-        prep='Pair a Fairy or Psychic special attacker with a bulky Water or Steel physical wall to absorb Stone Edge and Earthquake.',
+        gimmick='Heavy-hitting Fighting gauntlet: Assault Vest Hitmontop, Choice Specs Lucario, Defiant Annihilape, Assault Vest Iron Hands, Rocky Helmet Buzzwole & Choice Band No Guard Machamp.',
+        prep='Pair a Fairy or Psychic special attacker with a bulky Water/Flying physical wall to absorb Choice Band Stone Edge and Supercell Slam—and beware Defiant on Annihilape if you bring Intimidate!',
         strategies=[
             (
                 'Fairy & Psychic Special Blitz',
                 'Flutter Mane, Gardevoir, or Alakazam carrying Moonblast & Psychic.',
-                'Target Bruno’s low-SpD Fighting bruisers immediately—one Moonblast or Psychic drops Machamp and the Hitmons before Close Combat connects.',
+                'Target Bruno’s low-SpD bruisers (Buzzwole, Machamp, Iron Hands) immediately—Moonblast and Psychic crush his physical heavyweights before Choice Band Close Combat connects.',
             ),
             (
                 'Bulky Water/Steel Physical Wall',
                 'Regenerator Slowbro, Skarmory (Reversal Mountain), or Pelipper with Scald / Body Press / Roost.',
-                'Absorb Rock Slide, Stone Edge, and Steelix’s Ground attacks comfortably while fishing for Scald burns or chipping Bruno down with Body Press and Psychic.',
+                'Absorb Stone Edge, Close Combat, and Buzzwole’s Leech Life comfortably while fishing for Scald burns or chipping Bruno down with Body Press and Psychic (watch Iron Hands’s Supercell Slam!).',
             ),
             (
                 'Ghost Immunity + Setup',
                 'Gholdengo or Dragapult with Nasty Plot / Dragon Dance.',
-                'Come in freely on Close Combat turns for zero damage, grab a quick boost, and sweep before Bruno’s Rock/Dark coverage can trade back.',
+                'Come in freely on Close Combat turns for zero damage, grab a quick boost, and sweep before Machamp’s Knock Off or Annihilape’s Rage Fist can trade back.',
             ),
         ],
         johto_counters=[
-            ('Slowbro', 'Johto / Unova Wild (catch Slowpoke)', 'Regenerator', ['Psychic', 'Scald', 'Slack Off'], 'Resists Fighting & Steel, shrugs off Rock coverage, heals on switch.'),
-            ('Gardevoir', 'Route 20 / Johto Wild (catch Ralts)', 'Trace', ['Moonblast', 'Psychic', 'Focus Blast'], 'OHKOs every pure Fighting slot on Bruno’s squad.'),
-            ('Skarmory', 'Reversal Mountain', 'Sturdy', ['Brave Bird', 'Body Press', 'Roost'], 'Physical fortress that walls Machamp, Hitmonlee & Steelix.'),
+            ('Slowbro', 'Johto / Unova Wild (catch Slowpoke)', 'Regenerator', ['Psychic', 'Scald', 'Slack Off'], 'Resists Fighting & Steel, shrugs off Stone Edge, heals on switch.'),
+            ('Gardevoir', 'Route 20 / Johto Wild (catch Ralts)', 'Trace', ['Moonblast', 'Psychic', 'Focus Blast'], 'OHKOs Buzzwole, Machamp, Annihilape & Iron Hands on the special side.'),
+            ('Skarmory', 'Reversal Mountain', 'Sturdy', ['Brave Bird', 'Body Press', 'Roost'], 'Physical fortress that walls Machamp, Hitmontop & Buzzwole.'),
         ],
     ),
     dict(
@@ -975,8 +975,8 @@ CHAPTER_META = [
         badge='Johto E4 · #4', theme='#1e293b', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 4)', reward='4 of 4 Johto League Chambers — Champion Lance Awaits!',
         normal_tid=1242, challenge_tid=None, curr_match=None, hint_bank=None,
-        gimmick='Crafty Dark-type core led by Umbreon stall/support, Honchkrow/Weavile offense, and Mega Houndoom.',
-        prep='Keep a Water/Fairy or bulky Fighting teammate healthy specifically for Dark/Fire Mega Houndoom.',
+        gimmick='Prankster Dual-Screens Grimmsnarl lead setting up Focus Sash Weavile, Life Orb Moxie Honchkrow, Darkrai, Mega Houndoom & Leftovers Toxic Umbreon.',
+        prep='Bring Brick Break or Psychic Fangs to shatter Grimmsnarl’s Light Clay screens, and keep a Water/Fairy or bulky Fighting teammate healthy specifically for Mega Houndoom.',
         strategies=[
             (
                 'Bulky Fighting Drain Punch Core',
@@ -996,7 +996,7 @@ CHAPTER_META = [
         ],
         johto_counters=[
             ('Primarina', 'Postgame Wild (catch Popplio)', 'Liquid Voice', ['Moonblast', 'Sparkling Aria', 'Calm Mind'], 'Resists Fire & Dark — completely blanks Mega Houndoom & Umbreon.'),
-            ('Urshifu', 'Driftveil Gift Kubfu Evolution', 'Unseen Fist', ['Close Combat', 'Surging Strikes', 'U-turn'], 'Breaks right through Protect/stall and crushes Dark-types.'),
+            ('Urshifu', 'Floccesy Town Postgame Gift (Champion Alder)', 'Unseen Fist', ['Close Combat', 'Surging Strikes', 'U-turn'], 'Breaks right through Protect/stall and crushes Dark-types.'),
             ('Lucario', 'Floccesy Ranch (catch Riolu)', 'Inner Focus', ['Close Combat', 'Aura Sphere', 'Extreme Speed'], '4× resists Dark and picks off fragile Weavile & Houndoom.'),
         ],
     ),
@@ -1005,29 +1005,29 @@ CHAPTER_META = [
         badge='Johto Champion', theme='#b91c1c', split='Indigo Plateau Summit', cap=90,
         location='Indigo Plateau Champion Chamber', reward='Johto Hall of Fame · Mt. Silver Summit Opens!',
         normal_tid=1243, challenge_tid=None, curr_match=None, hint_bank=None,
-        gimmick='Ultimate Flying/Dragon aerial assault: Gyarados, Aerodactyl, Charizard, Salamence & Multiscale Dragonite.',
-        prep='Stealth Rock is the single highest-value move in the entire fight—5 of Lance’s 6 Pokémon are weak to Rock, and it breaks Dragonite’s Multiscale on entry!',
+        gimmick='Ultimate Dragon assault: Wacan Berry Gyarados, Focus Sash Spikes Garchomp, Expert Belt Baxcalibur, Choice Band Roaring Moon, Mega Salamence & Heavy-Duty Boots Multiscale Dragonite.',
+        prep='Stealth Rock chips Gyarados, Baxcalibur, and Mega Salamence for 25% on entry—and remember Dragonite holds Heavy-Duty Boots, so pack multi-hit Ice moves (Triple Axel / Icicle Spear) or priority chip to break Multiscale!',
         strategies=[
             (
-                'Turn-1 Stealth Rock + Ice Shard Sweep',
-                'Mamoswine (Giant Chasm Swinub) or Tyranitar with Stealth Rock + Ice Shard / Icicle Crash.',
-                'Set Stealth Rock on Turn 1 so Gyarados, Aerodactyl, Charizard, Salamence, and Dragonite lose 25–50% HP on switch-in (shattering Multiscale). Follow up with priority Ice Shard to drop Lance’s Dragons cleanly.',
+                'Stealth Rock + Multi-Hit / Priority Ice Sweep',
+                'Mamoswine (Giant Chasm Mamoswine / Ice Path Swinub), Weavile (Triple Axel), or Baxcalibur with Ice Shard.',
+                'Set Stealth Rock on Turn 1 to chip Gyarados, Baxcalibur, and Mega Salamence and break Garchomp’s Focus Sash. Use multi-hit Triple Axel or priority Ice Shard to shatter Heavy-Duty Boots Dragonite’s Multiscale and OHKO Garchomp & Salamence.',
             ),
             (
-                'Electric + Fairy Dual Core',
-                'Rotom-Wash or Zapdos (Thunderbolt / Volt Switch) paired with Togekiss or Sylveon.',
-                'Use your Electric attacker to shred Gyarados, Aerodactyl, and Charizard, and switch to your Fairy-type whenever Salamence or Dragonite locks into Outrage.',
+                'Fairy + Steel Dual Core',
+                'Primarina, Togekiss, or Sylveon paired with Corviknight, Skarmory, or Rotom-Wash.',
+                'Use your Fairy-type to wall Choice Band Roaring Moon, Garchomp, and Mega Salamence’s Draco Meteor, and pivot to Rotom-Wash or Corviknight to burn Gyarados, Baxcalibur, and Dragonite.',
             ),
             (
                 'Bulky Rock/Steel Anchor',
                 'Sand Stream Tyranitar or Aggron carrying Stone Edge & Ice Punch.',
-                'Resist Flying, Fire, and Dragon STABs simultaneously while threatening instant Stone Edge OHKOs across almost the entire roster.',
+                'Chip Focus Sash Garchomp with Sandstorm, resist Flying and Dark STABs, and threaten massive Stone Edge / Ice Punch KOs across Lance’s entire Dragon roster.',
             ),
         ],
         johto_counters=[
-            ('Mamoswine', 'Giant Chasm (catch Swinub)', 'Thick Fat', ['Stealth Rock', 'Icicle Crash', 'Ice Shard'], 'Sets Stealth Rock and revenge-OHKOs Dragonite & Salamence.'),
-            ('Rotom', 'Postgame Wild (Wash Form)', 'Levitate', ['Volt Switch', 'Hydro Pump', 'Will-O-Wisp'], 'Walls Aerodactyl, Charizard & Gyarados while burning physical Dragons.'),
-            ('Tyranitar', 'Johto / Unova Wild (catch Larvitar)', 'Sand Stream', ['Stone Edge', 'Ice Punch', 'Stealth Rock'], 'Resists Flying/Fire/Normal and threatens every Flyer on Lance’s team.'),
+            ('Mamoswine', 'Giant Chasm (Mamoswine) / Ice Path (Swinub)', 'Thick Fat', ['Stealth Rock', 'Icicle Crash', 'Ice Shard'], 'Sets Stealth Rock and revenge-OHKOs Garchomp, Salamence & chipped Dragonite.'),
+            ('Rotom', 'Postgame Wild (Wash Form)', 'Levitate', ['Volt Switch', 'Hydro Pump', 'Will-O-Wisp'], 'Walls Gyarados & Baxcalibur while burning physical Dragons like Roaring Moon & Dragonite.'),
+            ('Weavile', 'Giant Chasm / Route 11 (Sneasel + Razor Claw)', 'Technician', ['Triple Axel', 'Knock Off', 'Ice Shard'], 'Triple Axel breaks Heavy-Duty Boots Multiscale Dragonite & Sash Garchomp in one turn!'),
         ],
     ),
     dict(
@@ -1035,8 +1035,8 @@ CHAPTER_META = [
         badge='Ultimate Boss', theme='#dc2626', split='Mt. Silver Peak', cap=95,
         location='Mt. Silver Peak (Final Challenge)', reward='True Completion of Boundless Black 2 Redux!',
         normal_tid=834, challenge_tid=None, curr_match=None, hint_bank=None,
-        gimmick='Lv 92–95 Kanto dream team: Light Ball Pikachu, Sun-boosted Mega Charizard Y, Snorlax, Venusaur, Blastoise & Lapras/Espeon.',
-        prep='Mega Charizard Y sets Drought (Sun) on entry, doubling Chlorophyll Venusaur’s Speed and supercharging Fire Blast—pack Stealth Rock and a weather setter!',
+        gimmick='Lv 93–95 Kanto dream team: Curse Snorlax, Chlorophyll Venusaur, White Herb Shell Smash Blastoise, Expert Belt Mewtwo, Underdog Light Ball Pikachu & Drought Mega Charizard Y.',
+        prep='Mega Charizard Y sets Drought (Sun) on entry, doubling Chlorophyll Venusaur’s Speed and supercharging SolarBeam/Weather Ball—pack Stealth Rock, a weather override, and a Dark/Ghost answer for Mewtwo!',
         strategies=[
             (
                 'Cancel Sun & Punish with Stealth Rock',

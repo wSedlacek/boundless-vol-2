@@ -31,6 +31,7 @@ OUT_REDUX_XDELTA := output/boundless-black2-redux.xdelta
 CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
+.NOTPARALLEL:
 .PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles prune-stale setup base-roms payload rom verify verify-redux xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
 
 help:

@@ -767,7 +767,7 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 | **Giant Chasm Climax** | `57` | `61` | Colress & Ghetsis (`Lv 57` Normal) |
 | **Unova League** | `62` | `66` | Elite Four, Champion Iris & Tier 5 League Mart (unlimited Evo Stones, `₽1,200 Ether`, `₽2,400 Rare Candy`) |
 | **Unova Postgame & Johto Act I** | `66 → 70` | `70 → 74` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`66`), Jasmine (`68`), Morty (`70`) |
-| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `76 → 84` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`). Optional **Black Tower Areas 4–10 (`Lv 67–80`), Benga (`80`) & Wake (`72`)** scale in parallel with Johto Badges. |
+| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `76 → 84` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
 | **Johto Act III & Victory Road** | `87` | `91` | Kimono Girls, Bell Tower, AZ, Act III legendaries (`Lv 87`), and Johto Victory Road |
 | **Indigo Plateau** | `90` | `94` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`87–89`) & Champion Lance (`90`) |
 | **Mt. Silver & Post-Red** | `95 → 100` | `99 → 100` | Trainer Red (`95` Normal / `99` Challenge); beating Red lifts the cap to `100` |

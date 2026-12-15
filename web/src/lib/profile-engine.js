@@ -2274,7 +2274,7 @@ export function initProfileEngine(deps) {
     const shinies = new Set([...(PF.shinyIds || []), ...(PF.party || []).filter(m => m.shiny).map(m => m.species), ...(PF.boxes || []).flat().filter(m => m && m.shiny).map(m => m.species)]);
     const altOwned = new Set(PF.ownedForms || []);
     const legCnt = (PF_DATA.special?.legend || []).filter(id => caught.has(id)).length;
-    const zonesDone = (PF_DATA.zoneDex || []).filter(z => z[3].length > 0 && z[3].every(id => caught.has(id))).length;
+    const zonesDone = (PF_DATA.zoneDex || []).filter(z => { const all = z[3].flat(); return all.length > 0 && all.every(id => caught.has(id)); }).length;
     const team = pfActiveParty().slice(0, 6).map(m => ({
       species: m.species, form: m.form || 0, shiny: !!m.shiny, level: m.level || 50
     }));

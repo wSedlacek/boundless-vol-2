@@ -1006,7 +1006,8 @@ def main():
                 if tid in all_tr_rx or tid >= len(n091_exp.files) or len(n091_exp.files[tid]) < 4 or n091_exp.files[tid][3] == 0:
                     continue
                 n092_exp.files[tid] = rescale_trainer_levels(bytes(n091_exp.files[tid]), bytes(n092_exp.files[tid]), tmin, tmax)
-        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp)
+        _n012_exp = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
+        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp, n012=_n012_exp)
         assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Redux Law 12 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
 
         for tid in range(len(n091_rx.files)):

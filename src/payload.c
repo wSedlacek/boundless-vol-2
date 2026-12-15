@@ -387,9 +387,8 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
     if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
         // Flag 0x0AFA = Mt. Silver Red defeated -> Lv 100 post-final-boss cap
         if (B2_EventWork_CheckFlag(ev, 0x0AFAu)) return 100u;
-        // Work 0x5004 >= 1 = Johto Champion Lance defeated -> Mt. Silver Red (Normal 95, Challenge +4 = 99)
-        uint16_t* j_champ = B2_EventWork_GetWorkPtr(ev, 0x5004u);
-        if (j_champ && *j_champ >= 1u) return 95u + (chal_rx ? 4u : 0u);
+        // Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) -> Red cap (Normal 95, Challenge +4 = 99)
+        if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u + (chal_rx ? 4u : 0u);
         uint32_t jb = count_johto_badges(ev);
         // Challenge Mode adds B2W2's native +4 Johto zone offset (70..84, VR 91, Lance 94) so cap matches boss ace!
         if (is_redux) {
@@ -516,18 +515,17 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     int32_t j_lv_delta = 0;
     if (trainerId >= 1023u && trainerId <= 1244u) {
         uint32_t rel = trainerId - 1023u;
-        static const uint8_t kAct2Gyms[8][3] = {
+        static const uint8_t kAct2Gyms[7][3] = {
             {   0u,   4u, 78u }, // 1023..1027 Route 44 Elites (Lois, Phil, Cybil, Allen)
             {  61u,  63u, 72u }, // 1084..1086 Violet Gym (Falkner + 2)
-            {  81u,  83u, 74u }, // 1104..1106 Azalea Gym trainers
-            {  85u,  85u, 74u }, // 1108       Azalea Gym (Bugsy)
+            {  81u,  85u, 74u }, // 1104..1108 Azalea Gym (Bugsy + 4 incl. Twins tr_1107)
             { 114u, 118u, 78u }, // 1137..1141 Goldenrod Gym (Whitney + 4)
             { 125u, 130u, 76u }, // 1148..1153 Mahogany Gym (Pryce + 5)
             { 185u, 190u, 80u }, // 1208..1213 Blackthorn Gym (Clair + 5)
             { 221u, 221u, 80u }, // 1244       Silver #2 (Goldenrod Underground)
         };
         uint32_t base_ace = 0u;
-        for (uint32_t g = 0u; g < 8u; ++g) {
+        for (uint32_t g = 0u; g < 7u; ++g) {
             if (rel >= kAct2Gyms[g][0] && rel <= kAct2Gyms[g][1]) {
                 base_ace = kAct2Gyms[g][2];
                 break;
@@ -551,6 +549,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
 
     // 4. Read 96-byte (6 slots * 16 B) record for (trainerId, diff)
     uint32_t diff = get_difficulty_mode();
+    if (diff > 2u) diff = 1u;
     uint8_t slots[96];
     B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, 16u + (trainerId * 3u + diff) * 96u, 96u);
 
