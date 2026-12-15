@@ -5955,11 +5955,11 @@ def main() -> None:
                 rate_txt = f'★ {pct}%' if pct <= 4 else f'{pct}%'
                 chips.append(
                     f'<div class="enc-chip clk-link" data-dex="{epidx}">'
-                    f'{mon_img_tag(sp, fm, "", "enc-spr", "")}'
+                    f'{cb_mon}{mon_img_tag(sp, fm, "", "enc-spr", "")}'
                     f'<div class="enc-info">'
                     f'<div class="enc-row1"><b class="enc-sp">{html.escape(disp_sp)}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
                     f'<div class="enc-row2"><span class="enc-types">{tb_enc}</span><span class="enc-lv">{lv_str}</span></div>'
-                    f'</div>{cb_mon}</div>'
+                    f'</div></div>'
                 )
             blocks.append(
                 f'<div class="enc-method">'
