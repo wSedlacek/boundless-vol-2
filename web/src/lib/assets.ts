@@ -151,13 +151,21 @@ function _resolvePackUrl(grp: string, k: string, fallbackUrl: string): string {
   return fallbackUrl;
 }
 
-function makeSetProxy(keys: string[], dir: string, grp: string): Record<string, string> {
+function _extractAssetHash(relUrl: string | undefined): string {
+  const m = String(relUrl || '').match(/\.([0-9a-f]{6,16})\.[a-z0-9]+$/i);
+  return m ? m[1] : '';
+}
+const _CORE_SPR_VER = _extractAssetHash(META.data && META.data.spritesCore);
+const _SHINY_SPR_VER = _extractAssetHash(META.data && META.data.spritesShiny);
+
+function makeSetProxy(keys: string[], dir: string, grp: string, ver = ''): Record<string, string> {
   const ks = new Set(keys);
   const pfx = BASE + dir;
+  const qs = ver ? `?v=${ver}` : '';
   return new Proxy({} as Record<string, string>, {
     get(_, k) {
       if (typeof k !== 'string' || !ks.has(k)) return '';
-      return _resolvePackUrl(grp, k, `${pfx}${k}.webp`);
+      return _resolvePackUrl(grp, k, `${pfx}${k}.webp${qs}`);
     },
     has(_, k) {
       return typeof k === 'string' && ks.has(k);
@@ -167,15 +175,15 @@ function makeSetProxy(keys: string[], dir: string, grp: string): Record<string, 
     },
     getOwnPropertyDescriptor(_, k) {
       return typeof k === 'string' && ks.has(k)
-        ? { enumerable: true, configurable: true, value: _resolvePackUrl(grp, k, `${pfx}${k}.webp`) }
+        ? { enumerable: true, configurable: true, value: _resolvePackUrl(grp, k, `${pfx}${k}.webp${qs}`) }
         : undefined;
     },
   });
 }
 
-export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm');
-export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/', 't');
-export const ITEM_ICONS = makeSetProxy(META.itemKeys, 'items/', 'i');
+export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm', _CORE_SPR_VER);
+export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/', 't', _CORE_SPR_VER);
+export const ITEM_ICONS = makeSetProxy(META.itemKeys, 'items/', 'i', _CORE_SPR_VER);
 
 export function getMapImg(k: string | number): string {
   const s = String(k || '');
@@ -222,7 +230,8 @@ export function preloadMapImg(k: string | number): void {
 export function getShinyImg(k: string | number): string {
   const s = String(k || '');
   if (!SHINY_KEY_SET.has(s)) return '';
-  return _resolvePackUrl('s', s, `${BASE}shiny/${s}.webp`);
+  const qs = _SHINY_SPR_VER ? `?v=${_SHINY_SPR_VER}` : '';
+  return _resolvePackUrl('s', s, `${BASE}shiny/${s}.webp${qs}`);
 }
 
 // Animated Pokémon sprite resolver (Gen 5 pixel-art `gen5ani` -> `ani` fallback -> static ROM sprite)
@@ -270,6 +279,7 @@ export function toShowdownSpriteSlug(name: string): string {
     if (!form || form === 'normal' || form === 'standard' || form === 'incarnate' || form === 'ordinary' || form === 'average' || form === 'altered' || form === 'land' || form === 'plant' || form === 'redstriped' || form === 'midday' || form === 'solo' || form === 'aria' || form === 'shield' || form === 'confined' || form === 'hero' || form === 'single' || form === 'baile') {
       return base;
     }
+    if (form === 'female') return `${base}-f`;
     return `${base}-${form}`;
   }
 

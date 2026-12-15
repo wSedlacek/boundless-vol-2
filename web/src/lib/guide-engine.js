@@ -5163,8 +5163,15 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
   ensureCoreLoaded().catch(() => {});
   ensureDexIndexLoaded().then(_prewarmDexPage1Sprites).catch(() => {});
   ensureSpritePackLoaded().then(() => {
-    // Immediately hydrate any visible unhydrated sprites mounted before pack arrived
-    document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(_hydrateImgEl);
+    // Hydrate any unhydrated sprites mounted before pack arrived AND upgrade any loose fallback URLs to the content-hashed in-RAM blob!
+    document.querySelectorAll('img[data-mon],img[data-trspr],img[data-item]').forEach((img) => {
+      if (img.dataset.hyd !== '1') {
+        _hydrateImgEl(img);
+      } else if (img.src && !img.src.startsWith('blob:') && !img.src.endsWith('.gif')) {
+        img.dataset.hyd = '';
+        _hydrateImgEl(img);
+      }
+    });
     _prewarmDexPage1Sprites();
   }).catch(() => {});
   onDexIdxReady(() => {
