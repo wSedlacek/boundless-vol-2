@@ -24,6 +24,7 @@ ensureMapLqipLoaded().catch(() => {});
 const appRoot = document.getElementById('app')!;
 appRoot.textContent = '';
 delete document.documentElement.dataset.ssrSkip;
+delete document.documentElement.dataset.ssrHash;
 
 mount(App, {
   target: appRoot,

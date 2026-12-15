@@ -177,10 +177,11 @@
   });
 </script>
 
+<Topbar>
+  <TopbarExtras />
+</Topbar>
+
 <div class="page-shell">
-  <Topbar>
-    <TopbarExtras />
-  </Topbar>
   <WalkthroughView />
   <ReferenceView />
   <PokedexView />

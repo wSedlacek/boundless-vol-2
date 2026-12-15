@@ -166,10 +166,20 @@ let _activeAnchor = null;
 let _suppressAboveAnchor = false;
 let _isAnchorScrolling = false;
 let _isFastScrolling = false;
+let _scrollDir = 0; // +1 down, -1 up, 0 idle / programmatic jump
 let _scrollVelocity = 0;
 let _lastScrollY = 0;
 let _lastScrollTs = 0;
 let _scrollSettleTimer = 0;
+
+function _shouldDeferAbove(rectBottom, anchorCutoff) {
+  if (rectBottom > anchorCutoff) return false;
+  // Never mutate DOM height strictly above the sticky header while idle,
+  // right after an anchor jump, while scrolling down, or during fast flings:
+  // mutating height above triggers window.scrollBy() coordinate jumps that
+  // evict iOS Safari's compositor tile cache and flash black tiles.
+  return _scrollDir >= 0 || _isFastScrolling;
+}
 
 function _setFastScrolling(val) {
   const next = !!val;
@@ -222,8 +232,12 @@ const _imgObs = ('IntersectionObserver' in window) ? new IntersectionObserver(en
 function _trackScrollVelocity() {
   const now = performance.now();
   const y = window.scrollY || window.pageYOffset || 0;
-  const dy = Math.abs(y - _lastScrollY);
+  const dySigned = y - _lastScrollY;
+  const dy = Math.abs(dySigned);
   const dt = now - _lastScrollTs;
+  const prevDir = _scrollDir;
+  if (dySigned > 2) _scrollDir = 1;
+  else if (dySigned < -2) _scrollDir = -1;
   if (dy > 2400) {
     _scrollVelocity = Math.max(_scrollVelocity, 16000);
     _setFastScrolling(true);
@@ -237,6 +251,9 @@ function _trackScrollVelocity() {
       _scheduleFlushVisibleLazy();
       _schedStickyCardTitles();
     }
+  }
+  if (_scrollDir === -1 && prevDir !== -1 && !_isFastScrolling) {
+    _scheduleFlushVisibleLazy();
   }
   _lastScrollY = y;
   _lastScrollTs = now;
@@ -292,6 +309,11 @@ function getJourneyHeight() {
   return jd ? Math.floor(jd.getBoundingClientRect().height) : 0;
 }
 function getTopbarHeight() {
+  const hdr = document.getElementById('site-header');
+  if (hdr) {
+    const h = Math.floor(hdr.getBoundingClientRect().height);
+    if (h > 0) return h;
+  }
   return getNavBarHeight() + getRibbonHeight() + getJourneyHeight();
 }
 function getStickyHeaderOffset(el) {
@@ -393,7 +415,9 @@ function syncHeaderOffsetVar() {
   const navH = getNavBarHeight();
   const qxH = getRibbonHeight();
   const journeyH = getJourneyHeight();
-  const tbH = navH + qxH + journeyH;
+  const hdrEl = document.getElementById('site-header');
+  const hdrH = hdrEl ? Math.floor(hdrEl.getBoundingClientRect().height) : 0;
+  const tbH = hdrH > 0 ? hdrH : (navH + qxH + journeyH);
   const botPad = getScrollBottomPad();
   if (navH !== _lastNavH) {
     _lastNavH = navH;
@@ -421,19 +445,21 @@ function syncHeaderOffsetVar() {
 syncHeaderOffsetVar();
 window.addEventListener('resize', syncHeaderOffsetVar, { passive: true });
 window.addEventListener('scroll', _schedStickyCardTitles, { passive: true });
+const _shEl = document.getElementById('site-header');
 const _tbEl = document.getElementById('guide-topbar') || document.querySelector('.topbar');
 const _qxEl = document.querySelector('.qx-ribbon');
 const _jdEl = document.getElementById('journey-dock');
+if (_shEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_shEl);
 if (_qxEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_qxEl);
 if (_jdEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_jdEl);
-if (_tbEl || _jdEl) {
+if (_shEl || _tbEl || _jdEl) {
   if (_tbEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
   let _tbTx = 0, _tbTy = 0;
   const _onHdrTouchStart = (e) => {
     if (e.touches && e.touches.length) { _tbTx = e.touches[0].clientX; _tbTy = e.touches[0].clientY; }
   };
   const _guardTopbarScroll = (e) => {
-    const pop = e.target && e.target.closest && e.target.closest('.tb-pop');
+    const pop = e.target && e.target.closest && e.target.closest('.tb-pop, .qx-team-pop');
     if (pop && pop.scrollHeight > pop.clientHeight + 1) return;
     const jbar = e.target && e.target.closest && e.target.closest('.journey-bar');
     if (jbar && jbar.scrollWidth > jbar.clientWidth + 1) {
@@ -450,15 +476,22 @@ if (_tbEl || _jdEl) {
     }
     if (e.cancelable) e.preventDefault();
   };
-  if (_tbEl) {
-    _tbEl.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
-    _tbEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
-    _tbEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
-  }
-  if (_jdEl) {
-    _jdEl.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
-    _jdEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
-    _jdEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+  const _guardTarget = _shEl || null;
+  if (_guardTarget) {
+    _guardTarget.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
+    _guardTarget.addEventListener('wheel', _guardTopbarScroll, { passive: false });
+    _guardTarget.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+  } else {
+    if (_tbEl) {
+      _tbEl.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
+      _tbEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
+      _tbEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+    }
+    if (_jdEl) {
+      _jdEl.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
+      _jdEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
+      _jdEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+    }
   }
 }
 
@@ -579,8 +612,12 @@ function _drainMountQueue() {
         if (_secObs) _secObs.observe(sec);
         return;
       }
-      // During fast scroll, never hydrate strictly-above sections (avoids scrollBy jumps)
-      if (_isFastScrolling && r.bottom <= anchorCutoff) return;
+      // Defer strictly-above sections unless actively scrolling upward slowly (avoids scrollBy tile blackouts)
+      if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
+        if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
+        _secHydQueue.delete(sec);
+        return;
+      }
       const dist = r.top <= vh && r.bottom >= 0 ? 0 : Math.min(Math.abs(r.top - centerY), Math.abs(r.bottom - centerY));
       secCands.push({ sec, dist });
     });
@@ -618,8 +655,14 @@ function _drainMountQueue() {
       const secId = vb.dataset.vbSec;
       const idx = Number(vb.dataset.vb);
       const isCached = !!(_sectionBlocks[secId] && _sectionBlocks[secId][idx]);
+      // Defer strictly-above vblocks unless actively scrolling upward slowly (avoids scrollBy tile blackouts)
+      if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
+        _prefetchVBlockPack(vb);
+        _vbMountQueue.delete(vb);
+        return;
+      }
       // During fast scrolling, only stream cached non-above blocks so scroll never jumps
-      if (_isFastScrolling && (!isCached || r.bottom <= anchorCutoff)) {
+      if (_isFastScrolling && !isCached) {
         _prefetchVBlockPack(vb);
         return;
       }
@@ -709,7 +752,8 @@ function _evictVBlock(el, measuredH, capturedSpec) {
 
 function _evictFarVBlocks() {
   if (_mountedVBlocks.size <= 3) return;
-  if (_isFastScrolling || _isAnchorScrolling || (performance.now() - _lastScrollTs < 260)) {
+  const now = performance.now();
+  if (_isFastScrolling || _isAnchorScrolling || (_activeAnchor && now < _activeAnchor.until) || (now - _lastScrollTs < 260)) {
     _schedEvictVBlocks();
     return;
   }
@@ -750,7 +794,7 @@ function _evictFarVBlocks() {
   // Compensate synchronously before paint so eviction above the viewport causes 0.0px jump
   if (hasAbove && !_pinActiveAnchor() && anchorEl && prevAnchorTop !== null && anchorEl.isConnected) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
-    if (Math.abs(residual) >= 1) {
+    if (Math.abs(residual) >= 2) {
       window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
       _lastScrollY = window.scrollY || window.pageYOffset || 0;
       _lastScrollTs = performance.now();
@@ -859,7 +903,8 @@ function _mountVBlock(el, opts) {
       delete el.dataset.vbLoading;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      if ((r.width > 0 || r.height > 0) && (r.bottom < -1600 || r.top > vh + 2400)) {
+      const anchorCutoff = getStickyHeaderOffset() + 16;
+      if ((r.width > 0 || r.height > 0) && (r.bottom < -1600 || r.top > vh + 2400 || _shouldDeferAbove(r.bottom, anchorCutoff))) {
         if (_vbObs) _vbObs.observe(el);
         return false;
       }
@@ -877,6 +922,7 @@ function _mountVBlock(el, opts) {
 
 const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
   if (_isAnchorScrolling) return;
+  const anchorCutoff = getStickyHeaderOffset() + 16;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
     const vb = ent.target;
@@ -884,26 +930,40 @@ const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(ent
       _vbObs.unobserve(vb);
       continue;
     }
-    // Always warm pack into RAM even during fast flings; drain queue handles frame budgeting
+    // Always warm pack into RAM even when deferred; drain queue handles frame budgeting
     _prefetchVBlockPack(vb);
+    if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) continue;
     _enqueueVBlockMount(vb);
   }
 }, { rootMargin: '2200px 0px' }) : null;
 
 function _flushVisibleLazy() {
   const vh = window.innerHeight || 900;
+  const anchorCutoff = getStickyHeaderOffset() + 16;
   // Phase 1: Pure layout reads (zero writes — eliminates interleaved forced reflows!)
   const secsToHyd = [];
   document.querySelectorAll('section.lazy-sec').forEach(sec => {
     const r = sec.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 2400 && r.bottom > -1000) secsToHyd.push(sec);
+    if (r.top < vh + 2400 && r.bottom > -1000) {
+      if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
+        if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
+      } else {
+        secsToHyd.push(sec);
+      }
+    }
   });
   const vbsToMount = [];
   document.querySelectorAll('.vblock:not([data-vb-mounted])').forEach(vb => {
     const r = vb.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 2000 && r.bottom > -800) vbsToMount.push(vb);
+    if (r.top < vh + 2000 && r.bottom > -800) {
+      if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
+        _prefetchVBlockPack(vb);
+      } else {
+        vbsToMount.push(vb);
+      }
+    }
   });
   const imgsToHyd = [];
   document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-map]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(img => {
@@ -1067,11 +1127,12 @@ function hydrateSection(sec, opts) {
   const force = !!(opts && (opts.skipAnchor || opts.force));
   return fetchSectionChunk(chunkUrl).then((payload) => {
     if (!sec.dataset.chunk) return true;
-    // If the user already flung far past this section while it was downloading,
-    // do NOT dump DOM above them mid-scroll (prevents Safari tile blackouts!).
+    // If the user already moved past or isn't scrolling up into this section while it was downloading,
+    // keep the payload cached in RAM and do NOT dump DOM above them (prevents Safari tile blackouts!).
     if (!force) {
       const r = sec.getBoundingClientRect();
-      if (r.height > 0 && r.bottom < -1400) {
+      const anchorCutoff = getStickyHeaderOffset() + 16;
+      if (r.height > 0 && (r.bottom < -1400 || _shouldDeferAbove(r.bottom, anchorCutoff))) {
         delete sec.dataset.chunkLoading;
         sec.removeAttribute('aria-busy');
         if (_secObs) _secObs.observe(sec);
@@ -1080,7 +1141,7 @@ function hydrateSection(sec, opts) {
     }
     const tmp = document.createElement('template');
     tmp.innerHTML = payload.shell || '';
-    return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], { skipAnchor: false });
+    return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts || { skipAnchor: false });
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
     sec.removeAttribute('aria-busy');
@@ -1223,6 +1284,7 @@ function scrollToAnchor(targetOrId, opts) {
   if (id === 'view-guide' || id === 'view-ref' || id === 'vol-ref' || id === 'top') {
     _anchorJumpToken++;
     _isAnchorScrolling = false;
+    _scrollDir = 0;
     const curTopY = window.scrollY || window.pageYOffset || 0;
     const topBeh = (o.behavior === 'instant' || curTopY > window.innerHeight * 2.5) ? 'instant' : (o.behavior || 'smooth');
     window.scrollTo({ top: 0, behavior: topBeh });
@@ -1230,6 +1292,8 @@ function scrollToAnchor(targetOrId, opts) {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
+    _lastScrollY = 0;
+    _lastScrollTs = performance.now();
     if (o.updateHash && id) {
       try {
         if (id === 'view-guide' || id === 'top') history.pushState(null, '', location.pathname + location.search);
@@ -1242,6 +1306,7 @@ function scrollToAnchor(targetOrId, opts) {
   if (id === 'guide-end') {
     _anchorJumpToken++;
     _isAnchorScrolling = false;
+    _scrollDir = 0;
     _suppressAboveAnchor = true;
     const ch13 = document.getElementById('ch-13');
     if (ch13 && ch13.classList.contains('lazy-sec') && ch13.dataset && ch13.dataset.chunk) {
@@ -1260,6 +1325,8 @@ function scrollToAnchor(targetOrId, opts) {
       document.documentElement.scrollTop = maxY;
       document.body.scrollTop = maxY;
     }
+    _lastScrollY = maxY;
+    _lastScrollTs = performance.now();
     if (o.updateHash) {
       try { history.pushState(null, '', '#guide-end'); } catch(e) {}
     }
@@ -1313,6 +1380,7 @@ function scrollToAnchor(targetOrId, opts) {
   const behavior = (o.behavior === 'instant' || isChapterJump || dist > window.innerHeight * 1.2) ? 'instant' : (o.behavior || 'smooth');
   _activeAnchor = { el, opts: o, token, until: performance.now() + 1800 };
   _isAnchorScrolling = (behavior === 'smooth');
+  _scrollDir = 0;
   _scrollVelocity = 0;
   _setFastScrolling(false);
   window.scrollTo({ top: y0, behavior });
@@ -1357,7 +1425,7 @@ function scrollToAnchor(targetOrId, opts) {
     const hdr = getStickyHeaderOffset(el);
     const r = el.getBoundingClientRect();
     const desiredY = _computeAnchorY(el, o);
-    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 1) {
+    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 2) {
       window.scrollTo({ top: desiredY, behavior: 'instant' });
       _lastScrollY = window.scrollY || window.pageYOffset || desiredY;
       _lastScrollTs = performance.now();
@@ -1388,17 +1456,17 @@ function scrollToAnchor(targetOrId, opts) {
 
 const _secObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
   if (_isAnchorScrolling) return;
+  const anchorCutoff = getStickyHeaderOffset() + 16;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
     const sec = ent.target;
-    if (_isFastScrolling) {
-      // During high-velocity flings, warm chunk into RAM and queue via budget drainer!
-      if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
-      _enqueueSectionHydrate(sec);
+    if (!sec.classList.contains('lazy-sec')) {
+      _secObs.unobserve(sec);
       continue;
     }
+    if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
+    if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) continue;
     _enqueueSectionHydrate(sec);
-    _secObs.unobserve(sec);
   }
 }, { rootMargin: '4200px 0px' }) : null;
 document.querySelectorAll('section.lazy-sec').forEach(sec => {
@@ -5393,6 +5461,7 @@ function setGuideView(view, targetId) {
 
   document.documentElement.dataset.view = next;
   appState.view = next;
+  _scrollDir = 0;
   vGuide.hidden = (next !== 'guide');
   if (vRef) vRef.hidden = (next !== 'ref');
   vDex.hidden = (next !== 'dex');
@@ -5517,6 +5586,8 @@ function setGuideView(view, targetId) {
       if (window._refreshJourneyBar) window._refreshJourneyBar();
     });
   }
+  _lastScrollY = window.scrollY || window.pageYOffset || 0;
+  _lastScrollTs = performance.now();
 }
 function toggleDexView() {
   setGuideView(document.documentElement.dataset.view === 'dex' ? 'guide' : 'dex');
@@ -5734,6 +5805,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     toggleTheme,
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,
+    __bb2HydrateImgEl: _hydrateImgEl,
     __bb2EnsureProfile: ensureProfileLoaded,
     __bb2GetProfileDeps: () => ({
       PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,
@@ -5758,11 +5830,17 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
   ensureCoreLoaded().catch(() => {});
   ensureDexIndexLoaded().then(_prewarmDexPage1Sprites).catch(() => {});
   ensureSpritePackLoaded().then(() => {
-    // Hydrate any unhydrated sprites mounted before pack arrived AND upgrade any loose fallback URLs to the content-hashed in-RAM blob!
+    // Hydrate any unhydrated sprites mounted before pack arrived; only upgrade fallback URLs
+    // that have NOT finished painting so already-visible sprites never blink blank during blob decode.
     document.querySelectorAll('img[data-mon],img[data-trspr],img[data-item]').forEach((img) => {
       if (img.dataset.hyd !== '1') {
         _hydrateImgEl(img);
-      } else if (img.src && !img.src.startsWith('blob:') && !img.src.endsWith('.gif')) {
+      } else if (
+        img.src &&
+        !img.src.startsWith('blob:') &&
+        !img.src.endsWith('.gif') &&
+        !(img.complete && img.naturalWidth > 0)
+      ) {
         img.dataset.hyd = '';
         _hydrateImgEl(img);
       }
@@ -5838,8 +5916,20 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
 
 export function onIntroChunkMounted(root) {
   if (!root) return;
+  const bootHash = (location.hash || '').slice(1);
   if (typeof window.__bb2InitTypeChart === 'function') window.__bb2InitTypeChart();
   if (typeof window.__bb2InitTocMapSync === 'function') window.__bb2InitTocMapSync();
+  if (!bootHash && typeof window.hydrateImgsNow === 'function') {
+    // Synchronously hydrate above-the-fold boot images before paint so Cover sprites never flash shimmer.
+    const vh = window.innerHeight || 900;
+    const aboveFold = root.querySelectorAll('img[data-mon],img[data-map],img[data-trspr],img[data-item]');
+    for (let i = 0; i < aboveFold.length; i++) {
+      const r = aboveFold[i].getBoundingClientRect();
+      if (r.top < vh + 600) {
+        if (typeof window.__bb2HydrateImgEl === 'function') window.__bb2HydrateImgEl(aboveFold[i]);
+      }
+    }
+  }
   if (typeof window.observeLazyImgs === 'function') window.observeLazyImgs(root);
   if (typeof window.syncTrkGroups === 'function') window.syncTrkGroups(root);
   if (typeof window.hydrateGiftChoices === 'function') window.hydrateGiftChoices();
@@ -5849,11 +5939,10 @@ export function onIntroChunkMounted(root) {
   if (typeof window.applyGuideSeason === 'function') window.applyGuideSeason(root);
   if (typeof window.syncScrollEdgeFades === 'function') window.syncScrollEdgeFades(root);
   if (window._refreshJourneyBar) requestAnimationFrame(() => window._refreshJourneyBar());
-  const bootHash = (location.hash || '').slice(1);
   if (bootHash && typeof window.scrollToAnchor === 'function') {
     const view = typeof window.viewForAnchor === 'function' ? window.viewForAnchor(bootHash) : 'guide';
     if (view === 'guide') {
-      requestAnimationFrame(() => window.scrollToAnchor(bootHash, { behavior: 'instant' }));
+      window.scrollToAnchor(bootHash, { behavior: 'instant' });
     }
   }
 }

@@ -20,15 +20,17 @@
   });
 </script>
 
-<div bind:this={hostEl} style="display:contents">
-  {@html bootTopbar.navHtml}
-</div>
-{@render children?.()}
-{#if bootTopbar.journeyHtml}
-  <div class="journey-dock" id="journey-dock">
-    {@html bootTopbar.journeyHtml}
+<header class="site-header" id="site-header">
+  <div bind:this={hostEl} style="display:contents">
+    {@html bootTopbar.navHtml}
   </div>
-{/if}
+  {@render children?.()}
+  {#if bootTopbar.journeyHtml}
+    <div class="journey-dock" id="journey-dock">
+      {@html bootTopbar.journeyHtml}
+    </div>
+  {/if}
+</header>
 
 {#if (appState.pwaCanInstall && !appState.pwaStandalone) || appState.pwaUpdateReady}
   <div class="pwa-fab-stack">

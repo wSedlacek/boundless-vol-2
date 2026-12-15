@@ -45,7 +45,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   width: 100%;
   max-width: 1260px;
   margin: 0 auto;
-  padding-top: var(--nav-h, 44px);
+  padding-top: var(--topbar-h, 125px);
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -277,8 +277,19 @@ html[data-theme="dark"] .dex-back-btn {
 html[data-theme="dark"] .dex-back-btn:hover {
   background: #1d1d24; border-color: #464654; color: #fafafa;
 }
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: none;
+}
 .topbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  position: relative; z-index: 3;
   width: 100%; max-width: none; margin: 0;
   background: #ffffff; color: #0f172a;
   border-bottom: 1px solid #e2e8f0;
@@ -466,9 +477,9 @@ html[data-diff="challenge"] .tb-diff-btn {
 .tb-dd-btn:hover { filter: brightness(0.97); }
 /* Row 3 (Walkthrough Only): Interactive Milestone Journey Progress Path */
 .journey-dock {
-  position: sticky;
-  top: calc(var(--nav-h, 44px) + var(--qx-h, 33px));
-  z-index: 54;
+  position: relative;
+  z-index: 1;
+  width: 100%;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
   padding: 0 16px 4px;
