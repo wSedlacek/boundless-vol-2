@@ -60,7 +60,7 @@ def encode_b2a(n004: ndspy.narc.NARC, bidx: int) -> bytes | None:
     if w == 0 or h == 0 or w > 256 or h > 256 or (w * h) % 2 != 0:
         return None
     b2 = raw8[0x40:]
-    _ver, nf = struct.unpack_from('<HH', b2, 4)
+    ver, nf = struct.unpack_from('<HH', b2, 4)
     fsz, tot = struct.unpack_from('<II', b2, 8)
     nseq = struct.unpack_from('<I', b2, 0x18)[0]
     expected_fsz = (w * h) // 2
@@ -70,7 +70,8 @@ def encode_b2a(n004: ndspy.narc.NARC, bidx: int) -> bytes | None:
         return None
     offs = struct.unpack_from(f'<{nf + 1}I', b2, 0x20)
     seq_off = offs[0]
-    if seq_off + nseq * 4 > len(b2):
+    seq_end = seq_off + nseq * 4
+    if seq_end > len(b2):
         return None
 
     seq_bytes = bytearray()
@@ -80,6 +81,10 @@ def encode_b2a(n004: ndspy.narc.NARC, bidx: int) -> bytes | None:
         dur_ms = max(20, min(5000, round(dur_ticks * 1000 / 60)))
         seq_bytes += struct.pack('<HH', fi, dur_ms)
 
+    # B2ST v6 stores an uncompressed fsz-byte preset dictionary between the sequence table and frame 0,
+    # and encodes each frame as raw deflate (-15) against that dictionary.
+    zdict = b2[seq_end:offs[1]] if (ver == 6 and offs[1] > seq_end) else b''
+
     prev = bytearray(expected_fsz)
     deltas = bytearray()
     for fi in range(nf):
@@ -87,9 +92,19 @@ def encode_b2a(n004: ndspy.narc.NARC, bidx: int) -> bytes | None:
         s1 = offs[2 + fi] if (fi + 1 < nf) else tot
         if s0 >= len(b2) or s1 <= s0:
             return None
-        cur = decomp_ds(b2[s0:min(s1, len(b2))])
-        if len(cur) < expected_fsz:
-            cur = cur + b'\x00' * (expected_fsz - len(cur))
+        chunk = b2[s0:min(s1, len(b2))]
+        if ver == 6:
+            try:
+                dec = zlib.decompressobj(-15, zdict=zdict) if zdict else zlib.decompressobj(-15)
+                cur = dec.decompress(chunk) + dec.flush()
+            except zlib.error:
+                return None
+            if len(cur) < expected_fsz:
+                return None
+        else:
+            cur = decomp_ds(chunk)
+            if len(cur) < expected_fsz:
+                cur = cur + b'\x00' * (expected_fsz - len(cur))
         for j in range(expected_fsz):
             deltas.append(cur[j] ^ prev[j])
         prev = cur
@@ -106,8 +121,9 @@ def encode_b2a(n004: ndspy.narc.NARC, bidx: int) -> bytes | None:
 
 def main() -> None:
     t0 = time.time()
-    print(f'[rom_ani] Reading {ROM_PATH}...')
-    rom = ndspy.rom.NintendoDSRom.fromFile(str(ROM_PATH))
+    rom_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROM_PATH
+    print(f'[rom_ani] Reading {rom_path}...')
+    rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
     n004 = ndspy.narc.NARC(rom.getFileByName('a/0/0/4'))
     al4 = load_al4_form_sprite_table(rom.arm9)
 
