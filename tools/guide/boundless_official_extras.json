@@ -2692,43 +2692,43 @@
   "venues": [
     {
       "name": "Royal Unova",
-      "loc": "Castelia City — Unity Pier",
+      "loc": "Unity Pier",
       "when": "Every evening (5:00–7:59 PM Spring/Summer, 4:00–6:59 PM Autumn, 5:00–6:59 PM Winter)",
       "desc": "Board the luxury cruise liner at Castelia Pier for a timed gauntlet of onboard Trainers. Defeat every Trainer before the ship docks to win daily rare items (Rare Candy, Lava Cookie, Old Gateau, Casteliacone, Evolution items)."
     },
     {
       "name": "Big Stadium",
-      "loc": "Nimbasa City (North)",
+      "loc": "North Nimbasa",
       "when": "Daily! Baseball (Sun/Mon/Thu, closed 2–5 PM) · Soccer (Tue/Fri, closed 2–4 PM) · Football (Wed/Sat, closed 2–4 PM)",
       "desc": "Challenge rotating daily Athletes, Gym Leaders, and Specialists on the field for high-EXP daily rematches and rare item rewards (Vitamins, Ultra Balls, Rare Candies)."
     },
     {
       "name": "Small Court",
-      "loc": "Nimbasa City (North)",
+      "loc": "North Nimbasa",
       "when": "Daily! Tennis (Sun/Mon/Wed/Fri, closed 10–11 AM) · Basketball (Tue/Thu/Sat, closed 10 AM–noon)",
       "desc": "Daily court battles against Tennis & Basketball athletes and visiting Trainers—plus **Hoenn Gym Leader Wattson** waits in the Small Court stands to award **Manectite**!"
     },
     {
       "name": "Nimbasa Ferris Wheel",
-      "loc": "Nimbasa City — Amusement Park",
+      "loc": "Nimbasa Park",
       "when": "Once daily (different partner each season: Spring, Summer, Autumn, Winter — use SELECT → Change Season!)",
       "desc": "Ride the Ferris Wheel once per day to battle seasonal partners (including N on Fridays in Postgame!), and meet **Valerie** outside the Gym for **Mawilite** + check the park trash can for **Garbodorite G**."
     },
     {
-      "name": "Pokémon World Tournament (PWT)",
-      "loc": "South Driftveil City",
+      "name": "World Tournament (PWT)",
+      "loc": "South Driftveil",
       "when": "Unlocks after Gym #5 Clay (Postgame adds Champions & Heroes Tournaments!)",
       "desc": "Battle Unova & worldwide Gym Leaders and Champions for **Battle Points (BP)**! The PWT lobby hosts the **BP Exchange** (64 BP Mega Stones like Gengarite, Lucarionite, Garchompite), the **Veteran** selling 36 competitive Battle Items (₽4,000 each: Assault Vest, Heavy-Duty Boots, Weakness Policy, Booster Energy, Loaded Dice), the **Reminder Girl** (Bottle Caps, Ability Patch), and the **Poké Fan** awarding all 8 **Regional Cap Pikachus (Lv 50)** as you win the Heroes Tournament!"
     },
     {
       "name": "Battle Subway",
-      "loc": "Nimbasa City — Gear Station",
+      "loc": "Gear Station",
       "when": "Available from Chapter 4 onward (Super Trains unlock after Champion)",
       "desc": "Challenge 7-battle Single, Double, and Multi Subway Trains to earn Battle Points (BP) and face Subway Bosses Ingo & Emmet on battle #21 and #49. Shares the 64 BP Mega Stone & Battle Item exchange."
     },
     {
-      "name": "Black Tower & White Treehollow",
-      "loc": "Black City / White Forest (Eastern Unova Postgame)",
+      "name": "Black Tower / Treehollow",
+      "loc": "Black City / White Forest",
       "when": "Unlocks after becoming Unova Champion",
       "desc": "Climb 10 Areas of intense no-Bag-item trainer floors culminating in **Benga (Area 10)**—who rewards a **Shiny Gible** (Black Tower) or **Shiny Dratini** (White Treehollow) at Floccesy Town! **Unlocking White Forest / White Treehollow:** Clear every Area of Black Tower and talk to the researcher in its lobby for the **White Key**, then activate it in **Unova Link → Keys** on the title screen to switch Black City into White Forest!"
     }

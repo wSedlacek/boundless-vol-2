@@ -129,6 +129,7 @@ html[data-theme="dark"] .pano-track { border-color: #27272a; }
 .cp-hdr {
   font-size: 13px; font-weight: 900; color: #0f172a;
   margin: 0 -14px 6px; padding: 9px 14px 7px; background: #ffffff; border-bottom: 1px solid rgba(15,23,42,.08);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
   transition: box-shadow .16s ease;
 }
@@ -167,16 +168,17 @@ html[data-theme="dark"] .pano-track { border-color: #27272a; }
 .wt-wrap { margin: 16px 0 20px; }
 .wt-stages { display: grid; gap: 11px; margin-bottom: 12px; }
 .wt-stage { background: #fff; border: 1px solid #cbd5e1; border-left: 5px solid var(--navy); border-radius: 0 8px 8px 0; padding: 13px 16px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
-.wt-stage-hdr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
-.wt-num { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 4px; letter-spacing: .06em; }
-.wt-loc { font-size: 11.5px; font-weight: 800; color: #0369a1; }
-.wt-tag { margin-left: auto; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-size: 9.5px; font-weight: 900; padding: 1px 7px; border-radius: 99px; letter-spacing: .04em; }
+.wt-stage-hdr { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; margin-bottom: 5px; }
+.wt-num { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 4px; letter-spacing: .06em; flex-shrink: 0; white-space: nowrap; }
+.wt-loc { font-size: 11.5px; font-weight: 800; color: #0369a1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-tag { margin-left: auto; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-size: 9.5px; font-weight: 900; padding: 1px 7px; border-radius: 99px; letter-spacing: .04em; flex-shrink: 0; white-space: nowrap; }
 .wt-stage h4 { margin: 0 0 6px; font-size: 15px; font-weight: 900; color: #0f172a; }
 .wt-stage p { margin: 0; font-size: 13px; line-height: 1.62; color: #1e293b; }
 .wt-secrets { background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fcd34d; border-radius: 8px; padding: 0 14px 12px; overflow: clip; }
 .wt-sec-hdr {
   font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #92400e;
   margin: 0 -14px 8px; padding: 10px 14px 7px; background: #fffbeb; border-bottom: 1px solid #fde68a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
   transition: box-shadow .16s ease;
 }

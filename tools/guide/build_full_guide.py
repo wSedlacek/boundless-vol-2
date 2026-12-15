@@ -616,65 +616,65 @@ MART_LABELS = {
 # Tuple: (mart_id, category, title, subtitle, badge_tag, short_tm_label)
 ROM_MART_DIRECTORY: list[tuple[int, str, str, str, str, str]] = [
     # Standard Badge-Scaled PokéMart (available at all 27 Unova & Johto Pokémon Center / Mart counters)
-    (0,   'tiers',       'Standard PokéMart — Tier 0',          'All Pokémon Centers & Johto Marts · Starter stock',                  '0 Badges',        'Standard Mart (0+ Badges)'),
-    (1,   'tiers',       'Standard PokéMart — Tier 1',          'All Pokémon Centers & Johto Marts · Unlocks after Cheren',           '1–2 Badges',      'Standard Mart (1+ Badges)'),
-    (2,   'tiers',       'Standard PokéMart — Tier 2',          'All Pokémon Centers & Johto Marts · Unlocks after Burgh',            '3–4 Badges',      'Standard Mart (3+ Badges)'),
-    (3,   'tiers',       'Standard PokéMart — Tier 3',          'All Pokémon Centers & Johto Marts · Unlocks after Clay',             '5–6 Badges',      'Standard Mart (5+ Badges)'),
-    (4,   'tiers',       'Standard PokéMart — Tier 4',          'All Pokémon Centers & Johto Marts · Unlocks after Drayden',          '7 Badges',        'Standard Mart (7+ Badges)'),
-    (5,   'tiers',       'Standard PokéMart — Tier 5',          'All Pokémon Centers & Pokémon League · Full stones & endgame TMs',   '8 Badges',        'Standard Mart (8 Badges)'),
+    (0,   'tiers',       'Standard Mart — Tier 0',              'All Pokémon Centers & Johto Marts · Starter stock',                  '0 Badges',        'Standard Mart (0+ Badges)'),
+    (1,   'tiers',       'Standard Mart — Tier 1',              'All Pokémon Centers & Johto Marts · Unlocks after Cheren',           '1–2 Badges',      'Standard Mart (1+ Badges)'),
+    (2,   'tiers',       'Standard Mart — Tier 2',              'All Pokémon Centers & Johto Marts · Unlocks after Burgh',            '3–4 Badges',      'Standard Mart (3+ Badges)'),
+    (3,   'tiers',       'Standard Mart — Tier 3',              'All Pokémon Centers & Johto Marts · Unlocks after Clay',             '5–6 Badges',      'Standard Mart (5+ Badges)'),
+    (4,   'tiers',       'Standard Mart — Tier 4',              'All Pokémon Centers & Johto Marts · Unlocks after Drayden',          '7 Badges',        'Standard Mart (7+ Badges)'),
+    (5,   'tiers',       'Standard Mart — Tier 5',              'All Pokémon Centers & Pokémon League · Full stones & endgame TMs',   '8 Badges',        'Standard Mart (8 Badges)'),
     # Unova Town Specialty Clerks (2nd Counter inside Pokémon Centers)
-    (27,  'unova_towns', 'Aspertia City — Specialty Clerk',     'Aspertia City Pokémon Center · Mail stationery',                     'Unova Story',     'Aspertia City Mart'),
-    (30,  'unova_towns', 'Floccesy Town — Specialty Clerk',     'Floccesy Town Pokémon Center · Mail stationery',                     'Unova Story',     'Floccesy Town Mart'),
-    (28,  'unova_towns', 'Virbank City — Specialty Clerk',      'Virbank City Pokémon Center · Resist Berries & Terrain Gear',        'Unova Story',     'Virbank City Mart'),
-    (9,   'unova_towns', 'Castelia City — Specialty Clerk',     'Castelia City Pokémon Center · Berries, Black Sludge & SilverPowder','Unova Story',     'Castelia City Mart'),
-    (10,  'unova_towns', 'Nimbasa City — Specialty Clerk',      'Nimbasa City Pokémon Center · Screens & Tactical TMs',               'Unova Story',     'Nimbasa City Mart'),
-    (11,  'unova_towns', 'Driftveil City — Specialty Clerk',    'Driftveil City Pokémon Center · Weather Rocks, Herbs & Helmet',      'Unova Story',     'Driftveil City Mart'),
-    (12,  'unova_towns', 'Mistralton City — Specialty Clerk',   'Mistralton City Pokémon Center · Weather & Flying TMs',              'Unova Story',     'Mistralton City Mart'),
-    (31,  'unova_towns', 'Lentimas Town — Specialty Clerk',     'Lentimas Town Pokémon Center · Choice Items, Focus Sash & Life Orb', 'Unova Story',     'Lentimas Town Mart'),
-    (18,  'unova_towns', 'Undella Town — Specialty Clerk',      'Undella Town Pokémon Center · Resist Berries & Terrain Seeds',       'Unova Story',     'Undella Town Mart'),
-    (17,  'unova_towns', 'Lacunosa Town — Specialty Clerk',     'Lacunosa Town Pokémon Center · High-Power Coverage TMs',             'Unova Story',     'Lacunosa Town Mart'),
-    (14,  'unova_towns', 'Opelucid City — Specialty Clerk',     'Opelucid City Pokémon Center · Leftovers, Eviolite & Status Orbs',   'Unova Story',     'Opelucid City Mart'),
-    (29,  'unova_towns', 'Humilau City — Specialty Clerk',      'Humilau City Pokémon Center · Ice/Dragon Berries & Weather Rocks',   'Unova Story',     'Humilau City Mart'),
-    (15,  'unova_towns', 'Victory Road — Specialty Clerk',      'Unova Victory Road Pokémon Center · Specialty Poké Balls',           'Unova League',    'Victory Road Mart'),
-    (16,  'unova_towns', 'Pokémon League — Specialty Clerk',    'Pokémon League Lobby · Specialty Poké Balls',                        'Unova League',    'Pokémon League Mart'),
-    (6,   'unova_towns', 'Accumula Town — Specialty Clerk',     'Accumula Town Pokémon Center · Balls, Berries & Soothe Bell',        'Unova Postgame',  'Accumula Town Mart'),
-    (7,   'unova_towns', 'Striaton City — Specialty Clerk',     'Striaton City Pokémon Center · Setup & Stat-Boosting TMs',           'Unova Postgame',  'Striaton City Mart'),
-    (8,   'unova_towns', 'Nacrene City — Specialty Clerk',      'Nacrene City Pokémon Center · Mail stationery',                      'Unova Postgame',  'Nacrene City Mart'),
-    (13,  'unova_towns', 'Icirrus City — Specialty Clerk',      'Icirrus City Pokémon Center · Heavy-Duty Boots, Goggles & Power Herb', 'Unova Postgame',  'Icirrus City Mart'),
-    (19,  'unova_towns', 'Black City / White Forest — Clerk',   'Black City / White Forest Pokémon Center · Mail stationery',         'Unova Postgame',  'Black City / White Forest Mart'),
+    (27,  'unova_towns', 'Aspertia City Mart',                  'Aspertia City Pokémon Center · Mail stationery',                     'Unova Story',     'Aspertia City Mart'),
+    (30,  'unova_towns', 'Floccesy Town Mart',                  'Floccesy Town Pokémon Center · Mail stationery',                     'Unova Story',     'Floccesy Town Mart'),
+    (28,  'unova_towns', 'Virbank City Mart',                   'Virbank City Pokémon Center · Resist Berries & Terrain Gear',        'Unova Story',     'Virbank City Mart'),
+    (9,   'unova_towns', 'Castelia City Mart',                  'Castelia City Pokémon Center · Berries, Black Sludge & SilverPowder','Unova Story',     'Castelia City Mart'),
+    (10,  'unova_towns', 'Nimbasa City Mart',                   'Nimbasa City Pokémon Center · Screens & Tactical TMs',               'Unova Story',     'Nimbasa City Mart'),
+    (11,  'unova_towns', 'Driftveil City Mart',                 'Driftveil City Pokémon Center · Weather Rocks, Herbs & Helmet',      'Unova Story',     'Driftveil City Mart'),
+    (12,  'unova_towns', 'Mistralton City Mart',                'Mistralton City Pokémon Center · Weather & Flying TMs',              'Unova Story',     'Mistralton City Mart'),
+    (31,  'unova_towns', 'Lentimas Town Mart',                  'Lentimas Town Pokémon Center · Choice Items, Focus Sash & Life Orb', 'Unova Story',     'Lentimas Town Mart'),
+    (18,  'unova_towns', 'Undella Town Mart',                   'Undella Town Pokémon Center · Resist Berries & Terrain Seeds',       'Unova Story',     'Undella Town Mart'),
+    (17,  'unova_towns', 'Lacunosa Town Mart',                  'Lacunosa Town Pokémon Center · High-Power Coverage TMs',             'Unova Story',     'Lacunosa Town Mart'),
+    (14,  'unova_towns', 'Opelucid City Mart',                  'Opelucid City Pokémon Center · Leftovers, Eviolite & Status Orbs',   'Unova Story',     'Opelucid City Mart'),
+    (29,  'unova_towns', 'Humilau City Mart',                   'Humilau City Pokémon Center · Ice/Dragon Berries & Weather Rocks',   'Unova Story',     'Humilau City Mart'),
+    (15,  'unova_towns', 'Victory Road Mart',                   'Unova Victory Road Pokémon Center · Specialty Poké Balls',           'Unova League',    'Victory Road Mart'),
+    (16,  'unova_towns', 'Pokémon League Mart',                 'Pokémon League Lobby · Specialty Poké Balls',                        'Unova League',    'Pokémon League Mart'),
+    (6,   'unova_towns', 'Accumula Town Mart',                  'Accumula Town Pokémon Center · Balls, Berries & Soothe Bell',        'Unova Postgame',  'Accumula Town Mart'),
+    (7,   'unova_towns', 'Striaton City Mart',                  'Striaton City Pokémon Center · Setup & Stat-Boosting TMs',           'Unova Postgame',  'Striaton City Mart'),
+    (8,   'unova_towns', 'Nacrene City Mart',                   'Nacrene City Pokémon Center · Mail stationery',                      'Unova Postgame',  'Nacrene City Mart'),
+    (13,  'unova_towns', 'Icirrus City Mart',                   'Icirrus City Pokémon Center · Heavy-Duty Boots, Goggles & Power Herb', 'Unova Postgame',  'Icirrus City Mart'),
+    (19,  'unova_towns', 'Black City / White Forest',           'Black City / White Forest Pokémon Center · Mail stationery',         'Unova Postgame',  'Black City / White Forest Mart'),
     # Unova Major Shopping Hubs (Driftveil Market, PWT Grounds, Shopping Mall Nine)
-    (21,  'unova_hubs',  'Driftveil Market — Herb Shop',        'Driftveil City Market · Bitter Herbal Medicine',                     'Driftveil Hub',   'Driftveil Market'),
-    (22,  'unova_hubs',  'Driftveil Market — Incense & Gear',   'Driftveil City Market · Breeding Incenses & Held Items',             'Driftveil Hub',   'Driftveil Market'),
-    (86,  'unova_hubs',  'Driftveil Market — Evolution Items',  'Driftveil City Market · All 42 Evolution Stones & Items (also Goldenrod 5F)', 'Driftveil Hub', 'Driftveil Market'),
-    (96,  'unova_hubs',  'Driftveil Market — Kalos Mega Stones','Driftveil City Market · Chesnaughtite, Delphoxite & Greninjite',       'Driftveil Hub',   'Driftveil Market'),
-    (98,  'unova_hubs',  'Driftveil Market — Silvally Memories','Driftveil City Market · All 17 Type Memories for Silvally',            'Driftveil Hub',   'Driftveil Market'),
-    (80,  'unova_hubs',  'PWT — Ability, Cap & Mint Shop',      'PWT Grounds · Reminder Girl (Ability Patch, Bottle Caps & 21 Mints)','PWT Grounds',     'PWT Grounds'),
-    (101, 'unova_hubs',  'PWT — EV Training Doctor',            'PWT Grounds · Discount Vitamins, EV Berries & Fresh Start Mochi',      'PWT Grounds',     'PWT Grounds'),
-    (102, 'unova_hubs',  'PWT — Veteran Competitive Gear',      'PWT Grounds · All 36 Competitive Held Items & Berries',              'PWT Grounds',     'PWT Grounds'),
-    (23,  'unova_hubs',  'Shopping Mall Nine — 1F Medicine',    'Route 9 Department Store · Potions, Status Heals & Repels',          'Mall Nine 1F',    'Shopping Mall Nine 1F'),
-    (25,  'unova_hubs',  'Shopping Mall Nine — 1F Poké Balls',  'Route 9 Department Store · Standard & Specialty Poké Balls + Mail',  'Mall Nine 1F',    'Shopping Mall Nine 1F'),
-    (20,  'unova_hubs',  'Shopping Mall Nine — 2F Battle Gear', 'Route 9 Dept. Store (also Nacrene City) · X-Items & Competitive Gear','Mall Nine 2F',   'Shopping Mall Nine 2F'),
-    (26,  'unova_hubs',  'Shopping Mall Nine — 2F Vitamins & TMs','Route 9 Department Store · Vitamins & Terrain/Coverage TMs',         'Mall Nine 2F',    'Shopping Mall Nine 2F'),
-    (103, 'unova_hubs',  'Shopping Mall Nine — 3F Expanded TMs','Route 9 Department Store · 61 Classic & Expanded TMs (TM120–TM199)',   'Mall Nine 3F',    'Shopping Mall Nine 3F'),
-    (88,  'unova_hubs',  'Shopping Mall Nine — 3F Mega Stones', 'Route 9 Department Store · Mega Stones Counter',                     'Mall Nine 3F',    'Shopping Mall Nine 3F'),
-    (100, 'unova_hubs',  'Shopping Mall Nine — 3F Sonia’s G-Max Stones', 'Route 9 Dept. Store · Sonia (19 Gigantamax Mega Stones)',     'Mall Nine 3F',    'Shopping Mall Nine 3F'),
+    (21,  'unova_hubs',  'Driftveil — Herb Shop',               'Driftveil City Market · Bitter Herbal Medicine',                     'Driftveil Hub',   'Driftveil Market'),
+    (22,  'unova_hubs',  'Driftveil — Incense & Gear',          'Driftveil City Market · Breeding Incenses & Held Items',             'Driftveil Hub',   'Driftveil Market'),
+    (86,  'unova_hubs',  'Driftveil — Evo Items',               'Driftveil City Market · All 42 Evolution Stones & Items (also Goldenrod 5F)', 'Driftveil Hub', 'Driftveil Market'),
+    (96,  'unova_hubs',  'Driftveil — Kalos Megas',             'Driftveil City Market · Chesnaughtite, Delphoxite & Greninjite',       'Driftveil Hub',   'Driftveil Market'),
+    (98,  'unova_hubs',  'Driftveil — Memories',                'Driftveil City Market · All 17 Type Memories for Silvally',            'Driftveil Hub',   'Driftveil Market'),
+    (80,  'unova_hubs',  'PWT — Caps & Mints',                  'PWT Grounds · Reminder Girl (Ability Patch, Bottle Caps & 21 Mints)','PWT Grounds',     'PWT Grounds'),
+    (101, 'unova_hubs',  'PWT — EV Doctor',                     'PWT Grounds · Discount Vitamins, EV Berries & Fresh Start Mochi',      'PWT Grounds',     'PWT Grounds'),
+    (102, 'unova_hubs',  'PWT — Battle Gear',                   'PWT Grounds · All 36 Competitive Held Items & Berries',              'PWT Grounds',     'PWT Grounds'),
+    (23,  'unova_hubs',  'Mall Nine 1F — Medicine',             'Route 9 Department Store · Potions, Status Heals & Repels',          'Mall Nine 1F',    'Shopping Mall Nine 1F'),
+    (25,  'unova_hubs',  'Mall Nine 1F — Poké Balls',           'Route 9 Department Store · Standard & Specialty Poké Balls + Mail',  'Mall Nine 1F',    'Shopping Mall Nine 1F'),
+    (20,  'unova_hubs',  'Mall Nine 2F — Battle Gear',          'Route 9 Dept. Store (also Nacrene City) · X-Items & Competitive Gear','Mall Nine 2F',   'Shopping Mall Nine 2F'),
+    (26,  'unova_hubs',  'Mall Nine 2F — Vitamins',             'Route 9 Department Store · Vitamins & Terrain/Coverage TMs',         'Mall Nine 2F',    'Shopping Mall Nine 2F'),
+    (103, 'unova_hubs',  'Mall Nine 3F — Expanded TMs',         'Route 9 Department Store · 61 Classic & Expanded TMs (TM120–TM199)',   'Mall Nine 3F',    'Shopping Mall Nine 3F'),
+    (88,  'unova_hubs',  'Mall Nine 3F — Mega Stones',          'Route 9 Department Store · Mega Stones Counter',                     'Mall Nine 3F',    'Shopping Mall Nine 3F'),
+    (100, 'unova_hubs',  'Mall Nine 3F — G-Max Stones',         'Route 9 Dept. Store · Sonia (19 Gigantamax Mega Stones)',            'Mall Nine 3F',    'Shopping Mall Nine 3F'),
     # Johto Department Store, Underground & Town Shops
-    (81,  'johto',       'Goldenrod Dept. Store — 2F Medicine', 'Goldenrod City Dept. Store · Potions, Revives & Status Heals',       'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
-    (82,  'johto',       'Goldenrod Dept. Store — 2F Balls & Field', 'Goldenrod City Dept. Store · Poké Balls, Repels, Rope & Mail',    'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
-    (83,  'johto',       'Goldenrod Dept. Store — 3F Battle Gear', 'Goldenrod City Dept. Store · X-Items & 36 Competitive Held Items',  'Goldenrod 3F',    'Goldenrod Dept. Store 3F'),
-    (84,  'johto',       'Goldenrod Dept. Store — 4F Vitamins', 'Goldenrod City Dept. Store (also Safari Zone Gate) · Stat Vitamins', 'Goldenrod 4F',    'Goldenrod Dept. Store 4F'),
-    (85,  'johto',       'Goldenrod Dept. Store — 5F TMs',      'Goldenrod City Dept. Store · 20 Classic & Utility TMs',              'Goldenrod 5F',    'Goldenrod Dept. Store 5F'),
-    (86,  'johto',       'Goldenrod Dept. Store — 5F Evolution Items', 'Goldenrod City Dept. Store · All 42 Evolution Stones & Items (also Driftveil)', 'Goldenrod 5F', 'Goldenrod Dept. Store 5F'),
-    (87,  'johto',       'Goldenrod Underground — Herb Shop',   'Goldenrod Tunnel · Bitter Herbal Medicine',                          'Goldenrod Tunnel','Goldenrod Underground'),
-    (95,  'johto',       'Cherrygrove City — Specialty Clerk',  'Cherrygrove City PokéMart · Heal Ball & Greet Mail',                 'Johto Town',      'Cherrygrove City Mart'),
-    (91,  'johto',       'Violet City — Specialty Clerk',       'Violet City PokéMart · Heal Ball, Net Ball & Inquiry Mail',          'Johto Town',      'Violet City Mart'),
-    (92,  'johto',       'Azalea Town — Specialty Clerk',       'Azalea Town PokéMart · Heal Ball, Net Ball & Favored Mail',          'Johto Town',      'Azalea Town Mart'),
-    (93,  'johto',       'Ecruteak City — Specialty Clerk',     'Ecruteak City PokéMart · Heal Ball, Net Ball & Greet Mail',          'Johto Town',      'Ecruteak City Mart'),
-    (94,  'johto',       'Olivine City — Specialty Clerk',      'Olivine City PokéMart · Heal Ball, Net Ball & Like Mail',            'Johto Town',      'Olivine City Mart'),
-    (89,  'johto',       'Mahogany Town — Souvenir Shop',       'Mahogany Town · RageCandyBar & Travel Supplies',                     'Johto Town',      'Mahogany Souvenir Shop'),
-    (90,  'johto',       'Blackthorn City — Specialty Clerk',   'Blackthorn City PokéMart · Net Ball, Dusk Ball & Greet Mail',        'Johto Town',      'Blackthorn City Mart'),
-    (99,  'johto',       'Safari Zone Gate — Specialty Clerk',  'Johto Safari Zone Gate · Nest, Dusk, Quick Balls & Mail',            'Johto Town',      'Safari Zone Gate Mart'),
-    (97,  'johto',       'Indigo Plateau — League Mart',        'Indigo Plateau Reception · Endgame Healing & Ultra Balls',           'Johto League',    'Indigo Plateau Mart'),
+    (81,  'johto',       'Goldenrod 2F — Medicine',             'Goldenrod City Dept. Store · Potions, Revives & Status Heals',       'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
+    (82,  'johto',       'Goldenrod 2F — Poké Balls',           'Goldenrod City Dept. Store · Poké Balls, Repels, Rope & Mail',       'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
+    (83,  'johto',       'Goldenrod 3F — Battle Gear',          'Goldenrod City Dept. Store · X-Items & 36 Competitive Held Items',   'Goldenrod 3F',    'Goldenrod Dept. Store 3F'),
+    (84,  'johto',       'Goldenrod 4F — Vitamins',             'Goldenrod City Dept. Store (also Safari Zone Gate) · Stat Vitamins', 'Goldenrod 4F',    'Goldenrod Dept. Store 4F'),
+    (85,  'johto',       'Goldenrod 5F — TMs',                  'Goldenrod City Dept. Store · 20 Classic & Utility TMs',              'Goldenrod 5F',    'Goldenrod Dept. Store 5F'),
+    (86,  'johto',       'Goldenrod 5F — Evo Items',            'Goldenrod City Dept. Store · All 42 Evolution Stones & Items (also Driftveil)', 'Goldenrod 5F', 'Goldenrod Dept. Store 5F'),
+    (87,  'johto',       'Goldenrod — Herb Shop',               'Goldenrod Tunnel · Bitter Herbal Medicine',                          'Goldenrod Tunnel','Goldenrod Underground'),
+    (95,  'johto',       'Cherrygrove City Mart',               'Cherrygrove City PokéMart · Heal Ball & Greet Mail',                 'Johto Town',      'Cherrygrove City Mart'),
+    (91,  'johto',       'Violet City Mart',                    'Violet City PokéMart · Heal Ball, Net Ball & Inquiry Mail',          'Johto Town',      'Violet City Mart'),
+    (92,  'johto',       'Azalea Town Mart',                    'Azalea Town PokéMart · Heal Ball, Net Ball & Favored Mail',          'Johto Town',      'Azalea Town Mart'),
+    (93,  'johto',       'Ecruteak City Mart',                  'Ecruteak City PokéMart · Heal Ball, Net Ball & Greet Mail',          'Johto Town',      'Ecruteak City Mart'),
+    (94,  'johto',       'Olivine City Mart',                   'Olivine City PokéMart · Heal Ball, Net Ball & Like Mail',            'Johto Town',      'Olivine City Mart'),
+    (89,  'johto',       'Mahogany Souvenir Shop',              'Mahogany Town · RageCandyBar & Travel Supplies',                     'Johto Town',      'Mahogany Souvenir Shop'),
+    (90,  'johto',       'Blackthorn City Mart',                'Blackthorn City PokéMart · Net Ball, Dusk Ball & Greet Mail',        'Johto Town',      'Blackthorn City Mart'),
+    (99,  'johto',       'Safari Zone Gate Mart',               'Johto Safari Zone Gate · Nest, Dusk, Quick Balls & Mail',            'Johto Town',      'Safari Zone Gate Mart'),
+    (97,  'johto',       'Indigo Plateau Mart',                 'Indigo Plateau Reception · Endgame Healing & Ultra Balls',           'Johto League',    'Indigo Plateau Mart'),
 ]
 
 # Interactive chapter pins positioned over the real 256x168 in-game Unova Town Map (a/0/8/4)
@@ -4228,7 +4228,7 @@ def main() -> None:
             puzzles_html = (
                 '<div class="castelia-puzzles">'
                 '<div class="cp-box cp-clown">'
-                '<div class="cp-hdr">🤡 How to Solve the Castelia Harlequin (Clown) Hunt — Free Bicycle + Rare Candy!</div>'
+                '<div class="cp-hdr">🤡 Castelia Clown Hunt</div>'
                 '<ol class="cp-steps">'
                 '<li><b>Start on the South Waterfront (<code>🤡 START</code>):</b> Right as you exit Prime Pier from the Virbank Ferry, talk to the Harlequin on the waterfront promenade. He immediately gifts you the <b>Bicycle</b> and challenges you to find 3 hidden Harlequins!</li>'
                 '<li><b>Clown #1 — The Medal Office (<code>B2</code>, 2F):</b> Head north up <b>Gym Street</b> (far west avenue), enter the building directly across from Castelia Gym (1F has the Massage Girl), ride the elevator to <b>2F Medal Office</b>, and speak to the Harlequin! (3F is Amanita &amp; Fennel’s Lab.)</li>'
@@ -4237,7 +4237,7 @@ def main() -> None:
                 '<li><b>Claim Your Reward:</b> Return to the starting Harlequin on the South Waterfront (<code>🤡 START</code>) — or speak to the Harlequin inside <b>Skyarrow Bridge Gate (<code>SKY</code>)</b> or <b>Route 4 Gate (<code>N3</code>)</b> — to check off 0 remaining locations and collect your <b>Rare Candy</b>!</li>'
                 '</ol></div>'
                 '<div class="cp-box cp-gym">'
-                '<div class="cp-hdr">🕸 How to Solve Burgh’s Castelia Gym Silk-Cocoon Maze (<code>B1</code>)</div>'
+                '<div class="cp-hdr">🕸 Castelia Gym Maze (<code>B1</code>)</div>'
                 '<ol class="cp-steps">'
                 '<li><b>1F Entrance:</b> Talk to Clyde for Fresh Water &amp; Burgh’s Mega Scizor briefing, then step into the <b>center white cocoon</b> to launch up to 2F.</li>'
                 '<li><b>2F Web Platforms:</b> Walk along the silk bridges past the first Harlequins (<code>tr_734–737</code>) — take the <b>left cocoon</b> to clear the west platform, or cross right into the <b>far-right upper cocoon</b> to ascend to 3F.</li>'
@@ -5366,7 +5366,7 @@ def main() -> None:
         if not sec_items:
             return ''
         return (
-            f'<div class="wt-secrets"><div class="wt-sec-hdr">🔎 Don’t-Miss Secrets, Puzzles &amp; Sidequests</div>'
+            f'<div class="wt-secrets"><div class="wt-sec-hdr">🔎 Secrets &amp; Sidequests</div>'
             f'<div class="wt-sec-grid">{"".join(sec_items)}</div></div>'
         )
 
@@ -6372,9 +6372,12 @@ def main() -> None:
         if not t_cards:
             return ''
         note_html = f'<div class="gym-lead-note">⚡ {_fmt_prose(ginfo["note"])}</div>' if ginfo.get('note') else ''
+        gym_short = re.sub(r'\s*\(Zone #\d+\)', '', ginfo['gym'])
+        gym_short = re.sub(r'\s+—.*$', '', gym_short)
+        gym_short = re.sub(r'\s+(?:City|Town)\s+Gym\b.*$', ' Gym', gym_short)
         return (
             f'<div class="gym-lead-card">'
-            f'<div class="gym-lead-hdr">🏛 Inside {html.escape(ginfo["gym"])} — Gym Trainers ({len(t_cards)})</div>'
+            f'<div class="gym-lead-hdr">🏛 {html.escape(gym_short)} Trainers ({len(t_cards)})</div>'
             f'{note_html}'
             f'<div class="rs-tr-grid">{"".join(t_cards)}</div>'
             f'</div>'
@@ -6628,7 +6631,7 @@ def main() -> None:
         ul_cls = 'chk-list chk-list-2col' if wide else 'chk-list'
         return (
             f'<div class="sidebar-box item-box{wcls}">'
-            f'<div class="sb-title">🎒 Key Pickups &amp; Treasures Checklist ({len(items)})</div>'
+            f'<div class="sb-title">🎒 Key Pickups ({len(items)})</div>'
             f'<ul class="{ul_cls}">{"".join(rows)}</ul></div>'
         )
 
@@ -10038,7 +10041,7 @@ def main() -> None:
             _sp_img = f'<img class="sec-spr" src="{rom_mon_shiny_b64[_sp_k]}" width="96" height="96" alt="{html.escape(_sc["title"])}">'
         else:
             _sp_img = mon_img_tag(_sp_nm, _sp_fm, '', 'sec-spr', _sc['title'])
-        _needs_b = f'<span class="sec-needs">🏆 {html.escape(_sc["needs"])}</span>' if _sc.get('needs') else '<span class="sec-needs sec-story">★ Story / Mid-Game</span>'
+        _needs_b = f'<span class="sec-needs">🏆 {html.escape(_sc["needs"])}</span>' if _sc.get('needs') else '<span class="sec-needs sec-story">★ Story</span>'
         _trig_h = f'<div class="sec-trig"><b>How to Trigger:</b> {html.escape(_sc["trigger"])}</div>' if _sc.get('trigger') else ''
         _sec_trk = f'secret:{_si_idx}:{norm_key(_sc["title"])}'
         _secret_cards_html.append(
@@ -10732,15 +10735,15 @@ def main() -> None:
   <h2>Table of Contents &amp; In-Game Unova Region Map</h2>
   <div class="toc-grid">
     <div class="toc-panel">
-      <div class="toc-panel-hdr">Unova Campaign · Chapters 1–10 <span>Hover to locate on map</span></div>
+      <div class="toc-panel-hdr">Unova Campaign <span>Chapters 1–10</span></div>
       <ul class="toc-list">
         {"".join(toc_unova_rows)}
       </ul>
     </div>
     <div class="map-card">
       <div class="map-hdr">
-        <b>🗺 Unova Region Map</b>
-        <span>Hover or click any Pin, Chapter, or Cap</span>
+        <b>🗺 Unova Map</b>
+        <span>Tap any pin or chapter</span>
       </div>
       <div class="map-stage">
         <img class="map-img" src="{unova_map_b64}"{_dims_attr(unova_map_b64, (256, 192))} alt="In-Game Unova Town Map">
@@ -10757,7 +10760,7 @@ def main() -> None:
         <span class="map-spot-cap" id="map-spot-cap">Cap Lv 13</span>
       </div>
       <div class="cap-ladder-wrap">
-        <div class="cap-ladder-hdr">Unova Level Cap Progression <span>Normal &amp; Challenge Caps</span></div>
+        <div class="cap-ladder-hdr">Unova Level Caps <span>Normal &amp; Challenge</span></div>
         <div class="cap-ladder">
           {"".join(cap_ladder_items)}
         </div>
@@ -10767,7 +10770,7 @@ def main() -> None:
   <div class="toc-lower">
     <div class="toc-pair-grid">
       <div class="toc-panel">
-        <div class="toc-panel-hdr">Getting Started &amp; Mechanics <span>Volume 1 Essentials</span></div>
+        <div class="toc-panel-hdr">Getting Started <span>Vol. 1 Essentials</span></div>
         <div class="toc-mini-list">
           <a class="toc-mini-row" href="#difficulty-select"><span class="toc-mini-badge" style="--mb-c:#2563eb">Mode</span><span class="toc-mini-ttl">Choose Your Difficulty (Easy, Normal &amp; Challenge)</span><span class="toc-cap">3 Modes</span></a>
           <a class="toc-mini-row" href="#controls-options"><span class="toc-mini-badge" style="--mb-c:#7c3aed">Setup</span><span class="toc-mini-ttl">Controls, SELECT Menu, Y-Register, Bag &amp; Options</span><span class="toc-cap">Quick Start</span></a>
@@ -10776,7 +10779,7 @@ def main() -> None:
         </div>
       </div>
       <div class="toc-panel">
-        <div class="toc-panel-hdr">Johto Postgame Campaign <span>Chapters 11–13 · Lv 66 → 95</span></div>
+        <div class="toc-panel-hdr">Johto Postgame <span>Ch. 11–13 · Lv 66–95</span></div>
         <div class="toc-mini-list">
           {"".join(toc_johto_rows)}
         </div>
@@ -10818,7 +10821,7 @@ def main() -> None:
 
     <div class="ctl-card" style="--ctl-c:#0284c7">
       <div class="ctl-card-hdr">
-        <div class="ctl-card-ttl">⭐ Y-Button Quick Shortcuts</div>
+        <div class="ctl-card-ttl">⭐ Y-Button Shortcuts</div>
         <span class="ctl-kbd">Y BUTTON</span>
       </div>
       <ul class="ctl-list">
@@ -10830,7 +10833,7 @@ def main() -> None:
 
     <div class="ctl-card" style="--ctl-c:#d97706">
       <div class="ctl-card-hdr">
-        <div class="ctl-card-ttl">🎒 Your Bag &amp; Free Space Pocket</div>
+        <div class="ctl-card-ttl">🎒 Bag &amp; Free Space</div>
         <span class="ctl-kbd">X → BAG</span>
       </div>
       <ul class="ctl-list">
@@ -10842,7 +10845,7 @@ def main() -> None:
 
     <div class="ctl-card" style="--ctl-c:#10b981">
       <div class="ctl-card-hdr">
-        <div class="ctl-card-ttl">🎮 Everyday Controls &amp; Exploration Tips</div>
+        <div class="ctl-card-ttl">🎮 Everyday Controls</div>
         <span class="ctl-kbd">X · B · L</span>
       </div>
       <ul class="ctl-list">
@@ -10856,8 +10859,8 @@ def main() -> None:
 
   <div class="opt-panel">
     <div class="opt-panel-hdr">
-      <h3>⚙ In-Game Options Menu Reference (X → Options)</h3>
-      <span>Open anytime · Saved automatically with your game</span>
+      <h3>⚙ In-Game Options</h3>
+      <span>X → Options · Auto-saved</span>
     </div>
     <div class="opt-cols">
       <div class="opt-col">

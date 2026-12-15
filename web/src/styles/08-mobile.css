@@ -219,7 +219,12 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .diff-sync-note { white-space: normal; font-size: 10.5px; border-radius: 8px; padding: 5px 10px; }
   .diff-card { padding: 13px 13px 12px; gap: 9px; }
   .ctl-card { padding: 0 12px 11px; }
-  .ctl-card-hdr { margin: 0 -12px; padding: 9px 12px 7px; }
+  .ctl-card-hdr { margin: 0 -12px; padding: 9px 12px 7px; gap: 6px; }
+  .ctl-card-ttl { font-size: 13.5px; }
+  .ctl-kbd { font-size: 9.5px; padding: 2px 6px; }
+  .opt-panel-hdr { padding: 9px 12px; gap: 8px; }
+  .opt-panel-hdr h3 { font-size: 13.5px; }
+  .opt-panel-hdr span { font-size: 10.5px; }
   .opt-col { padding: 10px 11px; }
   .opt-row, .opt-col-rx .opt-row { grid-template-columns: 1fr; gap: 3px; padding: 7px 0; }
   .opt-name { flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -255,7 +260,8 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
 
   /* Table of Contents */
   .toc-panel { padding: 0 11px 11px; }
-  .toc-panel-hdr { margin: 0 -11px; padding: 9px 11px 7px; }
+  .toc-panel-hdr { margin: 0 -11px; padding: 9px 11px 7px; gap: 6px; font-size: 11px; letter-spacing: .05em; }
+  .toc-panel-hdr span { font-size: 10px; }
   .toc-list li a {
     padding: 7px 6px; gap: 7px; font-size: 12.5px; align-items: center;
   }
@@ -273,7 +279,9 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
 
   /* Unova Map */
   .map-card { padding: 0 10px 10px; }
-  .map-hdr { flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 -10px; padding: 9px 10px 7px; }
+  .map-hdr { margin: 0 -10px; padding: 9px 10px 7px; gap: 6px; }
+  .map-hdr b { font-size: 12.5px; }
+  .map-hdr span { font-size: 10.5px; }
   .pin-dot { width: 20px; height: 20px; font-size: 9.5px; }
 
   /* 3D Route & Dungeon Atlas — Flatten Nested Boxes on Mobile for Max Width & Clarity */
@@ -547,7 +555,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   #mv-tbl td:nth-child(7) { order: 7; flex: 1 0 100%; font-size: 11.5px; padding-top: 5px; margin-top: 1px; border-top: 1px dashed #cbd5e1; }
   html[data-theme="dark"] #mv-tbl td:nth-child(7) { border-top-color: #27272a; }
   .mart-dir-card { padding: 10px 10px; gap: 8px; }
-  .mart-dir-hdr { flex-wrap: wrap; gap: 6px; }
+  .mart-dir-hdr { flex-wrap: nowrap; align-items: center; gap: 6px; }
   .mart-dir-hdr-l { flex-direction: column; gap: 5px; }
   .mart-dir-item { font-size: 11px; padding: 4px 7px; }
 

@@ -416,7 +416,7 @@
                   {#if p.m}
                     <b>{p.ab[0]}</b> <span style="color:#b45309;font-weight:700">· Hold {p.ms}</span>
                   {:else}
-                    <b>{p.ab[0]}</b>{#if p.ab[1] && p.ab[1] !== p.ab[0] && p.ab[1] !== '--'} / <b>{p.ab[1]}</b>{/if}{#if p.ab[2] && p.ab[2] !== '--'} · <span style="color:#7c3aed">HA: {p.ab[2]}</span>{/if}
+                    <b>{p.ab[0]}</b>{#if p.ab[1] && p.ab[1] !== p.ab[0] && p.ab[1] !== '--'} / <b>{p.ab[1]}</b>{/if}{#if p.ab[2] && p.ab[2] !== '--'} · <span style="color:#7c3aed;white-space:nowrap">HA: {p.ab[2]}</span>{/if}
                   {/if}
                 </div>
                 <div class="dex-mini-stats">

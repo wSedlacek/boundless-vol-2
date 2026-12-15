@@ -216,6 +216,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: nowrap;
 }
 
 .patch-head-id {
@@ -271,6 +272,9 @@
   color: var(--ink);
   line-height: 1.22;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .patch-head-titles p {
@@ -1384,6 +1388,10 @@
   font-size: 13px;
   font-weight: 800;
   color: var(--ink);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .patch-info-card p {
