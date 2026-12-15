@@ -252,16 +252,16 @@ html[data-theme="dark"] .dex-back-btn:hover {
 }
 .topbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-  width: 100%; max-width: 1260px; margin: 0 auto;
-  background: rgba(255,255,255,.95); color: #0f172a;
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid #cbd5e1;
-  box-shadow: 0 4px 16px rgba(15,23,42,.08);
+  width: 100%; max-width: none; margin: 0;
+  background: #ffffff; color: #0f172a;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 1px 0 rgba(15,23,42,.04);
   padding: 6px 16px 7px;
   display: flex; flex-direction: column; gap: 6px;
   overscroll-behavior: none;
 }
 .topbar-row1 {
+  width: 100%; max-width: 1228px; margin: 0 auto;
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex-wrap: nowrap; min-height: 28px;
   touch-action: none; overscroll-behavior: none;
@@ -439,6 +439,7 @@ html[data-diff="challenge"] .tb-diff-btn {
 /* Row 2: Interactive Milestone Journey Progress Path */
 .journey-sc {
   position: relative; overflow: visible; border-radius: 0;
+  width: 100%; max-width: 1228px; margin: 0 auto;
 }
 .journey-bar {
   position: relative; overflow: visible;
@@ -448,6 +449,7 @@ html[data-diff="challenge"] .tb-diff-btn {
 }
 @media (max-width: 960px) {
   .journey-sc {
+    max-width: none; width: auto;
     overflow: hidden;
     margin: 4px -16px -6px;
     border-top: 1px solid #e2e8f0;

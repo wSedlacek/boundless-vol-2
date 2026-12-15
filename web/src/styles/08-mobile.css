@@ -34,8 +34,8 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
 /* Tablet & Compact Laptop (<= 900px) — Desktop header strictly stays 1 single row */
 @media (max-width: 900px) {
   /* Avoid expensive full-viewport GPU blur readbacks on mobile Safari/Chrome during scroll */
-  .topbar { backdrop-filter: none; background: rgba(255,255,255,.98); }
-  html[data-theme="dark"] .topbar { background: rgba(6,6,8,.98); }
+  .topbar { backdrop-filter: none; background: #ffffff; }
+  html[data-theme="dark"] .topbar { background: #09090b; }
   .ch-boss-chip, .btt-btn { backdrop-filter: none; }
   .cover, .toc-section, .handbook, .ts-section, .chapter, .appendix, .footer {
     padding-left: 22px; padding-right: 22px;
