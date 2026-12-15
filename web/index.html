@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" id="meta-theme-color" content="#09090b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -39,6 +38,8 @@
       document.documentElement.dataset.themeMode = tm;
       document.documentElement.dataset.theme = eff;
       document.documentElement.style.backgroundColor = (eff === 'dark') ? '#09090b' : '#eae6dc';
+      var mtc = document.getElementById('meta-theme-color');
+      if (mtc) mtc.setAttribute('content', (eff === 'dark') ? '#09090b' : '#ffffff');
       var d = _rPref('bb2_guide_diff');
       if (d !== 'easy' && d !== 'normal' && d !== 'challenge') d = 'normal';
       document.documentElement.dataset.diff = d;

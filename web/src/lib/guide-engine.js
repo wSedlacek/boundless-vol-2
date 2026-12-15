@@ -3869,7 +3869,8 @@ function _applyThemeMode(mode) {
   document.documentElement.dataset.theme = eff;
   appState.themeMode = mode;
   appState.effectiveTheme = eff;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { if (!m.hasAttribute('media')) m.setAttribute('content', eff === 'dark' ? '#09090b' : '#ffffff'); });
+  const mtc = document.getElementById('meta-theme-color');
+  if (mtc) mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#ffffff');
   document.documentElement.style.backgroundColor = (eff === 'dark') ? '#09090b' : '#eae6dc';
   syncThemeBtn();
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-trans')));
