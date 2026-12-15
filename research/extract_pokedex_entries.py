@@ -1006,7 +1006,7 @@ def update_megas_in_db_json() -> None:
     sp_names = {int(k): v['species_name'] for k, v in db['species'].items()}
 
     # Also pull all BB2_DEX_FORM_RUNS regional/alternate forms (bank 442 slots 1109..1270)
-    rom_path = BB2_ROM if BB2_ROM.is_file() else Path('/Users/wsedlacek/Code/boundless-black2-enhanced/roms/boundless_black2_enhanced.nds')
+    rom_path = BB2_ROM if BB2_ROM.is_file() else (ROOT / 'roms' / 'boundless_black2_enhanced.nds')
     forms_out: dict[str, dict] = {}
     if rom_path.is_file():
         from tools.redux_lib import BB2Lookup, build_sid_nat_dex_maps

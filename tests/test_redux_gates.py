@@ -887,8 +887,9 @@ class TestReduxGates(unittest.TestCase):
         # 6. Verify OV 170 op 81 ability-absorption guard & fixed a/1/6/9[0] Sap Sipper bytecode!
         rx_rom_ai = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         ov170_ai = rx_rom_ai.loadArm9Overlays([170])[170]
+        from tools.patch_features import PAYLOAD_ADDR
         op81_ptr = struct.unpack_from('<I', ov170_ai.data, (0x02181CB4 - ov170_ai.ramAddress) + 81 * 4)[0]
-        self.assertGreaterEqual(op81_ptr, 0x02236480, f'OV 170 op 81 not hooked to payload: {op81_ptr:#x}')
+        self.assertGreaterEqual(op81_ptr, PAYLOAD_ADDR, f'OV 170 op 81 not hooked to payload: {op81_ptr:#x}')
         n169_ai = ndspy.narc.NARC(rx_rom_ai.getFileByName('a/1/6/9'))
         op1_ai, ab1_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0246)
         op2_ai, ab2_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0250)
@@ -971,19 +972,20 @@ class TestReduxGates(unittest.TestCase):
     def test_30_3ds_backport_parity(self):
         """Verify 3DS-backported Battle Info upgrades, DexNav uncaught search, and OW 0xE000 actor save exclusion."""
         from tools.build_patch import (
-            AL6_BYTE_PATCHES, COL_AL6_ADDR, DEXNAV_UI_BYTE_PATCHES,
-            decode_thumb_bl, extract_autoloads, load_payload_symbols,
+            decode_thumb_bl, extract_autoloads, load_dexnav_binaries, load_payload_symbols,
         )
+        from tools.patch_features import COL_AL6_ADDR, LAYER1_FEATURES, collect_hooks
 
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         syms = load_payload_symbols()
+        hooks = collect_hooks(LAYER1_FEATURES)
         raw_a9 = bytes(rx_rom.arm9)
 
-        # 1. Battle Info defaults to ON on fresh/uninitialized saves (AL[6] @ 0x02232092 -> 0x1000)
+        # 1. AL[6] byte patches (e.g. Nuzlocke Set-style skip) intact
         _, _, segs = extract_autoloads(raw_a9)
         al6_addr, al6_data, _, _ = segs[6]
         self.assertEqual(al6_addr, COL_AL6_ADDR)
-        for patch_addr, _, new_b, _ in AL6_BYTE_PATCHES:
+        for patch_addr, _, new_b, _ in hooks['al6_bytes']:
             rel = patch_addr - al6_addr
             self.assertEqual(bytes(al6_data[rel : rel + len(new_b)]), new_b)
 
@@ -1015,11 +1017,11 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(has_1a0, 'c_hook_battle_info_gauge_update missing 0x1A0 VRAM palette offset')
         self.assertNotIn(b'\x40\x33', gauge_code[:0x100])  # old 0x100 + 0x40 = 0x140 gone
 
-        # 4. DexNav uncaught/unseen search enabled in a/2/9/6[58] (and preserved across Redux habitat rebuild)
+        # 4. Native-BW2 DexNav App (DXNV) & Radar Panel (DXNP) installed in a/2/9/6[58..59] (and preserved across Redux habitat rebuild)
         n296 = ndspy.narc.NARC(rx_rom.getFileByName('a/2/9/6'))
-        d58 = bytes(n296.files[58])
-        for off, _, new_b, _ in DEXNAV_UI_BYTE_PATCHES:
-            self.assertEqual(d58[off : off + len(new_b)], new_b)
+        exp_dxnv, exp_dxnp = load_dexnav_binaries()
+        self.assertEqual(bytes(n296.files[58]), exp_dxnv)
+        self.assertEqual(bytes(n296.files[59]), exp_dxnp)
 
         # 5. Overworld 0xE000 transient actor save/load exclusion hooks in ARM9
         for addr, sym in (
@@ -1045,12 +1047,12 @@ class TestReduxGates(unittest.TestCase):
                    for i in range(0, len(opt_code), 2))
         )
         self.assertTrue(has_0700, 'c_hook_collection_get_option_flags must OR 0x0700 (bits 8, 9, 10) on initialized saves')
-        payload_src = (Path(__file__).resolve().parents[1] / 'src/payload.c').read_text(encoding='utf-8')
-        self.assertNotIn('src_rows[num_rows++] = 11u', payload_src, 'SPEED LEVEL row (11) must not appear in Options menu')
-        self.assertNotIn('src_rows[num_rows++] = 12u', payload_src, 'SHINY SPARKLE row (12) must not appear in Options menu')
+        ov140_src = (Path(__file__).resolve().parents[1] / 'src/ov140_options.c').read_text(encoding='utf-8')
+        self.assertNotIn('src_rows[num_rows++] = 11u', ov140_src, 'SPEED LEVEL row (11) must not appear in Options menu')
+        self.assertNotIn('src_rows[num_rows++] = 12u', ov140_src, 'SHINY SPARKLE row (12) must not appear in Options menu')
 
     def test_31_mega_evolution_parity(self):
-        """Verify Law 8q: all 128 Mega forms synced across a/0/6/5[845], a/0/1/6, a/0/1/8, and TML1."""
+        """Verify Law 8q: all 128 Mega forms synced across a/0/6/5[1017], a/0/1/6, a/0/1/8, and TML1."""
         from tools.redux_lib import (
             BB2Lookup, get_personal_entry_idx, parse_mega_table, read_personal,
             build_ext_tm_bit_map, read_tml1_compat,
@@ -1083,7 +1085,7 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual((TYPES[bl_m['type1']], TYPES[bl_m['type2']]), ('Water', 'Steel'))
         self.assertEqual(bl_m['hp'], read_personal(bytes(n016_rx.files[bl_p0]))['hp'])
 
-        # 2. Upgraded Mega abilities in both a/0/6/5[845] and a/0/1/6
+        # 2. Upgraded Mega abilities in both a/0/6/5[1017] and a/0/1/6
         for sp_nm, fm, exp_ab in (
             ('Gallade', 1, 'Sharpness'),
             ('Audino', 1, 'Regenerator'),
@@ -1248,7 +1250,7 @@ class TestReduxGates(unittest.TestCase):
         e_ent = self._validate_with_override('economy_items.json', mut_entralink_stone)
         self.assertTrue(any('[Law 8s Entralink]' in x and '8013' in x for x in e_ent), e_ent)
 
-    def test_29_curated_pinnacle_boss_shiny_aces(self):
+    def test_33a_curated_pinnacle_boss_shiny_aces(self):
         self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
         from tools.redux_lib import read_boss_override_table, sync_boss_trainer_overrides
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
@@ -1274,7 +1276,7 @@ class TestReduxGates(unittest.TestCase):
                 seen_tids.add(tid)
         self.assertEqual(seen_tids, set(expected_shiny.keys()))
 
-    def test_30_law_6d_mega_stone_pre_obtainability(self):
+    def test_33b_law_6d_mega_stone_pre_obtainability(self):
         # Negative mutation: removing Electrike from Split <=3 must fail Law 6d for Manectite!
         def mut_drop_electrike(cfg):
             for loc in cfg['locations']:
@@ -1287,7 +1289,7 @@ class TestReduxGates(unittest.TestCase):
         errs = self._validate_with_override('encounters.json', mut_drop_electrike)
         self.assertTrue(any('[Law 6d Mega Stone Pre-Obtainability]' in e and 'Manectite' in e for e in errs), errs)
 
-    def test_31_law_2_expanded_important_trainers_coverage(self):
+    def test_33c_law_2_expanded_important_trainers_coverage(self):
         # Negative mutations: dropping any Rival, Cameo, Villain Admin, individual Johto Gym, Superboss,
         # or emptying a milestone's tactical gimmick MUST fail Law 2 validation!
         for target_nm in (
@@ -1309,7 +1311,7 @@ class TestReduxGates(unittest.TestCase):
         errs_g = self._validate_with_override('curriculum.json', mut_empty_gimmick)
         self.assertTrue(any('[Law 2 Strategy]' in e for e in errs_g), errs_g)
 
-    def test_32_law12_three_tier_difficulty_iv_ev_nature_doctrine(self):
+    def test_33d_law12_three_tier_difficulty_iv_ev_nature_doctrine(self):
         # Verify compiled TR3D table in Redux ROM enforces Law 12 across Easy < Normal < Challenge:
         #   - Easy ('Classic Rules') uses light organic IVs/EVs (<=20 IV, <=240 EV, Neutral except Pinnacle Aces)
         #     strictly below Normal on every trainer and slot
@@ -1373,7 +1375,8 @@ class TestReduxGates(unittest.TestCase):
         a9 = blz_decompress(bytes(rx_rom.arm9))
         ptr = struct.unpack_from('<I', a9, 0x020308C4 - 0x02004000)[0]
         self.assertNotEqual(ptr, 0x02215BDD, 'ARM9 0x020308C4 still points to legacy AL[4] hook!')
-        self.assertGreaterEqual(ptr, 0x02236480)
+        from tools.patch_features import PAYLOAD_ADDR
+        self.assertGreaterEqual(ptr, PAYLOAD_ADDR)
 
     def test_34_law_8u_signature_move_exclusivity_timing_and_viability(self):
         """Verify Law 8u: signature move exclusivity (learnsets + trainers), owner timing, and >=90% accuracy floor."""
@@ -1610,7 +1613,8 @@ class TestReduxGates(unittest.TestCase):
         ov36 = rx_rom.loadArm9Overlays([36])[36]
         off_hg = 0x0218251C - ov36.ramAddress
         target = decode_thumb_bl(0x0218251C, bytes(ov36.data[off_hg : off_hg + 4]))
-        self.assertGreaterEqual(target, 0x02236480, 'OV 36 @ 0x0218251C does not branch to Hook_HiddenGrotto_RespawnChance!')
+        from tools.patch_features import PAYLOAD_ADDR
+        self.assertGreaterEqual(target, PAYLOAD_ADDR, 'OV 36 @ 0x0218251C does not branch to Hook_HiddenGrotto_RespawnChance!')
         self.assertNotEqual(target, 0x0221AD90)
 
     def test_41_cameo_held_mega_stones_ether_and_c_payload_sync(self):

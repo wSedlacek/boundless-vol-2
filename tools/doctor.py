@@ -52,11 +52,11 @@ def main() -> int:
     row(venv_py.is_file(), "Python venv", str(venv_py) if venv_py.is_file() else "run `make setup`")
     if venv_py.is_file():
         deps_ok = subprocess.run(
-            [str(venv_py), "-c", "import ndspy, capstone"],
+            [str(venv_py), "-c", "import ndspy, capstone, PIL"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         ).returncode == 0
-        row(deps_ok, "Python deps", "ndspy, capstone" if deps_ok else "run `make setup`")
+        row(deps_ok, "Python deps", "ndspy, capstone, pillow" if deps_ok else "run `make setup`")
 
     for tool, extra in (
         ("xdelta3", ()),
@@ -78,7 +78,7 @@ def main() -> int:
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
         ("Base Cascade ROM", "roms/cascade_white.nds"),
         ("Layer 1 Enhanced ROM", "roms/boundless_black2_enhanced.nds"),
-        ("Layer 2a Redux ROM", "build/bb2_enhanced_redux.nds"),
+        ("Layer 2 Redux ROM", "build/bb2_enhanced_redux.nds"),
     ):
         p = ROOT / rel
         row(p.is_file(), label, f"{p.stat().st_size / 1048576:.1f} MB" if p.is_file() else f"missing ({rel})")

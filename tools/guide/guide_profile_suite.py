@@ -5,7 +5,6 @@ for the Boundless Black 2 Redux Official Strategy Guide.
 from __future__ import annotations
 
 import html
-import json
 import re
 import struct
 from collections import defaultdict

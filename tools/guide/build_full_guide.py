@@ -1573,12 +1573,6 @@ def format_evo_cond(method: int, param: int, lut: BB2Lookup) -> tuple[str, str]:
     return (f'Special ({method}:{param})', '')
 
 
-def format_evo(method: int, param: int, target_name: str, target_form: int, lut: BB2Lookup) -> str:
-    disp = bsg.format_mon_name(canonical_species_name(target_name), target_form) if target_form else canonical_species_name(target_name)
-    cond, _ = format_evo_cond(method, param, lut)
-    return f'{cond} → {disp}'
-
-
 def aggregate_pool(method_name: str, slots: list[dict]) -> list[tuple[str, int, int, int, int]]:
     wts = SLOT_WEIGHTS.get(method_name, [10] * len(slots))
     agg: dict[tuple[str, int], list[int]] = {}
@@ -2037,7 +2031,7 @@ def main() -> None:
             return 0
 
     # Decode ALL 55 compiled AL[4] + a/0/9/2[1272..1326] Boss Nature / IV / EV override tables
-    # AND compiled a/0/6/5[845] Mega Stone -> Mega Form table for exact in-battle stat spreads!
+    # AND compiled a/0/6/5[1017] Mega Stone -> Mega Form table for exact in-battle stat spreads!
     n092_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/9/2'))
     n091_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/9/1'))
     n071_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/7/1'))
@@ -5461,7 +5455,7 @@ def main() -> None:
             elif (esid, efm) != (sid, fm):
                 evo_targets = [(esid, efm, '')]
 
-            # Check if the gift form or its final evolution has a matching-base-form Mega Evolution in a/0/6/5[845]
+            # Check if the gift form or its final evolution has a matching-base-form Mega Evolution in a/0/6/5[1017]
             m_cands = (
                 [mr for mr in mega_by_sid_early.get(esid, []) if mr.get('u0', 0) == efm]
                 or [mr for mr in mega_by_sid_early.get(sid, []) if mr.get('u0', 0) == fm]
@@ -9476,7 +9470,7 @@ def main() -> None:
             if entry not in sp_wild_locs[key]:
                 sp_wild_locs[key].append(entry)
 
-    # Build complete evolution graph from compiled a/0/1/9 + a/0/6/5[845] Mega table + a/1/2/4 Egg Moves
+    # Build complete evolution graph from compiled a/0/1/9 + a/0/6/5[1017] Mega table + a/1/2/4 Egg Moves
     evo_out: dict[int, list[str]] = defaultdict(list)
     evo_in: dict[int, list[str]] = defaultdict(list)
     pidx_to_meta: dict[int, tuple[int, str, int]] = {}
@@ -10876,12 +10870,14 @@ def main() -> None:
       </div>
       <div class="opt-col opt-col-rx">
         <div class="opt-col-ttl">Boundless Redux Upgrades</div>
-        <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">One master toggle for instant text, instant HP/EXP bars, faster overworld movement, and snappy battle pacing.</span></div>
-        <div class="opt-row"><span class="opt-name">BATTLE INFO <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Shows live type icons, super-effective move indicators, and live catch-rate percentage right inside battle!</span></div>
-        <div class="opt-row"><span class="opt-name">OVERWORLD ENC. <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc"><b>ON</b> spawns visible wild Pokémon roaming the field; switch <b>OFF</b> anytime for classic random tall-grass encounters.</span></div>
+        <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Enables instant text and instant HP/EXP bars across menus and battles.</span></div>
+        <div class="opt-row"><span class="opt-name">FAST SPEED <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs overworld movement and battle animations at snappy <b>2X</b> speed.</span></div>
         <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Toggles animated 3D battle backgrounds (<b>OFF</b> uses classic 2D Gen 5 arenas).</span></div>
+        <div class="opt-row"><span class="opt-name">BATTLE INFO <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Shows compact 9×9 type badges, super-effective move &amp; target pills, and live catch-rate percentage right inside battle!</span></div>
+        <div class="opt-row"><span class="opt-name">OVERWORLD ENC. <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc"><b>ON</b> spawns visible wild Pokémon roaming the field; switch <b>OFF</b> anytime for classic random tall-grass encounters.</span></div>
         <div class="opt-row"><span class="opt-name">QUICK SAVE <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Skips the slow saving animation for near-instant saves from the field menu.</span></div>
-        <div class="opt-row"><span class="opt-name">UI THEME</span><span class="opt-desc">Switches UI frames, banners, battle HUD chrome, and menus between <b>Black 2</b> and <b>White 2</b> styling on the fly.</span></div>
+        <div class="opt-row"><span class="opt-name">BAG AUTO-SORT <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Automatically sorts Field Bag &amp; Battle Bag pockets on open using your remembered per-pocket sort preference.</span></div>
+        <div class="opt-row"><span class="opt-name">UI THEME</span><span class="opt-desc">Switches UI frames, banners, battle HUD chrome, intro skin picker, and menus between <b>Black 2</b> and <b>White 2</b> styling on the fly.</span></div>
         <div class="opt-row"><span class="opt-name">COLOR THEME</span><span class="opt-desc">Recolors UI accent palettes (X-Menu, Bag, C-Gear, Start Menu) across <b>Default</b>, <b>Blue</b>, <b>Pink</b>, <b>Red</b>, <b>Green</b>, <b>Purple</b>, <b>Gold</b>, <b>Teal</b>, or <b>Black</b>.</span></div>
       </div>
     </div>

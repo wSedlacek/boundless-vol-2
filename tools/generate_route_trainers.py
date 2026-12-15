@@ -15,7 +15,6 @@ Every trainer receives:
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 import struct
 from collections import defaultdict

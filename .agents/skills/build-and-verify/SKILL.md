@@ -47,13 +47,13 @@ make release-cia-local        # also stages chunks in web/public/patcher/release
 ## Granular Targets
 
 ```sh
-make setup             # Create .venv (ndspy, capstone) and verify LLVM/xdelta3
+make setup             # Create .venv (ndspy, capstone, pillow) and verify LLVM/xdelta3
 make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless_black2.nds & cascade_white.nds
-make payload           # Compile src/*.c + src/*.s -> build/{payload,pokedex_ext,dexnav_app,dexnav_panel}.bin
+make payload           # Compile src/*.c + src/*.s -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin
 make rom               # Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds)
 make verify            # Exhaustive ARM9/overlay/NitroFS verification on Layer 1
 make redux             # Compile Layer 2 Redux ROM (build/bb2_enhanced_redux.nds)
-make verify-redux      # Verify all 19 Redux NARCs + Pokédex invariants
+make verify-redux      # Verify all 27 Redux NARCs + Pokédex invariants
 make validate-redux    # Run 13-Law Doctrine validator against data/redux/*.json
 make test-redux        # Run pytest/unittest Redux gate suite (tests/test_redux_gates.py)
 make handoff           # Emit/refresh output/handoff.json (<0.25s cached)
@@ -64,5 +64,5 @@ make prune-stale       # Remove stale v1.0.x ROM/xdelta leftovers under build/ a
 ## Core Invariants
 
 - **Never commit** `.nds` ROMs, `.sav` files, `output/*.xdelta`, `output/handoff.json`, or anything under `build/` or `roms/`.
-- Always run `make verify` (or `make dev` / `make verify-redux`) after modifying ARM9 payloads (`src/*.c`, `src/*.s`) or `tools/build_patch.py`.
+- Always run `make verify` (or `make dev` / `make verify-redux`) after modifying ARM9 payloads (`src/*.c`, `src/*.s`), `tools/patch_features.py`, or `tools/build_patch.py`.
 - Always rebuild ROMs (`make dev`) **before** running headless NDS tests so `build/bb2_enhanced_redux.nds` includes your latest payload changes.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Shared binary codec & lookup library for Layer 2a: Boundless Black 2 Redux.
+Shared binary codec & lookup library for Layer 2: Boundless Black 2 Redux.
 
-Reads and writes BB2 v1.0.10 + Layer 1 Base Enhanced NARCs cleanly:
+Reads and writes BB2 v1.1.0 + Layer 1 Base Enhanced NARCs cleanly (all 27 Redux NARCs):
   - a/0/1/6 : Personal data (stats, types, 16-bit BB2 extended abilities, forms)
   - a/0/1/8 : Level-up learnsets
   - a/0/1/9 : Evolution tables (7 x 6-byte entries = 42 B)
@@ -41,7 +41,7 @@ BANNED_MOVES = {
     'double team', 'minimize', 'acupressure', 'sheer cold', 'fissure', 'horn drill', 'guillotine',
 }
 
-# BB2 native Unova badge level caps (AL[4] @ 0x02214940)
+# Redux Unova badge level caps (synced with src/difficulty_rules.c kUnovaRedux)
 UNOVA_BADGE_CAPS = [13, 18, 24, 30, 35, 41, 47, 52, 62]
 
 # Doctrine Law 8: Strict wild encounter BST ceilings per Unova split (0..7)
@@ -2054,14 +2054,14 @@ def patch_hidden_grotto(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
     return bytes(buf)
 
 
-def parse_mega_table(raw_845: bytes, lut: BB2Lookup) -> list[dict]:
-    """Parse all 18-byte Mega / G-Max / Ultra evolution records inside a/0/6/5[845]."""
+def parse_mega_table(raw_mega: bytes, lut: BB2Lookup) -> list[dict]:
+    """Parse all 18-byte Mega / G-Max / Ultra evolution records inside a/0/6/5[1017]."""
     out: list[dict] = []
     n_sp = len(lut.species_names)
     n_it = len(lut.item_names)
-    for off in range(0, len(raw_845) - 17, 18):
-        sp, item, weight, abil, u0, form = struct.unpack_from('<HHHHBB', raw_845, off)
-        if 1 <= sp < n_sp and 1 <= item < n_it and 1 <= form <= 15 and raw_845[off + 10:off + 18] == b'\x00' * 8:
+    for off in range(0, len(raw_mega) - 17, 18):
+        sp, item, weight, abil, u0, form = struct.unpack_from('<HHHHBB', raw_mega, off)
+        if 1 <= sp < n_sp and 1 <= item < n_it and 1 <= form <= 15 and raw_mega[off + 10:off + 18] == b'\x00' * 8:
             out.append({
                 'offset': off,
                 'species_id': sp,
@@ -2083,12 +2083,12 @@ def sync_mega_forms(
     mega_overrides: list[dict],
     lut: BB2Lookup,
 ) -> dict:
-    """Audit & synchronize ALL Mega / G-Max / Ultra forms across a/0/6/5[845], a/0/1/6,
-    a/0/1/8, and a/0/2/5[1535] (TML1) so Mega forms stay 100% consistent with Redux:
+    """Audit & synchronize ALL Mega / G-Max / Ultra forms across a/0/6/5[1017], a/0/1/6,
+    a/0/1/8, and a/0/2/5[1687] (TML1) so Mega forms stay 100% consistent with Redux:
 
-    1. Applies explicit `mega_overrides` (e.g., upgraded Mega abilities in a/0/6/5[845],
+    1. Applies explicit `mega_overrides` (e.g., upgraded Mega abilities in a/0/6/5[1017],
        curated stat-cap refinements, or explicit type overrides).
-    2. Mirrors every Mega's authoritative a/0/6/5[845] ability into a/0/1/6
+    2. Mirrors every Mega's authoritative a/0/6/5[1017] ability into a/0/1/6
        (`ability1 = ability2 = ability_hidden = mega_ability`, with B2\\x01 extended encoding
        when ability_id >= 256).
     3. Propagates vanilla BB2 per-stat Mega transformation deltas onto Redux Form 0 stats
@@ -2097,7 +2097,7 @@ def sync_mega_forms(
     4. Propagates Redux base retypes to any Mega whose vanilla form kept the base form's
        type pair (while preserving intentional Mega type changes like Charizard Y, Pinsir,
        Feraligatr, Absol Z, etc.).
-    5. Syncs every Mega form's a/0/1/8 learnset, a/0/1/6 TM01-TM95 bits, and TML1 TM96-TM125
+    5. Syncs every Mega form's a/0/1/8 learnset, a/0/1/6 TM01-TM95 bits, and TML1 TM96-TM199
        bits to its Redux Form 0 entry.
     """
     ovr_by_key: dict[tuple[int, int], dict] = {}
@@ -2149,7 +2149,7 @@ def sync_mega_forms(
 
         patch: dict = {}
 
-        # 2. Abilities synced to a/0/6/5[845]
+        # 2. Abilities synced to a/0/6/5[1017]
         ab_name = lut.ability_names[rec['ability_id']]
         patch['ability1'] = ab_name
         patch['ability2'] = ab_name
@@ -3295,7 +3295,7 @@ def patch_egg_moves(n124: ndspy.narc.NARC, egg_additions: list[dict], lut: BB2Lo
 
 def normalize_postgame_challenge_offsets(n012: ndspy.narc.NARC) -> int:
     """Normalize Unova postgame zones (zid < 640) whose native Challenge level offset (byte 35 >> 5)
-    is +5 down to +4 so 100% of Unova postgame & Johto zones match src/payload.c chal_rx's +4 cap!
+    is +5 down to +4 so 100% of Unova postgame & Johto zones match src/difficulty_rules.c chal_rx's +4 cap!
     Returns count of normalized zones.
     """
     buf = bytearray(n012.files[0])

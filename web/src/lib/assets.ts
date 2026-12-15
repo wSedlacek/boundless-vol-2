@@ -238,7 +238,7 @@ export function getShinyImg(k: string | number): string {
 const _animUrlCache = new Map<string, string | null>();
 const _animPending = new Map<string, Promise<string | null>>();
 
-export function toShowdownSpriteSlug(name: string): string {
+function toShowdownSpriteSlug(name: string): string {
   let s = String(name || '').trim();
   if (!s) return '';
   s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -427,7 +427,7 @@ export function catImg(ci: number): string {
   return u ? `<img class="cat-img" src="${u}" alt="${l}" title="${l}" decoding="sync">` : l;
 }
 
-export function uiIc(id: string, cls = ''): string {
+function uiIc(id: string, cls = ''): string {
   return `<svg class="ui-ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
 }
 

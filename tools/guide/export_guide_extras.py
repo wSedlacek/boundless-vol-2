@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract Redux-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
 
-Reads directly from the compiled Layer 2a Redux ROM (`build/bb2_enhanced_redux.nds`) and
+Reads directly from the compiled Layer 2 Redux ROM (`build/bb2_enhanced_redux.nds`) and
 the unpacked guide data in `web/public/data/`, writing compact JSON files into
 `web/public/extras/` (which is preserved across `make guide-pages` and `make guide`).
 """
@@ -750,7 +750,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rom", default="/Users/wsedlacek/Code/boundless-black2-enhanced/build/bb2_enhanced_redux.nds")
+    ap.add_argument("--rom", default=str(REPO / "build" / "bb2_enhanced_redux.nds"))
     ap.add_argument("--out", default=str(REPO / "web" / "public" / "extras"))
     args = ap.parse_args()
 

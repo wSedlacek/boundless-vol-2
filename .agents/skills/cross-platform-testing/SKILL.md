@@ -82,7 +82,7 @@ python3 tools/replay_harness.py saves settings
 python3 tools/replay_harness.py saves make test-lowhp-8b \
   --from boundless-route19-starter \
   --preset low-hp-battle --badges 8 --money 999999 \
-  --set ui_theme=w2 --set quick_menu=off --set fps_counter=1 --set sprite_style=crisp
+  --set ui_theme=w2 --set instant_ui=on --set fps_counter=1 --set sprite_style=crisp
 
 # Or apply ephemeral conditions & settings inline on ANY ad-hoc NDS or 3DS run (never mutates base save!):
 python3 tools/replay_harness.py adhoc --save boundless-route19-starter \
@@ -90,7 +90,7 @@ python3 tools/replay_harness.py adhoc --save boundless-route19-starter \
 
 # Same flags work directly in bw2-boundless's NDS harness:
 .venv/bin/python3 tools/nds_harness.py adhoc --save boundless-route19-starter \
-  --preset postgame-8badges --set ui_theme=w2 --set quick_menu=off --keys "X,WAIT:60,shot:01_menu"
+  --preset postgame-8badges --set ui_theme=w2 --set instant_ui=on --keys "X,WAIT:60,shot:01_menu"
 
 # Pull a live save directly from a real 3DS over NSA
 python3 tools/replay_harness.py saves pull-nsa <slug> --host <3ds-ip>:8080 --save-dir boundless-b2

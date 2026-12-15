@@ -3,7 +3,8 @@
 .section .text.entry, "ax", %progbits
 
 @ ============================================================================
-@ Fixed entry trampolines at the start of 0x02232080
+@ Layer 1 Base Enhanced — Entry Trampolines (AL[7] @ 0x02236780)
+@ Grouped cleanly by feature module matching src/*.c & tools/patch_features.py
 @ ============================================================================
 
 .global Hook_BattleScan_GetClientID
@@ -68,7 +69,7 @@ Hook_3DBG_SetTrainerLocal:
     pop  {r4, pc}
 
 @ ============================================================================
-@ Feature 3: Difficulty-Driven Edge EXP, Forced Set & OV 140 Options Cleanup
+@ Feature: Difficulty Rules, Edge EXP, Options Flags & Overworld Encounters Gate
 @ ============================================================================
 
 .global Hook_Difficulty_GetLevelCap
@@ -175,7 +176,7 @@ Hook_PortablePC_CheckSelect:
 .thumb_func
 .align 2
 Hook_BattleInfo_GaugeUpdate:
-    @ Replaces Collection AL[6] @ 0x022331BC (called by OV 168 @ 0x021DF274 & FastForward @ 0x02232468)
+    @ Replaces Collection r29.1 AL[6] @ 0x02233468 (called by OV 168 @ 0x021DF274)
     push {r4, lr}
     bl   c_hook_battle_info_gauge_update
     pop  {r4, pc}
@@ -184,7 +185,7 @@ Hook_BattleInfo_GaugeUpdate:
 .thumb_func
 .align 2
 Hook_BattleInfo_GaugeExit:
-    @ Replaces Collection AL[6] @ 0x02233474 (called by OV 168 @ 0x021DF1C2)
+    @ Replaces Collection r29.1 AL[6] @ 0x02233720 (called by OV 168 @ 0x021DF1C2)
     push {r4, lr}
     bl   c_hook_battle_info_gauge_exit
     pop  {r4, pc}
@@ -193,7 +194,7 @@ Hook_BattleInfo_GaugeExit:
 .thumb_func
 .align 2
 Hook_BattleInfo_DrawMoveTiles:
-    @ Replaces Collection AL[6] @ 0x022334B4 (called by OV 168 @ 0x021EAD84)
+    @ Replaces Collection r29.1 AL[6] @ 0x02233760 (called by OV 168 @ 0x021EAD84)
     push {r4, lr}
     bl   c_hook_battle_info_draw_move_tiles
     pop  {r4, pc}
@@ -379,7 +380,7 @@ Hook_FindScriptActor_Self:
     pop  {r4, pc}
 
 @ ============================================================================
-@ Feature 9-12: Quick Save, Quick Menu, UI Theme (B2/W2) & 8-Color Accent Theme
+@ Features: Quick Save, UI Theme (Black 2 / White 2) & 8-Color Accent Theme
 @ ============================================================================
 
 .global Hook_EventSave_Update

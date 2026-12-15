@@ -32,12 +32,12 @@ CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreesta
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto
 
 .NOTPARALLEL:
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles prune-stale setup base-roms payload rom verify verify-redux xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom verify verify-redux xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
 	@echo "  make doctor           Check toolchain, vanilla ROMs, handoff contract, libretro core, and bw2-3ds link"
-	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone)"
+	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone, pillow)"
 	@echo "  make base-roms        Generate roms/boundless_black2.nds and roms/cascade_white.nds from vanilla ROMs"
 	@echo "  make dev              Fast dev iteration: payload -> rom -> redux -> verify-redux -> handoff (no slow -9 xdelta)"
 	@echo "  make release          Full release build: Layer 1 (incl. built-in Nuzlocke) + Redux + round-trip xdeltas + handoff"
@@ -45,7 +45,11 @@ help:
 	@echo "  make 3ds-sync         Sync latest output/handoff.json into sibling bw2-3ds and rebuild CIA/RomFS"
 	@echo "  make test-nds         Run declarative headless NDS smoke suite (tools/nds_harness.py)"
 	@echo "  make test-battles     Run parallel headless battle suite with live RAM telemetry (tools/battle_lab.py)"
-	@echo "  make payload          Compile src/*.c + src/trampolines.s -> build/payload.bin"
+	@echo "  make test-redux       Run full Redux doctrine & ROM gate test suite (tests/test_redux_gates.py)"
+	@echo "  make test-fast        Run fast validation + docs parity + targeted Redux gates"
+	@echo "  make test-web         Run Svelte 5 Strategy Guide unit tests (cd web && bun test)"
+	@echo "  make verify-docs      Verify single-source documentation parity across README and docs/"
+	@echo "  make payload          Compile per-feature ARM9/overlay C & asm -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin"
 	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds, incl. opt-in Nuzlocke)"
 	@echo "  make verify           Run exhaustive verification on Layer 1 Base ROM"
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
@@ -114,36 +118,80 @@ base-roms:
 	$(XDELTA3) -f -d -B 536870912 -s "$(WHITE2_ROM)" "$(CW_PATCH)" "$(CW_ROM)"
 	@echo "Base ROMs generated successfully."
 
-build/payload.o: src/payload.c src/zone_bg_table.h src/mega_dex_table.h
+PAYLOAD_OBJS := \
+	build/trampolines.o \
+	build/battle_scan.o \
+	build/battle_bg_3d.o \
+	build/difficulty_rules.o \
+	build/overworld_qol.o \
+	build/quick_save.o \
+	build/bag_autosort.o \
+	build/ui_themes.o \
+	build/mega_pokedex.o \
+	build/stability_fixes.o \
+	build/ai_overhaul.o \
+	build/ability_modernization.o \
+	build/battle_info.o \
+	build/capture_swap.o
+
+build/battle_scan.o: src/battle_scan.c src/bw2_addrs.h
 	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/payload.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/battle_bg_3d.o: src/battle_bg_3d.c src/bw2_addrs.h src/zone_bg_table.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/difficulty_rules.o: src/difficulty_rules.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/overworld_qol.o: src/overworld_qol.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/quick_save.o: src/quick_save.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/bag_autosort.o: src/bag_autosort.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/ui_themes.o: src/ui_themes.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/mega_pokedex.o: src/mega_pokedex.c src/bw2_addrs.h src/mega_dex_table.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/stability_fixes.o: src/stability_fixes.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
 build/ai_overhaul.o: src/ai_overhaul.c
 	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/ai_overhaul.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
 build/ability_modernization.o: src/ability_modernization.c
 	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/ability_modernization.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/battle_info.o: src/battle_info.c
+build/battle_info.o: src/battle_info.c src/bw2_addrs.h
 	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/battle_info.c -o $@
-
-build/qol_themes.o: src/qol_themes.c
-	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/qol_themes.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
 build/capture_swap.o: src/capture_swap.c
 	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/capture_swap.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
 build/trampolines.o: src/trampolines.s
 	@mkdir -p build
-	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/trampolines.s -o $@
+	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
 
-build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o build/capture_swap.o src/linker.ld
-	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o build/capture_swap.o -o $@
+build/payload.elf: $(PAYLOAD_OBJS) src/linker.ld
+	$(ARM_LD) -T src/linker.ld $(PAYLOAD_OBJS) -o $@
 
 build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
@@ -151,11 +199,11 @@ build/payload.bin: build/payload.elf
 
 build/ov140_trampolines.o: src/ov140_trampolines.s
 	@mkdir -p build
-	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/ov140_trampolines.s -o $@
+	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
 
-build/ov140_options.o: src/ov140_options.c
+build/ov140_options.o: src/ov140_options.c src/bw2_addrs.h
 	@mkdir -p build
-	$(ARM_CC) $(CFLAGS) -c src/ov140_options.c -o $@
+	$(ARM_CC) $(CFLAGS) -c $< -o $@
 
 build/ov140_ext.elf: build/ov140_trampolines.o build/ov140_options.o src/ov140_linker.ld
 	$(ARM_LD) -T src/ov140_linker.ld build/ov140_trampolines.o build/ov140_options.o -o $@
@@ -219,6 +267,13 @@ verify-docs:
 test-redux:
 	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_gates.py -v
 
+test-web:
+	@if [ ! -f web/src/generated/meta.json ]; then \
+		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
+	fi
+	@cd web && (test -d node_modules || bun install) && bun run check && bun test
+
 test-fast:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
@@ -235,7 +290,7 @@ redux:
 
 verify-redux:
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
-	PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
 
 redux-xdelta: redux
 	@mkdir -p output

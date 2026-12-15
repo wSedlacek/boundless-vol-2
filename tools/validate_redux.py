@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated 12-Law Doctrine Validator for Layer 2a: Boundless Black 2 Redux.
+Automated 13-Law Doctrine Validator for Layer 2: Boundless Black 2 Redux.
 
 Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
 (after applying Redux species/move/evolution/encounter/mart edits in memory):
@@ -2864,7 +2864,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             errors.append(f"[dialogue_hints] a/0/0/3[{bid}]: {exc}")
     stats['dialogue_hints_patched'] = len(dlg_cfg.get('hints', []))
 
-    # Law 8q: Mega Evolution Parity & Integrity (a/0/6/5[845] <-> a/0/1/6 + a/0/1/8 + TML1)
+    # Law 8q: Mega Evolution Parity & Integrity (a/0/6/5[1017] <-> a/0/1/6 + a/0/1/8 + TML1)
     # Law 8t: Non-Mega Alternate Form Learnset & TM Parity (Cosmetic / Mid-Battle / Cap / Origin / Therian / Plate / Memory Forms)
     from tools.redux_lib import (
         parse_mega_table, sync_mega_forms, sync_alternate_forms, is_distinct_non_mega_form,
@@ -2927,7 +2927,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
         if mf['hp'] != exp_hp:
             errors.append(f"[Law 8q Mega HP] {lut.species_names[mr['species_id']]} F{mr['form']} HP {mf['hp']} != expected {exp_hp}")
         if (mf['ability1'], mf['ability2'], mf['ability_hidden']) != (mr['ability_id'], mr['ability_id'], mr['ability_id']):
-            errors.append(f"[Law 8q Mega Ability] {lut.species_names[mr['species_id']]} F{mr['form']} a/0/1/6 ability mismatch vs a/0/6/5[845]")
+            errors.append(f"[Law 8q Mega Ability] {lut.species_names[mr['species_id']]} F{mr['form']} a/0/1/6 ability mismatch vs a/0/6/5[1017]")
     # Verify Mega Ability <-> Base Learnset synergy moves (Pixilate Hyper Voice, Aerilate Quick Attack, etc.)
     _MEGA_MOVE_SYNERGIES = [
         ('Blastoise', 'Aura Sphere'), ('Blastoise', 'Dark Pulse'), ('Blastoise', 'Dragon Pulse'),
@@ -4094,16 +4094,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                         f"[Law 8g Lv1 Nuke] balance_learnsets.json adds >=100-BP move {_m8g['move']!r} at Lv 1 on {_ls_e8g['species']}"
                     )
 
-    # Law 1c (C-vs-JSON Sync Gate): Parse kJohtoReduxCaps & kAct2Gyms directly from src/payload.c
+    # Law 1c (C-vs-JSON Sync Gate): Parse kJohtoReduxCaps & kAct2Gyms directly from src/difficulty_rules.c
     # and assert 100% parity with data/redux/trainers_johto.json (prevents silent badge-scaling drift!)
     from pathlib import Path as _Path
-    _payload_c = _Path(__file__).resolve().parent.parent / 'src' / 'payload.c'
+    _payload_c = _Path(__file__).resolve().parent.parent / 'src' / 'difficulty_rules.c'
     if _payload_c.exists():
         _pc_txt = _payload_c.read_text(encoding='utf-8')
         _m_jcaps = re.search(r'kJohtoReduxCaps\[9\]\s*=\s*\{([^}]+)\}', _pc_txt)
         _m_act2 = re.search(r'kAct2Gyms\[\d+\]\[3\]\s*=\s*\{(.*?)\};', _pc_txt, re.S)
         if not _m_jcaps or not _m_act2:
-            errors.append('[Law 1c C-Sync] Failed to parse kJohtoReduxCaps / kAct2Gyms from src/payload.c')
+            errors.append('[Law 1c C-Sync] Failed to parse kJohtoReduxCaps / kAct2Gyms from src/difficulty_rules.c')
         else:
             _jcaps_c = [int(x.strip().rstrip('uU')) for x in _m_jcaps.group(1).split(',') if x.strip()]
             _johto_by_id = {int(t['id']): t for t in johto_cfg.get('trainers', [])}
@@ -4113,7 +4113,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                     _ace_c = max(int(m['level']) for m in _johto_by_id[_tid_c]['pokemon'])
                     if _ace_c != _exp_c:
                         errors.append(
-                            f'[Law 1c C-Sync] tr_{_tid_c} ace Lv {_ace_c} != src/payload.c kJohtoReduxCaps {_exp_c}'
+                            f'[Law 1c C-Sync] tr_{_tid_c} ace Lv {_ace_c} != src/difficulty_rules.c kJohtoReduxCaps {_exp_c}'
                         )
             _act2_rows = re.findall(r'\{\s*(\d+)u?\s*,\s*(\d+)u?\s*,\s*(\d+)u?\s*\}', _m_act2.group(1))
             _act2_leader_ids = {1086, 1108, 1141, 1153, 1213, 1244}
@@ -4126,7 +4126,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
                         _j_ace = max(int(m['level']) for m in _johto_by_id[_lid]['pokemon'])
                         if _j_ace != _c_ace:
                             errors.append(
-                                f'[Law 1c C-Sync] Act II leader tr_{_lid} ace Lv {_j_ace} != src/payload.c kAct2Gyms {_c_ace}'
+                                f'[Law 1c C-Sync] Act II leader tr_{_lid} ace Lv {_j_ace} != src/difficulty_rules.c kAct2Gyms {_c_ace}'
                             )
             if _matched_act2 != len(_act2_leader_ids):
                 errors.append(f'[Law 1c C-Sync] Matched only {_matched_act2}/{len(_act2_leader_ids)} Act II bosses in kAct2Gyms')
@@ -4135,11 +4135,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
             _ubase_c = [int(x) for x in re.findall(r'\d+', _m_ubase.group(1))] if _m_ubase else []
             _uredux_c = [int(x) for x in re.findall(r'\d+', _m_uredux.group(1))] if _m_uredux else []
             if _ubase_c != [15, 21, 28, 34, 38, 45, 53, 58]:
-                errors.append(f'[Law 1c C-Sync] src/payload.c kUnovaBase {_ubase_c} != [15, 21, 28, 34, 38, 45, 53, 58]')
+                errors.append(f'[Law 1c C-Sync] src/difficulty_rules.c kUnovaBase {_ubase_c} != [15, 21, 28, 34, 38, 45, 53, 58]')
             if _uredux_c != [13, 18, 24, 30, 35, 41, 47, 52]:
-                errors.append(f'[Law 1c C-Sync] src/payload.c kUnovaRedux {_uredux_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
+                errors.append(f'[Law 1c C-Sync] src/difficulty_rules.c kUnovaRedux {_uredux_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
             if '0x5182u' not in _pc_txt or 'jcap = 87u' not in _pc_txt:
-                errors.append('[Law 1c C-Sync] src/payload.c missing Work 0x5182 Johto Victory Road intermediate cap 87u!')
+                errors.append('[Law 1c C-Sync] src/difficulty_rules.c missing Work 0x5182 Johto Victory Road intermediate cap 87u!')
             stats['c_payload_sync'] = f'kUnovaRedux={_uredux_c}, kJohtoReduxCaps={_jcaps_c}, {_matched_act2}/6 Act II bosses synced'
 
     # Law 2d (Curriculum & Boss Note Claim Cross-Check): verify every "Mega <Species>" in curriculum gimmicks
@@ -4270,7 +4270,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
 
 def main():
     errors, stats = validate_all()
-    print('=== Boundless Black 2 Redux — 12-Law Doctrine Validation ===')
+    print('=== Boundless Black 2 Redux — 13-Law Doctrine Validation ===')
     for k, v in stats.items():
         print(f'  {k:24s}: {v}')
     if errors:
@@ -4278,7 +4278,7 @@ def main():
         for e in errors:
             print('  -', e)
         sys.exit(1)
-    print('\n[PASS] ALL 12 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
+    print('\n[PASS] ALL 13 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
 
 
 if __name__ == '__main__':
