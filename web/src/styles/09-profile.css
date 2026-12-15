@@ -904,7 +904,9 @@ html[data-theme="dark"] .pf-hub-tile span { color: #8c8c9e; }
   border-color: #d97706; background: #fffbeb;
   box-shadow: inset 0 0 0 1px rgba(217,119,6,.12);
 }
-.pf-sav-drop.drag {
+.pf-sav-drop.drag,
+.uc-cs-upload.drag,
+.pf-card.drag {
   border-color: #f59e0b; background: rgba(245,158,11,.10);
   box-shadow: 0 0 0 3px rgba(245,158,11,.18);
 }
@@ -915,7 +917,9 @@ html[data-theme="dark"] .pf-sav-drop:hover {
   border-color: rgba(251,191,36,.58); background: #14120c;
   box-shadow: inset 0 0 0 1px rgba(251,191,36,.12);
 }
-html[data-theme="dark"] .pf-sav-drop.drag {
+html[data-theme="dark"] .pf-sav-drop.drag,
+html[data-theme="dark"] .uc-cs-upload.drag,
+html[data-theme="dark"] .pf-card.drag {
   border-color: #fbbf24; background: rgba(251,191,36,.09);
   box-shadow: 0 0 0 3px rgba(251,191,36,.18);
 }

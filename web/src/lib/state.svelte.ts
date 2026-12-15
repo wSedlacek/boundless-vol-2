@@ -54,7 +54,28 @@ export const appState = $state({
   pwaCanInstall: false,
   pwaStandalone: false,
   pwaUpdateReady: false,
+  patcherDropSeq: 0,
 });
+
+// Keep dropped File instances outside Svelte's deep $state Proxy so worker.postMessage() can clone them cleanly.
+let _pendingPatcherRom: File | null = null;
+let _pendingPatcherPatch: File | null = null;
+
+export function queuePatcherDrop(files: { rom?: File | null; patch?: File | null }): void {
+  if (files.rom) _pendingPatcherRom = files.rom;
+  if (files.patch) _pendingPatcherPatch = files.patch;
+  if (files.rom || files.patch) {
+    appState.patcherDropSeq++;
+  }
+}
+
+export function consumePendingPatcherDrop(): { rom: File | null; patch: File | null } {
+  const rom = _pendingPatcherRom;
+  const patch = _pendingPatcherPatch;
+  _pendingPatcherRom = null;
+  _pendingPatcherPatch = null;
+  return { rom, patch };
+}
 
 let _toastTimer: ReturnType<typeof setTimeout> | null = null;
 export function showGuideToast(msg: string, kind = ''): void {

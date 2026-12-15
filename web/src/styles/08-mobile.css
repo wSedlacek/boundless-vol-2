@@ -69,7 +69,6 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   #tb-prof-btn { order: 3; width: 30px; padding: 0; flex-shrink: 0; }
   .tracker-btn { order: 4; margin-left: 0; padding: 0 9px; font-size: 11px; height: 30px; flex-shrink: 0; }
   .theme-btn { order: 5; margin-left: 0; padding: 0 8px; font-size: 11px; height: 30px; flex-shrink: 0; }
-  .pwa-install-btn { order: 11; height: 30px; padding: 0 8px; font-size: 11px; flex-shrink: 0; }
   .topbar-mob-brk { display: block; flex-basis: 100%; height: 0; order: 6; }
   .tb-dd { position: static; flex: 0 1 auto; min-width: 0; }
   #tb-ref-wrap { order: 7; }
@@ -107,7 +106,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .tb-link { padding: 0 6px; font-size: 10.5px; gap: 3px; }
   .tb-link .tb-ico-svg { width: 12px; height: 12px; }
   .tb-chev { width: 10px; height: 10px; }
-  .tb-st-btn-spr { width: 15px; height: 15px; }
+  .tb-st-btn-spr { width: 15px; height: 15px; margin: -1.5px; }
   .tracker-btn { padding: 0 7px; font-size: 10.5px; }
   .theme-btn { padding: 0 7px; font-size: 10.5px; }
   .tb-live-battle { max-width: 108px; padding: 0 6px; font-size: 10px; }
