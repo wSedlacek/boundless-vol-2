@@ -4,17 +4,26 @@
     BLANK_GIF,
     META,
     MON_IMG,
-    TYPE_IMG,
     TYPES,
     getShinyImg,
+    isSpritePackReady,
+    isShinyPackReady,
     ensureSpritePackLoaded,
     ensureShinyPackLoaded,
   } from '../lib/assets';
-  import { DEX, MOVES, TM_EXT, TM_STD, ensureCoreLoaded, ensureDexLoaded } from '../lib/data';
+  import {
+    DEX_IDX,
+    ensureCoreLoaded,
+    ensureDexIndexLoaded,
+    ensureDexLoaded,
+    getDexQuickBlobs,
+    getDexDeepBlobs,
+  } from '../lib/data';
   import { TRK, appState, isTrk, saveTrk } from '../lib/state.svelte';
   import type { DexEntry } from '../lib/types';
 
   const PAGE_SIZE = 48;
+  const FIRST_PAINT_COUNT = 16;
   const ST_LBLS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
 
   let query = $state('');
@@ -23,6 +32,8 @@
   let shinyView = $state(false);
   let spriteVer = $state(0);
   let page = $state(0);
+  let renderCap = $state(FIRST_PAINT_COUNT);
+  let _capRaf = 0;
 
   let flags = $state({
     retyped: false,
@@ -33,21 +44,44 @@
     caught: false,
   });
 
-  // Ensure DEX + core move/TM names + sprite pack are loaded whenever user enters the Pokédex view
+  function scheduleFullPageMount() {
+    if (_capRaf) cancelAnimationFrame(_capRaf);
+    const step = () => {
+      _capRaf = 0;
+      if (appState.view !== 'dex') return;
+      if (renderCap < PAGE_SIZE) {
+        renderCap = Math.min(PAGE_SIZE, renderCap + FIRST_PAINT_COUNT);
+        if (renderCap < PAGE_SIZE) {
+          _capRaf = requestAnimationFrame(step);
+        }
+      }
+    };
+    _capRaf = requestAnimationFrame(step);
+  }
+
+  // Ensure lightweight DEX_IDX + sprite pack are loaded when entering Pokédex;
+  // expand from 16 above-the-fold cards -> full 48 cards on frame 2 for sub-frame open!
   $effect(() => {
     if (appState.view === 'dex') {
-      ensureSpritePackLoaded().then(() => { spriteVer++; }).catch(() => {});
-      if (!appState.dexReady) {
-        Promise.all([ensureCoreLoaded(), ensureDexLoaded()])
-          .then(() => {
-            appState.dexReady = true;
-          })
+      if (!isSpritePackReady()) {
+        ensureSpritePackLoaded().then(() => { spriteVer++; }).catch(() => {});
+      }
+      if (!appState.dexIdxReady) {
+        ensureDexIndexLoaded()
+          .then(() => { appState.dexIdxReady = true; })
           .catch(() => {});
       }
+      scheduleFullPageMount();
+    } else {
+      if (_capRaf) {
+        cancelAnimationFrame(_capRaf);
+        _capRaf = 0;
+      }
+      if (renderCap !== FIRST_PAINT_COUNT) renderCap = FIRST_PAINT_COUNT;
     }
   });
   $effect(() => {
-    if (shinyView) {
+    if (shinyView && !isShinyPackReady()) {
       ensureShinyPackLoaded().then(() => { spriteVer++; }).catch(() => {});
     }
   });
@@ -76,20 +110,33 @@
     if (key === 'uncaught' && flags.uncaught) flags.caught = false;
     if (key === 'caught' && flags.caught) flags.uncaught = false;
     page = 0;
+    renderCap = FIRST_PAINT_COUNT;
+    scheduleFullPageMount();
   }
 
   function selectType(ti: number) {
     selectedType = ti;
     typeDdOpen = false;
     page = 0;
+    renderCap = FIRST_PAINT_COUNT;
+    scheduleFullPageMount();
   }
 
   function onSearchInput() {
     page = 0;
+    renderCap = FIRST_PAINT_COUNT;
+    scheduleFullPageMount();
+    if (query.trim() && !appState.dexReady) {
+      Promise.all([ensureCoreLoaded(), ensureDexLoaded()])
+        .then(() => { appState.dexReady = true; })
+        .catch(() => {});
+    }
   }
 
   function goPage(next: number) {
     page = Math.max(0, Math.min(totalPages - 1, next));
+    renderCap = FIRST_PAINT_COUNT;
+    scheduleFullPageMount();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -109,45 +156,54 @@
     if (typeof w.openDexModal === 'function') w.openDexModal(p.i);
   }
 
-  // Reactive filtered Pokédex list
+  // Reactive filtered Pokédex list (uses lightweight DEX_IDX + cached lowercase search blobs for < 1ms filtering)
   let filtered = $derived.by(() => {
-    // Depend on dexReady & trkVersion so caught/uncaught filters stay live
-    const ready = appState.dexReady;
-    const _v = appState.trkVersion;
-    if (!ready || DEX.length === 0) return [] as DexEntry[];
+    const ready = appState.dexIdxReady;
+    const isDexView = appState.view === 'dex';
+    // Only subscribe to tracker/full-dex updates while in Pokédex view (or when caught filters active)
+    const _v = isDexView ? appState.trkVersion : 0;
+    const _deepReady = isDexView ? appState.dexReady : false;
+    if (!ready || DEX_IDX.length === 0) return [] as DexEntry[];
 
     const q = query.trim().toLowerCase();
     const ti = selectedType;
     const f = flags;
 
-    return DEX.filter((p) => {
-      if (ti >= 0 && !p.t.includes(ti)) return false;
-      if (f.retyped && !p.r) return false;
-      if (f.changed && !p.c) return false;
-      if (f.wild && (!p.lc || p.lc.length === 0)) return false;
-      if (f.legend && !p.lg) return false;
-      if (f.uncaught && (p.m || p.nt || isTrk('mon:' + p.i))) return false;
-      if (f.caught && (p.m || p.nt || !isTrk('mon:' + p.i))) return false;
+    // Fast path: default unfiltered Pokédex — zero array copy or iteration!
+    if (!q && ti < 0 && !f.retyped && !f.changed && !f.wild && !f.legend && !f.uncaught && !f.caught) {
+      return DEX_IDX;
+    }
+
+    const qBlobs = q ? getDexQuickBlobs() : null;
+    const dBlobs = q && _deepReady ? getDexDeepBlobs() : null;
+    const out: DexEntry[] = [];
+    for (let k = 0; k < DEX_IDX.length; k++) {
+      const p = DEX_IDX[k];
+      if (ti >= 0 && !p.t.includes(ti)) continue;
+      if (f.retyped && !p.r) continue;
+      if (f.changed && !p.c) continue;
+      if (f.wild && !p.hw) continue;
+      if (f.legend && !p.lg) continue;
+      if (f.uncaught && (p.m || p.nt || isTrk('mon:' + p.i))) continue;
+      if (f.caught && (p.m || p.nt || !isTrk('mon:' + p.i))) continue;
       if (q) {
-        if (p.n.toLowerCase().includes(q)) return true;
-        if (p.ct && p.ct.toLowerCase().includes(q)) return true;
-        if (p.ds && p.ds.toLowerCase().includes(q)) return true;
-        if (p.ab.some((a: string) => a.toLowerCase().includes(q))) return true;
-        if (p.lc && p.lc.some((l: string) => l.split('||#')[0].toLowerCase().includes(q))) return true;
-        if (p.ls && p.ls.some((x: any) => MOVES[x[1]] && MOVES[x[1]][0].toLowerCase().includes(q))) return true;
-        if ((p.eg || []).some((m: any) => MOVES[m] && MOVES[m][0].toLowerCase().includes(q))) return true;
-        if (p.ms && p.ms.toLowerCase().includes(q)) return true;
-        if (p.tm && p.tm.some((b: any) => TM_STD[b] && (TM_STD[b][0] + ' ' + TM_STD[b][1]).toLowerCase().includes(q))) return true;
-        if (p.xt && p.xt.some((b: any) => TM_EXT[b] && (TM_EXT[b][0] + ' ' + TM_EXT[b][1]).toLowerCase().includes(q))) return true;
-        return false;
+        const qb = qBlobs![k];
+        if (!qb || !qb.includes(q)) {
+          const db = dBlobs ? dBlobs[p.i] : '';
+          if (!db || !db.includes(q)) continue;
+        }
       }
-      return true;
-    });
+      out.push(p);
+    }
+    return out;
   });
 
   let totalPages = $derived(Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)));
   let safePage = $derived(Math.min(page, totalPages - 1));
-  let pageSlice = $derived(filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE));
+  let pageCount = $derived(Math.min(PAGE_SIZE, Math.max(0, filtered.length - safePage * PAGE_SIZE)));
+  let pageSlice = $derived(
+    filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + Math.min(pageCount, renderCap))
+  );
 
   function spriteFor(p: DexEntry): string {
     return (shinyView ? getShinyImg(p.s) || MON_IMG[p.s] : MON_IMG[p.s]) || BLANK_GIF;
@@ -270,8 +326,8 @@
           </div>
         </div>
         <span class="count-lbl" id="dex-cnt">
-          {#if appState.dexReady}
-            Showing {pageSlice.length} of {filtered.length} species/forms (Page {safePage + 1}/{totalPages})
+          {#if appState.dexIdxReady}
+            Showing {pageCount} of {filtered.length} species/forms (Page {safePage + 1}/{totalPages})
           {:else}
             Loading Pokédex…
           {/if}
@@ -280,7 +336,7 @@
     </div>
 
     <div class="dex-grid" id="dex-grid">
-      {#if !appState.dexReady}
+      {#if !appState.dexIdxReady}
         <div style="grid-column:1/-1;padding:36px 16px;text-align:center;color:var(--muted,#64748b);font-weight:700">
           Loading National Pokédex ({META.dexCounts.total.toLocaleString()} entries)…
         </div>
@@ -314,7 +370,7 @@
               <div class="dex-card-hdr-r">
                 <div class="dex-card-types">
                   {#each p.t as ti}
-                    <img class="t-img" src={TYPE_IMG[ti]} alt={TYPES[ti]} title={TYPES[ti]} decoding="sync" />
+                    <i class="t-img t-bg-{TYPES[ti].toLowerCase()}" role="img" aria-label={TYPES[ti]} title={TYPES[ti]}></i>
                   {/each}
                 </div>
                 {#if canCatch}
@@ -343,7 +399,9 @@
                 class={shinyView ? 'dex-spr shiny-on' : 'dex-spr'}
                 src={spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
                 alt="{p.n}{shinyView ? ' (Shiny)' : ''}"
-                decoding="sync"
+                width="68"
+                height="68"
+                decoding="async"
                 onerror={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0.2'; }}
               />
               <div style="flex:1;min-width:0">
@@ -374,7 +432,7 @@
                     ({bstDelta > 0 ? '+' : ''}{bstDelta})
                   </span>
                 {/if}
-                · {p.ls.length} Mvs
+                · {p.ml ?? (p.ls ? p.ls.length : 0)} Mvs
               </span>
               <span class="dex-card-cta">Details →</span>
             </div>

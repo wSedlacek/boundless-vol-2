@@ -43,6 +43,7 @@ export const appState = $state({
   starter: ((document.documentElement.dataset.starter as Starter) || 'none') as Starter,
   season: 0 as 0 | 1 | 2 | 3,
   trkVersion: 0,
+  dexIdxReady: false,
   dexReady: false,
   profileLoaded: false,
   toastMsg: '',

@@ -10,11 +10,15 @@ export const ITEMS_DB: Record<string, any> = {};
 export const ABILITIES_DB: Record<string, any> = {};
 export const EVO_EDGES: Record<string, any[]> = {};
 export const EVO_PARENTS: Record<number, number[]> = {};
+export const DEX_IDX: DexEntry[] = [];
 export const DEX: DexEntry[] = [];
 export const DEX_BY_I: Record<number, DexEntry> = {};
 export const DEX_BY_NAME: Record<string, number> = {};
 export const DEX_BY_DEXNUM: Record<number, DexEntry[]> = {};
 export const PF_DATA: Record<string, any> = {};
+
+let _dexQuickBlobs: string[] | null = null;
+let _dexDeepBlobs: Record<number, string> | null = null;
 
 let _trainersCache: Record<string, TrainerRec> = {};
 let _trMonsCache: Record<string, TrainerMon> = {};
@@ -22,17 +26,25 @@ let _bossByPidxCache: Record<number, any[]> | null = null;
 let _idMap: Record<string, string> | null = null;
 
 export let coreReady = false;
+export let dexIdxReady = false;
 export let dexReady = false;
 export let trMonsReady = false;
 export let pfReady = false;
 
 let _corePromise: Promise<void> | null = null;
+let _dexIdxPromise: Promise<void> | null = null;
 let _dexPromise: Promise<void> | null = null;
 let _trMonsPromise: Promise<void> | null = null;
 let _pfPromise: Promise<void> | null = null;
 let _idMapPromise: Promise<Record<string, string>> | null = null;
 const _chunkPromises: Record<string, Promise<string>> = Object.create(null);
 const _chunkTextCache: Record<string, string> = Object.create(null);
+
+const _onDexIdxReadyListeners: Array<() => void> = [];
+export function onDexIdxReady(fn: () => void): void {
+  if (dexIdxReady) fn();
+  else _onDexIdxReadyListeners.push(fn);
+}
 
 const _onDexReadyListeners: Array<() => void> = [];
 export function onDexReady(fn: () => void): void {
@@ -72,6 +84,85 @@ export function ensureCoreLoaded(): Promise<void> {
   return _corePromise;
 }
 
+export function ensureDexIndexLoaded(): Promise<void> {
+  if (dexIdxReady) return Promise.resolve();
+  if (!META.data.dexIdx) return ensureDexLoaded();
+  if (!_dexIdxPromise) {
+    _dexIdxPromise = fetchJson<DexEntry[]>(META.data.dexIdx).then((arr) => {
+      if (DEX_IDX.length === 0 && Array.isArray(arr)) {
+        DEX_IDX.push(...arr);
+        _dexQuickBlobs = null;
+      }
+      dexIdxReady = true;
+      for (const fn of _onDexIdxReadyListeners.splice(0)) fn();
+    });
+  }
+  return _dexIdxPromise;
+}
+
+export function getDexQuickBlobs(): string[] {
+  if (!_dexQuickBlobs && DEX_IDX.length > 0) {
+    const out = new Array<string>(DEX_IDX.length);
+    for (let k = 0; k < DEX_IDX.length; k++) {
+      const p = DEX_IDX[k];
+      out[k] = (
+        (p.n || '') + '\0' +
+        (p.ct || '') + '\0' +
+        (p.ab ? p.ab.join('\0') : '') + '\0' +
+        (p.ms || '') + '\0' +
+        (p.ds || '')
+      ).toLowerCase();
+    }
+    _dexQuickBlobs = out;
+  }
+  return _dexQuickBlobs || [];
+}
+
+export function getDexDeepBlobs(): Record<number, string> | null {
+  if (!dexReady || !coreReady) return null;
+  if (!_dexDeepBlobs) {
+    const map: Record<number, string> = Object.create(null);
+    for (let k = 0; k < DEX.length; k++) {
+      const p = DEX[k];
+      const parts: string[] = [];
+      if (p.lc) {
+        for (let j = 0; j < p.lc.length; j++) {
+          const s = p.lc[j];
+          const cut = s.indexOf('||#');
+          parts.push(cut >= 0 ? s.slice(0, cut) : s);
+        }
+      }
+      if (p.ls) {
+        for (let j = 0; j < p.ls.length; j++) {
+          const mv = MOVES[p.ls[j][1]];
+          if (mv) parts.push(mv[0]);
+        }
+      }
+      if (p.eg) {
+        for (let j = 0; j < p.eg.length; j++) {
+          const mv = MOVES[p.eg[j]];
+          if (mv) parts.push(mv[0]);
+        }
+      }
+      if (p.tm) {
+        for (let j = 0; j < p.tm.length; j++) {
+          const t = TM_STD[p.tm[j]];
+          if (t) parts.push(t[0] + ' ' + t[1]);
+        }
+      }
+      if (p.xt) {
+        for (let j = 0; j < p.xt.length; j++) {
+          const t = TM_EXT[p.xt[j]];
+          if (t) parts.push(t[0] + ' ' + t[1]);
+        }
+      }
+      map[p.i] = parts.join('\0').toLowerCase();
+    }
+    _dexDeepBlobs = map;
+  }
+  return _dexDeepBlobs;
+}
+
 export function ensureDexLoaded(): Promise<void> {
   if (dexReady) return Promise.resolve();
   if (!_dexPromise) {
@@ -86,6 +177,21 @@ export function ensureDexLoaded(): Promise<void> {
           DEX_BY_DEXNUM[p.d].push(p);
         }
       }
+      if (DEX_IDX.length === 0 && DEX.length > 0) {
+        for (const p of DEX) {
+          DEX_IDX.push({
+            ...p,
+            hw: p.lc && p.lc.length > 0 ? 1 : 0,
+            ml: p.ls ? p.ls.length : 0,
+          });
+        }
+        _dexQuickBlobs = null;
+      }
+      if (!dexIdxReady) {
+        dexIdxReady = true;
+        for (const fn of _onDexIdxReadyListeners.splice(0)) fn();
+      }
+      _dexDeepBlobs = null;
       dexReady = true;
       for (const fn of _onDexReadyListeners.splice(0)) fn();
     });
