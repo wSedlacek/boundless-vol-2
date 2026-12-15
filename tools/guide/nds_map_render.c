@@ -413,6 +413,7 @@ typedef struct {
     float minX, minZ, scale, tilt;
     uint8_t *rgba;
     float *zbuf;
+    uint8_t *xlu_polyid;
 } Framebuf;
 
 typedef struct {
@@ -423,6 +424,11 @@ typedef struct {
     float diffR, diffG, diffB, alpha;
     int cullBack, cullFront;
     int hasTex;
+    int polyID;
+    int xluDepthUpdate;
+    int depthEqual;
+    int hasOpaquePx;
+    int hasXluPx;
 } BoundMat;
 
 typedef struct {
@@ -448,7 +454,7 @@ static inline int wrap_coord(int c, int sz, int rep, int flip) {
     return (m < 0) ? (m + sz) : m;
 }
 
-static void raster_tri(Framebuf *fb, const BoundMat *bm,
+static void raster_tri(Framebuf *fb, const BoundMat *bm, int pass,
                        ScreenVtx v0, ScreenVtx v1, ScreenVtx v2) {
     float area = (v1.sx - v0.sx) * (v2.sy - v0.sy) - (v2.sx - v0.sx) * (v1.sy - v0.sy);
     if (fabsf(area) < 1e-4f) return;
@@ -483,7 +489,11 @@ static void raster_tri(Framebuf *fb, const BoundMat *bm,
 
             float depth = w0 * v0.depth + w1 * v1.depth + w2 * v2.depth;
             size_t pidx = (size_t)py * (size_t)fb->w + (size_t)px;
-            if (depth <= fb->zbuf[pidx]) continue;
+            if (bm->depthEqual) {
+                if (depth < fb->zbuf[pidx] - 1e-3f) continue;
+            } else {
+                if (depth <= fb->zbuf[pidx]) continue;
+            }
 
             float cr = (w0 * v0.r + w1 * v1.r + w2 * v2.r);
             float cg = (w0 * v0.g + w1 * v1.g + w2 * v2.g);
@@ -504,19 +514,28 @@ static void raster_tri(Framebuf *fb, const BoundMat *bm,
             }
 
             if (ca < 0.08f) continue;
-            uint8_t *dst = fb->rgba + pidx * 4;
-            int ir = (int)(cr * 255.0f + 0.5f); if (ir > 255) ir = 255; if (ir < 0) ir = 0;
-            int ig = (int)(cg * 255.0f + 0.5f); if (ig > 255) ig = 255; if (ig < 0) ig = 0;
-            int ib = (int)(cb * 255.0f + 0.5f); if (ib > 255) ib = 255; if (ib < 0) ib = 0;
-            if (ca >= 0.96f || dst[3] == 0) {
+            if (pass == 0) {
+                if (ca < 0.96f) continue;
+                uint8_t *dst = fb->rgba + pidx * 4;
+                int ir = (int)(cr * 255.0f + 0.5f); if (ir > 255) ir = 255; if (ir < 0) ir = 0;
+                int ig = (int)(cg * 255.0f + 0.5f); if (ig > 255) ig = 255; if (ig < 0) ig = 0;
+                int ib = (int)(cb * 255.0f + 0.5f); if (ib > 255) ib = 255; if (ib < 0) ib = 0;
                 dst[0] = (uint8_t)ir; dst[1] = (uint8_t)ig; dst[2] = (uint8_t)ib; dst[3] = 255;
                 fb->zbuf[pidx] = depth;
             } else {
+                if (ca >= 0.96f) continue;
+                if (fb->xlu_polyid[pidx] == (uint8_t)bm->polyID) continue;
+                uint8_t *dst = fb->rgba + pidx * 4;
+                int ir = (int)(cr * 255.0f + 0.5f); if (ir > 255) ir = 255; if (ir < 0) ir = 0;
+                int ig = (int)(cg * 255.0f + 0.5f); if (ig > 255) ig = 255; if (ig < 0) ig = 0;
+                int ib = (int)(cb * 255.0f + 0.5f); if (ib > 255) ib = 255; if (ib < 0) ib = 0;
                 float ia = 1.0f - ca;
-                dst[0] = (uint8_t)(ir * ca + dst[0] * ia);
-                dst[1] = (uint8_t)(ig * ca + dst[1] * ia);
-                dst[2] = (uint8_t)(ib * ca + dst[2] * ia);
+                dst[0] = (uint8_t)(ir * ca + dst[0] * ia + 0.5f);
+                dst[1] = (uint8_t)(ig * ca + dst[1] * ia + 0.5f);
+                dst[2] = (uint8_t)(ib * ca + dst[2] * ia + 0.5f);
                 dst[3] = 255;
+                fb->xlu_polyid[pidx] = (uint8_t)bm->polyID;
+                if (bm->xluDepthUpdate) fb->zbuf[pidx] = depth;
             }
         }
     }
@@ -591,7 +610,7 @@ static Mat4 parse_node_mtx(const uint8_t *p) {
     return m;
 }
 
-static void render_shape_dl(Framebuf *fb, const BoundMat *bm, const Mat4 *curMtx,
+static void render_shape_dl(Framebuf *fb, const BoundMat *bm, int pass, const Mat4 *curMtx,
                             const Mat4 *mtxStack, float posScale,
                             const uint8_t *dl, size_t dl_sz) {
     Mat4 active = *curMtx;
@@ -741,23 +760,23 @@ static void render_shape_dl(Framebuf *fb, const BoundMat *bm, const Mat4 *curMtx
                 if (prim == 0) { /* TRIANGLES */
                     vbuf[vcnt++] = sv;
                     if (vcnt == 3) {
-                        raster_tri(fb, bm, vbuf[0], vbuf[1], vbuf[2]);
+                        raster_tri(fb, bm, pass, vbuf[0], vbuf[1], vbuf[2]);
                         vcnt = 0;
                     }
                 } else if (prim == 1) { /* QUADS */
                     vbuf[vcnt++] = sv;
                     if (vcnt == 4) {
-                        raster_tri(fb, bm, vbuf[0], vbuf[1], vbuf[2]);
-                        raster_tri(fb, bm, vbuf[0], vbuf[2], vbuf[3]);
+                        raster_tri(fb, bm, pass, vbuf[0], vbuf[1], vbuf[2]);
+                        raster_tri(fb, bm, pass, vbuf[0], vbuf[2], vbuf[3]);
                         vcnt = 0;
                     }
                 } else if (prim == 2) { /* TRI_STRIP */
                     if (vcnt < 3) {
                         vbuf[vcnt++] = sv;
-                        if (vcnt == 3) raster_tri(fb, bm, vbuf[0], vbuf[1], vbuf[2]);
+                        if (vcnt == 3) raster_tri(fb, bm, pass, vbuf[0], vbuf[1], vbuf[2]);
                     } else {
-                        if (vcnt & 1) raster_tri(fb, bm, vbuf[2], vbuf[1], sv);
-                        else          raster_tri(fb, bm, vbuf[1], vbuf[2], sv);
+                        if (vcnt & 1) raster_tri(fb, bm, pass, vbuf[2], vbuf[1], sv);
+                        else          raster_tri(fb, bm, pass, vbuf[1], vbuf[2], sv);
                         vbuf[0] = vbuf[1]; vbuf[1] = vbuf[2]; vbuf[2] = sv;
                         vcnt++;
                     }
@@ -765,8 +784,8 @@ static void render_shape_dl(Framebuf *fb, const BoundMat *bm, const Mat4 *curMtx
                     if (vcnt < 4) {
                         vbuf[vcnt++] = sv;
                         if (vcnt == 4) {
-                            raster_tri(fb, bm, vbuf[0], vbuf[1], vbuf[3]);
-                            raster_tri(fb, bm, vbuf[0], vbuf[3], vbuf[2]);
+                            raster_tri(fb, bm, pass, vbuf[0], vbuf[1], vbuf[3]);
+                            raster_tri(fb, bm, pass, vbuf[0], vbuf[3], vbuf[2]);
                         }
                     } else {
                         vbuf[0] = vbuf[2]; vbuf[1] = vbuf[3]; vbuf[2] = sv;
@@ -778,7 +797,7 @@ static void render_shape_dl(Framebuf *fb, const BoundMat *bm, const Mat4 *curMtx
     }
 }
 
-static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, const char *path,
+static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, int pass, const char *path,
                         float worldX, float worldY, float worldZ, float rotY_deg) {
     size_t sz = 0;
     uint8_t *buf = read_entire_file(path, &sz);
@@ -866,6 +885,9 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, const char *path,
         uint16_t flag     = rd16(buf + mo + 30);
         int alpha5 = (int)((polyAttr >> 16) & 31);
         bm->alpha = (alpha5 == 0) ? 1.0f : ((float)alpha5 / 31.0f);
+        bm->polyID = (int)((polyAttr >> 24) & 63);
+        bm->xluDepthUpdate = (int)((polyAttr >> 11) & 1);
+        bm->depthEqual = (int)((polyAttr >> 14) & 1);
         bm->cullFront = ((polyAttr & (1u << 6)) == 0);
         bm->cullBack  = ((polyAttr & (1u << 7)) == 0);
         bm->repS  = (int)((texParam >> 16) & 1);
@@ -899,6 +921,18 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, const char *path,
                 bm->rgba = decode_texture_rgba(te, pe);
                 bm->w = te->w; bm->h = te->h;
                 bm->hasTex = 1;
+                if (bm->rgba) {
+                    int maxA = 0, hasMidA = 0;
+                    size_t npx = (size_t)bm->w * (size_t)bm->h;
+                    for (size_t k = 0; k < npx; k++) {
+                        int ta = bm->rgba[k * 4 + 3];
+                        if (ta > maxA) maxA = ta;
+                        if (ta >= 24 && ta < 245) hasMidA = 1;
+                    }
+                    bm->hasOpaquePx = (bm->alpha >= 0.96f && maxA >= 245);
+                    bm->hasXluPx = (bm->alpha >= 0.08f && bm->alpha < 0.96f && maxA >= 24)
+                                || (bm->alpha >= 0.96f && hasMidA);
+                }
             } else {
                 /* Missing texture (e.g., B2W2 dummy void filler chunks michi01b/michi02b):
                    skip drawing so untextured filler chunks never render as giant white squares! */
@@ -910,6 +944,8 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, const char *path,
             bm->diffR = (float)(diffAmb & 31) / 31.0f;
             bm->diffG = (float)((diffAmb >> 5) & 31) / 31.0f;
             bm->diffB = (float)((diffAmb >> 10) & 31) / 31.0f;
+            bm->hasOpaquePx = (bm->alpha >= 0.96f);
+            bm->hasXluPx = (bm->alpha >= 0.08f && bm->alpha < 0.96f);
         }
     }
 
@@ -961,12 +997,14 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, const char *path,
             if (sp + 1 > sbc_end) { sp = sbc_end; break; }
             int sid = buf[sp++];
             if (curNode < 128 && nodeVis[curNode] && sid < num_shps && curMat >= 0 && curMat < num_mats) {
+                const BoundMat *bm = &bmats[curMat];
+                if ((pass == 0 && !bm->hasOpaquePx) || (pass == 1 && !bm->hasXluPx)) break;
                 size_t so = shp_off + rd32(shp_ents[sid].data);
                 if (so + 16 <= sz) {
                     uint32_t dl_rel = rd32(buf + so + 8);
                     uint32_t dl_sz  = rd32(buf + so + 12);
                     if (so + dl_rel + dl_sz <= sz) {
-                        render_shape_dl(fb, &bmats[curMat], &curMtx, mtxStack, activeScale,
+                        render_shape_dl(fb, bm, pass, &curMtx, mtxStack, activeScale,
                                         buf + so + dl_rel, dl_sz);
                     }
                 }
@@ -1040,18 +1078,31 @@ int main(int argc, char **argv) {
 
     fb.rgba = (uint8_t *)calloc((size_t)fb.w * (size_t)fb.h, 4);
     fb.zbuf = (float *)malloc((size_t)fb.w * (size_t)fb.h * sizeof(float));
-    if (!fb.rgba || !fb.zbuf) return 2;
+    fb.xlu_polyid = (uint8_t *)malloc((size_t)fb.w * (size_t)fb.h);
+    if (!fb.rgba || !fb.zbuf || !fb.xlu_polyid) return 2;
     for (int p = 0; p < fb.w * fb.h; p++) {
         fb.zbuf[p] = -1e30f;
+        fb.xlu_polyid[p] = 0xFF;
         fb.rgba[p*4 + 0] = bg_r;
         fb.rgba[p*4 + 1] = bg_g;
         fb.rgba[p*4 + 2] = bg_b;
         fb.rgba[p*4 + 3] = 255;
     }
 
-    TexBank map_tb, bld_tb;
+    typedef struct {
+        const char *bmd;
+        const TexBank *tb;
+        float tx, ty, tz, ry;
+    } DrawCmd;
+    size_t draw_cap = 256, draw_cnt = 0;
+    DrawCmd *draws = (DrawCmd *)malloc(draw_cap * sizeof(DrawCmd));
+    if (!draws) return 2;
+
+    TexBank map_tb;
     memset(&map_tb, 0, sizeof(map_tb));
-    memset(&bld_tb, 0, sizeof(bld_tb));
+    TexBank *bld_tbs = (TexBank *)calloc(MAX_TEX_FILES, sizeof(TexBank));
+    if (!bld_tbs) return 2;
+    int num_bld_tbs = 0;
     const TexBank *cur_tb = &map_tb;
 
     while (i < argc) {
@@ -1060,32 +1111,57 @@ int main(int argc, char **argv) {
             cur_tb = &map_tb;
             i += 2;
         } else if (strcmp(argv[i], "-b") == 0 && i + 1 < argc) {
-            texbank_load_btx(&bld_tb, argv[i + 1]);
-            cur_tb = &bld_tb;
+            if (num_bld_tbs < MAX_TEX_FILES) {
+                texbank_load_btx(&bld_tbs[num_bld_tbs], argv[i + 1]);
+                cur_tb = &bld_tbs[num_bld_tbs];
+                num_bld_tbs++;
+            } else {
+                texbank_load_btx(&bld_tbs[MAX_TEX_FILES - 1], argv[i + 1]);
+                cur_tb = &bld_tbs[MAX_TEX_FILES - 1];
+            }
             i += 2;
         } else if (strcmp(argv[i], "-usemap") == 0) {
             cur_tb = &map_tb;
             i += 1;
         } else if (strcmp(argv[i], "-usebld") == 0) {
-            cur_tb = &bld_tb;
+            cur_tb = (num_bld_tbs > 0) ? &bld_tbs[num_bld_tbs - 1] : &map_tb;
             i += 1;
         } else if (strcmp(argv[i], "-m") == 0 && i + 5 < argc) {
-            const char *bmd = argv[i + 1];
-            float tx = (float)atof(argv[i + 2]);
-            float ty = (float)atof(argv[i + 3]);
-            float tz = (float)atof(argv[i + 4]);
-            float ry = (float)atof(argv[i + 5]);
-            render_bmd0(&fb, cur_tb, bmd, tx, ty, tz, ry);
+            if (draw_cnt == draw_cap) {
+                draw_cap *= 2;
+                DrawCmd *nd = (DrawCmd *)realloc(draws, draw_cap * sizeof(DrawCmd));
+                if (!nd) return 2;
+                draws = nd;
+            }
+            draws[draw_cnt].bmd = argv[i + 1];
+            draws[draw_cnt].tb  = cur_tb;
+            draws[draw_cnt].tx  = (float)atof(argv[i + 2]);
+            draws[draw_cnt].ty  = (float)atof(argv[i + 3]);
+            draws[draw_cnt].tz  = (float)atof(argv[i + 4]);
+            draws[draw_cnt].ry  = (float)atof(argv[i + 5]);
+            draw_cnt++;
             i += 6;
         } else {
             i++;
         }
     }
 
+    /* Nintendo DS GX two-pass order: render ALL opaque geometry first, then ALL translucent geometry
+       so translucent floors/water/shadows never get overwritten by deeper opaque terrain drawn later. */
+    for (int pass = 0; pass < 2; pass++) {
+        for (size_t d = 0; d < draw_cnt; d++) {
+            render_bmd0(&fb, draws[d].tb, pass, draws[d].bmd,
+                        draws[d].tx, draws[d].ty, draws[d].tz, draws[d].ry);
+        }
+    }
+
     int ok = save_png_rgba(out_path, fb.w, fb.h, fb.rgba);
+    free(draws);
     texbank_clear(&map_tb);
-    texbank_clear(&bld_tb);
+    for (int b = 0; b < num_bld_tbs; b++) texbank_clear(&bld_tbs[b]);
+    free(bld_tbs);
     free(fb.rgba);
     free(fb.zbuf);
+    free(fb.xlu_polyid);
     return ok ? 0 : 3;
 }
