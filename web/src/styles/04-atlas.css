@@ -224,6 +224,7 @@ html[data-theme="dark"] .gp-ls-frame { border-color: #27272a; background: #0a0a0
 .gp-lv-pill { display: inline-block; white-space: nowrap; flex-shrink: 0; background: #0f766e; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1.35; padding: 1px 8px; border-radius: 99px; vertical-align: middle; }
 .gp-sbox { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
 .gp-srow { display: grid; grid-template-columns: 32px 62px 1fr; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 3px; }
+.gp-srow:last-child { margin-bottom: 0; }
 .gp-strack { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
 .gp-sfill { height: 8px; border-radius: 4px; }
 .gp-subhdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; min-width: 0; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 7px; }
@@ -307,12 +308,6 @@ html[data-theme="dark"] .gp-subhdr-meta { color: #a1a1aa; }
 .gp-choice-pane > .gp-grid {
   flex: 1 1 auto;
   grid-template-rows: 1fr auto;
-}
-.gp-choice-pane .gp-col-left > .gp-evo-box:last-child {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 .gift-choice-card.trk-done { opacity: 1 !important; border-color: #10b981 !important; }
 .gp-evo-top { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
