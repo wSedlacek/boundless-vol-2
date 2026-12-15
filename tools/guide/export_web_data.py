@@ -616,8 +616,8 @@ def extract_section_blocks(container_html: str) -> tuple[str, list[dict]]:
 
 
 def split_ref_sections(view_ref_html: str) -> tuple[str, list[dict]]:
-    """Extract the #vol-ref header and ALL 9 appendix sections (converting the 3 static ones too)."""
-    # First normalize the 3 non-lazy appendices by wrapping their body in <template class="sec-tpl">
+    """Extract the #vol-ref header and ALL 9 appendix sections (converting static ones too)."""
+    # Normalize any non-lazy appendices by wrapping their body in <template class="sec-tpl">
     html = view_ref_html
     for sid in ('app-econ', 'app-secrets', 'app-parity-ref'):
         pat = re.compile(
@@ -626,8 +626,10 @@ def split_ref_sections(view_ref_html: str) -> tuple[str, list[dict]]:
         )
         m = pat.search(html)
         if not m:
-            raise RuntimeError(f'Expected static Reference section #{sid} not found')
+            raise RuntimeError(f'Expected Reference section #{sid} not found')
         open_tag, hdr, body_inner, close_tag = m.group(1), m.group(2), m.group(3), m.group(4)
+        if '<template class="sec-tpl">' in body_inner:
+            continue
         if 'lazy-sec' not in open_tag:
             open_tag = re.sub(r'class="([^"]*)"', r'class="\1 lazy-sec"', open_tag, count=1)
         html = html[:m.start()] + f'{open_tag}{hdr}<template class="sec-tpl">{body_inner}</template>{close_tag}' + html[m.end():]
