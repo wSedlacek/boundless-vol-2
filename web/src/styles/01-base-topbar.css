@@ -639,6 +639,45 @@ html[data-theme="dark"] .ls-live-sync-cnt { color: #86efac; background: rgba(34,
 html[data-theme="dark"] .pwa-install-btn {
   background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.5); color: #7dd3fc;
 }
+.pwa-update-fab {
+  position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 95;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid #0ea5e9;
+  background: #ffffff; color: #0369a1;
+  font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(15,23,42,.18); transition: transform .12s, background .14s;
+}
+.pwa-update-fab:hover { background: #f0f9ff; transform: translateY(-1px); }
+html[data-theme="dark"] .pwa-update-fab {
+  background: #141418; border-color: rgba(56,189,248,.6); color: #7dd3fc;
+  box-shadow: 0 8px 26px rgba(0,0,0,.6);
+}
+html[data-theme="dark"] .pwa-update-fab:hover { background: #1e293b; }
+
+/* On-brand crisp SVG iconography system (replaces system emojis consistently across macOS/iOS/Windows) */
+.ui-ic {
+  display: inline-block; width: 1.08em; height: 1.08em;
+  vertical-align: -0.18em; flex-shrink: 0; pointer-events: none;
+}
+.topbar-brand .ui-ic.ui-ic-brand { width: 17px; height: 17px; vertical-align: -3px; }
+.ui-ic-gold { color: #d97706; }
+.ui-ic-red { color: #dc2626; }
+.ui-ic-emerald { color: #059669; }
+.ui-ic-sky { color: #0284c7; }
+.ui-ic-violet { color: #7c3aed; }
+.ui-ic-amber { color: #ea580c; }
+html[data-theme="dark"] .ui-ic-gold { color: #fbbf24; }
+html[data-theme="dark"] .ui-ic-red { color: #f87171; }
+html[data-theme="dark"] .ui-ic-emerald { color: #34d399; }
+html[data-theme="dark"] .ui-ic-sky { color: #38bdf8; }
+html[data-theme="dark"] .ui-ic-violet { color: #a78bfa; }
+html[data-theme="dark"] .ui-ic-amber { color: #fb923c; }
+.diff-card .dc-ico .ui-ic, .diff-mob-detail .dc-ico .ui-ic { color: var(--dc-acc); }
+.tb-opt-badge-easy .ui-ic { color: #10b981; }
+.tb-opt-badge-norm .ui-ic { color: #2563eb; }
+.tb-opt-badge-chal .ui-ic { color: #dc2626; }
+html[data-theme="dark"] .tb-opt-badge-norm .ui-ic { color: #60a5fa; }
+html[data-theme="dark"] .tb-opt-badge-chal .ui-ic { color: #f87171; }
 .sec-chunk-loading {
   position: sticky; top: calc(var(--topbar-h, 96px) + 28px);
   width: fit-content; margin: 28px auto; padding: 10px 18px;

@@ -238,7 +238,8 @@
           id="btn-shiny"
           onclick={() => (shinyView = !shinyView)}
         >
-          {shinyView ? '✨ Shiny ON' : '✨ Shiny'}
+          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg>
+          {shinyView ? 'Shiny ON' : 'Shiny'}
         </button>
       </div>
 
@@ -255,13 +256,16 @@
               Wild / Grotto
             </button>
             <button type="button" class="pill-toggle" class:active={flags.legend} id="btn-legend" onclick={() => toggleFlag('legend')}>
-              ⭐ Legend / Gift
+              <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-legend"/></svg>
+              Legend / Gift
             </button>
             <button type="button" class="pill-toggle" class:active={flags.uncaught} id="btn-uncaught" onclick={() => toggleFlag('uncaught')}>
-              ☐ Uncaught
+              <svg class="ui-ic" aria-hidden="true"><use href="#ic-pokeball"/></svg>
+              Uncaught
             </button>
             <button type="button" class="pill-toggle" class:active={flags.caught} id="btn-caught" onclick={() => toggleFlag('caught')}>
-              ✓ Caught
+              <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg>
+              Caught
             </button>
           </div>
         </div>

@@ -5,10 +5,9 @@
 
   let hostEl: HTMLDivElement | undefined;
 
-  // Inject the PWA Install / Update pill cleanly into .topbar-tools when available
+  // Inject the PWA Install pill into .topbar-tools when available (Update pill floats outside header to prevent header shift!)
   $effect(() => {
     const canInstall = appState.pwaCanInstall && !appState.pwaStandalone;
-    const updateReady = appState.pwaUpdateReady;
     const tools = hostEl?.querySelector('.topbar-tools');
     if (!tools) return;
 
@@ -19,25 +18,11 @@
       instBtn.type = 'button';
       instBtn.className = 'pwa-install-btn';
       instBtn.title = 'Install Strategy Guide as an offline App (PWA)';
-      instBtn.textContent = '📲 Install';
+      instBtn.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ic-install"/></svg> Install';
       instBtn.addEventListener('click', () => promptPwaInstall());
       tools.appendChild(instBtn);
     } else if (!canInstall && instBtn) {
       instBtn.remove();
-    }
-
-    let updBtn = tools.querySelector('#pwa-update-btn') as HTMLButtonElement | null;
-    if (updateReady && !updBtn) {
-      updBtn = document.createElement('button');
-      updBtn.id = 'pwa-update-btn';
-      updBtn.type = 'button';
-      updBtn.className = 'pwa-install-btn';
-      updBtn.title = 'New guide version ready — click to refresh';
-      updBtn.textContent = '↻ Update';
-      updBtn.addEventListener('click', () => applyPwaUpdate());
-      tools.appendChild(updBtn);
-    } else if (!updateReady && updBtn) {
-      updBtn.remove();
     }
   });
 </script>
@@ -45,3 +30,16 @@
 <div bind:this={hostEl} style="display:contents">
   {@html META.topbarHtml}
 </div>
+
+{#if appState.pwaUpdateReady}
+  <button
+    type="button"
+    id="pwa-update-btn"
+    class="pwa-update-fab"
+    title="New guide version ready — click to refresh"
+    onclick={() => applyPwaUpdate()}
+  >
+    <svg class="ui-ic" aria-hidden="true"><use href="#ic-refresh"/></svg>
+    Update ready
+  </button>
+{/if}

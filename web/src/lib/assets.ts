@@ -250,3 +250,79 @@ export function catImg(ci: number): string {
   const l = CAT_LBL[ci] || 'Status';
   return u ? `<img class="cat-img" src="${u}" alt="${l}" title="${l}" decoding="sync">` : l;
 }
+
+export function uiIc(id: string, cls = ''): string {
+  return `<svg class="ui-ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+}
+
+const _UI_EMOJI_MAP: Record<string, [string, string]> = {
+  '📘': ['brand', 'ui-ic-brand'],
+  '🔴': ['pokeball', 'ui-ic-red'],
+  '⚔': ['swords', 'ui-ic-red'],
+  '📍': ['pin', 'ui-ic-red'],
+  '⚡': ['bolt', 'ui-ic-gold'],
+  '💎': ['mega', 'ui-ic-sky'],
+  '🌿': ['leaf', 'ui-ic-emerald'],
+  '🔥': ['flame', 'ui-ic-amber'],
+  '🗺': ['map', 'ui-ic-sky'],
+  '🧭': ['compass', 'ui-ic-gold'],
+  '🌊': ['wave', 'ui-ic-sky'],
+  '💡': ['bulb', 'ui-ic-gold'],
+  '🧠': ['bulb', 'ui-ic-violet'],
+  '🎒': ['bag', 'ui-ic-amber'],
+  '🏆': ['trophy', 'ui-ic-gold'],
+  '🏅': ['badge', 'ui-ic-gold'],
+  '✨': ['sparkle', 'ui-ic-gold'],
+  '🏛': ['landmark', ''],
+  '🧬': ['dna', 'ui-ic-violet'],
+  '🎁': ['gift', 'ui-ic-amber'],
+  '🔮': ['orb', 'ui-ic-violet'],
+  '💊': ['med', 'ui-ic-emerald'],
+  '📖': ['book', 'ui-ic-sky'],
+  '🎯': ['target', 'ui-ic-red'],
+  '🔒': ['lock', ''],
+  '🔓': ['unlock', 'ui-ic-emerald'],
+  '💿': ['tm', 'ui-ic-sky'],
+  '💬': ['chat', ''],
+  '💧': ['drop', 'ui-ic-sky'],
+  '🤝': ['trade', 'ui-ic-emerald'],
+  '🔄': ['trade', 'ui-ic-sky'],
+  '🛒': ['mart', 'ui-ic-emerald'],
+  '🏬': ['mart', 'ui-ic-sky'],
+  '🗝': ['key', 'ui-ic-gold'],
+  '🏷': ['tag', ''],
+  '🔎': ['search', ''],
+  '🔍': ['search', ''],
+  '🌌': ['legend', 'ui-ic-violet'],
+  '🌳': ['grotto', 'ui-ic-emerald'],
+  '📡': ['signal', 'ui-ic-emerald'],
+  '🎓': ['school', 'ui-ic-sky'],
+  '🎮': ['gamepad', ''],
+  '🎚': ['sliders', ''],
+  '❄': ['snow', 'ui-ic-sky'],
+  '🥚': ['egg', 'ui-ic-amber'],
+  '⚠': ['warn', 'ui-ic-amber'],
+  '🌍': ['globe', 'ui-ic-sky'],
+  '👗': ['ribbon', 'ui-ic-violet'],
+  '📲': ['install', ''],
+  '⭐': ['legend', 'ui-ic-gold'],
+};
+const _UI_EMOJI_RE = new RegExp('(' + Object.keys(_UI_EMOJI_MAP).join('|') + ')\\uFE0F?', 'g');
+
+export function replaceUiEmojis(html: string): string {
+  if (!html) return html;
+  const parts = html.split(/(<[^>]+>)/g);
+  for (let i = 0; i < parts.length; i += 2) {
+    const seg = parts[i];
+    if (!seg) continue;
+    _UI_EMOJI_RE.lastIndex = 0;
+    if (_UI_EMOJI_RE.test(seg)) {
+      _UI_EMOJI_RE.lastIndex = 0;
+      parts[i] = seg.replace(_UI_EMOJI_RE, (_, em) => {
+        const pair = _UI_EMOJI_MAP[em];
+        return pair ? uiIc(pair[0], pair[1]) : em;
+      });
+    }
+  }
+  return parts.join('');
+}
