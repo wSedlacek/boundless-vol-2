@@ -56,17 +56,17 @@ PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] 
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x00196E00   # Layer 1 Base (-52 KB from vanilla; 33.5 KB safely below 0x023E0000)
-NDS_HEAP1_NUZ_SIZE  = 0x00196E00   # Layer 1 Base + Layer 2b Nuzlocke (-52 KB from vanilla; 33.5 KB below 0x023E0000)
+NDS_HEAP1_BASE_SIZE = 0x00196A00   # Layer 1 Base (-53 KB from vanilla; ArenaLo 0x02241400 + 0x6000 + Heap1 = 0x023DDE00 <= 0x023DE000)
+NDS_HEAP1_NUZ_SIZE  = 0x00196A00   # Layer 1 Base + Layer 2b Nuzlocke (-53 KB from vanilla; safely below 0x023E0000)
 NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
 # Relocated Overworld Encounters layout (all inside Autoload[7] above payload.bin, zero conflict with BB2 v1.1.0 + OST AL[4]!):
-# - payload.bin: 0x02236480..0x0223D800 (29,568 B max)
-# - OW AL6 (0x0DB4 B): 0x0223D800..0x0223E5B4
-# - OW AL7 (0x0640 B): 0x0223E600..0x0223EC40
-# - OW BSS (0x0D40 B): 0x0223EC40..0x0223F980 via Autoload[7].bss!
+# - payload.bin: 0x02236480..0x0223DC00 (30,592 B max)
+# - OW AL6 (0x0DB4 B): 0x0223DC00..0x0223E9B4
+# - OW AL7 (0x0640 B): 0x0223EA00..0x0223F040
+# - OW BSS (0x0D40 B): 0x0223F040..0x0223FD80 via Autoload[7].bss!
 OW_OLD_AL6_BASE = 0x0221F414
 OW_AL6_SIZE     = 0x00000DB4
 OW_OLD_AL7_BASE = 0x02221040
@@ -74,13 +74,13 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x0223D800  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223D800 = 29,568 B)
-OW_NEW_AL7_BASE = 0x0223E600  # right after OW AL6 (0x0223D800 + 0x0DB4, aligned to 0x20)
-OW_NEW_BSS_BASE = 0x0223EC40  # right after OW AL7 (0x0223E600 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL6_BASE = 0x0223DC00  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223DC00 = 30,592 B)
+OW_NEW_AL7_BASE = 0x0223EA00  # right after OW AL6 (0x0223DC00 + 0x0DB4, aligned to 0x20)
+OW_NEW_BSS_BASE = 0x0223F040  # right after OW AL7 (0x0223EA00 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (0x11F0 B, 6 self-contained blobs in Autoload[8]):
-DEF_MOVES_BASE_IN_AL6 = 0x0223FA00
-DEF_MOVES_BASE_AL9    = 0x0223FA00
+DEF_MOVES_BASE_IN_AL6 = 0x0223FE00
+DEF_MOVES_BASE_AL9    = 0x0223FE00
 DEF_MOVES_TOTAL_SIZE  = 0x000011F0
 DEF_MOVES_BSS_SIZE    = 0x00000340  # DEF_AL13_TMTBL trailing BSS (0x02240BE8..0x02240F28)
 DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9
@@ -107,6 +107,7 @@ TWL_SHIFT_DELTA    = TWL_NEW_BASE - 0x1DB80000  # +0x01C80000
 
 # Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] symbol relocations + Collection r27 wild-battle chain
 OW_AL4_V9_TO_V10 = {
+    0x01FFFC34: 0x01FFFE5C,  # v1.0.9 -> v1.1.0 ITCM FieldTick trampoline called by OW_FieldTick
     0x0220D384: 0x0220E044,  # BL target inside AL6 (+0xCC0)
     0x0220E918: 0x0220F62C,  # literal pool fn ptr (+0xD14)
     0x0220EA94: 0x0220F7A8,  # literal pool data table (+0xD14)
@@ -868,6 +869,15 @@ AL4_ENTRY_HOOK_SITES = [
     # (ram_addr, symbol_name, expected_first_4_bytes_hex)
     (0x02215754, 'Hook_EdgeEXP_ClampBattleExp',            '70b50e4b'),
     (0x022157B8, 'Hook_EdgeEXP_ClampExpAtLevel',           'f7b50b4d'),
+    # In-Game Mega / Primal / Ultra / Gigantamax Pokédex Form Count (self-gated on bank 442 str_cnt >= 1401)
+    (0x021FD250, 'Hook_Dex_GetFormCount',                  '002310b5'),
+]
+AL4_BL_HOOK_SITES = [
+    # (ram_addr, symbol_name, expected_orig_target)
+    (0x021FD76E, 'Hook_Dex_RegisterForm',                  0x021FD274),
+    (0x021FD7AE, 'Hook_Dex_RegisterForm',                  0x021FD274),
+    (0x021FF26A, 'Hook_Dex_FormMsgId',                     0x021FE1CC),
+    (0x021FF3DE, 'Hook_Dex_FormMsgId',                     0x021FE1CC),
 ]
 AL4_PTR_HOOK_SITES = [
     # (ptr_ram_addr, expected_orig_fn_ptr, target_sym_name) — Thumb bit | 1 applied
@@ -1632,7 +1642,7 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(al4_col[hook_rel:hook_rel + 4])) == new_tgt
     print(f'  Patched AL[4] @ {OW_AL4_HOOK_ADDR:#010x}: BL {orig_tgt:#010x} -> {new_tgt:#010x} (Hook_OW_SpriteHook)')
 
-    # Patch Edge EXP hooks inside AL[4] (0x022148A0 Battle EXP, 0x02214904 EXP ceiling)
+    # Patch Edge EXP + Mega Pokédex hooks inside AL[4]
     for addr, sym_name, expected_hex in AL4_ENTRY_HOOK_SITES:
         rel = addr - al4_addr
         assert bytes(al4_col[rel:rel + 4]).hex() == expected_hex, (
@@ -1640,6 +1650,14 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         )
         al4_col[rel:rel + 16] = encode_thumb_safe_jump(addr, syms[sym_name])
         print(f'  Patched AL[4] @ {addr:#010x}: ENTRY_JUMP -> {syms[sym_name]:#010x} ({sym_name})')
+    for addr, sym_name, exp_orig in AL4_BL_HOOK_SITES:
+        rel = addr - al4_addr
+        orig_t = decode_thumb_bl(addr, bytes(al4_col[rel:rel + 4]))
+        assert orig_t == exp_orig, f'AL[4] @ {addr:#x}: expected BL {exp_orig:#x}, got {orig_t:#x}'
+        new_t = syms[sym_name]
+        al4_col[rel:rel + 4] = encode_thumb_bl(addr, new_t)
+        assert decode_thumb_bl(addr, bytes(al4_col[rel:rel + 4])) == new_t
+        print(f'  Patched AL[4] @ {addr:#010x}: BL {orig_t:#010x} -> {new_t:#010x} ({sym_name})')
 
     # Patch AL[4] function pointer hooks (e.g. intro trainer skin picker G3DManagerNewScene literal pool)
     for ptr_addr, exp_orig, sym_name in AL4_PTR_HOOK_SITES:
@@ -2268,7 +2286,7 @@ def main():
         assert sn in syms, f'Missing symbol {sn}'
     for _, sn, _ in OV170_OPCODE_HOOKS:
         assert sn in syms, f'Missing symbol {sn}'
-    for _, sn, _ in AL4_ENTRY_HOOK_SITES + AL6_ENTRY_HOOK_SITES:
+    for _, sn, _ in AL4_ENTRY_HOOK_SITES + AL4_BL_HOOK_SITES + AL6_ENTRY_HOOK_SITES:
         assert sn in syms, f'Missing symbol {sn}'
     for _, _, sn in AL4_PTR_HOOK_SITES + AL6_OPTION_PTR_PATCHES:
         assert sn in syms, f'Missing symbol {sn}'

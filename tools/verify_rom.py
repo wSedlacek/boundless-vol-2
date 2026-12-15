@@ -13,7 +13,7 @@ from tools.build_patch import (
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
     ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
     ARM9_PTR_HOOK_SITES, ARM9_BYTE_PATCHES, OVERLAY_PTR_HOOKS,
-    AL4_ENTRY_HOOK_SITES, AL4_PTR_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
+    AL4_ENTRY_HOOK_SITES, AL4_BL_HOOK_SITES, AL4_PTR_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
@@ -180,6 +180,9 @@ def main():
             for h_addr, h_sym, _ in AL4_ENTRY_HOOK_SITES:
                 h_rel = h_addr - addr
                 expected_al4[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
+            for h_addr, h_sym, _ in AL4_BL_HOOK_SITES:
+                h_rel = h_addr - addr
+                expected_al4[h_rel : h_rel + 4] = encode_thumb_bl(h_addr, syms[h_sym])
             for p_addr, _, p_sym in AL4_PTR_HOOK_SITES:
                 struct.pack_into('<I', expected_al4, p_addr - addr, syms[p_sym] | 1)
             assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(data[rel:rel + 4])) == syms['Hook_OW_SpriteHook']
@@ -550,7 +553,7 @@ def main():
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
         elif idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
-        elif with_redux and idx in (442, 444):
+        elif with_redux and idx in (442, 444, 450, 451, 471):
             continue
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
@@ -748,16 +751,40 @@ def main():
             exp_cnt = len(n_ref.files) + (1 if fn == 'a/0/9/2' else 0)
             assert len(n_rx.files) == exp_cnt, f'Redux {fn} file count mismatch: {len(n_rx.files)} vs {exp_cnt}'
             if fn == 'a/0/0/2':
-                dex_cfg_rx = load_redux_json('pokedex_entries.json', {'bank442_overrides': {}})
+                dex_cfg_rx = load_redux_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
                 dex_ov_rx = {int(k): str(v) for k, v in dex_cfg_rx.get('bank442_overrides', {}).items()}
+                dex_ov_450_rx = {int(k): str(v) for k, v in dex_cfg_rx.get('bank450_overrides', {}).items()}
+                dex_ov_451_rx: dict[int, str] = {}
+                dex_ov_471_rx: dict[int, str] = {}
+                for _mrec in dex_cfg_rx.get('megas', {}).values():
+                    _mi = int(_mrec['bank442_idx'])
+                    _msid = int(_mrec['rom_sid'])
+                    _mform = int(_mrec['form'])
+                    _fp = struct.unpack_from('<H', n016_exp.files[_msid], 0x1C)[0]
+                    _dm, _hg = struct.unpack_from('<HH', n016_exp.files[_fp + _mform - 1], 0x24)
+                    _in = int(round(_dm * 3.93700787))
+                    dex_ov_451_rx[_mi] = f"{_in // 12}'{_in % 12:02d}\""
+                    dex_ov_471_rx[_mi] = f'{round(_hg * 0.220462262, 1):.1f} lbs.'
                 exp_442 = patch_gen5_dialogue_table(bytes(n002_col.files[442]), dex_ov_rx) if dex_ov_rx else bytes(n002_col.files[442])
                 dex_ov_444 = {k: v for k, v in dex_ov_rx.items() if 1 <= k <= 493}
                 exp_444 = patch_gen5_dialogue_table(bytes(n002_col.files[444]), dex_ov_444) if dex_ov_444 else bytes(n002_col.files[444])
+                exp_450 = patch_gen5_dialogue_table(bytes(n002_col.files[450]), dex_ov_450_rx) if dex_ov_450_rx else bytes(n002_col.files[450])
+                exp_451 = patch_gen5_dialogue_table(bytes(n002_col.files[451]), dex_ov_451_rx) if dex_ov_451_rx else bytes(n002_col.files[451])
+                exp_471 = patch_gen5_dialogue_table(bytes(n002_col.files[471]), dex_ov_471_rx) if dex_ov_471_rx else bytes(n002_col.files[471])
                 assert bytes(n_rx.files[442]) == exp_442, 'Redux a/0/0/2[442] curated Pokédex entries mismatch!'
                 assert bytes(n_rx.files[444]) == exp_444, 'Redux a/0/0/2[444] curated Pokédex entries mismatch!'
+                assert bytes(n_rx.files[450]) == exp_450, 'Redux a/0/0/2[450] Mega form names mismatch!'
+                assert bytes(n_rx.files[451]) == exp_451, 'Redux a/0/0/2[451] Mega heights mismatch!'
+                assert bytes(n_rx.files[471]) == exp_471, 'Redux a/0/0/2[471] Mega weights mismatch!'
                 if dex_ov_rx:
                     _verify_gen5_forward_key(bytes(n_rx.files[442]), sorted(dex_ov_rx.keys()), 'Redux a/0/0/2[442]')
                     _verify_gen5_forward_key(bytes(n_rx.files[444]), sorted(dex_ov_444.keys()), 'Redux a/0/0/2[444]')
+                    if dex_ov_450_rx:
+                        _verify_gen5_forward_key(bytes(n_rx.files[450]), sorted(dex_ov_450_rx.keys()), 'Redux a/0/0/2[450]')
+                    if dex_ov_451_rx:
+                        _verify_gen5_forward_key(bytes(n_rx.files[451]), sorted(dex_ov_451_rx.keys()), 'Redux a/0/0/2[451]')
+                    if dex_ov_471_rx:
+                        _verify_gen5_forward_key(bytes(n_rx.files[471]), sorted(dex_ov_471_rx.keys()), 'Redux a/0/0/2[471]')
                     from tools.redux_lib import build_sid_nat_dex_maps
                     _, _nat_to_sid = build_sid_nat_dex_maps(lut_rx)
                     for _dn_s, _sp_rec in dex_cfg_rx.get('species', {}).items():
@@ -767,6 +794,11 @@ def main():
                             f'Curated Pokédex bank442_idx mismatch for #{_dn} ({_sp_rec.get("species_name")}): '
                             f'got {_sp_rec["bank442_idx"]}, expected {_exp_idx}'
                         )
+                    for _mk, _mrec in dex_cfg_rx.get('megas', {}).items():
+                        _mi = int(_mrec['bank442_idx'])
+                        assert 1271 <= _mi < 1271 + len(dex_cfg_rx.get('megas', {})), f'Bad Mega bank442_idx {_mi} for {_mk}'
+                        assert str(_mi) in dex_cfg_rx.get('bank442_overrides', {}), f'Missing bank442 override for Mega {_mk}'
+                        assert str(_mi) in dex_cfg_rx.get('bank450_overrides', {}), f'Missing bank450 override for Mega {_mk}'
             elif fn == 'a/0/0/3':
                 for idx in range(len(n_rx.files)):
                     if bytes(n_rx.files[idx]) != bytes(n_ref.files[idx]):

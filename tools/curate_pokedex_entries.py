@@ -28,31 +28,34 @@ from tools.redux_lib import BB2Lookup, build_sid_nat_dex_maps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_JSON = ROOT / 'data' / 'redux' / 'pokedex_entries.json'
+OUT_MEGA_HDR = ROOT / 'src' / 'mega_dex_table.h'
+DB_JSON = ROOT / 'research' / 'pokedex_entries_db.json'
 BB2_ROM = ROOT / 'roms' / 'boundless_black2.nds'
 
-# Approximate Gen 5 proportional font glyph widths (in pixels; DS Pokédex box holds ~216 px/line, max 3 lines)
-NARROW_CHARS = set("ijlI1.,!':;|` ")
-MEDIUM_NARROW = set("frt()[]{}-/\"\\")
-WIDE_CHARS = set("mwMW@#%&QOGD")
+# Calibrated Gen 5 Pokédex font glyph widths (verified against live DS 222 px description box, max 3 lines)
+NARROW_CHARS = set("il!|.:;', ")
+MEDIUM_NARROW = set("Ijt1()[]fr-")
+WIDE_CHARS = set("ABCDEFGHJKLNOPQRSTUVXYZmw@#%&")
+EXTRA_WIDE = set("MW")
 
 
 def est_px(s: str) -> int:
     px = 0
     for ch in s:
         if ch in NARROW_CHARS:
-            px += 3
-        elif ch in MEDIUM_NARROW:
             px += 4
+        elif ch in MEDIUM_NARROW:
+            px += 5
+        elif ch in EXTRA_WIDE:
+            px += 8
         elif ch in WIDE_CHARS:
             px += 7
-        elif ch.isupper():
-            px += 6
         else:
-            px += 5
+            px += 6
     return px
 
 
-def wrap_for_ds(text: str, max_px: int = 212, max_chars: int = 41, max_lines: int = 3) -> list[str] | None:
+def wrap_for_ds(text: str, max_px: int = 216, max_chars: int = 40, max_lines: int = 3) -> list[str] | None:
     """Word-wrap text into <= max_lines lines fitting the BW2 Pokédex box.
     Returns list of lines if it fits cleanly, or None if too long."""
     words = text.split()
@@ -85,16 +88,17 @@ def sanitize_for_ds_font(text: str) -> str:
     return t
 
 
-def condense_to_ds_lines(text: str) -> tuple[str, bool]:
+def condense_to_ds_lines(text: str) -> tuple[str, str]:
     """Fit an official Pokédex entry cleanly into <= 3 lines for BW2's Pokédex screen.
-    Returns (wrapped_text, is_verbatim_full).
-    1. If the full entry fits verbatim in <= 3 lines (up to 43 chars / 222 px), return it verbatim!
-    2. Otherwise split into complete sentences and keep a self-contained subset (never starting with
-       a dangling pronoun like 'It/They/These/One' if sentence 0 was dropped, and never cutting mid-sentence!)."""
+    Returns (wrapped_text, fit_mode) where fit_mode is one of:
+      'verbatim'        - full official entry fits verbatim in <= 3 lines (<= 218 px / 40 chars)
+      'tightened'       - all sentences preserved via minor non-destructive tightening
+      'sentence_subset' - complete self-contained sentence subset (no mid-sentence cut)
+      'fallback'        - last-resort clause trim (should be 0 across final curated output!)"""
     text = sanitize_for_ds_font(text)
-    wrapped = wrap_for_ds(text, max_px=222, max_chars=43, max_lines=3)
+    wrapped = wrap_for_ds(text, max_px=218, max_chars=40, max_lines=3)
     if wrapped:
-        return '\n'.join(wrapped), True
+        return '\n'.join(wrapped), 'verbatim'
 
     # Try gentle non-destructive tightening first so we keep ALL sentences verbatim in meaning
     t = text
@@ -121,9 +125,9 @@ def condense_to_ds_lines(text: str) -> tuple[str, bool]:
         if t2 and t2[0].islower():
             t2 = t2[0].upper() + t2[1:]
         t = ' '.join(t2.split())
-        w = wrap_for_ds(t, max_px=222, max_chars=43, max_lines=3)
+        w = wrap_for_ds(t, max_px=218, max_chars=40, max_lines=3)
         if w:
-            return '\n'.join(w), False
+            return '\n'.join(w), 'tightened'
 
     # Otherwise keep complete self-contained sentences (preferring sentence 0 + as many as fit,
     # or a standalone punchy sentence without a dangling referent!)
@@ -133,7 +137,7 @@ def condense_to_ds_lines(text: str) -> tuple[str, bool]:
         # Prefix subsets (always self-contained!)
         for k in range(len(sents) - 1, 0, -1):
             sub = ' '.join(sents[:k])
-            w = wrap_for_ds(sub, max_px=222, max_chars=43, max_lines=3)
+            w = wrap_for_ds(sub, max_px=218, max_chars=40, max_lines=3)
             if w:
                 cands.append((score_text_raw(sub) + len(sub) * 0.06 + 2.0, w))
         # Standalone non-first sentences ONLY if they don't start with dangling referents
@@ -141,25 +145,25 @@ def condense_to_ds_lines(text: str) -> tuple[str, bool]:
         for s in sents[1:]:
             if dangling.match(s) or re.search(r'\b(her death|create one|these spores|this way|doing so)\b', s, re.I):
                 continue
-            w = wrap_for_ds(s, max_px=222, max_chars=43, max_lines=3)
+            w = wrap_for_ds(s, max_px=218, max_chars=40, max_lines=3)
             if w:
                 cands.append((score_text_raw(s) + len(s) * 0.08, w))
         if cands:
             cands.sort(key=lambda x: -x[0])
-            return '\n'.join(cands[0][1]), False
+            return '\n'.join(cands[0][1]), 'sentence_subset'
 
     # Fallback: clean sentence-boundary or clause-boundary fit (NEVER leaving a trailing preposition/auxiliary!)
-    bad_end = {'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'as', 'and', 'or', 'but', 'that', 'which', 'who', 'its', 'their', 'his', 'her', 'would', 'could', 'should', 'will', 'can', 'is', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'into', 'onto', 'over', 'under'}
+    bad_end = {'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'as', 'and', 'or', 'but', 'that', 'which', 'who', 'its', 'their', 'his', 'her', 'would', 'could', 'should', 'will', 'can', 'is', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'into', 'onto', 'over', 'under', 'through', 'it', 'too', 'very', 'so', 'even', 'only'}
     words = t.split()
     while len(words) > 5:
         words.pop()
         if words[-1].rstrip(',;:-').lower() in bad_end:
             continue
         cand = ' '.join(words).rstrip(',;:- ') + '.'
-        w = wrap_for_ds(cand, max_px=222, max_chars=43, max_lines=3)
+        w = wrap_for_ds(cand, max_px=218, max_chars=40, max_lines=3)
         if w:
-            return '\n'.join(w), False
-    return '\n'.join(wrap_for_ds(t[:115] + '.', max_px=226, max_chars=43, max_lines=3) or [t[:40]]), False
+            return '\n'.join(w), 'fallback'
+    return '\n'.join(wrap_for_ds(t[:105] + '.', max_px=218, max_chars=40, max_lines=3) or [t[:38]]), 'fallback'
 
 
 # =============================================================================
@@ -390,6 +394,167 @@ HALL_OF_FAME: dict[int, list[str]] = {
     1025: ['scarlet', 'violet'],               # Pecharunt: feeds toxic mochi that hijacks people's minds!
 }
 
+# =============================================================================
+# Mega / Primal / Ultra / Gigantamax Hall-of-Fame (dex:form -> preferred slug(s))
+# Always hand-picks the most absurd, hilarious, silly, or unhinged official entry!
+# =============================================================================
+MEGA_HALL_OF_FAME: dict[str, list[str]] = {
+    # Classic Megas (Gen 6/7 Sun/Moon/USUM/Let's Go/Legends: Z-A)
+    '6:2':   ['lets_go_pikachu', 'legends_za'],     # Mega Charizard Y: faster & more maneuverable than a jet fighter!
+    '65:1':  ['moon', 'sun'],                       # Mega Alakazam: one glance reveals your entire life from birth to death!
+    '80:2':  ['ultra_moon', 'lets_go_pikachu'],     # Mega Slowbro: swallowed whole by Shellder—"It's pretty comfortable in there, too."
+    '94:1':  ['lets_go_pikachu', 'ultra_sun'],      # Mega Gengar: caused a stir one time when it stuck just ONE LEG out of a wall!
+    '115:1': ['moon', 'ultra_sun'],                 # Mega Kangaskhan: kid is good ONLY at fighting, mom worries about its future!
+    '127:1': ['ultra_sun', 'legends_za'],           # Mega Pinsir: so happy it can finally fly that it rarely touches the ground!
+    '130:1': ['sun', 'ultra_moon'],                 # Mega Gyarados: brain shuts down everything except destructive instinct to burn!
+    '142:1': ['ultra_sun', 'moon'],                 # Mega Aerodactyl: Mega Evolution burdens its body so it's incredibly irritated!
+    '150:1': ['legends_za', 'lets_go_pikachu'],     # Mega Mewtwo X: 1-ton grip strength, sprints 100 meters in two seconds flat!
+    '181:1': ['ultra_sun', 'ultra_moon'],           # Mega Ampharos: excess energy stimulates its genes and grows its lost wool back!
+    '212:1': ['ultra_sun', 'moon'],                 # Mega Scizor: stores so much excess energy its body literally starts to melt!
+    '214:1': ['ultra_moon', 'ultra_sun'],           # Mega Heracross: gets terrible post-workout muscle soreness when Mega ends!
+    '229:1': ['ultra_sun', 'legends_za'],           # Mega Houndoom: red claws and tail tips are melting from painful internal heat!
+    '248:1': ['ultra_sun', 'ultra_moon'],           # Mega Tyranitar: back split right open—pure rage is the only thing keeping it moving!
+    '302:1': ['ultra_sun', 'moon'],                 # Mega Sableye: chest gemstone expands, rips through its skin, and falls out!
+    '303:1': ['ultra_moon', 'ultra_sun'],           # Mega Mawile: two sets of jaws thrash with a will of their own, dusting boulders!
+    '310:1': ['ultra_moon', 'ultra_sun'],           # Mega Manectric: too much electricity built up, irritating it; lightning speed!
+    '319:1': ['ultra_sun', 'moon'],                 # Mega Sharpedo: Mega energy courses through old scars causing sharp pain!
+    '354:1': ['ultra_sun', 'ultra_moon'],           # Mega Banette: cursing power so amplified it can't help cursing its own Trainer!
+    '359:1': ['ultra_sun', 'ultra_moon'],           # Mega Absol: dislikes fighting so it REALLY hates changing to this form!
+    '362:1': ['moon', 'ultra_moon'],                # Mega Glalie: freezes prey instantly, but jaw is dislocated so it can't eat them!
+    '373:1': ['moon', 'sun'],                       # Mega Salamence: may turn on its own Trainer—dubbed "the blood-soaked crescent"!
+    '376:1': ['ultra_moon', 'ultra_sun'],           # Mega Metagross: sore loser—digs claws into foe and starts explosion countdown!
+    '428:1': ['ultra_moon', 'ultra_sun'],           # Mega Lopunny: shed any fur that got in the way of its combative attacks!
+    '445:1': ['moon', 'ultra_sun'],                 # Mega Garchomp: proud wings turned into scythes, sending it mad with rage!
+    '448:1': ['moon', 'ultra_sun'],                 # Mega Lucario: fighting style summed up in a single word: heartless!
+    '800:3': ['ultra_sun', 'ultra_moon'],           # Ultra Necrozma: fires laser beams from all over its body!
+
+    # Gigantamax-as-Mega ("Mega ... G") — Sword & Shield Peak Absurdity!
+    '3:2':   ['shield', 'sword'],                   # Mega Venusaur G: volcanic eruption of pollen that makes people faint!
+    '6:3':   ['shield', 'sword'],                   # Mega Charizard G: flame burns hotter than 3,600°F and climbs when it roars!
+    '9:2':   ['sword', 'shield'],                   # Mega Blastoise G: terrible at aiming—just fires all 31 cannons over and over and over!
+    '12:1':  ['shield', 'sword'],                   # Mega Butterfree G: traps foes in a tornado that blows away a 10-ton truck!
+    '25:15': ['shield', 'sword'],                   # Mega Pikachu G: smashes foes with bolt-shaped tail like a lightning strike!
+    '52:3':  ['shield', 'sword'],                   # Mega Meowth G: body grew incredibly long & coin grew huge (Longcat canonized!)
+    '68:1':  ['shield', 'sword'],                   # Mega Machamp G: once casually lifted a huge ship in trouble and carried it to port!
+    '94:2':  ['shield', 'sword'],                   # Mega Gengar G: stand before its mouth and hear loved ones' voices calling out!
+    '99:1':  ['shield', 'sword'],                   # Mega Kingler G: spews strongly alkaline bubbles that quickly melt opponents away!
+    '131:1': ['sword', 'shield'],                   # Mega Lapras G: over 5,000 people ride on its shell without the slightest swaying!
+    '133:1': ['shield', 'sword'],                   # Mega Eevee G: so friendly it tries to play with everyone—and crushes them!
+    '143:1': ['shield', 'sword'],                   # Mega Snorlax G: size of a mountain—and moves about as much as one as well!
+    '569:1': ['sword', 'shield'],                   # Mega Garbodor G: toxic gas congeals into giant masses shaped like discarded toys!
+    '809:1': ['shield', 'sword'],                   # Mega Melmetal G: shoots belly-hole electric beams that vaporize foes in one shot!
+    '812:1': ['shield', 'sword'],                   # Mega Rillaboom G: became one with its forest of drums and shakes all of Galar!
+    '815:1': ['shield', 'sword'],                   # Mega Cinderace G: fireball diameter exceeds 300 feet!
+    '818:1': ['shield', 'sword'],                   # Mega Inteleon G: sniping a rolling berry from over 9 miles away is a piece of cake!
+    '823:1': ['shield', 'sword'],                   # Mega Corviknight G: launches eight autonomous "blade birds" feathers!
+    '826:1': ['shield', 'sword'],                   # Mega Orbeetle G: could mind-control every living being in its vicinity!
+    '834:1': ['shield', 'sword'],                   # Mega Drednaw G: chewed up an entire mountain and used the rubble to stop a flood!
+    '839:1': ['shield', 'sword'],                   # Mega Coalossal G: served as a giant space heater during a Galar cold wave!
+    '844:1': ['sword', 'shield'],                   # Mega Sandaconda G: over 1,000,000 tons of sand swirl around its body!
+    '849:2': ['shield', 'sword'],                   # Mega Toxtricity G: own poison hit its brain—rampages spilling toxic sweat!
+    '851:1': ['sword', 'shield'],                   # Mega Centiskorch G: 1,800°F heat waves incinerate its enemies!
+    '858:1': ['shield', 'sword'],                   # Mega Hatterene G: fires lightning from tentacles—known as the Raging Goddess!
+    '861:1': ['sword', 'shield'],                   # Mega Grimmsnarl G: transforms its LEG HAIR into terrain-boring drill kicks!
+    '869:1': ['shield', 'sword'],                   # Mega Alcremie G: launches swarms of 100,000-kilocalorie whipped-cream missiles!
+    '879:1': ['sword', 'shield'],                   # Mega Copperajah G: one trunk blast could level mountains and change the landscape!
+    '884:1': ['sword', 'shield'],                   # Mega Duraludon G: literally turned into a glowing skyscraper!
+    '892:2': ['sword', 'shield'],                   # Mega Urshifu G (Single Strike): terrifying shout rids the world of malevolence!
+    '892:3': ['shield', 'sword'],                   # Mega Urshifu G (Rapid Strike): a single glare takes the lives of evil people!
+}
+
+# =============================================================================
+# Regional & Alternate Form Hall-of-Fame (dex:form -> preferred slug(s))
+# Curates bank 442 slots 1109..1270 for BOTH the in-game Pokédex & Strategy Guide!
+# =============================================================================
+FORM_HALL_OF_FAME: dict[str, list[str]] = {
+    '26:1':  ['lets_go_pikachu', 'ultra_sun'],      # Alolan Raichu: loves pancakes prepared with a secret Alolan recipe!
+    '38:1':  ['ultra_sun', 'sun'],                  # Alolan Ninetales: guides people down the mountain just so they'll hurry up and leave!
+    '51:1':  ['sun', 'moon'],                       # Alolan Dugtrio: keeping any of its fallen golden hairs brings bad luck!
+    '52:1':  ['moon', 'sun'],                       # Alolan Meowth: dirtied coin sends it into a hysterical rage!
+    '53:1':  ['ultra_sun', 'sun'],                  # Alolan Persian: lovely face, brutally tortures weakened prey!
+    '76:1':  ['moon', 'sun'],                       # Alolan Golem: fires nearby Geodude from its back when out of boulders!
+    '80:1':  ['scarlet', 'shield'],                 # Galarian Slowbro: Shellder faints from Slowbro's toxins while blissful over the taste!
+    '103:1': ['ultra_moon', 'scarlet'],             # Alolan Exeggutor: swings its neck like a whip—makes itself dizzy too!
+    '105:1': ['ultra_moon', 'sun'],                 # Alolan Marowak: cursed bone flames that no amount of water can extinguish!
+    '110:1': ['sword', 'shield'],                   # Galarian Weezing: inhales polluted air and expels purified air from its top hats!
+    '222:1': ['sword', 'shield'],                   # Galarian Corsola: looks like a stone—will curse you if you kick it!
+    '554:1': ['shield', 'sword'],                   # Galarian Darumaka: freezes its breath into snowballs for playful snowball fights!
+    '562:1': ['sword', 'legends_za'],               # Galarian Yamask: cursed clay slab possessed the Yamask and absorbs its dark power!
+    '618:1': ['shield', 'sword'],                   # Galarian Stunfisk: conspicuous lips lure prey before clamping jagged steel bear-trap fins!
+    '678:1': ['sword', 'shield'],                   # Meowstic Female: if they don't get what they want, they torment you with psychic powers!
+    '706:1': ['legends_arceus', 'scarlet'],         # Hisuian Goodra: loathes solitude and is extremely clingy—runs riot if left alone!
+    '741:3': ['moon', 'sun'],                       # Oricorio Sensu: summons the dead with dreamy dancing to curse its enemies!
+    '800:2': ['ultra_sun', 'sword'],                # Necrozma Dawn Wings: Lunala no longer has a will of its own!
+    '898:1': ['shield', 'sword'],                   # Calyrex Ice Rider: casually moved an entire forest overnight!
+}
+
+MEGA_DS_FORM_LABEL_OVERRIDES: dict[str, str] = {
+    '678:2': 'Mega Meowstic (M)',
+    '678:3': 'Mega Meowstic (F)',
+    '892:2': 'Single Strike G',
+    '892:3': 'Rapid Strike G',
+    '978:3': 'Mega Curly Form',
+    '978:4': 'Mega Droopy Form',
+    '978:5': 'Mega Stretchy Form',
+}
+
+# Faithful, complete-sentence DS 3-line fits (<= 218 px / 40 chars per line) for single-entry or
+# Hall-of-Fame Megas/Forms whose full verbatim sentence exceeds 3 DS lines (the full verbatim text
+# is ALWAYS preserved intact in `text_full` for the Strategy Guide!).
+DS_TEXT_OVERRIDES: dict[str, str] = {
+    # Megas (keyed by 'mega:<dex>:<form>')
+    'mega:12:1':  'Traps foes in a tornado strong enough to blow away a 10-ton truck, then finishes them with toxic scales.',
+    'mega:25:15': 'Smashes foes with its bolt-shaped tail, delivering a surge of electricity equal to a lightning strike.',
+    'mega:26:2':  'Resembles an X as it flies through the air with 50 million volts sparking from its ears and forked tail.',
+    'mega:52:3':  'Gigantamax power has made its body absurdly long and the coin on its forehead enormously large.',
+    'mega:130:1': 'Mega Evolution alters its brain, leaving only a destructive instinct to burn everything to cinders.',
+    'mega:133:1': 'Now even friendlier and more innocent, it tries to play with anyone nearby - crushing them under its bulk.',
+    'mega:160:1': 'Uses its arms and hoodlike fin to form giant jaws with a bite 10 times stronger than its real jaws.',
+    'mega:208:1': 'To defend against attacks, it uses magnetism to control pieces of its hard shell that have flaked off.',
+    'mega:214:1': 'A rush of energy bulks it up, but when Mega Evolution ends, it suffers terrible muscle soreness.',
+    'mega:229:1': 'Its red claws and tail tip melt from intense internal heat that is painful even to Houndoom itself.',
+    'mega:260:1': 'Water inside its body boosts its already enlarged muscles using the principles of a hydraulic pump.',
+    'mega:306:1': 'Mega Evolution turns the iron inside its body into steel armor that covers Mega Aggron completely.',
+    'mega:323:1': 'When its rage reaches a boiling point, the huge volcano on its back erupts violently with molten lava.',
+    'mega:384:1': 'A shooting star streaking across the night sky may really be Mega Rayquaza chasing a meteoroid.',
+    'mega:448:2': 'Cloaked fully in its aura, Mega Lucario Z parries every attack, battling as if gracefully dancing.',
+    'mega:460:1': 'The buds on its back sprout into giant icicles that whip up massive blizzards of -22 degrees F.',
+    'mega:478:1': 'Uses eerie ghost-infused cold air to freeze even intangible things like flames or the wind.',
+    'mega:530:1': 'Presses its arms and head into a streamlined cone and spins at high speed to destroy anything.',
+    'mega:531:1': 'Anyone who touches the extra feelers sprouted at the base of its throat falls into a deep sleep.',
+    'mega:569:1': 'Gigantamax energy thickens its toxic gas until it congeals into masses shaped like discarded toys.',
+    'mega:658:1': 'Spins a giant shuriken at high speed to make it float, then hangs upside down to ambush foes.',
+    'mega:718:5': 'Answering people\'s cries in an unprecedented crisis, Zygarde Mega Evolves to calm it with unmatched power.',
+    'mega:740:1': 'Pulverizes reinforced concrete with a light swing of either fist, each clad in thick layers of ice.',
+    'mega:823:1': 'The eight feathers on its back, called blade birds, launch off its body to attack foes on their own.',
+    'mega:834:1': 'A Galar folktale tells of this Pokémon chewing up a mountain and using the rubble to stop a flood.',
+    'mega:849:2': 'Out of control after its own poison reached its brain, it rampages and floods the land with toxic sweat.',
+    'mega:861:1': 'Transforms its leg hair to deliver power-packed drill kicks that bore huge holes in Galar\'s terrain.',
+    'mega:870:1': 'Takes on its ultimate battle formation, achieved only when the troopers and brass share total trust.',
+    'mega:879:1': 'So much power is packed in its trunk that unleashing it would level mountains and reshape the land.',
+    'mega:970:1': 'Its larger, detached petals orbit around it for defense while scattering poisonous fragments.',
+    'mega:978:5': 'Uses Mega Evolution energy to make a dish to ride on, letting it move freely - even through the air.',
+    # Regional / Alternate Forms (keyed by 'form:<dex>:<form>')
+    'form:503:1': 'Hard of heart and deft of blade, this Hisuian form unleashes turbulent blows like pounding waves.',
+    'form:671:4': 'A Florges adorned with white flowers can sync with every color\'s wavelength to draw out its power.',
+    'form:898:1': 'It\'s said this Pokémon once picked up an entire forest - and every Pokémon inside - and moved it overnight.',
+    'form:898:2': 'Legend says it saw the future and saved an entire forest\'s creatures from a meteorite strike.',
+    # Base species whose every official entry is a single >115-char sentence
+    'species:683':  'Its scent is so strong that unless a Trainer truly loves the smell, walking beside it is tough.',
+    'species:826':  'Emits psychic energy to scan and study everything around it - even over six miles away.',
+    'species:913':  'Constantly runs through shallow waters to train its legs, then competes to see who kicks most gracefully.',
+    'species:922':  'First to leap into battle when its group is attacked, defeating foes with electric martial arts.',
+    'species:939':  'Expanding and contracting its wobbly body makes its belly-button dynamo generate huge electricity.',
+    'species:942':  'Always scowls to be taken seriously, yet even crying children burst out laughing at its face.',
+    'species:944':  'Usually mellow, it sinks poison-soaked front teeth into anyone who angers it, paralyzing them.',
+    'species:951':  'The more sunlight it bathes in, the more spicy chemicals it brews - and the spicier its moves get.',
+    'species:981':  'With head and tail brain waves synced up, its psychic power is 10 times stronger than Girafarig\'s.',
+    'species:995':  'Resembles a Pokémon from a dubious magazine described as a Tyranitar from a billion years ahead.',
+    'species:1001': 'The grudge of a scribe punished for recording a king\'s evil deeds clad itself in dead leaves.',
+    'species:1010': 'Many of its traits match a futuristic Virizion featured in a paranormal magazine.',
+    'species:1012': 'A tea master\'s regrets after dying before perfecting his craft lingered in matcha and came alive.',
+}
+
 # Weighted keyword patterns for scoring wild, absurd, crazy, dark, silly, or fascinating entries
 HIGH_WILD_TERMS = [
     (r'\b(soul|souls|spirit|spirits|afterlife|ghost|curse|cursed|curses|grudge|grudges|haunt|haunts|haunted)\b', 16),
@@ -425,6 +590,7 @@ BORING_PENALTIES = [
 GAME_FLAVOR_BONUS = {
     'moon': 7, 'sun': 7, 'ultra_moon': 7, 'ultra_sun': 7,
     'legends_arceus': 8,
+    'legends_za': 7,
     'scarlet': 5, 'violet': 5,
     'sword': 5, 'shield': 5,
     'silver': 4, 'gold': 4, 'crystal': 4,
@@ -461,48 +627,82 @@ def score_text_raw(text: str) -> float:
 
 def classify_vibe(text: str) -> str:
     t = text.lower()
-    if any(k in t for k in ('soul', 'spirit', 'dead', 'dies', 'died', 'death', 'skull', 'grave', 'mummy', 'curse', 'kidnap', 'vanish', 'missing', 'blood', 'corpse', 'drain', 'spine', 'agony', 'scream', 'nightmare')):
+    if any(k in t for k in ('soul', 'spirit', 'dead', 'dies', 'died', 'death', 'skull', 'grave', 'mummy', 'curse', 'cursing', 'kidnap', 'vanish', 'missing', 'blood', 'corpse', 'drain', 'spine', 'agony', 'scream', 'nightmare', 'afterlife', 'split right open', 'rips through its skin', 'heartless', 'takes the lives', 'take the lives', 'supplant humanity', 'evil eye', 'malice')):
         return 'Unhinged Lore'
-    if any(k in t for k in ('18,000', '5,000', '1,000', 'black hole', 'mach', 'mph', 'volts', 'degrees', 'tons', 'supercomputer', 'miles', 'continents', 'steel', 'diamond', 'elephant', 'outer space', 'meteor')):
+    if any(k in t for k in ('18,000', '5,000', '1,000', '1.8 million', '50 million', 'kilocalories', 'black hole', 'mach', 'mph', 'volts', 'degrees', 'tons', 'ton ', '880 lbs', '300 feet', 'nine miles', 'supercomputer', 'miles', 'continents', 'steel', 'diamond', 'elephant', 'outer space', 'meteor', 'skyscraper', 'vaporize', 'explosion', 'explode', '10 times')):
         return 'Absurd Physics'
-    if any(k in t for k in ('lazy', 'forget', 'stagger', 'prank', 'stench', 'stink', 'drool', 'slap', 'silly', 'clumsy', 'bored', 'delicacy', 'argue', 'bicker', 'pretend', 'disguise', 'nap', 'asleep', 'hangry', 'snore')):
+    if any(k in t for k in ('lazy', 'forget', 'stagger', 'prank', 'stench', 'stink', 'drool', 'slap', 'silly', 'clumsy', 'bored', 'delicacy', 'argue', 'bicker', 'pretend', 'disguise', 'nap', 'asleep', 'hangry', 'snore', 'comfortable in there', 'stuck just one leg', 'good only at fighting', 'dislocated', 'soreness', 'irritated', 'necktie', 'leg hair', '31 cannons', 'incredibly long', 'moves about as much', 'crushing them', 'really hates', 'mercy in its heart', 'false eelektrik', 'overflow and spill', 'extremely busy', 'discarded toys', 'heating stove', 'rarely touches the ground', 'wool it had lost')):
         return 'Silly & Chaotic'
     return 'Fascinating Lore'
 
 
-def main() -> None:
-    con = sqlite3.connect(DEFAULT_DB_PATH)
+def _load_sources() -> tuple[dict[int, list[dict]], dict[str, dict], dict[str, dict]]:
+    """Load base species entries (SQLite if available, else pokedex_entries_db.json) + all Form & Mega entries."""
     by_dex: dict[int, list[dict]] = defaultdict(list)
-    by_form: dict[tuple[int, str], list[dict]] = defaultdict(list)
+    db_json_data: dict = json.loads(DB_JSON.read_text(encoding='utf-8')) if DB_JSON.is_file() else {}
 
-    for dex_no, sp_nm, form_nm, gslug, gname, gen, txt, src in con.execute(
-        'SELECT dex_number, species_name, form_name, game_slug, game_name, gen, entry_text, source FROM pokedex_entries'
-    ):
-        rec = {
-            'dex_number': dex_no,
-            'species_name': sp_nm,
-            'form_name': form_nm,
-            'game_slug': gslug,
-            'game': gname,
-            'gen': gen,
-            'text': txt,
-            'source': src,
-        }
-        if form_nm:
-            by_form[(dex_no, form_nm)].append(rec)
-        else:
-            by_dex[dex_no].append(rec)
-    con.close()
+    db_path = Path(DEFAULT_DB_PATH)
+    use_sqlite = db_path.is_file() and db_path.stat().st_size > 0
+    if use_sqlite:
+        con = sqlite3.connect(DEFAULT_DB_PATH)
+        for dex_no, sp_nm, form_nm, gslug, gname, gen, txt, src in con.execute(
+            'SELECT dex_number, species_name, form_name, game_slug, game_name, gen, entry_text, source FROM pokedex_entries'
+        ):
+            if not form_nm:
+                by_dex[dex_no].append({
+                    'dex_number': dex_no,
+                    'species_name': sp_nm,
+                    'form_name': form_nm,
+                    'game_slug': gslug,
+                    'game': gname,
+                    'gen': gen,
+                    'text': txt,
+                    'source': src,
+                })
+        con.close()
+    else:
+        for d_s, sp_rec in db_json_data.get('species', {}).items():
+            dex_no = int(sp_rec.get('dex_number') or d_s)
+            sp_nm = sp_rec.get('species_name', '')
+            for e in sp_rec.get('entries', []):
+                by_dex[dex_no].append({
+                    'dex_number': dex_no,
+                    'species_name': sp_nm,
+                    'form_name': '',
+                    'game_slug': e['game_slug'],
+                    'game': e['game'],
+                    'gen': e['gen'],
+                    'text': e['text'],
+                    'source': e['source'],
+                })
 
-    # Load existing BB2 ROM bank 442 so we preserve exact bank size (1271) & exact ROM sid -> bank442 slot mapping!
-    rom = ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))
-    lut = BB2Lookup(rom)
-    _, nat_to_sid = build_sid_nat_dex_maps(lut, ROOT)
-    n002 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/2')])
-    orig_442 = decode_gen5_text(bytes(n002.files[442]))
+    forms_raw: dict[str, dict] = db_json_data.get('forms', {})
+    megas_raw: dict[str, dict] = db_json_data.get('megas', {})
+    return by_dex, forms_raw, megas_raw
+
+
+def _resolve_nat_to_sid() -> dict[int, int]:
+    """Resolve NatDex -> BB2 internal sid via ROM if present, else existing pokedex_entries.json."""
+    if BB2_ROM.is_file():
+        rom = ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))
+        lut = BB2Lookup(rom)
+        _, nat_to_sid = build_sid_nat_dex_maps(lut, ROOT)
+        return nat_to_sid
+    if OUT_JSON.is_file():
+        prev = json.loads(OUT_JSON.read_text(encoding='utf-8')).get('species', {})
+        out = {int(k): int(v['rom_sid']) for k, v in prev.items() if 'rom_sid' in v}
+        if len(out) == 1025:
+            return out
+    raise FileNotFoundError(f'Missing both {BB2_ROM} and existing rom_sid map in {OUT_JSON}')
+
+
+def main() -> None:
+    by_dex, forms_raw, megas_raw = _load_sources()
+    nat_to_sid = _resolve_nat_to_sid()
 
     curated_species: dict[str, dict] = {}
     bank442_overrides: dict[str, str] = {}
+    bank450_overrides: dict[str, str] = {}
     vibe_counts: dict[str, int] = defaultdict(int)
     game_counts: dict[str, int] = defaultdict(int)
     hof_hits = 0
@@ -513,38 +713,57 @@ def main() -> None:
             continue
         # Deduplicate identical normalized texts (keeping earliest/canonical game label)
         uniq_by_txt: dict[str, dict] = {}
-        for c in sorted(cands, key=lambda x: (x['gen'], x['game_slug'])):
+        for c in sorted(cands, key=lambda x: (x['gen'], 0 if x['game_slug'] == 'lets_go_pikachu' else 1, x['game_slug'])):
             norm_t = re.sub(r'[^a-z0-9]+', '', c['text'].lower())
             if norm_t not in uniq_by_txt:
                 uniq_by_txt[norm_t] = c
 
         chosen = None
-        # 1. Check Hall-of-Fame hand-picked preferences first!
+        # 1. Check Hall-of-Fame hand-picked preferences first (preferring ones that fit cleanly in 3 DS lines)!
         if dex_no in HALL_OF_FAME:
             by_slug = {c['game_slug']: c for c in cands}
+            fallback_hof = None
             for pref_slug in HALL_OF_FAME[dex_no]:
                 if pref_slug in by_slug and by_slug[pref_slug]['text']:
-                    chosen = by_slug[pref_slug]
+                    _, mode = condense_to_ds_lines(by_slug[pref_slug]['text'])
+                    if mode != 'fallback':
+                        chosen = by_slug[pref_slug]
+                        hof_hits += 1
+                        break
+                    if fallback_hof is None:
+                        fallback_hof = by_slug[pref_slug]
+            if chosen is None and fallback_hof is not None:
+                # Try any clean-fit entry from this species first only if none of HoF fit cleanly?
+                # Keep HoF choice if it has an explicit DS_TEXT_OVERRIDES; otherwise score all clean candidates!
+                if f'species:{dex_no}' in DS_TEXT_OVERRIDES:
+                    chosen = fallback_hof
                     hof_hits += 1
-                    break
 
-        # 2. Otherwise pick the highest-scoring wild/absurd/fascinating candidate!
+        # 2. Otherwise pick the highest-scoring wild/absurd/fascinating candidate that fits cleanly!
         if chosen is None:
             best_sc = -1e9
             for c in uniq_by_txt.values():
                 if c['game_slug'] == 'bb2_base' and len(uniq_by_txt) > 1:
                     continue
                 sc = score_text_raw(c['text']) + GAME_FLAVOR_BONUS.get(c['game_slug'], 0)
-                # Strong preference for complete verbatim entries that fit cleanly in BW2's 3-line box
-                if wrap_for_ds(c['text'], max_px=222, max_chars=43, max_lines=3) is not None:
-                    sc += 18.0
+                _, mode = condense_to_ds_lines(c['text'])
+                if mode == 'verbatim':
+                    sc += 35.0
+                elif mode in ('tightened', 'sentence_subset'):
+                    sc += 28.0
+                else:
+                    sc -= 500.0
                 if sc > best_sc:
                     best_sc = sc
                     chosen = c
 
         assert chosen is not None
         text_full = chosen['text']
-        text_rom, is_verbatim = condense_to_ds_lines(text_full)
+        if f'species:{dex_no}' in DS_TEXT_OVERRIDES:
+            text_rom, fit_mode = condense_to_ds_lines(DS_TEXT_OVERRIDES[f'species:{dex_no}'])
+        else:
+            text_rom, fit_mode = condense_to_ds_lines(text_full)
+        assert fit_mode != 'fallback', f'Base species #{dex_no} ({chosen["species_name"]}) hit fallback: {text_rom!r}'
         vibe = classify_vibe(text_full)
         vibe_counts[vibe] += 1
         game_counts[chosen['game']] += 1
@@ -571,6 +790,185 @@ def main() -> None:
             'bank442_idx': b442_idx,
         }
 
+    # Curate all Regional & Alternate Form entries (bank 442 slots 1109..1270)
+    curated_forms: dict[str, dict] = {}
+    form_vibe_counts: dict[str, int] = defaultdict(int)
+    form_hof_hits = 0
+
+    for fkey, frec in sorted(forms_raw.items(), key=lambda kv: (kv[1]['bank442_idx'], kv[1]['dex_number'], kv[1]['form'])):
+        cands = frec.get('entries', [])
+        if not cands:
+            continue
+        uniq_by_txt: dict[str, dict] = {}
+        for c in sorted(cands, key=lambda x: (x['gen'], 0 if x['game_slug'] == 'lets_go_pikachu' else 1, x['game_slug'])):
+            norm_t = re.sub(r'[^a-z0-9]+', '', c['text'].lower())
+            if norm_t not in uniq_by_txt:
+                uniq_by_txt[norm_t] = c
+
+        chosen = None
+        if fkey in FORM_HALL_OF_FAME:
+            by_slug = {c['game_slug']: c for c in cands}
+            fallback_hof = None
+            for pref_slug in FORM_HALL_OF_FAME[fkey]:
+                if pref_slug in by_slug and by_slug[pref_slug]['text']:
+                    _, mode = condense_to_ds_lines(by_slug[pref_slug]['text'])
+                    if mode != 'fallback' or f'form:{fkey}' in DS_TEXT_OVERRIDES:
+                        chosen = by_slug[pref_slug]
+                        form_hof_hits += 1
+                        break
+                    if fallback_hof is None:
+                        fallback_hof = by_slug[pref_slug]
+
+        if chosen is None:
+            best_sc = -1e9
+            for c in uniq_by_txt.values():
+                sc = score_text_raw(c['text']) + GAME_FLAVOR_BONUS.get(c['game_slug'], 0)
+                _, mode = condense_to_ds_lines(c['text'])
+                if mode == 'verbatim':
+                    sc += 35.0
+                elif mode in ('tightened', 'sentence_subset'):
+                    sc += 28.0
+                else:
+                    sc -= 500.0
+                if sc > best_sc:
+                    best_sc = sc
+                    chosen = c
+
+        assert chosen is not None
+        text_full = chosen['text']
+        if f'form:{fkey}' in DS_TEXT_OVERRIDES:
+            text_rom, fit_mode = condense_to_ds_lines(DS_TEXT_OVERRIDES[f'form:{fkey}'])
+        else:
+            text_rom, fit_mode = condense_to_ds_lines(text_full)
+        assert fit_mode != 'fallback', f'Form {fkey} hit fallback: {text_rom!r} (full: {text_full!r})'
+        vibe = classify_vibe(text_full)
+        form_vibe_counts[vibe] += 1
+
+        b442_idx = int(frec['bank442_idx'])
+        assert str(b442_idx) not in bank442_overrides, f'Duplicate bank442_idx {b442_idx} for form {fkey}'
+        bank442_overrides[str(b442_idx)] = text_rom
+        curated_forms[fkey] = {
+            'dex_number': frec['dex_number'],
+            'rom_sid': frec['rom_sid'],
+            'form': frec['form'],
+            'form_label': frec['form_label'],
+            'species_name': frec['species_name'],
+            'source_game': chosen['game'],
+            'source_slug': chosen['game_slug'],
+            'source_gen': chosen['gen'],
+            'vibe': vibe,
+            'text_full': text_full,
+            'text_rom': text_rom,
+            'bank442_idx': b442_idx,
+        }
+
+    # Curate all 130 Mega / Primal / Ultra / Gigantamax-Mega entries (bank 442 & 450 slots 1271..1400!)
+    curated_megas: dict[str, dict] = {}
+    mega_vibe_counts: dict[str, int] = defaultdict(int)
+    mega_game_counts: dict[str, int] = defaultdict(int)
+    mega_hof_hits = 0
+    mega_c_entries: list[tuple[int, int, int, str]] = []  # (b442_idx, rom_sid, form, ds_label)
+
+    for mega_slot, (mkey, mrec) in enumerate(
+        sorted(megas_raw.items(), key=lambda kv: (kv[1]['dex_number'], kv[1]['form']))
+    ):
+        cands = mrec.get('entries', [])
+        if not cands:
+            continue
+        uniq_by_txt: dict[str, dict] = {}
+        for c in sorted(cands, key=lambda x: (x['gen'], 0 if x['game_slug'] == 'lets_go_pikachu' else 1, x['game_slug'])):
+            norm_t = re.sub(r'[^a-z0-9]+', '', c['text'].lower())
+            if norm_t not in uniq_by_txt:
+                uniq_by_txt[norm_t] = c
+
+        chosen = None
+        if mkey in MEGA_HALL_OF_FAME:
+            by_slug = {c['game_slug']: c for c in cands}
+            for pref_slug in MEGA_HALL_OF_FAME[mkey]:
+                if pref_slug in by_slug and by_slug[pref_slug]['text']:
+                    chosen = by_slug[pref_slug]
+                    mega_hof_hits += 1
+                    break
+
+        if chosen is None:
+            best_sc = -1e9
+            for c in uniq_by_txt.values():
+                sc = score_text_raw(c['text']) + GAME_FLAVOR_BONUS.get(c['game_slug'], 0)
+                _, mode = condense_to_ds_lines(c['text'])
+                if mode == 'verbatim':
+                    sc += 35.0
+                elif mode in ('tightened', 'sentence_subset'):
+                    sc += 28.0
+                else:
+                    sc -= 500.0
+                if sc > best_sc:
+                    best_sc = sc
+                    chosen = c
+
+        assert chosen is not None
+        text_full = chosen['text']
+        if f'mega:{mkey}' in DS_TEXT_OVERRIDES:
+            text_rom, fit_mode = condense_to_ds_lines(DS_TEXT_OVERRIDES[f'mega:{mkey}'])
+        else:
+            text_rom, fit_mode = condense_to_ds_lines(text_full)
+        assert fit_mode != 'fallback', f'Mega {mkey} ({mrec["form_name"]}) hit fallback: {text_rom!r} (full: {text_full!r})'
+        vibe = classify_vibe(text_full)
+        mega_vibe_counts[vibe] += 1
+        mega_game_counts[chosen['game']] += 1
+
+        rom_sid = nat_to_sid[mrec['dex_number']]
+        fm = int(mrec['form'])
+        assert 0 < rom_sid < 2048 and 0 < fm < 16, f'Mega key out of 15-bit pack range: sid={rom_sid}, fm={fm}'
+        b442_idx = 1271 + mega_slot
+        ds_label = MEGA_DS_FORM_LABEL_OVERRIDES.get(mkey, mrec['form_name'])
+        assert str(b442_idx) not in bank442_overrides, f'Duplicate bank442_idx {b442_idx} for Mega {mkey}'
+        bank442_overrides[str(b442_idx)] = text_rom
+        bank450_overrides[str(b442_idx)] = ds_label
+        mega_c_entries.append((b442_idx, rom_sid, fm, ds_label))
+
+        curated_megas[mkey] = {
+            'dex_number': mrec['dex_number'],
+            'rom_sid': rom_sid,
+            'form': fm,
+            'form_name': mrec['form_name'],
+            'ds_form_label': ds_label,
+            'source_game': chosen['game'],
+            'source_slug': chosen['game_slug'],
+            'source_gen': chosen['gen'],
+            'vibe': vibe,
+            'text_full': text_full,
+            'text_rom': text_rom,
+            'bank442_idx': b442_idx,
+        }
+
+    # Emit auto-generated C header src/mega_dex_table.h (1:1 synced with bank 442/450 slots 1271..1400)
+    hdr_lines = [
+        '/* Auto-generated by tools/curate_pokedex_entries.py — DO NOT EDIT BY HAND.',
+        ' * Exact 1:1 mapping from (rom_sid << 4) | form -> a/0/0/2[442, 450] slot (1271 + idx).',
+        ' */',
+        '#ifndef BB2_MEGA_DEX_TABLE_H',
+        '#define BB2_MEGA_DEX_TABLE_H',
+        '',
+        '#include <stdint.h>',
+        '',
+        '#define MEGA_DEX_BASE_MSG_ID  1271u',
+        f'#define MEGA_DEX_COUNT        {len(mega_c_entries)}u',
+        f'#define MEGA_DEX_MIN_BANK_CNT {1271 + len(mega_c_entries)}u',
+        '',
+        f'static const uint16_t kMegaDexEntries[{len(mega_c_entries)}] = {{',
+    ]
+    for i in range(0, len(mega_c_entries), 8):
+        chunk = mega_c_entries[i:i + 8]
+        vals = ', '.join(f'0x{((sid << 4) | fm):04X}u' for _, sid, fm, _ in chunk)
+        hdr_lines.append(f'    {vals},')
+    hdr_lines += [
+        '};',
+        '',
+        '#endif /* BB2_MEGA_DEX_TABLE_H */',
+        '',
+    ]
+    OUT_MEGA_HDR.write_text('\n'.join(hdr_lines), encoding='utf-8')
+
     # Verify all bank442 overrides strictly fit <= 3 lines and <= 43 chars/line
     max_l, max_c = 0, 0
     for idx_s, tr in bank442_overrides.items():
@@ -589,19 +987,32 @@ def main() -> None:
                 'hall_of_fame_handpicked': hof_hits,
                 'vibe_breakdown': dict(sorted(vibe_counts.items(), key=lambda x: -x[1])),
                 'top_source_games': dict(sorted(game_counts.items(), key=lambda x: -x[1])[:15]),
+                'total_forms_curated': len(curated_forms),
+                'form_hall_of_fame_handpicked': form_hof_hits,
+                'form_vibe_breakdown': dict(sorted(form_vibe_counts.items(), key=lambda x: -x[1])),
+                'total_megas_curated': len(curated_megas),
+                'mega_hall_of_fame_handpicked': mega_hof_hits,
+                'mega_vibe_breakdown': dict(sorted(mega_vibe_counts.items(), key=lambda x: -x[1])),
+                'mega_source_games': dict(sorted(mega_game_counts.items(), key=lambda x: -x[1])),
+                'total_bank442_overrides': len(bank442_overrides),
+                'total_bank450_overrides': len(bank450_overrides),
                 'ds_box_max_lines': max_l,
                 'ds_box_max_chars': max_c,
             },
             'species': curated_species,
+            'forms': curated_forms,
+            'megas': curated_megas,
             'bank442_overrides': bank442_overrides,
+            'bank450_overrides': bank450_overrides,
         }, indent=2, ensure_ascii=False),
         encoding='utf-8',
     )
-    print(f'=== Curated {len(curated_species)} Pokédex entries ({hof_hits} Hall-of-Fame handpicked) ===')
+    print(f'=== Curated {len(curated_species)} base ({hof_hits} HoF) + {len(curated_forms)} forms ({form_hof_hits} HoF) + {len(curated_megas)} Megas ({mega_hof_hits} HoF) ===')
     print(f'  DS Box check: max_lines={max_l} (<=3), max_line_chars={max_c} (<=43)')
-    print(f'  Vibe breakdown: {dict(vibe_counts)}')
-    print(f'  Top source games: {dict(sorted(game_counts.items(), key=lambda x: -x[1])[:12])}')
-    print(f'  Wrote {OUT_JSON} ({OUT_JSON.stat().st_size / 1024:.1f} KB)')
+    print(f'  Total ROM bank442 overrides: {len(bank442_overrides)} | bank450 overrides: {len(bank450_overrides)}')
+    print(f'  Mega vibes: {dict(mega_vibe_counts)}')
+    print(f'  Mega source games: {dict(sorted(mega_game_counts.items(), key=lambda x: -x[1]))}')
+    print(f'  Wrote {OUT_JSON} ({OUT_JSON.stat().st_size / 1024:.1f} KB) & {OUT_MEGA_HDR}')
 
 
 if __name__ == '__main__':
