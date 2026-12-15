@@ -298,10 +298,6 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover { border-color: #
 }
 .dex-tm-dist-meta { color: #64748b; font-size: 10px; font-weight: 700; }
 html[data-theme="dark"] .dex-tm-dist-meta { color: #a1a1aa; }
-@media (max-width: 680px) {
-  .dex-tm-loadout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dex-tm-chip.dex-tm-ab-cell { grid-column: 1 / -1; }
-}
 .dex-tm-lbl { font-size: 8.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #64748b; display: block; margin-bottom: 0; line-height: 1.15; }
 .dex-tm-desc { font-size: 10px; color: #475569; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dex-tm-ab { color: #1d4ed8; font-weight: 900; }
@@ -318,6 +314,41 @@ html[data-theme="dark"] .dex-tm-dist-meta { color: #a1a1aa; }
   background: #f8fafc; border-top: 1px solid #cbd5e1;
   padding: 3px 8px; font-size: 10.5px; line-height: 1.3; color: #475569;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .dex-tm-box { grid-column: 1 / -1; margin-top: 0; border-radius: 9px; }
+  .dex-tm-bar {
+    flex-wrap: wrap; align-items: center; gap: 6px 8px;
+    padding: 7px 9px;
+  }
+  .dex-tm-bar-ttl {
+    flex: 1 1 auto; font-size: 9.5px; letter-spacing: .06em;
+    white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25;
+  }
+  .dex-tm-bar-acts { gap: 6px; }
+  .dex-tm-bar-acts:has(> :nth-child(2)) {
+    flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  }
+  .dex-tm-bar-acts .gm-walk-btn.is-sm,
+  .dex-tm-bar-acts .dex-tr-jump-pill {
+    height: 27px; padding: 0 9px; border-radius: 6px; font-size: 11px; justify-content: center;
+  }
+  .dex-tm-bar-acts .gm-walk-btn.is-sm .ui-ic { width: 11.5px; height: 11.5px; }
+  .dex-tm-loadout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dex-tm-chip { padding: 7px 9px; gap: 2px; font-size: 11.5px; line-height: 1.28; }
+  .dex-tm-chip.dex-tm-ab-cell { grid-column: 1 / -1; }
+  .dex-tm-lbl { font-size: 8.5px; margin-bottom: 1px; }
+  .dex-tm-desc {
+    font-size: 10.5px; line-height: 1.35; margin-top: 1px;
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  .dex-tm-dist-row {
+    white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.32;
+  }
+  .dex-tm-note {
+    padding: 6px 9px; font-size: 11px; line-height: 1.38;
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
 }
 .bp-stat-tbl td.st-act { font-weight: 900; font-size: 12.5px; color: #0f172a; }
 .bp-stat-tbl td.st-act.st-plus { color: #dc2626; }
