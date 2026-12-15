@@ -178,6 +178,11 @@ HOOK_SITES = [
     (36,  0x021C6D78, 'Hook_Accent_IsPink',                0x02008BF0),
     (79,  0x021EC6C8, 'Hook_CGear_InitBaseGender',         0x02008BF0),
     (142, 0x0219D82C, 'Hook_Accent_IsPink',                0x02008BF0),
+    # Bag Auto-Sort (OV 142 Field Bag open + Sort menu preference memory + OV 286 Battle Bag open)
+    (142, 0x0219C4BA, 'Hook_Bag_InitAutoSort',             0x020086C0),
+    (142, 0x0219CDEA, 'Hook_Bag_MenuSort',                 0x0219BCD8),
+    (142, 0x0219CE06, 'Hook_Bag_MenuSort',                 0x0219BCD8),
+    (286, 0x021F4D5E, 'Hook_BattleBag_AutoSort',           0x0204A934),
     (145, 0x0219D430, 'Hook_MedalBox_GetRankPalette',      0x0219D4CC),
     (145, 0x0219D64E, 'Hook_MedalBox_GetRankPalette',      0x0219D4CC),
     (162, 0x0219E6F8, 'Hook_StartMenu_LoadBG_Tail',        0x0204B0B8),
