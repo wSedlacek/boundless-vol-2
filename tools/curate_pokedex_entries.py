@@ -32,38 +32,40 @@ OUT_MEGA_HDR = ROOT / 'src' / 'mega_dex_table.h'
 DB_JSON = ROOT / 'research' / 'pokedex_entries_db.json'
 BB2_ROM = ROOT / 'roms' / 'boundless_black2.nds'
 
-# Calibrated Gen 5 Pokédex font glyph widths (verified against live DS 222 px description box, max 3 lines)
-NARROW_CHARS = set("il!|.:;', ")
-MEDIUM_NARROW = set("Ijt1()[]fr-")
-WIDE_CHARS = set("ABCDEFGHJKLNOPQRSTUVXYZmw@#%&")
-EXTRA_WIDE = set("MW")
+# Exact BW2 main font (a/0/2/3[0] NFTR HDWC) character advance widths in pixels.
+# Reverse-engineered directly from ARM9 GFL_Font_GetGlyphWidth @ 0x020231F8 (verified:
+# vanilla BW2 a/0/0/2[442] peaks at exactly 222 px for its 28-tile BmpWin at draw_x=2).
+# With OV 296 BmpWin[3] widened to x=1, w=30 (240 px, x=8..248) at draw_x=2 (x=10..248),
+# wrapping at DS_MAX_LINE_PX = 236 px gives symmetric 10 px left/right margins and 2 px clip safety!
+DS_MAX_LINE_PX = 236
+BW2_FONT0_WIDTHS: dict[str, int] = {
+    ' ': 4, '!': 5, '"': 6, '#': 6, '$': 7, '%': 6, '&': 6, "'": 5,
+    '(': 5, ')': 5, '*': 6, '+': 6, ',': 5, '-': 5, '.': 5, '/': 6,
+    '0': 6, '1': 5, '2': 6, '3': 6, '4': 6, '5': 6, '6': 6, '7': 6,
+    '8': 6, '9': 6, ':': 5, ';': 5, '<': 5, '=': 6, '>': 5, '?': 6,
+    '@': 6, '[': 5, '\\': 6, ']': 5, '^': 6, '_': 6, '`': 5, '{': 6,
+    '|': 4, '}': 6, '~': 7,
+    'i': 3, 'l': 4, 'f': 5,
+    'é': 6, '♂': 7, '♀': 9, '…': 12,
+    '\u2018': 5, '\u2019': 5, '\u201c': 6, '\u201d': 6,
+}
 
 
-def est_px(s: str) -> int:
-    px = 0
-    for ch in s:
-        if ch in NARROW_CHARS:
-            px += 4
-        elif ch in MEDIUM_NARROW:
-            px += 5
-        elif ch in EXTRA_WIDE:
-            px += 8
-        elif ch in WIDE_CHARS:
-            px += 7
-        else:
-            px += 6
-    return px
+def exact_px(s: str) -> int:
+    """Return exact rendered pixel width in BW2 Font[0] (letter_space = 0).
+    All A-Z and remaining lowercase a-z glyphs are exactly 6 px wide."""
+    return sum(BW2_FONT0_WIDTHS.get(ch, 6) for ch in s)
 
 
-def wrap_for_ds(text: str, max_px: int = 216, max_chars: int = 40, max_lines: int = 3) -> list[str] | None:
-    """Word-wrap text into <= max_lines lines fitting the BW2 Pokédex box.
+def wrap_for_ds(text: str, max_px: int = DS_MAX_LINE_PX, max_lines: int = 3) -> list[str] | None:
+    """Word-wrap text into <= max_lines lines using exact BW2 Font[0] pixel widths.
     Returns list of lines if it fits cleanly, or None if too long."""
     words = text.split()
     lines: list[str] = []
     cur = ''
     for w in words:
         cand = f'{cur} {w}'.strip() if cur else w
-        if len(cand) <= max_chars and est_px(cand) <= max_px:
+        if exact_px(cand) <= max_px:
             cur = cand
         else:
             if cur:
@@ -71,13 +73,24 @@ def wrap_for_ds(text: str, max_px: int = 216, max_chars: int = 40, max_lines: in
                 if len(lines) >= max_lines:
                     return None
             cur = w
-            if len(cur) > max_chars or est_px(cur) > max_px:
+            if exact_px(cur) > max_px:
                 return None
     if cur:
         lines.append(cur)
-    if len(lines) <= max_lines:
-        return lines
-    return None
+    if len(lines) > max_lines:
+        return None
+    # Anti-widow polish: if a 3-line wrap strands a single short word on line 3,
+    # pull one word down from line 2 ONLY when line 2 stays >= 185 px wide (no right gap!).
+    if len(lines) == 3:
+        l3_words = lines[2].split()
+        l2_words = lines[1].split()
+        if len(l3_words) == 1 and exact_px(lines[2]) < 55 and len(l2_words) >= 3:
+            new_l2 = ' '.join(l2_words[:-1])
+            new_l3 = f'{l2_words[-1]} {lines[2]}'
+            if exact_px(new_l2) >= 185 and exact_px(new_l3) <= max_px:
+                lines[1] = new_l2
+                lines[2] = new_l3
+    return lines
 
 
 def sanitize_for_ds_font(text: str) -> str:
@@ -89,14 +102,14 @@ def sanitize_for_ds_font(text: str) -> str:
 
 
 def condense_to_ds_lines(text: str) -> tuple[str, str]:
-    """Fit an official Pokédex entry cleanly into <= 3 lines for BW2's Pokédex screen.
+    """Fit an official Pokédex entry cleanly into <= 3 lines for BW2's widened Pokédex box.
     Returns (wrapped_text, fit_mode) where fit_mode is one of:
-      'verbatim'        - full official entry fits verbatim in <= 3 lines (<= 218 px / 40 chars)
+      'verbatim'        - full official entry fits verbatim in <= 3 lines (<= 236 exact px)
       'tightened'       - all sentences preserved via minor non-destructive tightening
       'sentence_subset' - complete self-contained sentence subset (no mid-sentence cut)
       'fallback'        - last-resort clause trim (should be 0 across final curated output!)"""
     text = sanitize_for_ds_font(text)
-    wrapped = wrap_for_ds(text, max_px=218, max_chars=40, max_lines=3)
+    wrapped = wrap_for_ds(text, max_px=DS_MAX_LINE_PX, max_lines=3)
     if wrapped:
         return '\n'.join(wrapped), 'verbatim'
 
@@ -125,7 +138,7 @@ def condense_to_ds_lines(text: str) -> tuple[str, str]:
         if t2 and t2[0].islower():
             t2 = t2[0].upper() + t2[1:]
         t = ' '.join(t2.split())
-        w = wrap_for_ds(t, max_px=218, max_chars=40, max_lines=3)
+        w = wrap_for_ds(t, max_px=DS_MAX_LINE_PX, max_lines=3)
         if w:
             return '\n'.join(w), 'tightened'
 
@@ -137,7 +150,7 @@ def condense_to_ds_lines(text: str) -> tuple[str, str]:
         # Prefix subsets (always self-contained!)
         for k in range(len(sents) - 1, 0, -1):
             sub = ' '.join(sents[:k])
-            w = wrap_for_ds(sub, max_px=218, max_chars=40, max_lines=3)
+            w = wrap_for_ds(sub, max_px=DS_MAX_LINE_PX, max_lines=3)
             if w:
                 cands.append((score_text_raw(sub) + len(sub) * 0.06 + 2.0, w))
         # Standalone non-first sentences ONLY if they don't start with dangling referents
@@ -145,7 +158,7 @@ def condense_to_ds_lines(text: str) -> tuple[str, str]:
         for s in sents[1:]:
             if dangling.match(s) or re.search(r'\b(her death|create one|these spores|this way|doing so)\b', s, re.I):
                 continue
-            w = wrap_for_ds(s, max_px=218, max_chars=40, max_lines=3)
+            w = wrap_for_ds(s, max_px=DS_MAX_LINE_PX, max_lines=3)
             if w:
                 cands.append((score_text_raw(s) + len(s) * 0.08, w))
         if cands:
@@ -160,10 +173,10 @@ def condense_to_ds_lines(text: str) -> tuple[str, str]:
         if words[-1].rstrip(',;:-').lower() in bad_end:
             continue
         cand = ' '.join(words).rstrip(',;:- ') + '.'
-        w = wrap_for_ds(cand, max_px=218, max_chars=40, max_lines=3)
+        w = wrap_for_ds(cand, max_px=DS_MAX_LINE_PX, max_lines=3)
         if w:
             return '\n'.join(w), 'fallback'
-    return '\n'.join(wrap_for_ds(t[:105] + '.', max_px=218, max_chars=40, max_lines=3) or [t[:38]]), 'fallback'
+    return '\n'.join(wrap_for_ds(t[:115] + '.', max_px=DS_MAX_LINE_PX, max_lines=3) or [t[:40]]), 'fallback'
 
 
 # =============================================================================
@@ -759,10 +772,9 @@ def main() -> None:
 
         assert chosen is not None
         text_full = chosen['text']
-        if f'species:{dex_no}' in DS_TEXT_OVERRIDES:
+        text_rom, fit_mode = condense_to_ds_lines(text_full)
+        if fit_mode not in ('verbatim', 'tightened') and f'species:{dex_no}' in DS_TEXT_OVERRIDES:
             text_rom, fit_mode = condense_to_ds_lines(DS_TEXT_OVERRIDES[f'species:{dex_no}'])
-        else:
-            text_rom, fit_mode = condense_to_ds_lines(text_full)
         assert fit_mode != 'fallback', f'Base species #{dex_no} ({chosen["species_name"]}) hit fallback: {text_rom!r}'
         vibe = classify_vibe(text_full)
         vibe_counts[vibe] += 1
@@ -836,10 +848,9 @@ def main() -> None:
 
         assert chosen is not None
         text_full = chosen['text']
-        if f'form:{fkey}' in DS_TEXT_OVERRIDES:
+        text_rom, fit_mode = condense_to_ds_lines(text_full)
+        if fit_mode not in ('verbatim', 'tightened') and f'form:{fkey}' in DS_TEXT_OVERRIDES:
             text_rom, fit_mode = condense_to_ds_lines(DS_TEXT_OVERRIDES[f'form:{fkey}'])
-        else:
-            text_rom, fit_mode = condense_to_ds_lines(text_full)
         assert fit_mode != 'fallback', f'Form {fkey} hit fallback: {text_rom!r} (full: {text_full!r})'
         vibe = classify_vibe(text_full)
         form_vibe_counts[vibe] += 1
@@ -907,10 +918,9 @@ def main() -> None:
 
         assert chosen is not None
         text_full = chosen['text']
-        if f'mega:{mkey}' in DS_TEXT_OVERRIDES:
+        text_rom, fit_mode = condense_to_ds_lines(text_full)
+        if fit_mode not in ('verbatim', 'tightened') and f'mega:{mkey}' in DS_TEXT_OVERRIDES:
             text_rom, fit_mode = condense_to_ds_lines(DS_TEXT_OVERRIDES[f'mega:{mkey}'])
-        else:
-            text_rom, fit_mode = condense_to_ds_lines(text_full)
         assert fit_mode != 'fallback', f'Mega {mkey} ({mrec["form_name"]}) hit fallback: {text_rom!r} (full: {text_full!r})'
         vibe = classify_vibe(text_full)
         mega_vibe_counts[vibe] += 1
@@ -969,14 +979,19 @@ def main() -> None:
     ]
     OUT_MEGA_HDR.write_text('\n'.join(hdr_lines), encoding='utf-8')
 
-    # Verify all bank442 overrides strictly fit <= 3 lines and <= 43 chars/line
-    max_l, max_c = 0, 0
+    # Verify all bank442 overrides strictly fit <= 3 lines and <= DS_MAX_LINE_PX exact pixels
+    max_l, max_c, max_p = 0, 0, 0
+    widest_entry = ('', '')
     for idx_s, tr in bank442_overrides.items():
         lines = tr.split('\n')
         assert len(lines) <= 3, f'Bank 442 idx {idx_s} exceeds 3 lines: {tr!r}'
         max_l = max(max_l, len(lines))
         for ln in lines:
-            assert len(ln) <= 44, f'Bank 442 idx {idx_s} line too long ({len(ln)}): {ln!r}'
+            px = exact_px(ln)
+            assert px <= DS_MAX_LINE_PX, f'Bank 442 idx {idx_s} line too wide ({px}px > {DS_MAX_LINE_PX}px): {ln!r}'
+            if px > max_p:
+                max_p = px
+                widest_entry = (idx_s, ln)
             max_c = max(max_c, len(ln))
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
@@ -998,6 +1013,7 @@ def main() -> None:
                 'total_bank450_overrides': len(bank450_overrides),
                 'ds_box_max_lines': max_l,
                 'ds_box_max_chars': max_c,
+                'ds_box_max_px': max_p,
             },
             'species': curated_species,
             'forms': curated_forms,
@@ -1008,7 +1024,7 @@ def main() -> None:
         encoding='utf-8',
     )
     print(f'=== Curated {len(curated_species)} base ({hof_hits} HoF) + {len(curated_forms)} forms ({form_hof_hits} HoF) + {len(curated_megas)} Megas ({mega_hof_hits} HoF) ===')
-    print(f'  DS Box check: max_lines={max_l} (<=3), max_line_chars={max_c} (<=43)')
+    print(f'  DS Box check: max_lines={max_l} (<=3), max_line_px={max_p}px (<={DS_MAX_LINE_PX}px, slot {widest_entry[0]}: {widest_entry[1]!r}), max_chars={max_c}')
     print(f'  Total ROM bank442 overrides: {len(bank442_overrides)} | bank450 overrides: {len(bank450_overrides)}')
     print(f'  Mega vibes: {dict(mega_vibe_counts)}')
     print(f'  Mega source games: {dict(sorted(mega_game_counts.items(), key=lambda x: -x[1]))}')

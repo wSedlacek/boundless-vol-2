@@ -135,7 +135,7 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 #define DEX_CLACT_SetVisible          ((fn_void_ptr_u32)0x0204C125u)
 #define DEX_CLACT_SetAutoAnm          ((fn_void_ptr_u32)0x0204C319u)
 #define DEX_CLACT_SetPlttNo           ((fn_void_ptr_2u32)0x0204C379u)
-#define DEX_CLACT_SetBgPri            ((fn_void_ptr_u32)0x0204C439u)
+#define DEX_CLACT_SetBgPri            ((fn_void_ptr_u32)0x0204C469u) // bits 16..17 = OAM BG priority (0..3)
 
 // Overlay 296 (Pokédex Card Engine)
 #define DEX_OV296_CardUpdate          ((fn_ov296_card_update)0x0219DE51u)
@@ -434,7 +434,7 @@ typedef struct {
     uint8_t  evo_modal;      // 1 when full-screen Top EVOLUTIONS browser is open (for 3+ branch lines like Eevee)
     uint8_t  evo_modal_top;  // Top visible scroll index inside EVOLUTIONS browser
     uint8_t  info_page;      // 0=Combat Overview (Stats/Abilities/Weak/Evo), 1=Matchups & Details (SELECT toggle)
-    uint8_t  pad_state;
+    uint8_t  btm_icons_defer; // 1 while MOVES is fading in/out so bottom OAM icons never float over black
     // Native BW2 GFL_CLACT sprite handles for official a/0/8/2 Type & Category icons
     uint32_t pltt_sub;
     uint32_t pltt_main;
@@ -871,6 +871,14 @@ static void clear_btm_icons(void) {
     }
 }
 
+static void set_btm_icons_visible(uint32_t vis) {
+    for (uint32_t i = 0u; i < MAX_BTM_ICONS; i++) {
+        if (s_dex.btm_clwk[i]) {
+            DEX_CLACT_SetVisible(s_dex.btm_clwk[i], vis);
+        }
+    }
+}
+
 static void release_all_icon_resources(void) {
     clear_top_icons();
     clear_btm_icons();
@@ -943,14 +951,14 @@ static uint32_t add_top_icon(uint32_t dat_id, uint32_t pal_no, int32_t left_x, i
     wk.pos_y   = (int16_t)(top_y + 8);
     wk.anmseq  = 0u;
     wk.softpri = 0u;
-    wk.bgpri   = 0u;
+    wk.bgpri   = 1u;
     void* clwk = DEX_CLACT_WK_Create(s_dex.clact_unit, cgr, s_dex.pltt_sub, s_dex.cell_icons, &wk, 1u, s_dex.heap_id);
     if (!clwk) {
         DEX_CLGRP_CGR_Release(cgr);
         return 0u;
     }
     DEX_CLACT_SetPlttNo(clwk, pal_no, 1u);
-    DEX_CLACT_SetBgPri(clwk, 0u);
+    DEX_CLACT_SetBgPri(clwk, 1u);
     DEX_CLACT_SetAutoAnm(clwk, 0u);
     DEX_CLACT_SetVisible(clwk, 1u);
     s_dex.top_cgr[slot]  = cgr;
@@ -982,14 +990,14 @@ static uint32_t set_btm_cat_icon(uint32_t slot, uint32_t cat_id, int32_t left_x,
     wk.pos_y   = (int16_t)(vis_top_y - 1 + 8);
     wk.anmseq  = 0u;
     wk.softpri = 0u;
-    wk.bgpri   = 0u;
+    wk.bgpri   = 1u;
     void* clwk = DEX_CLACT_WK_Create(s_dex.clact_unit, s_dex.cat_cgr_main[cat_id],
                                      s_dex.pltt_main, s_dex.cell_icons, &wk, 0u, s_dex.heap_id);
     if (!clwk) return 0u;
     DEX_CLACT_SetPlttNo(clwk, DEX_CatIcon_GetPlttNo(cat_id), 1u);
-    DEX_CLACT_SetBgPri(clwk, 0u);
+    DEX_CLACT_SetBgPri(clwk, 1u);
     DEX_CLACT_SetAutoAnm(clwk, 0u);
-    DEX_CLACT_SetVisible(clwk, 1u);
+    DEX_CLACT_SetVisible(clwk, s_dex.btm_icons_defer ? 0u : 1u);
     s_dex.btm_clwk[slot] = clwk;
     return 1u;
 }
@@ -3564,6 +3572,15 @@ void c_hook_dex_detail_on_button(void* tab_mgr, void* common_work, uint32_t btn_
             s_form_has_override = 0u;
         }
     }
+    // Hide bottom MOVES category OAM sprites immediately on tab-switch or exit so they never float
+    // over black while MAIN BLDCNT fades BGs (MAIN OBJ is excluded from fade to keep nav bar bright!)
+    if (s_dex.active && s_is_moves_tab) {
+        if (btn_ret == 1u || btn_ret == 2u || btn_ret == 10u || btn_ret == 11u ||
+            (btn_ret >= 5u && btn_ret <= 9u) || (btn_ret >= 14u && btn_ret <= 18u)) {
+            s_dex.btm_icons_defer = 1u;
+            set_btm_icons_visible(0u);
+        }
+    }
     if (btn_ret == 5u && detail_work) {
         *(uint32_t*)((uint8_t*)detail_work + 0x28u) = 5u;
     }
@@ -3826,6 +3843,17 @@ void c_hook_dex_info_init(void* common_work, void* tab_work, void* param) {
         }
     }
 
+    // Include SUB OBJ (bit 4 = 0x10) in OV 298's SUB fade plane1 so top-screen Type & Category icons
+    // fade smoothly in hardware lockstep with the rest of the top screen during tab switches & exits!
+    {
+        uint32_t* sub_fade = *(uint32_t**)((uint8_t*)tab_work + 0x10u);
+        if (sub_fade) {
+            sub_fade[0] |= 0x10u;
+        }
+    }
+    // Defer showing bottom MOVES OAM icons until fade-in finishes (first active frame of info_keys)
+    s_dex.btm_icons_defer = s_is_moves_tab ? 1u : 0u;
+
     s_dex.active = 1u;
     sync_species_from_param(param);
     if (!s_is_moves_tab && (s_evo_jump_sp != 0u || s_form_has_override)) {
@@ -3917,6 +3945,12 @@ uint32_t c_hook_dex_info_touch(void* common_work, void* tab_work, void* param) {
 __attribute__((used))
 void c_hook_dex_info_keys(void* common_work, void* tab_work, void* param) {
     if (!s_dex.active) return;
+
+    // Reveal deferred bottom MOVES OAM icons once OV 298 enters State 3 (fade-in complete!)
+    if (s_dex.btm_icons_defer) {
+        s_dex.btm_icons_defer = 0u;
+        set_btm_icons_visible(1u);
+    }
 
     uint32_t keys = DEX_HID_GetPressed();
     uint32_t rep  = DEX_HID_GetRepeat();
@@ -4110,6 +4144,13 @@ void c_hook_dex_info_end(void* common_work, void* tab_work, void* param) {
 
         zero_bytes(&s_dex, sizeof(s_dex));
         init_icon_handles();
+    }
+    // Restore OV 298's original SUB fade plane1 (clear SUB OBJ bit 4) before returning
+    if (tab_work) {
+        uint32_t* sub_fade = *(uint32_t**)((uint8_t*)tab_work + 0x10u);
+        if (sub_fade) {
+            sub_fade[0] &= ~0x10u;
+        }
     }
     DEX_OV298_InfoEndHookOrig(common_work, tab_work, param);
 }
