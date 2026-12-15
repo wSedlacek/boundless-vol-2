@@ -3939,6 +3939,7 @@ def main() -> None:
             )
             spreads_html.append(
                 '<article class="route-spread" id="zone-32" data-zid="32">'
+                '<div class="rs-main-sec">'
                 '<div class="rs-hdr"><div class="rs-hdr-left">'
                 '<h4 class="rs-title">Castelia City — ROM-Verified Master City Map &amp; Building Directory</h4>'
                 '<span class="rs-sub">All 5 Piers (West → East), 4 Radial Streets, North Boulevard, Secret Game Corner &amp; Harlequin Hunt</span>'
@@ -3949,8 +3950,9 @@ def main() -> None:
                 f'<div class="atlas-stage-col">{castelia_svg}</div>'
                 f'<div class="atlas-key">{c_key_html}</div>'
                 '</div>'
-                f'{puzzles_html}'
                 f'{render_map_interior_trainers(32)}'
+                '</div>'
+                f'{puzzles_html}'
                 f'{c_beats_html}'
                 '</article>'
             )
@@ -4433,6 +4435,7 @@ def main() -> None:
             pano_hint = ''
             spread_card_html = (
                 f'<article class="route-spread" id="zone-{zid}" data-zid="{zid}">'
+                f'<div class="rs-main-sec">'
                 f'<div class="rs-hdr">'
                 f'<div class="rs-hdr-left">'
                 f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
@@ -4448,6 +4451,7 @@ def main() -> None:
                 f'{pano_hint}'
                 f'<div class="pano-track">' if map_ar >= 3.2 else
                 f'<article class="route-spread" id="zone-{zid}" data-zid="{zid}">'
+                f'<div class="rs-main-sec">'
                 f'<div class="rs-hdr">'
                 f'<div class="rs-hdr-left">'
                 f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
@@ -4473,6 +4477,7 @@ def main() -> None:
                 f'{enc_strip_html}'
                 f'{route_tr_strip_html}'
                 f'{interior_tr_html}'
+                f'</div>'
                 f'{area_beats_html}'
                 f'</article>'
             )
@@ -4990,11 +4995,14 @@ def main() -> None:
             sd_id_cls += ' sd-no-ports'
         return (
             f'<article class="sd-card{rival_cls}"{sd_id_attr} style="border-color:{acc}">'
-            f'<div class="sd-hdr" style="background:linear-gradient(135deg,{acc} 0%,var(--hdr-fade) 100%)">'
-            f'<div class="sd-topbar">'
-            f'<span class="sd-kicker" title="{html.escape(_sd_k_full_plain)}">{_sd_kicker_h}</span>'
+            f'<div class="sd-topbar card-stk-hdr" style="background:linear-gradient(135deg,{acc} 0%,var(--hdr-fade) 100%)">'
+            f'<div class="stk-swap">'
+            f'<span class="stk-kicker"><span class="sd-kicker" title="{html.escape(_sd_k_full_plain)}">{_sd_kicker_h}</span></span>'
+            f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">{_sd_title_h}</span></span>'
+            f'</div>'
             f'{rival_trk}'
             f'</div>'
+            f'<div class="sd-hdr" style="background:linear-gradient(135deg,{acc} 0%,var(--hdr-fade) 100%)">'
             f'<div class="{sd_id_cls}">'
             f'{sd_ports_html}'
             f'<div class="sd-id-text">'
@@ -5387,12 +5395,15 @@ def main() -> None:
         )
         return (
             f'<article class="gift-page" id="{gid_anc}">'
-            f'<div class="gp-banner">'
-            f'<div class="gp-topbar">'
-            f'<div class="gp-kicker" title="{html.escape(_gp_k_full)}">{_gp_k_html}</div>'
+            f'<div class="gp-topbar card-stk-hdr">'
+            f'<div class="stk-swap">'
+            f'<span class="stk-kicker"><div class="gp-kicker" title="{html.escape(_gp_k_full)}">{_gp_k_html}</div></span>'
+            f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">{html.escape(g["headline"])}</span></span>'
+            f'</div>'
             f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark gift claimed &amp; add to Pokédex" aria-label="Mark gift claimed">'
             f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(d["g_trk"])}" data-trk-also="{html.escape(d["also_str"])}"></label>'
             f'</div>'
+            f'<div class="gp-banner">'
             f'<h3 title="{html.escape(g["headline"])}">{html.escape(g["headline"])}</h3>'
             f'<div class="gp-claim"><b>Where &amp; Who:</b> {html.escape(g["giver"])} &nbsp;|&nbsp; <b>When:</b> {html.escape(g["when"])}</div>'
             f'</div>'
@@ -5460,11 +5471,14 @@ def main() -> None:
             f'<article class="gift-page gift-choice-card" id="{html.escape(choice_anc)}" data-choice-group="{html.escape(group_id)}" '
             f'data-starter-sync="{"1" if is_starter else "0"}">'
             f'<input type="checkbox" class="trk-cb gp-choice-trk" data-trk="{html.escape(trk_key)}" style="display:none" aria-hidden="true">'
-            f'<div class="gp-banner">'
-            f'<div class="gp-topbar">'
-            f'<div class="gp-kicker" title="{html.escape(kicker)}">{kicker_html}</div>'
+            f'<div class="gp-topbar card-stk-hdr">'
+            f'<div class="stk-swap">'
+            f'<span class="stk-kicker"><div class="gp-kicker" title="{html.escape(kicker)}">{kicker_html}</div></span>'
+            f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">{headline_html}</span></span>'
+            f'</div>'
             f'<span class="gp-choice-status" data-choice-status>○ Choose 1<span class="k-extra"> of {len(parts)}</span></span>'
             f'</div>'
+            f'<div class="gp-banner">'
             f'<h3 title="{html.escape(headline)}">{headline_html}</h3>'
             f'<div class="gp-claim"><b>Where &amp; Who:</b> {html.escape(first_g["giver"])} &nbsp;|&nbsp; <b>When:</b> {html.escape(first_g["when"])}</div>'
             f'</div>'
@@ -6001,11 +6015,14 @@ def main() -> None:
             )
         return (
             f'<div class="mb-card"{mb_id_attr}>'
-            f'<div class="mb-hdr" style="border-top:4px solid {accent}">'
-            f'<div class="mb-topbar">'
-            f'<span class="mb-kind-pill" title="{html.escape(kind_txt)}" style="background:{accent};color:{_contrast_fg(accent)}">{html.escape(kind_txt)}</span>'
+            f'<div class="mb-topbar card-stk-hdr" style="border-top:4px solid {accent}">'
+            f'<div class="stk-swap">'
+            f'<span class="stk-kicker"><span class="mb-kind-pill" title="{html.escape(kind_txt)}" style="background:{accent};color:{_contrast_fg(accent)}">{html.escape(kind_txt)}</span></span>'
+            f'<span class="stk-ttl"><span class="stk-dot" style="background:{accent}"></span><span class="stk-ttl-txt">{html.escape(title_clean)}</span></span>'
+            f'</div>'
             f'{mb_trk_html}'
             f'</div>'
+            f'<div class="mb-hdr">'
             f'{hero_id_html}'
             f'{mb_stats_bar_html}'
             f'{mb_desc_html}'
@@ -7700,11 +7717,14 @@ def main() -> None:
 
         return (
             f'<article class="boss-spread milestone-page" id="boss-{slug}">'
-            f'<div class="mp-hero" style="border-top:4px solid {theme}">'
-            f'<div class="mp-topbar">'
-            f'<span class="mp-pill-reg" title="{html.escape(region_txt)}" style="background:{theme};color:{_contrast_fg(theme)}">{html.escape(region_txt)}</span>'
+            f'<div class="mp-topbar card-stk-hdr" style="border-top:4px solid {theme}">'
+            f'<div class="stk-swap">'
+            f'<span class="stk-kicker"><span class="mp-pill-reg" title="{html.escape(region_txt)}" style="background:{theme};color:{_contrast_fg(theme)}">{html.escape(region_txt)}</span></span>'
+            f'<span class="stk-ttl"><span class="stk-dot" style="background:{theme}"></span><span class="stk-ttl-txt">{html.escape(boss_disp_name)}</span></span>'
+            f'</div>'
             f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark boss defeated" aria-label="Mark boss defeated"><input type="checkbox" class="trk-cb" data-trk="boss:{html.escape(slug)}"></label>'
             f'</div>'
+            f'<div class="mp-hero">'
             f'<div class="mp-id-row{" mp-id-has-badge" if _gb_info else ""}">'
             f'<div class="mp-pedestal is-click" style="border-color:{theme}"{_tr_link_attrs(n_tid, boss_disp_name, chal_tid=c_tid)}>'
             f'{portrait_img}'
@@ -10214,7 +10234,7 @@ html[data-theme="dark"], html[data-theme="dark"] body {{ background: #09090b; co
 html[data-theme="dark"] {{ --page-bg: #09090b; color-scheme: dark; }}
 * {{ box-sizing: border-box; }}
 html.no-trans, html.no-trans * {{ transition: none !important; }}
-html {{ height: 100%; background: var(--page-bg); }}
+html {{ height: 100%; background: var(--page-bg); overscroll-behavior-y: none; }}
 body {{
   margin: 0;
   min-height: 100%;
@@ -10224,6 +10244,7 @@ body {{
   background: var(--page-bg);
   color: var(--ink);
   line-height: 1.5;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
 }}
 button, input, select {{ font-family: inherit; }}
@@ -10235,6 +10256,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   width: 100%;
   max-width: 1260px;
   margin: 0 auto;
+  padding-top: var(--topbar-h, 96px);
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -10364,7 +10386,7 @@ html[data-theme="dark"] .tbl-scroll {{
   min-width: 0;
 }}
 /* Sticky Interactive Guide Header + Milestone Journey Path */
-:root {{ --hdr-offset: 126px; --scroll-bot-pad: 52px; }}
+:root {{ --topbar-h: 96px; --hdr-offset: 126px; --scroll-bot-pad: 52px; }}
 html {{
   scroll-padding-top: var(--hdr-offset, 126px);
   scroll-padding-bottom: var(--scroll-bot-pad, 52px);
@@ -10448,17 +10470,20 @@ html[data-theme="dark"] .dex-back-btn:hover {{
   background: #1d1d24; border-color: #464654; color: #fafafa;
 }}
 .topbar {{
-  position: sticky; top: 0; z-index: 60;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  width: 100%; max-width: 1260px; margin: 0 auto;
   background: rgba(255,255,255,.95); color: #0f172a;
   backdrop-filter: blur(10px);
   border-bottom: 1px solid #cbd5e1;
   box-shadow: 0 4px 16px rgba(15,23,42,.08);
   padding: 6px 16px 7px;
   display: flex; flex-direction: column; gap: 6px;
+  overscroll-behavior: none;
 }}
 .topbar-row1 {{
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex-wrap: nowrap; min-height: 28px;
+  touch-action: none; overscroll-behavior: none;
 }}
 .topbar-left {{
   display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto;
@@ -10545,6 +10570,7 @@ html[data-diff="challenge"] .tb-diff-dot {{ background: #dc2626; box-shadow: 0 0
   padding: 9px;
   background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
   box-shadow: 0 16px 40px rgba(15,23,42,.18);
+  touch-action: pan-y; overscroll-behavior: contain;
 }}
 .tb-dd.open .tb-pop {{ display: block; }}
 .tb-ref-pop {{ width: 360px; max-width: 92vw; }}
@@ -10637,6 +10663,7 @@ html[data-diff="challenge"] .tb-diff-btn {{
   position: relative; overflow: visible;
   -webkit-overflow-scrolling: touch; scrollbar-width: none;
   padding: 4px 2px 0; user-select: none;
+  touch-action: pan-x; overscroll-behavior: contain;
 }}
 @media (max-width: 960px) {{
   .journey-sc {{
@@ -10781,13 +10808,15 @@ html[data-diff="challenge"] .tb-diff-btn {{
 .toc-grid {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px; align-items: stretch; }}
 @media (max-width: 920px) {{ .toc-grid {{ grid-template-columns: minmax(0, 1fr); }} }}
 .toc-panel {{
-  background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px 15px;
-  display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%;
+  background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 0 15px 14px;
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; overflow: clip;
 }}
 .toc-panel-hdr {{
   display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap;
   font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .07em; color: #334155;
-  padding-bottom: 6px; border-bottom: 1.5px solid #e2e8f0;
+  margin: 0 -15px; padding: 11px 15px 8px; background: #f8fafc; border-bottom: 1.5px solid #e2e8f0;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
 }}
 .toc-panel-hdr span {{ font-size: 10.5px; font-weight: 700; text-transform: none; letter-spacing: 0; color: #64748b; }}
 .toc-list {{ list-style: none; padding: 0; margin: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }}
@@ -10866,11 +10895,16 @@ code {{
 /* Interactive In-Game Unova Map Box + Live Spotlight + Visual Level Cap Ladder */
 .map-card {{
   background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
-  padding: 13px 14px; color: #0f172a;
+  padding: 0 14px 13px; color: #0f172a;
   display: flex; flex-direction: column; gap: 10px;
-  box-shadow: 0 2px 10px rgba(15,23,42,.06);
+  box-shadow: 0 2px 10px rgba(15,23,42,.06); overflow: clip;
 }}
-.map-hdr {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }}
+.map-hdr {{
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 -14px; padding: 11px 14px 8px; background: #ffffff; border-bottom: 1px solid #e2e8f0;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
+}}
 .map-hdr b {{ font-size: 13px; color: #b45309; text-transform: uppercase; letter-spacing: .05em; }}
 .map-hdr span {{ font-size: 11px; color: #475569; }}
 .map-stage {{ position: relative; width: 100%; aspect-ratio: 256 / 168; border-radius: 9px; overflow: visible; background: #e2e8f0; }}
@@ -11060,10 +11094,18 @@ code {{
 .ctl-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }}
 @media (max-width: 820px) {{ .ctl-grid {{ grid-template-columns: 1fr; gap: 11px; }} }}
 .ctl-card {{
-  background: #f8fafc; border: 1px solid #cbd5e1; border-top: 3.5px solid var(--ctl-c, #2563eb);
-  border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
+  background: #f8fafc; border: 1px solid #cbd5e1; border-top: 0;
+  border-radius: 10px; padding: 0 15px 13px; display: flex; flex-direction: column; gap: 8px;
+  overflow: clip;
 }}
-.ctl-card-hdr {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+.ctl-card-hdr {{
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 -15px; padding: 11px 15px 8px;
+  background: #f8fafc; border-top: 3.5px solid var(--ctl-c, #2563eb); border-bottom: 1px solid transparent;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease, border-bottom-color .16s ease;
+}}
+.ctl-card-hdr.is-stuck {{ border-bottom-color: #cbd5e1; }}
 .ctl-card-ttl {{ display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 900; color: #0f172a; }}
 .ctl-kbd {{
   display: inline-flex; align-items: center; justify-content: center;
@@ -11074,11 +11116,13 @@ code {{
 .ctl-list {{ margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 12.2px; color: #334155; line-height: 1.48; }}
 .ctl-list b {{ color: #0f172a; }}
 .opt-panel {{
-  background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 11px; overflow: hidden;
+  background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 11px; overflow: clip;
 }}
 .opt-panel-hdr {{
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding: 11px 15px; background: #f1f5f9; color: #0f172a; border-bottom: 1px solid #cbd5e1;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
 }}
 .opt-panel-hdr h3 {{ margin: 0; font-size: 14.5px; font-weight: 900; color: #0f172a; }}
 .opt-panel-hdr span {{ font-size: 11px; font-weight: 700; color: #b45309; }}
@@ -11199,8 +11243,13 @@ html[data-theme="dark"] .pg-wave-hdr {{
 .spread-2col {{ display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }}
 @media (max-width: 860px) {{ .spread-2col {{ grid-template-columns: 1fr; }} }}
 .lead-prose {{ font-size: 13.5px; color: #1e293b; margin: 0 0 14px; background: #fff; padding: 14px 16px; border-left: 4px solid var(--gold); border-radius: 0 8px 8px 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }}
-.sidebar-box {{ background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }}
-.sb-title {{ font-weight: 900; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--navy); border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; }}
+.sidebar-box {{ background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0 14px 12px; margin-bottom: 14px; overflow: clip; }}
+.sb-title {{
+  font-weight: 900; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--navy);
+  border-bottom: 2px solid var(--line); margin: 0 -14px 8px; padding: 10px 14px 7px; background: #ffffff;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
+}}
 .chk-list {{ list-style: none; padding: 0; margin: 0; font-size: 12.5px; }}
 .chk-list li {{ padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; display: flex; align-items: flex-start; gap: 6px; transition: background .14s, border-color .14s; }}
 .chk {{ color: var(--gold); font-weight: 900; flex-shrink: 0; line-height: 1.4; }}
@@ -11223,7 +11272,7 @@ html[data-theme="dark"] .pg-wave-hdr {{
   letter-spacing: .04em; color: var(--navy); border-left: 5px solid var(--gold); padding-left: 10px;
 }}
 .enc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 12px; margin-bottom: 16px; }}
-.area-card {{ background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; }}
+.area-card {{ background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; overflow: clip; }}
 .area-seasonal {{ border-color: #93c5fd; }}
 .area-deferred {{ background: #f8fafc; border-style: dashed; }}
 .area-hdr {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 9px; gap: 6px; }}
@@ -11368,14 +11417,20 @@ html[data-theme="dark"] .pg-wave-hdr {{
 .rs-tr-wrap {{ margin-top: 0; background: #f8fafc; border: 0; border-top: 2px solid #cbd5e1; border-radius: 0; padding: 12px 14px 14px; color: #0f172a; }}
 .rs-tr-hdr {{ font-size: 12px; font-weight: 900; color: #991b1b; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }}
 .rs-tr-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 8px; }}
-.sc-card {{ background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 0 10px 10px 0; padding: 12px 14px; margin: 10px 0; box-shadow: 0 3px 10px rgba(15,23,42,.06); }}
-.sc-hdr {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }}
+.sc-card {{ background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 0 10px 10px 0; padding: 0 14px 12px; margin: 10px 0; box-shadow: 0 3px 10px rgba(15,23,42,.06); overflow: clip; }}
+.sc-hdr {{
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  margin: 0 -14px 6px; padding: 10px 14px 7px; background: #ffffff; border-bottom: 1px solid transparent;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease, border-bottom-color .16s ease;
+}}
+.sc-hdr.is-stuck {{ border-bottom-color: #cbd5e1; }}
 .sc-kicker {{ font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }}
 .sc-title {{ margin: 2px 0; font-size: 15.5px; font-weight: 900; color: #0f172a; }}
 .sc-loc {{ font-size: 11.5px; font-weight: 700; color: #475569; }}
 .sc-rew {{ background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; }}
 .sc-desc {{ margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: #1e293b; }}
-.gym-lead-card {{ background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #ea580c; border-radius: 0 9px 9px 0; padding: 11px 14px; margin: 12px 0 8px; }}
+.gym-lead-card {{ background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #ea580c; border-radius: 0 9px 9px 0; padding: 11px 14px; margin: 12px 0 8px; overflow: clip; }}
 .gym-lead-hdr {{ font-size: 13px; font-weight: 900; color: #9a3412; margin-bottom: 6px; }}
 .gym-lead-note {{ background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #78350f; margin-bottom: 8px; font-weight: 600; }}
 .ch-tail-beats .sc-card, .ch-tail-beats .sd-card, .ch-tail-beats .gift-page {{ margin: 0; }}
@@ -11384,17 +11439,18 @@ html[data-theme="dark"] .pg-wave-hdr {{
 /* Mini-Boss & Cameo Boss Cards (Former Boss-Spread Style + Genuine ROM Trainer Portraits) */
 .mb-card {{
   background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
-  margin: 14px 0 18px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,23,42,.08);
+  margin: 14px 0 18px; overflow: clip; box-shadow: 0 4px 14px rgba(15,23,42,.08);
 }}
 .mb-hdr {{
-  display: flex; flex-direction: column; gap: 10px; padding: 13px 18px 14px;
+  display: flex; flex-direction: column; gap: 10px; padding: 10px 18px 14px;
   background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
   border-bottom: 1px solid #cbd5e1;
 }}
 .mb-topbar {{
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; flex-wrap: nowrap; min-width: 0;
-  padding-bottom: 9px; border-bottom: 1px solid #e2e8f0;
+  padding: 9px 18px 8px; border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
 }}
 .mb-id-row {{
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px;
@@ -11461,7 +11517,7 @@ html[data-theme="dark"] .pg-wave-hdr {{
   margin-bottom: 3px; text-wrap: balance;
 }}
 .mb-loc {{ font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.3; }}
-html[data-theme="dark"] .mb-topbar {{ border-bottom-color: rgba(255,255,255,.12); }}
+html[data-theme="dark"] .mb-topbar {{ background: linear-gradient(135deg, #09090b 0%, #141418 100%); border-bottom-color: rgba(255,255,255,.12); }}
 html[data-theme="dark"] .mb-sub {{ color: #fde68a; }}
 html[data-theme="dark"] .mb-loc {{ color: #a1a1aa; }}
 .mb-desc {{
@@ -11477,17 +11533,18 @@ html[data-theme="dark"] .mb-loc {{ color: #a1a1aa; }}
 /* Full-Page Collector's Edition Milestone Boss Spreads (All 29 Gym Leaders, E4, Champions & Legends) */
 .boss-spread.milestone-page {{
   background: #fff; border: 1px solid #cbd5e1; border-radius: 14px;
-  padding: 0; margin: 26px 0 28px; overflow: hidden;
+  padding: 0; margin: 26px 0 28px; overflow: clip;
   box-shadow: 0 10px 28px rgba(15,23,42,.10);
 }}
 .mp-hero {{
-  display: flex; flex-direction: column; gap: 12px; padding: 16px 22px 18px;
+  display: flex; flex-direction: column; gap: 12px; padding: 12px 22px 18px;
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 58%, #f1f5f9 100%);
   color: #0f172a; border-bottom: 1px solid #cbd5e1;
 }}
 .mp-topbar {{
   display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; min-width: 0;
-  gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+  gap: 10px; padding: 10px 22px 9px; border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
 }}
 .mp-id-row {{
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px;
@@ -12047,8 +12104,8 @@ html[data-theme="dark"] .mb-loc {{ color: #a1a1aa; }}
 .evo-app-note {{ font-size: 11px; color: #475569; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
 .grotto-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px; align-items: stretch; }}
-.grotto-card {{ background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 3px 10px rgba(15,23,42,.05); font-size: 12px; }}
-.gr-hdr {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; padding: 9px 12px; background: linear-gradient(90deg, #065f46 0%, #0f766e 100%); color: #fff; }}
+.grotto-card {{ background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: clip; display: flex; flex-direction: column; box-shadow: 0 3px 10px rgba(15,23,42,.05); font-size: 12px; }}
+.gr-hdr {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; padding: 9px 12px; background: linear-gradient(90deg, #065f46 0%, #0f766e 100%); color: #fff; position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18; transition: box-shadow .16s ease; }}
 .gr-hdr .trk-pill-lbl {{ background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.35); color: #ffffff; }}
 .gr-hdr .trk-pill-lbl:hover {{ background: rgba(255,255,255,.25); border-color: rgba(255,255,255,.65); color: #ffffff; }}
 .gr-hdr .trk-pill-lbl:has(input:checked) {{ background: #10b981; border-color: #6ee7b7; color: #052e16; }}
@@ -12707,10 +12764,23 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover {{
 .gm-mon-tile-sub {{ display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #0369a1; }}
 .gm-ha-tag {{ font-size: 9px; font-weight: 900; padding: 0 5px; border-radius: 99px; background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }}
 .gm-note-box {{ background: #fefce8; border: 1px solid #fde047; border-radius: 9px; padding: 10px 13px; margin-bottom: 12px; font-size: 12.5px; color: #713f12; line-height: 1.45; }}
+.dex-tm-box {{
+  border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden;
+  margin-top: 3px; background: #cbd5e1;
+}}
+.dex-tm-bar {{
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 3px 6px 3px 8px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1;
+  min-width: 0;
+}}
+.dex-tm-bar-ttl {{
+  font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em;
+  color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}}
 .dex-tm-loadout {{
   display: grid; grid-template-columns: 1.35fr 1fr 0.9fr; gap: 1px;
-  background: #cbd5e1; border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden;
-  margin-top: 2px;
+  background: #cbd5e1; border: 0; border-radius: 0; overflow: hidden;
+  margin-top: 0;
 }}
 .dex-tm-chip {{
   background: #ffffff; border: none; border-radius: 0;
@@ -12745,8 +12815,13 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover {{
 .sec-where {{ font-size: 12px; font-weight: 700; color: #0369a1; margin-bottom: 2px; }}
 .sec-trig {{ font-size: 11.5px; color: #334155; line-height: 1.4; }}
 .wr-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; margin-bottom: 18px; }}
-.wr-card {{ background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; }}
-.wr-hdr {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 14px; }}
+.wr-card {{ background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px 12px; overflow: clip; }}
+.wr-hdr {{
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin: 0 -14px 8px; padding: 10px 14px 7px; font-size: 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
+}}
 .wr-hdr span {{ font-size: 11.5px; font-weight: 700; color: #64748b; }}
 .wr-plbl {{ font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #334155; margin: 6px 0 4px; }}
 .wr-pnote {{ font-size: 11px; color: #b45309; font-weight: 700; margin-bottom: 6px; }}
@@ -12773,6 +12848,7 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover {{
 .gm-hdr {{
   background: #f8fafc; color: #0f172a; border-bottom: 1px solid #e2e8f0;
   padding: 11px 18px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  touch-action: none; overscroll-behavior: none;
 }}
 .gm-back {{
   display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
@@ -12792,15 +12868,16 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover {{
   background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
 }}
 .gm-close:hover {{ background: #e2e8f0; border-color: #cbd5e1; color: #0f172a; }}
-.gm-body {{ padding: 18px 20px 22px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; flex: 1; min-height: 0; color: #0f172a; }}
+.gm-main {{ flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }}
+.gm-body {{ padding: 18px 20px 22px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; color: #0f172a; }}
 .gm-foot {{ display: none; flex-shrink: 0; border-top: 1px solid #cbd5e1; background: #f8fafc; }}
 .gm-foot.has-foot {{ display: block; }}
 .gm-foot .bp-infobox {{ border: 0; border-radius: 0; }}
 .gm-foot .bp-cell {{ padding: 7px 14px; }}
 html[data-theme="dark"] .gm-foot {{ border-top-color: #27272a; background: #0e0e11; }}
 @media (max-width: 840px) {{
-  .guide-modal[data-mtype="dex"] .gm-shell {{ height: auto; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }}
-  .guide-modal[data-mtype="dex"] .gm-hdr {{ position: sticky; top: 0; z-index: 6; }}
+  .guide-modal[data-mtype="dex"] .gm-shell {{ height: auto; max-height: 100%; overflow: hidden; }}
+  .guide-modal[data-mtype="dex"] .gm-main {{ display: block; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }}
   .guide-modal[data-mtype="dex"] .gm-body {{ display: block; overflow: visible; flex: none; padding: 12px 13px 14px; }}
   .gm-foot .bp-cell {{ padding: 8px 11px; }}
 }}
@@ -12831,15 +12908,15 @@ html[data-theme="dark"] .gm-foot {{ border-top-color: #27272a; background: #0e0e
 .rt-hdr.clk-tr-hdr:hover .rt-name {{ color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }}
 .mode-hdr.clk-tr-hdr:hover {{ color: #2563eb; }}
 .dex-tr-jump-pill {{
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 30px; padding: 0 11px; border-radius: 8px;
-  font-size: 11.5px; font-weight: 800; color: #1d4ed8; background: #eff6ff;
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 21px; padding: 0 7px; border-radius: 5px;
+  font-size: 10px; font-weight: 800; line-height: 1; color: #1d4ed8; background: #eff6ff;
   border: 1px solid #bfdbfe; cursor: pointer;
   white-space: nowrap; flex-shrink: 0;
   transition: background .14s, border-color .14s;
 }}
 .dex-tr-jump-pill:hover {{ background: #dbeafe; border-color: #60a5fa; }}
-.dex-calc-ic {{ width: 30px; padding: 0; justify-content: center; margin-left: 6px; }}
+.dex-calc-ic {{ width: 22px; padding: 0; justify-content: center; margin-left: 4px; }}
 .trm-calc-btn {{
   width: 28px; height: 28px; padding: 0; border-radius: 7px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -13094,7 +13171,7 @@ html[data-theme="dark"] .tm-bag {{ border-color: #27272a; background: #0a0a0c; }
 .atlas-jump {{ padding: 4px 9px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all .12s; }}
 .atlas-jump:hover {{ border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }}
 .atlas-stack {{ display: flex; flex-direction: column; gap: 16px; padding: 0; background: transparent; }}
-.route-spread {{ background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; overflow: hidden; scroll-margin-top: var(--hdr-offset, 112px); box-shadow: 0 4px 14px rgba(15,23,42,.08); }}
+.route-spread {{ background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; overflow: clip; scroll-margin-top: var(--hdr-offset, 112px); box-shadow: 0 4px 14px rgba(15,23,42,.08); }}
 .rs-hdr {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 1px solid #cbd5e1; }}
 .rs-hdr-left {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; }}
 .rs-title {{ margin: 0; font-size: 16.5px; font-weight: 900; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }}
@@ -13182,10 +13259,17 @@ html[data-theme="dark"] .pano-track {{ border-color: #27272a; }}
 .cm-node {{ cursor: pointer; transition: filter .15s, opacity .15s; }}
 .cm-node:hover, .cm-node.hi {{ filter: brightness(1.28) drop-shadow(0 0 6px #fde047); }}
 .castelia-puzzles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 0; padding: 14px; background: #f8fafc; border-top: 2px solid #cbd5e1; }}
-.cp-box {{ border-radius: 0 9px 9px 0; padding: 11px 14px; font-size: 12.5px; line-height: 1.55; color: #1e293b; }}
+.cp-box {{ border-radius: 0 9px 9px 0; padding: 0 14px 11px; font-size: 12.5px; line-height: 1.55; color: #1e293b; overflow: clip; }}
 .cp-clown {{ background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%); border: 1px solid #d8b4fe; border-left: 5px solid #7c3aed; }}
 .cp-gym {{ background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); border: 1px solid #86efac; border-left: 5px solid #16a34a; }}
-.cp-hdr {{ font-size: 13px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }}
+.cp-hdr {{
+  font-size: 13px; font-weight: 900; color: #0f172a;
+  margin: 0 -14px 6px; padding: 9px 14px 7px; background: #ffffff; border-bottom: 1px solid rgba(15,23,42,.08);
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
+}}
+.cp-clown > .cp-hdr {{ background: #faf5ff; }}
+.cp-gym > .cp-hdr {{ background: #f0fdf4; }}
 .cp-steps {{ margin: 0; padding-left: 18px; display: grid; gap: 4px; }}
 .cp-steps code {{ background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11px; }}
 .ap-grotto {{ min-width: 21px; height: 20px; padding: 0 3px; border-radius: 50%; background: #7c3aed; border: 2px solid #f5d0fe; color: #fff; font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.8); line-height: 1; z-index: 8; }}
@@ -13225,8 +13309,13 @@ html[data-theme="dark"] .pano-track {{ border-color: #27272a; }}
 .wt-tag {{ margin-left: auto; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-size: 9.5px; font-weight: 900; padding: 1px 7px; border-radius: 99px; letter-spacing: .04em; }}
 .wt-stage h4 {{ margin: 0 0 6px; font-size: 15px; font-weight: 900; color: #0f172a; }}
 .wt-stage p {{ margin: 0; font-size: 13px; line-height: 1.62; color: #1e293b; }}
-.wt-secrets {{ background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fcd34d; border-radius: 8px; padding: 12px 14px; }}
-.wt-sec-hdr {{ font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #92400e; margin-bottom: 8px; }}
+.wt-secrets {{ background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fcd34d; border-radius: 8px; padding: 0 14px 12px; overflow: clip; }}
+.wt-sec-hdr {{
+  font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #92400e;
+  margin: 0 -14px 8px; padding: 10px 14px 7px; background: #fffbeb; border-bottom: 1px solid #fde68a;
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
+}}
 .wt-sec-grid {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }}
 .wt-sec-card {{ flex: 1 1 300px; min-width: 0; background: #fff; border: 1px solid #fde68a; border-radius: 6px; padding: 10px 12px; font-size: 12px; color: #334155; }}
 .wt-sec-grid:has(> .wt-sec-card:nth-child(4):last-child) > .wt-sec-card {{ flex-basis: calc(50% - 10px); }}
@@ -13235,9 +13324,9 @@ html[data-theme="dark"] .pano-track {{ border-color: #27272a; }}
 
 /* Full-Page Upcoming Gift Pokémon Spotlight Spreads */
 .gp-section {{ margin: 18px 0 22px; }}
-.gift-page {{ background: #fff; border: 2px solid #0f766e; border-radius: 12px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 6px 18px rgba(15,23,42,.09); page-break-inside: avoid; }}
-.gp-banner {{ background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%); color: #fff; padding: 14px 18px; }}
-.gp-topbar {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; margin-bottom: 4px; }}
+.gift-page {{ background: #fff; border: 2px solid #0f766e; border-radius: 12px; overflow: clip; margin-bottom: 18px; box-shadow: 0 6px 18px rgba(15,23,42,.09); page-break-inside: avoid; }}
+.gp-banner {{ background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%); color: #fff; padding: 9px 18px 13px; }}
+.gp-topbar {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; padding: 9px 18px 8px; margin-bottom: 0; background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%); color: #fff; border-bottom: 1px solid rgba(255,255,255,.14); }}
 .gp-kicker {{ font-size: 10px; font-weight: 900; letter-spacing: .08em; color: #99f6e4; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .gp-banner h3 {{ margin: 0 0 4px; font-size: 19px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .gp-claim {{ font-size: 12px; color: #e2e8f0; }}
@@ -13355,8 +13444,8 @@ html[data-theme="dark"] .gp-subhdr-meta {{ color: #a1a1aa; }}
 /* Chapter Rebalanced In-Game Trade Cards */
 .tr-section {{ margin: 16px 0 20px; }}
 .tr-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; }}
-.tr-card {{ background: #fff; border: 2px solid #2563eb; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(15,23,42,.06); display: flex; flex-direction: column; }}
-.tr-hdr {{ background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; font-size: 12px; font-weight: 800; }}
+.tr-card {{ background: #fff; border: 2px solid #2563eb; border-radius: 14px; overflow: clip; box-shadow: 0 3px 10px rgba(15,23,42,.06); display: flex; flex-direction: column; }}
+.tr-hdr {{ background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; font-size: 12px; font-weight: 800; position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18; transition: box-shadow .16s ease; }}
 .tr-hdr .trk-pill-lbl {{ background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.35); color: #ffffff; }}
 .tr-hdr .trk-pill-lbl:hover {{ background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.6); color: #ffffff; }}
 .tr-hdr .trk-pill-lbl:has(input:checked) {{ background: #10b981; border-color: #6ee7b7; color: #052e16; }}
@@ -13376,9 +13465,9 @@ html[data-theme="dark"] .gp-subhdr-meta {{ color: #a1a1aa; }}
 
 /* Story Beats, Faction Dossiers & Iconic Character Battle Spreads */
 .sd-section {{ margin: 18px 0 22px; }}
-.sd-card {{ background: #fff; border: 2px solid #1e293b; border-radius: 12px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(15,23,42,.08); page-break-inside: avoid; }}
-.sd-hdr {{ color: #fff; padding: 12px 16px 13px; display: flex; flex-direction: column; gap: 9px; }}
-.sd-topbar {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; min-width: 0; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.14); }}
+.sd-card {{ background: #fff; border: 2px solid #1e293b; border-radius: 12px; overflow: clip; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(15,23,42,.08); page-break-inside: avoid; }}
+.sd-hdr {{ color: #fff; padding: 9px 16px 13px; display: flex; flex-direction: column; gap: 9px; }}
+.sd-topbar {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; min-width: 0; padding: 9px 16px 8px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.14); }}
 .sd-id-row {{ display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }}
 .sd-id-row.sd-no-ports {{ grid-template-columns: 1fr; }}
 .sd-id-text {{ min-width: 0; }}
@@ -13476,8 +13565,8 @@ html[data-theme="dark"] .ev-map-jump:hover {{ background: rgba(96,165,250,.2); b
 
 /* Complete Trainer's School & Pokémon Fundamentals Manual */
 .ts-section {{ padding: 26px 34px 30px; background: #f8fafc; border-bottom: 3px solid #cbd5e1; }}
-.ts-card {{ background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(15,23,42,.05); }}
-.ts-hdr {{ background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 10px 16px; font-size: 14.5px; font-weight: 900; letter-spacing: .02em; }}
+.ts-card {{ background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: clip; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(15,23,42,.05); }}
+.ts-hdr {{ background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 10px 16px; font-size: 14.5px; font-weight: 900; letter-spacing: .02em; position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18; transition: box-shadow .16s ease; }}
 .ts-card > div:not(.ts-hdr), .ts-card > p {{ padding: 14px 16px; }}
 .ts-card > p.ts-p {{ padding: 12px 16px 4px; margin: 0; }}
 .ts-p {{ font-size: 12.8px; color: #1e293b; line-height: 1.58; margin: 0 0 8px; }}
@@ -13691,6 +13780,7 @@ html[data-theme="dark"] .ts-stage-split {{ border-top-color: #27272a; }}
 .atlas-modal-hdr {{
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
   padding: 11px 16px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; color: #0f172a; flex-shrink: 0;
+  touch-action: none; overscroll-behavior: none;
 }}
 .atlas-modal-top {{ display: contents; }}
 .atlas-modal-ttl-wrap {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; order: 1; }}
@@ -13906,7 +13996,8 @@ html[data-theme="dark"] .tr-hdr {{ background: linear-gradient(90deg, #1a1a1f 0%
 html[data-theme="dark"] .tr-hdr .trk-pill-lbl {{ background: rgba(16,185,129,.12); border-color: rgba(52,211,153,.4); color: #6ee7b7; }}
 html[data-theme="dark"] .tr-hdr .trk-pill-lbl:hover {{ background: rgba(16,185,129,.22); border-color: #34d399; color: #a7f3d0; }}
 html[data-theme="dark"] .tr-hdr .trk-pill-lbl:has(input:checked) {{ background: #10b981; border-color: #6ee7b7; color: #052e16; }}
-html[data-theme="dark"] .gp-banner {{ background: linear-gradient(135deg, #065f46 0%, #09090b 100%); }}
+html[data-theme="dark"] .gp-banner,
+html[data-theme="dark"] .gp-topbar {{ background: linear-gradient(135deg, #065f46 0%, #09090b 100%); }}
 html[data-theme="dark"] .gp-choice-bar-wrap {{ background: #0b0b0e; border-bottom-color: #26262a; }}
 html[data-theme="dark"] .gp-choice-hint {{ color: #d4d4d8; }}
 html[data-theme="dark"] .gp-choice-opt {{ background: #121216; border-color: #27272a; color: #f4f4f5; }}
@@ -13925,7 +14016,7 @@ html[data-theme="dark"] .gp-choice-opt.claimed .gp-claim-btn {{ background: #10b
 html[data-theme="dark"] .gp-choice-opt.skipped .gp-claim-btn {{ background: #111114; border-color: #2e2e34; color: #a1a1aa; }}
 html[data-theme="dark"] .gp-choice-opt.skipped .gp-claim-btn:hover {{ background: #064e3b; border-color: #34d399; color: #a7f3d0; }}
 html[data-theme="dark"] .mp-hero {{ background: linear-gradient(135deg, #09090b 0%, #141418 58%, #1c1c21 100%); color: #f8fafc; border-bottom: 1px solid #27272a; }}
-html[data-theme="dark"] .mp-topbar {{ border-bottom-color: rgba(255,255,255,.12); }}
+html[data-theme="dark"] .mp-topbar {{ background: linear-gradient(135deg, #09090b 0%, #141418 100%); border-bottom-color: rgba(255,255,255,.12); }}
 html[data-theme="dark"] .mp-pedestal {{ background: #09090b; border-color: #2e2e34; box-shadow: inset 0 0 14px rgba(0,0,0,.45); }}
 html[data-theme="dark"] .mp-title {{ color: #fafafa; }}
 html[data-theme="dark"] .mp-epithet {{ color: #fde68a; }}
@@ -14029,7 +14120,7 @@ html[data-theme="dark"] .gm-close {{ background: rgba(255,255,255,.06); color: #
 html[data-theme="dark"] .gm-close:hover {{ background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.24); color: #fff; }}
 html[data-theme="dark"] .trk-dash-top {{ background: radial-gradient(circle at 90% 15%, rgba(16,185,129,.26) 0%, transparent 55%), linear-gradient(135deg, #064e3b 0%, #09090b 100%); border-color: rgba(52,211,153,.35); }}
 html[data-theme="dark"] .toc-panel {{ background: #0e0e11; border-color: #26262a; }}
-html[data-theme="dark"] .toc-panel-hdr {{ color: #fafafa; border-bottom-color: #232328; }}
+html[data-theme="dark"] .toc-panel-hdr {{ background: #0e0e11; color: #fafafa; border-bottom-color: #232328; }}
 html[data-theme="dark"] .toc-panel-hdr span {{ color: #a1a1aa; }}
 html[data-theme="dark"] .toc-ch-row {{ color: #f4f4f5; }}
 html[data-theme="dark"] .toc-ch-row:hover,
@@ -14047,6 +14138,7 @@ html[data-theme="dark"] .toc-ref-tile.toc-dex-tile {{ background: linear-gradien
 html[data-theme="dark"] .toc-ref-tile.toc-dex-tile:hover {{ border-color: #34d399; box-shadow: 0 4px 16px rgba(16,185,129,.22); }}
 html[data-theme="dark"] .toc-dex-tile .toc-ref-k {{ color: #6ee7b7; }}
 html[data-theme="dark"] .map-card {{ background: #09090c; border-color: #26262c; color: #f8fafc; }}
+html[data-theme="dark"] .map-hdr {{ background: #09090c; border-bottom-color: #232328; }}
 html[data-theme="dark"] .map-hdr b {{ color: #fbbf24; }}
 html[data-theme="dark"] .map-hdr span {{ color: #cbd5e1; }}
 html[data-theme="dark"] .map-img {{ border-color: #26262c; }}
@@ -14070,7 +14162,9 @@ html[data-theme="dark"] .chapter,
 html[data-theme="dark"] .appendix {{ background: #070709; border-bottom-color: #1c1c20; color: #f4f4f5; }}
 html[data-theme="dark"] .ctl-sec h2 {{ color: #fafafa; }}
 html[data-theme="dark"] .ctl-lead {{ color: #a1a1aa; }}
-html[data-theme="dark"] .ctl-card {{ background: #101013; border-color: #26262b; border-top-color: var(--ctl-c, #60a5fa); }}
+html[data-theme="dark"] .ctl-card {{ background: #101013; border-color: #26262b; border-top: 0; }}
+html[data-theme="dark"] .ctl-card-hdr {{ background: #101013; border-top-color: var(--ctl-c, #60a5fa); }}
+html[data-theme="dark"] .ctl-card-hdr.is-stuck {{ border-bottom-color: #26262b; }}
 html[data-theme="dark"] .ctl-card-ttl {{ color: #fafafa; }}
 html[data-theme="dark"] .ctl-kbd {{ background: #1d1d22; color: #fbbf24; border: 1px solid #3f3f46; }}
 html[data-theme="dark"] .ctl-list {{ color: #d4d4d8; }}
@@ -14422,8 +14516,12 @@ html[data-theme="dark"] .rs-tr-hdr {{ color: #fca5a5; }}
 html[data-theme="dark"] .area-beat-stack {{ background: #08080a; color: #e4e4e7; border-top-color: #27272a; }}
 html[data-theme="dark"] .castelia-puzzles {{ background: #0a0a0c; border-top-color: #27272a; }}
 html[data-theme="dark"] .cp-clown {{ background: linear-gradient(180deg, #270e4d 0%, #101012 100%); border-color: #9333ea; }}
+html[data-theme="dark"] .cp-clown > .cp-hdr {{ background: #270e4d; border-bottom-color: rgba(216,180,254,.2); }}
 html[data-theme="dark"] .cp-gym {{ background: linear-gradient(180deg, #072914 0%, #101012 100%); border-color: #16a34a; }}
+html[data-theme="dark"] .cp-gym > .cp-hdr {{ background: #072914; border-bottom-color: rgba(134,239,172,.2); }}
 html[data-theme="dark"] .sc-card {{ background: linear-gradient(180deg, #161619 0%, #101012 100%); border-color: #27272a; }}
+html[data-theme="dark"] .sc-hdr {{ background: #161619; }}
+html[data-theme="dark"] .sc-hdr.is-stuck {{ border-bottom-color: #27272a; }}
 html[data-theme="dark"] .sc-title {{ color: #fafafa; }}
 html[data-theme="dark"] .sc-loc {{ color: #a1a1aa; }}
 html[data-theme="dark"] .sc-desc {{ color: #d4d4d8; }}
@@ -14548,6 +14646,9 @@ html[data-theme="dark"] .gym-lead-note {{ background: #2b1907; border-color: #f5
 html[data-theme="dark"] .cp-box {{ background: #101012; border-color: #27272a; color: #e4e4e7; }}
 html[data-theme="dark"] .cp-hdr {{ color: #fbbf24; }}
 html[data-theme="dark"] .cp-steps {{ color: #d4d4d8; }}
+html[data-theme="dark"] .dex-tm-box {{ background: #27272a; border-color: #27272a; }}
+html[data-theme="dark"] .dex-tm-bar {{ background: #141418; border-bottom-color: #27272a; }}
+html[data-theme="dark"] .dex-tm-bar-ttl {{ color: #a1a1aa; }}
 html[data-theme="dark"] .dex-tm-loadout {{ background: #27272a; border-color: #27272a; }}
 html[data-theme="dark"] .dex-tm-chip {{ background: #0e0e11; color: #f4f4f5; }}
 html[data-theme="dark"] .dex-hero-abs {{ color: #d4d4d8; }}
@@ -14891,10 +14992,10 @@ html[data-theme="dark"] .ak-code[style*="0f172a"] {{ color: #09090b !important; 
 .trk-enc-cb:checked::after, .ak-row .trk-cb:checked::after, .data-tbl .trk-cb:checked::after {{
   width: 3.8px; height: 7px; border-width: 0 2px 2px 0;
 }}
-.gp-banner .trk-cb, .sd-hdr .trk-cb, .tr-hdr .trk-cb, .gr-hdr .trk-cb, .mp-hero .trk-cb {{
+.gp-banner .trk-cb, .gp-topbar .trk-cb, .sd-hdr .trk-cb, .sd-topbar .trk-cb, .tr-hdr .trk-cb, .gr-hdr .trk-cb, .mp-hero .trk-cb, .mp-topbar .trk-cb {{
   border-color: #34d399; background: rgba(16,185,129,.18);
 }}
-.gp-banner .trk-cb:checked, .sd-hdr .trk-cb:checked, .tr-hdr .trk-cb:checked, .gr-hdr .trk-cb:checked, .mp-hero .trk-cb:checked {{
+.gp-banner .trk-cb:checked, .gp-topbar .trk-cb:checked, .sd-hdr .trk-cb:checked, .sd-topbar .trk-cb:checked, .tr-hdr .trk-cb:checked, .gr-hdr .trk-cb:checked, .mp-hero .trk-cb:checked, .mp-topbar .trk-cb:checked {{
   background: #10b981; border-color: #6ee7b7;
 }}
 .trk-obj-lbl {{ display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }}
@@ -15088,8 +15189,102 @@ html[data-starter="oshawott"] .stvar-pane.stvar-oshawott {{
 .lvar-pane {{ display: none; }}
 .lvar-pane.active {{ display: block; }}
 .sd-rival-ms {{ box-shadow: 0 8px 24px rgba(15,23,42,.13); }}
-.sd-hdr .trk-pill-lbl {{ background: rgba(16,185,129,.22); color: #a7f3d0; border-color: rgba(52,211,153,.55); }}
-.sd-hdr .trk-pill-lbl.trk-done {{ background: #059669; color: #ecfdf5; border-color: #34d399; }}
+.sd-hdr .trk-pill-lbl, .sd-topbar .trk-pill-lbl {{ background: rgba(16,185,129,.22); color: #a7f3d0; border-color: rgba(52,211,153,.55); }}
+.sd-hdr .trk-pill-lbl.trk-done, .sd-topbar .trk-pill-lbl.trk-done {{ background: #059669; color: #ecfdf5; border-color: #34d399; }}
+
+/* Sticky Card Title Headers — Dock cleanly below .topbar until the card finishes scrolling past */
+.card-stk-hdr {{
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 20;
+  transition: box-shadow .16s ease;
+}}
+.rs-main-sec {{ overflow: clip; }}
+.route-spread > .rs-hdr,
+.rs-main-sec > .rs-hdr {{
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 16;
+  transition: box-shadow .16s ease;
+}}
+.area-card > .area-hdr {{
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  background: #ffffff; margin: -12px -14px 9px; padding: 9px 14px 7px;
+  transition: box-shadow .16s ease;
+}}
+html[data-theme="dark"] .area-card > .area-hdr {{ background: #101012; }}
+.rs-enc-wrap .area-card > .area-hdr {{
+  position: static; margin: 0 0 9px; padding: 0 0 6px; background: transparent; box-shadow: none !important;
+}}
+html[data-theme="dark"] .rs-enc-wrap .area-card > .area-hdr {{ background: transparent; }}
+.bt-rod-card .area-card > .area-hdr {{ margin: 0 0 9px; padding: 6px 0; }}
+.gym-lead-card > .gym-lead-hdr {{
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 19;
+  background: #fff7ed; margin: -11px -14px 8px; padding: 8px 14px;
+  border-bottom: 1px solid rgba(234,88,12,.22);
+  transition: box-shadow .16s ease;
+}}
+html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr {{
+  background: #1d1208; border-bottom-color: rgba(234,88,12,.38);
+}}
+.card-stk-hdr.is-stuck,
+.route-spread > .rs-hdr.is-stuck,
+.rs-main-sec > .rs-hdr.is-stuck,
+.area-card > .area-hdr.is-stuck,
+.gym-lead-card > .gym-lead-hdr.is-stuck,
+.ctl-card > .ctl-card-hdr.is-stuck,
+.opt-panel > .opt-panel-hdr.is-stuck,
+.toc-panel > .toc-panel-hdr.is-stuck,
+.map-card > .map-hdr.is-stuck,
+.sidebar-box > .sb-title.is-stuck,
+.ts-card > .ts-hdr.is-stuck,
+.grotto-card > .gr-hdr.is-stuck,
+.tr-card > .tr-hdr.is-stuck,
+.wr-card > .wr-hdr.is-stuck,
+.cp-box > .cp-hdr.is-stuck,
+.wt-secrets > .wt-sec-hdr.is-stuck,
+.sc-card > .sc-hdr.is-stuck,
+.pf-card > .pf-card-hdr.is-stuck,
+.ref-parity-card > .rp-hdr.is-stuck {{
+  box-shadow: 0 4px 14px rgba(15,23,42,.14);
+}}
+html[data-theme="dark"] .card-stk-hdr.is-stuck,
+html[data-theme="dark"] .route-spread > .rs-hdr.is-stuck,
+html[data-theme="dark"] .rs-main-sec > .rs-hdr.is-stuck,
+html[data-theme="dark"] .area-card > .area-hdr.is-stuck,
+html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr.is-stuck,
+html[data-theme="dark"] .ctl-card > .ctl-card-hdr.is-stuck,
+html[data-theme="dark"] .opt-panel > .opt-panel-hdr.is-stuck,
+html[data-theme="dark"] .toc-panel > .toc-panel-hdr.is-stuck,
+html[data-theme="dark"] .map-card > .map-hdr.is-stuck,
+html[data-theme="dark"] .sidebar-box > .sb-title.is-stuck,
+html[data-theme="dark"] .ts-card > .ts-hdr.is-stuck,
+html[data-theme="dark"] .grotto-card > .gr-hdr.is-stuck,
+html[data-theme="dark"] .tr-card > .tr-hdr.is-stuck,
+html[data-theme="dark"] .wr-card > .wr-hdr.is-stuck,
+html[data-theme="dark"] .cp-box > .cp-hdr.is-stuck,
+html[data-theme="dark"] .wt-secrets > .wt-sec-hdr.is-stuck,
+html[data-theme="dark"] .sc-card > .sc-hdr.is-stuck,
+html[data-theme="dark"] .pf-card > .pf-card-hdr.is-stuck,
+html[data-theme="dark"] .ref-parity-card > .rp-hdr.is-stuck {{
+  box-shadow: 0 4px 16px rgba(0,0,0,.62);
+}}
+html[data-theme="dark"] .sidebar-box > .sb-title {{ background: #101012; }}
+html[data-theme="dark"] .wr-card > .wr-hdr {{ background: #101012; border-bottom-color: #27272a; }}
+html[data-theme="dark"] .wt-secrets > .wt-sec-hdr {{ background: #1c1404; border-bottom-color: #78350f; }}
+.stk-swap {{
+  display: grid; align-items: center; flex: 1 1 0; min-width: 0;
+}}
+.stk-kicker, .stk-ttl {{
+  grid-area: 1 / 1; min-width: 0; display: flex; align-items: center; gap: 7px;
+  transition: opacity .15s ease;
+}}
+.stk-ttl {{ opacity: 0; pointer-events: none; }}
+.card-stk-hdr.is-stuck .stk-kicker {{ opacity: 0; pointer-events: none; }}
+.card-stk-hdr.is-stuck .stk-ttl {{ opacity: 1; pointer-events: auto; }}
+.stk-dot {{ width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }}
+.stk-ttl-txt {{
+  font-size: 13.5px; font-weight: 900; color: #0f172a; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}}
+html[data-theme="dark"] .stk-ttl-txt {{ color: #fafafa; }}
+.stk-ttl-light .stk-ttl-txt {{ color: #ffffff !important; }}
 html[data-theme="dark"] .stvar-empty {{
   border-color: #2e2e34;
   background: radial-gradient(circle at 50% 0%, rgba(251,191,36,.07) 0%, transparent 65%), linear-gradient(180deg, #111114 0%, #09090b 100%);
@@ -15626,7 +15821,8 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .toc-section h2, .diff-sec h2, .ctl-sec h2, .handbook h2, .appendix h2 {{ font-size: 20px !important; }}
   .diff-sync-note {{ white-space: normal; font-size: 10.5px; border-radius: 8px; padding: 5px 10px; }}
   .diff-card {{ padding: 13px 13px 12px; gap: 9px; }}
-  .ctl-card {{ padding: 11px 12px; }}
+  .ctl-card {{ padding: 0 12px 11px; }}
+  .ctl-card-hdr {{ margin: 0 -12px; padding: 9px 12px 7px; }}
   .opt-col {{ padding: 10px 11px; }}
   .opt-row, .opt-col-rx .opt-row {{ grid-template-columns: 1fr; gap: 3px; padding: 7px 0; }}
   .opt-name {{ flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }}
@@ -15648,11 +15844,13 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .ch-boss-more {{ grid-column: 1 / -1; }}
   .ch-boss-spr {{ width: 34px; height: 34px; }}
   .lead-prose {{ padding: 10px 12px; font-size: 13px; }}
-  .sidebar-box {{ padding: 10px 11px; }}
+  .sidebar-box {{ padding: 0 11px 10px; }}
+  .sidebar-box > .sb-title {{ margin: 0 -11px 8px; padding: 9px 11px 7px; }}
   .footer {{ padding: 22px 12px calc(56px + env(safe-area-inset-bottom)); }}
 
   /* Table of Contents */
-  .toc-panel {{ padding: 11px 11px; }}
+  .toc-panel {{ padding: 0 11px 11px; }}
+  .toc-panel-hdr {{ margin: 0 -11px; padding: 9px 11px 7px; }}
   .toc-list li a {{
     padding: 7px 6px; gap: 7px; font-size: 12.5px; align-items: center;
   }}
@@ -15669,8 +15867,8 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   html[data-theme="dark"] .toc-cap {{ background: #18181b; }}
 
   /* Unova Map */
-  .map-card {{ padding: 10px; }}
-  .map-hdr {{ flex-direction: column; align-items: flex-start; gap: 2px; }}
+  .map-card {{ padding: 0 10px 10px; }}
+  .map-hdr {{ flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 -10px; padding: 9px 10px 7px; }}
   .pin-dot {{ width: 20px; height: 20px; font-size: 9.5px; }}
 
   /* 3D Route & Dungeon Atlas — Flatten Nested Boxes on Mobile for Max Width & Clarity */
@@ -15687,8 +15885,9 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .atlas-jump {{ white-space: nowrap; max-width: 100%; padding: 4px 8px; font-size: 11px; }}
   .atlas-stack {{ padding: 0; gap: 16px; background: transparent !important; }}
   .route-spread {{ border-radius: 12px; }}
-  .rs-hdr {{ padding: 9px 11px; }}
-  .rs-title {{ font-size: 15px; }}
+  .rs-hdr {{ padding: 7px 10px; gap: 4px 6px; }}
+  .rs-hdr-left {{ gap: 3px 6px; }}
+  .rs-title {{ font-size: 14.5px; }}
   .rs-body {{ padding: 8px 8px 10px; gap: 8px; }}
   .atlas-viewport, .rs-body-port .atlas-viewport {{ width: min(100%, var(--mw, 100%), calc(400px * var(--mar, 1.3333))); }}
   .rs-body-wide .atlas-viewport, .rs-body-land .atlas-viewport {{ width: 100%; }}
@@ -15702,7 +15901,7 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   }}
   .rs-enc-wrap .area-card + .area-card {{ margin-top: 12px; padding-top: 10px; border-top: 1px solid #cbd5e1 !important; }}
   html[data-theme="dark"] .rs-enc-wrap .area-card + .area-card {{ border-top-color: #27272a !important; }}
-  .rs-enc-wrap .area-hdr {{ padding: 0 0 6px; border-bottom: 0; background: transparent !important; }}
+  .rs-enc-wrap .area-hdr {{ margin: 0 0 6px; padding: 0 0 6px; border-bottom: 0; background: transparent !important; }}
   .rt-card {{ padding: 8px 10px; border-radius: 9px; }}
   .rt-party {{ display: flex; flex-direction: column; gap: 0; margin-top: 6px; }}
   .rt-mon {{
@@ -15729,8 +15928,8 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .wt-stage h4 {{ font-size: 14px; }}
   .wt-stage p {{ font-size: 12.5px; }}
   .wt-tag {{ margin-left: 0; }}
-  .sd-hdr {{ padding: 10px 12px 11px; gap: 8px; }}
-  .sd-topbar {{ padding-bottom: 6px; gap: 6px; }}
+  .sd-hdr {{ padding: 8px 12px 11px; gap: 8px; }}
+  .sd-topbar {{ padding: 7px 12px 7px; gap: 6px; }}
   .sd-kicker {{ font-size: 9px; letter-spacing: .05em; }}
   .k-extra, .ki-tip-giver {{ display: none; }}
   .gp-banner h3 {{ font-size: 16.5px; }}
@@ -15743,8 +15942,8 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .sd-hdr h3 {{ font-size: clamp(16px, 4.4vw, 19px); line-height: 1.15; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
   .sd-sub {{ font-size: 11.5px; line-height: 1.3; text-wrap: balance; }}
   .sd-body {{ padding: 10px 11px; }}
-  .mb-hdr {{ padding: 10px 12px 11px; gap: 9px; }}
-  .mb-topbar {{ gap: 6px; padding-bottom: 7px; }}
+  .mb-hdr {{ padding: 9px 12px 11px; gap: 9px; }}
+  .mb-topbar {{ gap: 6px; padding: 7px 12px 7px; }}
   .mb-id-row {{ grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }}
   .mb-id-row.mb-no-ports {{ grid-template-columns: 1fr; }}
   .mb-port-box {{ width: 68px; height: 68px; border-radius: 9px; }}
@@ -15760,8 +15959,8 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .mode-hdr .fmt-pill {{ flex-shrink: 0; }}
   .mode-cnt {{ display: none; }}
   .boss-spread.milestone-page {{ border-radius: 12px; margin: 16px 0 18px; }}
-  .mp-hero {{ padding: 11px 12px 12px; gap: 9px; }}
-  .mp-topbar {{ padding-bottom: 7px; }}
+  .mp-hero {{ padding: 9px 12px 12px; gap: 9px; }}
+  .mp-topbar {{ padding: 8px 12px 7px; }}
   .mp-id-row {{ gap: 11px; }}
   .mp-pedestal {{ min-width: 78px; padding: 6px 7px 5px; border-radius: 9px; gap: 4px; }}
   .mp-portrait {{ width: 62px; height: 62px; }}
@@ -15781,7 +15980,9 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
   .sol-box {{ padding: 9px 10px; }}
 
   /* Gift Spotlights & Trades */
-  .gp-banner {{ padding: 9px 11px; }}
+  .gp-banner {{ padding: 7px 11px 9px; }}
+  .gp-topbar {{ padding: 7px 11px 7px; }}
+  .stk-ttl-txt {{ font-size: 12.5px; }}
   .gp-kicker {{ font-size: 9.5px; line-height: 1.28; }}
   .gp-banner h3 {{ font-size: 15.5px; margin: 3px 0 2px; }}
   .gp-claim {{ font-size: 11px; line-height: 1.32; }}
@@ -16731,8 +16932,10 @@ html[data-theme="dark"] .tc-row {{ box-shadow: 2px 0 8px rgba(0,0,0,.7); }}
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
       </button>
     </div>
-    <div class="gm-body" id="gm-body"></div>
-    <div class="gm-foot" id="gm-foot"></div>
+    <div class="gm-main" id="gm-main">
+      <div class="gm-body" id="gm-body"></div>
+      <div class="gm-foot" id="gm-foot"></div>
+    </div>
   </div>
 </div>
 
@@ -16888,24 +17091,100 @@ function hydrateImgsNow(root) {{
 }}
 
 // Sticky Header Offset & Foolproof Scroll-To-Anchor Engine
-function getStickyHeaderOffset() {{
+function getTopbarHeight() {{
   const tb = document.getElementById('guide-topbar') || document.querySelector('.topbar');
-  return (tb ? Math.ceil(tb.getBoundingClientRect().height) : 96) + 28;
+  return tb ? Math.floor(tb.getBoundingClientRect().height) : 96;
+}}
+function getStickyHeaderOffset() {{
+  return getTopbarHeight() + 28;
 }}
 function getScrollBottomPad() {{
   const lsBar = document.getElementById('ls-live-bar');
   const hasBar = !!(lsBar && !lsBar.hidden && lsBar.getBoundingClientRect().height > 0);
   return hasBar ? 76 : 52;
 }}
+let _stkCardRaf = 0;
+const _STK_CARD_HDR_SEL = '.card-stk-hdr, .route-spread > .rs-hdr, .rs-main-sec > .rs-hdr, .area-card > .area-hdr, .gym-lead-card > .gym-lead-hdr, .ctl-card > .ctl-card-hdr, .opt-panel > .opt-panel-hdr, .toc-panel > .toc-panel-hdr, .map-card > .map-hdr, .sidebar-box > .sb-title, .ts-card > .ts-hdr, .grotto-card > .gr-hdr, .tr-card > .tr-hdr, .wr-card > .wr-hdr, .cp-box > .cp-hdr, .wt-secrets > .wt-sec-hdr, .sc-card > .sc-hdr, .pf-card > .pf-card-hdr, .ref-parity-card > .rp-hdr';
+function syncStickyCardTitles() {{
+  const tbH = getTopbarHeight();
+  const vh = window.innerHeight || 900;
+  const view = document.documentElement.dataset.view || 'guide';
+  const rootId = view === 'ref' ? 'view-ref' : (view === 'profile' ? 'view-profile' : (view === 'dex' ? 'view-dex' : 'view-guide'));
+  const root = document.getElementById(rootId) || document;
+  const containers = root.querySelectorAll(':scope > section, section.chapter, section.appendix');
+  const scopes = containers.length ? containers : [root];
+  scopes.forEach(sec => {{
+    const sr = sec.getBoundingClientRect();
+    if (sr.height === 0) return;
+    if (sr.bottom <= tbH || sr.top >= vh + 120) {{
+      sec.querySelectorAll('.is-stuck').forEach(el => el.classList.remove('is-stuck'));
+      return;
+    }}
+    sec.querySelectorAll(_STK_CARD_HDR_SEL).forEach(hdr => {{
+      const card = hdr.parentElement;
+      if (!card) return;
+      const cr = card.getBoundingClientRect();
+      if (cr.height === 0) return;
+      const hr = hdr.getBoundingClientRect();
+      const docked = hr.top <= tbH + 2 && cr.bottom > hr.bottom + 8;
+      if (!docked) {{
+        if (hdr.classList.contains('is-stuck')) hdr.classList.remove('is-stuck');
+        return;
+      }}
+      if (hdr.classList.contains('card-stk-hdr')) {{
+        const bigTtl = card.querySelector('.mp-title, .mb-title, .sd-hdr h3, .gp-banner h3');
+        const passedTitle = bigTtl ? (bigTtl.getBoundingClientRect().bottom <= hr.bottom + 4) : true;
+        hdr.classList.toggle('is-stuck', passedTitle);
+      }} else {{
+        hdr.classList.add('is-stuck');
+      }}
+    }});
+  }});
+}}
+function _schedStickyCardTitles() {{
+  if (_stkCardRaf) return;
+  _stkCardRaf = requestAnimationFrame(() => {{
+    _stkCardRaf = 0;
+    syncStickyCardTitles();
+  }});
+}}
 function syncHeaderOffsetVar() {{
-  document.documentElement.style.setProperty('--hdr-offset', getStickyHeaderOffset() + 'px');
+  const tbH = getTopbarHeight();
+  document.documentElement.style.setProperty('--topbar-h', tbH + 'px');
+  document.documentElement.style.setProperty('--hdr-offset', (tbH + 28) + 'px');
   document.documentElement.style.setProperty('--scroll-bot-pad', getScrollBottomPad() + 'px');
+  _schedStickyCardTitles();
 }}
 syncHeaderOffsetVar();
 window.addEventListener('resize', syncHeaderOffsetVar, {{ passive: true }});
-if ('ResizeObserver' in window) {{
-  const _tbEl = document.getElementById('guide-topbar') || document.querySelector('.topbar');
-  if (_tbEl) new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
+window.addEventListener('scroll', _schedStickyCardTitles, {{ passive: true }});
+const _tbEl = document.getElementById('guide-topbar') || document.querySelector('.topbar');
+if (_tbEl) {{
+  if ('ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
+  let _tbTx = 0, _tbTy = 0;
+  _tbEl.addEventListener('touchstart', e => {{
+    if (e.touches && e.touches.length) {{ _tbTx = e.touches[0].clientX; _tbTy = e.touches[0].clientY; }}
+  }}, {{ passive: true }});
+  const _guardTopbarScroll = (e) => {{
+    const pop = e.target && e.target.closest && e.target.closest('.tb-pop');
+    if (pop && pop.scrollHeight > pop.clientHeight + 1) return;
+    const jbar = e.target && e.target.closest && e.target.closest('.journey-bar');
+    if (jbar && jbar.scrollWidth > jbar.clientWidth + 1) {{
+      if (e.type === 'wheel') {{
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.cancelable) e.preventDefault();
+        return;
+      }}
+      if (e.type === 'touchmove' && e.touches && e.touches.length) {{
+        const dx = Math.abs(e.touches[0].clientX - _tbTx);
+        const dy = Math.abs(e.touches[0].clientY - _tbTy);
+        if (dy > dx && e.cancelable) e.preventDefault();
+        return;
+      }}
+    }}
+    if (e.cancelable) e.preventDefault();
+  }};
+  _tbEl.addEventListener('wheel', _guardTopbarScroll, {{ passive: false }});
+  _tbEl.addEventListener('touchmove', _guardTopbarScroll, {{ passive: false }});
 }}
 
 function _flushVisibleLazy() {{
@@ -16973,6 +17252,7 @@ function hydrateSection(sec, opts) {{
   if (typeof applyGuideSeason === 'function') applyGuideSeason(sec);
   if (typeof syncBadgeBars === 'function') syncBadgeBars();
   if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(sec);
+  if (typeof _schedStickyCardTitles === 'function') _schedStickyCardTitles();
   if (window._refreshJourneyBar) requestAnimationFrame(() => window._refreshJourneyBar());
   return true;
 }}
@@ -17574,10 +17854,14 @@ function syncModalScrollLock() {{ /* Handled natively via contain:strict + overs
   if (!dlg) return;
   const guardBgScroll = (e) => {{
     if (!isModalOpen(dlg)) return;
+    if (e.target && e.target.closest && e.target.closest('.gm-hdr, .atlas-modal-hdr') && !e.target.closest('.dex-form-track')) {{
+      if (e.cancelable) e.preventDefault();
+      return;
+    }}
     let node = e.target;
     let canScroll = false;
     while (node && node !== dlg) {{
-      if (node.matches && node.matches('.gm-body, .gm-shell, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll')) {{
+      if (node.matches && node.matches('.gm-main, .gm-body, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll')) {{
         if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) {{
           canScroll = true;
           break;
@@ -18236,8 +18520,7 @@ function _shortDexFormLabel(fullNm, baseNm) {{
 }}
 
 function renderDexNavBars(p, tm) {{
-  if (!tm) return '';
-  return `<span class="dex-tr-jump-pill" data-trainer-link="${{tm.tid}}" data-tr-hi="${{esc(tm.tid + ':' + (tm._slot ?? ''))}}" title="Open trainer dossier &amp; full team">👤 Full Team →</span>`;
+  return '';
 }}
 
 function renderEvoChain(pidx) {{
@@ -18415,7 +18698,6 @@ function renderDexSheet(p, tm, activeTab) {{
   // Active 4-move loadout (integrated seamlessly as first tab when opened from a trainer battle!)
   let actMoveRows = '';
   let tmLoadoutHtml = '';
-  let tmFullTeamPill = '';
   if (tm) {{
     const abKey = (tm.ab || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const abRec = ABILITIES_DB[abKey];
@@ -18430,9 +18712,8 @@ function renderDexSheet(p, tm, activeTab) {{
         ? `<span class="clk-inline dex-tm-it" data-item-link="${{esc(itKey)}}">${{itIc}}${{esc(tm.it)}}</span>${{itRec && itRec[3] ? `<div class="dex-tm-desc">${{esc(itRec[3])}}</div>` : ''}}`
         : `<span style="color:#64748b;font-weight:700">None</span>`) + `</div>`;
     const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${{esc(tm.nat)}}</b><div class="dex-tm-desc">${{tm.sh ? '✨ Shiny · ' : ''}}${{tm.mg ? 'Mega Evolves · ' : ''}}${{evTot}}&nbsp;EVs · Lv&nbsp;${{tm.lv}}</div></div>`;
-    tmLoadoutHtml = `<div class="dex-tm-loadout">${{abChip}}${{itChip}}${{natChip}}</div>`;
-    const _calcSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
-    tmFullTeamPill = `<span class="dex-tr-jump-pill" data-trainer-link="${{tm.tid}}" data-tr-hi="${{esc(tm.tid + ':' + (tm._slot ?? ''))}}" title="Open trainer dossier &amp; full team">👤 Full Team →</span><button type="button" class="dex-tr-jump-pill dex-calc-ic" onclick="event.stopPropagation();calcLoadTrainerMon('${{esc(tm.tid + ':' + (tm._slot ?? ''))}}')" title="Load this Pokémon into the Gen 5 Damage Calculator" aria-label="Load this Pokémon into the Gen 5 Damage Calculator">${{_calcSvg}}</button>`;
+    const fullTeamBtn = `<button type="button" class="dex-tr-jump-pill" data-trainer-link="${{tm.tid}}" data-tr-hi="${{esc(tm.tid + ':' + (tm._slot ?? ''))}}" title="Open trainer dossier &amp; full team">Full Team →</button>`;
+    tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⚔ ${{esc(tm.tr)}} · Loadout</span>${{fullTeamBtn}}</div><div class="dex-tm-loadout">${{abChip}}${{itChip}}${{natChip}}</div></div>`;
 
     actMoveRows = (tm.mvs || []).map(mid => {{
       const mv = MOVES[mid];
@@ -18631,9 +18912,15 @@ let _gmScrollToken = 0;
 
 function _resetModalScroll(gm, gmBody, targetTop) {{
   const y = (typeof targetTop === 'number' && targetTop > 0) ? targetTop : 0;
+  const gmMain = document.getElementById('gm-main');
   if (gm) gm.scrollTop = 0;
+  if (gmMain) {{
+    const mainScrolls = gmMain.scrollHeight > gmMain.clientHeight + 1;
+    gmMain.scrollTop = mainScrolls ? y : 0;
+  }}
   if (gmBody) {{
-    gmBody.scrollTop = y;
+    const bodyScrolls = gmBody.scrollHeight > gmBody.clientHeight + 1;
+    gmBody.scrollTop = bodyScrolls ? y : 0;
     if (y === 0) {{
       gmBody.querySelectorAll('.ls-wrap, .gm-chip-wrap, .tm-bag').forEach(el => {{ el.scrollTop = 0; }});
     }}
@@ -18645,6 +18932,7 @@ let _dexActiveTab = 'ls';
 function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScroll, navHtml, footHtml) {{
   const gm = document.getElementById('guide-modal');
   const gmNav = document.getElementById('gm-nav');
+  const gmMain = document.getElementById('gm-main');
   const gmBody = document.getElementById('gm-body');
   const gmFoot = document.getElementById('gm-foot');
   const wasOpen = isModalOpen(gm);
@@ -18656,8 +18944,8 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
   const prevPaneScrollY = prevLsw ? prevLsw.scrollTop : 0;
   const prevPaneScrollX = prevLsw ? prevLsw.scrollLeft : 0;
   // Save current modal scroll position before pushing a deeper view (so ← Back can logically restore it)
-  if (pushEntry && wasOpen && gmHistory.length > 0 && restoreScroll == null && gmBody) {{
-    gmHistory[gmHistory.length - 1].st = gmBody.scrollTop || 0;
+  if (pushEntry && wasOpen && gmHistory.length > 0 && restoreScroll == null && (gmBody || gmMain)) {{
+    gmHistory[gmHistory.length - 1].st = Math.max(gmBody ? (gmBody.scrollTop || 0) : 0, gmMain ? (gmMain.scrollTop || 0) : 0);
   }}
   if (pushEntry) gmHistory.push(pushEntry);
   document.getElementById('gm-kicker').textContent = kicker;
@@ -18712,8 +19000,10 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
 function closeGuideModal() {{
   const gm = document.getElementById('guide-modal');
   const gmNav = document.getElementById('gm-nav');
+  const gmMain = document.getElementById('gm-main');
   const gmBody = document.getElementById('gm-body');
   const gmFoot = document.getElementById('gm-foot');
+  if (gmMain) gmMain.scrollTop = 0;
   if (gmBody) gmBody.scrollTop = 0;
   if (gm) gm.classList.remove('is-open');
   gmHistory.length = 0;
@@ -19327,7 +19617,7 @@ function openAbilityModal(abKey, restoreScroll) {{
 
 // Global Click Delegation: click ANY Pokémon, Trainer Mon, Item, Move, or Ability anywhere in the guide!
 document.addEventListener('click', e => {{
-  if (e.target.closest('a[href], button, input, select, summary, label.trk-pill-lbl, label.trk-obj-lbl')) return;
+  if (e.target.closest('a[href], button:not([data-trainer-link]), input, select, summary, label.trk-pill-lbl, label.trk-obj-lbl')) return;
   const mvEl = e.target.closest('[data-move-link]');
   if (mvEl && Number(mvEl.dataset.moveLink) > 0) {{ e.stopPropagation(); openMoveModal(Number(mvEl.dataset.moveLink)); return; }}
   const itEl = e.target.closest('[data-item-link]');
