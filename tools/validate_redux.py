@@ -22,6 +22,7 @@ import re
 import struct
 import sys
 from collections import Counter, defaultdict, deque
+from pathlib import Path
 import ndspy.rom
 import ndspy.narc
 
@@ -3460,12 +3461,131 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None) -> tuple[list[str],
     except Exception as exc:
         errors.append(f"[Law 8r Gifts] Scripted gift patch failed: {exc}")
         n_gp = 0
+    # Law 8r Gift Evolution-Level Gate: scripted gifts must NEVER be granted at or above any level-up evolution threshold
+    _GIFT_LEVEL_EVO_METHODS = {4, 9, 10, 11, 12, 13, 14, 15, 23, 24, 32, 33, 34, 35, 43, 45}
+    def _min_level_evo_for(sp_id: int, fm: int = 0) -> tuple[int, str] | None:
+        if not (0 < sp_id < len(n019.files)):
+            return None
+        pidx = get_personal_entry_idx(n016, sp_id, fm)
+        raw_ev = bytes(n019.files[pidx]) if pidx < len(n019.files) else bytes(n019.files[sp_id])
+        best: tuple[int, str] | None = None
+        for off_ev in range(0, len(raw_ev) - 5, 6):
+            m_ev, p_ev, tw_ev = struct.unpack_from('<HHH', raw_ev, off_ev)
+            if m_ev in _GIFT_LEVEL_EVO_METHODS and tw_ev:
+                req_lv = p_ev & 0xFF
+                if 1 <= req_lv <= 100:
+                    tsid_ev, _ = decode_evo_target(tw_ev, fm, n016)
+                    tnm_ev = lut.species_names[tsid_ev] if 0 < tsid_ev < len(lut.species_names) else str(tsid_ev)
+                    if best is None or req_lv < best[0]:
+                        best = (req_lv, tnm_ev)
+        return best
+
     for gp in gift_patches:
         g_sp = int(gp.get('split', 9))
-        if g_sp <= 8 and int(gp['new_level']) > _SPLIT_MAX_CAPS.get(g_sp, 62) + 2:
+        g_lv = int(gp['new_level'])
+        if g_sp <= 8 and g_lv > _SPLIT_MAX_CAPS.get(g_sp, 62) + 2:
             # Pokestar Pikachu (split 1/2) must sit under Ch.3 Cap 24
-            if not (int(gp['scr_id']) == 1136 and int(gp['new_level']) <= 24):
-                errors.append(f"[Law 8r Gifts] Gift {gp['species']} Lv {gp['new_level']} exceeds Split {g_sp} pacing cap")
+            if not (int(gp['scr_id']) == 1136 and g_lv <= 24):
+                errors.append(f"[Law 8r Gifts] Gift {gp['species']} Lv {g_lv} exceeds Split {g_sp} pacing cap")
+        g_sid = lut.species_id(gp['species'])
+        g_fm = int(gp.get('form', 0))
+        g_evo = _min_level_evo_for(g_sid, g_fm)
+        if g_evo is not None and g_lv >= g_evo[0]:
+            errors.append(
+                f"[Law 8r Gift Evo Level] Gift patch scr_{gp['scr_id']} {gp['species']} Lv {g_lv} "
+                f"breaks level-up evolution Lv {g_evo[0]} (-> {g_evo[1]}) — must be < Lv {g_evo[0]}!"
+            )
+
+    # Full-NARC scripted gift evolution-level audit across all reachable a/0/5/6 entry points (0x010C/0x010E/0x010F/0x02EA)
+    _fc_path_8r = Path(__file__).resolve().parent / 'guide' / 'field_commands.json'
+    _gifts_audited_8r: set[tuple[int, int, int, int]] = set()
+    if _fc_path_8r.exists():
+        _fc_8r = json.loads(_fc_path_8r.read_text(encoding='utf-8'))
+        _arg_fmt_8r = {'u8': 'B', 's8': 'b', 'u16': 'H', 's16': 'h', 'var': 'H', 'any': 'H', 'u32': 'I', 's32': 'i', 'fx32': 'i'}
+        _op_fmts_8r: dict[int, tuple[str, int]] = {}
+        for _k_fc, _info_fc in _fc_8r.get('commands', {}).items():
+            _fmt_fc = '<' + ''.join(_arg_fmt_8r.get(_a, 'H') for _a in _info_fc.get('args', []))
+            _op_fmts_8r[int(_k_fc)] = (_fmt_fc, struct.calcsize(_fmt_fc))
+        for _gscr_id, _graw in enumerate(n056_gift_sim.files):
+            if _gscr_id in (1036, 1273, 1284):
+                continue
+            _gblob = bytes(_graw)
+            _gstarts: list[int] = []
+            _gpos = 0
+            while _gpos + 2 <= len(_gblob):
+                if struct.unpack_from('<H', _gblob, _gpos)[0] == 0xFD13:
+                    break
+                if _gpos + 4 > len(_gblob):
+                    break
+                _gtgt = _gpos + 4 + struct.unpack_from('<i', _gblob, _gpos)[0]
+                if 0 <= _gtgt < len(_gblob):
+                    _gstarts.append(_gtgt)
+                _gpos += 4
+                if len(_gstarts) > 500:
+                    break
+            for _gst in _gstarts:
+                _gvis: set[int] = set()
+                _gq = [_gst]
+                _gvars: dict[int, set[int]] = defaultdict(set)
+                _gcalls: list[tuple[int, int, tuple]] = []
+                while _gq:
+                    _gip = _gq.pop(0)
+                    while 0 <= _gip + 2 <= len(_gblob) and _gip not in _gvis:
+                        _gvis.add(_gip)
+                        _gop = struct.unpack_from('<H', _gblob, _gip)[0]
+                        if _gop not in _op_fmts_8r:
+                            break
+                        _gfmt, _gsz = _op_fmts_8r[_gop]
+                        if _gip + 2 + _gsz > len(_gblob):
+                            break
+                        _gvals = struct.unpack_from(_gfmt, _gblob, _gip + 2) if _gsz else ()
+                        _gnip = _gip + 2 + _gsz
+                        if _gop == 0x0028:
+                            _gvars[_gvals[0]].add(_gvals[1])
+                        elif _gop in (0x010C, 0x010E, 0x010F, 0x02EA):
+                            _gcalls.append((_gip, _gop, _gvals))
+                        if _gop in (0x001E, 0x0004):
+                            _gt = _gnip + struct.unpack('<i', struct.pack('<I', _gvals[0]))[0]
+                            if 0 <= _gt < len(_gblob) and _gt not in _gvis:
+                                _gq.append(_gt)
+                            if _gop == 0x001E:
+                                break
+                        elif _gop in (0x001F, 0x0020):
+                            _gt = _gnip + struct.unpack('<i', struct.pack('<I', _gvals[1]))[0]
+                            if 0 <= _gt < len(_gblob) and _gt not in _gvis:
+                                _gq.append(_gt)
+                        elif _gop in (0x0002, 0x0005, 0x001D):
+                            break
+                        _gip = _gnip
+                for _gip, _gop, _gvals in _gcalls:
+                    if _gop in (0x010C, 0x010E):
+                        _sp_a, _fm_a, _lv_a = _gvals[1], _gvals[2], _gvals[3]
+                    elif _gop == 0x02EA:
+                        _sp_a, _fm_a, _lv_a = _gvals[1], 0, _gvals[2]
+                    else:
+                        _sp_a, _fm_a, _lv_a = _gvals[1], _gvals[2], 1
+                    _sp_cands = _gvars[_sp_a] if _sp_a >= 0x4000 else {_sp_a}
+                    _fm_cands = _gvars[_fm_a] if _fm_a >= 0x4000 else {_fm_a}
+                    _lv_cands = _gvars[_lv_a] if _lv_a >= 0x4000 else {_lv_a}
+                    for _gsp_i in sorted(_sp_cands):
+                        if not (0 < _gsp_i < len(lut.species_names)):
+                            continue
+                        for _gfm_i in sorted(_fm_cands):
+                            for _glv_i in sorted(_lv_cands):
+                                if not (1 <= _glv_i <= 100):
+                                    continue
+                                _gk = (_gscr_id, _gsp_i, _gfm_i, _glv_i)
+                                if _gk in _gifts_audited_8r:
+                                    continue
+                                _gifts_audited_8r.add(_gk)
+                                _gevo_i = _min_level_evo_for(_gsp_i, _gfm_i)
+                                if _gevo_i is not None and _glv_i >= _gevo_i[0]:
+                                    errors.append(
+                                        f"[Law 8r Gift Evo Level] Scripted gift scr_{_gscr_id}@{_gip} "
+                                        f"{lut.species_names[_gsp_i]} Lv {_glv_i} breaks level-up evolution "
+                                        f"Lv {_gevo_i[0]} (-> {_gevo_i[1]}) — must be < Lv {_gevo_i[0]}!"
+                                    )
+    stats['gifts_evo_audited'] = len(_gifts_audited_8r)
     static_patches = tg_cfg.get('static_patches', [])
     try:
         n_sp_patch = patch_static_encounters(n056_gift_sim, static_patches, lut)

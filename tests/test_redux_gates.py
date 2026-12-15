@@ -1163,8 +1163,36 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(lut.item_names[struct.unpack_from('<H', n056.files[988], 894 + 16)[0]], 'Soothe Bell')
         # Pokestar Pikachu: Lv 20
         self.assertEqual(struct.unpack_from('<H', n056.files[1136], 202 + 8)[0], 20)
-        # Dragon's Den Dratini: Lv 72
-        self.assertEqual(struct.unpack_from('<H', n056.files[1649], 1680 + 8)[0], 72)
+        # Mt. Mortar Kiyo's Tyrogue: Lv 19 (1 level below Lv 20 Hitmon evolution)
+        self.assertEqual(struct.unpack_from('<H', n056.files[1731], 360 + 8)[0], 19)
+        # Dragon's Den Dratini: Lv 29 (1 level below Lv 30 Dragonair evolution)
+        self.assertEqual(struct.unpack_from('<H', n056.files[1649], 1680 + 8)[0], 29)
+
+        # Negative mutation: Law 8r Gift Evo Level gate rejects any gift at or above a level-up evolution threshold
+        def mut_gift_breaks_evo(cfg):
+            gp = next(x for x in cfg['gift_patches'] if x.get('scr_id') == 1731)
+            gp['new_level'] = 20
+        e_gevo = self._validate_with_override('trades_gifts.json', mut_gift_breaks_evo)
+        self.assertTrue(any('[Law 8r Gift Evo Level]' in x and 'Tyrogue' in x for x in e_gevo), e_gevo)
+
+        def mut_dratini_breaks_evo(cfg):
+            gp = next(x for x in cfg['gift_patches'] if x.get('scr_id') == 1649)
+            gp['new_level'] = 30
+        e_devo = self._validate_with_override('trades_gifts.json', mut_dratini_breaks_evo)
+        self.assertTrue(any('[Law 8r Gift Evo Level]' in x and 'Dratini' in x for x in e_devo), e_devo)
+
+        # Guide script-scanner regression: scr_478 temp var 0x8024=1 (Genesect battle flag) must not bleed phantom Bulbasaur gift
+        from tools.guide.build_full_guide import extract_scripted_encounters
+        n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
+        scr_evs = extract_scripted_encounters(rx_rom, lut, n016)
+        self.assertFalse(
+            any(e['kind'] == 'gift' and e['scr_id'] == 478 and e['species_id'] == 1 for e in scr_evs),
+            'Phantom Bulbasaur gift leaked from scr_478 temp var 0x8024!',
+        )
+        self.assertEqual(
+            sorted((e['species_id'], e['level']) for e in scr_evs if e['kind'] == 'gift' and e['scr_id'] == 478),
+            [(1001, 66), (1002, 66)],
+        )
 
     def test_33_hm_item_reachability_and_split_gate(self):
         """Verify Law 8s: compiled-ROM HM & zone-split item reachability + solo-overworld stone gate."""
