@@ -1,0 +1,74 @@
+// Boundless Black 2 Redux Strategy Guide — PWA Service Worker
+// Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
+// Network-first (with 900ms offline timeout fallback) for HTML navigations so deploys never serve stale index.html.
+const CACHE_NAME = 'bb2-redux-guide-v7';
+const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/maps/', '/mon/', '/ani/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(['./', './index.html', './manifest.webmanifest']).catch(() => {})
+    ).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Navigation / index.html: network-first (900ms cap when cached) so new deploys never load stale asset URLs
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          const fallback = cached || cache.match('./index.html').then((r) => r || cache.match('./'));
+          const net = fetch(req, { cache: 'no-cache' })
+            .then((res) => {
+              if (res && res.ok) cache.put(req, res.clone());
+              return res;
+            })
+            .catch(() => fallback);
+          if (!cached) return net;
+          return Promise.race([
+            net,
+            new Promise((resolve) => setTimeout(() => resolve(cached), 900)),
+          ]);
+        })
+      )
+    );
+    return;
+  }
+
+  // Immutable content-hashed assets, chunks, JSON bundles, and WebP images: cache-first!
+  const isCacheable = STATIC_PREFIXES.some((p) => url.pathname.includes(p)) || url.pathname.endsWith('.webmanifest');
+  if (!isCacheable) return;
+
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        }
+        return res;
+      });
+    })
+  );
+});

@@ -1,0 +1,75 @@
+import type { Difficulty, Starter, ThemeMode, ViewId } from './types';
+
+const TRK_KEY = 'bb2_redux_tracker_v1';
+
+function loadTrk(): Record<string, 1> {
+  try {
+    const raw = localStorage.getItem(TRK_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function savePref(k: string, v: string): void {
+  try {
+    localStorage.setItem(k, v);
+  } catch {}
+  try {
+    const wn = window.name && window.name.trim().startsWith('{') ? JSON.parse(window.name) : {};
+    wn[k] = v;
+    window.name = JSON.stringify(wn);
+  } catch {}
+}
+
+export const TRK: Record<string, 1> = loadTrk();
+
+export function saveTrk(): void {
+  try {
+    localStorage.setItem(TRK_KEY, JSON.stringify(TRK));
+  } catch {}
+  appState.trkVersion++;
+}
+
+export function isTrk(key: string): boolean {
+  return !!TRK[key];
+}
+
+export const appState = $state({
+  view: 'guide' as ViewId,
+  themeMode: ((document.documentElement.dataset.themeMode as ThemeMode) || 'system') as ThemeMode,
+  effectiveTheme: ((document.documentElement.dataset.theme as 'light' | 'dark') || 'light') as 'light' | 'dark',
+  diff: ((document.documentElement.dataset.diff as Difficulty) || 'normal') as Difficulty,
+  starter: ((document.documentElement.dataset.starter as Starter) || 'none') as Starter,
+  season: 0 as 0 | 1 | 2 | 3,
+  trkVersion: 0,
+  dexIdxReady: false,
+  dexReady: false,
+  profileLoaded: false,
+  toastMsg: '',
+  toastKind: '',
+  toastOpen: false,
+  bttVisible: false,
+  pwaCanInstall: false,
+  pwaStandalone: false,
+  pwaUpdateReady: false,
+});
+
+let _toastTimer: ReturnType<typeof setTimeout> | null = null;
+export function showGuideToast(msg: string, kind = ''): void {
+  appState.toastMsg = msg;
+  appState.toastKind = kind;
+  appState.toastOpen = true;
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => {
+    appState.toastOpen = false;
+  }, 2400);
+}
+
+export function hideGuideToast(): void {
+  appState.toastOpen = false;
+  if (_toastTimer) {
+    clearTimeout(_toastTimer);
+    _toastTimer = null;
+  }
+}

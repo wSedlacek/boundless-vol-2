@@ -34,7 +34,7 @@ OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
@@ -52,9 +52,10 @@ help:
 	@echo "  make verify-redux     Verify all 18 Redux NARCs (incl. byte-exact a/0/2/4 prices, a/0/6/5[845] 128 Megas, a/1/6/3 35 trades, TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
 	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
-	@echo "  make guide            Build the self-contained Redux HTML Strategy Guide (docs/redux/redux_full_guide.html)"
-	@echo "  make guide-pages      Build the internet-optimized multi-file GitHub Pages bundle (build/pages/)"
-	@echo "  make serve-pages      Build & preview the GitHub Pages bundle locally on http://127.0.0.1:8080"
+	@echo "  make guide            Unified build: extract ROM data/maps/animations -> docs/redux/guide_assets.zip & build Svelte 5 PWA (web/dist/)"
+	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
+	@echo "  make serve-pages      Build & preview the production Svelte 5 PWA locally on http://127.0.0.1:4173"
+	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
@@ -130,7 +131,29 @@ build/pokedex_ext.bin: build/pokedex_ext.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-payload: build/payload.bin build/pokedex_ext.bin
+build/dexnav_app.o: src/dexnav_app.c src/dexnav_common.h src/dexnav_egg_table.h
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/dexnav_app.c -o $@
+
+build/dexnav_app.elf: build/dexnav_app.o src/dexnav_app.ld
+	$(ARM_LD) -e dxnv_init -T src/dexnav_app.ld build/dexnav_app.o -o $@
+
+build/dexnav_app.bin: build/dexnav_app.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+build/dexnav_panel.o: src/dexnav_panel.c src/dexnav_common.h
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/dexnav_panel.c -o $@
+
+build/dexnav_panel.elf: build/dexnav_panel.o src/dexnav_panel.ld
+	$(ARM_LD) -e dxnp_init -T src/dexnav_panel.ld build/dexnav_panel.o -o $@
+
+build/dexnav_panel.bin: build/dexnav_panel.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+payload: build/payload.bin build/pokedex_ext.bin build/dexnav_app.bin build/dexnav_panel.bin
 
 rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
@@ -237,15 +260,27 @@ guide: build/nds_map_render
 	@if [ ! -f build/guide_assets/maps/maps_manifest.json ]; then \
 		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \
 	fi
+	@if [ ! -f docs/redux/rom_ani.bin ] || [ "$(REDUX_ROM)" -nt docs/redux/rom_ani.bin ]; then \
+		PYTHONPATH=. $(PYTHON) tools/guide/export_rom_ani.py; \
+	fi
 	PYTHONPATH=. $(PYTHON) tools/guide/build_full_guide.py
+	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
 
 guide-pages:
 	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
-	PYTHONPATH=. "$$PY" tools/guide/build_pages_site.py --src docs/redux/redux_full_guide.html --out build/pages
+	"$$PY" tools/guide/export_web_data.py --unpack --web web
+	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
 
 serve-pages: guide-pages
-	@echo "Serving optimized Strategy Guide at http://127.0.0.1:8080/ (Ctrl+C to stop)"
-	@python3 -m http.server 8080 --bind 127.0.0.1 --directory build/pages
+	@echo "Serving Svelte 5 PWA production bundle at http://127.0.0.1:4173/ (Ctrl+C to stop)"
+	@cd web && bun run preview -- --host 127.0.0.1 --port 4173
+
+web-dev:
+	@if [ ! -f web/src/generated/meta.json ]; then \
+		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
+	fi
+	@cd web && (test -d node_modules || bun install) && bun run dev
 
 check-patches:
 	PYTHONPATH=. $(PYTHON) tools/update_patches.py --check

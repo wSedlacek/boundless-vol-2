@@ -1,6 +1,6 @@
 # Isolated ROM-Hack Research Suite (`research/`)
 
-This directory contains the completely isolated SQLite database builder and cross-generation analysis scripts powering [docs/REDUX_PHILOSOPHY.md](../docs/REDUX_PHILOSOPHY.md), [docs/TEAM_DESIGN_CASE_STUDIES.md](../docs/TEAM_DESIGN_CASE_STUDIES.md), and [docs/DIFFICULTY_ANATOMY.md](../docs/DIFFICULTY_ANATOMY.md).
+This directory contains the completely isolated SQLite database builder and cross-generation analysis scripts powering [docs/REDUX_PHILOSOPHY.md](../docs/REDUX_PHILOSOPHY.md), [docs/TEAM_DESIGN_CASE_STUDIES.md](../docs/TEAM_DESIGN_CASE_STUDIES.md), and [docs/DIFFICULTY_ANATOMY.md](../docs/DIFFICULTY_ANATOMY.md). Qualitative creator-intent documentation synthesized from all official Pokémon Legacy release scripts lives in [docs/legacy_research/README.md](../docs/legacy_research/README.md).
 
 Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream downloads in `research/sources/`) are gitignored; all schema, ingestion, and analysis scripts are version-controlled for reproducibility.
 
@@ -40,4 +40,7 @@ PYTHONPATH=. python3 research/analyze_difficulty.py
 PYTHONPATH=. python3 research/analyze_forms_and_megas.py
 PYTHONPATH=. python3 research/analyze_aces.py
 PYTHONPATH=. python3 research/analyze_champions.py
+
+# 4. (Optional) Re-download all official Pokémon Legacy release video scripts into research/sources/
+PYTHONPATH=. python3 research/fetch_legacy_release_scripts.py
 ```

@@ -2,7 +2,7 @@
 *.nds
 *.sav
 *.ml[0-9]*
-roms/
+/roms
 
 # Generated build artifacts & output patches
 build/
@@ -20,7 +20,7 @@ screenshots/
 *.mp4
 
 # Local virtual environment & Python caches
-.venv/
+.venv
 __pycache__/
 *.pyc
 *.pyo
@@ -37,3 +37,18 @@ research/sources/
 .vscode/
 .idea/
 *.swp
+
+# Svelte + Vite web app build outputs & generated guide assets (exported in 4s via export_web_data.py)
+web/node_modules
+web/dist/
+web/src/generated/
+web/public/maps/
+web/public/mon/
+web/public/ani/
+web/public/shiny/
+web/public/tr/
+web/public/items/
+web/public/ui/
+web/public/chunks/
+web/public/data/
+web/public/icons/
