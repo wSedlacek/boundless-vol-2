@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -141,6 +142,63 @@ def write_webp_batch(items: list[tuple[str, str, Path, int | None]], workers: in
             png_tot += p_sz
             webp_tot += w_sz
     return png_tot, webp_tot
+
+
+def build_sprite_pack(pub_dir: Path, stem: str, groups: dict[str, tuple[str, list[str]]]) -> str:
+    """Pack many tiny WebP sprites into ONE single binary file:
+    [uint32_le hdrLen][UTF-8 JSON index {group: {key: [off, len]}}][raw concatenated WebP bytes].
+    Eliminates 2,000+ HTTP round-trips so sprites render with zero network pop-in."""
+    index: dict[str, dict[str, list[int]]] = {}
+    blobs: list[bytes] = []
+    offset = 0
+    for grp, (subdir, keys) in groups.items():
+        gmap: dict[str, list[int]] = {}
+        base = pub_dir / subdir
+        for k in keys:
+            p = base / f'{k}.webp'
+            if not p.exists():
+                continue
+            raw = p.read_bytes()
+            gmap[k] = [offset, len(raw)]
+            blobs.append(raw)
+            offset += len(raw)
+        index[grp] = gmap
+    hdr = json.dumps(index, separators=(',', ':')).encode('utf-8')
+    payload = struct.pack('<I', len(hdr)) + hdr + b''.join(blobs)
+    rel = f'data/{stem}.{sha8(payload)}.bin'
+    (pub_dir / rel).write_bytes(payload)
+    return rel
+
+
+def build_map_lqip_json(pub_dir: Path, map_keys: list[str], workers: int) -> str:
+    """Generate tiny ~36px blurred WebP previews for all 3D maps in ONE ~60 KB JSON file
+    so maps show instant terrain colors before full-res lossless WebP finishes loading."""
+    maps_dir = pub_dir / 'maps'
+
+    def _make_one(k: str) -> tuple[str, str]:
+        p = maps_dir / f'{k}.webp'
+        if not p.exists():
+            return k, ''
+        im = Image.open(p)
+        if im.mode not in ('RGB', 'RGBA'):
+            im = im.convert('RGB')
+        w, h = im.size
+        nw = 36
+        nh = max(12, min(72, int(round(h * (nw / max(1, w))))))
+        im = im.resize((nw, nh), Image.Resampling.BILINEAR)
+        buf = io.BytesIO()
+        im.save(buf, format='WEBP', quality=42, method=4)
+        return k, 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+
+    out: dict[str, str] = {}
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for k, uri in ex.map(_make_one, map_keys):
+            if uri:
+                out[k] = uri
+    txt = json.dumps(out, separators=(',', ':'))
+    rel = f'data/map_lqip.{sha8(txt)}.json'
+    (pub_dir / rel).write_text(txt, encoding='utf-8')
+    return rel
 
 
 def split_html_top_level(html: str) -> list[tuple[str, str]]:
@@ -652,8 +710,12 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         written_css = write_modular_styles(css_raw, styles_dir)
         print(f'      Wrote {len(written_css)} modular CSS files to {styles_dir}')
 
-    type_urls = [f'ui/{_save_ui_pub(u.split(",", 1)[1])}' for u in type_img_list]
-    cat_urls = [f'ui/{_save_ui_pub(u.split(",", 1)[1])}' for u in cat_img_list]
+    def _inline_ui_webp(b64: str) -> str:
+        w = png_b64_to_webp(b64, lossless=True)
+        return 'data:image/webp;base64,' + base64.b64encode(w).decode('ascii')
+
+    type_urls = [_inline_ui_webp(u.split(',', 1)[1]) for u in type_img_list]
+    cat_urls = [_inline_ui_webp(u.split(',', 1)[1]) for u in cat_img_list]
 
     def _opt_html_imgs(h: str) -> str:
         def _rep(m: re.Match) -> str:
@@ -829,12 +891,25 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         (pub_dir / rel).write_text(text, encoding='utf-8')
         return rel
 
+    sprites_core_rel = build_sprite_pack(pub_dir, 'sprites-core', {
+        'm': ('mon', list(mon_img_dict.keys())),
+        't': ('tr', list(tr_spr_dict.keys())),
+        'i': ('items', list(item_icons_dict.keys())),
+    })
+    sprites_shiny_rel = build_sprite_pack(pub_dir, 'sprites-shiny', {
+        's': ('shiny', list(shiny_img_dict.keys())),
+    })
+    map_lqip_rel = build_map_lqip_json(pub_dir, list(map_img_dict.keys()), workers)
+
     data_urls = {
         'core': _emit_data('core', core_json),
         'dex': _emit_data('dex', dex_raw),
         'trMons': _emit_data('tr_mons', tr_mons_raw),
         'pf': _emit_data('pf', pf_data_raw),
         'idMap': _emit_data('id_map', id_map_json),
+        'spritesCore': sprites_core_rel,
+        'spritesShiny': sprites_shiny_rel,
+        'mapLqip': map_lqip_rel,
     }
 
     (gen_dir / 'profile-engine.js').write_text(build_profile_engine_module(profile_js_raw), encoding='utf-8')

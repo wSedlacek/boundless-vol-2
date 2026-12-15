@@ -156,6 +156,9 @@ export interface GuideMeta {
     trMons: string;
     pf: string;
     idMap: string;
+    spritesCore: string;
+    spritesShiny: string;
+    mapLqip: string;
   };
   chunks: {
     viewProfile: string;

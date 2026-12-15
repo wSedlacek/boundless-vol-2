@@ -24,8 +24,8 @@ export const TFG: string[] = TCOL.map((h) => {
 });
 
 export const TYPE_EFF: number[][] = META.typeEff;
-export const TYPE_IMG: string[] = META.typeUrls.map((u) => BASE + u);
-export const CAT_IMG: string[] = META.catUrls.map((u) => BASE + u);
+export const TYPE_IMG: string[] = META.typeUrls.map((u) => (u.startsWith('data:') ? u : BASE + u));
+export const CAT_IMG: string[] = META.catUrls.map((u) => (u.startsWith('data:') ? u : BASE + u));
 export const CAT_LBL = ['Status', 'Physical', 'Special'] as const;
 export const GYM_BADGES = META.gymBadges;
 export const TRK_TOTALS_INIT = META.trkTotalsInit;
@@ -35,12 +35,128 @@ const MAP_KEY_SET = new Set(META.mapKeys);
 const SHINY_KEY_SET = new Set(META.shinyKeys);
 export const REF_SEC_SET = new Set(META.refSecIds);
 
-function makeSetProxy(keys: string[], dir: string): Record<string, string> {
+// Single-request binary sprite pack loader (2,039 mon/tr/item WebPs in 1.29 MB -> 0 HTTP requests & 0 pop-in!)
+interface PackGroup {
+  bytes: Uint8Array;
+  index: Record<string, [number, number]>;
+}
+const _packGroups: Record<string, PackGroup> = Object.create(null);
+const _blobCache: Record<string, string> = Object.create(null);
+let _corePackReady = false;
+let _corePackPromise: Promise<void> | null = null;
+let _shinyPackReady = false;
+let _shinyPackPromise: Promise<void> | null = null;
+let _mapLqip: Record<string, string> | null = null;
+let _mapLqipPromise: Promise<void> | null = null;
+
+function _parseBinPack(buf: ArrayBuffer): void {
+  if (buf.byteLength < 8) return;
+  const view = new DataView(buf);
+  const hdrLen = view.getUint32(0, true);
+  if (4 + hdrLen > buf.byteLength) return;
+  const hdrStr = new TextDecoder().decode(new Uint8Array(buf, 4, hdrLen));
+  const parsed = JSON.parse(hdrStr) as Record<string, Record<string, [number, number]>>;
+  const dataBytes = new Uint8Array(buf, 4 + hdrLen);
+  for (const [grp, idx] of Object.entries(parsed)) {
+    _packGroups[grp] = { bytes: dataBytes, index: idx };
+  }
+}
+
+export function isSpritePackReady(): boolean {
+  return _corePackReady;
+}
+
+export function isShinyPackReady(): boolean {
+  return _shinyPackReady;
+}
+
+export function ensureSpritePackLoaded(): Promise<void> {
+  if (_corePackReady) return Promise.resolve();
+  if (!_corePackPromise) {
+    const url = META.data && META.data.spritesCore;
+    if (!url) return Promise.resolve();
+    _corePackPromise = fetch(BASE + url)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((buf) => {
+        _parseBinPack(buf);
+        _corePackReady = true;
+      })
+      .catch(() => {
+        _corePackPromise = null;
+      });
+  }
+  return _corePackPromise;
+}
+
+export function ensureShinyPackLoaded(): Promise<void> {
+  if (_shinyPackReady) return Promise.resolve();
+  if (!_shinyPackPromise) {
+    const url = META.data && META.data.spritesShiny;
+    if (!url) return Promise.resolve();
+    _shinyPackPromise = fetch(BASE + url)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((buf) => {
+        _parseBinPack(buf);
+        _shinyPackReady = true;
+      })
+      .catch(() => {
+        _shinyPackPromise = null;
+      });
+  }
+  return _shinyPackPromise;
+}
+
+export function ensureMapLqipLoaded(): Promise<void> {
+  if (_mapLqip) return Promise.resolve();
+  if (!_mapLqipPromise) {
+    const url = META.data && META.data.mapLqip;
+    if (!url) return Promise.resolve();
+    _mapLqipPromise = fetch(BASE + url)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => {
+        _mapLqip = d || {};
+      })
+      .catch(() => {
+        _mapLqipPromise = null;
+      });
+  }
+  return _mapLqipPromise;
+}
+
+export function getMapLqip(k: string | number): string {
+  return (_mapLqip && _mapLqip[String(k || '')]) || '';
+}
+
+function _resolvePackUrl(grp: string, k: string, fallbackUrl: string): string {
+  const ck = grp + ':' + k;
+  const hit = _blobCache[ck];
+  if (hit) return hit;
+  const pg = _packGroups[grp];
+  if (pg) {
+    const span = pg.index[k];
+    if (span) {
+      const blob = new Blob([pg.bytes.subarray(span[0], span[0] + span[1])], { type: 'image/webp' });
+      const u = URL.createObjectURL(blob);
+      _blobCache[ck] = u;
+      return u;
+    }
+  }
+  return fallbackUrl;
+}
+
+function makeSetProxy(keys: string[], dir: string, grp: string): Record<string, string> {
   const ks = new Set(keys);
   const pfx = BASE + dir;
   return new Proxy({} as Record<string, string>, {
     get(_, k) {
-      return typeof k === 'string' && ks.has(k) ? `${pfx}${k}.webp` : '';
+      if (typeof k !== 'string' || !ks.has(k)) return '';
+      return _resolvePackUrl(grp, k, `${pfx}${k}.webp`);
     },
     has(_, k) {
       return typeof k === 'string' && ks.has(k);
@@ -50,24 +166,50 @@ function makeSetProxy(keys: string[], dir: string): Record<string, string> {
     },
     getOwnPropertyDescriptor(_, k) {
       return typeof k === 'string' && ks.has(k)
-        ? { enumerable: true, configurable: true, value: `${pfx}${k}.webp` }
+        ? { enumerable: true, configurable: true, value: _resolvePackUrl(grp, k, `${pfx}${k}.webp`) }
         : undefined;
     },
   });
 }
 
-export const MON_IMG = makeSetProxy(META.monKeys, 'mon/');
-export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/');
-export const ITEM_ICONS = makeSetProxy(META.itemKeys, 'items/');
+export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm');
+export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/', 't');
+export const ITEM_ICONS = makeSetProxy(META.itemKeys, 'items/', 'i');
 
 export function getMapImg(k: string | number): string {
   const s = String(k || '');
   return MAP_KEY_SET.has(s) ? `${BASE}maps/${s}.webp` : '';
 }
 
+// Keep a bounded 24-slot ring of pre-decoded 3D map Images so Safari keeps them hot in GPU/RAM!
+const _preloadedMapKeys = new Set<string>();
+const _decodedMapRing: HTMLImageElement[] = [];
+const MAX_DECODED_MAPS = 24;
+
+export function preloadMapImg(k: string | number): void {
+  const s = String(k || '');
+  if (!s || !MAP_KEY_SET.has(s) || _preloadedMapKeys.has(s)) return;
+  _preloadedMapKeys.add(s);
+  if (typeof Image === 'undefined') return;
+  const im = new Image();
+  im.decoding = 'async';
+  if ('fetchPriority' in im) (im as any).fetchPriority = 'low';
+  im.src = `${BASE}maps/${s}.webp`;
+  if (typeof im.decode === 'function') im.decode().catch(() => {});
+  _decodedMapRing.push(im);
+  if (_decodedMapRing.length > MAX_DECODED_MAPS) {
+    const old = _decodedMapRing.shift();
+    if (old) {
+      const m = old.src.match(/\/maps\/([^/.]+)\.webp$/);
+      if (m) _preloadedMapKeys.delete(m[1]);
+    }
+  }
+}
+
 export function getShinyImg(k: string | number): string {
   const s = String(k || '');
-  return SHINY_KEY_SET.has(s) ? `${BASE}shiny/${s}.webp` : '';
+  if (!SHINY_KEY_SET.has(s)) return '';
+  return _resolvePackUrl('s', s, `${BASE}shiny/${s}.webp`);
 }
 
 export function trkKeyForTid(tid: string | number): string {
