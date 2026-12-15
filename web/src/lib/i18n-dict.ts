@@ -216,19 +216,200 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     ja: '重要アイテム・進化の掛け軸・システム仕様メモ',
   },
 
-  // 3DS Patcher
+  // 3DS & Multi-Level ROM/CIA Patcher
+  'rom & new 3ds cia patcher': { fr: 'Patcheur ROM & New 3DS CIA', it: 'Patcher ROM e New 3DS CIA', es: 'Parcheador ROM y New 3DS CIA', ja: 'ROM & New 3DS CIA パッチャー' },
+  '100% client-side · multi-level & 3-way merge · zero rom upload': {
+    fr: '100 % côté client · Multi-niveaux & fusion à 3 voies · Aucun envoi de ROM',
+    it: '100% lato client · Multi-livello e merge a 3 vie · Zero caricamento ROM',
+    es: '100% en cliente · Multinivel y fusión a 3 vías · Sin subir ROM',
+    ja: '100%クライアント処理 · マルチレベル & 3ウェイ統合 · ROMアップロード不要',
+  },
+  '~80 mb ram': { fr: '~80 Mo RAM', it: '~80 MB RAM', es: '~80 MB RAM', ja: 'RAM 約80 MB' },
+  '3-way merge': { fr: 'Fusion à 3 voies', it: 'Merge a 3 vie', es: 'Fusión a 3 vías', ja: '3ウェイ統合' },
+  'sha-256 verified': { fr: 'SHA-256 vérifié', it: 'SHA-256 verificato', es: 'SHA-256 verificado', ja: 'SHA-256 検証済' },
   '1. choose output build': { fr: '1. Choisir la version de sortie', it: '1. Scegli la build di output', es: '1. Elegir compilación de salida', ja: '1. 出力ビルドを選択' },
+  '1. choose build level & format': { fr: '1. Choisir le niveau et le format', it: '1. Scegli livello e formato build', es: '1. Elegir nivel y formato de compilación', ja: '1. ビルドレベルと形式を選択' },
+  'pick level 1 (black 2 + bb2 · no 3d bgs), level 2 (cascade white 2 + bb2 · 3-way merge), or local patch': {
+    fr: 'Choisissez Niveau 1 (Noir 2 + BB2 · sans fonds 3D), Niveau 2 (Cascade White 2 + BB2 · fusion à 3 voies), ou un patch local',
+    it: 'Scegli Livello 1 (Nero 2 + BB2 · senza sfondi 3D), Livello 2 (Cascade White 2 + BB2 · merge a 3 vie) o patch locale',
+    es: 'Elige Nivel 1 (Negro 2 + BB2 · sin fondos 3D), Nivel 2 (Cascade White 2 + BB2 · fusión a 3 vías) o un parche local',
+    ja: 'レベル1 (ブラック2 + BB2 · 3D背景なし)、レベル2 (Cascade White 2 + BB2 · 3ウェイ統合)、またはローカルパッチを選択',
+  },
   '2. select clean .nds rom': { fr: '2. Sélectionner la ROM .nds propre', it: '2. Seleziona ROM .nds pulita', es: '2. Seleccionar ROM .nds limpia', ja: '2. クリーンな .nds ROM を選択' },
+  '2. supply required files': { fr: '2. Fournir les fichiers requis', it: '2. Fornisci i file richiesti', es: '2. Proporcionar los archivos requeridos', ja: '2. 必要なファイルを指定' },
   '3. build & save': { fr: '3. Générer & Enregistrer', it: '3. Crea e Salva', es: '3. Generar y Guardar', ja: '3. ビルドして保存' },
   'build & save .cia': { fr: 'Générer & Enregistrer .cia', it: 'Crea e Salva .cia', es: 'Generar y Guardar .cia', ja: '.cia をビルドして保存' },
+  'build & save .nds': { fr: 'Générer & Enregistrer .nds', it: 'Crea e Salva .nds', es: 'Generar y Guardar .nds', ja: '.nds をビルドして保存' },
   'choose .nds': { fr: 'Choisir .nds', it: 'Scegli .nds', es: 'Elegir .nds', ja: '.nds を選択' },
+  'choose .xdelta': { fr: 'Choisir .xdelta', it: 'Scegli .xdelta', es: 'Elegir .xdelta', ja: '.xdelta を選択' },
+  'replace rom': { fr: 'Remplacer la ROM', it: 'Sostituisci ROM', es: 'Reemplazar ROM', ja: 'ROMを変更' },
+  'replace': { fr: 'Remplacer', it: 'Sostituisci', es: 'Reemplazar', ja: '変更' },
   'browse': { fr: 'Parcourir', it: 'Sfoglia', es: 'Examinar', ja: '参照' },
   'output target': { fr: 'Cible de sortie', it: 'Target output', es: 'Destino', ja: '出力ターゲット' },
   'base .nds rom': { fr: 'ROM .nds de base', it: 'ROM .nds base', es: 'ROM .nds base', ja: 'ベース .nds ROM' },
+  'rom + bb2 patch': { fr: 'ROM + Patch BB2', it: 'ROM + Patch BB2', es: 'ROM + Parche BB2', ja: 'ROM + BB2パッチ' },
   'build .cia': { fr: 'Générer .cia', it: 'Crea .cia', es: 'Generar .cia', ja: '.cia ビルド' },
+  'build .nds': { fr: 'Générer .nds', it: 'Crea .nds', es: 'Generar .nds', ja: '.nds ビルド' },
   'local mode': { fr: 'Mode local', it: 'Modalità locale', es: 'Modo local', ja: 'ローカルモード' },
+  'patch loaded': { fr: 'Patch chargé', it: 'Patch caricata', es: 'Parche cargado', ja: 'パッチ読込済' },
+  'hosted ready': { fr: 'Hébergé prêt', it: 'Pronto online', es: 'Listo en línea', ja: '配信準備完了' },
+  'not hosted': { fr: 'Non hébergé', it: 'Non ospitato', es: 'No alojado', ja: '未配信' },
+  'hosted release': { fr: 'Version hébergée', it: 'Release ospitata', es: 'Versión alojada', ja: '配信リリース' },
+  'release not hosted yet': { fr: 'Version pas encore hébergée', it: 'Release non ancora ospitata', es: 'Versión aún no alojada', ja: 'リリース未配信' },
+  'delta not hosted': { fr: 'Delta non hébergé', it: 'Delta non ospitato', es: 'Delta no alojado', ja: '差分未配信' },
+  'verifying…': { fr: 'Vérification…', it: 'Verifica…', es: 'Verificando…', ja: '検証中…' },
+  'verifying checksums…': { fr: 'Vérification des sommes…', it: 'Verifica checksum…', es: 'Verificando sumas…', ja: 'チェックサム検証中…' },
+  'all verified': { fr: 'Tout vérifié', it: 'Tutto verificato', es: 'Todo verificado', ja: 'すべて検証済' },
+  'mismatch': { fr: 'Incompatibilité', it: 'Non corrisponde', es: 'No coincide', ja: '不一致' },
+  'checksum mismatch': { fr: 'Somme de contrôle invalide', it: 'Checksum non corrispondente', es: 'Suma de comprobación distinta', ja: 'チェックサム不一致' },
+  'patch checksum mismatch': { fr: 'Somme du patch invalide', it: 'Checksum patch non valido', es: 'Suma del parche distinta', ja: 'パッチのチェックサム不一致' },
+  '1 / 2 ready': { fr: '1 / 2 prêt', it: '1 / 2 pronto', es: '1 / 2 listo', ja: '1 / 2 準備完了' },
+  'awaiting files': { fr: 'Fichiers requis', it: 'In attesa di file', es: 'Esperando archivos', ja: 'ファイル待機中' },
+  'awaiting inputs': { fr: 'En attente des fichiers', it: 'In attesa degli input', es: 'Esperando entradas', ja: '入力待機中' },
+  'ready to build': { fr: 'Prêt à générer', it: 'Pronto per creare', es: 'Listo para generar', ja: 'ビルド準備完了' },
+  'rom verified · add bb2 patch': { fr: 'ROM vérifiée · ajoutez le patch BB2', it: 'ROM verificata · aggiungi patch BB2', es: 'ROM verificada · añade el parche BB2', ja: 'ROM検証済 · BB2パッチを追加' },
+  'level 1 · main redux (no 3d backgrounds)': { fr: 'Niveau 1 · Redux principal (Sans fonds 3D)', it: 'Livello 1 · Redux principale (Senza sfondi 3D)', es: 'Nivel 1 · Redux principal (Sin fondos 3D)', ja: 'レベル1 · メインRedux (3D背景なし)' },
+  'level 2 · full build + 3d backgrounds': { fr: 'Niveau 2 · Version complète + Fonds 3D', it: 'Livello 2 · Build completa + Sfondi 3D', es: 'Nivel 2 · Compilación completa + Fondos 3D', ja: 'レベル2 · 完全版 + 3D背景' },
+  'level 1 · no 3d bgs': { fr: 'Niveau 1 · Sans fonds 3D', it: 'Livello 1 · No sfondi 3D', es: 'Nivel 1 · Sin fondos 3D', ja: 'レベル1 · 3D背景なし' },
+  'level 2 · +3d bgs': { fr: 'Niveau 2 · +Fonds 3D', it: 'Livello 2 · +Sfondi 3D', es: 'Nivel 2 · +Fondos 3D', ja: 'レベル2 · +3D背景' },
+  'additional builds': { fr: 'Autres versions', it: 'Build aggiuntive', es: 'Compilaciones adicionales', ja: 'その他のビルド' },
+  'loading release manifest…': { fr: 'Chargement du manifeste…', it: 'Caricamento manifest…', es: 'Cargando manifiesto…', ja: 'リリースマニフェスト読込中…' },
+  'custom local patch': { fr: 'Patch local personnalisé', it: 'Patch locale personalizzata', es: 'Parche local personalizado', ja: 'カスタムローカルパッチ' },
   'custom local patch file': { fr: 'Fichier patch local personnalisé', it: 'File patch locale personalizzato', es: 'Archivo de parche local personalizado', ja: 'カスタムローカルパッチファイル' },
+  'local delta patch file': { fr: 'Fichier patch delta local', it: 'File patch delta locale', es: 'Archivo de parche delta local', ja: 'ローカル差分パッチファイル' },
+  'offline / local': { fr: 'Hors ligne / Local', it: 'Offline / Locale', es: 'Sin conexión / Local', ja: 'オフライン / ローカル' },
+  '100% offline': { fr: '100 % hors ligne', it: '100% offline', es: '100% sin conexión', ja: '100% オフライン' },
+  'supports .nds & .cia': { fr: 'Prend en charge .nds & .cia', it: 'Supporta .nds e .cia', es: 'Compatible con .nds y .cia', ja: '.nds / .cia 対応' },
+  '3-way merge + bb2 patch': { fr: 'Fusion 3 voies + Patch BB2', it: 'Merge 3 vie + Patch BB2', es: 'Fusión 3 vías + Parche BB2', ja: '3ウェイ統合 + BB2パッチ' },
+  '2-stage + bb2 patch': { fr: '2 étapes + Patch BB2', it: '2 fasi + Patch BB2', es: '2 pasos + Parche BB2', ja: '2段階 + BB2パッチ' },
+  '3-way merge input': { fr: 'Entrée fusion 3 voies', it: 'Input merge 3 vie', es: 'Entrada fusión 3 vías', ja: '3ウェイ統合入力' },
+  'stage 1 patch': { fr: 'Patch Étape 1', it: 'Patch Fase 1', es: 'Parche Paso 1', ja: 'ステージ1パッチ' },
+  'bb2 v1.1.0 patch': { fr: 'Patch BB2 v1.1.0', it: 'Patch BB2 v1.1.0', es: 'Parche BB2 v1.1.0', ja: 'BB2 v1.1.0 パッチ' },
+  '+ redux delta': { fr: '+ Delta Redux', it: '+ Delta Redux', es: '+ Delta Redux', ja: '+ Redux差分' },
+  'no-3d build': { fr: 'Build sans 3D', it: 'Build senza 3D', es: 'Build sin 3D', ja: '3Dなしビルド' },
+  'cascade white 2 rom': { fr: 'ROM Cascade White 2', it: 'ROM Cascade White 2', es: 'ROM Cascade White 2', ja: 'Cascade White 2 ROM' },
+  '3-way merge delta': { fr: 'Delta fusion 3 voies', it: 'Delta merge 3 vie', es: 'Delta fusión 3 vías', ja: '3ウェイ統合差分' },
+  'full redux + 3d bgs': { fr: 'Redux complet + Fonds 3D', it: 'Redux completo + Sfondi 3D', es: 'Redux completo + Fondos 3D', ja: '完全版Redux + 3D背景' },
+  'use custom local patch →': { fr: 'Utiliser un patch local →', it: 'Usa patch locale →', es: 'Usar parche local →', ja: 'ローカルパッチを使用 →' },
+  'get official patch': { fr: 'Obtenir le patch officiel', it: 'Ottieni patch ufficiale', es: 'Obtener parche oficial', ja: '公式パッチを入手' },
+  'boundless black 2 download': { fr: 'Télécharger Boundless Black 2', it: 'Download Boundless Black 2', es: 'Descargar Boundless Black 2', ja: 'Boundless Black 2 ダウンロード' },
+  'output filename': { fr: 'Nom du fichier de sortie', it: 'Nome file di output', es: 'Nombre de archivo de salida', ja: '出力ファイル名' },
+  'output sha-256': { fr: 'SHA-256 de sortie', it: 'SHA-256 di output', es: 'SHA-256 de salida', ja: '出力 SHA-256' },
+  'download again': { fr: 'Télécharger à nouveau', it: 'Scarica di nuovo', es: 'Descargar de nuevo', ja: '再ダウンロード' },
+  '1. play on ds / emulator': { fr: '1. Jouer sur DS / Émulateur', it: '1. Gioca su DS / Emulatore', es: '1. Jugar en DS / Emulador', ja: '1. DS / エミュレータでプレイ' },
+  '1. install via fbi': { fr: '1. Installer via FBI', it: '1. Installa tramite FBI', es: '1. Instalar con FBI', ja: '1. FBI でインストール' },
+  '2. exact 1 mib save parity': { fr: '2. Parité exacte des sauvegardes 1 Mio', it: '2. Parità esatta salvataggi 1 MiB', es: '2. Paridad exacta de guardados 1 MiB', ja: '2. 1 MiB セーブ完全互換' },
+  '3. desktop cli alternative': { fr: '3. Alternative CLI sur ordinateur', it: '3. Alternativa CLI su desktop', es: '3. Alternativa CLI de escritorio', ja: '3. PC向け CLI 代替手順' },
   'open trainer profile & livesync →': { fr: 'Ouvrir Profil Dresseur & LiveSync →', it: 'Apri Profilo Allenatore e LiveSync →', es: 'Abrir Perfil y LiveSync →', ja: 'トレーナープロフィール・同期を開く →' },
+  'rfc 3284 vcdiff decoder runs locally in a dedicated web worker — zero bytes ever uploaded.': {
+    fr: 'Le décodeur VCDIFF RFC 3284 s’exécute localement dans un Web Worker dédié — zéro octet envoyé.',
+    it: 'Il decoder VCDIFF RFC 3284 gira in locale in un Web Worker dedicato — zero byte caricati.',
+    es: 'El decodificador VCDIFF RFC 3284 se ejecuta localmente en un Web Worker dedicado — nunca se suben datos.',
+    ja: 'RFC 3284 VCDIFFデコーダが専用Web Workerでローカル実行されます — ファイル送信は一切ありません。',
+  },
+  'streams directly to disk via file system access api (~80 mb peak ram).': {
+    fr: 'Écrit directement sur le disque via l’API File System Access (~80 Mo de RAM max).',
+    it: 'Scrive direttamente su disco tramite File System Access API (~80 MB di RAM max).',
+    es: 'Escribe directamente al disco mediante File System Access API (~80 MB de RAM máx.).',
+    ja: 'File System Access API でディスクへ直接ストリーム出力します (最大RAM 約80 MB)。',
+  },
+  'streams into disk-backed opfs storage, then triggers a browser download (~80 mb peak ram).': {
+    fr: 'Écrit dans le stockage OPFS sur disque, puis lance un téléchargement (~80 Mo de RAM max).',
+    it: 'Scrive nello storage OPFS su disco, poi avvia il download dal browser (~80 MB di RAM max).',
+    es: 'Escribe en el almacenamiento OPFS en disco y luego inicia la descarga (~80 MB de RAM máx.).',
+    ja: 'ディスク上のOPFSにストリーム保存した後、ブラウザダウンロードを開始します (最大RAM 約80 MB)。',
+  },
+  'trimmed dumps auto-padded to 512 mb · processed locally': {
+    fr: 'Les dumps tronqués sont complétés automatiquement à 512 Mo · Traitement local',
+    it: 'I dump trimmati vengono riempiti automaticamente a 512 MB · Elaborato in locale',
+    es: 'Las ROM recortadas se rellenan automáticamente a 512 MB · Procesado localmente',
+    ja: 'トリム済みROMは512 MBへ自動パディング · ローカル処理',
+  },
+  'hosted release chunks are not uploaded to cdn yet — switch to custom local patch file to apply a local .vcdiff.gz / .xdelta patch.': {
+    fr: 'Les blocs hébergés ne sont pas encore sur le CDN — passez à Fichier patch local personnalisé pour appliquer un patch .vcdiff.gz / .xdelta local.',
+    it: 'I pacchetti online non sono ancora sul CDN — passa a File patch locale personalizzato per applicare una patch .vcdiff.gz / .xdelta locale.',
+    es: 'Los archivos en línea aún no están en el CDN — cambia a Archivo de parche local personalizado para aplicar un parche .vcdiff.gz / .xdelta local.',
+    ja: '配信用チャンクはまだCDNに公開されていません — カスタムローカルパッチファイルに切り替えてローカルの .vcdiff.gz / .xdelta を適用してください。',
+  },
+  'drop or browse for a local .vcdiff.gz or .xdelta patch file in step 2 to enable building.': {
+    fr: 'Déposez ou choisissez un patch local .vcdiff.gz ou .xdelta à l’étape 2 pour activer la génération.',
+    it: 'Trascina o seleziona una patch locale .vcdiff.gz o .xdelta al passaggio 2 per abilitare la build.',
+    es: 'Arrastra o selecciona un parche local .vcdiff.gz o .xdelta en el paso 2 para habilitar la compilación.',
+    ja: 'ステップ2でローカルの .vcdiff.gz または .xdelta パッチを指定するとビルドできます。',
+  },
+  'resolve the rom error in step 2 before building.': {
+    fr: 'Résolvez l’erreur de ROM à l’étape 2 avant de générer.',
+    it: 'Risolvi l’errore della ROM al passaggio 2 prima di procedere.',
+    es: 'Resuelve el error de la ROM en el paso 2 antes de compilar.',
+    ja: 'ビルド前にステップ2のROMエラーを解消してください。',
+  },
+  'verifying your .nds rom checksum…': {
+    fr: 'Vérification de la somme de contrôle de votre ROM .nds…',
+    it: 'Verifica del checksum della ROM .nds in corso…',
+    es: 'Verificando la suma de comprobación de tu ROM .nds…',
+    ja: '.nds ROM のチェックサムを検証中…',
+  },
+  'patching cancelled.': { fr: 'Patch annulé.', it: 'Patch annullata.', es: 'Parcheo cancelado.', ja: 'パッチ処理をキャンセルしました。' },
+  'preparing 3-way merge stream...': { fr: 'Préparation du flux de fusion à 3 voies…', it: 'Preparazione flusso merge a 3 vie…', es: 'Preparando flujo de fusión a 3 vías…', ja: '3ウェイ統合ストリームを準備中…' },
+  'reading local patch...': { fr: 'Lecture du patch local…', it: 'Lettura della patch locale…', es: 'Leyendo parche local…', ja: 'ローカルパッチを読み込み中…' },
+  'connecting to patch stream...': { fr: 'Connexion au flux de patch…', it: 'Connessione al flusso patch…', es: 'Conectando al flujo del parche…', ja: 'パッチストリームに接続中…' },
+  'custom local patch mode still allows building if your patch targets this rom.': {
+    fr: 'Le mode Patch local personnalisé permet toujours de générer si votre patch cible cette ROM.',
+    it: 'La modalità Patch locale consente comunque di procedere se la patch è per questa ROM.',
+    es: 'El modo Parche local permite compilar si tu parche está hecho para esta ROM.',
+    ja: 'このROMを対象とするパッチであれば、カスタムローカルパッチモードでビルド可能です。',
+  },
+  'hosted release patching requires the matching base rom for this build level.': {
+    fr: 'Le patch hébergé nécessite la ROM de base correspondant à ce niveau de build.',
+    it: 'La patch online richiede la ROM base corrispondente a questo livello di build.',
+    es: 'El parche alojado requiere la ROM base correspondiente a este nivel.',
+    ja: '配信ビルドを適用するには、このビルドレベルに対応するベースROMが必要です。',
+  },
+
+  // Trainer Dossier Modal, Modals, LiveSyncBar & PWA FABs
+  'full team →': { fr: 'Équipe complète →', it: 'Squadra completa →', es: 'Equipo completo →', ja: '手持ち全体 →' },
+  'route map': { fr: 'Carte de zone', it: 'Mappa percorso', es: 'Mapa de ruta', ja: 'エリアマップ' },
+  'mega ace': { fr: 'Méga As', it: 'Mega Asso', es: 'Mega As', ja: 'メガ切札' },
+  '★ ace': { fr: '★ As', it: '★ Asso', es: '★ As', ja: '★ 切り札' },
+  'mega evo': { fr: 'Méga-Évo', it: 'Megaevoluzione', es: 'Megaevolución', ja: 'メガシンカ' },
+  'viewing': { fr: 'Affiché', it: 'In vista', es: 'Viendo', ja: '表示中' },
+  'lead': { fr: 'MENEUR', it: 'LEAD', es: 'LÍDER', ja: '先発' },
+  'weak': { fr: 'Faiblesses', it: 'Debolezze', es: 'Debilidades', ja: '弱点' },
+  'no direct weaknesses': { fr: 'Aucune faiblesse directe', it: 'Nessuna debolezza diretta', es: 'Sin debilidades directas', ja: '弱点なし' },
+  'team weaknesses': { fr: 'Faiblesses de l’équipe', it: 'Debolezze della squadra', es: 'Debilidades del equipo', ja: 'パーティ弱点' },
+  'balanced coverage — no shared weaknesses': {
+    fr: 'Couverture équilibrée — aucune faiblesse partagée',
+    it: 'Copertura bilanciata — nessuna debolezza comune',
+    es: 'Cobertura equilibrada — sin debilidades compartidas',
+    ja: 'バランス良好 — 共通の弱点なし',
+  },
+  'moveset': { fr: 'Capacités', it: 'Mosse', es: 'Movimientos', ja: '技構成' },
+  'pwr': { fr: 'Puis.', it: 'Pot.', es: 'Pot.', ja: '威力' },
+  'top spe': { fr: 'Vit. max', it: 'Vel. max', es: 'Vel. máx.', ja: '最速' },
+  'avg bst': { fr: 'BST moy.', it: 'BST med.', es: 'BST prom.', ja: '平均種族値' },
+  'single': { fr: 'Solo', it: 'Singolo', es: 'Individual', ja: 'シングル' },
+  'double': { fr: 'Duo', it: 'Doppio', es: 'Doble', ja: 'ダブル' },
+  'triple': { fr: 'Trio', it: 'Triplo', es: 'Triple', ja: 'トリプル' },
+  'rotation': { fr: 'Rotation', it: 'A Rotazione', es: 'Rotatorio', ja: 'ローテーション' },
+  'click any pokémon, ability, held item, or move to inspect full details': {
+    fr: 'Cliquez sur un Pokémon, Talent, Objet ou Capacité pour voir les détails complets',
+    it: 'Clicca su qualsiasi Pokémon, Abilità, Strumento o Mossa per i dettagli completi',
+    es: 'Haz clic en cualquier Pokémon, Habilidad, Objeto o Movimiento para ver todos los detalles',
+    ja: 'ポケモン・特性・持ち物・技をクリックして詳細を表示',
+  },
+  'encyclopedia': { fr: 'ENCYCLOPÉDIE', it: 'ENCICLOPEDIA', es: 'ENCICLOPEDIA', ja: '百科事典' },
+  'details': { fr: 'Détails', it: 'Dettagli', es: 'Detalles', ja: '詳細' },
+  'map zoom': { fr: 'Zoom Carte', it: 'Zoom Mappa', es: 'Zoom del Mapa', ja: 'マップ拡大' },
+  'fit': { fr: 'Ajuster', it: 'Adatta', es: 'Ajustar', ja: '全体' },
+  'labels': { fr: 'Repères', it: 'Etichette', es: 'Etiquetas', ja: 'ラベル' },
+  'connected': { fr: 'Connecté', it: 'Connesso', es: 'Conectado', ja: '接続中' },
+  'auto-follow: on': { fr: 'Suivi auto : ON', it: 'Segui auto: ON', es: 'Auto-seguimiento: ON', ja: '自動追従: ON' },
+  'auto-follow: off': { fr: 'Suivi auto : OFF', it: 'Segui auto: OFF', es: 'Auto-seguimiento: OFF', ja: '自動追従: OFF' },
+  'zone': { fr: 'Zone', it: 'Zona', es: 'Zona', ja: 'エリア' },
+  'current battle': { fr: 'Combat en cours', it: 'Lotta attuale', es: 'Combate actual', ja: '現在の戦闘' },
+  'profile': { fr: 'Profil', it: 'Profilo', es: 'Perfil', ja: 'プロフィール' },
+  'install': { fr: 'Installer', it: 'Installa', es: 'Instalar', ja: 'インストール' },
+  'update ready': { fr: 'Mise à jour prête', it: 'Aggiornamento pronto', es: 'Actualización lista', ja: '更新可能' },
 
   // Common Actions & Placeholders
   'item & treasure directory': { fr: 'Répertoire des Objets & Trésors', it: 'Archivio Strumenti e Tesori', es: 'Directorio de Objetos y Tesoros', ja: 'どうぐ・お宝ディレクトリ' },
@@ -368,6 +549,119 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
   if ((m = s.match(/^Level Cap:\s*Lv\.?\s*(\d+)$/i))) {
     const lv = m[1];
     return lang === 'fr' ? `Limite Niv. ${lv}` : lang === 'it' ? `Limite Lv ${lv}` : lang === 'es' ? `Límite Nv. ${lv}` : `レベル上限 Lv.${lv}`;
+  }
+  // "(N Pokémon)"
+  if ((m = s.match(/^\((\d+)\s+Pokémon\)$/i))) {
+    const n = m[1];
+    return lang === 'ja' ? `（ポケモン${n}匹）` : `(${n} Pokémon)`;
+  }
+  // "(Ch. N)" or "(Ch. N),"
+  if ((m = s.match(/^\(Ch\.\s*(\d+)\)(,?)$/i))) {
+    const [, n, comma] = m;
+    if (lang === 'fr') return `(Ch. ${n})${comma}`;
+    if (lang === 'it') return `(Cap. ${n})${comma}`;
+    if (lang === 'es') return `(Cap. ${n})${comma}`;
+    return `(第${n}章)${comma ? '、' : ''}`;
+  }
+  // "✓ N synced"
+  if ((m = s.match(/^✓\s*(\d+)\s+synced$/i))) {
+    const n = m[1];
+    return lang === 'fr' ? `✓ ${n} synchronisés` : lang === 'it' ? `✓ ${n} sincronizzati` : lang === 'es' ? `✓ ${n} sincronizados` : `✓ ${n}件 同期済`;
+  }
+  // "Switch to Level N →"
+  if ((m = s.match(/^Switch to Level\s+(\d+)\s*→$/i))) {
+    const n = m[1];
+    return lang === 'fr' ? `Passer au Niveau ${n} →` : lang === 'it' ? `Passa al Livello ${n} →` : lang === 'es' ? `Cambiar a Nivel ${n} →` : `レベル${n}へ切替 →`;
+  }
+  // "Building N%"
+  if ((m = s.match(/^Building\s+(\d+)%$/i))) {
+    const pct = m[1];
+    return lang === 'fr' ? `Génération ${pct} %` : lang === 'it' ? `Creazione ${pct}%` : lang === 'es' ? `Generando ${pct}%` : `ビルド中 ${pct}%`;
+  }
+  // "Complete · X MB"
+  if ((m = s.match(/^Complete\s*·\s*(.+)$/i))) {
+    const sz = m[1];
+    return lang === 'fr' ? `Terminé · ${sz}` : lang === 'it' ? `Completato · ${sz}` : lang === 'es' ? `Completado · ${sz}` : `完了 · ${sz}`;
+  }
+  // "Delta X MB" / "Output X MB"
+  if ((m = s.match(/^(Delta|Output)\s+([\d.,]+\s*(?:B|KB|MB|GB))$/i))) {
+    const isOut = m[1].toLowerCase() === 'output';
+    const lbl = isOut
+      ? (lang === 'fr' ? 'Sortie' : lang === 'it' ? 'Output' : lang === 'es' ? 'Salida' : '出力')
+      : (lang === 'ja' ? '差分' : 'Delta');
+    return `${lbl} ${m[2]}`;
+  }
+  // "Base: Black 2 (IREO)" / "Base: Cascade White 2 (IRDO)"
+  if ((m = s.match(/^Base:\s*(Black 2|Cascade White 2)\s*\(([^)]+)\)$/i))) {
+    const name = m[1].toLowerCase() === 'black 2'
+      ? (lang === 'fr' ? 'Noir 2' : lang === 'it' ? 'Nero 2' : lang === 'es' ? 'Negro 2' : 'ブラック2')
+      : m[1];
+    const pfx = lang === 'ja' ? 'ベース:' : 'Base :';
+    return lang === 'fr' ? `${pfx} ${name} (${m[2]})` : `${lang === 'ja' ? 'ベース' : 'Base'}: ${name} (${m[2]})`;
+  }
+  // "Verified <Name>" / "Verified <Name> (Trimmed Auto-Padded)"
+  if ((m = s.match(/^Verified\s+(.+?)(?:\s+\(Trimmed Auto-Padded\))?$/i))) {
+    const trimmed = /\(Trimmed Auto-Padded\)$/i.test(s);
+    const what = m[1].trim();
+    const verb = lang === 'fr' ? 'Vérifié :' : lang === 'it' ? 'Verificato:' : lang === 'es' ? 'Verificado:' : '検証済:';
+    const suf = trimmed
+      ? (lang === 'fr' ? ' (Complété auto)' : lang === 'it' ? ' (Auto-padded)' : lang === 'es' ? ' (Relleno auto)' : ' (自動パディング)')
+      : '';
+    return `${verb} ${what}${suf}`;
+  }
+  // "2A. Cascade White 2 v0.1.82 ROM" / "2A. Base Pokémon Black 2 ROM" / "2B. Boundless Black 2 v1.1.0 Patch"
+  if ((m = s.match(/^(2[AB])\.\s*(.+)$/i))) {
+    const step = m[1].toUpperCase();
+    const rest = m[2].trim();
+    if (/^Base Pokémon Black 2 ROM$/i.test(rest)) {
+      return lang === 'fr' ? `${step}. ROM Pokémon Noir 2 de base`
+        : lang === 'it' ? `${step}. ROM base Pokémon Nero 2`
+        : lang === 'es' ? `${step}. ROM base Pokémon Negro 2`
+        : `${step}. ベース ポケットモンスター ブラック2 ROM`;
+    }
+    if (/^Cascade White 2 v0\.1\.82 ROM$/i.test(rest)) {
+      return lang === 'ja' ? `${step}. Cascade White 2 v0.1.82 ROM` : `${step}. ROM Cascade White 2 v0.1.82`;
+    }
+    if (/^Boundless Black 2 v1\.1\.0 Patch$/i.test(rest)) {
+      return lang === 'fr' ? `${step}. Patch Boundless Black 2 v1.1.0`
+        : lang === 'it' ? `${step}. Patch Boundless Black 2 v1.1.0`
+        : lang === 'es' ? `${step}. Parche Boundless Black 2 v1.1.0`
+        : `${step}. Boundless Black 2 v1.1.0 パッチ`;
+    }
+  }
+  // "TRAINER DOSSIER · CHAPTER N · SINGLE BATTLE"
+  if ((m = s.match(/^TRAINER DOSSIER(?:\s*·\s*(.+?))?\s*·\s*(SINGLE|DOUBLE|TRIPLE|ROTATION)\s+BATTLE$/i))) {
+    const chRaw = m[1]?.trim() || '';
+    const chTr = chRaw ? (translatePattern(chRaw, lang) || chRaw) : '';
+    const fmt = m[2].toLowerCase();
+    const hdr = lang === 'fr' ? 'DOSSIER DRESSEUR' : lang === 'it' ? 'DOSSIER ALLENATORE' : lang === 'es' ? 'DOSSIER ENTRENADOR' : 'トレーナー詳細';
+    const fmtMap: Record<string, Record<Exclude<GuideLang, 'en'>, string>> = {
+      single: { fr: 'COMBAT SOLO', it: 'LOTTA IN SINGOLO', es: 'COMBATE INDIVIDUAL', ja: 'シングルバトル' },
+      double: { fr: 'COMBAT DUO', it: 'LOTTA IN DOPPIO', es: 'COMBATE DOBLE', ja: 'ダブルバトル' },
+      triple: { fr: 'COMBAT TRIO', it: 'LOTTA IN TRIPLO', es: 'COMBATE TRIPLE', ja: 'トリプルバトル' },
+      rotation: { fr: 'COMBAT ROTATION', it: 'LOTTA A ROTAZIONE', es: 'COMBATE ROTATORIO', ja: 'ローテーションバトル' },
+    };
+    const fmtTr = fmtMap[fmt]?.[lang] || m[2];
+    return chTr ? `${hdr} · ${chTr} · ${fmtTr}` : `${hdr} · ${fmtTr}`;
+  }
+  // "STAGE 5.4"
+  if ((m = s.match(/^STAGE\s+([\d.]+)$/i))) {
+    const n = m[1];
+    return lang === 'fr' ? `ÉTAPE ${n}` : lang === 'it' ? `FASE ${n}` : lang === 'es' ? `ETAPA ${n}` : `ステージ ${n}`;
+  }
+  // "+Atk / −SpA" or "+Atk / −SpA · 1010"
+  if ((m = s.match(/^\+(HP|Atk|Def|SpA|SpD|Spe)\s*\/\s*[−-](HP|Atk|Def|SpA|SpD|Spe)(?:\s*·\s*(\d+))?$/))) {
+    const statMap: Record<string, Record<Exclude<GuideLang, 'en'>, string>> = {
+      HP: { fr: 'PV', it: 'PS', es: 'PS', ja: 'HP' },
+      Atk: { fr: 'Atq', it: 'Atk', es: 'Atq', ja: '攻撃' },
+      Def: { fr: 'Déf', it: 'Dif', es: 'Def', ja: '防御' },
+      SpA: { fr: 'Atq.Spé', it: 'Att.Sp', es: 'At.Esp', ja: '特攻' },
+      SpD: { fr: 'Déf.Spé', it: 'Dif.Sp', es: 'Def.Esp', ja: '特防' },
+      Spe: { fr: 'Vit', it: 'Vel', es: 'Vel', ja: '素早さ' },
+    };
+    const up = statMap[m[1]]?.[lang] || m[1];
+    const dn = statMap[m[2]]?.[lang] || m[2];
+    return m[3] ? `+${up} / −${dn} · ${m[3]}` : `+${up} / −${dn}`;
   }
   return null;
 }

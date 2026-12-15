@@ -86,6 +86,9 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'footer.explore': { en: 'Explore', fr: 'Explorer', it: 'Esplora', es: 'Explorar', ja: 'ガイド' },
   'footer.companion': { en: 'Companion', fr: 'Compagnon', it: 'Companion', es: 'Herramientas', ja: 'ツール' },
+  'footer.chipRegions': { en: 'Unova + Johto', fr: 'Unys + Johto', it: 'Unima + Johto', es: 'Teselia + Johto', ja: 'イッシュ + ジョウト' },
+  'footer.chipDex': { en: '1,372 Pokédex', fr: 'Pokédex 1 372', it: 'Pokédex 1.372', es: 'Pokédex 1.372', ja: '図鑑 1,372種' },
+  'footer.chipPwa': { en: 'Offline PWA', fr: 'PWA Hors ligne', it: 'PWA Offline', es: 'PWA sin conexión', ja: 'オフラインPWA' },
   'footer.colophon': {
     en: '100% original prose · Verified in-game DS sprites, maps & rosters',
     fr: 'Textes 100 % originaux · Sprites, cartes et équipes DS vérifiés',

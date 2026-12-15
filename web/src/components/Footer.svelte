@@ -50,9 +50,9 @@
         </div>
         <p class="ft-desc">{lang ? t('footer.desc') : ''}</p>
         <div class="ft-chips" aria-label="Edition Highlights">
-          <span class="ft-chip">Unova + Johto</span>
-          <span class="ft-chip">1,372 Pokédex</span>
-          <span class="ft-chip">Offline PWA</span>
+          <span class="ft-chip">{lang ? t('footer.chipRegions') : 'Unova + Johto'}</span>
+          <span class="ft-chip">{lang ? t('footer.chipDex') : '1,372 Pokédex'}</span>
+          <span class="ft-chip">{lang ? t('footer.chipPwa') : 'Offline PWA'}</span>
         </div>
       </div>
 
