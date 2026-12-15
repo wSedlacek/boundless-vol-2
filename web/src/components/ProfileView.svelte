@@ -11,6 +11,7 @@
   } from '../lib/data';
   import { initProfileEngine } from '../generated/profile-engine.js';
   import { appState } from '../lib/state.svelte';
+  import ProfileSkeleton from './ProfileSkeleton.svelte';
 
   let { onReady }: { onReady?: () => void } = $props();
   let html = $state('');
@@ -44,5 +45,5 @@
 {#if html}
   {@html html}
 {:else}
-  <div class="sec-chunk-loading">Loading Trainer Profile, Save Parser &amp; LiveSync Suite…</div>
+  <ProfileSkeleton />
 {/if}
