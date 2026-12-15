@@ -374,16 +374,19 @@
       </div>
       <div class="sh-stage">
         <img id="sh-spr" class="sh-spr" alt="Shiny target">
-        <div style="flex:1;min-width:180px">
-          <div style="font-size:17px;font-weight:900" id="sh-name">Select a target Pokémon</div>
+        <div class="sh-readout">
+          <div class="sh-target-nm" id="sh-name">Select a target Pokémon</div>
           <div class="sh-counter" id="sh-count">0</div>
-          <div class="pf-muted" id="sh-odds-line" style="margin-top:4px"></div>
+          <div class="pf-muted sh-odds-line" id="sh-odds-line"></div>
         </div>
-        <div class="pf-row">
-          <button type="button" class="sh-big-btn" onclick="shStep(1)">+1 Encounter</button>
-          <button type="button" class="pf-btn" onclick="shStep(-1)">−1 Undo</button>
-          <button type="button" class="pf-btn pf-emerald" onclick="shMarkCaught()"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Caught!</button>
-          <button type="button" class="pf-btn pf-danger" onclick="shReset()">Reset</button>
+        <div class="sh-actions">
+          <div class="sh-stepper">
+            <button type="button" class="sh-step-minus" onclick="shStep(-1)" title="Undo last encounter (Backspace or -)" aria-label="Undo 1 encounter">−1</button>
+            <button type="button" class="sh-big-btn" onclick="shStep(1)">+1 Encounter</button>
+          </div>
+          <span class="sh-act-sep" aria-hidden="true"></span>
+          <button type="button" class="sh-caught-btn" onclick="shMarkCaught()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg> Caught</button>
+          <button type="button" class="sh-reset-btn" onclick="shReset()">Reset</button>
         </div>
       </div>
       <div class="pf-muted sh-kbd-hint" style="margin-bottom:10px">Keyboard shortcuts (while on Shiny Hunt tab): <code>Space</code> or <code>+</code> = +1 Encounter · <code>Backspace</code> or <code>-</code> = Undo.</div>

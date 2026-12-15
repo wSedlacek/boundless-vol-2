@@ -228,25 +228,74 @@ label.pf-btn input[type="checkbox"] { width: 14px; height: 14px; margin: 0; acce
 .calc-mv-btn.active { border-color: #f59e0b; background: rgba(245,158,11,.12); }
 
 /* Shiny Hunt Tracker */
+.pf-sh-controls .pf-select,
+.pf-sh-controls .pf-btn { height: 36px; }
 .sh-stage {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  padding: 13px 16px; border-radius: 11px; border: 1px solid rgba(245,158,11,.35);
-  background: linear-gradient(135deg, rgba(250,204,21,.07), rgba(245,158,11,.02));
+  padding: 15px 18px; border-radius: 12px;
+  border: 1px solid #e2e8f0; background: #f8fafc;
   margin-bottom: 10px;
 }
+html[data-theme="dark"] .sh-stage {
+  background: #131318; border-color: #25252f;
+}
 .sh-spr {
-  width: 78px; height: 78px; image-rendering: pixelated; object-fit: contain;
-  background: rgba(148,163,184,.08); border: 1px solid var(--border, #e2e8f0);
-  border-radius: 10px; padding: 4px; box-sizing: border-box;
+  width: 76px; height: 76px; image-rendering: pixelated; object-fit: contain; flex-shrink: 0;
+  background: #ffffff; border: 1px solid #e2e8f0;
+  border-radius: 11px; padding: 4px; box-sizing: border-box;
 }
-.sh-counter { font-size: 38px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sh-readout { flex: 1; min-width: 190px; }
+.sh-target-nm { font-size: 15px; font-weight: 800; color: var(--ink, #0f172a); letter-spacing: -.01em; }
+html[data-theme="dark"] .sh-target-nm { color: #f4f4f5; }
+.sh-counter { font-size: 38px; font-weight: 900; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 2px 0 3px; }
+.sh-odds-line { font-size: 11.5px; }
+.sh-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sh-stepper {
+  display: inline-flex; align-items: stretch; border-radius: 9px; overflow: hidden;
+  border: 1px solid #cbd5e1; background: #ffffff;
+}
+html[data-theme="dark"] .sh-stepper { border-color: #2e2e3a; background: #181820; }
+.sh-step-minus {
+  height: 36px; min-width: 42px; padding: 0 11px; border: 0; border-right: 1px solid #cbd5e1;
+  background: transparent; color: #475569; font: inherit; font-size: 12.5px; font-weight: 800;
+  font-variant-numeric: tabular-nums; cursor: pointer; transition: background .12s, color .12s;
+}
+.sh-step-minus:hover { background: #f1f5f9; color: #0f172a; }
+html[data-theme="dark"] .sh-step-minus { border-right-color: #2e2e3a; color: #a1a1aa; }
+html[data-theme="dark"] .sh-step-minus:hover { background: #22222c; color: #fafafa; }
 .sh-big-btn {
-  padding: 9px 18px; border-radius: 9px; border: 1px solid #d97706;
-  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%); color: #09090b;
-  font: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer;
-  box-shadow: 0 2px 10px rgba(245,158,11,.22);
+  height: 36px; padding: 0 16px; border: 0;
+  background: #f59e0b; color: #09090b;
+  font: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: .01em;
+  cursor: pointer; transition: background .12s, transform .1s;
 }
-.sh-big-btn:hover { filter: brightness(1.06); }
+.sh-big-btn:hover { background: #fbbf24; }
+.sh-big-btn:active { transform: scale(.98); }
+.sh-act-sep { width: 1px; height: 22px; background: #cbd5e1; flex-shrink: 0; }
+html[data-theme="dark"] .sh-act-sep { background: #262630; }
+.sh-caught-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 38px; padding: 0 13px; border-radius: 9px;
+  border: 1px solid rgba(16,185,129,.38); background: rgba(16,185,129,.10); color: #047857;
+  font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.sh-caught-btn:hover { background: #10b981; border-color: #10b981; color: #ffffff; }
+.sh-caught-btn .ui-ic { width: 13px; height: 13px; }
+html[data-theme="dark"] .sh-caught-btn {
+  background: rgba(16,185,129,.12); border-color: rgba(52,211,153,.32); color: #34d399;
+}
+html[data-theme="dark"] .sh-caught-btn:hover { background: #10b981; border-color: #10b981; color: #052e16; }
+.sh-reset-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 38px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid #cbd5e1; background: transparent; color: #64748b;
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.sh-reset-btn:hover { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.08); color: #dc2626; }
+html[data-theme="dark"] .sh-reset-btn { border-color: #2a2a35; color: #a1a1aa; }
+html[data-theme="dark"] .sh-reset-btn:hover { border-color: rgba(248,113,113,.45); background: rgba(239,68,68,.12); color: #fca5a5; }
 
 /* Companion Tools & Reference Parity Tables */
 .ref-parity-card {
@@ -520,12 +569,15 @@ html[data-theme="dark"] .sr-charm { color: #fbbf24; }
   .pf-sh-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .pf-sh-controls .pf-select { grid-column: 1 / -1; width: 100%; min-width: 0 !important; }
   .pf-sh-controls .pf-btn { width: 100%; font-size: 11.5px; }
-  .sh-stage { flex-direction: column; text-align: center; gap: 10px; padding: 12px; }
+  .sh-stage { flex-direction: column; text-align: center; gap: 12px; padding: 14px; }
   .sh-spr { width: 72px; height: 72px; }
   .sh-counter { font-size: 40px; }
-  .sh-stage .pf-row { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .sh-stage .sh-big-btn { grid-column: 1 / -1; width: 100%; min-height: 48px; font-size: 16px; }
-  .sh-stage .pf-btn { width: 100%; padding: 8px 6px; font-size: 11.5px; }
+  .sh-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sh-stepper { grid-column: 1 / -1; width: 100%; }
+  .sh-step-minus { height: 42px; min-width: 52px; }
+  .sh-big-btn { flex: 1; height: 42px; font-size: 14px; }
+  .sh-act-sep { display: none; }
+  .sh-caught-btn, .sh-reset-btn { width: 100%; height: 38px; }
   .sh-kbd-hint { display: none; }
 
   .pf-cmp-sels { display: flex; flex-direction: column; gap: 6px; }
