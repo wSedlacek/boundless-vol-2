@@ -1750,7 +1750,7 @@ function scrollToMapTarget(targetId) {
   const modal = document.getElementById('atlas-modal');
   if (isModalOpen(modal)) closeAtlasZoom();
   hideAtlasTip();
-  const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-');
+  const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId === 'join-avenue';
   scrollToAnchor(targetId, { behavior: 'smooth', centerIfSmall: !isBlock, flashClass: 'warp-jump-hi', updateHash: true });
 }
 
@@ -4942,7 +4942,7 @@ function setGuideView(view, targetId) {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     } else if (targetId) {
-      const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-');
+      const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId === 'join-avenue';
       scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock });
     } else {
       window.scrollTo({ top: _savedGuideScrollY, behavior: 'instant' });

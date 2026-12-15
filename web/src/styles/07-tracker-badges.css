@@ -89,7 +89,15 @@
 .tbc-ldr { font-size: 9px; font-weight: 600; color: #64748b; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* Join Avenue Guide Section */
-.ja-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.ja-spread .rs-main-sec { scroll-margin-top: var(--hdr-offset, 112px); }
+.ja-rs-body { align-items: start; }
+.ja-rs-body .atlas-stage-col { align-self: start; }
+.ja-side-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ja-side-col > .atlas-key { max-height: none; overflow: visible; }
+.ja-side-col > .ja-body { padding: 0; gap: 12px; }
+.ja-side-col .ja-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ja-tips-wrap { padding: 0 14px 14px; }
+.ja-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: var(--hdr-offset, 112px); }
 .ja-intro p { margin: 0; font-size: 13px; line-height: 1.58; color: #1e293b; }
 .ja-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .ja-shop {
@@ -158,8 +166,10 @@ html[data-theme="dark"] .ja-tip-hdr { color: #fde68a; }
   .gb-art-card { width: 38px; height: 38px; }
   .bo-claim-btn { grid-column: 1 / -1; width: 100%; text-align: center; }
   .tbc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ja-grid, .ja-tips { grid-template-columns: 1fr; }
+  .ja-grid, .ja-side-col .ja-grid, .ja-tips { grid-template-columns: 1fr; }
   .ja-body { padding: 11px 12px 13px; }
+  .ja-side-col > .ja-body { padding: 0; }
+  .ja-tips-wrap { padding: 0 8px 10px; }
   .toc-gb-wrap .gb-art-toc { width: 16px; height: 16px; }
 }
 .trk-cat-card {
