@@ -228,18 +228,18 @@ guide: build/nds_map_render
 guide-pages:
 	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
 	PYTHONPATH=. "$$PY" tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web
-	@cd web && (test -d node_modules || npm ci) && npm run build
+	@cd web && (test -d node_modules || bun install) && bun run build
 
 serve-pages: guide-pages
 	@echo "Serving Svelte 5 PWA production bundle at http://127.0.0.1:4173/ (Ctrl+C to stop)"
-	@cd web && npm run preview -- --host 127.0.0.1 --port 4173
+	@cd web && bun run preview -- --host 127.0.0.1 --port 4173
 
 web-dev:
 	@if [ ! -f web/src/generated/meta.json ]; then \
 		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
 		PYTHONPATH=. "$$PY" tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web; \
 	fi
-	@cd web && (test -d node_modules || npm ci) && npm run dev
+	@cd web && (test -d node_modules || bun install) && bun run dev
 
 check-patches:
 	PYTHONPATH=. $(PYTHON) tools/update_patches.py --check

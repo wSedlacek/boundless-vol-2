@@ -94,6 +94,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-2', [
         (448, 'Virbank City', 'Port City · Gym #2 (Roxie)'),
+        (566, 'Pokéstar Studios', 'Film Lot & Studio Plaza'),
         (456, 'Virbank Complex (Outer)', 'Harbor Yard'),
         (457, 'Virbank Complex (Inner)', 'Steel / Poison / Fighting Counters'),
     ]),
@@ -104,39 +105,54 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-4', [
         (326, 'Route 4', 'Desert Highway · Colress Battle'),
+        (490, 'Join Avenue', 'Player-Run Shopping & Training Arcade'),
         (158, 'Desert Resort', 'Deep Sand Basin · Ground & Rock Wilds'),
         (160, 'Relic Castle (1F)', 'Ancient Buried Tower Entrance'),
         (161, 'Relic Castle (B1F)', 'Sinking Sand Chamber'),
         (383, 'Route 16', 'East Gate to Lostlorn Forest'),
         (62,  'Nimbasa City', 'Theme Park Hub · Gear Station, Musical Theater & Sports Domes'),
+        (66,  'Gear Station', 'Battle Subway Terminal'),
+        (77,  'Musical Theater', 'Nimbasa Stage & Prop Case'),
         (64,  'Nimbasa Amusement Park', 'Gym #4 (Elesa’s Neon Runway), Old Gym & Rondez-View Ferris Wheel'),
+        (585, 'Old Nimbasa Gym', 'Original Coaster Arena'),
     ]),
     ('ch-5', [
         (329, 'Route 5', 'First Wild Starter (Bulbasaur) & Hidden Grotto'),
         (385, 'Lostlorn Forest', 'Shaded Woods & Hidden Grotto'),
         (253, 'Driftveil Drawbridge', 'Crossing to Driftveil'),
         (96,  'Driftveil City', 'Market Hub · Gym #5 (Clay)'),
+        (191, 'PWT', 'Pokémon World Tournament Plaza'),
         (504, 'Relic Passage (Driftveil)', 'North Cavern Entrance'),
         (505, 'Relic Passage (Center)', 'Central Underground Crossing'),
     ]),
     ('ch-6', [
         (331, 'Route 6', 'Seasonal River Road & Hidden Grottos'),
+        (517, 'Cave of Being', 'Lake Trio Sanctuary (via Route 20 Surf)'),
         (195, 'Chargestone Cave (1F)', 'Floating Magnetic Stones · Magnezone Evolution'),
         (196, 'Chargestone Cave (B1F)', 'Middle Magnetic Cavern'),
         (197, 'Chargestone Cave (B2F)', 'Deep Magnetic Floor'),
         (107, 'Mistralton City', 'Runway Hub · Gym #6 (Skyla)'),
         (337, 'Route 7', 'Elevated Walkways & Hidden Grotto'),
         (333, 'Mistralton Cave (1F)', 'Surf Cavern to Cobalion'),
+        (334, 'Mistralton Cave (2F)', 'Upper Cavern & Flash Path'),
+        (335, 'Guidance Chamber', 'Innermost Sanctuary'),
+        (338, 'Celestial Tower (1F)', 'Entrance Lobby & Nurse'),
         (339, 'Celestial Tower (2F)', 'Ghost-Type Training Spire'),
     ]),
     ('ch-7', [
         (458, 'Lentimas Town', 'Volcanic Outpost'),
         (461, 'Reversal Mountain (Outer)', 'Scorched Crater Rim'),
         (533, 'Reversal Mountain (Inner)', 'Water & Steam Cavern Network (Black 2)'),
+        (531, 'Reversal Mountain (Cave N)', 'Northern Volcanic Chamber'),
+        (532, 'Reversal Mountain (Cave E)', 'Eastern Volcanic Chamber'),
+        (534, 'Reversal Mountain (Cave S)', 'Southern Volcanic Chamber'),
+        (535, 'Reversal Mountain (Cave W)', 'Western Volcanic Chamber'),
+        (536, 'Reversal Mountain (Heatran Room)', 'Inner Magma Sanctuary'),
         (462, 'Strange House (1F)', 'Haunted Manor'),
         (412, 'Undella Town', 'Coastal Resort'),
         (240, 'Undella Bay', 'East Sea Waters'),
         (370, 'Route 13', 'Cliffside Trail & Hidden Grotto'),
+        (406, 'Lacunosa Town', 'Walled Crater Town'),
         (374, 'Route 14', 'Waterfalls & Mist'),
         (368, 'Route 12', 'Rolling Meadows'),
         (255, 'Village Bridge', 'Historic River Span'),
@@ -145,6 +161,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-8', [
         (348, 'Route 9', 'Shopping Mall 9 & Hidden Grotto'),
+        (350, 'Shopping Mall Nine', 'Competitive Gear & TM Emporium'),
         (463, 'Route 21', 'Sea Channel to Humilau'),
         (465, 'Humilau City', 'Stilt Resort · Gym #8 (Marlon)'),
         (515, 'Seaside Cave (1F)', 'Coastal Cavern'),
@@ -154,10 +171,19 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ('ch-9', [
         (231, 'Giant Chasm (Cave)', 'Entrance Tunnel'),
         (232, 'Giant Chasm (Crater)', 'Meteor Forest · Plasma Frigate & Ghetsis'),
+        (234, 'Giant Chasm (Kyurem’s Cave)', 'Frozen Dragon Sanctuary'),
         (475, 'Route 23', 'Final Gauntlet & Hidden Grotto'),
+        (573, 'Victory Road (Gate)', 'Badge Check Entrance'),
         (587, 'Victory Road (Outer Cliffs)', 'Approaching the Ruins'),
+        (588, 'Victory Road (Badge Gate)', 'Lower Cliff Connector'),
         (589, 'Victory Road (Grove)', 'Overgrown Ruin Courtyard'),
+        (590, 'Victory Road (Ruins)', 'Ancient Pillar Chamber'),
+        (591, 'Victory Road (N’s Castle Path)', 'Hidden Ruin Passage'),
         (592, 'Victory Road (Main Cavern)', 'Central Mountain Chambers'),
+        (593, 'Victory Road (Upper Cave)', 'Highland Cavern'),
+        (596, 'Victory Road (Side Cave)', 'Northern Side Tunnel'),
+        (228, 'Victory Road (Upper Exit)', 'Cavern Ascent Exit'),
+        (595, 'Victory Road (Grove Trail)', 'Upper Overgrown Path'),
         (594, 'Victory Road (Summit Trail)', 'Final Ascent to League'),
         (137, 'Pokémon League', 'Plaza Statue, Tier 5 Mart & Elite Four'),
     ]),
@@ -173,8 +199,10 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (16,  'Nacrene City', 'Museum District'),
         (154, 'Pinwheel Forest (Outer)', 'Training Clearing & Hidden Grotto'),
         (155, 'Pinwheel Forest (Inner)', 'Deep Canopy Maze & Hidden Grotto'),
+        (156, 'Rumination Field', 'Virizion Forest Sanctuary'),
         (614, 'Pledge Grove', 'Secret Forest Clearing (Postgame Lv 75 Keldeo Sanctuary)'),
         (378, 'Route 15', 'Eastern Highlands'),
+        (381, 'Poké Transfer Lab', 'Route 15 Research Facility'),
         (263, 'Marvelous Bridge', 'Cresselia Shrine Span'),
         (376, 'Abundant Shrine', 'Sacred Postgame Grove'),
         (199, 'Twist Mountain', 'Seasonal Mining Basin'),
@@ -185,6 +213,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (423, 'Route 17', 'Western Sea Currents'),
         (387, 'Route 18', 'Island Cliffs & Hidden Grotto'),
         (238, 'P2 Laboratory', 'Plasma Research Outpost'),
+        (552, 'Plasma Frigate', 'Colress Postgame Rematch Deck'),
         (508, 'Clay Tunnel', 'Underground Mineshaft'),
         (565, 'Underground Ruins', 'Ancient Regi Chamber'),
         (584, 'Nature Preserve', 'Completionist Sanctuary'),
@@ -194,6 +223,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-11', [
         (1024, 'Olivine City', 'Johto Landing Harbor · Gym #10 (Jasmine)'),
+        (1062, 'Olivine Lighthouse (1F)', 'Coastal Beacon Entrance'),
         (1061, 'Route 40', 'West Sea Approach'),
         (1080, 'Route 41', 'Whirl Islands Strait'),
         (1079, 'Cianwood City', 'Cliffside Beach · Gym #9 (Chuck)'),
@@ -201,6 +231,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (1046, 'Route 39', 'Moomoo Farm Road'),
         (1044, 'Ecruteak City', 'Historic Capital · Gym #11 (Morty)'),
         (1092, 'Burned Tower (1F)', 'Legendary Beasts’ Ruin'),
+        (1093, 'Burned Tower (B1F)', 'Awakening Chamber'),
         (1028, 'New Bark Town', 'Professor Elm’s Home Town'),
         (1027, 'Route 29', 'Starter Countryside (Lv 8–15)'),
         (1031, 'Cherrygrove City', 'Seaside Starter Town'),
@@ -208,6 +239,8 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (1033, 'Route 31', 'Dark Cave Approach'),
         (1036, 'Route 32', 'Long Coastal Bridge'),
         (1113, 'Union Cave (1F)', 'Subterranean Passage'),
+        (1114, 'Union Cave (B1F)', 'Lower Waterway Floor'),
+        (1115, 'Union Cave (B2F)', 'Lapras Sea Chamber'),
         (1037, 'Route 33', 'Rainy Approach to Azalea'),
         (1123, 'Slowpoke Well (1F)', 'Underground Wellspring'),
         (1120, 'Ilex Forest', 'Sacred Woodland Shrine'),
@@ -215,7 +248,9 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-12', [
         (1034, 'Violet City', 'Ancient Town · Gym #12 (Falkner)'),
+        (1107, 'Sprout Tower (1F)', 'Pagoda Entrance Hall'),
         (1108, 'Sprout Tower (2F)', 'Swaying Pillar Spire'),
+        (1109, 'Sprout Tower (3F)', 'Elder Li’s Summit Chamber'),
         (1038, 'Azalea Town', 'Charcoal Town · Gym #13 (Bugsy)'),
         (1039, 'Route 34', 'Day-Care Highway'),
         (1040, 'Goldenrod City', 'Johto Metropolis · Gym #14 (Whitney)'),
@@ -230,14 +265,18 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (1053, 'Lake of Rage', 'Northern Crater Lake'),
         (1054, 'Route 44', 'Icy Pond Approach'),
         (1238, 'Ice Path (1F)', 'Frozen Sliding Cavern'),
+        (1239, 'Ice Path (B1F)', 'Lower Ice Puzzle Cavern'),
         (1055, 'Blackthorn City', 'Dragon Valley · Gym #16 (Clair)'),
         (1168, 'Route 45', 'Mountain Ledge Descent'),
         (1048, 'Route 46', 'Southern Mountain Base'),
         (1246, 'Route 47', 'Cliffside Bridges & Waterfalls'),
+        (1248, 'Embedded Tower', 'Weather Trio Sanctuary (Kyogre / Groudon / Rayquaza)'),
         (1247, 'Cliff Cave', 'Route 47 Cliffside Tunnel'),
         (1228, 'Route 48', 'Safari Zone Approach'),
+        (1229, 'Safari Zone Gate', 'Johto Safari Plaza'),
         (1225, 'Dark Cave (South)', 'Pitch-Black Cavern'),
         (1207, 'Bell Tower (1F)', 'Ho-Oh’s Sacred Pagoda'),
+        (1208, 'Bell Tower (2F)', 'Lower Pagoda Ascent'),
     ]),
     ('ch-13', [
         (1182, 'Dragon’s Den', 'Ancient Dragon Shrine'),
@@ -1033,7 +1072,7 @@ def main() -> None:
                     (448, 455):  ('🏛 Gym #2 (Roxie)',          'boss-roxie',   None),
                     (62,  64):   ('🎡 Amusement Park (Gym #4)', None,           64),
                     (64,  63):   ('🏛 Gym #4 (Elesa)',          'boss-elesa',   None),
-                    (64,  585):  ('🎢 Old Gym',                 None,           None),
+                    (64,  585):  ('🎢 Old Nimbasa Gym',         None,           585),
                     (64,  62):   ('← Nimbasa City',             None,           62),
                     (96,  98):   ('🏛 Gym #5 (Clay)',           'boss-clay',    None),
                     (107, 108):  ('🏛 Gym #6 (Skyla)',          'boss-skyla',   None),
@@ -1049,6 +1088,16 @@ def main() -> None:
                     (1055, 1172):('🏛 Johto Gym #8 (Clair)',    'boss-clair',   None),
                 }
                 _special_warp_th: dict[tuple[str, int], str] = {}
+                # Pass-through entrance/connector sub-zones -> redirect directly to their rendered 3D destination map
+                _GATE_TARGET_REDIRECT: dict[int, tuple[int, str]] = {
+                    194:  (331,  'Route 6'),
+                    230:  (370,  'Route 13'),
+                    233:  (232,  'Giant Chasm (Crater)'),
+                    551:  (326,  'Route 4'),
+                    106:  (96,   'Driftveil City'),
+                    1099: (1044, 'Ecruteak City'),
+                    453:  (448,  'Virbank City'),
+                }
                 for wi_idx in range(nw):
                     if pos + 20 > len(ed):
                         break
@@ -1066,6 +1115,10 @@ def main() -> None:
                         if _sth:
                             _special_warp_th[(_slbl, _key_dzn)] = _sth
                         continue
+                    if dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
+                        rd_z, rd_lbl = _GATE_TARGET_REDIRECT[dzn]
+                        warp_groups[(f'→ {rd_lbl}', rd_z)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                        continue
                     dpid = struct.unpack_from('<H', zdata, dzn * 48 + 26)[0] & 0x3FF
                     dpname = places[dpid] if dpid < len(places) else ''
                     # Disambiguate Castelia Sewers warps so Castelia Park & Back Alley are clearly labeled!
@@ -1079,10 +1132,10 @@ def main() -> None:
                     if not dpname or dpname.startswith('－'):
                         continue
                     if dpname == pname:
-                        # Skip town house doors on exterior cities/routes; KEEP all intra-dungeon ladders/stairs/sub-floors!
+                        # Skip town house doors on exterior cities/routes; KEEP all rendered intra-dungeon ladders/stairs/sub-floors!
                         if not _is_dungeon_zone:
                             continue
-                        if dzn not in rendered_zid_to_title and dzn not in INTRA_FLOOR_NAMES:
+                        if dzn not in rendered_zid_to_title:
                             continue
                         # Skip Castelia Sewers tiny empty side rooms (496-499) unless needed
                         if zid == 495 and dzn in (496, 497, 498, 499):
@@ -1092,7 +1145,11 @@ def main() -> None:
                         wlbl = f'→ {fl_lbl} ({pair_ltr})' if pair_ltr else f'→ {fl_lbl}'
                         warp_groups[(wlbl, dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
                     else:
-                        warp_groups[(f'→ {dpname}', dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                        if dzn in rendered_zid_to_title:
+                            wlbl = f'→ {rendered_zid_to_title[dzn]}'
+                        else:
+                            wlbl = f'→ {dpname}'
+                        warp_groups[(wlbl, dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
 
                 # Trigger / Coord Events (Story Cutscenes, Rival Ambushes, Key Encounters)
                 trig_groups: dict[tuple[int, int], list[tuple[float, float, float]]] = defaultdict(list)
@@ -1131,13 +1188,11 @@ def main() -> None:
                             raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': f'Story Event ({iname})', 'sub': m0 or f'Receive {iname}'})
                     elif info.get('warps') and _is_dungeon_zone:
                         w_op, w_dzn = info['warps'][0]
-                        if w_dzn != zid and (w_dzn in rendered_zid_to_title or w_dzn in INTRA_FLOOR_NAMES):
+                        if w_dzn != zid and w_dzn in rendered_zid_to_title:
                             fl_lbl = _short_floor_label(title, w_dzn, '')
                             pfx = '↓ Drop to' if w_op == 0x00C1 else '→'
                             for pt in pts:
-                                w_pin = {'kind': 'warp', 'gx': pt[0], 'gz': pt[1], 'gy': pt[2], 'label': f'{pfx} {fl_lbl}'}
-                                if w_dzn in rendered_zid_to_title:
-                                    w_pin['tz'] = w_dzn
+                                w_pin = {'kind': 'warp', 'gx': pt[0], 'gz': pt[1], 'gy': pt[2], 'label': f'{pfx} {fl_lbl}', 'tz': w_dzn}
                                 raw_pins.append(w_pin)
                     elif m0 and len(m0) >= 12:
                         if zid == 495 and 'waitasecond' in m0.lower():

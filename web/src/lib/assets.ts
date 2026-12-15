@@ -33,6 +33,7 @@ export const TR_TID_TO_KEY = META.trTidToKey;
 
 const MAP_KEY_SET = new Set(META.mapKeys);
 const SHINY_KEY_SET = new Set(META.shinyKeys);
+const ANI_KEY_SET = new Set(META.aniKeys || []);
 export const REF_SEC_SET = new Set(META.refSecIds);
 
 // Single-request binary sprite pack loader (2,039 mon/tr/item WebPs in 1.29 MB -> 0 HTTP requests & 0 pop-in!)
@@ -141,7 +142,7 @@ function _resolvePackUrl(grp: string, k: string, fallbackUrl: string): string {
   if (pg) {
     const span = pg.index[k];
     if (span) {
-      const blob = new Blob([pg.bytes.subarray(span[0], span[0] + span[1])], { type: 'image/webp' });
+      const blob = new Blob([pg.bytes.subarray(span[0], span[0] + span[1]) as BlobPart], { type: 'image/webp' });
       const u = URL.createObjectURL(blob);
       _blobCache[ck] = u;
       return u;
@@ -285,7 +286,90 @@ function _probeImgUrl(url: string): Promise<string | null> {
   });
 }
 
+// Genuine in-game Boundless Black 2 Redux B2ST animated sprite decoder (.b2a)
+export interface RomSpriteAnim {
+  w: number;
+  h: number;
+  palN: Uint8Array;
+  palS: Uint8Array;
+  seq: Array<[number, number]>;
+  frames: Uint8Array[];
+}
+const _romAniCache = new Map<string, RomSpriteAnim | null>();
+const _romAniPending = new Map<string, Promise<RomSpriteAnim | null>>();
+
+export function hasRomAnimation(monKey: string): boolean {
+  return !!monKey && ANI_KEY_SET.has(monKey);
+}
+
+async function _inflateZlib(bytes: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream === 'undefined') throw new Error('No DecompressionStream');
+  const ds = new DecompressionStream('deflate');
+  const writer = ds.writable.getWriter();
+  writer.write(bytes as unknown as BufferSource);
+  writer.close();
+  const out = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(out);
+}
+
+export function loadRomAnimation(monKey: string): Promise<RomSpriteAnim | null> {
+  if (!hasRomAnimation(monKey)) return Promise.resolve(null);
+  if (_romAniCache.has(monKey)) return Promise.resolve(_romAniCache.get(monKey) ?? null);
+  const inflight = _romAniPending.get(monKey);
+  if (inflight) return inflight;
+
+  const p = fetch(`${BASE}ani/${monKey}.b2a`)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then(async (buf) => {
+      const u8 = new Uint8Array(buf);
+      if (u8.byteLength < 120 || u8[0] !== 0x42 || u8[1] !== 0x32 || u8[2] !== 0x41 || u8[3] !== 0x31) return null;
+      const dv = new DataView(buf);
+      const w = dv.getUint16(4, true);
+      const h = dv.getUint16(6, true);
+      const nf = dv.getUint16(8, true);
+      const nseq = dv.getUint16(10, true);
+      const palN = u8.slice(12, 60);
+      const palS = u8.slice(60, 108);
+      const seq: Array<[number, number]> = [];
+      let pos = 108;
+      for (let i = 0; i < nseq; i++) {
+        seq.push([dv.getUint16(pos, true), dv.getUint16(pos + 2, true)]);
+        pos += 4;
+      }
+      const deltas = await _inflateZlib(u8.subarray(pos));
+      const fsz = (w * h) >> 1;
+      const frames: Uint8Array[] = [];
+      let prev = new Uint8Array(fsz);
+      for (let fi = 0; fi < nf; fi++) {
+        const cur = new Uint8Array(fsz);
+        const base = fi * fsz;
+        for (let j = 0; j < fsz; j++) {
+          cur[j] = prev[j] ^ (deltas[base + j] || 0);
+        }
+        frames.push(cur);
+        prev = cur;
+      }
+      const anim: RomSpriteAnim = { w, h, palN, palS, seq, frames };
+      if (_romAniCache.size >= 16) {
+        const oldest = _romAniCache.keys().next().value;
+        if (oldest !== undefined) _romAniCache.delete(oldest);
+      }
+      _romAniCache.set(monKey, anim);
+      return anim;
+    })
+    .catch(() => {
+      _romAniCache.set(monKey, null);
+      return null;
+    })
+    .finally(() => {
+      _romAniPending.delete(monKey);
+    });
+  _romAniPending.set(monKey, p);
+  return p;
+}
+
 export function resolveAnimatedSpriteUrl(name: string, isShiny: boolean): Promise<string | null> {
+  // Authentic Gen 5 DS pixel-art animations only (NEVER fall back to 3D `ani/` models!)
   const slug = toShowdownSpriteSlug(name);
   if (!slug) return Promise.resolve(null);
   const key = `${isShiny ? 's' : 'n'}:${slug}`;
@@ -295,10 +379,8 @@ export function resolveAnimatedSpriteUrl(name: string, isShiny: boolean): Promis
 
   const base = 'https://play.pokemonshowdown.com/sprites/';
   const gen5Url = `${base}${isShiny ? 'gen5ani-shiny' : 'gen5ani'}/${slug}.gif`;
-  const aniUrl = `${base}${isShiny ? 'ani-shiny' : 'ani'}/${slug}.gif`;
 
   const p = _probeImgUrl(gen5Url)
-    .then((ok) => (ok ? ok : _probeImgUrl(aniUrl)))
     .then((found) => {
       _animUrlCache.set(key, found);
       _animPending.delete(key);
@@ -347,21 +429,36 @@ const _UI_EMOJI_MAP: Record<string, [string, string]> = {
   '⚡': ['bolt', 'ui-ic-gold'],
   '💎': ['mega', 'ui-ic-sky'],
   '🌿': ['leaf', 'ui-ic-emerald'],
+  '🌱': ['leaf', 'ui-ic-emerald'],
+  '🌸': ['leaf', 'ui-ic-violet'],
+  '🌺': ['leaf', 'ui-ic-red'],
+  '🍂': ['leaf', 'ui-ic-amber'],
   '🔥': ['flame', 'ui-ic-amber'],
+  '☄': ['flame', 'ui-ic-amber'],
   '🗺': ['map', 'ui-ic-sky'],
   '🧭': ['compass', 'ui-ic-gold'],
+  '✈': ['compass', 'ui-ic-sky'],
   '🌊': ['wave', 'ui-ic-sky'],
   '💡': ['bulb', 'ui-ic-gold'],
   '🧠': ['bulb', 'ui-ic-violet'],
   '🎒': ['bag', 'ui-ic-amber'],
   '🏆': ['trophy', 'ui-ic-gold'],
+  '🎉': ['trophy', 'ui-ic-gold'],
   '🏅': ['badge', 'ui-ic-gold'],
+  '🥇': ['crown', 'ui-ic-gold'],
+  '🥈': ['badge', 'ui-ic-sky'],
+  '🥉': ['badge', 'ui-ic-amber'],
+  '👑': ['crown', 'ui-ic-gold'],
   '✨': ['sparkle', 'ui-ic-gold'],
+  '🌟': ['sparkle', 'ui-ic-gold'],
   '🏛': ['landmark', ''],
+  '🗼': ['landmark', ''],
   '🧬': ['dna', 'ui-ic-violet'],
   '🎁': ['gift', 'ui-ic-amber'],
   '🔮': ['orb', 'ui-ic-violet'],
+  '🕸': ['orb', ''],
   '💊': ['med', 'ui-ic-emerald'],
+  '☕': ['med', 'ui-ic-amber'],
   '📖': ['book', 'ui-ic-sky'],
   '🎯': ['target', 'ui-ic-red'],
   '🔒': ['lock', ''],
@@ -373,8 +470,14 @@ const _UI_EMOJI_MAP: Record<string, [string, string]> = {
   '🔄': ['trade', 'ui-ic-sky'],
   '🛒': ['mart', 'ui-ic-emerald'],
   '🏬': ['mart', 'ui-ic-sky'],
+  '🏪': ['mart', 'ui-ic-sky'],
   '🗝': ['key', 'ui-ic-gold'],
+  '🔑': ['key', 'ui-ic-gold'],
   '🏷': ['tag', ''],
+  '🎟': ['tag', 'ui-ic-amber'],
+  '📟': ['tag', ''],
+  '🎲': ['tag', ''],
+  '🔢': ['tag', ''],
   '🔎': ['search', ''],
   '🔍': ['search', ''],
   '🌌': ['legend', 'ui-ic-violet'],
@@ -383,13 +486,74 @@ const _UI_EMOJI_MAP: Record<string, [string, string]> = {
   '🎓': ['school', 'ui-ic-sky'],
   '🎮': ['gamepad', ''],
   '🎚': ['sliders', ''],
+  '✂': ['sliders', ''],
   '❄': ['snow', 'ui-ic-sky'],
   '🥚': ['egg', 'ui-ic-amber'],
   '⚠': ['warn', 'ui-ic-amber'],
+  '🚧': ['warn', 'ui-ic-amber'],
   '🌍': ['globe', 'ui-ic-sky'],
+  '🌐': ['globe', 'ui-ic-sky'],
   '👗': ['ribbon', 'ui-ic-violet'],
+  '🎀': ['ribbon', 'ui-ic-violet'],
   '📲': ['install', ''],
   '⭐': ['legend', 'ui-ic-gold'],
+  '📊': ['stats', 'ui-ic-sky'],
+  '📈': ['stats', 'ui-ic-emerald'],
+  '🛡': ['shield', 'ui-ic-sky'],
+  '⚖': ['shield', ''],
+  '🕒': ['clock', ''],
+  '⏱': ['clock', 'ui-ic-sky'],
+  '📅': ['calendar', 'ui-ic-sky'],
+  '🗓': ['calendar', 'ui-ic-sky'],
+  '💾': ['save', 'ui-ic-sky'],
+  '🗄': ['save', ''],
+  '💰': ['coins', 'ui-ic-gold'],
+  '☀': ['sun', 'ui-ic-amber'],
+  '🌙': ['moon', 'ui-ic-violet'],
+  '☁': ['cloud', 'ui-ic-sky'],
+  '🌦': ['cloud', 'ui-ic-sky'],
+  '🌧': ['cloud', 'ui-ic-sky'],
+  '🌪': ['wind', 'ui-ic-sky'],
+  '⛵': ['ship', 'ui-ic-sky'],
+  '🚢': ['ship', 'ui-ic-sky'],
+  '⚓': ['ship', 'ui-ic-sky'],
+  '⚙': ['gear', ''],
+  '🧰': ['gear', ''],
+  '👤': ['user', 'ui-ic-sky'],
+  '🧢': ['user', 'ui-ic-red'],
+  '👷': ['user', 'ui-ic-amber'],
+  '🤡': ['user', 'ui-ic-violet'],
+  '📦': ['box', 'ui-ic-amber'],
+  '📂': ['box', 'ui-ic-amber'],
+  '📸': ['camera', 'ui-ic-sky'],
+  '📷': ['camera', 'ui-ic-sky'],
+  '🖼': ['camera', 'ui-ic-violet'],
+  '🎬': ['camera', ''],
+  '📺': ['camera', ''],
+  '🪟': ['camera', ''],
+  '🗑': ['trash', 'ui-ic-red'],
+  '🔗': ['link', 'ui-ic-sky'],
+  '📋': ['clipboard', ''],
+  '📜': ['clipboard', 'ui-ic-amber'],
+  '👁': ['eye', 'ui-ic-sky'],
+  '🪞': ['eye', 'ui-ic-violet'],
+  '🎵': ['music', 'ui-ic-violet'],
+  '🎭': ['music', 'ui-ic-violet'],
+  '🎡': ['music', 'ui-ic-amber'],
+  '🎢': ['music', 'ui-ic-amber'],
+  '🏟': ['landmark', 'ui-ic-sky'],
+  '🎣': ['hook', 'ui-ic-sky'],
+  '💪': ['swords', 'ui-ic-amber'],
+  '🏋': ['swords', 'ui-ic-amber'],
+  '🥋': ['swords', 'ui-ic-red'],
+  '🟢': ['dot', 'ui-ic-emerald'],
+  '💚': ['dot', 'ui-ic-emerald'],
+  '🟣': ['dot', 'ui-ic-violet'],
+  '⏹': ['stop', 'ui-ic-red'],
+  '🪨': ['mega', ''],
+  '🏺': ['orb', 'ui-ic-amber'],
+  '🕊': ['sparkle', 'ui-ic-sky'],
+  '🪶': ['sparkle', 'ui-ic-amber'],
 };
 const _UI_EMOJI_RE = new RegExp('(' + Object.keys(_UI_EMOJI_MAP).join('|') + ')\\uFE0F?', 'g');
 
@@ -409,4 +573,27 @@ export function replaceUiEmojis(html: string): string {
     }
   }
   return parts.join('');
+}
+
+export function replaceUiEmojisInNode(root: Node | null): void {
+  if (!root || typeof document === 'undefined') return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const targets: Text[] = [];
+  let n: Node | null;
+  while ((n = walker.nextNode())) {
+    const parentTag = n.parentElement && n.parentElement.tagName;
+    if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA' || parentTag === 'OPTION') continue;
+    const v = n.nodeValue || '';
+    _UI_EMOJI_RE.lastIndex = 0;
+    if (v && _UI_EMOJI_RE.test(v)) targets.push(n as Text);
+  }
+  for (const tn of targets) {
+    const raw = tn.nodeValue || '';
+    const escaped = esc(raw);
+    const replaced = replaceUiEmojis(escaped);
+    if (replaced === escaped) continue;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = replaced;
+    tn.parentNode?.replaceChild(tpl.content, tn);
+  }
 }

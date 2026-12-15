@@ -1034,14 +1034,29 @@ def decode_mon_sprite_at_base(n004: ndspy.narc.NARC, base_idx: int, shiny: bool 
 
 
 def load_al4_form_sprite_table(arm9: bytes) -> dict[tuple[int, int], int]:
-    """Read BB2's 307-entry (species, form) -> a/0/0/4 base_idx table from AL[4] @ 0x02204F08."""
+    """Dynamically locate & read BB2's 307-entry (species, form) -> a/0/0/4 base_idx table from AL[4]."""
     als = [x for x in extract_autoloads(arm9) if isinstance(x, list)][0]
     al4_addr, al4_data = als[4][0], als[4][1]
-    tbl_off = 0x02204F08 - al4_addr
+    tbl_off = -1
+    # Signature scan: sid=3, fm=1 (Mega Venusaur) followed 14 bytes later by sid=3, fm=2 and sid=6, fm=1 (Mega Charizard X)
+    for off in range(0, len(al4_data) - 42, 2):
+        a = struct.unpack_from('<3H', al4_data, off)
+        if a[0] == 3 and a[1] == 1 and 13000 <= a[2] <= 29000:
+            b = struct.unpack_from('<3H', al4_data, off + 14)
+            c = struct.unpack_from('<3H', al4_data, off + 28)
+            if b[0] == 3 and b[1] == 2 and c[0] == 6 and c[1] == 1:
+                tbl_off = off
+                break
+    if tbl_off < 0:
+        tbl_off = 0x02205498 - al4_addr
     out: dict[tuple[int, int], int] = {}
-    for k in range(307):
-        sid, fm, n004_idx = struct.unpack_from('<3H', al4_data, tbl_off + k * 14)
+    cur = tbl_off
+    while cur + 14 <= len(al4_data):
+        sid, fm, n004_idx = struct.unpack_from('<3H', al4_data, cur)
+        if not (1 <= sid <= 1150 and 1 <= fm <= 40 and 13000 <= n004_idx <= 30000):
+            break
         out[(sid, fm)] = n004_idx
+        cur += 14
     return out
 
 
@@ -2884,6 +2899,7 @@ def main() -> None:
                             p['tz'] = 44602
                         else:
                             p['l'] = '↑ Pokéstar Studios'
+                            p['tz'] = 566
                 _mp.append({'k': 'warp', 'c': '→', 'x': 88.0, 'y': 68.0, 'l': '⛵ Castelia City (Ferry)', 's': 'Board Roxie’s dad’s boat after beating Roxie & Team Plasma to sail to Castelia City!', 'tz': 32})
             elif _mz == 107:  # Mistralton City: Cargo Plane -> Lentimas Town
                 _mp.append({'k': 'warp', 'c': '→', 'x': 43.0, 'y': 40.0, 'l': '✈ Lentimas Town (Plane)', 's': 'Talk to Skyla & Prof. Juniper in the Cargo Terminal after Badge #6 to fly to Lentimas Town!', 'tz': 458})
@@ -2894,7 +2910,8 @@ def main() -> None:
                     if p.get('k') != 'warp':
                         continue
                     if 'Join Avenue' in p.get('l', ''):
-                        p['th'] = 'join-avenue'
+                        p['tz'] = 490
+                        p.pop('th', None)
                     elif 'Nimbasa Gate' in p.get('l', ''):
                         if float(p['x']) < 25.0:
                             p['l'] = '← Route 5 (Gate)'
@@ -3362,19 +3379,8 @@ def main() -> None:
                 return 37402  # Abundant Shrine -> Route 14 Upper Waterfall Plateau
             return dest_zid
 
-        # Explicit targets for non-map interiors, multi-gate cities, and bridge connectors
-        INTERIOR_TARGETS: dict[str, tuple[str, str]] = {
-            'cave of being': ('app-legends', 'Legendary Encounters (Lake Trio / Cave of Being)'),
-            'embedded tower': ('app-legends', 'Legendary Encounters (Embedded Tower)'),
-            'rumination field': ('app-legends', 'Legendary Encounters (Rumination Field)'),
-            'olivine lighthouse': ('boss-jasmine', 'Olivine Lighthouse & Jasmine (Ch. 11)'),
-            'plasma frigate': ('boss-colress', 'Plasma Frigate & Colress (Ch. 9)'),
-            'shopping mall': ('app-econ', 'Shopping Mall Nine & Mart Guide'),
-            'join avenue': ('join-avenue', 'Join Avenue Shopping Mall & Training Hub'),
-            'musical theater': ('ch-4', 'Nimbasa City Chapter 4 Walkthrough'),
-            'gear station': ('ch-4', 'Nimbasa City Battle Subway / Gear Station'),
-            'poké transfer lab': ('ch-10', 'Unova Postgame (Route 15 / Poké Transfer Lab)'),
-        }
+        # All major interiors/sanctuaries now have genuine rendered 3D maps in CHAPTER_MAP_SPECS!
+        INTERIOR_TARGETS: dict[str, tuple[str, str]] = {}
 
         for mm in maps_manifest:
             zid = int(mm['zid'])
@@ -3407,54 +3413,84 @@ def main() -> None:
                         p['tl'] = tl
                     continue
 
-                # 2. Directional / multi-gate & special connector disambiguation
+                # 2. Directional / multi-gate & special connector disambiguation (uses orig_z so split/postgame revisits match too!)
                 if tz is None:
-                    if zid == 62 and clean == 'nimbasa gate':
+                    if orig_z == 62 and clean == 'nimbasa gate':
                         tz = 329 if px < 50.0 else 383
-                    elif zid == 255 and clean == 'bridge gate':
+                    elif orig_z == 255 and clean == 'bridge gate':
                         tz = 365 if px < 50.0 else 368
-                    elif zid == 120 and clean == 'opelucid gate':
+                    elif orig_z == 120 and clean == 'opelucid gate':
                         tz = 635 if py < 30.0 else (348 if px < 50.0 else 365)
-                    elif zid == 263 and clean == 'bridge gate':
+                    elif orig_z == 263 and clean == 'bridge gate':
                         tz = 383 if px < 50.0 else 378
-                    elif zid == 1120 and clean == 'ilex forest gate':
+                    elif orig_z == 1120 and clean == 'ilex forest gate':
                         tz = 1039 if py < 50.0 else 1038
-                    elif zid == 1042 and clean == 'route 36 gate':
+                    elif orig_z == 1042 and clean == 'route 36 gate':
                         tz = 1034 if px > 85.0 else 1049
-                    elif zid == 448 and clean == 'virbank gate':
-                        tz = 44602
-                    elif zid == 495 and clean in ('castelia city (pier)', 'castelia back alley'):
+                    elif orig_z == 448 and clean == 'virbank gate':
+                        tz = 566 if py < 25.0 else 44602
+                    elif orig_z == 495 and clean in ('castelia city (pier)', 'castelia back alley'):
                         tz = 32
                     elif zid == 32601 and clean == 'castelia gate':
                         tz = 32
-                    elif zid == 158 and clean == 'route gate':
+                    elif orig_z == 158 and clean == 'route gate':
                         tz = 326
-                    elif zid == 504 and clean == 'relic castle':
+                    elif orig_z == 504 and clean == 'relic castle':
                         tz = 160
-                    elif zid == 505 and clean == 'pwt':
-                        tz = 96
-                    elif zid == 337 and clean == 'celestial tower':
-                        tz = 339
-                    elif zid == 348 and clean == 'bridge gate':
+                    elif orig_z == 505 and clean == 'pwt':
+                        tz = 191
+                    elif orig_z == 337 and clean == 'celestial tower':
+                        tz = 338
+                    elif orig_z == 348 and clean == 'bridge gate':
                         tz = 345
-                    elif zid == 345 and clean == 'bridge gate':
+                    elif orig_z == 345 and clean == 'bridge gate':
                         tz = 348
-                    elif zid == 155 and clean == 'bridge gate':
+                    elif orig_z == 155 and clean == 'bridge gate':
                         tz = 32
-                    elif zid == 475 and clean == 'victory road':
-                        tz = 587
-                    elif zid == 1180 and clean == 'victory road':
+                    elif orig_z == 475 and clean == 'victory road':
+                        tz = 573
+                    elif orig_z == 1180 and clean == 'victory road':
                         tz = 1219
-                    elif zid == 378 and clean == 'black gate':
+                    elif orig_z == 378 and clean == 'black gate':
                         tz = 374
-                    elif zid == 376 and clean == 'route 14':
+                    elif orig_z == 376 and clean == 'route 14':
                         tz = 37402
-                    elif zid == 617 and clean == 'mt. silver 1f':
+                    elif orig_z == 617 and clean == 'mt. silver 1f':
                         tz = 622
-                    elif zid == 622 and clean == 'mt. silver':
+                    elif orig_z == 622 and clean == 'mt. silver':
                         tz = 617
-                    elif zid == 618 and clean == 'mt. silver cave':
+                    elif orig_z == 618 and clean == 'mt. silver cave':
                         tz = 619
+                    elif clean == 'olivine lighthouse':
+                        tz = 1062
+                    elif clean == 'shopping mall':
+                        tz = 350
+                    elif clean == 'embedded tower':
+                        tz = 1248
+                    elif clean == 'cave of being':
+                        tz = 517
+                    elif clean == 'rumination field':
+                        tz = 156
+                    elif clean == 'join avenue':
+                        tz = 490
+                    elif clean == 'pokéstar studios':
+                        tz = 566
+                    elif clean == 'safari zone gate':
+                        tz = 1229
+                    elif clean == 'lacunosa town':
+                        tz = 406
+                    elif clean == 'plasma frigate':
+                        tz = 552
+                    elif clean == 'pwt':
+                        tz = 191
+                    elif clean == 'gear station':
+                        tz = 66
+                    elif clean == 'musical theater':
+                        tz = 77
+                    elif clean == 'poké transfer lab':
+                        tz = 381
+                    elif clean == 'kyurem\'s cave':
+                        tz = 234
 
                 # 3. Non-map interior landmark targets (encounter cards / boss / appendix sections)
                 if tz is None and clean in INTERIOR_TARGETS:

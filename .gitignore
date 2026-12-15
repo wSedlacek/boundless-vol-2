@@ -44,6 +44,7 @@ web/dist/
 web/src/generated/
 web/public/maps/
 web/public/mon/
+web/public/ani/
 web/public/shiny/
 web/public/tr/
 web/public/items/

@@ -148,6 +148,7 @@ export interface GuideMeta {
   mapKeys: string[];
   shinyKeys: string[];
   monKeys: string[];
+  aniKeys?: string[];
   trSprKeys: string[];
   itemKeys: string[];
   data: {

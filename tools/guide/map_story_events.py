@@ -22,6 +22,8 @@ DROP_DUPLICATE_EVENT_PINS: dict[int, list[tuple[str, str]]] = {
     515:  [('Battle: Black Belt Rocky', 'Gigalith')],   # Keep Event Battle: Black Belt Rocky
     324:  [('Event Battle: Backpacker Grunt', 'Scrafty')],  # Keep single unified Wellspring Cave Team Skull ambush (handled by keep_first)
     1182: [('Battle: Boss Trainer Grunt', 'Muk')],      # Keep Event Battle: Boss Trainer Grunt
+    552:  [('Full Party Healer', 'Team Plasma'), ('Story Event', 'This is the place')],
+    517:  [('Story Event', 'mysterious presence')],
 }
 
 # Canonical chronological map event specs per Zone ID (ordered E1, E2, E3, ... as experienced in-game!)
@@ -1173,6 +1175,197 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'label': 'Ultimate Superboss: Trainer Red (Lv 95)',
             'sub': 'Final summit battle against Living Legend Red on Mt. Silver!',
             'link_to': 'boss-red',
+        },
+    ],
+    # =========================================================================
+    # NEWLY RENDERED INTERIOR / DUNGEON / TOWN MAPS (ZERO UNMAPPED WARPS)
+    # =========================================================================
+    490: [
+        {
+            'match': ('Story Event', 'manage everything'),
+            'label': 'Join Avenue Grand Opening',
+            'sub': 'The owner hands you control of Join Avenue so you can recruit shops, EV Dojos, Nurseries & Marts!',
+            'link_to': 'join-avenue',
+        },
+    ],
+    191: [
+        {
+            'match': ('Story Event', 'Clay: Here we are'),
+            'label': 'Clay’s Driftveil Tournament Challenge (PWT)',
+            'sub': 'Clay invites you to enter the Driftveil Tournament right after winning the Quake Badge.',
+            'beat': {
+                'ch': 'ch-5', 'placement': 'area', 'zid': 191, 'order': 10,
+                'badge': 'STORY EVENT · PWT', 'title': 'Clay Invites You to the Pokémon World Tournament',
+                'body': 'South of Driftveil City, **Clay** welcomes you to the **Pokémon World Tournament (PWT)** arena and invites you into the mandatory **Driftveil Tournament** (facing Hugh, Cheren & Colress) before you board the nearby Plasma Frigate!',
+                'reward': '🧭 Unlocks: Driftveil Tournament & BP Tutor Hub',
+            },
+        },
+    ],
+    517: [
+        {
+            'match': ('Story Event', 'Professor Juniper'),
+            'label': 'Lake Trio Awakening (Uxie, Mesprit & Azelf)',
+            'sub': 'Professor Juniper joins you as Uxie, Mesprit & Azelf emerge and scatter across Unova!',
+            'beat': {
+                'ch': 'ch-6', 'placement': 'area', 'zid': 517, 'order': 10,
+                'badge': 'LEGENDARY EVENT · CAVE OF BEING', 'title': 'Professor Juniper & Awakening the Lake Trio!',
+                'body': 'Surfing south from **Route 20** into the **Cave of Being**, **Professor Juniper** investigates the glowing stone with you as **Uxie**, **Mesprit**, and **Azelf** awaken and disperse across Unova (Nacrene Museum, Celestial Tower Summit, and Route 23)!',
+                'reward': '⭐ Unlocks Static Legendaries: Uxie, Mesprit & Azelf',
+            },
+        },
+    ],
+    338: [
+        {
+            'match': ('Waitress Jan', ''),
+            'label': 'Celestial Tower 1F — Nurse & Waitress Jan',
+            'sub': 'Optional lobby trainer battle (Torkoal Lv 47, Chandelure Lv 48) near the tower entrance.',
+            'beat': {
+                'ch': 'ch-6', 'placement': 'area', 'zid': 338, 'order': 10,
+                'badge': 'OPTIONAL BATTLE · CELESTIAL TOWER 1F', 'title': 'Waitress Jan at Celestial Tower Entrance',
+                'body': 'On the ground floor of **Celestial Tower**, speak with the Nurse to heal anytime and optionally challenge **Waitress Jan** (Lv 47 Torkoal & Lv 48 Chandelure) before climbing to **2F**.',
+            },
+        },
+    ],
+    532: [
+        {
+            'match': ('Story Event', 'Seaside Cave'),
+            'label': 'Team Plasma Recon (Reversal Mountain East)',
+            'sub': 'Team Plasma grunts spot you exploring the eastern volcanic passages of Reversal Mountain.',
+            'beat': {
+                'ch': 'ch-7', 'placement': 'area', 'zid': 532, 'order': 10,
+                'badge': 'STORY EVENT · REVERSAL MOUNTAIN', 'title': 'Team Plasma Activity in Reversal Mountain',
+                'body': 'In the eastern volcanic chamber of **Reversal Mountain**, stray **Team Plasma Grunts** react to your presence while scouting the geothermal caverns.',
+            },
+        },
+    ],
+    534: [
+        {
+            'match': ('Story Event', 'Magma Stone'),
+            'label': 'Magma Stone Resonance (Heatran Awakening)',
+            'sub': 'Bring the Magma Stone from Route 18 to awaken Static Heatran in Reversal Mountain!',
+            'beat': {
+                'ch': 'ch-7', 'placement': 'area', 'zid': 534, 'order': 10,
+                'badge': 'LEGENDARY EVENT · REVERSAL MOUNTAIN', 'title': 'The Magma Stone Reacts — Awakening Heatran!',
+                'body': 'Returning to **Reversal Mountain’s** southern volcanic chamber with the **Magma Stone** (found on Route 18) causes the stone to pulse with volcanic heat—summoning **Static Heatran** right inside the chamber!',
+                'reward': '⭐ Unlocks Static Legendary: Heatran',
+            },
+        },
+        {
+            'match': ('Story Event', 'very strange'),
+            'label': 'Bianca Observes the Strange Chamber',
+            'sub': 'While partnered with Bianca, she remarks on the mysterious geothermal altar inside Reversal Mountain.',
+            'beat': {
+                'ch': 'ch-7', 'placement': 'area', 'zid': 534, 'order': 20,
+                'badge': 'PARTNER EVENT · REVERSAL MOUNTAIN', 'title': 'Bianca’s Research Notes in Reversal Mountain',
+                'body': 'During your Chapter 7 trek with **Bianca**, she notes the strange volcanic energy radiating from this chamber—foreshadowing **Heatran’s** postgame encounter once you find the **Magma Stone**.',
+            },
+        },
+    ],
+    536: [
+        {
+            'match': ('Story Event', 'Undella Town'),
+            'label': 'Bianca Parts Ways — Exit to Undella Town',
+            'sub': 'Reaching the eastern exit finishes your Bianca tag-team escort and opens Undella Town!',
+            'beat': {
+                'ch': 'ch-7', 'placement': 'area', 'zid': 536, 'order': 10,
+                'badge': 'STORY EVENT · REVERSAL MOUNTAIN EXIT', 'title': 'Clearing Reversal Mountain → Undella Town',
+                'body': 'At the eastern tunnel leading out of **Reversal Mountain**, **Bianca** wraps up her volcano research and parts ways with you as the trail opens straight into coastal **Undella Town**!',
+                'reward': '🧭 Next Destination: Undella Town',
+            },
+        },
+    ],
+    406: [
+        {
+            'match': ('Full Party Healer', ''),
+            'label': 'Lacunosa Town Party Healer',
+            'sub': 'Rest & restore your full squad inside Lacunosa Town before heading west toward Route 12.',
+            'beat': {
+                'ch': 'ch-7', 'placement': 'area', 'zid': 406, 'order': 5,
+                'badge': 'RECOVERY · LACUNOSA TOWN', 'title': 'Lacunosa Town Rest Stop & Kyurem Lore',
+                'body': 'Stop by **Lacunosa Town** between **Route 13** and **Route 12** to heal your squad and hear the town elder’s tale of the icy monster of **Giant Chasm** (Kyurem).',
+            },
+        },
+        {
+            'match': ('Story Event', 'Professor Juniper'),
+            'label': 'Professor Juniper & Bianca — Giant Chasm Legend',
+            'sub': 'Professor Juniper meets you in Lacunosa Town to explain the ancient Giant Chasm myth.',
+            'beat': {
+                'ch': 'ch-7', 'placement': 'area', 'zid': 406, 'order': 15,
+                'badge': 'STORY EVENT · LACUNOSA TOWN', 'title': 'Professor Juniper Recounts the Giant Chasm Legend',
+                'body': 'Entering **Lacunosa Town**, **Professor Juniper** and **Bianca** introduce you to the village elder, who reveals why Lacunosa is ringed by high walls—warning of the dragon that sleeps inside **Giant Chasm**.',
+            },
+        },
+    ],
+    573: [
+        {
+            'match': ('HM05', 'N:'),
+            'label': 'N Gifts HM05 Waterfall (Victory Road Gate)',
+            'sub': 'N appears at the entrance to Victory Road and hands you HM05 Waterfall!',
+            'beat': {
+                'ch': 'ch-9', 'placement': 'area', 'zid': 573, 'order': 10,
+                'badge': 'KEY ITEM · VICTORY ROAD GATE', 'title': 'N Arrives & Gifts HM05 Waterfall!',
+                'body': 'At the **Victory Road Badge Gate**, **N** intercepts you with his Zoroark, commends the bond you share with your team, and gifts you **HM05 Waterfall**—essential for Victory Road’s upper cascades and postgame shrines!',
+                'reward': '🎁 Key HM: HM05 Waterfall',
+            },
+        },
+    ],
+    228: [
+        {
+            'match': ('Hugh', ''),
+            'label': 'Rival Hugh — Victory Road Final Test',
+            'sub': 'Final pre-League showdown against Rival Hugh at Victory Road’s Upper Exit (Lv 59 Ace)!',
+            'beat': {
+                'ch': 'ch-9', 'placement': 'area', 'zid': 228, 'order': 10,
+                'badge': 'RIVAL CLIMAX · VICTORY ROAD', 'title': 'Rival Hugh’s Final Pre-League Showdown!',
+                'body': 'Just before emerging onto **Victory Road’s Summit Trail**, **Hugh** challenges you to one last full-power 6v6 battle (Lv 57–59 with Mega Scrafty & Life Orb starter) to make sure you’re ready for the **Unova Elite Four**!',
+            },
+        },
+    ],
+    552: [
+        {
+            'match': ('Full Party Healer', 'Talk to fully heal'),
+            'label': 'Plasma Frigate Rest Bed (Full Heal)',
+            'sub': 'Rest aboard the docked Plasma Frigate off P2 Laboratory to heal your party between rematches.',
+            'beat': {
+                'ch': 'ch-10', 'placement': 'area', 'zid': 552, 'order': 5,
+                'badge': 'RECOVERY · PLASMA FRIGATE', 'title': 'Plasma Frigate Postgame Dock (P2 Lab)',
+                'body': 'Board the permanently docked **Plasma Frigate** off **P2 Laboratory** to rest at the crew beds and challenge **Scientist Colress** to a daily rematch.',
+            },
+        },
+        {
+            'match': ('Colress', ''),
+            'label': 'Postgame Rematch: Scientist Colress (Plasma Frigate)',
+            'sub': 'Challenge Colress aboard the docked Plasma Frigate (Lv 60–62 Steel/Electric squad)!',
+            'beat': {
+                'ch': 'ch-10', 'placement': 'area', 'zid': 552, 'order': 15,
+                'badge': 'REMATCH · PLASMA FRIGATE', 'title': 'Daily Rematch vs. Scientist Colress',
+                'body': 'At the bow of the docked **Plasma Frigate**, **Colress** awaits for an optional high-level Steel/Electric rematch (**Magnezone**, **Rotom**, **Metagross**, **Klinklang**) once per day!',
+            },
+        },
+    ],
+    1093: [
+        {
+            'match': ('Story Event', 'Eusine'),
+            'label': 'Awakening the Legendary Beasts (Raikou, Entei & Suicune)',
+            'sub': 'Descend to Burned Tower B1F to awaken Raikou, Entei & Suicune as Eusine watches in awe!',
+            'beat': {
+                'ch': 'ch-11', 'placement': 'area', 'zid': 1093, 'order': 10,
+                'badge': 'LEGENDARY EVENT · BURNED TOWER B1F', 'title': 'Raikou, Entei & Suicune Awaken!',
+                'body': 'Dropping into **Burned Tower (B1F)**, approach the three dormant statues to awaken **Raikou**, **Entei**, and **Suicune**! Raikou and Entei bound across Johto while **Suicune** pauses to study you before fleeing north—kicking off **Eusine’s** Suicune trail and unlocking **Ecruteak Gym (Morty)**!',
+                'reward': '🔓 Unlocks: Ecruteak Gym (Morty) & Johto Legendary Beasts',
+            },
+        },
+    ],
+    1109: [
+        {
+            'match': ('Silver', ''),
+            'label': 'Rival Silver — Sprout Tower Summit',
+            'sub': 'Encounter Rival Silver atop Sprout Tower 3F (Lv 65–67 with Mega Alakazam)!',
+            'beat': {
+                'ch': 'ch-12', 'placement': 'area', 'zid': 1109, 'order': 10,
+                'badge': 'RIVAL BATTLE · SPROUT TOWER 3F', 'title': 'Rival Silver at the Summit of Sprout Tower!',
+                'body': 'Climbing to **Sprout Tower (3F)**, **Rival Silver** confronts you before Elder Li with a blistering Lv 65–67 squad (**Weavile**, **Talonflame**, **Magnezone**, **Mimikyu**, **Mega Alakazam**, **Life Orb Feraligatr**). Defeat him and Elder Li to earn **HM05 Flash** / **TM70** and clear the way to **Violet Gym**!',
+            },
         },
     ],
 }
