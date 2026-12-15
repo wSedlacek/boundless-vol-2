@@ -1055,11 +1055,15 @@ html[data-theme="dark"] .ls-live-sync-cnt { color: #86efac; background: rgba(34,
 .pf-card {
   background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0);
   border-radius: 14px; padding: 15px 16px; margin-bottom: 14px; min-width: 0; max-width: 100%; box-sizing: border-box;
+  overflow: clip;
 }
 .pf-grid-2 > .pf-card, .pf-grid-3 > .pf-card { margin-bottom: 0; }
 .pf-card-hdr {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px solid var(--border, #e2e8f0);
+  margin: -15px -16px 11px; padding: 12px 16px 9px; background: var(--card, #ffffff);
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
 }
 .pf-card-hdr.pf-hdr-inline { flex-wrap: nowrap; }
 .pf-card-hdr h3 { margin: 0; font-size: 15px; font-weight: 900; display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
@@ -1238,9 +1242,15 @@ html[data-theme="dark"] .ls-live-sync-cnt { color: #86efac; background: rgba(34,
 /* Companion Tools & Reference Parity Tables */
 .ref-parity-card {
   background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0);
-  border-radius: 14px; padding: 16px 18px; margin: 18px 0;
+  border-radius: 14px; padding: 16px 18px; margin: 18px 0; overflow: clip;
 }
-.rp-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.rp-hdr {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: -16px -18px 12px; padding: 13px 18px 10px; background: var(--card, #ffffff);
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  position: sticky; top: calc(var(--topbar-h, 96px) - 1px); z-index: 18;
+  transition: box-shadow .16s ease;
+}
 .rp-hdr h3 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
 .rp-hdr p { margin: 0; font-size: 12.5px; color: var(--muted, #64748b); }
 .rp-search { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border, #cbd5e1); background: var(--bg-soft, #f8fafc); color: var(--ink, #0f172a); font: inherit; font-size: 12.5px; min-width: 220px; }
@@ -1338,7 +1348,8 @@ html[data-theme="dark"] .pf-zrec-more:hover { border-color: #60a5fa; color: #93c
 html[data-theme="dark"] .pf-subtabs,
 html[data-theme="dark"] .pf-card,
 html[data-theme="dark"] .ref-parity-card { background: #141418; border-color: #27272f; color: #f1f5f9; }
-html[data-theme="dark"] .pf-card-hdr { border-color: #27272f; }
+html[data-theme="dark"] .pf-card-hdr,
+html[data-theme="dark"] .rp-hdr { background: #141418; border-color: #27272f; }
 html[data-theme="dark"] .pf-kpi,
 html[data-theme="dark"] .pf-badge-tile,
 html[data-theme="dark"] .pf-prog-item,
@@ -1422,7 +1433,7 @@ html[data-theme="dark"] .sr-charm { color: #fbbf24; }
 
   /* Cards, inputs & touch targets (16px prevents Safari iOS auto-zoom on focus) */
   .pf-card { padding: 12px; border-radius: 12px; margin-bottom: 11px; }
-  .pf-card-hdr { gap: 8px; margin-bottom: 10px; padding-bottom: 8px; }
+  .pf-card-hdr { gap: 8px; margin: -12px -12px 10px; padding: 10px 12px 8px; }
   .pf-card-hdr h3 { font-size: 14px; }
   .pf-btn { min-height: 36px; padding: 7px 11px; font-size: 12px; }
   .pf-btn-sm { min-height: 30px; padding: 4px 10px; font-size: 11.5px; }
@@ -1510,7 +1521,9 @@ html[data-theme="dark"] .sr-charm { color: #fbbf24; }
   .ls-live-btn { min-height: 30px; padding: 4px 8px; font-size: 11px; }
   body.ls-bar-open .btt-btn { bottom: 72px; }
   body.ls-bar-open .guide-toast { bottom: 78px; }
-  .qr-modal-card { border-radius: 14px; padding: 14px; }
+  .qr-modal-card { border-radius: 14px; padding: 0; }
+  .qr-modal-hdr { padding: 12px 14px 9px; }
+  .qr-modal-body { padding: 10px 14px 14px; }
   .qr-photo-actions { grid-template-columns: 1fr; }
 }
 
@@ -1659,20 +1672,28 @@ html[data-theme="dark"] .pf-sav-note { color: #94a3b8; }
   position: fixed; inset: 0; z-index: 1200;
   background: rgba(2,6,23,.72); backdrop-filter: blur(4px);
   display: flex; align-items: center; justify-content: center; padding: 14px;
+  overscroll-behavior: contain;
 }
 .qr-modal-backdrop[hidden] { display: none !important; }
 .qr-modal-card {
-  width: 100%; max-width: 440px; max-height: calc(100% - 24px); overflow-y: auto;
+  width: 100%; max-width: 440px; max-height: calc(100% - 24px);
+  display: flex; flex-direction: column; overflow: hidden;
   background: var(--card, #ffffff); color: var(--ink, #0f172a);
-  border: 1px solid var(--border, #e2e8f0); border-radius: 16px; padding: 16px;
+  border: 1px solid var(--border, #e2e8f0); border-radius: 16px; padding: 0;
   box-shadow: 0 24px 60px rgba(0,0,0,.38); box-sizing: border-box;
 }
 html[data-theme="dark"] .qr-modal-card { background: #141418; border-color: #2c2c36; color: #f8fafc; }
 .qr-modal-hdr {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border, #e2e8f0);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  margin-bottom: 0; padding: 14px 16px 10px; border-bottom: 1px solid var(--border, #e2e8f0);
+  touch-action: none; overscroll-behavior: none;
 }
 html[data-theme="dark"] .qr-modal-hdr { border-color: #27272f; }
+.qr-modal-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 12px 16px 16px;
+}
 .qr-modal-hdr h3 { margin: 0; font-size: 15.5px; font-weight: 900; display: inline-flex; align-items: center; gap: 7px; }
 .qr-close-btn {
   width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border, #cbd5e1);
@@ -2378,7 +2399,9 @@ def get_profile_view_html() -> str:
       <h3 id="uc-pm-title">👤 Unova Connect Profile</h3>
       <button type="button" class="qr-close-btn" onclick="ucCloseProfileModal()" aria-label="Close profile">×</button>
     </div>
-    <div id="uc-pm-body"></div>
+    <div class="qr-modal-body">
+      <div id="uc-pm-body"></div>
+    </div>
   </div>
 </div>
 
@@ -2388,27 +2411,29 @@ def get_profile_view_html() -> str:
       <h3 id="ls-qr-title">📷 Scan 3DS LiveSync QR</h3>
       <button type="button" class="qr-close-btn" onclick="lsCloseQrScanner()" aria-label="Close QR scanner">×</button>
     </div>
-    <div id="ls-qr-video-wrap" class="qr-video-wrap" hidden>
-      <video id="ls-qr-video" playsinline muted autoplay></video>
-      <div class="qr-reticle"><div class="qr-scanline"></div></div>
-    </div>
-    <div id="ls-qr-cam-bar" class="qr-cam-bar" hidden>
-      <button type="button" class="pf-btn" id="ls-qr-flip-btn" onclick="lsQrSwitchCamera()">🔄 Switch Camera</button>
-      <button type="button" class="pf-btn pf-danger" onclick="lsCloseQrScanner()">Stop Camera</button>
-    </div>
-    <div id="ls-qr-status" class="qr-status">Point your camera at the C-Gear ONLINE QR code on your 3DS.</div>
-    <div class="qr-photo-actions">
-      <label class="pf-btn pf-primary" style="cursor:pointer">
-        📸 Snap QR Photo
-        <input type="file" id="ls-qr-cam-input" accept="image/*" capture="environment" hidden onchange="lsHandleQrFile(this)">
-      </label>
-      <label class="pf-btn" style="cursor:pointer">
-        🖼 Pick QR Image
-        <input type="file" id="ls-qr-file-input" accept="image/*" hidden onchange="lsHandleQrFile(this)">
-      </label>
-    </div>
-    <div class="pf-muted" style="margin-top:8px;font-size:11px;line-height:1.4">
-      100% local in your browser. Works with live camera (HTTPS/localhost) and native phone camera photo capture on local Wi-Fi (<code>http://</code>).
+    <div class="qr-modal-body">
+      <div id="ls-qr-video-wrap" class="qr-video-wrap" hidden>
+        <video id="ls-qr-video" playsinline muted autoplay></video>
+        <div class="qr-reticle"><div class="qr-scanline"></div></div>
+      </div>
+      <div id="ls-qr-cam-bar" class="qr-cam-bar" hidden>
+        <button type="button" class="pf-btn" id="ls-qr-flip-btn" onclick="lsQrSwitchCamera()">🔄 Switch Camera</button>
+        <button type="button" class="pf-btn pf-danger" onclick="lsCloseQrScanner()">Stop Camera</button>
+      </div>
+      <div id="ls-qr-status" class="qr-status">Point your camera at the C-Gear ONLINE QR code on your 3DS.</div>
+      <div class="qr-photo-actions">
+        <label class="pf-btn pf-primary" style="cursor:pointer">
+          📸 Snap QR Photo
+          <input type="file" id="ls-qr-cam-input" accept="image/*" capture="environment" hidden onchange="lsHandleQrFile(this)">
+        </label>
+        <label class="pf-btn" style="cursor:pointer">
+          🖼 Pick QR Image
+          <input type="file" id="ls-qr-file-input" accept="image/*" hidden onchange="lsHandleQrFile(this)">
+        </label>
+      </div>
+      <div class="pf-muted" style="margin-top:8px;font-size:11px;line-height:1.4">
+        100% local in your browser. Works with live camera (HTTPS/localhost) and native phone camera photo capture on local Wi-Fi (<code>http://</code>).
+      </div>
     </div>
   </div>
 </div>
@@ -4272,6 +4297,23 @@ def get_profile_js() -> str:
       const pm = document.getElementById('uc-profile-modal');
       if (pm && !pm.hidden) ucCloseProfileModal();
     }
+  });
+  ['uc-profile-modal', 'ls-qr-modal'].forEach(id => {
+    const dlg = document.getElementById(id);
+    if (!dlg) return;
+    const guardQrScroll = (e) => {
+      if (dlg.hidden) return;
+      if (e.target && e.target.closest && e.target.closest('.qr-modal-hdr')) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      const body = e.target && e.target.closest && e.target.closest('.qr-modal-body');
+      if (!body || body.scrollHeight <= body.clientHeight + 1) {
+        if (e.cancelable) e.preventDefault();
+      }
+    };
+    dlg.addEventListener('wheel', guardQrScroll, { passive: false });
+    dlg.addEventListener('touchmove', guardQrScroll, { passive: false });
   });
 
   // =========================================================================
