@@ -14,7 +14,7 @@ from tools.build_patch import (
     ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script,
-    load_dexnav_binaries, patch_pokedex_navbar_sprites,
+    load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
     build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
     build_bw1_trainer_card_assets, build_bw1_mini_sprite_assets,
     build_bw1_fly_assets, build_bw1_xtransceiver_assets,
@@ -626,7 +626,10 @@ def main():
         nc = ndspy.narc.NARC(r_col.files[f_col[fn]])
         nd = ndspy.narc.NARC(r_def.files[f_def[fn]])
         for idx in range(len(ne.files)):
-            expected_entry = nd.files[idx] if idx in target_indices else nc.files[idx]
+            if fn == 'a/0/6/5' and idx == 1017:
+                expected_entry = patch_mega_evolve_button(bytes(nc.files[idx]))
+            else:
+                expected_entry = nd.files[idx] if idx in target_indices else nc.files[idx]
             assert bytes(ne.files[idx]) == bytes(expected_entry), f'{fn}[{idx}] mismatch!'
 
     if with_redux:
@@ -709,6 +712,7 @@ def main():
         n065_def = ndspy.narc.NARC(r_def.files[f_def['a/0/6/5']])
         n065_exp.files[SCN1_PRIMARY_FILE_IDX] = bytes(n065_def.files[SCN1_PRIMARY_FILE_IDX])
         n065_exp.files[SCN1_SECONDARY_FILE_IDX] = bytes(n065_def.files[SCN1_SECONDARY_FILE_IDX])
+        n065_exp.files[MEGA_TABLE_FILE_IDX] = patch_mega_evolve_button(bytes(n065_exp.files[MEGA_TABLE_FILE_IDX]))
         sync_mega_forms(
             n065_exp, n016_exp, n018_exp, exp_tml, n016_van_exp,
             sp_cfg_rx.get('mega_overrides', []), lut_rx,
