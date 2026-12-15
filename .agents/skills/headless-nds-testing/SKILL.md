@@ -1,98 +1,93 @@
 ---
 name: headless-nds-testing
 description: >-
-  Run 100% headless, worktree-isolated Nintendo DS emulator tests for Boundless Black 2 Enhanced
-  using libretro melonDS DS (tools/headless_nds.py). Use this skill whenever visually verifying
-  NDS ROM builds, UI screens, button/touch inputs, overworld/battle behavior, or RAM state in the
-  background without opening GUI windows or stealing keyboard/mouse focus.
+  Run 100% headless, worktree-isolated Nintendo DS emulator tests for
+  bw2-boundless using the declarative NDS harness (tools/nds_harness.py) or
+  low-level libretro melonDS DS runner (tools/headless_nds.py). Supports shared
+  1 MiB saves from bw2-3ds, ROM-SHA-cached ~3s boot states, labeled contact
+  sheets, exact DS touch input, and Main RAM inspection without opening GUI
+  windows or stealing focus.
 ---
 
-# Headless NDS Testing (Worktree-Isolated)
+# Headless NDS Testing (`tools/nds_harness.py` & `tools/headless_nds.py`)
 
-Always use `tools/headless_nds.py` (driving `melondsds_libretro.dylib` in-process via `ctypes`)
-to test NDS ROMs in the background. **Never** launch GUI `melonDS.app`, activate emulator windows,
-or inject macOS `CGEvent` keyboard/mouse events via `tools/melon_helper.swift` during automated testing.
+All automated NDS testing in `bw2-boundless` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events via `tools/melon_helper.swift`.
 
-## Isolation Guarantees
+## 1. Declarative Scenario & Macro Harness (`tools/nds_harness.py`)
 
-- **Zero GUI / Zero Focus Stealing:** Pure in-process libretro execution (`melonds_render_mode=software`, video-only).
-- **Per-Worktree & Per-PID Isolation:** Every `HeadlessNDS` instance creates a private temp directory under `<worktree>/build/headless_tmp/run_<pid>_<rand>/` for `sys/` and `save/`. Never touches `~/Library/Preferences/melonDS`, `~/Library/Application Support/melonDS`, or shared `/tmp`.
-- **Read-Only `.sav` Fixtures:** Source `.sav` files are copied into the private run directory; original fixtures are never mutated.
-- **ROM-Hash-Verified Savestates:** `save_state()` writes a `.rom_sha256` sidecar and `load_state()` refuses stale states from earlier ROM builds (preventing old overlay/FAT offsets from running).
+`tools/nds_harness.py` shares the exact same save collection as sibling `bw2-3ds` (`build/save-collection/catalog.json`), auto-bootstraps `melondsds_libretro.dylib` if missing, caches ROM-SHA+save-SHA-bound overworld boot states under `build/nds-state-cache/` (**~12 s fresh boot → ~3 s cached boot**), and generates labeled `sheet.png` contact sheets + `report.json`.
 
-## Step 1: Ensure the Libretro Core Exists
+```sh
+# List saves from the shared save collection (auto-discovered from bw2-3ds)
+.venv/bin/python3 tools/nds_harness.py saves list
 
-The core lives at `build/libretro/melondsds_libretro.dylib` (ignored by git). Bootstrap it atomically if absent:
+# List declarative scenarios (tests/replays/nds_scenarios.json)
+.venv/bin/python3 tools/nds_harness.py scenarios list
 
-```bash
-.venv/bin/python3 tools/headless_nds.py --ensure-core
+# Run named scenarios or the smoke suite
+make test-nds
+.venv/bin/python3 tools/nds_harness.py run nds-route19-overworld
+.venv/bin/python3 tools/nds_harness.py run nds-pokedex-strategy
+.venv/bin/python3 tools/nds_harness.py run all
+.venv/bin/python3 tools/nds_harness.py run --tag smoke --variant enhanced
+
+# One-off ad-hoc macro (buttons, WAIT:frames, touch:x:y[:gap], shot:label)
+# Supports inline Save Factory conditions (--preset, --badges, --money, --item, --party-hp, --ui-theme, etc.)!
+.venv/bin/python3 tools/nds_harness.py adhoc \
+  --save boundless-route19-starter \
+  --preset postgame-8badges --ui-theme w2 --quick-menu off \
+  --name check-menu \
+  --keys "X,WAIT:60,shot:01_xmenu,touch:64:48:90,shot:02_pokedex"
+
+# Mint & register a reusable conditioned save in the shared collection (valid for BOTH NDS & 3DS!)
+.venv/bin/python3 tools/nds_harness.py saves presets
+.venv/bin/python3 tools/nds_harness.py saves settings
+.venv/bin/python3 tools/nds_harness.py saves make my-test-save \
+  --from boundless-route19-starter --preset low-hp-battle --badges 4 --money 500000 \
+  --set ui_theme=w2 --set quick_menu=off --set instant_ui=on
 ```
 
-You can also override the core path with `--core /path/to/melondsds_libretro.dylib` or `HEADLESS_NDS_CORE=...`.
+## 1b. Parallel Battle Lab (`tools/battle_lab.py`)
 
-## Step 2: Run Headless CLI Captures
+Run many headless battles simultaneously across CPU cores with live `BattleMon` RAM injection & turn-by-turn telemetry (exact HP deltas, `BattleMonDamageRecord`, status/conditions, stat stages `-6..+6`, ability/item effects, move PP):
 
-Drive buttons (`A`, `B`, `X`, `Y`, `L`, `R`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `START`, `SELECT`),
-exact DS bottom-screen pixel touches (`touch <x:0..255> <y:0..191>`), frame waits (`wait <frames>`),
-PNG screenshots (`shot <file.png>`), and ROM-bound savestates (`save_state` / `load_state`):
+```sh
+# List and run declarative move/ability battle cases in parallel (tests/replays/battle_cases.json)
+.venv/bin/python3 tools/battle_lab.py list
+make test-battles BATTLE_FLAGS="--workers 8"
 
-```bash
-.venv/bin/python3 tools/headless_nds.py \
-  --rom roms/boundless_black2_enhanced.nds \
-  --sav /path/to/fixture.sav \
-  --out-dir build/headless_out/my_run \
-  wait 320 tap START 1 wait 120 tap A 1 wait 120 tap A 1 wait 240 \
-  shot 01_field.png save_state field.state
+# Run K rapid parallel trials for any move + ability + item interaction
+.venv/bin/python3 tools/battle_lab.py quick \
+  --move 409 --ability 89 --foe-hp 500 --repeat 8 --workers 8
 ```
 
-> **Note:** Outputs default to `<worktree>/build/headless_out/pid_<pid>/` if `--out-dir` is omitted. Always keep outputs inside `build/` (never commit PNGs or states).
+Outputs land under `build/nds-replays/<YYYYMMDD-HHMMSS>-<name>/`:
+- `sheet.png` — labeled contact sheet of every captured frame (inspect directly with `read_file`)
+- `<label>.png`, `<label>_top.png`, `<label>_bot.png` — native `256×384` dual-screen + `256×192` split PNGs
+- `report.json` — ROM/save SHA-256, `boot_cached`, `nonblack_*_pct`, `ram_reads`, and pass/fail assertions
 
-## Step 3: Script Complex Multi-Screen Flows in Python
+## 2. Low-Level Python Scripting (`tools/headless_nds.py`)
 
-For multi-step UI checks, touch interactions, or Main RAM inspection (`0x02000000..0x023FFFFF`),
-import `HeadlessNDS` directly:
+For custom RAM assertions, memory dumps (`0x02000000..0x023FFFFF`), or branching UI logic:
 
 ```python
 from tools.headless_nds import HeadlessNDS
+from tools.nds_harness import boot_into_overworld, resolve_rom, resolve_save, sha256_file
 
-with HeadlessNDS(
-    rom_path="roms/boundless_black2_enhanced.nds",
-    sav_path="/path/to/fixture.sav",
-) as nds:
-    # Boot from title screen into save
-    nds.run_frames(320)
-    nds.tap("START")
-    nds.run_frames(120)
-    nds.tap("A")
-    nds.run_frames(120)
-    nds.tap("A")          # Continue
-    nds.run_frames(240)   # Overworld settled
-    nds.save_screenshot("build/headless_out/01_field.png")
-
-    # Example: DS bottom-screen touch at (x=232, y=168)
-    nds.touch(232, 168)
-    nds.run_frames(60)
-    nds.save_screenshot("build/headless_out/02_after_touch.png")
-
-    # Optional: inspect DS Main RAM (e.g. Bb2DexNavState @ 0x02215644)
+rom = resolve_rom("redux")
+_, sav = resolve_save("boundless-route19-starter")
+with HeadlessNDS(rom_path=rom, sav_path=sav) as nds:
+    boot_into_overworld(nds, rom_sha=sha256_file(rom), sav_sha=sha256_file(sav), mode="continue")
+    nds.touch(232, 168, hold=6, gap=60)
+    nds.save_screenshot("build/headless_out/01_touch.png")
     raw = nds.read_main_ram(0x02215644, 0x1A)
 ```
 
-## Step 4: Practical Tips & Gotchas
+## 3. Critical Gotchas
 
-- **Rebuild = Fresh Boot:** After rebuilding `roms/boundless_black2_enhanced.nds`, always boot fresh from `.sav` (or regenerate `field.state`) so cached FAT/overlay pointers match the new ROM.
-- **256×384 Framebuffer:** Screenshots are native 256×384 RGB PNGs (top screen `y=0..191`, bottom touch screen `y=192..383`). Inspect them directly with `read_file`.
-- **Non-Black Check:** Use `nds.nonblack_pct('top' | 'bot' | 'both')` to detect accidental black screens or hang states automatically.
-- **C-Gear Prompt (MUST choose NO):** In `melondsds_libretro`, answering **YES** to `"Launch C-Gear communications?"` hangs waiting on Wi-Fi hardware. Always choose **NO** and confirm (`DOWN -> A -> A`), then wait ~560 frames for the overworld to finish fading in:
-
-```python
-emu.run_frames(700)
-emu.tap("A", 6, 150)       # Skip intro
-emu.tap("A", 6, 220)       # Title -> Press Start
-emu.tap("START", 6, 130)   # Main Menu
-emu.tap("A", 6, 140)       # Continue
-emu.tap("DOWN", 6, 25)     # C-Gear -> NO
-emu.tap("A", 6, 90)        # Confirm NO
-emu.tap("A", 6, 560)       # "Some functions restricted -> YES" -> Overworld
-```
-- **Console Mode (`ds` default):** Keep `console_mode='ds'` (4 MB DS mode uses melonDS DS's built-in FreeBIOS with zero external BIOS/NAND files). `console_mode='dsi'` requires an external DSi NAND image and will fail without one.
+- **Always rebuild ROM first:** Run `make dev` after editing `src/*.c` or `tools/build_patch.py`. The boot savestate cache automatically invalidates whenever the ROM SHA-256 changes.
+- **Boot Mode (`continue` vs `cgear_no`):**
+  - Pre-C-Gear early-game saves (`boundless-route19-starter`): use `"boot": "continue"`.
+  - Post-C-Gear saves (`boundless-castelia-double`, `boundless-castelia-gym`): MUST use `"boot": "cgear_no"` (`DOWN -> A -> A` to decline C-Gear), otherwise `melondsds_libretro` hangs waiting on Wi-Fi hardware.
+- **Console Mode:** Keep `console_mode='ds'` (4 MB DS mode uses built-in FreeBIOS with zero external BIOS/NAND files).
+- **Cross-Platform Parity:** To test NDS and 3DS side-by-side on the exact same save, see the `cross-platform-testing` skill.

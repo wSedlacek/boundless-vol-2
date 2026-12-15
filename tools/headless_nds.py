@@ -563,7 +563,29 @@ class HeadlessNDS:
             raise RuntimeError('retro_serialize failed')
         return buf.raw[0x24 + off : 0x24 + off + size]
 
-    def save_screenshot(self, out_path: str | Path) -> None:
+    def write_main_ram(self, addr: int, data: bytes) -> None:
+        """Write bytes directly into DS Main RAM (0x02000000..0x023FFFFF)."""
+        size = len(data)
+        if not (0x02000000 <= addr and addr + size <= 0x02400000):
+            raise ValueError(f'Address range {addr:#x}+{size:#x} outside 4 MB Main RAM')
+        mem_ptr = self.lib.retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM)
+        mem_sz = self.lib.retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM)
+        off = addr - 0x02000000
+        if mem_ptr and mem_sz >= off + size:
+            ctypes.memmove(mem_ptr + off, data, size)
+            return
+        # Fallback: patch in-memory savestate and unserialize
+        sz = self.lib.retro_serialize_size()
+        buf = ctypes.create_string_buffer(sz)
+        if not self.lib.retro_serialize(buf, sz):
+            raise RuntimeError('retro_serialize failed')
+        raw = bytearray(buf.raw)
+        raw[0x24 + off : 0x24 + off + size] = data
+        patched = ctypes.create_string_buffer(bytes(raw), sz)
+        if not self.lib.retro_unserialize(patched, sz):
+            raise RuntimeError('retro_unserialize failed after RAM write')
+
+    def get_rgb_frame(self) -> tuple[int, int, bytes]:
         w, h, pitch, raw = self.fb_width, self.fb_height, self.fb_pitch, self.fb_raw
         if not raw or w == 0 or h == 0:
             raise RuntimeError('No framebuffer captured yet')
@@ -598,7 +620,11 @@ class HeadlessNDS:
                     rgb[dst + 1] = ((v >> 5) & 0x1F) * 255 // 31
                     rgb[dst + 2] = (v & 0x1F) * 255 // 31
                     dst += 3
-        write_png_rgb(out_path, w, h, bytes(rgb))
+        return w, h, bytes(rgb)
+
+    def save_screenshot(self, out_path: str | Path) -> None:
+        w, h, rgb = self.get_rgb_frame()
+        write_png_rgb(out_path, w, h, rgb)
 
     def save_state(self, path: str | Path) -> None:
         sz = self.lib.retro_serialize_size()

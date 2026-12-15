@@ -104,12 +104,13 @@ TWL_ORIG_TOTAL_END = 0x1DBEC400
 TWL_NEW_BASE       = 0x1F800000  # 504 MB (multiple of 0x80000); TWL end = 0x1F86C400 = 504.42 MB < 512 MB
 TWL_SHIFT_DELTA    = TWL_NEW_BASE - 0x1DB80000  # +0x01C80000
 
-# Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] symbol relocations + Collection r27 wild-battle chain
+# Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] + ITCM symbol relocations + Collection r27 wild-battle chain
 OW_AL4_V9_TO_V10 = {
     0x0220D384: 0x0220E044,  # BL target inside AL6 (+0xCC0)
     0x0220E918: 0x0220F62C,  # literal pool fn ptr (+0xD14)
     0x0220EA94: 0x0220F7A8,  # literal pool data table (+0xD14)
     0x02215EBC: 0x022174F4,  # literal pool fn ptr (+0x1638)
+    0x01FFFC34: 0x01FFFE5C,  # ITCM original FieldTick fn (+0x228 in BB2 v1.1.0)
     0x02168644: COL_WILD_BATTLE_HOOK,  # Chain OW StartWildBattle -> Collection wild-battle hook -> 0x02168645!
 }
 OW_AL4_HOOK_ADDR = 0x0220E48A       # v1.1.0 equivalent of v1.0.9 0x0220D776
