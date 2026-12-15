@@ -562,6 +562,10 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .atlas-modal-inner { border-radius: 12px; }
   .gm-shell { border-radius: 14px; }
   .gm-hdr { padding: 11px 12px; gap: 9px; }
+  .gm-kicker {
+    white-space: normal; line-height: 1.28;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
   .gm-title { font-size: 15.5px; }
   .gm-back { height: 30px; padding: 0 9px 0 6px; font-size: 11.5px; }
   .modal-x-btn { width: 32px; height: 32px; }
@@ -578,12 +582,13 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .trm-mv { grid-template-columns: 32px minmax(0, 1fr) 26px 30px 32px; gap: 5px; padding: 5px 7px; font-size: 11px; }
   .gm-modal-foot { padding: 7px 12px; font-size: 10.5px; }
   .gm-nav .dex-form-lbl { min-width: 56px; padding: 0 6px; font-size: 9px; }
-  .dex-entry-bar { padding: 10px; gap: 10px; }
-  .dex-spr-toggle { width: 92px; height: 94px; padding: 5px 6px; }
-  .dex-spr-stage { width: 74px; height: 64px; }
+  .dex-entry-bar { padding: 10px; gap: 10px 11px; }
+  .dex-spr-toggle { width: 78px; height: 80px; padding: 4px 5px; gap: 2px; }
+  .dex-spr-stage { width: 62px; height: 54px; }
   .dex-spr-box img,
-  .dex-spr-cvs { max-width: 74px; max-height: 64px; }
-  .dex-flavor-txt { font-size: 12.5px; }
+  .dex-spr-cvs { max-width: 62px; max-height: 54px; }
+  .dex-spr-lbl { font-size: 8.5px; height: 14px; line-height: 14px; }
+  .dex-flavor-txt { font-size: 12px; }
   .bp-infobox { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bp-cell { padding: 8px 10px; }
   .bp-ball-pre { display: none; }

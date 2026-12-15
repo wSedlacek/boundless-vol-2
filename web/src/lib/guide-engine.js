@@ -2975,7 +2975,7 @@ function renderDexSheet(p, tm, activeTab) {
     } else if (tm.kind === 'party') {
       const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
       const calcBtn = (tm.partyIdx != null)
-        ? `<button type="button" class="dex-tr-jump-pill" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator">⚔ Load in Calc →</button>`
+        ? `<span class="dex-tm-bar-acts"><button type="button" class="dex-tr-jump-pill" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator">⚔ Load in Calc →</button></span>`
         : '';
       tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎒 ${esc(tm.tr || 'Team Party')} · Loadout</span>${calcBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
     } else {
@@ -3167,7 +3167,7 @@ function renderDexSheet(p, tm, activeTab) {
           <div class="dex-hero-lead"><div class="dex-hero-types">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}${wildHeldMini}</div></div>
           ${heroChkHtml}
         </div>
-        ${tm ? tmLoadoutHtml : `${catLine}${descLine}`}
+        ${tm ? tmLoadoutHtml : `<div class="dex-flavor-block">${catLine}${descLine}</div>`}
       </div>
     </div>
     <div class="dex-cols">
