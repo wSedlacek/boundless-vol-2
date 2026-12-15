@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/redux/redux_full_guide.html'
-      - 'tools/guide/build_pages_site.py'
+      - 'docs/redux/guide_assets.zip'
+      - 'docs/redux/rom_ani.bin'
+      - 'tools/guide/export_web_data.py'
+      - 'web/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -30,19 +32,31 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install Pillow for lossless WebP optimization
-        run: python -m pip install --upgrade pip pillow
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
 
-      - name: Build internet-optimized strategy guide bundle
-        run: python tools/guide/build_pages_site.py --src docs/redux/redux_full_guide.html --out _site
+      - name: Unpack ROM-derived data, WebP assets & HTML chunks into web/
+        run: python tools/guide/export_web_data.py --unpack --web web
 
-      - name: Verify built site assets & syntax
+      - name: Install Svelte + Vite dependencies
+        working-directory: web
+        run: bun install
+
+      - name: Typecheck & build Svelte 5 + Vite PWA production bundle
+        working-directory: web
+        run: bun run check && bun run build
+
+      - name: Verify production PWA bundle
         run: |
-          node --check _site/assets/guide.*.js
-          node --check _site/assets/profile.*.js
-          node --check _site/assets/jsqr.*.min.js
-          test -f _site/index.html
-          test -f _site/.nojekyll
+          test -f web/dist/index.html
+          test -f web/dist/.nojekyll
+          test -f web/dist/manifest.webmanifest
+          test -f web/dist/sw.js
+          test -f web/dist/icons/icon-192.png
+          test -f web/dist/icons/icon-512.png
+          test -f web/dist/icons/apple-touch-icon.png
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -50,7 +64,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: web/dist
 
   deploy:
     environment:
