@@ -62,6 +62,10 @@ typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 #define B2_OV167_IsFainted            ((fn_u32_ptr)0x021BB369u)
 #define B2_OV167_GetTypePairEff       ((fn_u32_2u32)0x021BD1B1u)
 #define B2_OV167_StartTargetSelect    ((fn_void_3ptr)0x021CEF95u)
+#define B2_PokePara_GetParam_BI       ((uint32_t (*)(void*, uint32_t, uint32_t))0x0201CCF9u)
+#define B2_PokePara_IsShiny_BI        ((uint32_t (*)(void*))0x0201CDADu)
+
+extern void c_dex_register_mega_seen(uint32_t species, uint32_t form, uint32_t isShiny);
 
 #define B2_OV168_GetPaletteFade       ((fn_u32_void)0x021E00B9u)
 #define B2_OV168_GetBattleType        ((fn_u32_void)0x021E00F9u)
@@ -394,6 +398,14 @@ void c_hook_battle_info_gauge_update(void* gauge) {
         void* mon = B2_OV167_ViewCore_GetMon(vc, (uint32_t)vp);
         uint8_t curT0 = 18u, curT1 = 18u;
         if (mon != (void*)0) {
+            void* srcPkm = *(void* const*)mon;
+            if (srcPkm != (void*)0) {
+                uint32_t sp = *(const uint16_t*)((const uint8_t*)mon + 0x0Cu);
+                uint32_t fm = B2_PokePara_GetParam_BI(srcPkm, 0x6Fu, 0u);
+                if (fm > 0u) {
+                    c_dex_register_mega_seen(sp, fm, B2_PokePara_IsShiny_BI(srcPkm));
+                }
+            }
             uint32_t tp = B2_OV167_GetPokeType(mon);
             uint32_t t0 = (tp >> 8) & 0xFFu;
             uint32_t t1 = tp & 0xFFu;

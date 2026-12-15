@@ -9967,10 +9967,13 @@ def main() -> None:
     # Load curated all-game Pokédex entries (for full official entry + source game badge)
     # and canonical vanilla base-game baseline (Gen 1–5 -> Vanilla Black 2; Gen 6–9 -> Native-Gen Base Game)
     _curated_dex_path = REPO / 'data' / 'redux' / 'pokedex_entries.json'
-    _curated_dex_sp = (
-        json.loads(_curated_dex_path.read_text(encoding='utf-8')).get('species', {})
+    _curated_dex_raw = (
+        json.loads(_curated_dex_path.read_text(encoding='utf-8'))
         if _curated_dex_path.is_file() else {}
     )
+    _curated_dex_sp = _curated_dex_raw.get('species', {})
+    _curated_dex_forms = _curated_dex_raw.get('forms', {})
+    _curated_dex_megas = _curated_dex_raw.get('megas', {})
     _van_base_path = REPO / 'research' / 'vanilla_base_baseline.json'
     _van_base_sp = (
         json.loads(_van_base_path.read_text(encoding='utf-8')).get('species', {})
@@ -9992,12 +9995,17 @@ def main() -> None:
 
         desc = ''
         src_game = ''
-        if fm > 0 and (sid, fm) in dex_form_desc_idx:
+        nat = _resolve_nat_dex(sid, nm)
+        if fm > 0:
+            mcur = _curated_dex_megas.get(f'{nat}:{fm}') or _curated_dex_forms.get(f'{nat}:{fm}')
+            if mcur and mcur.get('text_full'):
+                desc = mcur['text_full']
+                src_game = mcur.get('source_game', '')
+        if not desc and fm > 0 and (sid, fm) in dex_form_desc_idx:
             di = dex_form_desc_idx[(sid, fm)]
             if di < len(dex_desc_442):
                 desc = dex_desc_442[di]
         if not desc:
-            nat = _resolve_nat_dex(sid, nm)
             cur = _curated_dex_sp.get(str(nat))
             if cur and cur.get('text_full'):
                 desc = cur['text_full']

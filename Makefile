@@ -85,7 +85,7 @@ base-roms:
 	$(XDELTA3) -f -d -B 536870912 -s "$(WHITE2_ROM)" "$(CW_PATCH)" "$(CW_ROM)"
 	@echo "Base ROMs generated successfully."
 
-build/payload.o: src/payload.c src/zone_bg_table.h
+build/payload.o: src/payload.c src/zone_bg_table.h src/mega_dex_table.h
 	@mkdir -p build
 	$(ARM_CC) $(CFLAGS) -c src/payload.c -o $@
 
@@ -116,7 +116,7 @@ build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-build/dexnav_app.o: src/dexnav_app.c src/dexnav_common.h src/dexnav_egg_table.h
+build/dexnav_app.o: src/dexnav_app.c src/dexnav_common.h src/dexnav_egg_table.h src/mega_dex_table.h
 	@mkdir -p build
 	$(ARM_CC) $(CFLAGS) -c src/dexnav_app.c -o $@
 

@@ -1,5 +1,6 @@
 #include "dexnav_common.h"
 #include "dexnav_egg_table.h"
+#include "mega_dex_table.h"
 
 /* ============================================================================
  * Full-Screen DexNav App (a/2/9/6[58] "DXNV", loaded at 0x021998C0, max 0x4BF20)
@@ -197,6 +198,14 @@ static const Bb2DexFormRun kBb2DexFormRuns[84] = {
 
 static u32 bb2_dex_entry_msg_id(u16 species, u8 form) {
     if (species == 0u) return 0u;
+    if (form > 0u && species < 2048u && form < 16u) {
+        u16 key = (u16)(((u32)species << 4) | (u32)form);
+        for (u32 i = 0u; i < MEGA_DEX_COUNT; i++) {
+            if (kMegaDexEntries[i] == key) {
+                return (u32)(MEGA_DEX_BASE_MSG_ID + i);
+            }
+        }
+    }
     for (u32 i = 0u; i < 84u; i++) {
         if (kBb2DexFormRuns[i].species == species) {
             if (form >= kBb2DexFormRuns[i].formStart &&
