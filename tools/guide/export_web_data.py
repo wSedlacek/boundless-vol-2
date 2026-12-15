@@ -31,6 +31,82 @@ TPL_TOKEN_RE = re.compile(r'<template\b|</template>')
 ID_ATTR_RE = re.compile(r'\bid=["\']([^"\']+)["\']')
 MAPS_META_INLINE_RE = re.compile(r"MAPS_META\['([^']+)'\]")
 
+UI_EMOJI_MAP: dict[str, tuple[str, str]] = {
+    '📘': ('brand', 'ui-ic-brand'),
+    '🔴': ('pokeball', 'ui-ic-red'),
+    '⚔': ('swords', 'ui-ic-red'),
+    '📍': ('pin', 'ui-ic-red'),
+    '⚡': ('bolt', 'ui-ic-gold'),
+    '💎': ('mega', 'ui-ic-sky'),
+    '🌿': ('leaf', 'ui-ic-emerald'),
+    '🔥': ('flame', 'ui-ic-amber'),
+    '🗺': ('map', 'ui-ic-sky'),
+    '🧭': ('compass', 'ui-ic-gold'),
+    '🌊': ('wave', 'ui-ic-sky'),
+    '💡': ('bulb', 'ui-ic-gold'),
+    '🧠': ('bulb', 'ui-ic-violet'),
+    '🎒': ('bag', 'ui-ic-amber'),
+    '🏆': ('trophy', 'ui-ic-gold'),
+    '🏅': ('badge', 'ui-ic-gold'),
+    '✨': ('sparkle', 'ui-ic-gold'),
+    '🏛': ('landmark', ''),
+    '🧬': ('dna', 'ui-ic-violet'),
+    '🎁': ('gift', 'ui-ic-amber'),
+    '🔮': ('orb', 'ui-ic-violet'),
+    '💊': ('med', 'ui-ic-emerald'),
+    '📖': ('book', 'ui-ic-sky'),
+    '🎯': ('target', 'ui-ic-red'),
+    '🔒': ('lock', ''),
+    '🔓': ('unlock', 'ui-ic-emerald'),
+    '💿': ('tm', 'ui-ic-sky'),
+    '💬': ('chat', ''),
+    '💧': ('drop', 'ui-ic-sky'),
+    '🤝': ('trade', 'ui-ic-emerald'),
+    '🔄': ('trade', 'ui-ic-sky'),
+    '🛒': ('mart', 'ui-ic-emerald'),
+    '🏬': ('mart', 'ui-ic-sky'),
+    '🗝': ('key', 'ui-ic-gold'),
+    '🏷': ('tag', ''),
+    '🔎': ('search', ''),
+    '🔍': ('search', ''),
+    '🌌': ('legend', 'ui-ic-violet'),
+    '🌳': ('grotto', 'ui-ic-emerald'),
+    '📡': ('signal', 'ui-ic-emerald'),
+    '🎓': ('school', 'ui-ic-sky'),
+    '🎮': ('gamepad', ''),
+    '🎚': ('sliders', ''),
+    '❄': ('snow', 'ui-ic-sky'),
+    '🥚': ('egg', 'ui-ic-amber'),
+    '⚠': ('warn', 'ui-ic-amber'),
+    '🌍': ('globe', 'ui-ic-sky'),
+    '👗': ('ribbon', 'ui-ic-violet'),
+    '📲': ('install', ''),
+    '⭐': ('legend', 'ui-ic-gold'),
+}
+_UI_EMOJI_RE = re.compile('(' + '|'.join(re.escape(k) for k in UI_EMOJI_MAP) + ')\uFE0F?')
+_HTML_TAG_SPLIT_RE = re.compile(r'(<[^>]+>)')
+
+
+def replace_ui_emojis(html: str) -> str:
+    """Replace system UI emojis inside HTML text nodes with crisp on-brand SVG <use> icons,
+    leaving HTML tags, attributes (title/alt/onclick/data-*), and JS untouched."""
+    if not html:
+        return html
+    parts = _HTML_TAG_SPLIT_RE.split(html)
+    for i in range(0, len(parts), 2):
+        seg = parts[i]
+        if not seg:
+            continue
+        if _UI_EMOJI_RE.search(seg):
+            parts[i] = _UI_EMOJI_RE.sub(
+                lambda m: (
+                    f'<svg class="ui-ic{" " + UI_EMOJI_MAP[m.group(1)][1] if UI_EMOJI_MAP[m.group(1)][1] else ""}" '
+                    f'aria-hidden="true"><use href="#ic-{UI_EMOJI_MAP[m.group(1)][0]}"/></svg>'
+                ),
+                seg,
+            )
+    return ''.join(parts)
+
 
 def sha8(data: bytes | str) -> str:
     if isinstance(data, str):
@@ -724,6 +800,7 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
             return f'ui/{_save_ui_pub(m.group(1))}'
         out = PNG_DATA_URI_RE.sub(_rep, h)
         out = MAPS_META_INLINE_RE.sub(r"(MAPS_META['\1']||{p:[]})", out)
+        out = replace_ui_emojis(out)
         return out
 
     # 4. Slice Walkthrough, Reference, Topbar, LiveBar, and Profile HTML cleanly

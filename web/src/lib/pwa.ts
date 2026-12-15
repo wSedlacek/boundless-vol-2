@@ -20,7 +20,7 @@ export function initPwa(): void {
     _deferredPrompt = null;
     appState.pwaCanInstall = false;
     appState.pwaStandalone = true;
-    showGuideToast('📲 BB2 Redux Strategy Guide installed!', 'ok');
+    showGuideToast('BB2 Redux Strategy Guide installed!', 'ok');
   });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

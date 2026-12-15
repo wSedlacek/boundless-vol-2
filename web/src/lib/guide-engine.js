@@ -5,7 +5,7 @@ import {
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
   isSpritePackReady, isShinyPackReady, ensureSpritePackLoaded, ensureShinyPackLoaded,
-  getMapLqip, preloadMapImg,
+  getMapLqip, preloadMapImg, replaceUiEmojis,
   trkKeyForTid, esc, tpill, catImg,
 } from './assets';
 import {
@@ -2315,13 +2315,13 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
   document.getElementById('gm-kicker').textContent = kicker;
   document.getElementById('gm-title').textContent = title;
   if (gmNav) {
-    const nh = navHtml || '';
+    const nh = replaceUiEmojis(navHtml || '');
     gmNav.innerHTML = nh;
     gmNav.classList.toggle('has-nav', !!nh);
   }
-  if (gmBody) gmBody.innerHTML = bodyHtml;
+  if (gmBody) gmBody.innerHTML = replaceUiEmojis(bodyHtml || '');
   if (gmFoot) {
-    const fh = footHtml || '';
+    const fh = replaceUiEmojis(footHtml || '');
     gmFoot.innerHTML = fh;
     gmFoot.classList.toggle('has-foot', !!fh);
   }
@@ -3620,8 +3620,10 @@ function syncStarterBtns() {
     lbl.textContent = meta.label;
   } else if (spr && ico && lbl) {
     spr.style.display = 'none';
-    ico.style.display = 'inline';
-    ico.textContent = '🌱';
+    ico.style.display = 'inline-flex';
+    if (!ico.querySelector('svg')) {
+      ico.innerHTML = '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V7"/><path d="M8 7C8 4 5.5 2.5 2.5 3c0 3 2 4.5 5.5 4Z"/><path d="M8 9c0-3 2.5-4.5 5.5-4 0 3-2 4.5-5.5 4Z"/></svg>';
+    }
     lbl.textContent = 'Starter';
   }
   if (rst) rst.style.display = meta ? 'block' : 'none';
