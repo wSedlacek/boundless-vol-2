@@ -264,6 +264,7 @@ static void build_slash_type_icon_tiles(uint8_t tileBuf[256], uint32_t t1, uint3
     }
 }
 
+__attribute__((noinline))
 static void type_overlay_upload_pals(void) {
     Bb2TypeIconOverlay* s = S_OVERLAY;
     if (s->pltt_res == 0u) {
@@ -283,6 +284,7 @@ static void type_overlay_upload_pals(void) {
     }
 }
 
+__attribute__((noinline))
 static void type_overlay_free_slot(int vp) {
     Bb2TypeIconOverlay* s = S_OVERLAY;
     if (s->actors[vp] != (void*)0) {
@@ -322,10 +324,12 @@ static void type_overlay_free(void) {
 }
 
 extern void ai_reset_revealed_moves(void);
+static void qt_clear_hud(void);
 
 __attribute__((used))
 void c_hook_battle_info_gauge_exit(void* gauge) {
     ai_reset_revealed_moves();
+    qt_clear_hud();
     type_overlay_free();
     mem_zero(S_OVERLAY->nameLeftX, sizeof(S_OVERLAY->nameLeftX));
     S_OVERLAY->targetMove = 0u;
@@ -541,7 +545,7 @@ void c_hook_print_move_name(void* bmp, int32_t x, int32_t y, void* str, void* fo
 // ============================================================================
 
 static const uint16_t kEffPalSlots11To15[5] = {
-    BB2_RGB555( 22,  26,  36), // 11: dark border & shadow
+    BB2_RGB555( 24,  24,  24), // 11: dark border & shadow (exact match to native status bar RGB 24,24,24)
     BB2_RGB555( 32, 168,  96), // 12: emerald 2x fill
     BB2_RGB555(208,  52,  68), // 13: coral-crimson 1/2 fill
     BB2_RGB555( 84,  92, 108), // 14: slate 0x fill
@@ -550,7 +554,8 @@ static const uint16_t kEffPalSlots11To15[5] = {
 
 enum {
     EFF_G_UP = 0, EFF_G_DN, EFF_G_NO, EFF_G_X,
-    EFF_G_0, EFF_G_1, EFF_G_2, EFF_G_4, EFF_G_SLASH,
+    EFF_G_0, EFF_G_1, EFF_G_2, EFF_G_3, EFF_G_4, EFF_G_5, EFF_G_6, EFF_G_7, EFF_G_8, EFF_G_9,
+    EFF_G_SLASH, EFF_G_PCT, EFF_G_BALL,
     EFF_G_COUNT,
 };
 
@@ -562,52 +567,58 @@ static const uint8_t kEffGlyphRows[EFF_G_COUNT][5] = {
     { 0x06, 0x09, 0x09, 0x09, 0x06 }, // '0' (w=4)
     { 0x02, 0x06, 0x02, 0x02, 0x07 }, // '1' (w=3)
     { 0x0E, 0x01, 0x06, 0x08, 0x0F }, // '2' (w=4)
+    { 0x0E, 0x01, 0x06, 0x01, 0x0E }, // '3' (w=4)
     { 0x09, 0x09, 0x0F, 0x01, 0x01 }, // '4' (w=4)
+    { 0x0F, 0x08, 0x0E, 0x01, 0x0E }, // '5' (w=4)
+    { 0x06, 0x08, 0x0E, 0x09, 0x06 }, // '6' (w=4)
+    { 0x0F, 0x01, 0x02, 0x04, 0x04 }, // '7' (w=4)
+    { 0x06, 0x09, 0x06, 0x09, 0x06 }, // '8' (w=4)
+    { 0x06, 0x09, 0x07, 0x01, 0x06 }, // '9' (w=4)
     { 0x01, 0x01, 0x02, 0x04, 0x04 }, // '/' (w=3)
+    { 0x19, 0x1A, 0x04, 0x0B, 0x13 }, // '%' (w=5)
+    { 0x0E, 0x1F, 0x1B, 0x1F, 0x0E }, // Poke Ball emblem (w=5)
 };
-static const uint8_t kEffGlyphW[EFF_G_COUNT] = { 5, 5, 5, 3, 4, 3, 4, 4, 3 };
+static const uint8_t kEffGlyphW[EFF_G_COUNT] = {
+    5, 5, 5, 3,
+    4, 3, 4, 4, 4, 4, 4, 4, 4, 4,
+    3, 5, 5,
+};
 
+__attribute__((noinline))
+static void bi_fill_row(void* bmp, int x, int y, int w, uint8_t color) {
+    B2_GFL_BitmapFillArea(bmp, (uint32_t)x, (uint32_t)y, (uint32_t)w, 1u, color);
+}
+
+__attribute__((noinline))
 static void eff_draw_glyph(void* bmp, int x, int y, uint8_t g, uint8_t color) {
     uint8_t w = kEffGlyphW[g];
     for (int row = 0; row < 5; row++) {
         uint8_t bits = kEffGlyphRows[g][row];
         for (int col = 0; col < (int)w; col++) {
             if ((bits >> (w - 1u - (uint8_t)col)) & 1u) {
-                B2_GFL_BitmapFillArea(bmp, (uint32_t)(x + col), (uint32_t)(y + row), 1u, 1u, color);
+                bi_fill_row(bmp, x + col, y + row, 1, color);
             }
         }
     }
 }
 
-static void eff_draw_capsule(void* bmp, int x0, int y0, int w, int h,
-                             uint8_t fillCol, uint8_t hiCol, uint8_t shadeCol,
-                             const uint8_t* tokens, int tokenCount) {
-    const uint8_t borderCol = 11u;
+__attribute__((noinline))
+static void eff_draw_capsule_ex(void* bmp, int x0, int y0, int w, int h,
+                                uint8_t borderCol, uint8_t textCol,
+                                uint8_t fillCol, uint8_t hiCol, uint8_t shadeCol,
+                                const uint8_t* tokens, int tokenCount) {
     for (int y = 0; y < h; y++) {
         int dy = (y < h - 1 - y) ? y : (h - 1 - y);
-        int cut = (dy == 0) ? 2 : (dy == 1 ? 1 : 0);
-        if (h <= 8 && dy == 1) {
-            cut = 0;
-        }
-        int lx = x0 + cut;
-        int rx = x0 + w - 1 - cut;
-        if (lx > rx) {
-            continue;
-        }
-        if (y == 0 || y == h - 1) {
-            B2_GFL_BitmapFillArea(bmp, (uint32_t)lx, (uint32_t)(y0 + y), (uint32_t)(rx - lx + 1), 1u, borderCol);
-        } else {
-            uint8_t body = (y == 1) ? hiCol : ((y == h - 2) ? shadeCol : fillCol);
-            B2_GFL_BitmapFillArea(bmp, (uint32_t)lx, (uint32_t)(y0 + y), 1u, 1u, borderCol);
-            B2_GFL_BitmapFillArea(bmp, (uint32_t)rx, (uint32_t)(y0 + y), 1u, 1u, borderCol);
-            if (dy == 1 && cut == 1) {
-                B2_GFL_BitmapFillArea(bmp, (uint32_t)(lx + 1), (uint32_t)(y0 + y), 1u, 1u, borderCol);
-                B2_GFL_BitmapFillArea(bmp, (uint32_t)(rx - 1), (uint32_t)(y0 + y), 1u, 1u, borderCol);
-                if (rx - lx - 3 > 0) {
-                    B2_GFL_BitmapFillArea(bmp, (uint32_t)(lx + 2), (uint32_t)(y0 + y), (uint32_t)(rx - lx - 3), 1u, body);
-                }
-            } else if (rx - lx - 1 > 0) {
-                B2_GFL_BitmapFillArea(bmp, (uint32_t)(lx + 1), (uint32_t)(y0 + y), (uint32_t)(rx - lx - 1), 1u, body);
+        int cut = (dy == 0) ? 2 : ((dy == 1 && h > 8) ? 1 : 0);
+        int rowW = w - cut * 2;
+        if (rowW <= 0) continue;
+        bi_fill_row(bmp, x0 + cut, y0 + y, rowW, borderCol);
+        if (y > 0 && y < h - 1) {
+            int pad = (dy == 1 && cut == 1) ? 2 : 1;
+            int innerW = rowW - pad * 2;
+            if (innerW > 0) {
+                uint8_t body = (y == 1) ? hiCol : ((y == h - 2) ? shadeCol : fillCol);
+                bi_fill_row(bmp, x0 + cut + pad, y0 + y, innerW, body);
             }
         }
     }
@@ -615,23 +626,26 @@ static void eff_draw_capsule(void* bmp, int x0, int y0, int w, int h,
     int totalW = 0;
     for (int i = 0; i < tokenCount; i++) {
         totalW += kEffGlyphW[tokens[i]];
-        if (i + 1 < tokenCount) {
-            totalW += 1;
-        }
+        if (i + 1 < tokenCount) totalW += (tokens[i] == EFF_G_BALL) ? 2 : 1;
     }
     int curX = x0 + ((w - totalW) >> 1);
     int curY = y0 + ((h - 5) >> 1);
+    for (int pass = 0; pass < 2; pass++) {
+        int tx = curX;
+        uint8_t col = pass ? textCol : borderCol;
+        int ty = pass ? curY : (curY + 1);
+        for (int i = 0; i < tokenCount; i++) {
+            eff_draw_glyph(bmp, tx, ty, tokens[i], col);
+            tx += kEffGlyphW[tokens[i]] + ((tokens[i] == EFF_G_BALL) ? 2 : 1);
+        }
+    }
+}
 
-    int tx = curX;
-    for (int i = 0; i < tokenCount; i++) {
-        eff_draw_glyph(bmp, tx, curY + 1, tokens[i], borderCol);
-        tx += kEffGlyphW[tokens[i]] + 1;
-    }
-    tx = curX;
-    for (int i = 0; i < tokenCount; i++) {
-        eff_draw_glyph(bmp, tx, curY, tokens[i], 1u);
-        tx += kEffGlyphW[tokens[i]] + 1;
-    }
+__attribute__((noinline))
+static void eff_draw_capsule(void* bmp, int x0, int y0, int w, int h,
+                             uint8_t fillCol, uint8_t hiCol, uint8_t shadeCol,
+                             const uint8_t* tokens, int tokenCount) {
+    eff_draw_capsule_ex(bmp, x0, y0, w, h, 11u, 1u, fillCol, hiCol, shadeCol, tokens, tokenCount);
 }
 
 static void eff_load_palette(void) {
@@ -715,38 +729,21 @@ static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId,
     return eff;
 }
 
-static int eff_resolve_pill(uint32_t eff, const uint8_t** outToks, int* outTokCount,
-                            uint8_t* outFill, uint8_t* outHi, uint8_t* outShade, int* outW) {
-    static const uint8_t kTImmune[3]  = { EFF_G_NO, EFF_G_0, EFF_G_X };
-    static const uint8_t kTQuarter[4] = { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_4 };
-    static const uint8_t kTHalf[4]    = { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_2 };
-    static const uint8_t kTDouble[3]  = { EFF_G_UP, EFF_G_2, EFF_G_X };
-    static const uint8_t kTQuad[3]    = { EFF_G_UP, EFF_G_4, EFF_G_X };
+typedef struct {
+    uint8_t fill, hi, shade, w, count;
+    uint8_t toks[4];
+} EffPill;
 
-    switch (eff) {
-    case 0u:
-        *outFill = 14u; *outHi = 2u;  *outShade = 11u;
-        *outToks = kTImmune;  *outTokCount = 3; *outW = 22;
-        return 1;
-    case 1u:
-        *outFill = 8u;  *outHi = 13u; *outShade = 11u;
-        *outToks = kTQuarter; *outTokCount = 4; *outW = 25;
-        return 1;
-    case 2u:
-        *outFill = 13u; *outHi = 7u;  *outShade = 8u;
-        *outToks = kTHalf;    *outTokCount = 4; *outW = 25;
-        return 1;
-    case 4u:
-        *outFill = 12u; *outHi = 9u;  *outShade = 10u;
-        *outToks = kTDouble;  *outTokCount = 3; *outW = 22;
-        return 1;
-    case 5u:
-        *outFill = 15u; *outHi = 3u;  *outShade = 4u;
-        *outToks = kTQuad;    *outTokCount = 3; *outW = 22;
-        return 1;
-    default:
-        return 0;
-    }
+static const EffPill* eff_resolve_pill(uint32_t eff) {
+    static const EffPill kPills[6] = {
+        /* 0: 0x   */ { 14u,  2u, 11u, 22u, 3u, { EFF_G_NO, EFF_G_0, EFF_G_X, 0u } },
+        /* 1: 1/4  */ {  8u, 13u, 11u, 25u, 4u, { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_4 } },
+        /* 2: 1/2  */ { 13u,  7u,  8u, 25u, 4u, { EFF_G_DN, EFF_G_1, EFF_G_SLASH, EFF_G_2 } },
+        /* 3: 1x   */ {  0u,  0u,  0u,  0u, 0u, { 0u, 0u, 0u, 0u } },
+        /* 4: 2x   */ { 12u,  9u, 10u, 22u, 3u, { EFF_G_UP, EFF_G_2, EFF_G_X, 0u } },
+        /* 5: 4x   */ { 15u,  3u,  4u, 22u, 3u, { EFF_G_UP, EFF_G_4, EFF_G_X, 0u } },
+    };
+    return (eff <= 5u && kPills[eff].count != 0u) ? &kPills[eff] : (const EffPill*)0;
 }
 
 __attribute__((used))
@@ -804,15 +801,13 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
             }
             uint32_t eff = eff_apply_immunity(input, foe, move, moveType, B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(foe)));
 
-            const uint8_t* toks;
-            int tokCount, pillW;
-            uint8_t fillC, hiC, shC;
-            if (!eff_resolve_pill(eff, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
+            const EffPill* p = eff_resolve_pill(eff);
+            if (p == (const EffPill*)0) {
                 continue;
             }
 
-            eff_draw_capsule(bmp, xRight - pillW, yBase + yOff[t], pillW, pillH,
-                             fillC, hiC, shC, toks, tokCount);
+            eff_draw_capsule(bmp, xRight - (int)p->w, yBase + yOff[t], (int)p->w, pillH,
+                             p->fill, p->hi, p->shade, p->toks, (int)p->count);
         }
     }
 }
@@ -832,46 +827,41 @@ void c_hook_battle_info_start_target_select(void* lowerScreen, void* procMon, vo
     B2_OV167_StartTargetSelect(lowerScreen, procMon, actionParam);
 }
 
-static int target_slot_pill(void* work, const void* targetParam, int slot,
-                            const uint8_t** outToks, int* outTokCount,
-                            uint8_t* outFill, uint8_t* outHi, uint8_t* outShade, int* outW) {
+__attribute__((noinline))
+static const EffPill* target_slot_pill(void* work, const void* targetParam, int slot) {
     void* vc = *B2_COL_VIEW_CORE_PTR;
     uint16_t mv = S_OVERLAY->targetMove;
     if (work == (void*)0 || targetParam == (void*)0 || !battle_info_enabled() ||
         vc == (void*)0 || mv == 0u) {
-        return 0;
+        return (const EffPill*)0;
     }
     uint32_t battleRule = *(const uint32_t*)((const uint8_t*)work + 0x50u);
     int count = (battleRule == 2u /* TRIPLE */) ? 6 : 4;
     if (slot < 0 || slot >= count) {
-        return 0;
+        return (const EffPill*)0;
     }
     if (B2_PML_MoveGetParam(mv, 2u /* CATEGORY */) == 0u) {
-        return 0;
+        return (const EffPill*)0;
     }
     const uint8_t* slotPtr = (const uint8_t*)targetParam + (uint32_t)slot * 12u;
     int16_t hp = *(const int16_t*)(slotPtr + 4u);
     uint8_t selectable = (uint8_t)((slotPtr[0] >> 2) & 1u);
     if (hp == 0 || selectable == 0u) {
-        return 0;
+        return (const EffPill*)0;
     }
     void* targetMon = B2_OV167_ViewCore_GetMon(vc, (uint32_t)(slot + 2));
     if (targetMon == (void*)0 || B2_OV167_IsFainted(targetMon) != 0u) {
-        return 0;
+        return (const EffPill*)0;
     }
     uint32_t moveType = B2_AL4_GetMoveType(mv, work);
     uint32_t eff = eff_apply_immunity(work, targetMon, mv, moveType, B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(targetMon)));
-    return eff_resolve_pill(eff, outToks, outTokCount, outFill, outHi, outShade, outW);
+    return eff_resolve_pill(eff);
 }
 
 __attribute__((used))
 void c_hook_print_target_name(void* bmp, int32_t x, int32_t y, void* str, void* font,
                               void* work, int32_t slot, const void* param) {
-    const uint8_t* toks;
-    int tokCount, pillW;
-    uint8_t fillC, hiC, shC;
-    if ((slot & 1) == 0 &&
-        target_slot_pill(work, param, slot, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
+    if ((slot & 1) == 0 && target_slot_pill(work, param, slot) != (const EffPill*)0) {
         y -= 4;
     }
     B2_TextRendererDrawToBitmap(bmp, x, y, str, font);
@@ -907,16 +897,601 @@ void c_hook_battle_info_draw_target_panels(void* work, void* task, void* targetP
     int count  = triple ? 6 : 4;
 
     for (int i = 0; i < count; i++) {
-        const uint8_t* toks;
-        int tokCount, pillW;
-        uint8_t fillC, hiC, shC;
-        if (!target_slot_pill(work, targetParam, i, &toks, &tokCount, &fillC, &hiC, &shC, &pillW)) {
+        const EffPill* p = target_slot_pill(work, targetParam, i);
+        if (p == (const EffPill*)0) {
             continue;
         }
         int isFoe = (i & 1);
         int pillH = (triple || !isFoe) ? 9 : 10;
-        int x0    = (int)kTargetCenterX[triple][i] - (pillW >> 1);
+        int x0    = (int)kTargetCenterX[triple][i] - ((int)p->w >> 1);
         int y0    = isFoe ? 35 : 78;
-        eff_draw_capsule(bmp, x0, y0, pillW, pillH, fillC, hiC, shC, toks, tokCount);
+        eff_draw_capsule(bmp, x0, y0, (int)p->w, pillH, p->fill, p->hi, p->shade, p->toks, (int)p->count);
     }
+}
+
+// ============================================================================
+// Native Gen 5 Battle Bag Capture % Pills (OV 286 List Cards + Detail Screen)
+// Replaces Collection r27's crude 3x5 monochrome white text with color-coded
+// 3-tone Gen 5 rounded capsule pills using unused Sub BG Palette 12 slots 3..14:
+//   - 100%    : Cyan-Teal (Guaranteed)
+//   - 70..99% : Emerald Green (High)
+//   - 35..69% : Warm Amber-Gold (Medium)
+//   - 0..34%  : Crimson Red (Low)
+// ============================================================================
+
+typedef uint32_t (*fn_u32_3ptr_u32)(void*, void*, void*, uint32_t);
+typedef uint32_t (*fn_u32_ptr_u32_ptr)(void*, uint32_t, void*);
+typedef uint32_t (*fn_u32_3u32)(uint32_t, uint32_t, uint32_t);
+typedef void*    (*fn_ptr_ptr)(void*);
+typedef void     (*fn_ov286_draw_qty)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+
+#define B2_OV167_GetCompetitor        ((fn_u32_ptr)0x0219BED5u)
+#define B2_OV167_GetDexCaughtCount    ((fn_u32_ptr)0x0219BF89u)
+#define B2_OV167_EnumSideMons         ((fn_u32_ptr_u32_ptr)0x0219BFE5u)
+#define B2_OV167_GetMonById           ((fn_ptr_ptr_u32)0x0219D181u)
+#define B2_OV167_CheckMainFlag        ((fn_u32_ptr_u32)0x0219DAC5u)
+#define B2_OV167_GetDarkGrassRate     ((fn_u32_ptr)0x021AF871u)
+#define B2_OV167_CalcBallRate         ((fn_u32_3ptr_u32)0x021AF8C5u)
+#define B2_OV167_GetSpecies           ((fn_u32_ptr)0x021BAC45u)
+#define B2_OV167_GetStatus            ((fn_u32_ptr)0x021BBAA9u)
+#define B2_PML_PersonalGetParam       ((fn_u32_3u32)0x0201EF1Du)
+#define B2_PassPower_ApplyCapture     ((fn_u32_u32)0x02013839u)
+#define B2_FX_Div                     ((fn_u32_2u32)0x02073DF1u)
+#define B2_FX_Sqrt                    ((fn_u32_u32)0x02073E29u)
+#define B2_ARM_UDiv_BI                ((fn_u32_2u32)0x0208D868u)
+#define B2_BmpWindow_GetBitmap_BI     ((fn_ptr_ptr)0x020484F5u)
+#define B2_OV286_DrawItemQty_Orig     ((fn_ov286_draw_qty)0x021F470Du)
+
+typedef uint64_t (*fn_col_lmul)(uint64_t, uint64_t);
+#define B2_COL_LMUL                   ((fn_col_lmul)0x02234981u)
+
+// Exact ((uint64_t)a * b + roundAdd) >> shift reusing Collection r29.1's __aeabi_lmul (zero libgcc!)
+__attribute__((noinline))
+static uint32_t u32_mul_shr(uint32_t a, uint32_t b, uint32_t roundAdd, uint32_t shift) {
+    uint64_t p = B2_COL_LMUL((uint64_t)a, (uint64_t)b) + (uint64_t)roundAdd;
+    return ((uint32_t)(p >> 32) << (32u - shift)) | ((uint32_t)p >> shift);
+}
+
+__attribute__((noinline))
+static uint32_t u32_mul_q12(uint32_t a, uint32_t b) {
+    return u32_mul_shr(a, b, 0x800u, 12u);
+}
+
+// Exact Gen 5 capture + critical-capture probability (0..100), or -1 if unavailable.
+int32_t bb2_calc_catch_pct(uint16_t itemId) {
+    void* vc = *B2_COL_VIEW_CORE_PTR;
+    if (vc == (void*)0 || itemId == 0u) return -1;
+    void* mainMod = *(void**)vc;
+    if (mainMod == (void*)0) return -1;
+    if (B2_OV167_GetCompetitor(mainMod) != 0u) return -1;
+
+    void* f8 = *(void**)((uint8_t*)mainMod + 8u);
+    if (f8 == (void*)0) return -1;
+    void* srvFlow = *(void**)((uint8_t*)f8 + 0x44u);
+    if (srvFlow == (void*)0) return -1;
+
+    uint8_t ids[6];
+    uint32_t cnt = B2_OV167_EnumSideMons(mainMod, 0x600u, ids);
+    if (cnt == 0u || cnt > 6u) return -1;
+
+    void* mon = (void*)0;
+    uint32_t alive = 0u;
+    void* monTbl = *(void**)((uint8_t*)srvFlow + 8u);
+    for (uint32_t i = 0u; i < cnt; ++i) {
+        void* m = B2_OV167_GetMonById(monTbl, ids[i]);
+        if (m != (void*)0 && B2_OV167_IsFainted(m) == 0u) {
+            mon = m;
+            alive++;
+        }
+    }
+    if (alive != 1u || mon == (void*)0) return -1;
+    if (itemId == 1u /* Master Ball */) return 100;
+
+    uint32_t maxHp = B2_OV167_GetBattleMonStat(mon, 0xEu);
+    uint32_t curHp = B2_OV167_GetBattleMonStat(mon, 0xDu);
+    if (maxHp == 0u) return -1;
+    uint32_t hpTerm = 3u * maxHp;
+    if (2u * curHp >= hpTerm) return 0;
+
+    uint32_t a = (hpTerm - 2u * curHp) << 12;
+    if (B2_OV167_CheckMainFlag(mainMod, 0x20u)) {
+        a = u32_mul_q12(a, B2_OV167_GetDarkGrassRate(srvFlow));
+    }
+    uint32_t species = B2_OV167_GetSpecies(mon);
+    uint32_t form    = B2_OV167_GetBattleMonStat(mon, 0x13u);
+    uint32_t cRate   = B2_PML_PersonalGetParam(species, form, 8u) & 0xFFFFu;
+    a *= cRate;
+
+    uint32_t ballRate = B2_OV167_CalcBallRate(srvFlow, mon, mon, itemId);
+    a = u32_mul_q12(a, ballRate);
+    a = B2_ARM_UDiv_BI(a, hpTerm);
+
+    uint32_t st = B2_OV167_GetStatus(mon);
+    if (st == 2u || st == 3u) {
+        a = u32_mul_q12(a, 0x2800u); // 2.5x Sleep / Freeze
+    } else if (st == 1u || st == 4u || st == 5u) {
+        a = u32_mul_q12(a, 0x1800u); // 1.5x Paralyze / Poison / Burn
+    }
+
+    int32_t aSigned = (int32_t)B2_PassPower_ApplyCapture(a);
+    if (aSigned >= 0x000FF000) return 100;
+    if (aSigned <= 0) return 0;
+    uint32_t au = (uint32_t)aSigned;
+
+    // Exact Gen 5 3-shake probability b (0..65536)
+    uint32_t b = B2_FX_Div(0x000FF000u, au);
+    b = B2_FX_Sqrt(b);
+    b = B2_FX_Sqrt(b);
+    b = B2_FX_Div(0x10000000u, b);
+    uint32_t shake = b >> 12;
+    if (shake > 0x10000u) shake = 0x10000u;
+
+    // Exact Gen 5 Critical Capture probability (0..255 out of 256)
+    static const uint16_t kCritTh[5] = { 30u, 150u, 300u, 450u, 600u };
+    uint32_t caught = B2_OV167_GetDexCaughtCount(mainMod);
+    uint32_t cmult = 0u;
+    for (uint32_t i = 0u; i < 5u; ++i) {
+        if (caught > kCritTh[i]) cmult += 0x0800u;
+    }
+
+    uint32_t crit = 0u;
+    if (cmult != 0u) {
+        uint32_t cScaled = u32_mul_q12(au, cmult);
+        crit = B2_ARM_UDiv_BI(cScaled, 6u) >> 12;
+        if (crit > 256u) crit = 256u;
+    }
+
+    uint32_t p2 = u32_mul_shr(shake, shake, 0u, 16u);
+    uint32_t p3 = u32_mul_shr(p2, shake, 0u, 16u);
+    uint32_t pTotal = ((256u - crit) * p3 + crit * shake) >> 8;
+    uint32_t pct = (pTotal * 100u + 0x8000u) >> 16;
+    if (pct > 100u) pct = 100u;
+    return (int32_t)pct;
+}
+
+// 4 Gen 5 color-coded tiers packed into unused Sub BG Palette 12 slots 3..14
+static const uint16_t kCatchPalSlots3To14[12] = {
+    // 3..5: 100% Guaranteed — Gen 5 Cyan-Teal
+    BB2_RGB555(118, 240, 232), BB2_RGB555( 26, 178, 176), BB2_RGB555( 14, 114, 118),
+    // 6..8: 70..99% High — Gen 5 Emerald Green
+    BB2_RGB555(132, 232, 116), BB2_RGB555( 54, 178,  62), BB2_RGB555( 28, 116,  38),
+    // 9..11: 35..69% Medium — Gen 5 Warm Amber-Gold
+    BB2_RGB555(248, 212,  92), BB2_RGB555(216, 148,  24), BB2_RGB555(148,  92,  12),
+    // 12..14: 0..34% Low — Gen 5 Crimson Red
+    BB2_RGB555(248, 128, 120), BB2_RGB555(212,  56,  56), BB2_RGB555(136,  28,  32),
+};
+
+__attribute__((noinline))
+static int catch_build_tokens(int32_t pct, int withBallIcon, uint8_t outToks[5], int padX, int* outW) {
+    int n = 0;
+    if (withBallIcon) {
+        outToks[n++] = EFF_G_BALL;
+    }
+    if (pct >= 100) {
+        outToks[n++] = EFF_G_1;
+        outToks[n++] = EFF_G_0;
+        outToks[n++] = EFF_G_0;
+    } else if (pct >= 10) {
+        uint32_t tens = ((uint32_t)pct * 205u) >> 11; // exact floor(pct/10) for 0..99
+        uint32_t ones = (uint32_t)pct - tens * 10u;
+        outToks[n++] = (uint8_t)(EFF_G_0 + tens);
+        outToks[n++] = (uint8_t)(EFF_G_0 + ones);
+    } else {
+        outToks[n++] = (uint8_t)(EFF_G_0 + (uint32_t)pct);
+    }
+    outToks[n++] = EFF_G_PCT;
+    int w = 0;
+    for (int i = 0; i < n; ++i) {
+        w += kEffGlyphW[outToks[i]];
+        if (i + 1 < n) w += (outToks[i] == EFF_G_BALL) ? 2 : 1;
+    }
+    *outW = w + padX * 2;
+    return n;
+}
+
+__attribute__((used))
+void c_hook_battle_bag_draw_qty(void* work, uint32_t itemIdx, uint32_t slot, uint32_t winIdx,
+                                uint32_t arg4, uint32_t yOff, uint32_t arg6) {
+    B2_OV286_DrawItemQty_Orig(work, itemIdx, slot, winIdx, arg4, yOff, arg6);
+
+    if (!battle_info_enabled() || work == (void*)0) return;
+    if (*(const uint8_t*)((const uint8_t*)work + 0x533u) != 2u /* POKE BALLS pocket */) return;
+
+    const uint8_t* param = *(const uint8_t* const*)work;
+    if (param == (void*)0) return;
+    if (*(const uint32_t*)(param + 8u) != 0u) return;   // non-standard bag mode
+    if (param[0x29u] == 0u || param[0x28u] != 0u) return; // not wild or catching blocked
+    if (itemIdx >= 36u) return;
+
+    uint16_t itemId = *(const uint16_t*)((const uint8_t*)work + 0x270u + itemIdx * 4u);
+    if (itemId == 0u) return;
+
+    int32_t pct = bb2_calc_catch_pct(itemId);
+    if (pct < 0) return;
+
+    void* pf = *(void* const*)((const uint8_t*)work + 8u);
+    if (pf != (void*)0) {
+        B2_PaletteFade_WriteData(pf, kCatchPalSlots3To14, 1u /* SUB_BG */,
+                                 0xC0u + 3u, sizeof(kCatchPalSlots3To14));
+    }
+
+    void* win = *(void* const*)((const uint8_t*)work + 0x28u + winIdx * 8u);
+    if (win == (void*)0) return;
+    void* bmp = B2_BmpWindow_GetBitmap_BI(win);
+    if (bmp == (void*)0) return;
+
+    // 4 Gen 5 tiers: hiC = 3 + tier*3, fillC = hiC + 1, shC = hiC + 2
+    uint32_t tier = (pct >= 100) ? 0u : ((pct >= 70) ? 1u : ((pct >= 35) ? 2u : 3u));
+    uint8_t hiC   = (uint8_t)(3u + tier * 3u);
+    uint8_t fillC = (uint8_t)(hiC + 1u);
+    uint8_t shC   = (uint8_t)(hiC + 2u);
+
+    int isDetail = (winIdx == 32u);
+    uint8_t toks[5];
+    int pillW;
+    int n = catch_build_tokens(pct, isDetail, toks, isDetail ? 4 : 3, &pillW);
+    int pillH = 11;
+    int xRight = isDetail ? 78 : 47;
+    int y0     = isDetail ? 2  : 6;
+
+    eff_draw_capsule_ex(bmp, xRight - pillW, y0, pillW, pillH,
+                        1u /* native shadow border */, 15u /* native white text */,
+                        fillC, hiC, shC, toks, n);
+}
+
+// ============================================================================
+// Quick Throw Last Used Poké Ball (OV 167 + OV 168 + ARM9 Infowin)
+// - Persists last-thrown Poké Ball itemId in EventWork 0x5016 across turns/saves.
+// - Falls back to first owned Poké Ball in Bag pocket 0 if unset or out of stock.
+// - Enforces all vanilla wild-capture checks + Collection r27 Nuzlocke catch lock.
+// - Natively replaces unused IR/ONLINE/WIRELESS tiles inside ARM9 Infowin
+//   (a/0/4/9 unused tiles 0x60..0x7F, native palette & exact 0x1F metallic border,
+//   zero BMPWINs or overlays!) with "[X] <BALL> xNN XX%" centered between the
+//   clock and battery, and restores Infowin natively when leaving the Root Menu.
+// ============================================================================
+
+typedef struct {
+    uint16_t item;
+    uint16_t count;
+} QtBagSlot;
+
+typedef uint32_t  (*fn_qt_bag_pocket)(void*, uint32_t, QtBagSlot**, uint32_t*);
+typedef uint16_t* (*fn_qt_ev_work)(void*, uint32_t);
+typedef uint32_t  (*fn_qt_tp_trg)(uint32_t*, uint32_t*);
+typedef void      (*fn_qt_set_item)(void*, uint32_t, uint32_t, uint32_t);
+typedef void      (*fn_qt_start_root)(void*, void*, uint32_t, void*);
+typedef void*     (*fn_qt_msg_create)(uint32_t, uint32_t, uint32_t, uint32_t);
+typedef void*     (*fn_qt_msg_load)(void*, uint32_t);
+typedef const uint16_t* (*fn_qt_strbuf_ptr)(void*);
+
+#define QT_INFOWIN_GLOBAL_PTR         (*(uint8_t**)0x021417FCu)
+#define QT_BGSYS_GLOBAL_PTR           (*(uint8_t**)0x0214190Cu)
+#define QT_BagSave_GetPocketPtr       ((fn_qt_bag_pocket)0x020080FDu)
+#define QT_HID_GetPressedKeys         ((fn_u32_void)0x0203DEFDu)
+#define QT_TP_GetPointTrg             ((fn_qt_tp_trg)0x0203DAC9u)
+#define QT_Snd_PlaySE                 ((fn_void_u32)0x02006255u)
+#define QT_BG_LoadScreenReq           ((fn_void_u32)0x02044F91u)
+#define QT_BmpWindow_MakeTrans        ((fn_void_ptr)0x02048245u)
+#define QT_GFL_StrBufFree             ((fn_void_ptr)0x02048565u)
+#define QT_GFL_StrBufGetPtr           ((fn_qt_strbuf_ptr)0x020486F1u)
+#define QT_GFL_MsgDataCreate          ((fn_qt_msg_create)0x0204875Du)
+#define QT_GFL_MsgDataDelete          ((fn_void_ptr)0x020487D5u)
+#define QT_GFL_MsgDataLoadStrBuf      ((fn_qt_msg_load)0x0204898Du)
+
+#define QT_OV167_GetBag               ((fn_ptr_ptr_u32)0x0219C955u)
+#define QT_OV167_GetFoeAliveCount     ((fn_u32_ptr_u32)0x0219D3F9u)
+#define QT_OV167_ItemGetParam         ((fn_u32_2u32)0x021BD885u)
+#define QT_OV167_ActionParam_SetItem  ((fn_qt_set_item)0x021BDB81u)
+#define QT_OV167_CanThrowBallBlocked  ((fn_u32_ptr)0x021B4205u)
+#define QT_OV167_ReserveItem          ((fn_void_ptr_2u32)0x021B4585u)
+#define QT_OV167_ClearReservedItem    ((fn_void_ptr_2u32)0x021B4639u)
+#define QT_OV167_ClientChangeState    ((fn_void_ptr_u32)0x021B2169u)
+#define QT_OV167_CloseRootMenu        ((fn_void_ptr)0x021CF029u)
+#define QT_OV167_CheckRootMenuResult  ((fn_u32_ptr)0x021CF031u)
+#define QT_OV167_CommitBagItem        ((fn_void_ptr)0x021CF915u)
+#define QT_Col_StartRootMenu          ((fn_qt_start_root)0x0223374Du)
+#define QT_Col_Nuzlocke_CatchBlocked  ((fn_u32_ptr_u32)0x022344BDu)
+
+// BB2_WORK_LAST_POKEBALL (0x5016u) defined in bw2_addrs.h
+#define QT_STRIP_X0                   9u   /* px 72..199 (16 tiles = 128px centered between clock & battery) */
+#define QT_STRIP_W                    16u
+#define QT_STRIP_W_PX                 128
+
+typedef struct {
+    void*    client;
+    uint16_t ballId;
+    uint8_t  visible;
+} QtState;
+
+static QtState s_qt;
+__attribute__((used)) uint8_t g_qt_hide_comm;
+
+__attribute__((noinline))
+static uint16_t* qt_infowin_fill_blank(uint8_t* iw) {
+    uint8_t* sys = QT_BGSYS_GLOBAL_PTR;
+    if (iw == (uint8_t*)0 || sys == (uint8_t*)0) return (uint16_t*)0;
+    uint16_t* scr = *(uint16_t**)(sys + (uint32_t)iw[6] * 0x2Cu + 8u);
+    if (scr == (uint16_t*)0) return (uint16_t*)0;
+    uint16_t base = (uint16_t)((*(const uint32_t*)iw) | ((uint32_t)iw[7] << 12));
+    for (uint32_t x = 6u; x < 28u; ++x) {
+        scr[x]       = (uint16_t)(base + 0x0Fu);
+        scr[32u + x] = (uint16_t)(base + 0x1Fu);
+    }
+    return scr;
+}
+
+__attribute__((noinline))
+static void qt_clear_hud(void) {
+    int wasVis = (s_qt.visible != 0u || g_qt_hide_comm != 0u);
+    s_qt.visible = 0u;
+    g_qt_hide_comm = 0u;
+    if (wasVis) {
+        uint8_t* iw = QT_INFOWIN_GLOBAL_PTR;
+        if (iw != (uint8_t*)0) {
+            qt_infowin_fill_blank(iw);
+            QT_BG_LoadScreenReq(iw[6]);
+            *(uint16_t*)(iw + 4u) |= 0x1Cu; // natively redraw IR / ONLINE / WIRELESS on next VBlank
+        }
+    }
+}
+
+static uint16_t* qt_last_ball_ptr(void) {
+    return B2_EventWork_GetWorkPtr((void*)0, BB2_WORK_LAST_POKEBALL);
+}
+
+static void qt_set_last_ball(uint16_t itemId) {
+    if (itemId == 0u || QT_OV167_ItemGetParam(itemId, 0xFu) != 4u) return;
+    uint16_t* p = qt_last_ball_ptr();
+    if (p != (uint16_t*)0) {
+        *p = itemId;
+    }
+}
+
+static int qt_resolve_ball(void* client, uint16_t* outBallId, uint16_t* outQty) {
+    if (client == (void*)0) return 0;
+    void* mainMod = *(void**)client;
+    void* viewCore = *(void**)((uint8_t*)client + 0x54u);
+    if (mainMod == (void*)0 || viewCore == (void*)0) return 0;
+
+    // Wild battle only, items enabled, first selecting mon, catchable, 1 live foe, not semi-invuln, not Nuzlocke-locked
+    if (B2_OV167_GetCompetitor(mainMod) != 0u) return 0;
+    if (*((const uint8_t*)client + 0x1B2u) != 0u) return 0;
+    if (*((const uint8_t*)client + 0x125u) != *((const uint8_t*)client + 0x127u)) return 0;
+    if (B2_OV167_CheckMainFlag(mainMod, 0x40u) != 0u) return 0;
+    void* vcF8 = *(void**)((uint8_t*)viewCore + 8u);
+    if (vcF8 == (void*)0 || QT_OV167_GetFoeAliveCount(vcF8, 1u) != 1u) return 0;
+    if (QT_OV167_CanThrowBallBlocked(client) != 0u) return 0;
+    if (QT_Col_Nuzlocke_CatchBlocked(mainMod, 0x10000u) != 0u) return 0;
+
+    void* bag = ((fn_ptr_ptr_u32)0x0219C955u)(mainMod, 0u);
+    if (bag == (void*)0) return 0;
+
+    QtBagSlot* slots = (QtBagSlot*)0;
+    uint32_t cap = 0u;
+    QT_BagSave_GetPocketPtr(bag, 0u /* ITEMS pocket contains Poke Balls */, &slots, &cap);
+    if (slots == (QtBagSlot*)0 || cap == 0u) return 0;
+
+    uint16_t* lp = qt_last_ball_ptr();
+    uint16_t want = (lp != (uint16_t*)0) ? *lp : 0u;
+    uint16_t firstBall = 0u;
+    uint16_t firstQty = 0u;
+
+    for (uint32_t i = 0u; i < cap; ++i) {
+        uint16_t id  = slots[i].item;
+        uint16_t qty = slots[i].count;
+        if (id == 0u || qty == 0u) continue;
+        if (QT_OV167_ItemGetParam(id, 0xFu) != 4u) continue;
+        if (id == want) {
+            *outBallId = id;
+            *outQty = qty;
+            return 1;
+        }
+        if (firstBall == 0u) {
+            firstBall = id;
+            firstQty = qty;
+        }
+    }
+    if (firstBall != 0u) {
+        *outBallId = firstBall;
+        *outQty = firstQty;
+        return 1;
+    }
+    return 0;
+}
+
+__attribute__((used))
+void c_hook_quick_throw_on_commit_bag_item(void* viewCore, uint32_t itemId) {
+    QT_OV167_CommitBagItem(viewCore);
+    if (itemId != 0u && itemId < 0xFFFFu) {
+        qt_set_last_ball((uint16_t)itemId);
+    }
+}
+
+__attribute__((used))
+void c_hook_quick_throw_start_root_menu(void* viewCore, void* mon, uint32_t canReturn, void* actionParam, void* client) {
+    s_qt.client = client;
+    s_qt.visible = 0u;
+    QT_Col_StartRootMenu(viewCore, mon, canReturn, actionParam);
+}
+
+// Packed 3x5 bitmaps: 0..9 (10), A..Z (26), 'x' (36), '%' (37) -> 38 * 2 = 76 B total
+#define M35(r0,r1,r2,r3,r4) ((uint16_t)(((r0)<<12)|((r1)<<9)|((r2)<<6)|((r3)<<3)|(r4)))
+static const uint16_t kMiniFont[38] = {
+    M35(7,5,5,5,7), M35(2,6,2,2,7), M35(7,1,7,4,7), M35(7,1,7,1,7), M35(5,5,7,1,1), // 0..4
+    M35(7,4,7,1,7), M35(7,4,7,5,7), M35(7,1,2,2,2), M35(7,5,7,5,7), M35(7,5,7,1,7), // 5..9
+    M35(2,5,7,5,5), M35(6,5,6,5,6), M35(3,4,4,4,3), M35(6,5,5,5,6), M35(7,4,6,4,7), // A..E
+    M35(7,4,6,4,4), M35(3,4,5,5,3), M35(5,5,7,5,5), M35(7,2,2,2,7), M35(1,1,1,5,2), // F..J
+    M35(5,5,6,5,5), M35(4,4,4,4,7), M35(5,7,7,5,5), M35(6,5,5,5,5), M35(2,5,5,5,2), // K..O
+    M35(6,5,6,4,4), M35(2,5,5,7,3), M35(6,5,6,5,5), M35(3,4,2,1,6), M35(7,2,2,2,2), // P..T
+    M35(5,5,5,5,2), M35(5,5,5,5,2), M35(5,5,7,7,5), M35(5,5,2,5,5), M35(5,5,2,2,2), // U..Y
+    M35(7,1,2,4,7), M35(0,5,2,5,0), M35(5,1,2,4,5),                                 // Z, x, %
+};
+
+__attribute__((noinline))
+static void qt_tile_px(uint8_t* tiles, int x, int y, uint8_t col) {
+    if ((uint32_t)x >= (uint32_t)QT_STRIP_W_PX) return;
+    uint32_t ti = ((uint32_t)y >> 3) * QT_STRIP_W + ((uint32_t)x >> 3);
+    uint8_t* dst = &tiles[ti * 32u + ((uint32_t)y & 7u) * 4u + (((uint32_t)x & 7u) >> 1)];
+    if (x & 1) *dst = (uint8_t)((*dst & 0x0Fu) | (col << 4));
+    else       *dst = (uint8_t)((*dst & 0xF0u) | (col & 0x0Fu));
+}
+
+__attribute__((noinline))
+static void qt_tile_glyph35(uint8_t* tiles, int x, uint8_t gi, uint8_t col) {
+    uint16_t bits = kMiniFont[gi];
+    for (int r = 0; r < 5; ++r) {
+        uint32_t row = (bits >> (12 - r * 3)) & 7u;
+        for (int c = 0; c < 3; ++c) {
+            if ((row >> (2 - c)) & 1u) qt_tile_px(tiles, x + c, 4 + r, col);
+        }
+    }
+}
+
+__attribute__((noinline))
+static int qt_append_dec(uint8_t* dst, int n, uint32_t v) {
+    if (v >= 100u) {
+        dst[n++] = 1u;
+        dst[n++] = 0u;
+        dst[n++] = 0u;
+    } else if (v >= 10u) {
+        uint32_t t = (v * 205u) >> 11;
+        dst[n++] = (uint8_t)t;
+        dst[n++] = (uint8_t)(v - t * 10u);
+    } else {
+        dst[n++] = (uint8_t)v;
+    }
+    return n;
+}
+
+__attribute__((used))
+void c_hook_quick_throw_draw_root_hud(void* cancelWin, void* work) {
+    QT_BmpWindow_MakeTrans(cancelWin);
+    qt_clear_hud();
+    if (work == (void*)0) return;
+
+    uint16_t ballId = 0u, qty = 0u;
+    if (!qt_resolve_ball(s_qt.client, &ballId, &qty)) return;
+
+    uint8_t* iw = QT_INFOWIN_GLOBAL_PTR;
+    uint16_t* scr = qt_infowin_fill_blank(iw);
+    if (scr == (uint16_t*)0) return;
+
+    // 16x2 native 4bpp tiles matching Infowin 0x0F (top) & 0x1F (bottom + exact metallic bevel!)
+    uint32_t tiles32[QT_STRIP_W * 16u];
+    uint8_t* tiles = (uint8_t*)tiles32;
+    for (uint32_t i = 0u; i < QT_STRIP_W * 16u; ++i) tiles32[i] = 0x11111111u;
+    for (uint32_t t = 0u; t < QT_STRIP_W; ++t) {
+        uint32_t* bot = &tiles32[(QT_STRIP_W + t) * 8u];
+        bot[4] = 0xFFFFFFFFu; // y=12 exact native 0x1F
+        bot[5] = 0xEEEEEEEEu; // y=13 exact native 0x1F
+        bot[6] = 0x22222222u; // y=14 exact native 0x1F
+    }
+
+    // Build single glyph sequence: "<BALL NAME> xNN  XX%" (0xFF = space)
+    uint8_t seq[28];
+    int n = 0, sp = 1;
+    uint32_t heapId = *(const uint16_t*)((const uint8_t*)work + 0x2C4u);
+    void* msg = QT_GFL_MsgDataCreate(1u, 2u, 64u, heapId);
+    void* nameBuf = (msg != (void*)0) ? QT_GFL_MsgDataLoadStrBuf(msg, ballId) : (void*)0;
+    if (nameBuf != (void*)0) {
+        const uint16_t* src = QT_GFL_StrBufGetPtr(nameBuf);
+        for (int i = 0; src[i] != 0xFFFFu && n < 14; ++i) {
+            uint16_t ch = src[i];
+            if (ch == (uint16_t)' ') {
+                seq[n++] = 0xFFu;
+                sp++;
+            } else {
+                if (ch == 0x00E9u || ch == 0x00C9u) ch = (uint16_t)'E';
+                else if (ch >= (uint16_t)'a' && ch <= (uint16_t)'z') ch = (uint16_t)(ch - 32u);
+                if (ch >= (uint16_t)'A' && ch <= (uint16_t)'Z') seq[n++] = (uint8_t)(10u + ch - (uint16_t)'A');
+            }
+        }
+        QT_GFL_StrBufFree(nameBuf);
+    }
+    if (msg != (void*)0) QT_GFL_MsgDataDelete(msg);
+
+    seq[n++] = 0xFFu;
+    seq[n++] = 36u; // 'x'
+    n = qt_append_dec(seq, n, (qty > 99u) ? 99u : (uint32_t)qty);
+
+    int32_t pct = battle_info_enabled() ? bb2_calc_catch_pct(ballId) : -1;
+    int pctStart = n;
+    if (pct >= 0) {
+        seq[n++] = 0xFFu;
+        sp--; // 3px + 2px = 5px (6px visual gap before XX%)
+        n = qt_append_dec(seq, n, (uint32_t)pct);
+        seq[n++] = 37u; // '%'
+    }
+
+    int totalW = 14 + n * 4 - sp; // 9px (X) + 6px gap - 1px trailing + glyphs (spaces=3px, pct gap=5px)
+    int curX = (QT_STRIP_W_PX - totalW) >> 1;
+
+    // Native 9x9 round Nintendo DS (X) button (y=2..10, mirrored rows 0..4, crisp 5x5 diagonal dark X)
+    static const uint16_t kBtnX[5] = { 0x07Cu, 0x0FEu, 0x1BBu, 0x1D7u, 0x1EFu };
+    for (int r = 0; r < 9; ++r) {
+        uint16_t fill = kBtnX[(r < 5) ? r : (8 - r)];
+        for (int c = 0; c < 9; ++c) {
+            if ((fill >> (8 - c)) & 1u) qt_tile_px(tiles, curX + c, 2 + r, 3u);
+        }
+    }
+    curX += 15; // 9px button + 6px breathing room
+
+    // Render entire strip at y=4..8 (4px word spaces, 6px symmetric section gaps)
+    for (int i = 0; i < n; ++i) {
+        if (i == pctStart) curX += 2;
+        if (seq[i] == 0xFFu) curX--;
+        else qt_tile_glyph35(tiles, curX, seq[i], (i >= pctStart) ? 4u : 3u);
+        curX += 4;
+    }
+
+    // Copy 32-bit words directly into Sub BG6 (Infowin) char VRAM at charBase + 0x60 (CPU copy avoids DTCM->DMA!)
+    uint32_t charBase = *(const uint32_t*)iw;
+    uint32_t charBlk = (*(volatile uint16_t*)0x0400100Cu >> 2) & 0xFu;
+    volatile uint32_t* vram = (volatile uint32_t*)(0x06200000u + (charBlk << 14) + ((charBase + 0x60u) << 5));
+    for (uint32_t i = 0u; i < QT_STRIP_W * 16u; ++i) vram[i] = tiles32[i];
+    uint16_t base = (uint16_t)(charBase | ((uint32_t)iw[7] << 12));
+    for (uint32_t i = 0u; i < QT_STRIP_W; ++i) {
+        scr[QT_STRIP_X0 + i]       = (uint16_t)(base + 0x60u + i);
+        scr[32u + QT_STRIP_X0 + i] = (uint16_t)(base + 0x70u + i);
+    }
+    *(uint16_t*)(iw + 4u) &= (uint16_t)~0x1Cu;
+    QT_BG_LoadScreenReq(iw[6]);
+
+    s_qt.ballId    = ballId;
+    s_qt.visible   = 1u;
+    g_qt_hide_comm = 1u;
+}
+
+__attribute__((used))
+uint32_t c_hook_quick_throw_check_root_menu(void* viewCore, void* client) {
+    uint32_t res = QT_OV167_CheckRootMenuResult(viewCore);
+    if (res != 0u) {
+        qt_clear_hud();
+        return res;
+    }
+    if (!s_qt.visible || s_qt.ballId == 0u) return 0u;
+
+    int triggered = ((QT_HID_GetPressedKeys() & 0x0400u /* KEY_X */) != 0u);
+    if (!triggered) {
+        uint32_t tx = 0u, ty = 0u;
+        if (QT_TP_GetPointTrg(&tx, &ty) && tx >= 64u && tx <= 215u && ty <= 14u) {
+            triggered = 1;
+        }
+    }
+    if (!triggered) return 0u;
+
+    uint16_t ballId = s_qt.ballId;
+    QT_Snd_PlaySE(0x558u);
+    qt_clear_hud();
+    QT_OV167_CloseRootMenu(viewCore);
+
+    uint8_t monIdx = *((const uint8_t*)client + 0x125u);
+    QT_OV167_ClearReservedItem(client, monIdx, 0u);
+    void* actionParam = *(void**)((uint8_t*)client + 0x0Cu);
+    QT_OV167_ActionParam_SetItem(actionParam, ballId, 0u, 0u);
+    qt_set_last_ball(ballId);
+    *((uint8_t*)client + 0x1BAu) |= 4u; // Poké Ball used flag (0x125 + 0x95)
+    QT_OV167_ReserveItem(client, monIdx, ballId);
+    QT_OV167_ClientChangeState(client, 0x021B4429u); // Done state -> closes lower screen & executes turn
+    return 5u; // > 4 skips Root Menu switch table cleanly
 }

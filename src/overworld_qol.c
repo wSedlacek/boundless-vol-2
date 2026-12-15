@@ -4,8 +4,9 @@
 // Feature: Overworld QoL & Overworld Encounters Integration
 //   1. Overworld Encounters Runtime Toggle Gates (OV 36)
 //   2. Overworld Transient Actor (0xE000..0xEFFF) Save/Load Exclusion (ARM9)
-//   3. SELECT Quick Menu (Portable PC, Change Season, Auto Run) (OV 36)
+//   3. SELECT Quick Menu (Portable PC, Change Season, Day Cycle, Auto Run, Wii Infinite Repel) (OV 36)
 //   4. Persistent Season Override (ARM9 RTC_GetCurrentSeason, EventWork 0x5014)
+//   5. Fake RTC 1h Full Day Cycle (ARM9 GFL_RTCGetTime/Seconds, EventWork 0x5015)
 // ============================================================================
 
 typedef void* (*fn_ptr_evscript)(void*, uint32_t, void*, uint32_t);
@@ -103,33 +104,20 @@ void c_hook_actor_save_load(void* system, void* save) {
 
 __attribute__((used))
 void* c_hook_portable_pc_check_select(void* field, void* gameSys, void* arg2, uint32_t moveState) {
-    void* ev = B2_OV33_FieldEventCheckArea(field, gameSys, arg2);
-    if (ev != (void*)0) {
-        return ev;
+    if ((B2_GCTX_HIDGetPressedKeys() & 0x0004u) != 0u &&
+        (moveState == 0u || moveState == 3u) &&
+        B2_Field_CanOpenMenu() != 0u) {
+        uint32_t* subscreen = *(uint32_t**)((uint8_t*)field + 0x24u);
+        if (subscreen == (void*)0 || *subscreen != 6u) {
+            void* gd = B2_GameSys_GetGameData(gameSys);
+            void* party = gd ? B2_GameData_GetParty(gd) : (void*)0;
+            if (party && B2_PokeParty_GetPkmCount(party) != 0u) {
+                uint32_t heapID = *(uint16_t*)field;
+                return B2_OV12_EventScriptCall_Create(gameSys, 10091u, (void*)0, heapID);
+            }
+        }
     }
-    if ((B2_GCTX_HIDGetPressedKeys() & 0x0004u) == 0u) { // SELECT button
-        return (void*)0;
-    }
-    if (moveState != 0u && moveState != 3u) {
-        return (void*)0;
-    }
-    if (B2_Field_CanOpenMenu() == 0u) {
-        return (void*)0;
-    }
-    uint32_t* subscreen = *(uint32_t**)((uint8_t*)field + 0x24u);
-    if (subscreen != (void*)0 && *subscreen == 6u) {
-        return (void*)0;
-    }
-    void* gd = B2_GameSys_GetGameData(gameSys);
-    if (!gd) {
-        return (void*)0;
-    }
-    void* party = B2_GameData_GetParty(gd);
-    if (!party || B2_PokeParty_GetPkmCount(party) == 0u) {
-        return (void*)0;
-    }
-    uint32_t heapID = *(uint16_t*)field;
-    return B2_OV12_EventScriptCall_Create(gameSys, 10091u, (void*)0, heapID);
+    return B2_OV33_FieldEventCheckArea(field, gameSys, arg2);
 }
 
 // --- 4. Persistent Season Override (ARM9 @ 0x02034F6C, RTC_GetCurrentSeason) ---
@@ -146,4 +134,52 @@ uint32_t c_hook_rtc_get_season(void) {
     uint32_t date[4];
     B2_RTC_GetDate(date);
     return (date[1] - 1u) & 3u;
+}
+
+// --- 5. Fake RTC (1 real hour = full 24h in-game day cycle, EventWork 0x5015) ---
+
+static void bb2_get_effective_time(uint32_t* outH, uint32_t* outM, uint32_t* outS) {
+    const volatile uint32_t* hw = (const volatile uint32_t*)0x021418E4u;
+    uint32_t h = hw[0];
+    uint32_t m = hw[1];
+    uint32_t s = hw[2];
+    if (h >= 24u) h = 0u;
+    if (m >= 60u) m = 0u;
+    if (s >= 60u) s = 0u;
+
+    uint16_t* mode = B2_EventWork_GetWorkPtr((void*)0, BB2_WORK_DAY_CYCLE);
+    if (mode != (void*)0 && *mode == 1u) {
+        *outH = h;
+        *outM = m;
+        *outS = s;
+        return;
+    }
+
+    // 1 real hour (3600 s) -> 24 in-game hours (86400 s): 150 real s = 1 in-game hour.
+    // Exact division-free reciprocals over realSec in [0..3599]:
+    //   fh = floor(realSec / 150)  via (realSec * 437) >> 16
+    //   fm = floor(remSec / 60)    via (remSec * 34953) >> 21
+    uint32_t realSec = m * 60u + s;
+    uint32_t fh = (realSec * 437u) >> 16;
+    if (fh >= 24u) fh = 23u;
+    uint32_t remSec = (realSec - fh * 150u) * 24u;
+    uint32_t fm = (remSec * 34953u) >> 21;
+    if (fm >= 60u) fm = 59u;
+    uint32_t fs = remSec - fm * 60u;
+    *outH = fh;
+    *outM = fm;
+    *outS = fs;
+}
+
+__attribute__((used))
+void c_hook_rtc_get_time(uint32_t* outTime) {
+    if (!outTime) return;
+    bb2_get_effective_time(&outTime[0], &outTime[1], &outTime[2]);
+}
+
+__attribute__((used))
+uint32_t c_hook_rtc_get_time_seconds(void) {
+    uint32_t h, m, s;
+    bb2_get_effective_time(&h, &m, &s);
+    return h * 3600u + m * 60u + s;
 }

@@ -343,7 +343,7 @@ def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
     return bytes(out)
 
 
-# SELECT Quick Menu (script 10091 in a/0/5/6[1244], text entries 42..58 in a/0/0/3[479])
+# SELECT Quick Menu (script 10091 in a/0/5/6[1244], text entries 42..62 in a/0/0/3[479])
 SELECT_MENU_TEXT_ENTRIES = {
     42: 'Quick Menu: What would you like to use?',
     43: 'Portable PC',
@@ -362,16 +362,30 @@ SELECT_MENU_TEXT_ENTRIES = {
     56: 'Autumn',
     57: 'Winter',
     58: 'Back',
+    59: 'Day Cycle: 1h',
+    60: 'Day Cycle: Real',
+    61: 'Infinite Repel: OFF',
+    62: 'Infinite Repel: ON',
+}
+
+# Aspertia Home Wii Cheat Menu (a/0/5/6[856], text entries 81..82 in a/0/0/3[173])
+WII_MENU_TEXT_ENTRIES = {
+    81: 'Infinite Repel: OFF',
+    82: 'Infinite Repel: ON',
 }
 
 
 def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
-    """Append common script 10091 (SELECT Quick Menu: Portable PC, Season, Auto Run, Close)
-    to a/0/5/6[1244] (PC System script 10090), preserving script 10090 verbatim.
+    """Append common script 10091 (SELECT Quick Menu: Portable PC, Season, Day Cycle, Auto Run,
+    optional Wii-unlocked Infinite Repel, Close) to a/0/5/6[1244] (PC System script 10090),
+    preserving script 10090 verbatim.
 
     Persistent EventWork variables used:
       - 0x5014: Season Override (0=Auto/DS Clock, 1=Spring, 2=Summer, 3=Autumn, 4=Winter)
+      - 0x5015: Day Cycle mode  (0=1h Fake RTC [default], 1=Real DS Clock)
       - 0x500F: Auto Run toggle (0=OFF, 1=ON)
+      - 0x5017: Infinite Repel menu unlock (0=Hidden [default], 1=Enabled via Home Wii)
+      - 0x5011: Infinite Repel active (0=OFF, 1=ON)
     """
     assert len(orig_1244) == 1632, f'Unexpected a/0/5/6[1244] len {len(orig_1244)}'
     assert orig_1244[:6] == b'\x1a\x00\x00\x00\x13\xfd', f'Unexpected 1244 header: {orig_1244[:6].hex()}'
@@ -449,11 +463,24 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
     label('s_lbl_4'); list_add(48, 1)
     label('s_lbl_done')
 
+    # Dynamic Day Cycle label from EventWork 0x5015 (0=1h Fake RTC [default], 1=Real DS Clock)
+    cmp_var(0x5015, 1); jump_eq('dc_lbl_real')
+    list_add(59, 4); jump('dc_lbl_done')
+    label('dc_lbl_real'); list_add(60, 4)
+    label('dc_lbl_done')
+
     # Dynamic Auto Run label from EventWork 0x500F (0=OFF, 1=ON)
     cmp_var(0x500F, 1); jump_eq('ar_lbl_on')
     list_add(49, 2); jump('ar_lbl_done')
     label('ar_lbl_on'); list_add(50, 2)
     label('ar_lbl_done')
+
+    # Dynamic Infinite Repel label (shown only when unlocked at Aspertia Home Wii: 0x5017 == 1)
+    cmp_var(0x5017, 0); jump_eq('ir_lbl_done')
+    cmp_var(0x5011, 1); jump_eq('ir_lbl_on')
+    list_add(61, 5); jump('ir_lbl_done')
+    label('ir_lbl_on'); list_add(62, 5)
+    label('ir_lbl_done')
 
     list_add(51, 3)                  # 3: Close
     emit(struct.pack('<H', 0x00B0))  # ListMenuShow
@@ -461,15 +488,31 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
 
     cmp_var(0x8025, 0); jump_eq('pc_after_lockall')
     cmp_var(0x8025, 1); jump_eq('season_menu')
+    cmp_var(0x8025, 4); jump_eq('toggle_daycycle')
     cmp_var(0x8025, 2); jump_eq('toggle_autorun')
+    cmp_var(0x8025, 5); jump_eq('toggle_infrepel')
     jump('do_close')                 # Close (3) or B-cancel (0xFFFE)
 
-    label('toggle_autorun')
+    label('toggle_daycycle')
     set_var(0x8026, 2)
+    cmp_var(0x5015, 1); jump_eq('dc_turn_1h')
+    set_var(0x5015, 1); jump('main_loop')
+    label('dc_turn_1h')
+    set_var(0x5015, 0); jump('main_loop')
+
+    label('toggle_autorun')
+    set_var(0x8026, 3)
     cmp_var(0x500F, 1); jump_eq('ar_turn_off')
     set_var(0x500F, 1); jump('main_loop')
     label('ar_turn_off')
     set_var(0x500F, 0); jump('main_loop')
+
+    label('toggle_infrepel')
+    set_var(0x8026, 4)
+    cmp_var(0x5011, 1); jump_eq('ir_turn_off')
+    set_var(0x5011, 1); jump('main_loop')
+    label('ir_turn_off')
+    set_var(0x5011, 0); jump('main_loop')
 
     label('season_menu')
     set_var(0x8026, 1)
@@ -512,6 +555,106 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
     out.extend(struct.pack('<IIH', 0x001E, s10091_base - 8, 0xFD13))
     out.extend(orig_1244[6:])
     assert len(out) == s10091_base
+    out.extend(buf)
+    return bytes(out)
+
+
+def build_wii_cheat_menu_script(orig_856: bytes) -> bytes:
+    """Patch Aspertia Home Wii cheat menu (script 5 in a/0/5/6[856]) to add an
+    'Infinite Repel: OFF/ON' toggle (EventWork 0x5017) right below 'Egg Move Relearner: OFF/ON'.
+
+    Zero-shift detour design: preserves all existing script headers, body offsets, and trailing
+    movement tables verbatim by patching two 6-byte Jumps at 0x08B3 and 0x098A to appended code
+    at offset len(orig_856) = 0x0EC8.
+      - Toggling Infinite Repel ON  sets EventWork 0x5017 = 1 (shows Infinite Repel in SELECT menu).
+      - Toggling Infinite Repel OFF sets EventWork 0x5017 = 0 AND clears 0x5011 = 0 (deactivates).
+    """
+    assert len(orig_856) == 3784, f'Unexpected a/0/5/6[856] len {len(orig_856)}'
+    exp_list = bytes.fromhex(
+        '19 00 8a 50 01 00 1f 00 01 0e 00 00 00 '
+        'af 00 4f 00 ff ff 09 00 1e 00 08 00 00 00 '
+        'af 00 50 00 ff ff 09 00'
+    )
+    assert orig_856[0x08B3:0x08D6] == exp_list, (
+        f'Unexpected a/0/5/6[856]@0x08B3 Egg Move Relearner list block: {orig_856[0x08B3:0x08D6].hex()}'
+    )
+    exp_disp = bytes.fromhex('19 00 25 80 09 00 1f 00 01 6d 03 00 00')
+    assert orig_856[0x098A:0x0997] == exp_disp, (
+        f'Unexpected a/0/5/6[856]@0x098A Egg Move Relearner dispatch block: {orig_856[0x098A:0x0997].hex()}'
+    )
+
+    out = bytearray(orig_856)
+    ext_base = len(orig_856)  # 0x0EC8
+    buf = bytearray()
+    labels: dict[str, int] = {
+        'wii_menu_loop':     0x089F,
+        'wii_after_toggles': 0x08D6,
+        'wii_do_exit':       0x0997,
+        'wii_toggle_emr':    0x0D04,
+    }
+    fixups: list[tuple[int, str]] = []
+
+    def cur_abs() -> int:
+        return ext_base + len(buf)
+
+    def label(name: str) -> None:
+        assert name not in labels
+        labels[name] = cur_abs()
+
+    def emit(b: bytes) -> None:
+        buf.extend(b)
+
+    def set_var(var_id: int, val: int) -> None:
+        emit(struct.pack('<HHH', 0x0028, var_id, val))
+
+    def cmp_var(var_id: int, val: int) -> None:
+        emit(struct.pack('<HHH', 0x0019, var_id, val))
+
+    def list_add(msg_id: int, ret_val: int) -> None:
+        emit(struct.pack('<HHHH', 0x00AF, msg_id, 0xFFFF, ret_val))
+
+    def jump(target: str) -> None:
+        emit(struct.pack('<H', 0x001E))
+        fixups.append((len(buf), target))
+        emit(b'\x00\x00\x00\x00')
+
+    def jump_eq(target: str) -> None:
+        emit(struct.pack('<HB', 0x001F, 0x01))
+        fixups.append((len(buf), target))
+        emit(b'\x00\x00\x00\x00')
+
+    label('wii_add_toggles')
+    cmp_var(0x508A, 1); jump_eq('emr_on')
+    list_add(79, 9); jump('emr_done')
+    label('emr_on'); list_add(80, 9)
+    label('emr_done')
+    cmp_var(0x5017, 1); jump_eq('ir_on')
+    list_add(81, 10); jump('ir_done')
+    label('ir_on'); list_add(82, 10)
+    label('ir_done')
+    jump('wii_after_toggles')
+
+    label('wii_dispatch_toggles')
+    cmp_var(0x8025, 9); jump_eq('wii_toggle_emr')
+    cmp_var(0x8025, 10); jump_eq('wii_toggle_ir')
+    jump('wii_do_exit')
+
+    label('wii_toggle_ir')
+    cmp_var(0x5017, 1); jump_eq('wii_ir_off')
+    set_var(0x5017, 1)
+    jump('wii_menu_loop')
+    label('wii_ir_off')
+    set_var(0x5017, 0)
+    set_var(0x5011, 0)
+    jump('wii_menu_loop')
+
+    for patch_pos, target_lbl in fixups:
+        next_ip = ext_base + patch_pos + 4
+        rel = labels[target_lbl] - next_ip
+        struct.pack_into('<i', buf, patch_pos, rel)
+
+    out[0x08B3:0x08B9] = struct.pack('<Hi', 0x001E, labels['wii_add_toggles'] - 0x08B9)
+    out[0x098A:0x0990] = struct.pack('<Hi', 0x001E, labels['wii_dispatch_toggles'] - 0x0990)
     out.extend(buf)
     return bytes(out)
 
@@ -1746,17 +1889,20 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     rom_bb.files[fid_169_bb] = n169_bb.save()
     print(f'  Total Battle AI script ID remaps: {total_remaps}')
 
-    # 5. SELECT Quick Menu: append script 10091 to a/0/5/6[1244] & menu text 42..58 to a/0/0/3[479]
+    # 5. SELECT Quick Menu (10091 in a/0/5/6[1244], a/0/0/3[479]) & Home Wii Infinite Repel unlock (a/0/5/6[856], a/0/0/3[173])
     fid_003_bb = rom_bb.filenames.idOf('a/0/0/3')
     n003_bb = ndspy.narc.NARC(rom_bb.files[fid_003_bb])
     n003_bb.files[479] = patch_gen5_text_table(bytes(n003_bb.files[479]), SELECT_MENU_TEXT_ENTRIES)
+    n003_bb.files[173] = patch_gen5_text_table(bytes(n003_bb.files[173]), WII_MENU_TEXT_ENTRIES)
     rom_bb.files[fid_003_bb] = n003_bb.save()
 
     fid_056_bb = rom_bb.filenames.idOf('a/0/5/6')
     n056_bb = ndspy.narc.NARC(rom_bb.files[fid_056_bb])
     n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
+    n056_bb.files[856] = build_wii_cheat_menu_script(bytes(n056_bb.files[856]))
     rom_bb.files[fid_056_bb] = n056_bb.save()
     print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
+    print(f'  Patched Home Wii Menu: a/0/5/6[856] (+Infinite Repel toggle, {len(n056_bb.files[856])} B) & a/0/0/3[173] (+{len(WII_MENU_TEXT_ENTRIES)} lines)')
 
     # 6. Native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP)
     dxnv_bin, dxnp_bin = load_dexnav_binaries()

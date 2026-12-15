@@ -12,7 +12,9 @@ from tools.build_patch import (
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
     ABILITY_DESC_UPDATES, patch_gen5_text_table,
-    SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, load_dexnav_binaries, patch_pokedex_navbar_sprites,
+    SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
+    build_select_quick_menu_script, build_wii_cheat_menu_script,
+    load_dexnav_binaries, patch_pokedex_navbar_sprites,
     build_intro_white2_skin_bmds,
 )
 from tools.patch_features import (
@@ -491,24 +493,29 @@ def main():
                 f'last word={_dec[-1] if _dec else None:#x} (expected 0xFFFF)!'
             )
 
-    # Verify SELECT Quick Menu text (a/0/0/3[479]) & script (a/0/5/6[1244]) in all builds
+    # Verify SELECT Quick Menu text (a/0/0/3[479]) & Home Wii text (a/0/0/3[173]) & scripts (1244, 856) in all builds
     n003_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/3']])
     n003_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
     expected_479 = patch_gen5_text_table(bytes(n003_col.files[479]), SELECT_MENU_TEXT_ENTRIES)
     assert bytes(n003_enh.files[479]) == expected_479, 'a/0/0/3[479] SELECT Quick Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[479]), [0, 1] + list(SELECT_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[479]')
+    expected_173 = patch_gen5_text_table(bytes(n003_col.files[173]), WII_MENU_TEXT_ENTRIES)
+    assert bytes(n003_enh.files[173]) == expected_173, 'a/0/0/3[173] Home Wii Menu text mismatch!'
+    _verify_gen5_forward_key(bytes(n003_enh.files[173]), [79, 80] + list(WII_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[173]')
     if not with_redux:
         for idx in range(len(n003_enh.files)):
-            if idx != 479:
+            if idx not in (479, 173):
                 assert bytes(n003_enh.files[idx]) == bytes(n003_col.files[idx]), f'Unintended a/0/0/3[{idx}] change!'
 
     n056_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/5/6']])
     n056_col = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
     expected_1244 = build_select_quick_menu_script(bytes(n056_col.files[1244]))
     assert bytes(n056_enh.files[1244]) == expected_1244, 'a/0/5/6[1244] SELECT Quick Menu script 10091 mismatch!'
+    expected_856 = build_wii_cheat_menu_script(bytes(n056_col.files[856]))
+    assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu script mismatch!'
     if not with_redux:
         for idx in range(len(n056_enh.files)):
-            if idx != 1244:
+            if idx not in (1244, 856):
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
@@ -658,6 +665,7 @@ def main():
 
         n003_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
         n003_exp.files[479] = patch_gen5_text_table(bytes(n003_exp.files[479]), SELECT_MENU_TEXT_ENTRIES)
+        n003_exp.files[173] = patch_gen5_text_table(bytes(n003_exp.files[173]), WII_MENU_TEXT_ENTRIES)
         by_bank_rx: dict[int, dict[int, str]] = {}
         for h in load_redux_json('dialogue_hints.json', {'hints': []}).get('hints', []):
             by_bank_rx.setdefault(int(h['bank_id']), {})[int(h['line_id'])] = h['text']
@@ -666,6 +674,7 @@ def main():
 
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
+        n056_exp.files[856] = build_wii_cheat_menu_script(bytes(n056_exp.files[856]))
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
         tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
         if items_rx_cfg.get('items'):
@@ -785,7 +794,12 @@ def main():
                         rec = bytes(n_rx.files[idx])
                         sec_cnt, str_cnt, _, _, sec_off = struct.unpack_from('<HHIII', rec, 0)
                         s_old = struct.unpack_from('<HH', n_ref.files[idx], 0)
-                        exp_hdr = (1, max(s_old[1], max(SELECT_MENU_TEXT_ENTRIES) + 1)) if idx == 479 else s_old
+                        if idx == 479:
+                            exp_hdr = (1, max(s_old[1], max(SELECT_MENU_TEXT_ENTRIES) + 1))
+                        elif idx == 173:
+                            exp_hdr = (1, max(s_old[1], max(WII_MENU_TEXT_ENTRIES) + 1))
+                        else:
+                            exp_hdr = s_old
                         assert (sec_cnt, str_cnt) == exp_hdr, f'Redux a/0/0/3[{idx}] text header mismatch'
                         assert sec_cnt == 1 and sec_off == 16 and sec_off + 4 <= len(rec), f'Redux a/0/0/3[{idx}] bad section offset {sec_off:#x}'
                         sec_size = struct.unpack_from('<I', rec, sec_off)[0]
@@ -885,14 +899,14 @@ def main():
                 assert len(seen_mk) == 128, f'Expected 128 unique Mega forms in a/0/6/5[{MEGA_TABLE_FILE_IDX}], found {len(seen_mk)}'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
-                    if idx != 1244:
+                    if idx not in (1244, 856):
                         assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
                     assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Redux a/0/5/6[{idx}] overworld/reward script mismatch!'
                 # Independent hardcoded byte check for Infinite Repel removal in Xtransceiver script a/0/5/6[1286]
                 sc_repel = bytes(n_rx.files[1286])
                 assert len(sc_repel) == 949, f'Redux a/0/5/6[1286] unexpected len {len(sc_repel)}'
-                assert sc_repel[0x0304:0x0310] == bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00'), (
-                    f'Redux a/0/5/6[1286]@0x0304 Infinite Repel jump/clear mismatch: {sc_repel[0x0304:0x0310].hex()}'
+                assert sc_repel[0x0304:0x0310] == bytes.fromhex('1E 00 1D 00 00 00 00 00 00 00 00 00'), (
+                    f'Redux a/0/5/6[1286]@0x0304 Infinite Repel skip jump mismatch: {sc_repel[0x0304:0x0310].hex()}'
                 )
                 assert sc_repel[0x0391:0x0397] == bytes.fromhex('28 00 11 50 00 00'), (
                     f'Redux a/0/5/6[1286]@0x0391 Infinite Repel setter mismatch: {sc_repel[0x0391:0x0397].hex()}'

@@ -19,33 +19,6 @@ Hook_BattleScan_GetClientID:
     bl   c_hook_get_client_id
     pop  {r4, pc}
 
-.global Hook_BattleScan_InitSlot
-.thumb_func
-.align 2
-Hook_BattleScan_InitSlot:
-    @ Caller (OV 287 @ 0x021F9D10/D4E/D76): r0=work, r1=pkm, r2=slot
-    push {r4, lr}
-    bl   c_hook_init_slot
-    pop  {r4, pc}
-
-.global Hook_BattleScan_CheckCanSwitch
-.thumb_func
-.align 2
-Hook_BattleScan_CheckCanSwitch:
-    @ Caller (OV 287 @ 0x021F6CF8, 0x021FA170): r0=work
-    push {r4, lr}
-    bl   c_hook_check_can_switch
-    pop  {r4, pc}
-
-.global Hook_BattleScan_FormatSwitchError
-.thumb_func
-.align 2
-Hook_BattleScan_FormatSwitchError:
-    @ Caller (OV 287 @ 0x021F8C32): r0=work
-    push {r4, lr}
-    bl   c_hook_format_switch_error
-    pop  {r4, pc}
-
 .global Hook_3DBG_SaveBtlFieldStatus
 .thumb_func
 .align 2
@@ -72,88 +45,6 @@ Hook_3DBG_SetTrainerLocal:
 @ Feature: Difficulty Rules, Edge EXP, Options Flags & Overworld Encounters Gate
 @ ============================================================================
 
-.global Hook_Difficulty_GetLevelCap
-.thumb_func
-.align 2
-Hook_Difficulty_GetLevelCap:
-    push {r4, lr}
-    bl   c_hook_get_difficulty_level_cap
-    pop  {r4, pc}
-
-.global Hook_EdgeEXP_ClampBattleExp
-.thumb_func
-.align 2
-Hook_EdgeEXP_ClampBattleExp:
-    push {r4, lr}
-    bl   c_hook_clamp_battle_exp_edge
-    pop  {r4, pc}
-
-.global Hook_EdgeEXP_ClampExpAtLevel
-.thumb_func
-.align 2
-Hook_EdgeEXP_ClampExpAtLevel:
-    push {r4, lr}
-    bl   c_hook_clamp_exp_at_level_edge
-    pop  {r4, pc}
-
-.global Hook_DexNav_ClampLevel
-.thumb_func
-.align 2
-Hook_DexNav_ClampLevel:
-    push {r4, lr}
-    bl   c_hook_dexnav_clamp_level
-    pop  {r4, pc}
-
-.global Hook_Challenge_GetBattleStyle
-.thumb_func
-.align 2
-Hook_Challenge_GetBattleStyle:
-    push {r4, lr}
-    bl   c_hook_get_battle_style
-    pop  {r4, pc}
-
-.global Hook_Challenge_NoBattleItems
-.thumb_func
-.align 2
-Hook_Challenge_NoBattleItems:
-    @ Caller (OV 167 BattleClient_Create @ 0x021B17C6): r0 = BattleClient* client
-    push {r4, lr}
-    bl   c_hook_challenge_no_battle_items
-    pop  {r4, pc}
-
-.global Hook_Collection_GetOptionFlags
-.thumb_func
-.align 2
-Hook_Collection_GetOptionFlags:
-    @ Replaces Collection AL[6] @ 0x02232088: defaults Battle Info ON & hard-locks DexNav Shiny -> ORAS (bit 9)
-    push {r4, lr}
-    bl   c_hook_collection_get_option_flags
-    pop  {r4, pc}
-
-.global Hook_OW_FieldTick_Gate
-.thumb_func
-.align 2
-Hook_OW_FieldTick_Gate:
-    @ Caller (OV 36 @ 0x021815E6): r0, r1, r2
-    push {r4, lr}
-    bl   c_hook_ow_field_tick
-    pop  {r4, pc}
-
-.global Hook_OW_WildEncounter_Gate
-.thumb_func
-.align 2
-Hook_OW_WildEncounter_Gate:
-    @ Caller (OV 36 @ 0x021A18CA): r0..r3, [sp+0]=arg4, [sp+4]=arg5
-    push {r4, r5, lr}
-    ldr  r4, [sp, #12]
-    ldr  r5, [sp, #16]
-    sub  sp, #12
-    str  r4, [sp, #0]
-    str  r5, [sp, #4]
-    bl   c_hook_ow_wild_encounter
-    add  sp, #12
-    pop  {r4, r5, pc}
-
 @ ============================================================================
 @ Feature 4: Portable PC on SELECT Button (OV 36 @ 0x02181840)
 @ ============================================================================
@@ -172,33 +63,6 @@ Hook_PortablePC_CheckSelect:
 @ Feature 5: Battle Info HUD Redesign (OV 168 + AL[6] replacement)
 @ ============================================================================
 
-.global Hook_BattleInfo_GaugeUpdate
-.thumb_func
-.align 2
-Hook_BattleInfo_GaugeUpdate:
-    @ Replaces Collection r29.1 AL[6] @ 0x02233468 (called by OV 168 @ 0x021DF274)
-    push {r4, lr}
-    bl   c_hook_battle_info_gauge_update
-    pop  {r4, pc}
-
-.global Hook_BattleInfo_GaugeExit
-.thumb_func
-.align 2
-Hook_BattleInfo_GaugeExit:
-    @ Replaces Collection r29.1 AL[6] @ 0x02233720 (called by OV 168 @ 0x021DF1C2)
-    push {r4, lr}
-    bl   c_hook_battle_info_gauge_exit
-    pop  {r4, pc}
-
-.global Hook_BattleInfo_DrawMoveTiles
-.thumb_func
-.align 2
-Hook_BattleInfo_DrawMoveTiles:
-    @ Replaces Collection r29.1 AL[6] @ 0x02233760 (called by OV 168 @ 0x021EAD84)
-    push {r4, lr}
-    bl   c_hook_battle_info_draw_move_tiles
-    pop  {r4, pc}
-
 .global Hook_BattleInfo_GaugeDrawName
 .thumb_func
 .align 2
@@ -216,37 +80,6 @@ Hook_BattleInfo_GaugeDrawName:
     add  sp, #16
     pop  {r4, r5, r6, pc}
 
-.global Hook_BattleInfo_PrintMoveName
-.thumb_func
-.align 2
-Hook_BattleInfo_PrintMoveName:
-    @ Caller (OV 168 @ 0x021EDAB6): r0=bmp, r1=x, r2=y, r3=str, [sp]=font
-    push {r4, lr}
-    ldr  r4, [sp, #8]
-    sub  sp, #8
-    str  r4, [sp, #0]
-    bl   c_hook_print_move_name
-    add  sp, #8
-    pop  {r4, pc}
-
-.global Hook_BattleInfo_StartTargetSelect
-.thumb_func
-.align 2
-Hook_BattleInfo_StartTargetSelect:
-    @ Caller (OV 167 @ 0x021CEF72): r0=lowerScreen, r1=procMon, r2=actionParam
-    push {r4, lr}
-    bl   c_hook_battle_info_start_target_select
-    pop  {r4, pc}
-
-.global Hook_BattleInfo_DrawTargetPanels
-.thumb_func
-.align 2
-Hook_BattleInfo_DrawTargetPanels:
-    @ Caller (OV 168 @ 0x021EAE44): r0=work, r1=task, r2=targetParam
-    push {r4, lr}
-    bl   c_hook_battle_info_draw_target_panels
-    pop  {r4, pc}
-
 .global Hook_BattleInfo_PrintTargetName
 .thumb_func
 .align 2
@@ -263,50 +96,74 @@ Hook_BattleInfo_PrintTargetName:
     add  sp, #20
     pop  {r4, r5, r6, r7, pc}
 
+.global Hook_QuickThrow_OnCommitBagItem
+.thumb_func
+.align 2
+Hook_QuickThrow_OnCommitBagItem:
+    @ Caller (OV 167 @ 0x021B4100): r0=viewCore, r6=itemId
+    push {r4, lr}
+    movs r1, r6
+    bl   c_hook_quick_throw_on_commit_bag_item
+    pop  {r4, pc}
+
+.global Hook_QuickThrow_StartRootMenu
+.thumb_func
+.align 2
+Hook_QuickThrow_StartRootMenu:
+    @ Caller (OV 167 @ 0x021B371C): r0=viewCore, r1=mon, r2=canReturn, r3=actionParam, r4=BattleClient*
+    push {r4, lr}
+    sub  sp, #8
+    str  r4, [sp, #0]
+    bl   c_hook_quick_throw_start_root_menu
+    add  sp, #8
+    pop  {r4, pc}
+
+.global Hook_QuickThrow_CheckRootMenu
+.thumb_func
+.align 2
+Hook_QuickThrow_CheckRootMenu:
+    @ Caller (OV 167 @ 0x021B3736): r0=viewCore, r4=BattleClient*
+    push {r4, lr}
+    movs r1, r4
+    bl   c_hook_quick_throw_check_root_menu
+    pop  {r4, pc}
+
+.global Hook_Infowin_DrawComm
+.thumb_func
+.align 2
+Hook_Infowin_DrawComm:
+    @ Caller (ARM9 Infowin_DrawTiles @ 0x0202AAEE -> 0x020454D4, ONLY for IR/ONLINE/WIRELESS)
+    @ Skip drawing inactive comm indicators when Quick Throw owns the Infowin center strip.
+    push {r0}
+    ldr  r0, =g_qt_hide_comm
+    ldrb r0, [r0]
+    cmp  r0, #0
+    pop  {r0}
+    beq  .L_infowin_draw_orig
+    bx   lr
+.align 2
+.L_infowin_draw_orig:
+    bx   pc
+    nop
+.arm
+    ldr  pc, =0x020454D5
+.thumb
+
 @ ============================================================================
 @ Feature 4b: Persistent Season Override (ARM9 @ 0x02034F6C, RTC_GetCurrentSeason)
 @ ============================================================================
 
-.global Hook_Season_GetRTC
-.thumb_func
-.align 2
-Hook_Season_GetRTC:
-    push {r4, lr}
-    bl   c_hook_rtc_get_season
-    pop  {r4, pc}
+@ ============================================================================
+@ Feature 4c: Fake RTC 1h Day Cycle (ARM9 @ 0x02044238 & 0x02044260)
+@ ============================================================================
 
 @ ============================================================================
 @ Feature 6: Overworld Transient Actor (0xE000..0xEFFF) Save/Load Exclusion
 @ ============================================================================
 
-.global Hook_ActorSave_Save
-.thumb_func
-.align 2
-Hook_ActorSave_Save:
-    push {r4, lr}
-    bl   c_hook_actor_save_save
-    pop  {r4, pc}
-
-.global Hook_ActorSave_Load
-.thumb_func
-.align 2
-Hook_ActorSave_Load:
-    push {r4, lr}
-    bl   c_hook_actor_save_load
-    pop  {r4, pc}
-
 @ ============================================================================
 @ Feature 7: 3-Difficulty Trainer Nature / IV / EV / Shiny Override (TR3D)
 @ ============================================================================
-
-.global Hook_TrainerParty_Difficulty
-.thumb_func
-.align 2
-Hook_TrainerParty_Difficulty:
-    @ Replaces AL[4] entry pointer at ARM9 0x020308C4 (r0=trainerId, r1=pokeParty, r2=heapId)
-    push {r4, lr}
-    bl   c_hook_trainer_party_difficulty
-    pop  {r4, pc}
 
 .global Hook_HiddenGrotto_RespawnChance
 .thumb_func
@@ -343,126 +200,9 @@ Hook_OV287_LoadWrapMoveDesc:
     bl   c_hook_ov287_load_wrap_move_desc
     pop  {r4, pc}
 
-.global Hook_SaveControl_InitNewGame
-.thumb_func
-.align 2
-Hook_SaveControl_InitNewGame:
-    @ Replaces ARM9 @ 0x020074A8 tail pointer (r0=save->sv)
-    push {r4, lr}
-    bl   c_hook_save_init_new_game
-    pop  {r4, pc}
-
-.global Hook_SaveControl_Erase
-.thumb_func
-.align 2
-Hook_SaveControl_Erase:
-    @ Replaces ARM9 @ 0x020074B0 tail pointer (r0=SaveControl* save)
-    push {r4, lr}
-    bl   c_hook_save_erase
-    pop  {r4, pc}
-
-.global Hook_G3DActorSetAnimFrame_Zero
-.thumb_func
-.align 2
-Hook_G3DActorSetAnimFrame_Zero:
-    @ Caller (OV 36 @ 0x02183AE8): r0=actor, r1=idx, r2=framePtr (was NULL)
-    push {r4, lr}
-    bl   c_hook_g3d_set_anim_frame_zero
-    pop  {r4, pc}
-
-.global Hook_FindScriptActor_Self
-.thumb_func
-.align 2
-Hook_FindScriptActor_Self:
-    @ Caller (OV 36 @ 0x021A98E0): r0=FieldScriptEnv* env
-    push {r4, lr}
-    bl   c_hook_find_script_actor_self
-    pop  {r4, pc}
-
 @ ============================================================================
 @ Features: Quick Save, UI Theme (Black 2 / White 2) & 8-Color Accent Theme
 @ ============================================================================
-
-.global Hook_EventSave_Update
-.thumb_func
-.align 2
-Hook_EventSave_Update:
-    @ Caller (OV 12 @ 0x0215C54E): r0=work, r1=state
-    push {r4, lr}
-    bl   c_hook_event_save_update
-    pop  {r4, pc}
-
-.global Hook_Arc_TrackCreate
-.thumb_func
-.align 2
-Hook_Arc_TrackCreate:
-    @ Caller (ARM9 @ 0x0204AA48): r0=arc, r1=arcId
-    push {r4, lr}
-    bl   c_hook_arc_track_create
-    pop  {r4, pc}
-
-.global Hook_Arc_TrackFree
-.thumb_func
-.align 2
-Hook_Arc_TrackFree:
-    @ Caller (ARM9 @ 0x0204AB16): r0=arc
-    push {r4, lr}
-    bl   c_hook_arc_track_free
-    pop  {r4, pc}
-
-.global Hook_NCLR_ReadById
-.thumb_func
-.align 2
-Hook_NCLR_ReadById:
-    @ Caller (ARM9 @ 0x0204B10A): r0=arcId, r1=fileId, r2=comp, r3=heapId
-    push {r4, lr}
-    bl   c_hook_nclr_read_by_id
-    pop  {r4, pc}
-
-.global Hook_NCLR_ReadByArc
-.thumb_func
-.align 2
-Hook_NCLR_ReadByArc:
-    @ Caller (ARM9 @ 0x0204B13E): r0=arc, r1=fileId, r2=comp, r3=heapId
-    push {r4, lr}
-    bl   c_hook_nclr_read_by_arc
-    pop  {r4, pc}
-
-.global Hook_NCLR_RecolorAndFlush
-.thumb_func
-.align 2
-Hook_NCLR_RecolorAndFlush:
-    @ Caller (ARM9 @ 0x0204B1BA): r0=pRawData, r1=size
-    push {r4, lr}
-    bl   c_hook_nclr_recolor_and_flush
-    pop  {r4, pc}
-
-.global Hook_ReadNCLR_ById
-.thumb_func
-.align 2
-Hook_ReadNCLR_ById:
-    @ Caller (ARM9 @ 0x0204B35C): r0=arcId, r1=fileId, r2=comp, r3=heapId
-    push {r4, lr}
-    bl   c_hook_g2dio_read_nclr_by_id
-    pop  {r4, pc}
-
-.global Hook_ReadNCLR_Arc
-.thumb_func
-.align 2
-Hook_ReadNCLR_Arc:
-    @ Entry hook (ARM9 @ 0x0204B37C): r0=arc, r1=fileId, r2=outPltt, r3=heapId
-    push {r4, lr}
-    bl   c_hook_g2dio_read_nclr_arc
-    pop  {r4, pc}
-
-.global Hook_Clact_LoadPlttData
-.thumb_func
-.align 2
-Hook_Clact_LoadPlttData:
-    @ Caller (ARM9 @ 0x0204BC0C): r0=arc, r1=fileId, r2=heapId, r3=arg3
-    push {r4, lr}
-    bl   c_hook_clact_load_pltt_data
-    pop  {r4, pc}
 
 .global Hook_Clact_SetupPlttRange
 .thumb_func
@@ -480,38 +220,6 @@ Hook_Clact_SetupPlttRange:
     bl   c_hook_clact_setup_pltt_range
     add  sp, #16
     pop  {r4, r5, r6, pc}
-
-.global Hook_UiTheme_IsWhite2
-.thumb_func
-.align 2
-Hook_UiTheme_IsWhite2:
-    push {r4, lr}
-    bl   c_hook_ui_theme_is_white2
-    pop  {r4, pc}
-
-.global Hook_UiTheme_GetGameVersion
-.thumb_func
-.align 2
-Hook_UiTheme_GetGameVersion:
-    push {r4, lr}
-    bl   c_hook_ui_theme_get_game_version
-    pop  {r4, pc}
-
-.global Hook_Accent_IsPink
-.thumb_func
-.align 2
-Hook_Accent_IsPink:
-    push {r4, lr}
-    bl   c_hook_accent_is_pink
-    pop  {r4, pc}
-
-.global Hook_CGear_InitBaseGender
-.thumb_func
-.align 2
-Hook_CGear_InitBaseGender:
-    push {r4, lr}
-    bl   c_hook_cgear_init_base_gender
-    pop  {r4, pc}
 
 .global Hook_StartMenu_LoadBG_Tail
 .thumb_func
@@ -545,38 +253,6 @@ Hook_StartMenu_PrintPlayerName:
     add  sp, #16
     pop  {r4, r5, r6, pc}
 
-.global Hook_MedalBox_GetRankPalette
-.thumb_func
-.align 2
-Hook_MedalBox_GetRankPalette:
-    push {r4, lr}
-    bl   c_hook_medal_box_get_rank_palette
-    pop  {r4, pc}
-
-.global Hook_IntroG3d_NewScene
-.thumb_func
-.align 2
-Hook_IntroG3d_NewScene:
-    push {r4, lr}
-    bl   c_hook_intro_g3d_new_scene
-    pop  {r4, pc}
-
-.global Hook_TC_InitRank
-.thumb_func
-.align 2
-Hook_TC_InitRank:
-    push {r4, lr}
-    bl   c_hook_tc_init_rank
-    pop  {r4, pc}
-
-.global Hook_TC_LoadCardPalette
-.thumb_func
-.align 2
-Hook_TC_LoadCardPalette:
-    push {r4, lr}
-    bl   c_hook_tc_load_card_palette
-    pop  {r4, pc}
-
 .global Hook_TC_GetFrontChar_r5
 .thumb_func
 .align 2
@@ -604,41 +280,9 @@ Hook_TC_GetFrontScreen_r4:
     bl   c_hook_tc_get_front_screen
     pop  {r4, pc}
 
-.global Hook_TC_LoadBackScreen
-.thumb_func
-.align 2
-Hook_TC_LoadBackScreen:
-    push {r4, lr}
-    bl   c_hook_tc_load_back_screen
-    pop  {r4, pc}
-
 @ ============================================================================
 @ Feature 9: In-Game Mega / Primal / Ultra / Gigantamax Pokédex Hooks (AL[4])
 @ ============================================================================
-
-.global Hook_Dex_GetFormCount
-.thumb_func
-.align 2
-Hook_Dex_GetFormCount:
-    push {r4, lr}
-    bl   c_hook_dex_get_form_count
-    pop  {r4, pc}
-
-.global Hook_Dex_FormMsgId
-.thumb_func
-.align 2
-Hook_Dex_FormMsgId:
-    push {r4, lr}
-    bl   c_hook_dex_form_msg_id
-    pop  {r4, pc}
-
-.global Hook_Dex_RegisterForm
-.thumb_func
-.align 2
-Hook_Dex_RegisterForm:
-    push {r4, lr}
-    bl   c_hook_dex_register_form
-    pop  {r4, pc}
 
 @ ============================================================================
 @ Feature 13: Bag Auto-Sort (OV 142 Field Bag + OV 286 Battle Bag)
@@ -652,15 +296,6 @@ Hook_Bag_InitAutoSort:
     push {r4, lr}
     movs r1, r4
     bl   c_hook_bag_init_autosort
-    pop  {r4, pc}
-
-.global Hook_Bag_MenuSort
-.thumb_func
-.align 2
-Hook_Bag_MenuSort:
-    @ Callers (OV 142 @ 0x0219CDEA, 0x0219CE06): r0=ItemMenuWork* work, r1=sortType
-    push {r4, lr}
-    bl   c_hook_bag_menu_sort
     pop  {r4, pc}
 
 .global Hook_BattleBag_AutoSort
@@ -677,15 +312,6 @@ Hook_BattleBag_AutoSort:
 @ Feature 14: Post-Capture Full-Party Swap (OV 12 / OV 166 / OV 297 / OV 165)
 @ ============================================================================
 
-.global Hook_CapSwap_OV12_AfterBattle
-.thumb_func
-.align 2
-Hook_CapSwap_OV12_AfterBattle:
-    @ Caller (OV 12 @ 0x02168C68): r0=event, r1=166, r2=0x0219D6A0, r3=afterParam
-    push {r4, lr}
-    bl   c_hook_capswap_ov12_after_battle
-    pop  {r4, pc}
-
 .global Hook_CapSwap_OV166_LoadBoxMsg
 .thumb_func
 .align 2
@@ -694,15 +320,6 @@ Hook_CapSwap_OV166_LoadBoxMsg:
     push {r4, lr}
     movs r2, r5
     bl   c_hook_capswap_ov166_load_box_msg
-    pop  {r4, pc}
-
-.global Hook_CapSwap_OV166_AddMon
-.thumb_func
-.align 2
-Hook_CapSwap_OV166_AddMon:
-    @ Caller (OV 166 @ 0x0219D1C4): r0=party, r1=caughtPkm
-    push {r4, lr}
-    bl   c_hook_capswap_ov166_add_mon
     pop  {r4, pc}
 
 .global Hook_CapSwap_OV297_FormatPrompt
@@ -718,20 +335,3 @@ Hook_CapSwap_OV297_FormatPrompt:
     add  sp, #4
     pop  {pc}
 
-.global Hook_CapSwap_OV297_YesNoTick
-.thumb_func
-.align 2
-Hook_CapSwap_OV297_YesNoTick:
-    @ Caller (OV 297 @ 0x021F4C40): r0=msgWork
-    push {r4, lr}
-    bl   c_hook_capswap_ov297_yesno_tick
-    pop  {r4, pc}
-
-.global Hook_CapSwap_OV165_IsEgg
-.thumb_func
-.align 2
-Hook_CapSwap_OV165_IsEgg:
-    @ Caller (OV 165 @ 0x0219BA16): r0=work, r1=panel
-    push {r4, lr}
-    bl   c_hook_capswap_ov165_is_egg
-    pop  {r4, pc}

@@ -262,8 +262,11 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
     ),
     FeaturePatch(
         id='battle_info_hud',
-        name='Battle Info HUD Redesign (9x9 Type Badges & Effectiveness Pills)',
+        name='Battle Info HUD Redesign, Native Capture % Pills & Quick Throw Poké Ball',
         source='src/battle_info.c',
+        arm9_bl_hooks=(
+            (0x0202AAEE, 'Hook_Infowin_DrawComm', 0x020454D4),
+        ),
         al6_entry_hooks=(
             (0x02233468, 'Hook_BattleInfo_GaugeUpdate',   'f0b58b4b'),
             (0x02233720, 'Hook_BattleInfo_GaugeExit',     '074b10b5'),
@@ -275,17 +278,47 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (168, 0x021EDAB6, 'Hook_BattleInfo_PrintMoveName',     0x02021CFC),
             (168, 0x021EAE44, 'Hook_BattleInfo_DrawTargetPanels',  0x021EDC58),
             (168, 0x021EDD70, 'Hook_BattleInfo_PrintTargetName',   0x02021CFC),
+            # Native Gen 5 Battle Bag Capture % Pills (OV 286 list cards + detail screen)
+            (286, 0x021F4830, 'Hook_BattleBag_DrawQty',            0x02233920),
+            (286, 0x021F4BF0, 'Hook_BattleBag_DrawQty',            0x021F470C),
+            # Quick Throw Last Used Poké Ball (OV 167 commit/root-menu + OV 168 Root Menu Infowin HUD)
+            (167, 0x021B4100, 'Hook_QuickThrow_OnCommitBagItem',   0x021CF914),
+            (167, 0x021B371C, 'Hook_QuickThrow_StartRootMenu',     0x0223374C),
+            (167, 0x021B3736, 'Hook_QuickThrow_CheckRootMenu',     0x021CF030),
+            (168, 0x021EBABE, 'Hook_QuickThrow_DrawRootHud',       0x02048244),
+            (168, 0x021EBED0, 'Hook_QuickThrow_DrawRootHud',       0x02048244),
+        ),
+        ov_byte_patches=(
+            (286, 0x021F6DDB, b'\x05', b'\x06', 'OV 286 win[6] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6DE7, b'\x05', b'\x06', 'OV 286 win[8] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6DF3, b'\x05', b'\x06', 'OV 286 win[10] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6DFF, b'\x05', b'\x06', 'OV 286 win[12] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E0B, b'\x05', b'\x06', 'OV 286 win[14] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E17, b'\x05', b'\x06', 'OV 286 win[16] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E23, b'\x05', b'\x06', 'OV 286 win[18] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E2F, b'\x05', b'\x06', 'OV 286 win[20] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E3B, b'\x05', b'\x06', 'OV 286 win[22] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E47, b'\x05', b'\x06', 'OV 286 win[24] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E53, b'\x05', b'\x06', 'OV 286 win[26] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E5F, b'\x05', b'\x06', 'OV 286 win[28] qty width 5 -> 6 tiles (48px) for Capture % pill'),
+            (286, 0x021F6E77, b'\x05', b'\x0a', 'OV 286 win[32] detail qty width 5 -> 10 tiles (80px) for Capture % pill'),
         ),
     ),
     FeaturePatch(
         id='select_quick_menu',
-        name='SELECT Quick Menu (Portable PC, Persistent Season Override & Auto Run)',
+        name='SELECT Quick Menu (Portable PC, Season, Fake RTC 1h Day Cycle, Auto Run & Wii Infinite Repel)',
         source='src/overworld_qol.c',
         arm9_entry_hooks=(
-            (0x02034F6C, 'Hook_Season_GetRTC', '08b584b0'),
+            (0x02034F6C, 'Hook_Season_GetRTC',         '08b584b0'),
+            (0x02044238, 'Hook_FakeRTC_GetTime',       '034a031c'),
+            (0x02044260, 'Hook_FakeRTC_GetTimeSeconds','18b4074c'),
         ),
         ov_bl_hooks=(
             (36, 0x02181840, 'Hook_PortablePC_CheckSelect', 0x02176EC4),
+        ),
+        ov_byte_patches=(
+            (36, 0x02181728, b'\x7e\xf6\xb2\xfb', b'\x01\xf0\xd4\xfa',
+             'OV 36 SELECT: bypass BB2 Auto Run-only ITCM hook so SELECT opens full Quick Menu (10091)'),
         ),
     ),
     FeaturePatch(
