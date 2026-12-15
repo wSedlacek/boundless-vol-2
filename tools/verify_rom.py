@@ -16,7 +16,7 @@ from tools.build_patch import (
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
-    SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, patch_dexnav_ui_search_uncaught,
+    SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, load_dexnav_binaries,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
@@ -426,14 +426,15 @@ def main():
         expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
-    # Verify DexNav UI uncaught search patch (a/2/9/6[58]) in all builds
+    # Verify native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP) in all builds
     n296_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/2/9/6']])
     n296_col = ndspy.narc.NARC(r_col.files[f_col['a/2/9/6']])
-    expected_296_58 = patch_dexnav_ui_search_uncaught(bytes(n296_col.files[58]))
-    assert bytes(n296_enh.files[58]) == expected_296_58, 'a/2/9/6[58] DexNav uncaught search patch mismatch!'
+    expected_dxnv, expected_dxnp = load_dexnav_binaries()
+    assert bytes(n296_enh.files[58]) == expected_dxnv, 'a/2/9/6[58] (DXNV) binary mismatch!'
+    assert bytes(n296_enh.files[59]) == expected_dxnp, 'a/2/9/6[59] (DXNP) binary mismatch!'
     if not with_redux:
         for idx in range(len(n296_enh.files)):
-            if idx != 58:
+            if idx not in (58, 59):
                 assert bytes(n296_enh.files[idx]) == bytes(n296_col.files[idx]), f'Unintended a/2/9/6[{idx}] change!'
 
     def _verify_gen5_forward_key(raw_tbl: bytes, indices, label: str) -> None:
@@ -853,10 +854,13 @@ def main():
                 for hidx in range(58):
                     assert bytes(n_rx.files[hidx]) == bytes(n296_exp.files[hidx]), f'Redux Pokédex Habitat a/2/9/6[{hidx}] out of sync with a/1/2/7!'
                     assert hab_cnts[hidx] <= 30, f'Redux Pokédex Habitat a/2/9/6[{hidx}] exceeds 30 species ({hab_cnts[hidx]})'
-                assert bytes(n_rx.files[58]) == patch_dexnav_ui_search_uncaught(bytes(n_ref.files[58])), (
-                    'Redux a/2/9/6[58] (DXNV) uncaught search patch mismatch!'
+                assert bytes(n_rx.files[58]) == expected_dxnv, (
+                    'Redux a/2/9/6[58] (DXNV) binary mismatch!'
                 )
-                for extra_i in range(59, len(n_rx.files)):
+                assert bytes(n_rx.files[59]) == expected_dxnp, (
+                    'Redux a/2/9/6[59] (DXNP) binary mismatch!'
+                )
+                for extra_i in range(60, len(n_rx.files)):
                     assert bytes(n_rx.files[extra_i]) == bytes(n_ref.files[extra_i]), f'Redux a/2/9/6[{extra_i}] (VFLP/PLST) modified!'
             elif fn == 'a/1/7/6':
                 n176_exp, _ = rebuild_pokedex_area_narc(n127_rx, n012_enh, n085_enh, n_ref)
