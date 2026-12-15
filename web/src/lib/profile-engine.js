@@ -4192,17 +4192,65 @@ export function initProfileEngine(deps) {
       autoSyncBtn.hidden = typeof window.showOpenFilePicker !== 'function';
     }
 
-    // Drag & Drop for Save File Import
-    const dz = document.getElementById('pf-dropzone');
-    if (dz) {
-      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
-      dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
-      dz.addEventListener('drop', async e => {
-        e.preventDefault(); dz.classList.remove('drag');
-        const f = e.dataTransfer?.files?.[0];
-        if (f) await pfImportSaveBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+    // Drag & Drop for Save File Import (zero child-boundary flicker + cross-file routing)
+    const _wireSaveDrop = (el, onFile) => {
+      if (!el) return;
+      el.addEventListener('dragenter', e => {
+        e.preventDefault();
+        el.classList.add('drag');
       });
-    }
+      el.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        el.classList.add('drag');
+      });
+      el.addEventListener('dragleave', e => {
+        if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) return;
+        el.classList.remove('drag');
+      });
+      el.addEventListener('drop', async e => {
+        e.preventDefault();
+        e.stopPropagation();
+        el.classList.remove('drag');
+        const files = e.dataTransfer?.files ? Array.from(e.dataTransfer.files) : [];
+        if (!files.length) return;
+        const saveFile = files.find(f => /\.(sav|dsv|srm)$/i.test(f.name || ''));
+        const otherFiles = files.filter(f => f !== saveFile);
+        if (saveFile) {
+          await onFile(saveFile);
+          if (otherFiles.length && typeof window.__bb2HandleDroppedFiles === 'function') {
+            window.__bb2HandleDroppedFiles(otherFiles);
+          }
+          return;
+        }
+        if (files.some(f => /\.(nds|dsi|srl|vcdiff|xdelta|delta|patch|gz)$/i.test(f.name || ''))
+            && typeof window.__bb2HandleDroppedFiles === 'function') {
+          window.__bb2HandleDroppedFiles(files);
+          return;
+        }
+        await onFile(files[0]);
+      });
+    };
+
+    const dz = document.getElementById('pf-dropzone');
+    _wireSaveDrop(dz, async f => {
+      await pfImportSaveBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+    });
+
+    const csDrop = document.querySelector('.uc-cs-upload');
+    _wireSaveDrop(csDrop, async f => {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      await pfImportSaveBytes(bytes, f.name);
+      await ucUploadSaveBytes(bytes, f.name.replace(/\.(sav|dsv|srm)$/i, ''));
+    });
+
+    const mlFileIn = document.getElementById('ml-file-in');
+    const mlCard = mlFileIn ? mlFileIn.closest('.pf-card') : null;
+    _wireSaveDrop(mlCard, async f => {
+      if (typeof window.pfInspectMemoryLink === 'function') {
+        await window.pfInspectMemoryLink({ files: [f], value: '' });
+      }
+    });
 
     // Restore saved LiveSync host & auto-connect if injected by 3DS, URL params, or same-Wi-Fi LAN discovery
     const savedHost = (() => { try { return localStorage.getItem(LS_HOST_KEY) || ''; } catch (e) { return ''; } })();

@@ -4278,7 +4278,7 @@ function syncStarterBtns() {
       ico.style.display = 'none';
     } else {
       spr.style.display = 'none';
-      ico.style.display = 'inline';
+      ico.style.display = 'inline-flex';
     }
     lbl.textContent = meta.label;
   } else if (spr && ico && lbl) {

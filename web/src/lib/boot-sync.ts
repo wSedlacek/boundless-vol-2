@@ -1,4 +1,5 @@
 import { TRK } from './state.svelte';
+import { ensureTopbarPatcherButtonHtml } from './topbar-patcher-btn';
 
 const SVG_AUTO =
   '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor"/></svg>';
@@ -39,9 +40,10 @@ export function saveTrkPct(pct: number): void {
  * with 0.00px header layout shift.
  */
 export function prepareBootTopbarHtml(rawHtml: string): string {
-  if (!rawHtml || typeof document === 'undefined') return rawHtml;
+  const htmlWithPatcher = ensureTopbarPatcherButtonHtml(rawHtml);
+  if (!htmlWithPatcher || typeof document === 'undefined') return htmlWithPatcher;
   const tpl = document.createElement('template');
-  tpl.innerHTML = rawHtml;
+  tpl.innerHTML = htmlWithPatcher;
   const root = tpl.content;
 
   const dRaw = document.documentElement.dataset.diff;
@@ -98,9 +100,10 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
  * Difficulty Mode card is already active on Frame 0 (zero selection flash or mobile shift).
  */
 export function prepareBootIntroHtml(rawHtml: string): string {
-  if (!rawHtml || typeof document === 'undefined') return rawHtml;
+  const htmlWithPatcher = ensureTopbarPatcherButtonHtml(rawHtml);
+  if (!htmlWithPatcher || typeof document === 'undefined') return htmlWithPatcher;
   const tpl = document.createElement('template');
-  tpl.innerHTML = rawHtml;
+  tpl.innerHTML = htmlWithPatcher;
   const root = tpl.content;
 
   const dRaw = document.documentElement.dataset.diff;

@@ -10475,6 +10475,9 @@ def main() -> None:
           </div>
         </div>
       </div>
+      <button type="button" class="tb-link tb-patch-btn" id="tb-patch-btn" onclick="togglePatcherView()" aria-pressed="false" title="3DS CIA &amp; ROM Patcher — Convert your clean Black 2 .nds to a New 3DS .cia in-browser">
+        <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7"/><path d="M5.2 6.8 8 9.6l2.8-2.8"/><path d="M2.5 11.5v1.3a.7.7 0 0 0 .7.7h9.6a.7.7 0 0 0 .7-.7v-1.3"/></svg><span class="tb-ref-long">3DS Patcher</span><span class="tb-ref-short">CIA</span>
+      </button>
       <button type="button" class="tb-link tb-prof-btn" id="tb-prof-btn" onclick="toggleProfileView()" aria-pressed="false" aria-label="3DS LiveSync &amp; Trainer Profile" title="3DS C-Gear LiveSync, Trainer Profile, Team, 40-Box PC, Calc &amp; Shiny Hunt">
         <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.7 4.2"/><path d="M3.2 2v2.8H6"/><path d="M2.5 9.5a5.5 5.5 0 0 0 9.8 2.3"/><path d="M12.8 14v-2.8H10"/></svg>
         <span class="tb-sync-dot" id="tb-sync-dot"></span>
