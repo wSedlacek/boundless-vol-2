@@ -4,9 +4,9 @@
    and OLED Dark themes while deferring heavy DOM/image hydration on scroll.
    ========================================================================= */
 
-@keyframes gsShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+@keyframes gsSweep {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
 }
 
 .lazy-sec {
@@ -39,28 +39,45 @@
   gap: 16px;
 }
 
-/* Base Shimmer Bar & Card Surface */
+/* Base Shimmer Bar & Card Surface (static bars + GPU-composited card sweep) */
 .gs-sk {
   border-radius: 7px;
-  background: linear-gradient(
-    90deg,
-    rgba(148, 163, 184, .16) 20%,
-    rgba(148, 163, 184, .30) 50%,
-    rgba(148, 163, 184, .16) 80%
-  );
-  background-size: 220% 100%;
-  animation: gsShimmer 1.35s ease-in-out infinite;
+  background: rgba(148, 163, 184, .22);
   flex-shrink: 0;
 }
 
 .gs-card {
+  position: relative;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
   border-radius: 10px;
   overflow: clip;
+  contain: layout style;
   box-shadow: 0 3px 10px rgba(15, 23, 42, .05);
   box-sizing: border-box;
   min-width: 0;
+}
+
+.is-skel-vis .gs-card::after,
+.gs-dex-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(255, 255, 255, .42) 50%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: gsSweep 1.35s ease-in-out infinite;
+  will-change: transform;
+}
+
+html.is-fast-scrolling .is-skel-vis .gs-card::after,
+html.is-fast-scrolling .gs-dex-card::after {
+  animation-play-state: paused;
 }
 
 .gs-stack {
@@ -770,13 +787,17 @@ html[data-theme="dark"] .sec-chunk-loading.is-error {
    OLED Dark Theme Skeleton Surfaces
    ========================================================================= */
 html[data-theme="dark"] .gs-sk {
+  background: rgba(255, 255, 255, .075);
+}
+
+html[data-theme="dark"] .is-skel-vis .gs-card::after,
+html[data-theme="dark"] .gs-dex-card::after {
   background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, .045) 20%,
-    rgba(255, 255, 255, .115) 50%,
-    rgba(255, 255, 255, .045) 80%
+    100deg,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(255, 255, 255, .065) 50%,
+    rgba(255, 255, 255, 0) 76%
   );
-  background-size: 220% 100%;
 }
 
 html[data-theme="dark"] .gs-card {
@@ -883,5 +904,6 @@ html[data-theme="dark"] .gs-toolkit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gs-sk { animation: none; }
+  .is-skel-vis .gs-card::after,
+  .gs-dex-card::after { animation: none; display: none; }
 }
