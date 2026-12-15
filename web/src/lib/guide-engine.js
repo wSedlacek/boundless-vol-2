@@ -4015,7 +4015,12 @@ function previewGiftChoice(optEl, idx) {
   const card = optEl ? optEl.closest('.gift-choice-card') : null;
   if (!card) return;
   card.querySelectorAll('.gp-choice-opt').forEach(o => o.classList.toggle('previewing', Number(o.dataset.choiceIdx) === idx));
-  card.querySelectorAll('.gp-choice-pane').forEach(p => p.classList.toggle('active', Number(p.dataset.choicePane) === idx));
+  card.querySelectorAll('.gp-choice-pane').forEach(p => {
+    const on = Number(p.dataset.choicePane) === idx;
+    p.classList.toggle('active', on);
+    p.inert = !on;
+    p.setAttribute('aria-hidden', on ? 'false' : 'true');
+  });
 }
 function renderGiftChoiceState(card, chosenVal) {
   const opts = Array.from(card.querySelectorAll('.gp-choice-opt'));
@@ -4059,6 +4064,12 @@ function renderGiftChoiceState(card, chosenVal) {
   }
   if (chosenOpt) {
     previewGiftChoice(chosenOpt, Number(chosenOpt.dataset.choiceIdx));
+  } else {
+    card.querySelectorAll('.gp-choice-pane').forEach(p => {
+      const on = p.classList.contains('active');
+      p.inert = !on;
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
   }
 }
 function applyGiftChoice(card, nextVal, fromStarterSync) {
