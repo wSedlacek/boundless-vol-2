@@ -1,5 +1,20 @@
 import { BASE, META } from './assets';
+import { CHUNK_FETCH_TIMEOUT_MS, isLikelyStaleChunkResponse } from './lazy-recovery';
 import type { DexEntry, MapMeta, TrainerMon, TrainerRec } from './types';
+
+export class DataFetchError extends Error {
+  status?: number;
+  isStaleAsset: boolean;
+  isTimeout: boolean;
+
+  constructor(message: string, opts?: { status?: number; isStaleAsset?: boolean; isTimeout?: boolean }) {
+    super(message);
+    this.name = 'DataFetchError';
+    this.status = opts?.status;
+    this.isStaleAsset = !!opts?.isStaleAsset;
+    this.isTimeout = !!opts?.isTimeout;
+  }
+}
 
 // Mutable registries populated in-place on first fetch so every consumer shares references
 export const MAPS_META: Record<string, MapMeta> = {};
@@ -50,34 +65,72 @@ export function onDexReady(fn: () => void): void {
   else _onDexReadyListeners.push(fn);
 }
 
-async function fetchJson<T>(relUrl: string): Promise<T> {
-  const res = await fetch(BASE + relUrl);
-  if (!res.ok) throw new Error(`HTTP ${res.status} loading ${relUrl}`);
-  return res.json();
+async function fetchJson<T>(relUrl: string, timeoutMs: number = CHUNK_FETCH_TIMEOUT_MS): Promise<T> {
+  const hasAbort = typeof AbortController !== 'undefined';
+  const ctrl = hasAbort ? new AbortController() : null;
+  let timedOut = false;
+  const timer =
+    ctrl && timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          try {
+            ctrl.abort();
+          } catch {}
+        }, timeoutMs)
+      : null;
+  try {
+    const res = await fetch(BASE + relUrl, ctrl ? { signal: ctrl.signal } : undefined);
+    const contentType = res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-type') : null;
+    if (!res.ok) {
+      throw new DataFetchError(`HTTP ${res.status} loading ${relUrl}`, {
+        status: res.status,
+        isStaleAsset: isLikelyStaleChunkResponse(res.status, contentType),
+      });
+    }
+    if (isLikelyStaleChunkResponse(res.status, contentType)) {
+      throw new DataFetchError(`Unexpected HTML response loading ${relUrl}`, {
+        status: res.status,
+        isStaleAsset: true,
+      });
+    }
+    return (await res.json()) as T;
+  } catch (err) {
+    if (timedOut) {
+      throw new DataFetchError(`Timeout loading ${relUrl}`, { isTimeout: true });
+    }
+    throw err;
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
 }
 
 export function ensureCoreLoaded(): Promise<void> {
   if (coreReady) return Promise.resolve();
   if (!_corePromise) {
-    _corePromise = fetchJson<any>(META.data.core).then((d) => {
-      Object.assign(MAPS_META, d.MAPS_META || {});
-      Object.assign(MOVES, d.MOVES || {});
-      Object.assign(TM_STD, d.TM_STD || {});
-      Object.assign(TM_EXT, d.TM_EXT || {});
-      Object.assign(ITEMS_DB, d.ITEMS_DB || {});
-      Object.assign(ABILITIES_DB, d.ABILITIES_DB || {});
-      Object.assign(EVO_EDGES, d.EVO_EDGES || {});
-      _trainersCache = d.trainers || {};
-      for (const [fromI, list] of Object.entries(EVO_EDGES)) {
-        const fi = Number(fromI);
-        for (const e of list) {
-          const ti = e[0];
-          if (!EVO_PARENTS[ti]) EVO_PARENTS[ti] = [];
-          if (!EVO_PARENTS[ti].includes(fi)) EVO_PARENTS[ti].push(fi);
+    _corePromise = fetchJson<any>(META.data.core)
+      .then((d) => {
+        Object.assign(MAPS_META, d.MAPS_META || {});
+        Object.assign(MOVES, d.MOVES || {});
+        Object.assign(TM_STD, d.TM_STD || {});
+        Object.assign(TM_EXT, d.TM_EXT || {});
+        Object.assign(ITEMS_DB, d.ITEMS_DB || {});
+        Object.assign(ABILITIES_DB, d.ABILITIES_DB || {});
+        Object.assign(EVO_EDGES, d.EVO_EDGES || {});
+        _trainersCache = d.trainers || {};
+        for (const [fromI, list] of Object.entries(EVO_EDGES)) {
+          const fi = Number(fromI);
+          for (const e of list) {
+            const ti = e[0];
+            if (!EVO_PARENTS[ti]) EVO_PARENTS[ti] = [];
+            if (!EVO_PARENTS[ti].includes(fi)) EVO_PARENTS[ti].push(fi);
+          }
         }
-      }
-      coreReady = true;
-    });
+        coreReady = true;
+      })
+      .catch((err) => {
+        _corePromise = null;
+        throw err;
+      });
   }
   return _corePromise;
 }
@@ -86,14 +139,19 @@ export function ensureDexIndexLoaded(): Promise<void> {
   if (dexIdxReady) return Promise.resolve();
   if (!META.data.dexIdx) return ensureDexLoaded();
   if (!_dexIdxPromise) {
-    _dexIdxPromise = fetchJson<DexEntry[]>(META.data.dexIdx).then((arr) => {
-      if (DEX_IDX.length === 0 && Array.isArray(arr)) {
-        DEX_IDX.push(...arr);
-        _dexQuickBlobs = null;
-      }
-      dexIdxReady = true;
-      for (const fn of _onDexIdxReadyListeners.splice(0)) fn();
-    });
+    _dexIdxPromise = fetchJson<DexEntry[]>(META.data.dexIdx)
+      .then((arr) => {
+        if (DEX_IDX.length === 0 && Array.isArray(arr)) {
+          DEX_IDX.push(...arr);
+          _dexQuickBlobs = null;
+        }
+        dexIdxReady = true;
+        for (const fn of _onDexIdxReadyListeners.splice(0)) fn();
+      })
+      .catch((err) => {
+        _dexIdxPromise = null;
+        throw err;
+      });
   }
   return _dexIdxPromise;
 }
@@ -164,35 +222,40 @@ export function getDexDeepBlobs(): Record<number, string> | null {
 export function ensureDexLoaded(): Promise<void> {
   if (dexReady) return Promise.resolve();
   if (!_dexPromise) {
-    _dexPromise = fetchJson<DexEntry[]>(META.data.dex).then((arr) => {
-      if (DEX.length === 0 && Array.isArray(arr)) {
-        DEX.push(...arr);
-        for (const p of DEX) {
-          DEX_BY_I[p.i] = p;
-          const nk = p.n.toLowerCase().replace(/[^a-z0-9]/g, '');
-          if (!(nk in DEX_BY_NAME)) DEX_BY_NAME[nk] = p.i;
-          if (!DEX_BY_DEXNUM[p.d]) DEX_BY_DEXNUM[p.d] = [];
-          DEX_BY_DEXNUM[p.d].push(p);
+    _dexPromise = fetchJson<DexEntry[]>(META.data.dex)
+      .then((arr) => {
+        if (DEX.length === 0 && Array.isArray(arr)) {
+          DEX.push(...arr);
+          for (const p of DEX) {
+            DEX_BY_I[p.i] = p;
+            const nk = p.n.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!(nk in DEX_BY_NAME)) DEX_BY_NAME[nk] = p.i;
+            if (!DEX_BY_DEXNUM[p.d]) DEX_BY_DEXNUM[p.d] = [];
+            DEX_BY_DEXNUM[p.d].push(p);
+          }
         }
-      }
-      if (DEX_IDX.length === 0 && DEX.length > 0) {
-        for (const p of DEX) {
-          DEX_IDX.push({
-            ...p,
-            hw: p.lc && p.lc.length > 0 ? 1 : 0,
-            ml: p.ls ? p.ls.length : 0,
-          });
+        if (DEX_IDX.length === 0 && DEX.length > 0) {
+          for (const p of DEX) {
+            DEX_IDX.push({
+              ...p,
+              hw: p.lc && p.lc.length > 0 ? 1 : 0,
+              ml: p.ls ? p.ls.length : 0,
+            });
+          }
+          _dexQuickBlobs = null;
         }
-        _dexQuickBlobs = null;
-      }
-      if (!dexIdxReady) {
-        dexIdxReady = true;
-        for (const fn of _onDexIdxReadyListeners.splice(0)) fn();
-      }
-      _dexDeepBlobs = null;
-      dexReady = true;
-      for (const fn of _onDexReadyListeners.splice(0)) fn();
-    });
+        if (!dexIdxReady) {
+          dexIdxReady = true;
+          for (const fn of _onDexIdxReadyListeners.splice(0)) fn();
+        }
+        _dexDeepBlobs = null;
+        dexReady = true;
+        for (const fn of _onDexReadyListeners.splice(0)) fn();
+      })
+      .catch((err) => {
+        _dexPromise = null;
+        throw err;
+      });
   }
   return _dexPromise;
 }
@@ -200,11 +263,16 @@ export function ensureDexLoaded(): Promise<void> {
 export function ensureTrMonsLoaded(): Promise<void> {
   if (trMonsReady) return Promise.resolve();
   if (!_trMonsPromise) {
-    _trMonsPromise = fetchJson<Record<string, TrainerMon>>(META.data.trMons).then((obj) => {
-      _trMonsCache = obj || {};
-      _bossByPidxCache = null;
-      trMonsReady = true;
-    });
+    _trMonsPromise = fetchJson<Record<string, TrainerMon>>(META.data.trMons)
+      .then((obj) => {
+        _trMonsCache = obj || {};
+        _bossByPidxCache = null;
+        trMonsReady = true;
+      })
+      .catch((err) => {
+        _trMonsPromise = null;
+        throw err;
+      });
   }
   return _trMonsPromise;
 }
@@ -212,10 +280,15 @@ export function ensureTrMonsLoaded(): Promise<void> {
 export function ensurePfDataLoaded(): Promise<void> {
   if (pfReady) return Promise.resolve();
   if (!_pfPromise) {
-    _pfPromise = fetchJson<Record<string, any>>(META.data.pf).then((d) => {
-      Object.assign(PF_DATA, d || {});
-      pfReady = true;
-    });
+    _pfPromise = fetchJson<Record<string, any>>(META.data.pf)
+      .then((d) => {
+        Object.assign(PF_DATA, d || {});
+        pfReady = true;
+      })
+      .catch((err) => {
+        _pfPromise = null;
+        throw err;
+      });
   }
   return _pfPromise;
 }
@@ -223,10 +296,15 @@ export function ensurePfDataLoaded(): Promise<void> {
 export function ensureIdMapLoaded(): Promise<Record<string, string>> {
   if (_idMap) return Promise.resolve(_idMap);
   if (!_idMapPromise) {
-    _idMapPromise = fetchJson<Record<string, string>>(META.data.idMap).then((m) => {
-      _idMap = m || {};
-      return _idMap;
-    });
+    _idMapPromise = fetchJson<Record<string, string>>(META.data.idMap)
+      .then((m) => {
+        _idMap = m || {};
+        return _idMap;
+      })
+      .catch((err) => {
+        _idMapPromise = null;
+        throw err;
+      });
   }
   return _idMapPromise;
 }
@@ -316,16 +394,22 @@ export function getCachedSectionChunkSync(relUrl: string): SectionChunkPayload |
   return _chunkJsonCache[relUrl] ?? null;
 }
 
+export function getCachedBlockPackSync(relUrl: string): string[] | null {
+  const hit = _packCache.get(relUrl);
+  if (hit !== undefined) {
+    _packCache.delete(relUrl);
+    _packCache.set(relUrl, hit);
+    return hit;
+  }
+  return null;
+}
+
 export function fetchSectionChunk(relUrl: string): Promise<SectionChunkPayload> {
   if (_chunkJsonCache[relUrl] !== undefined) {
     return Promise.resolve(_chunkJsonCache[relUrl]);
   }
   if (!_chunkJsonPromises[relUrl]) {
-    _chunkJsonPromises[relUrl] = fetch(BASE + relUrl)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} loading ${relUrl}`);
-        return r.json() as Promise<SectionChunkPayload>;
-      })
+    _chunkJsonPromises[relUrl] = fetchJson<SectionChunkPayload>(relUrl)
       .then((payload) => {
         _chunkJsonCache[relUrl] = payload;
         return payload;
@@ -344,18 +428,12 @@ export function prefetchSectionChunk(relUrl: string): void {
 }
 
 export function fetchBlockPack(relUrl: string): Promise<string[]> {
-  const hit = _packCache.get(relUrl);
-  if (hit !== undefined) {
-    _packCache.delete(relUrl);
-    _packCache.set(relUrl, hit);
+  const hit = getCachedBlockPackSync(relUrl);
+  if (hit !== null) {
     return Promise.resolve(hit);
   }
   if (!_packPromises[relUrl]) {
-    _packPromises[relUrl] = fetch(BASE + relUrl)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} loading ${relUrl}`);
-        return r.json() as Promise<string[]>;
-      })
+    _packPromises[relUrl] = fetchJson<string[]>(relUrl)
       .then((blocks) => {
         _touchPackCache(relUrl, blocks);
         delete _packPromises[relUrl];

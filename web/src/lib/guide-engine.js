@@ -15,9 +15,14 @@ import {
   coreReady, dexIdxReady, dexReady, trMonsReady,
   ensureCoreLoaded, ensureDexIndexLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensureIdMapLoaded,
   getIdMapSync, getTrainers, getTrainerMons, getBossByPidx,
-  getCachedSectionChunkSync, fetchSectionChunk, prefetchSectionChunk,
+  getCachedSectionChunkSync, getCachedBlockPackSync, fetchSectionChunk, prefetchSectionChunk,
   fetchBlockPack, prefetchBlockPack, setPackEvictHandler, onDexIdxReady, onDexReady,
 } from './data';
+import {
+  computeRetryDelayMs,
+  shouldAutoReloadForStaleAsset,
+  shouldFlushOnScrollProgress,
+} from './lazy-recovery';
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
 } from './state.svelte';
@@ -172,6 +177,7 @@ let _isFastScrolling = false;
 let _scrollDir = 0; // +1 down, -1 up, 0 idle / programmatic jump
 let _scrollVelocity = 0;
 let _lastScrollY = 0;
+let _lastFlushScrollY = window.scrollY || window.pageYOffset || 0;
 let _lastScrollTs = 0;
 let _scrollSettleTimer = 0;
 
@@ -187,6 +193,11 @@ function _finishBootHashReveal() {
     _flushVisibleLazy();
     requestAnimationFrame(() => document.documentElement.classList.remove('no-trans'));
   });
+}
+if (_isBootHydrating) {
+  setTimeout(() => {
+    if (_isBootHydrating) _finishBootHashReveal();
+  }, 1800);
 }
 
 function _shouldDeferAbove(rectBottom, anchorCutoff) {
@@ -269,21 +280,21 @@ function _trackScrollVelocity() {
       _schedStickyCardTitles();
     }
   }
-  if (_scrollDir === -1 && prevDir !== -1 && !_isFastScrolling) {
+  if (shouldFlushOnScrollProgress(y, _lastFlushScrollY, prevDir, _scrollDir, _isFastScrolling)) {
     _scheduleFlushVisibleLazy();
   }
   _lastScrollY = y;
   _lastScrollTs = now;
   if (_scrollSettleTimer) clearTimeout(_scrollSettleTimer);
   _scrollSettleTimer = setTimeout(() => {
-    const wasFast = _isFastScrolling;
     _scrollVelocity = 0;
     _setFastScrolling(false);
-    if (wasFast || _vbMountQueue.size > 0 || _secHydQueue.size > 0) {
-      _scheduleFlushVisibleLazy();
-      _schedStickyCardTitles();
-      if (window._refreshJourneyBar) window._refreshJourneyBar();
-    }
+    // Always run a lightweight visible sweep on scroll settle so edge-triggered
+    // IntersectionObserver skips (e.g. upward scroll into a deferred/evicted block)
+    // can never leave a visible skeleton stuck on screen.
+    _scheduleFlushVisibleLazy();
+    _schedStickyCardTitles();
+    if (window._refreshJourneyBar) window._refreshJourneyBar();
   }, 110);
 }
 window.addEventListener('scroll', _trackScrollVelocity, { passive: true });
@@ -295,6 +306,34 @@ window.addEventListener('scroll', _trackScrollVelocity, { passive: true });
     _schedStickyCardTitles();
   }
 }, { passive: true }));
+window.addEventListener('resize', () => _scheduleFlushVisibleLazy(), { passive: true });
+window.addEventListener('orientationchange', () => _scheduleFlushVisibleLazy(), { passive: true });
+window.addEventListener('pageshow', () => {
+  _scrollVelocity = 0;
+  _setFastScrolling(false);
+  _isAnchorScrolling = false;
+  if (_isBootHydrating && document.documentElement.dataset.bootHash !== '1') _finishBootHashReveal();
+  _scheduleFlushVisibleLazy();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  _scrollVelocity = 0;
+  _setFastScrolling(false);
+  _isAnchorScrolling = false;
+  if (_isBootHydrating && document.documentElement.dataset.bootHash !== '1') _finishBootHashReveal();
+  document.querySelectorAll('.vblock[data-vb-retry], section.lazy-sec[data-chunk-retry]').forEach(el => {
+    delete el.dataset.vbRetry;
+    delete el.dataset.chunkRetry;
+  });
+  _scheduleFlushVisibleLazy();
+});
+window.addEventListener('online', () => {
+  document.querySelectorAll('.vblock[data-vb-retry], section.lazy-sec[data-chunk-retry]').forEach(el => {
+    delete el.dataset.vbRetry;
+    delete el.dataset.chunkRetry;
+  });
+  _scheduleFlushVisibleLazy();
+});
 
 function observeLazyImgs(root) {
   const scope = root || document;
@@ -604,12 +643,68 @@ function _scheduleFlushVisibleLazy() {
   });
 }
 
+const _vbRetryTimers = new WeakMap();
+const _secRetryTimers = new WeakMap();
+let _staleReloadPending = false;
+
+function _clearCachedIndexAndReload() {
+  const doReload = () => window.location.reload();
+  if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+    caches.keys()
+      .then(keys => Promise.all(keys.map(k => caches.open(k).then(c => Promise.all([
+        c.delete('./'),
+        c.delete('./index.html'),
+        c.delete(location.origin + location.pathname),
+      ].map(p => p.catch(() => {})))))))
+      .catch(() => {})
+      .finally(doReload);
+    return;
+  }
+  doReload();
+}
+
+function _triggerStaleAssetReload() {
+  if (_staleReloadPending) return true;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  let store = null;
+  try { store = window.sessionStorage; } catch {}
+  if (!shouldAutoReloadForStaleAsset(Date.now(), store)) return false;
+  _staleReloadPending = true;
+  _clearCachedIndexAndReload();
+  return true;
+}
+
+function _showVBlockErrorBtn(el, isStale) {
+  if (!el || el.dataset.vbMounted === '1') return;
+  let btn = el.querySelector(':scope > .vb-chunk-error');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sec-chunk-loading is-error vb-chunk-error';
+    el.insertBefore(btn, el.firstChild);
+  }
+  if (isStale) {
+    btn.textContent = 'Guide updated — tap to reload.';
+    btn.onclick = () => _clearCachedIndexAndReload();
+  } else {
+    btn.textContent = 'Failed to load section — tap to retry.';
+    btn.onclick = () => {
+      btn.remove();
+      delete el.dataset.vbRetry;
+      _mountVBlock(el, { force: true });
+    };
+  }
+}
+
 function _drainMountQueue() {
   _mountDrainRaf = 0;
+  if (_isBootHydrating && document.documentElement.dataset.bootHash !== '1') {
+    _finishBootHashReveal();
+  }
   if (_isAnchorScrolling || _isBootHydrating) return;
   const vh = window.innerHeight || 900;
   const centerY = vh * 0.5;
-  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const anchorCutoff = getTopbarHeight();
   const extremeFling = _isFastScrolling && _scrollVelocity > 14000;
   const t0 = performance.now();
   const BUDGET_MS = _isFastScrolling ? 4.5 : 7.5;
@@ -623,8 +718,12 @@ function _drainMountQueue() {
         return;
       }
       const r = sec.getBoundingClientRect();
-      if (r.width === 0 && r.height === 0) return;
-      if (r.bottom < -1200 || r.top > vh + 3200) {
+      if (r.width === 0 && r.height === 0) {
+        _secHydQueue.delete(sec);
+        if (_secObs) _secObs.observe(sec);
+        return;
+      }
+      if (r.bottom < -1400 || r.top > vh + 3200) {
         _secHydQueue.delete(sec);
         if (_secObs) _secObs.observe(sec);
         return;
@@ -633,6 +732,7 @@ function _drainMountQueue() {
       if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
         if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
         _secHydQueue.delete(sec);
+        if (_secObs) _secObs.observe(sec);
         return;
       }
       const dist = r.top <= vh && r.bottom >= 0 ? 0 : Math.min(Math.abs(r.top - centerY), Math.abs(r.bottom - centerY));
@@ -642,7 +742,7 @@ function _drainMountQueue() {
       secCands.sort((a, b) => a.dist - b.dist);
       const picked = secCands[0].sec;
       _secHydQueue.delete(picked);
-      hydrateSection(picked);
+      hydrateSection(picked).catch(() => {});
       if (performance.now() - t0 >= BUDGET_MS) {
         if (_secHydQueue.size > 0 || _vbMountQueue.size > 0) _scheduleMountDrain();
         return;
@@ -659,8 +759,12 @@ function _drainMountQueue() {
         return;
       }
       const r = vb.getBoundingClientRect();
-      if (r.width === 0 && r.height === 0) return;
-      if (r.bottom < -1200 || r.top > vh + 2600) {
+      if (r.width === 0 && r.height === 0) {
+        _vbMountQueue.delete(vb);
+        if (_vbObs) _vbObs.observe(vb);
+        return;
+      }
+      if (r.bottom < -1400 || r.top > vh + 2600) {
         _vbMountQueue.delete(vb);
         if (_vbObs) _vbObs.observe(vb);
         return;
@@ -671,11 +775,13 @@ function _drainMountQueue() {
       }
       const secId = vb.dataset.vbSec;
       const idx = Number(vb.dataset.vb);
-      const isCached = !!(_sectionBlocks[secId] && _sectionBlocks[secId][idx]);
+      const { pack } = _findPackForIndex(secId, idx);
+      const isCached = !!(_sectionBlocks[secId] && _sectionBlocks[secId][idx]) || !!(pack && getCachedBlockPackSync(pack.url));
       // Defer strictly-above vblocks unless actively scrolling upward slowly (avoids scrollBy tile blackouts)
       if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
         _prefetchVBlockPack(vb);
         _vbMountQueue.delete(vb);
+        if (_vbObs) _vbObs.observe(vb);
         return;
       }
       // During fast scrolling, only stream cached non-above blocks so scroll never jumps
@@ -831,7 +937,7 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   if (!el || el.dataset.vbMounted === '1' || !htmlStr) return false;
   const skipAnchor = _suppressAboveAnchor || (opts && opts.skipAnchor);
   const rectBefore = skipAnchor ? null : el.getBoundingClientRect();
-  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const anchorCutoff = getTopbarHeight();
   const strictlyAbove = !skipAnchor && rectBefore && rectBefore.bottom <= anchorCutoff;
   let anchorEl = null;
   let prevAnchorTop = null;
@@ -850,7 +956,13 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   el.dataset.vbMounted = '1';
   delete el.dataset.vbEvicted;
   delete el.dataset.vbLoading;
+  delete el.dataset.vbRetry;
   delete el.dataset.vbSkel;
+  const prevTimer = _vbRetryTimers.get(el);
+  if (prevTimer) {
+    clearTimeout(prevTimer);
+    _vbRetryTimers.delete(el);
+  }
   el.classList.remove('is-skel-vis');
   el.removeAttribute('aria-busy');
   _mountedVBlocks.add(el);
@@ -905,11 +1017,25 @@ function _mountVBlock(el, opts) {
   }
   const { pack } = _findPackForIndex(secId, idx);
   if (!pack) return false;
+  const cachedPack = getCachedBlockPackSync(pack.url);
+  if (cachedPack) {
+    if (!_sectionBlocks[secId]) _sectionBlocks[secId] = [];
+    for (let k = 0; k < cachedPack.length; k++) {
+      _sectionBlocks[secId][pack.start + k] = cachedPack[k];
+    }
+    _prefetchAdjacentPacks(secId, idx);
+    if (_sectionBlocks[secId][idx]) {
+      return _injectVBlockHtml(el, _sectionBlocks[secId][idx], opts);
+    }
+  }
   if (el.dataset.vbLoading === '1' && !(opts && opts.force)) return false;
   el.dataset.vbLoading = '1';
+  const prevErr = el.querySelector(':scope > .vb-chunk-error');
+  if (prevErr) prevErr.remove();
   _populateVBlockSkeleton(el);
   const force = !!(opts && (opts.skipAnchor || opts.force));
   return fetchBlockPack(pack.url).then(packBlocks => {
+    delete el.dataset.vbLoading;
     if (!_sectionBlocks[secId]) _sectionBlocks[secId] = [];
     for (let k = 0; k < packBlocks.length; k++) {
       _sectionBlocks[secId][pack.start + k] = packBlocks[k];
@@ -917,11 +1043,10 @@ function _mountVBlock(el, opts) {
     _prefetchAdjacentPacks(secId, idx);
     if (el.dataset.vbMounted === '1') return true;
     if (!force) {
-      delete el.dataset.vbLoading;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const anchorCutoff = getStickyHeaderOffset() + 16;
-      if ((r.width > 0 || r.height > 0) && (r.bottom < -1600 || r.top > vh + 2400 || _shouldDeferAbove(r.bottom, anchorCutoff))) {
+      const anchorCutoff = getTopbarHeight();
+      if ((r.width === 0 && r.height === 0) || r.bottom < -1600 || r.top > vh + 2400 || _shouldDeferAbove(r.bottom, anchorCutoff)) {
         if (_vbObs) _vbObs.observe(el);
         return false;
       }
@@ -931,15 +1056,42 @@ function _mountVBlock(el, opts) {
     }
     // Forced anchor jump mounts immediately so scrollToAnchor resolves synchronously
     return _injectVBlockHtml(el, _sectionBlocks[secId][idx], { skipAnchor: !!(opts && opts.skipAnchor) });
-  }).catch(() => {
+  }).catch((err) => {
     delete el.dataset.vbLoading;
+    if (!el.isConnected || el.dataset.vbMounted === '1') return false;
+    if (_vbObs) _vbObs.observe(el);
+    if (_skelObs) _skelObs.observe(el);
+    if (err && err.isStaleAsset) {
+      if (_triggerStaleAssetReload()) return false;
+      _showVBlockErrorBtn(el, true);
+      return false;
+    }
+    const attempt = Number(el.dataset.vbRetry || '0');
+    const delay = (typeof navigator === 'undefined' || navigator.onLine !== false) ? computeRetryDelayMs(attempt) : null;
+    if (delay !== null) {
+      el.dataset.vbRetry = String(attempt + 1);
+      const prevTimer = _vbRetryTimers.get(el);
+      if (prevTimer) clearTimeout(prevTimer);
+      const tid = setTimeout(() => {
+        _vbRetryTimers.delete(el);
+        if (!el.isConnected || el.dataset.vbMounted === '1' || el.dataset.vbLoading === '1') return;
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        if ((r.width > 0 || r.height > 0) && r.top < vh + 2400 && r.bottom > -1200) {
+          _mountVBlock(el);
+        }
+      }, delay);
+      _vbRetryTimers.set(el, tid);
+    } else {
+      _showVBlockErrorBtn(el, false);
+    }
     return false;
   });
 }
 
 const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
   if (_isAnchorScrolling || _isBootHydrating) return;
-  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const anchorCutoff = getTopbarHeight();
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
     const vb = ent.target;
@@ -955,15 +1107,19 @@ const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(ent
 }, { rootMargin: '2200px 0px' }) : null;
 
 function _flushVisibleLazy() {
+  if (_isBootHydrating && document.documentElement.dataset.bootHash !== '1') {
+    _finishBootHashReveal();
+  }
   if (_isBootHydrating) return;
+  _lastFlushScrollY = window.scrollY || window.pageYOffset || 0;
   const vh = window.innerHeight || 900;
-  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const anchorCutoff = getTopbarHeight();
   // Phase 1: Pure layout reads (zero writes — eliminates interleaved forced reflows!)
   const secsToHyd = [];
   document.querySelectorAll('section.lazy-sec').forEach(sec => {
     const r = sec.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 2400 && r.bottom > -1000) {
+    if (r.top < vh + 2600 && r.bottom > -1400) {
       if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
         if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
       } else {
@@ -975,7 +1131,7 @@ function _flushVisibleLazy() {
   document.querySelectorAll('.vblock:not([data-vb-mounted])').forEach(vb => {
     const r = vb.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 2000 && r.bottom > -800) {
+    if (r.top < vh + 2200 && r.bottom > -1200) {
       if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
         _prefetchVBlockPack(vb);
       } else {
@@ -1020,7 +1176,7 @@ function _syncTrkRoot(root) {
 function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   const skipAnchor = _suppressAboveAnchor || (opts && opts.skipAnchor);
   const rectBefore = sec.getBoundingClientRect();
-  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const anchorCutoff = getTopbarHeight();
   const strictlyAbove = !skipAnchor && rectBefore.bottom <= anchorCutoff;
   let anchorEl = null;
   let prevAnchorTop = null;
@@ -1059,22 +1215,25 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   if (_secObs) _secObs.unobserve(sec);
   delete sec.dataset.chunk;
   delete sec.dataset.chunkLoading;
+  delete sec.dataset.chunkRetry;
+  const prevSecTimer = _secRetryTimers.get(sec);
+  if (prevSecTimer) {
+    clearTimeout(prevSecTimer);
+    _secRetryTimers.delete(sec);
+  }
   _invalidateStkCache(sec);
   if (sec.id === 'type-chart-sec') initTypeChart();
   // Phase 1: Pure layout reads — find which .vblock slots are near viewport right now
   const vh = window.innerHeight || 900;
+  const allVbs = Array.from(sec.querySelectorAll('.vblock'));
   const vbToMount = [];
-  const vbToObserve = [];
   const vbNearSkel = [];
-  sec.querySelectorAll('.vblock').forEach(vb => {
+  allVbs.forEach(vb => {
     const vr = vb.getBoundingClientRect();
     if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 1800 && vr.bottom > -800) {
       vbToMount.push(vb);
-    } else {
-      vbToObserve.push(vb);
-      if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 2800 && vr.bottom > -2800) {
-        vbNearSkel.push(vb);
-      }
+    } else if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 2800 && vr.bottom > -2800) {
+      vbNearSkel.push(vb);
     }
   });
   // Phase 2: Pure DOM writes — mount on-screen head immediately on forced jumps, otherwise stream via budget queue!
@@ -1088,9 +1247,12 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
     }
   }
   for (let i = 0; i < vbNearSkel.length; i++) _populateVBlockSkeleton(vbNearSkel[i]);
-  for (let i = 0; i < vbToObserve.length; i++) {
-    if (_vbObs) _vbObs.observe(vbToObserve[i]);
-    if (_skelObs) _skelObs.observe(vbToObserve[i]);
+  // Observe EVERY unmounted .vblock (including async/queued vbToMount) so none can ever be orphaned
+  for (let i = 0; i < allVbs.length; i++) {
+    const vb = allVbs[i];
+    if (vb.dataset.vbMounted === '1') continue;
+    if (_vbObs) _vbObs.observe(vb);
+    if (_skelObs) _skelObs.observe(vb);
   }
   if (!_pinActiveAnchor() && anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
@@ -1157,7 +1319,7 @@ function hydrateSection(sec, opts) {
     // keep the payload cached in RAM and do NOT dump DOM above them (prevents Safari tile blackouts!).
     if (!force) {
       const r = sec.getBoundingClientRect();
-      const anchorCutoff = getStickyHeaderOffset() + 16;
+      const anchorCutoff = getTopbarHeight();
       if (r.height > 0 && (r.bottom < -1400 || _shouldDeferAbove(r.bottom, anchorCutoff))) {
         delete sec.dataset.chunkLoading;
         sec.removeAttribute('aria-busy');
@@ -1171,20 +1333,48 @@ function hydrateSection(sec, opts) {
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
     sec.removeAttribute('aria-busy');
+    if (err && err.isStaleAsset) {
+      if (_triggerStaleAssetReload()) throw err;
+    } else if (!force) {
+      const attempt = Number(sec.dataset.chunkRetry || '0');
+      const delay = (typeof navigator === 'undefined' || navigator.onLine !== false) ? computeRetryDelayMs(attempt) : null;
+      if (delay !== null && sec.isConnected && sec.classList.contains('lazy-sec')) {
+        sec.dataset.chunkRetry = String(attempt + 1);
+        const prevTimer = _secRetryTimers.get(sec);
+        if (prevTimer) clearTimeout(prevTimer);
+        const tid = setTimeout(() => {
+          _secRetryTimers.delete(sec);
+          if (!sec.isConnected || !sec.classList.contains('lazy-sec') || sec.dataset.chunkLoading === '1') return;
+          const r = sec.getBoundingClientRect();
+          const vh = window.innerHeight || 900;
+          if ((r.width > 0 || r.height > 0) && r.top < vh + 2600 && r.bottom > -1400) {
+            hydrateSection(sec).catch(() => {});
+          }
+        }, delay);
+        _secRetryTimers.set(sec, tid);
+        return false;
+      }
+    }
     let ld = sec.querySelector(':scope > .sec-chunk-loading');
     if (!ld) {
       ld = document.createElement('button');
       ld.type = 'button';
       ld.className = 'sec-chunk-loading is-error';
-      ld.addEventListener('click', () => {
-        ld.remove();
-        hydrateSection(sec, { force: true }).catch(() => {});
-      });
       const skel = sec.querySelector(':scope > .sec-skel');
       if (skel) sec.insertBefore(ld, skel);
       else sec.appendChild(ld);
     }
-    ld.textContent = 'Failed to load section — tap to retry.';
+    if (err && err.isStaleAsset) {
+      ld.textContent = 'Guide updated — tap to reload.';
+      ld.onclick = () => _clearCachedIndexAndReload();
+    } else {
+      ld.textContent = 'Failed to load section — tap to retry.';
+      ld.onclick = () => {
+        ld.remove();
+        delete sec.dataset.chunkRetry;
+        hydrateSection(sec, { force: true }).catch(() => {});
+      };
+    }
     throw err;
   });
 }
@@ -1505,7 +1695,7 @@ function scrollToAnchor(targetOrId, opts) {
 
 const _secObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
   if (_isAnchorScrolling || _isBootHydrating) return;
-  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const anchorCutoff = getTopbarHeight();
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
     const sec = ent.target;
@@ -5904,6 +6094,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,
     __bb2HydrateImgEl: _hydrateImgEl,
+    __bb2FinishBootHashReveal: _finishBootHashReveal,
     __bb2EnsureProfile: ensureProfileLoaded,
     __bb2GetProfileDeps: () => ({
       PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,

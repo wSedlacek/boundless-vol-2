@@ -1,7 +1,7 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
 // Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
-// Network-first (with 900ms offline timeout fallback) for HTML navigations so deploys never serve stale index.html.
-const CACHE_NAME = 'bb2-redux-guide-v14';
+// Network-first (with 2500ms offline/slow-network fallback) for HTML navigations so deploys never serve stale index.html.
+const CACHE_NAME = 'bb2-redux-guide-v15';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/extras/', '/i18n/', '/maps/', '/mon/', '/ani/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +32,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation / index.html: network-first (900ms cap when cached) so new deploys never load stale asset URLs
+  // Navigation / index.html: network-first (2500ms cap when cached; offline rejects immediately)
+  // so mobile cellular cold handshakes don't serve stale index.html pointing at deleted chunk hashes.
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
@@ -47,7 +48,7 @@ self.addEventListener('fetch', (event) => {
           if (!cached) return net;
           return Promise.race([
             net,
-            new Promise((resolve) => setTimeout(() => resolve(cached), 900)),
+            new Promise((resolve) => setTimeout(() => resolve(cached), 2500)),
           ]);
         })
       )

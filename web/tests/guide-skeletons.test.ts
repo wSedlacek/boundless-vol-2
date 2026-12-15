@@ -331,4 +331,43 @@ describe('fast-scroll compositor safety', () => {
     expect(topbarExtras).toContain('let lang = $state<GuideLang>(getLang());');
     expect(topbarExtras).toContain('let summary = $state<MiniProfileSummary>(readInitialSummary());');
   });
+
+  test('mobile lazy-loading recovery prevents stuck skeletons across scroll-settle, retries, and stale deploys', async () => {
+    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
+    const dataTs = await Bun.file(new URL('../src/lib/data.ts', import.meta.url)).text();
+    const mainTs = await Bun.file(new URL('../src/main.ts', import.meta.url)).text();
+    const swJs = await Bun.file(new URL('../public/sw.js', import.meta.url)).text();
+
+    // Scroll settle must unconditionally flush visible lazy blocks (never gated behind wasFast/queue sizes)
+    expect(engineJs).not.toContain('if (wasFast || _vbMountQueue.size > 0 || _secHydQueue.size > 0)');
+    expect(engineJs).toContain('shouldFlushOnScrollProgress(');
+
+    // Every unmounted vblock in _finishHydrateSection must be observed so none can be orphaned
+    expect(engineJs).toContain('const allVbs = Array.from(sec.querySelectorAll(\'.vblock\'));');
+    expect(engineJs).toContain('getCachedBlockPackSync(pack.url)');
+
+    // Failed block pack fetches must recover (stale-deploy reload, backoff retry, or visible tap-to-retry)
+    expect(engineJs).toContain('_triggerStaleAssetReload()');
+    expect(engineJs).toContain('_showVBlockErrorBtn(el');
+
+    // Mobile tab resume / bfcache / network restore / orientation change must flush visible skeletons
+    expect(engineJs).toContain("window.addEventListener('pageshow'");
+    expect(engineJs).toContain("document.addEventListener('visibilitychange'");
+    expect(engineJs).toContain("window.addEventListener('online'");
+    expect(engineJs).toContain("window.addEventListener('orientationchange'");
+
+    // Boot failsafe must stay in sync with guide-engine's _isBootHydrating flag
+    expect(engineJs).toContain('__bb2FinishBootHashReveal: _finishBootHashReveal');
+    expect(mainTs).toContain('__bb2FinishBootHashReveal');
+
+    // data.ts must abort hung mobile fetches, detect stale 404/HTML chunks, and clear failed loader promises
+    expect(dataTs).toContain('new AbortController()');
+    expect(dataTs).toContain('isLikelyStaleChunkResponse(');
+    expect(dataTs).toContain('_corePromise = null;');
+    expect(dataTs).toContain('_dexPromise = null;');
+    expect(dataTs).toContain('_idMapPromise = null;');
+
+    // Service worker must allow enough network headroom for mobile cold handshakes on navigation
+    expect(swJs).toContain('2500');
+  });
 });
