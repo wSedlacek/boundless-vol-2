@@ -39,6 +39,7 @@ if (typeof (globalThis as any).DecompressionStream === 'undefined') {
 
 import { Sha256 } from '../src/lib/sha256';
 import {
+  CompositeSource,
   LruBlockSource,
   MemorySource,
   decodeVcdiffStream,
@@ -176,6 +177,51 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
         expect(res.outputBytes).toBe(tgt.length);
         expect(outHasher.digestHex()).toBe(expectedSha);
       }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('decodes 3-way merge VCDIFF over CompositeSource spanning two input files', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vcdiff-composite-'));
+    try {
+      const partA = makePseudoRandom(300_000, 11);
+      const partB = makePseudoRandom(200_000, 22);
+      const concat = new Uint8Array(partA.length + partB.length);
+      concat.set(partA, 0);
+      concat.set(partB, partA.length);
+
+      // Target pulls from partA, spans the exact partA|partB boundary, pulls from partB, and adds new bytes
+      const tgt = new Uint8Array(420_000);
+      tgt.set(partB.subarray(10_000, 110_000), 0);
+      tgt.set(concat.subarray(250_000, 350_000), 100_000); // crosses partA -> partB boundary!
+      tgt.set(partA.subarray(0, 120_000), 200_000);
+      tgt.set(makePseudoRandom(100_000, 33), 320_000);
+
+      const concatPath = join(dir, 'concat.bin');
+      const tgtPath = join(dir, 'tgt.bin');
+      const patchPath = join(dir, 'merge.vcdiff');
+      writeFileSync(concatPath, concat);
+      writeFileSync(tgtPath, tgt);
+
+      execFileSync('xdelta3', [
+        '-f', '-e', '-9', '-S', 'none', '-W', '131072', '-B', '1048576',
+        '-s', concatPath, tgtPath, patchPath,
+      ]);
+
+      const patchBytes = new Uint8Array(readFileSync(patchPath));
+      const { stream } = await maybeGunzipStream(bytesToStream(patchBytes, 4096));
+      const composite = new CompositeSource([new MemorySource(partA), new MemorySource(partB)]);
+      const out = new Uint8Array(tgt.length);
+      const res = await decodeVcdiffStream({
+        stream,
+        source: composite,
+        onWindow(win, off) {
+          out.set(win, off);
+        },
+      });
+      expect(res.outputBytes).toBe(tgt.length);
+      expect(nodeSha256(out)).toBe(nodeSha256(tgt));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

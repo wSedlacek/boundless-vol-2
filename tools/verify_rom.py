@@ -38,15 +38,20 @@ def main():
     parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or Layer 2 Redux)')
     parser.add_argument('--with-redux', action='store_true',
                         help='Verify all 27 Layer 2 Redux data NARCs in addition to Layer 1 Base Enhanced')
+    parser.add_argument('--no-3d-bgs', action='store_true',
+                        help='Verify a --no-3d-bgs build (native BB2 a/0/1/1 & a/1/5/1, 3D backdrop flags zeroed)')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: roms/boundless_black2_enhanced.nds)')
     args = parser.parse_args()
     with_redux = args.with_redux
-    enh_path = args.rom or 'roms/boundless_black2_enhanced.nds'
+    include_3d_bgs = not args.no_3d_bgs
+    enh_path = args.rom or (
+        'roms/boundless_black2_enhanced.nds' if include_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
+    )
     def_moves_base = DEF_MOVES_BASE
     bb_path = 'roms/boundless_black2.nds'
     cw_path = 'roms/cascade_white.nds'
-    print(f'=== Verifying {enh_path} (with_redux={with_redux}) ===')
+    print(f'=== Verifying {enh_path} (with_redux={with_redux}, 3d_bgs={include_3d_bgs}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -131,7 +136,12 @@ def main():
         assert a9_enh[arm9_off : arm9_off + len(new_b)] == new_b, f'ARM9 byte patch @ {arm9_addr:#x} ({desc}) mismatch!'
 
     with open('build/payload.bin', 'rb') as f:
-        payload_bin = f.read()
+        payload_buf = bytearray(f.read())
+    if not include_3d_bgs:
+        bg_flag_off = syms['BB2_HAS_3D_BACKDROPS'] - PAYLOAD_ADDR
+        assert struct.unpack_from('<I', payload_buf, bg_flag_off)[0] == 1
+        struct.pack_into('<I', payload_buf, bg_flag_off, 0)
+    payload_bin = bytes(payload_buf)
     expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs()
     expected_def_moves = build_definitive_moves_al8(segs_def_list, def_moves_base=def_moves_base)
 
@@ -270,6 +280,10 @@ def main():
         ov140_ext = bytearray(of.read())
     if len(ov140_ext) % 4:
         ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
+    if not include_3d_bgs:
+        ov_flag_off = syms['OV140_HAS_3D_BACKDROPS'] - 0x0219F314
+        assert struct.unpack_from('<I', ov140_ext, ov_flag_off)[0] == 1
+        struct.pack_into('<I', ov140_ext, ov_flag_off, 0)
     ov140_ext = bytes(ov140_ext)
 
     with open('build/pokedex_ext.bin', 'rb') as pf:
@@ -399,29 +413,35 @@ def main():
     n151_bb = ndspy.narc.NARC(r_bb.files[r_bb.filenames.idOf('a/1/5/1')])
     n151_cw = ndspy.narc.NARC(r_cw.files[r_cw.filenames.idOf('a/1/5/1')])
 
-    def resolve_bg(n151, n011, bg_id):
-        e0 = n151.files[0][bg_id * 44 : (bg_id + 1) * 44]
-        res = [e0[0], e0[1], e0[42], e0[43]]
-        for j in range(2, 22):
-            m = e0[j]
-            res.append(None if m == 0xFF else tuple(None if v == 0xFFFF else bytes(n011.files[v]) for v in struct.unpack('<32H', n151.files[1][m * 64 : (m + 1) * 64])))
-        for j in range(22, 42):
-            p = e0[j]
-            if p == 0xFF:
-                res.append(None)
-            else:
-                e2 = n151.files[2][p * 66 : (p + 1) * 66]
-                res.append((struct.unpack_from('<H', e2, 0)[0], tuple(None if v == 0xFFFF else bytes(n011.files[v]) for v in struct.unpack_from('<32H', e2, 2))))
-        return res
+    if include_3d_bgs:
+        def resolve_bg(n151, n011, bg_id):
+            e0 = n151.files[0][bg_id * 44 : (bg_id + 1) * 44]
+            res = [e0[0], e0[1], e0[42], e0[43]]
+            for j in range(2, 22):
+                m = e0[j]
+                res.append(None if m == 0xFF else tuple(None if v == 0xFFFF else bytes(n011.files[v]) for v in struct.unpack('<32H', n151.files[1][m * 64 : (m + 1) * 64])))
+            for j in range(22, 42):
+                p = e0[j]
+                if p == 0xFF:
+                    res.append(None)
+                else:
+                    e2 = n151.files[2][p * 66 : (p + 1) * 66]
+                    res.append((struct.unpack_from('<H', e2, 0)[0], tuple(None if v == 0xFFFF else bytes(n011.files[v]) for v in struct.unpack_from('<32H', e2, 2))))
+            return res
 
-    assert resolve_bg(n151_enh, n011_enh, 21) == resolve_bg(n151_bb, n011_bb, 21)
-    for cw_bg in range(21, 83):
-        assert resolve_bg(n151_enh, n011_enh, cw_bg + 1) == resolve_bg(n151_cw, n011_cw, cw_bg)
-    for bg in range(21):
-        ref_151 = n151_cw if bg in (8, 15, 20) else n151_bb
-        ref_011 = n011_cw if bg in (8, 15, 20) else n011_bb
-        assert resolve_bg(n151_enh, n011_enh, bg) == resolve_bg(ref_151, ref_011, bg)
-    print('[PASS] All 84 battle backgrounds resolve to 100% exact asset bytes!')
+        assert resolve_bg(n151_enh, n011_enh, 21) == resolve_bg(n151_bb, n011_bb, 21)
+        for cw_bg in range(21, 83):
+            assert resolve_bg(n151_enh, n011_enh, cw_bg + 1) == resolve_bg(n151_cw, n011_cw, cw_bg)
+        for bg in range(21):
+            ref_151 = n151_cw if bg in (8, 15, 20) else n151_bb
+            ref_011 = n011_cw if bg in (8, 15, 20) else n011_bb
+            assert resolve_bg(n151_enh, n011_enh, bg) == resolve_bg(ref_151, ref_011, bg)
+        print('[PASS] All 84 battle backgrounds resolve to 100% exact asset bytes!')
+    else:
+        assert len(n011_enh.files) == len(n011_bb.files) == 593
+        assert bytes(r_enh.files[r_enh.filenames.idOf('a/0/1/1')]) == bytes(r_col.files[r_col.filenames.idOf('a/0/1/1')])
+        assert bytes(r_enh.files[r_enh.filenames.idOf('a/1/5/1')]) == bytes(r_col.files[r_col.filenames.idOf('a/1/5/1')])
+        print('[PASS] No-3D build verified: native BB2 a/0/1/1 (593 files) & a/1/5/1 (22 bgIDs) untouched (0 Cascade White 3D BG assets)!')
 
     # 6. NitroFS integrity
     def list_files(folder, prefix=''):
@@ -442,6 +462,8 @@ def main():
         'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/1/6/9', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
+    if not include_3d_bgs:
+        expected_changed = [fn for fn in expected_changed if fn not in ('a/0/1/1', 'a/1/5/1')]
     if with_redux:
         expected_changed = sorted(set(expected_changed) | {
             'a/0/1/2', 'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',

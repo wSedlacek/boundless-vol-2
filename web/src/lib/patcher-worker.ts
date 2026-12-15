@@ -1,7 +1,14 @@
 /// <reference lib="webworker" />
 import { Sha256 } from './sha256';
-import { LruBlockSource, decodeVcdiffStream, maybeGunzipStream } from './vcdiff';
+import {
+  CompositeSource,
+  LruBlockSource,
+  decodeVcdiffStream,
+  maybeGunzipStream,
+  type RandomAccessSource,
+} from './vcdiff';
 import type {
+  FileInspectResult,
   PatchDoneResult,
   PatchPart,
   PatchProgressEvent,
@@ -36,10 +43,20 @@ type WorkerReq =
       expectedSize?: number;
     }
   | {
+      type: 'inspect-file';
+      id: number;
+      file: File;
+    }
+  | {
       type: 'apply-patch';
       id: number;
       romFile: File;
       virtualRomSize?: number;
+      companionFile?: File;
+      companionMode?: 'chain' | 'composite';
+      companionStage1ExpectedSize?: number;
+      companionStage1ExpectedSha256?: string;
+      companionStage1Label?: string;
       localPatchFile?: File;
       parts?: PatchPart[];
       totalPatchSize?: number;
@@ -71,6 +88,49 @@ function readAscii(bytes: Uint8Array, start: number, len: number): string {
     if (c >= 0x20 && c < 0x7f) out += String.fromCharCode(c);
   }
   return out.trim();
+}
+
+class ChunkedMemorySource implements RandomAccessSource {
+  readonly size: number;
+  private readonly chunks: Uint8Array[];
+  private readonly offsets: number[];
+
+  constructor(chunks: Uint8Array[]) {
+    this.chunks = chunks;
+    this.offsets = [];
+    let total = 0;
+    for (const c of chunks) {
+      this.offsets.push(total);
+      total += c.length;
+    }
+    this.size = total;
+  }
+
+  read(offset: number, length: number, dest: Uint8Array, destOffset: number): void {
+    if (offset < 0 || length < 0 || offset + length > this.size) {
+      throw new Error(`ChunkedMemorySource read out of bounds: offset=${offset}, length=${length}, size=${this.size}`);
+    }
+    // Binary search first chunk containing offset
+    let lo = 0;
+    let hi = this.chunks.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >>> 1;
+      if (this.offsets[mid] <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    let pos = offset;
+    let rem = length;
+    let outPos = destOffset;
+    for (let i = lo; i < this.chunks.length && rem > 0; i++) {
+      const chunk = this.chunks[i];
+      const localOff = pos - this.offsets[i];
+      const take = Math.min(rem, chunk.length - localOff);
+      dest.set(chunk.subarray(localOff, localOff + take), outPos);
+      pos += take;
+      outPos += take;
+      rem -= take;
+    }
+  }
 }
 
 function inspectRom(req: Extract<WorkerReq, { type: 'inspect-rom' }>): RomInspectResult {
@@ -137,6 +197,42 @@ function inspectRom(req: Extract<WorkerReq, { type: 'inspect-rom' }>): RomInspec
     makerCode,
     rawSha256,
     paddedSha256,
+  };
+}
+
+function inspectFile(req: Extract<WorkerReq, { type: 'inspect-file' }>): FileInspectResult {
+  const { file } = req;
+  const reader = new FileReaderSync();
+  const hasher = new Sha256();
+  const CHUNK = 2 * 1024 * 1024;
+  const t0 = performance.now();
+  let lastReport = 0;
+
+  for (let off = 0; off < file.size; off += CHUNK) {
+    const end = Math.min(off + CHUNK, file.size);
+    const chunk = new Uint8Array(reader.readAsArrayBuffer(file.slice(off, end)));
+    hasher.update(chunk);
+
+    const now = performance.now();
+    if (now - lastReport >= 80 || end === file.size) {
+      lastReport = now;
+      const elapsed = Math.max(0.001, (now - t0) / 1000);
+      const progress: PatchProgressEvent = {
+        phase: 'verify-rom',
+        fraction: file.size > 0 ? end / file.size : 1,
+        bytesDone: end,
+        bytesTotal: file.size,
+        speedBps: end / elapsed,
+        detail: `Hashing ${file.name} (${(end / 1048576).toFixed(0)} / ${(file.size / 1048576).toFixed(0)} MB)...`,
+      };
+      postMsg({ type: 'progress', id: req.id, progress });
+    }
+  }
+
+  return {
+    fileName: file.name,
+    fileSize: file.size,
+    sha256: hasher.digestHex(),
   };
 }
 
@@ -223,18 +319,21 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
   const t0 = performance.now();
 
   const fileReader = new FileReaderSync();
-  const source = new LruBlockSource({
+  const hasChainStage = req.companionMode === 'chain' && !!req.companionFile;
+  const hasComposite = req.companionMode === 'composite' && !!req.companionFile;
+
+  const baseSource = new LruBlockSource({
     actualSize: req.romFile.size,
     virtualSize: req.virtualRomSize || req.romFile.size,
     padByte: 0xff,
     blockSize: 256 * 1024,
-    maxCacheBytes: 32 * 1024 * 1024,
+    maxCacheBytes: hasComposite ? 20 * 1024 * 1024 : 32 * 1024 * 1024,
     readBlock(offset, length) {
       return new Uint8Array(fileReader.readAsArrayBuffer(req.romFile.slice(offset, offset + length)));
     },
   });
 
-  // Output sink selection:
+  // Output sink selection (for final output):
   // 1) User-selected FileSystemFileHandle (Chromium showSaveFilePicker -> direct disk write!)
   // 2) OPFS SyncAccessHandle (Chrome, Firefox 111+, Safari 15.2+ -> zero-RAM disk-backed download!)
   // 3) In-memory Blob chunks fallback
@@ -245,14 +344,165 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
   let opfsDir: FileSystemDirectoryHandle | null = null;
   const blobChunks: Uint8Array[] = [];
 
+  // Optional Stage 1 temporary OPFS backing (used only for 'chain' mode)
+  let stage1Sync: SyncAccessHandleLike | null = null;
+  let stage1Path: string | undefined;
+  let stage1Dir: FileSystemDirectoryHandle | null = null;
+
   try {
+    if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.getDirectory === 'function') {
+      try {
+        opfsDir = await navigator.storage.getDirectory();
+      } catch {
+        opfsDir = null;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Build the effective RandomAccessSource for the final delta:
+    //   - default:     baseSource (single ROM)
+    //   - 'composite': CompositeSource([baseSource, companionPatchSource]) (true 3-way merge!)
+    //   - 'chain':     Stage 1 applies companionFile to baseSource -> temp OPFS -> Stage 2 reads it
+    // -----------------------------------------------------------------------
+    let finalSource: RandomAccessSource = baseSource;
+    let stage1Windows = 0;
+
+    if (hasComposite && req.companionFile) {
+      const compFile = req.companionFile;
+      const compSource = new LruBlockSource({
+        actualSize: compFile.size,
+        virtualSize: compFile.size,
+        padByte: 0xff,
+        blockSize: 256 * 1024,
+        maxCacheBytes: 12 * 1024 * 1024,
+        readBlock(offset, length) {
+          return new Uint8Array(fileReader.readAsArrayBuffer(compFile.slice(offset, offset + length)));
+        },
+      });
+      finalSource = new CompositeSource([baseSource, compSource]);
+    } else if (hasChainStage && req.companionFile) {
+      const stage1File = req.companionFile;
+      const stage1Label = req.companionStage1Label || stage1File.name;
+      const stage1ExpectedBytes = req.companionStage1ExpectedSize || req.virtualRomSize || req.romFile.size;
+      const stage1Chunks: Uint8Array[] = [];
+
+      if (opfsDir) {
+        try {
+          stage1Dir = opfsDir;
+          stage1Path = `bb2-patch-stage1-${Date.now()}.bin`;
+          const s1Handle = (await stage1Dir.getFileHandle(stage1Path, { create: true })) as unknown as FileHandleLike;
+          if (typeof s1Handle.createSyncAccessHandle === 'function') {
+            stage1Sync = await s1Handle.createSyncAccessHandle();
+            stage1Sync.truncate(0);
+          }
+        } catch {
+          stage1Sync = null;
+          stage1Path = undefined;
+        }
+      }
+
+      let s1LastReport = 0;
+      const s1T0 = performance.now();
+      const emitStage1 = (outBytes: number, detail: string, force = false): void => {
+        const now = performance.now();
+        if (!force && now - s1LastReport < 80) return;
+        s1LastReport = now;
+        const elapsed = Math.max(0.001, (now - s1T0) / 1000);
+        const s1Frac = stage1ExpectedBytes > 0 ? Math.min(1, outBytes / stage1ExpectedBytes) : 0;
+        const progress: PatchProgressEvent = {
+          phase: 'stage-1',
+          stageIndex: 1,
+          stageCount: 2,
+          fraction: s1Frac * 0.45,
+          bytesDone: outBytes,
+          bytesTotal: stage1ExpectedBytes,
+          outputBytes: outBytes,
+          outputTotal: stage1ExpectedBytes,
+          speedBps: outBytes / elapsed,
+          detail,
+        };
+        postMsg({ type: 'progress', id: req.id, progress });
+      };
+
+      emitStage1(0, `Stage 1/2: Applying ${stage1Label}...`, true);
+
+      const s1RawStream = createFileReadStream(stage1File, controller.signal, () => {});
+      const { stream: s1VcdiffStream } = await maybeGunzipStream(s1RawStream);
+      const s1Hasher = new Sha256();
+      const s1ReadTarget = stage1Sync
+        ? (offset: number, length: number, dest: Uint8Array, destOffset: number) => {
+            const view = dest.subarray(destOffset, destOffset + length);
+            const got = stage1Sync!.read(view, { at: offset });
+            if (got !== length) {
+              throw new Error(`Stage 1 OPFS VCD_TARGET short read: got ${got}, expected ${length}`);
+            }
+          }
+        : undefined;
+
+      const s1Res = await decodeVcdiffStream({
+        stream: s1VcdiffStream,
+        source: baseSource,
+        readTarget: s1ReadTarget,
+        signal: controller.signal,
+        onWindow(winData, targetOffset) {
+          s1Hasher.update(winData);
+          if (stage1Sync) {
+            const wrote = stage1Sync.write(winData, { at: targetOffset });
+            if (wrote !== winData.length) {
+              throw new Error(`Stage 1 OPFS write failed (wrote ${wrote}/${winData.length} bytes — check free disk space).`);
+            }
+          } else {
+            stage1Chunks.push(winData);
+          }
+        },
+        onProgress(info) {
+          const outMb = (info.outputBytes / 1048576).toFixed(1);
+          const totMb = stage1ExpectedBytes > 0 ? ` / ${(stage1ExpectedBytes / 1048576).toFixed(1)}` : '';
+          emitStage1(
+            info.outputBytes,
+            `Stage 1/2: Building ${stage1Label} (${outMb}${totMb} MB · window ${info.windowIndex})...`,
+          );
+        },
+      });
+      stage1Windows = s1Res.windows;
+
+      const s1Sha = s1Hasher.digestHex();
+      if (req.companionStage1ExpectedSha256 && s1Sha !== req.companionStage1ExpectedSha256.toLowerCase()) {
+        throw new Error(
+          `Stage 1 (${stage1Label}) verification failed! Expected SHA-256 ${req.companionStage1ExpectedSha256.slice(0, 16)}…, got ${s1Sha.slice(0, 16)}…. Check that you supplied the exact matching base ROM and ${stage1File.name}.`,
+        );
+      }
+
+      if (stage1Sync) {
+        stage1Sync.flush();
+        const s1Handle = stage1Sync;
+        finalSource = new LruBlockSource({
+          actualSize: s1Res.outputBytes,
+          virtualSize: s1Res.outputBytes,
+          padByte: 0xff,
+          blockSize: 256 * 1024,
+          maxCacheBytes: 32 * 1024 * 1024,
+          readBlock(offset, length) {
+            const buf = new Uint8Array(length);
+            const got = s1Handle.read(buf, { at: offset });
+            return got === length ? buf : buf.subarray(0, got);
+          },
+        });
+      } else {
+        finalSource = new ChunkedMemorySource(stage1Chunks);
+      }
+
+      emitStage1(s1Res.outputBytes, `Stage 1/2 complete (${stage1Label} verified) — starting Stage 2/2...`, true);
+    }
+
+    // -----------------------------------------------------------------------
+    // Prepare final output sink
+    // -----------------------------------------------------------------------
     if (req.saveHandle && typeof req.saveHandle.createWritable === 'function') {
       writable = await req.saveHandle.createWritable();
       delivery = 'fs-handle';
-    } else if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.getDirectory === 'function') {
+    } else if (opfsDir) {
       try {
-        opfsDir = await navigator.storage.getDirectory();
-        // Clean up any stale temporary outputs from previous sessions
         opfsPath = `bb2-patch-out-${Date.now()}.bin`;
         const handle = (await opfsDir.getFileHandle(opfsPath, { create: true })) as unknown as FileHandleLike;
         if (typeof handle.createSyncAccessHandle === 'function') {
@@ -276,6 +526,8 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
     let downloadBytes = 0;
     let outputBytes = 0;
     let lastReport = 0;
+    const s2T0 = performance.now();
+    const stagePrefix = hasChainStage ? 'Stage 2/2: ' : hasComposite ? '3-Way Merge: ' : '';
 
     const emitProgress = (
       phase: PatchProgressEvent['phase'],
@@ -285,16 +537,19 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
       const now = performance.now();
       if (!force && now - lastReport < 80) return;
       lastReport = now;
-      const elapsed = Math.max(0.001, (now - t0) / 1000);
-      const frac =
+      const elapsed = Math.max(0.001, (now - s2T0) / 1000);
+      const rawFrac =
         expectedOutputBytes > 0
           ? Math.min(0.99, outputBytes / expectedOutputBytes)
           : totalPatchBytes > 0
             ? Math.min(0.99, downloadBytes / totalPatchBytes)
             : 0;
+      const frac = hasChainStage ? 0.45 + rawFrac * 0.54 : rawFrac;
       const progress: PatchProgressEvent = {
         phase,
-        fraction: frac,
+        stageIndex: hasChainStage ? 2 : 1,
+        stageCount: hasChainStage ? 2 : 1,
+        fraction: phase === 'finalize' ? 0.99 : frac,
         bytesDone: expectedOutputBytes > 0 ? outputBytes : downloadBytes,
         bytesTotal: expectedOutputBytes > 0 ? expectedOutputBytes : totalPatchBytes,
         downloadBytes,
@@ -313,7 +568,7 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
         downloadBytes = readB;
         emitProgress(
           'apply-patch',
-          `Applying local patch (${(outputBytes / 1048576).toFixed(1)} MB written)...`,
+          `${stagePrefix}Applying local patch (${(outputBytes / 1048576).toFixed(1)} MB written)...`,
         );
       });
     } else if (req.parts && req.parts.length > 0) {
@@ -322,7 +577,7 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
         const partTag = pCnt > 1 ? ` · part ${pIdx}/${pCnt}` : '';
         emitProgress(
           outputBytes > 0 ? 'apply-patch' : 'download-patch',
-          `Streaming patch (${(dlB / 1048576).toFixed(1)} / ${(totB / 1048576).toFixed(1)} MB${partTag}) · ${(outputBytes / 1048576).toFixed(1)} MB built`,
+          `${stagePrefix}Streaming patch (${(dlB / 1048576).toFixed(1)} / ${(totB / 1048576).toFixed(1)} MB${partTag}) · ${(outputBytes / 1048576).toFixed(1)} MB built`,
         );
       });
     } else {
@@ -344,7 +599,7 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
 
     const result = await decodeVcdiffStream({
       stream: vcdiffStream,
-      source,
+      source: finalSource,
       readTarget,
       signal: controller.signal,
       async onWindow(winData, targetOffset) {
@@ -365,7 +620,7 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
         outputBytes = info.outputBytes;
         const outMb = (outputBytes / 1048576).toFixed(1);
         const totMb = expectedOutputBytes > 0 ? ` / ${(expectedOutputBytes / 1048576).toFixed(1)}` : '';
-        emitProgress('apply-patch', `Building ${req.outputFilename} (${outMb}${totMb} MB · window ${info.windowIndex})...`);
+        emitProgress('apply-patch', `${stagePrefix}Building ${req.outputFilename} (${outMb}${totMb} MB · window ${info.windowIndex})...`);
       },
     });
 
@@ -397,7 +652,7 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
       outputBytes: result.outputBytes,
       outputSha256,
       sha256Verified,
-      windows: result.windows,
+      windows: result.windows + stage1Windows,
       elapsedMs: Math.round(performance.now() - t0),
       delivery,
       opfsPath: delivery === 'opfs' ? opfsPath : undefined,
@@ -424,6 +679,18 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
     }
     throw err;
   } finally {
+    // Always remove temporary Stage 1 intermediate ROM from OPFS
+    if (stage1Sync) {
+      try {
+        stage1Sync.close();
+      } catch {}
+      stage1Sync = null;
+    }
+    if (stage1Dir && stage1Path) {
+      try {
+        await stage1Dir.removeEntry(stage1Path);
+      } catch {}
+    }
     activeControllers.delete(req.id);
   }
 }
@@ -441,6 +708,9 @@ self.onmessage = async (event: MessageEvent<WorkerReq>) => {
   try {
     if (req.type === 'inspect-rom') {
       const result = inspectRom(req);
+      postMsg({ type: 'done', id: req.id, result });
+    } else if (req.type === 'inspect-file') {
+      const result = inspectFile(req);
       postMsg({ type: 'done', id: req.id, result });
     } else if (req.type === 'apply-patch') {
       const result = await applyPatch(req);

@@ -159,6 +159,14 @@ static void copy_bytes(void* dst, const void* src, uint32_t n) {
     }
 }
 
+// Patched to 0 by tools/build_patch.py --no-3d-bgs so the Options menu omits the 3D BACKDROPS row.
+__attribute__((used, aligned(4)))
+const uint32_t OV140_HAS_3D_BACKDROPS = 1u;
+
+static inline uint32_t ov140_has_3d_backdrops(void) {
+    return *(const volatile uint32_t*)&OV140_HAS_3D_BACKDROPS != 0u;
+}
+
 static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     const uint8_t*      orig_pals = (const uint8_t*)0x0219EED8u;
     const Ov140RowMeta* orig_rows = (const Ov140RowMeta*)0x0219EEEAu;
@@ -177,7 +185,9 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     src_rows[num_rows++] = 4u;    // BUTTON MODE
     src_rows[num_rows++] = 0xFEu; // INSTANT UI (bits 1..3: Instant Text + HP/EXP)
     src_rows[num_rows++] = 0xFDu; // FAST SPEED (bits 4..5: 2X Overworld + Battle Anims)
-    src_rows[num_rows++] = 15u;   // 3D BACKDROPS (!bit 11)
+    if (ov140_has_3d_backdrops()) {
+        src_rows[num_rows++] = 15u;   // 3D BACKDROPS (!bit 11)
+    }
     src_rows[num_rows++] = 16u;   // BATTLE INFO (bit 12)
     src_rows[num_rows++] = 0xFFu; // OVERWORLD ENC. (Config+0 !bit 15)
     src_rows[num_rows++] = 0xFAu; // QUICK SAVE (Config+0 bit 13)
@@ -469,16 +479,19 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     } else {
         ext = s + 5;
     }
-    ext[0] = instant_ui;
-    ext[1] = fast_speed;
-    ext[2] = bd3d;
-    ext[3] = binfo;
-    ext[4] = ow_enc;
-    ext[5] = (uint8_t)get_cfg_bit(BB2_CFG0_QUICK_SAVE_BIT, 0u);
-    ext[6] = (uint8_t)get_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, 1u);
-    ext[7] = (uint8_t)get_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, 0u);
-    ext[8] = s_ov140_color_val;
-    for (uint32_t i = (uint32_t)(ext - s) + 9u; i < 17u; ++i) {
+    uint32_t ei = 0u;
+    ext[ei++] = instant_ui;
+    ext[ei++] = fast_speed;
+    if (ov140_has_3d_backdrops()) {
+        ext[ei++] = bd3d;
+    }
+    ext[ei++] = binfo;
+    ext[ei++] = ow_enc;
+    ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_QUICK_SAVE_BIT, 0u);
+    ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, 1u);
+    ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, 0u);
+    ext[ei++] = s_ov140_color_val;
+    for (uint32_t i = (uint32_t)(ext - s) + ei; i < 17u; ++i) {
         s[i] = 0u;
     }
     return B2_OV140_GetGameData(arg0);
@@ -515,19 +528,27 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     c_hook_ov140_commit_vanilla(s);
 
     uint8_t* ext = is_battle_style_locked() ? (s + 4) : (s + 5);
+    uint32_t prevFlags = B2_Collection_GetOptionFlags();
     uint32_t rawColor = s_ov140_color_defaulted ? 0u : (uint32_t)s_ov140_color_val;
     uint32_t flags = (1u << 10) | (((rawColor ^ 0xCu) & 0xFu) << 6);
-    if (ext[0]) flags |= 0x0Eu;
-    if (ext[1]) flags |= 0x30u;
-    if (ext[0] || ext[1]) flags |= 0x01u;
-    if (ext[2] == 0u) flags |= (1u << 11);
-    if (ext[3]) flags |= (1u << 12);
+    uint32_t ei = 0u;
+    uint8_t instant_ui = ext[ei++];
+    uint8_t fast_speed = ext[ei++];
+    if (instant_ui) flags |= 0x0Eu;
+    if (fast_speed) flags |= 0x30u;
+    if (instant_ui || fast_speed) flags |= 0x01u;
+    if (ov140_has_3d_backdrops()) {
+        if (ext[ei++] == 0u) flags |= (1u << 11);
+    } else {
+        flags |= (prevFlags & (1u << 11));
+    }
+    if (ext[ei++]) flags |= (1u << 12);
 
     B2_Collection_SetOptionFlags(flags);
-    set_cfg_bit(BB2_CFG0_OW_ENC_OFF_BIT, ext[4] ? 1u : 0u, 1u);
-    set_cfg_bit(BB2_CFG0_QUICK_SAVE_BIT, ext[5] ? 1u : 0u, 0u);
-    set_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, ext[6] ? 1u : 0u, 1u);
-    set_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, ext[7] ? 1u : 0u, 0u);
+    set_cfg_bit(BB2_CFG0_OW_ENC_OFF_BIT, ext[ei++] ? 1u : 0u, 1u);
+    set_cfg_bit(BB2_CFG0_QUICK_SAVE_BIT, ext[ei++] ? 1u : 0u, 0u);
+    set_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, ext[ei++] ? 1u : 0u, 1u);
+    set_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, ext[ei++] ? 1u : 0u, 0u);
 
     B2_Snd_PlaySE(0x558u);
     procState[0] = 0x0219D18Du;
