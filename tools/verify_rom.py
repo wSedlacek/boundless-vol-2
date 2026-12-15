@@ -11,12 +11,15 @@ from tools.build_patch import (
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    ABILITY_DESC_UPDATES, patch_gen5_text_table,
+    ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script,
     load_dexnav_binaries, patch_pokedex_navbar_sprites,
-    build_intro_white2_skin_bmds,
+    build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
+    build_bw1_trainer_card_assets, build_bw1_mini_sprite_assets,
+    build_bw1_fly_assets, build_bw1_xtransceiver_assets,
 )
+from tools.workspace import find_vanilla_black1
 from tools.patch_features import (
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, COL_AL6_BSS_SIZE, PAYLOAD_ADDR,
@@ -250,6 +253,8 @@ def main():
     ptr_hook_map = {}
     for oid, addr, sn, _ in hooks['ov_ptr']:
         ptr_hook_map.setdefault(oid, []).append((addr, syms[sn] | 1, sn))
+    for oid, addr, sn, _ in hooks['ov_data_ptr']:
+        ptr_hook_map.setdefault(oid, []).append((addr, syms[sn], sn))
     byte_patch_map = {}
     for oid, addr, _, new_b, desc in hooks['ov_bytes']:
         byte_patch_map.setdefault(oid, []).append((addr, new_b, desc))
@@ -433,7 +438,8 @@ def main():
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
         'a/0/0/2', 'a/0/0/3', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-        'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/1/6/9', 'a/2/4/7',
+        'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/2/4', 'a/1/3/2',
+        'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/1/6/9', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
@@ -456,15 +462,38 @@ def main():
         if idx not in (13, 28, 45):
             assert bytes(n157_enh.files[idx]) == bytes(n157_col.files[idx]), f'Unintended a/1/5/7[{idx}] change!'
 
-    # Verify White 2 intro trainer skin picker BMD0s (a/1/6/8[33]=Boy, [34]=Girl) in all builds
+    # Verify White 2 intro skin picker BMD0s ([33..34]) + BW1/BW2 style picker BMD0s ([35..38]) & BW1 protagonist NARCs
+    bw1_path = find_vanilla_black1()
+    assert bw1_path is not None, 'Missing clean Pokémon Black/White 1 ROM for BW1 protagonist verification!'
+    r_bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_path))
+
     n168_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/1/6/8']])
     n168_col = ndspy.narc.NARC(r_col.files[f_col['a/1/6/8']])
     exp_w2_boy, exp_w2_girl = build_intro_white2_skin_bmds(n168_col)
-    assert len(n168_enh.files) == 35, f'Expected 35 files in a/1/6/8, got {len(n168_enh.files)}'
+    exp_b2_sb, exp_b2_sg, exp_w2_sb, exp_w2_sg = build_intro_bw1_style_bmds(n168_col, r_bw1)
+    assert len(n168_enh.files) == 39, f'Expected 39 files in a/1/6/8, got {len(n168_enh.files)}'
     for idx in range(33):
         assert bytes(n168_enh.files[idx]) == bytes(n168_col.files[idx]), f'Unintended a/1/6/8[{idx}] change!'
     assert bytes(n168_enh.files[33]) == exp_w2_boy, 'a/1/6/8[33] White 2 Boy skin picker BMD0 mismatch!'
     assert bytes(n168_enh.files[34]) == exp_w2_girl, 'a/1/6/8[34] White 2 Girl skin picker BMD0 mismatch!'
+    assert bytes(n168_enh.files[35]) == exp_b2_sb, 'a/1/6/8[35] Black 2 Boy BW1/BW2 style BMD0 mismatch!'
+    assert bytes(n168_enh.files[36]) == exp_b2_sg, 'a/1/6/8[36] Black 2 Girl BW1/BW2 style BMD0 mismatch!'
+    assert bytes(n168_enh.files[37]) == exp_w2_sb, 'a/1/6/8[37] White 2 Boy BW1/BW2 style BMD0 mismatch!'
+    assert bytes(n168_enh.files[38]) == exp_w2_sg, 'a/1/6/8[38] White 2 Girl BW1/BW2 style BMD0 mismatch!'
+
+    for narc_path, exp_extra in (
+        ('a/0/3/0', build_bw1_mini_sprite_assets(r_bw1)),
+        ('a/0/3/9', build_bw1_trainer_card_assets(ndspy.narc.NARC(r_col.files[f_col['a/0/3/9']]), r_bw1)),
+        ('a/1/1/6', build_bw1_fly_assets(r_bw1)),
+        ('a/1/3/2', build_bw1_xtransceiver_assets(r_bw1)),
+    ):
+        ne = ndspy.narc.NARC(r_enh.files[f_enh[narc_path]])
+        nc = ndspy.narc.NARC(r_col.files[f_col[narc_path]])
+        assert len(ne.files) == len(nc.files) + len(exp_extra), f'{narc_path} count mismatch!'
+        for idx in range(len(nc.files)):
+            assert bytes(ne.files[idx]) == bytes(nc.files[idx]), f'Unintended {narc_path}[{idx}] change!'
+        for j, exp_b in enumerate(exp_extra):
+            assert bytes(ne.files[len(nc.files) + j]) == exp_b, f'{narc_path}[{len(nc.files)+j}] BW1 asset mismatch!'
 
     # Verify native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP) in all builds
     n296_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/2/9/6']])
@@ -526,6 +555,10 @@ def main():
     for idx in range(len(n002_enh.files)):
         if idx == 2:
             assert bytes(n002_enh.files[idx]) == bytes(n002_cw.files[idx])
+        elif idx == 54:
+            expected_54 = patch_gen5_text_table(bytes(n002_col.files[54]), INTRO_BW1_TEXT_UPDATES)
+            assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] BW1 intro trainer prompt mismatch!'
+            _verify_gen5_forward_key(bytes(n002_enh.files[54]), [11, 40, 41, 49, 50], 'a/0/0/2[54]')
         elif idx == 375:
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'

@@ -22,6 +22,7 @@ typedef uint32_t  (*fn_u32_ptr)(void*);
 typedef uint32_t  (*fn_u32_ptr_u16)(void*, uint16_t);
 typedef uint32_t  (*fn_u32_ptr_u32)(void*, uint32_t);
 typedef uint32_t  (*fn_u32_ptr_2u32)(void*, uint32_t, uint32_t);
+typedef uint32_t  (*fn_u32_ptr_3u32)(void*, uint32_t, uint32_t, uint32_t);
 typedef uint32_t  (*fn_u32_2ptr)(void*, void*);
 typedef uint32_t  (*fn_u32_ptr_2ptr)(void*, void*, void*);
 typedef uint32_t  (*fn_u32_3ptr)(void*, void*, void*);
@@ -167,8 +168,8 @@ typedef void      (*fn_void_u32_ptr_u32)(uint32_t, void*, uint32_t);
 #define B2_COL_BATTLE_INFO_BSS          0x0223635Cu
 
 // Relocated Overworld Encounters layout inside Autoload[7] (matching tools/build_patch.py)
-#define BB2_OW_AL6_BASE                 0x0223DB80u
-#define BB2_OW_BSS_BASE                 0x0223EF80u
+#define BB2_OW_AL6_BASE                 0x0223EB80u
+#define BB2_OW_BSS_BASE                 0x0223FF80u
 #define BB2_OW_BSS_SIZE                 0x00000D40u
 
 // ============================================================================

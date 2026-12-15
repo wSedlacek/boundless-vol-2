@@ -18,6 +18,7 @@ CLEAN_B2_SHA1 = "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb"
 CLEAN_B2_SIZE = 536870912
 
 CLEAN_W2_SHA256 = "3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446"
+CLEAN_B1_SHA256 = "b9979189d299a0231d01c8885c0d054b706976ffc75427ca59d84e0ce1493034"
 
 _B2_FILENAMES = (
     "Pokémon Black 2 (USA, Europe).nds",
@@ -28,6 +29,14 @@ _W2_FILENAMES = (
     "Pokémon White 2 (USA, Europe).nds",
     "Poke\u0301mon White 2 (USA, Europe).nds",
     "white2.nds",
+)
+_B1_FILENAMES = (
+    "Pokémon Black (USA, Europe).nds",
+    "Poke\u0301mon Black (USA, Europe).nds",
+    "Pokémon White (USA, Europe).nds",
+    "Poke\u0301mon White (USA, Europe).nds",
+    "black.nds",
+    "black1.nds",
 )
 
 
@@ -132,6 +141,10 @@ def find_vanilla_black2(explicit: str | Path | None = None) -> Path | None:
 
 def find_vanilla_white2(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "WHITE2_ROM", _W2_FILENAMES)
+
+
+def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
+    return _find_vanilla_rom(explicit, "BLACK1_ROM", _B1_FILENAMES)
 
 
 def find_shared_save_collection(explicit_3ds: str | Path | None = None) -> Path | None:

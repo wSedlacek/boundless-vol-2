@@ -41,15 +41,15 @@ NUZ_AL4_FLAG_ADDR = 0x02216370         # 1 B: 0x0F (Nuzlocke intro script table 
 NUZ_BATTLE_STYLE_ADDR = 0x02233D5C     # B2_Nuzlocke_GetBattleStyle in Collection r29.1 AL[6]
 
 # Autoload[7] payload + Overworld Encounters layout:
-# - payload.bin:  0x02236780..0x0223DB80 (29,696 B max slot)
-# - OW AL6:       0x0223DB80..0x0223E934 (0x0DB4 B)
-# - OW AL7:       0x0223E940..0x0223EF80 (0x0640 B)
-# - OW BSS:       0x0223EF80..0x0223FCC0 (0x0D40 B via Autoload[7].bss)
+# - payload.bin:  0x02236780..0x0223EB80 (33,792 B max slot)
+# - OW AL6:       0x0223EB80..0x0223F934 (0x0DB4 B)
+# - OW AL7:       0x0223F940..0x0223FF80 (0x0640 B)
+# - OW BSS:       0x0223FF80..0x02240CC0 (0x0D40 B via Autoload[7].bss)
 PAYLOAD_ADDR = 0x02236780
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE = 0x001A1D00        # Collection r29.1 Heap 1 size
-NDS_HEAP1_NEW_SIZE = 0x00196E00        # Layer 1 Base (ArenaLo 0x02241200 + 0x6000 + Heap1 = 0x023DE000)
+NDS_HEAP1_NEW_SIZE = 0x00195E00        # Layer 1 Base (ArenaLo 0x02242200 + 0x6000 + Heap1 = 0x023DE000)
 
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
@@ -60,9 +60,9 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x0223DB80
-OW_NEW_AL7_BASE = 0x0223E940
-OW_NEW_BSS_BASE = 0x0223EF80
+OW_NEW_AL6_BASE = 0x0223EB80
+OW_NEW_AL7_BASE = 0x0223F940
+OW_NEW_BSS_BASE = 0x0223FF80
 
 # Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] + ITCM symbol relocations + Collection r29.1 wild-battle chain
 OW_AL4_V9_TO_V10 = {
@@ -77,9 +77,9 @@ OW_AL4_HOOK_ADDR = 0x0220E48A
 OW_AL4_HOOK_ORIG = 0x0220F62C
 
 # Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (6 self-contained blobs in Autoload[8])
-DEF_MOVES_BASE       = 0x0223FCC0
-DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x0223FCC0..0x02240EB0
-DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x02240EB0..0x022411F0)
+DEF_MOVES_BASE       = 0x02240CC0
+DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x02240CC0..0x02241EB0
+DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x02241EB0..0x022421F0)
 DEF_MOVE_BLOBS = (
     # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
     ('DEF_AL4_TAIL',   12, 0x00000, 0x02235340, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),
@@ -89,7 +89,7 @@ DEF_MOVE_BLOBS = (
     ('DEF_AL8_MOVES',   8, 0x01380, 0x02233400, 0x0380, 0x0B20, 0x0000, 0x0340, 28, 1),
     ('DEF_AL13_TMTBL', 13, 0x00000, 0x02236B80, 0x0348, 0x0EA0, 0x0000, 0x0000,  0, 0),
 )
-DEF_MOVES_END = DEF_MOVES_BASE + DEF_MOVES_TOTAL_SIZE  # 0x02240EB0
+DEF_MOVES_END = DEF_MOVES_BASE + DEF_MOVES_TOTAL_SIZE  # 0x02241EB0
 DEF_CUSTOM_RAM_LO = 0x02232080
 DEF_CUSTOM_RAM_HI = 0x02237210
 DEF_002_MOVE_INDICES = (17, 19, 63, 64, 402, 403)
@@ -125,6 +125,7 @@ class FeaturePatch:
     ov_bl_hooks: tuple[tuple[int, int, str, int], ...] = ()          # (ov_id, addr, sym, exp_orig_target)
     ov_entry_hooks: tuple[tuple[int, int, str, str], ...] = ()       # (ov_id, addr, sym, exp_first4_hex)
     ov_ptr_hooks: tuple[tuple[int, int, str, int], ...] = ()         # (ov_id, addr, sym, exp_orig_ptr) [Thumb |1]
+    ov_data_ptr_patches: tuple[tuple[int, int, str, int], ...] = ()  # (ov_id, addr, sym, exp_orig_ptr) [raw addr]
     ov_byte_patches: tuple[tuple[int, int, bytes, bytes, str], ...] = ()
     ov_veneers: tuple[tuple[int, int, str, bytes], ...] = ()         # (ov_id, addr, sym, exp_orig_12bytes)
 
@@ -563,6 +564,20 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (0x021FF3DE, 'Hook_Dex_FormMsgId',    0x021FE1CC),
         ),
     ),
+    FeaturePatch(
+        id='bw1_trainers',
+        name='Original Black & White Protagonists (Hilbert & Hilda)',
+        source='src/bw1_trainers.c',
+        al4_entry_hooks=(
+            (0x02215800, 'Hook_Intro_InitSkin',   'f8b51b4b'),
+            (0x02215894, 'Hook_Intro_PickSkin',   'f8b50c68'),
+            (0x02215A00, 'Hook_Skin_Remap32',     '02000800'),
+            (0x02215A7C, 'Hook_Skin_Remap8_Read', '70b51e00'),
+        ),
+        ov_data_ptr_patches=(
+            (294, 0x021A3064, 'Hook_Intro_ScriptTable', 0x02235350),
+        ),
+    ),
 )
 
 
@@ -656,6 +671,10 @@ def validate_feature_registry(
             claim(f'OV{oid}', addr, 4, f'{feat.id}:{sym}')
             check_sym(sym, feat.id)
             n_sites += 1
+        for oid, addr, sym, _ in feat.ov_data_ptr_patches:
+            claim(f'OV{oid}', addr, 4, f'{feat.id}:{sym}')
+            check_sym(sym, feat.id)
+            n_sites += 1
         for oid, addr, exp_b, new_b, desc in feat.ov_byte_patches:
             assert len(exp_b) == len(new_b), f'{feat.id} OV{oid} patch len mismatch: {desc}'
             claim(f'OV{oid}', addr, len(new_b), f'{feat.id}:{desc}')
@@ -688,6 +707,7 @@ def collect_hooks(features: tuple[FeaturePatch, ...] = LAYER1_FEATURES) -> dict[
         'ov_bl': [],
         'ov_entry': [],
         'ov_ptr': [],
+        'ov_data_ptr': [],
         'ov_bytes': [],
         'ov_veneers': [],
     }
@@ -706,6 +726,7 @@ def collect_hooks(features: tuple[FeaturePatch, ...] = LAYER1_FEATURES) -> dict[
         out['ov_bl'].extend(feat.ov_bl_hooks)
         out['ov_entry'].extend(feat.ov_entry_hooks)
         out['ov_ptr'].extend(feat.ov_ptr_hooks)
+        out['ov_data_ptr'].extend(feat.ov_data_ptr_patches)
         out['ov_bytes'].extend(feat.ov_byte_patches)
         out['ov_veneers'].extend(feat.ov_veneers)
     return out

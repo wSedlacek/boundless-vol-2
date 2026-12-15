@@ -15,6 +15,7 @@ from workspace import (  # noqa: E402
     find_bw2_3ds,
     find_libretro_core,
     find_shared_save_collection,
+    find_vanilla_black1,
     find_vanilla_black2,
     find_vanilla_white2,
 )
@@ -71,8 +72,10 @@ def main() -> int:
 
     b2 = find_vanilla_black2()
     w2 = find_vanilla_white2()
+    b1 = find_vanilla_black1()
     row(b2 is not None, "Vanilla Black 2 ROM", str(b2) if b2 else "set BLACK2_ROM")
     row(w2 is not None, "Vanilla White 2 ROM", str(w2) if w2 else "set WHITE2_ROM")
+    row(b1 is not None, "Vanilla Black 1 ROM", str(b1) if b1 else "set BLACK1_ROM")
 
     for label, rel in (
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
