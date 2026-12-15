@@ -22,11 +22,11 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover { 
 .guide-modal .gm-shell { width: min(1060px, 100%); max-width: 100%; max-height: 100%; }
 .guide-modal[data-mtype="dex"] .gm-shell { height: min(760px, 100%); }
 .guide-modal[data-mtype="dex"] .gm-body { display: flex; flex-direction: column; overflow: hidden; padding: 12px 18px 12px; }
-.guide-modal[data-mtype="tracker"] .gm-shell { width: min(920px, 100%); }
+.guide-modal[data-mtype="tracker"] .gm-shell { width: min(920px, 100%); height: min(720px, 100%); max-height: 100%; }
 .guide-modal[data-mtype="tr"] .gm-shell { width: min(940px, 100%); }
 .guide-modal[data-mtype="move"] .gm-shell,
 .guide-modal[data-mtype="item"] .gm-shell,
-.guide-modal[data-mtype="ab"] .gm-shell { width: min(760px, 100%); max-height: min(680px, 100%); }
+.guide-modal[data-mtype="ab"] .gm-shell { width: min(760px, 100%); height: min(640px, 100%); max-height: 100%; }
 .guide-modal[data-mtype="move"] .gm-body,
 .guide-modal[data-mtype="item"] .gm-body,
 .guide-modal[data-mtype="ab"] .gm-body {
@@ -104,7 +104,7 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover { 
   border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; overflow: hidden;
 }
 .gm-list-scroll {
-  flex: 1 1 auto; min-height: 0; max-height: 360px; overflow-y: auto; overflow-x: hidden;
+  flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden;
   padding: 8px; scrollbar-width: thin; overscroll-behavior: contain;
 }
 .gm-empty-state {
@@ -128,8 +128,8 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover { 
 @media (max-width: 720px) {
   .guide-modal[data-mtype="move"] .gm-shell,
   .guide-modal[data-mtype="item"] .gm-shell,
-  .guide-modal[data-mtype="ab"] .gm-shell { max-height: min(600px, 100%); }
-  .gm-list-scroll { max-height: 290px; }
+  .guide-modal[data-mtype="ab"] .gm-shell { height: min(600px, 100%); max-height: 100%; }
+  .guide-modal[data-mtype="tracker"] .gm-shell { height: min(640px, 100%); max-height: 100%; }
   .gm-search-inp { width: 100%; }
 }
 .gm-shell:focus { outline: none; }
