@@ -34,7 +34,7 @@ OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
@@ -53,8 +53,9 @@ help:
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
 	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
 	@echo "  make guide            Build the self-contained Redux HTML Strategy Guide (docs/redux/redux_full_guide.html)"
-	@echo "  make guide-pages      Build the internet-optimized multi-file GitHub Pages bundle (build/pages/)"
-	@echo "  make serve-pages      Build & preview the GitHub Pages bundle locally on http://127.0.0.1:8080"
+	@echo "  make guide-pages      Export data/WebP assets and build the Svelte 5 + Vite PWA bundle (web/dist/)"
+	@echo "  make serve-pages      Build & preview the production PWA locally on http://127.0.0.1:4173"
+	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
@@ -226,11 +227,19 @@ guide: build/nds_map_render
 
 guide-pages:
 	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
-	PYTHONPATH=. "$$PY" tools/guide/build_pages_site.py --src docs/redux/redux_full_guide.html --out build/pages
+	PYTHONPATH=. "$$PY" tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web
+	@cd web && (test -d node_modules || npm ci) && npm run build
 
 serve-pages: guide-pages
-	@echo "Serving optimized Strategy Guide at http://127.0.0.1:8080/ (Ctrl+C to stop)"
-	@python3 -m http.server 8080 --bind 127.0.0.1 --directory build/pages
+	@echo "Serving Svelte 5 PWA production bundle at http://127.0.0.1:4173/ (Ctrl+C to stop)"
+	@cd web && npm run preview -- --host 127.0.0.1 --port 4173
+
+web-dev:
+	@if [ ! -f web/src/generated/meta.json ]; then \
+		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+		PYTHONPATH=. "$$PY" tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web; \
+	fi
+	@cd web && (test -d node_modules || npm ci) && npm run dev
 
 check-patches:
 	PYTHONPATH=. $(PYTHON) tools/update_patches.py --check

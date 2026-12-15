@@ -37,3 +37,17 @@ research/sources/
 .vscode/
 .idea/
 *.swp
+
+# Svelte + Vite web app build outputs & generated guide assets (exported in 4s via export_web_data.py)
+web/node_modules/
+web/dist/
+web/src/generated/
+web/public/maps/
+web/public/mon/
+web/public/shiny/
+web/public/tr/
+web/public/items/
+web/public/ui/
+web/public/chunks/
+web/public/data/
+web/public/icons/
