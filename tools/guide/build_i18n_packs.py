@@ -25,7 +25,6 @@ from __future__ import annotations
 import concurrent.futures
 import glob
 import json
-import os
 import re
 import sys
 import time
@@ -107,31 +106,6 @@ def should_skip_text(s: str) -> bool:
     if re.match(r"^(?:EN|FR|IT|ES|JA|日本語)$", s):
         return True
     return False
-
-
-def load_rom_proper_nouns() -> set[str]:
-    proper: set[str] = set()
-    for p in glob.glob(str(WEB / "public" / "data" / "dex_idx.*.json")):
-        dex = json.loads(Path(p).read_text(encoding="utf-8"))
-        for m in dex:
-            if isinstance(m, dict) and m.get("n"):
-                proper.add(str(m["n"]).strip())
-            elif isinstance(m, list) and len(m) > 2:
-                proper.add(str(m[2]).strip())
-    for p in glob.glob(str(WEB / "public" / "data" / "core.*.json")):
-        core = json.loads(Path(p).read_text(encoding="utf-8"))
-        for mv in (core.get("moves") or {}).values():
-            if isinstance(mv, list) and mv:
-                proper.add(str(mv[0]).strip())
-    for p in glob.glob(str(WEB / "public" / "data" / "pf.*.json")):
-        pf = json.loads(Path(p).read_text(encoding="utf-8"))
-        for ab in pf.get("abilities") or []:
-            if isinstance(ab, str):
-                proper.add(ab.strip())
-        for it in (pf.get("itemsById") or {}).values():
-            if isinstance(it, list) and it:
-                proper.add(str(it[0]).strip())
-    return proper
 
 
 def extract_svelte_template_html(src: str) -> str:

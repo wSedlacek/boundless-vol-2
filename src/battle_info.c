@@ -1,6 +1,6 @@
 // Layer 1 Base Enhanced — Battle Info HUD Redesign (Backported from 3DS Port)
 //
-// Upgrades Boundless Collection r26's Battle Info (OV 168 + AL[6]) with:
+// Upgrades Boundless Collection r29.1's Battle Info (OV 168 + AL[6]) with:
 //   1. Compact 9x9 Rounded Type Badges with 5x5 Pokemon HOME-style white emblems
 //      and diagonal '/' dual-type split (1 OAM sprite per battler, 3 dynamic
 //      16-color palettes shared across 6 slots supporting all 18x18 dual types).
@@ -11,10 +11,10 @@
 //      using unused PALFADE_BUFFER_SUB_BG Palette 13 slots 11..15 with 1px dark
 //      rim, glossy top bevel, and 5px drop-shadowed glyphs (Singles/Doubles/Triples),
 //      plus move-name right-clamping so long names never collide with pills.
-//   4. Preserves Collection r27's Battle Bag Poke Ball Catch % overlay (0x02233664)
+//   4. Preserves Collection r29.1's Battle Bag Poke Ball Catch % overlay
 //      and Options Menu BATTLE INFO toggle bit (Config::padding2 bit 12).
 
-#include <stdint.h>
+#include "bw2_addrs.h"
 
 #define ABIL_EELEVATE 312u
 
@@ -23,23 +23,9 @@
                 ((((uint32_t)(g) >> 3) & 31u) << 5) | \
                 ((((uint32_t)(b) >> 3) & 31u) << 10)))
 
-// Verified BW2 USA v1.0.10 ARM9 / OV 167 / OV 168 / AL[4] / AL[6] addresses
-typedef uint32_t (*fn_u32_void)(void);
-typedef uint32_t (*fn_u32_u32)(uint32_t);
-typedef uint32_t (*fn_u32_2u32)(uint32_t, uint32_t);
-typedef uint32_t (*fn_u32_ptr)(void*);
-typedef uint32_t (*fn_u32_ptr_u32)(void*, uint32_t);
-typedef void*    (*fn_ptr_2u32)(uint32_t, uint32_t);
-typedef void*    (*fn_ptr_3u32)(uint32_t, uint32_t, uint32_t);
-typedef void*    (*fn_ptr_ptr_u32)(void*, uint32_t);
-typedef void     (*fn_void_u32)(uint32_t);
-typedef void     (*fn_void_ptr)(void*);
-typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
-typedef void     (*fn_void_ptr_2u32)(void*, uint32_t, uint32_t);
-typedef void     (*fn_void_2ptr)(void*, const void*);
-typedef void     (*fn_void_3ptr)(void*, void*, void*);
-typedef void     (*fn_void_ptr_ptr_u32)(void*, void*, uint32_t);
-typedef void     (*fn_void_u32_ptr_u32)(uint32_t, const void*, uint32_t);
+// Verified BW2 USA v1.1.0 ARM9 / OV 167 / OV 168 / AL[4] / AL[6] addresses
+typedef void     (*fn_void_2ptr_c)(void*, const void*);
+typedef void     (*fn_void_u32_cptr_u32)(uint32_t, const void*, uint32_t);
 typedef uint32_t (*fn_load_pltt)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*fn_load_cell)(void*, uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*fn_alloc_char)(uint32_t, uint32_t, uint32_t);
@@ -52,8 +38,7 @@ typedef uint32_t (*fn_font_width)(void*, void*, uint32_t);
 typedef void     (*fn_text_draw)(void*, int32_t, int32_t, void*, void*);
 typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 
-#define B2_Col_GetFlags               ((fn_u32_void)0x02232089u)
-#define B2_COL_VIEW_CORE_PTR          ((void* volatile*)0x02236050u)
+#define B2_Col_GetFlags               B2_Collection_GetOptionFlags
 
 #define B2_AL4_BattleViewGauge_Main   ((fn_void_ptr)0x02221731u)
 #define B2_AL4_BattleViewGauge_Exit   ((fn_void_ptr)0x02221741u)
@@ -78,7 +63,7 @@ extern void c_dex_register_mega_seen(uint32_t species, uint32_t form, uint32_t i
 
 #define B2_OV168_GetPaletteFade       ((fn_u32_void)0x021E00B9u)
 #define B2_OV168_GetBattleType        ((fn_u32_void)0x021E00F9u)
-#define B2_OV168_DrawMoveTiles        ((fn_void_2ptr)0x021ED81Du)
+#define B2_OV168_DrawMoveTiles        ((fn_void_2ptr_c)0x021ED81Du)
 #define B2_OV168_DrawTargetPanels     ((fn_void_3ptr)0x021EDC59u)
 
 #define B2_PML_MoveGetParam           ((fn_u32_2u32)0x02021281u)
@@ -98,7 +83,7 @@ extern void c_dex_register_mega_seen(uint32_t species, uint32_t form, uint32_t i
 #define B2_CLACT_WriteCharData        ((fn_write_char)0x0204BAB9u)
 #define B2_CLACT_LoadPlttRange        ((fn_load_pltt)0x0204BBB9u)
 #define B2_CLACT_FreePltt             ((fn_void_u32)0x0204BCD1u)
-#define B2_CLACT_ReplacePlttData      ((fn_void_u32_ptr_u32)0x0204BD11u)
+#define B2_CLACT_ReplacePlttData      ((fn_void_u32_cptr_u32)0x0204BD11u)
 #define B2_CLACT_GetPlttVramAddr      ((fn_u32_2u32)0x0204BDC1u)
 #define B2_CLACT_LoadCellAnims        ((fn_load_cell)0x0204BDE1u)
 #define B2_CLACT_FreeCellAnims        ((fn_void_u32)0x0204BE65u)
@@ -132,7 +117,7 @@ typedef struct {
     int16_t y;
 } CellActorPos;
 
-// Stored directly in Collection r27's freed Battle Info BSS (0x02236054..0x022361F0,
+// Stored directly in Collection r29.1's freed Battle Info BSS (0x0223635C..0x022364F8,
 // 412 bytes zeroed by do_autoload at boot -> 0 bytes added to payload.bin!).
 typedef struct {
     void*    gauge;
@@ -148,7 +133,7 @@ typedef struct {
     uint16_t targetMove;
 } Bb2TypeIconOverlay;
 
-#define S_OVERLAY ((Bb2TypeIconOverlay*)0x02236054u)
+#define S_OVERLAY ((Bb2TypeIconOverlay*)B2_COL_BATTLE_INFO_BSS)
 
 static inline int battle_info_enabled(void) {
     return (B2_Col_GetFlags() & (1u << 12)) != 0u;

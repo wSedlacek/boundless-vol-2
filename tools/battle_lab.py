@@ -27,7 +27,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import datetime as dt
-import hashlib
 import json
 import os
 import struct
@@ -42,6 +41,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 import headless_nds  # noqa: E402
 import nds_harness  # noqa: E402
+from patch_features import COL_VIEW_CORE_PTR  # noqa: E402
 
 CASES_PATH = ROOT / "tests" / "replays" / "battle_cases.json"
 OUT_ROOT = ROOT / "build" / "battle-lab"
@@ -49,7 +49,7 @@ STATE_CACHE_DIR = ROOT / "build" / "nds-state-cache"
 
 # Verified live BW2 / Boundless Black 2 Main RAM pointers & struct offsets
 # (from src/battle_info.c and pokebw2 include/battle/{battle_main,battle_pokemon_param}.h)
-ADDR_VIEW_CORE_PTR = 0x02236050   # BattleViewCore* stored by Collection hook
+ADDR_VIEW_CORE_PTR = COL_VIEW_CORE_PTR   # BattleViewCore* stored by Collection r29.1 hook
 VIEW_CORE_OFF_MAIN_MOD = 0x00     # BattleMainModule*
 VIEW_CORE_OFF_PCON = 0x08         # BattlePokemonCon*
 PCON_SIZE = 0xE8                  # sizeof(BattlePokemonCon)

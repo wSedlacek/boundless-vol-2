@@ -79,19 +79,6 @@ Hook_OV140_Step:
     bl   c_hook_ov140_step
     pop  {r4, pc}
 
-.global Hook_OV140_AfterCreateSprites
-.thumb_func
-.align 2
-Hook_OV140_AfterCreateSprites:
-    @ Caller (OV 140 @ 0x0219DA06): r0=cursorSpr, r1=6, r2=1, r7=work, r5=heap
-    push {r4, lr}
-    sub  sp, #8
-    str  r5, [sp, #0]
-    movs r3, r7
-    bl   c_hook_ov140_after_create_sprites
-    add  sp, #8
-    pop  {r4, pc}
-
 .global Hook_OV140_Scroll
 .thumb_func
 .align 2
@@ -115,25 +102,6 @@ Hook_OV140_SetBtnSpriteAnm:
     bl   c_hook_ov140_set_btn_sprite_anm
     add  sp, #8
     pop  {r6, pc}
-
-.global Hook_OV140_TickSprites
-.thumb_func
-.align 2
-Hook_OV140_TickSprites:
-    @ Caller (OV 140 @ 0x0219EAF0): r6=work+0x1C4 (frameCounterPtr)
-    push {r4, lr}
-    movs r0, r6
-    bl   c_hook_ov140_tick_sprites
-    pop  {r4, pc}
-
-.global Hook_OV140_FreeSprites
-.thumb_func
-.align 2
-Hook_OV140_FreeSprites:
-    @ Caller (OV 140 @ 0x0219E03E): r0=clactUnit
-    push {r4, lr}
-    bl   c_hook_ov140_free_sprites
-    pop  {r4, pc}
 
 .global Hook_OV140_FreeWins
 .thumb_func

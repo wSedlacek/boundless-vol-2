@@ -2,7 +2,7 @@
 """
 Ingest FULL movepools (level-up, evo, TM, HM, tutor, egg) and evolution graphs into
 research/romhack_analysis.sqlite across 7 deep-data ROM hacks:
-  1. bb2_v10_definitive (NDS ROM binary: a/0/1/6, a/0/1/8, a/0/1/9, a/1/2/4, a/0/2/5[1535] TML1)
+  1. bb2_v10_definitive (NDS ROM binary: a/0/1/6, a/0/1/8, a/0/1/9, a/1/2/4, a/0/2/5[1687] TML1)
   2. cascade_white_2    (NDS ROM binary: ARM9 TM table + a/0/1/6, a/0/1/8, a/0/1/9, a/1/2/4, diffed vs Vanilla W2)
   3. yellow_legacy      (pokemonlegacy.com game-data.json, diffed vs vanilla)
   4. crystal_legacy     (pokemonlegacy.com game-data.json, diffed vs vanilla)
@@ -246,7 +246,8 @@ def ingest_nds_movepools(conn: sqlite3.Connection, slug: str, rom_path: str, ref
 
     tml1 = None
     if is_bb2:
-        tml1 = ndspy.narc.NARC(rom.getFileByName('a/0/2/5')).files[1535]
+        n025 = ndspy.narc.NARC(rom.getFileByName('a/0/2/5'))
+        tml1 = n025.files[1687] if len(n025.files) > 1687 and n025.files[1687][:4] == b'TML1' else n025.files[1535]
 
     # Optional reference ROM for is_changed_from_vanilla detection
     ref_pers = ref_lvlup = ref_eggs = ref_tm_list = None
@@ -305,12 +306,15 @@ def ingest_nds_movepools(conn: sqlite3.Connection, slug: str, rom_path: str, ref
                 chg = 1 if (ref_pers and mv not in ref_tm_set) else 0
                 ls_rows.append((hack_id, sname, '', mv, mtype, None, code, chg))
 
-        # 3. BB2 extra TMs: TM96..TM125 (a/0/2/5[1535] TML1)
-        if tml1 is not None and (sid >> 3) < 194:
-            for r, (code, mv) in enumerate(BB2_EXTRA_TMS):
-                if tml1[8 + r * 194 + (sid >> 3)] & (1 << (sid & 7)):
-                    chg = 1 if r >= 24 else 0  # TM120..TM125 added by Definitive
-                    ls_rows.append((hack_id, sname, '', mv, 'tm', None, code, chg))
+        # 3. BB2 extra TMs (a/0/2/5[1687] TML1; fallback [1535] on v1.0.x ROMs)
+        if tml1 is not None and tml1[:4] == b'TML1':
+            tml_entries, tml_stride = struct.unpack_from('<HH', tml1, 4)
+            if sid < tml_entries and (sid >> 3) < tml_stride:
+                for r, (code, mv) in enumerate(BB2_EXTRA_TMS):
+                    off = 8 + r * tml_stride + (sid >> 3)
+                    if off < len(tml1) and (tml1[off] & (1 << (sid & 7))):
+                        chg = 1 if r >= 24 else 0
+                        ls_rows.append((hack_id, sname, '', mv, 'tm', None, code, chg))
 
         # 4. BW2 Move Tutors (a/0/1/6 bytes 0x38..0x4B)
         for bit, (place, mv) in BW2_TUTOR_BITS.items():

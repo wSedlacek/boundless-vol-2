@@ -1,3 +1,4 @@
+ENTRY(Hook_Dex_DefaultHabitat)
 SECTIONS {
     . = 0x021AE5E0;
     .text : {

@@ -226,7 +226,7 @@ describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
 
 describe('fast-scroll compositor safety', () => {
   test('skeleton and image shimmers avoid main-thread background-position animations and synchronous sprite decoding', async () => {
-    const skelCss = await Bun.file(new URL('../src/styles/11-skeletons.css', import.meta.url)).text();
+    const skelCss = await Bun.file(new URL('../src/styles/12-skeletons.css', import.meta.url)).text();
     const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
     const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
 

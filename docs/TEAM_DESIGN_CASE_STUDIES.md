@@ -1,6 +1,6 @@
 # Team Design Case Studies: Synergies, Storytelling & Foreshadowing
 
-> Companion evidence handbook to [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md). Every team, move, item, and progression arc below was mined directly from **`research/romhack_analysis.sqlite`** (`3,166` milestones across 20 hacks) via `research/synergy_and_story_study.py`.
+> Companion evidence handbook to [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md). Every team, move, item, and progression arc below was mined directly from **`research/romhack_analysis.sqlite`** (`3,213` milestones across 21 hacks) via `research/synergy_and_story_study.py`.
 
 ---
 
@@ -161,7 +161,7 @@ Combining our **9-generation sandbox**, **story-authentic Unova character identi
 |---|---|---|---|---|---|
 | **Split 0: Cheren** (Aspertia Gym) | Trainers' School instructor teaching fundamentals | **Work Up + Type-Triangle / Item Lesson** (Normal core + starter/type-resist berry demonstration) | Schoolyard / Route 20 students demonstrating stat boosts & held berries | `Lillipup/Herdier`, `Minccino`/`Tandemaus` or starter trio lesson (Challenge) | Fighting types (`Riolu`/`Mankey`/`Machop` on Rt 20/Floccesy), `Growl`/`Charm`/`Clear Smog`/`Yawn`, `Work Up` mirror |
 | **Split 1: Roxie** (Virbank Gym) | Punk-rock underground bassist & band | **Toxic Spikes + Status Payoff** (`Venoshock` / `Hex` / `Barb Barrage`) + **Sound/Rock Band** flair | Bandmates previewing Poison + `Venoshock` and Sound moves (`Uproar`/`Round`/`Disarming Voice`) | `Qwilfish`/`Glimmet`, `Toxel`/`Toxtricity` (pre-evo or amp), `Loudred`, `Whirlipede`/`Grafaiai` | Steel-types (`Magnemite`/`Klink`/`Pawniard` in Virbank Complex), grounded Poison absorbers, `Pecha Berry`, `Taunt`/`Rapid Spin` |
-| **Split 2: Burgh** (Castelia Gym) | Eccentric Castelia visual artist | **Sticky Web / Speed Control + Artistic Doubles/Singles Synergy** (Bug/arthropod + vibrant forms, Fire-check via `Occa Berry` or Rock/Water secondary) | Gym artists running `Struggle Bug`, `Electroweb`, `Infestation` | `Galvantula`/`Ribombee`, `Vivillon`/`Dwebble`, `Escavalier`, `Leavanny` / `Lokix` / `Kleavor` | Flying/Fire/Rock coverage (`TM39 Rock Tomb`, Castelia/Rt4 mons), `Clear Body`/`Defiant`/`Competitive`, `Rapid Spin` |
+| **Split 2: Burgh** (Castelia Gym) | Eccentric Castelia visual artist | **Sticky Web / Speed Control + Castelia's Signature Mega Debut (`Mega Scizor`)** (Bug/arthropod + vibrant forms, Fire-check via `Occa Berry` or Rock/Water secondary) | Gym artists running `Struggle Bug`, `Electroweb`, `Infestation` | `Galvantula`/`Ribombee`, `Vivillon`/`Dwebble`, `Leavanny`, **`Mega Scizor`** (awards `Scizorite` under Law 6c) | Flying/Fire/Rock coverage (`TM39 Rock Tomb`, Castelia/Rt4 mons), `Clear Body`/`Defiant`/`Competitive`, `Rapid Spin` |
 | **Split 3: Elesa** (Nimbasa Gym) | Supermodel runway show & electric spectacle | **Runway Pivot Momentum (`Volt Switch` / `U-turn`)** + **Doubles Cheerleader/Pledge option** | Models running mini `Volt Switch` pairs and `Light Screen` | `Emolga`, `Kilowattrel`/`Pawmot`, `Lanturn @ Air Balloon` or `Bellibolt`, `Ampharos`, `Zebstrika @ White Herb` | Ground-type Volt-Switch blockers (`Sandile`/`Drilbur`/`Wooper`/`Mudbray` in Desert Resort/Rt4), `Lightning Rod`/`Volt Absorb`, `TM16 Light Screen` (Nimbasa Mart) |
 | **Split 4: Clay** (Driftveil Gym) | Hard-nosed Driftveil mining tycoon | **Sandstorm Economy & Bulky Offense** (`Smooth Rock` / `Sand Stream` → `Sand Rush` / `Sand Force` + `Bulldoze`/`Stealth Rock`) | Miners running `Sandstorm` + `Rock Slide` + `Bulldoze` | `Hippowdon`/`Gigalith`, `Krookodile`, `Palossand`/`Clodsire`/`Garganacl`, `Excadrill` | Water/Grass/Ice cores + weather overwrite (`Rain Dance`/`Sunny Day`), `Air Balloon`/`Levitate`, affordable Driftveil Tutor (`Low Kick`/`Seed Bomb`/`Ice Punch`) |
 | **Split 5: Skyla** (Mistralton Gym) | High-flying cargo pilot | **Tailwind Tempo + Hazard/Acrobatics Rush** (`Tailwind` + `Flying Gem`/`Unburden` + `Hurricane`/`Roost`) | Pilots previewing `Tailwind` + `Acrobatics` & `Roost` | `Skarmory`/`Corviknight`, `Kilowattrel`/`Noivern`, `Gliscor`, `Togekiss`, `Swanna`/`Archeops` | Electric/Rock/Ice priority (`Ice Shard`, `Rock Slide` in Mistralton Cave, `TM73 Thunder Wave`, `Trick Room` counter-speed!) |
@@ -189,7 +189,7 @@ Mined via `research/johto_routes_ecology_study.py`:
 | **Red (Mt. Silver)** | 6m Lv 75–93 | 6m Lv 88–94 | 6m Lv 71 | 6m Lv 101–103 |
 
 ### Key Johto Insights for Boundless Black 2 Redux
-1. **Fix BB2's Mid-Johto Level Inversion:** In current BB2, `Bugsy (88–89)` and `Whitney (89–92)` sit **8–10 levels higher** than `Morty (82–84)`, `Chuck (80–82)`, and `Jasmine (81–83)`! Our Redux will smooth Johto into a strict ascending curve (`Lv 76 → 79 → 82 → 85 → 87 → 89 → 91 → 93 → E4 95–99 → Red 100`, with a clean post-Iris progression pacing).
+1. **Fix BB2's Mid-Johto Level Inversion (Olivine-First + Dynamic Act II Scaling):** In vanilla BB2, `Bugsy (88–89)` and `Whitney (89–92)` sit **8–10 levels higher** than `Morty (82–84)`, `Chuck (80–82)`, and `Jasmine (81–83)`! Redux embraces Boundless's Olivine-first boat arrival with linear Act I (`Chuck 66 → Jasmine 68 → Morty 70`), dynamically badge-scaled open Act II (`Falkner/Bugsy/Whitney/Pryce/Clair` at `72 → 74 → 76 → 78 → 80` via `Hook_TrainerParty_Difficulty`), and linear Act III (`Victory Road 87 → Indigo Plateau E4/Lance 87–90 → Red 93–95`).
 2. **Adopt Crystal Legacy & Sterling Silver's Signature Johto Identities:**
    - **Jasmine (Rain-Shielded Steel or Gravity + Hazards):** `Crystal Legacy` pairs `Skarmory` (Spikes) + `Corsola` (Rain Dance) + `Magneton` (Thunder) + `Scizor` + `Steelix` — using Rain to cut her Steel team's Fire weakness in half! `Sterling Silver` runs `Gravity` (`Metagross`/`Bronzong`) + `Spikes`/`Stealth Rock` + `Roar` (`Empoleon`/`Steelix`).
    - **Morty (Anti-Dark Pivot Ghost Core):** `Sterling Silver` leads `Unburden Drifblim` (`U-turn`) + `Rotom-Heat` (`Volt Switch`) + `Flash Fire Ninetales` + `Magic Guard Hypno` + `Gengar`.
@@ -242,8 +242,8 @@ Because **Boundless Black 2 Enhanced already runs Cascade White 2's Enemy AI (`a
 ### Cascade White 2 Ability Reworks Worth Adopting (vs. Native BB2 Gen 6–9 Abilities)
 Inspected from `A4_AbilityChanges.cpp` (67 handlers):
 - **Already native in BB2 (assign freely across weak Gen 1–9 lines!):** `Sharpness` (replaces Cascade's `Hyper Cutter` rework), `Punk Rock` (replaces `Amplifier`), `Ice Scales`, `Fluffy`, `Well-Baked Body`, `Wind Rider`, `Earth Eater`, `Competitive`, `Corrosion`, `Stakeout`, `Bulletproof`, `Strong Jaw`, `Tough Claws`, `Overcoat` powder immunity.
-- **High-value Cascade White balance reworks to consider backporting in Layer 2:**
-  - `Heavy Metal` (`1.5x` Defense vs Physical) & `Light Metal` (`1.5x` Speed)
+- **Already implemented in Layer 1 (`src/ability_modernization.c`):** `Heavy Metal` (`1.5x` Def vs Physical / `-25%` Spe) & `Light Metal` (`1.5x` Spe / `-20%` Def), plus `Iron Fist`, `Regenerator`, starter pinch, `Heatproof`, `Rivalry`, `Truant`, `Pickup`, `Run Away`, and `Harvest`.
+- **Additional Cascade White balance reworks worth evaluating for future expansion:**
   - `Justified` (`0.5x` Dark damage taken + `+1` Atk)
   - `Air Lock` (`1.2x` accuracy + weather negation)
   - `Infiltrator` (`1.2x` super-effective damage + screen/Sub bypass)

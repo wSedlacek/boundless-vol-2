@@ -29,7 +29,7 @@ export let coreReady = false;
 export let dexIdxReady = false;
 export let dexReady = false;
 export let trMonsReady = false;
-export let pfReady = false;
+let pfReady = false;
 
 let _corePromise: Promise<void> | null = null;
 let _dexIdxPromise: Promise<void> | null = null;
@@ -37,8 +37,6 @@ let _dexPromise: Promise<void> | null = null;
 let _trMonsPromise: Promise<void> | null = null;
 let _pfPromise: Promise<void> | null = null;
 let _idMapPromise: Promise<Record<string, string>> | null = null;
-const _chunkPromises: Record<string, Promise<string>> = Object.create(null);
-const _chunkTextCache: Record<string, string> = Object.create(null);
 
 const _onDexIdxReadyListeners: Array<() => void> = [];
 export function onDexIdxReady(fn: () => void): void {
@@ -374,35 +372,4 @@ export function fetchBlockPack(relUrl: string): Promise<string[]> {
 export function prefetchBlockPack(relUrl: string): void {
   if (!relUrl || _packCache.has(relUrl) || _packPromises[relUrl]) return;
   fetchBlockPack(relUrl).catch(() => {});
-}
-
-export function getCachedChunkSync(relUrl: string): string | null {
-  return _chunkTextCache[relUrl] ?? null;
-}
-
-export function fetchChunk(relUrl: string): Promise<string> {
-  if (_chunkTextCache[relUrl] !== undefined) {
-    return Promise.resolve(_chunkTextCache[relUrl]);
-  }
-  if (!_chunkPromises[relUrl]) {
-    _chunkPromises[relUrl] = fetch(BASE + relUrl)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} loading ${relUrl}`);
-        return r.text();
-      })
-      .then((txt) => {
-        _chunkTextCache[relUrl] = txt;
-        return txt;
-      })
-      .catch((err) => {
-        delete _chunkPromises[relUrl];
-        throw err;
-      });
-  }
-  return _chunkPromises[relUrl];
-}
-
-export function prefetchChunk(relUrl: string): void {
-  if (!relUrl || _chunkTextCache[relUrl] !== undefined || _chunkPromises[relUrl]) return;
-  fetchChunk(relUrl).catch(() => {});
 }

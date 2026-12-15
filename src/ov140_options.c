@@ -1,4 +1,4 @@
-#include <stdint.h>
+#include "bw2_addrs.h"
 
 // ============================================================================
 // OV 140 Options Menu Extension (appended to OV 140 @ 0x0219F314)
@@ -7,74 +7,21 @@
 // payload RAM (same overlay-extension pattern as OV 302 pokedex_strategy.c).
 // ============================================================================
 
-typedef uint32_t (*fn_u32_void)(void);
-typedef uint32_t (*fn_u32_u32)(uint32_t);
-typedef uint32_t (*fn_u32_ptr)(void*);
-typedef void*    (*fn_ptr_ptr)(void*);
-typedef void*    (*fn_ptr_ptr_2u32)(void*, uint32_t, uint32_t);
-typedef void     (*fn_void_void)(void);
-typedef void     (*fn_void_u32)(uint32_t);
-typedef void     (*fn_void_ptr)(void*);
-typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
-typedef void     (*fn_void_ptr_2u32)(void*, uint32_t, uint32_t);
-typedef void     (*fn_void_ptr_ptr_u32)(void*, void*, uint32_t);
-
-// Verified Pokémon Black 2 (USA, Europe) / BB2 v1.1.0 ARM9 & AL[6] addresses
-#define B2_SAVEDATA_GLOBAL_PTR      (*(void**)0x0209A338u)
-#define B2_SaveData_GetConfig       ((fn_ptr_ptr)0x02008DDDu)
-#define B2_SaveData_GetPlayerInfo   ((fn_ptr_ptr)0x02008BF1u)
-#define B2_SaveData_GetKeySystem    ((fn_ptr_ptr)0x020104A5u)
-#define B2_KeySystem_GetDifficulty  ((fn_u32_ptr)0x02010529u)
-#define B2_GetTrainerGender         ((fn_u32_ptr)0x020088EDu)
-
-#define B2_Config_SetTextSpeed      ((fn_void_ptr_u32)0x02008A1Du)
-#define B2_Config_SetSound          ((fn_void_ptr_u32)0x02008A39u)
-#define B2_Config_SetBattleScene    ((fn_void_ptr_u32)0x02008A55u)
-#define B2_Config_SetBattleStyle    ((fn_void_ptr_u32)0x02008A71u)
-#define B2_Config_SetButtonMode     ((fn_void_ptr_u32)0x02008AD1u)
-#define B2_Snd_PlaySE               ((fn_void_u32)0x02006255u)
-
 #define B2_OV140_AllocWork          ((fn_ptr_ptr_2u32)0x0203AAEDu)
-#define B2_OV140_GetGameData        ((fn_ptr_ptr)0x02016AD9u)
-#define B2_OV140_HeapFreeHelper     ((fn_void_ptr)0x0203A24Du)
-#define B2_GFL_BMPWIN_Delete        ((fn_void_ptr)0x02048211u)
-#define B2_GFL_StrBufFree           ((fn_void_ptr)0x02048565u)
+#define B2_OV140_GetGameData        B2_GameSys_GetGameData
+#define B2_OV140_HeapFreeHelper     B2_GFL_HeapFree
 #define B2_CLACT_SetPos             ((fn_void_ptr_ptr_u32)0x0204C141u)
-#define B2_CLACT_SetDrawFlag        ((fn_void_ptr_2u32)0x0204C379u)
 #define B2_CLACT_SetAnmSeq          ((fn_void_ptr_u32)0x0204C4B9u)
-#define B2_CLACT_UnitDelete         ((fn_void_ptr)0x0204BF99u)
-#define B2_CLACT_SysMain            ((fn_void_void)0x0204B795u)
-
-// ARM-mode NitroSDK cache maintenance (LSB = 0 for ARM interworking via BLX!)
-#define B2_DC_FlushRange            ((fn_void_ptr_u32)0x0207B0ACu)
-#define B2_IC_InvalidateRange       ((fn_void_ptr_u32)0x0207B0E8u)
-
-// Collection AL[6] option accessors (0x02232088 is entry-hooked to Hook_Collection_GetOptionFlags)
-#define B2_Collection_GetOptionFlags ((fn_u32_void)0x02232089u)
-#define B2_Collection_SetOptionFlags ((fn_void_u32)0x022320ADu)
-#define B2_Collection_GetOptionStr   ((fn_u32_u32)0x022320C9u)
-
-// Persistent Config[0] option bits (zero save-format breakage)
-#define BB2_CFG0_UI_THEME_W2_BIT      (1u << 11)
-#define BB2_CFG0_QUICK_SAVE_BIT       (1u << 13)
-#define BB2_CFG0_BAG_AUTOSORT_OFF_BIT (1u << 14)
-#define BB2_CFG0_OW_ENC_OFF_BIT       (1u << 15)
-
-static uint16_t* get_config_ptr(void) {
-    void* sd = B2_SAVEDATA_GLOBAL_PTR;
-    if (!sd) return (uint16_t*)0;
-    return (uint16_t*)B2_SaveData_GetConfig(sd);
-}
 
 static uint32_t get_cfg_bit(uint16_t mask, uint32_t invert) {
-    uint16_t* cfg = get_config_ptr();
+    uint16_t* cfg = bb2_get_config_ptr();
     if (!cfg) return invert ? 1u : 0u;
     uint32_t set = (cfg[0] & mask) ? 1u : 0u;
     return invert ? (set ^ 1u) : set;
 }
 
 static void set_cfg_bit(uint16_t mask, uint32_t enabled, uint32_t invert) {
-    uint16_t* cfg = get_config_ptr();
+    uint16_t* cfg = bb2_get_config_ptr();
     if (!cfg) return;
     uint32_t want_set = invert ? (enabled ? 0u : 1u) : (enabled ? 1u : 0u);
     if (want_set) cfg[0] = (uint16_t)(cfg[0] | mask);
@@ -82,7 +29,7 @@ static void set_cfg_bit(uint16_t mask, uint32_t enabled, uint32_t invert) {
 }
 
 static uint32_t get_color_theme_raw(void) {
-    uint16_t* cfg = get_config_ptr();
+    uint16_t* cfg = bb2_get_config_ptr();
     if (!cfg) return 0u;
     uint16_t raw = cfg[1];
     if ((raw & 7u) != 1u) return 0u;
@@ -90,18 +37,10 @@ static uint32_t get_color_theme_raw(void) {
     return (val < 9u) ? val : 0u;
 }
 
-static uint32_t get_player_gender(void) {
-    void* sd = B2_SAVEDATA_GLOBAL_PTR;
-    if (!sd) return 0u;
-    void* pi = B2_SaveData_GetPlayerInfo(sd);
-    if (!pi) return 0u;
-    return B2_GetTrainerGender(pi) & 1u;
-}
-
 static uint32_t get_color_theme_resolved(void) {
     uint32_t v = get_color_theme_raw();
     if (v == 0u || v >= 9u) {
-        return get_player_gender() ? 2u : 1u;
+        return bb2_get_player_gender() ? 2u : 1u;
     }
     return v;
 }
@@ -136,21 +75,19 @@ static const char kOptExtStrs[] =
     "ON spawns wild Pok\xe9mon in the field.\nOFF uses classic random encounters.\0"       // 0x1E
     "INSTANT UI\0"                                                                         // 0x1F
     "Instant text and HP/EXP bars.\0"                                                      // 0x20
-    "\0"                                                                                   // 0x21 (unused)
-    "\0"                                                                                   // 0x22 (unused)
-    "QUICK SAVE\0"                                                                         // 0x23
-    "Skips the save animation and writes\nyour save file as fast as possible.\0"           // 0x24
-    "UI THEME\0"                                                                           // 0x25
-    "Switches menu, battle HUD, and banner\npalettes between Black 2 and White 2.\0"       // 0x26
-    "BLACK 2\0"                                                                            // 0x27
-    "WHITE 2\0"                                                                            // 0x28
-    "COLOR THEME\0"                                                                        // 0x29
-    "Press Left/Right or tap to recolor Bag,\nC-Gear, Pok\xe9" "dex cover, and save ring.\0" // 0x2A
-    "\0"                                                                                   // 0x2B (color label)
-    "BAG AUTO-SORT\0"                                                                      // 0x2C
-    "Automatically sorts Bag pockets on\nopen using your preferred sort order.\0"          // 0x2D
-    "FAST SPEED\0"                                                                         // 0x2E
-    "2X overworld and battle anims.\0";                                                    // 0x2F
+    "QUICK SAVE\0"                                                                         // 0x21
+    "Skips the save animation and writes\nyour save file as fast as possible.\0"           // 0x22
+    "UI THEME\0"                                                                           // 0x23
+    "Switches menu, battle HUD, and banner\npalettes between Black 2 and White 2.\0"       // 0x24
+    "BLACK 2\0"                                                                            // 0x25
+    "WHITE 2\0"                                                                            // 0x26
+    "COLOR THEME\0"                                                                        // 0x27
+    "Press Left/Right or tap to recolor Bag,\nC-Gear, Pok\xe9" "dex cover, and save ring.\0" // 0x28
+    "\0"                                                                                   // 0x29 (color label)
+    "BAG AUTO-SORT\0"                                                                      // 0x2A
+    "Automatically sorts Bag pockets on\nopen using your preferred sort order.\0"          // 0x2B
+    "FAST SPEED\0"                                                                         // 0x2C
+    "2X overworld and battle anims.\0";                                                    // 0x2D
 
 static const char kOptColorLabels[] =
     "< BLUE >\0< BLUE >\0< PINK >\0< RED >\0< GREEN >\0"
@@ -184,11 +121,10 @@ typedef struct __attribute__((packed)) {
 
 typedef struct {
     void*        win_ptrs[56];   // offset 0x000 (must be first for Hook_OV140_CreateWin!)
-    void*        extra_spr[2];   // offset 0x0E0
-    Ov140Window  wins[56];       // offset 0x0E8
-    uint8_t      pals[20];       // offset 0x2A8
-    Ov140RowMeta rows[18];       // offset 0x2BC
-    Ov140Button  btns[38];       // offset 0x34C (total 0x6DC <= 0x700)
+    Ov140Window  wins[56];       // offset 0x0E0
+    uint8_t      pals[20];       // offset 0x2A0
+    Ov140RowMeta rows[18];       // offset 0x2B4
+    Ov140Button  btns[38];       // offset 0x344 (total 0x6D4 <= 0x700)
 } Ov140ExtTables;
 
 __attribute__((used))
@@ -264,12 +200,12 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         t->pals[r] = orig_pals[tpl];
         copy_bytes(&t->rows[r], &orig_rows[tpl], sizeof(Ov140RowMeta));
         if (code == 0xFEu)      t->rows[r].descId = 0x8020u;
-        else if (code == 0xFDu) t->rows[r].descId = 0x802Fu;
+        else if (code == 0xFDu) t->rows[r].descId = 0x802Du;
         else if (code == 0xFFu) t->rows[r].descId = 0x801Eu;
-        else if (code == 0xFAu) t->rows[r].descId = 0x8024u;
-        else if (code == 0xF7u) t->rows[r].descId = 0x802Du;
-        else if (code == 0xF9u) t->rows[r].descId = 0x8026u;
-        else if (code == 0xF8u) t->rows[r].descId = 0x802Au;
+        else if (code == 0xFAu) t->rows[r].descId = 0x8022u;
+        else if (code == 0xF7u) t->rows[r].descId = 0x802Bu;
+        else if (code == 0xF9u) t->rows[r].descId = 0x8024u;
+        else if (code == 0xF8u) t->rows[r].descId = 0x8028u;
 
         uint32_t cnt = (code == 0xF8u) ? 1u : orig_rows[tpl].count;
         if (cnt > 4u) cnt = 4u;
@@ -289,12 +225,12 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
 
             if (code == 0xF9u) {
                 t->btns[nb].val = k;
-                t->wins[nb].msgId = (k == 0u) ? 0x8027u : 0x8028u;
+                t->wins[nb].msgId = (k == 0u) ? 0x8025u : 0x8026u;
             } else if (code == 0xF8u) {
                 s_ov140_color_btn_idx = nb;
                 t->btns[nb].val  = 0xFFu;
                 t->btns[nb].wBox = 144u;
-                t->wins[nb].msgId = 0x802Bu;
+                t->wins[nb].msgId = 0x8029u;
                 t->wins[nb].w = 12u;
             }
         }
@@ -311,12 +247,12 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         copy_bytes(w, &orig_wins[36u + tpl], sizeof(Ov140Window));
         w->y = (uint8_t)(5u + r * 3u);
         if (code == 0xFEu)      w->msgId = 0x801Fu;
-        else if (code == 0xFDu) w->msgId = 0x802Eu;
+        else if (code == 0xFDu) w->msgId = 0x802Cu;
         else if (code == 0xFFu) w->msgId = 0x801Du;
-        else if (code == 0xFAu) w->msgId = 0x8023u;
-        else if (code == 0xF7u) w->msgId = 0x802Cu;
-        else if (code == 0xF9u) w->msgId = 0x8025u;
-        else if (code == 0xF8u) w->msgId = 0x8029u;
+        else if (code == 0xFAu) w->msgId = 0x8021u;
+        else if (code == 0xF7u) w->msgId = 0x802Au;
+        else if (code == 0xF9u) w->msgId = 0x8023u;
+        else if (code == 0xF8u) w->msgId = 0x8027u;
     }
 
     uint32_t num_wins = num_btns + num_rows;
@@ -329,8 +265,6 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     for (uint32_t i = 0u; i < 56u; ++i) {
         t->win_ptrs[i] = (void*)0;
     }
-    t->extra_spr[0] = (void*)0;
-    t->extra_spr[1] = (void*)0;
 
     static const struct { uint16_t off; uint8_t tbl; } kPtrPatches[11] = {
         { 0x0304u, 0u }, { 0x0AACu, 0u },
@@ -394,10 +328,10 @@ void* c_hook_ov140_alloc_work(void* proc, uint32_t origSize, uint32_t heapId) {
 
 __attribute__((used))
 uint32_t c_hook_ov140_get_ext_string(uint32_t idx) {
-    if (idx == 0x2Bu) {
+    if (idx == 0x29u) {
         return (uint32_t)opt_str_decode_nth(kOptColorLabels, s_ov140_color_val <= 8u ? s_ov140_color_val : 1u);
     }
-    if (idx >= 0x1Du && idx <= 0x2Fu) {
+    if (idx >= 0x1Du && idx <= 0x2Du) {
         return (uint32_t)opt_str_decode_nth(kOptExtStrs, idx - 0x1Du);
     }
     return B2_Collection_GetOptionStr(idx);
@@ -443,13 +377,6 @@ void c_hook_ov140_step(uint8_t* scroll, int32_t dir) {
         return;
     }
     ((fn_void_ptr_u32)0x0219DE45u)(scroll, (uint32_t)dir);
-}
-
-__attribute__((used))
-void c_hook_ov140_after_create_sprites(void* cursorSpr, uint32_t arg1, uint32_t arg2, uint8_t* work, uint32_t heap) {
-    (void)work;
-    (void)heap;
-    B2_CLACT_SetDrawFlag(cursorSpr, arg1, arg2);
 }
 
 __attribute__((used))
@@ -506,17 +433,6 @@ void c_hook_ov140_set_btn_sprite_anm(void* spr, uint32_t anm, uint8_t* subWork, 
         anm = (anm >= 2u) ? 3u : 1u;
     }
     B2_CLACT_SetAnmSeq(spr, anm);
-}
-
-__attribute__((used))
-void c_hook_ov140_tick_sprites(uint16_t* frameCounterPtr) {
-    (void)frameCounterPtr;
-    B2_CLACT_SysMain();
-}
-
-__attribute__((used))
-void c_hook_ov140_free_sprites(void* unit) {
-    B2_CLACT_UnitDelete(unit);
 }
 
 __attribute__((used))
