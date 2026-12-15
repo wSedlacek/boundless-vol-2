@@ -53,7 +53,8 @@ typedef void     (*fn_calc_damage)(void*, void*, void*, void*, uint32_t, uint32_
 #define B2_GetSideFromMonID              ((fn_u32_u32)0x0219D31D)
 #define B2_GetBattleMonFromParty         ((fn_ptr_ptr_u32)0x0219D4F5)
 #define B2_Server_GetServerFlow          ((fn_ptr_ptr)0x0219F38D)
-#define B2_ServerEvent_CalcDamage        ((fn_calc_damage)0x021A5919)
+#define B2_ServerEvent_CalcDamage        ((fn_calc_damage)0x0221FD11) /* AL[4] Disguise/Ice Face wrapper -> OV167 0x021A5919 */
+#define B2_AL4_CheckDisguiseIceFace      ((uint32_t (*)(void*, uint32_t))0x0221E9BD)
 #define B2_ServerEvent_GetWeather        ((fn_u32_ptr)0x021A6561)
 #define B2_ServerEvent_GetMoveParam      ((fn_get_move_param)0x021A9FCD)
 #define B2_GetBattleMon                  ((fn_ptr_ptr_u32)0x021AB835)
@@ -64,6 +65,7 @@ typedef void     (*fn_calc_damage)(void*, void*, void*, void*, uint32_t, uint32_
 #define B2_GetBattleTerrain              ((fn_u32_ptr)0x021ABCB5)
 #define B2_CalculateSpeed                ((fn_i32_ptr_ptr_u32)0x021ABD09)
 #define B2_CheckSideCondition            ((fn_u32_ptr_2u32)0x021ABE05)
+#define B2_GetSideConditionCount         ((fn_u32_ptr_2u32)0x021ABE11)
 #define B2_CheckIfMonToSwitchToWithSE    ((fn_u32_ptr_ptr_u32)0x021B5799)
 #define B2_BtlClient_GetParty            ((fn_ptr_ptr)0x021B9181)
 #define B2_GetMonID                      ((fn_u32_ptr)0x021BAC41)
@@ -184,6 +186,7 @@ enum {
     ABIL_GOOD_AS_GOLD    = 283,
     ABIL_ARMOR_TAIL      = 296,
     ABIL_EARTH_EATER     = 297,
+    ABIL_EELEVATE        = 312,
 };
 
 // --- Real Boundless Black 2 Move IDs ---
@@ -346,6 +349,7 @@ static const uint16_t kAlwaysCritMoves[] = {
     MOVE_FROST_BREATH,
     MOVE_WICKED_BLOW,
     MOVE_FLOWER_TRICK,
+    818u, // Surging Strikes (3-hit guaranteed crit)
 };
 
 static int move_in_table(const uint16_t* tbl, uint32_t count, uint32_t moveId) {
@@ -405,6 +409,15 @@ static uint32_t calc_type_eff_vs_mon(uint32_t moveType, uint32_t moveId, uint32_
     return B2_GetTypeEffectivenessMult(e1, e2);
 }
 
+// Shared move-flag immunity helper (used by both AI and Battle Info HUD)
+__attribute__((noinline))
+int ai_is_sound_or_bulletproof_blocked(uint32_t moveId, uint32_t abil) {
+    if (abil == ABIL_SOUNDPROOF && B2_PML_MoveGetFlag(moveId, 8) != 0) return 1;
+    if (abil == ABIL_BULLETPROOF && move_in_table(kBulletproofMoves, sizeof(kBulletproofMoves)/2, moveId)) return 1;
+    if (abil == ABIL_WIND_RIDER && move_in_table(kWindMoves, sizeof(kWindMoves)/2, moveId)) return 1;
+    return 0;
+}
+
 // Check if defender's ability grants immunity to (moveType, moveId)
 static int is_immune_by_ability(uint32_t moveType, uint32_t moveId, void* defMon) {
     int32_t abil = B2_GetBattleMonStat(defMon, 0x11);
@@ -418,18 +431,37 @@ static int is_immune_by_ability(uint32_t moveType, uint32_t moveId, void* defMon
     } else if (moveType == TYPE_GRASS) {
         if (abil == ABIL_SAP_SIPPER) return 1;
     } else if (moveType == TYPE_GROUND) {
-        if (abil == ABIL_LEVITATE || abil == ABIL_EARTH_EATER) return 1;
+        if (abil == ABIL_LEVITATE || abil == ABIL_EARTH_EATER || abil == ABIL_EELEVATE) return 1;
     }
 
-    if (abil == ABIL_SOUNDPROOF && B2_PML_MoveGetFlag(moveId, 8) != 0) return 1;
-    if (abil == ABIL_BULLETPROOF && move_in_table(kBulletproofMoves, sizeof(kBulletproofMoves)/2, moveId)) return 1;
-    if (abil == ABIL_WIND_RIDER && move_in_table(kWindMoves, sizeof(kWindMoves)/2, moveId)) return 1;
+    return ai_is_sound_or_bulletproof_blocked(moveId, (uint32_t)abil);
+}
 
-    return 0;
+// Shared helper for variable-BP moves (Electro Ball, Gyro Ball, Rage Fist, weight moves)
+__attribute__((noinline))
+static uint32_t resolve_variable_bp(void* sf, void* atk, void* def, uint32_t moveId, uint32_t bp) {
+    if (moveId == 486u /* Electro Ball */ || moveId == 360u /* Gyro Ball */) {
+        int32_t sA = B2_CalculateSpeed(sf, atk, 0);
+        int32_t sD = B2_CalculateSpeed(sf, def, 0);
+        if (moveId == 486u) {
+            if (sD <= 0) sD = 1;
+            return (sA >= sD * 4) ? 150u : (sA >= sD * 3) ? 120u : (sA >= sD * 2) ? 80u : (sA >= sD) ? 60u : 40u;
+        }
+        if (sA <= 0) sA = 1;
+        return (sD >= sA * 6) ? 150u : (sD >= sA * 4) ? 100u : (sD >= sA * 3) ? 75u : (sD >= sA * 2) ? 50u : 25u;
+    }
+    if (moveId == 889u /* Rage Fist */) {
+        int32_t r = B2_GetHPRatio(atk);
+        if (r <= 0x23668) return bp << 2;
+        if (r <= 0x42000) return bp + (bp << 1);
+        return (r < 0x64000) ? (bp << 1) : bp;
+    }
+    if (bp <= 1u && (moveId == 67u || moveId == 447u || moveId == 484u || moveId == 535u)) return 60u;
+    return bp;
 }
 
 // Returns fixed-point Q12 power scale (0x1000 = 1.0x) for special damage-scaling moves
-static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t moveId) {
+static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t moveId, uint32_t useRandomRoll) {
     // Flail / Reversal: scale based on attacker HP ratio (Q12 * 100; 100% = 0x64000)
     if (moveId == MOVE_FLAIL || moveId == MOVE_REVERSAL) {
         int32_t ratio = B2_GetHPRatio(atk);
@@ -456,12 +488,8 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
         return 0x0600;
     }
 
-    // Electro Ball: 2x if faster
-    if (moveId == 486) { // Electro Ball
-        int32_t sAtk = B2_CalculateSpeed(sf, atk, 0);
-        int32_t sDef = B2_CalculateSpeed(sf, def, 0);
-        return (sAtk > sDef) ? 0x2000 : 0x1000;
-    }
+    // Note: Electro Ball (486), Gyro Ball (360), and Rage Fist (889) resolve variable BP
+    // natively inside B2_ServerEvent_CalcDamage; resolve_variable_bp() is used for bench switch scoring.
 
     // Venoshock: 2x if target poisoned
     if (moveId == MOVE_VENOSHOCK) {
@@ -538,25 +566,31 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
     if (moveId == MOVE_SKULL_BASH || moveId == MOVE_SKY_ATTACK || moveId == MOVE_METEOR_BEAM) {
         int16_t item = *(int16_t*)((uint8_t*)atk + 0x12);
         if (item == ITEM_POWER_HERB) return 0x1000;
+        if (useRandomRoll == 0u) return 0x0800; // Deterministic amortized 2-turn value
         return (B2_BattleRandRange(0, 100) < 60) ? 0x1000 : 0;
     }
 
-    // 2-hit moves
-    if (moveId == MOVE_DOUBLE_KICK || moveId == MOVE_TWINEEDLE || moveId == MOVE_BONEMERANG ||
-        moveId == MOVE_DOUBLE_HIT || moveId == MOVE_DUAL_CHOP || moveId == MOVE_DUAL_WINGBEAT) {
+    // 2-hit moves (incl. Gear Grind 544, Double Iron Bash 742, Dragon Darts 751)
+    static const uint16_t kTwoHit[] = {
+        MOVE_DOUBLE_KICK, MOVE_TWINEEDLE, MOVE_BONEMERANG, MOVE_DOUBLE_HIT,
+        MOVE_DUAL_CHOP, MOVE_DUAL_WINGBEAT, 544u, 742u, 751u,
+    };
+    if (move_in_table(kTwoHit, sizeof(kTwoHit)/2, moveId)) {
         return 0x2000; // 2x
     }
 
-    // 3-hit escalating moves (Triple Kick / Triple Axel: ~1+2+3 = 6x first hit, or conservative 3x)
-    if (moveId == MOVE_TRIPLE_KICK || moveId == MOVE_TRIPLE_AXEL) {
+    // 3-hit moves (Triple Kick, Triple Axel, Surging Strikes 818)
+    if (moveId == MOVE_TRIPLE_KICK || moveId == MOVE_TRIPLE_AXEL || moveId == 818u) {
         return 0x3000; // 3x
     }
 
     // 2-5 multi-hit moves (Skill Link = 5x, else expected ~3x)
-    if (moveId == MOVE_DOUBLESLAP || moveId == MOVE_COMET_PUNCH || moveId == MOVE_PIN_MISSILE ||
-        moveId == MOVE_SPIKE_CANNON || moveId == MOVE_BARRAGE || moveId == MOVE_FURY_SWIPES ||
-        moveId == MOVE_BONE_RUSH || moveId == MOVE_BULLET_SEED || moveId == MOVE_ICICLE_SPEAR ||
-        moveId == MOVE_ROCK_BLAST || moveId == MOVE_TAIL_SLAP || moveId == MOVE_SCALE_SHOT) {
+    static const uint16_t kMultiHit[] = {
+        MOVE_DOUBLESLAP, MOVE_COMET_PUNCH, MOVE_PIN_MISSILE, MOVE_SPIKE_CANNON,
+        MOVE_BARRAGE, MOVE_FURY_SWIPES, MOVE_BONE_RUSH, MOVE_BULLET_SEED,
+        MOVE_ICICLE_SPEAR, MOVE_ROCK_BLAST, MOVE_TAIL_SLAP, MOVE_SCALE_SHOT,
+    };
+    if (move_in_table(kMultiHit, sizeof(kMultiHit)/2, moveId)) {
         int32_t abil = B2_GetBattleMonStat(atk, 0x11);
         return (abil == ABIL_SKILL_LINK) ? 0x5000 : 0x3000;
     }
@@ -598,8 +632,7 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
 // ============================================================================
 __attribute__((used, section(".text.ai_entry")))
 uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t moveId,
-                            uint32_t useRandomRoll, uint32_t unusedArg6) {
-    (void)unusedArg6;
+                            uint32_t applyTypeEff, uint32_t useRandomRoll) {
     if (moveId == 0) return 0;
 
     void* pokeCon = *(void**)((uint8_t*)sf + 8);
@@ -609,22 +642,17 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
     int moldBreaker = has_mold_breaker(atk);
 
     // Fixed-damage moves
-    if (moveId == MOVE_NIGHT_SHADE) {
-        if (B2_DoesMonHaveType(def, TYPE_NORMAL)) return 0;
+    if (moveId == MOVE_NIGHT_SHADE || moveId == MOVE_SEISMIC_TOSS || moveId == MOVE_PSYWAVE) {
+        if (applyTypeEff != 0u) {
+            uint32_t immType = (moveId == MOVE_NIGHT_SHADE) ? TYPE_NORMAL
+                             : (moveId == MOVE_PSYWAVE)     ? TYPE_DARK : TYPE_GHOST;
+            if (B2_DoesMonHaveType(def, immType) && !(immType == TYPE_GHOST && atkAbil == ABIL_SCRAPPY)) return 0;
+        }
         return (uint32_t)*((uint8_t*)atk + 0x18); // attacker level
     }
-    if (moveId == MOVE_SEISMIC_TOSS) {
-        if (B2_DoesMonHaveType(def, TYPE_GHOST) && atkAbil != ABIL_SCRAPPY) return 0;
-        return (uint32_t)*((uint8_t*)atk + 0x18);
-    }
-    if (moveId == MOVE_PSYWAVE) {
-        if (B2_DoesMonHaveType(def, TYPE_DARK)) return 0;
-        return (uint32_t)*((uint8_t*)atk + 0x18);
-    }
     if (moveId == MOVE_SUPER_FANG) {
-        if (B2_DoesMonHaveType(def, TYPE_GHOST) && atkAbil != ABIL_SCRAPPY) return 0;
-        int16_t hp = *(int16_t*)((uint8_t*)def + 0x10);
-        int32_t dmg = hp >> 1;
+        if (applyTypeEff != 0u && B2_DoesMonHaveType(def, TYPE_GHOST) && atkAbil != ABIL_SCRAPPY) return 0;
+        int32_t dmg = (*(int16_t*)((uint8_t*)def + 0x10)) >> 1;
         return (dmg > 0) ? (uint32_t)dmg : 1u;
     }
 
@@ -649,9 +677,9 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
         def = B2_GetIllusionDisguise(mainMod, pokeCon, def);
     }
 
-    // Use BB2's own GetMoveTypeEff (handles Fairy, Freeze-Dry, Scrappy, etc.!)
-    uint32_t typeEff = B2_GetMoveTypeEff(sf, atkID, defID, moveId);
-    uint32_t powerScale = get_move_power_scale(sf, atk, def, moveId);
+    // Use BB2's own GetMoveTypeEff (handles Fairy, Freeze-Dry, Scrappy, etc.!) unless caller disabled type eff
+    uint32_t typeEff = (applyTypeEff != 0u) ? B2_GetMoveTypeEff(sf, atkID, defID, moveId) : 3u;
+    uint32_t powerScale = get_move_power_scale(sf, atk, def, moveId, useRandomRoll);
 
     // MoveParam buffer (0x30 bytes is plenty; vanilla allocates 0x14..0x28)
     uint8_t moveParam[0x30];
@@ -680,7 +708,9 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
             uint32_t ngType = B2_ItemGetParam(item, 0x0C) & 0xFF;
             uint32_t ngPow  = B2_ItemGetParam(item, 0x0B);
             moveParam[6] = (uint8_t)ngType;
-            typeEff = calc_type_eff_vs_mon(ngType, moveId, (uint32_t)atkAbil, B2_GetPokeType(def));
+            if (applyTypeEff != 0u) {
+                typeEff = calc_type_eff_vs_mon(ngType, moveId, (uint32_t)atkAbil, B2_GetPokeType(def));
+            }
             if (ngPow == 90)       powerScale = 0x1200; // 90/80
             else if (ngPow == 100) powerScale = 0x1400; // 100/80
         } else {
@@ -697,7 +727,7 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
         else if (item == ITEM_SHOCK_DRIVE) { moveParam[6] = TYPE_ELECTRIC; proxyMove = 85; }
     }
 
-    if (proxyMove != 0) {
+    if (proxyMove != 0 && applyTypeEff != 0u) {
         typeEff = B2_GetMoveTypeEff(sf, atkID, defID, proxyMove);
     }
 
@@ -720,14 +750,20 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
         }
     }
 
+    // Multi-hit moves into intact Disguise/Ice Face: first hit is absorbed; remaining hits land (+ Disguise 1/8 chip in AL[4])
+    if (!moldBreaker && powerScale >= 0x2000u && B2_PML_MoveGetParam(moveId, 8u) > 1u &&
+        B2_AL4_CheckDisguiseIceFace(def, moveId) != 0u) {
+        powerScale -= 0x1000u;
+    }
+
     uint16_t dmg = 0;
     uint32_t fixedRoll = (useRandomRoll == 0) ? 1u : 0u;
     B2_ServerEvent_CalcDamage(sf, atk, def, moveParam, typeEff, powerScale, isCrit, fixedRoll, &dmg);
 
     (*simCnt)--;
 
-    // Pursuit: occasionally factor in 2x switch-out damage if it would KO
-    if (moveId == MOVE_PURSUIT) {
+    // Pursuit: occasionally factor in 2x switch-out damage if it would KO (only on live randomized queries)
+    if (moveId == MOVE_PURSUIT && useRandomRoll != 0u) {
         int16_t defHP = *(int16_t*)((uint8_t*)def + 0x10);
         if ((int32_t)(dmg << 1) >= (int32_t)defHP && B2_BattleRandRange(1, 100) > 59) {
             dmg = (uint16_t)(dmg << 1);
@@ -754,7 +790,7 @@ static uint32_t adjust_switch_move_power(void* btlClient, void* candMon, void* e
     int32_t enemyAbil = B2_GetBattleMonStat(enemyMon, 0x11);
 
     // Move-specific power scaling (pure 32-bit math: bpFixed>>12 is <= 16000, scale <= 0xA000)
-    uint32_t scale = get_move_power_scale(sf, candMon, enemyMon, moveId);
+    uint32_t scale = get_move_power_scale(sf, candMon, enemyMon, moveId, 0u);
     if (scale == 0) return 0;
     uint32_t val = (bpFixed >> 12) * scale;
 
@@ -803,8 +839,42 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
     uint32_t moveCount = B2_GetBattleMonMoveCount(candMon);
     if (moveCount == 0) return 0;
 
+    void* btlServer = *(void**)(*(uint8_t**)btlClient + 8);
+    void* sf = B2_Server_GetServerFlow(btlServer);
     int32_t candAbil = B2_GetBattleMonStat(candMon, 0x11);
     int moldBreaker = has_mold_breaker(candMon);
+    uint32_t candTypePair = B2_GetPokeType(candMon);
+    uint32_t candItem = B2_GetBattleMonHeldItem(candMon) & 0xFFFFu;
+
+    // Entry-hazard survivability check (Stealth Rock & Spikes unless Heavy-Duty Boots 814 or Magic Guard 98)
+    int32_t curHP = (int32_t)*(int16_t*)((uint8_t*)candMon + 0x10);
+    int32_t maxHP = (int32_t)*(int16_t*)((uint8_t*)candMon + 0x0E);
+    if (maxHP <= 0) maxHP = 1;
+    int32_t hazDmg = 0;
+    if (candItem != 814u /* Heavy-Duty Boots */ && candAbil != 98 /* Magic Guard */) {
+        uint32_t mySide = B2_GetSideFromMonID(B2_GetMonID(candMon));
+        if (B2_CheckSideCondition(sf, mySide, 8u /* STEALTH_ROCK */) != 0u) {
+            uint32_t re = calc_type_eff_vs_mon(TYPE_ROCK, 0u, 0u, candTypePair);
+            if (re >= 1u && re <= 5u) {
+                int32_t sr = (maxHP * (1 << (re - 1u))) >> 5;
+                hazDmg += (sr > 0) ? sr : 1;
+            }
+        }
+        uint32_t spLayers = B2_GetSideConditionCount(sf, mySide, 6u /* SPIKES */);
+        if (spLayers != 0u) {
+            uint32_t t1 = B2_PokeTypePair_GetType1(candTypePair);
+            uint32_t t2 = B2_PokeTypePair_GetType2(candTypePair);
+            if (t1 != TYPE_FLYING && t2 != TYPE_FLYING &&
+                candAbil != ABIL_LEVITATE && candAbil != ABIL_EELEVATE && candItem != 541u /* Air Balloon */) {
+                int32_t sp = (spLayers >= 3u) ? (maxHP >> 2) : ((spLayers == 2u) ? ((maxHP * 43) >> 8) : (maxHP >> 3));
+                hazDmg += (sp > 0) ? sp : 1;
+            }
+        }
+    }
+    if (hazDmg >= curHP) {
+        return 1u; // Would faint on entry -> pick last behind every surviving candidate
+    }
+
     uint16_t bestScore = 0;
 
     for (uint32_t m = 0; m < moveCount; m++) {
@@ -814,15 +884,13 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
         if (moveId == MOVE_SELFDESTRUCT || moveId == MOVE_EXPLOSION) continue;
 
         if (moveId == MOVE_NATURE_POWER) {
-            void* btlServer = *(void**)(*(uint8_t**)btlClient + 8);
-            void* sf = B2_Server_GetServerFlow(btlServer);
             uint32_t terr = B2_GetBattleTerrain(sf);
             moveId = (terr >= 5 && terr <= 13) ? kNaturePowerTerrainMoves[terr - 5] : 161u;
         }
 
         uint32_t origType = B2_PML_MoveGetType(moveId);
         uint32_t moveType = origType;
-        uint32_t bp = B2_PML_MoveGetBasePower(moveId);
+        uint32_t bp = resolve_variable_bp(sf, candMon, enemyMon, moveId, B2_PML_MoveGetBasePower(moveId));
 
         // -ate abilities & Normalize
         if (origType == TYPE_NORMAL) {
@@ -859,6 +927,15 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
 
         if (bp == 0) continue;
 
+        // Reflect alternative-stat scaling for Body Press (776, candDef) & Foul Play (492, enemyAtk)
+        if (moveId == 776u || moveId == 492u) {
+            int32_t refStat = (moveId == 776u) ? B2_GetBattleMonStat(candMon, 9) : B2_GetBattleMonStat(enemyMon, 8);
+            int32_t myAtk   = B2_GetBattleMonStat(candMon, 8);
+            if (refStat * 2 >= myAtk * 3)     bp = (bp * 3u) >> 1;
+            else if (refStat > myAtk)         bp = (bp * 5u) >> 2;
+            else if (refStat * 3 < myAtk * 2) bp = (bp * 3u) >> 2;
+        }
+
         uint32_t eff = calc_type_eff_vs_mon(moveType, moveId, (uint32_t)candAbil, enemyTypePair);
         if (eff == 0) continue;
 
@@ -877,6 +954,27 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
         uint32_t adj = adjust_switch_move_power(btlClient, candMon, enemyMon, moveId, bpFixed, moveType, eff, moldBreaker);
         uint16_t score = (uint16_t)(adj >> 16);
         if (score > bestScore) bestScore = score;
+    }
+
+    // Weight by post-hazard survivability & defensive matchup vs enemy's STAB types.
+    // Every surviving candidate returns >= 2 so it strictly outranks lethal-hazard entries (1).
+    if (bestScore > 0u) {
+        int32_t survHP = curHP - hazDmg;
+        uint32_t scaled = (uint32_t)bestScore;
+        if (survHP * 4 < maxHP)          scaled >>= 2;              // < 25% HP post-hazard
+        else if (survHP * 2 < maxHP)     scaled >>= 1;              // < 50% HP post-hazard
+        else if (survHP * 4 < maxHP * 3) scaled = (scaled * 3u) >> 2; // < 75% HP post-hazard
+        uint32_t et1 = B2_PokeTypePair_GetType1(enemyTypePair);
+        uint32_t et2 = B2_PokeTypePair_GetType2(enemyTypePair);
+        uint32_t e1 = calc_type_eff_vs_mon(et1, 0u, 0u, candTypePair);
+        uint32_t e2 = B2_PokeTypePair_IsMonotype(enemyTypePair) ? 0u : calc_type_eff_vs_mon(et2, 0u, 0u, candTypePair);
+        uint32_t worstIn = (e1 > e2) ? e1 : e2;
+        if (worstIn <= 2u)      scaled = (scaled * 9u) >> 3;  // Resists enemy STABs (+12.5%)
+        else if (worstIn >= 5u) scaled = (scaled * 3u) >> 2;  // 4x weak to enemy STAB (-25%)
+        else if (worstIn == 4u) scaled = (scaled * 7u) >> 3;  // 2x weak to enemy STAB (-12.5%)
+        bestScore = (scaled > 3u) ? (uint16_t)scaled : 3u;
+    } else {
+        bestScore = 2u; // Healthy support/wall survivor strictly outranks lethal-hazard entries (1)
     }
 
     return bestScore;
@@ -929,9 +1027,12 @@ uint32_t Hook_AI_PickBestMonToSwitchInto(void* btlClient, uint8_t* candidates, u
     for (uint32_t i = 0; i < count; i++) {
         void* mon = B2_GetBattleMonFromParty(party, candidates[i]);
         uint16_t sc = score_candidate_mon(btlClient, mon, enemyMon, enemyTypePair);
-        if (B2_GetBattleMonStat(mon, 0x11) == ABIL_ILLUSION) {
+        if (sc >= 2u && B2_GetBattleMonStat(mon, 0x11) == ABIL_ILLUSION) {
             if (candidates[i] == trueTop) {
-                if (B2_BattleRandom(100) > 50) sc >>= 1;
+                if (B2_BattleRandom(100) > 50) {
+                    sc >>= 1;
+                    if (sc < 2u) sc = 2u; // Never demote a survivor into lethal-hazard tier (1)
+                }
             } else if (sc >= 80 && B2_BattleRandom(100) > 50) {
                 sc <<= 1;
             }
@@ -1011,10 +1112,19 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
     // Turns on field stored at BattleMon + 0x146
     int16_t turnsOut = *(int16_t*)((uint8_t*)selfMon + 0x146);
 
-    // Don't hard-switch if we already have a pivot move
+    // Don't hard-switch if we already have a usable pivot move (PP > 0, and non-immune if damaging)
     uint32_t moveCnt = B2_GetBattleMonMoveCount(selfMon);
+    uint32_t myID0 = B2_GetMonID(selfMon);
+    uint32_t enemyID0 = B2_GetMonID(enemyMon);
     for (uint32_t i = 0; i < moveCnt; i++) {
-        if (is_pivot_move(B2_MoveGetID(selfMon, i))) return 0;
+        if (B2_GetMovePP(selfMon, i) == 0) continue;
+        uint32_t pmid = B2_MoveGetID(selfMon, i);
+        if (is_pivot_move(pmid)) {
+            if (pmid == MOVE_BATON_PASS || pmid == MOVE_PARTING_SHOT ||
+                Hook_AI_CalcDamage(sf, myID0, enemyID0, pmid, 1, 0) > 0) {
+                return 0;
+            }
+        }
     }
 
     uint32_t wantSwitch = 0;
@@ -1027,6 +1137,7 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
 
         uint32_t maxDmg = 0;
         for (uint32_t m = 0; m < moveCnt; m++) {
+            if (B2_GetMovePP(selfMon, m) == 0) continue;
             uint32_t mid = B2_MoveGetID(selfMon, m);
             uint32_t dmg = Hook_AI_CalcDamage(sf, myID, oppID, mid, 1, 0);
             if ((int32_t)(dmg << 1) >= (int32_t)oppCurHP) return 0; // Can 2HKO -> stay in!
@@ -1142,20 +1253,66 @@ static int32_t adjust_speed_for_setup_move(uint32_t moveId, int32_t speed) {
     return speed;
 }
 
-// Helper: classify mon as Physical (1) or Special (2) attacker
-static uint32_t classify_attacker_category(void* mon) {
+extern uint32_t bb2_get_difficulty_mode(void);
+
+// Per-battle revealed opponent move-ID tracker stored in AL[6].bss (0x02236400..0x02236464,
+// 100 bytes zeroed by do_autoload at boot -> 0 bytes in payload.bin, zero Collection overlap!).
+// Stores exact move IDs so Transform/Mimic/Sketch never leak new moves.
+typedef struct {
+    void*    sf;
+    uint16_t moves[48]; /* 12 buckets x 4 revealed move IDs */
+} AiRevState;
+
+#define S_AI_REV ((AiRevState*)0x02236400u)
+
+void ai_reset_revealed_moves(void) {
+    S_AI_REV->sf = (void*)0;
+}
+
+// Fair opponent move-knowledge filter for AI threat forecasting & category inference:
+//   - Always skips 0-PP moves in every mode.
+//   - Easy (0):      Only move IDs actually revealed in THIS battle (tracked across switches & PP restores).
+//   - Normal (1):    Revealed move IDs + honest STAB threat estimation (hidden non-STAB coverage stays hidden!).
+//   - Challenge (2): Full-moveset competitive threat forecasting (never input-reading).
+__attribute__((noinline))
+static int ai_opp_move_is_known(void* sf, void* opp, uint32_t slot, uint32_t mid) {
+    if (B2_GetMovePP(opp, slot) == 0u) return 0;
+    uint32_t diff = bb2_get_difficulty_mode();
+    if (diff >= 2u) return 1;
+    AiRevState* st = S_AI_REV;
+    if (sf != st->sf) {
+        st->sf = sf;
+        for (uint32_t i = 0u; i < 48u; ++i) st->moves[i] = 0u;
+    }
+    uint32_t id = B2_GetMonID(opp);
+    if (id >= 12u) id -= 12u;
+    if (id >= 12u) id = 0u;
+    uint16_t* row = &st->moves[id * 4u];
+    uint32_t prev = B2_GetPreviousMoveUsed(opp);
+    int known = 0;
+    for (uint32_t j = 0u; j < 4u; ++j) {
+        if (prev != 0u && (row[j] == (uint16_t)prev || row[j] == 0u)) {
+            row[j] = (uint16_t)prev;
+            prev = 0u;
+        }
+        if (row[j] == (uint16_t)mid) known = 1;
+    }
+    if (known) return 1;
+    if (diff == 1u && B2_DoesMonHaveType(opp, B2_PML_MoveGetParam(mid, 0u)) != 0u) return 1;
+    return 0;
+}
+
+// Helper: classify mon as Physical (1) or Special (2) attacker using only known moves (falls back to Atk vs SpA)
+static uint32_t classify_attacker_category(void* sf, void* mon) {
     uint32_t cnt = B2_GetBattleMonMoveCount(mon);
     uint32_t catFound = 0;
     for (uint32_t i = 0; i < cnt; i++) {
         uint32_t mid = B2_MoveGetID(mon, i);
+        if (!ai_opp_move_is_known(sf, mon, i, mid)) continue;
         uint32_t cat = B2_PML_MoveGetParam(mid, 2); // 0=Status, 1=Phys, 2=Spec
         if (cat == 0) continue;
         if (catFound == 0) {
-            if (B2_GetMovePP(mon, i) != 0) {
-                catFound = cat;
-            } else {
-                goto fallback_stats;
-            }
+            catFound = cat;
         } else if (catFound != cat) {
             goto fallback_stats;
         }
@@ -1216,7 +1373,8 @@ uint32_t Hook_AI_Op46_OppOutspeedsAndKOs(void* vm, uint8_t* ai) {
 
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
-            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, tgtID, mid, 0, 0);
+            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
+            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, tgtID, mid, 1, 0);
             if (oppSpeed > mySpeed) {
                 if (B2_AIConditionalJump(vm, 6 /* LE */, targetHP, dmg, jumpOff) != 0) {
                     return *(uint32_t*)(ai + 0xC4);
@@ -1243,7 +1401,8 @@ uint32_t Hook_AI_Op66_TargetWeakDmg(void* vm, uint8_t* ai) {
 
     for (uint32_t m = 0; m < moveCnt; m++) {
         uint32_t mid = B2_MoveGetID(def, m);
-        int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, defID, atkID, mid, 0, 0);
+        if (!ai_opp_move_is_known(sf, def, m, mid)) continue;
+        int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, defID, atkID, mid, 1, 0);
         if (dmg >= quarterHP) {
             return *(uint32_t*)(ai + 0xC4);
         }
@@ -1296,15 +1455,13 @@ uint32_t Hook_AI_Op89_AllOppsFasterOrTied(void* vm, uint8_t* ai) {
 __attribute__((used, section(".text.ai_entry")))
 uint32_t Hook_AI_Op94_TargetAttackerCat(void* vm, uint8_t* ai) {
     (void)vm;
+    void* sf  = *(void**)(ai + 0xB4);
     void* def = *(void**)(ai + 0xC0);
-    *(uint32_t*)(ai + 0x38) = classify_attacker_category(def);
+    *(uint32_t*)(ai + 0x38) = classify_attacker_category(sf, def);
     return *(uint32_t*)(ai + 0xC4);
 }
 
-// op 96 (0x60): Jump if target's current move KOs user (Wait: check args in 0x3088!)
-// Verified from 0x3088: atk=ai+0xC0 (defender), def=ai+0xBC (user), moveId=ai+2, hp=GetStat(ai+0xC0, 0xd)
-// Wait: 0x30a2 r5=ai+0xc0 -> r1=[sp+0x14]=GetMonID(ai+0xc0); r2=GetMonID(ai+0xbc); hp=GetStat(ai+0xc0, 0xd)
-// So it checks if AICalcDamage(sf, defID, atkID, ai->moveId, 0, 0) >= defHP!
+// op 96 (0x60): Jump if AI's selected move KOs target (atk -> def vs defHP)
 __attribute__((used, section(".text.ai_entry")))
 uint32_t Hook_AI_Op96_MoveKOsCheck(void* vm, uint8_t* ai) {
     int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
@@ -1313,9 +1470,9 @@ uint32_t Hook_AI_Op96_MoveKOsCheck(void* vm, uint8_t* ai) {
     void* def = *(void**)(ai + 0xC0);
     uint16_t moveId = *(uint16_t*)(ai + 2);
 
-    uint32_t defID = B2_GetMonID(def);
     uint32_t atkID = B2_GetMonID(atk);
-    int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, defID, atkID, moveId, 0, 0);
+    uint32_t defID = B2_GetMonID(def);
+    int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, atkID, defID, moveId, 1, 0);
     int32_t defHP = B2_GetBattleMonStat(def, 0x0D);
 
     B2_AIConditionalJump(vm, 6 /* LE */, defHP, dmg, jumpOff);
@@ -1343,7 +1500,8 @@ uint32_t Hook_AI_Op100_NoOppDealsThirdHP(void* vm, uint8_t* ai) {
         uint32_t oppID = B2_GetMonID(opp);
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
-            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 0, 0);
+            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
+            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0);
             if (dmg >= thirdHP) {
                 return *(uint32_t*)(ai + 0xC4);
             }
@@ -1379,7 +1537,8 @@ uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
 
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
-            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 0, 0);
+            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
+            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0);
             if (myAdjSpeed < oppSpeed) {
                 dmg <<= 1; // Opponent outspeeds -> 2 hits before we act next turn!
             }
@@ -1396,7 +1555,9 @@ static int is_powder_move(uint32_t moveId) {
             moveId == 78  /* Stun Spore */   ||
             moveId == 79  /* Sleep Powder */ ||
             moveId == 147 /* Spore */        ||
-            moveId == 178 /* Cotton Spore */);
+            moveId == 178 /* Cotton Spore */ ||
+            moveId == 600 /* Powder */       ||
+            moveId == 750 /* Magic Powder */);
 }
 
 static int is_opponent_targeting_move(uint32_t moveId) {
@@ -1477,15 +1638,11 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
                            (defAbil == ABIL_FLASH_FIRE || defAbil == ABIL_WELL_BAKED_BODY)) {
                     blocked = 1;
                 } else if (moveType == TYPE_GROUND &&
-                           (defAbil == ABIL_EARTH_EATER || (isDamaging && defAbil == ABIL_LEVITATE))) {
+                           (defAbil == ABIL_EARTH_EATER || (isDamaging && (defAbil == ABIL_LEVITATE || defAbil == ABIL_EELEVATE)))) {
                     blocked = 1;
                 } else if (defAbil == ABIL_OVERCOAT && is_powder_move(moveId)) {
                     blocked = 1;
-                } else if (defAbil == ABIL_SOUNDPROOF && B2_PML_MoveGetFlag(moveId, 8) != 0) {
-                    blocked = 1;
-                } else if (defAbil == ABIL_BULLETPROOF && move_in_table(kBulletproofMoves, sizeof(kBulletproofMoves)/2, moveId)) {
-                    blocked = 1;
-                } else if (defAbil == ABIL_WIND_RIDER && move_in_table(kWindMoves, sizeof(kWindMoves)/2, moveId)) {
+                } else if (ai_is_sound_or_bulletproof_blocked(moveId, defAbil)) {
                     blocked = 1;
                 } else if (!isDamaging && defAbil == ABIL_GOOD_AS_GOLD) {
                     blocked = 1;

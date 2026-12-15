@@ -37,7 +37,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Ho-Oh & Entei sacred flame"
     },
@@ -58,7 +57,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Lugia sea-guardian tempest (+ RR/CW2 cross-hack co-owners)"
     },
@@ -92,7 +90,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Kyogre oceanic pulse"
     },
@@ -109,7 +106,6 @@
           "form": 1
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Groudon tectonic blades (+ RR/CW2 cross-hack co-owners)"
     },
@@ -178,7 +174,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Darkrai nightmare slumber (+ RR/CW2 cross-hack co-owners)"
     },
@@ -251,7 +246,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Zekrom ideals thunder (+ Victini event canon) (+ RR/CW2 cross-hack co-owners)"
     },
@@ -293,7 +287,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Zekrom / Kyurem-Black fusion (+ RR/CW2 cross-hack co-owners)"
     },
@@ -374,7 +367,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Keldeo resolute blade (+ RR/CW2 cross-hack co-owners)"
     },
@@ -430,7 +422,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Yveltal life-drain wing (+ RR/CW2 cross-hack co-owners)"
     },
@@ -447,7 +438,6 @@
           "form": 0
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Zygarde anti-air order (+ RR/CW2 cross-hack co-owners)"
     },
@@ -503,7 +493,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Diancie diamond tempest (+ RR/CW2 cross-hack co-owners)"
     },
@@ -524,7 +513,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Volcanion scalding geyser (+ RR/CW2 cross-hack co-owners)"
     },
@@ -653,7 +641,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Magearna soul-heart cannon (+ RR/CW2 cross-hack co-owners)"
     },
@@ -674,7 +661,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Zeraora ion-normalizing fists (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -762,7 +748,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Urshifu Single Strike signature"
     },
@@ -787,7 +772,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Urshifu Rapid Strike signature"
     },
@@ -830,7 +814,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Galarian Articuno psychic glare (+ RR/CW2 cross-hack co-owners)"
     },
@@ -860,7 +843,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Galarian Moltres dark aura (+ RR/CW2 cross-hack co-owners)"
     },
@@ -916,7 +898,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Landorus desert gale (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -996,7 +977,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Walking Wake sun-water beam (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1034,7 +1014,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Raging Bolt priority thunder (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1055,7 +1034,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Gouging Fire flame bastion (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1089,7 +1067,6 @@
           "form": 2
         }
       ],
-      "max_level": 65,
       "min_accuracy": 90,
       "note": "Iron Boulder protect-piercing slash (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1145,7 +1122,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Decidueye shadow-stitch arrow (+ RR/CW2 cross-hack co-owners)"
     },
@@ -1192,7 +1168,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Cinderace blazing soccer strike (+ RR/CW2 cross-hack co-owners)"
     },
@@ -1217,7 +1192,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Inteleon sniper water jet (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1234,7 +1208,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Meowscarada guaranteed-crit bouquet (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1251,7 +1224,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Skeledirge +SpA flame ballad (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1272,7 +1244,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Quaquaval +Spe dance kick (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1293,7 +1264,6 @@
           "form": 1
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Kleavor Stealth Rock cleaver (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1310,7 +1280,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hisuian Samurott Spikes slash (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1331,7 +1300,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hisuian Lilligant warrior dance (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1368,7 +1336,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hisuian Braviary +Spe psychic wing (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1429,7 +1396,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Qwilfish / Overqwil venoshock barbs (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1450,7 +1416,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Stantler / Wyrdeer +Def ram (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1479,7 +1444,6 @@
           "form": 5
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hisuian Electrode recoil seed-blast (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1504,7 +1468,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Avalugg / Hisuian Avalugg glacial boulder (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1538,7 +1501,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hisuian Zoroark line chill"
     },
@@ -1555,7 +1517,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hisuian Decidueye crit/flinch volley (+ RR/CW2 cross-hack co-owners)"
     },
@@ -1636,7 +1597,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Garganacl line salt DoT (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1661,7 +1621,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Palafin hero priority punch (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1682,7 +1641,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Annihilape line vengeance fist (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1772,7 +1730,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Armarouge blazing cannon (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1793,7 +1750,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Espathra -2 SpD psychic beam (+ RR/CW2 cross-hack co-owners)"
     },
@@ -1856,7 +1812,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Archaludon bridge railgun (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1873,7 +1828,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Gholdengo golden coin storm (+ RR/CW2 cross-hack co-owners)"
     },
@@ -1890,7 +1844,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Baxcalibur dragon-blade charge (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1911,7 +1864,6 @@
           "form": 1
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Hydrapple multi-head dragon beam (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1932,7 +1884,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Galar Fish-fossil bite (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1953,7 +1904,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Galar Zolt-fossil beak (+ RR/CW2 cross-hack co-owners)"
     },
@@ -1970,7 +1920,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Toxtricity punk-guitar chord (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -1999,7 +1948,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Appletun -SpD tart nectar (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2032,7 +1980,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Flapple -Def falling apple (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2053,7 +2000,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Wugtrio line 3-hit dive (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2078,7 +2024,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Glimmora poison rapid-spin"
     },
@@ -2111,7 +2056,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Cubone / Marowak twin bone throw"
     },
@@ -2144,7 +2088,6 @@
           "form": 1
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Pikachu family signature charge (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2208,7 +2151,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Falinks phalanx omniboost (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2305,7 +2247,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Spidops ambush web shield (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2385,7 +2326,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Maushold line hazard-clear boost"
     },
@@ -2414,7 +2354,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Pikachu / Raichu guaranteed-crit priority spark (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2439,7 +2378,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Vaporeon draining water signature (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2464,7 +2402,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Leafeon leech-seed vine signature (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2493,7 +2430,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Glaceon haze-clearing frost signature (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2522,7 +2458,6 @@
           "all_forms": true
         }
       ],
-      "max_level": 52,
       "min_accuracy": 90,
       "note": "Sylveon cleric-healing fairy swirl (+ cross-hack CW2/RR fun-factor co-owners)"
     },
@@ -2908,6 +2843,54 @@
         }
       ],
       "note": "Web / silk / sticky-string lines only"
+    },
+    {
+      "move": "Psycho Boost",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Baltoy",
+          "all_forms": true
+        },
+        {
+          "species": "Beheeyem",
+          "all_forms": true
+        },
+        {
+          "species": "Claydol",
+          "all_forms": true
+        },
+        {
+          "species": "Deoxys",
+          "all_forms": true
+        },
+        {
+          "species": "Elgyem",
+          "all_forms": true
+        },
+        {
+          "species": "Gothitelle",
+          "all_forms": true
+        },
+        {
+          "species": "Jynx",
+          "all_forms": true
+        },
+        {
+          "species": "Malamar",
+          "all_forms": true
+        },
+        {
+          "species": "Sigilyph",
+          "all_forms": true
+        },
+        {
+          "species": "Victini",
+          "all_forms": true
+        }
+      ],
+      "min_accuracy": 90,
+      "note": "140 BP Cosmic/Ancient Psychic capstone (Deoxys signature narrowed from 21 -> 10 iconic lines; zero Lv-1 leaks)."
     }
   ]
 }

@@ -10,9 +10,12 @@ SECTIONS {
     }
     .data : ALIGN(4) {
         *(.data*)
+    }
+    .bss 0x02236200 (NOLOAD) : {
         *(.bss*)
         *(COMMON)
     }
+    ASSERT(. <= 0x02236400, "Payload .bss overflow into AI reveal state / AL[7]")
     /DISCARD/ : {
         *(.ARM.attributes)
         *(.ARM.exidx*)

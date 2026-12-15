@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
+  "description": "Boundless Black 2 Redux — Cascade-White-2-Scale Full-Sandbox Overhaul across ALL 9 Generations (1005 total species/forms: all playable FE mons, all 27 starter lines, all ~400 pre-evolutions, ~95 regional/alternate forms, and 37 catchable Legendaries).",
   "species": [
     {
       "species": "Beedrill",
@@ -12,7 +12,7 @@
       "ability1": "Technician",
       "ability2": "Sniper",
       "ability_hidden": "Adaptability",
-      "note": "BST 395 -> 405; keeps Mega Beedrill <=505 for Challenge Burgh Law 6"
+      "note": "BST 395 -> 440; keeps Mega Beedrill balanced at 540 BST"
     },
     {
       "species": "Parasect",
@@ -39,7 +39,7 @@
       "spe": 50,
       "ability1": "Competitive",
       "ability2": "Fluffy",
-      "ability_hidden": "Magic Bounce",
+      "ability_hidden": "Friend Guard",
       "note": "BST 435 -> 485; bulky Competitive Fairy pivot"
     },
     {
@@ -83,7 +83,7 @@
       "ability2": "Iron Fist",
       "ability_hidden": "Tinted Lens",
       "note": "Bug/Fighting puncher (500 BST, Azumarill-parity 50 Atk Huge Power or Iron Fist, bulky 90/90/125 defensive frame)",
-      "reason": "Balanced Huge Power/Iron Fist Bug/Fighting striker (500 BST; 60 Atk avoids Ubers power creep)"
+      "reason": "Balanced Huge Power/Iron Fist Bug/Fighting striker (500 BST; 50 Atk matches Azumarill Huge Power)"
     },
     {
       "species": "Ariados",
@@ -112,7 +112,7 @@
       "ability1": "Sturdy",
       "ability2": "Rock Head",
       "ability_hidden": "Rattled",
-      "note": "BST 410 -> 465; Rock Head recoil tank",
+      "note": "BST 410 -> 490; Rock Head recoil tank",
       "reason": "CW2-scale Rock/Grass Rock Head Wood Hammer/Head Smash tree (490 BST)"
     },
     {
@@ -127,7 +127,7 @@
       "ability1": "Chlorophyll",
       "ability2": "Drought",
       "ability_hidden": "Solar Power",
-      "note": "BST 425 -> 485; Grass/Fire Sun specialist",
+      "note": "BST 425 -> 535; Grass/Fire Sun specialist",
       "reason": "CW2-scale Grass/Fire Drought/Chlorophyll sun titan (535 BST)"
     },
     {
@@ -167,7 +167,7 @@
       "ability1": "Intimidate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Moxie",
-      "note": "BST 420 -> 475; Intimidate/Strong Jaw early Dark",
+      "note": "BST 420 -> 505; Intimidate/Strong Jaw early Dark",
       "reason": "CW2-scale Dark/Fighting Intimidate/Moxie wolf (505 BST)"
     },
     {
@@ -181,7 +181,7 @@
       "ability1": "Serene Grace",
       "ability2": "Tinted Lens",
       "ability_hidden": "Swarm",
-      "note": "BST 395 -> 460; Quiver Dance special Bug",
+      "note": "BST 395 -> 500; Quiver Dance special Bug",
       "reason": "CW2-scale Bug/Fairy Quiver Dance butterfly (500 BST)"
     },
     {
@@ -195,7 +195,7 @@
       "ability1": "Shield Dust",
       "ability2": "Compound Eyes",
       "ability_hidden": "Tinted Lens",
-      "note": "BST 385 -> 465; bulky Shield Dust utility moth"
+      "note": "BST 385 -> 475; bulky Shield Dust utility moth"
     },
     {
       "species": "Delcatty",
@@ -208,7 +208,7 @@
       "ability1": "Pixilate",
       "ability2": "Fur Coat",
       "ability_hidden": "Wonder Skin",
-      "note": "BST 400 -> 485; fast Wonder Skin utility Normal",
+      "note": "BST 400 -> 530; fast Wonder Skin utility Normal",
       "type2": "Fairy",
       "reason": "CW2-scale Normal/Fairy pixie sweeper (530 BST)"
     },
@@ -223,8 +223,8 @@
       "ability1": "Prankster",
       "ability2": "Magic Bounce",
       "ability_hidden": "Keen Eye",
-      "note": "BST 380 -> 455; Prankster accessible as standard ability",
-      "reason": "CW2-scale Prankster/Magic Bounce imp (500 BST)"
+      "note": "BST 380 -> 490; Prankster accessible as standard ability",
+      "reason": "CW2-scale Prankster/Magic Bounce imp (490 BST)"
     },
     {
       "species": "Mawile",
@@ -291,7 +291,7 @@
       "ability1": "Chlorophyll",
       "ability2": "Wind Rider",
       "ability_hidden": "Harvest",
-      "note": "BST 460 -> 520; Thick Fat / Harvest bulky Grass/Flying",
+      "note": "BST 460 -> 550; Thick Fat / Harvest bulky Grass/Flying",
       "type2": "Dragon",
       "reason": "CW2-scale Grass/Dragon Harvest/Thick Fat sauropod (550 BST)"
     },
@@ -307,7 +307,7 @@
       "ability1": "Levitate",
       "ability2": "Magic Bounce",
       "ability_hidden": "Soundproof",
-      "note": "BST 455 -> 500; Psychic/Steel Levitate defensive chime",
+      "note": "BST 455 -> 530; Psychic/Steel Levitate defensive chime",
       "reason": "CW2-scale Psychic/Steel Levitate/Punk Rock windchime (530 BST)"
     },
     {
@@ -318,12 +318,13 @@
       "spa": 110,
       "spd": 85,
       "spe": 110,
-      "type2": "Fairy",
+      "type2": "Ice",
       "ability1": "Swift Swim",
       "ability2": "Soul-Heart",
       "ability_hidden": "Hydration",
-      "note": "BST 330 -> 430; fast Water/Fairy Rain support",
-      "reason": "CW2-scale Water/Fairy Swift Swim/Soul-Heart striker (490 BST)"
+      "note": "Water/Ice crystal-water fast pivot (490 BST)",
+      "reason": "Water/Ice fast crystal-water pivot (490 BST)",
+      "type1": "Water"
     },
     {
       "species": "Kricketune",
@@ -334,9 +335,9 @@
       "spd": 70,
       "spe": 87,
       "ability1": "Technician",
-      "ability2": "Sharpness",
+      "ability2": "Soundproof",
       "ability_hidden": "Swarm",
-      "note": "BST 384 -> 470; early Technician/Sharpness Bug",
+      "note": "BST 384 -> 505; early Technician/Sharpness Bug",
       "reason": "CW2-scale Bug/Normal Technician/Punk Rock maestro (505 BST)"
     },
     {
@@ -390,8 +391,10 @@
       "ability1": "Swift Swim",
       "ability2": "Storm Drain",
       "ability_hidden": "Dazzling",
-      "note": "BST 460 -> 515; fast Storm Drain Rain pivot",
-      "reason": "CW2-scale Water/Fairy Storm Drain/Swift Swim butterflyfish (540 BST)"
+      "note": "Water/Ice fast Storm Drain/Swift Swim glacial pivot (540 BST)",
+      "reason": "Water/Ice Storm Drain/Swift Swim glacial pivot (540 BST)",
+      "type1": "Water",
+      "type2": "Ice"
     },
     {
       "species": "Watchog",
@@ -404,7 +407,7 @@
       "ability1": "Analytic",
       "ability2": "No Guard",
       "ability_hidden": "Stakeout",
-      "note": "BST 420 -> 480; Unova Route 19 scout with No Guard / Analytic",
+      "note": "BST 420 -> 510; Unova Route 19 scout with No Guard / Analytic",
       "reason": "CW2-scale Normal/Electric Analytic/No Guard lookout (510 BST)"
     },
     {
@@ -483,7 +486,7 @@
       "ability1": "Stakeout",
       "ability2": "Unburden",
       "ability_hidden": "Run Away",
-      "note": "BST 455 -> 495; special Stakeout fox",
+      "note": "BST 455 -> 525; special Stakeout fox",
       "reason": "CW2-scale Dark/Fire Stakeout/Unburden kitsune (525 BST)"
     },
     {
@@ -523,9 +526,10 @@
       "ability1": "Stakeout",
       "ability2": "Prankster",
       "ability_hidden": "Insomnia",
-      "note": "BST 404 -> 470; Sticky Web / Silk Trap specialist",
-      "type2": "Dark",
-      "reason": "CW2-scale Bug/Dark Stakeout/Prankster webber (505 BST)"
+      "note": "Bug/Poison Stakeout/Prankster venomous webber (505 BST)",
+      "type2": "Poison",
+      "reason": "Bug/Poison Stakeout/Prankster webber (505 BST)",
+      "type1": "Bug"
     },
     {
       "species": "Wugtrio",
@@ -551,7 +555,7 @@
       "ability1": "Intimidate",
       "ability2": "Guts",
       "ability_hidden": "Hustle",
-      "note": "BST 417 -> 470; Intimidate/Guts parrot",
+      "note": "BST 417 -> 480; Intimidate/Guts parrot",
       "reason": "Playable Intimidate or Guts Parting Shot parrot (480 BST)"
     },
     {
@@ -565,7 +569,7 @@
       "ability1": "Compound Eyes",
       "ability2": "Tinted Lens",
       "ability_hidden": "Swarm",
-      "note": "BST 395 -> 455; Compound Eyes Sleep Powder/Hurricane"
+      "note": "BST 395 -> 475; Compound Eyes Sleep Powder/Hurricane"
     },
     {
       "species": "Raticate",
@@ -578,7 +582,7 @@
       "ability1": "Guts",
       "ability2": "Strong Jaw",
       "ability_hidden": "Hustle",
-      "note": "BST 413 -> 465; fast Guts/Strong Jaw striker"
+      "note": "BST 413 -> 480; fast Guts/Strong Jaw striker"
     },
     {
       "species": "Fearow",
@@ -648,7 +652,7 @@
       "ability1": "Sharpness",
       "ability2": "Defiant",
       "ability_hidden": "Inner Focus",
-      "note": "BST 377 -> 470; Sharpness/Defiant slicing specialist",
+      "note": "BST 377 -> 485; Sharpness/Defiant slicing specialist",
       "type1": "Flying",
       "type2": "Fighting",
       "reason": "CW2-scale Flying/Fighting Sharpness/Defiant leek master (485 BST)"
@@ -664,7 +668,10 @@
       "ability1": "Lightningrod",
       "ability2": "Swift Swim",
       "ability_hidden": "Water Veil",
-      "note": "BST 450 -> 495; accessible Lightningrod Water"
+      "note": "Water/Ice Lightningrod glacial-stream koi (495 BST)",
+      "type1": "Water",
+      "type2": "Ice",
+      "reason": "Water/Ice Lightningrod glacial koi (495 BST)"
     },
     {
       "species": "Jumpluff",
@@ -705,7 +712,7 @@
       "ability1": "Refrigerate",
       "ability2": "Hustle",
       "ability_hidden": "Vital Spirit",
-      "note": "BST 330 -> 425 (+95); Refrigerate Ice/Flying scout"
+      "note": "BST 330 -> 495 (+95); Refrigerate Ice/Flying scout"
     },
     {
       "species": "Linoone",
@@ -716,7 +723,7 @@
       "spd": 70,
       "spe": 110,
       "ability1": "Quick Feet",
-      "ability2": "Tough Claws",
+      "ability2": "Guts",
       "ability_hidden": "Pickup",
       "note": "BST 420 -> 470; Belly Drum ExtremeSpeed sweeper"
     },
@@ -775,7 +782,7 @@
       "ability1": "Contrary",
       "ability2": "Simple",
       "ability_hidden": "Own Tempo",
-      "note": "BST 360 -> 450 (+90); accessible Contrary Superpower",
+      "note": "BST 360 -> 520 (+90); accessible Contrary Superpower",
       "reason": "CW2-scale Normal/Psychic Contrary dancer (520 BST)"
     },
     {
@@ -789,7 +796,7 @@
       "ability1": "Forecast",
       "ability2": "Forecast",
       "ability_hidden": "Forecast",
-      "note": "BST 420 -> 500; genuinely viable weather chameleon",
+      "note": "BST 420 -> 535; genuinely viable weather chameleon",
       "reason": "CW2-scale weather specialist (535 BST)"
     },
     {
@@ -844,7 +851,7 @@
       "ability1": "Punk Rock",
       "ability2": "Scrappy",
       "ability_hidden": "Tangled Feet",
-      "note": "BST 411 -> 465; Punk Rock Boomburst/Chatter songbird"
+      "note": "BST 411 -> 485; Punk Rock Boomburst/Chatter songbird"
     },
     {
       "species": "Carnivine",
@@ -886,7 +893,7 @@
       "ability1": "Regenerator",
       "ability2": "Magic Bounce",
       "ability_hidden": "Healer",
-      "note": "BST 445 -> 480; bulky Regenerator Wish cleric",
+      "note": "BST 445 -> 520; bulky Regenerator Wish cleric",
       "type2": "Fairy",
       "reason": "CW2-scale Normal/Fairy Regenerator cleric (520 BST)"
     },
@@ -929,7 +936,7 @@
       "ability1": "Triage",
       "ability2": "Regenerator",
       "ability_hidden": "Effect Spore",
-      "note": "BST 405 -> 465; bulky Spore/Strength Sap Grass/Fairy"
+      "note": "BST 405 -> 485; bulky Spore/Strength Sap Grass/Fairy"
     },
     {
       "species": "Togedemaru",
@@ -1210,14 +1217,14 @@
       "ability_hidden": "Grass Pelt",
       "note": "Focused physical Grassy Surge bruiser (540)",
       "type2": "Ground",
-      "reason": "CW2-scale Grass/Ground Grass Pelt/Reckless mount (563 BST)"
+      "reason": "CW2-scale Grass/Ground Grass Pelt/Reckless mount (540 BST)"
     },
     {
       "species": "Wailord",
       "ability1": "Thick Fat",
       "ability2": "Multiscale",
       "ability_hidden": "Water Veil",
-      "note": "Replaces Oblivious with Thermal Exchange"
+      "note": "Thick Fat / Multiscale / Water Veil bulky ocean blimp"
     },
     {
       "species": "Toucannon",
@@ -1251,7 +1258,7 @@
       "ability2": "Wind Rider",
       "ability_hidden": "Reckless",
       "note": "Flaming unicorn Fire/Fairy (Cascade/BB2R/RR consensus, distinct from Galarian Psychic/Fairy)",
-      "reason": "CW2-scale Fire/Fairy Reckless/Flash Fire unicorn (555 BST)",
+      "reason": "CW2-scale Fire/Fairy Reckless/Flash Fire unicorn (540 BST)",
       "type1": "Fire",
       "type2": "Fairy"
     },
@@ -1306,9 +1313,12 @@
       "spd": 112,
       "spe": 50,
       "ability1": "Queenly Majesty",
-      "ability2": "Intimidate",
+      "ability2": "Stamina",
       "ability_hidden": "Pressure",
-      "note": "Queenly Majesty bulky hive queen (534)"
+      "note": "Bug/Poison Queenly Majesty venomous hive queen (534 BST)",
+      "type1": "Bug",
+      "type2": "Poison",
+      "reason": "Bug/Poison Queenly Majesty bulky hive queen (534 BST)"
     },
     {
       "species": "Beartic",
@@ -1349,7 +1359,7 @@
       "ability2": "Tough Claws",
       "ability_hidden": "White Smoke",
       "note": "Metallic-vented Durant predator + Flash Fire/Well-Baked Body (Cascade W2 gem)",
-      "reason": "CW2-scale Fire/Ground Tough Claws/Flash Fire anteater (550 BST)",
+      "reason": "CW2-scale Fire/Ground Tough Claws/Flash Fire anteater (540 BST)",
       "type1": "Fire",
       "type2": "Steel"
     },
@@ -1628,7 +1638,7 @@
       "ability1": "Aftermath",
       "ability2": "Galvanize",
       "ability_hidden": "Soundproof",
-      "note": "Electric/Steel metallic Pok\u00e9 Ball (3-hack consensus; 11 resistances + Flash Cannon)",
+      "note": "Electric/Steel metallic Poké Ball (3-hack consensus; 11 resistances + Flash Cannon)",
       "type1": "Electric",
       "type2": "Steel"
     },
@@ -1711,12 +1721,13 @@
       "spa": 112,
       "spd": 105,
       "spe": 58,
-      "type2": "Fairy",
+      "type2": "Poison",
       "ability1": "Chlorophyll",
       "ability2": "Dancer",
       "ability_hidden": "Healer",
-      "note": "Grass/Fairy Quiver Dance bloom (515)",
-      "reason": "CW2-scale Grass/Fairy Quiver Dancer (535 BST)"
+      "note": "Grass/Poison Quiver Dancer restoring Oddish/Gloom lineage (535 BST)",
+      "reason": "Grass/Poison Quiver Dancer restoring Oddish family Poison typing (535 BST)",
+      "type1": "Grass"
     },
     {
       "species": "Qwilfish",
@@ -1812,7 +1823,7 @@
       "ability1": "Toxic Boost",
       "ability2": "Tough Claws",
       "ability_hidden": "Immunity",
-      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 \u2014 fits Split 6 cleanly)",
+      "note": "Normal/Fighting Toxic Boost/Tough Claws slayer (480 — fits Split 6 cleanly)",
       "reason": "CW2-scale Normal/Fighting Toxic Boost/Tough Claws mongoose (525 BST)"
     },
     {
@@ -1839,9 +1850,9 @@
       "spd": 95,
       "spe": 75,
       "ability1": "Levitate",
-      "ability2": "Levitate",
-      "ability_hidden": "Levitate",
-      "note": "Rock/Fairy moon meteorite (CW2 duo with Solrock; Levitate + Moonblast)",
+      "ability2": "Analytic",
+      "ability_hidden": "Magic Guard",
+      "note": "Rock/Fairy moon meteorite (CW2 duo with Solrock; Levitate / Analytic, HA Magic Guard)",
       "type1": "Rock",
       "type2": "Fairy"
     },
@@ -2424,9 +2435,9 @@
       "spd": 80,
       "spe": 78,
       "ability1": "Levitate",
-      "ability2": "Levitate",
-      "ability_hidden": "Levitate",
-      "note": "Actually usable 78 Speed railgun beetle (530)"
+      "ability2": "Compound Eyes",
+      "ability_hidden": "Swarm",
+      "note": "Actually usable 78 Speed railgun beetle (530; Levitate / Compound Eyes, HA Swarm)"
     },
     {
       "species": "Crabominable",
@@ -2507,7 +2518,7 @@
       "spd": 130,
       "spe": 35,
       "type2": "Rock",
-      "ability1": "Regenerator",
+      "ability1": "Magic Guard",
       "ability2": "Perish Body",
       "ability_hidden": "Weak Armor",
       "note": "Ghost/Rock Regenerator coral specter (525)"
@@ -2586,7 +2597,7 @@
       "spd": 92,
       "spe": 66,
       "ability1": "Flash Fire",
-      "ability2": "Tough Claws",
+      "ability2": "Shed Skin",
       "ability_hidden": "Flame Body",
       "note": "Coil Fire Lash radiator centipede (540)",
       "reason": "Flash Fire or Tough Claws Fire Lash/Leech Life furnace centipede (540 BST)"
@@ -2754,7 +2765,7 @@
       "spd": 90,
       "spe": 70,
       "ability1": "Intimidate",
-      "ability2": "Tough Claws",
+      "ability2": "Reckless",
       "ability_hidden": "Blaze",
       "note": "Standard Slot 1 Intimidate king vs Tough Claws breaker (540)"
     },
@@ -2780,7 +2791,7 @@
       "spd": 75,
       "spe": 90,
       "ability1": "Grassy Surge",
-      "ability2": "Tough Claws",
+      "ability2": "Iron Fist",
       "ability_hidden": "Overgrow",
       "note": "Standard Grassy Surge vs Tough Claws physical breaker (540)"
     },
@@ -3041,14 +3052,14 @@
     {
       "species": "Litten",
       "ability1": "Intimidate",
-      "ability2": "Tough Claws",
+      "ability2": "Reckless",
       "ability_hidden": "Blaze",
       "reason": "Starter Lv5 parity: Intimidate or Tough Claws from Litten"
     },
     {
       "species": "Torracat",
       "ability1": "Intimidate",
-      "ability2": "Tough Claws",
+      "ability2": "Reckless",
       "ability_hidden": "Blaze",
       "reason": "Starter mid parity: Intimidate or Tough Claws"
     },
@@ -3069,14 +3080,14 @@
     {
       "species": "Grookey",
       "ability1": "Grassy Surge",
-      "ability2": "Tough Claws",
+      "ability2": "Iron Fist",
       "ability_hidden": "Overgrow",
       "reason": "Starter Lv5 parity: Grassy Surge or Tough Claws from Grookey"
     },
     {
       "species": "Thwackey",
       "ability1": "Grassy Surge",
-      "ability2": "Tough Claws",
+      "ability2": "Iron Fist",
       "ability_hidden": "Overgrow",
       "reason": "Starter mid parity: Grassy Surge or Tough Claws"
     },
@@ -3453,7 +3464,7 @@
       "spe": 85,
       "type2": "Steel",
       "ability1": "Sheer Force",
-      "ability2": "Tough Claws",
+      "ability2": "Shell Armor",
       "ability_hidden": "Hyper Cutter",
       "reason": "Water/Steel armored crab with Sheer Force or Tough Claws (515 BST)"
     },
@@ -3519,7 +3530,7 @@
       "spe": 115,
       "ability1": "Natural Cure",
       "ability2": "Analytic",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Competitive",
       "reason": "Drop Illuminate dud; Natural Cure pivot or Analytic wallbreaker (530 BST)"
     },
     {
@@ -3641,7 +3652,7 @@
       "spe": 130,
       "ability1": "Rock Head",
       "ability2": "Tough Claws",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Moxie",
       "reason": "Rock Head Head Smash/Brave Bird or Tough Claws apex flyer (530 BST)"
     },
     {
@@ -3675,7 +3686,7 @@
       "spe": 72,
       "ability1": "Volt Absorb",
       "ability2": "Water Absorb",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Natural Cure",
       "reason": "Dual-immunity bulky pivot (drops Illuminate dud, 505 BST)"
     },
     {
@@ -3727,8 +3738,8 @@
       "spe": 35,
       "ability1": "Unaware",
       "ability2": "Water Absorb",
-      "ability_hidden": "Regenerator",
-      "reason": "Drop Damp dud; Unaware setup-stopper or Water Absorb wall (460 BST)"
+      "ability_hidden": "Thick Fat",
+      "reason": "Drop Damp dud; Unaware setup-stopper or Water Absorb wall (475 BST)"
     },
     {
       "species": "Espeon",
@@ -3754,7 +3765,10 @@
       "ability1": "Filter",
       "ability2": "Synchronize",
       "ability_hidden": "Inner Focus",
-      "reason": "Eeveelution 535 BST parity: Filter unbreakable wall or Synchronize"
+      "reason": "Dark/Poison canonical toxic-sweat wall (535 BST)",
+      "type1": "Dark",
+      "type2": "Poison",
+      "note": "Dark/Poison canonical Pokédex toxic-sweat tank (535 BST)"
     },
     {
       "species": "Slowking",
@@ -3799,8 +3813,8 @@
       "species": "Scizor",
       "ability1": "Technician",
       "ability2": "Tough Claws",
-      "ability_hidden": "Sharpness",
-      "reason": "Technician Bullet Puncher or modernized Layer-1 Light Metal fast striker"
+      "ability_hidden": "Swarm",
+      "reason": "Technician Bullet Puncher or Tough Claws contact striker (Swarm HA)"
     },
     {
       "species": "Shuckle",
@@ -3912,7 +3926,7 @@
       "species": "Tyranitar",
       "ability1": "Sand Stream",
       "ability2": "Solid Rock",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Unnerve",
       "reason": "Sand Stream or Solid Rock pseudo-legendary titan"
     },
     {
@@ -3990,7 +4004,7 @@
       "spe": 160,
       "ability1": "Speed Boost",
       "ability2": "Infiltrator",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Compound Eyes",
       "reason": "Speed Boost or Infiltrator hyper-fast cicada (482 BST)"
     },
     {
@@ -4069,7 +4083,7 @@
       "type2": "Dark",
       "ability1": "Strong Jaw",
       "ability2": "Swift Swim",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Moxie",
       "reason": "Water/Dark abyssal eel with Strong Jaw or Swift Swim (515 BST)"
     },
     {
@@ -4080,11 +4094,13 @@
       "spa": 120,
       "spd": 80,
       "spe": 61,
-      "type2": "Fairy",
+      "type2": "Ice",
       "ability1": "Swift Swim",
       "ability2": "Dazzling",
       "ability_hidden": "Hydration",
-      "reason": "Water/Fairy special sweeper with Swift Swim or Dazzling (515 BST)"
+      "reason": "Water/Ice abyssal Swift Swim/Dazzling special sweeper",
+      "type1": "Water",
+      "note": "Water/Ice abyssal deep-sea cold-water sweeper (515 BST)"
     },
     {
       "species": "Salamence",
@@ -4097,8 +4113,10 @@
       "species": "Metagross",
       "ability1": "Clear Body",
       "ability2": "Light Metal",
-      "ability_hidden": "Tough Claws",
-      "reason": "Clear Body or Layer-1 speed-boosted Light Metal (Tough Claws HA)"
+      "ability_hidden": "Analytic",
+      "reason": "Clear Body or Layer-1 speed-boosted Light Metal (Analytic HA)",
+      "catch_rate": 30,
+      "note": "Clear Body or Layer-1 speed-boosted Light Metal (Analytic HA)"
     },
     {
       "species": "Staraptor",
@@ -4357,7 +4375,7 @@
       "spe": 90,
       "ability1": "Hydration",
       "ability2": "Drizzle",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Natural Cure",
       "reason": "Mini-mythical sea sprite buffed to 550 BST with Hydration or Drizzle"
     },
     {
@@ -4560,7 +4578,7 @@
       "spe": 34,
       "ability1": "Mummy",
       "ability2": "Purifying Salt",
-      "ability_hidden": "Magic Bounce",
+      "ability_hidden": "Cursed Body",
       "reason": "Mummy contact punisher or Purifying Salt status-immune fortress (510 BST)",
       "type1": "Ghost",
       "type2": "Steel",
@@ -4667,7 +4685,7 @@
       "spe": 62,
       "ability1": "Water Absorb",
       "ability2": "Cursed Body",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Filter",
       "reason": "Bulky Water/Ghost spinblocker & Scald spreader (510 BST)"
     },
     {
@@ -4711,16 +4729,16 @@
     },
     {
       "species": "Eelektross",
-      "hp": 90,
-      "atk": 120,
-      "def": 82,
-      "spa": 112,
-      "spd": 82,
-      "spe": 54,
+      "hp": 85,
+      "atk": 115,
+      "def": 80,
+      "spa": 110,
+      "spd": 80,
+      "spe": 50,
       "ability1": "Levitate",
       "ability2": "Strong Jaw",
       "ability_hidden": "Volt Absorb",
-      "reason": "Zero-weakness Levitate or Strong Jaw Crunch/Thunder Fang eel (540 BST)",
+      "reason": "Zero-weakness Levitate or Strong Jaw Crunch/Thunder Fang eel (520 BST; Mega Eelektross 620 BST at Gym 4)",
       "type1": "Electric",
       "type2": "Water",
       "note": "Electric/Water electric eel (VW+; Levitate leaves only Grass weakness + STAB Scald/Flip Turn)"
@@ -4742,7 +4760,7 @@
       "species": "Haxorus",
       "ability1": "Mold Breaker",
       "ability2": "Rivalry",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Moxie",
       "reason": "Mold Breaker or modernized Layer-1 shared-type Rivalry (Sharpness HA, 540 BST)",
       "type1": "Dragon",
       "type2": "Steel",
@@ -4756,11 +4774,13 @@
       "spa": 112,
       "spd": 68,
       "spe": 145,
-      "type2": "Dark",
+      "type2": "Poison",
       "ability1": "Unburden",
       "ability2": "Sheer Force",
       "ability_hidden": "Infiltrator",
-      "reason": "Bug/Dark ninja speedster with Unburden or Sheer Force (520 BST)"
+      "reason": "Bug/Poison ninja speedster with Unburden or Sheer Force",
+      "type1": "Bug",
+      "note": "Bug/Poison acid-spitting ninja speedster (520 BST)"
     },
     {
       "species": "Stunfisk",
@@ -4848,7 +4868,8 @@
       "ability1": "Flame Body",
       "ability2": "Shield Dust",
       "ability_hidden": "Swarm",
-      "reason": "Flame Body or Shield Dust anti-hax Sun Moth (550 BST)"
+      "reason": "Flame Body or Shield Dust anti-hax Sun Moth (550 BST)",
+      "catch_rate": 30
     },
     {
       "species": "Talonflame",
@@ -4937,7 +4958,7 @@
       "spd": 125,
       "spe": 48,
       "ability1": "Adaptability",
-      "ability2": "Regenerator",
+      "ability2": "Merciless",
       "ability_hidden": "Poison Touch",
       "reason": "Adaptability Draco/Sludge nuke or Regenerator kelp dragon (520 BST)"
     },
@@ -5018,7 +5039,7 @@
       "spd": 90,
       "spe": 72,
       "ability1": "Mirror Armor",
-      "ability2": "Intimidate",
+      "ability2": "Stamina",
       "ability_hidden": "Pressure",
       "reason": "Drops Pressure/Unnerve duds; Mirror Armor or Intimidate steel raven (515 BST)"
     },
@@ -5059,7 +5080,7 @@
       "spe": 40,
       "ability1": "Steelworker",
       "ability2": "Mold Breaker",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Overcoat",
       "reason": "Triple-STAB Steelworker anchor or Mold Breaker tank (530 BST)"
     },
     {
@@ -5113,7 +5134,10 @@
       "ability1": "Innards Out",
       "ability2": "Prankster",
       "ability_hidden": "Unaware",
-      "reason": "Ultimate suicide bomber: 165 HP Innards Out / Final Gambit nuke + Prankster Destiny Bond/Memento/Healing Wish martyr (470 BST)"
+      "reason": "Water/Poison venomous sea cucumber tank (470 BST)",
+      "type1": "Water",
+      "type2": "Poison",
+      "note": "Water/Poison venomous sea cucumber wall (470 BST)"
     },
     {
       "species": "Revavroom",
@@ -5349,7 +5373,7 @@
       "spe": 101,
       "ability1": "Mold Breaker",
       "ability2": "Steelworker",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Own Tempo",
       "reason": "CW2-scale Fairy/Steel 102-Atk Gigaton Hammer menace (550 BST)"
     },
     {
@@ -5434,8 +5458,8 @@
       "spe": 122,
       "ability1": "Unburden",
       "ability2": "Poison Touch",
-      "ability_hidden": "Tough Claws",
-      "reason": "Drops Pressure dud; Unburden or Poison Touch Dire Claw assassin (520 BST)",
+      "ability_hidden": "Infiltrator",
+      "reason": "Drops Pressure dud; Unburden or Poison Touch Dire Claw assassin (510 BST)",
       "note": "Gen 8/9 Unburden outlier trim (520->510 BST)"
     },
     {
@@ -5448,7 +5472,7 @@
       "spe": 60,
       "ability1": "Prankster",
       "ability2": "Intimidate",
-      "ability_hidden": "Tough Claws",
+      "ability_hidden": "Pickpocket",
       "reason": "Drops Frisk dud; Prankster screen setter or Intimidate Dark/Fairy bruiser (525 BST)"
     },
     {
@@ -5461,7 +5485,7 @@
       "spe": 92,
       "ability1": "Rocky Payload",
       "ability2": "Moxie",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Wind Rider",
       "reason": "Drops Big Pecks/Keen Eye duds; triple-STAB Rocky Payload or Moxie stork (515 BST)"
     },
     {
@@ -5473,7 +5497,7 @@
       "spd": 120,
       "spe": 100,
       "ability1": "Mycelium Might",
-      "ability2": "Regenerator",
+      "ability2": "Natural Cure",
       "ability_hidden": "Mold Breaker",
       "reason": "Mycelium Might Spore-through-Gholdengo or Regenerator rapid spinner (535 BST)"
     },
@@ -5566,7 +5590,7 @@
       "ability1": "Compoundeyes",
       "ability2": "Shield Dust",
       "ability_hidden": "Friend Guard",
-      "reason": "Compoundeyes Sleep Powder/Hurricane Quiver Dancer (450 BST)"
+      "reason": "Compoundeyes Sleep Powder/Hurricane Quiver Dancer (475 BST)"
     },
     {
       "species": "Orbeetle",
@@ -5592,7 +5616,7 @@
       "ability1": "Speed Boost",
       "ability2": "Opportunist",
       "ability_hidden": "Dazzling",
-      "reason": "Drops Frisk dud; Speed Boost Lumina Crash sweeper or Opportunist (505 BST)",
+      "reason": "Drops Frisk dud; Speed Boost Lumina Crash sweeper or Opportunist (490 BST)",
       "note": "Speed Boost + Lumina Crash outlier trim (505->490 BST)"
     },
     {
@@ -5618,7 +5642,7 @@
       "spe": 79,
       "ability1": "Strong Jaw",
       "ability2": "Rock Head",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Moxie",
       "reason": "Strong Jaw or Rock Head Head Smash tyrant (540 BST)"
     },
     {
@@ -5657,7 +5681,7 @@
       "spe": 90,
       "ability1": "Defiant",
       "ability2": "Scrappy",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Moxie",
       "reason": "Drops singles-dud Receiver; Defiant or Scrappy Fighting lemur (520 BST)"
     },
     {
@@ -5684,7 +5708,10 @@
       "ability1": "Fur Coat",
       "ability2": "Intimidate",
       "ability_hidden": "Scrappy",
-      "reason": "Fur Coat physical sponge or Intimidate fast poodle (505 BST)"
+      "reason": "Normal/Ice Fur Coat winter-coat physical sponge (505 BST)",
+      "type1": "Normal",
+      "type2": "Ice",
+      "note": "Normal/Ice thick winter-coat Fur Coat physical sponge (505 BST)"
     },
     {
       "species": "Gourgeist",
@@ -5774,7 +5801,7 @@
       "spe": 75,
       "ability1": "Fluffy",
       "ability2": "Sand Rush",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Cursed Body",
       "reason": "Fluffy physical wall or Sand Rush Last Respects hound (520 BST)"
     },
     {
@@ -5865,7 +5892,7 @@
       "spe": 75,
       "ability1": "Tough Claws",
       "ability2": "Sniper",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Pickpocket",
       "reason": "Tough Claws Shell Smasher or Sniper Cross Chop/Stone Edge bruiser (520 BST)"
     },
     {
@@ -5990,7 +6017,9 @@
       "ability1": "Thermal Exchange",
       "ability2": "Tough Claws",
       "ability_hidden": "Slush Rush",
-      "reason": "Thermal Exchange or Tough Claws Dragon/Ice pseudo-legend"
+      "reason": "Thermal Exchange or Tough Claws Dragon/Ice pseudo-legend",
+      "catch_rate": 30,
+      "note": "Thermal Exchange or Tough Claws Dragon/Ice pseudo-legend"
     },
     {
       "species": "Wyrdeer",
@@ -6002,8 +6031,11 @@
       "spe": 65,
       "ability1": "Intimidate",
       "ability2": "Sap Sipper",
-      "ability_hidden": "Magic Guard",
-      "reason": "Drops Frisk dud; Intimidate or Sap Sipper Normal/Psychic stag (545 BST)"
+      "ability_hidden": "Frisk",
+      "reason": "Ice/Psychic Intimidate/Sap Sipper Arctic caribou (545 BST)",
+      "type1": "Ice",
+      "type2": "Psychic",
+      "note": "Ice/Psychic blizzard-forged caribou (545 BST)"
     },
     {
       "species": "Annihilape",
@@ -6041,7 +6073,7 @@
       "spe": 60,
       "ability1": "Analytic",
       "ability2": "Magic Bounce",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Telepathy",
       "reason": "Inner Focus or Magic Bounce Trick Room sage (520 BST)"
     },
     {
@@ -6107,7 +6139,7 @@
       "spe": 75,
       "ability1": "Heatproof",
       "ability2": "Hospitality",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Natural Cure",
       "reason": "Showcases Layer-1 Burn-immune Heatproof alongside Hospitality (525 BST)"
     },
     {
@@ -6121,7 +6153,9 @@
       "ability1": "Regenerator",
       "ability2": "Supersweet Syrup",
       "ability_hidden": "Thick Fat",
-      "reason": "Regenerator or Supersweet Syrup hydra (550 BST)"
+      "reason": "Regenerator or Supersweet Syrup hydra (550 BST)",
+      "catch_rate": 30,
+      "note": "Regenerator or Supersweet Syrup hydra (550 BST)"
     },
     {
       "species": "Brambleghast",
@@ -6298,28 +6332,28 @@
     {
       "species": "Cobalion",
       "ability1": "Justified",
-      "ability2": "Sharpness",
+      "ability2": "Filter",
       "ability_hidden": "Stamina",
       "reason": "Route 13 Lv50 Sword of Justice: Justified or Sharpness Sacred Sword"
     },
     {
       "species": "Terrakion",
       "ability1": "Justified",
-      "ability2": "Sharpness",
+      "ability2": "Solid Rock",
       "ability_hidden": "Sand Force",
       "reason": "Route 22 Lv60 Sword of Justice: Justified or Sharpness"
     },
     {
       "species": "Virizion",
       "ability1": "Justified",
-      "ability2": "Sharpness",
+      "ability2": "Natural Cure",
       "ability_hidden": "Grassy Surge",
       "reason": "Route 11 Lv50 Sword of Justice: Justified or Sharpness Leaf Blade/Sacred Sword"
     },
     {
       "species": "Keldeo",
       "ability1": "Justified",
-      "ability2": "Sharpness",
+      "ability2": "Competitive",
       "ability_hidden": "Swift Swim",
       "reason": "Pledge Grove Lv75 Mythical: Justified or Sharpness Secret Sword"
     },
@@ -6327,7 +6361,7 @@
       "species": "Tornadus",
       "ability1": "Prankster",
       "ability2": "Defiant",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Competitive",
       "reason": "Twist Mountain Lv75 Kami: Prankster or Defiant"
     },
     {
@@ -6341,7 +6375,7 @@
       "species": "Landorus",
       "ability1": "Sheer Force",
       "ability2": "Sand Force",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Sand Rush",
       "reason": "Abundant Shrine Lv80 Kami: Sheer Force accessible in Slot 1"
     },
     {
@@ -6382,14 +6416,14 @@
     {
       "species": "Zarude",
       "ability1": "Grassy Surge",
-      "ability2": "Tough Claws",
+      "ability2": "Defiant",
       "ability_hidden": "Leaf Guard",
       "reason": "Pinwheel Forest Lv75 Mythical: drops Leaf Guard for Grassy Surge or Tough Claws"
     },
     {
       "species": "Zeraora",
       "ability1": "Volt Absorb",
-      "ability2": "Tough Claws",
+      "ability2": "Quick Feet",
       "ability_hidden": "Iron Fist",
       "reason": "Pinwheel Forest Lv75 Mythical: Volt Absorb or Tough Claws Plasma Fists"
     },
@@ -6403,7 +6437,7 @@
     {
       "species": "Zacian",
       "ability1": "Intrepid Sword",
-      "ability2": "Sharpness",
+      "ability2": "Defiant",
       "ability_hidden": "Justified",
       "reason": "Pledge Grove Lv75 Hero: Intrepid Sword or Sharpness"
     },
@@ -6629,7 +6663,7 @@
       "ability1": "Gorilla Tactics",
       "ability2": "Zen Mode",
       "ability_hidden": "Slush Rush",
-      "reason": "Galarian Darmanitan Ice cannon (495 BST)",
+      "reason": "Galarian Darmanitan Ice cannon (480 BST)",
       "note": "Galarian Gorilla Tactics outlier trim (495->480 BST; 125 Atk w/ free Band still nuclear)"
     },
     {
@@ -6742,7 +6776,7 @@
       "ability1": "Chlorophyll",
       "ability2": "Sharpness",
       "ability_hidden": "Hustle",
-      "reason": "Hisuian Lilligant Grass/Fighting Victory Dancer (510 BST)"
+      "reason": "Hisuian Lilligant Grass/Fighting Victory Dancer (515 BST)"
     },
     {
       "species": "Zoroark",
@@ -6770,7 +6804,7 @@
       "ability1": "Tinted Lens",
       "ability2": "Sheer Force",
       "ability_hidden": "Competitive",
-      "reason": "Hisuian Braviary Psychic/Flying Esper Wing striker (540 BST)"
+      "reason": "Hisuian Braviary Psychic/Flying Esper Wing striker (545 BST)"
     },
     {
       "species": "Goodra",
@@ -6792,7 +6826,7 @@
       "ability1": "Strong Jaw",
       "ability2": "Solid Rock",
       "ability_hidden": "Sturdy",
-      "reason": "Hisuian Avalugg Ice/Rock glacier fortress (546 BST)"
+      "reason": "Hisuian Avalugg Ice/Rock glacier fortress (550 BST)"
     },
     {
       "species": "Tauros",
@@ -7739,7 +7773,7 @@
       "reason": "CW2 pre-evo parity with Sandslash (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran\u246e",
+      "species": "Nidoran⑮",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -7765,7 +7799,7 @@
       "reason": "CW2 pre-evo parity with Nidoqueen (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Nidoran\u246d",
+      "species": "Nidoran⑭",
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
@@ -7821,7 +7855,7 @@
       "species": "Jigglypuff",
       "ability1": "Competitive",
       "ability2": "Fluffy",
-      "ability_hidden": "Magic Bounce",
+      "ability_hidden": "Friend Guard",
       "hp": 125,
       "atk": 55,
       "def": 30,
@@ -8257,7 +8291,7 @@
     {
       "species": "Krabby",
       "ability1": "Sheer Force",
-      "ability2": "Tough Claws",
+      "ability2": "Shell Armor",
       "ability_hidden": "Hyper Cutter",
       "type2": "Steel",
       "hp": 36,
@@ -8407,13 +8441,16 @@
       "spa": 41,
       "spd": 56,
       "spe": 69,
-      "reason": "CW2 pre-evo parity with Seaking (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "Water/Ice pre-evo parity with Seaking",
+      "type1": "Water",
+      "type2": "Ice",
+      "note": "Water/Ice mountain-stream koi pre-evo parity with Seaking"
     },
     {
       "species": "Staryu",
       "ability1": "Natural Cure",
       "ability2": "Analytic",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Competitive",
       "hp": 36,
       "atk": 51,
       "def": 61,
@@ -8607,7 +8644,7 @@
       "species": "Chinchou",
       "ability1": "Volt Absorb",
       "ability2": "Water Absorb",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Natural Cure",
       "hp": 82,
       "atk": 44,
       "def": 44,
@@ -8797,7 +8834,7 @@
       "species": "Wooper",
       "ability1": "Unaware",
       "ability2": "Water Absorb",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Thick Fat",
       "hp": 70,
       "atk": 60,
       "def": 60,
@@ -8891,9 +8928,9 @@
       "spd": 56,
       "spe": 46,
       "reason": "CW2 pre-evo parity with Ursaluna (+40 BST, mirrors Slot 1/2 abilities)",
-      "type1": "Normal",
-      "type2": "Ground",
-      "note": "Normal/Ground bridge to Ursaring/Ursaluna"
+      "type1": "Ground",
+      "type2": "Normal",
+      "note": "Ground/Normal bridge to Ursaring and Ursaluna"
     },
     {
       "species": "Slugma",
@@ -8984,8 +9021,11 @@
       "species": "Stantler",
       "ability1": "Intimidate",
       "ability2": "Sap Sipper",
-      "ability_hidden": "Magic Guard",
-      "reason": "CW2 pre-evo parity with Wyrdeer (+0 BST, mirrors Slot 1/2 abilities)"
+      "ability_hidden": "Frisk",
+      "reason": "Ice/Psychic Arctic stag pre-evo parity with Wyrdeer",
+      "type1": "Ice",
+      "type2": "Psychic",
+      "note": "Ice/Psychic Arctic winter stag pre-evo parity with Wyrdeer"
     },
     {
       "species": "Tyrogue",
@@ -9044,7 +9084,7 @@
       "species": "Larvitar",
       "ability1": "Sand Stream",
       "ability2": "Solid Rock",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Unnerve",
       "hp": 56,
       "atk": 74,
       "def": 56,
@@ -9057,7 +9097,7 @@
       "species": "Pupitar",
       "ability1": "Sand Stream",
       "ability2": "Solid Rock",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Unnerve",
       "reason": "CW2 pre-evo parity with Tyranitar (+0 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -9076,7 +9116,7 @@
     {
       "species": "Zigzagoon",
       "ability1": "Quick Feet",
-      "ability2": "Tough Claws",
+      "ability2": "Guts",
       "ability_hidden": "Pickup",
       "hp": 48,
       "atk": 40,
@@ -9270,7 +9310,7 @@
       "species": "Nincada",
       "ability1": "Speed Boost",
       "ability2": "Infiltrator",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Compound Eyes",
       "hp": 31,
       "atk": 65,
       "def": 90,
@@ -9707,7 +9747,7 @@
       "species": "Clamperl",
       "ability1": "Strong Jaw",
       "ability2": "Swift Swim",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Moxie",
       "hp": 41,
       "atk": 70,
       "def": 91,
@@ -9740,21 +9780,24 @@
       "species": "Beldum",
       "ability1": "Clear Body",
       "ability2": "Light Metal",
-      "ability_hidden": "Tough Claws",
+      "ability_hidden": "Analytic",
       "hp": 46,
       "atk": 65,
       "def": 86,
       "spa": 41,
       "spd": 66,
       "spe": 36,
-      "reason": "CW2 pre-evo parity with Metagross (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Metagross (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 45
     },
     {
       "species": "Metang",
       "ability1": "Clear Body",
       "ability2": "Light Metal",
-      "ability_hidden": "Tough Claws",
-      "reason": "CW2 pre-evo parity with Metagross (+0 BST, mirrors Slot 1/2 abilities)"
+      "ability_hidden": "Analytic",
+      "reason": "CW2 pre-evo parity with Metagross (+0 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 45,
+      "note": "CW2 pre-evo parity with Metagross (+0 BST, mirrors Slot 1/2 abilities)"
     },
     {
       "species": "Starly",
@@ -9798,7 +9841,7 @@
     {
       "species": "Kricketot",
       "ability1": "Technician",
-      "ability2": "Sharpness",
+      "ability2": "Soundproof",
       "ability_hidden": "Swarm",
       "hp": 52,
       "atk": 40,
@@ -9894,7 +9937,7 @@
     {
       "species": "Combee",
       "ability1": "Queenly Majesty",
-      "ability2": "Intimidate",
+      "ability2": "Stamina",
       "ability_hidden": "Pressure",
       "hp": 40,
       "atk": 40,
@@ -9902,7 +9945,10 @@
       "spa": 40,
       "spd": 52,
       "spe": 80,
-      "reason": "CW2 pre-evo parity with Vespiquen (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "Bug/Poison pre-evo parity with Vespiquen",
+      "type1": "Bug",
+      "type2": "Poison",
+      "note": "Bug/Poison venomous hive pre-evo parity with Vespiquen"
     },
     {
       "species": "Buizel",
@@ -10160,7 +10206,10 @@
       "spa": 55,
       "spd": 67,
       "spe": 72,
-      "reason": "CW2 pre-evo parity with Lumineon (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "Water/Ice pre-evo parity with Lumineon",
+      "type1": "Water",
+      "type2": "Ice",
+      "note": "Water/Ice glacial bioluminescent fish pre-evo parity with Lumineon"
     },
     {
       "species": "Mantyke",
@@ -10581,7 +10630,7 @@
       "species": "Yamask",
       "ability1": "Mummy",
       "ability2": "Purifying Salt",
-      "ability_hidden": "Magic Bounce",
+      "ability_hidden": "Cursed Body",
       "hp": 44,
       "atk": 36,
       "def": 93,
@@ -10789,7 +10838,7 @@
       "species": "Frillish",
       "ability1": "Water Absorb",
       "ability2": "Cursed Body",
-      "ability_hidden": "Regenerator",
+      "ability_hidden": "Filter",
       "hp": 61,
       "atk": 46,
       "def": 56,
@@ -10915,7 +10964,7 @@
       "species": "Axew",
       "ability1": "Mold Breaker",
       "ability2": "Rivalry",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Moxie",
       "hp": 52,
       "atk": 97,
       "def": 66,
@@ -10928,7 +10977,7 @@
       "species": "Fraxure",
       "ability1": "Mold Breaker",
       "ability2": "Rivalry",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Moxie",
       "reason": "CW2 pre-evo parity with Haxorus (+0 BST, mirrors Slot 1/2 abilities)",
       "type1": "Dragon",
       "type2": "Steel",
@@ -10953,14 +11002,16 @@
       "ability1": "Unburden",
       "ability2": "Sheer Force",
       "ability_hidden": "Infiltrator",
-      "type2": "Dark",
+      "type2": "Poison",
       "hp": 57,
       "atk": 50,
       "def": 90,
       "spa": 46,
       "spd": 71,
       "spe": 31,
-      "reason": "CW2 pre-evo parity with Accelgor (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "Bug/Poison pre-evo parity with Accelgor",
+      "type1": "Bug",
+      "note": "Bug/Poison acid-secreting snail pre-evo parity with Accelgor"
     },
     {
       "species": "Mienfoo",
@@ -11074,7 +11125,7 @@
       "reason": "CW2 pre-evo parity with Talonflame (+24 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
       "ability_hidden": "Natural Cure",
@@ -11221,7 +11272,7 @@
     {
       "species": "Skrelp",
       "ability1": "Adaptability",
-      "ability2": "Regenerator",
+      "ability2": "Merciless",
       "ability_hidden": "Poison Touch",
       "hp": 56,
       "atk": 70,
@@ -11339,7 +11390,7 @@
     {
       "species": "Rookidee",
       "ability1": "Mirror Armor",
-      "ability2": "Intimidate",
+      "ability2": "Stamina",
       "ability_hidden": "Pressure",
       "hp": 48,
       "atk": 57,
@@ -11352,7 +11403,7 @@
     {
       "species": "Corvsquire",
       "ability1": "Mirror Armor",
-      "ability2": "Intimidate",
+      "ability2": "Stamina",
       "ability_hidden": "Pressure",
       "hp": 72,
       "atk": 71,
@@ -11394,14 +11445,16 @@
       "ability1": "Stakeout",
       "ability2": "Prankster",
       "ability_hidden": "Insomnia",
-      "type2": "Dark",
+      "type2": "Poison",
       "hp": 50,
       "atk": 56,
       "def": 60,
       "spa": 44,
       "spd": 55,
       "spe": 35,
-      "reason": "CW2 pre-evo parity with Spidops (+90 BST, mirrors Slot 1/2 abilities)"
+      "reason": "Bug/Poison pre-evo parity with Spidops",
+      "type1": "Bug",
+      "note": "Bug/Poison venomous trap-spider pre-evo parity with Spidops"
     },
     {
       "species": "Fidough",
@@ -11570,8 +11623,8 @@
     {
       "species": "Grubbin",
       "ability1": "Levitate",
-      "ability2": "Levitate",
-      "ability_hidden": "Levitate",
+      "ability2": "Compound Eyes",
+      "ability_hidden": "Swarm",
       "hp": 57,
       "atk": 74,
       "def": 57,
@@ -11583,8 +11636,8 @@
     {
       "species": "Charjabug",
       "ability1": "Levitate",
-      "ability2": "Levitate",
-      "ability_hidden": "Levitate",
+      "ability2": "Compound Eyes",
+      "ability_hidden": "Swarm",
       "reason": "CW2 pre-evo parity with Vikavolt (+0 BST, mirrors Slot 1/2 abilities)"
     },
     {
@@ -11787,7 +11840,7 @@
       "species": "Tinkatink",
       "ability1": "Mold Breaker",
       "ability2": "Steelworker",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Own Tempo",
       "hp": 60,
       "atk": 55,
       "def": 55,
@@ -11800,7 +11853,7 @@
       "species": "Tinkatuff",
       "ability1": "Mold Breaker",
       "ability2": "Steelworker",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Own Tempo",
       "hp": 69,
       "atk": 59,
       "def": 59,
@@ -11930,7 +11983,7 @@
     {
       "species": "Toedscool",
       "ability1": "Mycelium Might",
-      "ability2": "Regenerator",
+      "ability2": "Natural Cure",
       "ability_hidden": "Mold Breaker",
       "hp": 46,
       "atk": 46,
@@ -12146,7 +12199,7 @@
       "species": "Tyrunt",
       "ability1": "Strong Jaw",
       "ability2": "Rock Head",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Moxie",
       "hp": 62,
       "atk": 93,
       "def": 81,
@@ -12283,7 +12336,7 @@
       "species": "Greavard",
       "ability1": "Fluffy",
       "ability2": "Sand Rush",
-      "ability_hidden": "Intimidate",
+      "ability_hidden": "Cursed Body",
       "hp": 60,
       "atk": 71,
       "def": 70,
@@ -12326,7 +12379,7 @@
       "species": "Binacle",
       "ability1": "Tough Claws",
       "ability2": "Sniper",
-      "ability_hidden": "Sharpness",
+      "ability_hidden": "Pickpocket",
       "hp": 48,
       "atk": 62,
       "def": 73,
@@ -12409,7 +12462,9 @@
       "spa": 61,
       "spd": 41,
       "spe": 34,
-      "reason": "CW2 pre-evo parity with Melmetal (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Melmetal (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 45,
+      "note": "CW2 pre-evo parity with Melmetal (+40 BST, mirrors Slot 1/2 abilities)"
     },
     {
       "species": "Poltchgist",
@@ -12506,7 +12561,7 @@
       "note": "Form parity with Vivillon Redux (450 BST)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 1,
       "hp": 50,
       "atk": 44,
@@ -12518,10 +12573,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 2,
       "hp": 50,
       "atk": 44,
@@ -12533,10 +12588,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 3,
       "hp": 50,
       "atk": 44,
@@ -12548,10 +12603,10 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
-      "species": "Flab\u00e9b\u00e9",
+      "species": "Flabébé",
       "form": 4,
       "hp": 50,
       "atk": 44,
@@ -12563,7 +12618,7 @@
       "type2": "Grass",
       "ability1": "Flower Veil",
       "ability2": "Grassy Surge",
-      "note": "Color form parity with Flab\u00e9b\u00e9 Redux (343 BST, Fairy/Grass)"
+      "note": "Color form parity with Flabébé Redux (343 BST, Fairy/Grass)"
     },
     {
       "species": "Floette",
@@ -12959,13 +13014,13 @@
       "spe": 46,
       "ability1": "Sap Sipper",
       "ability2": "Regenerator",
-      "note": "Hisuian Sliggoo -> H-Goodra (452->470 BST, mirrors evolved Slot 1/2 abilities)"
+      "note": "Hisuian Sliggoo -> H-Goodra (452->476 BST, mirrors evolved Slot 1/2 abilities)"
     },
     {
       "species": "Ursaring",
       "type1": "Ground",
       "type2": "Normal",
-      "note": "Normal/Ground (4-hack consensus; seamless bridge into Ground/Normal Ursaluna)",
+      "note": "Ground/Normal (4-hack consensus; seamless bridge into Ground/Normal Ursaluna)",
       "ability1": "Guts",
       "ability2": "Quick Feet"
     },
@@ -13171,6 +13226,32 @@
       "spa": 65,
       "spd": 66,
       "spe": 33
+    },
+    {
+      "species": "Fletchinder",
+      "hp": 68,
+      "def": 64,
+      "reason": "Bulk smoothing so Lv 24 Fletchinder survives 2 Technician Bullet Punches as a second Fire answer to Burgh"
+    },
+    {
+      "species": "Type: Null",
+      "catch_rate": 45,
+      "note": "Catch rate 3 -> 45 (P2 Lab wild; eliminates 3-CR ball-burn RNG)"
+    },
+    {
+      "species": "Archaludon",
+      "catch_rate": 30,
+      "note": "Catch rate 10 -> 30 (fair late-game wild catchability)"
+    },
+    {
+      "species": "RoarngMoon",
+      "catch_rate": 30,
+      "note": "Catch rate 10 -> 30 (fair Victory Road Paradox wild catchability)"
+    },
+    {
+      "species": "IronValint",
+      "catch_rate": 30,
+      "note": "Catch rate 10 -> 30 (fair Victory Road Paradox wild catchability)"
     }
   ],
   "evolutions": [
@@ -13190,7 +13271,7 @@
       "species": "Zweilous",
       "target": "Hydreigon",
       "new_level": 54,
-      "note": "64 -> 54 (usable for Marlon & E4)"
+      "note": "64 -> 54 (ready right after Marlon's Lv 52 cap for Plasma Frigate & E4)"
     },
     {
       "species": "Pawniard",
@@ -13340,7 +13421,35 @@
       "species": "Trapinch",
       "target": "Vibrava",
       "new_level": 30,
-      "note": "35 -> 32 (usable as Vibrava before Elesa Lv 34 cap)"
+      "note": "35 -> 30 (usable as Vibrava right at Elesa Lv 30 cap)"
+    },
+    {
+      "species": "Venipede",
+      "target": "Whirlipede",
+      "old_level": 22,
+      "new_level": 18,
+      "note": "Law 5 & Law 4e-v: aligns Venipede evolution with Roxie ace Lv 18 and Split 1 pacing"
+    },
+    {
+      "species": "Cutiefly",
+      "target": "Ribombee",
+      "old_level": 25,
+      "new_level": 22,
+      "note": "Law 5 & Law 4e-v: aligns early Bug/Fairy Ribombee with Castelia Gym Lv 22"
+    },
+    {
+      "species": "Palpitoad",
+      "target": "Seismitoad",
+      "old_level": 36,
+      "new_level": 34,
+      "note": "Law 5 & Law 4e-v: brings Unova Water/Ground finisher online in Driftveil Split 4"
+    },
+    {
+      "species": "Vanillite",
+      "target": "Vanillish",
+      "old_level": 35,
+      "new_level": 25,
+      "note": "Law 5: smooths notoriously late Lv 35 Stage-1 Ice evolution into mid-game"
     }
   ],
   "mega_overrides": [

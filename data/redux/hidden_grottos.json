@@ -3,35 +3,35 @@
   "grottos": [
     {
       "grotto_id": 0,
-      "name": "Starter Bonus Grotto #0 (Snivy/Tepig/Oshawott)",
+      "name": "Starter Bonus Grotto #0 (Chespin / Fennekin / Froakie / Chespin)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Chespin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Fennekin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Froakie",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chespin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -39,29 +39,29 @@
         [
           {
             "species": "Chespin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Fennekin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Froakie",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chespin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -69,102 +69,102 @@
         [
           {
             "species": "Chespin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Fennekin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Froakie",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chespin",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Ice Stone",
+        "Leaf Stone",
         "Fire Stone",
         "Water Stone",
-        "Thunderstone",
+        "Rare Candy",
+        "Heart Scale",
+        "Ether",
+        "Heart Scale",
         "Leaf Stone",
-        "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
+        "Fire Stone",
+        "Water Stone",
+        "Red Shard",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Ether",
+        "Leaf Stone"
       ],
       "hidden_items": [
-        "PP Max",
+        "Leaf Stone",
+        "Heart Scale",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Rindo Berry",
+        "Leaf Stone",
+        "Sitrus Berry",
+        "Ether",
+        "Green Shard",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard",
         "Heart Scale",
+        "Sitrus Berry",
+        "Lum Berry",
         "Heart Scale",
-        "Red Shard",
-        "Blue Shard"
+        "Lum Berry"
       ]
     },
     {
       "grotto_id": 1,
-      "name": "Starter Bonus Grotto #1 (Bulbasaur/Charmander/Squirtle)",
+      "name": "Starter Bonus Grotto #1 (Bulbasaur / Charmander / Squirtle / Bulbasaur)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Bulbasaur",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Charmander",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Squirtle",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Bulbasaur",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -172,29 +172,29 @@
         [
           {
             "species": "Bulbasaur",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Charmander",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Squirtle",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Bulbasaur",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -202,29 +202,29 @@
         [
           {
             "species": "Bulbasaur",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Charmander",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Squirtle",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Bulbasaur",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -232,72 +232,72 @@
       ],
       "visible_items": [
         "Fire Stone",
-        "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
-        "Moon Stone",
         "Sun Stone",
-        "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Ultra Ball",
-        "Hyper Potion",
-        "Hyper Potion",
-        "Max Repel",
-        "Revive"
-      ],
-      "hidden_items": [
-        "PP Max",
+        "Dusk Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Heart Scale",
+        "Ether",
+        "Heart Scale",
+        "Hard Stone",
+        "Chople Berry",
+        "Soft Sand",
         "Red Shard",
-        "Blue Shard",
         "Yellow Shard",
         "Green Shard",
+        "Blue Shard",
         "Heart Scale",
+        "Fire Stone"
+      ],
+      "hidden_items": [
+        "Dusk Stone",
+        "Sun Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Hard Stone",
+        "Soft Sand",
+        "Sun Stone",
+        "Ether",
         "Red Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Blue Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Rare Candy",
         "Blue Shard"
       ]
     },
     {
       "grotto_id": 2,
-      "name": "Starter Bonus Grotto #2 (Chikorita/Cyndaquil/Totodile)",
+      "name": "Starter Bonus Grotto #2 (Chikorita / Cyndaquil / Totodile / Chikorita)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Chikorita",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Cyndaquil",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 12,
+            "max_level": 14,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Totodile",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chikorita",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -305,29 +305,29 @@
         [
           {
             "species": "Chikorita",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Cyndaquil",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 12,
+            "max_level": 14,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Totodile",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chikorita",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -335,102 +335,102 @@
         [
           {
             "species": "Chikorita",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Cyndaquil",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 12,
+            "max_level": 14,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Totodile",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chikorita",
-            "min_level": 32,
-            "max_level": 33,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Fire Stone",
         "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
         "Moon Stone",
-        "Sun Stone",
+        "Ice Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Ether",
+        "Rare Candy",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Red Shard",
         "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Ultra Ball",
-        "Hyper Potion",
-        "Hyper Potion",
-        "Max Repel",
-        "Revive"
+        "Water Stone"
       ],
       "hidden_items": [
-        "PP Max",
+        "Water Stone",
+        "Ice Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
+        "Heart Scale",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Ether",
         "Blue Shard",
-        "Yellow Shard",
         "Green Shard",
-        "Heart Scale",
-        "Heart Scale",
+        "Yellow Shard",
         "Red Shard",
-        "Blue Shard"
+        "Rare Candy",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Yellow Shard"
       ]
     },
     {
       "grotto_id": 3,
-      "name": "Starter Bonus Grotto #3 (Treecko/Torchic/Mudkip)",
+      "name": "Starter Bonus Grotto #3 (Treecko / Torchic / Mudkip / Treecko)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Treecko",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Torchic",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Mudkip",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Treecko",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -438,29 +438,29 @@
         [
           {
             "species": "Treecko",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Torchic",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Mudkip",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Treecko",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -468,29 +468,29 @@
         [
           {
             "species": "Treecko",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Torchic",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Mudkip",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Treecko",
-            "min_level": 43,
-            "max_level": 44,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -498,39 +498,39 @@
       ],
       "visible_items": [
         "Shiny Stone",
-        "Dusk Stone",
         "Dawn Stone",
-        "Ice Stone",
-        "Fire Stone",
-        "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
-        "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
-      ],
-      "hidden_items": [
-        "PP Max",
+        "Dusk Stone",
         "Rare Candy",
+        "Heart Scale",
+        "Ether",
         "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
-        "Blue Shard",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Payapa Berry",
         "Yellow Shard",
+        "Blue Shard",
+        "Red Shard",
         "Green Shard",
         "Heart Scale",
+        "Silk Scarf"
+      ],
+      "hidden_items": [
+        "Shiny Stone",
+        "Dawn Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Babiri Berry",
+        "Ether",
+        "Yellow Shard",
+        "Blue Shard",
         "Red Shard",
-        "Blue Shard"
+        "Green Shard",
+        "Rare Candy",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Sitrus Berry"
       ]
     },
     {
@@ -618,73 +618,73 @@
         ]
       ],
       "visible_items": [
-        "Fire Stone",
-        "Water Stone",
         "Thunderstone",
-        "Leaf Stone",
-        "Moon Stone",
-        "Sun Stone",
+        "Linking Cord",
+        "Metal Coat",
+        "Rare Candy",
         "Heart Scale",
+        "Max Ether",
         "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Ultra Ball",
-        "Hyper Potion",
-        "Hyper Potion",
-        "Max Repel",
-        "Revive"
+        "Shuca Berry",
+        "Sitrus Berry",
+        "Lum Berry",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Ether",
+        "Thunderstone"
       ],
       "hidden_items": [
-        "PP Max",
+        "Thunderstone",
+        "Linking Cord",
+        "Metal Coat",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Heart Scale",
+        "Max Ether",
+        "Sitrus Berry",
+        "Heart Scale",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
         "Green Shard",
         "Heart Scale",
+        "Sitrus Berry",
         "Heart Scale",
-        "Red Shard",
-        "Blue Shard"
+        "Sitrus Berry"
       ]
     },
     {
       "grotto_id": 5,
-      "name": "Starter Bonus Grotto #5 (Turtwig/Chimchar/Piplup)",
+      "name": "Starter Bonus Grotto #5 (Turtwig / Chimchar / Piplup / Turtwig)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Turtwig",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chimchar",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 12,
+            "max_level": 14,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Piplup",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Turtwig",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           }
@@ -692,29 +692,29 @@
         [
           {
             "species": "Turtwig",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chimchar",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 12,
+            "max_level": 14,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Piplup",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Turtwig",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           }
@@ -722,102 +722,102 @@
         [
           {
             "species": "Turtwig",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Chimchar",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 12,
+            "max_level": 14,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Piplup",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Turtwig",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 16,
+            "max_level": 18,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Ice Stone",
+        "Leaf Stone",
         "Fire Stone",
         "Water Stone",
-        "Thunderstone",
+        "Rare Candy",
+        "Heart Scale",
+        "Ether",
+        "Heart Scale",
         "Leaf Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Red Shard",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
         "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
+        "Black Belt"
       ],
       "hidden_items": [
-        "PP Max",
+        "Leaf Stone",
+        "Heart Scale",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Rindo Berry",
+        "Leaf Stone",
+        "Sitrus Berry",
+        "Ether",
+        "Green Shard",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard",
         "Heart Scale",
-        "Heart Scale",
-        "Red Shard",
-        "Blue Shard"
+        "Sitrus Berry",
+        "Lum Berry",
+        "Rare Candy",
+        "Red Shard"
       ]
     },
     {
       "grotto_id": 6,
-      "name": "Starter Bonus Grotto #6 (Chespin/Fennekin/Froakie)",
+      "name": "Starter Bonus Grotto #6 (Grookey / Scorbunny / Sobble / Grookey)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Grookey",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Scorbunny",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Sobble",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Grookey",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -825,29 +825,29 @@
         [
           {
             "species": "Grookey",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Scorbunny",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Sobble",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Grookey",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -855,69 +855,69 @@
         [
           {
             "species": "Grookey",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Scorbunny",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Sobble",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Grookey",
-            "min_level": 51,
-            "max_level": 52,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Ice Stone",
         "Fire Stone",
-        "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
-        "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
-      ],
-      "hidden_items": [
-        "PP Max",
+        "Sun Stone",
+        "Dusk Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Heart Scale",
+        "Ether",
+        "Heart Scale",
+        "Hard Stone",
+        "Chople Berry",
+        "Soft Sand",
         "Red Shard",
-        "Blue Shard",
         "Yellow Shard",
         "Green Shard",
+        "Blue Shard",
         "Heart Scale",
+        "Poison Barb"
+      ],
+      "hidden_items": [
+        "Dusk Stone",
+        "Sun Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Hard Stone",
+        "Soft Sand",
+        "Sun Stone",
+        "Ether",
         "Red Shard",
-        "Blue Shard"
+        "Yellow Shard",
+        "Green Shard",
+        "Blue Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Colbur Berry"
       ]
     },
     {
@@ -980,65 +980,65 @@
         [
           {
             "species": "Poliwag",
-            "min_level": 36,
-            "max_level": 40,
+            "min_level": 23,
+            "max_level": 25,
             "gender_pct": 30
           },
           {
             "species": "Poliwag",
-            "min_level": 36,
-            "max_level": 40,
+            "min_level": 23,
+            "max_level": 25,
             "gender_pct": 30
           },
           {
             "species": "Poliwag",
-            "min_level": 36,
-            "max_level": 40,
+            "min_level": 23,
+            "max_level": 25,
             "gender_pct": 30
           },
           {
             "species": "Poliwag",
-            "min_level": 36,
-            "max_level": 40,
+            "min_level": 23,
+            "max_level": 25,
             "gender_pct": 30
           }
         ]
       ],
       "visible_items": [
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Ice Stone",
-        "Fire Stone",
         "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
+        "Moon Stone",
+        "Ice Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Ether",
+        "Rare Candy",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Red Shard",
         "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
+        "Soft Sand"
       ],
       "hidden_items": [
-        "PP Max",
+        "Water Stone",
+        "Ice Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
+        "Heart Scale",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Ether",
         "Blue Shard",
-        "Yellow Shard",
         "Green Shard",
-        "Heart Scale",
-        "Heart Scale",
+        "Yellow Shard",
         "Red Shard",
-        "Blue Shard"
+        "Rare Candy",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Fire Stone"
       ]
     },
     {
@@ -1101,65 +1101,65 @@
         [
           {
             "species": "Hatenna",
-            "min_level": 38,
-            "max_level": 42,
+            "min_level": 30,
+            "max_level": 32,
             "gender_pct": 30
           },
           {
             "species": "Hatenna",
-            "min_level": 38,
-            "max_level": 42,
+            "min_level": 30,
+            "max_level": 32,
             "gender_pct": 30
           },
           {
             "species": "Hatenna",
-            "min_level": 38,
-            "max_level": 42,
+            "min_level": 30,
+            "max_level": 32,
             "gender_pct": 30
           },
           {
             "species": "Hatenna",
-            "min_level": 38,
-            "max_level": 42,
+            "min_level": 30,
+            "max_level": 32,
             "gender_pct": 30
           }
         ]
       ],
       "visible_items": [
         "Shiny Stone",
-        "Dusk Stone",
         "Dawn Stone",
-        "Ice Stone",
-        "Fire Stone",
-        "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
+        "Dusk Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
+        "Ether",
+        "Rare Candy",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Payapa Berry",
+        "Yellow Shard",
+        "Blue Shard",
+        "Red Shard",
+        "Green Shard",
+        "Ether",
+        "Sharp Beak"
       ],
       "hidden_items": [
-        "PP Max",
+        "Shiny Stone",
+        "Dawn Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
-        "Blue Shard",
+        "Heart Scale",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Babiri Berry",
+        "Ether",
         "Yellow Shard",
-        "Green Shard",
-        "Heart Scale",
-        "Heart Scale",
+        "Blue Shard",
         "Red Shard",
-        "Blue Shard"
+        "Green Shard",
+        "Rare Candy",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Water Stone"
       ]
     },
     {
@@ -1247,73 +1247,73 @@
         ]
       ],
       "visible_items": [
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Ice Stone",
-        "Fire Stone",
-        "Water Stone",
         "Thunderstone",
-        "Leaf Stone",
-        "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
-      ],
-      "hidden_items": [
-        "PP Max",
+        "Linking Cord",
+        "Metal Coat",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Heart Scale",
+        "Max Ether",
+        "Heart Scale",
+        "Shuca Berry",
+        "Sitrus Berry",
+        "Lum Berry",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
         "Green Shard",
         "Heart Scale",
+        "TwistedSpoon"
+      ],
+      "hidden_items": [
+        "Thunderstone",
+        "Linking Cord",
+        "Metal Coat",
+        "Rare Candy",
+        "Heart Scale",
+        "Max Ether",
+        "Sitrus Berry",
         "Heart Scale",
         "Red Shard",
-        "Blue Shard"
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Rare Candy",
+        "Sun Stone"
       ]
     },
     {
       "grotto_id": 10,
-      "name": "Starter Bonus Grotto #10 (Rowlet/Litten/Popplio)",
+      "name": "Starter Bonus Grotto #10 (Rowlet / Litten / Popplio / Rowlet)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Rowlet",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Litten",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Popplio",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Rowlet",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           }
@@ -1321,29 +1321,29 @@
         [
           {
             "species": "Rowlet",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Litten",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Popplio",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Rowlet",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           }
@@ -1351,102 +1351,102 @@
         [
           {
             "species": "Rowlet",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Litten",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Popplio",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Rowlet",
-            "min_level": 56,
-            "max_level": 57,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Moon Stone",
+        "Leaf Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
+        "Ether",
+        "Heart Scale",
+        "Leaf Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Red Shard",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Heart Scale",
+        "SilverPowder"
       ],
       "hidden_items": [
-        "PP Max",
+        "Leaf Stone",
+        "Heart Scale",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Rindo Berry",
+        "Leaf Stone",
+        "Sitrus Berry",
+        "Ether",
+        "Green Shard",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard",
         "Heart Scale",
+        "Sitrus Berry",
+        "Lum Berry",
         "Heart Scale",
-        "Red Shard",
-        "Blue Shard"
+        "Ice Stone"
       ]
     },
     {
       "grotto_id": 11,
-      "name": "Starter Bonus Grotto #11 (Sprigatito/Fuecoco/Quaxly)",
+      "name": "Starter Bonus Grotto #11 (Sprigatito / Fuecoco / Quaxly / Sprigatito)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Sprigatito",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Fuecoco",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Quaxly",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Sprigatito",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -1454,29 +1454,29 @@
         [
           {
             "species": "Sprigatito",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Fuecoco",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Quaxly",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Sprigatito",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
@@ -1484,102 +1484,102 @@
         [
           {
             "species": "Sprigatito",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Fuecoco",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Quaxly",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Sprigatito",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 14,
+            "max_level": 16,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
+        "Fire Stone",
+        "Sun Stone",
         "Dusk Stone",
-        "Dawn Stone",
-        "Moon Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
-      ],
-      "hidden_items": [
-        "PP Max",
-        "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Ether",
+        "Heart Scale",
+        "Hard Stone",
+        "Chople Berry",
+        "Soft Sand",
         "Red Shard",
-        "Blue Shard",
         "Yellow Shard",
         "Green Shard",
+        "Blue Shard",
         "Heart Scale",
+        "Hard Stone"
+      ],
+      "hidden_items": [
+        "Dusk Stone",
+        "Sun Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Hard Stone",
+        "Soft Sand",
+        "Sun Stone",
+        "Ether",
         "Red Shard",
-        "Blue Shard"
+        "Yellow Shard",
+        "Green Shard",
+        "Blue Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Grip Claw"
       ]
     },
     {
       "grotto_id": 12,
-      "name": "Starter Bonus Grotto #12 (Grookey/Scorbunny/Sobble)",
+      "name": "Starter Bonus Grotto #12 (Snivy / Tepig / Oshawott / Snivy)",
       "note": "Optional HA Starter bonus jackpot (all 27 starters also wild-obtainable in a/1/2/7)",
       "pokemon_tiers": [
         [
           {
             "species": "Snivy",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Tepig",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Oshawott",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Snivy",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           }
@@ -1587,29 +1587,29 @@
         [
           {
             "species": "Snivy",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Tepig",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Oshawott",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Snivy",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           }
@@ -1617,69 +1617,69 @@
         [
           {
             "species": "Snivy",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Tepig",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Oshawott",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           },
           {
             "species": "Snivy",
-            "min_level": 52,
-            "max_level": 55,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 12,
             "form": 0
           }
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
+        "Water Stone",
         "Moon Stone",
+        "Ice Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
+        "Ether",
+        "Rare Candy",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Red Shard",
+        "Ether",
+        "Spell Tag"
       ],
       "hidden_items": [
-        "PP Max",
+        "Water Stone",
+        "Ice Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
+        "Heart Scale",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Ether",
         "Blue Shard",
-        "Yellow Shard",
         "Green Shard",
-        "Heart Scale",
-        "Heart Scale",
+        "Yellow Shard",
         "Red Shard",
-        "Blue Shard"
+        "Rare Candy",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Green Shard"
       ]
     },
     {
@@ -1690,52 +1690,52 @@
         [
           {
             "species": "Fletchling",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 30
           },
           {
             "species": "Fletchling",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 30
           },
           {
             "species": "Fletchling",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 30
           },
           {
             "species": "Fletchling",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 15,
+            "max_level": 17,
             "gender_pct": 30
           }
         ],
         [
           {
             "species": "Shroomish",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 21,
+            "max_level": 23,
             "gender_pct": 30
           },
           {
             "species": "Shroomish",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 21,
+            "max_level": 23,
             "gender_pct": 30
           },
           {
             "species": "Shroomish",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 21,
+            "max_level": 23,
             "gender_pct": 30
           },
           {
             "species": "Shroomish",
-            "min_level": 40,
-            "max_level": 44,
+            "min_level": 21,
+            "max_level": 23,
             "gender_pct": 30
           }
         ],
@@ -1768,39 +1768,39 @@
       ],
       "visible_items": [
         "Shiny Stone",
-        "Dusk Stone",
         "Dawn Stone",
-        "Ice Stone",
-        "Fire Stone",
-        "Water Stone",
-        "Thunderstone",
-        "Leaf Stone",
-        "Heart Scale",
-        "Heart Scale",
-        "Dusk Ball",
-        "Quick Ball",
-        "Ultra Ball",
-        "Timer Ball",
-        "Max Repel",
-        "Full Restore"
-      ],
-      "hidden_items": [
-        "PP Max",
+        "Dusk Stone",
         "Rare Candy",
+        "Heart Scale",
+        "Ether",
         "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
-        "Blue Shard",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Payapa Berry",
         "Yellow Shard",
+        "Blue Shard",
+        "Red Shard",
         "Green Shard",
         "Heart Scale",
+        "Dragon Fang"
+      ],
+      "hidden_items": [
+        "Shiny Stone",
+        "Dawn Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Babiri Berry",
+        "Ether",
+        "Yellow Shard",
+        "Blue Shard",
         "Red Shard",
-        "Blue Shard"
+        "Green Shard",
+        "Rare Candy",
+        "Sitrus Berry",
+        "Rare Candy",
+        "Shuca Berry"
       ]
     },
     {
@@ -1888,40 +1888,40 @@
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
+        "Thunderstone",
         "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Moon Stone",
+        "Metal Coat",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
-      ],
-      "hidden_items": [
-        "PP Max",
-        "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Max Ether",
+        "Heart Scale",
+        "Shuca Berry",
+        "Sitrus Berry",
+        "Lum Berry",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
         "Green Shard",
         "Heart Scale",
+        "BlackGlasses"
+      ],
+      "hidden_items": [
+        "Thunderstone",
+        "Linking Cord",
+        "Metal Coat",
+        "Rare Candy",
+        "Heart Scale",
+        "Max Ether",
+        "Sitrus Berry",
         "Heart Scale",
         "Red Shard",
-        "Blue Shard"
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Yache Berry"
       ]
     },
     {
@@ -2009,40 +2009,40 @@
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Moon Stone",
+        "Leaf Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
+        "Ether",
+        "Heart Scale",
+        "Leaf Stone",
+        "Fire Stone",
+        "Water Stone",
+        "Red Shard",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Heart Scale",
+        "Metal Coat"
       ],
       "hidden_items": [
-        "PP Max",
+        "Leaf Stone",
+        "Heart Scale",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Rindo Berry",
+        "Leaf Stone",
+        "Sitrus Berry",
+        "Ether",
+        "Green Shard",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
-        "Green Shard",
         "Heart Scale",
+        "Sitrus Berry",
+        "Lum Berry",
         "Heart Scale",
-        "Red Shard",
-        "Blue Shard"
+        "Red Card"
       ]
     },
     {
@@ -2079,91 +2079,91 @@
         [
           {
             "species": "Tinkatink",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 22,
+            "max_level": 24,
             "gender_pct": 30
           },
           {
             "species": "Tinkatink",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 22,
+            "max_level": 24,
             "gender_pct": 30
           },
           {
             "species": "Tinkatink",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 22,
+            "max_level": 24,
             "gender_pct": 30
           },
           {
             "species": "Tinkatink",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 22,
+            "max_level": 24,
             "gender_pct": 30
           }
         ],
         [
           {
             "species": "Glimmet",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           },
           {
             "species": "Glimmet",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           },
           {
             "species": "Glimmet",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           },
           {
             "species": "Glimmet",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           }
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
+        "Fire Stone",
+        "Sun Stone",
         "Dusk Stone",
-        "Dawn Stone",
-        "Moon Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
-      ],
-      "hidden_items": [
-        "PP Max",
-        "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Ether",
+        "Heart Scale",
+        "Hard Stone",
+        "Chople Berry",
+        "Soft Sand",
         "Red Shard",
-        "Blue Shard",
         "Yellow Shard",
         "Green Shard",
+        "Blue Shard",
+        "Ether",
+        "Ice Stone"
+      ],
+      "hidden_items": [
+        "Dusk Stone",
+        "Sun Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Heart Scale",
+        "Hard Stone",
+        "Soft Sand",
+        "Sun Stone",
+        "Ether",
         "Red Shard",
-        "Blue Shard"
+        "Yellow Shard",
+        "Green Shard",
+        "Blue Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Eject Button"
       ]
     },
     {
@@ -2174,26 +2174,26 @@
         [
           {
             "species": "Dratini",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 28,
+            "max_level": 30,
             "gender_pct": 30
           },
           {
             "species": "Dratini",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 28,
+            "max_level": 30,
             "gender_pct": 30
           },
           {
             "species": "Dratini",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 28,
+            "max_level": 30,
             "gender_pct": 30
           },
           {
             "species": "Dratini",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 28,
+            "max_level": 30,
             "gender_pct": 30
           }
         ],
@@ -2226,65 +2226,65 @@
         [
           {
             "species": "Frigibax",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           },
           {
             "species": "Frigibax",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           },
           {
             "species": "Frigibax",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           },
           {
             "species": "Frigibax",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 33,
+            "max_level": 35,
             "gender_pct": 30
           }
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
+        "Water Stone",
         "Moon Stone",
+        "Ice Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
+        "Ether",
+        "Rare Candy",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Blue Shard",
+        "Green Shard",
+        "Yellow Shard",
+        "Red Shard",
+        "Heart Scale",
+        "Pixie Plate"
       ],
       "hidden_items": [
-        "PP Max",
+        "Water Stone",
+        "Ice Stone",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
+        "Heart Scale",
+        "Water Stone",
+        "Water Stone",
+        "Ice Stone",
+        "Ether",
         "Blue Shard",
-        "Yellow Shard",
         "Green Shard",
-        "Heart Scale",
-        "Heart Scale",
+        "Yellow Shard",
         "Red Shard",
-        "Blue Shard"
+        "Rare Candy",
+        "Sitrus Berry",
+        "Rare Candy",
+        "Chople Berry"
       ]
     },
     {
@@ -2347,65 +2347,65 @@
         [
           {
             "species": "Ralts",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 18,
+            "max_level": 20,
             "gender_pct": 30
           },
           {
             "species": "Ralts",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 18,
+            "max_level": 20,
             "gender_pct": 30
           },
           {
             "species": "Ralts",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 18,
+            "max_level": 20,
             "gender_pct": 30
           },
           {
             "species": "Ralts",
-            "min_level": 54,
-            "max_level": 58,
+            "min_level": 18,
+            "max_level": 20,
             "gender_pct": 30
           }
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
-        "Linking Cord",
-        "Ice Stone",
         "Shiny Stone",
-        "Dusk Stone",
         "Dawn Stone",
-        "Moon Stone",
+        "Dusk Stone",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
-      ],
-      "hidden_items": [
-        "PP Max",
+        "Ether",
         "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
-        "Red Shard",
-        "Blue Shard",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Payapa Berry",
         "Yellow Shard",
+        "Blue Shard",
+        "Red Shard",
         "Green Shard",
         "Heart Scale",
+        "Shuca Berry"
+      ],
+      "hidden_items": [
+        "Shiny Stone",
+        "Dawn Stone",
+        "Rare Candy",
         "Heart Scale",
+        "Spell Tag",
+        "TwistedSpoon",
+        "Babiri Berry",
+        "Ether",
+        "Yellow Shard",
+        "Blue Shard",
         "Red Shard",
-        "Blue Shard"
+        "Green Shard",
+        "Rare Candy",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Occa Berry"
       ]
     },
     {
@@ -2493,40 +2493,40 @@
         ]
       ],
       "visible_items": [
-        "Metal Coat",
-        "Razor Claw",
+        "Thunderstone",
         "Linking Cord",
-        "Ice Stone",
-        "Shiny Stone",
-        "Dusk Stone",
-        "Dawn Stone",
-        "Moon Stone",
+        "Metal Coat",
+        "Rare Candy",
         "Heart Scale",
-        "Max Revive",
-        "Full Restore",
-        "Ultra Ball",
-        "Dusk Ball",
-        "Quick Ball",
-        "Timer Ball",
-        "Max Elixir"
-      ],
-      "hidden_items": [
-        "PP Max",
-        "Rare Candy",
-        "Rare Candy",
-        "Big Nugget",
-        "PP Up",
-        "PP Up",
-        "Star Piece",
-        "Star Piece",
+        "Max Ether",
+        "Heart Scale",
+        "Shuca Berry",
+        "Sitrus Berry",
+        "Lum Berry",
         "Red Shard",
         "Blue Shard",
         "Yellow Shard",
         "Green Shard",
         "Heart Scale",
+        "Sitrus Berry"
+      ],
+      "hidden_items": [
+        "Thunderstone",
+        "Linking Cord",
+        "Metal Coat",
+        "Rare Candy",
+        "Heart Scale",
+        "Max Ether",
+        "Sitrus Berry",
         "Heart Scale",
         "Red Shard",
-        "Blue Shard"
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Heart Scale",
+        "Sitrus Berry",
+        "Heart Scale",
+        "Kasib Berry"
       ]
     }
   ]

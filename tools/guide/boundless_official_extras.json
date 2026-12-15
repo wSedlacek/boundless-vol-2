@@ -1737,7 +1737,7 @@
     },
     {
       "name": "Terrakion",
-      "level": 60,
+      "level": 57,
       "needs": "8 badges",
       "where": "Route 22",
       "trigger": "Once Colress meets you on the route."
@@ -2255,14 +2255,14 @@
     },
     {
       "name": "Ho-Oh",
-      "level": 100,
+      "level": 87,
       "needs": "Champion",
       "where": "Bell Tower",
       "trigger": "After the hero and N leave the roof."
     },
     {
       "name": "Lugia",
-      "level": 100,
+      "level": 87,
       "needs": "Champion",
       "where": "Whirl Islands",
       "trigger": "Show the monk on B2F the Silver Wing (the Kimono Girls' test), then go down to the deepest chamber."
@@ -2290,14 +2290,14 @@
     },
     {
       "name": "Galarian Moltres",
-      "level": 90,
+      "level": 87,
       "needs": "Champion",
       "where": "Mt. Mortar",
       "trigger": ""
     },
     {
       "name": "Galarian Zapdos",
-      "level": 90,
+      "level": 87,
       "needs": "Champion",
       "where": "Victory Road (Johto) 3F",
       "trigger": ""
@@ -2381,14 +2381,14 @@
     },
     {
       "name": "Miraidon",
-      "level": 90,
+      "level": 87,
       "needs": "Champion",
       "where": "Tohjo Falls",
       "trigger": "After Professor Sada's scene in Ilex Forest."
     },
     {
       "name": "Koraidon",
-      "level": 90,
+      "level": 87,
       "needs": "Champion",
       "where": "Victory Road 2F",
       "trigger": "After Professor Sada's scene in Ilex Forest."
@@ -2409,14 +2409,14 @@
     },
     {
       "name": "Rayquaza",
-      "level": 90,
+      "level": 76,
       "needs": "Champion",
       "where": "Embedded Tower (Route 47)",
       "trigger": ""
     },
     {
       "name": "Deoxys",
-      "level": 90,
+      "level": 76,
       "needs": "Champion",
       "where": "Route 47",
       "trigger": "Change its Forme at the Nacrene Museum's meteorite, with Deoxys in your party."
