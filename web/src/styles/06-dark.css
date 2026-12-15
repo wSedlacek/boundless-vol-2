@@ -957,9 +957,6 @@ html[data-theme="dark"] .trm-meta-row { color: #a1a1aa; }
 html[data-theme="dark"] .trm-loc { color: #e4e4e7; }
 html[data-theme="dark"] .trm-meta-sep { background: #32323c; }
 html[data-theme="dark"] .trm-stat-txt { color: #a1a1aa; }
-html[data-theme="dark"] .trm-hero-cb { background: rgba(255,255,255,.04); border-color: #2e2e38; }
-html[data-theme="dark"] .trm-hero-cb:hover { background: rgba(255,255,255,.07); border-color: #464654; }
-html[data-theme="dark"] .trm-hero-cb.trk-done { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.42); }
 html[data-theme="dark"] .trm-jump-btn {
   background: #f4f4f5; border-color: #f4f4f5; color: #09090b;
   box-shadow: 0 1px 3px rgba(0,0,0,.3);
