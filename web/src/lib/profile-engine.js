@@ -5,10 +5,15 @@ import {
   cloudWsForToken,
   describeLiveSyncConnection,
   extractCloudToken,
+  extractMdnsHost,
   httpBaseFromWsUrl,
+  isLanTlsHost,
   isLoopbackWsUrl,
+  isRfc1918Ipv4,
+  lanDiscoverUrl,
   parseLiveSyncQrPayload,
   resolveLiveSyncWsUrl,
+  selectDiscoveredLanDevice,
 } from './livesync-url';
 let _jsQrPromise = null;
 function __loadJsQr() {
@@ -971,7 +976,7 @@ export function initProfileEngine(deps) {
   // =========================================================================
   // 3. 3DS C-Gear LiveSync WebSocket + HTTP Client (Direct LAN TLS / Cloud / LAN)
   // =========================================================================
-  let _ws = null, _wsHost = '', _wsMode = 'lan', _wsIntentional = false, _wsRetryTimer = null, _wsRetryMs = 1500;
+  let _ws = null, _wsHost = '', _wsResolvedUrl = '', _wsMode = 'lan', _wsIntentional = false, _wsRetryTimer = null, _wsRetryMs = 1500, _wsDiscovering = false, _wsConnSeq = 0;
 
   function lsIsHttpsPage() {
     try { return location.protocol === 'https:'; } catch (_) { return false; }
@@ -984,7 +989,7 @@ export function initProfileEngine(deps) {
   }
   function lsDefaultIdleMsg() {
     return lsIsHttpsPage()
-      ? 'Ready · Scan 3DS IP QR or enter 3DS LAN IP (e.g. 192.168.1.x) / Cloud Token'
+      ? 'Ready · Tap Connect to find pokebw.local on Wi-Fi, scan QR, or enter IP / Cloud Token'
       : 'Ready · Ensure 3DS & browser are on the same Wi-Fi';
   }
   function lsCloudWsForToken(rawTok) {
@@ -1002,9 +1007,29 @@ export function initProfileEngine(deps) {
     return httpBaseFromWsUrl(wsUrl, fallback);
   }
   function lsWsUrl(rawOverride) {
+    if (rawOverride == null && _wsResolvedUrl) return _wsResolvedUrl;
     if (window.POKEBW_LIVESYNC_WS && !_wsHost && rawOverride == null) return window.POKEBW_LIVESYNC_WS;
     const raw = (rawOverride != null ? rawOverride : (_wsHost || (document.getElementById('ls-host-input')?.value || ''))).trim();
     return resolveLiveSyncWsUrl(raw, lsResolveOpts());
+  }
+  async function lsFetchWithTimeout(url, timeoutMs) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      return await fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+  async function lsDiscoverLanDevice(preferredMdns) {
+    try {
+      const res = await lsFetchWithTimeout(lanDiscoverUrl(preferredMdns || '', lsRelayBase()), 4000);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return selectDiscoveredLanDevice(data, preferredMdns || '');
+    } catch (_) {
+      return null;
+    }
   }
   function lsSetUi(state, msg) {
     const pill = document.getElementById('ls-status-pill');
@@ -1602,8 +1627,69 @@ export function initProfileEngine(deps) {
     }
   }
 
+  function lsOpenWebSocket(url, seq, displayHint) {
+    if (seq !== _wsConnSeq || _wsIntentional) return;
+    const conn = describeLiveSyncConnection(url);
+    const isLanTls = conn.mode === 'lan-tls';
+    const isCloud = conn.mode === 'cloud';
+    const shortLbl = isLanTls && displayHint && displayHint !== conn.label
+      ? (displayHint + ' · ' + conn.label)
+      : conn.label;
+    _wsResolvedUrl = url;
+    _wsMode = conn.mode;
+    lsSetUi('connecting', isLanTls
+      ? ('Connecting directly over LAN TLS (' + shortLbl + ')…')
+      : isCloud
+        ? ('Connecting via Cloud Mirror (' + shortLbl + ')…')
+        : ('Connecting to ' + url + '…'));
+    let sock;
+    try {
+      sock = new WebSocket(url);
+    } catch (e) {
+      lsSetUi('error', 'WebSocket blocked or invalid URL (' + e.message + '). Enter pokebw.local, a 3DS LAN IP, or Cloud Token.');
+      return;
+    }
+    _ws = sock;
+    sock.onopen = () => {
+      if (seq !== _wsConnSeq) { try { sock.close(); } catch (_) {} return; }
+      _wsRetryMs = 1500;
+      _wsMode = conn.mode;
+      lsSetUi('live', isLanTls
+        ? ('Direct LAN TLS · ' + shortLbl)
+        : isCloud
+          ? ('Live via Cloud Mirror · ' + shortLbl)
+          : ('Connected to ' + url));
+      try { sock.send(JSON.stringify({ type: 'request_snapshot' })); } catch (e) {}
+      if (!isCloud && typeof ucDiscoverFromLiveSync === 'function') ucDiscoverFromLiveSync();
+    };
+    sock.onmessage = lsHandleMessage;
+    sock.onerror = () => {
+      if (seq !== _wsConnSeq || _wsIntentional) return;
+      lsSetUi('error', isLanTls
+        ? ('Could not reach 3DS at ' + (conn.lanHost || conn.label) + '. Check same Wi-Fi, LiveSync ON, DNS rebind, or Cloud Token.')
+        : isCloud
+          ? ('Could not reach Cloud Mirror (' + shortLbl + '). Check 3DS Wi-Fi & C-Gear ONLINE.')
+          : ('Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.'));
+    };
+    sock.onclose = () => {
+      if (seq !== _wsConnSeq) return;
+      _ws = null;
+      _activeBattle = null;
+      pfUpdateLiveBar();
+      if (_wsIntentional) {
+        _wsResolvedUrl = '';
+        lsSetUi('off', 'Disconnected.');
+      } else {
+        lsSetUi('error', `Connection closed — retrying in ${Math.round(_wsRetryMs / 1000)}s…`);
+        _wsRetryTimer = setTimeout(() => lsConnect(_wsHost), _wsRetryMs);
+        _wsRetryMs = Math.min(12000, Math.round(_wsRetryMs * 1.5));
+      }
+    };
+  }
+
   function lsConnect(hostOverride) {
-    if (hostOverride) {
+    const seq = ++_wsConnSeq;
+    if (hostOverride != null && String(hostOverride).trim() !== '') {
       _wsHost = String(hostOverride).trim();
       const inp = document.getElementById('ls-host-input');
       if (inp) {
@@ -1624,73 +1710,76 @@ export function initProfileEngine(deps) {
       try { localStorage.setItem(LS_HOST_KEY, _wsHost); } catch (e) {}
     }
     _wsIntentional = false;
+    _wsDiscovering = false;
+    _wsResolvedUrl = '';
     if (_wsRetryTimer) { clearTimeout(_wsRetryTimer); _wsRetryTimer = null; }
     if (_ws) { try { _ws.close(); } catch (e) {} _ws = null; }
-    const url = lsWsUrl();
+
+    // On HTTPS, resolve pokebw.local / *.local or blank input via same-WAN-IP LAN auto-discovery
+    const mdnsHost = extractMdnsHost(_wsHost);
+    if (lsIsHttpsPage() && (!_wsHost || mdnsHost)) {
+      _wsDiscovering = true;
+      lsSetUi('connecting', mdnsHost ? ('Discovering ' + mdnsHost + ' on your Wi-Fi…') : 'Discovering 3DS on your Wi-Fi…');
+      lsDiscoverLanDevice(mdnsHost).then((dev) => {
+        if (seq !== _wsConnSeq || _wsIntentional) return;
+        _wsDiscovering = false;
+        if (!dev || !dev.wssUrl) {
+          lsSetUi('error', 'No 3DS found on this Wi-Fi. Turn LiveSync ON on your 3DS, scan the QR, or enter its IP / Cloud Token.');
+          return;
+        }
+        if (!_wsHost) {
+          _wsHost = dev.mdns || dev.ip;
+          const inp = document.getElementById('ls-host-input');
+          if (inp) inp.value = _wsHost;
+          try { localStorage.setItem(LS_HOST_KEY, _wsHost); } catch (e) {}
+        }
+        lsOpenWebSocket(dev.wssUrl, seq, dev.mdns || mdnsHost || '');
+      });
+      return;
+    }
+
+    const url = lsWsUrl(_wsHost);
     if (!url) {
-      lsSetUi('error', 'Enter your 3DS LAN IP (e.g. 192.168.1.x), wss:// URL, or Cloud Token (pokebw-…).');
+      lsSetUi('error', 'Enter pokebw.local, your 3DS LAN IP (e.g. 192.168.1.x), or Cloud Token (pokebw-…).');
       return;
     }
     if (lsIsHttpsPage() && /^ws:\/\//i.test(url) && !lsIsLoopbackWs(url)) {
-      const isMdns = /\.local(?::\d+)?(?:\/|$)/i.test(url);
-      lsSetUi('error', isMdns
-        ? 'HTTPS cannot use pokebw.local — enter your 3DS LAN IP (e.g. 10.0.0.46), press X on 3DS for the IP QR, or use a Cloud Token.'
-        : 'HTTPS blocks ws:// — enter your 3DS LAN IP (auto-uses *.lan.pokebw.dev TLS), a wss:// URL, or a Cloud Token.');
+      lsSetUi('error', 'HTTPS blocks ws:// — enter pokebw.local, your 3DS LAN IP, a wss:// URL, or a Cloud Token.');
       return;
     }
-    const conn = describeLiveSyncConnection(url);
-    const isLanTls = conn.mode === 'lan-tls';
-    const isCloud = conn.mode === 'cloud';
-    const shortLbl = conn.label;
-    _wsMode = conn.mode;
-    lsSetUi('connecting', isLanTls
-      ? ('Connecting directly over LAN TLS (' + shortLbl + ')…')
-      : isCloud
-        ? ('Connecting via Cloud Mirror (' + shortLbl + ')…')
-        : ('Connecting to ' + url + '…'));
+    lsOpenWebSocket(url, seq, '');
+  }
+
+  async function lsPassiveAutoDiscover(preferredMdns, savedHost) {
+    if (!lsIsHttpsPage()) return;
+    if (_ws || _wsDiscovering || _wsIntentional || _wsRetryTimer) return;
+    const dev = await lsDiscoverLanDevice(preferredMdns || '');
+    if (!dev || !dev.wssUrl) return;
+    if (_ws || _wsDiscovering || _wsIntentional || _wsRetryTimer) return;
+    // Probe /api/v1/health directly over LAN TLS before auto-connecting so sleeping 3DSes
+    // or routers blocking private-IP DNS never trigger false error banners on page load.
     try {
-      _ws = new WebSocket(url);
-    } catch (e) {
-      lsSetUi('error', 'WebSocket blocked or invalid URL (' + e.message + '). Enter a 3DS LAN IP, wss:// URL, or Cloud Token.');
+      const res = await lsFetchWithTimeout(httpBaseFromWsUrl(dev.wssUrl) + '/api/v1/health', 2500);
+      if (!res.ok) return;
+      const health = await res.json();
+      if (!health || health.ok !== true) return;
+    } catch (_) {
       return;
     }
-    _ws.onopen = () => {
-      _wsRetryMs = 1500;
-      _wsMode = conn.mode;
-      lsSetUi('live', isLanTls
-        ? ('Direct LAN TLS · ' + shortLbl)
-        : isCloud
-          ? ('Live via Cloud Mirror · ' + shortLbl)
-          : ('Connected to ' + url));
-      try { _ws.send(JSON.stringify({ type: 'request_snapshot' })); } catch (e) {}
-      if (!isCloud && typeof ucDiscoverFromLiveSync === 'function') ucDiscoverFromLiveSync();
-    };
-    _ws.onmessage = lsHandleMessage;
-    _ws.onerror = () => {
-      if (!_wsIntentional) {
-        lsSetUi('error', isLanTls
-          ? ('Could not reach 3DS at ' + (conn.lanHost || shortLbl) + '. Check same Wi-Fi, LiveSync ON, DNS rebind, or Cloud Token.')
-          : isCloud
-            ? ('Could not reach Cloud Mirror (' + shortLbl + '). Check 3DS Wi-Fi & C-Gear ONLINE.')
-            : ('Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.'));
-      }
-    };
-    _ws.onclose = () => {
-      _ws = null;
-      _activeBattle = null;
-      pfUpdateLiveBar();
-      if (_wsIntentional) {
-        lsSetUi('off', 'Disconnected.');
-      } else {
-        lsSetUi('error', `Connection closed — retrying in ${Math.round(_wsRetryMs / 1000)}s…`);
-        _wsRetryTimer = setTimeout(() => lsConnect(_wsHost), _wsRetryMs);
-        _wsRetryMs = Math.min(12000, Math.round(_wsRetryMs * 1.5));
-      }
-    };
+    if (_ws || _wsDiscovering || _wsIntentional || _wsRetryTimer) return;
+    const seq = ++_wsConnSeq;
+    _wsHost = extractMdnsHost(savedHost) ? savedHost : (dev.mdns || dev.ip);
+    const inp = document.getElementById('ls-host-input');
+    if (inp) inp.value = _wsHost;
+    try { localStorage.setItem(LS_HOST_KEY, _wsHost); } catch (e) {}
+    lsOpenWebSocket(dev.wssUrl, seq, dev.mdns || '');
   }
 
   window.lsToggleConnect = function() {
-    if (_ws || _wsRetryTimer) {
+    if (_ws || _wsRetryTimer || _wsDiscovering) {
+      _wsConnSeq++;
+      _wsDiscovering = false;
+      _wsResolvedUrl = '';
       _wsIntentional = true;
       if (_wsRetryTimer) { clearTimeout(_wsRetryTimer); _wsRetryTimer = null; }
       if (_ws) { try { _ws.close(); } catch (e) {} _ws = null; }
@@ -1804,10 +1893,11 @@ export function initProfileEngine(deps) {
       } catch (_) {}
     }
     if (!_qrCanvas) { _qrCanvas = document.createElement('canvas'); _qrCtx = _qrCanvas.getContext('2d', { willReadFrequently: true }); }
-    // 2. Multi-scale + center-crop passes via embedded jsQR (handles 12 MP phone photos & small 3DS screens!)
+    // 2. Multi-scale + center & bottom-right crop passes via embedded jsQR (matches 3DS C-Gear QR placement)
     const attempts = [
       { sx: 0, sy: 0, sw: srcW, sh: srcH, maxDim: 960 },
       { sx: Math.round(srcW * 0.16), sy: Math.round(srcH * 0.16), sw: Math.round(srcW * 0.68), sh: Math.round(srcH * 0.68), maxDim: 960 },
+      { sx: Math.round(srcW * 0.35), sy: Math.round(srcH * 0.25), sw: Math.round(srcW * 0.65), sh: Math.round(srcH * 0.75), maxDim: 960 },
       { sx: 0, sy: 0, sw: srcW, sh: srcH, maxDim: 1600 },
     ];
     for (const a of attempts) {
@@ -1865,7 +1955,7 @@ export function initProfileEngine(deps) {
           if (dets && dets.length && dets[0].rawValue && lsQrOnDecoded(dets[0].rawValue)) return;
         }
         if (!_qrCanvas) { _qrCanvas = document.createElement('canvas'); _qrCtx = _qrCanvas.getContext('2d', { willReadFrequently: true }); }
-        const scale = Math.min(1, 640 / Math.max(vid.videoWidth, vid.videoHeight));
+        const scale = Math.min(1, 800 / Math.max(vid.videoWidth, vid.videoHeight));
         const dw = Math.max(64, Math.round(vid.videoWidth * scale));
         const dh = Math.max(64, Math.round(vid.videoHeight * scale));
         _qrCanvas.width = dw;
@@ -3886,17 +3976,16 @@ export function initProfileEngine(deps) {
       });
     }
 
-    // Restore saved LiveSync host & auto-connect if injected by 3DS or ?lanWss= / ?livesync= / ?token= / ?cloud= / ?sync= / ?host=
+    // Restore saved LiveSync host & auto-connect if injected by 3DS, URL params, or same-Wi-Fi LAN discovery
     const savedHost = (() => { try { return localStorage.getItem(LS_HOST_KEY) || ''; } catch (e) { return ''; } })();
     const inp = document.getElementById('ls-host-input');
     const msgEl = document.getElementById('ls-msg');
     if (msgEl) msgEl.textContent = lsDefaultIdleMsg();
     if (inp) {
-      if (savedHost && !(lsIsHttpsPage() && /^pokebw\.local(?::\d+)?$/i.test(savedHost))) {
+      if (savedHost) {
         inp.value = savedHost;
       } else if (lsIsHttpsPage()) {
-        inp.value = '';
-        inp.placeholder = '3DS LAN IP (e.g. 192.168.1.x) or pokebw-…';
+        inp.value = 'pokebw.local';
       }
     }
     const spLs = new URLSearchParams(location.search);
@@ -3910,10 +3999,18 @@ export function initProfileEngine(deps) {
     const qsLs = lsIsHttpsPage()
       ? (qsLanTls || qsCloud || qsLan)
       : (qsLan || qsLanTls || qsCloud);
-    if (window.POKEBW_LIVESYNC_WS) lsConnect(window.POKEBW_LIVESYNC_WS);
-    else if (qsLs) {
+    if (window.POKEBW_LIVESYNC_WS) {
+      lsConnect(window.POKEBW_LIVESYNC_WS);
+    } else if (qsLs) {
       const parsed = lsParseQrPayload(qsLs) || qsLs;
       lsConnect(parsed);
+    } else if (lsIsHttpsPage()) {
+      const savedMdns = extractMdnsHost(savedHost);
+      const savedCleanHost = savedHost.replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '').replace(/:\d+$/, '');
+      const allowPassiveDiscover = !savedHost || !!savedMdns || isRfc1918Ipv4(savedCleanHost) || isLanTlsHost(savedCleanHost);
+      if (allowPassiveDiscover) {
+        lsPassiveAutoDiscover(savedMdns || 'pokebw.local', savedHost || 'pokebw.local');
+      }
     }
 
     if (PF.season != null && PF.season >= 0 && PF.season <= 3 && typeof window.setGuideSeason === 'function') {
@@ -3938,6 +4035,7 @@ export function initProfileEngine(deps) {
     parseSave: parseBb2Save,
     importSaveBytes: pfImportSaveBytes,
     connectLiveSync: lsConnect,
+    discoverLan: lsDiscoverLanDevice,
     resolveWsUrl: (raw) => lsWsUrl(raw),
     handleLiveMsg: (msg) => lsHandleMessage({ data: typeof msg === 'string' ? msg : JSON.stringify(msg) }),
     openLiveBattleModal: window.pfOpenLiveBattleModal,
