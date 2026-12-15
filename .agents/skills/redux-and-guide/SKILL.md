@@ -12,7 +12,7 @@ description: >-
 
 ## 1. Layer 2 Redux Validation & Build
 
-All Redux balance, species, learnsets, evolutions, encounters, grottos, marts, items, trainers, and briefings are pure data specs under `data/redux/*.json` compiled into 19 NARCs with zero ARM9/overlay changes:
+All Redux balance, species, learnsets, evolutions, encounters, grottos, marts, items, trainers, and briefings are pure data specs under `data/redux/*.json` compiled into 27 NARCs with zero ARM9/overlay changes:
 
 ```sh
 # Validate all 13 Redux Doctrine Laws against data/redux/*.json
@@ -21,7 +21,7 @@ make validate-redux
 # Run the Redux unit/gate test suite
 make test-redux
 
-# Compile Layer 2 Redux ROM + verify all 19 NARCs + refresh handoff.json
+# Compile Layer 2 Redux ROM + verify all 27 NARCs + refresh handoff.json
 make redux verify-redux handoff
 
 # Regenerate player-facing Markdown guides in docs/redux/ and verify docs
@@ -47,7 +47,7 @@ make web-dev
 make serve-pages
 
 # Run Svelte/TS typecheck and Bun unit tests (incl. VCDIFF patcher & LiveSync URL tests)
-cd web && bun run check && bun test
+make test-web
 ```
 
 ## 3. Client-Side 3DS CIA / NDS ROM Patcher Releases

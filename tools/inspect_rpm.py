@@ -1,4 +1,4 @@
-import struct, sys, ndspy.rom
+import struct, ndspy.rom
 
 REL_TYPES = {
     0: 'OFFSET',

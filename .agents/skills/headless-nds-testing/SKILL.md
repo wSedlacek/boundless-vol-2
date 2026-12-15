@@ -11,7 +11,7 @@ description: >-
 
 # Headless NDS Testing (`tools/nds_harness.py` & `tools/headless_nds.py`)
 
-All automated NDS testing in `bw2-boundless` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events via `tools/melon_helper.swift`.
+All automated NDS testing in `bw2-boundless` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events.
 
 ## 1. Declarative Scenario & Macro Harness (`tools/nds_harness.py`)
 
@@ -35,7 +35,7 @@ make test-nds
 # Supports inline Save Factory conditions (--preset, --badges, --money, --item, --party-hp, --ui-theme, etc.)!
 .venv/bin/python3 tools/nds_harness.py adhoc \
   --save boundless-route19-starter \
-  --preset postgame-8badges --ui-theme w2 --quick-menu off \
+  --preset postgame-8badges --ui-theme w2 --set instant_ui=on \
   --name check-menu \
   --keys "X,WAIT:60,shot:01_xmenu,touch:64:48:90,shot:02_pokedex"
 
@@ -44,7 +44,7 @@ make test-nds
 .venv/bin/python3 tools/nds_harness.py saves settings
 .venv/bin/python3 tools/nds_harness.py saves make my-test-save \
   --from boundless-route19-starter --preset low-hp-battle --badges 4 --money 500000 \
-  --set ui_theme=w2 --set quick_menu=off --set instant_ui=on
+  --set ui_theme=w2 --set instant_ui=on --set quick_save=on
 ```
 
 ## 1b. Parallel Battle Lab (`tools/battle_lab.py`)

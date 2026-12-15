@@ -169,10 +169,6 @@ export function ensureWorldMapLoaded(): Promise<WorldMapDataset> {
   return _worldMapPromise;
 }
 
-export function getWorldMapSync(): WorldMapDataset | null {
-  return _worldMap;
-}
-
 export function ensureReferenceNotesLoaded(): Promise<ReferenceNotesDataset> {
   if (_refNotes) return Promise.resolve(_refNotes);
   if (!_refNotesPromise) {

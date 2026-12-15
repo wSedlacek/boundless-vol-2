@@ -4,7 +4,6 @@ directly from Layer 1 Base ROM + data/redux/*.json (single source of truth)."""
 from __future__ import annotations
 
 import json
-import os
 import struct
 from collections import Counter
 from pathlib import Path

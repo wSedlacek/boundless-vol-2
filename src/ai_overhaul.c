@@ -1255,15 +1255,16 @@ static int32_t adjust_speed_for_setup_move(uint32_t moveId, int32_t speed) {
 
 extern uint32_t bb2_get_difficulty_mode(void);
 
-// Per-battle revealed opponent move-ID tracker stored in AL[6].bss (0x02236400..0x02236464,
-// 100 bytes zeroed by do_autoload at boot -> 0 bytes in payload.bin, zero Collection overlap!).
+// Per-battle revealed opponent move-ID tracker stored in payload .bss (zeroed
+// by do_autoload at boot via AL[6].bss -> 0 bytes in payload.bin).
 // Stores exact move IDs so Transform/Mimic/Sketch never leak new moves.
 typedef struct {
     void*    sf;
     uint16_t moves[48]; /* 12 buckets x 4 revealed move IDs */
 } AiRevState;
 
-#define S_AI_REV ((AiRevState*)0x02236400u)
+static AiRevState s_ai_rev;
+#define S_AI_REV (&s_ai_rev)
 
 void ai_reset_revealed_moves(void) {
     S_AI_REV->sf = (void*)0;

@@ -3,7 +3,7 @@
   "scope": "Declarative headless NDS scenarios for bw2-boundless (libretro melonDS DS, shared 1 MiB save collection, ROM-SHA-cached boot states).",
   "scenarios": {
     "nds-route19-overworld": {
-      "description": "Boot Route 19 starter save into overworld, verify Quick Menu / X-Menu and Party screen.",
+      "description": "Boot Route 19 starter save into overworld, verify X-Menu and SELECT Quick Menu.",
       "save": "boundless-route19-starter",
       "variant": "redux",
       "tags": ["nds", "overworld", "menus", "smoke", "parity"],

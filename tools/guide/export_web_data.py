@@ -288,13 +288,6 @@ def generate_pwa_icons(icons_dir: Path) -> None:
     _render(180, maskable=False, solid_bg=True).save(icons_dir / 'apple-touch-icon.png', format='PNG', optimize=True)
 
 
-def extract_json_const(js: str, name: str) -> str:
-    m = re.search(rf'^const\s+{re.escape(name)}\s*=\s*(.*?);\s*$', js, flags=re.M)
-    if not m:
-        raise RuntimeError(f'Could not locate `const {name} = ...;` in guide JS')
-    return m.group(1)
-
-
 def write_webp_batch(items: list[tuple[str, str, Path, int | None]], workers: int) -> tuple[int, int]:
     png_tot = 0
     webp_tot = 0

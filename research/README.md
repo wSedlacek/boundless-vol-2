@@ -20,6 +20,7 @@ Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream down
 PYTHONPATH=. python3 research/init_db.py
 
 # 2. Ingest datasets (NDS ROM scripts require the repo venv with ndspy)
+PYTHONPATH=. .venv/bin/python3 research/ingest_base_games.py
 PYTHONPATH=. .venv/bin/python3 research/ingest_nds_roms.py
 PYTHONPATH=. python3 research/ingest_legacy.py
 PYTHONPATH=. python3 research/ingest_xy_legacy.py

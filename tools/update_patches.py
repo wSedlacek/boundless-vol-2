@@ -21,7 +21,7 @@ import urllib.request
 
 MANIFEST_PATH = 'patches/manifest.json'
 HTTP_HEADERS = {
-    'User-Agent': 'boundless-black2-enhanced/update_patches',
+    'User-Agent': 'bw2-boundless/update_patches',
     'Accept': 'application/vnd.github+json',
 }
 

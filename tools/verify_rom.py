@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r27 (incl. built-in Nuzlocke), Definitive v1.1.0.5 moves, and asset integrity verification."""
+"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r29.1 (incl. built-in Nuzlocke, Static Re-roll & C-Gear Counter), Definitive v1.1.0.5 moves, and asset integrity verification."""
 import argparse
 import base64
 import hashlib
@@ -8,46 +8,31 @@ import ndspy.rom
 import ndspy.narc
 from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
-    encode_thumb_r3_veneer, build_dex_preevo_table,
-    load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
+    encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
+    load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    HOOK_SITES, ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
-    ARM9_PTR_HOOK_SITES, ARM9_BYTE_PATCHES, OVERLAY_PTR_HOOKS,
-    AL4_ENTRY_HOOK_SITES, AL4_BL_HOOK_SITES, AL4_PTR_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
-    AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
-    OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
-    OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
+    ABILITY_DESC_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, load_dexnav_binaries, patch_pokedex_navbar_sprites,
     build_intro_white2_skin_bmds,
+)
+from tools.patch_features import (
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH,
-    COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
+    COL_AL6_ADDR, COL_AL6_SIZE, COL_AL6_BSS_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_NEW_SIZE,
-    OV166_HEAP52_MOV_ADDR,
     OW_NEW_AL6_BASE, OW_NEW_AL7_BASE, OW_NEW_BSS_BASE, OW_BSS_SIZE, OW_AL4_HOOK_ADDR,
     DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
     DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI,
     DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
     NUZ_ARM9_STATIC_HOOKS, NUZ_AL4_FLAG_ADDR, NUZ_BATTLE_STYLE_ADDR,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
+    LAYER1_FEATURES, validate_feature_registry, collect_hooks,
 )
-
-
-def crc16_modbus(data: bytes) -> int:
-    crc = 0xFFFF
-    for b in data:
-        crc ^= b
-        for _ in range(8):
-            if crc & 1:
-                crc = (crc >> 1) ^ 0xA001
-            else:
-                crc >>= 1
-    return crc
 
 
 def main():
     parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or Layer 2 Redux)')
     parser.add_argument('--with-redux', action='store_true',
-                        help='Allow Layer 2 Redux data NARC edits (a/0/1/6, 0/1/9, 0/2/1, 0/9/1, 0/9/2, 1/2/7, 2/8/2, 2/8/3)')
+                        help='Verify all 27 Layer 2 Redux data NARCs in addition to Layer 1 Base Enhanced')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: roms/boundless_black2_enhanced.nds)')
     args = parser.parse_args()
@@ -90,6 +75,8 @@ def main():
     ost_c = load_ost_patch_data()
     ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
+    validate_feature_registry(LAYER1_FEATURES, syms)
+    hooks = collect_hooks(LAYER1_FEATURES)
 
     # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
@@ -108,46 +95,46 @@ def main():
     expected_segs = 9
     assert mp_enh[5] == 0 and len(segs_enh_list) == expected_segs
 
-    # Verify built-in Layer 1 Nuzlocke ARM9 static hooks match Collection r27
+    # Verify built-in Layer 1 Nuzlocke ARM9 static hooks match Collection r29.1
     for s_addr, s_len in NUZ_ARM9_STATIC_HOOKS:
         soff = s_addr - 0x02004000
         assert a9_enh[soff : soff + s_len] == a9_col[soff : soff + s_len], f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
         assert a9_enh[soff : soff + s_len] != a9_bb[soff : soff + s_len], f'ARM9 static Nuzlocke hook missing at {s_addr:#x}'
 
-    # Verify ARM9 static entry hooks, BL hooks, ptr swaps, and bugfix byte patches
-    for arm9_addr, sym_name, _ in ARM9_ENTRY_HOOK_SITES:
+    # Verify all registered ARM9 static entry hooks, BL hooks, ptr swaps, and bugfix byte patches
+    for arm9_addr, sym_name, _ in hooks['arm9_entry']:
         arm9_off = arm9_addr - 0x02004000
         assert a9_enh[arm9_off : arm9_off + 16] == encode_thumb_safe_jump(arm9_addr, syms[sym_name]), (
             f'ARM9 @ {arm9_addr:#x} {sym_name} mismatch!'
         )
-    for arm9_addr, sym_name, _ in ARM9_BL_HOOK_SITES:
+    for arm9_addr, sym_name, _ in hooks['arm9_bl']:
         arm9_off = arm9_addr - 0x02004000
         assert decode_thumb_bl(arm9_addr, a9_enh[arm9_off : arm9_off + 4]) == syms[sym_name], (
             f'ARM9 BL @ {arm9_addr:#x} {sym_name} mismatch!'
         )
-    for arm9_addr, sym_name, _ in ARM9_BLX_TO_BL_SITES:
+    for arm9_addr, sym_name, _ in hooks['arm9_blx_to_bl']:
         arm9_off = arm9_addr - 0x02004000
         assert decode_thumb_bl(arm9_addr, a9_enh[arm9_off : arm9_off + 4]) == syms[sym_name], (
             f'ARM9 BLX->BL @ {arm9_addr:#x} {sym_name} mismatch!'
         )
-    for arm9_addr, sym_name, _ in ARM9_PTR_HOOK_SITES:
+    for arm9_addr, sym_name, _ in hooks['arm9_ptr']:
         arm9_off = arm9_addr - 0x02004000
         got_ptr = struct.unpack_from('<I', a9_enh, arm9_off)[0]
         assert got_ptr == (syms[sym_name] | 1), f'ARM9 ptr @ {arm9_addr:#x} {sym_name}: got {got_ptr:#x}'
-    for arm9_addr, _, new_b, desc in ARM9_BYTE_PATCHES:
+    for arm9_addr, _, new_b, desc in hooks['arm9_bytes']:
         arm9_off = arm9_addr - 0x02004000
         assert a9_enh[arm9_off : arm9_off + len(new_b)] == new_b, f'ARM9 byte patch @ {arm9_addr:#x} ({desc}) mismatch!'
 
     with open('build/payload.bin', 'rb') as f:
         payload_bin = f.read()
     expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs()
-    expected_def_moves = build_definitive_moves_al9(segs_def_list, def_moves_base=def_moves_base)
+    expected_def_moves = build_definitive_moves_al8(segs_def_list, def_moves_base=def_moves_base)
 
-    # Verify AL[0..6] match Collection r27 (incl. built-in Nuzlocke) + OST AL[4] + Def moves AL[4]/AL[5] + OW AL[4]
+    # Verify AL[0..6] match Collection r29.1 (incl. built-in Nuzlocke) + OST AL[4] + Def moves AL[4]/AL[5] + registered hooks
     for i in range(7):
         addr, data, sinit, bss = segs_enh_list[i]
         c_addr, c_data, c_sinit, c_bss = segs_col_list[i]
-        exp_bss = 0x280 if i == 6 else c_bss
+        exp_bss = COL_AL6_BSS_SIZE if i == 6 else c_bss
         assert addr == c_addr and sinit == c_sinit and bss == exp_bss
         if i == 4:
             expected_al4 = bytearray(c_data)
@@ -171,16 +158,15 @@ def main():
                     a = v & ~1
                     if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
                         struct.pack_into('<I', expected_al4, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
-            for h_addr, h_sym, _ in AL4_ENTRY_HOOK_SITES:
+            for h_addr, h_sym, _ in hooks['al4_entry']:
                 h_rel = h_addr - addr
                 expected_al4[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
-            for h_addr, h_sym, _ in AL4_BL_HOOK_SITES:
+            for h_addr, h_sym, _ in hooks['al4_bl']:
                 h_rel = h_addr - addr
                 expected_al4[h_rel : h_rel + 4] = encode_thumb_bl(h_addr, syms[h_sym])
-            for p_addr, _, p_sym in AL4_PTR_HOOK_SITES:
+            for p_addr, _, p_sym in hooks['al4_ptr']:
                 struct.pack_into('<I', expected_al4, p_addr - addr, syms[p_sym] | 1)
-            assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(data[rel:rel + 4])) == syms['Hook_OW_SpriteHook']
-            assert data[:rel] == expected_al4[:rel] and data[rel + 4:] == expected_al4[rel + 4:]
+            assert data == expected_al4, 'Autoload segment 4 mismatch!'
         elif i == 5:
             expected_al5 = bytearray(c_data)
             bb5, def5 = segs_bb_list[5][1], segs_def_list[5][1]
@@ -205,12 +191,12 @@ def main():
             assert data == expected_al5, 'Autoload segment 5 (ITCM) mismatch!'
         elif i == 6:
             expected_al6 = bytearray(c_data)
-            for h_addr, h_sym, _ in AL6_ENTRY_HOOK_SITES:
+            for h_addr, h_sym, _ in hooks['al6_entry']:
                 h_rel = h_addr - COL_AL6_ADDR
                 expected_al6[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
-            for p_addr, _, p_sym in AL6_OPTION_PTR_PATCHES:
+            for p_addr, _, p_sym in hooks['al6_data_ptr']:
                 struct.pack_into('<I', expected_al6, p_addr - COL_AL6_ADDR, syms[p_sym])
-            for b_addr, _, b_new, _ in AL6_BYTE_PATCHES:
+            for b_addr, _, b_new, _ in hooks['al6_bytes']:
                 b_rel = b_addr - COL_AL6_ADDR
                 expected_al6[b_rel : b_rel + len(b_new)] = b_new
             assert struct.unpack_from('<I', data, NUZ_BATTLE_STYLE_ADDR - COL_AL6_ADDR)[0] == 0xB5704B0C, (
@@ -246,7 +232,7 @@ def main():
     assert new_arena + 0x6000 + h1_sz <= 0x023DE000
     print(f'[PASS] ARM9 autoload simulation: {expected_segs} segments verified (Def moves @ {def_moves_base:#x}..{def_moves_base + DEF_MOVES_TOTAL_SIZE:#x}, ArenaLo={new_arena:#x}, Heap1={h1_sz:#x})')
 
-    # 3. Verify ALL hooks across patched overlays and confirm all other overlays match Collection r27 (incl. Nuzlocke) untouched
+    # 3. Verify ALL hooks across patched overlays and confirm all other overlays match Collection r29.1 untouched
     tbl_enh = r_enh.arm9OverlayTable
     tbl_col = r_col.arm9OverlayTable
     tbl_bb  = r_bb.arm9OverlayTable
@@ -254,18 +240,24 @@ def main():
     assert len(tbl_enh) == len(tbl_col) == len(tbl_bb)
 
     bl_map = {}
-    for oid, addr, sn, _ in HOOK_SITES:
+    for oid, addr, sn, _ in hooks['ov_bl']:
         bl_map.setdefault(oid, []).append((addr, syms[sn], sn))
     entry_map = {}
-    for oid, addr, sn, _ in ENTRY_HOOK_SITES:
+    for oid, addr, sn, _ in hooks['ov_entry']:
         entry_map.setdefault(oid, []).append((addr, syms[sn], sn))
-    byte_patch_map = {}
-    for oid, addr, _, new_b, desc in OVERLAY_BYTE_PATCHES:
-        byte_patch_map.setdefault(oid, []).append((addr, new_b, desc))
     ptr_hook_map = {}
-    for oid, addr, sn, _ in OVERLAY_PTR_HOOKS:
+    for oid, addr, sn, _ in hooks['ov_ptr']:
         ptr_hook_map.setdefault(oid, []).append((addr, syms[sn] | 1, sn))
-    patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | set(ptr_hook_map) | {166, 170}
+    byte_patch_map = {}
+    for oid, addr, _, new_b, desc in hooks['ov_bytes']:
+        byte_patch_map.setdefault(oid, []).append((addr, new_b, desc))
+    veneer_map = {}
+    for oid, addr, sn, _ in hooks['ov_veneers']:
+        veneer_map.setdefault(oid, []).append((addr, syms[sn], sn))
+    patched_ovs = (
+        set(bl_map) | set(entry_map) | set(ptr_hook_map)
+        | set(byte_patch_map) | set(veneer_map) | {36, 140, 167, 302}
+    )
 
     with open('build/ov140_ext.bin', 'rb') as of:
         ov140_ext = bytearray(of.read())
@@ -278,7 +270,7 @@ def main():
     if len(pokedex_ext) % 4:
         pokedex_ext.extend(b'\x00' * (4 - (len(pokedex_ext) % 4)))
     preevo_off = syms['kDexPreEvoTable'] - 0x021AE5E0
-    preevo_exp = build_dex_preevo_table(r_enh)
+    preevo_exp = build_dex_preevo_table(r_col)
     pokedex_ext[preevo_off:preevo_off + len(preevo_exp)] = preevo_exp
     pokedex_ext = bytes(pokedex_ext)
     # Sanity-check key evolution-line back-edges in preevo_exp
@@ -357,44 +349,26 @@ def main():
                 rel = addr - ram
                 assert d_enh[rel:rel + 16] == encode_thumb_safe_jump(addr, tgt)
                 patched_offsets.update(range(rel, rel + 16))
-            if oid == 167:
-                for ptr_addr, sn, _ in OV167_ABILITY_PTR_HOOKS:
-                    rel = ptr_addr - ram
-                    assert struct.unpack_from('<I', d_enh, rel)[0] == (syms[sn] | 1)
-                    patched_offsets.update(range(rel, rel + 4))
-                for patch_addr, _, new_b, _ in OV167_ABILITY_BYTE_PATCHES:
-                    rel = patch_addr - ram
-                    assert d_enh[rel:rel + len(new_b)] == new_b
-                    patched_offsets.update(range(rel, rel + len(new_b)))
-            for patch_addr, new_b, _ in byte_patch_map.get(oid, []):
-                rel = patch_addr - ram
-                assert d_enh[rel:rel + len(new_b)] == new_b
-                patched_offsets.update(range(rel, rel + len(new_b)))
             for ptr_addr, exp_val, sn in ptr_hook_map.get(oid, []):
                 rel = ptr_addr - ram
                 assert struct.unpack_from('<I', d_enh, rel)[0] == exp_val, f'OV {oid} ptr @ {ptr_addr:#x} ({sn}) mismatch'
                 patched_offsets.update(range(rel, rel + 4))
-            if oid == 298:
-                rel = 0x0219FD40 - ram
-                assert d_enh[rel:rel + 12] == encode_thumb_r3_veneer(syms['Hook_Dex_ParamGetSpecies']), (
-                    'OV 298 @ 0x0219FD40 Hook_Dex_ParamGetSpecies veneer mismatch!'
-                )
+            for patch_addr, new_b, _ in byte_patch_map.get(oid, []):
+                rel = patch_addr - ram
+                assert d_enh[rel:rel + len(new_b)] == new_b
+                patched_offsets.update(range(rel, rel + len(new_b)))
+            for v_addr, tgt, sn in veneer_map.get(oid, []):
+                rel = v_addr - ram
+                assert d_enh[rel:rel + 12] == encode_thumb_r3_veneer(tgt), f'OV {oid} veneer @ {v_addr:#x} ({sn}) mismatch!'
                 patched_offsets.update(range(rel, rel + 12))
-            if oid == 166:
-                rel = OV166_HEAP52_MOV_ADDR - ram
-                assert d_enh[rel:rel + 2] == b'\x02\x22'
-                patched_offsets.update(range(rel, rel + 2))
-            if oid == 170:
-                for op_idx, sn, _ in OV170_OPCODE_HOOKS:
-                    rel = (OV170_OPCODE_TABLE_ADDR + op_idx * 4) - ram
-                    assert struct.unpack_from('<I', d_enh, rel)[0] == (syms[sn] | 1)
-                    patched_offsets.update(range(rel, rel + 4))
             for idx in range(rsz):
                 if idx not in patched_offsets:
                     assert d_enh[idx] == d_col[idx], f'Unintended byte diff in OV {oid} at {ram+idx:#x}!'
     bl_cnt = sum(len(v) for v in bl_map.values())
     en_cnt = sum(len(v) for v in entry_map.values())
-    print(f'[PASS] All {bl_cnt} BL hooks + {en_cnt} Entry hooks + {len(OV170_OPCODE_HOOKS)} OV170 opcode hooks + OV166 Heap 0x52 + OST OV36 + Definitive OV167 moves + Collection r26 overlays verified; 0 unintended diffs across all 344 overlays')
+    ptr_cnt = sum(len(v) for v in ptr_hook_map.values())
+    bp_cnt = sum(len(v) for v in byte_patch_map.values())
+    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167 + Collection r29.1 overlays); 0 unintended diffs across all 344 overlays')
 
     # 4. Verify Battle AI scripts (a/1/6/9)
     n169_enh = ndspy.narc.NARC(r_enh.files[r_enh.filenames.idOf('a/1/6/9')])
@@ -1108,7 +1082,7 @@ def main():
         }
         for _zid_c, _exp_off in _expected_zone_offsets.items():
             _got_off = _zd_raw[_zid_c * 48 + 35] >> 5
-            assert _got_off == _exp_off, f'Zone {_zid_c} native Challenge offset {_got_off} != expected +{_exp_off} (src/payload.c chal_rx parity)!'
+            assert _got_off == _exp_off, f'Zone {_zid_c} native Challenge offset {_got_off} != expected +{_exp_off} (src/difficulty_rules.c chal_rx parity)!'
 
         print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 

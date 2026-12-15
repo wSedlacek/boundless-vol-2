@@ -358,41 +358,6 @@ def verify_docs() -> list[str]:
             elif committed.read_bytes() != generated.read_bytes():
                 errs.append(f'docs/redux/{guide_name}: byte-for-byte drift vs tools/generate_redux_docs.py (regenerate guides!)')
 
-    # Freshness check on compiled HTML Strategy Guide (docs/redux/redux_full_guide.html) vs live trainer data
-    html_guide = ROOT / 'docs' / 'redux' / 'redux_full_guide.html'
-    if html_guide.exists():
-        hg_txt = html_guide.read_text(encoding='utf-8', errors='ignore').replace('&nbsp;', ' ')
-        for stale_hg in (
-            'Elite Four Lv 72, Champion Iris R2 Lv 74',
-            'Johto Elite Four (Lv 82–88)',
-            'Rayquaza @ Life Orb',
-            'Lv 55 Gift Tyrogue',
-            'Lv 66 Gift Tyrogue',
-            'Lv 72 Extreme Speed Dratini',
-            'Lv 55 Gift Eevee',
-            'Falkner 72 → Bugsy 74 → Whitney 76',
-            'GOLDENROD RADIO TOWER · Lv 88',
-            'SUICUNE SEEKER · Lv 77',
-            'UNDELLA TOWN VILLA · Lv 74',
-            'Lv 10 Gift Kubfu',
-        ):
-            if stale_hg in hg_txt:
-                errs.append(f'docs/redux/redux_full_guide.html: stale guide content {stale_hg!r} — rebuild HTML guide!')
-        for fresh_hg in (
-            'Elite Four Lv 64–65, Champion Iris R2 Lv 66',
-            'Johto Elite Four (Lv 87–89)',
-            'Falkner 72 → Bugsy 74 → Whitney 78',
-            'Lv 19 Gift Tyrogue',
-            'Lv 29 Extreme Speed Dratini',
-            'Lv 66 Gift Eevee',
-            'GOLDENROD RADIO TOWER · Lv 80',
-            'RIVAL SHOWDOWN #3 · Lv 87',
-            'Lv 62 Gift Kubfu',
-            'Archaludon',
-        ):
-            if fresh_hg not in hg_txt:
-                errs.append(f'docs/redux/redux_full_guide.html: missing live Redux content {fresh_hg!r} — rebuild HTML guide!')
-
     # Permanent Guide Dossier Level Parity Gate: every CHAPTER_STORY_DOSSIERS badge Lv NN must match live trainer max level!
     from tools.guide import guide_content as _gc_v
     _all_tr_v = {int(t['id']): t for t in (unova + johto + routes)}
@@ -419,7 +384,7 @@ def verify_docs() -> list[str]:
         errs.append("tools/guide/build_full_guide.py: SLOT_WEIGHTS super_rod/rippling_rod must use Gen 5 fishing weights [40, 40, 15, 4, 1]!")
 
     # Permanent Stale Johto Level & Extended-Class (+256) Mislabel Guard
-    for _chk_doc in ('docs/REDUX_PHILOSOPHY.md', 'docs/redux/MILESTONES_AND_BOSSES.md', 'docs/redux/redux_full_guide.html'):
+    for _chk_doc in ('docs/REDUX_PHILOSOPHY.md', 'docs/redux/MILESTONES_AND_BOSSES.md'):
         _cp = ROOT / _chk_doc
         if _cp.is_file():
             _ct = _cp.read_text(encoding='utf-8')

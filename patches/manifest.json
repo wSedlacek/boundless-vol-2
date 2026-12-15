@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "boundless-black2-enhanced",
+  "project": "bw2-boundless",
   "target_bb2_version": "1.1.0",
   "vanilla_roms": {
     "black2_usa_eu": {
@@ -73,15 +73,15 @@
     {
       "id": "bb2_patch_collection",
       "name": "Boundless Black 2 Extra Patch Collection",
-      "version": "1.1.0-r27",
+      "version": "1.1.0-r29.1",
       "author": "mymicrowaveisdry-web",
       "tracking": "submodule",
       "upstream_url": "https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection",
       "submodule_path": "patches/upstream/bb2-patch-collection",
-      "pinned_commit": "bf476efcf2ad743e63d66e6817021ba0851cbec7",
-      "path": "patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r27-all-in-one.xdelta",
+      "pinned_commit": "ed518c71e6515e2885b4222cccba2e82a8662b03",
+      "path": "patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r29.1-all-in-one.xdelta",
       "format": "xdelta",
-      "sha256": "af92cd3255323466582e61063ffc974f9bc04bbf261e5dc8cfa64ac00ef18e2d"
+      "sha256": "683cf947d4ccaae70f95344229108ae1abade74dc0c0a56c8fba4f044b47b5dc"
     },
     {
       "id": "bb2_ost_patch",

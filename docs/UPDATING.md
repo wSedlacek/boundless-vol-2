@@ -2,7 +2,7 @@
 
 > **Player Save Compatibility Notice:**
 > - **Layer 1 Base Enhanced:** Existing Layer 1 Base saves remain forward-compatible across Base updates.
-> - **Layer 2a Optional Redux (New Save Required):** Start a **new save file** when adopting Layer 2a Redux. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough vanilla or Layer 1 Base save on Redux leaves existing Pokémon with pre-Redux abilities and mismatched retyped movesets.
+> - **Layer 2 Optional Redux (New Save Required):** Start a **new save file** when adopting Layer 2 Redux. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough vanilla or Layer 1 Base save on Redux leaves existing Pokémon with pre-Redux abilities and mismatched retyped movesets.
 
 This repository tracks every upstream patch in `patches/upstream/` and pins versions, commits, and SHA-256 hashes in [`patches/manifest.json`](../patches/manifest.json).
 
@@ -18,11 +18,11 @@ Upstream: `https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collec
    ```bash
    make update-upstream
    ```
-2. Check the printed list of available `BoundlessCollection-v*-all-in-one.xdelta` files. If the revision bumped (e.g. `r27` → `r28`):
+2. Check the printed list of available `BoundlessCollection-v*-all-in-one.xdelta` files. If the revision bumped (e.g. `r29.1` → `r30`):
    - Update `COL_XDELTA_PATH` in `tools/build_patch.py`.
    - If Collection's `AL[6]` size, `ArenaLo`, or wild-battle hook moved, `tools/build_patch.py` will fail fast with an assertion printing the new values:
-     - Update `COL_AL6_SIZE`, `COL_ARENALO_ORIG`, `COL_WILD_BATTLE_HOOK`, `NUZ_BATTLE_STYLE_ADDR`, and any shifted `AL6_*` / `NUZ_*` anchors in `tools/build_patch.py`.
-     - If `COL_ARENALO_ORIG` grew past `0x02236480`, shift `PAYLOAD_ADDR` (both in `src/linker.ld` and `tools/build_patch.py`), `OW_NEW_AL6_BASE`, `OW_NEW_AL7_BASE`, `OW_NEW_BSS_BASE`, and `DEF_MOVES_BASE` upward accordingly (keeping `ArenaLo + 0x6000 + NDS_HEAP1_NEW_SIZE <= 0x023DE000`).
+     - Update the Collection memory-map constants and `AL[6]` hook addresses in `tools/patch_features.py` (and `B2_COL_*` in `src/bw2_addrs.h` if `s_view_core` / `s_overlay` shifted).
+     - If `COL_AL6_ADDR + COL_AL6_SIZE + COL_AL6_BSS_SIZE` grew past `PAYLOAD_ADDR` (`0x02236780`), shift `PAYLOAD_ADDR` (in `src/linker.ld` and `tools/patch_features.py`), `OW_NEW_AL6_BASE`, `OW_NEW_AL7_BASE`, `OW_NEW_BSS_BASE`, and `DEF_MOVES_BASE` upward accordingly (keeping `ArenaLo + 0x6000 + NDS_HEAP1_NEW_SIZE <= 0x023DE000`).
 3. Rebuild & verify:
    ```bash
    make dev
@@ -31,7 +31,7 @@ Upstream: `https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collec
 4. Refresh `patches/manifest.json` and commit:
    ```bash
    .venv/bin/python3 tools/update_patches.py --update-manifest
-   git add patches/upstream/bb2-patch-collection patches/manifest.json tools/build_patch.py src/linker.ld
+   git add patches/upstream/bb2-patch-collection patches/manifest.json tools/patch_features.py tools/build_patch.py src/linker.ld src/bw2_addrs.h
    git commit -m "chore: update Boundless Collection to rXX"
    ```
 
@@ -52,7 +52,7 @@ Upstream: `https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legend
 3. What `tools/build_patch.py` automatically checks for you:
    - SHA-256 of OST's `v11` ARM9, `OV 36`, `a/2/4/7`, and compacted `swan_sound_data.sdat`.
    - Zero-conflict byte merge onto Collection's `AL[4]` and `OV 36`.
-   - `AL[4]` length & end address (`0x02222164` in `V25`; Overworld Encounters now live in `AL[7]` at `0x0223DA00`, so OST `AL[4]` tail growth no longer collides with OW).
+   - `AL[4]` length & end address (`0x02222164` in `V25`; Overworld Encounters now live in `AL[7]` at `0x0223DB80`, so OST `AL[4]` tail growth no longer collides with OW).
    - Whether the compacted SDAT pushed packed NTR past `TWL_NEW_BASE` (`0x1F800000`).
 4. Update the version string in `patches/manifest.json`, refresh hashes, and commit:
    ```bash
@@ -74,7 +74,7 @@ Upstream: `https://github.com/magickappy/boundless-black-2` (`download/boundless
    make base-roms
    ```
 4. Wait for matching **Boundless Collection**, **Definitive Edition**, and **OST Patch** updates for the new BB2 version, then run `make update-upstream`.
-5. Verify the Overworld Encounters `AL[4]` + ITCM relocations (`OW_AL4_V9_TO_V10`, including `0x01FFFC34 → 0x01FFFE5C`, and `OW_AL4_HOOK_ADDR = 0x0220E48A`) plus `AL4_ENTRY_HOOK_SITES` / `AL4_BL_HOOK_SITES` / `AL4_PTR_HOOK_SITES` in `tools/build_patch.py`:
+5. Verify the Overworld Encounters `AL[4]` + ITCM relocations (`OW_AL4_V9_TO_V10`, including `0x01FFFC34 → 0x01FFFE5C`, and `OW_AL4_HOOK_ADDR = 0x0220E48A`) plus the `AL[4]` hooks declared in `tools/patch_features.py`:
    - If a new BB2 release shifts `AL[4]` or ITCM `AL[5]`, locate the updated addresses in decompressed `AL[4]` / `AL[5]`.
 6. Run `make dev` and `make release` — `tools/build_patch.py` verifies every single original `BL` target, function prologue, opcode pointer, and NARC size before writing a single byte, so any shifted symbol in `ARM9`, `AL[4]`, `AL[6]`, or any overlay will be reported immediately.
 

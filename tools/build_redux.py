@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Layer 2a Compiler: Boundless Black 2 Optional Redux Patch.
+Layer 2 Compiler: Boundless Black 2 Optional Redux Patch.
 
 Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
-(roms/boundless_black2_enhanced.nds) after passing the full 12-Law Doctrine
+(roms/boundless_black2_enhanced.nds) after passing the full 13-Law Doctrine
 Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
-Modifies ONLY data NARCs (a/0/1/6, a/0/1/9, a/0/2/1, a/0/9/1, a/0/9/2,
-a/1/2/7, a/2/8/2, a/2/8/3) — ZERO ARM9 or overlay bytes — preserving
+Modifies ONLY data NARCs (27 NARCs) — ZERO ARM9 or overlay bytes — preserving
 100% of Layer 1 Base Enhanced engine features (including built-in Nuzlocke Challenge)!
 """
 from __future__ import annotations
@@ -43,7 +42,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     print(f'=== Step 1: Load Layer 1 Base Enhanced ROM ({base_rom_path}) ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
 
-    print('=== Step 2: Run 12-Law Doctrine Validation Gate ===')
+    print('=== Step 2: Run 13-Law Doctrine Validation Gate ===')
     errors, stats = validate_all(ndspy.rom.NintendoDSRom.fromFile(base_rom_path))
     if errors:
         print(f'[FAIL] Aborting build — {len(errors)} doctrine violation(s):')
@@ -396,7 +395,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     print(f'  Patched a/0/1/2 Challenge offsets: {n_z012} Unova postgame zones normalized +5 -> +4')
 
     # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
-    print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')
+    print(f'=== Step 8: Save Layer 2 Redux ROM to {out_rom_path} ===')
     os.makedirs(os.path.dirname(out_rom_path), exist_ok=True)
     rom.pad200 = bytes(rom.pad200[:0x3E00])
     ntr_data = bytearray(rom.save(updateDeviceCapacity=True))
@@ -426,7 +425,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Compile Layer 2a Boundless Black 2 Redux ROM')
+    parser = argparse.ArgumentParser(description='Compile Layer 2 Boundless Black 2 Redux ROM')
     parser.add_argument('--base', default=BASE_ENHANCED_ROM)
     parser.add_argument('--out', default=REDUX_ROM_OUT)
     args = parser.parse_args()
