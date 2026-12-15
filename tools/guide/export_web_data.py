@@ -445,6 +445,51 @@ def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 480
     block_id_map: dict[str, str] = {}
     div_re = re.compile(r'<div\b|</div>')
 
+    def _classify_vblock_cards(b_html: str) -> str:
+        kinds: list[str] = []
+        for _st, _en, _tag, attrs in _iter_top_level_spans(b_html):
+            cm = re.search(r'\bclass="([^"]*)"', attrs)
+            toks = set((cm.group(1) if cm else '').split())
+            if 'diff-challenge' in toks:
+                continue
+            if 'boss-spread' in toks and 'milestone-page' in toks:
+                k = 'milestone'
+            elif 'route-spread' in toks:
+                k = 'bt-route' if 'bt-card' in toks else 'route'
+            elif 'bt-rod-card' in toks:
+                k = 'bt-rod'
+            elif 'area-card' in toks:
+                k = 'area'
+            elif 'diff-pane' in toks:
+                k = 'boss-team'
+            elif 'ch-bento' in toks:
+                k = 'bento'
+            elif 'mb-card' in toks:
+                k = 'mb-card'
+            elif 'gift-page' in toks:
+                k = 'gift'
+            elif 'wt-secrets' in toks:
+                k = 'secrets'
+            elif 'ev-beat-card' in toks or 'ki-tip-card' in toks or 'sd-card' in toks:
+                k = 'ev-beat'
+            elif 'wt-stage' in toks:
+                k = 'wt-stage'
+            elif 'enc-grid' in toks:
+                k = 'enc-grid'
+            else:
+                continue
+            kinds.append(k)
+        if not kinds:
+            return ''
+        runs: list[str] = []
+        for k in kinds:
+            if runs and runs[-1].split(':', 1)[0] == k:
+                base, cnt = (runs[-1].split(':', 1) + ['1'])[:2]
+                runs[-1] = f'{base}:{int(cnt) + 1}'
+            else:
+                runs.append(k)
+        return ','.join(runs)
+
     def _register_block(b_html: str, extra_cls: str = '', min_h: int = 700, max_h: int = 4200, px_per_b: float = 1 / 36) -> str:
         b_idx = len(blocks)
         blocks.append(b_html)
@@ -453,7 +498,9 @@ def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 480
                 block_id_map[aid] = f'{sec_id}:{b_idx}'
         est_h = max(min_h, min(max_h, int(len(b_html) * px_per_b)))
         cls_attr = f'vblock {extra_cls}'.strip()
-        return f'<div class="{cls_attr}" data-vb-sec="{sec_id}" data-vb="{b_idx}" style="min-height:{est_h}px"></div>'
+        cards_sig = _classify_vblock_cards(b_html)
+        cards_attr = f' data-vb-cards="{cards_sig}"' if cards_sig else ''
+        return f'<div class="{cls_attr}" data-vb-sec="{sec_id}" data-vb="{b_idx}"{cards_attr} style="min-height:{est_h}px"></div>'
 
     def _chunk_stack_children(inner: str, tgt: int, extra_cls: str = '', prefer_even: bool = False) -> str:
         children = split_html_top_level(inner)
