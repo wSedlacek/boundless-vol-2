@@ -84,7 +84,7 @@ html[data-theme="dark"] .btt-btn { background: #141417; border-color: #3f3f46; c
 html[data-theme="dark"] .btt-btn:hover { background: #fbbf24; color: #09090b; border-color: #fde68a; }
 html[data-theme="dark"] .map-card { background: #0d0d10; border-color: #27272a; }
 html[data-theme="dark"] .map-stage { background: #000000; }
-html[data-theme="dark"] .ts-hdr { background: linear-gradient(90deg, #18181b 0%, #0e0e11 100%); border-bottom: 1px solid #27272a; color: #fafafa; }
+html[data-theme="dark"] .ts-hdr { background: linear-gradient(90deg, #16161c 0%, #101015 100%) !important; border-bottom: 1px solid #27272f; color: #fafafa; }
 html[data-theme="dark"] .tr-hdr { background: linear-gradient(90deg, #1a1a1f 0%, #0e0e11 100%); border-bottom: 1px solid #27272a; color: #fafafa; }
 html[data-theme="dark"] .tr-hdr .trk-pill-lbl { background: rgba(16,185,129,.12); border-color: rgba(52,211,153,.4); color: #6ee7b7; }
 html[data-theme="dark"] .tr-hdr .trk-pill-lbl:hover { background: rgba(16,185,129,.22); border-color: #34d399; color: #a7f3d0; }
@@ -338,7 +338,13 @@ html[data-theme="dark"] .sd-card,
 html[data-theme="dark"] .ts-card {
   background: #101012; border-color: #26262a; color: #e4e4e7;
 }
-html[data-theme="dark"] .tr-jump-hi { border-color: #f87171 !important; box-shadow: 0 0 0 4px rgba(248,113,113,.32); background: #260d12 !important; }
+@keyframes trJumpPulseDark {
+  0% { box-shadow: 0 0 0 0 rgba(248,113,113,0); }
+  12% { box-shadow: 0 0 0 3px rgba(248,113,113,.85), 0 0 0 9px rgba(248,113,113,.22); }
+  52% { box-shadow: 0 0 0 3px rgba(248,113,113,.58), 0 0 0 6px rgba(248,113,113,.12); }
+  100% { box-shadow: 0 0 0 0 rgba(248,113,113,0); }
+}
+html[data-theme="dark"] .tr-jump-hi { animation: trJumpPulseDark 1.85s ease-out forwards; }
 html[data-theme="dark"] .mb-hdr { background: linear-gradient(135deg, #09090b 0%, #141418 58%, #1c1c21 100%); border-bottom-color: #27272a; }
 html[data-theme="dark"] .mb-title,
 html[data-theme="dark"] .wt-stage h4,

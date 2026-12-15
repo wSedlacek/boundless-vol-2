@@ -20,6 +20,10 @@
   let _profileLoadPromise: Promise<void> | null = null;
   let _resolveProfileReady: (() => void) | null = null;
 
+  if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'profile' || location.hash === '#vol-profile' || location.hash === '#view-profile')) {
+    loadProfileSuite();
+  }
+
   function loadProfileSuite(): Promise<void> {
     if (appState.profileLoaded) return Promise.resolve();
     if (!_profileLoadPromise) {

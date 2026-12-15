@@ -995,9 +995,12 @@ export function initProfileEngine(deps) {
       btn.classList.toggle('is-disconnect', activeConn);
       btn.classList.toggle('pf-emerald', !activeConn);
     }
-    if (msgEl && msg !== undefined) msgEl.textContent = msg;
+    if (msgEl && msg !== undefined) {
+      msgEl.textContent = msg || 'Ready · Ensure 3DS & browser are on the same Wi-Fi';
+    }
     const on = state === 'live';
     if (lsCard) {
+      lsCard.dataset.lsState = state || 'idle';
       lsCard.classList.toggle('is-live', on);
       lsCard.classList.toggle('is-connecting', state === 'connecting');
     }
@@ -2863,8 +2866,15 @@ export function initProfileEngine(deps) {
     if (!grid) return;
     const team = pfActiveParty();
     const isManual = !(PF.party && PF.party.length);
+    const hubParty = document.getElementById('pf-hub-party');
+    if (hubParty) hubParty.textContent = `${team.length} / 6`;
     if (!team.length) {
-      grid.innerHTML = '<div class="pf-muted" style="grid-column:1/-1;padding:14px 4px">No party synced yet. Connect <b>3DS LiveSync</b>, import a <b>.sav</b> file, or add Pokémon using the Team Planner dropdown above!</div>';
+      grid.innerHTML = Array.from({ length: 6 }, (_, i) =>
+        `<button type="button" class="pf-pmon-empty" onclick="document.getElementById('pf-manual-add-sel')?.focus()">` +
+        `<span class="pf-pmon-empty-slot">Slot ${i + 1}</span>` +
+        `<span class="pf-pmon-empty-cta">+ Add Pokémon</span>` +
+        `</button>`
+      ).join('');
     } else {
       grid.innerHTML = team.map((m, idx) => {
         const p = dexLookup(m.species, m.form);
@@ -2999,6 +3009,8 @@ export function initProfileEngine(deps) {
       }
     }
     if (sum) sum.textContent = `${allMons.length.toLocaleString()} Stored Pokémon`;
+    const hubBoxes = document.getElementById('pf-hub-boxes');
+    if (hubBoxes) hubBoxes.textContent = allMons.length ? `${allMons.length.toLocaleString()} stored` : `0 / ${totalBoxes}`;
 
     const prevVal = sel.value || 'all';
     const opts = [`<option value="all">All Boxes (${allMons.length})</option>`];
@@ -3031,7 +3043,14 @@ export function initProfileEngine(deps) {
       list.sort((a, b) => (a.egg ? 1 : 0) - (b.egg ? 1 : 0) || a.species - b.species || (a.form || 0) - (b.form || 0));
     }
     if (!list.length) {
-      grid.innerHTML = `<div class="pf-muted" style="grid-column:1/-1;padding:16px 4px">${allMons.length ? 'No stored Pokémon match your filters.' : 'No PC boxes loaded yet. Import a .sav file or click <b>Sync 40 Boxes</b> while connected to 3DS LiveSync.'}</div>`;
+      grid.innerHTML = allMons.length
+        ? `<div class="pf-empty-pro" style="grid-column:1/-1"><b>No matching Pokémon</b><span>Try clearing your search or turning off Shiny Only.</span></div>`
+        : `<div class="pf-empty-pro" style="grid-column:1/-1">` +
+          `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
+          `<b>No PC Boxes Loaded Yet</b>` +
+          `<span>Import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file or tap <b>40 Boxes</b> while connected to 3DS LiveSync.</span>` +
+          `<button type="button" class="pf-btn pf-btn-sm" onclick="setProfileTab('overview')">Go to Sync &amp; Import →</button>` +
+          `</div>`;
       return;
     }
     grid.innerHTML = list.slice(0, 240).map((m, idx) => {
@@ -3286,7 +3305,15 @@ export function initProfileEngine(deps) {
     const denom = SH.charm ? pair[1] : pair[0];
     const prob = 1 - Math.pow(1 - 1 / denom, SH.count);
     const enc95 = Math.round(Math.log(0.05) / Math.log(1 - 1 / denom));
+    const kOdds = document.getElementById('sh-kpi-odds');
+    const kCum = document.getElementById('sh-kpi-cum');
+    const k95 = document.getElementById('sh-kpi-95');
+    if (kOdds) kOdds.textContent = `1 / ${Math.round(denom).toLocaleString()}`;
+    if (kCum) kCum.textContent = `${(prob * 100).toFixed(1)}%`;
+    if (k95) k95.textContent = enc95.toLocaleString();
     if (oEl) oEl.innerHTML = `Odds: <b>1 / ${Math.round(denom)}</b> · Cumulative chance after ${SH.count}: <b>${(prob * 100).toFixed(1)}%</b> · 95% threshold: <b>${enc95.toLocaleString()}</b>`;
+    const hubSh = document.getElementById('pf-hub-shiny');
+    if (hubSh) hubSh.textContent = `${SH.count.toLocaleString()} enc`;
     const hEl = document.getElementById('sh-history');
     if (hEl) {
       hEl.innerHTML = SH.history.length

@@ -218,6 +218,8 @@ def png_b64_to_webp(
 
     raw = base64.b64decode(b64_str)
     im = Image.open(io.BytesIO(raw))
+    if im.mode in ('P', 'LA') or 'transparency' in im.info:
+        im = im.convert('RGBA')
     if max_dim and max(im.size) > max_dim:
         im = im.convert('RGBA')
         im.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
