@@ -22,6 +22,7 @@ import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
 } from './state.svelte';
 import { saveTrkPct, getSavedTrkPct } from './boot-sync';
+import { ensureTutorsLoaded, getTutorsSync, ensureWildHeldLoaded, getWildHeldSync } from './extras-data';
 
 let _profileLoader = () => Promise.resolve();
 export function setProfileLoader(fn) {
@@ -245,12 +246,19 @@ function hydrateImgsNow(root) {
 }
 
 // Sticky Header Offset & Foolproof Scroll-To-Anchor Engine
-function getTopbarHeight() {
+function getNavBarHeight() {
   const tb = document.getElementById('guide-topbar') || document.querySelector('.topbar');
-  return tb ? Math.floor(tb.getBoundingClientRect().height) : 96;
+  return tb ? Math.floor(tb.getBoundingClientRect().height) : 94;
+}
+function getRibbonHeight() {
+  const qx = document.querySelector('.qx-ribbon');
+  return qx ? Math.floor(qx.getBoundingClientRect().height) : 0;
+}
+function getTopbarHeight() {
+  return getNavBarHeight() + getRibbonHeight();
 }
 function getStickyHeaderOffset() {
-  return getTopbarHeight() + 28;
+  return getTopbarHeight() + 20;
 }
 function getScrollBottomPad() {
   const lsBar = document.getElementById('ls-live-bar');
@@ -339,15 +347,23 @@ function _schedStickyCardTitles() {
     syncStickyCardTitles();
   });
 }
+let _lastNavH = -1;
 let _lastTopbarH = -1;
 let _lastBotPad = -1;
 function syncHeaderOffsetVar() {
-  const tbH = getTopbarHeight();
+  const navH = getNavBarHeight();
+  const qxH = getRibbonHeight();
+  const tbH = navH + qxH;
   const botPad = getScrollBottomPad();
+  if (navH !== _lastNavH) {
+    _lastNavH = navH;
+    document.documentElement.style.setProperty('--nav-h', navH + 'px');
+  }
   if (tbH !== _lastTopbarH) {
     _lastTopbarH = tbH;
+    document.documentElement.style.setProperty('--qx-h', qxH + 'px');
     document.documentElement.style.setProperty('--topbar-h', tbH + 'px');
-    document.documentElement.style.setProperty('--hdr-offset', (tbH + 28) + 'px');
+    document.documentElement.style.setProperty('--hdr-offset', (tbH + 20) + 'px');
   }
   if (botPad !== _lastBotPad) {
     _lastBotPad = botPad;
@@ -359,6 +375,8 @@ syncHeaderOffsetVar();
 window.addEventListener('resize', syncHeaderOffsetVar, { passive: true });
 window.addEventListener('scroll', _schedStickyCardTitles, { passive: true });
 const _tbEl = document.getElementById('guide-topbar') || document.querySelector('.topbar');
+const _qxEl = document.querySelector('.qx-ribbon');
+if (_qxEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_qxEl);
 if (_tbEl) {
   if ('ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
   let _tbTx = 0, _tbTy = 0;
@@ -1994,11 +2012,20 @@ function renderEvoNodeHtml(pidx, curI, edge, showBase) {
   let reqHtml = '';
   if (edge) {
     const [, cond, ik, isMega] = edge;
-    const ic = (ik && ITEM_ICONS[ik]) ? `<img src="${ITEM_ICONS[ik]}" alt="">` : (isMega ? '<span>◆</span>' : '');
+    const whData = getWildHeldSync();
+    let effIk = ik || '';
+    if (!effIk && whData && whData.evoItems) {
+      const normCond = String(cond || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      for (const ek of Object.keys(whData.evoItems)) {
+        if (normCond.includes(ek)) { effIk = ek; break; }
+      }
+    }
+    const evoHint = effIk && whData?.evoItems?.[effIk] ? whData.evoItems[effIk][1] : '';
+    const ic = (effIk && ITEM_ICONS[effIk]) ? `<img src="${ITEM_ICONS[effIk]}" alt="">` : (isMega ? '<span>◆</span>' : '');
     const reqCls = isMega ? 'evo-req mega-req' : 'evo-req';
-    const itemAttr = (ik && ITEMS_DB[ik])
-      ? ` class="${reqCls} clk-inline" data-item-link="${esc(ik)}" title="Click for item location &amp; price: ${esc(cond)}"`
-      : ` class="${reqCls}" title="${esc(cond)}"`;
+    const itemAttr = (effIk && ITEMS_DB[effIk])
+      ? ` class="${reqCls} clk-inline" data-item-link="${esc(effIk)}" title="Click for item location &amp; price: ${esc(cond)}${evoHint ? ' · ' + esc(evoHint) : ''}"`
+      : ` class="${reqCls}" title="${esc(cond)}${evoHint ? ' · Where to find: ' + esc(evoHint) : ''}"`;
     reqHtml = `<div${itemAttr}>${ic}<span class="evo-req-txt">${esc(cond)}</span></div>`;
   } else if (showBase) {
     reqHtml = `<div class="evo-req evo-req-base">BASE</div>`;
@@ -2358,6 +2385,35 @@ function renderDexSheet(p, tm, activeTab) {
     ? eggList.map(m => _fmtMoveRow('<span class="dex-egg-src">Egg</span>', m, 0)).join('')
     : `<tr><td colspan="${mvCols}" class="dex-mv-empty">No Egg / DexNav moves recorded for this form.</td></tr>`;
 
+  // ROM-extracted Move Tutors (60 Shard + 9 Special)
+  const tutorsDb = getTutorsSync();
+  const tutorById = tutorsDb ? new Map(tutorsDb.tutors.map(t => [t.id, t])) : null;
+  const monTutorIds = (tutorsDb && tutorsDb.byMon && tutorsDb.byMon[String(p.i)]) ? tutorsDb.byMon[String(p.i)] : [];
+  const tutorRows = monTutorIds.length
+    ? monTutorIds.map(mid => {
+        const tr = tutorById ? tutorById.get(mid) : null;
+        const badge = tr
+          ? (tr.cost > 0 ? `<span class="tutor-shard-pill is-${tr.color}">${tr.color[0].toUpperCase()}${tr.color.slice(1)} · ${tr.cost}</span>` : `<span class="tutor-shard-pill is-special">Special</span>`)
+          : '<span class="dex-tm-code">Tutor</span>';
+        return _fmtMoveRow(badge, mid, 0);
+      }).join('')
+    : `<tr><td colspan="${mvCols}" class="dex-mv-empty">No Move Tutor moves recorded for this form.</td></tr>`;
+
+  // Inline Wild Held Item badges (from ROM a/0/1/6)
+  const whDb = getWildHeldSync();
+  const wildHeldList = (whDb && whDb.byPidx && whDb.byPidx[String(p.i)]) ? whDb.byPidx[String(p.i)] : [];
+  const wildHeldHtml = wildHeldList.length
+    ? `<div class="dex-find-sec"><div class="bp-sec-hdr"><span>🎒 Wild Held Items (${wildHeldList.length})</span><span style="font-size:10px;color:#64748b">Compound Eyes boosts 50%→60%, 5%→20%</span></div>` +
+      `<div class="gm-chip-wrap">${wildHeldList.map(([, inm, ik, pct]) => {
+        const ce = pct === 50 ? '60%' : (pct === 5 ? '20%' : (pct === 1 ? '5%' : '100%'));
+        const ic = ITEM_ICONS[ik] ? `<img src="${ITEM_ICONS[ik]}" width="18" height="18" style="image-rendering:pixelated" alt="">` : '';
+        return `<span class="gm-mon-chip clk-inline" data-item-link="${esc(ik)}" title="Wild drop rate: ${pct}% (With Compound Eyes: ${ce}) — Click for item details">${ic}<b>${esc(inm)}</b> <span class="wh-pct">${pct}%</span></span>`;
+      }).join('')}</div></div>`
+    : '';
+  const wildHeldMini = wildHeldList.length
+    ? ` · Wild Held: ` + wildHeldList.map(([, inm, ik, pct]) => `<span class="clk-inline wh-mini-chip" data-item-link="${esc(ik)}" title="Wild drop rate: ${pct}%">${esc(inm)} (${pct}%)</span>`).join(', ')
+    : '';
+
   const normUri = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   const shinyUri = getShinyImg(p.s) || normUri;
   const initShiny = Boolean(tm && tm.sh);
@@ -2380,7 +2436,7 @@ function renderDexSheet(p, tm, activeTab) {
 
   const availTabs = [];
   if (hasActMvs) availTabs.push('act');
-  availTabs.push('ls', 'tm', 'egg');
+  availTabs.push('ls', 'tm', 'tutor', 'egg');
   if (hasEvo) availTabs.push('evo');
   if (hasForms) availTabs.push('forms');
   availTabs.push('find');
@@ -2398,6 +2454,7 @@ function renderDexSheet(p, tm, activeTab) {
         : `⚔ Lv ${(tm && tm.lv) || ''} battle loadout — click any move for full Power, Accuracy & Effect.`,
     ls: lsFoot,
     tm: '💿 Compatible TMs & HMs — click any move for location, Effect & learners.',
+    tutor: '🎓 Shard Tutors (Driftveil Red, Lentimas Blue, Humilau Yellow, Nacrene Green) & Special Tutors.',
     egg: '🥚 Egg & DexNav moves — click any move for Power, Accuracy & Effect.',
     evo: '🧬 Click any Pokémon or Evolution Item for full details.',
     forms: `✨ ${siblings.length} forms — click any form to preview its stats, typing & moveset.`,
@@ -2414,6 +2471,7 @@ function renderDexSheet(p, tm, activeTab) {
     (hasActMvs ? tabBtn('act', isGift ? '🎁 Event' : (isParty ? '🎒 Moves' : '⚔ Battle'), ` <span>${(tm.mvs || []).length}</span>`, isGift ? 'Mystery Gift Event Moveset' : (isParty ? 'Active Party Moveset' : 'Active Trainer Battle Moveset')) : '') +
     tabBtn('ls', '📖 Level-Up', ` <span>${p.ls.length}</span>`, 'Level-Up Learnset') +
     tabBtn('tm', '💿 TMs', ` <span>${tmEntries.length}</span>`, 'Compatible TMs & HMs') +
+    tabBtn('tutor', '🎓 Tutors', ` <span>${monTutorIds.length}</span>`, 'Move Tutor Moves (Shard & Special)') +
     tabBtn('egg', '🥚 Egg', ` <span>${eggList.length}</span>`, 'Egg & DexNav Moves') +
     (hasEvo ? tabBtn('evo', '🧬 Evo', '', 'Evolution Chain & Mega Forms') : '') +
     (hasForms ? tabBtn('forms', '✨ Forms', ` <span>${siblings.length}</span>`, 'All Regional, Alternate & Mega Forms') : '') +
@@ -2425,7 +2483,7 @@ function renderDexSheet(p, tm, activeTab) {
   const actHeadHtml = hasActMvs
     ? `<table class="ls-tbl ls-tbl-mvs ls-head-tbl${effTab === 'act' ? ' active' : ''}" data-mv-head="act"><thead><tr><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>`
     : '';
-  const isTblTab = effTab === 'act' || effTab === 'ls' || effTab === 'tm' || effTab === 'egg';
+  const isTblTab = effTab === 'act' || effTab === 'ls' || effTab === 'tm' || effTab === 'tutor' || effTab === 'egg';
   const evoPaneHtml = hasEvo
     ? `<div class="dex-mv-pane dex-evo-pane${effTab === 'evo' ? ' active' : ''}" data-mv-pane="evo">${renderEvoChain(p.i)}</div>`
     : '';
@@ -2448,7 +2506,7 @@ function renderDexSheet(p, tm, activeTab) {
     : '';
   const findPaneHtml = `<div class="dex-mv-pane dex-find-pane${effTab === 'find' ? ' active' : ''}" data-mv-pane="find">` +
     `<div class="dex-find-sec"><div class="bp-sec-hdr"><span>📍 Where to Find (Wild, Grotto, Gift &amp; Static)${p.lc.length ? ` (${p.lc.length})` : ''}</span></div>${locHtml}</div>` +
-    `${trAppHtml}</div>`;
+    `${wildHeldHtml}${trAppHtml}</div>`;
 
   const heroChkHtml = (p.m || p.nt)
     ? ''
@@ -2462,7 +2520,7 @@ function renderDexSheet(p, tm, activeTab) {
       </button>
       <div class="dex-entry-main">
         <div class="dex-hero-meta">
-          <div class="dex-hero-lead"><div class="dex-hero-types">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}</div></div>
+          <div class="dex-hero-lead"><div class="dex-hero-types">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}${wildHeldMini}</div></div>
           ${heroChkHtml}
         </div>
         ${tm ? tmLoadoutHtml : `${catLine}${descLine}`}
@@ -2489,6 +2547,7 @@ function renderDexSheet(p, tm, activeTab) {
             ${actHeadHtml}
             <table class="ls-tbl ls-head-tbl${effTab === 'ls' ? ' active' : ''}" data-mv-head="ls"><thead><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
             <table class="ls-tbl ls-head-tbl${effTab === 'tm' ? ' active' : ''}" data-mv-head="tm"><thead><tr><th>TM</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
+            <table class="ls-tbl ls-head-tbl${effTab === 'tutor' ? ' active' : ''}" data-mv-head="tutor"><thead><tr><th>Tutor</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
             <table class="ls-tbl ls-head-tbl${effTab === 'egg' ? ' active' : ''}" data-mv-head="egg"><thead><tr><th>Src</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
           </div>
           <div class="sc-shell sc-shell-flush dex-ls-sc" data-sc-for="ls">
@@ -2496,6 +2555,7 @@ function renderDexSheet(p, tm, activeTab) {
               ${actPaneHtml}
               <table class="ls-tbl dex-mv-pane${effTab === 'ls' ? ' active' : ''}" data-mv-pane="ls"><tbody>${lsRows}</tbody></table>
               <table class="ls-tbl dex-mv-pane${effTab === 'tm' ? ' active' : ''}" data-mv-pane="tm"><tbody>${tmRows}</tbody></table>
+              <table class="ls-tbl dex-mv-pane${effTab === 'tutor' ? ' active' : ''}" data-mv-pane="tutor"><tbody>${tutorRows}</tbody></table>
               <table class="ls-tbl dex-mv-pane${effTab === 'egg' ? ' active' : ''}" data-mv-pane="egg"><tbody>${eggRows}</tbody></table>
               ${evoPaneHtml}
               ${formsPaneHtml}
@@ -2763,7 +2823,7 @@ function switchDexMvTab(btn, tab) {
   });
   const headBar = colR.querySelector('.ls-head-bar');
   if (headBar) {
-    const isTbl = tab === 'act' || tab === 'ls' || tab === 'tm' || tab === 'egg';
+    const isTbl = tab === 'act' || tab === 'ls' || tab === 'tm' || tab === 'tutor' || tab === 'egg';
     headBar.hidden = !isTbl;
     headBar.querySelectorAll('[data-mv-head]').forEach(h => {
       h.classList.toggle('active', h.dataset.mvHead === tab);
@@ -3205,7 +3265,17 @@ function toggleDexModalShiny(btn) {
 
 function openDexModal(pidx, trMonKey, restoreScroll, customMon) {
   ensureShinyPackLoaded().catch(() => {});
-  if (!coreReady || !dexReady || (trMonKey && !trMonsReady)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), trMonKey ? ensureTrMonsLoaded() : Promise.resolve()]).then(() => openDexModal(pidx, trMonKey, restoreScroll, customMon)); return; }
+  const needExtras = !getTutorsSync() || !getWildHeldSync();
+  if (!coreReady || !dexReady || (trMonKey && !trMonsReady) || needExtras) {
+    Promise.all([
+      ensureCoreLoaded(),
+      ensureDexLoaded(),
+      trMonKey ? ensureTrMonsLoaded() : Promise.resolve(),
+      ensureTutorsLoaded().catch(() => null),
+      ensureWildHeldLoaded().catch(() => null),
+    ]).then(() => openDexModal(pidx, trMonKey, restoreScroll, customMon));
+    return;
+  }
   const rawTm = trMonKey ? getTrainerMons()[trMonKey] : null;
   const tm = rawTm ? getScaledMon(rawTm) : (customMon || null);
   if (tm && trMonKey) tm._slot = trMonKey.split(':')[1] || '';
@@ -3371,8 +3441,10 @@ function openItemModal(itemKey, restoreScroll) {
     const fullTip = (parts[1] || '').trim();
     const cleanLead = st.replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\s]+/u, '').trim();
     const colon = cleanLead.indexOf(':');
-    const prefix = (colon > 0 && colon < 22) ? cleanLead.slice(0, colon).trim() : '';
-    let bodyTxt = (colon > 0 && colon < 22) ? cleanLead.slice(colon + 1).trim() : cleanLead;
+    const bracketIdx = cleanLead.search(/[\[(]/);
+    const hasPrefix = colon > 0 && colon < 22 && (bracketIdx < 0 || colon < bracketIdx);
+    const prefix = hasPrefix ? cleanLead.slice(0, colon).trim() : '';
+    let bodyTxt = hasPrefix ? cleanLead.slice(colon + 1).trim() : cleanLead;
 
     // Detect clean semantic source kind (check explicit prefix first; use /u alternation for surrogate-pair emojis!)
     const isGrotto = /^hidden grotto/i.test(cleanLead) || /^(?:🌿|🌳)/u.test(st);
@@ -4547,7 +4619,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     { id: 'app-megastones', title: 'Appendix G · Mega Stones & Key Items', color: '#f59e0b' },
     { id: 'app-secrets', title: 'Appendix H · Secrets, Warp Ride & Venues', color: '#8b5cf6' },
     { id: 'app-parity-ref', title: 'Appendix I · Held Items, Shinies & Natures', color: '#0ea5e9' },
-  ].map(a => ({ ...a, el: document.getElementById(a.id) })).filter(a => a.el);
+    { id: 'app-tutors', title: 'Appendix J · Move Tutors (69)', color: '#38bdf8' },
+    { id: 'app-facilities', title: 'Appendix K · Battle Facilities (7)', color: '#fbbf24' },
+    { id: 'app-v110-notes', title: 'Appendix L · Key Items & v1.1.0 Notes', color: '#10b981' },
+  ].map(a => ({ ...a, el: document.getElementById(a.id) }));
   const refJumpPills = Array.from(document.querySelectorAll('#ref-jump-bar .ref-jump-pill'));
   const stepTargets = steps.map(el => ({
     el,
@@ -4586,7 +4661,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       if (idx === 0) return 0;
       if (s.el.dataset.sec === 'guide-end') {
         const vh = window.innerHeight || 900;
-        const tbH = (document.getElementById('guide-topbar')?.offsetHeight || 92) + 28;
+        const tbH = getStickyHeaderOffset();
         return Math.max(0, docH - vh + tbH);
       }
       if ((!s.secEl || !s.secEl.isConnected) && s.el.dataset.sec) s.secEl = document.getElementById(s.el.dataset.sec);
@@ -4627,13 +4702,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     const curView = document.documentElement.dataset.view || 'guide';
     if (curView === 'dex' || curView === 'profile') return;
     if (curView === 'ref') {
-      const tb = document.getElementById('guide-topbar');
-      const hdrOff = tb ? (tb.offsetHeight + 28) : 96;
+      const hdrOff = getStickyHeaderOffset();
       let bestRef = refAnchors[0] || null;
       let bestTop = -Infinity;
       for (const ra of refAnchors) {
+        if (!ra.el || !ra.el.isConnected) ra.el = document.getElementById(ra.id);
+        if (!ra.el) continue;
         const top = ra.el.getBoundingClientRect().top + sy;
-        if (top <= (sy + hdrOff) && top >= bestTop) {
+        if (top <= (sy + hdrOff + 12) && top >= bestTop) {
           bestTop = top;
           bestRef = ra;
         }
@@ -4651,8 +4727,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       return;
     }
     measure(!!forceMeasure);
-    const tb = document.getElementById('guide-topbar');
-    const hdrOff = tb ? (tb.offsetHeight + 28) : 120;
+    const hdrOff = getStickyHeaderOffset();
     const y = sy <= 2 ? 0 : (sy + hdrOff);
     const ys = cachedYs;
     const n = ys.length;
@@ -5145,7 +5220,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       MON_IMG, ITEM_ICONS, MOVES, ITEMS_DB, ABILITIES_DB,
       TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
       TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
-      esc, tpill, catImg, getTrainers, getTrainerMons, getShinyImg,
+      esc, tpill, catImg, getTrainers, getTrainerMons, getScaledMon, getShinyImg,
       openDexModal, openTrainerModal, openItemModal,
       setGuideView, scrollToAnchor, showGuideToast,
       setDifficulty, setStarter, trkKeyForTid,

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { META } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
+  import ReferenceExtras from './ReferenceExtras.svelte';
 </script>
 
 <div id="view-ref" hidden={appState.view !== 'ref'}>
@@ -16,4 +17,6 @@
       {@html sec.headerHtml}
     </section>
   {/each}
+
+  <ReferenceExtras />
 </div>

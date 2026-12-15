@@ -6,7 +6,7 @@
       <p class="pf-top-sub">Connect directly over Wi-Fi via 3DS C-Gear LiveSync (<code>pokebw.local</code>, LAN IP, or Cloud Token) or import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file. Everything stays local in your browser.</p>
     </div>
     <div class="pf-row">
-      <button type="button" class="pf-btn pf-export-btn" onclick="pfExportTrainerCardPng()"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera"/></svg> Card PNG</button>
+      <button type="button" class="pf-btn pf-btn-sm pf-export-btn" onclick="pfExportTrainerCardPng()"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera"/></svg> Card PNG</button>
     </div>
   </div>
 
@@ -186,6 +186,9 @@
         <span>Live auto-counter &amp; odds log</span>
       </button>
     </div>
+
+    <!-- On-Page Profile Dashboard (16-Badge Shelf, Living Dex, Per-Gen Dex & Smart Forms) -->
+    <div id="pf-dashboard-root"></div>
   </div>
 
   <!-- TAB 1B: UNOVA CONNECT (LEADERBOARDS, CLOUD SAVES, MYSTERY GIFTS, GTS) -->
@@ -299,76 +302,201 @@
   <!-- TAB 2: TEAM & TYPE COVERAGE -->
   <div class="pf-pane" data-pfpane="team">
     <div class="pf-card">
-      <div class="pf-card-hdr">
-        <h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> Active Party (6 Slots)</h3>
+      <div class="pf-card-hdr pf-tool-hdr">
+        <div class="pf-tool-hdr-l">
+          <h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> Active Team &amp; Planner</h3>
+          <div class="pf-seg-ctrl" id="pf-team-mode-bar" role="tablist" aria-label="Team Source">
+            <button type="button" class="pf-seg-btn active" data-tmode="synced" onclick="pfSetTeamMode('synced')">Synced Party <span class="pf-seg-cnt" id="pf-tm-synced-cnt">0</span></button>
+            <button type="button" class="pf-seg-btn" data-tmode="planner" onclick="pfSetTeamMode('planner')">Team Planner <span class="pf-seg-cnt" id="pf-tm-plan-cnt">0</span></button>
+          </div>
+        </div>
         <div class="pf-row pf-team-tools">
-          <select class="pf-select" id="pf-manual-add-sel" style="max-width:220px"></select>
-          <button type="button" class="pf-btn" onclick="pfAddManualPartyMon()">+ Add to Planner</button>
-          <button type="button" class="pf-btn" onclick="pfOpenObsOverlay()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-camera"/></svg> OBS Stream Overlay</button>
+          <div class="pf-combo" id="pf-manual-add-combo" data-placeholder="Add Pokémon to Planner…"></div>
+          <button type="button" class="pf-btn pf-btn-sm" id="pf-copy-to-plan-btn" hidden onclick="pfCopySyncedToPlanner()" title="Copy your live synced party into the editable Team Planner"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-clipboard"/></svg> Clone Synced</button>
+          <button type="button" class="pf-btn pf-btn-sm" onclick="pfOpenObsOverlay()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-camera"/></svg> OBS Overlay</button>
         </div>
       </div>
+      <div class="pf-team-kpis" id="pf-team-kpis" hidden></div>
       <div class="pf-party-grid" id="pf-party-grid"></div>
     </div>
     <div class="pf-card">
-      <div class="pf-card-hdr">
-        <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> 18-Type Team Defensive Weakness &amp; Offensive Coverage Matrix</h3>
-        <span class="pf-pill" id="pf-cov-summary">Add or sync Pokémon to analyze</span>
+      <div class="pf-card-hdr pf-tool-hdr">
+        <div class="pf-tool-hdr-l">
+          <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> 18-Type Coverage &amp; Threat Matrix</h3>
+          <span class="pf-pill" id="pf-cov-summary">Add or sync Pokémon to analyze</span>
+        </div>
+        <div class="pf-cov-legend" aria-label="Coverage Legend">
+          <span class="pf-cov-lg-item"><i class="pf-lg-dot is-off"></i> SE Moves</span>
+          <span class="pf-cov-lg-item"><i class="pf-lg-dot is-weak"></i> Weak</span>
+          <span class="pf-cov-lg-item"><i class="pf-lg-dot is-res"></i> Resist / Imm</span>
+          <button type="button" class="pf-btn pf-btn-sm" id="pf-cov-clear-btn" hidden onclick="pfSelectCovType(-1)">Clear Filter</button>
+        </div>
       </div>
+      <div class="pf-cov-callout" id="pf-cov-callout" hidden></div>
       <div class="pf-cov-grid" id="pf-cov-grid"></div>
     </div>
   </div>
 
   <!-- TAB 3: PC BOXES (40 BOXES) -->
   <div class="pf-pane" data-pfpane="boxes">
-    <div class="pf-card">
-      <div class="pf-card-hdr">
-        <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> PC Storage Inspector (Up to 40 Boxes)</h3>
-        <span class="pf-pill" id="pf-box-summary">0 Stored Pokémon</span>
+    <div class="pf-card pf-box-card">
+      <div class="pf-card-hdr pf-tool-hdr">
+        <div class="pf-tool-hdr-l">
+          <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> PC Storage Inspector</h3>
+          <span class="pf-pill" id="pf-box-summary">0 Stored Pokémon</span>
+        </div>
+        <div class="pf-box-nav-ctrl">
+          <button type="button" class="pf-btn pf-btn-sm pf-icon-btn" id="pf-box-prev" onclick="pfStepBox(-1)" title="Previous Box" aria-label="Previous Box">‹</button>
+          <select class="pf-select pf-select-sm" id="pf-box-sel" onchange="pfOnBoxSelectChange()"></select>
+          <button type="button" class="pf-btn pf-btn-sm pf-icon-btn" id="pf-box-next" onclick="pfStepBox(1)" title="Next Box" aria-label="Next Box">›</button>
+          <button type="button" class="pf-btn pf-btn-sm" id="pf-box-map-btn" onclick="pfToggleBoxMap()" aria-expanded="false"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> 40-Box Map</button>
+        </div>
       </div>
-      <div class="pf-box-bar">
-        <select class="pf-select" id="pf-box-sel" onchange="pfRenderBoxes()"></select>
-        <input type="search" class="pf-input" id="pf-box-q" placeholder="Search species, Dex #, move, ability, or item..." style="flex:1;min-width:190px" oninput="pfRenderBoxes()">
-        <label class="pf-btn" style="cursor:pointer"><input type="checkbox" id="pf-box-shiny" onchange="pfRenderBoxes()"> <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny Only</label>
-        <label class="pf-btn" style="cursor:pointer"><input type="checkbox" id="pf-box-dexsort" onchange="pfRenderBoxes()"> <svg class="ui-ic" aria-hidden="true"><use href="#ic-tag"/></svg> Preview Pokédex Sort</label>
+
+      <div class="pf-box-kpis" id="pf-box-kpis" hidden></div>
+
+      <div class="pf-box-map" id="pf-box-map" hidden aria-label="All 40 PC Boxes Overview"></div>
+
+      <div class="pf-box-toolbar">
+        <div class="pf-search-wrap">
+          <svg class="ui-ic pf-search-ic" aria-hidden="true"><use href="#ic-search"/></svg>
+          <input type="search" class="pf-input" id="pf-box-q" placeholder="Search species, nickname, #dex, move, ability, item…" oninput="pfRenderBoxes(true)">
+        </div>
+        <select class="pf-select pf-select-sm" id="pf-box-type" onchange="pfRenderBoxes(true)" aria-label="Filter by Type">
+          <option value="-1">All Types</option>
+        </select>
+        <select class="pf-select pf-select-sm" id="pf-box-iv" onchange="pfRenderBoxes(true)" aria-label="Filter by Perfect IVs">
+          <option value="0">Any IVs</option>
+          <option value="3">3+ Perfect IVs</option>
+          <option value="4">4+ Perfect IVs</option>
+          <option value="5">5+ Perfect IVs</option>
+          <option value="6">6×31 Perfect</option>
+        </select>
+        <select class="pf-select pf-select-sm" id="pf-box-sort" onchange="pfRenderBoxes(true)" aria-label="Sort Stored Pokémon">
+          <option value="box">Sort: Box Slot</option>
+          <option value="dex">Sort: Pokédex #</option>
+          <option value="level">Sort: Highest Level</option>
+          <option value="ivs">Sort: Highest IVs</option>
+          <option value="shiny">Sort: Shinies First</option>
+          <option value="name">Sort: Name (A–Z)</option>
+        </select>
+        <div class="pf-chip-toggles">
+          <label class="pf-chip-toggle"><input type="checkbox" id="pf-box-shiny" onchange="pfRenderBoxes(true)"> <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny</label>
+          <label class="pf-chip-toggle"><input type="checkbox" id="pf-box-item" onchange="pfRenderBoxes(true)"> <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-bag"/></svg> Holding Item</label>
+          <label class="pf-chip-toggle"><input type="checkbox" id="pf-box-hideeggs" onchange="pfRenderBoxes(true)"> No Eggs</label>
+        </div>
+        <button type="button" class="pf-btn pf-btn-sm" id="pf-box-reset-btn" hidden onclick="pfResetBoxFilters()">Reset</button>
       </div>
-      <div class="pf-box-grid" id="pf-box-grid"></div>
+
+      <div class="pf-box-workspace">
+        <div class="pf-box-stage">
+          <div class="pf-box-grid" id="pf-box-grid"></div>
+          <div class="pf-box-pager" id="pf-box-pager" hidden></div>
+        </div>
+        <aside class="pf-box-inspector" id="pf-box-inspector" aria-label="Selected Stored Pokémon Inspector"></aside>
+      </div>
     </div>
+    <div class="pf-card pf-ld-card" id="pf-livingdex-root"></div>
   </div>
 
   <!-- TAB 4: GEN 5 DAMAGE CALCULATOR -->
   <div class="pf-pane" data-pfpane="calc">
-    <div class="pf-card">
-      <div class="pf-card-hdr">
-        <h3><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> Boundless Black 2 Redux — Gen 5 Battle Damage Calculator</h3>
+    <div class="pf-card pf-calc-card">
+      <div class="pf-card-hdr pf-tool-hdr pf-calc-hdr">
+        <div class="pf-tool-hdr-l">
+          <h3><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> Gen 5 Damage Calc</h3>
+          <span class="pf-pill" id="calc-speed-pill">—</span>
+        </div>
         <div class="pf-row">
-          <button type="button" class="pf-btn" onclick="calcSwapSides()">⇄ Swap Attacker / Defender</button>
+          <button type="button" class="pf-btn pf-btn-sm" id="calc-ai-toggle" onclick="calcToggleAiDrawer()" aria-expanded="false" title="Gen 5 Post-KO Switch-In AI Predictor"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-target"/></svg> Switch-In AI</button>
+          <button type="button" class="pf-btn pf-btn-sm" onclick="calcCopySummary()" title="Copy matchup readout to clipboard"><svg class="ui-ic" aria-hidden="true"><use href="#ic-clipboard"/></svg> Copy</button>
         </div>
       </div>
+
+      <!-- Compact Single-Glance Verdict Strip -->
       <div class="calc-res-banner" id="calc-res-banner">
-        <div class="calc-res-main" id="calc-res-main">Select an Attacker, Move, and Defender below</div>
-        <div class="calc-rolls" id="calc-res-rolls"></div>
+        <div class="calc-verdict-row">
+          <div class="calc-verdict-left">
+            <span class="calc-verdict-dir" id="calc-res-dir">Attacker → Defender</span>
+            <div class="calc-verdict-headline">
+              <span class="calc-res-main" id="calc-res-main">Select an Attacker, Move, and Defender</span>
+              <span class="calc-ko-badge" id="calc-ko-badge">—</span>
+              <div class="calc-mod-row" id="calc-mod-row"></div>
+            </div>
+          </div>
+          <div class="calc-verdict-right">
+            <div class="calc-hp-vis" id="calc-hp-vis">
+              <div class="calc-hp-meta">
+                <span id="calc-hp-lbl">Defender HP</span>
+                <span id="calc-hp-rem-txt">—</span>
+              </div>
+              <div class="calc-hp-track">
+                <div class="calc-hp-rem-max" id="calc-hp-rem-max"></div>
+                <div class="calc-hp-rem-min" id="calc-hp-rem-min"></div>
+              </div>
+            </div>
+            <button type="button" class="pf-btn pf-btn-sm calc-rolls-btn" id="calc-rolls-toggle" onclick="calcToggleRolls()" aria-expanded="false">16 Rolls ▾</button>
+          </div>
+        </div>
+        <div class="calc-rolls-drawer" id="calc-rolls-drawer" hidden>
+          <div class="calc-rolls" id="calc-res-rolls"></div>
+        </div>
       </div>
-      <div class="pf-row pf-calc-opts" style="margin-bottom:12px">
-        <label class="pf-muted">Weather:
-          <select class="pf-select" id="calc-weather" onchange="calcRun()">
-            <option value="">None</option><option value="sun">Sun</option><option value="rain">Rain</option>
-            <option value="sand">Sandstorm</option><option value="hail">Hail / Snow</option>
-          </select>
-        </label>
-        <label class="pf-muted">Terrain:
-          <select class="pf-select" id="calc-terrain" onchange="calcRun()">
-            <option value="">None</option><option value="electric">Electric Terrain</option>
-            <option value="grassy">Grassy Terrain</option><option value="psychic">Psychic Terrain</option><option value="misty">Misty Terrain</option>
-          </select>
-        </label>
-        <label class="pf-btn"><input type="checkbox" id="calc-crit" onchange="calcRun()"> Critical Hit (1.5×)</label>
-        <label class="pf-btn"><input type="checkbox" id="calc-burn" onchange="calcRun()"> Attacker Burned</label>
-        <label class="pf-btn"><input type="checkbox" id="calc-reflect" onchange="calcRun()"> Reflect / Light Screen</label>
-        <label class="pf-btn"><input type="checkbox" id="calc-doubles" onchange="calcRun()"> Spread (0.75×)</label>
-      </div>
-      <div class="calc-grid">
+
+      <!-- 3-Column Pro Workbench: Attacker | Battlefield Rail | Defender -->
+      <div class="calc-workbench">
         <div class="calc-side" id="calc-side-a"></div>
+
+        <aside class="calc-field-rail" aria-label="Battlefield Conditions">
+          <div class="calc-rail-hdr">
+            <span>Battlefield</span>
+            <button type="button" class="calc-rail-reset" onclick="calcResetField()" title="Reset battlefield conditions">Reset</button>
+          </div>
+          <div class="calc-rail-selects">
+            <label class="calc-rail-sel-grp">
+              <span>Weather</span>
+              <select class="pf-select pf-select-sm" id="calc-weather" onchange="calcRun()">
+                <option value="">Clear</option>
+                <option value="sun">Sun</option>
+                <option value="rain">Rain</option>
+                <option value="sand">Sandstorm</option>
+                <option value="hail">Hail / Snow</option>
+              </select>
+            </label>
+            <label class="calc-rail-sel-grp">
+              <span>Terrain</span>
+              <select class="pf-select pf-select-sm" id="calc-terrain" onchange="calcRun()">
+                <option value="">None</option>
+                <option value="electric">Electric</option>
+                <option value="grassy">Grassy</option>
+                <option value="psychic">Psychic</option>
+                <option value="misty">Misty</option>
+              </select>
+            </label>
+          </div>
+          <div class="calc-rail-toggles">
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-crit" onchange="calcRun()"> Critical Hit</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-reflect" onchange="calcRun()"> Reflect</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-lightscreen" onchange="calcRun()"> Light Screen</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-doubles" onchange="calcRun()"> Spread (0.75×)</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-helpinghand" onchange="calcRun()"> Helping Hand</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-gravity" onchange="calcRun()"> Gravity</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-tr" onchange="calcRun()"> Trick Room</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-sr" onchange="calcRun()"> Stealth Rock</label>
+            <div class="calc-rail-tw-row">
+              <label class="pf-chip-toggle"><input type="checkbox" id="calc-twa" onchange="calcRun()"> TW Atk</label>
+              <label class="pf-chip-toggle"><input type="checkbox" id="calc-twb" onchange="calcRun()"> TW Def</label>
+            </div>
+          </div>
+          <button type="button" class="pf-btn pf-btn-sm calc-rail-swap" onclick="calcSwapSides()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-trade"/></svg> Swap Sides</button>
+        </aside>
+
         <div class="calc-side" id="calc-side-b"></div>
+      </div>
+
+      <!-- Collapsible Gen 5 B2W2 Post-KO Switch-In AI Predictor Drawer -->
+      <div class="calc-ai-drawer" id="calc-ai-drawer" hidden>
+        <div id="calc-ai-panel"></div>
       </div>
     </div>
   </div>
@@ -376,15 +504,19 @@
   <!-- TAB 5: SHINY HUNT TRACKER -->
   <div class="pf-pane" data-pfpane="shiny">
     <div class="pf-card">
-      <div class="pf-card-hdr">
-        <h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny Hunt Counter &amp; Live Auto-Tracker</h3>
+      <div class="pf-card-hdr pf-tool-hdr">
+        <div class="pf-tool-hdr-l">
+          <h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny Hunt Counter &amp; Live Auto-Tracker</h3>
+          <span class="pf-pill" id="sh-luck-pill">Ready</span>
+        </div>
         <div class="pf-row">
-          <button type="button" class="pf-btn" onclick="shOpenFloating()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-camera"/></svg> Pop-Out Floating Counter</button>
-          <a class="pf-btn" href="#app-shiny-rates"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-stats"/></svg> Odds Table</a>
+          <button type="button" class="pf-btn pf-btn-sm" id="sh-timer-btn" onclick="shToggleTimer()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-clock"/></svg> <span id="sh-timer-lbl">Start Timer</span></button>
+          <button type="button" class="pf-btn pf-btn-sm" onclick="shOpenFloating()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-camera"/></svg> Pop-Out</button>
+          <a class="pf-btn pf-btn-sm" href="#app-shiny-rates"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-stats"/></svg> Odds Table</a>
         </div>
       </div>
-      <div class="pf-row pf-sh-controls" style="margin-bottom:12px">
-        <select class="pf-select" id="sh-target-sel" style="flex:1;min-width:190px" onchange="shSelectTarget(this.value)"></select>
+      <div class="pf-sh-controls">
+        <div class="pf-combo" id="sh-target-combo" data-placeholder="Search Shiny target Pokémon…"></div>
         <select class="pf-select" id="sh-method-sel" onchange="shUpdateOdds()">
           <option value="0">Wild / Grass (Base 1/512)</option>
           <option value="1">DexNav Search 0–4 (1/512)</option>
@@ -397,8 +529,8 @@
           <option value="8">DexNav 100+ + Chain 50+ (1/228)</option>
           <option value="9">DexNav 100+ + Chain 100+ (1/158)</option>
         </select>
-        <label class="pf-btn"><input type="checkbox" id="sh-charm-cb" onchange="shUpdateOdds()"> <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-orb"/></svg> Shiny Charm</label>
-        <label class="pf-btn" title="Auto-increment when 3DS LiveSync detects a wild encounter with your target"><input type="checkbox" id="sh-autols-cb" checked> <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg> LiveSync Auto +1</label>
+        <label class="pf-chip-toggle"><input type="checkbox" id="sh-charm-cb" onchange="shUpdateOdds()"> <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-orb"/></svg> Shiny Charm</label>
+        <label class="pf-chip-toggle" title="Auto-increment when 3DS LiveSync detects a wild encounter with your target"><input type="checkbox" id="sh-autols-cb" checked> <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg> LiveSync Auto +1</label>
       </div>
       <div class="sh-stage">
         <div class="sh-stage-main">
@@ -407,8 +539,8 @@
             <div class="sh-readout">
               <div class="sh-target-nm" id="sh-name">Select a target Pokémon</div>
               <div class="sh-counter-row">
-                <div class="sh-counter" id="sh-count">0</div>
-                <span class="sh-counter-lbl">encounters</span>
+                <button type="button" class="sh-counter" id="sh-count" onclick="shPromptEditCount()" title="Click to set encounter count directly">0</button>
+                <span class="sh-counter-lbl">encounters <small class="sh-edit-hint">(click to edit)</small></span>
               </div>
             </div>
           </div>
@@ -416,8 +548,16 @@
             <div class="sh-kpi"><span>Current Odds</span><b id="sh-kpi-odds">1 / 512</b></div>
             <div class="sh-kpi"><span>Cumulative Chance</span><b id="sh-kpi-cum">0.0%</b></div>
             <div class="sh-kpi"><span>95% Threshold</span><b id="sh-kpi-95">1,532</b></div>
+            <div class="sh-kpi"><span>Pace / Elapsed</span><b id="sh-kpi-pace">—</b></div>
           </div>
           <div class="pf-muted sh-odds-line" id="sh-odds-line" hidden></div>
+        </div>
+        <div class="sh-prog-wrap">
+          <div class="sh-prog-track"><div class="sh-prog-fill" id="sh-prog-fill" style="width:0%"></div></div>
+          <div class="sh-prog-labels">
+            <span id="sh-prog-left">0% of expected odds</span>
+            <span id="sh-prog-right">Target 1× odds: 512</span>
+          </div>
         </div>
         <div class="sh-stage-foot">
           <div class="pf-muted sh-kbd-hint">Shortcuts: <code>Space</code> / <code>+</code> add · <code>Backspace</code> / <code>−</code> undo</div>
@@ -425,6 +565,7 @@
             <div class="sh-stepper">
               <button type="button" class="sh-step-minus" onclick="shStep(-1)" title="Undo last encounter (Backspace or -)" aria-label="Undo 1 encounter">−1</button>
               <button type="button" class="sh-big-btn" onclick="shStep(1)">+1 Encounter</button>
+              <button type="button" class="sh-step-plus5" onclick="shStep(5)" title="Add 5 encounters (e.g. horde / batch)">+5</button>
             </div>
             <span class="sh-act-sep" aria-hidden="true"></span>
             <button type="button" class="sh-caught-btn" onclick="shMarkCaught()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg> Caught</button>
@@ -432,6 +573,7 @@
           </div>
         </div>
       </div>
+      <div id="sh-pro-root"></div>
       <h4 class="sh-log-hdr">Completed Hunts Log</h4>
       <div class="pf-journal-list" id="sh-history"></div>
     </div>
@@ -450,6 +592,10 @@
             <option value="2">Autumn</option><option value="3">Winter</option>
           </select>
         </div>
+        <div class="pf-search-wrap pf-tool-subsearch">
+          <svg class="ui-ic pf-search-ic" aria-hidden="true"><use href="#ic-search"/></svg>
+          <input type="search" class="pf-input" id="zrec-q" placeholder="Filter by zone or missing Pokémon…" oninput="pfRenderZoneRecs()">
+        </div>
         <div class="pf-zrec-list" id="pf-zrec-list"></div>
       </div>
 
@@ -457,7 +603,16 @@
       <div class="pf-card">
         <div class="pf-card-hdr pf-hdr-inline">
           <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-clipboard"/></svg> Session Journal</h3>
-          <button type="button" class="pf-btn pf-btn-sm" onclick="pfClearJournal()">Clear</button>
+          <div class="pf-row">
+            <button type="button" class="pf-btn pf-btn-sm" onclick="pfResetTabOrder()">Reset Tabs</button>
+            <button type="button" class="pf-btn pf-btn-sm" onclick="pfClearJournal()">Clear</button>
+          </div>
+        </div>
+        <div class="pf-jfilt-bar" id="pf-jfilt-bar">
+          <button type="button" class="pf-jfilt active" data-jf="all" onclick="pfSetJournalFilter('all')">All</button>
+          <button type="button" class="pf-jfilt" data-jf="catch" onclick="pfSetJournalFilter('catch')">Catches</button>
+          <button type="button" class="pf-jfilt" data-jf="badge" onclick="pfSetJournalFilter('badge')">Badges</button>
+          <button type="button" class="pf-jfilt" data-jf="sync" onclick="pfSetJournalFilter('sync')">Sync &amp; Saves</button>
         </div>
         <div class="pf-journal-list" id="pf-journal-list"></div>
       </div>
@@ -465,14 +620,17 @@
 
     <!-- Side-by-Side Pokémon Comparator -->
     <div class="pf-card">
-      <div class="pf-card-hdr pf-hdr-inline">
-        <h3><svg class="ui-ic" aria-hidden="true"><use href="#ic-shield"/></svg> Pokémon Comparator</h3>
-        <span class="pf-pill">Up to 3 Forms</span>
+      <div class="pf-card-hdr pf-tool-hdr">
+        <div class="pf-tool-hdr-l">
+          <h3><svg class="ui-ic" aria-hidden="true"><use href="#ic-shield"/></svg> Pokémon Comparator</h3>
+          <span class="pf-pill">Stat Winners Highlighted</span>
+        </div>
+        <button type="button" class="pf-btn pf-btn-sm" onclick="pfSendCompareToCalc()" title="Load Slot 1 vs Slot 2 directly into the Damage Calculator"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> Calc 1 vs 2</button>
       </div>
-      <div class="pf-row pf-cmp-sels" style="margin-bottom:10px">
-        <select class="pf-select" id="cmp-sel-0" style="flex:1" onchange="pfRenderCompare()"></select>
-        <select class="pf-select" id="cmp-sel-1" style="flex:1" onchange="pfRenderCompare()"></select>
-        <select class="pf-select" id="cmp-sel-2" style="flex:1" onchange="pfRenderCompare()"></select>
+      <div class="pf-cmp-sels">
+        <div class="pf-combo" id="cmp-combo-0" data-placeholder="Slot 1 Pokémon…"></div>
+        <div class="pf-combo" id="cmp-combo-1" data-placeholder="Slot 2 Pokémon…"></div>
+        <div class="pf-combo" id="cmp-combo-2" data-placeholder="Slot 3 Pokémon (optional)…"></div>
       </div>
       <div class="pf-cmp-grid" id="pf-cmp-grid"></div>
     </div>
@@ -482,9 +640,9 @@
       <div class="pf-card">
         <div class="pf-card-hdr pf-hdr-inline">
           <h3><svg class="ui-ic" aria-hidden="true"><use href="#ic-save"/></svg> Save Backup Vault</h3>
-          <button type="button" class="pf-btn pf-btn-sm" onclick="pfBackupCurrentSave()">+ Backup</button>
+          <button type="button" class="pf-btn pf-btn-sm" onclick="pfBackupCurrentSave()">+ Backup Active</button>
         </div>
-        <p class="pf-muted" style="margin:0 0 8px">Validated <code>.sav</code> snapshots stored privately in your browser’s IndexedDB (up to 20). Download anytime to restore.</p>
+        <p class="pf-muted" style="margin:0 0 8px">Validated <code>.sav</code> snapshots stored privately in your browser’s IndexedDB (up to 20). Load any snapshot back into the viewer or download it to restore.</p>
         <div class="pf-journal-list" id="pf-backups-list"></div>
       </div>
       <div class="pf-card">
@@ -506,6 +664,16 @@
     </div>
   </div>
 </section>
+</div>
+
+<div id="pf-share-modal" class="qr-modal-backdrop" hidden onclick="if(event.target===this)pfCloseShareModal()">
+  <div class="qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="pf-share-title" style="max-width:560px">
+    <div class="qr-modal-hdr">
+      <h3 id="pf-share-title"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera"/></svg> Customize &amp; Export Trainer Card PNG</h3>
+      <button type="button" class="qr-close-btn" onclick="pfCloseShareModal()" aria-label="Close Trainer Card export">×</button>
+    </div>
+    <div class="qr-modal-body" id="pf-share-body"></div>
+  </div>
 </div>
 
 <div id="uc-cfg-modal" class="qr-modal-backdrop" hidden onclick="if(event.target===this)ucCloseSettings()">

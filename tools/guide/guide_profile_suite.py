@@ -896,6 +896,38 @@ def build_profile_datasets(
         for _ti in _tr_ids:
             _add_pair(flag_to_trk, str(_tr_fl), f'trade:{_ti}', _tr_lbl)
 
+    # BB2-verified extended item reward workvars & pickup flags (persist even if item is moved/sold)
+    for _ev_vid, _ev_min, _ev_trk, _ev_lbl in (
+        (20483, 1, 'ki_app:tools:keystone', 'Key Stone'),
+        (20533, 3, 'ki_app:megastones:lopunnite', 'Lopunnite'),
+        (20546, 1, 'ki_app:tools:oaksletter', "Oak's Letter"),
+        (20572, 1, 'ki_app:megastones:crabominite', 'Crabominite'),
+        (20888, 1, 'ki_app:tools:clearbellsilverwing', 'Clear Bell + Silver Wing'),
+    ):
+        _add_var(_ev_vid, _ev_min, _ev_trk, _ev_lbl)
+
+    for _ef_id, _ef_trk, _ef_lbl in (
+        (12468, 'tm:184', 'TM184 (Iono Reward)'),
+        (14388, 'tm:18', 'TM18'),
+        (14585, 'tm:99', 'TM99'),
+        (14600, 'tm:103', 'TM103'),
+        (14591, 'tm:111', 'TM111'),
+        (14422, 'tm:114', 'TM114'),
+        (14438, 'tm:117', 'TM117'),
+        (12680, 'ki_app:formitems:rustedshield', 'Rusted Shield'),
+        (12682, 'ki_app:formitems:rustedsword', 'Rusted Sword'),
+        (12702, 'ki_app:formitems:prisonbottle', 'Prison Bottle'),
+        (12774, 'ki_app:formitems:adamantcrystal', 'Adamant Crystal'),
+        (12775, 'ki_app:formitems:lustrousglobe', 'Lustrous Globe'),
+        (12779, 'ki_app:formitems:tealmask', 'Teal Mask'),
+        (16353, 'ki_app:megastones:floettite', 'Floettite'),
+        (16373, 'ki_app:megastones:zygardite', 'Zygardite'),
+        (16378, 'ki_app:formitems:cornerstonemask', 'Cornerstone Mask'),
+        (16380, 'ki_app:formitems:wellspringmask', 'Wellspring Mask'),
+        (16382, 'ki_app:formitems:hearthflamemask', 'Hearthflame Mask'),
+    ):
+        _add_pair(flag_to_trk, str(_ef_id), _ef_trk, _ef_lbl)
+
     # Map Gym interior zones to their boss spread anchor too!
     _GYM_INTERIOR_ANCHORS = {
         'aspertia gym': 'boss-cheren', 'virbank gym': 'boss-roxie', 'castelia gym': 'boss-burgh',
