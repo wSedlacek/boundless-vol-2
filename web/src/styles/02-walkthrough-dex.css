@@ -541,6 +541,7 @@ html[data-theme="dark"] .pg-wave-hdr {
   background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
   padding: 5px 8px 5px 6px; transition: border-color .14s, background .14s, transform .12s;
 }
+.enc-chip > .trk-enc-cb { order: 99; align-self: flex-start; margin: 1px 0 0 2px; }
 .enc-chip:hover { border-color: #3b82f6; background: #eff6ff; transform: translateY(-1px); }
 .enc-spr { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
 .enc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }

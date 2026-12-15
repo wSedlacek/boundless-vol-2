@@ -23,6 +23,16 @@ import {
 } from './state.svelte';
 import { saveTrkPct, getSavedTrkPct } from './boot-sync';
 import { buildVBlockSkeletonHtml, captureVBlockSpec, inferVBlockSpec } from './guide-skeletons';
+import {
+  STAT_LABELS,
+  getFormatMeta,
+  cleanTrainerName,
+  cleanTrainerRole,
+  findTrainerBadge,
+  resolveDifficultyTid,
+  formatNatureHint,
+  computeTeamScouting,
+} from './trainer-dossier';
 
 let _profileLoader = () => Promise.resolve();
 export function setProfileLoader(fn) {
@@ -1520,7 +1530,7 @@ function syncModalScrollLock() { /* Handled natively via contain:strict + oversc
     let node = e.target;
     let canScroll = false;
     while (node && node !== dlg) {
-      if (node.matches && node.matches('.gm-main, .gm-body, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll')) {
+      if (node.matches && node.matches('.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll')) {
         if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) {
           canScroll = true;
           break;
@@ -2343,8 +2353,12 @@ function renderDexSheet(p, tm, activeTab) {
       tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎒 ${esc(tm.tr || 'Team Party')} · Loadout</span>${calcBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
     } else {
       const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
+      const trRec = tm.tid != null ? getTrainers()[String(tm.tid)] : null;
+      const trWalkBtn = (trRec && trRec.a)
+        ? `<button type="button" class="gm-walk-btn is-sm" onclick="event.stopPropagation();jumpToTrainerInGuide('${esc(trRec.a)}', ${(trRec.a.startsWith('zone-') || trRec.a.startsWith('boss-') || trRec.a.startsWith('ch-')) ? 'true' : 'false'})" title="Jump to this trainer in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`
+        : '';
       const fullTeamBtn = `<button type="button" class="dex-tr-jump-pill" data-trainer-link="${tm.tid}" data-tr-hi="${esc(tm.tid + ':' + (tm._slot ?? ''))}" title="Open trainer dossier &amp; full team">Full Team →</button>`;
-      tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⚔ ${esc(tm.tr)} · Loadout</span>${fullTeamBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
+      tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⚔ ${esc(tm.tr)} · Loadout</span><span class="dex-tm-bar-acts">${trWalkBtn}${fullTeamBtn}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
     }
 
     actMoveRows = (tm.mvs || []).map(mid => {
@@ -2557,10 +2571,16 @@ function _resetModalScroll(gm, gmBody, targetTop) {
     gmMain.scrollTop = mainScrolls ? y : 0;
   }
   if (gmBody) {
-    const bodyScrolls = gmBody.scrollHeight > gmBody.clientHeight + 1;
-    gmBody.scrollTop = bodyScrolls ? y : 0;
+    const trmScroll = gmBody.querySelector('.trm-team-scroll');
+    if (trmScroll && trmScroll.scrollHeight > trmScroll.clientHeight + 1) {
+      trmScroll.scrollTop = y;
+      gmBody.scrollTop = 0;
+    } else {
+      const bodyScrolls = gmBody.scrollHeight > gmBody.clientHeight + 1;
+      gmBody.scrollTop = bodyScrolls ? y : 0;
+    }
     if (y === 0) {
-      gmBody.querySelectorAll('.ls-wrap, .gm-chip-wrap, .tm-bag').forEach(el => { el.scrollTop = 0; });
+      gmBody.querySelectorAll('.ls-wrap, .gm-chip-wrap, .tm-bag, .trm-team-scroll').forEach(el => { el.scrollTop = 0; });
     }
   }
 }
@@ -2583,7 +2603,12 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
   const prevPaneScrollX = prevLsw ? prevLsw.scrollLeft : 0;
   // Save current modal scroll position before pushing a deeper view (so ← Back can logically restore it)
   if (pushEntry && wasOpen && gmHistory.length > 0 && restoreScroll == null && (gmBody || gmMain)) {
-    gmHistory[gmHistory.length - 1].st = Math.max(gmBody ? (gmBody.scrollTop || 0) : 0, gmMain ? (gmMain.scrollTop || 0) : 0);
+    const trmScroll = gmBody ? gmBody.querySelector('.trm-team-scroll') : null;
+    gmHistory[gmHistory.length - 1].st = Math.max(
+      trmScroll ? (trmScroll.scrollTop || 0) : 0,
+      gmBody ? (gmBody.scrollTop || 0) : 0,
+      gmMain ? (gmMain.scrollTop || 0) : 0,
+    );
   }
   if (pushEntry) gmHistory.push(pushEntry);
   document.getElementById('gm-kicker').textContent = kicker;
@@ -2645,6 +2670,7 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
 }
 function closeGuideModal() {
   _stopDexRomAnim();
+  _trmLockedShellH = 0;
   const gm = document.getElementById('guide-modal');
   const gmNav = document.getElementById('gm-nav');
   const gmMain = document.getElementById('gm-main');
@@ -2745,7 +2771,7 @@ function _updateOneScrollEdge(el) {
 
 function syncScrollEdgeFades(root) {
   const scope = root || document;
-  const sel = '.evo-scroll, .dex-form-track, .dex-mv-tabs, .gm-list-scroll, .ls-wrap, .gp-ls-wrap, .gm-loc-list, .gm-tr-list, .tm-bag, .rt-grid, .tbl-scroll, .tc-wrap, .pano-track, .atlas-key, .journey-bar, .dex-chip-rail, .pf-subtabs, .uc-subtabs';
+  const sel = '.evo-scroll, .dex-form-track, .dex-mv-tabs, .gm-list-scroll, .trm-team-scroll, .ls-wrap, .gp-ls-wrap, .gm-loc-list, .gm-tr-list, .tm-bag, .rt-grid, .tbl-scroll, .tc-wrap, .pano-track, .atlas-key, .journey-bar, .dex-chip-rail, .pf-subtabs, .uc-subtabs';
   scope.querySelectorAll(sel).forEach(el => {
     if (!el.parentElement || !el.parentElement.classList.contains('sc-shell')) {
       if (!el.classList.contains('sc-mask-x') && !el.classList.contains('sc-mask-y')) {
@@ -3007,27 +3033,67 @@ function jumpToTrainerInGuide(anchorId, isZone) {
   });
 }
 
-function openTrainerModal(tid, highlightTmk, restoreScroll) {
-  if (!coreReady || !trMonsReady || !dexReady) { Promise.all([ensureCoreLoaded(), ensureTrMonsLoaded(), ensureDexLoaded()]).then(() => openTrainerModal(tid, highlightTmk, restoreScroll)); return; }
+let _trmLockedShellH = 0;
+
+function switchTrainerModalDiff(mode) {
+  const d = (mode === 'easy' || mode === 'challenge') ? mode : 'normal';
+  const cur = gmHistory[gmHistory.length - 1];
+  if (!cur || cur.t !== 'tr') { setDifficulty(d); return; }
+  const gm = document.getElementById('guide-modal');
+  const sh = gm ? gm.querySelector('.gm-shell') : null;
+  if (sh) {
+    const curH = sh.offsetHeight;
+    if (curH > 120) _trmLockedShellH = Math.max(_trmLockedShellH, curH);
+  }
+  const gmBody = document.getElementById('gm-body');
+  const trmScroll = gmBody ? gmBody.querySelector('.trm-team-scroll') : null;
+  const st = Math.max(trmScroll ? (trmScroll.scrollTop || 0) : 0, gmBody ? (gmBody.scrollTop || 0) : 0);
+  setDifficulty(d);
+  const nextTid = resolveDifficultyTid(cur.tid, d, getTrainers());
+  gmHistory.pop();
+  openTrainerModal(nextTid, cur.hi || '', st, true);
+}
+
+function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
+  if (!keepShellHeight) _trmLockedShellH = 0;
+  if (!coreReady || !trMonsReady || !dexReady) { Promise.all([ensureCoreLoaded(), ensureTrMonsLoaded(), ensureDexLoaded()]).then(() => openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight)); return; }
   const tidStr = String(tid || '');
-  const tr = getTrainers()[tidStr];
+  const trainersMap = getTrainers();
+  const tr = trainersMap[tidStr];
   if (!tr) return;
+
+  const rawDiff = document.documentElement.dataset.diff;
+  const globalDiff = (rawDiff === 'easy' || rawDiff === 'challenge') ? rawDiff : 'normal';
+  const isChalNamed = /\(Challenge\)\s*$/i.test(String(tr.n || ''));
+  const isNormNamed = /\(Normal\)\s*$/i.test(String(tr.n || ''));
+  const hasPairedDiff = isChalNamed || isNormNamed;
+  const activeDiff = isChalNamed ? 'challenge' : (isNormNamed && globalDiff === 'challenge' ? 'normal' : globalDiff);
+
   const allMons = getTrainerMons();
   const keys = (tr.k || []).filter(k => allMons[k]);
-  const mons = keys.map(k => ({ k, tm: getScaledMon(allMons[k]), p: DEX_BY_I[allMons[k].i] }));
-  const maxLv = mons.reduce((m, x) => Math.max(m, x.tm.lv || 0), 0);
+  const mons = keys.map(k => ({ k, tm: getScaledMon(allMons[k], activeDiff), p: DEX_BY_I[allMons[k].i] }));
+  const scouting = computeTeamScouting(mons, TYPES, TYPE_EFF, hasPairedDiff);
+  const badge = findTrainerBadge(tr, GYM_BADGES);
+  const isMajorBoss = Boolean(badge) || Number(tr.p || 0) >= 3;
+  const fmtMeta = getFormatMeta(tr.f, isMajorBoss);
+  const roleBase = cleanTrainerRole(tr.r);
+  const displayName = hasPairedDiff ? cleanTrainerName(tr.n) : String(tr.n || 'Trainer');
   const sprUri = (tr.s != null && TR_SPR_IMG[String(tr.s)]) ? TR_SPR_IMG[String(tr.s)] : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  const fmtCol = tr.f === 'Double' ? '#7c3aed' : tr.f === 'Triple' ? '#be123c' : tr.f === 'Rotation' ? '#0f766e' : '#1e40af';
-  const locBits = [];
-  if (tr.loc) locBits.push(tr.loc);
-  if (tr.ch && (!tr.loc || !tr.loc.includes(tr.ch))) locBits.push(tr.ch);
-  const locStr = locBits.join(' · ');
-  const pinStr = tr.pin ? ` · Map Pin ${tr.pin}` : '';
+
+  const tMini = (ti) => {
+    const nm = TYPES[ti] || 'Normal';
+    const u = TYPE_IMG[ti] || '';
+    return u
+      ? `<img class="t-img-sm" src="${u}" alt="${esc(nm)}" title="${esc(nm)}" decoding="sync">`
+      : `<span class="t-pill" style="background:${TCOL[ti]};color:${TFG[ti]}">${esc(nm)}</span>`;
+  };
+  const catMini = (ci) => {
+    const u = CAT_IMG[ci] || '';
+    const l = CAT_LBL[ci] || 'Status';
+    return u ? `<img class="cat-img-sm" src="${u}" alt="${esc(l)}" title="${esc(l)}" decoding="sync">` : esc(l);
+  };
+
   const jumpBtns = [];
-  if (tr.a) {
-    const isZoneA = tr.a.startsWith('zone-') || tr.a.startsWith('boss-') || tr.a.startsWith('ch-');
-    jumpBtns.push(`<button type="button" class="trm-jump-btn" onclick="jumpToTrainerInGuide('${esc(tr.a)}', ${isZoneA ? 'true' : 'false'})" title="Jump to Trainer in Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Trainer</span></button>`);
-  }
   if (tr.z && MAPS_META[String(tr.z)] && tr.a !== ('zone-' + tr.z)) {
     const _zmPins = MAPS_META[String(tr.z)].p || [];
     const _tidNum = Number(tidStr);
@@ -3040,73 +3106,217 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
       )
     );
     if (_hasTrainerOnMap) {
-      jumpBtns.push(`<button type="button" class="trm-jump-btn trm-jump-sec" onclick="jumpToTrainerInGuide('zone-${tr.z}', true)" title="View Route Map"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Map</span></button>`);
+      jumpBtns.push(`<button type="button" class="gm-walk-btn is-sec" onclick="jumpToTrainerInGuide('zone-${tr.z}', true)" title="View Route Map"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Route Map</span></button>`);
     }
   }
+  if (tr.a) {
+    const isZoneA = tr.a.startsWith('zone-') || tr.a.startsWith('boss-') || tr.a.startsWith('ch-');
+    jumpBtns.push(`<button type="button" class="gm-walk-btn" onclick="jumpToTrainerInGuide('${esc(tr.a)}', ${isZoneA ? 'true' : 'false'})" title="Jump to this trainer in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`);
+  }
+
+  const _trCalcSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
+  const spanAceCard = mons.length >= 3 && mons.length % 2 === 1;
+
   const cardsHtml = mons.map(({ k, tm, p }, idx) => {
     if (!p) return '';
     const isHi = !!(highlightTmk && k === highlightTmk);
     const isAce = mons.length > 1 && idx === mons.length - 1;
+    const isSpanAce = isAce && spanAceCard;
     const spr = (tm.sh ? (getShinyImg(p.s) || MON_IMG[p.s]) : MON_IMG[p.s]) || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    const monTint = (p.t && p.t.length && TCOL[p.t[0]]) ? TCOL[p.t[0]] : fmtMeta.accent;
     const abKey = (tm.ab || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const itKey = (tm.it || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const itIc = (itKey && ITEM_ICONS[itKey]) ? `<img src="${ITEM_ICONS[itKey]}" width="16" height="16" style="width:16px;height:16px;image-rendering:pixelated;flex-shrink:0" alt="">` : '';
+    const abRec = abKey ? ABILITIES_DB[abKey] : null;
+    const itRec = itKey ? ITEMS_DB[itKey] : null;
+    const abTip = abRec && abRec[1] ? `${tm.ab} — ${abRec[1]}` : `View Ability: ${tm.ab || ''}`;
+    const itTip = itRec && itRec[3] ? `${tm.it} — ${itRec[3]}` : `View Held Item: ${tm.it || ''}`;
+    const isMegaStone = Boolean(tm.it && (tm.mg || /(?:ite|ite\s+[xy])$/i.test(tm.it)));
+    const itIc = (itKey && ITEM_ICONS[itKey])
+      ? `<img class="trm-item-ic" src="${ITEM_ICONS[itKey]}" width="16" height="16" alt="">`
+      : (tm.it
+        ? `<svg class="ui-ic trm-item-svg ${isMegaStone ? 'is-mega' : ''}" aria-hidden="true"><use href="#ic-${isMegaStone ? 'mega' : 'bag'}"/></svg>`
+        : '');
     const abSlot = tm.ab
-      ? `<div class="trm-slot is-link" data-ab-link="${esc(abKey)}" title="View Ability: ${esc(tm.ab)}"><span class="trm-slot-lbl">Ability</span><span class="trm-slot-val">${esc(tm.ab)}</span></div>`
+      ? `<div class="trm-slot is-link" data-ab-link="${esc(abKey)}" title="${esc(abTip)}"><span class="trm-slot-lbl">Ability</span><span class="trm-slot-val"><span class="trm-slot-txt">${esc(tm.ab)}</span><span class="trm-slot-chev" aria-hidden="true">›</span></span></div>`
       : `<div class="trm-slot"><span class="trm-slot-lbl">Ability</span><span class="trm-slot-val is-none">—</span></div>`;
     const itSlot = tm.it
-      ? `<div class="trm-slot is-link" data-item-link="${esc(itKey)}" title="View Held Item: ${esc(tm.it)}"><span class="trm-slot-lbl">Held Item</span><span class="trm-slot-val">${itIc}<span>${esc(tm.it)}</span></span></div>`
+      ? `<div class="trm-slot is-link" data-item-link="${esc(itKey)}" title="${esc(itTip)}"><span class="trm-slot-lbl">Held Item</span><span class="trm-slot-val">${itIc}<span class="trm-slot-txt">${esc(tm.it)}</span><span class="trm-slot-chev" aria-hidden="true">›</span></span></div>`
       : `<div class="trm-slot"><span class="trm-slot-lbl">Held Item</span><span class="trm-slot-val is-none">None</span></div>`;
-    const aceTag = (isAce && tm.mg) ? '<span class="ace-tag ace-tag-mega">💎 MEGA ACE</span>' : (isAce ? '<span class="ace-tag">★ ACE</span>' : (tm.mg ? '<span class="ace-tag ace-tag-mega">💎 MEGA</span>' : ''));
-    const shTag = tm.sh ? '<span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' : '';
-    const hiTag = isHi ? '<span class="trm-hi-tag">Viewing</span>' : '';
-    const tagsHtml = (aceTag || shTag || hiTag) ? `<div class="trm-tags-row">${aceTag}${shTag}${hiTag}</div>` : '';
+
+    const lvDelta = Number(tm.lvDelta || 0);
+    const lvCls = lvDelta > 0 ? ' is-up' : (lvDelta < 0 ? ' is-dn' : '');
+    const lvTitle = lvDelta !== 0 ? `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv in ${activeDiff === 'challenge' ? 'Challenge' : 'Easy'} Mode)` : `Level ${tm.lv}`;
+
+    const aceTag = (isAce && tm.mg)
+      ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega Ace</span>'
+      : (isAce
+        ? '<span class="trm-badge trm-badge-ace">★ Ace</span>'
+        : (tm.mg ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega</span>' : ''));
+    const shTag = tm.sh ? '<span class="trm-badge trm-badge-shiny" title="Guaranteed Shiny in battle!">✨ Shiny</span>' : '';
+    const hiTag = isHi ? '<span class="trm-badge trm-badge-hi">Viewing</span>' : '';
+    const natHint = formatNatureHint(tm.nat, tm.pi, tm.mi);
+    const natHtml = natHint.boost
+      ? `<span class="trm-nat" title="${esc(natHint.name)} Nature (${esc(natHint.summary)})"><b>${esc(natHint.name)}</b> <span class="trm-nat-mod"><em class="is-up">+${natHint.boost}</em><em class="is-dn">−${natHint.drop}</em></span></span>`
+      : `<span class="trm-nat" title="${esc(natHint.name)} Nature (Neutral)"><b>${esc(natHint.name)}</b></span>`;
+
+    const statsHtml = Array.isArray(tm.st) && tm.st.length >= 6
+      ? `<div class="trm-stats" aria-label="Battle Stats">${STAT_LABELS.map((lbl, si) => {
+          const val = tm.st[si] ?? '—';
+          const bs = (tm.bs && tm.bs[si]) || (p.st && p.st[si]) || 0;
+          const iv = (tm.iv && tm.iv[si] != null) ? tm.iv[si] : 0;
+          const ev = (tm.ev && tm.ev[si]) || 0;
+          const isP = si === tm.pi;
+          const isM = si === tm.mi;
+          const cls = isP ? ' is-plus' : (isM ? ' is-minus' : '');
+          const arrow = isP ? '▲' : (isM ? '▼' : '');
+          const evHtml = `<span class="trm-st-ev${ev > 0 ? '' : ' is-empty'}"${ev > 0 ? '' : ' aria-hidden="true"'}>${ev > 0 ? '+' + ev : '&nbsp;'}</span>`;
+          return `<div class="trm-st-cell${cls}" title="${lbl}: ${val} (Base ${bs} · IV ${iv} · EV ${ev})">` +
+            `<span class="trm-st-lbl">${lbl}${arrow}</span>` +
+            `<span class="trm-st-val">${val}</span>` +
+            evHtml +
+            `</div>`;
+        }).join('')}</div>`
+      : '';
+
     const mvHtml = (tm.mvs || []).map(mid => {
       const mv = MOVES[mid];
       if (!mv) return '';
       const isVar = mv[3] === 1;
       const bp = mv[3] > 1 ? mv[3] : (isVar ? 'Var' : '—');
       const bpCls = isVar ? ' is-var' : (mv[3] <= 0 ? ' is-dash' : '');
+      const acc = (mv[4] >= 1 && mv[4] <= 100) ? mv[4] + '%' : '—';
+      const accCls = acc === '—' ? ' is-dash' : (mv[4] < 95 ? ' is-risky' : '');
       const isStab = mv[2] !== 0 && p.t.includes(mv[1]);
-      const stabTag = isStab ? '<span class="mcb-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
-      return `<div class="trm-mv" data-move-link="${mid}">${tpill(mv[1])}<span class="trm-mv-nm"><span class="trm-mv-txt">${esc(mv[0])}</span>${stabTag}</span>${catImg(mv[2])}<span class="trm-mv-bp${bpCls}">${bp}</span></div>`;
+      const stabTag = isStab ? '<span class="trm-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
+      const mvTip = `${mv[0]} · ${TYPES[mv[1]] || ''} ${CAT_LBL[mv[2]] || ''} · BP ${bp} · Acc ${acc} · PP ${mv[5] || '—'}${mv[6] ? '\n' + mv[6] : ''}`;
+      return `<div class="trm-mv" data-move-link="${mid}" title="${esc(mvTip)}">${tMini(mv[1])}<span class="trm-mv-nm"><span class="trm-mv-txt">${esc(mv[0])}</span>${stabTag}</span>${catMini(mv[2])}<span class="trm-mv-bp${bpCls}">${bp}</span><span class="trm-mv-acc${accCls}">${acc}</span></div>`;
     }).join('');
-    const _trCalcSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
-    return `<div class="trm-card${isAce ? ' trm-card-ace' : ''}${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" data-trmon="${esc(k)}">` +
-      `<div class="trm-card-top">` +
-      `<div class="trm-mon-ped"><img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}"></div>` +
+
+    const monDef = scouting.monDefenses[idx];
+    const weakHtml = monDef && monDef.weakAll.length
+      ? `<div class="trm-card-wk"><span class="trm-wk-k">Weak</span><div class="trm-wk-list">${monDef.weakAll.map(w =>
+          `<span class="trm-wk-chip${w.mult >= 3.5 ? ' is-4x' : ''}" title="${esc(TYPES[w.ti])}: ${w.mult}× damage taken">${tMini(w.ti)}${w.mult >= 3.5 ? '<b>4×</b>' : ''}</span>`
+        ).join('')}</div></div>`
+      : `<div class="trm-card-wk"><span class="trm-wk-k">Weak</span><span class="trm-wk-none">No direct weaknesses</span></div>`;
+
+    const slotBadge = `<span class="trm-slot-num" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : (isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`)}">${idx === 0 && mons.length > 1 ? 'LEAD' : '#' + (idx + 1)}</span>`;
+
+    const identityBlock = `<div class="trm-card-top">` +
+      `<div class="trm-mon-ped" style="--mon-tcol:${monTint}">${slotBadge}<img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}"></div>` +
       `<div class="trm-mon-info">` +
-      `<div class="trm-mon-nm"><span>${esc(p.n)}</span><span class="trm-lv-pill">Lv&nbsp;${tm.lv}</span></div>` +
-      tagsHtml +
-      `<div class="trm-mon-sub">${p.t.map(tpill).join('')}<span>· BST <b>${p.st[6]}</b> · ${esc(tm.nat)}</span></div>` +
+      `<div class="trm-mon-nm"><span class="trm-mon-name">${esc(p.n)}</span><span class="trm-lv-pill${lvCls}" title="${esc(lvTitle)}">Lv&nbsp;${tm.lv}</span>${aceTag}${shTag}${hiTag}</div>` +
+      `<div class="trm-mon-sub"><span class="trm-mon-types">${p.t.map(tMini).join('')}</span><span class="trm-sub-dot" aria-hidden="true"></span><span class="trm-bst">BST <b>${p.st[6]}</b></span><span class="trm-sub-dot" aria-hidden="true"></span>${natHtml}</div>` +
       `</div>` +
-      `<button type="button" class="trm-calc-btn" onclick="event.stopPropagation();calcLoadTrainerMon('${esc(k)}')" title="Load this Pokémon into the Damage Calculator" aria-label="Load this Pokémon into the Damage Calculator">${_trCalcSvg}</button>` +
-      `</div>` +
+      `<button type="button" class="trm-calc-btn" onclick="event.stopPropagation();calcLoadTrainerMon('${esc(k)}')" title="Load ${esc(p.n)} into the Damage Calculator" aria-label="Load ${esc(p.n)} into the Damage Calculator">${_trCalcSvg}<span>Calc</span></button>` +
+      `</div>`;
+
+    if (isSpanAce) {
+      return `<div class="trm-card trm-card-ace trm-card-span${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" data-trmon="${esc(k)}">` +
+        `<div class="trm-span-left">${identityBlock}${statsHtml}<div class="trm-loadout">${abSlot}${itSlot}</div>${weakHtml}</div>` +
+        `<div class="trm-span-right"><div class="trm-mv-hdr"><span>Moveset</span><span>Cat</span><span>Pwr</span><span>Acc</span></div><div class="trm-mvs">${mvHtml}</div></div>` +
+        `</div>`;
+    }
+
+    return `<div class="trm-card${isAce ? ' trm-card-ace' : ''}${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" data-trmon="${esc(k)}">` +
+      identityBlock +
+      statsHtml +
       `<div class="trm-loadout">${abSlot}${itSlot}</div>` +
       `<div class="trm-mvs">${mvHtml}</div>` +
+      weakHtml +
       `</div>`;
   }).join('');
+
   const trTrkKey = trkKeyForTid(tidStr);
   const trDone = isTrk(trTrkKey);
-  const curDiff = typeof getActiveDiff === 'function' ? getActiveDiff() : 'normal';
-  const diffLbl = curDiff === 'challenge' ? 'Challenge' : (curDiff === 'easy' ? 'Easy' : 'Normal');
-  const diffCls = curDiff === 'challenge' ? 'd-challenge' : (curDiff === 'easy' ? 'd-easy' : 'd-normal');
-  const roleBase = (tr.r || 'Trainer').replace(/\s*·\s*(Easy|Normal|Challenge)\s*$/i, '').trim() || 'Trainer';
-  const fmtKey = String(tr.f || 'Single').toLowerCase();
-  const fmtCls = fmtKey === 'double' ? 'f-double' : fmtKey === 'triple' ? 'f-triple' : fmtKey === 'rotation' ? 'f-rotation' : 'f-single';
-  const body = `<div class="trm-hero${trDone ? ' trk-done' : ''}" style="--trm-accent:${fmtCol}">` +
-    `<div class="trm-ped"><img class="trm-spr" src="${sprUri}" width="52" height="52" decoding="sync" alt="${esc(tr.n)}"></div>` +
+
+  // Header right-side Difficulty Switcher (only when trainer supports difficulty scaling)
+  const navHtml = scouting.hasDiffScaling
+    ? `<div class="trm-diff-seg" role="radiogroup" aria-label="Battle difficulty">` +
+      `<button type="button" class="trm-diff-btn is-easy${activeDiff === 'easy' ? ' active' : ''}" role="radio" aria-checked="${activeDiff === 'easy'}" onclick="switchTrainerModalDiff('easy')">Easy</button>` +
+      `<button type="button" class="trm-diff-btn is-normal${activeDiff === 'normal' ? ' active' : ''}" role="radio" aria-checked="${activeDiff === 'normal'}" onclick="switchTrainerModalDiff('normal')">Normal</button>` +
+      `<button type="button" class="trm-diff-btn is-challenge${activeDiff === 'challenge' ? ' active' : ''}" role="radio" aria-checked="${activeDiff === 'challenge'}" onclick="switchTrainerModalDiff('challenge')">Challenge</button>` +
+      `</div>`
+    : '';
+
+  const lvRangeStr = scouting.minLv && scouting.minLv !== scouting.maxLv
+    ? `Lv\u00a0${scouting.minLv}–${scouting.maxLv}`
+    : `Lv\u00a0${scouting.maxLv}`;
+  const firstDelta = mons.find(m => m.tm && m.tm.lvDelta)?.tm.lvDelta || 0;
+  const lvDeltaChip = firstDelta !== 0
+    ? `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}">${firstDelta > 0 ? '+' : ''}${firstDelta}\u00a0Lv</span>`
+    : '';
+
+  const badgeHtml = badge
+    ? `<span class="trm-gym-badge" title="${esc(badge.name)} · ${esc(badge.region)} Gym #${badge.num || ''}"><i class="gb-art trm-badge-art gb-bg-${esc(badge.slug)}" role="img" aria-label="${esc(badge.name)}"></i><span>${esc(badge.name)}</span></span>`
+    : `<span class="trm-tag trm-role-tag">${esc(roleBase)}</span>`;
+
+  const locLine = tr.loc
+    ? `<span class="trm-loc"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-pin"/></svg><span>${esc(tr.loc)}${tr.pin ? ` · Pin ${esc(tr.pin)}` : ''}</span></span>`
+    : (tr.ch ? `<span class="trm-loc"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-compass"/></svg><span>${esc(tr.ch)}</span></span>` : '');
+
+  const kpiItems = [
+    `<span class="trm-kpi"><b>${scouting.count}</b> Pokémon</span>`,
+    `<span class="trm-kpi"><b>${lvRangeStr}</b></span>`,
+    scouting.maxSpe > 0 ? `<span class="trm-kpi" title="Fastest Pokémon: ${esc(scouting.fastestName)} (${scouting.maxSpe} Speed)">Top Spe <b>${scouting.maxSpe}</b></span>` : '',
+    scouting.avgBst > 0 ? `<span class="trm-kpi" title="Average Base Stat Total across team">Avg BST <b>${scouting.avgBst}</b></span>` : '',
+  ].filter(Boolean).join('<span class="trm-kpi-sep" aria-hidden="true"></span>') + (lvDeltaChip ? `<span class="trm-kpi-delta">${lvDeltaChip}</span>` : '');
+
+  const scoutWeakHtml = scouting.weaknesses.length
+    ? scouting.weaknesses.map(w => {
+        const tName = TYPES[w.ti] || '';
+        const quadNames = w.targets.filter(t => t.mult >= 3.5).map(t => t.name);
+        const dblNames = w.targets.filter(t => t.mult < 3.5).map(t => t.name);
+        const tipParts = [];
+        if (quadNames.length) tipParts.push(`4×: ${quadNames.join(', ')}`);
+        if (dblNames.length) tipParts.push(`2×: ${dblNames.join(', ')}`);
+        const tip = `${tName} hits ${w.count}/${scouting.count} team members (${tipParts.join(' · ')})`;
+        return `<span class="trm-scout-chip${w.quadCount > 0 ? ' is-quad' : ''}" title="${esc(tip)}">${tMini(w.ti)}<span class="trm-scout-cnt">${w.count}/${scouting.count}</span>${w.quadCount > 0 ? '<span class="trm-scout-4x">4×</span>' : ''}</span>`;
+      }).join('')
+    : '<span class="trm-scout-none">Balanced coverage — no shared weaknesses</span>';
+
+  const threatBadges = [
+    scouting.hasMega ? '<span class="trm-threat-pill is-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega Evo</span>' : '',
+    scouting.hasShiny ? '<span class="trm-threat-pill is-shiny">✨ Shiny</span>' : '',
+    (scouting.minSpe > 0 && scouting.maxSpe > scouting.minSpe)
+      ? `<span class="trm-threat-pill is-spe" title="Team Speed range: ${scouting.minSpe} to ${scouting.maxSpe} (Fastest: ${esc(scouting.fastestName)})"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg>Spe ${scouting.minSpe}–${scouting.maxSpe}</span>`
+      : '',
+  ].filter(Boolean).join('');
+
+  const scoutHtml = `<div class="trm-scout">` +
+    `<div class="trm-scout-l"><span class="trm-scout-lbl">Team Weaknesses</span><div class="trm-scout-chips">${scoutWeakHtml}</div></div>` +
+    (threatBadges ? `<div class="trm-scout-r">${threatBadges}</div>` : '') +
+    `</div>`;
+
+  const heroCbHtml = `<label class="trk-pill-lbl trk-cb-only trm-hero-cb${trDone ? ' trk-done' : ''}" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated">` +
+    `<input type="checkbox" class="trk-cb" data-trk="${esc(trTrkKey)}"${trDone ? ' checked' : ''}></label>`;
+
+  const body = `<div class="trm-head">` +
+    `<div class="trm-hero${trDone ? ' trk-done' : ''}${isMajorBoss ? ' is-boss' : ''}" style="--trm-accent:${fmtMeta.accent}">` +
+    `<div class="trm-ped"><img class="trm-spr" src="${sprUri}" width="54" height="54" decoding="sync" alt="${esc(displayName)}"></div>` +
     `<div class="trm-info">` +
-    `<div class="trm-name-row"><span class="trm-name">${esc(tr.n)}</span><span class="trm-tag trm-fmt-tag ${fmtCls}">${esc(tr.f || 'Single')}</span><span class="trm-tag trm-role-tag">${esc(roleBase)}</span><span class="trm-tag trm-diff-tag ${diffCls}">${diffLbl}</span></div>` +
-    `<div class="trm-meta-row">${locStr ? `<span class="trm-loc">📍 ${esc(locStr)}${esc(pinStr)}</span><span class="trm-meta-sep" aria-hidden="true"></span>` : ''}<span class="trm-stat-txt">${mons.length} Pokémon · Ace Lv&nbsp;${maxLv}</span></div>` +
+    `<div class="trm-hero-top">${badgeHtml}<span class="trm-tag trm-fmt-tag ${fmtMeta.cls}">${esc(fmtMeta.label)}</span>${locLine}</div>` +
+    `<div class="trm-kpi-row">${kpiItems}</div>` +
     `</div>` +
-    (jumpBtns.length ? `<div class="trm-actions">${jumpBtns.join('')}</div>` : '') +
-    `<label class="trk-pill-lbl trk-cb-only trm-hero-cb${trDone ? ' trk-done' : ''}" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated"><input type="checkbox" class="trk-cb" data-trk="${esc(trTrkKey)}"${trDone ? ' checked' : ''}></label>` +
+    heroCbHtml +
     `</div>` +
-    `<div class="trm-sec-hdr"><span class="trm-sec-ttl"><span>Full Battle Team</span><span class="trm-sec-cnt">${mons.length}</span></span><span class="trm-sec-hint">Click any Pokémon, Move, Ability, or Item to inspect</span></div>` +
-    `<div class="trm-team">${cardsHtml}</div>`;
-  const kicker = `TRAINER DOSSIER${tr.ch ? ' · ' + tr.ch.toUpperCase() : ''} · ${(tr.f || 'SINGLE').toUpperCase()} BATTLE`;
-  _showGuideModal(kicker, tr.n, body, {t: 'tr', tid: tidStr, hi: highlightTmk || ''}, 'tr', restoreScroll);
+    scoutHtml +
+    `</div>` +
+    `<div class="trm-team-scroll"><div class="trm-team${mons.length === 1 ? ' trm-team-1' : ''}">${cardsHtml}</div></div>`;
+
+  const kicker = `TRAINER DOSSIER${tr.ch ? ' · ' + tr.ch.toUpperCase() : ''} · ${fmtMeta.label.toUpperCase()} BATTLE`;
+  const footActsHtml = jumpBtns.length
+    ? `<div class="gm-foot-acts">${jumpBtns.join('')}</div>`
+    : `<span class="trm-foot-kbd"><kbd>Esc</kbd> Close</span>`;
+  const footHtml = `<div class="gm-modal-foot trm-foot">` +
+    `<span class="trm-foot-hint"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Click any Pokémon, Ability, Held Item, or Move to inspect full details</span></span>` +
+    footActsHtml +
+    `</div>`;
+  _showGuideModal(kicker, displayName, body, {t: 'tr', tid: tidStr, hi: highlightTmk || ''}, 'tr', restoreScroll, navHtml, footHtml);
+  if (_trmLockedShellH > 0) {
+    const gmEl = document.getElementById('guide-modal');
+    const shEl = gmEl ? gmEl.querySelector('.gm-shell') : null;
+    if (shEl) shEl.style.height = _trmLockedShellH + 'px';
+  }
 }
 
 let _dexAnimToken = 0;
@@ -3470,10 +3680,12 @@ function openItemModal(itemKey, restoreScroll) {
       : '';
     return {
       cat,
+      anc,
       html: `<div class="gm-loc-row${linkCls}" data-gm-item="1" data-gm-tab="${cat}" data-q="${esc((st + ' ' + fullTip).toLowerCase())}"${jumpAttr}${tipAttr}>` +
         `${badgeHtml}<div class="gm-loc-txt"><span class="gm-loc-name">${esc(mainTitle)}</span>${subHtml}</div>${rightHtml}</div>`
     };
   });
+  const primaryItemAnc = (srcItems.find(x => x.anc && !x.anc.startsWith('app-')) || srcItems.find(x => x.anc))?.anc || '';
   const shopCnt = srcItems.filter(x => x.cat === 'shop').length;
   const worldCnt = srcItems.filter(x => x.cat === 'world').length;
   const specCnt = srcItems.filter(x => x.cat === 'special').length;
@@ -3502,7 +3714,10 @@ function openItemModal(itemKey, restoreScroll) {
     `</div></div>` +
     extraHtml +
     srcSecHtml;
-  _showGuideModal('ITEM & TREASURE DIRECTORY', nm, body, {t: 'item', k: ik}, 'item', restoreScroll);
+  const itemFootHtml = primaryItemAnc
+    ? `<div class="gm-modal-foot"><span class="trm-foot-hint"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Click any location above to jump directly to its map or section</span></span><div class="gm-foot-acts"><button type="button" class="gm-walk-btn" onclick="jumpToGuideAnchor('${esc(primaryItemAnc)}')" title="Jump to primary location in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
+    : '';
+  _showGuideModal('ITEM & TREASURE DIRECTORY', nm, body, {t: 'item', k: ik}, 'item', restoreScroll, '', itemFootHtml);
 }
 
 function openMoveModal(mid, restoreScroll, _sprTried) {
@@ -3598,7 +3813,10 @@ function openMoveModal(mid, restoreScroll, _sprTried) {
     `<p class="gm-effect-txt">${esc(desc || 'No in-game move description found.')}</p>` +
     `</div>` +
     learnersSec;
-  _showGuideModal('MOVE COMPENDIUM', nm, body, {t: 'move', m: Number(mid)}, 'move', restoreScroll);
+  const mvFootHtml = tmLbl
+    ? `<div class="gm-modal-foot"><span class="trm-foot-hint"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Taught via ${esc(tmLbl)} — click any Pokémon to inspect full learnset</span></span><div class="gm-foot-acts"><button type="button" class="gm-walk-btn" onclick="jumpToGuideAnchor('app-tms')" title="Jump to TM &amp; HM Directory"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
+    : '';
+  _showGuideModal('MOVE COMPENDIUM', nm, body, {t: 'move', m: Number(mid)}, 'move', restoreScroll, '', mvFootHtml);
 }
 
 function openAbilityModal(abKey, restoreScroll, _sprTried) {
@@ -3803,6 +4021,11 @@ function updateTrackerBtn() {
 function setTrkHideDone(on, notify) {
   document.documentElement.classList.toggle('trk-hide-done', on);
   try { localStorage.setItem(TRK_HIDE_KEY, on ? '1' : '0'); } catch(e) {}
+  document.querySelectorAll('.trk-hide-btn').forEach(btn => {
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? '✓ Hiding Completed' : '👁 Hide Completed';
+  });
   if (notify) showGuideToast(on ? '✓ Completed checklist items hidden.' : '✓ Showing all checklist items.', 'info');
 }
 
@@ -3912,7 +4135,7 @@ function openTrackerModal(preserveScroll) {
     `</div>` +
     (breakdownHtml ? `<div class="trk-tab-pane" data-trk-pane="dex">${breakdownHtml}</div>` : '');
   const footHtml = `<div class="trk-actions" id="trk-actions-bar">` +
-    `<label class="trk-pill-lbl trk-opt-lbl"><input type="checkbox" class="trk-cb" ${hideOn ? 'checked' : ''} onchange="setTrkHideDone(this.checked, true)"> Hide Completed Items</label>` +
+    `<button type="button" class="trk-act-btn trk-hide-btn${hideOn ? ' active' : ''}" aria-pressed="${hideOn ? 'true' : 'false'}" onclick="setTrkHideDone(!document.documentElement.classList.contains('trk-hide-done'), true)">${hideOn ? '✓ Hiding Completed' : '👁 Hide Completed'}</button>` +
     `<div class="trk-actions-grp trk-actions-main">` +
     `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">⬇ Export JSON</button>` +
     `<button type="button" class="trk-act-btn" onclick="importTrkJson()">⬆ Import JSON</button>` +
@@ -4121,10 +4344,13 @@ function getDiffMult() {
   const d = document.documentElement.dataset.diff;
   return d === 'challenge' ? 1 : (d === 'easy' ? -1 : 0);
 }
-function getScaledMon(tm) {
+function getScaledMon(tm, diffOverride) {
   if (!tm) return tm;
-  const mult = getDiffMult();
-  const dIdx = getDiffIdx();
+  const d = (diffOverride === 'easy' || diffOverride === 'normal' || diffOverride === 'challenge')
+    ? diffOverride
+    : document.documentElement.dataset.diff;
+  const mult = d === 'challenge' ? 1 : (d === 'easy' ? -1 : 0);
+  const dIdx = d === 'challenge' ? 2 : (d === 'easy' ? 0 : 1);
   const dd = tm.dd || 0;
   const effLv = (mult && dd) ? Math.max(1, Math.min(100, (tm.lv || 1) + mult * dd)) : (tm.lv || 1);
   const tr3 = tm.tr3 && tm.tr3[dIdx];
@@ -5155,7 +5381,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     filterRT, filterTable, setMartCat, filterMarts, setMoveCat, filterMoves,
     setLegendCat, filterLegends, setTradeCat, filterTrades,
     setKeyItemCat, filterKeyItems,
-    openTrainerModal, openDexModal, openItemModal, openMoveModal, openAbilityModal,
+    openTrainerModal, switchTrainerModalDiff, openDexModal, openItemModal, openMoveModal, openAbilityModal,
     closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
     _gmFilterList, _gmSwitchCompTab, _gmSwitchTrkTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,
