@@ -1,0 +1,1257 @@
+import type { DexEntry, GuideMeta, MapMeta, TrainerRec } from './types';
+import type { ReferenceNotesDataset, TutorsDataset, WorldMapDataset } from './extras-data';
+import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
+
+export type SearchCategory =
+  | 'all'
+  | 'pokemon'
+  | 'move'
+  | 'item'
+  | 'ability'
+  | 'trainer'
+  | 'location'
+  | 'section';
+
+export type ConcreteSearchCategory = Exclude<SearchCategory, 'all'>;
+
+export interface SearchItemAction {
+  kind:
+    | 'dex'
+    | 'move'
+    | 'item'
+    | 'ability'
+    | 'trainer'
+    | 'anchor'
+    | 'view'
+    | 'worldmap'
+    | 'tracker';
+  id?: string | number;
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher';
+  profileTab?: string;
+  anchor?: string;
+  mapZid?: string;
+}
+
+export interface SearchEntry {
+  uid: string;
+  cat: ConcreteSearchCategory;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  badgeTone?: 'default' | 'gold' | 'sky' | 'emerald' | 'violet' | 'red' | 'amber';
+  /** Normalized exact aliases/codes (e.g. "tm26", "445", "#445", "ch5") */
+  codes: string[];
+  /** Primary searchable text (normalized) */
+  titleNorm: string;
+  /** Compact alphanumeric title for punctuation-free lookup (e.g. "hooh", "uturn") */
+  titleCompact: string;
+  /** Secondary searchable text (subtitle, types, abilities, locations, chapter, tags) */
+  metaNorm: string;
+  /** Tertiary searchable text (descriptions, pin labels, item sources) */
+  descNorm: string;
+  /** Inherent ranking weight (e.g. major bosses, base forms, key sections) */
+  boost: number;
+  /** Visual metadata for rendering crisp sprites/icons */
+  monSprite?: string;
+  trSprite?: string;
+  itemIcon?: string;
+  typeIds?: number[];
+  moveCat?: number;
+  iconId?: string;
+  /** Optional tracker key for checkmark display */
+  trkKey?: string;
+  /** Optional 3D map zoom quick action */
+  mapZid?: string;
+  action: SearchItemAction;
+}
+
+export interface SearchBuildInput {
+  dexList: DexEntry[];
+  moves: Record<string, any>;
+  tmStd: Record<string, any>;
+  tmExt: Record<string, any>;
+  itemsDb: Record<string, any>;
+  abilitiesDb: Record<string, any>;
+  trainers: Record<string, TrainerRec>;
+  mapsMeta: Record<string, MapMeta>;
+  types: string[];
+  catLabels?: readonly string[];
+  guideSections?: GuideMeta['guideSections'];
+  refSections?: GuideMeta['refSections'];
+  mapKeys?: Set<string> | string[];
+  tutors?: TutorsDataset | null;
+  worldMap?: WorldMapDataset | null;
+  refNotes?: ReferenceNotesDataset | null;
+}
+
+export interface SearchResultItem {
+  entry: SearchEntry;
+  score: number;
+}
+
+export interface SearchQueryResult {
+  items: SearchResultItem[];
+  counts: Record<SearchCategory, number>;
+  totalMatches: number;
+  tokens: string[];
+}
+
+export interface RecentSearchRecord {
+  uid: string;
+  cat: ConcreteSearchCategory;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  badgeTone?: SearchEntry['badgeTone'];
+  monSprite?: string;
+  trSprite?: string;
+  itemIcon?: string;
+  typeIds?: number[];
+  iconId?: string;
+  action: SearchItemAction;
+}
+
+export const SEARCH_CATEGORIES: ReadonlyArray<{ id: SearchCategory; labelKey: string; fallback: string }> = [
+  { id: 'all', labelKey: 'search.cat.all', fallback: 'All' },
+  { id: 'pokemon', labelKey: 'search.cat.pokemon', fallback: 'Pokémon' },
+  { id: 'move', labelKey: 'search.cat.move', fallback: 'Moves' },
+  { id: 'item', labelKey: 'search.cat.item', fallback: 'Items' },
+  { id: 'ability', labelKey: 'search.cat.ability', fallback: 'Abilities' },
+  { id: 'trainer', labelKey: 'search.cat.trainer', fallback: 'Trainers' },
+  { id: 'location', labelKey: 'search.cat.location', fallback: 'Locations' },
+  { id: 'section', labelKey: 'search.cat.section', fallback: 'Guide' },
+];
+
+const CAT_LABELS_DEFAULT = ['Status', 'Physical', 'Special'] as const;
+
+const RECENT_STORAGE_KEY = 'bb2_universal_search_recent_v1';
+const MAX_RECENT = 6;
+
+const CATEGORY_PREFIXES: Record<string, ConcreteSearchCategory> = {
+  'p:': 'pokemon',
+  'mon:': 'pokemon',
+  'dex:': 'pokemon',
+  'm:': 'move',
+  'move:': 'move',
+  'i:': 'item',
+  'item:': 'item',
+  'a:': 'ability',
+  'ab:': 'ability',
+  't:': 'trainer',
+  'tr:': 'trainer',
+  'boss:': 'trainer',
+  'l:': 'location',
+  'loc:': 'location',
+  'map:': 'location',
+  'g:': 'section',
+  'guide:': 'section',
+};
+
+/** Normalize strings for diacritic-, punctuation-, and case-insensitive search. */
+export function normalizeSearchText(raw: unknown): string {
+  return String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/♀/g, ' f ')
+    .replace(/♂/g, ' m ')
+    .toLowerCase()
+    .replace(/[^a-z0-9#]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function compactSearchText(raw: unknown): string {
+  return String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/♀/g, 'f')
+    .replace(/♂/g, 'm')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+/** Decode minimal HTML entities and strip tags from static section headers. */
+export function stripHeaderHtml(html: string): string {
+  return String(html || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Parse optional category prefix (e.g. "m:earthquake") and query tokens. */
+export function parseSearchQuery(rawQuery: string): {
+  forcedCat: ConcreteSearchCategory | null;
+  cleanQuery: string;
+  normQuery: string;
+  compactQuery: string;
+  tokens: string[];
+} {
+  let q = String(rawQuery || '').trim();
+  let forcedCat: ConcreteSearchCategory | null = null;
+
+  const lower = q.toLowerCase();
+  for (const [pfx, cat] of Object.entries(CATEGORY_PREFIXES)) {
+    if (lower.startsWith(pfx)) {
+      forcedCat = cat;
+      q = q.slice(pfx.length).trim();
+      break;
+    }
+  }
+
+  // Normalize "TM 26" -> "tm26" and "HM 03" -> "hm03" as well as keeping regular tokens
+  const normQuery = normalizeSearchText(q);
+  const compactQuery = compactSearchText(q);
+  const rawTokens = normQuery ? normQuery.split(' ').filter(Boolean) : [];
+
+  // Combine adjacent "tm" + "26" or "hm" + "3" or "ch" + "5" into canonical code tokens too
+  const tokens: string[] = [];
+  for (let i = 0; i < rawTokens.length; i++) {
+    const cur = rawTokens[i];
+    const next = rawTokens[i + 1];
+    if ((cur === 'tm' || cur === 'hm') && next && /^\d{1,3}$/.test(next)) {
+      tokens.push(`${cur}${next.padStart(2, '0')}`);
+      i++;
+      continue;
+    }
+    if (/^(tm|hm)(\d)$/.test(cur)) {
+      tokens.push(cur.replace(/^(tm|hm)(\d)$/, '$10$2'));
+      continue;
+    }
+    tokens.push(cur);
+  }
+
+  return { forcedCat, cleanQuery: q, normQuery, compactQuery, tokens };
+}
+
+function isWordBoundaryMatch(haystack: string, needle: string): boolean {
+  if (!needle) return false;
+  let idx = haystack.indexOf(needle);
+  while (idx !== -1) {
+    if (idx === 0 || haystack[idx - 1] === ' ') return true;
+    idx = haystack.indexOf(needle, idx + 1);
+  }
+  return false;
+}
+
+function isExactWordMatch(haystack: string, needle: string): boolean {
+  if (!needle) return false;
+  let idx = haystack.indexOf(needle);
+  while (idx !== -1) {
+    const leftOk = idx === 0 || haystack[idx - 1] === ' ';
+    const rightPos = idx + needle.length;
+    const rightOk = rightPos === haystack.length || haystack[rightPos] === ' ';
+    if (leftOk && rightOk) return true;
+    idx = haystack.indexOf(needle, idx + 1);
+  }
+  return false;
+}
+
+/** Curated static sections & companion tools so every guide area is instantly discoverable. */
+function buildStaticGuideEntries(
+  guideSections: GuideMeta['guideSections'] = [],
+  refSections: GuideMeta['refSections'] = [],
+  refNotes?: ReferenceNotesDataset | null,
+): SearchEntry[] {
+  const entries: SearchEntry[] = [];
+
+  const pushSection = (opts: {
+    uid: string;
+    title: string;
+    subtitle: string;
+    badge: string;
+    badgeTone?: SearchEntry['badgeTone'];
+    keywords: string;
+    codes?: string[];
+    iconId: string;
+    boost: number;
+    action: SearchItemAction;
+  }) => {
+    entries.push({
+      uid: opts.uid,
+      cat: 'section',
+      title: opts.title,
+      subtitle: opts.subtitle,
+      badge: opts.badge,
+      badgeTone: opts.badgeTone || 'sky',
+      codes: (opts.codes || []).map((c) => compactSearchText(c)).filter(Boolean),
+      titleNorm: normalizeSearchText(opts.title),
+      titleCompact: compactSearchText(opts.title),
+      metaNorm: normalizeSearchText(`${opts.subtitle} ${opts.badge} ${opts.keywords}`),
+      descNorm: '',
+      boost: opts.boost,
+      iconId: opts.iconId,
+      action: opts.action,
+    });
+  };
+
+  // Core Views & Interactive Companion Tools
+  pushSection({
+    uid: 'sec:pokedex',
+    title: 'National Pokédex (1,372 Entries)',
+    subtitle: 'Search stats, types, learnsets, evolutions, locations & Mega forms',
+    badge: 'View',
+    badgeTone: 'red',
+    keywords: 'pokedex dex pokemon species filter national volume 2',
+    codes: ['dex', 'pokedex'],
+    iconId: 'pokeball',
+    boost: 26,
+    action: { kind: 'view', view: 'dex' },
+  });
+  pushSection({
+    uid: 'sec:worldmap',
+    title: 'Interactive Unova & Johto World Map',
+    subtitle: 'Clickable region map with wild catches, trainers & item progress',
+    badge: 'Tool',
+    badgeTone: 'sky',
+    keywords: 'world map region unova johto interactive explorer progress',
+    codes: ['worldmap', 'map'],
+    iconId: 'map',
+    boost: 26,
+    action: { kind: 'worldmap' },
+  });
+  pushSection({
+    uid: 'sec:profile',
+    title: 'Trainer Profile & 3DS LiveSync',
+    subtitle: 'Import .sav / .dsv / .srm save files or connect live 3DS Wi-Fi sync',
+    badge: 'Companion',
+    badgeTone: 'emerald',
+    keywords: 'trainer profile save file import livesync qr code badges unova connect',
+    codes: ['profile', 'livesync', 'save'],
+    iconId: 'signal',
+    boost: 25,
+    action: { kind: 'view', view: 'profile', profileTab: 'overview' },
+  });
+  pushSection({
+    uid: 'sec:team',
+    title: 'Team Builder & Type Coverage',
+    subtitle: 'Inspect active party, synergy weaknesses & plan your 6-mon roster',
+    badge: 'Tool',
+    badgeTone: 'gold',
+    keywords: 'team builder planner party coverage weaknesses synergy',
+    codes: ['team'],
+    iconId: 'bolt',
+    boost: 22,
+    action: { kind: 'view', view: 'profile', profileTab: 'team' },
+  });
+  pushSection({
+    uid: 'sec:calc',
+    title: 'Gen 5 Damage Calculator & Switch-In AI',
+    subtitle: '16-roll damage calc, Mega forms, weather & post-KO AI switch predictor',
+    badge: 'Tool',
+    badgeTone: 'red',
+    keywords: 'damage calculator calc ai switch in predictor rolls ohko 2hko',
+    codes: ['calc', 'dmg'],
+    iconId: 'swords',
+    boost: 24,
+    action: { kind: 'view', view: 'profile', profileTab: 'calc' },
+  });
+  pushSection({
+    uid: 'sec:boxes',
+    title: 'PC Boxes Inspector & Living Dex Organizer',
+    subtitle: 'Browse all 40 PC boxes, filter IVs/shinies & export sorted Living Dex .sav',
+    badge: 'Tool',
+    badgeTone: 'amber',
+    keywords: 'pc boxes storage living dex organizer sort export sav iv shiny',
+    codes: ['boxes', 'pc', 'livingdex'],
+    iconId: 'box',
+    boost: 21,
+    action: { kind: 'view', view: 'profile', profileTab: 'boxes' },
+  });
+  pushSection({
+    uid: 'sec:shiny',
+    title: 'Shiny Hunt Counter & Odds Tracker',
+    subtitle: 'Gamepad/keyboard counter, PiP overlay, paused hunts & shiny dex',
+    badge: 'Tool',
+    badgeTone: 'gold',
+    keywords: 'shiny hunt counter odds charm masuda dexnav pip',
+    codes: ['shiny'],
+    iconId: 'sparkle',
+    boost: 21,
+    action: { kind: 'view', view: 'profile', profileTab: 'shiny' },
+  });
+  pushSection({
+    uid: 'sec:patcher',
+    title: '3DS CIA & NDS ROM Patcher',
+    subtitle: 'In-browser client-side VCDIFF patcher for New 3DS .cia & DS .nds',
+    badge: 'Tool',
+    badgeTone: 'violet',
+    keywords: '3ds cia nds rom patcher xdelta vcdiff build download install fbi',
+    codes: ['patcher', 'cia'],
+    iconId: 'install',
+    boost: 24,
+    action: { kind: 'view', view: 'patcher' },
+  });
+  pushSection({
+    uid: 'sec:tracker',
+    title: 'Completion Progress Tracker',
+    subtitle: 'Checklists for Gym Badges, Dex, Bosses, Items, TMs & Grottos',
+    badge: 'Tool',
+    badgeTone: 'emerald',
+    keywords: 'progress tracker checklist completion percentage export backup',
+    codes: ['tracker'],
+    iconId: 'trophy',
+    boost: 22,
+    action: { kind: 'tracker' },
+  });
+
+  // Key Walkthrough Front-Matter Sections
+  pushSection({
+    uid: 'sec:difficulty',
+    title: 'Difficulty Modes (Easy · Normal · Challenge)',
+    subtitle: 'Compare level caps, AI rules, boss rosters & switch active mode',
+    badge: 'Walkthrough',
+    badgeTone: 'amber',
+    keywords: 'difficulty easy normal challenge mode level cap nuzlocke rules',
+    iconId: 'sliders',
+    boost: 20,
+    action: { kind: 'anchor', anchor: 'difficulty-select' },
+  });
+  pushSection({
+    uid: 'sec:controls',
+    title: 'Controls, Bag & QoL Options',
+    subtitle: 'In-game shortcuts, DexNav, Auto-Run, Exp Share, Portable PC & settings',
+    badge: 'Walkthrough',
+    badgeTone: 'sky',
+    keywords: 'controls options bag settings qol shortcuts dexnav portable pc exp share level cap',
+    iconId: 'gamepad',
+    boost: 20,
+    action: { kind: 'anchor', anchor: 'controls-options' },
+  });
+  pushSection({
+    uid: 'sec:typechart',
+    title: '18×18 Type Effectiveness Chart',
+    subtitle: 'Interactive offensive & dual-type defensive matchup matrix (incl. Fairy)',
+    badge: 'Walkthrough',
+    badgeTone: 'red',
+    keywords: 'type chart effectiveness weakness resistance immunity fairy matrix',
+    codes: ['types', 'typechart'],
+    iconId: 'swords',
+    boost: 25,
+    action: { kind: 'anchor', anchor: 'type-chart-sec' },
+  });
+  pushSection({
+    uid: 'sec:school',
+    title: "Trainer's School — Mechanics & Competitive Primer",
+    subtitle: 'Stats, Natures, IVs/EVs, Status, Weather/Terrain, Items, QoL & Shiny Odds',
+    badge: 'Walkthrough',
+    badgeTone: 'sky',
+    keywords: 'trainers school stats natures iv ev training status weather terrain items shiny odds mechanics',
+    iconId: 'school',
+    boost: 21,
+    action: { kind: 'anchor', anchor: 'trainers-school' },
+  });
+  pushSection({
+    uid: 'sec:join-avenue',
+    title: 'Join Avenue Guide',
+    subtitle: 'Shop ranks, EV training Dojo, Nursery egg hatching & Antique Shop',
+    badge: 'Walkthrough',
+    badgeTone: 'emerald',
+    keywords: 'join avenue dojo nursery raffle antique mart salon florist cafe',
+    iconId: 'mart',
+    boost: 18,
+    action: { kind: 'anchor', anchor: 'join-avenue' },
+  });
+
+  // Dynamic Walkthrough Chapters from META.guideSections
+  const seenGuideIds = new Set(['controls-options', 'type-chart-sec', 'trainers-school']);
+  for (const sec of guideSections) {
+    if (!sec?.id || seenGuideIds.has(sec.id)) continue;
+    const raw = stripHeaderHtml(sec.headerHtml || '');
+    const chMatch = sec.id.match(/^ch-(\d+)$/);
+    if (chMatch) {
+      const chNum = chMatch[1];
+      // Extract meaningful chapter title cleanly
+      const cleaned = raw
+        .replace(/^CHAPTER\s+\d+\s*·\s*/i, '')
+        .replace(/\bCap\s+Lv\s*\d+\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const capMatch = raw.match(/(?:Cap\s+Lv|Lv)\s*\d+(?:[→–-]\d+)?/i);
+      const badgeText = capMatch ? `Ch. ${chNum} · ${capMatch[0].replace(/\s+/g, ' ')}` : `Chapter ${chNum}`;
+      const titleParts = cleaned.split(/\s{2,}/);
+      const shortTitle = `Chapter ${chNum} — ${(titleParts[0] || cleaned).slice(0, 74)}`;
+      pushSection({
+        uid: `sec:${sec.id}`,
+        title: shortTitle,
+        subtitle: raw.slice(0, 110),
+        badge: badgeText,
+        badgeTone: Number(chNum) >= 11 ? 'amber' : 'sky',
+        keywords: `chapter ${chNum} ch ${chNum} walkthrough ${raw}`,
+        codes: [`ch${chNum}`, `chapter${chNum}`],
+        iconId: 'book',
+        boost: 20,
+        action: { kind: 'anchor', anchor: sec.id },
+      });
+    } else if (sec.id === 'unova-backtracking') {
+      pushSection({
+        uid: `sec:${sec.id}`,
+        title: 'Unova Backtracking & HM / Super Rod Sweep',
+        subtitle: 'Surf, Waterfall, Strength & Super Rod items and catches before Postgame',
+        badge: 'Sweep',
+        badgeTone: 'gold',
+        keywords: `backtracking surf waterfall strength super rod sweep ${raw}`,
+        codes: ['backtracking'],
+        iconId: 'compass',
+        boost: 21,
+        action: { kind: 'anchor', anchor: sec.id },
+      });
+    } else if (raw) {
+      pushSection({
+        uid: `sec:${sec.id}`,
+        title: raw.slice(0, 80),
+        subtitle: 'Walkthrough Section',
+        badge: 'Walkthrough',
+        badgeTone: 'sky',
+        keywords: raw,
+        iconId: 'book',
+        boost: 16,
+        action: { kind: 'anchor', anchor: sec.id },
+      });
+    }
+  }
+
+  // Reference Appendices (A–I from META.refSections + J/K/L from ReferenceExtras)
+  const REF_META: Record<string, { title: string; subtitle: string; badge: string; keywords: string; iconId: string; codes?: string[] }> = {
+    'app-tms': {
+      title: 'Appendix A — Complete TM01–TM199 Directory',
+      subtitle: 'All 199 TMs & HMs with exact locations, shops, moves & types',
+      badge: 'Appendix A',
+      keywords: 'tm hm technical machine hidden machine directory list all 199',
+      iconId: 'tm',
+      codes: ['tms', 'hms', 'appendixa'],
+    },
+    'app-grottos': {
+      title: 'Appendix B — Hidden Grottos Compendium (All 20)',
+      subtitle: 'Every Hidden Ability Pokémon, rare item & shard spawn table across all 20 grottos',
+      badge: 'Appendix B',
+      keywords: 'hidden grotto grottos hidden ability ha spawn table routes',
+      iconId: 'grotto',
+      codes: ['grottos', 'appendixb'],
+    },
+    'app-econ': {
+      title: 'Appendix C — PokéMart & Shop Directory (56 Marts)',
+      subtitle: 'Complete shop inventory, badge unlocks, BP vendors & prices',
+      badge: 'Appendix C',
+      keywords: 'pokemart mart shop store buy vendor bp prices economy mall nine',
+      iconId: 'mart',
+      codes: ['marts', 'shops', 'appendixc'],
+    },
+    'app-moves': {
+      title: 'Appendix D — Complete Moves Directory',
+      subtitle: 'Filterable table of all moves with BP, Acc, PP, category & Redux changes',
+      badge: 'Appendix D',
+      keywords: 'moves directory table attack power accuracy pp status physical special',
+      iconId: 'bolt',
+      codes: ['moves', 'appendixd'],
+    },
+    'app-legends': {
+      title: 'Appendix E — Static Legendaries, Mythicals & Gifts',
+      subtitle: '148 static encounters, Ultra Beasts, roaming legendaries & gift Pokémon',
+      badge: 'Appendix E',
+      keywords: 'legendary legendaries mythical ultra beasts gift static encounters',
+      iconId: 'legend',
+      codes: ['legendaries', 'gifts', 'appendixe'],
+    },
+    'app-trades': {
+      title: 'Appendix F — In-Game Trades Compendium (35 Trades)',
+      subtitle: 'All NPC trade offers, requested Pokémon, held items & locations',
+      badge: 'Appendix F',
+      keywords: 'in game trades npc trade offers',
+      iconId: 'trade',
+      codes: ['trades', 'appendixf'],
+    },
+    'app-megastones': {
+      title: 'Appendix G — Mega Stones, Form Items & Key Tools',
+      subtitle: 'All 324 Mega Stones, evolution items, form changers & competitive gear',
+      badge: 'Appendix G',
+      keywords: 'mega stone megastones form items key tools competitive vendors evo items',
+      iconId: 'mega',
+      codes: ['megastones', 'appendixg'],
+    },
+    'app-secrets': {
+      title: 'Appendix H — Hidden Secrets, Ultra Warp Ride & Venues',
+      subtitle: 'Secret bosses, Ultra Warp Ride, PWT unlocks & hidden events',
+      badge: 'Appendix H',
+      keywords: 'secrets ultra warp ride hidden bosses cameo easter eggs venues',
+      iconId: 'sparkle',
+      codes: ['secrets', 'appendixh'],
+    },
+    'app-parity-ref': {
+      title: 'Appendix I — Wild Held Items, Shiny Odds & 25-Nature Matrix',
+      subtitle: 'Thief/Compound Eyes held item farming, shiny rates & full nature chart',
+      badge: 'Appendix I',
+      keywords: 'wild held items thief covet compound eyes shiny odds nature chart matrix',
+      iconId: 'stats',
+      codes: ['natures', 'wildheld', 'appendixi'],
+    },
+  };
+
+  for (const sec of refSections) {
+    const info = REF_META[sec.id];
+    if (info) {
+      pushSection({
+        uid: `sec:${sec.id}`,
+        title: info.title,
+        subtitle: info.subtitle,
+        badge: info.badge,
+        badgeTone: 'violet',
+        keywords: info.keywords,
+        codes: info.codes,
+        iconId: info.iconId,
+        boost: 22,
+        action: { kind: 'anchor', anchor: sec.id },
+      });
+    } else {
+      const raw = stripHeaderHtml(sec.headerHtml || '');
+      if (raw) {
+        pushSection({
+          uid: `sec:${sec.id}`,
+          title: raw.slice(0, 82),
+          subtitle: 'Reference Appendix',
+          badge: 'Reference',
+          badgeTone: 'violet',
+          keywords: raw,
+          iconId: 'book',
+          boost: 18,
+          action: { kind: 'anchor', anchor: sec.id },
+        });
+      }
+    }
+  }
+
+  // Svelte ReferenceExtras Appendices (J, K, L)
+  pushSection({
+    uid: 'sec:app-tutors',
+    title: 'Appendix J — Move Tutors & Shard Farming (69 Moves)',
+    subtitle: 'Driftveil, Lentimas, Humilau, Nacrene & Special Move Tutors + shard sources',
+    badge: 'Appendix J',
+    badgeTone: 'sky',
+    keywords: 'move tutors red shard blue shard yellow shard green shard driftveil lentimas humilau nacrene',
+    codes: ['tutors', 'shards', 'appendixj'],
+    iconId: 'school',
+    boost: 24,
+    action: { kind: 'anchor', anchor: 'app-tutors' },
+  });
+  pushSection({
+    uid: 'sec:app-facilities',
+    title: 'Appendix K — Battle Facilities & 230 Trainer Rosters',
+    subtitle: 'Battle Subway, PWT, Black Tower, White Treehollow, Big Stadium, Royal Unova & Ferris Wheel',
+    badge: 'Appendix K',
+    badgeTone: 'gold',
+    keywords: 'battle facilities subway pwt world tournament black tower white treehollow stadium court royal unova ferris wheel',
+    codes: ['facilities', 'pwt', 'subway', 'appendixk'],
+    iconId: 'trophy',
+    boost: 23,
+    action: { kind: 'anchor', anchor: 'app-facilities' },
+  });
+  pushSection({
+    uid: 'sec:app-v110-notes',
+    title: 'Appendix L — Key Items, Evolution Scrolls & Mechanics Notes',
+    subtitle: 'Essential v1.1.0 Key Items, Ogerpon Masks, Scrolls & Boundless engine rules',
+    badge: 'Appendix L',
+    badgeTone: 'amber',
+    keywords: 'key items evolution scrolls ogerpon mask mechanics notes v1.1.0 nuzlocke',
+    codes: ['notes', 'scrolls', 'appendixl'],
+    iconId: 'key',
+    boost: 20,
+    action: { kind: 'anchor', anchor: 'app-v110-notes' },
+  });
+
+  if (refNotes) {
+    for (const ki of refNotes.keyItems || []) {
+      pushSection({
+        uid: `sec:note-ki:${compactSearchText(ki.name)}`,
+        title: ki.name,
+        subtitle: `${ki.category} · ${ki.where}`,
+        badge: 'Key Item',
+        badgeTone: 'amber',
+        keywords: `${ki.category} ${ki.req} ${ki.where} appendix l`,
+        iconId: 'key',
+        boost: 16,
+        action: { kind: 'anchor', anchor: 'app-v110-notes' },
+      });
+    }
+    for (const mn of refNotes.mechanicsNotes || []) {
+      pushSection({
+        uid: `sec:note-mech:${compactSearchText(mn.title)}`,
+        title: mn.title,
+        subtitle: mn.detail.slice(0, 100),
+        badge: 'Mechanics',
+        badgeTone: 'sky',
+        keywords: `${mn.detail} mechanics notes`,
+        iconId: 'bulb',
+        boost: 15,
+        action: { kind: 'anchor', anchor: 'app-v110-notes' },
+      });
+    }
+  }
+
+  return entries;
+}
+
+/** Build the unified in-memory search index across all loaded datasets. */
+export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[] {
+  const entries: SearchEntry[] = [];
+  const types = input.types || [];
+  const catLabels = input.catLabels || CAT_LABELS_DEFAULT;
+  const mapKeySet = input.mapKeys instanceof Set ? input.mapKeys : new Set(input.mapKeys || []);
+
+  // Build moveId -> TM code & tutor metadata maps for cross-linking
+  const moveToTm = new Map<number, string>();
+  for (const rec of Object.values(input.tmStd || {})) {
+    if (Array.isArray(rec) && rec[3] != null) moveToTm.set(Number(rec[3]), String(rec[0]));
+  }
+  for (const rec of Object.values(input.tmExt || {})) {
+    if (Array.isArray(rec) && rec[3] != null) moveToTm.set(Number(rec[3]), String(rec[0]));
+  }
+
+  const moveToTutor = new Map<number, { location: string; color: string; cost: number }>();
+  if (input.tutors?.tutors) {
+    for (const tu of input.tutors.tutors) {
+      moveToTutor.set(Number(tu.id), { location: tu.location, color: tu.color, cost: tu.cost });
+    }
+  }
+
+  // 1. Guide Sections & Companion Tools
+  entries.push(...buildStaticGuideEntries(input.guideSections, input.refSections, input.refNotes));
+
+  // 2. Pokémon (DEX_IDX or DEX)
+  for (const p of input.dexList || []) {
+    if (!p || !p.n) continue;
+    const dexStr = String(p.d || 0);
+    const dexPad = dexStr.padStart(3, '0');
+    const typeNames = (p.t || []).map((ti) => types[ti] || '').filter(Boolean);
+    const abList = (p.ab || []).filter(Boolean);
+    const bst = Array.isArray(p.st) ? p.st[6] : Array.isArray(p.bs) ? p.bs.reduce((a, b) => a + b, 0) : 0;
+    const isMega = !!p.m;
+    const isRetyped = !!(p.r || p.rt);
+    const isLegend = !!p.lg;
+    const isCosmForm = /\(Form\s*\d+\)$/i.test(p.n);
+
+    const tags: string[] = [];
+    if (isMega) tags.push('mega evolution');
+    if (isRetyped) tags.push('retyped changed');
+    if (isLegend) tags.push('legendary mythical');
+    if (p.ms) tags.push(String(p.ms));
+
+    const subtitleParts = [
+      `#${dexPad}`,
+      typeNames.join(' / '),
+      bst ? `BST ${bst}` : '',
+    ].filter(Boolean);
+
+    const badge = isMega ? 'Mega' : isRetyped ? 'Retyped' : isLegend ? 'Legend' : `#${dexPad}`;
+    const badgeTone: SearchEntry['badgeTone'] = isMega
+      ? 'violet'
+      : isRetyped
+        ? 'amber'
+        : isLegend
+          ? 'gold'
+          : 'default';
+
+    const codes = [dexStr, dexPad, `#${dexStr}`, `#${dexPad}`];
+    if (p.ms) codes.push(compactSearchText(p.ms));
+
+    entries.push({
+      uid: `mon:${p.i}`,
+      cat: 'pokemon',
+      title: p.n,
+      subtitle: subtitleParts.join(' · '),
+      badge,
+      badgeTone,
+      codes,
+      titleNorm: normalizeSearchText(p.n),
+      titleCompact: compactSearchText(p.n),
+      metaNorm: normalizeSearchText(`${typeNames.join(' ')} ${abList.join(' ')} ${p.ct || p.cat || ''} ${tags.join(' ')} #${dexPad} ${dexStr}`),
+      descNorm: normalizeSearchText(p.ds || p.desc || ''),
+      boost: isCosmForm ? -6 : isMega ? 10 : isLegend ? 12 : 14,
+      monSprite: p.s || undefined,
+      typeIds: p.t || [],
+      trkKey: `mon:${p.i}`,
+      action: { kind: 'dex', id: p.i },
+    });
+  }
+
+  // 3. Moves (MOVES + TM + Tutor links)
+  for (const [midStr, mv] of Object.entries(input.moves || {})) {
+    if (!Array.isArray(mv) || !mv[0]) continue;
+    const mid = Number(midStr);
+    const [nm, tp, cat, bp, acc, pp, desc, rxNote, tmField] = mv;
+    const tmCode = String(tmField || moveToTm.get(mid) || '').trim();
+    const tutor = moveToTutor.get(mid);
+    const typeName = types[tp] || 'Normal';
+    const catName = catLabels[cat] || 'Status';
+    const bpStr = bp > 1 ? `BP ${bp}` : bp === 1 ? 'Var' : 'Status';
+    const accStr = acc >= 1 && acc <= 100 ? `${acc}%` : '—';
+
+    const subParts = [typeName, catName, bpStr, acc >= 1 && acc <= 100 ? `Acc ${accStr}` : '', pp ? `PP ${pp}` : ''].filter(Boolean);
+    if (tutor) subParts.push(`Tutor: ${tutor.location}`);
+
+    const codes: string[] = [];
+    if (tmCode) {
+      codes.push(compactSearchText(tmCode));
+      // Also allow "tm1" for "TM01"
+      const m = tmCode.match(/^(TM|HM)0(\d)$/i);
+      if (m) codes.push(`${m[1].toLowerCase()}${m[2]}`);
+    }
+
+    const badge = tmCode || (tutor ? 'Tutor' : typeName);
+    const badgeTone: SearchEntry['badgeTone'] = tmCode ? 'sky' : tutor ? 'emerald' : 'default';
+
+    entries.push({
+      uid: `move:${mid}`,
+      cat: 'move',
+      title: String(nm),
+      subtitle: subParts.join(' · '),
+      badge,
+      badgeTone,
+      codes,
+      titleNorm: normalizeSearchText(nm),
+      titleCompact: compactSearchText(nm),
+      metaNorm: normalizeSearchText(
+        `${typeName} ${catName} ${tmCode} ${tutor ? `tutor ${tutor.location} ${tutor.color} shard` : ''} ${rxNote || ''}`
+      ),
+      descNorm: normalizeSearchText(desc || ''),
+      boost: tmCode ? 13 : tutor ? 11 : 9,
+      typeIds: [Number(tp)],
+      moveCat: Number(cat),
+      action: { kind: 'move', id: mid },
+    });
+  }
+
+  // 4. Items & TMs (ITEMS_DB)
+  for (const [ik, it] of Object.entries(input.itemsDb || {})) {
+    if (!Array.isArray(it) || !it[0]) continue;
+    const [nm, prRx, , desc, srcs, tmMid, megaPidx] = it;
+    const nameStr = String(nm);
+    const srcList: string[] = Array.isArray(srcs) ? srcs.map(String) : [];
+    const firstSrc = srcList[0]
+      ? srcList[0].split('||')[0].replace(/^[^\w#]+/u, '').trim()
+      : '';
+    const isTm = /^(TM|HM)\d+/i.test(nameStr);
+    const isMegaStone = Number(megaPidx) > 0;
+
+    let tmMoveName = '';
+    if (Number(tmMid) > 0 && input.moves?.[String(tmMid)]?.[0]) {
+      tmMoveName = String(input.moves[String(tmMid)][0]);
+    }
+
+    const subParts: string[] = [];
+    if (tmMoveName) subParts.push(tmMoveName);
+    if (Number(prRx) > 0) subParts.push(`₽${Number(prRx).toLocaleString()}`);
+    if (firstSrc) subParts.push(firstSrc);
+    else if (desc) subParts.push(String(desc).slice(0, 72));
+
+    const codes = [ik];
+    const tmMatch = nameStr.match(/^(TM|HM)0?(\d{1,3})\b/i);
+    if (tmMatch) {
+      codes.push(`${tmMatch[1].toLowerCase()}${tmMatch[2].padStart(2, '0')}`);
+      codes.push(`${tmMatch[1].toLowerCase()}${Number(tmMatch[2])}`);
+    }
+
+    entries.push({
+      uid: `item:${ik}`,
+      cat: 'item',
+      title: tmMoveName && isTm && !nameStr.toLowerCase().includes(tmMoveName.toLowerCase())
+        ? `${nameStr} — ${tmMoveName}`
+        : nameStr,
+      subtitle: subParts.join(' · ') || 'Item',
+      badge: isMegaStone ? 'Mega Stone' : isTm ? 'TM / HM' : Number(prRx) > 0 ? `₽${Number(prRx).toLocaleString()}` : 'Item',
+      badgeTone: isMegaStone ? 'violet' : isTm ? 'sky' : 'default',
+      codes,
+      titleNorm: normalizeSearchText(tmMoveName && isTm ? `${nameStr} ${tmMoveName}` : nameStr),
+      titleCompact: compactSearchText(nameStr),
+      metaNorm: normalizeSearchText(`${tmMoveName} ${isMegaStone ? 'mega stone' : ''} ${srcList.slice(0, 6).join(' ')}`),
+      descNorm: normalizeSearchText(desc || ''),
+      boost: isMegaStone ? 12 : isTm ? 10 : 8,
+      itemIcon: ik,
+      iconId: isMegaStone ? 'mega' : isTm ? 'tm' : 'bag',
+      action: { kind: 'item', id: ik },
+    });
+  }
+
+  // 5. Abilities (ABILITIES_DB)
+  for (const [ak, ab] of Object.entries(input.abilitiesDb || {})) {
+    if (!Array.isArray(ab) || !ab[0]) continue;
+    const [nm, desc] = ab;
+    entries.push({
+      uid: `ab:${ak}`,
+      cat: 'ability',
+      title: String(nm),
+      subtitle: String(desc || 'Battle Ability'),
+      badge: 'Ability',
+      badgeTone: 'emerald',
+      codes: [ak],
+      titleNorm: normalizeSearchText(nm),
+      titleCompact: compactSearchText(nm),
+      metaNorm: 'ability talent',
+      descNorm: normalizeSearchText(desc || ''),
+      boost: 10,
+      iconId: 'dna',
+      action: { kind: 'ability', id: ak },
+    });
+  }
+
+  // 6. Trainers & Bosses (deduplicated across Normal/Challenge pairs & starter variants)
+  const seenTrainerKey = new Set<string>();
+  const trainerList = Object.entries(input.trainers || {}).sort((a, b) => {
+    const ap = Number(a[1]?.p || 0);
+    const bp = Number(b[1]?.p || 0);
+    if (bp !== ap) return bp - ap;
+    const aNorm = /\(Normal\)\s*$/i.test(String(a[1]?.n || '')) ? 0 : 1;
+    const bNorm = /\(Normal\)\s*$/i.test(String(b[1]?.n || '')) ? 0 : 1;
+    if (aNorm !== bNorm) return aNorm - bNorm;
+    return Number(a[0]) - Number(b[0]);
+  });
+
+  for (const [tid, tr] of trainerList) {
+    if (!tr || !tr.n) continue;
+    const baseName = cleanTrainerName(tr.n);
+    const role = cleanTrainerRole(tr.r);
+    const loc = String(tr.loc || '').trim();
+    const ch = String(tr.ch || '').trim();
+    const anchor = String(tr.a || '').trim();
+
+    // Collapse (Normal)/(Challenge) pairs and exact starter-variant triplicates cleanly
+    const dedupKey = `${baseName.toLowerCase()}|${role.toLowerCase()}|${loc.toLowerCase()}|${anchor.toLowerCase()}`;
+    if (seenTrainerKey.has(dedupKey)) continue;
+    seenTrainerKey.add(dedupKey);
+
+    const prio = Number(tr.p || 0);
+    const isMajor = prio >= 3;
+    const isMid = prio === 2;
+    const fmt = String(tr.f || 'SINGLE').toUpperCase();
+    const fmtTag = fmt !== 'SINGLE' ? fmt.charAt(0) + fmt.slice(1).toLowerCase() : '';
+
+    const subParts: string[] = [];
+    if (role && role.toLowerCase() !== baseName.toLowerCase()) subParts.push(role);
+    if (loc && loc.toLowerCase() !== role.toLowerCase()) subParts.push(loc);
+    if (ch) subParts.push(ch);
+    if (fmtTag) subParts.push(fmtTag);
+
+    entries.push({
+      uid: `tr:${tid}`,
+      cat: 'trainer',
+      title: baseName,
+      subtitle: subParts.join(' · ') || 'Trainer Battle',
+      badge: isMajor ? 'Boss' : isMid ? 'Key Battle' : ch || 'Trainer',
+      badgeTone: isMajor ? 'gold' : isMid ? 'amber' : 'default',
+      codes: [tid, anchor].filter(Boolean).map(compactSearchText),
+      titleNorm: normalizeSearchText(baseName),
+      titleCompact: compactSearchText(baseName),
+      metaNorm: normalizeSearchText(`${role} ${loc} ${ch} ${fmt} ${isMajor ? 'boss gym leader elite four champion' : ''}`),
+      descNorm: '',
+      boost: isMajor ? 18 : isMid ? 12 : prio === 1 ? 6 : 2,
+      trSprite: tr.s != null && tr.s >= 0 ? String(tr.s) : undefined,
+      iconId: 'user',
+      trkKey: anchor.startsWith('boss-') ? `boss:${anchor.slice(5)}` : `tr:${tid}`,
+      action: { kind: 'trainer', id: tid, anchor: anchor || undefined },
+    });
+  }
+
+  // 7. Locations & 3D Route Maps (MAPS_META + WorldMap nodes)
+  const seenLocAnchors = new Set<string>();
+  const mapEntries = Object.entries(input.mapsMeta || {}).sort(
+    (a, b) => (Number(a[0]) >= 90000 ? 1 : 0) - (Number(b[0]) >= 90000 ? 1 : 0),
+  );
+  for (const [zid, m] of mapEntries) {
+    if (!m || !m.t) continue;
+    const anchor = `zone-${zid}`;
+    seenLocAnchors.add(anchor);
+    const zidNum = Number(zid);
+    const isJohto = zidNum >= 1000 && zidNum < 90000;
+    const region = isJohto ? 'Johto' : 'Unova';
+    const pins = Array.isArray(m.p) ? m.p : [];
+    const pinTerms: string[] = [];
+    let itemCount = 0;
+    let warpCount = 0;
+    for (const pin of pins) {
+      if (pin.k === 'item' || pin.k === 'hidden' || pin.k === 'later') itemCount++;
+      if (pin.k === 'warp') warpCount++;
+      if (pin.l) pinTerms.push(String(pin.l));
+      if (pin.it) pinTerms.push(String(pin.it));
+    }
+
+    const subParts: string[] = [];
+    if (m.s) subParts.push(m.s);
+    else subParts.push(region);
+    if (itemCount > 0) subParts.push(`${itemCount} item${itemCount === 1 ? '' : 's'}`);
+    if (warpCount > 0) subParts.push(`${warpCount} link${warpCount === 1 ? '' : 's'}`);
+
+    const has3dMap = mapKeySet.has(zid);
+
+    entries.push({
+      uid: `loc:${zid}`,
+      cat: 'location',
+      title: m.t,
+      subtitle: subParts.join(' · '),
+      badge: region,
+      badgeTone: isJohto ? 'amber' : 'sky',
+      codes: [zid, `zone${zid}`],
+      titleNorm: normalizeSearchText(m.t),
+      titleCompact: compactSearchText(m.t),
+      metaNorm: normalizeSearchText(`${m.s || ''} ${region} location route city map`),
+      descNorm: normalizeSearchText(pinTerms.slice(0, 18).join(' ')),
+      boost: zidNum < 90000 ? 11 : 6,
+      iconId: 'pin',
+      mapZid: has3dMap ? zid : undefined,
+      action: { kind: 'anchor', anchor, mapZid: has3dMap ? zid : undefined },
+    });
+  }
+
+  // Merge any WorldMap nodes whose anchor isn't already represented in MAPS_META
+  if (input.worldMap?.regions) {
+    for (const regKey of ['unova', 'johto'] as const) {
+      const reg = input.worldMap.regions[regKey];
+      if (!reg) continue;
+      const regLabel = regKey === 'johto' ? 'Johto' : 'Unova';
+      for (const node of reg.nodes || []) {
+        if (!node.name || (node.anchor && seenLocAnchors.has(node.anchor))) continue;
+        if (node.anchor) seenLocAnchors.add(node.anchor);
+        entries.push({
+          uid: `loc:wm:${node.id}`,
+          cat: 'location',
+          title: node.name,
+          subtitle: `${regLabel} · ${node.type.charAt(0).toUpperCase() + node.type.slice(1)}`,
+          badge: regLabel,
+          badgeTone: regKey === 'johto' ? 'amber' : 'sky',
+          codes: [compactSearchText(node.id)],
+          titleNorm: normalizeSearchText(node.name),
+          titleCompact: compactSearchText(node.name),
+          metaNorm: normalizeSearchText(`${regLabel} ${node.type} ${(node.tms || []).join(' ')}`),
+          descNorm: '',
+          boost: 10,
+          iconId: 'map',
+          action: { kind: 'anchor', anchor: node.anchor || 'toc' },
+        });
+      }
+    }
+  }
+
+  return entries;
+}
+
+/** Score a single entry against parsed query tokens; returns 0 if it does not match. */
+export function scoreSearchEntry(
+  entry: SearchEntry,
+  normQuery: string,
+  compactQuery: string,
+  tokens: string[],
+): number {
+  if (!normQuery || tokens.length === 0) return 0;
+
+  let score = 0;
+
+  // Fast exact / code match bonuses
+  const exactTitle = entry.titleNorm === normQuery || (compactQuery.length >= 2 && entry.titleCompact === compactQuery);
+  const exactCode = compactQuery.length >= 1 && entry.codes.includes(compactQuery);
+
+  if (exactTitle) {
+    score += 1200;
+  } else if (exactCode) {
+    score += 1050;
+  } else if (entry.titleNorm.startsWith(normQuery) || (compactQuery.length >= 2 && entry.titleCompact.startsWith(compactQuery))) {
+    score += 780;
+  } else if (isWordBoundaryMatch(entry.titleNorm, normQuery)) {
+    score += 640;
+  }
+
+  // Every token must match somewhere (AND semantics for crisp multi-word filtering like "ice priority" or "steel fairy")
+  let tokenTotal = 0;
+  let allInTitle = true;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const tokCompact = tok.replace(/[^a-z0-9]/g, '');
+    let best = 0;
+
+    if (entry.titleNorm === tok || (tokCompact.length >= 2 && entry.titleCompact === tokCompact)) {
+      best = 320;
+    } else if (tokCompact && entry.codes.includes(tokCompact)) {
+      best = 290;
+    } else if (entry.titleNorm.startsWith(tok)) {
+      best = 240;
+    } else if (isExactWordMatch(entry.titleNorm, tok)) {
+      best = 220;
+    } else if (isWordBoundaryMatch(entry.titleNorm, tok)) {
+      best = 185;
+    } else if (tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) {
+      best = 140;
+    } else if (entry.titleNorm.includes(tok)) {
+      best = 135;
+    } else {
+      allInTitle = false;
+      if (isExactWordMatch(entry.metaNorm, tok)) {
+        best = 95;
+      } else if (isWordBoundaryMatch(entry.metaNorm, tok)) {
+        best = 75;
+      } else if (entry.metaNorm.includes(tok)) {
+        best = 50;
+      } else if (entry.descNorm) {
+        if (isWordBoundaryMatch(entry.descNorm, tok)) {
+          best = 36;
+        } else if (entry.descNorm.includes(tok)) {
+          best = 22;
+        }
+      }
+    }
+
+    if (best === 0) return 0;
+    tokenTotal += best;
+  }
+
+  score += tokenTotal;
+  if (allInTitle && tokens.length > 1) score += 120;
+
+  // Prefer shorter exact-feeling titles when tie-breaking prefix matches ("Route 2" over "Route 20" / "Route 21")
+  const lengthPenalty = Math.min(40, Math.floor(entry.title.length * 0.45));
+  return Math.max(1, score + entry.boost - lengthPenalty);
+}
+
+/** Query the universal search index with category counts and top-ranked matches. */
+export function queryUniversalSearch(
+  index: SearchEntry[],
+  rawQuery: string,
+  activeCat: SearchCategory = 'all',
+  limit = 48,
+): SearchQueryResult {
+  const { forcedCat, normQuery, compactQuery, tokens } = parseSearchQuery(rawQuery);
+  const effectiveCat: SearchCategory = forcedCat || activeCat;
+
+  const counts: Record<SearchCategory, number> = {
+    all: 0,
+    pokemon: 0,
+    move: 0,
+    item: 0,
+    ability: 0,
+    trainer: 0,
+    location: 0,
+    section: 0,
+  };
+
+  if (!normQuery || tokens.length === 0) {
+    return { items: [], counts, totalMatches: 0, tokens: [] };
+  }
+
+  const matched: SearchResultItem[] = [];
+
+  for (let i = 0; i < index.length; i++) {
+    const entry = index[i];
+    const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens);
+    if (score <= 0) continue;
+
+    counts.all++;
+    counts[entry.cat]++;
+
+    if (effectiveCat === 'all' || entry.cat === effectiveCat) {
+      matched.push({ entry, score });
+    }
+  }
+
+  matched.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
+
+  return {
+    items: matched.slice(0, limit),
+    counts,
+    totalMatches: matched.length,
+    tokens,
+  };
+}
+
+/** Split text into highlighted/unhighlighted segments for safe Svelte rendering (zero innerHTML). */
+export function highlightSegments(text: string, tokens: string[]): Array<{ text: string; hit: boolean }> {
+  if (!text) return [];
+  const cleanTokens = tokens
+    .map((t) => t.replace(/^#/, '').trim())
+    .filter((t) => t.length >= 2)
+    .sort((a, b) => b.length - a.length);
+
+  if (cleanTokens.length === 0) return [{ text, hit: false }];
+
+  const escaped = cleanTokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
+
+  // Match on accent-stripped shadow string of equal character length for basic Latin/accents
+  const plain = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (plain.length !== text.length) {
+    const parts = text.split(re).filter(Boolean);
+    return parts.map((p, idx) => ({ text: p, hit: idx % 2 === 1 }));
+  }
+
+  const out: Array<{ text: string; hit: boolean }> = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(plain)) !== null) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index), hit: false });
+    out.push({ text: text.slice(m.index, m.index + m[0].length), hit: true });
+    last = m.index + m[0].length;
+    if (m[0].length === 0) break;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), hit: false });
+  return out.length ? out : [{ text, hit: false }];
+}
+
+/** Default quick-jump suggestions shown when the search input is empty. */
+export const QUICK_JUMP_UIDS = [
+  'sec:typechart',
+  'sec:pokedex',
+  'sec:worldmap',
+  'sec:app-tutors',
+  'sec:app-tms',
+  'sec:app-grottos',
+  'sec:app-megastones',
+  'sec:calc',
+  'sec:patcher',
+  'sec:tracker',
+] as const;
+
+export function loadRecentSearches(): RecentSearchRecord[] {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter((x) => x && typeof x.uid === 'string' && typeof x.title === 'string' && x.action).slice(0, MAX_RECENT);
+  } catch {
+    return [];
+  }
+}
+
+export function pushRecentSearch(entry: SearchEntry | RecentSearchRecord): RecentSearchRecord[] {
+  const rec: RecentSearchRecord = {
+    uid: entry.uid,
+    cat: entry.cat,
+    title: entry.title,
+    subtitle: entry.subtitle,
+    badge: entry.badge,
+    badgeTone: entry.badgeTone,
+    monSprite: entry.monSprite,
+    trSprite: entry.trSprite,
+    itemIcon: entry.itemIcon,
+    typeIds: entry.typeIds,
+    iconId: entry.iconId,
+    action: entry.action,
+  };
+  const next = [rec, ...loadRecentSearches().filter((x) => x.uid !== rec.uid)].slice(0, MAX_RECENT);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+    }
+  } catch {}
+  return next;
+}
+
+export function clearRecentSearches(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(RECENT_STORAGE_KEY);
+    }
+  } catch {}
+}

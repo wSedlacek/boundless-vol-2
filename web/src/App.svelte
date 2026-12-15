@@ -4,6 +4,7 @@
   import Topbar from './components/Topbar.svelte';
   import TopbarExtras from './components/TopbarExtras.svelte';
   import WorldMapModal from './components/WorldMapModal.svelte';
+  import UniversalSearchModal from './components/UniversalSearchModal.svelte';
   import WalkthroughView from './components/WalkthroughView.svelte';
   import ReferenceView from './components/ReferenceView.svelte';
   import PokedexView from './components/PokedexView.svelte';
@@ -204,6 +205,7 @@
 <Toast />
 <AtlasModal />
 <WorldMapModal />
+<UniversalSearchModal />
 <GuideModal />
 
 {#if globalDragActive}

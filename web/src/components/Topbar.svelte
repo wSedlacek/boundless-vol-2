@@ -28,6 +28,13 @@
     if (typeof w().openWorldMapModal === 'function') w().openWorldMapModal();
   }
 
+  function openMobileSearch() {
+    appState.mobTeamOpen = false;
+    appState.mobMoreOpen = false;
+    w().closeAllTopMenus?.();
+    if (typeof w().openUniversalSearch === 'function') w().openUniversalSearch();
+  }
+
   function toggleMobileTeam(e: MouseEvent) {
     e.stopPropagation();
     const next = !appState.mobTeamOpen;
@@ -57,6 +64,17 @@
     <nav class="topbar" id="guide-topbar" bind:this={hostEl}>
       <div class="topbar-row1">
         {@html bootTopbar.row1InnerHtml}
+        <button
+          type="button"
+          class="tb-link tb-mob-only tb-mob-search"
+          id="tb-mob-search-btn"
+          onclick={openMobileSearch}
+          aria-label="Universal Search"
+          title="Search Pokémon, moves, TMs, items, abilities, bosses &amp; maps"
+        >
+          <svg class="ui-ic" aria-hidden="true"><use href="#ic-search" /></svg>
+          <span class="tb-mob-search-lbl">Search</span>
+        </button>
         <button
           type="button"
           class="tb-link tb-mob-only tb-mob-ic tb-mob-map"

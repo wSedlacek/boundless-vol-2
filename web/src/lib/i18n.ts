@@ -36,6 +36,30 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.auto': { en: 'Auto', fr: 'Auto', it: 'Auto', es: 'Auto', ja: '自動' },
   'nav.light': { en: 'Light', fr: 'Clair', it: 'Chiaro', es: 'Claro', ja: 'ライト' },
   'nav.dark': { en: 'Dark', fr: 'Sombre', it: 'Scuro', es: 'Oscuro', ja: 'ダーク' },
+  'nav.search': { en: 'Search', fr: 'Rechercher', it: 'Cerca', es: 'Buscar', ja: '検索' },
+  'nav.searchHint': { en: 'Search guide…', fr: 'Rechercher…', it: 'Cerca nella guida…', es: 'Buscar en la guía…', ja: 'ガイドを検索…' },
+
+  'search.title': { en: 'Universal Guide Search', fr: 'Recherche Universelle', it: 'Ricerca Universale', es: 'Búsqueda Universal', ja: 'ガイド横断検索' },
+  'search.placeholder': {
+    en: 'Search Pokémon, moves, TMs, items, abilities, bosses, routes…',
+    fr: 'Pokémon, capacités, CT, objets, talents, boss, zones…',
+    it: 'Pokémon, mosse, MT, strumenti, abilità, boss, percorsi…',
+    es: 'Pokémon, movimientos, MT, objetos, habilidades, jefes, rutas…',
+    ja: 'ポケモン・技・技マシン・どうぐ・特性・ボス・マップを検索…',
+  },
+  'search.cat.all': { en: 'All', fr: 'Tout', it: 'Tutto', es: 'Todo', ja: 'すべて' },
+  'search.cat.pokemon': { en: 'Pokémon', fr: 'Pokémon', it: 'Pokémon', es: 'Pokémon', ja: 'ポケモン' },
+  'search.cat.move': { en: 'Moves', fr: 'Capacités', it: 'Mosse', es: 'Movimientos', ja: '技' },
+  'search.cat.item': { en: 'Items', fr: 'Objets', it: 'Strumenti', es: 'Objetos', ja: 'どうぐ' },
+  'search.cat.ability': { en: 'Abilities', fr: 'Talents', it: 'Abilità', es: 'Habilidades', ja: '特性' },
+  'search.cat.trainer': { en: 'Trainers', fr: 'Dresseurs', it: 'Allenatori', es: 'Entrenadores', ja: 'トレーナー' },
+  'search.cat.location': { en: 'Locations', fr: 'Lieux', it: 'Luoghi', es: 'Lugares', ja: '場所' },
+  'search.cat.section': { en: 'Guide', fr: 'Guide', it: 'Guida', es: 'Guía', ja: 'ガイド' },
+  'search.recent': { en: 'Recent', fr: 'Récents', it: 'Recenti', es: 'Recientes', ja: '最近の履歴' },
+  'search.quickJumps': { en: 'Quick Jumps', fr: 'Accès rapide', it: 'Accesso rapido', es: 'Accesos rápidos', ja: 'クイックジャンプ' },
+  'search.clear': { en: 'Clear', fr: 'Effacer', it: 'Pulisci', es: 'Limpiar', ja: '消去' },
+  'search.cancel': { en: 'Cancel', fr: 'Annuler', it: 'Chiudi', es: 'Cerrar', ja: '閉じる' },
+  'search.noResults': { en: 'No matches found', fr: 'Aucun résultat', it: 'Nessun risultato', es: 'Sin resultados', ja: '該当なし' },
 
   'pf.tab.overview': { en: 'Overview & Sync', fr: 'Aperçu & Sync', it: 'Panoramica & Sync', es: 'Resumen y Sync', ja: '概要・同期' },
   'pf.tab.unova': { en: 'Unova Connect', fr: 'Unova Connect', it: 'Unova Connect', es: 'Unova Connect', ja: 'イッシュ連携' },
@@ -172,6 +196,9 @@ export function applyDomI18n(): void {
     ['tb-patch-btn .qx-lbl', 'nav.patcher'],
     ['tb-prof-btn .tb-ref-long', 'nav.profile'],
     ['tb-worldmap-btn .qx-lbl', 'nav.worldMap'],
+    ['tb-search-btn .qx-search-txt', 'nav.searchHint'],
+    ['tb-search-btn .qx-search-short', 'nav.search'],
+    ['tb-mob-search-btn .tb-mob-search-lbl', 'nav.search'],
   ];
   for (const [sel, key] of mapPairs) {
     const el = document.querySelector<HTMLElement>('#' + sel);

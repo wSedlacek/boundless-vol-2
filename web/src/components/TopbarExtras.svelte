@@ -59,6 +59,7 @@
   let translating = $state(false);
   let teamOpen = $state(false);
   let summary = $state<MiniProfileSummary>(readInitialSummary());
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
 
   const w = () => window as any;
 
@@ -85,6 +86,11 @@
   function openWorldMap() {
     closePopovers();
     if (typeof w().openWorldMapModal === 'function') w().openWorldMapModal();
+  }
+
+  function openSearch() {
+    closePopovers();
+    if (typeof w().openUniversalSearch === 'function') w().openUniversalSearch();
   }
 
   function jumpRef(anchor: string) {
@@ -245,6 +251,20 @@
       <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy" /></svg> <span>{lang ? t('nav.facilities') : 'Facilities'}</span>
     </button>
   </div>
+
+  <button
+    type="button"
+    class="qx-search-btn"
+    id="tb-search-btn"
+    onclick={openSearch}
+    title="Universal Search — Pokémon, moves, TMs, items, abilities, bosses, maps & guide (⌘K / Ctrl+K / /)"
+    aria-label={lang ? t('nav.search', 'Search') : 'Search'}
+  >
+    <svg class="ui-ic" aria-hidden="true"><use href="#ic-search" /></svg>
+    <span class="qx-search-txt">{lang ? t('nav.searchHint', 'Search guide…') : 'Search guide…'}</span>
+    <span class="qx-search-short">{lang ? t('nav.search', 'Search') : 'Search'}</span>
+    <kbd class="qx-search-kbd" aria-hidden="true">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+  </button>
 
   <div class="qx-right">
     <button
