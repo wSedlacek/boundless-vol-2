@@ -496,9 +496,9 @@ def main() -> int:
         "patchSha256": gz_sha,
         "parts": bb2_parts,
         "highlights": [
-            f"Built from Boundless Black 2 {content_version} + pokebw-3ds native New 3DS engine",
-            "400x240 widescreen upper screen, stereoscopic 3D, 1x–4x speed-up & C-Gear LiveSync",
-            f"Streamed in {len(bb2_parts)} verified chunk(s) ({gz_size / 1048576:.1f} MB download → {built_cia.stat().st_size / 1048576:.1f} MB .cia)",
+            f"Boundless Black 2 {content_version} on native pokebw-3ds engine",
+            "400×240 widescreen, stereoscopic 3D, 1×–4× speed-up & LiveSync",
+            f"Streamed in {len(bb2_parts)} chunk(s) ({gz_size / 1048576:.1f} MB → {built_cia.stat().st_size / 1048576:.1f} MB .cia)",
         ],
         "savePath": f"{cia_save_dir.rstrip('/')}/save.sav",
         "titleId": cia_title_id,

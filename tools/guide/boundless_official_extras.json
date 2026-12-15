@@ -93,6 +93,21 @@
         "name": "Old Sea Map",
         "where": "N, at the hero's homecoming in Nuvema Town. Show it to the Liberty Pier sailor to sail to Faraway Island.",
         "req": ""
+      },
+      {
+        "name": "Super Rod",
+        "where": "Nuvema Town — speak to Cedric Juniper, Prof. Juniper's father, in her laboratory.",
+        "req": "After Unova League"
+      },
+      {
+        "name": "Oval Charm",
+        "where": "Prof. Juniper in her lab after showing her 297 caught Pokémon in the Unova regional Pokédex (excludes Victini, Keldeo, Meloetta, and Genesect).",
+        "req": "297 Unova Dex"
+      },
+      {
+        "name": "Shiny Charm",
+        "where": "Prof. Juniper in her lab after showing her 636 caught Pokémon in the Pokédex (excludes Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin, Arceus, Victini, Keldeo, Meloetta, and Genesect).",
+        "req": "636 National Dex"
       }
     ],
     "Form Items": [
@@ -1236,6 +1251,16 @@
         "name": "Strawberry Sweet",
         "where": "Driftveil's market, the independent clerk, or Goldenrod Dept. Store 5F, ₽500.",
         "req": "4 badges (after Elesa)"
+      },
+      {
+        "name": "Scroll of Darkness",
+        "where": "Speak to Alder at his house in Floccesy Town once Kubfu has maximum friendship, with Kubfu in your party. Evolves Kubfu into Urshifu (Single Strike, Fighting/Dark).",
+        "req": "Max-friendship Kubfu"
+      },
+      {
+        "name": "Scroll of Waters",
+        "where": "Speak to Alder at his house in Floccesy Town once Kubfu has maximum friendship, with Kubfu in your party. Evolves Kubfu into Urshifu (Rapid Strike, Fighting/Water).",
+        "req": "Max-friendship Kubfu"
       }
     ],
     "Stat Items": [
@@ -1670,6 +1695,16 @@
         "name": "Sitrus Berry",
         "where": "The Veteran, World Tournament grounds, or Goldenrod Dept. Store 3F, ₽1,000 each.",
         "req": "5 badges (after Clay)"
+      },
+      {
+        "name": "Amulet Coin",
+        "where": "Castelia City: from an old man on the ground floor of the building on the left, on the street leading to Route 4. Also Goldenrod City: Dept. Store basement warehouse via the Underground room where the Radio Tower Director is held.",
+        "req": ""
+      },
+      {
+        "name": "Mirror Herb (Wii Egg Move Relearner)",
+        "where": "Toggle Egg Move Relearner ON at the Wii in your Aspertia bedroom so the Move Relearner offers every Egg Move of a Pokémon and its earlier stages without breeding.",
+        "req": "v1.1.0"
       }
     ],
     "Cheats": [

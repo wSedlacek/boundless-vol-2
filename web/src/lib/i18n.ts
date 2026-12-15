@@ -1,0 +1,140 @@
+/**
+ * Lightweight 5-language UI chrome localization (EN, FR, IT, ES, JA).
+ * Redux-specific walkthrough prose remains in English; navigation, Profile Hub,
+ * World Map, Damage Calc, Living Dex, Shiny Hunt, Move Tutors, and Battle Facilities
+ * UI chrome adapt dynamically.
+ */
+
+import { applyFullGuideTranslation, onTranslateBusyChange } from './i18n-content';
+export { onTranslateBusyChange };
+
+export type GuideLang = 'en' | 'fr' | 'it' | 'es' | 'ja';
+
+const LANG_KEY = 'bb2_guide_lang_v1';
+
+export const SUPPORTED_LANGS: ReadonlyArray<{ code: GuideLang; label: string }> = [
+  { code: 'en', label: 'EN' },
+  { code: 'fr', label: 'FR' },
+  { code: 'it', label: 'IT' },
+  { code: 'es', label: 'ES' },
+  { code: 'ja', label: '日本語' },
+];
+
+const DICT: Record<string, Record<GuideLang, string>> = {
+  'nav.walkthrough': { en: 'Walkthrough', fr: 'Aventure', it: 'Guida', es: 'Guía', ja: '攻略' },
+  'nav.reference': { en: 'Reference', fr: 'Référence', it: 'Riferimento', es: 'Referencia', ja: 'データ' },
+  'nav.pokedex': { en: 'Pokédex', fr: 'Pokédex', it: 'Pokédex', es: 'Pokédex', ja: '図鑑' },
+  'nav.profile': { en: 'Profile', fr: 'Profil', it: 'Profilo', es: 'Perfil', ja: 'プロフィール' },
+  'nav.patcher': { en: '3DS Patcher', fr: 'Patcheur 3DS', it: 'Patcher 3DS', es: 'Parcheador 3DS', ja: '3DSパッチ' },
+  'nav.tutors': { en: 'Tutors', fr: 'Maîtres', it: 'Insegnam.', es: 'Tutores', ja: '教え技' },
+  'nav.facilities': { en: 'Facilities', fr: 'Lieux', it: 'Strutture', es: 'Instalac.', ja: '施設' },
+  'nav.worldMap': { en: 'World Map', fr: 'Carte', it: 'Mappa', es: 'Mapa', ja: 'マップ' },
+  'nav.team': { en: 'Team', fr: 'Équipe', it: 'Squadra', es: 'Equipo', ja: '手持ち' },
+
+  'pf.tab.overview': { en: 'Overview & Sync', fr: 'Aperçu & Sync', it: 'Panoramica & Sync', es: 'Resumen y Sync', ja: '概要・同期' },
+  'pf.tab.unova': { en: 'Unova Connect', fr: 'Unova Connect', it: 'Unova Connect', es: 'Unova Connect', ja: 'イッシュ連携' },
+  'pf.tab.team': { en: 'Team & Coverage', fr: 'Équipe & Types', it: 'Squadra & Tipi', es: 'Equipo y Tipos', ja: '手持ち・相性' },
+  'pf.tab.boxes': { en: 'PC Boxes (40)', fr: 'Boîtes PC (40)', it: 'Box PC (40)', es: 'Cajas PC (40)', ja: 'PCボックス (40)' },
+  'pf.tab.calc': { en: 'Damage Calc & AI', fr: 'Calc & IA Gen 5', it: 'Calc & IA Gen 5', es: 'Calc e IA Gen 5', ja: 'ダメ計・Gen5 AI' },
+  'pf.tab.shiny': { en: 'Shiny Hunt', fr: 'Chasse Shiny', it: 'Caccia Shiny', es: 'Caza Shiny', ja: '色違い厳選' },
+  'pf.tab.tools': { en: 'Companion Tools', fr: 'Outils Compagnon', it: 'Strumenti', es: 'Herramientas', ja: 'ツール' },
+
+  'pf.badges': { en: 'Gym Badges (16)', fr: 'Badges d’Arène (16)', it: 'Medaglie (16)', es: 'Medallas (16)', ja: 'ジムバッジ (16)' },
+  'pf.livingDex': { en: 'Living Dex (Party + PC)', fr: 'Living Dex (Équipe + PC)', it: 'Living Dex (Squadra + PC)', es: 'Living Dex (Equipo + PC)', ja: 'リビング図鑑 (手持ち+PC)' },
+  'pf.dexByGen': { en: 'National Pokédex by Generation', fr: 'Pokédex National par Génération', it: 'Pokédex Nazionale per Generazione', es: 'Pokédex Nacional por Generación', ja: '世代別全国図鑑' },
+  'pf.specialForms': { en: 'Special & Battle Forms Checklist', fr: 'Formes spéciales & combat', it: 'Forme speciali e lotta', es: 'Formas especiales y combate', ja: '特殊・バトルフォルム' },
+  'pf.cardPng': { en: 'Card PNG', fr: 'Carte PNG', it: 'Scheda PNG', es: 'Tarjeta PNG', ja: 'カードPNG' },
+  'pf.favShinies': { en: 'Favorite Shinies (up to 12)', fr: 'Shinys favoris (12 max)', it: 'Shiny preferiti (max 12)', es: 'Shinys favoritos (máx 12)', ja: 'お気に入り色違い (最大12)' },
+  'pf.resetTabs': { en: 'Reset Tab Order', fr: 'Réinitialiser l’ordre', it: 'Ripristina ordine', es: 'Restablecer orden', ja: 'タブ順をリセット' },
+
+  'map.title': { en: 'Unova & Johto Interactive World Map', fr: 'Carte interactive Unys & Johto', it: 'Mappa interattiva Unima & Johto', es: 'Mapa interactivo Teselia y Johto', ja: 'イッシュ・ジョウト インタラクティブマップ' },
+  'map.explore': { en: 'Explore Area', fr: 'Explorer la zone', it: 'Esplora area', es: 'Explorar zona', ja: 'エリア探索' },
+  'map.jumpGuide': { en: 'Jump to Walkthrough', fr: 'Aller au guide', it: 'Vai alla guida', es: 'Ir a la guía', ja: '攻略へ移動' },
+  'map.wild': { en: 'Wild Pokémon', fr: 'Pokémon sauvages', it: 'Pokémon selvatici', es: 'Pokémon salvajes', ja: '野生ポケモン' },
+  'map.trainers': { en: 'Trainers', fr: 'Dresseurs', it: 'Allenatori', es: 'Entrenadores', ja: 'トレーナー' },
+  'map.items': { en: 'Items & TMs', fr: 'Objets & CT', it: 'Strumenti e MT', es: 'Objetos y MT', ja: 'どうぐ・技マシン' },
+
+  'calc.aiTitle': { en: 'Gen 5 Post-KO Switch-In AI Predictor', fr: 'IA de Switch Gen 5 après K.O.', it: 'Previsione Switch IA Gen 5', es: 'IA de Cambio Gen 5 tras K.O.', ja: '第5世代 死に出しAI予測' },
+  'calc.sendToCalc': { en: 'Send to Calc', fr: 'Envoyer au Calc', it: 'Invia al Calc', es: 'Enviar al Calc', ja: 'ダメ計へ送る' },
+
+  'ld.title': { en: 'Organize Living Dex (.sav Export)', fr: 'Organiser le Living Dex (Export .sav)', it: 'Organizza Living Dex (Esporta .sav)', es: 'Organizar Living Dex (Exportar .sav)', ja: 'リビング図鑑自動整理 (.sav書き出し)' },
+  'ld.analyze': { en: 'Analyze & Preview Sort', fr: 'Analyser & prévisualiser', it: 'Analizza e anteprima', es: 'Analizar y previsualizar', ja: '解析してプレビュー' },
+  'ld.export': { en: 'Download Sorted Save', fr: 'Télécharger la sauvegarde triée', it: 'Scarica salvataggio ordinato', es: 'Descargar partida ordenada', ja: '整理済みセーブを保存' },
+  'ld.backup': { en: 'Download Original Backup', fr: 'Copie de l’originale', it: 'Backup originale', es: 'Copia del original', ja: '元データのバックアップ' },
+
+  'sh.gamepad': { en: 'Controller Button', fr: 'Bouton manette', it: 'Tasto controller', es: 'Botón mando', ja: 'コントローラー' },
+  'sh.hotkey': { en: 'Keyboard Hotkey', fr: 'Touche clavier', it: 'Tasto tastiera', es: 'Tecla rápida', ja: 'ショートカットキー' },
+  'sh.pausedHunts': { en: 'Paused Hunts (Resume Anytime)', fr: 'Chasses en pause', it: 'Cacce in pausa', es: 'Cazas en pausa', ja: '一時停止中の厳選' },
+  'sh.pip': { en: 'Always-on-Top PiP', fr: 'Fenêtre flottante PiP', it: 'Finestra PiP', es: 'Ventana PiP', ja: '最前面PiPウィンドウ' },
+
+  'ref.tutors': { en: 'Move Tutors Directory (69 Moves)', fr: 'Maîtres des Capacités (69)', it: 'Insegnamosse (69)', es: 'Tutores de Movimientos (69)', ja: '教え技一覧 (69)' },
+  'ref.facilities': { en: 'Battle Facilities Roster Browser', fr: 'Lieux de Combat & Équipes', it: 'Strutture Lotta & Squadre', es: 'Instalaciones de Combate', ja: 'バトル施設・トレーナー一覧' },
+};
+
+let currentLang: GuideLang = 'en';
+const listeners = new Set<(lang: GuideLang) => void>();
+
+export function initLang(): GuideLang {
+  try {
+    const saved = localStorage.getItem(LANG_KEY) as GuideLang | null;
+    if (saved && SUPPORTED_LANGS.some((l) => l.code === saved)) {
+      currentLang = saved;
+    }
+  } catch {}
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = currentLang;
+  }
+  applyDomI18n();
+  if (currentLang !== 'en') applyFullGuideTranslation(currentLang);
+  return currentLang;
+}
+
+export function getLang(): GuideLang {
+  return currentLang;
+}
+
+export function setLang(lang: GuideLang): void {
+  if (!SUPPORTED_LANGS.some((l) => l.code === lang)) return;
+  currentLang = lang;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch {}
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = lang;
+    applyDomI18n();
+    applyFullGuideTranslation(lang);
+  }
+  for (const fn of listeners) fn(lang);
+}
+
+export function onLangChange(fn: (lang: GuideLang) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export function t(key: string, fallback?: string): string {
+  const row = DICT[key];
+  if (!row) return fallback ?? key;
+  return row[currentLang] || row.en || fallback || key;
+}
+
+export function applyDomI18n(): void {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key) {
+      const val = t(key, el.textContent || '');
+      if (val) el.textContent = val;
+    }
+  });
+  // Also sync key topbar & profile labels by ID if present
+  const mapPairs: Array<[string, string]> = [
+    ['tb-patch-btn .qx-lbl', 'nav.patcher'],
+    ['tb-prof-btn .tb-ref-long', 'nav.profile'],
+    ['tb-worldmap-btn .qx-lbl', 'nav.worldMap'],
+  ];
+  for (const [sel, key] of mapPairs) {
+    const el = document.querySelector<HTMLElement>('#' + sel);
+    if (el) el.textContent = t(key, el.textContent || '');
+  }
+}

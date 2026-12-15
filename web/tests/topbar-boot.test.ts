@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   TOPBAR_PATCHER_BTN_HTML,
   ensureTopbarPatcherButtonHtml,
+  stripTopbarPatcherButtonHtml,
 } from '../src/lib/topbar-patcher-btn';
 
 const LEGACY_TOPBAR = `<nav class="topbar" id="guide-topbar">
@@ -14,6 +15,21 @@ const LEGACY_TOPBAR = `<nav class="topbar" id="guide-topbar">
     </div>
   </div>
 </nav>`;
+
+describe('stripTopbarPatcherButtonHtml', () => {
+  test('removes any legacy #tb-patch-btn from the sticky primary topbar', () => {
+    const withBtn = ensureTopbarPatcherButtonHtml(LEGACY_TOPBAR);
+    expect(withBtn).toContain('id="tb-patch-btn"');
+    const stripped = stripTopbarPatcherButtonHtml(withBtn);
+    expect(stripped).not.toContain('id="tb-patch-btn"');
+    expect(stripped).toContain('id="tb-prof-btn"');
+  });
+
+  test('is a no-op when #tb-patch-btn is not present', () => {
+    expect(stripTopbarPatcherButtonHtml(LEGACY_TOPBAR)).toBe(LEGACY_TOPBAR);
+    expect(stripTopbarPatcherButtonHtml('')).toBe('');
+  });
+});
 
 describe('ensureTopbarPatcherButtonHtml', () => {
   test('injects #tb-patch-btn immediately before #tb-prof-btn when missing', () => {

@@ -621,7 +621,7 @@
       {#if selectedRelease?.highlights && selectedRelease.highlights.length > 0}
         <ul class="patch-highlights">
           {#each selectedRelease.highlights as hl}
-            <li>
+            <li title={hl.replace(/`/g, '')}>
               <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-check"/></svg>
               <span>
                 {#each parseInlineCode(hl) as seg}

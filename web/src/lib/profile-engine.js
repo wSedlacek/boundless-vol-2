@@ -15,6 +15,36 @@ import {
   resolveLiveSyncWsUrl,
   selectDiscoveredLanDevice,
 } from './livesync-url';
+import {
+  CALC_ITEMS,
+  G5_NAT_DISP,
+  NATURE_LIST,
+  TYPE_CHART,
+  calculateDamage,
+  compareSpeeds,
+  computeAllRawStats,
+  computeEffectiveSpeed,
+  findNatureId,
+  getNatureMultipliers,
+  mapItemNameToCalcKey,
+  rankGen5SwitchIn,
+} from './damage-calc';
+import {
+  buildSingleBoxGrid,
+  countPerfectIvs,
+  filterAndSortBoxMons,
+  flattenBoxes,
+  sumIvs,
+} from './box-utils';
+import { initProfileEnhancements } from './profile-enhancements';
+import {
+  readHallOfFameCount,
+  evaluateUnovaRematch,
+  readShadowSnapshot,
+  advanceShadowTracker,
+  readCustomBoxNames,
+  evaluateSpecialRules,
+} from './save-flags';
 let _jsQrPromise = null;
 function __loadJsQr() {
   if (typeof window.jsQR === "function") return Promise.resolve();
@@ -35,7 +65,7 @@ export function initProfileEngine(deps) {
     MON_IMG, ITEM_ICONS = {}, MOVES, ITEMS_DB, ABILITIES_DB,
     TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
     TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
-    esc, tpill, catImg, getTrainers, getTrainerMons, getShinyImg,
+    esc, tpill, catImg, getTrainers, getTrainerMons, getScaledMon, getShinyImg,
     openDexModal, openTrainerModal, openItemModal,
     setGuideView, scrollToAnchor, showGuideToast,
     setDifficulty, setStarter, trkKeyForTid,
@@ -60,36 +90,6 @@ export function initProfileEngine(deps) {
   const LS_HOST_KEY  = 'bb2_redux_livesync_host';
   const BKP_DB_NAME  = 'bb2_redux_save_backups_v1';
   const BKP_STORE    = 'saves';
-  const NATURE_LIST  = [
-    'Hardy','Lonely','Brave','Adamant','Naughty',
-    'Bold','Docile','Relaxed','Impish','Lax',
-    'Timid','Hasty','Serious','Jolly','Naive',
-    'Modest','Mild','Quiet','Bashful','Rash',
-    'Calm','Gentle','Sassy','Careful','Quirky'
-  ];
-  // Gen 5 nature_id -> [plusDispIdx, minusDispIdx] in [HP, Atk, Def, SpA, SpD, Spe]
-  const G5_NAT_DISP = [1, 2, 5, 3, 4];
-  const TYPE_CHART = [
-    // Nor,Fir,Wat,Ele,Gra,Ice,Fig,Poi,Gro,Fly,Psy,Bug,Roc,Gho,Dra,Dar,Ste,Fai
-    [1,1,1,1,1,1,1,1,1,1,1,1,.5,0,1,1,.5,1],
-    [1,.5,.5,1,2,2,1,1,1,1,1,2,.5,1,.5,1,2,1],
-    [1,2,.5,1,.5,1,1,1,2,1,1,1,2,1,.5,1,1,1],
-    [1,1,2,.5,.5,1,1,1,0,2,1,1,1,1,.5,1,1,1],
-    [1,.5,2,1,.5,1,1,.5,2,.5,1,.5,2,1,.5,1,.5,1],
-    [1,.5,.5,1,2,.5,1,1,2,2,1,1,1,1,2,1,.5,1],
-    [2,1,1,1,1,2,1,.5,1,.5,.5,.5,2,0,1,2,2,.5],
-    [1,1,1,1,2,1,1,.5,.5,1,1,1,.5,.5,1,1,0,2],
-    [1,2,1,2,.5,1,1,2,1,0,1,.5,2,1,1,1,2,1],
-    [1,1,1,.5,2,1,2,1,1,1,1,2,.5,1,1,1,.5,1],
-    [1,1,1,1,1,1,2,2,1,1,.5,1,1,1,1,0,.5,1],
-    [1,.5,1,1,2,1,.5,.5,1,.5,2,1,1,.5,1,2,.5,.5],
-    [1,2,1,1,1,2,.5,1,.5,2,1,2,1,1,1,1,.5,1],
-    [0,1,1,1,1,1,1,1,1,1,2,1,1,2,1,.5,1,1],
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,.5,0],
-    [1,1,1,1,1,1,.5,1,1,1,2,1,1,2,1,.5,1,.5],
-    [1,.5,.5,.5,1,2,1,1,1,1,1,1,2,1,1,1,.5,2],
-    [1,.5,1,1,1,1,2,.5,1,1,1,1,1,1,2,2,.5,1]
-  ];
   const UNOVA_BADGES = [
     ['Basic', 'Cheren', 'boss-cheren'], ['Toxic', 'Roxie', 'boss-roxie'],
     ['Insect', 'Burgh', 'boss-burgh'], ['Bolt', 'Elesa', 'boss-elesa'],
@@ -286,6 +286,15 @@ export function initProfileEngine(deps) {
     const ivs = [ivWord & 31, (ivWord >>> 5) & 31, (ivWord >>> 10) & 31, (ivWord >>> 20) & 31, (ivWord >>> 25) & 31, (ivWord >>> 15) & 31];
     const moves = [d.getUint16(0x20, true), d.getUint16(0x22, true), d.getUint16(0x24, true), d.getUint16(0x26, true)].filter(Boolean);
     const pp = [plain[0x28], plain[0x29], plain[0x2a], plain[0x2b]].slice(0, moves.length);
+    const ppUps = [plain[0x2c], plain[0x2d], plain[0x2e], plain[0x2f]].slice(0, moves.length);
+    const hiddenAbility = !!(plain[0x3a] & 1);
+    const gByte = plain[0x38];
+    const gender = (gByte & 4) ? null : ((gByte & 2) ? 1 : 0);
+    const friendship = plain[0x0c];
+    const pokerus = plain[0x7a];
+    const otGender = plain[0x7c] >>> 7;
+    const metLevel = plain[0x7c] & 0x7f;
+    const metDate = plain[0x73] ? [2000 + plain[0x73], plain[0x74], plain[0x75]] : null;
     const isNick = !!(ivWord >>> 31);
     const nickname = isNick ? readU16Str(d, 0x40, 11) : '';
     const otName = readU16Str(d, 0x60, 8);
@@ -308,8 +317,9 @@ export function initProfileEngine(deps) {
       level = Math.max(1, Math.min(100, Math.round(Math.cbrt(Math.max(1, exp)))));
     }
     return {
-      species, form, level, exp, shiny: shinyXor < 8, egg, heldItem, ability, nature,
-      ivs, evs, moves, pp, hp, maxHp, nickname, otName, metLocation, ball,
+      species, form, level, exp, shiny: shinyXor < 8, egg, heldItem, ability, hiddenAbility,
+      nature, gender, friendship, pokerus, otGender, metLevel, metDate,
+      ivs, evs, moves, pp, ppUps, hp, maxHp, nickname, otName, metLocation, ball,
       pid: pid.toString(16).padStart(8, '0')
     };
   }
@@ -565,10 +575,35 @@ export function initProfileEngine(deps) {
       if (ms) formsSet.add(ms[0] + '-' + ms[1]);
     }
 
+    // Apply CRC-validated custom player PC box names (blocks 0 & 89, Gen 5 gender glyphs)
+    const customBoxNames = readCustomBoxNames(a, slot.seq);
+    if (customBoxNames) {
+      for (let bi = 0; bi < 40; bi++) {
+        if (boxes[bi]) boxes[bi].name = customBoxNames[bi];
+      }
+    }
+
+    // Hall of Fame count (0x74000/0x75800) + Unova E4 Rematch + Shadow Triad + Trainers' School
+    const hallCount = readHallOfFameCount(a);
+    const rematchStatus = evaluateUnovaRematch({
+      firstLeague,
+      johtoLeague,
+      hasRegionalBlock: foundRgnf,
+      hallCount,
+      zoneId,
+      activeFlags,
+    });
+    const shadowSnapshot = readShadowSnapshot(a);
+    const shadowIdentity = trainer ? JSON.stringify([trainer, tid, sid, gender]) : null;
+    const shadowPpUp = activeFlags.has(0x052b);
+    const schoolComplete = activeFlags.has(0x3090);
+
     return {
       source: 'save', trainer, tid, sid, gender, playSeconds, money,
       difficulty: null, starter, zoneId, season: null,
       unovaBadgeMask, johtoBadgeMask, firstLeague, johtoLeague,
+      hallCount, rematchStatus, shadowSnapshot, shadowIdentity, shadowPpUp, schoolComplete,
+      sequence: slot.seq,
       caughtIds: slot.caught, seenIds: slot.seen,
       shinySpeciesIds: [...shinySet].sort((x, y) => x - y),
       ownedForms: [...formsSet], ownedItemIds: [...ownedItems],
@@ -833,7 +868,21 @@ export function initProfileEngine(deps) {
       party: next.party || PF.party,
       boxes: next.boxes && Object.keys(next.boxes).length ? next.boxes : PF.boxes,
       boxesTotal: next.boxesTotal || PF.boxesTotal || 40,
+      hallCount: next.hallCount != null ? next.hallCount : PF.hallCount,
+      rematchStatus: next.rematchStatus || PF.rematchStatus || null,
+      schoolComplete: next.schoolComplete != null ? !!next.schoolComplete : !!PF.schoolComplete,
     });
+
+    // Advance persistent Icirrus Shadow Triad 3-fight chain tracker
+    if (next.shadowSnapshot || next.shadowPpUp) {
+      PF.shadowTracker = advanceShadowTracker({
+        identity: next.shadowIdentity || null,
+        snapshot: next.shadowSnapshot || null,
+        sequence: next.sequence ?? null,
+        playSeconds: PF.playSeconds ?? null,
+        ppUpCollected: !!next.shadowPpUp || flagSet.has(0x052b),
+      }, PF.shadowTracker || null);
+    }
 
     // Session Diff Journal
     const newCatches = (PF.caughtIds || []).filter(id => !prevCaught.has(id));
@@ -904,6 +953,13 @@ export function initProfileEngine(deps) {
     // 5. ROM Work Variables -> Var-backed Gifts (Cosmog, Poipole, Kubfu, Dratini) & Secrets (Tyranitar, Musharna)
     for (const [vid, val] of Object.entries(mergedVars)) {
       pfEvalWorkVar(vid, val, newlyAdded, newlyLabels);
+    }
+
+    // 5b. Extended Special Boss, Cameo, Evil-Team, Johto & BB2 Item/TM Flag/WorkVar Rules (~150 rules)
+    const specEval = evaluateSpecialRules(flagSet, mergedVars);
+    PF.specialMatchedIds = specEval.matchedIds;
+    for (const [tk, lbl] of specEval.trkUpdates) {
+      pfMarkTrk(tk, lbl, newlyAdded, newlyLabels);
     }
 
     // 6. Owned Bag / Extended TM / Held Items -> All 125 TMs, 324 Reference Key Items/Mega Stones & Unique Pickups
@@ -2933,7 +2989,7 @@ export function initProfileEngine(deps) {
   // =========================================================================
   // 4. Local File Import + File System Access API Auto-Sync
   // =========================================================================
-  let _fileHandle = null, _filePollTimer = null, _lastFileMtime = 0;
+  let _fileHandle = null, _filePollTimer = null, _lastFileMtime = 0, _lastRawSaveName = '';
 
   async function pfImportSaveBytes(bytes, fileName) {
     const msgEl = document.getElementById('sav-msg');
@@ -2941,6 +2997,7 @@ export function initProfileEngine(deps) {
     try {
       const parsed = parseBb2Save(bytes);
       _lastRawSaveBytes = bytes;
+      _lastRawSaveName = fileName || 'bb2-save.sav';
       applySyncedProfile(parsed, `Imported ${fileName} (${parsed.trainer}, ${parsed.caughtIds.length} caught)`);
       if (pill) { pill.className = 'pf-pill is-ok'; pill.textContent = fileName; }
       if (msgEl) msgEl.textContent = `Loaded ${parsed.trainer} (ID ${parsed.tid}) · ${parsed.caughtIds.length} caught · ${popcount(parsed.unovaBadgeMask) + popcount(parsed.johtoBadgeMask)} badges · ${Object.values(parsed.boxes).reduce((a, b) => a + b.mons.length, 0)} PC Pokémon.`;
@@ -3162,12 +3219,307 @@ export function initProfileEngine(deps) {
   }
 
   // =========================================================================
-  // 6. Active Party Viewer + 18-Type Coverage Matrix + OBS Stream Overlay
   // =========================================================================
+  // 5B. Reusable Searchable Combobox Engine (Species / Moves / Boss Roster)
+  // =========================================================================
+  const _COMBO_SPECIES = DEX.map(p => ({
+    val: String(p.i),
+    label: p.n,
+    num: '#' + String(p.d).padStart(3, '0'),
+    spr: MON_IMG[p.s] || '',
+    types: p.t || [],
+    search: `${p.n} #${p.d} ${String(p.d).padStart(3, '0')} ${(p.t || []).map(ti => TYPES[ti] || '').join(' ')}`.toLowerCase(),
+  }));
+
+  const _COMBO_MOVES = Object.entries(MOVES)
+    .filter(([, mv]) => mv && mv[3] > 0)
+    .map(([mid, mv]) => ({
+      val: String(mid),
+      label: mv[0],
+      type: mv[1],
+      cat: mv[2],
+      bp: mv[3],
+      search: `${mv[0]} ${TYPES[mv[1]] || ''} ${mv[2] === 1 ? 'physical' : 'special'}`.toLowerCase(),
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  let _comboBossCache = null;
+  function _getComboBosses() {
+    if (_comboBossCache) return _comboBossCache;
+    const rawMap = typeof getTrainerMons === 'function' ? (getTrainerMons() || {}) : {};
+    const list = [];
+    for (const [k, raw] of Object.entries(rawMap)) {
+      if (!raw || raw.i == null) continue;
+      const p = DEX_BY_I[raw.i];
+      if (!p) continue;
+      const trNm = raw.tr || k.split(':')[0] || 'Trainer';
+      list.push({
+        val: k,
+        label: `${trNm} — ${p.n}`,
+        sub: `Lv ${raw.lv || '?'}${raw.it ? ' · ' + raw.it : ''}`,
+        spr: MON_IMG[p.s] || '',
+        types: p.t || [],
+        search: `${trNm} ${p.n} ${raw.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
+      });
+    }
+    _comboBossCache = list;
+    return list;
+  }
+
+  let _activeComboClose = null;
+  document.addEventListener('mousedown', e => {
+    if (_activeComboClose && !(e.target instanceof Element && e.target.closest('.pf-combo'))) {
+      _activeComboClose();
+    }
+  });
+
+  function pfMountCombo(host, opts) {
+    if (!host) return null;
+    const mode = opts.mode || 'species';
+    const placeholder = opts.placeholder || host.dataset.placeholder || 'Search…';
+    const clearOnSelect = !!opts.clearOnSelect;
+    const allowEmpty = !!opts.allowEmpty;
+    let curVal = opts.value != null ? String(opts.value) : '';
+
+    const getItems = () => mode === 'move' ? _COMBO_MOVES : (mode === 'boss' ? _getComboBosses() : _COMBO_SPECIES);
+    const findItem = (v) => getItems().find(it => it.val === String(v)) || null;
+
+    host.classList.add('pf-combo');
+    host.innerHTML =
+      `<div class="pf-combo-ctrl">` +
+        `<span class="pf-combo-lead" aria-hidden="true"></span>` +
+        `<input type="text" class="pf-combo-inp" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list">` +
+        (allowEmpty ? `<button type="button" class="pf-combo-clr" title="Clear" aria-label="Clear selection" hidden>×</button>` : '') +
+        `<span class="pf-combo-chev" aria-hidden="true">▾</span>` +
+      `</div>` +
+      `<div class="pf-combo-pop" role="listbox" hidden></div>`;
+
+    const lead = host.querySelector('.pf-combo-lead');
+    const inp = host.querySelector('.pf-combo-inp');
+    const clrBtn = host.querySelector('.pf-combo-clr');
+    const pop = host.querySelector('.pf-combo-pop');
+
+    let isOpen = false;
+    let hiIdx = 0;
+    let filtered = [];
+
+    const syncDisplay = () => {
+      const it = findItem(curVal);
+      if (it && !clearOnSelect) {
+        inp.value = mode === 'species' ? `${it.num} ${it.label}` : it.label;
+        if (mode === 'species' || mode === 'boss') {
+          lead.innerHTML = it.spr ? `<img class="pf-combo-spr" src="${it.spr}" alt="">` : '';
+        } else {
+          lead.innerHTML = tpill(it.type);
+        }
+        lead.hidden = !lead.innerHTML;
+      } else {
+        inp.value = '';
+        lead.innerHTML = `<svg class="ui-ic" aria-hidden="true"><use href="#ic-search"/></svg>`;
+        lead.hidden = false;
+      }
+      if (clrBtn) clrBtn.hidden = !curVal || clearOnSelect;
+    };
+
+    const close = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      pop.hidden = true;
+      inp.setAttribute('aria-expanded', 'false');
+      if (_activeComboClose === close) _activeComboClose = null;
+      syncDisplay();
+    };
+
+    const renderList = (query) => {
+      const q = (query || '').trim().toLowerCase();
+      const all = getItems();
+      if (!q) {
+        filtered = all.slice(0, 42);
+      } else {
+        const starts = [];
+        const contains = [];
+        for (let i = 0; i < all.length; i++) {
+          const it = all[i];
+          if (it.label.toLowerCase().startsWith(q) || (it.num && it.num.includes(q))) starts.push(it);
+          else if (it.search.includes(q)) contains.push(it);
+          if (starts.length + contains.length >= 60) break;
+        }
+        filtered = starts.concat(contains).slice(0, 42);
+      }
+      hiIdx = 0;
+      if (!filtered.length) {
+        pop.innerHTML = `<div class="pf-combo-empty">No matches for “${esc(query)}”</div>`;
+        return;
+      }
+      pop.innerHTML = filtered.map((it, idx) => {
+        const activeCls = (idx === hiIdx ? ' is-hi' : '') + (it.val === curVal ? ' is-sel' : '');
+        if (mode === 'move') {
+          return `<button type="button" class="pf-combo-opt${activeCls}" data-cidx="${idx}" role="option">` +
+            `${tpill(it.type)}<span class="pf-combo-nm">${esc(it.label)}</span>` +
+            `<span class="pf-combo-meta">${catImg(it.cat)}<b>${it.bp}</b></span>` +
+          `</button>`;
+        }
+        if (mode === 'boss') {
+          return `<button type="button" class="pf-combo-opt${activeCls}" data-cidx="${idx}" role="option">` +
+            (it.spr ? `<img class="pf-combo-opt-spr" src="${it.spr}" alt="" loading="lazy">` : '') +
+            `<span class="pf-combo-nm"><b>${esc(it.label)}</b><small>${esc(it.sub)}</small></span>` +
+          `</button>`;
+        }
+        return `<button type="button" class="pf-combo-opt${activeCls}" data-cidx="${idx}" role="option">` +
+          (it.spr ? `<img class="pf-combo-opt-spr" src="${it.spr}" alt="" loading="lazy">` : '') +
+          `<span class="pf-combo-num">${it.num}</span>` +
+          `<span class="pf-combo-nm">${esc(it.label)}</span>` +
+          `<span class="pf-combo-types">${(it.types || []).map(tpill).join('')}</span>` +
+        `</button>`;
+      }).join('');
+    };
+
+    const open = (initialQ) => {
+      if (_activeComboClose && _activeComboClose !== close) _activeComboClose();
+      isOpen = true;
+      _activeComboClose = close;
+      renderList(initialQ ?? '');
+      pop.hidden = false;
+      inp.setAttribute('aria-expanded', 'true');
+    };
+
+    const choose = (it) => {
+      if (!it) return;
+      curVal = clearOnSelect ? '' : it.val;
+      close();
+      opts.onSelect?.(it.val, it);
+    };
+
+    inp.addEventListener('focus', () => {
+      if (!isOpen) {
+        inp.value = '';
+        open('');
+      }
+    });
+    inp.addEventListener('click', () => {
+      if (!isOpen) {
+        inp.value = '';
+        open('');
+      }
+    });
+    inp.addEventListener('input', () => {
+      if (!isOpen) open(inp.value);
+      else renderList(inp.value);
+    });
+    inp.addEventListener('keydown', e => {
+      if (!isOpen && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+        e.preventDefault();
+        open('');
+        return;
+      }
+      if (!isOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); inp.blur(); return; }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length) {
+          hiIdx = (hiIdx + 1) % filtered.length;
+          pop.querySelectorAll('.pf-combo-opt').forEach((el, i) => el.classList.toggle('is-hi', i === hiIdx));
+          pop.querySelector('.pf-combo-opt.is-hi')?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length) {
+          hiIdx = (hiIdx - 1 + filtered.length) % filtered.length;
+          pop.querySelectorAll('.pf-combo-opt').forEach((el, i) => el.classList.toggle('is-hi', i === hiIdx));
+          pop.querySelector('.pf-combo-opt.is-hi')?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (filtered[hiIdx]) choose(filtered[hiIdx]);
+      }
+    });
+
+    pop.addEventListener('mousedown', e => {
+      const btn = e.target instanceof Element ? e.target.closest('.pf-combo-opt') : null;
+      if (!btn) return;
+      e.preventDefault();
+      const idx = Number(btn.dataset.cidx);
+      if (filtered[idx]) choose(filtered[idx]);
+    });
+
+    if (clrBtn) {
+      clrBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        curVal = '';
+        close();
+        opts.onSelect?.('', null);
+      });
+    }
+
+    syncDisplay();
+    return {
+      setValue(v) { curVal = v != null ? String(v) : ''; syncDisplay(); },
+      focus() { inp.focus(); },
+      close,
+    };
+  }
+
+  // =========================================================================
+  // 6. Active Party Viewer + Team Planner + Interactive 18-Type Coverage Matrix
+  // =========================================================================
+  let _teamViewMode = 'auto'; // 'auto' | 'synced' | 'planner'
+  let _covSelectedType = -1;
+  let _plannerCombo = null;
+
   function pfActiveParty() {
     if (PF.party && PF.party.length) return PF.party;
     return PF.manualParty || [];
   }
+
+  function pfDisplayedTeam() {
+    const hasSynced = !!(PF.party && PF.party.length);
+    if (_teamViewMode === 'planner') return { team: PF.manualParty || [], isPlanner: true, hasSynced };
+    if (_teamViewMode === 'synced') return { team: PF.party || [], isPlanner: false, hasSynced };
+    return hasSynced
+      ? { team: PF.party, isPlanner: false, hasSynced: true }
+      : { team: PF.manualParty || [], isPlanner: true, hasSynced: false };
+  }
+
+  window.pfSetTeamMode = function(mode) {
+    _teamViewMode = mode === 'planner' ? 'planner' : 'synced';
+    pfRenderParty();
+  };
+
+  window.pfCopySyncedToPlanner = function() {
+    if (!(PF.party && PF.party.length)) {
+      pfToast('No synced party loaded yet to clone.', 'warn');
+      return;
+    }
+    PF.manualParty = PF.party.slice(0, 6).map(m => ({
+      species: m.species,
+      form: m.form || 0,
+      level: m.level || 50,
+      shiny: !!m.shiny,
+      nickname: m.nickname || '',
+      heldItem: m.heldItem || 0,
+      ability: m.ability != null ? m.ability : null,
+      nature: m.nature != null ? m.nature : 0,
+      ivs: Array.isArray(m.ivs) ? m.ivs.slice(0, 6) : [31, 31, 31, 31, 31, 31],
+      evs: Array.isArray(m.evs) ? m.evs.slice(0, 6) : [0, 0, 0, 0, 0, 0],
+      moves: Array.isArray(m.moves) ? m.moves.slice(0, 4) : [],
+    }));
+    _teamViewMode = 'planner';
+    savePfState();
+    pfRenderParty();
+    pfToast(`Cloned ${PF.manualParty.length} synced Pokémon into Team Planner!`);
+  };
+
+  window.pfSelectCovType = function(ti) {
+    _covSelectedType = (_covSelectedType === ti || ti < 0) ? -1 : ti;
+    pfRenderParty();
+  };
+
+  window.pfUpdatePlannerLevel = function(idx, lv) {
+    if (!PF.manualParty || !PF.manualParty[idx]) return;
+    PF.manualParty[idx].level = Math.max(1, Math.min(100, Number(lv) || 50));
+    savePfState();
+    pfRenderParty();
+  };
 
   function pfComputePartyStats(m, p) {
     const lv = m.level || 50;
@@ -3194,21 +3546,14 @@ export function initProfileEngine(deps) {
     return { lv, natNm, pi, mi, ivs, evs, bs, stats };
   }
 
-  window.pfOpenPartyMonDetails = function(idx) {
-    const team = pfActiveParty();
-    const m = team[idx];
-    if (!m) return;
-    const p = dexLookup(m.species, m.form);
-    if (!p) return;
-    const isManual = !(PF.party && PF.party.length);
+  function pfBuildCustomMonPayload(m, p, label) {
     const itemInfo = m.heldItem ? PF_DATA.itemsById[String(m.heldItem)] : null;
     const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || p.ab?.[0] || '';
     const mvIds = (m.moves || []).filter(mid => mid > 0 && MOVES[mid]).slice(0, 4);
     const sp = pfComputePartyStats(m, p);
-    openDexModal(p.i, '', undefined, {
+    return {
       kind: 'party',
-      partyIdx: idx,
-      tr: isManual ? 'Team Planner' : (PF.trainer ? `${PF.trainer}'s Party` : 'Active Party'),
+      tr: label,
       nick: m.nickname || '',
       lv: sp.lv,
       ab: abNm,
@@ -3223,28 +3568,114 @@ export function initProfileEngine(deps) {
       iv: sp.ivs,
       ev: sp.evs,
       sh: m.shiny ? 1 : 0,
-    });
+    };
+  }
+
+  window.pfOpenPartyMonDetails = function(idx) {
+    const { team, isPlanner } = pfDisplayedTeam();
+    const m = team[idx];
+    if (!m) return;
+    const p = dexLookup(m.species, m.form);
+    if (!p) return;
+    const label = isPlanner ? 'Team Planner' : (PF.trainer ? `${PF.trainer}'s Party` : 'Active Party');
+    const payload = pfBuildCustomMonPayload(m, p, label);
+    payload.partyIdx = idx;
+    openDexModal(p.i, '', undefined, payload);
   };
 
   function pfRenderParty() {
     const grid = document.getElementById('pf-party-grid');
     const covGrid = document.getElementById('pf-cov-grid');
     const covSum = document.getElementById('pf-cov-summary');
+    const covCallout = document.getElementById('pf-cov-callout');
+    const covClearBtn = document.getElementById('pf-cov-clear-btn');
+    const kpiBar = document.getElementById('pf-team-kpis');
     if (!grid) return;
-    const team = pfActiveParty();
-    const isManual = !(PF.party && PF.party.length);
+
+    const { team, isPlanner, hasSynced } = pfDisplayedTeam();
+    const syncedCnt = (PF.party || []).length;
+    const planCnt = (PF.manualParty || []).length;
+
+    const scEl = document.getElementById('pf-tm-synced-cnt');
+    const pcEl = document.getElementById('pf-tm-plan-cnt');
+    if (scEl) scEl.textContent = String(syncedCnt);
+    if (pcEl) pcEl.textContent = String(planCnt);
+
+    document.querySelectorAll('#pf-team-mode-bar .pf-seg-btn').forEach(btn => {
+      const want = isPlanner ? 'planner' : 'synced';
+      btn.classList.toggle('active', btn.dataset.tmode === want);
+    });
+    const cloneBtn = document.getElementById('pf-copy-to-plan-btn');
+    if (cloneBtn) cloneBtn.hidden = !hasSynced;
+    const comboWrap = document.getElementById('pf-manual-add-combo');
+    if (comboWrap) comboWrap.hidden = !isPlanner && hasSynced;
+
     const hubParty = document.getElementById('pf-hub-party');
-    if (hubParty) hubParty.textContent = `${team.length} / 6`;
+    if (hubParty) hubParty.textContent = `${pfActiveParty().length} / 6`;
+
+    // Team summary KPI strip
+    if (kpiBar) {
+      if (!team.length) {
+        kpiBar.hidden = true;
+      } else {
+        let lvSum = 0, bstSum = 0, maxSpe = 0, maxSpeNm = '', totalWeak3 = 0;
+        for (const m of team) {
+          const p = dexLookup(m.species, m.form);
+          if (!p) continue;
+          const sp = pfComputePartyStats(m, p);
+          lvSum += sp.lv;
+          bstSum += (p.st?.[6] || 0);
+          if (sp.stats[5] > maxSpe) { maxSpe = sp.stats[5]; maxSpeNm = m.nickname || p.n; }
+        }
+        let seTypes = 0;
+        for (let ti = 0; ti < TYPES.length; ti++) {
+          let w = 0, r = 0, off = 0;
+          for (const m of team) {
+            const p = dexLookup(m.species, m.form);
+            if (!p) continue;
+            let dm = TYPE_CHART[ti][p.t[0]];
+            if (p.t.length > 1) dm *= TYPE_CHART[ti][p.t[1]];
+            if (dm >= 2) w++; else if (dm <= 0.5) r++;
+            const mvs = (m.moves && m.moves.length) ? m.moves : [];
+            let hit = false;
+            for (const mid of mvs) { const mv = MOVES[mid]; if (mv && mv[2] !== 0 && TYPE_CHART[mv[1]][ti] >= 2) hit = true; }
+            if (!mvs.length) for (const st of p.t) if (TYPE_CHART[st][ti] >= 2) hit = true;
+            if (hit) off++;
+          }
+          if (off > 0) seTypes++;
+          if (team.length >= 2 && w >= 2 && r === 0) totalWeak3++;
+        }
+        kpiBar.hidden = false;
+        kpiBar.innerHTML =
+          `<span class="pf-stat-chip"><b>${isPlanner ? 'Team Planner' : 'Live Synced'}</b></span>` +
+          `<span class="pf-stat-chip">Avg <b>Lv ${Math.round(lvSum / team.length)}</b></span>` +
+          `<span class="pf-stat-chip">Avg BST <b>${Math.round(bstSum / team.length)}</b></span>` +
+          `<span class="pf-stat-chip">Fastest <b>${esc(maxSpeNm)} (${maxSpe})</b></span>` +
+          `<span class="pf-stat-chip${totalWeak3 ? ' is-warn' : ' is-ok'}">SE <b>${seTypes}/18</b>${totalWeak3 ? ` · ${totalWeak3} threat${totalWeak3 > 1 ? 's' : ''}` : ' · Balanced'}</span>`;
+      }
+    }
+
     const stLbls = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
     if (!team.length) {
-      grid.innerHTML = Array.from({ length: 6 }, (_, i) =>
-        `<button type="button" class="pf-pmon-empty" onclick="document.getElementById('pf-manual-add-sel')?.focus()">` +
-        `<span class="pf-pmon-empty-slot">Slot ${i + 1}</span>` +
-        `<span class="pf-pmon-empty-cta">+ Add Pokémon</span>` +
-        `</button>`
-      ).join('');
+      if (!isPlanner && !hasSynced) {
+        grid.innerHTML =
+          `<div class="pf-empty-pro" style="grid-column:1/-1">` +
+          `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg></div>` +
+          `<b>No Synced Party Loaded Yet</b>` +
+          `<span>Connect 3DS LiveSync or import a save file, or switch to <b>Team Planner</b> to build a custom 6-slot squad.</span>` +
+          `<div class="pf-row"><button type="button" class="pf-btn pf-btn-sm" onclick="setProfileTab('overview')">Go to Sync &amp; Import →</button>` +
+          `<button type="button" class="pf-btn pf-btn-sm pf-primary" onclick="pfSetTeamMode('planner')">Open Team Planner</button></div>` +
+          `</div>`;
+      } else {
+        grid.innerHTML = Array.from({ length: 6 }, (_, i) =>
+          `<button type="button" class="pf-pmon-empty" onclick="pfFocusPlannerAdder()">` +
+          `<span class="pf-pmon-empty-slot">Slot ${i + 1}</span>` +
+          `<span class="pf-pmon-empty-cta">+ Add Pokémon</span>` +
+          `</button>`
+        ).join('');
+      }
     } else {
-      grid.innerHTML = team.map((m, idx) => {
+      const cards = team.map((m, idx) => {
         const p = dexLookup(m.species, m.form);
         if (!p) return '';
         const spr = (m.shiny && typeof getShinyImg === 'function' ? getShinyImg(p.s) : MON_IMG[p.s]) || MON_IMG[p.s] || '';
@@ -3260,6 +3691,29 @@ export function initProfileEngine(deps) {
         const all31 = sp.ivs.every(v => v === 31);
         const ivSum = all31 ? '6×31 IV' : `IV ${sp.ivs.join('/')}`;
         const evSum = evTot > 0 ? ` · ${evTot} EV` : '';
+
+        // Interactive type filter highlight badge
+        let covRingCls = '';
+        let covBadgeHtml = '';
+        if (_covSelectedType >= 0) {
+          let defM = TYPE_CHART[_covSelectedType][p.t[0]];
+          if (p.t.length > 1) defM *= TYPE_CHART[_covSelectedType][p.t[1]];
+          const mvs = (m.moves && m.moves.length) ? m.moves : [];
+          let hitSe = mvs.some(mid => { const mv = MOVES[mid]; return mv && mv[2] !== 0 && TYPE_CHART[mv[1]][_covSelectedType] >= 2; });
+          if (!mvs.length) hitSe = p.t.some(st => TYPE_CHART[st][_covSelectedType] >= 2);
+          const badges = [];
+          if (defM === 0) { covRingCls = ' is-cov-res'; badges.push('<span class="pf-cov-tag is-imm">IMMUNE</span>'); }
+          else if (defM >= 4) { covRingCls = ' is-cov-weak'; badges.push('<span class="pf-cov-tag is-weak">4× WEAK</span>'); }
+          else if (defM >= 2) { covRingCls = ' is-cov-weak'; badges.push('<span class="pf-cov-tag is-weak">2× WEAK</span>'); }
+          else if (defM <= 0.5) { covRingCls = ' is-cov-res'; badges.push(`<span class="pf-cov-tag is-res">${defM === 0.25 ? '¼×' : '½×'} RES</span>`); }
+          if (hitSe) {
+            if (!covRingCls) covRingCls = ' is-cov-off';
+            badges.push('<span class="pf-cov-tag is-off">⚔ HITS SE</span>');
+          }
+          if (badges.length) covBadgeHtml = `<div class="pf-pmon-covbar">${badges.join('')}</div>`;
+          else covRingCls = ' is-cov-dim';
+        }
+
         const msCells = stLbls.map((lb, si) => {
           const cls = si === sp.pi ? ' ms-plus' : (si === sp.mi ? ' ms-minus' : '');
           const arr = si === sp.pi ? '▲' : (si === sp.mi ? '▼' : '');
@@ -3287,12 +3741,16 @@ export function initProfileEngine(deps) {
         const itHtml = itemInfo
           ? `<span class="clk-inline uc-gift-item" data-item-link="${esc(itKey)}">${itIc}${esc(itemInfo[0])}</span>`
           : '<span class="pf-muted">No Item</span>';
-        return `<article class="dex-card pf-pmon${m.shiny ? ' shiny-card' : ''}" data-party-idx="${idx}" role="button" tabindex="0">` +
+        const lvHtml = isPlanner
+          ? `<input type="number" class="pf-pmon-lv-inp" min="1" max="100" value="${sp.lv}" onclick="event.stopPropagation()" onchange="event.stopPropagation();pfUpdatePlannerLevel(${idx},this.value)" title="Edit planner level" aria-label="Level">`
+          : `<span class="mon-lv">Lv ${sp.lv}</span>`;
+        return `<article class="dex-card pf-pmon${m.shiny ? ' shiny-card' : ''}${covRingCls}" data-party-idx="${idx}" role="button" tabindex="0">` +
+          covBadgeHtml +
           `<div class="dex-card-hdr">` +
             `<div class="dex-nm">` +
               `<span class="dex-num">#${String(p.d).padStart(3, '0')}</span>` +
               `<span class="uc-gift-sp-nm" title="${esc(dispNm)}">${esc(dispNm)}</span>` +
-              `<span class="mon-lv">Lv ${sp.lv}</span>` +
+              lvHtml +
               (m.shiny ? `<span class="shiny-boss-tag" title="Shiny Pokémon"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg>SHINY</span>` : '') +
             `</div>` +
             `<div class="dex-card-hdr-r"><div class="dex-card-types">${(p.t || []).map(tpill).join('')}</div></div>` +
@@ -3311,27 +3769,41 @@ export function initProfileEngine(deps) {
           `<div class="mv-list pf-pmon-mvs">${mvHtml || '<div class="pf-muted" style="font-size:11px;padding:4px 6px">No moves recorded.</div>'}</div>` +
           `<div class="dex-card-foot pf-pmon-foot">` +
             `<div class="pf-pmon-acts">` +
-              `<button type="button" class="pf-pmon-act" onclick="event.stopPropagation();calcLoadPartySlot(${idx})" title="Load into Damage Calculator"><svg class="ui-ic ui-ic-rose" aria-hidden="true"><use href="#ic-swords"/></svg>Calc</button>` +
-              (isManual ? `<button type="button" class="pf-pmon-act is-del" onclick="event.stopPropagation();pfRemoveManualPartyMon(${idx})" title="Remove from Team Planner">✕</button>` : '') +
+              `<button type="button" class="pf-pmon-act" onclick="event.stopPropagation();calcLoadTeamMon(${idx},'a',${isPlanner})" title="Load as Damage Calc Attacker"><svg class="ui-ic ui-ic-rose" aria-hidden="true"><use href="#ic-swords"/></svg>Atk</button>` +
+              `<button type="button" class="pf-pmon-act" onclick="event.stopPropagation();calcLoadTeamMon(${idx},'b',${isPlanner})" title="Load as Damage Calc Defender"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg>Def</button>` +
+              (isPlanner ? `<button type="button" class="pf-pmon-act is-del" onclick="event.stopPropagation();pfRemoveManualPartyMon(${idx})" title="Remove from Team Planner">✕</button>` : '') +
             `</div>` +
             `<span class="dex-card-cta">Details →</span>` +
           `</div>` +
         `</article>`;
-      }).join('');
+      });
+      if (isPlanner && team.length < 6) {
+        for (let i = team.length; i < 6; i++) {
+          cards.push(
+            `<button type="button" class="pf-pmon-empty" onclick="pfFocusPlannerAdder()">` +
+            `<span class="pf-pmon-empty-slot">Slot ${i + 1}</span>` +
+            `<span class="pf-pmon-empty-cta">+ Add Pokémon</span>` +
+            `</button>`
+          );
+        }
+      }
+      grid.innerHTML = cards.join('');
     }
 
-    // 18-Type Defensive Weakness & Offensive Coverage Matrix
+    // 18-Type Defensive Weakness & Offensive Coverage Matrix (Interactive!)
     if (covGrid) {
-      let weakAlerts = [];
+      const weakAlerts = [];
+      const uncoveredTypes = [];
       let seCount = 0;
       covGrid.innerHTML = TYPES.map((tnm, ti) => {
-        let weak = 0, resist = 0, offSe = 0;
+        let weak = 0, resist = 0, immune = 0, offSe = 0;
         for (const m of team) {
           const p = dexLookup(m.species, m.form);
           if (!p) continue;
           let defMult = TYPE_CHART[ti][p.t[0]];
           if (p.t.length > 1) defMult *= TYPE_CHART[ti][p.t[1]];
-          if (defMult >= 2) weak++;
+          if (defMult === 0) immune++;
+          else if (defMult >= 2) weak++;
           else if (defMult <= 0.5) resist++;
           const mvs = (m.moves && m.moves.length) ? m.moves : [];
           let hitSe = false;
@@ -3345,32 +3817,75 @@ export function initProfileEngine(deps) {
           if (hitSe) offSe++;
         }
         if (offSe > 0) seCount++;
-        const danger = team.length >= 2 && weak >= 3 && resist === 0;
-        if (danger) weakAlerts.push(tnm);
-        const safe = team.length >= 2 && resist >= 2 && weak <= 1;
-        return `<div class="pf-cov-cell${danger ? ' is-danger' : safe ? ' is-safe' : ''}">` +
-          `<div style="display:flex;align-items:center;justify-content:space-between">${tpill(ti)}<span class="pf-muted">${offSe > 0 ? '⚔ ' + offSe : '—'}</span></div>` +
-          `<div class="pf-cov-nums"><span style="color:${weak >= 3 ? '#ef4444' : 'inherit'}">Weak ${weak}</span><span style="color:${resist >= 2 ? '#10b981' : 'inherit'}">Res ${resist}</span></div></div>`;
+        else if (team.length > 0) uncoveredTypes.push({ ti, tnm });
+        const defRes = resist + immune;
+        const danger = team.length >= 2 && ((weak >= 3 && defRes === 0) || (weak >= 2 && defRes === 0));
+        if (danger) weakAlerts.push({ ti, tnm, weak });
+        const safe = team.length >= 2 && defRes >= 2 && weak <= 1;
+        const selected = _covSelectedType === ti;
+        return `<button type="button" class="pf-cov-cell${danger ? ' is-danger' : safe ? ' is-safe' : ''}${selected ? ' is-selected' : ''}" onclick="pfSelectCovType(${ti})" title="Click to highlight party members vs ${esc(tnm)}">` +
+          `<div class="pf-cov-top">${tpill(ti)}<span class="pf-cov-off${offSe > 0 ? ' has-se' : ''}">${offSe > 0 ? '⚔ ' + offSe : '—'}</span></div>` +
+          `<div class="pf-cov-nums">` +
+            `<span class="pf-cov-w${weak >= 2 ? ' is-hi' : ''}">W ${weak}</span>` +
+            `<span class="pf-cov-r${defRes >= 2 ? ' is-hi' : ''}">${immune > 0 ? 'I' + immune + '·' : ''}R ${resist}</span>` +
+          `</div>` +
+        `</button>`;
       }).join('');
+
+      if (covClearBtn) covClearBtn.hidden = _covSelectedType < 0;
       if (covSum) {
         covSum.textContent = team.length
-          ? `${seCount}/18 Types Hit Super-Effective` + (weakAlerts.length ? ` · ⚠ Shared Weakness: ${weakAlerts.join(', ')}` : ' · Balanced Defense')
+          ? `${seCount}/18 Types Covered Offensively` + (weakAlerts.length ? ` · ${weakAlerts.length} Unresisted Threat${weakAlerts.length > 1 ? 's' : ''}` : ' · Balanced Defense')
           : 'Add or sync Pokémon to analyze';
+        covSum.className = 'pf-pill' + (team.length ? (weakAlerts.length ? ' is-warn' : ' is-ok') : '');
+      }
+      if (covCallout) {
+        if (!team.length) {
+          covCallout.hidden = true;
+        } else {
+          const parts = [];
+          if (_covSelectedType >= 0) {
+            parts.push(`<span class="pf-cov-focus">Inspecting <b>${esc(TYPES[_covSelectedType])}</b> matchup on party cards above — click type again to clear</span>`);
+          }
+          if (weakAlerts.length) {
+            parts.push(`<div class="pf-cov-strip"><span class="pf-cov-strip-lbl is-warn">Shared Weaknesses (0 Resists):</span>${weakAlerts.map(w => `<button type="button" class="pf-cov-chip" onclick="pfSelectCovType(${w.ti})">${tpill(w.ti)} <b>${w.weak}×</b></button>`).join('')}</div>`);
+          }
+          if (uncoveredTypes.length && uncoveredTypes.length <= 10) {
+            parts.push(`<div class="pf-cov-strip"><span class="pf-cov-strip-lbl">No Super-Effective Move vs:</span>${uncoveredTypes.map(u => `<button type="button" class="pf-cov-chip" onclick="pfSelectCovType(${u.ti})">${tpill(u.ti)}</button>`).join('')}</div>`);
+          }
+          covCallout.hidden = !parts.length;
+          covCallout.innerHTML = parts.join('');
+        }
       }
     }
   }
 
-  window.pfAddManualPartyMon = function() {
-    const sel = document.getElementById('pf-manual-add-sel');
-    if (!sel || !sel.value) return;
-    const p = DEX_BY_I[Number(sel.value)];
+  window.pfFocusPlannerAdder = function() {
+    _teamViewMode = 'planner';
+    pfRenderParty();
+    _plannerCombo?.focus();
+  };
+
+  window.pfAddManualPartyByIdx = function(pidx) {
+    const p = DEX_BY_I[Number(pidx)];
     if (!p) return;
     if (!PF.manualParty) PF.manualParty = [];
-    if (PF.manualParty.length >= 6) { alert('Party planner already has 6 Pokémon.'); return; }
+    if (PF.manualParty.length >= 6) {
+      pfToast('Team Planner already has 6 Pokémon — remove one first.', 'warn');
+      return;
+    }
     const topMoves = (p.ls || []).slice(-4).map(x => x[1]);
-    PF.manualParty.push({ species: p.d, form: p.f, level: 50, shiny: false, heldItem: 0, ability: null, nature: 0, ivs: [31,31,31,31,31,31], evs: [0,0,0,0,0,0], moves: topMoves });
+    PF.manualParty.push({
+      species: p.d, form: p.f, level: 50, shiny: false, heldItem: 0,
+      ability: null, nature: 0, ivs: [31, 31, 31, 31, 31, 31], evs: [0, 0, 0, 0, 0, 0], moves: topMoves,
+    });
+    _teamViewMode = 'planner';
     savePfState();
     pfRenderParty();
+    pfToast(`Added ${p.n} to Team Planner.`);
+  };
+  window.pfAddManualPartyMon = function() {
+    _plannerCombo?.focus();
   };
   window.pfRemoveManualPartyMon = function(idx) {
     if (!PF.manualParty) return;
@@ -3380,9 +3895,9 @@ export function initProfileEngine(deps) {
   };
 
   window.pfOpenObsOverlay = function() {
-    const team = pfActiveParty();
+    const { team } = pfDisplayedTeam();
     const w = window.open('', 'bb2_obs_overlay', 'width=860,height=190');
-    if (!w) { alert('Allow pop-ups to open the OBS Stream Overlay window.'); return; }
+    if (!w) { pfToast('Allow pop-ups to open the OBS Stream Overlay window.', 'warn'); return; }
     const cards = team.map(m => {
       const p = dexLookup(m.species, m.form);
       if (!p) return '';
@@ -3400,302 +3915,1112 @@ export function initProfileEngine(deps) {
   };
 
   // =========================================================================
-  // 7. 40-Box PC Storage Inspector
+  // 7. 40-Box PC Storage Inspector (Split Inspector, 6×5 Layout, Filters & Pager)
   // =========================================================================
-  window.pfRenderBoxes = function() {
+  const BOX_PAGE_SIZE = 60;
+  let _boxPage = 0;
+  let _boxSelected = null; // { box: number, slot: number } | null
+  let _boxMapOpen = false;
+
+  function _resolveBoxMonMeta(m) {
+    const p = dexLookup(m.species, m.form);
+    const itNm = m.heldItem ? (PF_DATA.itemsById[String(m.heldItem)]?.[0] || '') : '';
+    const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || p?.ab?.[0] || '';
+    const mvNms = (m.moves || []).map(mid => MOVES[mid]?.[0] || '').filter(Boolean);
+    return { name: p?.n || ('#' + m.species), types: p?.t || [], itemName: itNm, abilityName: abNm, moveNames: mvNms };
+  }
+
+  function _findStoredMon(boxIdx, slotIdx) {
+    const b = PF.boxes[boxIdx];
+    const m = b?.mons?.find(x => Number(x.slot) === Number(slotIdx));
+    if (!m) return null;
+    return Object.assign({ _box: boxIdx, _bname: b.name || ('Box ' + (boxIdx + 1)) }, m);
+  }
+
+  function pfRenderBoxInspector() {
+    const panel = document.getElementById('pf-box-inspector');
+    if (!panel) return;
+    if (!_boxSelected) {
+      panel.innerHTML =
+        `<div class="pf-insp-empty">` +
+          `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
+          `<b>Select a Stored Pokémon</b>` +
+          `<span>Click any Pokémon in the grid to inspect its IVs, EVs, nature, moveset, and send it straight to the Damage Calc or Team Planner.</span>` +
+        `</div>`;
+      return;
+    }
+    const m = _findStoredMon(_boxSelected.box, _boxSelected.slot);
+    if (!m) {
+      _boxSelected = null;
+      pfRenderBoxInspector();
+      return;
+    }
+    const p = dexLookup(m.species, m.form);
+    if (!p) return;
+    const spr = (m.shiny && typeof getShinyImg === 'function' ? getShinyImg(p.s) : MON_IMG[p.s]) || MON_IMG[p.s] || '';
+    const itemInfo = m.heldItem ? PF_DATA.itemsById[String(m.heldItem)] : null;
+    const itKey = itemInfo ? itemInfo[1] : '';
+    const itIc = (itKey && ITEM_ICONS[itKey]) ? `<img class="uc-gift-inline-ic" src="${ITEM_ICONS[itKey]}" alt="">` : '';
+    const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || p.ab?.[0] || '—';
+    const abKey = abNm !== '—' ? abNm.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    const sp = pfComputePartyStats(m, p);
+    const natMeta = getNatureMultipliers(m.nature || 0);
+    const perfCount = countPerfectIvs(sp.ivs);
+    const ivTotal = sumIvs(sp.ivs);
+    const evTotal = sp.evs.reduce((a, b) => a + b, 0);
+    const stLbls = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+    const statRows = stLbls.map((lb, si) => {
+      const cls = si === sp.pi ? ' is-plus' : (si === sp.mi ? ' is-minus' : '');
+      const ivCls = sp.ivs[si] === 31 ? ' is-31' : (sp.ivs[si] === 0 ? ' is-0' : '');
+      return `<div class="pf-insp-stat${cls}">` +
+        `<span class="pf-insp-slbl">${lb}${si === sp.pi ? '▲' : (si === sp.mi ? '▼' : '')}</span>` +
+        `<b class="pf-insp-sval">${sp.stats[si]}</b>` +
+        `<span class="pf-insp-siv${ivCls}">IV ${sp.ivs[si]}</span>` +
+        `<span class="pf-insp-sev">${sp.evs[si] > 0 ? '+' + sp.evs[si] : '·'}</span>` +
+      `</div>`;
+    }).join('');
+    const mvHtml = (m.moves || []).filter(mid => mid > 0 && MOVES[mid]).slice(0, 4).map(mid => {
+      const mv = MOVES[mid];
+      const bp = mv[3] > 1 ? String(mv[3]) : (mv[3] === 1 ? 'Var' : '—');
+      return `<div class="mv-row clk-row pf-pmon-mv" data-move-link="${mid}" role="button" tabindex="0">` +
+        `${tpill(mv[1])}<span class="mv-nm"><span class="uc-mv-txt">${esc(mv[0])}</span></span>${catImg(mv[2])}<span class="mv-bp">${bp}</span>` +
+      `</div>`;
+    }).join('');
+
+    const genderGlyph = m.gender === 'M' ? ' <span style="color:#38bdf8" title="Male">♂</span>' : (m.gender === 'F' ? ' <span style="color:#f472b6" title="Female">♀</span>' : '');
+    const haTag = m.hiddenAbility ? ' <small title="Hidden Ability">(HA)</small>' : '';
+
+    panel.innerHTML =
+      `<div class="pf-insp-head">` +
+        `<img class="pf-insp-spr${m.shiny ? ' is-shiny' : ''}" src="${spr}" alt="${esc(p.n)}">` +
+        `<div class="pf-insp-id">` +
+          `<div class="pf-insp-loc">${esc(m._bname)} · Slot ${(m.slot || 0) + 1}</div>` +
+          `<div class="pf-insp-name">${m.egg ? 'Egg (' + esc(p.n) + ')' : esc(m.nickname || p.n)}${genderGlyph} ${m.shiny ? '<span class="shiny-boss-tag"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg>SHINY</span>' : ''}</div>` +
+          `<div class="pf-insp-sub">#${String(p.d).padStart(3, '0')} ${esc(p.n)} · <b>Lv ${sp.lv}</b>${m.friendship != null ? ` · ♥${m.friendship}` : ''}</div>` +
+          `<div class="pf-insp-types">${(p.t || []).map(tpill).join('')}</div>` +
+        `</div>` +
+      `</div>` +
+      `<div class="pf-insp-kv-grid">` +
+        `<div class="pf-insp-kv"><span>Nature</span><b>${esc(sp.natNm)}</b><small>${esc(natMeta.label)}</small></div>` +
+        `<div class="pf-insp-kv"><span>Ability</span><b class="clk-inline" data-ab-link="${esc(abKey)}">${esc(abNm)}</b>${haTag}</div>` +
+        `<div class="pf-insp-kv"><span>Held Item</span>${itemInfo ? `<b class="clk-inline uc-gift-item" data-item-link="${esc(itKey)}">${itIc}${esc(itemInfo[0])}</b>` : '<b class="pf-muted">None</b>'}</div>` +
+        `<div class="pf-insp-kv"><span>IVs / EVs</span><b>${perfCount === 6 ? '6×31' : `${ivTotal}/186 (${perfCount}×31)`}</b><small>${evTotal} EV</small></div>` +
+      `</div>` +
+      `<div class="pf-insp-stats">${statRows}</div>` +
+      `<div class="pf-insp-mvs">${mvHtml || '<div class="pf-muted" style="font-size:11px">No moves recorded.</div>'}</div>` +
+      `<div class="pf-insp-acts">` +
+        `<button type="button" class="pf-btn pf-btn-sm pf-primary" onclick="pfSendBoxMonToCalc(${m._box},${m.slot},'a')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg> → Attacker</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="pfSendBoxMonToCalc(${m._box},${m.slot},'b')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> → Defender</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="pfAddBoxMonToPlanner(${m._box},${m.slot})">+ Planner</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="pfOpenStoredMonModal(${m._box},${m.slot})">Full Sheet →</button>` +
+      `</div>`;
+  }
+
+  window.pfSelectBoxMon = function(boxIdx, slotIdx) {
+    _boxSelected = { box: Number(boxIdx), slot: Number(slotIdx) };
+    document.querySelectorAll('#pf-box-grid .pf-box-slot').forEach(el => {
+      const on = Number(el.dataset.box) === _boxSelected.box && Number(el.dataset.slot) === _boxSelected.slot;
+      el.classList.toggle('is-selected', on);
+    });
+    pfRenderBoxInspector();
+  };
+
+  window.pfSendBoxMonToCalc = function(boxIdx, slotIdx, side) {
+    const m = _findStoredMon(boxIdx, slotIdx);
+    if (!m) return;
+    calcLoadMonObjTo(side || 'a', m, `${m._bname} Slot ${(m.slot || 0) + 1}`);
+    setProfileTab('calc');
+    pfToast(`Loaded ${m.nickname || dexLookup(m.species, m.form)?.n || 'Pokémon'} into Damage Calc (${side === 'b' ? 'Defender' : 'Attacker'}).`);
+  };
+
+  window.pfAddBoxMonToPlanner = function(boxIdx, slotIdx) {
+    const m = _findStoredMon(boxIdx, slotIdx);
+    if (!m) return;
+    if (!PF.manualParty) PF.manualParty = [];
+    if (PF.manualParty.length >= 6) {
+      pfToast('Team Planner already has 6 Pokémon.', 'warn');
+      return;
+    }
+    PF.manualParty.push({
+      species: m.species, form: m.form || 0, level: m.level || 50, shiny: !!m.shiny,
+      nickname: m.nickname || '', heldItem: m.heldItem || 0, ability: m.ability ?? null,
+      nature: m.nature || 0,
+      ivs: Array.isArray(m.ivs) ? m.ivs.slice(0, 6) : [31, 31, 31, 31, 31, 31],
+      evs: Array.isArray(m.evs) ? m.evs.slice(0, 6) : [0, 0, 0, 0, 0, 0],
+      moves: Array.isArray(m.moves) ? m.moves.slice(0, 4) : [],
+    });
+    savePfState();
+    pfRenderParty();
+    pfToast(`Added ${m.nickname || dexLookup(m.species, m.form)?.n || 'Pokémon'} to Team Planner!`);
+  };
+
+  window.pfOnBoxSelectChange = function() {
+    _boxPage = 0;
+    pfRenderBoxes();
+  };
+
+  window.pfStepBox = function(delta) {
+    const sel = document.getElementById('pf-box-sel');
+    if (!sel) return;
+    const totalBoxes = PF.boxesTotal || 40;
+    let next = sel.value === 'all' ? (delta > 0 ? 0 : totalBoxes - 1) : Number(sel.value) + delta;
+    if (next < 0) next = totalBoxes - 1;
+    if (next >= totalBoxes) next = 0;
+    sel.value = String(next);
+    _boxPage = 0;
+    pfRenderBoxes();
+  };
+
+  window.pfJumpToBox = function(boxIdx) {
+    const sel = document.getElementById('pf-box-sel');
+    if (sel) sel.value = String(boxIdx);
+    _boxPage = 0;
+    pfRenderBoxes();
+  };
+
+  window.pfToggleBoxMap = function() {
+    _boxMapOpen = !_boxMapOpen;
+    const mapEl = document.getElementById('pf-box-map');
+    const btn = document.getElementById('pf-box-map-btn');
+    if (mapEl) mapEl.hidden = !_boxMapOpen;
+    if (btn) {
+      btn.classList.toggle('is-active', _boxMapOpen);
+      btn.setAttribute('aria-expanded', _boxMapOpen ? 'true' : 'false');
+    }
+    if (_boxMapOpen) pfRenderBoxes();
+  };
+
+  window.pfSetBoxPage = function(pg) {
+    _boxPage = Math.max(0, Number(pg) || 0);
+    pfRenderBoxes();
+  };
+
+  window.pfResetBoxFilters = function() {
+    const q = document.getElementById('pf-box-q');
+    const tp = document.getElementById('pf-box-type');
+    const iv = document.getElementById('pf-box-iv');
+    const so = document.getElementById('pf-box-sort');
+    const sh = document.getElementById('pf-box-shiny');
+    const it = document.getElementById('pf-box-item');
+    const eg = document.getElementById('pf-box-hideeggs');
+    if (q) q.value = '';
+    if (tp) tp.value = '-1';
+    if (iv) iv.value = '0';
+    if (so) so.value = 'box';
+    if (sh) sh.checked = false;
+    if (it) it.checked = false;
+    if (eg) eg.checked = false;
+    _boxPage = 0;
+    pfRenderBoxes();
+  };
+
+  window.pfRenderBoxes = function(resetPage) {
     const sel = document.getElementById('pf-box-sel');
     const grid = document.getElementById('pf-box-grid');
     const sum = document.getElementById('pf-box-summary');
+    const kpisEl = document.getElementById('pf-box-kpis');
+    const mapEl = document.getElementById('pf-box-map');
+    const pagerEl = document.getElementById('pf-box-pager');
+    const resetBtn = document.getElementById('pf-box-reset-btn');
     if (!sel || !grid) return;
-    const totalBoxes = PF.boxesTotal || 40;
-    const allMons = [];
-    for (let bi = 0; bi < totalBoxes; bi++) {
-      const b = PF.boxes[bi];
-      if (b && Array.isArray(b.mons)) {
-        for (const m of b.mons) allMons.push(Object.assign({ _box: bi, _bname: b.name || ('Box ' + (bi + 1)) }, m));
-      }
-    }
-    if (sum) sum.textContent = `${allMons.length.toLocaleString()} Stored Pokémon`;
-    const hubBoxes = document.getElementById('pf-hub-boxes');
-    if (hubBoxes) hubBoxes.textContent = allMons.length ? `${allMons.length.toLocaleString()} stored` : `0 / ${totalBoxes}`;
+    if (resetPage) _boxPage = 0;
 
+    const totalBoxes = PF.boxesTotal || 40;
+    const { allMons, stats } = flattenBoxes(PF.boxes, totalBoxes);
+
+    if (sum) sum.textContent = `${stats.totalStored.toLocaleString()} Stored · ${stats.occupiedBoxes}/${totalBoxes} Boxes`;
+    const hubBoxes = document.getElementById('pf-hub-boxes');
+    if (hubBoxes) hubBoxes.textContent = stats.totalStored ? `${stats.totalStored.toLocaleString()} stored` : `0 / ${totalBoxes}`;
+
+    // Populate Box Selector cleanly preserving current selection
     const prevVal = sel.value || 'all';
-    const opts = [`<option value="all">All Boxes (${allMons.length})</option>`];
+    const opts = [`<option value="all">All Boxes (${stats.totalStored})</option>`];
     for (let bi = 0; bi < totalBoxes; bi++) {
       const b = PF.boxes[bi];
-      const cnt = b?.mons?.length || 0;
+      const cnt = stats.perBoxCounts[bi] || 0;
       const bnm = b?.name || ('Box ' + (bi + 1));
       opts.push(`<option value="${bi}">${esc(bnm)} (${cnt}/30)</option>`);
     }
     sel.innerHTML = opts.join('');
     sel.value = prevVal;
 
-    const q = (document.getElementById('pf-box-q')?.value || '').trim().toLowerCase();
-    const shinyOnly = !!document.getElementById('pf-box-shiny')?.checked;
-    const dexSort = !!document.getElementById('pf-box-dexsort')?.checked;
+    // Compact Inline Summary Ribbon (zero vertical bloat)
+    if (kpisEl) {
+      kpisEl.hidden = !stats.totalStored;
+      if (stats.totalStored) {
+        kpisEl.innerHTML =
+          `<span class="pf-stat-chip"><b>${stats.totalStored.toLocaleString()}</b> / ${(totalBoxes * 30).toLocaleString()} stored</span>` +
+          `<span class="pf-stat-chip"><b>${stats.occupiedBoxes}</b>/${totalBoxes} boxes</span>` +
+          `<span class="pf-stat-chip is-gold">★ <b>${stats.shinies}</b> shinies</span>` +
+          `<span class="pf-stat-chip"><b>${stats.holdingItem}</b> held items</span>` +
+          `<span class="pf-stat-chip"><b>${stats.eggs}</b> eggs</span>`;
+      }
+    }
 
-    let list = sel.value === 'all' ? allMons.slice() : allMons.filter(m => String(m._box) === sel.value);
-    if (shinyOnly) list = list.filter(m => m.shiny);
-    if (q) {
-      list = list.filter(m => {
-        const p = dexLookup(m.species, m.form);
-        const itNm = m.heldItem ? (PF_DATA.itemsById[String(m.heldItem)]?.[0] || '') : '';
-        const abNm = m.ability != null ? (PF_DATA.abilities[m.ability] || '') : '';
-        const mvNms = (m.moves || []).map(mid => MOVES[mid]?.[0] || '').join(' ');
-        const hay = `${p?.n || ''} ${m.nickname || ''} #${m.species} ${itNm} ${abNm} ${mvNms}`.toLowerCase();
-        return hay.includes(q);
-      });
+    // Visual 40-Box Jump Map
+    if (mapEl && _boxMapOpen) {
+      mapEl.hidden = false;
+      mapEl.innerHTML =
+        `<button type="button" class="pf-bmap-tile${sel.value === 'all' ? ' active' : ''}" onclick="pfJumpToBox('all')">` +
+          `<b>All</b><span>${stats.totalStored}</span>` +
+        `</button>` +
+        Array.from({ length: totalBoxes }, (_, bi) => {
+          const b = PF.boxes[bi];
+          const cnt = stats.perBoxCounts[bi] || 0;
+          const hasShiny = !!(b?.mons?.some(m => m.shiny));
+          const pct = Math.round((cnt / 30) * 100);
+          const on = sel.value === String(bi);
+          return `<button type="button" class="pf-bmap-tile${on ? ' active' : ''}${cnt === 0 ? ' is-empty' : ''}${hasShiny ? ' has-shiny' : ''}" onclick="pfJumpToBox(${bi})" title="${esc(b?.name || ('Box ' + (bi + 1)))}: ${cnt}/30">` +
+            `<b>B${bi + 1}</b><span>${cnt}/30</span><i class="pf-bmap-bar"><i style="width:${pct}%"></i></i>` +
+          `</button>`;
+        }).join('');
     }
-    if (dexSort) {
-      list.sort((a, b) => (a.egg ? 1 : 0) - (b.egg ? 1 : 0) || a.species - b.species || (a.form || 0) - (b.form || 0));
-    }
-    if (!list.length) {
-      grid.innerHTML = allMons.length
-        ? `<div class="pf-empty-pro" style="grid-column:1/-1"><b>No matching Pokémon</b><span>Try clearing your search or turning off Shiny Only.</span></div>`
-        : `<div class="pf-empty-pro" style="grid-column:1/-1">` +
-          `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
-          `<b>No PC Boxes Loaded Yet</b>` +
-          `<span>Import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file or tap <b>40 Boxes</b> while connected to 3DS LiveSync.</span>` +
-          `<button type="button" class="pf-btn pf-btn-sm" onclick="setProfileTab('overview')">Go to Sync &amp; Import →</button>` +
-          `</div>`;
+
+    const q = (document.getElementById('pf-box-q')?.value || '').trim();
+    const typeIdx = Number(document.getElementById('pf-box-type')?.value ?? -1);
+    const minPerfectIvs = Number(document.getElementById('pf-box-iv')?.value ?? 0);
+    const sort = document.getElementById('pf-box-sort')?.value || 'box';
+    const shinyOnly = !!document.getElementById('pf-box-shiny')?.checked;
+    const itemOnly = !!document.getElementById('pf-box-item')?.checked;
+    const hideEggs = !!document.getElementById('pf-box-hideeggs')?.checked;
+    const hasFilter = !!(q || typeIdx >= 0 || minPerfectIvs > 0 || shinyOnly || itemOnly || hideEggs || sort !== 'box');
+    if (resetBtn) resetBtn.hidden = !hasFilter;
+
+    if (!allMons.length) {
+      if (pagerEl) pagerEl.hidden = true;
+      grid.classList.remove('is-single-box');
+      grid.innerHTML =
+        `<div class="pf-empty-pro" style="grid-column:1/-1">` +
+        `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
+        `<b>No PC Boxes Loaded Yet</b>` +
+        `<span>Import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file or tap <b>40 Boxes</b> while connected to 3DS LiveSync.</span>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="setProfileTab('overview')">Go to Sync &amp; Import →</button>` +
+        `</div>`;
+      _boxSelected = null;
+      pfRenderBoxInspector();
       return;
     }
-    grid.innerHTML = list.slice(0, 240).map((m, idx) => {
+
+    const list = filterAndSortBoxMons(
+      allMons,
+      {
+        boxFilter: sel.value,
+        query: q,
+        typeIdx,
+        shinyOnly,
+        itemOnly,
+        eggFilter: hideEggs ? 'hide' : 'all',
+        minPerfectIvs,
+        sort,
+      },
+      _resolveBoxMonMeta,
+    );
+
+    // Auto-select first matching mon if nothing selected yet
+    if (!_boxSelected && list.length) {
+      _boxSelected = { box: list[0]._box, slot: list[0].slot };
+    }
+
+    const renderSlotTile = (m) => {
       const p = dexLookup(m.species, m.form);
       if (!p) return '';
       const spr = (m.shiny && typeof getShinyImg === 'function' ? getShinyImg(p.s) : MON_IMG[p.s]) || MON_IMG[p.s] || '';
-      const itNm = m.heldItem ? (PF_DATA.itemsById[String(m.heldItem)]?.[0] || '') : '';
-      return `<div class="pf-box-slot${m.shiny ? ' is-shiny' : ''}" onclick="pfOpenStoredMonModal(${m._box},${m.slot})" title="${esc(p.n)} · ${esc(m._bname)} Slot ${(m.slot || 0) + 1}${itNm ? ' · @ ' + itNm : ''}">` +
-        `<img src="${spr}" alt="${esc(p.n)}" loading="lazy">` +
-        `<div class="pf-box-nm">${m.shiny ? '✨' : ''}${m.egg ? '🥚 Egg' : esc(m.nickname || p.n)}</div>` +
-        `<div class="pf-box-sub">${esc(m._bname)} · Lv ${m.level || '?'}</div></div>`;
-    }).join('');
+      const itemInfo = m.heldItem ? PF_DATA.itemsById[String(m.heldItem)] : null;
+      const itKey = itemInfo ? itemInfo[1] : '';
+      const itBadge = (itKey && ITEM_ICONS[itKey]) ? `<img class="pf-box-it-ic" src="${ITEM_ICONS[itKey]}" alt="" title="${esc(itemInfo[0])}">` : (itemInfo ? '<span class="pf-box-it-dot" title="' + esc(itemInfo[0]) + '"></span>' : '');
+      const isSel = _boxSelected && _boxSelected.box === m._box && _boxSelected.slot === m.slot;
+      const perf = countPerfectIvs(m.ivs);
+      return `<button type="button" class="pf-box-slot${m.shiny ? ' is-shiny' : ''}${isSel ? ' is-selected' : ''}" data-box="${m._box}" data-slot="${m.slot}" onclick="pfSelectBoxMon(${m._box},${m.slot})" ondblclick="pfOpenStoredMonModal(${m._box},${m.slot})" title="${esc(p.n)} · ${esc(m._bname)} Slot ${(m.slot || 0) + 1}${itemInfo ? ' · @ ' + itemInfo[0] : ''}">` +
+        `<span class="pf-box-badges">${m.shiny ? '<span class="pf-box-sh" aria-hidden="true">★</span>' : ''}${perf >= 5 ? `<span class="pf-box-ivb">${perf}V</span>` : ''}${itBadge}</span>` +
+        `<img class="pf-box-spr" src="${spr}" alt="${esc(p.n)}" loading="lazy">` +
+        `<div class="pf-box-nm">${m.egg ? 'Egg' : esc(m.nickname || p.n)}</div>` +
+        `<div class="pf-box-sub">${sel.value === 'all' ? esc(m._bname) + ' · ' : ''}Lv ${m.level || '?'}</div>` +
+      `</button>`;
+    };
+
+    // Single Box authentic 6×5 (30-slot) layout when viewing one box without active filter/custom sort
+    if (sel.value !== 'all' && !hasFilter) {
+      const boxIdx = Number(sel.value);
+      const slots = buildSingleBoxGrid(allMons, boxIdx);
+      grid.classList.add('is-single-box');
+      if (pagerEl) pagerEl.hidden = true;
+      grid.innerHTML = slots.map((m, si) => {
+        if (!m) return `<div class="pf-box-slot is-empty" aria-hidden="true"><span>${si + 1}</span></div>`;
+        return renderSlotTile(m);
+      }).join('');
+      pfRenderBoxInspector();
+      return;
+    }
+
+    grid.classList.remove('is-single-box');
+    if (!list.length) {
+      if (pagerEl) pagerEl.hidden = true;
+      grid.innerHTML = `<div class="pf-empty-pro" style="grid-column:1/-1"><b>No matching Pokémon</b><span>Try clearing one of your active filters or switching back to All Boxes.</span><button type="button" class="pf-btn pf-btn-sm" onclick="pfResetBoxFilters()">Reset Filters</button></div>`;
+      pfRenderBoxInspector();
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(list.length / BOX_PAGE_SIZE));
+    if (_boxPage >= totalPages) _boxPage = totalPages - 1;
+    const start = _boxPage * BOX_PAGE_SIZE;
+    const slice = list.slice(start, start + BOX_PAGE_SIZE);
+    grid.innerHTML = slice.map(renderSlotTile).join('');
+
+    if (pagerEl) {
+      if (list.length > BOX_PAGE_SIZE) {
+        pagerEl.hidden = false;
+        pagerEl.innerHTML =
+          `<span class="pf-muted">Showing <b>${start + 1}–${Math.min(start + BOX_PAGE_SIZE, list.length)}</b> of <b>${list.length.toLocaleString()}</b> matches</span>` +
+          `<div class="pf-row">` +
+            `<button type="button" class="pf-btn pf-btn-sm" ${_boxPage <= 0 ? 'disabled' : ''} onclick="pfSetBoxPage(${_boxPage - 1})">‹ Prev</button>` +
+            `<span class="pf-pill">Page ${_boxPage + 1} / ${totalPages}</span>` +
+            `<button type="button" class="pf-btn pf-btn-sm" ${_boxPage >= totalPages - 1 ? 'disabled' : ''} onclick="pfSetBoxPage(${_boxPage + 1})">Next ›</button>` +
+          `</div>`;
+      } else {
+        pagerEl.hidden = true;
+      }
+    }
+    pfRenderBoxInspector();
   };
 
   window.pfOpenStoredMonModal = function(boxIdx, slotIdx) {
-    const b = PF.boxes[boxIdx];
-    const m = b?.mons?.find(x => x.slot === slotIdx);
+    const m = _findStoredMon(boxIdx, slotIdx);
     if (!m) return;
     const p = dexLookup(m.species, m.form);
     if (!p) return;
-    openDexModal(p.i);
+    const payload = pfBuildCustomMonPayload(m, p, `${m._bname} · Slot ${(m.slot || 0) + 1}`);
+    openDexModal(p.i, '', undefined, payload);
   };
 
   // =========================================================================
-  // 8. Built-in Redux Gen 5 Battle Damage Calculator
+  // 8. Built-in Redux Gen 5 Battle Damage Calculator (Showdown-Grade Workbench)
   // =========================================================================
-  const CALC_ITEMS = [
-    ['', 'No Item'], ['lifeorb', 'Life Orb (1.3×)'], ['choiceband', 'Choice Band (1.5× Atk)'],
-    ['choicespecs', 'Choice Specs (1.5× SpA)'], ['expertbelt', 'Expert Belt (1.2× SE)'],
-    ['muscleband', 'Muscle Band (1.1× Phys)'], ['wiseglasses', 'Wise Glasses (1.1× Spec)'],
-    ['typeboost', 'Type-Boost Item (1.2×)'], ['gem', 'Type Gem (1.3×)'],
-    ['assaultvest', 'Assault Vest (1.5× SpD)'], ['eviolite', 'Eviolite (1.5× Def/SpD)']
+  const CALC_COMMON_ABILITIES = [
+    'Adaptability', 'Aerilate', 'Analytic', 'Chlorophyll', 'Dry Skin', 'Earth Eater',
+    'Filter', 'Flash Fire', 'Fur Coat', 'Galvanize', 'Gorilla Tactics', 'Guts', 'Heatproof',
+    'Huge Power', 'Hustle', 'Ice Scales', 'Iron Fist', 'Levitate', 'Lightning Rod',
+    'Marvel Scale', 'Mega Launcher', 'Mold Breaker', 'Motor Drive', 'Multiscale',
+    'Pixilate', 'Prism Armor', 'Pure Power', 'Quick Feet', 'Reckless', 'Refrigerate',
+    'Sand Force', 'Sand Rush', 'Sap Sipper', 'Scrappy', 'Shadow Shield', 'Sheer Force',
+    'Slush Rush', 'Sniper', 'Solar Power', 'Solid Rock', 'Storm Drain', 'Strong Jaw',
+    'Swift Swim', 'Technician', 'Teravolt', 'Thick Fat', 'Tinted Lens', 'Tough Claws',
+    'Turboblaze', 'Volt Absorb', 'Water Absorb', 'Wonder Guard',
   ];
+
+  function _defaultMovesFor(p) {
+    const mvs = (p?.ls || []).map(x => x[1]).filter(mid => MOVES[mid] && MOVES[mid][3] > 0).slice(-4);
+    return mvs.length ? mvs : [33];
+  }
+
+  function _makeCalcSide(pidx, isOffense) {
+    const p = DEX_BY_I[pidx] || DEX[0];
+    const mvs = _defaultMovesFor(p);
+    const ab = (p?.ab || []).find(a => a && a !== '--') || '';
+    const isSpec = p && p.st && p.st[3] > p.st[1];
+    return {
+      pidx: p?.i || 1,
+      lv: 50,
+      nat: 0,
+      item: '',
+      ab,
+      status: '',
+      ivs: [31, 31, 31, 31, 31, 31],
+      evs: isOffense ? (isSpec ? [0, 0, 0, 252, 0, 252] : [0, 252, 0, 0, 0, 252]) : [0, 0, 0, 0, 0, 0],
+      stages: [0, 0, 0, 0, 0, 0],
+      moveId: mvs[0] || 33,
+      moves: mvs,
+      hpPct: 100,
+      sourceLabel: '',
+    };
+  }
+
+  const _defCalcA = DEX_BASE_BY_ID.get(445)?.i || DEX[0]?.i || 1;
+  const _defCalcB = DEX_BASE_BY_ID.get(612)?.i || DEX[3]?.i || 4;
   const CALC = {
-    a: { pidx: DEX[0]?.i || 1, lv: 50, nat: 0, item: '', ab: '', iv: 31, evAtk: 252, evSpa: 252, stage: 0, moveId: 0, moves: [] },
-    b: { pidx: DEX[3]?.i || 4, lv: 50, nat: 0, item: '', ab: '', iv: 31, evHp: 0, evDef: 0, evSpd: 0, stage: 0, moves: [] },
+    a: _makeCalcSide(_defCalcA, true),
+    b: _makeCalcSide(_defCalcB, false),
+    activeSide: 'a', // 'a' = Attacker -> Defender, 'b' = Defender Counter -> Attacker
+  };
+  let _lastCalcSummary = '';
+
+  function _calcSpec(p) {
+    return {
+      id: p.d,
+      name: p.n,
+      types: p.t || [0],
+      baseStats: (p.st || [50, 50, 50, 50, 50, 50]).slice(0, 6),
+      abilities: p.ab || [],
+    };
+  }
+
+  function _calcReadField() {
+    return {
+      weather: document.getElementById('calc-weather')?.value || '',
+      terrain: document.getElementById('calc-terrain')?.value || '',
+      crit: !!document.getElementById('calc-crit')?.checked,
+      reflect: !!document.getElementById('calc-reflect')?.checked,
+      lightScreen: !!document.getElementById('calc-lightscreen')?.checked,
+      spread: !!document.getElementById('calc-doubles')?.checked,
+      helpingHand: !!document.getElementById('calc-helpinghand')?.checked,
+      gravity: !!document.getElementById('calc-gravity')?.checked,
+      trickRoom: !!document.getElementById('calc-tr')?.checked,
+      stealthRock: !!document.getElementById('calc-sr')?.checked,
+      tailwindA: !!document.getElementById('calc-twa')?.checked,
+      tailwindB: !!document.getElementById('calc-twb')?.checked,
+    };
+  }
+
+  function _findMegaAlternates(p) {
+    if (!p || !DEX_BY_DEXNUM) return [];
+    const list = DEX_BY_DEXNUM[p.d] || [];
+    return list.filter(x => x && x.i !== p.i && (x.m || /Mega|Primal|G-Max|Gigantamax/i.test(x.n || '') || x.f === 0));
+  }
+
+  let _calcEnemyLabel = '';
+  let _calcEnemyTeam = [];
+  let _calcActiveEnemyIdx = 0;
+
+  function calcRenderAiSwitchIn() {
+    const panel = document.getElementById('calc-ai-panel');
+    const toggleBtn = document.getElementById('calc-ai-toggle');
+    if (toggleBtn) {
+      const alive = _calcEnemyTeam.filter(x => !x.fainted).length;
+      toggleBtn.innerHTML = `<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-target"/></svg> Switch-In AI${_calcEnemyTeam.length ? ` (${alive}/${_calcEnemyTeam.length})` : ''}`;
+    }
+    if (!panel) return;
+    if (!_calcEnemyTeam.length) {
+      panel.innerHTML = `<div class="calc-ai-empty">Load any Story Boss, Gym Leader, Elite Four, or Battle Facility trainer via <b>Load Boss…</b> (or Reference → Battle Facilities) to rank the <b>Gen 5 B2W2 Post-KO Switch-In AI</b> order.</div>`;
+      return;
+    }
+    const field = _calcReadField();
+    const pa = DEX_BY_I[CALC.a.pidx] || DEX[0];
+    const ranked = rankGen5SwitchIn(
+      _calcSpec(pa),
+      CALC.a,
+      _calcEnemyTeam.map((s, idx) => {
+        const sp = DEX_BY_I[s.pidx] || DEX[0];
+        const mvs = (s.moves || []).map(_calcMoveInfo).filter(Boolean);
+        return {
+          mon: _calcSpec(sp),
+          side: {
+            pidx: s.pidx, lv: s.lv || 50, nat: s.nat || 0, item: mapItemNameToCalcKey(s.item),
+            ab: s.ability || '', status: '',
+            ivs: (s.ivs?.length === 6 ? s.ivs : [31,31,31,31,31,31]),
+            evs: (s.evs?.length === 6 ? s.evs : [0,0,0,0,0,0]),
+            stages: [0,0,0,0,0,0], moveId: s.moves?.[0] || 33, moves: s.moves || [33], hpPct: 100,
+          },
+          moves: mvs,
+          pidx: s.pidx,
+          fainted: !!s.fainted,
+          active: idx === _calcActiveEnemyIdx,
+        };
+      }),
+      field,
+    );
+    const nextPick = ranked.find(r => !r.fainted && !r.active);
+    const rows = ranked.map((r, ri) => {
+      const p = DEX_BY_I[r.pidx];
+      const spr = p ? (MON_IMG[p.s] || '') : '';
+      const isNext = nextPick && nextPick.slotIndex === r.slotIndex;
+      const badge = r.fainted
+        ? '<span class="pf-pill">KO</span>'
+        : r.active
+          ? '<span class="pf-pill is-warn">Active</span>'
+          : isNext
+            ? '<span class="pf-pill is-err">★ Next In</span>'
+            : `<span class="pf-pill">#${ri + 1}</span>`;
+      const speTag = r.speedTie ? 'Tie' : (r.enemyFaster ? `Faster (${r.enemySpe})` : `Slower (${r.enemySpe})`);
+      return `<div class="calc-ai-row${isNext ? ' is-next' : ''}${r.fainted ? ' is-fainted' : ''}">` +
+        `<img src="${spr}" alt="" width="34" height="34">` +
+        `<div class="calc-ai-info">` +
+          `<div class="calc-ai-nm"><b>${esc(r.name)}</b> <span class="pf-muted">Lv ${r.level}</span> ${badge}</div>` +
+          `<div class="calc-ai-sub">AI <b>${r.aiScore}</b> · <b>${esc(r.bestMoveName)}</b> (${r.bestMoveEff}× · ${r.loPct}–${r.hiPct}% · ${esc(r.koVerdict)}) · ${speTag}</div>` +
+        `</div>` +
+        `<div class="pf-row" style="flex-shrink:0;gap:4px">` +
+          `<button type="button" class="pf-btn pf-btn-sm" onclick="calcSelectEnemySlot(${r.slotIndex})">Target</button>` +
+          `<button type="button" class="pf-btn pf-btn-sm${r.fainted ? '' : ' pf-danger'}" onclick="calcToggleEnemyKo(${r.slotIndex})">${r.fainted ? 'Revive' : 'KO'}</button>` +
+        `</div>` +
+      `</div>`;
+    }).join('');
+    panel.innerHTML =
+      `<div class="calc-ai-hdr">` +
+        `<span><b>${esc(_calcEnemyLabel)}</b> · ${_calcEnemyTeam.filter(x => !x.fainted).length}/${_calcEnemyTeam.length} alive · Gen 5 B2W2 BP×TypeEff Switch-In AI</span>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="calcResetEnemyKos()">Reset KOs</button>` +
+      `</div>` +
+      `<div class="calc-ai-list">${rows}</div>`;
+  }
+
+  function calcLoadEnemyTeam(label, slots, selectIdx) {
+    _calcEnemyLabel = label || 'Enemy Roster';
+    _calcEnemyTeam = (slots || []).map(s => Object.assign({ fainted: false }, s));
+    _calcActiveEnemyIdx = Math.max(0, Math.min(_calcEnemyTeam.length - 1, selectIdx || 0));
+    const s = _calcEnemyTeam[_calcActiveEnemyIdx];
+    if (s) {
+      const p = DEX_BY_I[s.pidx] || DEX[0];
+      const mvs = (s.moves || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);
+      CALC.b = {
+        pidx: p.i, lv: s.lv || 50, nat: s.nat || 0, item: mapItemNameToCalcKey(s.item),
+        ab: s.ability || (p.ab || []).find(a => a && a !== '--') || '', status: '',
+        ivs: (s.ivs?.length === 6 ? s.ivs.slice(0, 6) : [31,31,31,31,31,31]),
+        evs: (s.evs?.length === 6 ? s.evs.slice(0, 6) : [0,0,0,0,0,0]),
+        stages: [0,0,0,0,0,0],
+        moves: mvs.length ? mvs.slice(0, 4) : _defaultMovesFor(p),
+        moveId: (mvs[0] || _defaultMovesFor(p)[0] || 33),
+        hpPct: 100, sourceLabel: _calcEnemyLabel,
+      };
+    }
+    const pt = pfActiveParty();
+    if (pt.length && !CALC.a.sourceLabel) calcLoadPartyTo('a', 0);
+    const drawer = document.getElementById('calc-ai-drawer');
+    const toggleBtn = document.getElementById('calc-ai-toggle');
+    if (drawer && _calcEnemyTeam.length > 1) {
+      drawer.hidden = false;
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+    calcRenderBoth();
+  }
+
+  window.calcToggleAiDrawer = function() {
+    const drawer = document.getElementById('calc-ai-drawer');
+    const btn = document.getElementById('calc-ai-toggle');
+    if (!drawer) return;
+    const open = drawer.hidden;
+    drawer.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) calcRenderAiSwitchIn();
+  };
+  window.calcSelectEnemySlot = function(idx) {
+    const s = _calcEnemyTeam[idx];
+    if (!s) return;
+    _calcActiveEnemyIdx = idx;
+    const p = DEX_BY_I[s.pidx] || DEX[0];
+    const mvs = (s.moves || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);
+    CALC.b = {
+      pidx: p.i, lv: s.lv || 50, nat: s.nat || 0, item: mapItemNameToCalcKey(s.item),
+      ab: s.ability || (p.ab || []).find(a => a && a !== '--') || '', status: '',
+      ivs: (s.ivs?.length === 6 ? s.ivs.slice(0, 6) : [31,31,31,31,31,31]),
+      evs: (s.evs?.length === 6 ? s.evs.slice(0, 6) : [0,0,0,0,0,0]),
+      stages: [0,0,0,0,0,0],
+      moves: mvs.length ? mvs.slice(0, 4) : _defaultMovesFor(p),
+      moveId: (mvs[0] || _defaultMovesFor(p)[0] || 33),
+      hpPct: 100, sourceLabel: _calcEnemyLabel,
+    };
+    calcRenderBoth();
+  };
+  window.calcToggleEnemyKo = function(idx) {
+    if (!_calcEnemyTeam[idx]) return;
+    _calcEnemyTeam[idx].fainted = !_calcEnemyTeam[idx].fainted;
+    calcRenderAiSwitchIn();
+  };
+  window.calcResetEnemyKos = function() {
+    _calcEnemyTeam.forEach(x => { x.fainted = false; });
+    calcRenderAiSwitchIn();
   };
 
-  function calcEffectiveStat(base, lv, iv, ev, isHp, natMult, stage) {
-    if (isHp) return base === 1 ? 1 : (Math.floor(((2 * base + iv + Math.floor(ev / 4)) * lv) / 100) + lv + 10);
-    let s = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * lv) / 100) + 5;
-    s = Math.floor(s * natMult);
-    if (stage > 0) s = Math.floor(s * (2 + stage) / 2);
-    else if (stage < 0) s = Math.floor(s * 2 / (2 - stage));
-    return Math.max(1, s);
+  function _calcMoveInfo(mid) {
+    const mv = MOVES[mid];
+    if (!mv) return null;
+    return { id: Number(mid), name: mv[0], type: mv[1], cat: mv[2], bp: mv[3] || 0 };
   }
 
   function calcRenderSide(sideKey) {
     const box = document.getElementById('calc-side-' + sideKey);
     if (!box) return;
     const st = CALC[sideKey];
+    const otherKey = sideKey === 'a' ? 'b' : 'a';
+    const otherSt = CALC[otherKey];
     const p = DEX_BY_I[st.pidx] || DEX[0];
-    if (!st.moves.length) {
-      st.moves = (p.ls || []).map(x => x[1]).filter(mid => MOVES[mid] && MOVES[mid][3] > 0).slice(-4);
-      if (!st.moves.length) st.moves = [33];
-    }
-    if (sideKey === 'a' && !st.moveId) st.moveId = st.moves[0];
+    const po = DEX_BY_I[otherSt.pidx] || DEX[0];
+    if (!p) return;
+    if (!st.moves || !st.moves.length) st.moves = _defaultMovesFor(p);
+    if (!st.moveId || !MOVES[st.moveId]) st.moveId = st.moves[0] || 33;
+
     const spr = MON_IMG[p.s] || '';
     const isA = sideKey === 'a';
-    const partyOpts = pfActiveParty().map((m, i) => {
+    const field = _calcReadField();
+    const mySpec = _calcSpec(p);
+    const oppSpec = _calcSpec(po);
+    const rawStats = computeAllRawStats(mySpec, st);
+    const effSpe = computeEffectiveSpeed(mySpec, st, field.weather, isA ? field.tailwindA : field.tailwindB);
+    const nm = getNatureMultipliers(st.nat);
+    const evSum = st.evs.reduce((a, b) => a + (Number(b) || 0), 0);
+
+    // Quick-load Party options
+    const team = pfActiveParty();
+    const partyOpts = team.map((m, i) => {
       const mp = dexLookup(m.species, m.form);
       return `<option value="${i}">${esc(m.nickname || mp?.n || ('#' + m.species))} (Lv ${m.level || 50})</option>`;
     }).join('');
 
+    // Ability options: species abilities first, then common battle abilities
+    const spAbs = (p.ab || []).filter((a, i, arr) => a && a !== '--' && arr.indexOf(a) === i);
+    const extraAbs = CALC_COMMON_ABILITIES.filter(a => !spAbs.includes(a));
+    if (st.ab && !spAbs.includes(st.ab) && !extraAbs.includes(st.ab)) spAbs.unshift(st.ab);
+    const abOpts =
+      `<option value="">— None —</option>` +
+      `<optgroup label="${esc(p.n)} Abilities">${spAbs.map(a => `<option value="${esc(a)}"${a === st.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</optgroup>` +
+      `<optgroup label="Other Battle Abilities">${extraAbs.map(a => `<option value="${esc(a)}"${a === st.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</optgroup>`;
+
+    const natOpts = NATURE_LIST.map((n, ni) => {
+      const m = getNatureMultipliers(ni);
+      const tag = m.plus >= 0 ? ` (${m.label})` : '';
+      return `<option value="${ni}"${ni === st.nat ? ' selected' : ''}>${n}${tag}</option>`;
+    }).join('');
+
+    // Live 4-move matrix with damage preview
+    const mvBtnsHtml = st.moves.slice(0, 4).map(mid => {
+      const mInfo = _calcMoveInfo(mid);
+      if (!mInfo) return '';
+      const res = calculateDamage(mySpec, st, oppSpec, otherSt, mInfo, field);
+      const isSelected = CALC.activeSide === sideKey && Number(st.moveId) === Number(mid);
+      const pctTxt = res.immune ? '0%' : (res.isStatus ? 'Status' : `${res.loPct}–${res.hiPct}%`);
+      const tierCls = res.koTier === 'ohko' ? ' is-ohko' : (res.koTier === '2hko' ? ' is-2hko' : (res.immune ? ' is-imm' : ''));
+      return `<button type="button" class="calc-mv-btn${isSelected ? ' active' : ''}${tierCls}" data-mv-id="${mid}" onclick="calcSelectMove('${sideKey}',${mid})" title="${esc(res.summary)}">` +
+        `<span class="calc-mv-l">${tpill(mInfo.type)}<span class="calc-mv-nm">${esc(mInfo.name)}</span></span>` +
+        `<span class="calc-mv-r"><span class="calc-mv-pct">${pctTxt}</span></span>` +
+      `</button>`;
+    }).join('');
+
+    const stNames = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+    const statRowsHtml = stNames.map((sn, si) => {
+      const natCls = si === nm.plus ? ' is-plus' : (si === nm.minus ? ' is-minus' : '');
+      const natMark = si === nm.plus ? '▲' : (si === nm.minus ? '▼' : '');
+      const stageCell = si === 0
+        ? `<span class="calc-st-dash">—</span>`
+        : `<select class="calc-st-sel" onchange="CALC_SET_ARR('${sideKey}','stages',${si},Number(this.value))" aria-label="${sn} stage">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(v => `<option value="${v}"${v === (st.stages[si] || 0) ? ' selected' : ''}>${v > 0 ? '+' + v : v}</option>`).join('')}</select>`;
+      return `<div class="calc-st-row${natCls}">` +
+        `<span class="calc-st-lbl">${sn}${natMark}</span>` +
+        `<span class="calc-st-val">${rawStats[si]}</span>` +
+        `<input type="number" class="calc-st-inp" min="0" max="252" step="4" value="${st.evs[si] || 0}" onchange="CALC_SET_ARR('${sideKey}','evs',${si},Number(this.value))" aria-label="${sn} EV">` +
+        `<input type="number" class="calc-st-inp" min="0" max="31" value="${st.ivs[si] ?? 31}" onchange="CALC_SET_ARR('${sideKey}','ivs',${si},Number(this.value))" aria-label="${sn} IV">` +
+        stageCell +
+      `</div>`;
+    }).join('');
+
+    const megas = _findMegaAlternates(p);
+    const megaBtnHtml = megas.length
+      ? megas.slice(0, 1).map(m => `<button type="button" class="calc-mega-pill" onclick="calcSetMon('${sideKey}',${m.i})" title="Switch to ${esc(m.n)}">${m.m ? '◆ Mega' : '↩ Base'}</button>`).join('')
+      : '';
+
+    box.className = `calc-side${CALC.activeSide === sideKey ? ' is-attacking' : ''}`;
     box.innerHTML =
-      `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">` +
-      `<img src="${spr}" style="width:52px;height:52px;image-rendering:pixelated">` +
-      `<div style="flex:1;min-width:0">` +
-      `<div style="font-weight:900;font-size:13px">${isA ? '⚔ Attacker' : '🛡 Defender'} — ${esc(p.n)}</div>` +
-      `<div style="display:flex;gap:4px;margin-top:2px">${p.t.map(tpill).join('')} <span class="pf-muted">BST ${p.st[6]}</span></div>` +
-      `</div></div>` +
-      `<div class="calc-form-grid">` +
-      `<div class="calc-field" style="grid-column:1/-1"><label>Species / Form</label>` +
-      `<select class="pf-select" onchange="calcSetMon('${sideKey}',this.value)">${DEX.map(x => `<option value="${x.i}"${x.i === p.i ? ' selected' : ''}>#${String(x.d).padStart(3,'0')} ${esc(x.n)}</option>`).join('')}</select></div>` +
-      (partyOpts ? `<div class="calc-field" style="grid-column:1/-1"><label>Quick Load From Your Party</label><select class="pf-select" onchange="if(this.value!=='')calcLoadPartyTo('${sideKey}',Number(this.value));this.value=''"><option value="">— Load Party Slot —</option>${partyOpts}</select></div>` : '') +
-      `<div class="calc-field"><label>Level</label><input type="number" class="pf-input" min="1" max="100" value="${st.lv}" onchange="CALC_SET('${sideKey}','lv',Number(this.value))"></div>` +
-      `<div class="calc-field"><label>Nature</label><select class="pf-select" onchange="CALC_SET('${sideKey}','nat',Number(this.value))">${NATURE_LIST.map((nm, ni) => `<option value="${ni}"${ni === st.nat ? ' selected' : ''}>${nm}</option>`).join('')}</select></div>` +
-      `<div class="calc-field"><label>Held Item</label><select class="pf-select" onchange="CALC_SET('${sideKey}','item',this.value)">${CALC_ITEMS.map(([k, l]) => `<option value="${k}"${k === st.item ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` +
-      `<div class="calc-field"><label>Stat Stage</label><select class="pf-select" onchange="CALC_SET('${sideKey}','stage',Number(this.value))">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(v => `<option value="${v}"${v === st.stage ? ' selected' : ''}>${v > 0 ? '+' + v : v}</option>`).join('')}</select></div>` +
-      (isA
-        ? `<div class="calc-field"><label>Offense EV (Atk/SpA)</label><input type="number" class="pf-input" min="0" max="252" step="4" value="${st.evAtk}" onchange="CALC_SET('a','evAtk',Number(this.value));CALC_SET('a','evSpa',Number(this.value))"></div>` +
-          `<div class="calc-field"><label>Move</label><select class="pf-select" onchange="CALC_SET('a','moveId',Number(this.value))">${Object.entries(MOVES).filter(([, mv]) => mv[3] > 0).sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([mid, mv]) => `<option value="${mid}"${Number(mid) === Number(st.moveId) ? ' selected' : ''}>${esc(mv[0])} (${TYPES[mv[1]]} ${mv[3]} BP)</option>`).join('')}</select></div>`
-        : `<div class="calc-field"><label>HP EV</label><input type="number" class="pf-input" min="0" max="252" step="4" value="${st.evHp}" onchange="CALC_SET('b','evHp',Number(this.value))"></div>` +
-          `<div class="calc-field"><label>Defense EV (Def/SpD)</label><input type="number" class="pf-input" min="0" max="252" step="4" value="${st.evDef}" onchange="CALC_SET('b','evDef',Number(this.value));CALC_SET('b','evSpd',Number(this.value))"></div>`
-      ) +
+      `<div class="calc-side-head">` +
+        `<img class="calc-side-spr" src="${spr}" alt="${esc(p.n)}">` +
+        `<div class="calc-side-id">` +
+          `<div class="calc-side-role-row">` +
+            `<span class="calc-role-tag ${isA ? 'is-atk' : 'is-def'}">${isA ? 'ATK' : 'DEF'}</span>` +
+            `<div class="calc-species-combo" id="calc-sp-combo-${sideKey}"></div>` +
+            `<span class="calc-spe-chip" title="Effective Speed (with Scarf / Weather / Tailwind / Paralysis / Stage)">Spe <b>${effSpe}</b></span>` +
+          `</div>` +
+          `<div class="calc-side-subrow">` +
+            `<div class="calc-side-types">${p.t.map(tpill).join('')}<span class="pf-muted">BST ${p.st[6]}</span>${megaBtnHtml}</div>` +
+            `<div class="calc-quickload">` +
+              (partyOpts ? `<select class="pf-select calc-ql-sel" onchange="if(this.value!=='')calcLoadPartyTo('${sideKey}',Number(this.value));this.value=''" aria-label="Load from Party"><option value="">Party…</option>${partyOpts}</select>` : '') +
+              `<div class="calc-boss-combo" id="calc-boss-combo-${sideKey}" data-placeholder="Load Boss…"></div>` +
+            `</div>` +
+          `</div>` +
+        `</div>` +
       `</div>` +
-      (isA ? `<div class="calc-mv-btns">${st.moves.map(mid => {
-        const mv = MOVES[mid]; if (!mv) return '';
-        return `<button type="button" class="calc-mv-btn${Number(mid) === Number(st.moveId) ? ' active' : ''}" onclick="CALC_SET('a','moveId',${mid})">${tpill(mv[1])} ${esc(mv[0])} <span class="pf-muted">${mv[3] || '—'}</span></button>`;
-      }).join('')}</div>` : '');
+
+      `<div class="calc-mv-sec">` +
+        `<div class="calc-mv-hdr">` +
+          `<span class="calc-sec-lbl">${isA ? 'Moves' : 'Counter Moves'}</span>` +
+          `<div class="calc-mv-add" id="calc-mv-combo-${sideKey}" data-placeholder="Swap / test move…"></div>` +
+        `</div>` +
+        `<div class="calc-mv-btns">${mvBtnsHtml}</div>` +
+      `</div>` +
+
+      `<div class="calc-build-grid">` +
+        `<div class="calc-field is-sm"><label>Lv</label><input type="number" class="pf-input" min="1" max="100" value="${st.lv}" onchange="CALC_SET('${sideKey}','lv',Math.max(1,Math.min(100,Number(this.value)||50)))"></div>` +
+        `<div class="calc-field is-sm"><label>HP%</label><input type="number" class="pf-input" min="1" max="100" value="${st.hpPct ?? 100}" onchange="CALC_SET('${sideKey}','hpPct',Math.max(1,Math.min(100,Number(this.value)||100)))"></div>` +
+        `<div class="calc-field is-wide"><label>Nature</label><select class="pf-select" onchange="CALC_SET('${sideKey}','nat',Number(this.value))">${natOpts}</select></div>` +
+        `<div class="calc-field is-med"><label>Ability</label><select class="pf-select" onchange="CALC_SET('${sideKey}','ab',this.value)">${abOpts}</select></div>` +
+        `<div class="calc-field is-med"><label>Held Item</label><select class="pf-select" onchange="CALC_SET('${sideKey}','item',this.value)">${CALC_ITEMS.map(([k, l]) => `<option value="${k}"${k === st.item ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` +
+        `<div class="calc-field is-st"><label>Status</label><select class="pf-select" onchange="CALC_SET('${sideKey}','status',this.value)"><option value=""${st.status === '' ? ' selected' : ''}>OK</option><option value="brn"${st.status === 'brn' ? ' selected' : ''}>BRN</option><option value="par"${st.status === 'par' ? ' selected' : ''}>PAR</option><option value="psn"${st.status === 'psn' ? ' selected' : ''}>PSN</option></select></div>` +
+      `</div>` +
+
+      `<div class="calc-stats-box">` +
+        `<div class="calc-stats-hdr">` +
+          `<span class="calc-ev-sum${evSum > 510 ? ' is-over' : ''}">EVs <b>${evSum}</b>/510</span>` +
+          `<div class="calc-ev-presets">` +
+            `<button type="button" class="calc-preset-btn" onclick="calcApplyEvPreset('${sideKey}','atk')" title="4 HP / 252 Atk / 252 Spe">Atk</button>` +
+            `<button type="button" class="calc-preset-btn" onclick="calcApplyEvPreset('${sideKey}','spa')" title="4 HP / 252 SpA / 252 Spe">SpA</button>` +
+            `<button type="button" class="calc-preset-btn" onclick="calcApplyEvPreset('${sideKey}','pbulk')" title="252 HP / 252 Def / 4 SpD">Def</button>` +
+            `<button type="button" class="calc-preset-btn" onclick="calcApplyEvPreset('${sideKey}','sbulk')" title="252 HP / 4 Def / 252 SpD">SpD</button>` +
+            `<button type="button" class="calc-preset-btn" onclick="calcApplyEvPreset('${sideKey}','zero')" title="Clear all EVs">0</button>` +
+          `</div>` +
+        `</div>` +
+        `<div class="calc-st-cols"><span>Stat</span><span>Val</span><span>EV</span><span>IV</span><span>Stg</span></div>` +
+        `<div class="calc-st-grid">${statRowsHtml}</div>` +
+      `</div>`;
+
+    // Mount Searchable Comboboxes inside the side
+    pfMountCombo(document.getElementById('calc-sp-combo-' + sideKey), {
+      mode: 'species',
+      value: String(p.i),
+      placeholder: 'Search species or form…',
+      onSelect: (val) => { if (val) calcSetMon(sideKey, val); },
+    });
+    pfMountCombo(document.getElementById('calc-boss-combo-' + sideKey), {
+      mode: 'boss',
+      clearOnSelect: true,
+      placeholder: 'Load Boss / Trainer mon…',
+      onSelect: (trKey) => { if (trKey) calcLoadTrainerMonToSide(trKey, sideKey); },
+    });
+    pfMountCombo(document.getElementById('calc-mv-combo-' + sideKey), {
+      mode: 'move',
+      clearOnSelect: true,
+      placeholder: 'Test or replace active move…',
+      onSelect: (mid) => {
+        if (!mid) return;
+        const mNum = Number(mid);
+        const curIdx = st.moves.indexOf(st.moveId);
+        if (!st.moves.includes(mNum)) {
+          if (st.moves.length < 4) st.moves.push(mNum);
+          else st.moves[curIdx >= 0 ? curIdx : 0] = mNum;
+        }
+        st.moveId = mNum;
+        CALC.activeSide = sideKey;
+        calcRenderBoth();
+      },
+    });
   }
+
+  function calcRenderBoth() {
+    calcRenderSide('a');
+    calcRenderSide('b');
+    calcRun();
+  }
+
+  window.calcSelectMove = function(side, moveId) {
+    CALC[side].moveId = Number(moveId);
+    CALC.activeSide = side;
+    calcRenderBoth();
+  };
 
   window.CALC_SET = function(side, key, val) {
     CALC[side][key] = val;
-    if (key === 'moveId') calcRenderSide('a');
-    calcRun();
+    calcRenderBoth();
   };
+
+  window.CALC_SET_ARR = function(side, arrKey, idx, val) {
+    const cap = arrKey === 'evs' ? 252 : (arrKey === 'ivs' ? 31 : 6);
+    const min = arrKey === 'stages' ? -6 : 0;
+    CALC[side][arrKey][idx] = Math.max(min, Math.min(cap, Number(val) || 0));
+    calcRenderBoth();
+  };
+
+  window.calcApplyEvPreset = function(side, preset) {
+    const map = {
+      atk:   [4, 252, 0, 0, 0, 252],
+      spa:   [4, 0, 0, 252, 0, 252],
+      pbulk: [252, 0, 252, 0, 4, 0],
+      sbulk: [252, 0, 4, 0, 252, 0],
+      zero:  [0, 0, 0, 0, 0, 0],
+    };
+    if (map[preset]) {
+      CALC[side].evs = map[preset].slice();
+      calcRenderBoth();
+    }
+  };
+
   window.calcSetMon = function(side, pidx) {
-    CALC[side].pidx = Number(pidx);
-    CALC[side].moves = [];
-    if (side === 'a') CALC[side].moveId = 0;
-    calcRenderSide(side);
-    calcRun();
+    const p = DEX_BY_I[Number(pidx)];
+    if (!p) return;
+    CALC[side].pidx = p.i;
+    CALC[side].moves = _defaultMovesFor(p);
+    CALC[side].moveId = CALC[side].moves[0] || 33;
+    CALC[side].ab = (p.ab || []).find(a => a && a !== '--') || '';
+    CALC[side].sourceLabel = '';
+    calcRenderBoth();
   };
+
   window.calcSwapSides = function() {
-    const ta = Object.assign({}, CALC.a), tb = Object.assign({}, CALC.b);
-    CALC.a.pidx = tb.pidx; CALC.a.lv = tb.lv; CALC.a.nat = tb.nat; CALC.a.item = tb.item; CALC.a.moves = tb.moves.slice(); CALC.a.moveId = tb.moves[0] || 33;
-    CALC.b.pidx = ta.pidx; CALC.b.lv = ta.lv; CALC.b.nat = ta.nat; CALC.b.item = ta.item; CALC.b.moves = ta.moves.slice();
-    calcRenderSide('a'); calcRenderSide('b'); calcRun();
+    const ta = JSON.parse(JSON.stringify(CALC.a));
+    const tb = JSON.parse(JSON.stringify(CALC.b));
+    CALC.a = tb;
+    CALC.b = ta;
+    CALC.activeSide = CALC.activeSide === 'a' ? 'b' : 'a';
+    calcRenderBoth();
   };
-  window.calcLoadPartyTo = function(side, slotIdx) {
-    const m = pfActiveParty()[slotIdx];
+
+  function calcLoadMonObjTo(side, m, srcLabel) {
     if (!m) return;
     const p = dexLookup(m.species, m.form);
     if (!p) return;
-    CALC[side].pidx = p.i;
-    CALC[side].lv = m.level || 50;
-    CALC[side].nat = m.nature || 0;
-    CALC[side].moves = (m.moves || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);
-    if (side === 'a') {
-      CALC.a.evAtk = m.evs?.[1] || 0; CALC.a.evSpa = m.evs?.[3] || 0;
-      CALC.a.moveId = CALC.a.moves[0] || 33;
-    } else {
-      CALC.b.evHp = m.evs?.[0] || 0; CALC.b.evDef = m.evs?.[2] || 0; CALC.b.evSpd = m.evs?.[4] || 0;
-    }
-    calcRenderSide(side); calcRun();
+    const itemInfo = m.heldItem ? PF_DATA.itemsById[String(m.heldItem)] : null;
+    const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || (p.ab || []).find(a => a && a !== '--') || '';
+    const mvs = (m.moves || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);
+    CALC[side] = {
+      pidx: p.i,
+      lv: m.level || 50,
+      nat: m.nature != null ? Number(m.nature) : 0,
+      item: itemInfo ? mapItemNameToCalcKey(itemInfo[0]) : '',
+      ab: abNm,
+      status: '',
+      ivs: (Array.isArray(m.ivs) && m.ivs.length === 6) ? m.ivs.slice(0, 6) : [31, 31, 31, 31, 31, 31],
+      evs: (Array.isArray(m.evs) && m.evs.length === 6) ? m.evs.slice(0, 6) : [0, 0, 0, 0, 0, 0],
+      stages: [0, 0, 0, 0, 0, 0],
+      moves: mvs.length ? mvs.slice(0, 4) : _defaultMovesFor(p),
+      moveId: (mvs[0] || _defaultMovesFor(p)[0] || 33),
+      hpPct: (m.maxHp > 0 && m.hp > 0) ? Math.max(1, Math.min(100, Math.round((m.hp / m.maxHp) * 100))) : 100,
+      sourceLabel: srcLabel || '',
+    };
+    calcRenderBoth();
+  }
+
+  window.calcLoadPartyTo = function(side, slotIdx) {
+    const m = pfActiveParty()[slotIdx];
+    if (!m) return;
+    calcLoadMonObjTo(side, m, `Party Slot ${slotIdx + 1}`);
   };
+
+  window.calcLoadTeamMon = function(slotIdx, side, fromPlanner) {
+    const list = fromPlanner ? (PF.manualParty || []) : pfActiveParty();
+    const m = list[slotIdx];
+    if (!m) return;
+    setGuideView('profile');
+    setProfileTab('calc');
+    CALC.activeSide = side === 'b' ? 'a' : 'a';
+    calcLoadMonObjTo(side || 'a', m, fromPlanner ? `Planner Slot ${slotIdx + 1}` : `Party Slot ${slotIdx + 1}`);
+  };
+
   window.calcLoadPartySlot = function(slotIdx) {
     setGuideView('profile');
     setProfileTab('calc');
+    CALC.activeSide = 'a';
     calcLoadPartyTo('a', slotIdx);
   };
-  window.calcLoadTrainerMon = function(trMonKey) {
+
+  function calcLoadTrainerMonToSide(trMonKey, sideKey) {
     const raw = getTrainerMons()[trMonKey];
     if (!raw) return;
-    const tm = getScaledMon(raw);
-    CALC.b.pidx = tm.i;
-    CALC.b.lv = tm.lv || 50;
-    CALC.b.evHp = tm.ev?.[0] || 0; CALC.b.evDef = tm.ev?.[2] || 0; CALC.b.evSpd = tm.ev?.[4] || 0;
-    CALC.b.moves = (tm.mvs || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);
+    // When loading into Defender (side b) and trainer has a full roster, also populate Switch-In AI!
+    if (sideKey === 'b' && raw.tid != null) {
+      const allMons = getTrainerMons();
+      const roster = Object.values(allMons).filter(m => m && Number(m.tid) === Number(raw.tid));
+      if (roster.length > 1) {
+        const slots = roster.map(r => {
+          const tm = typeof getScaledMon === 'function' ? getScaledMon(r) : r;
+          const p = DEX_BY_I[tm.i] || DEX[0];
+          return {
+            pidx: p.i, name: p.n, lv: tm.lv || 50, nat: findNatureId(tm.nat),
+            ability: tm.ab || (p.ab || []).find(a => a && a !== '--') || '',
+            item: tm.it || '',
+            ivs: (Array.isArray(tm.iv) && tm.iv.length === 6) ? tm.iv.slice(0, 6) : [31,31,31,31,31,31],
+            evs: (Array.isArray(tm.ev) && tm.ev.length === 6) ? tm.ev.slice(0, 6) : [0,0,0,0,0,0],
+            moves: (tm.mvs || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0),
+            fainted: false,
+          };
+        });
+        const selIdx = Math.max(0, roster.findIndex(r => r.i === raw.i));
+        calcLoadEnemyTeam(raw.tr || `Trainer #${raw.tid}`, slots, selIdx);
+        return;
+      }
+    }
+    const tm = typeof getScaledMon === 'function' ? getScaledMon(raw) : raw;
+    const p = DEX_BY_I[tm.i];
+    if (!p) return;
+    const mvs = (tm.mvs || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);
+    CALC[sideKey] = {
+      pidx: tm.i,
+      lv: tm.lv || 50,
+      nat: findNatureId(tm.nat),
+      item: mapItemNameToCalcKey(tm.it),
+      ab: tm.ab || (p.ab || []).find(a => a && a !== '--') || '',
+      status: '',
+      ivs: (Array.isArray(tm.iv) && tm.iv.length === 6) ? tm.iv.slice(0, 6) : [31, 31, 31, 31, 31, 31],
+      evs: (Array.isArray(tm.ev) && tm.ev.length === 6) ? tm.ev.slice(0, 6) : [0, 0, 0, 0, 0, 0],
+      stages: [0, 0, 0, 0, 0, 0],
+      moves: mvs.length ? mvs.slice(0, 4) : _defaultMovesFor(p),
+      moveId: (mvs[0] || _defaultMovesFor(p)[0] || 33),
+      hpPct: 100,
+      sourceLabel: tm.tr || 'Trainer',
+    };
+    calcRenderBoth();
+  }
+
+  window.calcLoadTrainerMon = function(trMonKey, side) {
+    const targetSide = side === 'a' ? 'a' : 'b';
+    calcLoadTrainerMonToSide(trMonKey, targetSide);
     const pt = pfActiveParty();
-    if (pt.length) calcLoadPartyTo('a', 0);
+    if (targetSide === 'b' && pt.length) calcLoadPartyTo('a', 0);
+    CALC.activeSide = 'a';
     closeGuideModal();
     setGuideView('profile');
     setProfileTab('calc');
-    calcRenderSide('a'); calcRenderSide('b'); calcRun();
+    calcRenderBoth();
+  };
+
+  window.calcCopySummary = function() {
+    if (!_lastCalcSummary) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(_lastCalcSummary).then(() => pfToast('Copied damage calculation to clipboard!')).catch(() => pfToast('Copy failed.', 'warn'));
+    } else {
+      pfToast(_lastCalcSummary);
+    }
+  };
+
+  window.calcToggleRolls = function() {
+    const drawer = document.getElementById('calc-rolls-drawer');
+    const btn = document.getElementById('calc-rolls-toggle');
+    if (!drawer) return;
+    const open = drawer.hidden;
+    drawer.hidden = !open;
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '16 Rolls ▴' : '16 Rolls ▾';
+    }
+  };
+
+  window.calcResetField = function() {
+    const w = document.getElementById('calc-weather');
+    const t = document.getElementById('calc-terrain');
+    if (w) w.value = '';
+    if (t) t.value = '';
+    ['calc-crit', 'calc-reflect', 'calc-lightscreen', 'calc-doubles', 'calc-helpinghand', 'calc-gravity', 'calc-tr', 'calc-sr', 'calc-twa', 'calc-twb'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.checked = false;
+    });
+    calcRenderBoth();
   };
 
   window.calcRun = function() {
     const mainEl = document.getElementById('calc-res-main');
-    const rollsEl = document.getElementById('calc-rolls') || document.getElementById('calc-res-rolls');
+    const rollsEl = document.getElementById('calc-res-rolls');
+    const dirEl = document.getElementById('calc-res-dir');
+    const koEl = document.getElementById('calc-ko-badge');
+    const bannerEl = document.getElementById('calc-res-banner');
+    const hpRemMax = document.getElementById('calc-hp-rem-max');
+    const hpRemMin = document.getElementById('calc-hp-rem-min');
+    const hpLbl = document.getElementById('calc-hp-lbl');
+    const hpRemTxt = document.getElementById('calc-hp-rem-txt');
+    const modRow = document.getElementById('calc-mod-row');
+    const spePill = document.getElementById('calc-speed-pill');
     if (!mainEl) return;
-    const pa = DEX_BY_I[CALC.a.pidx], pb = DEX_BY_I[CALC.b.pidx];
-    const mv = MOVES[CALC.a.moveId];
-    if (!pa || !pb || !mv) return;
-    const bp = mv[3] || 0;
-    if (bp <= 0) {
-      mainEl.textContent = `${pa.n}'s ${mv[0]} is a Status move (0 base power).`;
-      if (rollsEl) rollsEl.textContent = '';
-      return;
-    }
-    const isPhys = mv[2] === 1;
-    const natMult = (natId, dispIdx) => {
-      const p5 = Math.floor(natId / 5), m5 = natId % 5;
-      if (p5 === m5) return 1.0;
-      if (G5_NAT_DISP[p5] === dispIdx) return 1.1;
-      if (G5_NAT_DISP[m5] === dispIdx) return 0.9;
-      return 1.0;
-    };
-    let atk = calcEffectiveStat(pa.st[isPhys ? 1 : 3], CALC.a.lv, CALC.a.iv, isPhys ? CALC.a.evAtk : CALC.a.evSpa, false, natMult(CALC.a.nat, isPhys ? 1 : 3), CALC.a.stage);
-    let def = calcEffectiveStat(pb.st[isPhys ? 2 : 4], CALC.b.lv, CALC.b.iv, isPhys ? CALC.b.evDef : CALC.b.evSpd, false, natMult(CALC.b.nat, isPhys ? 2 : 4), CALC.b.stage);
-    const maxHp = calcEffectiveStat(pb.st[0], CALC.b.lv, CALC.b.iv, CALC.b.evHp, true, 1.0, 0);
 
-    if (isPhys && CALC.a.item === 'choiceband') atk = Math.floor(atk * 1.5);
-    if (!isPhys && CALC.a.item === 'choicespecs') atk = Math.floor(atk * 1.5);
-    if (!isPhys && CALC.b.item === 'assaultvest') def = Math.floor(def * 1.5);
-    if (CALC.b.item === 'eviolite') def = Math.floor(def * 1.5);
-    const weather = document.getElementById('calc-weather')?.value || '';
-    if (weather === 'sand' && !isPhys && pb.t.includes(12)) def = Math.floor(def * 1.5);
-    if (weather === 'hail' && isPhys && pb.t.includes(5)) def = Math.floor(def * 1.5);
+    const atkKey = CALC.activeSide === 'b' ? 'b' : 'a';
+    const defKey = atkKey === 'a' ? 'b' : 'a';
+    const atkSt = CALC[atkKey], defSt = CALC[defKey];
+    const pa = DEX_BY_I[atkSt.pidx], pb = DEX_BY_I[defSt.pidx];
+    const mInfo = _calcMoveInfo(atkSt.moveId);
+    if (!pa || !pb || !mInfo) return;
 
-    let eff = TYPE_CHART[mv[1]][pb.t[0]];
-    if (pb.t.length > 1) eff *= TYPE_CHART[mv[1]][pb.t[1]];
-    if (eff === 0) {
-      mainEl.textContent = `${pa.n} ${mv[0]} vs. ${pb.n}: 0 HP (0%) — Immune!`;
-      if (rollsEl) rollsEl.textContent = '';
-      return;
+    const field = _calcReadField();
+    const specA = _calcSpec(DEX_BY_I[CALC.a.pidx] || pa);
+    const specB = _calcSpec(DEX_BY_I[CALC.b.pidx] || pb);
+    const res = calculateDamage(_calcSpec(pa), atkSt, _calcSpec(pb), defSt, mInfo, field);
+    const speCmp = compareSpeeds(specA, CALC.a, specB, CALC.b, field);
+
+    _lastCalcSummary = `${res.summary} | Rolls: (${res.rolls.join(', ')})`;
+
+    if (spePill) {
+      const aNm = (DEX_BY_I[CALC.a.pidx]?.n || 'Attacker');
+      const bNm = (DEX_BY_I[CALC.b.pidx]?.n || 'Defender');
+      if (speCmp.faster === 'tie') {
+        spePill.textContent = `Speed Tie (${speCmp.speA} Spe)`;
+        spePill.className = 'pf-pill is-warn';
+      } else if (speCmp.faster === 'a') {
+        spePill.textContent = `${aNm} (${speCmp.speA}) outspeeds ${bNm} (${speCmp.speB})`;
+        spePill.className = 'pf-pill is-ok';
+      } else {
+        spePill.textContent = `${bNm} (${speCmp.speB}) outspeeds ${aNm} (${speCmp.speA})`;
+        spePill.className = 'pf-pill is-err';
+      }
     }
 
-    let power = bp;
-    const terrain = document.getElementById('calc-terrain')?.value || '';
-    if ((terrain === 'electric' && mv[1] === 3) || (terrain === 'grassy' && mv[1] === 4) || (terrain === 'psychic' && mv[1] === 10)) power = Math.floor(power * 1.3);
-    if (terrain === 'misty' && mv[1] === 14) power = Math.floor(power * 0.5);
-    if (CALC.a.item === 'muscleband' && isPhys) power = Math.floor(power * 1.1);
-    if (CALC.a.item === 'wiseglasses' && !isPhys) power = Math.floor(power * 1.1);
-    if (CALC.a.item === 'typeboost') power = Math.floor(power * 1.2);
-    if (CALC.a.item === 'gem') power = Math.floor(power * 1.3);
-
-    let baseDmg = Math.floor(Math.floor(Math.floor(2 * CALC.a.lv / 5 + 2) * power * atk / Math.max(1, def)) / 50) + 2;
-    if (document.getElementById('calc-doubles')?.checked) baseDmg = Math.floor(baseDmg * 0.75);
-    if ((weather === 'sun' && mv[1] === 1) || (weather === 'rain' && mv[1] === 2)) baseDmg = Math.floor(baseDmg * 1.5);
-    if ((weather === 'sun' && mv[1] === 2) || (weather === 'rain' && mv[1] === 1)) baseDmg = Math.floor(baseDmg * 0.5);
-    const isCrit = !!document.getElementById('calc-crit')?.checked;
-    if (isCrit) baseDmg = Math.floor(baseDmg * 1.5);
-    const stab = pa.t.includes(mv[1]);
-    const burn = isPhys && !!document.getElementById('calc-burn')?.checked;
-    const screen = !isCrit && !!document.getElementById('calc-reflect')?.checked;
-
-    const rolls = [];
-    for (let r = 85; r <= 100; r++) {
-      let d = Math.floor(baseDmg * r / 100);
-      if (stab) d = Math.floor(d * 1.5);
-      d = Math.floor(d * eff);
-      if (burn) d = Math.floor(d * 0.5);
-      if (screen) d = Math.floor(d * 0.5);
-      if (CALC.a.item === 'lifeorb') d = Math.floor(d * 1.3);
-      if (CALC.a.item === 'expertbelt' && eff >= 2) d = Math.floor(d * 1.2);
-      rolls.push(Math.max(1, d));
+    if (dirEl) {
+      dirEl.textContent = atkKey === 'a'
+        ? `Attacker → Defender · ${mInfo.name} (${TYPES[mInfo.type]} · ${mInfo.cat === 1 ? 'Physical' : 'Special'} · ${mInfo.bp} BP)`
+        : `Defender Counter → Attacker · ${mInfo.name} (${TYPES[mInfo.type]} · ${mInfo.cat === 1 ? 'Physical' : 'Special'} · ${mInfo.bp} BP)`;
     }
-    const lo = rolls[0], hi = rolls[15];
-    const loPct = ((lo / maxHp) * 100).toFixed(1), hiPct = ((hi / maxHp) * 100).toFixed(1);
-    const koCount = rolls.filter(d => d >= maxHp).length;
-    const koTxt = koCount === 16 ? 'Guaranteed OHKO!' : koCount > 0 ? `${Math.round(koCount / 16 * 100)}% chance to OHKO` :
-      (lo * 2 >= maxHp ? 'Guaranteed 2HKO' : hi * 2 >= maxHp ? 'Chance to 2HKO' : lo * 3 >= maxHp ? 'Guaranteed 3HKO' : `${Math.ceil(maxHp / Math.max(1, hi))}–${Math.ceil(maxHp / Math.max(1, lo))}HKO`);
-    mainEl.textContent = `Lv ${CALC.a.lv} ${pa.n} ${mv[0]} vs. Lv ${CALC.b.lv} ${pb.n}: ${lo}–${hi} HP (${loPct}%–${hiPct}%) — ${koTxt}`;
-    if (rollsEl) rollsEl.textContent = `Defender HP: ${maxHp} · ${eff}× Effectiveness${stab ? ' · STAB' : ''} · 16 Rolls: (${rolls.join(', ')})`;
+
+    mainEl.textContent = res.immune || res.isStatus
+      ? res.summary
+      : `${res.lo}–${res.hi} HP (${res.loPct}%–${res.hiPct}%)`;
+
+    if (koEl) {
+      koEl.textContent = res.koVerdict;
+      koEl.className = `calc-ko-badge is-${res.koTier}`;
+    }
+    if (bannerEl) bannerEl.dataset.tier = res.koTier;
+
+    if (hpRemMax && hpRemMin) {
+      const col = res.remMinPct > 50 ? '#10b981' : res.remMinPct > 20 ? '#f59e0b' : '#ef4444';
+      hpRemMax.style.width = `${res.remMaxPct}%`;
+      hpRemMin.style.width = `${res.remMinPct}%`;
+      hpRemMin.style.background = col;
+    }
+    if (hpLbl) hpLbl.textContent = `${pb.n} HP: ${res.curHp} / ${res.maxHp}`;
+    if (hpRemTxt) {
+      hpRemTxt.textContent = res.immune || res.isStatus
+        ? `Remaining: ${Math.round((res.curHp / res.maxHp) * 100)}%`
+        : `Remaining: ${res.remMinPct}% – ${res.remMaxPct}%`;
+    }
+
+    if (modRow) {
+      const chips = [];
+      if (!res.isStatus) {
+        chips.push(`<span class="calc-mod-chip${res.eff >= 2 ? ' is-se' : res.eff < 1 ? ' is-res' : ''}">${res.eff}× Type</span>`);
+        if (res.stab) chips.push(`<span class="calc-mod-chip is-stab">${res.stabMult}× STAB</span>`);
+        res.modifiers.forEach(mod => chips.push(`<span class="calc-mod-chip">${esc(mod)}</span>`));
+      }
+      modRow.innerHTML = chips.join('');
+    }
+    if (rollsEl) {
+      rollsEl.innerHTML = res.rolls.length
+        ? res.rolls.map(r => `<span class="calc-roll-n${r >= res.curHp ? ' is-ko' : ''}">${r}</span>`).join('')
+        : '<span class="pf-muted">No damage rolls for this move.</span>';
+    }
+
+    // Live-sync all 8 move preview percentages & both speed badges when field toggles change
+    [['a', 'b'], ['b', 'a']].forEach(([sk, ok]) => {
+      const sideEl = document.getElementById('calc-side-' + sk);
+      if (!sideEl) return;
+      const sMon = DEX_BY_I[CALC[sk].pidx], oMon = DEX_BY_I[CALC[ok].pidx];
+      if (!sMon || !oMon) return;
+      const sSpec = _calcSpec(sMon), oSpec = _calcSpec(oMon);
+      const speEl = sideEl.querySelector('.calc-spe-chip b');
+      if (speEl) speEl.textContent = String(computeEffectiveSpeed(sSpec, CALC[sk], field.weather, sk === 'a' ? field.tailwindA : field.tailwindB));
+      sideEl.querySelectorAll('.calc-mv-btn[data-mv-id]').forEach(btn => {
+        const mi = _calcMoveInfo(Number(btn.dataset.mvId));
+        if (!mi) return;
+        const r = calculateDamage(sSpec, CALC[sk], oSpec, CALC[ok], mi, field);
+        const pEl = btn.querySelector('.calc-mv-pct');
+        if (pEl) pEl.textContent = r.immune ? '0%' : (r.isStatus ? 'Status' : `${r.loPct}–${r.hiPct}%`);
+        btn.classList.toggle('is-ohko', r.koTier === 'ohko');
+        btn.classList.toggle('is-2hko', r.koTier === '2hko');
+        btn.classList.toggle('is-imm', !!r.immune);
+        btn.title = r.summary;
+      });
+    });
+    calcRenderAiSwitchIn();
   };
 
   // =========================================================================
-  // 9. Shiny Hunt Tracker + Floating PiP/Popup + LiveSync Auto-Increment
+  // 9. Shiny Hunt Tracker + Inline Editor + Session Timer + Floating Counter
   // =========================================================================
   const SH_ODDS = [
     [512, 171], [512, 171], [455.4, 164.3], [409.9, 158.0], [372.7, 152.1],
     [341.7, 146.7], [256.4, 128.4], [293.0, 137.0], [228.0, 120.9], [158.0, 98.0]
   ];
-  let SH = { targetPidx: DEX[0]?.i || 1, count: 0, method: 0, charm: false, history: [] };
+  const SH_METHOD_NAMES = [
+    'Wild / Grass', 'DexNav 0–4', 'DexNav 5–9', 'DexNav 10–24', 'DexNav 25–49',
+    'DexNav 50–99', 'DexNav 50+ Chain 50+', 'DexNav 100+', 'DexNav 100+ Chain 50+', 'DexNav 100+ Chain 100+',
+  ];
+  let SH = { targetPidx: DEX[0]?.i || 1, count: 0, method: 0, charm: false, history: [], elapsedSec: 0 };
   try { const s = localStorage.getItem(SH_STORE_KEY); if (s) Object.assign(SH, JSON.parse(s)); } catch (e) {}
+  let _shTimerId = null;
+  let _shTargetCombo = null;
   function saveSh() { try { localStorage.setItem(SH_STORE_KEY, JSON.stringify(SH)); } catch (e) {} }
+
+  function _fmtShTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}:${String(r).padStart(2, '0')}`;
+  }
 
   function shRender() {
     const p = DEX_BY_I[SH.targetPidx] || DEX[0];
@@ -3706,29 +5031,71 @@ export function initProfileEngine(deps) {
     const cEl = document.getElementById('sh-count');
     const oEl = document.getElementById('sh-odds-line');
     if (imgEl) imgEl.src = spr;
-    if (nmEl) nmEl.textContent = `#${String(p.d).padStart(3, '0')} ${p.n} (Shiny Target)`;
-    if (cEl) cEl.textContent = SH.count.toLocaleString();
+    if (nmEl) nmEl.textContent = `#${String(p.d).padStart(3, '0')} ${p.n}`;
+    if (cEl && cEl.tagName !== 'INPUT') cEl.textContent = SH.count.toLocaleString();
     const pair = SH_ODDS[SH.method] || SH_ODDS[0];
     const denom = SH.charm ? pair[1] : pair[0];
     const prob = 1 - Math.pow(1 - 1 / denom, SH.count);
     const enc95 = Math.round(Math.log(0.05) / Math.log(1 - 1 / denom));
+
     const kOdds = document.getElementById('sh-kpi-odds');
     const kCum = document.getElementById('sh-kpi-cum');
     const k95 = document.getElementById('sh-kpi-95');
+    const kPace = document.getElementById('sh-kpi-pace');
     if (kOdds) kOdds.textContent = `1 / ${Math.round(denom).toLocaleString()}`;
     if (kCum) kCum.textContent = `${(prob * 100).toFixed(1)}%`;
     if (k95) k95.textContent = enc95.toLocaleString();
+    if (kPace) {
+      if (SH.elapsedSec > 0) {
+        const perHr = SH.count > 0 && SH.elapsedSec >= 10 ? Math.round((SH.count / SH.elapsedSec) * 3600) : 0;
+        kPace.textContent = perHr > 0 ? `${perHr}/hr · ${_fmtShTime(SH.elapsedSec)}` : _fmtShTime(SH.elapsedSec);
+      } else {
+        kPace.textContent = 'Timer Off';
+      }
+    }
+
+    // Visual Odds Progress Bar & Luck Pill
+    const ratio = denom > 0 ? SH.count / denom : 0;
+    const barFill = document.getElementById('sh-prog-fill');
+    const pLeft = document.getElementById('sh-prog-left');
+    const pRight = document.getElementById('sh-prog-right');
+    const luckPill = document.getElementById('sh-luck-pill');
+    if (barFill) {
+      barFill.style.width = `${Math.min(100, Math.round(ratio * 100))}%`;
+      barFill.className = 'sh-prog-fill' + (ratio >= 1.5 ? ' is-over' : ratio >= 1 ? ' is-at' : '');
+    }
+    if (pLeft) pLeft.textContent = `${Math.round(ratio * 100)}% of expected odds (${ratio.toFixed(2)}×)`;
+    if (pRight) pRight.textContent = `1× odds: ${Math.round(denom).toLocaleString()}`;
+    if (luckPill) {
+      if (SH.count === 0) { luckPill.textContent = 'Ready'; luckPill.className = 'pf-pill'; }
+      else if (ratio < 1) { luckPill.textContent = 'Under Odds'; luckPill.className = 'pf-pill is-ok'; }
+      else if (ratio < 2) { luckPill.textContent = 'Over Odds'; luckPill.className = 'pf-pill is-warn'; }
+      else { luckPill.textContent = `${ratio.toFixed(1)}× Over Odds`; luckPill.className = 'pf-pill is-err'; }
+    }
+
     if (oEl) oEl.innerHTML = `Odds: <b>1 / ${Math.round(denom)}</b> · Cumulative chance after ${SH.count}: <b>${(prob * 100).toFixed(1)}%</b> · 95% threshold: <b>${enc95.toLocaleString()}</b>`;
     const hubSh = document.getElementById('pf-hub-shiny');
     if (hubSh) hubSh.textContent = `${SH.count.toLocaleString()} enc`;
+
+    const tLbl = document.getElementById('sh-timer-lbl');
+    if (tLbl) tLbl.textContent = _shTimerId ? `Pause (${_fmtShTime(SH.elapsedSec)})` : (SH.elapsedSec > 0 ? `Resume (${_fmtShTime(SH.elapsedSec)})` : 'Start Timer');
+
     const hEl = document.getElementById('sh-history');
     if (hEl) {
       hEl.innerHTML = SH.history.length
-        ? SH.history.map(h => `<div class="pf-journal-item"><span>✨ <b>${esc(h.name)}</b> — caught in <b>${h.count.toLocaleString()}</b> encounters</span><span class="pf-muted">${esc(h.date)}</span></div>`).join('')
-        : '<div class="pf-muted">No completed hunts logged yet.</div>';
+        ? SH.history.map((h, idx) => {
+            const hp = h.pidx ? DEX_BY_I[h.pidx] : null;
+            const hSpr = hp ? ((typeof getShinyImg === 'function' ? getShinyImg(hp.s) : MON_IMG[hp.s]) || '') : '';
+            return `<div class="pf-journal-item sh-log-item">` +
+              `<span class="sh-log-l">${hSpr ? `<img class="sh-log-spr" src="${hSpr}" alt="">` : '✨'}<span><b>${esc(h.name)}</b> · <b>${Number(h.count || 0).toLocaleString()}</b> enc${h.method ? ` <small class="pf-muted">(${esc(h.method)})</small>` : ''}</span></span>` +
+              `<span class="pf-row"><span class="pf-muted">${esc(h.date)}</span><button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="shDeleteHistory(${idx})" title="Remove log entry" aria-label="Remove log entry">✕</button></span>` +
+            `</div>`;
+          }).join('')
+        : '<div class="pf-empty">No completed hunts logged yet. Mark a hunt Caught to build your Shiny Trophy Log.</div>';
     }
     if (window._shFloatUpdate) window._shFloatUpdate();
   }
+
   window.shSelectTarget = function(v) { SH.targetPidx = Number(v); saveSh(); shRender(); };
   window.shUpdateOdds = function() {
     SH.method = Number(document.getElementById('sh-method-sel')?.value || 0);
@@ -3739,22 +5106,86 @@ export function initProfileEngine(deps) {
     SH.count = Math.max(0, (SH.count || 0) + delta);
     saveSh(); shRender();
   };
+  window.shPromptEditCount = function() {
+    const btn = document.getElementById('sh-count');
+    if (!btn || btn.tagName === 'INPUT') return;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.max = '999999';
+    inp.id = 'sh-count';
+    inp.className = 'sh-counter-inp';
+    inp.value = String(SH.count || 0);
+    const commit = () => {
+      const next = Math.max(0, Math.min(999999, Math.floor(Number(inp.value) || 0)));
+      SH.count = next;
+      saveSh();
+      const restored = document.createElement('button');
+      restored.type = 'button';
+      restored.id = 'sh-count';
+      restored.className = 'sh-counter';
+      restored.title = 'Click to set encounter count directly';
+      restored.setAttribute('onclick', 'shPromptEditCount()');
+      restored.textContent = SH.count.toLocaleString();
+      inp.replaceWith(restored);
+      shRender();
+    };
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+      else if (e.key === 'Escape') { inp.value = String(SH.count || 0); inp.blur(); }
+    });
+    btn.replaceWith(inp);
+    inp.focus();
+    inp.select();
+  };
+  window.shToggleTimer = function() {
+    if (_shTimerId) {
+      clearInterval(_shTimerId);
+      _shTimerId = null;
+      saveSh();
+      shRender();
+    } else {
+      _shTimerId = setInterval(() => {
+        SH.elapsedSec = (SH.elapsedSec || 0) + 1;
+        if (SH.elapsedSec % 10 === 0) saveSh();
+        shRender();
+      }, 1000);
+      shRender();
+    }
+  };
   window.shReset = function() {
-    if (SH.count > 0 && !confirm('Reset current encounter count to 0?')) return;
-    SH.count = 0; saveSh(); shRender();
+    if (SH.count > 0 && !confirm('Reset current encounter count and timer to 0?')) return;
+    if (_shTimerId) { clearInterval(_shTimerId); _shTimerId = null; }
+    SH.count = 0; SH.elapsedSec = 0; saveSh(); shRender();
+    pfToast('Shiny hunt counter reset.');
+  };
+  window.shDeleteHistory = function(idx) {
+    if (!SH.history || !SH.history[idx]) return;
+    SH.history.splice(idx, 1);
+    saveSh(); shRender();
   };
   window.shMarkCaught = function() {
     const p = DEX_BY_I[SH.targetPidx] || DEX[0];
-    SH.history.unshift({ name: p ? p.n : 'Pokémon', count: SH.count, date: new Date().toLocaleDateString() });
+    const mName = SH_METHOD_NAMES[SH.method] || 'Wild';
+    SH.history.unshift({
+      pidx: p ? p.i : 0,
+      name: p ? p.n : 'Pokémon',
+      count: SH.count,
+      method: mName + (SH.charm ? ' + Charm' : ''),
+      date: new Date().toLocaleDateString(),
+    });
     if (p) {
       const sh = new Set(PF.shinySpeciesIds || []);
       sh.add(p.d);
       PF.shinySpeciesIds = [...sh];
       savePfState();
       pfRenderKpis();
-      addJournal('✨', `Shiny Hunt complete: ${p.n} in ${SH.count} encounters!`);
+      addJournal('✨', `Shiny Hunt complete: ${p.n} in ${SH.count.toLocaleString()} encounters!`);
+      pfToast(`Logged Shiny ${p.n} (${SH.count.toLocaleString()} encounters)!`);
     }
-    SH.count = 0; saveSh(); shRender();
+    if (_shTimerId) { clearInterval(_shTimerId); _shTimerId = null; }
+    SH.count = 0; SH.elapsedSec = 0; saveSh(); shRender();
   };
   function shOnLiveWildEncounter(opps) {
     if (!document.getElementById('sh-autols-cb')?.checked) return;
@@ -3790,7 +5221,7 @@ export function initProfileEngine(deps) {
     }
     const pop = window.open('', 'bb2_shiny_counter', 'width=250,height=230');
     if (pop) renderWin(pop);
-    else alert('Allow pop-ups to open the floating Shiny Counter.');
+    else pfToast('Allow pop-ups to open the floating Shiny Counter.', 'warn');
   };
 
   document.addEventListener('keydown', e => {
@@ -3805,6 +5236,10 @@ export function initProfileEngine(deps) {
   // 10. Companion Tools: Zone Recommender, Comparator, Journal, Backups, Memory Link, PNG Card
   // =========================================================================
   let _zrecShowAll = false;
+  let _journalFilter = 'all';
+  const _cmpPicks = [DEX[0]?.i || 1, DEX[3]?.i || 4, DEX[6]?.i || 7];
+  const _cmpCombos = [null, null, null];
+
   window.pfToggleZoneRecsAll = function() {
     _zrecShowAll = !_zrecShowAll;
     pfRenderZoneRecs();
@@ -3813,26 +5248,38 @@ export function initProfileEngine(deps) {
     const el = document.getElementById('pf-zrec-list');
     if (!el) return;
     const sIdx = Number(document.getElementById('zrec-season')?.value ?? -1);
+    const q = (document.getElementById('zrec-q')?.value || '').trim().toLowerCase();
     const caught = pfGetMergedCaughtSet();
-    const ranked = PF_DATA.zoneDex.map(([eid, name, anc, sArr]) => {
+    let ranked = PF_DATA.zoneDex.map(([eid, name, anc, sArr]) => {
       const pool = sIdx < 0 ? new Set(sArr.flat()) : new Set(sArr[sIdx] || []);
       const missing = [...pool].filter(id => !caught.has(id));
-      return { eid, name, anc, total: pool.size, missing };
+      return { eid, name, anc, total: pool.size, caughtCnt: pool.size - missing.length, missing };
     }).filter(z => z.missing.length > 0).sort((a, b) => b.missing.length - a.missing.length);
+
+    if (q) {
+      ranked = ranked.filter(z => {
+        if (z.name.toLowerCase().includes(q)) return true;
+        return z.missing.some(id => (DEX_BASE_BY_ID.get(id)?.n || '').toLowerCase().includes(q));
+      });
+    }
     if (!ranked.length) {
-      el.innerHTML = '<div class="pf-empty">🎉 Every wild-catchable Pokémon in all 219 zones is already caught!</div>';
+      el.innerHTML = q
+        ? `<div class="pf-empty">No zones with missing Pokémon match “${esc(q)}”.</div>`
+        : '<div class="pf-empty">🎉 Every wild-catchable Pokémon in all 219 zones is already caught!</div>';
       return;
     }
     const maxCap = Math.min(25, ranked.length);
     const shown = _zrecShowAll ? ranked.slice(0, maxCap) : ranked.slice(0, 6);
     const rowsHtml = shown.map((z, idx) => {
       const sample = z.missing.slice(0, 4).map(id => DEX_BASE_BY_ID.get(id)?.n || ('#' + id)).join(', ');
+      const pct = z.total > 0 ? Math.round((z.caughtCnt / z.total) * 100) : 0;
       return `<div class="pf-zrec-row" onclick="scrollToAnchor('${esc(z.anc)}')">` +
         `<div class="pf-zrec-main">` +
           `<span class="pf-zrec-rank">${idx + 1}</span>` +
           `<div class="pf-zrec-info">` +
             `<div class="pf-zrec-name">${esc(z.name)}</div>` +
             `<div class="pf-zrec-sub">${esc(sample)}${z.missing.length > 4 ? '…' : ''}</div>` +
+            `<div class="pf-zrec-bar"><i style="width:${pct}%"></i></div>` +
           `</div>` +
         `</div>` +
         `<div class="pf-zrec-right"><span class="pf-pill is-ok">+${z.missing.length} new</span><span class="pf-zrec-chev" aria-hidden="true">›</span></div>` +
@@ -3844,26 +5291,73 @@ export function initProfileEngine(deps) {
     el.innerHTML = rowsHtml + moreBtn;
   };
 
+  window.pfSetJournalFilter = function(f) {
+    _journalFilter = f || 'all';
+    document.querySelectorAll('#pf-jfilt-bar .pf-jfilt').forEach(b => b.classList.toggle('active', b.dataset.jf === _journalFilter));
+    pfRenderJournal();
+  };
+
   function pfRenderJournal() {
     const el = document.getElementById('pf-journal-list');
     if (!el) return;
-    el.innerHTML = PF.journal.length
-      ? PF.journal.map(j => `<div class="pf-journal-item"><span>${j.icon} ${esc(j.text)}</span><span class="pf-muted">${esc(j.ts)}</span></div>`).join('')
-      : '<div class="pf-empty">No session events yet. Connect 3DS LiveSync or import a save to log live catches, badges &amp; diffs.</div>';
+    let items = PF.journal || [];
+    if (_journalFilter !== 'all') {
+      items = items.filter(j => {
+        const txt = String(j.text || '').toLowerCase();
+        if (_journalFilter === 'catch') return /caught|shiny|dex|species|hunt/.test(txt);
+        if (_journalFilter === 'badge') return /badge|gym|champion|cleared/.test(txt);
+        if (_journalFilter === 'sync') return /sync|save|import|backup|memory link|connect/.test(txt);
+        return true;
+      });
+    }
+    el.innerHTML = items.length
+      ? items.map(j => `<div class="pf-journal-item"><span>${j.icon} ${esc(j.text)}</span><span class="pf-muted">${esc(j.ts)}</span></div>`).join('')
+      : `<div class="pf-empty">${PF.journal.length ? 'No journal entries in this category.' : 'No session events yet. Connect 3DS LiveSync or import a save to log live catches, badges &amp; diffs.'}</div>`;
   }
   window.pfClearJournal = function() { PF.journal = []; savePfState(); pfRenderJournal(); };
+
+  window.pfSendCompareToCalc = function() {
+    const p0 = DEX_BY_I[_cmpPicks[0]];
+    const p1 = DEX_BY_I[_cmpPicks[1]];
+    if (!p0 || !p1) { pfToast('Select at least 2 Pokémon in the Comparator first.', 'warn'); return; }
+    calcSetMon('a', p0.i);
+    calcSetMon('b', p1.i);
+    CALC.activeSide = 'a';
+    setProfileTab('calc');
+    pfToast(`Loaded ${p0.n} vs ${p1.n} into Damage Calculator!`);
+  };
 
   window.pfRenderCompare = function() {
     const grid = document.getElementById('pf-cmp-grid');
     if (!grid) return;
-    const picks = [0, 1, 2].map(i => DEX_BY_I[Number(document.getElementById('cmp-sel-' + i)?.value)]).filter(Boolean);
+    const picks = _cmpPicks.map(id => DEX_BY_I[id]).filter(Boolean);
     const snames = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+    if (!picks.length) {
+      grid.innerHTML = '<div class="pf-empty" style="grid-column:1/-1">Pick up to 3 Pokémon above to compare base stats, abilities, and type matchups side-by-side.</div>';
+      return;
+    }
+    const maxStats = [0, 1, 2, 3, 4, 5, 6].map(si => Math.max(...picks.map(p => p.st[si] || 0)));
     grid.innerHTML = picks.map(p => {
       const spr = MON_IMG[p.s] || '';
-      const weak = TYPES.filter((_, ti) => {
-        let m = TYPE_CHART[ti][p.t[0]]; if (p.t.length > 1) m *= TYPE_CHART[ti][p.t[1]];
-        return m >= 2;
-      });
+      const weakIdx = [];
+      const resIdx = [];
+      for (let ti = 0; ti < TYPES.length; ti++) {
+        let m = TYPE_CHART[ti][p.t[0]];
+        if (p.t.length > 1) m *= TYPE_CHART[ti][p.t[1]];
+        if (m >= 2) weakIdx.push(ti);
+        else if (m <= 0.5) resIdx.push(ti);
+      }
+      const statBars = snames.map((sn, si) => {
+        const val = p.st[si] || 0;
+        const isWin = picks.length > 1 && val === maxStats[si];
+        const pct = Math.min(100, Math.round((val / 200) * 100));
+        return `<div class="pf-cmp-srow${isWin ? ' is-win' : ''}">` +
+          `<span class="pf-cmp-slbl">${sn}</span>` +
+          `<b class="pf-cmp-sval">${val}</b>` +
+          `<span class="pf-cmp-sbar"><i style="width:${pct}%"></i></span>` +
+        `</div>`;
+      }).join('');
+      const bstWin = picks.length > 1 && p.st[6] === maxStats[6];
       return `<article class="dex-card pf-cmp-card" data-dex="${p.i}" role="button" tabindex="0">` +
         `<div class="dex-card-hdr">` +
           `<div class="dex-nm"><span class="dex-num">#${String(p.d).padStart(3, '0')}</span><span class="uc-gift-sp-nm">${esc(p.n)}</span></div>` +
@@ -3874,11 +5368,13 @@ export function initProfileEngine(deps) {
           `<div style="flex:1;min-width:0">` +
             `<div class="dex-cat">${esc(p.ct || 'Pokémon')}</div>` +
             `<div class="dex-abs">${(p.ab || []).filter((a, i) => a && a !== '--' && (i !== 1 || a !== p.ab[0])).map((a, i) => `<b class="clk-inline${i === 2 ? ' uc-gift-ha' : ''}" data-ab-link="${esc(a.toLowerCase().replace(/[^a-z0-9]/g, ''))}">${i === 2 ? 'HA: ' : ''}${esc(a)}</b>`).join(' · ')}</div>` +
-            `<div class="dex-mini-stats">${snames.map((sn, si) => `<div class="dex-ms"><span>${sn}</span><b>${p.st[si]}</b></div>`).join('')}</div>` +
+            `<div class="pf-cmp-bst${bstWin ? ' is-win' : ''}">BST <b>${p.st[6]}</b> · ${weakIdx.length} Weak · ${resIdx.length} Res/Imm</div>` +
           `</div>` +
         `</div>` +
+        `<div class="pf-cmp-bars">${statBars}</div>` +
+        `<div class="pf-cmp-weak-row"><span class="pf-cmp-wlbl">Weak:</span><div class="pf-cmp-wchips">${weakIdx.length ? weakIdx.map(tpill).join('') : '<span class="pf-muted">None</span>'}</div></div>` +
         `<div class="dex-card-foot">` +
-          `<span class="uc-gift-ev">BST <b>${p.st[6]}</b> · Weak (${weak.length}): ${esc(weak.slice(0, 5).join(', ') || 'None')}</span>` +
+          `<span class="pf-muted">Click card for full Pokédex sheet</span>` +
           `<span class="dex-card-cta">Details →</span>` +
         `</div>` +
       `</article>`;
@@ -3902,7 +5398,6 @@ export function initProfileEngine(deps) {
       const st = tx.objectStore(BKP_STORE);
       st.add({ ts: Date.now(), label, trainer: PF.trainer || 'Trainer', badges: popcount(PF.unovaBadgeMask) + popcount(PF.johtoBadgeMask), data: bytes });
       await new Promise((r, j) => { tx.oncomplete = r; tx.onerror = j; });
-      // Trim to latest 20
       const tx2 = db.transaction(BKP_STORE, 'readwrite');
       const st2 = tx2.objectStore(BKP_STORE);
       const keys = await new Promise(r => { const q = st2.getAllKeys(); q.onsuccess = () => r(q.result || []); });
@@ -3918,17 +5413,32 @@ export function initProfileEngine(deps) {
       const tx = db.transaction(BKP_STORE, 'readonly');
       const items = await new Promise(r => { const q = tx.objectStore(BKP_STORE).getAll(); q.onsuccess = () => r(q.result || []); });
       items.sort((a, b) => b.ts - a.ts);
-      if (!items.length) { el.innerHTML = '<div class="pf-muted">No backups yet. Importing a save or downloading a wireless 3DS backup archives a copy here automatically.</div>'; return; }
+      if (!items.length) { el.innerHTML = '<div class="pf-empty">No backups yet. Importing a save or downloading a wireless 3DS backup archives a copy here automatically.</div>'; return; }
       el.innerHTML = items.map(it =>
-        `<div class="pf-journal-item"><span><b>${esc(it.trainer)}</b> · ${it.badges}/16 Badges · ${new Date(it.ts).toLocaleString()}</span>` +
-        `<span class="pf-row"><button type="button" class="pf-btn" style="padding:3px 7px;font-size:11px" onclick="pfDownloadBackup(${it.id})">⬇</button>` +
-        `<button type="button" class="pf-btn pf-danger" style="padding:3px 7px;font-size:11px" onclick="pfDeleteBackup(${it.id})">✕</button></span></div>`
+        `<div class="pf-journal-item"><span><b>${esc(it.trainer)}</b> · ${it.badges}/16 Badges · <span class="pf-muted">${new Date(it.ts).toLocaleString()}</span></span>` +
+        `<span class="pf-row">` +
+          `<button type="button" class="pf-btn pf-btn-sm" onclick="pfLoadBackup(${it.id})" title="Load this snapshot into the viewer">Load</button>` +
+          `<button type="button" class="pf-btn pf-btn-sm" onclick="pfDownloadBackup(${it.id})" title="Download .sav file">⬇</button>` +
+          `<button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="pfDeleteBackup(${it.id})" title="Delete snapshot">✕</button>` +
+        `</span></div>`
       ).join('');
-    } catch (e) { el.innerHTML = '<div class="pf-muted">IndexedDB unavailable in this browser context.</div>'; }
+    } catch (e) { el.innerHTML = '<div class="pf-empty">IndexedDB unavailable in this browser context.</div>'; }
   }
   window.pfBackupCurrentSave = function() {
-    if (!_lastRawSaveBytes) { alert('Import a .sav file or click Wireless .sav Backup first.'); return; }
+    if (!_lastRawSaveBytes) { pfToast('Import a .sav file or run a wireless 3DS backup first.', 'warn'); return; }
     pfSaveBackupBytes(_lastRawSaveBytes, (PF.trainer || 'manual') + '.sav');
+    pfToast('Saved local snapshot to Save Backup Vault!');
+  };
+  window.pfLoadBackup = async function(id) {
+    try {
+      const db = await openBkpDb();
+      const tx = db.transaction(BKP_STORE, 'readonly');
+      const it = await new Promise(r => { const q = tx.objectStore(BKP_STORE).get(id); q.onsuccess = () => r(q.result); });
+      if (!it || !it.data) return;
+      const bytes = it.data instanceof Uint8Array ? it.data : new Uint8Array(it.data);
+      await pfImportSaveBytes(bytes, it.label || 'vault-backup.sav');
+      pfToast(`Restored ${it.trainer || 'Trainer'} snapshot into viewer!`);
+    } catch (e) { pfToast('Could not load backup snapshot.', 'warn'); }
   };
   window.pfDownloadBackup = async function(id) {
     const db = await openBkpDb();
@@ -3945,7 +5455,7 @@ export function initProfileEngine(deps) {
     const db = await openBkpDb();
     const tx = db.transaction(BKP_STORE, 'readwrite');
     tx.objectStore(BKP_STORE).delete(id);
-    tx.oncomplete = () => pfRenderBackups();
+    tx.oncomplete = () => { pfRenderBackups(); pfToast('Removed backup snapshot.'); };
   };
 
   // Memory Link Activator (direct 1-click unlock without requiring a .sav, plus optional local .sav/.dsv patcher @ 0x7F000)
@@ -4126,6 +5636,8 @@ export function initProfileEngine(deps) {
   // Sub-tab switcher & initialization
   window.setProfileTab = function(tab) {
     if (tab === 'pc') tab = 'boxes';
+    const shell = document.getElementById('vol-profile');
+    if (shell) shell.dataset.activePftab = tab;
     let actBtn = null;
     document.querySelectorAll('.pf-tab-btn').forEach(b => {
       const on = b.dataset.pftab === tab;
@@ -4150,11 +5662,14 @@ export function initProfileEngine(deps) {
       if (!_ucLoaded.gts) ucLoadGts();
     }
     else if (tab === 'team') pfRenderParty();
-    else if (tab === 'boxes') pfRenderBoxes();
-    else if (tab === 'calc') { calcRenderSide('a'); calcRenderSide('b'); calcRun(); }
-    else if (tab === 'shiny') shRender();
+    else if (tab === 'boxes') { pfRenderBoxes(); if (_enh) _enh.renderLivingDexPanel(); }
+    else if (tab === 'calc') calcRenderBoth();
+    else if (tab === 'shiny') { shRender(); if (_enh) _enh.renderShinyPro(); }
     else if (tab === 'tools') { pfRenderZoneRecs(); pfRenderJournal(); pfRenderCompare(); pfRenderBackups(); pfSyncMemoryLinkUi(); }
+    else if (tab === 'overview') { if (_enh) _enh.renderDashboard(); }
   };
+
+  let _enh = null;
 
   function pfRenderAll() {
     pfRenderHeaderCard();
@@ -4163,26 +5678,61 @@ export function initProfileEngine(deps) {
     pfRenderBoxes();
     pfRenderZoneRecs();
     pfRenderJournal();
+    if (_enh) {
+      _enh.renderDashboard();
+      _enh.renderLivingDexPanel();
+      _enh.notifyTopbarSummary();
+    }
   }
   window.pfRenderAll = pfRenderAll;
 
   function initProfileSuite() {
-    // Populate dropdowns (Manual Party, Shiny Target, Comparator)
-    const dexOpts = DEX.map(p => `<option value="${p.i}">#${String(p.d).padStart(3, '0')} ${esc(p.n)}</option>`).join('');
-    const mpSel = document.getElementById('pf-manual-add-sel');
-    if (mpSel) mpSel.innerHTML = '<option value="">Add Pokémon to Planner…</option>' + dexOpts;
-    const shSel = document.getElementById('sh-target-sel');
-    if (shSel) { shSel.innerHTML = dexOpts; shSel.value = String(SH.targetPidx); }
+    // Populate Box Type filter
+    const boxTypeSel = document.getElementById('pf-box-type');
+    if (boxTypeSel) {
+      boxTypeSel.innerHTML = '<option value="-1">All Types</option>' +
+        TYPES.map((t, ti) => `<option value="${ti}">${esc(t)}</option>`).join('');
+    }
+
+    // Mount Searchable Comboboxes (Team Planner, Shiny Target, Comparator ×3)
+    const plannerHost = document.getElementById('pf-manual-add-combo');
+    if (plannerHost) {
+      _plannerCombo = pfMountCombo(plannerHost, {
+        mode: 'species',
+        clearOnSelect: true,
+        placeholder: 'Add Pokémon to Planner…',
+        onSelect: (pidx) => { if (pidx) pfAddManualPartyByIdx(pidx); },
+      });
+    }
+    const shHost = document.getElementById('sh-target-combo');
+    if (shHost) {
+      _shTargetCombo = pfMountCombo(shHost, {
+        mode: 'species',
+        value: String(SH.targetPidx),
+        placeholder: 'Search Shiny target Pokémon…',
+        onSelect: (pidx) => { if (pidx) shSelectTarget(pidx); },
+      });
+    }
     const mSel = document.getElementById('sh-method-sel');
     if (mSel) mSel.value = String(SH.method || 0);
     const chCb = document.getElementById('sh-charm-cb');
     if (chCb) chCb.checked = !!SH.charm;
+
     [0, 1, 2].forEach((ci, idx) => {
-      const s = document.getElementById('cmp-sel-' + ci);
-      if (s) {
-        s.innerHTML = dexOpts;
-        const defIdx = DEX[idx * 3]?.i || DEX[0]?.i;
-        if (defIdx != null) s.value = String(defIdx);
+      const host = document.getElementById('cmp-combo-' + ci);
+      if (host) {
+        const defIdx = DEX[idx * 3]?.i || DEX[0]?.i || 1;
+        _cmpPicks[ci] = ci === 2 ? 0 : defIdx;
+        _cmpCombos[ci] = pfMountCombo(host, {
+          mode: 'species',
+          value: _cmpPicks[ci] ? String(_cmpPicks[ci]) : '',
+          allowEmpty: ci === 2,
+          placeholder: ci === 2 ? 'Slot 3 Pokémon (optional)…' : `Slot ${ci + 1} Pokémon…`,
+          onSelect: (pidx) => {
+            _cmpPicks[ci] = pidx ? Number(pidx) : 0;
+            pfRenderCompare();
+          },
+        });
       }
     });
 
@@ -4295,8 +5845,39 @@ export function initProfileEngine(deps) {
     pfSyncAutoFollowUi();
     pfUpdateLiveBar();
     ucSyncCfgUi();
+    _enh = initProfileEnhancements({
+      getPF: () => PF,
+      getSH: () => SH,
+      saveSH: saveSh,
+      shStep: (d) => window.shStep(d),
+      shRender,
+      getLastSaveBytes: () => _lastRawSaveBytes,
+      getLastSaveName: () => _lastRawSaveName,
+      getActiveParty: pfActiveParty,
+      getMergedCaughtSet: pfGetMergedCaughtSet,
+      dexLookup,
+      normSid: normBb2InternalSpecies,
+      PF_DATA,
+      DEX,
+      DEX_BY_I,
+      DEX_BY_DEXNUM,
+      MOVES,
+      TYPES,
+      TYPE_EFF: TYPE_CHART,
+      MON_IMG,
+      getShinyImg: (s) => (typeof getShinyImg === 'function' ? getShinyImg(s) : MON_IMG[s]) || '',
+      getTrainers,
+      getTrainerMons,
+      TRK,
+      esc,
+      tpill,
+      openDexModal,
+      pfToast,
+      onLoadEnemyTeam: (label, slots) => calcLoadEnemyTeam(label, slots, 0),
+    });
     pfRenderAll();
     shRender();
+    if (_enh) _enh.renderShinyPro();
     pfRenderCompare();
     pfRenderBackups();
     pfSyncMemoryLinkUi();

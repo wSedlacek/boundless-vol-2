@@ -2,6 +2,7 @@
   import { META } from '../lib/assets';
   import { buildSectionSkeletonHtml } from '../lib/guide-skeletons';
   import { appState } from '../lib/state.svelte';
+  import ReferenceExtras from './ReferenceExtras.svelte';
 </script>
 
 <div id="view-ref" hidden={appState.view !== 'ref'}>
@@ -20,4 +21,6 @@
       </div>
     </section>
   {/each}
+
+  <ReferenceExtras />
 </div>

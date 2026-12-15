@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import Topbar from './components/Topbar.svelte';
+  import TopbarExtras from './components/TopbarExtras.svelte';
+  import WorldMapModal from './components/WorldMapModal.svelte';
   import WalkthroughView from './components/WalkthroughView.svelte';
   import ReferenceView from './components/ReferenceView.svelte';
   import PokedexView from './components/PokedexView.svelte';
@@ -177,6 +179,7 @@
 
 <div class="page-shell">
   <Topbar />
+  <TopbarExtras />
   <WalkthroughView />
   <ReferenceView />
   <PokedexView />
@@ -198,6 +201,7 @@
 
 <Toast />
 <AtlasModal />
+<WorldMapModal />
 <GuideModal />
 
 {#if globalDragActive}

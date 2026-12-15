@@ -21,9 +21,9 @@
       "patchSize": 0,
       "parts": [],
       "highlights": [
-        "Built from Boundless Black 2 v1.1.0 Enhanced + Redux + pokebw-3ds native New 3DS engine",
-        "400x240 widescreen upper screen, stereoscopic 3D, 1x–4x speed-up & C-Gear LiveSync",
-        "Run `make release-cia CIA_BASE_URL=https://...` to publish release chunks to your CDN/R2 bucket"
+        "Boundless Black 2 v1.1.0 Enhanced + Redux on native pokebw-3ds engine",
+        "400×240 widescreen, stereoscopic 3D, 1×–4× speed-up & LiveSync",
+        "Publish chunks via `make release-cia CIA_BASE_URL=...`"
       ],
       "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
       "titleId": "000400000B2D6100"
