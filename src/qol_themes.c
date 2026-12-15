@@ -2,10 +2,10 @@
 
 // ============================================================================
 // Backported Field QoL & Visual Customization Suite (from 3DS port -> DS):
-//   1. Persistent Touch-Only Quick Field Menu (QUICK MENU)
-//   2. Quick Save (QUICK SAVE)
-//   3. Runtime Black 2 / White 2 UI Theme Switch (UI THEME: BLACK 2 / WHITE 2)
-//   4. Runtime 8-Color Accent Theme (COLOR THEME: Blue/Pink/Red/Green/Purple/Gold/Teal/Black)
+//   1. Quick Save (QUICK SAVE)
+//   2. Runtime Black 2 / White 2 UI Theme Switch (UI THEME: BLACK 2 / WHITE 2)
+//   3. Runtime 8-Color Accent Theme (COLOR THEME: Blue/Pink/Red/Green/Purple/Gold/Teal/Black)
+//   4. Bag Auto-Sort (BAG AUTO-SORT)
 // ============================================================================
 
 typedef uint32_t (*fn_u32_void)(void);
@@ -110,7 +110,7 @@ typedef void     (*fn_printq_print_color)(void*, void*, uint32_t, uint32_t, void
 // ============================================================================
 // Persistent Config Bits (SaveData -> Config[0..1], zero save-format breakage)
 //   Config[0] bit 11: UI THEME      (0 = BLACK 2, 1 = WHITE 2)
-//   Config[0] bit 12: QUICK MENU    (0 = OFF, 1 = ON)
+//   Config[0] bit 12: (unused)
 //   Config[0] bit 13: QUICK SAVE    (0 = OFF, 1 = ON)
 //   Config[0] bit 14: BAG AUTO-SORT (0 = ON [default], 1 = OFF)
 //   Config[1] bits 9..12 (flags bits 6..9), XOR 0xC:
@@ -119,7 +119,6 @@ typedef void     (*fn_printq_print_color)(void*, void*, uint32_t, uint32_t, void
 // ============================================================================
 
 #define BB2_CFG0_UI_THEME_W2_BIT           (1u << 11)
-#define BB2_CFG0_QUICK_MENU_BIT            (1u << 12)
 #define BB2_CFG0_QUICK_SAVE_BIT            (1u << 13)
 #define BB2_CFG0_BAG_AUTOSORT_OFF_BIT      (1u << 14)
 
@@ -159,19 +158,6 @@ void bb2_set_ui_theme_white2(uint32_t white2) {
     if (!cfg) return;
     if (white2) cfg[0] = (uint16_t)(cfg[0] | BB2_CFG0_UI_THEME_W2_BIT);
     else        cfg[0] = (uint16_t)(cfg[0] & (uint16_t)~BB2_CFG0_UI_THEME_W2_BIT);
-}
-
-uint32_t bb2_is_quick_menu_enabled(void) {
-    uint16_t* cfg = get_config_ptr();
-    if (!cfg) return 0u;
-    return (cfg[0] & BB2_CFG0_QUICK_MENU_BIT) ? 1u : 0u;
-}
-
-void bb2_set_quick_menu_enabled(uint32_t enabled) {
-    uint16_t* cfg = get_config_ptr();
-    if (!cfg) return;
-    if (enabled) cfg[0] = (uint16_t)(cfg[0] | BB2_CFG0_QUICK_MENU_BIT);
-    else         cfg[0] = (uint16_t)(cfg[0] & (uint16_t)~BB2_CFG0_QUICK_MENU_BIT);
 }
 
 uint32_t bb2_is_quick_save_enabled(void) {
@@ -309,261 +295,6 @@ uint32_t c_hook_event_save_update(uint8_t* work, uint32_t* state) {
     }
 
     return B2_OV12_EventSave_Update(work, state);
-}
-
-// ============================================================================
-// Feature 10: Persistent Touch-Only Quick Field Menu (QUICK MENU)
-// ============================================================================
-
-#define QUICK_MENU_DARK_AFTER_FRAMES 4u
-#define FIELD_SUBSCREEN_DEFAULT      0u
-#define FIELD_SUBSCREEN_FIELD_MENU   1u
-#define FIELD_SUBSCREEN_ENTRALINK    4u
-#define FIELD_SUBSCREEN_STANDBY_2    5u
-#define FIELD_SUBSCREEN_FUNFEST      10u
-#define FIELD_MENU_RESULT_SELECTED   3u
-#define FIELD_MENU_RESULT_CANCELLED  4u
-#define FIELD_MENU_STATE_INPUT       3u
-#define FIELD_MENU_STATE_DONE        10u
-#define FIELD_MENU_EV_STATE_SELECTED 2u
-#define FIELD_MENU_EV_STATE_APP_RES  6u
-#define FIELD_MENU_EV_STATE_QEND     10u
-
-static uint32_t s_quick_event_frames = 0u;
-static uint8_t  s_quick_dark = 0u;
-static uint8_t  s_quick_active = 0u;
-static uint8_t  s_quick_wanted = 0u;
-static void*    s_quick_menu_ptr = (void*)0;
-static void*    s_quick_event_work = (void*)0;
-
-static void ds_gxs_set_master_brightness(int32_t b) {
-    volatile uint16_t* reg = (volatile uint16_t*)0x0400106Cu;
-    if (b == 0) {
-        *reg = 0u;
-    } else if (b > 0) {
-        *reg = (uint16_t)((1u << 14) | ((uint32_t)b & 0x1Fu));
-    } else {
-        *reg = (uint16_t)((2u << 14) | ((uint32_t)(-b) & 0x1Fu));
-    }
-}
-
-static uint32_t quick_menu_wanted(void) {
-    return (s_quick_wanted && bb2_is_quick_menu_enabled()) ? 1u : 0u;
-}
-
-static void quick_menu_reset(void) {
-    s_quick_event_frames = 0u;
-    s_quick_dark = 0u;
-    s_quick_active = 0u;
-}
-
-static void* quick_menu_get_field_menu(uint8_t* subscreen) {
-    if (subscreen && *(uint32_t*)(subscreen + 0u) == FIELD_SUBSCREEN_FIELD_MENU) {
-        return *(void**)(subscreen + 0x20u);
-    }
-    return (void*)0;
-}
-
-static void quick_menu_resume(uint8_t* menu) {
-    if (menu && menu == (uint8_t*)s_quick_menu_ptr && *(uint32_t*)(menu + 0x0Cu) == FIELD_MENU_STATE_DONE) {
-        *(uint32_t*)(menu + 0x28u) = 0u; // cancel = FALSE
-        *(uint32_t*)(menu + 0x2Cu) = 0u; // keyMode = FALSE
-        void* cursor = *(void**)(menu + 0x128u);
-        if (cursor) {
-            B2_CLACT_SetAnmSeq(cursor, 0u);
-            B2_CLACT_SetVisible(cursor, 0u);
-        }
-        *(uint32_t*)(menu + 0x0Cu) = FIELD_MENU_STATE_INPUT;
-    }
-}
-
-static void* quick_menu_create_event(void* gsys, void* field, uint32_t heapId) {
-    void* ev = B2_OV12_EventFieldMenu_Create(gsys, field, heapId);
-    if (ev) {
-        uint8_t* work = (uint8_t*)B2_GameEvent_GetData(ev);
-        s_quick_event_work = work;
-        *(uint32_t*)(work + 0x14u) = FIELD_MENU_EV_STATE_SELECTED;
-        B2_OV12_DisableAllActorsMovement(B2_OV36_Field_GetActorSystem(field));
-    }
-    return ev;
-}
-
-__attribute__((used))
-void c_hook_qm_load_zone_set_subscreen(void* gameData, uint32_t subscreenId) {
-    if (quick_menu_wanted()) {
-        subscreenId = FIELD_SUBSCREEN_FIELD_MENU;
-    }
-    B2_GameData_SetLastSubscreen(gameData, subscreenId);
-}
-
-__attribute__((used))
-void* c_hook_qm_on_x(void* gsys, void* field, uint32_t heapId, uint32_t* menuOpenedOut) {
-    if (!bb2_is_quick_menu_enabled()) {
-        return B2_OV12_EventFieldMenu_Create(gsys, field, heapId);
-    }
-    uint8_t* sub = (uint8_t*)B2_OV36_Field_GetSubscreen(field);
-    uint32_t screen = B2_OV36_FieldSubscreen_GetScreenID(sub);
-    if (screen == FIELD_SUBSCREEN_FIELD_MENU) {
-        uint8_t* menu = (uint8_t*)quick_menu_get_field_menu(sub);
-        if (menu && menu == (uint8_t*)s_quick_menu_ptr) {
-            if (B2_OV36_FieldSubscreen_IsReady(sub)) {
-                if (*(uint32_t*)(menu + 0x0Cu) == FIELD_MENU_STATE_INPUT) {
-                    B2_OV36_FieldMenu_SelectOrCancel(menu, 1u);
-                }
-                s_quick_wanted = 0u;
-            }
-            if (menuOpenedOut) *menuOpenedOut = 0u;
-            return (void*)0;
-        }
-        return B2_OV12_EventFieldMenu_Create(gsys, field, heapId);
-    }
-    if (screen == FIELD_SUBSCREEN_DEFAULT || screen == FIELD_SUBSCREEN_STANDBY_2 ||
-        screen == FIELD_SUBSCREEN_ENTRALINK || screen == FIELD_SUBSCREEN_FUNFEST) {
-        if (menuOpenedOut) *menuOpenedOut = 0u;
-        if (B2_OV36_FieldSubscreen_IsReady(sub)) {
-            s_quick_wanted = 1u;
-            return B2_OV36_EventFieldMenuReturn_Create(gsys, field, FIELD_SUBSCREEN_FIELD_MENU);
-        }
-        return (void*)0;
-    }
-    return B2_OV12_EventFieldMenu_Create(gsys, field, heapId);
-}
-
-__attribute__((used))
-void* c_hook_qm_check_subscreen(uint8_t* sub, uint32_t enabled, void* gsys, void* field) {
-    if (enabled && sub) {
-        if (quick_menu_wanted() && B2_OV36_FieldSubscreen_IsReady(sub)) {
-            uint32_t screen = B2_OV36_FieldSubscreen_GetScreenID(sub);
-            if (screen == FIELD_SUBSCREEN_DEFAULT || screen == FIELD_SUBSCREEN_STANDBY_2) {
-                return B2_OV36_EventFieldMenuReturn_Create(gsys, field, FIELD_SUBSCREEN_FIELD_MENU);
-            }
-        }
-        void* menu = quick_menu_get_field_menu(sub);
-        if (menu && menu == s_quick_menu_ptr) {
-            uint32_t retId = *(uint32_t*)(sub + 0x10u);
-            if (retId == FIELD_MENU_RESULT_SELECTED) {
-                B2_OV36_FieldSubscreen_ResetReturn(sub);
-                return quick_menu_create_event(gsys, field, B2_OV36_Field_GetHeapID(field));
-            }
-            if (retId == FIELD_MENU_RESULT_CANCELLED) {
-                B2_OV36_FieldSubscreen_ResetReturn(sub);
-                s_quick_wanted = 0u;
-                uint32_t target = B2_OV36_FieldSubscreen_GetIDForChg(sub, FIELD_SUBSCREEN_DEFAULT);
-                return B2_OV36_EventFieldMenuReturn_Create(gsys, field, target);
-            }
-        }
-    }
-    return B2_OV36_FieldSubscreen_CheckEvents(sub, enabled);
-}
-
-__attribute__((used))
-void c_hook_qm_menu_created(uint32_t arg0, uint32_t arg1, uint8_t* menu) {
-    // Replaces GFL_NetSetIconScreen(0, tmpHeapId) at tail of FieldMenu_Create
-    ((fn_void_u32_u32)0x02042BA9u)(arg0, arg1);
-    quick_menu_reset();
-    uint8_t menuType = *(menu + 0x21u);
-    if (bb2_is_quick_menu_enabled() && menuType != 1u) {
-        s_quick_menu_ptr = menu;
-        *(uint32_t*)(menu + 0x2Cu) = 0u; // keyMode = FALSE
-        *(uint32_t*)(menu + 0x24u) = 0u; // cursorDirty = FALSE
-        void* cursor = *(void**)(menu + 0x128u);
-        if (cursor) {
-            B2_CLACT_SetVisible(cursor, 0u);
-        }
-    } else {
-        s_quick_menu_ptr = (void*)0;
-    }
-}
-
-__attribute__((used))
-void c_hook_qm_menu_free(void* menu) {
-    if (menu == s_quick_menu_ptr) {
-        s_quick_menu_ptr = (void*)0;
-    }
-    quick_menu_reset();
-    B2_OV36_FieldMenu_Free(menu);
-}
-
-__attribute__((used))
-void c_hook_qm_menu_update(void* menu, uint32_t active) {
-    if (menu && menu == s_quick_menu_ptr) {
-        s_quick_active = active ? 1u : 0u;
-        if (bb2_is_quick_menu_enabled()) {
-            if (active) {
-                s_quick_event_frames = 0u;
-                if (s_quick_dark && B2_GFL_WipeIsFinished()) {
-                    ds_gxs_set_master_brightness(0);
-                    s_quick_dark = 0u;
-                }
-            } else {
-                if (s_quick_event_frames < QUICK_MENU_DARK_AFTER_FRAMES) {
-                    s_quick_event_frames++;
-                } else if (!s_quick_dark && B2_GFL_WipeIsFinished()) {
-                    ds_gxs_set_master_brightness(-16);
-                    s_quick_dark = 1u;
-                }
-            }
-        }
-    }
-    B2_OV36_FieldMenu_Update(menu);
-}
-
-__attribute__((used))
-void c_hook_qm_load_backdrop(void* subscreen, uint32_t tmpHeapId, void* menu) {
-    if (menu && menu == s_quick_menu_ptr) {
-        return; // Quick Menu leaves upper screen to the overworld
-    }
-    B2_OV36_FieldSubscreen_LoadBackdrop(subscreen, tmpHeapId);
-}
-
-__attribute__((used))
-void c_hook_qm_update_keys(void* menu) {
-    if (menu && menu == s_quick_menu_ptr) {
-        return; // D-Pad / buttons belong to the player in Quick Menu
-    }
-    B2_OV36_FieldMenu_UpdateKeys(menu);
-}
-
-__attribute__((used))
-void c_hook_qm_update_touch(void* menu) {
-    if (menu && menu == s_quick_menu_ptr && !s_quick_active) {
-        return; // Ignore touch while another field event is running
-    }
-    B2_OV36_FieldMenu_UpdateTouch(menu);
-}
-
-__attribute__((used))
-uint32_t c_hook_qm_event_callback(void* event, uint32_t* state, uint8_t* work) {
-    uint32_t wstate = *(uint32_t*)(work + 0x14u);
-    if (wstate == FIELD_MENU_EV_STATE_QEND) {
-        void* field = *(void**)(work + 0x0Cu);
-        uint8_t* sub = (uint8_t*)B2_OV36_Field_GetSubscreen(field);
-        if (!B2_OV36_FieldSubscreen_IsReady(sub)) {
-            return 0u;
-        }
-        B2_OV36_FieldSubscreen_ResetReturn(sub);
-        B2_OV12_EnableAllActorsMovement(B2_OV36_Field_GetActorSystem(field));
-        if (work == (uint8_t*)s_quick_event_work) {
-            s_quick_event_work = (void*)0;
-        }
-        if (B2_OV36_FieldSubscreen_GetScreenID(sub) == FIELD_SUBSCREEN_FIELD_MENU) {
-            quick_menu_resume((uint8_t*)quick_menu_get_field_menu(sub));
-            return 1u;
-        }
-        void* gsys = *(void**)(work + 0x08u);
-        B2_GameEvent_Replace(event, B2_OV36_EventFieldMenuReturn_Create(gsys, field, FIELD_SUBSCREEN_FIELD_MENU));
-        return 0u;
-    }
-    if (work == (uint8_t*)s_quick_event_work && wstate == FIELD_MENU_EV_STATE_APP_RES &&
-        *(uint32_t*)(work + 0x44u) == 0u) {
-        *(uint32_t*)(work + 0x14u) = FIELD_MENU_EV_STATE_QEND;
-        return 0u;
-    }
-    uint32_t ret = B2_OV12_EventFieldMenu_Callback(event, state, work);
-    if (ret != 0u && work == (uint8_t*)s_quick_event_work) {
-        s_quick_event_work = (void*)0;
-    }
-    return ret;
 }
 
 // ============================================================================

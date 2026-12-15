@@ -129,148 +129,6 @@ Hook_Collection_GetOptionFlags:
     bl   c_hook_collection_get_option_flags
     pop  {r4, pc}
 
-.global Hook_OV140_AllocWork
-.thumb_func
-.align 2
-Hook_OV140_AllocWork:
-    @ Caller (OV 140 @ 0x0219D4CA): r0=proc, r1=origSize(0x3E8), r2=heapId(0x1C)
-    push {r4, lr}
-    bl   c_hook_ov140_alloc_work
-    pop  {r4, pc}
-
-.global Hook_OV140_AfterLoad
-.thumb_func
-.align 2
-Hook_OV140_AfterLoad:
-    @ Caller (OV 140 @ 0x0219DB72): r0=arg0, r7=OV140 work ptr
-    push {r4, lr}
-    movs r1, r7
-    bl   c_hook_ov140_after_load
-    pop  {r4, pc}
-
-.global Hook_OV140_CommitVanilla
-.thumb_func
-.align 2
-Hook_OV140_CommitVanilla:
-    push {r4, lr}
-    bl   c_hook_ov140_commit_vanilla
-    pop  {r4, pc}
-
-.global Hook_OV140_SaveOptions
-.thumb_func
-.align 2
-Hook_OV140_SaveOptions:
-    push {r4, lr}
-    bl   c_hook_ov140_save_options
-    pop  {r4, pc}
-
-.global Hook_OV140_GetExtString
-.thumb_func
-.align 2
-Hook_OV140_GetExtString:
-    @ Callers (OV 140 @ 0x0219D2E6 & 0x0219D7AC): r0=extStringIdx
-    push {r4, lr}
-    bl   c_hook_ov140_get_ext_string
-    pop  {r4, pc}
-
-.global Hook_OV140_CreateWin
-.thumb_func
-.align 2
-Hook_OV140_CreateWin:
-    @ Caller (OV 140 @ 0x0219D7E2): r0..r3 & [sp+0..8]=GFL_BMPWIN_Create args, [sp+0x14]=winIdx, r5=dstPtr
-    push {r0, r1}
-    ldr  r0, [sp, #0x1c]
-    cmp  r0, #0
-    bne  1f
-    ldr  r1, =s_ov140_tbl
-    ldr  r1, [r1]
-    movs r5, r1
-1:
-    ldr  r1, =s_ov140_color_btn_idx
-    ldr  r1, [r1]
-    cmp  r0, r1
-    bne  2f
-    movs r3, #12
-2:
-    ldr  r0, =0x020480C1
-    mov  ip, r0
-    pop  {r0, r1}
-    bx   ip
-
-.global Hook_OV140_Step
-.thumb_func
-.align 2
-Hook_OV140_Step:
-    @ Caller (OV 140 @ 0x0219E6E4): r0=scroll, r1=dir
-    push {r4, lr}
-    bl   c_hook_ov140_step
-    pop  {r4, pc}
-
-.global Hook_OV140_AfterCreateSprites
-.thumb_func
-.align 2
-Hook_OV140_AfterCreateSprites:
-    @ Caller (OV 140 @ 0x0219DA06): r0=cursorSpr, r1=6, r2=1, r7=work, r5=heap
-    push {r4, lr}
-    sub  sp, #8
-    str  r5, [sp, #0]
-    movs r3, r7
-    bl   c_hook_ov140_after_create_sprites
-    add  sp, #8
-    pop  {r4, pc}
-
-.global Hook_OV140_Scroll
-.thumb_func
-.align 2
-Hook_OV140_Scroll:
-    @ Callers (OV 140 @ 0x0219DD04, 0x0219E4B0, 0x0219E764): r0=subWork, r1=delta, r2=minY, r3=maxY
-    push {r4, lr}
-    bl   c_hook_ov140_scroll
-    pop  {r4, pc}
-
-.global Hook_OV140_SetBtnSpriteAnm
-.thumb_func
-.align 2
-Hook_OV140_SetBtnSpriteAnm:
-    @ Caller (OV 140 @ 0x0219D0D6): r0=spr, r1=anm, r4=subWork, r5=nextIdx(1..36), [sp+8]=highlightActive
-    push {r6, lr}
-    ldr  r6, [sp, #16]
-    sub  sp, #8
-    str  r6, [sp, #0]
-    movs r2, r4
-    movs r3, r5
-    bl   c_hook_ov140_set_btn_sprite_anm
-    add  sp, #8
-    pop  {r6, pc}
-
-.global Hook_OV140_TickSprites
-.thumb_func
-.align 2
-Hook_OV140_TickSprites:
-    @ Caller (OV 140 @ 0x0219EAF0): r6=work+0x1C4 (frameCounterPtr)
-    push {r4, lr}
-    movs r0, r6
-    bl   c_hook_ov140_tick_sprites
-    pop  {r4, pc}
-
-.global Hook_OV140_FreeSprites
-.thumb_func
-.align 2
-Hook_OV140_FreeSprites:
-    @ Caller (OV 140 @ 0x0219E03E): r0=clactUnit
-    push {r4, lr}
-    bl   c_hook_ov140_free_sprites
-    pop  {r4, pc}
-
-.global Hook_OV140_FreeWins
-.thumb_func
-.align 2
-Hook_OV140_FreeWins:
-    @ Caller (OV 140 @ 0x0219E06A): r0=arg0
-    push {r4, lr}
-    bl   c_hook_ov140_free_wins
-    pop  {r4, pc}
-
 .global Hook_OW_FieldTick_Gate
 .thumb_func
 .align 2
@@ -531,111 +389,6 @@ Hook_EventSave_Update:
     @ Caller (OV 12 @ 0x0215C54E): r0=work, r1=state
     push {r4, lr}
     bl   c_hook_event_save_update
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_LoadZoneSetSubscreen
-.thumb_func
-.align 2
-Hook_QuickMenu_LoadZoneSetSubscreen:
-    @ Caller (OV 35 @ 0x0217E85E): r0=gameData, r1=subscreenId(0)
-    push {r4, lr}
-    bl   c_hook_qm_load_zone_set_subscreen
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_OnX_Grid
-.thumb_func
-.align 2
-Hook_QuickMenu_OnX_Grid:
-    @ Caller (OV 36 @ 0x021817F0): r0=gsys, r1=field, r2=heapId, [sp+8]=menuOpenedOut
-    ldr  r3, [sp, #8]
-    push {r4, lr}
-    bl   c_hook_qm_on_x
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_OnX_NoGrid
-.thumb_func
-.align 2
-Hook_QuickMenu_OnX_NoGrid:
-    @ Caller (OV 36 @ 0x02181C52): r0=gsys, r1=field, r2=heapId
-    movs r3, #0
-    push {r4, lr}
-    bl   c_hook_qm_on_x
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_CheckSubscreen
-.thumb_func
-.align 2
-Hook_QuickMenu_CheckSubscreen:
-    @ Callers (OV 36 @ 0x0218180C, 0x02181C78): r0=subscreen, r1=enabled, r5=gsys, r4=field
-    push {r4, lr}
-    movs r2, r5
-    movs r3, r4
-    bl   c_hook_qm_check_subscreen
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_MenuCreated
-.thumb_func
-.align 2
-Hook_QuickMenu_MenuCreated:
-    @ Caller (OV 36 @ 0x0219FB3C): r0=0, r1=tmpHeapId, r4=menu
-    push {r4, lr}
-    movs r2, r4
-    bl   c_hook_qm_menu_created
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_MenuFree
-.thumb_func
-.align 2
-Hook_QuickMenu_MenuFree:
-    @ Caller (OV 36 @ 0x0219882A): r0=menu
-    push {r4, lr}
-    bl   c_hook_qm_menu_free
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_MenuUpdate
-.thumb_func
-.align 2
-Hook_QuickMenu_MenuUpdate:
-    @ Caller (OV 36 @ 0x0219883C): r0=menu, r1=active
-    push {r4, lr}
-    bl   c_hook_qm_menu_update
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_LoadBackdrop
-.thumb_func
-.align 2
-Hook_QuickMenu_LoadBackdrop:
-    @ Callers (OV 36 @ 0x0219FC9C, 0x0219FD0C): r0=subscreen, r1=tmpHeapId, r4=menu
-    push {r4, lr}
-    movs r2, r4
-    bl   c_hook_qm_load_backdrop
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_UpdateKeys
-.thumb_func
-.align 2
-Hook_QuickMenu_UpdateKeys:
-    @ Caller (OV 36 @ 0x0219FD14): r0=menu
-    push {r4, lr}
-    bl   c_hook_qm_update_keys
-    pop  {r4, pc}
-
-.global Hook_QuickMenu_UpdateTouch
-.thumb_func
-.align 2
-Hook_QuickMenu_UpdateTouch:
-    @ Caller (OV 36 @ 0x0219FD1A): r0=menu
-    push {r4, lr}
-    bl   c_hook_qm_update_touch
-    pop  {r4, pc}
-
-.global Hook_EventFieldMenu_Callback
-.thumb_func
-.align 2
-Hook_EventFieldMenu_Callback:
-    @ Replaces OV 12 @ 0x0215A838 callback ptr (r0=event, r1=state, r2=work)
-    push {r4, lr}
-    bl   c_hook_qm_event_callback
     pop  {r4, pc}
 
 .global Hook_Arc_TrackCreate
@@ -917,4 +670,67 @@ Hook_BattleBag_AutoSort:
     push {r4, lr}
     movs r3, r6
     bl   c_hook_battle_bag_autosort
+    pop  {r4, pc}
+
+@ ============================================================================
+@ Feature 14: Post-Capture Full-Party Swap (OV 12 / OV 166 / OV 297 / OV 165)
+@ ============================================================================
+
+.global Hook_CapSwap_OV12_AfterBattle
+.thumb_func
+.align 2
+Hook_CapSwap_OV12_AfterBattle:
+    @ Caller (OV 12 @ 0x02168C68): r0=event, r1=166, r2=0x0219D6A0, r3=afterParam
+    push {r4, lr}
+    bl   c_hook_capswap_ov12_after_battle
+    pop  {r4, pc}
+
+.global Hook_CapSwap_OV166_LoadBoxMsg
+.thumb_func
+.align 2
+Hook_CapSwap_OV166_LoadBoxMsg:
+    @ Caller (OV 166 @ 0x0219D040): r0=msgData, r1=msgId(0xB1/0xB2), r5=ov166Param
+    push {r4, lr}
+    movs r2, r5
+    bl   c_hook_capswap_ov166_load_box_msg
+    pop  {r4, pc}
+
+.global Hook_CapSwap_OV166_AddMon
+.thumb_func
+.align 2
+Hook_CapSwap_OV166_AddMon:
+    @ Caller (OV 166 @ 0x0219D1C4): r0=party, r1=caughtPkm
+    push {r4, lr}
+    bl   c_hook_capswap_ov166_add_mon
+    pop  {r4, pc}
+
+.global Hook_CapSwap_OV297_FormatPrompt
+.thumb_func
+.align 2
+Hook_CapSwap_OV297_FormatPrompt:
+    @ Caller (OV 297 @ 0x021F4932): r0=wordset, r1=dstStrBuf, r2=srcTemplate, r5=msgWork, r6=msgData
+    push {lr}
+    sub  sp, #4
+    str  r6, [sp, #0]
+    movs r3, r5
+    bl   c_hook_capswap_ov297_format_prompt
+    add  sp, #4
+    pop  {pc}
+
+.global Hook_CapSwap_OV297_YesNoTick
+.thumb_func
+.align 2
+Hook_CapSwap_OV297_YesNoTick:
+    @ Caller (OV 297 @ 0x021F4C40): r0=msgWork
+    push {r4, lr}
+    bl   c_hook_capswap_ov297_yesno_tick
+    pop  {r4, pc}
+
+.global Hook_CapSwap_OV165_IsEgg
+.thumb_func
+.align 2
+Hook_CapSwap_OV165_IsEgg:
+    @ Caller (OV 165 @ 0x0219BA16): r0=work, r1=panel
+    push {r4, lr}
+    bl   c_hook_capswap_ov165_is_egg
     pop  {r4, pc}

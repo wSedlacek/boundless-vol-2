@@ -134,14 +134,33 @@ build/qol_themes.o: src/qol_themes.c
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/qol_themes.c -o $@
 
+build/capture_swap.o: src/capture_swap.c
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/capture_swap.c -o $@
+
 build/trampolines.o: src/trampolines.s
 	@mkdir -p build
 	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/trampolines.s -o $@
 
-build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o src/linker.ld
-	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o -o $@
+build/payload.elf: build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o build/capture_swap.o src/linker.ld
+	$(ARM_LD) -T src/linker.ld build/trampolines.o build/payload.o build/ai_overhaul.o build/ability_modernization.o build/battle_info.o build/qol_themes.o build/capture_swap.o -o $@
 
 build/payload.bin: build/payload.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+build/ov140_trampolines.o: src/ov140_trampolines.s
+	@mkdir -p build
+	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/ov140_trampolines.s -o $@
+
+build/ov140_options.o: src/ov140_options.c
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/ov140_options.c -o $@
+
+build/ov140_ext.elf: build/ov140_trampolines.o build/ov140_options.o src/ov140_linker.ld
+	$(ARM_LD) -T src/ov140_linker.ld build/ov140_trampolines.o build/ov140_options.o -o $@
+
+build/ov140_ext.bin: build/ov140_ext.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
@@ -182,7 +201,7 @@ build/dexnav_panel.bin: build/dexnav_panel.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-payload: build/payload.bin build/pokedex_ext.bin build/dexnav_app.bin build/dexnav_panel.bin
+payload: build/payload.bin build/ov140_ext.bin build/pokedex_ext.bin build/dexnav_app.bin build/dexnav_panel.bin
 
 rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
