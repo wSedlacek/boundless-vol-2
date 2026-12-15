@@ -2393,8 +2393,8 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
       sh.style.height = '';
       sh.scrollTop = 0;
       const mt = gm.dataset.mtype;
-      if ((mt === 'move' || mt === 'item' || mt === 'ab') && gmBody && gmBody.querySelector('.gm-seg-bar')) {
-        const h = Math.round(sh.getBoundingClientRect().height);
+      if ((mt === 'move' || mt === 'item' || mt === 'ab' || mt === 'tracker') && gm.querySelector('.gm-seg-bar')) {
+        const h = sh.offsetHeight;
         if (h > 120) sh.style.height = h + 'px';
       }
     }
@@ -3681,21 +3681,30 @@ function openTrackerModal(preserveScroll) {
     ? `💾 Synced from Save File${pb.trainer ? ' · ' + esc(pb.trainer) : ''}`
     : 'Saved Automatically in Browser localStorage';
   const syncBtnLbl = pb && pb.source !== 'manual' ? '📡 Manage Sync' : '📡 3DS LiveSync / .sav →';
-  const body = `<div class="trk-dash-top">` +
-    `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7">${syncEyebrow}</span>` +
+  const topBannerHtml = `<div class="trk-dash-top">` +
+    `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7">${syncEyebrow}</span>` +
     `<button type="button" class="trk-sync-pill" onclick="closeGuideModal();setGuideView('profile');setProfileTab('overview')">${syncBtnLbl}</button></div>` +
-    `<div style="font-size:16px;font-weight:900;margin-top:4px">Overall 100% Completion Progress</div></div>` +
-    `<div class="trk-dash-pct">${pct}% <span style="font-size:13px;color:#a7f3d0">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
-    `<div class="trk-bar"><div class="trk-bar-fill" style="width:${pct}%"></div></div></div>` +
-    badgeCaseHtml +
-    `<div class="trk-cat-grid">${cardsHtml}</div>` +
-    breakdownHtml +
-    `<div class="trk-actions" id="trk-actions-bar">` +
-    `<label class="trk-pill-lbl trk-opt-lbl"><input type="checkbox" class="trk-cb" ${hideOn ? 'checked' : ''} onchange="setTrkHideDone(this.checked, true)"> Hide Completed Checklist &amp; Card Items</label>` +
+    `<div style="font-size:14.5px;font-weight:900;margin-top:2px">Overall 100% Completion Progress</div></div>` +
+    `<div class="trk-dash-pct">${pct}% <span style="font-size:12px;color:#a7f3d0">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
+    `<div class="trk-bar"><div class="trk-bar-fill" style="width:${pct}%"></div></div></div>`;
+  const navHtml = breakdownHtml
+    ? `<div class="gm-seg-bar" role="tablist" aria-label="Progress Views">` +
+      `<button type="button" class="gm-seg-btn active" role="tab" aria-selected="true" onclick="_gmSwitchTrkTab(this,'overview')">Overview</button>` +
+      `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchTrkTab(this,'dex')">Dex Breakdown</button>` +
+      `</div>`
+    : '';
+  const body = topBannerHtml +
+    `<div class="trk-tab-pane active" data-trk-pane="overview">` +
+      badgeCaseHtml +
+      `<div class="trk-cat-grid">${cardsHtml}</div>` +
+    `</div>` +
+    (breakdownHtml ? `<div class="trk-tab-pane" data-trk-pane="dex">${breakdownHtml}</div>` : '');
+  const footHtml = `<div class="trk-actions" id="trk-actions-bar">` +
+    `<label class="trk-pill-lbl trk-opt-lbl"><input type="checkbox" class="trk-cb" ${hideOn ? 'checked' : ''} onchange="setTrkHideDone(this.checked, true)"> Hide Completed Items</label>` +
     `<div class="trk-actions-grp trk-actions-main">` +
-    `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">⬇ Export Backup JSON</button>` +
-    `<button type="button" class="trk-act-btn" onclick="importTrkJson()">⬆ Import Backup JSON</button>` +
-    `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">🗑 Reset All Progress</button>` +
+    `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">⬇ Export JSON</button>` +
+    `<button type="button" class="trk-act-btn" onclick="importTrkJson()">⬆ Import JSON</button>` +
+    `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">🗑 Reset</button>` +
     `</div>` +
     `<div class="trk-actions-grp trk-actions-confirm" id="trk-reset-confirm" role="alertdialog" aria-label="Confirm reset all progress">` +
     `<span class="trk-confirm-txt">⚠ Reset all progress?</span>` +
@@ -3703,7 +3712,24 @@ function openTrackerModal(preserveScroll) {
     `<button type="button" class="trk-act-btn" onclick="cancelResetAllTrk()">Cancel</button>` +
     `</div></div>`;
   const prevScroll = preserveScroll ? (document.getElementById('gm-body')?.scrollTop || 0) : null;
-  _showGuideModal('COMPLETION & CATCH TRACKER', 'Progress & Completion Dashboard', body, null, 'tracker', prevScroll);
+  _showGuideModal('COMPLETION & CATCH TRACKER', 'Progress & Completion Dashboard', body, null, 'tracker', prevScroll, navHtml, footHtml);
+}
+function _gmSwitchTrkTab(btn, pane) {
+  const bar = btn.closest('.gm-seg-bar');
+  if (bar) {
+    bar.querySelectorAll('.gm-seg-btn').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  const gmBody = document.getElementById('gm-body');
+  if (gmBody) {
+    gmBody.querySelectorAll('.trk-tab-pane').forEach(p => {
+      p.classList.toggle('active', p.dataset.trkPane === pane);
+    });
+    gmBody.scrollTop = 0;
+  }
 }
 
 function exportTrkJson() {
@@ -4883,7 +4909,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     setKeyItemCat, filterKeyItems,
     openTrainerModal, openDexModal, openItemModal, openMoveModal, openAbilityModal,
     closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
-    _gmFilterList, _gmSwitchCompTab,
+    _gmFilterList, _gmSwitchCompTab, _gmSwitchTrkTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,
     openTrackerModal, setTrkHideDone, syncTrkKey, syncTrkGroups, syncBadgeBars,
     updateTrackerBtn, toggleBossBadge, showGuideToast, hideGuideToast,
