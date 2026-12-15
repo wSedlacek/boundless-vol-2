@@ -159,20 +159,8 @@ HOOK_SITES = [
     (287, 0x021F6688, 'Hook_OV287_LoadWrapMoveDesc',       0x0204898C),
     (36,  0x02183AE8, 'Hook_G3DActorSetAnimFrame_Zero',    0x020499E4),
     (36,  0x021A98E0, 'Hook_FindScriptActor_Self',         0x02155184),
-    # Backported Field QoL: Quick Save (OV 12) + Persistent Touch-Only Quick Field Menu (OV 35, OV 36)
+    # Backported Field QoL: Quick Save (OV 12)
     (12,  0x0215C54E, 'Hook_EventSave_Update',             0x02163B38),
-    (35,  0x0217E85E, 'Hook_QuickMenu_LoadZoneSetSubscreen', 0x020173E0),
-    (36,  0x021817F0, 'Hook_QuickMenu_OnX_Grid',           0x0215A7A4),
-    (36,  0x02181C52, 'Hook_QuickMenu_OnX_NoGrid',         0x0215A7A4),
-    (36,  0x0218180C, 'Hook_QuickMenu_CheckSubscreen',     0x02198378),
-    (36,  0x02181C78, 'Hook_QuickMenu_CheckSubscreen',     0x02198378),
-    (36,  0x0219FB3C, 'Hook_QuickMenu_MenuCreated',        0x02042BA8),
-    (36,  0x0219882A, 'Hook_QuickMenu_MenuFree',           0x0219FB68),
-    (36,  0x0219883C, 'Hook_QuickMenu_MenuUpdate',         0x0219FC60),
-    (36,  0x0219FC9C, 'Hook_QuickMenu_LoadBackdrop',       0x02198884),
-    (36,  0x0219FD0C, 'Hook_QuickMenu_LoadBackdrop',       0x02198884),
-    (36,  0x0219FD14, 'Hook_QuickMenu_UpdateKeys',         0x021A05B8),
-    (36,  0x0219FD1A, 'Hook_QuickMenu_UpdateTouch',        0x021A06C8),
     # Backported Visual Customization: UI Theme (Black 2 / White 2) & 8-Color Accent Theme
     (36,  0x021B4F46, 'Hook_UiTheme_IsWhite2',             0x021B4EB4),
     (36,  0x021B6B22, 'Hook_UiTheme_GetGameVersion',       0x02015878),
@@ -226,6 +214,13 @@ HOOK_SITES = [
     # Difficulty + Built-in Nuzlocke Battle Style hooks (chain to Collection r27 B2_Nuzlocke_GetBattleStyle @ 0x02233AA0)
     (167, 0x02199AD0, 'Hook_Challenge_GetBattleStyle',     NUZ_BATTLE_STYLE_ADDR),
     (167, 0x0219BDCE, 'Hook_Challenge_GetBattleStyle',     NUZ_BATTLE_STYLE_ADDR),
+    # Post-Capture Full-Party Swap (OV 12 / OV 166 / OV 297 / OV 165)
+    (12,  0x02168C68, 'Hook_CapSwap_OV12_AfterBattle',     0x02016E38),
+    (166, 0x0219D040, 'Hook_CapSwap_OV166_LoadBoxMsg',     0x0204898C),
+    (166, 0x0219D1C4, 'Hook_CapSwap_OV166_AddMon',         0x0201FD6C),
+    (297, 0x021F4932, 'Hook_CapSwap_OV297_FormatPrompt',   0x02024920),
+    (297, 0x021F4C40, 'Hook_CapSwap_OV297_YesNoTick',      0x021F4D28),
+    (165, 0x0219BA16, 'Hook_CapSwap_OV165_IsEgg',          0x0219F4B8),
 ]
 
 # 16-byte register-preserving Thumb-1 function entry hooks (Enemy Battle AI + OV 140 Options)
@@ -290,7 +285,6 @@ ARM9_BLX_TO_BL_SITES = [
 # General 4-byte overlay pointer swaps (Thumb LSB=1 written automatically)
 OVERLAY_PTR_HOOKS = [
     # (overlay_id, ram_addr, symbol_name, expected_orig_ptr)
-    (12, 0x0215A838, 'Hook_EventFieldMenu_Callback', 0x0215A875),  # Quick Menu EventFieldMenu_Callback wrapper
 ]
 
 # ARM9 static 4-byte Thumb pointer swaps (Thumb LSB=1 written automatically)
@@ -1341,7 +1335,7 @@ def _find_llvm_nm() -> str:
 
 def load_payload_symbols() -> dict[str, int]:
     syms = {}
-    for elf_path in ('build/payload.elf', 'build/pokedex_ext.elf'):
+    for elf_path in ('build/payload.elf', 'build/ov140_ext.elf', 'build/pokedex_ext.elf'):
         out = subprocess.check_output([_find_llvm_nm(), '-n', elf_path], text=True)
         for line in out.splitlines():
             parts = line.split()
@@ -1929,6 +1923,26 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             )
             data[rel:rel + 12] = encode_thumb_r3_veneer(syms['Hook_Dex_ParamGetSpecies'])
             print(f'  Patched OV 298 @ 0x0219fd40 -> {syms["Hook_Dex_ParamGetSpecies"]:#010x} (Hook_Dex_ParamGetSpecies)')
+
+        if ovId == 140:
+            # Append compiled Options Menu extension @ 0x0219F314 (0 bytes permanent Main RAM!)
+            with open('build/ov140_ext.bin', 'rb') as of:
+                ov140_ext = bytearray(of.read())
+            if len(ov140_ext) % 4:
+                ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
+            assert ramAddr + len(data) == 0x0219F314, f'Unexpected OV 140 end: {ramAddr + len(data):#x}'
+            data.extend(ov140_ext)
+            struct.pack_into('<I', tbl, off + 8, len(data))
+            bss_s = syms['__ov140_ext_bss_start']
+            bss_e = syms['__ov140_ext_bss_end']
+            assert bss_s == ramAddr + len(data), (
+                f'OV 140 BSS start {bss_s:#x} != ramAddr+ramSize {ramAddr + len(data):#x}'
+            )
+            req_bss = ((bss_e - bss_s) + 0xFF) & ~0xFF
+            new_bss = max(bssSize, req_bss)
+            ov140_hi = ramAddr + len(data) + new_bss
+            struct.pack_into('<I', tbl, off + 12, new_bss)
+            print(f'  Extended OV 140 @ 0x0219f314: +{len(ov140_ext)} B -> ramSize={len(data):#x}, bssSize={new_bss:#x} (end={ov140_hi:#x}, Options Menu Extension)')
 
         if ovId == 302:
             # Append compiled Pokédex Strategy Guide extension @ 0x021AE5E0 (0 bytes permanent Main RAM!)

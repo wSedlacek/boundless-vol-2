@@ -267,6 +267,12 @@ def main():
         ptr_hook_map.setdefault(oid, []).append((addr, syms[sn] | 1, sn))
     patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | set(ptr_hook_map) | {166, 170}
 
+    with open('build/ov140_ext.bin', 'rb') as of:
+        ov140_ext = bytearray(of.read())
+    if len(ov140_ext) % 4:
+        ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
+    ov140_ext = bytes(ov140_ext)
+
     with open('build/pokedex_ext.bin', 'rb') as pf:
         pokedex_ext = bytearray(pf.read())
     if len(pokedex_ext) % 4:
@@ -284,8 +290,14 @@ def main():
     for off in range(0, len(tbl_enh), 32):
         oid, ram, rsz, bss, si, se, fid, cf = struct.unpack_from('<8I', tbl_enh, off)
         oid_c, ram_c, rsz_c, bss_c, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_col, off)
-        exp_rsz = (rsz_c + len(pokedex_ext)) if oid == 302 else rsz_c
+        exp_rsz = (rsz_c + len(pokedex_ext)) if oid == 302 else ((rsz_c + len(ov140_ext)) if oid == 140 else rsz_c)
         assert oid == oid_c and ram == ram_c and rsz == exp_rsz
+        if oid == 140:
+            bss_s = syms['__ov140_ext_bss_start']
+            bss_e = syms['__ov140_ext_bss_end']
+            assert bss_s == ram + rsz, f'OV 140 BSS start {bss_s:#x} != ram+rsz {ram + rsz:#x}'
+            exp_bss = max(bss_c, ((bss_e - bss_s) + 0xFF) & ~0xFF)
+            assert bss == exp_bss, f'OV 140 bssSize {bss:#x} != expected {exp_bss:#x}'
         if oid == 302:
             bss_s = syms['__dex_ext_bss_start']
             bss_e = syms['__dex_ext_bss_end']
@@ -331,6 +343,8 @@ def main():
                             old_t = decode_thumb_bl(ram + hoff, d_def167[hoff:hoff + 4])
                             if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
                                 d_col[hoff:hoff + 4] = encode_thumb_bl(ram + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
+            if oid == 140:
+                d_col.extend(ov140_ext)
             if oid == 302:
                 d_col.extend(pokedex_ext)
             assert len(d_enh) == len(d_col) == rsz
