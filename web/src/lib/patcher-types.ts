@@ -29,9 +29,7 @@ export interface PatchReleaseEntry {
   version: string;
   platform: '3ds-cia' | 'nds-rom';
   featured?: boolean;
-  /** Optional multi-level tier (1 = Main No-3D vs Black 2 + BB2; 2 = Full + 3D BGs 3-way merge vs Cascade White 2 + BB2) */
-  level?: number;
-  levelLabel?: string;
+  /** True when this build includes the 84 animated 3D battle backgrounds (requires Cascade White 2 base ROM). */
   has3dBackgrounds?: boolean;
   inputHint?: string;
   companionPatch?: PatchCompanionSpec;

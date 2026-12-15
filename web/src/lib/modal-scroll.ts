@@ -1,0 +1,98 @@
+export const MODAL_SCROLL_SEL =
+  '.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll';
+
+export interface ModalScrollNodeLike {
+  parentElement: ModalScrollNodeLike | null;
+  scrollTop: number;
+  scrollLeft: number;
+  scrollHeight: number;
+  clientHeight: number;
+  scrollWidth: number;
+  clientWidth: number;
+  matches?: (selector: string) => boolean;
+  closest?: (selector: string) => unknown;
+}
+
+export interface ModalScrollStyleLike {
+  overflowY: string;
+  overflowX: string;
+}
+
+export interface TouchDelta {
+  dx: number;
+  dy: number;
+}
+
+const SCROLLABLE_OV = new Set(['auto', 'scroll']);
+
+/**
+ * Determines whether a wheel or single-finger touchmove gesture inside an open
+ * modal can actually scroll an ancestor scroll container in the requested
+ * direction. Returning `false` lets the caller cancel the event so iOS Safari
+ * cannot rubber-band past modal headers/footers or chain scroll to the page.
+ */
+export function canModalScrollInDirection(
+  target: ModalScrollNodeLike | null | undefined,
+  dlg: ModalScrollNodeLike | null | undefined,
+  touchDelta: TouchDelta | null = null,
+  getStyle: (node: ModalScrollNodeLike) => ModalScrollStyleLike = (n) =>
+    getComputedStyle(n as unknown as Element),
+): boolean {
+  if (!target || !dlg) return false;
+  if (
+    target.closest &&
+    target.closest('.gm-hdr, .atlas-modal-hdr') &&
+    !target.closest('.dex-form-track')
+  ) {
+    return false;
+  }
+
+  let node: ModalScrollNodeLike | null = target;
+  while (node && node !== dlg) {
+    if (node.matches && node.matches(MODAL_SCROLL_SEL)) {
+      const canY = node.scrollHeight > node.clientHeight + 1;
+      const canX = node.scrollWidth > node.clientWidth + 1;
+      if (canY || canX) {
+        const cs = getStyle(node);
+        const ovY = canY && SCROLLABLE_OV.has(cs.overflowY);
+        const ovX = canX && SCROLLABLE_OV.has(cs.overflowX);
+        if (ovY || ovX) {
+          if (!touchDelta) return true;
+          const { dx, dy } = touchDelta;
+          const absX = Math.abs(dx);
+          const absY = Math.abs(dy);
+          const maxY = node.scrollHeight - node.clientHeight;
+          const maxX = node.scrollWidth - node.clientWidth;
+
+          if (ovY && !ovX) {
+            if (dy < 0) {
+              if (node.scrollTop < maxY - 0.5) return true;
+            } else if (dy > 0) {
+              if (node.scrollTop > 0.5) return true;
+            } else if (absX <= 2) {
+              return true;
+            }
+          } else if (ovX && !ovY) {
+            if (dx < 0) {
+              if (node.scrollLeft < maxX - 0.5) return true;
+            } else if (dx > 0) {
+              if (node.scrollLeft > 0.5) return true;
+            } else if (absY <= 2) {
+              return true;
+            }
+          } else if (absY >= absX) {
+            if (dy === 0 || (dy > 0 ? node.scrollTop > 0.5 : node.scrollTop < maxY - 0.5)) {
+              return true;
+            }
+          } else {
+            if (dx === 0 || (dx > 0 ? node.scrollLeft > 0.5 : node.scrollLeft < maxX - 0.5)) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+    node = node.parentElement;
+  }
+  return false;
+}

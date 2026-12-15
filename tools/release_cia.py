@@ -56,7 +56,7 @@ from workspace import (  # noqa: E402
 
 XDELTA_SOURCE_WINDOW = "536870912"
 
-LEVEL1_COMPANION_PATCH = {
+CLASSIC_2D_COMPANION_PATCH = {
     "mode": "chain",
     "id": f"boundless-black-2-v{BB2_PATCH_VERSION}",
     "title": f"Boundless Black 2 v{BB2_PATCH_VERSION} Patch",
@@ -74,7 +74,7 @@ LEVEL1_COMPANION_PATCH = {
     ),
 }
 
-LEVEL2_COMPANION_PATCH = {
+FULL_3D_COMPANION_PATCH = {
     "mode": "composite",
     "id": f"boundless-black-2-v{BB2_PATCH_VERSION}",
     "title": f"Boundless Black 2 v{BB2_PATCH_VERSION} Patch",
@@ -89,7 +89,7 @@ LEVEL2_COMPANION_PATCH = {
     ),
 }
 
-LEVEL2_INPUT_HINT = (
+FULL_3D_INPUT_HINT = (
     f"Supply both your Cascade White 2 v{CASCADE_W2_VERSION} .nds ROM and {BB2_PATCH_FILENAME}. "
     "The browser performs a 1-pass 3-way merge across both files — zero 3D background or Boundless Black 2 base assets are redistributed."
 )
@@ -678,10 +678,8 @@ def main() -> int:
                 "version": content_version,
                 "platform": "nds-rom",
                 "featured": args.nds_only,
-                "level": 1,
-                "levelLabel": "Level 1 · No 3D BGs",
                 "has3dBackgrounds": False,
-                "companionPatch": LEVEL1_COMPANION_PATCH,
+                "companionPatch": CLASSIC_2D_COMPANION_PATCH,
                 "builtAt": now_iso,
                 "outputFilename": no3d_nds_name,
                 "outputSize": no3d_nds.stat().st_size,
@@ -723,11 +721,9 @@ def main() -> int:
                     "version": content_version,
                     "platform": "nds-rom",
                     "featured": False,
-                    "level": 2,
-                    "levelLabel": "Level 2 · +3D BGs",
                     "has3dBackgrounds": True,
-                    "inputHint": LEVEL2_INPUT_HINT,
-                    "companionPatch": LEVEL2_COMPANION_PATCH,
+                    "inputHint": FULL_3D_INPUT_HINT,
+                    "companionPatch": FULL_3D_COMPANION_PATCH,
                     "builtAt": now_iso,
                     "outputFilename": full3d_nds_name,
                     "outputSize": full3d_nds.stat().st_size,
@@ -742,7 +738,7 @@ def main() -> int:
                     "parts": n2_parts,
                     "highlights": [
                         f"True 3-way merge: copies 84 3D battle backgrounds from Cascade White 2 & Boundless assets from {BB2_PATCH_FILENAME}",
-                        "Identical 1 MiB save compatibility with Level 1 (toggle 3D Backdrops anytime in Options)",
+                        "Identical 1 MiB save compatibility with Classic 2D builds (toggle 3D Backdrops anytime in Options)",
                         f"3-way merge delta ({n2_gz / 1048576:.1f} MB → {full3d_nds.stat().st_size / 1048576:.1f} MB .nds)",
                     ],
                 })
@@ -837,10 +833,8 @@ def main() -> int:
                     "version": content_version,
                     "platform": "3ds-cia",
                     "featured": True,
-                    "level": 1,
-                    "levelLabel": "Level 1 · No 3D BGs",
                     "has3dBackgrounds": False,
-                    "companionPatch": LEVEL1_COMPANION_PATCH,
+                    "companionPatch": CLASSIC_2D_COMPANION_PATCH,
                     "builtAt": now_iso,
                     "outputFilename": cia1_name,
                     "outputSize": built_cia_no3d.stat().st_size,
@@ -884,11 +878,9 @@ def main() -> int:
                     "version": content_version,
                     "platform": "3ds-cia",
                     "featured": False,
-                    "level": 2,
-                    "levelLabel": "Level 2 · +3D BGs",
                     "has3dBackgrounds": True,
-                    "inputHint": LEVEL2_INPUT_HINT,
-                    "companionPatch": LEVEL2_COMPANION_PATCH,
+                    "inputHint": FULL_3D_INPUT_HINT,
+                    "companionPatch": FULL_3D_COMPANION_PATCH,
                     "builtAt": now_iso,
                     "outputFilename": cia2_name,
                     "outputSize": built_cia_3d.stat().st_size,

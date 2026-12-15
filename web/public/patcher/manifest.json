@@ -11,8 +11,6 @@
       "version": "1.1.0-enhanced-redux",
       "platform": "nds-rom",
       "featured": true,
-      "level": 1,
-      "levelLabel": "Level 1 · No 3D BGs",
       "has3dBackgrounds": false,
       "companionPatch": {
         "mode": "chain",
@@ -51,8 +49,6 @@
       "version": "1.1.0-enhanced-redux",
       "platform": "nds-rom",
       "featured": false,
-      "level": 2,
-      "levelLabel": "Level 2 · +3D BGs",
       "has3dBackgrounds": true,
       "inputHint": "Supply both your Cascade White 2 v0.1.82 .nds ROM and boundless-black-2-v1.1.0.xdelta. The browser performs a 1-pass 3-way merge across both files — zero 3D background or Boundless Black 2 base assets are redistributed.",
       "companionPatch": {
@@ -77,7 +73,7 @@
       "parts": [],
       "highlights": [
         "True 3-way merge: copies 84 3D battle backgrounds from Cascade White 2 & Boundless assets from boundless-black-2-v1.1.0.xdelta",
-        "Exact 1 MiB save compatibility with Level 1 (toggle 3D Backdrops anytime in Options)",
+        "Exact 1 MiB save compatibility with Classic 2D builds (toggle 3D Backdrops anytime in Options)",
         "Publish chunks via `make release-web CIA_BASE_URL=...` or `make release-cia CIA_BASE_URL=...`"
       ]
     },
@@ -89,8 +85,6 @@
       "version": "1.1.0-enhanced-redux",
       "platform": "3ds-cia",
       "featured": false,
-      "level": 1,
-      "levelLabel": "Level 1 · No 3D BGs",
       "has3dBackgrounds": false,
       "companionPatch": {
         "mode": "chain",
@@ -131,8 +125,6 @@
       "version": "1.1.0-enhanced-redux",
       "platform": "3ds-cia",
       "featured": false,
-      "level": 2,
-      "levelLabel": "Level 2 · +3D BGs",
       "has3dBackgrounds": true,
       "inputHint": "Supply both your Cascade White 2 v0.1.82 .nds ROM and boundless-black-2-v1.1.0.xdelta. The browser performs a 1-pass 3-way merge across both files — zero 3D background or Boundless Black 2 base assets are redistributed.",
       "companionPatch": {
