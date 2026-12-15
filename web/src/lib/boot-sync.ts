@@ -1,5 +1,5 @@
 import { TRK } from './state.svelte';
-import { splitTopbarJourneyHtml, stripTopbarPatcherButtonHtml } from './topbar-patcher-btn';
+import { splitTopbarJourneyHtml, splitTopbarNavRowHtml, stripTopbarPatcherButtonHtml } from './topbar-patcher-btn';
 
 const SVG_AUTO =
   '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor"/></svg>';
@@ -124,8 +124,15 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
  * (`#journey-sc`) out of `<nav class="topbar">` so `.qx-ribbon` can render
  * between Row 1 and the track without shifting vertically across tab switches.
  */
-export function splitBootTopbarHtml(rawHtml: string): { navHtml: string; journeyHtml: string } {
-  return splitTopbarJourneyHtml(prepareBootTopbarHtml(rawHtml));
+export function splitBootTopbarHtml(rawHtml: string): {
+  navHtml: string;
+  navWrapped: boolean;
+  row1InnerHtml: string;
+  journeyHtml: string;
+} {
+  const { navHtml, journeyHtml } = splitTopbarJourneyHtml(prepareBootTopbarHtml(rawHtml));
+  const { wrapped, row1InnerHtml } = splitTopbarNavRowHtml(navHtml);
+  return { navHtml, navWrapped: wrapped, row1InnerHtml, journeyHtml };
 }
 
 /**

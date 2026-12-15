@@ -2,13 +2,15 @@
   import type { Snippet } from 'svelte';
   import { META } from '../lib/assets';
   import { splitBootTopbarHtml } from '../lib/boot-sync';
+  import { preloadLangPacks } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
 
   let { children }: { children?: Snippet } = $props();
 
   const bootTopbar = splitBootTopbarHtml(META.topbarHtml);
-  let hostEl: HTMLDivElement | undefined;
+  let hostEl = $state<HTMLElement | undefined>();
+  const w = () => window as any;
 
   // Sync reactive active state for #tb-patch-btn (already rendered on Frame 0)
   $effect(() => {
@@ -18,12 +20,97 @@
     patchBtn.classList.toggle('active', inPatch);
     patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
   });
+
+  function openMobileWorldMap() {
+    appState.mobTeamOpen = false;
+    appState.mobMoreOpen = false;
+    w().closeAllTopMenus?.();
+    if (typeof w().openWorldMapModal === 'function') w().openWorldMapModal();
+  }
+
+  function toggleMobileTeam(e: MouseEvent) {
+    e.stopPropagation();
+    const next = !appState.mobTeamOpen;
+    w().closeAllTopMenus?.();
+    if (next) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      appState.mobPopTop = Math.round(rect.bottom) + 6;
+    }
+    appState.mobTeamOpen = next;
+  }
+
+  function toggleMobileMore(e: MouseEvent) {
+    e.stopPropagation();
+    const next = !appState.mobMoreOpen;
+    w().closeAllTopMenus?.();
+    if (next) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      appState.mobPopTop = Math.round(rect.bottom) + 6;
+      preloadLangPacks();
+    }
+    appState.mobMoreOpen = next;
+  }
 </script>
 
 <header class="site-header" id="site-header">
-  <div bind:this={hostEl} style="display:contents">
-    {@html bootTopbar.navHtml}
-  </div>
+  {#if bootTopbar.navWrapped}
+    <nav class="topbar" id="guide-topbar" bind:this={hostEl}>
+      <div class="topbar-row1">
+        {@html bootTopbar.row1InnerHtml}
+        <button
+          type="button"
+          class="tb-link tb-mob-only tb-mob-ic tb-mob-map"
+          id="tb-mob-map-btn"
+          onclick={openMobileWorldMap}
+          aria-label="Open Interactive Unova &amp; Johto World Map"
+          title="Open Interactive Unova &amp; Johto World Map"
+        >
+          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-map" /></svg>
+        </button>
+        <button
+          type="button"
+          class="tb-link tb-mob-only tb-mob-ic tb-mob-team"
+          class:has-cnt={appState.partyCount > 0}
+          class:is-on={appState.mobTeamOpen}
+          id="tb-mob-team-btn"
+          aria-expanded={appState.mobTeamOpen}
+          aria-haspopup="dialog"
+          aria-label={appState.partyCount > 0 ? `Active Party (${appState.partyCount})` : 'Active Party'}
+          title="Quick-peek active Party without leaving the page"
+          onclick={toggleMobileTeam}
+        >
+          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt" /></svg>
+          {#if appState.partyCount > 0}
+            <span class="tb-mob-cnt">{appState.partyCount}</span>
+          {/if}
+        </button>
+        <button
+          type="button"
+          class="tb-link tb-mob-only tb-mob-ic tb-mob-more"
+          class:is-on={appState.mobMoreOpen}
+          id="tb-mob-more-btn"
+          aria-expanded={appState.mobMoreOpen}
+          aria-haspopup="menu"
+          aria-label="More tools, theme &amp; language"
+          title="Tutors, Facilities, 3DS Patcher, Theme &amp; Language"
+          onclick={toggleMobileMore}
+        >
+          <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <circle cx="3.25" cy="8" r="1.35" />
+            <circle cx="8" cy="8" r="1.35" />
+            <circle cx="12.75" cy="8" r="1.35" />
+          </svg>
+          {#if appState.view === 'patcher' || appState.translating}
+            <span class="tb-mob-dot" class:is-busy={appState.translating} aria-hidden="true"></span>
+          {/if}
+        </button>
+      </div>
+    </nav>
+  {:else}
+    <div bind:this={hostEl} style="display:contents">
+      {@html bootTopbar.navHtml}
+    </div>
+  {/if}
   {@render children?.()}
   {#if bootTopbar.journeyHtml}
     <div class="journey-dock" id="journey-dock">

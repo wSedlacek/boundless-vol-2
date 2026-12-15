@@ -515,7 +515,7 @@ if (_shEl || _tbEl || _jdEl) {
     if (e.touches && e.touches.length) { _tbTx = e.touches[0].clientX; _tbTy = e.touches[0].clientY; }
   };
   const _guardTopbarScroll = (e) => {
-    const pop = e.target && e.target.closest && e.target.closest('.tb-pop, .qx-team-pop');
+    const pop = e.target && e.target.closest && e.target.closest('.tb-pop, .qx-team-pop, .qx-mob-pop');
     if (pop && pop.scrollHeight > pop.clientHeight + 1) return;
     const jbar = e.target && e.target.closest && e.target.closest('.journey-bar');
     if (jbar && jbar.scrollWidth > jbar.clientWidth + 1) {
@@ -2071,23 +2071,32 @@ function setAtlasVariant(zid, vKey, btnEl) {
     const mvp = mb.querySelector('.atlas-viewport');
     const mimg = mvp && mvp.querySelector('img.atlas-img');
     if (mimg) mimg.src = uri;
-    mb.querySelectorAll('.atlas-var-btn').forEach(b => b.classList.toggle('active', b.dataset.vk === String(vKey)));
+    const amVars = document.getElementById('atlas-modal-vars');
+    if (amVars) {
+      amVars.querySelectorAll('.atlas-var-btn').forEach(b => b.classList.toggle('active', b.dataset.vk === String(vKey)));
+    }
+    if (btn && btn.closest && btn.closest('.atlas-modal-vars') && typeof btn.scrollIntoView === 'function') {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
     if (hasVarPins) _refreshViewportPins(mvp, zid);
   }
 }
 
-function buildAtlasViewportHtml(zid, isModal) {
+function buildAtlasModalVarsHtml(zid) {
+  const m = MAPS_META[String(zid)];
+  if (!m || !m.v || m.v.length <= 1) return '';
+  const activeKey = atlasActiveVar[String(zid)] || String(zid);
+  return `<span class="atlas-var-lbl"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span><span class="amv-lbl-long">Map </span>Variant:</span></span>` +
+    m.v.map(v => `<button type="button" class="atlas-var-btn${v.k === activeKey ? ' active' : ''}" data-vk="${esc(v.k)}" onclick="setAtlasVariant(${zid},'${esc(v.k)}',this)">${esc(v.l)}</button>`).join('');
+}
+
+function buildAtlasViewportHtml(zid) {
   const m = MAPS_META[String(zid)];
   if (!m) return '';
   const activeKey = atlasActiveVar[String(zid)] || String(zid);
   const src = getMapImg(activeKey) || getMapImg(m.ik || zid) || '';
   const pinsLayer = buildAtlasPinsLayerHtml(zid, getActiveMapPins(zid));
-  const varBar = (isModal && m.v && m.v.length > 1)
-    ? `<div class="atlas-var-bar" style="border-radius:8px;border:1px solid #334155"><span class="atlas-var-lbl">🗺 Map Variant:</span>` +
-      m.v.map(v => `<button type="button" class="atlas-var-btn${v.k === activeKey ? ' active' : ''}" data-vk="${esc(v.k)}" onclick="setAtlasVariant(${zid},'${esc(v.k)}',this)">${esc(v.l)}</button>`).join('') +
-      `</div>`
-    : '';
-  return varBar + `<div class="atlas-viewport">` +
+  return `<div class="atlas-viewport">` +
          `<img class="atlas-img" src="${src}" alt="${esc(m.t)}" width="${m.w}" height="${m.h}">${pinsLayer}</div>`;
 }
 
@@ -2219,9 +2228,16 @@ function openAtlasZoomByZid(zid, chId, clickEv) {
   document.getElementById('atlas-modal-ttl').textContent = m.t || 'Map Zoom';
   const amSub = document.getElementById('atlas-modal-sub');
   if (amSub) amSub.textContent = m.s ? `${m.s} · Zone #${m.ik || zid}` : `Zone #${m.ik || zid}`;
+  const amVars = document.getElementById('atlas-modal-vars');
+  if (amVars) {
+    const varsHtml = buildAtlasModalVarsHtml(zid);
+    amVars.innerHTML = varsHtml;
+    amVars.hidden = !varsHtml;
+    amVars.scrollLeft = 0;
+  }
   const mb = document.getElementById('atlas-modal-body');
   mb.dataset.zid = String(zid);
-  mb.innerHTML = `<div class="atlas-stage-shell">${buildAtlasViewportHtml(zid, true)}</div>`;
+  mb.innerHTML = `<div class="atlas-stage-shell">${buildAtlasViewportHtml(zid)}</div>`;
   const modal = document.getElementById('atlas-modal');
   modal.className = 'atlas-modal is-open';
   if (box) {
@@ -2303,6 +2319,8 @@ function openAtlasZoomByZid(zid, chId, clickEv) {
 function closeAtlasZoom() {
   const modal = document.getElementById('atlas-modal');
   if (modal) modal.classList.remove('is-open');
+  const amVars = document.getElementById('atlas-modal-vars');
+  if (amVars) { amVars.innerHTML = ''; amVars.hidden = true; amVars.scrollLeft = 0; }
   const mb = document.getElementById('atlas-modal-body');
   if (mb) { mb.scrollTop = 0; mb.scrollLeft = 0; mb.innerHTML = ''; }
   hideAtlasTip();
@@ -5411,6 +5429,8 @@ function positionTopMenu(w) {
   }
 }
 function closeAllTopMenus(exceptId) {
+  appState.mobTeamOpen = false;
+  appState.mobMoreOpen = false;
   document.querySelectorAll('.topbar .tb-dd.open').forEach(w => {
     if (exceptId && w.id === exceptId) return;
     w.classList.remove('open');
@@ -6004,6 +6024,11 @@ function toggleTheme() {
   _savePref('bb2_guide_theme', next);
   _applyThemeMode(next);
 }
+function setThemeMode(mode) {
+  const next = (mode === 'dark' || mode === 'light') ? mode : 'system';
+  _savePref('bb2_guide_theme', next);
+  _applyThemeMode(next);
+}
 if (_themeMql) {
   const _onOsTheme = () => {
     if ((document.documentElement.dataset.themeMode || 'system') === 'system') _applyThemeMode('system');
@@ -6090,7 +6115,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     previewGiftChoice, claimGiftChoice, hydrateGiftChoices,
     closeAllTopMenus, toggleTopMenu, toggleRefMenu, closeRefMenu,
     viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView,
-    toggleTheme,
+    toggleTheme, setThemeMode,
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,
     __bb2HydrateImgEl: _hydrateImgEl,

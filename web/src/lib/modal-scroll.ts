@@ -1,5 +1,5 @@
 export const MODAL_SCROLL_SEL =
-  '.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .atlas-modal-body, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll';
+  '.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .atlas-modal-body, .atlas-modal-vars, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll';
 
 export interface ModalScrollNodeLike {
   parentElement: ModalScrollNodeLike | null;
@@ -42,7 +42,7 @@ export function canModalScrollInDirection(
   if (
     target.closest &&
     target.closest('.gm-hdr, .atlas-modal-hdr') &&
-    !target.closest('.dex-form-track')
+    !target.closest('.dex-form-track, .atlas-modal-vars')
   ) {
     return false;
   }

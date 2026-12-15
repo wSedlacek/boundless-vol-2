@@ -230,6 +230,7 @@ html[data-theme="dark"] .atlas-modal-body { background: #000000; }
 html[data-theme="dark"] .atlas-modal-hdr { background: #101013; border-bottom-color: #232329; color: #fafafa; }
 html[data-theme="dark"] .atlas-zoom-tools { border-top-color: #232329; }
 @media (max-width: 860px) { html[data-theme="dark"] .atlas-zoom-tools { background: #0c0c0f; } }
+html[data-theme="dark"] .atlas-modal-vars { background: #0c0c0f; border-top-color: #232329; }
 html[data-theme="dark"] .atlas-modal-ttl-wrap b { color: #fafafa; }
 html[data-theme="dark"] .atlas-modal-sub { color: #a1a1aa; }
 html[data-theme="dark"] .atlas-modal-close { background: rgba(255,255,255,.06); color: #a1a1aa; border-color: rgba(255,255,255,.11); }

@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   TOPBAR_PATCHER_BTN_HTML,
   ensureTopbarPatcherButtonHtml,
   splitTopbarJourneyHtml,
+  splitTopbarNavRowHtml,
   stripTopbarPatcherButtonHtml,
 } from '../src/lib/topbar-patcher-btn';
 
@@ -99,5 +102,41 @@ describe('splitTopbarJourneyHtml', () => {
       navHtml: '',
       journeyHtml: '',
     });
+  });
+});
+
+describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
+  test('unwraps <nav class="topbar"><div class="topbar-row1">...</div></nav> cleanly', () => {
+    const { wrapped, row1InnerHtml } = splitTopbarNavRowHtml(LEGACY_TOPBAR);
+    expect(wrapped).toBe(true);
+    expect(row1InnerHtml).toContain('class="topbar-tools"');
+    expect(row1InnerHtml).not.toContain('id="guide-topbar"');
+    expect(row1InnerHtml).not.toContain('class="topbar-row1"');
+  });
+
+  test('falls back safely when topbar wrapper markup is absent or empty', () => {
+    expect(splitTopbarNavRowHtml('')).toEqual({ wrapped: false, row1InnerHtml: '' });
+    const raw = '<div class="custom">hi</div>';
+    expect(splitTopbarNavRowHtml(raw)).toEqual({ wrapped: false, row1InnerHtml: raw });
+  });
+
+  test('mobile CSS hides the 3rd .qx-ribbon row and consolidates actions into 2 rows + More menu', () => {
+    const baseCss = readFileSync(resolve(import.meta.dir, '../src/styles/01-base-topbar.css'), 'utf8');
+    const mobileCss = readFileSync(resolve(import.meta.dir, '../src/styles/08-mobile.css'), 'utf8');
+    const enhCss = readFileSync(resolve(import.meta.dir, '../src/styles/11-enhancements.css'), 'utf8');
+    const topbarSvelte = readFileSync(resolve(import.meta.dir, '../src/components/Topbar.svelte'), 'utf8');
+    const extrasSvelte = readFileSync(resolve(import.meta.dir, '../src/components/TopbarExtras.svelte'), 'utf8');
+
+    expect(baseCss).toContain('.tb-mob-only { display: none; }');
+    expect(mobileCss).toContain('--qx-h: 0px;');
+    expect(mobileCss).toContain('.qx-ribbon { display: none; }');
+    expect(mobileCss).toContain('#theme-btn { display: none; }');
+    expect(mobileCss).toContain('.tb-mob-only { display: inline-flex; }');
+    expect(enhCss).toContain('.qx-mob-pop');
+    expect(topbarSvelte).toContain('id="tb-mob-map-btn"');
+    expect(topbarSvelte).toContain('id="tb-mob-team-btn"');
+    expect(topbarSvelte).toContain('id="tb-mob-more-btn"');
+    expect(extrasSvelte).toContain('class="qx-mob-pop"');
+    expect(extrasSvelte).toContain('class="qx-team-pop qx-mob-team-pop"');
   });
 });
