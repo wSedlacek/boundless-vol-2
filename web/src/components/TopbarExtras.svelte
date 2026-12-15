@@ -113,6 +113,7 @@
 </script>
 
 <div class="qx-ribbon" role="region" aria-label="Quick Companion Bar">
+  <div class="qx-ribbon-inner">
   <div class="qx-left">
     <button type="button" class="qx-chip qx-map-chip" id="tb-worldmap-btn" onclick={openWorldMap} title="Open Interactive Unova & Johto World Map">
       <svg class="ui-ic" aria-hidden="true"><use href="#ic-map" /></svg> <span class="qx-lbl">{t('nav.worldMap')}</span>
@@ -246,5 +247,6 @@
         {/each}
       </select>
     </label>
+  </div>
   </div>
 </div>

@@ -247,4 +247,55 @@ describe('fast-scroll compositor safety', () => {
     expect(engineJs).toContain('function _drainMountQueue()');
     expect(engineJs).toContain('const _skelObs =');
   });
+
+  test('header rows live inside a single fixed #site-header without sticky or backdrop-filter flicker', async () => {
+    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
+    const enhCss = await Bun.file(new URL('../src/styles/11-enhancements.css', import.meta.url)).text();
+    const appSvelte = await Bun.file(new URL('../src/App.svelte', import.meta.url)).text();
+    const topbarSvelte = await Bun.file(new URL('../src/components/Topbar.svelte', import.meta.url)).text();
+    const viteCfg = await Bun.file(new URL('../vite.config.ts', import.meta.url)).text();
+
+    // Single viewport-fixed header shell outside .page-shell
+    expect(appSvelte.indexOf('<Topbar>')).toBeLessThan(appSvelte.indexOf('<div class="page-shell">'));
+    expect(topbarSvelte).toContain('<header class="site-header" id="site-header">');
+    expect(viteCfg).toContain('<header class="site-header" id="site-header">');
+
+    // .site-header is fixed; .topbar, .qx-ribbon, and .journey-dock are NOT sticky
+    const siteHdrBlock = baseCss.match(/\.site-header\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(siteHdrBlock).toContain('position: fixed');
+    expect(siteHdrBlock).not.toContain('transform:');
+
+    const journeyBlock = baseCss.match(/\.journey-dock\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(journeyBlock).toContain('position: relative');
+    expect(journeyBlock).not.toContain('position: sticky');
+
+    const qxBlock = enhCss.match(/\.qx-ribbon\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(qxBlock).toContain('position: relative');
+    expect(qxBlock).not.toContain('position: sticky');
+    expect(qxBlock).not.toContain('backdrop-filter');
+
+    // .page-shell reserves the full unified fixed header height
+    const pageShellBlock = baseCss.match(/\.page-shell\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(pageShellBlock).toContain('padding-top: var(--topbar-h');
+  });
+
+  test('direction-aware hydration defers strictly-above DOM mutations and preserves boot images', async () => {
+    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
+
+    // Must guard above-viewport lazy hydration with _shouldDeferAbove across observers, flushes, and async fetches
+    expect(engineJs).toContain('function _shouldDeferAbove(');
+    expect(engineJs).toContain('_shouldDeferAbove(r.bottom, anchorCutoff)');
+    expect(engineJs).toContain('_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)');
+
+    // Async hydrateSection must preserve caller opts (e.g. skipAnchor / force) instead of hardcoding false
+    expect(engineJs).toContain("return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts || { skipAnchor: false });");
+
+    // Sprite pack arrival must NOT overwrite already-painted images (prevents first-load sprite blink)
+    expect(engineJs).toContain('!(img.complete && img.naturalWidth > 0)');
+
+    // Deep-link boot anchor jump must run synchronously in onIntroChunkMounted (no 1-frame Cover flash)
+    const introFn = engineJs.slice(engineJs.indexOf('export function onIntroChunkMounted'));
+    expect(introFn).toContain("window.scrollToAnchor(bootHash, { behavior: 'instant' });");
+    expect(introFn).not.toContain("requestAnimationFrame(() => window.scrollToAnchor(bootHash");
+  });
 });
