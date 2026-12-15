@@ -713,14 +713,14 @@ class TestReduxGates(unittest.TestCase):
         e5 = self._validate_with_override('encounters.json', mut_muk_rod)
         self.assertTrue(any('[Law 8n Ecology]' in x and 'Muk' in x for x in e5))
 
-        # 6. Wrong sequential patch order in FEATURE_CATALOG.md -> rejected by verify_docs!
+        # 6. Stale separate Layer 2b Nuzlocke patch reference in FEATURE_CATALOG.md -> rejected by verify_docs!
         orig_read_text = Path.read_text
         fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
             if self_p.resolve() == fc_p:
-                return txt.replace('apply `Base → Nuzlocke → boundless-black2-redux-on-nuzlocke.xdelta`', 'apply `Base + Redux → boundless-black2-redux-on-nuzlocke.xdelta`')
+                return txt.replace('Built-in Nuzlocke Challenge (Layer 1)', 'Layer 2b: Optional Nuzlocke (`boundless-black2-nuzlocke.xdelta`)')
             return txt
 
         Path.read_text = fake_read_text

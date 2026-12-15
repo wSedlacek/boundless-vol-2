@@ -22,19 +22,15 @@ CW_PATCH    := patches/upstream/CascadeWhitePatch_0.1.82.xdelta
 BB2_ROM     := roms/boundless_black2.nds
 CW_ROM      := roms/cascade_white.nds
 ENH_ROM     := roms/boundless_black2_enhanced.nds
-NUZ_ROM     := build/bb2_enhanced_nuzlocke.nds
 REDUX_ROM   := build/bb2_enhanced_redux.nds
 
 OUT_BB2_XDELTA   := output/boundless-black-2-v1.1.0-cascade-features.xdelta
 OUT_B2_XDELTA    := output/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta
-OUT_NUZ_XDELTA   := output/boundless-black2-nuzlocke.xdelta
-OUT_REDUX_XDELTA         := output/boundless-black2-redux.xdelta
-OUT_REDUX_ON_NUZ_XDELTA  := output/boundless-black2-redux-on-nuzlocke.xdelta
-OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
+OUT_REDUX_XDELTA := output/boundless-black2-redux.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles prune-stale setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles prune-stale setup base-roms payload rom verify verify-redux xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
@@ -42,22 +38,19 @@ help:
 	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone)"
 	@echo "  make base-roms        Generate roms/boundless_black2.nds and roms/cascade_white.nds from vanilla ROMs"
 	@echo "  make dev              Fast dev iteration: payload -> rom -> redux -> verify-redux -> handoff (no slow -9 xdelta)"
-	@echo "  make release          Full release build: Layer 1 + Nuzlocke + Redux + round-trip xdeltas + handoff"
+	@echo "  make release          Full release build: Layer 1 (incl. built-in Nuzlocke) + Redux + round-trip xdeltas + handoff"
 	@echo "  make handoff          Emit/refresh output/handoff.json build contract for bw2-3ds (cached, <50ms)"
 	@echo "  make 3ds-sync         Sync latest output/handoff.json into sibling bw2-3ds and rebuild CIA/RomFS"
 	@echo "  make test-nds         Run declarative headless NDS smoke suite (tools/nds_harness.py)"
 	@echo "  make test-battles     Run parallel headless battle suite with live RAM telemetry (tools/battle_lab.py)"
 	@echo "  make payload          Compile src/*.c + src/trampolines.s -> build/payload.bin"
-	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds)"
-	@echo "  make rom-nuzlocke     Build Layer 1 Base + Layer 2b Optional Nuzlocke ROM (build/bb2_enhanced_nuzlocke.nds)"
+	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds, incl. opt-in Nuzlocke)"
 	@echo "  make verify           Run exhaustive verification on Layer 1 Base ROM"
-	@echo "  make verify-nuzlocke  Run exhaustive verification on Layer 1 + Layer 2b Nuzlocke ROM"
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
-	@echo "  make nuzlocke-xdelta  Build & round-trip verify Layer 2b optional Nuzlocke .xdelta (on top of Layer 1 Base)"
 	@echo "  make validate-redux   Run 12-Law Doctrine validator against data/redux/*.json"
-	@echo "  make redux            Compile Layer 2a Optional Redux ROM (build/bb2_enhanced_redux.nds)"
+	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
 	@echo "  make verify-redux     Verify all 18 Redux NARCs (incl. byte-exact a/0/2/4 prices, a/0/6/5[845] 128 Megas, a/1/6/3 35 trades, TML1, 20 Grottos, 55 boss overrides, Pokédex Habitats & Areas)"
-	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify all Layer 2a Redux .xdelta patches"
+	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify Layer 2 Redux .xdelta patch"
 	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
 	@echo "  make guide            Unified build: extract ROM data/maps/animations -> docs/redux/guide_assets.zip & build Svelte 5 PWA (web/dist/)"
 	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
@@ -68,10 +61,10 @@ help:
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make prune-stale      Remove stale v1.0.x ROM/xdelta leftovers under build/ and output/"
-	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta -> handoff"
+	@echo "  make all              Run payload -> rom -> verify -> xdelta -> handoff"
 	@echo "  make clean            Remove build/ and output/ (preserves roms/)"
 
-all: payload rom verify xdelta rom-nuzlocke verify-nuzlocke nuzlocke-xdelta handoff
+all: payload rom verify xdelta handoff
 
 dev: payload rom redux verify-redux handoff
 
@@ -193,27 +186,8 @@ rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py
 
-rom-nuzlocke: payload
-	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
-	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py --with-nuzlocke --out "$(NUZ_ROM)"
-
 verify:
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py
-
-verify-nuzlocke:
-	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --with-nuzlocke --rom "$(NUZ_ROM)"
-
-nuzlocke-xdelta:
-	@mkdir -p output
-	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
-	@test -f "$(NUZ_ROM)" || (echo "ERROR: $(NUZ_ROM) not found. Run 'make rom-nuzlocke' first." && exit 1)
-	@echo "Generating Layer 2b optional Nuzlocke delta on top of Layer 1 Base Enhanced..."
-	$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" "$(NUZ_ROM)" "$(OUT_NUZ_XDELTA)"
-	@echo "Round-trip verifying $(OUT_NUZ_XDELTA)..."
-	$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_NUZ_XDELTA)" build/_verify_nuz.nds
-	@cmp -s "$(NUZ_ROM)" build/_verify_nuz.nds || (echo "ERROR: Nuzlocke xdelta round-trip mismatch!" && rm -f build/_verify_nuz.nds && exit 1)
-	@rm -f build/_verify_nuz.nds
-	@ls -lh "$(OUT_NUZ_XDELTA)"
 
 validate-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
@@ -231,34 +205,17 @@ redux:
 verify-redux:
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
-	@if [ -f build/bb2_enhanced_redux_nuzlocke.nds ] && [ ! "$(REDUX_ROM)" -nt build/bb2_enhanced_redux_nuzlocke.nds ]; then \
-		PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom build/bb2_enhanced_redux_nuzlocke.nds --with-nuzlocke --with-redux; \
-	fi
 
 redux-xdelta: redux
 	@mkdir -p output
-	@echo "Generating Layer 2a Optional Redux delta on top of Layer 1 Base Enhanced..."
+	@echo "Generating Layer 2 Optional Redux delta on top of Layer 1 Base Enhanced..."
 	$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" "$(REDUX_ROM)" "$(OUT_REDUX_XDELTA)"
 	@echo "Round-trip verifying $(OUT_REDUX_XDELTA)..."
 	$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_REDUX_XDELTA)" build/_verify_redux.nds
 	@cmp -s "$(REDUX_ROM)" build/_verify_redux.nds || (echo "ERROR: Redux xdelta round-trip mismatch!" && rm -f build/_verify_redux.nds && exit 1)
 	@rm -f build/_verify_redux.nds
-	@if [ -f "$(NUZ_ROM)" ]; then \
-		echo "Building Layer 1 + Layer 2b Nuzlocke + Layer 2a Redux combined ROM..."; \
-		PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(NUZ_ROM)" --out build/bb2_enhanced_redux_nuzlocke.nds; \
-		echo "Generating sequential stack patch ($(OUT_REDUX_ON_NUZ_XDELTA): Layer 1+Nuzlocke -> +Redux)..."; \
-		$(XDELTA3) -f -e -9 -B 536870912 -s "$(NUZ_ROM)" build/bb2_enhanced_redux_nuzlocke.nds "$(OUT_REDUX_ON_NUZ_XDELTA)"; \
-		$(XDELTA3) -f -d -B 536870912 -s "$(NUZ_ROM)" "$(OUT_REDUX_ON_NUZ_XDELTA)" build/_verify_rx_on_nuz.nds; \
-		cmp -s build/bb2_enhanced_redux_nuzlocke.nds build/_verify_rx_on_nuz.nds || (echo "ERROR: redux-on-nuzlocke xdelta mismatch!" && rm -f build/_verify_rx_on_nuz.nds && exit 1); \
-		rm -f build/_verify_rx_on_nuz.nds; \
-		echo "Generating combined single-step patch ($(OUT_REDUX_WITH_NUZ_XDELTA): Layer 1 Base -> +Nuzlocke+Redux)..."; \
-		$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" build/bb2_enhanced_redux_nuzlocke.nds "$(OUT_REDUX_WITH_NUZ_XDELTA)"; \
-		$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_REDUX_WITH_NUZ_XDELTA)" build/_verify_rx_with_nuz.nds; \
-		cmp -s build/bb2_enhanced_redux_nuzlocke.nds build/_verify_rx_with_nuz.nds || (echo "ERROR: redux-with-nuzlocke xdelta mismatch!" && rm -f build/_verify_rx_with_nuz.nds && exit 1); \
-		rm -f build/_verify_rx_with_nuz.nds; \
-	fi
 	@$(MAKE) PYTHON="$(PYTHON)" verify-redux
-	@ls -lh output/boundless-black2-redux*.xdelta
+	@ls -lh "$(OUT_REDUX_XDELTA)"
 
 xdelta:
 	@mkdir -p output

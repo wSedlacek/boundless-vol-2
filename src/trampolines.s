@@ -111,14 +111,6 @@ Hook_Challenge_GetBattleStyle:
     bl   c_hook_get_battle_style
     pop  {pc}
 
-.global Hook_Challenge_GetBattleStyle_Nuz
-.thumb_func
-.align 2
-Hook_Challenge_GetBattleStyle_Nuz:
-    push {lr}
-    bl   c_hook_get_battle_style_nuz
-    pop  {pc}
-
 .global Hook_Challenge_NoBattleItems
 .thumb_func
 .align 2

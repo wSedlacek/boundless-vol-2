@@ -8,8 +8,8 @@ Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
 Modifies ONLY data NARCs (a/0/1/6, a/0/1/9, a/0/2/1, a/0/9/1, a/0/9/2,
-a/1/2/7, a/2/8/2, a/2/8/3) — ZERO ARM9 or overlay bytes — guaranteeing
-100% conflict-free stacking with Layer 2b Optional Nuzlocke!
+a/1/2/7, a/2/8/2, a/2/8/3) — ZERO ARM9 or overlay bytes — preserving
+100% of Layer 1 Base Enhanced engine features (including built-in Nuzlocke Challenge)!
 """
 from __future__ import annotations
 

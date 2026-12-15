@@ -734,7 +734,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     ext_tm_grants_cnt = sum(len(x['add_tms']) for x in ls_cfg.get('ext_tm_additions', []))
     hub = f"""# Boundless Black 2 Redux — Player Reference Hub
 
-**Layer 2a (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced**. To combine **Redux + Nuzlocke**, either apply `output/boundless-black2-redux-with-nuzlocke.xdelta` directly onto Layer 1 Base, or apply `output/boundless-black2-nuzlocke.xdelta` followed by `output/boundless-black2-redux-on-nuzlocke.xdelta`.
+**Layer 2 (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
 
 ## At a Glance
 - **{len(sp_cfg['species'])} Rebalanced Pokémon & Forms** (all playable FE mons averaging `{fe_avg:.1f}` BST / `{fe_med}` median, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 41 catchable Legendaries, **{len(retype_rows)}** 3-pillar audited retypes, **{len(nerf_rows)}** surgical outlier trims, and **{len(sp_cfg['evolutions'])}** smoothed late evolutions).
@@ -744,6 +744,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
 - **Complete Reward-Driven Item & Mart Economy (`17` Redux NARCs incl. `a/0/2/4` & `a/0/6/5`):** `{len(marts_cfg['marts'])}` curated PokéMarts (**`{n_tm125_cheap}` Split 0–8 Mart TMs `<= ₽10,000`** incl. `{n_tm95_cheap}/95` TM01–TM95, `₽100 Heart Scale` & `₽10,000 Ability Capsule` in Mart 1 Split 1, `₽200` Color Shards in Mart 2+, and **unlimited Evolution Stones & Items in Split 8+ League Mart 5** alongside vanilla Mart 86), **{len(price_ovs)} `a/0/2/4` price updates** (all Poké Balls 50% off from `₽100` base, all Repels `₽10`, 4 Weather TMs `₽10,000`, 3 Mart 86 Gen 9 evo items fixed `₽0→₽3,000`), + `{len(items_cfg['items'])}` upgraded overworld/hidden/Johto items (incl. **13 scarce early/mid-game Evolution Stone & Item exploration rewards** across Splits 1–6; all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
 
 ## Guides
+- **[Interactive Official Strategy Guide & National Pokédex (GitHub Pages)](https://wsedlacek.github.io/boundless-black2-enhanced/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex & Trainer Profile LiveSync suite
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all {len(sp_cfg['species'])} species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All {len(moves_cfg['moves'])} move changes, {len(ls_cfg['learnsets'])} learnsets, TM01–TM95 & TML1 TM96–TM199 additions
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates (`>=5%` standard / `4%` ultra-rare tier), seasonal ecology, and distinct phenomenon pools
