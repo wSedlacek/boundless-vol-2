@@ -105,11 +105,11 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-4', [
         (326, 'Route 4', 'Desert Highway · Colress Battle'),
-        (490, 'Join Avenue', 'Player-Run Shopping & Training Arcade'),
         (158, 'Desert Resort', 'Deep Sand Basin · Ground & Rock Wilds'),
         (160, 'Relic Castle (1F)', 'Ancient Buried Tower Entrance'),
         (161, 'Relic Castle (B1F)', 'Sinking Sand Chamber'),
         (383, 'Route 16', 'East Gate to Lostlorn Forest'),
+        (490, 'Join Avenue', 'Player-Run Shopping & Training Arcade'),
         (62,  'Nimbasa City', 'Theme Park Hub · Gear Station, Musical Theater & Sports Domes'),
         (66,  'Gear Station', 'Battle Subway Terminal'),
         (77,  'Musical Theater', 'Nimbasa Stage & Prop Case'),

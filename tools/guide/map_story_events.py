@@ -1185,7 +1185,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'match': ('Story Event', 'manage everything'),
             'label': 'Join Avenue Grand Opening',
             'sub': 'The owner hands you control of Join Avenue so you can recruit shops, EV Dojos, Nurseries & Marts!',
-            'link_to': 'join-avenue',
+            'link_to': 'join-avenue-hub',
         },
     ],
     191: [
