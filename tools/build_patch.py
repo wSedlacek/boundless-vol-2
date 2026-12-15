@@ -298,6 +298,35 @@ DEXNAV_UI_BYTE_PATCHES = [
 ]
 
 
+DEXNAV_APP_BIN_PATH   = 'build/dexnav_app.bin'
+DEXNAV_PANEL_BIN_PATH = 'build/dexnav_panel.bin'
+DEXNAV_APP_BASE       = 0x021998C0
+DEXNAV_APP_MAX_SIZE   = 0x0004BF20
+DEXNAV_PANEL_BASE     = 0x021EA860
+DEXNAV_PANEL_MAX_SIZE = 0x00004420
+
+
+def load_dexnav_binaries() -> tuple[bytes, bytes]:
+    """Load compiled native-BW2 DexNav App (DXNV) & Overworld Radar Panel (DXNP) binaries."""
+    with open(DEXNAV_APP_BIN_PATH, 'rb') as f:
+        dxnv = f.read()
+    with open(DEXNAV_PANEL_BIN_PATH, 'rb') as f:
+        dxnp = f.read()
+    assert dxnv[:4] == b'DXNV', f'Bad DXNV magic: {dxnv[:4]!r}'
+    assert len(dxnv) <= DEXNAV_APP_MAX_SIZE, f'DXNV size {len(dxnv):#x} exceeds {DEXNAV_APP_MAX_SIZE:#x}'
+    for i, ptr in enumerate(struct.unpack_from('<3I', dxnv, 4)):
+        assert (ptr & 1) == 1 and DEXNAV_APP_BASE <= (ptr & ~1) < DEXNAV_APP_BASE + len(dxnv), (
+            f'Invalid DXNV entry[{i}] pointer: {ptr:#010x}'
+        )
+    assert dxnp[:4] == b'DXNP', f'Bad DXNP magic: {dxnp[:4]!r}'
+    assert len(dxnp) <= DEXNAV_PANEL_MAX_SIZE, f'DXNP size {len(dxnp):#x} exceeds {DEXNAV_PANEL_MAX_SIZE:#x}'
+    for i, ptr in enumerate(struct.unpack_from('<3I', dxnp, 4)):
+        assert (ptr & 1) == 1 and DEXNAV_PANEL_BASE <= (ptr & ~1) < DEXNAV_PANEL_BASE + len(dxnp), (
+            f'Invalid DXNP entry[{i}] pointer: {ptr:#010x}'
+        )
+    return dxnv, dxnp
+
+
 def patch_dexnav_ui_search_uncaught(raw_58: bytes) -> bytes:
     """Allow searching any listed species in BB2's native DexNav UI (a/2/9/6[58]) without catching/seeing it first."""
     buf = bytearray(raw_58)
@@ -314,6 +343,7 @@ OVERLAY_BYTE_PATCHES = [
     # (overlay_id, ram_addr, expected_orig_bytes, new_bytes, desc)
     (142, 0x0219D932, b'\x36\x20', b'\x3c\x20', 'Field Bag CellActorUnit_Create capacity 54 -> 60 (Fairy icon overflow fix)'),
     (144, 0x0219F5E0, b'\x80\x20', b'\xc0\x20', 'Town Map CellActorUnit_Create capacity 128 -> 192'),
+    (36,  0x0217F622, b'\x0f\x21', b'\x16\x21', 'FieldHeap 0x15 DS-mode budget: R0 - 0x16000 instead of 0xF000 (-28 KB, fixes 4 MB Heap 1 OOM on SubScreen 0x70)'),
     (36,  0x02188EB4, b'\x06\x60', b'\xc0\x46', 'MessageBGPrinter_DeleteAllSubMessageWindow: NOP premature NULL clear'),
     (36,  0x021A98E4, b'\x03\xe0', b'\x02\xe0', 'FindScriptActor(SCRIPT_ACTOR_SELF): store returned actor in r6'),
     (197, 0x021BCC24, b'\xc9\x68', b'\xc0\x46', 'MysteryAlbum_LoadIcon: pass NNSG2dPaletteData* instead of pRawData'),
@@ -1795,12 +1825,14 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     rom_bb.files[fid_056_bb] = n056_bb.save()
     print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
 
-    # 6. Native DexNav UI (a/2/9/6[58]): allow searching any listed area species without catching/seeing first
+    # 6. Native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP)
+    dxnv_bin, dxnp_bin = load_dexnav_binaries()
     fid_296_bb = rom_bb.filenames.idOf('a/2/9/6')
     n296_bb = ndspy.narc.NARC(rom_bb.files[fid_296_bb])
-    n296_bb.files[58] = patch_dexnav_ui_search_uncaught(bytes(n296_bb.files[58]))
+    n296_bb.files[58] = dxnv_bin
+    n296_bb.files[59] = dxnp_bin
     rom_bb.files[fid_296_bb] = n296_bb.save()
-    print('  Patched DexNav UI (a/2/9/6[58]): enabled searching uncaught/unseen area species')
+    print(f'  Installed native-BW2 DexNav UI: a/2/9/6[58] DXNV ({len(dxnv_bin)} B) & a/2/9/6[59] DXNP ({len(dxnp_bin)} B)')
 
 
 def crc16_modbus(data: bytes) -> int:

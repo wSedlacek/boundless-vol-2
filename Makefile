@@ -116,7 +116,29 @@ build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-payload: build/payload.bin
+build/dexnav_app.o: src/dexnav_app.c src/dexnav_common.h src/dexnav_egg_table.h
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/dexnav_app.c -o $@
+
+build/dexnav_app.elf: build/dexnav_app.o src/dexnav_app.ld
+	$(ARM_LD) -e dxnv_init -T src/dexnav_app.ld build/dexnav_app.o -o $@
+
+build/dexnav_app.bin: build/dexnav_app.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+build/dexnav_panel.o: src/dexnav_panel.c src/dexnav_common.h
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/dexnav_panel.c -o $@
+
+build/dexnav_panel.elf: build/dexnav_panel.o src/dexnav_panel.ld
+	$(ARM_LD) -e dxnp_init -T src/dexnav_panel.ld build/dexnav_panel.o -o $@
+
+build/dexnav_panel.bin: build/dexnav_panel.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+payload: build/payload.bin build/dexnav_app.bin build/dexnav_panel.bin
 
 rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
