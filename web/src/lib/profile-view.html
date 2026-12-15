@@ -78,10 +78,10 @@
           <span class="pf-qr-arr" aria-hidden="true">→</span>
         </button>
 
-        <div class="pf-or-div">or connect by address</div>
+        <div class="pf-or-div">or connect by cloud token / address</div>
 
         <div class="pf-conn-bar">
-          <input type="text" class="pf-input" id="ls-host-input" value="pokebw.local:8765" placeholder="pokebw.local:8765 or 192.168.1.x:8765" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <input type="text" class="pf-input" id="ls-host-input" value="pokebw.local:8765" placeholder="pokebw-xxxxxxxx, wss://…, or localhost:8765" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();lsToggleConnect();}">
           <button type="button" class="pf-btn pf-emerald" id="ls-connect-btn" onclick="lsToggleConnect()">Connect</button>
         </div>
 
@@ -104,7 +104,7 @@
 
         <div class="pf-ls-foot" id="pf-ls-foot">
           <span class="pf-ls-dot" aria-hidden="true"></span>
-          <span class="pf-ls-msg" id="ls-msg">Ready · Ensure 3DS &amp; browser are on the same Wi-Fi</span>
+          <span class="pf-ls-msg" id="ls-msg">Ready · Scan 3DS QR or enter Cloud Token / address</span>
         </div>
       </div>
 

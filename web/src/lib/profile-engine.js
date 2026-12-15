@@ -964,15 +964,61 @@ export function initProfileEngine(deps) {
   // =========================================================================
   let _ws = null, _wsHost = '', _wsIntentional = false, _wsRetryTimer = null, _wsRetryMs = 1500;
 
+  function lsIsHttpsPage() {
+    try { return location.protocol === 'https:'; } catch (_) { return false; }
+  }
+  function lsDefaultIdleMsg() {
+    return lsIsHttpsPage()
+      ? 'Ready · Scan 3DS QR or enter Cloud Token (pokebw-…) / localhost:8765'
+      : 'Ready · Ensure 3DS & browser are on the same Wi-Fi';
+  }
+  function lsCloudWsForToken(rawTok) {
+    const tok = String(rawTok || '').trim().replace(/^\/?livesync\//i, '').replace(/\/+$/, '');
+    const relay = (typeof ucBase === 'function' ? ucBase() : 'https://unova-link.arcanus-studio.workers.dev').replace(/\/+$/, '');
+    const wsBase = relay.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    return wsBase + '/livesync/' + encodeURIComponent(tok);
+  }
+  function lsExtractCloudToken(str) {
+    const s = String(str || '').trim();
+    if (/^pokebw-[a-z0-9_-]{4,64}$/i.test(s)) return s;
+    const m = s.match(/^\/?livesync\/([a-z0-9_-]{4,64})\/?$/i);
+    return m ? m[1] : '';
+  }
+  function lsIsLoopbackWs(url) {
+    return /^ws:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(String(url || ''));
+  }
   function lsHttpBase() {
+    const wsUrl = lsWsUrl();
+    if (/^wss:\/\//i.test(wsUrl)) {
+      try {
+        const u = new URL(wsUrl.replace(/^wss:/i, 'https:'));
+        return u.origin + u.pathname.replace(/\/ws$/i, '');
+      } catch (_) {}
+    }
     const h = (_wsHost || (document.getElementById('ls-host-input')?.value || 'pokebw.local:8765')).trim().replace(/^https?:\/\//i, '').replace(/^wss?:\/\//i, '').replace(/\/.*$/, '');
     return 'http://' + h;
   }
-  function lsWsUrl() {
-    if (window.POKEBW_LIVESYNC_WS && !_wsHost) return window.POKEBW_LIVESYNC_WS;
-    const h = (_wsHost || (document.getElementById('ls-host-input')?.value || 'pokebw.local:8765')).trim();
-    if (/^wss?:\/\//i.test(h)) return h;
-    const clean = h.replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+  function lsWsUrl(rawOverride) {
+    if (window.POKEBW_LIVESYNC_WS && !_wsHost && rawOverride == null) return window.POKEBW_LIVESYNC_WS;
+    const raw = (rawOverride != null ? rawOverride : (_wsHost || (document.getElementById('ls-host-input')?.value || ''))).trim();
+    if (!raw) return lsIsHttpsPage() ? '' : 'ws://pokebw.local:8765/ws';
+    if (/^wss?:\/\//i.test(raw)) return raw;
+    if (/^https:\/\//i.test(raw)) {
+      try {
+        const u = new URL(raw);
+        if (/\/livesync\/|\/ws(?:$|\?)/i.test(u.pathname)) return 'wss://' + u.host + u.pathname + u.search;
+        return 'wss://' + u.host + '/ws';
+      } catch (_) {}
+    }
+    const tok = lsExtractCloudToken(raw);
+    if (tok) return lsCloudWsForToken(tok);
+    if (/^[a-z0-9.-]+(?::\d{2,5})?\/livesync\/[a-z0-9_-]+$/i.test(raw)) {
+      return 'wss://' + raw.replace(/^\/+/, '');
+    }
+    let clean = raw.replace(/^http:\/\//i, '').replace(/\/.*$/, '');
+    if (!/:\d{2,5}$/.test(clean) && (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(clean) || /^(?:localhost|[a-z0-9-]+\.local)$/i.test(clean))) {
+      clean += ':8765';
+    }
     return 'ws://' + clean + '/ws';
   }
   function lsSetUi(state, msg) {
@@ -996,7 +1042,7 @@ export function initProfileEngine(deps) {
       btn.classList.toggle('pf-emerald', !activeConn);
     }
     if (msgEl && msg !== undefined) {
-      msgEl.textContent = msg || 'Ready · Ensure 3DS & browser are on the same Wi-Fi';
+      msgEl.textContent = msg || lsDefaultIdleMsg();
     }
     const on = state === 'live';
     if (lsCard) {
@@ -1567,33 +1613,59 @@ export function initProfileEngine(deps) {
 
   function lsConnect(hostOverride) {
     if (hostOverride) {
-      _wsHost = hostOverride;
+      _wsHost = String(hostOverride).trim();
       const inp = document.getElementById('ls-host-input');
-      if (inp) inp.value = hostOverride.replace(/^wss?:\/\//i, '').replace(/\/ws$/i, '');
+      if (inp) {
+        const cloudM = _wsHost.match(/\/livesync\/([a-z0-9_-]+)\/?$/i);
+        if (cloudM && _wsHost.toLowerCase().includes(ucBase().replace(/^https?:\/\//i, '').toLowerCase())) {
+          inp.value = cloudM[1];
+        } else if (/^ws:\/\//i.test(_wsHost)) {
+          inp.value = _wsHost.replace(/^ws:\/\//i, '').replace(/\/ws$/i, '');
+        } else {
+          inp.value = _wsHost;
+        }
+      }
     } else {
-      _wsHost = (document.getElementById('ls-host-input')?.value || 'pokebw.local:8765').trim();
+      _wsHost = (document.getElementById('ls-host-input')?.value || '').trim();
+      if (!_wsHost && !lsIsHttpsPage()) _wsHost = 'pokebw.local:8765';
     }
-    try { localStorage.setItem(LS_HOST_KEY, _wsHost); } catch (e) {}
+    if (_wsHost) {
+      try { localStorage.setItem(LS_HOST_KEY, _wsHost); } catch (e) {}
+    }
     _wsIntentional = false;
     if (_wsRetryTimer) { clearTimeout(_wsRetryTimer); _wsRetryTimer = null; }
     if (_ws) { try { _ws.close(); } catch (e) {} _ws = null; }
     const url = lsWsUrl();
-    lsSetUi('connecting', 'Connecting to ' + url + '…');
+    if (!url) {
+      lsSetUi('error', 'Enter your Cloud Token (pokebw-…), wss:// URL, or localhost:8765.');
+      return;
+    }
+    if (lsIsHttpsPage() && /^ws:\/\//i.test(url) && !lsIsLoopbackWs(url)) {
+      lsSetUi('error', 'HTTPS blocks ws:// LAN IPs — enter your Cloud Token (pokebw-…) or wss:// URL, or open locally over http://.');
+      return;
+    }
+    const isCloud = /^wss:\/\//i.test(url);
+    const shortLbl = isCloud ? ((url.match(/\/livesync\/([^/?#]+)/i) || [])[1] || url) : url;
+    lsSetUi('connecting', (isCloud ? 'Connecting via Cloud Mirror (' + shortLbl + ')…' : 'Connecting to ' + url + '…'));
     try {
       _ws = new WebSocket(url);
     } catch (e) {
-      lsSetUi('error', 'WebSocket blocked or invalid URL (' + e.message + '). Note: open guide over http:// or file:// for LAN ws://.');
+      lsSetUi('error', 'WebSocket blocked or invalid URL (' + e.message + '). Use a Cloud Token (pokebw-…) or wss:// URL on HTTPS.');
       return;
     }
     _ws.onopen = () => {
       _wsRetryMs = 1500;
-      lsSetUi('live', 'Connected to ' + url);
+      lsSetUi('live', isCloud ? ('Live via Cloud Mirror · ' + shortLbl) : ('Connected to ' + url));
       try { _ws.send(JSON.stringify({ type: 'request_snapshot' })); } catch (e) {}
       if (typeof ucDiscoverFromLiveSync === 'function') ucDiscoverFromLiveSync();
     };
     _ws.onmessage = lsHandleMessage;
     _ws.onerror = () => {
-      if (!_wsIntentional) lsSetUi('error', 'Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.');
+      if (!_wsIntentional) {
+        lsSetUi('error', isCloud
+          ? ('Could not reach Cloud Mirror (' + shortLbl + '). Check 3DS Wi-Fi & C-Gear ONLINE.')
+          : ('Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.'));
+      }
     };
     _ws.onclose = () => {
       _ws = null;
@@ -1656,27 +1728,43 @@ export function initProfileEngine(deps) {
   function lsParseQrPayload(raw) {
     const txt = String(raw || '').trim();
     if (!txt) return '';
-    // 1. JSON payload: {"host":...} / {"ws":...} / {"url":...}
+    const preferCloud = lsIsHttpsPage();
+    // 1. JSON payload: {"cloudWs":..., "token":..., "ws":..., "url":..., "host":..., "ip":...}
     if (txt.startsWith('{') && txt.endsWith('}')) {
       try {
         const obj = JSON.parse(txt);
-        const cand = obj.ws || obj.url || obj.livesync || obj.host || obj.ip || '';
-        if (cand) return lsParseQrPayload(String(cand));
+        const cloudCand = obj.cloudWs || obj.cloud || obj.mirror || (obj.token ? lsCloudWsForToken(obj.token) : '');
+        const lanCand = obj.ws || obj.url || obj.livesync || obj.host || obj.ip || '';
+        const first = preferCloud ? (cloudCand || lanCand) : (lanCand || cloudCand);
+        if (first) return lsParseQrPayload(String(first));
       } catch (_) {}
     }
-    // 2. Full URL (http/https/ws/wss) — check query/hash params first (e.g. ?livesync=192.168.1.42:8765), else host[:port]
+    // 2. Full URL (http/https/ws/wss) — check query/hash params first, preferring cloud/token on HTTPS
     if (/^(?:https?|wss?):\/\//i.test(txt)) {
       try {
         const u = new URL(txt);
-        const qp = u.searchParams.get('livesync') || u.searchParams.get('sync') || u.searchParams.get('host');
+        const qCloud = u.searchParams.get('cloudWs') || u.searchParams.get('cloud') || u.searchParams.get('token');
+        const qLan = u.searchParams.get('livesync') || u.searchParams.get('sync') || u.searchParams.get('host');
+        const qp = preferCloud ? (qCloud || qLan) : (qLan || qCloud);
         if (qp) return lsParseQrPayload(qp);
-        const hm = (u.hash || '').match(/(?:livesync|sync|host)=([^&]+)/i);
+        const hCloud = (u.hash || '').match(/(?:cloudWs|cloud|token)=([^&]+)/i);
+        const hLan = (u.hash || '').match(/(?:livesync|sync|host)=([^&]+)/i);
+        const hm = preferCloud ? (hCloud || hLan) : (hLan || hCloud);
         if (hm) return lsParseQrPayload(decodeURIComponent(hm[1]));
         if (/^wss:/i.test(txt)) return txt;
+        if (/^https:/i.test(txt) && /\/livesync\/[a-z0-9_-]+/i.test(u.pathname)) {
+          return 'wss://' + u.host + u.pathname + u.search;
+        }
         if (u.host) return u.port ? u.host : (u.hostname + ':8765');
       } catch (_) {}
     }
-    // 3. Bare host/IP[:port][/path]
+    // 3. Bare Cloud Mirror token (e.g. pokebw-6cb9fe22) or host/livesync/<token>
+    const tok = lsExtractCloudToken(txt);
+    if (tok) return lsCloudWsForToken(tok);
+    if (/^[a-z0-9.-]+(?::\d{2,5})?\/livesync\/[a-z0-9_-]+$/i.test(txt)) {
+      return 'wss://' + txt.replace(/^\/+/, '');
+    }
+    // 4. Bare host/IP[:port][/path]
     const bare = txt.replace(/\/.*$/, '').trim();
     if (/^[a-z0-9.-]+:\d{2,5}$/i.test(bare)) return bare;
     if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(bare) || /^[a-z0-9-]+\.local$/i.test(bare)) return bare + ':8765';
@@ -3718,13 +3806,24 @@ export function initProfileEngine(deps) {
       });
     }
 
-    // Restore saved LiveSync host & auto-connect if injected by 3DS or ?livesync= / ?sync= / ?host= / #livesync=
+    // Restore saved LiveSync host & auto-connect if injected by 3DS or ?livesync= / ?token= / ?cloud= / ?sync= / ?host=
     const savedHost = (() => { try { return localStorage.getItem(LS_HOST_KEY) || ''; } catch (e) { return ''; } })();
     const inp = document.getElementById('ls-host-input');
-    if (inp && savedHost) inp.value = savedHost;
+    const msgEl = document.getElementById('ls-msg');
+    if (msgEl) msgEl.textContent = lsDefaultIdleMsg();
+    if (inp) {
+      if (savedHost && !(lsIsHttpsPage() && savedHost === 'pokebw.local:8765')) {
+        inp.value = savedHost;
+      } else if (lsIsHttpsPage()) {
+        inp.value = '';
+        inp.placeholder = 'pokebw-xxxxxxxx (Cloud Token) or wss://…';
+      }
+    }
     const spLs = new URLSearchParams(location.search);
-    const hashLs = (location.hash || '').match(/(?:livesync|sync|host)=([^&]+)/i);
-    const qsLs = spLs.get('livesync') || spLs.get('sync') || spLs.get('host') || (hashLs ? decodeURIComponent(hashLs[1]) : '');
+    const hashLs = (location.hash || '').match(/(?:cloudWs|cloud|token|livesync|sync|host)=([^&]+)/i);
+    const qsCloud = spLs.get('cloudWs') || spLs.get('cloud') || spLs.get('token');
+    const qsLan = spLs.get('livesync') || spLs.get('sync') || spLs.get('host');
+    const qsLs = (lsIsHttpsPage() ? (qsCloud || qsLan) : (qsLan || qsCloud)) || (hashLs ? decodeURIComponent(hashLs[1]) : '');
     if (window.POKEBW_LIVESYNC_WS) lsConnect(window.POKEBW_LIVESYNC_WS);
     else if (qsLs) {
       const parsed = lsParseQrPayload(qsLs) || qsLs;
