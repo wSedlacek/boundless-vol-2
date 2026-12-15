@@ -137,6 +137,9 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .rt-card, .mb-card, .boss-spread, .route-spread, .area-card {
     scroll-margin-top: var(--hdr-offset, 144px);
   }
+  .rs-enc-wrap .area-card, .rs-tr-wrap .rt-card, .rs-main-sec .ja-body {
+    scroll-margin-top: calc(var(--hdr-offset, 144px) + 64px);
+  }
 
   /* Sections & Cover */
   .cover { padding: 20px 14px 18px; }
