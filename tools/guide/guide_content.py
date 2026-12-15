@@ -433,8 +433,8 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '13.3', 'Mt. Mortar Waterfall Depths & Dragon’s Den', 'Karate King Kiyo’s Gift Tyrogue, Extreme Speed Dratini & Lugia',
-                'Put **HM07 Waterfall** to work across Johto’s deepest hidden chambers: climb the waterfalls inside **Mt. Mortar** to defeat **Karate King Kiyo** (Lv 70–72) for his **Lv 66 Gift Tyrogue** (plus Static **Galarian Moltres Lv 87**)! '
-                'Then Surf behind Blackthorn Gym into **Dragon’s Den** to answer the Elder’s questions with kindness for **Lv 72 Extreme Speed Dratini** (+ **Zygarde 50% Lv 87**), and dive into **Whirl Islands** for **Lugia (Lv 87)**!',
+                'Put **HM07 Waterfall** to work across Johto’s deepest hidden chambers: climb the waterfalls inside **Mt. Mortar** to defeat **Karate King Kiyo** (Lv 70–72) for his **Lv 19 Gift Tyrogue** (plus Static **Galarian Moltres Lv 87**)! '
+                'Then Surf behind Blackthorn Gym into **Dragon’s Den** to answer the Elder’s questions with kindness for **Lv 29 Extreme Speed Dratini** (+ **Zygarde 50% Lv 87**), and dive into **Whirl Islands** for **Lugia (Lv 87)**!',
                 'WATERFALL SECRETS'
             ),
             (
@@ -649,9 +649,9 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'species_id': 236, 'form': 0, 'evo_sid': 106, 'evo_fm': 0, 'after_stage': '13.3', 'order': 20,
-            'level': 55, 'badge': 'MARTIAL ARTS GIFT · MT. MORTAR DEPTHS (REQUIRES HM07 WATERFALL)',
+            'level': 19, 'badge': 'MARTIAL ARTS GIFT · MT. MORTAR DEPTHS (REQUIRES HM07 WATERFALL)',
             'giver': 'Karate King Kiyo (Deep Waterfall Chamber, Mt. Mortar — after earning HM07 Waterfall!)',
-            'when': 'After earning HM07 Waterfall during the Team Flare Radio Tower climax, Surf & Waterfall into Mt. Mortar’s inner cavern and defeat Karate King Kiyo (Lv 70–72) to receive Lv 66 Gift Tyrogue (evolves in 1 level!).',
+            'when': 'After earning HM07 Waterfall during the Team Flare Radio Tower climax, Surf & Waterfall into Mt. Mortar’s inner cavern and defeat Karate King Kiyo (Lv 70–72) to receive Lv 19 Gift Tyrogue (evolves in 1 level at Lv 20!).',
             'headline': 'Kiyo’s Tyrogue → Hitmonlee / Hitmonchan / Hitmontop',
             'summary': 'A classic Johto gift with three distinct Redux Fighting builds: Atk > Def gives Unburden/Reckless **Hitmonlee** (blistering High Jump Kick breaker), Def > Atk gives Iron Fist **Hitmonchan** (elemental punch coverage + Drain Punch), and Atk == Def gives Intimidate/Technician **Hitmontop** (Fake Out + Rapid Spin + Triple Axel support)!',
             'nature': 'Jolly/Adamant (Hitmonlee / Hitmonchan) · Impish/Adamant (Hitmontop)',
@@ -661,9 +661,9 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'species_id': 147, 'form': 0, 'evo_sid': 149, 'evo_fm': 0,
-            'level': 54, 'badge': 'DRAGON MASTER’S TRIAL GIFT · DRAGON’S DEN',
+            'level': 29, 'badge': 'DRAGON MASTER’S TRIAL GIFT · DRAGON’S DEN',
             'giver': 'Dragon Master Elder (Dragon’s Den Shrine behind Blackthorn Gym)',
-            'when': 'After defeating Clair (Gym #16), surf behind Blackthorn Gym into Dragon’s Den and answer the Elder’s questions with kindness toward Pokémon (arrives at Lv 72 — ready to evolve straight into Dragonite!).',
+            'when': 'After defeating Clair (Gym #16), surf behind Blackthorn Gym into Dragon’s Den and answer the Elder’s questions with kindness toward Pokémon (arrives at Lv 29 — 1 level before Lv 30 Dragonair!).',
             'headline': 'Extreme Speed Dratini → Dragonite (600 BST → Mega Dragonite!)',
             'summary': 'The legendary **Extreme Speed Dratini**! With +2 priority Extreme Speed, Multiscale halving full-HP hits, Dragon Dance setup, AND **Mega Dragonite**, this gift is an unstoppable partner for Indigo Plateau and Trainer Red (Lv 95) atop Mt. Silver!',
             'nature': 'Adamant (+Atk / -SpA) or Jolly (+Spe / -SpA)',
@@ -2343,8 +2343,8 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'title': 'Karate King Kiyo',
             'sub': 'Mt. Mortar Waterfall Master',
             'loc': 'Mt. Mortar Inner Cavern',
-            'reward': '🎁 Lv 66 Gift Tyrogue',
-            'desc': 'With **HM07 Waterfall** in hand from Radio Tower, climb the waterfalls deep inside Mt. Mortar to challenge **Karate King Kiyo** (Lv 70–72: Hitmonlee, Gallade, Annihilape) and earn his **Lv 66 Gift Tyrogue**!',
+            'reward': '🎁 Lv 19 Gift Tyrogue',
+            'desc': 'With **HM07 Waterfall** in hand from Radio Tower, climb the waterfalls deep inside Mt. Mortar to challenge **Karate King Kiyo** (Lv 70–72: Hitmonlee, Gallade, Annihilape) and earn his **Lv 19 Gift Tyrogue**!',
             'tids': [1259],
         },
     ],

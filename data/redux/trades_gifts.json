@@ -914,8 +914,8 @@
       "species": "Tyrogue",
       "form": 0,
       "old_level": 10,
-      "new_level": 66,
-      "note": "Scaled Kiyo's Tyrogue Lv 10 -> Lv 66 (evolves in 1 level into Hitmonlee/Hitmonchan/Hitmontop right for Johto Act II)."
+      "new_level": 19,
+      "note": "Scaled Kiyo's Tyrogue Lv 10 -> Lv 19 (1 level before Lv 20 Hitmonlee/Hitmonchan/Hitmontop evolution — respects Law 8r gift evo-level cap)."
     },
     {
       "scr_id": 1649,
@@ -926,8 +926,8 @@
       "species": "Dratini",
       "form": 0,
       "old_level": 15,
-      "new_level": 72,
-      "note": "Scaled Extreme Speed Dratini Lv 15 -> Lv 72 (evolves immediately into Dragonair/Dragonite for Indigo Plateau & Mt. Silver!)."
+      "new_level": 29,
+      "note": "Scaled Extreme Speed Dratini Lv 15 -> Lv 29 (1 level before Lv 30 Dragonair evolution — respects Law 8r gift evo-level cap)."
     },
     {
       "scr_id": 880,
