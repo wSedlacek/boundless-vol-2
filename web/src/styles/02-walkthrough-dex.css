@@ -1438,8 +1438,8 @@ html[data-theme="dark"] .dex-type-all { background: #1b1b20; border-color: #2c2c
 .count-lbl { font-size: 12px; font-weight: 800; color: #475569; margin-left: auto; }
 
 /* Volume 2 National Pokédex — Clean Balanced Grid (Click Any Card -> Full Interactive Modal!) */
-.dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 11px; align-items: stretch; }
-.dex-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 7px; height: 100%; transition: border-color .14s, box-shadow .14s, transform .12s; }
+.dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 11px; align-items: stretch; contain: layout style; }
+.dex-card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 7px; height: 100%; content-visibility: auto; contain-intrinsic-size: auto 216px; contain: layout style; transition: border-color .14s, box-shadow .14s, transform .12s; }
 .dex-card:hover { border-color: #2563eb; box-shadow: 0 6px 18px rgba(37,99,235,.13); transform: translateY(-1px); }
 .dex-card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-bottom: 5px; border-bottom: 1px solid #f1f5f9; min-height: 26px; }
 .dex-card-hdr-r { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }

@@ -1055,6 +1055,30 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     core_json = json.dumps(core_payload, separators=(',', ':'))
     dex_raw = extract_json_const(main_js_raw, 'DEX')
     dex_list = json.loads(dex_raw)
+    dex_idx_list = [
+        {
+            'i': p['i'],
+            'd': p['d'],
+            'n': p['n'],
+            's': p['s'],
+            't': p['t'],
+            'ct': p.get('ct', ''),
+            'ab': p.get('ab', []),
+            'st': p['st'],
+            'ob': p['ob'],
+            'ds': p.get('ds', ''),
+            'r': p.get('r', 0),
+            'c': p.get('c', 0),
+            'm': p.get('m', 0),
+            'nt': p.get('nt', 0),
+            'lg': p.get('lg', 0),
+            'ms': p.get('ms', ''),
+            'hw': 1 if p.get('lc') else 0,
+            'ml': len(p.get('ls') or ()),
+        }
+        for p in dex_list
+    ]
+    dex_idx_json = json.dumps(dex_idx_list, separators=(',', ':'))
     id_map_json = json.dumps(id_to_sec, separators=(',', ':'))
 
     def _emit_data(stem: str, text: str) -> str:
@@ -1074,6 +1098,7 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
 
     data_urls = {
         'core': _emit_data('core', core_json),
+        'dexIdx': _emit_data('dex_idx', dex_idx_json),
         'dex': _emit_data('dex', dex_raw),
         'trMons': _emit_data('tr_mons', tr_mons_raw),
         'pf': _emit_data('pf', pf_data_raw),

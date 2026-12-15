@@ -153,6 +153,7 @@ export interface GuideMeta {
   itemKeys: string[];
   data: {
     core: string;
+    dexIdx?: string;
     dex: string;
     trMons: string;
     pf: string;

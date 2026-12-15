@@ -11,12 +11,12 @@ import {
 } from './assets';
 import {
   MAPS_META, MOVES, TM_STD, TM_EXT, ITEMS_DB, ABILITIES_DB,
-  EVO_EDGES, EVO_PARENTS, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM, PF_DATA,
-  coreReady, dexReady, trMonsReady,
-  ensureCoreLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensureIdMapLoaded,
+  EVO_EDGES, EVO_PARENTS, DEX, DEX_IDX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM, PF_DATA,
+  coreReady, dexIdxReady, dexReady, trMonsReady,
+  ensureCoreLoaded, ensureDexIndexLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensureIdMapLoaded,
   getIdMapSync, getTrainers, getTrainerMons, getBossByPidx,
   getCachedSectionChunkSync, fetchSectionChunk, prefetchSectionChunk,
-  fetchBlockPack, prefetchBlockPack, setPackEvictHandler, onDexReady,
+  fetchBlockPack, prefetchBlockPack, setPackEvictHandler, onDexIdxReady, onDexReady,
 } from './data';
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
@@ -240,10 +240,17 @@ function _getSecStkHdrs(sec) {
   return list;
 }
 function syncStickyCardTitles() {
+  const view = document.documentElement.dataset.view || 'guide';
+  if (view === 'dex') {
+    if (_stuckSet.size) {
+      _stuckSet.forEach(hdr => hdr.classList.remove('is-stuck'));
+      _stuckSet.clear();
+    }
+    return;
+  }
   const tbH = getTopbarHeight();
   const vh = window.innerHeight || 900;
-  const view = document.documentElement.dataset.view || 'guide';
-  const rootId = view === 'ref' ? 'view-ref' : (view === 'profile' ? 'view-profile' : (view === 'dex' ? 'view-dex' : 'view-guide'));
+  const rootId = view === 'ref' ? 'view-ref' : (view === 'profile' ? 'view-profile' : 'view-guide');
   const root = document.getElementById(rootId) || document;
   const containers = root.querySelectorAll(':scope > section, section.chapter, section.appendix');
   const scopes = containers.length ? containers : [root];
@@ -293,11 +300,20 @@ function _schedStickyCardTitles() {
     syncStickyCardTitles();
   });
 }
+let _lastTopbarH = -1;
+let _lastBotPad = -1;
 function syncHeaderOffsetVar() {
   const tbH = getTopbarHeight();
-  document.documentElement.style.setProperty('--topbar-h', tbH + 'px');
-  document.documentElement.style.setProperty('--hdr-offset', (tbH + 28) + 'px');
-  document.documentElement.style.setProperty('--scroll-bot-pad', getScrollBottomPad() + 'px');
+  const botPad = getScrollBottomPad();
+  if (tbH !== _lastTopbarH) {
+    _lastTopbarH = tbH;
+    document.documentElement.style.setProperty('--topbar-h', tbH + 'px');
+    document.documentElement.style.setProperty('--hdr-offset', (tbH + 28) + 'px');
+  }
+  if (botPad !== _lastBotPad) {
+    _lastBotPad = botPad;
+    document.documentElement.style.setProperty('--scroll-bot-pad', botPad + 'px');
+  }
   _schedStickyCardTitles();
 }
 syncHeaderOffsetVar();
@@ -4432,8 +4448,9 @@ function setGuideView(view, targetId) {
   const refBtn = document.getElementById('tb-ref-btn');
   if (!vGuide || !vDex) return;
 
+  const prevScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
   if (prev === 'guide' && next !== 'guide') {
-    _savedGuideScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    _savedGuideScrollY = prevScrollY;
   }
 
   document.documentElement.dataset.view = next;
@@ -4442,7 +4459,7 @@ function setGuideView(view, targetId) {
   if (vRef) vRef.hidden = (next !== 'ref');
   vDex.hidden = (next !== 'dex');
   if (vProf) vProf.hidden = (next !== 'profile');
-  syncHeaderOffsetVar();
+  requestAnimationFrame(syncHeaderOffsetVar);
 
   if (dexBtn) {
     const inDex = (next === 'dex');
@@ -4478,17 +4495,26 @@ function setGuideView(view, targetId) {
   } else if (next === 'dex') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
-    requestAnimationFrame(() => syncScrollEdgeFades(vDex));
     if (nowTxt && nowDot) {
       nowTxt.textContent = 'Volume 2 · National Pokédex';
       nowDot.style.background = '#34d399';
       nowDot.style.boxShadow = '0 0 8px #34d399';
     }
-    ensureCoreLoaded().catch(() => {});
-    ensureDexLoaded().then(() => { appState.dexReady = true; }).catch(() => {});
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!dexIdxReady) {
+      ensureDexIndexLoaded().then(() => { appState.dexIdxReady = true; }).catch(() => {});
+    }
+    if (!dexReady) {
+      setTimeout(() => { ensureCoreLoaded().catch(() => {}); ensureDexLoaded().catch(() => {}); }, 80);
+    }
+    if (prevScrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    requestAnimationFrame(() => {
+      const rail = vDex.querySelector('.dex-chip-rail');
+      if (rail) syncScrollEdgeFades(rail.parentElement || rail);
+    });
     const q = document.getElementById('dex-q');
-    if (q && window.innerWidth > 720) setTimeout(() => q.focus({ preventScroll: true }), 30);
+    if (q && window.innerWidth > 720) setTimeout(() => q.focus({ preventScroll: true }), 60);
     if (location.hash !== '#vol2-dex') {
       try { history.replaceState(null, '', '#vol2-dex'); } catch(e) {}
     }
@@ -4758,16 +4784,41 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     }),
   });
 
-  // Start core fetch + 1-request binary sprite pack immediately!
+  // Start core fetch + lightweight Pokédex card index (~75 KB gz) + 1-request binary sprite pack immediately!
+  const _prewarmDexPage1Sprites = () => {
+    if (!dexIdxReady || !isSpritePackReady()) return;
+    for (let k = 0; k < 16 && k < DEX_IDX.length; k++) {
+      const s = DEX_IDX[k].s;
+      if (s) void MON_IMG[s];
+    }
+  };
   ensureCoreLoaded().catch(() => {});
+  ensureDexIndexLoaded().then(_prewarmDexPage1Sprites).catch(() => {});
   ensureSpritePackLoaded().then(() => {
     // Immediately hydrate any visible unhydrated sprites mounted before pack arrived
     document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(_hydrateImgEl);
+    _prewarmDexPage1Sprites();
   }).catch(() => {});
+  onDexIdxReady(() => {
+    appState.dexIdxReady = true;
+    _prewarmDexPage1Sprites();
+  });
   onDexReady(() => {
+    appState.dexIdxReady = true;
     appState.dexReady = true;
     updateTrackerBtn();
   });
+  // Pre-warm full Pokédex + sprite pack on hover/touch of the topbar Pokédex button
+  const _dexBtn = document.getElementById('tb-dex-link');
+  if (_dexBtn) {
+    const prewarmDex = () => {
+      ensureDexIndexLoaded().catch(() => {});
+      ensureSpritePackLoaded().catch(() => {});
+      ensureDexLoaded().catch(() => {});
+    };
+    _dexBtn.addEventListener('pointerenter', prewarmDex, { once: true, passive: true });
+    _dexBtn.addEventListener('touchstart', prewarmDex, { once: true, passive: true });
+  }
 
   const warm = () => {
     const saveData = !!(navigator.connection && navigator.connection.saveData);
