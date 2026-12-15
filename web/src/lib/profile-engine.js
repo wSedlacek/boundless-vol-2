@@ -2668,12 +2668,12 @@ export function initProfileEngine(deps) {
     const msgEl = document.getElementById('sav-msg');
     if (_filePollTimer) {
       clearInterval(_filePollTimer); _filePollTimer = null; _fileHandle = null;
-      if (btn) btn.textContent = '🔄 Enable File Auto-Sync';
+      if (btn) btn.innerHTML = '<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-trade"/></svg><span>Auto-Sync</span>';
       if (msgEl) msgEl.textContent = 'File Auto-Sync paused.';
       return;
     }
     if (typeof window.showOpenFilePicker !== 'function') {
-      if (msgEl) msgEl.textContent = 'Auto-Sync requires Chrome/Edge File System Access API — use Choose Save File above instead.';
+      if (btn) btn.hidden = true;
       return;
     }
     try {
@@ -3672,6 +3672,12 @@ export function initProfileEngine(deps) {
         if (defIdx != null) s.value = String(defIdx);
       }
     });
+
+    // Only reveal File Auto-Sync button on browsers supporting File System Access API (Chrome/Edge)
+    const autoSyncBtn = document.getElementById('pf-autosync-btn');
+    if (autoSyncBtn) {
+      autoSyncBtn.hidden = typeof window.showOpenFilePicker !== 'function';
+    }
 
     // Drag & Drop for Save File Import
     const dz = document.getElementById('pf-dropzone');
