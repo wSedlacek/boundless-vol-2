@@ -1679,12 +1679,12 @@ def main() -> None:
             sid = lut.species_id(sp_name)
             eff_fm = fm
             if item_name:
-                ik = norm_key(item_name)
-                if ik in bsg.MEGA_STONE_SPECIES or ik.endswith('ite') or ik.endswith('itex') or ik.endswith('itey'):
-                    if ik.endswith('itey') and (sid, 2) in al4_forms:
-                        eff_fm = 2
-                    elif (sid, 1) in al4_forms and fm == 0:
-                        eff_fm = 1
+                try:
+                    iid = lut.item_id(item_name)
+                    if (sid, iid) in mega_form_by_sp_item:
+                        eff_fm = mega_form_by_sp_item[(sid, iid)]
+                except Exception:
+                    pass
             k = get_rom_mon_key(sid, eff_fm)
             if k:
                 return k
