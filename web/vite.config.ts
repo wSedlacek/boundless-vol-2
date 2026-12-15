@@ -36,7 +36,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/jsqr')) return 'jsqr';
-          if (id.includes('profile-engine') || id.includes('profile-view') || id.includes('ProfileView')) return 'profile';
+          if (id.includes('profile-engine') || id.includes('profile-view') || id.includes('ProfileView') || id.includes('livesync-url')) return 'profile';
         },
       },
     },

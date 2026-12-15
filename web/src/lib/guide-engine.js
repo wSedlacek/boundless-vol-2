@@ -5089,10 +5089,17 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       ensureTrMonsLoaded().then(() => applyDiffScaling(document)).catch(() => {});
     }
     const hasSavedProfile = (() => {
-      try { return !!(localStorage.getItem('bb2_pf_v1') || localStorage.getItem('bb2_ls_host_v1')); }
+      try {
+        return !!(
+          localStorage.getItem('bb2_redux_profile_v1') ||
+          localStorage.getItem('bb2_redux_livesync_host') ||
+          localStorage.getItem('bb2_pf_v1') ||
+          localStorage.getItem('bb2_ls_host_v1')
+        );
+      }
       catch (_) { return false; }
     })();
-    const hasLiveParam = /(?:livesync|sync|host)=/i.test(location.search + location.hash) || !!window.POKEBW_LIVESYNC_WS;
+    const hasLiveParam = /(?:lanWssUrl|lanWss|wss|cloudWs|cloud|token|livesync|sync|host)=/i.test(location.search + location.hash) || !!window.POKEBW_LIVESYNC_WS;
     if (hasSavedProfile || hasLiveParam) {
       ensureProfileLoaded().catch(() => {});
     }
