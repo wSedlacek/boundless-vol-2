@@ -5,6 +5,7 @@
 > Companion evidence handbooks:
 > - **[TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md)** — Verbatim synergy engines, character arcs, Gym Trainer foreshadowing, Johto audit, Wild BST ceilings, and `CascadeWhiteAI.md` mechanics.
 > - **[DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md)** — Quantitative dissection of what makes battles difficult across Legacy, Drayano, Cascade, Radical Red (Normal vs. Hardcore), Run & Bun, and Emerald Kaizo, plus our Easy/Normal/Challenge knobs.
+> - **[legacy_research/README.md](legacy_research/README.md)** — Complete creator-intent catalog across all Pokémon Legacy release scripts (Crystal, Yellow/Stadium, Emerald, X & Y) and **[REDUX_VS_LEGACY_COMPARISON.md](legacy_research/REDUX_VS_LEGACY_COMPARISON.md)** actionable design audit.
 
 ---
 

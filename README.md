@@ -95,7 +95,7 @@ PYTHONPATH=. .venv/bin/python3 tools/generate_redux_docs.py
 - **Interactive Redux Strategy Guide & National Pokédex (GitHub Pages PWA):** [Online Web App](https://wsedlacek.github.io/boundless-black2-enhanced/) *(Svelte 5 + Vite installable offline PWA in `web/`, built from `docs/redux/redux_full_guide.html` via `tools/guide/export_web_data.py`; run `make web-dev` for live HMR or `make serve-pages` to preview the production PWA locally)*
 - **Player Reference Guides (Layer 2a Redux):** [docs/redux/README.md](docs/redux/README.md) ([Pokémon](docs/redux/POKEMON_CHANGES.md), [Moves & Learnsets](docs/redux/MOVE_AND_LEARNSET_CHANGES.md), [Wild Encounters](docs/redux/WILD_ENCOUNTERS.md), [Items & Marts](docs/redux/ITEMS_AND_MARTS.md), [Milestones & Bosses](docs/redux/MILESTONES_AND_BOSSES.md))
 - **Architecture & Patch Matrix:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/FEATURE_CATALOG.md](docs/FEATURE_CATALOG.md), [docs/UPDATING.md](docs/UPDATING.md), [docs/TODO.md](docs/TODO.md)
-- **Redux Design Philosophy & Research:** [docs/REDUX_PHILOSOPHY.md](docs/REDUX_PHILOSOPHY.md), [docs/TEAM_DESIGN_CASE_STUDIES.md](docs/TEAM_DESIGN_CASE_STUDIES.md), [docs/DIFFICULTY_ANATOMY.md](docs/DIFFICULTY_ANATOMY.md), [research/README.md](research/README.md)
+- **Redux Design Philosophy & Research:** [docs/REDUX_PHILOSOPHY.md](docs/REDUX_PHILOSOPHY.md), [docs/TEAM_DESIGN_CASE_STUDIES.md](docs/TEAM_DESIGN_CASE_STUDIES.md), [docs/DIFFICULTY_ANATOMY.md](docs/DIFFICULTY_ANATOMY.md), [docs/legacy_research/README.md](docs/legacy_research/README.md) ([Redux vs. Legacy Comparison](docs/legacy_research/REDUX_VS_LEGACY_COMPARISON.md)), [research/README.md](research/README.md)
 
 ---
 
