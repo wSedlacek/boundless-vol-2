@@ -99,6 +99,27 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(lookupInstantTranslation('Goldenrod Dept. 3F', 'ja')).toBe('コガネ百貨店 3F');
   });
 
+  test('translates multi-level patcher, trainer dossier, static encounters, and dynamic patterns instantly', () => {
+    expect(lookupInstantTranslation('ROM & New 3DS CIA Patcher', 'fr')).toBe('Patcheur ROM & New 3DS CIA');
+    expect(lookupInstantTranslation('3-Way Merge', 'es')).toBe('Fusión a 3 vías');
+    expect(lookupInstantTranslation('Build & Save .nds', 'ja')).toBe('.nds をビルドして保存');
+    expect(lookupInstantTranslation('Switch to Level 2 →', 'fr')).toBe('Passer au Niveau 2 →');
+    expect(lookupInstantTranslation('Building 64%', 'it')).toBe('Creazione 64%');
+    expect(lookupInstantTranslation('Base: Cascade White 2 (IRDO)', 'ja')).toBe('ベース: Cascade White 2 (IRDO)');
+    expect(lookupInstantTranslation('STAGE 5.4', 'es')).toBe('ETAPA 5.4');
+    expect(lookupInstantTranslation('✓ 12 synced', 'ja')).toBe('✓ 12件 同期済');
+    expect(lookupInstantTranslation('Team Weaknesses', 'fr')).toBe('Faiblesses de l’équipe');
+    expect(lookupInstantTranslation('TRAINER DOSSIER · CHAPTER 7 · DOUBLE BATTLE', 'ja')).toBe('トレーナー詳細 · 第7章 · ダブルバトル');
+    expect(lookupInstantTranslation('+Atk / −SpA · 1010', 'fr')).toBe('+Atq / −Atq.Spé · 1010');
+
+    registerStaticLangPack('ja', {
+      Articuno: 'フリーザー',
+      Arceus: 'アルセウス',
+    });
+    expect(lookupInstantTranslation('Static: Articuno (Lv 66)', 'ja')).toBe('固定シンボル: フリーザー (Lv 66)');
+    expect(lookupInstantTranslation('Arceus (Lv 72)', 'ja')).toBe('アルセウス (Lv 72)');
+  });
+
   test('preloadLangPacks pre-downloads unloaded packs once and reuses in-flight fetches on selection', async () => {
     const requestedUrls: string[] = [];
     let releaseIt!: (text: string) => void;

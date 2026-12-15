@@ -119,7 +119,7 @@ export function isLangPackLoaded(lang: GuideLang): boolean {
   return lang === 'en' || Boolean(loadedPacks[lang]);
 }
 
-const PACK_VERSION = '3';
+const PACK_VERSION = '4';
 
 function packUrlFor(lang: NonEnLang): string {
   const base = (import.meta as any)?.env?.BASE_URL || './';
@@ -347,6 +347,22 @@ export function lookupInstantTranslation(
   if (grottoM) {
     const n = grottoM[1];
     return lang === 'fr' ? `Trouée Cachée #${n}` : lang === 'it' ? `Radura Nascosta #${n}` : lang === 'es' ? `Claro Oculto #${n}` : `隠し穴 #${n}`;
+  }
+
+  // Static encounter label: "Static: Articuno (Lv 66)" -> "Fixe : Artikodin (Lv 66)" / "固定シンボル: フリーザー (Lv 66)"
+  const staticM = collapsed.match(/^Static:\s*(.+?)(?:\s*\((Lv\.?\s*\d+(?:\s*[–-]\s*\d+)?)\))?$/i);
+  if (staticM) {
+    const target = lookupInstantTranslation(staticM[1].trim(), lang) || staticM[1].trim();
+    const lvPart = staticM[2] ? ` (${staticM[2]})` : '';
+    const pfx = lang === 'fr' ? 'Fixe : ' : lang === 'it' ? 'Fisso: ' : lang === 'es' ? 'Fijo: ' : '固定シンボル: ';
+    return `${pfx}${target}${lvPart}`;
+  }
+
+  // Trailing level suffix on species/trainer/location: "Arceus (Lv 72)" -> "アルセウス (Lv 72)"
+  const lvTrailM = collapsed.match(/^(.+?)\s*\((Lv\.?\s*\d+(?:\s*[–-]\s*\d+)?)\)$/i);
+  if (lvTrailM) {
+    const inner = lookupInstantTranslation(lvTrailM[1].trim(), lang);
+    if (inner) return `${inner} (${lvTrailM[2]})`;
   }
 
   // Trailing colon fallback: "Ability:" -> "特性:"

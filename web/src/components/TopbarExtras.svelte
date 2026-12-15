@@ -120,7 +120,7 @@
   <div class="qx-ribbon-inner">
   <div class="qx-left">
     <button type="button" class="qx-chip qx-map-chip" id="tb-worldmap-btn" onclick={openWorldMap} title="Open Interactive Unova & Johto World Map">
-      <svg class="ui-ic" aria-hidden="true"><use href="#ic-map" /></svg> <span class="qx-lbl">{t('nav.worldMap')}</span>
+      <svg class="ui-ic" aria-hidden="true"><use href="#ic-map" /></svg> <span class="qx-lbl">{lang ? t('nav.worldMap') : 'World Map'}</span>
     </button>
     <button type="button" class="qx-chip" onclick={() => jumpRef('app-tutors')} title="69 ROM-Verified Move Tutors & Shard Farming Guide">
       <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-school" /></svg> <span>{lang ? t('nav.tutors') : 'Tutors'}</span>
@@ -141,7 +141,7 @@
       title="3DS CIA & ROM Patcher — Convert your clean Black 2 .nds to a New 3DS .cia in-browser"
     >
       <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
-      <span class="qx-lbl">{t('nav.patcher')}</span>
+      <span class="qx-lbl">{lang ? t('nav.patcher') : '3DS Patcher'}</span>
     </button>
     <span class="qx-sep" aria-hidden="true"></span>
     {#if summary.trainer || summary.dexCaught > 0}
@@ -163,7 +163,7 @@
         onclick={(e) => { e.stopPropagation(); teamOpen = !teamOpen; }}
         title="Quick-peek active Party without leaving the page"
       >
-        <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt" /></svg> <span>{t('nav.team')}{summary.party.length ? ` (${summary.party.length})` : ''}</span>
+        <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt" /></svg> <span>{lang ? t('nav.team') : 'Team'}{summary.party.length ? ` (${summary.party.length})` : ''}</span>
       </button>
 
       {#if teamOpen}

@@ -109,10 +109,15 @@ def should_skip_text(s: str) -> bool:
 
 
 def extract_svelte_template_html(src: str) -> str:
-    # Strip <script ...>...</script> and <style ...>...</style> blocks and Svelte {expr}
+    # Strip <script ...>...</script> and <style ...>...</style> blocks and nested Svelte {expr}
     cleaned = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", src)
     cleaned = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", "", cleaned)
-    cleaned = re.sub(r"\{[^{}]*\}", "\n", cleaned)
+    # Iteratively strip innermost {...} so nested JS blocks inside event handlers/directives
+    # (e.g. onclick={() => { a = false; }}) don't leak trailing `}>` fragments into HTML text.
+    prev = None
+    while prev != cleaned:
+        prev = cleaned
+        cleaned = re.sub(r"\{[^{}]*\}", "\n", cleaned)
     return cleaned
 
 
@@ -163,11 +168,15 @@ def collect_all_strings() -> list[str]:
     # 3. Profile HTML + Svelte component templates
     for rel in [
         "src/lib/profile-view.html",
+        "src/components/Topbar.svelte",
+        "src/components/TopbarExtras.svelte",
+        "src/components/AtlasModal.svelte",
+        "src/components/GuideModal.svelte",
+        "src/components/LiveSyncBar.svelte",
         "src/components/PatcherView.svelte",
         "src/components/PokedexView.svelte",
         "src/components/ReferenceExtras.svelte",
         "src/components/WorldMapModal.svelte",
-        "src/components/TopbarExtras.svelte",
     ]:
         p = WEB / rel
         if p.exists():
@@ -176,7 +185,36 @@ def collect_all_strings() -> list[str]:
                 txt = extract_svelte_template_html(txt)
             feed_html(txt)
 
-    # 4. Extras JSON prose (v1.1.0 notes, tutor shard farming, facilities schedules)
+    # 3b. Multi-Level ROM & 3DS CIA Patcher manifest (titles, subtitles, companion descriptions, highlights)
+    pm_path = WEB / "public" / "patcher" / "manifest.json"
+    if pm_path.exists():
+        pm = json.loads(pm_path.read_text(encoding="utf-8"))
+        for rel in pm.get("releases", []):
+            for k in ("title", "subtitle", "badge", "levelLabel", "inputHint", "expectedInputTitle"):
+                if isinstance(rel.get(k), str):
+                    add_str(rel[k])
+            comp = rel.get("companionPatch")
+            if isinstance(comp, dict):
+                for k in ("title", "downloadLabel", "description", "stage1OutputLabel"):
+                    if isinstance(comp.get(k), str):
+                        add_str(comp[k])
+            for hl in rel.get("highlights", []):
+                if isinstance(hl, str):
+                    add_str(hl.replace("`", ""))
+                    for seg in re.split(r"`[^`]+`", hl):
+                        add_str(seg)
+
+    # 4. Extras JSON prose (v1.1.0 notes, tutor shard farming, facilities schedules, world map)
+    wm_path = WEB / "public" / "extras" / "world_map.json"
+    if wm_path.exists():
+        wm = json.loads(wm_path.read_text(encoding="utf-8"))
+        for reg in (wm.get("regions") or {}).values():
+            if isinstance(reg, dict):
+                if isinstance(reg.get("name"), str):
+                    add_str(reg["name"])
+                for node in reg.get("nodes", []):
+                    if isinstance(node, dict) and isinstance(node.get("name"), str):
+                        add_str(node["name"])
     rn_path = WEB / "public" / "extras" / "reference_notes.json"
     if rn_path.exists():
         rn = json.loads(rn_path.read_text(encoding="utf-8"))
