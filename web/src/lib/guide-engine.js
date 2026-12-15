@@ -973,10 +973,16 @@ function cleanPin(s) { return String(s || '').replace(/Pokémon/g, 'Pokémon').r
 function showAtlasTip(e, htmlStr) {
   if (!atlasTip) atlasTip = document.getElementById('atlas-tip');
   if (!atlasTip || !htmlStr) return;
+  const tgt = e && (e.currentTarget || e.target);
+  if (tgt && tgt.removeAttribute) {
+    if (tgt.hasAttribute('title')) tgt.removeAttribute('title');
+    const vp = tgt.closest && tgt.closest('.atlas-viewport');
+    if (vp && vp.hasAttribute('title')) vp.removeAttribute('title');
+  }
   const am = document.getElementById('atlas-modal');
   const host = (am && am.classList.contains('is-open')) ? am : document.body;
   if (atlasTip.parentNode !== host) host.appendChild(atlasTip);
-  atlasTip.innerHTML = htmlStr;
+  atlasTip.innerHTML = replaceUiEmojis(htmlStr);
   atlasTip.style.left = '0px';
   atlasTip.style.top = '0px';
   atlasTip.style.display = 'block';

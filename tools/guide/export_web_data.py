@@ -800,6 +800,8 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
             return f'ui/{_save_ui_pub(m.group(1))}'
         out = PNG_DATA_URI_RE.sub(_rep, h)
         out = MAPS_META_INLINE_RE.sub(r"(MAPS_META['\1']||{p:[]})", out)
+        # Prevent native browser tooltip on .atlas-viewport from overlapping custom map pin tooltips
+        out = out.replace(' title="Click map to open zoomed full-screen viewer"', ' aria-label="Open zoomed full-screen map viewer"')
         out = replace_ui_emojis(out)
         return out
 
