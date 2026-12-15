@@ -50,15 +50,15 @@ PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] 
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_NEW_SIZE  = 0x00196E00   # Layer 1 Base (-52 KB from vanilla; ArenaLo 0x02241100 + 0x6000 + Heap1 = 0x023DDF00 <= 0x023DE000)
+NDS_HEAP1_NEW_SIZE  = 0x00196E00   # Layer 1 Base (-52 KB from vanilla; ArenaLo 0x02241200 + 0x6000 + Heap1 = 0x023DE000 <= 0x023DE000)
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
 # Relocated Overworld Encounters layout (all inside Autoload[7] above payload.bin, zero conflict with BB2 v1.1.0 + OST AL[4]!):
-# - payload.bin: 0x02236480..0x0223DA00 (30,080 B max)
-# - OW AL6 (0x0DB4 B): 0x0223DA00..0x0223E7B4
-# - OW AL7 (0x0640 B): 0x0223E7C0..0x0223EE00
-# - OW BSS (0x0D40 B): 0x0223EE00..0x0223FB40 via Autoload[7].bss!
+# - payload.bin: 0x02236480..0x0223DB80 (30,464 B max)
+# - OW AL6 (0x0DB4 B): 0x0223DB80..0x0223E934
+# - OW AL7 (0x0640 B): 0x0223E940..0x0223EF80
+# - OW BSS (0x0D40 B): 0x0223EF80..0x0223FCC0 via Autoload[7].bss!
 OW_OLD_AL6_BASE = 0x0221F414
 OW_AL6_SIZE     = 0x00000DB4
 OW_OLD_AL7_BASE = 0x02221040
@@ -66,12 +66,12 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x0223DA00  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223DA00 = 30,080 B)
-OW_NEW_AL7_BASE = 0x0223E7C0  # right after OW AL6 (0x0223DA00 + 0x0DB4, aligned to 0x10)
-OW_NEW_BSS_BASE = 0x0223EE00  # right after OW AL7 (0x0223E7C0 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL6_BASE = 0x0223DB80  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223DB80 = 30,464 B)
+OW_NEW_AL7_BASE = 0x0223E940  # right after OW AL6 (0x0223DB80 + 0x0DB4, aligned to 0x10)
+OW_NEW_BSS_BASE = 0x0223EF80  # right after OW AL7 (0x0223E940 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (0x11F0 B, 6 self-contained blobs in Autoload[8]):
-DEF_MOVES_BASE        = 0x0223FB40
+DEF_MOVES_BASE        = 0x0223FCC0
 DEF_MOVES_TOTAL_SIZE  = 0x000011F0
 DEF_MOVES_BSS_SIZE    = 0x00000340  # DEF_AL13_TMTBL trailing BSS (0x02240BE8..0x02240F28)
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
@@ -1678,6 +1678,12 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         )
         al6_buf[rel : rel + len(new_b)] = new_b
         print(f'  Patched AL[6] @ {patch_addr:#010x}: {desc}')
+
+    # Zero-initialize unused AL[6] tail gap (0x02236200..0x02236480 = 0x280 B) via AL[6].bss
+    # so payload .bss (0x02236200..0x02236380) and AI reveal state (0x02236380..0x022363E4) are hardware-zeroed at boot.
+    assert segs_col[6][0] == COL_AL6_ADDR and len(segs_col[6][1]) == COL_AL6_SIZE and segs_col[6][3] == 0
+    assert COL_AL6_ADDR + COL_AL6_SIZE + 0x280 == PAYLOAD_ADDR
+    segs_col[6][3] = 0x280
 
     # Build Autoload[7]: payload.bin [PAYLOAD_ADDR..OW_NEW_AL6_BASE] + OW AL6 [OW_NEW_AL6_BASE..OW_NEW_AL7_BASE] + OW AL7 [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] + .bss = OW_BSS
     al7_payload_slot = OW_NEW_AL6_BASE - PAYLOAD_ADDR

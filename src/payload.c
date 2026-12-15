@@ -621,111 +621,48 @@ extern uint32_t bb2_get_color_theme_resolved(uint32_t playerGender);
 // Bits 6..7 (SPEED LEVEL) were deleted and repurposed with bits 8..9 (hard-locked ON) to store COLOR THEME;
 // bits 8 (SHINY SPARKLE), 9 (DEXNAV SHINY = ORAS), and 10 (SHINY ODDS) are always hard-locked ON.
 
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_OW_TITLE[] = {
-    'O','V','E','R','W','O','R','L','D',' ','E','N','C','.', 0xFFFFu
-};
+// Compact 1-byte ASCII extended Options strings (decoded on-the-fly into AL[6].bss UTF-16LE buffer
+// to save ~800 B of payload.bin .rodata; '\n' -> 0xFFFE newline, 0xE9 -> 0x00E9 'é', '\0' -> 0xFFFF).
+static uint16_t s_opt_str_buf[96];
 
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_OW_DESC[] = {
-    'O','N',' ','s','p','a','w','n','s',' ','w','i','l','d',' ','P','o','k', 0x00E9u, 'm','o','n',' ','i','n',' ','t','h','e',' ','f','i','e','l','d','.', 0xFFFEu,
-    'O','F','F',' ','u','s','e','s',' ','c','l','a','s','s','i','c',' ','r','a','n','d','o','m',' ','e','n','c','o','u','n','t','e','r','s','.', 0xFFFFu
-};
+static const uint16_t* opt_str_decode_nth(const char* p, uint32_t n) {
+    while (n--) {
+        while (*p++) {}
+    }
+    uint32_t i = 0u;
+    while (i < 95u) {
+        uint8_t c = (uint8_t)p[i];
+        if (c == 0u) break;
+        s_opt_str_buf[i++] = (c == (uint8_t)'\n') ? 0xFFFEu : (uint16_t)c;
+    }
+    s_opt_str_buf[i] = 0xFFFFu;
+    return s_opt_str_buf;
+}
 
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_INSTANT_UI_TITLE[] = {
-    'I','N','S','T','A','N','T',' ','U','I', 0xFFFFu
-};
+static const char kOptExtStrs[] =
+    "OVERWORLD ENC.\0"                                                                    // 0x1D
+    "ON spawns wild Pok\xe9mon in the field.\nOFF uses classic random encounters.\0"       // 0x1E
+    "INSTANT UI\0"                                                                         // 0x1F
+    "Instant text and HP/EXP bars.\0"                                                      // 0x20
+    "QUICK MENU\0"                                                                         // 0x21
+    "Keeps the X menu on the touch screen\nwhile you walk around the field.\0"             // 0x22
+    "QUICK SAVE\0"                                                                         // 0x23
+    "Skips the save animation and writes\nyour save file as fast as possible.\0"           // 0x24
+    "UI THEME\0"                                                                           // 0x25
+    "Switches menu, battle HUD, and banner\npalettes between Black 2 and White 2.\0"       // 0x26
+    "BLACK 2\0"                                                                            // 0x27
+    "WHITE 2\0"                                                                            // 0x28
+    "COLOR THEME\0"                                                                        // 0x29
+    "Press Left/Right or tap to recolor Bag,\nC-Gear, Pok\xe9" "dex cover, and save ring.\0" // 0x2A
+    "\0"                                                                                   // 0x2B (color label)
+    "BAG AUTO-SORT\0"                                                                      // 0x2C
+    "Automatically sorts Bag pockets on\nopen using your preferred sort order.\0"          // 0x2D
+    "FAST SPEED\0"                                                                         // 0x2E
+    "2X overworld and battle anims.\0";                                                    // 0x2F
 
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_INSTANT_UI_DESC[] = {
-    'I','n','s','t','a','n','t',' ','t','e','x','t',' ','a','n','d',' ','H','P','/','E','X','P',' ','b','a','r','s','.', 0xFFFFu
-};
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_FAST_SPEED_TITLE[] = {
-    'F','A','S','T',' ','S','P','E','E','D', 0xFFFFu
-};
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_FAST_SPEED_DESC[] = {
-    '2','X',' ','o','v','e','r','w','o','r','l','d',' ','a','n','d',' ','b','a','t','t','l','e',' ','a','n','i','m','s','.', 0xFFFFu
-};
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_QMENU_TITLE[] = {
-    'Q','U','I','C','K',' ','M','E','N','U', 0xFFFFu
-};
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_QMENU_DESC[] = {
-    'K','e','e','p','s',' ','t','h','e',' ','X',' ','m','e','n','u',' ','o','n',' ','t','h','e',' ','t','o','u','c','h',' ','s','c','r','e','e','n', 0xFFFEu,
-    'w','h','i','l','e',' ','y','o','u',' ','w','a','l','k',' ','a','r','o','u','n','d',' ','t','h','e',' ','f','i','e','l','d','.', 0xFFFFu
-};
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_QSAVE_TITLE[] = {
-    'Q','U','I','C','K',' ','S','A','V','E', 0xFFFFu
-};
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_QSAVE_DESC[] = {
-    'S','k','i','p','s',' ','t','h','e',' ','s','a','v','e',' ','a','n','i','m','a','t','i','o','n',' ','a','n','d',' ','w','r','i','t','e','s', 0xFFFEu,
-    'y','o','u','r',' ','s','a','v','e',' ','f','i','l','e',' ','a','s',' ','f','a','s','t',' ','a','s',' ','p','o','s','s','i','b','l','e','.', 0xFFFFu
-};
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_BAGSORT_TITLE[] = {
-    'B','A','G',' ','A','U','T','O','-','S','O','R','T', 0xFFFFu
-};
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_BAGSORT_DESC[] = {
-    'A','u','t','o','m','a','t','i','c','a','l','l','y',' ','s','o','r','t','s',' ','B','a','g',' ','p','o','c','k','e','t','s',' ','o','n', 0xFFFEu,
-    'o','p','e','n',' ','u','s','i','n','g',' ','y','o','u','r',' ','p','r','e','f','e','r','r','e','d',' ','s','o','r','t',' ','o','r','d','e','r','.', 0xFFFFu
-};
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_UITHEME_TITLE[] = {
-    'U','I',' ','T','H','E','M','E', 0xFFFFu
-};
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_UITHEME_DESC[] = {
-    'S','w','i','t','c','h','e','s',' ','m','e','n','u',',',' ','b','a','t','t','l','e',' ','H','U','D',',',' ','a','n','d',' ','b','a','n','n','e','r', 0xFFFEu,
-    'p','a','l','e','t','t','e','s',' ','b','e','t','w','e','e','n',' ','B','l','a','c','k',' ','2',' ','a','n','d',' ','W','h','i','t','e',' ','2','.', 0xFFFFu
-};
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_BLACK2[] = { 'B','L','A','C','K',' ','2', 0xFFFFu };
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_WHITE2[] = { 'W','H','I','T','E',' ','2', 0xFFFFu };
-
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_COLOR_TITLE[] = {
-    'C','O','L','O','R',' ','T','H','E','M','E', 0xFFFFu
-};
-__attribute__((used, aligned(4)))
-const uint16_t OPT_STR_COLOR_DESC[] = {
-    'P','r','e','s','s',' ','L','e','f','t','/','R','i','g','h','t',' ','o','r',' ','t','a','p',' ','t','o',' ','r','e','c','o','l','o','r',' ','B','a','g',',', 0xFFFEu,
-    'C','-','G','e','a','r',',',' ','P','o','k', 0x00E9u, 'd','e','x',' ','c','o','v','e','r',',',' ','a','n','d',' ','s','a','v','e',' ','r','i','n','g','.', 0xFFFFu
-};
-
-static const uint16_t OPT_STR_CLR_BLUE[]   = { '<',' ','B','L','U','E',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_PINK[]   = { '<',' ','P','I','N','K',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_RED[]    = { '<',' ','R','E','D',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_GREEN[]  = { '<',' ','G','R','E','E','N',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_PURPLE[] = { '<',' ','P','U','R','P','L','E',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_GOLD[]   = { '<',' ','G','O','L','D',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_TEAL[]   = { '<',' ','T','E','A','L',' ','>', 0xFFFFu };
-static const uint16_t OPT_STR_CLR_BLACK[]  = { '<',' ','B','L','A','C','K',' ','>', 0xFFFFu };
-
-static const uint16_t* const kOptColorLabels[9] = {
-    OPT_STR_CLR_BLUE,
-    OPT_STR_CLR_BLUE,
-    OPT_STR_CLR_PINK,
-    OPT_STR_CLR_RED,
-    OPT_STR_CLR_GREEN,
-    OPT_STR_CLR_PURPLE,
-    OPT_STR_CLR_GOLD,
-    OPT_STR_CLR_TEAL,
-    OPT_STR_CLR_BLACK,
-};
+static const char kOptColorLabels[] =
+    "< BLUE >\0< BLUE >\0< PINK >\0< RED >\0< GREEN >\0"
+    "< PURPLE >\0< GOLD >\0< TEAL >\0< BLACK >\0";
 
 // Replaces Collection AL[6] @ 0x02232088 (Collection_GetOptionFlags):
 // - Uninitialized saves default to 0x1700 (BATTLE INFO ON + SHINY SPARKLE, DEXNAV SHINY & SHINY ODDS hard-locked ON).
@@ -1027,28 +964,13 @@ void* c_hook_ov140_alloc_work(void* proc, uint32_t origSize, uint32_t heapId) {
 
 __attribute__((used))
 uint32_t c_hook_ov140_get_ext_string(uint32_t idx) {
-    switch (idx) {
-        case 0x1Du: return (uint32_t)OPT_STR_OW_TITLE;
-        case 0x1Eu: return (uint32_t)OPT_STR_OW_DESC;
-        case 0x1Fu: return (uint32_t)OPT_STR_INSTANT_UI_TITLE;
-        case 0x20u: return (uint32_t)OPT_STR_INSTANT_UI_DESC;
-        case 0x21u: return (uint32_t)OPT_STR_QMENU_TITLE;
-        case 0x22u: return (uint32_t)OPT_STR_QMENU_DESC;
-        case 0x23u: return (uint32_t)OPT_STR_QSAVE_TITLE;
-        case 0x24u: return (uint32_t)OPT_STR_QSAVE_DESC;
-        case 0x25u: return (uint32_t)OPT_STR_UITHEME_TITLE;
-        case 0x26u: return (uint32_t)OPT_STR_UITHEME_DESC;
-        case 0x27u: return (uint32_t)OPT_STR_BLACK2;
-        case 0x28u: return (uint32_t)OPT_STR_WHITE2;
-        case 0x29u: return (uint32_t)OPT_STR_COLOR_TITLE;
-        case 0x2Au: return (uint32_t)OPT_STR_COLOR_DESC;
-        case 0x2Bu: return (uint32_t)kOptColorLabels[s_ov140_color_val <= 8u ? s_ov140_color_val : 1u];
-        case 0x2Cu: return (uint32_t)OPT_STR_BAGSORT_TITLE;
-        case 0x2Du: return (uint32_t)OPT_STR_BAGSORT_DESC;
-        case 0x2Eu: return (uint32_t)OPT_STR_FAST_SPEED_TITLE;
-        case 0x2Fu: return (uint32_t)OPT_STR_FAST_SPEED_DESC;
-        default:    return B2_Collection_GetOptionStr(idx);
+    if (idx == 0x2Bu) {
+        return (uint32_t)opt_str_decode_nth(kOptColorLabels, s_ov140_color_val <= 8u ? s_ov140_color_val : 1u);
     }
+    if (idx >= 0x1Du && idx <= 0x2Fu) {
+        return (uint32_t)opt_str_decode_nth(kOptExtStrs, idx - 0x1Du);
+    }
+    return B2_Collection_GetOptionStr(idx);
 }
 
 static void ov140_redraw_color_label(void) {
@@ -1064,7 +986,7 @@ static void ov140_redraw_color_label(void) {
     ((fn_void_ptr_u32)0x0204713Du)(bmp, 0u); // GFL_BitmapFill(bmp, 0)
     void* str = ((fn_ptr_2u32_sb)0x02048531u)(32u, 0x1Cu);
     if (str) {
-        ((fn_void_ptr_cptr_sb)0x02048615u)(str, kOptColorLabels[s_ov140_color_val <= 8u ? s_ov140_color_val : 1u]);
+        ((fn_void_ptr_cptr_sb)0x02048615u)(str, opt_str_decode_nth(kOptColorLabels, s_ov140_color_val <= 8u ? s_ov140_color_val : 1u));
         void* font = ((fn_font_create)0x02022D59u)(0x17u, 0u, 0u, 0u, 0x1Cu);
         if (font) {
             ((fn_draw_text)0x02021CFDu)(bmp, 0, 0, str, font);

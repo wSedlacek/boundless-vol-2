@@ -147,7 +147,8 @@ def main():
     for i in range(7):
         addr, data, sinit, bss = segs_enh_list[i]
         c_addr, c_data, c_sinit, c_bss = segs_col_list[i]
-        assert addr == c_addr and sinit == c_sinit and bss == c_bss
+        exp_bss = 0x280 if i == 6 else c_bss
+        assert addr == c_addr and sinit == c_sinit and bss == exp_bss
         if i == 4:
             expected_al4 = bytearray(c_data)
             bb4, ost4, def4 = segs_bb_list[4][1], segs_ost_list[4][1], segs_def_list[4][1]

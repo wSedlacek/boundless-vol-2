@@ -1,20 +1,47 @@
 # Boundless Black 2 Redux — Player Reference Hub
 
-**Layer 2 (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
+**Layer 2 — Boundless Black 2 Redux** (`output/boundless-black2-redux.xdelta`) is a full-sandbox balance and progression overhaul that stacks cleanly onto **Layer 1 Base Enhanced** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
 
-## At a Glance
-- **1068 Rebalanced Pokémon & Forms** (all playable FE mons averaging `513.4` BST / `520` median, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 41 catchable Legendaries, **190** 3-pillar audited retypes, **14** surgical outlier trims, and **28** smoothed late evolutions).
-- **301 Rebalanced Moves, 868 Custom Level-Up Learnsets, 430 TM01–TM95 Additions (599 grants) & 182 TML1 TM96–TM199 Additions (396 grants)** (Cascade White 2-scale STAB polish, 100% of official **Pokémon Champions 2026** changes, `5–10 PP` tactical setup/stall discipline, systematic morphological anatomy & branch-identity checks, **102/102** stone/item/regional-item evolution learnsets accelerated with `0` literal slower shared moves incl. Lv 0/1 and `>=8` moves above Lv 1, **Law 8u** `139` governed signature moves with `0` leaks, `<= Lv 52/65` owner timing & `>= 90%` accuracy floor, **Law 8v** `154` governed signature abilities with `0` leaks across personal/Megas/trainers, zero protected/priority moves cap-trimmed).
-- **100% ROM-Wide Wild Encounter Curation (`219 / 219` tables, `881` active seasonal pools / `629` active zone-method pairs), Law 8n Ecological Integrity, Zero-Grind Hidden Grottos (`20/20`) & Pokédex Habitat/Area Sync:** `<=15` curated species/season, authentic 4-season ecology restored across all 29 seasonal tables, **100% distinct phenomenon/special pools across all seasons (`76/76` Rippling Surf, `76/76` Rippling Rod, `48/48` Dark Grass, `124/124` Shimmering Grass / Dust Clouds)**, strictly monotonic Spring wild BST curves (both land-only and all-accessible) across Splits `0..9`, `0` identical multi-floor dungeons, **Law 8n Ecological Integrity** across all 4 seasons (`0` fish/marine on land, `0` grounded terrestrial in Surf, `0` birds/non-aquatic on Fishing Rods, `0` Ice in volcanic/desert zones), **100% Pokédex obtainability** (`421/421` wild families, `55/55` regional/alternate forms, **all `27/27` Starters wild-obtainable in all 4 seasons** paced at `0` in Splits 0–3, `1/split` in Splits 4–8, and `22` in Postgame/Johto), **20/20 Hidden Grottos (`a/2/7/3`)** upgraded into HA & treasure jackpots with **100% direct `(species, form)` wild availability**, **`>=5%` standard encounter floor + `<2%` Dex (`16` ultra-rares) `4%` tier**, and **100% synced in-game Pokédex Habitat List (`a/2/9/6`, 58/58 areas, <=30 species/area) & Unova Pokédex Area Map (`a/1/7/6`, `133/133` Unova Town-Map tables across `57/57` slots; Johto's `84` zones documented in `WILD_ENCOUNTERS.md`)**.
-- **100% ROM-Wide Trainer Overhaul (`1,139 / 1,139` active trainers) & Native Challenge Mode Rules:** `138` hand-crafted Unova & Johto milestones (`18/18` sharply differentiated Normal vs Challenge pairs with 18/18 escalated effective IVs & `508` effective Challenge EVs, Easy allows Bag items in battle while **Normal & Challenge Modes enforce BW2's native no-Bag-items-in-Trainer-battles flag**, **17/17 canonical Mega-Boss → Mega-Stone reward loops & 9/9 reward scripts synced** incl. Normal & Challenge Burgh Mega Scizor and Ghetsis Mega Malamar, true Olivine-first Johto progression with open non-linear Act II branches, + **57/57 synced boss Nature/IV/EV overrides** in `a/0/9/2[1272..1328]` + full 3-tier `TR3D` table in `a/0/9/2[1329]`) + `1,001` brisk Law 11 route trainers (`2.53` avg mons & `9.2%` items overall — Unova `2.57`/`8.2%`, Johto `2.42`/`12.4%`, `0` six-mon route teams, `0` AI/item anti-synergies), **62 granular Law 2 counterplay milestones**, and **19 in-game Law 2 Gym Guide & League briefings** (`a/0/0/3`, incl. room-by-room E4 & Champion briefings on the League Plaza Statue).
-- **Complete Reward-Driven Item & Mart Economy (`19` Redux NARCs incl. `a/0/0/2`, `a/0/2/4` & `a/0/6/5`):** `23` curated PokéMarts (**`138` Split 0–8 Mart TMs `<= ₽10,000`** incl. `51/95` TM01–TM95, `₽100 Heart Scale` & `₽10,000 Ability Capsule` in Mart 1 Split 1, `₽200` Color Shards in Mart 2+, and **unlimited Evolution Stones & Items in Split 8+ League Mart 5** alongside vanilla Mart 86), **43 `a/0/2/4` price updates** (all Poké Balls 50% off from `₽100` base, all Repels `₽10`, 4 Weather TMs `₽10,000`, 3 Mart 86 Gen 9 evo items fixed `₽0→₽3,000`), + `133` upgraded overworld/hidden/Johto items (incl. **13 scarce early/mid-game Evolution Stone & Item exploration rewards** across Splits 1–6; all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved), plus **1,308 curated Mega & Regional Pokédex entries** in `a/0/0/2`.
+> **Starting a New Save (Required for Redux):** Always start a **fresh save file** for Redux. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Redux save leaves older party Pokémon with outdated abilities and movesets.
 
-## Guides
+## Difficulty Modes & Built-In QoL
+Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
+
+| Mode | Level Caps | Battle Rules | Enemy Scaling |
+|---|---|---|---|
+| **Easy (Classic Rules)** | **OFF** | Shift/Set + Bag items **ON** | `-1..-5` levels, light organic IVs (`1–20`) & EVs (`0–240`) |
+| **Normal** | **ON** (Edge EXP) | **Forced Set**, **No Bag Items** in Trainer battles | Ace matches cap, balanced IV/EV spreads, smart AI |
+| **Challenge** | **ON** (Edge EXP) | **Forced Set**, **No Bag Items** in Trainer battles | `+1..+4` levels, 18 bespoke Unova Gym/E4/Champion rosters, full competitive spreads & full move-knowledge AI |
+
+- **Mid-Run Switching:** Stepping up from Easy safely pauses EXP on over-capped Pokémon until your next badge; stepping down to Easy immediately lifts caps and unlocks Shift/Bag.
+- **Built-In QoL Controls:** Press **L/R** on the Summary screen to inspect IVs/EVs, hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
+
+## Progression, Level Caps & Field Unlocks
+
+| Stage | Normal Cap | Challenge Cap | Key Unlocks & Notes |
+|---|---:|---:|---|
+| **Unova Gyms 1–8** | `13 → 52` | `14 → 56` | **Cut** (Split 1), **Strength** (Split 3), **Surf & Fly** (Split 5, Route 6), **Waterfall** (Split 8, Victory Road) |
+| **Giant Chasm Climax** | `57` | `61` | Colress & Ghetsis (`Lv 57` Normal) |
+| **Unova League** | `62` | `66` | Elite Four, Champion Iris & Tier 5 League Mart (unlimited Evo Stones, `₽1,200 Ether`, `₽2,400 Rare Candy`) |
+| **Unova Postgame & Johto Act I** | `66 → 70` | `70 → 74` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`66`), Jasmine (`68`), Morty (`70`) |
+| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `76 → 84` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
+| **Johto Act III & Victory Road** | `87` | `91` | Kimono Girls, Bell Tower, AZ, Act III legendaries (`Lv 87`), and Johto Victory Road |
+| **Indigo Plateau** | `90` | `94` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`87–89`) & Champion Lance (`90`) |
+| **Mt. Silver & Post-Red** | `95 → 100` | `99 → 100` | Trainer Red (`95` Normal / `99` Challenge); beating Red lifts the cap to `100` |
+
+## What's Inside Redux
+- **Pokémon & Evolutions:** **1073** rebalanced species and forms (**201** audited base retypes, **14** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **32** earlier late-game evolutions, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).
+- **Moves, Learnsets & TMs:** **301** updated moves (including **Pokémon Champions 2026** changes, raised staple accuracy floors, and `5–10 PP` tactical setup/stall limits), **883** custom learnsets, **429** TM01–TM95 upgrades (600 grants), **187** TM96–TM199 upgrades (403 grants), and **164** retyped egg-move lines.
+- **Wild Encounters & Grottos:** All **219** locations curated across 4 seasons with **100% Pokédex obtainability** (including all 27 wild Starters, 55 regional forms, distinct Surfing/Fishing/Dark Grass/Phenomenon pools, zero 1%-only grinds, synced Unova Pokédex Habitat & Area Maps, and 20 upgraded Hidden Grottos).
+- **Trainers & Battle Facilities:** All **1,139** active trainers rebuilt—**138** Unova & Johto boss milestones, **993** brisk route trainers (`2.55` avg Pokémon), **+20% boosted prize-money payouts** to match the modernized economy, **62** boss counterplay plans, **34** in-game Gym Guide/Cameo/League briefings, and **7,136** Battle Subway & PWT sets cleared of evasion/OHKO/flinch RNG cheese.
+- **Marts, Items & Trades:** **24** decluttered PokéMarts (**139** affordable Story TMs `<= ₽10,000`, `₽1,000` Heart Scale, `₽5,000` Ability Capsule, `₽1,200` League Ether, `₽2,400` Rare Candy, 50%-off Poké Balls, `₽10` Repels), **133** upgraded field items, and **35** upgraded in-game trades.
+
+## Detailed Player Guides
 - **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (boundless.pokebw.dev)](https://boundless.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
-- [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1068 species/forms
-- [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 868 learnsets, TM01–TM95 & TML1 TM96–TM199 additions
-- [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates (`>=5%` standard / `4%` ultra-rare tier), seasonal ecology, and distinct phenomenon pools
-- [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All 23 PokéMarts (incl. Heart Scales, Ability Capsules, Shards & Split 8+ unlimited Evo Stones/Items) and 133 item upgrades
-- [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Easy/Normal/Challenge scaling, 19 Gym/League briefings, 62 Law 2 curricula, and all 138 Unova & Johto boss rosters
+- [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1073 species/forms
+- [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 883 learnsets, TM01–TM199 & 164 retyped egg-move lines
+- [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools
+- [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All 24 PokéMarts, item prices, and 133 field item upgrades
+- [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Difficulty scaling, 34 in-game briefings, 62 counterplay plans, and all 138 boss rosters
 
-For design rationale and the 13 Enforceable Doctrine Laws, see [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md).
+*Looking for developer internals, NARC tables, or automated 13-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
