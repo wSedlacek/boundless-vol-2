@@ -1020,13 +1020,14 @@ def patch_script_items(n056: ndspy.narc.NARC, items: list[dict], lut: BB2Lookup)
 
 
 def disable_infinite_repel_script(n056: ndspy.narc.NARC) -> None:
-    """In-place, 100% byte-length-preserving removal of BB2's Infinite Repel cheat
+    """In-place, 100% byte-length-preserving removal of BB2's Infinite Repel option
     from the Xtransceiver QoL common script a/0/5/6[1286] (keeps Auto Run & Close).
 
     - Replaces 0x0304..0x030F (`CmpVar 0x5011, 1; JumpIf EQ +14`) with
-      `SetVar 0x5011 = 0; Jump +0x17` (landing cleanly on `0x0327: ListMenuAdd "Close"`),
-      hiding the Infinite Repel menu option and clearing Var 0x5011 whenever the
-      Xtransceiver menu is opened.
+      `Jump +0x1D` + 6B zero pad (landing cleanly on `0x0327: ListMenuAdd "Close"`),
+      hiding the Infinite Repel menu option from Xtransceiver WITHOUT clobbering
+      EventWork 0x5011 if the player unlocked & enabled Infinite Repel via the
+      Aspertia Home Wii + SELECT Quick Menu.
     - Replaces 0x0391..0x0396 (`SetVar 0x5011 = 1`) with `SetVar 0x5011 = 0` as defense-in-depth.
     """
     buf = bytearray(n056.files[1286])
@@ -1041,9 +1042,9 @@ def disable_infinite_repel_script(n056: ndspy.narc.NARC) -> None:
     assert bytes(buf[0x0391:0x0397]) == bytes.fromhex('28 00 11 50 01 00'), (
         f'Unexpected SetVar 0x5011=1 at 0x0391: {buf[0x0391:0x0397].hex()}'
     )
-    # SetVar 0x5011 = 0 (6B) + Jump +0x17 -> 0x0310 + 0x17 = 0x0327 (6B)
-    buf[0x0304:0x0310] = bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00')
-    # Defense-in-depth: never allow SetVar 0x5011 = 1
+    # Jump +0x1D -> 0x030A + 0x1D = 0x0327 (6B) + 6B dead pad (preserves Var 0x5011 if unlocked via Wii)
+    buf[0x0304:0x0310] = bytes.fromhex('1E 00 1D 00 00 00 00 00 00 00 00 00')
+    # Defense-in-depth: Xtransceiver never sets Var 0x5011 = 1
     buf[0x0391:0x0397] = bytes.fromhex('28 00 11 50 00 00')
     n056.files[1286] = bytes(buf)
 
