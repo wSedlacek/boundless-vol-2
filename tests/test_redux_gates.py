@@ -814,12 +814,13 @@ class TestReduxGates(unittest.TestCase):
             Path.read_text = orig_read_text
         self.assertTrue(any('FEATURE_CATALOG.md' in x and 'Redux -> Nuzlocke' in x for x in e5))
 
-        # 6. Verify Infinite Repel cheat is removed from a/0/5/6[1286] in compiled Redux ROM!
+        # 6. Verify Infinite Repel cheat is removed from Xtransceiver a/0/5/6[1286] in compiled Redux ROM
+        #    (preserving Var 0x5011 when unlocked via the Aspertia Home Wii + SELECT Quick Menu)
         rx_rom_ir = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         n056_ir = ndspy.narc.NARC(rx_rom_ir.getFileByName('a/0/5/6'))
         s1286 = bytes(n056_ir.files[1286])
         self.assertEqual(len(s1286), 949)
-        self.assertEqual(s1286[0x0304:0x0310], bytes.fromhex('28 00 11 50 00 00 1E 00 17 00 00 00'))
+        self.assertEqual(s1286[0x0304:0x0310], bytes.fromhex('1E 00 1D 00 00 00 00 00 00 00 00 00'))
         self.assertEqual(s1286[0x0391:0x0397], bytes.fromhex('28 00 11 50 00 00'))
 
     def test_28_reject_sol_opus_3c42cfb_findings_cap_fingerprint_grottos_starter_johto_story_cap_and_prose_order(self):
@@ -898,7 +899,7 @@ class TestReduxGates(unittest.TestCase):
     def test_29_select_quick_menu_and_season_override(self):
         """Verify SELECT Quick Menu (script 10091 in a/0/5/6[1244], text 42..58 in a/0/0/3[479])
         and persistent Season override hook (ARM9 @ 0x02034F6C -> Hook_Season_GetRTC)."""
-        from tools.build_patch import SELECT_MENU_TEXT_ENTRIES, load_payload_symbols
+        from tools.build_patch import SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES, load_payload_symbols
         from tools.redux_lib import decode_gen5_text
 
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
@@ -929,12 +930,18 @@ class TestReduxGates(unittest.TestCase):
         n003 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/3'))
         raw_479 = bytes(n003.files[479])
         lines = decode_gen5_text(raw_479)
-        self.assertEqual(len(lines), 59)
+        self.assertEqual(len(lines), max(SELECT_MENU_TEXT_ENTRIES) + 1)
         self.assertIn('booted up the PC', _bw2_forward_decode(raw_479, 0))
         for idx, expected_txt in SELECT_MENU_TEXT_ENTRIES.items():
             self.assertEqual(lines[idx], expected_txt)
             self.assertEqual(_bw2_forward_decode(raw_479, idx), expected_txt)
             self.assertTrue(all(0x20 <= ord(ch) <= 0x7E for ch in expected_txt), f'Non-ASCII char in line {idx}')
+        raw_173 = bytes(n003.files[173])
+        lines_173 = decode_gen5_text(raw_173)
+        self.assertEqual(len(lines_173), max(WII_MENU_TEXT_ENTRIES) + 1)
+        for idx, expected_txt in WII_MENU_TEXT_ENTRIES.items():
+            self.assertEqual(lines_173[idx], expected_txt)
+            self.assertEqual(_bw2_forward_decode(raw_173, idx), expected_txt)
         n002 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/2'))
         raw_375 = bytes(n002.files[375])
         for ab_id, expected_desc in ABILITY_DESC_UPDATES.items():
@@ -954,11 +961,24 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(s10091_off, 1636)
         self.assertEqual(sc[s10091_off : s10091_off + 2], b'\x2e\x00')  # LockAll of script 10091
         tail = sc[s10091_off:]
-        # All 5 Season override setters (SetVar 0x5014, 0..4) + Auto Run toggles (SetVar 0x500F, 0/1)
+        # All 5 Season override setters (0x5014, 0..4), Day Cycle (0x5015), Auto Run (0x500F),
+        # and Wii-gated Infinite Repel (0x5017 gate + 0x5011 toggle)
         for sv in range(5):
             self.assertIn(struct.pack('<HHH', 0x0028, 0x5014, sv), tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5015, 0), tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5015, 1), tail)
         self.assertIn(struct.pack('<HHH', 0x0028, 0x500F, 0), tail)
         self.assertIn(struct.pack('<HHH', 0x0028, 0x500F, 1), tail)
+        self.assertIn(struct.pack('<HHH', 0x0019, 0x5017, 0), tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5011, 0), tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5011, 1), tail)
+        # 4. Home Wii script a/0/5/6[856] toggles 0x5017 and clears 0x5011 when turned OFF
+        sc_wii = bytes(n056.files[856])
+        self.assertGreater(len(sc_wii), 3784)
+        wii_tail = sc_wii[3784:]
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5017, 1), wii_tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5017, 0), wii_tail)
+        self.assertIn(struct.pack('<HHH', 0x0028, 0x5011, 0), wii_tail)
         # Verify JumpIf EQ to PC entry (0x0024) right after LockAll
         pc_jump_found = False
         for i in range(len(tail) - 7):

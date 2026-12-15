@@ -69,6 +69,9 @@ typedef void      (*fn_void_u32_ptr_u32)(uint32_t, void*, uint32_t);
 //     COLOR THEME (0=DEFAULT, 1=BLUE, 2=PINK, 3=RED, 4=GREEN,
 //                  5=PURPLE, 6=GOLD, 7=TEAL, 8=BLACK)
 //   EventWork 0x5014: Season Override (0=Auto/RTC, 1..4=Spring..Winter)
+//   EventWork 0x5015: Day Cycle Mode  (0=1h Fake RTC [default], 1=Real DS Clock)
+//   EventWork 0x5016: Quick Throw Last Used Poké Ball itemId
+//   EventWork 0x5017: Infinite Repel SELECT Menu Unlock (0=Hidden, 1=Unlocked via Wii)
 //   EventWork 0x50BF: Per-pocket Bag Sort Preferences (3 bits x 5 pockets)
 // ============================================================================
 
@@ -78,6 +81,9 @@ typedef void      (*fn_void_u32_ptr_u32)(uint32_t, void*, uint32_t);
 #define BB2_CFG0_OW_ENC_OFF_BIT        (1u << 15)
 
 #define BB2_WORK_SEASON_OVERRIDE       0x5014u
+#define BB2_WORK_DAY_CYCLE             0x5015u
+#define BB2_WORK_LAST_POKEBALL         0x5016u
+#define BB2_WORK_INF_REPEL_UNLOCK      0x5017u
 #define BB2_WORK_BAG_SORT_PREFS        0x50BFu
 
 // ============================================================================
