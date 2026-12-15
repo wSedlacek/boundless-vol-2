@@ -16,6 +16,8 @@
 
 #include <stdint.h>
 
+#define ABIL_EELEVATE 312u
+
 #define BB2_RGB555(r, g, b) \
     ((uint16_t)((((uint32_t)(r) >> 3) & 31u) | \
                 ((((uint32_t)(g) >> 3) & 31u) << 5) | \
@@ -59,8 +61,15 @@ typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 
 #define B2_OV167_ViewCore_GetMon      ((fn_ptr_ptr_u32)0x021CEEC1u)
 #define B2_OV167_GetPokeType          ((fn_u32_ptr)0x021BAFFDu)
+#define B2_OV167_GetBattleMonStat     ((fn_u32_ptr_u32)0x021BB1B5u)
+#define B2_OV167_GetHeldItem          ((fn_u32_ptr)0x021BB341u)
 #define B2_OV167_IsFainted            ((fn_u32_ptr)0x021BB369u)
+#define B2_OV167_GetTypeEff           ((fn_u32_2u32)0x021BD161u)
 #define B2_OV167_GetTypePairEff       ((fn_u32_2u32)0x021BD1B1u)
+#define B2_OV167_GetTypeEffMult       ((fn_u32_2u32)0x021BD1FDu)
+#define B2_OV167_PokeType_Get1        ((fn_u32_u32)0x021CE53Du)
+#define B2_OV167_PokeType_Get2        ((fn_u32_u32)0x021CE545u)
+#define B2_OV167_PokeType_IsMono      ((fn_u32_u32)0x021CE5E9u)
 #define B2_OV167_StartTargetSelect    ((fn_void_3ptr)0x021CEF95u)
 #define B2_PokePara_GetParam_BI       ((uint32_t (*)(void*, uint32_t, uint32_t))0x0201CCF9u)
 #define B2_PokePara_IsShiny_BI        ((uint32_t (*)(void*))0x0201CDADu)
@@ -645,6 +654,80 @@ static void eff_load_palette(void) {
     }
 }
 
+extern int ai_is_sound_or_bulletproof_blocked(uint32_t moveId, uint32_t abil);
+
+__attribute__((noinline))
+static uint32_t eff_single_type(uint32_t moveType, uint16_t moveId, uint32_t defType,
+                                uint32_t aab, uint32_t defItem) {
+    if (moveId == 573u /* Freeze-Dry */ && defType == 10u /* Water */) return 4u;
+    if (moveId == 614u /* Thousand Arrows */ && defType == 2u /* Flying */) return 3u;
+    if (moveType == 4u /* Ground */ && defType == 2u /* Flying */ && defItem == 278u /* Iron Ball */) return 3u;
+    if ((aab == 113u /* Scrappy */ || aab == 299u /* Mind's Eye */) &&
+        (moveType == 0u || moveType == 1u) && defType == 7u /* Ghost */) {
+        return 3u;
+    }
+    uint32_t e = B2_OV167_GetTypeEff(moveType, defType);
+    if (e == 0u && defItem == 543u /* Ring Target */) return 3u;
+    return e;
+}
+
+__attribute__((noinline))
+static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId, uint32_t moveType, uint32_t eff) {
+    /* Packed (type << 10) | abilityId -> 2 bytes each (24 B total) */
+    static const uint16_t kAbImm[12] = {
+        ( 4u << 10) |  26u, /* Levitate */
+        ( 4u << 10) | 297u, /* Earth Eater */
+        ( 4u << 10) | ABIL_EELEVATE, /* Eelevate (Mega Eelektross) */
+        ( 9u << 10) |  18u, /* Flash Fire */
+        ( 9u << 10) | 273u, /* Well-Baked Body */
+        (10u << 10) |  11u, /* Water Absorb */
+        (10u << 10) |  87u, /* Dry Skin */
+        (10u << 10) | 114u, /* Storm Drain */
+        (11u << 10) | 157u, /* Sap Sipper */
+        (12u << 10) |  10u, /* Volt Absorb */
+        (12u << 10) |  31u, /* Lightningrod */
+        (12u << 10) |  78u, /* Motor Drive */
+    };
+    uint32_t s = *(const uint32_t*)((const uint8_t*)work + 0x68u);
+    uint32_t slotIdx = s >> 17;
+    void* atk = (s != 0xFFFFFFFFu && slotIdx < 6u)
+        ? *(void* const*)((const uint8_t*)work + 0x330u + (slotIdx * 12u))
+        : (void*)0;
+    if (atk == (void*)0) atk = *(void* const*)0x02211FA8u;
+    uint32_t aab = (atk != (void*)0) ? B2_OV167_GetBattleMonStat(atk, 0x11u) : 0u;
+    uint32_t defItem = B2_OV167_GetHeldItem(mon);
+
+    /* Recompute authoritative per-type effectiveness when special move/item/ability rules apply */
+    if (moveId == 573u /* Freeze-Dry */ || moveId == 614u /* Thousand Arrows */ ||
+        moveId == 560u /* Flying Press */ || defItem == 543u /* Ring Target */ ||
+        defItem == 278u /* Iron Ball */ || aab == 113u || aab == 299u) {
+        uint32_t tp = B2_OV167_GetPokeType(mon);
+        uint32_t t1 = B2_OV167_PokeType_Get1(tp);
+        uint32_t t2 = B2_OV167_PokeType_Get2(tp);
+        uint32_t e1 = eff_single_type(moveType, moveId, t1, aab, defItem);
+        uint32_t e2 = B2_OV167_PokeType_IsMono(tp) ? 3u : eff_single_type(moveType, moveId, t2, aab, defItem);
+        eff = B2_OV167_GetTypeEffMult(e1, e2);
+        if (moveId == 560u /* Flying Press: Fighting + Flying */ && eff > 0u) {
+            uint32_t f1 = eff_single_type(2u, 0u, t1, aab, defItem);
+            uint32_t f2 = B2_OV167_PokeType_IsMono(tp) ? 3u : eff_single_type(2u, 0u, t2, aab, defItem);
+            eff = B2_OV167_GetTypeEffMult(eff, B2_OV167_GetTypeEffMult(f1, f2));
+        }
+    }
+    if (eff == 0u) return 0u;
+    if (moveType == 4u && moveId != 614u && defItem == 541u /* Air Balloon */) return 0u;
+    if (aab == 104u || aab == 163u || aab == 164u) return eff;
+    uint32_t ab = B2_OV167_GetBattleMonStat(mon, 0x11u);
+    if (ab == 25u /* Wonder Guard */) return (eff >= 4u) ? eff : 0u;
+    if (ai_is_sound_or_bulletproof_blocked(moveId, ab)) return 0u;
+    /* Iron Ball & Thousand Arrows ground Levitate/Eelevate targets */
+    if (moveType == 4u && (defItem == 278u || moveId == 614u) && (ab == 26u || ab == ABIL_EELEVATE)) return eff;
+    uint16_t key = (uint16_t)((moveType << 10) | ab);
+    for (uint32_t i = 0u; i < 12u; i++) {
+        if (kAbImm[i] == key) return 0u;
+    }
+    return eff;
+}
+
 static int eff_resolve_pill(uint32_t eff, const uint8_t** outToks, int* outTokCount,
                             uint8_t* outFill, uint8_t* outHi, uint8_t* outShade, int* outW) {
     static const uint8_t kTImmune[3]  = { EFF_G_NO, EFF_G_0, EFF_G_X };
@@ -690,7 +773,7 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
 
     uint32_t battleRule = *(const uint32_t*)((const uint8_t*)input + 0x50u);
     void* bmp = *(void* const*)((const uint8_t*)input + 0x2B0u);
-    if (bmp == (void*)0 || battleRule == 3u /* ROTATION */) {
+    if (bmp == (void*)0) {
         return;
     }
 
@@ -714,6 +797,8 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
         yOff[0] = 4;
         yOff[1] = 13;
         yOff[2] = 22;
+    } else if (battleRule == 3u /* ROTATION: front active foe = BTL_VPOS_FAR_2 */) {
+        startViewPos = 3u;
     }
 
     for (int m = 0; m < 4; m++) {
@@ -730,7 +815,7 @@ void c_hook_battle_info_draw_move_tiles(void* input, const uint16_t* moves) {
             if (foe == (void*)0 || B2_OV167_IsFainted(foe) != 0u) {
                 continue;
             }
-            uint32_t eff = B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(foe));
+            uint32_t eff = eff_apply_immunity(input, foe, move, moveType, B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(foe)));
 
             const uint8_t* toks;
             int tokCount, pillW;
@@ -788,7 +873,7 @@ static int target_slot_pill(void* work, const void* targetParam, int slot,
         return 0;
     }
     uint32_t moveType = B2_AL4_GetMoveType(mv, work);
-    uint32_t eff = B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(targetMon));
+    uint32_t eff = eff_apply_immunity(work, targetMon, mv, moveType, B2_OV167_GetTypePairEff(moveType, B2_OV167_GetPokeType(targetMon)));
     return eff_resolve_pill(eff, outToks, outTokCount, outFill, outHi, outShade, outW);
 }
 

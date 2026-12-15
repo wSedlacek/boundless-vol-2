@@ -449,6 +449,15 @@ Hook_TrainerParty_Difficulty:
     bl   c_hook_trainer_party_difficulty
     pop  {pc}
 
+.global Hook_HiddenGrotto_RespawnChance
+.thumb_func
+.align 2
+Hook_HiddenGrotto_RespawnChance:
+    @ Replaces OV 36 @ 0x0218251C BL to AL[4] 0x0221AD90 (HiddenGrotto_ModifyRespawnChance):
+    @ Guarantee 100% respawn every 256 steps across all 20 Hidden Grottos!
+    movs r0, #100
+    bx   lr
+
 @ ============================================================================
 @ Feature 8: Backported Stability Fixes (Battle Party Wrap, NewGame/Erase RAM,
 @            OV 36 G3DActorSetAnimFrame NULL guard & FindScriptActor SELF)

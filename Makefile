@@ -50,7 +50,7 @@ help:
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
 	@echo "  make validate-redux   Run 13-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
-	@echo "  make verify-redux     Verify all 19 Redux NARCs (incl. byte-exact a/0/0/2 Mega/Regional Pokédex entries, a/0/2/4 prices, a/0/6/5[1017] 128 Megas, a/1/6/3 35 trades, TML1, 20 Grottos, 57 boss overrides, Pokédex Habitats & Areas)"
+	@echo "  make verify-redux     Verify all 27 Redux NARCs (incl. byte-exact a/0/0/2 Mega/Regional Pokédex entries, a/0/1/2 Challenge offsets, a/0/2/4 117 prices, a/0/6/5[1017] 128 Megas, a/1/2/4 164 egg moves, a/1/6/3 35 trades, TML1, 20 Grottos, 57 boss overrides, Pokédex Habitats & Areas)"
 	@echo "  make redux-xdelta     Emit, verify-redux & round-trip verify Layer 2 Redux .xdelta patch"
 	@echo "  make guide-maps       Compile 3D DS map renderer and render all route/city/dungeon atlas maps"
 	@echo "  make guide            Unified build: extract ROM data/maps/animations -> docs/redux/guide_assets.zip & build Svelte 5 PWA (web/dist/)"
@@ -198,6 +198,16 @@ verify-docs:
 
 test-redux:
 	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_gates.py -v
+
+test-fast:
+	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
+	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
+	PYTHONPATH=. $(PYTHON) -m unittest -v \
+		tests.test_redux_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
+		tests.test_redux_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
+		tests.test_redux_gates.TestReduxGates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
+		tests.test_redux_gates.TestReduxGates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
+		tests.test_redux_gates.TestReduxGates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
 
 redux:
 	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)

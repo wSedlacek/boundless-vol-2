@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux — Reimagined 23-Mart Economy (a/2/8/2 & a/2/8/3) with full TM01–TM199 split pacing. Preserves all Breeding Incenses and X-Items via add_items, removes Mail clutter & BP/Coin grind, and distributes Tier 1-2 counterplay TMs, Type-Resist Berries, and competitive held items progressively by split.",
+  "description": "Boundless Black 2 Redux — Curated PokéMart Progression: lean Standard Clerks (mart_0..4 <= 8 added items), Specialty & TM Counters, Mail clutter stripped from general/ball marts (mart_25 cleaned; optional Bridge/Souvenir Mail clerks preserved), and zero-placeholder competitive item pricing.",
   "marts": [
     {
       "mart_id": 0,
@@ -25,16 +25,9 @@
         "TM76",
         "TM99",
         "Sitrus Berry",
-        "Heart Scale",
-        "Ability Capsule",
-        "TM186",
-        "TM169",
-        "TM130",
-        "TM134",
-        "TM133",
-        "TM132"
+        "Heart Scale"
       ],
-      "note": "Split 1-2: Adds Taunt, Rock Tomb, Struggle Bug, Bullet Seed, Disarming Voice, Pounce, Trailblaze, Chilling Water, Mud Shot, Swift & Sitrus Berry"
+      "note": "Split 1-2 (Lean Standard Mart): Work Up, Protect, Taunt, Rock Tomb, Struggle Bug, Bullet Seed, Sitrus Berry & Heart Scale"
     },
     {
       "mart_id": 2,
@@ -47,164 +40,48 @@
         "TM39",
         "TM31",
         "TM05",
-        "TM47",
-        "TM78",
-        "TM40",
-        "TM115",
-        "TM100",
-        "TM111",
-        "Heart Scale",
-        "Ability Capsule",
-        "Red Shard",
-        "Blue Shard",
-        "Yellow Shard",
-        "Green Shard",
-        "TM10",
-        "TM23",
-        "TM59",
-        "TM88",
-        "TM109",
-        "TM11",
-        "TM18",
-        "TM164",
-        "TM150",
-        "TM181",
-        "TM140",
-        "TM154",
-        "TM155",
-        "TM156",
-        "TM157",
-        "TM179",
-        "TM138",
-        "TM122"
+        "Sitrus Berry",
+        "Heart Scale"
       ],
-      "note": "Split 3-4: Adds Brick Break, Stealth Rock, Giga Drain, Drain Punch, Draining Kiss, Skitter Smack, Hex, Elemental Fangs, Rock Blast, Icicle Spear, Weather Ball & Stomping Tantrum"
+      "note": "Split 3-4 (Lean Standard Mart): Core utility TMs (Brick Break, Roar) + Sitrus Berry & Heart Scale; bulk TMs & Shards live at Nimbasa Specialty/TM Clerks"
     },
     {
       "mart_id": 3,
       "split": 5,
       "location": "Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)",
       "add_items": [
-        "TM83",
         "TM17",
         "TM12",
-        "TM39",
         "TM31",
-        "TM05",
-        "TM115",
         "TM61",
         "TM89",
         "TM72",
-        "TM80",
-        "TM42",
-        "TM107",
-        "TM117",
-        "Heart Scale",
-        "Ability Capsule",
-        "Red Shard",
-        "Blue Shard",
-        "Yellow Shard",
-        "Green Shard",
-        "TM79",
-        "TM51",
-        "TM60",
-        "TM77",
-        "TM48",
-        "TM163",
-        "TM192",
-        "TM190",
-        "TM172",
-        "TM127",
-        "TM123",
-        "TM125",
-        "TM120",
-        "TM178",
-        "TM191",
-        "TM182",
-        "TM165"
+        "Sitrus Berry",
+        "Heart Scale"
       ],
-      "note": "Split 5-6: Adds Will-O-Wisp, U-turn, Volt Switch, Roost, Dark Pulse, Scorching Sands, Mystical Fire, Power Gem, Flip Turn, Body Press, Crunch, Throat Chop, Breaking Swipe & Spikes"
+      "note": "Split 5-6 (Lean Standard Mart): Core pivot/status TMs (Will-O-Wisp, U-turn, Volt Switch) + Sitrus Berry & Heart Scale; bulk TMs & Shards live at Mistralton Specialty/TM Clerks"
     },
     {
       "mart_id": 4,
       "split": 7,
       "location": "Standard PokéMart (7 Badges — Opelucid / Humilau)",
       "add_items": [
-        "TM83",
         "TM17",
-        "TM12",
         "TM31",
-        "TM05",
-        "TM115",
         "TM61",
         "TM89",
         "TM72",
-        "TM75",
-        "TM90",
         "TM06",
-        "TM92",
-        "TM110",
-        "TM107",
-        "TM117",
-        "Heart Scale",
-        "Ability Capsule",
-        "Red Shard",
-        "Blue Shard",
-        "Yellow Shard",
-        "Green Shard",
-        "TM64",
-        "TM135",
-        "TM124",
-        "TM126",
-        "TM129",
-        "TM152",
-        "TM189",
-        "TM158",
-        "TM197",
-        "TM174",
-        "TM173",
-        "TM148",
-        "TM149",
-        "TM166",
-        "TM167",
-        "TM177"
+        "Sitrus Berry",
+        "Heart Scale"
       ],
-      "note": "Split 7: Adds Swords Dance, Substitute, Toxic, Trick Room, Dazzling Gleam, Play Rough, Liquidation, High Horsepower, Psychic Fangs, Aura Sphere, Bug Buzz, Psychic Noise & Terrain TMs"
+      "note": "Split 7 (Lean Standard Mart): Core late utility TMs (Toxic, pivots, Brick Break) + Sitrus Berry & Heart Scale; bulk TMs & Shards live at Shopping Mall Nine counters"
     },
     {
       "mart_id": 5,
       "split": 8,
       "location": "Standard PokéMart (8 Badges — Victory Road / Pokémon League)",
       "add_items": [
-        "TM83",
-        "TM17",
-        "TM12",
-        "TM31",
-        "TM05",
-        "TM115",
-        "TM61",
-        "TM89",
-        "TM72",
-        "TM75",
-        "TM90",
-        "TM06",
-        "TM92",
-        "TM26",
-        "TM13",
-        "TM24",
-        "TM35",
-        "TM36",
-        "TM30",
-        "TM29",
-        "TM53",
-        "TM91",
-        "TM122",
-        "Heart Scale",
-        "Ability Capsule",
-        "Red Shard",
-        "Blue Shard",
-        "Yellow Shard",
-        "Green Shard",
         "Thunderstone",
         "Fire Stone",
         "Water Stone",
@@ -218,24 +95,10 @@
         "Razor Claw",
         "Linking Cord",
         "Metal Coat",
-        "TM128",
-        "TM153",
-        "TM176",
-        "TM180",
-        "TM184",
-        "TM193",
-        "TM161",
-        "TM162",
-        "TM175",
-        "TM185",
-        "TM188",
-        "TM194",
-        "TM195",
-        "TM196",
-        "TM198",
-        "TM199"
+        "Ether",
+        "Rare Candy"
       ],
-      "note": "Split 8 (Pokémon League / Postgame): Adds premier endgame TMs (Close Combat, Flare Blitz, Poltergeist, Triple Axel, Scale Shot, Terrain nukes) + unlimited Evolution Stones"
+      "note": "Badge 8 / League / Johto Standard Mart: unlimited Evolution Stones, Evo Held Items, Ether & postgame catch-up Rare Candy (Edge EXP Cap prevents overleveling)"
     },
     {
       "mart_id": 6,
@@ -253,7 +116,7 @@
         "Chople Berry",
         "Soothe Bell"
       ],
-      "note": "Replaces 7 Mail items with early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell",
+      "note": "Curated specialty counter stocking early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell",
       "add_items": []
     },
     {
@@ -268,11 +131,18 @@
         "Lum Berry",
         "Kebia Berry",
         "Tanga Berry",
-        "Occa Berry",
+        "Charti Berry",
         "Black Sludge",
-        "SilverPowder"
+        "SilverPowder",
+        "Ability Capsule",
+        "TM186",
+        "TM169",
+        "TM130",
+        "TM134",
+        "TM133",
+        "TM132"
       ],
-      "note": "Replaces 7 Mail items with Poison/Bug/Fire resist berries & status berries for Roxie & Burgh",
+      "note": "Curated specialty counter stocking Poison/Bug/Rock resist berries, Ability Capsule & early Gen 9 tactical TMs (Disarming Voice, Pounce, Trailblaze, Chilling Water, Mud Shot, Swift)",
       "add_items": []
     },
     {
@@ -280,17 +150,27 @@
       "split": 3,
       "location": "Nimbasa City Specialty Clerk",
       "replace_items": [
-        "Heal Ball",
-        "Net Ball",
         "Wacan Berry",
+        "Occa Berry",
         "Shuca Berry",
         "Air Balloon",
-        "Light Clay",
         "Terrain Extender",
         "Electric Seed",
-        "Wide Lens"
+        "Wide Lens",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "TM10",
+        "TM23",
+        "TM59",
+        "TM88",
+        "TM109",
+        "TM11",
+        "TM18"
       ],
-      "note": "Replaces 7 Mail items with Electric/Ground counterplay items & Terrain tools ahead of Elesa",
+      "note": "Nimbasa Specialty & Coverage TM Clerk (lean 18 items: Resist Berries, Air Balloon, Terrain tools, Ability Capsule, Color Shards & Split 3 Weather/Coverage TMs)",
       "add_items": []
     },
     {
@@ -309,7 +189,7 @@
         "Mental Herb",
         "Rocky Helmet"
       ],
-      "note": "Replaces 8 Mail items with Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay",
+      "note": "Curated specialty counter stocking Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay",
       "add_items": []
     },
     {
@@ -325,9 +205,17 @@
         "Heavy-Duty Boots",
         "Safety Goggles",
         "Power Herb",
-        "Red Card"
+        "Red Card",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Thunderstone",
+        "Leaf Stone",
+        "Moon Stone"
       ],
-      "note": "Replaces 8 Mail items with Flying/Rock berries, Heavy-Duty Boots, Safety Goggles, and Red Card for Skyla",
+      "note": "Curated specialty counter stocking Flying/Rock berries, Heavy-Duty Boots, Safety Goggles, Red Card, Ability Capsule & Color Shards for Skyla",
       "add_items": []
     },
     {
@@ -345,7 +233,7 @@
         "Eject Button",
         "Shed Shell"
       ],
-      "note": "Replaces 7 Mail items with Ice/Dragon resist berries, Heat/Icy Rocks, and pivot items ahead of Drayden",
+      "note": "Curated specialty counter stocking Ice/Dragon resist berries, Heat/Icy Rocks, and pivot items ahead of Drayden",
       "add_items": []
     },
     {
@@ -363,7 +251,7 @@
         "Psychic Seed",
         "Misty Seed"
       ],
-      "note": "Replaces 7 Mail items with Ghost/Dark/Psychic/Steel berries and Terrain Seeds for E4 prep",
+      "note": "Curated specialty counter stocking Ghost/Dark/Psychic/Steel berries and Terrain Seeds for E4 prep",
       "add_items": []
     },
     {
@@ -380,9 +268,19 @@
         "Choice Band",
         "Choice Specs",
         "Choice Scarf",
-        "Life Orb"
+        "Life Orb",
+        "TM128",
+        "TM180",
+        "TM184",
+        "TM175",
+        "TM185",
+        "TM188",
+        "TM195",
+        "TM196",
+        "TM198",
+        "TM199"
       ],
-      "note": "Replaces 7 Mail items with premier endgame competitive held items",
+      "note": "Opelucid / League Specialty & Premier Gen 8-9 TM Counter: Focus Sash, Choice Gear, Life Orb, Assault Vest & endgame TMs (Close Combat, Triple Axel, Scale Shot, Terrain nukes)",
       "add_items": []
     },
     {
@@ -399,9 +297,16 @@
         "Eviolite",
         "Flame Orb",
         "Toxic Orb",
-        "Booster Energy"
+        "Booster Energy",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard",
+        "Rare Candy",
+        "Ether"
       ],
-      "note": "Replaces 8 Mail items with sustain, wall, status-orb, and Paradox Booster Energy items",
+      "note": "Curated specialty counter stocking sustain, wall, status-orb, Paradox Booster Energy & postgame catch-up Rare Candy",
       "add_items": []
     },
     {
@@ -418,14 +323,16 @@
         "Shell Bell",
         "Scope Lens",
         "Eviolite",
-        "Metronome"
+        "Metronome",
+        "Fire Stone",
+        "Water Stone"
       ]
     },
     {
       "mart_id": 20,
       "split": 7,
       "location": "Shopping Mall Nine Battle Clerk (X-Items + Tactical Gear)",
-      "note": "Preserves all 8 vanilla X-Items while adding late-Unova competitive equipment",
+      "note": "Preserves all 8 vanilla X-Items while adding late-Unova competitive gear, Ability Capsule & Color Shards",
       "add_items": [
         "Heavy-Duty Boots",
         "Assault Vest",
@@ -436,7 +343,12 @@
         "Light Clay",
         "Life Orb",
         "Terrain Extender",
-        "Shed Shell"
+        "Shed Shell",
+        "Ability Capsule",
+        "Red Shard",
+        "Blue Shard",
+        "Yellow Shard",
+        "Green Shard"
       ]
     },
     {
@@ -452,7 +364,8 @@
         "TM141",
         "TM142",
         "TM183",
-        "TM146"
+        "TM146",
+        "TM194"
       ],
       "note": "Pairs Calm Mind & Bulk Up with Swords Dance, Hone Claws, Rock Polish, Substitute, Trick Room"
     },
@@ -464,6 +377,7 @@
         "TM12",
         "TM31",
         "TM05",
+        "TM73",
         "TM20",
         "TM115",
         "TM100",
@@ -472,26 +386,50 @@
         "TM144",
         "TM143",
         "TM145",
-        "TM147"
+        "TM147",
+        "TM47",
+        "TM78",
+        "TM40",
+        "TM164",
+        "TM150",
+        "TM181",
+        "TM140"
       ],
-      "note": "Pairs Screens & T-Wave with Taunt, Brick Break, Roar, Safeguard, Stealth Rock, Giga Drain, Drain Punch"
+      "note": "Dedicated Split 3-4 Utility & Coverage TM Counter: Screens, T-Wave, Taunt, Brick Break, Stealth Rock, Giga Drain, Drain Punch, Elemental Fangs, Bulldoze, Weather Ball & Stomping Tantrum"
     },
     {
       "mart_id": 12,
       "split": 5,
       "location": "Mistralton City Weather & Flying TM Clerk",
       "add_items": [
-        "TM61",
         "TM80",
-        "TM40",
         "TM62",
         "TM107",
         "TM104",
         "TM137",
         "TM151",
-        "TM138"
+        "TM138",
+        "TM42",
+        "TM117",
+        "TM79",
+        "TM51",
+        "TM60",
+        "TM77",
+        "TM48",
+        "TM163",
+        "TM192",
+        "TM190",
+        "TM172",
+        "TM127",
+        "TM123",
+        "TM125",
+        "TM120",
+        "TM178",
+        "TM191",
+        "TM182",
+        "TM165"
       ],
-      "note": "Pairs Weather TMs with Will-O-Wisp, Rock Slide, Aerial Ace, Acrobatics, Roost, Steel Wing"
+      "note": "Dedicated Split 5-6 Weather, Flying & Tactical TM Counter: Weather TMs, Will-O-Wisp, Rock Slide, Roost, Dark Pulse, Scorching Sands, Mystical Fire, Power Gem, Flip Turn, Body Press & Spikes"
     },
     {
       "mart_id": 17,
@@ -505,16 +443,32 @@
         "TM36",
         "TM53",
         "TM91",
-        "TM117",
         "TM110",
         "TM136",
         "TM159",
         "TM160",
         "TM187",
         "TM121",
-        "TM139"
+        "TM139",
+        "TM26",
+        "TM13",
+        "TM24",
+        "TM35",
+        "TM30",
+        "TM29",
+        "TM64",
+        "TM152",
+        "TM174",
+        "TM173",
+        "TM166",
+        "TM167",
+        "TM153",
+        "TM161",
+        "TM162",
+        "TM176",
+        "TM193"
       ],
-      "note": "Pairs Blizzard/Thunder/Fire Blast with Focus Blast, Stone Edge, Overheat, Sludge Wave/Bomb, Energy Ball, Flash Cannon, Dark Pulse, Dragon Pulse"
+      "note": "Shopping Mall Nine Classic & Premier Power TM Counter (Earthquake, Ice Beam, Thunderbolt, Flamethrower, Shadow Ball, Psychic, Focus Blast, Stone Edge, Energy Ball, Flash Cannon, Liquidation, High Horsepower)"
     },
     {
       "mart_id": 24,
@@ -527,33 +481,57 @@
         "TM117",
         "TM110",
         "TM99",
-        "TM100"
+        "TM100",
+        "TM124",
+        "TM126",
+        "TM129",
+        "TM135",
+        "TM148",
+        "TM149",
+        "TM177",
+        "TM197",
+        "TM158",
+        "TM163",
+        "TM168",
+        "TM172",
+        "TM189",
+        "TM190",
+        "TM191",
+        "TM192"
       ],
-      "note": "Shopping Mall Nine Classic Power TM Counter (TM15/TM68 + modern staple TMs)"
+      "note": "Shopping Mall Nine Modern Gen 8/9 & Terrain TM Counter (Play Rough, Dazzling Gleam, Terrain TMs, Psychic Noise, Aura Sphere)"
     },
     {
       "mart_id": 103,
       "split": 7,
       "location": "Shopping Mall Nine Expanded TM120–TM199 Counter",
       "add_items": [
-        "TM153",
-        "TM158",
-        "TM161",
-        "TM162",
-        "TM163",
-        "TM168",
-        "TM172",
-        "TM176",
-        "TM183",
-        "TM187",
-        "TM189",
-        "TM190",
-        "TM191",
-        "TM192",
-        "TM193",
-        "TM194"
+        "TM154",
+        "TM155",
+        "TM156",
+        "TM157",
+        "TM179",
+        "TM138",
+        "TM122"
       ],
-      "note": "Expands Mall Nine TM counter with remaining non-mart v1.1.0 + Definitive TMs (Flare Blitz, Bug Buzz, Meteor/Steel Beam, Scorching Sands, Flip Turn, Poltergeist, Dragon Dance, Aura Sphere, Power Gem, Spikes, Mystical Fire, Megahorn, Baton Pass)"
+      "note": "Shopping Mall Nine Expanded TM120-TM199 Counter (lean 7 extra coverage TMs moved from Nimbasa Specialty Clerk)"
+    },
+    {
+      "mart_id": 25,
+      "split": 2,
+      "location": "Poké Ball Specialty Clerk (Castelia / Mail Counter Cleaned)",
+      "replace_items": [
+        "Poké Ball",
+        "Great Ball",
+        "Ultra Ball",
+        "Heal Ball",
+        "Net Ball",
+        "Nest Ball",
+        "Dusk Ball",
+        "Quick Ball",
+        "Timer Ball"
+      ],
+      "note": "Removed 7 Mail items to keep the Specialty Ball clerk crisp and clutter-free."
     }
   ],
   "item_prices": [
@@ -771,6 +749,376 @@
       "item": "TM171",
       "price": 5000,
       "note": "Early-game tactical TM (Whirlpool) priced at ₽5,000 for Splits 1-3 affordability"
+    },
+    {
+      "item": "TM83",
+      "price": 5000,
+      "note": "Split 0-1 tactical TM (Work Up) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+    },
+    {
+      "item": "TM17",
+      "price": 5000,
+      "note": "Split 0-1 tactical TM (Protect) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+    },
+    {
+      "item": "TM12",
+      "price": 5000,
+      "note": "Split 1 tactical TM (Taunt) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+    },
+    {
+      "item": "TM39",
+      "price": 5000,
+      "note": "Split 1 tactical TM (Rock Tomb) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+    },
+    {
+      "item": "TM76",
+      "price": 5000,
+      "note": "Split 1 tactical TM (Struggle Bug) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+    },
+    {
+      "item": "TM99",
+      "price": 5000,
+      "note": "Split 1 tactical TM (Bullet Seed) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+    },
+    {
+      "item": "TM20",
+      "price": 10000,
+      "note": "Split 3 utility TM (Safeguard) lowered ₽30,000 -> ₽10,000 for Tier 2 counterplay affordability"
+    },
+    {
+      "item": "Leftovers",
+      "price": 15000,
+      "note": "Premier recovery held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Eviolite",
+      "price": 15000,
+      "note": "Premier NFE bulk held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Life Orb",
+      "price": 15000,
+      "note": "Premier offensive held item (mart_20 Mall Nine; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Focus Sash",
+      "price": 10000,
+      "note": "Single-use survival held item (mart_20 Mall Nine; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Expert Belt",
+      "price": 10000,
+      "note": "Super-effective boost held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Muscle Band",
+      "price": 10000,
+      "note": "Physical boost held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Wise Glasses",
+      "price": 10000,
+      "note": "Special boost held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Black Sludge",
+      "price": 10000,
+      "note": "Poison recovery held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Air Balloon",
+      "price": 10000,
+      "note": "Ground-immunity tactical held item (mart_20 Mall Nine; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Light Clay",
+      "price": 10000,
+      "note": "Screen-extension held item (mart_20 Mall Nine; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Shell Bell",
+      "price": 6000,
+      "note": "Chip-recovery held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Scope Lens",
+      "price": 6000,
+      "note": "Crit-boost held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Metronome",
+      "price": 6000,
+      "note": "Consecutive-hit boost held item (mart_22 Driftveil; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Shed Shell",
+      "price": 6000,
+      "note": "Anti-trapping held item (mart_20 Mall Nine; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Metal Coat",
+      "price": 3000,
+      "note": "Steel evolution item (mart_5 League Mart; aligned with ₽3,000 evo stones/items)"
+    },
+    {
+      "item": "Ability Capsule",
+      "price": 5000,
+      "note": "Accessible early-mid ability correction (matching early tactical TMs)"
+    },
+    {
+      "item": "Rare Candy",
+      "price": 2400,
+      "note": "Affordable postgame/Johto catch-up leveling (Edge EXP Cap prevents overleveling on Normal & Challenge)"
+    },
+    {
+      "item": "Booster Energy",
+      "price": 10000,
+      "note": "Paradox stat-boost item (mart_14 Icirrus; fixed ₽0 free placeholder)"
+    },
+    {
+      "item": "Choice Band",
+      "price": 15000,
+      "note": "Premier Physical Choice item (mart_31 Opelucid; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Choice Specs",
+      "price": 15000,
+      "note": "Premier Special Choice item (mart_31 Opelucid; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Choice Scarf",
+      "price": 15000,
+      "note": "Premier Speed Choice item (mart_31 Opelucid; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Rocky Helmet",
+      "price": 10000,
+      "note": "Contact-punish wall item (mart_11/14; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Flame Orb",
+      "price": 8000,
+      "note": "Guts/Flare Boost/Facade trigger orb (mart_14; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Toxic Orb",
+      "price": 8000,
+      "note": "Poison Heal/Toxic Boost trigger orb (mart_14; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Wide Lens",
+      "price": 6000,
+      "note": "Accuracy-boost held item (mart_28 Nimbasa; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Damp Rock",
+      "price": 4000,
+      "note": "Rain-extension weather rock (mart_11; aligned with ₽4,000 Terrain Extender)"
+    },
+    {
+      "item": "Heat Rock",
+      "price": 4000,
+      "note": "Sun-extension weather rock (mart_29; aligned with ₽4,000 Terrain Extender)"
+    },
+    {
+      "item": "Smooth Rock",
+      "price": 4000,
+      "note": "Sand-extension weather rock (mart_11; aligned with ₽4,000 Terrain Extender)"
+    },
+    {
+      "item": "Icy Rock",
+      "price": 4000,
+      "note": "Snow/Hail-extension weather rock (mart_29; aligned with ₽4,000 Terrain Extender)"
+    },
+    {
+      "item": "White Herb",
+      "price": 3000,
+      "note": "Single-use stat-drop reset herb (mart_11; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Mental Herb",
+      "price": 3000,
+      "note": "Single-use Taunt/Encore cure herb (mart_11; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Power Herb",
+      "price": 3000,
+      "note": "Single-use 2-turn charge skip herb (mart_13; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Red Card",
+      "price": 3000,
+      "note": "Single-use anti-sweep phazing item (mart_13; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Eject Button",
+      "price": 3000,
+      "note": "Single-use momentum pivot item (mart_29; fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "SilverPowder",
+      "price": 2000,
+      "note": "Bug 1.2x type-boost item (mart_9; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Soothe Bell",
+      "price": 2000,
+      "note": "Friendship-smoothing held item (mart_6; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "DeepSeaScale",
+      "price": 2000,
+      "note": "Clamperl evo/SpD item (fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "DeepSeaTooth",
+      "price": 2000,
+      "note": "Clamperl evo/SpA item (fixed vanilla ₽200 placeholder)"
+    },
+    {
+      "item": "Heart Scale",
+      "price": 1000,
+      "note": "Move Reminder currency (mart_1-4; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Berry Juice",
+      "price": 400,
+      "note": "Early-game 20-HP held consumable (mart_6; fixed vanilla ₽100 placeholder)"
+    },
+    {
+      "item": "Lum Berry",
+      "price": 600,
+      "note": "Universal status-cure berry (aligned with ₽600 Full Heal so it never undercuts it)"
+    },
+    {
+      "item": "Sitrus Berry",
+      "price": 400,
+      "note": "25%-HP combat berry (priced fairly relative to ₽700 Hyper Potion to protect E4 healing economy)"
+    },
+    {
+      "item": "Oran Berry",
+      "price": 200,
+      "note": "Early-game 10-HP berry (aligned with ₽200 Potion)"
+    },
+    {
+      "item": "Cheri Berry",
+      "price": 200,
+      "note": "Paralysis-cure berry (aligned with ₽200 Parlyz Heal)"
+    },
+    {
+      "item": "Chesto Berry",
+      "price": 200,
+      "note": "Sleep-cure berry (aligned with ₽250 Awakening)"
+    },
+    {
+      "item": "Pecha Berry",
+      "price": 200,
+      "note": "Poison-cure berry (aligned with ₽100 Antidote)"
+    },
+    {
+      "item": "Babiri Berry",
+      "price": 300,
+      "note": "Steel-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Charti Berry",
+      "price": 300,
+      "note": "Rock-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Chilan Berry",
+      "price": 300,
+      "note": "Normal-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Chople Berry",
+      "price": 300,
+      "note": "Fighting-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Coba Berry",
+      "price": 300,
+      "note": "Flying-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Colbur Berry",
+      "price": 300,
+      "note": "Dark-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Haban Berry",
+      "price": 300,
+      "note": "Dragon-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Kasib Berry",
+      "price": 300,
+      "note": "Ghost-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Kebia Berry",
+      "price": 300,
+      "note": "Poison-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Occa Berry",
+      "price": 300,
+      "note": "Fire-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Passho Berry",
+      "price": 300,
+      "note": "Water-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Payapa Berry",
+      "price": 300,
+      "note": "Psychic-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Rindo Berry",
+      "price": 300,
+      "note": "Grass-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Shuca Berry",
+      "price": 300,
+      "note": "Ground-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Tanga Berry",
+      "price": 300,
+      "note": "Bug-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Wacan Berry",
+      "price": 300,
+      "note": "Electric-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Yache Berry",
+      "price": 300,
+      "note": "Ice-resist tactical counterplay berry (fixed ₽20 placeholder)"
+    },
+    {
+      "item": "Assault Vest",
+      "price": 12000,
+      "note": "Premier bulk held item (aligned with ₽10k-₽15k tier)"
+    },
+    {
+      "item": "Heavy-Duty Boots",
+      "price": 10000,
+      "note": "Premier hazard-immunity held item (aligned with Focus Sash / Air Balloon ₽10,000)"
+    },
+    {
+      "item": "Weakness Policy",
+      "price": 10000,
+      "note": "Premier counter-sweep held item (aligned with Focus Sash ₽10,000)"
+    },
+    {
+      "item": "Safety Goggles",
+      "price": 8000,
+      "note": "Premier powder/weather-immunity held item (aligned with Orbs ₽8,000)"
     }
   ]
 }

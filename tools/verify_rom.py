@@ -446,7 +446,10 @@ def main():
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3'})
+        expected_changed = sorted(set(expected_changed) | {
+            'a/0/1/2', 'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',
+            'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
+        })
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Pokédex 5-Tab NavBar Sprites (a/1/5/7[13, 28, 45]) in all builds
@@ -531,14 +534,18 @@ def main():
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
+        elif with_redux and idx in (396, 402, 442, 444, 450, 451, 471):
+            if idx == 396:
+                _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
+            elif idx == 402:
+                _verify_gen5_forward_key(bytes(n002_enh.files[402]), [1, 473], 'a/0/0/2[402]')
+            continue
         elif idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
-        elif with_redux and idx in (442, 444, 450, 451, 471):
-            continue
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
+    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
@@ -582,16 +589,18 @@ def main():
             patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
             patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
+            patch_static_encounters, BATTLE_FACILITY_NARCS, sanitize_battle_facility_narc,
+            patch_egg_moves, normalize_postgame_challenge_offsets,
         )
         from tools.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 19 Redux-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 27 Redux-modified NARCs!
         redux_all_narcs = (
-            'a/0/0/2', 'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-            'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
+            'a/0/0/2', 'a/0/0/3', 'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
+            'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
-        )
+        ) + BATTLE_FACILITY_NARCS
         n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
         max_move_id = len(n021_rx.files)
         n127_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/7']])
@@ -669,11 +678,13 @@ def main():
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
-        tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': []})
+        tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
         if items_rx_cfg.get('items'):
             patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
         if tg_rx_cfg.get('gift_patches'):
             patch_gift_scripts(n056_exp, tg_rx_cfg['gift_patches'], lut_rx)
+        if tg_rx_cfg.get('static_patches'):
+            patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
 
         n163_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/6/3']])
@@ -831,12 +842,12 @@ def main():
                         assert rec[0] < 18, f'Redux a/0/2/1[{idx}] invalid move type {rec[0]}'
                         assert rec[2] <= 2, f'Redux a/0/2/1[{idx}] invalid move category {rec[2]}'
                     assert bytes(rec) == bytes(n021_exp.files[idx]), f'Redux a/0/2/1[{idx}] move record mismatch!'
-                # Independently verify Redux dynamic level-cap fingerprint (src/payload.c:c_hook_get_difficulty_level_cap)
+                # Verify Redux Cut/Rock Smash & Rock Slide balance parity (runtime Redux cap layer marker is TR3D @ a/0/9/2[1329])
                 assert n_rx.files[15][3] == 65 and n_rx.files[249][3] == 60, (
-                    f'Redux cap fingerprint broken in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
+                    f'Redux HM balance mismatch in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
                 )
                 assert n_ref.files[15][3] == 50 and n_ref.files[249][3] == 40, (
-                    f'Base cap fingerprint unexpected in a/0/2/1: Cut={n_ref.files[15][3]}, Rock Smash={n_ref.files[249][3]}'
+                    f'Base HM balance unexpected in a/0/2/1: Cut={n_ref.files[15][3]}, Rock Smash={n_ref.files[249][3]}'
                 )
                 assert n_rx.files[157][4] == 95 and n_rx.files[157][15] == 20, (
                     f'Rock Slide Champions parity mismatch: acc={n_rx.files[157][4]}, flinch={n_rx.files[157][15]}'
@@ -1047,7 +1058,43 @@ def main():
                 assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Redux boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
                 assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
             assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, 55 boss overrides, Pokédex Habitats & Areas)!')
+
+        # Verify all 6 Battle Facility (Subway + PWT) NARCs byte-for-byte against Law 3 sanitization!
+        for _fac_fn in BATTLE_FACILITY_NARCS:
+            _nfac_exp = ndspy.narc.NARC(r_col.files[f_col[_fac_fn]])
+            sanitize_battle_facility_narc(_nfac_exp, lut_rx, n016_exp, n018_exp, n021_exp, tm_bit_by_move=tm_bit_map_rx)
+            _nfac_rx = ndspy.narc.NARC(r_enh.files[f_enh[_fac_fn]])
+            assert len(_nfac_rx.files) == len(_nfac_exp.files), f'{_fac_fn} file count mismatch!'
+            for _fi_idx in range(len(_nfac_exp.files)):
+                assert bytes(_nfac_rx.files[_fi_idx]) == bytes(_nfac_exp.files[_fi_idx]), f'Redux {_fac_fn}[{_fi_idx}] mismatch!'
+
+        # Verify a/1/2/4 Egg Moves byte-for-byte against Definitive + Redux egg_move_additions!
+        n124_exp = ndspy.narc.NARC(r_def.files[f_def['a/1/2/4']])
+        patch_egg_moves(n124_exp, load_redux_json('balance_learnsets.json', {}).get('egg_move_additions', []), lut_rx)
+        n124_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/4']])
+        assert len(n124_rx.files) == len(n124_exp.files), 'a/1/2/4 file count mismatch!'
+        for _ei in range(len(n124_exp.files)):
+            assert bytes(n124_rx.files[_ei]) == bytes(n124_exp.files[_ei]), f'Redux a/1/2/4[{_ei}] mismatch!'
+
+        # Verify a/0/1/2 native B2W2 Challenge Mode zone level offsets (byte 35 >> 5) byte-for-byte & 0 Unova +5 leaks!
+        n012_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/2']])
+        normalize_postgame_challenge_offsets(n012_exp)
+        _zd_narc = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
+        assert bytes(_zd_narc.files[0]) == bytes(n012_exp.files[0]), 'Redux a/0/1/2 ZoneData normalization mismatch!'
+        _zd_raw = bytes(_zd_narc.files[0])
+        _unova_plus5 = [z for z in range(min(640, len(_zd_raw) // 48)) if (_zd_raw[z * 48 + 35] >> 5) == 5]
+        assert not _unova_plus5, f'Unova postgame zones still at +5 Challenge offset: {_unova_plus5[:10]}'
+        _expected_zone_offsets = {
+            489: 1, 502: 1, 488: 2, 63: 2, 97: 3, 108: 3, 121: 4, 473: 4,   # Unova Gyms 1..8 (+1/+1/+2/+2/+3/+3/+4/+4)
+            555: 4, 604: 4, 140: 4, 144: 4,                                 # Plasma Frigate, Giant Chasm, Unova E4 & Iris (+4)
+            1087: 4, 1076: 4, 1098: 4, 1111: 4, 1126: 4, 1164: 4, 1146: 4, 1172: 4, # All 8 Johto Gyms (+4)
+            1194: 4, 1199: 4, 1203: 4, 618: 4,                              # Radio Tower, Johto E4/Lance, Mt. Silver Red (+4)
+        }
+        for _zid_c, _exp_off in _expected_zone_offsets.items():
+            _got_off = _zd_raw[_zid_c * 48 + 35] >> 5
+            assert _got_off == _exp_off, f'Zone {_zid_c} native Challenge offset {_got_off} != expected +{_exp_off} (src/payload.c chal_rx parity)!'
+
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 
     # Verify Pokédex Strategy Guide live data invariants (Egg-form table, Mega SCN1 table, Mew 206 TMs/HMs)
     dexnav_egg_tbl = bytes(n296_col.files[58][0x1474 : 0x1474 + 50 * 6])

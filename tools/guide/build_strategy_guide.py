@@ -290,7 +290,7 @@ CHAPTER_META = [
         location='Virbank City Gym', reward='Toxic Badge · TM09 Venoshock · Lv 24 Cap Unlock',
         normal_tid=157, challenge_tid=765, curr_match='Roxie', hint_bank=181,
         gimmick='Toxic Spikes + Venoshock doubles + Speed Boost Whirlipede (Challenge adds Poison/Fire Koffing & Venoshock pressure).',
-        prep='Stop by the Virbank PokéMart for TM12 Taunt, TM39 Rock Tomb, Sitrus Berries, ₽100 Heart Scales, and Ability Capsules—and grab the Metal Coat hidden inside Virbank Complex.',
+        prep='Stop by the Virbank PokéMart for TM12 Taunt, TM39 Rock Tomb, Sitrus Berries, ₽1,000 Heart Scales, and grab the Metal Coat hidden inside Virbank Complex.',
         strategies=[
             (
                 'Poison-Immune Steel & Ground Core',
@@ -518,7 +518,7 @@ CHAPTER_META = [
         location='Unova Pokémon League (SW Chamber)', reward='1 of 4 League Chambers Cleared',
         normal_tid=38, challenge_tid=772, curr_match='Shauntal', hint_bank=156,
         gimmick='Will-O-Wisp + Hex 130 BP bursts + Mega Chandelure nuke + Disguise/Focus Sash Ghost utility.',
-        prep='Visit the Pokémon League Lobby PokéMart for unlimited Evolution Stones/Items, ₽100 Heart Scales, Ability Capsules, and Lum Berries to shrug off Will-O-Wisp.',
+        prep='Visit the Pokémon League Lobby PokéMart for unlimited Evolution Stones/Items, ₽1,200 Ethers, and ₽2,400 Rare Candies—and grab ₽1,000 Heart Scales, Ability Capsules, and Lum Berries at Driftveil / Shopping Mall Nine.',
         strategies=[
             (
                 'Fast Dark-Type Knock Off Sweep',
@@ -792,7 +792,7 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='whitney', title='Chapter 21: Johto Act II (West) — Goldenrod Gym (Whitney)',
-        badge='Plain Badge', theme='#ec4899', split='Johto Act II', cap=76,
+        badge='Plain Badge', theme='#ec4899', split='Johto Act II', cap=78,
         location='Goldenrod City Gym', reward='Plain Badge · Silk Scarf',
         normal_tid=1141, challenge_tid=None, curr_match=None, hint_bank=819,
         gimmick='Normal-type stall & offense featuring Normal/Fighting Lopunny, bulky tanks, and iconic ace Miltank.',
@@ -822,7 +822,7 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='pryce', title='Chapter 22: Johto Act II (East) — Mahogany Gym (Pryce)',
-        badge='Glacier Badge', theme='#06b6d4', split='Johto Act II', cap=75,
+        badge='Glacier Badge', theme='#06b6d4', split='Johto Act II', cap=76,
         location='Mahogany Town Gym', reward='Glacier Badge',
         normal_tid=1153, challenge_tid=None, curr_match=None, hint_bank=835,
         gimmick='Snow Warning Mega Abomasnow setting Snow (+50% Ice Def) & Aurora Veil for Slush Rush Arctozolt, Weavile, and Thick Fat Mamoswine.',
@@ -852,7 +852,7 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='clair', title='Chapter 23: Johto Act II (East) — Blackthorn Gym (Clair)',
-        badge='Rising Badge', theme='#4338ca', split='Johto Act II', cap=78,
+        badge='Rising Badge', theme='#4338ca', split='Johto Act II', cap=80,
         location='Blackthorn City Gym', reward='Rising Badge · TM110 Dragon Pulse · Johto League Opens',
         normal_tid=1213, challenge_tid=None, curr_match=None, hint_bank=845,
         gimmick='Mythical Dragon gauntlet: Mega Dragalge (Poison/Dragon punishes Fairies!), Garchomp, and swift Crit/Rain ace Kingdra.',
@@ -882,11 +882,11 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='will', title='Chapter 24: Johto Elite Four — Will',
-        badge='Johto E4 · #1', theme='#ec4899', split='Indigo Plateau', cap=82,
+        badge='Johto E4 · #1', theme='#ec4899', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 1)', reward='1 of 4 Johto League Chambers',
         normal_tid=1237, challenge_tid=None, curr_match=None, hint_bank=None,
         gimmick='High-level Psychic terrain/trickery squad with Xatu, Slowbro, and heavy special Psychic wallbreakers.',
-        prep='Stock Full Restores, Max Elixirs, and tailor held items—the Johto League climbs steadily from Lv 80 to Champion Lance at Lv 90.',
+        prep='Stock Ethers, Full Restores, and tailor held items—the Johto League climbs from Lv 87 to Champion Lance at Lv 90 under the Lv 90 cap.',
         strategies=[
             (
                 'Dark-Type Psychic Immunity Sweep',
@@ -912,7 +912,7 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='koga', title='Chapter 25: Johto Elite Four — Koga',
-        badge='Johto E4 · #2', theme='#7e22ce', split='Indigo Plateau', cap=84,
+        badge='Johto E4 · #2', theme='#7e22ce', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 2)', reward='2 of 4 Johto League Chambers',
         normal_tid=1238, challenge_tid=None, curr_match=None, hint_bank=None,
         gimmick='Ninja Poison hazard & pivot squad with Crobat, Venomoth, Muk, and toxic chip pressure.',
@@ -942,7 +942,7 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='bruno', title='Chapter 26: Johto Elite Four — Bruno',
-        badge='Johto E4 · #3', theme='#c2410c', split='Indigo Plateau', cap=86,
+        badge='Johto E4 · #3', theme='#c2410c', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 3)', reward='3 of 4 Johto League Chambers',
         normal_tid=1239, challenge_tid=None, curr_match=None, hint_bank=None,
         gimmick='Brute-force Fighting & Rock/Ground heavyweights (Machamp, Hitmon-trio, Steelix/Lucario) with Rock coverage for Flyers.',
@@ -972,7 +972,7 @@ CHAPTER_META = [
     ),
     dict(
         part='III', key='karen', title='Chapter 27: Johto Elite Four — Karen',
-        badge='Johto E4 · #4', theme='#1e293b', split='Indigo Plateau', cap=88,
+        badge='Johto E4 · #4', theme='#1e293b', split='Indigo Plateau', cap=90,
         location='Indigo Plateau (Room 4)', reward='4 of 4 Johto League Chambers — Champion Lance Awaits!',
         normal_tid=1242, challenge_tid=None, curr_match=None, hint_bank=None,
         gimmick='Crafty Dark-type core led by Umbreon stall/support, Honchkrow/Weavile offense, and Mega Houndoom.',
@@ -1609,7 +1609,7 @@ def main():
       </p>
       <div class="quick-rules">
         <div class="rule-chip"><strong>Battle Scan (L / R in Battle)</strong>Hold L or R on Pokémon/Summary to inspect live opponent stats, abilities, items &amp; moves.</div>
-        <div class="rule-chip"><strong>Zero-Grind Counterplay</strong>Every wild species spawns at ≥5% floor; Poké Balls ₽100, Repels ₽10, Heart Scales ₽100 in Mart 1!</div>
+        <div class="rule-chip"><strong>Zero-Grind Counterplay</strong>Every wild species spawns at ≥5% floor; Poké Balls ₽100, Repels ₽10, Heart Scales ₽1,000 in Mart 1!</div>
         <div class="rule-chip"><strong>Difficulty Modes</strong>Easy: Caps OFF · Normal: Edge EXP Caps ON, Bag Items ON · Challenge: Forced Set, 31 IV/508 EV, Native No Bag Items!</div>
         <div class="rule-chip"><strong>Portable PC (SELECT)</strong>Swap team counters anywhere in the overworld with SELECT—zero Pokémon Center backtracking.</div>
       </div>

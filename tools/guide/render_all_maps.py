@@ -611,9 +611,10 @@ def main() -> None:
                     spn = lut.species_names[sp] if sp < len(lut.species_names) else f'#{sp}'
                     ace = max(ace, lv)
                     mons.append(f'{spn} Lv{lv}')
-                cls_nm = tr_classes_rom[tcls] if tcls < len(tr_classes_rom) else ''
+                tcls_ext = tcls + (256 if len(h) > 16 and (h[16] & 2) else 0)
+                cls_nm = tr_classes_rom[tcls_ext] if tcls_ext < len(tr_classes_rom) else (tr_classes_rom[tcls] if tcls < len(tr_classes_rom) else '')
                 tr_nm = tr_names_rom[tid] if tid < len(tr_names_rom) else f'#{tid}'
-                full_nm = f'{cls_nm} {tr_nm}'.strip() or f'Trainer #{tid}'
+                full_nm = (f'{cls_nm} {tr_nm}'.strip() or f'Trainer #{tid}').replace('⒆⒇', 'Pokémon')
                 return {
                     'id': tid,
                     'name': full_nm,

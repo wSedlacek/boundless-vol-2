@@ -1674,8 +1674,8 @@
       "source_slug": "blue",
       "source_gen": 1,
       "vibe": "Fascinating Lore",
-      "text_full": "It accumulates negative ions in the atmosphere to blast out 10000- volt lightning bolts.",
-      "text_rom": "It accumulates negative ions in the\natmosphere to blast out 10000- volt\nlightning bolts.",
+      "text_full": "It accumulates negative ions in the atmosphere to blast out 10,000-volt lightning bolts.",
+      "text_rom": "It accumulates negative ions in the\natmosphere to blast out 10,000-volt\nlightning bolts.",
       "bank442_idx": 135
     },
     "136": {
@@ -5514,8 +5514,8 @@
       "source_slug": "black",
       "source_gen": 5,
       "vibe": "Silly & Chaotic",
-      "text_full": "It binds itself to trees in marshes. It attracts prey with its sweet- smelling drool and gulps them down.",
-      "text_rom": "It binds itself to trees in marshes. It\nattracts prey with its sweet- smelling drool\nand gulps them down.",
+      "text_full": "It binds itself to trees in marshes. It attracts prey with its sweet-smelling drool and gulps them down.",
+      "text_rom": "It binds itself to trees in marshes. It\nattracts prey with its sweet-smelling drool\nand gulps them down.",
       "bank442_idx": 455
     },
     "456": {
@@ -16460,7 +16460,7 @@
     "132": "When it spots an enemy, its body\ntransfigures into an almost perfect copy of\nits opponent.",
     "133": "Current studies show it can evolve into an\nincredible eight different species of\nPokémon.",
     "134": "It detects nearby moisture with its fin.\nWhen its fin begins trembling rapidly, that\nmeans rain will fall in a few hours.",
-    "135": "It accumulates negative ions in the\natmosphere to blast out 10000- volt\nlightning bolts.",
+    "135": "It accumulates negative ions in the\natmosphere to blast out 10,000-volt\nlightning bolts.",
     "136": "If it inhales deeply, that's a sign it's\nabout to attack. Prepare to be hit by\nflames of over 3,000 degrees Fahrenheit!",
     "137": "Roughly 20 years ago, it was artificially\ncreated, utilizing the latest technology of\nthe time.",
     "138": "This Pokémon is a member of an ancient,\nextinct species.",
@@ -16780,7 +16780,7 @@
     "452": "It has the power in its clawed arms to make\nscrap of a car. The tips of its claws\nrelease poison.",
     "453": "Inflating its poison sacs, it fills the area\nwith an odd sound and hits flinching\nopponents with a poison jab.",
     "454": "Its knuckle claws secrete a toxin so vile\nthat even a scratch could prove fatal.",
-    "455": "It binds itself to trees in marshes. It\nattracts prey with its sweet- smelling drool\nand gulps them down.",
+    "455": "It binds itself to trees in marshes. It\nattracts prey with its sweet-smelling drool\nand gulps them down.",
     "456": "It lures in prey with its shining tail fins.\nIt stays near the surface during the day\nand moves to the depths when night falls.",
     "457": "With its shining light, it lures its prey\nclose.",
     "458": "It's highly friendly and easily tamed. Tours\nthat take people swimming with Mantyke are\na super-popular beach activity.",

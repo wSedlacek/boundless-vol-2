@@ -141,6 +141,8 @@ HOOK_SITES = [
     (140, 0x0219E6E4, 'Hook_OV140_Step',                   0x0219DE44),
     # Portable PC on SELECT button (OV 36 FieldEventProvider_Grid_CheckForEvent tail)
     (36,  0x02181840, 'Hook_PortablePC_CheckSelect',       0x02176EC4),
+    # Hidden Grotto QoL: 100% guaranteed respawn every 256 steps across all 20 Grottos (OV 36 @ 0x0218251C)
+    (36,  0x0218251C, 'Hook_HiddenGrotto_RespawnChance',   0x0221AD90),
     # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
     (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFFAF0),
     (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),

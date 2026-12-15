@@ -3143,7 +3143,7 @@ export function initProfileEngine(deps) {
       unovaBadgeMask: PF.unovaBadgeMask || 0,
       johtoBadgeMask: PF.johtoBadgeMask || 0,
       trainersDone: defeatedTrKeys.size,
-      trainersTotal: PF_DATA.totalTrainers || 1138,
+      trainersTotal: PF_DATA.totalTrainers || 1139,
       uniqueItemsOwned: (PF.ownedItemIds || []).length,
       zonesDone,
       zonesTotal: PF_DATA.zoneDex.length,

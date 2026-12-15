@@ -284,24 +284,28 @@ uint32_t c_hook_set_trainer_local(uint32_t trClass, uint32_t bgID, uint8_t* btlF
     uint16_t zoneID = *(uint16_t*)(btlFieldStatus + 0x0A);
 
     switch (trainerID) {
-        case 0x99u: // Cheren
+        case 156u: // Cheren (Normal)
+        case 764u: // Cheren (Challenge)
             bg = 0x46u + 1u;
             break;
-        case 0x9Cu: // Burgh
+        case 154u: // Burgh (Normal)
+        case 766u: // Burgh (Challenge)
             bg = 0x20u + 1u;
             break;
-        case 0x9Du: // Elesa (runway lighting override)
+        case 153u: // Elesa (Normal — runway lighting override)
+        case 767u: // Elesa (Challenge — runway lighting override)
             bg = 0x2Au + 1u;
             *(uint16_t*)(btlFieldStatus + 0x0A) = 0x1C9u;
             *(uint16_t*)(btlFieldStatus + 0x0C) = 0x17u;
             break;
-        case 0x9Eu: // Clay
+        case 158u: // Clay (Normal)
+        case 768u: // Clay (Challenge)
             bg = 0x52u + 1u;
             break;
-        case 0xABu: // Hugh 1
+        case 0xABu: // Aspertia Gym Trainer 1 (Youngster Pedro)
             bg = 0x1Eu + 1u;
             break;
-        case 0xACu: // Hugh 2
+        case 0xACu: // Aspertia Gym Trainer 2 (Lass Serena)
             bg = 0x1Fu + 1u;
             break;
         case 0xD2u:
@@ -332,7 +336,7 @@ uint32_t c_hook_set_trainer_local(uint32_t trClass, uint32_t bgID, uint8_t* btlF
 //   - All Modes:          LEVEL CAP row removed (repurposed to 3D BACKDROPS).
 // ============================================================================
 
-static uint32_t get_difficulty_mode(void) {
+uint32_t bb2_get_difficulty_mode(void) {
     void* sd = B2_SAVEDATA_GLOBAL_PTR;
     if (!sd) return 1u;
     void* ks = B2_SaveData_GetKeySystem(sd);
@@ -340,52 +344,81 @@ static uint32_t get_difficulty_mode(void) {
     return B2_KeySystem_GetDifficulty(ks);
 }
 
+static uint32_t get_difficulty_mode(void) {
+    return bb2_get_difficulty_mode();
+}
+
+static uint16_t s_tr3d_count = 0xFFFFu; // 0xFFFF=unknown, 0=Base Enhanced, 1272=Redux
+
+static uint32_t bb2_get_tr3d_count(void) {
+    if (s_tr3d_count == 0xFFFFu) {
+        uint32_t hdr[4];
+        hdr[0] = 0u; hdr[1] = 0u;
+        ((fn_void_ptr_4u32)0x0204A941u)(hdr, 0x5Cu, 1329u, 0u, 16u);
+        s_tr3d_count = (uint16_t)((hdr[0] == 0x44335254u) ? ((hdr[1] >> 16) & 0xFFFFu) : 0u);
+    }
+    return (uint32_t)s_tr3d_count;
+}
+
+static uint32_t bb2_is_redux_layer(void) {
+    return bb2_get_tr3d_count() > 0u;
+}
+
+static uint32_t count_johto_badges(void* ev) {
+    uint32_t jb = 0u;
+    for (uint32_t f = 0x3F62u; f <= 0x3F69u; ++f) {
+        if (B2_EventWork_CheckFlag(ev, f)) ++jb;
+    }
+    return jb;
+}
+
+// Redux Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 -> Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90
+static const uint8_t kJohtoReduxCaps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
+
 __attribute__((used))
 uint32_t c_hook_get_difficulty_level_cap(void) {
-    if (get_difficulty_mode() == 0u) {
-        return 0u; // Easy Mode: level caps OFF
-    }
-    // Auto-detect Layer 2a Redux from a/0/2/1 signature (Cut=65 BP & Rock Smash=60 BP).
-    uint32_t is_redux = (B2_PML_MoveGetBasePower(15u) == 65u && B2_PML_MoveGetBasePower(249u) == 60u) ? 1u : 0u;
+    uint32_t diff = get_difficulty_mode();
+    if (diff == 0u) return 0u; // Easy Mode: level caps OFF
+    uint32_t is_redux = bb2_is_redux_layer();
+    uint32_t chal_rx = (diff == 2u && is_redux) ? 1u : 0u;
     void* sd = B2_SAVEDATA_GLOBAL_PTR;
     void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
+    // Flag 0x0960 = Unova Hall of Fame (Post-Unova Champion); keeps Level Caps ON through Johto & Mt. Silver!
     if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
-        // Post-Unova Champion: keep Level Caps ON continuously through Johto Gyms, Johto League & Mt. Silver Red!
-        if (B2_EventWork_CheckFlag(ev, 0x0AFAu)) {
-            return 100u; // Mt. Silver Red defeated -> Lv 100 cap
-        }
+        // Flag 0x0AFA = Mt. Silver Red defeated -> Lv 100 post-final-boss cap
+        if (B2_EventWork_CheckFlag(ev, 0x0AFAu)) return 100u;
+        // Work 0x5004 >= 1 = Johto Champion Lance defeated -> Mt. Silver Red (Normal 95, Challenge +4 = 99)
         uint16_t* j_champ = B2_EventWork_GetWorkPtr(ev, 0x5004u);
-        if (j_champ && *j_champ >= 1u) {
-            return 95u;  // Johto Champion Lance defeated -> Mt. Silver Red (Lv 95)
-        }
-        uint32_t jb = 0u;
-        for (uint32_t f = 0x3F62u; f <= 0x3F69u; ++f) {
-            if (B2_EventWork_CheckFlag(ev, f)) {
-                ++jb;
+        if (j_champ && *j_champ >= 1u) return 95u + (chal_rx ? 4u : 0u);
+        uint32_t jb = count_johto_badges(ev);
+        // Challenge Mode adds B2W2's native +4 Johto zone offset (70..84, VR 91, Lance 94) so cap matches boss ace!
+        if (is_redux) {
+            uint32_t jcap = (uint32_t)kJohtoReduxCaps[jb];
+            // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Lv 85-87) defeated -> Indigo Plateau cap 90!
+            if (jb >= 8u) {
+                uint16_t* vr_done = B2_EventWork_GetWorkPtr(ev, 0x5182u);
+                if (!vr_done || *vr_done == 0u) jcap = 87u;
             }
+            return jcap + (chal_rx ? 4u : 0u);
         }
-        // Redux Johto progression: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 -> Bugsy 74 -> Pryce 75 -> Whitney 76 -> Clair 78 -> Johto League/Lance 90
-        static const uint8_t kJohtoReduxCaps[9] = { 66u, 68u, 70u, 72u, 74u, 75u, 76u, 78u, 90u };
-        static const uint8_t kJohtoBaseCaps[9]  = { 76u, 78u, 80u, 82u, 84u, 86u, 88u, 90u, 95u };
-        return is_redux ? (uint32_t)kJohtoReduxCaps[jb] : (uint32_t)kJohtoBaseCaps[jb];
+        return (jb < 8u) ? (76u + (jb << 1)) : 95u;
     }
 
     uint32_t cap = B2_GetActiveLevelCap();
     if (is_redux) {
-        switch (cap) {
-            case 15u: return 13u; // Badge 1: Cheren
-            case 21u: return 18u; // Badge 2: Roxie
-            case 28u: return 24u; // Badge 3: Burgh
-            case 34u: return 30u; // Badge 4: Elesa
-            case 38u: return 35u; // Badge 5: Clay
-            case 45u: return 41u; // Badge 6: Skyla
-            case 53u: return 47u; // Badge 7: Drayden
-            case 58u: return 52u; // Badge 8: Marlon
-            case 74u: return 62u; // Unova League: E4 (60) & Iris (62)
-            default:  return 62u; // Pre-Hall-of-Fame safety fallback
+        static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
+        static const uint8_t kUnovaRedux[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
+        for (uint32_t i = 0u; i < 8u; ++i) {
+            if (cap == (uint32_t)kUnovaBase[i]) {
+                // Challenge Mode adds B2W2's native Unova zone offset (+1/+1/+2/+2/+3/+3/+4/+4 = 1 + (i >> 1))
+                return (uint32_t)kUnovaRedux[i] + (chal_rx ? (1u + (i >> 1)) : 0u);
+            }
         }
+        // Flag 0x0375 = Ghetsis defeated: Lv 57 (Challenge 61) for Colress/Ghetsis -> Lv 62 (Challenge 66) for E4/Iris
+        uint32_t late = (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
+        return late + (chal_rx ? 4u : 0u);
     }
-    return (cap != 0u) ? cap : 74u;
+    return cap ? cap : 74u;
 }
 
 __attribute__((used))
@@ -474,51 +507,86 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     // 1. Run original TrainerData_MakeParty + BB2 AL[4] legacy hook first
     B2_AL4_TrainerParty_Orig(trainerId, pokeParty, heapId);
 
-    // 2. Read 16-byte TR3D header from a/0/9/2[1329] (NARC 0x5C)
-    uint32_t hdr[4];
-    hdr[0] = 0u; hdr[1] = 0u;
-    B2_ArcSys_ReadDataOffset(hdr, 0x5Cu, 1329u, 0u, 16u);
-    uint32_t tr_count = (hdr[1] >> 16) & 0xFFFFu;
-    if (hdr[0] != 0x44335254u || trainerId >= tr_count) {
-        return; // Base Enhanced ROM (count=0) or out of range: leave original intact
+    // 2. Check cached TR3D count from a/0/9/2[1329] (0 in Base Enhanced, 1272 in Redux)
+    if (trainerId >= bb2_get_tr3d_count()) {
+        return;
     }
 
-    // 3. Read 96-byte (6 slots * 16 B) record for (trainerId, diff)
+    // 3. Dynamic Level Scaling for Nonlinear Johto Act II Gyms, Route 44 Elites & Silver #2
+    int32_t j_lv_delta = 0;
+    if (trainerId >= 1023u && trainerId <= 1244u) {
+        uint32_t rel = trainerId - 1023u;
+        static const uint8_t kAct2Gyms[8][3] = {
+            {   0u,   4u, 78u }, // 1023..1027 Route 44 Elites (Lois, Phil, Cybil, Allen)
+            {  61u,  63u, 72u }, // 1084..1086 Violet Gym (Falkner + 2)
+            {  81u,  83u, 74u }, // 1104..1106 Azalea Gym trainers
+            {  85u,  85u, 74u }, // 1108       Azalea Gym (Bugsy)
+            { 114u, 118u, 78u }, // 1137..1141 Goldenrod Gym (Whitney + 4)
+            { 125u, 130u, 76u }, // 1148..1153 Mahogany Gym (Pryce + 5)
+            { 185u, 190u, 80u }, // 1208..1213 Blackthorn Gym (Clair + 5)
+            { 221u, 221u, 80u }, // 1244       Silver #2 (Goldenrod Underground)
+        };
+        uint32_t base_ace = 0u;
+        for (uint32_t g = 0u; g < 8u; ++g) {
+            if (rel >= kAct2Gyms[g][0] && rel <= kAct2Gyms[g][1]) {
+                base_ace = kAct2Gyms[g][2];
+                break;
+            }
+        }
+        if (base_ace != 0u) {
+            void* sd = B2_SAVEDATA_GLOBAL_PTR;
+            void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
+            if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
+                uint32_t jb = count_johto_badges(ev);
+                if (jb >= 3u && jb <= 7u) {
+                    j_lv_delta = (int32_t)kJohtoReduxCaps[jb] - (int32_t)base_ace;
+                }
+            }
+        }
+    }
+
+    // 3b. Dynamic Cap Clamp for Unova Postgame Black Tower / White Treehollow Boss Trainers (tr_183..202, 504..505)
+    uint32_t bt_cap = ((trainerId - 183u) <= 19u || (trainerId - 504u) <= 1u)
+        ? c_hook_get_difficulty_level_cap() : 0u;
+
+    // 4. Read 96-byte (6 slots * 16 B) record for (trainerId, diff)
     uint32_t diff = get_difficulty_mode();
-    if (diff > 2u) diff = 1u;
     uint8_t slots[96];
-    uint32_t off = 16u + (trainerId * 3u + diff) * 96u;
-    B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, off, 96u);
+    B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, 16u + (trainerId * 3u + diff) * 96u, 96u);
 
     uint32_t n = B2_PokeParty_GetPkmCount(pokeParty);
-    if (n > 6u) n = 6u;
     for (uint32_t k = 0u; k < n; k++) {
         const uint8_t* rec = &slots[k * 16u];
         uint8_t fl = rec[0];
-        if ((fl & 0x0Fu) == 0u) continue;
+        if ((fl & 0x0Fu) == 0u && j_lv_delta == 0 && bt_cap == 0u) continue;
         void* mon = B2_PokeParty_GetPkm(pokeParty, k);
         if (fl & 1u) {
             B2_PokePara_SetParam(mon, 0x70u, (uint32_t)rec[1]);
         }
-        if (fl & 2u) {
-            for (uint32_t s = 0u; s < 6u; s++) {
-                uint8_t iv = rec[2u + s];
-                if (iv != 0xFFu) {
-                    B2_PokePara_SetParam(mon, 0x46u + s, (uint32_t)iv);
-                }
+        for (uint32_t s = 0u; s < 6u; s++) {
+            if ((fl & 2u) && rec[2u + s] != 0xFFu) {
+                B2_PokePara_SetParam(mon, 0x46u + s, (uint32_t)rec[2u + s]);
             }
-        }
-        if (fl & 4u) {
-            for (uint32_t s = 0u; s < 6u; s++) {
+            if (fl & 4u) {
                 B2_PokePara_SetParam(mon, 0x0Du + s, (uint32_t)rec[8u + s]);
             }
         }
         if (fl & 8u) {
             uint32_t pid = B2_PokePara_GetParam(mon, 0u, 0u);
-            uint32_t otid = (pid >> 16) ^ (pid & 0xFFFFu);
-            B2_PokePara_SetParam(mon, 7u, otid);
+            B2_PokePara_SetParam(mon, 7u, (pid >> 16) ^ (pid & 0xFFFFu));
+        }
+        if (j_lv_delta != 0 || bt_cap != 0u) {
+            uint32_t cur_lv = B2_PokePara_GetParam(mon, 0x9Eu, 0u);
+            uint32_t nl = (uint32_t)((int32_t)cur_lv + j_lv_delta);
+            if (bt_cap && nl > bt_cap) nl = bt_cap;
+            if (nl > 100u) nl = 100u;
+            if (nl != cur_lv) {
+                B2_PokePara_SetParam(mon, 8u, B2_PML_UtilGetPkmLvExp(
+                    B2_PokePara_GetParam(mon, 5u, 0u), B2_PokePara_GetParam(mon, 0x6Fu, 0u), nl));
+            }
         }
         B2_PokePara_CalcStats(mon);
+        B2_PokePara_SetParam(mon, 0xA0u, B2_PokePara_GetParam(mon, 0xA1u, 0u));
     }
 }
 
@@ -542,13 +610,15 @@ extern uint32_t bb2_get_color_theme_resolved(uint32_t playerGender);
 //
 // Custom rows (after vanilla rows):
 //   ext[0]: INSTANT UI     (bits 0..5: Enhanced Speed + Instant Text/HP/EXP + Fast Overworld + Fast Animations)
-//   ext[1]: 3D BACKDROPS   (!bit 11: 3D battle backdrops ON/OFF)
-//   ext[2]: BATTLE INFO    (bit 12: type icons, effectiveness, catch odds)
-//   ext[3]: OVERWORLD ENC. (Config+0 bit 15 inverted: Overworld Encounters ON/OFF)
-//   ext[4]: QUICK MENU     (Config+0 bit 12: Persistent touch-only X-Menu ON/OFF)
-//   ext[5]: QUICK SAVE     (Config+0 bit 13: Instant Save ON/OFF)
-//   ext[6]: UI THEME       (Config+0 bit 11: BLACK 2 / WHITE 2 UI palettes)
-//   ext[7]: COLOR THEME    (Config+1 bits 9..12 XOR 0xC: 8-color accent theme)
+//   ext[0]: INSTANT UI     (bits 1..3 + master bit 0: Instant Text + Instant HP/EXP bars)
+//   ext[1]: FAST SPEED     (bits 4..5 + master bit 0: 2X Overworld + Battle Animations)
+//   ext[2]: 3D BACKDROPS   (!bit 11: 3D battle backdrops ON/OFF)
+//   ext[3]: BATTLE INFO    (bit 12: type icons, effectiveness, catch odds)
+//   ext[4]: OVERWORLD ENC. (Config+0 bit 15 inverted: Overworld Encounters ON/OFF)
+//   ext[5]: QUICK MENU     (Config+0 bit 12: Persistent touch-only X-Menu ON/OFF)
+//   ext[6]: QUICK SAVE     (Config+0 bit 13: Instant Save ON/OFF)
+//   ext[7]: UI THEME       (Config+0 bit 11: BLACK 2 / WHITE 2 UI palettes)
+//   ext[8]: COLOR THEME    (Config+1 bits 9..12 XOR 0xC: 8-color accent theme)
 // Bits 6..7 (SPEED LEVEL) were deleted and repurposed with bits 8..9 (hard-locked ON) to store COLOR THEME;
 // bits 8 (SHINY SPARKLE), 9 (DEXNAV SHINY = ORAS), and 10 (SHINY ODDS) are always hard-locked ON.
 
@@ -570,8 +640,17 @@ const uint16_t OPT_STR_INSTANT_UI_TITLE[] = {
 
 __attribute__((used, aligned(4)))
 const uint16_t OPT_STR_INSTANT_UI_DESC[] = {
-    'I','n','s','t','a','n','t',' ','t','e','x','t',',',' ','H','P','/','E','X','P',' ','b','a','r','s',',',' ','p','l','u','s',' ','f','a','s','t', 0xFFFEu,
-    'o','v','e','r','w','o','r','l','d',' ','a','n','d',' ','b','a','t','t','l','e',' ','a','n','i','m','a','t','i','o','n','s','.', 0xFFFFu
+    'I','n','s','t','a','n','t',' ','t','e','x','t',' ','a','n','d',' ','H','P','/','E','X','P',' ','b','a','r','s','.', 0xFFFFu
+};
+
+__attribute__((used, aligned(4)))
+const uint16_t OPT_STR_FAST_SPEED_TITLE[] = {
+    'F','A','S','T',' ','S','P','E','E','D', 0xFFFFu
+};
+
+__attribute__((used, aligned(4)))
+const uint16_t OPT_STR_FAST_SPEED_DESC[] = {
+    '2','X',' ','o','v','e','r','w','o','r','l','d',' ','a','n','d',' ','b','a','t','t','l','e',' ','a','n','i','m','s','.', 0xFFFFu
 };
 
 __attribute__((used, aligned(4)))
@@ -768,7 +847,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     const Ov140Button*  orig_btns = (const Ov140Button*)0x0219EF74u;
     const Ov140Window*  orig_wins = (const Ov140Window*)0x0219EBE4u;
 
-    uint8_t src_rows[14];
+    uint8_t src_rows[16];
     uint32_t num_rows = 0u;
     src_rows[num_rows++] = 0u;    // TEXT SPEED (3 btns)
     src_rows[num_rows++] = 1u;    // BATTLE SCENE
@@ -778,7 +857,8 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     uint32_t sound_row = num_rows;
     src_rows[num_rows++] = 3u;    // SOUND
     src_rows[num_rows++] = 4u;    // BUTTON MODE
-    src_rows[num_rows++] = 0xFEu; // INSTANT UI (bits 0..5)
+    src_rows[num_rows++] = 0xFEu; // INSTANT UI (bits 1..3: Instant Text + HP/EXP)
+    src_rows[num_rows++] = 0xFDu; // FAST SPEED (bits 4..5: 2X Overworld + Battle Anims)
     src_rows[num_rows++] = 15u;   // 3D BACKDROPS (!bit 11)
     src_rows[num_rows++] = 16u;   // BATTLE INFO (bit 12)
     src_rows[num_rows++] = 0xFFu; // OVERWORLD ENC. (Config+0 !bit 15)
@@ -803,6 +883,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         t->pals[r] = orig_pals[tpl];
         copy_bytes(&t->rows[r], &orig_rows[tpl], sizeof(Ov140RowMeta));
         if (code == 0xFEu)      t->rows[r].descId = 0x8020u; // OPT_STR_INSTANT_UI_DESC
+        else if (code == 0xFDu) t->rows[r].descId = 0x802Fu; // OPT_STR_FAST_SPEED_DESC
         else if (code == 0xFFu) t->rows[r].descId = 0x801Eu; // OPT_STR_OW_DESC
         else if (code == 0xFBu) t->rows[r].descId = 0x8022u; // OPT_STR_QMENU_DESC
         else if (code == 0xFAu) t->rows[r].descId = 0x8024u; // OPT_STR_QSAVE_DESC
@@ -852,6 +933,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         copy_bytes(w, &orig_wins[36u + tpl], sizeof(Ov140Window));
         w->y = (uint8_t)(5u + r * 3u);
         if (code == 0xFEu)      w->msgId = 0x801Fu; // OPT_STR_INSTANT_UI_TITLE
+        else if (code == 0xFDu) w->msgId = 0x802Eu; // OPT_STR_FAST_SPEED_TITLE
         else if (code == 0xFFu) w->msgId = 0x801Du; // OPT_STR_OW_TITLE
         else if (code == 0xFBu) w->msgId = 0x8021u; // OPT_STR_QMENU_TITLE
         else if (code == 0xFAu) w->msgId = 0x8023u; // OPT_STR_QSAVE_TITLE
@@ -964,6 +1046,8 @@ uint32_t c_hook_ov140_get_ext_string(uint32_t idx) {
         case 0x2Bu: return (uint32_t)kOptColorLabels[s_ov140_color_val <= 8u ? s_ov140_color_val : 1u];
         case 0x2Cu: return (uint32_t)OPT_STR_BAGSORT_TITLE;
         case 0x2Du: return (uint32_t)OPT_STR_BAGSORT_DESC;
+        case 0x2Eu: return (uint32_t)OPT_STR_FAST_SPEED_TITLE;
+        case 0x2Fu: return (uint32_t)OPT_STR_FAST_SPEED_DESC;
         default:    return B2_Collection_GetOptionStr(idx);
     }
 }
@@ -1106,7 +1190,8 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     uint8_t* s = work + 0x3B4;
     uint32_t flags = B2_Collection_GetOptionFlags();
 
-    uint8_t instant_ui = ((flags & 1u) != 0u && (flags & 0x3Eu) != 0u) ? 1u : 0u;
+    uint8_t instant_ui = ((flags & 1u) != 0u && (flags & 0x0Eu) != 0u) ? 1u : 0u;
+    uint8_t fast_speed = ((flags & 1u) != 0u && (flags & 0x30u) != 0u) ? 1u : 0u;
     uint8_t bd3d       = (uint8_t)(((flags >> 11) & 1u) ^ 1u);
     uint8_t binfo      = (uint8_t)((flags >> 12) & 1u);
     uint8_t ow_enc     = (uint8_t)is_ow_encounters_enabled();
@@ -1121,15 +1206,16 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
         ext = s + 5;
     }
     ext[0] = instant_ui;
-    ext[1] = bd3d;
-    ext[2] = binfo;
-    ext[3] = ow_enc;
-    ext[4] = (uint8_t)bb2_is_quick_menu_enabled();
-    ext[5] = (uint8_t)bb2_is_quick_save_enabled();
-    ext[6] = (uint8_t)bb2_is_bag_autosort_enabled();
-    ext[7] = (uint8_t)bb2_is_ui_theme_white2();
-    ext[8] = s_ov140_color_val;
-    for (uint32_t i = (uint32_t)(ext - s) + 9u; i < 17u; ++i) {
+    ext[1] = fast_speed;
+    ext[2] = bd3d;
+    ext[3] = binfo;
+    ext[4] = ow_enc;
+    ext[5] = (uint8_t)bb2_is_quick_menu_enabled();
+    ext[6] = (uint8_t)bb2_is_quick_save_enabled();
+    ext[7] = (uint8_t)bb2_is_bag_autosort_enabled();
+    ext[8] = (uint8_t)bb2_is_ui_theme_white2();
+    ext[9] = s_ov140_color_val;
+    for (uint32_t i = (uint32_t)(ext - s) + 10u; i < 17u; ++i) {
         s[i] = 0u;
     }
     return B2_OV140_GetGameData(arg0);
@@ -1168,16 +1254,18 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     uint8_t* ext = is_battle_style_locked() ? (s + 4) : (s + 5);
     uint32_t rawColor = s_ov140_color_defaulted ? 0u : (uint32_t)s_ov140_color_val;
     uint32_t flags = (1u << 10) | (((rawColor ^ 0xCu) & 0xFu) << 6); // Hard-lock SHINY ODDS + store COLOR THEME XOR 0xC in bits 6..9
-    if (ext[0]) flags |= 0x3Fu; // INSTANT UI -> bits 0..5 (Enhanced Speed 2X + Instant Text/HP/EXP + Fast OW/Anims)
-    if (ext[1] == 0u) flags |= (1u << 11);   // 3D BACKDROPS (0 = OFF -> bit 11 set; 1 = ON -> bit 11 clear)
-    if (ext[2]) flags |= (1u << 12);         // BATTLE INFO
+    if (ext[0]) flags |= 0x0Eu; // INSTANT UI -> Instant Text + Instant HP/EXP bars
+    if (ext[1]) flags |= 0x30u; // FAST SPEED -> 2X Overworld + Battle Animations
+    if (ext[0] || ext[1]) flags |= 0x01u; // Collection master enable bit 0
+    if (ext[2] == 0u) flags |= (1u << 11);   // 3D BACKDROPS (0 = OFF -> bit 11 set; 1 = ON -> bit 11 clear)
+    if (ext[3]) flags |= (1u << 12);         // BATTLE INFO
 
     B2_Collection_SetOptionFlags(flags);
-    set_ow_encounters_enabled(ext[3] ? 1u : 0u);
-    bb2_set_quick_menu_enabled(ext[4] ? 1u : 0u);
-    bb2_set_quick_save_enabled(ext[5] ? 1u : 0u);
-    bb2_set_bag_autosort_enabled(ext[6] ? 1u : 0u);
-    bb2_set_ui_theme_white2(ext[7] ? 1u : 0u);
+    set_ow_encounters_enabled(ext[4] ? 1u : 0u);
+    bb2_set_quick_menu_enabled(ext[5] ? 1u : 0u);
+    bb2_set_quick_save_enabled(ext[6] ? 1u : 0u);
+    bb2_set_bag_autosort_enabled(ext[7] ? 1u : 0u);
+    bb2_set_ui_theme_white2(ext[8] ? 1u : 0u);
 
     B2_Snd_PlaySE(0x558u);
     procState[0] = 0x0219D18Du;

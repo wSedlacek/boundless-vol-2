@@ -9,7 +9,7 @@ Volume 1: Deluxe Walkthrough & Reference Manual
       * PokéMart & TM Stock Sidebars with in-game Item Icons & live compiled prices (a/0/2/4)
       * All 219 Wild Encounter Tables across ALL 4 Seasons (interactive Spring/Summer/Autumn/Winter
         tabs for all 29 seasonal zones) with exact % rates, levels, and Pokémon sprites
-      * All 1,138 Active Trainers (29 Milestone Boss Spreads + Story/Gym/Rival/Rematch Bosses +
+      * All 1,139 Active Trainers (29 Milestone Boss Spreads + Story/Gym/Rival/Rematch Bosses +
         all 1,004 Route Trainers placed by region & level band, filterable by format/search,
         showing full teams, abilities, items, and 4 moves)
   - Appendices A-I:
@@ -578,8 +578,8 @@ SLOT_WEIGHTS = {
     'shimmering_grass': [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1],
     'surf':             [60, 30, 5, 4, 1],
     'rippling_surf':    [60, 30, 5, 4, 1],
-    'super_rod':        [60, 30, 5, 4, 1],
-    'rippling_rod':     [60, 30, 5, 4, 1],
+    'super_rod':        [40, 40, 15, 4, 1],
+    'rippling_rod':     [40, 40, 15, 4, 1],
 }
 
 MART_LABELS = {
@@ -744,7 +744,7 @@ UNOVA_CHAPTERS = [
             'on entry, Guts Timburr turns poison into a +50% Attack sweep, and Intimidate Growlithe melts Whirlipede.'
         ),
         'objectives': [
-            'Stock up at the Tier 1 PokéMart (₽100 Heart Scale, cheap story TMs, ₽10 Repels).',
+            'Stock up at the Tier 1 PokéMart (₽1,000 Heart Scale, cheap story TMs, ₽10 Repels).',
             'Explore Virbank Complex Outer & Inner for Magnemite, Koffing, Growlithe, and Timburr.',
             'Read the Virbank Gym Guide briefing and defeat Roxie (Cap Lv 18) to unlock the Castelia ferry.',
         ],
@@ -874,7 +874,7 @@ UNOVA_CHAPTERS = [
 
 POSTGAME_CHAPTERS = [
     {
-        'ch': 10, 'id': 'ch-10', 'color': '#0f766e', 'cap': '66–75', 'badge': 'Unova Postgame',
+        'ch': 10, 'id': 'ch-10', 'color': '#0f766e', 'cap': '66→80', 'badge': 'Unova Postgame',
         'title': 'Unova Postgame Sanctuaries & League Rematches',
         'subtitle': 'Eastern Unova, Striaton/Pinwheel/Dreamyard, Static Legendaries & R2 Rematches',
         'prose': (
@@ -905,31 +905,41 @@ POSTGAME_CHAPTERS = [
         'boss_slugs': ['chuck', 'jasmine', 'morty'],
     },
     {
-        'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–78', 'badge': 'Johto Act II',
+        'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–80', 'badge': 'Johto Act II',
         'title': 'Johto Act II — Open Non-Linear West & East Branches',
-        'subtitle': 'West (Falkner 72 → Bugsy 74 → Whitney 76) & East (Pryce 75 → Clair 78)',
+        'subtitle': (
+            lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"West (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}) & East (Pryce {_tj[1153]} → Clair {_tj[1213]}) · Dynamic Badge Scaling"
+        )(),
         'prose': (
-            'After Morty’s Fog Badge, Johto opens into two parallel branches you can tackle in either order: '
-            'sweep west through Violet, Azalea, and Goldenrod (Falkner 72 → Bugsy 74 → Whitney 76), or push '
-            'east past Lake of Rage, Mahogany Town, Ice Path, and Blackthorn City (Pryce 75 → Clair 78). Mid-Johto '
-            'waters, towers, and caves span Lv 26–44 with regional variants and starters across all 4 seasons.'
-        ),
+            lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"After Morty’s Fog Badge, Johto opens into two parallel branches you can tackle in either order: "
+            f"sweep west through Violet, Azalea, and Goldenrod (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}), or push "
+            f"east past Lake of Rage, Mahogany Town, Ice Path, and Blackthorn City (Pryce {_tj[1153]} → Clair {_tj[1213]}). "
+            f"All five Act II Gyms and their Gym Trainers dynamically scale across {_tj[1086]} → {_tj[1108]} → {_tj[1153]} → {_tj[1141]} → {_tj[1213]} by badge count, "
+            f"and Team Flare’s Radio Tower takeover unlocks at 7 Johto Badges (Lv 76–{_tj[1213]}, matching Cap {_tj[1213]})."
+        )(),
         'enc_filter': lambda eid: eid >= 145 and eid not in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218, 185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
-        'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 78),
+        'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 80),
         'boss_slugs': ['falkner', 'bugsy', 'whitney', 'pryce', 'clair'],
     },
     {
-        'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '82–95', 'badge': 'Johto Apex',
+        'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '80–95', 'badge': 'Johto Apex',
         'title': 'Johto Act III — Indigo Plateau & Mt. Silver Summit',
-        'subtitle': 'Will (82), Koga (84), Bruno (86), Karen (88), Lance (90) & Red (95)',
+        'subtitle': (
+            lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"Will ({_tj[1237][0]}–{_tj[1237][1]}), Koga ({_tj[1238][0]}–{_tj[1238][1]}), Bruno ({_tj[1239][0]}–{_tj[1239][1]}), Karen ({_tj[1242][0]}–{_tj[1242][1]}), Lance ({_tj[1243][1]}) & Red ({_tj[834][1]})"
+        )(),
         'prose': (
-            'With all 8 Johto Badges in hand, traverse Johto Victory Road (Lv 46–50, home to Hisuian Decidueye '
-            'and Galarian Slowking) and challenge the Indigo Plateau Elite Four (Will 82 → Koga 84 → Bruno 86 → '
-            'Karen 88) and Champion Lance (Lv 90). Finally, ascend Mt. Silver’s apex chambers (Lv 54–58 wilds) '
-            'for the ultimate showdown against Pokémon Trainer Red (Lv 95, Mega Charizard Y).'
-        ),
+            lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"With all 8 Johto Badges in hand (Cap {_tj[1243][1]}), clear the Ecruteak Kimono Girls, AZ, and Johto Victory Road "
+            f"(Lv 46–56 wilds, home to Hisuian Decidueye and Galarian Slowking) before challenging the Indigo Plateau "
+            f"Elite Four (Will {_tj[1237][0]}–{_tj[1237][1]} → Koga {_tj[1238][0]}–{_tj[1238][1]} → Bruno {_tj[1239][0]}–{_tj[1239][1]} → Karen {_tj[1242][0]}–{_tj[1242][1]}) and Champion Lance (Lv {_tj[1243][1]}). "
+            f"Finally, ascend Mt. Silver’s apex chambers (Lv 54–58 wilds) for the ultimate showdown against "
+            f"Pokémon Trainer Red (Lv {_tj[834][1]}, Mega Charizard Y)."
+        )(),
         'enc_filter': lambda eid: eid in {185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
-        'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 79,
+        'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 81,
         'boss_slugs': ['will', 'koga', 'bruno', 'karen', 'lance', 'red'],
     },
 ]
@@ -2247,9 +2257,9 @@ def main() -> None:
 
     briefings_by_slug = {}
     for h in hints_cfg:
-        note_l = (h.get('note', '') + ' ' + h.get('text', '')).lower()
+        gym_l = (h.get('gym', '') + ' ' + h.get('note', '')).lower()
         for slug in bsg.TRAINER_SPRITES:
-            if slug in note_l and slug not in briefings_by_slug:
+            if re.search(rf'\b{re.escape(slug)}\b', gym_l) and slug not in briefings_by_slug:
                 briefings_by_slug[slug] = h['text']
 
     boss_spec_by_slug = {ch['key']: ch for ch in bsg.CHAPTER_META}
@@ -2263,6 +2273,8 @@ def main() -> None:
     # Full In-Game 3D Route, City & Dungeon Atlas Loader (142 Maps)
     # ------------------------------------------------------------------
     maps_manifest: list[dict] = []
+    woven_events_by_ch: dict[str, list[dict]] = defaultdict(list)
+    pg_return_maps_ordered: list[dict] = []
     maps_by_ch: dict[str, list[dict]] = defaultdict(list)
     map_img_b64: dict[str, str] = {}
     def _declutter_map_pins(mm: dict) -> None:
@@ -2814,7 +2826,7 @@ def main() -> None:
     # Relocate zones whose meaningful content is Postgame / Endgame (so they never appear early!)
     _MAP_CHAPTER_RELOCATE = {
         614: 'ch-10',   # Pledge Grove -> Postgame Legendary Hunt (Keldeo Lv 75 & Zacian Lv 75)
-        1207: 'ch-13',  # Bell Tower (1F) -> Johto Endgame Climax (5 Kimono Girls, Ho-Oh Lv 100 & AZ Lv 88)
+        1207: 'ch-13',  # Bell Tower (1F) -> Johto Endgame Climax (5 Kimono Girls, Ho-Oh Lv 88 & AZ Lv 88)
     }
 
     if MAPS_MANIFEST.exists():
@@ -3213,17 +3225,17 @@ def main() -> None:
             (329, 'Wave 1 · Immediate Champion Return', 'Postgame Rematch with Gym Leader Cheren (Lv 58) right outside Nimbasa/Driftveil'),
             (465, 'Wave 1 · Immediate Champion Return', 'Pokémon Ranger Kate spawns on the northeast boardwalk with the Mythical Manaphy Egg'),
             (412, 'Wave 1 · Immediate Champion Return', 'Hugh’s Postgame scene awards HM06 Dive (unlocks Abyssal Ruins / Kyogre) + Big Pearl'),
-            (158, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Ting-Lu (Lv 75) awakens in the desert sands'),
-            (385, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Tapu Lele (Lv 75) appears deep inside Lostlorn Forest'),
-            (504, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Hoopa (Lv 75) & Prison Bottle spawn in Relic Passage'),
-            (195, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Zapdos (Lv 75) roosts on Chargestone Cave 1F'),
-            (197, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Regieleki (Lv 75) sparks in Chargestone Cave B2F'),
-            (458, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Chi-Yu (Lv 75) appears near Lentimas Town'),
-            (461, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Moltres (Lv 75) perches on Reversal Mountain’s outer rim'),
-            (255, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Calyrex (Lv 75) & Reins of Unity spawn at Village Bridge'),
-            (475, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Azelf (Lv 75) awaits along Route 23'),
-            (516, 'Wave 3 · Lv 80 Dimensional & Cosmic Climax', 'Static Palkia (Lv 80) & Postgame Plasma Frigate Colress Rematch (Lv 72)'),
-            (232, 'Wave 3 · Lv 80 Dimensional & Cosmic Climax', 'Static Articuno (Lv 75), Solgaleo/Lunala (Lv 80) & Gift Poipole (Lv 40 after 5 Ultra Space runs)'),
+            (158, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Ting-Lu (Lv 66) awakens in the desert sands'),
+            (385, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Tapu Lele (Lv 66) appears deep inside Lostlorn Forest'),
+            (504, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Hoopa (Lv 66) & Prison Bottle spawn in Relic Passage'),
+            (195, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Zapdos (Lv 66) roosts on Chargestone Cave 1F'),
+            (197, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Regieleki (Lv 66) sparks in Chargestone Cave B2F'),
+            (458, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Chi-Yu (Lv 66) appears near Lentimas Town'),
+            (461, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Moltres (Lv 66) perches on Reversal Mountain’s outer rim'),
+            (255, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Calyrex (Lv 66) & Reins of Unity spawn at Village Bridge'),
+            (475, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Azelf (Lv 66) awaits along Route 23'),
+            (516, 'Wave 3 · Lv 66 Dimensional & Cosmic Climax', 'Static Palkia (Lv 66) & Postgame Plasma Frigate Colress Rematch (Lv 66)'),
+            (232, 'Wave 3 · Lv 66 Dimensional & Cosmic Climax', 'Static Articuno (Lv 66), Solgaleo/Lunala (Lv 66) & Gift Poipole (Lv 40 after 5 Ultra Space runs)'),
         ]
 
         def _is_ch10_pg_pin(ch_str: str, pin_d: dict) -> bool:
@@ -7936,7 +7948,7 @@ def main() -> None:
 
         if n_tr and c_tr:
             teams_section_html = (
-                f'<div class="diff-pane diff-normal">{render_team_grid(n_tr, "Standard Roster", "#2563eb", label_html="<span class=&quot;diff-pane diff-easy-only&quot;>Easy Mode Roster (0 IV · 0 EV · Switch · Bag Items ON)</span><span class=&quot;diff-pane diff-norm-only&quot;>Normal Mode Roster (Forced Set · No Battle Items)</span>".replace("&quot;", chr(34)))}</div>'
+                f'<div class="diff-pane diff-normal">{render_team_grid(n_tr, "Standard Roster", "#2563eb", label_html="<span class=&quot;diff-pane diff-easy-only&quot;>Easy Mode Roster (Classic Rules · Light IV/EV · Switch · Bag Items ON)</span><span class=&quot;diff-pane diff-norm-only&quot;>Normal Mode Roster (Forced Set · No Battle Items)</span>".replace("&quot;", chr(34)))}</div>'
                 f'<div class="diff-pane diff-challenge">{render_team_grid(c_tr, "Challenge Mode Roster (Forced Set · No Battle Items · Competitive IV/EV/Nature)", "#dc2626")}</div>'
             )
         elif n_tr:
@@ -7945,7 +7957,7 @@ def main() -> None:
                 "Shared Roster (Easy / Normal / Challenge)",
                 "#2563eb",
                 label_html=(
-                    '<span class="diff-pane diff-easy-only">Easy Mode Roster (0 IV · 0 EV · Switch · Bag Items ON)</span>'
+                    '<span class="diff-pane diff-easy-only">Easy Mode Roster (Classic Rules · Light IV/EV · Switch · Bag Items ON)</span>'
                     '<span class="diff-pane diff-norm-only">Normal Mode Roster (Forced Set · No Battle Items)</span>'
                     '<span class="diff-pane diff-challenge" style="color:#dc2626">Challenge Mode Roster (Boosted Levels · Competitive IV/EV/Nature)</span>'
                 ),
@@ -8059,7 +8071,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Assemble Volume 1 Chapters 1-13
     # ------------------------------------------------------------------
-    print('[4/6] Rendering Chapters 1-13 (219 Encounters, 29 Boss Spreads, 1,138 Trainers)...')
+    print('[4/6] Rendering Chapters 1-13 (219 Encounters, 29 Boss Spreads, 1,139 Trainers)...')
     extra_unova_story = [t for t in tr_unova if int(t['id']) not in milestone_tids and t.get('mode', 'Normal') == 'Normal' and int(t['id']) not in {143, 144, 145, 146, 536}]
     unova_routes = [t for t in tr_routes if t.get('region') == 'Unova']
 
@@ -9030,26 +9042,26 @@ def main() -> None:
 
     # Extra verified non-script Legendary / Mythical / Form-Change obtainment notes (compact chip || full tooltip)
     extra_special_locs: list[tuple[int, int, str]] = [
-        (384, 1, '💎 Mega Rayquaza — Dragon Ascent||Teach Dragon Ascent to Rayquaza (Embedded Tower, Lv 90)'),
-        (483, 1, '💎 Origin Forme — Adamant Crystal||Hold Adamant Crystal on Dialga (Reversal Mountain, Lv 80)'),
-        (484, 1, '💎 Origin Forme — Lustrous Globe||Hold Lustrous Globe on Palkia (Seaside Cave, Lv 80)'),
+        (384, 1, '💎 Mega Rayquaza — Dragon Ascent||Teach Dragon Ascent to Rayquaza (Embedded Tower, Lv 76)'),
+        (483, 1, '💎 Origin Forme — Adamant Crystal||Hold Adamant Crystal on Dialga (Reversal Mountain, Lv 66)'),
+        (484, 1, '💎 Origin Forme — Lustrous Globe||Hold Lustrous Globe on Palkia (Seaside Cave, Lv 66)'),
         (489, 0, '🥚 Breed Manaphy — With Ditto||Breed Manaphy (Humilau City Postgame Gift Egg) with Ditto'),
-        (487, 0, '⭐ Distortion World — Static Lv 80||Via Anville Town; remove Griseous Orb for Altered Forme'),
-        (1008, 0, '⭐ Dragon\'s Den — Static Lv 90||Route 42 (10% Forme, Lv 90) & Dragon\'s Den (50% Power Construct, Lv 90)'),
-        (1008, 3, '⭐ Route 42 — Static Lv 90||Route 42 (10% Forme, Lv 90 · Power Construct)'),
-        (1008, 4, '🧬 Power Construct — Below 50% HP||Zygarde with Power Construct below 50% HP (Route 42 / Dragon\'s Den, Lv 90)'),
-        (1008, 5, '💎 Mega Zygarde — In Battle||Mega Evolve Complete Zygarde in battle (Route 42 / Dragon\'s Den, Lv 90)'),
-        (646, 1, '🧬 DNA Splicers — Kyurem + Reshiram||Fuse Kyurem (Giant Chasm, Lv 85) with Reshiram (Dragonspiral Tower)'),
-        (646, 2, '🧬 DNA Splicers — Kyurem + Zekrom||Fuse Kyurem (Giant Chasm, Lv 85) with Zekrom (Dragonspiral Tower)'),
-        (386, 1, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 90) and change form at Nacrene Museum meteorite'),
-        (386, 2, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 90) and change form at Nacrene Museum meteorite'),
-        (386, 3, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 90) and change form at Nacrene Museum meteorite'),
-        (492, 1, '🌺 Gracidea — Use on Shaymin||Use Gracidea on Shaymin (Flower Paradise, Lv 80 · sail from Castelia Pier)'),
-        (641, 1, '🪞 Reveal Glass — On Tornadus||Use Reveal Glass on Tornadus (Twist Mountain, Lv 75)'),
-        (642, 1, '🪞 Reveal Glass — On Thundurus||Use Reveal Glass on Thundurus (Route 8, Lv 75)'),
-        (645, 1, '🪞 Reveal Glass — On Landorus||Use Reveal Glass on Landorus (Abundant Shrine, Lv 80)'),
-        (1030, 1, '🪞 Reveal Glass — On Enamorus||Use Reveal Glass on Enamorus (Route 14, Lv 75)'),
-        (647, 1, '⚔️ Form Change — Secret Sword||Teach Secret Sword to Keldeo (Pledge Grove, Lv 75)'),
+        (487, 0, '⭐ Distortion World — Static Lv 66||Via Anville Town; remove Griseous Orb for Altered Forme'),
+        (1008, 0, '⭐ Dragon\'s Den — Static Lv 87||Route 42 (10% Forme, Lv 74) & Dragon\'s Den (50% Power Construct, Lv 87)'),
+        (1008, 3, '⭐ Route 42 — Static Lv 74||Route 42 (10% Forme, Lv 74 · Power Construct)'),
+        (1008, 4, '🧬 Power Construct — Below 50% HP||Zygarde with Power Construct below 50% HP (Route 42 Lv 74 / Dragon\'s Den Lv 87)'),
+        (1008, 5, '💎 Mega Zygarde — In Battle||Mega Evolve Complete Zygarde in battle (Route 42 Lv 74 / Dragon\'s Den Lv 87)'),
+        (646, 1, '🧬 DNA Splicers — Kyurem + Reshiram||Fuse Kyurem (Giant Chasm, Lv 66) with Reshiram (Dragonspiral Tower)'),
+        (646, 2, '🧬 DNA Splicers — Kyurem + Zekrom||Fuse Kyurem (Giant Chasm, Lv 66) with Zekrom (Dragonspiral Tower)'),
+        (386, 1, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 76) and change form at Nacrene Museum meteorite'),
+        (386, 2, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 76) and change form at Nacrene Museum meteorite'),
+        (386, 3, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 76) and change form at Nacrene Museum meteorite'),
+        (492, 1, '🌺 Gracidea — Use on Shaymin||Use Gracidea on Shaymin (Flower Paradise, Lv 66 · sail from Castelia Pier)'),
+        (641, 1, '🪞 Reveal Glass — On Tornadus||Use Reveal Glass on Tornadus (Twist Mountain, Lv 66)'),
+        (642, 1, '🪞 Reveal Glass — On Thundurus||Use Reveal Glass on Thundurus (Route 8, Lv 66)'),
+        (645, 1, '🪞 Reveal Glass — On Landorus||Use Reveal Glass on Landorus (Abundant Shrine, Lv 66)'),
+        (1030, 1, '🪞 Reveal Glass — On Enamorus||Use Reveal Glass on Enamorus (Route 14, Lv 66)'),
+        (647, 1, '⚔️ Form Change — Secret Sword||Teach Secret Sword to Keldeo (Pledge Grove, Lv 66)'),
         (648, 1, '🎵 Battle Form — Relic Song||Use Relic Song in battle with Meloetta (Nacrene City, Lv 75)'),
         (1065, 1, '🏺 Prison Bottle — Use on Hoopa||Use Prison Bottle on Hoopa (Relic Passage, Lv 75)'),
         (1048, 1, '👑 Reins of Unity — + Glastrier||Fuse Calyrex (Village Bridge, Lv 75) with Glastrier (Twist Mountain, Lv 75)'),
@@ -9087,7 +9099,7 @@ def main() -> None:
                 if 0 < tsid < len(lut.species_names):
                     LEGENDARY_SPECIES_IDS.add(tsid)
                     uk = (norm_key(lut.species_names[tsid]), tfm)
-                    ulbl = '🧬 Evolve Kubfu — Scroll||Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 10)'
+                    ulbl = '🧬 Evolve Kubfu — Scroll||Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)'
                     if ulbl not in sp_static_locs[uk]:
                         sp_static_locs[uk].append(ulbl)
 
@@ -9144,7 +9156,7 @@ def main() -> None:
             if m:
                 tsid, tfm = decode_evo_target(tw)
                 if 0 < tsid < len(lut.species_names):
-                    extra_app_e.append((tsid, tfm, 'Evolution', 'Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 10)', 0, 'evo'))
+                    extra_app_e.append((tsid, tfm, 'Evolution', 'Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)', 0, 'evo'))
 
     for sid, fm, zn, hnt, lv, knd in extra_app_e:
         if 0 < sid < len(lut.species_names):
@@ -9193,8 +9205,8 @@ def main() -> None:
         ('GougngFire', 0, 'Gouging Fire', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
         ('RagingBolt', 0, 'Raging Bolt', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
         ('IronLeaves', 0, 'Iron Leaves', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
-        ('Zygarde', 0, '50% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
-        ('Zygarde', 3, '10% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
+        ('Zygarde', 0, '50% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 87, 2),
+        ('Zygarde', 3, '10% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 74, 2),
         ('Floette', 5, 'Eternal Floette', 'gift', 'GIFT & EGG', '#0f766e', '#ccfbf1', 90, 3),
     ]
     for _snm, _sfm, _disp_nm, _ckey, _clbl, _ccol, _cbg, _slv, _csort in _MISSING_OFF_LEGS:
@@ -10565,7 +10577,7 @@ def main() -> None:
           <div class="tb-menu-list">
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="easy" role="menuitemradio" aria-checked="false" onclick="setDifficulty('easy'); closeAllTopMenus();">
               <span class="tb-opt-badge tb-opt-badge-easy">🌿</span>
-              <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · 0 IV/EV · −Lv</small></span>
+              <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · Light IV/EV · −Lv</small></span>
               <span class="tb-opt-chk" aria-hidden="true">✓</span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="normal" role="menuitemradio" aria-checked="true" onclick="setDifficulty('normal'); closeAllTopMenus();">
@@ -10650,14 +10662,14 @@ def main() -> None:
       <div class="dc-top">
         <span class="dc-ico" aria-hidden="true">🌿</span>
         <div class="dc-title-wrap">
-          <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Relaxed</span></div>
+          <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Classic Rules</span></div>
         </div>
       </div>
       <p class="dc-pitch">Play at your own pace with full freedom to over-level, experiment with any favorites, and enjoy the story without hitting walls.</p>
       <div class="dc-specs">
         <div class="dc-spec-row"><span class="dc-spec-k">Level Caps</span><span class="dc-spec-v">OFF</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Switch Style · Bag Items ON</span></div>
-        <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Standard Rosters · 0 IV/EV · −1 to −5 Lv</span></div>
+        <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Standard Rosters · Light IV/EV · −1 to −5 Lv</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Story-first runs, relaxed Pokédex hunting, or bringing any team you love without level caps or item limits.</div>
       <span class="dc-cta" data-cta-idle="Select Easy Mode">Select Easy Mode</span>
@@ -10821,7 +10833,7 @@ def main() -> None:
       <ul class="ctl-list">
         <li><b>Main Menu (<code>X</code>):</b> Opens Pokémon, Bag, Pokédex, Trainer Card, Save, and Options.</li>
         <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Move Relearner remembers moves from earlier stages too!</li>
-        <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽100) unlock right after Badge 1.</li>
+        <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽1,000) unlock right after Badge 1.</li>
         <li><b>One-Handed Play:</b> Set <b>Button Mode: L=A</b> in Options to confirm menus and battles comfortably with your left hand.</li>
       </ul>
     </div>
@@ -11312,7 +11324,7 @@ def main() -> None:
             ('Stage 13.1 Radio Tower', 'Scientist Bryony (HM07 Waterfall) &amp; Boss Lysandre’s Destruction Yveltal'),
             ('Radio Tower Bryony', 'id="mb-tr-1225"'),
             ('Lysandre & Yveltal', 'id="sd-tr-1235"'),
-            ('Stage 13.2 Bell Tower', 'The 5 Kimono Girls, Ho-Oh (Lv&nbsp;100) &amp; AZ’s Eternal Flower Floette'),
+            ('Stage 13.2 Bell Tower', 'The 5 Kimono Girls, Ho-Oh (Lv&nbsp;87) &amp; AZ’s Eternal Flower Floette'),
             ('5 Kimono Girls', 'id="mb-tr-1271"'),
             ('AZ Courtyard', 'id="sd-tr-1262"'),
             ('AZ Floette Gift', 'BELL TOWER CLIMAX GIFT'),
@@ -11524,6 +11536,22 @@ def main() -> None:
     _bad_enc_forms = re.findall(r'<b class="enc-sp">([^<]*(?:\bF\d+\b|\(Form\s+\d+\))[^<]*)</b>', view_guide_inner)
     if _bad_enc_forms:
         raise RuntimeError(f'Raw form-number labels found in Encounter cards ({len(_bad_enc_forms)}): {_bad_enc_forms[:10]}')
+
+    # Standardize ALL ROM 10-char/12-char truncated display names & raw Trainer glyphs across rendered HTML
+    from tools.redux_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
+    _sp_re = re.compile(r'\b(' + '|'.join(re.escape(k) for k in _ROM_FULL_NAMES) + r')\b', re.IGNORECASE)
+    def _clean_rom_names(html_str: str) -> str:
+        _parts = re.split(r'(data:image/[^"\')\s]+)', html_str)
+        for _pi in range(0, len(_parts), 2):
+            _seg = _parts[_pi]
+            _seg = _seg.replace('⒆⒇', 'Pokémon').replace('FirstImpression', 'First Impression').replace('ExtremeSpeed', 'Extreme Speed').replace('Hi Jump Kick', 'High Jump Kick')
+            _seg = _sp_re.sub(lambda _m: _ROM_FULL_NAMES[_m.group(1).lower()], _seg)
+            _parts[_pi] = _seg
+        return ''.join(_parts)
+
+    topbar_html = _clean_rom_names(topbar_html)
+    view_guide_inner = _clean_rom_names(view_guide_inner)
+    view_ref_inner = _clean_rom_names(view_ref_inner)
 
     # Export directly into the Svelte 5 project (`web/`) & compact ROM snapshot (`docs/redux/guide_assets.zip`)
     _ewd_spec = importlib.util.spec_from_file_location('export_web_data', str(GUIDE_DIR / 'export_web_data.py'))

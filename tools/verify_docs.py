@@ -53,6 +53,8 @@ def verify_docs() -> list[str]:
     n_tm_grants = sum(len(x['add_tms']) for x in ls.get('tm_additions', []))
     n_ext_tm = len(ls.get('ext_tm_additions', []))
     n_ext_grants = sum(len(x['add_tms']) for x in ls.get('ext_tm_additions', []))
+    n_egg = len(ls.get('egg_move_additions', []))
+    n_prices = len(load('economy_marts.json').get('item_prices', []))
     n_tr = len(unova) + len(johto) + len(routes)
     n_curr = len(curr)
     n_dlg = len(dlg)
@@ -85,20 +87,26 @@ def verify_docs() -> list[str]:
 
     expected_tokens = {
         'Makefile': [
-            'Verify all 19 Redux NARCs',
+            'Verify all 27 Redux NARCs',
+            '57 boss overrides',
         ],
         'README.md': [
-            '19 NARCs',
+            '27 NARCs',
             'a/0/0/2',
+            'a/0/1/2',
             'a/0/2/4',
             'a/0/6/5',
+            'a/1/2/4',
             'a/1/6/3',
+            'Starting a New Save (Required for Redux)',
+            'Choosing & Switching Difficulty',
             'Law 8q',
             'Law 8r',
             'Law 8u',
             'Law 8v',
             'Law 8w',
             'Law 8x',
+            'Law 8y',
             'noItemFlag',
             'Law 8o',
             'Law 8p',
@@ -108,6 +116,8 @@ def verify_docs() -> list[str]:
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
             f'`{n_tm125_cheap}` Split 0–8 Mart TMs `<= ₽10,000`** incl. `{n_tm95_cheap}/95` TM01–TM95',
+            f'`{n_prices}` `a/0/2/4` price updates',
+            f'`{n_egg}` retyped breedable egg-move lines',
             f'`{n_sp:,}` species/forms',
             f'`{n_moves}` rebalanced moves',
             f'`{n_ls}` bio/anatomy-audited custom level-up learnsets',
@@ -119,19 +129,19 @@ def verify_docs() -> list[str]:
             f'`{len(marts)}` PokéMarts',
             f'`{len(items)}` ground/hidden/Johto items',
             f'`{n_curr}` granular Law 2 curriculum milestones',
-            f'`{n_dlg}` Law 2 Gym Guide & League briefings',
+            f'`{n_dlg}` Law 2 Gym Guide, Cameo Mega & League briefings',
         ],
         'docs/FEATURE_CATALOG.md': [
-            '19 NARCs:',
+            '27 NARCs:',
             'a/0/0/2',
+            'a/0/1/2',
             'a/0/2/4',
             'a/0/2/5',
             'a/0/6/5',
+            'a/1/2/4',
             'a/1/6/3',
             'a/2/7/3',
             'Hook_Challenge_NoBattleItems',
-            'Law 8u',
-            'Law 8v',
             'Law 8w',
             'Law 8x',
             '881` active seasonal pools',
@@ -139,6 +149,8 @@ def verify_docs() -> list[str]:
             '133/133` Unova Town-Map tables',
             'Built-in Nuzlocke Challenge (Layer 1)',
             f'**`{n_tm125_cheap}`** Split 0–8 Mart TMs `<= ₽10,000` incl. `{n_tm95_cheap}/95` TM01–TM95',
+            f'**{n_prices}** `a/0/2/4` price updates',
+            f'**{n_egg}** retyped breedable egg-move lines',
             f'**{n_moves}** moves',
             f'**{n_sp:,}** species/forms',
             f'**{n_ls}** bio/anatomy-audited custom learnsets',
@@ -148,9 +160,9 @@ def verify_docs() -> list[str]:
             f'**{len(marts)}** PokéMarts',
             f'**{len(items)}** overworld/hidden/Johto items',
             f'**{len(enc)}/{len(enc)}** encounter tables',
-            f'**{n_tr:,}/{n_tr:,}** active trainers',
+            f'**{n_tr:,}/{n_tr:,}** curated trainers',
             f'**{n_curr}** granular Law 2 curriculum milestones',
-            f'**{n_dlg}** Law 2 Gym Guide & League briefings',
+            f'**{n_dlg}** Law 2 Gym Guide, Cameo Mega & League briefings',
         ],
         'docs/REDUX_PHILOSOPHY.md': [
             f'**{n_sp:,} species/forms**',
@@ -159,6 +171,11 @@ def verify_docs() -> list[str]:
             f'**{n_tm}** TM01–TM95 compatibility upgrades (`{n_tm_grants}` grants)',
             f'**{n_ext_tm}** extended TML1 TM96–TM199 compatibility upgrades (`{n_ext_grants}` grants',
             f'**{n_evos}** smoothed late evolutions',
+            f'**{n_prices}** `a/0/2/4` price updates',
+            f'`{n_egg}` retyped breedable egg-move lines',
+            '72 → 74 → 76 → 78 → 80',
+            '14→66',
+            '70→84→94',
             'aiFlags = 0x07',
             '508 effective EVs',
             '102/102',
@@ -182,22 +199,33 @@ def verify_docs() -> list[str]:
             '532',
         ],
         'docs/redux/README.md': [
-            '19` Redux NARCs incl. `a/0/0/2`, `a/0/2/4` & `a/0/6/5`',
-            '881` active seasonal pools',
-            '629` active zone-method pairs',
-            '133/133` Unova Town-Map tables',
-            f'**`{n_tm125_cheap}` Split 0–8 Mart TMs `<= ₽10,000`** incl. `{n_tm95_cheap}/95` TM01–TM95',
-            'native no-Bag-items-in-Trainer-battles',
-            f'**{n_sp} Rebalanced Pokémon & Forms**',
-            f'**{n_moves} Rebalanced Moves, {n_ls} Custom Level-Up Learnsets, {n_tm} TM01–TM95 Additions ({n_tm_grants} grants) & {n_ext_tm} TML1 TM96–TM199 Additions ({n_ext_grants} grants)**',
-            f'`{len(enc)} / {len(enc)}` tables',
-            f'`{n_tr:,} / {n_tr:,}` active trainers',
-            f'**{n_curr} granular Law 2 counterplay milestones**',
-            f'**{n_dlg} in-game Law 2 Gym Guide & League briefings**',
+            'Starting a New Save (Required for Redux)',
+            'Difficulty Modes & Built-In QoL',
+            'Progression, Level Caps & Field Unlocks',
+            'Super Rod',
+            '₽5,000` Ability Capsule',
+            '₽1,200` League Ether',
+            f'**{n_tm125_cheap}** affordable Story TMs `<= ₽10,000`',
+            f'**{n_sp}** rebalanced species and forms',
+            f'**{n_moves}** updated moves',
+            f'**{n_ls}** custom learnsets',
+            f'**{len(enc)}** locations curated',
+            f'**{n_tr:,}** active trainers rebuilt',
+            f'**{n_curr}** boss counterplay plans',
+            f'**{n_dlg}** in-game Gym Guide/Cameo/League briefings',
+        ],
+        'docs/DIFFICULTY_ANATOMY.md': [
+            'Locked Design Invariant',
+            'Mega Scizor',
+            'TR3D',
+            '14→66',
+            '70→84→91→94→99',
         ],
     }
 
     forbidden_legacy = [
+        'Keep Burgh Mega-free',
+        'No enemy Megas until Badge 6+',
         '~494 Species + 85 Learnsets',
         '1,058 Species/Forms + 783 Learnsets',
         '1,062 Species/Forms + 834 Learnsets',
@@ -211,6 +239,17 @@ def verify_docs() -> list[str]:
         '15 Redux NARCs',
         '15 NARCs:',
         '15 NARCs',
+        '25 Redux NARCs',
+        '25 NARCs:',
+        '25 NARCs',
+        '50 `a/0/2/4` price updates',
+        '₽10,000 Ability Capsule',
+        'Cap Lv 72–62',
+        '72 → 74 → 75 → 76 → 78',
+        '72→74→75→76→78',
+        '+1..+5',
+        'Challenge +5',
+        'Will (80–82)',
         '632` pools',
         '(or Base + Redux)',
         'Base + Redux →',
@@ -226,6 +265,8 @@ def verify_docs() -> list[str]:
         'redux-on-nuzlocke.xdelta',
         'redux-with-nuzlocke.xdelta',
         'Layer 2b: Optional Nuzlocke',
+        '0 IVs across all 6 stats',
+        '0 IV / 0 EV',
     ]
 
     forbidden_patterns = [
@@ -316,6 +357,72 @@ def verify_docs() -> list[str]:
                 errs.append(f'docs/redux/{guide_name}: missing')
             elif committed.read_bytes() != generated.read_bytes():
                 errs.append(f'docs/redux/{guide_name}: byte-for-byte drift vs tools/generate_redux_docs.py (regenerate guides!)')
+
+    # Freshness check on compiled HTML Strategy Guide (docs/redux/redux_full_guide.html) vs live trainer data
+    html_guide = ROOT / 'docs' / 'redux' / 'redux_full_guide.html'
+    if html_guide.exists():
+        hg_txt = html_guide.read_text(encoding='utf-8', errors='ignore').replace('&nbsp;', ' ')
+        for stale_hg in (
+            'Elite Four Lv 72, Champion Iris R2 Lv 74',
+            'Johto Elite Four (Lv 82–88)',
+            'Rayquaza @ Life Orb',
+            'Lv 55 Gift Tyrogue',
+            'Lv 55 Gift Eevee',
+            'Falkner 72 → Bugsy 74 → Whitney 76',
+            'GOLDENROD RADIO TOWER · Lv 88',
+            'SUICUNE SEEKER · Lv 77',
+            'UNDELLA TOWN VILLA · Lv 74',
+            'Lv 10 Gift Kubfu',
+        ):
+            if stale_hg in hg_txt:
+                errs.append(f'docs/redux/redux_full_guide.html: stale guide content {stale_hg!r} — rebuild HTML guide!')
+        for fresh_hg in (
+            'Elite Four Lv 64–65, Champion Iris R2 Lv 66',
+            'Johto Elite Four (Lv 87–89)',
+            'Falkner 72 → Bugsy 74 → Whitney 78',
+            'Lv 66 Gift Tyrogue',
+            'Lv 66 Gift Eevee',
+            'GOLDENROD RADIO TOWER · Lv 80',
+            'RIVAL SHOWDOWN #3 · Lv 87',
+            'Lv 62 Gift Kubfu',
+            'Archaludon',
+        ):
+            if fresh_hg not in hg_txt:
+                errs.append(f'docs/redux/redux_full_guide.html: missing live Redux content {fresh_hg!r} — rebuild HTML guide!')
+
+    # Permanent Guide Dossier Level Parity Gate: every CHAPTER_STORY_DOSSIERS badge Lv NN must match live trainer max level!
+    from tools.guide import guide_content as _gc_v
+    _all_tr_v = {int(t['id']): t for t in (unova + johto + routes)}
+    for _ch_v, _ds_v in _gc_v.CHAPTER_STORY_DOSSIERS.items():
+        for _d_v in _ds_v:
+            _tids_v = [int(x) for x in _d_v.get('trainer_ids', [])]
+            if not _tids_v:
+                continue
+            _real_mx = max((max(p['level'] for p in _all_tr_v[tid]['pokemon']) for tid in _tids_v if tid in _all_tr_v), default=0)
+            for _mv in re.finditer(r'Lv\.?\s*(\d+)(?:\s*[–-]\s*(\d+))?', str(_d_v.get('badge', ''))):
+                _hi_v = int(_mv.group(2) or _mv.group(1))
+                if _hi_v != _real_mx:
+                    errs.append(f"tools/guide/guide_content.py: dossier {_d_v['title']!r} badge {_d_v['badge']!r} says Lv {_hi_v} != actual trainer max Lv {_real_mx}!")
+
+    # Permanent Guide Heart Scale Price & Fishing Odds Weight Guards
+    for _gfile in ('tools/guide/guide_content.py', 'tools/guide/build_full_guide.py', 'tools/guide/build_strategy_guide.py'):
+        _gp = ROOT / _gfile
+        if _gp.is_file():
+            _gtxt = _gp.read_text(encoding='utf-8')
+            if re.search(r'₽100\s+Heart\s+Scale|Heart\s+Scales?\s*(?:\(₽100\)|cost\s+only\s+₽100|are\s+now\s+just\s+₽100|₽100)', _gtxt, re.I):
+                errs.append(f'{_gfile}: stale ₽100 Heart Scale prose (actual ROM price is ₽1,000)!')
+    _bfg_txt = (ROOT / 'tools/guide/build_full_guide.py').read_text(encoding='utf-8')
+    if "'super_rod':        [40, 40, 15, 4, 1]" not in _bfg_txt or "'rippling_rod':     [40, 40, 15, 4, 1]" not in _bfg_txt:
+        errs.append("tools/guide/build_full_guide.py: SLOT_WEIGHTS super_rod/rippling_rod must use Gen 5 fishing weights [40, 40, 15, 4, 1]!")
+
+    # Permanent Stale Johto Level & Extended-Class (+256) Mislabel Guard
+    for _chk_doc in ('docs/REDUX_PHILOSOPHY.md', 'docs/redux/MILESTONES_AND_BOSSES.md', 'docs/redux/redux_full_guide.html'):
+        _cp = ROOT / _chk_doc
+        if _cp.is_file():
+            _ct = _cp.read_text(encoding='utf-8')
+            for _bad_tok in ('Victory Road (82–84)', 'Victory Road `82–84`', 'Kimono Girls (83–88)', 'Kimono Girls `83–88`', 'AZ (86–88)', 'AZ `86–88`', 'Fantina Grunt', 'Maylene Grunt', 'Juan Al'):
+                if _bad_tok in _ct:
+                    errs.append(f'{_chk_doc}: contains stale/mislabelled string {_bad_tok!r}!')
 
     return errs
 

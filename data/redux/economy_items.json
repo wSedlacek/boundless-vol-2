@@ -118,9 +118,9 @@
       "zone": "Castelia City",
       "split": 2,
       "expected_old": "Repel",
-      "new_item": "Occa Berry",
+      "new_item": "Charti Berry",
       "new_qty": 2,
-      "reason": "Replaces Repel with Fire-resist berries in Castelia"
+      "reason": "Castelia Rock-resist Charti Berry directly counters Burgh Dwebble Rock Tomb/Rock Blast (Occa Berry remains in Mart 9)"
     },
     {
       "kind": "overworld_ball",
@@ -168,9 +168,9 @@
       "zone": "Route 4",
       "split": 3,
       "expected_old": "Stardust",
-      "new_item": "Terrain Extender",
+      "new_item": "Star Piece",
       "new_qty": 1,
-      "reason": "Replaces Stardust with Terrain Extender on Route 4"
+      "reason": "Upgrades Route 4 Stardust to Star Piece (₽4,900 flexible cash before Nimbasa TMs; Terrain Extender remains in Mart 20 & Route 42)"
     },
     {
       "kind": "overworld_ball",
@@ -228,9 +228,9 @@
       "zone": "Route 16",
       "split": 3,
       "expected_old": "Heal Ball",
-      "new_item": "White Herb",
+      "new_item": "Linking Cord",
       "new_qty": 1,
-      "reason": "Replaces Heal Ball with White Herb on Route 16"
+      "reason": "Scarce early Linking Cord right outside Lostlorn Forest so Karrablast/Shelmet pay off near debut (White Herb stays in Mart 11 & Burned Tower)"
     },
     {
       "kind": "overworld_ball",
@@ -373,9 +373,9 @@
       "zone": "Celestial Tower",
       "split": 5,
       "expected_old": "Hyper Potion",
-      "new_item": "Kasib Berry",
-      "new_qty": 2,
-      "reason": "Replaces Hyper Potion with Ghost-resist berries in Celestial Tower"
+      "new_item": "Sun Stone",
+      "new_qty": 1,
+      "reason": "2nd mid-game Sun Stone exploration reward (Split 5 Celestial Tower, removes Split 3-7 single-copy crunch)"
     },
     {
       "kind": "overworld_ball",
@@ -433,9 +433,9 @@
       "zone": "Route 13",
       "split": 6,
       "expected_old": "Hyper Potion",
-      "new_item": "Yache Berry",
-      "new_qty": 2,
-      "reason": "Replaces Hyper Potion with Ice-resist berries on Route 13"
+      "new_item": "Shiny Stone",
+      "new_qty": 1,
+      "reason": "2nd mid-game Shiny Stone exploration reward (Split 6 Route 13, removes Split 5-7 single-copy crunch)"
     },
     {
       "kind": "overworld_ball",
@@ -661,9 +661,9 @@
       "zone": "Virbank City",
       "split": 1,
       "expected_old": "Antidote",
-      "new_item": "Pecha Berry",
+      "new_item": "Rare Candy",
       "new_qty": 3,
-      "reason": "Replaces Antidote with Pecha Berries for Roxie"
+      "reason": "Split 1 Virbank EXP buffer (replaces duplicate Pecha Berry; Edge EXP Cap prevents overleveling)"
     },
     {
       "kind": "hidden_item",
@@ -699,7 +699,7 @@
       "expected_old": "TinyMushroom",
       "new_item": "Sun Stone",
       "new_qty": 1,
-      "reason": "Replaces TinyMushroom with Big Root for Giga Drain/Drain Punch",
+      "reason": "Replaces TinyMushroom on Route 16 with scarce early Sun Stone",
       "note": "Scarce earned Sun Stone on Route 16 (Petilil->Lilligant / Cottonee->Whimsicott / Helioptile)"
     },
     {

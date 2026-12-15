@@ -1,4 +1,8 @@
-# Updating Upstream Patches
+# Updating Upstream Patches & Save Compatibility
+
+> **Player Save Compatibility Notice:**
+> - **Layer 1 Base Enhanced:** Existing Layer 1 Base saves remain forward-compatible across Base updates.
+> - **Layer 2a Optional Redux (New Save Required):** Start a **new save file** when adopting Layer 2a Redux. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough vanilla or Layer 1 Base save on Redux leaves existing Pokémon with pre-Redux abilities and mismatched retyped movesets.
 
 This repository tracks every upstream patch in `patches/upstream/` and pins versions, commits, and SHA-256 hashes in [`patches/manifest.json`](../patches/manifest.json).
 

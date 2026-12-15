@@ -8,13 +8,13 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 60,
       "pokemon": [
         {
           "species": "Tepig",
           "level": 5,
-          "ability": "Rock Head",
+          "ability": "Intimidate",
           "moves": [
             "Tackle",
             "Tail Whip"
@@ -30,13 +30,13 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 60,
       "pokemon": [
         {
           "species": "Oshawott",
           "level": 5,
-          "ability": "Regenerator",
+          "ability": "Torrent",
           "moves": [
             "Tackle",
             "Tail Whip"
@@ -52,13 +52,13 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 60,
       "pokemon": [
         {
           "species": "Snivy",
           "level": 5,
-          "ability": "Adaptability",
+          "ability": "Overgrow",
           "moves": [
             "Tackle",
             "Leer"
@@ -74,7 +74,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 100,
       "pokemon": [
         {
@@ -85,7 +85,8 @@
             "Lick",
             "Fury Swipes",
             "Fake Tears"
-          ]
+          ],
+          "ability": "Pickup"
         },
         {
           "species": "Tandemaus",
@@ -95,7 +96,8 @@
             "Echoed Voice",
             "Baby-Doll Eyes",
             "Round"
-          ]
+          ],
+          "ability": "Technician"
         },
         {
           "species": "Litleo",
@@ -106,7 +108,8 @@
             "Tackle",
             "Leer"
           ],
-          "item": "Oran Berry"
+          "item": "Oran Berry",
+          "ability": "Competitive"
         }
       ],
       "note": "Foreshadows Cheren Work Up tempo"
@@ -118,7 +121,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 100,
       "pokemon": [
         {
@@ -129,7 +132,8 @@
             "Defense Curl",
             "Foresight",
             "Endure"
-          ]
+          ],
+          "ability": "Scrappy"
         },
         {
           "species": "Minccino",
@@ -151,7 +155,8 @@
             "Tail Whip",
             "Round"
           ],
-          "item": "Oran Berry"
+          "item": "Oran Berry",
+          "ability": "Dry Skin"
         }
       ],
       "note": "Foreshadows priority & stat-drop tempo"
@@ -163,7 +168,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 120,
       "pokemon": [
         {
@@ -210,7 +215,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 200,
       "pokemon": [
         {
@@ -270,7 +275,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 120,
       "pokemon": [
         {
@@ -317,7 +322,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 120,
       "pokemon": [
         {
@@ -364,7 +369,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 120,
       "pokemon": [
         {
@@ -411,7 +416,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 1,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 120,
       "pokemon": [
         {
@@ -422,7 +427,8 @@
             "Mud-Slap",
             "Disable",
             "Pound"
-          ]
+          ],
+          "ability": "Poison Touch"
         },
         {
           "species": "Mareanie",
@@ -432,7 +438,8 @@
             "Poison Sting",
             "Peck",
             "Bite"
-          ]
+          ],
+          "ability": "Regenerator"
         },
         {
           "species": "Stunky",
@@ -443,7 +450,8 @@
             "Bite",
             "Feint"
           ],
-          "item": "Oran Berry"
+          "item": "Oran Berry",
+          "ability": "Neutralizing Gas"
         }
       ],
       "note": "Foreshadows Toxic Spikes & Acid Spray"
@@ -455,7 +463,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 1,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 120,
       "pokemon": [
         {
@@ -466,7 +474,8 @@
             "Poison Fang",
             "Rollout",
             "Defense Curl"
-          ]
+          ],
+          "ability": "Speed Boost"
         },
         {
           "species": "Koffing",
@@ -476,7 +485,8 @@
             "Incinerate",
             "Clear Smog",
             "Assurance"
-          ]
+          ],
+          "ability": "Levitate"
         },
         {
           "species": "Shroodle",
@@ -487,7 +497,8 @@
             "Fury Swipes",
             "Taunt"
           ],
-          "item": "Oran Berry"
+          "item": "Oran Berry",
+          "ability": "Prankster"
         }
       ],
       "note": "Foreshadows Venoshock payoff"
@@ -499,7 +510,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 1,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
@@ -522,7 +533,8 @@
             "Growl",
             "Tearful Look"
           ],
-          "item": "Eviolite"
+          "item": "Eviolite",
+          "ability": "Punk Rock"
         },
         {
           "species": "Salandit",
@@ -531,7 +543,7 @@
             "Venoshock",
             "Flame Charge",
             "Toxic",
-            "Smog"
+            "Taunt"
           ],
           "ability": "Corrosion"
         },
@@ -557,7 +569,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 1,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -631,7 +643,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 150,
       "pokemon": [
         {
@@ -653,7 +665,8 @@
             "Bite",
             "Volt Switch",
             "Nuzzle"
-          ]
+          ],
+          "ability": "Strong Jaw"
         },
         {
           "species": "Pignite",
@@ -677,7 +690,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 150,
       "pokemon": [
         {
@@ -699,7 +712,8 @@
             "Bite",
             "Volt Switch",
             "Nuzzle"
-          ]
+          ],
+          "ability": "Strong Jaw"
         },
         {
           "species": "Dewott",
@@ -723,7 +737,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 150,
       "pokemon": [
         {
@@ -745,7 +759,8 @@
             "Bite",
             "Volt Switch",
             "Nuzzle"
-          ]
+          ],
+          "ability": "Strong Jaw"
         },
         {
           "species": "Servine",
@@ -769,17 +784,18 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
-          "species": "Surskit",
+          "species": "Tarountula",
           "level": 20,
+          "ability": "Insomnia",
           "moves": [
+            "Sticky Web",
             "Struggle Bug",
-            "Water Pulse",
-            "Quick Attack",
-            "Sweet Scent"
+            "Assurance",
+            "Bug Bite"
           ]
         },
         {
@@ -791,7 +807,8 @@
             "Protect",
             "String Shot"
           ],
-          "item": "Oran Berry"
+          "item": "Oran Berry",
+          "ability": "Sharpness"
         }
       ],
       "note": "Foreshadows Struggle Bug + Sticky Web"
@@ -803,7 +820,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
@@ -826,7 +843,8 @@
             "Stealth Rock",
             "Protect"
           ],
-          "item": "Oran Berry"
+          "item": "Oran Berry",
+          "ability": "Sturdy"
         }
       ],
       "note": "Foreshadows Stealth Rock + Bug/Rock anti-Fire tech"
@@ -838,19 +856,19 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
-          "species": "Shelmet",
+          "species": "Scyther",
           "level": 20,
+          "ability": "Sharpness",
           "moves": [
-            "Struggle Bug",
-            "Mega Drain",
-            "Acid",
-            "Protect"
-          ],
-          "ability": "Sheer Force"
+            "Quick Attack",
+            "Aerial Ace",
+            "Fury Cutter",
+            "Struggle Bug"
+          ]
         },
         {
           "species": "Dottler",
@@ -861,10 +879,11 @@
             "Reflect",
             "Light Screen"
           ],
-          "item": "Light Clay"
+          "item": "Light Clay",
+          "ability": "Psychic Surge"
         }
       ],
-      "note": "Foreshadows Screens + Bug tempo"
+      "note": "Foreshadows Technician priority (Scyther Quick Attack) + Light Clay Screens before Mega Scizor"
     },
     {
       "id": 154,
@@ -873,7 +892,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 150,
       "pokemon": [
         {
@@ -907,7 +926,7 @@
           "moves": [
             "Bullet Punch",
             "Pounce",
-            "Quick Attack",
+            "Aerial Ace",
             "Dual Wingbeat"
           ]
         },
@@ -924,7 +943,7 @@
           ]
         }
       ],
-      "note": "Split 2 Normal (4 mons, zero Mega): Sticky Web -> Sturdy Dwebble -> Leavanny Ace"
+      "note": "Split 2 Normal (4 mons): Sticky Web -> Sturdy Dwebble -> Mega Scizor -> Leavanny Ace"
     },
     {
       "id": 766,
@@ -933,7 +952,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 240,
       "pokemon": [
         {
@@ -954,7 +973,7 @@
           "ability": "Sturdy",
           "item": "Eviolite",
           "moves": [
-            "Stealth Rock",
+            "Protect",
             "Rock Blast",
             "Skitter Smack",
             "Rock Polish"
@@ -981,7 +1000,7 @@
             "Bullet Punch",
             "Pounce",
             "Dual Wingbeat",
-            "Pursuit"
+            "Aerial Ace"
           ]
         },
         {
@@ -997,7 +1016,7 @@
           ]
         }
       ],
-      "note": "Split 2 Challenge (5 mons): First Challenge Mega (Mega Beedrill <=505 BST) + Leavanny Ace"
+      "note": "Split 2 Challenge (5 mons): Sticky Web -> Sturdy Eviolite Dwebble -> Vivillon -> Mega Scizor -> Leavanny Ace"
     },
     {
       "id": 358,
@@ -1006,7 +1025,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 180,
       "pokemon": [
         {
@@ -1042,7 +1061,8 @@
             "Bullet Punch",
             "Agility"
           ],
-          "item": "Eviolite"
+          "item": "Metal Coat",
+          "ability": "Clear Body"
         },
         {
           "species": "Klink",
@@ -1053,7 +1073,8 @@
             "Shift Gear",
             "Protect"
           ],
-          "item": "Sitrus Berry"
+          "item": "Sitrus Berry",
+          "ability": "Clear Body"
         }
       ],
       "note": "Route 4 Colress science test"
@@ -1065,7 +1086,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 160,
       "pokemon": [
         {
@@ -1088,7 +1109,8 @@
             "Electro Ball",
             "Taunt"
           ],
-          "item": "Sitrus Berry"
+          "item": "Sitrus Berry",
+          "ability": "Aftermath"
         }
       ],
       "note": "Foreshadows Volt Switch momentum"
@@ -1100,7 +1122,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 160,
       "pokemon": [
         {
@@ -1111,7 +1133,8 @@
             "Power Gem",
             "Thunder Wave",
             "Cotton Guard"
-          ]
+          ],
+          "ability": "Mold Breaker"
         },
         {
           "species": "Kilowattrel",
@@ -1135,7 +1158,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 160,
       "pokemon": [
         {
@@ -1147,7 +1170,8 @@
             "Light Screen",
             "Signal Beam"
           ],
-          "item": "Light Clay"
+          "item": "Light Clay",
+          "ability": "Mold Breaker"
         },
         {
           "species": "Furfrou",
@@ -1171,7 +1195,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 165,
       "pokemon": [
         {
@@ -1242,7 +1266,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -1318,7 +1342,7 @@
           ]
         }
       ],
-      "note": "Split 3 Challenge (6 mons): Electric Surge + Mega Ampharos + Life Orb Zebstrika Ace"
+      "note": "Split 3 Challenge (6 mons): Electric Surge + Mega Eelektross + Life Orb Zebstrika Ace"
     },
     {
       "id": 319,
@@ -1327,7 +1351,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 170,
       "pokemon": [
         {
@@ -1362,7 +1386,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 170,
       "pokemon": [
         {
@@ -1373,7 +1397,8 @@
             "Rock Slide",
             "Knock Off",
             "Bulk Up"
-          ]
+          ],
+          "ability": "No Guard"
         },
         {
           "species": "Marowak",
@@ -1384,7 +1409,7 @@
             "Rock Slide",
             "Brick Break"
           ],
-          "ability": "Rock Head"
+          "ability": "Battle Armor"
         },
         {
           "species": "Baltoy",
@@ -1395,7 +1420,8 @@
             "Reflect",
             "Sandstorm"
           ],
-          "item": "Smooth Rock"
+          "item": "Smooth Rock",
+          "ability": "Levitate"
         }
       ],
       "note": "Foreshadows Ground coverage & Sandstorm duration"
@@ -1407,7 +1433,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 170,
       "pokemon": [
         {
@@ -1442,7 +1468,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 170,
       "pokemon": [
         {
@@ -1453,7 +1479,8 @@
             "Stomping Tantrum",
             "DynamicPunch",
             "Rock Polish"
-          ]
+          ],
+          "ability": "Iron Fist"
         },
         {
           "species": "Donphan",
@@ -1477,16 +1504,16 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 175,
       "pokemon": [
         {
           "species": "Hippowdon",
-          "level": 33,
+          "level": 34,
           "moves": [
             "Stealth Rock",
             "Earthquake",
-            "Body Press",
+            "Roar",
             "Slack Off"
           ],
           "item": "Smooth Rock",
@@ -1548,12 +1575,12 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
           "species": "Hippowdon",
-          "level": 33,
+          "level": 34,
           "moves": [
             "Stealth Rock",
             "Earthquake",
@@ -1600,13 +1627,13 @@
           "ability": "Poison Heal"
         },
         {
-          "species": "Krookodile",
+          "species": "Donphan",
           "level": 34,
-          "ability": "Intimidate",
-          "item": "Focus Sash",
+          "ability": "Sturdy",
+          "item": "Rocky Helmet",
           "moves": [
-            "Earthquake",
-            "Crunch",
+            "StompingTantrum",
+            "Knock Off",
             "Rock Slide",
             "Stealth Rock"
           ]
@@ -1624,7 +1651,7 @@
           "ability": "Sand Rush"
         }
       ],
-      "note": "Split 4 Challenge (6 mons): Poison Heal Gliscor + Mega Steelix + Life Orb Sand Rush Excadrill Ace"
+      "note": "Split 4 Challenge (6 mons): Poison Heal Gliscor + Mega Excadrill + Sand Rush Excadrill core"
     },
     {
       "id": 368,
@@ -1633,7 +1660,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 200,
       "pokemon": [
         {
@@ -1652,8 +1679,8 @@
           "species": "Boltund",
           "level": 34,
           "moves": [
-            "Wild Charge",
-            "Crunch",
+            "Thunder Fang",
+            "Bite",
             "Play Rough",
             "Volt Switch"
           ],
@@ -1661,15 +1688,15 @@
           "ability": "Strong Jaw"
         },
         {
-          "species": "Emboar",
+          "species": "Pignite",
           "level": 35,
           "moves": [
-            "Flare Blitz",
+            "Fire Punch",
             "Earthquake",
-            "Brick Break",
-            "Wild Charge"
+            "Bulk Up",
+            "Brick Break"
           ],
-          "item": "Life Orb",
+          "item": "Eviolite",
           "ability": "Intimidate"
         }
       ],
@@ -1682,7 +1709,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 200,
       "pokemon": [
         {
@@ -1701,8 +1728,8 @@
           "species": "Boltund",
           "level": 34,
           "moves": [
-            "Wild Charge",
-            "Crunch",
+            "Thunder Fang",
+            "Bite",
             "Play Rough",
             "Volt Switch"
           ],
@@ -1710,15 +1737,15 @@
           "ability": "Strong Jaw"
         },
         {
-          "species": "Samurott",
+          "species": "Dewott",
           "level": 35,
           "moves": [
-            "Razor Shell",
+            "Scald",
             "Sacred Sword",
-            "Ice Beam",
-            "Flip Turn"
+            "Air Slash",
+            "Knock Off"
           ],
-          "item": "Life Orb",
+          "item": "Eviolite",
           "ability": "Sharpness"
         }
       ],
@@ -1731,7 +1758,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 200,
       "pokemon": [
         {
@@ -1750,8 +1777,8 @@
           "species": "Boltund",
           "level": 34,
           "moves": [
-            "Wild Charge",
-            "Crunch",
+            "Thunder Fang",
+            "Bite",
             "Play Rough",
             "Volt Switch"
           ],
@@ -1759,15 +1786,15 @@
           "ability": "Strong Jaw"
         },
         {
-          "species": "Serperior",
+          "species": "Servine",
           "level": 35,
           "moves": [
-            "Giga Drain",
+            "Leaf Blade",
             "Dragon Pulse",
-            "Aura Sphere",
-            "Glare"
+            "Knock Off",
+            "Leech Seed"
           ],
-          "item": "Life Orb",
+          "item": "Eviolite",
           "ability": "Adaptability"
         }
       ],
@@ -1780,7 +1807,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -1815,7 +1842,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -1828,7 +1855,7 @@
             "Roost"
           ],
           "item": "Sitrus Berry",
-          "ability": "Serene Grace"
+          "ability": "Super Luck"
         },
         {
           "species": "Sigilyph",
@@ -1851,7 +1878,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -1886,7 +1913,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -1921,7 +1948,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -1933,7 +1960,7 @@
             "Earthquake",
             "Taunt"
           ],
-          "ability": "Rock Head"
+          "ability": "Tough Claws"
         },
         {
           "species": "Archeops",
@@ -1944,7 +1971,7 @@
             "U-turn",
             "Earth Power"
           ],
-          "ability": "Rock Head"
+          "ability": "Tough Claws"
         }
       ],
       "note": "Foreshadows Rock/Flying speed control"
@@ -1956,7 +1983,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 185,
       "pokemon": [
         {
@@ -1965,7 +1992,7 @@
           "moves": [
             "Stealth Rock",
             "Brave Bird",
-            "Body Press",
+            "Whirlwind",
             "Roost"
           ],
           "item": "Rocky Helmet",
@@ -2018,7 +2045,7 @@
           "ability": "No Guard"
         }
       ],
-      "note": "Split 5 Normal (6 mons): First Normal Mega (Altaria) + Gale Wings Tailwind -> iconic Swanna Ace"
+      "note": "Split 5 Normal (5 mons): Mega Altaria + Gale Wings Tailwind -> iconic Swanna Ace"
     },
     {
       "id": 769,
@@ -2027,7 +2054,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 5,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -2112,7 +2139,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -2152,18 +2179,6 @@
           "ability": "Sap Sipper"
         },
         {
-          "species": "Boltund",
-          "level": 41,
-          "moves": [
-            "Wild Charge",
-            "Crunch",
-            "Play Rough",
-            "Volt Switch"
-          ],
-          "item": "Expert Belt",
-          "ability": "Strong Jaw"
-        },
-        {
           "species": "Scrafty",
           "level": 42,
           "moves": [
@@ -2197,7 +2212,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -2217,7 +2232,7 @@
           "level": 41,
           "moves": [
             "Giga Drain",
-            "Ice Beam",
+            "Focus Blast",
             "Grass Knot",
             "Acrobatics"
           ],
@@ -2235,18 +2250,6 @@
           ],
           "item": "Assault Vest",
           "ability": "Sap Sipper"
-        },
-        {
-          "species": "Boltund",
-          "level": 41,
-          "moves": [
-            "Wild Charge",
-            "Crunch",
-            "Play Rough",
-            "Volt Switch"
-          ],
-          "item": "Expert Belt",
-          "ability": "Strong Jaw"
         },
         {
           "species": "Scrafty",
@@ -2282,7 +2285,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -2302,12 +2305,12 @@
           "level": 41,
           "moves": [
             "Flamethrower",
-            "Ice Beam",
+            "Focus Blast",
             "Grass Knot",
             "Acrobatics"
           ],
           "item": "Sitrus Berry",
-          "ability": "Solar Power"
+          "ability": "Sheer Force"
         },
         {
           "species": "Bouffalant",
@@ -2320,18 +2323,6 @@
           ],
           "item": "Assault Vest",
           "ability": "Sap Sipper"
-        },
-        {
-          "species": "Boltund",
-          "level": 41,
-          "moves": [
-            "Wild Charge",
-            "Crunch",
-            "Play Rough",
-            "Volt Switch"
-          ],
-          "item": "Expert Belt",
-          "ability": "Strong Jaw"
         },
         {
           "species": "Scrafty",
@@ -2367,7 +2358,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2379,7 +2370,8 @@
             "Rock Slide",
             "Stealth Rock"
           ],
-          "item": "Eviolite"
+          "item": "Rocky Helmet",
+          "ability": "Rough Skin"
         },
         {
           "species": "Zweilous",
@@ -2390,7 +2382,8 @@
             "Fire Fang",
             "Body Slam"
           ],
-          "item": "Eviolite"
+          "item": "Sitrus Berry",
+          "ability": "Hustle"
         },
         {
           "species": "Fraxure",
@@ -2401,7 +2394,8 @@
             "Iron Head",
             "X-Scissor"
           ],
-          "item": "Eviolite"
+          "item": "Eviolite",
+          "ability": "Mold Breaker"
         }
       ],
       "note": "Foreshadows Dragon Tail phazing & DD Fraxure"
@@ -2413,7 +2407,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2461,7 +2455,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2485,7 +2479,8 @@
             "Sludge Bomb",
             "Acid Armor"
           ],
-          "item": "Eviolite"
+          "item": "Eviolite",
+          "ability": "Sap Sipper"
         },
         {
           "species": "Druddigon",
@@ -2509,7 +2504,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "triple",
+      "battle_format": "Triple",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2533,7 +2528,8 @@
             "Will-O-Wisp",
             "U-turn"
           ],
-          "item": "Eviolite"
+          "item": "Eviolite",
+          "ability": "Clear Body"
         },
         {
           "species": "Druddigon",
@@ -2558,7 +2554,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "rotation",
+      "battle_format": "Rotation",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2582,7 +2578,8 @@
             "Body Press",
             "Thunderbolt"
           ],
-          "item": "Assault Vest"
+          "item": "Assault Vest",
+          "ability": "Light Metal"
         },
         {
           "species": "Druddigon",
@@ -2606,7 +2603,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 195,
       "pokemon": [
         {
@@ -2668,7 +2665,7 @@
           "ability": "Mold Breaker"
         }
       ],
-      "note": "Split 6 Normal (6 mons): Glare/Rough Skin Druddigon + upgraded Flygon -> Lum DD Haxorus Ace"
+      "note": "Split 6 Normal (5 mons): Glare/Rough Skin Druddigon + Mega Drampa -> Lum DD Haxorus Ace"
     },
     {
       "id": 770,
@@ -2677,7 +2674,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -2753,7 +2750,7 @@
           "ability": "Mold Breaker"
         }
       ],
-      "note": "Split 6 Challenge (6 mons): Mega Sceptile + Scarf Tinted Lens Flygon + Sash DD Haxorus Ace"
+      "note": "Split 6 Challenge (6 mons): Mega Drampa + Scarf Tinted Lens Flygon + Sash DD Haxorus Ace"
     },
     {
       "id": 704,
@@ -2762,7 +2759,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 6,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -2823,12 +2820,12 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 230,
       "pokemon": [
         {
           "species": "Abomasnow",
-          "level": 47,
+          "level": 50,
           "moves": [
             "Blizzard",
             "Wood Hammer",
@@ -2840,7 +2837,7 @@
         },
         {
           "species": "Cryogonal",
-          "level": 47,
+          "level": 50,
           "moves": [
             "Freeze-Dry",
             "Blizzard",
@@ -2852,7 +2849,7 @@
         },
         {
           "species": "Cetitan",
-          "level": 47,
+          "level": 50,
           "moves": [
             "Icicle Crash",
             "Liquidation",
@@ -2864,7 +2861,7 @@
         },
         {
           "species": "Weavile",
-          "level": 48,
+          "level": 51,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -2883,13 +2880,13 @@
       "role": "evil_boss",
       "mode": "Normal",
       "region": "Unova",
-      "split": 6,
-      "battle_format": "single",
+      "split": 7,
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
           "species": "Sneasler",
-          "level": 46,
+          "level": 49,
           "moves": [
             "Close Combat",
             "Dire Claw",
@@ -2901,7 +2898,7 @@
         },
         {
           "species": "Bisharp",
-          "level": 46,
+          "level": 49,
           "moves": [
             "Iron Head",
             "Sucker Punch",
@@ -2912,27 +2909,28 @@
           "ability": "Defiant"
         },
         {
-          "species": "Absol",
-          "level": 46,
+          "species": "Zoroark",
+          "level": 49,
+          "item": "Focus Sash",
+          "ability": "Illusion",
           "moves": [
-            "Night Slash",
-            "Play Rough",
-            "Close Combat",
-            "Swords Dance"
-          ],
-          "item": "Absolite",
-          "ability": "Sharpness"
+            "Dark Pulse",
+            "Flamethrower",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ]
         },
         {
-          "species": "Kingambit",
-          "level": 47,
+          "species": "Weavile",
+          "level": 50,
           "moves": [
-            "Kowtow Cleave",
-            "Iron Head",
-            "Sucker Punch",
-            "Low Kick"
+            "Triple Axel",
+            "Knock Off",
+            "Ice Spinner",
+            "Night Slash"
           ],
-          "item": "BlackGlasses"
+          "item": "Expert Belt",
+          "ability": "Technician"
         }
       ],
       "note": "Shadow Triad Opelucid ambush"
@@ -2944,7 +2942,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -2992,7 +2990,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -3029,7 +3027,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -3066,7 +3064,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -3103,7 +3101,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 205,
       "pokemon": [
         {
@@ -3171,7 +3169,7 @@
           "moves": [
             "Water Spout",
             "Shadow Ball",
-            "Ice Beam",
+            "Taunt",
             "Recover"
           ],
           "item": "Sitrus Berry",
@@ -3187,7 +3185,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -3263,7 +3261,7 @@
           "ability": "Water Absorb"
         }
       ],
-      "note": "Split 7 Challenge (6 mons): Drizzle + Choice Band Skewda + Mega Swampert + Hex Jellicent Ace"
+      "note": "Split 7 Challenge (6 mons): Drizzle + Choice Band Barraskewda + Mega Starmie + Hex Jellicent Ace"
     },
     {
       "id": 497,
@@ -3272,7 +3270,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 240,
       "pokemon": [
         {
@@ -3345,7 +3343,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 240,
       "pokemon": [
         {
@@ -3361,27 +3359,29 @@
           "ability": "Unburden"
         },
         {
-          "species": "Scizor",
+          "species": "Accelgor",
+          "form": 0,
           "level": 51,
-          "moves": [
-            "Bullet Punch",
-            "U-turn",
-            "Close Combat",
-            "Swords Dance"
-          ],
           "item": "Life Orb",
-          "ability": "Technician"
+          "ability": "Sheer Force",
+          "moves": [
+            "Bug Buzz",
+            "Sludge Bomb",
+            "Focus Blast",
+            "Energy Ball"
+          ]
         },
         {
-          "species": "Kingambit",
+          "species": "Bisharp",
           "level": 51,
           "moves": [
-            "Kowtow Cleave",
+            "Night Slash",
             "Iron Head",
             "Sucker Punch",
             "Swords Dance"
           ],
-          "item": "Leftovers"
+          "item": "Eviolite",
+          "ability": "Defiant"
         },
         {
           "species": "Malamar",
@@ -3405,7 +3405,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 240,
       "pokemon": [
         {
@@ -3466,7 +3466,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 7,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 240,
       "pokemon": [
         {
@@ -3486,7 +3486,7 @@
           "level": 51,
           "moves": [
             "Shadow Sneak",
-            "Shadow Punch",
+            "Poltergeist",
             "Drain Punch",
             "Earthquake"
           ],
@@ -3527,12 +3527,12 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
           "species": "Magnezone",
-          "level": 53,
+          "level": 55,
           "moves": [
             "Elec. Terrain",
             "Volt Switch",
@@ -3544,7 +3544,7 @@
         },
         {
           "species": "Vikavolt",
-          "level": 53,
+          "level": 55,
           "moves": [
             "Bug Buzz",
             "Rising Voltage",
@@ -3556,19 +3556,20 @@
         },
         {
           "species": "Rotom",
-          "level": 53,
+          "level": 55,
           "moves": [
             "Volt Switch",
             "Hydro Pump",
             "Will-O-Wisp",
             "Pain Split"
           ],
-          "item": "Leftovers",
-          "form": 2
+          "item": "Sitrus Berry",
+          "form": 2,
+          "ability": "Levitate"
         },
         {
           "species": "Beheeyem",
-          "level": 54,
+          "level": 56,
           "moves": [
             "Psychic",
             "Rising Voltage",
@@ -3580,7 +3581,7 @@
         },
         {
           "species": "Metagross",
-          "level": 54,
+          "level": 56,
           "moves": [
             "Meteor Mash",
             "Earthquake",
@@ -3592,7 +3593,7 @@
         },
         {
           "species": "Klinklang",
-          "level": 55,
+          "level": 57,
           "moves": [
             "Shift Gear",
             "Gear Grind",
@@ -3612,7 +3613,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -3697,7 +3698,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -3740,7 +3741,7 @@
           "species": "Boltund",
           "level": 57,
           "moves": [
-            "Wild Charge",
+            "Supercell Slam",
             "Crunch",
             "Play Rough",
             "Volt Switch"
@@ -3782,7 +3783,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -3802,7 +3803,7 @@
           "level": 57,
           "moves": [
             "Leaf Storm",
-            "Ice Beam",
+            "Focus Blast",
             "Grass Knot",
             "Nasty Plot"
           ],
@@ -3825,7 +3826,7 @@
           "species": "Boltund",
           "level": 57,
           "moves": [
-            "Wild Charge",
+            "Supercell Slam",
             "Crunch",
             "Play Rough",
             "Volt Switch"
@@ -3867,7 +3868,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -3887,12 +3888,12 @@
           "level": 57,
           "moves": [
             "Fire Blast",
-            "Ice Beam",
+            "Focus Blast",
             "Grass Knot",
             "Nasty Plot"
           ],
           "item": "Focus Sash",
-          "ability": "Solar Power"
+          "ability": "Sheer Force"
         },
         {
           "species": "Bouffalant",
@@ -3910,7 +3911,7 @@
           "species": "Boltund",
           "level": 57,
           "moves": [
-            "Wild Charge",
+            "Supercell Slam",
             "Crunch",
             "Play Rough",
             "Volt Switch"
@@ -3952,7 +3953,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -3973,7 +3974,7 @@
           "moves": [
             "Earthquake",
             "Poltergeist",
-            "DynamicPunch",
+            "Drain Punch",
             "Rock Slide"
           ],
           "ability": "No Guard"
@@ -4014,7 +4015,7 @@
           "ability": "Flash Fire"
         }
       ],
-      "note": "Shauntal Normal: Hex/Will-O-Wisp Ghost + Mega Gengar -> Chandelure Ace"
+      "note": "Shauntal Normal: Hex/Will-O-Wisp Ghost + Focus Sash Gengar -> Mega Chandelure Ace"
     },
     {
       "id": 772,
@@ -4023,7 +4024,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -4044,7 +4045,7 @@
           "moves": [
             "Earthquake",
             "Poltergeist",
-            "DynamicPunch",
+            "Superpower",
             "Ice Punch"
           ],
           "item": "Choice Band",
@@ -4071,7 +4072,7 @@
             "Bulk Up",
             "Taunt"
           ],
-          "item": "Leftovers",
+          "item": "Rocky Helmet",
           "ability": "Defiant"
         },
         {
@@ -4099,7 +4100,7 @@
           "ability": "Infiltrator"
         }
       ],
-      "note": "Shauntal Challenge: Annihilape + Mega Gengar + Infiltrator Chandelure Ace"
+      "note": "Shauntal Challenge: Annihilape + Focus Sash Gengar -> Infiltrator Mega Chandelure Ace"
     },
     {
       "id": 40,
@@ -4108,7 +4109,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -4147,15 +4148,16 @@
           "ability": "Intimidate"
         },
         {
-          "species": "Weavile",
+          "species": "Houndoom",
           "level": 59,
+          "item": "Life Orb",
+          "ability": "Flash Fire",
           "moves": [
-            "Icicle Crash",
-            "Knock Off",
-            "Ice Shard",
-            "Low Kick"
-          ],
-          "ability": "Technician"
+            "Dark Pulse",
+            "Flamethrower",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ]
         },
         {
           "species": "Absol",
@@ -4179,7 +4181,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -4187,7 +4189,7 @@
           "level": 58,
           "moves": [
             "Fake Out",
-            "Thunder Wave",
+            "Taunt",
             "Encore",
             "Parting Shot"
           ],
@@ -4264,7 +4266,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -4305,10 +4307,10 @@
           "species": "Lucario",
           "level": 59,
           "moves": [
-            "Close Combat",
-            "Meteor Mash",
-            "Bullet Punch",
-            "Swords Dance"
+            "Aura Sphere",
+            "Flash Cannon",
+            "Dark Pulse",
+            "Vacuum Wave"
           ],
           "item": "Lucarionite",
           "ability": "Adaptability"
@@ -4335,7 +4337,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -4420,7 +4422,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -4455,7 +4457,7 @@
             "Shadow Ball",
             "Recover"
           ],
-          "item": "Leftovers",
+          "item": "Life Orb",
           "ability": "Magic Guard"
         },
         {
@@ -4491,7 +4493,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -4576,7 +4578,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -4587,18 +4589,19 @@
             "Dark Pulse",
             "Flamethrower",
             "Flash Cannon"
-          ]
+          ],
+          "ability": "Levitate"
         },
         {
           "species": "Druddigon",
           "level": 60,
+          "ability": "Rough Skin",
           "moves": [
             "Stealth Rock",
             "Dragon Tail",
             "Fire Punch",
             "Gunk Shot"
-          ],
-          "ability": "Rough Skin"
+          ]
         },
         {
           "species": "Goodra",
@@ -4613,16 +4616,16 @@
           "ability": "Sap Sipper"
         },
         {
-          "species": "Kommo-o",
+          "species": "Salamence",
           "level": 61,
+          "item": "Salamencite",
+          "ability": "Intimidate",
           "moves": [
-            "Close Combat",
-            "Scale Shot",
-            "Poison Jab",
-            "Dragon Dance"
-          ],
-          "item": "Sitrus Berry",
-          "ability": "Bulletproof"
+            "Double-Edge",
+            "Earthquake",
+            "Flamethrower",
+            "Roost"
+          ]
         },
         {
           "species": "Dragonite",
@@ -4649,7 +4652,7 @@
           "ability": "Mold Breaker"
         }
       ],
-      "note": "Champion Iris Normal (Cap 74): Iconic Unova Champion squad -> Focus Sash DD Haxorus Ace"
+      "note": "Champion Iris Normal (Cap 62): Iconic Unova Champion squad with Mega Salamence -> Focus Sash DD Haxorus Ace"
     },
     {
       "id": 776,
@@ -4658,7 +4661,7 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -4670,7 +4673,8 @@
             "Fire Blast",
             "U-turn"
           ],
-          "item": "Choice Scarf"
+          "item": "Choice Scarf",
+          "ability": "Levitate"
         },
         {
           "species": "Goodra",
@@ -4733,7 +4737,7 @@
           "ability": "Mold Breaker"
         }
       ],
-      "note": "Champion Iris Challenge (Cap 74): Scarf Hydreigon + Mega Salamence + Multiscale Dragonite -> Sash DD Haxorus Ace"
+      "note": "Champion Iris Challenge (Cap 62): Scarf Hydreigon + Mega Salamence + Multiscale Dragonite -> Sash DD Haxorus Ace"
     },
     {
       "id": 175,
@@ -4742,7 +4746,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 0,
-      "battle_format": "double",
+      "battle_format": "Double",
       "default_ivs": 100,
       "pokemon": [
         {
@@ -4753,7 +4757,8 @@
             "Scratch",
             "Tail Whip",
             "Double Kick"
-          ]
+          ],
+          "ability": "Sheer Force"
         },
         {
           "species": "Nidoran M",
@@ -4763,7 +4768,8 @@
             "Peck",
             "Focus Energy",
             "Double Kick"
-          ]
+          ],
+          "ability": "Sheer Force"
         },
         {
           "species": "Volbeat",
@@ -4771,7 +4777,7 @@
           "moves": [
             "Round",
             "Quick Attack",
-            "Confuse Ray",
+            "Struggle Bug",
             "Thunder Wave"
           ],
           "ability": "Prankster"
@@ -4798,7 +4804,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -4822,7 +4828,8 @@
             "Wild Charge",
             "Close Combat"
           ],
-          "item": "Choice Band"
+          "item": "Choice Band",
+          "ability": "Intimidate"
         },
         {
           "species": "Thundurus",
@@ -4858,7 +4865,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
@@ -4869,7 +4876,8 @@
             "Quick Attack",
             "Aerial Ace",
             "Endeavor"
-          ]
+          ],
+          "ability": "Intimidate"
         },
         {
           "species": "Sandile",
@@ -4879,16 +4887,17 @@
             "Bulldoze",
             "Bite",
             "Sand Tomb"
-          ]
+          ],
+          "ability": "Intimidate"
         },
         {
-          "species": "Electrode",
+          "species": "Voltorb",
           "level": 26,
           "moves": [
             "Spark",
-            "Flash Cannon",
-            "Screech",
-            "Charge Beam"
+            "Electro Ball",
+            "Light Screen",
+            "Swift"
           ],
           "ability": "Aftermath"
         }
@@ -4902,7 +4911,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -4939,7 +4948,7 @@
             "Stone Edge"
           ],
           "item": "Assault Vest",
-          "ability": "Rock Head"
+          "ability": "Filter"
         }
       ],
       "note": "Law 3 fix: replaces Aggron Quick Claw with Assault Vest"
@@ -4951,7 +4960,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 220,
       "pokemon": [
         {
@@ -4988,7 +4997,7 @@
             "Explosion"
           ],
           "item": "Soft Sand",
-          "ability": "Rock Head"
+          "ability": "Sturdy"
         }
       ],
       "note": "Law 3 fix: replaces Swoobat BrightPowder with Sitrus Berry"
@@ -5000,7 +5009,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
@@ -5011,7 +5020,8 @@
             "Magical Leaf",
             "Draining Kiss",
             "Calm Mind"
-          ]
+          ],
+          "ability": "Trace"
         },
         {
           "species": "Mime Jr.",
@@ -5021,7 +5031,8 @@
             "Light Screen",
             "Reflect",
             "Psybeam"
-          ]
+          ],
+          "ability": "Filter"
         },
         {
           "species": "Gothita",
@@ -5031,7 +5042,8 @@
             "Faint Attack",
             "Psyshock",
             "Fake Tears"
-          ]
+          ],
+          "ability": "Competitive"
         }
       ],
       "note": "Law 3 fix: replaces Kirlia Double Team with Draining Kiss"
@@ -5043,7 +5055,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 2,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
         {
@@ -5054,7 +5066,8 @@
             "Magical Leaf",
             "Razor Leaf",
             "Sweet Scent"
-          ]
+          ],
+          "ability": "Queenly Majesty"
         },
         {
           "species": "Audino",
@@ -5075,7 +5088,8 @@
             "Magical Leaf",
             "Wish",
             "Sing"
-          ]
+          ],
+          "ability": "Magic Guard"
         },
         {
           "species": "Chansey",
@@ -5085,7 +5099,8 @@
             "DoubleSlap",
             "Softboiled",
             "Refresh"
-          ]
+          ],
+          "ability": "Natural Cure"
         }
       ],
       "note": "Law 3 fix: replaces Clefairy Minimize with Cosmic Power"
@@ -5097,7 +5112,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 8,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 210,
       "pokemon": [
         {
@@ -5116,7 +5131,7 @@
           "species": "Stoutland",
           "level": 55,
           "moves": [
-            "Retaliate",
+            "Return",
             "Crunch",
             "Fire Fang",
             "Wild Charge"
@@ -5146,7 +5161,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 4,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 200,
       "pokemon": [
         {
@@ -5162,15 +5177,15 @@
           "ability": "Simple"
         },
         {
-          "species": "Bronzong",
+          "species": "Bronzor",
           "level": 30,
           "moves": [
-            "Extrasensory",
             "Gyro Ball",
-            "Stealth Rock",
-            "Reflect"
+            "Psybeam",
+            "Reflect",
+            "Light Screen"
           ],
-          "item": "Light Clay",
+          "item": "Eviolite",
           "ability": "Levitate"
         },
         {
@@ -5194,11 +5209,11 @@
             "Play Rough",
             "Work Up"
           ],
-          "item": "Sitrus Berry",
+          "item": "Silk Scarf",
           "ability": "Intimidate"
         }
       ],
-      "note": "Driftveil Ex-Plasma Sage Rood"
+      "note": "Driftveil Ex-Plasma Sage Rood (mid-Unova Trick Room + Light Clay Screens debut)"
     },
     {
       "id": 732,
@@ -5207,7 +5222,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -5219,7 +5234,8 @@
             "Rapid Spin",
             "Protect"
           ],
-          "item": "Eviolite"
+          "item": "Eviolite",
+          "ability": "Steam Engine"
         },
         {
           "species": "Accelgor",
@@ -5238,7 +5254,7 @@
           "level": 27,
           "moves": [
             "Rock Slide",
-            "Earthquake",
+            "Stomping Tantrum",
             "Heavy Slam",
             "Protect"
           ],
@@ -5255,7 +5271,7 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 3,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 190,
       "pokemon": [
         {
@@ -5274,7 +5290,7 @@
           "species": "Bellibolt",
           "level": 26,
           "moves": [
-            "Parabolic Charge",
+            "Thunderbolt",
             "Volt Switch",
             "Mud Shot",
             "Slack Off"
@@ -5304,12 +5320,12 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 230,
       "pokemon": [
         {
           "species": "Froslass",
-          "level": 70,
+          "level": 64,
           "moves": [
             "Nasty Plot",
             "Ice Beam",
@@ -5321,7 +5337,7 @@
         },
         {
           "species": "Cofagrigus",
-          "level": 70,
+          "level": 64,
           "moves": [
             "Will-O-Wisp",
             "Hex",
@@ -5332,28 +5348,30 @@
         },
         {
           "species": "Dragapult",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Dragon Darts",
             "Shadow Ball",
             "Flamethrower",
             "U-turn"
-          ]
+          ],
+          "ability": "Clear Body"
         },
         {
           "species": "Spectrier",
-          "level": 71,
+          "level": 65,
           "moves": [
             "Shadow Ball",
             "Dark Pulse",
             "Will-O-Wisp",
             "Calm Mind"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Grim Neigh"
         },
         {
           "species": "Gengar",
-          "level": 71,
+          "level": 65,
           "moves": [
             "Shadow Ball",
             "Sludge Wave",
@@ -5365,18 +5383,18 @@
         },
         {
           "species": "Chandelure",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Fire Blast",
             "Shadow Ball",
             "Energy Ball",
             "Trick Room"
           ],
-          "item": "Focus Sash",
+          "item": "Spell Tag",
           "ability": "Infiltrator"
         }
       ],
-      "note": "Shauntal Rematch Normal (80-82)"
+      "note": "Shauntal Rematch Normal (64-65)"
     },
     {
       "id": 777,
@@ -5385,12 +5403,12 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
           "species": "Froslass",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Nasty Plot",
             "Blizzard",
@@ -5402,7 +5420,7 @@
         },
         {
           "species": "Annihilape",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Rage Fist",
             "Drain Punch",
@@ -5414,29 +5432,31 @@
         },
         {
           "species": "Dragapult",
-          "level": 72,
+          "level": 64,
           "moves": [
             "Dragon Darts",
             "Hex",
             "Will-O-Wisp",
             "U-turn"
           ],
-          "item": "Heavy-Duty Boots"
+          "item": "Heavy-Duty Boots",
+          "ability": "Clear Body"
         },
         {
           "species": "Spectrier",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Shadow Ball",
             "Hex",
             "Will-O-Wisp",
             "Nasty Plot"
           ],
-          "item": "Life Orb"
+          "item": "Life Orb",
+          "ability": "Grim Neigh"
         },
         {
           "species": "Gengar",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Shadow Ball",
             "Sludge Wave",
@@ -5448,18 +5468,18 @@
         },
         {
           "species": "Chandelure",
-          "level": 73,
+          "level": 65,
           "moves": [
             "Overheat",
             "Shadow Ball",
             "Energy Ball",
             "Flame Charge"
           ],
-          "item": "Focus Sash",
+          "item": "Spell Tag",
           "ability": "Infiltrator"
         }
       ],
-      "note": "Shauntal Rematch Challenge (81-83)"
+      "note": "Shauntal Rematch Challenge (64-65)"
     },
     {
       "id": 144,
@@ -5468,12 +5488,12 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 230,
       "pokemon": [
         {
           "species": "Throh",
-          "level": 70,
+          "level": 64,
           "moves": [
             "Storm Throw",
             "Knock Off",
@@ -5485,9 +5505,9 @@
         },
         {
           "species": "Machamp",
-          "level": 70,
+          "level": 64,
           "moves": [
-            "DynamicPunch",
+            "Close Combat",
             "Knock Off",
             "Bullet Punch",
             "Stone Edge"
@@ -5496,7 +5516,7 @@
         },
         {
           "species": "Mienshao",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Close Combat",
             "U-turn",
@@ -5507,30 +5527,31 @@
         },
         {
           "species": "Urshifu",
-          "level": 71,
+          "level": 65,
           "moves": [
             "Close Combat",
             "Sucker Punch",
             "Iron Head",
             "U-turn"
           ],
-          "item": "Choice Band"
+          "item": "Choice Band",
+          "ability": "Unseen Fist"
         },
         {
           "species": "Lucario",
-          "level": 71,
+          "level": 65,
           "moves": [
-            "Close Combat",
-            "Meteor Mash",
-            "Bullet Punch",
-            "Swords Dance"
+            "Aura Sphere",
+            "Flash Cannon",
+            "Dark Pulse",
+            "Vacuum Wave"
           ],
           "item": "Lucarionite",
           "ability": "Adaptability"
         },
         {
           "species": "Conkeldurr",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Drain Punch",
             "Mach Punch",
@@ -5541,7 +5562,7 @@
           "ability": "Guts"
         }
       ],
-      "note": "Marshal Rematch Normal (80-82)"
+      "note": "Marshal Rematch Normal (64-65)"
     },
     {
       "id": 779,
@@ -5550,12 +5571,12 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
           "species": "Mienshao",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Close Combat",
             "U-turn",
@@ -5567,7 +5588,7 @@
         },
         {
           "species": "Annihilape",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Rage Fist",
             "Drain Punch",
@@ -5579,29 +5600,31 @@
         },
         {
           "species": "Iron Hands",
-          "level": 72,
+          "level": 64,
           "moves": [
             "Drain Punch",
             "Supercell Slam",
             "Ice Punch",
             "Fake Out"
           ],
-          "item": "Assault Vest"
+          "item": "Assault Vest",
+          "ability": "Quark Drive"
         },
         {
           "species": "Urshifu",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Close Combat",
             "Sucker Punch",
             "Poison Jab",
             "U-turn"
           ],
-          "item": "Choice Scarf"
+          "item": "Choice Scarf",
+          "ability": "Unseen Fist"
         },
         {
           "species": "Lucario",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Aura Sphere",
             "Flash Cannon",
@@ -5613,7 +5636,7 @@
         },
         {
           "species": "Conkeldurr",
-          "level": 73,
+          "level": 65,
           "moves": [
             "Drain Punch",
             "Mach Punch",
@@ -5624,7 +5647,7 @@
           "ability": "Guts"
         }
       ],
-      "note": "Marshal Rematch Challenge (81-83)"
+      "note": "Marshal Rematch Challenge (64-65)"
     },
     {
       "id": 145,
@@ -5633,15 +5656,15 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 230,
       "pokemon": [
         {
           "species": "Liepard",
-          "level": 70,
+          "level": 64,
           "moves": [
             "Fake Out",
-            "Thunder Wave",
+            "Taunt",
             "Encore",
             "Parting Shot"
           ],
@@ -5650,7 +5673,7 @@
         },
         {
           "species": "Tyranitar",
-          "level": 70,
+          "level": 64,
           "moves": [
             "Stealth Rock",
             "Rock Blast",
@@ -5661,7 +5684,7 @@
         },
         {
           "species": "Houndoom",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Fire Blast",
             "Dark Pulse",
@@ -5672,7 +5695,7 @@
         },
         {
           "species": "Kingambit",
-          "level": 71,
+          "level": 65,
           "moves": [
             "Kowtow Cleave",
             "Iron Head",
@@ -5683,19 +5706,20 @@
           "ability": "Supreme Overlord"
         },
         {
-          "species": "Yveltal",
-          "level": 71,
+          "species": "Roaring Moon",
+          "level": 65,
           "moves": [
-            "Oblivion Wing",
-            "Dark Pulse",
-            "Heat Wave",
-            "Sucker Punch"
+            "Night Slash",
+            "Dragon Claw",
+            "Zen Headbutt",
+            "Dragon Dance"
           ],
-          "item": "Heavy-Duty Boots"
+          "item": "Heavy-Duty Boots",
+          "ability": "Protosynthesis"
         },
         {
           "species": "Absol",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Night Slash",
             "Play Rough",
@@ -5706,7 +5730,7 @@
           "ability": "Sharpness"
         }
       ],
-      "note": "Grimsley Rematch Normal (80-82)"
+      "note": "Grimsley Rematch Normal (64-65)"
     },
     {
       "id": 778,
@@ -5715,12 +5739,12 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
           "species": "Grimmsnarl",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Reflect",
             "Light Screen",
@@ -5732,7 +5756,7 @@
         },
         {
           "species": "Tyranitar",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Rock Blast",
             "Knock Off",
@@ -5744,7 +5768,7 @@
         },
         {
           "species": "Weavile",
-          "level": 72,
+          "level": 64,
           "moves": [
             "Triple Axel",
             "Knock Off",
@@ -5756,7 +5780,7 @@
         },
         {
           "species": "Kingambit",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Kowtow Cleave",
             "Iron Head",
@@ -5767,19 +5791,20 @@
           "ability": "Supreme Overlord"
         },
         {
-          "species": "Yveltal",
-          "level": 72,
+          "species": "Roaring Moon",
+          "level": 65,
           "moves": [
-            "Oblivion Wing",
-            "Dark Pulse",
-            "Focus Blast",
-            "U-turn"
+            "Night Slash",
+            "Dragon Claw",
+            "Zen Headbutt",
+            "Dragon Dance"
           ],
-          "item": "Life Orb"
+          "item": "Booster Energy",
+          "ability": "Protosynthesis"
         },
         {
           "species": "Absol",
-          "level": 73,
+          "level": 65,
           "moves": [
             "Night Slash",
             "Play Rough",
@@ -5790,7 +5815,7 @@
           "ability": "Sharpness"
         }
       ],
-      "note": "Grimsley Rematch Challenge (81-83)"
+      "note": "Grimsley Rematch Challenge (64-65)"
     },
     {
       "id": 146,
@@ -5799,12 +5824,12 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 230,
       "pokemon": [
         {
           "species": "Musharna",
-          "level": 70,
+          "level": 64,
           "item": "Leftovers",
           "ability": "Magic Bounce",
           "moves": [
@@ -5816,7 +5841,7 @@
         },
         {
           "species": "Gothitelle",
-          "level": 70,
+          "level": 64,
           "moves": [
             "Psychic",
             "Dark Pulse",
@@ -5827,7 +5852,7 @@
         },
         {
           "species": "Gallade",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Sacred Sword",
             "Psycho Cut",
@@ -5838,19 +5863,19 @@
         },
         {
           "species": "Reuniclus",
-          "level": 71,
+          "level": 65,
           "moves": [
             "Psychic Noise",
             "Focus Blast",
             "Shadow Ball",
             "Recover"
           ],
-          "item": "Leftovers",
+          "item": "Life Orb",
           "ability": "Magic Guard"
         },
         {
           "species": "Metagross",
-          "level": 71,
+          "level": 65,
           "moves": [
             "Psychic Fangs",
             "Meteor Mash",
@@ -5862,7 +5887,7 @@
         },
         {
           "species": "Gardevoir",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Hyper Voice",
             "Psyshock",
@@ -5873,7 +5898,7 @@
           "ability": "Trace"
         }
       ],
-      "note": "Caitlin Rematch Normal (80-82): Psychic Surge Tapu Lele + Sharpness Gallade -> Mega Gardevoir"
+      "note": "Caitlin Rematch Normal (64-65)"
     },
     {
       "id": 780,
@@ -5882,12 +5907,12 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
           "species": "Tapu Lele",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Psychic",
             "Moonblast",
@@ -5899,7 +5924,7 @@
         },
         {
           "species": "Gallade",
-          "level": 71,
+          "level": 64,
           "moves": [
             "Sacred Sword",
             "Psycho Cut",
@@ -5911,7 +5936,7 @@
         },
         {
           "species": "Reuniclus",
-          "level": 72,
+          "level": 64,
           "moves": [
             "Psychic Noise",
             "Focus Blast",
@@ -5923,7 +5948,7 @@
         },
         {
           "species": "Gothitelle",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Psychic Noise",
             "Dark Pulse",
@@ -5935,7 +5960,7 @@
         },
         {
           "species": "Metagross",
-          "level": 72,
+          "level": 65,
           "moves": [
             "Psychic Fangs",
             "Meteor Mash",
@@ -5947,7 +5972,7 @@
         },
         {
           "species": "Gardevoir",
-          "level": 73,
+          "level": 65,
           "moves": [
             "Hyper Voice",
             "Psyshock",
@@ -5958,7 +5983,7 @@
           "ability": "Trace"
         }
       ],
-      "note": "Caitlin Rematch Challenge (81-83)"
+      "note": "Caitlin Rematch Challenge (64-65)"
     },
     {
       "id": 536,
@@ -5967,80 +5992,83 @@
       "mode": "Normal",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 230,
       "pokemon": [
         {
-          "species": "Druddigon",
-          "level": 71,
+          "species": "Baxcalibur",
+          "level": 64,
+          "ability": "Thermal Exchange",
+          "item": "Heavy-Duty Boots",
           "moves": [
-            "Stealth Rock",
-            "Glare",
-            "Dragon Tail",
-            "Fire Punch"
-          ],
-          "item": "Rocky Helmet",
-          "ability": "Rough Skin"
+            "Icicle Crash",
+            "Scale Shot",
+            "Freeze-Dry",
+            "Crunch"
+          ]
         },
         {
-          "species": "Hydreigon",
-          "level": 71,
+          "species": "Dragapult",
+          "level": 64,
+          "ability": "Infiltrator",
           "moves": [
-            "Draco Meteor",
-            "Dark Pulse",
-            "Fire Blast",
-            "Flash Cannon"
+            "Phantom Force",
+            "Dragon Dance",
+            "U-turn",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "species": "Archaludon",
+          "level": 65,
+          "ability": "Stamina",
+          "item": "Assault Vest",
+          "moves": [
+            "Flash Cannon",
+            "Dragon Pulse",
+            "Body Press",
+            "Thunderbolt"
           ]
         },
         {
           "species": "Salamence",
-          "level": 72,
+          "level": 65,
+          "ability": "Intimidate",
+          "item": "Salamencite",
           "moves": [
             "Double-Edge",
             "Earthquake",
             "Dragon Dance",
             "Roost"
-          ],
-          "ability": "Intimidate"
+          ]
         },
         {
-          "species": "Dragonite",
-          "level": 72,
+          "species": "Garchomp",
+          "level": 65,
+          "ability": "Rough Skin",
+          "item": "Rocky Helmet",
           "moves": [
-            "Scale Shot",
-            "Ice Spinner",
-            "ExtremeSpeed",
-            "Dragon Dance"
-          ],
-          "item": "Heavy-Duty Boots",
-          "ability": "Multiscale"
-        },
-        {
-          "species": "Rayquaza",
-          "level": 73,
-          "moves": [
-            "Dragon Ascent",
-            "ExtremeSpeed",
             "Earthquake",
-            "Fire Blast"
-          ],
-          "item": "Life Orb",
-          "shiny": true
+            "Scale Shot",
+            "Stone Edge",
+            "Spikes"
+          ]
         },
         {
           "species": "Haxorus",
-          "level": 74,
+          "level": 66,
+          "ability": "Mold Breaker",
+          "item": "Focus Sash",
+          "shiny": true,
           "moves": [
             "Scale Shot",
             "Iron Head",
             "Earthquake",
             "Dragon Dance"
-          ],
-          "item": "Focus Sash",
-          "ability": "Mold Breaker"
+          ]
         }
       ],
-      "note": "Champion Iris Rematch Normal (82-85)"
+      "note": "Champion Iris Rematch Normal (64-66): 4/6 fresh Dragon core + Mega Salamence + Shiny Haxorus"
     },
     {
       "id": 781,
@@ -6049,82 +6077,84 @@
       "mode": "Challenge",
       "region": "Unova",
       "split": 9,
-      "battle_format": "single",
+      "battle_format": "Single",
       "default_ivs": 255,
       "pokemon": [
         {
-          "species": "Hydreigon",
-          "level": 72,
+          "species": "Baxcalibur",
+          "level": 64,
+          "ability": "Thermal Exchange",
+          "item": "Heavy-Duty Boots",
           "moves": [
-            "Draco Meteor",
-            "Dark Pulse",
-            "Fire Blast",
-            "U-turn"
-          ],
-          "item": "Choice Scarf"
+            "Icicle Crash",
+            "Scale Shot",
+            "Freeze-Dry",
+            "Crunch"
+          ]
         },
         {
           "species": "Kommo-o",
-          "level": 72,
+          "level": 64,
+          "ability": "Bulletproof",
+          "item": "Leftovers",
           "moves": [
             "Close Combat",
-            "Dragon Claw",
-            "Iron Head",
-            "Dragon Dance"
-          ],
-          "item": "Lum Berry",
-          "ability": "Bulletproof"
+            "Scale Shot",
+            "Clangorous Soul",
+            "Body Press"
+          ]
+        },
+        {
+          "species": "Archaludon",
+          "level": 65,
+          "ability": "Stamina",
+          "item": "Leftovers",
+          "moves": [
+            "Flash Cannon",
+            "Dragon Pulse",
+            "Body Press",
+            "Thunderbolt"
+          ]
         },
         {
           "species": "Salamence",
-          "level": 73,
+          "level": 65,
+          "ability": "Intimidate",
+          "item": "Salamencite",
           "moves": [
             "Double-Edge",
             "Earthquake",
             "Dragon Dance",
             "Roost"
-          ],
-          "item": "Salamencite",
-          "ability": "Intimidate"
+          ]
         },
         {
-          "species": "Dragonite",
-          "level": 73,
-          "moves": [
-            "Scale Shot",
-            "Ice Spinner",
-            "ExtremeSpeed",
-            "Dragon Dance"
-          ],
-          "item": "Heavy-Duty Boots",
-          "ability": "Multiscale"
-        },
-        {
-          "species": "Rayquaza",
-          "level": 74,
-          "moves": [
-            "Dragon Ascent",
-            "ExtremeSpeed",
-            "Earthquake",
-            "Dragon Dance"
-          ],
+          "species": "Dragapult",
+          "level": 65,
+          "ability": "Infiltrator",
           "item": "Life Orb",
-          "shiny": true
+          "moves": [
+            "Phantom Force",
+            "Dragon Dance",
+            "U-turn",
+            "Sucker Punch"
+          ]
         },
         {
           "species": "Haxorus",
-          "level": 75,
+          "level": 66,
+          "ability": "Mold Breaker",
+          "item": "Focus Sash",
+          "shiny": true,
           "moves": [
             "Scale Shot",
             "Iron Head",
             "Earthquake",
             "Dragon Dance"
-          ],
-          "item": "Focus Sash",
-          "ability": "Mold Breaker"
+          ]
         }
       ],
-      "note": "Champion Iris Rematch Challenge (83-86)"
+      "note": "Champion Iris Rematch Challenge (64-66): Kommo-o + Archaludon + Mega Salamence + Shiny Haxorus"
     },
     {
       "id": 313,
@@ -6714,7 +6744,7 @@
         {
           "species": "Electrode",
           "form": 1,
-          "level": 80,
+          "level": 64,
           "ability": "Aftermath",
           "item": "Focus Sash",
           "moves": [
@@ -6725,8 +6755,8 @@
           ]
         },
         {
-          "species": "Kilwattrel",
-          "level": 80,
+          "species": "Kilowattrel",
+          "level": 64,
           "ability": "Competitive",
           "item": "Choice Specs",
           "moves": [
@@ -6738,7 +6768,7 @@
         },
         {
           "species": "Luxray",
-          "level": 80,
+          "level": 64,
           "ability": "Guts",
           "item": "Flame Orb",
           "moves": [
@@ -6750,7 +6780,7 @@
         },
         {
           "species": "Mismagius",
-          "level": 80,
+          "level": 65,
           "ability": "Levitate",
           "item": "Life Orb",
           "moves": [
@@ -6762,7 +6792,7 @@
         },
         {
           "species": "Magnezone",
-          "level": 80,
+          "level": 65,
           "ability": "Analytic",
           "item": "Assault Vest",
           "moves": [
@@ -6774,7 +6804,7 @@
         },
         {
           "species": "Bellibolt",
-          "level": 82,
+          "level": 66,
           "ability": "Electromorphosis",
           "item": "Leftovers",
           "moves": [
@@ -6784,7 +6814,9 @@
             "Chilling Water"
           ]
         }
-      ]
+      ],
+      "note": "Postgame Paldea Electric Cameo (Cap 66): Volt Switch momentum core anchored by Choice Specs Kilowattrel & Leftovers Bellibolt",
+      "battle_format": "Single"
     }
   ]
 }
