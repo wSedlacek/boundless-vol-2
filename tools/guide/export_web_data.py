@@ -731,6 +731,16 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     tb_start = body_html.find('<nav class="topbar"')
     tb_end = body_html.find('</nav>', tb_start) + len('</nav>')
     topbar_html = _opt_html_imgs(body_html[tb_start:tb_end])
+    # Match hydrated default state in SSR topbar so zero horizontal/visual shift occurs when JS mounts!
+    _svg_auto = '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor"/></svg> Auto'
+    topbar_html = re.sub(
+        r'(<button\b[^>]*\bid="theme-btn"[^>]*>).*?(</button>)',
+        rf'\1{_svg_auto}\2',
+        topbar_html,
+        count=1,
+        flags=re.S,
+    )
+    topbar_html = topbar_html.replace('<a class="j-step" ', '<a class="j-step current" ', 1)
 
     vg_start = body_html.find('<div id="view-guide">') + len('<div id="view-guide">')
     vr_tag = body_html.find('<div id="view-ref"')
