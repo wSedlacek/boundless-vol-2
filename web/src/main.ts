@@ -10,11 +10,12 @@ import './generated/ui-css.css';
 
 import { mount } from 'svelte';
 import App from './App.svelte';
-import { ensureCoreLoaded } from './lib/data';
+import { ensureCoreLoaded, ensureDexIndexLoaded } from './lib/data';
 import { ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
 
-// Start loading core metadata, 1-request binary sprite pack (2,039 sprites), and 60 KB map LQIPs in parallel!
+// Start loading core metadata, lightweight Pokédex index, 1-request binary sprite pack, and map LQIPs in parallel!
 ensureCoreLoaded().catch(() => {});
+ensureDexIndexLoaded().catch(() => {});
 ensureSpritePackLoaded().catch(() => {});
 ensureMapLqipLoaded().catch(() => {});
 
