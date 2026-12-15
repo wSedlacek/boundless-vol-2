@@ -166,6 +166,7 @@ export interface GuideMeta {
   refSecIds: string[];
   topbarHtml: string;
   liveBarHtml: string;
+  footerHtml: string;
   dexCounts: {
     total: number;
     retyped: number;

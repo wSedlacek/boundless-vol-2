@@ -510,13 +510,13 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     live_bar_html = _opt_html_imgs(body_html[lb_start:vp_tag].strip())
 
     vp_start = body_html.find('>', vp_tag) + 1
-    at_tag = body_html.find('<div id="atlas-tip"')
-    vp_end = body_html.rfind('</div>', vp_start, at_tag)
-    # Strip trailing </div> for .page-shell too
-    view_profile_inner = body_html[vp_start:vp_end].strip()
-    if view_profile_inner.endswith('</div>'):
-        view_profile_inner = view_profile_inner[:-6].strip()
-    view_profile_inner = _opt_html_imgs(view_profile_inner)
+    ft_tag = body_html.find('<footer class="footer">', vp_start)
+    if ft_tag < 0:
+        raise RuntimeError('Missing <footer class="footer"> after #view-profile')
+    ft_end = body_html.find('</footer>', ft_tag) + len('</footer>')
+    footer_html = _opt_html_imgs(body_html[ft_tag:ft_end].strip())
+    vp_end = body_html.rfind('</div>', vp_start, ft_tag)
+    view_profile_inner = _opt_html_imgs(body_html[vp_start:vp_end].strip())
 
     guide_intro_raw, guide_secs_raw = extract_section_blocks(view_guide_inner)
     ref_hdr_raw, ref_secs_raw = split_ref_sections(view_ref_inner)
@@ -627,6 +627,7 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         'refSecIds': [s['id'] for s in ref_sections_meta],
         'topbarHtml': topbar_html,
         'liveBarHtml': live_bar_html,
+        'footerHtml': footer_html,
         'dexCounts': {
             'total': len(dex_list),
             'retyped': retyped_cnt,

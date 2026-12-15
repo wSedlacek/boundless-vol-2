@@ -59,6 +59,7 @@
       <div class="sec-chunk-loading">Loading Trainer Profile &amp; LiveSync…</div>
     {/if}
   </div>
+  {@html META.footerHtml}
 </div>
 
 <Toast />
