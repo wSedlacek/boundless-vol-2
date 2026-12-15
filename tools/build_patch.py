@@ -283,6 +283,416 @@ def patch_pokedex_navbar_sprites(ncgr_b: bytes, ncer_b: bytes, nanr_b: bytes) ->
     struct.pack_into('<I', nanr_out, 8, len(nanr_out))
     return bytes(ncgr_out), bytes(ncer_out), bytes(nanr_out)
 
+
+def patch_mega_evolve_button(raw_1017: bytes) -> bytes:
+    """Upgrade the Battle Move-Select Mega Evolve button inside SCN1 module a/0/6/5[1017].
+
+    Replaces the 2x nearest-neighbor upscaled 16x16 orb with:
+      - Standard battles (Singles/Doubles/Triples): 80x48 (10x6 tile) Gen 5 hexagonal
+        button on the bottom-left (x=0, y=18 -> px 0..79, 144..191), mirroring the
+        exact 80x44 silhouette, carbon-grid upper/lower plates, and angled center band
+        of the bottom-right Back button. Features a mounted 1px-native 18x18 Key Stone
+        with diagonal Mega DNA double-helix, crisp drop-shadowed Gen 5 'MEGA' lettering,
+        and a full 80x44 touch hitbox (top=146, bottom=189, left=0, right=79).
+      - Rotation battles: 32x32 (4x4 tile) Gen 5 octagonal Mega Medallion at
+        (x=18, y=18 -> px 144..175, 144..175) with a 22x22 Key Stone DNA double-helix
+        and matching 30x30 touch hitbox (top=145, bottom=174, left=145, right=174),
+        leaving the left side clear for Rotation controls.
+      - Cohesive 16-color BGR555 OFF (brushed metallic steel) -> ON (luminous Mega
+        magenta/cyan/sapphire frame, deep cosmic indigo face, iridescent rainbow gem)
+        palettes using a/0/6/5[1017]'s native 16-frame smooth RGB555 crossfade.
+    Preserves the 135x18-byte Mega Evolution table (0x180C..0x218A) byte-for-byte.
+    """
+    assert len(raw_1017) == 24576, f'Unexpected a/0/6/5[1017] size: {len(raw_1017)}'
+    magic, code_end, n_exp, n_rel = struct.unpack_from('<4sIII', raw_1017, 0)
+    assert magic == b'SCN1' and code_end == 0x2A5C and n_exp == 14 and n_rel == 78, (
+        f'Unexpected a/0/6/5[1017] SCN1 header: {(magic, hex(code_end), n_exp, n_rel)}'
+    )
+    # Guard original callsite at code 0x0C28 (file 0x0C38): ldr r3, [pc, #0xe4]; blx r3
+    assert raw_1017[0x0C38:0x0C3C] == bytes.fromhex('39 4b 98 47'), (
+        f'Unexpected a/0/6/5[1017]@0x0C38 bytes: {raw_1017[0x0C38:0x0C3C].hex()}'
+    )
+
+    def rgb555(r: int, g: int, b: int) -> int:
+        return ((r >> 3) & 31) | (((g >> 3) & 31) << 5) | (((b >> 3) & 31) << 10)
+
+    pal_off = [
+        rgb555(  0,   0,   0),  # 0: transparent
+        rgb555( 16,  18,  24),  # 1: Deep obsidian outline / text drop shadow
+        rgb555( 36,  38,  44),  # 2: Center pill face & carbon plate base (matches Back)
+        rgb555( 54,  58,  66),  # 3: Carbon grid 2x2 dots / pill top sheen
+        rgb555( 72,  82,  98),  # 4: Frame bevel dark steel
+        rgb555(126, 138, 156),  # 5: Frame wings brushed steel
+        rgb555(188, 198, 214),  # 6: Frame top highlight silver
+        rgb555(204, 212, 226),  # 7: Text 'MEGA' (crisp silver-white)
+        rgb555(234, 238, 246),  # 8: Gem specular crystal glint
+        rgb555(170, 176, 192),  # 9: Gem top facet (frosted silver)
+        rgb555(138, 146, 162),  # 10: Gem upper-mid facet
+        rgb555( 96, 106, 122),  # 11: Gem mid-deep facet
+        rgb555(114, 124, 140),  # 12: Gem lower facet
+        rgb555(150, 158, 172),  # 13: Gem bottom rim
+        rgb555( 28,  32,  44),  # 14: DNA Helix core
+        rgb555( 72,  80,  96),  # 15: DNA Helix soft edge
+    ]
+    pal_on = [
+        rgb555(  0,   0,   0),  # 0: transparent
+        rgb555( 16,  10,  34),  # 1: Deep cosmic outline / shadow
+        rgb555( 32,  18,  72),  # 2: Center pill face & carbon base (cosmic indigo)
+        rgb555( 64,  40, 128),  # 3: Carbon grid glow / pill top luminous violet
+        rgb555( 36, 124, 224),  # 4: Frame bevel electric sapphire
+        rgb555( 78, 218, 255),  # 5: Frame wings radiant Mega cyan
+        rgb555(255, 132, 236),  # 6: Frame top highlight vivid Mega magenta-pink
+        rgb555(255, 255, 255),  # 7: Text 'MEGA' (pure radiant white)
+        rgb555(255, 255, 255),  # 8: Gem specular pure crystal white
+        rgb555(255, 108, 218),  # 9: Gem top (vivid Key Stone rose-magenta)
+        rgb555( 82, 230, 255),  # 10: Gem upper-mid (luminous sky-cyan)
+        rgb555( 40, 118, 234),  # 11: Gem mid-deep (rich cobalt sapphire)
+        rgb555( 60, 226, 108),  # 12: Gem lower (vibrant emerald)
+        rgb555(255, 224,  56),  # 13: Gem bottom rim (radiant warm gold)
+        rgb555( 20,  16,  74),  # 14: DNA Helix deep royal indigo
+        rgb555( 66,  48, 174),  # 15: DNA Helix violet highlight
+    ]
+
+    hex_map = {'.': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7,
+               '8': 8, '9': 9, 'a': 10, 'b': 11, 'c': 12, 'd': 13, 'e': 14, 'f': 15}
+
+    orb_18 = [
+        '......111111......',
+        '....1199999911....',
+        '...198899999aa1...',
+        '..1988899e99aaa1..',
+        '.19889aa9ee99eab1.',
+        '.1999aaaeefeeabb1.',
+        '199aaaaeeaaeebbbb1',
+        '1aaaaaeeaaaeebbbb1',
+        '1aaaaeeaaaaeebbbb1',
+        '1bbbbeeaaaaeebbbb1',
+        '1bbbbeeaaaeebbbbc1',
+        '1bbccaeeaaeeccccc1',
+        '.1bcceefeeaccccc1.',
+        '.1ccecccecdccccc1.',
+        '..1ccddedddddcc1..',
+        '...1ccddddddcc1...',
+        '....11dddddd11....',
+        '......111111......',
+    ]
+
+    orb_22 = [
+        '.......11111111.......',
+        '.....119999999911.....',
+        '...119889999999aa11...',
+        '..198888999e999aaaa1..',
+        '..19888999ee999eaaa1..',
+        '.19889aaaaeee9eeaaab1.',
+        '.1999aaaaaeefeeaaaab1.',
+        '1999aaaaaeeaaaeebbbbb1',
+        '1aaaaaaaeeaaaaeebbbbb1',
+        '1aaaaaaeeaaaaaeebbbbb1',
+        '1aaaaaaeeaaaaaeebbbbb1',
+        '1bbbbbbeeaaaaaeebbbbb1',
+        '1bbbbbbeeaaaaaeebbbbc1',
+        '1bbbbbbbeeaaaaeebbbcc1',
+        '1bbbccaaeeaaaeeabbccc1',
+        '.1bbbccaeefeeaaccccc1.',
+        '.1bbccceeceeeccccccc1.',
+        '..1cccceccceccccccc1..',
+        '..1cccdddddeddddccc1..',
+        '...11cddddddddddcc11..',
+        '.....11dddddddd11.....',
+        '.......11111111.......',
+    ]
+
+    font_mega = {
+        'M': ['1100011', '1110111', '1111111', '1101011', '1100011', '1100011', '1100011'],
+        'E': ['11111',   '11000',   '11000',   '11110',   '11000',   '11000',   '11111'],
+        'G': ['01111',   '11000',   '11000',   '11011',   '11001',   '11001',   '01110'],
+        'A': ['01110',   '11011',   '11011',   '11111',   '11011',   '11011',   '11011'],
+    }
+
+    def grid_to_4bpp_tiles(grid: list[list[int]]) -> bytes:
+        h_px, w_px = len(grid), len(grid[0])
+        assert h_px % 8 == 0 and w_px % 8 == 0
+        out = bytearray()
+        for ty in range(h_px // 8):
+            for tx in range(w_px // 8):
+                for py in range(8):
+                    row = grid[ty * 8 + py]
+                    for px in range(0, 8, 2):
+                        lo = row[tx * 8 + px] & 0xF
+                        hi = row[tx * 8 + px + 1] & 0xF
+                        out.append(lo | (hi << 4))
+        return bytes(out)
+
+    # 1. Build Standard 80x48 (10x6 tile) bottom-left Gen 5 hex button mirroring Back (x=0..79, sub_y=144..191)
+    W, H = 80, 48
+    g_wide = [[0] * W for _ in range(H)]
+    for ly in range(H):
+        y = 144 + ly
+        if y < 146 or y > 189:
+            continue
+        if y in (146, 147, 188, 189):
+            x0, x1 = 13, 66
+        elif y in (148, 149, 186, 187):
+            x0, x1 = 12, 67
+        elif y in (150, 151, 184, 185):
+            x0, x1 = 11, 68
+        elif y in (152, 153, 182, 183):
+            x0, x1 = 10, 69
+        elif y in (154, 155, 180, 181):
+            x0, x1 = 9, 70
+        elif y in (156, 157, 178, 179):
+            x0, x1 = 8, 71
+        elif y in (158, 177):
+            x0, x1 = 7, 72
+        elif y in (159, 176):
+            x0, x1 = 5, 74
+        elif y in (160, 175):
+            x0, x1 = 4, 75
+        elif y in (161, 162, 173, 174):
+            x0, x1 = 3, 76
+        elif y in (163, 164, 171, 172):
+            x0, x1 = 2, 77
+        elif y in (165, 166, 169, 170):
+            x0, x1 = 1, 78
+        else:  # y in (167, 168): widest hex wing tips (80px)
+            x0, x1 = 0, 79
+
+        for lx in range(x0, x1 + 1):
+            if y in (146, 189) or lx in (x0, x1):
+                g_wide[ly][lx] = 1  # crisp 1px outer obsidian rim
+            elif y == 147:
+                g_wide[ly][lx] = 6  # bright top frame line
+            elif y == 188:
+                g_wide[ly][lx] = 4  # shaded bottom frame line
+            elif y in (148, 187):
+                if lx <= x0 + 3 or lx >= x1 - 3:
+                    g_wide[ly][lx] = 5 if lx in (x0 + 2, x0 + 3, x1 - 2, x1 - 3) else 4
+                else:
+                    g_wide[ly][lx] = 1
+            elif y in (159, 176):
+                if lx <= x0 + 2 or lx >= x1 - 2:
+                    g_wide[ly][lx] = 1
+                elif lx <= x0 + 5 or lx >= x1 - 5:
+                    g_wide[ly][lx] = 5 if y == 159 else 4
+                else:
+                    g_wide[ly][lx] = 1
+            elif y == 160:
+                g_wide[ly][lx] = 6  # bright top border of center hex band
+            elif y == 175:
+                g_wide[ly][lx] = 4  # shaded bottom border of center hex band
+            elif 161 <= y <= 174:
+                if lx <= x0 + 4 or lx >= x1 - 4:
+                    g_wide[ly][lx] = 5 if y <= 168 else 4
+                elif lx == x0 + 5 or lx == x1 - 5 or y == 174:
+                    g_wide[ly][lx] = 1
+                elif y == 161:
+                    g_wide[ly][lx] = 3  # subtle top inner bevel sheen
+                else:
+                    g_wide[ly][lx] = 2  # center pill face
+            else:
+                # Upper (149..158) & lower (177..186) carbon-grid trapezoid plates
+                if lx <= x0 + 3 or lx >= x1 - 3:
+                    g_wide[ly][lx] = 4 if (lx == x0 + 1 or lx == x1 - 1 or y >= 160) else 5
+                elif lx == x0 + 4 or lx == x1 - 4:
+                    g_wide[ly][lx] = 1
+                else:
+                    # Exact Gen 5 2x2 carbon micro-grid on 3x3 pitch (soft base 2 + dots 3)
+                    gy = (y - 149) % 3
+                    gx = (lx - 14) % 3
+                    g_wide[ly][lx] = 3 if (gy in (1, 2) and gx in (0, 1)) else 2
+
+    # Mount 18x18 Key Stone orb centered vertically on center band (ly=15..32 -> sub_y=159..176, lx=12..29)
+    for ry, row in enumerate(orb_18):
+        for rx, ch in enumerate(row):
+            c = hex_map[ch]
+            if c != 0:
+                g_wide[15 + ry][12 + rx] = c
+
+    # Stamp crisp Gen 5 'MEGA' text centered inside center pill (lx=34..61, ly=20..26 -> sub_y=164..170)
+    tx, ty = 34, 20
+    for ch in 'MEGA':
+        rows = font_mega[ch]
+        cw = len(rows[0])
+        for ry, r in enumerate(rows):
+            for rx, bit in enumerate(r):
+                if bit == '1':
+                    g_wide[ty + ry + 1][tx + rx] = 1
+                    g_wide[ty + ry + 1][tx + rx + 1] = 1
+        for ry, r in enumerate(rows):
+            for rx, bit in enumerate(r):
+                if bit == '1':
+                    g_wide[ty + ry][tx + rx] = 7
+        tx += cw + 2
+
+    wide_tiles = grid_to_4bpp_tiles(g_wide)
+    assert len(wide_tiles) == 1920
+
+    # 2. Build Rotation 32x32 (4x4 tile) Gen 5 octagonal Mega Medallion
+    g_rot = [[0] * 32 for _ in range(32)]
+    for y in range(1, 31):
+        dy = min(y - 1, 30 - y)
+        ins = max(0, 7 - dy)
+        for x in range(1 + ins, 31 - ins):
+            g_rot[y][x] = 2
+    rim_r = [
+        (x, y)
+        for y in range(32)
+        for x in range(32)
+        if g_rot[y][x] == 2 and (
+            y == 0 or y == 31 or x == 0 or x == 31
+            or any(g_rot[y + dy][x + dx] == 0 for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+        )
+    ]
+    for x, y in rim_r:
+        g_rot[y][x] = 1
+    bz_r = [
+        (x, y)
+        for y in range(1, 31)
+        for x in range(1, 31)
+        if g_rot[y][x] == 2 and any(g_rot[y + dy][x + dx] == 1 for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+    ]
+    for x, y in bz_r:
+        g_rot[y][x] = 6 if y <= 4 else (4 if y >= 27 else 5)
+    for y in range(2, 30):
+        for x in range(2, 30):
+            if g_rot[y][x] == 2:
+                if y <= 5:
+                    g_rot[y][x] = 3
+                elif y == 29:
+                    g_rot[y][x] = 1
+    for ry, row in enumerate(orb_22):
+        for rx, ch in enumerate(row):
+            c = hex_map[ch]
+            if c != 0:
+                g_rot[5 + ry][5 + rx] = c
+
+    rot_tiles = grid_to_4bpp_tiles(g_rot)
+    assert len(rot_tiles) == 512
+
+    # 3. Assemble Thumb callsite (code 0x0C28) & MegaBtn_CreateAndFill helper (code 0x2A5C)
+    def thumb_bl(pc: int, target: int) -> bytes:
+        rel = (target - (pc + 4)) >> 1
+        return struct.pack('<HH', 0xF000 | ((rel >> 11) & 0x7FF), 0xF800 | (rel & 0x7FF))
+
+    def thumb_b_cond(pc: int, target: int, cond: int) -> bytes:
+        off = (target - (pc + 4)) >> 1
+        assert -128 <= off <= 127
+        return struct.pack('<H', 0xD000 | (cond << 8) | (off & 0xFF))
+
+    def thumb_b(pc: int, target: int) -> bytes:
+        off = (target - (pc + 4)) >> 1
+        assert -1024 <= off <= 1023
+        return struct.pack('<H', 0xE000 | (off & 0x7FF))
+
+    def thumb_ldr_pc(pc: int, rt: int, pool_addr: int) -> bytes:
+        diff = pool_addr - ((pc + 4) & ~3)
+        assert diff >= 0 and (diff & 3) == 0 and (diff >> 2) <= 255
+        return struct.pack('<H', 0x4800 | (rt << 8) | (diff >> 2))
+
+    HELPER_BASE = code_end  # 0x2A5C
+    labels: dict[str, int] = {}
+    helper = bytearray()
+    for _pass in range(2):
+        helper = bytearray()
+        def hpc() -> int:
+            return HELPER_BASE + len(helper)
+        def w16(v: int) -> None:
+            helper.extend(struct.pack('<H', v))
+
+        pool_addr = labels.get('pool', HELPER_BASE + 0x78)
+        wide_addr = labels.get('wide', HELPER_BASE + 0x90)
+
+        w16(0xB5F0)                                                 # push {r4, r5, r6, r7, lr}
+        w16(0xB083)                                                 # sub sp, #12
+        w16(0x1C04)                                                 # movs r4, r0 (BattleMon*)
+        helper += thumb_ldr_pc(hpc(), 3, pool_addr + 0)             # ldr r3, =isRotation
+        w16(0x4798)                                                 # blx r3
+        w16(0x1C06)                                                 # movs r6, r0 (isRotation)
+        w16(0x200E); w16(0x9001)                                    # pal = 14 -> [sp, #4]
+        w16(0x2001); w16(0x9002)                                    # heap = 1 -> [sp, #8]
+        w16(0x2E00)                                                 # cmp r6, #0
+        helper += thumb_b_cond(hpc(), labels.get('rot', hpc() + 4), 1)
+        w16(0x2006); w16(0x9000)                                    # Std: h = 6 tiles (48px) -> [sp, #0]
+        w16(0x2100); w16(0x230A)                                    # Std: x = 0 (0px), w = 10 tiles (80px)
+        helper += thumb_b(hpc(), labels.get('create', hpc() + 4))
+        labels['rot'] = hpc()
+        w16(0x2004); w16(0x9000)                                    # Rot: h = 4 tiles (32px) -> [sp, #0]
+        w16(0x2112); w16(0x2304)                                    # Rot: x = 18 (144px), w = 4 tiles (32px)
+        labels['create'] = hpc()
+        w16(0x2006); w16(0x2212)                                    # bg=6 (Sub BG2), y=18 (144px)
+        helper += thumb_ldr_pc(hpc(), 5, pool_addr + 4)             # ldr r5, =GFL_BmpWin_Create
+        w16(0x47A8)                                                 # blx r5
+        helper += thumb_ldr_pc(hpc(), 5, pool_addr + 8)             # ldr r5, =MegaBtnState
+        w16(0x6068)                                                 # str r0, [r5, #4]
+        w16(0x2800)                                                 # cmp r0, #0
+        helper += thumb_b_cond(hpc(), labels.get('done', hpc() + 4), 0)
+        w16(0x1C07)                                                 # movs r7, r0 (bmpWin)
+        w16(0x1C20)                                                 # movs r0, r4 (BattleMon*)
+        helper += thumb_ldr_pc(hpc(), 3, pool_addr + 12)            # ldr r3, =isMegaArmed
+        w16(0x4798)                                                 # blx r3
+        w16(0x60E8)                                                 # str r0, [r5, #12] (state->armed)
+        w16(0x1E43); w16(0x4198); w16(0x0100)                       # t_anim = armed ? 16 : 0
+        w16(0x6028)                                                 # str r0, [r5, #0]
+        w16(0x68F9); w16(0x6809)                                    # r1 = bmpWin->bmp->charBuf
+        w16(0x2E00)                                                 # cmp r6, #0
+        helper += thumb_b_cond(hpc(), labels.get('rotsrc', hpc() + 4), 1)
+        helper += thumb_ldr_pc(hpc(), 2, pool_addr + 16)            # ldr r2, =WIDE_BMP
+        w16(0x230F); w16(0x01DB)                                    # r3 = 15 << 7 = 1920 B (10x6 tiles)
+        helper += thumb_b(hpc(), labels.get('copy', hpc() + 4))
+        labels['rotsrc'] = hpc()
+        helper += thumb_ldr_pc(hpc(), 2, pool_addr + 20)            # ldr r2, =ROT_BMP
+        w16(0x2301); w16(0x025B)                                    # r3 = 1 << 9 = 512 B (4x4 tiles)
+        labels['copy'] = hpc()
+        w16(0x2000)                                                 # r0 = 0
+        labels['loop'] = hpc()
+        w16(0x5C14); w16(0x540C)                                    # dst[r0] = src[r0]
+        w16(0x3001); w16(0x4298)                                    # r0++; cmp r0, r3
+        helper += thumb_b_cond(hpc(), labels['loop'], 1)            # bne .loop
+        w16(0x1C38)                                                 # return bmpWin
+        labels['done'] = hpc()
+        w16(0xB003); w16(0xBDF0)                                    # add sp, #12; pop {r4-r7, pc}
+        while len(helper) % 4 != 0:
+            w16(0x46C0)                                             # nop
+        labels['pool'] = hpc()
+        for v in (0x02400331, 0x020480C1, 0x02402944, 0x02400401, 0x02400000 + wide_addr, 0x024021CA):
+            helper.extend(struct.pack('<I', v))
+        labels['wide'] = hpc()
+
+    callsite = bytearray()
+    callsite += struct.pack('<H', 0x1C20)                           # 0x0C28: movs r0, r4
+    callsite += thumb_bl(0x0C2A, HELPER_BASE)                       # 0x0C2A: bl MegaBtn_CreateAndFill
+    callsite += thumb_ldr_pc(0x0C2E, 5, 0x0CF8)                     # 0x0C2E: ldr r5, [pc, #0xC8] (=MegaBtnState)
+    callsite += struct.pack('<H', 0x2800)                           # 0x0C30: cmp r0, #0
+    callsite += thumb_b_cond(0x0C32, 0x0BC0, 0)                     # 0x0C32: beq 0x0BC0
+    callsite += thumb_b(0x0C34, 0x0C78)                             # 0x0C34: b 0x0C78 (UpdatePalette + Trans)
+
+    # 4. Rebuild SCN1 container inside fixed 24,576 B file
+    orig_code = bytearray(raw_1017[0x10 : 0x10 + code_end])
+    orig_exps = bytes(raw_1017[0x10 + code_end : 0x10 + code_end + n_exp * 4])
+    orig_rels = list(struct.unpack_from(f'<{n_rel}H', raw_1017, 0x10 + code_end + n_exp * 4))
+
+    # In-place updates: callsite, palettes, hitboxes, Rotation 32x32 medallion bitmap
+    orig_code[0x0C28 : 0x0C28 + len(callsite)] = callsite
+    orig_code[0x217A : 0x219A] = struct.pack('<16H', *pal_off)
+    orig_code[0x219A : 0x21BA] = struct.pack('<16H', *pal_on)
+    # GFL_UI_TP_HITTBL {top, bottom, left, right, 0xFF, 0, 0, 0}
+    orig_code[0x21BA : 0x21C2] = bytes([145, 174, 145, 174, 0xFF, 0, 0, 0])  # Rotation 30x30 medallion
+    orig_code[0x21C2 : 0x21CA] = bytes([146, 189,   0,  79, 0xFF, 0, 0, 0])  # Standard bottom-left 80x44 button
+    orig_code[0x21CA : 0x23CA] = rot_tiles
+
+    # Append helper + 80x48 bottom-left button tiles and 5 new word-index relocations
+    new_code = bytes(orig_code) + bytes(helper) + wide_tiles
+    new_code_end = len(new_code)
+    assert new_code_end == labels['wide'] + 1920
+    pool_w = labels['pool'] // 4
+    new_rels = orig_rels + [pool_w + 0, pool_w + 2, pool_w + 3, pool_w + 4, pool_w + 5]
+    new_rel_bytes = struct.pack(f'<{len(new_rels)}H', *new_rels)
+
+    hdr = struct.pack('<4sIII', b'SCN1', new_code_end, n_exp, len(new_rels))
+    body = hdr + new_code + orig_exps + new_rel_bytes
+    assert len(body) <= len(raw_1017), f'Patched a/0/6/5[1017] overflowed 24 KB ({len(body)} B)'
+    return body + bytes(len(raw_1017) - len(body))
+
 # Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
 ABILITY_DESC_UPDATES = {
     50:  'Cannot be trapped; sure wild getaway.',
@@ -1937,6 +2347,13 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         n_bb.files[idx] = bytes(n_def.files[idx])
         rom_bb.files[fid] = n_bb.save()
         print(f'  Merged Definitive {fn}[{idx}]: {desc}')
+
+    # Upgrade Battle Move-Select Mega Evolve button in a/0/6/5[1017] (SCN1)
+    fid_065 = rom_bb.filenames.idOf('a/0/6/5')
+    n065_bb = ndspy.narc.NARC(rom_bb.files[fid_065])
+    n065_bb.files[1017] = patch_mega_evolve_button(bytes(n065_bb.files[1017]))
+    rom_bb.files[fid_065] = n065_bb.save()
+    print('  Patched Battle Mega Evolve Button (a/0/6/5[1017]): 80x48 bottom-left Gen 5 hex button + 32x32 Rotation medallion')
 
     if include_3d_bgs:
         # 2. a/0/1/1
