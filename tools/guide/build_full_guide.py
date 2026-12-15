@@ -383,43 +383,6 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
             pos += 4
             if len(starts) > 500:
                 break
-        visited: set[int] = set()
-        queue = list(starts)
-        var_vals: dict[int, set[int]] = defaultdict(set)
-        calls: list[tuple[int, tuple]] = []
-        ultra_sp_set: set[int] = set()
-        while queue:
-            ip = queue.pop(0)
-            while 0 <= ip + 2 <= len(blob) and ip not in visited:
-                visited.add(ip)
-                op = struct.unpack_from('<H', blob, ip)[0]
-                if op not in op_fmts:
-                    break
-                fmt, sz = op_fmts[op]
-                if ip + 2 + sz > len(blob):
-                    break
-                vals = struct.unpack_from(fmt, blob, ip + 2) if sz else ()
-                nip = ip + 2 + sz
-                if op == 0x0028:
-                    var_vals[vals[0]].add(vals[1])
-                elif op == 0x0019 and vals[0] == 0x500C and 0 < vals[1] < len(lut.species_names):
-                    ultra_sp_set.add(vals[1])
-                if op in (0x0174, 0x0297, 0x010C, 0x010E, 0x010F):
-                    calls.append((op, vals))
-                if op in (0x001E, 0x0004):
-                    t = nip + struct.unpack('<i', struct.pack('<I', vals[0]))[0]
-                    if 0 <= t < len(blob) and t not in visited:
-                        queue.append(t)
-                    if op == 0x001E:
-                        break
-                elif op in (0x001F, 0x0020):
-                    t = nip + struct.unpack('<i', struct.pack('<I', vals[1]))[0]
-                    if 0 <= t < len(blob) and t not in visited:
-                        queue.append(t)
-                elif op in (0x0002, 0x0005, 0x001D):
-                    break
-                ip = nip
-
         zlist = scr_to_zones.get(scr_id, [])
         if not zlist:
             continue
@@ -470,7 +433,7 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
             elif scr_id == 1551 and sp_id == 133:
                 hint = 'Gift from Bill (after meeting Bill in Ecruteak PC)'
             elif scr_id == 1731 and sp_id == 236:
-                hint = 'Gift from Karate King Kiyo (Lv 81, requires HM07 Waterfall)'
+                hint = 'Gift from Karate King Kiyo (Lv 70–72, requires HM07 Waterfall)'
             elif scr_id == 1649 and sp_id == 147:
                 hint = 'Gift from Dragon Master (Extreme Speed, after Clair & Proton)'
             elif scr_id == 384 and sp_id == 25 and fm >= 7:
@@ -492,63 +455,104 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
                 'is_ultra': zone_nm.startswith('Ultra '),
             })
 
-        for op, vals in calls:
-            if op == 0x0174:
-                sp_a, lv_a, fl_a = vals
-                fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
-                if fl_vals and all(f & 0x0800 for f in fl_vals):
-                    continue
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                for sp in sorted(sp_cands):
-                    for lv in sorted(lv_cands):
-                        if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                            add_ev('static', sp, 0, lv)
-                            if zone_nm.startswith('Ultra '):
-                                ultra_dedicated_zones[sp] = zone_nm
-            elif op == 0x0297:
-                sp_a, lv_a, fm_a, fl_a = vals
-                fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
-                if fl_vals and all(f & 0x0800 for f in fl_vals):
-                    continue
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        if scr_id == 1208 and sp == 646 and fm in (1, 2):
-                            continue  # Uncatchable Ghetsis story boss White/Black Kyurem (flags=0x0800)
+        # Traverse each script entry point independently so reused temp vars (e.g. scr_478 0x8024=1
+        # battle flag in Genesect's script vs 0x8024=Solgaleo/Lunala in the P2 Lab gift script)
+        # never bleed phantom species across unrelated entry points.
+        ultra_sp_set: set[int] = set()
+        for st in starts:
+            visited: set[int] = set()
+            queue = [st]
+            var_vals: dict[int, set[int]] = defaultdict(set)
+            calls: list[tuple[int, tuple]] = []
+            while queue:
+                ip = queue.pop(0)
+                while 0 <= ip + 2 <= len(blob) and ip not in visited:
+                    visited.add(ip)
+                    op = struct.unpack_from('<H', blob, ip)[0]
+                    if op not in op_fmts:
+                        break
+                    fmt, sz = op_fmts[op]
+                    if ip + 2 + sz > len(blob):
+                        break
+                    vals = struct.unpack_from(fmt, blob, ip + 2) if sz else ()
+                    nip = ip + 2 + sz
+                    if op == 0x0028:
+                        var_vals[vals[0]].add(vals[1])
+                    elif op == 0x0019 and vals[0] == 0x500C and 0 < vals[1] < len(lut.species_names):
+                        ultra_sp_set.add(vals[1])
+                    if op in (0x0174, 0x0297, 0x010C, 0x010E, 0x010F):
+                        calls.append((op, vals))
+                    if op in (0x001E, 0x0004):
+                        t = nip + struct.unpack('<i', struct.pack('<I', vals[0]))[0]
+                        if 0 <= t < len(blob) and t not in visited:
+                            queue.append(t)
+                        if op == 0x001E:
+                            break
+                    elif op in (0x001F, 0x0020):
+                        t = nip + struct.unpack('<i', struct.pack('<I', vals[1]))[0]
+                        if 0 <= t < len(blob) and t not in visited:
+                            queue.append(t)
+                    elif op in (0x0002, 0x0005, 0x001D):
+                        break
+                    ip = nip
+
+            for op, vals in calls:
+                if op == 0x0174:
+                    sp_a, lv_a, fl_a = vals
+                    fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
+                    if fl_vals and all(f & 0x0800 for f in fl_vals):
+                        continue
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    for sp in sorted(sp_cands):
                         for lv in sorted(lv_cands):
                             if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                                add_ev('static', sp, fm, lv)
-            elif op == 0x010C:
-                _, sp_a, fm_a, lv_a = vals
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        for lv in sorted(lv_cands):
-                            if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                                add_ev('gift', sp, fm, lv)
-            elif op == 0x010E:
-                _, sp_a, fm_a, lv_a = vals[0], vals[1], vals[2], vals[3]
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        for lv in sorted(lv_cands):
-                            if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                                add_ev('gift', sp, fm, lv)
-            elif op == 0x010F:
-                _, sp_a, fm_a = vals
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        if 0 < sp < len(lut.species_names):
-                            add_ev('egg', sp, fm, 1)
+                                add_ev('static', sp, 0, lv)
+                                if zone_nm.startswith('Ultra '):
+                                    ultra_dedicated_zones[sp] = zone_nm
+                elif op == 0x0297:
+                    sp_a, lv_a, fm_a, fl_a = vals
+                    fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
+                    if fl_vals and all(f & 0x0800 for f in fl_vals):
+                        continue
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            if scr_id == 1208 and sp == 646 and fm in (1, 2):
+                                continue  # Uncatchable Ghetsis story boss White/Black Kyurem (flags=0x0800)
+                            for lv in sorted(lv_cands):
+                                if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
+                                    add_ev('static', sp, fm, lv)
+                elif op == 0x010C:
+                    _, sp_a, fm_a, lv_a = vals
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            for lv in sorted(lv_cands):
+                                if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
+                                    add_ev('gift', sp, fm, lv)
+                elif op == 0x010E:
+                    _, sp_a, fm_a, lv_a = vals[0], vals[1], vals[2], vals[3]
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            for lv in sorted(lv_cands):
+                                if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
+                                    add_ev('gift', sp, fm, lv)
+                elif op == 0x010F:
+                    _, sp_a, fm_a = vals
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            if 0 < sp < len(lut.species_names):
+                                add_ev('egg', sp, fm, 1)
 
         if scr_id == 1309 and ultra_sp_set:
             for usp in sorted(ultra_sp_set):
