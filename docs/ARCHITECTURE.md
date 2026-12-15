@@ -6,7 +6,7 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 
 ## 1. ARM9 9-Segment Autoload Layout (Layer 1 Base)
 
-`tools/build_patch.py` starts from Boundless Black 2 `v1.0.10` patched with **Boundless Collection `r26`** (with Nuzlocke hooks stripped into optional Layer 2b `boundless-black2-nuzlocke.xdelta`), decompresses ARM9 (`comp_end = 0`), merges **OST `V24+`**, **Definitive Edition moves/TMs**, and **Overworld Encounters** into `AL[4]` / `AL[5]`, places relocated Definitive move handlers inside Nuzlocke's freed `AL[6]` hole (`0x02235080..0x02235F20`), and appends two autoload segments (`AL[7]`, `AL[8]`):
+`tools/build_patch.py` starts from Boundless Black 2 `v1.1.0` patched with **Boundless Collection `r27`** (with its opt-in Nuzlocke Challenge built directly into Layer 1), decompresses ARM9 (`comp_end = 0`), merges **OST `V25`**, **Definitive Edition moves/TMs**, and **Overworld Encounters** into `AL[4]` / `AL[5]`, and appends two autoload segments (`AL[7]`, `AL[8]`):
 
 | Segment | RAM Start | RAM End | Code/Data Size | BSS Size | Owner / Contents |
 |---|---|---|---|---|---|
@@ -16,14 +16,14 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 | `AL[3]` | `0x06898000` | `0x06898020` | `0x000020` | `0x0000` | Vanilla / BB2 (`sinit=0x06898000`) |
 | `AL[4]` | `0x021FD080` | `0x02220B48` | `0x023AC8` | `0x0000` | BB2 `v1.0.10` + **Collection `r26`** (6 sites) + **OST `V24`** (68 in-place bytes + `+0x30C` tail `0x0222083C..0x02220B48`) + **Definitive moves/TM120–125** (239 in-place bytes, 6 remapped ptrs) + **OW sprite hook** (`0x0220DD76`) |
 | `AL[5]` | `0x01FF93A0` | `0x01FFFDA0` | `0x006A00` | `0x0000` | Vanilla / BB2 ITCM extension + **Definitive moves** (43 bytes, 6 remapped ptrs, 3 remapped BLs) |
-| `AL[6]` | `0x02232080` | `0x02236220` | `0x0041A0` | `0x0000` | **Boundless Collection `r26`** (Nuzlocke stripped into Layer 2b; `Hook_Collection_GetOptionFlags` at `0x02232088` defaults uninitialized saves to `0x1700` Battle Info ON + Shiny Sparkle + ORAS DexNav Shiny, masks off `COLOR THEME` bits 6..9, and hard-locks bits 8/9/10 ON; Battle Info entry hooks redirected to `src/battle_info.c`, freed Battle Info BSS `0x02236064..0x02236200` reused by `Bb2TypeIconOverlay`, Battle Bag Catch `%` at `0x02233674` preserved) + relocated **Definitive moves/TM120–125** in freed hole (`0x02235080..0x02235F20`) + **`3D BACKDROPS`** Options strings |
+| `AL[6]` | `0x02232080` | `0x02236200` | `0x004180` | `0x0000` | **Boundless Collection `r27`** (including built-in opt-in Nuzlocke Challenge; `Hook_Collection_GetOptionFlags` at `0x02232088` defaults uninitialized saves to `0x1700` Battle Info ON + Shiny Sparkle + ORAS DexNav Shiny, masks off `COLOR THEME` bits 6..9, and hard-locks bits 8/9/10 ON; Battle Info entry hooks redirected to `src/battle_info.c`, freed Battle Info BSS reused by `Bb2TypeIconOverlay`, Battle Bag Catch `%` preserved) + **`3D BACKDROPS`** Options strings |
 | `AL[7]` | `0x02236480` | `0x0223F880` | `0x0086C0` | `0x0D40` | Compiled `build/payload.bin` (`28,984 B` / `32,896 B` slot: Battle Scan, 3D BGs + toggle, `SELECT` Quick Menu + persistent Season override `Hook_Season_GetRTC`, OW `0xE000` transient actor save/load exclusion, New Game/Save Erase `B2DEXEXT`/`B2DEXNAV` RAM reset, OV 287 Battle Party Summary word-wrapping, vanilla BW2 stability hooks, Edge EXP + Difficulty Caps, 11 deterministic ability hooks, Battle Info HUD Redesign + Target-Select pills, Enemy AI, `src/qol_themes.c` Quick Menu / Quick Save / UI Theme / 8-Color Accent Theme) + Relocated **OW `AL7`** (`0x0223E500`, `0x640 B`) + **OW `BSS`** (`0x0223EB40`, `0xD40 B`) |
 | `AL[8]` | `0x02220B50` | `0x02221910` | `0x000DC0` | `0x0000` | Relocated **OW `AL6`** (`0xDB4 B`, padded to `0xDC0 B`) tucked into the unused gap between OST `AL[4]` end (`0x02220B48`) and BB2's `0x02221C80` buffer |
 
 ### Main RAM Heap & ArenaLo Budget
 
-- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x0223F900`** (Layer 1 Base) / **`0x02240800`** (+Layer 2b Nuzlocke).
-- **NDS Heap 1 (`0x0208EE70`):** **`0x00197E00`** (Layer 1 Base) / **`0x00196E00`** (+Layer 2b Nuzlocke) — `>34 KB` below `0x023E0000` (`ArenaLo + 0x6000 + Heap1 <= 0x023DE000` verified).
+- **`ArenaLo` (`0x0207B3F0`):** `0x02236480` (Collection) → **`0x02241100`** (Layer 1 Base, incl. built-in Nuzlocke Challenge + Definitive Moves `AL[8]`).
+- **NDS Heap 1 (`0x0208EE70`):** **`0x00196E00`** — safely below `0x023E0000` (`ArenaLo + 0x6000 + Heap1 = 0x023DDF00 <= 0x023DE000` verified).
 
 ### `AL[4]` Disjointness Verification
 

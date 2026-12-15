@@ -81,7 +81,6 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_Collection_GetOptionFlags     ((fn_u32_void)0x02232089)
 #define B2_Collection_SetOptionFlags     ((fn_void_u32)0x022320AD)
 #define B2_Collection_GetOptionStr       ((fn_u32_u32)0x022320C9)
-#define B2_Nuzlocke_GetBattleStyle       ((fn_u32_ptr)0x02233AA1)
 
 // OV 140 & Overworld Encounters helper addresses
 #define B2_GFL_BMPWIN_Delete             ((fn_void_ptr)0x02048211)
@@ -100,8 +99,8 @@ typedef void     (*fn_void_3ptr)(void*, void*, void*);
 #define B2_ARM_UDiv                      ((fn_u32_u32_u32)0x0208D868)
 
 // Relocated Overworld Encounters addresses (matching tools/build_patch.py)
-#define BB2_OW_AL6_BASE                  0x0223DC00u
-#define BB2_OW_BSS_BASE                  0x0223F040u
+#define BB2_OW_AL6_BASE                  0x0223DA00u
+#define BB2_OW_BSS_BASE                  0x0223EE00u
 #define BB2_OW_BSS_SIZE                  0x00000D40u
 #define BB2_OW_FIELD_TICK_FN             ((fn_u32_3u32)(BB2_OW_AL6_BASE + 0x005Cu + 1u))
 #define BB2_OW_DESPAWN_SLOT_FN           ((fn_void_ptr_ptr_u32)(BB2_OW_AL6_BASE + 0x0804u + 1u))
@@ -440,15 +439,8 @@ uint32_t c_hook_get_battle_style(void* config) {
     if (get_difficulty_mode() != 0u) {
         return 1u; // Normal & Challenge Mode: force Set battle style
     }
+    // Easy Mode: leave Switch/Set to the player's Options setting (governed by Difficulty Mode, not Nuzlocke)
     return B2_Config_GetBattleStyle(config);
-}
-
-__attribute__((used))
-uint32_t c_hook_get_battle_style_nuz(void* config) {
-    if (get_difficulty_mode() != 0u) {
-        return 1u; // Normal & Challenge Mode: force Set battle style
-    }
-    return B2_Nuzlocke_GetBattleStyle(config);
 }
 
 // --- Normal & Challenge Mode: disable Battle Bag items in Trainer battles (Easy allows items; Wild allows Poké Balls) ---
@@ -931,20 +923,8 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
 }
 
 static uint32_t is_battle_style_locked(void) {
-    if (get_difficulty_mode() != 0u) {
-        return 1u; // Normal & Challenge Mode: always locked to Set
-    }
-    // In Nuzlocke builds, Nuzlocke Active (0x3B9A) + Forced Set (0x3B9E) also locks Battle Style to Set on Easy Mode
-    if (*(const uint32_t*)0x02233AA0u == 0xB5704B0Cu) {
-        void* sd = B2_SAVEDATA_GLOBAL_PTR;
-        if (sd) {
-            void* ew = ((fn_ptr_ptr)0x02017A5Du)(sd);
-            if (ew && B2_EventWork_CheckFlag(ew, 0x3B9Au) && B2_EventWork_CheckFlag(ew, 0x3B9Eu)) {
-                return 1u;
-            }
-        }
-    }
-    return 0u;
+    // Set battle style is governed strictly by Difficulty Mode (Normal & Challenge lock Set; Easy allows Switch/Set)
+    return (get_difficulty_mode() != 0u) ? 1u : 0u;
 }
 
 __attribute__((used))
@@ -1233,7 +1213,7 @@ uint32_t c_hook_ow_wild_encounter(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     if (is_ow_encounters_enabled()) {
         return BB2_OW_WILD_ENCOUNTER_FN(a0, a1, a2, a3, a4, a5);
     }
-    // Read relocated wild-battle target from OW AL6 literal pool (0x02168645 in Base, 0x02234195 in +Nuzlocke)
+    // Read relocated wild-battle target from OW AL6 literal pool (0x02234185: Collection wild-battle/Nuzlocke hook -> 0x02168645)
     fn_u32_6u32 orig_wild = (fn_u32_6u32)(*BB2_OW_ORIG_WILD_FN_PTR);
     return orig_wild(a0, a1, a2, a3, a4, a5);
 }

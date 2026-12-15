@@ -14,9 +14,8 @@ Do **not** add `pull_request` or general `push` CI workflows. Proprietary `.nds`
 
 Run the checks relevant to your PR locally before merging into `main`:
 
-- **Layer 1 (Base Enhanced):** `make payload && make rom && make verify`
-- **Layer 2b (Nuzlocke):** `make rom-nuzlocke && make verify-nuzlocke`
-- **Layer 2a (Redux):** `make validate-redux && make redux && make verify-redux`
+- **Layer 1 (Base Enhanced incl. built-in Nuzlocke):** `make payload && make rom && make verify`
+- **Layer 2 (Redux):** `make validate-redux && make redux && make verify-redux`
 - **Redux gate tests:** `.venv/bin/pytest tests/test_redux_gates.py`
 - **Strategy Guide Web PWA:** `make guide-pages` (or `cd web && bun run check && bun run build && bun test`)
 - **UI / Overworld / Battle visual checks:** Headless NDS runner via `tools/headless_nds.py`

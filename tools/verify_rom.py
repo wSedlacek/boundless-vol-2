@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r27, Definitive v1.1.0.5 moves, Nuzlocke isolation, and asset integrity verification."""
+"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r27 (incl. built-in Nuzlocke), Definitive v1.1.0.5 moves, and asset integrity verification."""
 import argparse
 import base64
 import hashlib
@@ -10,8 +10,8 @@ from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     encode_thumb_r3_veneer, build_dex_preevo_table,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
-    remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
+    remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
+    HOOK_SITES, ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
     ARM9_PTR_HOOK_SITES, ARM9_BYTE_PATCHES, OVERLAY_PTR_HOOKS,
     AL4_ENTRY_HOOK_SITES, AL4_BL_HOOK_SITES, AL4_PTR_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
@@ -19,16 +19,15 @@ from tools.build_patch import (
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, load_dexnav_binaries, patch_pokedex_navbar_sprites,
     build_intro_white2_skin_bmds,
-    COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
+    COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
-    ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
+    ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_NEW_SIZE,
     OV166_HEAP52_MOV_ADDR,
     OW_NEW_AL6_BASE, OW_NEW_AL7_BASE, OW_NEW_BSS_BASE, OW_BSS_SIZE, OW_AL4_HOOK_ADDR,
-    DEF_MOVES_BASE_IN_AL6, DEF_MOVES_BASE_AL9, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
+    DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
     DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI,
     DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
-    NUZ_ARM9_STATIC_REVERTS, NUZ_AL4_REVERT_ADDR, NUZ_STRIP_OVS,
-    NUZ_AL6_DEAD_CODE_LO, NUZ_AL6_DEAD_CODE_HI, NUZ_AL6_DEAD_RODATA_LO, NUZ_AL6_DEAD_RODATA_HI,
+    NUZ_ARM9_STATIC_HOOKS, NUZ_AL4_FLAG_ADDR, NUZ_BATTLE_STYLE_ADDR,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
 )
 
@@ -46,21 +45,18 @@ def crc16_modbus(data: bytes) -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or +Layer 2b Nuzlocke)')
-    parser.add_argument('--with-nuzlocke', action='store_true',
-                        help='Verify optional Layer 2b +Nuzlocke build instead of Layer 1 Base')
+    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or Layer 2 Redux)')
     parser.add_argument('--with-redux', action='store_true',
-                        help='Allow Layer 2a Redux data NARC edits (a/0/1/6, 0/1/9, 0/2/1, 0/9/1, 0/9/2, 1/2/7, 2/8/2, 2/8/3)')
+                        help='Allow Layer 2 Redux data NARC edits (a/0/1/6, 0/1/9, 0/2/1, 0/9/1, 0/9/2, 1/2/7, 2/8/2, 2/8/3)')
     parser.add_argument('--rom', default=None,
-                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds or build/bb2_enhanced_nuzlocke.nds)')
+                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds)')
     args = parser.parse_args()
-    with_nuzlocke = args.with_nuzlocke
     with_redux = args.with_redux
-    enh_path = args.rom or ('build/bb2_enhanced_nuzlocke.nds' if with_nuzlocke else 'roms/boundless_black2_enhanced.nds')
-    def_moves_base = get_def_moves_base(with_nuzlocke)
+    enh_path = args.rom or 'roms/boundless_black2_enhanced.nds'
+    def_moves_base = DEF_MOVES_BASE
     bb_path = 'roms/boundless_black2.nds'
     cw_path = 'roms/cascade_white.nds'
-    print(f'=== Verifying {enh_path} (with_nuzlocke={with_nuzlocke}, with_redux={with_redux}) ===')
+    print(f'=== Verifying {enh_path} (with_redux={with_redux}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -91,12 +87,11 @@ def main():
     r_def = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     r_bb = ndspy.rom.NintendoDSRom.fromFile(bb_path)
     r_cw = ndspy.rom.NintendoDSRom.fromFile(cw_path)
-    r_nuz = ndspy.rom.NintendoDSRom.fromFile(NUZ_BASE_ROM_PATH) if not with_nuzlocke else None
     ost_c = load_ost_patch_data()
     ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
 
-    # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs in both Base and +Nuzlocke)
+    # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)
     a9_bb  = blz_decompress(bytes(r_bb.arm9))
@@ -113,11 +108,11 @@ def main():
     expected_segs = 9
     assert mp_enh[5] == 0 and len(segs_enh_list) == expected_segs
 
-    # Verify ARM9 static Nuzlocke hooks are reverted in Base and kept in +Nuzlocke
-    for s_addr, s_len in NUZ_ARM9_STATIC_REVERTS:
+    # Verify built-in Layer 1 Nuzlocke ARM9 static hooks match Collection r27
+    for s_addr, s_len in NUZ_ARM9_STATIC_HOOKS:
         soff = s_addr - 0x02004000
-        expected_static = a9_col[soff : soff + s_len] if with_nuzlocke else a9_bb[soff : soff + s_len]
-        assert a9_enh[soff : soff + s_len] == expected_static, f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
+        assert a9_enh[soff : soff + s_len] == a9_col[soff : soff + s_len], f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
+        assert a9_enh[soff : soff + s_len] != a9_bb[soff : soff + s_len], f'ARM9 static Nuzlocke hook missing at {s_addr:#x}'
 
     # Verify ARM9 static entry hooks, BL hooks, ptr swaps, and bugfix byte patches
     for arm9_addr, sym_name, _ in ARM9_ENTRY_HOOK_SITES:
@@ -145,10 +140,10 @@ def main():
 
     with open('build/payload.bin', 'rb') as f:
         payload_bin = f.read()
-    expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs(with_nuzlocke=with_nuzlocke)
+    expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs()
     expected_def_moves = build_definitive_moves_al9(segs_def_list, def_moves_base=def_moves_base)
 
-    # Verify AL[0..6] match Collection (+ OST AL[4] + Def moves AL[4]/AL[5] + OW AL[4] + Nuzlocke strip in Base)
+    # Verify AL[0..6] match Collection r27 (incl. built-in Nuzlocke) + OST AL[4] + Def moves AL[4]/AL[5] + OW AL[4]
     for i in range(7):
         addr, data, sinit, bss = segs_enh_list[i]
         c_addr, c_data, c_sinit, c_bss = segs_col_list[i]
@@ -156,9 +151,7 @@ def main():
         if i == 4:
             expected_al4 = bytearray(c_data)
             bb4, ost4, def4 = segs_bb_list[4][1], segs_ost_list[4][1], segs_def_list[4][1]
-            if not with_nuzlocke:
-                nrel = NUZ_AL4_REVERT_ADDR - addr
-                expected_al4[nrel] = bb4[nrel]
+            assert data[NUZ_AL4_FLAG_ADDR - addr] == 0x0F, 'Missing built-in Nuzlocke AL[4] intro hook!'
             for j in range(len(bb4)):
                 if ost4[j] != bb4[j]:
                     expected_al4[j] = ost4[j]
@@ -219,11 +212,9 @@ def main():
             for b_addr, _, b_new, _ in AL6_BYTE_PATCHES:
                 b_rel = b_addr - COL_AL6_ADDR
                 expected_al6[b_rel : b_rel + len(b_new)] = b_new
-            if not with_nuzlocke:
-                c_lo, c_hi = NUZ_AL6_DEAD_CODE_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_CODE_HI - COL_AL6_ADDR
-                r_lo, r_hi = NUZ_AL6_DEAD_RODATA_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
-                expected_al6[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
-                expected_al6[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
+            assert struct.unpack_from('<I', data, NUZ_BATTLE_STYLE_ADDR - COL_AL6_ADDR)[0] == 0xB5704B0C, (
+                'Missing built-in Nuzlocke B2_Nuzlocke_GetBattleStyle in AL[6]!'
+            )
             assert data == expected_al6, 'Autoload segment 6 mismatch!'
         else:
             assert data == c_data, f'Autoload segment {i} ({addr:#x}) mismatch!'
@@ -241,11 +232,11 @@ def main():
     al7_ow7_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR
     assert bytes(al7_data[al7_ow6_off : al7_ow6_off + len(expected_ow_al6)]) == expected_ow_al6
     assert bytes(al7_data[al7_ow7_off : al7_ow7_off + len(expected_ow_al7)]) == expected_ow_al7
-    assert al8_addr == DEF_MOVES_BASE_AL9 and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
+    assert al8_addr == DEF_MOVES_BASE and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
     assert bytes(al8_data) == bytes(expected_def_moves)
 
-    expected_arena = (DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF
-    expected_h1 = NDS_HEAP1_NUZ_SIZE if with_nuzlocke else NDS_HEAP1_BASE_SIZE
+    expected_arena = (DEF_MOVES_BASE + DEF_MOVES_TOTAL_SIZE + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF
+    expected_h1 = NDS_HEAP1_NEW_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
     assert new_arena == expected_arena, f'Expected ArenaLo {expected_arena:#x}, got {new_arena:#x}'
@@ -254,16 +245,15 @@ def main():
     assert new_arena + 0x6000 + h1_sz <= 0x023DE000
     print(f'[PASS] ARM9 autoload simulation: {expected_segs} segments verified (Def moves @ {def_moves_base:#x}..{def_moves_base + DEF_MOVES_TOTAL_SIZE:#x}, ArenaLo={new_arena:#x}, Heap1={h1_sz:#x})')
 
-    # 3. Verify ALL hooks across patched overlays and confirm all other overlays match Collection r26 untouched
+    # 3. Verify ALL hooks across patched overlays and confirm all other overlays match Collection r27 (incl. Nuzlocke) untouched
     tbl_enh = r_enh.arm9OverlayTable
     tbl_col = r_col.arm9OverlayTable
     tbl_bb  = r_bb.arm9OverlayTable
     tbl_def = r_def.arm9OverlayTable
-    tbl_nuz = r_nuz.arm9OverlayTable if r_nuz is not None else None
     assert len(tbl_enh) == len(tbl_col) == len(tbl_bb)
 
     bl_map = {}
-    for oid, addr, sn, _ in get_hook_sites(with_nuzlocke):
+    for oid, addr, sn, _ in HOOK_SITES:
         bl_map.setdefault(oid, []).append((addr, syms[sn], sn))
     entry_map = {}
     for oid, addr, sn, _ in ENTRY_HOOK_SITES:
@@ -275,8 +265,6 @@ def main():
     for oid, addr, sn, _ in OVERLAY_PTR_HOOKS:
         ptr_hook_map.setdefault(oid, []).append((addr, syms[sn] | 1, sn))
     patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | set(ptr_hook_map) | {166, 170}
-    if not with_nuzlocke:
-        patched_ovs |= set(NUZ_STRIP_OVS)
 
     with open('build/pokedex_ext.bin', 'rb') as pf:
         pokedex_ext = bytearray(pf.read())
@@ -316,14 +304,6 @@ def main():
             assert ((cf >> 24) & 1) == 0
             d_enh = bytes(r_enh.files[fid])
             d_col = bytearray(blz_decompress(bytes(r_col.files[fid_c])) if ((cf_c >> 24) & 1) else bytes(r_col.files[fid_c]))
-            if not with_nuzlocke and oid in NUZ_STRIP_OVS:
-                _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
-                _, _, _, _, _, _, fid_n, cf_n = struct.unpack_from('<8I', tbl_nuz, off)
-                d_bb_ov  = blz_decompress(bytes(r_bb.files[fid_b])) if ((cf_b >> 24) & 1) else bytes(r_bb.files[fid_b])
-                d_nuz_ov = blz_decompress(bytes(r_nuz.files[fid_n])) if ((cf_n >> 24) & 1) else bytes(r_nuz.files[fid_n])
-                for j in range(len(d_bb_ov)):
-                    if d_nuz_ov[j] != d_bb_ov[j]:
-                        d_col[j] = d_bb_ov[j]
             if oid == 36:
                 _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
                 d_bb36 = blz_decompress(bytes(r_bb.files[fid_b]))
