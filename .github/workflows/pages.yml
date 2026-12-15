@@ -52,6 +52,7 @@ jobs:
         run: |
           test -f web/dist/index.html
           test -f web/dist/.nojekyll
+          test -f web/dist/CNAME
           test -f web/dist/manifest.webmanifest
           test -f web/dist/sw.js
           test -f web/dist/icons/icon-192.png
