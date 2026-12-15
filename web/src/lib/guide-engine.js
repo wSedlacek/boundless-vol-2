@@ -2265,16 +2265,18 @@ function renderDexSheet(p, tm, activeTab) {
     const itRec = ITEMS_DB[itKey];
     const itIc = ITEM_ICONS[itKey] ? `<img src="${ITEM_ICONS[itKey]}" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:4px">` : '';
     const abLbl = isGift ? (tm.isHa ? 'Hidden Ability' : 'Gift Ability') : 'Active Ability';
+    const abDescHtml = (!isGift && abRec && abRec[1]) ? `<div class="dex-tm-desc" title="${esc(abRec[1])}">${esc(abRec[1])}</div>` : '';
+    const itDescHtml = (!isGift && itRec && itRec[3]) ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : '';
     const abChip = tm.ab
-      ? `<div class="dex-tm-chip dex-tm-ab-cell"><span class="dex-tm-lbl">${abLbl}</span><span class="clk-inline dex-tm-ab" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abRec && abRec[1] ? `<div class="dex-tm-desc" title="${esc(abRec[1])}">${esc(abRec[1])}</div>` : ''}</div>`
+      ? `<div class="dex-tm-chip dex-tm-ab-cell"${abRec && abRec[1] ? ` title="${esc(abRec[1])}"` : ''}><span class="dex-tm-lbl">${abLbl}</span><span class="clk-inline dex-tm-ab" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abDescHtml}</div>`
       : '';
-    const itChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Held Item</span>` +
+    const itChip = `<div class="dex-tm-chip"${itRec && itRec[3] ? ` title="${esc(itRec[3])}"` : ''}><span class="dex-tm-lbl">Held Item</span>` +
       (tm.it
-        ? `<span class="clk-inline dex-tm-it" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itRec && itRec[3] ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : ''}`
+        ? `<span class="clk-inline dex-tm-it" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itDescHtml}`
         : `<span style="color:#64748b;font-weight:700">None</span>`) + `</div>`;
     if (isGift) {
       const ballKey = tm.ballKey || '';
-      const ballIc = (ballKey && ITEM_ICONS[ballKey]) ? `<img src="${ITEM_ICONS[ballKey]}" style="width:15px;height:15px;image-rendering:pixelated;vertical-align:middle;margin-right:3px">` : '';
+      const ballIc = (ballKey && ITEM_ICONS[ballKey]) ? `<img src="${ITEM_ICONS[ballKey]}" style="width:14px;height:14px;image-rendering:pixelated;vertical-align:middle;margin-right:3px">` : '';
       const otMainRaw = tm.otName
         ? `OT: ${tm.otName}${tm.trainerId ? ` · ID ${String(tm.trainerId).padStart(5, '0')}` : ''}`
         : (tm.isEgg ? 'Hatches as Your OT' : 'Special Distribution');
@@ -2283,17 +2285,17 @@ function renderDexSheet(p, tm, activeTab) {
           ? `<span class="clk-inline" data-item-link="${esc(ballKey)}" style="font-weight:800">${ballIc}${esc(tm.ball)}</span>`
           : `<b>${ballIc}${esc(tm.ball)}</b>`)
         : `<b>${esc(otMainRaw)}</b>`;
-      const giftSubRaw = [
+      const giftExtraRaw = [
         tm.ball ? otMainRaw : '',
-        tm.sh ? '✨ Shiny' : '',
         tm.perfectIvs ? '6×31 IV' : '',
-        tm.isEgg ? '🥚 Mystery Egg' : '',
+        tm.isEgg ? 'Egg' : '',
       ].filter(Boolean).join(' · ');
-      const distChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Distribution</span><div>${ballPart}</div>${giftSubRaw ? `<div class="dex-tm-desc" title="${esc(giftSubRaw)}">${esc(giftSubRaw)}</div>` : ''}</div>`;
+      const distTip = [tm.ball, otMainRaw, tm.sh ? 'Shiny' : '', tm.perfectIvs ? '6×31 IV' : '', tm.isEgg ? 'Mystery Egg' : ''].filter(Boolean).join(' · ');
+      const distChip = `<div class="dex-tm-chip" title="${esc(distTip)}"><span class="dex-tm-lbl">Distribution</span><div class="dex-tm-dist-row">${ballPart}${giftExtraRaw ? `<span class="dex-tm-dist-meta"> · ${esc(giftExtraRaw)}</span>` : ''}</div></div>`;
       const stCls = tm.status === 'active' ? ' is-live' : (tm.status === 'ended' ? ' is-ended' : ' is-upcoming');
       const stTxt = tm.status === 'active' ? 'LIVE' : (tm.status === 'ended' ? 'Ended' : 'Upcoming');
       const stPillHtml = `<span class="dex-tm-status${stCls}">${stTxt}${tm.dateTxt ? ` · ${esc(tm.dateTxt)}` : ''}</span>`;
-      const noteHtml = tm.text ? `<div class="dex-tm-note">${esc(tm.text)}</div>` : '';
+      const noteHtml = tm.text ? `<div class="dex-tm-note" title="${esc(tm.text)}">${esc(tm.text)}</div>` : '';
       tmLoadoutHtml = `<div class="dex-tm-box is-gift"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎁 ${esc(tm.title || 'Mystery Gift')}</span>${stPillHtml}</div><div class="dex-tm-loadout">${abChip}${itChip}${distChip}</div>${noteHtml}</div>`;
     } else if (tm.kind === 'party') {
       const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
@@ -2455,8 +2457,7 @@ function renderDexSheet(p, tm, activeTab) {
           <div class="dex-hero-lead"><div class="dex-hero-types">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}</div></div>
           ${heroChkHtml}
         </div>
-        ${catLine}${descLine}
-        ${tmLoadoutHtml}
+        ${tm ? tmLoadoutHtml : `${catLine}${descLine}`}
       </div>
     </div>
     <div class="dex-cols">
