@@ -32,7 +32,7 @@ export function initProfileEngine(deps) {
   _initialized = true;
   const {
     PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,
-    MON_IMG, MOVES, ITEMS_DB, ABILITIES_DB,
+    MON_IMG, ITEM_ICONS = {}, MOVES, ITEMS_DB, ABILITIES_DB,
     TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
     TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
     esc, tpill, catImg, getTrainers, getTrainerMons, getShinyImg,
@@ -2550,6 +2550,51 @@ export function initProfileEngine(deps) {
   };
 
   // --- 3. Mystery Gift Calendar (67 Live Wonder Cards) ---
+  function ucResolveGiftAbility(p, abilityType) {
+    const abs = p?.ab || [];
+    const clean = s => (s && s !== '--') ? s : '';
+    if (abilityType === 2 && clean(abs[2])) return { name: abs[2], isHa: true };
+    if (abilityType === 1 && clean(abs[1])) return { name: abs[1], isHa: false };
+    return { name: clean(abs[0]) || clean(abs[1]) || clean(abs[2]) || '', isHa: false };
+  }
+  window.ucOpenGiftDetails = function(giftId) {
+    const g = _ucGiftsCache.find(x => String(x.id) === String(giftId));
+    if (!g) return;
+    const p = g.species ? dexLookup(g.species, g.form || 0) : null;
+    const itemInfo = g.item ? PF_DATA.itemsById[String(g.item)] : null;
+    if (!p) {
+      if (itemInfo && typeof openItemModal === 'function') openItemModal(itemInfo[1]);
+      return;
+    }
+    const ab = ucResolveGiftAbility(p, g.abilityType);
+    const ballInfo = g.ball ? PF_DATA.itemsById[String(g.ball)] : null;
+    const mvIds = (g.moves || []).filter(m => m > 0 && MOVES[m]).slice(0, 4);
+    const st = g.status || (g.active ? 'active' : 'upcoming');
+    const dateTxt = (g.startsAt && g.endsAt) ? `${g.startsAt} → ${g.endsAt}` : (g.startsAt || 'Always Active');
+    openDexModal(p.i, '', undefined, {
+      kind: 'gift',
+      tr: g.title || 'Mystery Gift',
+      title: g.title || 'Mystery Gift',
+      eventName: g.eventName || 'Special Distribution',
+      lv: g.level || 1,
+      ab: ab.name,
+      isHa: ab.isHa,
+      it: itemInfo ? itemInfo[0] : '',
+      itKey: itemInfo ? itemInfo[1] : '',
+      ball: ballInfo ? ballInfo[0] : '',
+      ballKey: ballInfo ? ballInfo[1] : '',
+      otName: g.otName || '',
+      trainerId: g.trainerId || 0,
+      mvs: mvIds,
+      bs: (p.st || []).slice(0, 6),
+      sh: g.shiny ? 1 : 0,
+      perfectIvs: !!g.perfectIvs,
+      isEgg: !!g.isEgg,
+      status: st,
+      dateTxt,
+      text: (g.text || '').replace(/\s+/g, ' ').trim(),
+    });
+  };
   window.ucSetGiftFilter = function(f) {
     _ucGiftFilter = f;
     document.querySelectorAll('.uc-gfilt').forEach(b => b.classList.toggle('active', b.dataset.gfilt === f));
@@ -2578,13 +2623,16 @@ export function initProfileEngine(deps) {
     if (!grid) return;
     const q = (document.getElementById('uc-gift-q')?.value || '').trim().toLowerCase();
     const order = { active: 0, upcoming: 1, ended: 2 };
+    const stLbls = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
     const rows = _ucGiftsCache.filter(g => {
       const st = g.status || (g.active ? 'active' : 'upcoming');
       if (_ucGiftFilter !== 'all' && st !== _ucGiftFilter) return false;
       if (q) {
         const sp = g.species ? dexLookup(g.species, g.form || 0) : null;
         const it = g.item ? PF_DATA.itemsById[String(g.item)]?.[0] : '';
-        const hay = `${g.title || ''} ${g.eventName || ''} ${g.text || ''} ${sp?.n || ''} ${it || ''} ${g.otName || ''}`.toLowerCase();
+        const ab = sp ? ucResolveGiftAbility(sp, g.abilityType).name : '';
+        const mvs = (g.moves || []).map(m => MOVES[m]?.[0] || '').join(' ');
+        const hay = `${g.title || ''} ${g.eventName || ''} ${g.text || ''} ${sp?.n || ''} ${ab} ${it || ''} ${mvs} ${g.otName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2605,57 +2653,106 @@ export function initProfileEngine(deps) {
       const p = g.species ? dexLookup(g.species, g.form || 0) : null;
       const spr = g.species ? ucMonSpr(g.species, g.form || 0, g.shiny) : '';
       const itemInfo = g.item ? PF_DATA.itemsById[String(g.item)] : null;
+      const ballInfo = g.ball ? PF_DATA.itemsById[String(g.ball)] : null;
       const dateTxt = (g.startsAt && g.endsAt) ? `${g.startsAt} → ${g.endsAt}` : (g.startsAt || 'Always Active');
       const stPill = isLive
         ? '<span class="pf-pill is-ok"><span class="uc-dot"></span>LIVE</span>'
         : isEnded
           ? '<span class="pf-pill">Ended</span>'
           : '<span class="pf-pill is-warn"><svg class="ui-ic" aria-hidden="true"><use href="#ic-calendar"/></svg>Upcoming</span>';
-      const metaBits = [
-        p ? `<span class="uc-gift-sp" data-dex="${p.i}">${esc(p.n)}${g.level ? (' Lv ' + g.level) : ''}</span>` : '',
-        g.shiny ? '<span class="uc-gift-shiny"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg>Shiny</span>' : '',
-        g.perfectIvs ? '<span class="uc-gift-iv">6×31 IV</span>' : '',
-        g.isEgg ? '<span class="uc-gift-tag"><svg class="ui-ic" aria-hidden="true"><use href="#ic-egg"/></svg>Egg</span>' : '',
-        itemInfo ? `<span class="uc-gift-item" data-item-link="${esc(itemInfo[1])}">${esc(itemInfo[0])}</span>` : '',
-        g.otName ? `<span class="uc-gift-ot">OT: ${esc(g.otName)}</span>` : '',
-      ].filter(Boolean).join('<span class="uc-gift-sep">·</span>');
-      const mvIds = (g.moves || []).filter(m => m > 0 && MOVES[m]).slice(0, 4);
-      let mvsBlock = '';
-      if (mvIds.length) {
-        const chips = mvIds.map(mid => {
-          const mv = MOVES[mid];
-          return `<button type="button" class="uc-mv-chip" data-move-link="${mid}">${tpill(mv[1])}<span class="uc-mv-chip-nm">${esc(mv[0])}</span></button>`;
-        });
-        while (chips.length < 4) chips.push('<span class="uc-mv-slot-empty" aria-hidden="true"></span>');
-        mvsBlock = `<div class="uc-gift-mvs">${chips.join('')}</div>`;
-      } else {
-        const subLbl = itemInfo
-          ? `<span class="uc-gift-item-cta" data-item-link="${esc(itemInfo[1])}"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-bag"/></svg>${esc(itemInfo[0])}</span>`
-          : `<span><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-gift"/></svg>${g.isEgg ? 'Mystery Egg Distribution' : 'Special Item Distribution'}</span>`;
-        mvsBlock = `<div class="uc-gift-mvs is-item-only"><div class="uc-gift-item-banner">${subLbl}<span class="pf-muted">Claim via Mystery Gift → WFC</span></div></div>`;
-      }
       const descTxt = (g.text || 'Claim from the Deliveryman inside any Pokémon Center via Mystery Gift → Receive via Nintendo WFC.').replace(/\s+/g, ' ').trim();
       const evFoot = `${g.eventName || 'Special Distribution'} · ${dateTxt}`;
-      return `<article class="uc-gift-card${isLive ? ' is-live' : isEnded ? ' is-ended' : ''}">` +
-        `<div class="uc-gift-hdr">` +
-          `<div class="uc-gift-ttl" title="${esc(g.title || 'Mystery Gift')}">${esc(g.title || 'Mystery Gift')}</div>` +
-          stPill +
-        `</div>` +
-        `<div class="uc-gift-body">` +
-          `<div class="uc-gift-spr${g.shiny ? ' shiny-on' : ''}"${p ? ` style="cursor:pointer" data-dex="${p.i}"` : ''}>` +
-            (spr ? `<img src="${spr}" alt="${esc(p?.n || g.title)}" loading="lazy">` : `<svg class="ui-ic ui-ic-gold uc-gift-spr-ic" aria-hidden="true"><use href="#ic-gift"/></svg>`) +
+
+      if (!p) {
+        const itKey = itemInfo ? itemInfo[1] : '';
+        const itIcUrl = itKey ? ITEM_ICONS[itKey] : '';
+        const itDesc = (itKey && ITEMS_DB[itKey]?.[3]) || 'Claim from the Deliveryman in any Pokémon Center via Mystery Gift → Receive via Nintendo WFC.';
+        return `<article class="dex-card uc-gift-card is-item-gift${isLive ? ' is-live' : isEnded ? ' is-ended' : ''}" data-gift-id="${esc(String(g.id))}" role="button" tabindex="0">` +
+          `<div class="dex-card-hdr">` +
+            `<div class="dex-nm"><span class="uc-gift-sp-nm" title="${esc(g.title || 'Mystery Gift')}">${esc(g.title || 'Mystery Gift')}</span></div>` +
+            `<div class="dex-card-hdr-r">${stPill}</div>` +
           `</div>` +
+          `<div class="dex-card-body">` +
+            `<div class="dex-spr uc-gift-item-spr">${itIcUrl ? `<img src="${itIcUrl}" alt="${esc(itemInfo[0])}" loading="lazy">` : `<svg class="ui-ic ui-ic-gold uc-gift-spr-ic" aria-hidden="true"><use href="#ic-gift"/></svg>`}</div>` +
+            `<div class="uc-gift-info">` +
+              `<div class="dex-cat">Special Item Distribution</div>` +
+              `<div class="dex-abs">${itemInfo ? `<b class="clk-inline" data-item-link="${esc(itKey)}">${esc(itemInfo[0])}</b>` : '<b>Mystery Gift Item</b>'} · <span>Deliveryman</span></div>` +
+              `<div class="dex-desc-snip" title="${esc(descTxt)}">${esc(descTxt)}</div>` +
+            `</div>` +
+          `</div>` +
+          `<div class="mv-list uc-gift-mvs is-item-only">` +
+            `<div class="uc-gift-item-banner"><span class="uc-gift-item-eff" title="${esc(itDesc)}">${esc(itDesc)}</span></div>` +
+          `</div>` +
+          `<div class="dex-card-foot">` +
+            `<span class="uc-gift-ev" title="${esc(evFoot)}">${esc(evFoot)}</span>` +
+            (itemInfo ? `<span class="dex-card-cta">Item →</span>` : `<span class="pf-muted">WFC Event</span>`) +
+          `</div>` +
+        `</article>`;
+      }
+
+      const ab = ucResolveGiftAbility(p, g.abilityType);
+      const abKey = ab.name ? ab.name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+      const abHtml = ab.name
+        ? `<b class="clk-inline${ab.isHa ? ' uc-gift-ha' : ''}" data-ab-link="${esc(abKey)}">${ab.isHa ? 'HA: ' : ''}${esc(ab.name)}</b>`
+        : '';
+      const itKey = itemInfo ? itemInfo[1] : '';
+      const itIc = (itKey && ITEM_ICONS[itKey]) ? `<img class="uc-gift-inline-ic" src="${ITEM_ICONS[itKey]}" alt="">` : '';
+      const itemHtml = itemInfo
+        ? `<span class="clk-inline uc-gift-item" data-item-link="${esc(itKey)}">${itIc}${esc(itemInfo[0])}</span>`
+        : '';
+      const ballKey = ballInfo ? ballInfo[1] : '';
+      const ballIc = (ballKey && ITEM_ICONS[ballKey]) ? `<img class="uc-gift-inline-ic" src="${ITEM_ICONS[ballKey]}" alt="" title="${esc(ballInfo[0])}">` : '';
+      const otHtml = g.otName
+        ? `<span class="uc-gift-ot">${ballIc}OT: ${esc(g.otName)}</span>`
+        : (ballInfo ? `<span class="uc-gift-ot">${ballIc}${esc(ballInfo[0])}</span>` : '');
+      const loadoutBits = [abHtml, itemHtml, otHtml].filter(Boolean).join('<span class="uc-gift-sep">·</span>');
+
+      const statsHtml = `<div class="dex-mini-stats">${stLbls.map((lb, si) => `<div class="dex-ms"><span>${lb}</span><b>${p.st[si]}</b></div>`).join('')}</div>`;
+      const mvIds = (g.moves || []).filter(m => m > 0 && MOVES[m]).slice(0, 4);
+      const mvRowsHtml = mvIds.map(mid => {
+        const mv = MOVES[mid];
+        const isVar = mv[3] === 1;
+        const bp = mv[3] > 1 ? String(mv[3]) : (isVar ? 'Var' : '—');
+        const bpCls = isVar ? ' is-var' : (mv[3] <= 0 ? ' is-dash' : '');
+        const isStab = mv[2] !== 0 && (p.t || []).includes(mv[1]);
+        const stabTag = isStab ? '<span class="mcb-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
+        return `<div class="mv-row clk-row uc-gift-mv" data-move-link="${mid}" role="button" tabindex="0" title="Click for full move details">` +
+          `${tpill(mv[1])}` +
+          `<span class="mv-nm"><span class="uc-mv-txt">${esc(mv[0])}</span>${stabTag}</span>` +
+          `${catImg(mv[2])}` +
+          `<span class="mv-bp${bpCls}">${bp}</span>` +
+        `</div>`;
+      }).join('');
+      const typeBadges = (p.t || []).map(tpill).join('');
+
+      return `<article class="dex-card uc-gift-card${g.shiny ? ' shiny-card' : ''}${isLive ? ' is-live' : isEnded ? ' is-ended' : ''}" data-gift-id="${esc(String(g.id))}" role="button" tabindex="0">` +
+        `<div class="dex-card-hdr">` +
+          `<div class="dex-nm">` +
+            `<span class="dex-num">#${String(p.d).padStart(3, '0')}</span>` +
+            `<span class="uc-gift-sp-nm">${esc(p.n)}</span>` +
+            (g.level ? `<span class="mon-lv">Lv ${g.level}</span>` : '') +
+            (g.shiny ? `<span class="shiny-boss-tag" title="Guaranteed Shiny!"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg>SHINY</span>` : '') +
+            (g.perfectIvs ? `<span class="uc-gift-iv-tag" title="Guaranteed 6×31 IVs">6×31</span>` : '') +
+            (g.isEgg ? `<span class="uc-gift-egg-tag"><svg class="ui-ic" aria-hidden="true"><use href="#ic-egg"/></svg>EGG</span>` : '') +
+          `</div>` +
+          `<div class="dex-card-hdr-r">` +
+            `<div class="dex-card-types">${typeBadges}</div>` +
+            stPill +
+          `</div>` +
+        `</div>` +
+        `<div class="dex-card-body">` +
+          `<img class="dex-spr${g.shiny ? ' shiny-on' : ''}" src="${spr}" alt="${esc(p.n)}${g.shiny ? ' (Shiny)' : ''}" width="68" height="68" loading="lazy" decoding="async">` +
           `<div class="uc-gift-info">` +
-            `<div class="uc-gift-meta">${metaBits || '<span class="pf-muted">Special Distribution</span>'}</div>` +
-            `<div class="uc-gift-txt" title="${esc(descTxt)}">${esc(descTxt)}</div>` +
-            mvsBlock +
+            `<div class="dex-cat uc-gift-ev-ttl" title="${esc(g.title || 'Mystery Gift')}">${esc(g.title || 'Mystery Gift')}</div>` +
+            `<div class="dex-abs uc-gift-loadout">${loadoutBits || '<span class="pf-muted">Special Distribution</span>'}</div>` +
+            statsHtml +
+            `<div class="dex-desc-snip" title="${esc(descTxt)}">${esc(descTxt)}</div>` +
           `</div>` +
         `</div>` +
-        `<div class="uc-gift-foot">` +
-          `<span class="uc-gift-ev" title="${esc(evFoot)}">${esc(evFoot)}</span>` +
-          (p ? `<span class="dex-card-cta" style="cursor:pointer" data-dex="${p.i}">Details →</span>`
-            : itemInfo ? `<span class="dex-card-cta" style="cursor:pointer" data-item-link="${esc(itemInfo[1])}">Item →</span>`
-            : `<span class="pf-muted">WFC Event</span>`) +
+        `<div class="mv-list uc-gift-mvs">${mvRowsHtml}</div>` +
+        `<div class="dex-card-foot">` +
+          `<span class="uc-gift-ev" title="${esc(evFoot)}">BST <b>${p.st[6]}</b> · ${esc(evFoot)}</span>` +
+          `<span class="dex-card-cta">Details →</span>` +
         `</div>` +
       `</article>`;
     }).join('');
@@ -3047,6 +3144,63 @@ export function initProfileEngine(deps) {
     return PF.manualParty || [];
   }
 
+  function pfComputePartyStats(m, p) {
+    const lv = m.level || 50;
+    const natId = m.nature != null ? Number(m.nature) : 0;
+    const natNm = NATURE_LIST[natId] || 'Hardy';
+    const pRaw = Math.floor(natId / 5);
+    const mRaw = natId % 5;
+    const pi = pRaw !== mRaw ? G5_NAT_DISP[pRaw] : -1;
+    const mi = pRaw !== mRaw ? G5_NAT_DISP[mRaw] : -1;
+    const ivs = (Array.isArray(m.ivs) && m.ivs.length === 6) ? m.ivs : [31, 31, 31, 31, 31, 31];
+    const evs = (Array.isArray(m.evs) && m.evs.length === 6) ? m.evs : [0, 0, 0, 0, 0, 0];
+    const bs = (p.st || [50, 50, 50, 50, 50, 50]).slice(0, 6);
+    const stats = bs.map((b, i) => {
+      if (i === 0) {
+        if (m.maxHp > 0) return m.maxHp;
+        if (b === 1) return 1;
+        return Math.floor(((2 * b + ivs[0] + Math.floor(evs[0] / 4)) * lv) / 100) + lv + 10;
+      }
+      const raw = Math.floor(((2 * b + ivs[i] + Math.floor(evs[i] / 4)) * lv) / 100) + 5;
+      if (i === pi) return Math.floor(raw * 1.1);
+      if (i === mi) return Math.floor(raw * 0.9);
+      return raw;
+    });
+    return { lv, natNm, pi, mi, ivs, evs, bs, stats };
+  }
+
+  window.pfOpenPartyMonDetails = function(idx) {
+    const team = pfActiveParty();
+    const m = team[idx];
+    if (!m) return;
+    const p = dexLookup(m.species, m.form);
+    if (!p) return;
+    const isManual = !(PF.party && PF.party.length);
+    const itemInfo = m.heldItem ? PF_DATA.itemsById[String(m.heldItem)] : null;
+    const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || p.ab?.[0] || '';
+    const mvIds = (m.moves || []).filter(mid => mid > 0 && MOVES[mid]).slice(0, 4);
+    const sp = pfComputePartyStats(m, p);
+    openDexModal(p.i, '', undefined, {
+      kind: 'party',
+      partyIdx: idx,
+      tr: isManual ? 'Team Planner' : (PF.trainer ? `${PF.trainer}'s Party` : 'Active Party'),
+      nick: m.nickname || '',
+      lv: sp.lv,
+      ab: abNm,
+      it: itemInfo ? itemInfo[0] : '',
+      itKey: itemInfo ? itemInfo[1] : '',
+      mvs: mvIds,
+      st: sp.stats,
+      bs: sp.bs,
+      nat: sp.natNm,
+      pi: sp.pi,
+      mi: sp.mi,
+      iv: sp.ivs,
+      ev: sp.evs,
+      sh: m.shiny ? 1 : 0,
+    });
+  };
+
   function pfRenderParty() {
     const grid = document.getElementById('pf-party-grid');
     const covGrid = document.getElementById('pf-cov-grid');
@@ -3056,6 +3210,7 @@ export function initProfileEngine(deps) {
     const isManual = !(PF.party && PF.party.length);
     const hubParty = document.getElementById('pf-hub-party');
     if (hubParty) hubParty.textContent = `${team.length} / 6`;
+    const stLbls = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
     if (!team.length) {
       grid.innerHTML = Array.from({ length: 6 }, (_, i) =>
         `<button type="button" class="pf-pmon-empty" onclick="document.getElementById('pf-manual-add-sel')?.focus()">` +
@@ -3069,35 +3224,74 @@ export function initProfileEngine(deps) {
         if (!p) return '';
         const spr = (m.shiny && typeof getShinyImg === 'function' ? getShinyImg(p.s) : MON_IMG[p.s]) || MON_IMG[p.s] || '';
         const itemInfo = m.heldItem ? PF_DATA.itemsById[String(m.heldItem)] : null;
-        const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || p.ab?.[0] || '—';
-        const natNm = m.nature != null ? (NATURE_LIST[m.nature] || 'Hardy') : 'Hardy';
+        const abNm = (m.ability != null && PF_DATA.abilities[m.ability]) || p.ab?.[0] || '';
+        const abKey = abNm ? abNm.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+        const itKey = itemInfo ? itemInfo[1] : '';
+        const itIc = (itKey && ITEM_ICONS[itKey]) ? `<img class="uc-gift-inline-ic" src="${ITEM_ICONS[itKey]}" alt="">` : '';
+        const sp = pfComputePartyStats(m, p);
         const hpPct = (m.maxHp > 0) ? Math.max(0, Math.min(100, Math.round((m.hp / m.maxHp) * 100))) : 100;
         const hpCol = hpPct > 50 ? '#22c55e' : hpPct > 20 ? '#eab308' : '#ef4444';
-        const mvHtml = (m.moves || []).map((mid, mi) => {
-          const mv = MOVES[mid];
-          if (!mv) return '';
-          const ppTxt = (m.pp && m.pp[mi] != null) ? `<span class="pf-muted">${m.pp[mi]}</span>` : '';
-          return `<div class="pf-pmon-mv" data-move-link="${mid}"><span>${tpill(mv[1])} ${esc(mv[0])}</span>${ppTxt}</div>`;
+        const evTot = sp.evs.reduce((a, b) => a + b, 0);
+        const all31 = sp.ivs.every(v => v === 31);
+        const ivSum = all31 ? '6×31 IV' : `IV ${sp.ivs.join('/')}`;
+        const evSum = evTot > 0 ? ` · ${evTot} EV` : '';
+        const msCells = stLbls.map((lb, si) => {
+          const cls = si === sp.pi ? ' ms-plus' : (si === sp.mi ? ' ms-minus' : '');
+          const arr = si === sp.pi ? '▲' : (si === sp.mi ? '▼' : '');
+          const sub = sp.evs[si] > 0 ? `<span class="ms-ev">+${sp.evs[si]}</span>` : `<span class="ms-bs">B${sp.bs[si]}</span>`;
+          return `<div class="ms-cell${cls}" title="${lb}: ${sp.stats[si]} (Base ${sp.bs[si]}, IV ${sp.ivs[si]}, EV ${sp.evs[si]})">` +
+            `<span class="ms-lbl">${lb}${arr}</span><span class="ms-val">${sp.stats[si]}</span>${sub}</div>`;
         }).join('');
-        const ivTxt = m.ivs ? `IVs ${m.ivs.join('/')}` : '';
-        const evTxt = m.evs && m.evs.some(x => x > 0) ? ` · EVs ${m.evs.join('/')}` : '';
-        return `<div class="pf-pmon">` +
-          `<div class="pf-pmon-top">` +
-          `<img class="pf-pmon-spr" src="${spr}" alt="${esc(p.n)}" style="cursor:pointer" data-dex="${p.i}">` +
-          `<div style="flex:1;min-width:0">` +
-          `<div style="font-weight:900;font-size:14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">` +
-          `<span class="clk-inline" data-dex="${p.i}">${m.shiny ? '✨ ' : ''}${esc(m.nickname || p.n)}</span>` +
-          `<span class="mon-lv">Lv ${m.level || 50}</span></div>` +
-          `<div style="display:flex;align-items:center;gap:4px;margin:2px 0">${p.t.map(tpill).join('')} <span class="pf-muted">${esc(natNm)}</span></div>` +
-          (m.maxHp > 0 ? `<div class="pf-pmon-hpbar"><div class="pf-pmon-hpfill" style="width:${hpPct}%;background:${hpCol}"></div></div><div class="pf-muted" style="font-size:10.5px">HP ${m.hp}/${m.maxHp}</div>` : '') +
-          `</div></div>` +
-          `<div class="pf-muted" style="font-size:11.5px"><b>Ability:</b> ${esc(abNm)} · <b>Item:</b> ${itemInfo ? `<span class="clk-inline" data-item-link="${esc(itemInfo[1])}">${esc(itemInfo[0])}</span>` : 'None'}</div>` +
-          (ivTxt ? `<div class="pf-muted" style="font-size:10.5px">${ivTxt}${evTxt}</div>` : '') +
-          `<div class="pf-pmon-mvs">${mvHtml}</div>` +
-          `<div class="pf-row" style="margin-top:auto">` +
-          `<button type="button" class="pf-btn" style="padding:4px 8px;font-size:11px" onclick="calcLoadPartySlot(${idx})">⚔ Load in Calc</button>` +
-          (isManual ? `<button type="button" class="pf-btn pf-danger" style="padding:4px 8px;font-size:11px;margin-left:auto" onclick="pfRemoveManualPartyMon(${idx})">✕</button>` : '') +
-          `</div></div>`;
+        const mvHtml = (m.moves || []).filter(mid => mid > 0 && MOVES[mid]).slice(0, 4).map((mid, mi) => {
+          const mv = MOVES[mid];
+          const isVar = mv[3] === 1;
+          const bp = mv[3] > 1 ? String(mv[3]) : (isVar ? 'Var' : '—');
+          const bpCls = isVar ? ' is-var' : (mv[3] <= 0 ? ' is-dash' : '');
+          const isStab = mv[2] !== 0 && (p.t || []).includes(mv[1]);
+          const stabTag = isStab ? '<span class="mcb-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
+          const ppTip = (m.pp && m.pp[mi] != null) ? ` · ${m.pp[mi]} PP left` : '';
+          return `<div class="mv-row clk-row pf-pmon-mv" data-move-link="${mid}" role="button" tabindex="0" title="${esc(mv[0])}${ppTip} — Click for full move details">` +
+            `${tpill(mv[1])}` +
+            `<span class="mv-nm"><span class="uc-mv-txt">${esc(mv[0])}</span>${stabTag}</span>` +
+            `${catImg(mv[2])}` +
+            `<span class="mv-bp${bpCls}">${bp}</span>` +
+          `</div>`;
+        }).join('');
+        const dispNm = m.nickname || p.n;
+        const abHtml = abNm ? `<b class="clk-inline" data-ab-link="${esc(abKey)}">${esc(abNm)}</b>` : '<b>—</b>';
+        const itHtml = itemInfo
+          ? `<span class="clk-inline uc-gift-item" data-item-link="${esc(itKey)}">${itIc}${esc(itemInfo[0])}</span>`
+          : '<span class="pf-muted">No Item</span>';
+        return `<article class="dex-card pf-pmon${m.shiny ? ' shiny-card' : ''}" data-party-idx="${idx}" role="button" tabindex="0">` +
+          `<div class="dex-card-hdr">` +
+            `<div class="dex-nm">` +
+              `<span class="dex-num">#${String(p.d).padStart(3, '0')}</span>` +
+              `<span class="uc-gift-sp-nm" title="${esc(dispNm)}">${esc(dispNm)}</span>` +
+              `<span class="mon-lv">Lv ${sp.lv}</span>` +
+              (m.shiny ? `<span class="shiny-boss-tag" title="Shiny Pokémon"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg>SHINY</span>` : '') +
+            `</div>` +
+            `<div class="dex-card-hdr-r"><div class="dex-card-types">${(p.t || []).map(tpill).join('')}</div></div>` +
+          `</div>` +
+          `<div class="dex-card-body">` +
+            `<img class="dex-spr${m.shiny ? ' shiny-on' : ''}" src="${spr}" alt="${esc(p.n)}${m.shiny ? ' (Shiny)' : ''}" width="68" height="68" decoding="async">` +
+            `<div class="pf-pmon-info">` +
+              `<div class="dex-abs uc-gift-loadout">${abHtml}<span class="uc-gift-sep">·</span>${itHtml}</div>` +
+              (m.maxHp > 0 ? `<div class="pf-pmon-hpwrap"><div class="pf-pmon-hpbar"><div class="pf-pmon-hpfill" style="width:${hpPct}%;background:${hpCol}"></div></div><span class="pf-pmon-hptxt">HP ${m.hp}/${m.maxHp}</span></div>` : '') +
+              `<div class="mon-stats pf-pmon-stats">` +
+                `<div class="ms-hdr"><span class="ms-hdr-l" title="${esc(sp.natNm + ' Nature · ' + ivSum + evSum)}"><b>${esc(sp.natNm)}</b> · ${esc(ivSum)}${esc(evSum)}</span><span class="ms-bst">BST ${p.st[6]}</span></div>` +
+                `<div class="ms-grid">${msCells}</div>` +
+              `</div>` +
+            `</div>` +
+          `</div>` +
+          `<div class="mv-list pf-pmon-mvs">${mvHtml || '<div class="pf-muted" style="font-size:11px;padding:4px 6px">No moves recorded.</div>'}</div>` +
+          `<div class="dex-card-foot pf-pmon-foot">` +
+            `<div class="pf-pmon-acts">` +
+              `<button type="button" class="pf-pmon-act" onclick="event.stopPropagation();calcLoadPartySlot(${idx})" title="Load into Damage Calculator"><svg class="ui-ic ui-ic-rose" aria-hidden="true"><use href="#ic-swords"/></svg>Calc</button>` +
+              (isManual ? `<button type="button" class="pf-pmon-act is-del" onclick="event.stopPropagation();pfRemoveManualPartyMon(${idx})" title="Remove from Team Planner">✕</button>` : '') +
+            `</div>` +
+            `<span class="dex-card-cta">Details →</span>` +
+          `</div>` +
+        `</article>`;
       }).join('');
     }
 
@@ -3645,15 +3839,24 @@ export function initProfileEngine(deps) {
         let m = TYPE_CHART[ti][p.t[0]]; if (p.t.length > 1) m *= TYPE_CHART[ti][p.t[1]];
         return m >= 2;
       });
-      return `<div class="pf-pmon">` +
-        `<div class="pf-pmon-top"><img class="pf-pmon-spr" src="${spr}" alt="${esc(p.n)}" data-dex="${p.i}" style="cursor:pointer">` +
-        `<div><div style="font-weight:900;font-size:14px" class="clk-inline" data-dex="${p.i}">${esc(p.n)}</div>` +
-        `<div style="display:flex;gap:4px;margin-top:3px">${p.t.map(tpill).join('')} <span class="pf-pill">BST ${p.st[6]}</span></div></div></div>` +
-        `<div class="pf-muted" style="font-size:11.5px"><b>Abilities:</b> ${esc((p.ab || []).filter(Boolean).join(' / '))}</div>` +
-        `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:11px">` +
-        snames.map((sn, si) => `<div class="pf-kpi" style="padding:5px 7px"><div class="pf-kpi-lbl">${sn}</div><b>${p.st[si]}</b></div>`).join('') +
+      return `<article class="dex-card pf-cmp-card" data-dex="${p.i}" role="button" tabindex="0">` +
+        `<div class="dex-card-hdr">` +
+          `<div class="dex-nm"><span class="dex-num">#${String(p.d).padStart(3, '0')}</span><span class="uc-gift-sp-nm">${esc(p.n)}</span></div>` +
+          `<div class="dex-card-hdr-r"><div class="dex-card-types">${p.t.map(tpill).join('')}</div></div>` +
         `</div>` +
-        `<div class="pf-muted" style="font-size:11px"><b>Weak (${weak.length}):</b> ${weak.slice(0, 6).join(', ') || 'None'}</div></div>`;
+        `<div class="dex-card-body">` +
+          `<img class="dex-spr" src="${spr}" alt="${esc(p.n)}" width="68" height="68" decoding="async">` +
+          `<div style="flex:1;min-width:0">` +
+            `<div class="dex-cat">${esc(p.ct || 'Pokémon')}</div>` +
+            `<div class="dex-abs">${(p.ab || []).filter((a, i) => a && a !== '--' && (i !== 1 || a !== p.ab[0])).map((a, i) => `<b class="clk-inline${i === 2 ? ' uc-gift-ha' : ''}" data-ab-link="${esc(a.toLowerCase().replace(/[^a-z0-9]/g, ''))}">${i === 2 ? 'HA: ' : ''}${esc(a)}</b>`).join(' · ')}</div>` +
+            `<div class="dex-mini-stats">${snames.map((sn, si) => `<div class="dex-ms"><span>${sn}</span><b>${p.st[si]}</b></div>`).join('')}</div>` +
+          `</div>` +
+        `</div>` +
+        `<div class="dex-card-foot">` +
+          `<span class="uc-gift-ev">BST <b>${p.st[6]}</b> · Weak (${weak.length}): ${esc(weak.slice(0, 5).join(', ') || 'None')}</span>` +
+          `<span class="dex-card-cta">Details →</span>` +
+        `</div>` +
+      `</article>`;
     }).join('');
   };
 

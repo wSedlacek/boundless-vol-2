@@ -1952,6 +1952,20 @@ function calcStatRange(base, lv, isHp) {
   return [mn, mx];
 }
 
+function calcGiftStatRange(base, lv, isHp, perfectIvs) {
+  const minIv = perfectIvs ? 31 : 0;
+  const maxIv = 31;
+  if (isHp) {
+    if (base === 1) return [1, 1];
+    const mn = Math.floor(((2 * base + minIv) * lv) / 100) + lv + 10;
+    const mx = Math.floor(((2 * base + maxIv) * lv) / 100) + lv + 10;
+    return [mn, mx];
+  }
+  const mn = Math.floor((Math.floor(((2 * base + minIv) * lv) / 100) + 5) * 0.9);
+  const mx = Math.floor((Math.floor(((2 * base + maxIv) * lv) / 100) + 5) * 1.1);
+  return [mn, mx];
+}
+
 function formatGenderHtml(gr) {
   if (gr === 255) return '<div class="bp-val bp-muted">Genderless</div><div class="bp-sub">Unknown gender</div>';
   if (gr === 0) return '<div class="bp-val" style="color:#1d4ed8">100% ♂ Male</div><div class="gen-bar-wrap"><div class="gen-bar"><div class="gen-m" style="width:100%"></div></div></div>';
@@ -2111,11 +2125,13 @@ function renderTypeDefTable(p) {
 
 function renderDexSheet(p, tm, activeTab) {
   const snames = ['HP','Atk','Def','SpA','SpD','Spe'];
-  const evTot = tm ? tm.ev.reduce((a, b) => a + b, 0) : 0;
+  const isGift = Boolean(tm && tm.kind === 'gift');
+  const isFixedTm = Boolean(tm && !isGift && Array.isArray(tm.st));
+  const evTot = isFixedTm ? (tm.ev || []).reduce((a, b) => a + b, 0) : 0;
   const statRows = snames.map((sn, i) => {
-    const v = tm ? tm.bs[i] : p.st[i];
+    const v = (tm && Array.isArray(tm.bs)) ? tm.bs[i] : p.st[i];
     const pct = Math.min(100, Math.round(v / 180 * 100));
-    if (tm) {
+    if (isFixedTm) {
       const nCls = i === tm.pi ? ' st-plus' : (i === tm.mi ? ' st-minus' : '');
       const nArr = i === tm.pi ? '▲' : (i === tm.mi ? '▼' : '');
       const ivEv = tm.ev[i] > 0 ? `<b>${tm.ev[i]}&nbsp;EV</b> · ${tm.iv[i]}&nbsp;IV` : `${tm.iv[i]}&nbsp;IV`;
@@ -2123,19 +2139,31 @@ function renderDexSheet(p, tm, activeTab) {
         `<td style="width:38%"><div class="sbar-track"><div class="sbar-fill" style="width:${pct}%;background:${sbarColor(v)}"></div></div></td>` +
         `<td class="num st-act${nCls}">${tm.st[i]}${nArr}</td><td class="num st-ivev">${ivEv}</td></tr>`;
     }
+    if (isGift) {
+      const [mLv, xLv] = calcGiftStatRange(v, tm.lv || 1, i === 0, Boolean(tm.perfectIvs));
+      const lvTxt = mLv === xLv ? String(mLv) : `${mLv}–${xLv}`;
+      const [m100, x100] = calcStatRange(v, 100, i === 0);
+      return `<tr><td><b>${sn}</b></td><td class="num"><b>${v}</b></td>` +
+        `<td style="width:42%"><div class="sbar-track"><div class="sbar-fill" style="width:${pct}%;background:${sbarColor(v)}"></div></div></td>` +
+        `<td class="num st-act">${lvTxt}</td><td class="num">${m100}–${x100}</td></tr>`;
+    }
     const [m50, x50] = calcStatRange(v, 50, i === 0);
     const [m100, x100] = calcStatRange(v, 100, i === 0);
     return `<tr><td><b>${sn}</b></td><td class="num"><b>${v}</b></td>` +
       `<td style="width:42%"><div class="sbar-track"><div class="sbar-fill" style="width:${pct}%;background:${sbarColor(v)}"></div></div></td>` +
       `<td class="num">${m50}–${x50}</td><td class="num">${m100}–${x100}</td></tr>`;
   }).join('');
-  const statThead = tm
+  const statThead = isFixedTm
     ? `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv&nbsp;${tm.lv}</th><th class="num">EV / IV</th></tr>`
-    : `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv 50</th><th class="num">Lv 100</th></tr>`;
-  const statTotSub = tm
+    : isGift
+      ? `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv&nbsp;${tm.lv || 1}</th><th class="num">Lv 100</th></tr>`
+      : `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv 50</th><th class="num">Lv 100</th></tr>`;
+  const statTotSub = isFixedTm
     ? `${tm.mg ? 'Mega Form · ' : ''}${esc(tm.nat)} Nature · ${evTot}&nbsp;EVs · IVs ${tm.iv.join('/')}`
-    : `Min: 0 IV / 0 EV / −Nature · Max: 31 IV / 252 EV / +Nature`;
-  const bstVal = tm ? tm.bs.reduce((a, b) => a + b, 0) : p.st[6];
+    : isGift
+      ? `Lv ${tm.lv || 1} Gift · ${tm.perfectIvs ? '6×31 IV' : '0–31 IV'} · 0 EV · Random Nature (−/+10%)`
+      : `Min: 0 IV / 0 EV / −Nature · Max: 31 IV / 252 EV / +Nature`;
+  const bstVal = (tm && Array.isArray(tm.bs)) ? tm.bs.reduce((a, b) => a + b, 0) : p.st[6];
   const bstDelta = p.st[6] - p.ob;
   const bstStr = (!tm && bstDelta !== 0) ? `${p.ob} → <b>${p.st[6]}</b> <span style="color:${bstDelta > 0 ? '#15803d' : '#dc2626'}">(${bstDelta > 0 ? '+' : ''}${bstDelta})</span>` : `<b>${bstVal}</b>`;
   const tSm = (ti) => `<img class="t-img-sm" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}" title="${TYPES[ti]}">`;
@@ -2226,25 +2254,58 @@ function renderDexSheet(p, tm, activeTab) {
       }).join('')}</div></div>`
     : '';
 
-  // Active 4-move loadout (integrated seamlessly as first tab when opened from a trainer battle!)
+  // Active 4-move loadout (integrated seamlessly as first tab when opened from a trainer battle or Mystery Gift!)
   let actMoveRows = '';
   let tmLoadoutHtml = '';
+  const hasActMvs = Boolean(tm && (tm.mvs || []).length);
   if (tm) {
     const abKey = (tm.ab || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const abRec = ABILITIES_DB[abKey];
-    const itKey = (tm.it || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const itKey = tm.itKey || (tm.it || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const itRec = ITEMS_DB[itKey];
     const itIc = ITEM_ICONS[itKey] ? `<img src="${ITEM_ICONS[itKey]}" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:4px">` : '';
+    const abLbl = isGift ? (tm.isHa ? 'Hidden Ability' : 'Gift Ability') : 'Active Ability';
     const abChip = tm.ab
-      ? `<div class="dex-tm-chip dex-tm-ab-cell"><span class="dex-tm-lbl">Active Ability</span><span class="clk-inline dex-tm-ab" data-ab-link="${esc(abKey)}">${esc(tm.ab)}</span>${abRec && abRec[1] ? `<div class="dex-tm-desc">${esc(abRec[1])}</div>` : ''}</div>`
+      ? `<div class="dex-tm-chip dex-tm-ab-cell"><span class="dex-tm-lbl">${abLbl}</span><span class="clk-inline dex-tm-ab" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abRec && abRec[1] ? `<div class="dex-tm-desc" title="${esc(abRec[1])}">${esc(abRec[1])}</div>` : ''}</div>`
       : '';
     const itChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Held Item</span>` +
       (tm.it
-        ? `<span class="clk-inline dex-tm-it" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itRec && itRec[3] ? `<div class="dex-tm-desc">${esc(itRec[3])}</div>` : ''}`
+        ? `<span class="clk-inline dex-tm-it" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itRec && itRec[3] ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : ''}`
         : `<span style="color:#64748b;font-weight:700">None</span>`) + `</div>`;
-    const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
-    const fullTeamBtn = `<button type="button" class="dex-tr-jump-pill" data-trainer-link="${tm.tid}" data-tr-hi="${esc(tm.tid + ':' + (tm._slot ?? ''))}" title="Open trainer dossier &amp; full team">Full Team →</button>`;
-    tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⚔ ${esc(tm.tr)} · Loadout</span>${fullTeamBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
+    if (isGift) {
+      const ballKey = tm.ballKey || '';
+      const ballIc = (ballKey && ITEM_ICONS[ballKey]) ? `<img src="${ITEM_ICONS[ballKey]}" style="width:15px;height:15px;image-rendering:pixelated;vertical-align:middle;margin-right:3px">` : '';
+      const otMainRaw = tm.otName
+        ? `OT: ${tm.otName}${tm.trainerId ? ` · ID ${String(tm.trainerId).padStart(5, '0')}` : ''}`
+        : (tm.isEgg ? 'Hatches as Your OT' : 'Special Distribution');
+      const ballPart = tm.ball
+        ? (ITEMS_DB[ballKey]
+          ? `<span class="clk-inline" data-item-link="${esc(ballKey)}" style="font-weight:800">${ballIc}${esc(tm.ball)}</span>`
+          : `<b>${ballIc}${esc(tm.ball)}</b>`)
+        : `<b>${esc(otMainRaw)}</b>`;
+      const giftSubRaw = [
+        tm.ball ? otMainRaw : '',
+        tm.sh ? '✨ Shiny' : '',
+        tm.perfectIvs ? '6×31 IV' : '',
+        tm.isEgg ? '🥚 Mystery Egg' : '',
+      ].filter(Boolean).join(' · ');
+      const distChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Distribution</span><div>${ballPart}</div>${giftSubRaw ? `<div class="dex-tm-desc" title="${esc(giftSubRaw)}">${esc(giftSubRaw)}</div>` : ''}</div>`;
+      const stCls = tm.status === 'active' ? ' is-live' : (tm.status === 'ended' ? ' is-ended' : ' is-upcoming');
+      const stTxt = tm.status === 'active' ? 'LIVE' : (tm.status === 'ended' ? 'Ended' : 'Upcoming');
+      const stPillHtml = `<span class="dex-tm-status${stCls}">${stTxt}${tm.dateTxt ? ` · ${esc(tm.dateTxt)}` : ''}</span>`;
+      const noteHtml = tm.text ? `<div class="dex-tm-note">${esc(tm.text)}</div>` : '';
+      tmLoadoutHtml = `<div class="dex-tm-box is-gift"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎁 ${esc(tm.title || 'Mystery Gift')}</span>${stPillHtml}</div><div class="dex-tm-loadout">${abChip}${itChip}${distChip}</div>${noteHtml}</div>`;
+    } else if (tm.kind === 'party') {
+      const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
+      const calcBtn = (tm.partyIdx != null)
+        ? `<button type="button" class="dex-tr-jump-pill" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator">⚔ Load in Calc →</button>`
+        : '';
+      tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎒 ${esc(tm.tr || 'Team Party')} · Loadout</span>${calcBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
+    } else {
+      const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
+      const fullTeamBtn = `<button type="button" class="dex-tr-jump-pill" data-trainer-link="${tm.tid}" data-tr-hi="${esc(tm.tid + ':' + (tm._slot ?? ''))}" title="Open trainer dossier &amp; full team">Full Team →</button>`;
+      tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⚔ ${esc(tm.tr)} · Loadout</span>${fullTeamBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
+    }
 
     actMoveRows = (tm.mvs || []).map(mid => {
       const mv = MOVES[mid];
@@ -2308,18 +2369,23 @@ function renderDexSheet(p, tm, activeTab) {
   const findCount = p.lc.length + trApps.length;
 
   const availTabs = [];
-  if (tm) availTabs.push('act');
+  if (hasActMvs) availTabs.push('act');
   availTabs.push('ls', 'tm', 'egg');
   if (hasEvo) availTabs.push('evo');
   if (hasForms) availTabs.push('forms');
   availTabs.push('find');
-  const effTab = availTabs.includes(activeTab) ? activeTab : (tm ? 'act' : 'ls');
+  const effTab = availTabs.includes(activeTab) ? activeTab : (hasActMvs ? 'act' : 'ls');
 
   const lsFoot = hasPreEvo
     ? '💡 Move Relearner (Mistralton City): recall moves from earlier evolutionary stages too!'
     : '💡 Click any move for full Power, Accuracy, Effect & compatible learners.';
+  const isParty = Boolean(tm && tm.kind === 'party');
   const footByTab = {
-    act: `⚔ Lv ${(tm && tm.lv) || ''} battle loadout — click any move for full Power, Accuracy & Effect.`,
+    act: isGift
+      ? `🎁 Lv ${(tm && tm.lv) || 1} Mystery Gift moveset — click any move for full Power, Accuracy & Effect.`
+      : isParty
+        ? `🎒 Lv ${(tm && tm.lv) || 50} party moveset — click any move for full Power, Accuracy & Effect.`
+        : `⚔ Lv ${(tm && tm.lv) || ''} battle loadout — click any move for full Power, Accuracy & Effect.`,
     ls: lsFoot,
     tm: '💿 Compatible TMs & HMs — click any move for location, Effect & learners.',
     egg: '🥚 Egg & DexNav moves — click any move for Power, Accuracy & Effect.',
@@ -2335,7 +2401,7 @@ function renderDexSheet(p, tm, activeTab) {
     return `<button type="button" class="dex-mv-tab${on ? ' active' : ''}" role="tab" aria-selected="${on ? 'true' : 'false'}" data-mv-tab="${key}" data-foot-txt="${esc(footByTab[key] || '')}"${reAttr} title="${esc(tip)}" onclick="switchDexMvTab(this,'${key}')">${label}${countHtml}</button>`;
   };
   const tabsHtml =
-    (tm ? tabBtn('act', '⚔ Battle', ` <span>${(tm.mvs || []).length}</span>`, 'Active Trainer Battle Moveset') : '') +
+    (hasActMvs ? tabBtn('act', isGift ? '🎁 Event' : (isParty ? '🎒 Moves' : '⚔ Battle'), ` <span>${(tm.mvs || []).length}</span>`, isGift ? 'Mystery Gift Event Moveset' : (isParty ? 'Active Party Moveset' : 'Active Trainer Battle Moveset')) : '') +
     tabBtn('ls', '📖 Level-Up', ` <span>${p.ls.length}</span>`, 'Level-Up Learnset') +
     tabBtn('tm', '💿 TMs', ` <span>${tmEntries.length}</span>`, 'Compatible TMs & HMs') +
     tabBtn('egg', '🥚 Egg', ` <span>${eggList.length}</span>`, 'Egg & DexNav Moves') +
@@ -2343,10 +2409,10 @@ function renderDexSheet(p, tm, activeTab) {
     (hasForms ? tabBtn('forms', '✨ Forms', ` <span>${siblings.length}</span>`, 'All Regional, Alternate & Mega Forms') : '') +
     tabBtn('find', '📍 Find', findCount ? ` <span>${findCount}</span>` : '', 'Wild Locations, Gifts & Trainer Appearances');
 
-  const actPaneHtml = tm
+  const actPaneHtml = hasActMvs
     ? `<table class="ls-tbl ls-tbl-mvs dex-mv-pane${effTab === 'act' ? ' active' : ''}" data-mv-pane="act"><tbody>${actMoveRows}</tbody></table>`
     : '';
-  const actHeadHtml = tm
+  const actHeadHtml = hasActMvs
     ? `<table class="ls-tbl ls-tbl-mvs ls-head-tbl${effTab === 'act' ? ' active' : ''}" data-mv-head="act"><thead><tr><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>`
     : '';
   const isTblTab = effTab === 'act' || effTab === 'ls' || effTab === 'tm' || effTab === 'egg';
@@ -2395,7 +2461,7 @@ function renderDexSheet(p, tm, activeTab) {
     </div>
     <div class="dex-cols">
       <div class="dex-col-l">
-        <div class="bp-sec-hdr"><span>📊 ${tm ? `Stats at Lv&nbsp;${tm.lv}${tm.lvDelta ? ` (${tm.lvDelta > 0 ? '+' + tm.lvDelta + ' Challenge' : tm.lvDelta + ' Easy'})` : ''} &amp; Base Spread` : 'Base Stats &amp; Ranges'}</span><span style="font-size:11px;color:#475569">BST ${bstStr}</span></div>
+        <div class="bp-sec-hdr"><span>📊 ${isFixedTm ? `Stats at Lv&nbsp;${tm.lv}${tm.lvDelta ? ` (${tm.lvDelta > 0 ? '+' + tm.lvDelta + ' Challenge' : tm.lvDelta + ' Easy'})` : ''} &amp; Base Spread` : isGift ? `Stats at Lv&nbsp;${tm.lv || 1} (Mystery Gift) &amp; Base Spread` : 'Base Stats &amp; Ranges'}</span><span style="font-size:11px;color:#475569">BST ${bstStr}</span></div>
         <div class="tbl-scroll">
         <table class="bp-stat-tbl">
           <thead>${statThead}</thead>
@@ -2573,7 +2639,7 @@ function guideModalBack() {
   gmHistory.pop();
   const prev = gmHistory.pop();
   const st = typeof prev.st === 'number' ? prev.st : 0;
-  if (prev.t === 'dex') openDexModal(prev.i, prev.tr, st);
+  if (prev.t === 'dex') openDexModal(prev.i, prev.tr, st, prev.cm || null);
   else if (prev.t === 'tr') openTrainerModal(prev.tid, prev.hi || '', st);
   else if (prev.t === 'item') openItemModal(prev.k, st);
   else if (prev.t === 'move') openMoveModal(prev.m, st);
@@ -3128,24 +3194,35 @@ function toggleDexModalShiny(btn) {
   _applyDexHeroSprite(btn, nextShiny);
 }
 
-function openDexModal(pidx, trMonKey, restoreScroll) {
+function openDexModal(pidx, trMonKey, restoreScroll, customMon) {
   ensureShinyPackLoaded().catch(() => {});
-  if (!coreReady || !dexReady || (trMonKey && !trMonsReady)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), trMonKey ? ensureTrMonsLoaded() : Promise.resolve()]).then(() => openDexModal(pidx, trMonKey, restoreScroll)); return; }
+  if (!coreReady || !dexReady || (trMonKey && !trMonsReady)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), trMonKey ? ensureTrMonsLoaded() : Promise.resolve()]).then(() => openDexModal(pidx, trMonKey, restoreScroll, customMon)); return; }
   const rawTm = trMonKey ? getTrainerMons()[trMonKey] : null;
-  const tm = rawTm ? getScaledMon(rawTm) : null;
+  const tm = rawTm ? getScaledMon(rawTm) : (customMon || null);
   if (tm && trMonKey) tm._slot = trMonKey.split(':')[1] || '';
   const p = DEX_BY_I[pidx] || (tm ? DEX_BY_I[tm.i] : null);
   if (!p) return;
   const gm = document.getElementById('guide-modal');
   const alreadyDex = isModalOpen(gm) && gm.dataset.mtype === 'dex';
-  const wantTab = tm ? 'act' : (alreadyDex ? _dexActiveTab : 'ls');
+  const hasAct = Boolean(tm && (tm.mvs || []).length);
+  const wantTab = hasAct ? 'act' : (alreadyDex ? _dexActiveTab : 'ls');
   const sheet = renderDexSheet(p, tm, wantTab);
   _dexActiveTab = sheet.activeTab;
-  const kicker = tm
-    ? `${tm.tr.toUpperCase()} · LV ${tm.lv} · ${tm.md.toUpperCase()} · ${tm.f.toUpperCase()}`
-    : `NATIONAL POKÉDEX #${String(p.d).padStart(3,'0')}${p.ct ? ' · ' + p.ct.toUpperCase() : ''}`;
-  const title = tm ? `${p.n} — Lv ${tm.lv}` : `#${String(p.d).padStart(3,'0')} ${p.n}`;
-  _showGuideModal(kicker, title, sheet.body, {t: 'dex', i: p.i, tr: trMonKey || ''}, 'dex', restoreScroll, renderDexNavBars(p, tm), sheet.foot);
+  const isGift = Boolean(tm && tm.kind === 'gift');
+  const isParty = Boolean(tm && tm.kind === 'party');
+  const kicker = isGift
+    ? `MYSTERY GIFT${tm.isEgg ? ' EGG' : ''} · ${String(tm.eventName || 'SPECIAL DISTRIBUTION').toUpperCase()} · LV ${tm.lv || 1}`
+    : isParty
+      ? `${String(tm.tr || 'TEAM PARTY').toUpperCase()} · LV ${tm.lv || 50} · ${String(tm.nat || 'HARDY').toUpperCase()} NATURE`
+      : (tm
+        ? `${tm.tr.toUpperCase()} · LV ${tm.lv} · ${tm.md.toUpperCase()} · ${tm.f.toUpperCase()}`
+        : `NATIONAL POKÉDEX #${String(p.d).padStart(3,'0')}${p.ct ? ' · ' + p.ct.toUpperCase() : ''}`);
+  const title = isGift
+    ? `${p.n} — Lv ${tm.lv || 1}${tm.isEgg ? ' (Egg)' : ''}`
+    : isParty
+      ? `${tm.nick && tm.nick !== p.n ? `${tm.nick} (${p.n})` : p.n} — Lv ${tm.lv || 50}`
+      : (tm ? `${p.n} — Lv ${tm.lv}` : `#${String(p.d).padStart(3,'0')} ${p.n}`);
+  _showGuideModal(kicker, title, sheet.body, {t: 'dex', i: p.i, tr: trMonKey || '', cm: customMon ? tm : null}, 'dex', restoreScroll, renderDexNavBars(p, tm), sheet.foot);
   const heroSprBtn = document.getElementById('dex-hero-spr-btn');
   if (heroSprBtn) _applyDexHeroSprite(heroSprBtn, Boolean(tm && tm.sh));
   balanceDexSheetCols();
@@ -3536,7 +3613,7 @@ function openAbilityModal(abKey, restoreScroll, _sprTried) {
 
 // Global Click Delegation: click ANY Pokémon, Trainer Mon, Item, Move, or Ability anywhere in the guide!
 document.addEventListener('click', e => {
-  if (e.target.closest('a[href], button:not([data-trainer-link]), input, select, summary, label.trk-pill-lbl, label.trk-obj-lbl')) return;
+  if (e.target.closest('a[href], button:not([data-trainer-link]):not([data-move-link]):not([data-item-link]):not([data-ab-link]):not([data-dex]):not([data-trmon]):not([data-guide-jump]):not([data-gift-id]):not([data-party-idx]), input, select, summary, label.trk-pill-lbl, label.trk-obj-lbl')) return;
   const mvEl = e.target.closest('[data-move-link]');
   if (mvEl && Number(mvEl.dataset.moveLink) > 0) { e.stopPropagation(); openMoveModal(Number(mvEl.dataset.moveLink)); return; }
   const itEl = e.target.closest('[data-item-link]');
@@ -3569,13 +3646,27 @@ document.addEventListener('click', e => {
     const tm = getTrainerMons()[trEl.dataset.trmon];
     if (tm) { e.stopPropagation(); openDexModal(tm.i, trEl.dataset.trmon); return; }
   }
+  const giftEl = e.target.closest('[data-gift-id]');
+  if (giftEl && giftEl.dataset.giftId && typeof window.ucOpenGiftDetails === 'function') {
+    e.stopPropagation();
+    window.ucOpenGiftDetails(giftEl.dataset.giftId);
+    return;
+  }
+  const partyEl = e.target.closest('[data-party-idx]');
+  if (partyEl && partyEl.dataset.partyIdx != null && typeof window.pfOpenPartyMonDetails === 'function') {
+    e.stopPropagation();
+    window.pfOpenPartyMonDetails(Number(partyEl.dataset.partyIdx));
+    return;
+  }
   const dexEl = e.target.closest('[data-dex]');
   if (dexEl && Number(dexEl.dataset.dex) > 0) { e.stopPropagation(); openDexModal(Number(dexEl.dataset.dex), ''); return; }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  const trBtn = e.target && e.target.closest ? e.target.closest('[role="button"][data-trainer-link]') : null;
-  if (trBtn) { e.preventDefault(); trBtn.click(); }
+  const actEl = e.target && e.target.closest
+    ? e.target.closest('[role="button"][data-trainer-link], [role="button"][data-move-link], [role="button"][data-item-link], [role="button"][data-ab-link], [role="button"][data-gift-id], [role="button"][data-party-idx]')
+    : null;
+  if (actEl) { e.preventDefault(); actEl.click(); }
 });
 
 
@@ -5036,7 +5127,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     __bb2EnsureProfile: ensureProfileLoaded,
     __bb2GetProfileDeps: () => ({
       PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,
-      MON_IMG, MOVES, ITEMS_DB, ABILITIES_DB,
+      MON_IMG, ITEM_ICONS, MOVES, ITEMS_DB, ABILITIES_DB,
       TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
       TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
       esc, tpill, catImg, getTrainers, getTrainerMons, getShinyImg,
