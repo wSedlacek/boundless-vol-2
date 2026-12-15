@@ -1369,6 +1369,7 @@ def main() -> None:
         # Aesthetic framing overrides ONLY where 3D camera geometry needs extra scenery beyond walkable tiles
         ZONE_CAM_OVERRIDES = {
             618: (22, 38, 7, 37, 2, 2, 2, 2),  # Mt. Silver Summit: centered symmetric snowy ridge around Red (x=30)
+            585: (4, 51, 3, 45, 7, 7, 8, 5),   # Old Nimbasa Gym: include disconnected east coaster platform & full symmetric arena frame
         }
         if zid in ZONE_CAM_OVERRIDES:
             px_min, px_max, pz_min, pz_max, pad_l, pad_r, pad_t, pad_b = ZONE_CAM_OVERRIDES[zid]
