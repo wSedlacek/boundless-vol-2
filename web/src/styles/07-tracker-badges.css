@@ -282,6 +282,12 @@ html[data-theme="dark"] .trk-confirm-txt { color: #fca5a5; }
   transform: translateY(-1px); box-shadow: 0 4px 10px rgba(16,185,129,.16);
 }
 .trk-act-btn:active { transform: translateY(0); }
+.trk-act-btn.trk-hide-btn.active {
+  border-color: #10b981; background: #ecfdf5; color: #065f46;
+}
+html[data-theme="dark"] .trk-act-btn.trk-hide-btn.active {
+  border-color: rgba(52,211,153,.52); background: rgba(16,185,129,.18); color: #6ee7b7;
+}
 .trk-act-btn.danger {
   color: #b91c1c; border-color: #fca5a5;
   background: linear-gradient(180deg, #fff5f5 0%, #fef2f2 100%);

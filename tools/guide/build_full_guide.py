@@ -4391,7 +4391,7 @@ def main() -> None:
                     return (
                         f'<div class="ak-row" onmouseenter="hiZonePin({zid},{idx},true)" '
                         f'onmouseleave="hiZonePin({zid},{idx},false)">'
-                        f'{cb_html}{badge}<div class="ak-bundle">{" · ".join(parts_b)}{sub_el}</div></div>'
+                        f'{badge}<div class="ak-bundle">{" · ".join(parts_b)}{sub_el}</div>{cb_html}</div>'
                     )
                 if p['k'] in ('item', 'hidden', 'later', 'postgame') and p.get('it'):
                     ik = norm_key(p['it'])
@@ -4406,7 +4406,7 @@ def main() -> None:
                 return (
                     f'<div class="{row_cls}" onmouseenter="hiZonePin({zid},{idx},true)" '
                     f'onmouseleave="hiZonePin({zid},{idx},false)"{item_attr}{click_attr}>'
-                    f'{cb_html}{badge}{ic}<div>{title_el}{sub_el}</div></div>'
+                    f'{badge}{ic}<div>{title_el}{sub_el}</div>{cb_html}</div>'
                 )
 
             def _build_key_html(pins_src: list[dict], is_wide: bool = False) -> str:
@@ -5955,11 +5955,11 @@ def main() -> None:
                 rate_txt = f'★ {pct}%' if pct <= 4 else f'{pct}%'
                 chips.append(
                     f'<div class="enc-chip clk-link" data-dex="{epidx}">'
-                    f'{cb_mon}{mon_img_tag(sp, fm, "", "enc-spr", "")}'
+                    f'{mon_img_tag(sp, fm, "", "enc-spr", "")}'
                     f'<div class="enc-info">'
                     f'<div class="enc-row1"><b class="enc-sp">{html.escape(disp_sp)}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
                     f'<div class="enc-row2"><span class="enc-types">{tb_enc}</span><span class="enc-lv">{lv_str}</span></div>'
-                    f'</div></div>'
+                    f'</div>{cb_mon}</div>'
                 )
             blocks.append(
                 f'<div class="enc-method">'
