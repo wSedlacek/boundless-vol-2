@@ -27,9 +27,15 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CLEAN_B2_SHA256 = "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a"
-CLEAN_B2_SHA1 = "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb"
-CLEAN_B2_SIZE = 536870912
+sys.path.insert(0, str(ROOT / "tools"))
+from workspace import (  # noqa: E402
+    CLEAN_B2_SHA1,
+    CLEAN_B2_SHA256,
+    CLEAN_B2_SIZE,
+    find_bw2_3ds as _ws_find_bw2_3ds,
+    find_vanilla_black2 as _ws_find_vanilla_black2,
+    main_repo_root as detect_main_repo_root,
+)
 XDELTA_SOURCE_WINDOW = "536870912"
 
 
@@ -50,41 +56,21 @@ def run_cmd(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | No
 
 
 def find_pokebw3ds(explicit: str | None) -> Path:
-    candidates: list[Path] = []
-    if explicit:
-        candidates.append(Path(explicit).expanduser())
-    if os.environ.get("POKEBW3DS_DIR"):
-        candidates.append(Path(os.environ["POKEBW3DS_DIR"]).expanduser())
-    candidates.extend([
-        ROOT.parent / "pokebw-3ds",
-        Path.home() / "Code" / "pokebw-3ds",
-        Path.home() / "code" / "pokebw-3ds",
-    ])
-    for c in candidates:
-        if (c / "tools" / "build_cia.py").is_file():
-            return c.resolve()
-    raise FileNotFoundError(
-        "Could not locate pokebw-3ds repo. Pass --pokebw3ds /path/to/pokebw-3ds or set POKEBW3DS_DIR."
-    )
+    found = _ws_find_bw2_3ds(explicit)
+    if found is None:
+        raise FileNotFoundError(
+            "Could not locate bw2-3ds (or pokebw-3ds) repo. Pass --bw2-3ds /path/to/bw2-3ds or set BW2_3DS_DIR."
+        )
+    return found
 
 
 def find_vanilla_black2(explicit: str | None) -> Path:
-    candidates: list[Path] = []
-    if explicit:
-        candidates.append(Path(explicit).expanduser())
-    if os.environ.get("BLACK2_ROM"):
-        candidates.append(Path(os.environ["BLACK2_ROM"]).expanduser())
-    candidates.extend([
-        ROOT / "roms" / "black2.nds",
-        Path.home() / "ROMS" / "Pokémon" / "NDS" / "Pokémon Black 2 (USA, Europe).nds",
-        Path.home() / "ROMS" / "Poke\u0301mon" / "NDS" / "Poke\u0301mon Black 2 (USA, Europe).nds",
-    ])
-    for c in candidates:
-        if c.is_file():
-            return c.resolve()
-    raise FileNotFoundError(
-        "Could not locate clean Pokémon Black 2 (USA, Europe).nds. Pass --vanilla-rom or set BLACK2_ROM."
-    )
+    found = _ws_find_vanilla_black2(explicit)
+    if found is None:
+        raise FileNotFoundError(
+            "Could not locate clean Pokémon Black 2 (USA, Europe).nds. Pass --vanilla-rom or set BLACK2_ROM."
+        )
+    return found
 
 
 def find_latest_xdelta(pattern: str, fallback_roots: list[Path]) -> Path | None:
@@ -95,20 +81,6 @@ def find_latest_xdelta(pattern: str, fallback_roots: list[Path]) -> Path | None:
         matches = sorted(out_dir.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
         if matches:
             return matches[0].resolve()
-    return None
-
-
-def detect_main_repo_root() -> Path | None:
-    """If running inside a git worktree, also locate the main repo checkout as fallback."""
-    try:
-        common = subprocess.check_output(
-            ["git", "rev-parse", "--git-common-dir"], cwd=ROOT, text=True
-        ).strip()
-        p = (ROOT / common).resolve()
-        if p.name == ".git":
-            return p.parent
-    except Exception:
-        pass
     return None
 
 
@@ -359,7 +331,7 @@ def split_into_parts(
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--pokebw3ds", default=None, help="Path to local pokebw-3ds repository")
+    p.add_argument("--bw2-3ds", "--pokebw3ds", dest="pokebw3ds", default=None, help="Path to local bw2-3ds repository")
     p.add_argument("--vanilla-rom", default=None, help="Path to clean Pokémon Black 2 (USA, Europe).nds")
     p.add_argument("--xdelta3", default="xdelta3", help="Path to xdelta3 binary")
     p.add_argument("--skip-nds-build", action="store_true", help="Reuse existing output/*.xdelta instead of running `make all redux-xdelta`")

@@ -1,6 +1,6 @@
-# Boundless Black 2 Enhanced
+# `bw2-boundless` — Boundless Black 2 Enhanced & Redux
 
-A reproducible, three-layer ARM9/overlay/NARC build pipeline on top of **Pokémon Boundless Black 2 `v1.1.0`** with zero memory, overlay, or NitroFS conflicts, emitting round-trip-verified `.xdelta` patches.
+A reproducible, three-layer ARM9/overlay/NARC build pipeline on top of **Pokémon Boundless Black 2 `v1.1.0`** with zero memory, overlay, or NitroFS conflicts, emitting round-trip-verified `.xdelta` patches, an interactive Svelte 5 Strategy Guide & Client-Side Patcher PWA (`web/`), and the formal `output/handoff.json` build contract for the companion native New 3DS engine [`bw2-3ds`](https://github.com/wSedlacek/bw2-3ds).
 
 > **Important:** This repository tracks **only** source code, data specs, build/verification tooling, documentation, and upstream binary patches/submodules. **No proprietary Nintendo DS ROMs (`.nds`) or save files (`.sav`) are committed.**
 
@@ -55,11 +55,12 @@ Clean Pokémon Black 2 (USA, Europe)
 
 ```bash
 # 1. Clone with upstream submodules
-git clone --recursive <repo-url>
-cd <repo-dir>
+git clone --recursive git@github.com:wSedlacek/bw2-boundless.git
+cd bw2-boundless
 
-# 2. Set up Python venv (.venv) and verify CLI tools
+# 2. Set up Python venv (.venv) and check environment + sibling bw2-3ds link
 make setup
+make doctor
 
 # 3. Verify all tracked base patches & submodules match patches/manifest.json
 make check-patches
@@ -69,13 +70,20 @@ make base-roms \
   BLACK2_ROM="/path/to/Pokémon Black 2 (USA, Europe).nds" \
   WHITE2_ROM="/path/to/Pokémon White 2 (USA, Europe).nds"
 
-# 5. Build & verify Layer 1 Base + Layer 2b Optional Nuzlocke .xdelta patches
-make all
+# 5. Fast dev loop (Layer 1 Enhanced + Layer 2a Redux + verify + output/handoff.json)
+make dev
 
-# 6. Validate all 12 Redux Doctrine Laws & build Layer 2a Optional Redux .xdelta
-make redux-xdelta
+# 6. Run headless NDS smoke tests (shared 1 MiB saves, ~3s cached boot)
+make test-nds
 
-# 7. (Optional) Regenerate player-facing Markdown guides in docs/redux/
+# 7. Sync straight into sibling bw2-3ds to build/update the native 3DS CIA
+make 3ds-sync
+
+# 8. Full release build (Layer 1 + Nuzlocke + Redux validation + all round-trip .xdelta patches + handoff)
+make release
+
+# 9. (Optional) Build browser CIA/ROM VCDIFF patcher release or regenerate Markdown guides
+make release-cia-local
 PYTHONPATH=. .venv/bin/python3 tools/generate_redux_docs.py
 ```
 
@@ -92,7 +100,7 @@ PYTHONPATH=. .venv/bin/python3 tools/generate_redux_docs.py
 
 ## Documentation
 
-- **Interactive Redux Strategy Guide & National Pokédex (GitHub Pages PWA):** [Online Web App](https://wsedlacek.github.io/boundless-black2-enhanced/) *(Unified Svelte 5 + Vite + Bun offline PWA in `web/`, fed by ROM assets in `docs/redux/guide_assets.zip` + `docs/redux/rom_ani.bin`; run `make guide` to rebuild from the ROM, `make web-dev` for live HMR, or `make serve-pages` to preview the production PWA locally)*
+- **Interactive Redux Strategy Guide & National Pokédex (GitHub Pages PWA):** [Online Web App](https://wsedlacek.github.io/bw2-boundless/) *(Unified Svelte 5 + Vite + Bun offline PWA in `web/`, fed by ROM assets in `docs/redux/guide_assets.zip` + `docs/redux/rom_ani.bin`; run `make guide` to rebuild from the ROM, `make web-dev` for live HMR, or `make serve-pages` to preview the production PWA locally)*
 - **Player Reference Guides (Layer 2a Redux):** [docs/redux/README.md](docs/redux/README.md) ([Pokémon](docs/redux/POKEMON_CHANGES.md), [Moves & Learnsets](docs/redux/MOVE_AND_LEARNSET_CHANGES.md), [Wild Encounters](docs/redux/WILD_ENCOUNTERS.md), [Items & Marts](docs/redux/ITEMS_AND_MARTS.md), [Milestones & Bosses](docs/redux/MILESTONES_AND_BOSSES.md))
 - **Architecture & Patch Matrix:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/FEATURE_CATALOG.md](docs/FEATURE_CATALOG.md), [docs/UPDATING.md](docs/UPDATING.md), [docs/TODO.md](docs/TODO.md)
 - **Redux Design Philosophy & Research:** [docs/REDUX_PHILOSOPHY.md](docs/REDUX_PHILOSOPHY.md), [docs/TEAM_DESIGN_CASE_STUDIES.md](docs/TEAM_DESIGN_CASE_STUDIES.md), [docs/DIFFICULTY_ANATOMY.md](docs/DIFFICULTY_ANATOMY.md), [docs/legacy_research/README.md](docs/legacy_research/README.md) ([Redux vs. Legacy Comparison](docs/legacy_research/REDUX_VS_LEGACY_COMPARISON.md)), [research/README.md](research/README.md)
