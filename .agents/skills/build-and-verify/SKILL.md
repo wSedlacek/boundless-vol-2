@@ -24,7 +24,7 @@ make doctor
 ### Fast Dev Iteration (`~13–18 seconds`, skips slow `-9` xdelta compression)
 
 ```sh
-# Compile src/*.c payloads -> build Layer 1 Enhanced -> build Layer 2a Redux -> verify -> emit output/handoff.json
+# Compile src/*.c payloads -> build Layer 1 Enhanced -> build Layer 2 Redux -> verify -> emit output/handoff.json
 make dev
 
 # Push the fresh ROM directly into sibling bw2-3ds (direct verified ROM path, zero manual hashes!)
@@ -52,9 +52,9 @@ make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless
 make payload           # Compile src/*.c + src/*.s -> build/{payload,pokedex_ext,dexnav_app,dexnav_panel}.bin
 make rom               # Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds)
 make verify            # Exhaustive ARM9/overlay/NitroFS verification on Layer 1
-make redux             # Compile Layer 2a Redux ROM (build/bb2_enhanced_redux.nds)
+make redux             # Compile Layer 2 Redux ROM (build/bb2_enhanced_redux.nds)
 make verify-redux      # Verify all 19 Redux NARCs + Pokédex invariants
-make validate-redux    # Run 12-Law Doctrine validator against data/redux/*.json
+make validate-redux    # Run 13-Law Doctrine validator against data/redux/*.json
 make test-redux        # Run pytest/unittest Redux gate suite (tests/test_redux_gates.py)
 make handoff           # Emit/refresh output/handoff.json (<0.25s cached)
 make check-patches     # Verify tracked upstream patches & submodules match patches/manifest.json

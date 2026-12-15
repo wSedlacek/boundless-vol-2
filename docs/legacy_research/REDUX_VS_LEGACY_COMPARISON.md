@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux vs. The Pokémon Legacy Series — Design Comparison & Actionable Takeaways
 
-> Compares **Boundless Black 2 Enhanced + Layer 2a Redux** (`docs/REDUX_PHILOSOPHY.md`, `docs/FEATURE_CATALOG.md`, `docs/DIFFICULTY_ANATOMY.md`, `src/payload.c`, `docs/redux/`) directly against the complete qualitative creator catalog of **Pokémon Crystal, Yellow/Stadium, Emerald, and X & Y Legacy** (`docs/legacy_research/`).
+> Compares **Boundless Black 2 Enhanced + Layer 2 Redux** (`docs/REDUX_PHILOSOPHY.md`, `docs/FEATURE_CATALOG.md`, `docs/DIFFICULTY_ANATOMY.md`, `src/payload.c`, `docs/redux/`) directly against the complete qualitative creator catalog of **Pokémon Crystal, Yellow/Stadium, Emerald, and X & Y Legacy** (`docs/legacy_research/`).
 
 ---
 
@@ -13,7 +13,7 @@
 | **Verification Model** | Human-driven iterative playtesting (100+ saves in Yellow; veteran + blind tester waves; Crystal v1.1–v1.3 post-launch balance patches). | Automated 13-Law compiler & validator (`validate_redux.py`, `verify_rom.py`) across 1,139 trainers, 219 encounter tables, 532 evo edges, 128 Megas. |
 | **Difficulty Architecture** | **Normal** = classic rules (Shift/Set, bag items, no caps) + better teams; **Hard** = Set + No Items + Caps on *identical* teams; **Hardcore** = Hard + Permadeath. | **Easy** = Caps OFF, Shift/Set, Bag Items ON, `0 IV / 0 EV / Neutral`; **Normal** = Caps ON, **Forced Set**, **No Bag Items**, organic mid-tier IVs/EVs; **Challenge** = Caps ON, Forced Set, No Bag Items, 18 dedicated `+1`-slot boss teams + `31 IV / 508 EV`. |
 | **Combat Fairness & RNG** | Keeps select iconic RNG spice (Sheer Cold Walrein, Double Team + Octazooka Kingdra, BrightPowder Crobat, Quick Claw Aggron/Blissey). | **Strict Zero RNG Robbery (`Law 3`)** — 0 BrightPowder, Quick Claw, King's Rock, Double Team, Minimize, or OHKO moves on AI trainers. |
-| **Information Transparency** | **Self-contained in-game Pokédex** (stats, learnsets, TMs, evos, encounter %) + **in-game Summary IV/EV/HP viewer**; minimal external docs needed. | **Superior in-battle HUD** (`Battle Scan` + `Battle Info HUD` dual-type badges/effectiveness pills) + rich **external Svelte 5 PWA (`web/`)**, but limited out-of-battle in-game inspection. |
+| **Information Transparency** | **Self-contained in-game Pokédex** (stats, learnsets, TMs, evos, encounter %) + **in-game Summary IV/EV/HP viewer**; minimal external docs needed. | **In-battle HUD** (`Battle Scan` + `Battle Info HUD` dual-type badges/effectiveness pills) + **native in-game Strategy Guide Pokédex** (`OV 302`/`OV 298`: live base stats, abilities, type chart, interactive evolutions, 4-tab `MOVES` inspector, curated Mega/Regional entries) + **native-BW2 DexNav** + **Svelte 5 PWA (`web/`)**; still lacks an in-game read-only Summary IV/EV/HP viewer. |
 | **Story & World Polish** | **Flagship strength** — Giovanni Radio Tower payoff, 2-part Oak→Mew arc, Maxie/Mt. Pyre/May/Wally/Wallace rewrites, full XY character/Team Flare/Diantha/*Legends: Z-A* overhaul. | Light narrative touch — 19 tactical Gym/League briefings (`a/0/0/3`) & story-incompetent Bianca (`Law 12c`); main Unova/Johto/cameo scripts largely untouched. |
 | **Postgame Facilities** | Dedicated overhauls of **Battle Tower** (themed Lv 10–100 floors), **Trainer Hill**, **Battle Frontier** (Doubles Symbols, less RNG), **Battle Chateau**, and **Super Maison**. | Massive **Johto second region + 12 Multiverse Superbosses + Red**, while BW2's native **PWT / Battle Subway / Black Tower** remain largely untouched. |
 
@@ -41,16 +41,15 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
   - If a player beats Morty (`jb = 3`, cap **`72`**) and heads **East first**, they must fight `Pryce (75)` capped at **72** and `Clair (78)` capped at **74**—then loop back to `Falkner (72)` while overleveled at **75**!
 - **Actionable Fix:** Since we already intercept trainer party construction in `src/payload.c` (`Hook_TrainerParty_Difficulty`), dynamically scale Act II Johto Gym Leaders' team levels (and optionally 1 slot/item tier) to match `kJohtoReduxCaps[jb]` regardless of branch order—making Act II *genuinely* nonlinear without breaking level caps.
 
-#### 2. Add an In-Game Read-Only IV / EV / Hidden Power Viewer (and Species Change Visibility)
+#### 2. Add an In-Game Read-Only Summary IV / EV / Hidden Power Viewer
 - **Legacy Inspiration:** Crystal v1.2, Yellow, Emerald, and X & Y Legacy all treat **zero-alt-tab self-sufficiency** as a core pillar (Summary IV/EV/HP toggle + utility Pokédex showing stats, learnsets, TMs, and evolutions).
-- **Concrete Gap in Redux:** Because Redux deliberately discards veteran muscle memory (`170+` retypes, `1,068` stat/ability changes, `28` smoothed evolutions, `868` learnsets), relying solely on the external PWA (`web/`) creates friction for handheld/Steam Deck/casual players. Layer 1 rightly excludes Definitive Edition's *EV/IV editor*, **but read-only inspection is pure QoL, not cheating**.
+- **Current State & Remaining Gap in Redux:** We have already solved the Pokédex half natively via the **in-game Strategy Guide Pokédex** (`OV 302`/`OV 298`: live base stats, catch rate, abilities, weaknesses/resistances, Training & Breeding info, interactive evolutions, and 4-tab `MOVES` inspector) and **native-BW2 DexNav UI** (`a/2/9/6[58..59]`). Layer 1 rightly excludes Definitive Edition's *EV/IV editor*, **but a read-only Summary screen viewer for your own party's IVs, EVs, and Hidden Power type is pure QoL, not cheating**.
 - **Actionable Fix:**
-  - Add a **read-only Summary screen toggle** (e.g., hold `L`/`R` or `SELECT` on Stats page to view **IVs, EVs, Base Stats, and Hidden Power type**).
-  - Verify whether Pokédex or a lightweight Summary page can display **Redux typing + next evolution level/method** so players discover the 28 smoothed evolutions (`Larvesta`, `Deino`, `Noibat`, etc.) organically in-game.
+  - Add a **read-only Summary screen toggle** (e.g., hold `L`/`R` or `SELECT` on the Stats page to view **IVs, EVs, and Hidden Power type**).
 
-#### 3. Resolve the Normal Mode Accessibility Cliff (and Stale `TODO.md` Doc)
+#### 3. Resolve the Normal Mode Accessibility Cliff
 - **Legacy Inspiration:** All four Legacy games keep **Normal Mode** on classic Pokémon rules (Shift/Set choice, bag items allowed, no forced cap) and reserve Forced Set + No Items + Level Caps for **Hard Mode**.
-- **Concrete Tension in Redux:** Currently in Redux (`src/payload.c L325-L331`), **Normal Mode** forces **Set mode**, disables **all battle bag items**, and enforces **Edge EXP caps**—meaning players who want Shift mode or emergency Potions have to drop all the way to **Easy Mode**, which craters every enemy trainer to **`0 IV / 0 EV / Neutral Nature` and `-1..-5` levels**. There is no middle ground! *(Also note: `docs/TODO.md L21` still inaccurately says Normal has "Shift/Set option available.")*
+- **Concrete Tension in Redux:** Currently in Redux (`src/payload.c`), **Normal Mode** forces **Set mode**, disables **all battle bag items**, and enforces **Edge EXP caps**—meaning players who want Shift mode or emergency Potions have to drop all the way to **Easy Mode**, which craters every enemy trainer to **`0 IV / 0 EV / Neutral Nature` and `-1..-5` levels**. There is no middle ground!
 - **Actionable Options (Pick One Deliberately):**
   - **Option A (Legacy-aligned):** Keep Edge EXP Caps ON in Normal, but **restore Shift/Set choice** (and/or allow basic battle items) in Normal while keeping **Challenge Mode** strictly Forced Set + No Bag Items.
   - **Option B (Keep strict Normal, soften Easy):** Raise **Easy Mode** from flat `0 IV / 0 EV` to a light organic curve (or document Easy explicitly as *"Classic Relaxed Rules"* rather than *"Story/Baby Mode"* so casual players don't feel punished for picking it).
@@ -82,7 +81,7 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
 - **BW2 Equivalent Targets to Evaluate:**
   - Making the mandatory **Pokéstar Studios movie tutorial** (between Roxie and Castelia) skippable/optional.
   - Streamlining **Join Avenue** / **Plasma Frigate** password tedium or adding a quick-heal NPC on the Plasma Frigate deck.
-  - Implementing **Bag Auto-Sort** and **Hidden Grotto fast/guaranteed respawn** already sitting in `docs/TODO.md` (directly validated by Yellow Legacy's Start-to-sort Bag and XY Legacy's default-unlocked Friend Safari).
+  - Implementing **Bag Auto-Sort** and **Hidden Grotto fast/guaranteed respawn** from the candidate backlog in `docs/FEATURE_CATALOG.md` (directly validated by Yellow Legacy's Start-to-sort Bag and XY Legacy's default-unlocked Friend Safari).
 
 #### 8. Add Light Narrative Tissue & World Reactivity via `a/0/0/3`
 - **Legacy Inspiration:** Yellow's post-Champion NPC recognition, Emerald's Maxie/Archie/May/Wally/Wallace dialogue fixes, and XY's Scientist/Diantha arcs transformed mechanical hacks into unforgettable games.
@@ -94,9 +93,9 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
 - **Legacy Inspiration:** Every Legacy game overhauled its signature postgame battle facility (Crystal's themed Battle Tower floors, Emerald's fairer Battle Frontier + Doubles Symbols, XY's Battle Chateau + Super Maison Megas/Mythicals).
 - **Opportunity for Redux:** Audit whether BW2's **Battle Subway / PWT** still contain vanilla `BrightPowder`/`Double Team`/`OHKO` RNG-cheese sets or stale pre-Redux movesets/items, and evaluate adding a clean anti-RNG pass + Redux Mega/G-Max sets into PWT/Subway.
 
-#### 10. Add a Client-Side `.xdelta` Web Patcher Inside `web/`
+#### 10. Client-Side VCDIFF Web Patcher Inside `web/` — ✅ Shipped
 - **Legacy Inspiration:** X & Y Legacy's **in-browser client-side ROM patcher** (`pokemonlegacy.com/xy-legacy`) eliminated command-line `xdelta3` setup friction completely while staying 100% local/legal.
-- **Opportunity for Redux:** Our GitHub Pages Svelte 5 PWA (`web/`) is already live and polished—adding a lightweight **Patch ROM** tab (WASM/JS VCDIFF/xdelta3 patcher running purely client-side for Layer 1 Base, Layer 2a Redux, and Layer 2b Nuzlocke) would make installation effortless for non-technical players.
+- **Current State:** **Shipped** in `web/` (`web/src/components/PatcherView.svelte`, `web/src/lib/vcdiff.ts`, `tools/release_cia.py`, `make release-cia` / `make release-cia-local`) — supporting 100% client-side in-browser VCDIFF patching for both 3DS `.cia` and NDS `.nds` outputs (with opt-in Nuzlocke now built directly into Layer 1).
 
 #### 11. Run Structured Blind-Playtest Waves (Crystal v1.1–v1.3 Playbook)
 - **Legacy Inspiration:** Automated validation proves mathematical consistency; **blind playtesting** proves *felt pacing, money flow, early-game difficulty spikes, and surprise cheese* (like Crystal v1.0 Heracross pre-Whitney or XY's Hawlucha blind sweeps).
@@ -108,13 +107,13 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
 
 | # | Upgrade | Layer | Effort | Impact | Legacy Precedent |
 |---|---|---|---:|---:|---|
-| 1 | **Dynamic level scaling for nonlinear Johto Act II Gyms** (aligning with `kJohtoReduxCaps[jb]`) | Layer 1 + 2a | Medium | **Very High** | Crystal Badges 5–7, Yellow Badges 4–6 |
-| 2 | **Read-only Summary IV / EV / Base Stat / Hidden Power viewer** | Layer 1 | Medium | **Very High** | Crystal v1.2, Yellow, Emerald, XY |
-| 3 | **Re-evaluate Normal Mode Forced Set / No-Items cliff** (+ fix stale `TODO.md`) | Layer 1 | Low | **High** | All 4 Legacy games |
-| 4 | **Blind-test & reconcile Burgh Lv 24 `Mega Scizor` vs. Mega Ring timing** | Layer 2a | Low | **High** | XY Korrina (Lv 30, no Mega) → Ramos (Gym 4) |
-| 5 | **Declutter Standard Marts (move bulk TMs/Shards to specialty clerks)** | Layer 2a | Low | **High** | Yellow / Emerald thematic TM shops |
-| 6 | **De-spoiler Gym Guide briefings & remove 4th-wall encounter % line** | Layer 2a | Low | **Medium** | XY Gym Guide tactical hints |
+| 1 | **Dynamic level scaling for nonlinear Johto Act II Gyms** (aligning with `kJohtoReduxCaps[jb]`) | Layer 1 + 2 | Medium | **Very High** | Crystal Badges 5–7, Yellow Badges 4–6 |
+| 2 | **Read-only Summary IV / EV / Hidden Power viewer** *(Pokédex Strategy UI ✅ shipped)* | Layer 1 | Medium | **High** | Crystal v1.2, Yellow, Emerald, XY |
+| 3 | **Re-evaluate Normal Mode Forced Set / No-Items cliff** | Layer 1 | Low | **High** | All 4 Legacy games |
+| 4 | **Blind-test & reconcile Burgh Lv 24 `Mega Scizor` vs. Mega Ring timing** | Layer 2 | Low | **High** | XY Korrina (Lv 30, no Mega) → Ramos (Gym 4) |
+| 5 | **Declutter Standard Marts (move bulk TMs/Shards to specialty clerks)** | Layer 2 | Low | **High** | Yellow / Emerald thematic TM shops |
+| 6 | **De-spoiler Gym Guide briefings & remove 4th-wall encounter % line** | Layer 2 | Low | **Medium** | XY Gym Guide tactical hints |
 | 7 | **Bag Auto-Sort + Hidden Grotto respawn QoL + optional Pokéstar skip** | Layer 1 | Med-High | **High** | Yellow Bag Sort, XY Parfum Palace & Friend Safari |
-| 8 | **Targeted `a/0/0/3` narrative polish on Cameos, Johto Leaders & Mega bosses** | Layer 2a | Low-Med | **Medium-High** | Yellow/Emerald/XY dialogue & world reactivity |
-| 9 | **Client-side `.xdelta` ROM patcher tab in Svelte PWA (`web/`)** | Web (`web/`) | Low-Med | **High** | XY Legacy browser patcher |
-| 10 | **Anti-RNG & Redux-set audit of Battle Subway / PWT** | Layer 2a | High | **Medium** | Crystal Tower, Emerald Frontier, XY Maison |
+| 8 | **Targeted `a/0/0/3` narrative polish on Cameos, Johto Leaders & Mega bosses** | Layer 2 | Low-Med | **Medium-High** | Yellow/Emerald/XY dialogue & world reactivity |
+| 9 | **Client-side VCDIFF 3DS CIA / NDS ROM patcher tab in Svelte PWA (`web/`)** — ✅ **Shipped** | Web (`web/`) | — | **Shipped** | XY Legacy browser patcher |
+| 10 | **Anti-RNG & Redux-set audit of Battle Subway / PWT** | Layer 2 | High | **Medium** | Crystal Tower, Emerald Frontier, XY Maison |

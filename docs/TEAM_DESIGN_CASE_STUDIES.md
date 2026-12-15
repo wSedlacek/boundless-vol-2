@@ -242,7 +242,7 @@ Because **Boundless Black 2 Enhanced already runs Cascade White 2's Enemy AI (`a
 ### Cascade White 2 Ability Reworks Worth Adopting (vs. Native BB2 Gen 6–9 Abilities)
 Inspected from `A4_AbilityChanges.cpp` (67 handlers):
 - **Already native in BB2 (assign freely across weak Gen 1–9 lines!):** `Sharpness` (replaces Cascade's `Hyper Cutter` rework), `Punk Rock` (replaces `Amplifier`), `Ice Scales`, `Fluffy`, `Well-Baked Body`, `Wind Rider`, `Earth Eater`, `Competitive`, `Corrosion`, `Stakeout`, `Bulletproof`, `Strong Jaw`, `Tough Claws`, `Overcoat` powder immunity.
-- **High-value Cascade White balance reworks to consider backporting in Layer 2a:**
+- **High-value Cascade White balance reworks to consider backporting in Layer 2:**
   - `Heavy Metal` (`1.5x` Defense vs Physical) & `Light Metal` (`1.5x` Speed)
   - `Justified` (`0.5x` Dark damage taken + `+1` Atk)
   - `Air Lock` (`1.2x` accuracy + weather negation)
@@ -270,7 +270,7 @@ Empirical audit across `2,323` milestone bosses (`≥3` mons) in `research/romha
 ### The Five Rules of an Unforgettable Signature Pokémon
 1. **Preserve Iconic Canonical Aces — Elevate, Don't Replace:**
    - `Cascade White 2` preserves 100% of Unova's canonical aces (`Herdier`, `Whirlipede`, `Leavanny`, `Zebstrika`, `Excadrill`, `Swanna`, `Haxorus`, `Jellicent`, `Hydreigon`, `Iris's Haxorus`). Current BB2 accidentally displaced `Leavanny` (`Mega Scizor`), `Zebstrika` (`Mega Eelektross`), and `Swanna` (`Mega Altaria`), flattening `BSTDelta` to `-1.7`.
-   - **Rule:** If the canonical Ace has a Mega (`Clay -> Mega Excadrill`, `Roxie rematch -> Mega Scolipede`, `Shauntal -> Mega Chandelure`, `Jasmine -> Mega Steelix`), Mega-evolve the canonical Ace. If it does **not**, **elevate the canonical Ace** via our Layer 2a species buffs + signature item and place any supporting Mega in Slot 4–5 (as BB2 already did cleanly for Drayden, Marlon, Ghetsis, and Iris).
+   - **Rule:** If the canonical Ace has a Mega (`Clay -> Mega Excadrill`, `Roxie rematch -> Mega Scolipede`, `Shauntal -> Mega Chandelure`, `Jasmine -> Mega Steelix`), Mega-evolve the canonical Ace. If it does **not**, **elevate the canonical Ace** via our Layer 2 species buffs + signature item and place any supporting Mega in Slot 4–5 (as BB2 already did cleanly for Drayden, Marlon, Ghetsis, and Iris).
 2. **Level & Power Spotlight (`+1` Level, `+15–30` BST Over Teammates):**
    - Gives the Ace a tangible threshold advantage matching `Legacy` (`+28.1` BST) and `Drayano` (`+1.16` Lv) so the final phase of the fight feels like a real crescendo.
 3. **One Anti-Counter Twist (No Free 1-Turn Delete):**
