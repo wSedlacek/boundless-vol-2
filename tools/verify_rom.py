@@ -13,17 +13,18 @@ from tools.build_patch import (
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
     ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
     ARM9_PTR_HOOK_SITES, ARM9_BYTE_PATCHES, OVERLAY_PTR_HOOKS,
-    AL4_ENTRY_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
+    AL4_ENTRY_HOOK_SITES, AL4_PTR_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, load_dexnav_binaries, patch_pokedex_navbar_sprites,
+    build_intro_white2_skin_bmds,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
     OV166_HEAP52_MOV_ADDR,
     OW_NEW_AL6_BASE, OW_NEW_AL7_BASE, OW_NEW_BSS_BASE, OW_BSS_SIZE, OW_AL4_HOOK_ADDR,
-    DEF_MOVES_BASE_IN_AL6, DEF_MOVES_BASE_AL9, DEF_MOVES_TOTAL_SIZE,
+    DEF_MOVES_BASE_IN_AL6, DEF_MOVES_BASE_AL9, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
     DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI,
     DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
     NUZ_ARM9_STATIC_REVERTS, NUZ_AL4_REVERT_ADDR, NUZ_STRIP_OVS,
@@ -179,6 +180,8 @@ def main():
             for h_addr, h_sym, _ in AL4_ENTRY_HOOK_SITES:
                 h_rel = h_addr - addr
                 expected_al4[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
+            for p_addr, _, p_sym in AL4_PTR_HOOK_SITES:
+                struct.pack_into('<I', expected_al4, p_addr - addr, syms[p_sym] | 1)
             assert decode_thumb_bl(OW_AL4_HOOK_ADDR, bytes(data[rel:rel + 4])) == syms['Hook_OW_SpriteHook']
             assert data[:rel] == expected_al4[:rel] and data[rel + 4:] == expected_al4[rel + 4:]
         elif i == 5:
@@ -235,10 +238,10 @@ def main():
     al7_ow7_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR
     assert bytes(al7_data[al7_ow6_off : al7_ow6_off + len(expected_ow_al6)]) == expected_ow_al6
     assert bytes(al7_data[al7_ow7_off : al7_ow7_off + len(expected_ow_al7)]) == expected_ow_al7
-    assert al8_addr == DEF_MOVES_BASE_AL9 and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == 0
+    assert al8_addr == DEF_MOVES_BASE_AL9 and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
     assert bytes(al8_data) == bytes(expected_def_moves)
 
-    expected_arena = (DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE + 0xFF) & ~0xFF
+    expected_arena = (DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF
     expected_h1 = NDS_HEAP1_NUZ_SIZE if with_nuzlocke else NDS_HEAP1_BASE_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
@@ -456,7 +459,7 @@ def main():
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
         'a/0/0/2', 'a/0/0/3', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-        'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/5/7', 'a/1/6/9', 'a/2/4/7',
+        'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/1/6/9', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
@@ -475,6 +478,16 @@ def main():
     for idx in range(len(n157_enh.files)):
         if idx not in (13, 28, 45):
             assert bytes(n157_enh.files[idx]) == bytes(n157_col.files[idx]), f'Unintended a/1/5/7[{idx}] change!'
+
+    # Verify White 2 intro trainer skin picker BMD0s (a/1/6/8[33]=Boy, [34]=Girl) in all builds
+    n168_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/1/6/8']])
+    n168_col = ndspy.narc.NARC(r_col.files[f_col['a/1/6/8']])
+    exp_w2_boy, exp_w2_girl = build_intro_white2_skin_bmds(n168_col)
+    assert len(n168_enh.files) == 35, f'Expected 35 files in a/1/6/8, got {len(n168_enh.files)}'
+    for idx in range(33):
+        assert bytes(n168_enh.files[idx]) == bytes(n168_col.files[idx]), f'Unintended a/1/6/8[{idx}] change!'
+    assert bytes(n168_enh.files[33]) == exp_w2_boy, 'a/1/6/8[33] White 2 Boy skin picker BMD0 mismatch!'
+    assert bytes(n168_enh.files[34]) == exp_w2_girl, 'a/1/6/8[34] White 2 Girl skin picker BMD0 mismatch!'
 
     # Verify native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP) in all builds
     n296_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/2/9/6']])
