@@ -124,6 +124,7 @@ export interface SectionMeta {
   style: string;
   headerHtml: string;
   chunkUrl: string;
+  vblockCount?: number;
 }
 
 export interface GymBadgeMeta {
@@ -157,9 +158,9 @@ export interface GuideMeta {
     idMap: string;
   };
   chunks: {
-    guideIntro: string;
     viewProfile: string;
   };
+  introHtml: string;
   guideSections: SectionMeta[];
   refHeaderHtml: string;
   refSections: SectionMeta[];

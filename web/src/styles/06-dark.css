@@ -983,6 +983,11 @@ html[data-theme="dark"] .trm-mv-bp { color: #e4e4e7; }
 html[data-theme="dark"] .trm-mv-bp.is-var { color: #a1a1aa; }
 html[data-theme="dark"] .trm-mv-bp.is-dash { color: #52525b; }
 html[data-theme="dark"] .clk-card:hover { border-color: #fbbf24 !important; box-shadow: 0 4px 14px rgba(251,191,36,.16) !important; }
+html[data-theme="dark"] .gp-evo-pane.clk-card:hover {
+  background: rgba(45,212,191,.10);
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1.5px #2dd4bf !important;
+}
 html[data-theme="dark"] .dex-card:hover,
 html[data-theme="dark"] .leg-card:hover,
 html[data-theme="dark"] .trc-card:hover,

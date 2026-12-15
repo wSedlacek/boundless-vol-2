@@ -143,6 +143,181 @@ def write_webp_batch(items: list[tuple[str, str, Path, int | None]], workers: in
     return png_tot, webp_tot
 
 
+def split_html_top_level(html: str) -> list[tuple[str, str]]:
+    """Split an HTML fragment into its top-level element blocks [(tag_sig, full_html), ...]."""
+    tag_re = re.compile(r'<(/?)([a-zA-Z0-9-]+)([^>]*)>')
+    voids = {'img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'col', 'area', 'base', 'embed', 'param', 'track', 'wbr'}
+    blocks: list[tuple[str, str]] = []
+    depth = 0
+    start = None
+    cur_sig = ''
+    for m in tag_re.finditer(html):
+        is_close = m.group(1) == '/'
+        tag = m.group(2).lower()
+        attrs = m.group(3)
+        self_close = attrs.rstrip().endswith('/') or tag in voids
+        if not is_close:
+            if depth == 0:
+                start = m.start()
+                id_m = re.search(r'\bid="([^"]+)"', attrs)
+                cur_sig = f'{tag}#{id_m.group(1)}' if id_m else tag
+            if not self_close:
+                depth += 1
+        else:
+            depth = max(0, depth - 1)
+            if depth == 0 and start is not None:
+                blocks.append((cur_sig, html[start:m.end()]))
+                start = None
+    return blocks
+
+
+def _iter_top_level_spans(html: str) -> list[tuple[int, int, str, str]]:
+    """Return exact `(start, end, tag, attrs)` spans of every top-level HTML element."""
+    tag_re = re.compile(r'<(/?)([a-zA-Z0-9-]+)([^>]*)>')
+    voids = {'img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'col', 'area', 'base', 'embed', 'param', 'track', 'wbr'}
+    spans: list[tuple[int, int, str, str]] = []
+    depth = 0
+    start: int | None = None
+    cur_tag = ''
+    cur_attrs = ''
+    for m in tag_re.finditer(html):
+        is_close = m.group(1) == '/'
+        tag = m.group(2).lower()
+        attrs = m.group(3)
+        self_close = attrs.rstrip().endswith('/') or (tag in voids)
+        if not is_close:
+            if depth == 0:
+                if self_close:
+                    spans.append((m.start(), m.end(), tag, attrs))
+                    continue
+                start = m.start()
+                cur_tag = tag
+                cur_attrs = attrs
+            if not self_close:
+                depth += 1
+        else:
+            depth = max(0, depth - 1)
+            if depth == 0 and start is not None:
+                spans.append((start, m.end(), cur_tag, cur_attrs))
+                start = None
+    return spans
+
+
+def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 48000) -> tuple[str, list[str], dict[str, str]]:
+    """Virtualize ALL heavy Walkthrough containers & cards into lightweight
+    `<div class="vblock" data-vb-sec="..." data-vb="N" style="min-height:...px"></div>` slots:
+      1. Flex-column stacks: `.atlas-stack`, `.bt-stack`, `.ch-tail-beats`
+      2. Multi-column grids: `.enc-grid`, `.bt-rod-grid` (emitted as even-count `.vblock.enc-grid` slices)
+      3. Large multi-boss `.boss-spread` containers (>65 KB)
+      4. Standalone heavy top-level cards (>=24 KB, e.g. `.boss-spread.milestone-page`, `.mb-card`)
+    Returns `(shell_html, blocks_list, block_id_map)` where `block_id_map[anchorId] = f'{sec_id}:{idx}'`."""
+    blocks: list[str] = []
+    block_id_map: dict[str, str] = {}
+    div_re = re.compile(r'<div\b|</div>')
+
+    def _register_block(b_html: str, extra_cls: str = '', min_h: int = 700, max_h: int = 4200, px_per_b: float = 1 / 36) -> str:
+        b_idx = len(blocks)
+        blocks.append(b_html)
+        for aid in ID_ATTR_RE.findall(b_html):
+            if aid not in block_id_map:
+                block_id_map[aid] = f'{sec_id}:{b_idx}'
+        est_h = max(min_h, min(max_h, int(len(b_html) * px_per_b)))
+        cls_attr = f'vblock {extra_cls}'.strip()
+        return f'<div class="{cls_attr}" data-vb-sec="{sec_id}" data-vb="{b_idx}" style="min-height:{est_h}px"></div>'
+
+    def _chunk_stack_children(inner: str, tgt: int, extra_cls: str = '', prefer_even: bool = False) -> str:
+        children = split_html_top_level(inner)
+        if not children:
+            return inner
+        cur_parts: list[str] = []
+        cur_len = 0
+        slots: list[str] = []
+
+        def _flush() -> None:
+            nonlocal cur_parts, cur_len
+            if not cur_parts:
+                return
+            slots.append(_register_block(''.join(cur_parts), extra_cls=extra_cls))
+            cur_parts = []
+            cur_len = 0
+
+        for _sig, ch_html in children:
+            if cur_parts and (cur_len + len(ch_html) > tgt):
+                if not prefer_even or (len(cur_parts) % 2 == 0):
+                    _flush()
+            cur_parts.append(ch_html)
+            cur_len += len(ch_html)
+            if cur_len >= tgt and (not prefer_even or (len(cur_parts) % 2 == 0)):
+                _flush()
+        _flush()
+        return ''.join(slots)
+
+    # Pass 1: Virtualize vertical flex stacks (.atlas-stack, .bt-stack, .ch-tail-beats)
+    stack_open_re = re.compile(r'<div class="(atlas-stack|bt-stack|ch-tail-beats)">')
+    p1_out: list[str] = []
+    pos = 0
+    while True:
+        m = stack_open_re.search(body_html, pos)
+        if not m:
+            p1_out.append(body_html[pos:])
+            break
+        p1_out.append(body_html[pos:m.end()])
+        scan = m.end()
+        depth = 1
+        end_inner = -1
+        for dm in div_re.finditer(body_html, scan):
+            if dm.group(0) == '</div>':
+                depth -= 1
+                if depth == 0:
+                    end_inner = dm.start()
+                    pos = dm.end()
+                    break
+            else:
+                depth += 1
+        if end_inner < 0:
+            p1_out.append(body_html[m.end():])
+            break
+        inner = body_html[m.end():end_inner]
+        children = split_html_top_level(inner)
+        if len(children) <= 1 and len(inner) < 28000:
+            p1_out.append(inner + '</div>')
+        else:
+            p1_out.append(_chunk_stack_children(inner, target_bytes) + '</div>')
+
+    stage1 = ''.join(p1_out)
+
+    # Pass 2: Virtualize heavy top-level elements (.enc-grid, .bt-rod-grid, multi-boss .boss-spread,
+    # and any remaining standalone top-level block >= 24 KB that doesn't already hold .vblock slots)
+    spans = _iter_top_level_spans(stage1)
+    p2_out: list[str] = []
+    cursor = 0
+    for st, en, tag, attrs in spans:
+        p2_out.append(stage1[cursor:st])
+        elem_html = stage1[st:en]
+        cursor = en
+        cls_m = re.search(r'\bclass="([^"]*)"', attrs)
+        cls_tokens = set((cls_m.group(1) if cls_m else '').split())
+        if 'data-vb-sec=' in elem_html:
+            p2_out.append(elem_html)
+            continue
+        if tag == 'div' and ('enc-grid' in cls_tokens or 'bt-rod-grid' in cls_tokens) and len(elem_html) > 30000:
+            grid_cls = 'enc-grid' if 'enc-grid' in cls_tokens else 'bt-rod-grid'
+            open_end = elem_html.find('>') + 1
+            inner = elem_html[open_end:-6]
+            p2_out.append(_chunk_stack_children(inner, target_bytes, extra_cls=grid_cls, prefer_even=True))
+        elif tag == 'div' and 'boss-spread' in cls_tokens and len(elem_html) > 65000:
+            open_end = elem_html.find('>') + 1
+            inner = elem_html[open_end:-6]
+            p2_out.append(elem_html[:open_end] + _chunk_stack_children(inner, target_bytes, prefer_even=True) + '</div>')
+        elif len(elem_html) >= 24000:
+            p2_out.append(_register_block(elem_html, min_h=650, max_h=2800))
+        else:
+            p2_out.append(elem_html)
+    p2_out.append(stage1[cursor:])
+
+    return ''.join(p2_out), blocks, block_id_map
+
+
 def extract_section_blocks(container_html: str) -> tuple[str, list[dict]]:
     """Split a container (#view-guide or #view-ref) into its eager prefix HTML
     and a list of lazy section descriptors `{id, className, style, headerHtml, bodyHtml}`."""
@@ -521,32 +696,96 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
     guide_intro_raw, guide_secs_raw = extract_section_blocks(view_guide_inner)
     ref_hdr_raw, ref_secs_raw = split_ref_sections(view_ref_inner)
 
+    # Split guide_intro_raw so ONLY Cover + Difficulty + TOC (~23 KB, ~950 DOM nodes) are eager on boot!
+    # Controls, Type Chart, Trainer's School, and Ch. 1 (436 KB, 7,300 nodes!) become virtualized sections.
+    eager_intro_parts: list[str] = []
+    pre_guide_secs: list[dict] = []
+    for sig, blk_html in split_html_top_level(guide_intro_raw):
+        if sig in ('section#controls-options', 'section#type-chart-sec', 'section#trainers-school', 'section#ch-1'):
+            sec_id = sig.split('#', 1)[1]
+            m_open = re.match(r'<section\b([^>]*)>(.*)</section>$', blk_html, re.S)
+            if not m_open:
+                eager_intro_parts.append(blk_html)
+                continue
+            attrs, inner_sec = m_open.group(1), m_open.group(2)
+            cls_m = re.search(r'\bclass="([^"]+)"', attrs)
+            sty_m = re.search(r'\bstyle="([^"]+)"', attrs)
+            cls_val = (cls_m.group(1) if cls_m else 'chapter')
+            if 'lazy-sec' not in cls_val:
+                cls_val += ' lazy-sec'
+            # For ch-1, keep its .ch-banner header visible immediately!
+            hdr_part = ''
+            body_part = inner_sec
+            if sec_id == 'ch-1':
+                ch1_children = split_html_top_level(inner_sec)
+                if ch1_children and 'ch-banner' in ch1_children[0][1][:80]:
+                    hdr_part = ch1_children[0][1]
+                    body_part = ''.join(h for _, h in ch1_children[1:])
+            est_sec_h = 18000 if sec_id == 'ch-1' else (2200 if sec_id == 'trainers-school' else 900)
+            sty_val = sty_m.group(1) if sty_m else f'--sec-h-d:{est_sec_h}px;--sec-h-m:{int(est_sec_h*1.4)}px'
+            pre_guide_secs.append({
+                'id': sec_id,
+                'className': cls_val,
+                'style': sty_val,
+                'headerHtml': hdr_part,
+                'bodyHtml': body_part,
+            })
+        elif sig == 'div#guide-end':
+            continue  # Rendered at the very bottom of WalkthroughView after ch-13
+        else:
+            eager_intro_parts.append(blk_html)
+
+    guide_secs_raw = pre_guide_secs + guide_secs_raw
+
     id_to_sec: dict[str, str] = {}
     guide_sections_meta: list[dict] = []
     ref_sections_meta: list[dict] = []
 
-    def _emit_chunk(stem: str, html_str: str) -> str:
-        rel = f'chunks/{stem}.{sha8(html_str)}.html'
-        (pub_dir / rel).write_text(html_str, encoding='utf-8')
+    def _emit_chunk(stem: str, text: str, ext: str = 'html') -> str:
+        rel = f'chunks/{stem}.{sha8(text)}.{ext}'
+        (pub_dir / rel).write_text(text, encoding='utf-8')
         return rel
 
-    guide_intro_opt = _opt_html_imgs(guide_intro_raw.strip())
-    guide_intro_chunk = _emit_chunk('guide-intro', guide_intro_opt)
-    view_profile_chunk = _emit_chunk('view-profile', view_profile_inner)
+    eager_intro_html = _opt_html_imgs('\n'.join(eager_intro_parts).strip())
+    view_profile_chunk = _emit_chunk('view-profile', view_profile_inner, 'html')
 
+    total_vblocks = 0
+    total_packs = 0
+    PACK_HEAD = 2
+    PACK_SIZE = 4
     for sec in guide_secs_raw:
         body_opt = _opt_html_imgs(sec['bodyHtml'])
         hdr_opt = _opt_html_imgs(sec['headerHtml'])
-        for aid in ID_ATTR_RE.findall(body_opt):
+        shell_html, vblocks, vb_id_map = virtualize_atlas_stacks(sec['id'], body_opt)
+        total_vblocks += len(vblocks)
+        for aid, loc in vb_id_map.items():
+            if aid not in id_to_sec:
+                id_to_sec[aid] = loc
+        for aid in ID_ATTR_RE.findall(shell_html):
             if aid not in id_to_sec:
                 id_to_sec[aid] = sec['id']
-        chunk_rel = _emit_chunk(sec['id'], body_opt)
+        packs_meta: list[dict] = []
+        if len(vblocks) > PACK_HEAD + 2:
+            head_blocks = vblocks[:PACK_HEAD]
+            p_num = 1
+            for start_i in range(PACK_HEAD, len(vblocks), PACK_SIZE):
+                sub = vblocks[start_i:start_i + PACK_SIZE]
+                pack_json = json.dumps(sub, separators=(',', ':'))
+                pack_rel = _emit_chunk(f"{sec['id']}.p{p_num}", pack_json, 'json')
+                packs_meta.append({'start': start_i, 'count': len(sub), 'url': pack_rel})
+                p_num += 1
+                total_packs += 1
+        else:
+            head_blocks = vblocks
+        chunk_payload = json.dumps({'shell': shell_html, 'blocks': head_blocks, 'packs': packs_meta}, separators=(',', ':'))
+        chunk_rel = _emit_chunk(sec['id'], chunk_payload, 'json')
         guide_sections_meta.append({
             'id': sec['id'],
             'className': sec['className'],
             'style': sec['style'],
             'headerHtml': hdr_opt,
             'chunkUrl': chunk_rel,
+            'vblockCount': len(vblocks),
         })
 
     for sec in ref_secs_raw:
@@ -555,16 +794,18 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         for aid in ID_ATTR_RE.findall(body_opt):
             if aid not in id_to_sec:
                 id_to_sec[aid] = sec['id']
-        chunk_rel = _emit_chunk(sec['id'], body_opt)
+        chunk_payload = json.dumps({'shell': body_opt, 'blocks': []}, separators=(',', ':'))
+        chunk_rel = _emit_chunk(sec['id'], chunk_payload, 'json')
         ref_sections_meta.append({
             'id': sec['id'],
             'className': sec['className'],
             'style': sec['style'],
             'headerHtml': hdr_opt,
             'chunkUrl': chunk_rel,
+            'vblockCount': 0,
         })
 
-    print(f'      Exported {len(guide_sections_meta)} guide chunks + {len(ref_sections_meta)} reference chunks ({len(id_to_sec):,} deep-link IDs)')
+    print(f'      Exported {len(guide_sections_meta)} guide chunks ({total_vblocks} virtualized atlas blocks) + {len(ref_sections_meta)} ref chunks ({len(id_to_sec):,} deep-link IDs)')
 
     # 5. Write external hashed JSON data bundles
     print('[5/6] Exporting JSON data bundles & Profile ES module...')
@@ -618,9 +859,9 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         'itemKeys': list(item_icons_dict.keys()),
         'data': data_urls,
         'chunks': {
-            'guideIntro': guide_intro_chunk,
             'viewProfile': view_profile_chunk,
         },
+        'introHtml': eager_intro_html,
         'guideSections': guide_sections_meta,
         'refHeaderHtml': _opt_html_imgs(ref_hdr_raw.strip()),
         'refSections': ref_sections_meta,
