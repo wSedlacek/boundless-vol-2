@@ -10,6 +10,7 @@
 - **Complete Reward-Driven Item & Mart Economy (`17` Redux NARCs incl. `a/0/2/4` & `a/0/6/5`):** `23` curated PokéMarts (**`138` Split 0–8 Mart TMs `<= ₽10,000`** incl. `51/95` TM01–TM95, `₽100 Heart Scale` & `₽10,000 Ability Capsule` in Mart 1 Split 1, `₽200` Color Shards in Mart 2+, and **unlimited Evolution Stones & Items in Split 8+ League Mart 5** alongside vanilla Mart 86), **43 `a/0/2/4` price updates** (all Poké Balls 50% off from `₽100` base, all Repels `₽10`, 4 Weather TMs `₽10,000`, 3 Mart 86 Gen 9 evo items fixed `₽0→₽3,000`), + `133` upgraded overworld/hidden/Johto items (incl. **13 scarce early/mid-game Evolution Stone & Item exploration rewards** across Splits 1–6; all 31 dead `Pass Orb`s replaced; 100% of unique held items, Incenses, X-Items, Mega Stones, Key Items, and HMs preserved).
 
 ## Guides
+- **[Interactive Official Strategy Guide & National Pokédex (GitHub Pages)](https://wsedlacek.github.io/boundless-black2-enhanced/)** — Web-optimized edition of `redux_full_guide.html` with lossless WebP maps/sprites, lazy chapter chunks, and interactive Pokédex & Trainer Profile
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1068 species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 868 learnsets, TM01–TM95 & TML1 TM96–TM199 additions
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates (`>=5%` standard / `4%` ultra-rare tier), seasonal ecology, and distinct phenomenon pools
