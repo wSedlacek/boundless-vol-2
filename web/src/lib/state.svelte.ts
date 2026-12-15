@@ -5,7 +5,8 @@ const TRK_KEY = 'bb2_redux_tracker_v1';
 function loadTrk(): Record<string, 1> {
   try {
     const raw = localStorage.getItem(TRK_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
     return {};
   }
@@ -57,13 +58,13 @@ export const appState = $state({
 
 let _toastTimer: ReturnType<typeof setTimeout> | null = null;
 export function showGuideToast(msg: string, kind = ''): void {
-  appState.toastMsg = msg;
-  appState.toastKind = kind;
+  appState.toastMsg = String(msg || '');
+  appState.toastKind = kind === 'err' || kind === 'info' ? kind : '';
   appState.toastOpen = true;
   if (_toastTimer) clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => {
     appState.toastOpen = false;
-  }, 2400);
+  }, 3600);
 }
 
 export function hideGuideToast(): void {

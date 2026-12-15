@@ -3683,16 +3683,6 @@ document.addEventListener('keydown', e => {
 // =========================================================================
 const TRK_STORE_KEY = 'bb2_redux_tracker_v1';
 const TRK_HIDE_KEY = 'bb2_redux_tracker_hide_v1';
-let TRK = {};
-try {
-  const rawTrk = localStorage.getItem(TRK_STORE_KEY);
-  if (rawTrk) TRK = JSON.parse(rawTrk) || {};
-} catch(e) { TRK = {}; }
-
-function isTrk(key) { return !!TRK[key]; }
-function saveTrk() {
-  try { localStorage.setItem(TRK_STORE_KEY, JSON.stringify(TRK)); } catch(e) {}
-}
 
 function applyTrkToEl(cb, on) {
   cb.checked = on;
@@ -3778,25 +3768,6 @@ function updateTrackerBtn() {
   saveTrkPct(pct);
   btn.textContent = `✓ ${pct}%`;
   btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
-}
-
-let _guideToastTimer = 0;
-function showGuideToast(msg, kind) {
-  const el = document.getElementById('guide-toast');
-  if (!el) return;
-  el.textContent = String(msg || '');
-  el.classList.remove('is-err', 'is-info', 'show');
-  if (kind === 'err') el.classList.add('is-err');
-  else if (kind === 'info') el.classList.add('is-info');
-  void el.offsetWidth;
-  el.classList.add('show');
-  clearTimeout(_guideToastTimer);
-  _guideToastTimer = setTimeout(() => el.classList.remove('show'), 3600);
-}
-function hideGuideToast() {
-  clearTimeout(_guideToastTimer);
-  const el = document.getElementById('guide-toast');
-  if (el) el.classList.remove('show');
 }
 
 function setTrkHideDone(on, notify) {
@@ -3968,9 +3939,12 @@ function importTrkJson() {
         const parsed = JSON.parse(String(fr.result || '{}'));
         const next = (parsed && parsed.items && typeof parsed.items === 'object') ? parsed.items : parsed;
         if (!next || typeof next !== 'object') throw new Error('Invalid format');
-        TRK = {};
+        for (const k of Object.keys(TRK)) delete TRK[k];
         Object.entries(next).forEach(([k, v]) => { if (v) TRK[k] = 1; });
-        GIFT_CHOICES = (parsed && parsed.giftChoices && typeof parsed.giftChoices === 'object') ? { ...parsed.giftChoices } : {};
+        for (const k of Object.keys(GIFT_CHOICES)) delete GIFT_CHOICES[k];
+        if (parsed && parsed.giftChoices && typeof parsed.giftChoices === 'object') {
+          Object.assign(GIFT_CHOICES, parsed.giftChoices);
+        }
         saveGiftChoices();
         saveTrk();
         if (parsed && typeof parsed.starter === 'string') {
@@ -3978,6 +3952,7 @@ function importTrkJson() {
         }
         hydrateAllTrk();
         hydrateGiftChoices();
+        if (typeof window.pfRenderAll === 'function') window.pfRenderAll();
         openTrackerModal();
         showGuideToast('✓ Backup imported successfully.', 'ok');
       } catch(err) {
@@ -3998,13 +3973,17 @@ function cancelResetAllTrk() {
   if (bar) bar.classList.remove('is-confirming');
 }
 function confirmResetAllTrk() {
-  TRK = {};
-  GIFT_CHOICES = {};
+  for (const k of Object.keys(TRK)) delete TRK[k];
+  for (const k of Object.keys(GIFT_CHOICES)) delete GIFT_CHOICES[k];
   saveGiftChoices();
   saveTrk();
   try { localStorage.removeItem(TRK_STORE_KEY); localStorage.removeItem(GIFT_CHOICE_KEY); } catch(e) {}
+  if (window.BB2Profile && typeof window.BB2Profile.clearSyncedData === 'function') {
+    window.BB2Profile.clearSyncedData({ silent: true, onlyIfSynced: true });
+  }
   setStarter('none', null, true);
   hydrateAllTrk();
+  document.querySelectorAll('.atlas-pin.collected').forEach(p => p.classList.remove('collected'));
   document.querySelectorAll('.gift-choice-card').forEach(c => renderGiftChoiceState(c, ''));
   if (typeof window.pfRenderAll === 'function') window.pfRenderAll();
   openTrackerModal();
@@ -5151,6 +5130,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     _gmFilterList, _gmSwitchCompTab, _gmSwitchTrkTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,
     openTrackerModal, setTrkHideDone, syncTrkKey, syncTrkGroups, syncBadgeBars,
+    exportTrkJson, importTrkJson, askResetAllTrk, cancelResetAllTrk, confirmResetAllTrk, resetAllTrk,
     updateTrackerBtn, toggleBossBadge, showGuideToast, hideGuideToast,
     setDifficulty, applyDiffScaling, syncDiffBtns, setStarter, syncStarterBtns,
     previewGiftChoice, claimGiftChoice, hydrateGiftChoices,
