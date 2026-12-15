@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   describeLiveSyncConnection,
+  extractMdnsHost,
   formatLanTlsHost,
   httpBaseFromWsUrl,
   isCloudMirrorWsUrl,
@@ -8,9 +9,11 @@ import {
   isLanTlsWsUrl,
   isLoopbackWsUrl,
   isRfc1918Ipv4,
+  lanDiscoverUrl,
   parseLanTlsIp,
   parseLiveSyncQrPayload,
   resolveLiveSyncWsUrl,
+  selectDiscoveredLanDevice,
 } from '../src/lib/livesync-url';
 
 describe('RFC 1918 & *.lan.pokebw.dev helpers', () => {
@@ -118,11 +121,21 @@ describe('describeLiveSyncConnection & httpBaseFromWsUrl', () => {
 });
 
 describe('parseLiveSyncQrPayload', () => {
-  test('upgrades 3DS IP QR (http://10.0.0.46:8765) to Direct LAN TLS on HTTPS', () => {
+  test('handles all 3 3DS C-Gear QR modes (HTTPS TLS default, IP, .local)', () => {
+    // Mode 0 (default): HTTPS Direct LAN TLS QR
+    expect(parseLiveSyncQrPayload('https://10-0-0-46.lan.pokebw.dev:8765', { isHttps: true })).toBe(
+      'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+    );
+    expect(parseLiveSyncQrPayload('https://10-0-0-46.lan.pokebw.dev:8765', { isHttps: false })).toBe(
+      'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+    );
+    // Mode 1: HTTP IP QR
     expect(parseLiveSyncQrPayload('http://10.0.0.46:8765', { isHttps: true })).toBe(
       'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
     );
     expect(parseLiveSyncQrPayload('http://10.0.0.46:8765', { isHttps: false })).toBe('10.0.0.46:8765');
+    // Mode 2: HTTP .local QR
+    expect(parseLiveSyncQrPayload('http://pokebw.local:8765', { isHttps: false })).toBe('pokebw.local:8765');
   });
 
   test('prefers Direct LAN TLS over Cloud Mirror in JSON payloads on HTTPS', () => {
@@ -163,5 +176,67 @@ describe('parseLiveSyncQrPayload', () => {
     expect(parseLiveSyncQrPayload('pokebw-6cb9fe22', { isHttps: true })).toBe(
       'wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22',
     );
+  });
+});
+
+describe('mDNS & same-WAN-IP LAN auto-discovery helpers', () => {
+  test('extractMdnsHost and lanDiscoverUrl handle .local inputs cleanly', () => {
+    expect(extractMdnsHost('pokebw.local')).toBe('pokebw.local');
+    expect(extractMdnsHost('pokebw.local:8765')).toBe('pokebw.local');
+    expect(extractMdnsHost('http://pokebw-2.local:8765')).toBe('pokebw-2.local');
+    expect(extractMdnsHost('ws://POKEBW.LOCAL:8765/ws')).toBe('pokebw.local');
+    expect(extractMdnsHost('10.0.0.46')).toBe('');
+    expect(extractMdnsHost('10-0-0-46.lan.pokebw.dev')).toBe('');
+    expect(extractMdnsHost('pokebw-6cb9fe22')).toBe('');
+
+    expect(lanDiscoverUrl('')).toBe('https://unova-link.arcanus-studio.workers.dev/api/v1/lan/discover');
+    expect(lanDiscoverUrl('pokebw.local:8765')).toBe(
+      'https://unova-link.arcanus-studio.workers.dev/api/v1/lan/discover?mdns=pokebw.local',
+    );
+  });
+
+  test('selectDiscoveredLanDevice matches preferred mDNS name and falls back cleanly', () => {
+    const payload = {
+      ok: true,
+      domain: 'lan.pokebw.dev',
+      devices: [
+        {
+          ip: '10.0.0.46',
+          port: 8765,
+          hostname: '10-0-0-46.lan.pokebw.dev',
+          wssUrl: 'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+          mdns: 'pokebw.local',
+          lastSeenMs: 2000,
+        },
+        {
+          ip: '10.0.0.47',
+          port: 8765,
+          hostname: '10-0-0-47.lan.pokebw.dev',
+          wssUrl: 'wss://10-0-0-47.lan.pokebw.dev:8765/ws',
+          mdns: 'pokebw-2.local',
+          lastSeenMs: 3000,
+        },
+      ],
+      matched: {
+        ip: '10.0.0.47',
+        port: 8765,
+        hostname: '10-0-0-47.lan.pokebw.dev',
+        wssUrl: 'wss://10-0-0-47.lan.pokebw.dev:8765/ws',
+        mdns: 'pokebw-2.local',
+        lastSeenMs: 3000,
+      },
+    };
+
+    const exact = selectDiscoveredLanDevice(payload, 'pokebw.local:8765');
+    expect(exact?.ip).toBe('10.0.0.46');
+    expect(exact?.wssUrl).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
+    expect(exact?.mdns).toBe('pokebw.local');
+
+    const fallback = selectDiscoveredLanDevice(payload, 'pokebw-3.local');
+    expect(fallback?.ip).toBe('10.0.0.47');
+    expect(fallback?.mdns).toBe('pokebw-2.local');
+
+    expect(selectDiscoveredLanDevice({ ok: true, devices: [], matched: null }, 'pokebw.local')).toBeNull();
+    expect(selectDiscoveredLanDevice({ ok: false, devices: payload.devices }, 'pokebw.local')).toBeNull();
   });
 });

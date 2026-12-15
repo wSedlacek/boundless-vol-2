@@ -1516,7 +1516,7 @@ html[data-theme="dark"] .dex-type-all { background: #1b1b20; border-color: #2c2c
 .dex-flavor-cat { display: flex; align-items: baseline; justify-content: flex-start; gap: 5px; flex-wrap: wrap; font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #0369a1; margin-bottom: 0; line-height: 1.25; padding-right: 28px; }
 .dex-flavor-src { font-size: 9.5px; font-weight: 800; color: #64748b; letter-spacing: .04em; white-space: nowrap; }
 .dex-flavor-sep { color: #64748b; opacity: .55; font-weight: 700; }
-.dex-flavor-txt { font-size: 12.2px; line-height: 1.36; color: #0f172a; font-style: italic; margin: 0; }
+.dex-flavor-txt { font-size: 12.2px; line-height: 1.36; color: #0f172a; font-style: italic; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pill-toggle.shiny-pill.active { background: linear-gradient(90deg, #b45309 0%, #d97706 100%); color: #fff; border-color: #f59e0b; }
 .dex-nm { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dex-num { font-size: 11px; color: #64748b; font-family: ui-monospace, monospace; flex-shrink: 0; }

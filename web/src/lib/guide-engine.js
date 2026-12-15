@@ -31,6 +31,14 @@ function ensureProfileLoaded() {
   return _profileLoader();
 }
 
+let _patcherLoader = () => Promise.resolve();
+export function setPatcherLoader(fn) {
+  _patcherLoader = fn;
+}
+function ensurePatcherLoaded() {
+  return _patcherLoader();
+}
+
 let _engineMounted = false;
 export function mountGuideEngine() {
   if (_engineMounted) return;
@@ -2265,16 +2273,18 @@ function renderDexSheet(p, tm, activeTab) {
     const itRec = ITEMS_DB[itKey];
     const itIc = ITEM_ICONS[itKey] ? `<img src="${ITEM_ICONS[itKey]}" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:4px">` : '';
     const abLbl = isGift ? (tm.isHa ? 'Hidden Ability' : 'Gift Ability') : 'Active Ability';
+    const abDescHtml = (!isGift && abRec && abRec[1]) ? `<div class="dex-tm-desc" title="${esc(abRec[1])}">${esc(abRec[1])}</div>` : '';
+    const itDescHtml = (!isGift && itRec && itRec[3]) ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : '';
     const abChip = tm.ab
-      ? `<div class="dex-tm-chip dex-tm-ab-cell"><span class="dex-tm-lbl">${abLbl}</span><span class="clk-inline dex-tm-ab" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abRec && abRec[1] ? `<div class="dex-tm-desc" title="${esc(abRec[1])}">${esc(abRec[1])}</div>` : ''}</div>`
+      ? `<div class="dex-tm-chip dex-tm-ab-cell"${abRec && abRec[1] ? ` title="${esc(abRec[1])}"` : ''}><span class="dex-tm-lbl">${abLbl}</span><span class="clk-inline dex-tm-ab" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abDescHtml}</div>`
       : '';
-    const itChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Held Item</span>` +
+    const itChip = `<div class="dex-tm-chip"${itRec && itRec[3] ? ` title="${esc(itRec[3])}"` : ''}><span class="dex-tm-lbl">Held Item</span>` +
       (tm.it
-        ? `<span class="clk-inline dex-tm-it" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itRec && itRec[3] ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : ''}`
+        ? `<span class="clk-inline dex-tm-it" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itDescHtml}`
         : `<span style="color:#64748b;font-weight:700">None</span>`) + `</div>`;
     if (isGift) {
       const ballKey = tm.ballKey || '';
-      const ballIc = (ballKey && ITEM_ICONS[ballKey]) ? `<img src="${ITEM_ICONS[ballKey]}" style="width:15px;height:15px;image-rendering:pixelated;vertical-align:middle;margin-right:3px">` : '';
+      const ballIc = (ballKey && ITEM_ICONS[ballKey]) ? `<img src="${ITEM_ICONS[ballKey]}" style="width:14px;height:14px;image-rendering:pixelated;vertical-align:middle;margin-right:3px">` : '';
       const otMainRaw = tm.otName
         ? `OT: ${tm.otName}${tm.trainerId ? ` · ID ${String(tm.trainerId).padStart(5, '0')}` : ''}`
         : (tm.isEgg ? 'Hatches as Your OT' : 'Special Distribution');
@@ -2283,17 +2293,17 @@ function renderDexSheet(p, tm, activeTab) {
           ? `<span class="clk-inline" data-item-link="${esc(ballKey)}" style="font-weight:800">${ballIc}${esc(tm.ball)}</span>`
           : `<b>${ballIc}${esc(tm.ball)}</b>`)
         : `<b>${esc(otMainRaw)}</b>`;
-      const giftSubRaw = [
+      const giftExtraRaw = [
         tm.ball ? otMainRaw : '',
-        tm.sh ? '✨ Shiny' : '',
         tm.perfectIvs ? '6×31 IV' : '',
-        tm.isEgg ? '🥚 Mystery Egg' : '',
+        tm.isEgg ? 'Egg' : '',
       ].filter(Boolean).join(' · ');
-      const distChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Distribution</span><div>${ballPart}</div>${giftSubRaw ? `<div class="dex-tm-desc" title="${esc(giftSubRaw)}">${esc(giftSubRaw)}</div>` : ''}</div>`;
+      const distTip = [tm.ball, otMainRaw, tm.sh ? 'Shiny' : '', tm.perfectIvs ? '6×31 IV' : '', tm.isEgg ? 'Mystery Egg' : ''].filter(Boolean).join(' · ');
+      const distChip = `<div class="dex-tm-chip" title="${esc(distTip)}"><span class="dex-tm-lbl">Distribution</span><div class="dex-tm-dist-row">${ballPart}${giftExtraRaw ? `<span class="dex-tm-dist-meta"> · ${esc(giftExtraRaw)}</span>` : ''}</div></div>`;
       const stCls = tm.status === 'active' ? ' is-live' : (tm.status === 'ended' ? ' is-ended' : ' is-upcoming');
       const stTxt = tm.status === 'active' ? 'LIVE' : (tm.status === 'ended' ? 'Ended' : 'Upcoming');
       const stPillHtml = `<span class="dex-tm-status${stCls}">${stTxt}${tm.dateTxt ? ` · ${esc(tm.dateTxt)}` : ''}</span>`;
-      const noteHtml = tm.text ? `<div class="dex-tm-note">${esc(tm.text)}</div>` : '';
+      const noteHtml = tm.text ? `<div class="dex-tm-note" title="${esc(tm.text)}">${esc(tm.text)}</div>` : '';
       tmLoadoutHtml = `<div class="dex-tm-box is-gift"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎁 ${esc(tm.title || 'Mystery Gift')}</span>${stPillHtml}</div><div class="dex-tm-loadout">${abChip}${itChip}${distChip}</div>${noteHtml}</div>`;
     } else if (tm.kind === 'party') {
       const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
@@ -2455,8 +2465,7 @@ function renderDexSheet(p, tm, activeTab) {
           <div class="dex-hero-lead"><div class="dex-hero-types">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}</div></div>
           ${heroChkHtml}
         </div>
-        ${catLine}${descLine}
-        ${tmLoadoutHtml}
+        ${tm ? tmLoadoutHtml : `${catLine}${descLine}`}
       </div>
     </div>
     <div class="dex-cols">
@@ -3674,16 +3683,6 @@ document.addEventListener('keydown', e => {
 // =========================================================================
 const TRK_STORE_KEY = 'bb2_redux_tracker_v1';
 const TRK_HIDE_KEY = 'bb2_redux_tracker_hide_v1';
-let TRK = {};
-try {
-  const rawTrk = localStorage.getItem(TRK_STORE_KEY);
-  if (rawTrk) TRK = JSON.parse(rawTrk) || {};
-} catch(e) { TRK = {}; }
-
-function isTrk(key) { return !!TRK[key]; }
-function saveTrk() {
-  try { localStorage.setItem(TRK_STORE_KEY, JSON.stringify(TRK)); } catch(e) {}
-}
 
 function applyTrkToEl(cb, on) {
   cb.checked = on;
@@ -3769,25 +3768,6 @@ function updateTrackerBtn() {
   saveTrkPct(pct);
   btn.textContent = `✓ ${pct}%`;
   btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
-}
-
-let _guideToastTimer = 0;
-function showGuideToast(msg, kind) {
-  const el = document.getElementById('guide-toast');
-  if (!el) return;
-  el.textContent = String(msg || '');
-  el.classList.remove('is-err', 'is-info', 'show');
-  if (kind === 'err') el.classList.add('is-err');
-  else if (kind === 'info') el.classList.add('is-info');
-  void el.offsetWidth;
-  el.classList.add('show');
-  clearTimeout(_guideToastTimer);
-  _guideToastTimer = setTimeout(() => el.classList.remove('show'), 3600);
-}
-function hideGuideToast() {
-  clearTimeout(_guideToastTimer);
-  const el = document.getElementById('guide-toast');
-  if (el) el.classList.remove('show');
 }
 
 function setTrkHideDone(on, notify) {
@@ -3959,9 +3939,12 @@ function importTrkJson() {
         const parsed = JSON.parse(String(fr.result || '{}'));
         const next = (parsed && parsed.items && typeof parsed.items === 'object') ? parsed.items : parsed;
         if (!next || typeof next !== 'object') throw new Error('Invalid format');
-        TRK = {};
+        for (const k of Object.keys(TRK)) delete TRK[k];
         Object.entries(next).forEach(([k, v]) => { if (v) TRK[k] = 1; });
-        GIFT_CHOICES = (parsed && parsed.giftChoices && typeof parsed.giftChoices === 'object') ? { ...parsed.giftChoices } : {};
+        for (const k of Object.keys(GIFT_CHOICES)) delete GIFT_CHOICES[k];
+        if (parsed && parsed.giftChoices && typeof parsed.giftChoices === 'object') {
+          Object.assign(GIFT_CHOICES, parsed.giftChoices);
+        }
         saveGiftChoices();
         saveTrk();
         if (parsed && typeof parsed.starter === 'string') {
@@ -3969,6 +3952,7 @@ function importTrkJson() {
         }
         hydrateAllTrk();
         hydrateGiftChoices();
+        if (typeof window.pfRenderAll === 'function') window.pfRenderAll();
         openTrackerModal();
         showGuideToast('✓ Backup imported successfully.', 'ok');
       } catch(err) {
@@ -3989,13 +3973,17 @@ function cancelResetAllTrk() {
   if (bar) bar.classList.remove('is-confirming');
 }
 function confirmResetAllTrk() {
-  TRK = {};
-  GIFT_CHOICES = {};
+  for (const k of Object.keys(TRK)) delete TRK[k];
+  for (const k of Object.keys(GIFT_CHOICES)) delete GIFT_CHOICES[k];
   saveGiftChoices();
   saveTrk();
   try { localStorage.removeItem(TRK_STORE_KEY); localStorage.removeItem(GIFT_CHOICE_KEY); } catch(e) {}
+  if (window.BB2Profile && typeof window.BB2Profile.clearSyncedData === 'function') {
+    window.BB2Profile.clearSyncedData({ silent: true, onlyIfSynced: true });
+  }
   setStarter('none', null, true);
   hydrateAllTrk();
+  document.querySelectorAll('.atlas-pin.collected').forEach(p => p.classList.remove('collected'));
   document.querySelectorAll('.gift-choice-card').forEach(c => renderGiftChoiceState(c, ''));
   if (typeof window.pfRenderAll === 'function') window.pfRenderAll();
   openTrackerModal();
@@ -4769,6 +4757,7 @@ function viewForAnchor(id) {
   if (!id) return 'guide';
   if (id === 'vol2-dex' || id === 'view-dex') return 'dex';
   if (id === 'vol-profile' || id === 'view-profile' || id.startsWith('pf-')) return 'profile';
+  if (id === 'vol-patcher' || id === 'view-patcher') return 'patcher';
   if (
     id === 'vol-ref' || id === 'view-ref' ||
     id.startsWith('app-') || id.startsWith('grotto-') ||
@@ -4782,18 +4771,21 @@ function viewForAnchor(id) {
     if (el.closest('#view-ref')) return 'ref';
     if (el.closest('#view-dex')) return 'dex';
     if (el.closest('#view-profile')) return 'profile';
+    if (el.closest('#view-patcher')) return 'patcher';
   }
   return 'guide';
 }
 function setGuideView(view, targetId) {
-  const next = (view === 'dex' || view === 'ref' || view === 'profile') ? view : 'guide';
+  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher') ? view : 'guide';
   const prev = document.documentElement.dataset.view || 'guide';
   const vGuide = document.getElementById('view-guide');
   const vRef = document.getElementById('view-ref');
   const vDex = document.getElementById('view-dex');
   const vProf = document.getElementById('view-profile');
+  const vPatch = document.getElementById('view-patcher');
   const dexBtn = document.getElementById('tb-dex-link');
   const profBtn = document.getElementById('tb-prof-btn');
+  const patchBtn = document.getElementById('tb-patch-btn');
   const nowTxt = document.getElementById('hdr-now-txt');
   const nowDot = document.getElementById('hdr-now-dot');
   const typesLink = document.getElementById('tb-types-link');
@@ -4811,6 +4803,7 @@ function setGuideView(view, targetId) {
   if (vRef) vRef.hidden = (next !== 'ref');
   vDex.hidden = (next !== 'dex');
   if (vProf) vProf.hidden = (next !== 'profile');
+  if (vPatch) vPatch.hidden = (next !== 'patcher');
   requestAnimationFrame(syncHeaderOffsetVar);
 
   if (dexBtn) {
@@ -4829,8 +4822,26 @@ function setGuideView(view, targetId) {
     profBtn.classList.toggle('active', inProf);
     profBtn.setAttribute('aria-pressed', inProf ? 'true' : 'false');
   }
+  if (patchBtn) {
+    const inPatch = (next === 'patcher');
+    patchBtn.classList.toggle('active', inPatch);
+    patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
+  }
 
-  if (next === 'profile') {
+  if (next === 'patcher') {
+    if (typesLink) typesLink.classList.remove('active');
+    if (refBtn) refBtn.classList.remove('active');
+    if (nowTxt && nowDot) {
+      nowTxt.textContent = '3DS CIA & ROM Patcher';
+      nowDot.style.background = '#fbbf24';
+      nowDot.style.boxShadow = '0 0 8px #fbbf24';
+    }
+    ensurePatcherLoaded().catch(() => {});
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (location.hash !== '#vol-patcher') {
+      try { history.replaceState(null, '', '#vol-patcher'); } catch(e) {}
+    }
+  } else if (next === 'profile') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
@@ -4893,7 +4904,7 @@ function setGuideView(view, targetId) {
       if (window._refreshJourneyBar) window._refreshJourneyBar();
     });
   } else {
-    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile') {
+    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile' || location.hash === '#vol-patcher') {
       try { history.replaceState(null, '', (targetId && targetId !== 'top' && targetId !== 'view-guide') ? ('#' + targetId) : location.pathname + location.search); } catch(e) {}
     }
     if (targetId === 'top' || targetId === 'view-guide') {
@@ -4917,6 +4928,9 @@ function toggleDexView() {
 }
 function toggleProfileView() {
   setGuideView(document.documentElement.dataset.view === 'profile' ? 'guide' : 'profile');
+}
+function togglePatcherView() {
+  setGuideView(document.documentElement.dataset.view === 'patcher' ? 'guide' : 'patcher');
 }
 document.addEventListener('click', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -5116,11 +5130,12 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     _gmFilterList, _gmSwitchCompTab, _gmSwitchTrkTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,
     openTrackerModal, setTrkHideDone, syncTrkKey, syncTrkGroups, syncBadgeBars,
+    exportTrkJson, importTrkJson, askResetAllTrk, cancelResetAllTrk, confirmResetAllTrk, resetAllTrk,
     updateTrackerBtn, toggleBossBadge, showGuideToast, hideGuideToast,
     setDifficulty, applyDiffScaling, syncDiffBtns, setStarter, syncStarterBtns,
     previewGiftChoice, claimGiftChoice, hydrateGiftChoices,
     closeAllTopMenus, toggleTopMenu, toggleRefMenu, closeRefMenu,
-    viewForAnchor, setGuideView, toggleDexView, toggleProfileView,
+    viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView,
     toggleTheme,
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,

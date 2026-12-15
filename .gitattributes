@@ -1,0 +1,27 @@
+# Normalize text files to LF across macOS/Linux
+* text=auto eol=lf
+
+# Makefiles require literal tabs
+Makefile text eol=lf
+
+# Binary patches, ROM-derived blobs, images, and lockfiles
+*.xdelta binary
+*.bps binary
+*.bin binary
+*.zip binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
+web/bun.lockb binary linguist-generated=true
+
+# Generated assets & auto-generated player docs (auto-collapsed in GitHub PR diffs)
+docs/redux/guide_assets.zip binary linguist-generated=true
+docs/redux/rom_ani.bin binary linguist-generated=true
+docs/redux/ITEMS_AND_MARTS.md linguist-generated=true
+docs/redux/MILESTONES_AND_BOSSES.md linguist-generated=true
+docs/redux/MOVE_AND_LEARNSET_CHANGES.md linguist-generated=true
+docs/redux/POKEMON_CHANGES.md linguist-generated=true
+docs/redux/WILD_ENCOUNTERS.md linguist-generated=true

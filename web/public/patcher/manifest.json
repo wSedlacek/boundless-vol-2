@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-14T00:00:00Z",
+  "baseUrl": "",
+  "releases": [
+    {
+      "id": "boundless-b2-enhanced-redux-cia",
+      "title": "Boundless Black 2 Enhanced + Redux (New 3DS)",
+      "subtitle": "Native New 3DS widescreen port with HD 2D/3D filtering, 3D Black Kyurem banner, 60 fps FMVs, and exact 1 MiB DS save parity.",
+      "badge": "New 3DS .CIA",
+      "version": "1.1.0-enhanced-redux",
+      "platform": "3ds-cia",
+      "featured": true,
+      "outputFilename": "boundless-black2-enhanced-redux.cia",
+      "outputSize": 0,
+      "outputSha256": "",
+      "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
+      "expectedInputGameCode": "IREO",
+      "expectedInputSize": 536870912,
+      "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+      "patchSize": 0,
+      "parts": [],
+      "highlights": [
+        "Built from Boundless Black 2 v1.1.0 Enhanced + Redux + pokebw-3ds native New 3DS engine",
+        "400x240 widescreen upper screen, stereoscopic 3D, 1x–4x speed-up & C-Gear LiveSync",
+        "Run `make release-cia CIA_BASE_URL=https://...` to publish release chunks to your CDN/R2 bucket"
+      ],
+      "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
+      "titleId": "000400000B2D6100"
+    }
+  ]
+}

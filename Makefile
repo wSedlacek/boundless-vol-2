@@ -34,7 +34,7 @@ OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev check-patches update-upstream clean help
+.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
 
 help:
 	@echo "Boundless Black 2 Enhanced — Targets:"
@@ -56,6 +56,8 @@ help:
 	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
 	@echo "  make serve-pages      Build & preview the production Svelte 5 PWA locally on http://127.0.0.1:4173"
 	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
+	@echo "  make release-cia      Full release: build Enhanced+Redux -> plug into pokebw-3ds -> build .cia -> diff vs vanilla Black 2 -> update web patcher manifest"
+	@echo "  make release-cia-local Same as release-cia + stages local chunks in web/public/patcher/releases/ for instant preview"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
 	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
@@ -116,6 +118,21 @@ build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
+build/pokedex_trampolines.o: src/pokedex_trampolines.s
+	@mkdir -p build
+	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/pokedex_trampolines.s -o $@
+
+build/pokedex_strategy.o: src/pokedex_strategy.c
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/pokedex_strategy.c -o $@
+
+build/pokedex_ext.elf: build/pokedex_trampolines.o build/pokedex_strategy.o src/pokedex_linker.ld
+	$(ARM_LD) -T src/pokedex_linker.ld build/pokedex_trampolines.o build/pokedex_strategy.o -o $@
+
+build/pokedex_ext.bin: build/pokedex_ext.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
 build/dexnav_app.o: src/dexnav_app.c src/dexnav_common.h src/dexnav_egg_table.h src/mega_dex_table.h
 	@mkdir -p build
 	$(ARM_CC) $(CFLAGS) -c src/dexnav_app.c -o $@
@@ -138,7 +155,7 @@ build/dexnav_panel.bin: build/dexnav_panel.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-payload: build/payload.bin build/dexnav_app.bin build/dexnav_panel.bin
+payload: build/payload.bin build/pokedex_ext.bin build/dexnav_app.bin build/dexnav_panel.bin
 
 rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
@@ -266,6 +283,30 @@ web-dev:
 		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
 	fi
 	@cd web && (test -d node_modules || bun install) && bun run dev
+
+# End-to-end release: build latest Enhanced + Redux patches -> plug into pokebw-3ds -> build .cia -> diff vs vanilla Black 2 -> stage web patcher manifest
+POKEBW3DS_DIR ?=
+CIA_BASE_URL  ?=
+CIA_FLAGS     ?=
+
+release-cia:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	"$$PY" tools/release_cia.py \
+		$(if $(POKEBW3DS_DIR),--pokebw3ds "$(POKEBW3DS_DIR)") \
+		--vanilla-rom "$(BLACK2_ROM)" \
+		$(if $(CIA_BASE_URL),--base-url "$(CIA_BASE_URL)") \
+		--include-vanilla-cia \
+		$(CIA_FLAGS)
+
+# Same pipeline, plus stages the chunked .vcdiff.gz files directly into web/public/patcher/releases/ (gitignored) for immediate local browser testing via `make serve-pages`
+release-cia-local:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	"$$PY" tools/release_cia.py \
+		$(if $(POKEBW3DS_DIR),--pokebw3ds "$(POKEBW3DS_DIR)") \
+		--vanilla-rom "$(BLACK2_ROM)" \
+		--include-vanilla-cia \
+		--stage-web-public \
+		$(CIA_FLAGS)
 
 check-patches:
 	PYTHONPATH=. $(PYTHON) tools/update_patches.py --check

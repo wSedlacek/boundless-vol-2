@@ -1,0 +1,36 @@
+# Native GitHub automatic release notes (zero GitHub Actions minutes)
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Layer 1 — Base Enhanced Engine & QoL
+      labels:
+        - layer1-base
+    - title: Layer 2a — Redux Overhaul & Balance
+      labels:
+        - layer2-redux
+    - title: Layer 2b — Nuzlocke Mode
+      labels:
+        - layer2-nuzlocke
+    - title: Interactive Strategy Guide (Web PWA)
+      labels:
+        - web-guide
+    - title: Bug Fixes
+      labels:
+        - bug
+    - title: Enhancements
+      labels:
+        - enhancement
+    - title: Tooling & Headless Testing
+      labels:
+        - tooling
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Housekeeping
+      labels:
+        - housekeeping
+    - title: Other Changes
+      labels:
+        - "*"
