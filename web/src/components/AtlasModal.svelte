@@ -36,6 +36,7 @@
           <span>Labels</span>
         </button>
       </div>
+      <div class="atlas-modal-vars" id="atlas-modal-vars" role="group" aria-label="Map variant" hidden></div>
     </div>
     <div class="atlas-modal-body" id="atlas-modal-body"></div>
   </div>

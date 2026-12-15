@@ -378,6 +378,7 @@ html[data-diff="challenge"] .tb-diff-dot { background: #dc2626; box-shadow: 0 0 
 .tb-dd { position: relative; display: inline-flex; align-items: center; }
 .tb-ref-short { display: none; }
 .topbar-mob-brk { display: none; }
+.tb-mob-only { display: none; }
 .tb-chev {
   width: 11px; height: 11px; flex-shrink: 0; opacity: .62; margin-left: -1px; display: block;
   transition: transform .16s ease, opacity .14s;

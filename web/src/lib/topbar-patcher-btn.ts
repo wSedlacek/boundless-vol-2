@@ -62,3 +62,26 @@ export function splitTopbarJourneyHtml(rawHtml: string): { navHtml: string; jour
   const after = rawHtml.slice(end).replace(/^[ \t]*\r?\n/, '');
   return { navHtml: before + after, journeyHtml };
 }
+
+const NAV_ROW1_OPEN_RE = /^<nav\b[^>]*>\s*<div\b[^>]*\bclass="[^"]*\btopbar-row1\b[^"]*"[^>]*>/i;
+const NAV_ROW1_CLOSE_RE = /<\/div>\s*<\/nav>\s*$/i;
+
+/**
+ * Extracts the inner markup of `<nav class="topbar"><div class="topbar-row1">...</div></nav>`
+ * so Svelte can render reactive mobile-only Row 1 controls directly inside `.topbar-row1`
+ * without altering the desktop DOM hierarchy or breaking static `meta.json` compatibility.
+ */
+export function splitTopbarNavRowHtml(navHtml: string): {
+  wrapped: boolean;
+  row1InnerHtml: string;
+} {
+  const trimmed = (navHtml || '').trim();
+  if (!trimmed) return { wrapped: false, row1InnerHtml: '' };
+  const openMatch = NAV_ROW1_OPEN_RE.exec(trimmed);
+  const closeMatch = NAV_ROW1_CLOSE_RE.exec(trimmed);
+  if (!openMatch || !closeMatch) {
+    return { wrapped: false, row1InnerHtml: navHtml };
+  }
+  const inner = trimmed.slice(openMatch[0].length, trimmed.length - closeMatch[0].length);
+  return { wrapped: true, row1InnerHtml: inner };
+}

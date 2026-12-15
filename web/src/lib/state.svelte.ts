@@ -55,6 +55,11 @@ export const appState = $state({
   pwaStandalone: false,
   pwaUpdateReady: false,
   patcherDropSeq: 0,
+  mobTeamOpen: false,
+  mobMoreOpen: false,
+  mobPopTop: 0,
+  partyCount: 0,
+  translating: false,
 });
 
 // Keep dropped File instances outside Svelte's deep $state Proxy so worker.postMessage() can clone them cleanly.

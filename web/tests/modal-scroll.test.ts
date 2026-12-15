@@ -146,6 +146,30 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(canModalScrollInDirection(pill, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(false);
   });
 
+  test('blocks .atlas-modal-hdr drags while preserving horizontal scroll on .atlas-modal-vars', () => {
+    const ttl = makeScrollEl(['atlas-modal-ttl-wrap']);
+    const btn = makeScrollEl(['atlas-var-btn']);
+    const varsBar = makeScrollEl(
+      ['atlas-modal-vars'],
+      { scrollLeft: 20, scrollWidth: 420, clientWidth: 280, overflowY: 'hidden', overflowX: 'auto' },
+      [btn],
+    );
+    const hdr = makeScrollEl(['atlas-modal-hdr'], {}, [ttl, varsBar]);
+    const dlg = makeScrollEl(['atlas-modal'], {}, [hdr]);
+
+    expect(canModalScrollInDirection(ttl, dlg, { dx: 0, dy: -10 }, readStyle)).toBe(false);
+    expect(canModalScrollInDirection(btn, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(true);
+    expect(canModalScrollInDirection(btn, dlg, { dx: 0, dy: 10 }, readStyle)).toBe(false);
+    varsBar.scrollLeft = 140;
+    expect(canModalScrollInDirection(btn, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(false);
+
+    const atlasSvelte = readFileSync(resolve(import.meta.dir, '../src/components/AtlasModal.svelte'), 'utf8');
+    const engineJs = readFileSync(resolve(import.meta.dir, '../src/lib/guide-engine.js'), 'utf8');
+    expect(atlasSvelte.indexOf('id="atlas-modal-vars"')).toBeLessThan(atlasSvelte.indexOf('id="atlas-modal-body"'));
+    expect(engineJs).toContain('function buildAtlasModalVarsHtml(');
+    expect(engineJs).not.toContain('border-radius:8px;border:1px solid #334155');
+  });
+
   test('modal stylesheet enforces overscroll-behavior: none so modal footer never scroll-bounces', () => {
     const css = readFileSync(resolve(import.meta.dir, '../src/styles/03-modals.css'), 'utf8');
     expect(css).toContain('.gm-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }');

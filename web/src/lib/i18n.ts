@@ -30,6 +30,12 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.facilities': { en: 'Facilities', fr: 'Lieux', it: 'Strutture', es: 'Instalac.', ja: '施設' },
   'nav.worldMap': { en: 'World Map', fr: 'Carte', it: 'Mappa', es: 'Mapa', ja: 'マップ' },
   'nav.team': { en: 'Team', fr: 'Équipe', it: 'Squadra', es: 'Equipo', ja: '手持ち' },
+  'nav.more': { en: 'More', fr: 'Plus', it: 'Altro', es: 'Más', ja: 'その他' },
+  'nav.theme': { en: 'Theme', fr: 'Thème', it: 'Tema', es: 'Tema', ja: 'テーマ' },
+  'nav.language': { en: 'Language', fr: 'Langue', it: 'Lingua', es: 'Idioma', ja: '言語' },
+  'nav.auto': { en: 'Auto', fr: 'Auto', it: 'Auto', es: 'Auto', ja: '自動' },
+  'nav.light': { en: 'Light', fr: 'Clair', it: 'Chiaro', es: 'Claro', ja: 'ライト' },
+  'nav.dark': { en: 'Dark', fr: 'Sombre', it: 'Scuro', es: 'Oscuro', ja: 'ダーク' },
 
   'pf.tab.overview': { en: 'Overview & Sync', fr: 'Aperçu & Sync', it: 'Panoramica & Sync', es: 'Resumen y Sync', ja: '概要・同期' },
   'pf.tab.unova': { en: 'Unova Connect', fr: 'Unova Connect', it: 'Unova Connect', es: 'Unova Connect', ja: 'イッシュ連携' },
