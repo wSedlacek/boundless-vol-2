@@ -1,10 +1,13 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { META } from '../lib/assets';
-  import { prepareBootTopbarHtml } from '../lib/boot-sync';
+  import { splitBootTopbarHtml } from '../lib/boot-sync';
   import { appState } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
 
-  const bootTopbarHtml = prepareBootTopbarHtml(META.topbarHtml);
+  let { children }: { children?: Snippet } = $props();
+
+  const bootTopbar = splitBootTopbarHtml(META.topbarHtml);
   let hostEl: HTMLDivElement | undefined;
 
   // Sync reactive active state for #tb-patch-btn (already rendered on Frame 0)
@@ -18,8 +21,14 @@
 </script>
 
 <div bind:this={hostEl} style="display:contents">
-  {@html bootTopbarHtml}
+  {@html bootTopbar.navHtml}
 </div>
+{@render children?.()}
+{#if bootTopbar.journeyHtml}
+  <div class="journey-dock" id="journey-dock">
+    {@html bootTopbar.journeyHtml}
+  </div>
+{/if}
 
 {#if (appState.pwaCanInstall && !appState.pwaStandalone) || appState.pwaUpdateReady}
   <div class="pwa-fab-stack">
