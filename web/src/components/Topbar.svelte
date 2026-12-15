@@ -1,8 +1,10 @@
 <script lang="ts">
   import { META } from '../lib/assets';
+  import { prepareBootTopbarHtml } from '../lib/boot-sync';
   import { appState } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
 
+  const bootTopbarHtml = prepareBootTopbarHtml(META.topbarHtml);
   let hostEl: HTMLDivElement | undefined;
 
   // Inject the PWA Install pill into .topbar-tools when available (Update pill floats outside header to prevent header shift!)
@@ -28,7 +30,7 @@
 </script>
 
 <div bind:this={hostEl} style="display:contents">
-  {@html META.topbarHtml}
+  {@html bootTopbarHtml}
 </div>
 
 {#if appState.pwaUpdateReady}

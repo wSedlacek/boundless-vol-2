@@ -419,7 +419,7 @@ html[data-diff="challenge"] .tb-diff-dot { background: #dc2626; box-shadow: 0 0 
 .tb-opt-reset:hover { color: #92400e; border-color: #f59e0b; background: #fffbeb; }
 .tb-st-btn-spr {
   display: none; width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated;
-  margin: -3px -1px -3px -3px;
+  margin: -3px -2px -3px -3px;
 }
 .tb-dd-btn { gap: 5px; }
 html[data-starter="none"] .tb-st-btn {

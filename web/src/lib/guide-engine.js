@@ -21,6 +21,7 @@ import {
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
 } from './state.svelte';
+import { saveTrkPct, getSavedTrkPct } from './boot-sync';
 
 let _profileLoader = () => Promise.resolve();
 export function setProfileLoader(fn) {
@@ -3448,14 +3449,22 @@ function toggleBossBadge(slug) {
 function updateTrackerBtn() {
   const btn = document.getElementById('tracker-btn');
   if (!btn) return;
-  const st = getTrkStats();
-  const pct = st.guideTotal > 0 ? Math.round((st.guideDone / st.guideTotal) * 1000) / 10 : 0;
-  btn.textContent = `✓ ${pct}%`;
-  btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
   document.querySelectorAll('.j-step[data-boss]').forEach(el => {
     el.classList.toggle('cleared', !!TRK['boss:' + el.dataset.boss]);
   });
   syncBadgeBars();
+  if (!dexReady && Object.keys(TRK).some(k => TRK[k] && k.startsWith('mon:'))) {
+    const saved = getSavedTrkPct();
+    if (saved !== '0') {
+      btn.textContent = `✓ ${saved}%`;
+      return;
+    }
+  }
+  const st = getTrkStats();
+  const pct = st.guideTotal > 0 ? Math.round((st.guideDone / st.guideTotal) * 1000) / 10 : 0;
+  saveTrkPct(pct);
+  btn.textContent = `✓ ${pct}%`;
+  btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
 }
 
 let _guideToastTimer = 0;

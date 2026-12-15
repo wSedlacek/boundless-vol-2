@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { META } from '../lib/assets';
+  import { prepareBootIntroHtml } from '../lib/boot-sync';
   import { onIntroChunkMounted } from '../lib/guide-engine';
   import { appState } from '../lib/state.svelte';
 
+  const bootIntroHtml = prepareBootIntroHtml(META.introHtml);
   let introEl: HTMLDivElement | undefined;
 
   onMount(() => {
@@ -13,7 +15,7 @@
 
 <div id="view-guide" hidden={appState.view !== 'guide'}>
   <div bind:this={introEl}>
-    {@html META.introHtml}
+    {@html bootIntroHtml}
   </div>
 
   {#each META.guideSections as sec (sec.id)}
