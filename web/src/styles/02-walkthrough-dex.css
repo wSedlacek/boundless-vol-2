@@ -615,6 +615,7 @@ html[data-theme="dark"] .pg-wave-hdr {
 .rt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 8px; padding: 12px 14px; max-height: 560px; overflow-y: auto; border-top: 1px solid var(--line); }
 .rt-card { border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 10px; background: #fcfcfd; scroll-margin-top: var(--hdr-offset, 112px); transition: box-shadow .22s, border-color .22s, background .22s; }
 .mb-card, .boss-spread, .route-spread, .area-card { scroll-margin-top: var(--hdr-offset, 112px); }
+.rs-enc-wrap .area-card, .rs-tr-wrap .rt-card, .rs-main-sec .ja-body { scroll-margin-top: calc(var(--hdr-offset, 112px) + 52px); }
 .ak-row.ak-jump { cursor: pointer; }
 @keyframes trJumpPulse {
   0% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }

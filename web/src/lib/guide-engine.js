@@ -33,6 +33,10 @@ import {
   formatNatureHint,
   computeTeamScouting,
 } from './trainer-dossier';
+import {
+  STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL,
+  computeStickyHeaderOffset,
+} from './sticky-scroll';
 
 let _profileLoader = () => Promise.resolve();
 export function setProfileLoader(fn) {
@@ -260,8 +264,8 @@ function getTopbarHeight() {
   const tb = document.getElementById('guide-topbar') || document.querySelector('.topbar');
   return tb ? Math.floor(tb.getBoundingClientRect().height) : 96;
 }
-function getStickyHeaderOffset() {
-  return getTopbarHeight() + 28;
+function getStickyHeaderOffset(el) {
+  return computeStickyHeaderOffset(getTopbarHeight(), el);
 }
 function getScrollBottomPad() {
   const lsBar = document.getElementById('ls-live-bar');
@@ -269,7 +273,6 @@ function getScrollBottomPad() {
   return hasBar ? 76 : 52;
 }
 let _stkCardRaf = 0;
-const _STK_CARD_HDR_SEL = '.card-stk-hdr, .route-spread > .rs-hdr, .rs-main-sec > .rs-hdr, .area-card > .area-hdr, .gym-lead-card > .gym-lead-hdr, .ctl-card > .ctl-card-hdr, .opt-panel > .opt-panel-hdr, .toc-panel > .toc-panel-hdr, .map-card > .map-hdr, .sidebar-box > .sb-title, .ts-card > .ts-hdr, .grotto-card > .gr-hdr, .tr-card > .tr-hdr, .wr-card > .wr-hdr, .cp-box > .cp-hdr, .wt-secrets > .wt-sec-hdr, .sc-card > .sc-hdr, .pf-card > .pf-card-hdr, .ref-parity-card > .rp-hdr';
 const _stkHdrCache = new WeakMap();
 const _stuckSet = new Set();
 function _invalidateStkCache(sec) {
@@ -910,7 +913,7 @@ function ensureTargetHydrated(id) {
 }
 
 function _computeAnchorY(el, opts) {
-  const hdr = getStickyHeaderOffset();
+  const hdr = getStickyHeaderOffset(el);
   const botPad = getScrollBottomPad();
   const vh = window.innerHeight || 900;
   const r = el.getBoundingClientRect();
@@ -1075,7 +1078,7 @@ function scrollToAnchor(targetOrId, opts) {
     syncHeaderOffsetVar();
     _flushVisibleLazy();
     const curY = window.scrollY || window.pageYOffset || 0;
-    const hdr = getStickyHeaderOffset();
+    const hdr = getStickyHeaderOffset(el);
     const r = el.getBoundingClientRect();
     const desiredY = _computeAnchorY(el, o);
     if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 1) {
@@ -1760,7 +1763,7 @@ function scrollToMapTarget(targetId) {
   const modal = document.getElementById('atlas-modal');
   if (isModalOpen(modal)) closeAtlasZoom();
   hideAtlasTip();
-  const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId === 'join-avenue';
+  const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId.startsWith('enc-card-') || targetId.startsWith('gift-') || targetId === 'join-avenue';
   scrollToAnchor(targetId, { behavior: 'smooth', centerIfSmall: !isBlock, flashClass: 'warp-jump-hi', updateHash: true });
 }
 
@@ -5168,7 +5171,7 @@ function setGuideView(view, targetId) {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     } else if (targetId) {
-      const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId === 'join-avenue';
+      const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId.startsWith('enc-card-') || targetId.startsWith('gift-') || targetId === 'join-avenue';
       scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock });
     } else {
       window.scrollTo({ top: _savedGuideScrollY, behavior: 'instant' });
@@ -5204,7 +5207,7 @@ document.addEventListener('click', e => {
     const nextTgt = (id === 'view-guide' || id === 'top') ? 'top' : ((id === 'vol-ref' || id === 'view-ref') ? '' : id);
     setGuideView(targetView, nextTgt);
   } else {
-    const isBlock = id === 'view-guide' || id === 'vol-ref' || id === 'view-ref' || id.startsWith('zone-') || id.startsWith('ch-') || id.startsWith('app-') || id.startsWith('boss-') || id === 'unova-backtracking' || id === 'toc' || id === 'trainers-school' || id === 'type-chart-sec';
+    const isBlock = id === 'view-guide' || id === 'vol-ref' || id === 'view-ref' || id.startsWith('zone-') || id.startsWith('ch-') || id.startsWith('app-') || id.startsWith('boss-') || id.startsWith('enc-card-') || id.startsWith('gift-') || id === 'unova-backtracking' || id === 'toc' || id === 'trainers-school' || id === 'type-chart-sec';
     scrollToAnchor(id, { behavior: 'smooth', centerIfSmall: !isBlock, updateHash: true });
   }
 });
