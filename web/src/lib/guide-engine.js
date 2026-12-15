@@ -2739,10 +2739,10 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
   const jumpBtns = [];
   if (tr.a) {
     const isZoneA = tr.a.startsWith('zone-') || tr.a.startsWith('boss-') || tr.a.startsWith('ch-');
-    jumpBtns.push(`<button type="button" class="trm-jump-btn" onclick="jumpToTrainerInGuide('${esc(tr.a)}', ${isZoneA ? 'true' : 'false'})">Jump to Trainer →</button>`);
+    jumpBtns.push(`<button type="button" class="trm-jump-btn" onclick="jumpToTrainerInGuide('${esc(tr.a)}', ${isZoneA ? 'true' : 'false'})"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Jump to Trainer</span></button>`);
   }
   if (tr.z && tr.a !== ('zone-' + tr.z)) {
-    jumpBtns.push(`<button type="button" class="trm-jump-btn trm-jump-sec" onclick="jumpToTrainerInGuide('zone-${tr.z}', true)">🗺 View Route Map →</button>`);
+    jumpBtns.push(`<button type="button" class="trm-jump-btn trm-jump-sec" onclick="jumpToTrainerInGuide('zone-${tr.z}', true)"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Route Map</span></button>`);
   }
   const cardsHtml = mons.map(({ k, tm, p }, idx) => {
     if (!p) return '';
@@ -2793,14 +2793,19 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
   const diffLbl = curDiff === 'challenge' ? 'Challenge' : (curDiff === 'easy' ? 'Easy' : 'Normal');
   const diffCls = curDiff === 'challenge' ? 'd-challenge' : (curDiff === 'easy' ? 'd-easy' : 'd-normal');
   const roleBase = (tr.r || 'Trainer').replace(/\s*·\s*(Easy|Normal|Challenge)\s*$/i, '').trim() || 'Trainer';
+  const fmtKey = String(tr.f || 'Single').toLowerCase();
+  const fmtCls = fmtKey === 'double' ? 'f-double' : fmtKey === 'triple' ? 'f-triple' : fmtKey === 'rotation' ? 'f-rotation' : 'f-single';
   const body = `<div class="trm-hero${trDone ? ' trk-done' : ''}" style="--trm-accent:${fmtCol}">` +
-    `<div class="trm-ped"><img class="trm-spr" src="${sprUri}" width="70" height="70" alt="${esc(tr.n)}"></div>` +
+    `<div class="trm-ped"><img class="trm-spr" src="${sprUri}" width="68" height="68" decoding="sync" alt="${esc(tr.n)}"></div>` +
     `<div class="trm-info">` +
-    `<div class="trm-name-row"><span class="trm-name">${esc(tr.n)}</span><span class="fmt-pill" style="background:${fmtCol};color:#fff">${esc(tr.f || 'Single')}</span><span class="trm-role-pill">${esc(roleBase)}</span><span class="trm-diff-pill ${diffCls}">${diffLbl}</span></div>` +
-    `<div class="trm-meta-row">${locStr ? `<span class="trm-loc">📍 ${esc(locStr)}${esc(pinStr)}</span>` : ''}<span class="trm-stat-pill">${mons.length} Pokémon · Ace Lv&nbsp;${maxLv}</span></div>` +
+    `<div class="trm-badges"><span class="trm-tag trm-fmt-tag ${fmtCls}">${esc(tr.f || 'Single')}</span><span class="trm-tag trm-role-tag">${esc(roleBase)}</span><span class="trm-tag trm-diff-tag ${diffCls}">${diffLbl}</span></div>` +
+    `<div class="trm-name">${esc(tr.n)}</div>` +
+    `<div class="trm-meta-row">${locStr ? `<span class="trm-loc">📍 ${esc(locStr)}${esc(pinStr)}</span><span class="trm-meta-sep" aria-hidden="true"></span>` : ''}<span class="trm-stat-txt">${mons.length} Pokémon · Ace Lv&nbsp;${maxLv}</span></div>` +
     `</div>` +
+    `<div class="trm-right">` +
+    `<label class="trk-pill-lbl trm-hero-cb${trDone ? ' trk-done' : ''}" onclick="event.stopPropagation()" title="Mark trainer defeated"><input type="checkbox" class="trk-cb" data-trk="${esc(trTrkKey)}"${trDone ? ' checked' : ''}><span class="trm-cb-txt"></span></label>` +
     (jumpBtns.length ? `<div class="trm-actions">${jumpBtns.join('')}</div>` : '') +
-    `<label class="trk-pill-lbl trk-cb-only trm-hero-cb${trDone ? ' trk-done' : ''}" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated"><input type="checkbox" class="trk-cb" data-trk="${esc(trTrkKey)}"${trDone ? ' checked' : ''}></label>` +
+    `</div>` +
     `</div>` +
     `<div class="trm-sec-hdr"><span class="trm-sec-ttl"><span>Full Battle Team</span><span class="trm-sec-cnt">${mons.length}</span></span><span class="trm-sec-hint">Click any Pokémon, Move, Ability, or Item to inspect</span></div>` +
     `<div class="trm-team">${cardsHtml}</div>`;
