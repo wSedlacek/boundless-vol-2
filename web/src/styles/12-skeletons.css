@@ -769,13 +769,20 @@ html.is-fast-scrolling .gs-dex-card::after {
 .gs-parity-card { border-radius: 12px; }
 .gs-parity-rows .gs-tbl-row { grid-template-columns: 120px 1fr 110px; }
 
-/* Retry Banner (Only shown on network fetch failure) */
+/* Retry Banner (Only shown on network fetch failure or stale deploy) */
 .sec-chunk-loading.is-error {
   cursor: pointer;
   pointer-events: auto;
+  z-index: 6;
+  align-self: center;
   border-color: #f87171;
   color: #b91c1c;
   background: #fef2f2;
+}
+.vb-chunk-error {
+  position: sticky;
+  top: calc(var(--hdr-offset, 118px) + 14px);
+  margin: 10px auto;
 }
 html[data-theme="dark"] .sec-chunk-loading.is-error {
   border-color: rgba(248, 113, 113, .45);

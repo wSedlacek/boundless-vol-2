@@ -54,11 +54,15 @@ if (isDeepBootHash) {
       })
       .catch(() => {});
   }
-  // Failsafe so a stalled/offline chunk fetch can never leave the page hidden.
+  // Failsafe so a stalled/offline chunk fetch can never leave the page hidden or freeze lazy observers.
   window.setTimeout(() => {
     if (document.documentElement.dataset.bootHash === '1') {
-      delete document.documentElement.dataset.bootHash;
-      document.documentElement.classList.remove('no-trans');
+      if (typeof (window as any).__bb2FinishBootHashReveal === 'function') {
+        (window as any).__bb2FinishBootHashReveal();
+      } else {
+        delete document.documentElement.dataset.bootHash;
+        document.documentElement.classList.remove('no-trans');
+      }
     }
   }, 1500);
 }
