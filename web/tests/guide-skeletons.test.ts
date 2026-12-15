@@ -223,3 +223,28 @@ describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
     expect(html).toContain('gs-sk');
   });
 });
+
+describe('fast-scroll compositor safety', () => {
+  test('skeleton and image shimmers avoid main-thread background-position animations and synchronous sprite decoding', async () => {
+    const skelCss = await Bun.file(new URL('../src/styles/11-skeletons.css', import.meta.url)).text();
+    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
+    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
+
+    // Skeleton bars must stay static while GPU-composited transform sweep runs only on visible cards
+    expect(skelCss).not.toContain('background-position');
+    expect(skelCss).toContain('translate3d(');
+    expect(skelCss).toContain('.is-skel-vis .gs-card::after');
+    expect(skelCss).toContain('html.is-fast-scrolling');
+
+    // Image shimmer must not animate background-position or run inside offscreen lazy sections
+    const imgShimmerBlock = baseCss.match(/@keyframes\s+imgShimmer\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(imgShimmerBlock).toContain('opacity');
+    expect(imgShimmerBlock).not.toContain('background-position');
+    expect(baseCss).toContain('section.lazy-sec img.img-shimmer');
+
+    // Sprite hydration must decode asynchronously and use frame-budgeted mount draining
+    expect(engineJs).not.toContain("el.decoding = 'sync'");
+    expect(engineJs).toContain('function _drainMountQueue()');
+    expect(engineJs).toContain('const _skelObs =');
+  });
+});

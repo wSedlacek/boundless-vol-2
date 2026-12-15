@@ -120,12 +120,14 @@ function _hydrateImgEl(el) {
   }
   if (u) {
     if (isInRamSprite) {
-      // In-memory blob: URL — decode synchronously on frame 1 with zero shimmer pop-in!
-      el.decoding = 'sync';
+      // In-memory blob: URL — decode asynchronously off the main thread so mounting
+      // heavy cards never stalls compositor tile rasterization during fast scrolling.
+      el.decoding = 'async';
       el.removeAttribute('loading');
       el.classList.remove('img-shimmer');
       el.src = u;
     } else {
+      el.decoding = 'async';
       el.src = u;
       _clearShimmerWhenReady(el);
     }
@@ -163,9 +165,17 @@ let _activeAnchor = null;
 let _suppressAboveAnchor = false;
 let _isAnchorScrolling = false;
 let _isFastScrolling = false;
+let _scrollVelocity = 0;
 let _lastScrollY = 0;
 let _lastScrollTs = 0;
 let _scrollSettleTimer = 0;
+
+function _setFastScrolling(val) {
+  const next = !!val;
+  if (_isFastScrolling === next) return;
+  _isFastScrolling = next;
+  document.documentElement.classList.toggle('is-fast-scrolling', next);
+}
 
 function _findFollowingAnchor(el) {
   let cand = el ? el.nextElementSibling : null;
@@ -213,15 +223,18 @@ function _trackScrollVelocity() {
   const y = window.scrollY || window.pageYOffset || 0;
   const dy = Math.abs(y - _lastScrollY);
   const dt = now - _lastScrollTs;
-  if (dy > 2200) {
-    _isFastScrolling = true;
-  } else if (_lastScrollTs > 0 && dt > 0 && dt < 220) {
+  if (dy > 2400) {
+    _scrollVelocity = Math.max(_scrollVelocity, 16000);
+    _setFastScrolling(true);
+  } else if (_lastScrollTs > 0 && dt > 0 && dt < 240) {
     const vel = (dy / dt) * 1000; // px/sec
-    if (vel > 5500) {
-      _isFastScrolling = true;
-    } else if (_isFastScrolling && vel < 2400) {
-      _isFastScrolling = false;
-      requestAnimationFrame(_flushVisibleLazy);
+    _scrollVelocity = vel;
+    if (vel > 6500) {
+      _setFastScrolling(true);
+    } else if (_isFastScrolling && vel < 1800) {
+      _setFastScrolling(false);
+      _scheduleFlushVisibleLazy();
+      _schedStickyCardTitles();
     }
   }
   _lastScrollY = y;
@@ -229,18 +242,22 @@ function _trackScrollVelocity() {
   if (_scrollSettleTimer) clearTimeout(_scrollSettleTimer);
   _scrollSettleTimer = setTimeout(() => {
     const wasFast = _isFastScrolling;
-    _isFastScrolling = false;
-    if (wasFast) {
-      _flushVisibleLazy();
+    _scrollVelocity = 0;
+    _setFastScrolling(false);
+    if (wasFast || _vbMountQueue.size > 0 || _secHydQueue.size > 0) {
+      _scheduleFlushVisibleLazy();
       _schedStickyCardTitles();
+      if (window._refreshJourneyBar) window._refreshJourneyBar();
     }
-  }, 50);
+  }, 110);
 }
 window.addEventListener('scroll', _trackScrollVelocity, { passive: true });
 ['pointerdown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
   if (_isFastScrolling) {
-    _isFastScrolling = false;
-    _flushVisibleLazy();
+    _scrollVelocity = 0;
+    _setFastScrolling(false);
+    _scheduleFlushVisibleLazy();
+    _schedStickyCardTitles();
   }
 }, { passive: true }));
 
@@ -355,9 +372,10 @@ function syncStickyCardTitles() {
   });
 }
 function _schedStickyCardTitles() {
-  if (_stkCardRaf) return;
+  if (_stkCardRaf || _isFastScrolling) return;
   _stkCardRaf = requestAnimationFrame(() => {
     _stkCardRaf = 0;
+    if (_isFastScrolling) return;
     syncStickyCardTitles();
   });
 }
@@ -424,6 +442,10 @@ const _sectionPacks = Object.create(null);
 const _packUrlToMeta = Object.create(null);
 const _mountedVBlocks = new Set();
 const _vbCapturedSpecs = new WeakMap();
+const _vbMountQueue = new Set();
+const _secHydQueue = new Set();
+let _mountDrainRaf = 0;
+let _flushLazyRaf = 0;
 let _evictTimer = 0;
 
 function _populateVBlockSkeleton(el) {
@@ -432,7 +454,177 @@ function _populateVBlockSkeleton(el) {
   if (!spec || !spec.length) return;
   el.innerHTML = buildVBlockSkeletonHtml(spec);
   el.dataset.vbSkel = '1';
+  el.classList.add('is-skel-vis');
   el.setAttribute('aria-busy', 'true');
+}
+
+function _clearVBlockSkeleton(el) {
+  if (!el || el.dataset.vbMounted === '1' || el.dataset.vbLoading === '1') return;
+  if (el.dataset.vbSkel === '1') {
+    el.textContent = '';
+    delete el.dataset.vbSkel;
+    el.classList.remove('is-skel-vis');
+    el.removeAttribute('aria-busy');
+  }
+}
+
+// Lazy skeleton visibility observer: ONLY keeps skeleton DOM & GPU sweep active
+// within ~2800px of the viewport (eliminates 8,000+ offscreen skeleton nodes!).
+const _skelObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+  for (const ent of entries) {
+    const t = ent.target;
+    if (t.classList.contains('sec-skel')) {
+      t.classList.toggle('is-skel-vis', ent.isIntersecting);
+      continue;
+    }
+    if (t.dataset.vbMounted === '1') {
+      _skelObs.unobserve(t);
+      continue;
+    }
+    if (ent.isIntersecting) {
+      _populateVBlockSkeleton(t);
+      t.classList.add('is-skel-vis');
+    } else {
+      t.classList.remove('is-skel-vis');
+      _clearVBlockSkeleton(t);
+    }
+  }
+}, { rootMargin: '2800px 0px' }) : null;
+
+function _prefetchVBlockPack(el) {
+  if (!el || el.dataset.vbMounted === '1') return;
+  const secId = el.dataset.vbSec;
+  const idx = Number(el.dataset.vb);
+  const list = _sectionBlocks[secId];
+  if (list && list[idx]) {
+    _prefetchAdjacentPacks(secId, idx);
+    return;
+  }
+  const { pack } = _findPackForIndex(secId, idx);
+  if (pack) prefetchBlockPack(pack.url);
+}
+
+function _scheduleMountDrain() {
+  if (_mountDrainRaf) return;
+  _mountDrainRaf = requestAnimationFrame(_drainMountQueue);
+}
+
+function _enqueueVBlockMount(el) {
+  if (!el || el.dataset.vbMounted === '1') return;
+  _vbMountQueue.add(el);
+  _scheduleMountDrain();
+}
+
+function _enqueueSectionHydrate(sec) {
+  if (!sec || !sec.classList || !sec.classList.contains('lazy-sec')) return;
+  _secHydQueue.add(sec);
+  _scheduleMountDrain();
+}
+
+function _scheduleFlushVisibleLazy() {
+  if (_flushLazyRaf) return;
+  _flushLazyRaf = requestAnimationFrame(() => {
+    _flushLazyRaf = 0;
+    _flushVisibleLazy();
+  });
+}
+
+function _drainMountQueue() {
+  _mountDrainRaf = 0;
+  if (_isAnchorScrolling) return;
+  const vh = window.innerHeight || 900;
+  const centerY = vh * 0.5;
+  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const extremeFling = _isFastScrolling && _scrollVelocity > 14000;
+  const t0 = performance.now();
+  const BUDGET_MS = _isFastScrolling ? 4.5 : 7.5;
+
+  // 1. Hydrate at most 1 queued lazy section per frame (closest to viewport first)
+  if (_secHydQueue.size > 0 && !extremeFling) {
+    const secCands = [];
+    _secHydQueue.forEach(sec => {
+      if (!sec.isConnected || !sec.classList.contains('lazy-sec')) {
+        _secHydQueue.delete(sec);
+        return;
+      }
+      const r = sec.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return;
+      if (r.bottom < -1200 || r.top > vh + 3200) {
+        _secHydQueue.delete(sec);
+        if (_secObs) _secObs.observe(sec);
+        return;
+      }
+      // During fast scroll, never hydrate strictly-above sections (avoids scrollBy jumps)
+      if (_isFastScrolling && r.bottom <= anchorCutoff) return;
+      const dist = r.top <= vh && r.bottom >= 0 ? 0 : Math.min(Math.abs(r.top - centerY), Math.abs(r.bottom - centerY));
+      secCands.push({ sec, dist });
+    });
+    if (secCands.length > 0) {
+      secCands.sort((a, b) => a.dist - b.dist);
+      const picked = secCands[0].sec;
+      _secHydQueue.delete(picked);
+      hydrateSection(picked);
+      if (performance.now() - t0 >= BUDGET_MS) {
+        if (_secHydQueue.size > 0 || _vbMountQueue.size > 0) _scheduleMountDrain();
+        return;
+      }
+    }
+  }
+
+  // 2. Mount queued .vblock slots incrementally within per-frame time budget (on-screen first!)
+  if (_vbMountQueue.size > 0) {
+    const vbCands = [];
+    _vbMountQueue.forEach(vb => {
+      if (!vb.isConnected || vb.dataset.vbMounted === '1') {
+        _vbMountQueue.delete(vb);
+        return;
+      }
+      const r = vb.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return;
+      if (r.bottom < -1200 || r.top > vh + 2600) {
+        _vbMountQueue.delete(vb);
+        if (_vbObs) _vbObs.observe(vb);
+        return;
+      }
+      if (extremeFling) {
+        _prefetchVBlockPack(vb);
+        return;
+      }
+      const secId = vb.dataset.vbSec;
+      const idx = Number(vb.dataset.vb);
+      const isCached = !!(_sectionBlocks[secId] && _sectionBlocks[secId][idx]);
+      // During fast scrolling, only stream cached non-above blocks so scroll never jumps
+      if (_isFastScrolling && (!isCached || r.bottom <= anchorCutoff)) {
+        _prefetchVBlockPack(vb);
+        return;
+      }
+      const inView = r.top < vh && r.bottom > 0;
+      const dist = inView ? 0 : Math.min(Math.abs(r.top - centerY), Math.abs(r.bottom - centerY));
+      vbCands.push({ vb, inView, dist, isCached });
+    });
+
+    vbCands.sort((a, b) => (a.inView === b.inView ? a.dist - b.dist : (a.inView ? -1 : 1)));
+    const maxPerFrame = _isFastScrolling ? 1 : 2;
+    let mountedCount = 0;
+    for (let i = 0; i < vbCands.length; i++) {
+      const { vb, isCached } = vbCands[i];
+      _vbMountQueue.delete(vb);
+      if (!isCached) {
+        // Kick off async pack fetch (cheap, non-blocking); arrival will re-enqueue
+        _mountVBlock(vb);
+        continue;
+      }
+      _mountVBlock(vb);
+      mountedCount++;
+      if (mountedCount >= maxPerFrame || performance.now() - t0 >= (_isFastScrolling ? 3.5 : 4.0)) {
+        break;
+      }
+    }
+  }
+
+  if ((_vbMountQueue.size > 0 || _secHydQueue.size > 0) && !extremeFling) {
+    _scheduleMountDrain();
+  }
 }
 
 // When a pack ages out of the bounded LRU RAM cache, release its strings from _sectionBlocks
@@ -477,30 +669,38 @@ function _evictVBlock(el, measuredH, capturedSpec) {
   const h = measuredH > 0 ? measuredH : el.getBoundingClientRect().height;
   if (capturedSpec && capturedSpec.length) _vbCapturedSpecs.set(el, capturedSpec);
   if (h > 0) el.style.minHeight = h.toFixed(2) + 'px';
-  el.innerHTML = '';
+  el.textContent = '';
   delete el.dataset.vbMounted;
   delete el.dataset.vbSkel;
+  el.classList.remove('is-skel-vis');
+  el.removeAttribute('aria-busy');
   el.dataset.vbEvicted = '1';
   _mountedVBlocks.delete(el);
-  _populateVBlockSkeleton(el);
   const hostSec = el.closest('section.chapter, section.appendix');
   if (hostSec) _invalidateStkCache(hostSec);
   if (_vbObs) _vbObs.observe(el);
+  if (_skelObs) _skelObs.observe(el);
 }
 
 function _evictFarVBlocks() {
-  if (_mountedVBlocks.size <= 2) return;
+  if (_mountedVBlocks.size <= 3) return;
+  if (_isFastScrolling || _isAnchorScrolling || (performance.now() - _lastScrollTs < 260)) {
+    _schedEvictVBlocks();
+    return;
+  }
   const vh = window.innerHeight || 900;
+  const isNarrow = window.innerWidth <= 768;
+  const evictMargin = isNarrow ? 3800 : 5600;
   // Phase 1: Pure layout reads (zero writes — avoids N forced reflows!)
   const toEvict = [];
   let hasAbove = false;
   _mountedVBlocks.forEach(el => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.bottom < -3600) {
+    if (r.bottom < -evictMargin) {
       toEvict.push([el, r.height, captureVBlockSpec(el)]);
       hasAbove = true;
-    } else if (r.top > vh + 3600) {
+    } else if (r.top > vh + evictMargin) {
       toEvict.push([el, r.height, captureVBlockSpec(el)]);
     }
   });
@@ -538,7 +738,7 @@ function _schedEvictVBlocks() {
   _evictTimer = setTimeout(() => {
     _evictTimer = 0;
     if (!_isFastScrolling && !_isAnchorScrolling) _evictFarVBlocks();
-  }, 140);
+  }, 360);
 }
 
 function _injectVBlockHtml(el, htmlStr, opts) {
@@ -565,9 +765,12 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   delete el.dataset.vbEvicted;
   delete el.dataset.vbLoading;
   delete el.dataset.vbSkel;
+  el.classList.remove('is-skel-vis');
   el.removeAttribute('aria-busy');
   _mountedVBlocks.add(el);
+  _vbMountQueue.delete(el);
   if (_vbObs) _vbObs.unobserve(el);
+  if (_skelObs) _skelObs.unobserve(el);
   // Preload & pre-decode upcoming 3D maps in adjacent blocks so scrolling into them has 0 pop-in!
   _preloadUpcomingMaps(el.dataset.vbSec, Number(el.dataset.vb));
   // Ensure any atlas viewport inside newly appended block lays out pins once map loads
@@ -628,16 +831,19 @@ function _mountVBlock(el, opts) {
     _prefetchAdjacentPacks(secId, idx);
     if (el.dataset.vbMounted === '1') return true;
     if (!force) {
+      delete el.dataset.vbLoading;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       if ((r.width > 0 || r.height > 0) && (r.bottom < -1600 || r.top > vh + 2400)) {
-        delete el.dataset.vbLoading;
         if (_vbObs) _vbObs.observe(el);
         return false;
       }
+      // Queue through the frame-budgeted drainer so 4 blocks from one pack never freeze a frame
+      _enqueueVBlockMount(el);
+      return true;
     }
-    // Async pack arrival MUST anchor to prevent pushing the current viewport down
-    return _injectVBlockHtml(el, _sectionBlocks[secId][idx], { skipAnchor: false });
+    // Forced anchor jump mounts immediately so scrollToAnchor resolves synchronously
+    return _injectVBlockHtml(el, _sectionBlocks[secId][idx], { skipAnchor: !!(opts && opts.skipAnchor) });
   }).catch(() => {
     delete el.dataset.vbLoading;
     return false;
@@ -645,12 +851,19 @@ function _mountVBlock(el, opts) {
 }
 
 const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-  if (_isAnchorScrolling || _isFastScrolling) return;
+  if (_isAnchorScrolling) return;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
-    _mountVBlock(ent.target);
+    const vb = ent.target;
+    if (vb.dataset.vbMounted === '1') {
+      _vbObs.unobserve(vb);
+      continue;
+    }
+    // Always warm pack into RAM even during fast flings; drain queue handles frame budgeting
+    _prefetchVBlockPack(vb);
+    _enqueueVBlockMount(vb);
   }
-}, { rootMargin: '1800px 0px' }) : null;
+}, { rootMargin: '2200px 0px' }) : null;
 
 function _flushVisibleLazy() {
   const vh = window.innerHeight || 900;
@@ -665,7 +878,7 @@ function _flushVisibleLazy() {
   document.querySelectorAll('.vblock:not([data-vb-mounted])').forEach(vb => {
     const r = vb.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 1800 && r.bottom > -800) vbsToMount.push(vb);
+    if (r.top < vh + 2000 && r.bottom > -800) vbsToMount.push(vb);
   });
   const imgsToHyd = [];
   document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-map]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(img => {
@@ -673,9 +886,12 @@ function _flushVisibleLazy() {
     if (r.width === 0 && r.height === 0) return;
     if (r.top < vh + 900 && r.bottom > -600) imgsToHyd.push(img);
   });
-  // Phase 2: Pure DOM writes
-  for (let i = 0; i < secsToHyd.length; i++) hydrateSection(secsToHyd[i]);
-  for (let i = 0; i < vbsToMount.length; i++) _mountVBlock(vbsToMount[i]);
+  // Phase 2: Enqueue sections & vblocks into the frame-budgeted drainer instead of dumping all in 1 frame
+  for (let i = 0; i < secsToHyd.length; i++) _enqueueSectionHydrate(secsToHyd[i]);
+  for (let i = 0; i < vbsToMount.length; i++) {
+    _prefetchVBlockPack(vbsToMount[i]);
+    _enqueueVBlockMount(vbsToMount[i]);
+  }
   for (let i = 0; i < imgsToHyd.length; i++) _hydrateImgEl(imgsToHyd[i]);
   _schedEvictVBlocks();
 }
@@ -714,7 +930,10 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
     }
   }
   const skel = sec.querySelector(':scope > .sec-skel');
-  if (skel) skel.remove();
+  if (skel) {
+    if (_skelObs) _skelObs.unobserve(skel);
+    skel.remove();
+  }
   const loader = sec.querySelector(':scope > .sec-chunk-loading');
   if (loader) loader.remove();
   sec.removeAttribute('aria-busy');
@@ -743,19 +962,32 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   const vh = window.innerHeight || 900;
   const vbToMount = [];
   const vbToObserve = [];
+  const vbNearSkel = [];
   sec.querySelectorAll('.vblock').forEach(vb => {
     const vr = vb.getBoundingClientRect();
     if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 1800 && vr.bottom > -800) {
       vbToMount.push(vb);
     } else {
       vbToObserve.push(vb);
+      if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 2800 && vr.bottom > -2800) {
+        vbNearSkel.push(vb);
+      }
     }
   });
-  // Phase 2: Pure DOM writes (mount visible blocks, populate shimmering skeletons for offscreen blocks!)
-  for (let i = 0; i < vbToMount.length; i++) _mountVBlock(vbToMount[i], { skipAnchor: true });
+  // Phase 2: Pure DOM writes — mount on-screen head immediately on forced jumps, otherwise stream via budget queue!
+  const isImmediate = !!(opts && (opts.force || opts.skipAnchor));
+  for (let i = 0; i < vbToMount.length; i++) {
+    if (isImmediate || i === 0) _mountVBlock(vbToMount[i], { skipAnchor: isImmediate });
+    else {
+      _populateVBlockSkeleton(vbToMount[i]);
+      _prefetchVBlockPack(vbToMount[i]);
+      _enqueueVBlockMount(vbToMount[i]);
+    }
+  }
+  for (let i = 0; i < vbNearSkel.length; i++) _populateVBlockSkeleton(vbNearSkel[i]);
   for (let i = 0; i < vbToObserve.length; i++) {
-    _populateVBlockSkeleton(vbToObserve[i]);
     if (_vbObs) _vbObs.observe(vbToObserve[i]);
+    if (_skelObs) _skelObs.observe(vbToObserve[i]);
   }
   if (!_pinActiveAnchor() && anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
@@ -1056,7 +1288,8 @@ function scrollToAnchor(targetOrId, opts) {
   const behavior = (o.behavior === 'instant' || isChapterJump || dist > window.innerHeight * 1.2) ? 'instant' : (o.behavior || 'smooth');
   _activeAnchor = { el, opts: o, token, until: performance.now() + 1800 };
   _isAnchorScrolling = (behavior === 'smooth');
-  _isFastScrolling = false;
+  _scrollVelocity = 0;
+  _setFastScrolling(false);
   window.scrollTo({ top: y0, behavior });
   _lastScrollY = window.scrollY || window.pageYOffset || y0;
   _lastScrollTs = performance.now();
@@ -1134,17 +1367,20 @@ const _secObs = ('IntersectionObserver' in window) ? new IntersectionObserver(en
     if (!ent.isIntersecting) continue;
     const sec = ent.target;
     if (_isFastScrolling) {
-      // During high-velocity flings, warm chunk into RAM only — defer DOM mutation until scroll settles!
+      // During high-velocity flings, warm chunk into RAM and queue via budget drainer!
       if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
+      _enqueueSectionHydrate(sec);
       continue;
     }
-    hydrateSection(sec);
+    _enqueueSectionHydrate(sec);
     _secObs.unobserve(sec);
   }
 }, { rootMargin: '4200px 0px' }) : null;
 document.querySelectorAll('section.lazy-sec').forEach(sec => {
   if (_secObs) _secObs.observe(sec);
   else hydrateSection(sec);
+  const sk = sec.querySelector(':scope > .sec-skel');
+  if (sk && _skelObs) _skelObs.observe(sk);
 });
 document.addEventListener('toggle', e => {
   const det = e.target;
@@ -4985,7 +5221,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       refJumpPills.forEach(p => p.classList.toggle('active', p.dataset.refSec === activeAppId));
       return;
     }
-    measure(!!forceMeasure);
+    if (!_isFastScrolling || forceMeasure || !cachedYs.length) measure(!!forceMeasure);
     const hdrOff = getStickyHeaderOffset();
     const y = sy <= 2 ? 0 : (sy + hdrOff);
     const ys = cachedYs;
@@ -5056,7 +5292,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       if (isCur) curStepEl = s;
     });
     const jBar = document.getElementById('journey-bar');
-    if (jBar && curStepEl && jBar.scrollWidth > jBar.clientWidth + 4) {
+    if (!_isFastScrolling && jBar && curStepEl && jBar.scrollWidth > jBar.clientWidth + 4) {
       const targetLeft = curStepEl.offsetLeft - (jBar.clientWidth / 2) + (curStepEl.offsetWidth / 2);
       if (Math.abs(jBar.scrollLeft - targetLeft) > 36) {
         jBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
@@ -5078,7 +5314,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
   function sched() { if (!raf) raf = requestAnimationFrame(() => update(false)); }
   window._refreshJourneyBar = () => update(true);
   window.addEventListener('scroll', sched, { passive: true });
-  document.addEventListener('scroll', sched, { passive: true });
   window.addEventListener('resize', () => update(true), { passive: true });
   window.addEventListener('load', () => update(true), { passive: true });
   window.addEventListener('hashchange', () => setTimeout(() => update(false), 60), { passive: true });
