@@ -224,6 +224,90 @@ export function getShinyImg(k: string | number): string {
   return _resolvePackUrl('s', s, `${BASE}shiny/${s}.webp`);
 }
 
+// Animated Pokémon sprite resolver (Gen 5 pixel-art `gen5ani` -> `ani` fallback -> static ROM sprite)
+const _animUrlCache = new Map<string, string | null>();
+const _animPending = new Map<string, Promise<string | null>>();
+
+export function toShowdownSpriteSlug(name: string): string {
+  let s = String(name || '').trim();
+  if (!s) return '';
+  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.replace(/♀/g, 'f').replace(/♂/g, 'm');
+
+  const clean = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // Mega / Gigantamax / Primal / Regional prefixes
+  let m: RegExpMatchArray | null;
+  if ((m = s.match(/^Mega\s+(.+?)\s+G$/i))) return `${clean(m[1])}-gmax`;
+  if ((m = s.match(/^Mega\s+(.+?)\s+([XY])$/i))) return `${clean(m[1])}-mega${m[2].toLowerCase()}`;
+  if ((m = s.match(/^Mega\s+(.+)$/i))) return `${clean(m[1])}-mega`;
+  if ((m = s.match(/^Primal\s+(.+)$/i))) return `${clean(m[1])}-primal`;
+  if ((m = s.match(/^Alolan\s+(.+)$/i))) return `${clean(m[1])}-alola`;
+  if ((m = s.match(/^Galarian\s+(.+)$/i))) return `${clean(m[1])}-galar`;
+  if ((m = s.match(/^Hisuian\s+(.+)$/i))) return `${clean(m[1])}-hisui`;
+  if ((m = s.match(/^Paldean\s+(.+)$/i))) {
+    const rest = m[1];
+    const pm = rest.match(/^(.+?)\s*\((.+)\)$/);
+    if (pm) {
+      const f = clean(pm[2].replace(/\b(breed|form|forme)\b/gi, ''));
+      return f ? `${clean(pm[1])}-paldea${f}` : `${clean(pm[1])}-paldea`;
+    }
+    return `${clean(rest)}-paldea`;
+  }
+
+  // Parenthesized forms: e.g. "Keldeo (Resolute Form)", "Zacian (Crowned Sword)", "Rotom (Wash)"
+  if ((m = s.match(/^(.+?)\s*\((.+)\)$/))) {
+    const base = clean(m[1]);
+    let formRaw = m[2].trim();
+    if (/^Form\s*\d+$/i.test(formRaw)) return base;
+    if (/^Crowned\b/i.test(formRaw)) return `${base}-crowned`;
+    if (/^Original Cap$/i.test(formRaw)) return `${base}-original`;
+    if (/^Partner Cap$/i.test(formRaw)) return `${base}-partner`;
+    if (/^World Cap$/i.test(formRaw)) return `${base}-world`;
+    formRaw = formRaw.replace(/\b(Forme?|Style|Mode|Cloak|Coat|Size|Plumage|Mask|Breed|Drive|Cap|Rotom|Wings?|Mane)\b/gi, '').trim();
+    const form = clean(formRaw);
+    if (!form || form === 'normal' || form === 'standard' || form === 'incarnate' || form === 'ordinary' || form === 'average' || form === 'altered' || form === 'land' || form === 'plant' || form === 'redstriped' || form === 'midday' || form === 'solo' || form === 'aria' || form === 'shield' || form === 'confined' || form === 'hero' || form === 'single' || form === 'baile') {
+      return base;
+    }
+    return `${base}-${form}`;
+  }
+
+  return clean(s);
+}
+
+function _probeImgUrl(url: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (typeof Image === 'undefined') { resolve(null); return; }
+    const im = new Image();
+    im.onload = () => resolve(url);
+    im.onerror = () => resolve(null);
+    im.src = url;
+  });
+}
+
+export function resolveAnimatedSpriteUrl(name: string, isShiny: boolean): Promise<string | null> {
+  const slug = toShowdownSpriteSlug(name);
+  if (!slug) return Promise.resolve(null);
+  const key = `${isShiny ? 's' : 'n'}:${slug}`;
+  if (_animUrlCache.has(key)) return Promise.resolve(_animUrlCache.get(key) ?? null);
+  const inflight = _animPending.get(key);
+  if (inflight) return inflight;
+
+  const base = 'https://play.pokemonshowdown.com/sprites/';
+  const gen5Url = `${base}${isShiny ? 'gen5ani-shiny' : 'gen5ani'}/${slug}.gif`;
+  const aniUrl = `${base}${isShiny ? 'ani-shiny' : 'ani'}/${slug}.gif`;
+
+  const p = _probeImgUrl(gen5Url)
+    .then((ok) => (ok ? ok : _probeImgUrl(aniUrl)))
+    .then((found) => {
+      _animUrlCache.set(key, found);
+      _animPending.delete(key);
+      return found;
+    });
+  _animPending.set(key, p);
+  return p;
+}
+
 export function trkKeyForTid(tid: string | number): string {
   const s = String(tid || '');
   return TR_TID_TO_KEY[s] || 'tr:' + s;

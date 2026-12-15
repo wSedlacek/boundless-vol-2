@@ -722,6 +722,13 @@ html[data-theme="dark"] .mega-card,
 html[data-theme="dark"] .evo-node.evo-mega,
 html[data-theme="dark"] .dex-spr-box.shiny-box {
   background: linear-gradient(180deg, #241905 0%, #101012 100%); border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245,158,11,.16);
+}
+html[data-theme="dark"] .dex-spr-toggle:hover {
+  border-color: #52525b; box-shadow: 0 4px 16px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] .dex-spr-toggle.shiny-box:hover {
+  border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,.24), 0 4px 16px rgba(245,158,11,.24);
 }
 html[data-theme="dark"] .evo-node.evo-cur {
   background: linear-gradient(180deg, #1f1b10 0%, #101012 100%); border-color: #fbbf24;
