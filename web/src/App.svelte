@@ -14,7 +14,8 @@
   import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded } from './lib/data';
   import { mountGuideEngine, setPatcherLoader, setProfileLoader } from './lib/guide-engine';
   import { initPwa } from './lib/pwa';
-  import { appState } from './lib/state.svelte';
+  import { appState, queuePatcherDrop, showGuideToast } from './lib/state.svelte';
+  import { classifyDroppedFiles, extractDroppedFiles, isFileDragEvent } from './lib/drop-router';
 
   let ProfileComp = $state.raw<Component<any> | null>(null);
   let _profileLoadPromise: Promise<void> | null = null;
@@ -22,6 +23,9 @@
 
   let PatcherComp = $state.raw<Component<any> | null>(null);
   let _patcherLoadPromise: Promise<void> | null = null;
+
+  let globalDragActive = $state(false);
+  let _globalDragDepth = 0;
 
   if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'profile' || location.hash === '#vol-profile' || location.hash === '#view-profile')) {
     loadProfileSuite();
@@ -69,11 +73,83 @@
     }
   }
 
+  async function handleDroppedFiles(files: File[]): Promise<void> {
+    if (!files.length) return;
+    const { saveFile, romFile, patchFile } = classifyDroppedFiles(files);
+    const w = window as any;
+
+    if (!saveFile && !romFile && !patchFile) {
+      showGuideToast('Drop a .sav / .dsv / .srm save file or a .nds ROM / .vcdiff.gz patch file.', 'err');
+      return;
+    }
+
+    if (saveFile) {
+      if (!romFile && !patchFile) {
+        if (typeof w.setGuideView === 'function') w.setGuideView('profile');
+      }
+      await loadProfileSuite();
+      if (w.BB2Profile && typeof w.BB2Profile.importSaveBytes === 'function') {
+        const bytes = new Uint8Array(await saveFile.arrayBuffer());
+        await w.BB2Profile.importSaveBytes(bytes, saveFile.name);
+      }
+    }
+
+    if (romFile || patchFile) {
+      queuePatcherDrop({ rom: romFile, patch: patchFile });
+      if (typeof w.setGuideView === 'function') w.setGuideView('patcher');
+      await loadPatcherSuite();
+    }
+  }
+
   onMount(() => {
     setProfileLoader(loadProfileSuite);
     setPatcherLoader(loadPatcherSuite);
     mountGuideEngine();
     initPwa();
+    (window as any).__bb2HandleDroppedFiles = handleDroppedFiles;
+
+    const resetGlobalDrag = () => {
+      _globalDragDepth = 0;
+      globalDragActive = false;
+    };
+    const onWinDragEnter = (e: DragEvent) => {
+      if (!isFileDragEvent(e)) return;
+      e.preventDefault();
+      _globalDragDepth++;
+      globalDragActive = true;
+    };
+    const onWinDragOver = (e: DragEvent) => {
+      if (!isFileDragEvent(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (!globalDragActive) globalDragActive = true;
+    };
+    const onWinDragLeave = (e: DragEvent) => {
+      if (!globalDragActive && _globalDragDepth === 0) return;
+      _globalDragDepth = Math.max(0, _globalDragDepth - 1);
+      if (_globalDragDepth === 0 || (e.clientX === 0 && e.clientY === 0)) {
+        resetGlobalDrag();
+      }
+    };
+    const onWinDrop = (e: DragEvent) => {
+      if (!isFileDragEvent(e)) {
+        resetGlobalDrag();
+        return;
+      }
+      e.preventDefault();
+      resetGlobalDrag();
+      const files = extractDroppedFiles(e.dataTransfer);
+      if (files.length > 0) {
+        handleDroppedFiles(files).catch(() => {});
+      }
+    };
+    window.addEventListener('dragenter', onWinDragEnter);
+    window.addEventListener('dragover', onWinDragOver);
+    window.addEventListener('dragleave', onWinDragLeave);
+    window.addEventListener('drop', resetGlobalDrag, true);
+    window.addEventListener('drop', onWinDrop);
+    window.addEventListener('blur', resetGlobalDrag);
+
     // Pre-warm Profile & Patcher bundles on hover/touch so opening feels instantaneous!
     const profBtn = document.getElementById('tb-prof-btn');
     if (profBtn) {
@@ -87,6 +163,15 @@
       patchBtn.addEventListener('mouseenter', prewarmPatch, { once: true, passive: true });
       patchBtn.addEventListener('touchstart', prewarmPatch, { once: true, passive: true });
     }
+
+    return () => {
+      window.removeEventListener('dragenter', onWinDragEnter);
+      window.removeEventListener('dragover', onWinDragOver);
+      window.removeEventListener('dragleave', onWinDragLeave);
+      window.removeEventListener('drop', resetGlobalDrag, true);
+      window.removeEventListener('drop', onWinDrop);
+      window.removeEventListener('blur', resetGlobalDrag);
+    };
   });
 </script>
 
@@ -114,3 +199,21 @@
 <Toast />
 <AtlasModal />
 <GuideModal />
+
+{#if globalDragActive}
+  <div class="global-drop-overlay" aria-hidden="true">
+    <div class="global-drop-card">
+      <div class="global-drop-title">Drop file to load</div>
+      <div class="global-drop-targets">
+        <div class="global-drop-pill">
+          <span class="global-drop-badge is-save">Save</span>
+          <span><code>.sav</code> <code>.dsv</code> <code>.srm</code> → Trainer Profile</span>
+        </div>
+        <div class="global-drop-pill">
+          <span class="global-drop-badge is-rom">Patcher</span>
+          <span><code>.nds</code> / <code>.vcdiff.gz</code> → 3DS CIA Patcher</span>
+        </div>
+      </div>
+    </div>
+  </div>
+{/if}
