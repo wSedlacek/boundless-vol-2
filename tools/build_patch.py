@@ -29,6 +29,7 @@ import subprocess
 import ndspy.rom
 import ndspy.narc
 
+from tools.workspace import find_vanilla_black1
 from tools.patch_features import (
     OST_HTML_PATH, COL_XDELTA_PATH, COL_BASE_ROM_PATH,
     DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256,
@@ -301,7 +302,13 @@ ABILITY_DESC_UPDATES = {
 }
 
 
-def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
+INTRO_BW1_TEXT_UPDATES: dict[int, list[int]] = {
+    49: [ord(ch) for ch in 'Which Trainer would you like to be?'] + [0xF000, 0xBE01, 0x0000],
+    50: [ord(ch) for ch in 'You want to play as this Trainer?'] + [0xF000, 0xBE01, 0x0000],
+}
+
+
+def patch_gen5_text_table(raw: bytes, replacements: dict[int, str | list[int]]) -> bytes:
     """Replace or append specific strings in a single-section Gen 5 text container, preserving all other entries verbatim."""
     sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
     assert sec_cnt == 1 and sec_off == 16
@@ -309,8 +316,11 @@ def patch_gen5_text_table(raw: bytes, replacements: dict[int, str]) -> bytes:
     entries: list[tuple[bytes, int, int]] = []
     for i in range(new_cnt):
         if i in replacements:
-            text = replacements[i]
-            codes = [0xFFFE if ch == '\n' else ord(ch) for ch in text] + [0xFFFF]
+            val = replacements[i]
+            if isinstance(val, str):
+                codes = [0xFFFE if ch == '\n' else ord(ch) for ch in val] + [0xFFFF]
+            else:
+                codes = list(val) + [0xFFFF]
             n = len(codes)
             key = (0x2983 * (i + 3)) & 0xFFFF
             enc = []
@@ -1426,10 +1436,10 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     al7_image[al7_ow7_off : al7_ow7_off + len(ow_al7)] = ow_al7
     assert len(al7_image) == OW_NEW_BSS_BASE - PAYLOAD_ADDR
 
-    # Build Definitive Edition v1.1.0.5 moves + TM96-TM199 image in Autoload[8] @ DEF_MOVES_BASE (0x0223FCC0..0x02240EB0)
+    # Build Definitive Edition v1.1.0.5 moves + TM96-TM199 image in Autoload[8] @ DEF_MOVES_BASE (0x02240CC0..0x02241EB0)
     def_moves_image = build_definitive_moves_al8(segs_def, def_moves_base=def_moves_base)
     assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE
-    new_arena_lo = (DEF_MOVES_BASE + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF  # 0x02241200
+    new_arena_lo = (DEF_MOVES_BASE + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF  # 0x02242200
     heap1_target = NDS_HEAP1_NEW_SIZE
     segs_final = segs_col + [
         [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
@@ -1496,6 +1506,10 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
     for oid, addr, sym_name, exp_ptr in hooks['ov_ptr']:
         ptr_hooks_by_ov.setdefault(oid, []).append((addr, sym_name, exp_ptr))
 
+    data_ptr_by_ov: dict[int, list] = {}
+    for oid, addr, sym_name, exp_ptr in hooks['ov_data_ptr']:
+        data_ptr_by_ov.setdefault(oid, []).append((addr, sym_name, exp_ptr))
+
     byte_patches_by_ov: dict[int, list] = {}
     for oid, addr, exp_b, new_b, desc in hooks['ov_bytes']:
         byte_patches_by_ov.setdefault(oid, []).append((addr, exp_b, new_b, desc))
@@ -1505,7 +1519,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
         veneers_by_ov.setdefault(oid, []).append((addr, sym_name, exp_b))
 
     target_ovs = (
-        set(bl_by_ov) | set(entry_by_ov) | set(ptr_hooks_by_ov)
+        set(bl_by_ov) | set(entry_by_ov) | set(ptr_hooks_by_ov) | set(data_ptr_by_ov)
         | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 167, 302}
     )
 
@@ -1603,6 +1617,16 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             new_val = syms[sym_name] | 1
             struct.pack_into('<I', data, rel, new_val)
             print(f'  Patched OV {ovId:3d} ptr @ {ptr_addr:#010x}: {orig_val:#010x} -> {new_val:#010x} ({sym_name})')
+
+        for ptr_addr, sym_name, exp_ptr in data_ptr_by_ov.get(ovId, []):
+            rel = ptr_addr - ramAddr
+            orig_val = struct.unpack_from('<I', data, rel)[0]
+            assert orig_val == exp_ptr, (
+                f'OV {ovId} data ptr @ {ptr_addr:#010x}: expected {exp_ptr:#010x}, got {orig_val:#010x}'
+            )
+            new_val = syms[sym_name]
+            struct.pack_into('<I', data, rel, new_val)
+            print(f'  Patched OV {ovId:3d} data ptr @ {ptr_addr:#010x}: {orig_val:#010x} -> {new_val:#010x} ({sym_name})')
 
         for patch_addr, exp_b, new_b, desc in byte_patches_by_ov.get(ovId, []):
             rel = patch_addr - ramAddr
@@ -1723,8 +1747,116 @@ def build_intro_white2_skin_bmds(n168: ndspy.narc.NARC) -> tuple[bytes, bytes]:
     return out[0], out[1]
 
 
+def build_intro_bw1_style_bmds(
+    n168: ndspy.narc.NARC, rom_bw1: ndspy.rom.NintendoDSRom
+) -> tuple[bytes, bytes, bytes, bytes]:
+    """Build BW1 vs BW2 intro trainer style picker BMD0s (a/1/6/8[35..38]).
+
+    Slots inside Black 2 (a/1/6/8[22]) & White 2 (a/1/6/8[23]) intro BMD0s:
+      - Slots 0, 1 (int_swan_f.1/.2) = RIGHT side (selection 1 -> Original BW1: Hilbert / Hilda)
+      - Slots 2, 3 (int_swan_m.1/.2) = LEFT  side (selection 0 -> BW2: Nate / Rosa)
+    Returns (b2_boy, b2_girl, w2_boy, w2_girl).
+    """
+    assert len(n168.files) >= 33, f'Expected >=33 files in a/1/6/8, got {len(n168.files)}'
+    f22 = bytes(n168.files[22])
+    f23 = bytes(n168.files[23])
+    assert len(f22) == 137072 and len(f23) == 137040
+
+    n170_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/1/7/0')])
+    bw1_bmd = bytes(n170_1.files[25])
+    assert len(bw1_bmd) == 137888, f'Unexpected BW1 a/1/7/0[25] size: {len(bw1_bmd)}'
+
+    def _pad512(p: bytes) -> bytes:
+        assert len(p) <= 512
+        return p + b'\x00' * (512 - len(p))
+
+    # BW1 Hilbert (int_main_m.1/.2) & Hilda (int_main_f.1/.2) textures + 512 B palettes
+    hilda_tex = bw1_bmd[3696 : 3696 + 65536]
+    hilbert_tex = bw1_bmd[69232 : 69232 + 65536]
+    hilda_pal = _pad512(bw1_bmd[135856:136352]) + _pad512(bw1_bmd[136352:136864])
+    hilbert_pal = _pad512(bw1_bmd[136864:137344]) + _pad512(bw1_bmd[137344:137856])
+
+    # BW2 Nate (slots 2,3 of f22) & Rosa (slots 0,1 of f22)
+    b2_tex_off, b2_pltt_off = 3888, 135024
+    w2_tex_off, w2_pltt_off = 3840, 134992
+    rosa_tex = f22[b2_tex_off : b2_tex_off + 65536]
+    nate_tex = f22[b2_tex_off + 65536 : b2_tex_off + 131072]
+    rosa_pal = f22[b2_pltt_off : b2_pltt_off + 1024]
+    nate_pal = f22[b2_pltt_off + 1024 : b2_pltt_off + 2048]
+
+    def _make(base: bytes, t_off: int, p_off: int,
+              right_tex: bytes, right_pal: bytes,
+              left_tex: bytes, left_pal: bytes) -> bytes:
+        buf = bytearray(base)
+        buf[t_off : t_off + 65536] = right_tex
+        buf[t_off + 65536 : t_off + 131072] = left_tex
+        buf[p_off : p_off + 1024] = right_pal
+        buf[p_off + 1024 : p_off + 2048] = left_pal
+        return bytes(buf)
+
+    b2_boy  = _make(f22, b2_tex_off, b2_pltt_off, hilbert_tex, hilbert_pal, nate_tex, nate_pal)
+    b2_girl = _make(f22, b2_tex_off, b2_pltt_off, hilda_tex,   hilda_pal,   rosa_tex, rosa_pal)
+    w2_boy  = _make(f23, w2_tex_off, w2_pltt_off, hilbert_tex, hilbert_pal, nate_tex, nate_pal)
+    w2_girl = _make(f23, w2_tex_off, w2_pltt_off, hilda_tex,   hilda_pal,   rosa_tex, rosa_pal)
+    return b2_boy, b2_girl, w2_boy, w2_girl
+
+
+def build_bw1_trainer_card_assets(
+    n39_bb: ndspy.narc.NARC, rom_bw1: ndspy.rom.NintendoDSRom
+) -> list[bytes]:
+    """Build BW1 Trainer Card assets for a/0/3/9[98..111] (1 RGCN + 13 rank NCLRs)."""
+    assert len(n39_bb.files) == 98, f'Expected 98 files in BB2 a/0/3/9, got {len(n39_bb.files)}'
+    n40_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/0/4/0')])
+    bw1_rgcn = bytes(n40_1.files[31])
+    assert bw1_rgcn[:4] == b'RGCN' and len(bw1_rgcn) == 7104
+    bw1_pal = bytes(n40_1.files[5])
+    t1 = bw1_pal.find(b'TTLP')
+    assert t1 >= 0 and len(bw1_pal) == 552
+    # Rows 4 (Hilbert) and 5 (Hilda): 64 B at TTLP + 0x18 + 4*32
+    bw1_rows45 = bw1_pal[t1 + 0x18 + 4 * 32 : t1 + 0x18 + 6 * 32]
+    assert len(bw1_rows45) == 64
+
+    out = [bw1_rgcn]
+    for pal_idx in (8, 9, 10, 11, 12, 13, 14, 18, 19, 20, 21, 22, 23):
+        p = bytearray(n39_bb.files[pal_idx])
+        t2 = p.find(b'TTLP')
+        assert t2 >= 0 and len(p) == 552
+        p[t2 + 0x18 + 4 * 32 : t2 + 0x18 + 6 * 32] = bw1_rows45
+        out.append(bytes(p))
+    return out
+
+
+def build_bw1_mini_sprite_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes]:
+    """Extract BW1 mini walking sprites for a/0/3/0[26..29] from BW1 a/0/3/1[4..7]."""
+    n31_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/0/3/1')])
+    out = [bytes(n31_1.files[i]) for i in (4, 5, 6, 7)]
+    assert [len(x) for x in out] == [552, 12336, 552, 12336]
+    return out
+
+
+def build_bw1_fly_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes]:
+    """Extract BW1 Fly animation 3D BMD0s for a/1/1/6[310..313] from BW1 a/1/1/5[58,66,107,111]."""
+    n115_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/1/1/5')])
+    out = [bytes(n115_1.files[i]) for i in (58, 66, 107, 111)]
+    assert [len(x) for x in out] == [27600, 28132, 27600, 28132]
+    assert all(x[:4] == b'BMD0' for x in out)
+    return out
+
+
+def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes]:
+    """Extract BW1 Xtransceiver portraits + eyes/mouth for a/1/3/2[201..214] from BW1 a/1/3/1."""
+    n131_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/1/3/1')])
+    # Girl (Hilda): pal 20, ncgr 28,29, eye/mouth 47,48,49,50 -> [201..207]
+    # Boy (Hilbert): pal 21, ncgr 30,31, eye/mouth 51,52,53,54 -> [208..214]
+    indices = (20, 28, 29, 47, 48, 49, 50, 21, 30, 31, 51, 52, 53, 54)
+    out = [bytes(n131_1.files[i]) for i in indices]
+    assert len(out[0]) == 570 and len(out[1]) == 24640 and len(out[7]) == 570 and len(out[8]) == 24640
+    return out
+
+
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
-                rom_cw: ndspy.rom.NintendoDSRom, rom_def: ndspy.rom.NintendoDSRom):
+                rom_cw: ndspy.rom.NintendoDSRom, rom_def: ndspy.rom.NintendoDSRom,
+                rom_bw1: ndspy.rom.NintendoDSRom):
     """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, 3D Backgrounds (a/0/1/1 & a/1/5/1), and remapped AI scripts (a/1/6/9)."""
     # 1. a/0/0/2: Battle Scan [2] + Definitive battle message [17, 19], TM120-125 [63, 64], Move descs/names [402, 403]
     fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
@@ -1736,9 +1868,10 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb.files[2] = bytes(n002_cw.files[2])
     for idx in DEF_002_MOVE_INDICES:
         n002_bb.files[idx] = bytes(n002_def.files[idx])
+    n002_bb.files[54] = patch_gen5_text_table(bytes(n002_bb.files[54]), INTRO_BW1_TEXT_UPDATES)
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
     rom_bb.files[fid_002_bb] = n002_bb.save()
-    print(f'  Merged a/0/0/2: Battle Scan [2] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375]')
+    print(f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375]')
 
     # 1b. Definitive Edition moves, learnsets, egg moves, animations, and TM120-125 compatibility/items/mart
     # Assert a/0/1/6 ONLY modifies TM bitfield bytes 40..51 (no stat/ability/type changes!)
@@ -1926,13 +2059,39 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     print(f'  Patched Pokédex NavBar Sprites (a/1/5/7): appended native MOVES 32x24 button (NCGR {len(ncgr_m)} B, NCER {len(ncer_m)} B, NANR {len(nanr_m)} B)')
 
     # 8. Intro Trainer Skin Picker White 2 3D Models (a/1/6/8[33]=Boy, [34]=Girl)
+    #    + BW1 vs BW2 Trainer Style Picker Models (a/1/6/8[35..38])
     fid_168_bb = rom_bb.filenames.idOf('a/1/6/8')
     n168_bb = ndspy.narc.NARC(rom_bb.files[fid_168_bb])
     w2_boy_bmd, w2_girl_bmd = build_intro_white2_skin_bmds(n168_bb)
-    n168_bb.files.append(w2_boy_bmd)
-    n168_bb.files.append(w2_girl_bmd)
+    b2_st_boy, b2_st_girl, w2_st_boy, w2_st_girl = build_intro_bw1_style_bmds(n168_bb, rom_bw1)
+    n168_bb.files.extend([w2_boy_bmd, w2_girl_bmd, b2_st_boy, b2_st_girl, w2_st_boy, w2_st_girl])
     rom_bb.files[fid_168_bb] = n168_bb.save()
-    print(f'  Patched Intro 3D Models (a/1/6/8): appended White 2 skin picker BMD0s [33]=Boy ({len(w2_boy_bmd)} B), [34]=Girl ({len(w2_girl_bmd)} B)')
+    print(f'  Patched Intro 3D Models (a/1/6/8): appended W2 skin [33..34] & BW1/BW2 style picker [35..38] ({len(n168_bb.files)} files)')
+
+    # 9. Original BW1 Protagonist Assets (Hilbert & Hilda): Mini Sprites, Trainer Card, Fly BMD0s, Xtransceiver
+    fid_030 = rom_bb.filenames.idOf('a/0/3/0')
+    n030 = ndspy.narc.NARC(rom_bb.files[fid_030])
+    assert len(n030.files) == 26
+    n030.files.extend(build_bw1_mini_sprite_assets(rom_bw1))
+    rom_bb.files[fid_030] = n030.save()
+
+    fid_039 = rom_bb.filenames.idOf('a/0/3/9')
+    n039 = ndspy.narc.NARC(rom_bb.files[fid_039])
+    n039.files.extend(build_bw1_trainer_card_assets(n039, rom_bw1))
+    rom_bb.files[fid_039] = n039.save()
+
+    fid_116 = rom_bb.filenames.idOf('a/1/1/6')
+    n116 = ndspy.narc.NARC(rom_bb.files[fid_116])
+    assert len(n116.files) == 310
+    n116.files.extend(build_bw1_fly_assets(rom_bw1))
+    rom_bb.files[fid_116] = n116.save()
+
+    fid_132 = rom_bb.filenames.idOf('a/1/3/2')
+    n132 = ndspy.narc.NARC(rom_bb.files[fid_132])
+    assert len(n132.files) == 201
+    n132.files.extend(build_bw1_xtransceiver_assets(rom_bw1))
+    rom_bb.files[fid_132] = n132.save()
+    print('  Installed BW1 protagonist assets: a/0/3/0[26..29], a/0/3/9[98..111], a/1/1/6[310..313], a/1/3/2[201..214]')
 
 
 def crc16_modbus(data: bytes) -> int:
@@ -1951,7 +2110,7 @@ def main():
     args = parser.parse_args()
     out_rom = args.out or 'roms/boundless_black2_enhanced.nds'
 
-    print('=== Step 1: Load compiled payload, validate 17-feature registry & relocate Overworld Encounters ===')
+    print('=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters ===')
     with open('build/payload.bin', 'rb') as f:
         payload_bytes = f.read()
     ost_c = load_ost_patch_data()
@@ -1968,10 +2127,15 @@ def main():
         check=True,
     )
     apply_bps_patch('roms/boundless_black2.nds', DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256)
+    bw1_path = find_vanilla_black1()
+    assert bw1_path is not None, (
+        'Missing clean Pokémon Black/White 1 ROM (set BLACK1_ROM or place in ~/ROMS/Pokémon/NDS/)'
+    )
     rom_bb    = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
     rom_clean = ndspy.rom.NintendoDSRom.fromFile('roms/boundless_black2.nds')
     rom_cw    = ndspy.rom.NintendoDSRom.fromFile('roms/cascade_white.nds')
     rom_def   = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
+    rom_bw1   = ndspy.rom.NintendoDSRom.fromFile(str(bw1_path))
 
     print('\n=== Step 3: Patch ARM9 (Collection r29.1 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
@@ -1979,8 +2143,8 @@ def main():
     print('\n=== Step 4: Patch Overlays (Collection r29.1 + OST + Def moves + all 17 Layer 1 features) ===')
     patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks)
 
-    print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, PWT, SDAT) ===')
-    merge_narcs(rom_bb, rom_clean, rom_cw, rom_def)
+    print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
+    merge_narcs(rom_bb, rom_clean, rom_cw, rom_def, rom_bw1)
 
     # OST PWT music table (a/2/4/7, fid 594)
     pwt_fid = ost_c['pwtFID']

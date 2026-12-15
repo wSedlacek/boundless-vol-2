@@ -132,7 +132,8 @@ PAYLOAD_OBJS := \
 	build/ai_overhaul.o \
 	build/ability_modernization.o \
 	build/battle_info.o \
-	build/capture_swap.o
+	build/capture_swap.o \
+	build/bw1_trainers.o
 
 build/battle_scan.o: src/battle_scan.c src/bw2_addrs.h
 	@mkdir -p build
@@ -183,6 +184,10 @@ build/battle_info.o: src/battle_info.c src/bw2_addrs.h
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
 build/capture_swap.o: src/capture_swap.c
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/bw1_trainers.o: src/bw1_trainers.c src/bw2_addrs.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 

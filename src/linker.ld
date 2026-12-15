@@ -83,3 +83,7 @@ Hook_CapSwap_OV165_IsEgg = c_hook_capswap_ov165_is_egg;
 Hook_BattleBag_DrawQty = c_hook_battle_bag_draw_qty;
 Hook_OW_WildEncounter_Gate = c_hook_ow_wild_encounter;
 Hook_BattleInfo_PrintMoveName = c_hook_print_move_name;
+Hook_Intro_InitSkin = c_hook_intro_init_skin;
+Hook_Intro_PickSkin = c_hook_intro_pick_skin;
+Hook_Skin_Remap32 = c_hook_skin_remap32;
+Hook_Skin_Remap8_Read = c_hook_skin_remap8_read;

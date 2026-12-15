@@ -661,6 +661,10 @@ uint32_t c_hook_intro_g3d_new_scene(void* mgr, const G3dSceneSetup* origSetup) {
             w2Res[0].fileId = 33u; // White 2 Boy skin picker BMD0
         } else if (origBmd == 32u) {
             w2Res[0].fileId = 34u; // White 2 Girl skin picker BMD0
+        } else if (origBmd == 35u) {
+            w2Res[0].fileId = 37u; // White 2 Boy BW1/BW2 style picker BMD0
+        } else if (origBmd == 36u) {
+            w2Res[0].fileId = 38u; // White 2 Girl BW1/BW2 style picker BMD0
         }
         G3dSceneSetup w2Setup;
         w2Setup.res = w2Res;
