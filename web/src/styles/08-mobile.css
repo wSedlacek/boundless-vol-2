@@ -476,8 +476,10 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   #mv-tbl td:nth-child(6)::before { content: "PP "; opacity: .62; font-weight: 700; }
   #mv-tbl td:nth-child(7) { order: 7; flex: 1 0 100%; font-size: 11.5px; padding-top: 5px; margin-top: 1px; border-top: 1px dashed #cbd5e1; }
   html[data-theme="dark"] #mv-tbl td:nth-child(7) { border-top-color: #27272a; }
-  #app-econ .data-tbl { table-layout: auto; width: 100%; font-size: 11.5px; }
-  #app-econ .data-tbl th, #app-econ .data-tbl td { padding: 6px 6px; white-space: normal; word-break: break-word; }
+  .mart-dir-card { padding: 10px 10px; gap: 8px; }
+  .mart-dir-hdr { flex-wrap: wrap; gap: 6px; }
+  .mart-dir-hdr-l { flex-direction: column; gap: 5px; }
+  .mart-dir-item { font-size: 11px; padding: 4px 7px; }
 
   /* Trainer's School Zero-Scroll Tables on Mobile */
   .stage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

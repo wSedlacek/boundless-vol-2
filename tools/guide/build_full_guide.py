@@ -12,12 +12,13 @@ Volume 1: Deluxe Walkthrough & Reference Manual
       * All 1,138 Active Trainers (29 Milestone Boss Spreads + Story/Gym/Rival/Rematch Bosses +
         all 1,004 Route Trainers placed by region & level band, filterable by format/search,
         showing full teams, abilities, items, and 4 moves)
-  - Appendices A-E:
-      * Complete TM01-TM125 Directory (live ROM move stats + a/0/2/4 prices + sources)
+  - Appendices A-I:
+      * Complete TM01-TM199 Directory (live ROM move stats + a/0/2/4 prices + sources)
       * All 20 Hidden Grottos (exact Pokémon tiers/rates + all visible & hidden loot)
-      * Complete PokéMart Stock & 32 Price Reductions
-      * All 28 Smoothed Evolutions
-      * All 282 Rebalanced Moves (searchable Base -> Redux table)
+      * Complete PokéMart & Shop Directory (every active Unova & Johto mart compiled live from a/2/8/2)
+      * Complete Moves Directory (all playable moves with live ROM stats & descriptions from a/0/2/1)
+      * Static Legendaries, Mythicals, Ultra Beasts, Gift Pokémon, In-Game Trades, Mega Stones & Key Items
+      * Hidden Secrets, Ultra Warp Ride, Battle Venues, Wild Held Items, Shiny Odds & 25-Nature Matrix
 
 Volume 2: National Pokédex Companion (All 1,062+ Playable Species & Alternate Forms)
   - Real in-game Gen 1-5 96x96 battle sprites decoded directly from a/0/0/4 (+ crisp Gen 6-9/Form art)
@@ -517,6 +518,71 @@ MART_LABELS = {
     29: 'Opelucid Ice/Dragon Resist-Berry Counter',
     31: 'Humilau Premier Competitive Held-Item Counter',
 }
+
+# Complete ROM-verified directory of every active PokéMart & Shop in Unova & Johto (a/2/8/2 + a/0/5/6).
+# Tuple: (mart_id, category, title, subtitle, badge_tag, short_tm_label)
+ROM_MART_DIRECTORY: list[tuple[int, str, str, str, str, str]] = [
+    # Standard Badge-Scaled PokéMart (available at all 27 Unova & Johto Pokémon Center / Mart counters)
+    (0,   'tiers',       'Standard PokéMart — Tier 0',          'All Pokémon Centers & Johto Marts · Starter stock',                  '0 Badges',        'Standard Mart (0+ Badges)'),
+    (1,   'tiers',       'Standard PokéMart — Tier 1',          'All Pokémon Centers & Johto Marts · Unlocks after Cheren',           '1–2 Badges',      'Standard Mart (1+ Badges)'),
+    (2,   'tiers',       'Standard PokéMart — Tier 2',          'All Pokémon Centers & Johto Marts · Unlocks after Burgh',            '3–4 Badges',      'Standard Mart (3+ Badges)'),
+    (3,   'tiers',       'Standard PokéMart — Tier 3',          'All Pokémon Centers & Johto Marts · Unlocks after Clay',             '5–6 Badges',      'Standard Mart (5+ Badges)'),
+    (4,   'tiers',       'Standard PokéMart — Tier 4',          'All Pokémon Centers & Johto Marts · Unlocks after Drayden',          '7 Badges',        'Standard Mart (7+ Badges)'),
+    (5,   'tiers',       'Standard PokéMart — Tier 5',          'All Pokémon Centers & Pokémon League · Full stones & endgame TMs',   '8 Badges',        'Standard Mart (8 Badges)'),
+    # Unova Town Specialty Clerks (2nd Counter inside Pokémon Centers)
+    (27,  'unova_towns', 'Aspertia City — Specialty Clerk',     'Aspertia City Pokémon Center · Mail stationery',                     'Unova Story',     'Aspertia City Mart'),
+    (30,  'unova_towns', 'Floccesy Town — Specialty Clerk',     'Floccesy Town Pokémon Center · Mail stationery',                     'Unova Story',     'Floccesy Town Mart'),
+    (28,  'unova_towns', 'Virbank City — Specialty Clerk',      'Virbank City Pokémon Center · Resist Berries & Terrain Gear',        'Unova Story',     'Virbank City Mart'),
+    (9,   'unova_towns', 'Castelia City — Specialty Clerk',     'Castelia City Pokémon Center · Berries, Black Sludge & SilverPowder','Unova Story',     'Castelia City Mart'),
+    (10,  'unova_towns', 'Nimbasa City — Specialty Clerk',      'Nimbasa City Pokémon Center · Screens & Tactical TMs',               'Unova Story',     'Nimbasa City Mart'),
+    (11,  'unova_towns', 'Driftveil City — Specialty Clerk',    'Driftveil City Pokémon Center · Weather Rocks, Herbs & Helmet',      'Unova Story',     'Driftveil City Mart'),
+    (12,  'unova_towns', 'Mistralton City — Specialty Clerk',   'Mistralton City Pokémon Center · Weather & Flying TMs',              'Unova Story',     'Mistralton City Mart'),
+    (31,  'unova_towns', 'Lentimas Town — Specialty Clerk',     'Lentimas Town Pokémon Center · Choice Items, Focus Sash & Life Orb', 'Unova Story',     'Lentimas Town Mart'),
+    (18,  'unova_towns', 'Undella Town — Specialty Clerk',      'Undella Town Pokémon Center · Resist Berries & Terrain Seeds',       'Unova Story',     'Undella Town Mart'),
+    (17,  'unova_towns', 'Lacunosa Town — Specialty Clerk',     'Lacunosa Town Pokémon Center · High-Power Coverage TMs',             'Unova Story',     'Lacunosa Town Mart'),
+    (14,  'unova_towns', 'Opelucid City — Specialty Clerk',     'Opelucid City Pokémon Center · Leftovers, Eviolite & Status Orbs',   'Unova Story',     'Opelucid City Mart'),
+    (29,  'unova_towns', 'Humilau City — Specialty Clerk',      'Humilau City Pokémon Center · Ice/Dragon Berries & Weather Rocks',   'Unova Story',     'Humilau City Mart'),
+    (15,  'unova_towns', 'Victory Road — Specialty Clerk',      'Unova Victory Road Pokémon Center · Specialty Poké Balls',           'Unova League',    'Victory Road Mart'),
+    (16,  'unova_towns', 'Pokémon League — Specialty Clerk',    'Pokémon League Lobby · Specialty Poké Balls',                        'Unova League',    'Pokémon League Mart'),
+    (6,   'unova_towns', 'Accumula Town — Specialty Clerk',     'Accumula Town Pokémon Center · Balls, Berries & Soothe Bell',        'Unova Postgame',  'Accumula Town Mart'),
+    (7,   'unova_towns', 'Striaton City — Specialty Clerk',     'Striaton City Pokémon Center · Setup & Stat-Boosting TMs',           'Unova Postgame',  'Striaton City Mart'),
+    (8,   'unova_towns', 'Nacrene City — Specialty Clerk',      'Nacrene City Pokémon Center · Mail stationery',                      'Unova Postgame',  'Nacrene City Mart'),
+    (13,  'unova_towns', 'Icirrus City — Specialty Clerk',      'Icirrus City Pokémon Center · Heavy-Duty Boots, Goggles & Power Herb', 'Unova Postgame',  'Icirrus City Mart'),
+    (19,  'unova_towns', 'Black City / White Forest — Clerk',   'Black City / White Forest Pokémon Center · Mail stationery',         'Unova Postgame',  'Black City / White Forest Mart'),
+    # Unova Major Shopping Hubs (Driftveil Market, PWT Grounds, Shopping Mall Nine)
+    (21,  'unova_hubs',  'Driftveil Market — Herb Shop',        'Driftveil City Market · Bitter Herbal Medicine',                     'Driftveil Hub',   'Driftveil Market'),
+    (22,  'unova_hubs',  'Driftveil Market — Incense & Gear',   'Driftveil City Market · Breeding Incenses & Held Items',             'Driftveil Hub',   'Driftveil Market'),
+    (86,  'unova_hubs',  'Driftveil Market — Evolution Items',  'Driftveil City Market · All 42 Evolution Stones & Items (also Goldenrod 5F)', 'Driftveil Hub', 'Driftveil Market'),
+    (96,  'unova_hubs',  'Driftveil Market — Kalos Mega Stones','Driftveil City Market · Chesnaughtite, Delphoxite & Greninjite',       'Driftveil Hub',   'Driftveil Market'),
+    (98,  'unova_hubs',  'Driftveil Market — Silvally Memories','Driftveil City Market · All 17 Type Memories for Silvally',            'Driftveil Hub',   'Driftveil Market'),
+    (80,  'unova_hubs',  'PWT — Ability, Cap & Mint Shop',      'PWT Grounds · Reminder Girl (Ability Patch, Bottle Caps & 21 Mints)','PWT Grounds',     'PWT Grounds'),
+    (101, 'unova_hubs',  'PWT — EV Training Doctor',            'PWT Grounds · Discount Vitamins, EV Berries & Fresh Start Mochi',      'PWT Grounds',     'PWT Grounds'),
+    (102, 'unova_hubs',  'PWT — Veteran Competitive Gear',      'PWT Grounds · All 36 Competitive Held Items & Berries',              'PWT Grounds',     'PWT Grounds'),
+    (23,  'unova_hubs',  'Shopping Mall Nine — 1F Medicine',    'Route 9 Department Store · Potions, Status Heals & Repels',          'Mall Nine 1F',    'Shopping Mall Nine 1F'),
+    (25,  'unova_hubs',  'Shopping Mall Nine — 1F Poké Balls',  'Route 9 Department Store · Standard & Specialty Poké Balls + Mail',  'Mall Nine 1F',    'Shopping Mall Nine 1F'),
+    (20,  'unova_hubs',  'Shopping Mall Nine — 2F Battle Gear', 'Route 9 Dept. Store (also Nacrene City) · X-Items & Competitive Gear','Mall Nine 2F',   'Shopping Mall Nine 2F'),
+    (26,  'unova_hubs',  'Shopping Mall Nine — 2F Vitamins & TMs','Route 9 Department Store · Vitamins & Terrain/Coverage TMs',         'Mall Nine 2F',    'Shopping Mall Nine 2F'),
+    (103, 'unova_hubs',  'Shopping Mall Nine — 3F Expanded TMs','Route 9 Department Store · 61 Classic & Expanded TMs (TM120–TM199)',   'Mall Nine 3F',    'Shopping Mall Nine 3F'),
+    (88,  'unova_hubs',  'Shopping Mall Nine — 3F Mega Stones', 'Route 9 Department Store · Mega Stones Counter',                     'Mall Nine 3F',    'Shopping Mall Nine 3F'),
+    (100, 'unova_hubs',  'Shopping Mall Nine — 3F Sonia’s G-Max Stones', 'Route 9 Dept. Store · Sonia (19 Gigantamax Mega Stones)',     'Mall Nine 3F',    'Shopping Mall Nine 3F'),
+    # Johto Department Store, Underground & Town Shops
+    (81,  'johto',       'Goldenrod Dept. Store — 2F Medicine', 'Goldenrod City Dept. Store · Potions, Revives & Status Heals',       'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
+    (82,  'johto',       'Goldenrod Dept. Store — 2F Balls & Field', 'Goldenrod City Dept. Store · Poké Balls, Repels, Rope & Mail',    'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
+    (83,  'johto',       'Goldenrod Dept. Store — 3F Battle Gear', 'Goldenrod City Dept. Store · X-Items & 36 Competitive Held Items',  'Goldenrod 3F',    'Goldenrod Dept. Store 3F'),
+    (84,  'johto',       'Goldenrod Dept. Store — 4F Vitamins', 'Goldenrod City Dept. Store (also Safari Zone Gate) · Stat Vitamins', 'Goldenrod 4F',    'Goldenrod Dept. Store 4F'),
+    (85,  'johto',       'Goldenrod Dept. Store — 5F TMs',      'Goldenrod City Dept. Store · 20 Classic & Utility TMs',              'Goldenrod 5F',    'Goldenrod Dept. Store 5F'),
+    (86,  'johto',       'Goldenrod Dept. Store — 5F Evolution Items', 'Goldenrod City Dept. Store · All 42 Evolution Stones & Items (also Driftveil)', 'Goldenrod 5F', 'Goldenrod Dept. Store 5F'),
+    (87,  'johto',       'Goldenrod Underground — Herb Shop',   'Goldenrod Tunnel · Bitter Herbal Medicine',                          'Goldenrod Tunnel','Goldenrod Underground'),
+    (95,  'johto',       'Cherrygrove City — Specialty Clerk',  'Cherrygrove City PokéMart · Heal Ball & Greet Mail',                 'Johto Town',      'Cherrygrove City Mart'),
+    (91,  'johto',       'Violet City — Specialty Clerk',       'Violet City PokéMart · Heal Ball, Net Ball & Inquiry Mail',          'Johto Town',      'Violet City Mart'),
+    (92,  'johto',       'Azalea Town — Specialty Clerk',       'Azalea Town PokéMart · Heal Ball, Net Ball & Favored Mail',          'Johto Town',      'Azalea Town Mart'),
+    (93,  'johto',       'Ecruteak City — Specialty Clerk',     'Ecruteak City PokéMart · Heal Ball, Net Ball & Greet Mail',          'Johto Town',      'Ecruteak City Mart'),
+    (94,  'johto',       'Olivine City — Specialty Clerk',      'Olivine City PokéMart · Heal Ball, Net Ball & Like Mail',            'Johto Town',      'Olivine City Mart'),
+    (89,  'johto',       'Mahogany Town — Souvenir Shop',       'Mahogany Town · RageCandyBar & Travel Supplies',                     'Johto Town',      'Mahogany Souvenir Shop'),
+    (90,  'johto',       'Blackthorn City — Specialty Clerk',   'Blackthorn City PokéMart · Net Ball, Dusk Ball & Greet Mail',        'Johto Town',      'Blackthorn City Mart'),
+    (99,  'johto',       'Safari Zone Gate — Specialty Clerk',  'Johto Safari Zone Gate · Nest, Dusk, Quick Balls & Mail',            'Johto Town',      'Safari Zone Gate Mart'),
+    (97,  'johto',       'Indigo Plateau — League Mart',        'Indigo Plateau Reception · Endgame Healing & Ultra Balls',           'Johto League',    'Indigo Plateau Mart'),
+]
 
 # Interactive chapter pins positioned over the real 256x168 in-game Unova Town Map (a/0/8/4)
 # Coordinates in % of the 256x168 map image
@@ -1445,6 +1511,9 @@ def main() -> None:
     n021_bs = ndspy.narc.NARC(rom_base.getFileByName('a/0/2/1'))
     n024_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/2/4'))
     n025_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/2/5'))
+    n282_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/2/8/2'))
+    n283_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/2/8/3'))
+    mart_counts_rx = bytes(n283_rx.files[0])
     # Decode official in-game text banks early so Big Cards (solo rosters) & modals share ROM descriptions
     n002_dex = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/0/2')])
     dex_desc_442 = decode_gen5_text(bytes(n002_dex.files[442]))
@@ -1563,7 +1632,7 @@ def main() -> None:
         'ch-8': (20870, 40124), 'ch-9': (38127, 73830), 'unova-backtracking': (19051, 35977),
         'ch-10': (109537, 210935), 'ch-11': (43691, 78584), 'ch-12': (59872, 112146),
         'ch-13': (47335, 88844), 'app-tms': (4294, 13296), 'app-grottos': (4122, 10764),
-        'app-moves': (9327, 26790), 'app-legends': (8210, 23838),
+        'app-econ': (14500, 32000), 'app-moves': (27000, 76000), 'app-legends': (8210, 23838),
         'app-trades': (4130, 11455), 'app-megastones': (12651, 37602),
     }
     def _lazy_sec_style(sec_id: str) -> str:
@@ -1731,13 +1800,58 @@ def main() -> None:
     ext_tm_bit_map = build_ext_tm_bit_map(rom_rx) # move_id -> tml_index (101..254 for TM96-TM199 + HM07)
     tml1_raw = bytes(n025_rx.files[TML1_FILE_IDX])
 
-    # Reverse map bit -> TM label + move name
+    # Parse live compiled ROM PokéMarts (a/2/8/2 + a/2/8/3 + per-mart custom prices / a/0/2/4)
+    def read_rom_mart_items(mart_id: int) -> list[tuple[int, str, str, int]]:
+        """Return [(item_id, item_name, tm_move_name, price_yen), ...] for a compiled ROM mart."""
+        if mart_id >= len(n282_rx.files):
+            return []
+        raw = bytes(n282_rx.files[mart_id])
+        cnt = mart_counts_rx[mart_id] if mart_id < len(mart_counts_rx) else (len(raw) // 2)
+        if cnt <= 0 or len(raw) < cnt * 2:
+            return []
+        item_ids = [struct.unpack_from('<H', raw, j * 2)[0] for j in range(cnt)]
+        custom_prices: list[int] | None = None
+        sentinel_off = cnt * 2
+        if len(raw) >= sentinel_off + 2 and struct.unpack_from('<H', raw, sentinel_off)[0] == 0xFFFF:
+            price_off = sentinel_off + 2
+            if price_off % 4 != 0:
+                price_off += 2
+            if len(raw) >= price_off + cnt * 4:
+                custom_prices = [struct.unpack_from('<I', raw, price_off + j * 4)[0] for j in range(cnt)]
+        out_items: list[tuple[int, str, str, int]] = []
+        for j, iid in enumerate(item_ids):
+            if iid <= 0 or iid >= len(lut.item_names):
+                continue
+            inm = (lut.item_names[iid] or '').strip()
+            if not inm or inm.startswith('-'):
+                continue
+            base_pr = struct.unpack_from('<H', bytes(n024_rx.files[iid]), 0)[0] * 10 if iid < len(n024_rx.files) else 0
+            pr = custom_prices[j] if (custom_prices and custom_prices[j] > 0) else base_pr
+            mv_nm = ''
+            if iid in tm_move_map:
+                _tmid = tm_move_map[iid]
+                if 0 < _tmid < len(lut.move_names):
+                    mv_nm = lut.move_names[_tmid]
+            out_items.append((iid, inm, mv_nm, pr))
+        return out_items
+
+    # Reverse map bit -> TM label + move name (sourced directly from all active ROM marts!)
     tm_entries: list[dict] = []
     tm_item_to_mart: dict[str, list[str]] = defaultdict(list)
-    for m in marts_all:
-        mlbl = f"Mart {m['mart_id']} (Split {m.get('split', '?')})"
-        for it in (m.get('add_items') or m.get('replace_items') or []):
-            tm_item_to_mart[norm_key(it)].append(mlbl)
+    _tm_std_tier_earliest: dict[str, str] = {}
+    for _mid, _mcat, _mttl, _msub, _mtag, _mshort in ROM_MART_DIRECTORY:
+        for _iid_m, _inm_m, _mv_m, _pr_m in read_rom_mart_items(_mid):
+            if not _inm_m.upper().startswith('TM'):
+                continue
+            _ik_tm = norm_key(_inm_m)
+            if _mcat == 'tiers':
+                if _ik_tm not in _tm_std_tier_earliest:
+                    _tm_std_tier_earliest[_ik_tm] = _mshort
+            else:
+                if _mshort not in tm_item_to_mart[_ik_tm]:
+                    tm_item_to_mart[_ik_tm].append(_mshort)
+    for _ik_tm, _tier_lbl in _tm_std_tier_earliest.items():
+        tm_item_to_mart[_ik_tm].insert(0, _tier_lbl)
     tm_item_to_pickup: dict[str, list[str]] = defaultdict(list)
     for it in items_all:
         tm_item_to_pickup[norm_key(it['new_item'])].append(it.get('zone', ''))
@@ -8512,7 +8626,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Appendices A-E
     # ------------------------------------------------------------------
-    print('[5/6] Building Appendices A-E (TM01-TM125, 20 Grottos, 22 Marts, 28 Evos, 282 Moves)...')
+    print('[5/6] Building Appendices A-I (TM01-TM199, 20 Grottos, Complete PokéMarts, All Moves, Legendaries, Trades, Key Items, Secrets)...')
 
     # Interactive 18x18 Type Chart (Genuine in-game Type icons on BOTH rows AND columns, tight crisp cells!)
     tc_hdr = ''.join(f'<th class="tc-col" data-ti="{i}">{type_badge_img(t, "t-img-tc")}</th>' for i, t in enumerate(TYPE_ORDER))
@@ -8637,63 +8751,90 @@ def main() -> None:
             f'</div>'
         )
 
-    # Appendix C: Price Reductions + Full Marts
-    price_rows = []
-    for p in prices_all:
-        ic = item_img_tag(p['item'])
-        pik = norm_key(p['item'])
-        referenced_items_norm.add(pik)
-        price_rows.append(
-            f'<tr class="clk-row" data-item-link="{html.escape(pik)}"><td class="nw">{ic}<b>{html.escape(p["item"])}</b></td>'
-            f'<td class="pr-new">₽{int(p["price"]):,}</td>'
-            f'<td>{html.escape(p.get("note", ""))}</td></tr>'
-        )
-
-    # Appendix D: Smoothed Evolutions (28) — compact responsive card grid
-    evo_rows = []
-    for ev in sp_cfg.get('evolutions', []):
-        fm_from = int(ev.get('form', 0))
-        fm_to = int(ev.get('target_form', 0))
-        p_from = _safe_pidx(ev['species'], fm_from)
-        p_to = _safe_pidx(ev['target'], fm_to)
-        spr_f = mon_img_tag(ev['species'], fm_from, '', 'enc-spr', ev['species'])
-        spr_t = mon_img_tag(ev['target'], fm_to, '', 'enc-spr', ev['target'])
-        note_e = ev.get('note', '')
-        evo_rows.append(
-            f'<div class="evo-app-card">'
-            f'<div class="evo-app-pair">'
-            f'<span class="clk-inline evo-app-mon" data-dex="{p_from}">{spr_f}<b>{html.escape(ev["species"])}</b></span>'
-            f'<span class="evo-app-arr">→</span>'
-            f'<span class="clk-inline evo-app-mon" data-dex="{p_to}">{spr_t}<b>{html.escape(ev["target"])}</b></span>'
-            f'<span class="pill" style="margin-left:auto;background:#dcfce7;color:#166534">Lv {ev["new_level"]}</span>'
-            f'</div>'
-            f'{f"<div class=evo-app-note>{html.escape(note_e)}</div>" if note_e else ""}'
-            f'</div>'
-        )
-
-    # Appendix E: Rebalanced Moves (282)
-    move_rows = []
-    redux_move_notes: dict[int, str] = {}
-    for mv in mv_cfg.get('moves', []):
-        mname = mv['move']
-        try:
-            mid = lut.move_id(mname)
-            mb = read_move(bytes(n021_bs.files[mid]))
-            mr = read_move(bytes(n021_rx.files[mid]))
-        except Exception:
+    # Appendix C: Complete PokéMart & Shop Directory (ALL active Unova & Johto marts live from a/2/8/2 + a/0/2/4)
+    _MART_CAT_BADGE = {
+        'tiers':       ('#fef3c7', '#92400e'),
+        'unova_towns': ('#dbeafe', '#1d4ed8'),
+        'unova_hubs':  ('#dcfce7', '#166534'),
+        'johto':       ('#ede9fe', '#6d28d9'),
+    }
+    mart_cards: list[str] = []
+    mart_cat_counts: dict[str, int] = defaultdict(int)
+    _covered_mart_ids: set[int] = set()
+    _seen_mart_dom_ids: set[int] = set()
+    for _mid, _mcat, _mttl, _msub, _mtag, _mshort in ROM_MART_DIRECTORY:
+        m_items = read_rom_mart_items(_mid)
+        if not m_items:
             continue
+        _covered_mart_ids.add(_mid)
+        mart_cat_counts[_mcat] += 1
+        _dom_id = f'mart-{_mid}' if _mid not in _seen_mart_dom_ids else f'mart-{_mid}-{_mcat}'
+        _seen_mart_dom_ids.add(_mid)
+        _mbg, _mfg = _MART_CAT_BADGE.get(_mcat, ('#f1f5f9', '#334155'))
+        _item_pills: list[str] = []
+        _q_parts: list[str] = [_mttl, _msub, _mtag, _mshort]
+        for _iid_m, _inm_m, _mv_m, _pr_m in m_items:
+            _ik_m = norm_key(_inm_m)
+            referenced_items_norm.add(_ik_m)
+            _ic_m = item_img_tag(_inm_m)
+            _pr_s = f'₽{_pr_m:,}' if _pr_m > 0 else 'Free'
+            _mv_html = f'<span class="mart-dir-mv">{html.escape(_mv_m)}</span>' if _mv_m else ''
+            _iq = f'{_inm_m} {_mv_m}'.strip().lower()
+            _q_parts.append(_inm_m)
+            if _mv_m:
+                _q_parts.append(_mv_m)
+            _item_pills.append(
+                f'<span class="mart-dir-item clk-link" data-item-link="{html.escape(_ik_m)}" data-iq="{html.escape(_iq)}">'
+                f'{_ic_m}<b class="mart-dir-nm">{html.escape(_inm_m)}</b>{_mv_html}'
+                f'<em class="mart-dir-pr">{_pr_s}</em></span>'
+            )
+        _mq = ' '.join(_q_parts).lower()
+        mart_cards.append(
+            f'<article class="mart-dir-card" id="{_dom_id}" data-mcat="{_mcat}" data-q="{html.escape(_mq)}">'
+            f'<div class="mart-dir-hdr">'
+            f'<div class="mart-dir-hdr-l">'
+            f'<span class="pill" style="background:{_mbg};color:{_mfg}">{html.escape(_mtag)}</span>'
+            f'<div class="mart-dir-titles">'
+            f'<h3 class="mart-dir-ttl">{html.escape(_mttl)}</h3>'
+            f'<div class="mart-dir-sub">{html.escape(_msub)}</div>'
+            f'</div>'
+            f'</div>'
+            f'<span class="mart-dir-cnt">{len(m_items)} items</span>'
+            f'</div>'
+            f'<div class="mart-dir-items">{"".join(_item_pills)}</div>'
+            f'</article>'
+        )
+    _missing_marts = [
+        _mid_chk for _mid_chk in range(len(n282_rx.files))
+        if _mid_chk != 24 and read_rom_mart_items(_mid_chk) and _mid_chk not in _covered_mart_ids
+    ]
+    assert not _missing_marts, f'Active ROM marts missing from Appendix C directory: {_missing_marts}'
+
+    # Appendix D: Complete Moves Directory (ALL playable moves live from a/0/2/1 — no base-game diffs)
+    _MV_CAT_KEY = {0: 'stat', 1: 'phys', 2: 'spec'}
+    _MV_CAT_WORD = {0: 'status', 1: 'physical', 2: 'special'}
+    move_rows: list[str] = []
+    mv_cat_counts: dict[str, int] = defaultdict(int)
+    redux_move_notes: dict[int, str] = {}
+    _all_moves_list: list[tuple[str, int]] = []
+    for _mid_a in range(1, min(len(n021_rx.files), len(lut.move_names))):
+        _mnm_a = (lut.move_names[_mid_a] or '').strip()
+        if not _mnm_a or _mnm_a in ('-', '---', '-----', '???'):
+            continue
+        _all_moves_list.append((_mnm_a, _mid_a))
+    _all_moves_list.sort(key=lambda x: x[0].lower())
+    for mname, mid in _all_moves_list:
+        mr = read_move(bytes(n021_rx.files[mid]))
         t_new = TYPES[mr['type']]
-        cat_lbl, cat_col = CAT_SHORT[mr['category']]
-        _bp_b = str(mb['power']) if mb['power'] > 1 else ('Var' if mb['power'] == 1 else '—')
-        _bp_r = str(mr['power']) if mr['power'] > 1 else ('Var' if mr['power'] == 1 else '—')
-        bp_s = f'{_bp_b}&nbsp;→&nbsp;<b>{_bp_r}</b>' if mb['power'] != mr['power'] else _bp_r
-        _acc_b = f'{mb["accuracy"]}%' if 1 <= mb['accuracy'] <= 100 else '—'
-        _acc_r = f'{mr["accuracy"]}%' if 1 <= mr['accuracy'] <= 100 else '—'
-        acc_s = f'{_acc_b}&nbsp;→&nbsp;<b>{_acc_r}</b>' if mb['accuracy'] != mr['accuracy'] else _acc_r
-        pp_s = f'{mb["pp"]}&nbsp;→&nbsp;<b>{mr["pp"]}</b>' if mb['pp'] != mr['pp'] else str(mr['pp'])
+        _mc_key = _MV_CAT_KEY.get(mr['category'], 'stat')
+        _mc_word = _MV_CAT_WORD.get(mr['category'], 'status')
+        mv_cat_counts[_mc_key] += 1
+        bp_s = str(mr['power']) if mr['power'] > 1 else ('Var' if mr['power'] == 1 else '—')
+        acc_s = f'{mr["accuracy"]}%' if 1 <= mr['accuracy'] <= 100 else '—'
+        pp_s = str(mr['pp'])
         mdesc_tbl = _clean_rom_desc(move_desc_402[mid]) if mid < len(move_desc_402) else ''
         move_rows.append(
-            f'<tr class="clk-row" data-move-link="{mid}" data-q="{html.escape((mname + " " + t_new + " " + mdesc_tbl).lower())}">'
+            f'<tr class="clk-row" data-move-link="{mid}" data-mcat="{_mc_key}" data-q="{html.escape((mname + " " + t_new + " " + _mc_word + " " + mdesc_tbl).lower())}">'
             f'<td class="nw"><b>{html.escape(mname)}</b></td>'
             f'<td class="nw">{type_badge_img(t_new)}</td>'
             f'<td class="nw">{cat_logo_img(mr["category"])}</td>'
@@ -10253,8 +10394,8 @@ def main() -> None:
           <div class="tb-ref-grid">
             <a class="tb-ref-item" href="#app-tms" onclick="closeRefMenu()">💿 TM01–TM199</a>
             <a class="tb-ref-item" href="#app-grottos" onclick="closeRefMenu()">🌳 Hidden Grottos</a>
-            <a class="tb-ref-item" href="#app-econ" onclick="closeRefMenu()">🛒 Economy &amp; Marts</a>
-            <a class="tb-ref-item" href="#app-moves" onclick="closeRefMenu()">⚡ Moves &amp; Evos</a>
+            <a class="tb-ref-item" href="#app-econ" onclick="closeRefMenu()">🛒 PokéMarts &amp; Shops</a>
+            <a class="tb-ref-item" href="#app-moves" onclick="closeRefMenu()">⚡ Moves Directory</a>
             <a class="tb-ref-item" href="#app-legends" onclick="closeRefMenu()">✨ Legendaries</a>
             <a class="tb-ref-item" href="#app-trades" onclick="closeRefMenu()">🔄 Trades (35)</a>
             <a class="tb-ref-item" href="#app-megastones" onclick="closeRefMenu()">💎 Mega &amp; Key Items</a>
@@ -10500,8 +10641,8 @@ def main() -> None:
     <div class="toc-ref-shelf">
       <a class="toc-ref-tile" href="#app-tms"><span class="toc-ref-ico">💿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix A</span><span class="toc-ref-t">TM01–TM199 Directory</span></div><span class="toc-cap">199 TMs</span></a>
       <a class="toc-ref-tile" href="#app-grottos"><span class="toc-ref-ico">🌿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix B</span><span class="toc-ref-t">Hidden Grottos (All 20)</span></div><span class="toc-cap">HA Spawns</span></a>
-      <a class="toc-ref-tile" href="#app-econ"><span class="toc-ref-ico">🛒</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix C</span><span class="toc-ref-t">PokéMarts &amp; Evolution Levels</span></div><span class="toc-cap">32 + 28</span></a>
-      <a class="toc-ref-tile" href="#app-moves"><span class="toc-ref-ico">⚡</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix D</span><span class="toc-ref-t">Updated Moves Reference</span></div><span class="toc-cap">282 Moves</span></a>
+      <a class="toc-ref-tile" href="#app-econ"><span class="toc-ref-ico">🛒</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix C</span><span class="toc-ref-t">PokéMarts &amp; Shops Directory</span></div><span class="toc-cap">{len(mart_cards)} Marts</span></a>
+      <a class="toc-ref-tile" href="#app-moves"><span class="toc-ref-ico">⚡</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix D</span><span class="toc-ref-t">Complete Moves Directory</span></div><span class="toc-cap">{len(move_rows)} Moves</span></a>
       <a class="toc-ref-tile" href="#app-legends"><span class="toc-ref-ico">⭐</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix E</span><span class="toc-ref-t">Legendaries, Mythicals &amp; Gifts</span></div><span class="toc-cap">{len(legend_rows)} Entries</span></a>
       <a class="toc-ref-tile" href="#app-trades"><span class="toc-ref-ico">🤝</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix F</span><span class="toc-ref-t">In-Game Trades Compendium</span></div><span class="toc-cap">{len(trade_rows)} Trades</span></a>
       <a class="toc-ref-tile" href="#app-megastones"><span class="toc-ref-ico">💎</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix G</span><span class="toc-ref-t">Mega Stones, Tools &amp; Vendors</span></div><span class="toc-cap">{len(key_item_rows)} Items</span></a>
@@ -10611,17 +10752,17 @@ def main() -> None:
     view_ref_inner = f'''<section class="appendix ref-view-top" id="vol-ref">
   <div class="dex-view-hdr">
     <div>
-      <div class="sec-eyebrow">Reference Compendium · Appendices A–H</div>
+      <div class="sec-eyebrow">Reference Compendium · Appendices A–I</div>
       <h2 style="margin:0 0 6px;font-size:24px;font-weight:900">Complete Reference Compendium</h2>
     </div>
   </div>
   <p style="font-size:13px;color:#475569;margin:0">
-    Every Technical Machine, Hidden Grotto, PokéMart price, updated move &amp; evolution, static Legendary &amp; gift, in-game trade, Mega Stone, key item, secret, and battle venue in Boundless Black 2 Redux—compiled live from the ROM.
+    Every Technical Machine, Hidden Grotto, PokéMart &amp; shop inventory, move, static Legendary &amp; gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Redux—compiled live from the ROM.
   </p>
   <nav class="ref-jump-bar" id="ref-jump-bar" aria-label="Jump to Appendix">
     <a class="ref-jump-pill" href="#app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
     <a class="ref-jump-pill" href="#app-grottos" data-ref-sec="app-grottos">🌳 Hidden Grottos</a>
-    <a class="ref-jump-pill" href="#app-econ" data-ref-sec="app-econ">🛒 Marts &amp; Evos</a>
+    <a class="ref-jump-pill" href="#app-econ" data-ref-sec="app-econ">🛒 PokéMarts ({len(mart_cards)})</a>
     <a class="ref-jump-pill" href="#app-moves" data-ref-sec="app-moves">⚡ Moves ({len(move_rows)})</a>
     <a class="ref-jump-pill" href="#app-legends" data-ref-sec="app-legends">✨ Legendaries ({len(legend_rows)})</a>
     <a class="ref-jump-pill" href="#app-trades" data-ref-sec="app-trades">🔄 Trades ({len(trade_rows)})</a>
@@ -10663,32 +10804,38 @@ def main() -> None:
   </template>
 </section>
 
-<section class="appendix" id="app-econ">
+<section class="appendix lazy-sec" id="app-econ"{_lazy_sec_style("app-econ")}>
   <div class="sec-eyebrow">Volume 1 · Appendix C</div>
-  <h2 style="margin:0 0 12px;font-size:22px;font-weight:900">PokéMart Prices &amp; Updated Evolution Levels</h2>
-  <div class="spread-2col">
-    <div>
-      <h4 class="sec-subhdr" style="margin-top:0">💰 Notable PokéMart Prices (32)</h4>
-      <div class="tbl-scroll">
-      <table class="data-tbl">
-        <thead><tr><th>Item</th><th>Price</th><th>Notes</th></tr></thead>
-        <tbody>{"".join(price_rows)}</tbody>
-      </table>
-      </div>
-    </div>
-    <div>
-      <h4 class="sec-subhdr" style="margin-top:0">✨ Earlier Evolution Levels (28)</h4>
-      <div class="evo-app-grid">{"".join(evo_rows)}</div>
-    </div>
+  <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete PokéMart &amp; Shop Directory ({len(mart_cards)} Marts)</h2>
+  <template class="sec-tpl">
+  <p style="font-size:13px;color:#475569;margin:0 0 12px">
+    Every item and price sold at every PokéMart, specialty clerk, market counter, and department store across Unova and Johto—compiled directly from the ROM. Search for any town, shop, item, TM, or move name, and click any item for full details.
+  </p>
+  <div class="filter-bar">
+    <input id="mart-q" type="search" placeholder="Search town, mart, item, TM, or move (e.g. Fire Stone, Leftovers, Goldenrod, PWT, Protect)..." oninput="filterMarts()">
+    <button type="button" class="pill-toggle active" data-mcat="all" onclick="setMartCat(this,'all')">All ({len(mart_cards)})</button>
+    <button type="button" class="pill-toggle" data-mcat="tiers" onclick="setMartCat(this,'tiers')">Badge Tiers ({mart_cat_counts['tiers']})</button>
+    <button type="button" class="pill-toggle" data-mcat="unova_towns" onclick="setMartCat(this,'unova_towns')">Unova Towns ({mart_cat_counts['unova_towns']})</button>
+    <button type="button" class="pill-toggle" data-mcat="unova_hubs" onclick="setMartCat(this,'unova_hubs')">Unova Hubs ({mart_cat_counts['unova_hubs']})</button>
+    <button type="button" class="pill-toggle" data-mcat="johto" onclick="setMartCat(this,'johto')">Johto &amp; Dept. Store ({mart_cat_counts['johto']})</button>
   </div>
+  <div class="mart-dir-grid" id="mart-grid">{"".join(mart_cards)}</div>
+  </template>
 </section>
 
 <section class="appendix lazy-sec" id="app-moves"{_lazy_sec_style("app-moves")}>
   <div class="sec-eyebrow">Volume 1 · Appendix D</div>
-  <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Updated Moves Compendium ({len(move_rows)} Moves)</h2>
+  <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete Moves Directory ({len(move_rows)} Moves)</h2>
   <template class="sec-tpl">
+  <p style="font-size:13px;color:#475569;margin:0 0 12px">
+    Every playable move in Boundless Black 2 Redux with its type, category, power, accuracy, PP, and in-game description. Click any row to inspect which Pokémon learn the move.
+  </p>
   <div class="filter-bar">
-    <input type="search" placeholder="Filter moves by name, type, or effect (e.g. Rock Slide, Fairy, Drain)..." oninput="filterTable(this,'mv-tbl')">
+    <input id="mv-q" type="search" placeholder="Filter moves by name, type, category, or effect (e.g. Rock Slide, Fairy, Drain)..." oninput="filterMoves()">
+    <button type="button" class="pill-toggle active" data-mvcat="all" onclick="setMoveCat(this,'all')">All ({len(move_rows)})</button>
+    <button type="button" class="pill-toggle" data-mvcat="phys" onclick="setMoveCat(this,'phys')">Physical ({mv_cat_counts['phys']})</button>
+    <button type="button" class="pill-toggle" data-mvcat="spec" onclick="setMoveCat(this,'spec')">Special ({mv_cat_counts['spec']})</button>
+    <button type="button" class="pill-toggle" data-mvcat="stat" onclick="setMoveCat(this,'stat')">Status ({mv_cat_counts['stat']})</button>
   </div>
   <div class="tbl-scroll">
     <table class="data-tbl" id="mv-tbl">
@@ -11237,6 +11384,9 @@ def main() -> None:
     _vs_leaks = re.findall(r'\(vs\s+[^)<"]{1,40}\)|Vanilla BB2|ORAS-formula', html_doc, re.I)
     if _vs_leaks:
         raise RuntimeError(f'Forbidden game-comparison copy found in guide HTML: {_vs_leaks[:5]}')
+    _app_diff_leaks = re.findall(r'Earlier Evolution Levels|Updated Moves (?:Compendium|Reference)|Notable PokéMart Prices|Rebalanced Moves|Move &amp; Evo Changes', view_ref_inner, re.I)
+    if _app_diff_leaks:
+        raise RuntimeError(f'Forbidden base-game diff framing found in Reference Compendium: {_app_diff_leaks[:5]}')
 
     for _gb in GYM_BADGE_ORDER:
         assert f'.gb-bg-{_gb["slug"]} {{' in badge_css_rules, f'Missing CSS badge artwork for {_gb["slug"]}'

@@ -1795,6 +1795,48 @@ function filterTable(inp, tblId) {
   });
 }
 
+// Appendix C PokéMarts & Shops Category + Search Filter (with item match highlighting)
+let MART_CAT = 'all';
+function setMartCat(btn, cat) {
+  MART_CAT = cat;
+  btn.parentElement.querySelectorAll('[data-mcat]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterMarts();
+}
+function filterMarts() {
+  const q = ((document.getElementById('mart-q') || {}).value || '').trim().toLowerCase();
+  const hiItem = q.length >= 2;
+  document.querySelectorAll('#mart-grid .mart-dir-card').forEach(r => {
+    const okC = MART_CAT === 'all' || r.dataset.mcat === MART_CAT;
+    const okQ = !q || (r.dataset.q || r.textContent.toLowerCase()).includes(q);
+    const show = okC && okQ;
+    r.style.display = show ? '' : 'none';
+    if (show) {
+      r.querySelectorAll('.mart-dir-item').forEach(it => {
+        const hit = hiItem && (it.dataset.iq || '').includes(q);
+        it.classList.toggle('is-match', hit);
+      });
+    }
+  });
+}
+
+// Appendix D Complete Moves Directory Category + Search Filter
+let MV_CAT = 'all';
+function setMoveCat(btn, cat) {
+  MV_CAT = cat;
+  btn.parentElement.querySelectorAll('[data-mvcat]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterMoves();
+}
+function filterMoves() {
+  const q = ((document.getElementById('mv-q') || {}).value || '').trim().toLowerCase();
+  document.querySelectorAll('#mv-tbl tbody tr').forEach(r => {
+    const okC = MV_CAT === 'all' || r.dataset.mcat === MV_CAT;
+    const okQ = !q || (r.dataset.q || r.textContent.toLowerCase()).includes(q);
+    r.style.display = (okC && okQ) ? '' : 'none';
+  });
+}
+
 // Appendix E Legendaries & Gifts Category + Search Filter
 let LEG_CAT = 'all';
 function setLegendCat(btn, cat) {
@@ -4419,12 +4461,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     { id: 'vol-ref', title: 'Reference Compendium', color: '#a855f7' },
     { id: 'app-tms', title: 'Appendix A · TM01–TM199', color: '#a855f7' },
     { id: 'app-grottos', title: 'Appendix B · Hidden Grottos (20)', color: '#10b981' },
-    { id: 'app-econ', title: 'Appendix C · Economy & Marts', color: '#f59e0b' },
-    { id: 'app-moves', title: 'Appendix D · Move & Evo Changes', color: '#ec4899' },
+    { id: 'app-econ', title: 'Appendix C · PokéMarts & Shops', color: '#f59e0b' },
+    { id: 'app-moves', title: 'Appendix D · Complete Moves Directory', color: '#ec4899' },
     { id: 'app-legends', title: 'Appendix E · Legendaries & Gifts (155)', color: '#eab308' },
     { id: 'app-trades', title: 'Appendix F · In-Game Trades (35)', color: '#06b6d4' },
     { id: 'app-megastones', title: 'Appendix G · Mega Stones & Key Items', color: '#f59e0b' },
     { id: 'app-secrets', title: 'Appendix H · Secrets, Warp Ride & Venues', color: '#8b5cf6' },
+    { id: 'app-parity-ref', title: 'Appendix I · Held Items, Shinies & Natures', color: '#0ea5e9' },
   ].map(a => ({ ...a, el: document.getElementById(a.id) })).filter(a => a.el);
   const refJumpPills = Array.from(document.querySelectorAll('#ref-jump-bar .ref-jump-pill'));
   const stepTargets = steps.map(el => ({
@@ -4974,7 +5017,8 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     toggleModalAtlasLabels, openAtlasZoomByZid, closeAtlasZoom,
     scrollToMapTrainer, scrollToMapBattleEvent, scrollToMapTarget, scrollToMapZone,
     switchSeason, applyGuideSeason, switchLocalVar, switchGiftEvo,
-    filterRT, filterTable, setLegendCat, filterLegends, setTradeCat, filterTrades,
+    filterRT, filterTable, setMartCat, filterMarts, setMoveCat, filterMoves,
+    setLegendCat, filterLegends, setTradeCat, filterTrades,
     setKeyItemCat, filterKeyItems,
     openTrainerModal, openDexModal, openItemModal, openMoveModal, openAbilityModal,
     closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
