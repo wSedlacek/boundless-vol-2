@@ -534,28 +534,28 @@ html[data-theme="dark"] .pg-wave-hdr {
 }
 .enc-mcnt { font-size: 10.5px; font-weight: 700; color: #475569; }
 .enc-chips {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 7px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 7px;
 }
 .enc-chip {
-  display: flex; align-items: center; gap: 7px; min-width: 0;
+  display: flex; align-items: center; gap: 6px; min-width: 0; overflow: clip;
   background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
-  padding: 5px 8px 5px 6px; transition: border-color .14s, background .14s, transform .12s;
+  padding: 5px 8px; transition: border-color .14s, background .14s, transform .12s;
 }
-.enc-chip > .trk-enc-cb { order: 99; align-self: flex-start; margin: 1px 0 0 2px; }
+.enc-chip > .trk-enc-cb { order: -1; align-self: center; margin: 0; }
 .enc-chip:hover { border-color: #3b82f6; background: #eff6ff; transform: translateY(-1px); }
 .enc-spr { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
 .enc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.enc-row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
-.enc-sp { font-size: 12.5px; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.enc-row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; min-width: 0; }
+.enc-sp { font-size: 12.5px; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .enc-rate {
   font-size: 10.5px; font-weight: 900; padding: 0 5px; border-radius: 4px;
   background: #e2e8f0; color: #1e293b; flex-shrink: 0; font-variant-numeric: tabular-nums;
 }
 .enc-rate-rare { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
 .enc-rate-ultra { background: #ffe4e6; color: #9f1239; border: 1px solid #f43f5e; }
-.enc-row2 { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.enc-row2 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 5px; min-width: 0; }
 .enc-types { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
-.enc-lv { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; }
+.enc-lv { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .enc-defer-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   margin-top: 8px; padding: 6px 10px; border-radius: 7px;
@@ -594,7 +594,6 @@ html[data-theme="dark"] .pg-wave-hdr {
 .bt-rod-card .area-card { border: none; padding: 0; }
 @media (max-width: 600px) {
   .enc-grid, .bt-rod-grid { grid-template-columns: 1fr; }
-  .enc-chips { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 }
 
 /* Route Trainers Collapsible Roster */
