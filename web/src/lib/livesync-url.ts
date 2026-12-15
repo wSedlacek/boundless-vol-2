@@ -22,6 +22,15 @@ export interface LiveSyncConnectionMeta {
   httpBase: string;
 }
 
+export interface LanDiscoveredDevice {
+  ip: string;
+  port: number;
+  hostname: string;
+  wssUrl: string;
+  mdns: string;
+  lastSeenMs: number;
+}
+
 export function isRfc1918Ipv4(host: string): boolean {
   const s = String(host || '').trim();
   const m = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -53,6 +62,69 @@ export function isLanTlsHost(hostname: string, domain = LS_LAN_TLS_DOMAIN): bool
   if (!clean.endsWith(suffix)) return false;
   const label = clean.slice(0, -suffix.length);
   return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label);
+}
+
+export function extractMdnsHost(hostOrUrl: string): string {
+  let host = String(hostOrUrl || '').trim();
+  if (!host) return '';
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(host)) {
+    try {
+      host = new URL(host).hostname;
+    } catch {
+      return '';
+    }
+  } else {
+    host = host.replace(/\/.*$/, '').replace(/:\d{1,5}$/, '');
+  }
+  const clean = host.toLowerCase().replace(/\.$/, '');
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.local$/.test(clean) ? clean : '';
+}
+
+export function lanDiscoverUrl(mdnsHost = '', relayBaseUrl = LS_DEFAULT_RELAY_URL): string {
+  const base = String(relayBaseUrl || LS_DEFAULT_RELAY_URL).replace(/\/+$/, '');
+  const mdns = extractMdnsHost(mdnsHost);
+  return base + '/api/v1/lan/discover' + (mdns ? '?mdns=' + encodeURIComponent(mdns) : '');
+}
+
+function normalizeDiscoveredDevice(raw: unknown): LanDiscoveredDevice | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = raw as Record<string, unknown>;
+  const ip = typeof d.ip === 'string' && isRfc1918Ipv4(d.ip) ? d.ip.trim() : '';
+  const portNum = Number(d.port) || Number(LS_DEFAULT_PORT);
+  const port = Number.isInteger(portNum) && portNum > 0 && portNum <= 65535 ? portNum : 8765;
+  const hostname =
+    typeof d.hostname === 'string' && isLanTlsHost(d.hostname)
+      ? d.hostname.trim().toLowerCase()
+      : ip
+        ? formatLanTlsHost(ip)
+        : '';
+  const rawWss = typeof d.wssUrl === 'string' ? d.wssUrl.trim() : '';
+  const wssUrl = rawWss
+    ? resolveLiveSyncWsUrl(rawWss, { isHttps: true })
+    : hostname
+      ? `wss://${hostname}:${port}/ws`
+      : '';
+  if (!wssUrl || !isLanTlsWsUrl(wssUrl)) return null;
+  const mdns = typeof d.mdns === 'string' ? extractMdnsHost(d.mdns) || d.mdns.trim().toLowerCase() : '';
+  const lastSeenMs = Number(d.lastSeenMs) || 0;
+  return { ip: ip || parseLanTlsIp(wssUrl), port, hostname: hostname || new URL(wssUrl).hostname, wssUrl, mdns, lastSeenMs };
+}
+
+export function selectDiscoveredLanDevice(payload: unknown, preferredMdns = ''): LanDiscoveredDevice | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const obj = payload as Record<string, unknown>;
+  if (obj.ok === false) return null;
+  const want = extractMdnsHost(preferredMdns);
+  const list = Array.isArray(obj.devices)
+    ? obj.devices.map(normalizeDiscoveredDevice).filter((x): x is LanDiscoveredDevice => x !== null)
+    : [];
+  if (want) {
+    const exact = list.find((d) => d.mdns === want);
+    if (exact) return exact;
+  }
+  const matched = normalizeDiscoveredDevice(obj.matched);
+  if (matched) return matched;
+  return list[0] || null;
 }
 
 export function parseLanTlsIp(hostOrUrl: string, domain = LS_LAN_TLS_DOMAIN): string {
