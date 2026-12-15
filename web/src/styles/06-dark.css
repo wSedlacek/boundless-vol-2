@@ -14,7 +14,7 @@ html[data-theme="dark"] {
   --crimson: #fb7185;
 }
 html[data-theme="dark"] body { background: #000000; color: #f4f4f5; }
-html[data-theme="dark"] .page-shell { background: #070709; box-shadow: 0 0 48px rgba(0,0,0,.9); }
+html[data-theme="dark"] .page-shell { background: #070709; border-left: 1px solid #18181c; border-right: 1px solid #18181c; box-shadow: none; }
 html[data-theme="dark"] .topbar { background: #09090b; color: #fff; border-bottom-color: #1f1f24; box-shadow: none; }
 html[data-theme="dark"] .topbar-brand { color: #fbbf24; }
 html[data-theme="dark"] .topbar-brand:hover { color: #fde68a; }

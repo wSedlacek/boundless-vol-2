@@ -1,7 +1,7 @@
 // Core Guide Runtime Engine (Hydration, 3D Atlas, Modals, Tracker, Difficulty, Season, Journey Spy)
 // Extracted into a clean ES module orchestrated by Svelte 5 (App.svelte + components/*).
 import {
-  BASE, BLANK_GIF, TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
+  BASE, META, BLANK_GIF, TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
   trkKeyForTid, esc, tpill, catImg,
@@ -12,7 +12,7 @@ import {
   coreReady, dexReady, trMonsReady,
   ensureCoreLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensureIdMapLoaded,
   getIdMapSync, getTrainers, getTrainerMons, getBossByPidx,
-  fetchChunk, prefetchChunk, onDexReady,
+  getCachedChunkSync, fetchChunk, prefetchChunk, onDexReady,
 } from './data';
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
@@ -67,14 +67,48 @@ function _hydrateImgEl(el) {
 let _anchorJumpToken = 0;
 let _suppressAboveAnchor = false;
 let _isAnchorScrolling = false;
+let _isFastScrolling = false;
+let _lastScrollY = 0;
+let _lastScrollTs = 0;
+let _scrollSettleTimer = 0;
 const _imgObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-  if (_isAnchorScrolling) return;
+  if (_isAnchorScrolling || _isFastScrolling) return;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
     _hydrateImgEl(ent.target);
     _imgObs.unobserve(ent.target);
   }
-}, { rootMargin: '900px 0px' }) : null;
+}, { rootMargin: '1100px 0px' }) : null;
+
+function _trackScrollVelocity() {
+  const now = performance.now();
+  const y = window.scrollY || window.pageYOffset || 0;
+  const dy = Math.abs(y - _lastScrollY);
+  const dt = now - _lastScrollTs;
+  if (dy > 1500) {
+    _isFastScrolling = true;
+  } else if (_lastScrollTs > 0 && dt > 0 && dt < 220) {
+    const vel = (dy / dt) * 1000; // px/sec
+    if (vel > 3500) {
+      _isFastScrolling = true;
+    } else if (_isFastScrolling && vel < 1600) {
+      _isFastScrolling = false;
+      requestAnimationFrame(_flushVisibleLazy);
+    }
+  }
+  _lastScrollY = y;
+  _lastScrollTs = now;
+  if (_scrollSettleTimer) clearTimeout(_scrollSettleTimer);
+  _scrollSettleTimer = setTimeout(() => {
+    const wasFast = _isFastScrolling;
+    _isFastScrolling = false;
+    if (wasFast) {
+      _flushVisibleLazy();
+      _schedStickyCardTitles();
+    }
+  }, 75);
+}
+window.addEventListener('scroll', _trackScrollVelocity, { passive: true });
 
 function observeLazyImgs(root) {
   const scope = root || document;
@@ -107,7 +141,27 @@ function getScrollBottomPad() {
 }
 let _stkCardRaf = 0;
 const _STK_CARD_HDR_SEL = '.card-stk-hdr, .route-spread > .rs-hdr, .rs-main-sec > .rs-hdr, .area-card > .area-hdr, .gym-lead-card > .gym-lead-hdr, .ctl-card > .ctl-card-hdr, .opt-panel > .opt-panel-hdr, .toc-panel > .toc-panel-hdr, .map-card > .map-hdr, .sidebar-box > .sb-title, .ts-card > .ts-hdr, .grotto-card > .gr-hdr, .tr-card > .tr-hdr, .wr-card > .wr-hdr, .cp-box > .cp-hdr, .wt-secrets > .wt-sec-hdr, .sc-card > .sc-hdr, .pf-card > .pf-card-hdr, .ref-parity-card > .rp-hdr';
+const _stkHdrCache = new WeakMap();
+const _stuckSet = new Set();
+function _invalidateStkCache(sec) {
+  if (sec) _stkHdrCache.delete(sec);
+}
+function _getSecStkHdrs(sec) {
+  let list = _stkHdrCache.get(sec);
+  if (!list) {
+    list = Array.from(sec.querySelectorAll(_STK_CARD_HDR_SEL)).map(hdr => {
+      const card = hdr.parentElement;
+      const bigTtl = (card && hdr.classList.contains('card-stk-hdr'))
+        ? card.querySelector('.mp-title, .mb-title, .sd-hdr h3, .gp-banner h3')
+        : null;
+      return { hdr, card, bigTtl, isCardStk: hdr.classList.contains('card-stk-hdr') };
+    });
+    _stkHdrCache.set(sec, list);
+  }
+  return list;
+}
 function syncStickyCardTitles() {
+  if (_isFastScrolling) return;
   const tbH = getTopbarHeight();
   const vh = window.innerHeight || 900;
   const view = document.documentElement.dataset.view || 'guide';
@@ -115,32 +169,43 @@ function syncStickyCardTitles() {
   const root = document.getElementById(rootId) || document;
   const containers = root.querySelectorAll(':scope > section, section.chapter, section.appendix');
   const scopes = containers.length ? containers : [root];
-  scopes.forEach(sec => {
+
+  // Phase 1: Pure DOM layout reads (zero writes — eliminates forced synchronous reflow thrashing!)
+  const nextStuck = new Set();
+  for (let si = 0; si < scopes.length; si++) {
+    const sec = scopes[si];
+    if (sec.classList && sec.classList.contains('lazy-sec')) continue;
     const sr = sec.getBoundingClientRect();
-    if (sr.height === 0) return;
-    if (sr.bottom <= tbH || sr.top >= vh + 120) {
-      sec.querySelectorAll('.is-stuck').forEach(el => el.classList.remove('is-stuck'));
-      return;
+    if (sr.height === 0 || sr.bottom <= tbH || sr.top >= vh + 120) continue;
+    const items = _getSecStkHdrs(sec);
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (!it.card) continue;
+      const cr = it.card.getBoundingClientRect();
+      if (cr.height === 0 || cr.bottom <= tbH || cr.top >= vh) continue;
+      const hr = it.hdr.getBoundingClientRect();
+      if (hr.top <= tbH + 2 && cr.bottom > hr.bottom + 8) {
+        if (it.isCardStk && it.bigTtl) {
+          if (it.bigTtl.getBoundingClientRect().bottom <= hr.bottom + 4) nextStuck.add(it.hdr);
+        } else {
+          nextStuck.add(it.hdr);
+        }
+      }
     }
-    sec.querySelectorAll(_STK_CARD_HDR_SEL).forEach(hdr => {
-      const card = hdr.parentElement;
-      if (!card) return;
-      const cr = card.getBoundingClientRect();
-      if (cr.height === 0) return;
-      const hr = hdr.getBoundingClientRect();
-      const docked = hr.top <= tbH + 2 && cr.bottom > hr.bottom + 8;
-      if (!docked) {
-        if (hdr.classList.contains('is-stuck')) hdr.classList.remove('is-stuck');
-        return;
-      }
-      if (hdr.classList.contains('card-stk-hdr')) {
-        const bigTtl = card.querySelector('.mp-title, .mb-title, .sd-hdr h3, .gp-banner h3');
-        const passedTitle = bigTtl ? (bigTtl.getBoundingClientRect().bottom <= hr.bottom + 4) : true;
-        hdr.classList.toggle('is-stuck', passedTitle);
-      } else {
-        hdr.classList.add('is-stuck');
-      }
-    });
+  }
+
+  // Phase 2: Pure DOM writes (only touch elements whose stuck state actually changed!)
+  _stuckSet.forEach(hdr => {
+    if (!nextStuck.has(hdr)) {
+      hdr.classList.remove('is-stuck');
+      _stuckSet.delete(hdr);
+    }
+  });
+  nextStuck.forEach(hdr => {
+    if (!_stuckSet.has(hdr)) {
+      hdr.classList.add('is-stuck');
+      _stuckSet.add(hdr);
+    }
   });
 }
 function _schedStickyCardTitles() {
@@ -194,12 +259,12 @@ function _flushVisibleLazy() {
   document.querySelectorAll('section.lazy-sec').forEach(sec => {
     const r = sec.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 1500 && r.bottom > -1500) hydrateSection(sec);
+    if (r.top < vh + 3600 && r.bottom > -1200) hydrateSection(sec);
   });
   document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-map]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(img => {
     const r = img.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 900 && r.bottom > -900) _hydrateImgEl(img);
+    if (r.top < vh + 1100 && r.bottom > -900) _hydrateImgEl(img);
   });
 }
 function _cancelAnchorAdjust() {
@@ -238,16 +303,22 @@ function _finishHydrateSection(sec, frag, opts) {
   if (loader) loader.remove();
   sec.appendChild(frag);
   sec.classList.remove('lazy-sec');
+  if (_secObs) _secObs.unobserve(sec);
   delete sec.dataset.chunk;
   delete sec.dataset.chunkLoading;
+  _invalidateStkCache(sec);
   if (anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
     if (Math.abs(residual) > 1) {
       window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
     }
   }
-  observeLazyImgs(sec);
-  _syncTrkRoot(sec);
+  // Immediately hydrate only images currently in/near the viewport so first paint is instant
+  const vh = window.innerHeight || 900;
+  sec.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-map]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(img => {
+    const ir = img.getBoundingClientRect();
+    if ((ir.width > 0 || ir.height > 0) && ir.top < vh + 900 && ir.bottom > -600) _hydrateImgEl(img);
+  });
   if (typeof applyDiffScaling === 'function') {
     if (getDiffMult() !== 0 && !trMonsReady) {
       ensureTrMonsLoaded().then(() => applyDiffScaling(sec)).catch(() => {});
@@ -255,10 +326,15 @@ function _finishHydrateSection(sec, frag, opts) {
       applyDiffScaling(sec);
     }
   }
-  if (typeof applyGuideSeason === 'function') applyGuideSeason(sec);
-  if (typeof syncBadgeBars === 'function') syncBadgeBars();
-  if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(sec);
-  if (window._refreshJourneyBar) requestAnimationFrame(() => window._refreshJourneyBar());
+  if (typeof applyGuideSeason === 'function' && _guideSeason !== 0) applyGuideSeason(sec);
+  // Defer offscreen observer registration & non-critical edge-fade layout reads to next frame
+  requestAnimationFrame(() => {
+    observeLazyImgs(sec);
+    _syncTrkRoot(sec);
+    if (typeof syncBadgeBars === 'function') syncBadgeBars();
+    if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(sec);
+    if (window._refreshJourneyBar) window._refreshJourneyBar();
+  });
   return true;
 }
 function hydrateSection(sec, opts) {
@@ -271,17 +347,37 @@ function hydrateSection(sec, opts) {
   }
   const chunkUrl = sec.dataset && sec.dataset.chunk;
   if (!chunkUrl) return Promise.resolve(false);
+  // Zero-latency synchronous path when chunk is already prefetched in RAM!
+  const cachedHtml = getCachedChunkSync(chunkUrl);
+  if (cachedHtml !== null) {
+    const tmp = document.createElement('template');
+    tmp.innerHTML = cachedHtml;
+    return Promise.resolve(_finishHydrateSection(sec, tmp.content, opts));
+  }
   if (!sec.dataset.chunkLoading) {
     sec.dataset.chunkLoading = '1';
     if (!sec.querySelector(':scope > .sec-chunk-loading')) {
       const ld = document.createElement('div');
       ld.className = 'sec-chunk-loading';
-      ld.textContent = 'Loading section…';
+      ld.textContent = 'Loading chapter…';
       sec.appendChild(ld);
     }
   }
+  const force = !!(opts && (opts.skipAnchor || opts.force));
   return fetchChunk(chunkUrl).then((htmlStr) => {
     if (!sec.dataset.chunk) return true;
+    // If the user already flung far past this section while it was downloading,
+    // do NOT dump megabytes of DOM above them mid-scroll (prevents Safari tile blackouts!).
+    if (!force) {
+      const r = sec.getBoundingClientRect();
+      if (r.height > 0 && r.bottom < -1400) {
+        delete sec.dataset.chunkLoading;
+        const ld = sec.querySelector(':scope > .sec-chunk-loading');
+        if (ld) ld.remove();
+        if (_secObs) _secObs.observe(sec);
+        return false;
+      }
+    }
     const tmp = document.createElement('template');
     tmp.innerHTML = htmlStr;
     return _finishHydrateSection(sec, tmp.content, opts);
@@ -533,10 +629,16 @@ const _secObs = ('IntersectionObserver' in window) ? new IntersectionObserver(en
   if (_isAnchorScrolling) return;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
-    hydrateSection(ent.target);
-    _secObs.unobserve(ent.target);
+    const sec = ent.target;
+    if (_isFastScrolling) {
+      // During high-velocity flings, warm chunk into RAM only — defer DOM mutation until scroll settles!
+      if (sec.dataset && sec.dataset.chunk) prefetchChunk(sec.dataset.chunk);
+      continue;
+    }
+    hydrateSection(sec);
+    _secObs.unobserve(sec);
   }
-}, { rootMargin: '1500px 0px' }) : null;
+}, { rootMargin: '4200px 0px' }) : null;
 document.querySelectorAll('section.lazy-sec').forEach(sec => {
   if (_secObs) _secObs.observe(sec);
   else hydrateSection(sec);
@@ -3041,6 +3143,17 @@ const _DIFF_ST_LBLS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 function applyDiffScaling(root) {
   const scope = root || document;
   const mult = getDiffMult();
+  // Fast path: static HTML already ships with exact Normal-mode levels & stats!
+  if (mult === 0 && scope !== document && scope.dataset && scope.dataset.diffScaled !== '1') {
+    return;
+  }
+  if (scope !== document && scope.dataset) {
+    scope.dataset.diffScaled = mult === 0 ? '0' : '1';
+  } else if (scope === document) {
+    document.querySelectorAll('section.chapter, section.appendix').forEach(s => {
+      if (s.dataset) s.dataset.diffScaled = mult === 0 ? '0' : '1';
+    });
+  }
   scope.querySelectorAll('[data-lv-b]').forEach(el => {
     const b = parseInt(el.dataset.lvB, 10);
     const dd = parseInt(el.dataset.lvD || '0', 10);
@@ -4026,6 +4139,22 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     if (!saveData) {
       ensureTrMonsLoaded().catch(() => {});
       setTimeout(() => { ensureDexLoaded().catch(() => {}); }, 600);
+      // Proactively warm Walkthrough chapter chunks into RAM + SW cache during idle time
+      // (zero DOM mutation cost, 0ms instant hydration when user scrolls super fast!)
+      const guideUrls = (META.guideSections || []).map(s => s.chunkUrl).filter(Boolean);
+      let gi = 0;
+      const prefetchNext = () => {
+        if (gi >= guideUrls.length) return;
+        const batch = guideUrls.slice(gi, gi + 2);
+        gi += 2;
+        Promise.all(batch.map(u => fetchChunk(u).catch(() => {}))).then(() => {
+          if (gi < guideUrls.length) {
+            if ('requestIdleCallback' in window) requestIdleCallback(prefetchNext, { timeout: 1500 });
+            else setTimeout(prefetchNext, 120);
+          }
+        });
+      };
+      setTimeout(prefetchNext, 700);
     }
   };
   if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2200 });
