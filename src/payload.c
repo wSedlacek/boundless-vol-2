@@ -529,6 +529,8 @@ extern uint32_t bb2_is_quick_menu_enabled(void);
 extern void     bb2_set_quick_menu_enabled(uint32_t enabled);
 extern uint32_t bb2_is_quick_save_enabled(void);
 extern void     bb2_set_quick_save_enabled(uint32_t enabled);
+extern uint32_t bb2_is_bag_autosort_enabled(void);
+extern void     bb2_set_bag_autosort_enabled(uint32_t enabled);
 extern uint32_t bb2_get_color_theme_raw(void);
 extern uint32_t bb2_get_player_gender(void);
 extern uint32_t bb2_get_color_theme_resolved(uint32_t playerGender);
@@ -590,6 +592,16 @@ __attribute__((used, aligned(4)))
 const uint16_t OPT_STR_QSAVE_DESC[] = {
     'S','k','i','p','s',' ','t','h','e',' ','s','a','v','e',' ','a','n','i','m','a','t','i','o','n',' ','a','n','d',' ','w','r','i','t','e','s', 0xFFFEu,
     'y','o','u','r',' ','s','a','v','e',' ','f','i','l','e',' ','a','s',' ','f','a','s','t',' ','a','s',' ','p','o','s','s','i','b','l','e','.', 0xFFFFu
+};
+
+__attribute__((used, aligned(4)))
+const uint16_t OPT_STR_BAGSORT_TITLE[] = {
+    'B','A','G',' ','A','U','T','O','-','S','O','R','T', 0xFFFFu
+};
+__attribute__((used, aligned(4)))
+const uint16_t OPT_STR_BAGSORT_DESC[] = {
+    'A','u','t','o','m','a','t','i','c','a','l','l','y',' ','s','o','r','t','s',' ','B','a','g',' ','p','o','c','k','e','t','s',' ','o','n', 0xFFFEu,
+    'o','p','e','n',' ','u','s','i','n','g',' ','y','o','u','r',' ','p','r','e','f','e','r','r','e','d',' ','s','o','r','t',' ','o','r','d','e','r','.', 0xFFFFu
 };
 
 __attribute__((used, aligned(4)))
@@ -756,7 +768,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     const Ov140Button*  orig_btns = (const Ov140Button*)0x0219EF74u;
     const Ov140Window*  orig_wins = (const Ov140Window*)0x0219EBE4u;
 
-    uint8_t src_rows[13];
+    uint8_t src_rows[14];
     uint32_t num_rows = 0u;
     src_rows[num_rows++] = 0u;    // TEXT SPEED (3 btns)
     src_rows[num_rows++] = 1u;    // BATTLE SCENE
@@ -772,6 +784,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     src_rows[num_rows++] = 0xFFu; // OVERWORLD ENC. (Config+0 !bit 15)
     src_rows[num_rows++] = 0xFBu; // QUICK MENU (Config+0 bit 12)
     src_rows[num_rows++] = 0xFAu; // QUICK SAVE (Config+0 bit 13)
+    src_rows[num_rows++] = 0xF7u; // BAG AUTO-SORT (Config+0 !bit 14)
     src_rows[num_rows++] = 0xF9u; // UI THEME (Config+0 bit 11: BLACK 2 / WHITE 2)
     src_rows[num_rows++] = 0xF8u; // COLOR THEME (Config+1 bits 9..12 XOR 0xC: < COLOR >)
 
@@ -783,7 +796,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     uint32_t num_btns = 0u;
     for (uint32_t r = 0u; r < num_rows; ++r) {
         uint8_t code = src_rows[r];
-        uint32_t tpl = (code >= 0xF8u) ? 5u : (uint32_t)code; // ON/OFF template = orig row 5
+        uint32_t tpl = (code >= 0xF7u) ? 5u : (uint32_t)code; // ON/OFF template = orig row 5
         uint32_t yPx = r * 24u;
         uint8_t  yTile = (uint8_t)(5u + r * 3u);
 
@@ -793,6 +806,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         else if (code == 0xFFu) t->rows[r].descId = 0x801Eu; // OPT_STR_OW_DESC
         else if (code == 0xFBu) t->rows[r].descId = 0x8022u; // OPT_STR_QMENU_DESC
         else if (code == 0xFAu) t->rows[r].descId = 0x8024u; // OPT_STR_QSAVE_DESC
+        else if (code == 0xF7u) t->rows[r].descId = 0x802Du; // OPT_STR_BAGSORT_DESC
         else if (code == 0xF9u) t->rows[r].descId = 0x8026u; // OPT_STR_UITHEME_DESC
         else if (code == 0xF8u) t->rows[r].descId = 0x802Au; // OPT_STR_COLOR_DESC
 
@@ -833,7 +847,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     // Pass 2: build row title windows wins[num_btns .. num_btns+num_rows-1]
     for (uint32_t r = 0u; r < num_rows; ++r) {
         uint8_t code = src_rows[r];
-        uint32_t tpl = (code >= 0xF8u) ? 5u : (uint32_t)code;
+        uint32_t tpl = (code >= 0xF7u) ? 5u : (uint32_t)code;
         Ov140Window* w = &t->wins[num_btns + r];
         copy_bytes(w, &orig_wins[36u + tpl], sizeof(Ov140Window));
         w->y = (uint8_t)(5u + r * 3u);
@@ -841,6 +855,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         else if (code == 0xFFu) w->msgId = 0x801Du; // OPT_STR_OW_TITLE
         else if (code == 0xFBu) w->msgId = 0x8021u; // OPT_STR_QMENU_TITLE
         else if (code == 0xFAu) w->msgId = 0x8023u; // OPT_STR_QSAVE_TITLE
+        else if (code == 0xF7u) w->msgId = 0x802Cu; // OPT_STR_BAGSORT_TITLE
         else if (code == 0xF9u) w->msgId = 0x8025u; // OPT_STR_UITHEME_TITLE
         else if (code == 0xF8u) w->msgId = 0x8029u; // OPT_STR_COLOR_TITLE
     }
@@ -860,63 +875,51 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     t->extra_spr[1] = (void*)0;
 
     // 2. Redirect all 11 OV 140 literal-pool table pointers to our heap-backed tables
-    patch_word(0x0219D104u, 0x0219EBE4u, (uint32_t)t->wins);
-    patch_word(0x0219D8ACu, 0x0219EBE4u, (uint32_t)t->wins);
-    patch_word(0x0219D100u, 0x0219EED8u, (uint32_t)t->pals);
-    patch_word(0x0219DEDCu, 0x0219EEEAu, (uint32_t)t->rows);
-    patch_word(0x0219E5ECu, 0x0219EEEAu, (uint32_t)t->rows);
-    patch_word(0x0219CE98u, 0x0219EF74u, (uint32_t)t->btns);
-    patch_word(0x0219CF70u, 0x0219EF74u, (uint32_t)t->btns);
-    patch_word(0x0219D108u, 0x0219EF74u, (uint32_t)t->btns);
-    patch_word(0x0219DCC4u, 0x0219EF74u, (uint32_t)t->btns);
-    patch_word(0x0219DEE0u, 0x0219EF74u, (uint32_t)t->btns);
-    patch_word(0x0219E938u, 0x0219EF74u, (uint32_t)t->btns);
+    static const struct { uint16_t off; uint8_t tbl; } kPtrPatches[11] = {
+        { 0x0304u, 0u }, { 0x0AACu, 0u },
+        { 0x0300u, 1u },
+        { 0x10DCu, 2u }, { 0x17ECu, 2u },
+        { 0x0098u, 3u }, { 0x0170u, 3u }, { 0x0308u, 3u }, { 0x0EC4u, 3u }, { 0x10E0u, 3u }, { 0x1B38u, 3u },
+    };
+    const uint32_t origTbl[4] = { 0x0219EBE4u, 0x0219EED8u, 0x0219EEEAu, 0x0219EF74u };
+    const uint32_t newTbl[4]  = { (uint32_t)t->wins, (uint32_t)t->pals, (uint32_t)t->rows, (uint32_t)t->btns };
+    for (uint32_t i = 0u; i < 11u; ++i) {
+        uint32_t idx = kPtrPatches[i].tbl;
+        patch_word(0x0219CE00u + kPtrPatches[i].off, origTbl[idx], newTbl[idx]);
+    }
 
     // 3. Patch 3-choice button alignment masks (TEXT SPEED btns 0..2 only) & Sound row
     *(volatile uint32_t*)0x0219D8B0u = (1u << 0);
     *(volatile uint32_t*)0x0219D8B4u = (1u << 2);
     *(volatile uint32_t*)0x0219D8B8u = (1u << 1);
     *(volatile uint32_t*)0x0219E93Cu = 0x000002ECu + sound_row;
-    patch_hw(0x0219D76Cu, 0x2B19u, 0x2B02u);
-    patch_hw(0x0219DE2Eu, 0x2803u, (uint16_t)(0x2800u | sound_row));
 
-    // 4. Patch all row, button, window, sprite, stripe & scroll bounds to match the compact layout (num_btns <= 26 < 36)
-    patch_hw(0x0219CF7Eu, 0x2B10u, (uint16_t)(0x2B00u | last_row));
-    patch_hw(0x0219CFC8u, 0x2D35u, (uint16_t)(0x2D00u | (2u + num_rows * 3u)));
-    patch_hw(0x0219D02Au, 0x2F24u, (uint16_t)(0x2F00u | num_btns));
-    patch_hw(0x0219D032u, 0x3525u, (uint16_t)(0x3500u | (num_btns * 8u + 4u))); // &wins[num_btns].x
-    patch_hw(0x0219D034u, 0x35FFu, 0x3500u);                                    // +0 (since num_btns*8+4 <= 255)
-    patch_hw(0x0219D062u, 0x2E11u, (uint16_t)(0x2E00u | num_rows));
-    patch_hw(0x0219D0DAu, 0x2D24u, (uint16_t)(0x2D00u | num_btns));
-    patch_hw(0x0219D81Au, 0x2B35u, (uint16_t)(0x2B00u | num_wins));
-    patch_hw(0x0219D988u, 0x3390u, (uint16_t)(0x3300u | (num_btns * 4u)));      // Sprite create & copy loop end
-    patch_hw(0x0219DABEu, 0x2324u, (uint16_t)(0x2300u | num_btns));
-    patch_hw(0x0219DE4Cu, 0x2D10u, (uint16_t)(0x2D00u | last_row));
-    patch_hw(0x0219E45Eu, 0x2124u, (uint16_t)(0x2100u | num_btns));
-    patch_hw(0x0219E492u, 0x2B10u, (uint16_t)(0x2B00u | last_row));
-    patch_hw(0x0219E4A6u, 0x2380u, (uint16_t)(0x2300u | max_scroll_half));
-    patch_hw(0x0219E4C8u, 0x2B10u, (uint16_t)(0x2B00u | last_row));
-    patch_hw(0x0219E560u, 0x2B12u, (uint16_t)(0x2B00u | cancel_row));
-    patch_hw(0x0219E566u, 0x2312u, (uint16_t)(0x2300u | cancel_row));
-    patch_hw(0x0219E58Cu, 0x2312u, (uint16_t)(0x2300u | cancel_row));
-    patch_hw(0x0219E5DAu, 0x2A12u, (uint16_t)(0x2A00u | cancel_row));
-    patch_hw(0x0219E616u, 0x2810u, (uint16_t)(0x2800u | last_row));
-    patch_hw(0x0219E6CCu, 0x2E24u, (uint16_t)(0x2E00u | num_btns));
-    patch_hw(0x0219E6D4u, 0x2B10u, (uint16_t)(0x2B00u | last_row));
-    patch_hw(0x0219E6EAu, 0x2B11u, (uint16_t)(0x2B00u | confirm_row));
-    patch_hw(0x0219E6F0u, 0x2612u, (uint16_t)(0x2600u | cancel_row));
-    patch_hw(0x0219E70Au, 0x2E10u, (uint16_t)(0x2E00u | last_row));
-    patch_hw(0x0219E71Cu, 0x2E12u, (uint16_t)(0x2E00u | cancel_row));
-    patch_hw(0x0219E722u, 0x2311u, (uint16_t)(0x2300u | confirm_row));
-    patch_hw(0x0219E728u, 0x2B12u, (uint16_t)(0x2B00u | cancel_row));
-    patch_hw(0x0219E72Cu, 0x2312u, (uint16_t)(0x2300u | cancel_row));
-    patch_hw(0x0219E744u, 0x2B12u, (uint16_t)(0x2B00u | cancel_row));
-    patch_hw(0x0219E748u, 0x2312u, (uint16_t)(0x2300u | cancel_row));
-    patch_hw(0x0219E758u, 0x2380u, (uint16_t)(0x2300u | max_scroll_half));
-    patch_hw(0x0219E920u, 0x2B11u, (uint16_t)(0x2B00u | confirm_row));
-    patch_hw(0x0219E924u, 0x2B12u, (uint16_t)(0x2B00u | cancel_row));
-    patch_hw(0x0219E9F0u, 0x2211u, (uint16_t)(0x2200u | num_rows));
-    patch_hw(0x0219EAD2u, 0x37C1u, (uint16_t)(0x3700u | (0x31u + num_btns * 4u))); // TickSprites loop end
+    // 4. Patch all 38 row, button, window, sprite, stripe & scroll bounds to match the compact layout
+    const uint8_t vals[14] = {
+        2u, (uint8_t)sound_row, (uint8_t)last_row, (uint8_t)(2u + num_rows * 3u),
+        (uint8_t)num_btns, (uint8_t)(num_btns * 8u + 4u), 0u, (uint8_t)num_rows,
+        (uint8_t)num_wins, (uint8_t)(num_btns * 4u), (uint8_t)max_scroll_half,
+        (uint8_t)confirm_row, (uint8_t)cancel_row, (uint8_t)(0x31u + num_btns * 4u),
+    };
+    static const struct { uint16_t off; uint16_t exp; uint8_t vi; } kHwPatches[38] = {
+        { 0x096Cu, 0x2B19u, 0u  }, { 0x102Eu, 0x2803u, 1u  },
+        { 0x017Eu, 0x2B10u, 2u  }, { 0x01C8u, 0x2D35u, 3u  }, { 0x022Au, 0x2F24u, 4u  },
+        { 0x0232u, 0x3525u, 5u  }, { 0x0234u, 0x35FFu, 6u  }, { 0x0262u, 0x2E11u, 7u  },
+        { 0x02DAu, 0x2D24u, 4u  }, { 0x0A1Au, 0x2B35u, 8u  }, { 0x0B88u, 0x3390u, 9u  },
+        { 0x0CBEu, 0x2324u, 4u  }, { 0x104Cu, 0x2D10u, 2u  }, { 0x165Eu, 0x2124u, 4u  },
+        { 0x1692u, 0x2B10u, 2u  }, { 0x16A6u, 0x2380u, 10u }, { 0x16C8u, 0x2B10u, 2u  },
+        { 0x1760u, 0x2B12u, 12u }, { 0x1766u, 0x2312u, 12u }, { 0x178Cu, 0x2312u, 12u },
+        { 0x17DAu, 0x2A12u, 12u }, { 0x1816u, 0x2810u, 2u  }, { 0x18CCu, 0x2E24u, 4u  },
+        { 0x18D4u, 0x2B10u, 2u  }, { 0x18EAu, 0x2B11u, 11u }, { 0x18F0u, 0x2612u, 12u },
+        { 0x190Au, 0x2E10u, 2u  }, { 0x191Cu, 0x2E12u, 12u }, { 0x1922u, 0x2311u, 11u },
+        { 0x1928u, 0x2B12u, 12u }, { 0x192Cu, 0x2312u, 12u }, { 0x1944u, 0x2B12u, 12u },
+        { 0x1948u, 0x2312u, 12u }, { 0x1958u, 0x2380u, 10u }, { 0x1B20u, 0x2B11u, 11u },
+        { 0x1B24u, 0x2B12u, 12u }, { 0x1BF0u, 0x2211u, 7u  }, { 0x1CD2u, 0x37C1u, 13u },
+    };
+    for (uint32_t i = 0u; i < 38u; ++i) {
+        uint16_t exp = kHwPatches[i].exp;
+        patch_hw(0x0219CE00u + kHwPatches[i].off, exp, (uint16_t)((exp & 0xFF00u) | vals[kHwPatches[i].vi]));
+    }
 
     B2_DC_FlushRange((void*)0x0219CE80, 0x2494u);
     B2_IC_InvalidateRange((void*)0x0219CE80, 0x2494u);
@@ -959,6 +962,8 @@ uint32_t c_hook_ov140_get_ext_string(uint32_t idx) {
         case 0x29u: return (uint32_t)OPT_STR_COLOR_TITLE;
         case 0x2Au: return (uint32_t)OPT_STR_COLOR_DESC;
         case 0x2Bu: return (uint32_t)kOptColorLabels[s_ov140_color_val <= 8u ? s_ov140_color_val : 1u];
+        case 0x2Cu: return (uint32_t)OPT_STR_BAGSORT_TITLE;
+        case 0x2Du: return (uint32_t)OPT_STR_BAGSORT_DESC;
         default:    return B2_Collection_GetOptionStr(idx);
     }
 }
@@ -1121,9 +1126,10 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     ext[3] = ow_enc;
     ext[4] = (uint8_t)bb2_is_quick_menu_enabled();
     ext[5] = (uint8_t)bb2_is_quick_save_enabled();
-    ext[6] = (uint8_t)bb2_is_ui_theme_white2();
-    ext[7] = s_ov140_color_val;
-    for (uint32_t i = (uint32_t)(ext - s) + 8u; i < 17u; ++i) {
+    ext[6] = (uint8_t)bb2_is_bag_autosort_enabled();
+    ext[7] = (uint8_t)bb2_is_ui_theme_white2();
+    ext[8] = s_ov140_color_val;
+    for (uint32_t i = (uint32_t)(ext - s) + 9u; i < 17u; ++i) {
         s[i] = 0u;
     }
     return B2_OV140_GetGameData(arg0);
@@ -1170,7 +1176,8 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     set_ow_encounters_enabled(ext[3] ? 1u : 0u);
     bb2_set_quick_menu_enabled(ext[4] ? 1u : 0u);
     bb2_set_quick_save_enabled(ext[5] ? 1u : 0u);
-    bb2_set_ui_theme_white2(ext[6] ? 1u : 0u);
+    bb2_set_bag_autosort_enabled(ext[6] ? 1u : 0u);
+    bb2_set_ui_theme_white2(ext[7] ? 1u : 0u);
 
     B2_Snd_PlaySE(0x558u);
     procState[0] = 0x0219D18Du;

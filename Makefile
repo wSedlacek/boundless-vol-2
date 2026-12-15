@@ -28,7 +28,8 @@ OUT_BB2_XDELTA   := output/boundless-black-2-v1.1.0-cascade-features.xdelta
 OUT_B2_XDELTA    := output/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta
 OUT_REDUX_XDELTA := output/boundless-black2-redux.xdelta
 
-CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
+CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
+PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
 .PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles prune-stale setup base-roms payload rom verify verify-redux xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
 
@@ -114,23 +115,23 @@ base-roms:
 
 build/payload.o: src/payload.c src/zone_bg_table.h src/mega_dex_table.h
 	@mkdir -p build
-	$(ARM_CC) $(CFLAGS) -c src/payload.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/payload.c -o $@
 
 build/ai_overhaul.o: src/ai_overhaul.c
 	@mkdir -p build
-	$(ARM_CC) $(CFLAGS) -c src/ai_overhaul.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/ai_overhaul.c -o $@
 
 build/ability_modernization.o: src/ability_modernization.c
 	@mkdir -p build
-	$(ARM_CC) $(CFLAGS) -c src/ability_modernization.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/ability_modernization.c -o $@
 
 build/battle_info.o: src/battle_info.c
 	@mkdir -p build
-	$(ARM_CC) $(CFLAGS) -c src/battle_info.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/battle_info.c -o $@
 
 build/qol_themes.o: src/qol_themes.c
 	@mkdir -p build
-	$(ARM_CC) $(CFLAGS) -c src/qol_themes.c -o $@
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c src/qol_themes.c -o $@
 
 build/trampolines.o: src/trampolines.s
 	@mkdir -p build
