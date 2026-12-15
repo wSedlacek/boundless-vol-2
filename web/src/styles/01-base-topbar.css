@@ -561,6 +561,9 @@ html[data-diff="challenge"] .tb-diff-btn {
 }
 
 .tb-prof-btn { position: relative; width: 30px; min-width: 30px; padding: 0; gap: 0; }
+.theme-btn { min-width: 72px; justify-content: center; }
+.tracker-btn { min-width: 58px; justify-content: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 940px) { .theme-btn { min-width: 64px; } .tracker-btn { min-width: 52px; } }
 .tb-sync-dot {
   width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
   background: #64748b; transition: background .2s, box-shadow .2s;
