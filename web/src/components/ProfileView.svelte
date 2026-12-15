@@ -1,15 +1,15 @@
 <script lang="ts">
   import '../styles/09-profile.css';
   import { onDestroy, onMount, tick } from 'svelte';
-  import { META, replaceUiEmojisInNode } from '../lib/assets';
+  import { replaceUiEmojisInNode } from '../lib/assets';
   import {
     ensureCoreLoaded,
     ensureDexLoaded,
     ensurePfDataLoaded,
     ensureTrMonsLoaded,
-    fetchChunk,
   } from '../lib/data';
-  import { initProfileEngine } from '../generated/profile-engine.js';
+  import { initProfileEngine } from '../lib/profile-engine.js';
+  import profileViewHtml from '../lib/profile-view.html?raw';
   import { appState } from '../lib/state.svelte';
   import ProfileSkeleton from './ProfileSkeleton.svelte';
 
@@ -80,14 +80,13 @@
 
   onMount(async () => {
     try {
-      const [profileHtml] = await Promise.all([
-        fetchChunk(META.chunks.viewProfile),
+      await Promise.all([
         ensureCoreLoaded(),
         ensureDexLoaded(),
         ensureTrMonsLoaded(),
         ensurePfDataLoaded(),
       ]);
-      html = profileHtml;
+      html = profileViewHtml;
       await tick();
       const w = window as any;
       const deps = typeof w.__bb2GetProfileDeps === 'function' ? w.__bb2GetProfileDeps() : null;

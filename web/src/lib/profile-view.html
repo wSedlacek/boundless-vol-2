@@ -1,0 +1,492 @@
+<section class="pf-shell" id="vol-profile">
+  <div class="pf-top-hdr">
+    <div>
+      <div class="sec-eyebrow">Live 3DS C-Gear Sync · Local Save Import · Companion Suite</div>
+      <h2><span class="pf-title-long">Trainer Profile, Team &amp; Companion Hub</span><span class="pf-title-short">Trainer Profile</span></h2>
+      <p class="pf-top-sub">Connect wirelessly to your 3DS via C-Gear LiveSync (<code>pokebw.local:8765</code>) or import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file. Everything stays 100% local in your browser.</p>
+    </div>
+    <div class="pf-row">
+      <button type="button" class="pf-btn pf-export-btn" onclick="pfExportTrainerCardPng()"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera"/></svg> Card PNG</button>
+    </div>
+  </div>
+
+  <div class="pf-subtabs" role="tablist" aria-label="Profile Sections">
+    <button type="button" class="pf-tab-btn active" data-pftab="overview" onclick="setProfileTab('overview')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> <span class="pf-tab-long">Overview &amp; Sync</span><span class="pf-tab-short">Sync</span></button>
+    <button type="button" class="pf-tab-btn" data-pftab="unova" onclick="setProfileTab('unova')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-globe"/></svg> <span class="pf-tab-long">Unova Connect</span><span class="pf-tab-short">Unova</span></button>
+    <button type="button" class="pf-tab-btn" data-pftab="team" onclick="setProfileTab('team')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> <span class="pf-tab-long">Team &amp; Coverage</span><span class="pf-tab-short">Team</span></button>
+    <button type="button" class="pf-tab-btn" data-pftab="boxes" onclick="setProfileTab('boxes')"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> <span class="pf-tab-long">PC Boxes (40)</span><span class="pf-tab-short">Boxes</span></button>
+    <button type="button" class="pf-tab-btn" data-pftab="calc" onclick="setProfileTab('calc')"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> <span class="pf-tab-long">Damage Calc</span><span class="pf-tab-short">Calc</span></button>
+    <button type="button" class="pf-tab-btn" data-pftab="shiny" onclick="setProfileTab('shiny')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> <span class="pf-tab-long">Shiny Hunt</span><span class="pf-tab-short">Shiny</span></button>
+    <button type="button" class="pf-tab-btn" data-pftab="tools" onclick="setProfileTab('tools')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-gear"/></svg> <span class="pf-tab-long">Companion Tools</span><span class="pf-tab-short">Tools</span></button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW & SYNC -->
+  <div class="pf-pane active" data-pfpane="overview">
+    <div class="pf-tc" id="pf-trainer-card">
+      <div class="pf-tc-top">
+        <div class="pf-tc-id">
+          <div class="pf-tc-ava" id="pf-tc-ava"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-user"/></svg></div>
+          <div>
+            <div class="pf-tc-name">
+              <span id="pf-tc-name">Manual Checklist Profile</span>
+              <span class="pf-tc-stars">
+                <span class="pf-star" id="pf-star-u" title="Unova Champion Cleared">U★</span>
+                <span class="pf-star" id="pf-star-j" title="Johto Champion Cleared">J★</span>
+              </span>
+            </div>
+            <div class="pf-muted" id="pf-tc-sub" style="color:#94a3b8">Connect 3DS LiveSync or import a save file to auto-sync your Trainer Card &amp; progress</div>
+          </div>
+        </div>
+        <div class="pf-row">
+          <span class="pf-pill" id="pf-source-pill">Manual Mode</span>
+          <button type="button" class="pf-btn pf-danger" id="pf-clear-sync-btn" hidden onclick="pfClearSyncedData()">Clear Imported Save</button>
+        </div>
+      </div>
+      <div class="pf-tc-meta">
+        <div class="pf-tc-kv"><span>Trainer ID</span><b id="pf-kv-tid">—</b></div>
+        <div class="pf-tc-kv"><span>Play Time</span><b id="pf-kv-time">—</b></div>
+        <div class="pf-tc-kv"><span>Money</span><b id="pf-kv-money">—</b></div>
+        <div class="pf-tc-kv"><span>Difficulty / Starter</span><b id="pf-kv-mode">Normal</b></div>
+        <div class="pf-tc-kv"><span>Current Location</span><b id="pf-kv-loc">—</b></div>
+      </div>
+    </div>
+
+    <div class="pf-grid-2 pf-sync-grid">
+      <!-- 3DS C-Gear LiveSync Card -->
+      <div class="pf-card pf-sync-card" id="pf-ls-card">
+        <div class="pf-sc-head">
+          <div class="pf-sc-id">
+            <span class="pf-sc-orb" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            </span>
+            <div class="pf-sc-titles">
+              <h3>3DS LiveSync</h3>
+              <div class="pf-sc-sub">Tap C-Gear → ONLINE on your 3DS</div>
+            </div>
+          </div>
+          <span class="pf-pill" id="ls-status-pill">Offline</span>
+        </div>
+
+        <button type="button" class="pf-qr-hero" id="ls-qr-btn" onclick="lsOpenQrScanner()">
+          <span class="pf-qr-ico" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h6"/></svg>
+          </span>
+          <span class="pf-qr-copy">
+            <b>Scan 3DS QR Code</b>
+            <span>Instant wireless connect via camera</span>
+          </span>
+          <span class="pf-qr-arr" aria-hidden="true">→</span>
+        </button>
+
+        <div class="pf-or-div">or connect by address</div>
+
+        <div class="pf-conn-bar">
+          <input type="text" class="pf-input" id="ls-host-input" value="pokebw.local:8765" placeholder="pokebw.local:8765 or 192.168.1.x:8765" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="pf-btn pf-emerald" id="ls-connect-btn" onclick="lsToggleConnect()">Connect</button>
+        </div>
+
+        <div class="pf-ls-live-tools" id="pf-ls-live-tools" hidden>
+          <button type="button" class="pf-btn" id="ls-snap-btn" disabled onclick="lsRequestSnapshot()">↻ Refresh</button>
+          <button type="button" class="pf-btn" id="ls-boxes-btn" disabled onclick="lsFetchBoxes()"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> 40 Boxes</button>
+          <button type="button" class="pf-btn" id="ls-dl-sav-btn" disabled onclick="lsDownload3dsSave()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-save"/></svg> Backup .sav</button>
+        </div>
+
+        <label class="pf-toggle-row">
+          <span class="pf-toggle-lbl">
+            <b>Auto-Follow Battles &amp; Zones</b>
+            <span>Auto-scrolls guide &amp; checks off progress live</span>
+          </span>
+          <span class="pf-switch">
+            <input type="checkbox" id="ls-autofollow-cb" checked onchange="lsSetAutoFollow(this.checked)">
+            <span class="pf-switch-track"></span>
+          </span>
+        </label>
+
+        <div class="pf-ls-msg" id="ls-msg"></div>
+      </div>
+
+      <!-- Local .sav / .dsv / .srm Import & Auto-Sync Card -->
+      <div class="pf-card pf-sav-card">
+        <div class="pf-sc-head">
+          <div class="pf-sc-id">
+            <span class="pf-sc-orb is-sav" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+            </span>
+            <div class="pf-sc-titles">
+              <h3>Local Save File</h3>
+              <div class="pf-sc-sub">Drop or import .sav · .dsv · .srm</div>
+            </div>
+          </div>
+          <span class="pf-pill" id="sav-status-pill">None</span>
+        </div>
+
+        <div class="pf-sav-drop" id="pf-dropzone">
+          <div class="pf-sav-btns">
+            <label class="pf-btn pf-primary" style="cursor:pointer">
+              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> Choose Save
+              <input type="file" id="pf-save-file" accept=".sav,.dsv,.srm" hidden onchange="pfHandleSaveInput(this)">
+            </label>
+            <button type="button" class="pf-btn" id="pf-autosync-btn" onclick="pfToggleFileAutoSync()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-trade"/></svg> File Auto-Sync</button>
+          </div>
+          <div class="pf-sav-note" id="sav-msg">100% local in your browser · Never uploaded · 40 boxes &amp; full Dex</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1B: UNOVA CONNECT (LEADERBOARDS, CLOUD SAVES, MYSTERY GIFTS, GTS) -->
+  <div class="pf-pane" data-pfpane="unova">
+    <div class="uc-hero" id="uc-hero">
+      <div class="uc-hero-top">
+        <div class="pf-sc-id">
+          <span class="uc-orb" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <div class="pf-sc-titles">
+            <h3>Unova Connect</h3>
+            <div class="pf-sc-sub" id="uc-relay-lbl">unova-link.arcanus-studio.workers.dev</div>
+          </div>
+        </div>
+        <div class="pf-row">
+          <span class="pf-pill" id="uc-health-pill">Checking…</span>
+          <button type="button" class="pf-btn" onclick="ucToggleSettings()" title="Configure Sync Key or custom Unova Link server"><svg class="ui-ic" aria-hidden="true"><use href="#ic-gear"/></svg> Sync Key</button>
+          <button type="button" class="pf-btn" onclick="ucRefreshActive()" title="Refresh Unova Connect">↻</button>
+        </div>
+      </div>
+
+      <div class="uc-cfg-box" id="uc-cfg-box" hidden>
+        <div class="pf-row">
+          <input type="text" class="pf-input" id="uc-url-input" placeholder="https://unova-link.arcanus-studio.workers.dev" style="flex:1">
+          <button type="button" class="pf-btn pf-primary" onclick="ucSaveUrl()">Save Server</button>
+        </div>
+        <div class="pf-row">
+          <input type="text" class="pf-input" id="uc-synckey-input" placeholder="Paste UC1:… Sync Key from another device" style="flex:1">
+          <button type="button" class="pf-btn pf-emerald" onclick="ucApplySyncKey()">Link Key</button>
+          <button type="button" class="pf-btn" onclick="ucCopySyncKey()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-clipboard"/></svg> Copy My Key</button>
+        </div>
+        <div class="pf-muted" style="font-size:11px">Your Sync Key links your private Cloud Saves &amp; Profile token across phone and desktop — zero account or password needed.</div>
+      </div>
+
+      <div class="uc-subtabs" role="tablist" aria-label="Unova Connect Sections">
+        <button type="button" class="uc-stab active" data-uctab="lb" onclick="ucSetSubTab('lb')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> Leaderboards</button>
+        <button type="button" class="uc-stab" data-uctab="saves" onclick="ucSetSubTab('saves')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-cloud"/></svg> Cloud Saves</button>
+        <button type="button" class="uc-stab" data-uctab="gifts" onclick="ucSetSubTab('gifts')"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-gift"/></svg> Mystery Gifts <span class="uc-cnt" id="uc-gifts-cnt" hidden>0</span></button>
+        <button type="button" class="uc-stab" data-uctab="gts" onclick="ucSetSubTab('gts')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-globe"/></svg> GTS <span class="uc-cnt" id="uc-gts-cnt" hidden>0</span></button>
+      </div>
+    </div>
+
+    <!-- SUB-PANE 1: LEADERBOARDS -->
+    <div class="uc-pane active" data-ucpane="lb">
+      <div class="pf-card">
+        <div class="uc-toolbar">
+          <select class="pf-select" id="uc-lb-sort" onchange="ucLoadLeaderboard()">
+            <option value="dexCaught">Sort: Pokédex Caught</option>
+            <option value="shinies">Sort: Shinies</option>
+            <option value="badges">Sort: Gym Badges</option>
+            <option value="altForms">Sort: Alt Forms</option>
+            <option value="legendaries">Sort: Legendaries</option>
+            <option value="trainers">Sort: Trainers Defeated</option>
+            <option value="items">Sort: Items Collected</option>
+            <option value="zones">Sort: Zones Completed</option>
+            <option value="playTime">Sort: Play Time</option>
+            <option value="recent">Sort: Recently Updated</option>
+          </select>
+          <select class="pf-select" id="uc-lb-game" onchange="ucLoadLeaderboard()">
+            <option value="boundless-b2">Boundless Black 2</option>
+            <option value="bw2">Black 2 / White 2</option>
+            <option value="all">All Games</option>
+          </select>
+          <button type="button" class="pf-btn pf-emerald" id="uc-pub-btn" onclick="ucPublishProfile()" style="margin-left:auto"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-cloud"/></svg> Publish My Profile</button>
+        </div>
+        <div id="uc-lb-list" class="uc-lb-list"><div class="uc-empty">Loading Unova Connect leaderboards…</div></div>
+      </div>
+    </div>
+
+    <!-- SUB-PANE 2: CLOUD SAVES -->
+    <div class="uc-pane" data-ucpane="saves">
+      <div class="pf-card">
+        <div class="uc-cs-upload">
+          <div class="pf-row" style="justify-content:space-between">
+            <b style="font-size:13.5px"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-cloud"/></svg> Upload 1 MiB Cloud Save</b>
+            <span class="pf-pill" id="uc-cs-tok-pill">No Sync Key Yet</span>
+          </div>
+          <div class="pf-row">
+            <input type="text" class="pf-input" id="uc-cs-label" placeholder="Backup label (e.g. Pre-Elite Four)" style="flex:1">
+            <button type="button" class="pf-btn pf-emerald" id="uc-cs-up-cur-btn" onclick="ucUploadCurrentSave()">⬆ Upload Active Save</button>
+            <label class="pf-btn pf-primary" style="cursor:pointer">
+              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> Upload .sav File
+              <input type="file" id="uc-cs-file-in" accept=".sav,.dsv,.srm" hidden onchange="ucUploadSaveFile(this)">
+            </label>
+          </div>
+          <div class="pf-muted" id="uc-cs-msg" style="font-size:11.5px">Supports full 1 MiB Boundless Black 2 saves. First upload automatically creates your Sync Key.</div>
+        </div>
+        <div id="uc-cs-list" class="uc-cs-list"><div class="uc-empty">Upload a save or paste a Sync Key in <b><svg class="ui-ic" aria-hidden="true"><use href="#ic-gear"/></svg> Sync Key</b> to view your Cloud Saves.</div></div>
+      </div>
+    </div>
+
+    <!-- SUB-PANE 3: MYSTERY GIFTS -->
+    <div class="uc-pane" data-ucpane="gifts">
+      <div class="pf-card">
+        <div class="uc-gift-filters">
+          <button type="button" class="uc-gfilt active" data-gfilt="all" onclick="ucSetGiftFilter('all')">All</button>
+          <button type="button" class="uc-gfilt" data-gfilt="active" onclick="ucSetGiftFilter('active')"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-dot"/></svg> Active Now</button>
+          <button type="button" class="uc-gfilt" data-gfilt="upcoming" onclick="ucSetGiftFilter('upcoming')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-calendar"/></svg> Upcoming</button>
+          <button type="button" class="uc-gfilt" data-gfilt="ended" onclick="ucSetGiftFilter('ended')">Ended</button>
+          <input type="search" class="pf-input" id="uc-gift-q" placeholder="Search gifts, Pokémon, events…" style="flex:1;min-width:160px" oninput="ucRenderGifts()">
+        </div>
+        <div class="pf-muted" style="font-size:11.5px;margin-bottom:10px">Claim active gifts on 3DS via <b>Main Menu → Mystery Gift → Receive Gift → Get via Nintendo WFC</b>.</div>
+        <div id="uc-gift-grid" class="uc-gift-grid"><div class="uc-empty">Loading Mystery Gift calendar…</div></div>
+      </div>
+    </div>
+
+    <!-- SUB-PANE 4: GTS BROWSER -->
+    <div class="uc-pane" data-ucpane="gts">
+      <div class="pf-card">
+        <div class="uc-toolbar">
+          <input type="search" class="pf-input" id="uc-gts-offer-q" placeholder="Filter offered Pokémon or trainer…" style="flex:1;min-width:150px" oninput="ucRenderGts()">
+          <input type="search" class="pf-input" id="uc-gts-want-q" placeholder="Filter wanted Pokémon…" style="flex:1;min-width:140px" oninput="ucRenderGts()">
+          <label class="pf-btn" style="cursor:pointer"><input type="checkbox" id="uc-gts-open" checked onchange="ucLoadGts()"> Open Only</label>
+          <button type="button" class="pf-btn" onclick="ucLoadGts()">↻ Refresh GTS</button>
+        </div>
+        <div id="uc-gts-grid" class="uc-gts-grid"><div class="uc-empty">Loading live GTS listings…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TEAM & TYPE COVERAGE -->
+  <div class="pf-pane" data-pfpane="team">
+    <div class="pf-card">
+      <div class="pf-card-hdr">
+        <h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> Active Party (6 Slots)</h3>
+        <div class="pf-row pf-team-tools">
+          <select class="pf-select" id="pf-manual-add-sel" style="max-width:220px"></select>
+          <button type="button" class="pf-btn" onclick="pfAddManualPartyMon()">+ Add to Planner</button>
+          <button type="button" class="pf-btn" onclick="pfOpenObsOverlay()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-camera"/></svg> OBS Stream Overlay</button>
+        </div>
+      </div>
+      <div class="pf-party-grid" id="pf-party-grid"></div>
+    </div>
+    <div class="pf-card">
+      <div class="pf-card-hdr">
+        <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> 18-Type Team Defensive Weakness &amp; Offensive Coverage Matrix</h3>
+        <span class="pf-pill" id="pf-cov-summary">Add or sync Pokémon to analyze</span>
+      </div>
+      <div class="pf-cov-grid" id="pf-cov-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PC BOXES (40 BOXES) -->
+  <div class="pf-pane" data-pfpane="boxes">
+    <div class="pf-card">
+      <div class="pf-card-hdr">
+        <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> PC Storage Inspector (Up to 40 Boxes)</h3>
+        <span class="pf-pill" id="pf-box-summary">0 Stored Pokémon</span>
+      </div>
+      <div class="pf-box-bar">
+        <select class="pf-select" id="pf-box-sel" onchange="pfRenderBoxes()"></select>
+        <input type="search" class="pf-input" id="pf-box-q" placeholder="Search species, Dex #, move, ability, or item..." style="flex:1;min-width:190px" oninput="pfRenderBoxes()">
+        <label class="pf-btn" style="cursor:pointer"><input type="checkbox" id="pf-box-shiny" onchange="pfRenderBoxes()"> <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny Only</label>
+        <label class="pf-btn" style="cursor:pointer"><input type="checkbox" id="pf-box-dexsort" onchange="pfRenderBoxes()"> <svg class="ui-ic" aria-hidden="true"><use href="#ic-tag"/></svg> Preview Pokédex Sort</label>
+      </div>
+      <div class="pf-box-grid" id="pf-box-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: GEN 5 DAMAGE CALCULATOR -->
+  <div class="pf-pane" data-pfpane="calc">
+    <div class="pf-card">
+      <div class="pf-card-hdr">
+        <h3><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> Boundless Black 2 Redux — Gen 5 Battle Damage Calculator</h3>
+        <div class="pf-row">
+          <button type="button" class="pf-btn" onclick="calcSwapSides()">⇄ Swap Attacker / Defender</button>
+        </div>
+      </div>
+      <div class="calc-res-banner" id="calc-res-banner">
+        <div class="calc-res-main" id="calc-res-main">Select an Attacker, Move, and Defender below</div>
+        <div class="calc-rolls" id="calc-res-rolls"></div>
+      </div>
+      <div class="pf-row pf-calc-opts" style="margin-bottom:12px">
+        <label class="pf-muted">Weather:
+          <select class="pf-select" id="calc-weather" onchange="calcRun()">
+            <option value="">None</option><option value="sun">Sun</option><option value="rain">Rain</option>
+            <option value="sand">Sandstorm</option><option value="hail">Hail / Snow</option>
+          </select>
+        </label>
+        <label class="pf-muted">Terrain:
+          <select class="pf-select" id="calc-terrain" onchange="calcRun()">
+            <option value="">None</option><option value="electric">Electric Terrain</option>
+            <option value="grassy">Grassy Terrain</option><option value="psychic">Psychic Terrain</option><option value="misty">Misty Terrain</option>
+          </select>
+        </label>
+        <label class="pf-btn"><input type="checkbox" id="calc-crit" onchange="calcRun()"> Critical Hit (1.5×)</label>
+        <label class="pf-btn"><input type="checkbox" id="calc-burn" onchange="calcRun()"> Attacker Burned</label>
+        <label class="pf-btn"><input type="checkbox" id="calc-reflect" onchange="calcRun()"> Reflect / Light Screen</label>
+        <label class="pf-btn"><input type="checkbox" id="calc-doubles" onchange="calcRun()"> Spread (0.75×)</label>
+      </div>
+      <div class="calc-grid">
+        <div class="calc-side" id="calc-side-a"></div>
+        <div class="calc-side" id="calc-side-b"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SHINY HUNT TRACKER -->
+  <div class="pf-pane" data-pfpane="shiny">
+    <div class="pf-card">
+      <div class="pf-card-hdr">
+        <h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny Hunt Counter &amp; Live Auto-Tracker</h3>
+        <div class="pf-row">
+          <button type="button" class="pf-btn" onclick="shOpenFloating()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-camera"/></svg> Pop-Out Floating Counter</button>
+          <a class="pf-btn" href="#app-shiny-rates"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-stats"/></svg> Odds Table</a>
+        </div>
+      </div>
+      <div class="pf-row pf-sh-controls" style="margin-bottom:12px">
+        <select class="pf-select" id="sh-target-sel" style="flex:1;min-width:190px" onchange="shSelectTarget(this.value)"></select>
+        <select class="pf-select" id="sh-method-sel" onchange="shUpdateOdds()">
+          <option value="0">Wild / Grass (Base 1/512)</option>
+          <option value="1">DexNav Search 0–4 (1/512)</option>
+          <option value="2">DexNav Search 5–9 (1/455)</option>
+          <option value="3">DexNav Search 10–24 (1/410)</option>
+          <option value="4">DexNav Search 25–49 (1/373)</option>
+          <option value="5">DexNav Search 50–99 (1/342)</option>
+          <option value="6">DexNav 50–99 + Chain 50+ (1/256)</option>
+          <option value="7">DexNav Search 100+ (1/293)</option>
+          <option value="8">DexNav 100+ + Chain 50+ (1/228)</option>
+          <option value="9">DexNav 100+ + Chain 100+ (1/158)</option>
+        </select>
+        <label class="pf-btn"><input type="checkbox" id="sh-charm-cb" onchange="shUpdateOdds()"> <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-orb"/></svg> Shiny Charm</label>
+        <label class="pf-btn" title="Auto-increment when 3DS LiveSync detects a wild encounter with your target"><input type="checkbox" id="sh-autols-cb" checked> <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg> LiveSync Auto +1</label>
+      </div>
+      <div class="sh-stage">
+        <img id="sh-spr" class="sh-spr" alt="Shiny target">
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:17px;font-weight:900" id="sh-name">Select a target Pokémon</div>
+          <div class="sh-counter" id="sh-count">0</div>
+          <div class="pf-muted" id="sh-odds-line" style="margin-top:4px"></div>
+        </div>
+        <div class="pf-row">
+          <button type="button" class="sh-big-btn" onclick="shStep(1)">+1 Encounter</button>
+          <button type="button" class="pf-btn" onclick="shStep(-1)">−1 Undo</button>
+          <button type="button" class="pf-btn pf-emerald" onclick="shMarkCaught()"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Caught!</button>
+          <button type="button" class="pf-btn pf-danger" onclick="shReset()">Reset</button>
+        </div>
+      </div>
+      <div class="pf-muted sh-kbd-hint" style="margin-bottom:10px">Keyboard shortcuts (while on Shiny Hunt tab): <code>Space</code> or <code>+</code> = +1 Encounter · <code>Backspace</code> or <code>-</code> = Undo.</div>
+      <h4 style="margin:12px 0 6px;font-size:13px">Completed Hunts Log</h4>
+      <div class="pf-journal-list" id="sh-history"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: COMPANION TOOLS -->
+  <div class="pf-pane" data-pfpane="tools">
+    <div class="pf-grid-2">
+      <!-- Zone Recommender -->
+      <div class="pf-card">
+        <div class="pf-card-hdr pf-hdr-inline">
+          <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg> Missing Dex Zones</h3>
+          <select class="pf-select pf-select-sm" id="zrec-season" onchange="pfRenderZoneRecs()">
+            <option value="-1">All Seasons</option>
+            <option value="0">Spring</option><option value="1">Summer</option>
+            <option value="2">Autumn</option><option value="3">Winter</option>
+          </select>
+        </div>
+        <div class="pf-zrec-list" id="pf-zrec-list"></div>
+      </div>
+
+      <!-- Session Journal & Save Diff -->
+      <div class="pf-card">
+        <div class="pf-card-hdr pf-hdr-inline">
+          <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-clipboard"/></svg> Session Journal</h3>
+          <button type="button" class="pf-btn pf-btn-sm" onclick="pfClearJournal()">Clear</button>
+        </div>
+        <div class="pf-journal-list" id="pf-journal-list"></div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Pokémon Comparator -->
+    <div class="pf-card">
+      <div class="pf-card-hdr pf-hdr-inline">
+        <h3><svg class="ui-ic" aria-hidden="true"><use href="#ic-shield"/></svg> Pokémon Comparator</h3>
+        <span class="pf-pill">Up to 3 Forms</span>
+      </div>
+      <div class="pf-row pf-cmp-sels" style="margin-bottom:10px">
+        <select class="pf-select" id="cmp-sel-0" style="flex:1" onchange="pfRenderCompare()"></select>
+        <select class="pf-select" id="cmp-sel-1" style="flex:1" onchange="pfRenderCompare()"></select>
+        <select class="pf-select" id="cmp-sel-2" style="flex:1" onchange="pfRenderCompare()"></select>
+      </div>
+      <div class="pf-cmp-grid" id="pf-cmp-grid"></div>
+    </div>
+
+    <!-- Local Save Backup Vault + Memory Link Activator -->
+    <div class="pf-grid-2">
+      <div class="pf-card">
+        <div class="pf-card-hdr pf-hdr-inline">
+          <h3><svg class="ui-ic" aria-hidden="true"><use href="#ic-save"/></svg> Save Backup Vault</h3>
+          <button type="button" class="pf-btn pf-btn-sm" onclick="pfBackupCurrentSave()">+ Backup</button>
+        </div>
+        <p class="pf-muted" style="margin:0 0 8px">Validated <code>.sav</code> snapshots stored privately in your browser’s IndexedDB (up to 20). Download anytime to restore.</p>
+        <div class="pf-journal-list" id="pf-backups-list"></div>
+      </div>
+      <div class="pf-card">
+        <div class="pf-card-hdr pf-hdr-inline">
+          <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-link"/></svg> Memory Link</h3>
+          <span class="pf-pill" id="ml-status-pill">Ready</span>
+        </div>
+        <p class="pf-muted" style="margin:0 0 10px">Activates Unova Memory Link (unlocking N’s Pokémon, flashback scenes &amp; Cheren/Bianca extras) on a <b>new copy</b> of your 1 MiB <code>.sav</code> / <code>.dsv</code> file locally in your browser without modifying the original.</p>
+        <div class="pf-row">
+          <label class="pf-btn pf-primary" style="cursor:pointer">
+            <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> Select .sav / .dsv
+            <input type="file" id="ml-file-in" accept=".sav,.dsv" hidden onchange="pfInspectMemoryLink(this)">
+          </label>
+          <button type="button" class="pf-btn pf-emerald" id="ml-apply-btn" disabled onclick="pfDownloadMemoryLinkCopy()">⬇ Activate &amp; Download Copy</button>
+        </div>
+        <div class="pf-muted" id="ml-msg" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div id="uc-profile-modal" class="qr-modal-backdrop" hidden onclick="if(event.target===this)ucCloseProfileModal()">
+  <div class="qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="uc-pm-title" style="max-width:520px">
+    <div class="qr-modal-hdr">
+      <h3 id="uc-pm-title"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-user"/></svg> Unova Connect Profile</h3>
+      <button type="button" class="qr-close-btn" onclick="ucCloseProfileModal()" aria-label="Close profile">×</button>
+    </div>
+    <div class="qr-modal-body">
+      <div id="uc-pm-body"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ls-qr-modal" class="qr-modal-backdrop" hidden onclick="if(event.target===this)lsCloseQrScanner()">
+  <div class="qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="ls-qr-title">
+    <div class="qr-modal-hdr">
+      <h3 id="ls-qr-title"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-camera"/></svg> Scan 3DS LiveSync QR</h3>
+      <button type="button" class="qr-close-btn" onclick="lsCloseQrScanner()" aria-label="Close QR scanner">×</button>
+    </div>
+    <div class="qr-modal-body">
+      <div id="ls-qr-video-wrap" class="qr-video-wrap" hidden>
+        <video id="ls-qr-video" playsinline muted autoplay></video>
+        <div class="qr-reticle"><div class="qr-scanline"></div></div>
+      </div>
+      <div id="ls-qr-cam-bar" class="qr-cam-bar" hidden>
+        <button type="button" class="pf-btn" id="ls-qr-flip-btn" onclick="lsQrSwitchCamera()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-trade"/></svg> Switch Camera</button>
+        <button type="button" class="pf-btn pf-danger" onclick="lsCloseQrScanner()">Stop Camera</button>
+      </div>
+      <div id="ls-qr-status" class="qr-status">Point your camera at the C-Gear ONLINE QR code on your 3DS.</div>
+      <div class="qr-photo-actions">
+        <label class="pf-btn pf-primary" style="cursor:pointer">
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-camera"/></svg> Snap QR Photo
+          <input type="file" id="ls-qr-cam-input" accept="image/*" capture="environment" hidden onchange="lsHandleQrFile(this)">
+        </label>
+        <label class="pf-btn" style="cursor:pointer">
+          <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera"/></svg> Pick QR Image
+          <input type="file" id="ls-qr-file-input" accept="image/*" hidden onchange="lsHandleQrFile(this)">
+        </label>
+      </div>
+      <div class="pf-muted" style="margin-top:8px;font-size:11px;line-height:1.4">
+        100% local in your browser. Works with live camera (HTTPS/localhost) and native phone camera photo capture on local Wi-Fi (<code>http://</code>).
+      </div>
+    </div>
+  </div>

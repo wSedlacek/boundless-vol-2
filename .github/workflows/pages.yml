@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/redux/redux_full_guide.html'
+      - 'docs/redux/guide_assets.zip'
       - 'docs/redux/rom_ani.bin'
       - 'tools/guide/export_web_data.py'
       - 'web/**'
@@ -37,19 +37,16 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Install Pillow for lossless WebP & PWA icon generation
-        run: python -m pip install --upgrade pip pillow
-
-      - name: Export ROM-derived data, WebP assets & HTML chunks into web/
-        run: python tools/guide/export_web_data.py --src docs/redux/redux_full_guide.html --web web
+      - name: Unpack ROM-derived data, WebP assets & HTML chunks into web/
+        run: python tools/guide/export_web_data.py --unpack --web web
 
       - name: Install Svelte + Vite dependencies
         working-directory: web
         run: bun install
 
-      - name: Build Svelte 5 + Vite PWA production bundle
+      - name: Typecheck & build Svelte 5 + Vite PWA production bundle
         working-directory: web
-        run: bun run build
+        run: bun run check && bun run build
 
       - name: Verify production PWA bundle
         run: |
