@@ -34,7 +34,7 @@
                 <span class="pf-star" id="pf-star-j" title="Johto Champion Cleared">J★</span>
               </span>
             </div>
-            <div class="pf-muted" id="pf-tc-sub" style="color:#94a3b8">Connect 3DS LiveSync or import a save file to auto-sync your Trainer Card &amp; progress</div>
+            <div class="pf-muted pf-tc-sub" id="pf-tc-sub">Connect 3DS LiveSync or import a save file to auto-sync your Trainer Card &amp; progress</div>
           </div>
         </div>
         <div class="pf-row">
@@ -102,7 +102,10 @@
           </span>
         </label>
 
-        <div class="pf-ls-msg" id="ls-msg"></div>
+        <div class="pf-ls-foot" id="pf-ls-foot">
+          <span class="pf-ls-dot" aria-hidden="true"></span>
+          <span class="pf-ls-msg" id="ls-msg">Ready · Ensure 3DS &amp; browser are on the same Wi-Fi</span>
+        </div>
       </div>
 
       <!-- Local .sav / .dsv / .srm Import & Auto-Sync Card -->
@@ -146,6 +149,42 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- Companion Workspace Quick-Launch Grid -->
+    <div class="pf-hub-strip" aria-label="Companion Tools">
+      <button type="button" class="pf-hub-tile" onclick="setProfileTab('team')">
+        <div class="pf-hub-top">
+          <span class="pf-hub-ico is-gold"><svg class="ui-ic" aria-hidden="true"><use href="#ic-bolt"/></svg></span>
+          <span class="pf-hub-stat" id="pf-hub-party">0 / 6</span>
+        </div>
+        <b>Team &amp; Coverage</b>
+        <span>6-slot planner &amp; 18-type matrix</span>
+      </button>
+      <button type="button" class="pf-hub-tile" onclick="setProfileTab('boxes')">
+        <div class="pf-hub-top">
+          <span class="pf-hub-ico is-amber"><svg class="ui-ic" aria-hidden="true"><use href="#ic-box"/></svg></span>
+          <span class="pf-hub-stat" id="pf-hub-boxes">0 / 40</span>
+        </div>
+        <b>PC Boxes</b>
+        <span>Search 40 boxes &amp; Dex sort</span>
+      </button>
+      <button type="button" class="pf-hub-tile" onclick="setProfileTab('calc')">
+        <div class="pf-hub-top">
+          <span class="pf-hub-ico is-red"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg></span>
+          <span class="pf-hub-stat">Gen 5</span>
+        </div>
+        <b>Damage Calc</b>
+        <span>16-roll boss &amp; party calcs</span>
+      </button>
+      <button type="button" class="pf-hub-tile" onclick="setProfileTab('shiny')">
+        <div class="pf-hub-top">
+          <span class="pf-hub-ico is-emerald"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg></span>
+          <span class="pf-hub-stat" id="pf-hub-shiny">0 enc</span>
+        </div>
+        <b>Shiny Hunt</b>
+        <span>Live auto-counter &amp; odds log</span>
+      </button>
     </div>
   </div>
 
@@ -211,7 +250,7 @@
             <option value="bw2">Black 2 / White 2</option>
             <option value="all">All Games</option>
           </select>
-          <button type="button" class="pf-btn pf-emerald" id="uc-pub-btn" onclick="ucPublishProfile()" style="margin-left:auto"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-cloud"/></svg> Publish My Profile</button>
+          <button type="button" class="pf-btn pf-emerald" id="uc-pub-btn" onclick="ucPublishProfile()" style="margin-left:auto"><svg class="ui-ic" aria-hidden="true"><use href="#ic-cloud"/></svg> Publish My Profile</button>
         </div>
         <div id="uc-lb-list" class="uc-lb-list"><div class="uc-empty">Loading Unova Connect leaderboards…</div></div>
       </div>
@@ -373,24 +412,38 @@
         <label class="pf-btn" title="Auto-increment when 3DS LiveSync detects a wild encounter with your target"><input type="checkbox" id="sh-autols-cb" checked> <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg> LiveSync Auto +1</label>
       </div>
       <div class="sh-stage">
-        <img id="sh-spr" class="sh-spr" alt="Shiny target">
-        <div class="sh-readout">
-          <div class="sh-target-nm" id="sh-name">Select a target Pokémon</div>
-          <div class="sh-counter" id="sh-count">0</div>
-          <div class="pf-muted sh-odds-line" id="sh-odds-line"></div>
-        </div>
-        <div class="sh-actions">
-          <div class="sh-stepper">
-            <button type="button" class="sh-step-minus" onclick="shStep(-1)" title="Undo last encounter (Backspace or -)" aria-label="Undo 1 encounter">−1</button>
-            <button type="button" class="sh-big-btn" onclick="shStep(1)">+1 Encounter</button>
+        <div class="sh-stage-main">
+          <div class="sh-stage-id">
+            <img id="sh-spr" class="sh-spr" alt="Shiny target">
+            <div class="sh-readout">
+              <div class="sh-target-nm" id="sh-name">Select a target Pokémon</div>
+              <div class="sh-counter-row">
+                <div class="sh-counter" id="sh-count">0</div>
+                <span class="sh-counter-lbl">encounters</span>
+              </div>
+            </div>
           </div>
-          <span class="sh-act-sep" aria-hidden="true"></span>
-          <button type="button" class="sh-caught-btn" onclick="shMarkCaught()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg> Caught</button>
-          <button type="button" class="sh-reset-btn" onclick="shReset()">Reset</button>
+          <div class="sh-kpis" aria-label="Shiny Odds Metrics">
+            <div class="sh-kpi"><span>Current Odds</span><b id="sh-kpi-odds">1 / 512</b></div>
+            <div class="sh-kpi"><span>Cumulative Chance</span><b id="sh-kpi-cum">0.0%</b></div>
+            <div class="sh-kpi"><span>95% Threshold</span><b id="sh-kpi-95">1,532</b></div>
+          </div>
+          <div class="pf-muted sh-odds-line" id="sh-odds-line" hidden></div>
+        </div>
+        <div class="sh-stage-foot">
+          <div class="pf-muted sh-kbd-hint">Shortcuts: <code>Space</code> / <code>+</code> add · <code>Backspace</code> / <code>−</code> undo</div>
+          <div class="sh-actions">
+            <div class="sh-stepper">
+              <button type="button" class="sh-step-minus" onclick="shStep(-1)" title="Undo last encounter (Backspace or -)" aria-label="Undo 1 encounter">−1</button>
+              <button type="button" class="sh-big-btn" onclick="shStep(1)">+1 Encounter</button>
+            </div>
+            <span class="sh-act-sep" aria-hidden="true"></span>
+            <button type="button" class="sh-caught-btn" onclick="shMarkCaught()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg> Caught</button>
+            <button type="button" class="sh-reset-btn" onclick="shReset()">Reset</button>
+          </div>
         </div>
       </div>
-      <div class="pf-muted sh-kbd-hint" style="margin-bottom:10px">Keyboard shortcuts (while on Shiny Hunt tab): <code>Space</code> or <code>+</code> = +1 Encounter · <code>Backspace</code> or <code>-</code> = Undo.</div>
-      <h4 style="margin:12px 0 6px;font-size:13px">Completed Hunts Log</h4>
+      <h4 class="sh-log-hdr">Completed Hunts Log</h4>
       <div class="pf-journal-list" id="sh-history"></div>
     </div>
   </div>

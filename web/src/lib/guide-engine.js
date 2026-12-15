@@ -901,11 +901,20 @@ function scrollToAnchor(targetOrId, opts) {
     }
     p = p.parentElement;
   }
-  // Pre-hydrate adjacent lazy section immediately above so IntersectionObserver cannot shift target mid-scroll
+  // Pre-hydrate adjacent lazy sections BEFORE scrolling so IntersectionObserver cannot shift target mid-scroll!
   const hostSec = el.closest('section.chapter, section.appendix');
   if (hostSec) {
     const prevSec = hostSec.previousElementSibling;
-    if (prevSec && prevSec.classList && prevSec.classList.contains('lazy-sec')) hydrateSection(prevSec, { skipAnchor: true });
+    if (prevSec && prevSec.classList && prevSec.classList.contains('lazy-sec')) {
+      if (prevSec.dataset && prevSec.dataset.chunk) {
+        _suppressAboveAnchor = false;
+        hydrateSection(prevSec, { skipAnchor: true }).then(() => {
+          if (token === _anchorJumpToken) scrollToAnchor(el, o);
+        }).catch(() => {});
+        return true;
+      }
+      hydrateSection(prevSec, { skipAnchor: true });
+    }
     const nextSec = hostSec.nextElementSibling;
     if (nextSec && nextSec.classList && nextSec.classList.contains('lazy-sec')) hydrateSection(nextSec, { skipAnchor: true });
   }
@@ -924,24 +933,37 @@ function scrollToAnchor(targetOrId, opts) {
     el.classList.remove(o.flashClass);
     void el.offsetWidth;
     el.classList.add(o.flashClass);
-    setTimeout(() => el.classList.remove(o.flashClass), 1800);
+    setTimeout(() => el.classList.remove(o.flashClass), 1950);
   }
-  // Post-layout self-verification: corrects layout shift ONLY if the user has NOT manually scrolled away
-  let _lastExpectedY = y0;
+  // Post-layout self-verification: corrects height drift from images/lazy chunks, aborted immediately on real user input
+  let _userAborted = false;
+  const _abortOnUser = (ev) => {
+    if (ev && ev.type === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)) return;
+    _userAborted = true;
+    _isAnchorScrolling = false;
+    _cleanupUserListeners();
+  };
+  const _cleanupUserListeners = () => {
+    window.removeEventListener('wheel', _abortOnUser, { passive: true });
+    window.removeEventListener('touchstart', _abortOnUser, { passive: true });
+    window.removeEventListener('pointerdown', _abortOnUser, { passive: true });
+    window.removeEventListener('keydown', _abortOnUser);
+  };
+  window.addEventListener('wheel', _abortOnUser, { passive: true });
+  window.addEventListener('touchstart', _abortOnUser, { passive: true });
+  window.addEventListener('pointerdown', _abortOnUser, { passive: true });
+  window.addEventListener('keydown', _abortOnUser);
+  setTimeout(_cleanupUserListeners, 1400);
+
   const verify = () => {
     _isAnchorScrolling = false;
-    if (token !== _anchorJumpToken || !document.body.contains(el)) return;
+    if (_userAborted || token !== _anchorJumpToken || !document.body.contains(el)) return;
+    syncHeaderOffsetVar();
     const curY = window.scrollY || window.pageYOffset || 0;
-    // If the user moved scrollY away from where we jumped (e.g. scrollbar drag, trackpad, touch), NEVER snap them back!
-    if (Math.abs(curY - _lastExpectedY) > 24) {
-      _anchorJumpToken++;
-      return;
-    }
     const hdr = getStickyHeaderOffset();
     const r = el.getBoundingClientRect();
     const desiredY = _computeAnchorY(el, o);
-    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 8) {
-      _lastExpectedY = desiredY;
+    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 6) {
       window.scrollTo({ top: desiredY, behavior: 'instant' });
     }
     _flushVisibleLazy();
@@ -950,12 +972,20 @@ function scrollToAnchor(targetOrId, opts) {
   if (behavior === 'instant') {
     _flushVisibleLazy();
     requestAnimationFrame(() => requestAnimationFrame(verify));
-    setTimeout(verify, 140);
+    setTimeout(verify, 180);
+    setTimeout(verify, 480);
+    setTimeout(verify, 900);
   } else {
     let settled = false;
-    const onEnd = () => { if (!settled) { settled = true; verify(); } };
+    const onEnd = () => {
+      if (!settled) {
+        settled = true;
+        verify();
+        setTimeout(verify, 260);
+      }
+    };
     if ('onscrollend' in window) window.addEventListener('scrollend', onEnd, { once: true });
-    setTimeout(onEnd, 1100);
+    setTimeout(onEnd, 900);
   }
   return true;
 }
@@ -2359,7 +2389,15 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
     gm.dataset.mtype = mtype || (pushEntry && pushEntry.t) || 'tracker';
     if (!wasOpen) gm.classList.add('is-open');
     const sh = gm.querySelector('.gm-shell');
-    if (sh) sh.scrollTop = 0;
+    if (sh) {
+      sh.style.height = '';
+      sh.scrollTop = 0;
+      const mt = gm.dataset.mtype;
+      if ((mt === 'move' || mt === 'item' || mt === 'ab') && gmBody && gmBody.querySelector('.gm-seg-bar')) {
+        const h = Math.round(sh.getBoundingClientRect().height);
+        if (h > 120) sh.style.height = h + 'px';
+      }
+    }
   }
   const _restorePaneScroll = () => {
     if (!gmBody) return;
@@ -2398,7 +2436,11 @@ function closeGuideModal() {
   const gmFoot = document.getElementById('gm-foot');
   if (gmMain) gmMain.scrollTop = 0;
   if (gmBody) gmBody.scrollTop = 0;
-  if (gm) gm.classList.remove('is-open');
+  if (gm) {
+    gm.classList.remove('is-open');
+    const sh = gm.querySelector('.gm-shell');
+    if (sh) sh.style.height = '';
+  }
   gmHistory.length = 0;
   _dexActiveTab = 'ls';
   if (gmNav) { gmNav.innerHTML = ''; gmNav.classList.remove('has-nav'); }
@@ -3554,6 +3596,7 @@ function setTrkHideDone(on, notify) {
 
 function openTrackerModal(preserveScroll) {
   if (!dexReady) { ensureDexLoaded().then(() => openTrackerModal(preserveScroll)); return; }
+  if ((!TRK_TOTALS.dexSpecies || !TRK_TOTALS.dexForms) && DEX.length) computeTrkTotals();
   const st = getTrkStats();
   const pct = st.guideTotal > 0 ? Math.round((st.guideDone / st.guideTotal) * 1000) / 10 : 0;
   const hideOn = document.documentElement.classList.contains('trk-hide-done');

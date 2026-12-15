@@ -11,10 +11,8 @@
   import { initProfileEngine } from '../lib/profile-engine.js';
   import profileViewHtml from '../lib/profile-view.html?raw';
   import { appState } from '../lib/state.svelte';
-  import ProfileSkeleton from './ProfileSkeleton.svelte';
 
   let { onReady }: { onReady?: () => void } = $props();
-  let html = $state('');
   let ready = $state(false);
   let _emojiObs: MutationObserver | null = null;
   let _emojiRaf = 0;
@@ -80,13 +78,14 @@
 
   onMount(async () => {
     try {
+      _enhanceCompanionTools();
+      _sweepProfileEmojis();
       await Promise.all([
         ensureCoreLoaded(),
         ensureDexLoaded(),
         ensureTrMonsLoaded(),
         ensurePfDataLoaded(),
       ]);
-      html = profileViewHtml;
       await tick();
       const w = window as any;
       const deps = typeof w.__bb2GetProfileDeps === 'function' ? w.__bb2GetProfileDeps() : null;
@@ -111,8 +110,4 @@
   });
 </script>
 
-{#if html}
-  {@html html}
-{:else}
-  <ProfileSkeleton />
-{/if}
+{@html profileViewHtml}

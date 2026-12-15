@@ -616,17 +616,19 @@ html[data-theme="dark"] .pg-wave-hdr {
 .mb-card, .boss-spread, .route-spread, .area-card { scroll-margin-top: var(--hdr-offset, 112px); }
 .ak-row.ak-jump { cursor: pointer; }
 @keyframes trJumpPulse {
-  0% { box-shadow: 0 0 0 0 rgba(220,38,38,.55); border-color: #dc2626; }
-  35% { box-shadow: 0 0 0 6px rgba(220,38,38,.28); border-color: #ef4444; background: #fef2f2; }
+  0% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+  12% { box-shadow: 0 0 0 3px rgba(220,38,38,.78), 0 0 0 8px rgba(220,38,38,.18); }
+  52% { box-shadow: 0 0 0 3px rgba(220,38,38,.55), 0 0 0 6px rgba(220,38,38,.10); }
   100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
 }
 @keyframes warpJumpPulse {
-  0% { box-shadow: 0 0 0 0 rgba(16,185,129,.65); }
-  35% { box-shadow: 0 0 0 6px rgba(16,185,129,.35); }
+  0% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  12% { box-shadow: 0 0 0 3px rgba(16,185,129,.82), 0 0 0 8px rgba(16,185,129,.20); }
+  52% { box-shadow: 0 0 0 3px rgba(16,185,129,.58), 0 0 0 6px rgba(16,185,129,.10); }
   100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
 }
-.tr-jump-hi { animation: trJumpPulse 1.7s ease-out; border-color: #dc2626 !important; }
-.warp-jump-hi { animation: warpJumpPulse 1.7s ease-out; outline: 3px solid #10b981; outline-offset: 2px; }
+.tr-jump-hi { animation: trJumpPulse 1.85s ease-out forwards; }
+.warp-jump-hi { animation: warpJumpPulse 1.85s ease-out forwards; }
 .rt-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px; margin-bottom: 5px; flex-wrap: nowrap; }
 .rt-name { font-weight: 800; font-size: 12.5px; color: var(--navy); min-width: 0; flex: 1; }
 .rt-meta { display: flex; align-items: center; gap: 5px; font-size: 10px; flex-shrink: 0; }
@@ -1568,12 +1570,12 @@ div.dex-find-pane.active { display: flex; }
 html[data-theme="dark"] .ls-pad-row td { border-bottom-color: rgba(63,63,70,.35); }
 .dex-mv-empty { padding: 26px 14px; text-align: center; font-size: 12px; color: #64748b; font-weight: 600; }
 .dex-evo-pane {
-  padding: 16px; min-height: 100%; width: max-content; min-width: 100%; box-sizing: border-box;
-  align-items: center; justify-content: flex-start;
+  padding: 14px 12px; min-height: 100%; width: max-content; min-width: 100%; box-sizing: border-box;
+  align-items: center; justify-content: center;
 }
 .dex-evo-pane .evo-sec { background: transparent; border: 0; border-radius: 0; padding: 0; overflow: visible; width: max-content; }
 .dex-evo-pane .evo-sec-hdr { display: none; }
-.dex-evo-pane .evo-scroll-shell { margin: 0; overflow: visible; width: max-content; }
+.dex-evo-pane .evo-scroll-shell { margin: 0; border-top: 0 !important; overflow: visible; width: max-content; }
 .dex-evo-pane .evo-scroll-shell::after { display: none !important; }
 .dex-evo-pane .evo-scroll {
   overflow: visible !important; padding: 0; width: max-content;
@@ -1581,13 +1583,13 @@ html[data-theme="dark"] .ls-pad-row td { border-bottom-color: rgba(63,63,70,.35)
 }
 .dex-evo-pane .evo-roots { flex-wrap: nowrap; width: max-content; }
 .dex-evo-pane .evo-tree { width: max-content; }
-.dex-evo-pane .evo-node { width: 184px; flex: 0 0 184px; }
-.dex-evo-pane .evo-body { padding: 6px 9px; gap: 8px; }
-.dex-evo-pane .evo-spr { width: 44px; height: 44px; }
-.dex-evo-pane .evo-nm { font-size: 11.5px; }
-.dex-evo-pane .evo-conn { width: 18px; flex: 0 0 18px; font-size: 12px; }
-.dex-evo-pane .evo-branches { margin-left: 6px; padding-left: 4px; gap: 7px; }
-.dex-evo-pane .evo-branches.wide { grid-template-columns: repeat(2, 184px); gap: 7px; padding-left: 8px; }
+.dex-evo-pane .evo-node { width: 162px; flex: 0 0 162px; }
+.dex-evo-pane .evo-body { padding: 6px 8px; gap: 6px; }
+.dex-evo-pane .evo-spr { width: 40px; height: 40px; }
+.dex-evo-pane .evo-nm { font-size: 11px; }
+.dex-evo-pane .evo-conn { width: 16px; flex: 0 0 16px; font-size: 11.5px; }
+.dex-evo-pane .evo-branches { margin-left: 5px; padding-left: 4px; gap: 7px; }
+.dex-evo-pane .evo-branches.wide { grid-template-columns: repeat(2, 162px); gap: 7px; padding-left: 8px; }
 .dex-find-pane { padding: 11px 12px; flex-direction: column; gap: 12px; }
 .dex-find-sec { display: flex; flex-direction: column; gap: 6px; }
 .dex-find-pane .bp-sec-hdr { margin: 0; }
