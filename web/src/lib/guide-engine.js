@@ -3071,7 +3071,7 @@ function renderDexSheet(p, tm, activeTab) {
     const isHa = (!p.m && idx === 2) || (!p.m && p.ab[2] === a && a !== p.ab[0] && a !== p.ab[1]);
     return `<span class="clk-inline" data-ab-link="${esc(ak)}" style="font-weight:800;color:${isHa ? '#7c3aed' : '#0f172a'}">${isHa ? 'HA: ' : ''}${esc(a)}</span>`;
   }).join(' · ');
-  const msLink = p.m && p.ms ? ` · Hold <span class="clk-inline" data-item-link="${esc(p.ms.toLowerCase().replace(/[^a-z0-9]/g,''))}" style="color:#b45309;font-weight:800">${esc(p.ms)}</span>` : '';
+  const msLink = p.m && p.ms ? ` · <span style="white-space:nowrap">Hold <span class="clk-inline" data-item-link="${esc(p.ms.toLowerCase().replace(/[^a-z0-9]/g,''))}" style="color:#b45309;font-weight:800">${esc(p.ms)}</span></span>` : '';
   const hasPreEvo = (EVO_PARENTS[p.i] || []).length > 0 && !p.m;
   const hasEvo = _hasEvoFamily(p.i);
   const siblings = (DEX_BY_DEXNUM[p.d] || []);
@@ -4757,7 +4757,7 @@ function openTrackerModal(preserveScroll) {
       `</button>`;
   };
   const badgeCaseHtml = `<div class="trk-badge-case">` +
-    `<div class="tbc-hdr"><b>🏅 Official 16-Badge Case (Click any Badge to Jump to Gym)</b><span>${earnedBadges} / 16 Obtained</span></div>` +
+    `<div class="tbc-hdr"><b>🏅 16-Badge Case</b><span>${earnedBadges} / 16 Obtained</span></div>` +
     `<div class="tbc-reg-lbl">Unova League Badges (8)</div><div class="tbc-grid">${unovaBadges.map(_renderBadgeSlot).join('')}</div>` +
     `<div class="tbc-reg-lbl">Johto League Badges (8)</div><div class="tbc-grid">${johtoBadges.map(_renderBadgeSlot).join('')}</div>` +
     `</div>`;
@@ -4769,12 +4769,12 @@ function openTrackerModal(preserveScroll) {
   const breakdownHtml = pb ? (
     `<div class="trk-dex-break">` +
     `<div class="trk-bk-card">` +
-      `<div class="trk-bk-hdr"><b>🌍 Pokédex by Generation (1–9)</b>` +
+      `<div class="trk-bk-hdr"><b>🌍 Pokédex by Gen</b>` +
       `<button type="button" class="trk-bk-link" onclick="closeGuideModal();setGuideView('dex')">Open Pokédex →</button></div>` +
       `<div class="trk-bk-list">${pb.gens.map(g => _renderBkRow(g.lbl, g.got, g.tot, '')).join('')}</div>` +
     `</div>` +
     `<div class="trk-bk-card">` +
-      `<div class="trk-bk-hdr"><b>✨ Special Pokémon &amp; Alternate Forms</b>` +
+      `<div class="trk-bk-hdr"><b>✨ Special Forms</b>` +
       `<span class="trk-bk-pill">${pb.altFormsCount} / ${pb.altFormsTotal} Forms</span></div>` +
       `<div class="trk-bk-list">${pb.special.map(s => _renderBkRow(s.lbl, s.got, s.tot, s.cls)).join('')}</div>` +
       `<div class="trk-bk-subhdr">Alternate Forms (Regional · Mega &amp; G-Max Stones · Other)</div>` +

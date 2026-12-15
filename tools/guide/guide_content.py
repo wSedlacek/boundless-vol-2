@@ -728,7 +728,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 1. STATS & DAMAGE FUNDAMENTALS -->
   <div class="ts-card" id="ts-stats">
-    <div class="ts-hdr">1. The 6 Core Stats, Physical vs. Special Moves &amp; STAB</div>
+    <div class="ts-hdr">1. Stats, Moves &amp; STAB</div>
     <div class="ts-2col">
       <div class="ts-subcard">
         <h5 class="ts-sub">What Every Stat Actually Does</h5>
@@ -765,7 +765,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 2. NATURES -->
   <div class="ts-card" id="ts-natures">
-    <div class="ts-hdr">2. Natures — Permanent +10% / −10% Stat Modifiers (All 25 Natures)</div>
+    <div class="ts-hdr">2. Natures (±10% Stats)</div>
     <p class="ts-p">
       Every Pokémon has one of <b>25 Natures</b>. Twenty Natures raise one stat by <b>+10%</b> (shown in <b style="color:#dc2626">RED</b> on the
       in-game Summary screen) and lower another stat by <b>−10%</b> (shown in <b style="color:#2563eb">BLUE</b>). The other five are <b>Neutral</b>
@@ -801,7 +801,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 3. IVs & EVs -->
   <div class="ts-card" id="ts-ivev">
-    <div class="ts-hdr">3. IVs (“Genetics”) &amp; EVs (“Training”) — How Stats Are Built</div>
+    <div class="ts-hdr">3. IVs &amp; EVs Explained</div>
     <div class="ts-2col">
       <div class="ts-subcard">
         <h5 class="ts-sub">🧬 IVs — Individual Values (0 to 31 per Stat)</h5>
@@ -847,7 +847,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 4. STATUS CONDITIONS & STAT STAGES -->
   <div class="ts-card" id="ts-status">
-    <div class="ts-hdr">4. Status Conditions &amp; In-Battle Stat Boosts / Drops</div>
+    <div class="ts-hdr">4. Status &amp; Stat Stages</div>
     <h5 class="ts-sub">The 6 Major Status Conditions (And Their Hidden Effects!)</h5>
     <div class="st-grid">
       <div class="st-card st-brn">
@@ -952,7 +952,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 5. WEATHER, TERRAINS & HAZARDS -->
   <div class="ts-card" id="ts-field">
-    <div class="ts-hdr">5. Field Control: Weather, Terrains &amp; Entry Hazards (Key to Beating Redux Gyms!)</div>
+    <div class="ts-hdr">5. Weather, Terrains &amp; Hazards</div>
     <div class="ts-3col">
       <div class="ts-subcard">
         <h5 class="ts-sub">🌦 Weather (5 Turns · 8 w/ Rock)</h5>
@@ -989,7 +989,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 6. ABILITIES, HELD ITEMS, MEGAS & BATTLE FORMATS -->
   <div class="ts-card" id="ts-items">
-    <div class="ts-hdr">6. Abilities, Must-Know Held Items, Mega Evolution &amp; Battle Formats</div>
+    <div class="ts-hdr">6. Abilities, Items &amp; Megas</div>
     <div class="ts-2col">
       <div>
         <h5 class="ts-sub">🎒 Essential Held Items Cheat Sheet</h5>
@@ -1018,7 +1018,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- 7. CATCHING, EVOLUTION, BREEDING & BOUNDLESS BLACK 2 CONTROLS -->
   <div class="ts-card" id="ts-qol">
-    <div class="ts-hdr">7. Catching, Evolution, Move Relearner &amp; Boundless Black 2 QoL Controls</div>
+    <div class="ts-hdr">7. Catching, Evolution &amp; QoL</div>
     <div class="ts-2col">
       <div>
         <h5 class="ts-sub">🎯 Catching, DexNav &amp; Breeding</h5>
@@ -1043,7 +1043,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
 
   <!-- LESSON 8: SHINY POKEMON -->
   <div class="ts-card" id="ts-shiny">
-    <div class="ts-hdr" style="background:linear-gradient(90deg,#78350f 0%,#b45309 50%,#0f172a 100%)">Lesson 8 · ✨ Shiny Pokémon — Odds, Visual Sparkles, Hunting Methods &amp; Safety Locks</div>
+    <div class="ts-hdr" style="background:linear-gradient(90deg,#78350f 0%,#b45309 50%,#0f172a 100%)">8. ✨ Shiny Odds &amp; Hunting</div>
     <p class="ts-p">
       A <b>Shiny Pokémon</b> is a rare, alternate-colored variant of any species, Regional Form, or Mega Evolution—from classic gold-and-red <b>Red Gyarados</b> and black <b>Mega Charizard / Rayquaza</b> to alternate Gen 9 Paradox palettes.
       When a Shiny Pokémon appears in battle (or is sent out), it bursts with a distinctive <b>glittering star animation &amp; audio chime</b>, and displays a <b>red star (★)</b> icon on its Summary screen.
