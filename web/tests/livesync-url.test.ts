@@ -164,6 +164,13 @@ describe('parseLiveSyncQrPayload', () => {
   test('supports lanWss query/hash params and direct *.lan.pokebw.dev URLs', () => {
     expect(
       parseLiveSyncQrPayload(
+        'https://boundless.pokebw.dev/?lanWss=wss://10-0-0-46.lan.pokebw.dev:8765/ws&token=pokebw-6cb9fe22',
+        { isHttps: true },
+      ),
+    ).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
+
+    expect(
+      parseLiveSyncQrPayload(
         'https://wsedlacek.github.io/boundless-black2-enhanced/?lanWss=wss://10-0-0-46.lan.pokebw.dev:8765/ws&token=pokebw-6cb9fe22',
         { isHttps: true },
       ),
