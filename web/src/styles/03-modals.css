@@ -46,6 +46,7 @@ li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover, .trm-mv:hover { 
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding-bottom: 9px; border-bottom: 1px solid #e2e8f0;
 }
+.gm-mv-head:last-child { padding-bottom: 0; border-bottom: 0; }
 .gm-mv-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gm-mv-stats-inline { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gm-stat-chip {
