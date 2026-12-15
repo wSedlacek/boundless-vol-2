@@ -165,7 +165,7 @@
       </div>
     </div>
     <p style="font-size:13px;color:#475569;margin:0 0 14px">
-      Includes Normal &amp; ✨ Shiny sprites and Pokédex entries for every playable Pokémon! Click any card to compare Normal vs. Shiny sprites and view its <b>complete level-up learnset</b>, <b>TM01–TM199 compatibility</b>, <b>evolution chain</b>, and <b>4-season catch locations</b>.
+      Includes Normal &amp; <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> Shiny sprites and Pokédex entries for every playable Pokémon! Click any card to toggle Normal vs. Shiny animated sprites and view its <b>complete level-up learnset</b>, <b>TM01–TM199 compatibility</b>, <b>evolution chain</b>, and <b>4-season catch locations</b>.
     </p>
 
     <div class="filter-bar dex-filter-bar">

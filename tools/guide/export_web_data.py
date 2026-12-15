@@ -39,21 +39,36 @@ UI_EMOJI_MAP: dict[str, tuple[str, str]] = {
     '⚡': ('bolt', 'ui-ic-gold'),
     '💎': ('mega', 'ui-ic-sky'),
     '🌿': ('leaf', 'ui-ic-emerald'),
+    '🌱': ('leaf', 'ui-ic-emerald'),
+    '🌸': ('leaf', 'ui-ic-violet'),
+    '🌺': ('leaf', 'ui-ic-red'),
+    '🍂': ('leaf', 'ui-ic-amber'),
     '🔥': ('flame', 'ui-ic-amber'),
+    '☄': ('flame', 'ui-ic-amber'),
     '🗺': ('map', 'ui-ic-sky'),
     '🧭': ('compass', 'ui-ic-gold'),
+    '✈': ('compass', 'ui-ic-sky'),
     '🌊': ('wave', 'ui-ic-sky'),
     '💡': ('bulb', 'ui-ic-gold'),
     '🧠': ('bulb', 'ui-ic-violet'),
     '🎒': ('bag', 'ui-ic-amber'),
     '🏆': ('trophy', 'ui-ic-gold'),
+    '🎉': ('trophy', 'ui-ic-gold'),
     '🏅': ('badge', 'ui-ic-gold'),
+    '🥇': ('crown', 'ui-ic-gold'),
+    '🥈': ('badge', 'ui-ic-sky'),
+    '🥉': ('badge', 'ui-ic-amber'),
+    '👑': ('crown', 'ui-ic-gold'),
     '✨': ('sparkle', 'ui-ic-gold'),
+    '🌟': ('sparkle', 'ui-ic-gold'),
     '🏛': ('landmark', ''),
+    '🗼': ('landmark', ''),
     '🧬': ('dna', 'ui-ic-violet'),
     '🎁': ('gift', 'ui-ic-amber'),
     '🔮': ('orb', 'ui-ic-violet'),
+    '🕸': ('orb', ''),
     '💊': ('med', 'ui-ic-emerald'),
+    '☕': ('med', 'ui-ic-amber'),
     '📖': ('book', 'ui-ic-sky'),
     '🎯': ('target', 'ui-ic-red'),
     '🔒': ('lock', ''),
@@ -65,8 +80,14 @@ UI_EMOJI_MAP: dict[str, tuple[str, str]] = {
     '🔄': ('trade', 'ui-ic-sky'),
     '🛒': ('mart', 'ui-ic-emerald'),
     '🏬': ('mart', 'ui-ic-sky'),
+    '🏪': ('mart', 'ui-ic-sky'),
     '🗝': ('key', 'ui-ic-gold'),
+    '🔑': ('key', 'ui-ic-gold'),
     '🏷': ('tag', ''),
+    '🎟': ('tag', 'ui-ic-amber'),
+    '📟': ('tag', ''),
+    '🎲': ('tag', ''),
+    '🔢': ('tag', ''),
     '🔎': ('search', ''),
     '🔍': ('search', ''),
     '🌌': ('legend', 'ui-ic-violet'),
@@ -75,13 +96,74 @@ UI_EMOJI_MAP: dict[str, tuple[str, str]] = {
     '🎓': ('school', 'ui-ic-sky'),
     '🎮': ('gamepad', ''),
     '🎚': ('sliders', ''),
+    '✂': ('sliders', ''),
     '❄': ('snow', 'ui-ic-sky'),
     '🥚': ('egg', 'ui-ic-amber'),
     '⚠': ('warn', 'ui-ic-amber'),
+    '🚧': ('warn', 'ui-ic-amber'),
     '🌍': ('globe', 'ui-ic-sky'),
+    '🌐': ('globe', 'ui-ic-sky'),
     '👗': ('ribbon', 'ui-ic-violet'),
+    '🎀': ('ribbon', 'ui-ic-violet'),
     '📲': ('install', ''),
     '⭐': ('legend', 'ui-ic-gold'),
+    '📊': ('stats', 'ui-ic-sky'),
+    '📈': ('stats', 'ui-ic-emerald'),
+    '🛡': ('shield', 'ui-ic-sky'),
+    '⚖': ('shield', ''),
+    '🕒': ('clock', ''),
+    '⏱': ('clock', 'ui-ic-sky'),
+    '📅': ('calendar', 'ui-ic-sky'),
+    '🗓': ('calendar', 'ui-ic-sky'),
+    '💾': ('save', 'ui-ic-sky'),
+    '🗄': ('save', ''),
+    '💰': ('coins', 'ui-ic-gold'),
+    '☀': ('sun', 'ui-ic-amber'),
+    '🌙': ('moon', 'ui-ic-violet'),
+    '☁': ('cloud', 'ui-ic-sky'),
+    '🌦': ('cloud', 'ui-ic-sky'),
+    '🌧': ('cloud', 'ui-ic-sky'),
+    '🌪': ('wind', 'ui-ic-sky'),
+    '⛵': ('ship', 'ui-ic-sky'),
+    '🚢': ('ship', 'ui-ic-sky'),
+    '⚓': ('ship', 'ui-ic-sky'),
+    '⚙': ('gear', ''),
+    '🧰': ('gear', ''),
+    '👤': ('user', 'ui-ic-sky'),
+    '🧢': ('user', 'ui-ic-red'),
+    '👷': ('user', 'ui-ic-amber'),
+    '🤡': ('user', 'ui-ic-violet'),
+    '📦': ('box', 'ui-ic-amber'),
+    '📂': ('box', 'ui-ic-amber'),
+    '📸': ('camera', 'ui-ic-sky'),
+    '📷': ('camera', 'ui-ic-sky'),
+    '🖼': ('camera', 'ui-ic-violet'),
+    '🎬': ('camera', ''),
+    '📺': ('camera', ''),
+    '🪟': ('camera', ''),
+    '🗑': ('trash', 'ui-ic-red'),
+    '🔗': ('link', 'ui-ic-sky'),
+    '📋': ('clipboard', ''),
+    '📜': ('clipboard', 'ui-ic-amber'),
+    '👁': ('eye', 'ui-ic-sky'),
+    '🪞': ('eye', 'ui-ic-violet'),
+    '🎵': ('music', 'ui-ic-violet'),
+    '🎭': ('music', 'ui-ic-violet'),
+    '🎡': ('music', 'ui-ic-amber'),
+    '🎢': ('music', 'ui-ic-amber'),
+    '🏟': ('landmark', 'ui-ic-sky'),
+    '🎣': ('hook', 'ui-ic-sky'),
+    '💪': ('swords', 'ui-ic-amber'),
+    '🏋': ('swords', 'ui-ic-amber'),
+    '🥋': ('swords', 'ui-ic-red'),
+    '🟢': ('dot', 'ui-ic-emerald'),
+    '💚': ('dot', 'ui-ic-emerald'),
+    '🟣': ('dot', 'ui-ic-violet'),
+    '⏹': ('stop', 'ui-ic-red'),
+    '🪨': ('mega', ''),
+    '🏺': ('orb', 'ui-ic-amber'),
+    '🕊': ('sparkle', 'ui-ic-sky'),
+    '🪶': ('sparkle', 'ui-ic-amber'),
 }
 _UI_EMOJI_RE = re.compile('(' + '|'.join(re.escape(k) for k in UI_EMOJI_MAP) + ')\uFE0F?')
 _HTML_TAG_SPLIT_RE = re.compile(r'(<[^>]+>)')
@@ -1003,6 +1085,25 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
 
     (gen_dir / 'profile-engine.js').write_text(build_profile_engine_module(profile_js_raw), encoding='utf-8')
 
+    # Unpack genuine in-game ROM B2ST animations (docs/redux/rom_ani.bin -> web/public/ani/<mkey>.b2a)
+    ani_keys: list[str] = []
+    rom_ani_path = REPO / 'docs' / 'redux' / 'rom_ani.bin'
+    ani_dir = pub_dir / 'ani'
+    if ani_dir.exists():
+        shutil.rmtree(ani_dir)
+    if rom_ani_path.exists():
+        raw_ani = rom_ani_path.read_bytes()
+        if len(raw_ani) >= 8:
+            ahdr_len = struct.unpack_from('<I', raw_ani, 0)[0]
+            aidx = json.loads(raw_ani[4:4 + ahdr_len].decode('utf-8'))
+            adata = raw_ani[4 + ahdr_len:]
+            ani_dir.mkdir(parents=True, exist_ok=True)
+            for mk, span in aidx.items():
+                off, ln = int(span[0]), int(span[1])
+                (ani_dir / f'{mk}.b2a').write_bytes(adata[off:off + ln])
+                ani_keys.append(mk)
+            ani_keys.sort()
+
     # 6. Write compact Svelte metadata bundle
     print('[6/6] Writing web/src/generated/meta.json...')
     retyped_cnt = sum(1 for p in dex_list if p.get('r'))
@@ -1019,6 +1120,7 @@ def export_web_data(src_html: Path, web_dir: Path, workers: int, write_styles: b
         'mapKeys': list(map_img_dict.keys()),
         'shinyKeys': list(shiny_img_dict.keys()),
         'monKeys': list(mon_img_dict.keys()),
+        'aniKeys': ani_keys,
         'trSprKeys': list(tr_spr_dict.keys()),
         'itemKeys': list(item_icons_dict.keys()),
         'data': data_urls,

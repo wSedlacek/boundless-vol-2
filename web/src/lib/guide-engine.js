@@ -5,7 +5,8 @@ import {
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
   isSpritePackReady, isShinyPackReady, ensureSpritePackLoaded, ensureShinyPackLoaded,
-  getMapLqip, preloadMapImg, replaceUiEmojis, resolveAnimatedSpriteUrl,
+  getMapLqip, preloadMapImg, replaceUiEmojis,
+  hasRomAnimation, loadRomAnimation, resolveAnimatedSpriteUrl,
   trkKeyForTid, esc, tpill, catImg,
 } from './assets';
 import {
@@ -1929,19 +1930,21 @@ function renderTypeDefTable(p) {
     else if (mult <= 0.25) gq.push(atk);
     else if (mult < 1) gh.push(atk);
   }
-  const tSm = (ti) => `<img class="t-img-sm" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}" title="${TYPES[ti]}">`;
-  const row = (lbl, cls, arr) => arr.length
-    ? `<div class="bp-eff-row"><span class="bp-eff-tag ${cls}">${lbl}</span><div class="bp-eff-chips">${arr.map(tSm).join('')}</div></div>`
+  const tSm = (ti) => `<img class="t-img-sm" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}" title="${TYPES[ti]}" decoding="sync">`;
+  const row = (lbl, tip, cls, arr) => arr.length
+    ? `<div class="bp-eff-row"><span class="bp-eff-tag ${cls}" title="${tip}">${lbl}</span><div class="bp-eff-chips">${arr.map(tSm).join('')}</div></div>`
     : '';
-  const weakHtml = (row('4× Weak', 'bp-eff-4x', g4) + row('2× Weak', 'bp-eff-2x', g2)) || '<div class="bp-eff-none">No weaknesses</div>';
-  const resHtml = (row('½× Res', 'bp-eff-half', gh) + row('¼× Res', 'bp-eff-qtr', gq) + row('0× Imm', 'bp-eff-0x', g0)) || '<div class="bp-eff-none">No resistances</div>';
+  const weakRows = row('4×', 'Quadruple damage taken', 'bp-eff-4x', g4) + row('2×', 'Double damage taken', 'bp-eff-2x', g2);
+  const resRows = row('½×', 'Half damage taken', 'bp-eff-half', gh) + row('¼×', 'Quarter damage taken', 'bp-eff-qtr', gq) + row('0×', 'Immune — no damage taken', 'bp-eff-0x', g0);
+  const weakHtml = `<div class="bp-eff-col-hdr is-weak">Weaknesses</div>` + (weakRows || '<div class="bp-eff-none">None</div>');
+  const resHtml = `<div class="bp-eff-col-hdr is-res">Resistances &amp; Immunities</div>` + (resRows || '<div class="bp-eff-none">None</div>');
   const abNotes = [];
   (p.ab || []).forEach(a => {
     if (!a || a === '--') return;
     const ak = a.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (DEF_AB_NOTES[ak] && !abNotes.includes(DEF_AB_NOTES[ak])) abNotes.push(DEF_AB_NOTES[ak]);
   });
-  const abBox = abNotes.length ? `<div class="bp-eff-ab">⚡ <b>Ability:</b> ${abNotes.map(esc).join(' · ')}</div>` : '';
+  const abBox = abNotes.length ? `<div class="bp-eff-ab">⚡ <span><b>Ability:</b> ${abNotes.map(esc).join(' · ')}</span></div>` : '';
   return `<div class="bp-eff-box"><div class="bp-eff-grid">` +
     `<div class="bp-eff-col">${weakHtml}</div>` +
     `<div class="bp-eff-col">${resHtml}</div>` +
@@ -2220,7 +2223,7 @@ function renderDexSheet(p, tm, activeTab) {
   const bodyHtml = `<div class="dex-sheet">
     <div class="dex-entry-bar">
       <button type="button" class="dex-spr-box dex-spr-toggle${initShiny ? ' shiny-box' : ''}" id="dex-hero-spr-btn" data-mon-name="${esc(p.n)}" data-mon-key="${esc(p.s || '')}" data-shiny="${initShiny ? '1' : '0'}" onclick="toggleDexModalShiny(this)" title="Click to toggle Shiny / Normal sprite" aria-pressed="${initShiny ? 'true' : 'false'}">
-        <div class="dex-spr-stage"><img id="dex-hero-spr-img" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"></div>
+        <div class="dex-spr-stage"><img id="dex-hero-spr-img" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"><canvas id="dex-hero-spr-cvs" class="dex-spr-cvs" hidden></canvas></div>
         <span class="dex-spr-lbl" id="dex-hero-spr-lbl">${initShiny ? '✨ Shiny' : 'Normal'}</span>
       </button>
       <div class="dex-entry-main">
@@ -2370,6 +2373,7 @@ function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScrol
   });
 }
 function closeGuideModal() {
+  _stopDexRomAnim();
   const gm = document.getElementById('guide-modal');
   const gmNav = document.getElementById('gm-nav');
   const gmMain = document.getElementById('gm-main');
@@ -2522,7 +2526,7 @@ function switchDexMvTab(btn, tab) {
   }
   const foot = colR.querySelector('.dex-r-foot');
   if (foot) {
-    foot.textContent = btn.dataset.footTxt || '';
+    foot.innerHTML = replaceUiEmojis(esc(btn.dataset.footTxt || ''));
     foot.classList.toggle('is-relearn', btn.dataset.footRelearn === '1');
   }
   const lsEl = colR.querySelector('.dex-ls-wrap');
@@ -2749,8 +2753,20 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
     const isZoneA = tr.a.startsWith('zone-') || tr.a.startsWith('boss-') || tr.a.startsWith('ch-');
     jumpBtns.push(`<button type="button" class="trm-jump-btn" onclick="jumpToTrainerInGuide('${esc(tr.a)}', ${isZoneA ? 'true' : 'false'})" title="Jump to Trainer in Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Trainer</span></button>`);
   }
-  if (tr.z && tr.a !== ('zone-' + tr.z)) {
-    jumpBtns.push(`<button type="button" class="trm-jump-btn trm-jump-sec" onclick="jumpToTrainerInGuide('zone-${tr.z}', true)" title="View Route Map"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Map</span></button>`);
+  if (tr.z && MAPS_META[String(tr.z)] && tr.a !== ('zone-' + tr.z)) {
+    const _zmPins = MAPS_META[String(tr.z)].p || [];
+    const _tidNum = Number(tidStr);
+    const _baseNm = String(tr.n || '').toLowerCase().replace(/^(?:boss trainer|team plasma|team rocket|kimono girl)\s+/i, '').trim();
+    const _hasTrainerOnMap = Boolean(tr.pin) || _zmPins.some(p =>
+      (p.k === 'trainer' || p.k === 'event') && (
+        Number(p.id) === _tidNum ||
+        Number(p.tid) === _tidNum ||
+        (_baseNm.length >= 3 && p.l && p.l.toLowerCase().includes(_baseNm))
+      )
+    );
+    if (_hasTrainerOnMap) {
+      jumpBtns.push(`<button type="button" class="trm-jump-btn trm-jump-sec" onclick="jumpToTrainerInGuide('zone-${tr.z}', true)" title="View Route Map"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Map</span></button>`);
+    }
   }
   const cardsHtml = mons.map(({ k, tm, p }, idx) => {
     if (!p) return '';
@@ -2819,9 +2835,71 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
 }
 
 let _dexAnimToken = 0;
+let _dexRomAnimTimer = 0;
+let _dexRomAnimState = null;
+
+function _stopDexRomAnim() {
+  if (_dexRomAnimTimer) { clearTimeout(_dexRomAnimTimer); _dexRomAnimTimer = 0; }
+  _dexRomAnimState = null;
+}
+
+function _drawRomAnimFrame(st) {
+  if (!st || !st.cvs || !st.cvs.isConnected) { _stopDexRomAnim(); return; }
+  const { anim, ctx, imgData, isShiny, seqIdx } = st;
+  const fi = anim.seq[seqIdx][0];
+  const frame = anim.frames[fi];
+  if (!frame) return;
+  const pal = isShiny ? anim.palS : anim.palN;
+  const out = imgData.data;
+  const nBytes = frame.length;
+  for (let i = 0, p = 0; i < nBytes; i++) {
+    const bv = frame[i];
+    const c0 = bv & 0xF;
+    if (c0) {
+      const q = c0 * 3;
+      out[p] = pal[q]; out[p + 1] = pal[q + 1]; out[p + 2] = pal[q + 2]; out[p + 3] = 255;
+    } else {
+      out[p + 3] = 0;
+    }
+    p += 4;
+    const c1 = bv >> 4;
+    if (c1) {
+      const q = c1 * 3;
+      out[p] = pal[q]; out[p + 1] = pal[q + 1]; out[p + 2] = pal[q + 2]; out[p + 3] = 255;
+    } else {
+      out[p + 3] = 0;
+    }
+    p += 4;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function _startDexRomAnim(cvs, img, monKey, anim, isShiny) {
+  _stopDexRomAnim();
+  if (!cvs || !cvs.isConnected || !anim) return;
+  cvs.width = anim.w;
+  cvs.height = anim.h;
+  const ctx = cvs.getContext('2d');
+  if (!ctx) return;
+  const imgData = ctx.createImageData(anim.w, anim.h);
+  const st = { monKey, anim, cvs, ctx, imgData, isShiny, seqIdx: 0 };
+  _dexRomAnimState = st;
+  if (img) img.hidden = true;
+  cvs.hidden = false;
+  const step = () => {
+    if (_dexRomAnimState !== st || !cvs.isConnected) return;
+    _drawRomAnimFrame(st);
+    const dur = anim.seq[st.seqIdx][1] || 100;
+    st.seqIdx = (st.seqIdx + 1) % anim.seq.length;
+    _dexRomAnimTimer = setTimeout(step, dur);
+  };
+  step();
+}
+
 function _applyDexHeroSprite(btn, isShiny) {
   if (!btn) return;
   const img = btn.querySelector('#dex-hero-spr-img');
+  const cvs = btn.querySelector('#dex-hero-spr-cvs');
   const lbl = btn.querySelector('#dex-hero-spr-lbl');
   const monName = btn.dataset.monName || '';
   const monKey = btn.dataset.monKey || '';
@@ -2833,6 +2911,16 @@ function _applyDexHeroSprite(btn, isShiny) {
       ? replaceUiEmojis('✨ Shiny')
       : 'Normal';
   }
+  // Instant 0ms in-place palette swap if the genuine ROM B2ST animation is already playing!
+  if (_dexRomAnimState && _dexRomAnimState.monKey === monKey && cvs && !cvs.hidden) {
+    _dexRomAnimState.isShiny = isShiny;
+    _drawRomAnimFrame(_dexRomAnimState);
+    return;
+  }
+  _stopDexRomAnim();
+  if (cvs) cvs.hidden = true;
+  if (img) img.hidden = false;
+
   const fallbackUri = (isShiny ? (getShinyImg(monKey) || MON_IMG[monKey]) : MON_IMG[monKey]) ||
     'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   if (img) {
@@ -2842,17 +2930,25 @@ function _applyDexHeroSprite(btn, isShiny) {
   const tok = ++_dexAnimToken;
   if (isShiny && !isShinyPackReady()) {
     ensureShinyPackLoaded().then(() => {
-      if (tok !== _dexAnimToken || !img || !img.isConnected) return;
+      if (tok !== _dexAnimToken || !img || !img.isConnected || img.hidden) return;
       if (img.src.includes('/shiny/') || img.src.startsWith('data:')) {
         const u = getShinyImg(monKey);
         if (u && !img.src.endsWith('.gif')) img.src = u;
       }
     }).catch(() => {});
   }
+  // Priority 1: 100% genuine in-game Boundless Black 2 Redux B2ST pixel-art animation from ROM!
+  if (hasRomAnimation(monKey)) {
+    loadRomAnimation(monKey).then(anim => {
+      if (tok !== _dexAnimToken || !cvs || !cvs.isConnected) return;
+      if (anim) _startDexRomAnim(cvs, img, monKey, anim, isShiny);
+    }).catch(() => {});
+    return;
+  }
+  // Priority 2: Authentic Gen 5 DS pixel-art `gen5ani` GIF for vanilla Gen 1-5 species
   resolveAnimatedSpriteUrl(monName, isShiny).then(animUrl => {
     if (tok !== _dexAnimToken || !img || !img.isConnected) return;
     if (animUrl) img.src = animUrl;
-    // Silently pre-warm the opposite variant so toggling Shiny/Normal is 0ms instant!
     resolveAnimatedSpriteUrl(monName, !isShiny).catch(() => {});
   }).catch(() => {});
 }
@@ -2886,74 +2982,180 @@ function openDexModal(pidx, trMonKey, restoreScroll) {
   requestAnimationFrame(balanceDexSheetCols);
 }
 
+const _DEX_FORM_SUFFIX = {
+  1291: 'Combat', 1292: 'Blaze', 1293: 'Aqua',
+  1440: 'Male', 1441: 'Female',
+  1491: 'Curly', 1492: 'Droopy', 1493: 'Stretchy',
+  1500: 'Single Strike', 1501: 'Rapid Strike',
+};
+function _displayDexName(p) {
+  if (!p) return '';
+  const suf = _DEX_FORM_SUFFIX[p.i];
+  return suf ? `${p.n} (${suf})` : p.n;
+}
+function _gmMonTileHtml(p, metaBadgeHtml, extraAttr) {
+  const dispNm = _displayDexName(p);
+  const spr = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const typeBadges = (p.t || []).map(ti => `<img class="t-img-sm gm-tile-type" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}" title="${TYPES[ti]}" decoding="sync">`).join('');
+  return `<div class="gm-mon-tile" data-dex="${p.i}" data-q="${esc(dispNm.toLowerCase())}"${extraAttr || ''}>` +
+    `<img class="gm-tile-spr" src="${spr}" alt="${esc(dispNm)}" decoding="sync">` +
+    `<div class="gm-mon-tile-info">` +
+    `<div class="gm-mon-tile-top"><span class="gm-mon-tile-nm" title="${esc(dispNm)}">${esc(dispNm)}</span>${metaBadgeHtml || ''}</div>` +
+    `<div class="gm-mon-tile-sub">${typeBadges}</div>` +
+    `</div></div>`;
+}
+function _gmFilterList(inp) {
+  const root = inp && inp.closest('.gm-comp-sec');
+  if (!root) return;
+  const q = String(inp.value || '').trim().toLowerCase();
+  const activeTab = root.dataset.activeTab || 'all';
+  const items = root.querySelectorAll('[data-gm-item]');
+  let shown = 0;
+  items.forEach(el => {
+    const tabOk = activeTab === 'all' || (el.dataset.gmTab || '') === activeTab;
+    const qOk = !q || (el.dataset.q || '').includes(q);
+    const vis = tabOk && qOk;
+    el.hidden = !vis;
+    if (vis) shown++;
+  });
+  const emptyEl = root.querySelector('.gm-empty-state');
+  if (emptyEl) emptyEl.hidden = shown > 0;
+  const sc = root.querySelector('.gm-list-scroll');
+  if (sc) { sc.scrollTop = 0; _updateOneScrollEdge(sc); }
+}
+function _gmSwitchCompTab(btn, tabKey) {
+  const root = btn && btn.closest('.gm-comp-sec');
+  if (!root) return;
+  root.dataset.activeTab = tabKey;
+  root.querySelectorAll('.gm-seg-btn').forEach(b => {
+    const on = b === btn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const inp = root.querySelector('.gm-search-inp');
+  if (inp) _gmFilterList(inp);
+  else {
+    const items = root.querySelectorAll('[data-gm-item]');
+    let shown = 0;
+    items.forEach(el => {
+      const vis = tabKey === 'all' || (el.dataset.gmTab || '') === tabKey;
+      el.hidden = !vis;
+      if (vis) shown++;
+    });
+    const emptyEl = root.querySelector('.gm-empty-state');
+    if (emptyEl) emptyEl.hidden = shown > 0;
+    const sc = root.querySelector('.gm-list-scroll');
+    if (sc) { sc.scrollTop = 0; _updateOneScrollEdge(sc); }
+  }
+}
+
+let _TM_BY_MID = null;
+function _getTmIndexForMid(mid) {
+  if (!_TM_BY_MID) {
+    _TM_BY_MID = {};
+    for (const [k, t] of Object.entries(TM_STD || {})) {
+      if (t && t[3]) (_TM_BY_MID[t[3]] = _TM_BY_MID[t[3]] || []).push({ ext: false, bit: Number(k), code: t[0] });
+    }
+    for (const [k, t] of Object.entries(TM_EXT || {})) {
+      if (t && t[3]) (_TM_BY_MID[t[3]] = _TM_BY_MID[t[3]] || []).push({ ext: true, bit: Number(k), code: t[0] });
+    }
+  }
+  return _TM_BY_MID[mid] || [];
+}
+
 function openItemModal(itemKey, restoreScroll) {
   if (!coreReady || !dexReady) { Promise.all([ensureCoreLoaded(), ensureDexLoaded()]).then(() => openItemModal(itemKey, restoreScroll)); return; }
   const ik = String(itemKey || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const it = ITEMS_DB[ik];
   if (!it) return;
   const [nm, prRx, prBs, desc, srcs, tmMid, megaPidx] = it;
-  const ic = ITEM_ICONS[ik] ? `<div class="gm-item-ped"><img src="${ITEM_ICONS[ik]}" alt="${esc(nm)}"></div>` : '';
+  const ic = ITEM_ICONS[ik] ? `<div class="gm-item-ped"><img src="${ITEM_ICONS[ik]}" alt="${esc(nm)}" decoding="sync"></div>` : '';
   const prPill = prRx > 0
     ? (prRx !== prBs
-        ? `<span class="gm-price-pill"><span style="text-decoration:line-through;opacity:.65">₽${prBs.toLocaleString()}</span> ₽${prRx.toLocaleString()}</span>`
-        : `<span class="gm-price-pill">₽${prRx.toLocaleString()}</span>`)
-    : '<span class="gm-price-pill special">Not sold in standard PokéMarts</span>';
+        ? `<span class="gm-meta-pill is-price"><span class="gm-price-old">₽${prBs.toLocaleString()}</span> ₽${prRx.toLocaleString()}</span>`
+        : `<span class="gm-meta-pill is-price">₽${prRx.toLocaleString()}</span>`)
+    : '<span class="gm-meta-pill is-muted">World / Event Only</span>';
   let extraHtml = '';
   if (megaPidx && DEX_BY_I[megaPidx]) {
     const mp = DEX_BY_I[megaPidx];
     const mUri = MON_IMG[mp.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     extraHtml += `<div class="gm-mega-card" data-dex="${mp.i}">` +
       `<div class="gm-mega-l">` +
-      `<img class="gm-mega-spr" src="${mUri}" alt="${esc(mp.n)}">` +
+      `<img class="gm-mega-spr" src="${mUri}" alt="${esc(mp.n)}" decoding="sync">` +
       `<div style="min-width:0">` +
       `<div class="gm-mega-k">💎 Mega Evolution Target</div>` +
-      `<div style="font-size:15px;font-weight:900;margin:1px 0 3px">${esc(mp.n)}</div>` +
-      `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px">${mp.t.map(tpill).join('')} <b>BST ${mp.st[6]}</b> · ${esc(mp.ab[0] || '')}</div>` +
+      `<div class="gm-mega-nm">${esc(mp.n)}</div>` +
+      `<div class="gm-mega-sub">${mp.t.map(tpill).join('')}<span>BST <b>${mp.st[6]}</b> · ${esc(mp.ab[0] || '')}</span></div>` +
       `</div></div>` +
-      `<span class="gm-mega-cta">View Entry →</span></div>`;
+      `<span class="gm-mega-cta">Inspect →</span></div>`;
   }
   if (tmMid && MOVES[tmMid]) {
     const mv = MOVES[tmMid];
     const bp = mv[3] > 1 ? mv[3] : (mv[3] === 1 ? 'Var' : '—');
     const acc = (mv[4] >= 1 && mv[4] <= 100) ? mv[4] + '%' : '—';
-    const mvDesc = (mv[6] && mv[6].trim().toLowerCase() !== String(desc || '').trim().toLowerCase()) ? mv[6] : '';
-    extraHtml += `<div class="gm-mv-top">` +
-      `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">` +
-      `<span style="font-size:12px;font-weight:900">💿 Teaches Move — <span class="clk-inline gm-link-accent" data-move-link="${tmMid}">${esc(mv[0])} →</span></span>` +
-      `<span style="display:inline-flex;align-items:center;gap:5px">${tpill(mv[1])} ${catImg(mv[2])}</span></div>` +
-      `<div class="gm-mv-metrics">` +
-      `<div class="gm-mv-cell"><span>Power</span><b>${bp}</b></div>` +
-      `<div class="gm-mv-cell"><span>Accuracy</span><b>${acc}</b></div>` +
-      `<div class="gm-mv-cell"><span>PP</span><b>${mv[5] || '—'}</b></div>` +
-      `</div>` +
-      (mvDesc ? `<p class="gm-effect-txt" style="font-size:12.5px">${esc(mvDesc)}</p>` : '') + `</div>`;
+    const _normD = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const _d1 = _normD(desc), _d2 = _normD(mv[6]);
+    const _isDupDesc = !_d2 || _d1 === _d2 || (_d1.slice(0, 32) === _d2.slice(0, 32));
+    const mvDesc = _isDupDesc ? '' : mv[6];
+    extraHtml += `<div class="gm-comp-card gm-tm-link-card" data-move-link="${tmMid}">` +
+      `<div class="gm-mv-head">` +
+      `<div class="gm-mv-badges">${tpill(mv[1])} ${catImg(mv[2])}<span class="gm-tm-mv-nm">Teaches <b>${esc(mv[0])}</b></span></div>` +
+      `<div class="gm-mv-stats-inline">` +
+      `<span class="gm-stat-chip"><span>BP</span><b>${bp}</b></span>` +
+      `<span class="gm-stat-chip"><span>Acc</span><b>${acc}</b></span>` +
+      `<span class="gm-stat-chip"><span>PP</span><b>${mv[5] || '—'}</b></span>` +
+      `<span class="gm-link-cta">Inspect Move →</span>` +
+      `</div></div>` +
+      (mvDesc ? `<p class="gm-effect-txt gm-effect-sub">${esc(mvDesc)}</p>` : '') + `</div>`;
   }
-  const srcHtml = srcs.length
-    ? `<div class="sc-shell has-frame gm-list-shell"><div class="gm-chip-wrap gm-list-scroll sc-mask-y">${srcs.map(s => {
-        const raw = String(s || '').trim();
-        const parts = raw.split('||');
-        const st = (parts[0] || '').trim();
-        const fullTip = (parts[1] || '').trim();
-        const isSpec = /^[⭐🎁🤝💎🏪🛒🏛🔮🗝👗🧬⚔💊🪶]/.test(st) || /PokéMart|Mart|Gift|Reward|Mega|PWT|Mall/i.test(st);
-        const anc = _resolveItemSourceAnchor(st, ik) || (fullTip ? _resolveItemSourceAnchor(fullTip, ik) : '');
-        const tipTxt = fullTip ? (fullTip + (anc ? ' · Click to jump to guide' : '')) : (anc ? 'Click to jump to guide' : '');
-        const tipAttr = tipTxt ? ` title="${esc(tipTxt)}"` : '';
-        const jumpAttr = anc ? ` data-guide-jump="${esc(anc)}"` : '';
-        const linkCls = anc ? ' gm-loc-link' : '';
-        const colon = st.indexOf(':');
-        if (colon > 0 && colon < 24) {
-          return `<span class="gm-loc-chip${isSpec ? ' gm-loc-special' : ''}${linkCls}"${jumpAttr}${tipAttr}><b>${esc(st.slice(0, colon))}</b> <span class="gm-loc-meta">${esc(st.slice(colon + 1).trim())}</span></span>`;
-        }
-        return `<span class="gm-loc-chip${isSpec ? ' gm-loc-special' : ''}${linkCls}"${jumpAttr}${tipAttr}>${esc(st)}</span>`;
-      }).join('')}</div></div>`
-    : '<div style="font-size:12px;color:#64748b">Obtained via story events, gifts, or NPCs—check chapter checklists &amp; maps.</div>';
-  const body = `<div class="gm-item-hero">` +
+  const srcItems = srcs.map(s => {
+    const raw = String(s || '').trim();
+    const parts = raw.split('||');
+    const st = (parts[0] || '').trim();
+    const fullTip = (parts[1] || '').trim();
+    const isShop = /PokéMart|Mart|BP|Mall|PWT|Department/i.test(st) || /^[🛒🏪🏬🏛]/.test(st);
+    const isSpecial = !isShop && (/^[⭐🎁🤝💎🔮🗝👗🧬⚔💊🪶]/.test(st) || /Gift|Reward|Mega|Boss/i.test(st));
+    const cat = isShop ? 'shop' : (isSpecial ? 'special' : 'world');
+    const anc = _resolveItemSourceAnchor(st, ik) || (fullTip ? _resolveItemSourceAnchor(fullTip, ik) : '');
+    const tipTxt = fullTip ? (fullTip + (anc ? ' · Click to jump to guide' : '')) : (anc ? 'Click to jump to guide' : '');
+    const tipAttr = tipTxt ? ` title="${esc(tipTxt)}"` : '';
+    const jumpAttr = anc ? ` data-guide-jump="${esc(anc)}"` : '';
+    const linkCls = anc ? ' gm-loc-link' : '';
+    const catCls = isShop ? ' gm-loc-shop' : (isSpecial ? ' gm-loc-special' : '');
+    const colon = st.indexOf(':');
+    const inner = (colon > 0 && colon < 26)
+      ? `<b>${esc(st.slice(0, colon))}</b> <span class="gm-loc-meta">${esc(st.slice(colon + 1).trim())}</span>`
+      : esc(st);
+    return { cat, html: `<span class="gm-loc-chip${catCls}${linkCls}" data-gm-item="1" data-gm-tab="${cat}" data-q="${esc((st + ' ' + fullTip).toLowerCase())}"${jumpAttr}${tipAttr}>${inner}</span>` };
+  });
+  const shopCnt = srcItems.filter(x => x.cat === 'shop').length;
+  const worldCnt = srcItems.filter(x => x.cat === 'world').length;
+  const specCnt = srcItems.filter(x => x.cat === 'special').length;
+  const nonEmptyCats = [shopCnt > 0, worldCnt > 0, specCnt > 0].filter(Boolean).length;
+  const itemTabs = nonEmptyCats > 1
+    ? `<div class="gm-seg-bar" role="tablist">` +
+      `<button type="button" class="gm-seg-btn active" role="tab" aria-selected="true" onclick="_gmSwitchCompTab(this,'all')">All <span>${srcItems.length}</span></button>` +
+      (shopCnt ? `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchCompTab(this,'shop')">Shops <span>${shopCnt}</span></button>` : '') +
+      (worldCnt ? `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchCompTab(this,'world')">Pickups <span>${worldCnt}</span></button>` : '') +
+      (specCnt ? `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchCompTab(this,'special')">Gifts &amp; Events <span>${specCnt}</span></button>` : '') +
+      `</div>`
+    : `<div class="gm-sec-ttl">📍 Where to Find / Buy <span class="gm-sec-cnt">${srcItems.length}</span></div>`;
+  const itemSearch = srcItems.length >= 8
+    ? `<input type="search" class="gm-search-inp" placeholder="Filter locations…" oninput="_gmFilterList(this)" aria-label="Filter item locations">`
+    : '';
+  const srcSecHtml = srcItems.length
+    ? `<div class="gm-comp-sec" data-active-tab="all">` +
+      `<div class="gm-comp-toolbar">${itemTabs}${itemSearch}</div>` +
+      `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-chip-wrap gm-list-scroll sc-mask-y">${srcItems.map(x => x.html).join('')}<div class="gm-empty-state" hidden>No matching locations.</div></div></div>` +
+      `</div>`
+    : `<div class="gm-empty-box">Obtained via story events, gifts, or NPCs — check chapter checklists &amp; maps.</div>`;
+  const body = `<div class="gm-comp-card gm-item-hero">` +
     `${ic}<div class="gm-item-info">` +
     `<p class="gm-effect-txt">${esc(desc || 'In-game item.')}</p>` +
-    `<div class="gm-price-row"><span style="font-weight:800;opacity:.8">PokéMart:</span> ${prPill}</div>` +
+    `<div class="gm-price-row">${prPill}${srcs.length ? `<span class="gm-meta-pill">${srcs.length} ${srcs.length === 1 ? 'Location' : 'Locations'}</span>` : ''}</div>` +
     `</div></div>` +
     extraHtml +
-    `<div class="gm-box" style="margin-bottom:0"><div style="font-size:12px;font-weight:900">📍 Where to Find / Buy${srcs.length ? ` (${srcs.length})` : ''}</div>${srcHtml}</div>`;
+    srcSecHtml;
   _showGuideModal('ITEM & TREASURE DIRECTORY', nm, body, {t: 'item', k: ik}, 'item', restoreScroll);
 }
 
@@ -2962,45 +3164,94 @@ function openMoveModal(mid, restoreScroll, _sprTried) {
   const mv = MOVES[mid];
   if (!mv) return;
   const [nm, tp, cat, bp, acc, pp, desc, rxNote, tmLbl] = mv;
-  const bpStr = bp > 0 ? bp : '—';
+  const bpStr = bp > 1 ? String(bp) : (bp === 1 ? 'Var' : '—');
   const accStr = (acc >= 1 && acc <= 100) ? acc + '%' : '—';
-  const tmBadge = tmLbl ? `<span class="clk-inline gm-tm-pill" data-item-link="${esc(tmLbl.toLowerCase())}">💿 ${esc(tmLbl)} · View Sources →</span>` : '';
-  const rxBox = '';
-  let learners = _MOVE_LEARNERS_CACHE[mid];
-  if (!learners) {
-    const seenSpLv = new Set();
-    learners = [];
+  const ppStr = pp ? String(pp) : '—';
+  const tmBadge = tmLbl ? `<span class="clk-inline gm-tm-pill" data-item-link="${esc(tmLbl.toLowerCase())}">💿 ${esc(tmLbl)} →</span>` : '';
+
+  let pack = _MOVE_LEARNERS_CACHE[mid];
+  if (!pack) {
+    const lvList = [], tmList = [], eggList = [];
+    const seenLv = new Set(), seenTm = new Set(), seenEgg = new Set();
+    const tmRefs = _getTmIndexForMid(Number(mid));
     for (const p of DEX) {
       if (p.m) continue;
-      const hit = p.ls.find(x => x[1] == mid);
-      if (!hit) continue;
       const isCosmForm = /\(Form\s*\d+\)$/i.test(p.n);
-      const dk = `${p.d}:${hit[0]}`;
-      if (isCosmForm && seenSpLv.has(dk)) continue;
-      seenSpLv.add(dk);
-      learners.push([p, hit[0]]);
-      if (learners.length >= 80) break;
+      const hit = (p.ls || []).find(x => x[1] == mid);
+      if (hit) {
+        const dk = `${p.d}:${hit[0]}`;
+        if (!isCosmForm || !seenLv.has(dk)) {
+          seenLv.add(dk);
+          lvList.push([p, hit[0]]);
+        }
+      }
+      if (tmRefs.length) {
+        let tmCode = '';
+        for (const tr of tmRefs) {
+          const arr = tr.ext ? p.xt : p.tm;
+          if (arr && arr.includes(tr.bit)) { tmCode = tr.code; break; }
+        }
+        if (tmCode && (!isCosmForm || !seenTm.has(p.d))) {
+          seenTm.add(p.d);
+          tmList.push([p, tmCode]);
+        }
+      }
+      if ((p.eg || []).includes(Number(mid))) {
+        if (!isCosmForm || !seenEgg.has(p.d)) {
+          seenEgg.add(p.d);
+          eggList.push(p);
+        }
+      }
     }
-    _MOVE_LEARNERS_CACHE[mid] = learners;
+    // Sort Level-Up learners by level ascending (Evo first, then Lv 1, 5, 10...), then Dex #
+    lvList.sort((a, b) => (a[1] - b[1]) || (a[0].d - b[0].d) || (a[0].i - b[0].i));
+    pack = { lv: lvList, tm: tmList, egg: eggList };
+    _MOVE_LEARNERS_CACHE[mid] = pack;
   }
-  const learnTiles = learners.map(([p, lv]) => {
+
+  const defTab = pack.lv.length ? 'lv' : (pack.tm.length ? 'tm' : (pack.egg.length ? 'egg' : 'lv'));
+  const totalAny = pack.lv.length + pack.tm.length + pack.egg.length;
+  const tabBtns = [
+    pack.lv.length ? `<button type="button" class="gm-seg-btn${defTab === 'lv' ? ' active' : ''}" role="tab" aria-selected="${defTab === 'lv'}" onclick="_gmSwitchCompTab(this,'lv')">Level-Up <span>${pack.lv.length}</span></button>` : '',
+    pack.tm.length ? `<button type="button" class="gm-seg-btn${defTab === 'tm' ? ' active' : ''}" role="tab" aria-selected="${defTab === 'tm'}" onclick="_gmSwitchCompTab(this,'tm')">TM / HM <span>${pack.tm.length}</span></button>` : '',
+    pack.egg.length ? `<button type="button" class="gm-seg-btn${defTab === 'egg' ? ' active' : ''}" role="tab" aria-selected="${defTab === 'egg'}" onclick="_gmSwitchCompTab(this,'egg')">Egg <span>${pack.egg.length}</span></button>` : '',
+  ].filter(Boolean).join('');
+
+  const lvTiles = pack.lv.map(([p, lv]) => {
     const lvS = lv === 0 ? 'Evo' : 'Lv ' + lv;
-    return `<div class="gm-mon-tile" data-dex="${p.i}"><img src="${MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="${esc(p.n)}" decoding="sync">` +
-      `<div class="gm-mon-tile-info"><div class="gm-mon-tile-nm">${esc(p.n)}</div>` +
-      `<div class="gm-mon-tile-sub">${lvS}</div></div></div>`;
+    const hideAttr = defTab !== 'lv' ? ' hidden' : '';
+    return _gmMonTileHtml(p, `<span class="gm-lv-tag${lv === 0 ? ' is-evo' : ''}">${lvS}</span>`, ` data-gm-item="1" data-gm-tab="lv"${hideAttr}`);
   }).join('');
-  const body = `<div class="gm-mv-top">` +
-    `<div class="gm-mv-bar">${tpill(tp)} ${catImg(cat)} ${tmBadge}</div>` +
-    `<div class="gm-mv-metrics">` +
-    `<div class="gm-mv-cell"><span>Power</span><b>${bpStr}</b></div>` +
-    `<div class="gm-mv-cell"><span>Accuracy</span><b>${accStr}</b></div>` +
-    `<div class="gm-mv-cell"><span>PP</span><b>${pp || '—'}</b></div>` +
+  const tmTiles = pack.tm.map(([p, code]) => {
+    const hideAttr = defTab !== 'tm' ? ' hidden' : '';
+    return _gmMonTileHtml(p, `<span class="gm-lv-tag is-tm">${esc(code)}</span>`, ` data-gm-item="1" data-gm-tab="tm"${hideAttr}`);
+  }).join('');
+  const eggTiles = pack.egg.map(p => {
+    const hideAttr = defTab !== 'egg' ? ' hidden' : '';
+    return _gmMonTileHtml(p, `<span class="gm-lv-tag is-egg">Egg</span>`, ` data-gm-item="1" data-gm-tab="egg"${hideAttr}`);
+  }).join('');
+
+  const learnersSec = totalAny
+    ? `<div class="gm-comp-sec" data-active-tab="${defTab}">` +
+      `<div class="gm-comp-toolbar">` +
+      `<div class="gm-seg-bar" role="tablist">${tabBtns}</div>` +
+      `<input type="search" class="gm-search-inp" placeholder="Filter Pokémon…" oninput="_gmFilterList(this)" aria-label="Filter compatible Pokémon">` +
+      `</div>` +
+      `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${lvTiles}${tmTiles}${eggTiles}<div class="gm-empty-state" hidden>No matching Pokémon found.</div></div></div>` +
+      `</div>`
+    : `<div class="gm-empty-box">Signature / Tutor-only move — not learned via standard Level-Up, TM, or Egg.</div>`;
+
+  const body = `<div class="gm-comp-card gm-mv-hero">` +
+    `<div class="gm-mv-head">` +
+    `<div class="gm-mv-badges">${tpill(tp)} ${catImg(cat)}${tmBadge}</div>` +
+    `<div class="gm-mv-stats-inline">` +
+    `<span class="gm-stat-chip"><span>Power</span><b>${bpStr}</b></span>` +
+    `<span class="gm-stat-chip"><span>Acc</span><b>${accStr}</b></span>` +
+    `<span class="gm-stat-chip"><span>PP</span><b>${ppStr}</b></span>` +
+    `</div></div>` +
+    `<p class="gm-effect-txt">${esc(desc || 'No in-game move description found.')}</p>` +
     `</div>` +
-    `<p class="gm-effect-txt">${esc(desc || 'No in-game move description found.')}</p></div>` +
-    rxBox +
-    `<div class="gm-box" style="margin-bottom:0"><div style="font-size:12px;font-weight:900">📖 Learned by Level-Up (${learners.length}${learners.length===80?'+':''} Species · Click any Pokémon)</div>` +
-    (learnTiles ? `<div class="sc-shell has-frame gm-list-shell"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${learnTiles}</div></div>` : '<div style="font-size:12px;color:#64748b">Signature / Tutor / TM-only move.</div>') +
-    `</div>`;
+    learnersSec;
   _showGuideModal('MOVE COMPENDIUM', nm, body, {t: 'move', m: Number(mid)}, 'move', restoreScroll);
 }
 
@@ -3023,21 +3274,33 @@ function openAbilityModal(abKey, restoreScroll, _sprTried) {
       seenSp.add(p.d);
       const isHa = !p.m && idx === 2 && abs[2] !== abs[0] && abs[2] !== abs[1];
       bearers.push([p, isHa]);
-      if (bearers.length >= 90) break;
     }
     _AB_BEARERS_CACHE[ak] = bearers;
   }
+  const stdCnt = bearers.filter(([, isHa]) => !isHa).length;
+  const haCnt = bearers.filter(([, isHa]) => isHa).length;
+  const showFilterTabs = stdCnt > 0 && haCnt > 0;
   const tiles = bearers.map(([p, isHa]) =>
-    `<div class="gm-mon-tile" data-dex="${p.i}"><img src="${MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="${esc(p.n)}" decoding="sync">` +
-    `<div class="gm-mon-tile-info"><div class="gm-mon-tile-nm">${esc(p.n)}</div>` +
-    `<div class="gm-mon-tile-sub">${p.t.map(ti => `<img class="t-img-sm" style="width:auto;height:12px" src="${TYPE_IMG[ti]}" alt="${TYPES[ti]}" decoding="sync">`).join('')}${isHa ? '<span class="gm-ha-tag">HA</span>' : ''}</div>` +
-    `</div></div>`
+    _gmMonTileHtml(p, isHa ? '<span class="gm-ha-tag">HA</span>' : '', ` data-gm-item="1" data-gm-tab="${isHa ? 'ha' : 'std'}"`)
   ).join('');
-  const body = `<div class="gm-effect-card"><div class="gm-effect-k">Ability Effect</div>` +
+  const abLeft = showFilterTabs
+    ? `<div class="gm-seg-bar" role="tablist">` +
+      `<button type="button" class="gm-seg-btn active" role="tab" aria-selected="true" onclick="_gmSwitchCompTab(this,'all')">All <span>${bearers.length}</span></button>` +
+      `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchCompTab(this,'std')">Standard <span>${stdCnt}</span></button>` +
+      `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchCompTab(this,'ha')">Hidden <span>${haCnt}</span></button>` +
+      `</div>`
+    : `<div class="gm-sec-ttl">🧬 Pokémon with ${esc(nm)} <span class="gm-sec-cnt">${bearers.length}</span></div>`;
+  const listSec = bearers.length
+    ? `<div class="gm-comp-sec" data-active-tab="all">` +
+      `<div class="gm-comp-toolbar">${abLeft}` +
+      (bearers.length >= 6 ? `<input type="search" class="gm-search-inp" placeholder="Filter Pokémon…" oninput="_gmFilterList(this)" aria-label="Filter Pokémon with ability">` : '') +
+      `</div>` +
+      `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${tiles}<div class="gm-empty-state" hidden>No matching Pokémon found.</div></div></div>` +
+      `</div>`
+    : `<div class="gm-empty-box">No Pokémon currently carry this Ability.</div>`;
+  const body = `<div class="gm-comp-card gm-ab-hero">` +
     `<p class="gm-effect-txt">${esc(desc || 'Pokémon Ability.')}</p></div>` +
-    `<div class="gm-box" style="margin-bottom:0"><div style="font-size:12px;font-weight:900">🧬 Pokémon with ${esc(nm)} (${bearers.length}${bearers.length===90?'+':''} Species · Click any Pokémon)</div>` +
-    (tiles ? `<div class="sc-shell has-frame gm-list-shell"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${tiles}</div></div>` : '<div style="font-size:12px;color:#64748b">None found.</div>') +
-    `</div>`;
+    listSec;
   _showGuideModal('ABILITY DIRECTORY', nm, body, {t: 'ab', k: ak}, 'ab', restoreScroll);
 }
 
@@ -4471,6 +4734,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     setKeyItemCat, filterKeyItems,
     openTrainerModal, openDexModal, openItemModal, openMoveModal, openAbilityModal,
     closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
+    _gmFilterList, _gmSwitchCompTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,
     openTrackerModal, setTrkHideDone, syncTrkKey, syncTrkGroups, syncBadgeBars,
     updateTrackerBtn, toggleBossBadge, showGuideToast, hideGuideToast,
