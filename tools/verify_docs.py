@@ -85,10 +85,11 @@ def verify_docs() -> list[str]:
 
     expected_tokens = {
         'Makefile': [
-            'Verify all 18 Redux NARCs',
+            'Verify all 19 Redux NARCs',
         ],
         'README.md': [
-            '18 NARCs',
+            '19 NARCs',
+            'a/0/0/2',
             'a/0/2/4',
             'a/0/6/5',
             'a/1/6/3',
@@ -121,7 +122,8 @@ def verify_docs() -> list[str]:
             f'`{n_dlg}` Law 2 Gym Guide & League briefings',
         ],
         'docs/FEATURE_CATALOG.md': [
-            '18 NARCs:',
+            '19 NARCs:',
+            'a/0/0/2',
             'a/0/2/4',
             'a/0/2/5',
             'a/0/6/5',
@@ -180,7 +182,7 @@ def verify_docs() -> list[str]:
             '532',
         ],
         'docs/redux/README.md': [
-            '17` Redux NARCs incl. `a/0/2/4` & `a/0/6/5`',
+            '19` Redux NARCs incl. `a/0/0/2`, `a/0/2/4` & `a/0/6/5`',
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
