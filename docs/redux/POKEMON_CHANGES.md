@@ -1,13 +1,13 @@
 # Boundless Black 2 Redux — Pokémon, Retype & Evolution Changes
 
-> Auto-generated from `data/redux/balance_species.json` (1068 species/forms, 190 audited base-species retypes, 14 surgical outlier trims, 28 smoothed late evolutions).
+> Auto-generated from `data/redux/balance_species.json` (1073 species/forms, 201 audited base-species retypes, 14 surgical outlier trims, 32 smoothed late evolutions).
 
 ## Highlights
 - **Zero Dud Slot 1/2 Abilities From Lv 5:** Every playable non-legendary Pokémon, all **27 starter lines**, **389 non-starter pre-evolutions**, **all 24 regional pre-evolutions**, and **102 regional/alternate/mid-battle forms** roll meaningful, build-defining abilities in Slots 1 & 2.
 - **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries (`n=452`) average **`513.4` BST** (`520` median; bottom 10th percentile lifted from `425 → 485`) while preserving pseudo-legendary and Legendary prestige.
 - **100% 3-Pillar Audited Retypes:** Every retype combines authentic lore/biology, competitive/defensive value, and native level-up STAB moves in `a/0/1/8` (`0` fake-STAB retypes).
 
-## 1. Audited Retypes (190 Base Species)
+## 1. Audited Retypes (201 Base Species)
 
 | # | Pokémon | Vanilla Type | Redux Type | BST | Redux Abilities | Design Rationale |
 |---:|---|---|---|---:|---|---|
@@ -23,8 +23,8 @@
 | 36 | **Clefable** | Normal (Black 2) | **Fairy** | 500 | Magic Guard / Unaware *(HA: Friend Guard)* |  |
 | 37 | **Vulpix** | Fire (Black 2) | **Fire/Fairy** | 359 | Flash Fire / Drought *(HA: Serene Grace)* |  |
 | 38 | **Ninetales** | Fire (Black 2) | **Fire/Fairy** | 525 | Flash Fire / Drought *(HA: Serene Grace)* | Fire/Fairy mystical Drought fox (525) |
-| 39 | **Jigglypuff** | Normal (Black 2) | **Normal/Fairy** | 330 | Competitive / Fluffy *(HA: Magic Bounce)* |  |
-| 40 | **Wigglytuff** | Normal (Black 2) | **Normal/Fairy** | 485 | Competitive / Fluffy *(HA: Magic Bounce)* | BST 435 -> 485; bulky Competitive Fairy pivot |
+| 39 | **Jigglypuff** | Normal (Black 2) | **Normal/Fairy** | 330 | Competitive / Fluffy *(HA: Friend Guard)* |  |
+| 40 | **Wigglytuff** | Normal (Black 2) | **Normal/Fairy** | 485 | Competitive / Fluffy *(HA: Friend Guard)* | BST 435 -> 485; bulky Competitive Fairy pivot |
 | 46 | **Paras** | Bug/Grass (Black 2) | **Bug/Ghost** | 345 | Dry Skin / Triage *(HA: Damp)* | Bug/Ghost cordyceps host bridge to Parasect |
 | 47 | **Parasect** | Bug/Grass (Black 2) | **Bug/Ghost** | 485 | Dry Skin / Triage *(HA: Damp)* | Bug/Ghost cordyceps zombie (CW2 signature; drops 4x Fire & 4x Flying, STAB Poltergeist) |
 | 48 | **Venonat** | Bug/Poison (Black 2) | **Bug/Psychic** | 345 | Tinted Lens / Shield Dust *(HA: Wonder Skin)* | Bug/Psychic bridge to Venomoth |
@@ -33,19 +33,21 @@
 | 55 | **Golduck** | Water (Black 2) | **Water/Psychic** | 525 | Swift Swim / Cloud Nine *(HA: Damp)* | Water/Psychic crisp special sweeper (525) |
 | 77 | **Ponyta** | Fire (Black 2) | **Fire/Fairy** | 410 | Flash Fire / Wind Rider *(HA: Reckless)* | Flaming unicorn pre-evo (Cascade/BB2R/RR consensus) |
 | 78 | **Rapidash** | Fire (Black 2) | **Fire/Fairy** | 540 | Flash Fire / Wind Rider *(HA: Reckless)* | Flaming unicorn Fire/Fairy (Cascade/BB2R/RR consensus, distinct from Galarian Psychic/Fairy) |
-| 83 | **Farfetch'd** | Normal/Flying (Black 2) | **Flying/Fighting** | 485 | Sharpness / Defiant *(HA: Inner Focus)* | BST 377 -> 470; Sharpness/Defiant slicing specialist |
+| 83 | **Farfetch'd** | Normal/Flying (Black 2) | **Flying/Fighting** | 485 | Sharpness / Defiant *(HA: Inner Focus)* | BST 377 -> 485; Sharpness/Defiant slicing specialist |
 | 84 | **Doduo** | Normal/Flying (Black 2) | **Ground/Flying** | 350 | Rock Head / Moxie *(HA: Tangled Feet)* | Ground/Flying roadrunner bridge to Dodrio |
 | 85 | **Dodrio** | Normal/Flying (Black 2) | **Ground/Flying** | 505 | Rock Head / Moxie *(HA: Tangled Feet)* | Ground/Flying flightless roadrunner (CW2/SS; Electric immunity + STAB Drill Run) |
 | 96 | **Drowzee** | Psychic (Black 2) | **Psychic/Dark** | 368 | Bad Dreams / No Guard *(HA: Magic Guard)* |  |
 | 97 | **Hypno** | Psychic (Black 2) | **Psychic/Dark** | 530 | Bad Dreams / No Guard *(HA: Magic Guard)* |  |
-| 98 | **Krabby** | Water (Black 2) | **Water/Steel** | 365 | Sheer Force / Tough Claws *(HA: Hyper Cutter)* |  |
-| 99 | **Kingler** | Water (Black 2) | **Water/Steel** | 515 | Sheer Force / Tough Claws *(HA: Hyper Cutter)* |  |
+| 98 | **Krabby** | Water (Black 2) | **Water/Steel** | 365 | Sheer Force / Shell Armor *(HA: Hyper Cutter)* |  |
+| 99 | **Kingler** | Water (Black 2) | **Water/Steel** | 515 | Sheer Force / Shell Armor *(HA: Hyper Cutter)* |  |
 | 100 | **Voltorb** | Electric (Black 2) | **Electric/Steel** | 370 | Aftermath / Galvanize *(HA: Soundproof)* | Electric/Steel metallic ball bridge to Electrode |
 | 101 | **Electrode** | Electric (Black 2) | **Electric/Steel** | 515 | Aftermath / Galvanize *(HA: Soundproof)* | Electric/Steel metallic Poké Ball (3-hack consensus; 11 resistances + Flash Cannon) |
 | 105 | **Marowak** | Ground (Black 2) | **Ground/Ghost** | 475 | Rock Head / Lightningrod *(HA: Battle Armor)* | Ground/Ghost Lavender Tower spirit (CW2/SS; contrasts Alolan Fire/Ghost) |
 | 109 | **Koffing** | Poison (Black 2) | **Poison/Fire** | 380 | Levitate / Neutralizing Gas *(HA: Stench)* | Poison/Fire burning smog bridge to Weezing |
 | 110 | **Weezing** | Poison (Black 2) | **Poison/Fire** | 510 | Levitate / Neutralizing Gas *(HA: Stench)* | Poison/Fire burning furnace smog (CW2/SS; Levitate erases 4x Ground + Will-O-Wisp/Flamethrower) |
 | 117 | **Seadra** | Water (Black 2) | **Water/Dragon** | 440 | Swift Swim / Sniper *(HA: Mega Launcher)* | Water/Dragon bridge to Kingdra |
+| 118 | **Goldeen** | Water (Black 2) | **Water/Ice** | 360 | Lightningrod / Swift Swim *(HA: Water Veil)* | Water/Ice mountain-stream koi pre-evo parity with Seaking |
+| 119 | **Seaking** | Water (Black 2) | **Water/Ice** | 495 | Lightningrod / Swift Swim *(HA: Water Veil)* | Water/Ice Lightningrod glacial-stream koi (495 BST) |
 | 122 | **Mr. Mime** | Psychic (Black 2) | **Psychic/Fairy** | 500 | Filter / Technician *(HA: Soundproof)* |  |
 | 125 | **Electabuzz** | Electric (Black 2) | **Electric/Fighting** | 490 | Iron Fist / Motor Drive *(HA: Vital Spirit)* |  |
 | 127 | **Pinsir** | Bug (Black 2) | **Bug/Ground** | 525 | Mold Breaker / Moxie *(HA: Sheer Force)* |  |
@@ -68,19 +70,21 @@
 | 175 | **Togepi** | Normal (Black 2) | **Fairy** | 305 | Serene Grace / Super Luck *(HA: Friend Guard)* |  |
 | 176 | **Togetic** | Normal/Flying (Black 2) | **Fairy/Flying** | 405 | Serene Grace / Super Luck *(HA: Friend Guard)* |  |
 | 181 | **Ampharos** | Electric (Black 2) | **Electric/Dragon** | 545 | Mold Breaker / Electric Surge *(HA: Static)* | Electric/Dragon bulky lighthouse dragon (530) |
-| 182 | **Bellossom** | Grass (Black 2) | **Grass/Fairy** | 535 | Chlorophyll / Dancer *(HA: Healer)* | Grass/Fairy Quiver Dance bloom (515) |
+| 182 | **Bellossom** | Grass (Black 2) | **Grass/Poison** | 535 | Chlorophyll / Dancer *(HA: Healer)* | Grass/Poison Quiver Dancer restoring Oddish/Gloom lineage (535 BST) |
 | 183 | **Marill** | Water (Black 2) | **Water/Fairy** | 310 | Huge Power / Sap Sipper *(HA: Thick Fat)* |  |
 | 184 | **Azumarill** | Water (Black 2) | **Water/Fairy** | 420 | Huge Power / Sap Sipper *(HA: Thick Fat)* |  |
 | 191 | **Sunkern** | Grass (Black 2) | **Grass/Fire** | 270 | Chlorophyll / Drought *(HA: Solar Power)* |  |
-| 192 | **Sunflora** | Grass (Black 2) | **Grass/Fire** | 535 | Chlorophyll / Drought *(HA: Solar Power)* | BST 425 -> 485; Grass/Fire Sun specialist |
+| 192 | **Sunflora** | Grass (Black 2) | **Grass/Fire** | 535 | Chlorophyll / Drought *(HA: Solar Power)* | BST 425 -> 535; Grass/Fire Sun specialist |
+| 197 | **Umbreon** | Dark (Black 2) | **Dark/Poison** | 535 | Filter / Synchronize *(HA: Inner Focus)* | Dark/Poison canonical Pokédex toxic-sweat tank (535 BST) |
 | 200 | **Misdreavus** | Ghost (Black 2) | **Ghost/Fairy** | 435 | Levitate / Misty Surge *(HA: Levitate)* |  |
 | 209 | **Snubbull** | Normal (Black 2) | **Fairy/Fighting** | 340 | Intimidate / Strong Jaw *(HA: Quick Feet)* |  |
 | 210 | **Granbull** | Normal (Black 2) | **Fairy/Fighting** | 515 | Intimidate / Strong Jaw *(HA: Quick Feet)* | Fairy/Fighting bulldog bruiser (500) |
-| 216 | **Teddiursa** | Normal (Black 2) | **Normal/Ground** | 370 | Pickup / Quick Feet *(HA: Honey Gather)* | Normal/Ground bridge to Ursaring/Ursaluna |
-| 217 | **Ursaring** | Normal (Black 2) | **Ground/Normal** | 500 | Guts / Quick Feet *(HA: Unnerve)* | Normal/Ground (4-hack consensus; seamless bridge into Ground/Normal Ursaluna) |
+| 216 | **Teddiursa** | Normal (Black 2) | **Ground/Normal** | 370 | Pickup / Quick Feet *(HA: Honey Gather)* | Ground/Normal bridge to Ursaring and Ursaluna |
+| 217 | **Ursaring** | Normal (Black 2) | **Ground/Normal** | 500 | Guts / Quick Feet *(HA: Unnerve)* | Ground/Normal (4-hack consensus; seamless bridge into Ground/Normal Ursaluna) |
 | 218 | **Slugma** | Fire (Black 2) | **Fire/Rock** | 310 | Simple / Solid Rock *(HA: Weak Armor)* | Fire/Rock bridge to Magcargo |
 | 224 | **Octillery** | Water (Black 2) | **Water/Fire** | 540 | Sniper / Berserk *(HA: Mega Launcher)* | Removes Moody RNG; adds Berserk artillery identity |
 | 233 | **Porygon2** | Normal (Black 2) | **Normal/Electric** | 515 | Adaptability / Download *(HA: Analytic)* | Normal/Electric digital program (CW2; STAB Discharge/Volt Switch/Thunderbolt) |
+| 234 | **Stantler** | Normal (Black 2) | **Ice/Psychic** | 465 | Intimidate / Sap Sipper *(HA: Frisk)* | Ice/Psychic Arctic winter stag pre-evo parity with Wyrdeer |
 | 239 | **Elekid** | Electric (Black 2) | **Electric/Fighting** | 384 | Iron Fist / Motor Drive *(HA: Vital Spirit)* |  |
 | 253 | **Grovyle** | Grass (Black 2) | **Grass/Dragon** | 405 | Unburden / Sharpness *(HA: Overgrow)* | Grass/Dragon bridge to Sceptile |
 | 254 | **Sceptile** | Grass (Black 2) | **Grass/Dragon** | 540 | Sharpness / Unburden *(HA: Overgrow)* | Grass/Dragon: Sharpness Leaf Blade/Sacred Sword vs Unburden speedster |
@@ -90,7 +94,7 @@
 | 284 | **Masquerain** | Bug/Flying (Black 2) | **Bug/Water** | 500 | Intimidate / Swift Swim *(HA: Unnerve)* | Bug/Water Intimidate Quiver Dancer (500) |
 | 298 | **Azurill** | Normal (Black 2) | **Normal/Fairy** | 280 | Huge Power / Sap Sipper *(HA: Thick Fat)* |  |
 | 300 | **Skitty** | Normal (Black 2) | **Normal/Fairy** | 320 | Pixilate / Fur Coat *(HA: Wonder Skin)* |  |
-| 301 | **Delcatty** | Normal (Black 2) | **Normal/Fairy** | 530 | Pixilate / Fur Coat *(HA: Wonder Skin)* | BST 400 -> 485; fast Wonder Skin utility Normal |
+| 301 | **Delcatty** | Normal (Black 2) | **Normal/Fairy** | 530 | Pixilate / Fur Coat *(HA: Wonder Skin)* | BST 400 -> 530; fast Wonder Skin utility Normal |
 | 303 | **Mawile** | Steel (Black 2) | **Steel/Fairy** | 455 | Intimidate / Sheer Force *(HA: Hyper Cutter)* | BST 380 -> 455; strong pre-Mega Steel/Fairy |
 | 304 | **Aron** | Steel/Rock (Black 2) | **Steel** | 370 | Rock Head / Heavy Metal *(HA: Filter)* | Pure Steel (drops 4x Ground & Fighting; matches Mega Aggron) |
 | 305 | **Lairon** | Steel/Rock (Black 2) | **Steel** | 430 | Rock Head / Heavy Metal *(HA: Filter)* | Pure Steel (drops 4x Ground & Fighting; matches Mega Aggron) |
@@ -106,19 +110,19 @@
 | 334 | **Altaria** | Dragon/Flying (Black 2) | **Fairy/Dragon** | 550 | Natural Cure / Fluffy *(HA: Cloud Nine)* | Fluffy defensive cloud dragon (525) |
 | 335 | **Zangoose** | Normal (Black 2) | **Normal/Fighting** | 525 | Toxic Boost / Tough Claws *(HA: Immunity)* | Normal/Fighting Toxic Boost/Tough Claws slayer (480 — fits Split 6 cleanly) |
 | 336 | **Seviper** | Poison (Black 2) | **Poison/Dark** | 540 | Strong Jaw / Merciless *(HA: Shed Skin)* | Poison/Dark Strong Jaw viper (505) |
-| 337 | **Lunatone** | Rock/Psychic (Black 2) | **Rock/Fairy** | 500 | Levitate *(HA: Levitate)* | Rock/Fairy moon meteorite (CW2 duo with Solrock; Levitate + Moonblast) |
+| 337 | **Lunatone** | Rock/Psychic (Black 2) | **Rock/Fairy** | 500 | Levitate / Analytic *(HA: Magic Guard)* | Rock/Fairy moon meteorite (CW2 duo with Solrock; Levitate / Analytic, HA Magic Guard) |
 | 338 | **Solrock** | Rock/Psychic (Black 2) | **Rock/Fire** | 500 | Levitate / Drought *(HA: Levitate)* | Rock/Fire sun meteorite (3-hack consensus; Levitate removes 4x Ground!) |
 | 349 | **Feebas** | Water (Black 2) | **Water/Fairy** | 290 | Marvel Scale / Competitive *(HA: Cute Charm)* |  |
 | 350 | **Milotic** | Water (Black 2) | **Water/Fairy** | 540 | Marvel Scale / Competitive *(HA: Cute Charm)* | Water/Fairy iconic serpentine beauty (540) |
 | 353 | **Shuppet** | Ghost (Black 2) | **Ghost/Normal** | 355 | Prankster / Tough Claws *(HA: Insomnia)* | Matches Redux Ghost/Normal Banette (6-hack consensus) |
 | 354 | **Banette** | Ghost (Black 2) | **Ghost/Normal** | 535 | Prankster / Tough Claws *(HA: Insomnia)* | Prankster/Tough Claws physical Ghost (495) |
-| 357 | **Tropius** | Grass/Flying (Black 2) | **Grass/Dragon** | 550 | Chlorophyll / Wind Rider *(HA: Harvest)* | BST 460 -> 520; Thick Fat / Harvest bulky Grass/Flying |
-| 358 | **Chimecho** | Psychic (Black 2) | **Psychic/Steel** | 530 | Levitate / Magic Bounce *(HA: Soundproof)* | BST 455 -> 500; Psychic/Steel Levitate defensive chime |
+| 357 | **Tropius** | Grass/Flying (Black 2) | **Grass/Dragon** | 550 | Chlorophyll / Wind Rider *(HA: Harvest)* | BST 460 -> 550; Thick Fat / Harvest bulky Grass/Flying |
+| 358 | **Chimecho** | Psychic (Black 2) | **Psychic/Steel** | 530 | Levitate / Magic Bounce *(HA: Soundproof)* | BST 455 -> 530; Psychic/Steel Levitate defensive chime |
 | 359 | **Absol** | Dark (Black 2) | **Dark/Fairy** | 500 | Sharpness / Super Luck *(HA: Justified)* | Dark/Fairy Sharpness disaster blade (500) |
 | 362 | **Glalie** | Ice (Black 2) | **Ice/Rock** | 525 | Refrigerate / Slush Rush *(HA: Levitate)* | Armored rock-core ice boulder (10/10 hack consensus) |
-| 367 | **Huntail** | Water (Black 2) | **Water/Dark** | 515 | Strong Jaw / Swift Swim *(HA: Intimidate)* |  |
-| 368 | **Gorebyss** | Water (Black 2) | **Water/Fairy** | 515 | Swift Swim / Dazzling *(HA: Hydration)* |  |
-| 370 | **Luvdisc** | Water (Black 2) | **Water/Fairy** | 490 | Swift Swim / Soul-Heart *(HA: Hydration)* | BST 330 -> 430; fast Water/Fairy Rain support |
+| 367 | **Huntail** | Water (Black 2) | **Water/Dark** | 515 | Strong Jaw / Swift Swim *(HA: Moxie)* |  |
+| 368 | **Gorebyss** | Water (Black 2) | **Water/Ice** | 515 | Swift Swim / Dazzling *(HA: Hydration)* | Water/Ice abyssal deep-sea cold-water sweeper (515 BST) |
+| 370 | **Luvdisc** | Water (Black 2) | **Water/Ice** | 490 | Swift Swim / Soul-Heart *(HA: Hydration)* | Water/Ice crystal-water fast pivot (490 BST) |
 | 385 | **Jirachi** | Steel/Psychic (Black 2) | **Steel/Fairy** | 600 | Serene Grace | Steel/Fairy wishing star pixie (CW2; drops Dark/Ghost weaknesses) |
 | 398 | **Staraptor** | Normal/Flying (Black 2) | **Fighting/Flying** | 510 | Intimidate / Reckless *(HA: Defiant)* | Fighting/Flying (CW2/SS consensus; Reckless/Intimidate STAB Close Combat) |
 | 403 | **Shinx** | Electric (Black 2) | **Electric/Dark** | 323 | Intimidate / Strong Jaw *(HA: Guts)* |  |
@@ -126,13 +130,17 @@
 | 405 | **Luxray** | Electric (Black 2) | **Electric/Dark** | 535 | Intimidate / Strong Jaw *(HA: Guts)* | Electric/Dark fast Strong Jaw/Intimidate lynx (535) |
 | 408 | **Cranidos** | Rock (Black 2) | **Rock/Dragon** | 374 | Mold Breaker / Rock Head *(HA: Sheer Force)* | Rock/Dragon pachycephalosaurus bridge to Rampardos |
 | 409 | **Rampardos** | Rock (Black 2) | **Rock/Dragon** | 515 | Mold Breaker / Rock Head *(HA: Sheer Force)* | Rock/Dragon dinosaur (3-hack consensus; resistances + Outrage/Dragon Claw STAB) |
+| 415 | **Combee** | Bug/Flying (Black 2) | **Bug/Poison** | 304 | Queenly Majesty / Stamina *(HA: Pressure)* | Bug/Poison venomous hive pre-evo parity with Vespiquen |
+| 416 | **Vespiquen** | Bug/Flying (Black 2) | **Bug/Poison** | 534 | Queenly Majesty / Stamina *(HA: Pressure)* | Bug/Poison Queenly Majesty venomous hive queen (534 BST) |
 | 420 | **Cherubi** | Grass (Black 2) | **Grass/Fire** | 335 | Flower Gift *(HA: Chlorophyll)* | Grass/Fire sun-blossom bridge to Cherrim |
 | 421 | **Cherrim** | Grass (Black 2) | **Grass/Fire** | 505 | Flower Gift *(HA: Chlorophyll)* | Grass/Fire Sunshine blossom (CW2; Sun Weather Ball/Flamethrower + Solar Beam) |
-| 428 | **Lopunny** | Normal (Black 2) | **Normal/Fighting** | 510 | Scrappy / Reckless *(HA: Limber)* | Normal/Fighting (9-hack consensus; Scrappy STAB Close Combat/Hi Jump Kick) |
+| 428 | **Lopunny** | Normal (Black 2) | **Normal/Fighting** | 510 | Scrappy / Reckless *(HA: Limber)* | Normal/Fighting (9-hack consensus; Scrappy STAB Close Combat/High Jump Kick) |
 | 429 | **Mismagius** | Ghost (Black 2) | **Ghost/Fairy** | 525 | Levitate / Misty Surge *(HA: Levitate)* | Ghost/Fairy Misty Surge enchanter (525) |
 | 433 | **Chingling** | Psychic (Black 2) | **Psychic/Steel** | 345 | Levitate / Magic Bounce *(HA: Soundproof)* |  |
 | 439 | **Mime Jr.** | Psychic (Black 2) | **Psychic/Fairy** | 350 | Filter / Technician *(HA: Soundproof)* |  |
 | 455 | **Carnivine** | Grass (Black 2) | **Grass/Steel** | 535 | Levitate / Strong Jaw *(HA: Levitate)* | Steel-jawed bear-trap flytrap + Levitate (only Fire weak; Cascade/Sterling/Lumi) |
+| 456 | **Finneon** | Water (Black 2) | **Water/Ice** | 370 | Swift Swim / Storm Drain *(HA: Dazzling)* | Water/Ice glacial bioluminescent fish pre-evo parity with Lumineon |
+| 457 | **Lumineon** | Water (Black 2) | **Water/Ice** | 540 | Swift Swim / Storm Drain *(HA: Dazzling)* | Water/Ice fast Storm Drain/Swift Swim glacial pivot (540 BST) |
 | 466 | **Electivire** | Electric (Black 2) | **Electric/Fighting** | 545 | Iron Fist / Motor Drive *(HA: Vital Spirit)* | Electric/Fighting 1.3x Iron Fist powerhouse (545) |
 | 468 | **Togekiss** | Normal/Flying (Black 2) | **Fairy/Flying** | 545 | Serene Grace / Super Luck *(HA: Friend Guard)* |  |
 | 469 | **Yanmega** | Bug/Flying (Black 2) | **Bug/Dragon** | 525 | Speed Boost / Tinted Lens *(HA: Compoundeyes)* | Bug/Dragon dragonfly (drops 4x Rock; Tinted Lens/Speed Boost Dragon Pulse) |
@@ -153,13 +161,13 @@
 | 518 | **Musharna** | Psychic (Black 2) | **Psychic/Fairy** | 500 | Psychic Surge / Magic Bounce *(HA: Synchronize)* | Psychic/Fairy dream tapir (CW2/BB2R consensus; bulky Trick Room Fairy) |
 | 522 | **Blitzle** | Electric (Black 2) | **Electric/Fire** | 355 | Motor Drive / Reckless *(HA: Sap Sipper)* |  |
 | 523 | **Zebstrika** | Electric (Black 2) | **Electric/Fire** | 510 | Motor Drive / Reckless *(HA: Sap Sipper)* | Electric/Fire Reckless Wild Charge/Flare Blitz Ace (510) |
-| 531 | **Audino** | Normal (Black 2) | **Normal/Fairy** | 520 | Regenerator / Magic Bounce *(HA: Healer)* | BST 445 -> 480; bulky Regenerator Wish cleric |
+| 531 | **Audino** | Normal (Black 2) | **Normal/Fairy** | 520 | Regenerator / Magic Bounce *(HA: Healer)* | BST 445 -> 520; bulky Regenerator Wish cleric |
 | 546 | **Cottonee** | Grass (Black 2) | **Grass/Fairy** | 340 | Prankster / Infiltrator *(HA: Chlorophyll)* |  |
 | 547 | **Whimsicott** | Grass (Black 2) | **Grass/Fairy** | 510 | Prankster / Infiltrator *(HA: Chlorophyll)* |  |
 | 548 | **Petilil** | Grass (Black 2) | **Grass/Fairy** | 340 | Chlorophyll / Triage *(HA: Own Tempo)* |  |
 | 549 | **Lilligant** | Grass (Black 2) | **Grass/Fairy** | 505 | Chlorophyll / Triage *(HA: Own Tempo)* |  |
 | 556 | **Maractus** | Grass (Black 2) | **Grass/Ground** | 488 | Storm Drain / Chlorophyll *(HA: Grassy Surge)* | Desert cactus + Storm Drain Water immunity (Cascade W2 gem) |
-| 563 | **Cofagrigus** | Ghost (Black 2) | **Ghost/Steel** | 510 | Mummy / Purifying Salt *(HA: Magic Bounce)* | Ghost/Steel golden sarcophagus (5-hack consensus; 9 resistances + 3 immunities) |
+| 563 | **Cofagrigus** | Ghost (Black 2) | **Ghost/Steel** | 510 | Mummy / Purifying Salt *(HA: Cursed Body)* | Ghost/Steel golden sarcophagus (5-hack consensus; 9 resistances + 3 immunities) |
 | 574 | **Gothita** | Psychic (Black 2) | **Psychic/Dark** | 350 | Competitive / Shadow Tag *(HA: Frisk)* | Psychic/Dark bridge to Gothitelle |
 | 575 | **Gothorita** | Psychic (Black 2) | **Psychic/Dark** | 414 | Competitive / Shadow Tag *(HA: Frisk)* | Psychic/Dark bridge to Gothitelle |
 | 576 | **Gothitelle** | Psychic (Black 2) | **Psychic/Dark** | 515 | Competitive / Shadow Tag *(HA: Frisk)* | Psychic/Dark Competitive astral mage (515) |
@@ -168,13 +176,13 @@
 | 601 | **Klinklang** | Steel (Black 2) | **Steel/Electric** | 565 | Clear Body / Technician *(HA: Plus)* | Steelworker Shift Gear machine (540) |
 | 602 | **Tynamo** | Electric (Black 2) | **Electric/Water** | 335 | Levitate / Strong Jaw *(HA: Volt Absorb)* | Electric/Water lamprey bridge to Eelektross |
 | 603 | **Eelektrik** | Electric (Black 2) | **Electric/Water** | 405 | Levitate / Strong Jaw *(HA: Volt Absorb)* | Electric/Water lamprey bridge to Eelektross |
-| 604 | **Eelektross** | Electric (Black 2) | **Electric/Water** | 540 | Levitate / Strong Jaw *(HA: Volt Absorb)* | Electric/Water electric eel (VW+; Levitate leaves only Grass weakness + STAB Scald/Flip Turn) |
-| 611 | **Fraxure** | Dragon (Black 2) | **Dragon/Steel** | 410 | Mold Breaker / Rivalry *(HA: Sharpness)* | Dragon/Steel axe-jaw bridge to Haxorus |
-| 612 | **Haxorus** | Dragon (Black 2) | **Dragon/Steel** | 540 | Mold Breaker / Rivalry *(HA: Sharpness)* | Dragon/Steel axe-blade dragon (VW+; Fairy neutrality + STAB Iron Head/Smart Strike) |
+| 604 | **Eelektross** | Electric (Black 2) | **Electric/Water** | 520 | Levitate / Strong Jaw *(HA: Volt Absorb)* | Electric/Water electric eel (VW+; Levitate leaves only Grass weakness + STAB Scald/Flip Turn) |
+| 611 | **Fraxure** | Dragon (Black 2) | **Dragon/Steel** | 410 | Mold Breaker / Rivalry *(HA: Moxie)* | Dragon/Steel axe-jaw bridge to Haxorus |
+| 612 | **Haxorus** | Dragon (Black 2) | **Dragon/Steel** | 540 | Mold Breaker / Rivalry *(HA: Moxie)* | Dragon/Steel axe-blade dragon (VW+; Fairy neutrality + STAB Iron Head/Smart Strike) |
 | 613 | **Cubchoo** | Ice (Black 2) | **Ice/Fighting** | 345 | Slush Rush / Tough Claws *(HA: Swift Swim)* |  |
 | 614 | **Beartic** | Ice (Black 2) | **Ice/Fighting** | 525 | Slush Rush / Tough Claws *(HA: Swift Swim)* | Ice/Fighting arctic bruiser (525) |
-| 616 | **Shelmet** | Bug (Black 2) | **Bug/Dark** | 345 | Unburden / Sheer Force *(HA: Infiltrator)* |  |
-| 617 | **Accelgor** | Bug (Black 2) | **Bug/Dark** | 520 | Unburden / Sheer Force *(HA: Infiltrator)* |  |
+| 616 | **Shelmet** | Bug (Black 2) | **Bug/Poison** | 345 | Unburden / Sheer Force *(HA: Infiltrator)* | Bug/Poison acid-secreting snail pre-evo parity with Accelgor |
+| 617 | **Accelgor** | Bug (Black 2) | **Bug/Poison** | 520 | Unburden / Sheer Force *(HA: Infiltrator)* | Bug/Poison acid-spitting ninja speedster (520 BST) |
 | 626 | **Bouffalant** | Normal (Black 2) | **Normal/Ground** | 540 | Reckless / Sap Sipper *(HA: Rock Head)* | Stamping prairie bison with Head Charge & High Horsepower (Cascade/VW+) |
 | 631 | **Heatmor** | Fire (Black 2) | **Fire/Steel** | 540 | Flash Fire / Tough Claws *(HA: White Smoke)* | Metallic-vented Durant predator + Flash Fire/Well-Baked Body (Cascade W2 gem) |
 | 716 | **Flabébé** | Fairy (X / Y / ORAS) | **Fairy/Grass** | 343 | Flower Veil / Grassy Surge *(HA: Natural Cure)* |  |
@@ -185,10 +193,11 @@
 | 752 | **Gogoat** | Grass (X / Y / ORAS) | **Grass/Ground** | 540 | Sap Sipper / Grassy Surge *(HA: Grass Pelt)* | Focused physical Grassy Surge bruiser (540) |
 | 760 | **Lechonk** | Normal (Scarlet / Violet) | **Normal/Ground** | 314 | Thick Fat / Lingering Aroma *(HA: Guts)* |  |
 | 761 | **Oinkologne** | Normal (Scarlet / Violet) | **Normal/Ground** | 520 | Thick Fat / Lingering Aroma *(HA: Guts)* |  |
-| 762 | **Tarountula** | Bug (Scarlet / Violet) | **Bug/Dark** | 300 | Stakeout / Prankster *(HA: Insomnia)* |  |
-| 763 | **Spidops** | Bug (Scarlet / Violet) | **Bug/Dark** | 505 | Stakeout / Prankster *(HA: Insomnia)* | BST 404 -> 470; Sticky Web / Silk Trap specialist |
+| 762 | **Tarountula** | Bug (Scarlet / Violet) | **Bug/Poison** | 300 | Stakeout / Prankster *(HA: Insomnia)* | Bug/Poison venomous trap-spider pre-evo parity with Spidops |
+| 763 | **Spidops** | Bug (Scarlet / Violet) | **Bug/Poison** | 505 | Stakeout / Prankster *(HA: Insomnia)* | Bug/Poison Stakeout/Prankster venomous webber (505 BST) |
 | 775 | **Spritzee** | Fairy (X / Y / ORAS) | **Fairy/Psychic** | 381 | Magic Bounce / Regenerator *(HA: Aroma Veil)* |  |
 | 776 | **Aromatisse** | Fairy (X / Y / ORAS) | **Fairy/Psychic** | 500 | Magic Bounce / Regenerator *(HA: Aroma Veil)* |  |
+| 779 | **Pyukumuku** | Water (Sun / Moon / USUM) | **Water/Poison** | 470 | Innards Out / Prankster *(HA: Unaware)* | Water/Poison venomous sea cucumber wall (470 BST) |
 | 786 | **Coalossal** | Rock/Fire (Sword / Shield / PLA) | **Steel/Fire** | 535 | Steam Engine / Flash Fire *(HA: Flame Body)* | Steel/Fire coal locomotive furnace (RR; drops 4x Water + 9 Steel resistances) |
 | 825 | **Clobbopus** | Fighting (Sword / Shield / PLA) | **Fighting/Water** | 350 | Technician / Iron Fist *(HA: Limber)* |  |
 | 826 | **Grapploct** | Fighting (Sword / Shield / PLA) | **Fighting/Water** | 510 | Technician / Iron Fist *(HA: Limber)* | Fighting/Water grappler octopus (510) |
@@ -198,9 +207,11 @@
 | 866 | **Pincurchin** | Electric (Sword / Shield / PLA) | **Electric/Poison** | 490 | Electric Surge / Lightningrod *(HA: Toxic Debris)* | Electric/Poison Electric Surge urchin (490) |
 | 876 | **Goodra** | Dragon (X / Y / ORAS) | **Dragon/Water** | 600 | Sap Sipper / Regenerator *(HA: Gooey)* | Dragon/Water distinct from Hisuian Goodra (600) |
 | 900 | **Tsareena** | Grass (Sun / Moon / USUM) | **Grass/Fighting** | 525 | Queenly Majesty / Reckless *(HA: Sweet Veil)* | Grass/Fighting Queenly Majesty kicker (525) |
+| 915 | **Furfrou** | Normal (X / Y / ORAS) | **Normal/Ice** | 505 | Fur Coat / Intimidate *(HA: Scrappy)* | Normal/Ice thick winter-coat Fur Coat physical sponge (505 BST) |
 | 990 | **Inteleon** | Water (Sword / Shield / PLA) | **Water/Dark** | 540 | Sniper / Infiltrator *(HA: Torrent)* | Water/Dark: Sniper crit killer vs Infiltrator screen-breaker |
-| 1023 | **Cursola** | Ghost (Sword / Shield / PLA) | **Ghost/Rock** | 525 | Regenerator / Perish Body *(HA: Weak Armor)* | Ghost/Rock Regenerator coral specter (525) |
-| 1031 | **Dudnsparce** | Normal (Scarlet / Violet) | **Normal/Ground** | 540 | Serene Grace / Simple *(HA: Rattled)* |  |
+| 1009 | **Wyrdeer** | Normal/Psychic (Sword / Shield / PLA) | **Ice/Psychic** | 545 | Intimidate / Sap Sipper *(HA: Frisk)* | Ice/Psychic blizzard-forged caribou (545 BST) |
+| 1023 | **Cursola** | Ghost (Sword / Shield / PLA) | **Ghost/Rock** | 525 | Magic Guard / Perish Body *(HA: Weak Armor)* | Ghost/Rock Regenerator coral specter (525) |
+| 1031 | **Dudunsparce** | Normal (Scarlet / Violet) | **Normal/Ground** | 540 | Serene Grace / Simple *(HA: Rattled)* |  |
 
 ## 2. Surgical Gen 8–9 Outlier Trims (14 Species/Forms)
 
@@ -208,7 +219,7 @@
 |---|---:|---:|---:|---|---|
 | **Palafin (Form 1)** | 650 | **580** | -70 | `100/135/92/81/82/90` | Hero Form outlier trim (650->580 BST; elite breaker without out-BSTing Mewtwo) |
 | **Calyrex (Form 2)** | 680 | **655** | -25 | `100/85/80/150/100/140` | Shadow Rider outlier trim (680->655 BST; pairs with Astral Barrage 110 BP) |
-| **FluttrMane** | 570 | **545** | -25 | `55/55/55/125/125/130` | Gen 9 outlier trim (570->545 BST) |
+| **Flutter Mane** | 570 | **545** | -25 | `55/55/55/125/125/130` | Gen 9 outlier trim (570->545 BST) |
 | **IronBundle** | 570 | **545** | -25 | `56/75/109/115/60/130` | Gen 9 outlier trim (570->545 BST) |
 | **Archeops** | 567 | **545** | -22 | `75/130/65/100/65/110` | Replaces crippling Defeatist with Rock Head/Tough Claws (545) |
 | **Regigigas** | 670 | **650** | -20 | `110/140/110/80/110/100` | Static Twist Mountain Lv 80 Legendary: Clear Body/Mold Breaker replaces crippling Slow Start with measured 650 BST |
@@ -221,13 +232,13 @@
 | **Urshifu (Form 1)** | 550 | **535** | -15 | `100/120/95/63/60/97` | Gen 8 Rapid Strike outlier trim (550->535 BST; Unseen Fist + Surging Strikes) |
 | **Ursaluna (Form 1)** | 555 | **540** | -15 | `113/70/115/125/65/52` | Bloodmoon outlier trim (555->540 BST; pairs with Blood Moon 130 BP) |
 
-## 3. Smoothed Late Evolutions (28)
+## 3. Smoothed Late Evolutions (32)
 
 | Pokémon | Target | New Evo Level | Note |
 |---|---|---:|---|
 | **Larvesta** | Volcarona | **Lv 44** | 59 -> 44 (usable before Drayden/Marlon instead of postgame) |
 | **Deino** | Zweilous | **Lv 38** | 50 -> 38 |
-| **Zweilous** | Hydreigon | **Lv 54** | 64 -> 54 (usable for Marlon & E4) |
+| **Zweilous** | Hydreigon | **Lv 54** | 64 -> 54 (ready right after Marlon's Lv 52 cap for Plasma Frigate & E4) |
 | **Pawniard** | Bisharp | **Lv 38** | 52 -> 38 (usable for Skyla) |
 | **Bisharp** | Kingambit | **Lv 56** | 64 -> 56 (usable for E4) |
 | **Rufflet** | Braviary | **Lv 40** | 54 -> 40 |
@@ -252,9 +263,13 @@
 | **Ponyta** | Rapidash | **Lv 34** | 40 -> 34 |
 | **Rhyhorn** | Rhydon | **Lv 36** | 42 -> 36 |
 | **Wailmer** | Wailord | **Lv 36** | 40 -> 36 |
-| **Trapinch** | Vibrava | **Lv 30** | 35 -> 32 (usable as Vibrava before Elesa Lv 34 cap) |
+| **Trapinch** | Vibrava | **Lv 30** | 35 -> 30 (usable as Vibrava right at Elesa Lv 30 cap) |
+| **Venipede** | Whirlipede | **Lv 18** | Law 5 & Law 4e-v: aligns Venipede evolution with Roxie ace Lv 18 and Split 1 pacing |
+| **Cutiefly** | Ribombee | **Lv 22** | Law 5 & Law 4e-v: aligns early Bug/Fairy Ribombee with Castelia Gym Lv 22 |
+| **Palpitoad** | Seismitoad | **Lv 34** | Law 5 & Law 4e-v: brings Unova Water/Ground finisher online in Driftveil Split 4 |
+| **Vanillite** | Vanillish | **Lv 25** | Law 5: smooths notoriously late Lv 35 Stage-1 Ice evolution into mid-game |
 
-## 4. Complete Rebalanced Species & Forms Index (1068 Entries — vs Vanilla Black 2 / Native-Gen Base)
+## 4. Complete Rebalanced Species & Forms Index (1073 Entries — vs Vanilla Black 2 / Native-Gen Base)
 
 | # | Pokémon | Baseline | Type | BST (Δ) | Stats (HP/Atk/Def/SpA/SpD/Spe) | Abilities |
 |---:|---|---|---|---:|---|---|
@@ -304,8 +319,8 @@
 | 37 | Vulpix (Form 1) | Base Game | Ice | 335 (+36) | `43/46/45/55/76/70` | Snow Warning / Magic Guard *(HA: Snow Warning)* |
 | 38 | Ninetales | Black 2 | **Fire/Fairy** *(was Fire)* | 525 (+20) | `78/61/75/101/105/105` | Flash Fire / Drought *(HA: Serene Grace)* |
 | 38 | Ninetales (Form 1) | Base Game | Ice/Fairy | 540 (+35) | `78/67/78/102/102/113` | Snow Warning / Magic Guard *(HA: Snow Cloak)* |
-| 39 | Jigglypuff | Black 2 | **Normal/Fairy** *(was Normal)* | 330 (+60) | `125/55/30/55/35/30` | Competitive / Fluffy *(HA: Magic Bounce)* |
-| 40 | Wigglytuff | Black 2 | **Normal/Fairy** *(was Normal)* | 485 (+60) | `140/70/60/100/65/50` | Competitive / Fluffy *(HA: Magic Bounce)* |
+| 39 | Jigglypuff | Black 2 | **Normal/Fairy** *(was Normal)* | 330 (+60) | `125/55/30/55/35/30` | Competitive / Fluffy *(HA: Friend Guard)* |
+| 40 | Wigglytuff | Black 2 | **Normal/Fairy** *(was Normal)* | 485 (+60) | `140/70/60/100/65/50` | Competitive / Fluffy *(HA: Friend Guard)* |
 | 41 | Zubat | Black 2 | Poison/Flying | 305 (+60) | `50/55/45/40/50/65` | Infiltrator / Merciless *(HA: Corrosion)* |
 | 42 | Golbat | Black 2 | Poison/Flying | 455 | `75/80/70/65/75/90` | Infiltrator / Merciless *(HA: Corrosion)* |
 | 43 | Oddish | Black 2 | Grass/Poison | 360 (+40) | `51/56/61/85/71/36` | Chlorophyll / Effect Spore *(HA: Thick Fat)* |
@@ -379,8 +394,8 @@
 | 95 | Onix | Black 2 | Rock/Ground | 409 (+24) | `43/49/164/34/49/70` | Sheer Force / Sturdy *(HA: Heatproof)* |
 | 96 | Drowzee | Black 2 | **Psychic/Dark** *(was Psychic)* | 368 (+40) | `66/58/51/49/96/48` | Bad Dreams / No Guard *(HA: Magic Guard)* |
 | 97 | Hypno | Black 2 | **Psychic/Dark** *(was Psychic)* | 530 (+47) | `92/75/78/100/118/67` | Bad Dreams / No Guard *(HA: Magic Guard)* |
-| 98 | Krabby | Black 2 | **Water/Steel** *(was Water)* | 365 (+40) | `36/115/96/31/31/56` | Sheer Force / Tough Claws *(HA: Hyper Cutter)* |
-| 99 | Kingler | Black 2 | **Water/Steel** *(was Water)* | 515 (+40) | `65/135/120/50/60/85` | Sheer Force / Tough Claws *(HA: Hyper Cutter)* |
+| 98 | Krabby | Black 2 | **Water/Steel** *(was Water)* | 365 (+40) | `36/115/96/31/31/56` | Sheer Force / Shell Armor *(HA: Hyper Cutter)* |
+| 99 | Kingler | Black 2 | **Water/Steel** *(was Water)* | 515 (+40) | `65/135/120/50/60/85` | Sheer Force / Shell Armor *(HA: Hyper Cutter)* |
 | 100 | Voltorb | Black 2 | **Electric/Steel** *(was Electric)* | 370 (+40) | `46/36/56/65/61/106` | Aftermath / Galvanize *(HA: Soundproof)* |
 | 100 | Voltorb (Form 1) | Base Game | Electric/Grass | 365 (+35) | `45/35/55/60/60/110` | Chlorophyll / Aftermath *(HA: Aftermath)* |
 | 101 | Electrode | Black 2 | **Electric/Steel** *(was Electric)* | 515 (+35) | `65/50/70/100/80/150` | Aftermath / Galvanize *(HA: Soundproof)* |
@@ -404,10 +419,10 @@
 | 115 | Kangaskhan | Black 2 | Normal | 520 (+30) | `108/105/85/40/85/97` | Scrappy / Guts *(HA: Inner Focus)* |
 | 116 | Horsea | Black 2 | Water | 355 (+60) | `40/50/80/80/35/70` | Swift Swim / Sniper *(HA: Mega Launcher)* |
 | 117 | Seadra | Black 2 | **Water/Dragon** *(was Water)* | 440 | `55/65/95/95/45/85` | Swift Swim / Sniper *(HA: Mega Launcher)* |
-| 118 | Goldeen | Black 2 | Water | 360 (+40) | `51/77/66/41/56/69` | Lightningrod / Swift Swim *(HA: Water Veil)* |
-| 119 | Seaking | Black 2 | Water | 495 (+45) | `85/102/75/65/85/83` | Lightningrod / Swift Swim *(HA: Water Veil)* |
-| 120 | Staryu | Black 2 | Water | 380 (+40) | `36/51/61/80/61/91` | Natural Cure / Analytic *(HA: Regenerator)* |
-| 121 | Starmie | Black 2 | Water/Psychic | 530 (+10) | `65/75/85/105/85/115` | Natural Cure / Analytic *(HA: Regenerator)* |
+| 118 | Goldeen | Black 2 | **Water/Ice** *(was Water)* | 360 (+40) | `51/77/66/41/56/69` | Lightningrod / Swift Swim *(HA: Water Veil)* |
+| 119 | Seaking | Black 2 | **Water/Ice** *(was Water)* | 495 (+45) | `85/102/75/65/85/83` | Lightningrod / Swift Swim *(HA: Water Veil)* |
+| 120 | Staryu | Black 2 | Water | 380 (+40) | `36/51/61/80/61/91` | Natural Cure / Analytic *(HA: Competitive)* |
+| 121 | Starmie | Black 2 | Water/Psychic | 530 (+10) | `65/75/85/105/85/115` | Natural Cure / Analytic *(HA: Competitive)* |
 | 122 | Mr. Mime | Black 2 | **Psychic/Fairy** *(was Psychic)* | 500 (+40) | `55/45/72/110/123/95` | Filter / Technician *(HA: Soundproof)* |
 | 122 | Mr. Mime (Form 1) | Base Game | Ice/Psychic | 500 (+40) | `60/75/72/98/95/100` | Screen Cleaner / Technician *(HA: Ice Body)* |
 | 123 | Scyther | Black 2 | Bug/Flying | 500 | `70/110/80/55/80/105` | Sharpness / Sheer Force *(HA: Mold Breaker)* |
@@ -432,7 +447,7 @@
 | 139 | Omastar | Black 2 | Rock/Water | 515 (+20) | `80/55/125/120/75/60` | Swift Swim / Weak Armor *(HA: Shell Armor)* |
 | 140 | Kabuto | Black 2 | Rock/Water | 379 (+24) | `36/85/94/55/49/60` | Swift Swim / Sharpness *(HA: Weak Armor)* |
 | 141 | Kabutops | Black 2 | Rock/Water | 520 (+25) | `70/120/105/55/75/95` | Swift Swim / Sharpness *(HA: Weak Armor)* |
-| 142 | Aerodactyl | Black 2 | Rock/Flying | 530 (+15) | `82/112/68/60/78/130` | Rock Head / Tough Claws *(HA: Intimidate)* |
+| 142 | Aerodactyl | Black 2 | Rock/Flying | 530 (+15) | `82/112/68/60/78/130` | Rock Head / Tough Claws *(HA: Moxie)* |
 | 143 | Snorlax | Black 2 | Normal | 540 | `160/110/65/65/110/30` | Thick Fat / Immunity *(HA: Gluttony)* |
 | 144 | Articuno | Black 2 | Ice/Flying | 580 | `90/85/100/95/125/85` | Snow Warning / Competitive *(HA: Snow Cloak)* |
 | 145 | Zapdos | Black 2 | Electric/Flying | 580 | `90/90/85/125/90/100` | Static / Volt Absorb *(HA: Lightningrod)* |
@@ -461,8 +476,8 @@
 | 167 | Spinarak | Black 2 | **Bug/Dark** *(was Bug/Poison)* | 310 (+60) | `50/70/50/50/50/40` | Sniper / Stakeout *(HA: No Guard)* |
 | 168 | Ariados | Black 2 | **Bug/Dark** *(was Bug/Poison)* | 515 (+125) | `82/110/82/65/82/94` | Sniper / Stakeout *(HA: No Guard)* |
 | 169 | Crobat | Black 2 | Poison/Flying | 535 | `85/90/80/70/80/130` | Infiltrator / Merciless *(HA: Corrosion)* |
-| 170 | Chinchou | Black 2 | Water/Electric | 370 (+40) | `82/44/44/66/62/72` | Volt Absorb / Water Absorb *(HA: Regenerator)* |
-| 171 | Lanturn | Black 2 | Water/Electric | 505 (+45) | `125/58/68/92/90/72` | Volt Absorb / Water Absorb *(HA: Regenerator)* |
+| 170 | Chinchou | Black 2 | Water/Electric | 370 (+40) | `82/44/44/66/62/72` | Volt Absorb / Water Absorb *(HA: Natural Cure)* |
+| 171 | Lanturn | Black 2 | Water/Electric | 505 (+45) | `125/58/68/92/90/72` | Volt Absorb / Water Absorb *(HA: Natural Cure)* |
 | 172 | Pichu | Black 2 | Electric | 295 (+90) | `35/55/30/50/50/75` | Lightningrod / Static *(HA: Static)* |
 | 173 | Cleffa | Black 2 | **Fairy** *(was Normal)* | 308 (+90) | `65/40/43/60/70/30` | Magic Guard / Unaware *(HA: Friend Guard)* |
 | 174 | Igglybuff | Black 2 | **Normal/Fairy** *(was Normal)* | 300 (+90) | `105/45/30/55/35/30` | Competitive / Fluffy *(HA: Magic Bounce)* |
@@ -473,7 +488,7 @@
 | 179 | Mareep | Black 2 | Electric | 340 (+60) | `65/50/50/75/55/45` | Mold Breaker / Electric Surge *(HA: Static)* |
 | 180 | Flaaffy | Black 2 | Electric | 389 (+24) | `74/59/59/84/64/49` | Mold Breaker / Electric Surge *(HA: Static)* |
 | 181 | Ampharos | Black 2 | **Electric/Dragon** *(was Electric)* | 545 (+45) | `98/75/90/125/98/59` | Mold Breaker / Electric Surge *(HA: Static)* |
-| 182 | Bellossom | Black 2 | **Grass/Fairy** *(was Grass)* | 535 (+55) | `85/75/100/112/105/58` | Chlorophyll / Dancer *(HA: Healer)* |
+| 182 | Bellossom | Black 2 | **Grass/Poison** *(was Grass)* | 535 (+55) | `85/75/100/112/105/58` | Chlorophyll / Dancer *(HA: Healer)* |
 | 183 | Marill | Black 2 | **Water/Fairy** *(was Water)* | 310 (+60) | `80/30/60/30/60/50` | Huge Power / Sap Sipper *(HA: Thick Fat)* |
 | 184 | Azumarill | Black 2 | **Water/Fairy** *(was Water)* | 420 (+10) | `100/50/80/60/80/50` | Huge Power / Sap Sipper *(HA: Thick Fat)* |
 | 185 | Sudowoodo | Black 2 | Rock | 490 (+80) | `85/120/125/35/80/45` | Sturdy / Rock Head *(HA: Rattled)* |
@@ -485,11 +500,11 @@
 | 191 | Sunkern | Black 2 | **Grass/Fire** *(was Grass)* | 270 (+90) | `45/45/45/45/45/45` | Chlorophyll / Drought *(HA: Solar Power)* |
 | 192 | Sunflora | Black 2 | **Grass/Fire** *(was Grass)* | 535 (+110) | `90/75/80/130/95/65` | Chlorophyll / Drought *(HA: Solar Power)* |
 | 193 | Yanma | Black 2 | Bug/Flying | 414 (+24) | `69/69/49/81/49/97` | Speed Boost / Tinted Lens *(HA: Compoundeyes)* |
-| 194 | Wooper | Black 2 | Water/Ground | 300 (+90) | `70/60/60/40/40/30` | Unaware / Water Absorb *(HA: Regenerator)* |
+| 194 | Wooper | Black 2 | Water/Ground | 300 (+90) | `70/60/60/40/40/30` | Unaware / Water Absorb *(HA: Thick Fat)* |
 | 194 | Wooper (Form 1) | Base Game | Poison/Ground | 260 (+50) | `65/55/55/35/30/20` | Unaware / Water Absorb *(HA: Unaware)* |
-| 195 | Quagsire | Black 2 | Water/Ground | 475 (+45) | `100/92/98/70/80/35` | Unaware / Water Absorb *(HA: Regenerator)* |
+| 195 | Quagsire | Black 2 | Water/Ground | 475 (+45) | `100/92/98/70/80/35` | Unaware / Water Absorb *(HA: Thick Fat)* |
 | 196 | Espeon | Black 2 | Psychic | 535 (+10) | `68/65/65/132/95/110` | Magic Bounce / Psychic Surge *(HA: Synchronize)* |
-| 197 | Umbreon | Black 2 | Dark | 535 (+10) | `100/65/115/60/130/65` | Filter / Synchronize *(HA: Inner Focus)* |
+| 197 | Umbreon | Black 2 | **Dark/Poison** *(was Dark)* | 535 (+10) | `100/65/115/60/130/65` | Filter / Synchronize *(HA: Inner Focus)* |
 | 198 | Murkrow | Black 2 | Dark/Flying | 405 | `60/85/42/85/42/91` | Moxie / Super Luck *(HA: Prankster)* |
 | 199 | Slowking | Black 2 | Water/Psychic | 505 (+15) | `98/75/82/105/115/30` | Regenerator / Unaware *(HA: Own Tempo)* |
 | 199 | Slowking (Form 1) | Base Game | Poison/Psychic | 515 (+25) | `98/70/85/115/115/32` | Regenerator / Curious Medicine *(HA: Own Tempo)* |
@@ -506,12 +521,12 @@
 | 210 | Granbull | Black 2 | **Fairy/Fighting** *(was Normal)* | 515 (+65) | `98/128/85/60/75/69` | Intimidate / Strong Jaw *(HA: Quick Feet)* |
 | 211 | Qwilfish | Black 2 | Water/Poison | 485 (+55) | `75/105/90/55/65/95` | Intimidate / Swift Swim *(HA: Toxic Debris)* |
 | 211 | Qwilfish (Form 1) | Base Game | Dark/Poison | 460 (+20) | `72/102/90/55/55/86` | Intimidate / Swift Swim *(HA: Intimidate)* |
-| 212 | Scizor | Black 2 | Bug/Steel | 500 | `70/130/100/55/80/65` | Technician / Tough Claws *(HA: Sharpness)* |
+| 212 | Scizor | Black 2 | Bug/Steel | 500 | `70/130/100/55/80/65` | Technician / Tough Claws *(HA: Swarm)* |
 | 213 | Shuckle | Black 2 | Bug/Rock | 505 | `20/10/230/10/230/5` | Sturdy / Contrary *(HA: Solid Rock)* |
 | 214 | Heracross | Black 2 | Bug/Fighting | 515 (+15) | `82/128/78/40/95/92` | Guts / Moxie *(HA: Skill Link)* |
 | 215 | Sneasel | Black 2 | Dark/Ice | 430 | `55/95/55/35/75/115` | Technician / Tough Claws *(HA: Infiltrator)* |
 | 215 | Sneasel (Form 1) | Base Game | Fighting/Poison | 450 (+20) | `60/100/55/35/80/120` | Unburden / Poison Touch *(HA: Pickpocket)* |
-| 216 | Teddiursa | Black 2 | **Normal/Ground** *(was Normal)* | 370 (+40) | `66/90/56/56/56/46` | Pickup / Quick Feet *(HA: Honey Gather)* |
+| 216 | Teddiursa | Black 2 | **Ground/Normal** *(was Normal)* | 370 (+40) | `66/90/56/56/56/46` | Pickup / Quick Feet *(HA: Honey Gather)* |
 | 217 | Ursaring | Black 2 | **Ground/Normal** *(was Normal)* | 500 | `90/130/75/75/75/55` | Guts / Quick Feet *(HA: Unnerve)* |
 | 218 | Slugma | Black 2 | **Fire/Rock** *(was Fire)* | 310 (+60) | `50/50/50/80/50/30` | Simple / Solid Rock *(HA: Weak Armor)* |
 | 219 | Magcargo | Black 2 | Fire/Rock | 495 (+85) | `75/50/135/105/95/35` | Simple / Solid Rock *(HA: Weak Armor)* |
@@ -530,7 +545,7 @@
 | 231 | Phanpy | Black 2 | Ground | 370 (+40) | `95/71/66/46/46/46` | Sturdy / Technician *(HA: Battle Armor)* |
 | 232 | Donphan | Black 2 | Ground | 520 (+20) | `95/125/120/60/65/55` | Sturdy / Technician *(HA: Battle Armor)* |
 | 233 | Porygon2 | Black 2 | **Normal/Electric** *(was Normal)* | 515 | `85/80/90/105/95/60` | Adaptability / Download *(HA: Analytic)* |
-| 234 | Stantler | Black 2 | Normal | 465 | `73/95/62/85/65/85` | Intimidate / Sap Sipper *(HA: Magic Guard)* |
+| 234 | Stantler | Black 2 | **Ice/Psychic** *(was Normal)* | 465 | `73/95/62/85/65/85` | Intimidate / Sap Sipper *(HA: Frisk)* |
 | 235 | Smeargle | Black 2 | Normal | 250 | `55/20/35/20/45/75` | Technician / Prankster *(HA: Moody)* |
 | 236 | Tyrogue | Black 2 | Fighting | 300 (+90) | `50/53/50/35/62/50` | Iron Fist / Technician *(HA: Inner Focus)* |
 | 237 | Hitmontop | Black 2 | Fighting | 495 (+40) | `65/102/100/35/112/81` | Intimidate / Technician *(HA: No Guard)* |
@@ -542,9 +557,9 @@
 | 243 | Raikou | Black 2 | Electric | 580 | `90/85/75/115/100/115` | Volt Absorb / Inner Focus *(HA: Pressure)* |
 | 244 | Entei | Black 2 | Fire | 580 | `115/115/85/90/75/100` | Flash Fire / Inner Focus *(HA: Pressure)* |
 | 245 | Suicune | Black 2 | Water | 580 | `100/75/115/90/115/85` | Water Absorb / Inner Focus *(HA: Pressure)* |
-| 246 | Larvitar | Black 2 | Rock/Ground | 340 (+40) | `56/74/56/51/56/47` | Sand Stream / Solid Rock *(HA: Intimidate)* |
-| 247 | Pupitar | Black 2 | Rock/Ground | 410 | `70/84/70/65/70/51` | Sand Stream / Solid Rock *(HA: Intimidate)* |
-| 248 | Tyranitar | Black 2 | Rock/Dark | 600 | `100/134/110/95/100/61` | Sand Stream / Solid Rock *(HA: Intimidate)* |
+| 246 | Larvitar | Black 2 | Rock/Ground | 340 (+40) | `56/74/56/51/56/47` | Sand Stream / Solid Rock *(HA: Unnerve)* |
+| 247 | Pupitar | Black 2 | Rock/Ground | 410 | `70/84/70/65/70/51` | Sand Stream / Solid Rock *(HA: Unnerve)* |
+| 248 | Tyranitar | Black 2 | Rock/Dark | 600 | `100/134/110/95/100/61` | Sand Stream / Solid Rock *(HA: Unnerve)* |
 | 249 | Lugia | Black 2 | Psychic/Flying | 680 | `106/90/130/90/154/110` | Multiscale / Pressure *(HA: Aerilate)* |
 | 250 | Ho-Oh | Black 2 | Fire/Flying | 680 | `106/130/90/110/154/90` | Regenerator / Pressure *(HA: Magic Guard)* |
 | 251 | Celebi | Black 2 | Psychic/Grass | 600 | `100/100/100/100/100/100` | Natural Cure / Triage *(HA: Grassy Surge)* |
@@ -559,9 +574,9 @@
 | 260 | Swampert | Black 2 | Water/Ground | 540 (+5) | `100/115/90/85/90/60` | Swift Swim / Sheer Force *(HA: Torrent)* |
 | 261 | Poochyena | Black 2 | Dark | 310 (+90) | `50/70/50/45/45/50` | Intimidate / Strong Jaw *(HA: Moxie)* |
 | 262 | Mightyena | Black 2 | Dark | 505 (+85) | `82/112/78/60/75/98` | Intimidate / Strong Jaw *(HA: Moxie)* |
-| 263 | Zigzagoon | Black 2 | Normal | 300 (+60) | `48/40/51/40/51/70` | Quick Feet / Tough Claws *(HA: Pickup)* |
+| 263 | Zigzagoon | Black 2 | Normal | 300 (+60) | `48/40/51/40/51/70` | Quick Feet / Guts *(HA: Pickup)* |
 | 263 | Zigzagoon (Form 1) | Base Game | Dark/Normal | 285 (+45) | `43/35/51/35/51/70` | Guts / Defiant *(HA: Quick Feet)* |
-| 264 | Linoone | Black 2 | Normal | 470 (+50) | `80/90/70/50/70/110` | Quick Feet / Tough Claws *(HA: Pickup)* |
+| 264 | Linoone | Black 2 | Normal | 470 (+50) | `80/90/70/50/70/110` | Quick Feet / Guts *(HA: Pickup)* |
 | 264 | Linoone (Form 1) | Base Game | Dark/Normal | 445 (+25) | `85/75/66/50/66/103` | Guts / Defiant *(HA: Quick Feet)* |
 | 265 | Wurmple | Black 2 | Bug | 285 (+90) | `60/60/50/35/45/35` | Serene Grace / Tinted Lens *(HA: Swarm)* |
 | 266 | Silcoon | Black 2 | Bug | 295 (+90) | `65/50/70/40/40/30` | Serene Grace / Tinted Lens *(HA: Swarm)* |
@@ -587,8 +602,8 @@
 | 286 | Breloom | Black 2 | Grass/Fighting | 490 (+30) | `65/130/85/60/68/82` | Technician / Poison Heal *(HA: Effect Spore)* |
 | 287 | Slakoth | Black 2 | Normal | 340 (+60) | `70/70/70/45/45/40` | Truant |
 | 288 | Vigoroth | Black 2 | Normal | 440 | `80/80/80/55/55/90` | Vital Spirit / Defiant |
-| 290 | Nincada | Black 2 | Bug/Ground | 286 (+20) | `31/65/90/30/30/40` | Speed Boost / Infiltrator *(HA: Sharpness)* |
-| 291 | Ninjask | Black 2 | Bug/Flying | 482 (+26) | `65/102/50/50/55/160` | Speed Boost / Infiltrator *(HA: Sharpness)* |
+| 290 | Nincada | Black 2 | Bug/Ground | 286 (+20) | `31/65/90/30/30/40` | Speed Boost / Infiltrator *(HA: Compoundeyes)* |
+| 291 | Ninjask | Black 2 | Bug/Flying | 482 (+26) | `65/102/50/50/55/160` | Speed Boost / Infiltrator *(HA: Compoundeyes)* |
 | 293 | Whismur | Black 2 | Normal | 300 (+60) | `74/61/33/61/33/38` | Punk Rock / Scrappy *(HA: Soundproof)* |
 | 294 | Loudred | Black 2 | Normal | 384 (+24) | `88/75/47/75/47/52` | Punk Rock / Scrappy *(HA: Soundproof)* |
 | 295 | Exploud | Black 2 | Normal | 520 (+40) | `104/76/73/110/78/79` | Punk Rock / Scrappy *(HA: Soundproof)* |
@@ -633,7 +648,7 @@
 | 334 | Altaria | Black 2 | **Fairy/Dragon** *(was Dragon/Flying)* | 550 (+60) | `85/78/95/100/108/84` | Natural Cure / Fluffy *(HA: Cloud Nine)* |
 | 335 | Zangoose | Black 2 | **Normal/Fighting** *(was Normal)* | 525 (+67) | `84/125/72/60/72/112` | Toxic Boost / Tough Claws *(HA: Immunity)* |
 | 336 | Seviper | Black 2 | **Poison/Dark** *(was Poison)* | 540 (+82) | `84/112/72/112/72/88` | Strong Jaw / Merciless *(HA: Shed Skin)* |
-| 337 | Lunatone | Black 2 | **Rock/Fairy** *(was Rock/Psychic)* | 500 (+60) | `95/50/75/110/95/75` | Levitate *(HA: Levitate)* |
+| 337 | Lunatone | Black 2 | **Rock/Fairy** *(was Rock/Psychic)* | 500 (+60) | `95/50/75/110/95/75` | Levitate / Analytic *(HA: Magic Guard)* |
 | 338 | Solrock | Black 2 | **Rock/Fire** *(was Rock/Psychic)* | 500 (+60) | `95/110/95/50/75/75` | Levitate / Drought *(HA: Levitate)* |
 | 339 | Barboach | Black 2 | Water/Ground | 348 (+60) | `65/58/53/56/51/65` | Water Absorb / Simple *(HA: Hydration)* |
 | 340 | Whiscash | Black 2 | Water/Ground | 505 (+37) | `115/90/80/76/79/65` | Water Absorb / Simple *(HA: Hydration)* |
@@ -665,17 +680,17 @@
 | 363 | Spheal | Black 2 | Ice/Water | 350 (+60) | `80/50/60/65/60/35` | Thick Fat / Slush Rush *(HA: Fur Coat)* |
 | 364 | Sealeo | Black 2 | Ice/Water | 410 | `90/60/70/75/70/45` | Thick Fat / Slush Rush *(HA: Fur Coat)* |
 | 365 | Walrein | Black 2 | Ice/Water | 545 (+15) | `115/75/95/100/95/65` | Thick Fat / Slush Rush *(HA: Fur Coat)* |
-| 366 | Clamperl | Black 2 | Water | 385 (+40) | `41/70/91/84/61/38` | Strong Jaw / Swift Swim *(HA: Intimidate)* |
-| 367 | Huntail | Black 2 | **Water/Dark** *(was Water)* | 515 (+30) | `65/112/108/94/75/61` | Strong Jaw / Swift Swim *(HA: Intimidate)* |
-| 368 | Gorebyss | Black 2 | **Water/Fairy** *(was Water)* | 515 (+30) | `65/84/105/120/80/61` | Swift Swim / Dazzling *(HA: Hydration)* |
+| 366 | Clamperl | Black 2 | Water | 385 (+40) | `41/70/91/84/61/38` | Strong Jaw / Swift Swim *(HA: Moxie)* |
+| 367 | Huntail | Black 2 | **Water/Dark** *(was Water)* | 515 (+30) | `65/112/108/94/75/61` | Strong Jaw / Swift Swim *(HA: Moxie)* |
+| 368 | Gorebyss | Black 2 | **Water/Ice** *(was Water)* | 515 (+30) | `65/84/105/120/80/61` | Swift Swim / Dazzling *(HA: Hydration)* |
 | 369 | Relicanth | Black 2 | Water/Rock | 520 (+35) | `105/105/130/45/70/65` | Rock Head / Swift Swim *(HA: Sturdy)* |
-| 370 | Luvdisc | Black 2 | **Water/Fairy** *(was Water)* | 490 (+160) | `75/35/75/110/85/110` | Swift Swim / Soul-Heart *(HA: Hydration)* |
+| 370 | Luvdisc | Black 2 | **Water/Ice** *(was Water)* | 490 (+160) | `75/35/75/110/85/110` | Swift Swim / Soul-Heart *(HA: Hydration)* |
 | 371 | Bagon | Black 2 | Dragon | 340 (+40) | `51/85/72/46/36/50` | Intimidate / Moxie *(HA: Aerilate)* |
 | 372 | Shelgon | Black 2 | Dragon | 420 | `65/95/100/60/50/50` | Intimidate / Moxie *(HA: Aerilate)* |
 | 373 | Salamence | Black 2 | Dragon/Flying | 600 | `95/135/80/110/80/100` | Intimidate / Moxie *(HA: Aerilate)* |
-| 374 | Beldum | Black 2 | Steel/Psychic | 340 (+40) | `46/65/86/41/66/36` | Clear Body / Light Metal *(HA: Tough Claws)* |
-| 375 | Metang | Black 2 | Steel/Psychic | 420 | `60/75/100/55/80/50` | Clear Body / Light Metal *(HA: Tough Claws)* |
-| 376 | Metagross | Black 2 | Steel/Psychic | 600 | `80/135/130/95/90/70` | Clear Body / Light Metal *(HA: Tough Claws)* |
+| 374 | Beldum | Black 2 | Steel/Psychic | 340 (+40) | `46/65/86/41/66/36` | Clear Body / Light Metal *(HA: Analytic)* |
+| 375 | Metang | Black 2 | Steel/Psychic | 420 | `60/75/100/55/80/50` | Clear Body / Light Metal *(HA: Analytic)* |
+| 376 | Metagross | Black 2 | Steel/Psychic | 600 | `80/135/130/95/90/70` | Clear Body / Light Metal *(HA: Analytic)* |
 | 377 | Regirock | Black 2 | Rock | 580 | `80/100/200/50/100/50` | Solid Rock / Sturdy *(HA: Clear Body)* |
 | 378 | Regice | Black 2 | Ice | 580 | `80/50/100/100/200/50` | Snow Warning / Clear Body *(HA: Filter)* |
 | 379 | Registeel | Black 2 | Steel | 580 | `80/75/150/75/150/50` | Filter / Clear Body *(HA: Light Metal)* |
@@ -699,8 +714,8 @@
 | 398 | Staraptor | Black 2 | **Fighting/Flying** *(was Normal/Flying)* | 510 (+35) | `90/125/72/50/65/108` | Intimidate / Reckless *(HA: Defiant)* |
 | 399 | Bidoof | Black 2 | Normal | 310 (+60) | `69/55/50/45/50/41` | Simple / Unaware *(HA: Moody)* |
 | 400 | Bibarel | Black 2 | Normal/Water | 470 (+60) | `85/95/75/60/75/80` | Simple / Unaware *(HA: Moody)* |
-| 401 | Kricketot | Black 2 | Bug | 284 (+90) | `52/40/56/40/56/40` | Technician / Sharpness *(HA: Swarm)* |
-| 402 | Kricketune | Black 2 | Bug | 505 (+121) | `88/105/70/85/70/87` | Technician / Sharpness *(HA: Swarm)* |
+| 401 | Kricketot | Black 2 | Bug | 284 (+90) | `52/40/56/40/56/40` | Technician / Soundproof *(HA: Swarm)* |
+| 402 | Kricketune | Black 2 | Bug | 505 (+121) | `88/105/70/85/70/87` | Technician / Soundproof *(HA: Swarm)* |
 | 403 | Shinx | Black 2 | **Electric/Dark** *(was Electric)* | 323 (+60) | `55/75/44/50/44/55` | Intimidate / Strong Jaw *(HA: Guts)* |
 | 404 | Luxio | Black 2 | **Electric/Dark** *(was Electric)* | 387 (+24) | `64/89/53/64/53/64` | Intimidate / Strong Jaw *(HA: Guts)* |
 | 405 | Luxray | Black 2 | **Electric/Dark** *(was Electric)* | 535 (+12) | `80/125/79/75/79/97` | Intimidate / Strong Jaw *(HA: Guts)* |
@@ -715,8 +730,8 @@
 | 413 | Wormadam (Form 1) | Black 2 | Bug/Ground | 490 (+66) | `78/95/115/59/95/48` | Overcoat / Sand Force *(HA: Filter)* |
 | 413 | Wormadam (Form 2) | Black 2 | Bug/Steel | 490 (+66) | `78/75/108/75/108/46` | Overcoat / Filter *(HA: Sturdy)* |
 | 414 | Mothim | Black 2 | Bug/Flying | 485 (+61) | `75/94/60/105/65/86` | Tinted Lens / Compoundeyes *(HA: Swarm)* |
-| 415 | Combee | Black 2 | Bug/Flying | 304 (+60) | `40/40/52/40/52/80` | Queenly Majesty / Intimidate *(HA: Pressure)* |
-| 416 | Vespiquen | Black 2 | Bug/Flying | 534 (+60) | `80/90/112/90/112/50` | Queenly Majesty / Intimidate *(HA: Pressure)* |
+| 415 | Combee | Black 2 | **Bug/Poison** *(was Bug/Flying)* | 304 (+60) | `40/40/52/40/52/80` | Queenly Majesty / Stamina *(HA: Pressure)* |
+| 416 | Vespiquen | Black 2 | **Bug/Poison** *(was Bug/Flying)* | 534 (+60) | `80/90/112/90/112/50` | Queenly Majesty / Stamina *(HA: Pressure)* |
 | 417 | Pachirisu | Black 2 | Electric | 490 (+85) | `75/50/85/75/100/105` | Volt Absorb / Fur Coat *(HA: Prankster)* |
 | 418 | Buizel | Black 2 | Water | 370 (+40) | `61/75/41/66/36/91` | Swift Swim / Technician *(HA: Water Veil)* |
 | 419 | Floatzel | Black 2 | Water | 510 (+15) | `85/110/60/75/60/120` | Swift Swim / Technician *(HA: Water Veil)* |
@@ -756,8 +771,8 @@
 | 453 | Croagunk | Black 2 | Poison/Fighting | 340 (+40) | `54/71/46/67/46/56` | Dry Skin / Tough Claws *(HA: Poison Touch)* |
 | 454 | Toxicroak | Black 2 | Poison/Fighting | 515 (+25) | `85/112/70/86/70/92` | Dry Skin / Tough Claws *(HA: Poison Touch)* |
 | 455 | Carnivine | Black 2 | **Grass/Steel** *(was Grass)* | 535 (+81) | `88/120/98/85/88/56` | Levitate / Strong Jaw *(HA: Levitate)* |
-| 456 | Finneon | Black 2 | Water | 370 (+40) | `55/59/62/55/67/72` | Swift Swim / Storm Drain *(HA: Dazzling)* |
-| 457 | Lumineon | Black 2 | Water | 540 (+80) | `85/65/85/105/98/102` | Swift Swim / Storm Drain *(HA: Dazzling)* |
+| 456 | Finneon | Black 2 | **Water/Ice** *(was Water)* | 370 (+40) | `55/59/62/55/67/72` | Swift Swim / Storm Drain *(HA: Dazzling)* |
+| 457 | Lumineon | Black 2 | **Water/Ice** *(was Water)* | 540 (+80) | `85/65/85/105/98/102` | Swift Swim / Storm Drain *(HA: Dazzling)* |
 | 458 | Mantyke | Black 2 | Water/Flying | 385 (+40) | `51/26/56/70/126/56` | Water Absorb / Swift Swim *(HA: Drizzle)* |
 | 459 | Snover | Black 2 | Grass/Ice | 374 (+40) | `66/72/56/68/66/46` | Snow Warning / Slush Rush *(HA: Soundproof)* |
 | 460 | Abomasnow | Black 2 | Grass/Ice | 530 (+36) | `95/102/80/102/90/61` | Snow Warning / Slush Rush *(HA: Soundproof)* |
@@ -795,7 +810,7 @@
 | 485 | Heatran | Black 2 | Fire/Steel | 600 | `91/90/106/130/106/77` | Flash Fire / Flame Body *(HA: Filter)* |
 | 486 | Regigigas | Black 2 | Normal | 650 (-20) | `110/140/110/80/110/100` | Clear Body / Mold Breaker *(HA: Slow Start)* |
 | 488 | Cresselia | Black 2 | **Psychic/Fairy** *(was Psychic)* | 580 (-20) | `120/70/110/75/120/85` | Levitate / Natural Cure *(HA: Magic Bounce)* |
-| 489 | Phione | Black 2 | Water | 550 (+70) | `90/90/90/95/95/90` | Hydration / Drizzle *(HA: Regenerator)* |
+| 489 | Phione | Black 2 | Water | 550 (+70) | `90/90/90/95/95/90` | Hydration / Drizzle *(HA: Natural Cure)* |
 | 490 | Manaphy | Black 2 | Water | 600 | `100/100/100/100/100/100` | Hydration / Drizzle *(HA: Regenerator)* |
 | 492 | Shaymin | Black 2 | Grass | 600 | `100/100/100/100/100/100` | Natural Cure / Serene Grace *(HA: Regenerator)* |
 | 495 | Snivy | Black 2 | Grass | 308 | `45/45/55/45/55/63` | Adaptability / Contrary *(HA: Overgrow)* |
@@ -873,9 +888,9 @@
 | 559 | Scraggy | Black 2 | Dark/Fighting | 388 (+40) | `56/85/76/41/76/54` | Intimidate / Moxie *(HA: Shed Skin)* |
 | 560 | Scrafty | Black 2 | Dark/Fighting | 510 (+22) | `72/100/115/45/115/63` | Intimidate / Moxie *(HA: Shed Skin)* |
 | 561 | Sigilyph | Black 2 | Psychic/Flying | 515 (+25) | `78/58/85/110/85/99` | Magic Guard / Tinted Lens *(HA: Wonder Skin)* |
-| 562 | Yamask | Black 2 | Ghost | 343 (+40) | `44/36/93/65/71/34` | Mummy / Purifying Salt *(HA: Magic Bounce)* |
+| 562 | Yamask | Black 2 | Ghost | 343 (+40) | `44/36/93/65/71/34` | Mummy / Purifying Salt *(HA: Cursed Body)* |
 | 562 | Yamask (Form 1) | Base Game | Ground/Ghost | 340 (+37) | `43/60/96/35/71/35` | Iron Barbs / Wandering Spirit *(HA: Wandering Spirit)* |
-| 563 | Cofagrigus | Black 2 | **Ghost/Steel** *(was Ghost)* | 510 (+27) | `68/50/145/105/108/34` | Mummy / Purifying Salt *(HA: Magic Bounce)* |
+| 563 | Cofagrigus | Black 2 | **Ghost/Steel** *(was Ghost)* | 510 (+27) | `68/50/145/105/108/34` | Mummy / Purifying Salt *(HA: Cursed Body)* |
 | 564 | Tirtouga | Black 2 | Water/Rock | 379 (+24) | `58/82/107/57/49/26` | Solid Rock / Swift Swim *(HA: Sturdy)* |
 | 565 | Carracosta | Black 2 | Water/Rock | 525 (+30) | `80/115/135/85/72/38` | Solid Rock / Swift Swim *(HA: Sturdy)* |
 | 566 | Archen | Black 2 | Rock/Flying | 401 | `55/112/45/74/45/70` | Rock Head / Tough Claws *(HA: Early Bird)* |
@@ -906,8 +921,8 @@
 | 589 | Escavalier | Black 2 | Bug/Steel | 520 (+25) | `78/138/108/60/108/28` | Overcoat / Filter *(HA: Swarm)* |
 | 590 | Foongus | Black 2 | Grass/Poison | 354 (+60) | `79/65/55/65/65/25` | Regenerator / Effect Spore *(HA: Toxic Debris)* |
 | 591 | Amoonguss | Black 2 | Grass/Poison | 490 (+26) | `114/85/78/90/88/35` | Regenerator / Effect Spore *(HA: Toxic Debris)* |
-| 592 | Frillish | Black 2 | Water/Ghost | 375 (+40) | `61/46/56/75/91/46` | Water Absorb / Cursed Body *(HA: Regenerator)* |
-| 593 | Jellicent | Black 2 | Water/Ghost | 510 (+30) | `105/60/78/95/110/62` | Water Absorb / Cursed Body *(HA: Regenerator)* |
+| 592 | Frillish | Black 2 | Water/Ghost | 375 (+40) | `61/46/56/75/91/46` | Water Absorb / Cursed Body *(HA: Filter)* |
+| 593 | Jellicent | Black 2 | Water/Ghost | 510 (+30) | `105/60/78/95/110/62` | Water Absorb / Cursed Body *(HA: Filter)* |
 | 594 | Alomomola | Black 2 | Water | 505 (+35) | `165/75/88/50/62/65` | Regenerator / Thick Fat *(HA: Hydration)* |
 | 595 | Joltik | Black 2 | Bug/Electric | 359 (+40) | `56/53/56/67/56/71` | Compoundeyes / Tinted Lens *(HA: Static)* |
 | 596 | Galvantula | Black 2 | Bug/Electric | 505 (+33) | `72/77/65/108/68/115` | Compoundeyes / Tinted Lens *(HA: Static)* |
@@ -918,20 +933,20 @@
 | 601 | Klinklang | Black 2 | **Steel/Electric** *(was Steel)* | 565 (+45) | `75/115/118/70/92/95` | Clear Body / Technician *(HA: Plus)* |
 | 602 | Tynamo | Black 2 | **Electric/Water** *(was Electric)* | 335 (+60) | `55/65/50/55/50/60` | Levitate / Strong Jaw *(HA: Volt Absorb)* |
 | 603 | Eelektrik | Black 2 | **Electric/Water** *(was Electric)* | 405 | `65/85/70/75/70/40` | Levitate / Strong Jaw *(HA: Volt Absorb)* |
-| 604 | Eelektross | Black 2 | **Electric/Water** *(was Electric)* | 540 (+25) | `90/120/82/112/82/54` | Levitate / Strong Jaw *(HA: Volt Absorb)* |
+| 604 | Eelektross | Black 2 | **Electric/Water** *(was Electric)* | 520 (+5) | `85/115/80/110/80/50` | Levitate / Strong Jaw *(HA: Volt Absorb)* |
 | 605 | Elgyem | Black 2 | Psychic | 375 (+40) | `61/61/61/95/61/36` | Analytic / Psychic Surge *(HA: Telepathy)* |
 | 606 | Beheeyem | Black 2 | Psychic | 535 (+50) | `88/65/85/135/105/57` | Analytic / Psychic Surge *(HA: Telepathy)* |
 | 607 | Litwick | Black 2 | Ghost/Fire | 335 (+60) | `60/40/64/75/64/32` | Flash Fire / Infiltrator *(HA: Flame Body)* |
 | 608 | Lampent | Black 2 | Ghost/Fire | 394 (+24) | `64/44/64/99/64/59` | Flash Fire / Infiltrator *(HA: Flame Body)* |
 | 609 | Chandelure | Black 2 | Ghost/Fire | 530 (+10) | `65/55/90/145/90/85` | Flash Fire / Infiltrator *(HA: Flame Body)* |
-| 610 | Axew | Black 2 | Dragon | 360 (+40) | `52/97/66/36/46/63` | Mold Breaker / Rivalry *(HA: Sharpness)* |
-| 611 | Fraxure | Black 2 | **Dragon/Steel** *(was Dragon)* | 410 | `66/117/70/40/50/67` | Mold Breaker / Rivalry *(HA: Sharpness)* |
-| 612 | Haxorus | Black 2 | **Dragon/Steel** *(was Dragon)* | 540 | `76/147/90/60/70/97` | Mold Breaker / Rivalry *(HA: Sharpness)* |
+| 610 | Axew | Black 2 | Dragon | 360 (+40) | `52/97/66/36/46/63` | Mold Breaker / Rivalry *(HA: Moxie)* |
+| 611 | Fraxure | Black 2 | **Dragon/Steel** *(was Dragon)* | 410 | `66/117/70/40/50/67` | Mold Breaker / Rivalry *(HA: Moxie)* |
+| 612 | Haxorus | Black 2 | **Dragon/Steel** *(was Dragon)* | 540 | `76/147/90/60/70/97` | Mold Breaker / Rivalry *(HA: Moxie)* |
 | 613 | Cubchoo | Black 2 | **Ice/Fighting** *(was Ice)* | 345 (+40) | `61/86/46/60/46/46` | Slush Rush / Tough Claws *(HA: Swift Swim)* |
 | 614 | Beartic | Black 2 | **Ice/Fighting** *(was Ice)* | 525 (+40) | `95/130/85/60/85/70` | Slush Rush / Tough Claws *(HA: Swift Swim)* |
 | 615 | Cryogonal | Black 2 | Ice | 535 (+50) | `85/45/60/105/135/105` | Levitate / Filter *(HA: Levitate)* |
-| 616 | Shelmet | Black 2 | **Bug/Dark** *(was Bug)* | 345 (+40) | `57/50/90/46/71/31` | Unburden / Sheer Force *(HA: Infiltrator)* |
-| 617 | Accelgor | Black 2 | **Bug/Dark** *(was Bug)* | 520 (+25) | `80/70/45/112/68/145` | Unburden / Sheer Force *(HA: Infiltrator)* |
+| 616 | Shelmet | Black 2 | **Bug/Poison** *(was Bug)* | 345 (+40) | `57/50/90/46/71/31` | Unburden / Sheer Force *(HA: Infiltrator)* |
+| 617 | Accelgor | Black 2 | **Bug/Poison** *(was Bug)* | 520 (+25) | `80/70/45/112/68/145` | Unburden / Sheer Force *(HA: Infiltrator)* |
 | 618 | Stunfisk | Black 2 | Ground/Electric | 505 (+34) | `112/66/92/95/105/35` | Static / Storm Drain *(HA: Sand Veil)* |
 | 618 | Stunfisk (Form 1) | Base Game | Ground/Steel | 505 (+34) | `112/92/105/66/95/35` | Filter / Storm Drain *(HA: Mimicry)* |
 | 619 | Mienfoo | Black 2 | Fighting | 374 (+24) | `49/89/54/59/54/69` | Regenerator / Reckless *(HA: Inner Focus)* |
@@ -952,14 +967,14 @@
 | 634 | Zweilous | Black 2 | Dark/Dragon | 420 | `72/85/70/65/70/58` | Hustle / Levitate |
 | 636 | Larvesta | Black 2 | Bug/Fire | 384 (+24) | `63/85/59/54/59/64` | Flame Body / Shield Dust *(HA: Swarm)* |
 | 637 | Volcarona | Black 2 | Bug/Fire | 550 | `85/60/65/135/105/100` | Flame Body / Shield Dust *(HA: Swarm)* |
-| 638 | Cobalion | Black 2 | Steel/Fighting | 580 | `91/90/129/90/72/108` | Justified / Sharpness *(HA: Stamina)* |
-| 639 | Terrakion | Black 2 | Rock/Fighting | 580 | `91/129/90/72/90/108` | Justified / Sharpness *(HA: Sand Force)* |
-| 640 | Virizion | Black 2 | Grass/Fighting | 580 | `91/90/72/90/129/108` | Justified / Sharpness *(HA: Grassy Surge)* |
-| 641 | Tornadus | Black 2 | Flying | 580 | `79/115/70/125/80/111` | Prankster / Defiant *(HA: Regenerator)* |
+| 638 | Cobalion | Black 2 | Steel/Fighting | 580 | `91/90/129/90/72/108` | Justified / Filter *(HA: Stamina)* |
+| 639 | Terrakion | Black 2 | Rock/Fighting | 580 | `91/129/90/72/90/108` | Justified / Solid Rock *(HA: Sand Force)* |
+| 640 | Virizion | Black 2 | Grass/Fighting | 580 | `91/90/72/90/129/108` | Justified / Natural Cure *(HA: Grassy Surge)* |
+| 641 | Tornadus | Black 2 | Flying | 580 | `79/115/70/125/80/111` | Prankster / Defiant *(HA: Competitive)* |
 | 642 | Thundurus | Black 2 | Electric/Flying | 580 | `79/115/70/125/80/111` | Prankster / Competitive *(HA: Volt Absorb)* |
-| 645 | Landorus | Black 2 | Ground/Flying | 600 | `89/125/90/115/80/101` | Sheer Force / Sand Force *(HA: Intimidate)* |
+| 645 | Landorus | Black 2 | Ground/Flying | 600 | `89/125/90/115/80/101` | Sheer Force / Sand Force *(HA: Sand Rush)* |
 | 646 | Kyurem | Black 2 | Dragon/Ice | 660 | `125/130/90/130/90/95` | Pressure *(HA: Refrigerate)* |
-| 647 | Keldeo | Black 2 | Water/Fighting | 580 | `91/72/90/129/90/108` | Justified / Sharpness *(HA: Swift Swim)* |
+| 647 | Keldeo | Black 2 | Water/Fighting | 580 | `91/72/90/129/90/108` | Justified / Competitive *(HA: Swift Swim)* |
 | 647 | Keldeo (Form 1) | Black 2 | Water/Fighting | 580 | `91/72/90/129/90/108` | Justified / Sharpness *(HA: Swift Swim)* |
 | 648 | Meloetta | Black 2 | Normal/Psychic | 600 | `100/77/77/128/128/90` | Serene Grace / Punk Rock *(HA: Dancer)* |
 | 648 | Meloetta (Form 1) | Black 2 | Normal/Fighting | 600 | `100/128/90/77/77/128` | Serene Grace / Punk Rock *(HA: Dancer)* |
@@ -968,7 +983,8 @@
 | 711 | Frogadier | X / Y / ORAS | Water | 405 | `54/63/52/83/56/97` | Protean / Technician *(HA: Torrent)* |
 | 712 | Greninja | X / Y / ORAS | Water/Dark | 535 (+5) | `72/95/67/108/71/122` | Protean / Technician *(HA: Torrent)* |
 | 713 | Fletchling | X / Y / ORAS | Normal/Flying | 338 (+60) | `55/60/53/50/48/72` | Gale Wings / Flame Body *(HA: Reckless)* |
-| 714 | Fletchindr | X / Y / ORAS | Fire/Flying | 406 (+24) | `66/77/59/60/56/88` | Gale Wings / Flame Body *(HA: Reckless)* |
+| 714 | Fletchinder | X / Y / ORAS | Fire/Flying | 413 (+31) | `68/77/64/60/56/88` | Gale Wings / Flame Body *(HA: Reckless)* |
+| 714 | Fletchinder | X / Y / ORAS | Fire/Flying | 413 (+31) | `68/77/64/60/56/88` | Gale Wings / Flame Body *(HA: Reckless)* |
 | 715 | Talonflame | X / Y / ORAS | Fire/Flying | 515 (+16) | `82/90/72/74/71/126` | Gale Wings / Flame Body *(HA: Reckless)* |
 | 716 | Flabébé | X / Y / ORAS | **Fairy/Grass** *(was Fairy)* | 343 (+40) | `50/44/45/71/85/48` | Flower Veil / Grassy Surge *(HA: Natural Cure)* |
 | 716 | Flabébé (Form 1) | Base Game | **Fairy/Grass** *(was Fairy)* | 343 (+40) | `50/44/45/71/85/48` | Flower Veil / Grassy Surge *(HA: Symbiosis)* |
@@ -1005,8 +1021,8 @@
 | 734 | Dolliv | Scarlet / Violet | Grass/Normal | 378 (+24) | `56/57/64/82/82/37` | Seed Sower / Harvest *(HA: Grassy Surge)* |
 | 735 | Arboliva | Scarlet / Violet | Grass/Normal | 525 (+15) | `85/65/95/125/110/45` | Seed Sower / Harvest *(HA: Grassy Surge)* |
 | 736 | Clodsire | Scarlet / Violet | Poison/Ground | 480 (+50) | `130/85/72/50/115/28` | Unaware / Water Absorb *(HA: Poison Point)* |
-| 737 | Skrelp | X / Y / ORAS | Poison/Water | 360 (+40) | `56/70/66/66/66/36` | Adaptability / Regenerator *(HA: Poison Touch)* |
-| 738 | Dragalge | X / Y / ORAS | Poison/Dragon | 520 (+26) | `72/75/92/108/125/48` | Adaptability / Regenerator *(HA: Poison Touch)* |
+| 737 | Skrelp | X / Y / ORAS | Poison/Water | 360 (+40) | `56/70/66/66/66/36` | Adaptability / Merciless *(HA: Poison Touch)* |
+| 738 | Dragalge | X / Y / ORAS | Poison/Dragon | 520 (+26) | `72/75/92/108/125/48` | Adaptability / Merciless *(HA: Poison Touch)* |
 | 739 | Dewpider | Sun / Moon / USUM | Water/Bug | 329 (+60) | `48/50/62/50/82/37` | Water Bubble / Water Absorb *(HA: Filter)* |
 | 740 | Araquanid | Sun / Moon / USUM | Water/Bug | 480 (+26) | `75/75/95/55/135/45` | Water Bubble / Water Absorb *(HA: Filter)* |
 | 741 | Wimpod | Sun / Moon / USUM | Bug/Water | 320 (+90) | `45/55/60/35/45/80` | Tough Claws / Filter *(HA: Shell Armor)* |
@@ -1014,7 +1030,7 @@
 | 743 | Chewtle | Sword / Shield / PLA | Water | 344 (+60) | `60/74/60/48/48/54` | Strong Jaw / Swift Swim *(HA: Solid Rock)* |
 | 744 | Drednaw | Sword / Shield / PLA | **Water/Fighting** *(was Water/Rock)* | 510 (+25) | `92/120/95/48/72/83` | Strong Jaw / Swift Swim *(HA: Solid Rock)* |
 | 745 | Arrokuda | Sword / Shield / PLA | Water | 340 (+60) | `51/73/50/50/40/76` | Swift Swim / Propeller Tail *(HA: Adaptability)* |
-| 746 | Barrskewda | Sword / Shield / PLA | Water | 506 (+16) | `65/128/62/60/55/136` | Swift Swim / Propeller Tail *(HA: Adaptability)* |
+| 746 | Barraskewda | Sword / Shield / PLA | Water | 506 (+16) | `65/128/62/60/55/136` | Swift Swim / Propeller Tail *(HA: Adaptability)* |
 | 747 | Tadbulb | Scarlet / Violet | Electric | 332 (+60) | `72/41/55/70/49/45` | Electromorphosis / Regenerator *(HA: Static)* |
 | 748 | Bellibolt | Scarlet / Violet | Electric | 515 (+20) | `112/64/95/110/89/45` | Electromorphosis / Regenerator *(HA: Static)* |
 | 749 | Wiglett | Scarlet / Violet | Water | 305 (+60) | `20/65/35/45/35/105` | Skill Link / Gooey *(HA: Rattled)* |
@@ -1023,21 +1039,21 @@
 | 752 | Gogoat | X / Y / ORAS | **Grass/Ground** *(was Grass)* | 540 (+9) | `125/112/75/72/88/68` | Sap Sipper / Grassy Surge *(HA: Grass Pelt)* |
 | 753 | Mudbray | Sun / Moon / USUM | Ground | 409 (+24) | `76/104/74/49/59/47` | Stamina / Thick Fat *(HA: Inner Focus)* |
 | 754 | Mudsdale | Sun / Moon / USUM | Ground | 520 (+20) | `105/128/105/55/90/37` | Stamina / Thick Fat *(HA: Inner Focus)* |
-| 755 | Rookidee | Sword / Shield / PLA | Flying | 305 (+60) | `48/57/45/43/45/67` | Mirror Armor / Intimidate *(HA: Pressure)* |
-| 756 | Corvsquire | Sword / Shield / PLA | Flying | 389 (+24) | `72/71/59/47/59/81` | Mirror Armor / Intimidate *(HA: Pressure)* |
-| 757 | Corvknight | Sword / Shield / PLA | Flying/Steel | 515 (+20) | `100/92/108/53/90/72` | Mirror Armor / Intimidate *(HA: Pressure)* |
+| 755 | Rookidee | Sword / Shield / PLA | Flying | 305 (+60) | `48/57/45/43/45/67` | Mirror Armor / Stamina *(HA: Pressure)* |
+| 756 | Corvisquire | Sword / Shield / PLA | Flying | 389 (+24) | `72/71/59/47/59/81` | Mirror Armor / Stamina *(HA: Pressure)* |
+| 757 | Corviknight | Sword / Shield / PLA | Flying/Steel | 515 (+20) | `100/92/108/53/90/72` | Mirror Armor / Stamina *(HA: Pressure)* |
 | 758 | Nickit | Sword / Shield / PLA | Dark | 305 (+60) | `50/38/38/57/62/60` | Stakeout / Unburden *(HA: Run Away)* |
 | 759 | Thievul | Sword / Shield / PLA | Dark | 525 (+70) | `78/58/68/112/98/111` | Stakeout / Unburden *(HA: Run Away)* |
 | 760 | Lechonk | Scarlet / Violet | **Normal/Ground** *(was Normal)* | 314 (+60) | `64/55/50/45/55/45` | Thick Fat / Lingering Aroma *(HA: Guts)* |
 | 761 | Oinkologne | Scarlet / Violet | **Normal/Ground** *(was Normal)* | 520 (+31) | `115/108/85/59/88/65` | Thick Fat / Lingering Aroma *(HA: Guts)* |
 | 761 | Oinkologne (Form 1) | Base Game | **Normal/Ground** *(was Normal)* | 525 (+36) | `118/95/85/65/97/65` | Thick Fat / Aroma Veil *(HA: Gluttony)* |
-| 762 | Tarountula | Scarlet / Violet | **Bug/Dark** *(was Bug)* | 300 (+90) | `50/56/60/44/55/35` | Stakeout / Prankster *(HA: Insomnia)* |
-| 763 | Spidops | Scarlet / Violet | **Bug/Dark** *(was Bug)* | 505 (+101) | `82/105/102/52/96/68` | Stakeout / Prankster *(HA: Insomnia)* |
+| 762 | Tarountula | Scarlet / Violet | **Bug/Poison** *(was Bug)* | 300 (+90) | `50/56/60/44/55/35` | Stakeout / Prankster *(HA: Insomnia)* |
+| 763 | Spidops | Scarlet / Violet | **Bug/Poison** *(was Bug)* | 505 (+101) | `82/105/102/52/96/68` | Stakeout / Prankster *(HA: Insomnia)* |
 | 764 | Fidough | Scarlet / Violet | Fairy | 352 (+40) | `43/65/76/36/61/71` | Well-Baked Body *(HA: Aroma Veil)* |
 | 765 | Dachsbun | Scarlet / Violet | Fairy | 520 (+43) | `72/95/120/50/85/98` | Well-Baked Body *(HA: Aroma Veil)* |
 | 766 | Wattrel | Scarlet / Violet | Electric/Flying | 340 (+60) | `50/50/45/65/50/80` | Competitive / Volt Absorb *(HA: Wind Power)* |
-| 767 | Kilwattrel | Scarlet / Violet | Electric/Flying | 510 (+20) | `72/70/65/112/66/125` | Competitive / Volt Absorb *(HA: Wind Power)* |
-| 768 | Dhelmise | Sun / Moon / USUM | Ghost/Grass | 530 (+13) | `78/132/102/86/92/40` | Steelworker / Mold Breaker *(HA: Regenerator)* |
+| 767 | Kilowattrel | Scarlet / Violet | Electric/Flying | 510 (+20) | `72/70/65/112/66/125` | Competitive / Volt Absorb *(HA: Wind Power)* |
+| 768 | Dhelmise | Sun / Moon / USUM | Ghost/Grass | 530 (+13) | `78/132/102/86/92/40` | Steelworker / Mold Breaker *(HA: Overcoat)* |
 | 769 | Bunnelby | X / Y / ORAS | Normal | 327 (+90) | `53/51/53/47/51/72` | Huge Power *(HA: Guts)* |
 | 770 | Diggersby | X / Y / ORAS | Normal/Ground | 440 (+17) | `88/58/80/50/80/84` | Huge Power *(HA: Guts)* |
 | 771 | Wooloo | Sword / Shield / PLA | Normal | 330 (+60) | `52/50/65/50/55/58` | Fluffy / Bulletproof *(HA: Scrappy)* |
@@ -1048,7 +1064,7 @@
 | 776 | Aromatisse | X / Y / ORAS | **Fairy/Psychic** *(was Fairy)* | 500 (+38) | `108/72/82/108/98/32` | Magic Bounce / Regenerator *(HA: Aroma Veil)* |
 | 777 | Yungoos | Sun / Moon / USUM | Normal | 313 (+60) | `58/80/40/40/40/55` | Stakeout / Strong Jaw *(HA: Adaptability)* |
 | 778 | Gumshoos | Sun / Moon / USUM | Normal | 475 (+57) | `95/120/75/55/75/55` | Stakeout / Strong Jaw *(HA: Adaptability)* |
-| 779 | Pyukumuku | Sun / Moon / USUM | Water | 470 (+60) | `165/105/55/25/55/65` | Innards Out / Prankster *(HA: Unaware)* |
+| 779 | Pyukumuku | Sun / Moon / USUM | **Water/Poison** *(was Water)* | 470 (+60) | `165/105/55/25/55/65` | Innards Out / Prankster *(HA: Unaware)* |
 | 780 | Varoom | Scarlet / Violet | Steel/Poison | 340 (+40) | `51/80/69/36/51/53` | Filter / Speed Boost *(HA: Overcoat)* |
 | 781 | Revavroom | Scarlet / Violet | Steel/Poison | 520 (+20) | `85/122/95/54/72/92` | Filter / Speed Boost *(HA: Overcoat)* |
 | 782 | Swirlix | X / Y / ORAS | Fairy | 381 (+40) | `68/54/72/69/63/55` | Unburden / Sheer Force *(HA: Sweet Veil)* |
@@ -1060,9 +1076,9 @@
 | 788 | Pikipek | Sun / Moon / USUM | Normal/Flying | 325 (+60) | `45/85/40/40/40/75` | Skill Link / Sheer Force *(HA: Keen Eye)* |
 | 789 | Trumbeak | Sun / Moon / USUM | Normal/Flying | 379 (+24) | `63/89/54/44/54/75` | Skill Link / Sheer Force *(HA: Keen Eye)* |
 | 790 | Toucannon | Sun / Moon / USUM | Normal/Flying | 485 | `80/120/75/75/75/60` | Skill Link / Sheer Force *(HA: Keen Eye)* |
-| 791 | Grubbin | Sun / Moon / USUM | Bug | 340 (+40) | `57/74/57/55/51/46` | Levitate *(HA: Levitate)* |
-| 792 | Charjabug | Sun / Moon / USUM | Bug/Electric | 400 | `57/82/95/55/75/36` | Levitate *(HA: Levitate)* |
-| 793 | Vikavolt | Sun / Moon / USUM | Bug/Electric | 540 (+40) | `77/70/90/145/80/78` | Levitate *(HA: Levitate)* |
+| 791 | Grubbin | Sun / Moon / USUM | Bug | 340 (+40) | `57/74/57/55/51/46` | Levitate / Compoundeyes *(HA: Swarm)* |
+| 792 | Charjabug | Sun / Moon / USUM | Bug/Electric | 400 | `57/82/95/55/75/36` | Levitate / Compoundeyes *(HA: Swarm)* |
+| 793 | Vikavolt | Sun / Moon / USUM | Bug/Electric | 540 (+40) | `77/70/90/145/80/78` | Levitate / Compoundeyes *(HA: Swarm)* |
 | 794 | Silicobra | Sword / Shield / PLA | Ground | 355 (+40) | `58/67/81/41/56/52` | Sand Spit / Solid Rock *(HA: Sand Veil)* |
 | 795 | Sandaconda | Sword / Shield / PLA | Ground | 535 (+25) | `78/112/128/65/78/74` | Sand Spit / Solid Rock *(HA: Sand Veil)* |
 | 796 | Snom | Sword / Shield / PLA | Ice/Bug | 275 (+90) | `45/40/50/60/45/35` | Ice Scales / Shield Dust *(HA: Snow Warning)* |
@@ -1104,9 +1120,9 @@
 | 831 | Charcadet | Scarlet / Violet | Fire | 315 (+60) | `50/60/50/60/50/45` | Flash Fire / Mega Launcher *(HA: Weak Armor)* |
 | 832 | Armarouge | Scarlet / Violet | Fire/Psychic | 535 (+10) | `88/60/102/128/82/75` | Flash Fire / Mega Launcher *(HA: Weak Armor)* |
 | 833 | Ceruledge | Scarlet / Violet | Fire/Ghost | 535 (+10) | `78/128/82/60/102/85` | Flash Fire / Sharpness *(HA: Weak Armor)* |
-| 834 | Tinkatink | Scarlet / Violet | Fairy/Steel | 357 (+60) | `60/55/55/45/74/68` | Mold Breaker / Steelworker *(HA: Intimidate)* |
-| 835 | Tinkatuff | Scarlet / Violet | Fairy/Steel | 404 (+24) | `69/59/59/49/86/82` | Mold Breaker / Steelworker *(HA: Intimidate)* |
-| 836 | Tinkaton | Scarlet / Violet | Fairy/Steel | 550 (+44) | `92/102/82/65/108/101` | Mold Breaker / Steelworker *(HA: Intimidate)* |
+| 834 | Tinkatink | Scarlet / Violet | Fairy/Steel | 357 (+60) | `60/55/55/45/74/68` | Mold Breaker / Steelworker *(HA: Own Tempo)* |
+| 835 | Tinkatuff | Scarlet / Violet | Fairy/Steel | 404 (+24) | `69/59/59/49/86/82` | Mold Breaker / Steelworker *(HA: Own Tempo)* |
+| 836 | Tinkaton | Scarlet / Violet | Fairy/Steel | 550 (+44) | `92/102/82/65/108/101` | Mold Breaker / Steelworker *(HA: Own Tempo)* |
 | 837 | Overqwil | Sword / Shield / PLA | Dark/Poison | 525 (+15) | `88/118/98/65/70/86` | Intimidate / Swift Swim *(HA: Merciless)* |
 | 838 | Fomantis | Sun / Moon / USUM | **Grass/Fighting** *(was Grass)* | 310 (+60) | `50/65/45/60/45/45` | Contrary / Sharpness *(HA: Leaf Guard)* |
 | 839 | Lurantis | Sun / Moon / USUM | **Grass/Fighting** *(was Grass)* | 535 (+55) | `85/118/95/80/95/62` | Contrary / Sharpness *(HA: Leaf Guard)* |
@@ -1116,20 +1132,20 @@
 | 843 | Noibat | X / Y / ORAS | Flying/Dragon | 305 (+60) | `50/40/45/55/50/65` | Infiltrator / Punk Rock *(HA: Aerilate)* |
 | 844 | Noivern | X / Y / ORAS | Flying/Dragon | 545 (+10) | `85/70/80/105/80/125` | Infiltrator / Punk Rock *(HA: Aerilate)* |
 | 845 | Sizzlipede | Sword / Shield / PLA | Fire/Bug | 345 (+40) | `56/75/51/56/56/51` | Flash Fire / Tough Claws *(HA: Flame Body)* |
-| 846 | Centskorch | Sword / Shield / PLA | Fire/Bug | 540 (+15) | `102/120/70/90/92/66` | Flash Fire / Tough Claws *(HA: Flame Body)* |
+| 846 | Centiskorch | Sword / Shield / PLA | Fire/Bug | 540 (+15) | `102/120/70/90/92/66` | Flash Fire / Shed Skin *(HA: Flame Body)* |
 | 847 | Klefki | X / Y / ORAS | Steel/Fairy | 500 (+30) | `65/80/98/85/92/80` | Prankster / Magic Bounce *(HA: Filter)* |
 | 848 | Togedemaru | Sun / Moon / USUM | Electric/Steel | 480 (+45) | `75/108/73/40/78/106` | Iron Barbs / Lightningrod *(HA: Sturdy)* |
 | 849 | Shroodle | Scarlet / Violet | Poison/Normal | 350 (+60) | `50/75/45/50/45/85` | Prankster / Unburden *(HA: Poison Touch)* |
 | 850 | Grafaiai | Scarlet / Violet | Poison/Normal | 515 (+30) | `70/105/70/80/75/115` | Prankster / Unburden *(HA: Poison Touch)* |
 | 851 | Glimmet | Scarlet / Violet | Rock/Poison | 374 (+24) | `52/39/46/109/64/64` | Toxic Debris / Corrosion *(HA: Levitate)* |
 | 852 | Glimmora | Scarlet / Violet | Rock/Poison | 525 | `83/55/90/130/81/86` | Toxic Debris / Corrosion *(HA: Levitate)* |
-| 853 | Sneasler | Sword / Shield / PLA | Fighting/Poison | 510 | `82/122/62/40/82/122` | Unburden / Poison Touch *(HA: Tough Claws)* |
+| 853 | Sneasler | Sword / Shield / PLA | Fighting/Poison | 510 | `82/122/62/40/82/122` | Unburden / Poison Touch *(HA: Infiltrator)* |
 | 854 | Impidimp | Sword / Shield / PLA | Dark/Fairy | 325 (+60) | `55/55/40/65/50/60` | Prankster / Intimidate *(HA: Tough Claws)* |
 | 855 | Morgrem | Sword / Shield / PLA | Dark/Fairy | 394 (+24) | `73/64/49/79/59/70` | Prankster / Intimidate *(HA: Tough Claws)* |
-| 856 | Grimmsnarl | Sword / Shield / PLA | Dark/Fairy | 525 (+15) | `98/122/70/95/80/60` | Prankster / Intimidate *(HA: Tough Claws)* |
-| 857 | Bombirdier | Scarlet / Violet | Flying/Dark | 515 (+30) | `75/112/88/60/88/92` | Rocky Payload / Moxie *(HA: Intimidate)* |
-| 858 | Toedscool | Scarlet / Violet | Ground/Grass | 375 (+40) | `46/46/41/60/106/76` | Mycelium Might / Regenerator *(HA: Mold Breaker)* |
-| 859 | Toedscruel | Scarlet / Violet | Ground/Grass | 535 (+20) | `85/70/70/90/120/100` | Mycelium Might / Regenerator *(HA: Mold Breaker)* |
+| 856 | Grimmsnarl | Sword / Shield / PLA | Dark/Fairy | 525 (+15) | `98/122/70/95/80/60` | Prankster / Intimidate *(HA: Pickpocket)* |
+| 857 | Bombirdier | Scarlet / Violet | Flying/Dark | 515 (+30) | `75/112/88/60/88/92` | Rocky Payload / Moxie *(HA: Wind Rider)* |
+| 858 | Toedscool | Scarlet / Violet | Ground/Grass | 375 (+40) | `46/46/41/60/106/76` | Mycelium Might / Natural Cure *(HA: Mold Breaker)* |
+| 859 | Toedscruel | Scarlet / Violet | Ground/Grass | 535 (+20) | `85/70/70/90/120/100` | Mycelium Might / Natural Cure *(HA: Mold Breaker)* |
 | 860 | Clauncher | X / Y / ORAS | Water | 370 (+40) | `56/59/68/68/69/50` | Mega Launcher / Filter *(HA: Sniper)* |
 | 861 | Clawitzer | X / Y / ORAS | Water | 525 (+25) | `76/73/92/125/92/67` | Mega Launcher / Filter *(HA: Sniper)* |
 | 862 | Gossifleur | Sword / Shield / PLA | Grass | 310 (+60) | `50/50/70/50/70/20` | Cotton Down / Regenerator *(HA: Effect Spore)* |
@@ -1189,10 +1205,10 @@
 | 891 | Flittle | Scarlet / Violet | Psychic | 315 (+60) | `40/45/40/65/40/85` | Speed Boost / Opportunist *(HA: Dazzling)* |
 | 892 | Espathra | Scarlet / Violet | Psychic | 490 (+9) | `95/60/65/98/67/105` | Speed Boost / Opportunist *(HA: Dazzling)* |
 | 893 | Cyclizar | Scarlet / Violet | Dragon/Normal | 530 (+29) | `75/102/70/90/70/123` | Regenerator / Adaptability *(HA: Shed Skin)* |
-| 894 | Tyrunt | X / Y / ORAS | Rock/Dragon | 386 (+24) | `62/93/81/49/49/52` | Strong Jaw / Rock Head *(HA: Intimidate)* |
-| 895 | Tyrantrum | X / Y / ORAS | Rock/Dragon | 540 (+19) | `85/125/120/69/62/79` | Strong Jaw / Rock Head *(HA: Intimidate)* |
+| 894 | Tyrunt | X / Y / ORAS | Rock/Dragon | 386 (+24) | `62/93/81/49/49/52` | Strong Jaw / Rock Head *(HA: Moxie)* |
+| 895 | Tyrantrum | X / Y / ORAS | Rock/Dragon | 540 (+19) | `85/125/120/69/62/79` | Strong Jaw / Rock Head *(HA: Moxie)* |
 | 896 | Sinistea | Sword / Shield / PLA | Ghost | 348 (+40) | `46/51/51/84/60/56` | Weak Armor / Cursed Body *(HA: Filter)* |
-| 897 | Poltegeist | Sword / Shield / PLA | Ghost | 520 (+12) | `65/65/68/134/114/74` | Weak Armor / Cursed Body *(HA: Filter)* |
+| 897 | Polteageist | Sword / Shield / PLA | Ghost | 520 (+12) | `65/65/68/134/114/74` | Weak Armor / Cursed Body *(HA: Filter)* |
 | 898 | Bounsweet | Sun / Moon / USUM | Grass | 300 (+90) | `57/45/53/45/53/47` | Queenly Majesty / Reckless *(HA: Sweet Veil)* |
 | 899 | Steenee | Sun / Moon / USUM | Grass | 350 (+60) | `62/50/58/50/58/72` | Queenly Majesty / Reckless *(HA: Sweet Veil)* |
 | 900 | Tsareena | Sun / Moon / USUM | **Grass/Fighting** *(was Grass)* | 525 (+15) | `77/125/98/50/98/77` | Queenly Majesty / Reckless *(HA: Sweet Veil)* |
@@ -1201,14 +1217,14 @@
 | 905 | Gholdengo | Scarlet / Violet | Steel/Ghost | 535 (-15) | `87/60/90/123/91/84` | Good as Gold *(HA: Good as Gold)* |
 | 906 | Rabsca | Scarlet / Violet | Bug/Psychic | 500 (+30) | `80/50/90/120/105/55` | Magic Bounce / Regenerator *(HA: Synchronize)* |
 | 907 | Crabrawler | Sun / Moon / USUM | Fighting | 378 (+40) | `53/92/63/48/53/69` | Iron Fist / Thick Fat *(HA: Anger Point)* |
-| 908 | Crabmnable | Sun / Moon / USUM | Fighting/Ice | 515 (+37) | `100/135/88/62/80/50` | Iron Fist / Thick Fat *(HA: Anger Point)* |
-| 909 | Passimian | Sun / Moon / USUM | Fighting | 520 (+30) | `102/125/95/40/68/90` | Defiant / Scrappy *(HA: Intimidate)* |
+| 908 | Crabominable | Sun / Moon / USUM | Fighting/Ice | 515 (+37) | `100/135/88/62/80/50` | Iron Fist / Thick Fat *(HA: Anger Point)* |
+| 909 | Passimian | Sun / Moon / USUM | Fighting | 520 (+30) | `102/125/95/40/68/90` | Defiant / Scrappy *(HA: Moxie)* |
 | 910 | Scorbunny | Sword / Shield / PLA | Fire | 310 | `50/71/40/40/40/69` | Libero / Reckless *(HA: Blaze)* |
 | 911 | Raboot | Sword / Shield / PLA | Fire | 420 | `65/86/60/55/60/94` | Libero / Reckless *(HA: Blaze)* |
 | 912 | Cinderace | Sword / Shield / PLA | Fire | 530 | `80/116/75/65/75/119` | Libero / Reckless *(HA: Blaze)* |
 | 913 | Milcery | Sword / Shield / PLA | Fairy | 330 (+60) | `55/50/50/60/71/44` | Triage / Aroma Veil *(HA: Natural Cure)* |
 | 914 | Alcremie | Sword / Shield / PLA | Fairy | 520 (+25) | `75/60/82/115/123/65` | Triage / Aroma Veil *(HA: Natural Cure)* |
-| 915 | Furfrou | X / Y / ORAS | Normal | 505 (+33) | `82/90/68/65/95/105` | Fur Coat / Intimidate *(HA: Scrappy)* |
+| 915 | Furfrou | X / Y / ORAS | **Normal/Ice** *(was Normal)* | 505 (+33) | `82/90/68/65/95/105` | Fur Coat / Intimidate *(HA: Scrappy)* |
 | 916 | Pumpkaboo | X / Y / ORAS | Ghost/Grass | 375 (+40) | `55/76/76/50/61/57` | Flash Fire / Prankster *(HA: Harvest)* |
 | 917 | Gourgeist | X / Y / ORAS | Ghost/Grass | 530 (+36) | `75/100/122/65/82/86` | Flash Fire / Prankster *(HA: Harvest)* |
 | 918 | Phantump | X / Y / ORAS | Ghost/Grass | 349 (+40) | `49/80/54/56/66/44` | Harvest / Natural Cure *(HA: Grassy Surge)* |
@@ -1219,16 +1235,16 @@
 | 923 | Sylveon | X / Y / ORAS | Fairy | 535 (+10) | `95/65/68/112/130/65` | Pixilate / Competitive *(HA: Cute Charm)* |
 | 924 | Farigiraf | Scarlet / Violet | Normal/Psychic | 535 (+15) | `120/90/75/115/75/60` | Armor Tail / Sap Sipper *(HA: Cud Chew)* |
 | 925 | Flamigo | Scarlet / Violet | Flying/Fighting | 520 (+20) | `85/120/76/75/68/96` | Scrappy / Moxie *(HA: Costar)* |
-| 926 | Greavard | Scarlet / Violet | Ghost | 350 (+60) | `60/71/70/40/65/44` | Fluffy / Sand Rush *(HA: Intimidate)* |
-| 927 | Houndstone | Scarlet / Violet | Ghost | 520 (+32) | `80/110/105/50/100/75` | Fluffy / Sand Rush *(HA: Intimidate)* |
+| 926 | Greavard | Scarlet / Violet | Ghost | 350 (+60) | `60/71/70/40/65/44` | Fluffy / Sand Rush *(HA: Cursed Body)* |
+| 927 | Houndstone | Scarlet / Violet | Ghost | 520 (+32) | `80/110/105/50/100/75` | Fluffy / Sand Rush *(HA: Cursed Body)* |
 | 929 | Oricorio | Sun / Moon / USUM | Fire/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
 | 929 | Oricorio (Form 1) | Base Game | Electric/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
 | 929 | Oricorio (Form 2) | Base Game | Psychic/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
 | 929 | Oricorio (Form 3) | Base Game | Ghost/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
-| 930 | Squawkbily | Scarlet / Violet | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Guts *(HA: Hustle)* |
-| 930 | Squawkbily (Form 1) | Base Game | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Guts *(HA: Hustle)* |
-| 930 | Squawkbily (Form 2) | Base Game | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Sheer Force *(HA: Hustle)* |
-| 930 | Squawkbily (Form 3) | Base Game | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Sheer Force *(HA: Hustle)* |
+| 930 | Squawkabilly | Scarlet / Violet | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Guts *(HA: Hustle)* |
+| 930 | Squawkabilly (Form 1) | Base Game | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Guts *(HA: Hustle)* |
+| 930 | Squawkabilly (Form 2) | Base Game | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Sheer Force *(HA: Hustle)* |
+| 930 | Squawkabilly (Form 3) | Base Game | Normal/Flying | 480 (+63) | `85/108/65/50/65/107` | Intimidate / Sheer Force *(HA: Hustle)* |
 | 931 | Turtonator | Sun / Moon / USUM | Fire/Dragon | 515 (+30) | `75/73/135/100/90/42` | Well-Baked Body / Bulletproof *(HA: Shell Armor)* |
 | 933 | Komala | Sun / Moon / USUM | Normal | 515 (+35) | `75/120/75/75/100/70` | Comatose *(HA: Thick Fat)* |
 | 934 | Dreepy | Sword / Shield / PLA | Dragon/Ghost | 330 (+60) | `38/70/40/50/40/92` | Clear Body / Infiltrator *(HA: Cursed Body)* |
@@ -1242,8 +1258,8 @@
 | 945 | Eiscue | Sword / Shield / PLA | Ice | 505 (+35) | `82/95/110/65/95/58` | Ice Face *(HA: Slush Rush)* |
 | 945 | Eiscue (Form 1) | Base Game | Ice | 505 (+35) | `82/98/75/65/55/130` | Ice Face *(HA: Ice Face)* |
 | 946 | Drampa | Sun / Moon / USUM | Normal/Dragon | 515 (+30) | `88/60/90/138/98/41` | Berserk / Cloud Nine *(HA: Sap Sipper)* |
-| 947 | Binacle | X / Y / ORAS | Rock/Water | 346 (+40) | `48/62/73/45/62/56` | Tough Claws / Sniper *(HA: Sharpness)* |
-| 948 | Barbaracle | X / Y / ORAS | Rock/Water | 520 (+20) | `76/112/115/54/88/75` | Tough Claws / Sniper *(HA: Sharpness)* |
+| 947 | Binacle | X / Y / ORAS | Rock/Water | 346 (+40) | `48/62/73/45/62/56` | Tough Claws / Sniper *(HA: Pickpocket)* |
+| 948 | Barbaracle | X / Y / ORAS | Rock/Water | 520 (+20) | `76/112/115/54/88/75` | Tough Claws / Sniper *(HA: Pickpocket)* |
 | 949 | Veluza | Scarlet / Violet | Water/Psychic | 505 (+27) | `90/115/73/68/65/94` | Sharpness / Mold Breaker *(HA: Sharpness)* |
 | 950 | Bergmite | X / Y / ORAS | Ice | 344 (+40) | `61/79/97/38/41/28` | Sturdy / Ice Scales *(HA: Ice Body)* |
 | 951 | Avalugg | X / Y / ORAS | Ice | 533 (+19) | `95/120/184/44/62/28` | Sturdy / Ice Scales *(HA: Ice Body)* |
@@ -1254,8 +1270,8 @@
 | 955 | Cetitan | Scarlet / Violet | Ice | 540 (+19) | `170/118/70/45/60/77` | Thick Fat / Slush Rush *(HA: Sheer Force)* |
 | 956 | Arctovish | Sword / Shield / PLA | Water/Ice | 525 (+20) | `95/95/102/80/92/61` | Slush Rush / Water Absorb *(HA: Strong Jaw)* |
 | 957 | Dracovish | Sword / Shield / PLA | Water/Dragon | 515 (+10) | `92/95/100/70/82/76` | Strong Jaw / Water Absorb *(HA: Sand Rush)* |
-| 958 | Basculgion | Sword / Shield / PLA | Water/Ghost | 545 (+15) | `120/115/68/85/77/80` | Adaptability / Swift Swim *(HA: Mold Breaker)* |
-| 958 | Basculgion (Form 1) | Base Game | Water/Ghost | 547 (+17) | `120/92/68/110/77/80` | Adaptability / Swift Swim *(HA: Mold Breaker)* |
+| 958 | Basculegion | Sword / Shield / PLA | Water/Ghost | 545 (+15) | `120/115/68/85/77/80` | Adaptability / Swift Swim *(HA: Mold Breaker)* |
+| 958 | Basculegion (Form 1) | Base Game | Water/Ghost | 547 (+17) | `120/92/68/110/77/80` | Adaptability / Swift Swim *(HA: Mold Breaker)* |
 | 962 | Urshifu | Sword / Shield / PLA | Fighting/Dark | 535 (-15) | `100/120/95/63/60/97` | Unseen Fist *(HA: Unseen Fist)* |
 | 962 | Urshifu (Form 1) | Base Game | Fighting/Water | 535 (-15) | `100/120/95/63/60/97` | Unseen Fist *(HA: Unseen Fist)* |
 | 963 | Amaura | X / Y / ORAS | Rock/Ice | 386 (+24) | `81/63/54/71/67/50` | Refrigerate / Snow Warning *(HA: Filter)* |
@@ -1268,61 +1284,65 @@
 | 976 | Palossand | Sun / Moon / USUM | Ghost/Ground | 515 (+35) | `92/75/115/110/88/35` | Water Compaction / Sand Stream *(HA: Sand Veil)* |
 | 977 | Rowlet | Sun / Moon / USUM | Grass/Flying | 320 | `68/55/55/50/50/42` | Long Reach / Tinted Lens *(HA: Overgrow)* |
 | 978 | Dartrix | Sun / Moon / USUM | Grass/Flying | 420 | `78/75/75/70/70/52` | Long Reach / Tinted Lens *(HA: Overgrow)* |
-| 979 | Litten | Sun / Moon / USUM | Fire | 320 | `45/65/40/60/40/70` | Intimidate / Tough Claws *(HA: Blaze)* |
-| 980 | Torracat | Sun / Moon / USUM | Fire | 420 | `65/85/50/80/50/90` | Intimidate / Tough Claws *(HA: Blaze)* |
-| 981 | Incineroar | Sun / Moon / USUM | Fire/Dark | 540 (+10) | `95/115/90/80/90/70` | Intimidate / Tough Claws *(HA: Blaze)* |
+| 979 | Litten | Sun / Moon / USUM | Fire | 320 | `45/65/40/60/40/70` | Intimidate / Reckless *(HA: Blaze)* |
+| 980 | Torracat | Sun / Moon / USUM | Fire | 420 | `65/85/50/80/50/90` | Intimidate / Reckless *(HA: Blaze)* |
+| 981 | Incineroar | Sun / Moon / USUM | Fire/Dark | 540 (+10) | `95/115/90/80/90/70` | Intimidate / Reckless *(HA: Blaze)* |
 | 982 | Popplio | Sun / Moon / USUM | Water | 320 | `50/54/54/66/56/40` | Liquid Voice / Pixilate *(HA: Torrent)* |
 | 983 | Brionne | Sun / Moon / USUM | Water | 420 | `60/69/69/91/81/50` | Liquid Voice / Pixilate *(HA: Torrent)* |
 | 984 | Primarina | Sun / Moon / USUM | Water/Fairy | 540 (+10) | `85/69/74/126/116/70` | Liquid Voice / Pixilate *(HA: Torrent)* |
-| 985 | Grookey | Sword / Shield / PLA | Grass | 310 | `50/65/50/40/40/65` | Grassy Surge / Tough Claws *(HA: Overgrow)* |
-| 986 | Thwackey | Sword / Shield / PLA | Grass | 420 | `70/85/70/55/60/80` | Grassy Surge / Tough Claws *(HA: Overgrow)* |
-| 987 | Rillaboom | Sword / Shield / PLA | Grass | 540 (+10) | `100/125/90/60/75/90` | Grassy Surge / Tough Claws *(HA: Overgrow)* |
+| 985 | Grookey | Sword / Shield / PLA | Grass | 310 | `50/65/50/40/40/65` | Grassy Surge / Iron Fist *(HA: Overgrow)* |
+| 986 | Thwackey | Sword / Shield / PLA | Grass | 420 | `70/85/70/55/60/80` | Grassy Surge / Iron Fist *(HA: Overgrow)* |
+| 987 | Rillaboom | Sword / Shield / PLA | Grass | 540 (+10) | `100/125/90/60/75/90` | Grassy Surge / Iron Fist *(HA: Overgrow)* |
 | 988 | Sobble | Sword / Shield / PLA | Water | 310 | `50/40/40/70/40/70` | Sniper / Infiltrator *(HA: Torrent)* |
 | 989 | Drizzile | Sword / Shield / PLA | Water | 420 | `65/60/55/95/55/90` | Sniper / Infiltrator *(HA: Torrent)* |
 | 990 | Inteleon | Sword / Shield / PLA | **Water/Dark** *(was Water)* | 540 (+10) | `70/75/65/130/75/125` | Sniper / Infiltrator *(HA: Torrent)* |
 | 991 | Sprigatito | Scarlet / Violet | Grass | 310 | `40/61/54/45/45/65` | Protean / Technician *(HA: Overgrow)* |
 | 992 | Floragato | Scarlet / Violet | Grass | 410 | `61/80/63/60/63/83` | Protean / Technician *(HA: Overgrow)* |
-| 993 | Meowscrada | Scarlet / Violet | Grass/Dark | 540 (+10) | `76/115/70/81/75/123` | Protean / Technician *(HA: Overgrow)* |
+| 993 | Meowscarada | Scarlet / Violet | Grass/Dark | 540 (+10) | `76/115/70/81/75/123` | Protean / Technician *(HA: Overgrow)* |
 | 994 | Fuecoco | Scarlet / Violet | Fire | 310 | `67/45/59/63/40/36` | Unaware / Punk Rock *(HA: Blaze)* |
 | 995 | Crocalor | Scarlet / Violet | Fire | 411 | `81/55/78/90/58/49` | Unaware / Punk Rock *(HA: Blaze)* |
 | 996 | Skeledirge | Scarlet / Violet | Fire/Ghost | 540 (+10) | `106/75/102/116/75/66` | Unaware / Punk Rock *(HA: Blaze)* |
 | 997 | Quaxly | Scarlet / Violet | Water | 310 | `55/65/45/50/45/50` | Moxie / Technician *(HA: Torrent)* |
 | 998 | Quaxwell | Scarlet / Violet | Water | 410 | `70/85/65/65/60/65` | Moxie / Technician *(HA: Torrent)* |
 | 999 | Quaquaval | Scarlet / Violet | Water/Fighting | 540 (+10) | `85/122/82/85/76/90` | Moxie / Technician *(HA: Torrent)* |
-| 1003 | Zacian | Sword / Shield / PLA | Fairy | 660 | `92/120/115/80/115/138` | Intrepid Sword / Sharpness *(HA: Justified)* |
+| 1003 | Zacian | Sword / Shield / PLA | Fairy | 660 | `92/120/115/80/115/138` | Intrepid Sword / Defiant *(HA: Justified)* |
 | 1004 | Zamazenta | Sword / Shield / PLA | Fighting | 660 | `92/120/115/80/115/138` | Dauntless Shield / Stamina *(HA: Filter)* |
 | 1005 | Baxcalibur | Scarlet / Violet | Dragon/Ice | 600 | `115/145/92/75/86/87` | Thermal Exchange / Tough Claws *(HA: Slush Rush)* |
-| 1009 | Wyrdeer | Sword / Shield / PLA | Normal/Psychic | 545 (+20) | `105/108/78/108/81/65` | Intimidate / Sap Sipper *(HA: Magic Guard)* |
+| 1009 | Wyrdeer | Sword / Shield / PLA | **Ice/Psychic** *(was Normal/Psychic)* | 545 (+20) | `105/108/78/108/81/65` | Intimidate / Sap Sipper *(HA: Frisk)* |
 | 1010 | Annihilape | Scarlet / Violet | Fighting/Ghost | 540 (+5) | `110/118/82/50/90/90` | Defiant / Iron Fist *(HA: Vital Spirit)* |
 | 1011 | Ursaluna (Form 1) | Base Game | Ground/Normal | 540 (-15) | `113/70/115/125/65/52` | Mind's Eye *(HA: Mind's Eye)* |
 | 1016 | Chi-Yu | Scarlet / Violet | Dark/Fire | 550 (-20) | `55/75/75/125/120/100` | Beads of Ruin *(HA: Beads of Ruin)* |
 | 1019 | Sirfetch'd | Sword / Shield / PLA | Fighting | 530 (+23) | `72/135/95/68/85/75` | Scrappy / Sharpness *(HA: Super Luck)* |
+| 1020 | Archaludon | Scarlet / Violet | Steel/Dragon | 600 | `90/105/130/125/65/85` | Stamina / Sturdy *(HA: Stalwart)* |
 | 1021 | Volcanion | X / Y / ORAS | Fire/Water | 600 | `80/110/120/130/90/70` | Water Absorb / Mega Launcher *(HA: Flame Body)* |
-| 1022 | Oranguru | Sun / Moon / USUM | Normal/Psychic | 520 (+30) | `95/60/88/102/115/60` | Analytic / Magic Bounce *(HA: Regenerator)* |
-| 1023 | Cursola | Sword / Shield / PLA | **Ghost/Rock** *(was Ghost)* | 525 (+15) | `75/75/65/145/130/35` | Regenerator / Perish Body *(HA: Weak Armor)* |
+| 1022 | Oranguru | Sun / Moon / USUM | Normal/Psychic | 520 (+30) | `95/60/88/102/115/60` | Analytic / Magic Bounce *(HA: Telepathy)* |
+| 1023 | Cursola | Sword / Shield / PLA | **Ghost/Rock** *(was Ghost)* | 525 (+15) | `75/75/65/145/130/35` | Magic Guard / Perish Body *(HA: Weak Armor)* |
 | 1024 | Mr. Rime | Sword / Shield / PLA | Ice/Psychic | 540 (+20) | `85/85/78/115/102/75` | Screen Cleaner / Technician *(HA: Refrigerate)* |
 | 1025 | Dracozolt | Sword / Shield / PLA | Electric/Dragon | 525 (+20) | `92/105/92/80/75/81` | Volt Absorb / Sand Rush *(HA: Hustle)* |
 | 1026 | Arctozolt | Sword / Shield / PLA | Electric/Ice | 530 (+25) | `92/105/92/95/82/64` | Slush Rush / Volt Absorb *(HA: Refrigerate)* |
 | 1027 | Frigibax | Scarlet / Violet | Dragon/Ice | 360 (+40) | `71/85/51/41/51/61` | Thermal Exchange / Tough Claws *(HA: Slush Rush)* |
 | 1028 | Arctibax | Scarlet / Violet | Dragon/Ice | 423 | `90/95/66/45/65/62` | Thermal Exchange / Tough Claws *(HA: Slush Rush)* |
 | 1030 | Enamorus | Sword / Shield / PLA | Fairy/Flying | 580 | `74/115/70/135/80/106` | Contrary / Serene Grace *(HA: Overcoat)* |
-| 1031 | Dudnsparce | Scarlet / Violet | **Normal/Ground** *(was Normal)* | 540 (+20) | `125/105/85/90/80/55` | Serene Grace / Simple *(HA: Rattled)* |
-| 1032 | Zeraora | Sun / Moon / USUM | Electric | 600 | `88/112/75/102/80/143` | Volt Absorb / Tough Claws *(HA: Iron Fist)* |
+| 1031 | Dudunsparce | Scarlet / Violet | **Normal/Ground** *(was Normal)* | 540 (+20) | `125/105/85/90/80/55` | Serene Grace / Simple *(HA: Rattled)* |
+| 1032 | Zeraora | Sun / Moon / USUM | Electric | 600 | `88/112/75/102/80/143` | Volt Absorb / Quick Feet *(HA: Iron Fist)* |
 | 1033 | Cetoddle | Scarlet / Violet | Ice | 374 (+40) | `114/78/51/36/46/49` | Thick Fat / Slush Rush *(HA: Sheer Force)* |
 | 1034 | Dipplin | Scarlet / Violet | Grass/Dragon | 485 | `80/80/110/95/80/40` | Regenerator / Supersweet Syrup *(HA: Thick Fat)* |
-| 1035 | Sinistcha | Scarlet / Violet | Grass/Ghost | 525 (+17) | `75/60/108/122/85/75` | Heatproof / Hospitality *(HA: Regenerator)* |
+| 1035 | Sinistcha | Scarlet / Violet | Grass/Ghost | 525 (+17) | `75/60/108/122/85/75` | Heatproof / Hospitality *(HA: Natural Cure)* |
 | 1036 | Hydrapple | Scarlet / Violet | Grass/Dragon | 550 (+10) | `108/80/112/122/82/46` | Regenerator / Supersweet Syrup *(HA: Thick Fat)* |
 | 1045 | Meltan | Sun / Moon / USUM | Steel | 340 (+40) | `58/75/71/61/41/34` | Magnet Pull *(HA: Magnet Pull)* |
-| 1047 | Zarude | Sword / Shield / PLA | Dark/Grass | 600 | `105/120/105/70/95/105` | Grassy Surge / Tough Claws *(HA: Leaf Guard)* |
+| 1047 | Zarude | Sword / Shield / PLA | Dark/Grass | 600 | `105/120/105/70/95/105` | Grassy Surge / Defiant *(HA: Leaf Guard)* |
 | 1048 | Calyrex | Sword / Shield / PLA | Psychic/Grass | 530 (+30) | `100/80/85/95/85/85` | Magic Guard / Psychic Surge *(HA: Unnerve)* |
 | 1048 | Calyrex (Form 2) | Base Game | Psychic/Ghost | 655 (-25) | `100/85/80/150/100/140` | As One *(HA: As One)* |
-| 1049 | Bramblghst | Scarlet / Violet | Grass/Ghost | 520 (+40) | `68/120/75/80/78/99` | Wind Rider / Infiltrator *(HA: Prankster)* |
-| 1050 | Poltchgist | Scarlet / Violet | Grass/Ghost | 348 (+40) | `46/51/51/84/60/56` | Heatproof / Hospitality *(HA: Regenerator)* |
+| 1049 | Brambleghast | Scarlet / Violet | Grass/Ghost | 520 (+40) | `68/120/75/80/78/99` | Wind Rider / Infiltrator *(HA: Prankster)* |
+| 1050 | Poltchageist | Scarlet / Violet | Grass/Ghost | 348 (+40) | `46/51/51/84/60/56` | Heatproof / Hospitality *(HA: Regenerator)* |
 | 1052 | Cosmog | Sun / Moon / USUM | Psychic | 230 (+30) | `43/29/46/29/46/37` | Unaware *(HA: Unaware)* |
-| 1058 | FluttrMane | Scarlet / Violet | Ghost/Fairy | 545 (-25) | `55/55/55/125/125/130` | Protosynthesis *(HA: Protosynthesis)* |
+| 1058 | Flutter Mane | Scarlet / Violet | Ghost/Fairy | 545 (-25) | `55/55/55/125/125/130` | Protosynthesis *(HA: Protosynthesis)* |
+| 1061 | Roaring Moon | Scarlet / Violet | Dragon/Dark | 590 | `105/139/71/55/101/119` | Protosynthesis *(HA: Protosynthesis)* |
 | 1065 | Hoopa | X / Y / ORAS | Psychic/Ghost | 600 | `80/110/60/150/130/70` | Magician / Infiltrator *(HA: Psychic Surge)* |
+| 1066 | Type: Null | Sun / Moon / USUM | Normal | 534 | `95/95/95/95/95/59` | Battle Armor *(HA: Battle Armor)* |
 | 1067 | Runerigus | Sword / Shield / PLA | Ground/Ghost | 515 (+32) | `78/100/145/50/105/37` | Iron Barbs / Wandering Spirit *(HA: Wandering Spirit)* |
-| 1068 | Stonjorner | Sword / Shield / PLA | Rock | 515 (+45) | `102/128/135/20/55/75` | Power Spot / Solid Rock *(HA: Sand Stream)* |
+| 1068 | Stonjourner | Sword / Shield / PLA | Rock | 515 (+45) | `102/128/135/20/55/75` | Power Spot / Solid Rock *(HA: Sand Stream)* |
 | 1069 | Kubfu | Sword / Shield / PLA | Fighting | 409 (+24) | `64/94/64/57/54/76` | Inner Focus *(HA: Inner Focus)* |
 | 1073 | IronBundle | Scarlet / Violet | Ice/Water | 545 (-25) | `56/75/109/115/60/130` | Quark Drive *(HA: Quark Drive)* |
 | 1078 | Chien-Pao | Scarlet / Violet | Dark/Ice | 550 (-20) | `80/112/78/82/65/133` | Sword of Ruin *(HA: Sword of Ruin)* |
+| 1079 | Iron Valiant | Scarlet / Violet | Fairy/Fighting | 590 | `74/130/90/120/60/116` | Quark Drive *(HA: Quark Drive)* |

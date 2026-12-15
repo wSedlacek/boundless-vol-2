@@ -331,7 +331,7 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('ITEMS_AND_MARTS.md' in e and 'byte-for-byte drift' in e for e in errs))
 
     def test_16_reject_mega_loop_drift_grotto_junk_and_johto_dag_inversion(self):
-        # a) Law 6c Mega-Boss -> Mega-Stone Reward Loop drift (swap Burgh Scizorite -> Beedrillite)
+        # a) Law 6c Mega-Boss -> Mega-Stone Reward Loop drift (strip Normal Burgh's Scizorite)
         def mut_burgh(u):
             for t in u['trainers']:
                 if t['id'] == 154:
@@ -699,7 +699,7 @@ class TestReduxGates(unittest.TestCase):
         def mut_statue_mode(d):
             for h in d['hints']:
                 if h.get('bank_id') == 156 and h.get('line_id') == 0:
-                    h['text'] = h['text'].replace('(Sucker Punch on Challenge)', 'and Sucker Punch')
+                    h['text'] = h['text'].replace('Knock Off, Dark pivots', 'Knock Off, Sucker Punch, Dark pivots')
                     break
         e4 = self._validate_with_override('dialogue_hints.json', mut_statue_mode)
         self.assertTrue(any('[Law 2b Briefing Mode]' in x and 'Sucker Punch' in x for x in e4))
@@ -713,14 +713,14 @@ class TestReduxGates(unittest.TestCase):
         e5 = self._validate_with_override('encounters.json', mut_muk_rod)
         self.assertTrue(any('[Law 8n Ecology]' in x and 'Muk' in x for x in e5))
 
-        # 6. Wrong sequential patch order in FEATURE_CATALOG.md -> rejected by verify_docs!
+        # 6. Stale separate Layer 2b Nuzlocke patch reference in FEATURE_CATALOG.md -> rejected by verify_docs!
         orig_read_text = Path.read_text
         fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
             if self_p.resolve() == fc_p:
-                return txt.replace('apply `Base → Nuzlocke → boundless-black2-redux-on-nuzlocke.xdelta`', 'apply `Base + Redux → boundless-black2-redux-on-nuzlocke.xdelta`')
+                return txt.replace('Built-in Nuzlocke Challenge (Layer 1)', 'Layer 2b: Optional Nuzlocke (`boundless-black2-nuzlocke.xdelta`)')
             return txt
 
         Path.read_text = fake_read_text
@@ -741,12 +741,35 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('[Law 4d Duplicate Move]' in x and '1224' in x for x in e1))
         self.assertTrue(any('[Law 4d AI Synergy]' in x and 'Rocky Payload' in x for x in e1))
 
-        # 2. Removing Aipom from Normal-mode route trainer tr_565 (leaving it only on Challenge Cheren tr_764) -> rejected by per-mode Law 8o!
-        def mut_hide_aipom(r):
-            for t in r['trainers']:
-                if t['id'] == 565:
-                    t['pokemon'] = [p for p in t['pokemon'] if p['species'] != 'Aipom']
-        e2 = self._validate_with_override('trainers_routes.json', mut_hide_aipom)
+        # 2. Removing Aipom from Normal-mode route trainer tr_565 AND wild encounters (leaving it only on Challenge Cheren tr_764) -> rejected by per-mode Law 8o!
+        tr_obj = json.loads((DATA_DIR / 'trainers_routes.json').read_text(encoding='utf-8'))
+        for t in tr_obj['trainers']:
+            if t['id'] == 565:
+                t['pokemon'] = [p for p in t['pokemon'] if p['species'] != 'Aipom']
+        enc_obj = json.loads((DATA_DIR / 'encounters.json').read_text(encoding='utf-8'))
+        for loc in enc_obj['locations']:
+            for sls in loc.get('methods', {}).values():
+                for sl in sls:
+                    if sl.get('species') == 'Aipom':
+                        sl['species'] = 'Ambipom'
+            for sm in loc.get('season_methods', {}).values():
+                for sls in sm.values():
+                    for sl in sls:
+                        if sl.get('species') == 'Aipom':
+                            sl['species'] = 'Ambipom'
+
+        def fake_load_aipom(name, default=None):
+            if name == 'trainers_routes.json':
+                return copy.deepcopy(tr_obj)
+            if name == 'encounters.json':
+                return copy.deepcopy(enc_obj)
+            return _ORIG_LOAD_JSON(name, default)
+
+        vr.load_json = fake_load_aipom
+        try:
+            e2, _ = vr.validate_all(self.rom)
+        finally:
+            vr.load_json = _ORIG_LOAD_JSON
         self.assertTrue(any('[Law 8o Pre-Evo Visibility (Easy/Normal)]' in x and 'Aipom' in x for x in e2))
 
         # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 8p Wild Level Cap (<=58)!
@@ -800,13 +823,13 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(s1286[0x0391:0x0397], bytes.fromhex('28 00 11 50 00 00'))
 
     def test_28_reject_sol_opus_3c42cfb_findings_cap_fingerprint_grottos_starter_johto_story_cap_and_prose_order(self):
-        # 1. Mutating Cut power 65 -> 70 BP -> rejected by Redux Cap Fingerprint guard!
+        # 1. Mutating Cut power 65 -> 70 BP -> rejected by HM Balance Parity guard!
         def mut_cut70(m):
             for entry in m['moves']:
                 if entry.get('move') == 'Cut':
                     entry['power'] = 70
         e1 = self._validate_with_override('balance_moves.json', mut_cut70)
-        self.assertTrue(any('[Redux Cap Fingerprint]' in x and 'Cut=70' in x for x in e1))
+        self.assertTrue(any('[HM Balance Parity]' in x and 'Cut=70' in x for x in e1))
 
         # 2. Raising Hidden Grotto 11 to Lv 73 -> rejected by Law 8p Grotto Level Cap!
         def mut_grotto73(g):
@@ -1131,17 +1154,45 @@ class TestReduxGates(unittest.TestCase):
         check_trade(30, 'Alakazam', 62, 'Timid', 'Life Orb')
         check_trade(31, 'Electrode', 65, 'Timid', 'Expert Belt')
         check_trade(32, 'Onix', 70, 'Impish', 'Metal Coat')
-        check_trade(33, 'Machoke', 74, 'Adamant', 'Flame Orb')
-        check_trade(34, 'Dodrio', 76, 'Jolly', 'Choice Band')
+        check_trade(33, 'Machoke', 70, 'Adamant', 'Flame Orb')
+        check_trade(34, 'Dodrio', 70, 'Jolly', 'Choice Band')
 
         # Spot-check scripted gift patches in a/0/5/6
-        # Castelia Amanita HA Eevee: Lv 18 + Soothe Bell
-        self.assertEqual(struct.unpack_from('<H', n056.files[988], 894 + 8)[0], 18)
+        # Castelia Amanita HA Eevee (Postgame HoF return gift): Lv 64 + Soothe Bell
+        self.assertEqual(struct.unpack_from('<H', n056.files[988], 894 + 8)[0], 64)
         self.assertEqual(lut.item_names[struct.unpack_from('<H', n056.files[988], 894 + 16)[0]], 'Soothe Bell')
         # Pokestar Pikachu: Lv 20
         self.assertEqual(struct.unpack_from('<H', n056.files[1136], 202 + 8)[0], 20)
-        # Dragon's Den Dratini: Lv 54
-        self.assertEqual(struct.unpack_from('<H', n056.files[1649], 1680 + 8)[0], 54)
+        # Mt. Mortar Kiyo's Tyrogue: Lv 19 (1 level below Lv 20 Hitmon evolution)
+        self.assertEqual(struct.unpack_from('<H', n056.files[1731], 360 + 8)[0], 19)
+        # Dragon's Den Dratini: Lv 29 (1 level below Lv 30 Dragonair evolution)
+        self.assertEqual(struct.unpack_from('<H', n056.files[1649], 1680 + 8)[0], 29)
+
+        # Negative mutation: Law 8r Gift Evo Level gate rejects any gift at or above a level-up evolution threshold
+        def mut_gift_breaks_evo(cfg):
+            gp = next(x for x in cfg['gift_patches'] if x.get('scr_id') == 1731)
+            gp['new_level'] = 20
+        e_gevo = self._validate_with_override('trades_gifts.json', mut_gift_breaks_evo)
+        self.assertTrue(any('[Law 8r Gift Evo Level]' in x and 'Tyrogue' in x for x in e_gevo), e_gevo)
+
+        def mut_dratini_breaks_evo(cfg):
+            gp = next(x for x in cfg['gift_patches'] if x.get('scr_id') == 1649)
+            gp['new_level'] = 30
+        e_devo = self._validate_with_override('trades_gifts.json', mut_dratini_breaks_evo)
+        self.assertTrue(any('[Law 8r Gift Evo Level]' in x and 'Dratini' in x for x in e_devo), e_devo)
+
+        # Guide script-scanner regression: scr_478 temp var 0x8024=1 (Genesect battle flag) must not bleed phantom Bulbasaur gift
+        from tools.guide.build_full_guide import extract_scripted_encounters
+        n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
+        scr_evs = extract_scripted_encounters(rx_rom, lut, n016)
+        self.assertFalse(
+            any(e['kind'] == 'gift' and e['scr_id'] == 478 and e['species_id'] == 1 for e in scr_evs),
+            'Phantom Bulbasaur gift leaked from scr_478 temp var 0x8024!',
+        )
+        self.assertEqual(
+            sorted((e['species_id'], e['level']) for e in scr_evs if e['kind'] == 'gift' and e['scr_id'] == 478),
+            [(1001, 66), (1002, 66)],
+        )
 
     def test_33_hm_item_reachability_and_split_gate(self):
         """Verify Law 8s: compiled-ROM HM & zone-split item reachability + solo-overworld stone gate."""
@@ -1204,8 +1255,8 @@ class TestReduxGates(unittest.TestCase):
         n092 = ndspy.narc.NARC(rx_rom.files[rx_rom.filenames.idOf('a/0/9/2')])
         boss_tbl = read_boss_override_table(bytes(rx_rom.arm9))
         expected_shiny = {
-            536: {4},   # Champion Iris (Rematch Normal) -> Shiny Rayquaza
-            781: {4},   # Champion Iris (Rematch Challenge) -> Shiny Rayquaza
+            536: {5},   # Champion Iris (Rematch Normal) -> Shiny Haxorus Ace
+            781: {5},   # Champion Iris (Rematch Challenge) -> Shiny Haxorus Ace
             834: {5},   # Red (Mt. Silver Final Boss) -> Shiny Charizard
             456: {0},   # Cynthia (Undella) -> Shiny Spiritomb
             1261: {0},  # Cynthia (Johto Rematch) -> Shiny Spiritomb
@@ -1260,10 +1311,12 @@ class TestReduxGates(unittest.TestCase):
 
     def test_32_law12_three_tier_difficulty_iv_ev_nature_doctrine(self):
         # Verify compiled TR3D table in Redux ROM enforces Law 12 across Easy < Normal < Challenge:
-        #   - Easy is ALWAYS 0 IV / 0 EV / Hardy (0) Nature
-        #   - Bianca (4, 706..708) stays modest/incompetent in Normal
-        #   - Dawn (867, Lv 21) stays low-IV / low-EV in Normal, strictly higher in Challenge
-        #   - Red (834, Lv 95) has AT MOST 1 perfect mon (Ace only!) in Normal, 0 in Easy, 6 in Challenge
+        #   - Easy ('Classic Rules') uses light organic IVs/EVs (<=20 IV, <=240 EV, Neutral except Pinnacle Aces)
+        #     strictly below Normal on every trainer and slot
+        #   - Bianca (4, 706..708) stays modest/incompetent in Easy & Normal
+        #   - Dawn (867, Lv 21) stays low-IV / low-EV in Easy < Normal < Challenge
+        #   - Red (834, Lv 95) has 0 perfect in Easy (Ace gets 15-20 IV / 240 EV + signature Nature),
+        #     AT MOST 1 perfect mon (Ace only!) in Normal, and 6 in Challenge
         self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         n092 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/2'))
@@ -1271,29 +1324,45 @@ class TestReduxGates(unittest.TestCase):
         tr3d = rl.parse_tr3d_table(bytes(n092.files[rl.TR3D_FILE_IDX]))
         self.assertEqual(len(tr3d), 1272)
 
-        # 1. Red (tr_834): 0 perfect in Easy, EXACTLY 1 perfect (last-slot Ace) in Normal, 6 in Challenge
+        # 1. Red (tr_834): light organic in Easy (0 perfect; Ace has role Nature + 240 EVs),
+        #    EXACTLY 1 perfect (last-slot Ace) in Normal, 6 in Challenge
         e_red, n_red, c_red = tr3d[834]
         for k in range(6):
-            self.assertEqual(e_red[k]['ivs'], [0] * 6)
-            self.assertEqual(e_red[k]['evs'], [0] * 6)
-            self.assertEqual(e_red[k]['nature'], 0)
+            self.assertGreater(sum(e_red[k]['ivs']), 0, f'Easy Red slot {k} must have light organic IVs (>0)')
+            self.assertGreater(sum(e_red[k]['evs']), 0, f'Easy Red slot {k} must have light organic EVs (>0)')
+            self.assertLessEqual(max(e_red[k]['ivs']), 20)
+            self.assertLessEqual(sum(e_red[k]['evs']), 240)
+            self.assertLess(sum(e_red[k]['ivs']), sum(n_red[k]['ivs']))
+            self.assertLess(sum(e_red[k]['evs']), sum(n_red[k]['evs']))
             self.assertEqual(sum(c_red[k]['evs']), 508)
             self.assertEqual(min(c_red[k]['ivs']), 31)
         for k in range(5):
+            self.assertEqual(e_red[k]['nature'], 0, f'Easy Red non-ace slot {k} must stay Neutral Nature')
             self.assertLess(sum(n_red[k]['evs']), 500, f'Red non-ace slot {k} must not have perfect EVs in Normal')
             self.assertLess(min(n_red[k]['ivs']), 31, f'Red non-ace slot {k} must not have all-31 IVs in Normal')
+        self.assertNotEqual(e_red[5]['nature'] % 6, 0, 'Easy Red Ace should carry its signature role Nature')
+        self.assertEqual(sum(e_red[5]['evs']), 240)
         self.assertEqual(sum(n_red[5]['evs']), 508)
         self.assertEqual(min(n_red[5]['ivs']), 31)
 
         # 2. Dawn (tr_867, Lv 21) & Bianca (tr_706, Lv 68): strict Easy < Normal < Challenge + lore caps
         e_dn, n_dn, c_dn = tr3d[867]
-        self.assertEqual(e_dn[0]['ivs'], [0] * 6)
+        self.assertGreater(sum(e_dn[0]['ivs']), 0)
+        self.assertLessEqual(max(e_dn[0]['ivs']), 9)
+        self.assertEqual(e_dn[0]['nature'], 0)
+        self.assertLess(sum(e_dn[0]['ivs']), sum(n_dn[0]['ivs']))
+        self.assertLess(sum(e_dn[0]['evs']), sum(n_dn[0]['evs']))
         self.assertLessEqual(max(n_dn[0]['ivs']), 16)
         self.assertLessEqual(sum(n_dn[0]['evs']), 88)
         self.assertGreater(sum(c_dn[0]['evs']), sum(n_dn[0]['evs']))
 
         e_bi, n_bi, c_bi = tr3d[706]
-        self.assertEqual(e_bi[0]['ivs'], [0] * 6)
+        self.assertGreater(sum(e_bi[0]['ivs']), 0)
+        self.assertLessEqual(max(e_bi[0]['ivs']), 6)
+        self.assertLessEqual(sum(e_bi[0]['evs']), 16)
+        self.assertEqual(e_bi[0]['nature'], 0)
+        self.assertLess(sum(e_bi[0]['ivs']), sum(n_bi[0]['ivs']))
+        self.assertLess(sum(e_bi[0]['evs']), sum(n_bi[0]['evs']))
         self.assertLessEqual(max(n_bi[0]['ivs']), 12)
         self.assertLessEqual(sum(n_bi[0]['evs']), 40)
         self.assertEqual(n_bi[0]['nature'], 0)
@@ -1433,6 +1502,241 @@ class TestReduxGates(unittest.TestCase):
                     return
         errs_d = self._validate_with_override('balance_species.json', mut_weak_delibird)
         self.assertTrue(any('[Law 8x-iv Stat Floor]' in e and 'Delibird' in e for e in errs_d), errs_d)
+
+    def test_38_law_8y_distribution_catchability_and_antimonoculture(self):
+        """Verify Law 8y: 100% base stages wild (8y-i), >=2 logical areas/governed family (8y-ii), <=8 areas/species (8y-iii)."""
+        # 1. Replacing all wild Pichu with Pikachu must fail Law 8y-i (Base Catchability)!
+        def mut_remove_pichu(cfg):
+            for loc in cfg['locations']:
+                for mn, sls in loc.get('methods', {}).items():
+                    for sl in sls:
+                        if sl.get('species') == 'Pichu':
+                            sl['species'] = 'Pikachu'
+                for sm in loc.get('season_methods', {}).values():
+                    for mn, sls in sm.items():
+                        for sl in sls:
+                            if sl.get('species') == 'Pichu':
+                                sl['species'] = 'Pikachu'
+        errs_b = self._validate_with_override('encounters.json', mut_remove_pichu)
+        self.assertTrue(any('[Law 8y-i Base Catchability]' in e and 'Pichu' in e for e in errs_b), errs_b)
+
+        # 2. Removing Tropius from all logical areas except Route 18 must fail Law 8y-ii (Multi-Route Floor)!
+        def mut_single_area_tropius(cfg):
+            for loc in cfg['locations']:
+                if int(loc['enc_id']) == 127:  # Route 18
+                    continue
+                for mn, sls in loc.get('methods', {}).items():
+                    for sl in sls:
+                        if sl.get('species') == 'Tropius':
+                            sl['species'] = 'Bellossom'
+                for sm in loc.get('season_methods', {}).values():
+                    for mn, sls in sm.items():
+                        for sl in sls:
+                            if sl.get('species') == 'Tropius':
+                                sl['species'] = 'Bellossom'
+        errs_m = self._validate_with_override('encounters.json', mut_single_area_tropius)
+        self.assertTrue(any('[Law 8y-ii Multi-Route Floor]' in e and 'Tropius' in e for e in errs_m), errs_m)
+
+        # 3. Flooding 9 distinct logical areas with Gyarados must fail Law 8y-iii (Anti-Monoculture)!
+        def mut_monoculture_gyarados(cfg):
+            seen_areas = set()
+            for loc in cfg['locations']:
+                eid = int(loc['enc_id'])
+                if eid in rl.W2_ONLY_ENC_IDS:
+                    continue
+                ar = rl.ENC_TO_LOGICAL_AREA[eid]
+                if ar in seen_areas:
+                    continue
+                if 'surf' in loc.get('methods', {}) and len(loc['methods']['surf']) == 5:
+                    loc['methods']['surf'][0]['species'] = 'Gyarados'
+                    seen_areas.add(ar)
+                    if len(seen_areas) >= 10:
+                        break
+        errs_c = self._validate_with_override('encounters.json', mut_monoculture_gyarados)
+        self.assertTrue(any('[Law 8y-iii Anti-Monoculture]' in e and 'Gyarados' in e for e in errs_c), errs_c)
+
+    def test_39_law_8c_1pct_ultra_rare_only_and_zero_2_to_4pct(self):
+        """Verify Law 8c: 1% is restricted strictly to the 16 curated ultra-rares and 2%-4% is forbidden."""
+        # 1. Putting a non-rare species (Sentret, absent from Route 19) in a 1% slot must fail Law 8c Ultra-Rare Only!
+        def mut_nonrare_1pct(cfg):
+            loc = next(x for x in cfg['locations'] if int(x['enc_id']) == 128)
+            loc['methods']['grass'][11]['species'] = 'Sentret'
+            loc['methods']['grass'][9]['species'] = loc['methods']['grass'][0]['species']
+        errs_1 = self._validate_with_override('encounters.json', mut_nonrare_1pct)
+        self.assertTrue(any('[Law 8c Ultra-Rare Only]' in e and 'Sentret' in e for e in errs_1), errs_1)
+
+        # 2. Putting a species (Bidoof, absent from Route 19) at 4% (disallowed 2%-4% twilight band) must fail Law 8c!
+        def mut_4pct_band(cfg):
+            loc = next(x for x in cfg['locations'] if int(x['enc_id']) == 128)
+            loc['methods']['grass'][9]['species'] = 'Bidoof'
+            loc['methods']['grass'][11]['species'] = loc['methods']['grass'][0]['species']
+        errs_4 = self._validate_with_override('encounters.json', mut_4pct_band)
+        self.assertTrue(any('[Law 8c Disallowed Rate 2%-4%]' in e and 'Bidoof' in e for e in errs_4), errs_4)
+
+    def test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks(self):
+        """Verify Battle Facility Law 3 sanitization, Law 9 lean standard marts, and Hidden Grotto 100% respawn hook."""
+        # 1. Negative mutation: bloating Standard PokéMart mart_2 past 12 added items must fail Law 9 Lean Standard Mart!
+        def mut_bloat_mart2(cfg):
+            m2 = next(m for m in cfg['marts'] if m['mart_id'] == 2)
+            m2['add_items'] = list(m2['add_items']) + [
+                'TM01', 'TM02', 'TM03', 'TM04', 'TM06', 'TM07', 'TM08',
+            ]
+        errs_m = self._validate_with_override('economy_marts.json', mut_bloat_mart2)
+        self.assertTrue(any('[Law 9 Lean Standard Mart]' in e and 'mart_2' in e for e in errs_m), errs_m)
+
+        # 2. Verify all 6 compiled Battle Subway & PWT NARCs in Redux ROM have 0 Law 3 banned items/moves & 0 dup moves!
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        lut = rl.BB2Lookup(rx_rom)
+        banned_i = {lut.item_id(x) for x in vr.BANNED_ITEMS}
+        banned_m = {lut.move_id(x) for x in vr.BANNED_MOVES}
+        total_sets = 0
+        for fp in rl.BATTLE_FACILITY_NARCS:
+            n_fac = ndspy.narc.NARC(rx_rom.getFileByName(fp))
+            for idx, raw in enumerate(n_fac.files):
+                if len(raw) != 16:
+                    continue
+                total_sets += 1
+                sp, m1, m2, m3, m4, ev, nat, it, fm = struct.unpack('<HHHHHBBHH', raw)
+                self.assertNotIn(it, banned_i, f'{fp}[{idx}] still holds banned RNG item {it}')
+                for mv in (m1, m2, m3, m4):
+                    self.assertNotIn(mv, banned_m, f'{fp}[{idx}] still knows banned RNG move {mv}')
+                non0 = [m for m in (m1, m2, m3, m4) if m > 0]
+                self.assertEqual(len(non0), len(set(non0)), f'{fp}[{idx}] has duplicate moves {non0}')
+        self.assertEqual(total_sets, 7136)
+
+        # 3. Verify Layer 1 Hidden Grotto 100% Respawn BL hook at OV 36 @ 0x0218251C -> Hook_HiddenGrotto_RespawnChance
+        from tools.build_patch import decode_thumb_bl
+        ov36 = rx_rom.loadArm9Overlays([36])[36]
+        off_hg = 0x0218251C - ov36.ramAddress
+        target = decode_thumb_bl(0x0218251C, bytes(ov36.data[off_hg : off_hg + 4]))
+        self.assertGreaterEqual(target, 0x02236480, 'OV 36 @ 0x0218251C does not branch to Hook_HiddenGrotto_RespawnChance!')
+        self.assertNotEqual(target, 0x0221AD90)
+
+    def test_41_cameo_held_mega_stones_ether_and_c_payload_sync(self):
+        """Verify Law 6c-ii held Mega Stones on all 6 restored Cameo bosses, League Ether stock, Beldum catch rate 45, and C-vs-JSON sync."""
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        lut = rl.BB2Lookup(rx_rom)
+        n091 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/1'))
+        n092 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/2'))
+
+        expected_cameo_megas = {
+            823: 'Mawilite',
+            833: 'Manectite',
+            856: 'Gyaradosite',
+            857: 'Gardevoirite',
+            858: 'Blastoisinite G',
+            859: 'Charizardite G',
+        }
+        for tid, stone_nm in expected_cameo_megas.items():
+            hdr = bytes(n091.files[tid])
+            fmt = hdr[0]
+            self.assertEqual(fmt, 3, f'Cameo Mega boss tr_{tid} must use format_flag=3 (items+moves), got {fmt}')
+            n_mons = hdr[3]
+            party = bytes(n092.files[tid])
+            held_items = [struct.unpack_from('<H', party, k * 18 + 8)[0] for k in range(n_mons)]
+            self.assertIn(lut.item_id(stone_nm), held_items, f'tr_{tid} missing held {stone_nm} in compiled a/0/9/2!')
+
+        # Negative mutation: stripping Mawilite from Valerie (823) must trigger Law 6c-ii!
+        def mut_strip_mawilite(cfg):
+            for t in cfg['trainers']:
+                if int(t['id']) == 823:
+                    for m in t['pokemon']:
+                        if m.get('item') == 'Mawilite':
+                            m['item'] = None
+        errs_m = self._validate_with_override('trainers_routes.json', mut_strip_mawilite)
+        self.assertTrue(any('[Law 6c-ii Held Mega Stone]' in e and 'Mawilite' in e for e in errs_m), errs_m)
+
+        # Verify League Mart 5 stocks Ether (out-of-battle E4 PP refill) & Beldum catch rate == 45
+        n282 = ndspy.narc.NARC(rx_rom.getFileByName('a/2/8/2'))
+        m5_items = [struct.unpack_from('<H', n282.files[5], j)[0] for j in range(0, len(n282.files[5]), 2)]
+        self.assertIn(lut.item_id('Ether'), m5_items, 'League mart_5 must stock Ether for between-room E4 PP refills')
+        n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
+        self.assertEqual(n016.files[lut.species_id('Beldum')][8], 45, 'Beldum catch_rate must be 45')
+
+    def test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks(self):
+        """Verify compiled a/1/2/4 retyped egg moves and zero Unova postgame +5 Challenge zone offset leaks in a/0/1/2."""
+        self.assertTrue(REDUX_ROM.exists(), 'Build build/bb2_enhanced_redux.nds first')
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        lut = rl.BB2Lookup(rx_rom)
+        n124 = ndspy.narc.NARC(rx_rom.getFileByName('a/1/2/4'))
+        ls_cfg = json.loads((ROOT / 'data' / 'redux' / 'balance_learnsets.json').read_text(encoding='utf-8'))
+        egg_adds = ls_cfg.get('egg_move_additions', [])
+        self.assertGreaterEqual(len(egg_adds), 150)
+        for entry in egg_adds[:20]:
+            sid = lut.species_id(entry['species'])
+            raw = bytes(n124.files[sid])
+            cnt = struct.unpack_from('<H', raw, 0)[0]
+            mids = {struct.unpack_from('<H', raw, 2 + 2 * i)[0] for i in range(cnt)}
+            for mv in entry['add_moves']:
+                self.assertIn(lut.move_id(mv), mids, f"{entry['species']} missing egg move {mv} in compiled a/1/2/4!")
+
+        # Zero non-placeholder Unova zones may retain +5 Challenge offset in a/0/1/2!
+        n012 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/2'))
+        zd = bytes(n012.files[0])
+        for z in range(len(zd) // 48):
+            off_ch = zd[z * 48 + 35] >> 5
+            pname = struct.unpack_from('<H', zd, z * 48 + 26)[0]
+            if z < 640 or pname != 1074:
+                self.assertLessEqual(off_ch, 4, f'Zone {z} (place {pname}) has Challenge offset +{off_ch} > +4!')
+
+    def test_43_distinct_dungeon_land_pools_and_johto_stage_reachability(self):
+        """Verify Law 8n-ii rejects identical multi-floor land pools and Law 2c rejects out-of-order Johto curriculum citations."""
+        def mut_dup_sewers(cfg):
+            e38 = next(x for x in cfg['locations'] if int(x['enc_id']) == 38)
+            e39 = next(x for x in cfg['locations'] if int(x['enc_id']) == 39)
+            e39['methods']['grass'] = copy.deepcopy(e38['methods']['grass'])
+        errs_s = self._validate_with_override('encounters.json', mut_dup_sewers)
+        self.assertTrue(any('[Law 8n-ii Identical Dungeon Land Floor]' in e for e in errs_s), errs_s)
+
+        def mut_oob_johto(cfg):
+            falk = next(m for m in cfg['milestones'] if 'falkner' in m['name'].lower())
+            falk['intended_solutions'][0]['source'] = 'Mt. Silver (Summit)'
+            falk['intended_solutions'][0]['source_enc_id'] = 137
+        errs_j = self._validate_with_override('curriculum.json', mut_oob_johto)
+        self.assertTrue(any('[Law 2c Johto Order]' in e for e in errs_j), errs_j)
+
+    def test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp(self):
+        """Verify compiled mart prices (Law 11c), wild catch rates (Law 8q), Belly Drum even-HP parity, 0 facility Metronome, and Law 4f negative gates."""
+        from tools.redux_lib import BB2Lookup, read_personal
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        lut = BB2Lookup(rx_rom)
+        n024 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/2/4'))
+        for item_nm, expected in (
+            ('Booster Energy', 10000), ('Choice Band', 15000), ('Choice Specs', 15000),
+            ('Choice Scarf', 15000), ('Rocky Helmet', 10000), ('Lum Berry', 600), ('Sitrus Berry', 400),
+        ):
+            iid = lut.item_id(item_nm)
+            price = struct.unpack_from('<H', n024.files[iid], 0)[0] * 10
+            self.assertEqual(price, expected, f'{item_nm} compiled price {price} != {expected}')
+
+        n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
+        for sp_nm, exp_cr in (('Meltan', 45), ('Metang', 45), ('Metagross', 30), ('Type: Null', 45)):
+            self.assertEqual(n016.files[lut.species_id(sp_nm)][8], exp_cr, f'{sp_nm} catch_rate mismatch')
+        for sp_nm in ('Lunatone', 'Vikavolt'):
+            pr = read_personal(bytes(n016.files[lut.species_id(sp_nm)]))
+            self.assertNotEqual(pr['ability1'], pr['ability2'], f'{sp_nm} must have 2 distinct abilities')
+
+        # Belly Drum + Sitrus Berry even max HP on BOTH Normal and Challenge (+4 live battle level) TR3D!
+        n092 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/2'))
+        tr3d = bytes(n092.files[1329])
+        for diff_idx, lv_off in ((1, 0), (2, 4)):
+            for tid, sp_nm, slot_idx, base_lv in ((1059, 'Poliwrath', 5, 66), (497, 'Cetitan', 3, 51)):
+                lv = base_lv + lv_off
+                rec = tr3d[16 + (tid * 3 + diff_idx) * 96 + slot_idx * 16 : 16 + (tid * 3 + diff_idx) * 96 + (slot_idx + 1) * 16]
+                hp_iv, hp_ev = rec[2], rec[8]
+                base_hp = read_personal(bytes(n016.files[lut.species_id(sp_nm)]))['hp']
+                max_hp = ((2 * base_hp + hp_iv + (hp_ev >> 2)) * lv) // 100 + lv + 10
+                self.assertEqual(max_hp % 2, 0, f'diff={diff_idx} tr_{tid} {sp_nm} Lv{lv} max_hp={max_hp} must be even for Belly Drum + Sitrus Berry!')
+
+        # Negative mutation test: Law 4f rejects No Guard + DynamicPunch
+        def mut_ngdp(cfg):
+            sh = next(t for t in cfg['trainers'] if t['id'] == 38)
+            g = next(p for p in sh['pokemon'] if p['species'] == 'Golurk')
+            g['moves'][2] = 'DynamicPunch'
+        errs_ng = self._validate_with_override('trainers_unova.json', mut_ngdp)
+        self.assertTrue(any('[Law 4f Guaranteed Confusion]' in e for e in errs_ng), errs_ng)
 
 
 if __name__ == '__main__':

@@ -38,7 +38,7 @@ BANNED_ITEMS = {
     'brightpowder', 'bright powder', 'lax incense', 'quick claw', "king's rock", 'kings rock', 'razor fang',
 }
 BANNED_MOVES = {
-    'double team', 'minimize', 'sheer cold', 'fissure', 'horn drill', 'guillotine',
+    'double team', 'minimize', 'acupressure', 'sheer cold', 'fissure', 'horn drill', 'guillotine',
 }
 
 # BB2 native Unova badge level caps (AL[4] @ 0x02214940)
@@ -353,6 +353,10 @@ def write_personal(raw: bytes, patch: dict, lut: BB2Lookup) -> bytes:
             buf[7] = buf[6]
     if 'type2' in patch:
         buf[7] = lut.type_id(patch['type2'])
+    if 'catch_rate' in patch:
+        cr = int(patch['catch_rate'])
+        assert 3 <= cr <= 255, f'catch_rate={cr} out of range'
+        buf[8] = cr
 
     # Abilities (handling BB2's 16-bit B2\x01 extended ability header at 0x35..0x3B)
     a1 = lut.ability_id(patch['ability1']) if 'ability1' in patch else cur['ability1']
@@ -371,6 +375,29 @@ def write_personal(raw: bytes, patch: dict, lut: BB2Lookup) -> bytes:
             buf[0x39] = 0x42  # 'B'
             buf[0x3A] = 0x32  # '2'
             buf[0x3B] = 0x01
+
+    # EV yield coherence (bytes 10..11, 2 bits per stat: HP, Atk, Def, Spe, SpA, SpD):
+    # Sync Atk <-> SpA EV yields automatically on clear offensive role reversals (e.g., physical Samurott, special Ursaluna-BM/Yanmega)
+    # and honor any explicit 'ev_yield' dict override.
+    if len(buf) >= 12:
+        ev_word = struct.unpack_from('<H', buf, 10)[0]
+        if 'ev_yield' in patch and isinstance(patch['ev_yield'], dict):
+            ev_shifts = {'hp': 0, 'atk': 2, 'def': 4, 'spe': 6, 'spa': 8, 'spd': 10}
+            for ek, sh in ev_shifts.items():
+                if ek in patch['ev_yield']:
+                    ev_val = max(0, min(3, int(patch['ev_yield'][ek])))
+                    ev_word = (ev_word & ~(3 << sh)) | (ev_val << sh)
+            struct.pack_into('<H', buf, 10, ev_word)
+        else:
+            ev_atk = (ev_word >> 2) & 3
+            ev_spa = (ev_word >> 8) & 3
+            new_atk = buf[1]
+            new_spa = buf[4]
+            if (ev_spa >= 2 and ev_atk == 0 and new_atk - new_spa >= 15) or (
+                ev_atk >= 2 and ev_spa == 0 and new_spa - new_atk >= 15
+            ):
+                ev_word = (ev_word & ~((3 << 2) | (3 << 8))) | (ev_spa << 2) | (ev_atk << 8)
+                struct.pack_into('<H', buf, 10, ev_word)
     return bytes(buf)
 
 
@@ -632,7 +659,7 @@ def patch_learnset_detailed(
         mid = lut.move_id(entry['move'])
         assert 0 <= lv <= 100
         added_mids.add(mid)
-        if mid not in by_mid or lv < by_mid[mid]:
+        if entry.get('replace_level') or mid not in by_mid or lv < by_mid[mid]:
             by_mid[mid] = lv
 
     pairs: list[tuple[int, int]] = [(lv, mid) for mid, lv in by_mid.items()]
@@ -711,8 +738,13 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
     mons = spec['pokemon']
     assert 1 <= len(mons) <= 6, f"Trainer {spec['id']} has invalid party size {len(mons)}"
 
-    # Determine whether we need fmt=3 (moves + held item), fmt=1 (moves only), etc. Always use fmt=3 for Redux bosses/curated teams.
-    use_fmt3 = spec.get('format_flag', 3)
+    # Determine format_flag: 3 (moves + held item), 1 (moves only), etc. Never silently drop declared held items!
+    has_any_item = any(bool(m.get('item')) for m in mons)
+    use_fmt3 = int(spec.get('format_flag', 3))
+    if has_any_item and use_fmt3 not in (2, 3):
+        raise ValueError(
+            f"Trainer {spec['id']} declares held items but sets format_flag={use_fmt3} (must be 3 to encode items!)"
+        )
     hdr[0] = use_fmt3
     if 'trainer_class' in spec:
         hdr[1] = int(spec['trainer_class'])
@@ -727,9 +759,11 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
         iid = lut.item_id(bag_items[i]) if i < len(bag_items) else 0
         struct.pack_into('<H', hdr, 4 + i * 2, iid)
 
-    # AI flags: default 7 (Basic + CheckBadMove + Expert); add Double/Multi AI bit (0x80) for Doubles & Triples!
-    default_ai = 0x87 if hdr[2] in (1, 2) else 0x07
-    ai_flags = int(spec.get('ai_flags', default_ai))
+    # AI flags: default 7 (Basic + CheckBadMove + Expert); preserve base BB2's higher boss AI bits (0x08 SetupFirstTurn, 0x100 CheckHP)
+    orig_ai = struct.unpack_from('<I', hdr, 12)[0] if len(hdr) >= 16 else 0
+    base_hi = orig_ai & 0x0108
+    default_ai = (0x87 if hdr[2] in (1, 2) else 0x07) | base_hi
+    ai_flags = int(spec.get('ai_flags', default_ai)) | base_hi
     if hdr[2] in (1, 2):
         ai_flags |= 0x80
     struct.pack_into('<I', hdr, 12, ai_flags)
@@ -738,6 +772,9 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
         hdr[16] = int(spec['healer'])
     if 'money' in spec:
         hdr[17] = int(spec['money'])
+    elif hdr[17] > 0:
+        # Offset Redux's tighter level-cap curve (~14.5% lower avg trainer level) so player prize-money income stays generous
+        hdr[17] = min(255, max(hdr[17] + 1, int(round(hdr[17] * 1.20))))
 
     party_buf = bytearray()
     for m in mons:
@@ -1329,6 +1366,9 @@ TR3D_STRIDE = 288  # 3 difficulties (Easy=0, Normal=1, Challenge=2) * 6 slots * 
 # Story-incompetent trainers (Law 12: intentionally modest/unfocused even late-game)
 TR3D_INCOMPETENT_TIDS: frozenset[int] = frozenset({4, 706, 707, 708})  # Bianca (all fights)
 
+# Forced Lv 5 opening starter mirror duel (before the player can catch or buy anything!)
+TR3D_OPENING_DUEL_TIDS: frozenset[int] = frozenset({161, 162, 163})  # Aspertia Hugh #1
+
 # Elite-elite-elite Normal Mode apex trainers (Law 12: ONLY these may have at most 1 perfect Ace mon in Normal!)
 TR3D_PINNACLE_TIDS: frozenset[int] = frozenset({
     341,   # Unova Champion Iris
@@ -1359,6 +1399,8 @@ def classify_trainer_tier(tid: int, tr: dict | None = None, max_lv: int = 0) -> 
     """Classify any trainer ID into its Law 12 archetype tier."""
     if tid in TR3D_INCOMPETENT_TIDS:
         return 'incompetent'
+    if tid in TR3D_OPENING_DUEL_TIDS:
+        return 'opening_duel'
     if tid in TR3D_PINNACLE_TIDS:
         return 'pinnacle'
     if tid in TR3D_CHALLENGE_BOSS_TIDS or tid in TR3D_ICONIC_TIDS:
@@ -1373,12 +1415,90 @@ def classify_trainer_tier(tid: int, tr: dict | None = None, max_lv: int = 0) -> 
     return 'route_standard'
 
 
+def _easy_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
+    """Return (base_iv, key_iv, ev_budget, use_nature) for Easy Mode ('Classic Rules', diff=0) under Law 12.
+
+    Provides light, organic classic-Pokémon stat progression strictly below Normal Mode on every
+    trainer and slot (Law 12a), keeping Neutral Natures everywhere except Pinnacle Aces.
+    """
+    if tier == 'incompetent':
+        if lv_ref <= 50:
+            return (4, 4, 0, False)
+        return (6, 6, 16, False)
+
+    if tier == 'opening_duel':
+        return (2, 4, 0, False)
+
+    if tier == 'pinnacle':
+        if is_ace:
+            return (15, 20, 240, True)
+        if lv_ref <= 66:
+            return (12, 16, 176, False)
+        if lv_ref <= 90:
+            return (13, 17, 192, False)
+        return (14, 18, 208, False)
+
+    if tier == 'iconic':
+        if lv_ref <= 14:
+            return (4, 7 if is_ace else 6, 0, False)
+        if lv_ref <= 22:
+            return (5, 9 if is_ace else 8, 24 if is_ace else 16, False)
+        if lv_ref <= 30:
+            return (7, 11 if is_ace else 10, 56 if is_ace else 40, False)
+        if lv_ref <= 36:
+            return (8, 13 if is_ace else 11, 88 if is_ace else 68, False)
+        if lv_ref <= 43:
+            return (9, 14 if is_ace else 13, 120 if is_ace else 96, False)
+        if lv_ref <= 52:
+            return (11, 16 if is_ace else 14, 156 if is_ace else 128, False)
+        if lv_ref <= 61:
+            return (12, 17 if is_ace else 16, 188 if is_ace else 160, False)
+        if lv_ref <= 79:
+            return (13, 18 if is_ace else 17, 208 if is_ace else 180, False)
+        return (14, 19 if is_ace else 18, 220 if is_ace else 192, False)
+
+    if tier == 'route_elite':
+        if lv_ref <= 22:
+            return (4, 6, 0, False)
+        if lv_ref <= 32:
+            return (6, 9, 32, False)
+        if lv_ref <= 43:
+            return (7, 11, 64, False)
+        if lv_ref <= 54:
+            return (9, 13, 96, False)
+        if lv_ref <= 66:
+            return (11, 15, 136, False)
+        if lv_ref <= 76:
+            return (12, 16, 164, False)
+        return (13, 17, 184, False)
+
+    # route_standard
+    if lv_ref <= 14:
+        return (1, 2, 0, False)
+    if lv_ref <= 22:
+        return (2, 4, 0, False)
+    if lv_ref <= 30:
+        return (4, 6, 0, False)
+    if lv_ref <= 38:
+        return (5, 8, 24, False)
+    if lv_ref <= 47:
+        return (7, 10, 48, False)
+    if lv_ref <= 57:
+        return (8, 12, 76, False)
+    if lv_ref <= 74:
+        return (10, 14, 104, False)
+    return (11, 15, 132, False)
+
+
 def _normal_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
     """Return (base_iv, key_iv, ev_budget, use_nature) for Normal Mode (diff=1) under Law 12."""
     if tier == 'incompetent':
         if lv_ref <= 50:
             return (10, 10, 0, False)
         return (12, 12, 40, False)
+
+    if tier == 'opening_duel':
+        return (6, 8, 0, False)
 
     if tier == 'pinnacle':
         if is_ace:
@@ -1447,6 +1567,11 @@ def _challenge_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, i
         if lv_ref <= 50:
             return (18, 22, 160, True)
         return (20, 24, 220, True)
+
+    if tier == 'opening_duel':
+        # Fair Lv 5 starter mirror duel before the player can catch or buy items:
+        # strictly > Normal (6/8 IV, 0 EV) without distorting Tackle hit counts!
+        return (12, 16, 24, True)
 
     if tier in ('iconic', 'pinnacle'):
         if lv_ref <= 14:
@@ -1538,13 +1663,10 @@ def compute_trainer_slot_spread(
     lv_ref: int,
     is_ace: bool,
     is_shiny: bool = False,
+    slot_lv: int = 0,
+    zone_off: int | None = None,
 ) -> bytes:
     """Compute a 16-byte Law 12 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
-    if diff == 0:
-        # Law 12 Easy Mode: ALWAYS lowest possible (0 IVs, 0 EVs, Hardy Neutral Nature; preserves Shiny)
-        flags = 0x07 | (0x08 if is_shiny else 0)
-        return struct.pack('<BB6B6B2B', flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-
     pidx = get_personal_entry_idx(n016, sid, form)
     pr = read_personal(bytes(n016.files[pidx]))
 
@@ -1552,19 +1674,28 @@ def compute_trainer_slot_spread(
     mon_moves_nk: set[str] = set()
     for mid in move_ids:
         if 0 < mid < len(n021.files):
+            mnk = norm_key(lut.move_names[mid]) if mid < len(lut.move_names) else ''
+            if mnk:
+                mon_moves_nk.add(mnk)
             cat = n021.files[mid][2]
-            if cat == 1:
+            if cat == 1 and mnk != 'bodypress':
                 phys_cnt += 1
             elif cat == 2:
                 spec_cnt += 1
-            if mid < len(lut.move_names):
-                mon_moves_nk.add(norm_key(lut.move_names[mid]))
 
     if item_nk == 'charizarditey':
         spec_cnt += 2
     elif item_nk == 'charizarditex':
         phys_cnt += 2
 
+    _RECOV_MOVES = {'roost', 'recover', 'slackoff', 'softboiled', 'moonlight', 'synthesis', 'morningsun', 'shoreup', 'milkdrink', 'strengthsap'}
+    _DEF_BOOST_MOVES = {'irondefense', 'cottonguard', 'acidarmor', 'barrier', 'curse', 'coil', 'bulkup'}
+    has_body_press = 'bodypress' in mon_moves_nk
+    has_recov = bool(mon_moves_nk & _RECOV_MOVES)
+    has_def_boost = bool(mon_moves_nk & _DEF_BOOST_MOVES)
+    is_def_bruiser = (has_body_press and (has_def_boost or has_recov or pr['def'] >= 100)) or (
+        pr['def'] >= 115 and has_recov and (phys_cnt + spec_cnt <= 2)
+    )
     is_phys = (phys_cnt > spec_cnt) or (phys_cnt == spec_cnt and pr['atk'] >= pr['spa'])
     is_wall = (phys_cnt + spec_cnt <= 1) or (
         max(pr['atk'], pr['spa']) <= 85 and (pr['hp'] + pr['def'] + pr['spd']) >= 260
@@ -1573,7 +1704,10 @@ def compute_trainer_slot_spread(
 
     # Gen 5 stat indices: 0=HP, 1=Atk, 2=Def, 3=Spe, 4=SpA, 5=SpD
     # Nature IDs: 0=Hardy, 2=Brave, 3=Adamant, 5=Bold, 8=Impish, 10=Timid, 13=Jolly, 15=Modest, 17=Quiet, 20=Calm, 23=Careful
-    if is_wall:
+    if is_def_bruiser:
+        opt_nature = 8 if (phys_cnt > 0 or not spec_cnt) else 5
+        primary, secondary, tertiary = 2, 0, (1 if phys_cnt > 0 else 5)
+    elif is_wall:
         if pr['def'] >= pr['spd']:
             opt_nature = 8 if is_phys else 5
             primary, secondary, tertiary = 0, 2, 5
@@ -1605,19 +1739,44 @@ def compute_trainer_slot_spread(
 
     if diff == 2:
         base_iv, key_iv, ev_budget, use_nature = _challenge_tier_params(tier, lv_ref, is_ace)
-    else:
+    elif diff == 1:
         base_iv, key_iv, ev_budget, use_nature = _normal_tier_params(tier, lv_ref, is_ace)
+    else:
+        base_iv, key_iv, ev_budget, use_nature = _easy_tier_params(tier, lv_ref, is_ace)
 
     ivs = [base_iv] * 6
     ivs[primary] = key_iv
     ivs[secondary] = key_iv
     if key_iv >= 26 and base_iv < key_iv:
         ivs[tertiary] = min(key_iv - 1, base_iv + 3)
-    if is_tr_slow and (diff == 2 or lv_ref >= 45):
+    if is_tr_slow and diff >= 1 and (diff == 2 or lv_ref >= 45):
         ivs[3] = 0
 
-    scattered = (diff == 1 and tier == 'incompetent')
+    scattered = (diff in (0, 1) and tier == 'incompetent')
     evs = _allocate_role_evs(ev_budget, primary, secondary, tertiary, scattered=scattered)
+    # Belly Drum + Sitrus Berry parity: ensure even max HP at the LIVE battle level (using real a/0/1/2 zone offset when available!)
+    if 'bellydrum' in mon_moves_nk and item_nk == 'sitrusberry' and not scattered:
+        base_lv = max(1, min(100, slot_lv or lv_ref))
+        z_off = zone_off if zone_off is not None else (4 if base_lv >= 47 else (3 if base_lv >= 35 else (2 if base_lv >= 24 else 1)))
+        eff_lv = min(100, base_lv + z_off) if diff == 2 else (max(1, base_lv - z_off) if diff == 0 else base_lv)
+        def _hp_at(hp_ev: int) -> int:
+            return ((2 * pr['hp'] + ivs[0] + (hp_ev >> 2)) * eff_lv) // 100 + eff_lv + 10
+        if _hp_at(evs[0]) % 2 == 1:
+            for step in (4, 8, 12, 16):
+                if evs[0] + step <= 252 and _hp_at(evs[0] + step) % 2 == 0:
+                    donor = next((i for i in (tertiary, secondary, primary, 5, 2, 3) if i != 0 and evs[i] >= step), None)
+                    if donor is not None:
+                        evs[donor] -= step
+                        evs[0] += step
+                    elif sum(evs) + step <= (240 if diff == 0 else 508):
+                        evs[0] += step
+                    break
+                if evs[0] >= step and _hp_at(evs[0] - step) % 2 == 0:
+                    recv = next((i for i in (tertiary, secondary, primary, 5, 2, 3) if i != 0 and evs[i] + step <= 252), None)
+                    if recv is not None:
+                        evs[0] -= step
+                        evs[recv] += step
+                        break
     nature = opt_nature if use_nature else 0
     flags = 0x07 | (0x08 if is_shiny else 0)
     return struct.pack('<BB6B6B2B', flags, nature, *ivs, *evs, 0, 0)
@@ -1661,6 +1820,7 @@ def compute_boss_slot_override(
         sid=sid, form=form, move_ids=move_ids, item_nk=item_nk,
         team_moves_nk=team_moves_nk, lut=lut, n016=n016, n021=n021,
         tier=tier, diff=diff, lv_ref=lv_ref, is_ace=is_ace, is_shiny=is_shiny,
+        slot_lv=int(mon.get('level', lv_ref)),
     )
 
 
@@ -1698,8 +1858,20 @@ def sync_boss_trainer_overrides(
     n016: ndspy.narc.NARC,
     n021: ndspy.narc.NARC,
     n091: ndspy.narc.NARC | None = None,
+    n012: ndspy.narc.NARC | None = None,
 ) -> int:
-    """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 12 TR3D table at a/0/9/2[1327]."""
+    """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 12 TR3D table at a/0/9/2[1329]."""
+    _z012_buf = bytes(n012.files[0]) if (n012 is not None and n012.files) else b''
+    def _zone_off_for_tid(t_spec: dict | None, tid_: int) -> int | None:
+        if not _z012_buf:
+            return None
+        zid = t_spec.get('zone_id') if isinstance(t_spec, dict) else None
+        if zid is None:
+            zid = {497: 561, 1059: 1087}.get(tid_)
+        if zid is not None and 0 <= int(zid) < len(_z012_buf) // 48:
+            off_val = _z012_buf[int(zid) * 48 + 35] >> 5
+            return min(4, off_val) if int(zid) < 640 and off_val == 5 else off_val
+        return None
     boss_tbl = read_boss_override_table(arm9_raw)
     orig_shiny_by_tid: dict[int, set[int]] = {}
     for idx, (tid, max_slots) in enumerate(boss_tbl):
@@ -1738,7 +1910,7 @@ def sync_boss_trainer_overrides(
         n092.files[n092_idx] = bytes(out)
         synced += 1
 
-    # 2. Build complete 1,272-trainer x 3-difficulty Law 12 TR3D table at a/0/9/2[1327]
+    # 2. Build complete 1,272-trainer x 3-difficulty Law 12 TR3D table at a/0/9/2[1329]
     tr3d = bytearray(struct.pack('<4sHHII', TR3D_MAGIC, 1, TR3D_TRAINER_COUNT, TR3D_STRIDE, 0))
     for tid in range(TR3D_TRAINER_COUNT):
         t = trainers_by_id.get(tid)
@@ -1756,6 +1928,7 @@ def sync_boss_trainer_overrides(
                     [lut.move_id(m) for m in p.get('moves', [])],
                     norm_key(p.get('item') or ''),
                     is_sh,
+                    int(p['level']),
                 ))
         elif n091 is not None and tid < len(n091.files) and tid < len(n092.files):
             raw_mons = _decode_raw_n092_party(bytes(n091.files[tid]), bytes(n092.files[tid]))
@@ -1771,7 +1944,7 @@ def sync_boss_trainer_overrides(
             for k, rm in enumerate(raw_mons):
                 it_nm = lut.item_names[rm['item_id']] if 0 < rm['item_id'] < len(lut.item_names) else ''
                 mons_meta.append((
-                    rm['species_id'], rm['form'], rm['move_ids'], norm_key(it_nm), k in sh_orig,
+                    rm['species_id'], rm['form'], rm['move_ids'], norm_key(it_nm), k in sh_orig, rm['level'],
                 ))
         else:
             tr3d.extend(b'\x00' * TR3D_STRIDE)
@@ -1781,13 +1954,14 @@ def sync_boss_trainer_overrides(
         for diff in (0, 1, 2):
             for k in range(6):
                 if k < n_mons:
-                    sid, fm, mv_ids, it_nk, is_sh = mons_meta[k]
+                    sid, fm, mv_ids, it_nk, is_sh, slv = mons_meta[k]
                     if 0 < sid < len(n016.files):
                         tr3d.extend(compute_trainer_slot_spread(
                             sid=sid, form=fm, move_ids=mv_ids, item_nk=it_nk,
                             team_moves_nk=team_moves_nk, lut=lut, n016=n016, n021=n021,
                             tier=tier, diff=diff, lv_ref=lv_ref,
-                            is_ace=(k == n_mons - 1), is_shiny=is_sh,
+                            is_ace=(k == n_mons - 1), is_shiny=is_sh, slot_lv=slv,
+                            zone_off=_zone_off_for_tid(t, tid),
                         ))
                     else:
                         tr3d.extend(b'\x00' * 16)
@@ -1815,7 +1989,7 @@ def sync_boss_trainer_overrides(
 
 
 def parse_tr3d_table(raw: bytes) -> dict[int, list[list[dict]]]:
-    """Parse a/0/9/2[1327] TR3D table -> {tid: [easy_slots, normal_slots, challenge_slots]}."""
+    """Parse a/0/9/2[1329] TR3D table -> {tid: [easy_slots, normal_slots, challenge_slots]}."""
     if len(raw) < 16:
         return {}
     magic, ver, count, stride, _ = struct.unpack_from('<4sHHII', raw, 0)
@@ -2145,9 +2319,16 @@ def sync_alternate_forms(
         # Compute Form 0 Redux deltas against vanilla
         ls0_van_raw = bytes(n018_vanilla.files[sp]) if sp < len(n018_vanilla.files) else b''
         ls0_rx_raw = bytes(n018.files[sp]) if sp < len(n018.files) else b''
-        ls0_van_mvs = {mv for _lv, mv in _read_ls_pairs(ls0_van_raw)}
+        ls0_van_pairs = _read_ls_pairs(ls0_van_raw)
+        ls0_van_min_lv: dict[int, int] = {}
+        for _lv, _mv in ls0_van_pairs:
+            if _mv not in ls0_van_min_lv or _lv < ls0_van_min_lv[_mv]:
+                ls0_van_min_lv[_mv] = _lv
         ls0_rx_pairs = _read_ls_pairs(ls0_rx_raw)
-        added_ls_pairs = [(lv, mv) for lv, mv in ls0_rx_pairs if mv not in ls0_van_mvs]
+        added_ls_pairs = [
+            (lv, mv) for lv, mv in ls0_rx_pairs
+            if mv not in ls0_van_min_lv or lv < ls0_van_min_lv[mv]
+        ]
 
         tm0_van = bytes(n016_vanilla.files[sp])[0x28:0x35]
         tm0_rx = raw0[0x28:0x35]
@@ -2185,12 +2366,15 @@ def sync_alternate_forms(
                         ls_synced += 1
                         changed_any = True
                 elif added_ls_pairs:
-                    # Preserve form-specific moves while merging every newly added Form 0 move!
-                    cur_mvs = {mv for _lv, mv in _read_ls_pairs(lsf_cur_raw)}
+                    # Preserve form-specific moves while merging every newly added or accelerated Form 0 move!
+                    cur_min_lv: dict[int, int] = {}
+                    for _lv, _mv in _read_ls_pairs(lsf_cur_raw):
+                        if _mv not in cur_min_lv or _lv < cur_min_lv[_mv]:
+                            cur_min_lv[_mv] = _lv
                     to_add = [
                         {'level': lv, 'move': lut.move_names[mv]}
                         for lv, mv in added_ls_pairs
-                        if mv not in cur_mvs and mv < len(lut.move_names)
+                        if (mv not in cur_min_lv or lv < cur_min_lv[mv]) and mv < len(lut.move_names)
                     ]
                     if to_add:
                         p_raw = bytes(n016.files[pidx])
@@ -2296,12 +2480,49 @@ def patch_gift_scripts(n056, gift_patches: list[dict], lut: BB2Lookup) -> int:
         assert got_sp == exp_sp and got_fm == exp_fm, (
             f'a/0/5/6[{scr_id}]@{off:#x}: (sp={got_sp}, fm={got_fm}) != expected ({exp_sp}, {exp_fm})'
         )
+        if 'old_level' in gp:
+            assert got_lv == int(gp['old_level']), (
+                f'a/0/5/6[{scr_id}]@{off:#x}: old_level {got_lv} != expected {int(gp["old_level"])}'
+            )
         assert 1 <= new_lv <= 100, f'Invalid gift level {new_lv}'
         struct.pack_into('<H', buf, off + 8, new_lv)
         if 'new_item' in gp:
             assert exp_op == 0x010E, f'Only 0x010E PokemonPartyAddEx supports held item patching (scr_{scr_id})'
             iid = lut.item_id(gp['new_item']) if gp['new_item'] else 0
             struct.pack_into('<H', buf, off + 16, iid)
+        n056.files[scr_id] = bytes(buf)
+        patched += 1
+    return patched
+
+
+def patch_static_encounters(n056, static_patches: list[dict], lut: BB2Lookup) -> int:
+    """Patch curated Unova postgame & Act I/II Johto static wild encounter / gift levels in a/0/5/6
+    (WildBattle 0x0174, WildBattleForm 0x0297, and GivePokemon 0x010C) in-place with strict guards."""
+    patched = 0
+    for sp_cfg in static_patches:
+        scr_id = int(sp_cfg['scr_id'])
+        off = int(sp_cfg['offset'])
+        exp_op = int(sp_cfg['opcode'])
+        exp_old = int(sp_cfg['old_level'])
+        new_lv = int(sp_cfg['new_level'])
+        assert 1 <= new_lv <= 100, f'Invalid static encounter level {new_lv}'
+        buf = bytearray(n056.files[scr_id])
+        if exp_op == 0x010C:
+            got_op, _var_ret, got_sp, _fm, got_lv = struct.unpack_from('<HHHHH', buf, off)
+            exp_sp = int(sp_cfg['species_var']) if 'species_var' in sp_cfg else lut.species_id(sp_cfg['species'])
+            assert got_op == exp_op, f'a/0/5/6[{scr_id}]@{off}: opcode {got_op:#x} != expected {exp_op:#x}'
+            assert got_sp == exp_sp, f'a/0/5/6[{scr_id}]@{off}: sp={got_sp:#x} != expected {exp_sp:#x}'
+            assert got_lv == exp_old, f'a/0/5/6[{scr_id}]@{off}: lv={got_lv} != expected {exp_old}'
+            struct.pack_into('<H', buf, off + 8, new_lv)
+        else:
+            got_op, got_sp, got_lv = struct.unpack_from('<HHH', buf, off)
+            exp_sp = int(sp_cfg['species_var']) if 'species_var' in sp_cfg else lut.species_id(sp_cfg['species'])
+            assert got_op == exp_op and exp_op in (0x0174, 0x0297), (
+                f'a/0/5/6[{scr_id}]@{off}: opcode {got_op:#x} != expected {exp_op:#x}'
+            )
+            assert got_sp == exp_sp, f'a/0/5/6[{scr_id}]@{off}: sp={got_sp:#x} != expected {exp_sp:#x}'
+            assert got_lv == exp_old, f'a/0/5/6[{scr_id}]@{off}: lv={got_lv} != expected {exp_old}'
+            struct.pack_into('<H', buf, off + 4, new_lv)
         n056.files[scr_id] = bytes(buf)
         patched += 1
     return patched
@@ -2650,6 +2871,445 @@ class ZoneHMAnalyzer:
         if any(p in rall for p in adj):
             return 'Surf+Waterfall', 8
         return 'OTHER', 9
+
+
+# =============================================================================
+# Law 8y: Canonical Logical-Area Map, Base-Stage Catchability, Multi-Area Floor
+# & Anti-Monoculture Constants (all 212 reachable Black 2 encounter tables)
+# =============================================================================
+# 7 unreachable White 2 version-exclusive tables (W2 Reversal Mtn 55..60 & W2 Route 4 105)
+W2_ONLY_ENC_IDS: frozenset[int] = frozenset({55, 56, 57, 58, 59, 60, 105})
+
+# Canonical logical-area overrides for non-HABITAT_ENC_MAP tables (Unova specials + all Johto).
+# Avoids raw a/0/1/2 place_name_id collisions where BB2 reuses Unova place IDs on Johto maps.
+_EXTRA_ENC_LOGICAL_AREAS: dict[int, str] = {
+    31: 'Victory Road',
+    135: 'Pledge Grove',
+    136: 'Flower Paradise',
+    **{e: 'Mt. Silver' for e in range(137, 145)},
+    145: 'Route 10',
+    146: 'Faraway Island',
+    147: 'Olivine City',
+    148: 'Route 29',
+    149: 'Route 30',
+    150: 'Route 31',
+    151: 'Violet City',
+    152: 'Route 32',
+    153: 'Route 33',
+    154: 'Route 34',
+    155: 'Route 35',
+    156: 'Route 36',
+    157: 'Route 37',
+    158: 'Ecruteak City',
+    159: 'Route 38',
+    160: 'Route 39',
+    161: 'Route 46',
+    162: 'Ruins of Alph',
+    163: 'Route 42',
+    164: 'Route 43',
+    165: 'Lake of Rage',
+    166: 'Route 44',
+    167: 'Blackthorn City',
+    168: 'Route 40',
+    169: 'Cianwood City',
+    170: 'Route 41',
+    171: 'Burned Tower',
+    172: 'Burned Tower',
+    173: 'Sprout Tower',
+    174: 'Sprout Tower',
+    175: 'Union Cave',
+    176: 'Union Cave',
+    177: 'Union Cave',
+    178: 'Ilex Forest',
+    179: 'Slowpoke Well',
+    180: 'Slowpoke Well',
+    181: 'National Park',
+    182: 'Route 45',
+    183: 'Route 47',
+    184: 'Route 48',
+    185: "Dragon's Den",
+    186: 'Cliff Edge Gate',
+    187: 'Tohjo Falls',
+    **{e: 'Bell Tower' for e in range(188, 198)},
+    198: 'Johto Victory Road',
+    199: 'Johto Victory Road',
+    200: 'Johto Victory Road',
+    201: 'Mt. Mortar',
+    202: 'Mt. Mortar',
+    203: 'Mt. Mortar',
+    204: 'Dark Cave',
+    205: 'Dark Cave',
+    206: 'Cherrygrove City',
+    207: 'Route 27',
+    **{e: 'Ice Path' for e in range(208, 212)},
+    212: 'Route 28',
+    213: 'Cliff Cave',
+    **{e: 'Whirl Islands' for e in range(214, 218)},
+    218: 'Ruins of Alph',
+}
+
+
+def build_enc_to_logical_area() -> dict[int, str]:
+    """Return {enc_id: logical_area_name} for all 212 reachable Black 2 encounter tables."""
+    out: dict[int, str] = {}
+    for _hidx, (_pid, label, eids) in HABITAT_ENC_MAP.items():
+        for eid in eids:
+            if eid not in W2_ONLY_ENC_IDS:
+                out[eid] = label
+    for eid, label in _EXTRA_ENC_LOGICAL_AREAS.items():
+        if eid not in W2_ONLY_ENC_IDS:
+            out[eid] = label
+    return out
+
+
+ENC_TO_LOGICAL_AREA: dict[int, str] = build_enc_to_logical_area()
+
+LAW8Y_MAX_AREAS_PER_SPECIES: int = 8
+
+# Principled Law 8y-ii Multi-Route Floor (>=2 logical areas) exemptions:
+# Starters (Law 8m), Johto Paradox landmarks, Fossils, Law 8c non-pseudo Ultra-Rares, & 6 Lore Specials.
+LAW8Y_MULTI_AREA_EXEMPT_FAMILIES: frozenset[str] = frozenset(
+    norm_key(x) for x in (
+        # 27 Starters (governed by Law 8m)
+        'Bulbasaur', 'Charmander', 'Squirtle', 'Chikorita', 'Cyndaquil', 'Totodile',
+        'Treecko', 'Torchic', 'Mudkip', 'Turtwig', 'Chimchar', 'Piplup',
+        'Snivy', 'Tepig', 'Oshawott', 'Chespin', 'Fennekin', 'Froakie',
+        'Rowlet', 'Litten', 'Popplio', 'Grookey', 'Scorbunny', 'Sobble',
+        'Sprigatito', 'Fuecoco', 'Quaxly',
+        # 14 Paradox landmarks
+        'Great Tusk', 'Scream Tail', 'Brute Bonnet', 'Flutter Mane', 'Slither Wing', 'Sandy Shocks', 'Roaring Moon',
+        'Iron Treads', 'Iron Bundle', 'Iron Hands', 'Iron Jugulis', 'Iron Moth', 'Iron Thorns', 'Iron Valiant',
+        # 15 Fossil lines
+        'Omanyte', 'Kabuto', 'Aerodactyl', 'Lileep', 'Anorith', 'Cranidos', 'Shieldon',
+        'Tirtouga', 'Archen', 'Tyrunt', 'Amaura', 'Dracozolt', 'Arctozolt', 'Dracovish', 'Arctovish',
+        # 6 Law 8c non-pseudo Ultra-Rares (all 10 Pseudos satisfy >=2 logical areas!)
+        'Feebas', 'Larvesta', 'Spiritomb', 'Rotom', 'Zorua', 'Gimmighoul',
+        # 6 Lore / Gimmick Specials
+        'Unown', 'Smeargle', 'Type: Null', 'Meltan', 'Castform', 'Kecleon',
+    )
+)
+
+# Evolving Legendaries/Mythicals exempt from Law 8y-i wild base-stage catchability
+LAW8Y_BASE_STAGE_EXEMPT: frozenset[str] = frozenset(
+    norm_key(x) for x in ('Cosmog', 'Type: Null', 'Poipole', 'Kubfu', 'Meltan')
+)
+
+# Regional base forms explicitly required by Law 8y-i alongside all Form-0 evolving base stages
+LAW8Y_REQUIRED_REGIONAL_BASES: tuple[tuple[str, int], ...] = (
+    ('Rattata', 1), ('Sandshrew', 1), ('Vulpix', 1), ('Diglett', 1), ('Meowth', 1), ('Meowth', 2),
+    ('Growlithe', 1), ('Geodude', 1), ('Ponyta', 1), ('Slowpoke', 1), ("Farfetch'd", 1),
+    ('Grimer', 1), ('Voltorb', 1), ('Wooper', 1), ('Qwilfish', 1), ('Sneasel', 1),
+    ('Corsola', 1), ('Zigzagoon', 1), ('Darumaka', 1), ('Yamask', 1), ('Zorua', 1),
+    ('Basculin', 2), ('Shellos', 1),
+)
+
+
+# =============================================================================
+# Law 3 (Battle Facilities): Battle Subway & PWT RNG-Cheese Sanitizer
+#   Eliminates BrightPowder, Lax Incense, Quick Claw, King's Rock, Razor Fang,
+#   Double Team, Minimize, Swagger, and OHKO moves across all 6 facility NARCs.
+# =============================================================================
+BATTLE_FACILITY_NARCS: tuple[str, ...] = (
+    'a/2/1/1',  # Battle Subway Pokémon sets (1,658)
+    'a/2/5/0',  # PWT Driftveil / Rental / Mix sets (1,000)
+    'a/2/5/3',  # PWT Unova / Type Experts sets (1,000)
+    'a/2/5/6',  # PWT World Leaders / Champions sets (1,000)
+    'a/2/5/7',  # PWT Download / Mirror Subway sets (1,000)
+    'a/2/6/1',  # PWT Gym Leaders / Masters sets (1,478)
+)
+
+_FACILITY_ITEM_REPLACEMENTS: dict[str, str] = {
+    'brightpowder': 'Sitrus Berry',
+    'laxincense':   'Sitrus Berry',
+    'quickclaw':    'Lum Berry',
+    'kingsrock':    'Scope Lens',
+    'razorfang':    'Scope Lens',
+}
+
+_FACILITY_MOVE_FALLBACKS: dict[str, tuple[str, ...]] = {
+    'doubleteam': (
+        'Protect', 'Substitute', 'Recover', 'Roost', 'Moonlight', 'Synthesis', 'Softboiled',
+        'Rest', 'Calm Mind', 'Bulk Up', 'Swords Dance', 'Nasty Plot', 'Agility', 'Toxic',
+        'Will-O-Wisp', 'Thunder Wave', 'Taunt', 'Encore', 'Light Screen', 'Reflect',
+        'Quick Attack', 'Ice Beam', 'Thunderbolt', 'Flamethrower', 'Shadow Ball', 'Return',
+    ),
+    'minimize': (
+        'Protect', 'Substitute', 'Recover', 'Softboiled', 'Moonlight', 'Rest', 'Calm Mind',
+        'Acid Armor', 'Iron Defense', 'Toxic', 'Thunder Wave', 'Flamethrower', 'Ice Beam',
+        'Sludge Bomb', 'Shadow Ball', 'Return',
+    ),
+    'swagger': (
+        'Taunt', 'Toxic', 'Thunder Wave', 'Will-O-Wisp', 'Encore', 'Foul Play', 'Knock Off',
+        'Crunch', 'Dark Pulse', 'Swords Dance', 'Work Up', 'Bulk Up', 'Protect', 'Substitute',
+        'Return', 'Facade',
+    ),
+    'sheercold': (
+        'Ice Beam', 'Blizzard', 'Icicle Crash', 'Freeze-Dry', 'Avalanche', 'Ice Punch',
+        'Ice Shard', 'Surf', 'Hydro Pump', 'Protect', 'Substitute', 'Return',
+    ),
+    'fissure': (
+        'Earthquake', 'Earth Power', 'Drill Run', 'High Horsepower', 'Bulldoze', 'Rock Slide',
+        'Stone Edge', 'Superpower', 'Iron Head', 'Body Slam', 'Protect', 'Return',
+    ),
+    'horndrill': (
+        'Megahorn', 'Iron Head', 'Smart Strike', 'Drill Run', 'Earthquake', 'Waterfall',
+        'Liquidation', 'Body Slam', 'Double-Edge', 'Return', 'Facade', 'Protect',
+    ),
+    'guillotine': (
+        'X-Scissor', 'Close Combat', 'Brick Break', 'Night Slash', 'Crunch', 'Knock Off',
+        'Iron Head', 'Crabhammer', 'Liquidation', 'Rock Slide', 'Swords Dance', 'Return', 'Protect',
+    ),
+    'acupressure': (
+        'Swords Dance', 'Bulk Up', 'Calm Mind', 'Hone Claws', 'Coil', 'Work Up',
+        'Agility', 'Protect', 'Substitute', 'Toxic', 'Knock Off', 'Crunch',
+    ),
+    'metronome': (
+        'Body Slam', 'Return', 'Play Rough', 'Moonblast', 'Dazzling Gleam', 'Psychic',
+        'Flamethrower', 'Ice Beam', 'Thunderbolt', 'Shadow Ball', 'Brick Break', 'Protect',
+    ),
+}
+
+
+def sanitize_battle_facility_narc(
+    narc: ndspy.narc.NARC,
+    lut: BB2Lookup,
+    n016: ndspy.narc.NARC,
+    n018: ndspy.narc.NARC,
+    n021: ndspy.narc.NARC,
+    tm_bit_by_move: dict[int, int] | None = None,
+) -> tuple[int, int]:
+    """Sanitize Law 3 RNG-cheese items & moves in-place across a 16-byte Battle Subway/PWT NARC.
+
+    Returns (items_replaced, moves_replaced).
+    """
+    item_map: dict[int, int] = {
+        lut.item_id(k): lut.item_id(v)
+        for k, v in _FACILITY_ITEM_REPLACEMENTS.items()
+    }
+    move_map: dict[int, list[int]] = {}
+    for k, cands in _FACILITY_MOVE_FALLBACKS.items():
+        try:
+            bmid = lut.move_id(k)
+        except KeyError:
+            continue
+        cids: list[int] = []
+        for cn in cands:
+            try:
+                cids.append(lut.move_id(cn))
+            except KeyError:
+                pass
+        move_map[bmid] = cids
+    banned_mids = set(move_map.keys())
+    protect_id = lut.move_id('Protect')
+    cb_iid = lut.item_id('Choice Band')
+    cs_iid = lut.item_id('Choice Scarf')
+    csp_iid = lut.item_id('Choice Specs')
+    choice_iids = {cb_iid, cs_iid, csp_iid}
+    av_iid = lut.item_id('Assault Vest')
+    bs_iid = lut.item_id('Black Sludge')
+    sitrus_iid = lut.item_id('Sitrus Berry')
+    trick_mids = {lut.move_id('Trick'), lut.move_id('Switcheroo')}
+
+    # Cache per-(species, form) legal move pools (level-up + TM01..TM95)
+    pool_cache: dict[tuple[int, int], list[int]] = {}
+
+    def _legal_pool(sid: int, fm: int) -> list[int]:
+        key = (sid, fm)
+        if key in pool_cache:
+            return pool_cache[key]
+        mvs: list[int] = []
+        seen: set[int] = set()
+        if 0 < sid < len(n016.files):
+            pidx = get_personal_entry_idx(n016, sid, fm)
+            if pidx < len(n018.files):
+                ls_raw = bytes(n018.files[pidx])
+                for off_l in range(0, len(ls_raw) - 3, 4):
+                    mid, _lv = struct.unpack_from('<HH', ls_raw, off_l)
+                    if mid == 0xFFFF and _lv == 0xFFFF:
+                        break
+                    if mid > 0 and mid not in banned_mids and mid not in seen:
+                        seen.add(mid)
+                        mvs.append(mid)
+            if tm_bit_by_move and pidx < len(n016.files):
+                pbuf = bytes(n016.files[pidx])
+                if len(pbuf) >= 53:
+                    tm_bytes = pbuf[40:53]
+                    for mid, bit_i in tm_bit_by_move.items():
+                        if mid not in banned_mids and mid not in seen:
+                            if (tm_bytes[bit_i >> 3] >> (bit_i & 7)) & 1:
+                                seen.add(mid)
+                                mvs.append(mid)
+        pool_cache[key] = mvs
+        return mvs
+
+    items_fixed = 0
+    moves_fixed = 0
+    for idx, raw in enumerate(narc.files):
+        if len(raw) != 16:
+            continue
+        sp, m1, m2, m3, m4, ev, nat, it, fm = struct.unpack('<HHHHHBBHH', raw)
+        changed = False
+        if it in item_map:
+            it = item_map[it]
+            items_fixed += 1
+            changed = True
+        elif it == bs_iid and 0 < sp < len(n016.files):
+            pidx_bs = get_personal_entry_idx(n016, sp, fm)
+            pr_bs = read_personal(bytes(n016.files[pidx_bs]))
+            if pr_bs['type1'] != 3 and pr_bs['type2'] != 3:
+                it = sitrus_iid
+                items_fixed += 1
+                changed = True
+        mvs = [m1, m2, m3, m4]
+        seen_in_set: set[int] = set()
+        dup_slots: set[int] = set()
+        for slot_i, mv in enumerate(mvs):
+            if mv > 0:
+                if mv in seen_in_set:
+                    dup_slots.add(slot_i)
+                else:
+                    seen_in_set.add(mv)
+        has_trick = any(m in trick_mids for m in mvs)
+        anti_syn_slots: set[int] = set()
+        if (it in choice_iids and not has_trick) or it == av_iid:
+            for slot_i, mv in enumerate(mvs):
+                if 0 < mv < len(n021.files) and n021.files[mv][2] == 0:
+                    anti_syn_slots.add(slot_i)
+        if any(m in banned_mids for m in mvs) or dup_slots or anti_syn_slots:
+            legal = _legal_pool(sp, fm)
+            legal_set = set(legal)
+            for slot_i, mv in enumerate(mvs):
+                if mv not in banned_mids and slot_i not in dup_slots and slot_i not in anti_syn_slots:
+                    continue
+                need_dmg = slot_i in anti_syn_slots or (it in choice_iids and not has_trick) or it == av_iid
+                pref_cat = 1 if it == cb_iid else (2 if it == csp_iid else 0)
+                cur_set = set(mvs)
+                rep = 0
+                # 1. Prefer curated role-matched fallback that is actually legal for this species
+                for cand in move_map.get(mv, ()):
+                    if cand in legal_set and cand not in cur_set:
+                        if need_dmg and (cand >= len(n021.files) or n021.files[cand][2] == 0):
+                            continue
+                        rep = cand
+                        break
+                # 2. Fallback to highest-BP legal non-banned move from the species' own movepool
+                if rep == 0 and legal:
+                    best_score = -1
+                    for cand in legal:
+                        if cand in cur_set or cand >= len(n021.files):
+                            continue
+                        cat = n021.files[cand][2]
+                        bp = n021.files[cand][3]
+                        if need_dmg and (cat == 0 or bp == 0):
+                            continue
+                        score = bp + (25 if pref_cat and cat == pref_cat else 0)
+                        if score > best_score:
+                            best_score = score
+                            rep = cand
+                # 3. Last resort (e.g. gimmick species): Protect or first non-duplicate fallback
+                if rep == 0:
+                    for cand in ([lut.move_id('Return')] if need_dmg else [protect_id]) + list(move_map.get(mv, ())):
+                        if cand not in cur_set:
+                            rep = cand
+                            break
+                mvs[slot_i] = rep
+                moves_fixed += 1
+                changed = True
+        # Retyped-STAB rescue: if a facility set carries damaging moves but ZERO damaging moves matching its current Redux typing,
+        # upgrade its weakest non-STAB damaging slot to the strongest legal damaging STAB move!
+        if 0 < sp < len(n016.files):
+            pidx_st = get_personal_entry_idx(n016, sp, fm)
+            pr_st = read_personal(bytes(n016.files[pidx_st]))
+            cur_types = {pr_st['type1'], pr_st['type2']}
+            dmg_slots = [
+                (si, m, n021.files[m][0], n021.files[m][2], n021.files[m][3])
+                for si, m in enumerate(mvs)
+                if 0 < m < len(n021.files) and n021.files[m][2] in (1, 2) and n021.files[m][3] > 0
+            ]
+            if dmg_slots and not any(mt in cur_types for _, _, mt, _, _ in dmg_slots):
+                legal_st = _legal_pool(sp, fm)
+                pref_cat_st = 1 if (it == cb_iid or pr_st['atk'] > pr_st['spa']) else 2
+                cur_set_st = set(mvs)
+                best_stab = 0
+                best_stab_sc = -1
+                for cand in legal_st:
+                    if cand in cur_set_st or cand >= len(n021.files):
+                        continue
+                    mt, mc, mbp = n021.files[cand][0], n021.files[cand][2], n021.files[cand][3]
+                    if mt not in cur_types or mc not in (1, 2) or mbp < 40:
+                        continue
+                    sc = mbp + (30 if mc == pref_cat_st else 0)
+                    if sc > best_stab_sc:
+                        best_stab_sc = sc
+                        best_stab = cand
+                if best_stab:
+                    weak_si = min(dmg_slots, key=lambda x: x[4])[0]
+                    mvs[weak_si] = best_stab
+                    moves_fixed += 1
+                    changed = True
+        # Fix Choice Band / Choice Specs damage-category mismatches (preserving Trick/Switcheroo)
+        if it in (cb_iid, csp_iid) and not any(m in trick_mids for m in mvs):
+            cats_final = [n021.files[m][2] for m in mvs if 0 < m < len(n021.files)]
+            if it == cb_iid and 1 not in cats_final:
+                it = csp_iid if 2 in cats_final else sitrus_iid
+                items_fixed += 1
+                changed = True
+            elif it == csp_iid and 2 not in cats_final:
+                it = cb_iid if 1 in cats_final else sitrus_iid
+                items_fixed += 1
+                changed = True
+        if changed:
+            narc.files[idx] = struct.pack('<HHHHHBBHH', sp, mvs[0], mvs[1], mvs[2], mvs[3], ev, nat, it, fm)
+    return items_fixed, moves_fixed
+
+
+def patch_egg_moves(n124: ndspy.narc.NARC, egg_additions: list[dict], lut: BB2Lookup) -> tuple[int, int]:
+    """Patch curated STAB Egg Moves into a/1/2/4 for Redux-retyped evolutionary lines.
+    Format per species file: u16 count + count * u16 move_id.
+    Returns (species_patched, moves_added).
+    """
+    sp_patched = 0
+    mv_added = 0
+    for entry in egg_additions:
+        sid = lut.species_id(entry['species'])
+        if sid <= 0 or sid >= len(n124.files):
+            continue
+        raw = bytes(n124.files[sid])
+        if len(raw) >= 2:
+            cnt = struct.unpack_from('<H', raw, 0)[0]
+            cur = [struct.unpack_from('<H', raw, 2 + 2 * i)[0] for i in range(min(cnt, (len(raw) - 2) // 2))]
+        else:
+            cur = []
+        added_here = 0
+        for mv_nm in entry.get('add_moves', []):
+            mid = lut.move_id(mv_nm)
+            if mid > 0 and mid not in cur:
+                cur.append(mid)
+                added_here += 1
+        if added_here:
+            n124.files[sid] = struct.pack('<H', len(cur)) + b''.join(struct.pack('<H', m) for m in cur)
+            sp_patched += 1
+            mv_added += added_here
+    return sp_patched, mv_added
+
+
+def normalize_postgame_challenge_offsets(n012: ndspy.narc.NARC) -> int:
+    """Normalize Unova postgame zones (zid < 640) whose native Challenge level offset (byte 35 >> 5)
+    is +5 down to +4 so 100% of Unova postgame & Johto zones match src/payload.c chal_rx's +4 cap!
+    Returns count of normalized zones.
+    """
+    buf = bytearray(n012.files[0])
+    fixed = 0
+    for zid in range(min(640, len(buf) // 48)):
+        off = zid * 48 + 35
+        if (buf[off] >> 5) == 5:
+            buf[off] = (buf[off] & 0x1F) | (4 << 5)
+            fixed += 1
+    n012.files[0] = bytes(buf)
+    return fixed
+
+
+
 
 
 

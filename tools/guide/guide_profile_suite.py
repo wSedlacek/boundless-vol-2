@@ -128,7 +128,17 @@ def build_profile_datasets(
         if ez_m >= 0 and m.get('title'):
             enc_to_rom_name[ez_m] = m['title']
 
-    # 2. Zone Recommender dataset: all 219 Redux encounter tables -> seasonal species IDs + guide anchor
+    # 2. Zone Recommender dataset: decode directly from compiled a/1/2/7 using active rate bytes & real season count
+    n127 = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/2/7')])
+    _ENC_METHODS_BIN = (
+        (0,   8, 12),  # grass
+        (1,  56, 12),  # dark_grass
+        (2, 104, 12),  # shimmering_grass
+        (3, 152,  5),  # surf
+        (4, 172,  5),  # rippling_surf
+        (5, 192,  5),  # super_rod
+        (6, 212,  5),  # rippling_rod
+    )
     enc_to_zid: dict[int, int] = {}
     for m in maps_manifest:
         ez = int(m.get('enc_id', -1))
@@ -136,40 +146,36 @@ def build_profile_datasets(
             enc_to_zid[ez] = int(m['zid'])
     pf_zone_dex: list[list] = []
     enc_zones_by_sp: dict[int, list[tuple[str, str]]] = defaultdict(list)
+    n_sp_max = len(lut.species_names)
     for loc in enc_all:
         eid = int(loc['enc_id'])
+        if eid >= len(n127.files):
+            continue
+        raw_e = bytes(n127.files[eid])
+        n_s = len(raw_e) // 232
+        if n_s < 1:
+            continue
         raw_znm = str(loc.get('name') or '').strip()
         if not raw_znm or raw_znm.startswith('Zone enc_'):
             znm = enc_to_rom_name.get(eid) or f'Zone #{eid}'
         else:
             znm = raw_znm
         zid_m = enc_to_zid.get(eid)
-        anc = f'zone-{zid_m}' if zid_m is not None else f'enc-{eid}'
+        anc = f'zone-{zid_m}' if zid_m is not None else f'enc-card-{eid}'
         season_sets: list[list[int]] = []
         union_sids: set[int] = set()
-        base_methods = loc.get('methods') or {}
-        sm_obj = loc.get('season_methods') or {}
         for s_idx in range(4):
-            # Merge base methods with any seasonal overrides (keys '0'..'3')
-            merged_m = dict(base_methods)
-            ov = sm_obj.get(str(s_idx)) or {}
-            if isinstance(ov, dict):
-                merged_m.update(ov)
+            b = min(s_idx, n_s - 1) * 232
             s_ids: set[int] = set()
-            for method_list in merged_m.values():
-                if not isinstance(method_list, list):
+            for r_off, sl_off, sl_cnt in _ENC_METHODS_BIN:
+                if raw_e[b + r_off] == 0:
                     continue
-                for slot in method_list:
-                    sp_nm = slot.get('species') if isinstance(slot, dict) else None
-                    if not sp_nm:
-                        continue
-                    try:
-                        sid_w = int(lut.species_id(sp_nm))
-                        if 1 <= sid_w <= 1025:
-                            s_ids.add(sid_w)
-                            union_sids.add(sid_w)
-                    except Exception:
-                        pass
+                for k in range(sl_cnt):
+                    sp_raw = struct.unpack_from('<H', raw_e, b + sl_off + k * 4)[0]
+                    sid_w = sp_raw & 0x7FF
+                    if 1 <= sid_w < n_sp_max:
+                        s_ids.add(sid_w)
+                        union_sids.add(sid_w)
             season_sets.append(sorted(s_ids))
         if union_sids:
             pf_zone_dex.append([eid, znm, anc, season_sets])

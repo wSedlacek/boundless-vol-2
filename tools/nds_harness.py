@@ -131,8 +131,6 @@ def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
     rel_map = {
         "redux": "build/bb2_enhanced_redux.nds",
         "enhanced": "roms/boundless_black2_enhanced.nds",
-        "nuzlocke": "build/bb2_enhanced_nuzlocke.nds",
-        "redux-nuzlocke": "build/bb2_enhanced_redux_nuzlocke.nds",
     }
     rel = rel_map.get(variant)
     if rel:
@@ -568,7 +566,7 @@ def main() -> int:
     p_run = sub.add_parser("run", help="Run one or more named NDS scenarios")
     p_run.add_argument("target", nargs="?", default=None, help="Scenario name or 'all'")
     p_run.add_argument("--tag", default=None, help="Run all scenarios matching tag")
-    p_run.add_argument("--variant", default=None, help="ROM variant override (redux, enhanced, nuzlocke)")
+    p_run.add_argument("--variant", default=None, help="ROM variant override (redux, enhanced)")
     p_run.add_argument("--rom", default=None, help="Explicit .nds ROM path")
     p_run.add_argument("--no-cache", action="store_true", help="Disable boot savestate caching")
 

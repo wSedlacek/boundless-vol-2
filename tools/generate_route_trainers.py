@@ -165,15 +165,17 @@ def main() -> None:
                 pass
         conn.close()
 
-    # Load existing curated trainers & Johto level polish bands
+    # Hard safety guard: never overwrite curated trainers_routes.json unless explicitly requested!
+    if (REDUX_DIR / 'trainers_routes.json').exists() and '--force-overwrite-curated' not in sys.argv:
+        raise SystemExit(
+            'Refusing to overwrite hand-curated data/redux/trainers_routes.json! '
+            'Edit trainers_routes.json directly or pass --force-overwrite-curated intentionally.'
+        )
+
+    # Load existing curated trainers (trainer_polish.json retired — all 1,139 trainers are curated directly)
     curated_ids = {int(t['id']) for t in json.loads((REDUX_DIR / 'trainers_unova.json').read_text())['trainers']}
     curated_ids |= {int(t['id']) for t in json.loads((REDUX_DIR / 'trainers_johto.json').read_text())['trainers']}
-
     johto_band: dict[int, tuple[int, int]] = {}
-    for band in json.loads((REDUX_DIR / 'trainer_polish.json').read_text()).get('level_bands', []):
-        tmin, tmax = int(band['min_level']), int(band['max_level'])
-        for tid in band.get('trainer_ids', []):
-            johto_band[int(tid)] = (tmin, tmax)
 
     # Pre-cache level-up learnsets per (personal_idx, max_lv)
     def get_lu(pidx: int, max_lv: int) -> set[int]:

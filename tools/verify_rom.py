@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r27, Definitive v1.1.0.5 moves, Nuzlocke isolation, and asset integrity verification."""
+"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r27 (incl. built-in Nuzlocke), Definitive v1.1.0.5 moves, and asset integrity verification."""
 import argparse
 import base64
 import hashlib
@@ -10,8 +10,8 @@ from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     encode_thumb_r3_veneer, build_dex_preevo_table,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
-    remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
+    remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
+    HOOK_SITES, ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
     ARM9_PTR_HOOK_SITES, ARM9_BYTE_PATCHES, OVERLAY_PTR_HOOKS,
     AL4_ENTRY_HOOK_SITES, AL4_BL_HOOK_SITES, AL4_PTR_HOOK_SITES, AL6_ENTRY_HOOK_SITES,
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
@@ -19,16 +19,15 @@ from tools.build_patch import (
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, load_dexnav_binaries, patch_pokedex_navbar_sprites,
     build_intro_white2_skin_bmds,
-    COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
+    COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
-    ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
+    ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_NEW_SIZE,
     OV166_HEAP52_MOV_ADDR,
     OW_NEW_AL6_BASE, OW_NEW_AL7_BASE, OW_NEW_BSS_BASE, OW_BSS_SIZE, OW_AL4_HOOK_ADDR,
-    DEF_MOVES_BASE_IN_AL6, DEF_MOVES_BASE_AL9, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
+    DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
     DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI,
     DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
-    NUZ_ARM9_STATIC_REVERTS, NUZ_AL4_REVERT_ADDR, NUZ_STRIP_OVS,
-    NUZ_AL6_DEAD_CODE_LO, NUZ_AL6_DEAD_CODE_HI, NUZ_AL6_DEAD_RODATA_LO, NUZ_AL6_DEAD_RODATA_HI,
+    NUZ_ARM9_STATIC_HOOKS, NUZ_AL4_FLAG_ADDR, NUZ_BATTLE_STYLE_ADDR,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
 )
 
@@ -46,21 +45,18 @@ def crc16_modbus(data: bytes) -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or +Layer 2b Nuzlocke)')
-    parser.add_argument('--with-nuzlocke', action='store_true',
-                        help='Verify optional Layer 2b +Nuzlocke build instead of Layer 1 Base')
+    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or Layer 2 Redux)')
     parser.add_argument('--with-redux', action='store_true',
-                        help='Allow Layer 2a Redux data NARC edits (a/0/1/6, 0/1/9, 0/2/1, 0/9/1, 0/9/2, 1/2/7, 2/8/2, 2/8/3)')
+                        help='Allow Layer 2 Redux data NARC edits (a/0/1/6, 0/1/9, 0/2/1, 0/9/1, 0/9/2, 1/2/7, 2/8/2, 2/8/3)')
     parser.add_argument('--rom', default=None,
-                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds or build/bb2_enhanced_nuzlocke.nds)')
+                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds)')
     args = parser.parse_args()
-    with_nuzlocke = args.with_nuzlocke
     with_redux = args.with_redux
-    enh_path = args.rom or ('build/bb2_enhanced_nuzlocke.nds' if with_nuzlocke else 'roms/boundless_black2_enhanced.nds')
-    def_moves_base = get_def_moves_base(with_nuzlocke)
+    enh_path = args.rom or 'roms/boundless_black2_enhanced.nds'
+    def_moves_base = DEF_MOVES_BASE
     bb_path = 'roms/boundless_black2.nds'
     cw_path = 'roms/cascade_white.nds'
-    print(f'=== Verifying {enh_path} (with_nuzlocke={with_nuzlocke}, with_redux={with_redux}) ===')
+    print(f'=== Verifying {enh_path} (with_redux={with_redux}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -91,12 +87,11 @@ def main():
     r_def = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     r_bb = ndspy.rom.NintendoDSRom.fromFile(bb_path)
     r_cw = ndspy.rom.NintendoDSRom.fromFile(cw_path)
-    r_nuz = ndspy.rom.NintendoDSRom.fromFile(NUZ_BASE_ROM_PATH) if not with_nuzlocke else None
     ost_c = load_ost_patch_data()
     ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
 
-    # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs in both Base and +Nuzlocke)
+    # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)
     a9_bb  = blz_decompress(bytes(r_bb.arm9))
@@ -113,11 +108,11 @@ def main():
     expected_segs = 9
     assert mp_enh[5] == 0 and len(segs_enh_list) == expected_segs
 
-    # Verify ARM9 static Nuzlocke hooks are reverted in Base and kept in +Nuzlocke
-    for s_addr, s_len in NUZ_ARM9_STATIC_REVERTS:
+    # Verify built-in Layer 1 Nuzlocke ARM9 static hooks match Collection r27
+    for s_addr, s_len in NUZ_ARM9_STATIC_HOOKS:
         soff = s_addr - 0x02004000
-        expected_static = a9_col[soff : soff + s_len] if with_nuzlocke else a9_bb[soff : soff + s_len]
-        assert a9_enh[soff : soff + s_len] == expected_static, f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
+        assert a9_enh[soff : soff + s_len] == a9_col[soff : soff + s_len], f'ARM9 static Nuzlocke mismatch at {s_addr:#x}'
+        assert a9_enh[soff : soff + s_len] != a9_bb[soff : soff + s_len], f'ARM9 static Nuzlocke hook missing at {s_addr:#x}'
 
     # Verify ARM9 static entry hooks, BL hooks, ptr swaps, and bugfix byte patches
     for arm9_addr, sym_name, _ in ARM9_ENTRY_HOOK_SITES:
@@ -145,20 +140,19 @@ def main():
 
     with open('build/payload.bin', 'rb') as f:
         payload_bin = f.read()
-    expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs(with_nuzlocke=with_nuzlocke)
+    expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs()
     expected_def_moves = build_definitive_moves_al9(segs_def_list, def_moves_base=def_moves_base)
 
-    # Verify AL[0..6] match Collection (+ OST AL[4] + Def moves AL[4]/AL[5] + OW AL[4] + Nuzlocke strip in Base)
+    # Verify AL[0..6] match Collection r27 (incl. built-in Nuzlocke) + OST AL[4] + Def moves AL[4]/AL[5] + OW AL[4]
     for i in range(7):
         addr, data, sinit, bss = segs_enh_list[i]
         c_addr, c_data, c_sinit, c_bss = segs_col_list[i]
-        assert addr == c_addr and sinit == c_sinit and bss == c_bss
+        exp_bss = 0x280 if i == 6 else c_bss
+        assert addr == c_addr and sinit == c_sinit and bss == exp_bss
         if i == 4:
             expected_al4 = bytearray(c_data)
             bb4, ost4, def4 = segs_bb_list[4][1], segs_ost_list[4][1], segs_def_list[4][1]
-            if not with_nuzlocke:
-                nrel = NUZ_AL4_REVERT_ADDR - addr
-                expected_al4[nrel] = bb4[nrel]
+            assert data[NUZ_AL4_FLAG_ADDR - addr] == 0x0F, 'Missing built-in Nuzlocke AL[4] intro hook!'
             for j in range(len(bb4)):
                 if ost4[j] != bb4[j]:
                     expected_al4[j] = ost4[j]
@@ -219,11 +213,9 @@ def main():
             for b_addr, _, b_new, _ in AL6_BYTE_PATCHES:
                 b_rel = b_addr - COL_AL6_ADDR
                 expected_al6[b_rel : b_rel + len(b_new)] = b_new
-            if not with_nuzlocke:
-                c_lo, c_hi = NUZ_AL6_DEAD_CODE_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_CODE_HI - COL_AL6_ADDR
-                r_lo, r_hi = NUZ_AL6_DEAD_RODATA_LO - COL_AL6_ADDR, NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
-                expected_al6[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
-                expected_al6[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
+            assert struct.unpack_from('<I', data, NUZ_BATTLE_STYLE_ADDR - COL_AL6_ADDR)[0] == 0xB5704B0C, (
+                'Missing built-in Nuzlocke B2_Nuzlocke_GetBattleStyle in AL[6]!'
+            )
             assert data == expected_al6, 'Autoload segment 6 mismatch!'
         else:
             assert data == c_data, f'Autoload segment {i} ({addr:#x}) mismatch!'
@@ -241,11 +233,11 @@ def main():
     al7_ow7_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR
     assert bytes(al7_data[al7_ow6_off : al7_ow6_off + len(expected_ow_al6)]) == expected_ow_al6
     assert bytes(al7_data[al7_ow7_off : al7_ow7_off + len(expected_ow_al7)]) == expected_ow_al7
-    assert al8_addr == DEF_MOVES_BASE_AL9 and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
+    assert al8_addr == DEF_MOVES_BASE and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
     assert bytes(al8_data) == bytes(expected_def_moves)
 
-    expected_arena = (DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF
-    expected_h1 = NDS_HEAP1_NUZ_SIZE if with_nuzlocke else NDS_HEAP1_BASE_SIZE
+    expected_arena = (DEF_MOVES_BASE + DEF_MOVES_TOTAL_SIZE + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF
+    expected_h1 = NDS_HEAP1_NEW_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
     assert new_arena == expected_arena, f'Expected ArenaLo {expected_arena:#x}, got {new_arena:#x}'
@@ -254,16 +246,15 @@ def main():
     assert new_arena + 0x6000 + h1_sz <= 0x023DE000
     print(f'[PASS] ARM9 autoload simulation: {expected_segs} segments verified (Def moves @ {def_moves_base:#x}..{def_moves_base + DEF_MOVES_TOTAL_SIZE:#x}, ArenaLo={new_arena:#x}, Heap1={h1_sz:#x})')
 
-    # 3. Verify ALL hooks across patched overlays and confirm all other overlays match Collection r26 untouched
+    # 3. Verify ALL hooks across patched overlays and confirm all other overlays match Collection r27 (incl. Nuzlocke) untouched
     tbl_enh = r_enh.arm9OverlayTable
     tbl_col = r_col.arm9OverlayTable
     tbl_bb  = r_bb.arm9OverlayTable
     tbl_def = r_def.arm9OverlayTable
-    tbl_nuz = r_nuz.arm9OverlayTable if r_nuz is not None else None
     assert len(tbl_enh) == len(tbl_col) == len(tbl_bb)
 
     bl_map = {}
-    for oid, addr, sn, _ in get_hook_sites(with_nuzlocke):
+    for oid, addr, sn, _ in HOOK_SITES:
         bl_map.setdefault(oid, []).append((addr, syms[sn], sn))
     entry_map = {}
     for oid, addr, sn, _ in ENTRY_HOOK_SITES:
@@ -275,8 +266,12 @@ def main():
     for oid, addr, sn, _ in OVERLAY_PTR_HOOKS:
         ptr_hook_map.setdefault(oid, []).append((addr, syms[sn] | 1, sn))
     patched_ovs = set(bl_map) | set(entry_map) | set(byte_patch_map) | set(ptr_hook_map) | {166, 170}
-    if not with_nuzlocke:
-        patched_ovs |= set(NUZ_STRIP_OVS)
+
+    with open('build/ov140_ext.bin', 'rb') as of:
+        ov140_ext = bytearray(of.read())
+    if len(ov140_ext) % 4:
+        ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
+    ov140_ext = bytes(ov140_ext)
 
     with open('build/pokedex_ext.bin', 'rb') as pf:
         pokedex_ext = bytearray(pf.read())
@@ -295,8 +290,14 @@ def main():
     for off in range(0, len(tbl_enh), 32):
         oid, ram, rsz, bss, si, se, fid, cf = struct.unpack_from('<8I', tbl_enh, off)
         oid_c, ram_c, rsz_c, bss_c, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_col, off)
-        exp_rsz = (rsz_c + len(pokedex_ext)) if oid == 302 else rsz_c
+        exp_rsz = (rsz_c + len(pokedex_ext)) if oid == 302 else ((rsz_c + len(ov140_ext)) if oid == 140 else rsz_c)
         assert oid == oid_c and ram == ram_c and rsz == exp_rsz
+        if oid == 140:
+            bss_s = syms['__ov140_ext_bss_start']
+            bss_e = syms['__ov140_ext_bss_end']
+            assert bss_s == ram + rsz, f'OV 140 BSS start {bss_s:#x} != ram+rsz {ram + rsz:#x}'
+            exp_bss = max(bss_c, ((bss_e - bss_s) + 0xFF) & ~0xFF)
+            assert bss == exp_bss, f'OV 140 bssSize {bss:#x} != expected {exp_bss:#x}'
         if oid == 302:
             bss_s = syms['__dex_ext_bss_start']
             bss_e = syms['__dex_ext_bss_end']
@@ -316,14 +317,6 @@ def main():
             assert ((cf >> 24) & 1) == 0
             d_enh = bytes(r_enh.files[fid])
             d_col = bytearray(blz_decompress(bytes(r_col.files[fid_c])) if ((cf_c >> 24) & 1) else bytes(r_col.files[fid_c]))
-            if not with_nuzlocke and oid in NUZ_STRIP_OVS:
-                _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
-                _, _, _, _, _, _, fid_n, cf_n = struct.unpack_from('<8I', tbl_nuz, off)
-                d_bb_ov  = blz_decompress(bytes(r_bb.files[fid_b])) if ((cf_b >> 24) & 1) else bytes(r_bb.files[fid_b])
-                d_nuz_ov = blz_decompress(bytes(r_nuz.files[fid_n])) if ((cf_n >> 24) & 1) else bytes(r_nuz.files[fid_n])
-                for j in range(len(d_bb_ov)):
-                    if d_nuz_ov[j] != d_bb_ov[j]:
-                        d_col[j] = d_bb_ov[j]
             if oid == 36:
                 _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
                 d_bb36 = blz_decompress(bytes(r_bb.files[fid_b]))
@@ -350,6 +343,8 @@ def main():
                             old_t = decode_thumb_bl(ram + hoff, d_def167[hoff:hoff + 4])
                             if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
                                 d_col[hoff:hoff + 4] = encode_thumb_bl(ram + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
+            if oid == 140:
+                d_col.extend(ov140_ext)
             if oid == 302:
                 d_col.extend(pokedex_ext)
             assert len(d_enh) == len(d_col) == rsz
@@ -466,7 +461,10 @@ def main():
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
-        expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3'})
+        expected_changed = sorted(set(expected_changed) | {
+            'a/0/1/2', 'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',
+            'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
+        })
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Pokédex 5-Tab NavBar Sprites (a/1/5/7[13, 28, 45]) in all builds
@@ -551,14 +549,18 @@ def main():
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
+        elif with_redux and idx in (396, 402, 442, 444, 450, 451, 471):
+            if idx == 396:
+                _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
+            elif idx == 402:
+                _verify_gen5_forward_key(bytes(n002_enh.files[402]), [1, 473], 'a/0/0/2[402]')
+            continue
         elif idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
-        elif with_redux and idx in (442, 444, 450, 451, 471):
-            continue
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
+    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
@@ -602,16 +604,18 @@ def main():
             patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
             patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
+            patch_static_encounters, BATTLE_FACILITY_NARCS, sanitize_battle_facility_narc,
+            patch_egg_moves, normalize_postgame_challenge_offsets,
         )
         from tools.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 19 Redux-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 27 Redux-modified NARCs!
         redux_all_narcs = (
-            'a/0/0/2', 'a/0/0/3', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-            'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
+            'a/0/0/2', 'a/0/0/3', 'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
+            'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
-        )
+        ) + BATTLE_FACILITY_NARCS
         n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
         max_move_id = len(n021_rx.files)
         n127_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/7']])
@@ -689,11 +693,13 @@ def main():
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
-        tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': []})
+        tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
         if items_rx_cfg.get('items'):
             patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
         if tg_rx_cfg.get('gift_patches'):
             patch_gift_scripts(n056_exp, tg_rx_cfg['gift_patches'], lut_rx)
+        if tg_rx_cfg.get('static_patches'):
+            patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
 
         n163_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/6/3']])
@@ -851,12 +857,12 @@ def main():
                         assert rec[0] < 18, f'Redux a/0/2/1[{idx}] invalid move type {rec[0]}'
                         assert rec[2] <= 2, f'Redux a/0/2/1[{idx}] invalid move category {rec[2]}'
                     assert bytes(rec) == bytes(n021_exp.files[idx]), f'Redux a/0/2/1[{idx}] move record mismatch!'
-                # Independently verify Redux dynamic level-cap fingerprint (src/payload.c:c_hook_get_difficulty_level_cap)
+                # Verify Redux Cut/Rock Smash & Rock Slide balance parity (runtime Redux cap layer marker is TR3D @ a/0/9/2[1329])
                 assert n_rx.files[15][3] == 65 and n_rx.files[249][3] == 60, (
-                    f'Redux cap fingerprint broken in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
+                    f'Redux HM balance mismatch in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
                 )
                 assert n_ref.files[15][3] == 50 and n_ref.files[249][3] == 40, (
-                    f'Base cap fingerprint unexpected in a/0/2/1: Cut={n_ref.files[15][3]}, Rock Smash={n_ref.files[249][3]}'
+                    f'Base HM balance unexpected in a/0/2/1: Cut={n_ref.files[15][3]}, Rock Smash={n_ref.files[249][3]}'
                 )
                 assert n_rx.files[157][4] == 95 and n_rx.files[157][15] == 20, (
                     f'Rock Slide Champions parity mismatch: acc={n_rx.files[157][4]}, flinch={n_rx.files[157][15]}'
@@ -1015,7 +1021,8 @@ def main():
                 if tid in all_tr_rx or tid >= len(n091_exp.files) or len(n091_exp.files[tid]) < 4 or n091_exp.files[tid][3] == 0:
                     continue
                 n092_exp.files[tid] = rescale_trainer_levels(bytes(n091_exp.files[tid]), bytes(n092_exp.files[tid]), tmin, tmax)
-        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp)
+        _n012_exp = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
+        sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp, n012=_n012_exp)
         assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Redux Law 12 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
 
         for tid in range(len(n091_rx.files)):
@@ -1067,7 +1074,43 @@ def main():
                 assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Redux boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
                 assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
             assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, 55 boss overrides, Pokédex Habitats & Areas)!')
+
+        # Verify all 6 Battle Facility (Subway + PWT) NARCs byte-for-byte against Law 3 sanitization!
+        for _fac_fn in BATTLE_FACILITY_NARCS:
+            _nfac_exp = ndspy.narc.NARC(r_col.files[f_col[_fac_fn]])
+            sanitize_battle_facility_narc(_nfac_exp, lut_rx, n016_exp, n018_exp, n021_exp, tm_bit_by_move=tm_bit_map_rx)
+            _nfac_rx = ndspy.narc.NARC(r_enh.files[f_enh[_fac_fn]])
+            assert len(_nfac_rx.files) == len(_nfac_exp.files), f'{_fac_fn} file count mismatch!'
+            for _fi_idx in range(len(_nfac_exp.files)):
+                assert bytes(_nfac_rx.files[_fi_idx]) == bytes(_nfac_exp.files[_fi_idx]), f'Redux {_fac_fn}[{_fi_idx}] mismatch!'
+
+        # Verify a/1/2/4 Egg Moves byte-for-byte against Definitive + Redux egg_move_additions!
+        n124_exp = ndspy.narc.NARC(r_def.files[f_def['a/1/2/4']])
+        patch_egg_moves(n124_exp, load_redux_json('balance_learnsets.json', {}).get('egg_move_additions', []), lut_rx)
+        n124_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/4']])
+        assert len(n124_rx.files) == len(n124_exp.files), 'a/1/2/4 file count mismatch!'
+        for _ei in range(len(n124_exp.files)):
+            assert bytes(n124_rx.files[_ei]) == bytes(n124_exp.files[_ei]), f'Redux a/1/2/4[{_ei}] mismatch!'
+
+        # Verify a/0/1/2 native B2W2 Challenge Mode zone level offsets (byte 35 >> 5) byte-for-byte & 0 Unova +5 leaks!
+        n012_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/2']])
+        normalize_postgame_challenge_offsets(n012_exp)
+        _zd_narc = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
+        assert bytes(_zd_narc.files[0]) == bytes(n012_exp.files[0]), 'Redux a/0/1/2 ZoneData normalization mismatch!'
+        _zd_raw = bytes(_zd_narc.files[0])
+        _unova_plus5 = [z for z in range(min(640, len(_zd_raw) // 48)) if (_zd_raw[z * 48 + 35] >> 5) == 5]
+        assert not _unova_plus5, f'Unova postgame zones still at +5 Challenge offset: {_unova_plus5[:10]}'
+        _expected_zone_offsets = {
+            489: 1, 502: 1, 488: 2, 63: 2, 97: 3, 108: 3, 121: 4, 473: 4,   # Unova Gyms 1..8 (+1/+1/+2/+2/+3/+3/+4/+4)
+            555: 4, 604: 4, 140: 4, 144: 4,                                 # Plasma Frigate, Giant Chasm, Unova E4 & Iris (+4)
+            1087: 4, 1076: 4, 1098: 4, 1111: 4, 1126: 4, 1164: 4, 1146: 4, 1172: 4, # All 8 Johto Gyms (+4)
+            1194: 4, 1199: 4, 1203: 4, 618: 4,                              # Radio Tower, Johto E4/Lance, Mt. Silver Red (+4)
+        }
+        for _zid_c, _exp_off in _expected_zone_offsets.items():
+            _got_off = _zd_raw[_zid_c * 48 + 35] >> 5
+            assert _got_off == _exp_off, f'Zone {_zid_c} native Challenge offset {_got_off} != expected +{_exp_off} (src/payload.c chal_rx parity)!'
+
+        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 
     # Verify Pokédex Strategy Guide live data invariants (Egg-form table, Mega SCN1 table, Mew 206 TMs/HMs)
     dexnav_egg_tbl = bytes(n296_col.files[58][0x1474 : 0x1474 + 50 * 6])

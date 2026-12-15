@@ -8,8 +8,8 @@ Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
 Modifies ONLY data NARCs (a/0/1/6, a/0/1/9, a/0/2/1, a/0/9/1, a/0/9/2,
-a/1/2/7, a/2/8/2, a/2/8/3) — ZERO ARM9 or overlay bytes — guaranteeing
-100% conflict-free stacking with Layer 2b Optional Nuzlocke!
+a/1/2/7, a/2/8/2, a/2/8/3) — ZERO ARM9 or overlay bytes — preserving
+100% of Layer 1 Base Enhanced engine features (including built-in Nuzlocke Challenge)!
 """
 from __future__ import annotations
 
@@ -33,7 +33,8 @@ from tools.redux_lib import (
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
     sync_boss_trainer_overrides, patch_hidden_grotto, sync_mega_forms, sync_alternate_forms,
-    patch_field_trade, patch_gift_scripts,
+    patch_field_trade, patch_gift_scripts, patch_static_encounters, BATTLE_FACILITY_NARCS, sanitize_battle_facility_narc,
+    patch_egg_moves, normalize_postgame_challenge_offsets,
 )
 from tools.validate_redux import load_json, validate_all
 
@@ -240,13 +241,14 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
 
     # Step 5b: Apply Overworld Ground Itemball / Hidden Item / Johto Item Rebalance, Gift Polish & Remove Infinite Repel Cheat (a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})
-    tg_cfg = load_json('trades_gifts.json', {'trades': [], 'gift_patches': []})
-    if items_cfg.get('items') or tg_cfg.get('gift_patches'):
+    tg_cfg = load_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
+    if items_cfg.get('items') or tg_cfg.get('gift_patches') or tg_cfg.get('static_patches'):
         n_items = patch_script_items(n056, items_cfg.get('items', []), lut)
         n_gifts = patch_gift_scripts(n056, tg_cfg.get('gift_patches', []), lut)
+        n_statics = patch_static_encounters(n056, tg_cfg.get('static_patches', []), lut)
         disable_infinite_repel_script(n056)
         rom.files[fid_056] = n056.save()
-        print(f'  Patched a/0/5/6: {n_items} ground items + {n_gifts} scripted gift patches + Infinite Repel cheat removed (a/0/5/6[1286])')
+        print(f'  Patched a/0/5/6: {n_items} ground items + {n_gifts} scripted gift patches + {n_statics} static encounter cap patches + Infinite Repel cheat removed (a/0/5/6[1286])')
 
     # Step 5c: Apply Curated In-Game Trades Rebalance (a/1/6/3: 11 Overworld + 24 Xtransceiver)
     if tg_cfg.get('trades'):
@@ -308,8 +310,9 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             n092.files[tid] = rescale_trainer_levels(bytes(n091.files[tid]), bytes(n092.files[tid]), tmin, tmax)
             rescaled_count += 1
     if all_trainers or rescaled_count:
+        _n012_tr = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/2')])
         boss_synced = sync_boss_trainer_overrides(
-            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021, n091=n091,
+            n092, bytes(rom.arm9), {int(t['id']): t for t in all_trainers}, lut, n016, n021, n091=n091, n012=_n012_tr,
         )
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
@@ -326,7 +329,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_003] = n003.save()
         print(f'  Patched a/0/0/3: {len(dlg_cfg["hints"])} Law 2 Gym Guide dialogue briefings updated')
 
-    # Step 7c: Apply Curated All-Game Pokédex Entries (a/0/0/2[442], [444], [450] names, [451] heights, [471] weights)
+    # Step 7c: Apply Curated All-Game Pokédex Entries (a/0/0/2[442], [444], [450] names, [451] heights, [471] weights) + Battle Description Clarifications (402, 396)
     dex_cfg = load_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
     dex_ov = {int(k): str(v) for k, v in dex_cfg.get('bank442_overrides', {}).items()}
     dex_ov_450 = {int(k): str(v) for k, v in dex_cfg.get('bank450_overrides', {}).items()}
@@ -341,23 +344,56 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         inches = int(round(dm * 3.93700787))
         dex_ov_451[mi] = f"{inches // 12}'{inches % 12:02d}\""
         dex_ov_471[mi] = f'{round(hg * 0.220462262, 1):.1f} lbs.'
-    if dex_ov or dex_ov_450:
-        if dex_ov:
-            n002.files[442] = patch_gen5_dialogue_table(bytes(n002.files[442]), dex_ov)
-            dex_ov_444 = {k: v for k, v in dex_ov.items() if 1 <= k <= 493}
-            if dex_ov_444:
-                n002.files[444] = patch_gen5_dialogue_table(bytes(n002.files[444]), dex_ov_444)
-        if dex_ov_450:
-            n002.files[450] = patch_gen5_dialogue_table(bytes(n002.files[450]), dex_ov_450)
-        if dex_ov_451:
-            n002.files[451] = patch_gen5_dialogue_table(bytes(n002.files[451]), dex_ov_451)
-        if dex_ov_471:
-            n002.files[471] = patch_gen5_dialogue_table(bytes(n002.files[471]), dex_ov_471)
-        rom.files[fid_002] = n002.save()
-        print(
-            f'  Patched a/0/0/2[442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
-            f'+ {len(dex_ov_450)} Mega form names/heights/weights updated (BW2 forward-key encrypted)'
-        )
+    if dex_ov:
+        n002.files[442] = patch_gen5_dialogue_table(bytes(n002.files[442]), dex_ov)
+        dex_ov_444 = {k: v for k, v in dex_ov.items() if 1 <= k <= 493}
+        if dex_ov_444:
+            n002.files[444] = patch_gen5_dialogue_table(bytes(n002.files[444]), dex_ov_444)
+    if dex_ov_450:
+        n002.files[450] = patch_gen5_dialogue_table(bytes(n002.files[450]), dex_ov_450)
+    if dex_ov_451:
+        n002.files[451] = patch_gen5_dialogue_table(bytes(n002.files[451]), dex_ov_451)
+    if dex_ov_471:
+        n002.files[471] = patch_gen5_dialogue_table(bytes(n002.files[471]), dex_ov_471)
+    n002.files[402] = patch_gen5_dialogue_table(bytes(n002.files[402]), {
+        473: "The user materializes an odd psychic wave to attack using its Sp. Atk against the target's Defense.",
+    })
+    n002.files[396] = patch_gen5_dialogue_table(bytes(n002.files[396]), {
+        312: "Eelevate, huh... Pokémon with this Ability float, so they are immune to most Ground-type moves. What's more... When it knocks out a Pokémon, its highest stat goes up.",
+    })
+    rom.files[fid_002] = n002.save()
+    print(
+        f'  Patched a/0/0/2[396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
+        f'+ {len(dex_ov_450)} Mega form names/heights/weights + Psyshock/Eelevate descriptions updated'
+    )
+
+    # Step 7d: Law 3 Battle Facilities Sanitization (Battle Subway + PWT: 6 NARCs, zero RNG cheese)
+    fac_items_tot = fac_moves_tot = 0
+    _tm_bit_fac = build_tm_bit_map(rom)
+    for fac_path in BATTLE_FACILITY_NARCS:
+        fid_fac = rom.filenames.idOf(fac_path)
+        n_fac = ndspy.narc.NARC(rom.files[fid_fac])
+        fi, fm = sanitize_battle_facility_narc(n_fac, lut, n016, n018, n021, tm_bit_by_move=_tm_bit_fac)
+        fac_items_tot += fi
+        fac_moves_tot += fm
+        rom.files[fid_fac] = n_fac.save()
+    print(f'  Sanitized Battle Facilities ({len(BATTLE_FACILITY_NARCS)} NARCs): {fac_items_tot} RNG items + {fac_moves_tot} RNG moves replaced')
+
+    # Step 7e: Patch Egg Moves (a/1/2/4) for Redux-retyped lines
+    egg_adds = ls_cfg.get('egg_move_additions', [])
+    if egg_adds:
+        fid_124 = rom.filenames.idOf('a/1/2/4')
+        n124 = ndspy.narc.NARC(rom.files[fid_124])
+        n_egg_sp, n_egg_mv = patch_egg_moves(n124, egg_adds, lut)
+        rom.files[fid_124] = n124.save()
+        print(f'  Patched a/1/2/4 egg moves: {n_egg_sp} retyped lines ({n_egg_mv} STAB egg moves added)')
+
+    # Step 7f: Normalize Unova postgame +5 Challenge zone offsets -> +4 in a/0/1/2 (100% chal_rx parity)
+    fid_012 = rom.filenames.idOf('a/0/1/2')
+    n012 = ndspy.narc.NARC(rom.files[fid_012])
+    n_z012 = normalize_postgame_challenge_offsets(n012)
+    rom.files[fid_012] = n012.save()
+    print(f'  Patched a/0/1/2 Challenge offsets: {n_z012} Unova postgame zones normalized +5 -> +4')
 
     # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
     print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')

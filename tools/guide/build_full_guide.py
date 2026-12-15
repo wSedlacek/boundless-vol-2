@@ -9,7 +9,7 @@ Volume 1: Deluxe Walkthrough & Reference Manual
       * PokéMart & TM Stock Sidebars with in-game Item Icons & live compiled prices (a/0/2/4)
       * All 219 Wild Encounter Tables across ALL 4 Seasons (interactive Spring/Summer/Autumn/Winter
         tabs for all 29 seasonal zones) with exact % rates, levels, and Pokémon sprites
-      * All 1,138 Active Trainers (29 Milestone Boss Spreads + Story/Gym/Rival/Rematch Bosses +
+      * All 1,139 Active Trainers (29 Milestone Boss Spreads + Story/Gym/Rival/Rematch Bosses +
         all 1,004 Route Trainers placed by region & level band, filterable by format/search,
         showing full teams, abilities, items, and 4 moves)
   - Appendices A-I:
@@ -188,6 +188,8 @@ LEGENDARY_SPECIES_IDS: set[int] = {
 }
 
 SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
+    (19, 1): 'Alolan Rattata',
+    (20, 1): 'Alolan Raticate',
     (25, 1): 'Pikachu (Cosplay)',
     (25, 2): 'Pikachu (Rock Star)',
     (25, 3): 'Pikachu (Belle)',
@@ -202,17 +204,41 @@ SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
     (25, 12): 'Pikachu (Alola Cap)',
     (25, 13): 'Pikachu (Partner Cap)',
     (25, 14): 'Pikachu (World Cap)',
+    (128, 1): 'Paldean Tauros (Combat)',
+    (128, 2): 'Paldean Tauros (Blaze)',
+    (128, 3): 'Paldean Tauros (Aqua)',
     (144, 1): 'Galarian Articuno',
     (145, 1): 'Galarian Zapdos',
     (146, 1): 'Galarian Moltres',
+    (351, 1): 'Castform (Sunny)',
+    (351, 2): 'Castform (Rainy)',
+    (351, 3): 'Castform (Snowy)',
     (384, 1): 'Mega Rayquaza',
     (386, 1): 'Deoxys (Attack Forme)',
     (386, 2): 'Deoxys (Defense Forme)',
     (386, 3): 'Deoxys (Speed Forme)',
+    (412, 1): 'Burmy (Sandy Cloak)',
+    (412, 2): 'Burmy (Trash Cloak)',
+    (413, 1): 'Wormadam (Sandy Cloak)',
+    (413, 2): 'Wormadam (Trash Cloak)',
+    (421, 1): 'Cherrim (Sunshine)',
+    (422, 1): 'Shellos (East Sea)',
+    (423, 1): 'Gastrodon (East Sea)',
     (483, 1): 'Dialga (Origin Forme)',
     (484, 1): 'Palkia (Origin Forme)',
     (487, 1): 'Giratina (Origin Forme)',
     (492, 1): 'Shaymin (Sky Forme)',
+    (550, 1): 'Basculin (Blue-Striped)',
+    (550, 2): 'Basculin (White-Striped)',
+    (555, 1): 'Darmanitan (Zen Mode)',
+    (555, 2): 'Galarian Darmanitan',
+    (555, 3): 'Galarian Darmanitan (Zen Mode)',
+    (585, 1): 'Deerling (Summer)',
+    (585, 2): 'Deerling (Autumn)',
+    (585, 3): 'Deerling (Winter)',
+    (586, 1): 'Sawsbuck (Summer)',
+    (586, 2): 'Sawsbuck (Autumn)',
+    (586, 3): 'Sawsbuck (Winter)',
     (641, 1): 'Tornadus (Therian Forme)',
     (642, 1): 'Thundurus (Therian Forme)',
     (645, 1): 'Landorus (Therian Forme)',
@@ -220,7 +246,58 @@ SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
     (646, 2): 'Black Kyurem',
     (647, 1): 'Keldeo (Resolute Form)',
     (648, 1): 'Meloetta (Pirouette Forme)',
+    (649, 1): 'Genesect (Douse Drive)',
+    (649, 2): 'Genesect (Shock Drive)',
+    (649, 3): 'Genesect (Burn Drive)',
+    (649, 4): 'Genesect (Chill Drive)',
+    (712, 2): 'Greninja (Battle Bond)',
+    (712, 3): 'Ash-Greninja',
+    (716, 1): 'Flabébé (Yellow Flower)',
+    (716, 2): 'Flabébé (Orange Flower)',
+    (716, 3): 'Flabébé (Blue Flower)',
+    (716, 4): 'Flabébé (White Flower)',
+    (717, 1): 'Floette (Yellow Flower)',
+    (717, 2): 'Floette (Orange Flower)',
+    (717, 3): 'Floette (Blue Flower)',
+    (717, 4): 'Floette (White Flower)',
     (717, 5): 'Floette (Eternal Flower)',
+    (718, 1): 'Florges (Yellow Flower)',
+    (718, 2): 'Florges (Orange Flower)',
+    (718, 3): 'Florges (Blue Flower)',
+    (718, 4): 'Florges (White Flower)',
+    (723, 1): 'Rockruff (Own Tempo)',
+    (724, 1): 'Lycanroc (Midnight)',
+    (724, 2): 'Lycanroc (Dusk)',
+    (761, 1): 'Oinkologne (Female)',
+    (830, 1): 'Toxtricity (Low Key)',
+    (865, 1): 'Cramorant (Gulping)',
+    (865, 2): 'Cramorant (Gorging)',
+    (868, 1): 'Meowstic (Female)',
+    (873, 1): 'Mimikyu (Busted)',
+    (877, 1): 'Indeedee (Female)',
+    (890, 1): 'Morpeko (Hangry Mode)',
+    (903, 1): 'Aegislash (Blade Forme)',
+    (904, 1): 'Gimmighoul (Roaming)',
+    (928, 1): 'Minior (Red Core)',
+    (928, 2): 'Minior (Orange Core)',
+    (928, 3): 'Minior (Yellow Core)',
+    (928, 4): 'Minior (Green Core)',
+    (928, 5): 'Minior (Blue Core)',
+    (928, 6): 'Minior (Indigo Core)',
+    (928, 7): 'Minior (Violet Core)',
+    (929, 1): 'Oricorio (Pom-Pom)',
+    (929, 2): "Oricorio (Pa'u)",
+    (929, 3): 'Oricorio (Sensu)',
+    (930, 1): 'Squawkabilly (Blue Plumage)',
+    (930, 2): 'Squawkabilly (Yellow Plumage)',
+    (930, 3): 'Squawkabilly (White Plumage)',
+    (938, 1): 'Palafin (Hero)',
+    (939, 1): 'Wishiwashi (School Form)',
+    (941, 1): 'Tatsugiri (Droopy)',
+    (941, 2): 'Tatsugiri (Stretchy)',
+    (945, 1): 'Eiscue (Noice Face)',
+    (958, 1): 'Basculegion (Female)',
+    (962, 1): 'Urshifu (Rapid Strike)',
     (1003, 1): 'Zacian (Crowned Sword)',
     (1004, 1): 'Zamazenta (Crowned Shield)',
     (1008, 1): 'Zygarde (10% Forme)',
@@ -228,6 +305,7 @@ SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
     (1008, 3): 'Zygarde (10% Power Construct)',
     (1008, 4): 'Zygarde (Complete Forme)',
     (1008, 5): 'Mega Zygarde',
+    (1011, 1): 'Ursaluna (Bloodmoon)',
     (1030, 1): 'Enamorus (Therian Forme)',
     (1048, 1): 'Calyrex (Ice Rider)',
     (1048, 2): 'Calyrex (Shadow Rider)',
@@ -246,6 +324,17 @@ _ARCEUS_PLATES = [
 ]
 for _ai in range(1, len(_ARCEUS_PLATES)):
     SPECIAL_FORM_LABELS[(493, _ai)] = f'Arceus ({_ARCEUS_PLATES[_ai]})'
+    SPECIAL_FORM_LABELS[(970, _ai)] = f'Silvally ({_ARCEUS_PLATES[_ai]})'
+_UNOWN_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!?'
+for _ui in range(1, len(_UNOWN_GLYPHS)):
+    SPECIAL_FORM_LABELS[(201, _ui)] = f'Unown ({_UNOWN_GLYPHS[_ui]})'
+_VIVILLON_PATTERNS = [
+    '', 'Meadow', 'Modern', 'Fancy', 'Icy Snow', 'Polar', 'Tundra', 'Continental',
+    'Garden', 'Elegant', 'Marine', 'High Plains', 'Sandstorm', 'River', 'Monsoon',
+    'Savanna', 'Sun', 'Ocean', 'Jungle', 'Poké Ball',
+]
+for _vi in range(1, len(_VIVILLON_PATTERNS)):
+    SPECIAL_FORM_LABELS[(885, _vi)] = f'Vivillon ({_VIVILLON_PATTERNS[_vi]})'
 
 
 def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
@@ -294,43 +383,6 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
             pos += 4
             if len(starts) > 500:
                 break
-        visited: set[int] = set()
-        queue = list(starts)
-        var_vals: dict[int, set[int]] = defaultdict(set)
-        calls: list[tuple[int, tuple]] = []
-        ultra_sp_set: set[int] = set()
-        while queue:
-            ip = queue.pop(0)
-            while 0 <= ip + 2 <= len(blob) and ip not in visited:
-                visited.add(ip)
-                op = struct.unpack_from('<H', blob, ip)[0]
-                if op not in op_fmts:
-                    break
-                fmt, sz = op_fmts[op]
-                if ip + 2 + sz > len(blob):
-                    break
-                vals = struct.unpack_from(fmt, blob, ip + 2) if sz else ()
-                nip = ip + 2 + sz
-                if op == 0x0028:
-                    var_vals[vals[0]].add(vals[1])
-                elif op == 0x0019 and vals[0] == 0x500C and 0 < vals[1] < len(lut.species_names):
-                    ultra_sp_set.add(vals[1])
-                if op in (0x0174, 0x0297, 0x010C, 0x010E, 0x010F):
-                    calls.append((op, vals))
-                if op in (0x001E, 0x0004):
-                    t = nip + struct.unpack('<i', struct.pack('<I', vals[0]))[0]
-                    if 0 <= t < len(blob) and t not in visited:
-                        queue.append(t)
-                    if op == 0x001E:
-                        break
-                elif op in (0x001F, 0x0020):
-                    t = nip + struct.unpack('<i', struct.pack('<I', vals[1]))[0]
-                    if 0 <= t < len(blob) and t not in visited:
-                        queue.append(t)
-                elif op in (0x0002, 0x0005, 0x001D):
-                    break
-                ip = nip
-
         zlist = scr_to_zones.get(scr_id, [])
         if not zlist:
             continue
@@ -381,7 +433,7 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
             elif scr_id == 1551 and sp_id == 133:
                 hint = 'Gift from Bill (after meeting Bill in Ecruteak PC)'
             elif scr_id == 1731 and sp_id == 236:
-                hint = 'Gift from Karate King Kiyo (Lv 81, requires HM07 Waterfall)'
+                hint = 'Gift from Karate King Kiyo (Lv 70–72, requires HM07 Waterfall)'
             elif scr_id == 1649 and sp_id == 147:
                 hint = 'Gift from Dragon Master (Extreme Speed, after Clair & Proton)'
             elif scr_id == 384 and sp_id == 25 and fm >= 7:
@@ -403,63 +455,104 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
                 'is_ultra': zone_nm.startswith('Ultra '),
             })
 
-        for op, vals in calls:
-            if op == 0x0174:
-                sp_a, lv_a, fl_a = vals
-                fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
-                if fl_vals and all(f & 0x0800 for f in fl_vals):
-                    continue
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                for sp in sorted(sp_cands):
-                    for lv in sorted(lv_cands):
-                        if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                            add_ev('static', sp, 0, lv)
-                            if zone_nm.startswith('Ultra '):
-                                ultra_dedicated_zones[sp] = zone_nm
-            elif op == 0x0297:
-                sp_a, lv_a, fm_a, fl_a = vals
-                fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
-                if fl_vals and all(f & 0x0800 for f in fl_vals):
-                    continue
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        if scr_id == 1208 and sp == 646 and fm in (1, 2):
-                            continue  # Uncatchable Ghetsis story boss White/Black Kyurem (flags=0x0800)
+        # Traverse each script entry point independently so reused temp vars (e.g. scr_478 0x8024=1
+        # battle flag in Genesect's script vs 0x8024=Solgaleo/Lunala in the P2 Lab gift script)
+        # never bleed phantom species across unrelated entry points.
+        ultra_sp_set: set[int] = set()
+        for st in starts:
+            visited: set[int] = set()
+            queue = [st]
+            var_vals: dict[int, set[int]] = defaultdict(set)
+            calls: list[tuple[int, tuple]] = []
+            while queue:
+                ip = queue.pop(0)
+                while 0 <= ip + 2 <= len(blob) and ip not in visited:
+                    visited.add(ip)
+                    op = struct.unpack_from('<H', blob, ip)[0]
+                    if op not in op_fmts:
+                        break
+                    fmt, sz = op_fmts[op]
+                    if ip + 2 + sz > len(blob):
+                        break
+                    vals = struct.unpack_from(fmt, blob, ip + 2) if sz else ()
+                    nip = ip + 2 + sz
+                    if op == 0x0028:
+                        var_vals[vals[0]].add(vals[1])
+                    elif op == 0x0019 and vals[0] == 0x500C and 0 < vals[1] < len(lut.species_names):
+                        ultra_sp_set.add(vals[1])
+                    if op in (0x0174, 0x0297, 0x010C, 0x010E, 0x010F):
+                        calls.append((op, vals))
+                    if op in (0x001E, 0x0004):
+                        t = nip + struct.unpack('<i', struct.pack('<I', vals[0]))[0]
+                        if 0 <= t < len(blob) and t not in visited:
+                            queue.append(t)
+                        if op == 0x001E:
+                            break
+                    elif op in (0x001F, 0x0020):
+                        t = nip + struct.unpack('<i', struct.pack('<I', vals[1]))[0]
+                        if 0 <= t < len(blob) and t not in visited:
+                            queue.append(t)
+                    elif op in (0x0002, 0x0005, 0x001D):
+                        break
+                    ip = nip
+
+            for op, vals in calls:
+                if op == 0x0174:
+                    sp_a, lv_a, fl_a = vals
+                    fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
+                    if fl_vals and all(f & 0x0800 for f in fl_vals):
+                        continue
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    for sp in sorted(sp_cands):
                         for lv in sorted(lv_cands):
                             if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                                add_ev('static', sp, fm, lv)
-            elif op == 0x010C:
-                _, sp_a, fm_a, lv_a = vals
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        for lv in sorted(lv_cands):
-                            if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                                add_ev('gift', sp, fm, lv)
-            elif op == 0x010E:
-                _, sp_a, fm_a, lv_a = vals[0], vals[1], vals[2], vals[3]
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        for lv in sorted(lv_cands):
-                            if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
-                                add_ev('gift', sp, fm, lv)
-            elif op == 0x010F:
-                _, sp_a, fm_a = vals
-                sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
-                fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
-                for sp in sorted(sp_cands):
-                    for fm in sorted(fm_cands):
-                        if 0 < sp < len(lut.species_names):
-                            add_ev('egg', sp, fm, 1)
+                                add_ev('static', sp, 0, lv)
+                                if zone_nm.startswith('Ultra '):
+                                    ultra_dedicated_zones[sp] = zone_nm
+                elif op == 0x0297:
+                    sp_a, lv_a, fm_a, fl_a = vals
+                    fl_vals = var_vals[fl_a] if fl_a >= 0x4000 else {fl_a}
+                    if fl_vals and all(f & 0x0800 for f in fl_vals):
+                        continue
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            if scr_id == 1208 and sp == 646 and fm in (1, 2):
+                                continue  # Uncatchable Ghetsis story boss White/Black Kyurem (flags=0x0800)
+                            for lv in sorted(lv_cands):
+                                if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
+                                    add_ev('static', sp, fm, lv)
+                elif op == 0x010C:
+                    _, sp_a, fm_a, lv_a = vals
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            for lv in sorted(lv_cands):
+                                if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
+                                    add_ev('gift', sp, fm, lv)
+                elif op == 0x010E:
+                    _, sp_a, fm_a, lv_a = vals[0], vals[1], vals[2], vals[3]
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    lv_cands = var_vals[lv_a] if lv_a >= 0x4000 else {lv_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            for lv in sorted(lv_cands):
+                                if 0 < sp < len(lut.species_names) and 1 <= lv <= 100:
+                                    add_ev('gift', sp, fm, lv)
+                elif op == 0x010F:
+                    _, sp_a, fm_a = vals
+                    sp_cands = var_vals[sp_a] if sp_a >= 0x4000 else {sp_a}
+                    fm_cands = var_vals[fm_a] if fm_a >= 0x4000 else {fm_a}
+                    for sp in sorted(sp_cands):
+                        for fm in sorted(fm_cands):
+                            if 0 < sp < len(lut.species_names):
+                                add_ev('egg', sp, fm, 1)
 
         if scr_id == 1309 and ultra_sp_set:
             for usp in sorted(ultra_sp_set):
@@ -489,8 +582,8 @@ SLOT_WEIGHTS = {
     'shimmering_grass': [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1],
     'surf':             [60, 30, 5, 4, 1],
     'rippling_surf':    [60, 30, 5, 4, 1],
-    'super_rod':        [60, 30, 5, 4, 1],
-    'rippling_rod':     [60, 30, 5, 4, 1],
+    'super_rod':        [40, 40, 15, 4, 1],
+    'rippling_rod':     [40, 40, 15, 4, 1],
 }
 
 MART_LABELS = {
@@ -655,7 +748,7 @@ UNOVA_CHAPTERS = [
             'on entry, Guts Timburr turns poison into a +50% Attack sweep, and Intimidate Growlithe melts Whirlipede.'
         ),
         'objectives': [
-            'Stock up at the Tier 1 PokéMart (₽100 Heart Scale, cheap story TMs, ₽10 Repels).',
+            'Stock up at the Tier 1 PokéMart (₽1,000 Heart Scale, cheap story TMs, ₽10 Repels).',
             'Explore Virbank Complex Outer & Inner for Magnemite, Koffing, Growlithe, and Timburr.',
             'Read the Virbank Gym Guide briefing and defeat Roxie (Cap Lv 18) to unlock the Castelia ferry.',
         ],
@@ -785,7 +878,7 @@ UNOVA_CHAPTERS = [
 
 POSTGAME_CHAPTERS = [
     {
-        'ch': 10, 'id': 'ch-10', 'color': '#0f766e', 'cap': '66–75', 'badge': 'Unova Postgame',
+        'ch': 10, 'id': 'ch-10', 'color': '#0f766e', 'cap': '66→80', 'badge': 'Unova Postgame',
         'title': 'Unova Postgame Sanctuaries & League Rematches',
         'subtitle': 'Eastern Unova, Striaton/Pinwheel/Dreamyard, Static Legendaries & R2 Rematches',
         'prose': (
@@ -816,31 +909,41 @@ POSTGAME_CHAPTERS = [
         'boss_slugs': ['chuck', 'jasmine', 'morty'],
     },
     {
-        'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–78', 'badge': 'Johto Act II',
+        'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–80', 'badge': 'Johto Act II',
         'title': 'Johto Act II — Open Non-Linear West & East Branches',
-        'subtitle': 'West (Falkner 72 → Bugsy 74 → Whitney 76) & East (Pryce 75 → Clair 78)',
+        'subtitle': (
+            lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"West (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}) & East (Pryce {_tj[1153]} → Clair {_tj[1213]}) · Dynamic Badge Scaling"
+        )(),
         'prose': (
-            'After Morty’s Fog Badge, Johto opens into two parallel branches you can tackle in either order: '
-            'sweep west through Violet, Azalea, and Goldenrod (Falkner 72 → Bugsy 74 → Whitney 76), or push '
-            'east past Lake of Rage, Mahogany Town, Ice Path, and Blackthorn City (Pryce 75 → Clair 78). Mid-Johto '
-            'waters, towers, and caves span Lv 26–44 with regional variants and starters across all 4 seasons.'
-        ),
+            lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"After Morty’s Fog Badge, Johto opens into two parallel branches you can tackle in either order: "
+            f"sweep west through Violet, Azalea, and Goldenrod (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}), or push "
+            f"east past Lake of Rage, Mahogany Town, Ice Path, and Blackthorn City (Pryce {_tj[1153]} → Clair {_tj[1213]}). "
+            f"All five Act II Gyms and their Gym Trainers dynamically scale across {_tj[1086]} → {_tj[1108]} → {_tj[1153]} → {_tj[1141]} → {_tj[1213]} by badge count, "
+            f"and Team Flare’s Radio Tower takeover unlocks at 7 Johto Badges (Lv 76–{_tj[1213]}, matching Cap {_tj[1213]})."
+        )(),
         'enc_filter': lambda eid: eid >= 145 and eid not in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218, 185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
-        'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 78),
+        'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 80),
         'boss_slugs': ['falkner', 'bugsy', 'whitney', 'pryce', 'clair'],
     },
     {
-        'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '82–95', 'badge': 'Johto Apex',
+        'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '80–95', 'badge': 'Johto Apex',
         'title': 'Johto Act III — Indigo Plateau & Mt. Silver Summit',
-        'subtitle': 'Will (82), Koga (84), Bruno (86), Karen (88), Lance (90) & Red (95)',
+        'subtitle': (
+            lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"Will ({_tj[1237][0]}–{_tj[1237][1]}), Koga ({_tj[1238][0]}–{_tj[1238][1]}), Bruno ({_tj[1239][0]}–{_tj[1239][1]}), Karen ({_tj[1242][0]}–{_tj[1242][1]}), Lance ({_tj[1243][1]}) & Red ({_tj[834][1]})"
+        )(),
         'prose': (
-            'With all 8 Johto Badges in hand, traverse Johto Victory Road (Lv 46–50, home to Hisuian Decidueye '
-            'and Galarian Slowking) and challenge the Indigo Plateau Elite Four (Will 82 → Koga 84 → Bruno 86 → '
-            'Karen 88) and Champion Lance (Lv 90). Finally, ascend Mt. Silver’s apex chambers (Lv 54–58 wilds) '
-            'for the ultimate showdown against Pokémon Trainer Red (Lv 95, Mega Charizard Y).'
-        ),
+            lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
+            f"With all 8 Johto Badges in hand (Cap {_tj[1243][1]}), clear the Ecruteak Kimono Girls, AZ, and Johto Victory Road "
+            f"(Lv 46–56 wilds, home to Hisuian Decidueye and Galarian Slowking) before challenging the Indigo Plateau "
+            f"Elite Four (Will {_tj[1237][0]}–{_tj[1237][1]} → Koga {_tj[1238][0]}–{_tj[1238][1]} → Bruno {_tj[1239][0]}–{_tj[1239][1]} → Karen {_tj[1242][0]}–{_tj[1242][1]}) and Champion Lance (Lv {_tj[1243][1]}). "
+            f"Finally, ascend Mt. Silver’s apex chambers (Lv 54–58 wilds) for the ultimate showdown against "
+            f"Pokémon Trainer Red (Lv {_tj[834][1]}, Mega Charizard Y)."
+        )(),
         'enc_filter': lambda eid: eid in {185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
-        'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 79,
+        'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 81,
         'boss_slugs': ['will', 'koga', 'bruno', 'karen', 'lance', 'red'],
     },
 ]
@@ -1471,9 +1574,9 @@ def format_evo_cond(method: int, param: int, lut: BB2Lookup) -> tuple[str, str]:
 
 
 def format_evo(method: int, param: int, target_name: str, target_form: int, lut: BB2Lookup) -> str:
-    ft = f' (F{target_form})' if target_form else ''
+    disp = bsg.format_mon_name(canonical_species_name(target_name), target_form) if target_form else canonical_species_name(target_name)
     cond, _ = format_evo_cond(method, param, lut)
-    return f'{cond} → {target_name}{ft}'
+    return f'{cond} → {disp}'
 
 
 def aggregate_pool(method_name: str, slots: list[dict]) -> list[tuple[str, int, int, int, int]]:
@@ -1686,7 +1789,8 @@ def main() -> None:
             bidx = resolve_n004_base(sid, fm)
             if bidx is None:
                 return None
-            out_p = MON_DIR / f'{sid}_f{fm}.png'
+            # Include exact a/0/0/4 base index in disk cache filename so AL[4] offset or ROM updates never serve stale sprites!
+            out_p = MON_DIR / f'{sid}_f{fm}_b{bidx}.png'
             if out_p.exists():
                 pb = out_p.read_bytes()
             else:
@@ -1699,7 +1803,7 @@ def main() -> None:
         if ensure_shiny and mkey not in rom_mon_shiny_b64:
             bidx = resolve_n004_base(sid, fm)
             if bidx is not None:
-                out_sp = MON_DIR / f'{sid}_f{fm}_s.png'
+                out_sp = MON_DIR / f'{sid}_f{fm}_b{bidx}_s.png'
                 if out_sp.exists():
                     spb = out_sp.read_bytes()
                 else:
@@ -1890,6 +1994,8 @@ def main() -> None:
     rendered_trainer_ids: set[int] = set()
     rendered_trainer_anchor: dict[int, str] = {}
     gift_anchor_by_sp: dict[tuple[str, int], str] = {}
+    gift_anchors_list_by_sp: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
+    _used_gift_ids: set[str] = set()
     leg_anchor_by_sp: dict[tuple[str, int], str] = {}
     trainer_mon_db: dict[str, dict] = {}
     trainer_meta_db: dict[int, dict] = {}
@@ -1986,10 +2092,64 @@ def main() -> None:
                 return None
             tr_spr_b64[key] = uri
         return idx
+    mega_records = parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
     mega_form_by_sp_item: dict[tuple[int, int], int] = {
         (r['species_id'], r['item_id']): r['form']
-        for r in parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
+        for r in mega_records
     }
+    mega_by_key: dict[tuple[int, int], dict] = {}
+    for mr in mega_records:
+        mkey_t = (mr['species_id'], mr['form'])
+        if mkey_t not in mega_by_key:
+            mega_by_key[mkey_t] = mr
+
+    def mega_display_name(nm: str, item_name: str) -> str:
+        low = item_name.lower()
+        if low == 'blue orb' or low == 'red orb':
+            return f'Primal {nm}'
+        if 'ultranecroz' in low:
+            return f'Ultra {nm}'
+        for suf in (' X', ' Y', ' Z', ' G'):
+            if item_name.endswith(suf):
+                return f'Mega {nm}{suf}'
+        return f'Mega {nm}'
+
+    def _form_disp_name(s_id: int, s_nm: str, f_id: int) -> str:
+        full_nm = canonical_species_name(s_nm)
+        if not f_id:
+            return full_nm
+        if (s_id, f_id) in mega_by_key:
+            return mega_display_name(full_nm, lut.item_names[mega_by_key[(s_id, f_id)]['item_id']])
+        if (s_id, f_id) in SPECIAL_FORM_LABELS:
+            return SPECIAL_FORM_LABELS[(s_id, f_id)]
+        slug_hint = (
+            bsg.REGIONAL_FORM_SLUGS.get((norm_key(s_nm), f_id))
+            or bsg.REGIONAL_FORM_SLUGS.get((norm_key(full_nm), f_id))
+        )
+        if slug_hint:
+            if '-alola' in slug_hint:
+                return f'Alolan {full_nm}'
+            if '-galar' in slug_hint:
+                return f'Galarian {full_nm}'
+            if '-hisui' in slug_hint:
+                return f'Hisuian {full_nm}'
+            if slug_hint.endswith('-paldeacombat'):
+                return f'Paldean {full_nm} (Combat)'
+            if slug_hint.endswith('-paldeablaze'):
+                return f'Paldean {full_nm} (Blaze)'
+            if slug_hint.endswith('-paldeaaqua'):
+                return f'Paldean {full_nm} (Aqua)'
+            if '-paldea' in slug_hint:
+                return f'Paldean {full_nm}'
+            return f'{full_nm} ({slug_hint.split("-", 1)[-1].title()})'
+        return f'{full_nm} (Form {f_id})'
+
+    def _mon_disp_name(sp_name: str, fm: int = 0) -> str:
+        try:
+            s_id = lut.species_id(sp_name)
+        except Exception:
+            s_id = 0
+        return _form_disp_name(s_id, sp_name, int(fm))
     tr3d_by_tid: dict[int, list[list[dict]]] = (
         parse_tr3d_table(bytes(n092_rx.files[TR3D_FILE_IDX]))
         if TR3D_FILE_IDX < len(n092_rx.files) else {}
@@ -2103,9 +2263,9 @@ def main() -> None:
 
     briefings_by_slug = {}
     for h in hints_cfg:
-        note_l = (h.get('note', '') + ' ' + h.get('text', '')).lower()
+        gym_l = (h.get('gym', '') + ' ' + h.get('note', '')).lower()
         for slug in bsg.TRAINER_SPRITES:
-            if slug in note_l and slug not in briefings_by_slug:
+            if re.search(rf'\b{re.escape(slug)}\b', gym_l) and slug not in briefings_by_slug:
                 briefings_by_slug[slug] = h['text']
 
     boss_spec_by_slug = {ch['key']: ch for ch in bsg.CHAPTER_META}
@@ -2119,6 +2279,8 @@ def main() -> None:
     # Full In-Game 3D Route, City & Dungeon Atlas Loader (142 Maps)
     # ------------------------------------------------------------------
     maps_manifest: list[dict] = []
+    woven_events_by_ch: dict[str, list[dict]] = defaultdict(list)
+    pg_return_maps_ordered: list[dict] = []
     maps_by_ch: dict[str, list[dict]] = defaultdict(list)
     map_img_b64: dict[str, str] = {}
     def _declutter_map_pins(mm: dict) -> None:
@@ -2670,7 +2832,7 @@ def main() -> None:
     # Relocate zones whose meaningful content is Postgame / Endgame (so they never appear early!)
     _MAP_CHAPTER_RELOCATE = {
         614: 'ch-10',   # Pledge Grove -> Postgame Legendary Hunt (Keldeo Lv 75 & Zacian Lv 75)
-        1207: 'ch-13',  # Bell Tower (1F) -> Johto Endgame Climax (5 Kimono Girls, Ho-Oh Lv 100 & AZ Lv 88)
+        1207: 'ch-13',  # Bell Tower (1F) -> Johto Endgame Climax (5 Kimono Girls, Ho-Oh Lv 88 & AZ Lv 88)
     }
 
     if MAPS_MANIFEST.exists():
@@ -2815,7 +2977,7 @@ def main() -> None:
                 def _r14l_keep(p):
                     if p.get('k') == 'later' and 'Waterfall' in p.get('hm', ''):
                         return False
-                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 75)', '→ Abundant Shrine'):
+                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 66)', '→ Abundant Shrine'):
                         return False
                     return float(p['x']) >= 34.0
                 l_pins = _remap_split_pins(src_pins, lx0, ly0, lx1, ly1, _r14l_keep)
@@ -2836,7 +2998,7 @@ def main() -> None:
                 def _r14u_keep(p):
                     if p.get('k') == 'later' and 'Waterfall' in p.get('hm', ''):
                         return True
-                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 75)', '→ Abundant Shrine'):
+                    if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 66)', '→ Abundant Shrine'):
                         return True
                     return False
                 def _r14u_xform(np):
@@ -2851,10 +3013,10 @@ def main() -> None:
                 extra_inserts.append(('ch-10', 13, {
                     'ch': 'ch-10', 'zid': 37402, 'orig_zid': 374,
                     'title': 'Route 14 — Upper Waterfall Plateau & Shrine Approach',
-                    'subtitle': 'Requires HM05 Waterfall · Black Belt Jay (Lv 58), Hawluchanite & Enamorus (Lv 75)',
+                    'subtitle': 'Requires HM05 Waterfall · Black Belt Jay (Lv 58), Hawluchanite & Enamorus (Lv 66)',
                     'enc_id': 122, 'enc_methods': ['dark_grass', 'shimmering_grass'], 'enc_title': 'Route 14 — Upper Plateau Dark Grass',
                     'region': 'Unova', 'file': 'z_37402.png', 'w': uw, 'h': uh, 'pins': u_pins,
-                    'split_note': '💧 <b>Part 2 of 2 (HM05 Waterfall Unlocked):</b> Climb Route 14’s western waterfalls to battle Black Belt Jay (Lv 58), claim <b>Hawluchanite</b>, confront static <b>Enamorus (Lv 75)</b>, and step straight west into <b>Abundant Shrine</b> below!',
+                    'split_note': '💧 <b>Part 2 of 2 (HM05 Waterfall Unlocked):</b> Climb Route 14’s western waterfalls to battle Black Belt Jay (Lv 58), claim <b>Hawluchanite</b>, confront static <b>Enamorus (Lv 66)</b>, and step straight west into <b>Abundant Shrine</b> below!',
                 }))
                 continue
 
@@ -3069,17 +3231,17 @@ def main() -> None:
             (329, 'Wave 1 · Immediate Champion Return', 'Postgame Rematch with Gym Leader Cheren (Lv 58) right outside Nimbasa/Driftveil'),
             (465, 'Wave 1 · Immediate Champion Return', 'Pokémon Ranger Kate spawns on the northeast boardwalk with the Mythical Manaphy Egg'),
             (412, 'Wave 1 · Immediate Champion Return', 'Hugh’s Postgame scene awards HM06 Dive (unlocks Abyssal Ruins / Kyogre) + Big Pearl'),
-            (158, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Ting-Lu (Lv 75) awakens in the desert sands'),
-            (385, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Tapu Lele (Lv 75) appears deep inside Lostlorn Forest'),
-            (504, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Hoopa (Lv 75) & Prison Bottle spawn in Relic Passage'),
-            (195, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Zapdos (Lv 75) roosts on Chargestone Cave 1F'),
-            (197, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Regieleki (Lv 75) sparks in Chargestone Cave B2F'),
-            (458, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Chi-Yu (Lv 75) appears near Lentimas Town'),
-            (461, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Moltres (Lv 75) perches on Reversal Mountain’s outer rim'),
-            (255, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Calyrex (Lv 75) & Reins of Unity spawn at Village Bridge'),
-            (475, 'Wave 2 · Lv 75 Unova Legendary Sweep', 'Static Azelf (Lv 75) awaits along Route 23'),
-            (516, 'Wave 3 · Lv 80 Dimensional & Cosmic Climax', 'Static Palkia (Lv 80) & Postgame Plasma Frigate Colress Rematch (Lv 72)'),
-            (232, 'Wave 3 · Lv 80 Dimensional & Cosmic Climax', 'Static Articuno (Lv 75), Solgaleo/Lunala (Lv 80) & Gift Poipole (Lv 40 after 5 Ultra Space runs)'),
+            (158, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Ting-Lu (Lv 66) awakens in the desert sands'),
+            (385, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Tapu Lele (Lv 66) appears deep inside Lostlorn Forest'),
+            (504, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Hoopa (Lv 66) & Prison Bottle spawn in Relic Passage'),
+            (195, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Zapdos (Lv 66) roosts on Chargestone Cave 1F'),
+            (197, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Regieleki (Lv 66) sparks in Chargestone Cave B2F'),
+            (458, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Chi-Yu (Lv 66) appears near Lentimas Town'),
+            (461, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Moltres (Lv 66) perches on Reversal Mountain’s outer rim'),
+            (255, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Calyrex (Lv 66) & Reins of Unity spawn at Village Bridge'),
+            (475, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Azelf (Lv 66) awaits along Route 23'),
+            (516, 'Wave 3 · Lv 66 Dimensional & Cosmic Climax', 'Static Palkia (Lv 66) & Postgame Plasma Frigate Colress Rematch (Lv 66)'),
+            (232, 'Wave 3 · Lv 66 Dimensional & Cosmic Climax', 'Static Articuno (Lv 66), Solgaleo/Lunala (Lv 66) & Gift Poipole (Lv 40 after 5 Ultra Space runs)'),
         ]
 
         def _is_ch10_pg_pin(ch_str: str, pin_d: dict) -> bool:
@@ -3711,6 +3873,8 @@ def main() -> None:
     }
     # 1c) Canonical in-game geographic/story map ordering overrides (when raw manifest order differs from true playthrough order)
     _CH_MAP_ORDER_OVERRIDES: dict[str, list[int]] = {
+        # Ch. 4: Route 4 -> Desert Resort/Relic Castle -> Route 16 -> Join Avenue (gateway directly into Nimbasa City)!
+        'ch-4': [326, 158, 160, 161, 383, 490, 62, 66, 77, 64, 585],
         # Ch. 7: Reversal Mountain Outer leads directly into Strange House (Lunar Wing) BEFORE Bianca escorts you through Reversal Mountain Inner to Undella!
         'ch-7': [458, 461, 462, 533, 412, 240, 370, 37002, 374, 368, 255, 365, 120],
         # Ch. 10: True Eastern Unova walk from Opelucid/Marvelous Bridge -> Striaton (Beat 1 Gladion) -> Dreamyard (Beat 2A/2B Plumeria/Guzma)
@@ -4109,54 +4273,7 @@ def main() -> None:
 
         for mm in cmaps:
             zid = int(mm['zid'])
-            if ch_id == 'ch-4' and zid == 62:
-                jump_html.append(
-                    '<a class="atlas-jump" href="#join-avenue">Join Avenue'
-                    '<span class="mt-c mt-ev">🏬8 Shops</span></a>'
-                )
-                spreads_html.append(
-                    '<article class="route-spread ja-spread" id="join-avenue" data-zid="490">'
-                    '<div class="rs-hdr"><div class="rs-hdr-left">'
-                    '<h4 class="rs-title">Join Avenue — Player-Run Shopping Mall &amp; Training Hub</h4>'
-                    '<span class="rs-sub">Between Route 4 &amp; Nimbasa City · 8 Shop Types, Daily EV Training, Master Ball Raffle &amp; Instant Egg Hatching</span>'
-                    '<span class="rs-zid">Zones #490–#491</span>'
-                    '<span class="rs-chips"><span class="mt-c mt-ev">🏬8 Shop Types</span><span class="mt-c mt-it">🏆Max Rank 10</span><span class="mt-c mt-hi">🎲Daily Visitors</span></span>'
-                    '</div></div>'
-                    '<div class="ja-body">'
-                    '<div class="ja-intro">'
-                    '<p>As you walk north out of <b>Route 4</b> toward <b>Nimbasa City</b>, the Avenue’s owner immediately appoints you as <b>Manager of Join Avenue</b>. '
-                    'Talk to visitors strolling through the concourse to <b>Invite</b> them to open up to <b>8 custom shops</b>, or <b>Recommend</b> an existing shop to raise both that shop’s <b>Rank (1 → 10)</b> and your overall <b>Avenue Rank</b>. '
-                    'Even playing <b>100% offline</b>, fresh NPC fans arrive every single day (scaling up to <b>8 daily visitors</b> as you collect Badges and climb Avenue Ranks), and after entering the Hall of Fame, Unova’s <b>Gym Leaders</b> visit for a massive <b>+1,000 Popularity</b> boost!</p>'
-                    '</div>'
-                    '<div class="ja-grid">'
-                    '<div class="ja-shop" style="--ja-c:#dc2626"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥋</span><b>Dojo</b><span class="ja-tag">EVs &amp; Levels</span></div>'
-                    '<p>Train exact <b>EV spreads</b> (+4 to +64 EVs per course) and quick <b>Level-Up</b> sessions for Pokédollars—great for fine-tuning Challenge Mode teams! <i>(Moves skipped by Dojo leveling can be relearned anytime in Mistralton City.)</i></p></div>'
-                    '<div class="ja-shop" style="--ja-c:#059669"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥚</span><b>Nursery</b><span class="ja-tag">Postgame</span></div>'
-                    '<p>Unlocks right after entering the <b>Hall of Fame</b>. Drop Pokémon Eggs into Warm/Hot Incubators to cut thousands of hatching steps down to a single walk—hands-down the fastest Egg hatcher in Gen 5.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#2563eb"><div class="ja-shop-hdr"><span class="ja-shop-ico">🛒</span><b>Market</b><span class="ja-tag">PP Up &amp; Deals</span></div>'
-                    '<p>Sells discounted daily multipacks of healing items and Poké Balls—and once upgraded to high ranks (Rank 7–10), stocks scarce <b>PP Ups</b>, <b>PP Maxes</b>, <b>Max Revives</b>, and <b>Sacred Ash</b>.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#d97706"><div class="ja-shop-hdr"><span class="ja-shop-ico">🎟</span><b>Raffle Shop</b><span class="ja-tag">Master Ball!</span></div>'
-                    '<p>Claim a <b>free daily lottery ticket</b> every day per Raffle Shop! Prizes range from Berry Juice &amp; Ultra Balls up to <b>PP Max (3rd)</b>, <b>Rare Candy (2nd)</b>, and a <b>Master Ball (1st Prize)</b>.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#16a34a"><div class="ja-shop-hdr"><span class="ja-shop-ico">🌺</span><b>Florist</b><span class="ja-tag">EV Berries</span></div>'
-                    '<p>Stocks rare <b>EV-reducing Friendship Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), Berry Mulch, and status Berries—essential for resetting stray story EVs without grinding.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#7c3aed"><div class="ja-shop-hdr"><span class="ja-shop-ico">🏺</span><b>Antique Shop</b><span class="ja-tag">Stones &amp; Fossils</span></div>'
-                    '<p>Buy Dusty Boxes &amp; Hard Boxes and have them appraised immediately into <b>Evolutionary Stones</b>, <b>Color Shards</b>, <b>Fossils</b>, Nuggets, Heart Scales, and Rare Candies.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#ea580c"><div class="ja-shop-hdr"><span class="ja-shop-ico">☕</span><b>Café</b><span class="ja-tag">Meals &amp; Happiness</span></div>'
-                    '<p>Serve Pokémon-favorite meals that boost <b>Friendship</b> and raise specific <b>Base Stats (EVs)</b> simultaneously—at high ranks, Secret Menus grant huge bulk EV + Friendship gains.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#db2777"><div class="ja-shop-hdr"><span class="ja-shop-ico">✂️</span><b>Beauty Salon</b><span class="ja-tag">Friendship</span></div>'
-                    '<p>Haircuts and makeovers rapidly max <b>Friendship</b> (perfect for Riolu, Eevee, Budew, Togepi, Buneary &amp; Golbat evolutions) while optionally lowering unwanted EVs.</p></div>'
-                    '</div>'
-                    '<div class="ja-tips">'
-                    '<div class="ja-tip-box"><div class="ja-tip-hdr">⭐ Recommended 8-Shop Lineup</div>'
-                    '<ul><li><b>Early Story (Ch. 4–9):</b> Open a <b>Dojo</b>, <b>Market</b>, <b>Beauty Salon</b>, <b>Florist</b>, <b>Raffle Shop</b>, and <b>Antique Shop</b> so you have cheap Friendship, EV berries, stones, and a daily Master Ball roll all game.</li>'
-                    '<li><b>Postgame Swap (Ch. 10+):</b> As soon as you enter the Hall of Fame, invite a <b>Nursery</b> into your 8th slot (or replace a duplicate) for instant Egg hatching.</li></ul></div>'
-                    '<div class="ja-tip-box"><div class="ja-tip-hdr">📈 Fast Rank-Up &amp; Solo Play Tips</div>'
-                    '<ul><li><b>Match Visitor Hints:</b> Listen to each fan’s dialogue before recommending—matching their desired shop grants <b>2× Popularity</b>! (Check your Office assistant at the north end to check Avenue Rank &amp; recruit helpers.)</li>'
-                    '<li><b>Rank 15 Milestone:</b> Reaching <b>Avenue Rank 15</b> unlocks naming rights for your Avenue, a celebratory gift from the Owner, and lets your Office assistants help route visitors faster.</li></ul></div>'
-                    '</div>'
-                    '</div>'
-                    '</article>'
-                )
+            is_join_avenue = (ch_id == 'ch-4' and zid == 490)
             pins = mm.get('pins', [])
             ne = sum(1 for p in pins if p['k'] == 'event')
             ns = sum(1 for p in pins if p['k'] in ('static', 'gift'))
@@ -4182,9 +4299,13 @@ def main() -> None:
                 s = s.replace(' — Lower Bridges & Trails', ' — Lower')
                 return s
 
+            jump_chips_str = (
+                f'{chips_str}<span class="mt-c mt-ev">🏬8 Shops</span>'
+                if is_join_avenue else chips_str
+            )
             jump_html.append(
                 f'<a class="atlas-jump" href="#zone-{zid}">'
-                f'{html.escape(_short_jump_title(mm["title"]))}{chips_str}</a>'
+                f'{html.escape(_short_jump_title(mm["title"]))}{jump_chips_str}</a>'
             )
 
             # Build all numbered pins directly in HTML (hydrated map image via data-map)
@@ -4288,7 +4409,7 @@ def main() -> None:
                     return (
                         f'<div class="ak-row" onmouseenter="hiZonePin({zid},{idx},true)" '
                         f'onmouseleave="hiZonePin({zid},{idx},false)">'
-                        f'{cb_html}{badge}<div class="ak-bundle">{" · ".join(parts_b)}{sub_el}</div></div>'
+                        f'{badge}<div class="ak-bundle">{" · ".join(parts_b)}{sub_el}</div>{cb_html}</div>'
                     )
                 if p['k'] in ('item', 'hidden', 'later', 'postgame') and p.get('it'):
                     ik = norm_key(p['it'])
@@ -4303,7 +4424,7 @@ def main() -> None:
                 return (
                     f'<div class="{row_cls}" onmouseenter="hiZonePin({zid},{idx},true)" '
                     f'onmouseleave="hiZonePin({zid},{idx},false)"{item_attr}{click_attr}>'
-                    f'{cb_html}{badge}{ic}<div>{title_el}{sub_el}</div></div>'
+                    f'{badge}{ic}<div>{title_el}{sub_el}</div>{cb_html}</div>'
                 )
 
             def _build_key_html(pins_src: list[dict], is_wide: bool = False) -> str:
@@ -4583,15 +4704,33 @@ def main() -> None:
                 _port_w = max(230, min(680, int(round(min(mm['w'], 720 * map_ar))) + 4))
                 rs_body_style = f' style="--port-w:{_port_w}px"'
             pano_hint = ''
+            spread_cls = 'route-spread ja-spread' if is_join_avenue else 'route-spread'
+            main_sec_attr = ' id="join-avenue"' if is_join_avenue else ''
+            card_title_html = (
+                'Join Avenue — Player-Run Shopping Mall &amp; Training Hub'
+                if is_join_avenue else html.escape(mm['title'])
+            )
+            card_sub_html = (
+                'Between Route 4 &amp; Nimbasa City · 8 Shop Types, Daily EV Training, Master Ball Raffle &amp; Instant Egg Hatching'
+                if is_join_avenue else html.escape(mm['subtitle'])
+            )
+            card_zid_html = f'Zones #490–#491' if is_join_avenue else f'Zone #{disp_zid}'
+            card_chips_html = (
+                f'{chips_str}<span class="mt-c mt-ev">🏬8 Shop Types</span><span class="mt-c mt-it">🏆Max Rank 10</span><span class="mt-c mt-hi">🎲Daily Visitors</span>'
+                if is_join_avenue else chips_str
+            )
+            if is_join_avenue:
+                rs_body_cls += ' ja-rs-body'
+            pano_open = '<div class="pano-track">' if map_ar >= 3.2 else ''
             spread_card_html = (
-                f'<article class="route-spread" id="zone-{zid}" data-zid="{zid}">'
-                f'<div class="rs-main-sec">'
+                f'<article class="{spread_cls}" id="zone-{zid}" data-zid="{zid}">'
+                f'<div class="rs-main-sec"{main_sec_attr}>'
                 f'<div class="rs-hdr">'
                 f'<div class="rs-hdr-left">'
-                f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
-                f'<span class="rs-sub">{html.escape(mm["subtitle"])}</span>'
-                f'{enc_badge}<span class="rs-zid">Zone #{disp_zid}</span>'
-                f'<span class="rs-chips">{chips_str}</span>'
+                f'<h4 class="rs-title">{card_title_html}</h4>'
+                f'<span class="rs-sub">{card_sub_html}</span>'
+                f'{enc_badge}<span class="rs-zid">{card_zid_html}</span>'
+                f'<span class="rs-chips">{card_chips_html}</span>'
                 f'</div>'
                 f'</div>'
                 f'{var_bar_html}'
@@ -4599,21 +4738,53 @@ def main() -> None:
                 f'<div class="{rs_body_cls}"{rs_body_style}>'
                 f'<div class="atlas-stage-col">'
                 f'{pano_hint}'
-                f'<div class="pano-track">' if map_ar >= 3.2 else
-                f'<article class="route-spread" id="zone-{zid}" data-zid="{zid}">'
-                f'<div class="rs-main-sec">'
-                f'<div class="rs-hdr">'
-                f'<div class="rs-hdr-left">'
-                f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
-                f'<span class="rs-sub">{html.escape(mm["subtitle"])}</span>'
-                f'{enc_badge}<span class="rs-zid">Zone #{disp_zid}</span>'
-                f'<span class="rs-chips">{chips_str}</span>'
-                f'</div>'
-                f'</div>'
-                f'{var_bar_html}'
-                f'{zone_note_html}'
-                f'<div class="{rs_body_cls}"{rs_body_style}>'
-                f'<div class="atlas-stage-col">'
+                f'{pano_open}'
+            )
+            ja_right_html = ''
+            ja_tips_html = ''
+            if is_join_avenue:
+                ja_right_html = (
+                    '<div class="ja-body" id="join-avenue-hub">'
+                    '<div class="ja-intro">'
+                    '<p>As you walk north out of <b>Route 4</b> toward <b>Nimbasa City</b>, the Avenue’s owner immediately appoints you as <b>Manager of Join Avenue</b>. '
+                    'Talk to visitors strolling through the concourse to <b>Invite</b> them to open up to <b>8 custom shops</b>, or <b>Recommend</b> an existing shop to raise both that shop’s <b>Rank (1 → 10)</b> and your overall <b>Avenue Rank</b>. '
+                    'Even playing <b>100% offline</b>, fresh NPC fans arrive every single day (scaling up to <b>8 daily visitors</b> as you collect Badges and climb Avenue Ranks), and after entering the Hall of Fame, Unova’s <b>Gym Leaders</b> visit for a massive <b>+1,000 Popularity</b> boost!</p>'
+                    '</div>'
+                    '<div class="ja-grid">'
+                    '<div class="ja-shop" style="--ja-c:#dc2626"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥋</span><b>Dojo</b><span class="ja-tag">EVs &amp; Levels</span></div>'
+                    '<p>Train exact <b>EV spreads</b> (+4 to +64 EVs per course) and quick <b>Level-Up</b> sessions for Pokédollars—great for fine-tuning Challenge Mode teams! <i>(Moves skipped by Dojo leveling can be relearned anytime in Mistralton City.)</i></p></div>'
+                    '<div class="ja-shop" style="--ja-c:#059669"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥚</span><b>Nursery</b><span class="ja-tag">Postgame</span></div>'
+                    '<p>Unlocks right after entering the <b>Hall of Fame</b>. Drop Pokémon Eggs into Warm/Hot Incubators to cut thousands of hatching steps down to a single walk—hands-down the fastest Egg hatcher in Gen 5.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#2563eb"><div class="ja-shop-hdr"><span class="ja-shop-ico">🛒</span><b>Market</b><span class="ja-tag">PP Up &amp; Deals</span></div>'
+                    '<p>Sells discounted daily multipacks of healing items and Poké Balls—and once upgraded to high ranks (Rank 7–10), stocks scarce <b>PP Ups</b>, <b>PP Maxes</b>, <b>Max Revives</b>, and <b>Sacred Ash</b>.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#d97706"><div class="ja-shop-hdr"><span class="ja-shop-ico">🎟</span><b>Raffle Shop</b><span class="ja-tag">Master Ball!</span></div>'
+                    '<p>Claim a <b>free daily lottery ticket</b> every day per Raffle Shop! Prizes range from Berry Juice &amp; Ultra Balls up to <b>PP Max (3rd)</b>, <b>Rare Candy (2nd)</b>, and a <b>Master Ball (1st Prize)</b>.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#16a34a"><div class="ja-shop-hdr"><span class="ja-shop-ico">🌺</span><b>Florist</b><span class="ja-tag">EV Berries</span></div>'
+                    '<p>Stocks rare <b>EV-reducing Friendship Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), Berry Mulch, and status Berries—essential for resetting stray story EVs without grinding.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#7c3aed"><div class="ja-shop-hdr"><span class="ja-shop-ico">🏺</span><b>Antique Shop</b><span class="ja-tag">Stones &amp; Fossils</span></div>'
+                    '<p>Buy Dusty Boxes &amp; Hard Boxes and have them appraised immediately into <b>Evolutionary Stones</b>, <b>Color Shards</b>, <b>Fossils</b>, Nuggets, Heart Scales, and Rare Candies.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#ea580c"><div class="ja-shop-hdr"><span class="ja-shop-ico">☕</span><b>Café</b><span class="ja-tag">Meals &amp; Happiness</span></div>'
+                    '<p>Serve Pokémon-favorite meals that boost <b>Friendship</b> and raise specific <b>Base Stats (EVs)</b> simultaneously—at high ranks, Secret Menus grant huge bulk EV + Friendship gains.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#db2777"><div class="ja-shop-hdr"><span class="ja-shop-ico">✂️</span><b>Beauty Salon</b><span class="ja-tag">Friendship</span></div>'
+                    '<p>Haircuts and makeovers rapidly max <b>Friendship</b> (perfect for Riolu, Eevee, Budew, Togepi, Buneary &amp; Golbat evolutions) while optionally lowering unwanted EVs.</p></div>'
+                    '</div>'
+                    '</div>'
+                )
+                ja_tips_html = (
+                    '<div class="ja-tips-wrap">'
+                    '<div class="ja-tips">'
+                    '<div class="ja-tip-box"><div class="ja-tip-hdr">⭐ Recommended 8-Shop Lineup</div>'
+                    '<ul><li><b>Early Story (Ch. 4–9):</b> Open a <b>Dojo</b>, <b>Market</b>, <b>Beauty Salon</b>, <b>Florist</b>, <b>Raffle Shop</b>, and <b>Antique Shop</b> so you have cheap Friendship, EV berries, stones, and a daily Master Ball roll all game.</li>'
+                    '<li><b>Postgame Swap (Ch. 10+):</b> As soon as you enter the Hall of Fame, invite a <b>Nursery</b> into your 8th slot (or replace a duplicate) for instant Egg hatching.</li></ul></div>'
+                    '<div class="ja-tip-box"><div class="ja-tip-hdr">📈 Fast Rank-Up &amp; Solo Play Tips</div>'
+                    '<ul><li><b>Match Visitor Hints:</b> Listen to each fan’s dialogue before recommending—matching their desired shop grants <b>2× Popularity</b>! (Check your Office assistant at the north end to check Avenue Rank &amp; recruit helpers.)</li>'
+                    '<li><b>Rank 15 Milestone:</b> Reaching <b>Avenue Rank 15</b> unlocks naming rights for your Avenue, a celebratory gift from the Owner, and lets your Office assistants help route visitors faster.</li></ul></div>'
+                    '</div>'
+                    '</div>'
+                )
+            right_col_html = (
+                f'<div class="ja-side-col"><div class="atlas-key">{key_html}</div>{ja_right_html}</div>'
+                if is_join_avenue else f'<div class="atlas-key">{key_html}</div>'
             )
             interior_tr_html = render_map_interior_trainers(zid)
             spread_card_html += (
@@ -4622,8 +4793,9 @@ def main() -> None:
                 f'{leaders_html}{"".join(pins_html)}'
                 f'</div>'
                 f'{"</div>" if map_ar >= 3.2 else ""}</div>'
-                f'<div class="atlas-key">{key_html}</div>'
+                f'{right_col_html}'
                 f'</div>'
+                f'{ja_tips_html}'
                 f'{enc_strip_html}'
                 f'{route_tr_strip_html}'
                 f'{interior_tr_html}'
@@ -5306,7 +5478,7 @@ def main() -> None:
                     et_html = type_badge_img(TYPES[epr['type1']]) + ('' if epr['type1'] == epr['type2'] else ' ' + type_badge_img(TYPES[epr['type2']]))
                     eabs = [lut.ability_names[epr[k]] if epr[k] < len(lut.ability_names) else '' for k in ('ability1', 'ability2', 'ability_hidden')]
                     eab_str = _ab_span(eabs[0]) + (f' / {_ab_span(eabs[1])}' if eabs[1] and eabs[1] != eabs[0] and eabs[1] != '--' else '') + (_ab_span(eabs[2], True) if eabs[2] and eabs[2] != '--' else '')
-                    edisp = SPECIAL_FORM_LABELS.get((tsid, tfm), enm)
+                    edisp = _form_disp_name(tsid, enm, tfm)
                     if tsid == 962 and tfm == 0:
                         edisp = 'Urshifu (Single Strike)'
                     elif tsid == 962 and tfm == 1:
@@ -5392,7 +5564,7 @@ def main() -> None:
 
             # Live compiled level-up learnset from a/0/1/8 (use final evo if gift is Lv 1/5/10 and evolves, else gift form)
             ls_pidx = get_personal_entry_idx(n016_rx, esid, efm) if (esid != sid and g['level'] <= 40) else pidx
-            ls_owner = SPECIAL_FORM_LABELS.get((esid, efm), lut.species_names[esid]) if ls_pidx != pidx else SPECIAL_FORM_LABELS.get((sid, fm), nm)
+            ls_owner = _form_disp_name(esid, lut.species_names[esid], efm) if ls_pidx != pidx else _form_disp_name(sid, nm, fm)
             ls_rows = []
             if ls_pidx < len(n018_rx.files):
                 raw_ls = bytes(n018_rx.files[ls_pidx])
@@ -5457,7 +5629,7 @@ def main() -> None:
             also_keys = [f'mon:{pidx}']
             if sid == 443 and 'Dratini' in g.get('headline', ''):
                 also_keys.append(f'mon:{get_personal_entry_idx(n016_rx, 147, 0)}')
-            evo_nm_short = SPECIAL_FORM_LABELS.get((esid, efm), lut.species_names[esid])
+            evo_nm_short = _form_disp_name(esid, lut.species_names[esid], efm)
             epr_short = read_personal(bytes(n016_rx.files[get_personal_entry_idx(n016_rx, esid, efm)]))
             evo_t_sm = type_badge_img(TYPES[epr_short['type1']], 't-img-sm') + (
                 '' if epr_short['type1'] == epr_short['type2'] else ' ' + type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
@@ -5491,9 +5663,9 @@ def main() -> None:
                 f'<div class="gp-grid">'
                 f'<div class="gp-col-left">'
                 f'<div class="gp-hero clk-card" data-dex="{pidx}">'
-                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", SPECIAL_FORM_LABELS.get((sid, fm), nm))}'
+                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", _form_disp_name(sid, nm, fm))}'
                 f'<div style="flex:1">'
-                f'<div class="gp-hero-nm">{html.escape(SPECIAL_FORM_LABELS.get((sid, fm), nm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
+                f'<div class="gp-hero-nm">{html.escape(_form_disp_name(sid, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
                 f'<div style="margin:4px 0">{t_html}</div>'
                 f'<div class="gp-ab-line" style="margin-bottom:4px">{ab_str}</div>'
                 f'<div class="gp-bst-line">Base Stats · BST {bst_str}</div>'
@@ -5523,7 +5695,7 @@ def main() -> None:
             )
             return {
                 'sid': sid, 'fm': fm, 'pidx': pidx, 'nm': nm,
-                'disp': SPECIAL_FORM_LABELS.get((sid, fm), nm),
+                'disp': _form_disp_name(sid, nm, fm),
                 'evo_disp': evo_nm_short, 'evo_t_sm': evo_t_sm,
                 'has_mega': bool(m_cands), 'level': g['level'],
                 'lv_badge': lv_badge, 'g_trk': g_trk,
@@ -5533,8 +5705,16 @@ def main() -> None:
 
     def render_gift_page_card(g: dict) -> str:
         d = _build_gift_parts(g)
-        gid_anc = f'gift-{d["sid"]}-{d["fm"]}'
+        base_anc = f'gift-{d["sid"]}-{d["fm"]}'
+        gid_anc = base_anc
+        _g_dup = 2
+        while gid_anc in _used_gift_ids:
+            gid_anc = f'{base_anc}-{_g_dup}'
+            _g_dup += 1
+        _used_gift_ids.add(gid_anc)
+        _g_ctx = f"{g.get('giver', '')} {g.get('badge', '')} {g.get('headline', '')}".lower()
         gift_anchor_by_sp.setdefault((norm_key(d['nm']), d['fm']), gid_anc)
+        gift_anchors_list_by_sp[(norm_key(d['nm']), d['fm'])].append((gid_anc, _g_ctx))
         _gb_parts = [x.strip() for x in str(g['badge']).split('·') if x.strip()]
         _gb_pri = _gb_parts[0] if _gb_parts else str(g['badge'])
         _gb_ext = ' · '.join(_gb_parts[1:])
@@ -5695,7 +5875,7 @@ def main() -> None:
         if item_nm:
             get_item_icon(item_nm)
         want_nm = tmeta.get('wanted_species') or (lut.species_names[wsp_i] if 0 < wsp_i < len(lut.species_names) else 'Any')
-        disp_t = SPECIAL_FORM_LABELS.get((sp_id, fm), f'Hisuian {sp_nm}' if (sp_id == 101 and fm == 1) else sp_nm)
+        disp_t = _form_disp_name(sp_id, sp_nm, fm)
         trec = {
             'index': tidx, 'category': tmeta.get('category', 'overworld'),
             'location': tmeta.get('location', ''), 'milestone': tmeta.get('milestone', ''),
@@ -5787,7 +5967,7 @@ def main() -> None:
             rows = aggregate_pool(mname, methods_dict[mname])
             chips = []
             for sp, fm, pct, mn, mx in rows:
-                ftag = f' F{fm}' if fm else ''
+                disp_sp = _mon_disp_name(sp, fm)
                 lv_str = f'Lv {mn}' if mn == mx else f'Lv {mn}–{mx}'
                 epidx = _safe_pidx(sp, fm)
                 tb_enc = ''
@@ -5796,14 +5976,14 @@ def main() -> None:
                     et1 = TYPES[pr_e['type1']]
                     et2 = TYPES[pr_e['type2']] if pr_e['type2'] != pr_e['type1'] else None
                     tb_enc = type_badge_img(et1, 't-img-sm') + (type_badge_img(et2, 't-img-sm') if et2 else '')
-                cb_mon = f'<input type="checkbox" class="trk-cb trk-enc-cb" data-trk="mon:{epidx}" title="Mark {html.escape(sp)}{ftag} as caught" onclick="event.stopPropagation()">' if epidx > 0 else ''
+                cb_mon = f'<input type="checkbox" class="trk-cb trk-enc-cb" data-trk="mon:{epidx}" title="Mark {html.escape(disp_sp)} as caught" onclick="event.stopPropagation()">' if epidx > 0 else ''
                 rare_cls = ' enc-rate-ultra' if pct <= 4 else (' enc-rate-rare' if pct <= 5 else '')
                 rate_txt = f'★ {pct}%' if pct <= 4 else f'{pct}%'
                 chips.append(
                     f'<div class="enc-chip clk-link" data-dex="{epidx}">'
                     f'{cb_mon}{mon_img_tag(sp, fm, "", "enc-spr", "")}'
                     f'<div class="enc-info">'
-                    f'<div class="enc-row1"><b class="enc-sp">{html.escape(sp)}{ftag}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
+                    f'<div class="enc-row1"><b class="enc-sp">{html.escape(disp_sp)}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
                     f'<div class="enc-row2"><span class="enc-types">{tb_enc}</span><span class="enc-lv">{lv_str}</span></div>'
                     f'</div></div>'
                 )
@@ -5972,15 +6152,16 @@ def main() -> None:
             is_sh_r = bool(sp_info_r.get('is_shiny'))
             sh_pill_r = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_r else ''
             spr = mon_img_tag(sp, fm, it, cls='rt-spr', shiny=is_sh_r)
+            sp_disp_rt = _mon_disp_name(sp, fm)
             mon_chips.append(
                 f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}">'
                 f'{spr}<div class="rt-mon-body">'
-                f'<div class="rt-mon-top"><b>{html.escape(sp)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
+                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
                 f'<span class="rt-ab">{ab_str}{it_str}</span></div>'
                 f'<div class="rt-mvs">{" / ".join(mv_spans)}</div>'
                 f'</div></div>'
             )
-        search_txt = f"{nm} tr_{tid} {flbl} {role} {' '.join(p['species'] for p in mons)}".lower()
+        search_txt = f"{nm} tr_{tid} {flbl} {role} {' '.join(_mon_disp_name(p['species'], int(p.get('form', 0))) for p in mons)}".lower()
         pin_badge = f'<span class="rt-pin-code">{html.escape(pin_code)}</span>' if pin_code else ''
         hi_attrs = (
             f' onmouseenter="hiZonePin({zid},{pin_idx},true)" onmouseleave="hiZonePin({zid},{pin_idx},false)"'
@@ -6543,6 +6724,7 @@ def main() -> None:
             sp_name = p['species']
             fm = int(p.get('form', 0))
             sid = lut.species_id(sp_name)
+            sp_disp_b = _form_disp_name(sid, sp_name, fm)
             pidx = get_personal_entry_idx(n016_rx, sid, fm)
             pr = read_personal(bytes(n016_rx.files[pidx]))
             item_name = p.get('item') or ''
@@ -6711,10 +6893,10 @@ def main() -> None:
                     cards.append(
                         f'<div class="mon-card mon-card-ace2 clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar mcb-topbar-sm">'
-                        f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_name, shiny=is_sh_b)}</div>'
+                        f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_name)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
+                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
                         f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role2} {off_role2}</span></div>'
@@ -6777,10 +6959,10 @@ def main() -> None:
                     cards.append(
                         f'<div class="mon-card {big_cls} clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar">'
-                        f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_name, shiny=is_sh_b)}</div>'
+                        f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_name)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
+                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
                         f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role} {off_role}</span>{cat_html}</div>'
@@ -6819,9 +7001,9 @@ def main() -> None:
                 cards.append(
                     f'<div class="mon-card clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}">'
                     f'<div class="mon-top">'
-                    f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_name, shiny=is_sh_b)}'
+                    f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_disp_b, shiny=is_sh_b)}'
                     f'<div class="mon-info">'
-                    f'<div class="mon-name">{html.escape(sp_name)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
+                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
                     f'<div class="mon-types">{tb}</div>'
                     f'<div class="mon-meta" title="{html.escape((ab_b or "—") + " · " + (item_name or "—"))}">{ab_html} · {item_str}</div>'
                     f'</div></div>'
@@ -7780,7 +7962,7 @@ def main() -> None:
 
         if n_tr and c_tr:
             teams_section_html = (
-                f'<div class="diff-pane diff-normal">{render_team_grid(n_tr, "Standard Roster", "#2563eb", label_html="<span class=&quot;diff-pane diff-easy-only&quot;>Easy Mode Roster (0 IV · 0 EV · Switch · Bag Items ON)</span><span class=&quot;diff-pane diff-norm-only&quot;>Normal Mode Roster (Forced Set · No Battle Items)</span>".replace("&quot;", chr(34)))}</div>'
+                f'<div class="diff-pane diff-normal">{render_team_grid(n_tr, "Standard Roster", "#2563eb", label_html="<span class=&quot;diff-pane diff-easy-only&quot;>Easy Mode Roster (Classic Rules · Light IV/EV · Switch · Bag Items ON)</span><span class=&quot;diff-pane diff-norm-only&quot;>Normal Mode Roster (Forced Set · No Battle Items)</span>".replace("&quot;", chr(34)))}</div>'
                 f'<div class="diff-pane diff-challenge">{render_team_grid(c_tr, "Challenge Mode Roster (Forced Set · No Battle Items · Competitive IV/EV/Nature)", "#dc2626")}</div>'
             )
         elif n_tr:
@@ -7789,7 +7971,7 @@ def main() -> None:
                 "Shared Roster (Easy / Normal / Challenge)",
                 "#2563eb",
                 label_html=(
-                    '<span class="diff-pane diff-easy-only">Easy Mode Roster (0 IV · 0 EV · Switch · Bag Items ON)</span>'
+                    '<span class="diff-pane diff-easy-only">Easy Mode Roster (Classic Rules · Light IV/EV · Switch · Bag Items ON)</span>'
                     '<span class="diff-pane diff-norm-only">Normal Mode Roster (Forced Set · No Battle Items)</span>'
                     '<span class="diff-pane diff-challenge" style="color:#dc2626">Challenge Mode Roster (Boosted Levels · Competitive IV/EV/Nature)</span>'
                 ),
@@ -7903,7 +8085,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Assemble Volume 1 Chapters 1-13
     # ------------------------------------------------------------------
-    print('[4/6] Rendering Chapters 1-13 (219 Encounters, 29 Boss Spreads, 1,138 Trainers)...')
+    print('[4/6] Rendering Chapters 1-13 (219 Encounters, 29 Boss Spreads, 1,139 Trainers)...')
     extra_unova_story = [t for t in tr_unova if int(t['id']) not in milestone_tids and t.get('mode', 'Normal') == 'Normal' and int(t['id']) not in {143, 144, 145, 146, 536}]
     unova_routes = [t for t in tr_routes if t.get('region') == 'Unova']
 
@@ -8706,7 +8888,8 @@ def main() -> None:
                 ha_id = pr_g.get('ability_hidden') or pr_g.get('ability1') or 0
                 if 0 < ha_id < len(lut.ability_names):
                     ha_nm = lut.ability_names[ha_id]
-            spr_g = mon_img_tag(sp_g, fm_g, '', 'gr-mon-spr', sp_g)
+            disp_g = _mon_disp_name(sp_g, fm_g)
+            spr_g = mon_img_tag(sp_g, fm_g, '', 'gr-mon-spr', disp_g)
             rate_s = f'{rec["rates"][0]}%' if len(rec['rates']) == 1 else f'{"/".join(rec["rates"])}%'
             tier_cls = 'gr-rate-rare' if rec['rates'] == ['5'] else ('gr-rate-mid' if rec['rates'] == ['15'] else 'gr-rate-com')
             ha_html = f'<span class="gr-mon-ha">HA: {html.escape(ha_nm)}</span>' if ha_nm else ''
@@ -8714,7 +8897,7 @@ def main() -> None:
                 f'<div class="gr-mon clk-link" data-dex="{gpidx}">'
                 f'<span class="gr-rate {tier_cls}">{rate_s}</span>'
                 f'{spr_g}'
-                f'<b class="gr-mon-nm">{html.escape(sp_g)}</b>'
+                f'<b class="gr-mon-nm">{html.escape(disp_g)}</b>'
                 f'{ha_html}'
                 f'</div>'
             )
@@ -8873,30 +9056,30 @@ def main() -> None:
 
     # Extra verified non-script Legendary / Mythical / Form-Change obtainment notes (compact chip || full tooltip)
     extra_special_locs: list[tuple[int, int, str]] = [
-        (384, 1, '💎 Mega Rayquaza — Dragon Ascent||Teach Dragon Ascent to Rayquaza (Embedded Tower, Lv 90)'),
-        (483, 1, '💎 Origin Forme — Adamant Crystal||Hold Adamant Crystal on Dialga (Reversal Mountain, Lv 80)'),
-        (484, 1, '💎 Origin Forme — Lustrous Globe||Hold Lustrous Globe on Palkia (Seaside Cave, Lv 80)'),
+        (384, 1, '💎 Mega Rayquaza — Dragon Ascent||Teach Dragon Ascent to Rayquaza (Embedded Tower, Lv 76)'),
+        (483, 1, '💎 Origin Forme — Adamant Crystal||Hold Adamant Crystal on Dialga (Reversal Mountain, Lv 66)'),
+        (484, 1, '💎 Origin Forme — Lustrous Globe||Hold Lustrous Globe on Palkia (Seaside Cave, Lv 66)'),
         (489, 0, '🥚 Breed Manaphy — With Ditto||Breed Manaphy (Humilau City Postgame Gift Egg) with Ditto'),
-        (487, 0, '⭐ Distortion World — Static Lv 80||Via Anville Town; remove Griseous Orb for Altered Forme'),
-        (1008, 0, '⭐ Dragon\'s Den — Static Lv 90||Route 42 (10% Forme, Lv 90) & Dragon\'s Den (50% Power Construct, Lv 90)'),
-        (1008, 3, '⭐ Route 42 — Static Lv 90||Route 42 (10% Forme, Lv 90 · Power Construct)'),
-        (1008, 4, '🧬 Power Construct — Below 50% HP||Zygarde with Power Construct below 50% HP (Route 42 / Dragon\'s Den, Lv 90)'),
-        (1008, 5, '💎 Mega Zygarde — In Battle||Mega Evolve Complete Zygarde in battle (Route 42 / Dragon\'s Den, Lv 90)'),
-        (646, 1, '🧬 DNA Splicers — Kyurem + Reshiram||Fuse Kyurem (Giant Chasm, Lv 85) with Reshiram (Dragonspiral Tower)'),
-        (646, 2, '🧬 DNA Splicers — Kyurem + Zekrom||Fuse Kyurem (Giant Chasm, Lv 85) with Zekrom (Dragonspiral Tower)'),
-        (386, 1, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 90) and change form at Nacrene Museum meteorite'),
-        (386, 2, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 90) and change form at Nacrene Museum meteorite'),
-        (386, 3, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 90) and change form at Nacrene Museum meteorite'),
-        (492, 1, '🌺 Gracidea — Use on Shaymin||Use Gracidea on Shaymin (Flower Paradise, Lv 80 · sail from Castelia Pier)'),
-        (641, 1, '🪞 Reveal Glass — On Tornadus||Use Reveal Glass on Tornadus (Twist Mountain, Lv 75)'),
-        (642, 1, '🪞 Reveal Glass — On Thundurus||Use Reveal Glass on Thundurus (Route 8, Lv 75)'),
-        (645, 1, '🪞 Reveal Glass — On Landorus||Use Reveal Glass on Landorus (Abundant Shrine, Lv 80)'),
-        (1030, 1, '🪞 Reveal Glass — On Enamorus||Use Reveal Glass on Enamorus (Route 14, Lv 75)'),
-        (647, 1, '⚔️ Form Change — Secret Sword||Teach Secret Sword to Keldeo (Pledge Grove, Lv 75)'),
-        (648, 1, '🎵 Battle Form — Relic Song||Use Relic Song in battle with Meloetta (Nacrene City, Lv 75)'),
-        (1065, 1, '🏺 Prison Bottle — Use on Hoopa||Use Prison Bottle on Hoopa (Relic Passage, Lv 75)'),
-        (1048, 1, '👑 Reins of Unity — + Glastrier||Fuse Calyrex (Village Bridge, Lv 75) with Glastrier (Twist Mountain, Lv 75)'),
-        (1048, 2, '👑 Reins of Unity — + Spectrier||Fuse Calyrex (Village Bridge, Lv 75) with Spectrier (Celestial Tower, Lv 75)'),
+        (487, 0, '⭐ Distortion World — Static Lv 66||Via Anville Town; remove Griseous Orb for Altered Forme'),
+        (1008, 0, '⭐ Dragon\'s Den — Static Lv 87||Route 42 (10% Forme, Lv 74) & Dragon\'s Den (50% Power Construct, Lv 87)'),
+        (1008, 3, '⭐ Route 42 — Static Lv 74||Route 42 (10% Forme, Lv 74 · Power Construct)'),
+        (1008, 4, '🧬 Power Construct — Below 50% HP||Zygarde with Power Construct below 50% HP (Route 42 Lv 74 / Dragon\'s Den Lv 87)'),
+        (1008, 5, '💎 Mega Zygarde — In Battle||Mega Evolve Complete Zygarde in battle (Route 42 Lv 74 / Dragon\'s Den Lv 87)'),
+        (646, 1, '🧬 DNA Splicers — Kyurem + Reshiram||Fuse Kyurem (Giant Chasm, Lv 66) with Reshiram (Dragonspiral Tower)'),
+        (646, 2, '🧬 DNA Splicers — Kyurem + Zekrom||Fuse Kyurem (Giant Chasm, Lv 66) with Zekrom (Dragonspiral Tower)'),
+        (386, 1, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 76) and change form at Nacrene Museum meteorite'),
+        (386, 2, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 76) and change form at Nacrene Museum meteorite'),
+        (386, 3, '☄️ Form Change — Meteorite||Catch Deoxys at Route 47 (Lv 76) and change form at Nacrene Museum meteorite'),
+        (492, 1, '🌺 Gracidea — Use on Shaymin||Use Gracidea on Shaymin (Flower Paradise, Lv 66 · sail from Castelia Pier)'),
+        (641, 1, '🪞 Reveal Glass — On Tornadus||Use Reveal Glass on Tornadus (Twist Mountain, Lv 66)'),
+        (642, 1, '🪞 Reveal Glass — On Thundurus||Use Reveal Glass on Thundurus (Route 8, Lv 66)'),
+        (645, 1, '🪞 Reveal Glass — On Landorus||Use Reveal Glass on Landorus (Abundant Shrine, Lv 66)'),
+        (1030, 1, '🪞 Reveal Glass — On Enamorus||Use Reveal Glass on Enamorus (Route 14, Lv 66)'),
+        (647, 1, '⚔️ Form Change — Secret Sword||Teach Secret Sword to Keldeo (Pledge Grove, Lv 66)'),
+        (648, 1, '🎵 Battle Form — Relic Song||Use Relic Song in battle with Meloetta (Nacrene City, Lv 66)'),
+        (1065, 1, '🏺 Prison Bottle — Use on Hoopa||Use Prison Bottle on Hoopa (Relic Passage, Lv 66)'),
+        (1048, 1, '👑 Reins of Unity — + Glastrier||Fuse Calyrex (Village Bridge, Lv 66) with Glastrier (Twist Mountain, Lv 66)'),
+        (1048, 2, '👑 Reins of Unity — + Spectrier||Fuse Calyrex (Village Bridge, Lv 66) with Spectrier (Celestial Tower, Lv 66)'),
         (1054, 1, '☀️ N-Solarizer — + Solgaleo||Fuse Necrozma (Ultra Space, Lv 80) with Solgaleo (Giant Chasm / P2 Lab)'),
         (1054, 2, '🌙 N-Lunarizer — + Lunala||Fuse Necrozma (Ultra Space, Lv 80) with Lunala (Giant Chasm / P2 Lab)'),
         (1003, 1, '⚔️ Battle Form — Rusted Sword||Hold Rusted Sword on Zacian (Pledge Grove, Lv 75)'),
@@ -8930,7 +9113,7 @@ def main() -> None:
                 if 0 < tsid < len(lut.species_names):
                     LEGENDARY_SPECIES_IDS.add(tsid)
                     uk = (norm_key(lut.species_names[tsid]), tfm)
-                    ulbl = '🧬 Evolve Kubfu — Scroll||Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 10)'
+                    ulbl = '🧬 Evolve Kubfu — Scroll||Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)'
                     if ulbl not in sp_static_locs[uk]:
                         sp_static_locs[uk].append(ulbl)
 
@@ -8958,7 +9141,7 @@ def main() -> None:
         if rk in seen_leg_row:
             continue
         seen_leg_row.add(rk)
-        disp = SPECIAL_FORM_LABELS.get((sid, fm), ev['species'])
+        disp = _form_disp_name(sid, ev['species'], fm)
         if sid == 25 and fm == 7 and ev['zone'] == 'PWT':
             disp = 'Pikachu (Cap Forms 7–14)'
         elif sid == 25 and fm == 1 and ev['zone'] == 'Pokéstar Studios':
@@ -8987,12 +9170,12 @@ def main() -> None:
             if m:
                 tsid, tfm = decode_evo_target(tw)
                 if 0 < tsid < len(lut.species_names):
-                    extra_app_e.append((tsid, tfm, 'Evolution', 'Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 10)', 0, 'evo'))
+                    extra_app_e.append((tsid, tfm, 'Evolution', 'Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)', 0, 'evo'))
 
     for sid, fm, zn, hnt, lv, knd in extra_app_e:
         if 0 < sid < len(lut.species_names):
             nm = lut.species_names[sid]
-            disp = SPECIAL_FORM_LABELS.get((sid, fm), f'{nm} (F{fm})' if fm else nm)
+            disp = _form_disp_name(sid, nm, fm)
             legend_entries.append({
                 'sid': sid, 'fm': fm, 'nm': nm, 'disp': disp,
                 'cat_key': 'other', 'cat_lbl': 'WILD / EVO / BREED', 'cat_col': '#15803d', 'cat_bg': '#dcfce7',
@@ -9036,8 +9219,8 @@ def main() -> None:
         ('GougngFire', 0, 'Gouging Fire', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
         ('RagingBolt', 0, 'Raging Bolt', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
         ('IronLeaves', 0, 'Iron Leaves', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
-        ('Zygarde', 0, '50% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
-        ('Zygarde', 3, '10% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 90, 2),
+        ('Zygarde', 0, '50% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 87, 2),
+        ('Zygarde', 3, '10% Zygarde', 'johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7', 74, 2),
         ('Floette', 5, 'Eternal Floette', 'gift', 'GIFT & EGG', '#0f766e', '#ccfbf1', 90, 3),
     ]
     for _snm, _sfm, _disp_nm, _ckey, _clbl, _ccol, _cbg, _slv, _csort in _MISSING_OFF_LEGS:
@@ -9298,14 +9481,6 @@ def main() -> None:
     evo_in: dict[int, list[str]] = defaultdict(list)
     pidx_to_meta: dict[int, tuple[int, str, int]] = {}
 
-    n065_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/6/5')])
-    mega_records = parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
-    mega_by_key: dict[tuple[int, int], dict] = {}
-    for mr in mega_records:
-        key = (mr['species_id'], mr['form'])
-        if key not in mega_by_key:
-            mega_by_key[key] = mr
-
     n124_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/2/4')])
     egg_moves_by_sp: dict[int, list[int]] = {}
     for esid in range(1, len(n124_rx.files)):
@@ -9314,17 +9489,6 @@ def main() -> None:
             ecnt = struct.unpack_from('<H', eraw, 0)[0]
             if ecnt > 0 and 2 + ecnt * 2 <= len(eraw):
                 egg_moves_by_sp[esid] = list(struct.unpack_from(f'<{ecnt}H', eraw, 2))
-
-    def mega_display_name(nm: str, item_name: str) -> str:
-        low = item_name.lower()
-        if low == 'blue orb' or low == 'red orb':
-            return f'Primal {nm}'
-        if 'ultranecroz' in low:
-            return f'Ultra {nm}'
-        for suf in (' X', ' Y', ' Z', ' G'):
-            if item_name.endswith(suf):
-                return f'Mega {nm}{suf}'
-        return f'Mega {nm}'
 
     # Identify all valid playable species & forms from personal NARC (a/0/1/6)
     dex_entries_list: list[tuple[int, int, str, int]] = []  # (pidx, sid, name, form)
@@ -9355,24 +9519,6 @@ def main() -> None:
                             seen_pidx.add(pf)
                             dex_entries_list.append((pf, sid, nm, fm))
                             pidx_to_meta[pf] = (sid, nm, fm)
-
-    def _form_disp_name(s_id: int, s_nm: str, f_id: int) -> str:
-        if (s_id, f_id) in mega_by_key:
-            return mega_display_name(s_nm, lut.item_names[mega_by_key[(s_id, f_id)]['item_id']])
-        if (s_id, f_id) in SPECIAL_FORM_LABELS:
-            return SPECIAL_FORM_LABELS[(s_id, f_id)]
-        if f_id and (norm_key(s_nm), f_id) in bsg.REGIONAL_FORM_SLUGS:
-            slug_hint = bsg.REGIONAL_FORM_SLUGS[(norm_key(s_nm), f_id)]
-            if '-alola' in slug_hint:
-                return f'Alolan {s_nm}'
-            if '-galar' in slug_hint:
-                return f'Galarian {s_nm}'
-            if '-hisui' in slug_hint:
-                return f'Hisuian {s_nm}'
-            if '-paldea' in slug_hint:
-                return f'Paldean {s_nm}'
-            return f'{s_nm} ({slug_hint.split("-", 1)[-1].title()})'
-        return f'{s_nm} (Form {f_id})' if f_id else s_nm
 
     # Decode a/0/1/9 evolutions for all pidx (both readable strings & structured graph edges for visual evo trees!)
     evo_edges_js: dict[str, list] = defaultdict(list)
@@ -10114,7 +10260,17 @@ def main() -> None:
             tip = raw_s.split('||', 1)[1] if '||' in raw_s else ''
             anc = ''
             if head.startswith(('🎁', '🥚')):
-                anc = gift_anchor_by_sp.get((sp_k, fm_i)) or leg_anchor_by_sp.get((sp_k, fm_i)) or ''
+                _g_cands = gift_anchors_list_by_sp.get((sp_k, fm_i), [])
+                if len(_g_cands) > 1:
+                    _hl = (head + ' ' + tip).lower()
+                    _best_anc = ''
+                    for _ga, _gctx in _g_cands:
+                        if any(tok in _hl and tok in _gctx for tok in ('bill', 'goldenrod', 'amanita', 'castelia', 'benga', 'alder', 'floccesy', 'az', 'ecruteak', 'shrine')):
+                            _best_anc = _ga
+                            break
+                    anc = _best_anc or _g_cands[0][0]
+                else:
+                    anc = gift_anchor_by_sp.get((sp_k, fm_i)) or leg_anchor_by_sp.get((sp_k, fm_i)) or ''
             elif head.startswith('🌌'):
                 anc = leg_anchor_by_sp.get((sp_k, fm_i)) or 'app-legends'
             elif head.startswith('💎') and 'Mega' in head:
@@ -10167,25 +10323,11 @@ def main() -> None:
         # Evolutions
         evos = evo_in.get(pidx, []) + evo_out.get(pidx, [])
 
-        # Display label for forms (including all 128 Mega / Primal / Ultra & Legendary forms!)
-        disp_name = SPECIAL_FORM_LABELS.get((sid, fm), f'{full_nm} (Form {fm})' if fm else full_nm)
+        # Display label for forms (unified across Pokédex, Encounters, Trainers, Grottos & Legendaries!)
+        disp_name = _form_disp_name(sid, full_nm, fm)
         if mega_info:
-            stone_nm = lut.item_names[mega_info['item_id']]
-            disp_name = mega_display_name(full_nm, stone_nm)
             mega_ab_nm = lut.ability_names[mega_info['ability_id']]
             ab_names = [mega_ab_nm, '', '']
-        elif (sid, fm) not in SPECIAL_FORM_LABELS and fm and (norm_key(nm), fm) in bsg.REGIONAL_FORM_SLUGS:
-            slug_hint = bsg.REGIONAL_FORM_SLUGS[(norm_key(nm), fm)]
-            if '-alola' in slug_hint:
-                disp_name = f'Alolan {full_nm}'
-            elif '-galar' in slug_hint:
-                disp_name = f'Galarian {full_nm}'
-            elif '-hisui' in slug_hint:
-                disp_name = f'Hisuian {full_nm}'
-            elif '-paldea' in slug_hint:
-                disp_name = f'Paldean {full_nm}'
-            else:
-                disp_name = f'{full_nm} ({slug_hint.split("-", 1)[-1].title()})'
 
         egg_mids = [m for m in egg_moves_by_sp.get(sid, []) if m in move_meta_js]
         is_special_src = 1 if (sid in LEGENDARY_SPECIES_IDS or (static_locs and not mega_info)) else 0
@@ -10459,7 +10601,7 @@ def main() -> None:
           <div class="tb-menu-list">
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="easy" role="menuitemradio" aria-checked="false" onclick="setDifficulty('easy'); closeAllTopMenus();">
               <span class="tb-opt-badge tb-opt-badge-easy">🌿</span>
-              <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · 0 IV/EV · −Lv</small></span>
+              <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · Light IV/EV · −Lv</small></span>
               <span class="tb-opt-chk" aria-hidden="true">✓</span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="normal" role="menuitemradio" aria-checked="true" onclick="setDifficulty('normal'); closeAllTopMenus();">
@@ -10541,14 +10683,14 @@ def main() -> None:
       <div class="dc-top">
         <span class="dc-ico" aria-hidden="true">🌿</span>
         <div class="dc-title-wrap">
-          <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Relaxed</span></div>
+          <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Classic Rules</span></div>
         </div>
       </div>
       <p class="dc-pitch">Play at your own pace with full freedom to over-level, experiment with any favorites, and enjoy the story without hitting walls.</p>
       <div class="dc-specs">
         <div class="dc-spec-row"><span class="dc-spec-k">Level Caps</span><span class="dc-spec-v">OFF</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Switch Style · Bag Items ON</span></div>
-        <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Standard Rosters · 0 IV/EV · −1 to −5 Lv</span></div>
+        <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Standard Rosters · Light IV/EV · −1 to −5 Lv</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Story-first runs, relaxed Pokédex hunting, or bringing any team you love without level caps or item limits.</div>
       <span class="dc-cta" data-cta-idle="Select Easy Mode">Select Easy Mode</span>
@@ -10712,7 +10854,7 @@ def main() -> None:
       <ul class="ctl-list">
         <li><b>Main Menu (<code>X</code>):</b> Opens Pokémon, Bag, Pokédex, Trainer Card, Save, and Options.</li>
         <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Move Relearner remembers moves from earlier stages too!</li>
-        <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽100) unlock right after Badge 1.</li>
+        <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽1,000) unlock right after Badge 1.</li>
         <li><b>One-Handed Play:</b> Set <b>Button Mode: L=A</b> in Options to confirm menus and battles comfortably with your left hand.</li>
       </ul>
     </div>
@@ -10738,7 +10880,6 @@ def main() -> None:
         <div class="opt-row"><span class="opt-name">BATTLE INFO <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Shows live type icons, super-effective move indicators, and live catch-rate percentage right inside battle!</span></div>
         <div class="opt-row"><span class="opt-name">OVERWORLD ENC. <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc"><b>ON</b> spawns visible wild Pokémon roaming the field; switch <b>OFF</b> anytime for classic random tall-grass encounters.</span></div>
         <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Toggles animated 3D battle backgrounds (<b>OFF</b> uses classic 2D Gen 5 arenas).</span></div>
-        <div class="opt-row"><span class="opt-name">QUICK MENU <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Keeps the field <b>X-Menu</b> open on the bottom touch screen at all times while D-Pad / A / B control your trainer normally.</span></div>
         <div class="opt-row"><span class="opt-name">QUICK SAVE <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Skips the slow saving animation for near-instant saves from the field menu.</span></div>
         <div class="opt-row"><span class="opt-name">UI THEME</span><span class="opt-desc">Switches UI frames, banners, battle HUD chrome, and menus between <b>Black 2</b> and <b>White 2</b> styling on the fly.</span></div>
         <div class="opt-row"><span class="opt-name">COLOR THEME</span><span class="opt-desc">Recolors UI accent palettes (X-Menu, Bag, C-Gear, Start Menu) across <b>Default</b>, <b>Blue</b>, <b>Pink</b>, <b>Red</b>, <b>Green</b>, <b>Purple</b>, <b>Gold</b>, <b>Teal</b>, or <b>Black</b>.</span></div>
@@ -11203,7 +11344,7 @@ def main() -> None:
             ('Stage 13.1 Radio Tower', 'Scientist Bryony (HM07 Waterfall) &amp; Boss Lysandre’s Destruction Yveltal'),
             ('Radio Tower Bryony', 'id="mb-tr-1225"'),
             ('Lysandre & Yveltal', 'id="sd-tr-1235"'),
-            ('Stage 13.2 Bell Tower', 'The 5 Kimono Girls, Ho-Oh (Lv&nbsp;100) &amp; AZ’s Eternal Flower Floette'),
+            ('Stage 13.2 Bell Tower', 'The 5 Kimono Girls, Ho-Oh (Lv&nbsp;87) &amp; AZ’s Eternal Flower Floette'),
             ('5 Kimono Girls', 'id="mb-tr-1271"'),
             ('AZ Courtyard', 'id="sd-tr-1262"'),
             ('AZ Floette Gift', 'BELL TOWER CLIMAX GIFT'),
@@ -11407,6 +11548,30 @@ def main() -> None:
     _missing_curr = [m['name'] for m in curr_cfg if m['name'] not in rendered_curriculum_names]
     if _missing_curr:
         raise RuntimeError(f'Law 2 Strategy Guide coverage FAILED ({len(_missing_curr)} missing): {_missing_curr}')
+
+    # Gate 6: Form Display Name Hygiene (zero raw "F1" / "(F1)" / "(Form N)" labels in encounters, legendaries, or Pokédex!)
+    _bad_form_names = [r['n'] for r in dex_json_records if re.search(r'(?:\bF\d+\b|\(Form\s+\d+\))', r['n'])]
+    if _bad_form_names:
+        raise RuntimeError(f'Raw form-number labels found in Pokédex ({len(_bad_form_names)}): {_bad_form_names[:10]}')
+    _bad_enc_forms = re.findall(r'<b class="enc-sp">([^<]*(?:\bF\d+\b|\(Form\s+\d+\))[^<]*)</b>', view_guide_inner)
+    if _bad_enc_forms:
+        raise RuntimeError(f'Raw form-number labels found in Encounter cards ({len(_bad_enc_forms)}): {_bad_enc_forms[:10]}')
+
+    # Standardize ALL ROM 10-char/12-char truncated display names & raw Trainer glyphs across rendered HTML
+    from tools.redux_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
+    _sp_re = re.compile(r'\b(' + '|'.join(re.escape(k) for k in _ROM_FULL_NAMES) + r')\b', re.IGNORECASE)
+    def _clean_rom_names(html_str: str) -> str:
+        _parts = re.split(r'(data:image/[^"\')\s]+)', html_str)
+        for _pi in range(0, len(_parts), 2):
+            _seg = _parts[_pi]
+            _seg = _seg.replace('⒆⒇', 'Pokémon').replace('FirstImpression', 'First Impression').replace('ExtremeSpeed', 'Extreme Speed').replace('Hi Jump Kick', 'High Jump Kick')
+            _seg = _sp_re.sub(lambda _m: _ROM_FULL_NAMES[_m.group(1).lower()], _seg)
+            _parts[_pi] = _seg
+        return ''.join(_parts)
+
+    topbar_html = _clean_rom_names(topbar_html)
+    view_guide_inner = _clean_rom_names(view_guide_inner)
+    view_ref_inner = _clean_rom_names(view_ref_inner)
 
     # Export directly into the Svelte 5 project (`web/`) & compact ROM snapshot (`docs/redux/guide_assets.zip`)
     _ewd_spec = importlib.util.spec_from_file_location('export_web_data', str(GUIDE_DIR / 'export_web_data.py'))

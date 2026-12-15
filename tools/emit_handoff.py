@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emit `output/handoff.json` — the formal build contract between bw2-boundless and bw2-3ds.
 
-Records every built NDS ROM variant (`enhanced`, `redux`, `nuzlocke`, `redux-nuzlocke`),
+Records every built NDS ROM variant (`enhanced`, `redux`),
 its SHA-256/SHA-1, any generated `.xdelta` patch chain, and exact ARM9 + modified
 overlay executable hashes (matching `bw2-3ds/tools/cia_inputs.py` byte-for-byte).
 
@@ -257,8 +257,6 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
     # Locate built ROMs
     enh_rom = _find_first(("roms/boundless_black2_enhanced.nds",))
     redux_rom = _find_first(("build/bb2_enhanced_redux.nds",))
-    nuz_rom = _find_first(("build/bb2_enhanced_nuzlocke.nds",))
-    redux_nuz_rom = _find_first(("build/bb2_enhanced_redux_nuzlocke.nds",))
 
     def _fresh_patch(patch_path: Path | None, *roms: Path | None) -> Path | None:
         if patch_path is None:
@@ -274,17 +272,9 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         enh_rom,
     )
     xdelta_redux = _fresh_patch(_find_first(("output/boundless-black2-redux.xdelta",)), enh_rom, redux_rom)
-    xdelta_nuz = _fresh_patch(_find_first(("output/boundless-black2-nuzlocke.xdelta",)), enh_rom, nuz_rom)
-    xdelta_redux_with_nuz = _fresh_patch(
-        _find_first(("output/boundless-black2-redux-with-nuzlocke.xdelta",)),
-        enh_rom,
-        redux_nuz_rom,
-    )
 
     enh_info = cached_hashes(enh_rom, cache) if enh_rom else None
     redux_info = cached_hashes(redux_rom, cache) if redux_rom else None
-    nuz_info = cached_hashes(nuz_rom, cache) if nuz_rom else None
-    redux_nuz_info = cached_hashes(redux_nuz_rom, cache) if redux_nuz_rom else None
 
     def _stage(stage_id: str, patch_path: Path, in_sha: str, out_sha: str) -> dict:
         pinfo = cached_hashes(patch_path, cache)
@@ -372,64 +362,6 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
             title_long="Pokemon Boundless Black 2 Enhanced Redux",
             rom_path=redux_rom,
             rom_info=redux_info,
-            patches=patches,
-            patches_complete=complete,
-        )
-
-    if nuz_rom and nuz_info:
-        patches = []
-        complete = False
-        if xdelta_base_from_b2 and xdelta_nuz and enh_info:
-            patches = [
-                _stage(
-                    f"boundless-b2-v{base_ver}-enhanced-base",
-                    xdelta_base_from_b2,
-                    CLEAN_B2_SHA256,
-                    str(enh_info["sha256"]),
-                ),
-                _stage(
-                    "boundless-b2-nuzlocke",
-                    xdelta_nuz,
-                    str(enh_info["sha256"]),
-                    str(nuz_info["sha256"]),
-                ),
-            ]
-            complete = True
-        variants["nuzlocke"] = _variant_entry(
-            variant_key="nuzlocke",
-            content_version=f"{base_ver}-enhanced-nuzlocke",
-            title_long="Pokemon Boundless Black 2 Enhanced Nuzlocke",
-            rom_path=nuz_rom,
-            rom_info=nuz_info,
-            patches=patches,
-            patches_complete=complete,
-        )
-
-    if redux_nuz_rom and redux_nuz_info:
-        patches = []
-        complete = False
-        if xdelta_base_from_b2 and xdelta_redux_with_nuz and enh_info:
-            patches = [
-                _stage(
-                    f"boundless-b2-v{base_ver}-enhanced-base",
-                    xdelta_base_from_b2,
-                    CLEAN_B2_SHA256,
-                    str(enh_info["sha256"]),
-                ),
-                _stage(
-                    "boundless-b2-redux-with-nuzlocke",
-                    xdelta_redux_with_nuz,
-                    str(enh_info["sha256"]),
-                    str(redux_nuz_info["sha256"]),
-                ),
-            ]
-            complete = True
-        variants["redux-nuzlocke"] = _variant_entry(
-            variant_key="redux-nuzlocke",
-            content_version=f"{base_ver}-enhanced-redux-nuzlocke",
-            title_long="Pokemon Boundless Black 2 Enhanced Redux Nuzlocke",
-            rom_path=redux_nuz_rom,
-            rom_info=redux_nuz_info,
             patches=patches,
             patches_complete=complete,
         )

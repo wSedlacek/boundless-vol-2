@@ -62,7 +62,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(req).then((res) => {
+      // Avoid poisoning a fresh SW cache with stale browser HTTP-disk-cached copies of unhashed sprite/asset URLs.
+      const isUnhashedAsset = !url.search && ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/'].some((p) => url.pathname.includes(p));
+      return fetch(req, isUnhashedAsset ? { cache: 'no-cache' } : undefined).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy));

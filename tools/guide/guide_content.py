@@ -68,7 +68,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '2.1', 'Route 20 (East) & Virbank City', 'Arrival at the Industrial Port & Roxie’s Argument',
                 'With the Basic Badge in hand, the Hiker blocking the eastern bridge on Route 20 steps aside, opening the trail south to Virbank City (note the Dark Grass patch for higher-level wilds and Double Battles). '
                 'Entering Virbank City, you witness Gym Leader Roxie arguing with her father, the ferry captain, who dreams of becoming a Pokéstar Studios movie star instead of running the Castelia boat. '
-                'Stock up at the Tier 1 PokéMart—Heart Scales are now just ₽100 (for Move Relearner access later) and early cheap TMs are already available.',
+                'Stock up at the Tier 1 PokéMart—Heart Scales are now just ₽1,000 (for Move Relearner access later) and early cheap TMs are already available.',
                 'STORY'
             ),
             (
@@ -103,14 +103,14 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '3.2', 'Castelia Sewers & Castelia Park', 'Multi-Battle with Hugh, Seasonal Water Levels, Colress & Castelia Park Unlock',
                 'Descend the eastern pier staircase into Castelia Sewers, where Hugh immediately partners with you for full Double Battles (he heals your entire party automatically after every battle—an amazing free training zone!). '
                 'Watch the season! Castelia Sewers has two distinct layouts (use the Map Variant toggle above or SELECT → Change Season in-game): in **Autumn & Winter**, the canals drain completely dry so you can walk down into the lower floor on foot for Lum Berry, Pearl, Black Sludge, TM41 Torment, and hidden loot without Surf; in **Spring & Summer**, the canals flood for Surf & Fishing encounters. '
-                'While partnered with Hugh, an NPC at Pin E2 blocks the stairs to Castelia Park ("Waitasecond! I dropped something here!"). Grab Safety Goggles (blocks Vivillon’s Sleep Powder!) and the scarce early Fire Stone, then defeat the two Team Plasma Grunts alongside Hugh at Pin E1—Burgh arrives, Hugh awards HM04 Strength, Colress makes his debut from Relic Passage, and **the Castelia Park blocker at E2 immediately clears**! '
-                'Climb the Castelia Park stairs right away (before challenging Burgh!) to catch rare urban encounters (Eevee, Riolu, Skitty, Audino) and claim the Miracle Seed. Note that the **Pidgeotite** Poké Ball at the back of Castelia Park is guarded by three Pidgey that only clear **after you defeat Burgh (Badge #3 — Insect Badge)**.',
+                'While partnered with Hugh, an NPC at Pin E2 blocks the stairs to Castelia Park ("Waitasecond! I dropped something here!"). Grab Safety Goggles (blocks Challenge Vivillon’s Sleep Powder!) and the scarce early Fire Stone, then defeat the two Team Plasma Grunts alongside Hugh at Pin E1—Burgh arrives, Hugh awards HM04 Strength, Colress makes his debut from Relic Passage, and **the Castelia Park blocker at E2 immediately clears**! '
+                'Climb the Castelia Park stairs right away (before challenging Burgh!) to catch rare urban encounters (Eevee, Fletchling, Skitty, and dark-grass Milcery) and claim the Miracle Seed. Note that the **Pidgeotite** Poké Ball at the back of Castelia Park is guarded by three Pidgey that only clear **after you defeat Burgh (Badge #3 — Insect Badge)**.',
                 'DUNGEON + STORY'
             ),
             (
                 '3.3', 'Relic Passage & Castelia Gym', 'Burgh’s Cocoon Maze & Your First Mega Evolution Showdown (Mega Scizor)',
-                'Optional detour: step into the northern archway inside Castelia Sewers to explore the southern chamber of Relic Passage (catch Sturdy Boldore, Drilbur, or Woobat and grab early ground pickups). '
-                'Then enter Castelia Gym, navigate the silk-cocoon elevators up to Burgh’s art studio, and prepare for a landmark Redux battle: Burgh debuts Mega Scizor on BOTH Normal and Challenge modes, supported by Sticky Web and Vivillon’s Sleep Powder! '
+                'Optional detour: step into the northern archway inside Castelia Sewers to explore the southern chamber of Relic Passage (catch Sturdy Roggenrola, Drilbur, or Woobat and grab early ground pickups). '
+                'Then enter Castelia Gym, navigate the silk-cocoon elevators up to Burgh’s art studio, and prepare for a landmark Redux battle: Burgh debuts Mega Scizor on BOTH Normal and Challenge modes, supported by Ribombee’s Sticky Web (plus Vivillon’s Sleep Powder on Challenge)! '
                 'Defeating Burgh (Cap Lv 24) awards the Insect Badge, TM76 Struggle Bug, AND your very first Mega Stone—Scizorite—matching his Mega ace.',
                 'GYM #3 + MEGA'
             ),
@@ -213,7 +213,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         ],
         'secrets': [
             ('Mistralton Cave & Cobalion’s Chamber', 'Surf east on Route 6 to explore Mistralton Cave (requires Flash & Strength for deeper floors; Guidance Chamber holds Zamazenta in postgame!).'),
-            ('Mistralton Move Relearner & Reminder', 'The Move Relearner lives in the house right beside Mistralton’s runway—and Heart Scales cost only ₽100! She can also recall moves from earlier evolutionary stages, so evolving early never locks you out of pre-evolution moves.'),
+            ('Mistralton Move Relearner & Reminder', 'The Move Relearner lives in the house right beside Mistralton’s runway—and Heart Scales cost only ₽1,000! She can also recall moves from earlier evolutionary stages, so evolving early never locks you out of pre-evolution moves.'),
             ('Route 6 Free Heal, Chargestone Cave Puzzle & Big Nugget', 'Rest at the free heal house east of Route 6’s bridge before surfing to Mistralton Cave. Inside Chargestone Cave, push the floating magnetic stones toward blue boulders to clear paths, and talk to the Nugget Man & Boy on B1F for both a free Nugget and Big Nugget!'),
             ('Route 7 Heals, TM Collector & Cargo Service', 'Beat Nurse Dixie on Celestial Tower 3F for free heals, and check Route 7’s Eastern House for a free heal plus Tornadus/Thundurus/Landorus Pokédex entries. In Mistralton City, visit the TM Collector (HP Ups) and the Cargo Service Worker (5 Net Balls if you have a Flying or Psychic Pokémon in your party)!'),
             ('Hidden TM40 Aerial Ace', 'In Mistralton’s greenhouse garden, find the hidden treasure (Map Pin 1) from the kids with the Ducklett for TM40 Aerial Ace.'),
@@ -277,9 +277,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
     'ch-9': {
         'stages': [
             (
-                '9.1', 'Giant Chasm & Plasma Frigate Finale', 'Teleporter Password, Colress (Lv 55) & Kyurem’s Awakening',
+                '9.1', 'Giant Chasm & Plasma Frigate Finale', 'Teleporter Password, Colress (Lv 57) & Kyurem’s Awakening',
                 'Pass through Route 22 into Giant Chasm’s Entrance Cave and emerge in the meteor-crater forest where the Plasma Frigate has landed (watch for wild Treecko in the crater grass!). '
-                'Board the Frigate one final time: battle Grunts in the cabins to gather the numeric password (or deduce it from the terminals) to drop the laser barrier, defeat Zinzolin in the engine room, and face Colress (Lv 55) on the command bridge. '
+                'Board the Frigate one final time: battle Grunts in the cabins to gather the numeric password (or deduce it from the terminals) to drop the laser barrier, defeat Zinzolin in the engine room, and face Colress (Lv 57) on the command bridge. '
                 'After Colress concedes that bonds—not science alone—unlock a Pokémon’s true potential, fight the Shadow Triad on deck (where Hugh finally reclaims his sister’s Liepard!), then sprint north into Giant Chasm’s Inner Cave.',
                 'VILLAIN CLIMAX'
             ),
@@ -310,43 +310,44 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         'secrets': [
             ('Route 23 Free Heal, TM35 Flamethrower & HM05 Waterfall', 'Right outside Giant Chasm on Route 23, an Ace Trainer in the first house heals your team for free! Wade across the river valley to the second house for TM35 Flamethrower from the old man, and meet N at the Victory Road entrance to receive HM05 Waterfall.'),
             ('Shadow Triad’s Malamarite Reward', 'After defeating Ghetsis, speak with the Shadow Triad / post-climax event in Giant Chasm to receive Malamarite—matching Ghetsis’s Mega Malamar!'),
-            ('Tier 5 League Mart Unlocked', 'Unlimited Fire, Water, Thunder, Leaf, Moon, Sun, Shiny, Dusk, Dawn, and Ice Stones plus Metal Coat, Dragon Scale, Electirizer, Magmarizer, Razor Claw, and Linking Cord are now permanently stocked.'),
+            ('Tier 5 League Mart Unlocked', 'Unlimited Fire, Water, Thunder, Leaf, Moon, Sun, Shiny, Dusk, Dawn, and Ice Stones plus Metal Coat, Razor Claw, Linking Cord, ₽1,200 Ether, and ₽2,400 Rare Candy are now permanently stocked.'),
         ],
     },
     'ch-10': {
         'stages': [
             (
                 '10.1', 'Eastern Unova Tour & Nuvema Town', 'Cosmog Gift, Juniper’s Lab & The Ultra Wormhole Storyline',
-                'Becoming Champion opens all of classic Unova’s eastern half—start by flying or walking east from Opelucid/Marvelous Bridge down through Routes 1–3, Striaton City, Dreamyard, Nacrene City, and Nuvema Town! '
-                'In **Dreamyard**, catch Static **Latias & Latios (Lv 75)** and meet Gladion, who points you straight to Nuvema Town. '
+                'Becoming Champion opens all of classic Unova’s eastern half—start by flying or walking east from Opelucid/Marvelous Bridge down through Routes 1–3, Striaton City, Dreamyard, Nacrene City, and Nuvema Town (visit your mother’s house in Nuvema Town to claim the **Super Rod** from Looker for Lv 50–58 fishing revisits across Unova)! '
+                'In **Dreamyard**, catch Static **Latias & Latios (Lv 66)** and meet Gladion, who points you straight to Nuvema Town. '
                 'Inside Professor Juniper’s Lab in **Nuvema Town**, receive a **Lv 5 Gift Cosmog**—the spark that opens Boundless Black 2’s massive Ultra Space sidequest! '
-                'Follow the Ultra energy readings to **Giant Chasm** (battle **Solgaleo/Lunala Lv 80** guarding the Ultra Wormhole, step inside to clear Lusamine’s **Ultra Deep Sea** climax and hunt all **10 Ultra Beasts + Necrozma Lv 80** across Ultra Deep Sea/Forest/Crater/Desert/Jungle, and claim Soliera’s **Lv 40 Gift Poipole**!), then visit **P2 Laboratory** to receive the opposite box Legendary (**Solgaleo/Lunala Lv 80 Gift**) and battle Static **Genesect (Lv 75)**!',
+                'Follow the Ultra energy readings to **Giant Chasm** (battle **Solgaleo/Lunala Lv 66** guarding the Ultra Wormhole, step inside to clear Lusamine’s **Ultra Deep Sea** climax and hunt all **10 Ultra Beasts + Necrozma** across Ultra Deep Sea/Forest/Crater/Desert/Jungle, and claim Soliera’s **Lv 40 Gift Poipole**!), then visit **P2 Laboratory** to receive the opposite box Legendary (**Solgaleo/Lunala Lv 66 Gift**) and battle Static **Genesect (Lv 66)**!',
                 'ULTRA SPACE + GIFTS'
             ),
             (
                 '10.2', 'Anville Town, Distortion World & Castelia Pier Expeditions', 'Cyrus & Giratina, Shaymin, Mew & Unova Mythicals',
-                'Take the Battle Subway Brown Line to **Anville Town** to uncover Team Galactic’s resurgence—follow Looker and Colress into the **Distortion World**, shatter Cyrus’s Red Chain, and catch **Origin Forme Giratina (Lv 80)**! '
-                'Fly back to **Aspertia City’s Lookout** to speak with **Professor Oak** for **Oak’s Letter** (and meet **N** in **Nuvema Town** for the **Old Sea Map**), then sail from **Castelia City’s Liberty Pier** to three legendary islands: **Liberty Garden** (**Victini Lv 75**), **Flower Paradise** (**Shaymin Lv 80** with Oak’s Letter), and **Faraway Island** (**Mew Lv 100** with the Old Sea Map)! '
-                'Sweep the remaining Unova Legendaries across the map: **Mewtwo** (Wellspring Cave Lv 80), **Kyogre** (Abyssal Ruins Lv 80), **Groudon** (Clay Tunnel Lv 80), **Regirock/Regice/Registeel** (Underground Ruins Lv 75), **Regigigas** (Twist Mountain Lv 80), **Dialga/Heatran** (Reversal Mountain Lv 80/75), **Palkia** (Seaside Cave Lv 80), **Reshiram/Zekrom** (Dragonspiral Tower Lv 80), **Kyurem** (Giant Chasm Lv 85), **Eternatus** (Route 10 Lv 75), **Ogerpon & Diancie** (Unova Victory Road Lv 75), and **Cresselia** (Marvelous Bridge Lv 75 w/ Lunar Wing)!',
+                'Take the Battle Subway Brown Line to **Anville Town** to uncover Team Galactic’s resurgence—follow Looker and Colress into the **Distortion World**, shatter Cyrus’s Red Chain, and catch **Origin Forme Giratina (Lv 66)**! '
+                'Fly back to **Aspertia City’s Lookout** to speak with **Professor Oak** for **Oak’s Letter** (and meet **N** in **Nuvema Town** for the **Old Sea Map**), then sail from **Castelia City’s Liberty Pier** to three legendary islands: **Liberty Garden** (**Victini Lv 66**), **Flower Paradise** (**Shaymin Lv 66** with Oak’s Letter), and **Faraway Island** (**Mew Lv 66** with the Old Sea Map)! '
+                'Sweep the remaining Unova Legendaries across the map (all clamped to **Lv 66** to match the Post-Champion cap!): **Mewtwo** (Wellspring Cave), **Kyogre** (Abyssal Ruins), **Groudon** (Clay Tunnel), **Regirock/Regice/Registeel** (Underground Ruins), **Regigigas** (Twist Mountain), **Dialga/Heatran** (Reversal Mountain), **Palkia** (Seaside Cave), **Reshiram/Zekrom** (Dragonspiral Tower), **Kyurem** (Giant Chasm), **Eternatus** (Route 10), **Ogerpon & Diancie** (Unova Victory Road), and **Cresselia** (Marvelous Bridge w/ Lunar Wing)!',
                 'LEGENDARY HUNT'
             ),
             (
-                '10.3', 'Unova Champion Return Gifts, Black Tower & League Round 2 Rematches', 'Kubfu, HA Eevee, Manaphy Egg, Cap Pikachus, Benga & Champion Iris R2 (Lv 74)',
+                '10.3', 'Unova Champion Return Gifts, Black Tower & League Round 2 Rematches', 'Kubfu, HA Eevee, Manaphy Egg, Cap Pikachus, Benga & Champion Iris R2 (Lv 66)',
                 'Entering the Hall of Fame unlocks a huge wave of **Champion-gated Return Gifts** across Unova! Sweep them in any order: '
-                '(1) Return to **Alder’s House (Floccesy Town)** to battle Champion Alder and receive Mustard’s **Lv 10 Gift Kubfu** (max its friendship for Scroll of Darkness/Waters, then clear Black Tower / White Treehollow to claim Benga’s **Lv 1 Gible/Dratini** AND Alder’s **second Kubfu + other Scroll**!); '
-                '(2) Visit **Amanita (Castelia Street 3F)** for her **Lv 18 Hidden Ability Eevee**; '
+                '(1) Return to **Alder’s House (Floccesy Town)** to battle Champion Alder and receive Mustard’s **Lv 62 Gift Kubfu** (max its friendship for Scroll of Darkness/Waters, then clear Black Tower / White Treehollow to claim Benga’s **Lv 1 Gible/Dratini** AND Alder’s **second Kubfu + other Scroll**!); '
+                '(2) Visit **Amanita (Castelia Street 3F)** for her **Lv 64 Hidden Ability Eevee** (holding Soothe Bell); '
                 '(3) Return to **Humilau City’s northeast boardwalk** where **Ranger Kate** now spawns with the **Mythical Manaphy Egg**; '
                 '(4) Clear regional heroes in the **PWT Heroes Tournament** for the **Lv 50 Cap Pikachu Collection**; '
                 'and (5) after completing 5 Ultra Space Wormhole runs, speak with **Soliera in Giant Chasm** for **Lv 40 Gift Poipole**! '
-                'Pick up the **Happiny Egg** at Nacrene Gate and **Magikarp** on Marvelous Bridge if desired, and test your postgame squad against the **Unova League Round 2 Rematches** (Elite Four Lv 72, Champion Iris R2 Lv 74) before setting sail for Johto!',
+                'Pick up the **Happiny Egg** at Nacrene Gate and **Magikarp** on Marvelous Bridge if desired, and test your postgame squad against the **Unova League Round 2 Rematches** (Elite Four Lv 64–65, Champion Iris R2 Lv 66) before setting sail for Johto! '
+                '*(Note on Postgame Level Scaling: Unova Postgame opens at Cap **Lv 66**; optional **Black Tower Areas 4–10 (Lv 67–80)**, **Benga (Lv 80)**, and **Cameo Wake (Lv 72)** scale in parallel as you earn Johto Badges, raising the cap smoothly from **66 → 80**.)*',
                 'POSTGAME + GIFTS'
             ),
         ],
         'secrets': [
             ('Nature Preserve Shiny Haxorus', 'Unlock the Nature Preserve flight from Mistralton after seeing the Unova Pokédex to encounter a guaranteed Shiny Lv 60 Static Haxorus!'),
             ('Underground Ruins Regi Puzzle, Twist Mountain Fossils & Abyssal Ruins', 'In Clay Tunnel’s Underground Ruins, stand on the great door’s panel and walk 6 steps down, 9 steps right to trigger the secret switch for Regirock (unlocking the Iron/Iceberg Key for Registeel/Regice!). Inside Twist Mountain B1F, push the west boulder right, middle boulder south, and east boulder left to reach Regigigas—and talk to the nearby Worker once daily for a free Fossil (revive at Nacrene Museum, where you also get a Cover/Plume Fossil and Green Shard Move Tutor!). Meet Hugh at Undella’s gate for HM06 Dive to explore Abyssal Ruins (500-step relic maze—sell treasures to Undella’s Billionaire for ₽500,000+!).'),
-            ('Icirrus Ore Collector, Fan Club & Route 18 Magma Stone', 'Sell Nuggets, Comet Shards, and Pearl Strings to the Gentleman in Icirrus Pokémon Center for 2× value, show well-trained Pokémon to Icirrus’s Fan Club Chairman for Exp. Share / Cleanse Tag / King’s Rock, and pick up the Magma Stone on Route 18 to awaken Heatran (Lv 75) in Reversal Mountain!'),
-            ('✨ Friday Shiny Musharna & White Forest Key', 'Return to Dreamyard on Fridays after freeing it from Team Skull for Lv 75 Shiny Musharna! Also clear all 10 Areas of Black Tower and talk to the lobby researcher for the White Key (activate in Unova Link → Keys to transform Black City into White Forest / White Treehollow!).'),
+            ('Icirrus Ore Collector, Fan Club & Route 18 Magma Stone', 'Sell Nuggets, Comet Shards, and Pearl Strings to the Gentleman in Icirrus Pokémon Center for 2× value, show well-trained Pokémon to Icirrus’s Fan Club Chairman for Exp. Share / Cleanse Tag / King’s Rock, and pick up the Magma Stone on Route 18 to awaken Heatran (Lv 66) in Reversal Mountain!'),
+            ('✨ Friday Shiny Musharna & White Forest Key', 'Return to Dreamyard on Fridays after freeing it from Team Skull for Lv 66 Shiny Musharna! Also clear all 10 Areas of Black Tower and talk to the lobby researcher for the White Key (activate in Unova Link → Keys to transform Black City into White Forest / White Treehollow!).'),
             ('Lillie’s N-Solarizer & N-Lunarizer', 'After catching Necrozma in a Grade 4 Ultra Wormhole, return to Juniper’s Lab in Nuvema Town with Necrozma following you—Lillie gifts both the N-Solarizer and N-Lunarizer!'),
         ],
     },
@@ -356,7 +357,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '11.1', 'Olivine City Landing & Cianwood Island', 'Glitter Lighthouse, Chuck (Lv 66) & SecretPotion',
                 'Board the ship to **Olivine City** to begin Act I of the Johto campaign! '
                 'Climb **Olivine’s Glitter Lighthouse** to find Gym Leader Jasmine tending to the ailing Ampharos, Amphy—she asks you to cross the western straits to Cianwood City for the SecretPotion. '
-                'Surf southwest across Routes 40 and 41 (note the Whirl Islands guarding Lugia for later!) to reach **Cianwood City** (also home to Static **Raging Bolt Lv 90**!). '
+                'Surf southwest across Routes 40 and 41 (note the Whirl Islands guarding Lugia for later!) to reach **Cianwood City** (also home to Static **Raging Bolt Lv 72**!). '
                 'Push aside the boulders inside Cianwood Gym to challenge **Chuck (Lv 66)** for the Storm Badge, then visit Cianwood Pharmacy to collect the SecretPotion and fly/surf back to Olivine!',
                 'GYM #9 + STORY'
             ),
@@ -368,83 +369,83 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '11.3', 'Routes 38–39, Ecruteak City & Burned Tower', 'Dance Theater, Rival Silver #1 & Morty (Lv 70)',
-                'Travel north up Routes 38 and 39 (spot Static **Gouging Fire Lv 90** on Route 39!) into historic **Ecruteak City**. '
-                'Clear the Dance Theater Rocket intruder, meet **Bill** in Ecruteak’s Pokémon Center (unlocking his Gift Eevee in Goldenrod!), and explore the **Burned Tower**—facing **Rival Silver #1** and awakening the Legendary Beasts Raikou, Entei, and Suicune (plus Static **Volcanion Lv 90** inside!) before stepping across the shadow floor of Ecruteak Gym to defeat **Morty (Lv 70)** for the Fog Badge. '
+                'Travel north up Routes 38 and 39 (spot Static **Gouging Fire Lv 70** on Route 39!) into historic **Ecruteak City**. '
+                'Clear the Dance Theater Rocket intruder, meet **Bill** in Ecruteak’s Pokémon Center (unlocking his Gift Eevee in Goldenrod!), and explore the **Burned Tower**—facing **Rival Silver #1** and awakening the Legendary Beasts Raikou, Entei, and Suicune (plus Static **Volcanion Lv 70** inside!) before stepping across the shadow floor of Ecruteak Gym to defeat **Morty (Lv 70)** for the Fog Badge. '
                 '(After clearing Johto’s Radio Tower & Bell Tower Ho-Oh climax in Chapter 13, return to Ecruteak to face the 5 Kimono Girls and AZ for Eternal Flower Floette!)',
                 'GYM #11 + STORY'
             ),
             (
                 '11.4', 'Johto’s Peaceful Starter Countryside & Ruins of Alph', 'New Bark, Routes 29–33, Youngster Joey & Sinjoh Ruins (Arceus)',
-                'Explore classic southern Johto—New Bark Town, Cherrygrove, Routes 29–33, Union Cave, Slowpoke Well (Static **Pecharunt Lv 90**), and Ilex Forest (Static **Xerneas & Munkidori Lv 90**)! '
+                'Explore classic southern Johto—New Bark Town, Cherrygrove, Routes 29–33, Union Cave, Slowpoke Well (Static **Pecharunt Lv 74**), and Ilex Forest (Static **Xerneas & Munkidori Lv 74**)! '
                 'Starter Johto’s peaceful routes are home to young wild Pokémon (Lv 8–15) and local beginners like Youngster Joey’s iconic Lv 12 Rattata, while Johto’s veteran route trainers (Lv 64–88) offer tough battles to prepare your squad for each Gym. '
-                'Don’t miss the **Mareep Egg** in Violet City and the **Ruins of Alph** warp to **Sinjoh Ruins**, where Cynthia leads you onto the Mystri Stage to confront **Arceus (Lv 100)**!',
+                'Don’t miss the **Mareep Egg** in Violet City and the **Ruins of Alph** warp to **Sinjoh Ruins**, where Cynthia leads you onto the Mystri Stage to confront **Arceus (Lv 72)**!',
                 'STORY + ARCEUS'
             ),
         ],
         'secrets': [
-            ('Legendary Beasts Static Encounters', 'Raikou (Violet City Lv 85), Entei (Route 32 Lv 85), and Suicune (Route 45 Lv 85) can all be challenged directly in the overworld!'),
-            ('Union Cave Friday Lapras', 'Check the deep basement pool of Union Cave for Lv 82 Static Lapras.'),
+            ('Legendary Beasts Static Encounters', 'Raikou (Violet City Lv 72), Entei (Route 32 Lv 72), and Suicune (Route 45 Lv 70) can all be challenged directly in the overworld!'),
+            ('Union Cave Friday Lapras', 'Check the deep basement pool of Union Cave for Lv 70 Static Lapras.'),
             ('✨ Secret Shiny Johto Starter (Lv 5)', 'Inside Professor Elm’s Lab in New Bark Town, inspect the device beside Professor Elm to claim a guaranteed Shiny Chikorita, Cyndaquil, or Totodile (once)!'),
         ],
     },
     'ch-12': {
         'stages': [
             (
-                '12.1', 'Non-Linear West Branch — Violet, Azalea & Goldenrod', 'Falkner (Lv 72) → Bugsy (Lv 74) → Whitney (Lv 76) & Bill’s Eevee',
+                '12.1', 'Non-Linear West Branch — Violet, Azalea & Goldenrod', 'Falkner (Lv 72) → Bugsy (Lv 74) → Whitney (Lv 78) & Bill’s Eevee',
                 'After earning Morty’s Fog Badge, Johto opens into two parallel branches you can clear in either order! '
-                'Going West: climb Sprout Tower in **Violet City** (and battle Static **Raikou Lv 85**) before challenging **Falkner (Lv 72)** for the Zephyr Badge. '
-                'Push south through Route 32 (Static **Entei Lv 85**), Union Cave, and Slowpoke Well into **Azalea Town** to defeat **Bugsy (Lv 74)** for the Hive Badge. '
-                'Cross Ilex Forest and Route 34 into bustling **Goldenrod City** (home to Static **Iron Crown Lv 90** and **Bill’s Lv 55 Gift Eevee** in his house west of the Pokémon Center!) to face **Whitney (Lv 76)** for the Plain Badge, and check National Park (Static **Fezandipiti Lv 90**) and Route 36 (Static **Sudowoodo Lv 84**)! (Team Flare’s Lv 80–88 Radio Tower takeover kicks off once you earn 7 Johto Badges — covered at the start of Chapter 13!)',
+                'Going West: climb Sprout Tower in **Violet City** (and battle Static **Raikou Lv 72**) before challenging **Falkner (Lv 72)** for the Zephyr Badge. '
+                'Push south through Route 32 (Static **Entei Lv 72**), Union Cave, and Slowpoke Well into **Azalea Town** to defeat **Bugsy (Lv 74)** for the Hive Badge. '
+                'Cross Ilex Forest and Route 34 into bustling **Goldenrod City** (home to Static **Iron Crown Lv 74** and **Bill’s Lv 66 Gift Eevee** in his house west of the Pokémon Center!) to face **Whitney (Lv 78)** for the Plain Badge, and check National Park (Static **Fezandipiti Lv 74**) and Route 36 (Static **Sudowoodo Lv 70**)! (Team Flare’s Lv 76–80 Radio Tower takeover kicks off once you earn 7 Johto Badges — matching the 7-Badge Cap Lv 80!)',
                 'WEST GYMS #12–14'
             ),
             (
-                '12.2', 'Non-Linear East Branch — Lake of Rage, Mahogany & Blackthorn', 'Red Gyarados, Pryce (Lv 75), Ice Path & Clair (Lv 78)',
-                'Going East from Ecruteak: traverse Route 42 (Static **Zygarde 10% Lv 90**) and **Mt. Mortar** (outer cavern now; return with HM07 Waterfall in Chapter 13 for Galarian Moltres & Kiyo’s Gift Tyrogue!) into **Mahogany Town**. '
-                'Head north up Route 43 to **Lake of Rage**, where you can catch the guaranteed Shiny **Red Gyarados (Lv 90)** plus Static **Yveltal** and **Walking Wake (Lv 90)**, then clear Team Rocket’s Mahogany Hideout before sliding across Mahogany Gym to defeat **Pryce (Lv 75)** for the Glacier Badge! '
-                'Solve the ice-block sliding puzzles of **Ice Path** (home to **Galarian Articuno Lv 90**) to reach **Blackthorn City** (Static **Iron Boulder Lv 90**) and defeat **Clair (Lv 78)** over the lava platforms for the Rising Badge!',
+                '12.2', 'Non-Linear East Branch — Lake of Rage, Mahogany & Blackthorn', 'Red Gyarados, Pryce (Lv 76), Ice Path & Clair (Lv 80)',
+                'Going East from Ecruteak: traverse Route 42 (Static **Zygarde 10% Lv 74**) and **Mt. Mortar** (outer cavern now; return with HM07 Waterfall in Chapter 13 for Galarian Moltres & Kiyo’s Gift Tyrogue!) into **Mahogany Town**. '
+                'Head north up Route 43 to **Lake of Rage**, where you can catch the guaranteed Shiny **Red Gyarados (Lv 74)** plus Static **Yveltal (Lv 74)** and **Walking Wake (Lv 72)**, then clear Team Rocket’s Mahogany Hideout before sliding across Mahogany Gym to defeat **Pryce (Lv 76)** for the Glacier Badge! '
+                'Solve the ice-block sliding puzzles of **Ice Path** (home to **Galarian Articuno Lv 72**) to reach **Blackthorn City** (Static **Iron Boulder Lv 72**) and defeat **Clair (Lv 80)** over the lava platforms for the Rising Badge!',
                 'EAST GYMS #15–16'
             ),
             (
-                '12.3', 'Route 47 & Embedded Tower Sidequest', 'Zinnia’s Dragon Lore, Rayquaza (Lv 90) & Deoxys (Lv 90)',
+                '12.3', 'Route 47 & Embedded Tower Sidequest', 'Zinnia’s Dragon Lore, Rayquaza (Lv 76) & Deoxys (Lv 76)',
                 'Take the scenic western cliffside route past Cianwood onto **Route 47** and **Route 48**! '
-                'Meet Draconid Lorekeeper **Zinnia**, uncover the sunken **Embedded Tower** to confront **Rayquaza (Lv 90)**, and battle **Deoxys (Lv 90)** overlooking the sea cliffs of Route 47!',
+                'Meet Draconid Lorekeeper **Zinnia**, uncover the sunken **Embedded Tower** to confront **Rayquaza (Lv 76)**, and battle **Deoxys (Lv 76)** overlooking the sea cliffs of Route 47!',
                 'SIDEQUEST'
             ),
         ],
         'secrets': [
-            ('Bell Tower & Ho-Oh (Lv 100)', 'Climb the ten wooden floors of Bell Tower in Ecruteak City to battle Ho-Oh (Lv 100) at the rooftop!'),
-            ('Dark Cave South', 'Explore Dark Cave’s subterranean chambers to find Static Okidogi (Lv 90) and rare cavern items.'),
+            ('Bell Tower & Ho-Oh (Lv 87)', 'Climb the ten wooden floors of Bell Tower in Ecruteak City to battle Ho-Oh (Lv 87) at the rooftop!'),
+            ('Dark Cave South', 'Explore Dark Cave’s subterranean chambers to find Static Okidogi (Lv 74) and rare cavern items.'),
         ],
     },
     'ch-13': {
         'stages': [
             (
                 '13.1', 'Goldenrod Radio Tower — Team Flare Climax', 'Scientist Bryony (HM07 Waterfall) & Boss Lysandre’s Destruction Yveltal',
-                'Before marching on Indigo Plateau, storm **Goldenrod Radio Tower** after earning 7 Johto Badges! '
-                'Fight past Team Flare Scientist **Bryony’s** upgraded Lv 84 squad on the upper floors to earn **HM07 Waterfall**, then confront **Boss Lysandre** and **Destruction Yveltal** in a two-phase Lv 88 showdown at the broadcast summit!',
+                'Before marching on Indigo Plateau, storm **Goldenrod Radio Tower** after earning 7 Johto Badges (Cap **Lv 80**)! '
+                'Fight past Team Flare Scientist **Bryony’s** upgraded Lv 79 squad on the upper floors to earn **HM07 Waterfall**, then confront **Boss Lysandre** and **Destruction Yveltal** in a two-phase Lv 80 showdown at the broadcast summit!',
                 'TEAM FLARE FINALE'
             ),
             (
-                '13.2', 'Ecruteak Dance Theater & Bell Tower Summit', 'The 5 Kimono Girls, Ho-Oh (Lv 100) & AZ’s Eternal Flower Floette',
-                'With Radio Tower liberated, return to **Ecruteak City’s Dance Theater** to face all **5 Kimono Girls** (Lv 86–88) in a five-stage Eeveelution gauntlet that awakens **Ho-Oh (Lv 100)** atop **Bell Tower**! '
-                'After completing the Bell Tower summit event, step back into Ecruteak Courtyard where the 3,000-year wanderer **AZ** (Lv 88) now appears—defeat him to claim his **Lv 90 Eternal Flower Floette + Floettite**!',
+                '13.2', 'Ecruteak Dance Theater & Bell Tower Summit', 'The 5 Kimono Girls, Ho-Oh (Lv 87) & AZ’s Eternal Flower Floette',
+                'With Radio Tower liberated, return to **Ecruteak City’s Dance Theater** to face all **5 Kimono Girls** (Lv 83–87) in a five-stage Eeveelution gauntlet that awakens **Ho-Oh (Lv 87)** atop **Bell Tower**! '
+                'After completing the Bell Tower summit event, step back into Ecruteak Courtyard where the 3,000-year wanderer **AZ** (Lv 87) now appears—defeat him to claim his **Lv 90 Eternal Flower Floette + Floettite**!',
                 'BELL TOWER CLIMAX'
             ),
             (
                 '13.3', 'Mt. Mortar Waterfall Depths & Dragon’s Den', 'Karate King Kiyo’s Gift Tyrogue, Extreme Speed Dratini & Lugia',
-                'Put **HM07 Waterfall** to work across Johto’s deepest hidden chambers: climb the waterfalls inside **Mt. Mortar** to defeat **Karate King Kiyo** (Lv 81) for his **Lv 55 Gift Tyrogue** (plus Static **Galarian Moltres Lv 90**)! '
-                'Then Surf behind Blackthorn Gym into **Dragon’s Den** to answer the Elder’s questions with kindness for **Lv 54 Extreme Speed Dratini** (+ **Zygarde 50% Lv 90**), and dive into **Whirl Islands** for **Lugia (Lv 100)**!',
+                'Put **HM07 Waterfall** to work across Johto’s deepest hidden chambers: climb the waterfalls inside **Mt. Mortar** to defeat **Karate King Kiyo** (Lv 70–72) for his **Lv 19 Gift Tyrogue** (plus Static **Galarian Moltres Lv 87**)! '
+                'Then Surf behind Blackthorn Gym into **Dragon’s Den** to answer the Elder’s questions with kindness for **Lv 29 Extreme Speed Dratini** (+ **Zygarde 50% Lv 87**), and dive into **Whirl Islands** for **Lugia (Lv 87)**!',
                 'WATERFALL SECRETS'
             ),
             (
                 '13.4', 'Route 27, Tohjo Falls, Route 26 & Johto Victory Road', 'Miraidon, Iron Leaves, Koraidon & Galarian Zapdos',
-                'Surf east from New Bark Town onto **Route 27** (Static **Iron Leaves Lv 90**), climb the waterfall inside **Tohjo Falls** (Static **Miraidon Lv 90**), and hike north up Route 26 into **Johto Victory Road**. '
-                'Navigate all three rugged chambers of Johto Victory Road—keep an eye out for Static **Koraidon (Lv 90)** on 2F and **Galarian Zapdos (Lv 90)** on 3F—before stepping onto the snow-dusted steps of Indigo Plateau!',
+                'Surf east from New Bark Town onto **Route 27** (Static **Iron Leaves Lv 72**), climb the waterfall inside **Tohjo Falls** (Static **Miraidon Lv 87**), and hike north up Route 26 into **Johto Victory Road**. '
+                'Navigate all three rugged chambers of Johto Victory Road—keep an eye out for Static **Koraidon (Lv 87)** on 2F and **Galarian Zapdos (Lv 87)** on 3F—before stepping onto the snow-dusted steps of Indigo Plateau!',
                 'FINAL GAUNTLET'
             ),
             (
-                '13.5', 'Indigo Plateau & Mt. Silver Summit', 'Johto Elite Four (Lv 82–88), Champion Lance (Lv 90) & Trainer Red (Lv 95)',
-                'Face the **Indigo Plateau Pokémon League**: Psychic Will (Lv 82), Poison ninja Koga (Lv 84), Fighting master Bruno (Lv 86), Dark tactician Karen (Lv 88), and **Champion Lance (Lv 90)**! '
+                '13.5', 'Indigo Plateau & Mt. Silver Summit', 'Johto Elite Four (Lv 87–89), Champion Lance (Lv 90) & Trainer Red (Lv 95)',
+                'Once all 8 Johto Badges are earned, your Act III Victory Road cap unlocks to **Lv 87** (spanning the 5 Kimono Girls, Bell Tower, AZ, and Johto Victory Road; clearing Rival Silver #3 at the Victory Road exit raises the cap to **Lv 90** for Indigo Plateau). Then face the **Indigo Plateau Pokémon League**: Psychic Will (Lv 87–88), Poison ninja Koga (Lv 87–88), Fighting master Bruno (Lv 88–89), Dark tactician Karen (Lv 88–89), and **Champion Lance (Lv 90)**! '
                 'Earning the Johto Championship unlocks Route 28 and the towering peak of **Mt. Silver**—the ultimate proving ground of Boundless Black 2 Redux. '
                 'Climb through Mt. Silver’s slopes (**Chien-Pao Lv 95**), Chamber A (**Terapagos Lv 95**), and Chamber B (**Tyranitar Lv 95**) all the way to the blizzard-swept **Mt. Silver Summit**, where Living Legend **Trainer Red (Lv 95)** awaits in silence for the final battle of the entire game!',
                 'GRAND FINALE'
@@ -536,9 +537,9 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-10': [
         {
             'species_id': 1069, 'form': 0, 'evo_sid': 962, 'evo_fm': 0,
-            'level': 10, 'badge': 'POSTGAME CHAMPION GIFT · FLOCCESY TOWN (ALDER’S HOUSE)',
+            'level': 62, 'badge': 'POSTGAME CHAMPION GIFT · FLOCCESY TOWN (ALDER’S HOUSE)',
             'giver': 'Former Champion Alder (Alder’s House, Floccesy Town — after Hall of Fame + Champion Alder battle)',
-            'when': 'Unlocks in Postgame (requires Unova Champion flag!): return to Alder’s House in Floccesy Town, defeat Champion Alder, and watch Benga’s intro to receive Mustard’s Lv 10 Kubfu! Max its friendship for Scroll of Darkness or Waters—then beat Benga atop Black Tower (10+ Badges) to receive a SECOND Kubfu + the other Scroll!',
+            'when': 'Unlocks in Postgame (requires Unova Champion flag!): return to Alder’s House in Floccesy Town, defeat Champion Alder, and watch Benga’s intro to receive Mustard’s Lv 62 Kubfu! Max its friendship for Scroll of Darkness or Waters—then beat Benga atop Black Tower (10+ Badges) to receive a SECOND Kubfu + the other Scroll!',
             'headline': 'Kubfu → Urshifu (Fighting → Fighting/Dark or Fighting/Water)',
             'summary': 'Sent directly from Galar Champion Mustard once you prove yourself as Unova Champion! Raises cleanly via Edge EXP into unstoppable Unseen Fist Urshifu (Single Strike Fighting/Dark or Rapid Strike Fighting/Water—and you eventually get BOTH!).',
             'nature': 'Jolly (+Spe / -SpA) or Adamant (+Atk / -SpA)',
@@ -548,13 +549,13 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'species_id': 133, 'form': 0, 'evo_sid': 133, 'evo_fm': 0,
-            'level': 18, 'badge': 'POSTGAME CHAMPION GIFT · CASTELIA CITY · HOLDS SOOTHE BELL',
+            'level': 64, 'badge': 'POSTGAME CHAMPION GIFT · CASTELIA CITY · HOLDS SOOTHE BELL',
             'giver': 'Amanita (3F Building West of Castelia Street — requires Unova Champion flag)',
-            'when': 'Unlocks in Postgame after entering the Hall of Fame: return to Amanita’s PC office on Castelia Street to claim her Lv 18 Hidden Ability Eevee holding a Soothe Bell!',
+            'when': 'Unlocks in Postgame after entering the Hall of Fame: return to Amanita’s PC office on Castelia Street to claim her Lv 64 Hidden Ability Eevee holding a Soothe Bell!',
             'headline': 'Amanita’s Hidden Ability Eevee (8 Redux Eeveelution Paths!)',
-            'summary': 'Because Amanita’s Champion gift Eevee comes with Anticipation (Hidden Ability), EVERY Eeveelution unlocks its premier HA—including Pixilate Sylveon, Magic Bounce Espeon, Guts Flareon, Quick Feet Jolteon, and Chlorophyll Leafeon! Unlimited Tier 5 League Mart Stones let you evolve it immediately.',
-            'nature': 'Modest/Timid (Espeon, Sylveon, Jolteon, Glaceon) · Bold/Calm (Umbreon, Vaporeon) · Adamant/Jolly (Flareon, Leafeon)',
-            'ability_tip': 'Pixilate Sylveon annihilates Johto Dragons (Clair & Lance); Magic Bounce Espeon bounces back every hazard in the postgame; using an Evolution Stone never locks you out of level-up moves, and the Move Relearner can recall Eevee’s earlier moves too!',
+            'summary': 'Amanita’s Champion gift Eevee arrives at Lv 64 with its Hidden Ability (Cute Charm), unlocking premier HA paths like Storm Drain Vaporeon, Quick Feet Jolteon, Guts Flareon, Inner Focus Umbreon, and Sap Sipper Leafeon! *(Note: Pixilate Sylveon and Magic Bounce Espeon use Slot 1—so breed/catch a standard Eevee or use Bill’s Slot-1 Eevee for those two!)* Unlimited Tier 5 League Mart Stones let you evolve it immediately.',
+            'nature': 'Modest/Timid (Vaporeon, Jolteon, Glaceon, Espeon) · Bold/Calm (Umbreon) · Adamant/Jolly (Flareon, Leafeon)',
+            'ability_tip': 'Guts Flareon + Flame Orb and Storm Drain Vaporeon / Sap Sipper Leafeon shine immediately out of the box with Amanita’s Hidden Ability; using an Evolution Stone never locks you out of level-up moves, and the Move Relearner can recall Eevee’s earlier moves too!',
             'matchups': 'Tailor-made postgame wildcard for Unova R2 Rematches, Ultra Space, and all three Johto Acts.',
             'key_tms': ['TM30 Shadow Ball', 'TM29 Psychic', 'TM53 Energy Ball', 'TM105 Dazzling Gleam', 'TM13 Ice Beam', 'TM35 Flamethrower'],
         },
@@ -579,7 +580,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'summary': 'Collector’s Lv 50 Cap Pikachus from the PWT Heroes Tournament—like Cosplay Pikachu, they **cannot evolve into Raichu**, instead boasting **430 BST**, **120 Speed**, and **Underdog** ready for Postgame Unova and Johto challenges.',
             'nature': 'Timid (+Spe / -Atk) or Jolly (+Spe / -SpA)',
             'ability_tip': 'All 8 Cap Pikachus carry **Underdog** (boosts damage against higher-BST opponents) and pair cleanly with a **Light Ball** to double both Attack and Special Attack for Thunderbolt, Volt Tackle, Iron Tail, and Grass Knot OHKOs.',
-            'matchups': 'Shines against Johto’s water routes, Falkner, Pryce, and Lance’s Gyarados/Aerodactyl.',
+            'matchups': 'Shines against Johto’s water routes, Falkner, Pryce, and Lance’s Gyarados/Salamence.',
             'key_tms': ['TM24 Thunderbolt', 'TM72 Volt Switch', 'TM86 Grass Knot', 'TM17 Protect', 'TM73 Thunder Wave'],
         },
         {
@@ -622,14 +623,14 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-12': [
         {
             'species_id': 133, 'form': 0, 'evo_sid': 197, 'evo_fm': 0,
-            'level': 55, 'badge': 'JOHTO CLASSIC GIFT · GOLDENROD CITY',
+            'level': 66, 'badge': 'JOHTO CLASSIC GIFT · GOLDENROD CITY',
             'giver': 'Bill (Bill’s House, West of Goldenrod City Pokémon Center)',
-            'when': 'After meeting Bill in Ecruteak Pokémon Center, visit his house in Goldenrod City to receive a Lv 55 Gift Eevee ready for instant Johto Act II evolution!',
+            'when': 'After meeting Bill in Ecruteak Pokémon Center, visit his house in Goldenrod City to receive a Lv 66 Gift Eevee ready for instant Johto Act II evolution!',
             'headline': 'Bill’s Eevee (Second Eeveelution Builder for Johto!)',
             'summary': 'Missed a second Eeveelution earlier? Bill’s Eevee lets you add another tailored specialist—such as Toxic/Foul Play wall **Umbreon**, speedy **Jolteon**, bulky **Vaporeon**, or **Glaceon**—using unlimited Tier 5 League Mart Evolution Stones!',
             'nature': 'Calm/Careful (Umbreon) · Timid (Jolteon/Espeon) · Modest (Sylveon/Glaceon)',
-            'ability_tip': 'With unlimited Evolution Stones from the Pokémon League Mart and ₽100 Heart Scales at Mistralton’s Move Relearner, you can evolve Bill’s Eevee immediately and load its full move kit in 60 seconds.',
-            'matchups': 'Customize to cover your exact Johto League & Mt. Silver weak spots (Umbreon walls Will/Karen; Jolteon outspeeds Lance’s Gyarados/Aerodactyl).',
+            'ability_tip': 'With unlimited Evolution Stones from the Pokémon League Mart and ₽1,000 Heart Scales at Mistralton’s Move Relearner, you can evolve Bill’s Eevee immediately and load its full move kit in 60 seconds.',
+            'matchups': 'Customize to cover your exact Johto League & Mt. Silver weak spots (Umbreon walls Will/Karen; Jolteon outspeeds Lance’s Gyarados/Salamence).',
             'key_tms': ['TM30 Shadow Ball', 'TM06 Toxic', 'TM24 Thunderbolt', 'TM13 Ice Beam', 'TM105 Dazzling Gleam', 'TM17 Protect'],
         },
     ],
@@ -638,7 +639,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'species_id': 717, 'form': 5, 'evo_sid': 717, 'evo_fm': 6, 'after_stage': '13.2', 'order': 30,
             'level': 90, 'badge': 'BELL TOWER CLIMAX GIFT · ECRUTEAK CITY',
             'giver': 'AZ (Ecruteak City Courtyard — spawns after clearing Bell Tower Summit / Ho-Oh climax!)',
-            'when': 'Unlocks in Chapter 13 after clearing Goldenrod Radio Tower, defeating the 5 Kimono Girls (Lv 86–88), and completing the Bell Tower Ho-Oh summit event—return to Ecruteak Courtyard to battle AZ (Lv 88) and receive his Lv 90 Eternal Flower Floette + Floettite!',
+            'when': 'Unlocks in Chapter 13 after clearing Goldenrod Radio Tower, defeating the 5 Kimono Girls (Lv 83–87), and completing the Bell Tower Ho-Oh summit event—return to Ecruteak Courtyard to battle AZ (Lv 87) and receive his Lv 90 Eternal Flower Floette + Floettite!',
             'headline': 'AZ’s Eternal Flower Floette (551 BST → Mega Floette 675 BST!)',
             'summary': 'One of Boundless Black 2’s coolest exclusive gifts! Eternal Flower Floette arrives at Lv 90 with massive 125 SpA / 128 SpD, its exclusive 140-BP Fairy signature nuke Light of Ruin, AND access to **Mega Floette (675 BST · 159 SpA / 152 SpD)**!',
             'nature': 'Timid (+Spe / -Atk) or Modest (+SpA / -Atk)',
@@ -648,21 +649,21 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'species_id': 236, 'form': 0, 'evo_sid': 106, 'evo_fm': 0, 'after_stage': '13.3', 'order': 20,
-            'level': 55, 'badge': 'MARTIAL ARTS GIFT · MT. MORTAR DEPTHS (REQUIRES HM07 WATERFALL)',
+            'level': 19, 'badge': 'MARTIAL ARTS GIFT · MT. MORTAR DEPTHS (REQUIRES HM07 WATERFALL)',
             'giver': 'Karate King Kiyo (Deep Waterfall Chamber, Mt. Mortar — after earning HM07 Waterfall!)',
-            'when': 'After earning HM07 Waterfall during the Team Flare Goldenrod Underground climax, Surf & Waterfall into Mt. Mortar’s inner cavern and defeat Karate King Kiyo (Lv 81) to receive Lv 55 Gift Tyrogue (evolves in 1 level!).',
+            'when': 'After earning HM07 Waterfall during the Team Flare Radio Tower climax, Surf & Waterfall into Mt. Mortar’s inner cavern and defeat Karate King Kiyo (Lv 70–72) to receive Lv 19 Gift Tyrogue (evolves in 1 level at Lv 20!).',
             'headline': 'Kiyo’s Tyrogue → Hitmonlee / Hitmonchan / Hitmontop',
             'summary': 'A classic Johto gift with three distinct Redux Fighting builds: Atk > Def gives Unburden/Reckless **Hitmonlee** (blistering High Jump Kick breaker), Def > Atk gives Iron Fist **Hitmonchan** (elemental punch coverage + Drain Punch), and Atk == Def gives Intimidate/Technician **Hitmontop** (Fake Out + Rapid Spin + Triple Axel support)!',
             'nature': 'Jolly/Adamant (Hitmonlee / Hitmonchan) · Impish/Adamant (Hitmontop)',
             'ability_tip': 'Use Vitamins or Tier 2+ Mart EV items before leveling once to steer Atk vs Def cleanly to your chosen Hitmon evolution—Intimidate + Fake Out Hitmontop is an S-tier Double Battle partner!',
-            'matchups': 'Destroys Karen’s Dark squad (Ch. 13) and threatens Red’s Snorlax and Lapras atop Mt. Silver.',
+            'matchups': 'Destroys Karen’s Dark squad (Ch. 13) and threatens Red’s Snorlax and Blastoise atop Mt. Silver.',
             'key_tms': ['TM31 Brick Break', 'TM80 Rock Slide', 'TM26 Earthquake', 'TM08 Bulk Up', 'TM71 Stone Edge', 'TM52 Focus Blast'],
         },
         {
             'species_id': 147, 'form': 0, 'evo_sid': 149, 'evo_fm': 0,
-            'level': 54, 'badge': 'DRAGON MASTER’S TRIAL GIFT · DRAGON’S DEN',
+            'level': 29, 'badge': 'DRAGON MASTER’S TRIAL GIFT · DRAGON’S DEN',
             'giver': 'Dragon Master Elder (Dragon’s Den Shrine behind Blackthorn Gym)',
-            'when': 'After defeating Clair (Gym #16), surf behind Blackthorn Gym into Dragon’s Den and answer the Elder’s questions with kindness toward Pokémon (arrives at Lv 54 — 1 level from Dragonite!).',
+            'when': 'After defeating Clair (Gym #16), surf behind Blackthorn Gym into Dragon’s Den and answer the Elder’s questions with kindness toward Pokémon (arrives at Lv 29 — 1 level before Lv 30 Dragonair!).',
             'headline': 'Extreme Speed Dratini → Dragonite (600 BST → Mega Dragonite!)',
             'summary': 'The legendary **Extreme Speed Dratini**! With +2 priority Extreme Speed, Multiscale halving full-HP hits, Dragon Dance setup, AND **Mega Dragonite**, this gift is an unstoppable partner for Indigo Plateau and Trainer Red (Lv 95) atop Mt. Silver!',
             'nature': 'Adamant (+Atk / -SpA) or Jolly (+Spe / -SpA)',
@@ -838,7 +839,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
             Use <b>Vitamins</b> ({item_img_fn('Protein')} Protein, Calcium, Carbos, HP Up, Iron, Zinc), <b>Wings</b> found on Driftveil/Marvelous Bridge,
             <b>Power Items</b> (+4 EVs per KO), or <b>EV-Reducing Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato) to erase unwanted EVs and retrain!
           </li>
-          <li><b>Difficulty Note:</b> In <b>Easy Mode</b>, opponents have <b>0 IV / 0 EV</b>. In <b>Normal Mode</b>, trainers scale smoothly from low early IVs/EVs into the 400s on late iconic battles (with perfect 31 IV / 508 EV saved only for at most one pinnacle Ace). In <b>Challenge Mode</b>, opponents scale higher with competitive Natures, IVs, and up to <b>508 EV</b> spreads!</li>
+          <li><b>Difficulty Note:</b> In <b>Easy Mode (Classic Rules)</b>, opponents use <b>light organic IVs (1–20) &amp; EVs (0–240)</b> with Neutral Natures (signature Natures saved for the 6 Pinnacle Aces). In <b>Normal Mode</b>, trainers scale smoothly from low early IVs/EVs into the 400s on late iconic battles (with perfect 31 IV / 508 EV saved only for at most one pinnacle Ace). In <b>Challenge Mode</b>, opponents scale higher with competitive Natures, IVs, and up to <b>508 EV</b> spreads!</li>
         </ul>
       </div>
     </div>
@@ -1032,7 +1033,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Redux Shortcuts</h5>
         <ul class="ts-ul">
           <li><b>No Trade-Evo Hassle:</b> Classic trade evolutions work solo using a {item_img_fn('Linking Cord')} <b>Linking Cord</b> (or by using the evolution item directly—like Metal Coat on Onix/Scyther!).</li>
-          <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets your Pokémon learn key moves <b>2–5 levels earlier</b>. By contrast, evolving with an <b>Evolution Stone or Item</b> never slows down your level-up moves—and you can always visit the <b>Move Relearner</b> in Mistralton City (₽100 Heart Scales) to recall moves from earlier evolutionary stages!</li>
+          <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets your Pokémon learn key moves <b>2–5 levels earlier</b>. By contrast, evolving with an <b>Evolution Stone or Item</b> never slows down your level-up moves—and you can always visit the <b>Move Relearner</b> in Mistralton City (₽1,000 Heart Scales) to recall moves from earlier evolutionary stages!</li>
           <li><b>SELECT Quick Menu:</b> Press <b>SELECT</b> anywhere in the overworld for instant <b>Portable PC</b>, persistent <b>Change Season</b> (Spring/Summer/Autumn/Winter/Auto), and <b>Auto Run</b>!</li>
           <li><b>Battle HUD &amp; Level Caps:</b> Battle Type Icons stay visible at all times, Move buttons show live effectiveness pills, fleeing a wild Shiny triggers a safety warning, and <b>Edge EXP</b> prevents accidentally overleveling past the current Gym’s Level Cap!</li>
         </ul>
@@ -1066,7 +1067,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
           <li><b>1. DexNav Chaining (Built-In Boosted Odds):</b> Open the touchscreen <b>DexNav</b> radar and chain any route species (no need to have caught it first!). Boosted chaining odds are always active automatically: <b>Search Level + Shiny Charm + 4% boost + extra rolls on every 5th, 50th, and 100th chain!</b></li>
           <li><b>2. Fast Route &amp; Overworld Hunting:</b> Rare species, regional forms, and wild starters appear reliably across Unova and Johto, making target-hunting your favorite Shiny smooth and rewarding.</li>
           <li><b>3. Masuda Method Breeding (Route 3 Day-Care):</b> Pairing two Pokémon of different language origins multiplies Egg shiny rolls—combine with an <b>Everstone</b> to lock in your target Nature!</li>
-          <li><b>4. Guaranteed Shinies &amp; Soft-Resetting Statics:</b> Don’t miss guaranteed Shiny <b>Red Gyarados</b> (Lake of Rage, Lv 90), Shiny <b>Haxorus</b> (Nature Preserve), and <b>Benga’s Shiny Gible / Dratini</b> rewards—plus you can save right in front of static Legendaries &amp; Gifts to soft-reset!</li>
+          <li><b>4. Guaranteed Shinies &amp; Soft-Resetting Statics:</b> Don’t miss guaranteed Shiny <b>Red Gyarados</b> (Lake of Rage, Lv 72), Shiny <b>Haxorus</b> (Nature Preserve), and <b>Benga’s Shiny Gible / Dratini</b> rewards—plus you can save right in front of static Legendaries &amp; Gifts to soft-reset!</li>
         </ul>
       </div>
     </div>
@@ -1134,8 +1135,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             ),
             'bullets': [
                 ('Old Team Plasma (White Tunics · Led by Sage Rood & N’s Followers):', 'Genuinely repented after learning of Ghetsis’s deception. They now live peacefully in Driftveil City caring for rescued Pokémon and opposing Ghetsis.'),
-                ('Neo Team Plasma (Black Tactical Uniforms · Led by Ghetsis, Colress, Zinzolin & the Shadow Triad):', 'Abandoned all pretense of “liberation.” Operating from a flying ice-cannon warship—the Plasma Frigate—they now openly steal Pokémon and hunt the legendary dragon Kyurem to freeze Unova into submission.'),
-                ('Why They Matter to Your Journey:', 'From Floccesy Ranch through Castelia Sewers, Driftveil PWT, Opelucid’s Deep Freeze, and Giant Chasm, Neo Team Plasma escalates from Poison/Dark grunts into Ice-specialist Zinzolin, ninja assassins, Colress’s Steel/Electric tech, and Ghetsis’s Mega Malamar climax.'),
+                ('Neo Team Plasma (Black Tactical Uniforms):', 'Abandoned all pretense of “liberation.” Operating in coordinated raids across Unova, they now openly steal Pokémon to fund a larger plot you will uncover as your badge journey unfolds.'),
+                ('Why They Matter to Your Journey:', 'From Floccesy Ranch onward, Neo Team Plasma escalates from Poison/Dark grunts into elite commanders and tactical boss encounters.'),
             ],
             'trainer_ids': [],
             'tip': 'Neo Team Plasma Grunts favor Dark, Poison, and Steel types—Fighting, Ground, and Fairy teammates cleave through their squads all game long.',
@@ -1152,8 +1153,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 'Right after you and Hugh drive Neo Team Plasma out of Castelia Sewers alongside Gym Leader Burgh, a sharply dressed researcher with a swirling '
                 'blue-and-gold lock of hair steps out of the Relic Passage stairs: Colress. Unlike Ghetsis, Colress has zero interest in ruling Unova—his sole '
                 'obsession is a single scientific question: “What brings out the absolute maximum potential of a Pokémon—the bond with a Trainer, or technological control?” '
-                'He aligns with Neo Team Plasma solely because Ghetsis funds his Colress Machine experiments, setting up a philosophical rivalry that spans Route 4, '
-                'the Plasma Frigate, and even the Distortion World postgame!'
+                'He aligns with Neo Team Plasma solely because they fund his Colress Machine experiments, setting up a philosophical rivalry that will test your team at key turning points across Unova!'
             ),
             'bullets': [
                 ('Castelia Rival Check:', 'Hugh steps up to Lv 20 as his starter evolves into Pignite, Dewott, or Servine alongside Scraggy and Yamper.'),
@@ -1256,7 +1256,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 120, 'placement': 'post_gym', 'after_stage': '7.5', 'order': 10,
-            'kind': 'OPELUCID DEEP FREEZE · BEAT 2 OF 3', 'accent': '#1d4ed8', 'badge': 'OPELUCID SQUARE · Lv 48',
+            'kind': 'OPELUCID DEEP FREEZE · BEAT 2 OF 3', 'accent': '#1d4ed8', 'badge': 'OPELUCID SQUARE · Lv 51',
             'title': 'Sage Zinzolin',
             'subtitle': 'Opelucid City · Sub-Zero Siege',
             'portraits': ['zinzolin'],
@@ -1273,7 +1273,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 120, 'placement': 'post_gym', 'after_stage': '7.6', 'order': 10,
-            'kind': 'OPELUCID DEEP FREEZE · BEAT 3 OF 3', 'accent': '#334155', 'badge': 'DNA SPLICERS AMBUSH · Lv 47',
+            'kind': 'OPELUCID DEEP FREEZE · BEAT 3 OF 3', 'accent': '#334155', 'badge': 'DNA SPLICERS AMBUSH · Lv 50',
             'title': 'Shadow Triad',
             'subtitle': 'Opelucid · DNA Splicers Ambush',
             'portraits': ['shadow'],
@@ -1352,7 +1352,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'subtitle': 'Victory Road · Final Rival Clash',
             'portraits': ['ghetsis', 'colress', 'hugh'],
             'story': (
-                'Everything Unova has built toward explodes in Giant Chasm! Aboard the landed Plasma Frigate, Colress (Lv 55, Mega Metagross—full Milestone Spread above) '
+                'Everything Unova has built toward explodes in Giant Chasm! Aboard the landed Plasma Frigate, Colress (Lv 57, Mega Metagross—full Milestone Spread above) '
                 'finally concedes that true Pokémon-Trainer bonds surpass cold control and hands you the keys to stop Ghetsis. On deck, Hugh finally defeats the Shadow Triad '
                 'and brings his sister’s Liepard home at last. Deep inside Giant Chasm’s icy crater, a furious Ghetsis commands Kyurem to freeze you alive—only for '
                 'N to swoop down from the skies atop his Legendary Dragon to shield you! After Ghetsis forcibly fuses Kyurem into White/Black Kyurem and loses his '
@@ -1370,17 +1370,17 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
     'ch-10': [
         {
             'zid': 389, 'order': 10,
-            'kind': 'UNOVA POSTGAME REMATCH · NUVEMA TOWN', 'accent': '#16a34a', 'badge': 'JUNIPER’S LAB · Lv 68',
+            'kind': 'UNOVA POSTGAME REMATCH · NUVEMA TOWN', 'accent': '#16a34a', 'badge': 'JUNIPER’S LAB · Lv 66',
             'title': 'Bianca Rematch',
             'subtitle': 'Nuvema Town · Postgame Rematch',
             'portraits': ['bianca'],
             'story': (
                 'Returning to Nuvema Town as Unova’s new Champion lets you pick up your postgame Cosmog lead at Professor Juniper’s Lab—and test your '
-                'Hall of Fame squad against Bianca! Now fielding a balanced 5-Pokémon Lv 68 team (Stoutland, Chandelure, Musharna, an Elemental Monkey, and '
+                'Hall of Fame squad against Bianca! Now fielding a balanced 5-Pokémon Lv 66 team (Stoutland, Chandelure, Musharna, an Elemental Monkey, and '
                 'her fully evolved Unova Starter), Bianca is one of the best warm-ups before diving into the Alola and Johto postgame arcs.'
             ),
             'bullets': [
-                ('Starter-Synced Roster:', 'Select your starter below to view Bianca’s matching Lv 68 final-stage starter and monkey pairing.'),
+                ('Starter-Synced Roster:', 'Select your starter below to view Bianca’s matching Lv 66 final-stage starter and monkey pairing.'),
             ],
             'trainer_ids': [706, 707, 708],
             'tip': 'Dark and Ghost coverage slices through Chandelure and Musharna while Fighting cleans up Stoutland!',
@@ -1457,13 +1457,13 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 206, 'order': 10,
-            'kind': 'ICONIC POSTGAME LEGEND · N’S CASTLE', 'accent': '#059669', 'badge': 'N’S CASTLE → DRAGONSPIRAL TOWER · Lv 73',
+            'kind': 'ICONIC POSTGAME LEGEND · N’S CASTLE', 'accent': '#059669', 'badge': 'N’S CASTLE → DRAGONSPIRAL TOWER · Lv 66',
             'title': 'King N (Castle)',
             'subtitle': 'Ruined Castle · Dragon Awakening',
             'portraits': ['n'],
             'story': (
                 'Follow N’s Zoroark through Victory Road’s ruins into the sunken remains of N’s Castle! Waiting in his shattered throne room, King N tests '
-                'your ideals at Lv 73 with Zoroark, Klinklang, Archeops, Vanilluxe, and his Legendary Dragon. Defeating him earns the Light/Dark Stone to '
+                'your ideals at Lv 66 with Zoroark, Klinklang, Archeops, Vanilluxe, and his Legendary Dragon. Defeating him earns the Light/Dark Stone to '
                 'awaken Zekrom or Reshiram atop Dragonspiral Tower—which in turn awakens Kyurem inside Giant Chasm!'
             ),
             'bullets': [
@@ -1474,12 +1474,12 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 206, 'order': 20,
-            'kind': 'SEASONAL POSTGAME REMATCH · N’S CASTLE', 'accent': '#0d9488', 'badge': '4 SEASONAL WEATHER TEAMS · Lv 76',
+            'kind': 'SEASONAL POSTGAME REMATCH · N’S CASTLE', 'accent': '#0d9488', 'badge': '4 SEASONAL WEATHER TEAMS · Lv 66',
             'title': 'King N (Seasons)',
             'subtitle': '4 Seasonal Weather Rematches',
             'portraits': ['n'],
             'story': (
-                'After conquering N’s Castle and catching your Box Dragon, King N rotates through four formidable Lv 76 Weather Teams—one for each Unova season, '
+                'After conquering N’s Castle and catching your Box Dragon, King N rotates through four formidable Lv 66 Weather Teams—one for each Unova season, '
                 'each anchored by a Legendary ace (Thundurus, Heatran, Landorus, or Kyurem)! Thanks to the SELECT Quick Menu’s Change Season toggle, you can '
                 'challenge all four weather teams whenever you like without waiting real-world months.'
             ),
@@ -1491,13 +1491,13 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 238, 'order': 10,
-            'kind': 'UNOVA POSTGAME REMATCH · P2 LABORATORY', 'accent': '#0284c7', 'badge': 'DOCKED PLASMA FRIGATE · Lv 72',
+            'kind': 'UNOVA POSTGAME REMATCH · P2 LABORATORY', 'accent': '#0284c7', 'badge': 'DOCKED PLASMA FRIGATE · Lv 66',
             'title': 'Colress Rematch',
             'subtitle': 'Plasma Frigate · Postgame Duel',
             'portraits': ['colress'],
             'story': (
                 'Down by P2 Laboratory’s hidden island cove, Colress keeps the Plasma Frigate anchored as a peaceful research vessel—and invites Unova’s '
-                'Champion aboard for a full Lv 72 Steel/Electric/Psychic rematch led by Metagross, Magnezone, Klinklang, Beheeyem, and Porygon-Z!'
+                'Champion aboard for a full Lv 66 Steel/Electric/Psychic rematch led by Metagross, Magnezone, Klinklang, Beheeyem, and Porygon-Z!'
             ),
             'bullets': [
                 ('High-Tech Steel Core:', 'Ground and Fire sweepers tear through Magnezone, Klinklang, and Metagross; Dark/Ghost handles Beheeyem.'),
@@ -1507,30 +1507,30 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 238, 'order': 20,
-            'kind': 'ALOLA POSTGAME ARC · BEAT 4 OF 5', 'accent': '#9333ea', 'badge': 'P2 LABORATORY · Lv 70',
+            'kind': 'ALOLA POSTGAME ARC · BEAT 4 OF 5', 'accent': '#9333ea', 'badge': 'P2 LABORATORY · Lv 65',
             'title': 'Lusamine',
             'subtitle': 'P2 Lab · Ultra Wormhole Brink',
             'portraits': ['lusamine'],
             'story': (
                 'Following the trail from Striaton City, Dreamyard, and Nuvema Lab leads straight to P2 Laboratory, where Aether Foundation President Lusamine '
-                'attempts to harness the lab’s dimensional equipment to tear open an Ultra Wormhole! Her Lv 70 team (Bewear, Lilligant, Mismagius, Milotic, '
+                'attempts to harness the lab’s dimensional equipment to tear open an Ultra Wormhole! Her Lv 65 team (Bewear, Lilligant, Mismagius, Milotic, '
                 'Clefable) mixes deceptive bulk with hard-hitting Fairy and Ghost coverage before she flees into the Ultra Deep Sea.'
             ),
             'bullets': [
                 ('Bulky Fairy/Water Core:', 'Steel and Poison moves break Clefable and Lilligant; Electric/Grass handles Milotic while Flying/Psychic answers Bewear.'),
             ],
             'trainer_ids': [848],
-            'tip': 'Heal up immediately after beating Lusamine here—pursuing her through the Ultra Wormhole triggers her Lv 73 Mother Beast climax!',
+            'tip': 'Heal up immediately after beating Lusamine here—pursuing her through the Ultra Wormhole triggers her Lv 66 Mother Beast climax!',
         },
         {
             'zid': 238, 'order': 30,
-            'kind': 'ALOLA POSTGAME ARC · FINALE (BEAT 5 OF 5)', 'accent': '#6d28d9', 'badge': 'ULTRA DEEP SEA · Lv 73 · UNLOCKS ULTRA BEASTS',
+            'kind': 'ALOLA POSTGAME ARC · FINALE (BEAT 5 OF 5)', 'accent': '#6d28d9', 'badge': 'ULTRA DEEP SEA · Lv 66 · UNLOCKS ULTRA BEASTS',
             'title': 'Mother Beast',
             'subtitle': 'Ultra Deep Sea · Nihilego Climax',
             'portraits': ['lusamine'],
             'story': (
                 'Stepping through the Ultra Wormhole plunges you into the glowing crystal expanse of Ultra Deep Sea, where Lusamine has merged with '
-                'Ultra Beast Nihilego at Lv 73! Defeating her upgraded squad (Bewear, Lilligant, Mismagius, Clefable, and Nihilego) shatters Nihilego’s '
+                'Ultra Beast Nihilego at Lv 66! Defeating her upgraded squad (Bewear, Lilligant, Mismagius, Clefable, and Nihilego) shatters Nihilego’s '
                 'hold—unlocking all 10 Ultra Beasts, Lv 80 Necrozma, Soliera’s Gift Poipole, and the opposite Box Legendary back at P2 Lab!'
             ),
             'bullets': [
@@ -1542,14 +1542,14 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 508, 'order': 20,
-            'kind': 'SINNOH MULTIVERSE CLIMAX · DISTORTION WORLD', 'accent': '#334155', 'badge': 'ANVILLE TOWN → DISTORTION WORLD · Lv 72',
+            'kind': 'SINNOH MULTIVERSE CLIMAX · DISTORTION WORLD', 'accent': '#334155', 'badge': 'ANVILLE TOWN → DISTORTION WORLD · Lv 66',
             'title': 'Boss Cyrus',
             'subtitle': 'Distortion World · Red Chain Clash',
             'portraits': ['cyrus'],
             'story': (
                 'After driving Team Galactic’s Grunts off Castelia Pier, ride the Battle Subway Brown Line to Anville Town and join International Police '
                 'Inspector Looker inside the Distortion World! Team Galactic Boss Cyrus has forged a new Red Chain to bind Giratina and remake reality '
-                'without human spirit. Shatter his ruthless Lv 72 squad (Corviknight, Sneasler, Samurott, Kingambit, Baxcalibur) to break the Red Chain '
+                'without human spirit. Shatter his ruthless Lv 66 squad (Corviknight, Sneasler, Samurott, Kingambit, Mega Baxcalibur) to break the Red Chain '
                 'and unlock the Lv 80 Origin Forme Giratina encounter!'
             ),
             'bullets': [
@@ -1594,13 +1594,13 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 635, 'order': 10,
-            'kind': 'SINNOH CHAMPION CAMEO · UNDELLA VILLA', 'accent': '#1e293b', 'badge': 'UNDELLA TOWN VILLA · Lv 74',
+            'kind': 'SINNOH CHAMPION CAMEO · UNDELLA VILLA', 'accent': '#1e293b', 'badge': 'UNDELLA TOWN VILLA · Lv 66',
             'title': 'Cynthia',
             'subtitle': 'Undella Villa · Sinnoh Champion',
             'portraits': ['cynthia'],
             'story': (
                 'Stepping unannounced into the unassuming vacation villa in Undella Town triggers one of Pokémon’s most legendary jump-scares: Sinnoh '
-                'Champion Cynthia is staying inside and immediately invites you to a full 6-Pokémon battle at Lv 74! Featuring Spiritomb, Milotic, Glaceon, '
+                'Champion Cynthia is staying inside and immediately invites you to a full 6-Pokémon battle at Lv 66! Featuring Spiritomb, Milotic, Glaceon, '
                 'Togekiss, Lucario, and her signature Garchomp, defeating Cynthia here is the ultimate Unova postgame rite of passage before boarding the '
                 'ship to Johto in Chapter 11.'
             ),
@@ -1614,20 +1614,20 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
     'ch-11': [
         {
             'zid': 1079, 'order': 10,
-            'kind': 'ICONIC JOHTO CHARACTER · CIANWOOD CITY', 'accent': '#0369a1', 'badge': 'SUICUNE SEEKER · Lv 77',
+            'kind': 'ICONIC JOHTO CHARACTER · CIANWOOD CITY', 'accent': '#0369a1', 'badge': 'SUICUNE SEEKER · Lv 66',
             'title': 'Eusine',
             'subtitle': 'Pursuer of the North Wind',
             'portraits': ['eusine'],
             'story': (
                 'On Cianwood City’s northern shore, the legendary Aurora Pokémon Suicune pauses to gaze at you before bounding across the waves—prompting '
-                'its lifelong pursuer, Eusine, to challenge you to see whether you are worthy of Suicune’s respect! His Lv 77 trio (Electrode, Xatu, Gardevoir) '
-                'hits hard and fast, so either bring a Lv 72+ team or swing back after clearing Jasmine and Morty.'
+                'its lifelong pursuer, Eusine, to challenge you to see whether you are worthy of Suicune’s respect! His Lv 66 trio (Electrode, Xatu, Gardevoir) '
+                'hits hard and fast, tests your speed control right alongside Chuck at Act I Cap 66.'
             ),
             'bullets': [
                 ('Fast Special Trio:', 'Electrode, Xatu, and Gardevoir—Steel and Dark/Ground dismantle all three.'),
             ],
             'trainer_ids': [1060],
-            'tip': 'Eusine’s battle is Lv 77—much higher than Chuck (Lv 66)! Don’t trigger him on Cianwood’s north cape until your Johto squad is ready.',
+            'tip': 'Eusine sits right at Johto Act I Cap 66 alongside Chuck—a crisp Special-offense tune-up on Cianwood’s north cape!',
         },
         {
             'zid': 1092, 'order': 10,
@@ -1683,13 +1683,13 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1051, 'order': 10,
-            'kind': 'KALOS CROSSOVER · BEAT 1 OF 3', 'accent': '#be123c', 'badge': 'MAHOGANY HIDEOUT · Lv 82',
+            'kind': 'KALOS CROSSOVER · BEAT 1 OF 3', 'accent': '#be123c', 'badge': 'MAHOGANY HIDEOUT · Lv 72',
             'title': 'Admin Aliana',
             'subtitle': 'Mahogany Town · Team Flare Raid',
             'portraits': ['aliana'],
             'story': (
                 'Pushing east into Mahogany Town reveals a shocking crossover: Kalos’s Team Flare has infiltrated Johto’s underground bases in search of '
-                'legendary energy! Team Flare Admin Aliana confronts you first at Lv 82 with a fierce Dragon/Dark squad (Mightyena, Druddigon, Salamence).'
+                'legendary energy! Team Flare Admin Aliana confronts you first at Lv 72 with a fierce Dragon/Dark squad (Mightyena, Druddigon, Salamence).'
             ),
             'bullets': [
                 ('Dragon-Heavy Trio:', 'Fairy and Ice coverage tears straight through Mightyena, Druddigon, and Salamence!'),
@@ -1699,12 +1699,12 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1051, 'order': 20,
-            'kind': 'KALOS CROSSOVER · BEAT 2 OF 3', 'accent': '#991b1b', 'badge': 'MAHOGANY HIDEOUT · Lv 82',
+            'kind': 'KALOS CROSSOVER · BEAT 2 OF 3', 'accent': '#991b1b', 'badge': 'MAHOGANY HIDEOUT · Lv 72',
             'title': 'Scientist Xerosic',
             'subtitle': 'Mahogany Hideout · Chief Scientist',
             'portraits': ['xerosic'],
             'story': (
-                'Deeper inside the Mahogany Hideout, Team Flare’s Lead Scientist Xerosic steps in at Lv 82 to protect Lysandre’s research data! '
+                'Deeper inside the Mahogany Hideout, Team Flare’s Lead Scientist Xerosic steps in at Lv 72 to protect Lysandre’s research data! '
                 'His signature trio—Crobat, Scizor, and Malamar—tests your ability to handle fast Flying leads, Steel priority, and Contrary Superpower.'
             ),
             'bullets': [
@@ -1715,13 +1715,13 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1051, 'order': 30,
-            'kind': 'KALOS CROSSOVER · BEAT 3 OF 3', 'accent': '#2563eb', 'badge': 'KALOS HERO CAMEO · Lv 82',
+            'kind': 'KALOS CROSSOVER · BEAT 3 OF 3', 'accent': '#2563eb', 'badge': 'KALOS HERO CAMEO · Lv 72',
             'title': 'Calem',
             'subtitle': 'Kalos Ace · Johto Crossover Duel',
             'portraits': ['calem'],
             'story': (
                 'Hot on Team Flare’s trail all the way from Kalos, Pokémon Trainer Calem crosses paths with you in Johto and challenges you to a crisp '
-                'Lv 82 duel featuring his trademark Kalos speedsters—Talonflame and Greninja—to verify you can stand up to Lysandre’s final gambit!'
+                'Lv 72 duel featuring his trademark Kalos speedsters—Talonflame and Greninja—to verify you can stand up to Lysandre’s final gambit!'
             ),
             'bullets': [
                 ('Blistering Speed Duo:', 'Electric and Rock crush Talonflame; Fairy/Electric/Grass checks Greninja.'),
@@ -1731,32 +1731,32 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1053, 'order': 10,
-            'kind': 'ICONIC SIDEQUEST DOSSIER · LAKE OF RAGE', 'accent': '#be123c', 'badge': 'LAKE OF RAGE & ROUTE 47 · Lv 84–90',
+            'kind': 'ICONIC SIDEQUEST DOSSIER · LAKE OF RAGE', 'accent': '#be123c', 'badge': 'LAKE OF RAGE & ROUTE 47 · Lv 80',
             'title': 'Proton & Zinnia',
             'subtitle': 'Lake of Rage & Embedded Tower',
             'portraits': ['proton', 'rocket'],
             'story': (
                 'North of Mahogany Town at Lake of Rage, a strange high-frequency radio broadcast forces Magikarp to evolve prematurely—creating the famous '
-                'Shiny Red Gyarados (Lv 90)! Confronting the remnants of Team Rocket brings you face-to-face with Executive Proton (Lv 84 Poison/Hazard '
+                'Shiny Red Gyarados (Lv 72)! Confronting the remnants of Team Rocket brings you face-to-face with Executive Proton (Lv 80 Poison/Hazard '
                 'specialist: Crobat, Salazzle, Glimmora). Afterward, heading west from Cianwood onto Route 47 introduces Hoenn’s Draconid Lorekeeper Zinnia, '
-                'who unlocks Embedded Tower’s sky-dragon mythos for Rayquaza (Lv 90) and Deoxys (Lv 90)!'
+                'who unlocks Embedded Tower’s sky-dragon mythos for Rayquaza (Lv 76) and Deoxys (Lv 76)!'
             ),
             'bullets': [
-                ('Rocket Executive Proton (Lv 84):', 'Toxic Debris Glimmora, fast Salazzle, and Crobat—Ground and Psychic sweep cleanly (watch for Glimmora’s Toxic Spikes!).'),
-                ('Zinnia’s Embedded Tower Quest:', 'Bring Ice/Rock/Fairy answers for Lv 90 Rayquaza and Dark/Ghost/Bug priority for Lv 90 Deoxys on Route 47.'),
+                ('Rocket Executive Proton (Lv 80):', 'Toxic Debris Glimmora, fast Salazzle, and Crobat—Ground and Psychic sweep cleanly (watch for Glimmora’s Toxic Spikes!).'),
+                ('Zinnia’s Embedded Tower Quest:', 'Bring Ice/Rock/Fairy answers for Lv 76 Rayquaza and Dark/Ghost/Bug priority for Lv 76 Deoxys on Route 47.'),
             ],
             'trainer_ids': [1207],
             'tip': 'Use Special Ground or Psychic moves against Glimmora so you don’t trigger Toxic Debris by making physical contact!',
         },
         {
             'zid': 1055, 'order': 10,
-            'kind': 'JOHTO FRIENDLY REMATCH · BLACKTHORN CITY', 'accent': '#db2777', 'badge': 'LATE JOHTO BENCHMARK · Lv 84',
+            'kind': 'JOHTO FRIENDLY REMATCH · BLACKTHORN CITY', 'accent': '#db2777', 'badge': 'LATE JOHTO BENCHMARK · Lv 80',
             'title': 'Lyra Rematch',
             'subtitle': 'Late-Johto · Pre-Clair Rematch',
             'portraits': ['lyra'],
             'story': (
                 'By the time you reach mountain-ringed Blackthorn City, Lyra has raised her signature trio (Meganium, Azumarill, Togekiss) all the way to '
-                'Lv 84! Clearing her rematch is a great final tuning check before challenging Dragon Master Clair and entering Chapter 13’s Radio Tower climax.'
+                'Lv 80! Clearing her rematch is a great final tuning check before challenging Dragon Master Clair and entering Chapter 13’s Radio Tower climax.'
             ),
             'bullets': [
                 ('Poison & Steel Dominance:', 'Just like your first duel, Steel and Poison sweepers still check all three members of Lyra’s team.'),
@@ -1768,32 +1768,32 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
     'ch-13': [
         {
             'zid': 1207, 'after_stage': '13.1', 'order': 20,
-            'kind': 'TEAM FLARE FINALE · RADIO TOWER SUMMIT', 'accent': '#dc2626', 'badge': 'GOLDENROD RADIO TOWER · Lv 88 · 2 PHASES',
+            'kind': 'TEAM FLARE FINALE · RADIO TOWER SUMMIT', 'accent': '#dc2626', 'badge': 'GOLDENROD RADIO TOWER · Lv 80 · 2 PHASES',
             'title': 'Boss Lysandre',
             'subtitle': 'Radio Tower · Two-Phase Climax',
             'portraits': ['lysandre'],
             'story': (
                 'With seven Johto Badges earned and Bryony defeated in Goldenrod Radio Tower, you storm the broadcast summit to stop Team Flare Boss '
-                'Lysandre’s ultimate plan! Lysandre engages you in a dramatic two-phase climax at Lv 88—first unleashing Mienshao, Aegislash, and Gyarados '
+                'Lysandre’s ultimate plan! Lysandre engages you in a dramatic two-phase climax at Lv 80—first unleashing Mienshao, Aegislash, and Mega Gyarados '
                 '(Phase 1), followed by the awakened Destruction Pokémon Yveltal itself (Phase 2)! Plan for both back-to-back phases below.'
             ),
             'bullets': [
-                ('Phase 1 (Mienshao, Aegislash, Gyarados · Lv 88):', 'Electric and Fairy shred Gyarados and Mienshao; Fire or Ground breaks Aegislash.'),
-                ('Phase 2 (Yveltal · Lv 88):', 'Dark/Flying legendary menace—Electric, Fairy, Ice, and Rock moves bring Yveltal down fast!'),
+                ('Phase 1 (Mienshao, Aegislash, Mega Gyarados · Lv 80):', 'Electric and Fairy shred Gyarados and Mienshao; Fire or Ground breaks Aegislash.'),
+                ('Phase 2 (Yveltal · Lv 80):', 'Dark/Flying legendary menace—Electric, Fairy, Ice, and Rock moves bring Yveltal down fast!'),
             ],
             'trainer_ids': [1235, 1236],
             'tip': 'A sturdy Fairy or Electric core (Tapu-tier speed, Magnezone, Togekiss, or Gardevoir) dominates both phases of Lysandre’s climax!',
         },
         {
             'zid': 1207, 'after_stage': '13.2', 'order': 20,
-            'kind': 'KALOS LEGEND · BELL TOWER COURTYARD', 'accent': '#7c3aed', 'badge': 'ECRUTEAK COURTYARD · Lv 88 · ETERNAL FLOETTE + FLOETTITE',
+            'kind': 'KALOS LEGEND · BELL TOWER COURTYARD', 'accent': '#7c3aed', 'badge': 'ECRUTEAK COURTYARD · Lv 87 · ETERNAL FLOETTE + FLOETTITE',
             'title': 'Wanderer AZ',
             'subtitle': '3,000-Year Eternal Flower Duel',
             'portraits': ['az'],
             'story': (
                 'Outside Ecruteak’s ancient Bell Tower courtyard stands a towering, tragic figure from Kalos: AZ, a 3,000-year-old king who built an '
                 'ancient weapon to revive his fallen Floette, only for his grief to drive it away. After clearing the 5 Kimono Girls and awakening Ho-Oh, '
-                'challenge AZ’s Sun-empowered Lv 88 trio (Torkoal, Ceruledge, Golurk)—your victory finally brings peace to his millennia-long search, and '
+                'challenge AZ’s Sun-empowered Lv 87 trio (Torkoal, Ceruledge, Golurk)—your victory finally brings peace to his millennia-long search, and '
                 'he entrusts his Lv 90 Eternal Flower Floette and Floettite to travel the world with you!'
             ),
             'bullets': [
@@ -1805,16 +1805,16 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1221, 'order': 10,
-            'kind': 'RIVAL MILESTONE #3 · JOHTO VICTORY ROAD 3F', 'accent': '#b91c1c', 'badge': 'RIVAL SHOWDOWN #3 · Lv 90',
+            'kind': 'RIVAL MILESTONE #3 · JOHTO VICTORY ROAD 3F', 'accent': '#b91c1c', 'badge': 'RIVAL SHOWDOWN #3 · Lv 87',
             'title': 'Rival Silver #3',
             'subtitle': 'Victory Road · Final 6-Mon Test',
             'portraits': ['silver'],
             'story': (
                 'Right at the exit of Johto Victory Road 3F before Indigo Plateau, Rival Silver intercepts you for his ultimate, full-power '
-                '6-Pokémon test! Every member of his roster reaches Lv 90—clearing him proves your squad is ready to challenge the Johto Elite Four and Champion Lance.'
+                '6-Pokémon test! His ace reaches Lv 87—clearing him raises your Edge EXP Cap from 87 to 90 and proves your squad is ready to challenge the Johto Elite Four and Champion Lance.'
             ),
             'bullets': [
-                ('Silver’s Peak Team (Lv 90):', 'Full 6-Pokémon offensive machine (Weavile, Talonflame, Magnezone, Mimikyu, Alakazam, Feraligatr).'),
+                ('Silver’s Peak Team (Lv 87):', 'Full 6-Pokémon offensive machine (Weavile, Talonflame, Magnezone, Mimikyu, Alakazam, Feraligatr).'),
             ],
             'trainer_ids': [1260],
             'tip': 'Bring Priority or Rock/Electric/Ground coverage to check Weavile, Talonflame, and Magnezone before Mimikyu sets up!',
@@ -1930,7 +1930,7 @@ POST_GYM_WALKTHROUGHS: dict[str, list[tuple[str, str, str, str, str]]] = {
         (
             '8.4', 'Plasma Frigate Upper Deck', 'Hugh’s Liepard, All Three Shadow Triad & Malamarite Climax',
             'Pushing past Zinzolin onto the Frigate’s upper deck brings Hugh face-to-face with his sister’s stolen Purrloin—now evolved into a battle-hardened Liepard! '
-            'Defeat all three **Shadow Triad** rosters below to claim **Malamarite** and drive the warship straight into **Giant Chasm** for Chapter 9’s grand finale with Colress (Lv 55) and Ghetsis (Lv 57)!',
+            'Defeat all three **Shadow Triad** rosters below to claim **Malamarite** and drive the warship straight into **Giant Chasm** for Chapter 9’s grand finale with Colress (Lv 57) and Ghetsis (Lv 57)!',
             'PLASMA RAID #2 · BEAT 2'
         ),
     ],
@@ -2315,7 +2315,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'sub': 'Team Flare’s Underground Plot',
             'loc': 'Goldenrod Underground',
             'reward': '🔓 Exposes Team Flare’s Radio Tower Plot',
-            'desc': 'Beneath Goldenrod City, intercept Team Flare Scientist **Bryony** (Lv 80: Liepard, Kingambit, Manectric) before her squad seizes the Radio Tower in Chapter 13!',
+            'desc': 'Beneath Goldenrod City, intercept Team Flare Scientist **Bryony** (Lv 69–71: Liepard, Kingambit, Manectric) before her squad seizes the Radio Tower in Chapter 13!',
             'tids': [1147],
         },
     ],
@@ -2326,7 +2326,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'sub': 'Goldenrod Radio Tower Siege',
             'loc': 'Goldenrod Radio Tower',
             'reward': '🎁 HM07 Waterfall · Clears Path to Boss Lysandre',
-            'desc': 'Storm Goldenrod Radio Tower after earning 7 Johto Badges and defeat **Bryony’s** upgraded Lv 84 squad (Liepard, Kingambit, Manectric) to claim **HM07 Waterfall** and confront Lysandre at the summit!',
+            'desc': 'Storm Goldenrod Radio Tower after earning 7 Johto Badges and defeat **Bryony’s** upgraded Lv 78–79 squad (Liepard, Kingambit, Manectric) to claim **HM07 Waterfall** and confront Lysandre at the summit!',
             'tids': [1225],
         },
         {
@@ -2334,8 +2334,8 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'title': 'Kimono Girls',
             'sub': '5-Stage Eeveelution Gauntlet',
             'loc': 'Ecruteak Dance Theater',
-            'reward': '🔥 Summons Ho-Oh (Lv 100) Atop Bell Tower',
-            'desc': 'After clearing Radio Tower, return to Ecruteak’s Dance Theater to challenge all **five Kimono Girls** (Zuki, Naoko, Miki, Sayo & Kuni, Lv 86–88) in succession! All five Eeveelution masters are listed below.',
+            'reward': '🔥 Summons Ho-Oh (Lv 87) Atop Bell Tower',
+            'desc': 'After clearing Radio Tower, return to Ecruteak’s Dance Theater to challenge all **five Kimono Girls** (Zuki, Naoko, Miki, Sayo & Kuni, Lv 83–88) in succession! All five Eeveelution masters are listed below.',
             'tids': [1271, 1267, 1270, 1268, 1269],
         },
         {
@@ -2343,8 +2343,8 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'title': 'Karate King Kiyo',
             'sub': 'Mt. Mortar Waterfall Master',
             'loc': 'Mt. Mortar Inner Cavern',
-            'reward': '🎁 Lv 55 Gift Tyrogue',
-            'desc': 'With **HM07 Waterfall** in hand from Radio Tower, climb the waterfalls deep inside Mt. Mortar to challenge **Karate King Kiyo** (Lv 81: Hitmonlee, Gallade, Annihilape) and earn his **Lv 55 Gift Tyrogue**!',
+            'reward': '🎁 Lv 19 Gift Tyrogue',
+            'desc': 'With **HM07 Waterfall** in hand from Radio Tower, climb the waterfalls deep inside Mt. Mortar to challenge **Karate King Kiyo** (Lv 70–72: Hitmonlee, Gallade, Annihilape) and earn his **Lv 19 Gift Tyrogue**!',
             'tids': [1259],
         },
     ],
@@ -2528,7 +2528,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Welcome to the very top of Unova! My Dragons and I have been waiting to battle you with all our hearts!”',
         'bio': (
             'Raised in the Village of Dragons and mentored personally by Drayden, young Iris ascended from Opelucid’s Gym prodigy to become Unova’s radiant Champion. '
-            'Beneath her cheerful grin lies a ferocious, balanced championship squad combining Dragon Dance sweepers, Archeops/Lapras/Aggron type coverage, and a devastating Mega Dragon ace.'
+            'Beneath her cheerful grin lies a ferocious Dragon championship squad combining Hydreigon, Goodra, Multiscale Dragonite, Dragon/Steel Haxorus, and a devastating Mega Salamence ace.'
         ),
         'signature': 'Championship Dragon + Coverage Core — Covers Ice/Fairy weaknesses with Steel/Fire/Rock; bring a Fairy wall, Ice priority, and hazard control.',
     },
@@ -2539,7 +2539,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“WAHAHAHA! I lift boulders under waterfalls every morning—let’s see if your Unova team can take a punch!”',
         'bio': (
             'The first Johto Gym Leader awaiting Unova Champions who sail across the sea to Olivine and Cianwood! A boisterous martial artist who trains under freezing cascades, '
-            'Chuck kicks off Johto’s Lv 66+ postgame gauntlet with heavy-hitting Fighting brawlers, Focus Punch / Bulk Up pressure, and Mega Poliwrath/Machamp/Heracross power.'
+            'Chuck kicks off Johto’s Lv 66+ postgame gauntlet with heavy-hitting Fighting brawlers, Pure Power Mega Medicham, and a Belly Drum + Sitrus Berry Water Absorb Poliwrath ace.'
         ),
         'signature': 'Johto Act I Gatekeeper (Lv 66) — High-octane Fighting physical breakers backed by anti-Flying coverage.',
     },
@@ -2593,10 +2593,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Normal'],
         'quote': '“Everyone’s into Pokémon, so I got into it too! Just try stopping my unstoppable Normal-type squad!”',
         'bio': (
-            'Infamous across Pokémon history for traumatizing challengers with Miltank’s Rollout and Attract, Goldenrod’s bubbly powerhouse returns at Lv 76 '
+            'Infamous across Pokémon history for traumatizing challengers with Miltank’s Rollout and Attract, Goldenrod’s bubbly powerhouse returns at Lv 78 '
             'with a thoroughly modernized Normal-type squad—stacking Scrappy/Parental Bond wallbreaking, recovery, and bulky disruptors that hit far harder than their cute looks suggest.'
         ),
-        'signature': 'Bulky Normal Offense + Mega Normal Breaker (Lv 76) — Strong Fighting STAB, Rocky Helmet/Burn, and Ghost pivots (watch Scrappy!) win the day.',
+        'signature': 'Bulky Normal Offense + Mega Normal Breaker (Lv 78) — Strong Fighting STAB, Rocky Helmet/Burn, and Ghost pivots (watch Scrappy!) win the day.',
     },
     'pryce': {
         'epithet': 'Winter Teacher of Mahogany Town',
@@ -2605,9 +2605,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“I have lived through fifty winters alongside my Pokémon. Let the blizzard test your endurance!”',
         'bio': (
             'Known across Johto as the Teacher of Winter’s Harshness, veteran master Pryce commands freezing Snow/Hail weather with quiet dignity. '
-            'His Lv 75 Mahogany squad pairs Snow Warning, Aurora Veil half-damage screens, and devastating Ice/Ground offense that punishes anyone who fails to break his weather.'
+            'His Lv 76 Mahogany squad pairs Snow Warning, Aurora Veil half-damage screens, and devastating Ice/Ground offense that punishes anyone who fails to break his weather.'
         ),
-        'signature': 'Snow Warning + Aurora Veil Blizzard Core (Lv 75) — Brick Break / Psychic Fangs (shatters Veil!), Fire/Fighting/Steel, or weather flips dismantle him.',
+        'signature': 'Snow Warning + Aurora Veil Blizzard Core (Lv 76) — Brick Break / Psychic Fangs (shatters Veil!), Fire/Fighting/Steel, or weather flips dismantle him.',
     },
     'clair': {
         'epithet': 'Blessed User of Dragon Pokémon',
@@ -2616,9 +2616,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“I am the world’s best Dragon master—I can hold my own against even the Pokémon League!”',
         'bio': (
             'Cousin of Champion Lance and proud heiress of Blackthorn City’s Dragon clan, Clair refuses to surrender Johto’s final Gym Badge until you prove yourself '
-            'both in battle and inside the sacred Dragon’s Den. Her Lv 78 Dragon squad combines Rain-boosted Kingdra, anti-Fairy Steel/Poison coverage, and ferocious Mega Dragon power.'
+            'both in battle and inside the sacred Dragon’s Den. Her Lv 80 Dragon squad combines Rain-boosted Kingdra, anti-Fairy Steel/Poison coverage, and ferocious Mega Dragon power.'
         ),
-        'signature': 'Blackthorn Dragon Core + Kingdra/Mega Ace (Lv 78) — Fairy + Steel defensive cores and Ice priority check her sweepers.',
+        'signature': 'Blackthorn Dragon Core + Kingdra/Mega Ace (Lv 80) — Fairy + Steel defensive cores and Ice priority check her sweepers.',
     },
     'will': {
         'epithet': 'Masked Psychic of Indigo Plateau',
@@ -2626,10 +2626,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Psychic'],
         'quote': '“I have trained all around the world to sharpen my Psychic craft. Losing is not an option!”',
         'bio': (
-            'Opening the Johto Elite Four gauntlet at Lv 82, the enigmatic masked Psychic Will wields Psychic Terrain, Expanding Force, Trick Room twists, '
-            'and blistering Special sweepers designed to punish anyone who brings a slow, Dark-less team into Indigo Plateau.'
+            'Opening the Johto Elite Four gauntlet at Lv 87–88, the enigmatic masked Psychic Will wields Trick Room Bronzong, Magic Bounce Xatu, '
+            'Speed Boost Focus Sash Espathra, Life Orb Latios, and Mega Slowbro to punish anyone who enters Indigo Plateau without Dark or U-turn pressure.'
         ),
-        'signature': 'Psychic Terrain + Special Sweeper Core (Lv 82) — Dark-types, U-turn momentum, and Terrain overwrites break his rhythm.',
+        'signature': 'Trick Room + Speed Boost & Mega Slowbro Core (Lv 87–88) — Dark-types, U-turn momentum, and priority checks break his rhythm.',
     },
     'koga': {
         'epithet': 'Master Ninja of Indigo Plateau',
@@ -2638,9 +2638,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Fwahahaha! Prepare to experience the despair of my Poison techniques and shadow traps!”',
         'bio': (
             'Having passed Fuchsia City’s Gym to his daughter Janine, master shinobi Koga ascended to the Indigo Elite Four with lethal Poison-type discipline. '
-            'At Lv 84, his squad mixes Toxic/hazard pressure, blistering Speed, and brutal Steel-covered Poison attackers.'
+            'At Lv 87–88, his squad mixes Toxic/hazard pressure, blistering Speed, and brutal Steel-covered Poison attackers.'
         ),
-        'signature': 'Ninja Hazard & Poison Striker Core (Lv 84) — Steel-types and Ground/Psychic wallbreakers neutralize his poison attrition.',
+        'signature': 'Ninja Hazard & Poison Striker Core (Lv 87–88) — Steel-types and Ground/Psychic wallbreakers neutralize his poison attrition.',
     },
     'bruno': {
         'epithet': 'Iron-Willed Brawler of Indigo',
@@ -2648,10 +2648,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Fighting'],
         'quote': '“Through rigorous training, people and Pokémon can become stronger without limit! Hoo hah!”',
         'bio': (
-            'A towering martial artist who trains alongside his Fighting-types in mountain wilderness, Bruno tests pure physical endurance at Lv 86. '
+            'A towering martial artist who trains alongside his Fighting-types in mountain wilderness, Bruno tests pure physical endurance at Lv 88–89. '
             'Every bruiser on his team hits like a freight train and packs Rock/Dark/Ice coverage to punish frail Fairy, Psychic, and Flying counters.'
         ),
-        'signature': 'Relentless Physical Fighting Powerhouse (Lv 86) — Intimidate cycling, Will-O-Wisp burns, and bulky Fairy/Ghost walls break his stride.',
+        'signature': 'Relentless Physical Fighting Powerhouse (Lv 88–89) — Intimidate cycling, Will-O-Wisp burns, and bulky Fairy/Ghost walls break his stride.',
     },
     'karen': {
         'epithet': 'Dark-Type Visionary of Indigo',
@@ -2659,10 +2659,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dark'],
         'quote': '“Strong Pokémon. Weak Pokémon. That is only the selfish perception of people. Truly skilled Trainers win with their favorites.”',
         'bio': (
-            'Beloved for her iconic philosophy of winning with the Pokémon you love, Karen is the final gatekeeper before Champion Lance at Lv 88. '
+            'Beloved for her iconic philosophy of winning with the Pokémon you love, Karen is the final gatekeeper before Champion Lance at Lv 88–89. '
             'Her Dark-type ensemble blends nasty status disruption, priority Sucker Punch, and ferocious Mega Dark sweepers.'
         ),
-        'signature': 'Wild-Hearted Dark Disruption + Mega Sweeper (Lv 88) — Fairy and Fighting cores with status/priority answers conquer her room.',
+        'signature': 'Wild-Hearted Dark Disruption + Mega Sweeper (Lv 88–89) — Fairy and Fighting cores with status/priority answers conquer her room.',
     },
     'lance': {
         'epithet': 'Dragon Champion of Kanto & Johto',
@@ -2671,9 +2671,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“There is no need for words now—we will battle to determine who is the stronger of the two of us!”',
         'bio': (
             'Born of Blackthorn’s Dragon clan, sworn protector of justice across Kanto and Johto, and victor alongside you against villain plots, Champion Lance '
-            'stands at the summit of Indigo Plateau at Lv 90. His iconic Dragon/Flying armada features Multiscale Dragonite, Gyarados, Aerodactyl, and apocalyptic Mega Dragon firepower.'
+            'stands at the summit of Indigo Plateau at Lv 90. His iconic Dragon armada features Gyarados, Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Mega Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
         ),
-        'signature': 'Indigo Dragon Armada + Mega Dragon Ace (Lv 90) — Stealth Rock breaks Multiscale; Ice, Fairy, and Rock/Electric precision claim the crown.',
+        'signature': 'Indigo Dragon Armada + Mega Salamence & Boots Dragonite (Lv 90) — Stealth Rock chips his Flyers/Baxcalibur; multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
     },
     'red': {
         'epithet': 'Silent Legend of Mt. Silver',
@@ -2683,7 +2683,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'bio': (
             'Three years after toppling Team Rocket and conquering Kanto’s Pokémon League as a ten-year-old prodigy, Red ascended the frozen summit of Mt. Silver '
             'to train in utter silence far above the world. At Lv 95—the pinnacle encounter of Boundless Black 2 Redux—his legendary Kanto dream team (Light Ball Pikachu, '
-            'Lapras, Snorlax, Venusaur, Blastoise, and Mega Charizard) demands every ounce of strategy you mastered across both regions.'
+            'Mewtwo, Snorlax, Venusaur, Blastoise, and Mega Charizard Y) demands every ounce of strategy you mastered across both regions.'
         ),
         'signature': 'Ultimate Lv 95 Dual-Region Climax — Balanced Kanto Legends with Weather/Mega pressure, max IVs, and 508 Challenge EVs. Zero weak links!',
     },
@@ -2843,7 +2843,7 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Oak’s Letter — Sailing to Flower Paradise (Shaymin)',
             'giver': 'Professor Oak (Aspertia City Lookout — spawns after Champion)',
             'points': [
-                ('Mythical Island Pass:', 'Speak with **Professor Oak** atop Aspertia City Lookout after entering the Hall of Fame to receive **Oak’s Letter**, then show it to the **Castelia Liberty Pier** sailor to sail to **Flower Paradise** for **Shaymin (Lv 80)**!'),
+                ('Mythical Island Pass:', 'Speak with **Professor Oak** atop Aspertia City Lookout after entering the Hall of Fame to receive **Oak’s Letter**, then show it to the **Castelia Liberty Pier** sailor to sail to **Flower Paradise** for **Shaymin (Lv 66)**!'),
             ],
         },
     ],

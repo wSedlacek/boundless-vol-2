@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Builds a Boundless Black 2 v1.0.10 ROM enhanced with seven feature suites:
-  1. Boundless Black 2 Extra Collection r26 (Speed 2x/3x/5x, Shiny Sparkle, DexNav touch/ORAS/cap/hunt,
-     Battle Info type icons & catch rate, Level Cap toggle, HM Relearner, Shiny Escape, Nuzlocke)
-  2. Boundless Black 2 Definitive Edition — Moves Only (142 added moves + battle handlers in OV 167/AL4/AL5/AL9,
-     move animations, 1,193 updated level-up learnsets, 729 egg move lists, and TM120-TM125; excludes 3D backdrops,
+Builds a Boundless Black 2 v1.1.0 ROM enhanced with seven feature suites:
+  1. Boundless Black 2 Extra Collection r27 (Speed 2x/3x/5x, Shiny Sparkle, DexNav touch/ORAS/cap/hunt,
+     Battle Info type icons & catch rate, Level Cap toggle, HM Relearner, Shiny Escape, built-in opt-in Nuzlocke Challenge)
+  2. Boundless Black 2 Definitive Edition — Moves Only (142 added moves + battle handlers in OV 167/AL4/AL5/AL8,
+     move animations, 1,193 updated level-up learnsets, 729 egg move lists, and TM120-TM199; excludes 3D backdrops,
      stylist, EV/IV editor, and overworld catching)
-  3. Complete Trainers & Legendary OST Patch (V24)
+  3. Complete Trainers & Legendary OST Patch (V25)
   4. Battle Scan (hold L1/R1 when opening Pokémon/Summary in battle to inspect enemy teams)
   5. 3D Animated Battle Backgrounds (all Unova locations up through Clay split)
   6. Enemy Battle AI Overhaul (A2_AIChanges.dll + remapped a/1/6/9 Battle AI scripts)
   7. Overworld Encounters (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
-     chained cleanly with Boundless Collection's wild-battle hook @ 0x02234194)
+     chained cleanly with Boundless Collection's wild-battle/Nuzlocke hook @ 0x02234184)
 """
 import argparse
 import base64
@@ -28,8 +28,6 @@ import ndspy.narc
 OST_HTML_PATH = 'patches/upstream/bb2-ost-patch/index.html'
 COL_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r27-all-in-one.xdelta'
 COL_BASE_ROM_PATH = 'build/bb2_v110_collection.nds'
-NUZ_XDELTA_PATH = 'patches/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r27-only-nuzlocke.xdelta'
-NUZ_BASE_ROM_PATH = 'build/bb2_v110_nuzlocke.nds'
 DEF_BPS_PATH = 'patches/upstream/bb2-definitive-edition/assets/definitive-v1.1.0.5.bps'
 DEF_BASE_ROM_PATH = 'build/bb2_v110_definitive.nds'
 DEF_EXPECTED_ROM_SHA256 = '2c3eb84b9dac6bbf91be703f2055f5b234d55f6cdbef7b9535363255370c6a71'
@@ -38,35 +36,29 @@ COL_AL6_ADDR = 0x02232080
 COL_AL6_SIZE = 0x00004180
 COL_ARENALO_ORIG = 0x02236480
 COL_WILD_BATTLE_HOOK = 0x02234184  # Collection r27's OV 36 @ 0x021A18CA wild-battle/Nuzlocke hook -> 0x02168645
-CLEAN_WILD_BATTLE_FN = 0x02168644  # Clean BB2 OV 36 @ 0x021A18CA wild-battle target (no Nuzlocke)
+CLEAN_WILD_BATTLE_FN = 0x02168644  # Clean BB2 OV 36 @ 0x021A18CA wild-battle target
 
-# Nuzlocke isolation constants (stripped in Layer 1 Base; kept in Layer 2b Optional Nuzlocke)
-NUZ_ARM9_STATIC_REVERTS = (
+# Built-in Layer 1 Nuzlocke Challenge verification anchors (Collection r27; opt-in at New Game)
+NUZ_ARM9_STATIC_HOOKS = (
     (0x0201DD9C, 4),  # nuzlocke-recalc-hp
     (0x02020EC8, 8),  # nuzlocke-recover
 )
-NUZ_AL4_REVERT_ADDR = 0x02216370  # 1 B: 0x0F -> 0x06
-NUZ_STRIP_OVS = (12, 162, 165, 166, 167, 207, 286, 294, 295, 297)
-NUZ_AL6_DEAD_CODE_LO   = 0x02233A30
-NUZ_AL6_DEAD_CODE_HI   = 0x02234420
-NUZ_AL6_DEAD_RODATA_LO = 0x02235044
-NUZ_AL6_DEAD_RODATA_HI = 0x02236014
+NUZ_AL4_FLAG_ADDR = 0x02216370      # 1 B: 0x0F (Nuzlocke intro script table hook)
+NUZ_BATTLE_STYLE_ADDR = 0x02233AA0  # B2_Nuzlocke_GetBattleStyle in Collection AL[6]
 
 PAYLOAD_ADDR = 0x02236480          # Autoload[7] right above Collection's AL[6] + BSS (0x02232080..0x02236480)
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE  = 0x001A1E00   # Collection's Heap 1 size (-8 KB from vanilla 0x1A3E00)
-NDS_HEAP1_BASE_SIZE = 0x00196A00   # Layer 1 Base (-53 KB from vanilla; ArenaLo 0x02241400 + 0x6000 + Heap1 = 0x023DDE00 <= 0x023DE000)
-NDS_HEAP1_NUZ_SIZE  = 0x00196A00   # Layer 1 Base + Layer 2b Nuzlocke (-53 KB from vanilla; safely below 0x023E0000)
-NDS_HEAP1_NEW_SIZE  = NDS_HEAP1_BASE_SIZE
+NDS_HEAP1_NEW_SIZE  = 0x00196E00   # Layer 1 Base (-52 KB from vanilla; ArenaLo 0x02241200 + 0x6000 + Heap1 = 0x023DE000 <= 0x023DE000)
 OV166_HEAP52_MOV_ADDR = 0x0219CE82 # movs r2, #1 (0x1000) -> movs r2, #2 (0x2000) for expanded a/1/5/1[0] (0xE70 B)
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
 # Relocated Overworld Encounters layout (all inside Autoload[7] above payload.bin, zero conflict with BB2 v1.1.0 + OST AL[4]!):
-# - payload.bin: 0x02236480..0x0223DC00 (30,592 B max)
-# - OW AL6 (0x0DB4 B): 0x0223DC00..0x0223E9B4
-# - OW AL7 (0x0640 B): 0x0223EA00..0x0223F040
-# - OW BSS (0x0D40 B): 0x0223F040..0x0223FD80 via Autoload[7].bss!
+# - payload.bin: 0x02236480..0x0223DB80 (30,464 B max)
+# - OW AL6 (0x0DB4 B): 0x0223DB80..0x0223E934
+# - OW AL7 (0x0640 B): 0x0223E940..0x0223EF80
+# - OW BSS (0x0D40 B): 0x0223EF80..0x0223FCC0 via Autoload[7].bss!
 OW_OLD_AL6_BASE = 0x0221F414
 OW_AL6_SIZE     = 0x00000DB4
 OW_OLD_AL7_BASE = 0x02221040
@@ -74,16 +66,14 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x0223DC00  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223DC00 = 30,592 B)
-OW_NEW_AL7_BASE = 0x0223EA00  # right after OW AL6 (0x0223DC00 + 0x0DB4, aligned to 0x20)
-OW_NEW_BSS_BASE = 0x0223F040  # right after OW AL7 (0x0223EA00 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
+OW_NEW_AL6_BASE = 0x0223DB80  # appended inside Autoload[7] after payload.bin (0x02236480..0x0223DB80 = 30,464 B)
+OW_NEW_AL7_BASE = 0x0223E940  # right after OW AL6 (0x0223DB80 + 0x0DB4, aligned to 0x10)
+OW_NEW_BSS_BASE = 0x0223EF80  # right after OW AL7 (0x0223E940 + 0x0640), zeroed by do_autoload via Autoload[7].bss!
 
 # Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (0x11F0 B, 6 self-contained blobs in Autoload[8]):
-DEF_MOVES_BASE_IN_AL6 = 0x0223FE00
-DEF_MOVES_BASE_AL9    = 0x0223FE00
+DEF_MOVES_BASE        = 0x0223FCC0
 DEF_MOVES_TOTAL_SIZE  = 0x000011F0
 DEF_MOVES_BSS_SIZE    = 0x00000340  # DEF_AL13_TMTBL trailing BSS (0x02240BE8..0x02240F28)
-DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
 DEF_MOVE_BLOBS = (
     ('DEF_AL4_TAIL',   12, 0x00000, 0x02235340, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),
@@ -93,7 +83,7 @@ DEF_MOVE_BLOBS = (
     ('DEF_AL8_MOVES',   8, 0x01380, 0x02233400, 0x0380, 0x0B20, 0x0000, 0x0340, 28, 1),
     ('DEF_AL13_TMTBL', 13, 0x00000, 0x02236B80, 0x0348, 0x0EA0, 0x0000, 0x0000,  0, 0),
 )
-DEF_MOVES_END = DEF_MOVES_BASE_AL9 + DEF_MOVES_TOTAL_SIZE  # 0x02240BF0
+DEF_MOVES_END = DEF_MOVES_BASE + DEF_MOVES_TOTAL_SIZE  # 0x02240FF0
 DEF_CUSTOM_RAM_LO = 0x02232080
 DEF_CUSTOM_RAM_HI = 0x02237210
 DEF_002_MOVE_INDICES = (17, 19, 63, 64, 402, 403)
@@ -151,6 +141,8 @@ HOOK_SITES = [
     (140, 0x0219E6E4, 'Hook_OV140_Step',                   0x0219DE44),
     # Portable PC on SELECT button (OV 36 FieldEventProvider_Grid_CheckForEvent tail)
     (36,  0x02181840, 'Hook_PortablePC_CheckSelect',       0x02176EC4),
+    # Hidden Grotto QoL: 100% guaranteed respawn every 256 steps across all 20 Grottos (OV 36 @ 0x0218251C)
+    (36,  0x0218251C, 'Hook_HiddenGrotto_RespawnChance',   0x0221AD90),
     # Deterministic Ability Modernization BL hooks (OV 167: Run Away anti-trap, Harvest herbs)
     (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway',       0x01FFFAF0),
     (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',         0x02026BF4),
@@ -167,20 +159,8 @@ HOOK_SITES = [
     (287, 0x021F6688, 'Hook_OV287_LoadWrapMoveDesc',       0x0204898C),
     (36,  0x02183AE8, 'Hook_G3DActorSetAnimFrame_Zero',    0x020499E4),
     (36,  0x021A98E0, 'Hook_FindScriptActor_Self',         0x02155184),
-    # Backported Field QoL: Quick Save (OV 12) + Persistent Touch-Only Quick Field Menu (OV 35, OV 36)
+    # Backported Field QoL: Quick Save (OV 12)
     (12,  0x0215C54E, 'Hook_EventSave_Update',             0x02163B38),
-    (35,  0x0217E85E, 'Hook_QuickMenu_LoadZoneSetSubscreen', 0x020173E0),
-    (36,  0x021817F0, 'Hook_QuickMenu_OnX_Grid',           0x0215A7A4),
-    (36,  0x02181C52, 'Hook_QuickMenu_OnX_NoGrid',         0x0215A7A4),
-    (36,  0x0218180C, 'Hook_QuickMenu_CheckSubscreen',     0x02198378),
-    (36,  0x02181C78, 'Hook_QuickMenu_CheckSubscreen',     0x02198378),
-    (36,  0x0219FB3C, 'Hook_QuickMenu_MenuCreated',        0x02042BA8),
-    (36,  0x0219882A, 'Hook_QuickMenu_MenuFree',           0x0219FB68),
-    (36,  0x0219883C, 'Hook_QuickMenu_MenuUpdate',         0x0219FC60),
-    (36,  0x0219FC9C, 'Hook_QuickMenu_LoadBackdrop',       0x02198884),
-    (36,  0x0219FD0C, 'Hook_QuickMenu_LoadBackdrop',       0x02198884),
-    (36,  0x0219FD14, 'Hook_QuickMenu_UpdateKeys',         0x021A05B8),
-    (36,  0x0219FD1A, 'Hook_QuickMenu_UpdateTouch',        0x021A06C8),
     # Backported Visual Customization: UI Theme (Black 2 / White 2) & 8-Color Accent Theme
     (36,  0x021B4F46, 'Hook_UiTheme_IsWhite2',             0x021B4EB4),
     (36,  0x021B6B22, 'Hook_UiTheme_GetGameVersion',       0x02015878),
@@ -188,6 +168,11 @@ HOOK_SITES = [
     (36,  0x021C6D78, 'Hook_Accent_IsPink',                0x02008BF0),
     (79,  0x021EC6C8, 'Hook_CGear_InitBaseGender',         0x02008BF0),
     (142, 0x0219D82C, 'Hook_Accent_IsPink',                0x02008BF0),
+    # Bag Auto-Sort (OV 142 Field Bag open + Sort menu preference memory + OV 286 Battle Bag open)
+    (142, 0x0219C4BA, 'Hook_Bag_InitAutoSort',             0x020086C0),
+    (142, 0x0219CDEA, 'Hook_Bag_MenuSort',                 0x0219BCD8),
+    (142, 0x0219CE06, 'Hook_Bag_MenuSort',                 0x0219BCD8),
+    (286, 0x021F4D5E, 'Hook_BattleBag_AutoSort',           0x0204A934),
     (145, 0x0219D430, 'Hook_MedalBox_GetRankPalette',      0x0219D4CC),
     (145, 0x0219D64E, 'Hook_MedalBox_GetRankPalette',      0x0219D4CC),
     (162, 0x0219E6F8, 'Hook_StartMenu_LoadBG_Tail',        0x0204B0B8),
@@ -226,16 +211,17 @@ HOOK_SITES = [
     (298, 0x021A6D16, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
     (298, 0x021A7402, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
     (298, 0x021A92EE, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
+    # Difficulty + Built-in Nuzlocke Battle Style hooks (chain to Collection r27 B2_Nuzlocke_GetBattleStyle @ 0x02233AA0)
+    (167, 0x02199AD0, 'Hook_Challenge_GetBattleStyle',     NUZ_BATTLE_STYLE_ADDR),
+    (167, 0x0219BDCE, 'Hook_Challenge_GetBattleStyle',     NUZ_BATTLE_STYLE_ADDR),
+    # Post-Capture Full-Party Swap (OV 12 / OV 166 / OV 297 / OV 165)
+    (12,  0x02168C68, 'Hook_CapSwap_OV12_AfterBattle',     0x02016E38),
+    (166, 0x0219D040, 'Hook_CapSwap_OV166_LoadBoxMsg',     0x0204898C),
+    (166, 0x0219D1C4, 'Hook_CapSwap_OV166_AddMon',         0x0201FD6C),
+    (297, 0x021F4932, 'Hook_CapSwap_OV297_FormatPrompt',   0x02024920),
+    (297, 0x021F4C40, 'Hook_CapSwap_OV297_YesNoTick',      0x021F4D28),
+    (165, 0x0219BA16, 'Hook_CapSwap_OV165_IsEgg',          0x0219F4B8),
 ]
-
-def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
-    """Return full overlay BL hook list including mode-dependent Challenge Battle Style hooks."""
-    style_sym  = 'Hook_Challenge_GetBattleStyle_Nuz' if with_nuzlocke else 'Hook_Challenge_GetBattleStyle'
-    style_orig = 0x02233AA0 if with_nuzlocke else 0x02008A68
-    return HOOK_SITES + [
-        (167, 0x02199AD0, style_sym, style_orig),
-        (167, 0x0219BDCE, style_sym, style_orig),
-    ]
 
 # 16-byte register-preserving Thumb-1 function entry hooks (Enemy Battle AI + OV 140 Options)
 ENTRY_HOOK_SITES = [
@@ -299,7 +285,6 @@ ARM9_BLX_TO_BL_SITES = [
 # General 4-byte overlay pointer swaps (Thumb LSB=1 written automatically)
 OVERLAY_PTR_HOOKS = [
     # (overlay_id, ram_addr, symbol_name, expected_orig_ptr)
-    (12, 0x0215A838, 'Hook_EventFieldMenu_Callback', 0x0215A875),  # Quick Menu EventFieldMenu_Callback wrapper
 ]
 
 # ARM9 static 4-byte Thumb pointer swaps (Thumb LSB=1 written automatically)
@@ -316,8 +301,18 @@ ARM9_BYTE_PATCHES = [
     (0x02041DB0, b'\x04\xd0',         b'\x10\xd0',         'NetState_End: return early when _pNetState == NULL'),
 ]
 
-# Collection AL[6] in-place byte patches (GetOptionFlags now handled via AL6_ENTRY_HOOK_SITES Hook_Collection_GetOptionFlags)
-AL6_BYTE_PATCHES = []
+# Collection AL[6] in-place byte patches:
+# - Nuzlocke Script[16][14..15] @ 0x02235774: skip the "Use the Set battle style?" prompt and jump
+#   straight to "All right! Your Nuzlocke Challenge begins now. Good luck!" (0x1E 0x30) -> script 6 (0x01 0x06),
+#   leaving Set battle style strictly governed by Difficulty Mode (Easy = player choice, Normal/Challenge = Set).
+AL6_BYTE_PATCHES = [
+    (
+        0x02235774,
+        struct.pack('<12I', 0x1E, 0x2F, 0, 1, 0, 0, 0x03, 0x13, 0x14, 1, 0, 0),
+        struct.pack('<12I', 0x1E, 0x30, 0, 1, 0, 0, 0x01, 0x06, 0x00, 0, 0, 0),
+        'Nuzlocke intro script: skip Set battle style question (governed by Difficulty Mode)',
+    ),
+]
 
 # BB2 v1.1.0 native DexNav UI (a/2/9/6[58], loaded @ 0x021998C0): allow searching area species without catching/seeing first
 DEXNAV_UI_BYTE_PATCHES = [
@@ -1059,8 +1054,8 @@ def encode_thumb_safe_jump(entry_addr: int, dst_addr: int) -> bytes:
     return struct.pack('<6HI', 0xB401, 0x4802, 0x4684, 0xBC01, 0x4760, 0x46C0, dst_addr | 1)
 
 
-def remap_ow_target(addr: int, with_nuzlocke: bool = False) -> int:
-    """Relocate a BB2 v1.0.9 Overworld Encounters code/data/BSS address to its BB2 v1.0.10 location."""
+def remap_ow_target(addr: int) -> int:
+    """Relocate a BB2 v1.0.9 Overworld Encounters code/data/BSS address to its BB2 v1.1.0 location."""
     if OW_OLD_AL6_BASE <= addr < OW_OLD_AL6_BASE + OW_AL6_SIZE:
         return (addr - OW_OLD_AL6_BASE) + OW_NEW_AL6_BASE
     if OW_OLD_AL7_BASE <= addr < OW_OLD_AL7_BASE + OW_AL7_SIZE:
@@ -1068,7 +1063,7 @@ def remap_ow_target(addr: int, with_nuzlocke: bool = False) -> int:
     if OW_OLD_BSS_BASE <= addr < OW_OLD_BSS_BASE + OW_BSS_SIZE:
         return (addr - OW_OLD_BSS_BASE) + OW_NEW_BSS_BASE
     if addr == CLEAN_WILD_BATTLE_FN:
-        return COL_WILD_BATTLE_HOOK if with_nuzlocke else CLEAN_WILD_BATTLE_FN
+        return COL_WILD_BATTLE_HOOK
     if addr in OW_AL4_V9_TO_V10:
         return OW_AL4_V9_TO_V10[addr]
     # Ensure no unmapped v1.0.9 Autoload[4] reference slips through!
@@ -1076,7 +1071,7 @@ def remap_ow_target(addr: int, with_nuzlocke: bool = False) -> int:
     return addr
 
 
-def relocate_ow_segment(raw: bytes, old_base: int, new_base: int, with_nuzlocke: bool = False) -> tuple[bytes, int, int]:
+def relocate_ow_segment(raw: bytes, old_base: int, new_base: int) -> tuple[bytes, int, int]:
     """Relocate all Thumb BL instructions and PC-relative literal pool pointers in an OW segment."""
     buf = bytearray(raw)
     sz = len(buf)
@@ -1099,7 +1094,7 @@ def relocate_ow_segment(raw: bytes, old_base: int, new_base: int, with_nuzlocke:
         h1, h2 = struct.unpack_from('<HH', buf, off)
         if (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800:
             old_t = decode_thumb_bl(old_base + off, bytes(buf[off:off + 4]))
-            new_t = remap_ow_target(old_t, with_nuzlocke=with_nuzlocke)
+            new_t = remap_ow_target(old_t)
             buf[off:off + 4] = encode_thumb_bl(new_base + off, new_t)
             assert decode_thumb_bl(new_base + off, bytes(buf[off:off + 4])) == new_t
             bl_count += 1
@@ -1111,7 +1106,7 @@ def relocate_ow_segment(raw: bytes, old_base: int, new_base: int, with_nuzlocke:
         thumb = v & 1
         a = v & ~1
         if 0x01FF8000 <= a < 0x02400000:
-            new_a = remap_ow_target(a, with_nuzlocke=with_nuzlocke)
+            new_a = remap_ow_target(a)
             if new_a != a:
                 struct.pack_into('<I', buf, off, new_a | thumb)
                 ptr_relocs += 1
@@ -1198,11 +1193,7 @@ def apply_bps_patch(src_path: str, bps_path: str, dst_path: str, expected_sha256
     print(f'  Applied {bps_path} -> {dst_path} ({len(dst):,} B, SHA-256 verified)')
 
 
-def get_def_moves_base(with_nuzlocke: bool = False) -> int:
-    return DEF_MOVES_BASE_AL9 if with_nuzlocke else DEF_MOVES_BASE_IN_AL6
-
-
-def remap_def_move_addr(addr: int, def_moves_base: int = DEF_MOVES_BASE_AL9) -> int:
+def remap_def_move_addr(addr: int, def_moves_base: int = DEF_MOVES_BASE) -> int:
     """Relocate a Definitive Edition move-handler/table address to def_moves_base."""
     for name, _, _, old_base, sz, rel_off, _, _, _, _ in DEF_MOVE_BLOBS:
         if old_base <= addr < old_base + sz:
@@ -1217,7 +1208,7 @@ def remap_def_move_addr(addr: int, def_moves_base: int = DEF_MOVES_BASE_AL9) -> 
 
 def relocate_def_move_blob(raw: bytes, old_base: int, new_base: int,
                            code_start: int, code_end: int,
-                           def_moves_base: int = DEF_MOVES_BASE_IN_AL6) -> tuple[bytes, int, int]:
+                           def_moves_base: int = DEF_MOVES_BASE) -> tuple[bytes, int, int]:
     """Relocate Thumb BL instructions and literal pool pointers inside a Definitive move blob."""
     buf = bytearray(raw)
     sz = len(buf)
@@ -1257,7 +1248,7 @@ def relocate_def_move_blob(raw: bytes, old_base: int, new_base: int,
     return bytes(buf), bl_count, ptr_relocs
 
 
-def build_definitive_moves_al9(segs_def: list, def_moves_base: int = DEF_MOVES_BASE_IN_AL6) -> bytearray:
+def build_definitive_moves_al9(segs_def: list, def_moves_base: int = DEF_MOVES_BASE) -> bytearray:
     """Extract and relocate the 5 self-contained Definitive Edition move/TM blobs to def_moves_base."""
     al9_image = bytearray(DEF_MOVES_TOTAL_SIZE)
     for name, seg_idx, src_off, old_base, sz, rel_off, c_start, c_end, exp_bls, exp_ptrs in DEF_MOVE_BLOBS:
@@ -1311,16 +1302,16 @@ def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
     return out_sdat
 
 
-def build_ow_encounters_blobs(with_nuzlocke: bool = False) -> tuple[bytes, bytes]:
-    """Build the relocated Overworld Encounters AL6 (for Autoload[8]) and AL7 (for Autoload[7])."""
+def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
+    """Build the relocated Overworld Encounters AL6 and AL7 blobs (chained with Collection wild-battle/Nuzlocke hook)."""
     with open('patches/ow_encounters_al6.bin', 'rb') as f:
         raw6 = f.read()
     with open('patches/ow_encounters_al7.bin', 'rb') as f:
         raw7 = f.read()
     assert len(raw6) == OW_AL6_SIZE and len(raw7) == OW_AL7_SIZE
 
-    rel6, bl6, ptr6 = relocate_ow_segment(raw6, OW_OLD_AL6_BASE, OW_NEW_AL6_BASE, with_nuzlocke=with_nuzlocke)
-    rel7, bl7, ptr7 = relocate_ow_segment(raw7, OW_OLD_AL7_BASE, OW_NEW_AL7_BASE, with_nuzlocke=with_nuzlocke)
+    rel6, bl6, ptr6 = relocate_ow_segment(raw6, OW_OLD_AL6_BASE, OW_NEW_AL6_BASE)
+    rel7, bl7, ptr7 = relocate_ow_segment(raw7, OW_OLD_AL7_BASE, OW_NEW_AL7_BASE)
     assert bl6 == 29 and bl7 == 14, f'Unexpected OW BL counts: {bl6}, {bl7}'
     print(f'  Relocated Overworld Encounters AL6 -> {OW_NEW_AL6_BASE:#010x} ({bl6} BLs, {ptr6} ptrs)')
     print(f'  Relocated Overworld Encounters AL7 -> {OW_NEW_AL7_BASE:#010x} ({bl7} BLs, {ptr7} ptrs)')
@@ -1344,7 +1335,7 @@ def _find_llvm_nm() -> str:
 
 def load_payload_symbols() -> dict[str, int]:
     syms = {}
-    for elf_path in ('build/payload.elf', 'build/pokedex_ext.elf'):
+    for elf_path in ('build/payload.elf', 'build/ov140_ext.elf', 'build/pokedex_ext.elf'):
         out = subprocess.check_output([_find_llvm_nm(), '-n', elf_path], text=True)
         for line in out.splitlines():
             parts = line.split()
@@ -1467,17 +1458,15 @@ def extract_autoloads(a9: bytes, base_ram: int = 0x02004000):
 
 def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                rom_def: ndspy.rom.NintendoDSRom, payload_bytes: bytes,
-               ow_al6: bytes, ow_al7: bytes, ost_c: dict, syms: dict[str, int],
-               with_nuzlocke: bool = False) -> int:
+               ow_al6: bytes, ow_al7: bytes, ost_c: dict, syms: dict[str, int]) -> int:
     """
-    Start from Boundless Collection r26 ARM9 (AL[0..6]), optionally strip Nuzlocke
-    hooks/code/rodata in Layer 1 Base (reclaiming +4 KB Main RAM by placing Definitive
-    moves directly inside AL[6] @ 0x02235080..0x02235F20), merge OST AL[4] + Definitive
-    moves AL[4]/AL[5] + OW Encounters + Payload, and update ArenaLo & NDS Heap 1.
+    Start from Boundless Collection r27 ARM9 (AL[0..6], including built-in opt-in Nuzlocke Challenge),
+    merge OST AL[4] + Definitive moves AL[4]/AL[5]/AL[8] + OW Encounters + Payload,
+    and update ArenaLo & NDS Heap 1.
     """
     base_ram = rom_col.arm9RamAddress
     assert base_ram == 0x02004000
-    def_moves_base = get_def_moves_base(with_nuzlocke)
+    def_moves_base = DEF_MOVES_BASE
 
     # Parse clean BB2 v1.1.0, OST v1.1.0, Definitive v1.1.0.5, and Collection r27 ARM9 autoloads
     a9_clean = blz_decompress(bytes(rom_clean.arm9))
@@ -1498,18 +1487,8 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     al_list_start, al_list_end, al_data_start, bss_s, bss_e, comp_end, sdk_ver = mp_fields
     assert comp_end == 0 and len(segs_col) == 7 and len(segs_def) == 14
     assert segs_col[6][0] == COL_AL6_ADDR and len(segs_col[6][1]) == COL_AL6_SIZE
-    print(f'ARM9 (Collection r27) before: len={len(a9_col):#x}, al_list=[{al_list_start:#x}..{al_list_end:#x}], 7 autoloads (with_nuzlocke={with_nuzlocke})')
-
-    if not with_nuzlocke:
-        # Revert Nuzlocke's 2 ARM9 static hooks (nuzlocke-recalc-hp, nuzlocke-recover)
-        for addr, sz in NUZ_ARM9_STATIC_REVERTS:
-            off = addr - base_ram
-            a9_col[off : off + sz] = a9_clean[off : off + sz]
-        # Revert Nuzlocke's 1-byte AL[4] edit @ 0x022154BC (0x0F -> 0x06)
-        al4_nuz_off = NUZ_AL4_REVERT_ADDR - segs_col[4][0]
-        assert segs_col[4][1][al4_nuz_off] == 0x0F and segs_clean[4][1][al4_nuz_off] == 0x06
-        segs_col[4][1][al4_nuz_off] = segs_clean[4][1][al4_nuz_off]
-        print('  Stripped Nuzlocke ARM9 hooks (0x0201dd9c, 0x02020ec8) + AL[4] @ 0x022154bc')
+    assert segs_col[4][1][NUZ_AL4_FLAG_ADDR - segs_col[4][0]] == 0x0F, 'Missing built-in Nuzlocke AL[4] intro hook!'
+    print(f'ARM9 (Collection r27 + Nuzlocke) before: len={len(a9_col):#x}, al_list=[{al_list_start:#x}..{al_list_end:#x}], 7 autoloads')
 
     # Patch ARM9 static entry hooks (Season Override + Overworld 0xE000 Transient Actor Save/Load Exclusion)
     for arm9_addr, sym_name, exp_hex in ARM9_ENTRY_HOOK_SITES:
@@ -1694,6 +1673,12 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         al6_buf[rel : rel + len(new_b)] = new_b
         print(f'  Patched AL[6] @ {patch_addr:#010x}: {desc}')
 
+    # Zero-initialize unused AL[6] tail gap (0x02236200..0x02236480 = 0x280 B) via AL[6].bss
+    # so payload .bss (0x02236200..0x02236380) and AI reveal state (0x02236380..0x022363E4) are hardware-zeroed at boot.
+    assert segs_col[6][0] == COL_AL6_ADDR and len(segs_col[6][1]) == COL_AL6_SIZE and segs_col[6][3] == 0
+    assert COL_AL6_ADDR + COL_AL6_SIZE + 0x280 == PAYLOAD_ADDR
+    segs_col[6][3] = 0x280
+
     # Build Autoload[7]: payload.bin [PAYLOAD_ADDR..OW_NEW_AL6_BASE] + OW AL6 [OW_NEW_AL6_BASE..OW_NEW_AL7_BASE] + OW AL7 [OW_NEW_AL7_BASE..OW_NEW_BSS_BASE] + .bss = OW_BSS
     al7_payload_slot = OW_NEW_AL6_BASE - PAYLOAD_ADDR
     assert len(payload_bytes) <= al7_payload_slot, (
@@ -1708,22 +1693,14 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     al7_image[al7_ow7_off : al7_ow7_off + len(ow_al7)] = ow_al7
     assert len(al7_image) == OW_NEW_BSS_BASE - PAYLOAD_ADDR
 
-    # Build Definitive Edition v1.1.0.5 moves + TM96-199 image in Autoload[8] @ DEF_MOVES_BASE_AL9 (0x0223FA00..0x02240BF0)
+    # Build Definitive Edition v1.1.0.5 moves + TM96-TM199 image in Autoload[8] @ DEF_MOVES_BASE (0x0223FB40..0x02240D30)
     def_moves_image = build_definitive_moves_al9(segs_def, def_moves_base=def_moves_base)
-    if not with_nuzlocke:
-        al6_buf = segs_col[6][1]
-        c_lo = NUZ_AL6_DEAD_CODE_LO - COL_AL6_ADDR
-        c_hi = NUZ_AL6_DEAD_CODE_HI - COL_AL6_ADDR
-        r_lo = NUZ_AL6_DEAD_RODATA_LO - COL_AL6_ADDR
-        r_hi = NUZ_AL6_DEAD_RODATA_HI - COL_AL6_ADDR
-        al6_buf[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
-        al6_buf[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
-    assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE_AL9
-    new_arena_lo = (DEF_MOVES_BASE_AL9 + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF  # 0x02241000
-    heap1_target = NDS_HEAP1_NUZ_SIZE if with_nuzlocke else NDS_HEAP1_BASE_SIZE
+    assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE
+    new_arena_lo = (DEF_MOVES_BASE + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF  # 0x02241100
+    heap1_target = NDS_HEAP1_NEW_SIZE
     segs_final = segs_col + [
         [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
-        [DEF_MOVES_BASE_AL9, def_moves_image, 0, DEF_MOVES_BSS_SIZE],
+        [DEF_MOVES_BASE, def_moves_image, 0, DEF_MOVES_BSS_SIZE],
     ]
 
     # Patch ARM9 TrainerData_MakeParty hook pointer @ 0x020308C4 (0x02216AB9 -> Hook_TrainerParty_Difficulty)
@@ -1769,21 +1746,19 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
 
 
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
-                   rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
-                   rom_nuz: ndspy.rom.NintendoDSRom | None = None, with_nuzlocke: bool = False):
-    """Decompress and patch overlays (stripping Nuzlocke hooks in Base, plus OST, Definitive moves, Battle Scan, 3D BGs, AI, OW)."""
+                   rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int]):
+    """Decompress and patch overlays (preserving Collection r27 Nuzlocke hooks, plus OST, Definitive moves, Battle Scan, 3D BGs, AI, OW)."""
     ost_v11 = ost_c['v11']
     ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
     assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v11['newOverlayHash']
     ost_ov36_decomp = blz_decompress(ost_ov36_comp)
-    def_moves_base = get_def_moves_base(with_nuzlocke)
+    def_moves_base = DEF_MOVES_BASE
 
     tbl = bytearray(rom_col.arm9OverlayTable)
     tbl_clean = rom_clean.arm9OverlayTable
     tbl_def = rom_def.arm9OverlayTable
-    tbl_nuz = rom_nuz.arm9OverlayTable if (rom_nuz is not None and not with_nuzlocke) else None
     bl_by_ov: dict[int, list] = {}
-    for oid, addr, sym_name, expected_tgt in get_hook_sites(with_nuzlocke):
+    for oid, addr, sym_name, expected_tgt in HOOK_SITES:
         bl_by_ov.setdefault(oid, []).append((addr, sym_name, expected_tgt))
 
     entry_by_ov: dict[int, list] = {}
@@ -1799,8 +1774,6 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
         ptr_hooks_by_ov.setdefault(oid, []).append((addr, sym_name, exp_ptr))
 
     target_ovs = set(bl_by_ov) | set(entry_by_ov) | set(byte_patches_by_ov) | set(ptr_hooks_by_ov) | {166, 170}
-    if not with_nuzlocke:
-        target_ovs |= set(NUZ_STRIP_OVS)
 
     for off in range(0, len(tbl), 32):
         ovId, ramAddr, ramSize, bssSize, sInitS, sInitE, fileId, compFlags = struct.unpack_from('<8I', tbl, off)
@@ -1810,22 +1783,6 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
         flags = compFlags >> 24
         data = bytearray(blz_decompress(raw) if (flags & 1) else raw)
         assert len(data) == ramSize
-
-        if not with_nuzlocke and ovId in NUZ_STRIP_OVS:
-            # Revert every byte modified by only-nuzlocke.xdelta back to clean BB2!
-            _, _, _, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_clean, off)
-            _, _, _, _, _, _, fid_n, cf_n = struct.unpack_from('<8I', tbl_nuz, off)
-            raw_c = bytes(rom_clean.files[fid_c])
-            raw_n = bytes(rom_nuz.files[fid_n])
-            clean_ov = blz_decompress(raw_c) if ((cf_c >> 24) & 1) else raw_c
-            nuz_ov   = blz_decompress(raw_n) if ((cf_n >> 24) & 1) else raw_n
-            assert len(clean_ov) == len(nuz_ov) == len(data)
-            reverted = 0
-            for i in range(len(clean_ov)):
-                if nuz_ov[i] != clean_ov[i]:
-                    data[i] = clean_ov[i]
-                    reverted += 1
-            print(f'  Stripped Nuzlocke from OV {ovId:3d}: reverted {reverted} bytes to clean BB2')
 
         if ovId == 36:
             # Merge OST's 0x196-byte OV 36 music selector diff onto Collection's OV 36 with 0-conflict assertion!
@@ -1966,6 +1923,26 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             )
             data[rel:rel + 12] = encode_thumb_r3_veneer(syms['Hook_Dex_ParamGetSpecies'])
             print(f'  Patched OV 298 @ 0x0219fd40 -> {syms["Hook_Dex_ParamGetSpecies"]:#010x} (Hook_Dex_ParamGetSpecies)')
+
+        if ovId == 140:
+            # Append compiled Options Menu extension @ 0x0219F314 (0 bytes permanent Main RAM!)
+            with open('build/ov140_ext.bin', 'rb') as of:
+                ov140_ext = bytearray(of.read())
+            if len(ov140_ext) % 4:
+                ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
+            assert ramAddr + len(data) == 0x0219F314, f'Unexpected OV 140 end: {ramAddr + len(data):#x}'
+            data.extend(ov140_ext)
+            struct.pack_into('<I', tbl, off + 8, len(data))
+            bss_s = syms['__ov140_ext_bss_start']
+            bss_e = syms['__ov140_ext_bss_end']
+            assert bss_s == ramAddr + len(data), (
+                f'OV 140 BSS start {bss_s:#x} != ramAddr+ramSize {ramAddr + len(data):#x}'
+            )
+            req_bss = ((bss_e - bss_s) + 0xFF) & ~0xFF
+            new_bss = max(bssSize, req_bss)
+            ov140_hi = ramAddr + len(data) + new_bss
+            struct.pack_into('<I', tbl, off + 12, new_bss)
+            print(f'  Extended OV 140 @ 0x0219f314: +{len(ov140_ext)} B -> ramSize={len(data):#x}, bssSize={new_bss:#x} (end={ov140_hi:#x}, Options Menu Extension)')
 
         if ovId == 302:
             # Append compiled Pokédex Strategy Guide extension @ 0x021AE5E0 (0 bytes permanent Main RAM!)
@@ -2269,23 +2246,20 @@ def crc16_modbus(data: bytes) -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Build Boundless Black 2 Enhanced ROM (Base or +Optional Nuzlocke)')
-    parser.add_argument('--with-nuzlocke', action='store_true',
-                        help='Include optional Layer 2b Nuzlocke Challenge (default: stripped from Layer 1 Base to save RAM)')
+    parser = argparse.ArgumentParser(description='Build Boundless Black 2 Enhanced Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
-                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds or build/bb2_enhanced_nuzlocke.nds)')
+                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds)')
     args = parser.parse_args()
-    with_nuzlocke = args.with_nuzlocke
-    out_rom = args.out or ('build/bb2_enhanced_nuzlocke.nds' if with_nuzlocke else 'roms/boundless_black2_enhanced.nds')
+    out_rom = args.out or 'roms/boundless_black2_enhanced.nds'
 
-    print(f'=== Step 1: Load compiled payload, OST patch data & relocate Overworld Encounters (with_nuzlocke={with_nuzlocke}) ===')
+    print('=== Step 1: Load compiled payload, OST patch data & relocate Overworld Encounters ===')
     with open('build/payload.bin', 'rb') as f:
         payload_bytes = f.read()
     ost_c = load_ost_patch_data()
-    ow_al6, ow_al7 = build_ow_encounters_blobs(with_nuzlocke=with_nuzlocke)
+    ow_al6, ow_al7 = build_ow_encounters_blobs()
     syms = load_payload_symbols()
     print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
-    for _, _, sn, _ in get_hook_sites(with_nuzlocke) + ENTRY_HOOK_SITES:
+    for _, _, sn, _ in HOOK_SITES + ENTRY_HOOK_SITES:
         assert sn in syms, f'Missing symbol {sn}'
     for _, sn, _ in OV170_OPCODE_HOOKS:
         assert sn in syms, f'Missing symbol {sn}'
@@ -2294,28 +2268,22 @@ def main():
     for _, _, sn in AL4_PTR_HOOK_SITES + AL6_OPTION_PTR_PATCHES:
         assert sn in syms, f'Missing symbol {sn}'
 
-    print('\n=== Step 2: Apply Boundless Collection r26 & Definitive Edition bases & load Clean BB2 + Cascade White ===')
+    print('\n=== Step 2: Apply Boundless Collection r27 & Definitive Edition bases & load Clean BB2 + Cascade White ===')
     subprocess.run(
         ['xdelta3', '-f', '-d', '-B', '536870912', '-s', 'roms/boundless_black2.nds', COL_XDELTA_PATH, COL_BASE_ROM_PATH],
         check=True,
     )
-    if not with_nuzlocke and not os.path.exists(NUZ_BASE_ROM_PATH):
-        subprocess.run(
-            ['xdelta3', '-f', '-d', '-B', '536870912', '-s', 'roms/boundless_black2.nds', NUZ_XDELTA_PATH, NUZ_BASE_ROM_PATH],
-            check=True,
-        )
     apply_bps_patch('roms/boundless_black2.nds', DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256)
     rom_bb    = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
     rom_clean = ndspy.rom.NintendoDSRom.fromFile('roms/boundless_black2.nds')
     rom_cw    = ndspy.rom.NintendoDSRom.fromFile('roms/cascade_white.nds')
     rom_def   = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
-    rom_nuz   = ndspy.rom.NintendoDSRom.fromFile(NUZ_BASE_ROM_PATH) if not with_nuzlocke else None
 
-    print('\n=== Step 3: Patch ARM9 (Collection + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
-    patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, with_nuzlocke=with_nuzlocke)
+    print('\n=== Step 3: Patch ARM9 (Collection r27 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
+    patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms)
 
-    print('\n=== Step 4: Patch Overlays (Nuzlocke strip/keep + OST + Def moves + Battle Scan + 3D BGs + AI + OW) ===')
-    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, rom_nuz=rom_nuz, with_nuzlocke=with_nuzlocke)
+    print('\n=== Step 4: Patch Overlays (Collection r27 Nuzlocke + OST + Def moves + Battle Scan + 3D BGs + AI + OW) ===')
+    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, PWT, SDAT) ===')
     merge_narcs(rom_bb, rom_clean, rom_cw, rom_def)

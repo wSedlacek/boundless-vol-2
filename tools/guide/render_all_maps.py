@@ -105,11 +105,11 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-4', [
         (326, 'Route 4', 'Desert Highway · Colress Battle'),
-        (490, 'Join Avenue', 'Player-Run Shopping & Training Arcade'),
         (158, 'Desert Resort', 'Deep Sand Basin · Ground & Rock Wilds'),
         (160, 'Relic Castle (1F)', 'Ancient Buried Tower Entrance'),
         (161, 'Relic Castle (B1F)', 'Sinking Sand Chamber'),
         (383, 'Route 16', 'East Gate to Lostlorn Forest'),
+        (490, 'Join Avenue', 'Player-Run Shopping & Training Arcade'),
         (62,  'Nimbasa City', 'Theme Park Hub · Gear Station, Musical Theater & Sports Domes'),
         (66,  'Gear Station', 'Battle Subway Terminal'),
         (77,  'Musical Theater', 'Nimbasa Stage & Prop Case'),
@@ -611,9 +611,10 @@ def main() -> None:
                     spn = lut.species_names[sp] if sp < len(lut.species_names) else f'#{sp}'
                     ace = max(ace, lv)
                     mons.append(f'{spn} Lv{lv}')
-                cls_nm = tr_classes_rom[tcls] if tcls < len(tr_classes_rom) else ''
+                tcls_ext = tcls + (256 if len(h) > 16 and (h[16] & 2) else 0)
+                cls_nm = tr_classes_rom[tcls_ext] if tcls_ext < len(tr_classes_rom) else (tr_classes_rom[tcls] if tcls < len(tr_classes_rom) else '')
                 tr_nm = tr_names_rom[tid] if tid < len(tr_names_rom) else f'#{tid}'
-                full_nm = f'{cls_nm} {tr_nm}'.strip() or f'Trainer #{tid}'
+                full_nm = (f'{cls_nm} {tr_nm}'.strip() or f'Trainer #{tid}').replace('⒆⒇', 'Pokémon')
                 return {
                     'id': tid,
                     'name': full_nm,
@@ -1369,6 +1370,7 @@ def main() -> None:
         # Aesthetic framing overrides ONLY where 3D camera geometry needs extra scenery beyond walkable tiles
         ZONE_CAM_OVERRIDES = {
             618: (22, 38, 7, 37, 2, 2, 2, 2),  # Mt. Silver Summit: centered symmetric snowy ridge around Red (x=30)
+            585: (4, 51, 3, 45, 7, 7, 8, 5),   # Old Nimbasa Gym: include disconnected east coaster platform & full symmetric arena frame
         }
         if zid in ZONE_CAM_OVERRIDES:
             px_min, px_max, pz_min, pz_max, pad_l, pad_r, pad_t, pad_b = ZONE_CAM_OVERRIDES[zid]

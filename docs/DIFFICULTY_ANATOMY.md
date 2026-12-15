@@ -53,7 +53,7 @@ Every elite difficulty hack averages **`2.83–3.17` distinct attacking types pe
 ### Lever 4: Power Density Compression (BST & Evolution Stage vs. Player Box)
 Notice **Table B's Early BST column**: `X&Y Legacy` (`335`), `RenPlat` (`326`), `Radical Red Normal` (`326`) vs. **`Run & Bun` (`457` avg BST at Lv 19–25!)**.
 - In `Run & Bun`, Gym 1 Roxanne (Lv 23–25) already fields `Bisharp @ Focus Sash [Defiant]`, `Zygarde-10% (Thousand Arrows + Extreme Speed)`, `Aurorus`, `Carracosta`, `Lunatone @ Weakness Policy`, and `Solrock`, while the player is drafting from early evolutions.
-- **Design takeaway:** Tuning **evolution stage & BST density** per split is a far cleaner difficulty dial between Easy / Normal / Challenge than inflating enemy levels above the cap.
+- **Design takeaway:** Tuning **evolution stage, BST density, survival items, and TR3D IV/EV/Nature tiers** per split is a far cleaner difficulty dial between Easy / Normal / Challenge than forcing players to fight bosses with an unfair level disadvantage — which is why Redux calibrates Challenge Mode's Edge EXP Level Cap (`+1/+1/+2/+2/+3/+3/+4/+4` across Unova Gyms, `+4` late Unova / Johto / Red) to match B2W2's native `a/0/1/2` Challenge zone level offsets to the exact integer!
 
 ### Lever 5: Rule Constraints & Anti-Cheese Mechanics (Symmetrical vs. Asymmetrical)
 Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
@@ -74,7 +74,7 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
 ### Lever 7: Route Attrition & Resource Economy ("Route Tax")
 - `Run & Bun` (`4.31` mons/route, `99.6%` items, `6.2%` hazards) turns every route into a mini-gauntlet where losing HP or an item to a route trainer creates real attrition.
 - However, for a **playable, enjoyable adventure** (not strictly a hardcore Nuzlocke gauntlet), `Emerald Kaizo` (`82%` route items) and `Run & Bun` (`99.6%`) can feel exhausting for casual/Normal players.
-- **Our Sweet Spot:** Keep **Normal Mode** route trainers clean and brisk (`2.2–2.8` mons, `≤15%` items, like `BB2 Redux` / `RenPlat` / `Legacy`), while letting **Challenge Mode** raise route tactical density (`2.8–3.5` mons, selective `Lum`/`Berry`/class-themed items on Ace Trainers, Veterans, Scientists, and Plasma gauntlets).
+- **Our Sweet Spot:** Keep **route trainers** clean, brisk, and tactical across all splits (`1.6–3.0` mons scaling organically from Split 0 to Split 9, `0%` items through Split 3 rising to `~19%` late game, zero banned cheese, explicit Full-Sandbox abilities, and legal player-recreatable movesets). Because B2W2 shares route trainer IDs across modes, Easy/Normal/Challenge differentiate route trainers cleanly via B2W2's native zone level modifiers (`-1..-5` Easy / `+1..+4` Challenge) and our `TR3D` (`a/0/9/2[1329]`) 3-tier IV/EV/Nature engine!
 
 ---
 
@@ -95,15 +95,15 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
 
 Using the 7 levers above, every milestone & split in our Redux scales along **five clean, measurable knobs** (no unfair hacks or asymmetric bans):
 
-| Knob | **Easy Mode** | **Normal Mode** *(Legacy + Drayano + Cascade Core)* | **Challenge Mode** *(Run & Bun / RR-Normal Chess)* |
+| Knob | **Easy Mode** *(Classic Rules)* | **Normal Mode** *(Legacy + Drayano + Cascade Core)* | **Challenge Mode** *(Run & Bun / RR-Normal Chess)* |
 |---|---|---|---|
-| **Level Caps** | **OFF** | **ON** (Full-game Edge EXP) | **ON** (Full-game Edge EXP) |
+| **Level Caps** | **OFF** | **ON** (Full-game Edge EXP: `13→62` Unova, `66→80→87→90→95` Johto/Red) | **ON** (Full-game Edge EXP calibrated to native B2W2 zone offsets: `14→66` Unova, `70→84→91→94→99` Johto/Red) |
 | **Battle Style** | Shift / Set (player choice) | **Forced Set** (Set/Shift hidden in Options) | **Forced Set** (Set/Shift hidden in Options) |
 | **Trainer Bag Items** | **Allowed** | **Disabled** (Native `noItemFlag`) | **Disabled** (Native `noItemFlag`) |
-| **Milestone Team Size** | `2 → 4 → 5` mons | `3 → 5 → 6` mons | `4 → 6 → 6` mons (full synergy slots earlier) |
-| **Survival/Tactical Items** | `~20%` (Oran/Sitrus/basic berries) | `~55%` (Ace/Lead tactical items + select Resist Berries) | `~90–100%` (Full Sash, Resist Berries, Lum, Eviolite, Leftovers, LO, Megas) |
-| **Enemy Coverage & IVs** | Clean STAB + 1 coverage, `10–15` IVs | `2.8` attack types/mon, `20–25` IVs, clear single gimmick | `3.0–3.2` attack types/mon, `31` IVs, anti-cheese slots (`Defiant`/`Lum`/`Priority`/`Pivots`), selective Doubles/Trick Room/Weather layers |
-| **Route Tax** | `1.8–2.2` mons, `<5%` items | `2.2–2.8` mons, `≤15%` items | `2.8–3.5` mons, `25–35%` thematic items on key classes/gauntlets |
+| **Milestone Rosters** | Shares Normal Mode rosters (`3 → 5 → 6` Unova, `6` Johto) at native Easy zone offsets (`-1..-5` Lv) | `3 → 5 → 6` mons Unova (`tr_153..160`, `38..41`, `341`); `6` mons Johto | Dedicated harder Challenge rosters (`4 → 6 → 6` Unova `tr_764..781`) + native `+1..+4` zone offsets; Johto/postgame bosses share IDs (B2W2 engine constraint) and differentiate via `TR3D` + `+4` zone offsets |
+| **Survival/Tactical Items** | Shares Normal Mode items; softened by Easy levels, Shift mode, Bag items, and light `TR3D` spreads | `~63%` (Ace/Lead tactical items, Megas incl. Burgh Mega Scizor, & select Resist Berries) | `~90–100%` (Full Sash, Resist Berries, Lum, Eviolite, Leftovers, LO, Megas) |
+| **Enemy Coverage & IVs/EVs (`TR3D`)** | Light organic `1–20` IVs & `0–240` EVs, Neutral Natures (Pinnacle Aces carry signature Nature) | `2.8` attack types/mon, organic `4–30` IVs & `0–468` EVs (Pinnacle Ace-only `31 IV / 508 EV`), clear single gimmick | `3.0–3.2` attack types/mon, `20–31` IVs (`31 IV / 508 EV` Split 7+) + optimal Natures, anti-cheese slots (`Defiant`/`Lum`/`Priority`/`Pivots`), selective Doubles/Trick Room/Weather layers |
+| **Route Trainers** | Shared route IDs (`1.6–3.0` avg mons by split, `0%→19%` held items) scaled via Easy zone levels & `TR3D` Tier 0 | Shared route IDs (`1.6–3.0` avg mons by split, `0%→19%` held items) scaled via Normal zone levels & `TR3D` Tier 1 | Shared route IDs (`1.6–3.0` avg mons by split, `0%→19%` held items) scaled via Challenge zone levels (`+1..+4`) & `TR3D` Tier 2 |
 
 ---
 
@@ -128,12 +128,10 @@ Audited directly from `bb2_official_docs.html`:
 - **`58` Regional Forms** (`18` Alolan, `20` Galarian, `16` Hisuian, `4` Paldean).
 
 ### C. Design Rules for Megas, G-Max-as-Mega & Regional Forms in BB2 Redux
-1. **Symmetric Earned Escalation (`Badge 3 → Badge 4` Threshold):**
-   - Top hacks universally introduce Boss Megas around **Lv 30–37 (Badges 3–4)**, right alongside the player unlocking the Mega Ring (`X&Y Legacy` Lv 30 / Gym 4+, `Radical Red` Lv 34, `Run & Bun` Lv 35).
-   - **BB2 Adjustment:** Current BB2 gives Burgh a `600 BST Mega Scizor` at **Lv 27** *before* the player has a Mega Ring or Mega Stones. In our Redux:
-     - **Easy:** No enemy Megas until Badge 6+ (Skyla/Drayden/League).
-     - **Normal:** Keep Burgh Mega-free (rewarding the Mega Ring + first Mega Stones right after beating Burgh!) so **Elesa (Gym 4, Lv 34)** kicks off symmetric Mega vs. Mega battles — matching `X&Y Legacy`!
-     - **Challenge:** Allow an early mid-BST Mega exam at Burgh (e.g., `G-Max Butterfree` 495 BST or `Mega Beedrill` 495 BST — NOT `600 BST Mega Scizor` at Lv 27!), escalating to full `580–635 BST` Megas from Elesa onward.
+1. **Iconic Mega Exam at Burgh (`tr_154` / `tr_766`) → Symmetric Mega Play from Badge 3 Onward:**
+   - **Locked Design Invariant:** **Burgh (`tr_154` Normal/Easy & `tr_766` Challenge) ALWAYS fields his signature `Mega Scizor` (`Scizor @ Scizorite`)** as Castelia City's iconic Mid-Early Mega Exam — directly honoring Boundless Black 2's flagship "defeat Burgh → earn `Scizorite` + Mega Ring" payoff!
+   - **Teach → Equip → Test Support Around Mega Scizor:** Rather than weakening Burgh's identity, Redux builds a complete 6-line counterplay curriculum before Castelia Gym (`Growlithe` + Castelia Sewers `Fire Stone`, `Fletchinder`, `Golbat`, `Boldore`/`Drilbur` Rapid Spin, Poison/Fire Neutralizing Gas `Koffing`, plus Castelia `Heavy-Duty Boots`, Sewers `Safety Goggles`, and Castelia Gym Harlequin Anders's `Scyther` priority preview) alongside a detailed Gym Guide briefing (`a/0/0/3` bank `35:6`).
+   - **Symmetric Mega Escalation (Badge 4+):** Right after earning the Mega Ring & `Scizorite` from Burgh, **Elesa (Gym 4, `Mega Eelektross`, 620 BST)** kicks off full symmetric Mega vs. Mega battles through Clay (`Mega Excadrill`), Skyla (`Mega Altaria`), Drayden (`Mega Drampa`), Marlon (`Mega Starmie`), the Elite Four, Champion Iris (`Mega Salamence`), and Johto!
 2. **Preserve BB2's Brilliant "Defeat Boss → Earn Their Mega Stone" Loop (And Fix BP-Locked Stones):**
    - BB2 already rewards `Scizorite` (Burgh), `Mawilite` (Valerie), `Eelektrossite` (Elesa), `Excadrite` (Clay), `Altarianite` (Skyla), `Drampanite` (Drayden), `Starminite` (Marlon), `Metagrossite` (Colress), `Malamarite` (Shadow Triad) — **keep this exact loop**, and **unlock BB2's 3 BP-locked stones (`Gengarite` 64 BP, etc.)** via exploration/side-trainers instead of PWT grind! Also smooth out the `46`-stone dump after Skyla by spreading underdog Mega/G-Max Stones (`Beedrillite`, `Butterfreeite`, `Audinite`, `Pidgeotite`, `Kinglerite`, `Garbodorite`, `Orbeetlite`, `Drednawite`) into Splits 3–5 so players can build around early Megas just like `Inclement Emerald` & `X&Y Legacy`.
 3. **Ace Closer by Default (`~75%`), Field-Setter Lead Strategically (`~15–20%`):**

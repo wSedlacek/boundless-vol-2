@@ -3,6 +3,7 @@
   import { META } from '../lib/assets';
   import { prepareBootIntroHtml } from '../lib/boot-sync';
   import { onIntroChunkMounted } from '../lib/guide-engine';
+  import { buildSectionSkeletonHtml } from '../lib/guide-skeletons';
   import { appState } from '../lib/state.svelte';
 
   const bootIntroHtml = prepareBootIntroHtml(META.introHtml);
@@ -26,6 +27,9 @@
       data-chunk={sec.chunkUrl}
     >
       {@html sec.headerHtml}
+      <div class="sec-skel" aria-busy="true" aria-label="Loading section">
+        {@html buildSectionSkeletonHtml(sec.id)}
+      </div>
     </section>
   {/each}
 
