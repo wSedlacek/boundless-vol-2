@@ -373,6 +373,8 @@ OVERLAY_BYTE_PATCHES = [
     (144, 0x0219F5E0, b'\x80\x20', b'\xc0\x20', 'Town Map CellActorUnit_Create capacity 128 -> 192'),
     (36,  0x0217F622, b'\x0f\x21', b'\x16\x21', 'FieldHeap 0x15 DS-mode budget: R0 - 0x16000 instead of 0xF000 (-28 KB, fixes 4 MB Heap 1 OOM on SubScreen 0x70)'),
     (36,  0x02188EB4, b'\x06\x60', b'\xc0\x46', 'MessageBGPrinter_DeleteAllSubMessageWindow: NOP premature NULL clear'),
+    (296, 0x0219FAF8, bytes.fromhex('02111c07'), bytes.fromhex('01111e07'),
+     'Widen Pokédex INFO description BmpWin[3] x=2,w=28 (224px) -> x=1,w=30 (240px, symmetric 10px margins)'),
     (36,  0x021A98E4, b'\x03\xe0', b'\x02\xe0', 'FindScriptActor(SCRIPT_ACTOR_SELF): store returned actor in r6'),
     (197, 0x021BCC24, b'\xc9\x68', b'\xc0\x46', 'MysteryAlbum_LoadIcon: pass NNSG2dPaletteData* instead of pRawData'),
     # OV 298 Pokédex Unified 5-Tab Bottom Bar (INFO | AREA | MOVES | CRY | FORMS; repurposes shortcut square btn[2])
