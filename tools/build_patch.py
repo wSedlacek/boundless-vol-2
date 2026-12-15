@@ -198,6 +198,31 @@ HOOK_SITES = [
     (186, 0x021A8D92, 'Hook_TC_LoadBackScreen',            0x021A80D8),
     (187, 0x021E957C, 'Hook_UiTheme_GetGameVersion',       0x02015878),
     (294, 0x021A393C, 'Hook_IntroG3d_NewScene',            0x02049E00),
+    # In-Game Strategy Guide Pokédex Integration (OV 302 Habitat default + OV 298 Unified 5-Tab Bar & Dual-Screen MOVES)
+    (302, 0x021ACF1C, 'Hook_Dex_DefaultHabitat',           0x021AD624),
+    (298, 0x021A04AC, 'Hook_DexDetail_StartTab',           0x021A061C),
+    (298, 0x021A0562, 'Hook_DexDetail_StartTab',           0x021A061C),
+    (298, 0x021A058E, 'Hook_DexDetail_OnButton',           0x0219FC70),
+    (298, 0x021A1434, 'Hook_DexNav_KeyInput',              0x021A19C4),
+    (298, 0x021A1886, 'Hook_DexNav_CreateButtons',         0x021A0AE0),
+    (298, 0x021A1930, 'Hook_DexNav_TabToBtn',              0x021A1D10),
+    (298, 0x021A1952, 'Hook_DexNav_StartPulse',            0x021A1B80),
+    (298, 0x021A199A, 'Hook_DexNav_StopPulse',             0x021A1BCC),
+    (298, 0x021A26DA, 'Hook_DexNav_InfoInit',              0x021A1454),
+    (298, 0x021A26EC, 'Hook_DexNav_InfoSetTab',            0x021A155C),
+    (298, 0x021A36D6, 'Hook_DexNav_SetTab',                0x021A155C),
+    (298, 0x021A6752, 'Hook_DexNav_SetTab',                0x021A155C),
+    (298, 0x021A7E02, 'Hook_DexNav_SetTab',                0x021A155C),
+    (298, 0x021A2856, 'Hook_DexInfo_Init',                 0x021A3128),
+    (298, 0x021A2A28, 'Hook_DexInfo_OnMonChange',          0x021A2CD8),
+    (298, 0x021A28E4, 'Hook_DexInfo_Touch',                0x021A2AA8),
+    (298, 0x021A28F2, 'Hook_DexInfo_Keys',                 0x021A2B90),
+    (298, 0x021A2588, 'Hook_DexInfo_End',                  0x021A3124),
+    (298, 0x021A303A, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
+    (298, 0x021A5898, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
+    (298, 0x021A6D16, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
+    (298, 0x021A7402, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
+    (298, 0x021A92EE, 'Hook_Dex_GetDisplayInfo',           0x0200D3C8),
 ]
 
 def get_hook_sites(with_nuzlocke: bool) -> list[tuple[int, int, str, int]]:
@@ -314,10 +339,266 @@ OVERLAY_BYTE_PATCHES = [
     # (overlay_id, ram_addr, expected_orig_bytes, new_bytes, desc)
     (142, 0x0219D932, b'\x36\x20', b'\x3c\x20', 'Field Bag CellActorUnit_Create capacity 54 -> 60 (Fairy icon overflow fix)'),
     (144, 0x0219F5E0, b'\x80\x20', b'\xc0\x20', 'Town Map CellActorUnit_Create capacity 128 -> 192'),
+    (36,  0x0217F622, b'\x0f\x21', b'\x16\x21', 'FieldHeap 0x15 DS-mode budget: R0 - 0x16000 instead of 0xF000 (-28 KB, fixes 4 MB Heap 1 OOM on SubScreen 0x70)'),
     (36,  0x02188EB4, b'\x06\x60', b'\xc0\x46', 'MessageBGPrinter_DeleteAllSubMessageWindow: NOP premature NULL clear'),
     (36,  0x021A98E4, b'\x03\xe0', b'\x02\xe0', 'FindScriptActor(SCRIPT_ACTOR_SELF): store returned actor in r6'),
     (197, 0x021BCC24, b'\xc9\x68', b'\xc0\x46', 'MysteryAlbum_LoadIcon: pass NNSG2dPaletteData* instead of pRawData'),
+    # OV 298 Pokédex Unified 5-Tab Bottom Bar (INFO | AREA | MOVES | CRY | FORMS; repurposes shortcut square btn[2])
+    (298, 0x021A15B4, b'\x08\xb5', b'\x70\x47', 'NavBar_SetShortcutIcon: bx lr (btn[2] is now MOVES tab)'),
+    (298, 0x021A192A, b'\xff\xf7\xf1\xf9', b'\xc0\x46\xc0\x46', 'NavBar_HideArea: keep btn[2] (MOVES) visible in Habitat mode'),
+    (298, 0x021A2A46, b'\x36\x00', b'\x1a\x00', 'InfoTab OnButton case 5 (MOVES): trigger clean tab switch'),
+    (298, 0x021A3A6C, b'\x8c\x00', b'\x36\x00', 'AreaTab OnButton case 5 (MOVES): trigger clean tab switch'),
+    (298, 0x021A69BE, b'\x3a\x00', b'\x1c\x00', 'CryTab OnButton case 5 (MOVES): trigger clean tab switch'),
+    (298, 0x021A84DC, b'\x80\x00', b'\x48\x00', 'FormsTab OnButton case 5 (MOVES): trigger clean tab switch'),
+    # Expand OV 298 GFL_CLGRP resource table (32/32/16 -> 64/48/32 CGR/PLTT/CELLANIM) for native BW2 Type & Category icons + double-buffered card swaps
+    (298, 0x021ABFEC,
+     bytes.fromhex('200020002000200010001000'),
+     bytes.fromhex('400040003000300020002000'),
+     'OV 298 CLGRP limits: CGR 32->64, PLTT 32->48, CELLANIM 16->32'),
+    # Button table 0x021AC334..0x021AC370: btn[2]=MOVES (id=11, x=112, y=168, w=32), btn[3]=FORMS (x=176), btn[4]=CRY (x=144)
+    (298, 0x021AC334,
+     bytes.fromhex('06000000b800ac0018000000050000000e000000'
+                   '0a0000009000a800200000000900000012000000'
+                   '090000007000a800200000000800000011000000'),
+     bytes.fromhex('0b0000007000a80020000000050000000e000000'
+                   '0a000000b000a800200000000900000012000000'
+                   '090000009000a800200000000800000011000000'),
+     'OV 298 NavBar 5-tab geometry: INFO(48) AREA(80) MOVES(112) CRY(144) FORMS(176)'),
+    # Alt1 (0x021AC224 = AREA hidden / Habitat mode, loaded @ 0x021A18F2): centered INFO(64) MOVES(96) CRY(128) FORMS(160)
+    (298, 0x021AC224,
+     bytes.fromhex('e800a800d000a800b800ac008800a8006000a8006000a8003800a8001800a8000000a800'),
+     bytes.fromhex('e800a800d000a8006000a800a000a8008000a8006000a8004000a8001800a8000000a800'),
+     'OV 298 NavBar alt1 (AREA hidden / Habitat): INFO(64) MOVES(96) CRY(128) FORMS(160)'),
+    # Alt2 (0x021AC248 = FORMS hidden, loaded @ 0x021A18BC): centered INFO(64) AREA(96) MOVES(128) CRY(160)
+    (298, 0x021AC248,
+     bytes.fromhex('e800a800d000a800b800ac00a800a8008800a8006000a8003800a8001800a8000000a800'),
+     bytes.fromhex('e800a800d000a8008000a800a000a800a000a8006000a8004000a8001800a8000000a800'),
+     'OV 298 NavBar alt2 (FORMS hidden): INFO(64) AREA(96) MOVES(128) CRY(160)'),
+    # Drop Unova Dex completely & always default to Habitat Dex (only HABITAT + NATIONAL remain!)
+    (302, 0x021AD11A, b'\x31\x1c', b'\x01\x21', 'OV 302 state3 entry: fallback dexMode 2 -> 1 (National), never 0 (Unova)'),
+    (302, 0x021AD28E, b'\x00\x21', b'\x01\x21', 'OV 302 search result: fallback dexMode 2 -> 1 (National), never 0 (Unova)'),
+    (302, 0x021AD2B4, b'\x00\x21', b'\x01\x21', 'OV 302 search cancel: fallback dexMode 2 -> 1 (National), never 0 (Unova)'),
+    (302, 0x021AD3C2, b'\x00\x21', b'\x01\x21', 'OV 302 list return: fallback dexMode 2 -> 1 (National), never 0 (Unova)'),
+    (302, 0x021AD606, b'\x00\x21', b'\x01\x21', 'OV 302 habitat exit code 4: redirect to mode 1 (National), never 0 (Unova)'),
+    (299, 0x021A1168, b'\x6c\xf6\x20\xf8', b'\x00\x20\xc0\x46', 'OV 299 National List: use 2-button layout (hide UNOVA text)'),
+    (299, 0x021A11EE, b'\x0a\x22',         b'\x09\x22',         'OV 299 National List: label slot 4 NATIONAL instead of UNOVA'),
+    (299, 0x021A189E, b'\x6b\xf6\x85\xfc', b'\x00\x20\xc0\x46', 'OV 299 National List: hide top UNOVA sprite 3 & highlight slot 4 NATIONAL'),
+    (299, 0x021A2434, b'\x6a\xf6\xba\xfe', b'\x00\x20\xc0\x46', 'OV 299 National List: disable top UNOVA button touch hitbox'),
+    (299, 0x021A247A, b'\x6a\xf6\x97\xfe', b'\x00\x20\xc0\x46', 'OV 299 National List: disable slot 4 touch when already in NATIONAL'),
+    (304, 0x021A0630, b'\x6c\xf6\xbc\xfd', b'\x00\x20\xc0\x46', 'OV 304 Habitat List: use 2-button layout (hide top UNOVA sprite 85 & hitbox)'),
+    (304, 0x021A05DC, b'\x35\x21',         b'\x36\x21',         'OV 304 Habitat List: label slot 86 NATIONAL (msg 54) instead of UNOVA (msg 53)'),
+    (304, 0x021A0312, b'\x04\x21',         b'\x03\x21',         'OV 304 Habitat List: tapping NATIONAL slot 86 exits with code 3 (National)'),
+    (304, 0x021A0252, b'\x04\x21',         b'\x03\x21',         'OV 304 Habitat List: touching SELECT exits with code 3 (National)'),
+    (304, 0x021A037A, b'\x29\x1c',         b'\x03\x21',         'OV 304 Habitat List: pressing SELECT exits with code 3 (National)'),
 ]
+
+def encode_thumb_r3_veneer(target_addr: int) -> bytes:
+    """Encode 12-byte 4-byte-aligned Thumb leaf veneer: ldr r3,[pc,#0]; bx r3; .word target|1; nop; nop."""
+    return b'\x00\x4b\x18\x47' + struct.pack('<I', target_addr | 1) + b'\xc0\x46\xc0\x46'
+
+
+def build_dex_preevo_table(rom: ndspy.rom.NintendoDSRom, cap: int = 1600) -> bytes:
+    """Build exact reverse pre-evolution table (entry_idx -> (pre_form << 11) | pre_species) from live a/0/1/6 & a/0/1/9."""
+    pers_narc = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
+    evo_narc  = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
+
+    # Pass 1: identify all alternate-form entry indices referenced by form_base
+    is_alt_form: set[int] = set()
+    for sp in range(1, len(pers_narc.files)):
+        if 650 <= sp <= 699:
+            continue
+        rec = pers_narc.files[sp]
+        if len(rec) < 0x24:
+            continue
+        fb = struct.unpack_from('<H', rec, 0x1C)[0]
+        fc = rec[0x20]
+        if fb > 0 and fc > 1:
+            for f in range(1, fc):
+                idx = fb + (f - 1)
+                if idx < len(pers_narc.files):
+                    is_alt_form.add(idx)
+
+    # Pass 2: exact 1-to-1 entry <-> (species, form) map
+    entry_to_sf: dict[int, tuple[int, int]] = {}
+    sf_to_entry: dict[tuple[int, int], int] = {}
+    for sp in range(1, len(pers_narc.files)):
+        if sp in is_alt_form or (650 <= sp <= 699):
+            continue
+        rec = pers_narc.files[sp]
+        if len(rec) < 0x24:
+            continue
+        entry_to_sf[sp] = (sp, 0)
+        sf_to_entry[(sp, 0)] = sp
+        fb = struct.unpack_from('<H', rec, 0x1C)[0]
+        fc = rec[0x20]
+        if fb > 0 and fc > 1:
+            for f in range(1, fc):
+                idx = fb + (f - 1)
+                if idx < len(pers_narc.files):
+                    entry_to_sf[idx] = (sp, f)
+                    sf_to_entry[(sp, f)] = idx
+
+    # Pass 3: direct reverse evolution edges from live a/0/1/9
+    tbl = [0] * cap
+    for src_entry, (src_sp, src_form) in sorted(entry_to_sf.items()):
+        if src_entry >= len(evo_narc.files):
+            continue
+        raw = evo_narc.files[src_entry]
+        for off in range(0, len(raw) - 5, 6):
+            method, _, raw_t = struct.unpack_from('<HHH', raw, off)
+            if method == 0:
+                continue
+            tgt_sp = raw_t & 0x7FF
+            if tgt_sp == 0:
+                continue
+            ef = (raw_t >> 11) & 0x1F
+            if ef > 0:
+                tgt_form = ef - 1
+            elif src_form > 0 and (tgt_sp, src_form) in sf_to_entry:
+                tgt_form = src_form
+            else:
+                tgt_form = 0
+            tgt_entry = sf_to_entry.get((tgt_sp, tgt_form), tgt_sp)
+            if 0 < tgt_entry < cap and tbl[tgt_entry] == 0:
+                tbl[tgt_entry] = ((src_form & 0x1F) << 11) | (src_sp & 0x7FF)
+
+    # Boundless Black 2 engine injects Eevee's 8th evolution (Water Stone -> Vaporeon) outside a/0/1/9[133]
+    if 134 < cap and tbl[134] == 0:
+        tbl[134] = 133
+
+    # Pass 4: fallback for regional evolved forms (e.g. Alolan Raichu, Galarian Weezing) whose pre-evo is base form's pre-evo
+    for idx, (sp, fm) in entry_to_sf.items():
+        if fm > 0 and 0 < idx < cap and tbl[idx] == 0 and sp < cap and tbl[sp] != 0:
+            tbl[idx] = tbl[sp]
+
+    return struct.pack(f'<{cap}H', *tbl)
+
+
+def patch_pokedex_navbar_sprites(ncgr_b: bytes, ncer_b: bytes, nanr_b: bytes) -> tuple[bytes, bytes, bytes]:
+    """Append native 32x24 MOVES bottom-bar button (tiles 216..227, cells 41/42, anims 31/32) to a/1/5/7."""
+    # 1. NCGR (file 13): clone FORMS 32x24 chamfered hex bezel (tiles 36..47), draw crisp MOVES glyphs, append 12 tiles
+    rahc_off = ncgr_b.find(b'RAHC')
+    rahc_sz, h_t, w_t, fmt, map_m, tiled, data_sz, data_off = struct.unpack_from('<IHHIIIII', ncgr_b, rahc_off + 4)
+    t_start = rahc_off + 8 + data_off
+    tiles = bytearray(ncgr_b[t_start : t_start + data_sz])
+    assert len(tiles) == 216 * 32, f'Unexpected a/1/5/7[13] tile count: {len(tiles) // 32}'
+
+    grid = [[0] * 32 for _ in range(24)]
+    def read_block(t0: int, y0: int, w_tiles: int, h_tiles: int):
+        t = t0
+        for ty in range(h_tiles):
+            for tx in range(w_tiles):
+                off = t * 32
+                for py in range(8):
+                    for px in range(0, 8, 2):
+                        b = tiles[off + py * 4 + px // 2]
+                        grid[y0 + ty * 8 + py][tx * 8 + px]     = b & 0xF
+                        grid[y0 + ty * 8 + py][tx * 8 + px + 1] = (b >> 4) & 0xF
+                t += 1
+    read_block(36, 0, 4, 2)
+    read_block(44, 16, 4, 1)
+
+    for y in range(9, 15):
+        for x in range(5, 27):
+            grid[y][x] = 1
+
+    # Exact 6px-tall pixel-art glyphs matching FORMS/AREA anti-aliasing (indices 6,7,8 on interior 1)
+    # Width: M(4) + 1 + O(3) + 1 + V(3) + 1 + E(3) + 1 + S(3) = 20px at x=6..25
+    moves_rows = (
+        '61161767161616661866',  # y=9
+        '67861616161616111611',  # y=10
+        '66661616161616671868',  # y=11
+        '68161616161616111116',  # y=12
+        '61161616176716111116',  # y=13
+        '61161767116116661668',  # y=14 (crisp pointed V!)
+    )
+    for dy, row_s in enumerate(moves_rows):
+        for dx, ch in enumerate(row_s):
+            grid[9 + dy][6 + dx] = int(ch)
+
+    new_tiles = bytearray()
+    def write_block(y0: int, w_tiles: int, h_tiles: int):
+        for ty in range(h_tiles):
+            for tx in range(w_tiles):
+                for py in range(8):
+                    for px in range(0, 8, 2):
+                        lo = grid[y0 + ty * 8 + py][tx * 8 + px] & 0xF
+                        hi = grid[y0 + ty * 8 + py][tx * 8 + px + 1] & 0xF
+                        new_tiles.append(lo | (hi << 4))
+    write_block(0, 4, 2)
+    write_block(16, 4, 1)
+    assert len(new_tiles) == 12 * 32
+
+    ncgr_out = bytearray(ncgr_b[:t_start + data_sz]) + new_tiles + bytearray(ncgr_b[t_start + data_sz:])
+    struct.pack_into('<I', ncgr_out, 8, len(ncgr_out))
+    struct.pack_into('<I', ncgr_out, rahc_off + 4, rahc_sz + len(new_tiles))
+    struct.pack_into('<I', ncgr_out, rahc_off + 24, data_sz + len(new_tiles))
+
+    # 2. NCER (file 28): append cell 41 (MOVES normal, pal 0) & cell 42 (MOVES blink, pal 1)
+    kbec_off = ncer_b.find(b'KBEC')
+    kbec_sz, n_cells, bank_attr, cell_ofs, map_mode_c = struct.unpack_from('<IHHII', ncer_b, kbec_off + 4)
+    assert n_cells == 41 and bank_attr == 1 and map_mode_c == 2
+    stride = 16
+    cell_tbl_off = kbec_off + 8 + cell_ofs
+    oam_pool_off = cell_tbl_off + n_cells * stride
+    kbec_end = kbec_off + kbec_sz
+    orig_oam_pool = bytearray(ncer_b[oam_pool_off : kbec_end])
+    c1_hdr = bytearray(ncer_b[cell_tbl_off + 1 * stride : cell_tbl_off + 2 * stride])
+    c2_hdr = bytearray(ncer_b[cell_tbl_off + 2 * stride : cell_tbl_off + 3 * stride])
+    c1_oam_ofs = struct.unpack_from('<I', c1_hdr, 4)[0]
+    c2_oam_ofs = struct.unpack_from('<I', c2_hdr, 4)[0]
+    c1_oams = bytearray(orig_oam_pool[c1_oam_ofs : c1_oam_ofs + 12])
+    c2_oams = bytearray(orig_oam_pool[c2_oam_ofs : c2_oam_ofs + 12])
+    for oams, pal in ((c1_oams, 0), (c2_oams, 1)):
+        for oi, tile_u in ((0, 54), (1, 56)):
+            a2 = struct.unpack_from('<H', oams, oi * 6 + 4)[0]
+            a2 = (a2 & ~0xF3FF) | (pal << 12) | tile_u
+            struct.pack_into('<H', oams, oi * 6 + 4, a2)
+
+    new_c41_ofs = len(orig_oam_pool); orig_oam_pool += c1_oams
+    new_c42_ofs = len(orig_oam_pool); orig_oam_pool += c2_oams
+    while (len(orig_oam_pool) % 4) != 0:
+        orig_oam_pool.append(0)
+    struct.pack_into('<I', c1_hdr, 4, new_c41_ofs)
+    struct.pack_into('<I', c2_hdr, 4, new_c42_ofs)
+
+    new_kbec_body = bytearray(ncer_b[kbec_off + 8 : oam_pool_off]) + c1_hdr + c2_hdr + orig_oam_pool
+    struct.pack_into('<H', new_kbec_body, 0, n_cells + 2)
+    new_kbec = b'KBEC' + struct.pack('<I', 8 + len(new_kbec_body)) + new_kbec_body
+    ncer_out = bytearray(ncer_b[:kbec_off]) + new_kbec + bytearray(ncer_b[kbec_end:])
+    struct.pack_into('<I', ncer_out, 8, len(ncer_out))
+
+    # 3. NANR (file 45): append anim 31 (normal: cell 41) & anim 32 (blink: 42, 41, 42, 41)
+    knba_off = nanr_b.find(b'KNBA')
+    knba_sz, n_anims, n_frames_tot, bank_ofs, frame_ofs, fd_ofs = struct.unpack_from('<IHHIII', nanr_b, knba_off + 4)
+    assert n_anims == 31
+    knba_end = knba_off + knba_sz
+    knba_base = knba_off + 8
+    banks  = bytearray(nanr_b[knba_base + bank_ofs : knba_base + frame_ofs])
+    frames = bytearray(nanr_b[knba_base + frame_ofs : knba_base + fd_ofs])
+    fdata  = bytearray(nanr_b[knba_base + fd_ofs : knba_end])
+    b0 = banks[0:16]
+    b4 = banks[4 * 16 : 5 * 16]
+    d41_ofs = len(fdata); fdata += struct.pack('<HH', 41, 0)
+    d42_ofs = len(fdata); fdata += struct.pack('<HH', 42, 0)
+    a31_fofs = len(frames); frames += struct.pack('<IHH', d41_ofs, 4, 0)
+    a32_fofs = len(frames)
+    for do in (d42_ofs, d41_ofs, d42_ofs, d41_ofs):
+        frames += struct.pack('<IHH', do, 4, 0)
+    b31 = bytearray(b0); struct.pack_into('<I', b31, 12, a31_fofs)
+    b32 = bytearray(b4); struct.pack_into('<I', b32, 12, a32_fofs)
+    banks += b31 + b32
+    while (len(fdata) % 4) != 0:
+        fdata.append(0)
+    new_frame_ofs = bank_ofs + len(banks)
+    new_fd_ofs = new_frame_ofs + len(frames)
+    knba_hdr = bytearray(nanr_b[knba_base : knba_base + bank_ofs])
+    struct.pack_into('<HHIII', knba_hdr, 0, n_anims + 2, n_frames_tot + 5, bank_ofs, new_frame_ofs, new_fd_ofs)
+    new_knba_body = knba_hdr + banks + frames + fdata
+    new_knba = b'KNBA' + struct.pack('<I', 8 + len(new_knba_body)) + new_knba_body
+    nanr_out = bytearray(nanr_b[:knba_off]) + new_knba + bytearray(nanr_b[knba_end:])
+    struct.pack_into('<I', nanr_out, 8, len(nanr_out))
+    return bytes(ncgr_out), bytes(ncer_out), bytes(nanr_out)
 
 # Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
 ABILITY_DESC_UPDATES = {
@@ -1013,12 +1294,13 @@ def _find_llvm_nm() -> str:
 
 
 def load_payload_symbols() -> dict[str, int]:
-    out = subprocess.check_output([_find_llvm_nm(), '-n', 'build/payload.elf'], text=True)
     syms = {}
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) == 3:
-            syms[parts[2]] = int(parts[0], 16)
+    for elf_path in ('build/payload.elf', 'build/pokedex_ext.elf'):
+        out = subprocess.check_output([_find_llvm_nm(), '-n', elf_path], text=True)
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) == 3:
+                syms[parts[2]] = int(parts[0], 16)
     # Add relocated Overworld Encounters entry points
     syms['Hook_OW_SpriteHook']    = OW_NEW_AL6_BASE + (0x0221F414 - OW_OLD_AL6_BASE)
     syms['Hook_OW_FieldTick']     = OW_NEW_AL6_BASE + (0x0221F470 - OW_OLD_AL6_BASE)
@@ -1609,6 +1891,51 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                 struct.pack_into('<I', data, rel, new_val)
                 print(f'  Patched OV 170 op {op_idx:3d} @ {ptr_addr:#010x}: {orig_val:#010x} -> {new_val:#010x} ({sym_name})')
 
+        if ovId == 298:
+            # 12-byte Thumb leaf veneer @ OV 298 0x0219FD40 (OV298_ParamGetSpecies) for seamless evolution-line jumping!
+            rel = 0x0219FD40 - ramAddr
+            exp_orig = bytes.fromhex('8169006a00884000085a7047')
+            assert bytes(data[rel:rel + 12]) == exp_orig, (
+                f'OV 298 @ 0x0219FD40: expected {exp_orig.hex()}, got {bytes(data[rel:rel+12]).hex()}'
+            )
+            data[rel:rel + 12] = encode_thumb_r3_veneer(syms['Hook_Dex_ParamGetSpecies'])
+            print(f'  Patched OV 298 @ 0x0219fd40 -> {syms["Hook_Dex_ParamGetSpecies"]:#010x} (Hook_Dex_ParamGetSpecies)')
+
+        if ovId == 302:
+            # Append compiled Pokédex Strategy Guide extension @ 0x021AE5E0 (0 bytes permanent Main RAM!)
+            with open('build/pokedex_ext.bin', 'rb') as pf:
+                dex_ext = bytearray(pf.read())
+            if len(dex_ext) % 4:
+                dex_ext.extend(b'\x00' * (4 - (len(dex_ext) % 4)))
+            assert ramAddr + len(data) == 0x021AE5E0, f'Unexpected OV 302 end: {ramAddr + len(data):#x}'
+            # Inject exact build-time reverse pre-evolution table into kDexPreEvoTable (.rodata)
+            preevo_addr = syms['kDexPreEvoTable']
+            preevo_off = preevo_addr - 0x021AE5E0
+            assert dex_ext[preevo_off:preevo_off + 4] == struct.pack('<HH', 0x5052, 0x4556), (
+                f'kDexPreEvoTable sentinel mismatch @ {preevo_addr:#x}: {bytes(dex_ext[preevo_off:preevo_off+4]).hex()}'
+            )
+            preevo_bytes = build_dex_preevo_table(rom_col)
+            dex_ext[preevo_off:preevo_off + len(preevo_bytes)] = preevo_bytes
+            data.extend(dex_ext)
+            struct.pack_into('<I', tbl, off + 8, len(data))
+            # Derive OV 302 BSS size directly from linker __dex_ext_bss_start..__dex_ext_bss_end!
+            bss_s = syms['__dex_ext_bss_start']
+            bss_e = syms['__dex_ext_bss_end']
+            assert bss_s == ramAddr + len(data), (
+                f'OV 302 BSS start {bss_s:#x} != ramAddr+ramSize {ramAddr + len(data):#x}'
+            )
+            req_bss = ((bss_e - bss_s) + 0xFF) & ~0xFF
+            new_bss = max(bssSize, req_bss)
+            ov302_lo, ov302_hi = ramAddr, ramAddr + len(data) + new_bss
+            for peer_id in (296, 297, 298, 299, 304, 305):
+                _, p_ram, p_rsz, p_bss, _, _, _, _ = struct.unpack_from('<8I', tbl, peer_id * 32)
+                p_hi = p_ram + p_rsz + p_bss
+                assert ov302_hi <= p_ram or ov302_lo >= p_hi, (
+                    f'OV 302 [{ov302_lo:#x}, {ov302_hi:#x}) overlaps co-resident OV {peer_id} [{p_ram:#x}, {p_hi:#x})!'
+                )
+            struct.pack_into('<I', tbl, off + 12, new_bss)
+            print(f'  Extended OV 302 @ 0x021ae5e0: +{len(dex_ext)} B -> ramSize={len(data):#x}, bssSize={new_bss:#x} (end={ov302_hi:#x}, Pokédex Strategy Panel + Pre-Evo Table)')
+
         new_flags = flags & ~1
         new_comp_flags = (new_flags << 24) | (len(data) & 0xFFFFFF)
         struct.pack_into('<I', tbl, off + 28, new_comp_flags)
@@ -1801,6 +2128,18 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n296_bb.files[58] = patch_dexnav_ui_search_uncaught(bytes(n296_bb.files[58]))
     rom_bb.files[fid_296_bb] = n296_bb.save()
     print('  Patched DexNav UI (a/2/9/6[58]): enabled searching uncaught/unseen area species')
+
+    # 7. Native Pokédex 5-Tab Bottom Bar Sprite (a/1/5/7[13, 28, 45]): append crisp 32x24 MOVES button
+    fid_157_bb = rom_bb.filenames.idOf('a/1/5/7')
+    n157_bb = ndspy.narc.NARC(rom_bb.files[fid_157_bb])
+    ncgr_m, ncer_m, nanr_m = patch_pokedex_navbar_sprites(
+        bytes(n157_bb.files[13]), bytes(n157_bb.files[28]), bytes(n157_bb.files[45])
+    )
+    n157_bb.files[13] = ncgr_m
+    n157_bb.files[28] = ncer_m
+    n157_bb.files[45] = nanr_m
+    rom_bb.files[fid_157_bb] = n157_bb.save()
+    print(f'  Patched Pokédex NavBar Sprites (a/1/5/7): appended native MOVES 32x24 button (NCGR {len(ncgr_m)} B, NCER {len(ncer_m)} B, NANR {len(nanr_m)} B)')
 
 
 def crc16_modbus(data: bytes) -> int:

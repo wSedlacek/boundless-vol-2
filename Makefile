@@ -115,7 +115,22 @@ build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-payload: build/payload.bin
+build/pokedex_trampolines.o: src/pokedex_trampolines.s
+	@mkdir -p build
+	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c src/pokedex_trampolines.s -o $@
+
+build/pokedex_strategy.o: src/pokedex_strategy.c
+	@mkdir -p build
+	$(ARM_CC) $(CFLAGS) -c src/pokedex_strategy.c -o $@
+
+build/pokedex_ext.elf: build/pokedex_trampolines.o build/pokedex_strategy.o src/pokedex_linker.ld
+	$(ARM_LD) -T src/pokedex_linker.ld build/pokedex_trampolines.o build/pokedex_strategy.o -o $@
+
+build/pokedex_ext.bin: build/pokedex_ext.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+payload: build/payload.bin build/pokedex_ext.bin
 
 rom: payload
 	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)

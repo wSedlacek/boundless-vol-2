@@ -8,6 +8,7 @@ import ndspy.rom
 import ndspy.narc
 from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
+    encode_thumb_r3_veneer, build_dex_preevo_table,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al9,
     remap_def_move_addr, get_def_moves_base, get_hook_sites, load_ost_patch_data, extract_autoloads, remap_ai_script,
     ENTRY_HOOK_SITES, ARM9_ENTRY_HOOK_SITES, ARM9_BL_HOOK_SITES, ARM9_BLX_TO_BL_SITES,
@@ -16,7 +17,7 @@ from tools.build_patch import (
     AL6_OPTION_PTR_PATCHES, AL6_BYTE_PATCHES,
     OV170_OPCODE_HOOKS, OV170_OPCODE_TABLE_ADDR,
     OV167_ABILITY_PTR_HOOKS, OV167_ABILITY_BYTE_PATCHES, OVERLAY_BYTE_PATCHES, ABILITY_DESC_UPDATES, patch_gen5_text_table,
-    SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, patch_dexnav_ui_search_uncaught,
+    SELECT_MENU_TEXT_ENTRIES, build_select_quick_menu_script, patch_dexnav_ui_search_uncaught, patch_pokedex_navbar_sprites,
     COL_BASE_ROM_PATH, DEF_BASE_ROM_PATH, NUZ_BASE_ROM_PATH,
     COL_AL6_ADDR, COL_AL6_SIZE, PAYLOAD_ADDR,
     ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_BASE_SIZE, NDS_HEAP1_NUZ_SIZE,
@@ -271,10 +272,38 @@ def main():
     if not with_nuzlocke:
         patched_ovs |= set(NUZ_STRIP_OVS)
 
+    with open('build/pokedex_ext.bin', 'rb') as pf:
+        pokedex_ext = bytearray(pf.read())
+    if len(pokedex_ext) % 4:
+        pokedex_ext.extend(b'\x00' * (4 - (len(pokedex_ext) % 4)))
+    preevo_off = syms['kDexPreEvoTable'] - 0x021AE5E0
+    preevo_exp = build_dex_preevo_table(r_enh)
+    pokedex_ext[preevo_off:preevo_off + len(preevo_exp)] = preevo_exp
+    pokedex_ext = bytes(pokedex_ext)
+    # Sanity-check key evolution-line back-edges in preevo_exp
+    preevo_u16 = struct.unpack('<1600H', preevo_exp)
+    assert preevo_u16[499] == 498 and preevo_u16[500] == 499, 'Tepig -> Pignite -> Emboar pre-evo mismatch!'
+    assert preevo_u16[59] == 58 and preevo_u16[1264] == ((1 << 11) | 58), 'Growlithe / Hisuian Growlithe pre-evo mismatch!'
+    assert preevo_u16[134] == 133 and preevo_u16[196] == 133 and preevo_u16[197] == 133 and preevo_u16[923] == 133, 'Eevee pre-evo mismatch!'
+
     for off in range(0, len(tbl_enh), 32):
         oid, ram, rsz, bss, si, se, fid, cf = struct.unpack_from('<8I', tbl_enh, off)
-        oid_c, ram_c, rsz_c, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_col, off)
-        assert oid == oid_c and ram == ram_c and rsz == rsz_c
+        oid_c, ram_c, rsz_c, bss_c, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_col, off)
+        exp_rsz = (rsz_c + len(pokedex_ext)) if oid == 302 else rsz_c
+        assert oid == oid_c and ram == ram_c and rsz == exp_rsz
+        if oid == 302:
+            bss_s = syms['__dex_ext_bss_start']
+            bss_e = syms['__dex_ext_bss_end']
+            assert bss_s == ram + rsz, f'OV 302 BSS start {bss_s:#x} != ram+rsz {ram + rsz:#x}'
+            exp_bss = max(bss_c, ((bss_e - bss_s) + 0xFF) & ~0xFF)
+            assert bss == exp_bss, f'OV 302 bssSize {bss:#x} != expected {exp_bss:#x}'
+            ov302_lo, ov302_hi = ram, ram + rsz + bss
+            for peer_id in (296, 297, 298, 299, 304, 305):
+                _, p_ram, p_rsz, p_bss, _, _, _, _ = struct.unpack_from('<8I', tbl_enh, peer_id * 32)
+                p_hi = p_ram + p_rsz + p_bss
+                assert ov302_hi <= p_ram or ov302_lo >= p_hi, (
+                    f'OV 302 [{ov302_lo:#x}, {ov302_hi:#x}) overlaps OV {peer_id} [{p_ram:#x}, {p_hi:#x})!'
+                )
         if oid not in patched_ovs:
             assert cf == cf_c and r_enh.files[fid] == r_col.files[fid_c]
         else:
@@ -315,6 +344,8 @@ def main():
                             old_t = decode_thumb_bl(ram + hoff, d_def167[hoff:hoff + 4])
                             if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
                                 d_col[hoff:hoff + 4] = encode_thumb_bl(ram + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
+            if oid == 302:
+                d_col.extend(pokedex_ext)
             assert len(d_enh) == len(d_col) == rsz
             patched_offsets = set()
             for addr, tgt, sn in bl_map.get(oid, []):
@@ -342,6 +373,12 @@ def main():
                 rel = ptr_addr - ram
                 assert struct.unpack_from('<I', d_enh, rel)[0] == exp_val, f'OV {oid} ptr @ {ptr_addr:#x} ({sn}) mismatch'
                 patched_offsets.update(range(rel, rel + 4))
+            if oid == 298:
+                rel = 0x0219FD40 - ram
+                assert d_enh[rel:rel + 12] == encode_thumb_r3_veneer(syms['Hook_Dex_ParamGetSpecies']), (
+                    'OV 298 @ 0x0219FD40 Hook_Dex_ParamGetSpecies veneer mismatch!'
+                )
+                patched_offsets.update(range(rel, rel + 12))
             if oid == 166:
                 rel = OV166_HEAP52_MOV_ADDR - ram
                 assert d_enh[rel:rel + 2] == b'\x02\x22'
@@ -419,12 +456,25 @@ def main():
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
         'a/0/0/2', 'a/0/0/3', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-        'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/6/9', 'a/2/4/7',
+        'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/2/4', 'a/1/5/1', 'a/1/5/7', 'a/1/6/9', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if with_redux:
         expected_changed = sorted(set(expected_changed) | {'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3'})
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
+
+    # Verify Pokédex 5-Tab NavBar Sprites (a/1/5/7[13, 28, 45]) in all builds
+    n157_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/1/5/7']])
+    n157_col = ndspy.narc.NARC(r_col.files[f_col['a/1/5/7']])
+    exp_ncgr, exp_ncer, exp_nanr = patch_pokedex_navbar_sprites(
+        bytes(n157_col.files[13]), bytes(n157_col.files[28]), bytes(n157_col.files[45])
+    )
+    assert bytes(n157_enh.files[13]) == exp_ncgr, 'a/1/5/7[13] Pokédex MOVES NCGR mismatch!'
+    assert bytes(n157_enh.files[28]) == exp_ncer, 'a/1/5/7[28] Pokédex MOVES NCER mismatch!'
+    assert bytes(n157_enh.files[45]) == exp_nanr, 'a/1/5/7[45] Pokédex MOVES NANR mismatch!'
+    for idx in range(len(n157_enh.files)):
+        if idx not in (13, 28, 45):
+            assert bytes(n157_enh.files[idx]) == bytes(n157_col.files[idx]), f'Unintended a/1/5/7[{idx}] change!'
 
     # Verify DexNav UI uncaught search patch (a/2/9/6[58]) in all builds
     n296_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/2/9/6']])
@@ -969,6 +1019,31 @@ def main():
                 assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
             assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
         print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, 55 boss overrides, Pokédex Habitats & Areas)!')
+
+    # Verify Pokédex Strategy Guide live data invariants (Egg-form table, Mega SCN1 table, Mew 206 TMs/HMs)
+    n296_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/2/9/6']])
+    dexnav_egg_tbl = bytes(n296_enh.files[58][0x1474 : 0x1474 + 50 * 6])
+    assert dexnav_egg_tbl in pokedex_ext, 'Pokédex kEggFormTable does not match live a/2/9/6[58]+0x1474!'
+    n065_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/6/5']])
+    raw_mega = bytes(n065_enh.files[1017])
+    assert raw_mega[:4] == b'SCN1' and len(raw_mega) >= 8586, f'Unexpected Mega table a/0/6/5[1017] ({len(raw_mega)} B)'
+    # Verify Mew (species=151) total TM/HM count (101 std + 105 ext = 206) and HM07 compatibility
+    n016_check = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
+    mew_bits = n016_check.files[151][0x28 : 0x28 + 13]
+    mew_std = sum(1 for b in range(101) if (mew_bits[b >> 3] >> (b & 7)) & 1)
+    n025_check = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/5']])
+    tml_raw = bytes(n025_check.files[1687])
+    assert tml_raw[:4] == b'TML1'
+    tml_entries, tml_stride = struct.unpack_from('<HH', tml_raw, 4)
+    assert 151 < tml_entries and (151 >> 3) < tml_stride
+    # Verify Mew (species=151) learns all 101 standard TMs/HMs + 104 extended TMs (tid 101..204) + HM07 (tid 254) = 206!
+    mew_ext_tids = list(range(101, 205)) + [254]
+    mew_ext = sum(1 for tid in mew_ext_tids if (tml_raw[8 + (tid - 101) * tml_stride + (151 >> 3)] >> (151 & 7)) & 1)
+    mew_hm7 = (tml_raw[8 + (254 - 101) * tml_stride + (151 >> 3)] >> (151 & 7)) & 1
+    assert mew_std == 101 and mew_ext == 105 and mew_hm7 == 1, (
+        f'Unexpected Mew TM/HM compat: std={mew_std} ext={mew_ext} hm7={mew_hm7}'
+    )
+    print(f'[PASS] Pokédex live data invariants verified (50-entry Egg-form table matches a/2/9/6[58], SCN1 Mega table valid, Mew {mew_std}+{mew_ext}=206 TMs/HMs <= MAX_TM_MOVES=224)!')
 
     assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
     assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_v11['sound']['hash']

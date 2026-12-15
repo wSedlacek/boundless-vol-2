@@ -49,6 +49,7 @@ All modified ARM9 static sites and overlays beyond Collection `r26` are verified
 | **OV 35** | `0x0217E85E` | Thumb `BL` | **Quick Field Menu** | `Hook_QuickMenu_LoadZoneSetSubscreen` defaults field subscreen to persistent touch Quick Menu |
 | **OV 36** | *(0x196 bytes)* | Byte diff merge | **OST `V24`** | Custom battle music selector (asserted 0 conflicts with Collection `r26`) |
 | **OV 36** | `0x021817F0..0x0219FD1A` (11 sites) | Thumb `BL` | **Quick Field Menu** | Persistent touch-only field X-Menu keeping D-Pad/A/B active (`src/qol_themes.c`) |
+| **OV 36** | `0x0217F622` | 2-byte immediate | **DS-Mode Heap Fix** | `movs r1, #0x0f` → `#0x16` (`FieldHeap 0x15` = `R0 - 0x16000`, `-28 KB`), keeping `Heap 1` (`0x196E00`) safely above `SubScreen 0x70` (`0xF000`) in 4 MB DS mode |
 | **OV 36** | `0x02183AE8`, `0x02188EB4`, `0x021A98E0/8E4` | Thumb `BL` + Byte patches | **Vanilla BW2 Bugfixes** | NULL `framePtr` zero-frame guard, `DeleteAllSubMessageWindow` NOP fix, `FindScriptActor(SCRIPT_ACTOR_SELF)` parent-actor fix |
 | **OV 36** | `0x021B4F46`, `0x021B6B22`, `0x021A037C`, `0x021C6D78` | Thumb `BL` (×4) | **UI Theme & Accent Color** | PlaceName banner + text color, X-Menu Pokédex icon & Save Ring accent |
 | **OV 36** | `0x021A1B08` | Thumb `BL` | **3D BGs** | `Hook_3DBG_SaveBtlFieldStatus` (was `0x020173AC`) |
@@ -84,6 +85,9 @@ All modified ARM9 static sites and overlays beyond Collection `r26` are verified
 | **OV 287** | `0x021F9D10/D4E/D76` | Thumb `BL` (×3) | **Battle Scan** | `Hook_BattleScan_InitSlot` (was `0x021F9AE0`) |
 | **OV 287** | `0x021F6CF8/A170` | Thumb `BL` (×2) | **Battle Scan** | `Hook_BattleScan_CheckCanSwitch` (was `0x021FA0E0`) |
 | **OV 287** | `0x021F8C32` | Thumb `BL` | **Battle Scan** | `Hook_BattleScan_FormatSwitchError` (was `0x021FA158`) |
+| **OV 298** | 23 Thumb `BL`s + NavBar layout patches | Thumb `BL` + byte patches | **Pokédex 5-Tab Bar & Strategy UI** | Unified bottom bar (`INFO \| AREA \| MOVES \| CRY \| FORMS`, repurposing shortcut square `btn[2]`) + BW2 Summary Screen–styled 2-page `INFO` (`SELECT` toggle) & 4-tab dual-screen `MOVES` (`LVL \| TM \| EGG \| TUT`) + safe unseen-evolution `Hook_Dex_GetDisplayInfo` (`src/pokedex_strategy.c`) |
+| **OV 299 / OV 304** | 5 + 5 byte patches | Thumb-1 in-place patches | **Drop Unova Dex** | Removes the `[ UNOVA ]` button (text, sprite, touch hitbox, `SELECT` target) from both National List (`OV 299`) and Habitat List (`OV 304`), leaving only `HABITAT` and `NATIONAL` |
+| **OV 302** | `0x021ACF1C` + 5 mode patches + `0x021AE5E0` tail | Thumb `BL` + `+13.9 KB` code / `0x6800` BSS | **Habitat Default & Zero-Heap Extension** | `Hook_Dex_DefaultHabitat` always defaults Pokédex entry to Habitat Dex (`mode 2`) and redirects all `mode 0` fallbacks to National (`1`); `build/pokedex_ext.bin` + shared 24.5 KB `s_canvas` live in `OV 302` (**0 B permanent Main RAM & 0 B Heap `0x95` cost**) |
 
 ### Wild-Battle Hook Chaining (`OV 36 @ 0x021A18CA`)
 
@@ -115,6 +119,7 @@ All modified NitroFS files are strictly disjoint between suites:
 | `a/0/9/1`, `a/0/9/2` | **Clean BB2 `v1.0.10`** | Restored from clean BB2 so Collection's `modern-moves` Showdown stopgap does not override trainer teams |
 | `a/0/1/1` (entries `593..889`) | **3D Backgrounds** | Appends 297 Cascade White 3D background model/texture files (`+20` index shift) |
 | `a/1/5/1` (entries `0, 1, 2`) | **3D Backgrounds** | Expands `bgIDs` `22 -> 84`, `modelSets` `48 -> 118`, `pedestalSets` `36 -> 45` |
+| `a/1/5/7` (entries `13, 28, 45`) | **Pokédex 5-Tab Bar** | Appends native `32×24` `MOVES` button (`tiles 216..227`, `cell 41/42`, `anim 31/32`) matching `INFO`/`AREA`/`CRY`/`FORMS` |
 | `a/1/6/9` (entries `0, 1, 2, 3, 7`) | **Enemy AI** | Cascade White Battle AI bytecode scripts with CFG-traversed move/ability/item ID remapping to BB2 |
 | `a/2/4/7` (fid `594`) | **OST `V24`** | PWT custom music table |
 | `a/0/0/2` (entry `375`) | **Deterministic Abilities** | Updates 14 in-game ability descriptions matching `src/ability_modernization.c` |
@@ -131,3 +136,22 @@ Because the OST SDAT and 3D background models grow the packed NTR filesystem pas
 - Relocated `arm9iOff` (`header[0x1C0]`): `0x1F803000` (`TWL_SHIFT_DELTA = +0x01D00000`)
 - Final ROM size (`header[0x210]`): `0x1F86C400` (`504.42 MB < 512 MB` NDS cartridge limit)
 - NDS Header CRC16 (`header[0x15E]`): recomputed via Modbus CRC-16 and asserted by `tools/verify_rom.py`.
+
+---
+
+## 5. In-Game Strategy Pokédex Integration (`OV 302` / `OV 298` / `OV 299` / `OV 304`)
+
+All in-game Strategy Pokédex code, read-only tables, and BSS scratch buffers live strictly inside **Overlay 302** (`0x021ACEE0..0x021BDF0C`, `ramSize=0x9B2C`, `bssSize=0x7500`), consuming **0 bytes of permanent Main RAM** and verified disjoint from simultaneously resident Pokédex overlays (`OV 296`, `298`, `299`, `304`, `305`):
+
+- **Habitat-First Navigation (`OV 302`, `OV 299`, `OV 304`)**: Removes the Unova Dex mode completely and defaults Pokédex entry to the **Habitat List** (`mode 2`), leaving only `HABITAT` and `NATIONAL` (with `SELECT` toggling cleanly between them).
+- **Unified Bottom NavBar (`OV 298`, `a/1/5/7`)**: Repurposes shortcut button `btn[2]` into a native `32×24` **`MOVES`** tab (`INFO | AREA | MOVES | CRY | FORMS`), dynamically centered for 3-, 4-, and 5-tab configurations (`nav_recenter_visible_tabs`). Expands `OV 298`'s `GFL_CLGRP` limits at `0x021ABFEC` (`32/32/16 -> 64/48/32` CGR/PLTT/CELLANIM) so native BW2 Type/Category sprites and double-buffered `OV 296` card updates never exhaust VRAM slots.
+- **Live Data-Driven `INFO` (2 Pages via `SELECT`) & `MOVES` (4 Tabs) (`src/pokedex_strategy.c`)**:
+  - Reads live ROM NARCs (`a/0/1/6` Personal with `B2 01` 16-bit extended abilities, all 67 Special + Driftveil/Lentimas/Humilau/Nacrene Move Tutor bits at `0x38..0x4B`, EV Yield, Wild Held Items, Gender Ratio, Egg Groups, Growth Rate & Base EXP; `a/0/1/8` level-up learnsets; `a/0/1/9` evolutions + Eevee's Water Stone → Vaporeon injection; `a/0/2/1` raw move data preserving `acc == 101` always-hit moves; `a/0/2/5[1687]` `TML1` TM01–TM199 + HM01–HM07; `a/0/6/5[1017]` `SCN1` Mega/Primal/Ultra/G-Max records streamed in 540 B chunks; and `a/1/2/4` form-aware Egg moves via a 50-entry `kEggFormTable` verified against `a/2/9/6[58]`).
+  - **`INFO` Page 1 / Page 2 (`SELECT` toggle)**: Page 1 shows Base Stats, Catch Rate, Abilities (`[HA]` micro-tag), Weaknesses (`4x`/`2x` with official BW2 `32×12` Type OAM sprites), and Interactive Evolution Line; Page 2 shows `0x` Immunities and all `¼x`/`½x` Resistances (up to 3 rows for 11-resistance types like Steel/Electric) plus Training & Breeding details (`EV Yield`, `Wild Item`, `Gender`, `Egg Group`, `Growth` & `Base EXP`). Pressing `START` toggles alternate/regional forms live on both pages.
+  - **`MOVES` 4-Tab Master–Detail Inspector (`LVL | TM | EGG | TUT`)**: Lists Level-Up, TM/HM, Egg, and Move Tutor moves with official BW2 Category (`a/0/8/2[56..58]`) and Type (`a/0/8/2[34..51]`) OAM sprites, live move descriptions, and exact Tutor city names (`Special Tutor`, `Driftveil`, `Lentimas`, `Humilau`, `Nacrene`) in the top banner.
+- **Interactive Evolution Lines, Multi-Branch Browser & Unseen-Tab Safety (`kDexPreEvoTable`, `Hook_Dex_ParamGetSpecies`, `Hook_Dex_GetDisplayInfo`)**:
+  - `tools/build_patch.py` builds a 1,600-entry reverse pre-evolution table (`kDexPreEvoTable`) directly from live `a/0/1/6` + `a/0/1/9` and injects it into `OV 302` `.rodata`.
+  - On `INFO`, pressing **`A`** jumps directly to the next evolution, Mega/G-Max/Primal form, or pre-evolution — displaying the full native `OV 296` Pokédex entry and Footprint while redrawing the authentic **unlit red hexagon** (`DEX_OV296_DrawBall @ 0x0219EA01`) when uncaught.
+  - `Hook_Dex_GetDisplayInfo` wraps all 5 `OV 298` calls to `ZukanSave_GetDisplayInfo` (`INFO`, `AREA`, `CRY` sprite/audio, `FORMS`) so switching to `CRY`, `FORMS`, or `AREA` on an unseen jumped evolution always uses valid `(sex, rare, form)` defaults with zero crashes.
+  - For 2-target entries, **`Y`** toggles inline; for multi-branch lines with 3+ targets (e.g., Eevee's 8 Eeveelutions + G-Max, Tyrogue, Applin, Charizard), **`Y`** opens a native scrollable Top-Screen **`EVOLUTIONS`** browser (`D-Pad` scrolls, `A` jumps, `B`/`Y` closes while locking `OV 298` nav buttons `0/7/8`).
+- **Headless Worktree-Isolated Verification (`tools/headless_nds.py`)**: Runs libretro `melondsds_libretro.dylib` strictly in-process with per-PID temp directories under `build/headless_tmp/`, SHA-256 ROM-bound savestates, zero GUI windows, and zero host input injection.
