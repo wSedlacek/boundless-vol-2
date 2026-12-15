@@ -135,7 +135,7 @@ def verify_docs() -> list[str]:
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
-            'apply `Base → Nuzlocke → boundless-black2-redux-on-nuzlocke.xdelta`',
+            'Built-in Nuzlocke Challenge (Layer 1)',
             f'**`{n_tm125_cheap}`** Split 0–8 Mart TMs `<= ₽10,000` incl. `{n_tm95_cheap}/95` TM01–TM95',
             f'**{n_moves}** moves',
             f'**{n_sp:,}** species/forms',
@@ -220,6 +220,10 @@ def verify_docs() -> list[str]:
         'different AI flags',
         'higher AI flags',
         'TM124 Misty Terrain',
+        'boundless-black2-nuzlocke.xdelta',
+        'redux-on-nuzlocke.xdelta',
+        'redux-with-nuzlocke.xdelta',
+        'Layer 2b: Optional Nuzlocke',
     ]
 
     forbidden_patterns = [

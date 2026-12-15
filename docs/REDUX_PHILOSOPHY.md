@@ -198,7 +198,7 @@ Every change compiled into **Layer 2a Boundless Black 2 Redux** must pass these 
       - **Mid-to-Late Progression & 400s EVs:** Challenging late-game route trainers (Ace Trainers, Veterans, Black Tower Boss Trainers: `352–428` EVs) and iconic late bosses (`384–468` EVs) progress smoothly into the **400s** with role-specific higher IVs in their key stats (`0 Spe IV` for late Trick Room/Gyro Ball users).
       - **Zero Non-Pinnacle Perfects & Max-1-Ace Pinnacle Cap:** NO non-pinnacle trainer in Normal Mode may field ANY Pokémon with all-31 IVs or `>= 500` EVs. Only the `6` elite-elite-elite Pinnacle trainers (**Champion Iris `341/536`**, **Cynthia `456/1261`**, **Champion Lance `1243`**, **Hilda `1254`**, **Hilbert `1255`**, and **Mt. Silver Red `834`**) may field **at most ONE perfect (`31 IV / 508 EV`) Pokémon — strictly their last-slot Ace**; every other Pokémon on their team (even on **Red**) stays strictly `< 31` avg IV and `<= 464` EVs.
     - **Law 12d (Challenge Mode Enforced Competitive Spreads):** Every Pokémon on every trainer in Challenge Mode (`diff = 2`) enforces a **role-matched optimal competitive Nature** (never neutral, never `-Atk` on physical attackers or `-SpA` on special attackers; `Brave`/`Quiet` + `0 Spe IV` on slow Trick Room/Gyro Ball users), legal EVs (`0..252`, multiples of 4, `sum <= 508`), and strictly higher IVs & EVs than Normal — ramping from disciplined early spreads (`192–320` EVs) to full `31 IV / 508 EV` competitive rosters from Split 7 (`Lv >= 44`) through Mt. Silver Red.
-13. **Clean Three-Layer Modularity & Mode Discipline:** Layer 1 Base holds engine/QoL/visual/audio/Definitive moves (zero EV/IV editor, zero Pokémon Center NPCs, zero overworld catching, zero Level Cap row in Options); Layer 2a Redux stacks cleanly on Base; Layer 2b Nuzlocke stays isolated to preserve Base RAM/ROM headroom.
+13. **Clean Two-Layer Modularity & Mode Discipline:** Layer 1 Base holds engine/QoL/visual/audio/Definitive moves and the built-in opt-in Nuzlocke Challenge (zero EV/IV editor, zero Pokémon Center NPCs, zero overworld catching, zero Level Cap row in Options); Layer 2 Redux stacks cleanly on Base with pure data-NARC changes.
 
 ---
 
@@ -210,7 +210,7 @@ All findings in this doctrine are backed by reproducible scripts in `research/` 
 |---|---|
 | [TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md) | 8 verbatim synergy engines, character arcs, Gym Trainer foreshadowing, Unova Split 0–8 blueprint, Johto curve audit, route class fingerprints, wild BST ceilings, `CascadeWhiteAI.md` mechanics, and Signature Pokémon rules |
 | [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) | Quantitative difficulty dissection (`Legacy` → `Drayano` → `Cascade` → `Radical Red Normal/Hardcore` → `Run & Bun` → `Emerald Kaizo`), Fair vs. Unfair matrix, Easy/Normal/Challenge knobs, and Mega/G-Max/Regional pacing |
-| [FEATURE_CATALOG.md](FEATURE_CATALOG.md) | 3-layer patch architecture, complete feature/source matrix, hard user exclusions, and RAM/ROM budgets |
+| [FEATURE_CATALOG.md](FEATURE_CATALOG.md) | 2-layer patch architecture, complete feature/source matrix, hard user exclusions, and RAM/ROM budgets |
 | [TODO.md](TODO.md) | Phased execution tracker (Phases 1–4) |
 | `research/analyze.py` & `research/deep_analysis.py` | Cross-hack school comparisons, held-item rankings, BST/retype/ability consensus |
 | `research/analyze_movepools.py` | Full movepool (301k rows), TM/Tutor investment tiers (719 rows), Split 0–4 counterplay SQL audit, late-evolving lines |

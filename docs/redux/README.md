@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Player Reference Hub
 
-**Layer 2a (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced**. To combine **Redux + Nuzlocke**, either apply `output/boundless-black2-redux-with-nuzlocke.xdelta` directly onto Layer 1 Base, or apply `output/boundless-black2-nuzlocke.xdelta` followed by `output/boundless-black2-redux-on-nuzlocke.xdelta`.
+**Layer 2 (`output/boundless-black2-redux.xdelta`)** is an optional full-sandbox overhaul that stacks cleanly on top of **Layer 1 Base Enhanced** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
 
 ## At a Glance
 - **1068 Rebalanced Pokémon & Forms** (all playable FE mons averaging `513.4` BST / `520` median, all 27 starter lines, 389 non-starter pre-evos, all 24 regional pre-evos, 102 regional/alternate/mid-battle forms, 41 catchable Legendaries, **190** 3-pillar audited retypes, **14** surgical outlier trims, and **28** smoothed late evolutions).
