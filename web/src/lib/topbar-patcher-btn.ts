@@ -3,11 +3,19 @@ export const TOPBAR_PATCHER_BTN_HTML =
 
 const PROF_BTN_RE = /(<button\b[^>]*\bid="tb-prof-btn")/;
 const TOPBAR_TOOLS_CLOSE_RE = /(<div\b[^>]*\bclass="[^"]*\btopbar-tools\b[^"]*"[^>]*>[\s\S]*?)(<\/div>)/;
+const PATCH_BTN_RE = /\s*<button\b[^>]*\bid=["']tb-patch-btn["'][^>]*>[\s\S]*?<\/button>/g;
 
 /**
- * Ensures the 3DS Patcher button (#tb-patch-btn) is present in topbar HTML
- * immediately before #tb-prof-btn so both the static SSR boot shell and
- * Frame-0 Svelte mount render with identical header geometry (0px layout shift).
+ * Strips any legacy inline #tb-patch-btn from the primary sticky topbar HTML
+ * now that the 3DS Patcher lives cleanly in the Quick Companion Bar and Profile Hub.
+ */
+export function stripTopbarPatcherButtonHtml(rawHtml: string): string {
+  if (!rawHtml || !/\bid=["']tb-patch-btn["']/.test(rawHtml)) return rawHtml;
+  return rawHtml.replace(PATCH_BTN_RE, '');
+}
+
+/**
+ * Legacy helper: ensures #tb-patch-btn is present in topbar HTML if needed.
  */
 export function ensureTopbarPatcherButtonHtml(rawHtml: string): string {
   if (!rawHtml || /\bid=["']tb-patch-btn["']/.test(rawHtml)) return rawHtml;
