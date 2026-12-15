@@ -188,6 +188,8 @@ LEGENDARY_SPECIES_IDS: set[int] = {
 }
 
 SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
+    (19, 1): 'Alolan Rattata',
+    (20, 1): 'Alolan Raticate',
     (25, 1): 'Pikachu (Cosplay)',
     (25, 2): 'Pikachu (Rock Star)',
     (25, 3): 'Pikachu (Belle)',
@@ -202,17 +204,41 @@ SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
     (25, 12): 'Pikachu (Alola Cap)',
     (25, 13): 'Pikachu (Partner Cap)',
     (25, 14): 'Pikachu (World Cap)',
+    (128, 1): 'Paldean Tauros (Combat)',
+    (128, 2): 'Paldean Tauros (Blaze)',
+    (128, 3): 'Paldean Tauros (Aqua)',
     (144, 1): 'Galarian Articuno',
     (145, 1): 'Galarian Zapdos',
     (146, 1): 'Galarian Moltres',
+    (351, 1): 'Castform (Sunny)',
+    (351, 2): 'Castform (Rainy)',
+    (351, 3): 'Castform (Snowy)',
     (384, 1): 'Mega Rayquaza',
     (386, 1): 'Deoxys (Attack Forme)',
     (386, 2): 'Deoxys (Defense Forme)',
     (386, 3): 'Deoxys (Speed Forme)',
+    (412, 1): 'Burmy (Sandy Cloak)',
+    (412, 2): 'Burmy (Trash Cloak)',
+    (413, 1): 'Wormadam (Sandy Cloak)',
+    (413, 2): 'Wormadam (Trash Cloak)',
+    (421, 1): 'Cherrim (Sunshine)',
+    (422, 1): 'Shellos (East Sea)',
+    (423, 1): 'Gastrodon (East Sea)',
     (483, 1): 'Dialga (Origin Forme)',
     (484, 1): 'Palkia (Origin Forme)',
     (487, 1): 'Giratina (Origin Forme)',
     (492, 1): 'Shaymin (Sky Forme)',
+    (550, 1): 'Basculin (Blue-Striped)',
+    (550, 2): 'Basculin (White-Striped)',
+    (555, 1): 'Darmanitan (Zen Mode)',
+    (555, 2): 'Galarian Darmanitan',
+    (555, 3): 'Galarian Darmanitan (Zen Mode)',
+    (585, 1): 'Deerling (Summer)',
+    (585, 2): 'Deerling (Autumn)',
+    (585, 3): 'Deerling (Winter)',
+    (586, 1): 'Sawsbuck (Summer)',
+    (586, 2): 'Sawsbuck (Autumn)',
+    (586, 3): 'Sawsbuck (Winter)',
     (641, 1): 'Tornadus (Therian Forme)',
     (642, 1): 'Thundurus (Therian Forme)',
     (645, 1): 'Landorus (Therian Forme)',
@@ -220,7 +246,58 @@ SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
     (646, 2): 'Black Kyurem',
     (647, 1): 'Keldeo (Resolute Form)',
     (648, 1): 'Meloetta (Pirouette Forme)',
+    (649, 1): 'Genesect (Douse Drive)',
+    (649, 2): 'Genesect (Shock Drive)',
+    (649, 3): 'Genesect (Burn Drive)',
+    (649, 4): 'Genesect (Chill Drive)',
+    (712, 2): 'Greninja (Battle Bond)',
+    (712, 3): 'Ash-Greninja',
+    (716, 1): 'Flabébé (Yellow Flower)',
+    (716, 2): 'Flabébé (Orange Flower)',
+    (716, 3): 'Flabébé (Blue Flower)',
+    (716, 4): 'Flabébé (White Flower)',
+    (717, 1): 'Floette (Yellow Flower)',
+    (717, 2): 'Floette (Orange Flower)',
+    (717, 3): 'Floette (Blue Flower)',
+    (717, 4): 'Floette (White Flower)',
     (717, 5): 'Floette (Eternal Flower)',
+    (718, 1): 'Florges (Yellow Flower)',
+    (718, 2): 'Florges (Orange Flower)',
+    (718, 3): 'Florges (Blue Flower)',
+    (718, 4): 'Florges (White Flower)',
+    (723, 1): 'Rockruff (Own Tempo)',
+    (724, 1): 'Lycanroc (Midnight)',
+    (724, 2): 'Lycanroc (Dusk)',
+    (761, 1): 'Oinkologne (Female)',
+    (830, 1): 'Toxtricity (Low Key)',
+    (865, 1): 'Cramorant (Gulping)',
+    (865, 2): 'Cramorant (Gorging)',
+    (868, 1): 'Meowstic (Female)',
+    (873, 1): 'Mimikyu (Busted)',
+    (877, 1): 'Indeedee (Female)',
+    (890, 1): 'Morpeko (Hangry Mode)',
+    (903, 1): 'Aegislash (Blade Forme)',
+    (904, 1): 'Gimmighoul (Roaming)',
+    (928, 1): 'Minior (Red Core)',
+    (928, 2): 'Minior (Orange Core)',
+    (928, 3): 'Minior (Yellow Core)',
+    (928, 4): 'Minior (Green Core)',
+    (928, 5): 'Minior (Blue Core)',
+    (928, 6): 'Minior (Indigo Core)',
+    (928, 7): 'Minior (Violet Core)',
+    (929, 1): 'Oricorio (Pom-Pom)',
+    (929, 2): "Oricorio (Pa'u)",
+    (929, 3): 'Oricorio (Sensu)',
+    (930, 1): 'Squawkabilly (Blue Plumage)',
+    (930, 2): 'Squawkabilly (Yellow Plumage)',
+    (930, 3): 'Squawkabilly (White Plumage)',
+    (938, 1): 'Palafin (Hero)',
+    (939, 1): 'Wishiwashi (School Form)',
+    (941, 1): 'Tatsugiri (Droopy)',
+    (941, 2): 'Tatsugiri (Stretchy)',
+    (945, 1): 'Eiscue (Noice Face)',
+    (958, 1): 'Basculegion (Female)',
+    (962, 1): 'Urshifu (Rapid Strike)',
     (1003, 1): 'Zacian (Crowned Sword)',
     (1004, 1): 'Zamazenta (Crowned Shield)',
     (1008, 1): 'Zygarde (10% Forme)',
@@ -228,6 +305,7 @@ SPECIAL_FORM_LABELS: dict[tuple[int, int], str] = {
     (1008, 3): 'Zygarde (10% Power Construct)',
     (1008, 4): 'Zygarde (Complete Forme)',
     (1008, 5): 'Mega Zygarde',
+    (1011, 1): 'Ursaluna (Bloodmoon)',
     (1030, 1): 'Enamorus (Therian Forme)',
     (1048, 1): 'Calyrex (Ice Rider)',
     (1048, 2): 'Calyrex (Shadow Rider)',
@@ -246,6 +324,17 @@ _ARCEUS_PLATES = [
 ]
 for _ai in range(1, len(_ARCEUS_PLATES)):
     SPECIAL_FORM_LABELS[(493, _ai)] = f'Arceus ({_ARCEUS_PLATES[_ai]})'
+    SPECIAL_FORM_LABELS[(970, _ai)] = f'Silvally ({_ARCEUS_PLATES[_ai]})'
+_UNOWN_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!?'
+for _ui in range(1, len(_UNOWN_GLYPHS)):
+    SPECIAL_FORM_LABELS[(201, _ui)] = f'Unown ({_UNOWN_GLYPHS[_ui]})'
+_VIVILLON_PATTERNS = [
+    '', 'Meadow', 'Modern', 'Fancy', 'Icy Snow', 'Polar', 'Tundra', 'Continental',
+    'Garden', 'Elegant', 'Marine', 'High Plains', 'Sandstorm', 'River', 'Monsoon',
+    'Savanna', 'Sun', 'Ocean', 'Jungle', 'Poké Ball',
+]
+for _vi in range(1, len(_VIVILLON_PATTERNS)):
+    SPECIAL_FORM_LABELS[(885, _vi)] = f'Vivillon ({_VIVILLON_PATTERNS[_vi]})'
 
 
 def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
@@ -1471,9 +1560,9 @@ def format_evo_cond(method: int, param: int, lut: BB2Lookup) -> tuple[str, str]:
 
 
 def format_evo(method: int, param: int, target_name: str, target_form: int, lut: BB2Lookup) -> str:
-    ft = f' (F{target_form})' if target_form else ''
+    disp = bsg.format_mon_name(canonical_species_name(target_name), target_form) if target_form else canonical_species_name(target_name)
     cond, _ = format_evo_cond(method, param, lut)
-    return f'{cond} → {target_name}{ft}'
+    return f'{cond} → {disp}'
 
 
 def aggregate_pool(method_name: str, slots: list[dict]) -> list[tuple[str, int, int, int, int]]:
@@ -1686,7 +1775,8 @@ def main() -> None:
             bidx = resolve_n004_base(sid, fm)
             if bidx is None:
                 return None
-            out_p = MON_DIR / f'{sid}_f{fm}.png'
+            # Include exact a/0/0/4 base index in disk cache filename so AL[4] offset or ROM updates never serve stale sprites!
+            out_p = MON_DIR / f'{sid}_f{fm}_b{bidx}.png'
             if out_p.exists():
                 pb = out_p.read_bytes()
             else:
@@ -1699,7 +1789,7 @@ def main() -> None:
         if ensure_shiny and mkey not in rom_mon_shiny_b64:
             bidx = resolve_n004_base(sid, fm)
             if bidx is not None:
-                out_sp = MON_DIR / f'{sid}_f{fm}_s.png'
+                out_sp = MON_DIR / f'{sid}_f{fm}_b{bidx}_s.png'
                 if out_sp.exists():
                     spb = out_sp.read_bytes()
                 else:
@@ -1986,10 +2076,64 @@ def main() -> None:
                 return None
             tr_spr_b64[key] = uri
         return idx
+    mega_records = parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
     mega_form_by_sp_item: dict[tuple[int, int], int] = {
         (r['species_id'], r['item_id']): r['form']
-        for r in parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
+        for r in mega_records
     }
+    mega_by_key: dict[tuple[int, int], dict] = {}
+    for mr in mega_records:
+        mkey_t = (mr['species_id'], mr['form'])
+        if mkey_t not in mega_by_key:
+            mega_by_key[mkey_t] = mr
+
+    def mega_display_name(nm: str, item_name: str) -> str:
+        low = item_name.lower()
+        if low == 'blue orb' or low == 'red orb':
+            return f'Primal {nm}'
+        if 'ultranecroz' in low:
+            return f'Ultra {nm}'
+        for suf in (' X', ' Y', ' Z', ' G'):
+            if item_name.endswith(suf):
+                return f'Mega {nm}{suf}'
+        return f'Mega {nm}'
+
+    def _form_disp_name(s_id: int, s_nm: str, f_id: int) -> str:
+        full_nm = canonical_species_name(s_nm)
+        if not f_id:
+            return full_nm
+        if (s_id, f_id) in mega_by_key:
+            return mega_display_name(full_nm, lut.item_names[mega_by_key[(s_id, f_id)]['item_id']])
+        if (s_id, f_id) in SPECIAL_FORM_LABELS:
+            return SPECIAL_FORM_LABELS[(s_id, f_id)]
+        slug_hint = (
+            bsg.REGIONAL_FORM_SLUGS.get((norm_key(s_nm), f_id))
+            or bsg.REGIONAL_FORM_SLUGS.get((norm_key(full_nm), f_id))
+        )
+        if slug_hint:
+            if '-alola' in slug_hint:
+                return f'Alolan {full_nm}'
+            if '-galar' in slug_hint:
+                return f'Galarian {full_nm}'
+            if '-hisui' in slug_hint:
+                return f'Hisuian {full_nm}'
+            if slug_hint.endswith('-paldeacombat'):
+                return f'Paldean {full_nm} (Combat)'
+            if slug_hint.endswith('-paldeablaze'):
+                return f'Paldean {full_nm} (Blaze)'
+            if slug_hint.endswith('-paldeaaqua'):
+                return f'Paldean {full_nm} (Aqua)'
+            if '-paldea' in slug_hint:
+                return f'Paldean {full_nm}'
+            return f'{full_nm} ({slug_hint.split("-", 1)[-1].title()})'
+        return f'{full_nm} (Form {f_id})'
+
+    def _mon_disp_name(sp_name: str, fm: int = 0) -> str:
+        try:
+            s_id = lut.species_id(sp_name)
+        except Exception:
+            s_id = 0
+        return _form_disp_name(s_id, sp_name, int(fm))
     tr3d_by_tid: dict[int, list[list[dict]]] = (
         parse_tr3d_table(bytes(n092_rx.files[TR3D_FILE_IDX]))
         if TR3D_FILE_IDX < len(n092_rx.files) else {}
@@ -5306,7 +5450,7 @@ def main() -> None:
                     et_html = type_badge_img(TYPES[epr['type1']]) + ('' if epr['type1'] == epr['type2'] else ' ' + type_badge_img(TYPES[epr['type2']]))
                     eabs = [lut.ability_names[epr[k]] if epr[k] < len(lut.ability_names) else '' for k in ('ability1', 'ability2', 'ability_hidden')]
                     eab_str = _ab_span(eabs[0]) + (f' / {_ab_span(eabs[1])}' if eabs[1] and eabs[1] != eabs[0] and eabs[1] != '--' else '') + (_ab_span(eabs[2], True) if eabs[2] and eabs[2] != '--' else '')
-                    edisp = SPECIAL_FORM_LABELS.get((tsid, tfm), enm)
+                    edisp = _form_disp_name(tsid, enm, tfm)
                     if tsid == 962 and tfm == 0:
                         edisp = 'Urshifu (Single Strike)'
                     elif tsid == 962 and tfm == 1:
@@ -5392,7 +5536,7 @@ def main() -> None:
 
             # Live compiled level-up learnset from a/0/1/8 (use final evo if gift is Lv 1/5/10 and evolves, else gift form)
             ls_pidx = get_personal_entry_idx(n016_rx, esid, efm) if (esid != sid and g['level'] <= 40) else pidx
-            ls_owner = SPECIAL_FORM_LABELS.get((esid, efm), lut.species_names[esid]) if ls_pidx != pidx else SPECIAL_FORM_LABELS.get((sid, fm), nm)
+            ls_owner = _form_disp_name(esid, lut.species_names[esid], efm) if ls_pidx != pidx else _form_disp_name(sid, nm, fm)
             ls_rows = []
             if ls_pidx < len(n018_rx.files):
                 raw_ls = bytes(n018_rx.files[ls_pidx])
@@ -5457,7 +5601,7 @@ def main() -> None:
             also_keys = [f'mon:{pidx}']
             if sid == 443 and 'Dratini' in g.get('headline', ''):
                 also_keys.append(f'mon:{get_personal_entry_idx(n016_rx, 147, 0)}')
-            evo_nm_short = SPECIAL_FORM_LABELS.get((esid, efm), lut.species_names[esid])
+            evo_nm_short = _form_disp_name(esid, lut.species_names[esid], efm)
             epr_short = read_personal(bytes(n016_rx.files[get_personal_entry_idx(n016_rx, esid, efm)]))
             evo_t_sm = type_badge_img(TYPES[epr_short['type1']], 't-img-sm') + (
                 '' if epr_short['type1'] == epr_short['type2'] else ' ' + type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
@@ -5491,9 +5635,9 @@ def main() -> None:
                 f'<div class="gp-grid">'
                 f'<div class="gp-col-left">'
                 f'<div class="gp-hero clk-card" data-dex="{pidx}">'
-                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", SPECIAL_FORM_LABELS.get((sid, fm), nm))}'
+                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", _form_disp_name(sid, nm, fm))}'
                 f'<div style="flex:1">'
-                f'<div class="gp-hero-nm">{html.escape(SPECIAL_FORM_LABELS.get((sid, fm), nm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
+                f'<div class="gp-hero-nm">{html.escape(_form_disp_name(sid, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
                 f'<div style="margin:4px 0">{t_html}</div>'
                 f'<div class="gp-ab-line" style="margin-bottom:4px">{ab_str}</div>'
                 f'<div class="gp-bst-line">Base Stats · BST {bst_str}</div>'
@@ -5523,7 +5667,7 @@ def main() -> None:
             )
             return {
                 'sid': sid, 'fm': fm, 'pidx': pidx, 'nm': nm,
-                'disp': SPECIAL_FORM_LABELS.get((sid, fm), nm),
+                'disp': _form_disp_name(sid, nm, fm),
                 'evo_disp': evo_nm_short, 'evo_t_sm': evo_t_sm,
                 'has_mega': bool(m_cands), 'level': g['level'],
                 'lv_badge': lv_badge, 'g_trk': g_trk,
@@ -5695,7 +5839,7 @@ def main() -> None:
         if item_nm:
             get_item_icon(item_nm)
         want_nm = tmeta.get('wanted_species') or (lut.species_names[wsp_i] if 0 < wsp_i < len(lut.species_names) else 'Any')
-        disp_t = SPECIAL_FORM_LABELS.get((sp_id, fm), f'Hisuian {sp_nm}' if (sp_id == 101 and fm == 1) else sp_nm)
+        disp_t = _form_disp_name(sp_id, sp_nm, fm)
         trec = {
             'index': tidx, 'category': tmeta.get('category', 'overworld'),
             'location': tmeta.get('location', ''), 'milestone': tmeta.get('milestone', ''),
@@ -5787,7 +5931,7 @@ def main() -> None:
             rows = aggregate_pool(mname, methods_dict[mname])
             chips = []
             for sp, fm, pct, mn, mx in rows:
-                ftag = f' F{fm}' if fm else ''
+                disp_sp = _mon_disp_name(sp, fm)
                 lv_str = f'Lv {mn}' if mn == mx else f'Lv {mn}–{mx}'
                 epidx = _safe_pidx(sp, fm)
                 tb_enc = ''
@@ -5796,14 +5940,14 @@ def main() -> None:
                     et1 = TYPES[pr_e['type1']]
                     et2 = TYPES[pr_e['type2']] if pr_e['type2'] != pr_e['type1'] else None
                     tb_enc = type_badge_img(et1, 't-img-sm') + (type_badge_img(et2, 't-img-sm') if et2 else '')
-                cb_mon = f'<input type="checkbox" class="trk-cb trk-enc-cb" data-trk="mon:{epidx}" title="Mark {html.escape(sp)}{ftag} as caught" onclick="event.stopPropagation()">' if epidx > 0 else ''
+                cb_mon = f'<input type="checkbox" class="trk-cb trk-enc-cb" data-trk="mon:{epidx}" title="Mark {html.escape(disp_sp)} as caught" onclick="event.stopPropagation()">' if epidx > 0 else ''
                 rare_cls = ' enc-rate-ultra' if pct <= 4 else (' enc-rate-rare' if pct <= 5 else '')
                 rate_txt = f'★ {pct}%' if pct <= 4 else f'{pct}%'
                 chips.append(
                     f'<div class="enc-chip clk-link" data-dex="{epidx}">'
                     f'{cb_mon}{mon_img_tag(sp, fm, "", "enc-spr", "")}'
                     f'<div class="enc-info">'
-                    f'<div class="enc-row1"><b class="enc-sp">{html.escape(sp)}{ftag}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
+                    f'<div class="enc-row1"><b class="enc-sp">{html.escape(disp_sp)}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
                     f'<div class="enc-row2"><span class="enc-types">{tb_enc}</span><span class="enc-lv">{lv_str}</span></div>'
                     f'</div></div>'
                 )
@@ -5972,15 +6116,16 @@ def main() -> None:
             is_sh_r = bool(sp_info_r.get('is_shiny'))
             sh_pill_r = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_r else ''
             spr = mon_img_tag(sp, fm, it, cls='rt-spr', shiny=is_sh_r)
+            sp_disp_rt = _mon_disp_name(sp, fm)
             mon_chips.append(
                 f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}">'
                 f'{spr}<div class="rt-mon-body">'
-                f'<div class="rt-mon-top"><b>{html.escape(sp)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
+                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
                 f'<span class="rt-ab">{ab_str}{it_str}</span></div>'
                 f'<div class="rt-mvs">{" / ".join(mv_spans)}</div>'
                 f'</div></div>'
             )
-        search_txt = f"{nm} tr_{tid} {flbl} {role} {' '.join(p['species'] for p in mons)}".lower()
+        search_txt = f"{nm} tr_{tid} {flbl} {role} {' '.join(_mon_disp_name(p['species'], int(p.get('form', 0))) for p in mons)}".lower()
         pin_badge = f'<span class="rt-pin-code">{html.escape(pin_code)}</span>' if pin_code else ''
         hi_attrs = (
             f' onmouseenter="hiZonePin({zid},{pin_idx},true)" onmouseleave="hiZonePin({zid},{pin_idx},false)"'
@@ -6543,6 +6688,7 @@ def main() -> None:
             sp_name = p['species']
             fm = int(p.get('form', 0))
             sid = lut.species_id(sp_name)
+            sp_disp_b = _form_disp_name(sid, sp_name, fm)
             pidx = get_personal_entry_idx(n016_rx, sid, fm)
             pr = read_personal(bytes(n016_rx.files[pidx]))
             item_name = p.get('item') or ''
@@ -6711,10 +6857,10 @@ def main() -> None:
                     cards.append(
                         f'<div class="mon-card mon-card-ace2 clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar mcb-topbar-sm">'
-                        f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_name, shiny=is_sh_b)}</div>'
+                        f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_name)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
+                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
                         f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role2} {off_role2}</span></div>'
@@ -6777,10 +6923,10 @@ def main() -> None:
                     cards.append(
                         f'<div class="mon-card {big_cls} clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar">'
-                        f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_name, shiny=is_sh_b)}</div>'
+                        f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_name)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
+                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
                         f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role} {off_role}</span>{cat_html}</div>'
@@ -6819,9 +6965,9 @@ def main() -> None:
                 cards.append(
                     f'<div class="mon-card clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}">'
                     f'<div class="mon-top">'
-                    f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_name, shiny=is_sh_b)}'
+                    f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_disp_b, shiny=is_sh_b)}'
                     f'<div class="mon-info">'
-                    f'<div class="mon-name">{html.escape(sp_name)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
+                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
                     f'<div class="mon-types">{tb}</div>'
                     f'<div class="mon-meta" title="{html.escape((ab_b or "—") + " · " + (item_name or "—"))}">{ab_html} · {item_str}</div>'
                     f'</div></div>'
@@ -8706,7 +8852,8 @@ def main() -> None:
                 ha_id = pr_g.get('ability_hidden') or pr_g.get('ability1') or 0
                 if 0 < ha_id < len(lut.ability_names):
                     ha_nm = lut.ability_names[ha_id]
-            spr_g = mon_img_tag(sp_g, fm_g, '', 'gr-mon-spr', sp_g)
+            disp_g = _mon_disp_name(sp_g, fm_g)
+            spr_g = mon_img_tag(sp_g, fm_g, '', 'gr-mon-spr', disp_g)
             rate_s = f'{rec["rates"][0]}%' if len(rec['rates']) == 1 else f'{"/".join(rec["rates"])}%'
             tier_cls = 'gr-rate-rare' if rec['rates'] == ['5'] else ('gr-rate-mid' if rec['rates'] == ['15'] else 'gr-rate-com')
             ha_html = f'<span class="gr-mon-ha">HA: {html.escape(ha_nm)}</span>' if ha_nm else ''
@@ -8714,7 +8861,7 @@ def main() -> None:
                 f'<div class="gr-mon clk-link" data-dex="{gpidx}">'
                 f'<span class="gr-rate {tier_cls}">{rate_s}</span>'
                 f'{spr_g}'
-                f'<b class="gr-mon-nm">{html.escape(sp_g)}</b>'
+                f'<b class="gr-mon-nm">{html.escape(disp_g)}</b>'
                 f'{ha_html}'
                 f'</div>'
             )
@@ -8958,7 +9105,7 @@ def main() -> None:
         if rk in seen_leg_row:
             continue
         seen_leg_row.add(rk)
-        disp = SPECIAL_FORM_LABELS.get((sid, fm), ev['species'])
+        disp = _form_disp_name(sid, ev['species'], fm)
         if sid == 25 and fm == 7 and ev['zone'] == 'PWT':
             disp = 'Pikachu (Cap Forms 7–14)'
         elif sid == 25 and fm == 1 and ev['zone'] == 'Pokéstar Studios':
@@ -8992,7 +9139,7 @@ def main() -> None:
     for sid, fm, zn, hnt, lv, knd in extra_app_e:
         if 0 < sid < len(lut.species_names):
             nm = lut.species_names[sid]
-            disp = SPECIAL_FORM_LABELS.get((sid, fm), f'{nm} (F{fm})' if fm else nm)
+            disp = _form_disp_name(sid, nm, fm)
             legend_entries.append({
                 'sid': sid, 'fm': fm, 'nm': nm, 'disp': disp,
                 'cat_key': 'other', 'cat_lbl': 'WILD / EVO / BREED', 'cat_col': '#15803d', 'cat_bg': '#dcfce7',
@@ -9298,14 +9445,6 @@ def main() -> None:
     evo_in: dict[int, list[str]] = defaultdict(list)
     pidx_to_meta: dict[int, tuple[int, str, int]] = {}
 
-    n065_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/6/5')])
-    mega_records = parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
-    mega_by_key: dict[tuple[int, int], dict] = {}
-    for mr in mega_records:
-        key = (mr['species_id'], mr['form'])
-        if key not in mega_by_key:
-            mega_by_key[key] = mr
-
     n124_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/2/4')])
     egg_moves_by_sp: dict[int, list[int]] = {}
     for esid in range(1, len(n124_rx.files)):
@@ -9314,17 +9453,6 @@ def main() -> None:
             ecnt = struct.unpack_from('<H', eraw, 0)[0]
             if ecnt > 0 and 2 + ecnt * 2 <= len(eraw):
                 egg_moves_by_sp[esid] = list(struct.unpack_from(f'<{ecnt}H', eraw, 2))
-
-    def mega_display_name(nm: str, item_name: str) -> str:
-        low = item_name.lower()
-        if low == 'blue orb' or low == 'red orb':
-            return f'Primal {nm}'
-        if 'ultranecroz' in low:
-            return f'Ultra {nm}'
-        for suf in (' X', ' Y', ' Z', ' G'):
-            if item_name.endswith(suf):
-                return f'Mega {nm}{suf}'
-        return f'Mega {nm}'
 
     # Identify all valid playable species & forms from personal NARC (a/0/1/6)
     dex_entries_list: list[tuple[int, int, str, int]] = []  # (pidx, sid, name, form)
@@ -9355,24 +9483,6 @@ def main() -> None:
                             seen_pidx.add(pf)
                             dex_entries_list.append((pf, sid, nm, fm))
                             pidx_to_meta[pf] = (sid, nm, fm)
-
-    def _form_disp_name(s_id: int, s_nm: str, f_id: int) -> str:
-        if (s_id, f_id) in mega_by_key:
-            return mega_display_name(s_nm, lut.item_names[mega_by_key[(s_id, f_id)]['item_id']])
-        if (s_id, f_id) in SPECIAL_FORM_LABELS:
-            return SPECIAL_FORM_LABELS[(s_id, f_id)]
-        if f_id and (norm_key(s_nm), f_id) in bsg.REGIONAL_FORM_SLUGS:
-            slug_hint = bsg.REGIONAL_FORM_SLUGS[(norm_key(s_nm), f_id)]
-            if '-alola' in slug_hint:
-                return f'Alolan {s_nm}'
-            if '-galar' in slug_hint:
-                return f'Galarian {s_nm}'
-            if '-hisui' in slug_hint:
-                return f'Hisuian {s_nm}'
-            if '-paldea' in slug_hint:
-                return f'Paldean {s_nm}'
-            return f'{s_nm} ({slug_hint.split("-", 1)[-1].title()})'
-        return f'{s_nm} (Form {f_id})' if f_id else s_nm
 
     # Decode a/0/1/9 evolutions for all pidx (both readable strings & structured graph edges for visual evo trees!)
     evo_edges_js: dict[str, list] = defaultdict(list)
@@ -10167,25 +10277,11 @@ def main() -> None:
         # Evolutions
         evos = evo_in.get(pidx, []) + evo_out.get(pidx, [])
 
-        # Display label for forms (including all 128 Mega / Primal / Ultra & Legendary forms!)
-        disp_name = SPECIAL_FORM_LABELS.get((sid, fm), f'{full_nm} (Form {fm})' if fm else full_nm)
+        # Display label for forms (unified across Pokédex, Encounters, Trainers, Grottos & Legendaries!)
+        disp_name = _form_disp_name(sid, full_nm, fm)
         if mega_info:
-            stone_nm = lut.item_names[mega_info['item_id']]
-            disp_name = mega_display_name(full_nm, stone_nm)
             mega_ab_nm = lut.ability_names[mega_info['ability_id']]
             ab_names = [mega_ab_nm, '', '']
-        elif (sid, fm) not in SPECIAL_FORM_LABELS and fm and (norm_key(nm), fm) in bsg.REGIONAL_FORM_SLUGS:
-            slug_hint = bsg.REGIONAL_FORM_SLUGS[(norm_key(nm), fm)]
-            if '-alola' in slug_hint:
-                disp_name = f'Alolan {full_nm}'
-            elif '-galar' in slug_hint:
-                disp_name = f'Galarian {full_nm}'
-            elif '-hisui' in slug_hint:
-                disp_name = f'Hisuian {full_nm}'
-            elif '-paldea' in slug_hint:
-                disp_name = f'Paldean {full_nm}'
-            else:
-                disp_name = f'{full_nm} ({slug_hint.split("-", 1)[-1].title()})'
 
         egg_mids = [m for m in egg_moves_by_sp.get(sid, []) if m in move_meta_js]
         is_special_src = 1 if (sid in LEGENDARY_SPECIES_IDS or (static_locs and not mega_info)) else 0
@@ -11410,6 +11506,14 @@ def main() -> None:
     _missing_curr = [m['name'] for m in curr_cfg if m['name'] not in rendered_curriculum_names]
     if _missing_curr:
         raise RuntimeError(f'Law 2 Strategy Guide coverage FAILED ({len(_missing_curr)} missing): {_missing_curr}')
+
+    # Gate 6: Form Display Name Hygiene (zero raw "F1" / "(F1)" / "(Form N)" labels in encounters, legendaries, or Pokédex!)
+    _bad_form_names = [r['n'] for r in dex_json_records if re.search(r'(?:\bF\d+\b|\(Form\s+\d+\))', r['n'])]
+    if _bad_form_names:
+        raise RuntimeError(f'Raw form-number labels found in Pokédex ({len(_bad_form_names)}): {_bad_form_names[:10]}')
+    _bad_enc_forms = re.findall(r'<b class="enc-sp">([^<]*(?:\bF\d+\b|\(Form\s+\d+\))[^<]*)</b>', view_guide_inner)
+    if _bad_enc_forms:
+        raise RuntimeError(f'Raw form-number labels found in Encounter cards ({len(_bad_enc_forms)}): {_bad_enc_forms[:10]}')
 
     # Export directly into the Svelte 5 project (`web/`) & compact ROM snapshot (`docs/redux/guide_assets.zip`)
     _ewd_spec = importlib.util.spec_from_file_location('export_web_data', str(GUIDE_DIR / 'export_web_data.py'))
