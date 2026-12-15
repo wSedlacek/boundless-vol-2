@@ -12,7 +12,7 @@
   import GuideModal from './components/GuideModal.svelte';
   import Toast from './components/Toast.svelte';
   import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded } from './lib/data';
-  import { mountGuideEngine, setProfileLoader } from './lib/guide-engine';
+  import { mountGuideEngine, setPatcherLoader, setProfileLoader } from './lib/guide-engine';
   import { initPwa } from './lib/pwa';
   import { appState } from './lib/state.svelte';
 
@@ -20,8 +20,26 @@
   let _profileLoadPromise: Promise<void> | null = null;
   let _resolveProfileReady: (() => void) | null = null;
 
+  let PatcherComp = $state.raw<Component<any> | null>(null);
+  let _patcherLoadPromise: Promise<void> | null = null;
+
   if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'profile' || location.hash === '#vol-profile' || location.hash === '#view-profile')) {
     loadProfileSuite();
+  }
+  if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'patcher' || location.hash === '#vol-patcher' || location.hash === '#view-patcher')) {
+    loadPatcherSuite();
+  }
+
+  function loadPatcherSuite(): Promise<void> {
+    if (PatcherComp) return Promise.resolve();
+    if (!_patcherLoadPromise) {
+      _patcherLoadPromise = import('./components/PatcherView.svelte')
+        .then((mod) => {
+          PatcherComp = mod.default;
+        })
+        .catch(() => {});
+    }
+    return _patcherLoadPromise;
   }
 
   function loadProfileSuite(): Promise<void> {
@@ -53,14 +71,21 @@
 
   onMount(() => {
     setProfileLoader(loadProfileSuite);
+    setPatcherLoader(loadPatcherSuite);
     mountGuideEngine();
     initPwa();
-    // Pre-warm Profile bundle on hover/touch of topbar Sync button so clicking opens instantaneously!
+    // Pre-warm Profile & Patcher bundles on hover/touch so opening feels instantaneous!
     const profBtn = document.getElementById('tb-prof-btn');
     if (profBtn) {
       const prewarm = () => { loadProfileSuite().catch(() => {}); };
       profBtn.addEventListener('mouseenter', prewarm, { once: true, passive: true });
       profBtn.addEventListener('touchstart', prewarm, { once: true, passive: true });
+    }
+    const patchBtn = document.getElementById('tb-patch-btn');
+    if (patchBtn) {
+      const prewarmPatch = () => { loadPatcherSuite().catch(() => {}); };
+      patchBtn.addEventListener('mouseenter', prewarmPatch, { once: true, passive: true });
+      patchBtn.addEventListener('touchstart', prewarmPatch, { once: true, passive: true });
     }
   });
 </script>
@@ -76,6 +101,11 @@
       <ProfileComp onReady={handleProfileReady} />
     {:else if appState.view === 'profile'}
       <ProfileSkeleton />
+    {/if}
+  </div>
+  <div id="view-patcher" hidden={appState.view !== 'patcher'}>
+    {#if PatcherComp}
+      <PatcherComp />
     {/if}
   </div>
   <Footer />

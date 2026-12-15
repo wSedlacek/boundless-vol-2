@@ -55,7 +55,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   overflow-x: clip;
   min-width: 0;
 }
-#view-guide, #view-ref, #view-dex, #view-profile {
+#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -177,16 +177,16 @@ html[data-theme="dark"] .tbl-scroll {
 }
 /* Sticky Interactive Guide Header + Milestone Journey Path */
 :root { --topbar-h: 94px; --hdr-offset: 118px; --scroll-bot-pad: 52px; }
-html[data-view="dex"], html[data-view="ref"], html[data-view="profile"] { --topbar-h: 44px; --hdr-offset: 66px; }
+html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"] { --topbar-h: 44px; --hdr-offset: 66px; }
 html {
   scroll-padding-top: var(--hdr-offset, 126px);
   scroll-padding-bottom: var(--scroll-bot-pad, 52px);
 }
-[id], .chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .milestone-page, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex, #vol-profile, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card {
+[id], .chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .milestone-page, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex, #vol-profile, #vol-patcher, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card {
   scroll-margin-top: var(--hdr-offset, 126px);
   scroll-margin-bottom: var(--scroll-bot-pad, 52px);
 }
-#view-guide, #view-ref, #view-dex, #view-profile {
+#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher {
   padding-bottom: 40px;
 }
 /* Reserved Heights for Deferred <template> Sections (Prevents Scrollbar Jumping) */
@@ -225,21 +225,31 @@ html[data-theme="dark"] img.atlas-img.img-shimmer {
 html[data-view="dex"] #journey-sc,
 html[data-view="ref"] #journey-sc,
 html[data-view="profile"] #journey-sc,
+html[data-view="patcher"] #journey-sc,
 html[data-view="dex"] #journey-bar,
 html[data-view="ref"] #journey-bar,
-html[data-view="profile"] #journey-bar { display: none; }
+html[data-view="profile"] #journey-bar,
+html[data-view="patcher"] #journey-bar { display: none; }
 html[data-view="dex"] #view-guide,
 html[data-view="dex"] #view-ref,
-html[data-view="dex"] #view-profile { display: none !important; }
+html[data-view="dex"] #view-profile,
+html[data-view="dex"] #view-patcher { display: none !important; }
 html[data-view="ref"] #view-guide,
 html[data-view="ref"] #view-dex,
-html[data-view="ref"] #view-profile { display: none !important; }
+html[data-view="ref"] #view-profile,
+html[data-view="ref"] #view-patcher { display: none !important; }
 html[data-view="profile"] #view-guide,
 html[data-view="profile"] #view-ref,
-html[data-view="profile"] #view-dex { display: none !important; }
+html[data-view="profile"] #view-dex,
+html[data-view="profile"] #view-patcher { display: none !important; }
+html[data-view="patcher"] #view-guide,
+html[data-view="patcher"] #view-ref,
+html[data-view="patcher"] #view-dex,
+html[data-view="patcher"] #view-profile { display: none !important; }
 html[data-view="guide"] #view-ref,
 html[data-view="guide"] #view-dex,
-html[data-view="guide"] #view-profile { display: none !important; }
+html[data-view="guide"] #view-profile,
+html[data-view="guide"] #view-patcher { display: none !important; }
 .dex-view-hdr {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px; flex-wrap: wrap; margin-bottom: 6px;

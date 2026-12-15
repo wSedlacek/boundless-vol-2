@@ -31,6 +31,14 @@ function ensureProfileLoaded() {
   return _profileLoader();
 }
 
+let _patcherLoader = () => Promise.resolve();
+export function setPatcherLoader(fn) {
+  _patcherLoader = fn;
+}
+function ensurePatcherLoaded() {
+  return _patcherLoader();
+}
+
 let _engineMounted = false;
 export function mountGuideEngine() {
   if (_engineMounted) return;
@@ -4770,6 +4778,7 @@ function viewForAnchor(id) {
   if (!id) return 'guide';
   if (id === 'vol2-dex' || id === 'view-dex') return 'dex';
   if (id === 'vol-profile' || id === 'view-profile' || id.startsWith('pf-')) return 'profile';
+  if (id === 'vol-patcher' || id === 'view-patcher') return 'patcher';
   if (
     id === 'vol-ref' || id === 'view-ref' ||
     id.startsWith('app-') || id.startsWith('grotto-') ||
@@ -4783,18 +4792,21 @@ function viewForAnchor(id) {
     if (el.closest('#view-ref')) return 'ref';
     if (el.closest('#view-dex')) return 'dex';
     if (el.closest('#view-profile')) return 'profile';
+    if (el.closest('#view-patcher')) return 'patcher';
   }
   return 'guide';
 }
 function setGuideView(view, targetId) {
-  const next = (view === 'dex' || view === 'ref' || view === 'profile') ? view : 'guide';
+  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher') ? view : 'guide';
   const prev = document.documentElement.dataset.view || 'guide';
   const vGuide = document.getElementById('view-guide');
   const vRef = document.getElementById('view-ref');
   const vDex = document.getElementById('view-dex');
   const vProf = document.getElementById('view-profile');
+  const vPatch = document.getElementById('view-patcher');
   const dexBtn = document.getElementById('tb-dex-link');
   const profBtn = document.getElementById('tb-prof-btn');
+  const patchBtn = document.getElementById('tb-patch-btn');
   const nowTxt = document.getElementById('hdr-now-txt');
   const nowDot = document.getElementById('hdr-now-dot');
   const typesLink = document.getElementById('tb-types-link');
@@ -4812,6 +4824,7 @@ function setGuideView(view, targetId) {
   if (vRef) vRef.hidden = (next !== 'ref');
   vDex.hidden = (next !== 'dex');
   if (vProf) vProf.hidden = (next !== 'profile');
+  if (vPatch) vPatch.hidden = (next !== 'patcher');
   requestAnimationFrame(syncHeaderOffsetVar);
 
   if (dexBtn) {
@@ -4830,8 +4843,26 @@ function setGuideView(view, targetId) {
     profBtn.classList.toggle('active', inProf);
     profBtn.setAttribute('aria-pressed', inProf ? 'true' : 'false');
   }
+  if (patchBtn) {
+    const inPatch = (next === 'patcher');
+    patchBtn.classList.toggle('active', inPatch);
+    patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
+  }
 
-  if (next === 'profile') {
+  if (next === 'patcher') {
+    if (typesLink) typesLink.classList.remove('active');
+    if (refBtn) refBtn.classList.remove('active');
+    if (nowTxt && nowDot) {
+      nowTxt.textContent = '3DS CIA & ROM Patcher';
+      nowDot.style.background = '#fbbf24';
+      nowDot.style.boxShadow = '0 0 8px #fbbf24';
+    }
+    ensurePatcherLoaded().catch(() => {});
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (location.hash !== '#vol-patcher') {
+      try { history.replaceState(null, '', '#vol-patcher'); } catch(e) {}
+    }
+  } else if (next === 'profile') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
@@ -4894,7 +4925,7 @@ function setGuideView(view, targetId) {
       if (window._refreshJourneyBar) window._refreshJourneyBar();
     });
   } else {
-    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile') {
+    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile' || location.hash === '#vol-patcher') {
       try { history.replaceState(null, '', (targetId && targetId !== 'top' && targetId !== 'view-guide') ? ('#' + targetId) : location.pathname + location.search); } catch(e) {}
     }
     if (targetId === 'top' || targetId === 'view-guide') {
@@ -4918,6 +4949,9 @@ function toggleDexView() {
 }
 function toggleProfileView() {
   setGuideView(document.documentElement.dataset.view === 'profile' ? 'guide' : 'profile');
+}
+function togglePatcherView() {
+  setGuideView(document.documentElement.dataset.view === 'patcher' ? 'guide' : 'patcher');
 }
 document.addEventListener('click', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -5121,7 +5155,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     setDifficulty, applyDiffScaling, syncDiffBtns, setStarter, syncStarterBtns,
     previewGiftChoice, claimGiftChoice, hydrateGiftChoices,
     closeAllTopMenus, toggleTopMenu, toggleRefMenu, closeRefMenu,
-    viewForAnchor, setGuideView, toggleDexView, toggleProfileView,
+    viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView,
     toggleTheme,
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,
