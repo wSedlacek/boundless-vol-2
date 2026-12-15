@@ -11,9 +11,12 @@ import './generated/ui-css.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { ensureCoreLoaded } from './lib/data';
+import { ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
 
-// Start loading core metadata immediately in parallel with Svelte mount
+// Start loading core metadata, 1-request binary sprite pack (2,039 sprites), and 60 KB map LQIPs in parallel!
 ensureCoreLoaded().catch(() => {});
+ensureSpritePackLoaded().catch(() => {});
+ensureMapLqipLoaded().catch(() => {});
 
 const appRoot = document.getElementById('app')!;
 appRoot.textContent = '';

@@ -7,6 +7,8 @@
     TYPE_IMG,
     TYPES,
     getShinyImg,
+    ensureSpritePackLoaded,
+    ensureShinyPackLoaded,
   } from '../lib/assets';
   import { DEX, MOVES, TM_EXT, TM_STD, ensureCoreLoaded, ensureDexLoaded } from '../lib/data';
   import { TRK, appState, isTrk, saveTrk } from '../lib/state.svelte';
@@ -19,6 +21,7 @@
   let selectedType = $state<number>(-1);
   let typeDdOpen = $state(false);
   let shinyView = $state(false);
+  let spriteVer = $state(0);
   let page = $state(0);
 
   let flags = $state({
@@ -30,14 +33,22 @@
     caught: false,
   });
 
-  // Ensure DEX + core move/TM names are loaded whenever user enters the Pokédex view
+  // Ensure DEX + core move/TM names + sprite pack are loaded whenever user enters the Pokédex view
   $effect(() => {
-    if (appState.view === 'dex' && !appState.dexReady) {
-      Promise.all([ensureCoreLoaded(), ensureDexLoaded()])
-        .then(() => {
-          appState.dexReady = true;
-        })
-        .catch(() => {});
+    if (appState.view === 'dex') {
+      ensureSpritePackLoaded().then(() => { spriteVer++; }).catch(() => {});
+      if (!appState.dexReady) {
+        Promise.all([ensureCoreLoaded(), ensureDexLoaded()])
+          .then(() => {
+            appState.dexReady = true;
+          })
+          .catch(() => {});
+      }
+    }
+  });
+  $effect(() => {
+    if (shinyView) {
+      ensureShinyPackLoaded().then(() => { spriteVer++; }).catch(() => {});
     }
   });
 
@@ -299,7 +310,7 @@
               <div class="dex-card-hdr-r">
                 <div class="dex-card-types">
                   {#each p.t as ti}
-                    <img class="t-img" src={TYPE_IMG[ti]} alt={TYPES[ti]} title={TYPES[ti]} decoding="async" />
+                    <img class="t-img" src={TYPE_IMG[ti]} alt={TYPES[ti]} title={TYPES[ti]} decoding="sync" />
                   {/each}
                 </div>
                 {#if canCatch}
@@ -326,10 +337,9 @@
             <div class="dex-card-body">
               <img
                 class={shinyView ? 'dex-spr shiny-on' : 'dex-spr'}
-                src={spriteFor(p)}
+                src={spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
                 alt="{p.n}{shinyView ? ' (Shiny)' : ''}"
-                loading="lazy"
-                decoding="async"
+                decoding="sync"
                 onerror={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0.2'; }}
               />
               <div style="flex:1;min-width:0">

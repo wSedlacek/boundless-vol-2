@@ -1,7 +1,7 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
 // Cache-first for immutable hashed bundles, WebP sprites/maps, chunks & JSON data;
 // Stale-while-revalidate for instant (<20ms) HTML navigations with background updates.
-const CACHE_NAME = 'bb2-redux-guide-v2';
+const CACHE_NAME = 'bb2-redux-guide-v3';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/maps/', '/mon/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
 
 self.addEventListener('install', (event) => {

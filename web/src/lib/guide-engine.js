@@ -4,6 +4,8 @@ import {
   BASE, META, BLANK_GIF, TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
+  isSpritePackReady, isShinyPackReady, ensureSpritePackLoaded, ensureShinyPackLoaded,
+  getMapLqip, preloadMapImg,
   trkKeyForTid, esc, tpill, catImg,
 } from './assets';
 import {
@@ -45,25 +47,90 @@ function _clearShimmerWhenReady(el) {
 function _hydrateImgEl(el) {
   if (!el || el.dataset.hyd === '1') return;
   let u = '';
-  if (el.dataset.mon) u = (el.dataset.monShiny === '1' ? (getShinyImg(el.dataset.mon) || MON_IMG[el.dataset.mon]) : MON_IMG[el.dataset.mon]) || '';
-  else if (el.dataset.map) u = getMapImg(el.dataset.map);
-  else if (el.dataset.trspr) u = TR_SPR_IMG[el.dataset.trspr] || '';
-  else if (el.dataset.item) u = ITEM_ICONS[el.dataset.item] || '';
-  el.dataset.hyd = '1';
-  if (u) {
-    el.src = u;
-    _clearShimmerWhenReady(el);
-  } else {
-    el.classList.remove('img-shimmer');
+  let isInRamSprite = false;
+  if (el.dataset.mon) {
+    const isShiny = el.dataset.monShiny === '1';
+    u = (isShiny ? (getShinyImg(el.dataset.mon) || MON_IMG[el.dataset.mon]) : MON_IMG[el.dataset.mon]) || '';
+    isInRamSprite = isShiny ? isShinyPackReady() : isSpritePackReady();
+  } else if (el.dataset.map) {
+    u = getMapImg(el.dataset.map);
+  } else if (el.dataset.trspr) {
+    u = TR_SPR_IMG[el.dataset.trspr] || '';
+    isInRamSprite = isSpritePackReady();
+  } else if (el.dataset.item) {
+    u = ITEM_ICONS[el.dataset.item] || '';
+    isInRamSprite = isSpritePackReady();
   }
+  el.dataset.hyd = '1';
   if (el.dataset.map) {
-    const vp = el.closest('.atlas-viewport');
+    const lqip = getMapLqip(el.dataset.map);
+    if (lqip) {
+      el.style.backgroundImage = `url("${lqip}")`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+      el.classList.remove('img-shimmer');
+    }
+    if (u) {
+      el.src = u;
+      const clearBg = () => {
+        el.classList.remove('img-shimmer');
+        el.style.backgroundImage = '';
+      };
+      if (el.complete && el.naturalWidth > 0) clearBg();
+      else {
+        el.addEventListener('load', clearBg, { once: true });
+        el.addEventListener('error', clearBg, { once: true });
+      }
+    } else {
+      el.classList.remove('img-shimmer');
+    }
+    const vp = el.closest && el.closest('.atlas-viewport');
     if (vp) {
       const runLay = () => requestAnimationFrame(() => layoutAtlasViewport(vp));
       if (el.complete && el.naturalWidth > 0) runLay();
       else el.addEventListener('load', runLay, { once: true });
     }
+    return;
   }
+  if (u) {
+    if (isInRamSprite) {
+      // In-memory blob: URL — decode synchronously on frame 1 with zero shimmer pop-in!
+      el.decoding = 'sync';
+      el.removeAttribute('loading');
+      el.classList.remove('img-shimmer');
+      el.src = u;
+    } else {
+      el.src = u;
+      _clearShimmerWhenReady(el);
+    }
+  } else {
+    el.classList.remove('img-shimmer');
+  }
+}
+
+const _DATA_MAP_RE = /data-map="([^"]+)"/g;
+function _preloadMapsInHtml(htmlStr) {
+  if (!htmlStr || htmlStr.indexOf('data-map="') < 0) return;
+  _DATA_MAP_RE.lastIndex = 0;
+  let m;
+  while ((m = _DATA_MAP_RE.exec(htmlStr)) !== null) {
+    preloadMapImg(m[1]);
+  }
+}
+function _preloadUpcomingMaps(secId, idx) {
+  const list = _sectionBlocks[secId];
+  if (!list) return;
+  if (list[idx + 1]) _preloadMapsInHtml(list[idx + 1]);
+  if (list[idx + 2]) _preloadMapsInHtml(list[idx + 2]);
+  if (idx > 0 && list[idx - 1]) _preloadMapsInHtml(list[idx - 1]);
+}
+function _prehydrateFragment(frag) {
+  if (!frag) return;
+  const packReady = isSpritePackReady();
+  frag.querySelectorAll('img[data-mon],img[data-map],img[data-trspr],img[data-item]').forEach(img => {
+    // Always hydrate sprites synchronously when binary sprite pack is in RAM, AND kick off 3D maps immediately!
+    if (img.dataset.map || packReady) _hydrateImgEl(img);
+  });
 }
 let _anchorJumpToken = 0;
 let _suppressAboveAnchor = false;
@@ -73,13 +140,17 @@ let _lastScrollY = 0;
 let _lastScrollTs = 0;
 let _scrollSettleTimer = 0;
 const _imgObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-  if (_isAnchorScrolling || _isFastScrolling) return;
+  if (_isAnchorScrolling) return;
+  const packReady = isSpritePackReady();
+  if (_isFastScrolling && !packReady) return;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
-    _hydrateImgEl(ent.target);
-    _imgObs.unobserve(ent.target);
+    const t = ent.target;
+    if (_isFastScrolling && t.dataset.map) continue;
+    _hydrateImgEl(t);
+    _imgObs.unobserve(t);
   }
-}, { rootMargin: '1100px 0px' }) : null;
+}, { rootMargin: '2400px 0px' }) : null;
 
 function _trackScrollVelocity() {
   const now = performance.now();
@@ -342,6 +413,7 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   }
   const tmp = document.createElement('template');
   tmp.innerHTML = htmlStr;
+  _prehydrateFragment(tmp.content);
   el.appendChild(tmp.content);
   el.style.minHeight = '';
   el.dataset.vbMounted = '1';
@@ -349,6 +421,16 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   delete el.dataset.vbLoading;
   _mountedVBlocks.add(el);
   if (_vbObs) _vbObs.unobserve(el);
+  // Preload & pre-decode upcoming 3D maps in adjacent blocks so scrolling into them has 0 pop-in!
+  _preloadUpcomingMaps(el.dataset.vbSec, Number(el.dataset.vb));
+  // Ensure any atlas viewport inside newly appended block lays out pins once map loads
+  el.querySelectorAll('.atlas-viewport img[data-map]').forEach(img => {
+    const vp = img.closest('.atlas-viewport');
+    if (!vp) return;
+    const runLay = () => requestAnimationFrame(() => layoutAtlasViewport(vp));
+    if (img.complete && img.naturalWidth > 0) runLay();
+    else img.addEventListener('load', runLay, { once: true });
+  });
   const hostSec = el.closest('section.chapter, section.appendix');
   if (hostSec) _invalidateStkCache(hostSec);
   if (anchorEl && prevAnchorTop !== null) {
@@ -480,9 +562,14 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   const loader = sec.querySelector(':scope > .sec-chunk-loading');
   if (loader) loader.remove();
   if (sec.id) {
-    if (Array.isArray(blocks) && blocks.length) _sectionBlocks[sec.id] = blocks.slice();
+    if (Array.isArray(blocks) && blocks.length) {
+      _sectionBlocks[sec.id] = blocks.slice();
+      if (blocks[0]) _preloadMapsInHtml(blocks[0]);
+      if (blocks[1]) _preloadMapsInHtml(blocks[1]);
+    }
     if (Array.isArray(packs) && packs.length) _sectionPacks[sec.id] = packs;
   }
+  _prehydrateFragment(frag);
   sec.appendChild(frag);
   sec.classList.remove('lazy-sec');
   if (_secObs) _secObs.unobserve(sec);
@@ -2704,6 +2791,7 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
 }
 
 function openDexModal(pidx, trMonKey, restoreScroll) {
+  ensureShinyPackLoaded().catch(() => {});
   if (!coreReady || !dexReady || (trMonKey && !trMonsReady)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), trMonKey ? ensureTrMonsLoaded() : Promise.resolve()]).then(() => openDexModal(pidx, trMonKey, restoreScroll)); return; }
   const rawTm = trMonKey ? getTrainerMons()[trMonKey] : null;
   const tm = rawTm ? getScaledMon(rawTm) : null;
@@ -4330,8 +4418,12 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     }),
   });
 
-  // Start core fetch immediately & prewarm secondary data during idle time
+  // Start core fetch + 1-request binary sprite pack immediately!
   ensureCoreLoaded().catch(() => {});
+  ensureSpritePackLoaded().then(() => {
+    // Immediately hydrate any visible unhydrated sprites mounted before pack arrived
+    document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(_hydrateImgEl);
+  }).catch(() => {});
   onDexReady(() => {
     appState.dexReady = true;
     updateTrackerBtn();
