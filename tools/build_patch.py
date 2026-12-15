@@ -82,6 +82,7 @@ OW_NEW_BSS_BASE = 0x0223EC40  # right after OW AL7 (0x0223E600 + 0x0640), zeroed
 DEF_MOVES_BASE_IN_AL6 = 0x0223FA00
 DEF_MOVES_BASE_AL9    = 0x0223FA00
 DEF_MOVES_TOTAL_SIZE  = 0x000011F0
+DEF_MOVES_BSS_SIZE    = 0x00000340  # DEF_AL13_TMTBL trailing BSS (0x02240BE8..0x02240F28)
 DEF_MOVES_BASE        = DEF_MOVES_BASE_AL9
 # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
 DEF_MOVE_BLOBS = (
@@ -868,6 +869,12 @@ AL4_ENTRY_HOOK_SITES = [
     (0x02215754, 'Hook_EdgeEXP_ClampBattleExp',            '70b50e4b'),
     (0x022157B8, 'Hook_EdgeEXP_ClampExpAtLevel',           'f7b50b4d'),
 ]
+AL4_PTR_HOOK_SITES = [
+    # (ptr_ram_addr, expected_orig_fn_ptr, target_sym_name) — Thumb bit | 1 applied
+    # Boundless Black 2 intro trainer skin picker (AL[4] @ 0x02215800):
+    # literal pool ptr to GFL_G3DManagerNewScene (0x02049E01 -> Hook_IntroG3d_NewScene | 1)
+    (0x02215884, 0x02049E01, 'Hook_IntroG3d_NewScene'),
+]
 AL6_ENTRY_HOOK_SITES = [
     (0x02232088, 'Hook_Collection_GetOptionFlags',         '064b10b5'),
     (0x0223308C, 'Hook_Difficulty_GetLevelCap',            '10b5fef7'),
@@ -1634,6 +1641,15 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         al4_col[rel:rel + 16] = encode_thumb_safe_jump(addr, syms[sym_name])
         print(f'  Patched AL[4] @ {addr:#010x}: ENTRY_JUMP -> {syms[sym_name]:#010x} ({sym_name})')
 
+    # Patch AL[4] function pointer hooks (e.g. intro trainer skin picker G3DManagerNewScene literal pool)
+    for ptr_addr, exp_orig, sym_name in AL4_PTR_HOOK_SITES:
+        rel = ptr_addr - al4_addr
+        orig_ptr = struct.unpack_from('<I', al4_col, rel)[0]
+        assert orig_ptr == exp_orig, f'AL[4] ptr @ {ptr_addr:#x}: expected {exp_orig:#x}, got {orig_ptr:#x}'
+        new_ptr = syms[sym_name] | 1
+        struct.pack_into('<I', al4_col, rel, new_ptr)
+        print(f'  Patched AL[4] ptr @ {ptr_addr:#010x}: {orig_ptr:#010x} -> {new_ptr:#010x} ({sym_name})')
+
     # Patch Difficulty Level Cap + DexNav Cap + 3D Backdrops Options strings inside AL[6]
     al6_buf = segs_col[6][1]
     for addr, sym_name, expected_hex in AL6_ENTRY_HOOK_SITES:
@@ -1682,11 +1698,11 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         al6_buf[c_lo:c_hi] = b'\x00' * (c_hi - c_lo)
         al6_buf[r_lo:r_hi] = b'\x00' * (r_hi - r_lo)
     assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE_AL9
-    new_arena_lo = (DEF_MOVES_BASE_AL9 + len(def_moves_image) + 0xFF) & ~0xFF  # 0x02240C00
+    new_arena_lo = (DEF_MOVES_BASE_AL9 + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF  # 0x02241000
     heap1_target = NDS_HEAP1_NUZ_SIZE if with_nuzlocke else NDS_HEAP1_BASE_SIZE
     segs_final = segs_col + [
         [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
-        [DEF_MOVES_BASE_AL9, def_moves_image, 0, 0],
+        [DEF_MOVES_BASE_AL9, def_moves_image, 0, DEF_MOVES_BSS_SIZE],
     ]
 
     # Patch ARM9 TrainerData_MakeParty hook pointer @ 0x020308C4 (0x02216AB9 -> Hook_TrainerParty_Difficulty)
@@ -1973,6 +1989,46 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
     rom_col.arm9OverlayTable = bytes(tbl)
 
 
+def build_intro_white2_skin_bmds(n168: ndspy.narc.NARC) -> tuple[bytes, bytes]:
+    """Build White 2 intro trainer skin picker BMD0s (a/1/6/8[33]=Boy, [34]=Girl).
+
+    Boundless Black 2 cloned Black 2's intro BMD0 (a/1/6/8[22], int_bgb* textures)
+    to create [31] (Boy skin picker) and [32] (Girl skin picker), replacing only the
+    four 128x256 256-color trainer textures (int_swan_f/m.1/2) and their four 512 B
+    palettes. White 2's intro BMD0 (a/1/6/8[23], int_bgw* textures) has identical
+    trainer texture/palette layout, so splicing [31]/[32]'s trainer textures and
+    palettes into [23] yields exact White 2 style skin picker models.
+    """
+    assert len(n168.files) == 33, f'Expected 33 files in BB2 a/1/6/8, got {len(n168.files)}'
+    f22 = bytes(n168.files[22])
+    f23 = bytes(n168.files[23])
+    f31 = bytes(n168.files[31])
+    f32 = bytes(n168.files[32])
+    assert len(f22) == len(f31) == len(f32) == 137072, (
+        f'Unexpected Black 2 intro BMD0 sizes: 22={len(f22)}, 31={len(f31)}, 32={len(f32)}'
+    )
+    assert len(f23) == 137040, f'Unexpected White 2 intro BMD0 size: {len(f23)}'
+
+    b2_tex_off, b2_pltt_off = 3888, 135024
+    w2_tex_off, w2_pltt_off = 3840, 134992
+    tex_sz, pltt_sz = 131072, 2048
+
+    assert f23[w2_tex_off : w2_tex_off + tex_sz] == f22[b2_tex_off : b2_tex_off + tex_sz], (
+        'a/1/6/8[23] trainer textures do not match a/1/6/8[22]!'
+    )
+    assert f23[w2_pltt_off : w2_pltt_off + pltt_sz] == f22[b2_pltt_off : b2_pltt_off + pltt_sz], (
+        'a/1/6/8[23] trainer palettes do not match a/1/6/8[22]!'
+    )
+
+    out = []
+    for src in (f31, f32):
+        w2 = bytearray(f23)
+        w2[w2_tex_off : w2_tex_off + tex_sz] = src[b2_tex_off : b2_tex_off + tex_sz]
+        w2[w2_pltt_off : w2_pltt_off + pltt_sz] = src[b2_pltt_off : b2_pltt_off + pltt_sz]
+        out.append(bytes(w2))
+    return out[0], out[1]
+
+
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                 rom_cw: ndspy.rom.NintendoDSRom, rom_def: ndspy.rom.NintendoDSRom):
     """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, 3D Backgrounds (a/0/1/1 & a/1/5/1), and remapped AI scripts (a/1/6/9)."""
@@ -2172,6 +2228,15 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     rom_bb.files[fid_157_bb] = n157_bb.save()
     print(f'  Patched Pokédex NavBar Sprites (a/1/5/7): appended native MOVES 32x24 button (NCGR {len(ncgr_m)} B, NCER {len(ncer_m)} B, NANR {len(nanr_m)} B)')
 
+    # 8. Intro Trainer Skin Picker White 2 3D Models (a/1/6/8[33]=Boy, [34]=Girl)
+    fid_168_bb = rom_bb.filenames.idOf('a/1/6/8')
+    n168_bb = ndspy.narc.NARC(rom_bb.files[fid_168_bb])
+    w2_boy_bmd, w2_girl_bmd = build_intro_white2_skin_bmds(n168_bb)
+    n168_bb.files.append(w2_boy_bmd)
+    n168_bb.files.append(w2_girl_bmd)
+    rom_bb.files[fid_168_bb] = n168_bb.save()
+    print(f'  Patched Intro 3D Models (a/1/6/8): appended White 2 skin picker BMD0s [33]=Boy ({len(w2_boy_bmd)} B), [34]=Girl ({len(w2_girl_bmd)} B)')
+
 
 def crc16_modbus(data: bytes) -> int:
     crc = 0xFFFF
@@ -2205,7 +2270,7 @@ def main():
         assert sn in syms, f'Missing symbol {sn}'
     for _, sn, _ in AL4_ENTRY_HOOK_SITES + AL6_ENTRY_HOOK_SITES:
         assert sn in syms, f'Missing symbol {sn}'
-    for _, _, sn in AL6_OPTION_PTR_PATCHES:
+    for _, _, sn in AL4_PTR_HOOK_SITES + AL6_OPTION_PTR_PATCHES:
         assert sn in syms, f'Missing symbol {sn}'
 
     print('\n=== Step 2: Apply Boundless Collection r26 & Definitive Edition bases & load Clean BB2 + Cascade White ===')

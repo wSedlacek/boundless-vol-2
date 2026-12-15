@@ -1145,9 +1145,20 @@ static const G3dResSetup kIntroWhite2Res[6] = {
 
 __attribute__((used))
 uint32_t c_hook_intro_g3d_new_scene(void* mgr, const G3dSceneSetup* origSetup) {
-    if (bb2_is_ui_theme_white2() && origSetup) {
+    if (bb2_is_ui_theme_white2() && origSetup && origSetup->res && origSetup->resCount == 6u &&
+        origSetup->res[0].arcId == ARCID_INTRO) {
+        G3dResSetup w2Res[6];
+        for (uint32_t i = 0u; i < 6u; ++i) {
+            w2Res[i] = kIntroWhite2Res[i];
+        }
+        uint32_t origBmd = origSetup->res[0].fileId;
+        if (origBmd == 31u) {
+            w2Res[0].fileId = 33u; // White 2 Boy skin picker BMD0
+        } else if (origBmd == 32u) {
+            w2Res[0].fileId = 34u; // White 2 Girl skin picker BMD0
+        }
         G3dSceneSetup w2Setup;
-        w2Setup.res = kIntroWhite2Res;
+        w2Setup.res = w2Res;
         w2Setup.resCount = 6u;
         w2Setup.actors = origSetup->actors;
         w2Setup.actorCount = origSetup->actorCount;
