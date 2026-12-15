@@ -3855,6 +3855,8 @@ def main() -> None:
     }
     # 1c) Canonical in-game geographic/story map ordering overrides (when raw manifest order differs from true playthrough order)
     _CH_MAP_ORDER_OVERRIDES: dict[str, list[int]] = {
+        # Ch. 4: Route 4 -> Desert Resort/Relic Castle -> Route 16 -> Join Avenue (gateway directly into Nimbasa City)!
+        'ch-4': [326, 158, 160, 161, 383, 490, 62, 66, 77, 64, 585],
         # Ch. 7: Reversal Mountain Outer leads directly into Strange House (Lunar Wing) BEFORE Bianca escorts you through Reversal Mountain Inner to Undella!
         'ch-7': [458, 461, 462, 533, 412, 240, 370, 37002, 374, 368, 255, 365, 120],
         # Ch. 10: True Eastern Unova walk from Opelucid/Marvelous Bridge -> Striaton (Beat 1 Gladion) -> Dreamyard (Beat 2A/2B Plumeria/Guzma)
@@ -4253,54 +4255,7 @@ def main() -> None:
 
         for mm in cmaps:
             zid = int(mm['zid'])
-            if ch_id == 'ch-4' and zid == 62:
-                jump_html.append(
-                    '<a class="atlas-jump" href="#join-avenue">Join Avenue'
-                    '<span class="mt-c mt-ev">🏬8 Shops</span></a>'
-                )
-                spreads_html.append(
-                    '<article class="route-spread ja-spread" id="join-avenue" data-zid="490">'
-                    '<div class="rs-hdr"><div class="rs-hdr-left">'
-                    '<h4 class="rs-title">Join Avenue — Player-Run Shopping Mall &amp; Training Hub</h4>'
-                    '<span class="rs-sub">Between Route 4 &amp; Nimbasa City · 8 Shop Types, Daily EV Training, Master Ball Raffle &amp; Instant Egg Hatching</span>'
-                    '<span class="rs-zid">Zones #490–#491</span>'
-                    '<span class="rs-chips"><span class="mt-c mt-ev">🏬8 Shop Types</span><span class="mt-c mt-it">🏆Max Rank 10</span><span class="mt-c mt-hi">🎲Daily Visitors</span></span>'
-                    '</div></div>'
-                    '<div class="ja-body">'
-                    '<div class="ja-intro">'
-                    '<p>As you walk north out of <b>Route 4</b> toward <b>Nimbasa City</b>, the Avenue’s owner immediately appoints you as <b>Manager of Join Avenue</b>. '
-                    'Talk to visitors strolling through the concourse to <b>Invite</b> them to open up to <b>8 custom shops</b>, or <b>Recommend</b> an existing shop to raise both that shop’s <b>Rank (1 → 10)</b> and your overall <b>Avenue Rank</b>. '
-                    'Even playing <b>100% offline</b>, fresh NPC fans arrive every single day (scaling up to <b>8 daily visitors</b> as you collect Badges and climb Avenue Ranks), and after entering the Hall of Fame, Unova’s <b>Gym Leaders</b> visit for a massive <b>+1,000 Popularity</b> boost!</p>'
-                    '</div>'
-                    '<div class="ja-grid">'
-                    '<div class="ja-shop" style="--ja-c:#dc2626"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥋</span><b>Dojo</b><span class="ja-tag">EVs &amp; Levels</span></div>'
-                    '<p>Train exact <b>EV spreads</b> (+4 to +64 EVs per course) and quick <b>Level-Up</b> sessions for Pokédollars—great for fine-tuning Challenge Mode teams! <i>(Moves skipped by Dojo leveling can be relearned anytime in Mistralton City.)</i></p></div>'
-                    '<div class="ja-shop" style="--ja-c:#059669"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥚</span><b>Nursery</b><span class="ja-tag">Postgame</span></div>'
-                    '<p>Unlocks right after entering the <b>Hall of Fame</b>. Drop Pokémon Eggs into Warm/Hot Incubators to cut thousands of hatching steps down to a single walk—hands-down the fastest Egg hatcher in Gen 5.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#2563eb"><div class="ja-shop-hdr"><span class="ja-shop-ico">🛒</span><b>Market</b><span class="ja-tag">PP Up &amp; Deals</span></div>'
-                    '<p>Sells discounted daily multipacks of healing items and Poké Balls—and once upgraded to high ranks (Rank 7–10), stocks scarce <b>PP Ups</b>, <b>PP Maxes</b>, <b>Max Revives</b>, and <b>Sacred Ash</b>.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#d97706"><div class="ja-shop-hdr"><span class="ja-shop-ico">🎟</span><b>Raffle Shop</b><span class="ja-tag">Master Ball!</span></div>'
-                    '<p>Claim a <b>free daily lottery ticket</b> every day per Raffle Shop! Prizes range from Berry Juice &amp; Ultra Balls up to <b>PP Max (3rd)</b>, <b>Rare Candy (2nd)</b>, and a <b>Master Ball (1st Prize)</b>.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#16a34a"><div class="ja-shop-hdr"><span class="ja-shop-ico">🌺</span><b>Florist</b><span class="ja-tag">EV Berries</span></div>'
-                    '<p>Stocks rare <b>EV-reducing Friendship Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), Berry Mulch, and status Berries—essential for resetting stray story EVs without grinding.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#7c3aed"><div class="ja-shop-hdr"><span class="ja-shop-ico">🏺</span><b>Antique Shop</b><span class="ja-tag">Stones &amp; Fossils</span></div>'
-                    '<p>Buy Dusty Boxes &amp; Hard Boxes and have them appraised immediately into <b>Evolutionary Stones</b>, <b>Color Shards</b>, <b>Fossils</b>, Nuggets, Heart Scales, and Rare Candies.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#ea580c"><div class="ja-shop-hdr"><span class="ja-shop-ico">☕</span><b>Café</b><span class="ja-tag">Meals &amp; Happiness</span></div>'
-                    '<p>Serve Pokémon-favorite meals that boost <b>Friendship</b> and raise specific <b>Base Stats (EVs)</b> simultaneously—at high ranks, Secret Menus grant huge bulk EV + Friendship gains.</p></div>'
-                    '<div class="ja-shop" style="--ja-c:#db2777"><div class="ja-shop-hdr"><span class="ja-shop-ico">✂️</span><b>Beauty Salon</b><span class="ja-tag">Friendship</span></div>'
-                    '<p>Haircuts and makeovers rapidly max <b>Friendship</b> (perfect for Riolu, Eevee, Budew, Togepi, Buneary &amp; Golbat evolutions) while optionally lowering unwanted EVs.</p></div>'
-                    '</div>'
-                    '<div class="ja-tips">'
-                    '<div class="ja-tip-box"><div class="ja-tip-hdr">⭐ Recommended 8-Shop Lineup</div>'
-                    '<ul><li><b>Early Story (Ch. 4–9):</b> Open a <b>Dojo</b>, <b>Market</b>, <b>Beauty Salon</b>, <b>Florist</b>, <b>Raffle Shop</b>, and <b>Antique Shop</b> so you have cheap Friendship, EV berries, stones, and a daily Master Ball roll all game.</li>'
-                    '<li><b>Postgame Swap (Ch. 10+):</b> As soon as you enter the Hall of Fame, invite a <b>Nursery</b> into your 8th slot (or replace a duplicate) for instant Egg hatching.</li></ul></div>'
-                    '<div class="ja-tip-box"><div class="ja-tip-hdr">📈 Fast Rank-Up &amp; Solo Play Tips</div>'
-                    '<ul><li><b>Match Visitor Hints:</b> Listen to each fan’s dialogue before recommending—matching their desired shop grants <b>2× Popularity</b>! (Check your Office assistant at the north end to check Avenue Rank &amp; recruit helpers.)</li>'
-                    '<li><b>Rank 15 Milestone:</b> Reaching <b>Avenue Rank 15</b> unlocks naming rights for your Avenue, a celebratory gift from the Owner, and lets your Office assistants help route visitors faster.</li></ul></div>'
-                    '</div>'
-                    '</div>'
-                    '</article>'
-                )
+            is_join_avenue = (ch_id == 'ch-4' and zid == 490)
             pins = mm.get('pins', [])
             ne = sum(1 for p in pins if p['k'] == 'event')
             ns = sum(1 for p in pins if p['k'] in ('static', 'gift'))
@@ -4326,9 +4281,13 @@ def main() -> None:
                 s = s.replace(' — Lower Bridges & Trails', ' — Lower')
                 return s
 
+            jump_chips_str = (
+                f'{chips_str}<span class="mt-c mt-ev">🏬8 Shops</span>'
+                if is_join_avenue else chips_str
+            )
             jump_html.append(
                 f'<a class="atlas-jump" href="#zone-{zid}">'
-                f'{html.escape(_short_jump_title(mm["title"]))}{chips_str}</a>'
+                f'{html.escape(_short_jump_title(mm["title"]))}{jump_chips_str}</a>'
             )
 
             # Build all numbered pins directly in HTML (hydrated map image via data-map)
@@ -4727,15 +4686,33 @@ def main() -> None:
                 _port_w = max(230, min(680, int(round(min(mm['w'], 720 * map_ar))) + 4))
                 rs_body_style = f' style="--port-w:{_port_w}px"'
             pano_hint = ''
+            spread_cls = 'route-spread ja-spread' if is_join_avenue else 'route-spread'
+            main_sec_attr = ' id="join-avenue"' if is_join_avenue else ''
+            card_title_html = (
+                'Join Avenue — Player-Run Shopping Mall &amp; Training Hub'
+                if is_join_avenue else html.escape(mm['title'])
+            )
+            card_sub_html = (
+                'Between Route 4 &amp; Nimbasa City · 8 Shop Types, Daily EV Training, Master Ball Raffle &amp; Instant Egg Hatching'
+                if is_join_avenue else html.escape(mm['subtitle'])
+            )
+            card_zid_html = f'Zones #490–#491' if is_join_avenue else f'Zone #{disp_zid}'
+            card_chips_html = (
+                f'{chips_str}<span class="mt-c mt-ev">🏬8 Shop Types</span><span class="mt-c mt-it">🏆Max Rank 10</span><span class="mt-c mt-hi">🎲Daily Visitors</span>'
+                if is_join_avenue else chips_str
+            )
+            if is_join_avenue:
+                rs_body_cls += ' ja-rs-body'
+            pano_open = '<div class="pano-track">' if map_ar >= 3.2 else ''
             spread_card_html = (
-                f'<article class="route-spread" id="zone-{zid}" data-zid="{zid}">'
-                f'<div class="rs-main-sec">'
+                f'<article class="{spread_cls}" id="zone-{zid}" data-zid="{zid}">'
+                f'<div class="rs-main-sec"{main_sec_attr}>'
                 f'<div class="rs-hdr">'
                 f'<div class="rs-hdr-left">'
-                f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
-                f'<span class="rs-sub">{html.escape(mm["subtitle"])}</span>'
-                f'{enc_badge}<span class="rs-zid">Zone #{disp_zid}</span>'
-                f'<span class="rs-chips">{chips_str}</span>'
+                f'<h4 class="rs-title">{card_title_html}</h4>'
+                f'<span class="rs-sub">{card_sub_html}</span>'
+                f'{enc_badge}<span class="rs-zid">{card_zid_html}</span>'
+                f'<span class="rs-chips">{card_chips_html}</span>'
                 f'</div>'
                 f'</div>'
                 f'{var_bar_html}'
@@ -4743,21 +4720,53 @@ def main() -> None:
                 f'<div class="{rs_body_cls}"{rs_body_style}>'
                 f'<div class="atlas-stage-col">'
                 f'{pano_hint}'
-                f'<div class="pano-track">' if map_ar >= 3.2 else
-                f'<article class="route-spread" id="zone-{zid}" data-zid="{zid}">'
-                f'<div class="rs-main-sec">'
-                f'<div class="rs-hdr">'
-                f'<div class="rs-hdr-left">'
-                f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
-                f'<span class="rs-sub">{html.escape(mm["subtitle"])}</span>'
-                f'{enc_badge}<span class="rs-zid">Zone #{disp_zid}</span>'
-                f'<span class="rs-chips">{chips_str}</span>'
-                f'</div>'
-                f'</div>'
-                f'{var_bar_html}'
-                f'{zone_note_html}'
-                f'<div class="{rs_body_cls}"{rs_body_style}>'
-                f'<div class="atlas-stage-col">'
+                f'{pano_open}'
+            )
+            ja_right_html = ''
+            ja_tips_html = ''
+            if is_join_avenue:
+                ja_right_html = (
+                    '<div class="ja-body" id="join-avenue-hub">'
+                    '<div class="ja-intro">'
+                    '<p>As you walk north out of <b>Route 4</b> toward <b>Nimbasa City</b>, the Avenue’s owner immediately appoints you as <b>Manager of Join Avenue</b>. '
+                    'Talk to visitors strolling through the concourse to <b>Invite</b> them to open up to <b>8 custom shops</b>, or <b>Recommend</b> an existing shop to raise both that shop’s <b>Rank (1 → 10)</b> and your overall <b>Avenue Rank</b>. '
+                    'Even playing <b>100% offline</b>, fresh NPC fans arrive every single day (scaling up to <b>8 daily visitors</b> as you collect Badges and climb Avenue Ranks), and after entering the Hall of Fame, Unova’s <b>Gym Leaders</b> visit for a massive <b>+1,000 Popularity</b> boost!</p>'
+                    '</div>'
+                    '<div class="ja-grid">'
+                    '<div class="ja-shop" style="--ja-c:#dc2626"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥋</span><b>Dojo</b><span class="ja-tag">EVs &amp; Levels</span></div>'
+                    '<p>Train exact <b>EV spreads</b> (+4 to +64 EVs per course) and quick <b>Level-Up</b> sessions for Pokédollars—great for fine-tuning Challenge Mode teams! <i>(Moves skipped by Dojo leveling can be relearned anytime in Mistralton City.)</i></p></div>'
+                    '<div class="ja-shop" style="--ja-c:#059669"><div class="ja-shop-hdr"><span class="ja-shop-ico">🥚</span><b>Nursery</b><span class="ja-tag">Postgame</span></div>'
+                    '<p>Unlocks right after entering the <b>Hall of Fame</b>. Drop Pokémon Eggs into Warm/Hot Incubators to cut thousands of hatching steps down to a single walk—hands-down the fastest Egg hatcher in Gen 5.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#2563eb"><div class="ja-shop-hdr"><span class="ja-shop-ico">🛒</span><b>Market</b><span class="ja-tag">PP Up &amp; Deals</span></div>'
+                    '<p>Sells discounted daily multipacks of healing items and Poké Balls—and once upgraded to high ranks (Rank 7–10), stocks scarce <b>PP Ups</b>, <b>PP Maxes</b>, <b>Max Revives</b>, and <b>Sacred Ash</b>.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#d97706"><div class="ja-shop-hdr"><span class="ja-shop-ico">🎟</span><b>Raffle Shop</b><span class="ja-tag">Master Ball!</span></div>'
+                    '<p>Claim a <b>free daily lottery ticket</b> every day per Raffle Shop! Prizes range from Berry Juice &amp; Ultra Balls up to <b>PP Max (3rd)</b>, <b>Rare Candy (2nd)</b>, and a <b>Master Ball (1st Prize)</b>.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#16a34a"><div class="ja-shop-hdr"><span class="ja-shop-ico">🌺</span><b>Florist</b><span class="ja-tag">EV Berries</span></div>'
+                    '<p>Stocks rare <b>EV-reducing Friendship Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato), Berry Mulch, and status Berries—essential for resetting stray story EVs without grinding.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#7c3aed"><div class="ja-shop-hdr"><span class="ja-shop-ico">🏺</span><b>Antique Shop</b><span class="ja-tag">Stones &amp; Fossils</span></div>'
+                    '<p>Buy Dusty Boxes &amp; Hard Boxes and have them appraised immediately into <b>Evolutionary Stones</b>, <b>Color Shards</b>, <b>Fossils</b>, Nuggets, Heart Scales, and Rare Candies.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#ea580c"><div class="ja-shop-hdr"><span class="ja-shop-ico">☕</span><b>Café</b><span class="ja-tag">Meals &amp; Happiness</span></div>'
+                    '<p>Serve Pokémon-favorite meals that boost <b>Friendship</b> and raise specific <b>Base Stats (EVs)</b> simultaneously—at high ranks, Secret Menus grant huge bulk EV + Friendship gains.</p></div>'
+                    '<div class="ja-shop" style="--ja-c:#db2777"><div class="ja-shop-hdr"><span class="ja-shop-ico">✂️</span><b>Beauty Salon</b><span class="ja-tag">Friendship</span></div>'
+                    '<p>Haircuts and makeovers rapidly max <b>Friendship</b> (perfect for Riolu, Eevee, Budew, Togepi, Buneary &amp; Golbat evolutions) while optionally lowering unwanted EVs.</p></div>'
+                    '</div>'
+                    '</div>'
+                )
+                ja_tips_html = (
+                    '<div class="ja-tips-wrap">'
+                    '<div class="ja-tips">'
+                    '<div class="ja-tip-box"><div class="ja-tip-hdr">⭐ Recommended 8-Shop Lineup</div>'
+                    '<ul><li><b>Early Story (Ch. 4–9):</b> Open a <b>Dojo</b>, <b>Market</b>, <b>Beauty Salon</b>, <b>Florist</b>, <b>Raffle Shop</b>, and <b>Antique Shop</b> so you have cheap Friendship, EV berries, stones, and a daily Master Ball roll all game.</li>'
+                    '<li><b>Postgame Swap (Ch. 10+):</b> As soon as you enter the Hall of Fame, invite a <b>Nursery</b> into your 8th slot (or replace a duplicate) for instant Egg hatching.</li></ul></div>'
+                    '<div class="ja-tip-box"><div class="ja-tip-hdr">📈 Fast Rank-Up &amp; Solo Play Tips</div>'
+                    '<ul><li><b>Match Visitor Hints:</b> Listen to each fan’s dialogue before recommending—matching their desired shop grants <b>2× Popularity</b>! (Check your Office assistant at the north end to check Avenue Rank &amp; recruit helpers.)</li>'
+                    '<li><b>Rank 15 Milestone:</b> Reaching <b>Avenue Rank 15</b> unlocks naming rights for your Avenue, a celebratory gift from the Owner, and lets your Office assistants help route visitors faster.</li></ul></div>'
+                    '</div>'
+                    '</div>'
+                )
+            right_col_html = (
+                f'<div class="ja-side-col"><div class="atlas-key">{key_html}</div>{ja_right_html}</div>'
+                if is_join_avenue else f'<div class="atlas-key">{key_html}</div>'
             )
             interior_tr_html = render_map_interior_trainers(zid)
             spread_card_html += (
@@ -4766,8 +4775,9 @@ def main() -> None:
                 f'{leaders_html}{"".join(pins_html)}'
                 f'</div>'
                 f'{"</div>" if map_ar >= 3.2 else ""}</div>'
-                f'<div class="atlas-key">{key_html}</div>'
+                f'{right_col_html}'
                 f'</div>'
+                f'{ja_tips_html}'
                 f'{enc_strip_html}'
                 f'{route_tr_strip_html}'
                 f'{interior_tr_html}'
