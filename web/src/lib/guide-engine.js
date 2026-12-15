@@ -135,12 +135,42 @@ function _prehydrateFragment(frag) {
   });
 }
 let _anchorJumpToken = 0;
+let _activeAnchor = null;
 let _suppressAboveAnchor = false;
 let _isAnchorScrolling = false;
 let _isFastScrolling = false;
 let _lastScrollY = 0;
 let _lastScrollTs = 0;
 let _scrollSettleTimer = 0;
+
+function _findFollowingAnchor(el) {
+  let cand = el ? el.nextElementSibling : null;
+  while (cand && cand.getBoundingClientRect().height === 0) cand = cand.nextElementSibling;
+  if (!cand && el) {
+    let secCand = el.closest && el.closest('section') ? el.closest('section').nextElementSibling : null;
+    while (secCand && secCand.getBoundingClientRect().height === 0) secCand = secCand.nextElementSibling;
+    cand = secCand;
+  }
+  return cand || null;
+}
+
+function _pinActiveAnchor() {
+  const aa = _activeAnchor;
+  if (!aa || aa.token !== _anchorJumpToken || performance.now() > aa.until) {
+    _activeAnchor = null;
+    return false;
+  }
+  if (!aa.el || !document.body.contains(aa.el)) return false;
+  const desiredY = _computeAnchorY(aa.el, aa.opts);
+  const curY = window.scrollY || window.pageYOffset || 0;
+  if (Math.abs(desiredY - curY) >= 1) {
+    window.scrollTo({ top: desiredY, behavior: 'instant' });
+    _lastScrollY = window.scrollY || window.pageYOffset || desiredY;
+    _lastScrollTs = performance.now();
+    return true;
+  }
+  return false;
+}
 const _imgObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
   if (_isAnchorScrolling) return;
   const packReady = isSpritePackReady();
@@ -431,12 +461,12 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   if (!el || el.dataset.vbMounted === '1' || !htmlStr) return false;
   const skipAnchor = _suppressAboveAnchor || (opts && opts.skipAnchor);
   const rectBefore = skipAnchor ? null : el.getBoundingClientRect();
-  const strictlyAbove = !skipAnchor && rectBefore && rectBefore.bottom <= 0;
+  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const strictlyAbove = !skipAnchor && rectBefore && rectBefore.bottom <= anchorCutoff;
   let anchorEl = null;
   let prevAnchorTop = null;
   if (strictlyAbove) {
-    let cand = el.nextElementSibling || el.closest('section')?.nextElementSibling;
-    while (cand && cand.getBoundingClientRect().height === 0) cand = cand.nextElementSibling;
+    const cand = _findFollowingAnchor(el);
     if (cand) {
       anchorEl = cand;
       prevAnchorTop = cand.getBoundingClientRect().top;
@@ -464,10 +494,12 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   });
   const hostSec = el.closest('section.chapter, section.appendix');
   if (hostSec) _invalidateStkCache(hostSec);
-  if (anchorEl && prevAnchorTop !== null) {
+  if (!_pinActiveAnchor() && anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
     if (Math.abs(residual) > 1) {
       window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
+      _lastScrollY = window.scrollY || window.pageYOffset || 0;
+      _lastScrollTs = performance.now();
     }
   }
   observeLazyImgs(el);
@@ -480,6 +512,7 @@ function _injectVBlockHtml(el, htmlStr, opts) {
     _syncTrkRoot(el);
     if (typeof hydrateGiftChoices === 'function' && el.querySelector('.gift-choice-card')) hydrateGiftChoices();
     if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(el);
+    if (window._refreshJourneyBar) window._refreshJourneyBar();
     _schedEvictVBlocks();
   });
   return true;
@@ -516,7 +549,8 @@ function _mountVBlock(el, opts) {
         return false;
       }
     }
-    return _injectVBlockHtml(el, _sectionBlocks[secId][idx], opts);
+    // Async pack arrival MUST anchor to prevent pushing the current viewport down
+    return _injectVBlockHtml(el, _sectionBlocks[secId][idx], { skipAnchor: false });
   }).catch(() => {
     delete el.dataset.vbLoading;
     return false;
@@ -560,6 +594,7 @@ function _flushVisibleLazy() {
 }
 function _cancelAnchorAdjust() {
   _anchorJumpToken++;
+  _activeAnchor = null;
   if (_isAnchorScrolling) {
     _isAnchorScrolling = false;
     requestAnimationFrame(_flushVisibleLazy);
@@ -579,7 +614,8 @@ function _syncTrkRoot(root) {
 function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   const skipAnchor = _suppressAboveAnchor || (opts && opts.skipAnchor);
   const rectBefore = sec.getBoundingClientRect();
-  const strictlyAbove = !skipAnchor && rectBefore.bottom <= 0;
+  const anchorCutoff = getStickyHeaderOffset() + 16;
+  const strictlyAbove = !skipAnchor && rectBefore.bottom <= anchorCutoff;
   let anchorEl = null;
   let prevAnchorTop = null;
   if (strictlyAbove) {
@@ -630,10 +666,12 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   if (_vbObs) {
     for (let i = 0; i < vbToObserve.length; i++) _vbObs.observe(vbToObserve[i]);
   }
-  if (anchorEl && prevAnchorTop !== null) {
+  if (!_pinActiveAnchor() && anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
     if (Math.abs(residual) > 1) {
       window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
+      _lastScrollY = window.scrollY || window.pageYOffset || 0;
+      _lastScrollTs = performance.now();
     }
   }
   observeLazyImgs(sec);
@@ -698,7 +736,7 @@ function hydrateSection(sec, opts) {
     }
     const tmp = document.createElement('template');
     tmp.innerHTML = payload.shell || '';
-    return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts);
+    return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], { skipAnchor: false });
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
     const ld = sec.querySelector(':scope > .sec-chunk-loading');
@@ -901,31 +939,27 @@ function scrollToAnchor(targetOrId, opts) {
     }
     p = p.parentElement;
   }
-  // Pre-hydrate adjacent lazy sections BEFORE scrolling so IntersectionObserver cannot shift target mid-scroll!
+  // Hydrate the target chapter's head blocks synchronously if cached, and kick off adjacent lazy sections in background
   const hostSec = el.closest('section.chapter, section.appendix');
   if (hostSec) {
-    const prevSec = hostSec.previousElementSibling;
-    if (prevSec && prevSec.classList && prevSec.classList.contains('lazy-sec')) {
-      if (prevSec.dataset && prevSec.dataset.chunk) {
-        _suppressAboveAnchor = false;
-        hydrateSection(prevSec, { skipAnchor: true }).then(() => {
-          if (token === _anchorJumpToken) scrollToAnchor(el, o);
-        }).catch(() => {});
-        return true;
-      }
-      hydrateSection(prevSec, { skipAnchor: true });
-    }
     const nextSec = hostSec.nextElementSibling;
-    if (nextSec && nextSec.classList && nextSec.classList.contains('lazy-sec')) hydrateSection(nextSec, { skipAnchor: true });
+    if (nextSec && nextSec.classList && nextSec.classList.contains('lazy-sec')) hydrateSection(nextSec, { skipAnchor: false });
   }
   hydrateImgsNow(el.closest('.route-spread, .boss-spread, .mb-card, .gift-page, .sd-card') || el);
   _suppressAboveAnchor = false;
   syncHeaderOffsetVar();
   const y0 = _computeAnchorY(el, o);
   const curStartY = window.scrollY || window.pageYOffset || 0;
-  const behavior = (o.behavior === 'instant' || Math.abs(y0 - curStartY) > window.innerHeight * 2.5) ? 'instant' : (o.behavior || 'smooth');
+  const dist = Math.abs(y0 - curStartY);
+  // Use instant jump for chapter/section jumps or long distances so lazy block hydration mid-flight cannot shift smooth-scroll destination
+  const isChapterJump = !!(id && (id.startsWith('ch-') || id.startsWith('app-') || id.startsWith('boss-') || id === 'unova-backtracking' || id === 'toc' || id === 'trainers-school' || id === 'type-chart-sec'));
+  const behavior = (o.behavior === 'instant' || isChapterJump || dist > window.innerHeight * 1.2) ? 'instant' : (o.behavior || 'smooth');
+  _activeAnchor = { el, opts: o, token, until: performance.now() + 1800 };
   _isAnchorScrolling = (behavior === 'smooth');
+  _isFastScrolling = false;
   window.scrollTo({ top: y0, behavior });
+  _lastScrollY = window.scrollY || window.pageYOffset || y0;
+  _lastScrollTs = performance.now();
   if (o.updateHash && id) {
     try { history.pushState(null, '', '#' + id); } catch(e) {}
   }
@@ -941,6 +975,7 @@ function scrollToAnchor(targetOrId, opts) {
     if (ev && ev.type === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)) return;
     _userAborted = true;
     _isAnchorScrolling = false;
+    if (_activeAnchor && _activeAnchor.token === token) _activeAnchor = null;
     _cleanupUserListeners();
   };
   const _cleanupUserListeners = () => {
@@ -953,28 +988,31 @@ function scrollToAnchor(targetOrId, opts) {
   window.addEventListener('touchstart', _abortOnUser, { passive: true });
   window.addEventListener('pointerdown', _abortOnUser, { passive: true });
   window.addEventListener('keydown', _abortOnUser);
-  setTimeout(_cleanupUserListeners, 1400);
+  setTimeout(_cleanupUserListeners, 1800);
 
   const verify = () => {
     _isAnchorScrolling = false;
     if (_userAborted || token !== _anchorJumpToken || !document.body.contains(el)) return;
     syncHeaderOffsetVar();
+    _flushVisibleLazy();
     const curY = window.scrollY || window.pageYOffset || 0;
     const hdr = getStickyHeaderOffset();
     const r = el.getBoundingClientRect();
     const desiredY = _computeAnchorY(el, o);
-    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 6) {
+    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 1) {
       window.scrollTo({ top: desiredY, behavior: 'instant' });
+      _lastScrollY = window.scrollY || window.pageYOffset || desiredY;
+      _lastScrollTs = performance.now();
     }
-    _flushVisibleLazy();
     if (window._refreshJourneyBar) window._refreshJourneyBar();
   };
   if (behavior === 'instant') {
     _flushVisibleLazy();
-    requestAnimationFrame(() => requestAnimationFrame(verify));
+    _pinActiveAnchor();
+    if (window._refreshJourneyBar) window._refreshJourneyBar();
+    requestAnimationFrame(() => verify());
     setTimeout(verify, 180);
-    setTimeout(verify, 480);
-    setTimeout(verify, 900);
+    setTimeout(verify, 500);
   } else {
     let settled = false;
     const onEnd = () => {
@@ -985,7 +1023,7 @@ function scrollToAnchor(targetOrId, opts) {
       }
     };
     if ('onscrollend' in window) window.addEventListener('scrollend', onEnd, { once: true });
-    setTimeout(onEnd, 900);
+    setTimeout(onEnd, 750);
   }
   return true;
 }
@@ -4398,17 +4436,17 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
         const tbH = (document.getElementById('guide-topbar')?.offsetHeight || 92) + 28;
         return Math.max(0, docH - vh + tbH);
       }
-      if (!s.secEl && s.el.dataset.sec) s.secEl = document.getElementById(s.el.dataset.sec);
-      if (s.secEl) return Math.max(0, s.secEl.getBoundingClientRect().top + sy);
+      if ((!s.secEl || !s.secEl.isConnected) && s.el.dataset.sec) s.secEl = document.getElementById(s.el.dataset.sec);
+      if (s.secEl && s.secEl.isConnected) return Math.max(0, s.secEl.getBoundingClientRect().top + sy);
       const fbId = s.el.dataset.fallbackSec;
       const fbEl = fbId ? document.getElementById(fbId) : null;
-      if (fbEl) {
+      if (fbEl && fbEl.isConnected) {
         const r = fbEl.getBoundingClientRect();
         return Math.max(0, r.top + sy + r.height * 0.65);
       }
-      return 0;
+      return Infinity;
     });
-    cachedLocTops = allLocs.map(loc => loc.el.getBoundingClientRect().top + sy);
+    cachedLocTops = allLocs.map(loc => (loc.el && loc.el.isConnected ? (loc.el.getBoundingClientRect().top + sy) : Infinity));
     cachedEndY = docH;
     const track = fill.parentElement;
     if (track && steps.length > 1) {
@@ -4475,7 +4513,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       curIdx = n - 1;
     } else {
       for (let i = 0; i < n; i++) {
-        if (y >= ys[i]) curIdx = i;
+        if (y + 6 >= ys[i]) curIdx = i;
       }
     }
     if (curIdx >= n - 1) {
@@ -4514,7 +4552,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     let bestTop = -Infinity;
     for (let i = 0; i < allLocs.length; i++) {
       const top = cachedLocTops[i];
-      if (top <= (sy + hdrOff) && top >= bestTop) {
+      if (top <= (sy + hdrOff + 6) && top >= bestTop) {
         bestTop = top;
         best = allLocs[i];
       }
