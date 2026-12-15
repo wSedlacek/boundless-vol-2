@@ -3130,20 +3130,80 @@ function openItemModal(itemKey, restoreScroll) {
     const parts = raw.split('||');
     const st = (parts[0] || '').trim();
     const fullTip = (parts[1] || '').trim();
-    const isShop = /PokéMart|Mart|BP|Mall|PWT|Department/i.test(st) || /^[🛒🏪🏬🏛]/.test(st);
-    const isSpecial = !isShop && (/^[⭐🎁🤝💎🔮🗝👗🧬⚔💊🪶]/.test(st) || /Gift|Reward|Mega|Boss/i.test(st));
+    const cleanLead = st.replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\s]+/u, '').trim();
+    const colon = cleanLead.indexOf(':');
+    const prefix = (colon > 0 && colon < 22) ? cleanLead.slice(0, colon).trim() : '';
+    let bodyTxt = (colon > 0 && colon < 22) ? cleanLead.slice(colon + 1).trim() : cleanLead;
+
+    // Detect clean semantic source kind (check explicit prefix first; use /u alternation for surrogate-pair emojis!)
+    const isGrotto = /^hidden grotto/i.test(cleanLead) || /^(?:🌿|🌳)/u.test(st);
+    const isHidden = !isGrotto && (/^hidden$/i.test(prefix) || /\[Hidden\]/i.test(bodyTxt));
+    const isPickup = !isGrotto && !isHidden && /^pickup$/i.test(prefix);
+    const isShop = !isGrotto && !isHidden && !isPickup && (
+      /^mart$|^shop$|^vendor$|^bp$/i.test(prefix) ||
+      /^(?:🛒|🏪|🏬|🏛)/u.test(st) ||
+      /\b(?:PokéMart|Department Store|Dept\.|Shopping Mall|PWT)\b/i.test(cleanLead)
+    );
+    const isSpecial = !isShop && !isHidden && !isPickup && !isGrotto && (
+      /^(?:⭐|🎁|🤝|💎|🔮|🗝|👗|🧬|⚔|💊|🪶)/u.test(st) ||
+      /\b(?:Gift|Reward|Mega|Boss|Trade|Event)\b/i.test(cleanLead)
+    );
+
     const cat = isShop ? 'shop' : (isSpecial ? 'special' : 'world');
+    let badgeLbl = 'World';
+    let badgeCls = 'is-world';
+    let badgeIc = 'map';
+    if (isShop) { badgeLbl = 'Mart'; badgeCls = 'is-mart'; badgeIc = 'mart'; }
+    else if (isHidden) { badgeLbl = 'Hidden'; badgeCls = 'is-hidden'; badgeIc = 'search'; }
+    else if (isGrotto) { badgeLbl = 'Grotto'; badgeCls = 'is-grotto'; badgeIc = 'grotto'; }
+    else if (isPickup) { badgeLbl = 'Pickup'; badgeCls = 'is-pickup'; badgeIc = 'bag'; }
+    else if (isSpecial) {
+      badgeLbl = /^💎/.test(st) ? 'Mega' : (/Gift|Reward/i.test(cleanLead) ? 'Gift' : 'Event');
+      badgeCls = 'is-special';
+      badgeIc = /^💎/.test(st) ? 'mega' : 'gift';
+    }
+
+    // Strip redundant "[Hidden]" tag when badge already says Hidden
+    bodyTxt = bodyTxt.replace(/\s*\[Hidden\]/gi, '').trim();
+
+    // Extract trailing quantity (e.g. "×3") into a crisp tabular pill
+    let qtyTxt = '';
+    const qtyM = bodyTxt.match(/\s*(×\s*\d+)\s*$/);
+    if (qtyM) {
+      qtyTxt = qtyM[1].replace(/\s+/g, '');
+      bodyTxt = bodyTxt.slice(0, qtyM.index).trim();
+    }
+
+    // Split parenthetical subtitle or em-dash subtitle cleanly for fast scanning
+    let mainTitle = bodyTxt;
+    let subTitle = '';
+    const parenM = bodyTxt.match(/^(.+?)\s*\(([^()]{3,})\)\s*$/);
+    if (parenM && parenM[1].trim().length >= 3) {
+      mainTitle = parenM[1].trim();
+      subTitle = parenM[2].trim();
+    } else if (bodyTxt.includes(' — ')) {
+      const idxDash = bodyTxt.indexOf(' — ');
+      mainTitle = bodyTxt.slice(0, idxDash).trim();
+      subTitle = bodyTxt.slice(idxDash + 3).trim();
+    }
+    if (fullTip && fullTip !== mainTitle && fullTip !== bodyTxt && !subTitle && mainTitle.endsWith('…')) {
+      mainTitle = fullTip;
+    }
+
     const anc = _resolveItemSourceAnchor(st, ik) || (fullTip ? _resolveItemSourceAnchor(fullTip, ik) : '');
-    const tipTxt = fullTip ? (fullTip + (anc ? ' · Click to jump to guide' : '')) : (anc ? 'Click to jump to guide' : '');
-    const tipAttr = tipTxt ? ` title="${esc(tipTxt)}"` : '';
     const jumpAttr = anc ? ` data-guide-jump="${esc(anc)}"` : '';
-    const linkCls = anc ? ' gm-loc-link' : '';
-    const catCls = isShop ? ' gm-loc-shop' : (isSpecial ? ' gm-loc-special' : '');
-    const colon = st.indexOf(':');
-    const inner = (colon > 0 && colon < 26)
-      ? `<b>${esc(st.slice(0, colon))}</b> <span class="gm-loc-meta">${esc(st.slice(colon + 1).trim())}</span>`
-      : esc(st);
-    return { cat, html: `<span class="gm-loc-chip${catCls}${linkCls}" data-gm-item="1" data-gm-tab="${cat}" data-q="${esc((st + ' ' + fullTip).toLowerCase())}"${jumpAttr}${tipAttr}>${inner}</span>` };
+    const linkCls = anc ? ' is-link' : '';
+    const tipAttr = (fullTip && fullTip !== mainTitle && fullTip !== subTitle) ? ` title="${esc(fullTip)}"` : '';
+    const badgeHtml = `<span class="gm-loc-badge ${badgeCls}"><svg class="ui-ic" aria-hidden="true"><use href="#ic-${badgeIc}"/></svg><span>${badgeLbl}</span></span>`;
+    const subHtml = subTitle ? `<span class="gm-loc-sub">${esc(subTitle)}</span>` : '';
+    const rightHtml = (qtyTxt || anc)
+      ? `<span class="gm-loc-right">${qtyTxt ? `<span class="gm-loc-qty">${esc(qtyTxt)}</span>` : ''}${anc ? '<span class="gm-loc-arrow" aria-hidden="true">→</span>' : ''}</span>`
+      : '';
+    return {
+      cat,
+      html: `<div class="gm-loc-row${linkCls}" data-gm-item="1" data-gm-tab="${cat}" data-q="${esc((st + ' ' + fullTip).toLowerCase())}"${jumpAttr}${tipAttr}>` +
+        `${badgeHtml}<div class="gm-loc-txt"><span class="gm-loc-name">${esc(mainTitle)}</span>${subHtml}</div>${rightHtml}</div>`
+    };
   });
   const shopCnt = srcItems.filter(x => x.cat === 'shop').length;
   const worldCnt = srcItems.filter(x => x.cat === 'world').length;
@@ -3157,13 +3217,13 @@ function openItemModal(itemKey, restoreScroll) {
       (specCnt ? `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchCompTab(this,'special')">Gifts &amp; Events <span>${specCnt}</span></button>` : '') +
       `</div>`
     : `<div class="gm-sec-ttl">📍 Where to Find / Buy <span class="gm-sec-cnt">${srcItems.length}</span></div>`;
-  const itemSearch = srcItems.length >= 8
+  const itemSearch = srcItems.length >= 6
     ? `<input type="search" class="gm-search-inp" placeholder="Filter locations…" oninput="_gmFilterList(this)" aria-label="Filter item locations">`
     : '';
   const srcSecHtml = srcItems.length
     ? `<div class="gm-comp-sec" data-active-tab="all">` +
       `<div class="gm-comp-toolbar">${itemTabs}${itemSearch}</div>` +
-      `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-chip-wrap gm-list-scroll sc-mask-y">${srcItems.map(x => x.html).join('')}<div class="gm-empty-state" hidden>No matching locations.</div></div></div>` +
+      `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-loc-rows gm-list-scroll sc-mask-y">${srcItems.map(x => x.html).join('')}<div class="gm-empty-state" hidden>No matching locations.</div></div></div>` +
       `</div>`
     : `<div class="gm-empty-box">Obtained via story events, gifts, or NPCs — check chapter checklists &amp; maps.</div>`;
   const body = `<div class="gm-comp-card gm-item-hero">` +
