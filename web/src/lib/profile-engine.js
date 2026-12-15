@@ -1041,11 +1041,18 @@ export function initProfileEngine(deps) {
     const liveTools = document.getElementById('pf-ls-live-tools');
     const lsCard = document.getElementById('pf-ls-card');
     const liveBar = document.getElementById('ls-live-bar');
+    const isRetrying = (state === 'error' && !!(_ws || _wsRetryTimer || _wsDiscovering));
     if (pill) {
       pill.className = 'pf-pill ' + (state === 'live' ? 'is-ok' : state === 'connecting' ? 'is-warn' : state === 'error' ? 'is-err' : '');
-      pill.textContent = state === 'live' ? '● Live' : state === 'connecting' ? 'Connecting…' : state === 'error' ? 'Retrying…' : 'Offline';
+      pill.textContent = state === 'live'
+        ? '● Live'
+        : state === 'connecting'
+          ? 'Connecting…'
+          : state === 'error'
+            ? (isRetrying ? 'Retrying…' : 'Offline')
+            : 'Offline';
     }
-    const activeConn = (state === 'live' || state === 'connecting');
+    const activeConn = (state === 'live' || state === 'connecting' || isRetrying);
     if (btn) {
       btn.textContent = activeConn ? 'Disconnect' : 'Connect';
       btn.classList.toggle('is-disconnect', activeConn);
@@ -1058,7 +1065,7 @@ export function initProfileEngine(deps) {
     if (lsCard) {
       lsCard.dataset.lsState = state || 'idle';
       lsCard.classList.toggle('is-live', on);
-      lsCard.classList.toggle('is-connecting', state === 'connecting');
+      lsCard.classList.toggle('is-connecting', state === 'connecting' || isRetrying);
     }
     if (liveTools) liveTools.hidden = !on;
     if (snapBtn) snapBtn.disabled = !on;
@@ -1066,7 +1073,7 @@ export function initProfileEngine(deps) {
     if (dlBtn) dlBtn.disabled = !on;
     if (liveBar) liveBar.hidden = !on;
     document.body.classList.toggle('ls-bar-open', !!on);
-    pfSyncTopDot(state);
+    pfSyncTopDot(isRetrying ? 'connecting' : state);
   }
 
   function lsHandleSnapshot(s) {
@@ -1680,9 +1687,10 @@ export function initProfileEngine(deps) {
         _wsResolvedUrl = '';
         lsSetUi('off', 'Disconnected.');
       } else {
-        lsSetUi('error', `Connection closed — retrying in ${Math.round(_wsRetryMs / 1000)}s…`);
+        const waitSec = Math.round(_wsRetryMs / 1000);
         _wsRetryTimer = setTimeout(() => lsConnect(_wsHost), _wsRetryMs);
         _wsRetryMs = Math.min(12000, Math.round(_wsRetryMs * 1.5));
+        lsSetUi('error', `Connection closed — retrying in ${waitSec}s…`);
       }
     };
   }
@@ -2987,15 +2995,32 @@ export function initProfileEngine(deps) {
     }
   };
 
-  window.pfClearSyncedData = function() {
-    if (!confirm('Clear imported save / LiveSync data from Profile? Manual guide checkboxes stay intact.')) return;
-    PF.source = 'manual'; PF.trainer = null; PF.tid = null; PF.money = null;
+  function pfResetSyncedData(opts) {
+    const hadSynced = PF.source !== 'manual' || PF.trainer != null || PF.tid != null ||
+      (PF.caughtIds && PF.caughtIds.length) || (PF.seenIds && PF.seenIds.length) ||
+      (PF.shinySpeciesIds && PF.shinySpeciesIds.length) || (PF.ownedForms && PF.ownedForms.length) ||
+      (PF.ownedItemIds && PF.ownedItemIds.length) || (PF.trainerWins && PF.trainerWins.length) ||
+      PF.unovaBadgeMask || PF.johtoBadgeMask || PF.firstLeague || PF.johtoLeague;
+    if (opts && opts.onlyIfSynced && !hadSynced) return;
+    PF.source = 'manual'; PF.trainer = null; PF.tid = null; PF.sid = null; PF.money = null;
+    PF.playSeconds = 0; PF.difficulty = null; PF.starter = null; PF.zoneId = null; PF.season = null;
     PF.caughtIds = []; PF.seenIds = []; PF.shinySpeciesIds = []; PF.ownedForms = [];
-    PF.ownedItemIds = []; PF.trainerWins = []; PF.party = []; PF.boxes = {};
+    PF.ownedItemIds = []; PF.trainerWins = []; PF.activeFlags = []; PF.workVars = {};
+    PF.grottoVisitedMask = 0; PF.completedTradeIds = []; PF.visitedZones = [];
+    PF.party = []; PF.boxes = {};
     PF.unovaBadgeMask = 0; PF.johtoBadgeMask = 0; PF.firstLeague = false; PF.johtoLeague = false;
-    savePfState();
+    if (opts && opts.silent && (!PF.manualParty || !PF.manualParty.length) && (!PF.journal || !PF.journal.length)) {
+      try { localStorage.removeItem(PF_STORE_KEY); } catch (e) {}
+    } else {
+      savePfState();
+    }
     pfRenderAll();
     pfSyncTopDot();
+  }
+
+  window.pfClearSyncedData = function() {
+    if (!confirm('Clear imported save / LiveSync data from Profile? Manual guide checkboxes stay intact.')) return;
+    pfResetSyncedData();
   };
 
   // =========================================================================
@@ -4235,6 +4260,7 @@ export function initProfileEngine(deps) {
   window.BB2Profile = {
     getState: () => PF,
     getProgressBreakdown: pfGetProgressBreakdown,
+    clearSyncedData: pfResetSyncedData,
     parseSave: parseBb2Save,
     importSaveBytes: pfImportSaveBytes,
     connectLiveSync: lsConnect,
