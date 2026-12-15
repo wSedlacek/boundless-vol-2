@@ -1100,14 +1100,112 @@ def unpack_snapshot(
     )
 
 
+def sync_pokedex_entries_in_snapshot(
+    snapshot_zip: Path = DEFAULT_SNAPSHOT,
+    web_dir: Path = DEFAULT_WEB,
+    rom_ani_path: Path = DEFAULT_ROM_ANI,
+) -> None:
+    """Sync curated Pokédex entries (base species, regional/alt forms & all 130 Megas) from
+    `data/redux/pokedex_entries.json` into `docs/redux/guide_assets.zip` and `web/`."""
+    dex_json_path = REPO / 'data' / 'redux' / 'pokedex_entries.json'
+    cur_data = json.loads(dex_json_path.read_text(encoding='utf-8'))
+    cur_sp = cur_data.get('species', {})
+    cur_forms = cur_data.get('forms', {})
+    cur_megas = cur_data.get('megas', {})
+
+    unpack_snapshot(snapshot_zip, web_dir, rom_ani_path)
+    pub_dir = web_dir / 'public'
+    gen_dir = web_dir / 'src' / 'generated'
+    meta_path = gen_dir / 'meta.json'
+    meta = json.loads(meta_path.read_text(encoding='utf-8'))
+
+    old_dex_rel = meta['data']['dex']
+    old_idx_rel = meta['data']['dexIdx']
+    dex_list = json.loads((pub_dir / old_dex_rel).read_text(encoding='utf-8'))
+
+    updated_megas = 0
+    updated_forms = 0
+    updated_base = 0
+    for p in dex_list:
+        nat = int(p['d'])
+        fm = int(p.get('f', 0))
+        rec = None
+        if fm > 0:
+            rec = cur_megas.get(f'{nat}:{fm}')
+            if rec:
+                updated_megas += 1
+            else:
+                rec = cur_forms.get(f'{nat}:{fm}')
+                if rec:
+                    updated_forms += 1
+        else:
+            rec = cur_sp.get(str(nat))
+            if rec:
+                updated_base += 1
+        if rec and rec.get('text_full'):
+            p['ds'] = ' '.join(rec['text_full'].replace('\n', ' ').split())
+            p['dg'] = rec.get('source_game', '')
+
+    dex_raw = json.dumps(dex_list, separators=(',', ':'))
+    dex_idx_list = [
+        {
+            'i': p['i'],
+            'd': p['d'],
+            'n': p['n'],
+            's': p['s'],
+            't': p['t'],
+            'ct': p.get('ct', ''),
+            'ab': p.get('ab', []),
+            'st': p['st'],
+            'ob': p['ob'],
+            'ds': p.get('ds', ''),
+            'r': p.get('r', 0),
+            'c': p.get('c', 0),
+            'm': p.get('m', 0),
+            'nt': p.get('nt', 0),
+            'lg': p.get('lg', 0),
+            'ms': p.get('ms', ''),
+            'hw': 1 if p.get('lc') else 0,
+            'ml': len(p.get('ls') or ()),
+        }
+        for p in dex_list
+    ]
+    dex_idx_json = json.dumps(dex_idx_list, separators=(',', ':'))
+
+    # Remove old hashed dex/dex_idx files and emit fresh content-hashed bundles
+    for old_rel in (old_dex_rel, old_idx_rel):
+        old_p = pub_dir / old_rel
+        if old_p.exists():
+            old_p.unlink()
+
+    new_dex_rel = f'data/dex.{sha8(dex_raw)}.json'
+    new_idx_rel = f'data/dex_idx.{sha8(dex_idx_json)}.json'
+    (pub_dir / new_dex_rel).write_text(dex_raw, encoding='utf-8')
+    (pub_dir / new_idx_rel).write_text(dex_idx_json, encoding='utf-8')
+    meta['data']['dex'] = new_dex_rel
+    meta['data']['dexIdx'] = new_idx_rel
+    meta_path.write_text(json.dumps(meta, separators=(',', ':')), encoding='utf-8')
+
+    _write_snapshot_zip(web_dir, snapshot_zip)
+    print(
+        f'Synced Pokédex entries -> {snapshot_zip} '
+        f'({updated_base} base, {updated_forms} regional/alt forms, {updated_megas} Megas; '
+        f'dex={new_dex_rel}, dexIdx={new_idx_rel})'
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description='Unpack committed ROM asset snapshot into the Svelte web app.')
     ap.add_argument('--unpack', action='store_true', default=True, help='Unpack docs/redux/guide_assets.zip into web/ (default)')
+    ap.add_argument('--sync-pokedex', action='store_true', default=False, help='Sync data/redux/pokedex_entries.json into guide_assets.zip & web/')
     ap.add_argument('--snapshot', type=Path, default=DEFAULT_SNAPSHOT)
     ap.add_argument('--rom-ani', type=Path, default=DEFAULT_ROM_ANI)
     ap.add_argument('--web', type=Path, default=DEFAULT_WEB)
     args = ap.parse_args()
-    unpack_snapshot(args.snapshot, args.web, args.rom_ani)
+    if args.sync_pokedex:
+        sync_pokedex_entries_in_snapshot(args.snapshot, args.web, args.rom_ani)
+    else:
+        unpack_snapshot(args.snapshot, args.web, args.rom_ani)
 
 
 if __name__ == '__main__':

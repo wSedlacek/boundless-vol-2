@@ -856,3 +856,31 @@ Hook_TC_LoadBackScreen:
     push {lr}
     bl   c_hook_tc_load_back_screen
     pop  {pc}
+
+@ ============================================================================
+@ Feature 9: In-Game Mega / Primal / Ultra / Gigantamax Pokédex Hooks (AL[4])
+@ ============================================================================
+
+.global Hook_Dex_GetFormCount
+.thumb_func
+.align 2
+Hook_Dex_GetFormCount:
+    push {lr}
+    bl   c_hook_dex_get_form_count
+    pop  {pc}
+
+.global Hook_Dex_FormMsgId
+.thumb_func
+.align 2
+Hook_Dex_FormMsgId:
+    push {lr}
+    bl   c_hook_dex_form_msg_id
+    pop  {pc}
+
+.global Hook_Dex_RegisterForm
+.thumb_func
+.align 2
+Hook_Dex_RegisterForm:
+    push {lr}
+    bl   c_hook_dex_register_form
+    pop  {pc}

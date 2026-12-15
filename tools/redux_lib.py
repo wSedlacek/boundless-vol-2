@@ -1034,15 +1034,15 @@ def encode_gen5_dialogue_codes(text: str) -> list[int]:
 
 
 def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes:
-    """Replace specific strings in a single-section Gen 5 text container (a/0/0/3),
-    preserving every untouched string verbatim and encrypting patched strings cleanly."""
+    """Replace or append specific strings in a single-section Gen 5 text container (a/0/0/2, a/0/0/3),
+    preserving every untouched string verbatim and encrypting patched/appended strings cleanly."""
     sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
     assert sec_cnt == 1 and sec_off == 16, f'Unexpected Gen 5 text header: sec_cnt={sec_cnt}, sec_off={sec_off}'
+    new_str_cnt = max(str_cnt, (max(replacements) + 1) if replacements else str_cnt)
     entries: list[tuple[bytes, int, int]] = []
-    for i in range(str_cnt):
-        off, length, flags = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
-        if i in replacements:
-            codes = encode_gen5_dialogue_codes(replacements[i])
+    for i in range(new_str_cnt):
+        if i in replacements or i >= str_cnt:
+            codes = encode_gen5_dialogue_codes(replacements.get(i, ''))
             n_codes = len(codes)
             key = (0x2983 * (i + 3)) & 0xFFFF
             enc = []
@@ -1052,10 +1052,11 @@ def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes
             blob = struct.pack(f'<{n_codes}H', *enc)
             entries.append((blob, n_codes, 0))
         else:
+            off, length, flags = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
             pos = sec_off + off
             entries.append((raw[pos : pos + length * 2], length, flags))
 
-    header_table_sz = 4 + str_cnt * 8
+    header_table_sz = 4 + new_str_cnt * 8
     cur_off = header_table_sz
     table_buf = bytearray()
     str_buf = bytearray()
@@ -1064,7 +1065,7 @@ def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes
         str_buf.extend(blob)
         cur_off += len(blob)
     sec_sz = header_table_sz + len(str_buf)
-    out = bytearray(struct.pack('<HHIII', sec_cnt, str_cnt, sec_sz, unk, sec_off))
+    out = bytearray(struct.pack('<HHIII', sec_cnt, new_str_cnt, sec_sz, unk, sec_off))
     out.extend(struct.pack('<I', sec_sz))
     out.extend(table_buf)
     out.extend(str_buf)

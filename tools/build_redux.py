@@ -326,16 +326,38 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_003] = n003.save()
         print(f'  Patched a/0/0/3: {len(dlg_cfg["hints"])} Law 2 Gym Guide dialogue briefings updated')
 
-    # Step 7c: Apply Curated All-Game Pokédex Entries (a/0/0/2[442] & a/0/0/2[444])
-    dex_cfg = load_json('pokedex_entries.json', {'bank442_overrides': {}})
+    # Step 7c: Apply Curated All-Game Pokédex Entries (a/0/0/2[442], [444], [450] names, [451] heights, [471] weights)
+    dex_cfg = load_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
     dex_ov = {int(k): str(v) for k, v in dex_cfg.get('bank442_overrides', {}).items()}
-    if dex_ov:
-        n002.files[442] = patch_gen5_dialogue_table(bytes(n002.files[442]), dex_ov)
-        dex_ov_444 = {k: v for k, v in dex_ov.items() if 1 <= k <= 493}
-        if dex_ov_444:
-            n002.files[444] = patch_gen5_dialogue_table(bytes(n002.files[444]), dex_ov_444)
+    dex_ov_450 = {int(k): str(v) for k, v in dex_cfg.get('bank450_overrides', {}).items()}
+    dex_ov_451: dict[int, str] = {}
+    dex_ov_471: dict[int, str] = {}
+    for mrec in dex_cfg.get('megas', {}).values():
+        mi = int(mrec['bank442_idx'])
+        msid = int(mrec['rom_sid'])
+        mform = int(mrec['form'])
+        form_ptr = struct.unpack_from('<H', n016.files[msid], 0x1C)[0]
+        dm, hg = struct.unpack_from('<HH', n016.files[form_ptr + mform - 1], 0x24)
+        inches = int(round(dm * 3.93700787))
+        dex_ov_451[mi] = f"{inches // 12}'{inches % 12:02d}\""
+        dex_ov_471[mi] = f'{round(hg * 0.220462262, 1):.1f} lbs.'
+    if dex_ov or dex_ov_450:
+        if dex_ov:
+            n002.files[442] = patch_gen5_dialogue_table(bytes(n002.files[442]), dex_ov)
+            dex_ov_444 = {k: v for k, v in dex_ov.items() if 1 <= k <= 493}
+            if dex_ov_444:
+                n002.files[444] = patch_gen5_dialogue_table(bytes(n002.files[444]), dex_ov_444)
+        if dex_ov_450:
+            n002.files[450] = patch_gen5_dialogue_table(bytes(n002.files[450]), dex_ov_450)
+        if dex_ov_451:
+            n002.files[451] = patch_gen5_dialogue_table(bytes(n002.files[451]), dex_ov_451)
+        if dex_ov_471:
+            n002.files[471] = patch_gen5_dialogue_table(bytes(n002.files[471]), dex_ov_471)
         rom.files[fid_002] = n002.save()
-        print(f'  Patched a/0/0/2[442,444]: {len(dex_ov)} curated Pokédex entries updated (BW2 forward-key encrypted)')
+        print(
+            f'  Patched a/0/0/2[442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
+            f'+ {len(dex_ov_450)} Mega form names/heights/weights updated (BW2 forward-key encrypted)'
+        )
 
     # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
     print(f'=== Step 8: Save Layer 2a Redux ROM to {out_rom_path} ===')
