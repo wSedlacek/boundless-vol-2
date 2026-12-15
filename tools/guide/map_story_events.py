@@ -20,8 +20,8 @@ DROP_DUPLICATE_EVENT_PINS: dict[int, list[tuple[str, str]]] = {
     339:  [('Battle: School Kid Alberta', 'Gimmighoul')],  # Keep Event Battle: School Kid Alberta
     120:  [('Battle: Shadow Triad', 'Sneasler')],       # Keep East Exit Event Battle: Shadow Triad (84.1, 81.2)
     515:  [('Battle: Black Belt Rocky', 'Gigalith')],   # Keep Event Battle: Black Belt Rocky
-    324:  [('Event Battle: Backpacker Grunt', 'Scrafty')],  # Keep single unified Wellspring Cave Team Skull ambush (handled by keep_first)
-    1182: [('Battle: Boss Trainer Grunt', 'Muk')],      # Keep Event Battle: Boss Trainer Grunt
+    324:  [('Event Battle: Team Skull Grunt', 'Scrafty')],  # Keep single unified Wellspring Cave Team Skull ambush (handled by keep_first)
+    1182: [('Battle: Team Rocket Grunt', 'Muk')],      # Keep Event Battle: Team Rocket Grunt
     552:  [('Full Party Healer', 'Team Plasma'), ('Story Event', 'This is the place')],
     517:  [('Story Event', 'mysterious presence')],
 }
@@ -719,7 +719,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     ],
     324: [
         {
-            'match': ('Backpacker Grunt', 'Scrafty'),
+            'match': ('Team Skull Grunt', 'Scrafty'),
             'label': 'Rescuing Lillie & Nebby from Team Skull',
             'sub': 'Defeat the Team Skull Grunts cornering Lillie & Nebby inside Wellspring Cave.',
             'beat': {
@@ -1107,13 +1107,13 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     ],
     1055: [
         {
-            'match': ('Boss Trainer Grunt', 'Drapion'),
+            'match': ('Team Rocket Grunt', 'Drapion'),
             'label': 'Team Rocket Grunt Outside Dragon’s Den',
-            'sub': 'Guards the northern water approach to Dragon’s Den (Lv 84 Grimmsnarl).',
+            'sub': 'Guards the northern water approach to Dragon’s Den (Lv 78 Grimmsnarl).',
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1055, 'order': 5,
                 'badge': 'EVENT BATTLE · BLACKTHORN CITY', 'title': 'Team Rocket Sentry Outside Dragon’s Den',
-                'body': 'North of **Blackthorn Gym**, a **Team Rocket Boss Grunt** stands guard by the lake leading to **Dragon’s Den**, wielding a fierce Lv 82–84 Dark-type trio (**Drapion**, **Mandibuzz**, **Grimmsnarl**).',
+                'body': 'North of **Blackthorn Gym**, a **Team Rocket Boss Grunt** stands guard by the lake leading to **Dragon’s Den**, wielding a fierce Lv 76–78 Dark-type trio (**Drapion**, **Mandibuzz**, **Grimmsnarl**).',
                 'tids': [1205],
             },
         },
@@ -1150,13 +1150,13 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     # =========================================================================
     1182: [
         {
-            'match': ('Boss Trainer Grunt', 'Muk'),
+            'match': ('Team Rocket Grunt', 'Muk'),
             'label': 'Team Rocket Guard at Dragon Shrine & Zygarde',
             'sub': 'Clear the Rocket guard at Dragon’s Den as Zygarde slithers deeper into the cavern.',
             'beat': {
                 'ch': 'ch-13', 'placement': 'area', 'zid': 1182, 'order': 10,
                 'badge': 'EVENT BATTLE · DRAGON’S DEN', 'title': 'Team Rocket Intruder at Dragon Shrine & Zygarde',
-                'body': 'Surfing into **Dragon’s Den**, a **Team Rocket Grunt** (Lv 82 **Muk** & Lv 84 Life Orb **Sneasler**) blocks the shrine while **Zygarde** slithers deeper into the sacred cavern—clear the guard to claim the Dragon Shrine’s blessing and your **Gift Extreme Speed Dratini**!',
+                'body': 'Surfing into **Dragon’s Den**, a **Team Rocket Grunt** (Lv 76 **Muk** & Lv 78 **Sneasler**) blocks the shrine while **Zygarde** slithers deeper into the sacred cavern—clear the guard to claim the Dragon Shrine’s blessing and your **Gift Extreme Speed Dratini**!',
                 'tids': [1206],
             },
         },
@@ -1165,7 +1165,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Silver', 'Weavile'),
             'label': 'Rival Silver #3 (Johto Victory Road 3F)',
-            'sub': 'Final Lv 90 Rival Showdown against Silver before Indigo Plateau.',
+            'sub': 'Final Lv 87 Rival Showdown against Silver before Indigo Plateau.',
             'link_to': 'sd-tr-1260',
         },
     ],
