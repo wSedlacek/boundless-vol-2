@@ -45,7 +45,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   width: 100%;
   max-width: 1260px;
   margin: 0 auto;
-  padding-top: var(--nav-h, 94px);
+  padding-top: var(--nav-h, 44px);
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -175,15 +175,19 @@ html[data-theme="dark"] .tbl-scroll {
 .dex-sheet > *, .gm-tr-grid > *, .rs-body > *, .mp-dossier-grid > *, .hb-grid > * {
   min-width: 0;
 }
-/* Sticky Interactive Guide Header + Milestone Journey Path + Sticky Companion Ribbon */
-:root { --nav-h: 94px; --qx-h: 33px; --topbar-h: 127px; --hdr-offset: 147px; --scroll-bot-pad: 52px; }
-html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"] { --nav-h: 44px; --qx-h: 33px; --topbar-h: 77px; --hdr-offset: 97px; }
+/* Sticky Interactive Guide Header + Sticky Companion Ribbon + Walkthrough Journey Track */
+:root { --nav-h: 44px; --qx-h: 33px; --journey-h: 48px; --topbar-h: 125px; --hdr-offset: 137px; --scroll-bot-pad: 52px; }
+html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"] { --journey-h: 0px; --topbar-h: 77px; --hdr-offset: 89px; }
 html {
-  scroll-padding-top: var(--hdr-offset, 126px);
+  scroll-padding-top: var(--hdr-offset, 139px);
   scroll-padding-bottom: var(--scroll-bot-pad, 52px);
 }
-[id], .chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .milestone-page, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex, #vol-profile, #vol-patcher, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card {
-  scroll-margin-top: var(--hdr-offset, 126px);
+[id], .milestone-page, #vol-profile, #vol-patcher, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card {
+  scroll-margin-top: var(--hdr-offset, 139px);
+  scroll-margin-bottom: var(--scroll-bot-pad, 52px);
+}
+.chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .ts-section, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex {
+  scroll-margin-top: calc(var(--topbar-h, 127px) - 14px);
   scroll-margin-bottom: var(--scroll-bot-pad, 52px);
 }
 #view-guide, #view-ref, #view-dex, #view-profile, #view-patcher {
@@ -221,6 +225,10 @@ section.lazy-sec img.img-shimmer {
 @media (prefers-reduced-motion: reduce) {
   img.img-shimmer { animation: none; }
 }
+html[data-view="dex"] #journey-dock,
+html[data-view="ref"] #journey-dock,
+html[data-view="profile"] #journey-dock,
+html[data-view="patcher"] #journey-dock,
 html[data-view="dex"] #journey-sc,
 html[data-view="ref"] #journey-sc,
 html[data-view="profile"] #journey-sc,
@@ -456,7 +464,16 @@ html[data-diff="challenge"] .tb-diff-btn {
   border-color: #ef4444; color: #b91c1c; background: #fef2f2;
 }
 .tb-dd-btn:hover { filter: brightness(0.97); }
-/* Row 2: Interactive Milestone Journey Progress Path */
+/* Row 3 (Walkthrough Only): Interactive Milestone Journey Progress Path */
+.journey-dock {
+  position: sticky;
+  top: calc(var(--nav-h, 44px) + var(--qx-h, 33px));
+  z-index: 54;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0 16px 4px;
+  overscroll-behavior: none;
+}
 .journey-sc {
   position: relative; overflow: visible; border-radius: 0;
   width: 100%; max-width: 1228px; margin: 0 auto;
@@ -518,13 +535,13 @@ html[data-diff="challenge"] .tb-diff-btn {
   background: #cbd5e1; pointer-events: none;
 }
 @media (max-width: 960px) {
+  .journey-dock { padding: 0; }
   .journey-sc {
     max-width: none; width: auto;
     overflow: hidden;
-    margin: 4px -16px -6px;
-    border-top: 1px solid #e2e8f0;
+    margin: 0;
+    border-top: 0;
   }
-  html[data-theme="dark"] .journey-sc { border-top-color: #27272a; }
   .journey-bar { overflow-x: auto; overflow-y: hidden; padding: 0; margin: 0; }
   .journey-inner { --j-pad-top: 12px; min-width: 560px; height: 42px; padding: var(--j-pad-top) 16px 0; }
   .journey-track { left: 28px; right: 28px; }
@@ -551,7 +568,6 @@ html[data-diff="challenge"] .tb-diff-btn {
 }
 @media (max-width: 940px) and (min-width: 721px) {
   .topbar { padding: 6px 10px 6px; }
-  .journey-sc { margin: 4px -10px -6px; }
   .topbar-row1 { gap: 6px; flex-wrap: nowrap; }
   .topbar-left { gap: 6px; }
   .topbar-tools { gap: 4px; flex-wrap: nowrap; }

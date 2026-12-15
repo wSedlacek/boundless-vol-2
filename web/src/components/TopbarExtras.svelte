@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { initLang, getLang, setLang, SUPPORTED_LANGS, t, onLangChange, onTranslateBusyChange, type GuideLang } from '../lib/i18n';
+  import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onLangChange, onTranslateBusyChange, type GuideLang } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
 
   interface MiniPartyMon {
@@ -236,6 +236,9 @@
       {#if translating}<i class="qx-tr-dot" aria-hidden="true"></i>{/if}
       <select
         value={lang}
+        onpointerdown={() => preloadLangPacks()}
+        ontouchstart={() => preloadLangPacks()}
+        onfocus={() => preloadLangPacks()}
         onchange={(e) => setLang((e.currentTarget as HTMLSelectElement).value as GuideLang)}
       >
         {#each SUPPORTED_LANGS as item}

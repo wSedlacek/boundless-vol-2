@@ -178,8 +178,9 @@
 </script>
 
 <div class="page-shell">
-  <Topbar />
-  <TopbarExtras />
+  <Topbar>
+    <TopbarExtras />
+  </Topbar>
   <WalkthroughView />
   <ReferenceView />
   <PokedexView />

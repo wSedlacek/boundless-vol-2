@@ -89,11 +89,16 @@ interface LoadedPack {
   lower: Map<string, string>;
 }
 
-const loadedPacks: Partial<Record<Exclude<GuideLang, 'en'>, LoadedPack>> = {};
-const inFlightPacks: Partial<Record<Exclude<GuideLang, 'en'>, Promise<LoadedPack | null>>> = {};
+type NonEnLang = Exclude<GuideLang, 'en'>;
+const NON_EN_LANGS: readonly NonEnLang[] = ['fr', 'it', 'es', 'ja'];
+
+const loadedPacks: Partial<Record<NonEnLang, LoadedPack>> = {};
+const prefetchedRawPacks: Partial<Record<NonEnLang, string>> = {};
+const inFlightFetches: Partial<Record<NonEnLang, Promise<string | null>>> = {};
+const inFlightPacks: Partial<Record<NonEnLang, Promise<LoadedPack | null>>> = {};
 
 export function registerStaticLangPack(
-  lang: Exclude<GuideLang, 'en'>,
+  lang: NonEnLang,
   entries: Record<string, string>
 ): LoadedPack {
   const exact = new Map<string, string>();
@@ -106,6 +111,7 @@ export function registerStaticLangPack(
   }
   const pack: LoadedPack = { exact, lower };
   loadedPacks[lang] = pack;
+  delete prefetchedRawPacks[lang];
   return pack;
 }
 
@@ -115,27 +121,108 @@ export function isLangPackLoaded(lang: GuideLang): boolean {
 
 const PACK_VERSION = '3';
 
-function packUrlFor(lang: Exclude<GuideLang, 'en'>): string {
+function packUrlFor(lang: NonEnLang): string {
   const base = (import.meta as any)?.env?.BASE_URL || './';
   const normBase = base.endsWith('/') ? base : `${base}/`;
   return `${normBase}i18n/${lang}.json?v=${PACK_VERSION}`;
 }
 
-export async function ensureLangPackLoaded(
-  lang: Exclude<GuideLang, 'en'>
-): Promise<LoadedPack | null> {
+function getOrderedPreloadLangs(): NonEnLang[] {
+  const preferred: NonEnLang[] = [];
+  try {
+    const navLangs: string[] = [];
+    if (typeof navigator !== 'undefined') {
+      if (Array.isArray(navigator.languages)) navLangs.push(...navigator.languages);
+      if (navigator.language) navLangs.push(navigator.language);
+    }
+    for (const raw of navLangs) {
+      const code = String(raw || '').toLowerCase().slice(0, 2) as NonEnLang;
+      if (NON_EN_LANGS.includes(code) && !preferred.includes(code)) {
+        preferred.push(code);
+      }
+    }
+  } catch {}
+  for (const l of NON_EN_LANGS) {
+    if (!preferred.includes(l)) preferred.push(l);
+  }
+  return preferred;
+}
+
+function fetchRawLangPack(
+  lang: NonEnLang,
+  fetchImpl: typeof fetch = fetch
+): Promise<string | null> {
+  if (loadedPacks[lang]) return Promise.resolve(null);
+  const cached = prefetchedRawPacks[lang];
+  if (cached !== undefined) return Promise.resolve(cached);
+  const inflight = inFlightFetches[lang];
+  if (inflight) return inflight;
+
+  const prom = (async () => {
+    try {
+      const resp = await fetchImpl(packUrlFor(lang), { credentials: 'same-origin' });
+      if (!resp.ok) return null;
+      const text = await resp.text();
+      if (!text) return null;
+      if (!loadedPacks[lang]) {
+        prefetchedRawPacks[lang] = text;
+      }
+      return text;
+    } catch {
+      return null;
+    } finally {
+      delete inFlightFetches[lang];
+    }
+  })();
+
+  inFlightFetches[lang] = prom;
+  return prom;
+}
+
+export function materializePrefetchedPack(lang: NonEnLang): LoadedPack | null {
   const existing = loadedPacks[lang];
   if (existing) return existing;
+  const rawText = prefetchedRawPacks[lang];
+  if (rawText === undefined) return null;
+  delete prefetchedRawPacks[lang];
+  try {
+    const raw = JSON.parse(rawText) as Record<string, string>;
+    if (!raw || typeof raw !== 'object') return null;
+    return registerStaticLangPack(lang, raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Pre-downloads all unloaded non-English packs as raw text in parallel (ordered
+ * with browser-preferred languages first) as soon as the user opens the language
+ * dropdown. Parsing & Map indexing stay deferred until a language is selected so
+ * the dropdown opens with zero main-thread jank, and selection is instant.
+ */
+export function preloadLangPacks(fetchImpl: typeof fetch = fetch): void {
+  if (typeof fetchImpl !== 'function') return;
+  for (const lang of getOrderedPreloadLangs()) {
+    if (loadedPacks[lang] || prefetchedRawPacks[lang] !== undefined || inFlightFetches[lang]) {
+      continue;
+    }
+    void fetchRawLangPack(lang, fetchImpl);
+  }
+}
+
+export async function ensureLangPackLoaded(
+  lang: NonEnLang,
+  fetchImpl: typeof fetch = fetch
+): Promise<LoadedPack | null> {
+  const ready = materializePrefetchedPack(lang);
+  if (ready) return ready;
   const inflight = inFlightPacks[lang];
   if (inflight) return inflight;
 
   const prom = (async () => {
     try {
-      const resp = await fetch(packUrlFor(lang), { credentials: 'same-origin' });
-      if (!resp.ok) return null;
-      const raw = (await resp.json()) as Record<string, string>;
-      if (!raw || typeof raw !== 'object') return null;
-      return registerStaticLangPack(lang, raw);
+      await fetchRawLangPack(lang, fetchImpl);
+      return materializePrefetchedPack(lang);
     } catch {
       return null;
     } finally {
@@ -486,7 +573,11 @@ export function applyFullGuideTranslation(lang: GuideLang): void {
 
   ensureObserverStarted();
 
-  // Pass 1: Instant 0ms synchronous pass (built-in UI dictionary + pack if already cached)
+  // If this pack finished pre-downloading while the dropdown was open,
+  // index it synchronously (~15ms) so Pass 1 translates everything in one shot!
+  materializePrefetchedPack(lang);
+
+  // Pass 1: Instant 0ms synchronous pass (built-in UI dictionary + pack if already ready)
   applyPackToTree(document.body, lang);
 
   // Pass 2: Lazily fetch ONLY this single language's static pack if not loaded yet

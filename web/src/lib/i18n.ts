@@ -5,8 +5,8 @@
  * UI chrome adapt dynamically.
  */
 
-import { applyFullGuideTranslation, onTranslateBusyChange } from './i18n-content';
-export { onTranslateBusyChange };
+import { applyFullGuideTranslation, onTranslateBusyChange, preloadLangPacks } from './i18n-content';
+export { onTranslateBusyChange, preloadLangPacks };
 
 export type GuideLang = 'en' | 'fr' | 'it' | 'es' | 'ja';
 
@@ -69,6 +69,30 @@ const DICT: Record<string, Record<GuideLang, string>> = {
 
   'ref.tutors': { en: 'Move Tutors Directory (69 Moves)', fr: 'Maîtres des Capacités (69)', it: 'Insegnamosse (69)', es: 'Tutores de Movimientos (69)', ja: '教え技一覧 (69)' },
   'ref.facilities': { en: 'Battle Facilities Roster Browser', fr: 'Lieux de Combat & Équipes', it: 'Strutture Lotta & Squadre', es: 'Instalaciones de Combate', ja: 'バトル施設・トレーナー一覧' },
+
+  'footer.title': {
+    en: 'Strategy Guide & National Pokédex',
+    fr: 'Guide Stratégique & Pokédex National',
+    it: 'Guida Strategica & Pokédex Nazionale',
+    es: 'Guía Estratégica y Pokédex Nacional',
+    ja: '完全攻略ガイド & 全国図鑑',
+  },
+  'footer.desc': {
+    en: 'Complete Unova & Johto walkthrough, interactive 3D route atlas, 1,372-entry National Pokédex, and 3DS LiveSync companion compiled directly from live ROM data.',
+    fr: 'Aventure complète d’Unys & Johto, atlas 3D interactif, Pokédex National de 1 372 entrées et compagnon 3DS LiveSync compilés directement depuis la ROM.',
+    it: 'Guida completa di Unima e Johto, atlante 3D interattivo, Pokédex Nazionale da 1.372 voci e companion 3DS LiveSync compilati direttamente dalla ROM.',
+    es: 'Guía completa de Teselia y Johto, atlas 3D interactivo, Pokédex Nacional de 1.372 entradas y asistente 3DS LiveSync compilados directamente desde la ROM.',
+    ja: 'イッシュ＆ジョウト完全攻略、3Dマップアトラス、全1,372種の全国図鑑、3DS LiveSyncコンパニオンをROMデータから直接生成。',
+  },
+  'footer.explore': { en: 'Explore', fr: 'Explorer', it: 'Esplora', es: 'Explorar', ja: 'ガイド' },
+  'footer.companion': { en: 'Companion', fr: 'Compagnon', it: 'Companion', es: 'Herramientas', ja: 'ツール' },
+  'footer.colophon': {
+    en: '100% original prose · Verified in-game DS sprites, maps & rosters',
+    fr: 'Textes 100 % originaux · Sprites, cartes et équipes DS vérifiés',
+    it: 'Testi 100% originali · Sprite, mappe e squadre DS verificati',
+    es: 'Textos 100% originales · Sprites, mapas y equipos DS verificados',
+    ja: '完全オリジナル解説・実機ROM準拠スプライト・マップ・トレーナーデータ',
+  },
 };
 
 let currentLang: GuideLang = 'en';

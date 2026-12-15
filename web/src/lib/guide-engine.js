@@ -35,6 +35,7 @@ import {
   computeTeamScouting,
 } from './trainer-dossier';
 import {
+  STICKY_SCROLL_GAP as _STICKY_SCROLL_GAP,
   STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL,
   computeStickyHeaderOffset,
 } from './sticky-scroll';
@@ -280,14 +281,18 @@ function hydrateImgsNow(root) {
 // Sticky Header Offset & Foolproof Scroll-To-Anchor Engine
 function getNavBarHeight() {
   const tb = document.getElementById('guide-topbar') || document.querySelector('.topbar');
-  return tb ? Math.floor(tb.getBoundingClientRect().height) : 94;
+  return tb ? Math.floor(tb.getBoundingClientRect().height) : 44;
 }
 function getRibbonHeight() {
   const qx = document.querySelector('.qx-ribbon');
   return qx ? Math.floor(qx.getBoundingClientRect().height) : 0;
 }
+function getJourneyHeight() {
+  const jd = document.getElementById('journey-dock');
+  return jd ? Math.floor(jd.getBoundingClientRect().height) : 0;
+}
 function getTopbarHeight() {
-  return getNavBarHeight() + getRibbonHeight();
+  return getNavBarHeight() + getRibbonHeight() + getJourneyHeight();
 }
 function getStickyHeaderOffset(el) {
   return computeStickyHeaderOffset(getTopbarHeight(), el);
@@ -380,22 +385,32 @@ function _schedStickyCardTitles() {
   });
 }
 let _lastNavH = -1;
+let _lastQxH = -1;
+let _lastJourneyH = -1;
 let _lastTopbarH = -1;
 let _lastBotPad = -1;
 function syncHeaderOffsetVar() {
   const navH = getNavBarHeight();
   const qxH = getRibbonHeight();
-  const tbH = navH + qxH;
+  const journeyH = getJourneyHeight();
+  const tbH = navH + qxH + journeyH;
   const botPad = getScrollBottomPad();
   if (navH !== _lastNavH) {
     _lastNavH = navH;
     document.documentElement.style.setProperty('--nav-h', navH + 'px');
   }
+  if (qxH !== _lastQxH) {
+    _lastQxH = qxH;
+    document.documentElement.style.setProperty('--qx-h', qxH + 'px');
+  }
+  if (journeyH !== _lastJourneyH) {
+    _lastJourneyH = journeyH;
+    document.documentElement.style.setProperty('--journey-h', journeyH + 'px');
+  }
   if (tbH !== _lastTopbarH) {
     _lastTopbarH = tbH;
-    document.documentElement.style.setProperty('--qx-h', qxH + 'px');
     document.documentElement.style.setProperty('--topbar-h', tbH + 'px');
-    document.documentElement.style.setProperty('--hdr-offset', (tbH + 20) + 'px');
+    document.documentElement.style.setProperty('--hdr-offset', (tbH + _STICKY_SCROLL_GAP) + 'px');
   }
   if (botPad !== _lastBotPad) {
     _lastBotPad = botPad;
@@ -408,13 +423,15 @@ window.addEventListener('resize', syncHeaderOffsetVar, { passive: true });
 window.addEventListener('scroll', _schedStickyCardTitles, { passive: true });
 const _tbEl = document.getElementById('guide-topbar') || document.querySelector('.topbar');
 const _qxEl = document.querySelector('.qx-ribbon');
+const _jdEl = document.getElementById('journey-dock');
 if (_qxEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_qxEl);
-if (_tbEl) {
-  if ('ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
+if (_jdEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_jdEl);
+if (_tbEl || _jdEl) {
+  if (_tbEl && 'ResizeObserver' in window) new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
   let _tbTx = 0, _tbTy = 0;
-  _tbEl.addEventListener('touchstart', e => {
+  const _onHdrTouchStart = (e) => {
     if (e.touches && e.touches.length) { _tbTx = e.touches[0].clientX; _tbTy = e.touches[0].clientY; }
-  }, { passive: true });
+  };
   const _guardTopbarScroll = (e) => {
     const pop = e.target && e.target.closest && e.target.closest('.tb-pop');
     if (pop && pop.scrollHeight > pop.clientHeight + 1) return;
@@ -433,8 +450,16 @@ if (_tbEl) {
     }
     if (e.cancelable) e.preventDefault();
   };
-  _tbEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
-  _tbEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+  if (_tbEl) {
+    _tbEl.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
+    _tbEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
+    _tbEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+  }
+  if (_jdEl) {
+    _jdEl.addEventListener('touchstart', _onHdrTouchStart, { passive: true });
+    _jdEl.addEventListener('wheel', _guardTopbarScroll, { passive: false });
+    _jdEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
+  }
 }
 
 const _sectionBlocks = Object.create(null);
@@ -5373,6 +5398,7 @@ function setGuideView(view, targetId) {
   vDex.hidden = (next !== 'dex');
   if (vProf) vProf.hidden = (next !== 'profile');
   if (vPatch) vPatch.hidden = (next !== 'patcher');
+  syncHeaderOffsetVar();
   requestAnimationFrame(syncHeaderOffsetVar);
 
   if (dexBtn) {
