@@ -20,7 +20,11 @@
     getDexDeepBlobs,
   } from '../lib/data';
   import { TRK, appState, isTrk, saveTrk } from '../lib/state.svelte';
+  import { buildDexCardSkeleton } from '../lib/guide-skeletons';
   import type { DexEntry } from '../lib/types';
+
+  const DEX_CARD_SKEL_HTML = buildDexCardSkeleton();
+  const DEX_BOOT_SKEL_SLOTS = Array.from({ length: 12 }, (_, i) => i);
 
   const PAGE_SIZE = 48;
   const FIRST_PAINT_COUNT = 16;
@@ -335,16 +339,17 @@
       </div>
     </div>
 
-    <div class="dex-grid" id="dex-grid">
+    <div class="dex-grid" id="dex-grid" aria-busy={!appState.dexIdxReady || pageSlice.length < pageCount}>
       {#if !appState.dexIdxReady}
-        <div style="grid-column:1/-1;padding:36px 16px;text-align:center;color:var(--muted,#64748b);font-weight:700">
-          Loading National Pokédex ({META.dexCounts.total.toLocaleString()} entries)…
-        </div>
+        {#each DEX_BOOT_SKEL_SLOTS as _idx (_idx)}
+          {@html DEX_CARD_SKEL_HTML}
+        {/each}
       {:else}
         {#each pageSlice as p (p.i)}
           {@const bstDelta = p.st[6] - p.ob}
           {@const canCatch = !(p.m || p.nt)}
           {@const caught = canCatch && (appState.trkVersion >= 0) && isTrk('mon:' + p.i)}
+          {@const sprUrl = spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
           <div
             class="dex-card"
             class:trk-done={caught}
@@ -397,7 +402,8 @@
             <div class="dex-card-body">
               <img
                 class={shinyView ? 'dex-spr shiny-on' : 'dex-spr'}
-                src={spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
+                class:img-shimmer={sprUrl === BLANK_GIF}
+                src={sprUrl}
                 alt="{p.n}{shinyView ? ' (Shiny)' : ''}"
                 width="68"
                 height="68"
@@ -438,6 +444,11 @@
             </div>
           </div>
         {/each}
+        {#if pageSlice.length < pageCount}
+          {#each { length: pageCount - pageSlice.length } as _, skIdx (skIdx)}
+            {@html DEX_CARD_SKEL_HTML}
+          {/each}
+        {/if}
       {/if}
     </div>
 
