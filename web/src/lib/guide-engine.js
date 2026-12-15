@@ -12,7 +12,8 @@ import {
   coreReady, dexReady, trMonsReady,
   ensureCoreLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensureIdMapLoaded,
   getIdMapSync, getTrainers, getTrainerMons, getBossByPidx,
-  getCachedChunkSync, fetchChunk, prefetchChunk, onDexReady,
+  getCachedSectionChunkSync, fetchSectionChunk, prefetchSectionChunk,
+  fetchBlockPack, prefetchBlockPack, onDexReady,
 } from './data';
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
@@ -85,13 +86,13 @@ function _trackScrollVelocity() {
   const y = window.scrollY || window.pageYOffset || 0;
   const dy = Math.abs(y - _lastScrollY);
   const dt = now - _lastScrollTs;
-  if (dy > 1500) {
+  if (dy > 2200) {
     _isFastScrolling = true;
   } else if (_lastScrollTs > 0 && dt > 0 && dt < 220) {
     const vel = (dy / dt) * 1000; // px/sec
-    if (vel > 3500) {
+    if (vel > 5500) {
       _isFastScrolling = true;
-    } else if (_isFastScrolling && vel < 1600) {
+    } else if (_isFastScrolling && vel < 2400) {
       _isFastScrolling = false;
       requestAnimationFrame(_flushVisibleLazy);
     }
@@ -106,9 +107,15 @@ function _trackScrollVelocity() {
       _flushVisibleLazy();
       _schedStickyCardTitles();
     }
-  }, 75);
+  }, 50);
 }
 window.addEventListener('scroll', _trackScrollVelocity, { passive: true });
+['pointerdown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+  if (_isFastScrolling) {
+    _isFastScrolling = false;
+    _flushVisibleLazy();
+  }
+}, { passive: true }));
 
 function observeLazyImgs(root) {
   const scope = root || document;
@@ -161,7 +168,6 @@ function _getSecStkHdrs(sec) {
   return list;
 }
 function syncStickyCardTitles() {
-  if (_isFastScrolling) return;
   const tbH = getTopbarHeight();
   const vh = window.innerHeight || 900;
   const view = document.documentElement.dataset.view || 'guide';
@@ -254,18 +260,190 @@ if (_tbEl) {
   _tbEl.addEventListener('touchmove', _guardTopbarScroll, { passive: false });
 }
 
+const _sectionBlocks = Object.create(null);
+const _sectionPacks = Object.create(null);
+const _mountedVBlocks = new Set();
+let _evictTimer = 0;
+
+function _findPackForIndex(secId, idx) {
+  const packs = _sectionPacks[secId];
+  if (!packs || !packs.length) return { pack: null, packIdx: -1 };
+  for (let i = 0; i < packs.length; i++) {
+    const p = packs[i];
+    if (idx >= p.start && idx < p.start + p.count) return { pack: p, packIdx: i };
+  }
+  return { pack: null, packIdx: -1 };
+}
+
+function _prefetchAdjacentPacks(secId, idx) {
+  const packs = _sectionPacks[secId];
+  if (!packs || !packs.length) return;
+  const { packIdx } = _findPackForIndex(secId, idx);
+  if (packIdx < 0) {
+    // Head blocks mounted -> prefetch pack 0 immediately so scrolling down is 0ms!
+    if (packs[0]) prefetchBlockPack(packs[0].url);
+    return;
+  }
+  if (packs[packIdx + 1]) prefetchBlockPack(packs[packIdx + 1].url);
+  if (packIdx > 0 && packs[packIdx - 1]) prefetchBlockPack(packs[packIdx - 1].url);
+}
+
+function _evictVBlock(el, measuredH) {
+  if (!el || el.dataset.vbMounted !== '1') return;
+  if (el.contains(document.activeElement)) return;
+  if (el.querySelector('details[open]')) return;
+  const h = measuredH > 0 ? measuredH : Math.round(el.getBoundingClientRect().height);
+  if (h > 0) el.style.minHeight = h + 'px';
+  el.innerHTML = '';
+  delete el.dataset.vbMounted;
+  el.dataset.vbEvicted = '1';
+  _mountedVBlocks.delete(el);
+  const hostSec = el.closest('section.chapter, section.appendix');
+  if (hostSec) _invalidateStkCache(hostSec);
+  if (_vbObs) _vbObs.observe(el);
+}
+
+function _evictFarVBlocks() {
+  if (_mountedVBlocks.size <= 2) return;
+  const vh = window.innerHeight || 900;
+  // Phase 1: Pure layout reads (zero writes — avoids N forced reflows!)
+  const toEvict = [];
+  _mountedVBlocks.forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    if (r.bottom < -3600 || r.top > vh + 3600) toEvict.push([el, Math.round(r.height)]);
+  });
+  // Phase 2: Pure DOM writes
+  for (let i = 0; i < toEvict.length; i++) _evictVBlock(toEvict[i][0], toEvict[i][1]);
+}
+
+function _schedEvictVBlocks() {
+  if (_evictTimer) return;
+  _evictTimer = setTimeout(() => {
+    _evictTimer = 0;
+    if (!_isFastScrolling && !_isAnchorScrolling) _evictFarVBlocks();
+  }, 140);
+}
+
+function _injectVBlockHtml(el, htmlStr, opts) {
+  if (!el || el.dataset.vbMounted === '1' || !htmlStr) return false;
+  const skipAnchor = _suppressAboveAnchor || (opts && opts.skipAnchor);
+  const rectBefore = skipAnchor ? null : el.getBoundingClientRect();
+  const strictlyAbove = !skipAnchor && rectBefore && rectBefore.bottom <= 0;
+  let anchorEl = null;
+  let prevAnchorTop = null;
+  if (strictlyAbove) {
+    let cand = el.nextElementSibling || el.closest('section')?.nextElementSibling;
+    while (cand && cand.getBoundingClientRect().height === 0) cand = cand.nextElementSibling;
+    if (cand) {
+      anchorEl = cand;
+      prevAnchorTop = cand.getBoundingClientRect().top;
+    }
+  }
+  const tmp = document.createElement('template');
+  tmp.innerHTML = htmlStr;
+  el.appendChild(tmp.content);
+  el.style.minHeight = '';
+  el.dataset.vbMounted = '1';
+  delete el.dataset.vbEvicted;
+  delete el.dataset.vbLoading;
+  _mountedVBlocks.add(el);
+  if (_vbObs) _vbObs.unobserve(el);
+  const hostSec = el.closest('section.chapter, section.appendix');
+  if (hostSec) _invalidateStkCache(hostSec);
+  if (anchorEl && prevAnchorTop !== null) {
+    const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
+    if (Math.abs(residual) > 1) {
+      window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
+    }
+  }
+  observeLazyImgs(el);
+  if (typeof applyDiffScaling === 'function' && getDiffMult() !== 0) {
+    if (!trMonsReady) ensureTrMonsLoaded().then(() => applyDiffScaling(el)).catch(() => {});
+    else applyDiffScaling(el);
+  }
+  if (typeof applyGuideSeason === 'function' && _guideSeason !== 0) applyGuideSeason(el);
+  requestAnimationFrame(() => {
+    _syncTrkRoot(el);
+    if (typeof hydrateGiftChoices === 'function' && el.querySelector('.gift-choice-card')) hydrateGiftChoices();
+    if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(el);
+    _schedEvictVBlocks();
+  });
+  return true;
+}
+
+function _mountVBlock(el, opts) {
+  if (!el || el.dataset.vbMounted === '1') return false;
+  const secId = el.dataset.vbSec;
+  const idx = Number(el.dataset.vb);
+  let list = _sectionBlocks[secId];
+  const htmlStr = list && list[idx];
+  if (htmlStr) {
+    _prefetchAdjacentPacks(secId, idx);
+    return _injectVBlockHtml(el, htmlStr, opts);
+  }
+  const { pack } = _findPackForIndex(secId, idx);
+  if (!pack) return false;
+  if (el.dataset.vbLoading === '1' && !(opts && opts.force)) return false;
+  el.dataset.vbLoading = '1';
+  const force = !!(opts && (opts.skipAnchor || opts.force));
+  return fetchBlockPack(pack.url).then(packBlocks => {
+    if (!_sectionBlocks[secId]) _sectionBlocks[secId] = [];
+    for (let k = 0; k < packBlocks.length; k++) {
+      _sectionBlocks[secId][pack.start + k] = packBlocks[k];
+    }
+    _prefetchAdjacentPacks(secId, idx);
+    if (el.dataset.vbMounted === '1') return true;
+    if (!force) {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if ((r.width > 0 || r.height > 0) && (r.bottom < -1600 || r.top > vh + 2400)) {
+        delete el.dataset.vbLoading;
+        if (_vbObs) _vbObs.observe(el);
+        return false;
+      }
+    }
+    return _injectVBlockHtml(el, _sectionBlocks[secId][idx], opts);
+  }).catch(() => {
+    delete el.dataset.vbLoading;
+    return false;
+  });
+}
+
+const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+  if (_isAnchorScrolling || _isFastScrolling) return;
+  for (const ent of entries) {
+    if (!ent.isIntersecting) continue;
+    _mountVBlock(ent.target);
+  }
+}, { rootMargin: '1800px 0px' }) : null;
+
 function _flushVisibleLazy() {
   const vh = window.innerHeight || 900;
+  // Phase 1: Pure layout reads (zero writes — eliminates interleaved forced reflows!)
+  const secsToHyd = [];
   document.querySelectorAll('section.lazy-sec').forEach(sec => {
     const r = sec.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 3600 && r.bottom > -1200) hydrateSection(sec);
+    if (r.top < vh + 2400 && r.bottom > -1000) secsToHyd.push(sec);
   });
+  const vbsToMount = [];
+  document.querySelectorAll('.vblock:not([data-vb-mounted])').forEach(vb => {
+    const r = vb.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    if (r.top < vh + 1800 && r.bottom > -800) vbsToMount.push(vb);
+  });
+  const imgsToHyd = [];
   document.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-map]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(img => {
     const r = img.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    if (r.top < vh + 1100 && r.bottom > -900) _hydrateImgEl(img);
+    if (r.top < vh + 900 && r.bottom > -600) imgsToHyd.push(img);
   });
+  // Phase 2: Pure DOM writes
+  for (let i = 0; i < secsToHyd.length; i++) hydrateSection(secsToHyd[i]);
+  for (let i = 0; i < vbsToMount.length; i++) _mountVBlock(vbsToMount[i]);
+  for (let i = 0; i < imgsToHyd.length; i++) _hydrateImgEl(imgsToHyd[i]);
+  _schedEvictVBlocks();
 }
 function _cancelAnchorAdjust() {
   _anchorJumpToken++;
@@ -285,7 +463,7 @@ function _syncTrkRoot(root) {
   root.querySelectorAll('.trk-cb[data-trk]').forEach(cb => applyTrkToEl(cb, isTrk(cb.dataset.trk)));
   if (typeof syncTrkGroups === 'function') syncTrkGroups(root);
 }
-function _finishHydrateSection(sec, frag, opts) {
+function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   const skipAnchor = _suppressAboveAnchor || (opts && opts.skipAnchor);
   const rectBefore = sec.getBoundingClientRect();
   const strictlyAbove = !skipAnchor && rectBefore.bottom <= 0;
@@ -301,24 +479,41 @@ function _finishHydrateSection(sec, frag, opts) {
   }
   const loader = sec.querySelector(':scope > .sec-chunk-loading');
   if (loader) loader.remove();
+  if (sec.id) {
+    if (Array.isArray(blocks) && blocks.length) _sectionBlocks[sec.id] = blocks.slice();
+    if (Array.isArray(packs) && packs.length) _sectionPacks[sec.id] = packs;
+  }
   sec.appendChild(frag);
   sec.classList.remove('lazy-sec');
   if (_secObs) _secObs.unobserve(sec);
   delete sec.dataset.chunk;
   delete sec.dataset.chunkLoading;
   _invalidateStkCache(sec);
+  if (sec.id === 'type-chart-sec') initTypeChart();
+  // Phase 1: Pure layout reads — find which .vblock slots are near viewport right now
+  const vh = window.innerHeight || 900;
+  const vbToMount = [];
+  const vbToObserve = [];
+  sec.querySelectorAll('.vblock').forEach(vb => {
+    const vr = vb.getBoundingClientRect();
+    if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 1800 && vr.bottom > -800) {
+      vbToMount.push(vb);
+    } else {
+      vbToObserve.push(vb);
+    }
+  });
+  // Phase 2: Pure DOM writes (mount only visible blocks, zero interleaved reflows!)
+  for (let i = 0; i < vbToMount.length; i++) _mountVBlock(vbToMount[i], { skipAnchor: true });
+  if (_vbObs) {
+    for (let i = 0; i < vbToObserve.length; i++) _vbObs.observe(vbToObserve[i]);
+  }
   if (anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
     if (Math.abs(residual) > 1) {
       window.scrollBy({ top: residual, left: 0, behavior: 'instant' });
     }
   }
-  // Immediately hydrate only images currently in/near the viewport so first paint is instant
-  const vh = window.innerHeight || 900;
-  sec.querySelectorAll('img[data-mon]:not([data-hyd]),img[data-map]:not([data-hyd]),img[data-trspr]:not([data-hyd]),img[data-item]:not([data-hyd])').forEach(img => {
-    const ir = img.getBoundingClientRect();
-    if ((ir.width > 0 || ir.height > 0) && ir.top < vh + 900 && ir.bottom > -600) _hydrateImgEl(img);
-  });
+  observeLazyImgs(sec);
   if (typeof applyDiffScaling === 'function') {
     if (getDiffMult() !== 0 && !trMonsReady) {
       ensureTrMonsLoaded().then(() => applyDiffScaling(sec)).catch(() => {});
@@ -327,13 +522,13 @@ function _finishHydrateSection(sec, frag, opts) {
     }
   }
   if (typeof applyGuideSeason === 'function' && _guideSeason !== 0) applyGuideSeason(sec);
-  // Defer offscreen observer registration & non-critical edge-fade layout reads to next frame
+  // Defer non-critical tracker/fade layout reads to next frame
   requestAnimationFrame(() => {
-    observeLazyImgs(sec);
     _syncTrkRoot(sec);
     if (typeof syncBadgeBars === 'function') syncBadgeBars();
     if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(sec);
     if (window._refreshJourneyBar) window._refreshJourneyBar();
+    _schedEvictVBlocks();
   });
   return true;
 }
@@ -343,16 +538,16 @@ function hydrateSection(sec, opts) {
   if (tpl) {
     const frag = tpl.content.cloneNode(true);
     tpl.remove();
-    return Promise.resolve(_finishHydrateSection(sec, frag, opts));
+    return Promise.resolve(_finishHydrateSection(sec, frag, [], [], opts));
   }
   const chunkUrl = sec.dataset && sec.dataset.chunk;
   if (!chunkUrl) return Promise.resolve(false);
   // Zero-latency synchronous path when chunk is already prefetched in RAM!
-  const cachedHtml = getCachedChunkSync(chunkUrl);
-  if (cachedHtml !== null) {
+  const cached = getCachedSectionChunkSync(chunkUrl);
+  if (cached !== null) {
     const tmp = document.createElement('template');
-    tmp.innerHTML = cachedHtml;
-    return Promise.resolve(_finishHydrateSection(sec, tmp.content, opts));
+    tmp.innerHTML = cached.shell || '';
+    return Promise.resolve(_finishHydrateSection(sec, tmp.content, cached.blocks || [], cached.packs || [], opts));
   }
   if (!sec.dataset.chunkLoading) {
     sec.dataset.chunkLoading = '1';
@@ -364,10 +559,10 @@ function hydrateSection(sec, opts) {
     }
   }
   const force = !!(opts && (opts.skipAnchor || opts.force));
-  return fetchChunk(chunkUrl).then((htmlStr) => {
+  return fetchSectionChunk(chunkUrl).then((payload) => {
     if (!sec.dataset.chunk) return true;
     // If the user already flung far past this section while it was downloading,
-    // do NOT dump megabytes of DOM above them mid-scroll (prevents Safari tile blackouts!).
+    // do NOT dump DOM above them mid-scroll (prevents Safari tile blackouts!).
     if (!force) {
       const r = sec.getBoundingClientRect();
       if (r.height > 0 && r.bottom < -1400) {
@@ -379,8 +574,8 @@ function hydrateSection(sec, opts) {
       }
     }
     const tmp = document.createElement('template');
-    tmp.innerHTML = htmlStr;
-    return _finishHydrateSection(sec, tmp.content, opts);
+    tmp.innerHTML = payload.shell || '';
+    return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts);
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
     const ld = sec.querySelector(':scope > .sec-chunk-loading');
@@ -389,14 +584,31 @@ function hydrateSection(sec, opts) {
   });
 }
 async function ensureTargetHydratedAsync(id) {
-  let el = ensureTargetHydrated(id);
+  if (!id) return null;
+  let el = document.getElementById(id);
+  if (el) {
+    if (el.classList && el.classList.contains('lazy-sec')) {
+      await hydrateSection(el, { skipAnchor: true, force: true });
+    }
+    const det = el.closest && el.closest('details.rt-details');
+    if (det) hydrateDetails(det);
+    return el;
+  }
+  el = ensureTargetHydrated(id);
   if (el) return el;
   const map = await ensureIdMapLoaded();
-  const secId = map && map[id];
-  if (secId) {
+  const loc = map && map[id];
+  if (loc) {
+    const parts = String(loc).split(':');
+    const secId = parts[0];
+    const vbStr = parts.length > 1 ? parts[1] : null;
     const sec = document.getElementById(secId);
     if (sec && sec.classList.contains('lazy-sec')) {
-      await hydrateSection(sec, { skipAnchor: true });
+      await hydrateSection(sec, { skipAnchor: true, force: true });
+    }
+    if (sec && vbStr !== null) {
+      const vb = sec.querySelector(`.vblock[data-vb="${vbStr}"]`);
+      if (vb) await _mountVBlock(vb, { skipAnchor: true, force: true });
     }
     el = ensureTargetHydrated(id);
     if (el) return el;
@@ -632,7 +844,7 @@ const _secObs = ('IntersectionObserver' in window) ? new IntersectionObserver(en
     const sec = ent.target;
     if (_isFastScrolling) {
       // During high-velocity flings, warm chunk into RAM only — defer DOM mutation until scroll settles!
-      if (sec.dataset && sec.dataset.chunk) prefetchChunk(sec.dataset.chunk);
+      if (sec.dataset && sec.dataset.chunk) prefetchSectionChunk(sec.dataset.chunk);
       continue;
     }
     hydrateSection(sec);
@@ -3768,7 +3980,8 @@ function viewForAnchor(id) {
     id.startsWith('ki-') || id.startsWith('leg-')
   ) return 'ref';
   const _imap = getIdMapSync();
-  if (REF_SEC_SET.has(id) || (_imap && REF_SEC_SET.has(_imap[id]))) return 'ref';
+  const _imapSec = _imap && _imap[id] ? String(_imap[id]).split(':')[0] : '';
+  if (REF_SEC_SET.has(id) || (_imapSec && REF_SEC_SET.has(_imapSec))) return 'ref';
   const el = document.getElementById(id);
   if (el && el.closest) {
     if (el.closest('#view-ref')) return 'ref';
@@ -4064,12 +4277,14 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     if (!id) return;
     const sec = document.getElementById(id);
     if (sec && sec.dataset && sec.dataset.chunk) {
-      prefetchChunk(sec.dataset.chunk);
+      prefetchSectionChunk(sec.dataset.chunk);
     } else {
       const imap = getIdMapSync();
-      if (imap && imap[id]) {
-        const s2 = document.getElementById(imap[id]);
-        if (s2 && s2.dataset && s2.dataset.chunk) prefetchChunk(s2.dataset.chunk);
+      const rawLoc = imap && imap[id];
+      const secId = rawLoc ? String(rawLoc).split(':')[0] : '';
+      if (secId) {
+        const s2 = document.getElementById(secId);
+        if (s2 && s2.dataset && s2.dataset.chunk) prefetchSectionChunk(s2.dataset.chunk);
       }
     }
   }, { passive: true });
@@ -4080,7 +4295,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     MON_IMG, TR_SPR_IMG, ITEM_ICONS, TYPE_IMG, CAT_IMG, TYPES, TCOL, TFG, TYPE_EFF, CAT_LBL,
     PF_DATA, TRK, saveTrk, isTrk, esc, tpill, catImg, trkKeyForTid,
     getMapImg, getShinyImg, getTrainers, getTrainerMons, getBossByPidx,
-    observeLazyImgs, hydrateImgsNow, hydrateSection, hydrateDetails, ensureTargetHydrated,
+    observeLazyImgs, hydrateImgsNow, hydrateSection, hydrateDetails, ensureTargetHydrated, ensureTargetHydratedAsync,
     scrollToAnchor, syncHeaderOffsetVar, syncScrollEdgeFades,
     showAtlasTip, moveAtlasTip, hideAtlasTip, pinTooltipHtml, getActiveMapPins,
     layoutAtlasViewport, setAtlasVariant, toggleAtlasLabels, toggleAtlasLayer,
@@ -4147,7 +4362,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
         if (gi >= guideUrls.length) return;
         const batch = guideUrls.slice(gi, gi + 2);
         gi += 2;
-        Promise.all(batch.map(u => fetchChunk(u).catch(() => {}))).then(() => {
+        Promise.all(batch.map(u => fetchSectionChunk(u).catch(() => {}))).then(() => {
           if (gi < guideUrls.length) {
             if ('requestIdleCallback' in window) requestIdleCallback(prefetchNext, { timeout: 1500 });
             else setTimeout(prefetchNext, 120);
@@ -4177,7 +4392,7 @@ export function onIntroChunkMounted(root) {
   const bootHash = (location.hash || '').slice(1);
   if (bootHash && typeof window.scrollToAnchor === 'function') {
     const view = typeof window.viewForAnchor === 'function' ? window.viewForAnchor(bootHash) : 'guide';
-    if (view === 'guide' && document.getElementById(bootHash)) {
+    if (view === 'guide') {
       requestAnimationFrame(() => window.scrollToAnchor(bootHash, { behavior: 'instant' }));
     }
   }

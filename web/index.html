@@ -22,6 +22,7 @@
     @media (prefers-color-scheme: dark) {
       html:not([data-theme="light"]), html:not([data-theme="light"]) body { background: #09090b; color: #e4e4e7; color-scheme: dark; }
     }
+    html[data-ssr-skip="1"] #ssr-shell { display: none; }
   </style>
   <script>
     (function(){
@@ -46,6 +47,10 @@
       var st = _rPref('bb2_guide_starter');
       if (st !== 'snivy' && st !== 'tepig' && st !== 'oshawott') st = 'none';
       document.documentElement.dataset.starter = st;
+      var h = (location.hash || '').slice(1);
+      if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-ref' || h === 'view-ref' || h.indexOf('app-') === 0 || h.indexOf('pf-') === 0) {
+        document.documentElement.dataset.ssrSkip = '1';
+      }
     })();
   </script>
 </head>

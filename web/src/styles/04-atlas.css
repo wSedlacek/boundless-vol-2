@@ -29,6 +29,11 @@
 .atlas-jump { padding: 4px 9px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all .12s; }
 .atlas-jump:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
 .atlas-stack { display: flex; flex-direction: column; gap: 16px; padding: 0; background: transparent; }
+.atlas-stack > .vblock,
+.bt-stack > .vblock { display: flex; flex-direction: column; gap: 16px; }
+.ch-tail-beats > .vblock { display: flex; flex-direction: column; gap: 12px; }
+.vblock.enc-grid:has(+ .vblock.enc-grid),
+.vblock.bt-rod-grid:has(+ .vblock.bt-rod-grid) { margin-bottom: 12px; }
 .route-spread { background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; overflow: clip; scroll-margin-top: var(--hdr-offset, 112px); box-shadow: 0 4px 14px rgba(15,23,42,.08); }
 .rs-hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 1px solid #cbd5e1; }
 .rs-hdr-left { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; }
@@ -237,6 +242,15 @@ html[data-theme="dark"] .gp-subhdr-meta { color: #a1a1aa; }
 .gp-evo-tab-spr { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
 .gp-evo-pane { display: none; }
 .gp-evo-pane.active { display: block; }
+.gp-evo-pane.clk-card {
+  border-radius: 7px; padding: 6px 8px; margin: -6px -8px;
+  transition: background .13s, box-shadow .13s;
+}
+.gp-evo-pane.clk-card:hover {
+  background: rgba(15,118,110,.07);
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1.5px #0d9488 !important;
+}
 .gp-choice-status {
   display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px;
   font-size: 11px; font-weight: 800; white-space: nowrap;

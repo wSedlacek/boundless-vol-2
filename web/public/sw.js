@@ -1,7 +1,7 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
 // Cache-first for immutable hashed bundles, WebP sprites/maps, chunks & JSON data;
-// Network-first with offline fallback for HTML navigations & manifest.
-const CACHE_NAME = 'bb2-redux-guide-v1';
+// Stale-while-revalidate for instant (<20ms) HTML navigations with background updates.
+const CACHE_NAME = 'bb2-redux-guide-v2';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/maps/', '/mon/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
 
 self.addEventListener('install', (event) => {
@@ -32,18 +32,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation / index.html: network-first, fall back to cache offline
+  // Navigation / index.html: stale-while-revalidate for instant native-like reloads
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          const net = fetch(req)
+            .then((res) => {
+              if (res && res.ok) cache.put(req, res.clone());
+              return res;
+            })
+            .catch(() => cached || cache.match('./index.html') || cache.match('./'));
+          if (cached) {
+            event.waitUntil(net);
+            return cached;
           }
-          return res;
+          return net;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html') || caches.match('./')))
+      )
     );
     return;
   }

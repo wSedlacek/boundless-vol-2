@@ -161,6 +161,81 @@ export function getBossByPidx(): Record<number, any[]> {
   return _bossByPidxCache || {};
 }
 
+export interface BlockPackMeta {
+  start: number;
+  count: number;
+  url: string;
+}
+
+export interface SectionChunkPayload {
+  shell: string;
+  blocks: string[];
+  packs?: BlockPackMeta[];
+}
+
+const _chunkJsonPromises: Record<string, Promise<SectionChunkPayload>> = Object.create(null);
+const _chunkJsonCache: Record<string, SectionChunkPayload> = Object.create(null);
+const _packPromises: Record<string, Promise<string[]>> = Object.create(null);
+const _packCache: Record<string, string[]> = Object.create(null);
+
+export function getCachedSectionChunkSync(relUrl: string): SectionChunkPayload | null {
+  return _chunkJsonCache[relUrl] ?? null;
+}
+
+export function fetchSectionChunk(relUrl: string): Promise<SectionChunkPayload> {
+  if (_chunkJsonCache[relUrl] !== undefined) {
+    return Promise.resolve(_chunkJsonCache[relUrl]);
+  }
+  if (!_chunkJsonPromises[relUrl]) {
+    _chunkJsonPromises[relUrl] = fetch(BASE + relUrl)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} loading ${relUrl}`);
+        return r.json() as Promise<SectionChunkPayload>;
+      })
+      .then((payload) => {
+        _chunkJsonCache[relUrl] = payload;
+        return payload;
+      })
+      .catch((err) => {
+        delete _chunkJsonPromises[relUrl];
+        throw err;
+      });
+  }
+  return _chunkJsonPromises[relUrl];
+}
+
+export function prefetchSectionChunk(relUrl: string): void {
+  if (!relUrl || _chunkJsonCache[relUrl] !== undefined || _chunkJsonPromises[relUrl]) return;
+  fetchSectionChunk(relUrl).catch(() => {});
+}
+
+export function fetchBlockPack(relUrl: string): Promise<string[]> {
+  if (_packCache[relUrl] !== undefined) {
+    return Promise.resolve(_packCache[relUrl]);
+  }
+  if (!_packPromises[relUrl]) {
+    _packPromises[relUrl] = fetch(BASE + relUrl)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} loading ${relUrl}`);
+        return r.json() as Promise<string[]>;
+      })
+      .then((blocks) => {
+        _packCache[relUrl] = blocks;
+        return blocks;
+      })
+      .catch((err) => {
+        delete _packPromises[relUrl];
+        throw err;
+      });
+  }
+  return _packPromises[relUrl];
+}
+
+export function prefetchBlockPack(relUrl: string): void {
+  if (!relUrl || _packCache[relUrl] !== undefined || _packPromises[relUrl]) return;
+  fetchBlockPack(relUrl).catch(() => {});
+}
+
 export function getCachedChunkSync(relUrl: string): string | null {
   return _chunkTextCache[relUrl] ?? null;
 }

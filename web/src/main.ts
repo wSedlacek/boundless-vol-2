@@ -10,13 +10,15 @@ import './generated/ui-css.css';
 
 import { mount } from 'svelte';
 import App from './App.svelte';
-import { META } from './lib/assets';
-import { ensureCoreLoaded, fetchChunk } from './lib/data';
+import { ensureCoreLoaded } from './lib/data';
 
-// Kick off critical parallel downloads immediately before component mount
-fetchChunk(META.chunks.guideIntro).catch(() => {});
+// Start loading core metadata immediately in parallel with Svelte mount
 ensureCoreLoaded().catch(() => {});
 
+const appRoot = document.getElementById('app')!;
+appRoot.textContent = '';
+delete document.documentElement.dataset.ssrSkip;
+
 mount(App, {
-  target: document.getElementById('app')!,
+  target: appRoot,
 });
