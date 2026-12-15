@@ -176,7 +176,37 @@ export interface SectionChunkPayload {
 const _chunkJsonPromises: Record<string, Promise<SectionChunkPayload>> = Object.create(null);
 const _chunkJsonCache: Record<string, SectionChunkPayload> = Object.create(null);
 const _packPromises: Record<string, Promise<string[]>> = Object.create(null);
-const _packCache: Record<string, string[]> = Object.create(null);
+// Bounded LRU cache for HTML block packs (10 packs ~1.5-2MB on mobile, 24 on desktop;
+// evicted packs stay on disk in Service Worker Cache Storage for ~2ms re-reads).
+const _packCache = new Map<string, string[]>();
+let _onPackEvict: ((url: string) => void) | null = null;
+
+function _getMaxCachedPacks(): number {
+  if (typeof navigator !== 'undefined') {
+    const dm = (navigator as any).deviceMemory;
+    if (typeof dm === 'number' && dm <= 4) return 10;
+  }
+  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+    return 10;
+  }
+  return 24;
+}
+
+export function setPackEvictHandler(fn: (url: string) => void): void {
+  _onPackEvict = fn;
+}
+
+function _touchPackCache(relUrl: string, blocks: string[]): void {
+  _packCache.delete(relUrl);
+  _packCache.set(relUrl, blocks);
+  const maxPacks = _getMaxCachedPacks();
+  while (_packCache.size > maxPacks) {
+    const oldest = _packCache.keys().next().value;
+    if (!oldest) break;
+    _packCache.delete(oldest);
+    if (_onPackEvict) _onPackEvict(oldest);
+  }
+}
 
 export function getCachedSectionChunkSync(relUrl: string): SectionChunkPayload | null {
   return _chunkJsonCache[relUrl] ?? null;
@@ -210,8 +240,11 @@ export function prefetchSectionChunk(relUrl: string): void {
 }
 
 export function fetchBlockPack(relUrl: string): Promise<string[]> {
-  if (_packCache[relUrl] !== undefined) {
-    return Promise.resolve(_packCache[relUrl]);
+  const hit = _packCache.get(relUrl);
+  if (hit !== undefined) {
+    _packCache.delete(relUrl);
+    _packCache.set(relUrl, hit);
+    return Promise.resolve(hit);
   }
   if (!_packPromises[relUrl]) {
     _packPromises[relUrl] = fetch(BASE + relUrl)
@@ -220,7 +253,8 @@ export function fetchBlockPack(relUrl: string): Promise<string[]> {
         return r.json() as Promise<string[]>;
       })
       .then((blocks) => {
-        _packCache[relUrl] = blocks;
+        _touchPackCache(relUrl, blocks);
+        delete _packPromises[relUrl];
         return blocks;
       })
       .catch((err) => {
@@ -232,7 +266,7 @@ export function fetchBlockPack(relUrl: string): Promise<string[]> {
 }
 
 export function prefetchBlockPack(relUrl: string): void {
-  if (!relUrl || _packCache[relUrl] !== undefined || _packPromises[relUrl]) return;
+  if (!relUrl || _packCache.has(relUrl) || _packPromises[relUrl]) return;
   fetchBlockPack(relUrl).catch(() => {});
 }
 
