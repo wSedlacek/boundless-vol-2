@@ -34,12 +34,19 @@ OUT_REDUX_WITH_NUZ_XDELTA := output/boundless-black2-redux-with-nuzlocke.xdelta
 
 CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra
 
-.PHONY: all setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles prune-stale setup base-roms payload rom rom-nuzlocke verify verify-nuzlocke verify-redux xdelta nuzlocke-xdelta validate-redux redux redux-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local check-patches update-upstream clean help
 
 help:
-	@echo "Boundless Black 2 Enhanced — Targets:"
+	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
+	@echo "  make doctor           Check toolchain, vanilla ROMs, handoff contract, libretro core, and bw2-3ds link"
 	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone)"
 	@echo "  make base-roms        Generate roms/boundless_black2.nds and roms/cascade_white.nds from vanilla ROMs"
+	@echo "  make dev              Fast dev iteration: payload -> rom -> redux -> verify-redux -> handoff (no slow -9 xdelta)"
+	@echo "  make release          Full release build: Layer 1 + Nuzlocke + Redux + round-trip xdeltas + handoff"
+	@echo "  make handoff          Emit/refresh output/handoff.json build contract for bw2-3ds (cached, <50ms)"
+	@echo "  make 3ds-sync         Sync latest output/handoff.json into sibling bw2-3ds and rebuild CIA/RomFS"
+	@echo "  make test-nds         Run declarative headless NDS smoke suite (tools/nds_harness.py)"
+	@echo "  make test-battles     Run parallel headless battle suite with live RAM telemetry (tools/battle_lab.py)"
 	@echo "  make payload          Compile src/*.c + src/trampolines.s -> build/payload.bin"
 	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds)"
 	@echo "  make rom-nuzlocke     Build Layer 1 Base + Layer 2b Optional Nuzlocke ROM (build/bb2_enhanced_nuzlocke.nds)"
@@ -56,14 +63,39 @@ help:
 	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
 	@echo "  make serve-pages      Build & preview the production Svelte 5 PWA locally on http://127.0.0.1:4173"
 	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
-	@echo "  make release-cia      Full release: build Enhanced+Redux -> plug into pokebw-3ds -> build .cia -> diff vs vanilla Black 2 -> update web patcher manifest"
+	@echo "  make release-cia      Full release: build Enhanced+Redux -> plug into bw2-3ds -> build .cia -> diff vs vanilla Black 2 -> update web patcher manifest"
 	@echo "  make release-cia-local Same as release-cia + stages local chunks in web/public/patcher/releases/ for instant preview"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
-	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta"
+	@echo "  make prune-stale      Remove stale v1.0.x ROM/xdelta leftovers under build/ and output/"
+	@echo "  make all              Run payload -> rom -> verify -> xdelta -> rom-nuzlocke -> verify-nuzlocke -> nuzlocke-xdelta -> handoff"
 	@echo "  make clean            Remove build/ and output/ (preserves roms/)"
 
-all: payload rom verify xdelta rom-nuzlocke verify-nuzlocke nuzlocke-xdelta
+all: payload rom verify xdelta rom-nuzlocke verify-nuzlocke nuzlocke-xdelta handoff
+
+dev: payload rom redux verify-redux handoff
+
+release: all validate-redux redux-xdelta handoff
+
+handoff:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	PYTHONPATH=. "$$PY" tools/emit_handoff.py $(if $(BLACK2_ROM),--vanilla-rom "$(BLACK2_ROM)")
+
+doctor:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	PYTHONPATH=. "$$PY" tools/doctor.py
+
+test-nds:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	PYTHONPATH=. "$$PY" tools/nds_harness.py run --tag smoke
+
+test-battles:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	PYTHONPATH=. "$$PY" tools/battle_lab.py run all $(BATTLE_FLAGS)
+
+prune-stale:
+	@rm -f output/boundless-black-2-v1.0.*.xdelta build/bb2_v10_*.nds
+	@echo "Pruned stale v1.0.x artifacts."
 
 setup:
 	@python3 -m venv .venv
@@ -199,7 +231,7 @@ redux:
 verify-redux:
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
-	@if [ -f build/bb2_enhanced_redux_nuzlocke.nds ]; then \
+	@if [ -f build/bb2_enhanced_redux_nuzlocke.nds ] && [ ! "$(REDUX_ROM)" -nt build/bb2_enhanced_redux_nuzlocke.nds ]; then \
 		PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom build/bb2_enhanced_redux_nuzlocke.nds --with-nuzlocke --with-redux; \
 	fi
 
@@ -284,15 +316,23 @@ web-dev:
 	fi
 	@cd web && (test -d node_modules || bun install) && bun run dev
 
-# End-to-end release: build latest Enhanced + Redux patches -> plug into pokebw-3ds -> build .cia -> diff vs vanilla Black 2 -> stage web patcher manifest
+# End-to-end release: build latest Enhanced + Redux patches -> plug into bw2-3ds -> build .cia -> diff vs vanilla Black 2 -> stage web patcher manifest
+BW2_3DS_DIR   ?= $(POKEBW3DS_DIR)
 POKEBW3DS_DIR ?=
 CIA_BASE_URL  ?=
 CIA_FLAGS     ?=
+SYNC_FLAGS    ?=
+
+3ds-sync: handoff
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	REPO_3DS="$$(PYTHONPATH=. "$$PY" -c 'import sys; from tools.workspace import require_bw2_3ds; print(require_bw2_3ds(sys.argv[1] or None))' "$(BW2_3DS_DIR)")"; \
+	echo "Syncing output/handoff.json -> $$REPO_3DS ..."; \
+	python3 "$$REPO_3DS/tools/boundless_bridge.py" sync --boundless-repo "$(CURDIR)" $(SYNC_FLAGS)
 
 release-cia:
 	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
 	"$$PY" tools/release_cia.py \
-		$(if $(POKEBW3DS_DIR),--pokebw3ds "$(POKEBW3DS_DIR)") \
+		$(if $(BW2_3DS_DIR),--bw2-3ds "$(BW2_3DS_DIR)") \
 		--vanilla-rom "$(BLACK2_ROM)" \
 		$(if $(CIA_BASE_URL),--base-url "$(CIA_BASE_URL)") \
 		--include-vanilla-cia \
@@ -302,7 +342,7 @@ release-cia:
 release-cia-local:
 	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
 	"$$PY" tools/release_cia.py \
-		$(if $(POKEBW3DS_DIR),--pokebw3ds "$(POKEBW3DS_DIR)") \
+		$(if $(BW2_3DS_DIR),--bw2-3ds "$(BW2_3DS_DIR)") \
 		--vanilla-rom "$(BLACK2_ROM)" \
 		--include-vanilla-cia \
 		--stage-web-public \
