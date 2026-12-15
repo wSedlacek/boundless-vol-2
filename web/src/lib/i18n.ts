@@ -95,16 +95,23 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   },
 };
 
-let currentLang: GuideLang = 'en';
+function readSavedLang(): GuideLang {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(LANG_KEY) as GuideLang | null;
+      if (saved && SUPPORTED_LANGS.some((l) => l.code === saved)) {
+        return saved;
+      }
+    }
+  } catch {}
+  return 'en';
+}
+
+let currentLang: GuideLang = readSavedLang();
 const listeners = new Set<(lang: GuideLang) => void>();
 
 export function initLang(): GuideLang {
-  try {
-    const saved = localStorage.getItem(LANG_KEY) as GuideLang | null;
-    if (saved && SUPPORTED_LANGS.some((l) => l.code === saved)) {
-      currentLang = saved;
-    }
-  } catch {}
+  currentLang = readSavedLang();
   if (typeof document !== 'undefined') {
     document.documentElement.lang = currentLang;
   }

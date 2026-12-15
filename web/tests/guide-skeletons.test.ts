@@ -298,4 +298,37 @@ describe('fast-scroll compositor safety', () => {
     expect(introFn).toContain("window.scrollToAnchor(bootHash, { behavior: 'instant' });");
     expect(introFn).not.toContain("requestAnimationFrame(() => window.scrollToAnchor(bootHash");
   });
+
+  test('initial-load SSR shell and deep-link boot eliminate header shift and skeleton jumps', async () => {
+    const indexHtml = await Bun.file(new URL('../index.html', import.meta.url)).text();
+    const viteCfg = await Bun.file(new URL('../vite.config.ts', import.meta.url)).text();
+    const mainTs = await Bun.file(new URL('../src/main.ts', import.meta.url)).text();
+    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
+    const bootSyncTs = await Bun.file(new URL('../src/lib/boot-sync.ts', import.meta.url)).text();
+    const topbarExtras = await Bun.file(new URL('../src/components/TopbarExtras.svelte', import.meta.url)).text();
+
+    // SSR ribbon placeholder must match TopbarExtras.svelte markup and all 5 language options (including wider 日本語)
+    expect(viteCfg).toContain('<div class="qx-team-wrap">');
+    expect(viteCfg).toContain('<label class="qx-lang">');
+    expect(viteCfg).toContain('<option value="ja">日本語</option>');
+    expect(viteCfg).toContain('getBoundingClientRect().height');
+    expect(viteCfg).not.toContain('nav.offsetHeight');
+
+    // SSR & Frame-0 boot-sync must pre-highlight hash-targeted Journey Bar steps
+    expect(viteCfg).toContain("jSteps[k].dataset.sec===h");
+    expect(bootSyncTs).toContain("ds.sec === bootHash");
+
+    // Deep-link boot must keep views hidden across SSR -> Svelte mount until target chunk hydrates & scrolls
+    expect(indexHtml).toContain('html[data-boot-hash="1"] #view-guide');
+    expect(indexHtml).toContain('html[data-boot-hash="1"] #view-ref');
+    expect(mainTs).toContain("document.documentElement.dataset.bootHash = '1'");
+    expect(mainTs).toContain('prefetchSectionChunk(directSec.chunkUrl)');
+    expect(engineJs).toContain('function _finishBootHashReveal()');
+    expect(engineJs).toContain('if (_isAnchorScrolling || _isBootHydrating) return;');
+    expect(engineJs).toContain('if (!_isBootHydrating) update(true, true);');
+
+    // TopbarExtras must initialize lang & cached summary synchronously (no post-mount pop-in)
+    expect(topbarExtras).toContain('let lang = $state<GuideLang>(getLang());');
+    expect(topbarExtras).toContain('let summary = $state<MiniProfileSummary>(readInitialSummary());');
+  });
 });

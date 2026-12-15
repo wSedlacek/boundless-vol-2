@@ -53,18 +53,19 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
 /* Mobile Phones (<= 720px) — Condensed 2-row header + slim journey bar */
 @media (max-width: 720px) {
   :root {
-    --nav-h: 64px;
+    --nav-h: 65px;
     --qx-h: 29px;
     --journey-h: 34px;
-    --topbar-h: 127px;
-    --hdr-offset: 139px;
+    --topbar-h: 128px;
+    --hdr-offset: 140px;
   }
   html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"] {
     --journey-h: 0px;
-    --topbar-h: 93px;
-    --hdr-offset: 105px;
+    --topbar-h: 94px;
+    --hdr-offset: 106px;
   }
   body { background: var(--paper); }
+  html[data-theme="dark"] body { background: #070709; }
   .page-shell { box-shadow: none; border-left: 0; border-right: 0; }
   .topbar {
     padding: 4px 8px;

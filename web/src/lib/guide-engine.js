@@ -165,12 +165,27 @@ let _anchorJumpToken = 0;
 let _activeAnchor = null;
 let _suppressAboveAnchor = false;
 let _isAnchorScrolling = false;
+let _isBootHydrating = document.documentElement.dataset.bootHash === '1';
 let _isFastScrolling = false;
 let _scrollDir = 0; // +1 down, -1 up, 0 idle / programmatic jump
 let _scrollVelocity = 0;
 let _lastScrollY = 0;
 let _lastScrollTs = 0;
 let _scrollSettleTimer = 0;
+
+function _finishBootHashReveal() {
+  const wasBoot = _isBootHydrating || document.documentElement.dataset.bootHash === '1';
+  _isBootHydrating = false;
+  if (!wasBoot) return;
+  syncHeaderOffsetVar();
+  if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(document);
+  if (typeof window._refreshJourneyBar === 'function') window._refreshJourneyBar(true);
+  delete document.documentElement.dataset.bootHash;
+  requestAnimationFrame(() => {
+    _flushVisibleLazy();
+    requestAnimationFrame(() => document.documentElement.classList.remove('no-trans'));
+  });
+}
 
 function _shouldDeferAbove(rectBottom, anchorCutoff) {
   if (rectBottom > anchorCutoff) return false;
@@ -589,7 +604,7 @@ function _scheduleFlushVisibleLazy() {
 
 function _drainMountQueue() {
   _mountDrainRaf = 0;
-  if (_isAnchorScrolling) return;
+  if (_isAnchorScrolling || _isBootHydrating) return;
   const vh = window.innerHeight || 900;
   const centerY = vh * 0.5;
   const anchorCutoff = getStickyHeaderOffset() + 16;
@@ -921,7 +936,7 @@ function _mountVBlock(el, opts) {
 }
 
 const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-  if (_isAnchorScrolling) return;
+  if (_isAnchorScrolling || _isBootHydrating) return;
   const anchorCutoff = getStickyHeaderOffset() + 16;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
@@ -938,6 +953,7 @@ const _vbObs = ('IntersectionObserver' in window) ? new IntersectionObserver(ent
 }, { rootMargin: '2200px 0px' }) : null;
 
 function _flushVisibleLazy() {
+  if (_isBootHydrating) return;
   const vh = window.innerHeight || 900;
   const anchorCutoff = getStickyHeaderOffset() + 16;
   // Phase 1: Pure layout reads (zero writes — eliminates interleaved forced reflows!)
@@ -1091,14 +1107,22 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
     }
   }
   if (typeof applyGuideSeason === 'function' && _guideSeason !== 0) applyGuideSeason(sec);
-  // Defer non-critical tracker/fade layout reads to next frame
-  requestAnimationFrame(() => {
+  if (isImmediate) {
     _syncTrkRoot(sec);
     if (typeof syncBadgeBars === 'function') syncBadgeBars();
     if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(sec);
-    if (window._refreshJourneyBar) window._refreshJourneyBar();
+    if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
     _schedEvictVBlocks();
-  });
+  } else {
+    // Defer non-critical tracker/fade layout reads to next frame
+    requestAnimationFrame(() => {
+      _syncTrkRoot(sec);
+      if (typeof syncBadgeBars === 'function') syncBadgeBars();
+      if (typeof syncScrollEdgeFades === 'function') syncScrollEdgeFades(sec);
+      if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
+      _schedEvictVBlocks();
+    });
+  }
   return true;
 }
 function hydrateSection(sec, opts) {
@@ -1304,6 +1328,7 @@ function scrollToAnchor(targetOrId, opts) {
     return true;
   }
   if (id === 'guide-end') {
+    const isBoot = !!(o.isBoot || _isBootHydrating);
     _anchorJumpToken++;
     _isAnchorScrolling = false;
     _scrollDir = 0;
@@ -1311,10 +1336,12 @@ function scrollToAnchor(targetOrId, opts) {
     const ch13 = document.getElementById('ch-13');
     if (ch13 && ch13.classList.contains('lazy-sec') && ch13.dataset && ch13.dataset.chunk) {
       _suppressAboveAnchor = false;
-      hydrateSection(ch13, { skipAnchor: true }).then(() => scrollToAnchor('guide-end', o)).catch(() => {});
+      hydrateSection(ch13, { skipAnchor: true, force: true }).then(() => scrollToAnchor('guide-end', o)).catch(() => {
+        if (isBoot) _finishBootHashReveal();
+      });
       return true;
     }
-    if (ch13 && ch13.classList.contains('lazy-sec')) hydrateSection(ch13, { skipAnchor: true });
+    if (ch13 && ch13.classList.contains('lazy-sec')) hydrateSection(ch13, { skipAnchor: true, force: true });
     _suppressAboveAnchor = false;
     const vh = window.innerHeight || 900;
     const maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - vh);
@@ -1330,12 +1357,17 @@ function scrollToAnchor(targetOrId, opts) {
     if (o.updateHash) {
       try { history.pushState(null, '', '#guide-end'); } catch(e) {}
     }
-    requestAnimationFrame(() => {
-      _flushVisibleLazy();
-      if (window._refreshJourneyBar) window._refreshJourneyBar();
-    });
+    if (isBoot) {
+      _finishBootHashReveal();
+    } else {
+      requestAnimationFrame(() => {
+        _flushVisibleLazy();
+        if (window._refreshJourneyBar) window._refreshJourneyBar();
+      });
+    }
     return true;
   }
+  const isBoot = !!(o.isBoot || _isBootHydrating);
   const token = ++_anchorJumpToken;
   _suppressAboveAnchor = true;
   let el = typeof targetOrId === 'string' ? ensureTargetHydrated(id) : targetOrId;
@@ -1343,15 +1375,25 @@ function scrollToAnchor(targetOrId, opts) {
     _suppressAboveAnchor = false;
     ensureTargetHydratedAsync(id).then((found) => {
       if (found && token === _anchorJumpToken) scrollToAnchor(found, o);
-    }).catch(() => {});
+      else if (isBoot) _finishBootHashReveal();
+    }).catch(() => {
+      if (isBoot) _finishBootHashReveal();
+    });
     return true;
   }
-  if (!el) { _suppressAboveAnchor = false; return false; }
+  if (!el) {
+    _suppressAboveAnchor = false;
+    if (isBoot) _finishBootHashReveal();
+    return false;
+  }
   if (el.classList && el.classList.contains('lazy-sec') && el.dataset && el.dataset.chunk) {
     _suppressAboveAnchor = false;
-    hydrateSection(el, { skipAnchor: true }).then(() => {
+    hydrateSection(el, { skipAnchor: true, force: true }).then(() => {
       if (token === _anchorJumpToken) scrollToAnchor(el, o);
-    }).catch(() => {});
+      else if (isBoot) _finishBootHashReveal();
+    }).catch(() => {
+      if (isBoot) _finishBootHashReveal();
+    });
     return true;
   }
   // Open any enclosing <details> (e.g., route trainers or collapsed sections)
@@ -1425,7 +1467,7 @@ function scrollToAnchor(targetOrId, opts) {
     const hdr = getStickyHeaderOffset(el);
     const r = el.getBoundingClientRect();
     const desiredY = _computeAnchorY(el, o);
-    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 2) {
+    if (r.top < hdr - 4 || Math.abs(desiredY - curY) > 3) {
       window.scrollTo({ top: desiredY, behavior: 'instant' });
       _lastScrollY = window.scrollY || window.pageYOffset || desiredY;
       _lastScrollTs = performance.now();
@@ -1433,9 +1475,14 @@ function scrollToAnchor(targetOrId, opts) {
     if (window._refreshJourneyBar) window._refreshJourneyBar();
   };
   if (behavior === 'instant') {
-    _flushVisibleLazy();
-    _pinActiveAnchor();
-    if (window._refreshJourneyBar) window._refreshJourneyBar();
+    if (isBoot) {
+      _pinActiveAnchor();
+      _finishBootHashReveal();
+    } else {
+      _flushVisibleLazy();
+      _pinActiveAnchor();
+      if (window._refreshJourneyBar) window._refreshJourneyBar();
+    }
     requestAnimationFrame(() => verify());
     setTimeout(verify, 180);
     setTimeout(verify, 500);
@@ -1455,7 +1502,7 @@ function scrollToAnchor(targetOrId, opts) {
 }
 
 const _secObs = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-  if (_isAnchorScrolling) return;
+  if (_isAnchorScrolling || _isBootHydrating) return;
   const anchorCutoff = getStickyHeaderOffset() + 16;
   for (const ent of entries) {
     if (!ent.isIntersecting) continue;
@@ -1480,6 +1527,14 @@ document.addEventListener('toggle', e => {
   if (det && det.tagName === 'DETAILS' && det.open) hydrateDetails(det);
 }, true);
 observeLazyImgs(document);
+if (!_isBootHydrating) {
+  const _bootVh = window.innerHeight || 900;
+  const _bootImgs = document.querySelectorAll('#view-guide img[data-mon],#view-guide img[data-map],#view-guide img[data-trspr],#view-guide img[data-item]');
+  for (let i = 0; i < _bootImgs.length; i++) {
+    const r = _bootImgs[i].getBoundingClientRect();
+    if (r.top < _bootVh + 600 && r.bottom > -200) _hydrateImgEl(_bootImgs[i]);
+  }
+}
 
 
 // Interactive Full 3D Route, City & Dungeon Atlas Renderer (All 142 Maps Visible Directly On Page!)
@@ -3289,6 +3344,7 @@ window.addEventListener('resize', () => {
   if (isModalOpen(gm)) balanceDexSheetCols();
   syncScrollEdgeFades(document);
 });
+syncScrollEdgeFades(document);
 requestAnimationFrame(() => syncScrollEdgeFades(document));
 
 function jumpToGuideAnchor(anchorId) {
@@ -5282,7 +5338,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     }
   }
 
-  function update(forceMeasure) {
+  function update(forceMeasure, instantScroll) {
     raf = 0;
     const sy = getScrollY();
     const btt = document.getElementById('btt-btn');
@@ -5388,7 +5444,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     if (!_isFastScrolling && jBar && curStepEl && jBar.scrollWidth > jBar.clientWidth + 4) {
       const targetLeft = curStepEl.offsetLeft - (jBar.clientWidth / 2) + (curStepEl.offsetWidth / 2);
       if (Math.abs(jBar.scrollLeft - targetLeft) > 36) {
-        jBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        if (instantScroll) {
+          jBar.scrollLeft = Math.max(0, targetLeft);
+        } else {
+          jBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+        if (typeof _updateOneScrollEdge === 'function') _updateOneScrollEdge(jBar);
       }
     }
     if (dexLink) dexLink.classList.toggle('active', document.documentElement.dataset.view === 'dex');
@@ -5404,13 +5465,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       nowDot.style.boxShadow = '0 0 8px #fbbf24';
     }
   }
-  function sched() { if (!raf) raf = requestAnimationFrame(() => update(false)); }
-  window._refreshJourneyBar = () => update(true);
+  function sched() { if (!raf) raf = requestAnimationFrame(() => update(false, false)); }
+  window._refreshJourneyBar = (instant) => update(true, !!instant);
   window.addEventListener('scroll', sched, { passive: true });
-  window.addEventListener('resize', () => update(true), { passive: true });
-  window.addEventListener('load', () => update(true), { passive: true });
-  window.addEventListener('hashchange', () => setTimeout(() => update(false), 60), { passive: true });
-  update(true);
+  window.addEventListener('resize', () => update(true, false), { passive: true });
+  window.addEventListener('load', () => { if (!_isBootHydrating) update(true, false); }, { passive: true });
+  window.addEventListener('hashchange', () => setTimeout(() => update(false, false), 60), { passive: true });
+  if (!_isBootHydrating) update(true, true);
 })();
 
 // Four-Page View Switcher (Walkthrough <-> Reference Compendium <-> Volume 2 National Pokédex <-> Trainer Profile & LiveSync)
@@ -5502,6 +5563,7 @@ function setGuideView(view, targetId) {
     }
     ensurePatcherLoaded().catch(() => {});
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (_isBootHydrating) _finishBootHashReveal();
     if (location.hash !== '#vol-patcher') {
       try { history.replaceState(null, '', '#vol-patcher'); } catch(e) {}
     }
@@ -5515,6 +5577,7 @@ function setGuideView(view, targetId) {
     }
     ensureProfileLoaded().then(() => { if (typeof window.pfRenderAll === 'function') window.pfRenderAll(); if (vProf) syncScrollEdgeFades(vProf); }).catch(() => {});
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (_isBootHydrating) _finishBootHashReveal();
     if (location.hash !== '#vol-profile') {
       try { history.replaceState(null, '', '#vol-profile'); } catch(e) {}
     }
@@ -5536,6 +5599,7 @@ function setGuideView(view, targetId) {
     if (prevScrollY > 0) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
+    if (_isBootHydrating) _finishBootHashReveal();
     requestAnimationFrame(() => {
       const rail = vDex.querySelector('.dex-chip-rail');
       if (rail) syncScrollEdgeFades(rail.parentElement || rail);
@@ -5555,17 +5619,18 @@ function setGuideView(view, targetId) {
     }
     if (targetId && targetId !== 'vol-ref' && targetId !== 'view-ref') {
       const isBlock = targetId.startsWith('app-') || targetId === 'vol-ref';
-      scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock, updateHash: true });
+      scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock, updateHash: true, isBoot: _isBootHydrating });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (location.hash !== '#vol-ref') {
         try { history.replaceState(null, '', '#vol-ref'); } catch(e) {}
       }
+      if (_isBootHydrating) _finishBootHashReveal();
     }
     requestAnimationFrame(() => {
       _flushVisibleLazy();
       if (vRef) syncScrollEdgeFades(vRef);
-      if (window._refreshJourneyBar) window._refreshJourneyBar();
+      if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
     });
   } else {
     if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile' || location.hash === '#vol-patcher') {
@@ -5575,15 +5640,17 @@ function setGuideView(view, targetId) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
+      if (_isBootHydrating) _finishBootHashReveal();
     } else if (targetId) {
       const isBlock = targetId.startsWith('zone-') || targetId.startsWith('ch-') || targetId.startsWith('app-') || targetId.startsWith('boss-') || targetId.startsWith('enc-card-') || targetId.startsWith('gift-') || targetId === 'join-avenue';
-      scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock });
+      scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock, isBoot: _isBootHydrating });
     } else {
       window.scrollTo({ top: _savedGuideScrollY, behavior: 'instant' });
+      if (_isBootHydrating) _finishBootHashReveal();
     }
     requestAnimationFrame(() => {
       _flushVisibleLazy();
-      if (window._refreshJourneyBar) window._refreshJourneyBar();
+      if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
     });
   }
   _lastScrollY = window.scrollY || window.pageYOffset || 0;
@@ -5684,7 +5751,9 @@ function _applyThemeMode(mode) {
   if (mtc) mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#ffffff');
   document.documentElement.style.backgroundColor = (eff === 'dark') ? '#09090b' : '#eae6dc';
   syncThemeBtn();
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-trans')));
+  if (!_isBootHydrating) {
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-trans')));
+  }
 }
 function syncThemeBtn() {
   const btn = document.getElementById('theme-btn');
