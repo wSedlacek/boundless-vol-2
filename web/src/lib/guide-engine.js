@@ -22,6 +22,7 @@ import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
 } from './state.svelte';
 import { saveTrkPct, getSavedTrkPct } from './boot-sync';
+import { buildVBlockSkeletonHtml, captureVBlockSpec, inferVBlockSpec } from './guide-skeletons';
 
 let _profileLoader = () => Promise.resolve();
 export function setProfileLoader(fn) {
@@ -391,7 +392,17 @@ const _sectionBlocks = Object.create(null);
 const _sectionPacks = Object.create(null);
 const _packUrlToMeta = Object.create(null);
 const _mountedVBlocks = new Set();
+const _vbCapturedSpecs = new WeakMap();
 let _evictTimer = 0;
+
+function _populateVBlockSkeleton(el) {
+  if (!el || el.dataset.vbMounted === '1' || el.dataset.vbSkel === '1') return;
+  const spec = _vbCapturedSpecs.get(el) || inferVBlockSpec(el);
+  if (!spec || !spec.length) return;
+  el.innerHTML = buildVBlockSkeletonHtml(spec);
+  el.dataset.vbSkel = '1';
+  el.setAttribute('aria-busy', 'true');
+}
 
 // When a pack ages out of the bounded LRU RAM cache, release its strings from _sectionBlocks
 // so JS heap stays strictly capped on mobile (re-reads from Service Worker Cache Storage in ~2ms).
@@ -428,16 +439,19 @@ function _prefetchAdjacentPacks(secId, idx) {
   if (packIdx > 0 && packs[packIdx - 1]) prefetchBlockPack(packs[packIdx - 1].url);
 }
 
-function _evictVBlock(el, measuredH) {
+function _evictVBlock(el, measuredH, capturedSpec) {
   if (!el || el.dataset.vbMounted !== '1') return;
   if (el.contains(document.activeElement)) return;
   if (el.querySelector('details[open]')) return;
   const h = measuredH > 0 ? measuredH : el.getBoundingClientRect().height;
+  if (capturedSpec && capturedSpec.length) _vbCapturedSpecs.set(el, capturedSpec);
   if (h > 0) el.style.minHeight = h.toFixed(2) + 'px';
   el.innerHTML = '';
   delete el.dataset.vbMounted;
+  delete el.dataset.vbSkel;
   el.dataset.vbEvicted = '1';
   _mountedVBlocks.delete(el);
+  _populateVBlockSkeleton(el);
   const hostSec = el.closest('section.chapter, section.appendix');
   if (hostSec) _invalidateStkCache(hostSec);
   if (_vbObs) _vbObs.observe(el);
@@ -453,10 +467,10 @@ function _evictFarVBlocks() {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
     if (r.bottom < -3600) {
-      toEvict.push([el, r.height]);
+      toEvict.push([el, r.height, captureVBlockSpec(el)]);
       hasAbove = true;
     } else if (r.top > vh + 3600) {
-      toEvict.push([el, r.height]);
+      toEvict.push([el, r.height, captureVBlockSpec(el)]);
     }
   });
   if (!toEvict.length) return;
@@ -476,7 +490,7 @@ function _evictFarVBlocks() {
     }
   }
   // Phase 2: Pure DOM writes
-  for (let i = 0; i < toEvict.length; i++) _evictVBlock(toEvict[i][0], toEvict[i][1]);
+  for (let i = 0; i < toEvict.length; i++) _evictVBlock(toEvict[i][0], toEvict[i][1], toEvict[i][2]);
   // Compensate synchronously before paint so eviction above the viewport causes 0.0px jump
   if (hasAbove && !_pinActiveAnchor() && anchorEl && prevAnchorTop !== null && anchorEl.isConnected) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
@@ -514,11 +528,13 @@ function _injectVBlockHtml(el, htmlStr, opts) {
   const tmp = document.createElement('template');
   tmp.innerHTML = htmlStr;
   _prehydrateFragment(tmp.content);
-  el.appendChild(tmp.content);
+  el.replaceChildren(tmp.content);
   el.style.minHeight = '';
   el.dataset.vbMounted = '1';
   delete el.dataset.vbEvicted;
   delete el.dataset.vbLoading;
+  delete el.dataset.vbSkel;
+  el.removeAttribute('aria-busy');
   _mountedVBlocks.add(el);
   if (_vbObs) _vbObs.unobserve(el);
   // Preload & pre-decode upcoming 3D maps in adjacent blocks so scrolling into them has 0 pop-in!
@@ -571,6 +587,7 @@ function _mountVBlock(el, opts) {
   if (!pack) return false;
   if (el.dataset.vbLoading === '1' && !(opts && opts.force)) return false;
   el.dataset.vbLoading = '1';
+  _populateVBlockSkeleton(el);
   const force = !!(opts && (opts.skipAnchor || opts.force));
   return fetchBlockPack(pack.url).then(packBlocks => {
     if (!_sectionBlocks[secId]) _sectionBlocks[secId] = [];
@@ -665,8 +682,11 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
       prevAnchorTop = cand.getBoundingClientRect().top;
     }
   }
+  const skel = sec.querySelector(':scope > .sec-skel');
+  if (skel) skel.remove();
   const loader = sec.querySelector(':scope > .sec-chunk-loading');
   if (loader) loader.remove();
+  sec.removeAttribute('aria-busy');
   if (sec.id) {
     if (Array.isArray(blocks) && blocks.length) {
       _sectionBlocks[sec.id] = blocks.slice();
@@ -700,10 +720,11 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
       vbToObserve.push(vb);
     }
   });
-  // Phase 2: Pure DOM writes (mount only visible blocks, zero interleaved reflows!)
+  // Phase 2: Pure DOM writes (mount visible blocks, populate shimmering skeletons for offscreen blocks!)
   for (let i = 0; i < vbToMount.length; i++) _mountVBlock(vbToMount[i], { skipAnchor: true });
-  if (_vbObs) {
-    for (let i = 0; i < vbToObserve.length; i++) _vbObs.observe(vbToObserve[i]);
+  for (let i = 0; i < vbToObserve.length; i++) {
+    _populateVBlockSkeleton(vbToObserve[i]);
+    if (_vbObs) _vbObs.observe(vbToObserve[i]);
   }
   if (!_pinActiveAnchor() && anchorEl && prevAnchorTop !== null) {
     const residual = Math.round(anchorEl.getBoundingClientRect().top - prevAnchorTop);
@@ -751,12 +772,9 @@ function hydrateSection(sec, opts) {
   }
   if (!sec.dataset.chunkLoading) {
     sec.dataset.chunkLoading = '1';
-    if (!sec.querySelector(':scope > .sec-chunk-loading')) {
-      const ld = document.createElement('div');
-      ld.className = 'sec-chunk-loading';
-      ld.textContent = 'Loading chapter…';
-      sec.appendChild(ld);
-    }
+    sec.setAttribute('aria-busy', 'true');
+    const prevErr = sec.querySelector(':scope > .sec-chunk-loading');
+    if (prevErr) prevErr.remove();
   }
   const force = !!(opts && (opts.skipAnchor || opts.force));
   return fetchSectionChunk(chunkUrl).then((payload) => {
@@ -767,8 +785,7 @@ function hydrateSection(sec, opts) {
       const r = sec.getBoundingClientRect();
       if (r.height > 0 && r.bottom < -1400) {
         delete sec.dataset.chunkLoading;
-        const ld = sec.querySelector(':scope > .sec-chunk-loading');
-        if (ld) ld.remove();
+        sec.removeAttribute('aria-busy');
         if (_secObs) _secObs.observe(sec);
         return false;
       }
@@ -778,8 +795,21 @@ function hydrateSection(sec, opts) {
     return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], { skipAnchor: false });
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
-    const ld = sec.querySelector(':scope > .sec-chunk-loading');
-    if (ld) ld.textContent = 'Failed to load section — tap to retry.';
+    sec.removeAttribute('aria-busy');
+    let ld = sec.querySelector(':scope > .sec-chunk-loading');
+    if (!ld) {
+      ld = document.createElement('button');
+      ld.type = 'button';
+      ld.className = 'sec-chunk-loading is-error';
+      ld.addEventListener('click', () => {
+        ld.remove();
+        hydrateSection(sec, { force: true }).catch(() => {});
+      });
+      const skel = sec.querySelector(':scope > .sec-skel');
+      if (skel) sec.insertBefore(ld, skel);
+      else sec.appendChild(ld);
+    }
+    ld.textContent = 'Failed to load section — tap to retry.';
     throw err;
   });
 }

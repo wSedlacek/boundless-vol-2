@@ -1,0 +1,225 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  buildDexCardSkeleton,
+  buildSectionSkeletonHtml,
+  buildVBlockSkeletonHtml,
+  captureVBlockSpec,
+  inferVBlockSpec,
+  parseVBlockCardsAttr,
+} from '../src/lib/guide-skeletons';
+
+const GUIDE_SECTION_IDS = [
+  'controls-options',
+  'type-chart-sec',
+  'trainers-school',
+  'ch-1',
+  'ch-7',
+  'ch-10',
+  'unova-backtracking',
+];
+
+const REF_SECTION_IDS = [
+  'app-tms',
+  'app-grottos',
+  'app-econ',
+  'app-moves',
+  'app-legends',
+  'app-trades',
+  'app-megastones',
+  'app-secrets',
+  'app-parity-ref',
+];
+
+// Real interactive/sticky/tracker classes that skeletons MUST NOT reuse
+const FORBIDDEN_LIVE_CLASSES = [
+  'class="route-spread',
+  'class="area-card',
+  'class="boss-spread',
+  'class="dex-card',
+  'class="grotto-card',
+  'class="trk-cb',
+  'card-stk-hdr',
+];
+
+function makeMockEl(opts: {
+  tagName?: string;
+  classes?: string[];
+  dataset?: Record<string, string>;
+  minHeight?: string;
+  parentClasses?: string[];
+  prevClasses?: string[];
+  prevTag?: string;
+  prevText?: string;
+  children?: Array<{ classes: string[]; height: number; vbSkel?: boolean }>;
+}): HTMLElement {
+  const mkClassList = (list: string[] = []) => {
+    const s = new Set(list);
+    return { contains: (c: string) => s.has(c) };
+  };
+  const parentElement = opts.parentClasses
+    ? ({ classList: mkClassList(opts.parentClasses) } as unknown as HTMLElement)
+    : null;
+  const previousElementSibling =
+    opts.prevClasses || opts.prevTag
+      ? ({
+          tagName: (opts.prevTag || 'DIV').toUpperCase(),
+          textContent: opts.prevText || '',
+          classList: mkClassList(opts.prevClasses || []),
+        } as unknown as Element)
+      : null;
+  const children = (opts.children || []).map((c) => ({
+    classList: mkClassList(c.classes),
+    dataset: c.vbSkel ? { vbSkel: '1' } : {},
+    getBoundingClientRect: () => ({ height: c.height }),
+  }));
+
+  return {
+    tagName: (opts.tagName || 'DIV').toUpperCase(),
+    classList: mkClassList(opts.classes || ['vblock']),
+    dataset: opts.dataset || {},
+    style: { minHeight: opts.minHeight || '' },
+    parentElement,
+    previousElementSibling,
+    children,
+  } as unknown as HTMLElement;
+}
+
+describe('buildSectionSkeletonHtml', () => {
+  test('renders shimmering boxes for every Walkthrough and Reference section without live-class collisions', () => {
+    for (const id of [...GUIDE_SECTION_IDS, ...REF_SECTION_IDS]) {
+      const html = buildSectionSkeletonHtml(id);
+      expect(html.length).toBeGreaterThan(200);
+      expect(html).toContain('gs-sk');
+      expect(html).toContain('gs-card');
+      for (const bad of FORBIDDEN_LIVE_CLASSES) {
+        expect(html).not.toContain(bad);
+      }
+    }
+  });
+
+  test('includes sticky deep-scroll tail for tall chapters and backtracking', () => {
+    expect(buildSectionSkeletonHtml('ch-1')).toContain('gs-sec-tail-sticky');
+    expect(buildSectionSkeletonHtml('ch-10')).toContain('gs-sec-tail-sticky');
+    expect(buildSectionSkeletonHtml('unova-backtracking')).toContain('gs-sec-tail-sticky');
+    expect(buildSectionSkeletonHtml('controls-options')).not.toContain('gs-sec-tail-sticky');
+    expect(buildSectionSkeletonHtml('app-tms')).not.toContain('gs-sec-tail-sticky');
+  });
+
+  test('matches specific reference appendix box layouts', () => {
+    expect(buildSectionSkeletonHtml('app-tms')).toContain('gs-table-card');
+    expect(buildSectionSkeletonHtml('app-grottos')).toContain('gs-grotto-card');
+    expect(buildSectionSkeletonHtml('app-econ')).toContain('gs-mart-card');
+    expect(buildSectionSkeletonHtml('app-legends')).toContain('gs-dex-card');
+    expect(buildSectionSkeletonHtml('app-trades')).toContain('gs-trc-card');
+    expect(buildSectionSkeletonHtml('app-megastones')).toContain('gs-ki-card');
+    expect(buildSectionSkeletonHtml('app-parity-ref')).toContain('gs-parity-card');
+  });
+});
+
+describe('parseVBlockCardsAttr', () => {
+  test('parses single, repeated, and mixed card descriptors', () => {
+    expect(parseVBlockCardsAttr('route:2')).toEqual([{ kind: 'route' }, { kind: 'route' }]);
+    expect(parseVBlockCardsAttr('wt-stage,mb-card,ev-beat:2')).toEqual([
+      { kind: 'wt-stage' },
+      { kind: 'mb-card' },
+      { kind: 'ev-beat' },
+      { kind: 'ev-beat' },
+    ]);
+    expect(parseVBlockCardsAttr('milestone')).toEqual([{ kind: 'milestone' }]);
+  });
+
+  test('returns null on empty or unknown tokens', () => {
+    expect(parseVBlockCardsAttr('')).toBeNull();
+    expect(parseVBlockCardsAttr(null)).toBeNull();
+    expect(parseVBlockCardsAttr('bogus:3')).toBeNull();
+  });
+});
+
+describe('inferVBlockSpec', () => {
+  test('prefers explicit data-vb-cards attribute when present', () => {
+    const el = makeMockEl({
+      classes: ['vblock'],
+      parentClasses: ['atlas-stack'],
+      dataset: { vbCards: 'route:3' },
+      minHeight: '900px',
+    });
+    expect(inferVBlockSpec(el)).toEqual([{ kind: 'route' }, { kind: 'route' }, { kind: 'route' }]);
+  });
+
+  test('infers exact box kinds for every virtualized guide context', () => {
+    const atlasVb = makeMockEl({ parentClasses: ['atlas-stack'], minHeight: '2100px' });
+    expect(inferVBlockSpec(atlasVb).every((s) => s.kind === 'route')).toBe(true);
+    expect(inferVBlockSpec(atlasVb).length).toBe(2);
+
+    const encGridVb = makeMockEl({ classes: ['vblock', 'enc-grid'], minHeight: '1150px' });
+    const encSpecs = inferVBlockSpec(encGridVb);
+    expect(encSpecs.every((s) => s.kind === 'area')).toBe(true);
+    expect(encSpecs.length % 2).toBe(0);
+
+    const rodGridVb = makeMockEl({ classes: ['vblock', 'bt-rod-grid'], minHeight: '1260px' });
+    expect(inferVBlockSpec(rodGridVb).every((s) => s.kind === 'bt-rod')).toBe(true);
+
+    const btStackVb = makeMockEl({ parentClasses: ['bt-stack'], minHeight: '1300px' });
+    expect(inferVBlockSpec(btStackVb).every((s) => s.kind === 'bt-route')).toBe(true);
+
+    const tailVb = makeMockEl({ parentClasses: ['ch-tail-beats'], minHeight: '1200px' });
+    expect(inferVBlockSpec(tailVb).map((s) => s.kind)).toEqual(['wt-stage', 'mb-card', 'ev-beat']);
+
+    const bossPaneVb = makeMockEl({ parentClasses: ['boss-spread'], minHeight: '1360px' });
+    expect(inferVBlockSpec(bossPaneVb)).toEqual([{ kind: 'boss-team' }]);
+
+    const milestoneVb = makeMockEl({
+      parentClasses: ['chapter'],
+      prevClasses: ['gym-lead-card'],
+      minHeight: '1750px',
+    });
+    expect(inferVBlockSpec(milestoneVb)).toEqual([{ kind: 'milestone' }]);
+
+    const bentoVb = makeMockEl({
+      parentClasses: ['chapter'],
+      prevClasses: ['lead-prose'],
+      minHeight: '767px',
+    });
+    expect(inferVBlockSpec(bentoVb)).toEqual([{ kind: 'bento' }]);
+
+    const standaloneEncVb = makeMockEl({
+      parentClasses: ['chapter'],
+      prevTag: 'h4',
+      prevText: 'Wild Encounters',
+      minHeight: '699px',
+    });
+    expect(inferVBlockSpec(standaloneEncVb)).toEqual([{ kind: 'enc-grid' }]);
+  });
+});
+
+describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
+  test('captures exact mounted child types and measured heights while skipping hidden/skeleton nodes', () => {
+    const el = makeMockEl({
+      children: [
+        { classes: ['route-spread'], height: 1120.4 },
+        { classes: ['diff-pane', 'diff-challenge'], height: 0 },
+        { classes: ['gs-card', 'gs-route-card'], height: 500, vbSkel: true },
+        { classes: ['boss-spread', 'milestone-page'], height: 1640.8 },
+      ],
+    });
+    const specs = captureVBlockSpec(el);
+    expect(specs).toEqual([
+      { kind: 'route', height: 1120.4 },
+      { kind: 'milestone', height: 1640.8 },
+    ]);
+
+    const html = buildVBlockSkeletonHtml(specs!);
+    expect(html).toContain('min-height:1120px');
+    expect(html).toContain('min-height:1641px');
+    expect(html).toContain('gs-route-card');
+    expect(html).toContain('gs-boss-card');
+  });
+
+  test('buildDexCardSkeleton renders shimmering dex card matching card anatomy', () => {
+    const html = buildDexCardSkeleton();
+    expect(html).toContain('gs-dex-card');
+    expect(html).toContain('gs-dex-spr');
+    expect(html).toContain('gs-dex-stats');
+    expect(html).toContain('gs-sk');
+  });
+});

@@ -6,6 +6,7 @@ import './styles/05-school.css';
 import './styles/06-dark.css';
 import './styles/07-tracker-badges.css';
 import './styles/08-mobile.css';
+import './styles/11-skeletons.css';
 import './generated/ui-css.css';
 
 import { mount } from 'svelte';
