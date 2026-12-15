@@ -74,6 +74,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .tb-dd { position: static; flex: 0 1 auto; min-width: 0; }
   #tb-ref-wrap { order: 7; }
   #tb-dex-link { order: 8; flex: 0 1 auto; min-width: 0; }
+  #tb-patch-btn { order: 8; flex: 0 1 auto; min-width: 0; }
   #tb-st-wrap { order: 9; margin-left: auto; }
   #tb-diff-wrap { order: 10; }
   .tb-ref-long { display: none; }
