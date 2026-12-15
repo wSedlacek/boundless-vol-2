@@ -5,7 +5,7 @@ import {
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
   isSpritePackReady, isShinyPackReady, ensureSpritePackLoaded, ensureShinyPackLoaded,
-  getMapLqip, preloadMapImg, replaceUiEmojis,
+  getMapLqip, preloadMapImg, replaceUiEmojis, resolveAnimatedSpriteUrl,
   trkKeyForTid, esc, tpill, catImg,
 } from './assets';
 import {
@@ -2122,6 +2122,8 @@ function renderDexSheet(p, tm, activeTab) {
 
   const normUri = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   const shinyUri = getShinyImg(p.s) || normUri;
+  const initShiny = Boolean(tm && tm.sh);
+  const initUri = initShiny ? shinyUri : normUri;
   const catLeft = p.ct ? `📖 ${esc(p.ct)}` : '📖 Pokédex Entry';
   const catRight = p.dg ? `<span class="dex-flavor-sep">·</span><span class="dex-flavor-src">Pokémon ${esc(p.dg)}</span>` : '';
   const catLine = `<div class="dex-flavor-cat"><span>${catLeft}</span>${catRight}</div>`;
@@ -2211,10 +2213,10 @@ function renderDexSheet(p, tm, activeTab) {
 
   const bodyHtml = `<div class="dex-sheet">
     <div class="dex-entry-bar">
-      <div class="dex-spr-pair">
-        <div class="dex-spr-box"><img src="${normUri}" alt="${esc(p.n)} Normal"><span class="dex-spr-lbl">Normal</span></div>
-        <div class="dex-spr-box shiny-box"><img src="${shinyUri}" alt="${esc(p.n)} Shiny"><span class="dex-spr-lbl">✨ Shiny</span></div>
-      </div>
+      <button type="button" class="dex-spr-box dex-spr-toggle${initShiny ? ' shiny-box' : ''}" id="dex-hero-spr-btn" data-mon-name="${esc(p.n)}" data-mon-key="${esc(p.s || '')}" data-shiny="${initShiny ? '1' : '0'}" onclick="toggleDexModalShiny(this)" title="Click to toggle Shiny / Normal sprite" aria-pressed="${initShiny ? 'true' : 'false'}">
+        <div class="dex-spr-stage"><img id="dex-hero-spr-img" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"></div>
+        <span class="dex-spr-lbl" id="dex-hero-spr-lbl">${initShiny ? '✨ Shiny' : 'Normal'}</span>
+      </button>
       <div class="dex-entry-main">
         <div class="dex-hero-meta">
           <div class="dex-hero-lead"><div class="dex-hero-types">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}</div></div>
@@ -2810,6 +2812,50 @@ function openTrainerModal(tid, highlightTmk, restoreScroll) {
   _showGuideModal(kicker, tr.n, body, {t: 'tr', tid: tidStr, hi: highlightTmk || ''}, 'tr', restoreScroll);
 }
 
+let _dexAnimToken = 0;
+function _applyDexHeroSprite(btn, isShiny) {
+  if (!btn) return;
+  const img = btn.querySelector('#dex-hero-spr-img');
+  const lbl = btn.querySelector('#dex-hero-spr-lbl');
+  const monName = btn.dataset.monName || '';
+  const monKey = btn.dataset.monKey || '';
+  btn.dataset.shiny = isShiny ? '1' : '0';
+  btn.setAttribute('aria-pressed', isShiny ? 'true' : 'false');
+  btn.classList.toggle('shiny-box', isShiny);
+  if (lbl) {
+    lbl.innerHTML = isShiny
+      ? replaceUiEmojis('✨ Shiny')
+      : 'Normal';
+  }
+  const fallbackUri = (isShiny ? (getShinyImg(monKey) || MON_IMG[monKey]) : MON_IMG[monKey]) ||
+    'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  if (img) {
+    img.src = fallbackUri;
+    img.alt = monName + (isShiny ? ' Shiny' : '');
+  }
+  const tok = ++_dexAnimToken;
+  if (isShiny && !isShinyPackReady()) {
+    ensureShinyPackLoaded().then(() => {
+      if (tok !== _dexAnimToken || !img || !img.isConnected) return;
+      if (img.src.includes('/shiny/') || img.src.startsWith('data:')) {
+        const u = getShinyImg(monKey);
+        if (u && !img.src.endsWith('.gif')) img.src = u;
+      }
+    }).catch(() => {});
+  }
+  resolveAnimatedSpriteUrl(monName, isShiny).then(animUrl => {
+    if (tok !== _dexAnimToken || !img || !img.isConnected) return;
+    if (animUrl) img.src = animUrl;
+    // Silently pre-warm the opposite variant so toggling Shiny/Normal is 0ms instant!
+    resolveAnimatedSpriteUrl(monName, !isShiny).catch(() => {});
+  }).catch(() => {});
+}
+function toggleDexModalShiny(btn) {
+  if (!btn) return;
+  const nextShiny = btn.dataset.shiny !== '1';
+  _applyDexHeroSprite(btn, nextShiny);
+}
+
 function openDexModal(pidx, trMonKey, restoreScroll) {
   ensureShinyPackLoaded().catch(() => {});
   if (!coreReady || !dexReady || (trMonKey && !trMonsReady)) { Promise.all([ensureCoreLoaded(), ensureDexLoaded(), trMonKey ? ensureTrMonsLoaded() : Promise.resolve()]).then(() => openDexModal(pidx, trMonKey, restoreScroll)); return; }
@@ -2828,6 +2874,8 @@ function openDexModal(pidx, trMonKey, restoreScroll) {
     : `NATIONAL POKÉDEX #${String(p.d).padStart(3,'0')}${p.ct ? ' · ' + p.ct.toUpperCase() : ''}`;
   const title = tm ? `${p.n} — Lv ${tm.lv}` : `#${String(p.d).padStart(3,'0')} ${p.n}`;
   _showGuideModal(kicker, title, sheet.body, {t: 'dex', i: p.i, tr: trMonKey || ''}, 'dex', restoreScroll, renderDexNavBars(p, tm), sheet.foot);
+  const heroSprBtn = document.getElementById('dex-hero-spr-btn');
+  if (heroSprBtn) _applyDexHeroSprite(heroSprBtn, Boolean(tm && tm.sh));
   balanceDexSheetCols();
   requestAnimationFrame(balanceDexSheetCols);
 }
@@ -4416,7 +4464,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     filterRT, filterTable, setLegendCat, filterLegends, setTradeCat, filterTrades,
     setKeyItemCat, filterKeyItems,
     openTrainerModal, openDexModal, openItemModal, openMoveModal, openAbilityModal,
-    closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab,
+    closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
     jumpToGuideAnchor, jumpToTrainerInGuide,
     openTrackerModal, setTrkHideDone, syncTrkKey, syncTrkGroups, syncBadgeBars,
     updateTrackerBtn, toggleBossBadge, showGuideToast, hideGuideToast,
