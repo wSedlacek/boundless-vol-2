@@ -89,18 +89,25 @@ BM_OFF_DAMAGE_RECORDS = 0x15C     # BattleMonDamageRecord[3][6] (8 bytes each = 
 BM_OFF_DAMAGE_COUNTS = 0x1EC      # u8[3]
 BM_OFF_SUBSTITUTE_HP = 0x1F2      # u16
 
-# BattleEventItem pool & sAbilityEventAddTable in OV 167 (Black 2 / Boundless)
+# BattleEventItem pool, sAbilityEventAddTable, & sItemEventAddTable in OV 167
 BATTLE_EVENT_FACTOR_ABILITY = 4
+BATTLE_EVENT_FACTOR_ITEM = 5
 BEI_SIZE = 0x3C
+BEI_OFF_PREV = 0x00
+BEI_OFF_NEXT = 0x04
 BEI_OFF_HANDLERS = 0x08
+BEI_OFF_SKIP_CHECK = 0x0C
 BEI_OFF_FACTOR_TYPE = 0x10
 BEI_OFF_PRIORITY = 0x14
 BEI_OFF_BITFIELDS = 0x18
 BEI_OFF_WORK = 0x1C
 BEI_OFF_SUB_ID = 0x38
 BEI_OFF_MON_ID = 0x3A
+BEI_OFF_DEPEND_MON_ID = 0x3B
 OV167_ABILITY_TABLE_ADDR = 0x021D7EF8
 OV167_ABILITY_TABLE_COUNT = 0x9E
+OV167_ITEM_TABLE_ADDR = 0x021D83F0
+OV167_ITEM_TABLE_COUNT = 530
 
 # Gen 5 BattleConditionID indices (1-indexed directly into BattleMon.conditions[36])
 CONDITION_NAMES = {
@@ -276,59 +283,151 @@ def snapshot_battle(nds: headless_nds.HeadlessNDS) -> dict:
     }
 
 
+def _decode_event_add_fn(nds: headless_nds.HeadlessNDS, fn: int) -> tuple[int, int, int] | None:
+    if (fn & 1) != 1 or not (0x021A0000 <= fn <= 0x02248000):
+        return None
+    fa = fn & ~1
+    code = nds.read_main_ram(fa, 24)
+    # Standard 12B EventAdd: mov r1,#N; str r1,[r0]; ldr r0,[pc,#0]; bx lr; .word ptr
+    if code[1:8] == b"\x21\x01\x60\x00\x48\x70\x47":
+        n_handlers = code[0]
+        handlers_ptr = struct.unpack_from("<I", code, 8)[0]
+        return handlers_ptr, n_handlers, 5
+    # Priority 24B EventAdd: push {r4,lr}; mov r4,r0; mov r0,#pri; mov r1,#N; bl ...; str r0,[r4]; ldr r0,[pc,#4]; pop {r4,pc}; nop; .word ptr
+    if code[:4] == b"\x10\xb5\x04\x1c" and code[12:18] == b"\x20\x60\x01\x48\x10\xbd":
+        pri = code[4]
+        n_handlers = code[6]
+        handlers_ptr = struct.unpack_from("<I", code, 20)[0]
+        return handlers_ptr, n_handlers, pri
+    return None
+
+
 def _lookup_ability_event_spec(nds: headless_nds.HeadlessNDS, ability_id: int) -> tuple[int, int, int] | None:
     """Decode (handlers_ptr, num_handlers, priority) for any Gen 5 / Boundless ability from OV 167."""
     tbl = nds.read_main_ram(OV167_ABILITY_TABLE_ADDR, OV167_ABILITY_TABLE_COUNT * 8)
     for i in range(OV167_ABILITY_TABLE_COUNT):
         ab, fn = struct.unpack_from("<2I", tbl, i * 8)
-        if ab == ability_id and (fn & 1) == 1 and 0x021A0000 <= fn <= 0x02240000:
-            fa = fn & ~1
-            code = nds.read_main_ram(fa, 24)
-            # Standard 12B EventAdd: mov r1,#N; str r1,[r0]; ldr r0,[pc,#0]; bx lr; .word ptr
-            if code[1:8] == b"\x21\x01\x60\x00\x48\x70\x47":
-                n_handlers = code[0]
-                handlers_ptr = struct.unpack_from("<I", code, 8)[0]
-                return handlers_ptr, n_handlers, 5
-            # Priority 24B EventAdd: push {r4,lr}; mov r4,r0; mov r0,#pri; mov r1,#N; bl ...; str r0,[r4]; ldr r0,[pc,#4]; pop {r4,pc}; nop; .word ptr
-            if code[:4] == b"\x10\xb5\x04\x1c" and code[12:18] == b"\x20\x60\x01\x48\x10\xbd":
-                pri = code[4]
-                n_handlers = code[6]
-                handlers_ptr = struct.unpack_from("<I", code, 20)[0]
-                return handlers_ptr, n_handlers, pri
+        if ab == ability_id:
+            spec = _decode_event_add_fn(nds, fn)
+            if spec is not None:
+                return spec
     return None
 
 
-def _swap_ability_event_item(nds: headless_nds.HeadlessNDS, mon_id: int, ability_id: int) -> bool:
-    """Live-swap a battler's registered BattleEventItem handler table in OV 167 BSS."""
-    spec = _lookup_ability_event_spec(nds, ability_id)
+def _lookup_item_event_spec(nds: headless_nds.HeadlessNDS, item_id: int) -> tuple[int, int, int] | None:
+    """Decode (handlers_ptr, num_handlers, priority) for any Gen 5 battle held item from OV 167."""
+    # Search both berry subtable (0x021D8368..0x021D83E8) and main held-item table
+    for base, cnt in ((0x021D8368, 16), (OV167_ITEM_TABLE_ADDR, OV167_ITEM_TABLE_COUNT)):
+        tbl = nds.read_main_ram(base, cnt * 8)
+        for i in range(cnt):
+            iid, fn = struct.unpack_from("<2I", tbl, i * 8)
+            if iid == item_id:
+                spec = _decode_event_add_fn(nds, fn)
+                if spec is not None:
+                    return spec
+    return None
+
+
+def _swap_battle_event_item(
+    nds: headless_nds.HeadlessNDS,
+    mon_id: int,
+    factor_type: int,
+    sub_id: int,
+    spec: tuple[int, int, int] | None,
+) -> bool:
+    """Swap, deactivate (sub_id==0), or append a battler's BattleEventItem in OV 167 BSS."""
+    pool_base = 0x021DB000
+    pool = nds.read_main_ram(pool_base, 0x3000)
+    tail_addr = 0
+    existing_addr = 0
+    existing_off = 0
+    sample_skip = 0
+
+    for off in range(0, len(pool) - BEI_SIZE, 4):
+        bf = struct.unpack_from("<I", pool, off + BEI_OFF_BITFIELDS)[0]
+        if ((bf >> 29) & 1) != 1:
+            continue
+        ft = struct.unpack_from("<I", pool, off + BEI_OFF_FACTOR_TYPE)[0]
+        h = struct.unpack_from("<I", pool, off + BEI_OFF_HANDLERS)[0]
+        if not (1 <= ft <= 8 and 0x02180000 <= h <= 0x02248000):
+            continue
+        addr = pool_base + off
+        nxt = struct.unpack_from("<I", pool, off + BEI_OFF_NEXT)[0]
+        if nxt == 0:
+            tail_addr = addr
+        if ft == factor_type and sample_skip == 0:
+            sample_skip = struct.unpack_from("<I", pool, off + BEI_OFF_SKIP_CHECK)[0]
+        if ft == factor_type and pool[off + BEI_OFF_MON_ID] == mon_id:
+            existing_addr = addr
+            existing_off = off
+
+    # Deactivate existing item when setting item=0
+    if sub_id == 0:
+        if existing_addr:
+            item = bytearray(pool[existing_off : existing_off + BEI_SIZE])
+            bf = struct.unpack_from("<I", item, BEI_OFF_BITFIELDS)[0]
+            struct.pack_into("<I", item, BEI_OFF_BITFIELDS, bf & ~(1 << 29))
+            struct.pack_into("<H", item, BEI_OFF_SUB_ID, 0)
+            nds.write_main_ram(existing_addr, bytes(item))
+            return True
+        return False
+
     if spec is None:
         return False
     handlers_ptr, n_handlers, pri = spec
-    # Scan OV 167 BattleEventItem pool (0x021DB000..0x021DE000) for mon_id's active ability item
-    pool_base = 0x021DB000
-    pool = nds.read_main_ram(pool_base, 0x3000)
-    for off in range(0, len(pool) - BEI_SIZE, 4):
-        if pool[off + BEI_OFF_MON_ID] != mon_id:
+
+    if existing_addr:
+        item = bytearray(pool[existing_off : existing_off + BEI_SIZE])
+        old_pri = struct.unpack_from("<I", item, BEI_OFF_PRIORITY)[0]
+        bf = struct.unpack_from("<I", item, BEI_OFF_BITFIELDS)[0]
+        new_pri = (((7 - pri) & 0xFF) << 24) | (old_pri & 0x00FFFFFF)
+        new_bf = (bf & ~0x00FF0000) | ((n_handlers & 0xFF) << 16) | (1 << 29)
+        struct.pack_into("<I", item, BEI_OFF_HANDLERS, handlers_ptr)
+        struct.pack_into("<I", item, BEI_OFF_PRIORITY, new_pri)
+        struct.pack_into("<I", item, BEI_OFF_BITFIELDS, new_bf)
+        item[BEI_OFF_WORK : BEI_OFF_WORK + 28] = bytes(28)
+        struct.pack_into("<H", item, BEI_OFF_SUB_ID, sub_id)
+        nds.write_main_ram(existing_addr, bytes(item))
+        return True
+
+    # No existing BattleEventItem for this mon_id+factor_type: allocate a free 0x3C slot & append to tail
+    if not tail_addr:
+        return False
+    # Pool entries sit at stride 0x3C starting from 0x021DB954 (stride-aligned to existing items)
+    base_slot = 0x021DB954
+    for slot_idx in range(0x84):
+        cand_addr = base_slot + slot_idx * BEI_SIZE
+        coff = cand_addr - pool_base
+        if coff < 0 or coff + BEI_SIZE > len(pool):
             continue
-        ft = struct.unpack_from("<I", pool, off + BEI_OFF_FACTOR_TYPE)[0]
-        if ft != BATTLE_EVENT_FACTOR_ABILITY:
-            continue
-        bf = struct.unpack_from("<I", pool, off + BEI_OFF_BITFIELDS)[0]
-        h = struct.unpack_from("<I", pool, off + BEI_OFF_HANDLERS)[0]
-        if ((bf >> 29) & 1) == 1 and 0x02180000 <= h <= 0x02248000:
-            item_addr = pool_base + off
-            item = bytearray(pool[off : off + BEI_SIZE])
-            old_pri = struct.unpack_from("<I", item, BEI_OFF_PRIORITY)[0]
-            new_pri = (((7 - pri) & 0xFF) << 24) | (old_pri & 0x00FFFFFF)
-            new_bf = (bf & ~0x00FF0000) | ((n_handlers & 0xFF) << 16)
-            struct.pack_into("<I", item, BEI_OFF_HANDLERS, handlers_ptr)
-            struct.pack_into("<I", item, BEI_OFF_PRIORITY, new_pri)
-            struct.pack_into("<I", item, BEI_OFF_BITFIELDS, new_bf)
-            item[BEI_OFF_WORK : BEI_OFF_WORK + 28] = bytes(28)
-            struct.pack_into("<H", item, BEI_OFF_SUB_ID, ability_id)
-            nds.write_main_ram(item_addr, bytes(item))
+        bf = struct.unpack_from("<I", pool, coff + BEI_OFF_BITFIELDS)[0]
+        if ((bf >> 29) & 1) == 0 and struct.unpack_from("<I", pool, coff + BEI_OFF_HANDLERS)[0] == 0:
+            new_item = bytearray(BEI_SIZE)
+            struct.pack_into("<I", new_item, BEI_OFF_PREV, tail_addr)
+            struct.pack_into("<I", new_item, BEI_OFF_NEXT, 0)
+            struct.pack_into("<I", new_item, BEI_OFF_HANDLERS, handlers_ptr)
+            struct.pack_into("<I", new_item, BEI_OFF_SKIP_CHECK, sample_skip)
+            struct.pack_into("<I", new_item, BEI_OFF_FACTOR_TYPE, factor_type)
+            struct.pack_into("<I", new_item, BEI_OFF_PRIORITY, (((7 - pri) & 0xFF) << 24) | 0x000100)
+            struct.pack_into("<I", new_item, BEI_OFF_BITFIELDS, ((n_handlers & 0xFF) << 16) | (1 << 29))
+            struct.pack_into("<H", new_item, BEI_OFF_SUB_ID, sub_id)
+            new_item[BEI_OFF_MON_ID] = mon_id
+            new_item[BEI_OFF_DEPEND_MON_ID] = 0xFF
+            nds.write_main_ram(cand_addr, bytes(new_item))
+            nds.write_main_ram(tail_addr + BEI_OFF_NEXT, struct.pack("<I", cand_addr))
             return True
     return False
+
+
+def _swap_ability_event_item(nds: headless_nds.HeadlessNDS, mon_id: int, ability_id: int) -> bool:
+    return _swap_battle_event_item(
+        nds, mon_id, BATTLE_EVENT_FACTOR_ABILITY, ability_id, _lookup_ability_event_spec(nds, ability_id)
+    )
+
+
+def _swap_held_item_event_item(nds: headless_nds.HeadlessNDS, mon_id: int, item_id: int) -> bool:
+    spec = None if item_id == 0 else _lookup_item_event_spec(nds, item_id)
+    return _swap_battle_event_item(nds, mon_id, BATTLE_EVENT_FACTOR_ITEM, item_id, spec)
 
 
 def patch_battle_mon_in_ram(nds: headless_nds.HeadlessNDS, mon_id: int, spec: dict) -> list[str]:
@@ -424,6 +523,10 @@ def patch_battle_mon_in_ram(nds: headless_nds.HeadlessNDS, mon_id: int, spec: di
         ab = int(spec["ability"])
         if _swap_ability_event_item(nds, mon_id, ab):
             notes.append(f"mon[{mon_id}].event_ability={ab}")
+    if "item" in spec:
+        it = int(spec["item"])
+        if _swap_held_item_event_item(nds, mon_id, it):
+            notes.append(f"mon[{mon_id}].event_item={it}")
     return notes
 
 
