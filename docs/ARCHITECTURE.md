@@ -53,6 +53,7 @@ All modified ARM9 static sites and overlays beyond Collection `r26` are verified
 | **OV 36** | `0x021B4F46`, `0x021B6B22`, `0x021A037C`, `0x021C6D78` | Thumb `BL` (×4) | **UI Theme & Accent Color** | PlaceName banner + text color, X-Menu Pokédex icon & Save Ring accent |
 | **OV 36** | `0x021A1B08` | Thumb `BL` | **3D BGs** | `Hook_3DBG_SaveBtlFieldStatus` (was `0x020173AC`) |
 | **OV 36** | `0x021A1DF6` | Thumb `BL` | **3D BGs** | `Hook_3DBG_SetTrainerLocal` (was `0x020307FC`) |
+| **OV 36** | `0x0217F622` | 2-byte immediate | **DS-Mode Heap Fix** | `movs r1, #0x0F` → `movs r1, #0x16` (trims `FieldHeap 0x15` by 28 KB so `SubScreen 0x70` never OOMs in 4 MB DS mode) |
 | **OV 36** | `0x0218022C` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldInit` (was `0x021A1690`) |
 | **OV 36** | `0x021815E6` | Thumb `BL` | **Overworld Encounters** | `Hook_OW_FieldTick_Gate` (was `0x01FFFC34`) |
 | **OV 36** | `0x021A18CA` | Chained Thumb `BL` | **OW + Collection** | `Hook_OW_WildEncounter_Gate` → `Hook_OW_WildEncounter` (`0x022214E0`) → Collection wild-battle hook (`0x02234195`) → vanilla `StartWildBattle` (`0x02168645`) |
@@ -71,7 +72,7 @@ All modified ARM9 static sites and overlays beyond Collection `r26` are verified
 | **OV 168** | `0x021EDD70` | Thumb `BL` | **Battle Info HUD** | `Hook_BattleInfo_PrintTargetName` shifts ally target-panel nicknames up 4 px when a pill is drawn |
 | **AL[6]** | `0x02232088` | 16-byte entry jump | **Options / Battle Info** | `Hook_Collection_GetOptionFlags`: defaults uninitialized saves to `0x1200` (`BATTLE INFO: ON`, `DEXNAV SHINY: ORAS`) and hard-locks bit 9 (`ORAS`) ON across all saves; paired with OV 140 consolidated Options menu (`INSTANT UI` combining bits 0..5, `DEXNAV SHINY` removed, `OVERWORLD ENC.` added) |
 | **AL[6]** | `0x022331BC/474/4B4` | 16-byte entry jumps (×3) | **Battle Info HUD** | Replaces Collection `r26` gauge update/exit & move effectiveness with always-on 9×9 rounded dual-type badges (VRAM rows 13–15 `0x1A0..0x1FF`) + rounded Gen 5 pills (`src/battle_info.c`) |
-| **`a/2/9/6[58]`** | `0x0FCC`, `0x1032` | 2-byte `nop` (×2) | **DexNav QoL** | Allows pressing A / tapping to search any area species in BB2's native DexNav UI without catching or seeing it first |
+| **`a/2/9/6[58..59]`** | `0x021998C0` / `0x021EA860` | Full `DXNV` & `DXNP` binaries | **Native-BW2 DexNav UI** | Replaces BB2's full-screen DexNav App (`src/dexnav_app.c`) & Overworld Radar Panel (`src/dexnav_panel.c`) with the game-native BW2 Pokédex Detail + Habitat List + Dowsing Machine CRT UI (backported from 3DS; searches unseen/uncaught species directly, 0 B permanent Main RAM) |
 | **OV 167** | *(543 bytes, 33 BLs)* | Relocated diff merge | **Definitive Moves** | 142 added move battle handlers (33 Thumb BLs relocated to `AL[9]`, 0 conflicts with Collection / Battle Scan / Enemy AI) |
 | **OV 167** | `0x021CF240` | Thumb `BL` | **Battle Scan** | `Hook_BattleScan_GetClientID` (was `0x021B9174`) |
 | **OV 167** | `0x0219D604` | 16-byte entry jump | **Enemy AI** | `Hook_AI_InitIllusionDisguise` |
