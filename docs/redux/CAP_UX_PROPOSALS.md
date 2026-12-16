@@ -56,9 +56,11 @@ Peers cited: Heartfelt Level Cap NPC ([CREATOR_AND_PLAYER_CALLOUTS.md](../legacy
 
 ## Proposal C — Cap-toggle safety checklist (#17)
 
+Full code scan: **[CAP_TOGGLE_SAFETY.md](../legacy_research/CAP_TOGGLE_SAFETY.md)**.
+
 Heartfelt **Issue #23**: disabling caps, then beating a gym, **re-enabled** caps ([v1.0.7 fix](https://github.com/Trinsic64/Heartfelt-Gold/releases/tag/heartfelt-v1.0.7)).
 
-**Boundless today:** No player cap-disable on Normal/Challenge — only **Easy = caps off**. Lowering difficulty to Easy **immediately** lifts caps ([LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)).
+**Boundless today:** No player cap-disable on Normal/Challenge — only **Easy = caps off**. Lowering difficulty to Easy **immediately** lifts caps ([LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)). Enablement is derived from difficulty + progression flags (no sticky “caps ON” gym-victory write found under `src/`).
 
 **Checklist for any future “optional cap NPC” or script touch:**
 
@@ -70,6 +72,8 @@ Heartfelt **Issue #23**: disabling caps, then beating a gym, **re-enabled** caps
 ---
 
 ## Proposal D — At-cap team strength expectations (#18)
+
+Full gym/League table: **[AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md)**.
 
 **Goal:** Set honest guide text — “at cap **N**, your ace should look like **X**.”
 
@@ -103,5 +107,5 @@ Full machine export: [boundless_prep_windows.json](../legacy_research/boundless_
 | ---: | --- | --- |
 | 15 | Visible current cap | **Open** — docs/PWA first; ROM UI optional |
 | 16 | Candy-to-cap / nurse | **Open** — education + clamp verify; nurse automation **not** in tree |
-| 17 | Cap-toggle safety | **N/A today** (no toggle); checklist for future NPC |
-| 18 | At-cap strength copy | **Partial** — tables above + prep JSON; per-badge guide pages backlog **#56** |
+| 17 | Cap-toggle safety | **Documented** — [CAP_TOGGLE_SAFETY.md](../legacy_research/CAP_TOGGLE_SAFETY.md); N/A today (no toggle) |
+| 18 | At-cap strength copy | **Documented** — [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) + prep JSON |

@@ -69,6 +69,7 @@ See [DESIGN_DECISION_LOG.md](../legacy_research/DESIGN_DECISION_LOG.md) for expl
 
 ## In-game tools that pair with caps
 
-- **Key System → Difficulty** — change mode anytime.
-- **Battle Scan / Battle Info HUD** — read enemy kits under Set + no-bag rules.
-- **Strategy Guide Pokédex** (in ROM) and [boundless.pokebw.dev](https://boundless.pokebw.dev/) — boss dossiers, encounters, items.
+- **Key System → Difficulty** — change mode anytime. Player-facing mode prose: [DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md). Soft vs hard EXP peers: [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md). At-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md).
+- **Battle Scan / Battle Info HUD** — read enemy kits under Set + no-bag rules. Fair-fight framing: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md).
+- **Strategy Guide Pokédex** (in ROM) and [boundless.pokebw.dev](https://boundless.pokebw.dev/) — boss dossiers, encounters, items. AI dossier guidance: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
+- **Optional research charts** (documentary, not playtest): [unbound_heartfelt_caps.html](../legacy_research/unbound_heartfelt_caps.html), [unbound_heartfelt_bb2_comparison.html](../legacy_research/unbound_heartfelt_bb2_comparison.html), [unbound_heartfelt_team_synergy.html](../legacy_research/unbound_heartfelt_team_synergy.html).

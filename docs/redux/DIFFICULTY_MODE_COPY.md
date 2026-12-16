@@ -42,6 +42,8 @@ Mechanical reference: [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md), [DIFFICU
 
 ## EXP at cap — how Edge compares (**#14**)
 
+Expanded peer matrix + code table: **[CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md)**.
+
 | Hack / mode | At-cap EXP behavior | Player grind feel (documentary) |
 | --- | --- | --- |
 | **Boundless Edge EXP** (Normal/Challenge) | **No EXP** above cap (`max = EXP(cap+1)−1`) | Hard stop; Rare Candy / trainer battles within band |
