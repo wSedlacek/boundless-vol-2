@@ -142,6 +142,13 @@
     else if (typeof w().setGuideView === 'function') w().setGuideView('patcher');
   }
 
+  function openFeatures() {
+    closePopovers();
+    w().closeAllTopMenus?.();
+    if (typeof w().toggleFeaturesView === 'function') w().toggleFeaturesView();
+    else if (typeof w().setGuideView === 'function') w().setGuideView('features');
+  }
+
   function selectTheme(mode: 'system' | 'light' | 'dark') {
     if (typeof w().setThemeMode === 'function') w().setThemeMode(mode);
   }
@@ -458,6 +465,16 @@
         <button type="button" class="qx-mob-item" onclick={() => jumpRef('controls-options')}>
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-book" /></svg>
           <span>Appendices</span>
+        </button>
+        <button
+          type="button"
+          class="qx-mob-item"
+          class:is-on={appState.view === 'features'}
+          aria-pressed={appState.view === 'features'}
+          onclick={openFeatures}
+        >
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-sparkle" /></svg>
+          <span>{lang ? t('nav.features') : 'Features'}</span>
         </button>
       </div>
     </div>

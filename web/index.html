@@ -62,7 +62,7 @@
       if (st !== 'snivy' && st !== 'tepig' && st !== 'oshawott') st = 'none';
       document.documentElement.dataset.starter = st;
       var h = (location.hash || '').slice(1);
-      if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits)-/.test(h)) {
+      if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-features' || h === 'view-features' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)) {
         document.documentElement.dataset.ssrSkip = '1';
       } else if (h && h !== 'top' && h !== 'view-guide') {
         document.documentElement.dataset.ssrHash = '1';

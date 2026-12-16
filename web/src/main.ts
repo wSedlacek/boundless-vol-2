@@ -36,6 +36,8 @@ const NON_DEEP_HASHES = new Set([
   'view-patcher',
   'vol-credits',
   'view-credits',
+  'vol-features',
+  'view-features',
   'vol-ref',
   'view-ref',
 ]);
@@ -44,7 +46,8 @@ const isDeepBootHash =
   !NON_DEEP_HASHES.has(bootHash) &&
   !bootHash.startsWith('pf-') &&
   !bootHash.startsWith('tool-') &&
-  !bootHash.startsWith('credits-');
+  !bootHash.startsWith('credits-') &&
+  !bootHash.startsWith('features-');
 
 if (isDeepBootHash) {
   document.documentElement.dataset.bootHash = '1';

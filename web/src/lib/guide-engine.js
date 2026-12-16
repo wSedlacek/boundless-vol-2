@@ -85,6 +85,13 @@ export function setCreditsLoader(fn) {
 function ensureCreditsLoaded() {
   return _creditsLoader();
 }
+let _featuresLoader = () => Promise.resolve();
+export function setFeaturesLoader(fn) {
+  _featuresLoader = fn;
+}
+function ensureFeaturesLoaded() {
+  return _featuresLoader();
+}
 
 let _engineMounted = false;
 export function mountGuideEngine() {
@@ -6088,6 +6095,7 @@ function viewForAnchor(id) {
   if (isToolAnchor(id)) return 'profile';
   if (id === 'vol-patcher' || id === 'view-patcher') return 'patcher';
   if (id === 'vol-credits' || id === 'view-credits' || id.startsWith('credits-')) return 'credits';
+  if (id === 'vol-features' || id === 'view-features' || id.startsWith('features-')) return 'features';
   if (
     id === 'vol-ref' || id === 'view-ref' ||
     id === 'controls-options' || id === 'type-chart-sec' || id === 'trainers-school' ||
@@ -6103,11 +6111,12 @@ function viewForAnchor(id) {
     if (el.closest('#view-profile')) return 'profile';
     if (el.closest('#view-patcher')) return 'patcher';
     if (el.closest('#view-credits')) return 'credits';
+    if (el.closest('#view-features')) return 'features';
   }
   return 'guide';
 }
 function setGuideView(view, targetId) {
-  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher' || view === 'credits') ? view : 'guide';
+  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher' || view === 'credits' || view === 'features') ? view : 'guide';
   const prev = document.documentElement.dataset.view || 'guide';
   const vGuide = document.getElementById('view-guide');
   const vRef = document.getElementById('view-ref');
@@ -6115,6 +6124,7 @@ function setGuideView(view, targetId) {
   const vProf = document.getElementById('view-profile');
   const vPatch = document.getElementById('view-patcher');
   const vCred = document.getElementById('view-credits');
+  const vFeat = document.getElementById('view-features');
   const dexBtn = document.getElementById('tb-dex-link');
   const profBtn = document.getElementById('tb-prof-btn');
   const patchBtn = document.getElementById('tb-patch-btn');
@@ -6138,6 +6148,7 @@ function setGuideView(view, targetId) {
   if (vProf) vProf.hidden = (next !== 'profile');
   if (vPatch) vPatch.hidden = (next !== 'patcher');
   if (vCred) vCred.hidden = (next !== 'credits');
+  if (vFeat) vFeat.hidden = (next !== 'features');
   syncHeaderOffsetVar();
   requestAnimationFrame(syncHeaderOffsetVar);
 
@@ -6162,7 +6173,29 @@ function setGuideView(view, targetId) {
     patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
   }
 
-  if (next === 'credits') {
+  if (next === 'features') {
+    if (typesLink) typesLink.classList.remove('active');
+    if (refBtn) refBtn.classList.remove('active');
+    if (nowTxt && nowDot) {
+      nowTxt.textContent = 'Features & Redux';
+      nowDot.style.background = '#38bdf8';
+      nowDot.style.boxShadow = '0 0 8px #38bdf8';
+    }
+    const featSubTarget = (targetId && targetId.startsWith('features-')) ? targetId : '';
+    ensureFeaturesLoaded().then(() => {
+      if (featSubTarget) {
+        requestAnimationFrame(() => scrollToAnchor(featSubTarget, { behavior: 'instant', centerIfSmall: false, updateHash: false }));
+      }
+    }).catch(() => {});
+    if (!featSubTarget) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (_isBootHydrating) _finishBootHashReveal();
+    const desiredHash = featSubTarget ? ('#' + featSubTarget) : '#vol-features';
+    if (location.hash !== desiredHash) {
+      try { history.replaceState(null, '', desiredHash); } catch(e) {}
+    }
+  } else if (next === 'credits') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
@@ -6323,7 +6356,9 @@ function setGuideView(view, targetId) {
       curHash === 'vol2-dex' || curHash === 'vol-ref' || curHash === 'vol-profile' ||
       curHash === 'vol-sync' || curHash === 'vol-tools' || curHash === 'vol-patcher' ||
       curHash === 'vol-credits' || curHash === 'view-credits' ||
+      curHash === 'vol-features' || curHash === 'view-features' ||
       curHash.startsWith('tool-') || curHash.startsWith('app-') || curHash.startsWith('credits-') ||
+      curHash.startsWith('features-') ||
       curHash === 'controls-options' || curHash === 'type-chart-sec' || curHash === 'trainers-school'
     ) {
       try { history.replaceState(null, '', (targetId && targetId !== 'top' && targetId !== 'view-guide') ? ('#' + targetId) : location.pathname + location.search); } catch(e) {}
@@ -6363,6 +6398,9 @@ function togglePatcherView() {
 }
 function toggleCreditsView() {
   setGuideView(document.documentElement.dataset.view === 'credits' ? 'guide' : 'credits');
+}
+function toggleFeaturesView() {
+  setGuideView(document.documentElement.dataset.view === 'features' ? 'guide' : 'features');
 }
 document.addEventListener('click', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -6414,6 +6452,7 @@ window.addEventListener('hashchange', () => {
   else if (_bootView === 'profile') setGuideView('profile', _bootId);
   else if (_bootView === 'patcher') setGuideView('patcher');
   else if (_bootView === 'credits') setGuideView('credits', _bootId.startsWith('credits-') ? _bootId : '');
+  else if (_bootView === 'features') setGuideView('features', _bootId.startsWith('features-') ? _bootId : '');
   else setGuideView('guide', _bootId || '');
 }
 
@@ -6598,8 +6637,9 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     setDifficulty, applyDiffScaling, syncDiffBtns, setStarter, syncStarterBtns,
     previewGiftChoice, claimGiftChoice, hydrateGiftChoices,
     closeAllTopMenus, toggleTopMenu, toggleRefMenu, closeRefMenu,
-    viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView, toggleCreditsView,
+    viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView, toggleCreditsView, toggleFeaturesView,
     __bb2EnsureCredits: ensureCreditsLoaded,
+    __bb2EnsureFeatures: ensureFeaturesLoaded,
     toggleTheme, setThemeMode,
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,

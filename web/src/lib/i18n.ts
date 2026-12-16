@@ -27,6 +27,7 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.profile': { en: 'Profile', fr: 'Profil', it: 'Profilo', es: 'Perfil', ja: 'プロフィール' },
   'nav.patcher': { en: '3DS Patcher', fr: 'Patcheur 3DS', it: 'Patcher 3DS', es: 'Parcheador 3DS', ja: '3DSパッチ' },
   'nav.credits': { en: 'Credits & Sources', fr: 'Crédits & Sources', it: 'Crediti e Fonti', es: 'Créditos y Fuentes', ja: 'クレジット・出典' },
+  'nav.features': { en: 'Features', fr: 'Fonctionnalités', it: 'Funzioni', es: 'Funciones', ja: '機能一覧' },
   'nav.tutors': { en: 'Tutors', fr: 'Maîtres', it: 'Insegnam.', es: 'Tutores', ja: '教え技' },
   'nav.facilities': { en: 'Facilities', fr: 'Lieux', it: 'Strutture', es: 'Instalac.', ja: '施設' },
   'nav.worldMap': { en: 'World Map', fr: 'Carte', it: 'Mappa', es: 'Mapa', ja: 'マップ' },
@@ -155,6 +156,20 @@ const DICT: Record<string, Record<GuideLang, string>> = {
     it: 'Crediti, Fonti delle Patch e Attribuzioni',
     es: 'Créditos, Fuentes de Parches y Atribuciones',
     ja: 'クレジット・パッチ出典・謝辞',
+  },
+  'features.kicker': {
+    en: 'Boundless Black 2 Redux · What’s Included',
+    fr: 'Boundless Black 2 Redux · Contenu',
+    it: 'Boundless Black 2 Redux · Cosa include',
+    es: 'Boundless Black 2 Redux · Qué incluye',
+    ja: 'Boundless Black 2 Redux・収録内容',
+  },
+  'features.title': {
+    en: 'Enhanced, Redux & New 3DS Features',
+    fr: 'Fonctionnalités Enhanced, Redux & New 3DS',
+    it: 'Funzioni Enhanced, Redux e New 3DS',
+    es: 'Funciones Enhanced, Redux y New 3DS',
+    ja: 'Enhanced・Redux・New 3DS の機能',
   },
 };
 

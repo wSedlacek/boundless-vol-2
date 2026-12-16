@@ -7,7 +7,7 @@
 
   const w = () => window as any;
 
-  function goView(view: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits', target?: string) {
+  function goView(view: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features', target?: string) {
     if (typeof w().setGuideView === 'function') {
       w().setGuideView(view, target);
     }
@@ -16,6 +16,12 @@
   function prewarmCredits() {
     if (typeof w().__bb2EnsureCredits === 'function') {
       w().__bb2EnsureCredits().catch?.(() => {});
+    }
+  }
+
+  function prewarmFeatures() {
+    if (typeof w().__bb2EnsureFeatures === 'function') {
+      w().__bb2EnsureFeatures().catch?.(() => {});
     }
   }
 
@@ -99,6 +105,18 @@
           <button
             type="button"
             class="ft-link"
+            id="ft-features-link"
+            class:is-active={appState.view === 'features'}
+            onmouseenter={prewarmFeatures}
+            ontouchstart={prewarmFeatures}
+            onclick={() => goView('features')}
+          >
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle" /></svg>
+            <span>{lang ? t('nav.features') : 'Features'}</span>
+          </button>
+          <button
+            type="button"
+            class="ft-link"
             id="ft-credits-link"
             class:is-active={appState.view === 'credits'}
             onmouseenter={prewarmCredits}
@@ -164,6 +182,17 @@
     <div class="ft-bottom">
       <span class="ft-colophon">{lang ? t('footer.colophon') : ''}</span>
       <div class="ft-bottom-right">
+        <button
+          type="button"
+          class="ft-inline-link"
+          class:is-active={appState.view === 'features'}
+          onmouseenter={prewarmFeatures}
+          ontouchstart={prewarmFeatures}
+          onclick={() => goView('features')}
+        >
+          {lang ? t('nav.features') : 'Features'}
+        </button>
+        <span class="ft-sep" aria-hidden="true">·</span>
         <button
           type="button"
           class="ft-inline-link"

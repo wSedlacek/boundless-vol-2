@@ -16,7 +16,7 @@
   import GuideModal from './components/GuideModal.svelte';
   import Toast from './components/Toast.svelte';
   import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded } from './lib/data';
-  import { mountGuideEngine, setCreditsLoader, setPatcherLoader, setProfileLoader } from './lib/guide-engine';
+  import { mountGuideEngine, setCreditsLoader, setFeaturesLoader, setPatcherLoader, setProfileLoader } from './lib/guide-engine';
   import { initPwa } from './lib/pwa';
   import { appState, queuePatcherDrop, showGuideToast } from './lib/state.svelte';
   import { classifyDroppedFiles, extractDroppedFiles, isFileDragEvent } from './lib/drop-router';
@@ -30,6 +30,9 @@
 
   let CreditsComp = $state.raw<Component<any> | null>(null);
   let _creditsLoadPromise: Promise<void> | null = null;
+
+  let FeaturesComp = $state.raw<Component<any> | null>(null);
+  let _featuresLoadPromise: Promise<void> | null = null;
 
   let globalDragActive = $state(false);
   let _globalDragDepth = 0;
@@ -51,6 +54,15 @@
   if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'credits' || location.hash === '#vol-credits' || location.hash === '#view-credits' || location.hash.startsWith('#credits-'))) {
     loadCreditsSuite();
   }
+  if (
+    typeof window !== 'undefined' &&
+    (document.documentElement.dataset.view === 'features' ||
+      location.hash === '#vol-features' ||
+      location.hash === '#view-features' ||
+      location.hash.startsWith('#features-'))
+  ) {
+    loadFeaturesSuite();
+  }
 
   function loadCreditsSuite(): Promise<void> {
     if (CreditsComp) return Promise.resolve();
@@ -62,6 +74,18 @@
         .catch(() => {});
     }
     return _creditsLoadPromise;
+  }
+
+  function loadFeaturesSuite(): Promise<void> {
+    if (FeaturesComp) return Promise.resolve();
+    if (!_featuresLoadPromise) {
+      _featuresLoadPromise = import('./components/FeaturesView.svelte')
+        .then((mod) => {
+          FeaturesComp = mod.default;
+        })
+        .catch(() => {});
+    }
+    return _featuresLoadPromise;
   }
 
   function loadPatcherSuite(): Promise<void> {
@@ -135,6 +159,7 @@
     setProfileLoader(loadProfileSuite);
     setPatcherLoader(loadPatcherSuite);
     setCreditsLoader(loadCreditsSuite);
+    setFeaturesLoader(loadFeaturesSuite);
     mountGuideEngine();
     initPwa();
     (window as any).__bb2HandleDroppedFiles = handleDroppedFiles;
@@ -232,6 +257,11 @@
   <div id="view-credits" hidden={appState.view !== 'credits'}>
     {#if CreditsComp}
       <CreditsComp />
+    {/if}
+  </div>
+  <div id="view-features" hidden={appState.view !== 'features'}>
+    {#if FeaturesComp}
+      <FeaturesComp />
     {/if}
   </div>
   <Footer />

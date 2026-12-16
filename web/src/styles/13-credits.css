@@ -405,8 +405,9 @@
 }
 
 .cred-card-titles {
-  min-width: min(100%, 11rem);
-  flex: 1 1 11rem;
+  /* flex-basis must stay width-oriented; column stacks treat 11rem as height and blow open cards */
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .cred-card-name {

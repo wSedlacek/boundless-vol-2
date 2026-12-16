@@ -377,7 +377,7 @@ describe('fast-scroll compositor safety', () => {
     const patcherSvelte = await Bun.file(new URL('../src/components/PatcherView.svelte', import.meta.url)).text();
 
     // Every top-level view reserves viewport height so <Footer /> never flashes into view before lazy bundles mount
-    const viewsBlock = baseCss.match(/#view-guide,\s*#view-ref,\s*#view-dex,\s*#view-profile,\s*#view-patcher(?:,\s*#view-credits)?\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    const viewsBlock = baseCss.match(/#view-guide,\s*#view-ref,\s*#view-dex,\s*#view-profile,\s*#view-patcher(?:,\s*#view-credits)?(?:,\s*#view-features)?\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
     expect(viewsBlock).toContain('min-height: calc(100dvh - var(--topbar-h');
 
     // Patcher view renders a matching skeleton while PatcherView.svelte lazy-loads
