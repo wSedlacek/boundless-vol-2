@@ -131,10 +131,20 @@ class FeaturePatch:
 
 
 # ============================================================================
-# Flattened Layer 1 Custom Feature Registry (17 Independent, Disjoint Features)
+# Flattened Layer 1 Custom Feature Registry (18 Independent, Disjoint Features)
 # ============================================================================
 
 LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
+    FeaturePatch(
+        id='reusable_held_items',
+        name='Reusable Battle Held Items (Sash/Gems/Berries/Booster Energy)',
+        source='src/item_restore.c',
+        ov_bl_hooks=(
+            (167, 0x021A5DA2, 'Hook_ConsumeItemToUsed',     0x021BBF30),
+            (167, 0x021B8E3A, 'Hook_ConsumeItemToUsed',     0x021BBF30),
+            (167, 0x0219DCEC, 'Hook_BattleEnd_SetHeldItem', 0x0201CD1C),
+        ),
+    ),
     FeaturePatch(
         id='battle_scan',
         name='Battle Scan',
