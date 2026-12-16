@@ -39,17 +39,6 @@ These independent projects extend the research beyond the Legacy series. Entries
 - [Field moves audit](FIELD_MOVES_AUDIT.md): HM / relearner vs Unbound (#64).
 - [Facility fairness audit](FACILITY_FAIRNESS_AUDIT.md): Subway / PWT Law 3 (#67/#94).
 - [Learnsets / evo / trades audit](LEARNSETS_EVO_TRADES_AUDIT.md): signatures, evo smooths, trades (#85–#90).
-- [Prep-window mega & mart audit](PREP_WINDOW_MEGA_AND_MART_AUDIT.md)
-- [Boss setup & AI proposals](BOSS_SETUP_AND_AI_PROPOSALS.md) (proposals only — no trainer JSON edits)
-- [Ace rules pass](ACE_RULES_PASS.md)
-- [Cap toggle safety](CAP_TOGGLE_SAFETY.md)
-- [Boss AI checklist (early gyms)](BOSS_AI_CHECKLIST_EARLY_GYMS.md)
-- [AI hooks validation](VALIDATION_AI_HOOKS.md)
-- [Boss dossier AI notes](BOSS_DOSSIER_AI_NOTES.md)
-- [Fair fights player note](FAIR_FIGHTS_PLAYER_NOTE.md)
-- [Field moves audit](FIELD_MOVES_AUDIT.md)
-- [Facility fairness](FACILITY_FAIRNESS_AUDIT.md)
-- [Learnsets / evo / trades audit](LEARNSETS_EVO_TRADES_AUDIT.md)
 - Player-facing caps & prep windows: [LEVEL_CAPS_AND_PREP.md](../redux/LEVEL_CAPS_AND_PREP.md) · [AT_CAP_TEAM_STRENGTH.md](../redux/AT_CAP_TEAM_STRENGTH.md) · [CAP_EXP_SOFT_VS_HARD.md](../redux/CAP_EXP_SOFT_VS_HARD.md) · [STAT_VIEWER_BY_MODE.md](../redux/STAT_VIEWER_BY_MODE.md) · [GYM_GUIDE_TIPS_PROPOSAL.md](../redux/GYM_GUIDE_TIPS_PROPOSAL.md).
 - Difficulty mode copy (draft): [DIFFICULTY_MODE_COPY.md](../redux/DIFFICULTY_MODE_COPY.md) · Cap UX proposals: [CAP_UX_PROPOSALS.md](../redux/CAP_UX_PROPOSALS.md).
 
