@@ -1,14 +1,11 @@
 #include <stdint.h>
+#include "battle_ai_policy.h"
 
-// ============================================================================
-// Enemy Battle AI Overhaul (Cascade White A2_AIChanges.dll -> Boundless Black 2)
-// Adapted to Boundless Black 2 v1.0.10:
-//   - All move / ability / item IDs mapped to BB2's real Gen 1-9 IDs
-//   - Drops Cascade White-only custom balance quirks, field effects, & custom items
-//   - Delegates type effectiveness & damage calculation to BB2's own Fairy/Gen 6-9
-//     battle engine hooks (GetMoveTypeEff, ServerEvent_CalcDamage, GetTypeEffectiveness)
-//   - Enables Advanced Enemy Switch AI unconditionally (no CW EventWork gate)
-// ============================================================================
+/* Boundless enemy AI policy hooks.
+ * Uses native Boundless/BW2 battle scripts (a/1/6/9) and engine damage helpers.
+ * Implements Boundless information policy, hazard-aware switching, immunity
+ * eligibility, and modern deterministic prediction — not imported AI scripts.
+ */
 
 // --- Verified Boundless Black 2 (Black 2 USA/EU) Function Addresses (Thumb LSB=1) ---
 
@@ -846,34 +843,22 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
     uint32_t candTypePair = B2_GetPokeType(candMon);
     uint32_t candItem = B2_GetBattleMonHeldItem(candMon) & 0xFFFFu;
 
-    // Entry-hazard survivability check (Stealth Rock & Spikes unless Heavy-Duty Boots 814 or Magic Guard 98)
     int32_t curHP = (int32_t)*(int16_t*)((uint8_t*)candMon + 0x10);
     int32_t maxHP = (int32_t)*(int16_t*)((uint8_t*)candMon + 0x0E);
     if (maxHP <= 0) maxHP = 1;
-    int32_t hazDmg = 0;
-    if (candItem != 814u /* Heavy-Duty Boots */ && candAbil != 98 /* Magic Guard */) {
-        uint32_t mySide = B2_GetSideFromMonID(B2_GetMonID(candMon));
-        if (B2_CheckSideCondition(sf, mySide, 8u /* STEALTH_ROCK */) != 0u) {
-            uint32_t re = calc_type_eff_vs_mon(TYPE_ROCK, 0u, 0u, candTypePair);
-            if (re >= 1u && re <= 5u) {
-                int32_t sr = (maxHP * (1 << (re - 1u))) >> 5;
-                hazDmg += (sr > 0) ? sr : 1;
-            }
-        }
-        uint32_t spLayers = B2_GetSideConditionCount(sf, mySide, 6u /* SPIKES */);
-        if (spLayers != 0u) {
-            uint32_t t1 = B2_PokeTypePair_GetType1(candTypePair);
-            uint32_t t2 = B2_PokeTypePair_GetType2(candTypePair);
-            if (t1 != TYPE_FLYING && t2 != TYPE_FLYING &&
-                candAbil != ABIL_LEVITATE && candAbil != ABIL_EELEVATE && candItem != 541u /* Air Balloon */) {
-                int32_t sp = (spLayers >= 3u) ? (maxHP >> 2) : ((spLayers == 2u) ? ((maxHP * 43) >> 8) : (maxHP >> 3));
-                hazDmg += (sp > 0) ? sp : 1;
-            }
-        }
-    }
-    if (hazDmg >= curHP) {
-        return 1u; // Would faint on entry -> pick last behind every surviving candidate
-    }
+    uint32_t mySide = B2_GetSideFromMonID(B2_GetMonID(candMon));
+    uint32_t rockEff = 0u;
+    if (B2_CheckSideCondition(sf, mySide, 8u /* STEALTH_ROCK */) != 0u)
+        rockEff = calc_type_eff_vs_mon(TYPE_ROCK, 0u, 0u, candTypePair);
+    uint32_t spLayers = B2_GetSideConditionCount(sf, mySide, 6u /* SPIKES */);
+    uint32_t t1 = B2_PokeTypePair_GetType1(candTypePair);
+    uint32_t t2 = B2_PokeTypePair_GetType2(candTypePair);
+    int grounded = (t1 != TYPE_FLYING && t2 != TYPE_FLYING &&
+                    candAbil != ABIL_LEVITATE && candAbil != ABIL_EELEVATE &&
+                    candItem != 541u /* Air Balloon */);
+    int32_t hazDmg = bai_hazard_damage(maxHP, rockEff, spLayers, grounded,
+                                       candItem == 814u /* Boots */ || candAbil == 98 /* Magic Guard */);
+    if (hazDmg >= curHP) return 1u;
 
     uint16_t bestScore = 0;
 
@@ -956,28 +941,12 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
         if (score > bestScore) bestScore = score;
     }
 
-    // Weight by post-hazard survivability & defensive matchup vs enemy's STAB types.
-    // Every surviving candidate returns >= 2 so it strictly outranks lethal-hazard entries (1).
-    if (bestScore > 0u) {
-        int32_t survHP = curHP - hazDmg;
-        uint32_t scaled = (uint32_t)bestScore;
-        if (survHP * 4 < maxHP)          scaled >>= 2;              // < 25% HP post-hazard
-        else if (survHP * 2 < maxHP)     scaled >>= 1;              // < 50% HP post-hazard
-        else if (survHP * 4 < maxHP * 3) scaled = (scaled * 3u) >> 2; // < 75% HP post-hazard
-        uint32_t et1 = B2_PokeTypePair_GetType1(enemyTypePair);
-        uint32_t et2 = B2_PokeTypePair_GetType2(enemyTypePair);
-        uint32_t e1 = calc_type_eff_vs_mon(et1, 0u, 0u, candTypePair);
-        uint32_t e2 = B2_PokeTypePair_IsMonotype(enemyTypePair) ? 0u : calc_type_eff_vs_mon(et2, 0u, 0u, candTypePair);
-        uint32_t worstIn = (e1 > e2) ? e1 : e2;
-        if (worstIn <= 2u)      scaled = (scaled * 9u) >> 3;  // Resists enemy STABs (+12.5%)
-        else if (worstIn >= 5u) scaled = (scaled * 3u) >> 2;  // 4x weak to enemy STAB (-25%)
-        else if (worstIn == 4u) scaled = (scaled * 7u) >> 3;  // 2x weak to enemy STAB (-12.5%)
-        bestScore = (scaled > 3u) ? (uint16_t)scaled : 3u;
-    } else {
-        bestScore = 2u; // Healthy support/wall survivor strictly outranks lethal-hazard entries (1)
-    }
-
-    return bestScore;
+    uint32_t et1 = B2_PokeTypePair_GetType1(enemyTypePair);
+    uint32_t et2 = B2_PokeTypePair_GetType2(enemyTypePair);
+    uint32_t e1 = calc_type_eff_vs_mon(et1, 0u, 0u, candTypePair);
+    uint32_t e2 = B2_PokeTypePair_IsMonotype(enemyTypePair) ? 0u : calc_type_eff_vs_mon(et2, 0u, 0u, candTypePair);
+    uint32_t worstIn = (e1 > e2) ? e1 : e2;
+    return bai_rank_after_hazards(bestScore, curHP, maxHP, hazDmg, worstIn);
 }
 
 static void sort_candidates_desc(uint8_t* candidates, uint16_t* scores, uint32_t count) {
@@ -1237,7 +1206,7 @@ int32_t Hook_AI_GuessAbility(void* ai, uint32_t targetArg, uint32_t monID) {
 
 // ============================================================================
 // HOOKS 6-14 (OV 170 Opcode Table @ 0x02181CB4):
-// Upgraded Battle AI VM Opcodes matching Cascade White's a/1/6/9[0,1,2,3,7]
+// Boundless Battle AI VM opcode handlers (native script opcodes)
 // ============================================================================
 
 // Helper: adjust user speed if considering a speed-boosting setup move
@@ -1266,20 +1235,16 @@ typedef struct {
 static AiRevState s_ai_rev;
 #define S_AI_REV (&s_ai_rev)
 
+__attribute__((used))
 void ai_reset_revealed_moves(void) {
     S_AI_REV->sf = (void*)0;
 }
 
-// Fair opponent move-knowledge filter for AI threat forecasting & category inference:
-//   - Always skips 0-PP moves in every mode.
-//   - Easy (0):      Only move IDs actually revealed in THIS battle (tracked across switches & PP restores).
-//   - Normal (1):    Revealed move IDs + honest STAB threat estimation (hidden non-STAB coverage stays hidden!).
-//   - Challenge (2): Full-moveset competitive threat forecasting (never input-reading).
+/* Easy: revealed IDs only. Normal: revealed + hidden STAB. Challenge: full set. Always skip 0 PP. */
 __attribute__((noinline))
 static int ai_opp_move_is_known(void* sf, void* opp, uint32_t slot, uint32_t mid) {
-    if (B2_GetMovePP(opp, slot) == 0u) return 0;
+    uint32_t pp = B2_GetMovePP(opp, slot);
     uint32_t diff = bb2_get_difficulty_mode();
-    if (diff >= 2u) return 1;
     AiRevState* st = S_AI_REV;
     if (sf != st->sf) {
         st->sf = sf;
@@ -1290,17 +1255,16 @@ static int ai_opp_move_is_known(void* sf, void* opp, uint32_t slot, uint32_t mid
     if (id >= 12u) id = 0u;
     uint16_t* row = &st->moves[id * 4u];
     uint32_t prev = B2_GetPreviousMoveUsed(opp);
-    int known = 0;
+    int revealed = 0;
     for (uint32_t j = 0u; j < 4u; ++j) {
         if (prev != 0u && (row[j] == (uint16_t)prev || row[j] == 0u)) {
             row[j] = (uint16_t)prev;
             prev = 0u;
         }
-        if (row[j] == (uint16_t)mid) known = 1;
+        if (row[j] == (uint16_t)mid) revealed = 1;
     }
-    if (known) return 1;
-    if (diff == 1u && B2_DoesMonHaveType(opp, B2_PML_MoveGetParam(mid, 0u)) != 0u) return 1;
-    return 0;
+    int stab = (B2_DoesMonHaveType(opp, B2_PML_MoveGetParam(mid, 0u)) != 0u);
+    return bai_move_is_known(diff, pp, revealed, stab);
 }
 
 // Helper: classify mon as Physical (1) or Special (2) attacker using only known moves (falls back to Atk vs SpA)
@@ -1612,46 +1576,16 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
                 }
             }
 
-            int blocked = 0;
-
-            // Non-ability powder immunities (Grass typing & Safety Goggles bypass Mold Breaker)
-            if (is_powder_move(moveId)) {
-                if (B2_DoesMonHaveType(def, TYPE_GRASS) ||
-                    (B2_GetBattleMonHeldItem(def) & 0xFFFFu) == ITEM_SAFETY_GOGGLES) {
-                    blocked = 1;
-                }
-            }
-
-            // Ability-based absorption & immunities (unless Mold Breaker / Gastro Acid suppressed)
-            if (!blocked && !has_mold_breaker(atk) && !B2_CheckCondition(def, 0x10)) {
-                int32_t defAbil = B2_GetBattleMonStat(def, 0x11);
-
-                // Type-absorbing abilities apply to BOTH damaging AND status opponent-targeting moves!
-                if (moveType == TYPE_GRASS && defAbil == ABIL_SAP_SIPPER) {
-                    blocked = 1;
-                } else if (moveType == TYPE_ELECTRIC &&
-                           (defAbil == ABIL_VOLT_ABSORB || defAbil == ABIL_LIGHTNINGROD || defAbil == ABIL_MOTOR_DRIVE)) {
-                    blocked = 1;
-                } else if (moveType == TYPE_WATER &&
-                           (defAbil == ABIL_WATER_ABSORB || defAbil == ABIL_STORM_DRAIN || defAbil == ABIL_DRY_SKIN)) {
-                    blocked = 1;
-                } else if (moveType == TYPE_FIRE &&
-                           (defAbil == ABIL_FLASH_FIRE || defAbil == ABIL_WELL_BAKED_BODY)) {
-                    blocked = 1;
-                } else if (moveType == TYPE_GROUND &&
-                           (defAbil == ABIL_EARTH_EATER || (isDamaging && (defAbil == ABIL_LEVITATE || defAbil == ABIL_EELEVATE)))) {
-                    blocked = 1;
-                } else if (defAbil == ABIL_OVERCOAT && is_powder_move(moveId)) {
-                    blocked = 1;
-                } else if (ai_is_sound_or_bulletproof_blocked(moveId, defAbil)) {
-                    blocked = 1;
-                } else if (!isDamaging && defAbil == ABIL_GOOD_AS_GOLD) {
-                    blocked = 1;
-                } else if ((defAbil == ABIL_QUEENLY_MAJESTY || defAbil == ABIL_DAZZLING || defAbil == ABIL_ARMOR_TAIL) &&
-                           (int8_t)B2_PML_MoveGetParam(moveId, 6) > 0) {
-                    blocked = 1;
-                }
-            }
+            int powder = is_powder_move(moveId);
+            int32_t defAbil = B2_GetBattleMonStat(def, 0x11);
+            int goggles = powder && (B2_DoesMonHaveType(def, TYPE_GRASS) ||
+                                     (B2_GetBattleMonHeldItem(def) & 0xFFFFu) == ITEM_SAFETY_GOGGLES);
+            int blocked = bai_status_or_damage_blocked(
+                moveType, isDamaging, powder,
+                (int8_t)B2_PML_MoveGetParam(moveId, 6) > 0,
+                (uint32_t)defAbil, goggles, has_mold_breaker(atk),
+                B2_CheckCondition(def, 0x10) != 0,
+                ai_is_sound_or_bulletproof_blocked(moveId, (uint32_t)defAbil));
 
             if (blocked) {
                 int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);

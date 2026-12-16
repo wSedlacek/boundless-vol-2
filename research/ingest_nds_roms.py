@@ -446,7 +446,7 @@ def main():
             'difficulty_modes': ['Easy', 'Normal', 'Challenge'],
             'level_cap_style': 'mode_dependent',
             'battle_style_rule': 'mode_dependent',
-            'ai_tier': 'Cascade White 2 AI + Gen 1-9 sandbox',
+            'ai_tier': 'Boundless AI policy on native B2W2 scripts + Gen 1-9 sandbox',
             'source_url': 'https://github.com/magickappy/boundless-black-2',
             'docs_url': 'https://magickappy.github.io/boundless-black-2/docs/',
             'philosophy_summary': 'Our target sandbox: all 1,025 Pokemon (Gens 1-9 + Megas), 920 moves (incl. 142 Definitive additions), Unova + Johto.',

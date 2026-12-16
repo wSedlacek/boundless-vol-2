@@ -29,7 +29,7 @@ export interface PatchReleaseEntry {
   version: string;
   platform: '3ds-cia' | 'nds-rom';
   featured?: boolean;
-  /** True when this build includes the 84 animated 3D battle backgrounds (requires Cascade White 2 base ROM). */
+  /** Legacy metadata for local patch manifests; public builds use native backgrounds. */
   has3dBackgrounds?: boolean;
   inputHint?: string;
   companionPatch?: PatchCompanionSpec;

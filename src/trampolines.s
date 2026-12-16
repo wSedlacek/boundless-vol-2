@@ -19,28 +19,6 @@ Hook_BattleScan_GetClientID:
     bl   c_hook_get_client_id
     pop  {r4, pc}
 
-.global Hook_3DBG_SaveBtlFieldStatus
-.thumb_func
-.align 2
-Hook_3DBG_SaveBtlFieldStatus:
-    @ Caller (OV 36 @ 0x021A1B08): r0=gameData, r4=zoneID, r5=btlFieldStatus
-    push {r4, lr}
-    movs r1, r4
-    movs r2, r5
-    bl   c_hook_save_btl_field_status
-    pop  {r4, pc}
-
-.global Hook_3DBG_SetTrainerLocal
-.thumb_func
-.align 2
-Hook_3DBG_SetTrainerLocal:
-    @ Caller (OV 36 @ 0x021A1DF6): r0=trClass, r1=bgID, sp+0x18=&btlFieldStatus, r5=trainerID
-    add  r2, sp, #0x18
-    movs r3, r5
-    push {r4, lr}
-    bl   c_hook_set_trainer_local
-    pop  {r4, pc}
-
 @ ============================================================================
 @ Feature: Difficulty Rules, Edge EXP, Options Flags & Overworld Encounters Gate
 @ ============================================================================

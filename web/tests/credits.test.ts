@@ -22,7 +22,7 @@ describe('Credits & Attributions completeness', () => {
 
     for (const p of manifest.patches) {
       if (p.author) {
-        // Check first author token (e.g. magickappy, Cascade White Team, mymicrowaveisdry-web, Background_Border_33, teezgo)
+        // Check first author token (e.g. magickappy, mymicrowaveisdry-web, Background_Border_33, teezgo)
         const primaryAuthor = String(p.author).split(/[/(]/)[0].trim().toLowerCase();
         expect(fullText).toContain(primaryAuthor);
       }
@@ -107,6 +107,11 @@ describe('Credits & Attributions completeness', () => {
       // Research & tooling
       'smithplays',
       'drayano',
+      'cascade white 2',
+      'gabriel groenendaal',
+      'buffel saft',
+      'radical red',
+      'run & bun',
       'ndspy',
       'xdelta3',
       'melonds',

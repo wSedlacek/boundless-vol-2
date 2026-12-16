@@ -4,7 +4,7 @@
 *.ml[0-9]*
 /roms
 
-# Untracked local third-party patches (e.g. Cascade White 2 .xdelta) — NEVER commit!
+# Untracked local third-party patches / private extensions — NEVER commit!
 patches/local/
 *CascadeWhite*.xdelta
 
@@ -35,6 +35,10 @@ tools/*_disasm.txt
 tools/melon_helper
 research/*.sqlite
 research/sources/
+
+# Untracked local agent assets (skills, notes, private build helpers)
+.local/
+.cursor/rules/local-*.mdc
 
 # OS / editor noise
 .DS_Store

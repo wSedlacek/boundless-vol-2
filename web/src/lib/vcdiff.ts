@@ -132,7 +132,7 @@ export class LruBlockSource implements RandomAccessSource {
 
 /**
  * Concatenates multiple RandomAccessSource instances virtually end-to-end
- * (zero-copy 3-way merge source, e.g. [CascadeWhite2.nds || boundless-black-2-v1.1.0.xdelta]).
+ * (zero-copy 3-way merge source, e.g. [source.nds || companion.xdelta]).
  */
 export class CompositeSource implements RandomAccessSource {
   readonly size: number;

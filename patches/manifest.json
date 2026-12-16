@@ -40,22 +40,6 @@
       "expected_output_sha256": "de9de7d5d0bb6acd1e6fd7275b88ee84957cb1e9b2f87acb7f5b4c5813864949"
     },
     {
-      "id": "cascade_white",
-      "name": "Cascade White 2 (source for Battle Scan, 3D BGs, Enemy AI)",
-      "version": "0.1.82",
-      "author": "Cascade White Team (Trusty Peaches)",
-      "tracking": "local",
-      "source_repo_url": "https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection",
-      "source_pinned_commit": "aa9628d875d83714c418faea60490c1483247a7c",
-      "distribution_note": "NOT tracked in git. Download CascadeWhitePatch_0.1.82.xdelta from the Cascade White 2 Discord / Google Drive and place it in gitignored patches/local/; source_repo_url tracks upstream C++/AI code-injection commits.",
-      "path": "patches/local/CascadeWhitePatch_0.1.82.xdelta",
-      "format": "xdelta",
-      "applies_to": "white2_usa_eu",
-      "sha256": "56a595ccb05bc9f3885558727b20ef6a041ae3894612d124486f2c78c1e0bc23",
-      "expected_output_rom": "roms/cascade_white.nds",
-      "expected_output_sha256": "184b2f953768806bdc2dda79dc99aae8cea059d43e270ceeea19db7c5e88e819"
-    },
-    {
       "id": "overworld_encounters",
       "name": "Boundless Black 2 Overworld Encounters",
       "version": "1.0.9",

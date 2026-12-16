@@ -52,7 +52,7 @@ export const FAN_PROJECT_NOTICE = {
   trademarks:
     'Pokémon, Nintendo DS, Nintendo 3DS, and all related game titles, characters, sprites, music, and trademarks are the property of Nintendo, Game Freak, Creatures Inc., and The Pokémon Company.',
   noRoms:
-    'Zero proprietary ROMs, save files, or copyrighted game binaries are hosted or distributed by this site or its repositories. Players must supply their own legally dumped copies of Pokémon Black 2 (and optional White 2 / Black / Cascade White 2 patches); all client-side patching executes locally inside your browser.',
+    'Zero proprietary ROMs, save files, or copyrighted game binaries are hosted or distributed by this site or its repositories. Players must supply their own legally dumped copies of Pokémon Black 2 (and optional White 2 / Black); all client-side patching executes locally inside your browser.',
   maintainer: 'William Sedlacek (wSedlacek)',
   repos: [
     {
@@ -93,18 +93,6 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         secondaryUrl: 'https://magickappy.github.io/boundless-black-2/credits/',
         secondaryUrlLabel: 'Base Credits',
         tags: ['Base Hack', 'Gens 1–9', 'Johto', 'DexNav'],
-      },
-      {
-        id: 'cascade-white-2',
-        name: 'Cascade White 2',
-        author: 'Cascade White Team & GabrielGroenendaal',
-        version: 'v0.1.82',
-        role: 'Battle Scan, 3D Backgrounds & AI',
-        details:
-          'Created by the Cascade White Team (Trusty Peaches) with code injection by GabrielGroenendaal. Upstream source for Battle Scan (hold L/R in battle to inspect enemy teams), 84 animated 3D Unova battle backgrounds (with our in-game 3D BACKDROPS toggle), the Overhauled Enemy Battle AI (OV 170 opcode hooks & damage/switch logic), and deterministic ability design inspiration. Cascade White 2 patches are never redistributed; users supply their own local copy for 3D Background builds.',
-        url: 'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection',
-        urlLabel: 'Code Injection Repo',
-        tags: ['Battle Scan', '3D Backgrounds', 'Enemy AI'],
       },
       {
         id: 'bb2-patch-collection',
@@ -460,7 +448,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 2 · Redux Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'Layer 2 Redux’s 13-Law Doctrine, species retypes, ecology, and difficulty modes were informed by quantitative cross-generation study of the community’s best ROM hacks and competitive datasets.',
+      'Layer 2 Redux’s 13-Law Doctrine, species kits, ecology, difficulty modes, Battle Scan clarity, and Boundless AI/ability policy goals were informed by quantitative cross-generation study. Inspiration and research here means design lessons and comparative data — not imported third-party ROM code, scripts, or assets in the tracked build.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -470,7 +458,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'SmithPlays & cRz-Shadows',
         role: 'Design Philosophy & Pacing Inspiration',
         details:
-          'Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy, and Stadium Legacy inspired Redux’s anti-Kaizo pacing, Johto dynamic gym scaling, learnset-first viability, purposeful in-game trades, ₽10 Repels, and self-contained in-game Strategy Pokédex.',
+          'Yellow / Crystal / Emerald / X & Y / Stadium Legacy taught anti-Kaizo fairness, learnset-first viability, purposeful trades, cheap Repels, pedagogical early gyms, and a self-contained in-game Strategy Pokédex. Adapted into Johto dynamic gym scaling, Law 2 curriculum briefings, and the in-game Strategy Pokédex tabs.',
         url: 'https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy',
         urlLabel: 'Emerald Legacy',
         secondaryUrl: 'https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy',
@@ -483,21 +471,57 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Drayano & AphexCubed',
         role: 'Gen 5 Benchmark & Difficulty Structure',
         details:
-          'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, Blaze Black, FireRed Omega, and Rising Ruby / Sinking Sapphire served as key benchmarks for B2W2 encounter variety, Easy/Normal/Challenge scaling, and modernizing neglected lines.',
-        tags: ['Gen 5 Benchmark', 'Difficulty Tiers'],
+          'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, and related titles benchmarked B2W2 encounter variety, Easy/Normal/Challenge structure, ace spotlighting, and modernizing neglected lines. Adapted into Law 1c/12 difficulty tiers, Edge EXP caps, Forced Set + no bag items on Normal/Challenge, and Signature Pokémon elevation rules.',
+        tags: ['Gen 5 Benchmark', 'Difficulty Tiers', 'Ace Design'],
+      },
+      {
+        id: 'cascade-white-2',
+        name: 'Cascade White 2',
+        author: 'Gabriel Groenendaal & contributors',
+        role: 'Tactical Team Design & Policy Research',
+        details:
+          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Redux team engines, Law 2/4/8/11 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Redux-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
+        url: 'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection',
+        urlLabel: 'Code Injection Docs',
+        tags: ['Team Synergy', 'AI Policy Research', 'Ability Research', 'Battle Scan'],
+        wide: true,
+        roster: [
+          {
+            label: 'Design lessons adapted',
+            names:
+              'Milestone battles as readable tactical exams; utility/field leads; coverage that punishes mono-type sweeps; Unova ace continuity; route trainer-class identity; doubles spread+absorber / Weakness Policy / Gastro Acid ally support patterns',
+          },
+          {
+            label: 'Engine features inspired (Boundless-owned)',
+            names:
+              'Battle Scan opponent inspection; Boundless enemy AI policy hooks on native scripts; Redux-only ability modernization with Boundless tuning ratios',
+          },
+        ],
+      },
+      {
+        id: 'buffel-saft',
+        name: 'Buffel Saft Hacks',
+        author: 'Buffel Saft',
+        role: 'Systematic Balance & Field Leads',
+        details:
+          'Inclement Emerald, Eternal X, and Photonic Sun demonstrated systematic Gen 1–7 buffs, dedicated utility/field leads, and transparent tactical depth. Adapted into Redux species/move kit cohesion, weather/terrain lead design, and coverage that answers mono-type snowballing.',
+        url: 'https://github.com/BuffelSaft/pokeemerald',
+        urlLabel: 'Inclement Emerald',
+        tags: ['Field Leads', 'Move/Ability Buffs'],
       },
       {
         id: 'community-romhacks',
         name: 'Reference Hacks',
-        author: 'soupercell, Skeli & others',
+        author: 'soupercell, Skeli, dekzeh & others',
         role: 'Cross-Generation Comparative Analysis',
         details:
-          'Public documentation and Pokédex/calc exports from Radical Red 4.1 (soupercell & JwowSquared), Inclement Emerald / Eternal X / Photonic Sun (Buffel Saft), Pokémon Unbound (Skeli), Run & Bun (dekzeh), Emerald Imperium (iriv24), Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, and Emerald Kaizo.',
+          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Pokémon Unbound (Skeli): multi-difficulty scaling. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
         url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
         urlLabel: 'Radical Red Dex',
         secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',
         secondaryUrlLabel: 'Dynamic Expansion',
-        tags: ['Move Balance', 'Boss Synergy', 'Research'],
+        tags: ['Move Balance', 'Boss Synergy', 'Difficulty Anatomy'],
+        wide: true,
       },
       {
         id: 'competitive-docs',
@@ -506,7 +530,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         license: 'MIT / Community Docs',
         role: 'Move Data & Gen 5 Docs',
         details:
-          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc provided the Pokémon Champions (2026) move & competitive reference baseline; DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats.',
+          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc supplied the Pokémon Champions (2026) move & competitive baseline (100% Champions move sync in Redux). DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats used throughout the build and research pipeline.',
         url: 'https://github.com/smogon/pokemon-showdown',
         urlLabel: 'Pokémon Showdown',
         secondaryUrl: 'https://ds-pokemon-hacking.github.io/',

@@ -1,26 +1,8 @@
 #!/usr/bin/env python3
-"""End-to-end multi-level Boundless Black 2 Enhanced + Redux -> NDS & New 3DS CIA -> Browser VCDIFF release pipeline.
-
-Multi-level release structure (avoiding redistribution of Cascade White 2's 3D battle backgrounds):
-  Level 1 — Main Redux Build (Classic 2D Backgrounds, No 3D BGs):
-    • Source ROM: Clean Pokémon Black 2 (USA, Europe).nds (IREO)
-    • Target:     Boundless Black 2 Enhanced + Redux without Cascade White 3D BGs (.nds & .cia)
-  Level 2 — Full Build + 3D Backgrounds:
-    • Source ROM: Cascade White 2 v0.1.82 (.nds, IRDO — user-supplied)
-    • Target:     Full Boundless Black 2 Enhanced + Redux with all 84 3D battle backgrounds (.nds & .cia)
-    • All 28 MB of Cascade White 3D background assets are copied directly from the user's Cascade White 2 ROM
-      via VCDIFF COPY instructions (zero 3D background asset redistribution).
-
-Workflow:
-  1. Build (or reuse) both No-3D and Full-3D Enhanced + Redux .nds ROMs (and optional .xdelta chains).
-  2. Unless --nds-only, generate verified bw2-3ds recipes and build both No-3D and Full-3D New 3DS .cia packages.
-  3. Diff each target against its level's base ROM using `xdelta3 -S none -B 536870912` + gzip
-     (browser-native DecompressionStream('gzip')), and round-trip verify every reconstructed output SHA-256 bit-for-bit.
-  4. Split into CDN/Pages-friendly chunks (default 80 MB, or single file with --chunk-mb 0)
-     and update `web/public/patcher/manifest.json` for the Strategy Guide website.
-"""
+"""Build and round-trip verify public NDS/CIA releases using native backgrounds."""
 from __future__ import annotations
 
+import os
 import argparse
 import datetime as dt
 import gzip
@@ -43,9 +25,6 @@ from workspace import (  # noqa: E402
     BB2_PATCH_VERSION,
     BB2_ROM_SHA256,
     BB2_ROM_SIZE,
-    CASCADE_W2_SHA256,
-    CASCADE_W2_SIZE,
-    CASCADE_W2_VERSION,
     CLEAN_B2_SHA1,
     CLEAN_B2_SHA256,
     CLEAN_B2_SIZE,
@@ -73,27 +52,6 @@ CLASSIC_2D_COMPANION_PATCH = {
         "lightweight Enhanced + Redux delta on top — zero Boundless Black 2 v1.1.0 or 3D BG assets redistributed."
     ),
 }
-
-FULL_3D_COMPANION_PATCH = {
-    "mode": "composite",
-    "id": f"boundless-black-2-v{BB2_PATCH_VERSION}",
-    "title": f"Boundless Black 2 v{BB2_PATCH_VERSION} Patch",
-    "filename": BB2_PATCH_FILENAME,
-    "size": BB2_PATCH_SIZE,
-    "sha256": BB2_PATCH_SHA256,
-    "downloadUrl": BB2_DOWNLOAD_URL,
-    "downloadLabel": "Boundless Black 2 Download",
-    "description": (
-        f"3-way merged directly alongside your Cascade White 2 v{CASCADE_W2_VERSION} ROM in a single pass — "
-        "copies 3D battle backgrounds from Cascade White 2 and Boundless assets from your BB2 patch without redistributing either."
-    ),
-}
-
-FULL_3D_INPUT_HINT = (
-    f"Supply both your Cascade White 2 v{CASCADE_W2_VERSION} .nds ROM and {BB2_PATCH_FILENAME}. "
-    "The browser performs a 1-pass 3-way merge across both files — zero 3D background or Boundless Black 2 base assets are redistributed."
-)
-
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -127,18 +85,6 @@ def find_vanilla_black2(explicit: str | None) -> Path:
             "Could not locate clean Pokémon Black 2 (USA, Europe).nds. Pass --vanilla-rom or set BLACK2_ROM."
         )
     return found
-
-
-def find_cascade_white2(explicit: str | None, search_roots: list[Path]) -> Path | None:
-    if explicit:
-        p = Path(explicit).expanduser()
-        if p.is_file():
-            return p.resolve()
-    for base in search_roots:
-        cand = base / "roms" / "cascade_white.nds"
-        if cand.is_file():
-            return cand.resolve()
-    return None
 
 
 def find_boundless_black2_rom(explicit: str | None, search_roots: list[Path]) -> Path | None:
@@ -211,8 +157,8 @@ def generate_recipe(
     recipe_out: Path,
     content_version: str,
     banner_mode: str,
-    variant_id: str = "boundless-b2-cascade",
-    has_3d_bgs: bool = True,
+    variant_id: str = "boundless-b2",
+    has_3d_bgs: bool = False,
 ) -> Path:
     """Build a verified pokebw-3ds compat recipe JSON pointing at our latest patches."""
     sys.path.insert(0, str(pokebw3ds / "tools"))
@@ -453,12 +399,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--vanilla-rom", default=None, help="Path to clean Pokémon Black 2 (USA, Europe).nds")
     p.add_argument("--bb2-rom", default=None, help="Path to Boundless Black 2 v1.1.0 .nds ROM (default: roms/boundless_black2.nds)")
     p.add_argument("--bb2-patch", default=None, help=f"Path to {BB2_PATCH_FILENAME} (default: patches/upstream/{BB2_PATCH_FILENAME})")
-    p.add_argument("--cascade-rom", default=None, help="Path to Cascade White 2 v0.1.82 .nds ROM (default: roms/cascade_white.nds)")
     p.add_argument("--xdelta3", default="xdelta3", help="Path to xdelta3 binary")
     p.add_argument("--nds-only", action="store_true", help="Emit multi-level NDS ROM web patches only (skip 3DS CIA builds)")
     p.add_argument("--skip-nds-build", action="store_true", help="Reuse existing ROMs/xdeltas instead of running `make`")
     p.add_argument("--skip-cia-build", action="store_true", help="Reuse existing CIAs in bw2-3ds instead of invoking build_cia.py")
-    p.add_argument("--existing-cia", "--existing-cia-3d", dest="existing_cia_3d", default=None, help="Diff an already-built Full-3D .cia directly against Cascade White 2")
     p.add_argument("--existing-cia-no3d", default=None, help="Diff an already-built No-3D .cia directly against clean Black 2")
     p.add_argument("--rebuild-elf", action="store_true", help="Rebuild bw2-3ds native resident ELF before packaging CIA")
     p.add_argument("--no-redux", action="store_true", help="Build Layer 1 Base Enhanced without Redux layer")
@@ -578,29 +522,14 @@ def main() -> int:
         )
     print(f"Verified Level 1 Stage-1 base ROM (Boundless Black 2 v{BB2_PATCH_VERSION}): {bb2_rom} ({bb2_rom_sha[:16]}…)", flush=True)
 
-    cascade_rom = find_cascade_white2(args.cascade_rom, search_roots)
-    if cascade_rom is not None:
-        cw_sha = sha256_file(cascade_rom)
-        if cw_sha != CASCADE_W2_SHA256:
-            raise RuntimeError(
-                f"Cascade White 2 ROM SHA-256 mismatch!\n"
-                f"  File:     {cascade_rom}\n"
-                f"  Actual:   {cw_sha}\n"
-                f"  Expected: {CASCADE_W2_SHA256} (Cascade White 2 v{CASCADE_W2_VERSION})"
-            )
-        print(f"Verified Level 2 base ROM (Cascade White 2 v{CASCADE_W2_VERSION}): {cascade_rom} ({cw_sha[:16]}…)", flush=True)
-    else:
-        print(
-            f"WARNING: Cascade White 2 ROM not found (roms/cascade_white.nds). "
-            f"Run `make base-roms` or pass --cascade-rom to emit Level 2 (+3D BGs) patches.",
-            flush=True,
-        )
+    if os.environ.get("BOUNDLESS_LOCAL_EXTENSION"):
+        raise RuntimeError("Public releases require a build without local extensions")
 
-    use_existing_cias = bool(args.existing_cia_no3d or args.existing_cia_3d)
+    use_existing_cias = bool(args.existing_cia_no3d)
     emit_nds = args.nds_only or args.include_nds
     emit_cia = not args.nds_only
 
-    # Step 1: Build latest No-3D and Full-3D ROMs (and xdeltas when building CIAs)
+    # Build public native-background ROMs and their patch chains.
     if not use_existing_cias and not args.skip_nds_build:
         if args.nds_only:
             targets = (
@@ -629,26 +558,11 @@ def main() -> int:
     label_core = "Boundless Black 2 Enhanced + Redux" if is_redux else "Boundless Black 2 Enhanced"
     fname_core = "boundless-black2-enhanced-redux" if is_redux else "boundless-black2-enhanced"
 
-    # Build temporary concatenated 3-way merge source [CascadeWhite2.nds || boundless-black-2-v1.1.0.xdelta]
-    # whenever Cascade White 2 is available (total ~377.2 MB <= 512 MB xdelta3 window).
-    with tempfile.TemporaryDirectory(prefix="bb2_composite_") as composite_td:
-        composite_src: Path | None = None
-        if cascade_rom is not None:
-            composite_src = Path(composite_td) / "cw2_plus_bb2patch.bin"
-            print(
-                f"Preparing 3-way merge source [{cascade_rom.name} || {bb2_patch.name}] "
-                f"({(cascade_rom.stat().st_size + bb2_patch.stat().st_size) / 1048576:.1f} MB)...",
-                flush=True,
-            )
-            with composite_src.open("wb") as fout:
-                for src_part in (cascade_rom, bb2_patch):
-                    with src_part.open("rb") as fin:
-                        shutil.copyfileobj(fin, fout, length=4 * 1024 * 1024)
-
+    # Public releases always use native backgrounds.
+    with tempfile.TemporaryDirectory(prefix="bb2_release_"):
         # ------------------------------------------------------------------
         # NDS ROM Multi-Level Releases
         #   Level 1: Chained (Black 2 + BB2 v1.1.0 patch -> Stage 1 -> our No-3D delta)
-        #   Level 2: 3-Way Merge ([Cascade White 2 || BB2 v1.1.0 patch] -> our Full 3D delta)
         # ------------------------------------------------------------------
         if emit_nds:
             no3d_rel = "build/bb2_enhanced_redux_no3d.nds" if is_redux else "roms/boundless_black2_enhanced_no3d.nds"
@@ -694,54 +608,10 @@ def main() -> int:
                 "parts": n1_parts,
                 "highlights": [
                     "Main Redux build — classic 2D battle backgrounds (zero BB2 v1.1.0 or 3D BG redistribution)",
-                    "All 18 Layer 1 engine features, Battle Scan, Enemy AI, DexNav, OST & 27 Redux NARCs",
+                    "All 18 Layer 1 engine features, Battle Scan, Native AI, DexNav, OST & 27 Redux NARCs",
                     f"Tiny Stage 2 delta over Boundless Black 2 v{BB2_PATCH_VERSION} ({n1_gz / 1048576:.1f} MB → {no3d_nds.stat().st_size / 1048576:.1f} MB .nds)",
                 ],
             })
-
-            full3d_nds = find_built_rom(full3d_rel, search_roots)
-            if full3d_nds is not None and composite_src is not None:
-                full3d_nds_name = f"{fname_core}-3d.nds"
-                full3d_gz = release_dir / f"{full3d_nds_name}.vcdiff.gz"
-                full3d_desktop = (release_dir / f"{full3d_nds_name}.xdelta") if args.also_desktop_xdelta else None
-                n2_gz, n2_raw, n2_sha = build_vcdiff_gz(
-                    xdelta3_bin=args.xdelta3,
-                    source_path=composite_src,
-                    target_path=full3d_nds,
-                    out_gz_path=full3d_gz,
-                    gzip_level=args.gzip_level,
-                    also_desktop_xdelta=full3d_desktop,
-                )
-                n2_parts = split_into_parts(full3d_gz, parts_dir, rel_url_prefix, args.chunk_mb)
-                releases_manifest.append({
-                    "id": "boundless-b2-redux-3d-nds",
-                    "title": f"{label_core} + 3D Backgrounds (DS ROM)",
-                    "subtitle": f"Full build with all 84 animated 3D battle backgrounds — 3-way merges your Cascade White 2 v{CASCADE_W2_VERSION} ROM + {BB2_PATCH_FILENAME} + our delta in one pass.",
-                    "badge": "NDS .ROM",
-                    "version": content_version,
-                    "platform": "nds-rom",
-                    "featured": False,
-                    "has3dBackgrounds": True,
-                    "inputHint": FULL_3D_INPUT_HINT,
-                    "companionPatch": FULL_3D_COMPANION_PATCH,
-                    "builtAt": now_iso,
-                    "outputFilename": full3d_nds_name,
-                    "outputSize": full3d_nds.stat().st_size,
-                    "outputSha256": sha256_file(full3d_nds),
-                    "expectedInputTitle": f"Cascade White 2 v{CASCADE_W2_VERSION} (.nds)",
-                    "expectedInputGameCode": "IRDO",
-                    "expectedInputSize": CASCADE_W2_SIZE,
-                    "expectedInputSha256": CASCADE_W2_SHA256,
-                    "patchSize": n2_gz,
-                    "patchUncompressedSize": n2_raw,
-                    "patchSha256": n2_sha,
-                    "parts": n2_parts,
-                    "highlights": [
-                        f"True 3-way merge: copies 84 3D battle backgrounds from Cascade White 2 & Boundless assets from {BB2_PATCH_FILENAME}",
-                        "Identical 1 MiB save compatibility with Classic 2D builds (toggle 3D Backdrops anytime in Options)",
-                        f"3-way merge delta ({n2_gz / 1048576:.1f} MB → {full3d_nds.stat().st_size / 1048576:.1f} MB .nds)",
-                    ],
-                })
 
         # ------------------------------------------------------------------
         # New 3DS CIA Multi-Level Releases
@@ -753,30 +623,19 @@ def main() -> int:
             cia_save_dir = "sdmc:/3ds/pokebw-3ds/boundless-b2"
 
             built_cia_no3d: Path | None = None
-            built_cia_3d: Path | None = None
 
             if args.existing_cia_no3d:
                 built_cia_no3d = Path(args.existing_cia_no3d).expanduser().resolve()
                 if not built_cia_no3d.is_file():
                     raise FileNotFoundError(f"Existing No-3D CIA not found: {built_cia_no3d}")
-            if args.existing_cia_3d:
-                built_cia_3d = Path(args.existing_cia_3d).expanduser().resolve()
-                if not built_cia_3d.is_file():
-                    raise FileNotFoundError(f"Existing Full-3D CIA not found: {built_cia_3d}")
-
             if not use_existing_cias:
                 base_no3d_xdelta = find_latest_xdelta("boundless-black-2-*-enhanced-no3d-from-black2.xdelta", search_roots)
                 redux_no3d_xdelta = None if args.no_redux else find_latest_xdelta("boundless-black2-redux-no3d.xdelta", search_roots)
-                base_3d_xdelta = find_latest_xdelta("boundless-black-2-*-with-cascade-features-from-black2.xdelta", search_roots)
-                redux_3d_xdelta = None if args.no_redux else find_latest_xdelta("boundless-black2-redux.xdelta", search_roots)
 
                 if args.skip_cia_build:
                     cand_no3d = pokebw3ds / "build" / "cia-variants" / "boundless-b2-no3d" / "boundless-b2-no3d.cia"
-                    cand_3d = pokebw3ds / "build" / "cia-variants" / "boundless-b2-cascade" / "boundless-b2-cascade.cia"
                     if cand_no3d.is_file():
                         built_cia_no3d = cand_no3d
-                    if cand_3d.is_file():
-                        built_cia_3d = cand_3d
                 else:
                     elf_rebuilt = False
                     if base_no3d_xdelta is not None:
@@ -795,22 +654,6 @@ def main() -> int:
                             no_hd_intro=args.no_hd_intro,
                         )
                         elf_rebuilt = True
-                    if base_3d_xdelta is not None and composite_src is not None:
-                        built_cia_3d = _build_single_cia(
-                            pokebw3ds=pokebw3ds,
-                            vanilla_rom=vanilla_rom,
-                            base_xdelta=base_3d_xdelta,
-                            redux_xdelta=redux_3d_xdelta,
-                            recipe_path=ROOT / "build" / "release-cia" / "recipe-boundless-b2.json",
-                            content_version=content_version,
-                            banner_mode=args.banner,
-                            variant_id="boundless-b2-cascade",
-                            has_3d_bgs=True,
-                            rebuild_elf=args.rebuild_elf and not elf_rebuilt,
-                            no_texcache=args.no_texcache,
-                            no_hd_intro=args.no_hd_intro,
-                        )
-
             # Emit Level 1 No-3D CIA (Stage 1: Black 2 + BB2 patch -> Stage 2: our delta)
             if built_cia_no3d is not None:
                 cia1_name = f"{fname_core}.cia"
@@ -851,52 +694,6 @@ def main() -> int:
                         f"Main Redux build ({content_version}) — classic 2D battle backgrounds, zero BB2 v1.1.0 or 3D BG redistribution",
                         "400×240 widescreen, stereoscopic 3D, 1×–4× speed-up & LiveSync",
                         f"Streamed in {len(c1_parts)} chunk(s) ({c1_gz / 1048576:.1f} MB → {built_cia_no3d.stat().st_size / 1048576:.1f} MB .cia)",
-                    ],
-                    "savePath": f"{cia_save_dir.rstrip('/')}/save.sav",
-                    "titleId": cia_title_id,
-                })
-
-            # Emit Level 2 Full + 3D Backgrounds CIA (3-way merge: [Cascade White 2 || BB2 patch] -> Full 3D CIA)
-            if built_cia_3d is not None and composite_src is not None:
-                cia2_name = f"{fname_core}-3d.cia"
-                cia2_gz = release_dir / f"{cia2_name}.vcdiff.gz"
-                cia2_desktop = (release_dir / f"{cia2_name}.xdelta") if args.also_desktop_xdelta else None
-                c2_gz, c2_raw, c2_sha = build_vcdiff_gz(
-                    xdelta3_bin=args.xdelta3,
-                    source_path=composite_src,
-                    target_path=built_cia_3d,
-                    out_gz_path=cia2_gz,
-                    gzip_level=args.gzip_level,
-                    also_desktop_xdelta=cia2_desktop,
-                )
-                c2_parts = split_into_parts(cia2_gz, parts_dir, rel_url_prefix, args.chunk_mb)
-                releases_manifest.append({
-                    "id": "boundless-b2-redux-3d-cia",
-                    "title": f"{label_core} + 3D Backgrounds (New 3DS)",
-                    "subtitle": f"Full native New 3DS widescreen build with all 84 animated 3D battle backgrounds — 3-way merges your Cascade White 2 v{CASCADE_W2_VERSION} ROM + {BB2_PATCH_FILENAME} + our delta.",
-                    "badge": "New 3DS .CIA",
-                    "version": content_version,
-                    "platform": "3ds-cia",
-                    "featured": False,
-                    "has3dBackgrounds": True,
-                    "inputHint": FULL_3D_INPUT_HINT,
-                    "companionPatch": FULL_3D_COMPANION_PATCH,
-                    "builtAt": now_iso,
-                    "outputFilename": cia2_name,
-                    "outputSize": built_cia_3d.stat().st_size,
-                    "outputSha256": sha256_file(built_cia_3d),
-                    "expectedInputTitle": f"Cascade White 2 v{CASCADE_W2_VERSION} (.nds)",
-                    "expectedInputGameCode": "IRDO",
-                    "expectedInputSize": CASCADE_W2_SIZE,
-                    "expectedInputSha256": CASCADE_W2_SHA256,
-                    "patchSize": c2_gz,
-                    "patchUncompressedSize": c2_raw,
-                    "patchSha256": c2_sha,
-                    "parts": c2_parts,
-                    "highlights": [
-                        f"True 3-way merge: copies 84 3D battle backgrounds from Cascade White 2 & Boundless assets from {BB2_PATCH_FILENAME}",
-                        "400×240 widescreen, stereoscopic 3D, 1×–4× speed-up & exact 1 MiB DS save parity",
-                        f"Streamed in {len(c2_parts)} chunk(s) ({c2_gz / 1048576:.1f} MB → {built_cia_3d.stat().st_size / 1048576:.1f} MB .cia)",
                     ],
                     "savePath": f"{cia_save_dir.rstrip('/')}/save.sav",
                     "titleId": cia_title_id,
