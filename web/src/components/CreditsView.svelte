@@ -199,7 +199,7 @@
             {/if}
 
             {#if (entry.tags && entry.tags.length > 0) || entry.url || entry.secondaryUrl}
-              <div class="cred-card-foot">
+              <footer class="cred-card-foot">
                 {#if entry.tags && entry.tags.length > 0}
                   <div class="cred-tags">
                     {#each entry.tags as tag}
@@ -223,7 +223,7 @@
                     {/if}
                   </div>
                 {/if}
-              </div>
+              </footer>
             {/if}
           </article>
         {/each}
