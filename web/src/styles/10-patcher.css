@@ -349,38 +349,7 @@
 .pform-choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.pform-fixed-opt {
-  display: flex;
-  align-items: flex-start;
   gap: 10px;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 11px 13px;
-  border-radius: 11px;
-  border: 1px solid var(--line);
-  background: rgba(148, 163, 184, 0.08);
-}
-
-.pform-fixed-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.pform-fixed-copy b {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.pform-fixed-copy span {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.35;
 }
 
 .pform-choice {
@@ -398,6 +367,13 @@
   flex-direction: column;
   gap: 5px;
   transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pform-choice-tile {
+  min-height: 148px;
+  padding: 14px 14px 15px;
+  gap: 8px;
+  justify-content: flex-start;
 }
 
 .pform-choice:hover:not(:disabled) {
@@ -452,29 +428,54 @@
   color: #b45309;
 }
 
-.pform-pill.is-2d {
-  background: rgba(16, 185, 129, 0.14);
-  color: #047857;
-}
-
-.pform-pill.is-3d {
-  background: rgba(139, 92, 246, 0.14);
-  color: #6d28d9;
-}
-
 .pform-ch-desc {
   font-size: 11.5px;
   color: var(--muted);
   line-height: 1.38;
   text-wrap: balance;
 }
-.pform-ch-desc-stack {
+
+.pform-ch-feats {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  text-wrap: normal;
+  gap: 4px;
+  margin-top: auto;
 }
+
+.pform-ch-feats li {
+  position: relative;
+  padding-left: 11px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.pform-ch-feats li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.pform-choice.active .pform-ch-feats li {
+  color: var(--ink);
+  opacity: 0.78;
+}
+
+.pform-ch-feats code {
+  white-space: nowrap;
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
 .pform-ch-desc code {
   white-space: nowrap;
   font-size: 10.5px;
@@ -697,15 +698,6 @@
   font-size: 12px;
   font-weight: 800;
   color: #94a3b8;
-}
-
-.rs-switch-row {
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .patch-highlights {
@@ -1695,11 +1687,6 @@ html[data-theme='dark'] .patch-status-pill.is-sky {
   color: #7dd3fc;
 }
 
-html[data-theme='dark'] .pform-fixed-opt {
-  background: rgba(24, 24, 32, 0.9);
-  border-color: #2b2b36;
-}
-
 html[data-theme='dark'] .pform-choice {
   background: #0c0c10;
   border-color: #252530;
@@ -1724,16 +1711,6 @@ html[data-theme='dark'] .pform-pill.is-nds {
 html[data-theme='dark'] .pform-pill.is-cia {
   background: rgba(251, 191, 36, 0.16);
   color: #fde68a;
-}
-
-html[data-theme='dark'] .pform-pill.is-2d {
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
-}
-
-html[data-theme='dark'] .pform-pill.is-3d {
-  background: rgba(167, 139, 250, 0.18);
-  color: #c4b5fd;
 }
 
 html[data-theme='dark'] .pform-summary {
@@ -2013,11 +1990,18 @@ html[data-theme='dark'] .pic-ico.is-gold { color: #fbbf24; }
   .pform-choice {
     padding: 10px 11px;
   }
+  .pform-choice-tile {
+    min-height: 0;
+    padding: 12px 12px 13px;
+  }
   .pform-ch-title {
     font-size: 12.5px;
   }
   .pform-ch-desc {
     font-size: 11px;
+  }
+  .pform-ch-feats li {
+    font-size: 10.5px;
   }
   .pform-sum-row {
     grid-template-columns: 68px minmax(0, 1fr);
