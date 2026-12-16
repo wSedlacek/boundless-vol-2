@@ -31,7 +31,6 @@
   import {
     ensureTutorsLoaded,
     ensureWorldMapLoaded,
-    ensureReferenceNotesLoaded,
     getTutorsSync,
   } from '../lib/extras-data';
   import { resolveDifficultyTid } from '../lib/trainer-dossier';
@@ -68,7 +67,6 @@
   let listEl: HTMLDivElement | null = $state(null);
   let _builtIndex = $state.raw<SearchEntry[]>([]);
   let _worldMapCache: any = null;
-  let _refNotesCache: any = null;
   let _extrasRequested = false;
   let _savedScrollY: number | null = null;
   let _bodyLocked = false;
@@ -168,7 +166,6 @@
       mapKeys: META.mapKeys,
       tutors: getTutorsSync(),
       worldMap: _worldMapCache,
-      refNotes: _refNotesCache,
     });
     indexVersion++;
   }
@@ -191,17 +188,15 @@
       rebuildIndex();
     }
 
-    // Lazily enrich with Tutors, World Map nodes, and Reference Notes in the background
+    // Lazily enrich with Tutors and World Map nodes in the background
     if (!_extrasRequested) {
       _extrasRequested = true;
       Promise.all([
         ensureTutorsLoaded().catch(() => null),
         ensureWorldMapLoaded().catch(() => null),
-        ensureReferenceNotesLoaded().catch(() => null),
         ensureTrMonsLoaded().catch(() => null),
-      ]).then(([, wm, rn]) => {
+      ]).then(([, wm]) => {
         if (wm) _worldMapCache = wm;
-        if (rn) _refNotesCache = rn;
         rebuildIndex();
       });
     }

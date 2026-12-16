@@ -191,13 +191,11 @@ const TUTORS_REF_LINK =
   '<a class="tb-ref-item" href="#app-tutors" onclick="closeRefMenu()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-school"/></svg> Move Tutors (69)</a>';
 const FACILITIES_REF_LINK =
   '<a class="tb-ref-item" href="#app-facilities" onclick="closeRefMenu()"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> Battle Facilities</a>';
-const V110_REF_LINK =
-  '<a class="tb-ref-item" href="#app-v110-notes" onclick="closeRefMenu()"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-book"/></svg> v1.1.0 Notes</a>';
 
 /**
  * Reorganizes the Reference dropdown so Controls & Options, 18×18 Type Chart,
- * Trainer's School, Move Tutors, Battle Facilities, and v1.1.0 Notes all live
- * cleanly inside the Appendices & Reference Pages grid (each opens its own page).
+ * Trainer's School, Move Tutors, and Battle Facilities all live cleanly inside
+ * the Appendices & Reference Pages grid (each opens its own page).
  */
 export function enrichRefMenuHtml(refHtml: string): string {
   if (!refHtml) return '';
@@ -228,11 +226,12 @@ export function enrichRefMenuHtml(refHtml: string): string {
     }
   }
 
-  // Ensure Move Tutors, Battle Facilities, and v1.1.0 Notes appear in the Appendices grid
+  // Ensure Move Tutors and Battle Facilities appear in the Appendices grid
   const extras: string[] = [];
   if (!out.includes('href="#app-tutors"')) extras.push(TUTORS_REF_LINK);
   if (!out.includes('href="#app-facilities"')) extras.push(FACILITIES_REF_LINK);
-  if (!out.includes('href="#app-v110-notes"')) extras.push(V110_REF_LINK);
+  // Drop the retired Appendix L (Key Items / Mechanics Notes) link if still present in boot HTML
+  out = out.replace(/\s*<a\b[^>]*href="#app-v110-notes"[^>]*>[\s\S]*?<\/a>/gi, '');
   if (extras.length) {
     const anchor = 'href="#app-natures"';
     const idx = out.indexOf(anchor);

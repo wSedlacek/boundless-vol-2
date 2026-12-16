@@ -1,5 +1,5 @@
 import type { DexEntry, GuideMeta, MapMeta, TrainerRec } from './types';
-import type { ReferenceNotesDataset, TutorsDataset, WorldMapDataset } from './extras-data';
+import type { TutorsDataset, WorldMapDataset } from './extras-data';
 import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
 
 export type SearchCategory =
@@ -81,7 +81,6 @@ export interface SearchBuildInput {
   mapKeys?: Set<string> | string[];
   tutors?: TutorsDataset | null;
   worldMap?: WorldMapDataset | null;
-  refNotes?: ReferenceNotesDataset | null;
 }
 
 export interface SearchResultItem {
@@ -256,7 +255,6 @@ function isExactWordMatch(haystack: string, needle: string): boolean {
 function buildStaticGuideEntries(
   guideSections: GuideMeta['guideSections'] = [],
   refSections: GuideMeta['refSections'] = [],
-  refNotes?: ReferenceNotesDataset | null,
 ): SearchEntry[] {
   const entries: SearchEntry[] = [];
 
@@ -709,7 +707,7 @@ function buildStaticGuideEntries(
     }
   }
 
-  // Svelte ReferenceExtras Appendices (J, K, L)
+  // Svelte ReferenceExtras Appendices (J, K)
   pushSection({
     uid: 'sec:app-tutors',
     title: 'Appendix J — Move Tutors & Shard Farming (69 Moves)',
@@ -734,49 +732,6 @@ function buildStaticGuideEntries(
     boost: 23,
     action: { kind: 'anchor', anchor: 'app-facilities' },
   });
-  pushSection({
-    uid: 'sec:app-v110-notes',
-    title: 'Appendix L — Key Items, Evolution Scrolls & Mechanics Notes',
-    subtitle: 'Essential v1.1.0 Key Items, Ogerpon Masks, Scrolls & Boundless engine rules',
-    badge: 'Appendix L',
-    badgeTone: 'amber',
-    keywords: 'key items evolution scrolls ogerpon mask mechanics notes v1.1.0 nuzlocke',
-    codes: ['notes', 'scrolls', 'appendixl'],
-    iconId: 'key',
-    boost: 20,
-    action: { kind: 'anchor', anchor: 'app-v110-notes' },
-  });
-
-  if (refNotes) {
-    for (const ki of refNotes.keyItems || []) {
-      const slug = compactSearchText(ki.name);
-      pushSection({
-        uid: `sec:note-ki:${slug}`,
-        title: ki.name,
-        subtitle: `${ki.category} · ${ki.where}`,
-        badge: 'Key Item',
-        badgeTone: 'amber',
-        keywords: `${ki.category} ${ki.req} ${ki.where} appendix l`,
-        iconId: 'key',
-        boost: 16,
-        action: { kind: 'anchor', anchor: `note-ki-${slug}` },
-      });
-    }
-    for (const mn of refNotes.mechanicsNotes || []) {
-      const slug = compactSearchText(mn.title);
-      pushSection({
-        uid: `sec:note-mech:${slug}`,
-        title: mn.title,
-        subtitle: mn.detail.slice(0, 100),
-        badge: 'Mechanics',
-        badgeTone: 'sky',
-        keywords: `${mn.detail} mechanics notes`,
-        iconId: 'bulb',
-        boost: 15,
-        action: { kind: 'anchor', anchor: `note-mech-${slug}` },
-      });
-    }
-  }
 
   return entries;
 }
@@ -805,7 +760,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
   }
 
   // 1. Guide Sections & Companion Tools
-  entries.push(...buildStaticGuideEntries(input.guideSections, input.refSections, input.refNotes));
+  entries.push(...buildStaticGuideEntries(input.guideSections, input.refSections));
 
   // 2. Pokémon (DEX_IDX or DEX)
   for (const p of input.dexList || []) {

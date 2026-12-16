@@ -239,6 +239,6 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(appendixPart).toContain('href="#trainers-school"');
     expect(appendixPart).toContain('href="#app-tutors"');
     expect(appendixPart).toContain('href="#app-facilities"');
-    expect(appendixPart).toContain('href="#app-v110-notes"');
+    expect(appendixPart).not.toContain('href="#app-v110-notes"');
   });
 });

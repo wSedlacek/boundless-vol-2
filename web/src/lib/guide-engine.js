@@ -1553,7 +1553,7 @@ function scrollToAnchor(targetOrId, opts) {
       return true;
     }
     _ensureTargetVisibleInRef(id);
-    if (id.startsWith('tutor-') || id.startsWith('fac-') || id.startsWith('note-ki-') || id.startsWith('note-mech-')) {
+    if (id.startsWith('tutor-') || id.startsWith('fac-')) {
       window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id } }));
       if (o.updateHash) {
         try { history.pushState(null, '', '#' + id); } catch(e) {}
@@ -5885,7 +5885,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     { id: 'app-parity-ref', title: 'Appendix I · Held Items, Shinies & Natures', color: '#0ea5e9' },
     { id: 'app-tutors', title: 'Appendix J · Move Tutors (69)', color: '#38bdf8' },
     { id: 'app-facilities', title: 'Appendix K · Battle Facilities (7)', color: '#fbbf24' },
-    { id: 'app-v110-notes', title: 'Appendix L · Key Items & v1.1.0 Notes', color: '#10b981' },
   ].map(a => ({ ...a, el: document.getElementById(a.id) }));
   const refJumpPills = Array.from(document.querySelectorAll('#ref-jump-bar .ref-jump-pill'));
   const stepTargets = steps.map(el => ({
@@ -6284,7 +6283,7 @@ function setGuideView(view, targetId) {
       const finishRefOpen = () => {
         if (isSubAnchor) {
           _ensureTargetVisibleInRef(cleanTgt);
-          if (cleanTgt.startsWith('tutor-') || cleanTgt.startsWith('fac-') || cleanTgt.startsWith('note-ki-') || cleanTgt.startsWith('note-mech-')) {
+          if (cleanTgt.startsWith('tutor-') || cleanTgt.startsWith('fac-')) {
             window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id: cleanTgt } }));
             if (_isBootHydrating) _finishBootHashReveal();
           } else {

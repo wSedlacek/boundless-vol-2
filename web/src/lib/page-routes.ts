@@ -33,7 +33,6 @@ export const PARITY_SUBPAGE_SET = new Set<string>(PARITY_SUBPAGE_IDS);
 export const REF_EXTRA_IDS = [
   'app-tutors',
   'app-facilities',
-  'app-v110-notes',
 ] as const;
 
 export const REF_EXTRA_SET = new Set<string>(REF_EXTRA_IDS);
@@ -226,18 +225,6 @@ export const REF_PAGES: ReadonlyArray<RefPageDef> = [
     icon: 'compass',
     iconTone: 'ui-ic-sky',
   },
-  {
-    id: 'app-v110-notes',
-    sectionId: 'app-v110-notes',
-    isExtra: true,
-    group: 'battles',
-    title: 'v1.1.0 & Redux Patch Notes',
-    shortTitle: 'v1.1.0 Notes',
-    badge: 'Appendix L',
-    subtitle: 'Comprehensive changelog of Boundless Base Enhanced & Layer 2 Redux updates.',
-    icon: 'book',
-    iconTone: 'ui-ic-emerald',
-  },
 ];
 
 export const REF_PAGE_BY_ID: Readonly<Record<string, RefPageDef>> = Object.fromEntries(
@@ -257,9 +244,7 @@ export function isRefSubAnchor(anchorId: string): boolean {
     clean.startsWith('mv-') ||
     clean.startsWith('wh-') ||
     clean.startsWith('tutor-') ||
-    clean.startsWith('fac-') ||
-    clean.startsWith('note-ki-') ||
-    clean.startsWith('note-mech-')
+    clean.startsWith('fac-')
   );
 }
 
@@ -281,7 +266,6 @@ export function resolveRefPageId(
   if (clean.startsWith('wh-')) return 'app-wild-held';
   if (clean.startsWith('tutor-')) return 'app-tutors';
   if (clean.startsWith('fac-')) return 'app-facilities';
-  if (clean.startsWith('note-ki-') || clean.startsWith('note-mech-')) return 'app-v110-notes';
   const mapped = idMap?.[clean];
   if (mapped) {
     const secId = String(mapped).split(':')[0];

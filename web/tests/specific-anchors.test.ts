@@ -82,13 +82,14 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
       ['wh-leftovers', 'app-wild-held'],
       ['tutor-442', 'app-tutors'],
       ['fac-pwt', 'app-facilities'],
-      ['note-ki-superrod', 'app-v110-notes'],
-      ['note-mech-levelcaps', 'app-v110-notes'],
     ];
     for (const [anchor, pageId] of cases) {
       expect(isRefSubAnchor(anchor)).toBe(true);
       expect(resolveRefPageId(anchor)).toBe(pageId);
     }
+    expect(isRefSubAnchor('note-ki-superrod')).toBe(false);
+    expect(resolveRefPageId('note-ki-superrod')).toBe('');
+    expect(resolveRefPageId('app-v110-notes')).toBe('');
   });
 
   test('real unpacked ITEMS_DB shop sources all map to real #mart-N IDs in app-econ', () => {
