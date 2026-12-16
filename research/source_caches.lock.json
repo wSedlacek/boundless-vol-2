@@ -1,0 +1,41 @@
+{
+  "description": "Pins for gitignored research/sources caches used by ingest_legacy.py / ingest_run_and_bun.py. Not verified by ingest_unbound_heartfelt checksum loop.",
+  "caches": [
+    {
+      "dataset_slug": "run_and_bun",
+      "source_path": "run_and_bun/gen8_sets.js",
+      "source_url": "https://raw.githubusercontent.com/dekzeh/calc/master/src/js/data/sets/gen8.js",
+      "revision": "master",
+      "sha256": "8afab9be1a9b14f071108512b96e163eb9001e511c4046b428b304c5b615f70a",
+      "version": "1.07",
+      "authority": "dekzeh/calc Run & Bun SETDEX_SS trainer dump (cached as gen8_sets.js)"
+    },
+    {
+      "dataset_slug": "yellow_legacy",
+      "source_path": "Pokemon_Yellow_Legacy/",
+      "source_url": "https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy",
+      "revision": "15169d137e2ef778e8765f7f3381acc4093dc169",
+      "sha256": "git-tree",
+      "version": "1.0.x",
+      "authority": "Shallow clone of pret-based Yellow Legacy sources for research/ingest_legacy.py"
+    },
+    {
+      "dataset_slug": "crystal_legacy",
+      "source_path": "Pokemon_Crystal_Legacy/",
+      "source_url": "https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy",
+      "revision": "77e6b3859349698ad0a7a8a93cd27f78860d3e4a",
+      "sha256": "git-tree",
+      "version": "1.x",
+      "authority": "Shallow clone of Crystal Legacy sources for research/ingest_legacy.py"
+    },
+    {
+      "dataset_slug": "emerald_legacy",
+      "source_path": "Pokemon_Emerald_Legacy/",
+      "source_url": "https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy",
+      "revision": "6465639719084852f9bf6eb5b774bbcf8bd2b955",
+      "sha256": "git-tree",
+      "version": "1.x",
+      "authority": "Shallow clone of Emerald Legacy sources for research/ingest_legacy.py"
+    }
+  ]
+}

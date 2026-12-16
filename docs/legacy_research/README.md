@@ -23,7 +23,13 @@ These independent projects extend the research beyond the Legacy series. Entries
 - [Research action backlog (items 1–95)](RESEARCH_ACTION_BACKLOG.md): ranked P0–P3 board from the research TODO mega-list; status tracked against deliverables in this folder and Redux. (**GitHub Issues are disabled** on `bw2-boundless` — this file is the tracker.)
 - [Design decision log](DESIGN_DECISION_LOG.md): explicit will-copy / will-not-copy decisions grounded in cross-hack research.
 - [Economy status & setup audit](ECONOMY_STATUS_AND_SETUP_AUDIT.md): Lum/Pecha/Power Herb mart timing vs trainer held items.
+- [EV & competitive tools timing](EV_AND_COMPETITIVE_TOOLS_TIMING.md): Ability Capsule / BP Power items vs first EV-relevant bosses (#19–#20).
+- [Late Unova & early Johto EXP audit](LATE_UNOVA_AND_JOHTO_EXP_AUDIT.md): Layer‑1 74 → Redux 57/62; Johto Edge caps (#3–#4).
+- [Law 3 RNG audit](LAW3_RNG_AUDIT.md): trainer-spec BrightPowder/Quick Claw/Double Team scan (#32).
+- [Ingest policy — remaining hacks](INGEST_POLICY_REMAINING_HACKS.md): Elite Redux / Emerald Imperium / Cascade W2 stay callouts-only (#46).
+- [Item guide honesty](ITEM_GUIDE_HONESTY.md): prefer live Redux/guide data over stale pickups (#23–#24).
 - Player-facing caps & prep windows: [LEVEL_CAPS_AND_PREP.md](../redux/LEVEL_CAPS_AND_PREP.md).
+- Difficulty mode copy (draft): [DIFFICULTY_MODE_COPY.md](../redux/DIFFICULTY_MODE_COPY.md) · Cap UX proposals: [CAP_UX_PROPOSALS.md](../redux/CAP_UX_PROPOSALS.md).
 
 ## Navigation — Per-Project Exhaustive Catalogs
 
