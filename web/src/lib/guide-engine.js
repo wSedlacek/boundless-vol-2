@@ -6317,7 +6317,8 @@ function toggleDexView() {
 }
 function toggleProfileView() {
   const isSyncActive =
-    document.documentElement.dataset.view === 'profile' && appState.activeToolPage === 'sync';
+    document.documentElement.dataset.view === 'profile' &&
+    (appState.activeToolPage === 'sync' || appState.activeToolPage === 'profile');
   if (isSyncActive) setGuideView('guide');
   else setGuideView('profile', 'vol-sync');
 }

@@ -316,16 +316,28 @@ function buildStaticGuideEntries(
     action: { kind: 'worldmap' },
   });
   pushSection({
-    uid: 'sec:profile',
-    title: 'Trainer Profile & LiveSync',
-    subtitle: 'Import .sav / .dsv / .srm save files or connect live 3DS Wi-Fi sync',
-    badge: 'Profile',
+    uid: 'sec:livesync',
+    title: '3DS LiveSync & Save Import',
+    subtitle: 'Connect C-Gear LiveSync or import a .sav / .dsv / .srm — then open Trainer Profile',
+    badge: 'LiveSync',
     badgeTone: 'emerald',
-    keywords: 'trainer profile save file import livesync qr code badges sync',
-    codes: ['profile', 'livesync', 'save', 'sync'],
+    keywords: 'livesync save file import qr code c-gear wifi sync',
+    codes: ['livesync', 'save', 'sync'],
     iconId: 'signal',
     boost: 25,
     action: { kind: 'view', view: 'profile', profileTab: 'sync' },
+  });
+  pushSection({
+    uid: 'sec:profile',
+    title: 'Trainer Profile',
+    subtitle: 'Story objective, dex meters, badges, party, boxes & completion tracker',
+    badge: 'Profile',
+    badgeTone: 'gold',
+    keywords: 'trainer profile badges living dex party boxes completion',
+    codes: ['profile', 'trainer'],
+    iconId: 'user',
+    boost: 26,
+    action: { kind: 'view', view: 'profile', profileTab: 'profile' },
   });
   pushSection({
     uid: 'sec:unova',

@@ -294,8 +294,10 @@ export function resolveRefPageId(
 export type ToolPageId =
   | 'hub'
   | 'sync'
+  | 'profile'
   | 'team'
   | 'boxes'
+  | 'completion'
   | 'calc'
   | 'shiny'
   | 'unova'
@@ -317,10 +319,30 @@ export interface ToolPageDef {
   subtitle: string;
   icon: string;
   iconTone?: string;
+  /** Hide from Tools hub / topbar grids; still deep-linkable (e.g. Profile sub-tabs). */
+  hubHidden?: boolean;
+}
+
+/** Trainer Profile sub-tabs (Overview + nested playthrough panes). */
+export const PROFILE_TABS: ReadonlyArray<{
+  id: Extract<ToolPageId, 'profile' | 'team' | 'boxes' | 'completion'>;
+  label: string;
+  hash: string;
+}> = [
+  { id: 'profile', label: 'Overview', hash: 'vol-profile' },
+  { id: 'team', label: 'Team', hash: 'tool-team' },
+  { id: 'boxes', label: 'Boxes', hash: 'tool-boxes' },
+  { id: 'completion', label: 'Completion', hash: 'tool-completion' },
+];
+
+export const PROFILE_TAB_IDS = new Set<ToolPageId>(PROFILE_TABS.map((t) => t.id));
+
+export function isProfileTabPage(pageId: ToolPageId | string | null | undefined): boolean {
+  return PROFILE_TAB_IDS.has((pageId || '') as ToolPageId);
 }
 
 export const TOOL_GROUPS: ReadonlyArray<{ id: ToolGroupId; title: string }> = [
-  { id: 'sync', title: 'Trainer Profile' },
+  { id: 'sync', title: 'Playthrough Data' },
   { id: 'utilities', title: 'Companion Tools' },
 ];
 
@@ -330,12 +352,24 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     hash: 'vol-sync',
     paneId: 'sync',
     group: 'sync',
-    title: 'Trainer Profile & LiveSync',
-    shortTitle: 'Trainer Profile',
-    eyebrow: 'Live 3DS C-Gear Sync · Local Save Import',
-    subtitle: 'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local .sav / .dsv / .srm file to sync your Trainer Card and progress.',
+    title: '3DS LiveSync & Save Import',
+    shortTitle: 'LiveSync',
+    eyebrow: 'C-Gear Wi-Fi · Local .sav / .dsv / .srm',
+    subtitle: 'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local save file. When synced, open your Trainer Profile from the card.',
     icon: 'signal',
     iconTone: 'ui-ic-emerald',
+  },
+  {
+    id: 'profile',
+    hash: 'vol-profile',
+    paneId: 'profile',
+    group: 'sync',
+    title: 'Trainer Profile',
+    shortTitle: 'Profile',
+    eyebrow: 'Story · Dex · Badges · Party · Boxes',
+    subtitle: 'Your Trainer Card, next story objective, National Dex progress, Gym Badges, party coverage, PC boxes, and completion tracker.',
+    icon: 'user',
+    iconTone: 'ui-ic-gold',
   },
   {
     id: 'team',
@@ -348,6 +382,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     subtitle: 'Inspect your active party, spot shared team weaknesses, and plan swaps against upcoming Gym Leaders and bosses.',
     icon: 'bolt',
     iconTone: 'ui-ic-gold',
+    hubHidden: true,
   },
   {
     id: 'boxes',
@@ -360,6 +395,20 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     subtitle: 'Search all 40 PC boxes by species, shininess, or IVs, and export a cleanly sorted Living Dex .sav.',
     icon: 'box',
     iconTone: 'ui-ic-amber',
+    hubHidden: true,
+  },
+  {
+    id: 'completion',
+    hash: 'tool-completion',
+    paneId: 'completion',
+    group: 'sync',
+    title: 'Completion Tracker',
+    shortTitle: 'Completion',
+    eyebrow: 'Badges · Bosses · TMs · Grottos · Guide Checks',
+    subtitle: 'Open the live Completion Tracker dashboard for every checklist tied to your playthrough.',
+    icon: 'trophy',
+    iconTone: 'ui-ic-emerald',
+    hubHidden: true,
   },
   {
     id: 'unova',
@@ -454,15 +503,21 @@ export const TOOL_PAGE_BY_ID: Readonly<Record<string, ToolPageDef>> = Object.fro
 const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
   'vol-tools': 'hub',
   'vol-sync': 'sync',
-  'vol-profile': 'sync',
-  'view-profile': 'sync',
-  overview: 'sync',
+  'vol-profile': 'profile',
+  'view-profile': 'profile',
+  overview: 'profile',
+  profile: 'profile',
+  'tool-profile': 'profile',
   sync: 'sync',
   'tool-sync': 'sync',
+  livesync: 'sync',
   'tool-team': 'team',
   team: 'team',
   'tool-boxes': 'boxes',
   boxes: 'boxes',
+  'tool-completion': 'completion',
+  completion: 'completion',
+  tracker: 'completion',
   'tool-calc': 'calc',
   calc: 'calc',
   'tool-shiny': 'shiny',

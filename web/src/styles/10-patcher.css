@@ -849,6 +849,47 @@
   color: #ffffff;
 }
 
+/* Reserved verify slot under 2A — same height idle / busy / result (no CLS) */
+.rom-verify-slot {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rom-verify-slot > .rom-status,
+.rom-verify-slot > .patch-alert {
+  flex: 1 1 auto;
+  min-height: 92px;
+  box-sizing: border-box;
+}
+
+.rom-status.is-idle {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.rom-status.is-busy {
+  justify-content: center;
+}
+
+.rs-hash-row.is-idle-hash .rs-hash-val {
+  color: var(--muted);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patch-mini-prog.is-slot {
+  margin: 0;
+  width: 100%;
+}
+
+.patch-alert.is-slot {
+  margin: 0;
+  align-items: center;
+}
+
 /* ROM Verification Telemetry Box */
 .rom-status {
   border-radius: 10px;
@@ -974,35 +1015,42 @@
   line-height: 1.42;
 }
 
-/* iOS-Style Switch Row (matches .pf-toggle-row) */
+/* Compact switch: title + toggle on one line, hint underneath (no empty mid-row) */
 .patch-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 11px;
-  border-radius: 10px;
+  display: block;
+  padding: 0;
   cursor: pointer;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: transparent;
+  border: none;
 }
 
 .patch-toggle-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
-.patch-toggle-lbl b {
-  display: block;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.25;
+.patch-toggle-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.patch-toggle-lbl span {
+.patch-toggle-lbl b {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.patch-toggle-lbl > span:last-child {
   display: block;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
+  line-height: 1.4;
+  max-width: 42rem;
 }
 
 .patch-switch {
@@ -1156,10 +1204,14 @@
 }
 
 .patch-btn-primary:disabled {
-  opacity: 0.42;
   cursor: not-allowed;
+  opacity: 1;
+  background: #ffffff;
+  color: #94a3b8;
+  border: 1.5px dashed #cbd5e1;
   box-shadow: none;
-  background: #64748b;
+  filter: none;
+  transform: none;
 }
 
 .patch-btn-cancel {
@@ -1696,8 +1748,8 @@ html[data-theme='dark'] .rs-badge.warn {
 }
 
 html[data-theme='dark'] .patch-toggle-row {
-  background: #15151c;
-  border-color: #252530;
+  background: transparent;
+  border-color: transparent;
 }
 
 html[data-theme='dark'] .patch-switch-track {
@@ -1715,11 +1767,11 @@ html[data-theme='dark'] .patch-btn-primary:hover:not(:disabled) {
 }
 
 html[data-theme='dark'] .patch-btn-primary:disabled {
-  background: #27272f;
-  color: #71717a;
-  border-color: #32323d;
+  background: #15151b;
+  color: #8b8b96;
+  border: 1.5px dashed #3f3f4a;
   box-shadow: none;
-  opacity: 0.85;
+  opacity: 1;
 }
 
 html[data-theme='dark'] .patch-alert-err,

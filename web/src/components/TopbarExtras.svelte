@@ -322,10 +322,10 @@
               {/if}
             </div>
             <div class="tb-ref-grid">
-              {#each TOOL_PAGES.filter((p) => p.group === grp.id) as page (page.id)}
+              {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.hubHidden) as page (page.id)}
                 <a
                   class="tb-ref-item"
-                  class:is-cur={appState.view === 'profile' && appState.activeToolPage === page.id}
+                  class:is-cur={appState.view === 'profile' && (appState.activeToolPage === page.id || (page.id === 'profile' && ['team','boxes','completion'].includes(appState.activeToolPage)))}
                   href="#{page.hash}"
                   onclick={() => w().closeAllTopMenus?.()}
                 >

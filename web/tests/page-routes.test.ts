@@ -39,10 +39,13 @@ describe('page-routes: separate appendices and tool pages', () => {
       expect(resolveToolPageId(page.hash)).toBe(page.id);
       expect(hashForToolPage(page.id)).toBe(page.hash);
     }
-    expect(resolveToolPageId('vol-profile')).toBe('sync');
-    expect(resolveToolPageId('overview')).toBe('sync');
+    expect(resolveToolPageId('vol-profile')).toBe('profile');
+    expect(resolveToolPageId('overview')).toBe('profile');
+    expect(resolveToolPageId('vol-sync')).toBe('sync');
+    expect(resolveToolPageId('tool-completion')).toBe('completion');
     expect(resolveToolPageId('vol-tools')).toBe('hub');
     expect(hashForToolPage('hub')).toBe('vol-tools');
+    expect(hashForToolPage('profile')).toBe('vol-profile');
     expect(isToolAnchor('vol-tools')).toBe(true);
     expect(isToolAnchor('ch-1')).toBe(false);
   });
@@ -78,14 +81,19 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(profHtml).not.toContain('class="pf-subtabs"');
     expect(profHtml).not.toContain('data-pftab=');
     expect(profHtml).not.toContain('pf-tab-btn');
-    for (const pane of ['sync', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
+    for (const pane of ['sync', 'profile', 'completion', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
       expect(profHtml).toContain(`data-pfpane="${pane}"`);
     }
-    // Profile-about-you pages vs calculator/utility tools stay in separate TOOL_GROUPS
-    expect(TOOL_PAGES.filter((p) => p.group === 'sync').map((p) => p.id)).toEqual([
-      'sync', 'team', 'boxes', 'unova',
+    // LiveSync + Profile are separate hub cards; team/boxes/completion nest under Profile tabs
+    expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.hubHidden).map((p) => p.id)).toEqual([
+      'sync', 'profile', 'unova',
+    ]);
+    expect(TOOL_PAGES.filter((p) => p.hubHidden).map((p) => p.id)).toEqual([
+      'team', 'boxes', 'completion',
     ]);
     expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
     expect(hashForToolPage('calc')).toBe('tool-calc');
+    expect(profHtml).toContain('pf-tc-open');
+    expect(profHtml).toContain("setGuideView('profile','vol-profile')");
   });
 });

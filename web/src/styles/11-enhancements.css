@@ -981,7 +981,13 @@
 }
 
 /* Profile Dashboard: Story Objective, KPIs, 16-Badge Shelf, Smart Forms, Per-Gen Dex */
-.pf-dash-wrap { display: flex; flex-direction: column; gap: 11px; margin-top: 11px; }
+.pf-dash-wrap,
+#pf-dashboard-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 0;
+}
 .pf-dash-card { margin-bottom: 0; }
 
 .pf-story-now {
@@ -1023,13 +1029,14 @@
 .pf-dash-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
+  gap: 10px;
 }
 .pf-dash-kpi {
   padding: 10px 12px;
   border-radius: 11px;
   border: 1px solid var(--border, #e2e8f0);
   background: var(--card, #ffffff);
+  min-width: 0;
 }
 .pf-dash-kpi span { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted, #64748b); text-transform: uppercase; letter-spacing: 0.03em; }
 .pf-dash-kpi b { display: block; font-size: 18px; font-weight: 900; margin: 2px 0 1px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }

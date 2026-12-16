@@ -235,14 +235,6 @@
     return '';
   })());
 
-  const cliCommand = $derived<string>((() => {
-    if (companionSpec?.mode === 'chain') {
-      return `xdelta3 -d -B 536870912 -s "Black 2.nds" ${companionSpec.filename} bb2.nds && gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s bb2.nds - ${outputName}`;
-    }
-    const srcName = 'Black 2.nds';
-    return `gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s "${srcName}" - ${outputName}`;
-  })());
-
   const canDirectSave = typeof window !== 'undefined' && supportsSaveFilePicker();
 
   function parseInlineCode(text: string): Array<{ code: boolean; text: string }> {
@@ -261,13 +253,6 @@
       showGuideToast(`Copied ${label}`, 'ok');
     } catch {
       showGuideToast('Clipboard unavailable in this browser context', 'err');
-    }
-  }
-
-  function openTrainerProfile(): void {
-    const w = window as any;
-    if (typeof w.setGuideView === 'function') {
-      w.setGuideView('profile');
     }
   }
 
@@ -963,8 +948,9 @@
         {:else}
           <!-- Custom Local Patch Form Options -->
           <div class="pform-custom-note">
-            Apply any local <code>.vcdiff.gz</code> or uncompressed <code>.xdelta</code>
-            (<code>xdelta3 -S none</code>) 100% offline. Supports both <code>.nds</code> and <code>.cia</code> outputs.
+            Apply a Boundless Black 2 / Redux delta patch you already have on disk — either a gzipped
+            <code>.vcdiff.gz</code> from a release, or an uncompressed <code>.xdelta</code> built with
+            <code>xdelta3 -S none</code>. Runs 100% offline for <code>.nds</code> or <code>.cia</code> output.
           </div>
 
           <label class="custom-field">
@@ -979,12 +965,14 @@
 
           <label class="patch-toggle-row">
             <span class="patch-toggle-lbl">
-              <b>Auto-pad trimmed <code>.nds</code> to 512 MB</b>
+              <span class="patch-toggle-title">
+                <b>Auto-pad trimmed <code>.nds</code> to 512 MB</b>
+                <span class="patch-switch">
+                  <input type="checkbox" bind:checked={customPadTo512} disabled={patching} />
+                  <span class="patch-switch-track"></span>
+                </span>
+              </span>
               <span>Fills trailing bytes with <code>0xFF</code> to match untrimmed Black 2 dumps</span>
-            </span>
-            <span class="patch-switch">
-              <input type="checkbox" bind:checked={customPadTo512} disabled={patching} />
-              <span class="patch-switch-track"></span>
             </span>
           </label>
         {/if}
@@ -1115,81 +1103,92 @@
         <span class="dz-browse-pill">{romFile ? 'Replace ROM' : 'Choose .nds'}</span>
       </label>
 
-      {#if romInspecting && romInspectProgress}
-        <div class="patch-mini-prog">
-          <div class="patch-bar"><div class="patch-bar-fill" style:width={`${Math.round(romInspectProgress.fraction * 100)}%`}></div></div>
-          <div class="patch-bar-lbl">
-            <span>{romInspectProgress.detail}</span>
-            <span>{Math.round(romInspectProgress.fraction * 100)}%</span>
-          </div>
-        </div>
-      {/if}
-
-      {#if romError}
-        <div class="patch-alert patch-alert-err">
-          <svg class="ui-ic" aria-hidden="true"><use href="#ic-warn"/></svg>
-          <span>{romError}</span>
-        </div>
-      {/if}
-
-      {#if romInfo}
-        {@const displaySha = romMatchState === 'trimmed-ok' ? romInfo.paddedSha256 : romInfo.rawSha256}
-        <div class="rom-status" class:ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'} class:warn={romMatchState === 'mismatch'}>
-          <div class="rs-row">
-            <span class="rs-badge" class:ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'} class:warn={romMatchState === 'mismatch'}>
-              {#if romMatchState === 'exact'}
-                <svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg>
-                Verified {expectedInputShortName}
-              {:else if romMatchState === 'trimmed-ok'}
-                <svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg>
-                Verified {expectedInputShortName} (Trimmed Auto-Padded)
-              {:else}
-                <svg class="ui-ic" aria-hidden="true"><use href="#ic-warn"/></svg>
-                Checksum Mismatch
-              {/if}
-            </span>
-            <div class="rs-chips">
-              <span class="rs-chip">{romInfo.headerTitle || 'NDS'}</span>
-              <span class="rs-chip is-mono">{romInfo.gameCode || '????'}</span>
-              <span class="rs-chip is-mono">{formatBytes(romInfo.fileSize)}</span>
+      <!-- Fixed-height verify slot: progress / result / idle — no layout jump -->
+      <div class="rom-verify-slot" aria-live="polite">
+        {#if romInspecting && romInspectProgress}
+          <div class="rom-status is-busy">
+            <div class="patch-mini-prog is-slot">
+              <div class="patch-bar"><div class="patch-bar-fill" style:width={`${Math.round(romInspectProgress.fraction * 100)}%`}></div></div>
+              <div class="patch-bar-lbl">
+                <span>{romInspectProgress.detail}</span>
+                <span>{Math.round(romInspectProgress.fraction * 100)}%</span>
+              </div>
             </div>
           </div>
-          <div class="rs-hash-row">
-            <span class="rs-hash-lbl">SHA-256</span>
-            <code class="rs-hash-val">{displaySha}</code>
-            <button
-              type="button"
-              class="patch-copy-btn"
-              title="Copy ROM SHA-256"
-              onclick={() => copyText('rom-sha', displaySha, 'ROM SHA-256')}
-            >
-              <svg class="ui-ic" aria-hidden="true"><use href={copiedKey === 'rom-sha' ? '#ic-check' : '#ic-clipboard'}/></svg>
-            </button>
+        {:else if romError}
+          <div class="patch-alert patch-alert-err is-slot">
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-warn"/></svg>
+            <span>{romError}</span>
           </div>
-          {#if romMatchState === 'mismatch'}
-            <div class="rs-mismatch-note">
-              Expected <code>{expectedInputSha256.slice(0, 24)}…</code>
-              ({expectedInputTitle}).
-              {#if alternateSuggestion}
-                <div class="rs-switch-row">
-                  <span>Detected valid <strong>{alternateSuggestion.label}</strong>!</span>
-                  <button
-                    type="button"
-                    class="patch-hint-link"
-                    onclick={() => setUse3dBackgrounds(alternateSuggestion!.use3dBackgrounds)}
-                  >
-                    {alternateSuggestion.actionLabel}
-                  </button>
-                </div>
-              {:else if isCustomMode}
-                Custom Local Patch mode still allows building if your patch targets this ROM.
-              {:else}
-                Official release patching requires the matching base ROM for your selected battle backgrounds option.
-              {/if}
+        {:else if romInfo}
+          {@const displaySha = romMatchState === 'trimmed-ok' ? romInfo.paddedSha256 : romInfo.rawSha256}
+          <div class="rom-status" class:ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'} class:warn={romMatchState === 'mismatch'}>
+            <div class="rs-row">
+              <span class="rs-badge" class:ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'} class:warn={romMatchState === 'mismatch'}>
+                {#if romMatchState === 'exact'}
+                  <svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg>
+                  Verified {expectedInputShortName}
+                {:else if romMatchState === 'trimmed-ok'}
+                  <svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg>
+                  Verified {expectedInputShortName} (Trimmed Auto-Padded)
+                {:else}
+                  <svg class="ui-ic" aria-hidden="true"><use href="#ic-warn"/></svg>
+                  Checksum Mismatch
+                {/if}
+              </span>
+              <div class="rs-chips">
+                <span class="rs-chip">{romInfo.headerTitle || 'NDS'}</span>
+                <span class="rs-chip is-mono">{romInfo.gameCode || '????'}</span>
+                <span class="rs-chip is-mono">{formatBytes(romInfo.fileSize)}</span>
+              </div>
             </div>
-          {/if}
-        </div>
-      {/if}
+            <div class="rs-hash-row">
+              <span class="rs-hash-lbl">SHA-256</span>
+              <code class="rs-hash-val">{displaySha}</code>
+              <button
+                type="button"
+                class="patch-copy-btn"
+                title="Copy ROM SHA-256"
+                onclick={() => copyText('rom-sha', displaySha, 'ROM SHA-256')}
+              >
+                <svg class="ui-ic" aria-hidden="true"><use href={copiedKey === 'rom-sha' ? '#ic-check' : '#ic-clipboard'}/></svg>
+              </button>
+            </div>
+            {#if romMatchState === 'mismatch'}
+              <div class="rs-mismatch-note">
+                Expected <code>{expectedInputSha256.slice(0, 24)}…</code>
+                ({expectedInputTitle}).
+                {#if alternateSuggestion}
+                  <div class="rs-switch-row">
+                    <span>Detected valid <strong>{alternateSuggestion.label}</strong>!</span>
+                    <button
+                      type="button"
+                      class="patch-hint-link"
+                      onclick={() => setUse3dBackgrounds(alternateSuggestion!.use3dBackgrounds)}
+                    >
+                      {alternateSuggestion.actionLabel}
+                    </button>
+                  </div>
+                {:else if isCustomMode}
+                  Custom Local Patch mode still allows building if your patch targets this ROM.
+                {:else}
+                  Official release patching requires the matching base ROM for your selected battle backgrounds option.
+                {/if}
+              </div>
+            {/if}
+          </div>
+        {:else}
+          <div class="rom-status is-idle" aria-hidden="true">
+            <div class="rs-row">
+              <span class="rs-badge">Waiting for clean Black 2 <code>.nds</code></span>
+            </div>
+            <div class="rs-hash-row is-idle-hash">
+              <span class="rs-hash-lbl">SHA-256</span>
+              <code class="rs-hash-val">Verification appears here after you drop a ROM</code>
+            </div>
+          </div>
+        {/if}
+      </div>
 
       <!-- Input 2B: Required Companion Patch (Boundless Black 2 v1.1.0 .xdelta) -->
       {#if companionSpec && !isCustomMode}
@@ -1303,7 +1302,7 @@
 
       {#if isCustomMode}
         <div class="patch-custom-box">
-          <div class="patch-sub-label"><span>2B. Local Delta Patch File</span></div>
+          <div class="patch-sub-label"><span>2B. Boundless / Redux Delta Patch</span></div>
           <label
             class="patch-dropzone patch-dropzone-sm"
             class:drag-over={dragPatchOver}
@@ -1326,8 +1325,8 @@
                 <div class="dz-name">{localPatchFile.name}</div>
                 <div class="dz-hint">{formatBytes(localPatchFile.size)} · Click or drop to replace</div>
               {:else}
-                <div class="dz-name">Drop <code>.vcdiff.gz</code> or <code>.xdelta</code> patch</div>
-                <div class="dz-hint">Built with <code>xdelta3 -S none -B 536870912</code></div>
+                <div class="dz-name">Drop Boundless Black 2 patch (<code>.vcdiff.gz</code> or <code>.xdelta</code>)</div>
+                <div class="dz-hint">Not the ROM — the delta that turns clean Black 2 into Boundless / Redux (<code>xdelta3 -S none</code>)</div>
               {/if}
             </div>
             <span class="dz-browse-pill dz-browse-sm">{localPatchFile ? 'Replace' : 'Browse'}</span>
@@ -1451,69 +1450,5 @@
         {/if}
       </div>
     {/if}
-  </div>
-
-  <!-- Install & Save Parity Guide Cards -->
-  <div class="patch-guide-grid">
-    <div class="patch-info-card">
-      <div class="pic-head">
-        <span class="pic-ico is-gold" aria-hidden="true">
-          <svg class="ui-ic" aria-hidden="true"><use href="#ic-install"/></svg>
-        </span>
-        <h3>{outputExt === '.nds' ? '1. Play on DS / Emulator' : '1. Install via FBI'}</h3>
-      </div>
-      {#if outputExt === '.nds'}
-        <p>
-          Open the generated <code>.nds</code> ROM directly in <strong>melonDS</strong>, <strong>Delta</strong>,
-          <strong>RetroArch</strong>, or copy to your SD card for <strong>TWiLight Menu++</strong> / flashcarts.
-        </p>
-      {:else}
-        <p>
-          Copy the generated <code>.cia</code> to <code>sdmc:/cias/</code> on your New 3DS SD card (Luma3DS CFW),
-          open <strong>FBI</strong> → <strong>SD</strong> → <code>cias/</code> → <strong>Install and delete CIA</strong>.
-        </p>
-      {/if}
-    </div>
-
-    <div class="patch-info-card">
-      <div class="pic-head">
-        <span class="pic-ico is-emerald" aria-hidden="true">
-          <svg class="ui-ic" aria-hidden="true"><use href="#ic-save"/></svg>
-        </span>
-        <h3>2. Exact 1 MiB Save Parity</h3>
-      </div>
-      <p>
-        All builds share byte-for-byte compatible 1 MiB saves
-        {#if outputExt === '.cia'}
-          at <code>{selectedRelease?.savePath || 'sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav'}</code>
-        {/if}
-        — seamlessly transferable between Classic 2D, 3D Backdrops, melonDS, TWiLight Menu++, and New 3DS.
-      </p>
-      <button type="button" class="pic-action-btn" onclick={openTrainerProfile}>
-        <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg>
-        Open Trainer Profile &amp; LiveSync →
-      </button>
-    </div>
-
-    <div class="patch-info-card">
-      <div class="pic-head">
-        <span class="pic-ico is-sky" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-        </span>
-        <h3>3. Desktop CLI Alternative</h3>
-      </div>
-      <p>Every <code>.vcdiff.gz</code> patch is standard RFC 3284 VCDIFF:</p>
-      <div class="pic-cli-box">
-        <code>{cliCommand}</code>
-        <button
-          type="button"
-          class="patch-copy-btn"
-          title="Copy CLI command"
-          onclick={() => copyText('cli', cliCommand, 'CLI command')}
-        >
-          <svg class="ui-ic" aria-hidden="true"><use href={copiedKey === 'cli' ? '#ic-check' : '#ic-clipboard'}/></svg>
-        </button>
-      </div>
-    </div>
   </div>
 </section>

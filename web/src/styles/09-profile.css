@@ -127,8 +127,76 @@ label.pf-btn input[type="checkbox"] { width: 14px; height: 14px; margin: 0; acce
   border: 1px solid #dbe2ec; margin-bottom: 12px;
   box-shadow: 0 1px 3px rgba(15,23,42,.04);
 }
+.pf-tc.pf-tc-open {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.pf-tc.pf-tc-open:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.pf-tc.pf-tc-open:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+.pf-tc-go {
+  font-size: 12px;
+  font-weight: 800;
+  color: #047857;
+  white-space: nowrap;
+}
 html[data-theme="dark"] .pf-tc {
   background: #121217; color: #f4f4f5; border-color: #25252f;
+  box-shadow: none;
+}
+html[data-theme="dark"] .pf-tc.pf-tc-open:hover {
+  border-color: #3f3f4a;
+  background: #15151b;
+  box-shadow: none;
+}
+html[data-theme="dark"] .pf-tc-go { color: #6ee7b7; }
+
+/* Profile hub sub-tabs (Overview / Team / Boxes / Completion) */
+.pf-profile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+.pf-profile-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.pf-profile-tab:hover { color: #0f172a; background: rgba(148, 163, 184, 0.18); }
+.pf-profile-tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="dark"] .pf-profile-tabs {
+  background: #15151b;
+  border-color: #252530;
+}
+html[data-theme="dark"] .pf-profile-tab { color: #8b8b96; }
+html[data-theme="dark"] .pf-profile-tab:hover { color: #f4f4f5; background: rgba(255, 255, 255, 0.04); }
+html[data-theme="dark"] .pf-profile-tab.active {
+  background: #1c1c24;
+  color: #fafafa;
   box-shadow: none;
 }
 .pf-tc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 11px; }
