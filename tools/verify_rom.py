@@ -11,7 +11,7 @@ from tools.build_patch import (
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
-    ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, patch_gen5_text_table,
+    ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, KEY_SYSTEM_UNLOCK_TEXT_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script,
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
@@ -585,6 +585,10 @@ def main():
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
+        elif idx == 67:
+            expected_67 = patch_gen5_text_table(bytes(n002_col.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
+            assert bytes(n002_enh.files[67]) == expected_67, 'a/0/0/2[67] Key System unlock text mismatch!'
+            _verify_gen5_forward_key(bytes(n002_enh.files[67]), [1] + list(KEY_SYSTEM_UNLOCK_TEXT_UPDATES.keys()), 'a/0/0/2[67]')
         elif with_redux and idx in (396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
