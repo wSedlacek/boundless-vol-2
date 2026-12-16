@@ -472,17 +472,23 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         role: 'Gen 5 Benchmark & Difficulty Structure',
         details:
           'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, and related titles benchmarked B2W2 encounter variety, Easy/Normal/Challenge structure, ace spotlighting, and modernizing neglected lines. Adapted into Law 1c/12 difficulty tiers, Edge EXP caps, Forced Set + no bag items on Normal/Challenge, and Signature Pokémon elevation rules.',
+        url: 'https://drive.google.com/drive/folders/1xGtMbYtM2JIsTGg9PeRBvr5NBghBUqJ5',
+        urlLabel: 'BB2 / VW2 Redux',
+        secondaryUrl: 'https://www.pokecommunity.com/threads/290429/',
+        secondaryUrlLabel: 'Original BB2 / VW2',
         tags: ['Gen 5 Benchmark', 'Difficulty Tiers', 'Ace Design'],
       },
       {
         id: 'cascade-white-2',
         name: 'Cascade White 2',
-        author: 'Gabriel Groenendaal & contributors',
+        author: 'Trusty Peaches & contributors',
         role: 'Tactical Team Design & Policy Research',
         details:
           'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Redux team engines, Law 2/4/8/11 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Redux-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
-        url: 'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection',
-        urlLabel: 'Code Injection Docs',
+        url: 'https://drive.google.com/drive/folders/1CTip_CtDnC70qqGL6Q1F-or6sohbg7kk',
+        urlLabel: 'Cascade White 2',
+        secondaryUrl: 'https://discord.gg/5fcymZt9',
+        secondaryUrlLabel: 'Cascade Discord',
         tags: ['Team Synergy', 'AI Policy Research', 'Ability Research', 'Battle Scan'],
         wide: true,
         roster: [

@@ -96,7 +96,7 @@ These hacks & documentation repositories form the isolated **SQLite ROM-Hack Ana
 ### Premier Difficulty & Team-Built ROM Hacks
 | Hack | Primary Data Sources | Why Study It |
 |---|---|---|
-| **Cascade White 2** | Optional local research ROM + [`GabrielGroenendaal/CascadeWhite2CodeInjection`](https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection) *(analysis only — not a build dependency)* | Same engine family (B2W2): curated synergistic teams, held-item discipline, trainer-class fingerprints, Battle Scan clarity, and ability/AI design research that informed Boundless policy |
+| **Cascade White 2** | Optional local research ROM + [public patch folder](https://drive.google.com/drive/folders/1CTip_CtDnC70qqGL6Q1F-or6sohbg7kk) *(analysis only — not a build dependency)* | Same engine family (B2W2): curated synergistic teams, held-item discipline, trainer-class fingerprints, Battle Scan clarity, and ability/AI design research that informed Boundless policy |
 | **Blaze Black 2 / Volt White 2 Redux** | Drayano & AphexCubed public documentation + showdown calc exports | Direct B2W2 encounter/trainer/balance benchmark across Easy / Normal / Challenge modes |
 | **Radical Red (4.1)** | [`JwowSquared/Radical-Red-Pokedex`](https://github.com/JwowSquared/Radical-Red-Pokedex) + official docs | Comprehensive Gen 1–9 species/ability/move buffing philosophy and boss team synergy |
 | **Inclement Emerald** | [`BuffelSaft/pokeemerald`](https://github.com/BuffelSaft/pokeemerald) | Full C source for systematic Gen 1–7 balance buffs, move/ability upgrades, and encounter progression |

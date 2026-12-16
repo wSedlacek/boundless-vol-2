@@ -108,7 +108,7 @@ describe('Credits & Attributions completeness', () => {
       'smithplays',
       'drayano',
       'cascade white 2',
-      'gabriel groenendaal',
+      'trusty peaches',
       'buffel saft',
       'radical red',
       'run & bun',

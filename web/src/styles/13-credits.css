@@ -376,10 +376,10 @@
   text-wrap: pretty;
 }
 
-/* Cards Grid */
+/* Cards Grid — single column so wide/half mixing never leaves empty tracks */
 .cred-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 14px;
 }
 
@@ -392,10 +392,8 @@
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   min-width: 0;
-}
-
-.cred-card.is-wide {
-  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .cred-card-top {
@@ -741,12 +739,6 @@ html[data-theme="dark"] .cred-closing-note a { color: #fbbf24; }
 /* =========================================================================
    Responsive Mobile Layout
    ========================================================================= */
-
-@media (max-width: 860px) {
-  .cred-grid {
-    grid-template-columns: 1fr;
-  }
-}
 
 @media (max-width: 720px) {
   .cred-wrap {
