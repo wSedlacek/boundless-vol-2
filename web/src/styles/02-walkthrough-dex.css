@@ -117,6 +117,14 @@
 .toc-ref-t { font-size: 12.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toc-dex-tile .toc-ref-k { color: #047857; }
 code {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: -0.18em;
+  line-height: 1.32;
+  box-sizing: border-box;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: .92em; padding: 1px 6px; border-radius: 5px;
   background: #f1f5f9; border: 1px solid #e2e8f0; color: #0f172a;
@@ -247,7 +255,9 @@ code {
 .diff-card[data-diff-card="easy"] { --dc-acc: #10b981; --dc-bg-soft: rgba(16,185,129,.08); --dc-glow: rgba(16,185,129,.24); }
 .diff-card[data-diff-card="normal"] { --dc-acc: #2563eb; --dc-bg-soft: rgba(37,99,235,.08); --dc-glow: rgba(37,99,235,.24); }
 .diff-card[data-diff-card="challenge"] { --dc-acc: #dc2626; --dc-bg-soft: rgba(220,38,38,.08); --dc-glow: rgba(220,38,38,.24); }
-.diff-card:hover { transform: translateY(-2px); border-color: var(--dc-acc); box-shadow: 0 8px 22px var(--dc-glow); }
+@media (hover: hover) {
+  .diff-card:hover { transform: translateY(-2px); border-color: var(--dc-acc); box-shadow: 0 8px 22px var(--dc-glow); }
+}
 .diff-card.active {
   border-color: var(--dc-acc);
   background: linear-gradient(180deg, var(--dc-bg-soft) 0%, #ffffff 42%);
@@ -306,15 +316,23 @@ code {
   .diff-card .dc-who { display: none; }
   .diff-card .dc-cta { margin-top: auto; padding: 5px 4px; font-size: 10.5px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .diff-mob-detail {
-    display: flex; flex-direction: column; gap: 9px; margin-top: 10px; padding: 12px 13px;
+    display: grid; margin-top: 10px; padding: 12px 13px;
     border-radius: 11px; background: linear-gradient(180deg, var(--dc-bg-soft) 0%, #ffffff 34%);
     border: 1.5px solid var(--dc-acc); border-left-width: 4px;
     box-shadow: 0 4px 14px rgba(15,23,42,.06);
   }
+  .diff-mob-pane {
+    grid-area: 1 / 1;
+    display: flex; flex-direction: column; gap: 9px;
+    visibility: hidden; opacity: 0; pointer-events: none;
+  }
+  .diff-mob-pane.active {
+    visibility: visible; opacity: 1; pointer-events: auto;
+  }
   .diff-mob-detail .dc-pitch { font-size: 12px; }
   .diff-mob-detail .dc-specs { padding: 8px 10px; gap: 5px; }
   .diff-mob-detail .dc-spec-row { font-size: 11px; gap: 10px; }
-  .diff-mob-detail .dc-who { margin-top: 0; font-size: 11.4px; }
+  .diff-mob-detail .dc-who { margin-top: auto; font-size: 11.4px; }
 }
 
 /* Controls, Quick Menus, Bag & Options (New-Player Guide) + Contextual Key Item Field Tips */
@@ -520,7 +538,7 @@ html[data-theme="dark"] .pg-wave-hdr {
 .area-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 9px; gap: 6px; }
 .area-title { font-weight: 800; font-size: 14px; color: var(--navy); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .area-id { font-size: 10.5px; color: #64748b; font-family: ui-monospace, monospace; white-space: nowrap; flex-shrink: 0; }
-.tag-season { background: #dbeafe; color: #1d4ed8; font-weight: 800; padding: 1px 6px; border-radius: 4px; font-size: 9.5px; margin-left: 4px; }
+.tag-season { display: inline-block; white-space: nowrap; max-width: 100%; background: #dbeafe; color: #1d4ed8; font-weight: 800; padding: 1px 6px; border-radius: 4px; font-size: 9.5px; margin-left: 4px; }
 .st-bar { display: flex; gap: 5px; margin-bottom: 9px; }
 .st-btn {
   flex: 1; font-size: 11.5px; font-weight: 800; padding: 7px 10px; border-radius: 8px;
@@ -542,6 +560,7 @@ html[data-theme="dark"] .pg-wave-hdr {
   padding: 4px 8px; border-radius: 6px; margin-bottom: 6px;
 }
 .enc-badge {
+  display: inline-block; white-space: nowrap; max-width: 100%;
   font-size: 9.5px; font-weight: 900; padding: 1px 7px; border-radius: 4px;
   border: 1px solid; letter-spacing: .04em; text-transform: uppercase;
 }
@@ -679,7 +698,7 @@ html[data-theme="dark"] .pg-wave-hdr {
 .gym-lead-hdr { font-size: 13px; font-weight: 900; color: #9a3412; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gym-lead-note { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #78350f; margin-bottom: 8px; font-weight: 600; }
 .ch-tail-beats .sc-card, .ch-tail-beats .sd-card, .ch-tail-beats .gift-page { margin: 0; }
-.wt-code { background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11px; font-family: ui-monospace, monospace; }
+.wt-code { display: inline-block; white-space: nowrap; max-width: 100%; background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11px; font-family: ui-monospace, monospace; }
 
 /* Mini-Boss & Cameo Boss Cards (Former Boss-Spread Style + Genuine ROM Trainer Portraits) */
 .mb-card {
@@ -868,7 +887,7 @@ html[data-theme="dark"] .mb-loc { color: #a1a1aa; }
 .boss-hdr { display: flex; gap: 14px; align-items: center; padding-top: 10px; margin-bottom: 12px; }
 .boss-portrait { width: 76px; height: 76px; object-fit: contain; image-rendering: pixelated; background: #f1f5f9; border-radius: 8px; border: 1px solid #cbd5e1; padding: 4px; }
 .boss-kicker { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.reward-pill { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 99px; padding: 1px 8px; font-size: 10.5px; font-weight: 800; }
+.reward-pill { display: inline-block; white-space: nowrap; max-width: 100%; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 99px; padding: 1px 8px; font-size: 10.5px; font-weight: 800; }
 .boss-hdr h3 { margin: 2px 0 4px; font-size: 20px; font-weight: 900; }
 .boss-gimmick { font-size: 12.5px; color: #334155; }
 .brief-box { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 8px 12px; font-size: 12px; color: #1e3a8a; margin-bottom: 12px; }

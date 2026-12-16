@@ -1842,7 +1842,7 @@ html[data-theme="dark"] .wh-mini-chip { color: #7dd3fc; }
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: min(10vh, 84px) 16px 24px;
+  padding: min(10dvh, 84px) 16px 24px;
   background: rgba(15, 23, 42, 0.56);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -2458,21 +2458,28 @@ html[data-theme="dark"] .us-foot code {
 
   /* Native touch-first mobile search sheet */
   .us-backdrop {
+    top: var(--us-vv-top, 0px);
+    height: var(--us-vv-h, 100dvh);
+    bottom: auto;
+    left: 0;
+    right: 0;
     padding: 0;
     background: #ffffff;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    touch-action: none;
   }
   html[data-theme="dark"] .us-backdrop {
     background: #101016;
   }
   .us-modal {
     width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: 100%;
+    max-height: 100%;
     border-radius: 0;
     border: 0;
     box-shadow: none;
+    animation: none;
   }
   .us-head {
     padding: max(10px, env(safe-area-inset-top)) 12px 10px;
@@ -2519,6 +2526,8 @@ html[data-theme="dark"] .us-foot code {
   .us-body {
     padding: 6px 10px max(20px, env(safe-area-inset-bottom));
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
   }
   .us-sec-hdr {
     padding: 8px 6px 6px;
@@ -2576,4 +2585,366 @@ html[data-theme="dark"] .us-foot code {
 }
 @media (max-width: 480px) {
   .pf-gen-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =========================================================================
+   Dedicated Separate Pages: Reference/Tools Directories & Subpage Bars
+   ========================================================================= */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tb-tools-pop {
+  left: 0;
+  right: auto;
+  width: 392px;
+  max-width: calc(100vw - 16px);
+}
+.tb-ref-item.is-cur {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+html[data-theme="dark"] .tb-ref-item.is-cur {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.55);
+  color: #bfdbfe;
+}
+
+.ref-hub,
+.tools-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ref-hub-lead {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #475569;
+  margin: -8px 0 0;
+  max-width: 780px;
+}
+html[data-theme="dark"] .ref-hub-lead {
+  color: #a1a1aa;
+}
+.hub-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hub-group-hdr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+html[data-theme="dark"] .hub-group-hdr {
+  border-bottom-color: #27272c;
+}
+.hub-group-eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d97706;
+}
+html[data-theme="dark"] .hub-group-eyebrow {
+  color: #fbbf24;
+}
+.hub-group-hdr h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0f172a;
+}
+html[data-theme="dark"] .hub-group-hdr h3 {
+  color: #fafafa;
+}
+.hub-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 11px;
+}
+.hub-page-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease, background 0.14s ease;
+}
+@media (hover: hover) {
+  .hub-page-card:hover {
+    border-color: #2563eb;
+    background: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+  }
+}
+html[data-theme="dark"] .hub-page-card {
+  background: #101014;
+  border-color: #26262c;
+  color: #fafafa;
+}
+@media (hover: hover) {
+  html[data-theme="dark"] .hub-page-card:hover {
+    border-color: #fbbf24;
+    background: #15151b;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  }
+}
+.hub-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hub-card-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .hub-card-ico {
+  background: #18181f;
+  border-color: #2b2b33;
+}
+.hub-card-ico .ui-ic {
+  width: 16px;
+  height: 16px;
+}
+.hub-card-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .hub-card-badge {
+  background: #18181f;
+  color: #a1a1aa;
+  border-color: #2c2c34;
+}
+.hub-card-title {
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.25;
+  color: inherit;
+}
+.hub-card-sub {
+  font-size: 12px;
+  line-height: 1.42;
+  color: #64748b;
+}
+html[data-theme="dark"] .hub-card-sub {
+  color: #a1a1aa;
+}
+
+.subpage-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  padding: 10px 24px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+html[data-theme="dark"] .subpage-bar {
+  background: #0d0d11;
+  border-bottom-color: #232329;
+}
+.subpage-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.subpage-back-btn:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+.subpage-back-btn .ui-ic {
+  width: 13px;
+  height: 13px;
+}
+html[data-theme="dark"] .subpage-back-btn {
+  background: #141419;
+  border-color: #2b2b33;
+  color: #e4e4e7;
+}
+html[data-theme="dark"] .subpage-back-btn:hover {
+  border-color: #fbbf24;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+.subpage-crumb-sep {
+  color: #94a3b8;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.subpage-crumb-badge {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .subpage-crumb-badge {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.subpage-crumb-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="dark"] .subpage-crumb-title {
+  color: #fafafa;
+}
+.subpage-switch-wrap {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.subpage-switch-sel {
+  height: 30px;
+  max-width: 220px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="dark"] .subpage-switch-sel {
+  background: #141419;
+  border-color: #2b2b33;
+  color: #e4e4e7;
+}
+
+.pf-page-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 18px 24px 4px;
+}
+.pf-page-hdr h2 {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.16;
+  color: #0f172a;
+}
+html[data-theme="dark"] .pf-page-hdr h2 {
+  color: #fafafa;
+}
+.pf-host > .pf-shell {
+  padding-top: 12px;
+}
+
+/* Split Appendix I (Wild Held Items / Shiny Odds / 25-Nature Matrix) into dedicated pages */
+#app-parity-ref[data-parity-page="app-wild-held"] .ref-parity-card:not(#app-wild-held),
+#app-parity-ref[data-parity-page="app-shiny-rates"] .ref-parity-card:not(#app-shiny-rates),
+#app-parity-ref[data-parity-page="app-natures"] .ref-parity-card:not(#app-natures) {
+  display: none;
+}
+#app-parity-ref[data-parity-page] > .sec-eyebrow,
+#app-parity-ref[data-parity-page] > h2,
+#app-parity-ref[data-parity-page] > .sec-hdr {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .subpage-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .subpage-crumb-badge,
+  .subpage-crumb-sep {
+    display: none;
+  }
+  .subpage-crumb-title {
+    display: none;
+  }
+  .subpage-switch-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .subpage-switch-sel {
+    width: 100%;
+    max-width: 100%;
+  }
+  .pf-page-hdr {
+    padding: 14px 12px 2px;
+  }
+  .pf-page-hdr h2 {
+    font-size: 19px;
+  }
+  .hub-card-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .hub-page-card {
+    padding: 11px 12px;
+  }
+  #tb-tools-pop {
+    left: 8px;
+    right: auto;
+    width: min(416px, calc(100vw - 16px));
+  }
 }

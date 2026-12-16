@@ -1328,7 +1328,7 @@ class TestReduxGates(unittest.TestCase):
         # Negative mutations: dropping any Rival, Cameo, Villain Admin, individual Johto Gym, Superboss,
         # or emptying a milestone's tactical gimmick MUST fail Law 2 validation!
         for target_nm in (
-            'Rival Hugh #4 (PWT Driftveil)',
+            'Rival Hugh #4 (Undella Town)',
             'Nessa (Humilau Boardwalk Cameo)',
             'Sage Zinzolin (Opelucid Siege)',
             'Jasmine (Olivine Gym)',

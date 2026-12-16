@@ -68,7 +68,7 @@ export function initProfileEngine(deps) {
     esc, tpill, catImg, getTrainers, getTrainerMons, getScaledMon, getShinyImg,
     openDexModal, openTrainerModal, openItemModal,
     setGuideView, scrollToAnchor, showGuideToast,
-    setDifficulty, setStarter, trkKeyForTid,
+    setDifficulty, setStarter, trkKeyForTid, syncToolPage,
   } = deps;
 /**
  * Minified by jsDelivr using Terser v5.39.0.
@@ -688,14 +688,14 @@ export function initProfileEngine(deps) {
       ['obj:ch-2:0', 'Ch. 2 Virbank City Arrival', !!(hasZ(448) || uMask & 2)],
       ['obj:ch-2:1', 'Ch. 2 Virbank Complex', !!(hasZ(456, 457) || uMask & 2)],
       ['obj:ch-2:2', 'Ch. 2 Toxic Badge (Roxie)', !!(uMask & 2 || hasB('roxie'))],
-      ['obj:ch-3:0', 'Ch. 3 Castelia Sewers', !!(hasZ(501) || hasB('hugh-3') || uMask & 4)],
+      ['obj:ch-3:0', 'Ch. 3 Castelia Sewers', !!(hasZ(501) || uMask & 4)],
       ['obj:ch-3:1', 'Ch. 3 Relic Passage', !!(hasZ(510, 511, 512) || uMask & 4)],
       ['obj:ch-3:2', 'Ch. 3 Insect Badge (Burgh)', !!(uMask & 4 || hasB('burgh'))],
       ['obj:ch-4:0', 'Ch. 4 Route 4 & Desert Resort', !!(wins.has(593) || hasZ(327, 328, 223) || uMask & 8)],
       ['obj:ch-4:1', 'Ch. 4 Nimbasa City', !!(hasZ(76, 77) || uMask & 8)],
       ['obj:ch-4:2', 'Ch. 4 Bolt Badge (Elesa)', !!(uMask & 8 || hasB('elesa'))],
       ['obj:ch-5:0', 'Ch. 5 Route 5 & Lostlorn Forest', !!(hasZ(329, 385) || uMask & 16)],
-      ['obj:ch-5:1', 'Ch. 5 Driftveil & Rival Hugh', !!(hasB('hugh-4') || uMask & 16)],
+      ['obj:ch-5:1', 'Ch. 5 Driftveil & Rival Hugh', !!(hasB('hugh-3') || uMask & 16)],
       ['obj:ch-5:2', 'Ch. 5 Quake Badge (Clay)', !!(uMask & 16 || hasB('clay'))],
       ['obj:ch-6:0', 'Ch. 6 Chargestone Cave', !!(hasZ(197, 198, 199) || uMask & 32)],
       ['obj:ch-6:1', 'Ch. 6 Mistralton City', !!(hasZ(114) || uMask & 32)],
@@ -2891,7 +2891,7 @@ export function initProfileEngine(deps) {
   function pfZoneName(zid) {
     if (zid == null) return '—';
     const z = PF_DATA.zones[String(zid)];
-    return z ? z[0] : ('Zone #' + zid);
+    return z ? z[0] : 'Unknown Area';
   }
   function pfUpdateLiveBar() {
     const locEl = document.getElementById('ls-live-loc');
@@ -3610,9 +3610,6 @@ export function initProfileEngine(deps) {
     const comboWrap = document.getElementById('pf-manual-add-combo');
     if (comboWrap) comboWrap.hidden = !isPlanner && hasSynced;
 
-    const hubParty = document.getElementById('pf-hub-party');
-    if (hubParty) hubParty.textContent = `${pfActiveParty().length} / 6`;
-
     // Team summary KPI strip
     if (kpiBar) {
       if (!team.length) {
@@ -3663,7 +3660,7 @@ export function initProfileEngine(deps) {
           `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg></div>` +
           `<b>No Synced Party Loaded Yet</b>` +
           `<span>Connect 3DS LiveSync or import a save file, or switch to <b>Team Planner</b> to build a custom 6-slot squad.</span>` +
-          `<div class="pf-row"><button type="button" class="pf-btn pf-btn-sm" onclick="setProfileTab('overview')">Go to Sync &amp; Import →</button>` +
+          `<div class="pf-row"><button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-sync')">Go to Trainer Profile →</button>` +
           `<button type="button" class="pf-btn pf-btn-sm pf-primary" onclick="pfSetTeamMode('planner')">Open Team Planner</button></div>` +
           `</div>`;
       } else {
@@ -4129,8 +4126,6 @@ export function initProfileEngine(deps) {
     const { allMons, stats } = flattenBoxes(PF.boxes, totalBoxes);
 
     if (sum) sum.textContent = `${stats.totalStored.toLocaleString()} Stored · ${stats.occupiedBoxes}/${totalBoxes} Boxes`;
-    const hubBoxes = document.getElementById('pf-hub-boxes');
-    if (hubBoxes) hubBoxes.textContent = stats.totalStored ? `${stats.totalStored.toLocaleString()} stored` : `0 / ${totalBoxes}`;
 
     // Populate Box Selector cleanly preserving current selection
     const prevVal = sel.value || 'all';
@@ -4194,7 +4189,7 @@ export function initProfileEngine(deps) {
         `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
         `<b>No PC Boxes Loaded Yet</b>` +
         `<span>Import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file or tap <b>40 Boxes</b> while connected to 3DS LiveSync.</span>` +
-        `<button type="button" class="pf-btn pf-btn-sm" onclick="setProfileTab('overview')">Go to Sync &amp; Import →</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-sync')">Go to Trainer Profile →</button>` +
         `</div>`;
       _boxSelected = null;
       pfRenderBoxInspector();
@@ -4814,7 +4809,7 @@ export function initProfileEngine(deps) {
           };
         });
         const selIdx = Math.max(0, roster.findIndex(r => r.i === raw.i));
-        calcLoadEnemyTeam(raw.tr || `Trainer #${raw.tid}`, slots, selIdx);
+        calcLoadEnemyTeam(raw.tr || 'Trainer', slots, selIdx);
         return;
       }
     }
@@ -5074,8 +5069,6 @@ export function initProfileEngine(deps) {
     }
 
     if (oEl) oEl.innerHTML = `Odds: <b>1 / ${Math.round(denom)}</b> · Cumulative chance after ${SH.count}: <b>${(prob * 100).toFixed(1)}%</b> · 95% threshold: <b>${enc95.toLocaleString()}</b>`;
-    const hubSh = document.getElementById('pf-hub-shiny');
-    if (hubSh) hubSh.textContent = `${SH.count.toLocaleString()} enc`;
 
     const tLbl = document.getElementById('sh-timer-lbl');
     if (tLbl) tLbl.textContent = _shTimerId ? `Pause (${_fmtShTime(SH.elapsedSec)})` : (SH.elapsedSec > 0 ? `Resume (${_fmtShTime(SH.elapsedSec)})` : 'Start Timer');
@@ -5633,40 +5626,51 @@ export function initProfileEngine(deps) {
     if (out) out.innerHTML = `<b>${esc(name)}</b> — ${esc(eff)}`;
   };
 
-  // Sub-tab switcher & initialization
-  window.setProfileTab = function(tab) {
-    if (tab === 'pc') tab = 'boxes';
+  // Individual Tool & Sync Page switcher
+  window.setProfileTab = function(tab, opts) {
+    const raw = String(tab || 'sync').replace(/^#/, '').toLowerCase();
+    const aliasMap = {
+      overview: 'sync',
+      'vol-profile': 'sync',
+      'view-profile': 'sync',
+      'vol-sync': 'sync',
+      'tool-sync': 'sync',
+      'vol-tools': 'hub',
+      pc: 'boxes',
+      'tool-team': 'team',
+      'tool-boxes': 'boxes',
+      'tool-calc': 'calc',
+      'tool-shiny': 'shiny',
+      'tool-unova': 'unova',
+      'tool-zones': 'zones',
+      'tool-journal': 'journal',
+      'tool-compare': 'compare',
+      'tool-vault': 'vault',
+      tools: 'zones',
+    };
+    const resolved = aliasMap[raw] || raw;
     const shell = document.getElementById('vol-profile');
-    if (shell) shell.dataset.activePftab = tab;
-    let actBtn = null;
-    document.querySelectorAll('.pf-tab-btn').forEach(b => {
-      const on = b.dataset.pftab === tab;
-      b.classList.toggle('active', on);
-      if (on) actBtn = b;
-    });
-    if (actBtn) {
-      requestAnimationFrame(() => {
-        const bar = actBtn.closest('.pf-subtabs');
-        if (bar && bar.scrollWidth > bar.clientWidth) {
-          const targetLeft = actBtn.offsetLeft - (bar.clientWidth - actBtn.offsetWidth) / 2;
-          try { bar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' }); } catch (_) { bar.scrollLeft = Math.max(0, targetLeft); }
-        }
-      });
+    if (shell) shell.dataset.activePftab = resolved;
+    document.querySelectorAll('.pf-pane').forEach(p => p.classList.toggle('active', p.dataset.pfpane === resolved));
+    if (typeof syncToolPage === 'function') {
+      syncToolPage(resolved, opts);
     }
-    document.querySelectorAll('.pf-pane').forEach(p => p.classList.toggle('active', p.dataset.pfpane === tab));
-    if (tab === 'unova') {
+    if (resolved === 'unova') {
       ucSyncCfgUi();
       ucCheckHealth();
       ucSetSubTab(_ucSubTab);
       if (!_ucLoaded.gifts) ucLoadGifts();
       if (!_ucLoaded.gts) ucLoadGts();
     }
-    else if (tab === 'team') pfRenderParty();
-    else if (tab === 'boxes') { pfRenderBoxes(); if (_enh) _enh.renderLivingDexPanel(); }
-    else if (tab === 'calc') calcRenderBoth();
-    else if (tab === 'shiny') { shRender(); if (_enh) _enh.renderShinyPro(); }
-    else if (tab === 'tools') { pfRenderZoneRecs(); pfRenderJournal(); pfRenderCompare(); pfRenderBackups(); pfSyncMemoryLinkUi(); }
-    else if (tab === 'overview') { if (_enh) _enh.renderDashboard(); }
+    else if (resolved === 'team') pfRenderParty();
+    else if (resolved === 'boxes') { pfRenderBoxes(); if (_enh) _enh.renderLivingDexPanel(); }
+    else if (resolved === 'calc') calcRenderBoth();
+    else if (resolved === 'shiny') { shRender(); if (_enh) _enh.renderShinyPro(); }
+    else if (resolved === 'zones') pfRenderZoneRecs();
+    else if (resolved === 'journal') pfRenderJournal();
+    else if (resolved === 'compare') pfRenderCompare();
+    else if (resolved === 'vault') { pfRenderBackups(); pfSyncMemoryLinkUi(); }
+    else if (resolved === 'sync') { pfRenderHeaderCard(); if (_enh) _enh.renderDashboard(); }
   };
 
   let _enh = null;

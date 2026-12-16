@@ -1,4 +1,5 @@
 import type { Difficulty, Starter, ThemeMode, ViewId } from './types';
+import type { ToolPageId } from './page-routes';
 
 const TRK_KEY = 'bb2_redux_tracker_v1';
 
@@ -38,6 +39,8 @@ export function isTrk(key: string): boolean {
 
 export const appState = $state({
   view: 'guide' as ViewId,
+  activeRefPage: '' as string,
+  activeToolPage: 'sync' as ToolPageId,
   themeMode: ((document.documentElement.dataset.themeMode as ThemeMode) || 'system') as ThemeMode,
   effectiveTheme: ((document.documentElement.dataset.theme as 'light' | 'dark') || 'light') as 'light' | 'dark',
   diff: ((document.documentElement.dataset.diff as Difficulty) || 'normal') as Difficulty,

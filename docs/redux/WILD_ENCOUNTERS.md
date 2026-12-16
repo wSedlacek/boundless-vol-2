@@ -390,7 +390,7 @@
 - **Dark Grass:** Growlithe (20%, Lv 10–13), Magnemite (20%, Lv 10–13), Koffing (10%, Lv 10–13), Elekid (10%, Lv 10–13), Timburr (10%, Lv 10–13), Shroodle (10%, Lv 10–13), Mankey (5%, Lv 10–13), Voltorb (5%, Lv 10–13), Varoom (5%, Lv 10–13), Glimmet (5%, Lv 10–13)
 - **Shimmering Grass:** Magnemite (25%, Lv 8–11), Growlithe (20%, Lv 8–11), Koffing (15%, Lv 8–11), Elekid (10%, Lv 8–11), Timburr (10%, Lv 8–11), Shroodle (10%, Lv 8–11), Porygon (5%, Lv 8–11), Glimmet (5%, Lv 8–11)
 
-### Reversal Mountain (Zone 48) (`enc_48`, Split 6)
+### Reversal Mountain (Caldera 1) (`enc_48`, Split 6)
 
 - **Grass:** Camerupt (20%, Lv 37–39), Torkoal (20%, Lv 37–39), Skarmory (10%, Lv 37–39), Drifblim (10%, Lv 37–39), Coalossal (10%, Lv 37–39), Cyclizar (10%, Lv 37–39), Salandit (5%, Lv 37–39), Salazzle (5%, Lv 37–39), Centiskorch (5%, Lv 37–39), Turtonator (5%, Lv 37–39)
 - **Dark Grass:** Camerupt (30%, Lv 38–41), Torkoal (20%, Lv 38–41), Coalossal (15%, Lv 38–41), Skarmory (10%, Lv 38–41), Drifblim (10%, Lv 38–41), Salazzle (10%, Lv 38–41), Heatmor (5%, Lv 38–41)
@@ -401,57 +401,57 @@
 - **Grass:** Drapion (20%, Lv 38–40), Duraludon (20%, Lv 38–40), Dugtrio (10%, Lv 38–40), Magcargo (10%, Lv 38–40), Heatmor (10%, Lv 38–40), Durant (10%, Lv 38–40), Charmander (5%, Lv 19–22), Dugtrio [F1] (5%, Lv 38–40), Skarmory (5%, Lv 38–40), Vibrava (5%, Lv 38–40)
 - **Shimmering Grass:** Skarmory (20%, Lv 38–40), Duraludon (20%, Lv 38–40), Growlithe (10%, Lv 38–40), Vibrava (10%, Lv 38–40), Drapion (10%, Lv 38–40), Durant (10%, Lv 38–40), Dugtrio (5%, Lv 38–40), Magcargo (5%, Lv 38–40), Numel (5%, Lv 38–40), Heatmor (5%, Lv 38–40)
 
-### Reversal Mountain (Zone 50) (`enc_50`, Split 6)
+### Reversal Mountain (Caldera 2) (`enc_50`, Split 6)
 
 - **Grass:** Camerupt (30%, Lv 38–40), Torkoal (25%, Lv 38–40), Magcargo (10%, Lv 38–40), Skarmory (10%, Lv 38–40), Coalossal (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Turtonator (5%, Lv 38–40)
 - **Shimmering Grass:** Camerupt (30%, Lv 38–40), Torkoal (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Skarmory (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Boldore (5%, Lv 38–40)
 
-### Reversal Mountain (Zone 51) (`enc_51`, Split 6)
+### Reversal Mountain (Caldera 3) (`enc_51`, Split 6)
 
 - **Grass:** Skarmory (20%, Lv 38–40), Camerupt (20%, Lv 38–40), Salazzle (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Drifblim (10%, Lv 38–40), Heatmor (10%, Lv 38–40), Turtonator (5%, Lv 38–40)
 - **Shimmering Grass:** Camerupt (30%, Lv 38–40), Torkoal (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Skarmory (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Boldore (5%, Lv 38–40)
 
-### Reversal Mountain (Zone 52) (`enc_52`, Split 6)
+### Reversal Mountain (Caldera 4) (`enc_52`, Split 6)
 
 - **Grass:** Coalossal (25%, Lv 38–40), Camerupt (20%, Lv 38–40), Salazzle (20%, Lv 38–40), Skarmory (10%, Lv 38–40), Torkoal (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Durant (5%, Lv 38–40)
 - **Shimmering Grass:** Camerupt (30%, Lv 38–40), Torkoal (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Skarmory (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Boldore (5%, Lv 38–40)
 
-### Reversal Mountain (Zone 53) (`enc_53`, Split 6)
+### Reversal Mountain (Caldera 5) (`enc_53`, Split 6)
 
 - **Grass:** Camerupt (20%, Lv 38–40), Torkoal (20%, Lv 38–40), Drifblim (20%, Lv 38–40), Skarmory (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Duraludon (10%, Lv 38–40), Coalossal (5%, Lv 38–40), Turtonator (5%, Lv 38–40)
 - **Shimmering Grass:** Camerupt (30%, Lv 38–40), Torkoal (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Skarmory (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Boldore (5%, Lv 38–40)
 
-### Reversal Mountain (Zone 54) (`enc_54`, Split 6)
+### Reversal Mountain (Caldera 6) (`enc_54`, Split 6)
 
 - **Grass:** Skarmory (20%, Lv 38–40), Torkoal (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Camerupt (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Cyclizar (10%, Lv 38–40), Turtonator (5%, Lv 38–40)
 - **Shimmering Grass:** Camerupt (30%, Lv 38–40), Torkoal (20%, Lv 38–40), Coalossal (15%, Lv 38–40), Skarmory (10%, Lv 38–40), Drifblim (10%, Lv 38–40), Salazzle (10%, Lv 38–40), Boldore (5%, Lv 38–40)
 
-### Reversal Mountain (Tunnel 55) (`enc_55`, Split 5)
+### Reversal Mountain (Tunnel 1) (`enc_55`, Split 5)
 
 - **Grass:** Magneton (20%, Lv 37–40), Skarmory (20%, Lv 37–40), Numel (10%, Lv 37–40), Dusclops (10%, Lv 37–40), Boldore (10%, Lv 37–40), Klang (10%, Lv 37–40), Salandit (10%, Lv 37–40), Trapinch (5%, Lv 37–40), Carkol (5%, Lv 37–40)
 - **Shimmering Grass:** Numel (30%, Lv 37–40), Torkoal (20%, Lv 37–40), Carkol (15%, Lv 37–40), Skarmory (10%, Lv 37–40), Trapinch (10%, Lv 37–40), Boldore (10%, Lv 37–40), Salandit (5%, Lv 37–40)
 
-### Reversal Mountain (Tunnel 56) (`enc_56`, Split 5)
+### Reversal Mountain (Tunnel 2) (`enc_56`, Split 5)
 
 - **Grass:** Skarmory (20%, Lv 37–40), Dusclops (20%, Lv 37–40), Numel (10%, Lv 37–40), Torkoal (10%, Lv 37–40), Klang (10%, Lv 37–40), Fraxure (10%, Lv 37–40), Salandit (10%, Lv 37–40), Trapinch (5%, Lv 37–40), Carkol (5%, Lv 37–40)
 - **Shimmering Grass:** Numel (30%, Lv 37–40), Torkoal (20%, Lv 37–40), Carkol (15%, Lv 37–40), Skarmory (10%, Lv 37–40), Trapinch (10%, Lv 37–40), Boldore (10%, Lv 37–40), Salandit (5%, Lv 37–40)
 
-### Reversal Mountain (Tunnel 57) (`enc_57`, Split 5)
+### Reversal Mountain (Tunnel 3) (`enc_57`, Split 5)
 
 - **Grass:** Torkoal (20%, Lv 37–40), Galvantula (20%, Lv 37–40), Magcargo (10%, Lv 37–40), Numel (10%, Lv 37–40), Klang (10%, Lv 37–40), Fraxure (10%, Lv 37–40), Salandit (10%, Lv 37–40), Trapinch (5%, Lv 37–40), Carkol (5%, Lv 37–40)
 - **Shimmering Grass:** Numel (30%, Lv 37–40), Torkoal (20%, Lv 37–40), Carkol (15%, Lv 37–40), Skarmory (10%, Lv 37–40), Trapinch (10%, Lv 37–40), Boldore (10%, Lv 37–40), Salandit (5%, Lv 37–40)
 
-### Reversal Mountain (Tunnel 58) (`enc_58`, Split 5)
+### Reversal Mountain (Tunnel 4) (`enc_58`, Split 5)
 
 - **Grass:** Unfezant (20%, Lv 37–40), Galvantula (20%, Lv 37–40), Numel (15%, Lv 37–40), Torkoal (10%, Lv 37–40), Klang (10%, Lv 37–40), Fraxure (10%, Lv 37–40), Salandit (10%, Lv 37–40), Carkol (5%, Lv 37–40)
 - **Shimmering Grass:** Numel (30%, Lv 37–40), Torkoal (20%, Lv 37–40), Carkol (15%, Lv 37–40), Skarmory (10%, Lv 37–40), Trapinch (10%, Lv 37–40), Boldore (10%, Lv 37–40), Salandit (5%, Lv 37–40)
 
-### Reversal Mountain (Tunnel 59) (`enc_59`, Split 5)
+### Reversal Mountain (Tunnel 5) (`enc_59`, Split 5)
 
 - **Grass:** Unfezant (20%, Lv 37–40), Zebstrika (20%, Lv 37–40), Numel (15%, Lv 37–40), Skarmory (10%, Lv 37–40), Galvantula (10%, Lv 37–40), Fraxure (10%, Lv 37–40), Salandit (10%, Lv 37–40), Carkol (5%, Lv 37–40)
 - **Shimmering Grass:** Numel (30%, Lv 37–40), Torkoal (20%, Lv 37–40), Carkol (15%, Lv 37–40), Skarmory (10%, Lv 37–40), Trapinch (10%, Lv 37–40), Boldore (10%, Lv 37–40), Salandit (5%, Lv 37–40)
 
-### Reversal Mountain (Tunnel 60) (`enc_60`, Split 5)
+### Reversal Mountain (Tunnel 6) (`enc_60`, Split 5)
 
 - **Grass:** Unfezant (20%, Lv 30–32), Zebstrika (20%, Lv 27–31), Numel (10%, Lv 27–31), Torkoal (10%, Lv 27–31), Boldore (10%, Lv 27–31), Galvantula (10%, Lv 34–36), Salandit (10%, Lv 27–31), Trapinch (5%, Lv 27–31), Carkol (5%, Lv 27–31)
 - **Shimmering Grass:** Numel (30%, Lv 28–31), Torkoal (20%, Lv 28–31), Carkol (15%, Lv 28–31), Skarmory (10%, Lv 28–31), Trapinch (10%, Lv 28–31), Boldore (10%, Lv 28–31), Salandit (5%, Lv 28–31)

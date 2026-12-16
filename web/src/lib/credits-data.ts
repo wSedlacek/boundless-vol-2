@@ -83,7 +83,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'boundless-black-2',
         name: 'Pokémon Boundless Black 2',
-        author: 'magickappy & Base Contributors',
+        author: 'magickappy & contributors',
         version: 'v1.1.0',
         role: 'Foundational Base ROM Hack',
         details:
@@ -389,9 +389,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       },
       {
         id: '3ds-cia-banners-toolchain',
-        name: '3DS Toolchain & Banner',
-        author: 'devkitPro, 3DSGuy & others',
-        license: 'Zlib / MIT / 0BSD / SIL OFL',
+        name: '3DS CIA Toolchain',
+        author: 'devkitPro & 3DSGuy',
+        license: 'Zlib / MIT / OFL',
         role: 'Compiler, CIA & 3D Banners',
         details:
           'Everything that compiles, packages, and gives standalone 3DS CIA builds their HOME Menu icon, chime, and rotating 3D Kyurem banner directly from the user’s ROM.',
@@ -415,9 +415,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       },
       {
         id: '3ds-embedded-libs-relay',
-        name: 'Graphics Libs & Relay',
-        author: 'Zenju, Sean Barrett & others',
-        license: 'GPL-3.0 / MIT / Public Domain',
+        name: 'Graphics & Relay',
+        author: 'Zenju & Sean Barrett',
+        license: 'GPL / MIT / PD',
         role: 'Upscaling, FMVs & Cloud Relay',
         details:
           'Embedded C graphics/video decoders powering the 3DS HD presentation pipeline plus the Rust/WebAssembly crates behind the optional pokebw-linkroom-relay WebSocket room service.',
@@ -518,7 +518,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'community-romhacks',
         name: 'Reference Hacks',
-        author: 'soupercell, Skeli, dekzeh & others',
+        author: 'soupercell, Skeli & dekzeh',
         role: 'Cross-Generation Comparative Analysis',
         details:
           'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Pokémon Unbound (Skeli): multi-difficulty scaling. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
@@ -532,8 +532,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'competitive-docs',
         name: 'Research Communities',
-        author: 'Showdown, Smogon & others',
-        license: 'MIT / Community Docs',
+        author: 'Showdown & Smogon',
+        license: 'MIT / Docs',
         role: 'Move Data & Gen 5 Docs',
         details:
           'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc supplied the Pokémon Champions (2026) move & competitive baseline (100% Champions move sync in Redux). DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats used throughout the build and research pipeline.',
@@ -559,8 +559,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'rom-toolchain',
         name: 'Build Toolchain',
-        author: 'LLVM, xdelta3, ndspy & others',
-        license: 'Apache-2.0 / GPL / BSD / MIT',
+        author: 'LLVM, xdelta3 & ndspy',
+        license: 'Apache / GPL / MIT',
         role: 'ARM9 Builds, Diffing & NARCs',
         details:
           'Clang/lld (armv5te-none-eabi) compiles all modular ARM9 C payloads; xdelta3 generates RFC 3284 VCDIFF patches (including chunked browser CIA/ROM patches); ndspy handles NDS ROM/NARC/NitroFS packing; Capstone disassembles ARM/Thumb verification checks; Pillow renders sprites and 3D map atlases.',
@@ -573,7 +573,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'emulators',
         name: 'Emulators',
-        author: 'Arisotura, JesseTG & others',
+        author: 'Arisotura & JesseTG',
         license: 'GPL-3.0',
         role: 'Headless NDS & 3DS Regression Testing',
         details:
@@ -587,8 +587,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'web-pwa-stack',
         name: 'Web Stack',
-        author: 'Svelte, Vite, Bun & others',
-        license: 'MIT / Apache-2.0',
+        author: 'Svelte, Vite & Bun',
+        license: 'MIT / Apache',
         role: 'Guide, Patcher & LiveSync',
         details:
           'This offline-capable Strategy Guide, interactive 3D Map Atlas, 1,372-entry Pokédex, Save Inspector, and streaming Web Worker VCDIFF Patcher are built with Svelte 5, Vite, TypeScript, and Bun. jsQR (Cosmo Wolfe, Apache-2.0) decodes 3DS C-Gear LiveSync QR codes locally on-device.',

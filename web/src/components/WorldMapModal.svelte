@@ -500,7 +500,7 @@
                       {@const tk = typeof w().trkKeyForTid === 'function' ? w().trkKeyForTid(Number(tid)) : `tr:${tid}`}
                       {@const beat = isTrk(tk) || isTrk(`tr:${tid}`)}
                       <button type="button" class="wm-tr-row" class:is-got={beat} onclick={() => openTrainer(tid)}>
-                        <span class="wm-tr-nm">{#if beat}<i class="wm-chk">✓</i> {/if}{rec?.n || `Trainer #${tid}`}</span>
+                        <span class="wm-tr-nm">{#if beat}<i class="wm-chk">✓</i> {/if}{rec?.n || 'Trainer'}</span>
                         {#if rec?.r}<span class="wm-tr-role">{rec.r}</span>{/if}
                       </button>
                     {/each}

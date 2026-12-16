@@ -398,14 +398,15 @@
 
 .cred-card-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .cred-card-titles {
-  min-width: 0;
-  flex: 1;
+  min-width: min(100%, 11rem);
+  flex: 1 1 11rem;
 }
 
 .cred-card-name {
@@ -436,7 +437,8 @@
   justify-content: flex-end;
   align-items: flex-start;
   gap: 5px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
   padding-top: 1px;
 }
 
@@ -527,13 +529,14 @@
   text-wrap: pretty;
 }
 
-/* Footer: tags row, then actions row — never fight for one baseline */
+/* Footer: tags row, then actions row — never fight for one baseline.
+   Real margin-top (not auto) keeps the rule clear of roster rounded corners. */
 .cred-card-foot {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
-  margin-top: auto;
+  margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid rgba(148, 163, 184, 0.28);
 }
@@ -772,6 +775,20 @@ html[data-theme="dark"] .cred-closing-note a { color: #fbbf24; }
   }
   .cred-card {
     padding: 16px 14px 14px;
+  }
+  /* Keep title + author from being squeezed beside long license pills on phones. */
+  .cred-card-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .cred-card-badges {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .cred-card-name,
+  .cred-card-author {
+    text-wrap: balance;
   }
   .cred-sec-icon {
     display: none;

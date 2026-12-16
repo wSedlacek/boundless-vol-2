@@ -1,27 +1,6 @@
 <section class="pf-shell" id="vol-profile">
-  <div class="pf-top-hdr">
-    <div>
-      <div class="sec-eyebrow">Live 3DS C-Gear Sync · Local Save Import · Companion Suite</div>
-      <h2><span class="pf-title-long">Trainer Profile, Team &amp; Companion Hub</span><span class="pf-title-short">Trainer Profile</span></h2>
-      <p class="pf-top-sub">Connect directly over Wi-Fi via 3DS C-Gear LiveSync (<code>pokebw.local</code>, LAN IP, or Cloud Token) or import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file. Everything stays local in your browser.</p>
-    </div>
-    <div class="pf-row">
-      <button type="button" class="pf-btn pf-btn-sm pf-export-btn" onclick="pfExportTrainerCardPng()"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera"/></svg> Card PNG</button>
-    </div>
-  </div>
-
-  <div class="pf-subtabs" role="tablist" aria-label="Profile Sections">
-    <button type="button" class="pf-tab-btn active" data-pftab="overview" onclick="setProfileTab('overview')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> <span class="pf-tab-long">Overview &amp; Sync</span><span class="pf-tab-short">Sync</span></button>
-    <button type="button" class="pf-tab-btn" data-pftab="unova" onclick="setProfileTab('unova')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-globe"/></svg> <span class="pf-tab-long">Unova Connect</span><span class="pf-tab-short">Unova</span></button>
-    <button type="button" class="pf-tab-btn" data-pftab="team" onclick="setProfileTab('team')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> <span class="pf-tab-long">Team &amp; Coverage</span><span class="pf-tab-short">Team</span></button>
-    <button type="button" class="pf-tab-btn" data-pftab="boxes" onclick="setProfileTab('boxes')"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> <span class="pf-tab-long">PC Boxes (40)</span><span class="pf-tab-short">Boxes</span></button>
-    <button type="button" class="pf-tab-btn" data-pftab="calc" onclick="setProfileTab('calc')"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> <span class="pf-tab-long">Damage Calc</span><span class="pf-tab-short">Calc</span></button>
-    <button type="button" class="pf-tab-btn" data-pftab="shiny" onclick="setProfileTab('shiny')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle"/></svg> <span class="pf-tab-long">Shiny Hunt</span><span class="pf-tab-short">Shiny</span></button>
-    <button type="button" class="pf-tab-btn" data-pftab="tools" onclick="setProfileTab('tools')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-gear"/></svg> <span class="pf-tab-long">Companion Tools</span><span class="pf-tab-short">Tools</span></button>
-  </div>
-
-  <!-- TAB 1: OVERVIEW & SYNC -->
-  <div class="pf-pane active" data-pfpane="overview">
+  <!-- PAGE: 3DS LIVESYNC & SAVE PROFILE -->
+  <div class="pf-pane active" data-pfpane="sync">
     <div class="pf-tc" id="pf-trainer-card">
       <div class="pf-tc-top">
         <div class="pf-tc-id">
@@ -149,42 +128,6 @@
           </button>
         </div>
       </div>
-    </div>
-
-    <!-- Companion Workspace Quick-Launch Grid -->
-    <div class="pf-hub-strip" aria-label="Companion Tools">
-      <button type="button" class="pf-hub-tile" onclick="setProfileTab('team')">
-        <div class="pf-hub-top">
-          <span class="pf-hub-ico is-gold"><svg class="ui-ic" aria-hidden="true"><use href="#ic-bolt"/></svg></span>
-          <span class="pf-hub-stat" id="pf-hub-party">0 / 6</span>
-        </div>
-        <b>Team &amp; Coverage</b>
-        <span>6-slot planner &amp; 18-type matrix</span>
-      </button>
-      <button type="button" class="pf-hub-tile" onclick="setProfileTab('boxes')">
-        <div class="pf-hub-top">
-          <span class="pf-hub-ico is-amber"><svg class="ui-ic" aria-hidden="true"><use href="#ic-box"/></svg></span>
-          <span class="pf-hub-stat" id="pf-hub-boxes">0 / 40</span>
-        </div>
-        <b>PC Boxes</b>
-        <span>Search 40 boxes &amp; Dex sort</span>
-      </button>
-      <button type="button" class="pf-hub-tile" onclick="setProfileTab('calc')">
-        <div class="pf-hub-top">
-          <span class="pf-hub-ico is-red"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg></span>
-          <span class="pf-hub-stat">Gen 5</span>
-        </div>
-        <b>Damage Calc</b>
-        <span>16-roll boss &amp; party calcs</span>
-      </button>
-      <button type="button" class="pf-hub-tile" onclick="setProfileTab('shiny')">
-        <div class="pf-hub-top">
-          <span class="pf-hub-ico is-emerald"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg></span>
-          <span class="pf-hub-stat" id="pf-hub-shiny">0 enc</span>
-        </div>
-        <b>Shiny Hunt</b>
-        <span>Live auto-counter &amp; odds log</span>
-      </button>
     </div>
 
     <!-- On-Page Profile Dashboard (16-Badge Shelf, Living Dex, Per-Gen Dex & Smart Forms) -->
@@ -579,46 +522,46 @@
     </div>
   </div>
 
-  <!-- TAB 6: COMPANION TOOLS -->
-  <div class="pf-pane" data-pfpane="tools">
-    <div class="pf-grid-2">
-      <!-- Zone Recommender -->
-      <div class="pf-card">
-        <div class="pf-card-hdr pf-hdr-inline">
-          <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg> Missing Dex Zones</h3>
-          <select class="pf-select pf-select-sm" id="zrec-season" onchange="pfRenderZoneRecs()">
-            <option value="-1">All Seasons</option>
-            <option value="0">Spring</option><option value="1">Summer</option>
-            <option value="2">Autumn</option><option value="3">Winter</option>
-          </select>
-        </div>
-        <div class="pf-search-wrap pf-tool-subsearch">
-          <svg class="ui-ic pf-search-ic" aria-hidden="true"><use href="#ic-search"/></svg>
-          <input type="search" class="pf-input" id="zrec-q" placeholder="Filter by zone or missing Pokémon…" oninput="pfRenderZoneRecs()">
-        </div>
-        <div class="pf-zrec-list" id="pf-zrec-list"></div>
+  <!-- PAGE: MISSING DEX ZONES -->
+  <div class="pf-pane" data-pfpane="zones">
+    <div class="pf-card">
+      <div class="pf-card-hdr pf-hdr-inline">
+        <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg> Missing Dex Zones</h3>
+        <select class="pf-select pf-select-sm" id="zrec-season" onchange="pfRenderZoneRecs()">
+          <option value="-1">All Seasons</option>
+          <option value="0">Spring</option><option value="1">Summer</option>
+          <option value="2">Autumn</option><option value="3">Winter</option>
+        </select>
       </div>
-
-      <!-- Session Journal & Save Diff -->
-      <div class="pf-card">
-        <div class="pf-card-hdr pf-hdr-inline">
-          <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-clipboard"/></svg> Session Journal</h3>
-          <div class="pf-row">
-            <button type="button" class="pf-btn pf-btn-sm" onclick="pfResetTabOrder()">Reset Tabs</button>
-            <button type="button" class="pf-btn pf-btn-sm" onclick="pfClearJournal()">Clear</button>
-          </div>
-        </div>
-        <div class="pf-jfilt-bar" id="pf-jfilt-bar">
-          <button type="button" class="pf-jfilt active" data-jf="all" onclick="pfSetJournalFilter('all')">All</button>
-          <button type="button" class="pf-jfilt" data-jf="catch" onclick="pfSetJournalFilter('catch')">Catches</button>
-          <button type="button" class="pf-jfilt" data-jf="badge" onclick="pfSetJournalFilter('badge')">Badges</button>
-          <button type="button" class="pf-jfilt" data-jf="sync" onclick="pfSetJournalFilter('sync')">Sync &amp; Saves</button>
-        </div>
-        <div class="pf-journal-list" id="pf-journal-list"></div>
+      <div class="pf-search-wrap pf-tool-subsearch">
+        <svg class="ui-ic pf-search-ic" aria-hidden="true"><use href="#ic-search"/></svg>
+        <input type="search" class="pf-input" id="zrec-q" placeholder="Filter by zone or missing Pokémon…" oninput="pfRenderZoneRecs()">
       </div>
+      <div class="pf-zrec-list" id="pf-zrec-list"></div>
     </div>
+  </div>
 
-    <!-- Side-by-Side Pokémon Comparator -->
+  <!-- PAGE: SESSION JOURNAL -->
+  <div class="pf-pane" data-pfpane="journal">
+    <div class="pf-card">
+      <div class="pf-card-hdr pf-hdr-inline">
+        <h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-clipboard"/></svg> Session Journal</h3>
+        <div class="pf-row">
+          <button type="button" class="pf-btn pf-btn-sm" onclick="pfClearJournal()">Clear</button>
+        </div>
+      </div>
+      <div class="pf-jfilt-bar" id="pf-jfilt-bar">
+        <button type="button" class="pf-jfilt active" data-jf="all" onclick="pfSetJournalFilter('all')">All</button>
+        <button type="button" class="pf-jfilt" data-jf="catch" onclick="pfSetJournalFilter('catch')">Catches</button>
+        <button type="button" class="pf-jfilt" data-jf="badge" onclick="pfSetJournalFilter('badge')">Badges</button>
+        <button type="button" class="pf-jfilt" data-jf="sync" onclick="pfSetJournalFilter('sync')">Sync &amp; Saves</button>
+      </div>
+      <div class="pf-journal-list" id="pf-journal-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: POKÉMON COMPARATOR -->
+  <div class="pf-pane" data-pfpane="compare">
     <div class="pf-card">
       <div class="pf-card-hdr pf-tool-hdr">
         <div class="pf-tool-hdr-l">
@@ -634,8 +577,10 @@
       </div>
       <div class="pf-cmp-grid" id="pf-cmp-grid"></div>
     </div>
+  </div>
 
-    <!-- Local Save Backup Vault + Memory Link Activator -->
+  <!-- PAGE: SAVE BACKUP VAULT & MEMORY LINK -->
+  <div class="pf-pane" data-pfpane="vault">
     <div class="pf-grid-2">
       <div class="pf-card">
         <div class="pf-card-hdr pf-hdr-inline">

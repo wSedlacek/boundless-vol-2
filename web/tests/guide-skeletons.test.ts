@@ -370,4 +370,23 @@ describe('fast-scroll compositor safety', () => {
     // Service worker must allow enough network headroom for mobile cold handshakes on navigation
     expect(swJs).toContain('2500');
   });
+
+  test('lazy-loaded views reserve full viewport height and render skeletons to prevent footer jump on load', async () => {
+    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
+    const appSvelte = await Bun.file(new URL('../src/App.svelte', import.meta.url)).text();
+    const patcherSvelte = await Bun.file(new URL('../src/components/PatcherView.svelte', import.meta.url)).text();
+
+    // Every top-level view reserves viewport height so <Footer /> never flashes into view before lazy bundles mount
+    const viewsBlock = baseCss.match(/#view-guide,\s*#view-ref,\s*#view-dex,\s*#view-profile,\s*#view-patcher(?:,\s*#view-credits)?\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    expect(viewsBlock).toContain('min-height: calc(100dvh - var(--topbar-h');
+
+    // Patcher view renders a matching skeleton while PatcherView.svelte lazy-loads
+    expect(appSvelte).toContain('<PatcherSkeleton />');
+
+    // Patcher form + manifest loading note both exist (loading gates the format field)
+    const formIdx = patcherSvelte.indexOf('<!-- Output Format Field -->');
+    const summaryLoadingIdx = patcherSvelte.indexOf('Loading release manifest…');
+    expect(formIdx).toBeGreaterThan(-1);
+    expect(summaryLoadingIdx).toBeGreaterThan(-1);
+  });
 });

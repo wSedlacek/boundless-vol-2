@@ -322,7 +322,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
   { id: 'boss-silver-vr', label: 'Rival Silver (Johto Victory Road)', category: 'johto', varId: 20866, varEq: 1, trkKeys: ['boss:silver-3'] },
   { id: 'boss-hugh-aspertia', label: 'Rival Hugh (Aspertia City)', category: 'boss', flag: 0x2e9, trkKeys: ['boss:hugh-1'] },
   { id: 'boss-hugh-ranch', label: 'Rival Hugh (Floccesy Ranch)', category: 'boss', varId: 0x40a7, varMin: 1, varMax: 5, trkKeys: ['boss:hugh-2'] },
-  { id: 'boss-hugh-driftveil', label: 'Rival Hugh (Driftveil)', category: 'boss', flag: 2779 },
+  { id: 'boss-hugh-driftveil', label: 'Rival Hugh (Driftveil PWT)', category: 'boss', flag: 2779, trkKeys: ['boss:hugh-3'] },
   { id: 'boss-hugh-undella', label: 'Rival Hugh (Undella Town)', category: 'boss', varId: 0x40cd, varEq: 1, trkKeys: ['boss:hugh-4'] },
   { id: 'boss-hugh-vr', label: 'Rival Hugh (Victory Road)', category: 'boss', varId: 0x4124, varEq: 1, trkKeys: ['boss:hugh-5'] },
   { id: 'rocket-blackthorn', label: 'Team Rocket Grunt (Blackthorn)', category: 'johto', flag: 16310 },
