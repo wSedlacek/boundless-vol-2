@@ -3529,6 +3529,128 @@ def main() -> None:
         for _imm_ev in interior_manifest:
             _wire_interior_event_links(_imm_ev)
 
+        # Story / scripted battles must not appear as Route Trainer T-pins (Hugh #1 empty-team bug class).
+        # Drop those trainer pins; if the map has no covering Event pin yet, promote one Event Battle
+        # marker that jumps to the dossier / mini-boss card.
+        _story_tr_meta: dict[int, tuple[str, str, str]] = {}  # tid -> (anchor, title, group_key)
+        for _scl in CHAPTER_STORY_DOSSIERS.values():
+            for _d in _scl:
+                _tids = [int(_t) for _t in (_d.get('trainer_ids') or _d.get('tids') or [])]
+                if not _tids:
+                    continue
+                _anchor = str(_d.get('anchor') or f'sd-tr-{_tids[0]}')
+                _title = str(_d.get('title') or 'Story Battle')
+                for _t in _tids:
+                    _story_tr_meta[_t] = (_anchor, _title, _anchor)
+        for _scl in SCRIPTED_ENCOUNTERS.values():
+            for _sc in _scl:
+                _tids = [int(_t) for _t in (_sc.get('tids') or _sc.get('trainer_ids') or [])]
+                if not _tids:
+                    continue
+                _anchor = str(_sc.get('anchor') or f'mb-tr-{_tids[0]}')
+                _title = str(_sc.get('title') or 'Event Battle')
+                for _t in _tids:
+                    _story_tr_meta.setdefault(_t, (_anchor, _title, _anchor))
+
+        def _event_covers_story(pins: list[dict], anchor: str, title: str, name_hint: str) -> bool:
+            title_l = title.lower()
+            hint_l = name_hint.lower()
+            for _p in pins:
+                if _p.get('k') != 'event':
+                    continue
+                if str(_p.get('ea') or '') == anchor:
+                    return True
+                lbl = str(_p.get('l') or '').lower()
+                if title_l and title_l in lbl:
+                    return True
+                if hint_l and len(hint_l) >= 3 and hint_l in lbl:
+                    return True
+            return False
+
+        def _reclassify_story_trainer_pins(mm_obj: dict) -> None:
+            pins = list(mm_obj.get('pins') or [])
+            if not pins or not _story_tr_meta:
+                return
+            groups: dict[str, list[int]] = defaultdict(list)
+            for _i, _p in enumerate(pins):
+                if _p.get('k') != 'trainer':
+                    continue
+                _tid = int(_p.get('id') or 0)
+                _meta = _story_tr_meta.get(_tid)
+                if not _meta:
+                    continue
+                groups[_meta[2]].append(_i)
+            if not groups:
+                return
+            drop: set[int] = set()
+            promoted: list[dict] = []
+            next_e = sum(1 for _p in pins if _p.get('k') == 'event') + 1
+            for _gkey, _idxs in groups.items():
+                _anchor, _title, _ = _story_tr_meta[int(pins[_idxs[0]].get('id') or 0)]
+                _label_hint = str(pins[_idxs[0]].get('l') or '')
+                # Prefer a meaningful proper name token from the NPC label (e.g. Hugh, Rood, Nessa)
+                _hint = re.sub(
+                    r'^(?:pokémon trainer|pokemon trainer|leader|champion|team\s+\w+\s+)?',
+                    '',
+                    _label_hint,
+                    flags=re.I,
+                ).strip() or _title
+                _hint = re.split(r'[/·]', _hint)[0].strip()
+                drop.update(_idxs)
+                if _event_covers_story(pins, _anchor, _title, _hint):
+                    continue
+                _src = pins[_idxs[0]]
+                _team = str(_src.get('t') or '')
+                promoted.append({
+                    'k': 'event',
+                    'c': f'E{next_e}',
+                    'x': _src.get('x', 50.0),
+                    'y': _src.get('y', 50.0),
+                    'l': f'Event Battle: {_title}',
+                    's': _team or _title,
+                    'ea': _anchor,
+                    **({'ax': _src['ax'], 'ay': _src['ay'], 'ld': _src.get('ld', 0)} if 'ax' in _src else {}),
+                })
+                next_e += 1
+            if not drop and not promoted:
+                return
+            kept = [p for i, p in enumerate(pins) if i not in drop] + promoted
+            # Re-number trainer codes only — leave existing Event E# codes stable for Gate 4 / specs
+            _tn = 0
+            for _p in kept:
+                if _p.get('k') == 'trainer':
+                    _tn += 1
+                    _p['c'] = f'T{_tn}'
+            mm_obj['pins'] = kept
+            if mm_obj.get('var_pins'):
+                for _vk, _vlist in list(mm_obj['var_pins'].items()):
+                    _v_drop_tids = {
+                        int(pins[i].get('id') or 0) for i in drop
+                    }
+                    _v_kept = [
+                        vp for vp in _vlist
+                        if not (vp.get('k') == 'trainer' and int(vp.get('id') or 0) in _v_drop_tids)
+                    ]
+                    # Mirror newly promoted events onto variants at the same indices family
+                    if promoted:
+                        _v_ev_n = sum(1 for vp in _v_kept if vp.get('k') == 'event')
+                        for _pe in promoted:
+                            _v_ev_n += 1
+                            _vp = dict(_pe)
+                            _vp['c'] = f'E{_v_ev_n}'
+                            _v_kept.append(_vp)
+                    _vtn = 0
+                    for _vp in _v_kept:
+                        if _vp.get('k') == 'trainer':
+                            _vtn += 1
+                            _vp['c'] = f'T{_vtn}'
+                    mm_obj['var_pins'][_vk] = _v_kept
+
+        for _mm_story in maps_manifest:
+            _reclassify_story_trainer_pins(_mm_story)
+        for _imm_story in interior_manifest:
+            _reclassify_story_trainer_pins(_imm_story)
+
         # Optimize map PNGs to cached crisp 256-color indexed PNG8 (cuts MAP_IMG ~53% with zero pixel blur!)
         _ffmpeg_bin = shutil.which('ffmpeg') or ('/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else '')
         MAPS_OPT_DIR.mkdir(parents=True, exist_ok=True)
