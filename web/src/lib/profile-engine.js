@@ -2912,7 +2912,7 @@ export function initProfileEngine(deps) {
     }
     if (sPill) {
       if (_lsSessionSynced > 0) {
-        sPill.textContent = '✓ ' + _lsSessionSynced + ' synced';
+        sPill.innerHTML = '<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg> ' + _lsSessionSynced + ' synced';
         sPill.hidden = false;
       } else {
         sPill.hidden = true;

@@ -1,3 +1,4 @@
+import { replaceUiEmojis } from './assets';
 import { TRK } from './state.svelte';
 import {
   extractTopbarParts,
@@ -49,8 +50,10 @@ export function saveTrkPct(pct: number): void {
  * with 0.00px header layout shift.
  */
 export function prepareBootTopbarHtml(rawHtml: string): string {
-  const cleanHtml = normalizeDiffDropdownHtml(
-    normalizeTopbarBrandHtml(stripTopbarPatcherButtonHtml(rawHtml)),
+  const cleanHtml = replaceUiEmojis(
+    normalizeDiffDropdownHtml(
+      normalizeTopbarBrandHtml(stripTopbarPatcherButtonHtml(rawHtml)),
+    ),
   );
   if (!cleanHtml || typeof document === 'undefined') return cleanHtml;
   const tpl = document.createElement('template');
@@ -95,7 +98,9 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
 
   const trkBtn = root.querySelector('#tracker-btn');
   if (trkBtn) {
-    trkBtn.textContent = `✓ ${getSavedTrkPct()}%`;
+    const pct = getSavedTrkPct();
+    trkBtn.innerHTML =
+      `<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span>${pct}%</span>`;
   }
 
   root.querySelectorAll('.j-step[data-boss]').forEach((el) => {
@@ -159,7 +164,7 @@ export function extractBootTopbarParts(rawHtml: string): TopbarParts {
  * Difficulty Mode card is already active on Frame 0 (zero selection flash or mobile shift).
  */
 export function prepareBootIntroHtml(rawHtml: string): string {
-  const cleanHtml = stripTopbarPatcherButtonHtml(rawHtml);
+  const cleanHtml = replaceUiEmojis(stripTopbarPatcherButtonHtml(rawHtml));
   if (!cleanHtml || typeof document === 'undefined') return cleanHtml;
   const tpl = document.createElement('template');
   tpl.innerHTML = cleanHtml;
@@ -175,10 +180,8 @@ export function prepareBootIntroHtml(rawHtml: string): string {
     card.setAttribute('aria-checked', on ? 'true' : 'false');
     const cta = card.querySelector('.dc-cta') as HTMLElement | null;
     if (cta) {
-      cta.textContent = on
-        ? isMob
-          ? '✓ Active'
-          : '✓ Active Difficulty'
+      cta.innerHTML = on
+        ? `<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span>${isMob ? 'Active' : 'Active Difficulty'}</span>`
         : isMob
           ? 'Select'
           : cta.dataset.ctaIdle || 'Select';

@@ -5,7 +5,7 @@ import {
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
   isSpritePackReady, isShinyPackReady, ensureSpritePackLoaded, ensureShinyPackLoaded,
-  getMapLqip, preloadMapImg, replaceUiEmojis,
+  getMapLqip, preloadMapImg, replaceUiEmojis, replaceUiEmojisInNode,
   hasRomAnimation, loadRomAnimation, resolveAnimatedSpriteUrl,
   trkKeyForTid, esc, tpill, catImg,
 } from './assets';
@@ -972,7 +972,7 @@ function _injectVBlockHtml(el, htmlStr, opts) {
     }
   }
   const tmp = document.createElement('template');
-  tmp.innerHTML = htmlStr;
+  tmp.innerHTML = replaceUiEmojis(htmlStr);
   _prehydrateFragment(tmp.content);
   el.replaceChildren(tmp.content);
   el.style.minHeight = '';
@@ -1232,6 +1232,7 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
       }
     }
   }
+  replaceUiEmojisInNode(frag);
   _prehydrateFragment(frag);
   sec.appendChild(frag);
   sec.classList.remove('lazy-sec');
@@ -1349,7 +1350,7 @@ function hydrateSection(sec, opts) {
   const cached = getCachedSectionChunkSync(chunkUrl);
   if (cached !== null) {
     const tmp = document.createElement('template');
-    tmp.innerHTML = cached.shell || '';
+    tmp.innerHTML = replaceUiEmojis(cached.shell || '');
     return Promise.resolve(_finishHydrateSection(sec, tmp.content, cached.blocks || [], cached.packs || [], opts));
   }
   if (!sec.dataset.chunkLoading) {
@@ -1374,7 +1375,7 @@ function hydrateSection(sec, opts) {
       }
     }
     const tmp = document.createElement('template');
-    tmp.innerHTML = payload.shell || '';
+    tmp.innerHTML = replaceUiEmojis(payload.shell || '');
     return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts || { skipAnchor: false });
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
@@ -1460,7 +1461,9 @@ function hydrateDetails(det) {
   if (!det) return false;
   const tpl = det.querySelector(':scope > template.rt-tpl');
   if (!tpl) return false;
-  det.appendChild(tpl.content.cloneNode(true));
+  const frag = tpl.content.cloneNode(true);
+  replaceUiEmojisInNode(frag);
+  det.appendChild(frag);
   tpl.remove();
   observeLazyImgs(det);
   _syncTrkRoot(det);
@@ -2136,7 +2139,7 @@ window.addEventListener('resize', () => {
 function _refreshViewportPins(vp, zid) {
   if (!vp) return;
   vp.querySelectorAll('.atlas-pin, .atlas-leaders, .al-dot-pin').forEach(el => el.remove());
-  vp.insertAdjacentHTML('beforeend', buildAtlasPinsLayerHtml(zid, getActiveMapPins(zid)));
+  vp.insertAdjacentHTML('beforeend', replaceUiEmojis(buildAtlasPinsLayerHtml(zid, getActiveMapPins(zid))));
   requestAnimationFrame(() => layoutAtlasViewport(vp));
 }
 function setAtlasVariant(zid, vKey, btnEl) {
@@ -2321,7 +2324,7 @@ function openAtlasZoomByZid(zid, chId, clickEv) {
   const amVars = document.getElementById('atlas-modal-vars');
   if (amVars) {
     const varsHtml = buildAtlasModalVarsHtml(zid);
-    amVars.innerHTML = varsHtml;
+    amVars.innerHTML = replaceUiEmojis(varsHtml);
     amVars.hidden = !varsHtml;
     amVars.scrollLeft = 0;
   }
@@ -2555,7 +2558,7 @@ function openInteriorMap(zid) {
   const amVars = document.getElementById('atlas-modal-vars');
   if (amVars) {
     const nh = _interiorNavHtml(zid);
-    amVars.innerHTML = nh;
+    amVars.innerHTML = replaceUiEmojis(nh || '');
     amVars.hidden = !nh;
   }
   const key = document.getElementById('atlas-modal-key');
@@ -5002,6 +5005,10 @@ function toggleBossBadge(slug) {
   syncTrkKey(key);
   updateTrackerBtn();
 }
+function _trackerBtnHtml(pct) {
+  return `${_trkUiIc('check', 'ui-ic-emerald')}<span>${pct}%</span>`;
+}
+
 function updateTrackerBtn() {
   const btn = document.getElementById('tracker-btn');
   if (!btn) return;
@@ -5012,7 +5019,7 @@ function updateTrackerBtn() {
   if (!dexReady && Object.keys(TRK).some(k => TRK[k] && k.startsWith('mon:'))) {
     const saved = getSavedTrkPct();
     if (saved !== '0') {
-      btn.textContent = `✓ ${saved}%`;
+      btn.innerHTML = _trackerBtnHtml(saved);
       appState.trackerPct = saved;
       return;
     }
@@ -5021,7 +5028,7 @@ function updateTrackerBtn() {
   const pct = st.guideTotal > 0 ? Math.round((st.guideDone / st.guideTotal) * 1000) / 10 : 0;
   saveTrkPct(pct);
   appState.trackerPct = String(pct);
-  btn.textContent = `✓ ${pct}%`;
+  btn.innerHTML = _trackerBtnHtml(pct);
   btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
 }
 
@@ -5481,7 +5488,11 @@ function syncDiffBtns() {
   document.documentElement.dataset.diff = d;
   const ico = document.getElementById('tb-diff-ico');
   const lbl = document.getElementById('tb-diff-lbl');
-  if (ico) ico.textContent = d === 'challenge' ? '🔥' : (d === 'easy' ? '🌿' : '⚔');
+  if (ico) {
+    const ic = d === 'challenge' ? 'flame' : (d === 'easy' ? 'leaf' : 'swords');
+    const tone = d === 'challenge' ? 'ui-ic-amber' : (d === 'easy' ? 'ui-ic-emerald' : 'ui-ic-red');
+    ico.innerHTML = _trkUiIc(ic, tone);
+  }
   if (lbl) lbl.textContent = d === 'challenge' ? 'Challenge' : (d === 'easy' ? 'Easy' : 'Normal');
   document.querySelectorAll('.tb-opt-diff[data-diff-opt]').forEach(btn => {
     const on = btn.dataset.diffOpt === d;
@@ -5495,7 +5506,11 @@ function syncDiffBtns() {
     card.classList.toggle('active', on);
     card.setAttribute('aria-checked', on ? 'true' : 'false');
     const cta = card.querySelector('.dc-cta');
-    if (cta) cta.textContent = on ? (isMobDiff ? '✓ Active' : '✓ Active Difficulty') : (isMobDiff ? 'Select' : (cta.dataset.ctaIdle || 'Select'));
+    if (cta) {
+      cta.innerHTML = on
+        ? `${_trkUiIc('check', 'ui-ic-emerald')}<span>${isMobDiff ? 'Active' : 'Active Difficulty'}</span>`
+        : (isMobDiff ? 'Select' : (cta.dataset.ctaIdle || 'Select'));
+    }
   });
   const mobDet = document.getElementById('diff-mob-detail');
   if (mobDet && diffCards.length > 0) {
@@ -5633,7 +5648,7 @@ function renderGiftChoiceState(card, chosenVal) {
     const btn = o.querySelector('.gp-claim-btn');
     if (isClaimed) {
       chosenOpt = o;
-      if (ico) ico.textContent = '✓';
+      if (ico) ico.innerHTML = _trkUiIc('check', 'ui-ic-emerald');
       if (txt) txt.innerHTML = 'Claimed<span class="gp-claim-long"> · In Pokédex</span>';
       if (btn) btn.title = `Click to unclaim ${nm}`;
     } else if (isSkipped) {
@@ -5641,18 +5656,18 @@ function renderGiftChoiceState(card, chosenVal) {
       if (txt) txt.innerHTML = 'Switch<span class="gp-claim-long"> Pick</span>';
       if (btn) btn.title = `Switch your choice to ${nm} (unchecks previous pick)`;
     } else {
-      if (ico) ico.textContent = '○';
+      if (ico) ico.innerHTML = _trkUiIc('dot');
       if (txt) txt.innerHTML = `Claim<span class="gp-claim-long"> ${esc(nm)}</span>`;
       if (btn) btn.title = `Claim ${nm} (marks others skipped & adds to Pokédex)`;
     }
   });
   if (statusEl) {
     if (chosenOpt) {
-      statusEl.innerHTML = `✓ ${esc(chosenOpt.dataset.choiceNm)}<span class="k-extra"> · In Pokédex</span>`;
+      statusEl.innerHTML = `${_trkUiIc('check', 'ui-ic-emerald')} ${esc(chosenOpt.dataset.choiceNm)}<span class="k-extra"> · In Pokédex</span>`;
       statusEl.title = `Claimed: ${chosenOpt.dataset.choiceNm} · In Pokédex`;
       statusEl.classList.add('claimed');
     } else {
-      statusEl.innerHTML = `○ Choose 1<span class="k-extra"> of ${opts.length}</span>`;
+      statusEl.innerHTML = `${_trkUiIc('dot')} Choose 1<span class="k-extra"> of ${opts.length}</span>`;
       statusEl.title = `Choose 1 of ${opts.length}`;
       statusEl.classList.remove('claimed');
     }

@@ -5342,7 +5342,11 @@ def main() -> None:
         uniq_sprs = {get_trainer_sprite_idx(t) for t in d_tids if t not in rendered_trainer_ids}
         teams_packed = _render_variant_or_teams(d_tids, acc, use_portraits=(len(uniq_sprs) > 1), show_tr_cb=sd_is_group)
         tnote = f'<div class="sd-tnote">{html.escape(d["trainer_note"])}</div>' if (d.get('trainer_note') and not any(t in _STARTER_FIRST for t in d_tids)) else ''
-        tip_html = f'<div class="sd-tip"><b>💡 Official Strategy Tip:</b> {_fmt_prose(d["tip"])}</div>' if d.get('tip') else ''
+        tip_html = (
+            f'<div class="sd-tip"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg> '
+            f'Official Strategy Tip:</b> {_fmt_prose(d["tip"])}</div>'
+            if d.get('tip') else ''
+        )
         curr_strat_html = render_curriculum_strategy_box(d_tids)
         if len(sd_port_specs) == 1:
             _img_h, _ptid, _pchal, _pnm = sd_port_specs[0]
@@ -5442,13 +5446,15 @@ def main() -> None:
         if not wt:
             return ''
         sec_items = [
-            f'<div class="wt-sec-card"><b>💡 {html.escape(sttl)}</b><div>{_fmt_prose(sdet)}</div></div>'
+            f'<div class="wt-sec-card"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg> '
+            f'{html.escape(sttl)}</b><div>{_fmt_prose(sdet)}</div></div>'
             for sttl, sdet in wt.get('secrets', [])
         ]
         if not sec_items:
             return ''
         return (
-            f'<div class="wt-secrets"><div class="wt-sec-hdr">🔎 Secrets &amp; Sidequests</div>'
+            f'<div class="wt-secrets"><div class="wt-sec-hdr">'
+            f'<svg class="ui-ic" aria-hidden="true"><use href="#ic-search"/></svg> Secrets &amp; Sidequests</div>'
             f'<div class="wt-sec-grid">{"".join(sec_items)}</div></div>'
         )
 
@@ -10689,19 +10695,19 @@ def main() -> None:
           <div class="tb-ref-hdr">Difficulty Mode</div>
           <div class="tb-menu-list">
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="easy" role="menuitemradio" aria-checked="false" onclick="setDifficulty('easy'); closeAllTopMenus();">
-              <span class="tb-opt-badge tb-opt-badge-easy">🌿</span>
+              <span class="tb-opt-badge tb-opt-badge-easy"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-leaf"/></svg></span>
               <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · −Lv</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
+              <span class="tb-opt-chk" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg></span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="normal" role="menuitemradio" aria-checked="true" onclick="setDifficulty('normal'); closeAllTopMenus();">
-              <span class="tb-opt-badge tb-opt-badge-norm">⚔</span>
+              <span class="tb-opt-badge tb-opt-badge-norm"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg></span>
               <span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Standard</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
+              <span class="tb-opt-chk" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg></span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="challenge" role="menuitemradio" aria-checked="false" onclick="setDifficulty('challenge'); closeAllTopMenus();">
-              <span class="tb-opt-badge tb-opt-badge-chal">🔥</span>
+              <span class="tb-opt-badge tb-opt-badge-chal"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-flame"/></svg></span>
               <span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
+              <span class="tb-opt-chk" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg></span>
             </button>
           </div>
         </div>
@@ -10710,8 +10716,8 @@ def main() -> None:
         <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.7 4.2"/><path d="M3.2 2v2.8H6"/><path d="M2.5 9.5a5.5 5.5 0 0 0 9.8 2.3"/><path d="M12.8 14v-2.8H10"/></svg>
         <span class="tb-sync-dot" id="tb-sync-dot"></span>
       </button>
-      <button type="button" class="tracker-btn" id="tracker-btn" onclick="openTrackerModal()" title="Open Completion &amp; Catch Checklist Tracker">✓ 0%</button>
-      <button type="button" class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark Mode">🌙</button>
+      <button type="button" class="tracker-btn" id="tracker-btn" onclick="openTrackerModal()" title="Open Completion &amp; Catch Checklist Tracker"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span>0%</span></button>
+      <button type="button" class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark Mode"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-moon"/></svg><span>Dark</span></button>
     </div>
   </div>
   <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">
@@ -10770,7 +10776,7 @@ def main() -> None:
   <div class="diff-cards" role="radiogroup" aria-label="Choose Your Difficulty Mode">
     <button type="button" class="diff-card" data-diff-card="easy" role="radio" aria-checked="false" onclick="setDifficulty('easy')">
       <div class="dc-top">
-        <span class="dc-ico" aria-hidden="true">🌿</span>
+        <span class="dc-ico" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-leaf"/></svg></span>
         <div class="dc-title-wrap">
           <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Classic Rules</span></div>
         </div>
@@ -10787,7 +10793,7 @@ def main() -> None:
 
     <button type="button" class="diff-card active" data-diff-card="normal" role="radio" aria-checked="true" onclick="setDifficulty('normal')">
       <div class="dc-top">
-        <span class="dc-ico" aria-hidden="true">⚔</span>
+        <span class="dc-ico" aria-hidden="true"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg></span>
         <div class="dc-title-wrap">
           <div class="dc-title-row"><span class="dc-title">Normal Mode</span><span class="dc-tag">Recommended</span></div>
         </div>
@@ -10799,12 +10805,12 @@ def main() -> None:
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Scaling IV/EV (400s Late · Max 1 Perfect Ace)</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Most players—fair, tactical fights from Aspertia all the way through Johto and Mt. Silver.</div>
-      <span class="dc-cta" data-cta-idle="Select Normal Mode">✓ Active Difficulty</span>
+      <span class="dc-cta" data-cta-idle="Select Normal Mode"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span> Active Difficulty</span></span>
     </button>
 
     <button type="button" class="diff-card" data-diff-card="challenge" role="radio" aria-checked="false" onclick="setDifficulty('challenge')">
       <div class="dc-top">
-        <span class="dc-ico" aria-hidden="true">🔥</span>
+        <span class="dc-ico" aria-hidden="true"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-flame"/></svg></span>
         <div class="dc-title-wrap">
           <div class="dc-title-row"><span class="dc-title">Challenge Mode</span><span class="dc-tag">Hardcore</span></div>
         </div>
