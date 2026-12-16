@@ -2921,20 +2921,29 @@ html[data-theme="dark"] .subpage-switch-sel {
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px 16px;
-  padding: 18px 0 4px;
+  padding: 14px 0 10px;
+}
+.pf-page-hdr .sec-eyebrow {
+  margin-bottom: 2px;
 }
 .pf-page-hdr h2 {
-  margin: 2px 0 4px;
+  margin: 0 0 6px;
   font-size: 22px;
   font-weight: 900;
   line-height: 1.16;
   color: #0f172a;
 }
+.pf-page-hdr .pf-top-sub {
+  margin: 0;
+  line-height: 1.4;
+}
 html[data-theme="dark"] .pf-page-hdr h2 {
   color: #fafafa;
 }
+/* Chrome already owns the top rhythm — don't stack shell margin/padding under the hub tabs */
 .pf-host > .pf-shell {
-  padding-top: 12px;
+  margin-top: 0;
+  padding-top: 2px;
 }
 
 /* Split Appendix I (Wild Held Items / Shiny Odds / 25-Nature Matrix) into dedicated pages */
@@ -2973,7 +2982,7 @@ html[data-theme="dark"] .pf-page-hdr h2 {
     padding: 0 10px;
   }
   .pf-page-hdr {
-    padding: 14px 0 2px;
+    padding: 12px 0 8px;
   }
   .pf-page-hdr h2 {
     font-size: 19px;
