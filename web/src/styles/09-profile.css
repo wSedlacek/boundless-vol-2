@@ -162,23 +162,31 @@ html[data-theme="dark"] .pf-tc-go { color: #6ee7b7; }
 /* Profile hub sub-tabs (Overview / Team / Boxes / Completion) */
 .pf-profile-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 12px;
-  padding: 6px;
-  border-radius: 14px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 4px;
+  border-radius: 12px;
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
 }
 .pf-profile-tab {
   appearance: none;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
   border: 0;
   background: transparent;
   color: #64748b;
   font-size: 12.5px;
   font-weight: 800;
-  padding: 8px 12px;
+  line-height: 1.2;
+  padding: 7px 12px;
   border-radius: 8px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease;
 }
@@ -685,6 +693,10 @@ html[data-theme="dark"] .sr-charm { color: #fbbf24; }
   .pf-tab-btn {
     flex: 0 0 auto; white-space: nowrap; scroll-snap-align: center;
     padding: 7px 10px; min-height: 34px; font-size: 12px; gap: 4px;
+  }
+  .pf-profile-tab {
+    padding: 7px 6px;
+    font-size: 12px;
   }
 
   /* Overview: put LiveSync + Save Import FIRST on mobile so Connect is immediately above the fold */
