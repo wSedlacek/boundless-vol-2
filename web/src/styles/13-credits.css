@@ -1,0 +1,818 @@
+/* =========================================================================
+   Credits, Patch Sources & Attributions View (#view-credits / #vol-credits)
+   Cohesive with Strategy Guide paper/ink light theme & OLED monochrome dark
+   ========================================================================= */
+
+#view-credits {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 40px;
+}
+
+.cred-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 14px auto 28px;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+/* Header */
+.cred-top-hdr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 2px 0;
+  max-width: 760px;
+}
+
+.cred-kicker {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.cred-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.cred-sub {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.cred-meta {
+  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.cred-meta-dot {
+  color: #cbd5e1;
+}
+
+/* Section Jump Rail (segmented, single row) */
+.cred-jump {
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cred-jump-rail {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+}
+
+.cred-jump-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.cred-jump-pill {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s;
+}
+
+.cred-jump-pill::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  transition: background 0.14s;
+}
+
+.cred-jump-pill .ui-ic {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.cred-jump-pill:hover {
+  color: #0f172a;
+}
+
+.cred-jump-pill.is-active {
+  color: #92400e;
+}
+
+.cred-jump-pill.is-active::after {
+  background: #d97706;
+}
+
+.cred-jump-pill.is-active .ui-ic {
+  opacity: 1;
+  color: #d97706;
+}
+
+.cred-jump-cnt {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.cred-jump-pill.is-active .cred-jump-cnt {
+  color: #b45309;
+}
+
+/* Prominent Fan Project / Non-Affiliation Notice */
+.cred-legal-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #f8fafc 100%);
+  border: 1px solid rgba(217, 119, 6, 0.42);
+  box-shadow: 0 4px 16px rgba(180, 83, 9, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cred-legal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cred-legal-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fef3c7;
+  border: 1px solid rgba(217, 119, 6, 0.4);
+  color: #b45309;
+}
+
+.cred-legal-icon .ui-ic {
+  width: 19px;
+  height: 19px;
+}
+
+.cred-legal-kicker {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.cred-legal-title {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.cred-legal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.8px;
+  line-height: 1.56;
+  color: #334155;
+}
+
+.cred-legal-body p {
+  margin: 0;
+}
+
+.cred-legal-lead {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.cred-project-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid rgba(217, 119, 6, 0.22);
+}
+
+.cred-maintainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.cred-meta-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.cred-repo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cred-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.cred-ext-btn .ui-ic {
+  width: 13px;
+  height: 13px;
+  color: #b45309;
+}
+
+.cred-ext-btn:hover {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+/* Attribution Sections */
+.cred-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.cred-sec-hdr {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cred-sec-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  margin-top: 2px;
+}
+
+.cred-sec-icon .ui-ic {
+  width: 17px;
+  height: 17px;
+}
+
+.tone-amber .cred-sec-icon { background: #fffbeb; border-color: rgba(217, 119, 6, 0.35); color: #b45309; }
+.tone-teal .cred-sec-icon { background: #f0fdfa; border-color: rgba(13, 148, 136, 0.32); color: #0f766e; }
+.tone-sky .cred-sec-icon { background: #f0f9ff; border-color: rgba(2, 132, 199, 0.3); color: #0369a1; }
+.tone-emerald .cred-sec-icon { background: #ecfdf5; border-color: rgba(5, 150, 105, 0.3); color: #047857; }
+.tone-violet .cred-sec-icon { background: #f5f3ff; border-color: rgba(124, 58, 237, 0.3); color: #6d28d9; }
+.tone-rose .cred-sec-icon { background: #fff1f2; border-color: rgba(225, 29, 72, 0.3); color: #be123c; }
+
+.cred-sec-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.cred-sec-kicker {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.tone-amber .cred-sec-kicker { color: #b45309; }
+.tone-teal .cred-sec-kicker { color: #0f766e; }
+.tone-sky .cred-sec-kicker { color: #0369a1; }
+.tone-emerald .cred-sec-kicker { color: #047857; }
+.tone-violet .cred-sec-kicker { color: #6d28d9; }
+.tone-rose .cred-sec-kicker { color: #be123c; }
+
+.cred-sec-title {
+  margin: 2px 0 4px;
+  font-size: 17.5px;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.cred-sec-intro {
+  margin: 0;
+  font-size: 12.6px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 780px;
+  text-wrap: pretty;
+}
+
+/* Cards Grid */
+.cred-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cred-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 15px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  min-width: 0;
+}
+
+.cred-card.is-wide {
+  grid-column: 1 / -1;
+}
+
+.cred-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cred-card-titles {
+  min-width: 0;
+}
+
+.cred-card-name {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.cred-card-author {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.cred-card-author strong {
+  color: #1e293b;
+  font-weight: 800;
+}
+
+.cred-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cred-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.cred-pill.is-ver {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+}
+
+.cred-pill.is-lic {
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.cred-card-role {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #b45309;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.tone-teal .cred-card-role { color: #0f766e; }
+.tone-sky .cred-card-role { color: #0369a1; }
+.tone-emerald .cred-card-role { color: #047857; }
+.tone-violet .cred-card-role { color: #6d28d9; }
+.tone-rose .cred-card-role { color: #be123c; }
+
+.cred-card-desc {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.54;
+  color: #334155;
+  text-wrap: pretty;
+}
+
+.cred-roster {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cred-roster-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cred-roster-row + .cred-roster-row {
+  padding-top: 7px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.cred-roster-row dt {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.cred-roster-row dd {
+  margin: 0;
+  font-size: 11.6px;
+  line-height: 1.5;
+  color: #334155;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.cred-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.cred-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cred-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cred-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cred-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.cred-link:hover {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+/* Closing Note */
+.cred-closing-note {
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  font-size: 12.2px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.cred-closing-note p {
+  margin: 0;
+}
+
+.cred-closing-note strong {
+  color: #0f172a;
+}
+
+.cred-closing-note a {
+  color: #b45309;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* =========================================================================
+   Dark Mode (OLED Monochrome + Amber Gold Accents)
+   ========================================================================= */
+
+html[data-theme="dark"] .cred-kicker { color: #fbbf24; }
+html[data-theme="dark"] .cred-meta { color: #71717a; }
+html[data-theme="dark"] .cred-meta-dot { color: #3f3f46; }
+html[data-theme="dark"] .cred-jump { border-bottom-color: #22222b; }
+html[data-theme="dark"] .cred-jump-pill { color: #8b8b96; }
+html[data-theme="dark"] .cred-jump-pill:hover { color: #f4f4f5; }
+html[data-theme="dark"] .cred-jump-pill.is-active { color: #fde68a; }
+html[data-theme="dark"] .cred-jump-pill.is-active::after { background: #fbbf24; }
+html[data-theme="dark"] .cred-jump-pill.is-active .ui-ic { color: #fbbf24; }
+html[data-theme="dark"] .cred-jump-cnt { color: #52525b; }
+html[data-theme="dark"] .cred-jump-pill.is-active .cred-jump-cnt { color: #fbbf24; }
+
+html[data-theme="dark"] .cred-legal-card {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, #101015 55%, #0c0c10 100%);
+  border-color: rgba(251, 191, 36, 0.36);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .cred-legal-icon {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fbbf24;
+}
+html[data-theme="dark"] .cred-legal-kicker { color: #fbbf24; }
+html[data-theme="dark"] .cred-legal-title { color: #fafafa; }
+html[data-theme="dark"] .cred-legal-body { color: #a1a1aa; }
+html[data-theme="dark"] .cred-legal-lead { color: #f4f4f5; }
+html[data-theme="dark"] .cred-project-bar { border-top-color: rgba(251, 191, 36, 0.2); }
+html[data-theme="dark"] .cred-maintainer { color: #f4f4f5; }
+html[data-theme="dark"] .cred-meta-lbl { color: #71717a; }
+html[data-theme="dark"] .cred-ext-btn {
+  background: #14141a;
+  border-color: #2e2e3a;
+  color: #e4e4e7;
+}
+html[data-theme="dark"] .cred-ext-btn .ui-ic { color: #fbbf24; }
+html[data-theme="dark"] .cred-ext-btn:hover {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .cred-section {
+  background: #0d0d11;
+  border-color: #22222b;
+  box-shadow: none;
+}
+html[data-theme="dark"] .cred-sec-hdr { border-bottom-color: #20202a; }
+
+html[data-theme="dark"] .tone-amber .cred-sec-icon { background: rgba(251, 191, 36, 0.13); border-color: rgba(251, 191, 36, 0.35); color: #fbbf24; }
+html[data-theme="dark"] .tone-teal .cred-sec-icon { background: rgba(45, 212, 191, 0.13); border-color: rgba(45, 212, 191, 0.35); color: #2dd4bf; }
+html[data-theme="dark"] .tone-sky .cred-sec-icon { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8; }
+html[data-theme="dark"] .tone-emerald .cred-sec-icon { background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.35); color: #34d399; }
+html[data-theme="dark"] .tone-violet .cred-sec-icon { background: rgba(167, 139, 250, 0.13); border-color: rgba(167, 139, 250, 0.35); color: #a78bfa; }
+html[data-theme="dark"] .tone-rose .cred-sec-icon { background: rgba(251, 113, 133, 0.13); border-color: rgba(251, 113, 133, 0.35); color: #fb7185; }
+
+html[data-theme="dark"] .tone-amber .cred-sec-kicker,
+html[data-theme="dark"] .tone-amber .cred-card-role { color: #fbbf24; }
+html[data-theme="dark"] .tone-teal .cred-sec-kicker,
+html[data-theme="dark"] .tone-teal .cred-card-role { color: #2dd4bf; }
+html[data-theme="dark"] .tone-sky .cred-sec-kicker,
+html[data-theme="dark"] .tone-sky .cred-card-role { color: #38bdf8; }
+html[data-theme="dark"] .tone-emerald .cred-sec-kicker,
+html[data-theme="dark"] .tone-emerald .cred-card-role { color: #34d399; }
+html[data-theme="dark"] .tone-violet .cred-sec-kicker,
+html[data-theme="dark"] .tone-violet .cred-card-role { color: #c4b5fd; }
+html[data-theme="dark"] .tone-rose .cred-sec-kicker,
+html[data-theme="dark"] .tone-rose .cred-card-role { color: #fda4af; }
+
+html[data-theme="dark"] .cred-card {
+  background: #131319;
+  border-color: #24242f;
+}
+html[data-theme="dark"] .cred-card-name { color: #fafafa; }
+html[data-theme="dark"] .cred-card-author { color: #a1a1aa; }
+html[data-theme="dark"] .cred-card-author strong { color: #e4e4e7; }
+html[data-theme="dark"] .cred-card-desc { color: #b4b4be; }
+html[data-theme="dark"] .cred-roster {
+  background: #0d0d12;
+  border-color: #23232f;
+}
+html[data-theme="dark"] .cred-roster-row + .cred-roster-row {
+  border-top-color: #23232f;
+}
+html[data-theme="dark"] .cred-roster-row dt { color: #71717a; }
+html[data-theme="dark"] .cred-roster-row dd { color: #b4b4be; }
+html[data-theme="dark"] .cred-pill.is-ver {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.32);
+}
+html[data-theme="dark"] .cred-pill.is-lic {
+  background: rgba(129, 140, 248, 0.14);
+  color: #c7d2fe;
+  border-color: rgba(129, 140, 248, 0.32);
+}
+html[data-theme="dark"] .cred-card-foot { border-top-color: #22222d; }
+html[data-theme="dark"] .cred-tag {
+  background: #1a1a22;
+  border-color: #2c2c38;
+  color: #a1a1aa;
+}
+html[data-theme="dark"] .cred-link {
+  background: #191922;
+  border-color: #2e2e3b;
+  color: #e4e4e7;
+}
+html[data-theme="dark"] .cred-link:hover {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .cred-closing-note {
+  background: #0d0d11;
+  border-color: #23232e;
+  color: #a1a1aa;
+}
+html[data-theme="dark"] .cred-closing-note strong { color: #f4f4f5; }
+html[data-theme="dark"] .cred-closing-note a { color: #fbbf24; }
+
+/* =========================================================================
+   Responsive Mobile Layout
+   ========================================================================= */
+
+@media (max-width: 860px) {
+  .cred-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .cred-wrap {
+    margin: 10px auto 20px;
+    padding: 0 12px;
+    gap: 14px;
+  }
+  .cred-title {
+    font-size: 22px;
+  }
+  .cred-sub {
+    font-size: 12.2px;
+  }
+  .cred-section,
+  .cred-legal-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .cred-jump {
+    margin: 0 -12px;
+  }
+  .cred-jump-rail {
+    padding: 0 6px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .cred-jump-pill {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .cred-card {
+    padding: 12px;
+  }
+  .cred-sec-icon {
+    display: none;
+  }
+  /* One flowing row: links lead, tags follow — no orphaned link row. */
+  .cred-card-foot {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .cred-tags,
+  .cred-links {
+    display: contents;
+  }
+  .cred-link {
+    order: -1;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 99px;
+    font-size: 10.5px;
+  }
+  .cred-tag {
+    height: 24px;
+    border-color: transparent;
+    background: rgba(148, 163, 184, 0.14);
+  }
+  .cred-link {
+    background: #fffbeb;
+    border-color: rgba(217, 119, 6, 0.45);
+    color: #92400e;
+  }
+  html[data-theme="dark"] .cred-tag {
+    border-color: transparent;
+    background: rgba(161, 161, 170, 0.1);
+  }
+  html[data-theme="dark"] .cred-link {
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.4);
+    color: #fde68a;
+  }
+}

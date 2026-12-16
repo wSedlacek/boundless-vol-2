@@ -26,7 +26,7 @@ export interface SearchItemAction {
     | 'worldmap'
     | 'tracker';
   id?: string | number;
-  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher';
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits';
   profileTab?: string;
   anchor?: string;
   mapZid?: string;
@@ -386,6 +386,18 @@ function buildStaticGuideEntries(
     iconId: 'install',
     boost: 24,
     action: { kind: 'view', view: 'patcher' },
+  });
+  pushSection({
+    uid: 'sec:credits',
+    title: 'Credits, Patch Sources & Attributions',
+    subtitle: 'Upstream ROM patches, 3DS build deps, recursive sources, AI & fan-project notice',
+    badge: 'Guide',
+    badgeTone: 'amber',
+    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy cascade ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret',
+    codes: ['credits', 'about'],
+    iconId: 'ribbon',
+    boost: 20,
+    action: { kind: 'view', view: 'credits' },
   });
   pushSection({
     uid: 'sec:tracker',

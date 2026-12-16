@@ -1,0 +1,665 @@
+/**
+ * Structured Credits, Upstream Patch Sources, 3DS Build Dependencies,
+ * Recursive Upstream Credits, AI Attributions & Legal Notice for:
+ *   - Pokémon Boundless Black 2 Enhanced & Redux (bw2-boundless)
+ *   - Native New Nintendo 3DS Builds & CIA Engine (bw2-3ds)
+ *   - Interactive Strategy Guide & Client-Side Patcher PWA (web/)
+ *
+ * Single source of truth rendered by CreditsView.svelte and verified by web/tests/credits.test.ts.
+ */
+
+export interface CreditRosterRow {
+  label: string;
+  names: string;
+}
+
+export interface CreditEntry {
+  id: string;
+  name: string;
+  author: string;
+  version?: string;
+  license?: string;
+  role: string;
+  details: string;
+  url?: string;
+  urlLabel?: string;
+  secondaryUrl?: string;
+  secondaryUrlLabel?: string;
+  tags?: string[];
+  /** Optional grouped contributor rosters for recursive upstream credits. */
+  roster?: CreditRosterRow[];
+  /** Span full 2-column width for dense recursive credit cards. */
+  wide?: boolean;
+}
+
+export interface CreditGroup {
+  id: string;
+  anchor: string;
+  kicker: string;
+  title: string;
+  /** Compact label for the jump rail. */
+  shortTitle: string;
+  intro: string;
+  iconId: string;
+  tone: 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
+  entries: CreditEntry[];
+}
+
+export const FAN_PROJECT_NOTICE = {
+  headline: 'Unofficial, Non-Commercial Fan Project',
+  summary:
+    'Pokémon Boundless Black 2 Redux, the companion native New 3DS builds (bw2-3ds), and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
+  trademarks:
+    'Pokémon, Nintendo DS, Nintendo 3DS, and all related game titles, characters, sprites, music, and trademarks are the property of Nintendo, Game Freak, Creatures Inc., and The Pokémon Company.',
+  noRoms:
+    'Zero proprietary ROMs, save files, or copyrighted game binaries are hosted or distributed by this site or its repositories. Players must supply their own legally dumped copies of Pokémon Black 2 (and optional White 2 / Black / Cascade White 2 patches); all client-side patching executes locally inside your browser.',
+  maintainer: 'William Sedlacek (wSedlacek)',
+  repos: [
+    {
+      label: 'wSedlacek/bw2-boundless',
+      url: 'https://github.com/wSedlacek/bw2-boundless',
+      note: 'Layer 1 Base Enhanced, Layer 2 Redux & Strategy Guide PWA',
+    },
+    {
+      label: 'wSedlacek/bw2-3ds',
+      url: 'https://github.com/wSedlacek/bw2-3ds',
+      note: 'Companion Native New Nintendo 3DS Engine & CIA Builder',
+    },
+  ],
+} as const;
+
+export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
+  {
+    id: 'patches',
+    shortTitle: 'Patches',
+    anchor: 'credits-patches',
+    kicker: 'Layer 1 · ROM Foundation',
+    title: 'Upstream Patch Sources',
+    intro:
+      'Every community ROM patch and feature suite integrated into Boundless Black 2 Enhanced & Redux, pinned and verified by SHA-256 in patches/manifest.json.',
+    iconId: 'install',
+    tone: 'amber',
+    entries: [
+      {
+        id: 'boundless-black-2',
+        name: 'Pokémon Boundless Black 2',
+        author: 'magickappy & Base Contributors',
+        version: 'v1.1.0',
+        role: 'Foundational Base ROM Hack',
+        details:
+          'The core Gen 5 expansion adding Gens 1–9 Pokémon and Mega Evolutions, the full Johto second region, DexNav, Following Pokémon, modern items/moves/abilities, and Global EXP Share. All upstream sprite, animation, sound, and tool contributors from magickappy’s credits page are also attributed in full below.',
+        url: 'https://github.com/magickappy/boundless-black-2',
+        urlLabel: 'GitHub',
+        secondaryUrl: 'https://magickappy.github.io/boundless-black-2/credits/',
+        secondaryUrlLabel: 'Base Credits',
+        tags: ['Base Hack', 'Gens 1–9', 'Johto', 'DexNav'],
+      },
+      {
+        id: 'cascade-white-2',
+        name: 'Cascade White 2',
+        author: 'Cascade White Team & GabrielGroenendaal',
+        version: 'v0.1.82',
+        role: 'Battle Scan, 3D Backgrounds & AI',
+        details:
+          'Created by the Cascade White Team (Trusty Peaches) with code injection by GabrielGroenendaal. Upstream source for Battle Scan (hold L/R in battle to inspect enemy teams), 84 animated 3D Unova battle backgrounds (with our in-game 3D BACKDROPS toggle), the Overhauled Enemy Battle AI (OV 170 opcode hooks & damage/switch logic), and deterministic ability design inspiration. Cascade White 2 patches are never redistributed; users supply their own local copy for 3D Background builds.',
+        url: 'https://github.com/GabrielGroenendaal/CascadeWhite2CodeInjection',
+        urlLabel: 'Code Injection Repo',
+        tags: ['Battle Scan', '3D Backgrounds', 'Enemy AI'],
+      },
+      {
+        id: 'bb2-patch-collection',
+        name: 'BB2 Extra Patch Collection',
+        author: 'mymicrowaveisdry-web',
+        version: 'v1.1.0 r29.1',
+        role: 'QoL, Battle Info & Nuzlocke',
+        details:
+          'Provides Instant UI/text/HP/EXP bars, 2×/3×/5× battle speed, Shiny Sparkle, DexNav touchscreen/ORAS shiny odds/level cap/hunting tools, Battle Info & Battle Bag catch-rate foundations, Static Re-roll, C-Gear Encounter Counter, Shiny Escape confirmation, and the built-in opt-in Nuzlocke Challenge.',
+        url: 'https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection',
+        urlLabel: 'GitHub',
+        secondaryUrl: 'https://github.com/Skeli789/Complete-Fire-Red-Upgrade',
+        secondaryUrlLabel: 'Skeli (CFRU)',
+        tags: ['QoL', 'Nuzlocke', 'Battle Info', 'Speed-Up'],
+        roster: [
+          {
+            label: 'Upstream Credits',
+            names:
+              'magickappy (Boundless Black 2), Skeli (Complete Fire Red Upgrade type icons), Pokémon Showdown (MIT, archived modern moveset reference)',
+          },
+        ],
+      },
+      {
+        id: 'bb2-definitive-edition',
+        name: 'BB2 Definitive Edition',
+        author: 'Background_Border_33 & rep0mancer',
+        version: 'v1.1.0.5 (Moves & TMs)',
+        role: '142 New Moves & TM195–199',
+        details:
+          'Supplies the 142 added modern moves with battle handlers and animations (a/0/6/5), expanded learnset & egg-move baselines, and TM195–TM199 / TML1 (excluding the Pokémon Center stylist and EV/IV editor).',
+        url: 'https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition',
+        urlLabel: 'GitHub',
+        secondaryUrl: 'https://rep0mancer.github.io/boundless-black-2-graf-keks-definitive-edition/',
+        secondaryUrlLabel: 'Project Site',
+        tags: ['142 Moves', 'Animations', 'TM195–199'],
+        roster: [
+          {
+            label: 'Move & Learnset References',
+            names:
+              'soupercell & the Radical Red team (4.1 move data), JwowSquared (Radical Red Pokédex), iriv24 (Emerald Imperium), Elite Redux team (ER-nextdex), Buffel Saft (Inclement Emerald), Skeli (Unbound / Dynamic Pokémon Expansion), DS Pokémon Hacking',
+          },
+          {
+            label: 'Showcase & Sprites',
+            names: 'Dazz, Dracon, Kaori, MufasaKong (upstream trainer sheets), Stefie Justprince (Pixelify Sans, SIL OFL)',
+          },
+        ],
+      },
+      {
+        id: 'bb2-ost-patch',
+        name: 'BB2 Complete OST Patch',
+        author: 'teezgo',
+        version: 'V25',
+        role: '54 Custom Battle Themes',
+        details:
+          'Integrates 54 custom battle themes for trainers, legendaries, mythicals, and PWT bouts via compacted swan_sound_data.sdat, PWT music table (a/2/4/7), AL[4] lookup tables, and OV 36 track selection.',
+        url: 'https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary',
+        urlLabel: 'GitHub',
+        secondaryUrl: 'https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/',
+        secondaryUrlLabel: 'OST Gallery',
+        tags: ['Audio', 'SDAT', '54 Themes'],
+      },
+      {
+        id: 'overworld-encounters',
+        name: 'BB2 Overworld Encounters',
+        author: 'r/PkmnBoundlessBlack2 community',
+        version: 'v1.0.9 BPS',
+        role: 'Roaming Tall-Grass Overworld Pokémon',
+        details:
+          'Spawns roaming wild Pokémon sprites in tall grass, relocated and cleanly chained into Extra Collection r29.1’s wild-battle & Nuzlocke hooks with an in-game OVERWORLD ENC. toggle and save-safe transient actor exclusion.',
+        tags: ['Overworld', 'Wild Spawns'],
+      },
+    ],
+  },
+  {
+    id: 'base-recursive',
+    shortTitle: 'Base BB2',
+    anchor: 'credits-base-upstream',
+    kicker: 'Base Hack · Recursive Credits',
+    title: 'Base Boundless Black 2 Contributors',
+    intro:
+      'Boundless Black 2 v1.1.0 stands on years of work by pixel artists, animators, sound designers, and Gen 5 reverse engineers. Reproduced recursively from magickappy’s official Boundless Black 2 credits.',
+    iconId: 'ribbon',
+    tone: 'teal',
+    entries: [
+      {
+        id: 'bb2-pokemon-sprites',
+        name: 'Pokémon Sprites & Icons',
+        author: 'Sprite & icon artists',
+        role: 'Animated Sprites, Megas & Followers',
+        details:
+          'Every Gen 6–9 and Mega Pokémon battle sprite, animated rig, box icon, footprint, and overworld follower sprite shipped in base Boundless Black 2 comes from these community sprite projects and pixel artists.',
+        url: 'https://magickappy.github.io/boundless-black-2/credits/',
+        urlLabel: 'Full Official Credits',
+        tags: ['Battle Sprites', 'Z-A Megas', 'Icons', 'Followers'],
+        wide: true,
+        roster: [
+          {
+            label: 'Animated Sprites Pack',
+            names:
+              'Lucidious89, Caruban, Regis, Rod, kayzering, LcorpOfficial — built on Golisopod User (Generation 8 Pack) and Luka S.J. (Elite Battle: DX, Gen 1–5 battle sprites)',
+          },
+          {
+            label: '“Sprites Animados” Plugin',
+            names:
+              'Tenshi of War, DPertierra, Skyflyer, Hellfire_raptor, Antiant, AshnixsLaw, AyanoCloud, Azrita, BR0DE0, Caruban, Creobnil, DanEx, Diegotoon20, dimbly, ekurepu, Ebaru, EricLostie, Falcon7, Federico97_ez, Fleimer_, Franark122k, Hellfire0raptor, HM100, HyperactiveFlummi, iametrine, Involuntary-Twitch, ItsYugen, jinta, justnyxnow, KingOfThe-X-Roads, kiriaura, Legitimate Username, localghost, lucasomi, MallowOut, mangalos810, MCH4R1Z4RD, N-Kin, NoelleMBrooks, Noobiess, Nolo33, OldSoulja, OmegalingYT, PKMarioG, PomPomKing, Poki Papillon, PumpkinPastel, RetroNC, RadicalCharizard, seleccion, SelenaArmorclaw, SkidMarc25, Snivy101, Sopita_Yorita, SoulWardenInfinity, TheAetherPlayer, TheCynicalPoet, Typhlito, uppababy',
+          },
+          {
+            label: 'Gen 6–9 Battle Sprites',
+            names:
+              'Smogon X/Y, Sun/Moon, Sword/Shield & Scarlet/Violet Sprite Project contributors; Gen 9 battle sprites by KingOfThe-X-Roads, Mak, Caruban, jinxed, leParagon, Sopita_Yorita, Azria, Mashirosakura, JordanosArt, Abnayami, OldSoulja, Katten, Divaruta 666, Clara, Skyflyer, AshnixsLaw, ace_stryfe',
+          },
+          {
+            label: 'Z-A Megas & Icons',
+            names:
+              'Caruban, ace_stryfe, KingOfThe-X-Roads, camiloveso, Mak, luis779, Rauru (Pepsiman), Batin, ezerart, Alfpixel, SrGio, Alaguesia, harveydentmd, Marin, MapleBranchWing, Larry Turbo, leParagon, magnusbanette, StarrWolf, LuigiTKO, JordanosArt, DS Styled Gen 7+ Repository contributors, Pokémon Shattered Light Team, Golisopod User, UberDunsparce',
+          },
+          {
+            label: 'Footprints & Followers',
+            names:
+              'Footprints: Caruban, komeiji514, pokeemerald-expansion contributors · Followers: Golisopod User, Nononever, Help-14, zingzags, Rayd12smitty, Venom12, mej71, PurpleZaffre, Akizakura16, Thundaga, Armin, Maruno',
+          },
+        ],
+      },
+      {
+        id: 'bb2-trainer-art',
+        name: 'Trainers, UI & Tilesets',
+        author: 'Gen 5 community artists',
+        role: 'Trainers, Item Icons & Fonts',
+        details:
+          'Custom trainer battle/overworld/back sprites, modern item icons, Fairy-type graphics, Xtransceiver art, map tilesets, and logo typography credited by Boundless Black 2.',
+        tags: ['Trainers', 'Item Icons', 'Tilesets', 'SIL OFL'],
+        roster: [
+          {
+            label: 'Trainer Sprites',
+            names:
+              'Zender1752, TobalCR, KyleDove, Beliot419, Brumirage, tebited15, ZacWeavile, rocklicker42, kemikaruow, Arkeweditor, Lichenprincess, pocketmonster98, X-5-4-5-2, crolite55, DiegoWT, mid117, Gnomowladny, hyo-oppa, Horo, Poffin Case, Selena, Wolfang62, BagBoy (Red), Pokémon Showdown',
+          },
+          {
+            label: 'UI, Icons & Fonts',
+            names:
+              'Lucidious89 (Deluxe Battle Kit Mega animation), BluRosie & hg-engine contributors (item icons), msikma (PokeSprite item icons), lichenprincess / Caruban / jinxed (Gen 9 Pack Teal Mask & Fresh Start Mochi), pokeemerald-expansion contributors (Mirror Herb), MeroMero / BluRose / PlatinumMaster / White2Upgrade contributors (Fairy graphics), NATANIEL_SAMA & baronessfaron (PMD SpriteCollab Solgaleo/Lunala), redblueyellow (N Xtransceiver portrait), sauceyaTTa (map tilesets), The Michroma Project Authors (Michroma font, SIL OFL)',
+          },
+        ],
+      },
+      {
+        id: 'bb2-animations-sound-code',
+        name: 'Animations, Audio & Tools',
+        author: 'Animation teams & reverse engineers',
+        role: 'Animations, SFX & Hacking Tools',
+        details:
+          'Battle animation projects, sound effect libraries, symbol maps, map editors, and reverse-engineering frameworks credited in base Boundless Black 2.',
+        tags: ['Move Animations', 'Audio SFX', 'Gen 5 Tools'],
+        roster: [
+          {
+            label: 'Move Animations',
+            names:
+              'Gen 9 Animation Project: KRLW890 & Nut0066 (leads), Toxillian, QuahogTheCreator, Lcorp, Shashu-Greninja · Gen 8 Animation Project: StCooler (lead), DarrylBD99, WolfPP, ardicoozer, riddlemeree, Drake Baku · The Pokémon Reborn team',
+          },
+          {
+            label: 'Sound & Cries',
+            names: 'BellBlitzKing (Pokémon Sound Effects Pack: Gen 1–7), PokéAPI (Pokémon cries & data), PRSFX (Mega Evolution sound)',
+          },
+          {
+            label: 'Gen 5 Tools',
+            names:
+              'BluRosie & hg-engine contributors, White2Upgrade, swan, PW2Code, fuddlesworth (pokebw2), pret (pokeheartgold & pokeplatinum), Pokémon Showdown, Trifindo / AdAstra / Trinsic64 (DS Map Studio), Marc Robledo (Rom Patcher JS)',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'engine-3ds',
+    shortTitle: '3DS Builds',
+    anchor: 'credits-3ds',
+    kicker: 'Native Hardware · bw2-3ds',
+    title: 'Native New 3DS Builds',
+    intro:
+      'Every native New 3DS engine layer, decompilation upstream, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, and Boundless Black 2 Redux 3DS builds (bw2-3ds, GPL-3.0).',
+    iconId: 'gamepad',
+    tone: 'sky',
+    entries: [
+      {
+        id: 'bw2-3ds-project',
+        name: 'bw2-3ds',
+        author: 'William Sedlacek (wSedlacek)',
+        license: 'GPL-3.0',
+        role: 'Native New 3DS Engine',
+        details:
+          'Integrates the 4-core resident PICA200 display pipeline, 320×192→400×240 widescreen, 480×800 supersampling, HD filter_2d/filter_3d, animated 3D Kyurem HOME Menu banners, 60 FPS HD intro FMVs, C-Gear LiveSync, and the isolated compat/boundless-b2 runtime for Boundless Black 2 Enhanced & Redux.',
+        url: 'https://github.com/wSedlacek/bw2-3ds',
+        urlLabel: 'GitHub',
+        tags: ['New 3DS', 'PICA200', 'CIA / 3DSX', 'LiveSync'],
+      },
+      {
+        id: 'pokebw2',
+        name: 'pokebw2 & Its Upstreams',
+        author: 'fuddlesworth & Contributors',
+        license: 'GPL-3.0',
+        role: 'Matching BW2 Decompilation',
+        details:
+          'Fetched at build time to compile native ARM11 3DS binaries for Black 2, White 2, and Boundless Black 2. Built on an extensive community decompilation ecosystem.',
+        url: 'https://github.com/fuddlesworth/pokebw2',
+        urlLabel: 'GitHub',
+        secondaryUrl: 'https://github.com/ds-pokemon-hacking/swan',
+        secondaryUrlLabel: 'swan',
+        tags: ['Decompilation', 'GPL-3.0', 'Gen 5'],
+        roster: [
+          {
+            label: 'Names & Decomp References',
+            names:
+              'DS Pokémon Hacking (swan symbol/type/field names), pret (pokeplatinum, pokeheartgold, pokediamond, pokeemerald), ntrtwl (NitroSDK & NitroSystem reconstructions), Project-Holon (aletheia Black 1 decomp SDK object map)',
+          },
+          {
+            label: 'Decomp Tools & Converters',
+            names:
+              'AetiasHax (ds-decomp, ds-rom, decomp.aetias.com MWCC packages), encounter (objdiff, sjiswrap), decompals (wibo), simonlindholm (decomp-permuter), scurest (Apicula), ByteMatch, Michael Neuberger (nitro_cells.py from DeltaDX117/pokegrey), bjayers (Paper White 2 model/texture tools), rh-hideout (pokeemerald-expansion layout)',
+          },
+        ],
+      },
+      {
+        id: 'ezequiel-bw2-3ds',
+        name: 'Black-And-White-2-3DS',
+        author: 'Ezequiel Luppino',
+        version: 'v0.7.0',
+        license: 'GPL-3.0',
+        role: 'NitroSDK Layer & CIA Builder',
+        details:
+          'Starting codebase for the 3DS NitroSDK hardware abstraction layer (3ds_port/nitro, including ntrtwl’s ARM7 sound driver), game pipeline, data pack reader, 3D banner pipeline, and CIA packaging builder.',
+        url: 'https://github.com/EzequielLuppino/Black-And-White-2-3DS',
+        urlLabel: 'GitHub',
+        tags: ['GPL-3.0', 'NitroSDK', '3DS HAL', 'ARM7 Sound'],
+        roster: [
+          {
+            label: 'Upstream Credits',
+            names:
+              'fuddlesworth (pokebw2), GabeSud0 (pokeplatinum-3ds), pret, ntrtwl (NitroSDK ARM7 sound driver), devkitPro, Zenju (xBRZ), Sean Barrett (stb_image), Kaeru WFC (default community WFC DNS)',
+          },
+        ],
+      },
+      {
+        id: 'pokeplatinum-3ds',
+        name: 'pokeplatinum-3ds',
+        author: 'GabeSud0',
+        license: 'GPL-3.0',
+        role: 'PICA200 Display & 3D Banner',
+        details:
+          'Source of the resident GPU-composed PICA200 3D/2D display backend, PICA shaders, speed module, animated 3D HOME Menu banner workflow, and overall 3DS port architecture. Inspired by ZallaxDev’s pokeemerald-3Ds-dualscreen.',
+        url: 'https://github.com/GabeSud0/pokeplatinum-3ds',
+        urlLabel: 'GitHub',
+        secondaryUrl: 'https://github.com/ZallaxDev/pokeemerald-3Ds-dualscreen',
+        secondaryUrlLabel: 'pokeemerald-3Ds',
+        tags: ['GPL-3.0', 'PICA200', 'Compositor'],
+        roster: [
+          {
+            label: 'Upstream Credits',
+            names:
+              'pret (pokeplatinum & pokeheartgold), ZallaxDev (pokeemerald-3Ds-dualscreen), Zenju (xBRZ via HqMAME/PPSSPP), skyfloogle (pycgfx), daaaaavia (CBC-for-YANBF), scurest (Apicula), S. Christian Collins (GeneralUser GS SoundFont in upstream Platinum chime)',
+          },
+        ],
+      },
+      {
+        id: 'unowncollectables-3ds',
+        name: 'BW2 & HGSS New 3DS Ports',
+        author: 'unowncollectables',
+        license: 'GPL-3.0',
+        role: 'Save, Fog & Audio Reference',
+        details:
+          'Referenced for save-field alignment, map-load caching, DS fog rendering, logging, and multi-core New 3DS threading patterns (across Pokemon-Black2-White2-New3ds, Pokemon-HeartGold-SoulSilver-New3ds, and 3ds-platinum).',
+        url: 'https://github.com/unowncollectables/Pokemon-Black2-White2-New3ds',
+        urlLabel: 'BW2 New 3DS',
+        secondaryUrl: 'https://github.com/unowncollectables/Pokemon-HeartGold-SoulSilver-New3ds',
+        secondaryUrlLabel: 'HGSS New 3DS',
+        tags: ['Save ABI', 'Threading', 'Fog'],
+        roster: [
+          {
+            label: 'Recursive Technical References',
+            names:
+              'pokebw2, pret/pokediamond (ARM7 SND decomp), ntrtwl/NitroSDK, Martin Korth (GBATEK DS Sound docs), fincs (FeOS Sound System / FSS), CyberBotX (in_xsf), DeSmuME (GPL-2.0+ BIOS pitch reference), libctru (soc:U IPC)',
+          },
+        ],
+      },
+      {
+        id: 'frigate',
+        name: 'Frigate',
+        author: 'CallanCampos',
+        license: 'GPL-3.0',
+        role: 'SDK Audit & Save Validation',
+        details:
+          'Provided the audit map of Black 2’s hardware-facing SDK files along with replay/oracle tooling and save-integrity validation techniques.',
+        url: 'https://github.com/CallanCampos/Frigate',
+        urlLabel: 'GitHub',
+        tags: ['SDK Audit', 'Validation'],
+      },
+      {
+        id: '3ds-cia-banners-toolchain',
+        name: '3DS Toolchain & Banner',
+        author: 'devkitPro, 3DSGuy & others',
+        license: 'Zlib / MIT / 0BSD / SIL OFL',
+        role: 'Compiler, CIA & 3D Banners',
+        details:
+          'Everything that compiles, packages, and gives standalone 3DS CIA builds their HOME Menu icon, chime, and rotating 3D Kyurem banner directly from the user’s ROM.',
+        url: 'https://devkitpro.org/',
+        urlLabel: 'devkitPro',
+        secondaryUrl: 'https://github.com/3DSGuy/Project_CTR',
+        secondaryUrlLabel: 'Project_CTR',
+        tags: ['devkitARM', 'makerom', 'bannertool', 'pycgfx'],
+        roster: [
+          {
+            label: '3DS SDK & Homebrew Runtime',
+            names:
+              'devkitPro (devkitARM, libctru [zlib], citro3d [zlib], 3dstools, general-tools), Luma3DS Team (custom firmware & chainloader), Steveice10 (FBI CIA installer)',
+          },
+          {
+            label: 'CIA & 3D Banner Tools',
+            names:
+              '3DSGuy (Project_CTR / makerom v0.18.4, MIT + mbedtls [Apache-2.0], libyaml [MIT], blz [GPL]), diasurgical & Steveice10 / carstene1ns (bannertool 1.2.0, MIT), Floogle / skyfloogle (pycgfx, MIT), daaaaavia (CBC-for-YANBF, MIT HOME Menu CGFX fixes), scurest (Apicula, 0BSD NSBMD/NSBCA format docs), Black Ops One font (SIL OFL fallback generator)',
+          },
+        ],
+      },
+      {
+        id: '3ds-embedded-libs-relay',
+        name: 'Graphics Libs & Relay',
+        author: 'Zenju, Sean Barrett & others',
+        license: 'GPL-3.0 / MIT / Public Domain',
+        role: 'Upscaling, FMVs & Cloud Relay',
+        details:
+          'Embedded C graphics/video decoders powering the 3DS HD presentation pipeline plus the Rust/WebAssembly crates behind the optional pokebw-linkroom-relay WebSocket room service.',
+        url: 'https://github.com/nothings/stb',
+        urlLabel: 'stb_image',
+        secondaryUrl: 'https://github.com/phoboslab/pl_mpeg',
+        secondaryUrlLabel: 'pl_mpeg',
+        tags: ['xBRZ', 'stb_image', 'pl_mpeg', 'Rust WASM'],
+        roster: [
+          {
+            label: 'Embedded C Rendering & Media',
+            names:
+              'Zenju (xBRZ 2× pixel scaler, GPL-3.0 via HqMAME/PPSSPP), Sean Barrett (stb_image.h v2.30, Public Domain / MIT), Dominic Szablewski (pl_mpeg.h, MIT MPEG-1/MP2 decoder), Timothy Lottes (FXAA technique) & Catmull-Rom bicubic filtering',
+          },
+          {
+            label: 'LiveSync Relay Crates',
+            names:
+              'Cloudflare workers-rs (worker), serde, serde_json, p256, sha2, base64, getrandom, rand_core',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'research',
+    shortTitle: 'Research',
+    anchor: 'credits-research',
+    kicker: 'Layer 2 · Redux Doctrine',
+    title: 'Research & Inspiration',
+    intro:
+      'Layer 2 Redux’s 13-Law Doctrine, species retypes, ecology, and difficulty modes were informed by quantitative cross-generation study of the community’s best ROM hacks and competitive datasets.',
+    iconId: 'book',
+    tone: 'emerald',
+    entries: [
+      {
+        id: 'pokemon-legacy',
+        name: 'Pokémon Legacy Series',
+        author: 'SmithPlays & cRz-Shadows',
+        role: 'Design Philosophy & Pacing Inspiration',
+        details:
+          'Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy, and Stadium Legacy inspired Redux’s anti-Kaizo pacing, Johto dynamic gym scaling, learnset-first viability, purposeful in-game trades, ₽10 Repels, and self-contained in-game Strategy Pokédex.',
+        url: 'https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy',
+        urlLabel: 'Emerald Legacy',
+        secondaryUrl: 'https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy',
+        secondaryUrlLabel: 'Crystal Legacy',
+        tags: ['Legacy Philosophy', 'Johto Curve', 'Utility Dex'],
+      },
+      {
+        id: 'drayano-aphexcubed',
+        name: 'Drayano’s Redux Hacks',
+        author: 'Drayano & AphexCubed',
+        role: 'Gen 5 Benchmark & Difficulty Structure',
+        details:
+          'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, Blaze Black, FireRed Omega, and Rising Ruby / Sinking Sapphire served as key benchmarks for B2W2 encounter variety, Easy/Normal/Challenge scaling, and modernizing neglected lines.',
+        tags: ['Gen 5 Benchmark', 'Difficulty Tiers'],
+      },
+      {
+        id: 'community-romhacks',
+        name: 'Reference Hacks',
+        author: 'soupercell, Skeli & others',
+        role: 'Cross-Generation Comparative Analysis',
+        details:
+          'Public documentation and Pokédex/calc exports from Radical Red 4.1 (soupercell & JwowSquared), Inclement Emerald / Eternal X / Photonic Sun (Buffel Saft), Pokémon Unbound (Skeli), Run & Bun (dekzeh), Emerald Imperium (iriv24), Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, and Emerald Kaizo.',
+        url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
+        urlLabel: 'Radical Red Dex',
+        secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',
+        secondaryUrlLabel: 'Dynamic Expansion',
+        tags: ['Move Balance', 'Boss Synergy', 'Research'],
+      },
+      {
+        id: 'competitive-docs',
+        name: 'Research Communities',
+        author: 'Showdown, Smogon & others',
+        license: 'MIT / Community Docs',
+        role: 'Move Data & Gen 5 Docs',
+        details:
+          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc provided the Pokémon Champions (2026) move & competitive reference baseline; DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats.',
+        url: 'https://github.com/smogon/pokemon-showdown',
+        urlLabel: 'Pokémon Showdown',
+        secondaryUrl: 'https://ds-pokemon-hacking.github.io/',
+        secondaryUrlLabel: 'DS Hacking Docs',
+        tags: ['Champions 2026', 'Gen 5 Specs'],
+      },
+    ],
+  },
+  {
+    id: 'tooling',
+    shortTitle: 'Tooling',
+    anchor: 'credits-tooling',
+    kicker: 'Build, Test & Web Stack',
+    title: 'Tools & Dependencies',
+    intro:
+      'Every open-source compiler, binary patching tool, emulator, Python package, and JavaScript library powering the reproducible ROM build pipeline, headless test harnesses, and this offline PWA.',
+    iconId: 'gear',
+    tone: 'violet',
+    entries: [
+      {
+        id: 'rom-toolchain',
+        name: 'Build Toolchain',
+        author: 'LLVM, xdelta3, ndspy & others',
+        license: 'Apache-2.0 / GPL / BSD / MIT',
+        role: 'ARM9 Builds, Diffing & NARCs',
+        details:
+          'Clang/lld (armv5te-none-eabi) compiles all modular ARM9 C payloads; xdelta3 generates RFC 3284 VCDIFF patches (including chunked browser CIA/ROM patches); ndspy handles NDS ROM/NARC/NitroFS packing; Capstone disassembles ARM/Thumb verification checks; Pillow renders sprites and 3D map atlases.',
+        url: 'https://github.com/RoadrunnerWMC/ndspy',
+        urlLabel: 'ndspy',
+        secondaryUrl: 'https://github.com/jmacd/xdelta',
+        secondaryUrlLabel: 'xdelta3',
+        tags: ['LLVM', 'xdelta3', 'ndspy', 'Capstone', 'Pillow'],
+      },
+      {
+        id: 'emulators',
+        name: 'Emulators',
+        author: 'Arisotura, JesseTG & others',
+        license: 'GPL-3.0',
+        role: 'Headless NDS & 3DS Regression Testing',
+        details:
+          'libretro melonDS DS powers our headless NDS smoke suite and parallel Battle Lab (live BattleMon RAM verification), while Azahar powers headless New 3DS replay verification and NDS-vs-3DS parity contact sheets.',
+        url: 'https://melonds.kuribo64.net/',
+        urlLabel: 'melonDS',
+        secondaryUrl: 'https://azahar-emu.org/',
+        secondaryUrlLabel: 'Azahar',
+        tags: ['melonDS DS', 'libretro', 'Azahar'],
+      },
+      {
+        id: 'web-pwa-stack',
+        name: 'Web Stack',
+        author: 'Svelte, Vite, Bun & others',
+        license: 'MIT / Apache-2.0',
+        role: 'Guide, Patcher & LiveSync',
+        details:
+          'This offline-capable Strategy Guide, interactive 3D Map Atlas, 1,372-entry Pokédex, Save Inspector, and streaming Web Worker VCDIFF Patcher are built with Svelte 5, Vite, TypeScript, and Bun. jsQR (Cosmo Wolfe, Apache-2.0) decodes 3DS C-Gear LiveSync QR codes locally on-device.',
+        url: 'https://svelte.dev/',
+        urlLabel: 'Svelte 5',
+        secondaryUrl: 'https://github.com/cozmo/jsQR',
+        secondaryUrlLabel: 'jsQR',
+        tags: ['Svelte 5', 'Vite', 'TypeScript', 'Bun', 'jsQR'],
+      },
+      {
+        id: 'hosting-infra',
+        name: 'Hosting',
+        author: 'GitHub & Cloudflare',
+        role: 'PWA Hosting & LiveSync Relay',
+        details:
+          'GitHub Pages serves this static Strategy Guide & PWA at boundless.pokebw.dev; Cloudflare Workers hosts the optional ephemeral LiveSync Cloud Mirror relay for 3DS save-state synchronization when direct LAN TLS is unavailable.',
+        url: 'https://pages.github.com/',
+        urlLabel: 'GitHub Pages',
+        secondaryUrl: 'https://workers.cloudflare.com/',
+        secondaryUrlLabel: 'Cloudflare Workers',
+        tags: ['Static PWA', 'LiveSync Relay'],
+      },
+    ],
+  },
+  {
+    id: 'ai',
+    shortTitle: 'AI',
+    anchor: 'credits-ai',
+    kicker: 'Development Transparency',
+    title: 'AI Attributions',
+    intro:
+      'Boundless Black 2 Enhanced & Redux, the bw2-3ds 3DS builds, and this Strategy Guide PWA were directed, reviewed, and hardware-tested by William Sedlacek with extensive AI-assisted engineering, auditing, and UI iteration — alongside upstream 3DS projects that publish their own AI disclosures.',
+    iconId: 'sparkle',
+    tone: 'rose',
+    entries: [
+      {
+        id: 'ai-claude',
+        name: 'Claude Opus 5.5',
+        author: 'Anthropic',
+        role: 'ARM9 C & 3DS Porting',
+        details:
+          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting in bw2-3ds, Redux 13-Law validation scripts, and Strategy Guide architecture.',
+        url: 'https://www.anthropic.com/claude',
+        urlLabel: 'Anthropic Claude',
+        tags: ['Anthropic', 'Claude Opus 5.5', 'C / ARM9', '3DS'],
+      },
+      {
+        id: 'ai-openai',
+        name: 'GPT-6.1 Sol',
+        author: 'OpenAI',
+        role: 'Balance & Parity Audits',
+        details:
+          'Conducted deep multi-pass technical and balance audits across Layer 2 Redux (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as bw2-3ds save-ABI and DS-vs-3DS parity reviews.',
+        url: 'https://openai.com/',
+        urlLabel: 'OpenAI',
+        tags: ['OpenAI', 'GPT-6.1 Sol', 'Audits', 'Verification'],
+      },
+      {
+        id: 'ai-gemini',
+        name: 'Gemini 4 Neon',
+        author: 'Google DeepMind',
+        role: 'Guide UI & UX',
+        details:
+          'Assisted with Strategy Guide PWA interface design, responsive layout polish, Universal Search & Credits integration, offline i18n coverage, documentation updates, and automated verification.',
+        url: 'https://deepmind.google/models/gemini/',
+        urlLabel: 'Google DeepMind Gemini',
+        tags: ['Google DeepMind', 'Gemini 4 Neon', 'Strategy Guide'],
+      },
+      {
+        id: 'ai-harnesses',
+        name: 'T3 Code, Antigravity & Cursor',
+        author: 'Coding harnesses',
+        role: 'Agentic Development',
+        details:
+          'T3 Code orchestrated isolated git worktrees, multi-model delegation, and review loops across bw2-boundless and bw2-3ds; Antigravity and Cursor provided interactive agentic editing environments. Every change is verified by deterministic Python validators, Bun test suites, headless melonDS/Azahar tests, and physical New 3DS XL testing.',
+        tags: ['T3 Code', 'Antigravity', 'Cursor', 'Human-Directed'],
+      },
+      {
+        id: 'ai-upstream-disclosures',
+        name: 'Upstream AI Disclosures',
+        author: 'GabeSud0 & unowncollectables',
+        role: 'Disclosed by Our 3DS Sources',
+        details:
+          'Several upstream 3DS engine projects we build upon or reference also publish explicit AI disclosures, carried forward here for full transparency across the dependency chain.',
+        tags: ['Upstream Transparency', 'Claude', 'Codex', 'Grok'],
+        wide: true,
+        roster: [
+          {
+            label: 'pokeplatinum-3ds (AI_DISCLOSURE.md)',
+            names:
+              'GabeSud0 discloses development assistance from Anthropic Claude for C backend work, hardware research, and build fixes (all PR-reviewed, CI-built, and tested in Azahar / New 3DS hardware; zero AI-generated game art)',
+          },
+          {
+            label: 'Pokemon-Black2-White2-New3ds (README.md)',
+            names:
+              'unowncollectables discloses development with Anthropic Claude, with early assistance from OpenAI Codex and xAI Grok',
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const ALL_CREDITS_FLAT: ReadonlyArray<CreditEntry> = CREDIT_GROUPS.flatMap((g) => g.entries);

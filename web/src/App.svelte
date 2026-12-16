@@ -15,7 +15,7 @@
   import GuideModal from './components/GuideModal.svelte';
   import Toast from './components/Toast.svelte';
   import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded } from './lib/data';
-  import { mountGuideEngine, setPatcherLoader, setProfileLoader } from './lib/guide-engine';
+  import { mountGuideEngine, setCreditsLoader, setPatcherLoader, setProfileLoader } from './lib/guide-engine';
   import { initPwa } from './lib/pwa';
   import { appState, queuePatcherDrop, showGuideToast } from './lib/state.svelte';
   import { classifyDroppedFiles, extractDroppedFiles, isFileDragEvent } from './lib/drop-router';
@@ -27,6 +27,9 @@
   let PatcherComp = $state.raw<Component<any> | null>(null);
   let _patcherLoadPromise: Promise<void> | null = null;
 
+  let CreditsComp = $state.raw<Component<any> | null>(null);
+  let _creditsLoadPromise: Promise<void> | null = null;
+
   let globalDragActive = $state(false);
   let _globalDragDepth = 0;
 
@@ -35,6 +38,21 @@
   }
   if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'patcher' || location.hash === '#vol-patcher' || location.hash === '#view-patcher')) {
     loadPatcherSuite();
+  }
+  if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'credits' || location.hash === '#vol-credits' || location.hash === '#view-credits' || location.hash.startsWith('#credits-'))) {
+    loadCreditsSuite();
+  }
+
+  function loadCreditsSuite(): Promise<void> {
+    if (CreditsComp) return Promise.resolve();
+    if (!_creditsLoadPromise) {
+      _creditsLoadPromise = import('./components/CreditsView.svelte')
+        .then((mod) => {
+          CreditsComp = mod.default;
+        })
+        .catch(() => {});
+    }
+    return _creditsLoadPromise;
   }
 
   function loadPatcherSuite(): Promise<void> {
@@ -107,6 +125,7 @@
   onMount(() => {
     setProfileLoader(loadProfileSuite);
     setPatcherLoader(loadPatcherSuite);
+    setCreditsLoader(loadCreditsSuite);
     mountGuideEngine();
     initPwa();
     (window as any).__bb2HandleDroppedFiles = handleDroppedFiles;
@@ -197,6 +216,11 @@
   <div id="view-patcher" hidden={appState.view !== 'patcher'}>
     {#if PatcherComp}
       <PatcherComp />
+    {/if}
+  </div>
+  <div id="view-credits" hidden={appState.view !== 'credits'}>
+    {#if CreditsComp}
+      <CreditsComp />
     {/if}
   </div>
   <Footer />
