@@ -5826,7 +5826,7 @@ function positionTopMenu(w) {
   if (window.innerWidth <= 720) {
     const tr = btn.getBoundingClientRect();
     const popW = pop.offsetWidth || pop.getBoundingClientRect().width || 278;
-    const { top, left } = computeTopMenuPosition(tr, popW, window.innerWidth, 8, 6);
+    const { top, left } = computeTopMenuPosition(tr, popW, window.innerWidth, 8, 12);
     pop.style.top = top + 'px';
     pop.style.left = left + 'px';
     pop.style.right = 'auto';
