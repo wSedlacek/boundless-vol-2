@@ -718,6 +718,41 @@ INTRO_BW1_TEXT_UPDATES: dict[int, list[int]] = {
 }
 
 
+def _gen5_dialogue(text: str) -> list[int]:
+    """Encode dialogue with \\n (next line), [SCROLL] (BE00) and [PAGE] (BE01) into Gen 5 codewords (no terminator)."""
+    codes: list[int] = []
+    for part in re.split(r'(\[SCROLL\]|\[PAGE\])', text):
+        if part == '[SCROLL]':
+            codes += [0xF000, 0xBE00, 0x0000]
+        elif part == '[PAGE]':
+            codes += [0xF000, 0xBE01, 0x0000]
+        else:
+            codes += [0xFFFE if ch == '\n' else ord(ch) for ch in part]
+    return codes
+
+
+# Key System unlock messages (a/0/0/2[67]): explain what Easy / Challenge Mode actually do
+# instead of the vanilla Infrared key-trading blurb (Mom hands both keys over in Aspertia, a/0/5/6[856]).
+_EASY_MODE_EXPLAIN = (
+    'Easy Mode turns off level caps\nand lets you use Bag items[SCROLL]\nin Trainer battles.[PAGE]\n'
+    'You can also pick the Shift\nbattle style, and Trainers\'[SCROLL]\nPokémon will be lower level.[PAGE]'
+)
+_CHALLENGE_MODE_EXPLAIN = (
+    'Like Normal Mode, it has level\ncaps, the Set battle style, and[SCROLL]\nno Bag items in Trainer battles.[PAGE]\n'
+    'But Trainers\' Pokémon will be\nhigher level, and Gym Leaders[SCROLL]\nand bosses bring tougher teams.[PAGE]'
+)
+KEY_SYSTEM_UNLOCK_TEXT_UPDATES: dict[int, list[int]] = {
+    # Key received via Unova Link Key System
+    85: _gen5_dialogue('The Easy Key opened\nthe lock.[PAGE]\nEasy Mode can now\nbe selected.[PAGE]\n' + _EASY_MODE_EXPLAIN),
+    86: _gen5_dialogue('The Challenge Key opened\nthe lock.[PAGE]\nChallenge Mode can now\nbe selected.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
+    # Key obtained in the field
+    89: _gen5_dialogue('Obtained the Easy Key.[PAGE]\nEasy Mode can now\nbe selected.[PAGE]\n' + _EASY_MODE_EXPLAIN),
+    90: _gen5_dialogue('Obtained the Challenge Key.[PAGE]\nChallenge Mode can now\nbe selected.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
+    107: _gen5_dialogue('Obtained the Easy Key.[PAGE]\n' + _EASY_MODE_EXPLAIN),
+    108: _gen5_dialogue('Obtained the Challenge Key.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
+}
+
+
 def patch_gen5_text_table(raw: bytes, replacements: dict[int, str | list[int]]) -> bytes:
     """Replace or append specific strings in a single-section Gen 5 text container, preserving all other entries verbatim."""
     sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
@@ -2284,8 +2319,9 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         n002_bb.files[idx] = bytes(n002_def.files[idx])
     n002_bb.files[54] = patch_gen5_text_table(bytes(n002_bb.files[54]), INTRO_BW1_TEXT_UPDATES)
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
+    n002_bb.files[67] = patch_gen5_text_table(bytes(n002_bb.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
     rom_bb.files[fid_002_bb] = n002_bb.save()
-    print(f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375]')
+    print(f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375] + {len(KEY_SYSTEM_UNLOCK_TEXT_UPDATES)} Key System unlock explanations [67]')
 
     # 1b. Definitive Edition moves, learnsets, egg moves, animations, and TM120-125 compatibility/items/mart
     # Assert a/0/1/6 ONLY modifies TM bitfield bytes 40..51 (no stat/ability/type changes!)
