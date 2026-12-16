@@ -6,6 +6,7 @@ import {
   PARITY_SUBPAGE_IDS,
   REF_PAGES,
   TOOL_PAGES,
+  DEFAULT_REF_PAGE_ID,
   hashForToolPage,
   isToolAnchor,
   resolveRefPageId,
@@ -23,7 +24,11 @@ describe('page-routes: separate appendices and tool pages', () => {
       expect(refIds.has(id)).toBe(true);
       expect(resolveRefPageId(id)).toBe(id);
     }
-    expect(resolveRefPageId('vol-ref')).toBe('');
+    // Legacy hub hashes open the first appendix — no All Appendices hub page
+    expect(DEFAULT_REF_PAGE_ID).toBe('controls-options');
+    expect(resolveRefPageId('vol-ref')).toBe('controls-options');
+    expect(resolveRefPageId('view-ref')).toBe('controls-options');
+    expect(resolveRefPageId('')).toBe('controls-options');
     expect(resolveRefPageId('grotto-5')).toBe('app-grottos');
     expect(resolveRefPageId('leg-reshiram')).toBe('app-legends');
     expect(resolveRefPageId('ki-lucarionite')).toBe('app-megastones');
@@ -77,6 +82,10 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(walkSvelte).toContain('GUIDE_TO_REF_SET');
     expect(refSvelte).toContain('appState.activeRefPage');
     expect(refSvelte).toContain('data-parity-page');
+    // No All Appendices hub / subpage bar — appendices are header-nav only (same as Tools)
+    expect(refSvelte).not.toContain('All Appendices');
+    expect(refSvelte).not.toContain('subpage-bar');
+    expect(refSvelte).not.toContain('ref-hub');
 
     // Sync & all tools live in distinct standalone panes without shared mega-subtabs
     expect(profHtml).not.toContain('class="pf-subtabs"');

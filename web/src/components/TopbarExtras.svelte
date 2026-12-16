@@ -455,7 +455,7 @@
           <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg>
           <span>Damage Calc</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => jumpRef('vol-ref')}>
+        <button type="button" class="qx-mob-item" onclick={() => jumpRef('controls-options')}>
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-book" /></svg>
           <span>Appendices</span>
         </button>

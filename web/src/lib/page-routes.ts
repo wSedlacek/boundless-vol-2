@@ -248,12 +248,15 @@ export function isRefSubAnchor(anchorId: string): boolean {
   );
 }
 
+/** Legacy hub hashes — Reference pages are header-nav only, no All Appendices hub. */
+export const DEFAULT_REF_PAGE_ID = REF_PAGES[0]?.id || 'controls-options';
+
 export function resolveRefPageId(
   anchorId: string,
   idMap?: Record<string, string> | null,
 ): string {
   const clean = (anchorId || '').replace(/^#/, '');
-  if (!clean || clean === 'vol-ref' || clean === 'view-ref') return '';
+  if (!clean || clean === 'vol-ref' || clean === 'view-ref') return DEFAULT_REF_PAGE_ID;
   if (REF_PAGE_BY_ID[clean]) return clean;
   if (clean === 'app-parity-ref') return 'app-wild-held';
   if (clean.startsWith('mart-')) return 'app-econ';
@@ -273,6 +276,10 @@ export function resolveRefPageId(
     if (secId === 'app-parity-ref') return 'app-wild-held';
   }
   return '';
+}
+
+export function hashForRefPage(pageId: string): string {
+  return REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
 }
 
 export type ToolPageId =

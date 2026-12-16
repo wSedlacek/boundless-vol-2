@@ -5873,7 +5873,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     { id: 'toc', title: 'Map & Table of Contents', color: '#fbbf24', area: 'intro' },
   ];
   const refAnchors = [
-    { id: 'vol-ref', title: 'Reference Compendium', color: '#a855f7' },
+    { id: 'controls-options', title: 'Controls, Bag & QoL Options', color: '#a855f7' },
     { id: 'app-tms', title: 'Appendix A · TM01–TM199', color: '#a855f7' },
     { id: 'app-grottos', title: 'Appendix B · Hidden Grottos (20)', color: '#10b981' },
     { id: 'app-econ', title: 'Appendix C · PokéMarts & Shops', color: '#f59e0b' },
@@ -6261,7 +6261,8 @@ function setGuideView(view, targetId) {
       nowDot.style.background = '#a855f7';
       nowDot.style.boxShadow = '0 0 8px #a855f7';
     }
-    const desiredHash = '#' + (cleanTgt && cleanTgt !== 'view-ref' ? cleanTgt : (pageId || 'vol-ref'));
+    const hubAlias = !cleanTgt || cleanTgt === 'vol-ref' || cleanTgt === 'view-ref';
+    const desiredHash = '#' + (hubAlias ? (pageId || 'controls-options') : cleanTgt);
     if (location.hash !== desiredHash) {
       try { history.replaceState(null, '', desiredHash); } catch(e) {}
     }
