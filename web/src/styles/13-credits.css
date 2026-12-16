@@ -58,6 +58,24 @@
   text-wrap: pretty;
 }
 
+.cred-inline-link {
+  color: #0369a1;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+.cred-inline-link:hover {
+  color: #0ea5e9;
+}
+html[data-theme="dark"] .cred-inline-link {
+  color: #7dd3fc;
+}
+html[data-theme="dark"] .cred-inline-link:hover {
+  color: #bae6fd;
+}
+
 .cred-meta {
   margin: 2px 0 0;
   display: flex;
