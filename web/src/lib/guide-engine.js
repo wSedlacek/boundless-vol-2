@@ -3263,7 +3263,7 @@ function renderDexSheet(p, tm, activeTab) {
       const isStab = mv[2] !== 0 && p.t.includes(mv[1]);
       const stabTag = isStab ? '&nbsp;<span class="mcb-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
       return `<tr class="clk-row" data-move-link="${mid}">` +
-        `<td><b>${esc(mv[0])}</b>${stabTag}${mv[6] ? `<div class="dex-mv-desc">${esc(mv[6])}</div>` : ''}</td>` +
+        `<td><b>${esc(mv[0])}</b>${stabTag}<div class="dex-mv-desc">${mv[6] ? esc(mv[6]) : ''}</div></td>` +
         `<td>${tpill(mv[1])}</td><td>${catImg(mv[2])}</td><td><b>${bp}</b></td><td>${acc}</td><td>${mv[5] || '—'}</td></tr>`;
     }).join('');
   }
@@ -3354,7 +3354,7 @@ function renderDexSheet(p, tm, activeTab) {
   const effTab = availTabs.includes(activeTab) ? activeTab : (hasActMvs ? 'act' : 'ls');
 
   const lsFoot = hasPreEvo
-    ? '💡 Move Relearner (Mistralton City): recall moves from earlier evolutionary stages too!'
+    ? '💡 Pokémon Summary Move Relearner: recall level-up moves from earlier evolutionary stages anytime!'
     : '💡 Click any move for full Power, Accuracy, Effect & compatible learners.';
   const isParty = Boolean(tm && tm.kind === 'party');
   const footByTab = {
@@ -3798,18 +3798,15 @@ function balanceDexSheetCols() {
           const realRows = Array.from(tb.rows);
           const hasEmptyMsg = realRows.length === 1 && realRows[0].querySelector('.dex-mv-empty');
           if (realRows.length > 0 && !hasEmptyMsg) {
-            const thH = 0;
             const colSpan = _visCols(actTbl);
-            const usedH = tb.offsetHeight || (realRows.length * 28);
-            const padH = 28;
-            const remH = wrapH - thH - usedH;
-            const padN = remH >= padH ? Math.floor(remH / padH) : 0;
-            if (padN > 0) {
-              let padHtml = '';
-              for (let k = 0; k < padN; k++) {
-                padHtml += `<tr class="ls-pad-row" aria-hidden="true"><td colspan="${colSpan}" style="height:${padH}px">&nbsp;</td></tr>`;
-              }
-              tb.insertAdjacentHTML('beforeend', padHtml);
+            const usedH = tb.offsetHeight || 0;
+            const remH = wrapH - usedH;
+            // One invisible filler absorbs leftover height — no stubby fake rows
+            if (remH >= 8) {
+              tb.insertAdjacentHTML(
+                'beforeend',
+                `<tr class="ls-pad-row is-slot-fill" aria-hidden="true"><td colspan="${colSpan}" style="height:${Math.floor(remH)}px"></td></tr>`,
+              );
             }
           }
         }

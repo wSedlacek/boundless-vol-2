@@ -168,7 +168,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         ],
         'secrets': [
             ('Mistralton Cave', 'Surf east on Route 6 to explore Mistralton Cave (requires Flash & Strength for deeper floors; Guidance Chamber holds Zamazenta in postgame!).'),
-            ('Mistralton Move Relearner', 'The Move Relearner lives in the house right beside Mistralton’s runway—and Heart Scales cost only ₽1,000! She can also recall moves from earlier evolutionary stages, so evolving early never locks you out of pre-evolution moves.'),
+            ('Mistralton Move Relearner', 'The runway NPC still trades Heart Scales (₽1,000 in the Tier 3 Mart) if you prefer her—but Boundless already relearns level-up moves, including earlier evolutionary stages, from the Pokémon Summary screen anytime.'),
             ('Route 6 Heal & Big Nugget', 'Rest at the free heal house east of Route 6’s bridge before surfing to Mistralton Cave. Inside Chargestone Cave, push the floating magnetic stones toward blue boulders to clear paths, and talk to the Nugget Man & Boy on B1F for both a free Nugget and Big Nugget!'),
             ('Route 7 Heals & Freebies', 'Beat Nurse Dixie on Celestial Tower 3F for free heals, and check Route 7’s Eastern House for a free heal plus Tornadus/Thundurus/Landorus Pokédex entries. In Mistralton City, visit the TM Collector (HP Ups) and the Cargo Service Worker (5 Net Balls if you have a Flying or Psychic Pokémon in your party)!'),
             ('Hidden TM40 Aerial Ace', 'In Mistralton’s greenhouse garden, find the hidden treasure (Map Pin 1) from the kids with the Ducklett for TM40 Aerial Ace.'),
@@ -457,7 +457,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'headline': 'Amanita’s HA Eevee',
             'summary': 'Amanita’s Champion gift Eevee arrives at Lv 64 with its Hidden Ability (Cute Charm), unlocking premier HA paths like Storm Drain Vaporeon, Quick Feet Jolteon, Guts Flareon, Inner Focus Umbreon, and Sap Sipper Leafeon! *(Note: Pixilate Sylveon and Magic Bounce Espeon use Slot 1—so breed/catch a standard Eevee or use Bill’s Slot-1 Eevee for those two!)* Unlimited Tier 5 League Mart Stones let you evolve it immediately.',
             'nature': 'Modest/Timid (Vaporeon, Jolteon, Glaceon, Espeon) · Bold/Calm (Umbreon) · Adamant/Jolly (Flareon, Leafeon)',
-            'ability_tip': 'Guts Flareon + Flame Orb and Storm Drain Vaporeon / Sap Sipper Leafeon shine immediately out of the box with Amanita’s Hidden Ability; using an Evolution Stone never locks you out of level-up moves, and the Move Relearner can recall Eevee’s earlier moves too!',
+            'ability_tip': 'Guts Flareon + Flame Orb and Storm Drain Vaporeon / Sap Sipper Leafeon shine immediately out of the box with Amanita’s Hidden Ability; using an Evolution Stone never locks you out of level-up moves, and the Summary Move Relearner can recall Eevee’s earlier moves too!',
             'matchups': 'Tailor-made postgame wildcard for Unova R2 Rematches, Ultra Space, and all three Johto Acts.',
             'key_tms': ['TM30 Shadow Ball', 'TM29 Psychic', 'TM53 Energy Ball', 'TM105 Dazzling Gleam', 'TM13 Ice Beam', 'TM35 Flamethrower'],
         },
@@ -531,7 +531,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'headline': 'Bill’s Eevee',
             'summary': 'Missed a second Eeveelution earlier? Bill’s Eevee lets you add another tailored specialist—such as Toxic/Foul Play wall **Umbreon**, speedy **Jolteon**, bulky **Vaporeon**, or **Glaceon**—using unlimited Tier 5 League Mart Evolution Stones!',
             'nature': 'Calm/Careful (Umbreon) · Timid (Jolteon/Espeon) · Modest (Sylveon/Glaceon)',
-            'ability_tip': 'With unlimited Evolution Stones from the Pokémon League Mart and ₽1,000 Heart Scales at Mistralton’s Move Relearner, you can evolve Bill’s Eevee immediately and load its full move kit in 60 seconds.',
+            'ability_tip': 'With unlimited Evolution Stones from the Pokémon League Mart and the Summary Move Relearner, you can evolve Bill’s Eevee immediately and load its full move kit in 60 seconds.',
             'matchups': 'Customize to cover your exact Johto League & Mt. Silver weak spots (Umbreon walls Will/Karen; Jolteon outspeeds Lance’s Gyarados/Salamence).',
             'key_tms': ['TM30 Shadow Ball', 'TM06 Toxic', 'TM24 Thunderbolt', 'TM13 Ice Beam', 'TM105 Dazzling Gleam', 'TM17 Protect'],
         },
@@ -935,7 +935,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Redux Shortcuts</h5>
         <ul class="ts-ul">
           <li><b>No Trade-Evo Hassle:</b> Classic trade evolutions work solo using a {item_img_fn('Linking Cord')} <b>Linking Cord</b> (or by using the evolution item directly—like Metal Coat on Onix/Scyther!).</li>
-          <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets your Pokémon learn key moves <b>2–5 levels earlier</b>. By contrast, evolving with an <b>Evolution Stone or Item</b> never slows down your level-up moves—and you can always visit the <b>Move Relearner</b> in Mistralton City (₽1,000 Heart Scales) to recall moves from earlier evolutionary stages!</li>
+          <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets your Pokémon learn key moves <b>2–5 levels earlier</b>. By contrast, evolving with an <b>Evolution Stone or Item</b> never slows down your level-up moves—and the built-in <b>Pokémon Summary Move Relearner</b> can recall moves from earlier evolutionary stages anytime (no trip to Mistralton required)!</li>
           <li><b>SELECT Quick Menu:</b> Press <b>SELECT</b> anywhere in the overworld for instant <b>Portable PC</b>, persistent <b>Change Season</b> (Spring/Summer/Autumn/Winter/Auto), and <b>Auto Run</b>!</li>
           <li><b>Battle HUD &amp; Level Caps:</b> Battle Type Icons stay visible at all times, Move buttons show live effectiveness pills, fleeing a wild Shiny triggers a safety warning, and <b>Edge EXP</b> prevents accidentally overleveling past the current Gym’s Level Cap!</li>
         </ul>

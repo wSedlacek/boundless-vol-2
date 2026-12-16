@@ -10939,7 +10939,7 @@ def main() -> None:
       </div>
       <ul class="ctl-list">
         <li><b>Main Menu (<code>X</code>):</b> Opens Pokémon, Bag, Pokédex, Trainer Card, Save, and Options.</li>
-        <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Move Relearner remembers moves from earlier stages too!</li>
+        <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Pokémon Summary Move Relearner recalls earlier-stage level-up moves anytime!</li>
         <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽1,000) unlock right after Badge 1.</li>
         <li><b>One-Handed Play:</b> Set <b>Button Mode: L=A</b> in Options to confirm menus and battles comfortably with your left hand.</li>
       </ul>

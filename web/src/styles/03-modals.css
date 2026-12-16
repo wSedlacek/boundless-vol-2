@@ -926,18 +926,32 @@ html[data-theme="dark"] .gm-loc-chip.gm-loc-link:hover::after { color: #fbbf24; 
 .ls-tbl:not(.ls-tbl-mvs) td:nth-child(7) { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
 .ls-tbl.ls-tbl-mvs th,
 .ls-tbl.ls-tbl-mvs td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.ls-tbl.ls-tbl-mvs tbody tr:not(.ls-pad-row) td { vertical-align: top; padding-top: 8px; padding-bottom: 8px; }
 .ls-tbl.ls-tbl-mvs td:first-child { white-space: normal; word-break: break-word; min-width: 0; }
 .ls-tbl.ls-tbl-mvs th:nth-child(2),
-.ls-tbl.ls-tbl-mvs td:nth-child(2) { width: 52px; padding: 4px 4px; text-align: center; overflow: visible; text-overflow: clip; }
+.ls-tbl.ls-tbl-mvs td:nth-child(2) { width: 52px; padding-left: 4px; padding-right: 4px; text-align: center; overflow: visible; text-overflow: clip; }
 .ls-tbl.ls-tbl-mvs th:nth-child(3),
-.ls-tbl.ls-tbl-mvs td:nth-child(3) { width: 48px; padding: 4px 4px; text-align: center; overflow: visible; text-overflow: clip; }
+.ls-tbl.ls-tbl-mvs td:nth-child(3) { width: 48px; padding-left: 4px; padding-right: 4px; text-align: center; overflow: visible; text-overflow: clip; }
 .ls-tbl.ls-tbl-mvs th:nth-child(4),
 .ls-tbl.ls-tbl-mvs td:nth-child(4) { width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
 .ls-tbl.ls-tbl-mvs th:nth-child(5),
 .ls-tbl.ls-tbl-mvs td:nth-child(5) { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
 .ls-tbl.ls-tbl-mvs th:nth-child(6),
 .ls-tbl.ls-tbl-mvs td:nth-child(6) { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
-.dex-mv-desc { font-size: 10.5px; color: #475569; line-height: 1.35; margin-top: 2px; font-weight: 500; }
+.dex-mv-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 10.5px;
+  color: #475569;
+  line-height: 1.35;
+  margin-top: 3px;
+  font-weight: 500;
+  min-height: calc(1.35em * 2);
+  max-height: calc(1.35em * 2);
+}
 .dex-retype-banner { font-size: 11.5px; color: #be185d; margin-bottom: 6px; background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 7px; padding: 5px 9px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .dex-retype-pills { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
 .ls-wrap { max-height: 290px; overflow-y: auto; overflow-x: hidden; border: 1px solid #e2e8f0; border-radius: 6px; }

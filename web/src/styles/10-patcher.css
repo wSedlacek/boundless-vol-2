@@ -352,6 +352,37 @@
   gap: 9px;
 }
 
+.pform-fixed-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.pform-fixed-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pform-fixed-copy b {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.pform-fixed-copy span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
 .pform-choice {
   appearance: none;
   text-align: left;
@@ -1280,12 +1311,27 @@ button.patch-readiness-cta:active {
 }
 
 .patch-btn-sec {
-  background: var(--paper);
-  border-color: var(--line);
-  color: var(--ink);
-  padding: 7px 13px;
-  font-size: 12px;
   align-self: flex-start;
+  min-height: 40px;
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%);
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(16, 185, 129, 0.28);
+}
+
+.patch-btn-sec:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px rgba(16, 185, 129, 0.36);
+}
+
+.patch-btn-sec .ui-ic {
+  color: #ecfdf5;
 }
 
 /* Progress & Alerts */
@@ -1293,35 +1339,130 @@ button.patch-readiness-cta:active {
 .patch-prog-wrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .patch-bar {
   width: 100%;
-  height: 7px;
+  height: 8px;
   border-radius: 999px;
-  background: var(--line);
+  background: rgba(148, 163, 184, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
 .patch-bar-lg {
-  height: 10px;
+  height: 12px;
 }
 
 .patch-bar-fill {
+  position: relative;
   height: 100%;
-  background: linear-gradient(90deg, #f59e0b 0%, #0ea5e9 55%, #10b981 100%);
-  transition: width 0.12s linear;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f59e0b 0%, #38bdf8 48%, #34d399 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  transition: width 0.18s ease-out;
+}
+
+.patch-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.35) 48%,
+    transparent 66%
+  );
+  background-size: 220% 100%;
+  animation: patch-bar-sheen 1.6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes patch-bar-sheen {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patch-bar-fill::after { animation: none; }
 }
 
 .patch-bar-lbl,
 .patch-prog-meta {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 11.5px;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
   color: var(--muted);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.patch-prog-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.patch-prog-stats {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: #047857;
+  letter-spacing: 0.01em;
+}
+
+/* Fixed build dock footer — same footprint idle / busy / done */
+.patch-build-slot {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.patch-build-slot > .is-slot {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.patch-action-cta {
+  min-width: 216px;
+}
+
+.patch-hint-bar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.patch-hint-bar.is-idle {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.patch-hint-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.patch-hint-msg span {
+  min-width: 0;
 }
 
 .patch-alert {
@@ -1359,13 +1500,14 @@ button.patch-readiness-cta:active {
 }
 
 .patch-done {
-  padding: 13px 15px;
-  border-radius: 11px;
-  background: rgba(16, 185, 129, 0.08);
+  padding: 14px 15px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.05) 100%);
   border: 1px solid rgba(16, 185, 129, 0.42);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .pd-hdr {
@@ -1388,6 +1530,20 @@ button.patch-readiness-cta:active {
 .pd-stats {
   font-size: 11.5px;
   color: var(--muted);
+}
+
+.pd-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.pd-actions .patch-btn-sec {
+  align-self: auto;
 }
 
 /* Post-Build Play / Install Card */
@@ -1537,6 +1693,16 @@ html[data-theme='dark'] .patch-status-pill.is-sky {
   background: rgba(56, 189, 248, 0.14);
   border-color: rgba(56, 189, 248, 0.38);
   color: #7dd3fc;
+}
+
+html[data-theme='dark'] .pform-fixed-opt {
+  background: rgba(24, 24, 32, 0.9);
+  border-color: #2b2b36;
+}
+
+html[data-theme='dark'] .pform-fixed-opt {
+  background: rgba(24, 24, 32, 0.9);
+  border-color: #2b2b36;
 }
 
 html[data-theme='dark'] .pform-choice {
@@ -1772,6 +1938,48 @@ html[data-theme='dark'] .patch-btn-primary:disabled {
   border: 1.5px dashed #3f3f4a;
   box-shadow: none;
   opacity: 1;
+}
+
+html[data-theme='dark'] .patch-btn-sec {
+  color: #042f2e;
+  background: linear-gradient(135deg, #34d399 0%, #10b981 48%, #059669 100%);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(16, 185, 129, 0.32);
+}
+
+html[data-theme='dark'] .patch-btn-sec:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 24px rgba(16, 185, 129, 0.42);
+}
+
+html[data-theme='dark'] .patch-btn-sec .ui-ic {
+  color: #042f2e;
+}
+
+html[data-theme='dark'] .patch-bar {
+  background: rgba(39, 39, 50, 0.9);
+  border-color: rgba(63, 63, 74, 0.7);
+}
+
+html[data-theme='dark'] .patch-prog-detail {
+  color: #e4e4e7;
+}
+
+html[data-theme='dark'] .patch-prog-stats {
+  color: #6ee7b7;
+}
+
+html[data-theme='dark'] .patch-hint-bar {
+  background: rgba(24, 24, 32, 0.9);
+  border-color: rgba(63, 63, 74, 0.85);
+}
+
+html[data-theme='dark'] .patch-done {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.05) 100%);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+html[data-theme='dark'] .pd-actions {
+  border-top-color: rgba(52, 211, 153, 0.22);
 }
 
 html[data-theme='dark'] .patch-alert-err,
