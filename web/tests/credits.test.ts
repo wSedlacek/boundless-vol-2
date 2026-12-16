@@ -153,11 +153,25 @@ describe('Credits & Attributions completeness', () => {
     expect(b4yaGuide?.url).toBe('https://b4yaa.github.io/boundless-black-2/docs/profile/');
     expect(b4yaGuide?.urlLabel?.toLowerCase()).toContain('b4yaa.github.io');
     expect(b4yaGuide?.details).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
-    expect(b4yaGuide?.secondaryUrl).toBe('https://github.com/B4Yaa/BB2-LiveSync');
+    expect(b4yaGuide?.secondaryUrl).toBe('https://b4yaa.github.io/boundless-black-2/');
+
+    const b4yaLiveSync = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-livesync-tech');
+    expect(b4yaLiveSync?.name).toBe('BB2 Live Sync Tech');
+    expect(b4yaLiveSync?.url).toBe('https://b4yaa.github.io/boundless-black-2/');
+    expect(b4yaLiveSync?.secondaryUrl).toBe('https://github.com/B4Yaa/BB2-LiveSync');
+    expect(b4yaLiveSync?.details.toLowerCase()).toContain('live sync technology');
+    expect(b4yaLiveSync?.details).toContain('https://github.com/B4Yaa/BB2-LiveSync');
+    expect(b4yaLiveSync?.tags?.some((t) => /live sync/i.test(t))).toBe(true);
+
     const tooling = CREDIT_GROUPS.find((g) => g.id === 'tooling');
+    expect(tooling?.intro).toContain('https://b4yaa.github.io/boundless-black-2/');
+    expect(tooling?.intro).toContain('https://github.com/B4Yaa/BB2-LiveSync');
     expect(tooling?.intro).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
     expect(tooling?.entries[0]?.id).toBe('b4ya-community-guide');
+    expect(tooling?.entries[1]?.id).toBe('b4ya-livesync-tech');
     const creditsView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/CreditsView.svelte'), 'utf-8');
+    expect(creditsView).toContain('https://b4yaa.github.io/boundless-black-2/');
+    expect(creditsView).toContain('https://github.com/B4Yaa/BB2-LiveSync');
     expect(creditsView).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
 
     const seenIds = new Set<string>();
