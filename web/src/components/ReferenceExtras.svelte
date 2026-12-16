@@ -11,8 +11,11 @@
   import { ensureCoreLoaded, ensureDexLoaded, DEX_BY_I, MOVES } from '../lib/data';
   import { MON_IMG, TYPES, BLANK_GIF, ensureSpritePackLoaded } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
+  import { normItemAnchorKey } from '../lib/specific-anchors';
   import { t, onLangChange } from '../lib/i18n';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+
+  let { activePage = '' }: { activePage?: string } = $props();
 
   let tutorsData = $state<TutorsDataset | null>(null);
   let facilitiesData = $state<FacilitiesDataset | null>(null);
@@ -28,15 +31,73 @@
   // Battle Facilities state
   let activeVenueId = $state('subway');
   let facQuery = $state('');
+  let pendingSubtarget = $state('');
 
   const w = () => window as any;
 
+  async function applySubtarget(rawId: string) {
+    const id = (rawId || '').replace(/^#/, '');
+    if (!id) return;
+    if (id.startsWith('tutor-')) {
+      const moveId = Number(id.slice('tutor-'.length));
+      if (!tutorsData) {
+        pendingSubtarget = id;
+        return;
+      }
+      tutorFilter = 'all';
+      tutorQuery = '';
+      if (Number.isFinite(moveId) && moveId > 0) expandedTutorId = moveId;
+      await tick();
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el && typeof w().scrollToAnchor === 'function') {
+          w().scrollToAnchor(el, { behavior: 'instant', centerIfSmall: true, flashClass: 'warp-jump-hi', updateHash: false });
+        }
+      });
+    } else if (id.startsWith('fac-')) {
+      const venueId = id.slice('fac-'.length);
+      if (!facilitiesData) {
+        pendingSubtarget = id;
+        return;
+      }
+      if (facilitiesData.venues.some((v) => v.id === venueId)) {
+        activeVenueId = venueId;
+        facQuery = '';
+      }
+      await tick();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (id.startsWith('note-ki-') || id.startsWith('note-mech-')) {
+      if (!refNotesData) {
+        pendingSubtarget = id;
+        return;
+      }
+      await tick();
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el && typeof w().scrollToAnchor === 'function') {
+          w().scrollToAnchor(el, { behavior: 'instant', centerIfSmall: true, flashClass: 'warp-jump-hi', updateHash: false });
+        }
+      });
+    }
+  }
+
   onMount(() => {
-    return onLangChange(() => { langTick++; });
+    const onSub = (ev: Event) => {
+      const id = (ev as CustomEvent<{ id?: string }>).detail?.id || '';
+      if (id) void applySubtarget(id);
+    };
+    window.addEventListener('bb2:ref-subtarget', onSub);
+    const unsubLang = onLangChange(() => { langTick++; });
+    return () => {
+      window.removeEventListener('bb2:ref-subtarget', onSub);
+      unsubLang();
+    };
   });
 
   $effect(() => {
-    if (appState.view === 'ref' && !loaded) {
+    const isExtraActive =
+      activePage === 'app-tutors' || activePage === 'app-facilities' || activePage === 'app-v110-notes';
+    if (appState.view === 'ref' && isExtraActive && !loaded) {
       loaded = true;
       Promise.all([
         ensureTutorsLoaded(),
@@ -49,18 +110,12 @@
         tutorsData = td;
         facilitiesData = fd;
         refNotesData = rn;
-        // Re-pin scroll if the user jumped directly into Appendix J/K/L while datasets were loading
-        const hashId = (location.hash || '').replace(/^#/, '');
-        if (appState.view === 'ref' && (hashId === 'app-tutors' || hashId === 'app-facilities' || hashId === 'app-v110-notes')) {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              if (typeof w().scrollToAnchor === 'function') {
-                w().scrollToAnchor(hashId, { behavior: 'instant', centerIfSmall: false, updateHash: false });
-              }
-              if (typeof w()._refreshJourneyBar === 'function') w()._refreshJourneyBar();
-            });
-          });
-        } else if (typeof w()._refreshJourneyBar === 'function') {
+        const sub = pendingSubtarget || (location.hash || '').replace(/^#/, '');
+        pendingSubtarget = '';
+        if (sub.startsWith('tutor-') || sub.startsWith('fac-') || sub.startsWith('note-ki-') || sub.startsWith('note-mech-')) {
+          void applySubtarget(sub);
+        }
+        if (typeof w()._refreshJourneyBar === 'function') {
           requestAnimationFrame(() => w()._refreshJourneyBar());
         }
       }).catch(() => {});
@@ -117,7 +172,7 @@
   }
 
   async function sendToCalc(venueId: string, trainerId: string) {
-    if (typeof w().setGuideView === 'function') w().setGuideView('profile');
+    if (typeof w().setGuideView === 'function') w().setGuideView('profile', 'tool-calc');
     // Wait briefly if profile suite is lazy-loading
     const trySend = () => {
       if (typeof w().pfLoadFacilityTrainerIntoCalc === 'function') {
@@ -137,7 +192,7 @@
 </script>
 
 <!-- Appendix J: Move Tutors Directory (69 Moves) + Shard Farming Helper -->
-<section class="appendix ref-extra-sec" id="app-tutors">
+<section class="appendix ref-extra-sec" id="app-tutors" hidden={activePage !== 'app-tutors'}>
   <div class="sec-hdr">
     <div class="sec-eyebrow">Volume 1 · Appendix J · ROM-Extracted Move Tutor Compendium</div>
     <h2>{langTick >= 0 ? t('ref.tutors') : 'Move Tutors Directory (69 Moves)'}</h2>
@@ -202,7 +257,7 @@
         </thead>
         <tbody>
           {#each filteredTutors as m (m.id)}
-            <tr class="tutor-row" onclick={() => { expandedTutorId = expandedTutorId === m.id ? null : m.id; }}>
+            <tr id="tutor-{m.id}" class="tutor-row" onclick={() => { expandedTutorId = expandedTutorId === m.id ? null : m.id; }}>
               <td>
                 <button type="button" class="clk-inline" onclick={(e) => { e.stopPropagation(); openMove(m.id); }}>
                   <b>{m.name}</b>
@@ -252,7 +307,7 @@
 </section>
 
 <!-- Appendix K: Battle Facilities Roster Browser (7 Venues · 230 Trainers) -->
-<section class="appendix ref-extra-sec" id="app-facilities">
+<section class="appendix ref-extra-sec" id="app-facilities" hidden={activePage !== 'app-facilities'}>
   <div class="sec-hdr">
     <div class="sec-eyebrow">Volume 1 · Appendix K · Battle Venues &amp; Competitive Rosters</div>
     <h2>{langTick >= 0 ? t('ref.facilities') : 'Battle Facilities Roster Browser'}</h2>
@@ -371,7 +426,7 @@
 </section>
 
 <!-- Appendix L: Essential Key Items, Charms, Evolution Scrolls & v1.1.0 Mechanics -->
-<section class="appendix ref-extra-sec" id="app-v110-notes">
+<section class="appendix ref-extra-sec" id="app-v110-notes" hidden={activePage !== 'app-v110-notes'}>
   <div class="sec-hdr">
     <div class="sec-eyebrow">Volume 1 · Appendix L · v1.0.10 / v1.1.0 Key Items, Charms &amp; Mechanics</div>
     <h2>Essential Key Items, Evolution Scrolls &amp; Game Mechanics Notes</h2>
@@ -383,7 +438,7 @@
   {:else}
     <div class="ref-notes-grid">
       {#each refNotesData.keyItems as item}
-        <div class="ref-note-card">
+        <div class="ref-note-card" id="note-ki-{normItemAnchorKey(item.name)}">
           <div class="ref-note-top">
             <b>{item.name}</b>
             <span class="pf-pill">{item.category}</span>
@@ -396,7 +451,7 @@
 
     <div class="ref-mech-grid">
       {#each refNotesData.mechanicsNotes as note}
-        <div class="ref-mech-card">
+        <div class="ref-mech-card" id="note-mech-{normItemAnchorKey(note.title)}">
           <div class="ref-mech-ttl"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb" /></svg> <b>{note.title}</b></div>
           <p>{note.detail}</p>
         </div>

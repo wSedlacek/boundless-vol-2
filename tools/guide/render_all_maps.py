@@ -14,6 +14,7 @@ import concurrent.futures
 import json
 import math
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -710,6 +711,372 @@ def main() -> None:
         1239: 'Ice Path (B1F)',
     }
 
+    # Curated building interior titles & floor names (Gyms, landmarks, multi-floor buildings)
+    INTERIOR_CURATED_NAMES: dict[int, tuple[str, str]] = {
+        # zid: (full_title, short_floor_tab_label) — ONLY ROM-verified names (Gym trainers, place names, text banks)
+        436:  ("Aspertia Gym (Lobby)", "Lobby"),
+        489:  ("Aspertia Gym (Cheren)", "Arena"),
+        455:  ("Virbank Gym (Lobby)", "Lobby"),
+        502:  ("Virbank Gym (Roxie)", "Stage"),
+        29:   ("Castelia Gym (Burgh)", "Gym"),
+        42:   ("Passerby Analytics HQ", "HQ"),
+        44:   ("Battle Company (Lobby)", "Lobby"),
+        45:   ("Battle Company (47F)", "47F"),
+        46:   ("Battle Company (Upper Floor)", "Upper"),
+        48:   ("GAME FREAK HQ (22F)", "22F"),
+        57:   ("Medal Office (2F)", "2F"),
+        63:   ("Nimbasa Gym (Elesa)", "Gym"),
+        98:   ("Driftveil Gym (Clay)", "Gym"),
+        108:  ("Mistralton Gym (Skyla)", "Gym"),
+        121:  ("Opelucid Gym (Drayden)", "Gym"),
+        473:  ("Humilau Gym (Marlon)", "Gym"),
+        1076: ("Olivine Gym (Jasmine)", "Gym"),
+        1087: ("Cianwood Gym (Chuck)", "Gym"),
+        1098: ("Ecruteak Gym (Morty)", "Gym"),
+        1100: ("Kimono Dance Theater", "Theater"),
+        1110: ("Violet Gym (Falkner)", "Gym"),
+        1125: ("Azalea Gym (Lobby)", "Lobby"),
+        1126: ("Azalea Gym (Bugsy)", "Arena"),
+        1138: ("Goldenrod Dept. Store (1F)", "1F"),
+        1139: ("Goldenrod Dept. Store (2F)", "2F"),
+        1140: ("Goldenrod Dept. Store (3F)", "3F"),
+        1141: ("Goldenrod Dept. Store (4F)", "4F"),
+        1142: ("Goldenrod Dept. Store (5F)", "5F"),
+        1143: ("Goldenrod Dept. Store (Rooftop)", "Roof"),
+        1146: ("Goldenrod Gym (Whitney)", "Gym"),
+        1162: ("Mahogany Gym (Lobby)", "Lobby"),
+        1163: ("Mahogany Gym (Pryce)", "Arena"),
+        1172: ("Blackthorn Gym (Clair)", "Gym"),
+        1198: ("Indigo Plateau (Lobby)", "Lobby"),
+        1199: ("Indigo Plateau \u2014 Will's Room", "Will"),
+        1200: ("Indigo Plateau \u2014 Koga's Room", "Koga"),
+        1201: ("Indigo Plateau \u2014 Bruno's Room", "Bruno"),
+        1202: ("Indigo Plateau \u2014 Karen's Room", "Karen"),
+    }
+
+    # Elevator-only floors (no warp-table entry; reached via shared elevator script)
+    EXTRA_INTERIOR_EDGES: dict[int, list[int]] = {
+        44: [45, 46],   # Battle Company lobby -> elevator floors (text bank: "Battle Company")
+        45: [44, 46],
+        46: [44, 45],
+    }
+
+    GYM_BOSS_ANCHORS: dict[int, str] = {
+        436: 'boss-cheren', 489: 'boss-cheren',
+        455: 'boss-roxie',  502: 'boss-roxie',
+        29:  'boss-burgh',
+        63:  'boss-elesa',
+        98:  'boss-clay',
+        108: 'boss-skyla',
+        121: 'boss-drayden',
+        473: 'boss-marlon',
+        1087: 'boss-chuck',
+        1076: 'boss-jasmine',
+        1098: 'boss-morty',
+        1110: 'boss-falkner',
+        1125: 'boss-bugsy', 1126: 'boss-bugsy',
+        1146: 'boss-whitney',
+        1162: 'boss-pryce', 1163: 'boss-pryce',
+        1172: 'boss-clair',
+    }
+
+    # Discover all meaningful building interior zones reachable from rendered cities/routes/dungeons!
+    _castelia_roots: dict[int, tuple[str, str]] = {}
+    for _cz in range(28, 41):
+        _ca = struct.unpack_from('<H', zdata, _cz * 48 + 2)[0]
+        if _ca * 10 + 10 <= len(area_raw) and struct.unpack_from('<HHHB', area_raw, _ca * 10)[3]:
+            _castelia_roots[_cz] = ('ch-3', 'Castelia City')
+    _ext_root_meta: dict[int, tuple[str, str]] = {}
+    for _ch_i, _specs_i in CHAPTER_MAP_SPECS:
+        for _zi, _ti, _si in _specs_i:
+            _ext_root_meta[_zi] = (_ch_i, _ti)
+    for _cz, _cm in _castelia_roots.items():
+        _ext_root_meta.setdefault(_cz, _cm)
+
+    def _quick_scan_zone(z: int) -> dict:
+        out = {'tr': 0, 'tr_names': [], 'it': [], 'hi': [], 'gf': 0, 'st': 0, 'heal': False, 'warps': [], 'is_ext': False, 'pname': '', 'renderable': False}
+        if z >= n_zones:
+            return out
+        rec_z = zdata[z * 48:(z + 1) * 48]
+        a_id, m_id, s_id = struct.unpack_from('<HHH', rec_z, 2)
+        _, e_id = struct.unpack_from('<HH', rec_z, 20)
+        p_id = struct.unpack_from('<H', rec_z, 26)[0] & 0x3FF
+        out['pname'] = places[p_id] if p_id < len(places) else ''
+        if a_id * 10 + 10 <= len(area_raw):
+            _, _, _, ext_b = struct.unpack_from('<HHHB', area_raw, a_id * 10)
+            out['is_ext'] = bool(ext_b)
+        if m_id < len(mat_narc.files):
+            md_z = bytes(mat_narc.files[m_id])
+            if len(md_z) >= 8:
+                hh_z, mw_z, mh_z = struct.unpack_from('<IHH', md_z, 0)
+                nc_z = mw_z * mh_z
+                cids_z = struct.unpack_from(f'<{nc_z}I', md_z, 8)
+                zids_z = struct.unpack_from(f'<{nc_z}I', md_z, 8 + nc_z * 4) if hh_z else [z] * nc_z
+                for ci_z, cid_z in enumerate(cids_z):
+                    if cid_z != 0xFFFFFFFF and cid_z < len(map_narc.files) and (not hh_z or zids_z[ci_z] == z):
+                        out['renderable'] = True
+                        break
+        if e_id >= len(ent_narc.files):
+            return out
+        ed_z = bytes(ent_narc.files[e_id])
+        if len(ed_z) < 8:
+            return out
+        nb_z, nn_z, nw_z, _nt_z = ed_z[4], ed_z[5], ed_z[6], ed_z[7]
+        zscr_z = bytes(scr_narc.files[s_id]) if s_id < len(scr_narc.files) else b''
+        p_z = 8
+        for _ in range(nb_z):
+            if p_z + 20 > len(ed_z):
+                break
+            b_scr, b_cond, _, b_isr, _ = BG_STRUCT.unpack_from(ed_z, p_z)
+            p_z += 20
+            if not b_isr and b_cond == 2 and b_scr >= 8000:
+                dec_b = decode_script_item(f1241, b_scr - 8000, is_hidden=True)
+                if dec_b:
+                    out['hi'].append(item_names[dec_b[0]] if dec_b[0] < len(item_names) else f'Item #{dec_b[0]}')
+        seen_t_z = set()
+        for _ in range(nn_z):
+            if p_z + 36 > len(ed_z):
+                break
+            _, n_mod, _, _, _, n_scr, _, _, _, _, _, _, n_isr, _ = NPC_STRUCT.unpack_from(ed_z, p_z)
+            p_z += 36
+            if n_isr:
+                continue
+            if 3000 <= n_scr < 7000:
+                tid_z = n_scr - (5000 if n_scr >= 5000 else 3000)
+                if tid_z not in seen_t_z:
+                    seen_t_z.add(tid_z)
+                    out['tr'] += 1
+                    out['tr_names'].append(trainer_summary(tid_z)['name'])
+            elif n_mod == 110:
+                dec_n = decode_script_item(f1240, n_scr - 7000 + 1, is_hidden=False) if 7000 <= n_scr < 8000 else (
+                    decode_script_item(zscr_z, n_scr, is_hidden=False) if 1 <= n_scr < 2000 and zscr_z else None
+                )
+                if dec_n:
+                    out['it'].append(item_names[dec_n[0]] if dec_n[0] < len(item_names) else f'Item #{dec_n[0]}')
+            elif 1 <= n_scr < 2000 and zscr_z:
+                inf_n = analyze_script_entry(zscr_z, n_scr, op_fmts, len(lut.species_names), len(item_names))
+                if inf_n:
+                    for tid_n in sorted(set(inf_n['trainers'])):
+                        if tid_n not in seen_t_z:
+                            seen_t_z.add(tid_n)
+                            out['tr'] += 1
+                            out['tr_names'].append(trainer_summary(tid_n)['name'])
+                    for iid_n, _ in inf_n['items']:
+                        if iid_n:
+                            out['it'].append(item_names[iid_n] if iid_n < len(item_names) else f'Item #{iid_n}')
+                    if inf_n['gifts'] or inf_n['eggs']:
+                        out['gf'] += 1
+                    if inf_n['statics']:
+                        out['st'] += 1
+                    if inf_n['heals']:
+                        out['heal'] = True
+        for _ in range(nw_z):
+            if p_z + 20 > len(ed_z):
+                break
+            dzn_z, _, _, _, w_isr, w_u = WARP_STRUCT.unpack_from(ed_z, p_z)
+            p_z += 20
+            if w_isr or dzn_z == 0xFFFF or dzn_z >= n_zones or dzn_z == z:
+                continue
+            wxp_z, _, wzp_z = struct.unpack_from('<3H', w_u, 0)
+            if wxp_z == 0 and wzp_z >= 60000:
+                continue
+            out['warps'].append(dzn_z)
+        for ex_dzn in EXTRA_INTERIOR_EDGES.get(z, ()):
+            if ex_dzn not in out['warps']:
+                out['warps'].append(ex_dzn)
+        return out
+
+    def _is_connector(sc: dict) -> bool:
+        # Pass-through gates/tunnels linking two different outdoor maps stay regular route warps (never modals!)
+        _tg = set()
+        for _w in sc['warps']:
+            if _w in _ext_root_meta:
+                _tg.add(32 if _w in _castelia_roots else _w)
+        return len(_tg) >= 2
+
+    _int_parent: dict[int, tuple[int, int, int]] = {}  # zid -> (immediate_parent, root_ext_zid, depth)
+    _int_entry_root: dict[int, int] = {}  # zid -> top-level depth-1 building entry zid
+    _int_scans: dict[int, dict] = {}
+    _int_q: deque[tuple[int, int, int, int]] = deque()
+    for _rz in sorted(_ext_root_meta):
+        _rsc = _quick_scan_zone(_rz)
+        for _dzn in dict.fromkeys(_rsc['warps']):
+            if _dzn in _ext_root_meta or _dzn in _int_parent:
+                continue
+            _dsc = _quick_scan_zone(_dzn)
+            if not _dsc['renderable']:
+                continue
+            if _dsc['is_ext'] and _dzn not in INTERIOR_CURATED_NAMES:
+                continue
+            if _dzn not in INTERIOR_CURATED_NAMES and _is_connector(_dsc):
+                continue
+            _int_scans[_dzn] = _dsc
+            _canon_root = 32 if _rz in _castelia_roots else _rz
+            _int_parent[_dzn] = (_canon_root, _canon_root, 1)
+            _int_entry_root[_dzn] = _dzn
+            _int_q.append((_dzn, _canon_root, _dzn, 1))
+
+    while _int_q:
+        _cz, _root_z, _entry_z, _dep = _int_q.popleft()
+        if _dep >= 6:
+            continue
+        _csc = _int_scans[_cz]
+        for _dzn in dict.fromkeys(_csc['warps']):
+            if _dzn in _ext_root_meta or _dzn in _int_parent:
+                continue
+            _dsc = _quick_scan_zone(_dzn)
+            if not _dsc['renderable']:
+                continue
+            if _dsc['is_ext'] and _dzn not in INTERIOR_CURATED_NAMES:
+                continue
+            if _dzn not in INTERIOR_CURATED_NAMES and _is_connector(_dsc):
+                continue
+            _int_scans[_dzn] = _dsc
+            _int_parent[_dzn] = (_cz, _root_z, _dep + 1)
+            _int_entry_root[_dzn] = _entry_z
+            _int_q.append((_dzn, _root_z, _entry_z, _dep + 1))
+
+    # Keep every curated building/Gym, every interior with trainers/items/hidden/gifts/statics,
+    # plus all intermediate lobbies/floors along the path from an exterior doorway!
+    _kept_interiors: set[int] = set()
+    for _iz, _isc in _int_scans.items():
+        _has_poi = bool(_isc['tr'] or _isc['it'] or _isc['hi'] or _isc['gf'] or _isc['st'])
+        if (_iz in INTERIOR_CURATED_NAMES) or _has_poi:
+            _cur = _iz
+            while _cur in _int_parent:
+                _kept_interiors.add(_cur)
+                _par, _rt, _dp = _int_parent[_cur]
+                if _par in _ext_root_meta:
+                    break
+                _cur = _par
+
+    # Group kept floors by their depth-1 entry building so multi-floor buildings get crisp floor tabs!
+    _building_groups: dict[int, list[int]] = defaultdict(list)
+    for _iz in sorted(_kept_interiors, key=lambda z: (_int_parent[z][2], z)):
+        _building_groups[_int_entry_root[_iz]].append(_iz)
+
+    interior_meta_by_zid: dict[int, dict] = {}
+    _used_lbls_by_root: dict[int, set[str]] = defaultdict(set)
+
+    def _summarize_pois(zids_list: list[int]) -> str:
+        t_tot = sum(_int_scans[z]['tr'] for z in zids_list if z in _int_scans)
+        i_tot = sum(len(_int_scans[z]['it']) + len(_int_scans[z]['hi']) for z in zids_list if z in _int_scans)
+        g_tot = sum(_int_scans[z]['gf'] + _int_scans[z]['st'] for z in zids_list if z in _int_scans)
+        parts = []
+        if t_tot:
+            parts.append(f'{t_tot} Trainer{"s" if t_tot != 1 else ""}')
+        if i_tot:
+            parts.append(f'{i_tot} Item{"s" if i_tot != 1 else ""}')
+        if g_tot:
+            parts.append(f'{g_tot} Special')
+        if len(zids_list) > 1:
+            parts.append(f'{len(zids_list)} Floors')
+        return ' · '.join(parts)
+
+    for _entry_z, _grp_zids in sorted(_building_groups.items()):
+        _par0, _root_z, _ = _int_parent[_entry_z]
+        _rch, _rtitle = _ext_root_meta.get(_root_z, ('ch-1', 'Unova'))
+        _rbase = _rtitle.split('(', 1)[0].split('—', 1)[0].strip()
+        # Pick clean base name for the building
+        if _entry_z in INTERIOR_CURATED_NAMES:
+            _b_base = INTERIOR_CURATED_NAMES[_entry_z][0].split('(', 1)[0].strip()
+        elif _entry_z in INTRA_FLOOR_NAMES:
+            _b_base = INTRA_FLOOR_NAMES[_entry_z]
+            _used_lbls_by_root[_root_z].add(_b_base.lower())
+        else:
+            _esc = _int_scans[_entry_z]
+            _epn = _esc['pname']
+            _all_tr = sum(_int_scans[z]['tr'] for z in _grp_zids)
+            _all_it = [it for z in _grp_zids for it in (_int_scans[z]['it'] + _int_scans[z]['hi'])]
+            _all_gf = sum(_int_scans[z]['gf'] + _int_scans[z]['st'] for z in _grp_zids)
+            _is_settlement = any(k in _rtitle.lower() for k in (
+                'city', 'town', 'village', 'plateau', 'route', 'resort', 'mall', 'bay', 'ranch',
+                'studios', 'avenue', 'park', 'pwt', 'laboratory', 'lab', 'house',
+            ))
+            # Dominant trainer class across all floors (e.g. 'Team Flare Grunt' -> hideout)
+            _cls_cnt: dict[str, int] = defaultdict(int)
+            for _gz in _grp_zids:
+                for _tn in _int_scans[_gz]['tr_names']:
+                    _parts_tn = str(_tn).split()
+                    if len(_parts_tn) >= 2:
+                        _cls_cnt[' '.join(_parts_tn[:-1])] += 1
+            _top_cls = max(_cls_cnt.items(), key=lambda kv: kv[1]) if _cls_cnt else ('', 0)
+            if _esc['heal'] and not _all_tr:
+                _b_base = 'Pokémon Center' if any(k in _rtitle.lower() for k in ('city', 'town', 'plateau')) else 'Rest House'
+            elif _epn and _epn.lower() != _rbase.lower() and not _epn.startswith('－'):
+                _b_base = _epn
+            elif not _is_settlement:
+                _b_base = f'{_rbase} — Inner Area'
+            elif _top_cls[1] >= 3 and 'grunt' in _top_cls[0].lower():
+                _b_base = f'{_top_cls[0].rsplit(" ", 1)[0]} Hideout'
+            elif _all_tr > 0:
+                _b_base = 'Battle House'
+            elif _all_gf > 0:
+                _b_base = 'Gift House'
+            elif _all_it:
+                _first_it = _all_it[0]
+                if len(_first_it) <= 15:
+                    _b_base = f'House ({_first_it})'
+                else:
+                    _b_base = 'Item House'
+            else:
+                _b_base = 'Building'
+            # Disambiguate duplicate generic names in the same city/route
+            _cand = _b_base
+            _suf_n = 2
+            while _cand.lower() in _used_lbls_by_root[_root_z]:
+                _cand = f'{_b_base} #{_suf_n}'
+                _suf_n += 1
+            _b_base = _cand
+            _used_lbls_by_root[_root_z].add(_b_base.lower())
+
+        # Assign per-floor titles & tab labels
+        _floors_meta: list[dict] = []
+        _seen_fl_lbls: dict[str, int] = defaultdict(int)
+        for _fi, _fz in enumerate(_grp_zids):
+            if _fz in INTERIOR_CURATED_NAMES:
+                _ftitle, _flbl = INTERIOR_CURATED_NAMES[_fz]
+            elif _fz in INTRA_FLOOR_NAMES and len(_grp_zids) > 1:
+                _ftitle = INTRA_FLOOR_NAMES[_fz]
+                _m_fl = re.search(r'\(([^)]+)\)\s*$', _ftitle)
+                _flbl = (_m_fl.group(1) if _m_fl else _ftitle).replace(' Cavern', '')
+            else:
+                _fdep = _int_parent[_fz][2]
+                _flbl = f'{_fdep}F' if len(_grp_zids) > 1 else 'Interior'
+                _seen_fl_lbls[_flbl] += 1
+                if _seen_fl_lbls[_flbl] > 1:
+                    _flbl = f'{_flbl}-{chr(64 + _seen_fl_lbls[_flbl])}'
+                _ftitle = f'{_b_base} ({_flbl})' if len(_grp_zids) > 1 else _b_base
+            _floors_meta.append({'z': _fz, 'l': _flbl, 't': _ftitle})
+
+        _grp_poi_sub = _summarize_pois(_grp_zids)
+        for _fm in _floors_meta:
+            _fz = _fm['z']
+            _is_gym = _fz in GYM_BOSS_ANCHORS or _entry_z in GYM_BOSS_ANCHORS
+            _is_cave_area = not any(k in _rtitle.lower() for k in (
+                'city', 'town', 'village', 'plateau', 'route', 'resort', 'mall', 'bay', 'ranch',
+                'studios', 'avenue', 'park', 'pwt', 'laboratory', 'lab', 'house',
+            ))
+            _door_ico = '🏛' if _is_gym else ('🪜' if _is_cave_area else '🏠')
+            _door_lbl = f'{_door_ico} {_b_base}'
+            interior_meta_by_zid[_fz] = {
+                'ch': _rch,
+                'title': _fm['t'],
+                'base_name': _b_base,
+                'door_label': _door_lbl,
+                'floor_label': _fm['l'],
+                'parent_zid': _root_z,
+                'parent_title': _rtitle,
+                'entry_zid': _entry_z,
+                'floors': [{'z': x['z'], 'l': x['l']} for x in _floors_meta] if len(_floors_meta) > 1 else [],
+                'boss_anchor': GYM_BOSS_ANCHORS.get(_fz) or GYM_BOSS_ANCHORS.get(_entry_z) or '',
+                'group_sub': _grp_poi_sub,
+                'self_sub': _summarize_pois([_fz]),
+                'is_gym': _is_gym,
+            }
+
+    print(f'[maps] Discovered {len(interior_meta_by_zid)} building interior zones across {len(_building_groups)} buildings')
+
     def _short_floor_label(src_title: str, dst_zid: int, fallback_dpname: str) -> str:
         dst_full = rendered_zid_to_title.get(dst_zid) or INTRA_FLOOR_NAMES.get(dst_zid) or fallback_dpname
         # If both share the same dungeon prefix (e.g. "Johto Victory Road (3F)" -> "Johto Victory Road (2F)"),
@@ -791,7 +1158,7 @@ def main() -> None:
                 if _lwi_ref in _lwi_to_letter:
                     warp_pair_letter[(_sz, _wi)] = _lwi_to_letter[_lwi_ref]
 
-    def prepare_zone_job(ch_id: str, zid: int, title: str, subtitle: str) -> dict | None:
+    def prepare_zone_job(ch_id: str, zid: int, title: str, subtitle: str, is_interior_modal: bool = False) -> dict | None:
         if zid >= n_zones:
             return None
         rec = zdata[zid * 48:(zid + 1) * 48]
@@ -1031,42 +1398,53 @@ def main() -> None:
                             if evk not in seen_npc_ev:
                                 seen_npc_ev.add(evk)
                                 raw_pins.append({'kind': 'gift', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': f'Gift: {lbl}', 'sub': m0 or 'Talk to claim Gift Pokémon'})
-                        elif info['items']:
-                            seen_it = set()
-                            for iid, qty in info['items']:
-                                if iid in seen_it or iid == 0:
-                                    continue
-                                seen_it.add(iid)
-                                iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
-                                lbl = f'{qty}× {iname} (NPC)' if qty > 1 else f'{iname} (NPC)'
-                                evk = ('npc_item', scr, iid)
-                                if evk not in seen_npc_ev:
-                                    seen_npc_ev.add(evk)
-                                    raw_pins.append({'kind': 'item', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': lbl, 'item': iname})
-                        elif info['trainers']:
-                            tids = sorted(set(info['trainers']))
-                            tnames = sorted(set(trainer_summary(t)['name'] for t in tids))
-                            evk = ('npc_tr', scr, tuple(tnames[:2]))
-                            if evk not in seen_npc_ev:
-                                seen_npc_ev.add(evk)
-                                sub_t = trainer_summary(tids[0])['team']
-                                raw_pins.append({'kind': 'event', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': f'Battle: {" / ".join(tnames[:2])}', 'sub': sub_t or m0})
+                        elif info['trainers'] or info['items']:
+                            if info['trainers']:
+                                tids = sorted(set(info['trainers']))
+                                for tid_s in tids:
+                                    if tid_s in seen_tr:
+                                        continue
+                                    seen_tr.add(tid_s)
+                                    ts_s = trainer_summary(tid_s)
+                                    raw_pins.append({
+                                        'kind': 'trainer',
+                                        'gx': float(gx), 'gz': float(gz), 'gy': gy,
+                                        'dir': DIR_ARROWS.get(dr, '•'),
+                                        'sight': p0,
+                                        'label': ts_s['name'],
+                                        'fmt': ts_s['fmt'],
+                                        'team': ts_s['team'],
+                                        'ace': ts_s['ace'],
+                                        'tid': tid_s,
+                                    })
+                            if info['items']:
+                                seen_it = set()
+                                for iid, qty in info['items']:
+                                    if iid in seen_it or iid == 0:
+                                        continue
+                                    seen_it.add(iid)
+                                    iname = item_names[iid] if iid < len(item_names) else f'Item #{iid}'
+                                    lbl = f'{qty}× {iname} (NPC)' if qty > 1 else f'{iname} (NPC)'
+                                    evk = ('npc_item', scr, iid)
+                                    if evk not in seen_npc_ev:
+                                        seen_npc_ev.add(evk)
+                                        raw_pins.append({'kind': 'item', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': lbl, 'item': iname})
                         elif info['heals']:
                             evk = ('heal', scr)
                             if evk not in seen_npc_ev:
                                 seen_npc_ev.add(evk)
                                 raw_pins.append({'kind': 'event', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': 'Full Party Healer', 'sub': m0 or 'Talk to fully heal your party'})
 
-                # Warps: Route / Dungeon / Gate exits + Intra-Dungeon Ladders, Stairs & Sub-Floor Connections!
-                # Keyed by (label, dest_zid) so clicks scroll straight to rendered destination floors!
+                # Warps: Route / Dungeon / Gate exits + Building Interior Door Warps + Intra-Building Floors!
                 warp_groups: dict[tuple[str, int], list[tuple[float, float, float]]] = defaultdict(list)
+                interior_warp_groups: dict[tuple[str, int], list[tuple[float, float, float]]] = defaultdict(list)
                 _is_dungeon_zone = (not is_ext) or any(
                     k in title.lower() for k in (
                         'cave', 'tunnel', 'sewer', 'passage', 'tower', 'victory road',
                         'chasm', 'mountain', 'complex', 'pinwheel', 'mt. silver', 'ice path', 'whirl',
                     )
                 )
-                # Explicit same-city Gym Door & Landmark Warps (so every Gym #1-16 + Nimbasa Amusement Park is pinned on its city map!)
+                # Explicit same-city Gym Door & Landmark Warps (Gyms now open their interior map modal!)
                 _SPECIAL_CITY_WARPS: dict[tuple[int, int], tuple[str, str | None, int | None]] = {
                     # (src_zid, dest_zid): (label, anchor_th, target_zid)
                     (427, 436):  ('🏛 Gym #1 (Cheren)',         'boss-cheren',  None),
@@ -1077,7 +1455,7 @@ def main() -> None:
                     (64,  62):   ('← Nimbasa City',             None,           62),
                     (96,  98):   ('🏛 Gym #5 (Clay)',           'boss-clay',    None),
                     (107, 108):  ('🏛 Gym #6 (Skyla)',          'boss-skyla',   None),
-                    (120, 123):  ('🏛 Gym #7 (Drayden)',        'boss-drayden', None),
+                    (120, 121):  ('🏛 Gym #7 (Drayden)',        'boss-drayden', None),
                     (465, 473):  ('🏛 Gym #8 (Marlon)',         'boss-marlon',  None),
                     (1079, 1087):('🏛 Johto Gym #1 (Chuck)',    'boss-chuck',   None),
                     (1024, 1076):('🏛 Johto Gym #2 (Jasmine)',  'boss-jasmine', None),
@@ -1109,19 +1487,37 @@ def main() -> None:
                     wx_px, wy_px, wz_px, _ww, _wh, _u0a = struct.unpack_from('<6H', u)
                     if wx_px == 0 and wz_px >= 60000:
                         continue  # skip invalid/unused dummy warp coordinates (e.g. Celestial Tower 0xFFFF)
+                    wpt = (wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px - 0x10000 if wy_px >= 0x8000 else wy_px))  # warp Y is signed int16
                     if (zid, dzn) in _SPECIAL_CITY_WARPS:
                         _slbl, _sth, _stz = _SPECIAL_CITY_WARPS[(zid, dzn)]
-                        _key_dzn = _stz if _stz is not None else dzn
-                        warp_groups[(_slbl, _key_dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
-                        if _sth:
-                            _special_warp_th[(_slbl, _key_dzn)] = _sth
+                        if dzn in interior_meta_by_zid and _stz is None:
+                            interior_warp_groups[(_slbl, dzn)].append(wpt)
+                        else:
+                            _key_dzn = _stz if _stz is not None else dzn
+                            warp_groups[(_slbl, _key_dzn)].append(wpt)
+                            if _sth:
+                                _special_warp_th[(_slbl, _key_dzn)] = _sth
                         continue
-                    if dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
+                    if not is_interior_modal and dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
                         rd_z, rd_lbl = _GATE_TARGET_REDIRECT[dzn]
-                        warp_groups[(f'→ {rd_lbl}', rd_z)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                        warp_groups[(f'→ {rd_lbl}', rd_z)].append(wpt)
+                        continue
+                    # Building interior modal warp (either exterior door -> building OR floor -> floor inside building!)
+                    if dzn in interior_meta_by_zid:
+                        im_dst = interior_meta_by_zid[dzn]
+                        if is_interior_modal:
+                            _fl_lbl = im_dst['floor_label'] if im_dst['entry_zid'] == interior_meta_by_zid[zid]['entry_zid'] else im_dst['title']
+                            interior_warp_groups[(f'→ {_fl_lbl}', dzn)].append(wpt)
+                        else:
+                            interior_warp_groups[(im_dst['door_label'], dzn)].append(wpt)
                         continue
                     dpid = struct.unpack_from('<H', zdata, dzn * 48 + 26)[0] & 0x3FF
                     dpname = places[dpid] if dpid < len(places) else ''
+                    # Interior exit door back to exterior city/route!
+                    if is_interior_modal:
+                        _ex_lbl = rendered_zid_to_title.get(dzn) or dpname or 'Exit'
+                        warp_groups[(f'← Exit ({_ex_lbl})', dzn)].append(wpt)
+                        continue
                     # Disambiguate Castelia Sewers warps so Castelia Park & Back Alley are clearly labeled!
                     if zid == 495:
                         if dzn == 500:
@@ -1133,7 +1529,7 @@ def main() -> None:
                     if not dpname or dpname.startswith('－'):
                         continue
                     if dpname == pname:
-                        # Skip town house doors on exterior cities/routes; KEEP all rendered intra-dungeon ladders/stairs/sub-floors!
+                        # Skip non-POI empty town doors; keep all rendered intra-dungeon ladders/stairs/sub-floors!
                         if not _is_dungeon_zone:
                             continue
                         if dzn not in rendered_zid_to_title:
@@ -1144,13 +1540,13 @@ def main() -> None:
                         fl_lbl = _short_floor_label(title, dzn, dpname)
                         pair_ltr = warp_pair_letter.get((zid, wi_idx))
                         wlbl = f'→ {fl_lbl} ({pair_ltr})' if pair_ltr else f'→ {fl_lbl}'
-                        warp_groups[(wlbl, dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                        warp_groups[(wlbl, dzn)].append(wpt)
                     else:
                         if dzn in rendered_zid_to_title:
                             wlbl = f'→ {rendered_zid_to_title[dzn]}'
                         else:
                             wlbl = f'→ {dpname}'
-                        warp_groups[(wlbl, dzn)].append((wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px)))
+                        warp_groups[(wlbl, dzn)].append(wpt)
 
                 # Trigger / Coord Events (Story Cutscenes, Rival Ambushes, Key Encounters)
                 trig_groups: dict[tuple[int, int], list[tuple[float, float, float]]] = defaultdict(list)
@@ -1200,6 +1596,34 @@ def main() -> None:
                             raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': 'Blocker NPC: Castelia Park Stairs', 'sub': 'Blocks Castelia Park while paired with Hugh — disappears immediately after beating Team Plasma at E1!'})
                         else:
                             raw_pins.append({'kind': 'event', 'gx': agx, 'gz': agz, 'gy': agy, 'label': 'Story Event', 'sub': m0})
+
+                # Cluster building interior warps (doorways on exterior maps + stairs/floors inside buildings)
+                for (ilbl, i_dzn), pts in interior_warp_groups.items():
+                    clusters_i: list[list[tuple[float, float, float]]] = []
+                    for pt in pts:
+                        placed = False
+                        for cl in clusters_i:
+                            if abs(pt[0] - cl[0][0]) <= 3.0 and abs(pt[1] - cl[0][1]) <= 3.0:
+                                cl.append(pt)
+                                placed = True
+                                break
+                        if not placed:
+                            clusters_i.append([pt])
+                    im_i = interior_meta_by_zid.get(i_dzn, {})
+                    sub_i = im_i.get('self_sub' if is_interior_modal else 'group_sub', '')
+                    for cl in clusters_i:
+                        agx = sum(p[0] for p in cl) / len(cl)
+                        agz = sum(p[1] for p in cl) / len(cl)
+                        agy = sum(p[2] for p in cl) / len(cl)
+                        i_pin = {
+                            'kind': 'interior',
+                            'gx': agx, 'gz': agz, 'gy': agy,
+                            'label': ilbl,
+                            'iz': i_dzn,
+                        }
+                        if sub_i:
+                            i_pin['sub'] = sub_i
+                        raw_pins.append(i_pin)
 
                 # Cluster nearby warps to the same destination (within 3 tiles so distinct ladders/stairs stay separate!)
                 for (wlbl, w_dzn), pts in warp_groups.items():
@@ -1287,7 +1711,7 @@ def main() -> None:
                 pz_max = max(p[1] for p in vis_reach)
 
             # Emit seamless matrix-adjacent border exit pins (roads & sea lanes that have no a/1/2/6 door warp!)
-            if _border_seams and vis_reach:
+            if _border_seams and vis_reach and not is_interior_modal:
                 _EDGE_ARROWS = {(1, 0): '→', (-1, 0): '←', (0, 1): '↓', (0, -1): '↑'}
                 _existing_warps = [rp for rp in raw_pins if rp.get('kind') == 'warp']
                 for (nz_id, dcx, dcz), seam_pts in sorted(_border_seams.items()):
@@ -1519,6 +1943,8 @@ def main() -> None:
                     code = f'T{n}'
                 elif kd == 'grotto':
                     code = f'G{n}'
+                elif kd == 'interior':
+                    code = f'B{n}'
                 else:
                     code = '→'
                 pin = {
@@ -1530,6 +1956,8 @@ def main() -> None:
                 }
                 if rp.get('sub'):
                     pin['s'] = rp['sub']
+                if rp.get('iz'):
+                    pin['iz'] = rp['iz']
                 if rp.get('tz'):
                     pin['tz'] = rp['tz']
                 if rp.get('th'):
@@ -1763,6 +2191,14 @@ def main() -> None:
             'bytes': out_png.stat().st_size,
             'pins': job['pins'],
         }
+        if job.get('interior'):
+            res['interior'] = True
+            res['parent_zid'] = job['parent_zid']
+            res['parent_title'] = job['parent_title']
+            if job.get('floors'):
+                res['floors'] = job['floors']
+            if job.get('boss_anchor'):
+                res['boss_anchor'] = job['boss_anchor']
         if len(variants_out) > 1:
             res['variants'] = variants_out
         return res
@@ -1774,13 +2210,35 @@ def main() -> None:
             if zid in seen_zids:
                 continue
             seen_zids.add(zid)
-            j = prepare_zone_job(ch_id, zid, title, sub)
+            j = prepare_zone_job(ch_id, zid, title, sub, is_interior_modal=False)
             if j:
                 jobs.append(j)
             else:
                 print(f'  [SKIP] Zone {zid} ({title}) has no renderable chunks!')
 
-    print(f'[maps] Prepared {len(jobs)} maps across 13 chapters; rendering with 8 threads...')
+    # Queue all discovered building interior maps (modal-only!)
+    for izid, imeta in sorted(interior_meta_by_zid.items()):
+        if izid in seen_zids:
+            continue
+        seen_zids.add(izid)
+        j = prepare_zone_job(
+            imeta['ch'],
+            izid,
+            imeta['title'],
+            imeta['parent_title'],
+            is_interior_modal=True,
+        )
+        if j:
+            j['interior'] = True
+            j['parent_zid'] = imeta['parent_zid']
+            j['parent_title'] = imeta['parent_title']
+            j['floors'] = imeta['floors']
+            j['boss_anchor'] = imeta['boss_anchor']
+            jobs.append(j)
+        else:
+            print(f'  [SKIP-INT] Interior zone {izid} ({imeta["title"]}) has no renderable chunks!')
+
+    print(f'[maps] Prepared {len(jobs)} maps (incl. {sum(1 for j in jobs if j.get("interior"))} building interiors) across 13 chapters; rendering with 8 threads...')
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         for res in ex.map(execute_render, jobs):

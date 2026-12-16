@@ -15,26 +15,37 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   }
 }
 
-/* Subtle Floating Back-to-Top Button */
+/* Subtle Floating Back-to-Top Button — default OFF the bottom edge so iOS Safari
+   keeps its Liquid Glass URL bar. Fine-pointer desktops re-enable bottom docking. */
 .btt-btn {
-  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
-  z-index: 55; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  position: fixed; right: max(16px, env(safe-area-inset-right));
+  top: calc(var(--topbar-h, 128px) + 10px); bottom: auto;
+  z-index: 55; display: none; align-items: center; justify-content: center; gap: 5px;
   height: 34px; padding: 0 13px; border-radius: 99px; line-height: 1;
   -webkit-appearance: none; appearance: none; box-sizing: border-box;
   background: rgba(255,255,255,.95); color: #0f172a; border: 1.5px solid #cbd5e1;
   font-size: 12px; font-weight: 900; cursor: pointer; backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px rgba(15,23,42,.14);
-  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-10px);
   transition: opacity .2s ease, transform .2s ease, visibility .2s ease, background .15s ease, color .15s ease;
 }
 .btt-btn svg { display: block; flex-shrink: 0; }
 .btt-btn.show { opacity: .9; visibility: visible; pointer-events: auto; transform: translateY(0); }
 .btt-btn:hover { opacity: 1; background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+@media (hover: hover) and (pointer: fine) {
+  .btt-btn {
+    display: inline-flex; top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateY(10px);
+  }
+  .btt-btn.show { transform: translateY(0); }
+}
 
 /* Tablet & Compact Laptop (<= 900px) — Desktop header strictly stays 1 single row */
 @media (max-width: 900px) {
-  /* Avoid expensive full-viewport GPU blur readbacks on mobile Safari/Chrome during scroll */
-  .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: #ffffff; }
+  /* Avoid expensive full-viewport GPU blur readbacks on mobile Safari/Chrome during scroll.
+     Topbar fill must equal theme-color so iOS chrome (top + bottom) matches the guide. */
+  .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: #eae6dc; }
   html[data-theme="dark"] .topbar { background: #09090b; }
   .qx-ribbon { backdrop-filter: none; -webkit-backdrop-filter: none; background: #f8fafc; }
   html[data-theme="dark"] .qx-ribbon { background: #0c0c10; }
@@ -65,7 +76,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
     --hdr-offset: 84px;
   }
   body { background: var(--paper); }
-  html[data-theme="dark"] body { background: #070709; }
+  html[data-theme="dark"] body { background: #09090b; }
   .page-shell { box-shadow: none; border-left: 0; border-right: 0; }
   #theme-btn { display: none; }
   .tb-desk-only { display: none; }
@@ -120,6 +131,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .tb-ref-long { display: none; }
   .tb-ref-short { display: inline; }
   .tb-link { padding: 0 8px; font-size: 11px; height: 26px; gap: 4px; max-width: 100%; }
+  .tb-diff-btn { min-width: 86px; }
   .tb-st-lbl, .tb-diff-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tb-link-hide-sm { display: none; }
   .tb-pop {
@@ -280,9 +292,10 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .atlas-jump { white-space: nowrap; max-width: 100%; padding: 4px 8px; font-size: 11px; }
   .atlas-stack { padding: 0; gap: 16px; background: transparent !important; }
   .route-spread { border-radius: 12px; }
-  .rs-hdr { padding: 7px 10px; gap: 4px 6px; }
-  .rs-hdr-left { gap: 3px 6px; }
-  .rs-title { font-size: 14.5px; }
+  .rs-hdr { padding: 7px 10px; gap: 6px; }
+  .rs-hdr-left { gap: 6px; }
+  .rs-title { font-size: 14px; }
+  .rs-hdr .rs-chips { gap: 3px; }
   .rs-body { padding: 8px 8px 10px; gap: 8px; }
   .atlas-viewport, .rs-body-port .atlas-viewport { width: min(100%, var(--mw, 100%), calc(400px * var(--mar, 1.3333))); }
   .rs-body-wide .atlas-viewport, .rs-body-land .atlas-viewport { width: 100%; }
@@ -431,15 +444,13 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .dex-fb-top .dex-type-btn { width: 100%; height: 34px; font-size: 12.5px; min-width: 0; }
   .dex-fb-top .dex-type-pop { width: min(290px, calc(100vw - 28px)); left: 0; }
   .dex-fb-top .shiny-pill { height: 34px; padding: 0 11px; font-size: 11.5px; white-space: nowrap; }
-  .dex-fb-bot { flex-direction: column; align-items: stretch; gap: 5px; width: 100%; max-width: 100%; min-width: 0; }
-  .dex-chip-sc { width: auto; max-width: none; min-width: 0; border-radius: 0; margin: 0 -10px; }
+  .dex-fb-bot { flex-direction: column; align-items: stretch; gap: 6px; width: 100%; max-width: 100%; min-width: 0; }
+  .dex-chip-sc { width: 100%; max-width: 100%; min-width: 0; margin: 0; }
   .dex-chip-rail {
-    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 2px 10px;
+    flex-wrap: wrap; overflow: visible; gap: 6px; padding: 0;
     width: 100%; max-width: 100%; box-sizing: border-box;
-    scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain;
   }
-  .dex-chip-rail::-webkit-scrollbar { display: none; }
-  .dex-chip-rail .pill-toggle { flex: 0 0 auto; height: 30px; padding: 0 10px; font-size: 11px; white-space: nowrap; }
+  .dex-chip-rail .pill-toggle { flex: 0 0 auto; height: 30px; padding: 0 9px; font-size: 11px; white-space: nowrap; }
   .rt-search { min-width: 0; width: 100%; font-size: 16px; }
   .rt-fmt-sel { width: 100%; font-size: 14px; }
   .pill-toggle { height: 32px; padding: 0 10px; font-size: 11.5px; }
@@ -564,11 +575,8 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .atlas-modal-inner { border-radius: 12px; }
   .gm-shell { border-radius: 14px; }
   .gm-hdr { padding: 11px 12px; gap: 9px; }
-  .gm-kicker {
-    white-space: normal; line-height: 1.28;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  }
-  .gm-title { font-size: 15.5px; }
+  .gm-kicker { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+  .gm-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gm-back { height: 30px; padding: 0 9px 0 6px; font-size: 11.5px; }
   .modal-x-btn { width: 32px; height: 32px; }
   .gm-body { padding: 14px 13px 18px; }
@@ -630,20 +638,12 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .atlas-modal-body { padding: 10px; }
 }
 
-/* Mobile & Touch Viewports (Portrait + Landscape): Never anchor fixed floating pills to the bottom edge
-   (prevents iOS 26 Safari from switching its floating Liquid Glass toolbar into a solid opaque bar) */
+/* Mobile & Touch Viewports: keep floating chrome off the bottom edge (defaults already top-docked;
+   this tightens insets and permanently hides the back-to-top pill on phones). */
 @media (max-width: 720px), (hover: none) and (pointer: coarse) {
   .btt-btn { display: none !important; }
-  .pwa-fab-stack { top: calc(var(--topbar-h, 128px) + 8px); bottom: auto; right: max(10px, env(safe-area-inset-right)); }
-  .guide-toast {
-    top: calc(var(--topbar-h, 128px) + 10px); bottom: auto;
-    transform: translate(-50%, -10px);
-  }
-  .guide-toast.show { transform: translate(-50%, 0); }
-  .ls-live-bar {
-    top: calc(var(--topbar-h, 128px) + 8px); bottom: auto;
-  }
-  body.ls-bar-open .guide-toast { top: calc(var(--topbar-h, 128px) + 64px); bottom: auto; }
+  .pwa-fab-stack { right: max(10px, env(safe-area-inset-right)); }
+  .ls-live-bar { left: 8px; right: 8px; max-width: none; }
 }
 
 /* Small Phones (<= 420px) */

@@ -3,6 +3,7 @@
   import { META } from '../lib/assets';
   import { extractBootTopbarParts } from '../lib/boot-sync';
   import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onLangChange, onTranslateBusyChange, type GuideLang } from '../lib/i18n';
+  import { TOOL_GROUPS, TOOL_PAGES, hashForToolPage, type ToolPageId } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
 
   interface MiniPartyMon {
@@ -123,10 +124,15 @@
     }
   }
 
-  function openProfile() {
+  function openProfile(pageId: ToolPageId = 'sync') {
     closePopovers();
     w().closeAllTopMenus?.();
-    if (typeof w().setGuideView === 'function') w().setGuideView('profile');
+    if (typeof w().setGuideView === 'function') w().setGuideView('profile', hashForToolPage(pageId));
+  }
+
+  function toggleToolsMenu(e: MouseEvent) {
+    closePopovers();
+    w().toggleTopMenu?.('tb-tools-wrap', e);
   }
 
   function openPatcher() {
@@ -205,9 +211,11 @@
       <b>Active Party</b>
       <span class="qx-tp-cnt">{summary.party.length}/6</span>
     </div>
-    <button type="button" class="qx-tp-hdr-btn" onclick={() => { closePopovers(); openProfile(); w().setProfileTab?.('team'); }}>
-      Team Hub →
-    </button>
+    {#if summary.party.length > 0}
+      <button type="button" class="qx-tp-hdr-btn" onclick={() => openProfile('sync')}>
+        LiveSync →
+      </button>
+    {/if}
   </div>
   {#if summary.party.length > 0}
     <div class="qx-tp-body">
@@ -235,11 +243,11 @@
         {/each}
       </div>
       <div class="qx-tp-foot">
-        <button type="button" class="qx-tp-act" onclick={() => { closePopovers(); openProfile(); w().setProfileTab?.('calc'); }}>
+        <button type="button" class="qx-tp-act" onclick={() => openProfile('calc')}>
           Damage Calc
         </button>
-        <button type="button" class="qx-tp-act is-pri" onclick={() => { closePopovers(); openProfile(); w().setProfileTab?.('team'); }}>
-          Team &amp; Coverage
+        <button type="button" class="qx-tp-act is-pri" onclick={() => openProfile('team')}>
+          Team Planner
         </button>
       </div>
     </div>
@@ -255,10 +263,10 @@
         <div class="qx-tp-empty-sub">Connect 3DS LiveSync or import a local .sav file to inspect your party anywhere.</div>
       </div>
       <div class="qx-tp-foot">
-        <button type="button" class="qx-tp-act is-pri" onclick={() => { closePopovers(); openProfile(); w().setProfileTab?.('overview'); }}>
+        <button type="button" class="qx-tp-act is-pri" onclick={() => openProfile('sync')}>
           Import Save / Sync
         </button>
-        <button type="button" class="qx-tp-act" onclick={() => { closePopovers(); openProfile(); w().setProfileTab?.('team'); }}>
+        <button type="button" class="qx-tp-act" onclick={() => openProfile('team')}>
           Team Planner
         </button>
       </div>
@@ -287,6 +295,48 @@
         {@html parts.dexHtml}
         {@html parts.refHtml}
       {/if}
+
+      <div class="tb-dd" id="tb-tools-wrap">
+        <button
+          type="button"
+          class="tb-link"
+          class:active={appState.view === 'profile'}
+          id="tb-tools-btn"
+          onclick={toggleToolsMenu}
+          aria-expanded="false"
+          aria-haspopup="true"
+          title="Sync &amp; Companion Tool Pages"
+        >
+          <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.5 2.5a3.2 3.2 0 0 0-3.1 4L3 10.9a1.5 1.5 0 1 0 2.1 2.1l4.4-4.4a3.2 3.2 0 0 0 4-3.1l-1.9 1.9-1.7-1.7 1.9-1.9a3 3 0 0 0-1.3-.3Z" />
+          </svg>
+          <span>Tools</span>
+          <svg class="tb-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <div class="tb-pop tb-ref-pop tb-tools-pop" id="tb-tools-pop">
+          {#each TOOL_GROUPS as grp, idx (grp.id)}
+            <div class="tb-ref-hdr-row" class:tb-ref-hdr-sep={idx > 0}>
+              <div class="tb-ref-hdr">{grp.title}</div>
+              {#if idx === 0}
+                <a class="tb-ref-open-all" href="#vol-tools" onclick={() => w().closeAllTopMenus?.()}>All Tools →</a>
+              {/if}
+            </div>
+            <div class="tb-ref-grid">
+              {#each TOOL_PAGES.filter((p) => p.group === grp.id) as page (page.id)}
+                <a
+                  class="tb-ref-item"
+                  class:is-cur={appState.view === 'profile' && appState.activeToolPage === page.id}
+                  href="#{page.hash}"
+                  onclick={() => w().closeAllTopMenus?.()}
+                >
+                  <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true"><use href="#ic-{page.icon}" /></svg>
+                  {page.shortTitle}
+                </a>
+              {/each}
+            </div>
+          {/each}
+        </div>
+      </div>
 
       <button
         type="button"
@@ -344,7 +394,7 @@
     style:right={appState.mobPopRight ? `${appState.mobPopRight}px` : undefined}
   >
     {#if summary.trainer || summary.dexCaught > 0}
-      <button type="button" class="qx-mob-prof" onclick={openProfile}>
+      <button type="button" class="qx-mob-prof" onclick={() => openProfile('sync')}>
         <div class="qx-mob-prof-main">
           <strong>{summary.trainer || 'Trainer'}</strong>
           {#if summary.firstLeague}<span class="qx-star is-u">U★</span>{/if}
@@ -382,13 +432,13 @@
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
           <span>{lang ? t('nav.patcher') : '3DS Patcher'}</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => jumpRef('app-tutors')}>
-          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-school" /></svg>
-          <span>{lang ? t('nav.tutors') : 'Tutors'}</span>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('hub')}>
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-gear" /></svg>
+          <span>All Tools</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => jumpRef('app-facilities')}>
-          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy" /></svg>
-          <span>{lang ? t('nav.facilities') : 'Facilities'}</span>
+        <button type="button" class="qx-mob-item" onclick={() => jumpRef('vol-ref')}>
+          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-book" /></svg>
+          <span>Appendices</span>
         </button>
       </div>
     </div>

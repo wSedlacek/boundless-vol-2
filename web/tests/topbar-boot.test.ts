@@ -6,6 +6,8 @@ import {
   enrichRefMenuHtml,
   ensureTopbarPatcherButtonHtml,
   extractTopbarParts,
+  normalizeDiffDropdownHtml,
+  normalizeTopbarBrandHtml,
   splitTopbarJourneyHtml,
   splitTopbarNavRowHtml,
   splitTopbarRow1Sections,
@@ -171,9 +173,72 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(topbarSvelte).toContain('id="tb-team-btn"');
     expect(topbarSvelte).toContain('id="tb-menu-btn"');
     expect(extrasSvelte).toContain('id="tb-guide-tab"');
+    expect(extrasSvelte).toContain('id="tb-tools-btn"');
     expect(extrasSvelte).toContain('id="tb-worldmap-btn"');
     expect(extrasSvelte).toContain('id="tb-patch-btn"');
     expect(extrasSvelte).toContain('class="qx-mob-pop"');
     expect(extrasSvelte).toContain('class="qx-team-pop qx-mob-team-pop"');
+  });
+
+  test('normalizes topbar brand link to top of guide (#view-guide) and shortens uniform difficulty subtitles', () => {
+    const legacyBrand =
+      '<a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">BB2 Redux</a>';
+    const normBrand = normalizeTopbarBrandHtml(legacyBrand);
+    expect(normBrand).toContain('href="#view-guide"');
+    expect(normBrand).not.toContain('href="#toc"');
+    expect(normBrand).toContain('title="Back to Top of Strategy Guide"');
+
+    const legacyDiff = `<div id="tb-diff-pop">
+      <button data-diff-opt="easy"><span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · Light IV/EV · −Lv</small></span></button>
+      <button data-diff-opt="normal"><span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Scaling IV/EV</small></span></button>
+      <button data-diff-opt="challenge"><span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp IV/EV</small></span></button>
+    </div>`;
+    const normDiff = normalizeDiffDropdownHtml(legacyDiff);
+    const smalls = Array.from(normDiff.matchAll(/<small>([^<]+)<\/small>/g)).map((m) => m[1]);
+    expect(smalls).toEqual([
+      'Caps OFF · Switch · Items ON · −Lv',
+      'Caps ON · Set · No Items · Standard',
+      'Caps ON · Set · No Items · +Lv · Comp',
+    ]);
+    for (const s of smalls) {
+      expect(s.length).toBeLessThanOrEqual(38);
+      expect(s).not.toContain('...');
+      expect(s).not.toContain('…');
+    }
+  });
+
+  test('moves Controls, Type Chart, and Trainer School into Appendices grid in Reference menu', () => {
+    const legacyRef = `<div class="tb-dd" id="tb-ref-wrap"><div class="tb-pop" id="tb-ref-pop">
+      <div class="tb-ref-hdr-row"><div class="tb-ref-hdr">Walkthrough Sections</div></div>
+      <div class="tb-ref-grid">
+        <a class="tb-ref-item" href="#difficulty-select">Difficulty Modes</a>
+        <a class="tb-ref-item" href="#controls-options">Controls &amp; Options</a>
+        <a class="tb-ref-item" href="#toc">Map &amp; TOC</a>
+        <a class="tb-ref-item" href="#trainers-school">Trainer’s School</a>
+        <a class="tb-ref-item" href="#type-chart-sec">18×18 Type Chart</a>
+      </div>
+      <div class="tb-ref-hdr-row tb-ref-hdr-sep"><div class="tb-ref-hdr">Appendices</div></div>
+      <div class="tb-ref-grid">
+        <a class="tb-ref-item" href="#app-tms">TM01–TM199</a>
+        <a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a>
+      </div>
+    </div></div>`;
+    const enriched = enrichRefMenuHtml(legacyRef);
+    const sepIdx = enriched.indexOf('tb-ref-hdr-sep');
+    const walkthroughPart = enriched.slice(0, sepIdx);
+    const appendixPart = enriched.slice(sepIdx);
+
+    expect(walkthroughPart).toContain('href="#difficulty-select"');
+    expect(walkthroughPart).toContain('href="#toc"');
+    expect(walkthroughPart).not.toContain('href="#controls-options"');
+    expect(walkthroughPart).not.toContain('href="#type-chart-sec"');
+    expect(walkthroughPart).not.toContain('href="#trainers-school"');
+
+    expect(appendixPart).toContain('href="#controls-options"');
+    expect(appendixPart).toContain('href="#type-chart-sec"');
+    expect(appendixPart).toContain('href="#trainers-school"');
+    expect(appendixPart).toContain('href="#app-tutors"');
+    expect(appendixPart).toContain('href="#app-facilities"');
+    expect(appendixPart).toContain('href="#app-v110-notes"');
   });
 });

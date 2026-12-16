@@ -6,15 +6,17 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --ink: #fafafa;
   --muted: #a1a1aa;
-  --paper: #070709;
+  /* Keep paper == theme-color/topbar so iOS Safari's solid URL-bar tint matches the guide. */
+  --paper: #09090b;
   --card: #101012;
   --line: #27272a;
   --navy: #fafafa;
   --hdr-fade: #09090b;
   --crimson: #fb7185;
 }
+/* Desktop gutters stay true black; the guide canvas (paper/page-shell) matches theme-color. */
 html[data-theme="dark"] body { background: #000000; color: #f4f4f5; }
-html[data-theme="dark"] .page-shell { background: #070709; border-left: 1px solid #18181c; border-right: 1px solid #18181c; box-shadow: none; }
+html[data-theme="dark"] .page-shell { background: var(--paper); border-left: 1px solid #18181c; border-right: 1px solid #18181c; box-shadow: none; }
 html[data-theme="dark"] .topbar { background: #09090b; color: #fff; border-bottom-color: #1f1f24; box-shadow: none; }
 html[data-theme="dark"] .journey-dock { background: #09090b; border-bottom-color: #1f1f24; }
 html[data-theme="dark"] .topbar-brand { color: #fbbf24; }
@@ -88,7 +90,7 @@ html[data-theme="dark"] .cover-starters-txt { color: #e4e4e7; }
 html[data-theme="dark"] .theme-btn { background: #141418; border-color: #2b2b34; color: #e4e4e7; }
 html[data-theme="dark"] .theme-btn:hover { background: #1d1d24; border-color: #464654; color: #fafafa; }
 html[data-theme="dark"] .footer {
-  background: linear-gradient(180deg, #0b0b0f 0%, #050507 100%);
+  background: linear-gradient(180deg, #0c0c10 0%, #09090b 100%);
   color: #a1a1aa;
   border-top-color: #1e1e24;
 }
@@ -309,7 +311,7 @@ html[data-theme="dark"] .ctl-sec,
 html[data-theme="dark"] .handbook,
 html[data-theme="dark"] .ts-section,
 html[data-theme="dark"] .chapter,
-html[data-theme="dark"] .appendix { background: #070709; border-bottom-color: #1c1c20; color: #f4f4f5; }
+html[data-theme="dark"] .appendix { background: #09090b; border-bottom-color: #1c1c20; color: #f4f4f5; }
 html[data-theme="dark"] .ctl-sec h2 { color: #fafafa; }
 html[data-theme="dark"] .ctl-lead { color: #a1a1aa; }
 html[data-theme="dark"] .ctl-card { background: #101013; border-color: #26262b; border-top: 0; }
@@ -732,6 +734,7 @@ html[data-theme="dark"] .gp-ab-line { color: #d4d4d8; }
 html[data-theme="dark"] .gp-bst-line { color: #f4f4f5; }
 html[data-theme="dark"] .gp-mega-ttl { color: #fcd34d; }
 html[data-theme="dark"] .gp-mega-ab { color: #fde68a; }
+html[data-theme="dark"] .gp-mega-stone { background: rgba(245,158,11,.14); border-color: #d97706; color: #fcd34d; }
 html[data-theme="dark"] .gp-mega-bst { color: #e4e4e7; }
 html[data-theme="dark"] .gp-evo-box { background: #06211e; border-color: #0d9488; }
 html[data-theme="dark"] .gp-evo-tab { background: #0d1616; border-color: #115e59; color: #99f6e4; }
@@ -1281,7 +1284,7 @@ html[data-theme="dark"] .leg-card:hover,
 html[data-theme="dark"] .trc-card:hover,
 html[data-theme="dark"] .ki-card:hover,
 html[data-theme="dark"] .evo-node:hover { border-color: #fbbf24 !important; box-shadow: 0 6px 18px rgba(251,191,36,.14) !important; }
-html[data-theme="dark"] .clk-inline:hover { color: #fbbf24 !important; }
+@media (hover: hover) { html[data-theme="dark"] .clk-inline:not(.tm-chip):not([style*="background"]):hover { color: #fbbf24 !important; } }
 
 /* Inline-style Dark Mode Safety Overrides (prevents dark text on dark surfaces) */
 html[data-theme="dark"] [style*="background:#fff"] { background: #101012 !important; }

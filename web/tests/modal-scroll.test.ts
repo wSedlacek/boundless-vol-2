@@ -180,10 +180,28 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(css).not.toContain('overscroll-behavior: contain');
   });
 
-  test('mobile/touch stylesheet avoids bottom-fixed floating chrome that triggers iOS Safari solid bottom bar', () => {
+  test('floating chrome defaults off the bottom edge so iOS Safari keeps a matching URL-bar tint', () => {
     const mobileCss = readFileSync(resolve(import.meta.dir, '../src/styles/08-mobile.css'), 'utf8');
+    const baseCss = readFileSync(resolve(import.meta.dir, '../src/styles/01-base-topbar.css'), 'utf8');
+    const toastCss = readFileSync(resolve(import.meta.dir, '../src/styles/07-tracker-badges.css'), 'utf8');
+    const darkCss = readFileSync(resolve(import.meta.dir, '../src/styles/06-dark.css'), 'utf8');
+    const indexHtml = readFileSync(resolve(import.meta.dir, '../index.html'), 'utf8');
+
+    // Touch / unknown pointers: never dock FABs, toasts, or LiveSync to the bottom edge.
     expect(mobileCss).toContain('@media (max-width: 720px), (hover: none) and (pointer: coarse)');
     expect(mobileCss).toContain('.btt-btn { display: none !important; }');
-    expect(mobileCss).toContain('top: calc(var(--topbar-h, 128px) + 10px); bottom: auto;');
+    expect(baseCss).toContain('top: calc(var(--topbar-h, 128px) + 8px); bottom: auto;');
+    expect(toastCss).toContain('top: calc(var(--topbar-h, 128px) + 10px); bottom: auto;');
+    // Fine-pointer desktops may re-enable bottom docking.
+    expect(baseCss).toContain('@media (hover: hover) and (pointer: fine)');
+    expect(toastCss).toContain('@media (hover: hover) and (pointer: fine)');
+
+    // Dark canvas == theme-color (#09090b) so a solid Safari bar cannot drift off-canvas.
+    expect(darkCss).toContain('--paper: #09090b;');
+    expect(darkCss).toContain('html[data-theme="dark"] .page-shell { background: var(--paper);');
+    expect(mobileCss).toContain('html[data-theme="dark"] body { background: #09090b; }');
+    expect(darkCss).not.toMatch(/--paper:\s*#070709/);
+    expect(indexHtml).toContain("mtc.setAttribute('content', (eff === 'dark') ? '#09090b' : '#eae6dc')");
+    expect(indexHtml).not.toContain('#070709');
   });
 });

@@ -57,6 +57,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 #view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits {
   flex: 1 0 auto;
+  min-height: calc(100dvh - var(--topbar-h, 110px));
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -543,6 +544,7 @@ html[data-starter="tepig"] .tb-st-btn {
 html[data-starter="oshawott"] .tb-st-btn {
   border-color: #3b82f6; color: #1d4ed8; background: #eff6ff;
 }
+.tb-diff-btn { min-width: 98px; justify-content: space-between; }
 html[data-diff="easy"] .tb-diff-btn {
   border-color: #10b981; color: #065f46; background: #ecfdf5;
 }
@@ -699,9 +701,10 @@ html[data-theme="dark"] .tb-prof-btn .tb-sync-dot { box-shadow: 0 0 0 1.5px #181
 .tb-sync-dot.is-connecting { background: #f59e0b; box-shadow: 0 0 7px rgba(245,158,11,.75); }
 @keyframes pfPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 
-/* Floating LiveSync Status Pill (visible only while 3DS LiveSync is connected) */
+/* Floating LiveSync Status Pill (visible only while 3DS LiveSync is connected).
+   Default above the fold — bottom docking is fine-pointer only (see end of rule). */
 .ls-live-bar {
-  position: fixed; bottom: 14px; left: 16px; z-index: 860;
+  position: fixed; top: calc(var(--topbar-h, 128px) + 8px); bottom: auto; left: 16px; z-index: 860;
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   max-width: calc(100% - 104px);
   padding: 7px 12px; border-radius: 12px;
@@ -711,7 +714,11 @@ html[data-theme="dark"] .tb-prof-btn .tb-sync-dot { box-shadow: 0 0 0 1.5px #181
   font-size: 12px; font-weight: 700;
 }
 .ls-live-bar[hidden] { display: none !important; }
-body.ls-bar-open .guide-toast { bottom: 68px; }
+body.ls-bar-open .guide-toast { top: calc(var(--topbar-h, 128px) + 64px); bottom: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .ls-live-bar { top: auto; bottom: 14px; }
+  body.ls-bar-open .guide-toast { top: auto; bottom: 68px; }
+}
 .ls-live-tag { display: inline-flex; align-items: center; gap: 6px; color: #065f46; font-weight: 900; }
 .ls-live-btn {
   padding: 3px 9px; border-radius: 7px; border: 1px solid #cbd5e1;
@@ -750,9 +757,13 @@ html[data-theme="dark"] .ls-live-sync-cnt { color: #86efac; background: rgba(34,
   }
 }
 .pwa-fab-stack {
-  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 95;
+  position: fixed; right: max(16px, env(safe-area-inset-right));
+  top: calc(var(--topbar-h, 128px) + 8px); bottom: auto; z-index: 95;
   display: flex; align-items: center; gap: 8px;
   pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pwa-fab-stack { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); }
 }
 .pwa-fab {
   pointer-events: auto;
@@ -833,6 +844,11 @@ html[data-theme="dark"] .tb-opt-badge-chal .ui-ic { color: #f87171; }
   border-radius: 14px; padding: 16px 18px; background: #ffffff; border: 1px solid #e2e8f0;
   display: flex; flex-direction: column; gap: 12px;
 }
+.patch-skel-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.patch-sk-chip { height: 28px; width: 108px; border-radius: 99px; }
+.patch-skel-stepper { gap: 8px; }
+.patch-skel-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.patch-sk-opt { height: 76px; border-radius: 10px; }
 .pf-sk {
   border-radius: 8px; background: linear-gradient(90deg, rgba(148,163,184,.16) 25%, rgba(148,163,184,.28) 50%, rgba(148,163,184,.16) 75%);
   background-size: 200% 100%; animation: pfSkShimmer 1.3s ease-in-out infinite;
@@ -931,3 +947,23 @@ html[data-theme="dark"] .global-drop-pill code {
 }
 html[data-theme="dark"] .global-drop-badge.is-save { background: rgba(52, 211, 153, .18); color: #6ee7b7; }
 html[data-theme="dark"] .global-drop-badge.is-rom { background: rgba(56, 189, 248, .18); color: #7dd3fc; }
+
+/* ── Holistic line-break quality ─────────────────────────────────────────────
+   Never leave a lone word stranded on the last line of a wrapped block.
+   • Body copy (paragraphs, list items, table cells, notes): `pretty` re-flows the
+     last few lines so the final line never holds a single orphaned word.
+   • Short text (titles, headers, kickers, subtitles, chips, strips, buttons):
+     `balance` evens every line, so a 2-line title splits ~50/50 instead of
+     "long line + one word". */
+p, li, dd, td, blockquote, figcaption,
+[class*="-desc"], [class*="-body"], [class*="-note"], [class*="-tip"], [class*="-story"], [class*="-txt"] {
+  text-wrap: pretty;
+}
+h1, h2, h3, h4, h5, h6, summary, button, label, th, dt,
+[class*="-ttl"], [class*="-title"], [class*="-hdr"], [class*="-head"], [class*="-sub"],
+[class*="-kicker"], [class*="-strip"], [class*="-badge"], [class*="-pill"], [class*="-chip"], [class*="-name"],
+[class*="-lbl"], [class*="-label"], .wt-sec-card b, .ak-row b, .ak-sub {
+  text-wrap: balance;
+}
+/* Unbreakable inline segments (e.g. "Ace Lv 17", "Items ON"): wrap only at separators */
+.dseg { white-space: nowrap; }

@@ -113,7 +113,7 @@ def build_profile_datasets(
     for z in range(nz):
         rec = zh_blob[z * 48 : (z + 1) * 48]
         name_id = rec[0x1A] | ((rec[0x1B] & 0x3) << 8)
-        nm = zid_to_title.get(z) or (loc_names[name_id] if name_id < len(loc_names) else f'Zone #{z}')
+        nm = zid_to_title.get(z) or (loc_names[name_id] if name_id < len(loc_names) else 'Unknown Area')
         anc = f'zone-{z}' if z in map_zids else loc_name_to_anchor.get(norm_key(nm), '')
         pf_zones[str(z)] = [nm, anc]
         ez_b = rec[0x14]
@@ -156,7 +156,7 @@ def build_profile_datasets(
             continue
         raw_znm = str(loc.get('name') or '').strip()
         if not raw_znm or raw_znm.startswith('Zone enc_'):
-            znm = enc_to_rom_name.get(eid) or f'Zone #{eid}'
+            znm = enc_to_rom_name.get(eid) or 'Unknown Area'
         else:
             znm = raw_znm
         zid_m = enc_to_zid.get(eid)
@@ -529,7 +529,7 @@ def build_profile_datasets(
         ent_a = struct.unpack_from('<H', rec_a, 0x16)[0]
         scr_a = struct.unpack_from('<H', rec_a, 0x06)[0]
         zscr_a = bytes(n056.files[scr_a]) if scr_a < len(n056.files) else b''
-        z_title_a = pf_zones.get(str(z_all), [f'Zone #{z_all}'])[0]
+        z_title_a = pf_zones.get(str(z_all), ['Unknown Area'])[0]
         z_slug_a = norm_key(z_title_a)
         if ent_a >= len(n126.files):
             continue
@@ -636,7 +636,7 @@ def build_profile_datasets(
         ent_id = struct.unpack_from('<H', rec_z, 0x16)[0]
         scr_id = struct.unpack_from('<H', rec_z, 0x06)[0]
         zone_scr = bytes(n056.files[scr_id]) if scr_id < len(n056.files) else b''
-        z_title = pf_zones.get(str(real_z), [f'Zone #{real_z}'])[0]
+        z_title = pf_zones.get(str(real_z), ['Unknown Area'])[0]
 
         # Build queues of map pins by (is_hidden, item_norm) for exact ROM flag assignment
         hid_q: dict[str, list[tuple[str, str, str]]] = defaultdict(list)

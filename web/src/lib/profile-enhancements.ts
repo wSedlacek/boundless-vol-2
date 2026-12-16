@@ -8,7 +8,6 @@
  * - Shiny Hunt Pro: Gamepad/Controller binding, Custom Keybind, Multi-Hunt Parking / Paused Hunts.
  * - Favorite Shinies (up to 12) + Privacy Toggle for Trainer Card PNG Export.
  * - Transparent OBS Browser Source URL generator (overlay.html#...).
- * - Drag-and-drop + Alt+Left/Right Profile Tab Reordering.
  */
 import {
   planLivingDexSort,
@@ -19,7 +18,6 @@ import { ensureFacilitiesLoaded, getFacilitiesSync, type FacilityMon } from './e
 import { evaluateNextStoryObjective } from './save-flags';
 import { t, applyDomI18n } from './i18n';
 
-const TAB_ORDER_KEY = 'bb2_pf_tab_order_v1';
 const FAV_SHINIES_KEY = 'bb2_pf_fav_shinies_v1';
 const SH_PRO_KEY = 'bb2_sh_pro_v1';
 
@@ -1029,89 +1027,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   };
 
   // =========================================================================
-  // 7. DRAG-AND-DROP + KEYBOARD (ALT+LEFT/RIGHT) PROFILE TAB REORDERING
-  // =========================================================================
-  function initTabReordering() {
-    const bar = document.querySelector<HTMLElement>('.pf-subtabs');
-    if (!bar) return;
-    const defaultOrder = Array.from(bar.querySelectorAll<HTMLElement>('.pf-tab-btn')).map((b) => b.dataset.pftab || '');
-
-    const applyOrder = (order: string[]) => {
-      const byKey = new Map<string, HTMLElement>();
-      bar.querySelectorAll<HTMLElement>('.pf-tab-btn').forEach((b) => byKey.set(b.dataset.pftab || '', b));
-      for (const k of order) {
-        const el = byKey.get(k);
-        if (el) { bar.appendChild(el); byKey.delete(k); }
-      }
-      for (const el of byKey.values()) bar.appendChild(el);
-    };
-
-    const saveOrder = () => {
-      const ord = Array.from(bar.querySelectorAll<HTMLElement>('.pf-tab-btn')).map((b) => b.dataset.pftab || '');
-      try { localStorage.setItem(TAB_ORDER_KEY, JSON.stringify(ord)); } catch {}
-    };
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(TAB_ORDER_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) applyOrder(saved);
-    } catch {}
-
-    let dragged: HTMLElement | null = null;
-    bar.querySelectorAll<HTMLElement>('.pf-tab-btn').forEach((btn) => {
-      btn.draggable = true;
-      btn.title = 'Drag to reorder · Alt + ← / → on keyboard';
-      btn.addEventListener('dragstart', (e) => {
-        dragged = btn;
-        btn.classList.add('is-dragging');
-        e.dataTransfer?.setData('text/plain', btn.dataset.pftab || '');
-      });
-      btn.addEventListener('dragend', () => {
-        dragged = null;
-        btn.classList.remove('is-dragging');
-        bar.querySelectorAll('.pf-tab-btn.is-drop-over').forEach((x) => x.classList.remove('is-drop-over'));
-      });
-      btn.addEventListener('dragover', (e) => {
-        if (!dragged || dragged === btn) return;
-        e.preventDefault();
-        btn.classList.add('is-drop-over');
-      });
-      btn.addEventListener('dragleave', () => btn.classList.remove('is-drop-over'));
-      btn.addEventListener('drop', (e) => {
-        e.preventDefault();
-        btn.classList.remove('is-drop-over');
-        if (!dragged || dragged === btn) return;
-        const all = Array.from(bar.children);
-        const fromIdx = all.indexOf(dragged);
-        const toIdx = all.indexOf(btn);
-        if (fromIdx < toIdx) bar.insertBefore(dragged, btn.nextSibling);
-        else bar.insertBefore(dragged, btn);
-        saveOrder();
-      });
-      btn.addEventListener('keydown', (e) => {
-        if (!e.altKey) return;
-        if (e.key === 'ArrowLeft' && btn.previousElementSibling) {
-          e.preventDefault();
-          bar.insertBefore(btn, btn.previousElementSibling);
-          btn.focus();
-          saveOrder();
-        } else if (e.key === 'ArrowRight' && btn.nextElementSibling) {
-          e.preventDefault();
-          bar.insertBefore(btn.nextElementSibling, btn);
-          btn.focus();
-          saveOrder();
-        }
-      });
-    });
-
-    w.pfResetTabOrder = () => {
-      applyOrder(defaultOrder);
-      try { localStorage.removeItem(TAB_ORDER_KEY); } catch {}
-      ctx.pfToast('Profile tab order reset to default.', 'ok');
-    };
-  }
-
-  // =========================================================================
-  // 8. BROADCAST LIVE SUMMARY TO PERSISTENT MINI-PROFILE & MINI-TEAM TOPBAR
+  // 7. BROADCAST LIVE SUMMARY TO PERSISTENT MINI-PROFILE & MINI-TEAM TOPBAR
   // =========================================================================
   function notifyTopbarSummary() {
     const PF = ctx.getPF();
@@ -1141,8 +1057,6 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }));
   }
 
-  // Initialize tab reordering & expose bridge
-  initTabReordering();
   w.pfLoadFacilityTrainerIntoCalc = loadFacilityTrainerIntoCalc;
   applyDomI18n();
 

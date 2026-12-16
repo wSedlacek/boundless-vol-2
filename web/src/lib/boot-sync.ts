@@ -1,6 +1,8 @@
 import { TRK } from './state.svelte';
 import {
   extractTopbarParts,
+  normalizeDiffDropdownHtml,
+  normalizeTopbarBrandHtml,
   splitTopbarJourneyHtml,
   splitTopbarNavRowHtml,
   splitTopbarRow1Sections,
@@ -47,7 +49,9 @@ export function saveTrkPct(pct: number): void {
  * with 0.00px header layout shift.
  */
 export function prepareBootTopbarHtml(rawHtml: string): string {
-  const cleanHtml = stripTopbarPatcherButtonHtml(rawHtml);
+  const cleanHtml = normalizeDiffDropdownHtml(
+    normalizeTopbarBrandHtml(stripTopbarPatcherButtonHtml(rawHtml)),
+  );
   if (!cleanHtml || typeof document === 'undefined') return cleanHtml;
   const tpl = document.createElement('template');
   tpl.innerHTML = cleanHtml;
@@ -164,13 +168,11 @@ export function prepareBootIntroHtml(rawHtml: string): string {
   const dRaw = document.documentElement.dataset.diff;
   const d = dRaw === 'easy' || dRaw === 'challenge' ? dRaw : 'normal';
   const isMob = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
-  let activeCard: Element | null = null;
-
-  root.querySelectorAll('.diff-card[data-diff-card]').forEach((card) => {
-    const on = (card as HTMLElement).dataset.diffCard === d;
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('.diff-card[data-diff-card]'));
+  cards.forEach((card) => {
+    const on = card.dataset.diffCard === d;
     card.classList.toggle('active', on);
     card.setAttribute('aria-checked', on ? 'true' : 'false');
-    if (on) activeCard = card;
     const cta = card.querySelector('.dc-cta') as HTMLElement | null;
     if (cta) {
       cta.textContent = on
@@ -184,11 +186,17 @@ export function prepareBootIntroHtml(rawHtml: string): string {
   });
 
   const mobDet = root.querySelector('#diff-mob-detail') as HTMLElement | null;
-  if (mobDet && activeCard) {
+  if (mobDet && cards.length > 0) {
     mobDet.dataset.diffCard = d;
-    const ac = activeCard as Element;
-    mobDet.innerHTML = ['.dc-pitch', '.dc-specs', '.dc-who']
-      .map((sel) => ac.querySelector(sel)?.outerHTML || '')
+    mobDet.innerHTML = cards
+      .map((card) => {
+        const mode = card.dataset.diffCard || 'normal';
+        const on = mode === d;
+        const inner = ['.dc-pitch', '.dc-specs', '.dc-who']
+          .map((sel) => card.querySelector(sel)?.outerHTML || '')
+          .join('');
+        return `<div class="diff-mob-pane${on ? ' active' : ''}" data-diff-pane="${mode}" aria-hidden="${on ? 'false' : 'true'}">${inner}</div>`;
+      })
       .join('');
   }
 

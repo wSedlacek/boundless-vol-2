@@ -7,14 +7,6 @@
     </div>
     <div class="pf-sk pf-sk-chip"></div>
   </div>
-  <div class="pf-skel-tabs">
-    <div class="pf-sk pf-sk-tab pf-sk-tab-on"></div>
-    <div class="pf-sk pf-sk-tab"></div>
-    <div class="pf-sk pf-sk-tab"></div>
-    <div class="pf-sk pf-sk-tab"></div>
-    <div class="pf-sk pf-sk-tab"></div>
-    <div class="pf-sk pf-sk-tab"></div>
-  </div>
   <div class="pf-skel-hero">
     <div class="pf-skel-hero-top">
       <div class="pf-sk pf-sk-av"></div>

@@ -514,7 +514,7 @@
         {
           "species": "Skarmory",
           "tier": 1,
-          "source": "Reversal Mountain (Zone 48) (enc_48)",
+          "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
             "Roost",
             "Steel Wing",
@@ -586,7 +586,7 @@
         {
           "species": "Torkoal",
           "tier": 1,
-          "source": "Reversal Mountain (Zone 48) (enc_48)",
+          "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
             "Lava Plume",
             "Earth Power",
@@ -1050,7 +1050,7 @@
         {
           "species": "Drifblim",
           "tier": 1,
-          "source": "Reversal Mountain (Zone 48) (enc_48)",
+          "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
             "Hurricane",
             "Psychic",
@@ -1648,7 +1648,7 @@
         {
           "species": "Drifblim",
           "tier": 1,
-          "source": "Reversal Mountain (Zone 48) (enc_48)",
+          "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
             "Hurricane",
             "Psychic",
@@ -1856,47 +1856,47 @@
       ]
     },
     {
-      "name": "Rival Hugh #3 (Castelia Sewers)",
+      "name": "Sewers Tag Battle (Castelia Sewers)",
       "region": "Unova",
-      "category": "rival",
+      "category": "villain",
       "split": 2,
-      "cap": 20,
+      "cap": 19,
       "trainer_ids": {
-        "Normal": 588
+        "Normal": 342
       },
-      "gimmick": "Early starter-evolution check alongside Scraggy & Yamper (Scraggy Lv 19, Yamper Lv 19, Sitrus Starter Lv 20)",
-      "prep": "Heal up in Castelia before diving into the Sewers and pack Fairy/Fighting coverage for Scraggy plus a Ground-type for Yamper.",
-      "strategy_plan": "Take out Scraggy cleanly with Fairy or Flying STAB before it boosts, shut down Yamper with any Ground-type, and answer Hugh’s starter evolution with your strongest super-effective STAB.",
+      "gimmick": "Multi Battle with Hugh as your partner against two Neo Plasma Grunts (Snubbull & Wingull · Sandile & Tyrogue, Ace Lv 19)",
+      "prep": "Hugh heals your party after every Sewers battle—bring an Electric or Steel answer for Wingull and Fairy Snubbull, plus Grass or Fairy coverage for Sandile and Tyrogue.",
+      "strategy_plan": "Spark or Shock Wave drops Wingull, Poison or Steel moves handle Fairy Snubbull, and Grass/Fairy moves break Sandile and Tyrogue while Hugh adds pressure beside you.",
       "foreshadowing_trainers": [
         178,
         179
       ],
       "intended_solutions": [
         {
-          "species": "Drilbur",
+          "species": "Magnemite",
           "tier": 1,
-          "source": "Relic Passage (Castelia Side) (enc_81)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
-            "Dig",
-            "Rapid Spin",
-            "Metal Claw"
+            "Shock Wave",
+            "Spark",
+            "Thunder Wave"
           ],
-          "role": "Ground answer (Dig, Rapid Spin) that breaks through Pignite & Yamper",
-          "source_enc_id": 81,
-          "ability": "Sand Rush"
+          "role": "Electric/Steel answer (Spark, Shock Wave) that drops Wingull and walls Snubbull",
+          "source_enc_id": 46,
+          "ability": "Analytic"
         },
         {
-          "species": "Oinkologne",
+          "species": "Koffing",
           "tier": 1,
-          "source": "Route 20 (enc_129)",
+          "source": "Castelia Sewers 2 (enc_38)",
           "moves": [
-            "Dig",
-            "Covet",
-            "Disarming Voice"
+            "Sludge",
+            "Clear Smog",
+            "Incinerate"
           ],
-          "role": "Normal/Ground answer (Dig, Covet) that demolishes Scraggy, Pignite & Yamper",
-          "source_enc_id": 129,
-          "ability": "Thick Fat"
+          "role": "Poison answer (Sludge, Clear Smog) that melts Fairy Snubbull",
+          "source_enc_id": 38,
+          "ability": "Neutralizing Gas"
         },
         {
           "species": "Cottonee",
@@ -1907,9 +1907,22 @@
             "Mega Drain",
             "Fairy Wind"
           ],
-          "role": "Grass/Fairy answer (Draining Kiss, Mega Drain) that demolishes Scraggy",
+          "role": "Grass/Fairy answer (Draining Kiss, Mega Drain) that demolishes Tyrogue & Sandile",
           "source_enc_id": 135,
           "ability": "Prankster"
+        },
+        {
+          "species": "Drilbur",
+          "tier": 1,
+          "source": "Relic Passage (Castelia Side) (enc_81)",
+          "moves": [
+            "Metal Claw",
+            "Dig",
+            "Rapid Spin"
+          ],
+          "role": "Ground/Steel answer (Metal Claw, Dig) that breaks Fairy Snubbull",
+          "source_enc_id": 81,
+          "ability": "Sand Rush"
         }
       ]
     },
@@ -2090,17 +2103,17 @@
       ]
     },
     {
-      "name": "Rival Hugh #4 (PWT Driftveil)",
+      "name": "Plasma Frigate Tag Battle (Driftveil Harbor)",
       "region": "Unova",
-      "category": "rival",
+      "category": "villain",
       "split": 4,
       "cap": 35,
       "trainer_ids": {
-        "Normal": 368
+        "Normal": 376
       },
-      "gimmick": "Mid-game PWT semi-final power spike (Sitrus Scrafty, Expert Belt Boltund, Life Orb Starter Ace Lv 35)",
-      "prep": "Bring a Fairy or Flying check for Scrafty, a Ground-type to blank Boltund, and a type counter for Hugh’s fully evolved Life Orb starter.",
-      "strategy_plan": "Punish Scrafty with Fairy or Flying STAB, switch a Ground-type into Boltund to block Volt Switch/Electric coverage, and burst down Hugh’s Life Orb starter before it claims a KO.",
+      "gimmick": "Multi Battle with Hugh as your partner against two deck Grunts (Seviper & Raticate · Pangoro & Watchog, Ace Lv 36)",
+      "prep": "Clear the two solo deck Grunts first, then bring Ground coverage for Seviper, Fighting for the Normal-types, and Fairy or Flying for Pangoro.",
+      "strategy_plan": "Focus Pangoro with Fairy or Flying moves, hit Seviper with Ground, and let Fighting moves clean up Raticate and Watchog alongside Hugh.",
       "foreshadowing_trainers": [
         319,
         320
@@ -2115,7 +2128,7 @@
             "Hammer Arm",
             "Rock Slide"
           ],
-          "role": "Ground/Rock answer (Drill Run, Hammer Arm) that breaks through Boltund, Pignite & Scrafty",
+          "role": "Ground/Rock answer (Drill Run, Hammer Arm) that breaks Seviper, Raticate & Watchog",
           "source_enc_id": 14,
           "ability": "Solid Rock"
         },
@@ -2128,7 +2141,7 @@
             "Alluring Voice",
             "Air Slash"
           ],
-          "role": "Water/Flying answer (Scald, Alluring Voice) that demolishes Pignite & Scrafty",
+          "role": "Water/Flying answer (Air Slash, Alluring Voice) that demolishes Pangoro",
           "source_enc_id": 96,
           "ability": "No Guard"
         },
@@ -2141,14 +2154,14 @@
             "Giga Drain",
             "Gust"
           ],
-          "role": "Grass/Fairy answer (Dazzling Gleam, Giga Drain) that demolishes Scrafty",
+          "role": "Grass/Fairy answer (Dazzling Gleam) that deletes 4×-weak Pangoro",
           "source_enc_id": 125,
           "ability": "Prankster"
         }
       ]
     },
     {
-      "name": "Rival Hugh #5 (Undella Town)",
+      "name": "Rival Hugh #4 (Undella Town)",
       "region": "Unova",
       "category": "rival",
       "split": 6,
@@ -2376,7 +2389,7 @@
         {
           "species": "Salazzle",
           "tier": 1,
-          "source": "Reversal Mountain (Zone 48) (enc_48)",
+          "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
             "Overheat",
             "Sludge Wave",
@@ -2437,7 +2450,7 @@
         {
           "species": "Salazzle",
           "tier": 1,
-          "source": "Reversal Mountain (Zone 48) (enc_48)",
+          "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
             "Overheat",
             "Sludge Wave",
@@ -2451,7 +2464,7 @@
       ]
     },
     {
-      "name": "Rival Hugh #6 (Victory Road)",
+      "name": "Rival Hugh #5 (Victory Road)",
       "region": "Unova",
       "category": "rival",
       "split": 8,

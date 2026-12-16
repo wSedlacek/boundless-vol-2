@@ -4,9 +4,11 @@
   import { prepareBootIntroHtml } from '../lib/boot-sync';
   import { onIntroChunkMounted } from '../lib/guide-engine';
   import { buildSectionSkeletonHtml } from '../lib/guide-skeletons';
+  import { GUIDE_TO_REF_SET } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
 
   const bootIntroHtml = prepareBootIntroHtml(META.introHtml);
+  const walkthroughSections = META.guideSections.filter((sec) => !GUIDE_TO_REF_SET.has(sec.id));
   let introEl: HTMLDivElement | undefined;
 
   onMount(() => {
@@ -19,7 +21,7 @@
     {@html bootIntroHtml}
   </div>
 
-  {#each META.guideSections as sec (sec.id)}
+  {#each walkthroughSections as sec (sec.id)}
     <section
       id={sec.id}
       class={sec.className}

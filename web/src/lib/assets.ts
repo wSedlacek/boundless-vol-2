@@ -34,7 +34,9 @@ export const TR_TID_TO_KEY = META.trTidToKey;
 const MAP_KEY_SET = new Set(META.mapKeys);
 const SHINY_KEY_SET = new Set(META.shinyKeys);
 const ANI_KEY_SET = new Set(META.aniKeys || []);
-export const REF_SEC_SET = new Set(META.refSecIds);
+import { GUIDE_TO_REF_SECTION_IDS } from './page-routes';
+
+export const REF_SEC_SET = new Set([...META.refSecIds, ...GUIDE_TO_REF_SECTION_IDS]);
 
 // Single-request binary sprite pack loader (2,039 mon/tr/item WebPs in 1.29 MB -> 0 HTTP requests & 0 pop-in!)
 interface PackGroup {

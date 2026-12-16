@@ -28,6 +28,21 @@ import {
 } from './state.svelte';
 import { saveTrkPct, getSavedTrkPct } from './boot-sync';
 import { ensureTutorsLoaded, getTutorsSync, ensureWildHeldLoaded, getWildHeldSync } from './extras-data';
+import {
+  REF_PAGE_BY_ID,
+  TOOL_PAGE_BY_ID,
+  hashForToolPage,
+  isRefSubAnchor,
+  isToolAnchor,
+  resolveRefPageId,
+  resolveToolPageId,
+} from './page-routes';
+import {
+  resolveDexSpecialAnchor,
+  resolveGrottoAnchor,
+  resolveMartAnchor,
+  resolveTmAnchor,
+} from './specific-anchors';
 import { buildVBlockSkeletonHtml, captureVBlockSpec, inferVBlockSpec } from './guide-skeletons';
 import {
   STAT_LABELS,
@@ -1231,6 +1246,29 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
   }
   _invalidateStkCache(sec);
   if (sec.id === 'type-chart-sec') initTypeChart();
+  if (sec.id === 'app-tms') {
+    sec.querySelectorAll('#tm-tbl tbody tr').forEach(tr => {
+      if (tr.id) return;
+      const tmCell = tr.querySelector('[data-item-link]');
+      const anc = resolveTmAnchor((tmCell && tmCell.dataset.itemLink) || tr.dataset.q || tr.textContent || '');
+      if (anc) tr.id = anc;
+    });
+  } else if (sec.id === 'app-moves') {
+    sec.querySelectorAll('#mv-tbl tbody tr').forEach(tr => {
+      if (tr.id) return;
+      const mvEl = tr.querySelector('[data-move-link]');
+      if (mvEl && mvEl.dataset.moveLink) tr.id = 'mv-' + mvEl.dataset.moveLink;
+    });
+  } else if (sec.id === 'app-parity-ref') {
+    sec.querySelectorAll('#wh-tbody tr').forEach(tr => {
+      if (tr.id) return;
+      const itEl = tr.querySelector('[data-item-link]');
+      if (itEl && itEl.dataset.itemLink) tr.id = 'wh-' + itEl.dataset.itemLink;
+    });
+  } else if (sec.id === 'ch-3') {
+    const p1 = sec.querySelector('[data-cid="P1"][onclick*="app-legends"]');
+    if (p1) p1.setAttribute('onclick', "scrollToMapTarget('leg-494-0')");
+  }
   // Phase 1: Pure layout reads — find which .vblock slots are near viewport right now
   const vh = window.innerHeight || 900;
   const allVbs = Array.from(sec.querySelectorAll('.vblock'));
@@ -1500,6 +1538,35 @@ function scrollToAnchor(targetOrId, opts) {
   const curView = document.documentElement.dataset.view || 'guide';
   const targetView = typeof viewForAnchor === 'function' ? viewForAnchor(id) : (id === 'vol2-dex' ? 'dex' : 'guide');
   if (targetView === 'dex') { setGuideView('dex'); return true; }
+  if (targetView === 'ref') {
+    const targetRefPage = resolveRefPageId(id, getIdMapSync());
+    const needsRefSwitch = curView !== 'ref' || appState.activeRefPage !== targetRefPage || id === 'vol-ref' || id === 'view-ref';
+    if (needsRefSwitch) {
+      setGuideView('ref', (id === 'vol-ref' || id === 'view-ref') ? '' : id);
+      return true;
+    }
+    if (id === targetRefPage) {
+      window.scrollTo({ top: 0, behavior: o.behavior === 'instant' ? 'instant' : 'smooth' });
+      return true;
+    }
+    _ensureTargetVisibleInRef(id);
+    if (id.startsWith('tutor-') || id.startsWith('fac-') || id.startsWith('note-ki-') || id.startsWith('note-mech-')) {
+      window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id } }));
+      if (o.updateHash) {
+        try { history.pushState(null, '', '#' + id); } catch(e) {}
+      }
+      return true;
+    }
+  }
+  if (targetView === 'profile') {
+    const targetTool = resolveToolPageId(id);
+    if (curView !== 'profile' || appState.activeToolPage !== targetTool) {
+      setGuideView('profile', id);
+      return true;
+    }
+    window.scrollTo({ top: 0, behavior: o.behavior === 'instant' ? 'instant' : 'smooth' });
+    return true;
+  }
   if (targetView !== curView) {
     const topTarget = (id === 'view-guide' || id === 'top') ? 'top' : (id === 'vol-ref' || id === 'view-ref' ? '' : id);
     setGuideView(targetView, topTarget);
@@ -1792,7 +1859,7 @@ function pinTooltipHtml(p) {
   if (p.k === 'trainer') {
     return `<div>${codeTag}<b>${esc(lbl)}</b> <span style="color:#93c5fd">(${esc(p.f || 'SINGLE')} · Ace&nbsp;Lv&nbsp;${p.a || '?'})</span></div>` +
            `<div style="margin-top:3px;color:#e2e8f0">${esc(p.t || 'Overworld Trainer')}</div>` +
-           `<div style="margin-top:2px;font-size:10px;color:#94a3b8">tr_${p.id} · Facing ${esc(p.d || '•')} · <span style="color:#fca5a5;font-weight:700">Click to view trainer team&nbsp;→</span></div>`;
+           `<div style="margin-top:2px;font-size:10px;color:#94a3b8">Facing ${esc(p.d || '•')} · <span style="color:#fca5a5;font-weight:700">Click to view trainer team&nbsp;→</span></div>`;
   }
   const _pinItemNm = p.it || (p.its && p.its.length && p.its[0] && p.its[0][1]) || '';
   const _itemClickHint = _pinItemNm ? '<div style="margin-top:2px;font-size:10px;color:#fde68a;font-weight:700">Click for item details&nbsp;→</div>' : '';
@@ -1808,6 +1875,14 @@ function pinTooltipHtml(p) {
            `<div style="margin-top:3px;color:#cbd5e1;font-size:10.5px">Unlocks ${esc(p.unlock || 'Chapter 10 · Postgame')}</div>` + _itemClickHint;
   }
   if (p.k === 'grotto') return `${codeTag}<b>🌿 Hidden Grotto Entrance</b><br><span style="color:#cbd5e1">Check Appendix B for Hidden Ability spawns &amp; loot!</span>`;
+  if (p.k === 'interior') {
+    const im = (typeof MAPS_META !== 'undefined' && p.iz) ? MAPS_META[String(p.iz)] : null;
+    const ttl = im ? im.t : lbl.replace(/^[→←↑↓➜]\s*/, '');
+    return `<div>${codeTag}<b>${esc(lbl)}</b></div>` +
+           (im && im.t && !lbl.includes(im.t) ? `<div style="margin-top:2px;color:#e2e8f0">${esc(ttl)}</div>` : '') +
+           (sub ? `<div style="margin-top:3px;color:#a5f3fc;font-size:10.5px">${esc(sub)}</div>` : '') +
+           `<div style="margin-top:2px;font-size:10px;color:#67e8f9;font-weight:800">Click to open interior map&nbsp;→</div>`;
+  }
   const warpLbl = lbl.replace(/^[→←↑↓➜]\s*/, '');
   return `<b>➜ Exit / Warp:</b> ${esc(warpLbl)}` + (p.tl ? `<div style="margin-top:2px;font-size:10.5px;color:#6ee7b7;font-weight:700">Click to jump to ${esc(p.tl)}&nbsp;→</div>` : '');
 }
@@ -1834,9 +1909,13 @@ function buildAtlasPinsLayerHtml(zid, pinsList) {
     else if (p.k === 'later') { cls += 'ap-later'; inner = esc(p.c || '🌊') + tag; }
     else if (p.k === 'postgame') { cls += 'ap-postgame'; inner = esc(p.c || '🔒') + tag; }
     else if (p.k === 'grotto') { cls += 'ap-grotto'; inner = esc(p.c || 'G'); }
+    else if (p.k === 'interior') { cls += 'ap-interior'; inner = esc(p.c || 'B') + tag; }
     else { cls += 'ap-warp'; inner = esc(lbl); }
+    const _inInt = !!(MAPS_META[String(zid)] && MAPS_META[String(zid)].int);
     let clickAttr = '';
-    if (p.k === 'trainer' && p.id) {
+    if (p.k === 'interior' && p.iz) {
+      clickAttr = ` onclick="event.stopPropagation();hideAtlasTip();openInteriorMap(${Number(p.iz)})"`;
+    } else if (p.k === 'trainer' && p.id) {
       clickAttr = ` onclick="event.stopPropagation();scrollToMapTrainer(${zid},${p.id})"`;
     } else if (p.k === 'event' && p.ea) {
       clickAttr = ` onclick="event.stopPropagation();scrollToMapTarget('${esc(p.ea)}')"`;
@@ -1851,6 +1930,8 @@ function buildAtlasPinsLayerHtml(zid, pinsList) {
     } else if (p.k === 'warp' && (p.th || p.tz)) {
       const th = p.th || ('zone-' + p.tz);
       clickAttr = ` onclick="event.stopPropagation();scrollToMapTarget('${esc(th)}')"`;
+    } else if (p.k === 'warp' && _inInt) {
+      clickAttr = ` onclick="event.stopPropagation();exitInteriorMap(${zid})"`;
     }
     const _pinTrkK = (p.k === 'trainer' && p.id > 0) ? trkKeyForTid(p.id) : `mp:${zid}:${idx}`;
     const colCls = (typeof TRK !== 'undefined' && TRK[_pinTrkK]) ? ' collected' : '';
@@ -2233,9 +2314,10 @@ function openAtlasZoomByZid(zid, chId, clickEv) {
       focusRy = Math.max(0.05, Math.min(0.95, (clickEv.clientY - rect.top) / rect.height));
     }
   }
+  _setAtlasInteriorMode(false);
   document.getElementById('atlas-modal-ttl').textContent = m.t || 'Map Zoom';
   const amSub = document.getElementById('atlas-modal-sub');
-  if (amSub) amSub.textContent = m.s ? `${m.s} · Zone #${m.ik || zid}` : `Zone #${m.ik || zid}`;
+  if (amSub) amSub.textContent = m.s || '';
   const amVars = document.getElementById('atlas-modal-vars');
   if (amVars) {
     const varsHtml = buildAtlasModalVarsHtml(zid);
@@ -2331,8 +2413,177 @@ function closeAtlasZoom() {
   if (amVars) { amVars.innerHTML = ''; amVars.hidden = true; amVars.scrollLeft = 0; }
   const mb = document.getElementById('atlas-modal-body');
   if (mb) { mb.scrollTop = 0; mb.scrollLeft = 0; mb.innerHTML = ''; }
+  _setAtlasInteriorMode(false);
   hideAtlasTip();
   if (atlasTip.parentNode !== document.body) document.body.appendChild(atlasTip);
+}
+
+// ---------------------------------------------------------------------------
+// Building Interior Maps (modal-only): floors, doors, trainers & items legend
+// ---------------------------------------------------------------------------
+const _AK_COLORS = {
+  event: ['#f59e0b', '#0f172a'], special: ['#db2777', '#fff'], item: ['#fef08a', '#0f172a'],
+  hidden: ['#0284c7', '#fff'], later: ['#0f766e', '#f0fdfa'], postgame: ['#4338ca', '#eef2ff'],
+  trainer: ['#dc2626', '#fff'], interior: ['#0e7490', '#ecfeff'], warp: ['#065f46', '#ecfdf5'],
+  grotto: ['#7c3aed', '#fff'],
+};
+
+function _setAtlasInteriorMode(on) {
+  const inner = document.querySelector('#atlas-modal .atlas-modal-inner');
+  if (inner) inner.classList.toggle('is-interior', !!on);
+  const key = document.getElementById('atlas-modal-key');
+  if (key) { key.hidden = !on; if (!on) key.innerHTML = ''; }
+  const mb = document.getElementById('atlas-modal-body');
+  if (mb && !on) delete mb.dataset.interior;
+}
+
+function _interiorPoiSummary(pins) {
+  const n = (k) => pins.filter(p => (Array.isArray(k) ? k.includes(p.k) : p.k === k)).length;
+  const t = n('trainer'), i = n(['item', 'hidden', 'later', 'postgame']), s = n(['static', 'gift']);
+  const parts = [];
+  if (t) parts.push(`${t} Trainer${t === 1 ? '' : 's'}`);
+  if (i) parts.push(`${i} Item${i === 1 ? '' : 's'}`);
+  if (s) parts.push(`${s} Special`);
+  return parts.join(' · ');
+}
+
+function hiModalPin(idx, on) {
+  const mb = document.getElementById('atlas-modal-body');
+  if (mb) mb.querySelectorAll(`[data-pi="${idx}"]`).forEach(el => el.classList.toggle('hi', on));
+}
+
+function _akRowHtml(p, idx, kind, sub, onclickJs) {
+  const [bg, fg] = _AK_COLORS[kind] || _AK_COLORS.warp;
+  const lbl = cleanPin(p.l || '');
+  const code = p.c ? `<span class="ak-code" style="background:${bg};color:${fg}">${esc(p.c)}</span>` : '';
+  const itNm = p.it || '';
+  const ik = itNm ? String(itNm).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+  const ic = (ik && ITEM_ICONS && ITEM_ICONS[ik]) ? `<img class="ak-ic" src="${ITEM_ICONS[ik]}" width="24" height="24" decoding="async" alt="">` : '';
+  const oc = onclickJs || (ik ? `openItemModal('${esc(ik)}')` : '');
+  const cls = oc ? 'ak-row ak-jump' : 'ak-row';
+  const title = oc ? `<span class="ak-link"><b>${esc(lbl)}</b></span>` : `<b>${esc(lbl)}</b>`;
+  const subEl = sub ? `<span class="ak-sub">${esc(cleanPin(sub))}</span>` : '';
+  return `<div class="${cls}" onmouseenter="hiModalPin(${idx},true)" onmouseleave="hiModalPin(${idx},false)"${oc ? ` onclick="${oc}"` : ''}>` +
+         `${code}${ic}<div>${title}${subEl}</div></div>`;
+}
+
+function buildInteriorKeyHtml(zid) {
+  const m = MAPS_META[String(zid)];
+  if (!m) return '';
+  const pins = m.p || [];
+  const groups = [
+    ['trainer', '⚔ Trainers', (p) => p.k === 'trainer'],
+    ['item', '🔴 Item Pickups &amp; NPC Gifts', (p) => p.k === 'item'],
+    ['hidden', '✦ Hidden Items — Dowsing Machine', (p) => p.k === 'hidden'],
+    ['later', '🌊 Return Later — Requires HM', (p) => p.k === 'later'],
+    ['postgame', '🔒 Return Later — Postgame / Story Unlock', (p) => p.k === 'postgame'],
+    ['special', '⭐ Static &amp; Gift Pokémon', (p) => p.k === 'static' || p.k === 'gift'],
+    ['event', '⚡ Story Events &amp; NPCs', (p) => p.k === 'event'],
+    ['interior', '🪜 Stairs, Floors &amp; Rooms', (p) => p.k === 'interior'],
+    ['warp', '➜ Exits', (p) => p.k === 'warp'],
+  ];
+  const secs = [];
+  for (const [kind, title, test] of groups) {
+    const rows = [];
+    pins.forEach((p, idx) => {
+      if (!test(p)) return;
+      let sub = p.s || '';
+      let oc = '';
+      if (kind === 'trainer') {
+        sub = `${p.f || 'SINGLE'} · ${p.t || ''}`;
+        if (p.id) oc = `scrollToMapTrainer(${zid},${Number(p.id)})`;
+      } else if (kind === 'interior' && p.iz) {
+        sub = (p.s ? p.s + ' · ' : '') + 'Go →';
+        oc = `openInteriorMap(${Number(p.iz)})`;
+      } else if (kind === 'warp') {
+        const th = p.th || (p.tz ? 'zone-' + p.tz : '');
+        oc = th ? `scrollToMapTarget('${esc(th)}')` : `exitInteriorMap(${zid})`;
+        sub = 'Back to map →';
+      } else if (kind === 'event' && p.ea) {
+        oc = `scrollToMapTarget('${esc(p.ea)}')`;
+      } else if (kind === 'later') {
+        sub = `Requires ${p.hm || 'HM'}${p.hc ? ' · Unlocks ' + p.hc : ''}`;
+      } else if (kind === 'postgame') {
+        sub = `Unlocks ${p.unlock || 'Postgame (Ch. 10)'}`;
+      } else if (kind === 'hidden' && !sub) {
+        sub = 'Dowsing Machine';
+      }
+      rows.push(_akRowHtml(p, idx, kind, sub, oc));
+    });
+    if (rows.length) {
+      secs.push(`<div class="ak-sec"><div class="ak-hdr">${title} (${rows.length})</div><div class="ak-rows">${rows.join('')}</div></div>`);
+    }
+  }
+  if (!secs.length) return '<div class="ak-empty">No trainers or items on this floor — use the stairs or floor tabs to explore the rest of the building.</div>';
+  return secs.join('');
+}
+
+function _interiorNavHtml(zid) {
+  const m = MAPS_META[String(zid)];
+  if (!m) return '';
+  let h = '';
+  if (m.fl && m.fl.length > 1) {
+    h += `<span class="atlas-var-lbl"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Floor:</span></span>`;
+    h += m.fl.map(f => {
+      const fm = MAPS_META[String(f.z)];
+      if (!fm) return '';
+      const cnt = (fm.p || []).filter(p => p.k === 'trainer' || p.k === 'item' || p.k === 'hidden').length;
+      return `<button type="button" class="atlas-var-btn${Number(f.z) === Number(zid) ? ' active' : ''}" onclick="openInteriorMap(${Number(f.z)})">${esc(f.l)}${cnt ? `<span class="aiv-cnt">${cnt}</span>` : ''}</button>`;
+    }).join('');
+  }
+  const acts = [];
+  if (m.ba) acts.push(`<button type="button" class="atlas-var-btn aiv-act is-gym" onclick="closeAtlasZoom();scrollToMapTarget('${esc(m.ba)}')">Gym Leader Guide →</button>`);
+  if (m.pz && MAPS_META[String(m.pz)]) acts.push(`<button type="button" class="atlas-var-btn aiv-act" onclick="exitInteriorMap(${zid})">← ${esc(m.pt || 'Back to map')}</button>`);
+  if (acts.length) h += `<span class="aiv-acts">${acts.join('')}</span>`;
+  return h;
+}
+
+function openInteriorMap(zid) {
+  if (!coreReady) { ensureCoreLoaded().then(() => openInteriorMap(zid)); return; }
+  const m = MAPS_META[String(zid)];
+  if (!m) return;
+  hideAtlasTip();
+  const modal = document.getElementById('atlas-modal');
+  const wasOpen = isModalOpen(modal);
+  _setAtlasInteriorMode(true);
+  document.getElementById('atlas-modal-ttl').textContent = m.t || 'Interior';
+  const amSub = document.getElementById('atlas-modal-sub');
+  if (amSub) {
+    const poi = _interiorPoiSummary(m.p || []);
+    amSub.textContent = [m.pt, poi].filter(Boolean).join(' · ');
+  }
+  const amVars = document.getElementById('atlas-modal-vars');
+  if (amVars) {
+    const nh = _interiorNavHtml(zid);
+    amVars.innerHTML = nh;
+    amVars.hidden = !nh;
+  }
+  const key = document.getElementById('atlas-modal-key');
+  if (key) { key.innerHTML = replaceUiEmojis(buildInteriorKeyHtml(zid)); key.scrollTop = 0; }
+  const mb = document.getElementById('atlas-modal-body');
+  mb.dataset.zid = String(zid);
+  mb.dataset.interior = '1';
+  mb.innerHTML = `<div class="atlas-stage-shell">${buildAtlasViewportHtml(zid)}</div>`;
+  if (!wasOpen) modal.className = 'atlas-modal is-open';
+  const lblBtn = document.getElementById('az-lbl-btn');
+  if (lblBtn) lblBtn.classList.toggle('active', modal.classList.contains('show-labels'));
+  mb.scrollTop = 0; mb.scrollLeft = 0;
+  requestAnimationFrame(() => {
+    const availW = Math.max(240, mb.clientWidth - 40);
+    const availH = Math.max(200, mb.clientHeight - 40);
+    const aspect = (m.w && m.h) ? (m.w / m.h) : 1.0;
+    const fitW = Math.min(availW, availH * aspect);
+    const maxSharpW = m.w ? Math.max(m.w * 1.8, 420) : fitW;
+    _azBaseW = Math.max(220, Math.round(Math.min(fitW, maxSharpW)));
+    _azFitScale = 1.0;
+    _applyAtlasZoom(1.0, 0.5, 0.5);
+  });
+}
+
+function exitInteriorMap(zid) {
+  const m = MAPS_META[String(zid)];
+  closeAtlasZoom();
+  if (m && m.pz) scrollToMapTarget('zone-' + m.pz);
 }
 
 function _flashJumpTarget(el) {
@@ -2342,6 +2593,13 @@ function _flashJumpTarget(el) {
 
 function scrollToMapTrainer(zid, tid) {
   const modal = document.getElementById('atlas-modal');
+  const mbI = document.getElementById('atlas-modal-body');
+  // Inside a building interior modal: stack the trainer dossier on top and keep the floor map open
+  if (isModalOpen(modal) && mbI && mbI.dataset.interior === '1' && tid && typeof openTrainerModal === 'function' && getTrainers()[String(tid)]) {
+    hideAtlasTip();
+    openTrainerModal(String(tid));
+    return;
+  }
   if (isModalOpen(modal)) closeAtlasZoom();
   hideAtlasTip();
   if (tid && typeof openTrainerModal === 'function' && getTrainers()[String(tid)]) {
@@ -2885,6 +3143,7 @@ function renderDexSheet(p, tm, activeTab) {
       if (sg.startsWith('#')) anc = sg.slice(1);
       else if (sg) tip = sg;
     }
+    if (anc) anc = resolveDexSpecialAnchor(anc, s, tip);
     const tipTxt = tip || s;
     const tipAttr = tipTxt ? ` title="${esc(tipTxt)}${anc ? ' · Click to jump to guide' : ''}"` : '';
     const jumpAttr = anc ? ` data-guide-jump="${esc(anc)}"` : '';
@@ -3586,17 +3845,84 @@ function jumpToGuideAnchor(anchorId) {
   });
 }
 
+function _ensureTargetVisibleInRef(targetId) {
+  const clean = String(targetId || '').replace(/^#/, '');
+  if (!clean) return;
+  const el = document.getElementById(clean);
+  if (clean.startsWith('mart-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const q = document.getElementById('mart-q');
+      if (q) q.value = '';
+      const allBtn = document.querySelector('#app-econ [data-mcat="all"]');
+      if (allBtn) setMartCat(allBtn, 'all');
+      else { MART_CAT = 'all'; filterMarts(); }
+    }
+  } else if (clean.startsWith('leg-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const q = document.getElementById('leg-q');
+      if (q) q.value = '';
+      const allBtn = document.querySelector('#app-legends [data-lcat="all"]');
+      if (allBtn) setLegendCat(allBtn, 'all');
+      else { LEG_CAT = 'all'; filterLegends(); }
+    }
+  } else if (clean.startsWith('trade-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const q = document.getElementById('tr-q');
+      if (q) q.value = '';
+      const allBtn = document.querySelector('#app-trades [data-tcat="all"]');
+      if (allBtn) setTradeCat(allBtn, 'all');
+      else { TR_CAT = 'all'; filterTrades(); }
+    }
+  } else if (clean.startsWith('ki-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const q = document.getElementById('ki-q');
+      if (q) q.value = '';
+      const allBtn = document.querySelector('#app-megastones [data-kcat="all"]');
+      if (allBtn) setKeyItemCat(allBtn, 'all');
+      else { KI_CAT = 'all'; filterKeyItems(); }
+    }
+  } else if (clean.startsWith('tm-') || clean.startsWith('hm-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const inp = document.querySelector('#app-tms .filter-bar input');
+      if (inp && inp.value) { inp.value = ''; filterTable(inp, 'tm-tbl'); }
+    }
+  } else if (clean.startsWith('mv-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const q = document.getElementById('mv-q');
+      if (q) q.value = '';
+      const allBtn = document.querySelector('#app-moves [data-mvcat="all"]');
+      if (allBtn) setMoveCat(allBtn, 'all');
+      else { MV_CAT = 'all'; filterMoves(); }
+    }
+  } else if (clean.startsWith('wh-')) {
+    if (!el || el.style.display === 'none' || el.hidden) {
+      const inp = document.querySelector('#app-wild-held .rp-search');
+      if (inp && inp.value) { inp.value = ''; window.filterWildHeld(''); }
+    }
+  }
+}
+
 let _MAP_TITLE_IDX = null;
-function _resolveItemSourceAnchor(srcText, itemKey) {
+function _resolveItemSourceAnchor(srcText, itemKey, fullTip) {
   const s = String(srcText || '').trim();
+  const tip = String(fullTip || '').trim();
   if (!s) return '';
-  const grM = s.match(/Grotto\s*#(\d+)/i);
-  if (grM) return 'grotto-' + grM[1];
-  if (/Hidden Grotto/i.test(s)) return 'app-grottos';
-  if (/^TM\d+/i.test(s)) return 'app-tms';
-  if (/^🛒\s*(?:Mart:|PokéMarts\b|Unova\s+PokéMarts|Pokémon\s+League\s+Mart)/iu.test(s)) return 'app-econ';
-  if (/^🏛|\bBP\b/iu.test(s)) return 'app-econ';
-  if (/goldenrod/i.test(s)) return 'zone-1040';
+  if (/Hidden Grotto|Grotto\s*#/i.test(s)) return resolveGrottoAnchor(`${s} ${tip}`);
+  if (/^(?:TM|HM)\d+/i.test(s)) return resolveTmAnchor(s) || 'app-tms';
+  if (/^[🛒🏛]/u.test(s) || /^🛒\s*(?:Mart:|PokéMarts\b|Unova\s+PokéMarts|Pokémon\s+League\s+Mart)/iu.test(s) || /\bBP\b/iu.test(s)) {
+    const martAnc = resolveMartAnchor(s, tip, itemKey);
+    if (martAnc) return martAnc;
+    return 'app-econ';
+  }
+  if (/^[💎🔮]/u.test(s) && /₽|market|mall\s*nine|goldenrod|pwt/i.test(`${s} ${tip}`)) {
+    const martAnc = resolveMartAnchor(s, tip, itemKey);
+    if (martAnc) return martAnc;
+  }
+  if (/goldenrod/i.test(s)) {
+    const martAnc = resolveMartAnchor(s, tip, itemKey);
+    if (martAnc) return martAnc;
+    return 'zone-1040';
+  }
   if (/^(?:Mega Stone|Form Item|Key Tool|Costume|Evo Item|Battle Item|Stat\s*\/?\s*Training)\s*:/i.test(s)) {
     return itemKey ? ('ki-' + itemKey) : 'app-megastones';
   }
@@ -3686,7 +4012,7 @@ function _resolveItemSourceAnchor(srcText, itemKey) {
     if (sn >= 1 && sn <= 9) return 'ch-' + sn;
     if (sn >= 10) return 'ch-10';
   }
-  if (/PokéMart|Mart|Dept\.?\s*Store|Market/i.test(s)) return 'app-econ';
+  if (/PokéMart|Mart|Dept\.?\s*Store|Market/i.test(s)) return resolveMartAnchor(s, tip, itemKey) || 'app-econ';
   if (/Mega Stone|^[💎🔮🗝👗🧬⚔💊]/u.test(s)) return itemKey ? ('ki-' + itemKey) : 'app-megastones';
   return '';
 }
@@ -3972,7 +4298,7 @@ function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
     `</div>` +
     `<div class="trm-team-scroll"><div class="trm-team${mons.length === 1 ? ' trm-team-1' : ''}">${cardsHtml}</div></div>`;
 
-  const kicker = `TRAINER DOSSIER${tr.ch ? ' · ' + tr.ch.toUpperCase() : ''} · ${fmtMeta.label.toUpperCase()} BATTLE`;
+  const kicker = `${tr.ch ? tr.ch.toUpperCase() + ' · ' : ''}${fmtMeta.label.toUpperCase()} BATTLE`;
   const footActsHtml = jumpBtns.length
     ? `<div class="gm-foot-acts">${jumpBtns.join('')}</div>`
     : `<span class="trm-foot-kbd"><kbd>Esc</kbd> Close</span>`;
@@ -4139,12 +4465,12 @@ function openDexModal(pidx, trMonKey, restoreScroll, customMon) {
   const isGift = Boolean(tm && tm.kind === 'gift');
   const isParty = Boolean(tm && tm.kind === 'party');
   const kicker = isGift
-    ? `MYSTERY GIFT${tm.isEgg ? ' EGG' : ''} · ${String(tm.eventName || 'SPECIAL DISTRIBUTION').toUpperCase()} · LV ${tm.lv || 1}`
+    ? `MYSTERY GIFT${tm.isEgg ? ' EGG' : ''}`
     : isParty
-      ? `${String(tm.tr || 'TEAM PARTY').toUpperCase()} · LV ${tm.lv || 50} · ${String(tm.nat || 'HARDY').toUpperCase()} NATURE`
+      ? `${String(tm.tr || 'ACTIVE PARTY').toUpperCase()} · ${String(tm.nat || 'HARDY').toUpperCase()}`
       : (tm
-        ? `${tm.tr.toUpperCase()} · LV ${tm.lv} · ${tm.md.toUpperCase()} · ${tm.f.toUpperCase()}`
-        : `NATIONAL POKÉDEX #${String(p.d).padStart(3,'0')}${p.ct ? ' · ' + p.ct.toUpperCase() : ''}`);
+        ? `${tm.tr.toUpperCase()} · ${tm.md.toUpperCase()}`
+        : (p.ct ? p.ct.toUpperCase() : 'POKÉDEX'));
   const title = isGift
     ? `${p.n} — Lv ${tm.lv || 1}${tm.isEgg ? ' (Egg)' : ''}`
     : isParty
@@ -4350,7 +4676,7 @@ function openItemModal(itemKey, restoreScroll) {
       mainTitle = fullTip;
     }
 
-    const anc = _resolveItemSourceAnchor(st, ik) || (fullTip ? _resolveItemSourceAnchor(fullTip, ik) : '');
+    const anc = _resolveItemSourceAnchor(st, ik, fullTip) || (fullTip ? _resolveItemSourceAnchor(fullTip, ik, st) : '');
     const jumpAttr = anc ? ` data-guide-jump="${esc(anc)}"` : '';
     const linkCls = anc ? ' is-link' : '';
     const tipAttr = (fullTip && fullTip !== mainTitle && fullTip !== subTitle) ? ` title="${esc(fullTip)}"` : '';
@@ -4398,7 +4724,7 @@ function openItemModal(itemKey, restoreScroll) {
   const itemFootHtml = primaryItemAnc
     ? `<div class="gm-modal-foot"><span class="trm-foot-hint"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Click any location above to jump directly to its map or section</span></span><div class="gm-foot-acts"><button type="button" class="gm-walk-btn" onclick="jumpToGuideAnchor('${esc(primaryItemAnc)}')" title="Jump to primary location in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
     : '';
-  _showGuideModal('ITEM & TREASURE DIRECTORY', nm, body, {t: 'item', k: ik}, 'item', restoreScroll, '', itemFootHtml);
+  _showGuideModal('ITEM DIRECTORY', nm, body, {t: 'item', k: ik}, 'item', restoreScroll, '', itemFootHtml);
 }
 
 function openMoveModal(mid, restoreScroll, _sprTried) {
@@ -4494,8 +4820,9 @@ function openMoveModal(mid, restoreScroll, _sprTried) {
     `<p class="gm-effect-txt">${esc(desc || 'No in-game move description found.')}</p>` +
     `</div>` +
     learnersSec;
+  const tmAnc = tmLbl ? (resolveTmAnchor(tmLbl) || 'app-tms') : '';
   const mvFootHtml = tmLbl
-    ? `<div class="gm-modal-foot"><span class="trm-foot-hint"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Taught via ${esc(tmLbl)} — click any Pokémon to inspect full learnset</span></span><div class="gm-foot-acts"><button type="button" class="gm-walk-btn" onclick="jumpToGuideAnchor('app-tms')" title="Jump to TM &amp; HM Directory"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
+    ? `<div class="gm-modal-foot"><span class="trm-foot-hint"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Taught via ${esc(tmLbl)} — click any Pokémon to inspect full learnset</span></span><div class="gm-foot-acts"><button type="button" class="gm-walk-btn" onclick="jumpToGuideAnchor('${esc(tmAnc)}')" title="Jump to ${esc(tmLbl)} in TM &amp; HM Directory"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>${esc(tmLbl)} Location</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
     : '';
   _showGuideModal('MOVE COMPENDIUM', nm, body, {t: 'move', m: Number(mid)}, 'move', restoreScroll, '', mvFootHtml);
 }
@@ -4801,7 +5128,7 @@ function openTrackerModal(preserveScroll) {
   const syncBtnLbl = pb && pb.source !== 'manual' ? '📡 Manage Sync' : '📡 3DS LiveSync / .sav →';
   const topBannerHtml = `<div class="trk-dash-top">` +
     `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7">${syncEyebrow}</span>` +
-    `<button type="button" class="trk-sync-pill" onclick="closeGuideModal();setGuideView('profile');setProfileTab('overview')">${syncBtnLbl}</button></div>` +
+    `<button type="button" class="trk-sync-pill" onclick="closeGuideModal();setGuideView('profile');setProfileTab('sync')">${syncBtnLbl}</button></div>` +
     `<div style="font-size:14.5px;font-weight:900;margin-top:2px">Overall 100% Completion Progress</div></div>` +
     `<div class="trk-dash-pct">${pct}% <span style="font-size:12px;color:#a7f3d0">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
     `<div class="trk-bar"><div class="trk-bar-fill" style="width:${pct}%"></div></div></div>`;
@@ -4830,7 +5157,7 @@ function openTrackerModal(preserveScroll) {
     `<button type="button" class="trk-act-btn" onclick="cancelResetAllTrk()">Cancel</button>` +
     `</div></div>`;
   const prevScroll = preserveScroll ? (document.getElementById('gm-body')?.scrollTop || 0) : null;
-  _showGuideModal('COMPLETION & CATCH TRACKER', 'Progress & Completion Dashboard', body, null, 'tracker', prevScroll, navHtml, footHtml);
+  _showGuideModal('CATCH TRACKER', 'Progress Dashboard', body, null, 'tracker', prevScroll, navHtml, footHtml);
 }
 function _gmSwitchTrkTab(btn, pane) {
   const bar = btn.closest('.gm-seg-bar');
@@ -5154,21 +5481,33 @@ function syncDiffBtns() {
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-checked', on ? 'true' : 'false');
   });
-  let activeCard = null;
+  const diffCards = Array.from(document.querySelectorAll('.diff-card[data-diff-card]'));
   const isMobDiff = window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
-  document.querySelectorAll('.diff-card[data-diff-card]').forEach(card => {
+  diffCards.forEach(card => {
     const on = card.dataset.diffCard === d;
     card.classList.toggle('active', on);
     card.setAttribute('aria-checked', on ? 'true' : 'false');
-    if (on) activeCard = card;
     const cta = card.querySelector('.dc-cta');
     if (cta) cta.textContent = on ? (isMobDiff ? '✓ Active' : '✓ Active Difficulty') : (isMobDiff ? 'Select' : (cta.dataset.ctaIdle || 'Select'));
   });
   const mobDet = document.getElementById('diff-mob-detail');
-  if (mobDet && activeCard) {
+  if (mobDet && diffCards.length > 0) {
     mobDet.dataset.diffCard = d;
-    const parts = ['.dc-pitch', '.dc-specs', '.dc-who'].map(sel => activeCard.querySelector(sel)?.outerHTML || '');
-    mobDet.innerHTML = parts.join('');
+    const existingPanes = mobDet.querySelectorAll('.diff-mob-pane[data-diff-pane]');
+    if (existingPanes.length !== diffCards.length) {
+      mobDet.innerHTML = diffCards.map(card => {
+        const mode = card.dataset.diffCard || 'normal';
+        const on = mode === d;
+        const parts = ['.dc-pitch', '.dc-specs', '.dc-who'].map(sel => card.querySelector(sel)?.outerHTML || '');
+        return `<div class="diff-mob-pane${on ? ' active' : ''}" data-diff-pane="${mode}" aria-hidden="${on ? 'false' : 'true'}">${parts.join('')}</div>`;
+      }).join('');
+    } else {
+      existingPanes.forEach(pane => {
+        const on = pane.dataset.diffPane === d;
+        pane.classList.toggle('active', on);
+        pane.setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+    }
   }
   applyDiffScaling(document);
 }
@@ -5442,7 +5781,7 @@ function positionTopMenu(w) {
 function closeAllTopMenus(exceptId) {
   appState.mobTeamOpen = false;
   appState.mobMoreOpen = false;
-  document.querySelectorAll('.topbar .tb-dd.open').forEach(w => {
+  document.querySelectorAll('#site-header .tb-dd.open').forEach(w => {
     if (exceptId && w.id === exceptId) return;
     w.classList.remove('open');
     const b = w.querySelector('button[aria-expanded]');
@@ -5477,7 +5816,7 @@ function toggleTopMenu(wrapId, ev) {
   }
 }
 window.addEventListener('resize', () => {
-  document.querySelectorAll('.topbar .tb-dd.open').forEach(positionTopMenu);
+  document.querySelectorAll('#site-header .tb-dd.open').forEach(positionTopMenu);
 }, { passive: true });
 function toggleRefMenu(ev) { toggleTopMenu('tb-ref-wrap', ev); }
 function closeRefMenu() { closeAllTopMenus(); }
@@ -5498,9 +5837,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
 
   const extraAnchors = [
     { id: 'toc', title: 'Map & Table of Contents', color: '#fbbf24', area: 'intro' },
-    { id: 'controls-options', title: 'Controls, Bag & Options', color: '#a855f7', area: 'intro' },
-    { id: 'trainers-school', title: 'Trainer’s School', color: '#f59e0b', area: 'intro' },
-    { id: 'type-chart-sec', title: '18×18 Type Effectiveness Chart', color: '#38bdf8', area: 'types' },
   ];
   const refAnchors = [
     { id: 'vol-ref', title: 'Reference Compendium', color: '#a855f7' },
@@ -5594,30 +5930,17 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     const btt = document.getElementById('btt-btn');
     if (btt) btt.classList.toggle('show', sy > 560);
     const curView = document.documentElement.dataset.view || 'guide';
-    if (curView === 'dex' || curView === 'profile') return;
+    if (curView === 'dex' || curView === 'profile' || curView === 'patcher') return;
     if (curView === 'ref') {
-      const hdrOff = getStickyHeaderOffset();
-      let bestRef = refAnchors[0] || null;
-      let bestTop = -Infinity;
-      for (const ra of refAnchors) {
-        if (!ra.el || !ra.el.isConnected) ra.el = document.getElementById(ra.id);
-        if (!ra.el) continue;
-        const top = ra.el.getBoundingClientRect().top + sy;
-        if (top <= (sy + hdrOff + 12) && top >= bestTop) {
-          bestTop = top;
-          bestRef = ra;
-        }
-      }
+      const activePageDef = appState.activeRefPage ? REF_PAGE_BY_ID[appState.activeRefPage] : null;
       if (dexLink) dexLink.classList.remove('active');
       if (typesLink) typesLink.classList.remove('active');
       if (refBtn) refBtn.classList.add('active');
-      if (bestRef && nowTxt && nowDot) {
-        nowTxt.textContent = bestRef.title;
-        nowDot.style.background = bestRef.color;
-        nowDot.style.boxShadow = `0 0 8px ${bestRef.color}`;
+      if (nowTxt && nowDot) {
+        nowTxt.textContent = activePageDef ? activePageDef.shortTitle : 'Reference & Appendices';
+        nowDot.style.background = '#a855f7';
+        nowDot.style.boxShadow = '0 0 8px #a855f7';
       }
-      const activeAppId = bestRef && bestRef.id.startsWith('app-') ? bestRef.id : '';
-      refJumpPills.forEach(p => p.classList.toggle('active', p.dataset.refSec === activeAppId));
       return;
     }
     if (!_isFastScrolling || forceMeasure || !cachedYs.length) measure(!!forceMeasure);
@@ -5729,13 +6052,13 @@ let _savedGuideScrollY = 0;
 function viewForAnchor(id) {
   if (!id) return 'guide';
   if (id === 'vol2-dex' || id === 'view-dex') return 'dex';
-  if (id === 'vol-profile' || id === 'view-profile' || id.startsWith('pf-')) return 'profile';
+  if (isToolAnchor(id)) return 'profile';
   if (id === 'vol-patcher' || id === 'view-patcher') return 'patcher';
   if (id === 'vol-credits' || id === 'view-credits' || id.startsWith('credits-')) return 'credits';
   if (
     id === 'vol-ref' || id === 'view-ref' ||
-    id.startsWith('app-') || id.startsWith('grotto-') ||
-    id.startsWith('ki-') || id.startsWith('leg-')
+    id === 'controls-options' || id === 'type-chart-sec' || id === 'trainers-school' ||
+    id.startsWith('app-') || isRefSubAnchor(id)
   ) return 'ref';
   const _imap = getIdMapSync();
   const _imapSec = _imap && _imap[id] ? String(_imap[id]).split(':')[0] : '';
@@ -5841,18 +6164,29 @@ function setGuideView(view, targetId) {
       try { history.replaceState(null, '', '#vol-patcher'); } catch(e) {}
     }
   } else if (next === 'profile') {
+    const toolPage = resolveToolPageId(targetId);
+    const toolDef = toolPage !== 'hub' ? TOOL_PAGE_BY_ID[toolPage] : null;
+    appState.activeToolPage = toolPage;
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
-      nowTxt.textContent = 'Trainer Profile & LiveSync';
+      nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Companion Tools';
       nowDot.style.background = '#38bdf8';
       nowDot.style.boxShadow = '0 0 8px #38bdf8';
     }
-    ensureProfileLoaded().then(() => { if (typeof window.pfRenderAll === 'function') window.pfRenderAll(); if (vProf) syncScrollEdgeFades(vProf); }).catch(() => {});
+    ensureProfileLoaded().then(() => {
+      if (typeof window.setProfileTab === 'function' && !window.setProfileTab.__stub) {
+        window.setProfileTab(toolPage, { skipHash: true });
+      } else if (typeof window.pfRenderAll === 'function') {
+        window.pfRenderAll();
+      }
+      if (vProf) syncScrollEdgeFades(vProf);
+    }).catch(() => {});
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (_isBootHydrating) _finishBootHashReveal();
-    if (location.hash !== '#vol-profile') {
-      try { history.replaceState(null, '', '#vol-profile'); } catch(e) {}
+    const targetHash = '#' + hashForToolPage(toolPage);
+    if (location.hash !== targetHash) {
+      try { history.replaceState(null, '', targetHash); } catch(e) {}
     }
     requestAnimationFrame(() => { if (vProf) syncScrollEdgeFades(vProf); });
   } else if (next === 'dex') {
@@ -5883,30 +6217,79 @@ function setGuideView(view, targetId) {
       try { history.replaceState(null, '', '#vol2-dex'); } catch(e) {}
     }
   } else if (next === 'ref') {
+    const cleanTgt = (targetId || '').replace(/^#/, '');
+    const pageId = resolveRefPageId(cleanTgt, getIdMapSync());
+    const pageDef = pageId ? REF_PAGE_BY_ID[pageId] : null;
+    appState.activeRefPage = pageId;
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.add('active');
     if (nowTxt && nowDot) {
-      nowTxt.textContent = 'Reference Compendium';
+      nowTxt.textContent = pageDef ? pageDef.shortTitle : 'Reference & Appendices';
       nowDot.style.background = '#a855f7';
       nowDot.style.boxShadow = '0 0 8px #a855f7';
     }
-    if (targetId && targetId !== 'vol-ref' && targetId !== 'view-ref') {
-      const isBlock = targetId.startsWith('app-') || targetId === 'vol-ref';
-      scrollToAnchor(targetId, { behavior: 'instant', centerIfSmall: !isBlock, updateHash: true, isBoot: _isBootHydrating });
+    const desiredHash = '#' + (cleanTgt && cleanTgt !== 'view-ref' ? cleanTgt : (pageId || 'vol-ref'));
+    if (location.hash !== desiredHash) {
+      try { history.replaceState(null, '', desiredHash); } catch(e) {}
+    }
+    if (pageDef) {
+      // Synchronously reveal the active appendix section so sub-anchor measurement never sees hidden=true before Svelte flushes
+      if (vRef) {
+        vRef.querySelectorAll('section[id]').forEach((s) => {
+          s.hidden = s.id !== pageDef.sectionId;
+        });
+      }
+      const secEl = document.getElementById(pageDef.sectionId);
+      if (secEl) {
+        secEl.hidden = false;
+        if (pageDef.parityCardId) secEl.dataset.parityPage = pageDef.parityCardId;
+        else if (secEl.id === 'app-parity-ref') delete secEl.dataset.parityPage;
+      }
+      const isSubAnchor = cleanTgt && cleanTgt !== pageId && cleanTgt !== pageDef.sectionId;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const finishRefOpen = () => {
+        if (isSubAnchor) {
+          _ensureTargetVisibleInRef(cleanTgt);
+          if (cleanTgt.startsWith('tutor-') || cleanTgt.startsWith('fac-') || cleanTgt.startsWith('note-ki-') || cleanTgt.startsWith('note-mech-')) {
+            window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id: cleanTgt } }));
+            if (_isBootHydrating) _finishBootHashReveal();
+          } else {
+            scrollToAnchor(cleanTgt, {
+              behavior: 'instant',
+              centerIfSmall: true,
+              flashClass: 'warp-jump-hi',
+              updateHash: false,
+              isBoot: _isBootHydrating,
+            });
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          if (_isBootHydrating) _finishBootHashReveal();
+        }
+        if (vRef) syncScrollEdgeFades(vRef);
+      };
+      if (secEl && secEl.classList.contains('lazy-sec')) {
+        hydrateSection(secEl, { skipAnchor: true, force: true }).then(() => requestAnimationFrame(finishRefOpen)).catch(finishRefOpen);
+      } else {
+        requestAnimationFrame(finishRefOpen);
+      }
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      if (location.hash !== '#vol-ref') {
-        try { history.replaceState(null, '', '#vol-ref'); } catch(e) {}
-      }
       if (_isBootHydrating) _finishBootHashReveal();
     }
     requestAnimationFrame(() => {
-      _flushVisibleLazy();
       if (vRef) syncScrollEdgeFades(vRef);
       if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
     });
   } else {
-    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile' || location.hash === '#vol-patcher' || location.hash === '#vol-credits' || location.hash.startsWith('#credits-')) {
+    const curHash = (location.hash || '').slice(1);
+    if (
+      curHash === 'vol2-dex' || curHash === 'vol-ref' || curHash === 'vol-profile' ||
+      curHash === 'vol-sync' || curHash === 'vol-tools' || curHash === 'vol-patcher' ||
+      curHash === 'vol-credits' || curHash === 'view-credits' ||
+      curHash.startsWith('tool-') || curHash.startsWith('app-') || curHash.startsWith('credits-') ||
+      curHash === 'controls-options' || curHash === 'type-chart-sec' || curHash === 'trainers-school'
+    ) {
       try { history.replaceState(null, '', (targetId && targetId !== 'top' && targetId !== 'view-guide') ? ('#' + targetId) : location.pathname + location.search); } catch(e) {}
     }
     if (targetId === 'top' || targetId === 'view-guide') {
@@ -5933,7 +6316,10 @@ function toggleDexView() {
   setGuideView(document.documentElement.dataset.view === 'dex' ? 'guide' : 'dex');
 }
 function toggleProfileView() {
-  setGuideView(document.documentElement.dataset.view === 'profile' ? 'guide' : 'profile');
+  const isSyncActive =
+    document.documentElement.dataset.view === 'profile' && appState.activeToolPage === 'sync';
+  if (isSyncActive) setGuideView('guide');
+  else setGuideView('profile', 'vol-sync');
 }
 function togglePatcherView() {
   setGuideView(document.documentElement.dataset.view === 'patcher' ? 'guide' : 'patcher');
@@ -5945,8 +6331,19 @@ document.addEventListener('click', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
   if (!a) return;
-  const id = (a.getAttribute('href') || '').slice(1);
+  let id = (a.getAttribute('href') || '').slice(1);
   if (!id) return;
+  if (id === 'app-grottos') {
+    const spread = a.closest('.route-spread[id^="zone-"]');
+    if (spread) {
+      const akRows = a.closest('.ak-rows');
+      const siblings = akRows ? Array.from(akRows.querySelectorAll('a[href="#app-grottos"]')) : [];
+      const idx = Math.max(0, siblings.indexOf(a));
+      id = resolveGrottoAnchor(a.textContent || '', spread.id, idx);
+    }
+  } else if (id === 'app-legends' && /liberty|victini|pier/i.test((a.closest('.c-dir-row, .ak-row, .wt-stage')?.textContent || a.textContent || ''))) {
+    id = 'leg-494-0';
+  }
   e.preventDefault();
   if (typeof closeAllTopMenus === 'function') closeAllTopMenus();
   const curView = document.documentElement.dataset.view || 'guide';
@@ -5966,7 +6363,10 @@ window.addEventListener('hashchange', () => {
   const curView = document.documentElement.dataset.view || 'guide';
   const targetView = viewForAnchor(id);
   if (targetView === 'dex') setGuideView('dex');
-  else if (targetView !== curView) setGuideView(targetView, (id === 'vol-ref' || id === 'view-ref') ? '' : id);
+  else if (targetView === 'ref') setGuideView('ref', (id === 'vol-ref' || id === 'view-ref') ? '' : id);
+  else if (targetView === 'profile') setGuideView('profile', id);
+  else if (targetView === 'patcher') setGuideView('patcher');
+  else if (targetView !== curView) setGuideView(targetView, id);
   else if (id) scrollToAnchor(id, { behavior: 'instant' });
 });
 {
@@ -5974,7 +6374,7 @@ window.addEventListener('hashchange', () => {
   const _bootView = viewForAnchor(_bootId);
   if (_bootView === 'dex') setGuideView('dex');
   else if (_bootView === 'ref') setGuideView('ref', (_bootId === 'vol-ref' || _bootId === 'view-ref') ? '' : _bootId);
-  else if (_bootView === 'profile') setGuideView('profile');
+  else if (_bootView === 'profile') setGuideView('profile', _bootId);
   else if (_bootView === 'patcher') setGuideView('patcher');
   else if (_bootView === 'credits') setGuideView('credits', _bootId.startsWith('credits-') ? _bootId : '');
   else setGuideView('guide', _bootId || '');
@@ -6027,7 +6427,7 @@ function _applyThemeMode(mode) {
   appState.themeMode = mode;
   appState.effectiveTheme = eff;
   const mtc = document.getElementById('meta-theme-color');
-  if (mtc) mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#ffffff');
+  if (mtc) mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc');
   document.documentElement.style.backgroundColor = (eff === 'dark') ? '#09090b' : '#eae6dc';
   syncThemeBtn();
   if (!_isBootHydrating) {
@@ -6098,10 +6498,16 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     });
   };
   window.calcLoadTrainerMon.__stub = true;
-  window.setProfileTab = function(tab) {
+  window.setProfileTab = function(tab, opts) {
+    const resolved = resolveToolPageId(tab);
+    appState.activeToolPage = resolved;
+    if (document.documentElement.dataset.view !== 'profile') {
+      setGuideView('profile', hashForToolPage(resolved));
+      return;
+    }
     ensureProfileLoaded().then(() => {
       if (typeof window.setProfileTab === 'function' && !window.setProfileTab.__stub) {
-        window.setProfileTab(tab);
+        window.setProfileTab(resolved, opts);
       }
     });
   };
@@ -6139,6 +6545,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     layoutAtlasViewport, setAtlasVariant, toggleAtlasLabels, toggleAtlasLayer,
     hiZonePin, hiCastelia, stepAtlasZoom, setAtlasZoomPct, fitAtlasZoom,
     toggleModalAtlasLabels, openAtlasZoomByZid, closeAtlasZoom,
+    openInteriorMap, exitInteriorMap, hiModalPin,
     scrollToMapTrainer, scrollToMapBattleEvent, scrollToMapTarget, scrollToMapZone,
     switchSeason, applyGuideSeason, switchLocalVar, switchGiftEvo,
     filterRT, filterTable, setMartCat, filterMarts, setMoveCat, filterMoves,
@@ -6171,6 +6578,25 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       openDexModal, openTrainerModal, openItemModal,
       setGuideView, scrollToAnchor, showGuideToast,
       setDifficulty, setStarter, trkKeyForTid,
+      syncToolPage: (pageId, opts) => {
+        const resolved = resolveToolPageId(pageId);
+        appState.activeToolPage = resolved;
+        const toolDef = resolved !== 'hub' ? TOOL_PAGE_BY_ID[resolved] : null;
+        const nowTxt = document.getElementById('hdr-now-txt');
+        const nowDot = document.getElementById('hdr-now-dot');
+        if (document.documentElement.dataset.view === 'profile' && nowTxt && nowDot) {
+          nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Companion Tools';
+          nowDot.style.background = '#38bdf8';
+          nowDot.style.boxShadow = '0 0 8px #38bdf8';
+        }
+        if (!opts || !opts.skipHash) {
+          const h = '#' + hashForToolPage(resolved);
+          if (location.hash !== h) {
+            try { history.replaceState(null, '', h); } catch(e) {}
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      },
     }),
   });
 

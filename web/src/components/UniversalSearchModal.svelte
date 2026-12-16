@@ -36,6 +36,7 @@
   } from '../lib/extras-data';
   import { resolveDifficultyTid } from '../lib/trainer-dossier';
   import { appState, isTrk } from '../lib/state.svelte';
+  import { hashForToolPage, resolveToolPageId } from '../lib/page-routes';
   import { getLang, onLangChange, t, type GuideLang } from '../lib/i18n';
   import {
     SEARCH_CATEGORIES,
@@ -69,6 +70,73 @@
   let _worldMapCache: any = null;
   let _refNotesCache: any = null;
   let _extrasRequested = false;
+  let _savedScrollY: number | null = null;
+  let _bodyLocked = false;
+  let _vvCleanup: (() => void) | null = null;
+
+  function syncVisualViewportVars() {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const root = document.documentElement;
+    if (!vv) {
+      root.style.removeProperty('--us-vv-top');
+      root.style.removeProperty('--us-vv-h');
+      return;
+    }
+    root.style.setProperty('--us-vv-top', `${Math.max(0, Math.round(vv.offsetTop))}px`);
+    root.style.setProperty('--us-vv-h', `${Math.max(120, Math.round(vv.height))}px`);
+    if (_bodyLocked && (window.scrollY || 0) !== 0) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function lockMobileViewport() {
+    const isMob = typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 720px)').matches;
+    if (!isMob || _bodyLocked) return;
+    _savedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    const body = document.body;
+    body.style.position = 'fixed';
+    body.style.top = `-${_savedScrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    _bodyLocked = true;
+    syncVisualViewportVars();
+    const vv = window.visualViewport;
+    if (vv) {
+      const onVv = () => syncVisualViewportVars();
+      vv.addEventListener('resize', onVv);
+      vv.addEventListener('scroll', onVv);
+      _vvCleanup = () => {
+        vv.removeEventListener('resize', onVv);
+        vv.removeEventListener('scroll', onVv);
+      };
+    }
+  }
+
+  function unlockMobileViewport(restoreScroll: boolean) {
+    if (_vvCleanup) {
+      _vvCleanup();
+      _vvCleanup = null;
+    }
+    const root = document.documentElement;
+    root.style.removeProperty('--us-vv-top');
+    root.style.removeProperty('--us-vv-h');
+    if (!_bodyLocked) return;
+    const prevY = _savedScrollY ?? 0;
+    _savedScrollY = null;
+    _bodyLocked = false;
+    const body = document.body;
+    body.style.position = '';
+    body.style.top = '';
+    body.style.left = '';
+    body.style.right = '';
+    body.style.width = '';
+    body.style.overflow = '';
+    if (restoreScroll) {
+      window.scrollTo({ top: prevY, behavior: 'instant' });
+    }
+  }
 
   const w = () => window as any;
 
@@ -143,6 +211,7 @@
     if (typeof initialQuery === 'string') {
       query = initialQuery;
     }
+    lockMobileViewport();
     open = true;
     activeIdx = 0;
     recent = loadRecentSearches();
@@ -151,18 +220,25 @@
 
     void ensureDatasetsReady();
     await tick();
-    inputEl?.focus();
+    syncVisualViewportVars();
+    try {
+      inputEl?.focus({ preventScroll: true });
+    } catch {
+      inputEl?.focus();
+    }
     if (query) inputEl?.select();
   }
 
-  function closeSearch() {
+  function closeSearch(opts?: { restoreScroll?: boolean }) {
     if (!open) return;
+    inputEl?.blur();
     open = false;
     const otherModalOpen =
       !!document.querySelector('#guide-modal.is-open, .wm-backdrop, #atlas-modal[open]');
     if (!otherModalOpen) {
       document.documentElement.classList.remove('modal-open');
     }
+    unlockMobileViewport(opts?.restoreScroll !== false);
   }
 
   function toggleSearch() {
@@ -215,10 +291,10 @@
 
   function executeItem(item: SearchEntry | RecentSearchRecord) {
     recent = pushRecentSearch(item);
-    closeSearch();
-    if (typeof w().closeWorldMapModal === 'function') w().closeWorldMapModal();
-
     const act: SearchItemAction = item.action;
+    const navigatesPage = act.kind === 'anchor' || act.kind === 'view';
+    closeSearch({ restoreScroll: !navigatesPage });
+    if (typeof w().closeWorldMapModal === 'function') w().closeWorldMapModal();
     switch (act.kind) {
       case 'dex':
         w().openDexModal?.(Number(act.id));
@@ -244,9 +320,10 @@
       case 'view':
         w().closeGuideModal?.();
         if (act.view) {
-          w().setGuideView?.(act.view);
           if (act.view === 'profile' && act.profileTab) {
-            setTimeout(() => w().setProfileTab?.(act.profileTab), 30);
+            w().setGuideView?.('profile', hashForToolPage(resolveToolPageId(act.profileTab)));
+          } else {
+            w().setGuideView?.(act.view);
           }
         }
         break;
@@ -272,7 +349,7 @@
   function jumpToTrainerWalkthrough(anchor: string, item: SearchEntry, ev: MouseEvent) {
     ev.stopPropagation();
     recent = pushRecentSearch(item);
-    closeSearch();
+    closeSearch({ restoreScroll: false });
     if (typeof w().closeWorldMapModal === 'function') w().closeWorldMapModal();
     w().jumpToGuideAnchor?.(anchor);
   }
@@ -387,6 +464,7 @@
     return () => {
       unsubLang();
       window.removeEventListener('keydown', onGlobalKey, true);
+      unlockMobileViewport(false);
     };
   });
 </script>
@@ -454,7 +532,7 @@
         <button
           type="button"
           class="us-esc-btn"
-          onclick={closeSearch}
+          onclick={() => closeSearch()}
           aria-label="Close search"
           title="Close (Esc)"
         >

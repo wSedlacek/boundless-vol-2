@@ -205,4 +205,32 @@ describe('Credits & Attributions completeness', () => {
     expect(creditsHit).toBeDefined();
     expect(creditsHit?.entry.action).toEqual({ kind: 'view', view: 'credits' });
   });
+
+  it('keeps credit card titles/authors short and stacks badges under titles on phones', () => {
+    const toolchain = ALL_CREDITS_FLAT.find((e) => e.id === '3ds-cia-banners-toolchain');
+    expect(toolchain?.name).toBe('3DS CIA Toolchain');
+    expect(toolchain?.author).toBe('devkitPro & 3DSGuy');
+    expect(toolchain?.license?.length || 0).toBeLessThanOrEqual(18);
+
+    const graphics = ALL_CREDITS_FLAT.find((e) => e.id === '3ds-embedded-libs-relay');
+    expect(graphics?.name).toBe('Graphics & Relay');
+    expect(graphics?.author).toBe('Zenju & Sean Barrett');
+    expect(graphics?.license).toBe('GPL / MIT / PD');
+
+    for (const e of ALL_CREDITS_FLAT) {
+      expect(e.name.length).toBeLessThanOrEqual(26);
+      expect(e.author.length).toBeLessThanOrEqual(28);
+      expect(e.author.includes('& others')).toBe(false);
+      if (e.license) expect(e.license.length).toBeLessThanOrEqual(22);
+    }
+
+    const css = fs.readFileSync(path.join(WEB_ROOT, 'src/styles/13-credits.css'), 'utf-8');
+    expect(css).toContain('.cred-card-top {\n    flex-direction: column;');
+    expect(css).toContain('.cred-card-badges {\n    justify-content: flex-start;');
+
+    // Footer separator must clear rounded roster/tag borders (not margin-top: auto → 0)
+    const footBlock = css.match(/\.cred-card-foot\s*\{[^}]+\}/)?.[0] ?? '';
+    expect(footBlock).toMatch(/margin-top:\s*1[2-9]px/);
+    expect(footBlock).not.toMatch(/margin-top:\s*auto/);
+  });
 });
