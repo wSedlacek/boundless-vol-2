@@ -630,18 +630,27 @@
   min-width: 0;
 }
 
+.patch-companion-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
 .patch-sub-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
+  row-gap: 3px;
   min-height: 20px;
   font-size: 10.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
-  white-space: nowrap;
 }
 
 .patch-ext-link {
@@ -786,6 +795,16 @@
   background: rgba(245, 158, 11, 0.06);
 }
 
+.patch-dropzone-sm {
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 12px 14px;
+  gap: 12px;
+}
+
 .dz-ico-box {
   width: 40px;
   height: 40px;
@@ -799,6 +818,12 @@
   color: #d97706;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.dz-ico-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
 }
 
 .patch-dropzone:hover .dz-ico-box {
@@ -825,6 +850,13 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
+}
+
+.dz-main-left {
+  flex: 1 1 auto;
+  width: auto;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .dz-name {
@@ -864,6 +896,13 @@
   flex-shrink: 0;
   white-space: nowrap;
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dz-browse-sm {
+  margin-top: 0;
+  height: 28px;
+  padding: 0 11px;
+  font-size: 11px;
 }
 
 .patch-dropzone:hover .dz-browse-pill {
@@ -1738,6 +1777,10 @@ html[data-theme='dark'] .patch-ext-link {
   color: #38bdf8;
 }
 
+html[data-theme='dark'] .patch-companion-box {
+  border-top-color: #23232c;
+}
+
 html[data-theme='dark'] .pl2-node {
   background: #17171f;
   border-color: #2b2b38;
@@ -2043,6 +2086,14 @@ html[data-theme='dark'] .pic-ico.is-gold { color: #fbbf24; }
   .patch-dropzone {
     padding: 13px 10px;
     gap: 7px;
+  }
+  .patch-dropzone-sm {
+    flex-wrap: wrap;
+    padding: 11px 11px;
+    gap: 9px;
+  }
+  .patch-dropzone-sm .dz-browse-sm {
+    width: 100%;
   }
   .dz-ico-box {
     width: 36px;

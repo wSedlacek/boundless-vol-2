@@ -30,6 +30,7 @@
     CLEAN_B2_SIZE,
     formatBuildSummaryLabel,
     pickInitialFormState,
+    resolveCompanionSpec,
     resolvePatcherRelease,
     type BuildSource,
     type OutputPlatform,
@@ -81,7 +82,7 @@
   );
 
   const companionSpec = $derived<PatchCompanionSpec | null>(
-    selectedRelease?.companionPatch ?? null,
+    resolveCompanionSpec(selectedRelease),
   );
 
   const hasOfficialReleases = $derived<boolean>((manifest?.releases?.length ?? 0) > 0);
@@ -179,7 +180,7 @@
     if (companionInspecting) return `Verifying ${companionSpec?.filename || 'companion patch'} checksum…`;
     if (!romFile) return `Select or drop your ${expectedInputTitle} in Step 2 first.`;
     if (!romInfo) return 'Resolve the ROM error in Step 2 before building.';
-    if (selectedRelease && romMatchState === 'mismatch') {
+    if (romMatchState === 'mismatch') {
       return `Your .nds SHA-256 does not match ${expectedInputTitle}. Supply a clean Pokémon Black 2 ROM.`;
     }
     if (companionSpec && !companionFile) {
@@ -188,8 +189,10 @@
     if (companionSpec && companionMatchState === 'mismatch') {
       return `Your companion patch SHA-256 does not match ${companionSpec.filename}. Use the official v1.1.0 release.`;
     }
-    if (selectedRelease && !hasHostedParts) {
-      return 'Hosted release chunks are not uploaded to CDN yet — generate them locally with make release-web-local / make release-cia-local.';
+    if (!hasHostedParts) {
+      return companionSpec
+        ? `Hosted release patches are coming soon — your ROM and ${companionSpec.title} are verified.`
+        : 'Hosted release patches are coming soon — your ROM is verified.';
     }
     return '';
   })());
@@ -597,6 +600,8 @@
             Checksum mismatch
           {:else if romReady && companionSpec && !companionFile}
             ROM verified · add BB2 patch
+          {:else if companionSpec && companionReady && !romFile}
+            BB2 patch verified · add {expectedInputGameCode} .nds
           {:else}
             Drop {expectedInputGameCode} .nds{companionSpec ? ' + BB2 .xdelta' : ''}
           {/if}
@@ -766,6 +771,23 @@
           {/if}
       </div>
 
+      {#if companionSpec}
+        <div class="patch-pipeline-note" class:is-chain-flow={companionSpec.mode === 'chain'}>
+          <div class="pl2-flow" aria-label="Patch pipeline flow">
+            {#if companionSpec.mode === 'chain'}
+              <span class="pl2-node">Black 2.nds</span>
+              <span class="pl2-arrow" aria-hidden="true">+</span>
+              <span class="pl2-node">BB2 v1.1.0 Patch</span>
+              <span class="pl2-arrow" aria-hidden="true">→</span>
+              <span class="pl2-node is-accent">+ Redux Delta</span>
+              <span class="pl2-arrow" aria-hidden="true">→</span>
+              <span class="pl2-node is-done">Boundless Build</span>
+            {/if}
+          </div>
+          <p>{companionSpec.description || selectedRelease?.inputHint}</p>
+        </div>
+      {/if}
+
       {#if selectedRelease?.highlights && selectedRelease.highlights.length > 0}
         <ul class="patch-highlights">
           {#each selectedRelease.highlights as hl}
@@ -820,30 +842,13 @@
             All Verified
           {:else if romMatchState === 'mismatch' || companionMatchState === 'mismatch'}
             Mismatch
-          {:else if romReady && companionSpec}
+          {:else if companionSpec && (romReady || companionReady)}
             1 / 2 Ready
           {:else}
             Awaiting Files
           {/if}
         </span>
       </div>
-
-      {#if companionSpec}
-        <div class="patch-pipeline-note" class:is-chain-flow={companionSpec.mode === 'chain'}>
-          <div class="pl2-flow" aria-label="Patch pipeline flow">
-            {#if companionSpec.mode === 'chain'}
-              <span class="pl2-node">Black 2.nds</span>
-              <span class="pl2-arrow" aria-hidden="true">+</span>
-              <span class="pl2-node">BB2 v1.1.0 Patch</span>
-              <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-accent">+ Redux Delta</span>
-              <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-done">Boundless Build</span>
-            {/if}
-          </div>
-          <p>{companionSpec.description || selectedRelease?.inputHint}</p>
-        </div>
-      {/if}
 
       <!-- Input 2A: Base .nds ROM -->
       <div class="patch-sub-label">
@@ -852,6 +857,7 @@
       </div>
       <label
         class="patch-dropzone"
+        class:patch-dropzone-sm={!!companionSpec}
         class:drag-over={dragRomOver}
         class:is-ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'}
         class:is-warn={romMatchState === 'mismatch'}
@@ -861,16 +867,16 @@
         ondrop={onRomDrop}
       >
         <input type="file" accept=".nds" hidden onchange={onRomInputChange} disabled={patching} />
-        <span class="dz-ico-box" class:is-ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'} class:is-warn={romMatchState === 'mismatch'} aria-hidden="true">
+        <span class="dz-ico-box" class:dz-ico-sm={!!companionSpec} class:is-ok={romMatchState === 'exact' || romMatchState === 'trimmed-ok'} class:is-warn={romMatchState === 'mismatch'} aria-hidden="true">
           {#if romMatchState === 'exact' || romMatchState === 'trimmed-ok'}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           {:else if romMatchState === 'mismatch'}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
           {:else}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           {/if}
         </span>
-        <div class="dz-main">
+        <div class="dz-main" class:dz-main-left={!!companionSpec}>
           {#if romFile}
             <div class="dz-name">{romFile.name}</div>
             <div class="dz-hint">{formatBytes(romFile.size)} · Drop another <code>.nds</code> or click to replace</div>
@@ -878,11 +884,10 @@
             <div class="dz-name">Drop <code>{expectedInputTitle}</code> here</div>
             <div class="dz-hint">
               Trimmed dumps auto-padded to 512 MB · Processed locally
-
             </div>
           {/if}
         </div>
-        <span class="dz-browse-pill">{romFile ? 'Replace ROM' : 'Choose .nds'}</span>
+        <span class="dz-browse-pill" class:dz-browse-sm={!!companionSpec}>{romFile ? 'Replace' : 'Choose .nds'}</span>
       </label>
 
       <!-- Fixed-height verify slot: progress / result / idle — no layout jump -->
