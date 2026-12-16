@@ -1,0 +1,2365 @@
+{
+  "coverage": {
+    "heartfelt_gold": {
+      "species_changes": 1494,
+      "move_changes": 0,
+      "pokemon_learnsets": 164612,
+      "pokemon_evolutions": 552,
+      "locations": 229,
+      "encounters": 3271,
+      "trainers": 763,
+      "item_availability": 6333,
+      "progression_caps": 23,
+      "design_notes": 4,
+      "source_battle_records": 606,
+      "item_methods": [
+        {
+          "obtain_method": "ground_pickup",
+          "records": 418,
+          "items": 160
+        },
+        {
+          "obtain_method": "mart_purchase",
+          "records": 1066,
+          "items": 475
+        },
+        {
+          "obtain_method": "script_interaction",
+          "records": 59,
+          "items": 59
+        },
+        {
+          "obtain_method": "wild_held",
+          "records": 4790,
+          "items": 262
+        }
+      ],
+      "encounter_coverage": [
+        {
+          "method": "conditional_substitution",
+          "records": 69,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "good_rod",
+          "records": 344,
+          "known_levels": 344,
+          "known_rates": 344
+        },
+        {
+          "method": "grass",
+          "records": 1336,
+          "known_levels": 1336,
+          "known_rates": 1336
+        },
+        {
+          "method": "headbutt",
+          "records": 431,
+          "known_levels": 431,
+          "known_rates": 0
+        },
+        {
+          "method": "old_rod",
+          "records": 334,
+          "known_levels": 334,
+          "known_rates": 334
+        },
+        {
+          "method": "rock_smash",
+          "records": 40,
+          "known_levels": 40,
+          "known_rates": 40
+        },
+        {
+          "method": "static",
+          "records": 91,
+          "known_levels": 91,
+          "known_rates": 0
+        },
+        {
+          "method": "super_rod",
+          "records": 340,
+          "known_levels": 340,
+          "known_rates": 340
+        },
+        {
+          "method": "surf",
+          "records": 286,
+          "known_levels": 286,
+          "known_rates": 286
+        }
+      ]
+    },
+    "pokemon_unbound": {
+      "species_changes": 1262,
+      "move_changes": 125,
+      "pokemon_learnsets": 102080,
+      "pokemon_evolutions": 545,
+      "locations": 94,
+      "encounters": 2229,
+      "trainers": 1962,
+      "item_availability": 10791,
+      "progression_caps": 0,
+      "design_notes": 3,
+      "source_battle_records": 705,
+      "item_methods": [
+        {
+          "obtain_method": "documented_location",
+          "records": 497,
+          "items": 434
+        },
+        {
+          "obtain_method": "documented_shop",
+          "records": 169,
+          "items": 152
+        },
+        {
+          "obtain_method": "raid_drop",
+          "records": 10125,
+          "items": 260
+        }
+      ],
+      "encounter_coverage": [
+        {
+          "method": "dive",
+          "records": 26,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "documented_acquisition",
+          "records": 1,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "game_corner_prize",
+          "records": 6,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "gift",
+          "records": 4,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "good_rod",
+          "records": 103,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "headbutt",
+          "records": 5,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "land",
+          "records": 599,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "mission_reward",
+          "records": 12,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "npc_trade",
+          "records": 4,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "old_rod",
+          "records": 46,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "raid",
+          "records": 990,
+          "known_levels": 990,
+          "known_rates": 0
+        },
+        {
+          "method": "rock_smash",
+          "records": 65,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "static",
+          "records": 26,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "super_rod",
+          "records": 148,
+          "known_levels": 0,
+          "known_rates": 0
+        },
+        {
+          "method": "surf",
+          "records": 194,
+          "known_levels": 0,
+          "known_rates": 0
+        }
+      ]
+    }
+  },
+  "battle_groups": [
+    {
+      "hack": "heartfelt_gold",
+      "mode": "Default",
+      "cohort": "Bonus",
+      "battles": 26,
+      "members": 156,
+      "avg_team": 6.0,
+      "six_mon_pct": 100.0,
+      "held_documented_pct": 92.9,
+      "moves_documented_pct": 100.0
+    },
+    {
+      "hack": "heartfelt_gold",
+      "mode": "Default",
+      "cohort": "Main / special",
+      "battles": 580,
+      "members": 2959,
+      "avg_team": 5.1,
+      "six_mon_pct": 41.0,
+      "held_documented_pct": 52.9,
+      "moves_documented_pct": 99.6
+    },
+    {
+      "hack": "heartfelt_gold",
+      "mode": "Default",
+      "cohort": "Rematch",
+      "battles": 157,
+      "members": 942,
+      "avg_team": 6.0,
+      "six_mon_pct": 100.0,
+      "held_documented_pct": 100.0,
+      "moves_documented_pct": 100.0
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Difficult",
+      "cohort": "Boss wild",
+      "battles": 12,
+      "members": 18,
+      "avg_team": 1.5,
+      "six_mon_pct": 0.0,
+      "held_documented_pct": 33.3,
+      "moves_documented_pct": 94.4
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Difficult",
+      "cohort": "Documented bosses / specials",
+      "battles": 81,
+      "members": 368,
+      "avg_team": 4.54,
+      "six_mon_pct": 18.5,
+      "held_documented_pct": 65.8,
+      "moves_documented_pct": 97.8
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Difficult",
+      "cohort": "Regular (minimum levels)",
+      "battles": 419,
+      "members": 1003,
+      "avg_team": 2.39,
+      "six_mon_pct": 1.0,
+      "held_documented_pct": 6.3,
+      "moves_documented_pct": 4.9
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Expert",
+      "cohort": "Boss wild",
+      "battles": 12,
+      "members": 18,
+      "avg_team": 1.5,
+      "six_mon_pct": 0.0,
+      "held_documented_pct": 44.4,
+      "moves_documented_pct": 100.0
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Expert",
+      "cohort": "Documented bosses / specials",
+      "battles": 80,
+      "members": 390,
+      "avg_team": 4.88,
+      "six_mon_pct": 45.0,
+      "held_documented_pct": 78.5,
+      "moves_documented_pct": 99.2
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Expert",
+      "cohort": "Regular (minimum levels)",
+      "battles": 419,
+      "members": 1003,
+      "avg_team": 2.39,
+      "six_mon_pct": 1.0,
+      "held_documented_pct": 7.3,
+      "moves_documented_pct": 4.9
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Insane",
+      "cohort": "Boss wild",
+      "battles": 13,
+      "members": 19,
+      "avg_team": 1.46,
+      "six_mon_pct": 0.0,
+      "held_documented_pct": 73.7,
+      "moves_documented_pct": 100.0
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Insane",
+      "cohort": "Documented bosses / specials",
+      "battles": 80,
+      "members": 404,
+      "avg_team": 5.05,
+      "six_mon_pct": 57.5,
+      "held_documented_pct": 96.0,
+      "moves_documented_pct": 99.3
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Insane",
+      "cohort": "Regular (minimum levels)",
+      "battles": 419,
+      "members": 1003,
+      "avg_team": 2.39,
+      "six_mon_pct": 1.0,
+      "held_documented_pct": 7.3,
+      "moves_documented_pct": 4.9
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Vanilla",
+      "cohort": "Documented bosses / specials",
+      "battles": 8,
+      "members": 27,
+      "avg_team": 3.38,
+      "six_mon_pct": 0.0,
+      "held_documented_pct": 25.9,
+      "moves_documented_pct": 100.0
+    },
+    {
+      "hack": "pokemon_unbound",
+      "mode": "Vanilla",
+      "cohort": "Regular (minimum levels)",
+      "battles": 419,
+      "members": 1003,
+      "avg_team": 2.39,
+      "six_mon_pct": 1.0,
+      "held_documented_pct": 6.3,
+      "moves_documented_pct": 4.9
+    }
+  ],
+  "routes": [
+    {
+      "hack": "heartfelt_gold",
+      "route": "Route 29",
+      "method": "grass",
+      "records": 9,
+      "species": 9,
+      "min_level": 3,
+      "max_level": 5,
+      "min_share": 6.0,
+      "species_list": [
+        "Applin",
+        "Budew",
+        "Caterpie",
+        "Hoppip",
+        "Lotad",
+        "Pansage",
+        "Scatterbug",
+        "Sewaddle",
+        "Weedle"
+      ],
+      "entries": [
+        {
+          "method": "grass",
+          "slot_index": 0,
+          "species_name": "Caterpie",
+          "min_level": 4,
+          "max_level": 4,
+          "encounter_rate": 20.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"Silver Powder\", \"Common held icon\": \"Sprites/Items/silver_powder.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Run Away\", \"Matching headbutt slots\": \"\", \"Max level\": \"4\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"4\", \"Pokémon\": \"Caterpie\", \"Pokémon icon\": \"Sprites/ColorIcons/caterpie.png\", \"Possible abilities\": \"Shield Dust\", \"Rare held\": \"Silver Powder\", \"Rare held icon\": \"Sprites/Items/silver_powder.png\", \"Slot share\": \"20%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 1,
+          "species_name": "Weedle",
+          "min_level": 4,
+          "max_level": 4,
+          "encounter_rate": 20.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"Beedrillite\", \"Common held icon\": \"Sprites/Items/beedrillite.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Run Away\", \"Matching headbutt slots\": \"\", \"Max level\": \"4\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"4\", \"Pokémon\": \"Weedle\", \"Pokémon icon\": \"Sprites/ColorIcons/weedle.png\", \"Possible abilities\": \"Shield Dust\", \"Rare held\": \"Beedrillite\", \"Rare held icon\": \"Sprites/Items/beedrillite.png\", \"Slot share\": \"20%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 2,
+          "species_name": "Hoppip",
+          "min_level": 3,
+          "max_level": 3,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Infiltrator\", \"Matching headbutt slots\": \"\", \"Max level\": \"3\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"3\", \"Pokémon\": \"Hoppip\", \"Pokémon icon\": \"Sprites/ColorIcons/hoppip.png\", \"Possible abilities\": \"Chlorophyll / Leaf Guard\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 3,
+          "species_name": "Lotad",
+          "min_level": 4,
+          "max_level": 4,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"Mystic Water\", \"Common held icon\": \"Sprites/Items/mystic_water.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Own Tempo\", \"Matching headbutt slots\": \"\", \"Max level\": \"4\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"4\", \"Pokémon\": \"Lotad\", \"Pokémon icon\": \"Sprites/ColorIcons/lotad.png\", \"Possible abilities\": \"Swift Swim / Rain Dish\", \"Rare held\": \"Mystic Water\", \"Rare held icon\": \"Sprites/Items/mystic_water.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 4,
+          "species_name": "Scatterbug",
+          "min_level": 5,
+          "max_level": 5,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Friend Guard\", \"Matching headbutt slots\": \"\", \"Max level\": \"5\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"5\", \"Pokémon\": \"Scatterbug\", \"Pokémon icon\": \"Sprites/ColorIcons/scatterbug.png\", \"Possible abilities\": \"Shield Dust / Compound Eyes\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 5,
+          "species_name": "Budew",
+          "min_level": 4,
+          "max_level": 4,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"Grassy Seed\", \"Common held icon\": \"Sprites/Items/grassy_seed.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Leaf Guard\", \"Matching headbutt slots\": \"\", \"Max level\": \"4\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"4\", \"Pokémon\": \"Budew\", \"Pokémon icon\": \"Sprites/ColorIcons/budew.png\", \"Possible abilities\": \"Natural Cure / Poison Point\", \"Rare held\": \"Grassy Seed\", \"Rare held icon\": \"Sprites/Items/grassy_seed.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 6,
+          "species_name": "Sewaddle",
+          "min_level": 4,
+          "max_level": 4,
+          "encounter_rate": 6.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"Coba Berry\", \"Common held icon\": \"Sprites/Items/coba_berry.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Overcoat\", \"Matching headbutt slots\": \"\", \"Max level\": \"4\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"4\", \"Pokémon\": \"Sewaddle\", \"Pokémon icon\": \"Sprites/ColorIcons/sewaddle.png\", \"Possible abilities\": \"Swarm / Chlorophyll\", \"Rare held\": \"Coba Berry\", \"Rare held icon\": \"Sprites/Items/coba_berry.png\", \"Slot share\": \"6%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 7,
+          "species_name": "Pansage",
+          "min_level": 3,
+          "max_level": 3,
+          "encounter_rate": 6.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"Occa Berry\", \"Common held icon\": \"Sprites/Items/occa_berry.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Overgrow\", \"Matching headbutt slots\": \"\", \"Max level\": \"3\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"3\", \"Pokémon\": \"Pansage\", \"Pokémon icon\": \"Sprites/ColorIcons/pansage.png\", \"Possible abilities\": \"Gluttony\", \"Rare held\": \"Occa Berry\", \"Rare held icon\": \"Sprites/Items/occa_berry.png\", \"Slot share\": \"6%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 8,
+          "species_name": "Applin",
+          "min_level": 4,
+          "max_level": 4,
+          "encounter_rate": 8.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 29\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"1\", \"Hidden ability\": \"Bulletproof\", \"Matching headbutt slots\": \"\", \"Max level\": \"4\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"4\", \"Pokémon\": \"Applin\", \"Pokémon icon\": \"Sprites/ColorIcons/applin.png\", \"Possible abilities\": \"Ripen / Gluttony\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"8%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        }
+      ]
+    },
+    {
+      "hack": "heartfelt_gold",
+      "route": "Route 32",
+      "method": "grass",
+      "records": 12,
+      "species": 12,
+      "min_level": 6,
+      "max_level": 10,
+      "min_share": 1.0,
+      "species_list": [
+        "Beautifly",
+        "Cascoon",
+        "Dustox",
+        "Electrike",
+        "Fletchling",
+        "Mareep",
+        "Rookidee",
+        "Shinx",
+        "Silcoon",
+        "Spearow",
+        "Starly",
+        "Wurmple"
+      ],
+      "entries": [
+        {
+          "method": "grass",
+          "slot_index": 74,
+          "species_name": "Wurmple",
+          "min_level": 6,
+          "max_level": 6,
+          "encounter_rate": 20.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Bright Powder\", \"Common held icon\": \"Sprites/Items/bright_powder.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Run Away\", \"Matching headbutt slots\": \"\", \"Max level\": \"6\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"6\", \"Pokémon\": \"Wurmple\", \"Pokémon icon\": \"Sprites/ColorIcons/wurmple.png\", \"Possible abilities\": \"Shield Dust\", \"Rare held\": \"Bright Powder\", \"Rare held icon\": \"Sprites/Items/bright_powder.png\", \"Slot share\": \"20%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 75,
+          "species_name": "Spearow",
+          "min_level": 8,
+          "max_level": 8,
+          "encounter_rate": 20.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Sniper\", \"Matching headbutt slots\": \"\", \"Max level\": \"8\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"8\", \"Pokémon\": \"Spearow\", \"Pokémon icon\": \"Sprites/ColorIcons/spearow.png\", \"Possible abilities\": \"Keen Eye\", \"Rare held\": \"Sharp Beak\", \"Rare held icon\": \"Sprites/Items/sharp_beak.png\", \"Slot share\": \"20%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 76,
+          "species_name": "Electrike",
+          "min_level": 10,
+          "max_level": 10,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Manectite\", \"Common held icon\": \"Sprites/Items/manectite.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Minus\", \"Matching headbutt slots\": \"\", \"Max level\": \"10\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"10\", \"Pokémon\": \"Electrike\", \"Pokémon icon\": \"Sprites/ColorIcons/electrike.png\", \"Possible abilities\": \"Static / Lightning Rod\", \"Rare held\": \"Manectite\", \"Rare held icon\": \"Sprites/Items/manectite.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 77,
+          "species_name": "Mareep",
+          "min_level": 9,
+          "max_level": 9,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Ampharosite\", \"Common held icon\": \"Sprites/Items/ampharosite.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Plus\", \"Matching headbutt slots\": \"\", \"Max level\": \"9\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"9\", \"Pokémon\": \"Mareep\", \"Pokémon icon\": \"Sprites/ColorIcons/mareep.png\", \"Possible abilities\": \"Static\", \"Rare held\": \"Ampharosite\", \"Rare held icon\": \"Sprites/Items/ampharosite.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 78,
+          "species_name": "Rookidee",
+          "min_level": 9,
+          "max_level": 9,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Flying Gem\", \"Common held icon\": \"Sprites/Items/flying_gem.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Big Pecks\", \"Matching headbutt slots\": \"\", \"Max level\": \"9\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"9\", \"Pokémon\": \"Rookidee\", \"Pokémon icon\": \"Sprites/ColorIcons/rookidee.png\", \"Possible abilities\": \"Keen Eye / Unnerve\", \"Rare held\": \"Flying Gem\", \"Rare held icon\": \"Sprites/Items/flying_gem.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 79,
+          "species_name": "Shinx",
+          "min_level": 9,
+          "max_level": 9,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Toxic Orb\", \"Common held icon\": \"Sprites/Items/toxic_orb.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Guts\", \"Matching headbutt slots\": \"\", \"Max level\": \"9\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"9\", \"Pokémon\": \"Shinx\", \"Pokémon icon\": \"Sprites/ColorIcons/shinx.png\", \"Possible abilities\": \"Rivalry / Intimidate\", \"Rare held\": \"Toxic Orb\", \"Rare held icon\": \"Sprites/Items/toxic_orb.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 80,
+          "species_name": "Starly",
+          "min_level": 10,
+          "max_level": 10,
+          "encounter_rate": 5.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Staraptite\", \"Common held icon\": \"Sprites/Items/staraptite.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Reckless\", \"Matching headbutt slots\": \"\", \"Max level\": \"10\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"10\", \"Pokémon\": \"Starly\", \"Pokémon icon\": \"Sprites/ColorIcons/starly.png\", \"Possible abilities\": \"Keen Eye\", \"Rare held\": \"Staraptite\", \"Rare held icon\": \"Sprites/Items/staraptite.png\", \"Slot share\": \"5%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 81,
+          "species_name": "Fletchling",
+          "min_level": 10,
+          "max_level": 10,
+          "encounter_rate": 5.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Gale Wings\", \"Matching headbutt slots\": \"\", \"Max level\": \"10\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"10\", \"Pokémon\": \"Fletchling\", \"Pokémon icon\": \"Sprites/ColorIcons/fletchling.png\", \"Possible abilities\": \"Big Pecks\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"5%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 82,
+          "species_name": "Silcoon",
+          "min_level": 8,
+          "max_level": 8,
+          "encounter_rate": 4.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Bright Powder\", \"Common held icon\": \"Sprites/Items/bright_powder.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Shed Skin\", \"Matching headbutt slots\": \"\", \"Max level\": \"8\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"8\", \"Pokémon\": \"Silcoon\", \"Pokémon icon\": \"Sprites/ColorIcons/silcoon.png\", \"Possible abilities\": \"Shed Skin\", \"Rare held\": \"Bright Powder\", \"Rare held icon\": \"Sprites/Items/bright_powder.png\", \"Slot share\": \"4%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 83,
+          "species_name": "Cascoon",
+          "min_level": 8,
+          "max_level": 8,
+          "encounter_rate": 4.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Wide Lens\", \"Common held icon\": \"Sprites/Items/wide_lens.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Shed Skin\", \"Matching headbutt slots\": \"\", \"Max level\": \"8\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"8\", \"Pokémon\": \"Cascoon\", \"Pokémon icon\": \"Sprites/ColorIcons/cascoon.png\", \"Possible abilities\": \"Shed Skin\", \"Rare held\": \"Wide Lens\", \"Rare held icon\": \"Sprites/Items/wide_lens.png\", \"Slot share\": \"4%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 84,
+          "species_name": "Beautifly",
+          "min_level": 10,
+          "max_level": 10,
+          "encounter_rate": 1.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Bright Powder\", \"Common held icon\": \"Sprites/Items/bright_powder.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Rivalry\", \"Matching headbutt slots\": \"\", \"Max level\": \"10\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"10\", \"Pokémon\": \"Beautifly\", \"Pokémon icon\": \"Sprites/ColorIcons/beautifly.png\", \"Possible abilities\": \"Swarm\", \"Rare held\": \"Bright Powder\", \"Rare held icon\": \"Sprites/Items/bright_powder.png\", \"Slot share\": \"1%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 85,
+          "species_name": "Dustox",
+          "min_level": 10,
+          "max_level": 10,
+          "encounter_rate": 1.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 32\", \"Common held\": \"Wide Lens\", \"Common held icon\": \"Sprites/Items/wide_lens.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"8\", \"Hidden ability\": \"Compound Eyes\", \"Matching headbutt slots\": \"\", \"Max level\": \"10\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"10\", \"Pokémon\": \"Dustox\", \"Pokémon icon\": \"Sprites/ColorIcons/dustox.png\", \"Possible abilities\": \"Shield Dust\", \"Rare held\": \"Wide Lens\", \"Rare held icon\": \"Sprites/Items/wide_lens.png\", \"Slot share\": \"1%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        }
+      ]
+    },
+    {
+      "hack": "heartfelt_gold",
+      "route": "Route 34",
+      "method": "grass",
+      "records": 11,
+      "species": 11,
+      "min_level": 16,
+      "max_level": 18,
+      "min_share": 2.0,
+      "species_list": [
+        "Cottonee",
+        "Goomy",
+        "Maschiff",
+        "Minccino",
+        "Patrat",
+        "Shuckle",
+        "Skiddo",
+        "Skiploom",
+        "Sunflora",
+        "Tandemaus",
+        "Trubbish"
+      ],
+      "entries": [
+        {
+          "method": "grass",
+          "slot_index": 219,
+          "species_name": "Trubbish",
+          "min_level": 16,
+          "max_level": 16,
+          "encounter_rate": 20.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Black Sludge\", \"Common held icon\": \"Sprites/Items/black_sludge.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Aftermath\", \"Matching headbutt slots\": \"\", \"Max level\": \"16\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"16\", \"Pokémon\": \"Trubbish\", \"Pokémon icon\": \"Sprites/ColorIcons/trubbish.png\", \"Possible abilities\": \"Stench / Sticky Hold\", \"Rare held\": \"Black Sludge\", \"Rare held icon\": \"Sprites/Items/black_sludge.png\", \"Slot share\": \"20%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 220,
+          "species_name": "Patrat",
+          "min_level": 16,
+          "max_level": 16,
+          "encounter_rate": 20.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Analytic\", \"Matching headbutt slots\": \"\", \"Max level\": \"16\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"16\", \"Pokémon\": \"Patrat\", \"Pokémon icon\": \"Sprites/ColorIcons/patrat.png\", \"Possible abilities\": \"Run Away / Keen Eye\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"20%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 221,
+          "species_name": "Maschiff",
+          "min_level": 17,
+          "max_level": 17,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Stakeout\", \"Matching headbutt slots\": \"\", \"Max level\": \"17\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"17\", \"Pokémon\": \"Maschiff\", \"Pokémon icon\": \"Sprites/ColorIcons/maschiff.png\", \"Possible abilities\": \"Intimidate / Run Away\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 222,
+          "species_name": "Skiddo",
+          "min_level": 17,
+          "max_level": 17,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Grassy Seed\", \"Common held icon\": \"Sprites/Items/grassy_seed.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Grass Pelt\", \"Matching headbutt slots\": \"\", \"Max level\": \"17\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"17\", \"Pokémon\": \"Skiddo\", \"Pokémon icon\": \"Sprites/ColorIcons/skiddo.png\", \"Possible abilities\": \"Sap Sipper\", \"Rare held\": \"Grassy Seed\", \"Rare held icon\": \"Sprites/Items/grassy_seed.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 223,
+          "species_name": "Cottonee",
+          "min_level": 17,
+          "max_level": 17,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Kebia Berry\", \"Common held icon\": \"Sprites/Items/kebia_berry.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Chlorophyll\", \"Matching headbutt slots\": \"\", \"Max level\": \"17\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"17\", \"Pokémon\": \"Cottonee\", \"Pokémon icon\": \"Sprites/ColorIcons/cottonee.png\", \"Possible abilities\": \"Prankster / Infiltrator\", \"Rare held\": \"Kebia Berry\", \"Rare held icon\": \"Sprites/Items/kebia_berry.png\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 224,
+          "species_name": "Skiploom",
+          "min_level": 18,
+          "max_level": 18,
+          "encounter_rate": 10.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Infiltrator\", \"Matching headbutt slots\": \"\", \"Max level\": \"18\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"18\", \"Pokémon\": \"Skiploom\", \"Pokémon icon\": \"Sprites/ColorIcons/skiploom.png\", \"Possible abilities\": \"Chlorophyll / Leaf Guard\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"10%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 225,
+          "species_name": "Tandemaus",
+          "min_level": 16,
+          "max_level": 16,
+          "encounter_rate": 5.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"No item\", \"Common held icon\": \"\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Own Tempo\", \"Matching headbutt slots\": \"\", \"Max level\": \"16\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"16\", \"Pokémon\": \"Tandemaus\", \"Pokémon icon\": \"Sprites/ColorIcons/tandemaus.png\", \"Possible abilities\": \"Run Away / Pickup\", \"Rare held\": \"No item\", \"Rare held icon\": \"\", \"Slot share\": \"5%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 226,
+          "species_name": "Minccino",
+          "min_level": 16,
+          "max_level": 16,
+          "encounter_rate": 5.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Loaded Dice\", \"Common held icon\": \"Sprites/Items/loaded_dice.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Skill Link\", \"Matching headbutt slots\": \"\", \"Max level\": \"16\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"16\", \"Pokémon\": \"Minccino\", \"Pokémon icon\": \"Sprites/ColorIcons/minccino.png\", \"Possible abilities\": \"Cute Charm / Technician\", \"Rare held\": \"Loaded Dice\", \"Rare held icon\": \"Sprites/Items/loaded_dice.png\", \"Slot share\": \"5%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 227,
+          "species_name": "Sunflora",
+          "min_level": 16,
+          "max_level": 16,
+          "encounter_rate": 4.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Power Herb\", \"Common held icon\": \"Sprites/Items/power_herb.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Early Bird\", \"Matching headbutt slots\": \"\", \"Max level\": \"16\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"16\", \"Pokémon\": \"Sunflora\", \"Pokémon icon\": \"Sprites/ColorIcons/sunflora.png\", \"Possible abilities\": \"Chlorophyll / Solar Power\", \"Rare held\": \"Power Herb\", \"Rare held icon\": \"Sprites/Items/power_herb.png\", \"Slot share\": \"4%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 228,
+          "species_name": "Shuckle",
+          "min_level": 17,
+          "max_level": 17,
+          "encounter_rate": 4.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Lagging Tail\", \"Common held icon\": \"Sprites/Items/lagging_tail.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Contrary\", \"Matching headbutt slots\": \"\", \"Max level\": \"17\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"17\", \"Pokémon\": \"Shuckle\", \"Pokémon icon\": \"Sprites/ColorIcons/shuckle.png\", \"Possible abilities\": \"Sturdy / Gluttony\", \"Rare held\": \"Lagging Tail\", \"Rare held icon\": \"Sprites/Items/lagging_tail.png\", \"Slot share\": \"4%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        },
+        {
+          "method": "grass",
+          "slot_index": 229,
+          "species_name": "Goomy",
+          "min_level": 17,
+          "max_level": 17,
+          "encounter_rate": 2.0,
+          "condition_note": "{\"Ability note\": \"\", \"Area\": \"Route 34\", \"Common held\": \"Leftovers\", \"Common held icon\": \"Sprites/Items/leftovers.png\", \"Condition / tree type\": \"\", \"Encounter table\": \"21\", \"Hidden ability\": \"Gooey\", \"Matching headbutt slots\": \"\", \"Max level\": \"17\", \"Method\": \"Grass\", \"Method encounter rate\": \"25%\", \"Min level\": \"17\", \"Pokémon\": \"Goomy\", \"Pokémon icon\": \"Sprites/ColorIcons/goomy.png\", \"Possible abilities\": \"Sap Sipper / Hydration\", \"Rare held\": \"Leftovers\", \"Rare held icon\": \"Sprites/Items/leftovers.png\", \"Slot share\": \"2%\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Wild-Encounter-Guide.md\", \"Species token\": \"\", \"Time\": \"Any\"}"
+        }
+      ]
+    },
+    {
+      "hack": "pokemon_unbound",
+      "route": "Route 2",
+      "method": "land",
+      "records": 13,
+      "species": 13,
+      "min_level": null,
+      "max_level": null,
+      "min_share": null,
+      "species_list": [
+        "Azurill",
+        "Clobbopus",
+        "Electrike",
+        "Hoothoot",
+        "Inkay",
+        "Minccino",
+        "Patrat",
+        "Pikipek",
+        "Poochyena",
+        "Rattata",
+        "Riolu",
+        "Scraggy",
+        "Stufful"
+      ],
+      "entries": [
+        {
+          "method": "land",
+          "slot_index": 1,
+          "species_name": "Pikipek",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"day\", \"pokemon\": \"Pikipek\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 2,
+          "species_name": "Patrat",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"day\", \"pokemon\": \"Patrat\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 3,
+          "species_name": "Minccino",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Minccino\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 4,
+          "species_name": "Inkay",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Inkay\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 5,
+          "species_name": "Electrike",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Electrike\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 6,
+          "species_name": "Azurill",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Azurill\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 7,
+          "species_name": "Stufful",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Stufful\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 8,
+          "species_name": "Scraggy",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Scraggy\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 9,
+          "species_name": "Riolu",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Riolu\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 10,
+          "species_name": "Poochyena",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Poochyena\", \"rarity\": null, \"subarea\": \"Swarm\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 11,
+          "species_name": "Clobbopus",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Clobbopus\", \"rarity\": null, \"subarea\": \"Special Encounter\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 26,
+          "species_name": "Hoothoot",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"night\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"night\", \"pokemon\": \"Hoothoot\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 27,
+          "species_name": "Rattata",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"night\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"night\", \"pokemon\": \"Rattata\", \"rarity\": null}"
+        }
+      ]
+    },
+    {
+      "hack": "pokemon_unbound",
+      "route": "Route 3",
+      "method": "land",
+      "records": 12,
+      "species": 12,
+      "min_level": null,
+      "max_level": null,
+      "min_share": null,
+      "species_list": [
+        "Bidoof",
+        "Buizel",
+        "Cherubi",
+        "Chewtle",
+        "Dewpider",
+        "Poliwag",
+        "Sentret",
+        "Shellos",
+        "Skwovet",
+        "Slowpoke",
+        "Surskit",
+        "Wingull"
+      ],
+      "entries": [
+        {
+          "method": "land",
+          "slot_index": 1,
+          "species_name": "Wingull",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Wingull\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 2,
+          "species_name": "Bidoof",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Bidoof\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 3,
+          "species_name": "Slowpoke",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Slowpoke\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 4,
+          "species_name": "Shellos",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Shellos\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 5,
+          "species_name": "Cherubi",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"day\", \"pokemon\": \"Cherubi\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 6,
+          "species_name": "Dewpider",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"day\", \"pokemon\": \"Dewpider\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 7,
+          "species_name": "Buizel",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Buizel\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 8,
+          "species_name": "Poliwag",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Poliwag\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 9,
+          "species_name": "Sentret",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Sentret\", \"rarity\": null, \"subarea\": \"Swarm\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 10,
+          "species_name": "Skwovet",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Skwovet\", \"rarity\": null, \"subarea\": \"Special Encounter\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 11,
+          "species_name": "Chewtle",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Chewtle\", \"rarity\": null, \"subarea\": \"Special Encounter\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 24,
+          "species_name": "Surskit",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"night\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"night\", \"pokemon\": \"Surskit\", \"rarity\": null}"
+        }
+      ]
+    },
+    {
+      "hack": "pokemon_unbound",
+      "route": "Route 8",
+      "method": "land",
+      "records": 10,
+      "species": 10,
+      "min_level": null,
+      "max_level": null,
+      "min_share": null,
+      "species_list": [
+        "Cubchoo",
+        "Deerling",
+        "Flaaffy",
+        "Minior",
+        "Mr-Mime-Galar",
+        "Mr.-Rime",
+        "Sneasel",
+        "Snorunt",
+        "Snover",
+        "Stantler"
+      ],
+      "entries": [
+        {
+          "method": "land",
+          "slot_index": 1,
+          "species_name": "Snover",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Snover\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 2,
+          "species_name": "Snorunt",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Snorunt\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 3,
+          "species_name": "Cubchoo",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Cubchoo\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 4,
+          "species_name": "Deerling",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Deerling\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 5,
+          "species_name": "Flaaffy",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Flaaffy\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 6,
+          "species_name": "Minior",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Minior\", \"rarity\": null}"
+        },
+        {
+          "method": "land",
+          "slot_index": 7,
+          "species_name": "Stantler",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Stantler\", \"rarity\": null, \"subarea\": \"Swarm\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 8,
+          "species_name": "Mr-Mime-Galar",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Mr-Mime-Galar\", \"rarity\": null, \"subarea\": \"Special Encounter\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 9,
+          "species_name": "Mr.-Rime",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"day\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"any\", \"pokemon\": \"Mr.-Rime\", \"rarity\": null, \"subarea\": \"Special Encounter\"}"
+        },
+        {
+          "method": "land",
+          "slot_index": 11,
+          "species_name": "Sneasel",
+          "min_level": null,
+          "max_level": null,
+          "encounter_rate": null,
+          "condition_note": "{\"display_period\": \"night\", \"level\": \"\", \"method\": \"Wild\", \"period\": \"night\", \"pokemon\": \"Sneasel\", \"rarity\": null}"
+        }
+      ]
+    }
+  ],
+  "case_teams": [
+    {
+      "trainer_key": "21",
+      "trainer_name": "Bugsy",
+      "difficulty_mode": "Default",
+      "location": "Azalea Town › Azalea Gym",
+      "context_notes": "{\"battleItemIcons\": [{\"name\": \"Super Potion\", \"sprite\": \"Sprites/Items/super_potion.png\"}], \"battleItems\": \"Super Potion\", \"bonus\": false, \"bonusNote\": \"\", \"class\": \"Leader Bugsy\", \"group\": \"gym-10\", \"id\": 21, \"location\": \"Azalea Town › Azalea Gym\", \"major\": true, \"name\": \"Bugsy\", \"order\": 13.0, \"portrait\": \"Sprites/Trainers/067_enc.png\", \"rematch\": false, \"rematchInfo\": {}, \"stage\": \"10 Azalea / Bugsy\", \"storyNote\": \"Winning this battle sets the level cap to 29 while it is below 100.\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Butterfree",
+          "level": 20,
+          "held_item": "Charti Berry",
+          "ability": "Tinted Lens",
+          "nature": null,
+          "evs": null,
+          "move1": "Silver Wind",
+          "move2": "Sleep Powder",
+          "move3": "Tailwind",
+          "move4": "Air Cutter",
+          "notes": "{\"ability\": \"Tinted Lens\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/butterfree.png\", \"held\": \"Charti Berry\", \"heldSprite\": \"Sprites/Items/charti_berry.png\", \"icon\": \"Sprites/ColorIcons/butterfree.png\", \"level\": \"20\", \"moves\": [\"Silver Wind\", \"Sleep Powder\", \"Tailwind\", \"Air Cutter\"], \"name\": \"Butterfree\", \"types\": [\"Bug\", \"Flying\"]}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Beautifly",
+          "level": 20,
+          "held_item": "Charti Berry",
+          "ability": "Swarm",
+          "nature": null,
+          "evs": null,
+          "move1": "Stun Spore",
+          "move2": "Mega Drain",
+          "move3": "Air Cutter",
+          "move4": "Silver Wind",
+          "notes": "{\"ability\": \"Swarm\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/beautifly.png\", \"held\": \"Charti Berry\", \"heldSprite\": \"Sprites/Items/charti_berry.png\", \"icon\": \"Sprites/ColorIcons/beautifly.png\", \"level\": \"20\", \"moves\": [\"Stun Spore\", \"Mega Drain\", \"Air Cutter\", \"Silver Wind\"], \"name\": \"Beautifly\", \"types\": [\"Bug\", \"Flying\"]}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Dustox",
+          "level": 20,
+          "held_item": "Sitrus Berry",
+          "ability": "Compound Eyes",
+          "nature": null,
+          "evs": null,
+          "move1": "Venoshock",
+          "move2": "Mimic",
+          "move3": "Signal Beam",
+          "move4": "Electroweb",
+          "notes": "{\"ability\": \"Compound Eyes\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/dustox.png\", \"held\": \"Sitrus Berry\", \"heldSprite\": \"Sprites/Items/sitrus_berry.png\", \"icon\": \"Sprites/ColorIcons/dustox.png\", \"level\": \"20\", \"moves\": [\"Venoshock\", \"Mimic\", \"Signal Beam\", \"Electroweb\"], \"name\": \"Dustox\", \"types\": [\"Bug\", \"Poison\"]}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Vivillon",
+          "level": 20,
+          "held_item": "Charti Berry",
+          "ability": "Compound Eyes",
+          "nature": null,
+          "evs": null,
+          "move1": "Sleep Powder",
+          "move2": "Air Slash",
+          "move3": "Dream Eater",
+          "move4": "Signal Beam",
+          "notes": "{\"ability\": \"Compound Eyes\", \"abilitySlot\": \"Slot 2\", \"front\": \"Sprites/Front/vivillon.png\", \"held\": \"Charti Berry\", \"heldSprite\": \"Sprites/Items/charti_berry.png\", \"icon\": \"Sprites/ColorIcons/vivillon.png\", \"level\": \"20\", \"moves\": [\"Sleep Powder\", \"Air Slash\", \"Dream Eater\", \"Signal Beam\"], \"name\": \"Vivillon\", \"types\": [\"Bug\", \"Flying\"]}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Scyther",
+          "level": 21,
+          "held_item": null,
+          "ability": "Technician",
+          "nature": null,
+          "evs": null,
+          "move1": "Wing Attack",
+          "move2": "Pounce",
+          "move3": "Trailblaze",
+          "move4": "Roost",
+          "notes": "{\"ability\": \"Technician\", \"abilitySlot\": \"Slot 2\", \"front\": \"Sprites/Front/scyther.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/scyther.png\", \"level\": \"21\", \"moves\": [\"Wing Attack\", \"Pounce\", \"Trailblaze\", \"Roost\"], \"name\": \"Scyther\", \"types\": [\"Bug\", \"Flying\"]}"
+        },
+        {
+          "slot_index": 6,
+          "species_name": "Beedrill",
+          "level": 22,
+          "held_item": "Beedrillite",
+          "ability": "Swarm",
+          "nature": null,
+          "evs": null,
+          "move1": "Swords Dance",
+          "move2": "Fury Attack",
+          "move3": "Bug Bite",
+          "move4": "Poison Sting",
+          "notes": "{\"ability\": \"Swarm\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/beedrill.png\", \"held\": \"Beedrillite\", \"heldSprite\": \"Sprites/Items/beedrillite.png\", \"icon\": \"Sprites/ColorIcons/beedrill.png\", \"level\": \"22\", \"mega\": {\"ability\": \"Adaptability\", \"front\": \"Sprites/TrainerMegaFront/mega_beedrill.png\", \"icon\": \"Sprites/TrainerMegaIcons/mega_beedrill.png\", \"name\": \"Mega Beedrill\", \"speciesToken\": \"SPECIES_MEGA_BEEDRILL\", \"trigger\": \"Beedrillite\", \"types\": [\"Bug\", \"Poison\"]}, \"moves\": [\"Swords Dance\", \"Fury Attack\", \"Bug Bite\", \"Poison Sting\"], \"name\": \"Beedrill\", \"types\": [\"Bug\", \"Poison\"]}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "739",
+      "trainer_name": "Bugsy",
+      "difficulty_mode": "Default",
+      "location": "Azalea Town › Azalea Gym",
+      "context_notes": "{\"battleItemIcons\": [{\"name\": \"Super Potion\", \"sprite\": \"Sprites/Items/super_potion.png\"}], \"battleItems\": \"Super Potion\", \"bonus\": true, \"bonusNote\": \"Johto Gym 2\", \"class\": \"Leader Bugsy\", \"group\": \"gym-10\", \"id\": 739, \"location\": \"Azalea Town › Azalea Gym\", \"major\": false, \"name\": \"Bugsy\", \"order\": 13.0, \"portrait\": \"Sprites/Trainers/067_enc.png\", \"rematch\": false, \"rematchInfo\": {}, \"stage\": \"10 Azalea / Bugsy\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Shuckle",
+          "level": 22,
+          "held_item": "Sitrus Berry",
+          "ability": "Gluttony",
+          "nature": null,
+          "evs": null,
+          "move1": "Meteor Beam",
+          "move2": "Stealth Rock",
+          "move3": "Sticky Web",
+          "move4": "Skitter Smack",
+          "notes": "{\"ability\": \"Gluttony\", \"abilitySlot\": \"Slot 2\", \"front\": \"Sprites/Front/shuckle.png\", \"held\": \"Sitrus Berry\", \"heldSprite\": \"Sprites/Items/sitrus_berry.png\", \"icon\": \"Sprites/ColorIcons/shuckle.png\", \"level\": \"22\", \"moves\": [\"Meteor Beam\", \"Stealth Rock\", \"Sticky Web\", \"Skitter Smack\"], \"name\": \"Shuckle\", \"types\": [\"Bug\", \"Rock\"]}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Heracross",
+          "level": 22,
+          "held_item": "Coba Berry",
+          "ability": "Moxie",
+          "nature": null,
+          "evs": null,
+          "move1": "Pounce",
+          "move2": "Arm Thrust",
+          "move3": "Rock Blast",
+          "move4": "Spikes",
+          "notes": "{\"ability\": \"Moxie\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/heracross.png\", \"held\": \"Coba Berry\", \"heldSprite\": \"Sprites/Items/coba_berry.png\", \"icon\": \"Sprites/ColorIcons/heracross.png\", \"level\": \"22\", \"moves\": [\"Pounce\", \"Arm Thrust\", \"Rock Blast\", \"Spikes\"], \"name\": \"Heracross\", \"types\": [\"Bug\", \"Fighting\"]}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Frosmoth",
+          "level": 22,
+          "held_item": "Occa Berry",
+          "ability": "Ice Scales",
+          "nature": null,
+          "evs": null,
+          "move1": "Calm Mind",
+          "move2": "Icy Wind",
+          "move3": "Struggle Bug",
+          "move4": "Giga Drain",
+          "notes": "{\"ability\": \"Ice Scales\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/frosmoth.png\", \"held\": \"Occa Berry\", \"heldSprite\": \"Sprites/Items/occa_berry.png\", \"icon\": \"Sprites/ColorIcons/frosmoth.png\", \"level\": \"22\", \"moves\": [\"Calm Mind\", \"Icy Wind\", \"Struggle Bug\", \"Giga Drain\"], \"name\": \"Frosmoth\", \"types\": [\"Ice\", \"Bug\"]}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Araquanid",
+          "level": 22,
+          "held_item": null,
+          "ability": "Water Bubble",
+          "nature": null,
+          "evs": null,
+          "move1": "Dive",
+          "move2": "Leech Life",
+          "move3": "Iron Defense",
+          "move4": "Trailblaze",
+          "notes": "{\"ability\": \"Water Bubble\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/araquanid.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/araquanid.png\", \"level\": \"22\", \"moves\": [\"Dive\", \"Leech Life\", \"Iron Defense\", \"Trailblaze\"], \"name\": \"Araquanid\", \"types\": [\"Water\", \"Bug\"]}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Vespiquen",
+          "level": 22,
+          "held_item": "Charti Berry",
+          "ability": "Unnerve",
+          "nature": null,
+          "evs": null,
+          "move1": "Fell Stinger",
+          "move2": "Tailwind",
+          "move3": "Air Cutter",
+          "move4": "Slash",
+          "notes": "{\"ability\": \"Unnerve\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/vespiquen.png\", \"held\": \"Charti Berry\", \"heldSprite\": \"Sprites/Items/charti_berry.png\", \"icon\": \"Sprites/ColorIcons/vespiquen.png\", \"level\": \"22\", \"moves\": [\"Fell Stinger\", \"Tailwind\", \"Air Cutter\", \"Slash\"], \"name\": \"Vespiquen\", \"types\": [\"Bug\", \"Flying\"]}"
+        },
+        {
+          "slot_index": 6,
+          "species_name": "Scizor",
+          "level": 24,
+          "held_item": "Scizorite",
+          "ability": "Swarm",
+          "nature": null,
+          "evs": null,
+          "move1": "Bullet Punch",
+          "move2": "Pounce",
+          "move3": "Double Hit",
+          "move4": "Swords Dance",
+          "notes": "{\"ability\": \"Swarm\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/scizor.png\", \"held\": \"Scizorite\", \"heldSprite\": \"Sprites/Items/scizorite.png\", \"icon\": \"Sprites/ColorIcons/scizor.png\", \"level\": \"24\", \"mega\": {\"ability\": \"Technician\", \"front\": \"Sprites/TrainerMegaFront/mega_scizor.png\", \"icon\": \"Sprites/TrainerMegaIcons/mega_scizor.png\", \"name\": \"Mega Scizor\", \"speciesToken\": \"SPECIES_MEGA_SCIZOR\", \"trigger\": \"Scizorite\", \"types\": [\"Bug\", \"Steel\"]}, \"moves\": [\"Bullet Punch\", \"Pounce\", \"Double Hit\", \"Swords Dance\"], \"name\": \"Scizor\", \"types\": [\"Bug\", \"Steel\"]}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "31",
+      "trainer_name": "Morty",
+      "difficulty_mode": "Default",
+      "location": "Ecruteak City › Ecruteak Gym",
+      "context_notes": "{\"battleItemIcons\": [{\"name\": \"Hyper Potion\", \"sprite\": \"Sprites/Items/hyper_potion.png\"}, {\"name\": \"Hyper Potion\", \"sprite\": \"Sprites/Items/hyper_potion.png\"}], \"battleItems\": \"Hyper Potion, Hyper Potion\", \"bonus\": false, \"bonusNote\": \"\", \"class\": \"Leader Morty\", \"group\": \"gym-16\", \"id\": 31, \"location\": \"Ecruteak City › Ecruteak Gym\", \"major\": true, \"name\": \"Morty\", \"order\": 24.0, \"portrait\": \"Sprites/Trainers/072_enc.png\", \"rematch\": false, \"rematchInfo\": {}, \"stage\": \"16 Ecruteak / Morty\", \"storyNote\": \"Winning this battle sets the level cap to 38 while it is below 100.\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Dhelmise",
+          "level": 28,
+          "held_item": "Power Herb",
+          "ability": "Steelworker",
+          "nature": null,
+          "evs": null,
+          "move1": "Swords Dance",
+          "move2": "Iron Head",
+          "move3": "Solar Blade",
+          "move4": "Phantom Force",
+          "notes": "{\"ability\": \"Steelworker\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/dhelmise.png\", \"held\": \"Power Herb\", \"heldSprite\": \"Sprites/Items/power_herb.png\", \"icon\": \"Sprites/ColorIcons/dhelmise.png\", \"level\": \"28\", \"moves\": [\"Swords Dance\", \"Iron Head\", \"Solar Blade\", \"Phantom Force\"], \"name\": \"Dhelmise\", \"types\": [\"Ghost\", \"Grass\"]}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Alolan Marowak",
+          "level": 29,
+          "held_item": null,
+          "ability": "Cursed Body",
+          "nature": null,
+          "evs": null,
+          "move1": "Body Slam",
+          "move2": "Shadow Bone",
+          "move3": "Flame Charge",
+          "move4": "Swords Dance",
+          "notes": "{\"ability\": \"Cursed Body\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/marowak_alolan.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/marowak_alolan.png\", \"level\": \"29\", \"moves\": [\"Body Slam\", \"Shadow Bone\", \"Flame Charge\", \"Swords Dance\"], \"name\": \"Alolan Marowak\", \"types\": [\"Fire\", \"Ghost\"]}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Mismagius",
+          "level": 30,
+          "held_item": null,
+          "ability": "Levitate",
+          "nature": null,
+          "evs": null,
+          "move1": "Hex",
+          "move2": "Mystical Fire",
+          "move3": "Will-O-Wisp",
+          "move4": "Thunderbolt",
+          "notes": "{\"ability\": \"Levitate\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/mismagius.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/mismagius.png\", \"level\": \"30\", \"moves\": [\"Hex\", \"Mystical Fire\", \"Will-O-Wisp\", \"Thunderbolt\"], \"name\": \"Mismagius\", \"types\": [\"Ghost\"]}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Mimikyu",
+          "level": 30,
+          "held_item": null,
+          "ability": "Disguise",
+          "nature": null,
+          "evs": null,
+          "move1": "Play Rough",
+          "move2": "Drain Punch",
+          "move3": "Swords Dance",
+          "move4": "Shadow Sneak",
+          "notes": "{\"ability\": \"Disguise\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/mimikyu.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/mimikyu.png\", \"level\": \"30\", \"moves\": [\"Play Rough\", \"Drain Punch\", \"Swords Dance\", \"Shadow Sneak\"], \"name\": \"Mimikyu\", \"types\": [\"Ghost\", \"Fairy\"]}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Drakloak",
+          "level": 30,
+          "held_item": "Power Herb",
+          "ability": "Cursed Body",
+          "nature": null,
+          "evs": null,
+          "move1": "Dragon Dance",
+          "move2": "Phantom Force",
+          "move3": "Breaking Swipe",
+          "move4": "Steel Wing",
+          "notes": "{\"ability\": \"Cursed Body\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/drakloak.png\", \"held\": \"Power Herb\", \"heldSprite\": \"Sprites/Items/power_herb.png\", \"icon\": \"Sprites/ColorIcons/drakloak.png\", \"level\": \"30\", \"moves\": [\"Dragon Dance\", \"Phantom Force\", \"Breaking Swipe\", \"Steel Wing\"], \"name\": \"Drakloak\", \"types\": [\"Dragon\", \"Ghost\"]}"
+        },
+        {
+          "slot_index": 6,
+          "species_name": "Gengar",
+          "level": 32,
+          "held_item": "Gengarite",
+          "ability": "Cursed Body",
+          "nature": null,
+          "evs": null,
+          "move1": "Sludge Bomb",
+          "move2": "Toxic",
+          "move3": "Hex",
+          "move4": "Giga Drain",
+          "notes": "{\"ability\": \"Cursed Body\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/gengar.png\", \"held\": \"Gengarite\", \"heldSprite\": \"Sprites/Items/gengarite.png\", \"icon\": \"Sprites/ColorIcons/gengar.png\", \"level\": \"32\", \"mega\": {\"ability\": \"Shadow Tag\", \"front\": \"Sprites/TrainerMegaFront/mega_gengar.png\", \"icon\": \"Sprites/TrainerMegaIcons/mega_gengar.png\", \"name\": \"Mega Gengar\", \"speciesToken\": \"SPECIES_MEGA_GENGAR\", \"trigger\": \"Gengarite\", \"types\": [\"Ghost\", \"Poison\"]}, \"moves\": [\"Sludge Bomb\", \"Toxic\", \"Hex\", \"Giga Drain\"], \"name\": \"Gengar\", \"types\": [\"Ghost\", \"Poison\"]}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "279",
+      "trainer_name": "Joey",
+      "difficulty_mode": "Default",
+      "location": "Route 30",
+      "context_notes": "{\"Ability\": \"Guts\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Flame Orb\", \"Level\": \"24\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Body Slam; Swords Dance; U Turn; Crunch\", \"Original trainer ID\": \"8\", \"Party slot\": \"1\", \"Pokémon\": \"Raticate\", \"Pokémon icon\": \"Sprites/ColorIcons/raticate.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Raticate",
+          "level": 24,
+          "held_item": "Flame Orb",
+          "ability": "Guts",
+          "nature": null,
+          "evs": null,
+          "move1": "Body Slam",
+          "move2": "Swords Dance",
+          "move3": "U Turn",
+          "move4": "Crunch",
+          "notes": "{\"Ability\": \"Guts\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Flame Orb\", \"Level\": \"24\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Body Slam; Swords Dance; U Turn; Crunch\", \"Original trainer ID\": \"8\", \"Party slot\": \"1\", \"Pokémon\": \"Raticate\", \"Pokémon icon\": \"Sprites/ColorIcons/raticate.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Alolan Raticate",
+          "level": 24,
+          "held_item": "Life Orb",
+          "ability": "Gluttony",
+          "nature": null,
+          "evs": null,
+          "move1": "Crunch",
+          "move2": "Headbutt",
+          "move3": "Swords Dance",
+          "move4": "U Turn",
+          "notes": "{\"Ability\": \"Gluttony\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Life Orb\", \"Level\": \"24\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Crunch; Headbutt; Swords Dance; U Turn\", \"Original trainer ID\": \"8\", \"Party slot\": \"2\", \"Pokémon\": \"Raticate\", \"Pokémon icon\": \"Sprites/ColorIcons/raticate_alolan.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Bibarel",
+          "level": 24,
+          "held_item": "Life Orb",
+          "ability": "Simple",
+          "nature": null,
+          "evs": null,
+          "move1": "Strength",
+          "move2": "Liquidation",
+          "move3": "Swords Dance",
+          "move4": "Stomping Tantrum",
+          "notes": "{\"Ability\": \"Simple\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Life Orb\", \"Level\": \"24\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Strength; Liquidation; Swords Dance; Stomping Tantrum\", \"Original trainer ID\": \"8\", \"Party slot\": \"3\", \"Pokémon\": \"Bibarel\", \"Pokémon icon\": \"Sprites/ColorIcons/bibarel.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Diggersby",
+          "level": 24,
+          "held_item": "Life Orb",
+          "ability": "Huge Power",
+          "nature": null,
+          "evs": null,
+          "move1": "Body Slam",
+          "move2": "High Horsepower",
+          "move3": "Swords Dance",
+          "move4": "Foul Play",
+          "notes": "{\"Ability\": \"Huge Power\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Life Orb\", \"Level\": \"24\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Body Slam; High Horsepower; Swords Dance; Foul Play\", \"Original trainer ID\": \"8\", \"Party slot\": \"4\", \"Pokémon\": \"Diggersby\", \"Pokémon icon\": \"Sprites/ColorIcons/diggersby.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Herdier",
+          "level": 25,
+          "held_item": "Expert Belt",
+          "ability": "Intimidate",
+          "nature": null,
+          "evs": null,
+          "move1": "Strength",
+          "move2": "Psychic Fangs",
+          "move3": "Play Rough",
+          "move4": "Crunch",
+          "notes": "{\"Ability\": \"Intimidate\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Expert Belt\", \"Level\": \"25\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Strength; Psychic Fangs; Play Rough; Crunch\", \"Original trainer ID\": \"8\", \"Party slot\": \"5\", \"Pokémon\": \"Herdier\", \"Pokémon icon\": \"Sprites/ColorIcons/herdier.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}"
+        },
+        {
+          "slot_index": 6,
+          "species_name": "Pidgeotto",
+          "level": 25,
+          "held_item": "Expert Belt",
+          "ability": "Keen Eye",
+          "nature": null,
+          "evs": null,
+          "move1": "Headbutt",
+          "move2": "Aerial Ace",
+          "move3": "U Turn",
+          "move4": "Steel Wing",
+          "notes": "{\"Ability\": \"Keen Eye\", \"Ability slot\": \"Slot 1\", \"Battle items\": \"\", \"Battle kind\": \"Rematch\", \"Held item\": \"Expert Belt\", \"Level\": \"25\", \"Location\": \"Route 30\", \"Major battle\": \"\", \"Moves\": \"Headbutt; Aerial Ace; U Turn; Steel Wing\", \"Original trainer ID\": \"8\", \"Party slot\": \"6\", \"Pokémon\": \"Pidgeotto\", \"Pokémon icon\": \"Sprites/ColorIcons/pidgeotto.png\", \"Rematch type\": \"Phone rematch\", \"Source\": \"https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/Trainer-Guide.md\", \"Story stage (approx.)\": \"03 Route 30 / Mr. Pokémon\", \"Trainer\": \"Joey\", \"Trainer ID\": \"279\", \"Variant\": \"Rematch 1\"}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "245",
+      "trainer_name": "Will",
+      "difficulty_mode": "Default",
+      "location": "Pokémon League › Pokémon League Will Room",
+      "context_notes": "{\"battleItemIcons\": [{\"name\": \"Full Restore\", \"sprite\": \"Sprites/Items/full_restore.png\"}, {\"name\": \"Full Restore\", \"sprite\": \"Sprites/Items/full_restore.png\"}], \"battleItems\": \"Full Restore, Full Restore\", \"bonus\": false, \"bonusNote\": \"\", \"class\": \"Elite Four Will\", \"group\": \"league-will\", \"id\": 245, \"location\": \"Pokémon League › Pokémon League Will Room\", \"major\": true, \"name\": \"Will\", \"order\": 57.51, \"portrait\": \"Sprites/Trainers/087_enc.png\", \"rematch\": false, \"rematchInfo\": {}, \"stage\": \"31 Pokémon League\", \"storyNote\": \"Winning this battle sets the level cap to 67 while it is below 100.\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Slowking",
+          "level": 60,
+          "held_item": "Terrain Extender",
+          "ability": "Regenerator",
+          "nature": null,
+          "evs": null,
+          "move1": "Surf",
+          "move2": "Calm Mind",
+          "move3": "Psychic",
+          "move4": "Psychic Terrain",
+          "notes": "{\"ability\": \"Regenerator\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/slowking.png\", \"held\": \"Terrain Extender\", \"heldSprite\": \"Sprites/Items/terrain_extender.png\", \"icon\": \"Sprites/ColorIcons/slowking.png\", \"level\": \"60\", \"moves\": [\"Surf\", \"Calm Mind\", \"Psychic\", \"Psychic Terrain\"], \"name\": \"Slowking\", \"types\": [\"Water\", \"Psychic\"]}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Bronzong",
+          "level": 60,
+          "held_item": "Psychic Seed",
+          "ability": "Levitate",
+          "nature": null,
+          "evs": null,
+          "move1": "Power Gem",
+          "move2": "Calm Mind",
+          "move3": "Psychic",
+          "move4": "Flash Cannon",
+          "notes": "{\"ability\": \"Levitate\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/bronzong.png\", \"held\": \"Psychic Seed\", \"heldSprite\": \"Sprites/Items/psychic_seed.png\", \"icon\": \"Sprites/ColorIcons/bronzong.png\", \"level\": \"60\", \"moves\": [\"Power Gem\", \"Calm Mind\", \"Psychic\", \"Flash Cannon\"], \"name\": \"Bronzong\", \"types\": [\"Steel\", \"Psychic\"]}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Armarouge",
+          "level": 60,
+          "held_item": "White Herb",
+          "ability": "Weak Armor",
+          "nature": null,
+          "evs": null,
+          "move1": "Armor Cannon",
+          "move2": "Psychic",
+          "move3": "Energy Ball",
+          "move4": "Calm Mind",
+          "notes": "{\"ability\": \"Weak Armor\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/armarouge.png\", \"held\": \"White Herb\", \"heldSprite\": \"Sprites/Items/white_herb.png\", \"icon\": \"Sprites/ColorIcons/armarouge.png\", \"level\": \"60\", \"moves\": [\"Armor Cannon\", \"Psychic\", \"Energy Ball\", \"Calm Mind\"], \"name\": \"Armarouge\", \"types\": [\"Fire\", \"Psychic\"]}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Gallade",
+          "level": 60,
+          "held_item": null,
+          "ability": "Sharpness",
+          "nature": null,
+          "evs": null,
+          "move1": "Drain Punch",
+          "move2": "Leaf Blade",
+          "move3": "Psycho Cut",
+          "move4": "Bulk Up",
+          "notes": "{\"ability\": \"Sharpness\", \"abilitySlot\": \"Slot 2\", \"front\": \"Sprites/Front/gallade.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/gallade.png\", \"level\": \"60\", \"moves\": [\"Drain Punch\", \"Leaf Blade\", \"Psycho Cut\", \"Bulk Up\"], \"name\": \"Gallade\", \"types\": [\"Psychic\", \"Fighting\"]}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Hatterene",
+          "level": 60,
+          "held_item": null,
+          "ability": "Magic Bounce",
+          "nature": null,
+          "evs": null,
+          "move1": "Dark Pulse",
+          "move2": "Dazzling Gleam",
+          "move3": "Giga Drain",
+          "move4": "Psychic",
+          "notes": "{\"ability\": \"Magic Bounce\", \"abilitySlot\": \"Hidden\", \"front\": \"Sprites/Front/hatterene.png\", \"held\": \"\", \"heldSprite\": \"\", \"icon\": \"Sprites/ColorIcons/hatterene.png\", \"level\": \"60\", \"moves\": [\"Dark Pulse\", \"Dazzling Gleam\", \"Giga Drain\", \"Psychic\"], \"name\": \"Hatterene\", \"types\": [\"Psychic\", \"Fairy\"]}"
+        },
+        {
+          "slot_index": 6,
+          "species_name": "Gardevoir",
+          "level": 61,
+          "held_item": "Gardevoirite",
+          "ability": "Synchronize",
+          "nature": null,
+          "evs": null,
+          "move1": "Calm Mind",
+          "move2": "Psychic",
+          "move3": "Hyper Voice",
+          "move4": "Aura Sphere",
+          "notes": "{\"ability\": \"Synchronize\", \"abilitySlot\": \"Slot 1\", \"front\": \"Sprites/Front/gardevoir.png\", \"held\": \"Gardevoirite\", \"heldSprite\": \"Sprites/Items/gardevoirite.png\", \"icon\": \"Sprites/ColorIcons/gardevoir.png\", \"level\": \"61\", \"mega\": {\"ability\": \"Pixilate\", \"front\": \"Sprites/TrainerMegaFront/mega_gardevoir.png\", \"icon\": \"Sprites/TrainerMegaIcons/mega_gardevoir.png\", \"name\": \"Mega Gardevoir\", \"speciesToken\": \"SPECIES_MEGA_GARDEVOIR\", \"trigger\": \"Gardevoirite\", \"types\": [\"Psychic\", \"Fairy\"]}, \"moves\": [\"Calm Mind\", \"Psychic\", \"Hyper Voice\", \"Aura Sphere\"], \"name\": \"Gardevoir\", \"types\": [\"Psychic\", \"Fairy\"]}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "expert-gym-leaders-01",
+      "trainer_name": "Mirskle",
+      "difficulty_mode": "Expert",
+      "location": "Dresco Town",
+      "context_notes": "{\"badge\": \"Leaf Badge\", \"boss\": true, \"category\": \"Gym Leader\", \"doubleBattle\": true, \"id\": \"expert-gym-leaders-01\", \"levelMax\": 21, \"levelMin\": 17, \"location\": \"Dresco Town\", \"mode\": \"Expert\", \"notes\": [\"Battle effect: Double Battle, Fog\", \"Trainer items: Super Potion x1\"], \"rematch\": false, \"rival\": false, \"source\": {\"column\": 2, \"file\": \"Pokemon Unbound 2.1.1.1 Trainers Doc - Expert Bosses [WIP].xlsx\", \"row\": 1, \"sheet\": \"Gym Leaders\", \"status\": \"WIP snapshot\"}, \"specialty\": \"Grass\", \"trainer\": \"Mirskle\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Floette",
+          "level": 19,
+          "held_item": "Grass Gem",
+          "ability": "Flower Veil / Aroma Veil",
+          "nature": "Careful",
+          "evs": "{\"attack\": \"0\", \"defense\": \"4\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}",
+          "move1": "Fairy Wind",
+          "move2": "Grass Knot",
+          "move3": "Wish",
+          "move4": "Grassy Terrain",
+          "notes": "{\"ability\": \"Flower Veil / Aroma Veil\", \"condition\": \"1st lead\", \"evs\": {\"attack\": \"0\", \"defense\": \"4\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}, \"heldItem\": \"Grass Gem\", \"level\": 19, \"moves\": [\"Fairy Wind\", \"Grass Knot\", \"Wish\", \"Grassy Terrain\"], \"name\": \"Floette\", \"nature\": \"Careful\", \"source\": {\"column\": 2, \"row\": 5, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Floette [1st lead]\"}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Gloom",
+          "level": 21,
+          "held_item": null,
+          "ability": "Chlorophyll",
+          "nature": "Calm",
+          "evs": "{\"attack\": \"0\", \"defense\": \"4\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}",
+          "move1": "Acid",
+          "move2": "Mega Drain",
+          "move3": "Ingrain",
+          "move4": "Sleep Powder",
+          "notes": "{\"ability\": \"Chlorophyll\", \"condition\": \"2nd lead\", \"evs\": {\"attack\": \"0\", \"defense\": \"4\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}, \"heldItem\": \"\", \"level\": 21, \"moves\": [\"Acid\", \"Mega Drain\", \"Ingrain\", \"Sleep Powder\"], \"name\": \"Gloom\", \"nature\": \"Calm\", \"source\": {\"column\": 3, \"row\": 5, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Gloom [2nd lead]\"}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Weedle",
+          "level": 17,
+          "held_item": "Silver Powder",
+          "ability": "Technician",
+          "nature": "Adamant",
+          "evs": "{\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"252\"}",
+          "move1": "Bug Bite",
+          "move2": "Electroweb",
+          "move3": "Poison Sting",
+          "move4": "String Shot",
+          "notes": "{\"ability\": \"Technician\", \"evs\": {\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"252\"}, \"heldItem\": \"Silver Powder\", \"level\": 17, \"moves\": [\"Bug Bite\", \"Electroweb\", \"Poison Sting\", \"String Shot\"], \"name\": \"Weedle\", \"nature\": \"Adamant\", \"source\": {\"column\": 4, \"row\": 5, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Weedle\"}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Comfey",
+          "level": 18,
+          "held_item": null,
+          "ability": "Flower Veil / Triage",
+          "nature": "Bold",
+          "evs": "{\"attack\": \"0\", \"defense\": \"4\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}",
+          "move1": "Magical Leaf",
+          "move2": "Helping Hand",
+          "move3": "Flower Shield",
+          "move4": "Floral Healing",
+          "notes": "{\"ability\": \"Flower Veil / Triage\", \"evs\": {\"attack\": \"0\", \"defense\": \"4\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}, \"heldItem\": \"\", \"level\": 18, \"moves\": [\"Magical Leaf\", \"Helping Hand\", \"Flower Shield\", \"Floral Healing\"], \"name\": \"Comfey\", \"nature\": \"Bold\", \"source\": {\"column\": 5, \"row\": 5, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Comfey\"}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "expert-gym-leaders-04",
+      "trainer_name": "Mel",
+      "difficulty_mode": "Expert",
+      "location": "Fallshore City",
+      "context_notes": "{\"badge\": \"Fall Badge\", \"boss\": true, \"category\": \"Gym Leader\", \"doubleBattle\": false, \"id\": \"expert-gym-leaders-04\", \"levelMax\": 37, \"levelMin\": 35, \"location\": \"Fallshore City\", \"mode\": \"Expert\", \"notes\": [\"Battle effect: Inverse Battle\", \"Trainer items: Hyper Potion x2\"], \"rematch\": false, \"rival\": false, \"source\": {\"column\": 2, \"file\": \"Pokemon Unbound 2.1.1.1 Trainers Doc - Expert Bosses [WIP].xlsx\", \"row\": 61, \"sheet\": \"Gym Leaders\", \"status\": \"WIP snapshot\"}, \"specialty\": \"Normal\", \"trainer\": \"Mel\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Bewear",
+          "level": 36,
+          "held_item": "Normal Gem",
+          "ability": "Fluffy",
+          "nature": "Adamant",
+          "evs": "{\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"6\"}",
+          "move1": "Facade",
+          "move2": "Hammer Arm",
+          "move3": "Payback",
+          "move4": "Ice Punch",
+          "notes": "{\"ability\": \"Fluffy\", \"evs\": {\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"6\"}, \"heldItem\": \"Normal Gem\", \"level\": 36, \"moves\": [\"Facade\", \"Hammer Arm\", \"Payback\", \"Ice Punch\"], \"name\": \"Bewear\", \"nature\": \"Adamant\", \"source\": {\"column\": 2, \"row\": 65, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Bewear\"}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Porygon-Z",
+          "level": 37,
+          "held_item": null,
+          "ability": "Adaptability",
+          "nature": "Timid",
+          "evs": "{\"attack\": \"0\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"252\", \"specialDefense\": \"0\", \"speed\": \"252\"}",
+          "move1": "Round",
+          "move2": "Signal Beam",
+          "move3": "Psybeam",
+          "move4": "Recover",
+          "notes": "{\"ability\": \"Adaptability\", \"evs\": {\"attack\": \"0\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"252\", \"specialDefense\": \"0\", \"speed\": \"252\"}, \"heldItem\": \"\", \"level\": 37, \"moves\": [\"Round\", \"Signal Beam\", \"Psybeam\", \"Recover\"], \"name\": \"Porygon-Z\", \"nature\": \"Timid\", \"source\": {\"column\": 3, \"row\": 65, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Porygon-Z\"}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Miltank",
+          "level": 36,
+          "held_item": "Sitrus Berry",
+          "ability": "Scrappy",
+          "nature": "Adamant",
+          "evs": "{\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"6\"}",
+          "move1": "Body Slam",
+          "move2": "Ice Punch",
+          "move3": "Power-Up Punch",
+          "move4": "Milk Drink",
+          "notes": "{\"ability\": \"Scrappy\", \"evs\": {\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"6\"}, \"heldItem\": \"Sitrus Berry\", \"level\": 36, \"moves\": [\"Body Slam\", \"Ice Punch\", \"Power-Up Punch\", \"Milk Drink\"], \"name\": \"Miltank\", \"nature\": \"Adamant\", \"source\": {\"column\": 4, \"row\": 65, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Miltank\"}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Lopunny-Mega",
+          "level": 37,
+          "held_item": "Lopunnite",
+          "ability": "Limber → Scrappy",
+          "nature": "Jolly",
+          "evs": "{\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"252\"}",
+          "move1": "Facade",
+          "move2": "Brick Break",
+          "move3": "Power-Up Punch",
+          "move4": "Fake Out",
+          "notes": "{\"ability\": \"Limber → Scrappy\", \"evs\": {\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"252\"}, \"heldItem\": \"Lopunnite\", \"level\": 37, \"moves\": [\"Facade\", \"Brick Break\", \"Power-Up Punch\", \"Fake Out\"], \"name\": \"Lopunny-Mega\", \"nature\": \"Jolly\", \"source\": {\"column\": 5, \"row\": 65, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Mega Lopunny\"}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Heliolisk",
+          "level": 35,
+          "held_item": null,
+          "ability": "Sand Veil",
+          "nature": "Modest",
+          "evs": "{\"attack\": \"0\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"252\", \"specialDefense\": \"0\", \"speed\": \"252\"}",
+          "move1": "Swift",
+          "move2": "Parabolic Charge",
+          "move3": "Grass Knot",
+          "move4": "Thunder Wave",
+          "notes": "{\"ability\": \"Sand Veil\", \"evs\": {\"attack\": \"0\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"252\", \"specialDefense\": \"0\", \"speed\": \"252\"}, \"heldItem\": \"\", \"level\": 35, \"moves\": [\"Swift\", \"Parabolic Charge\", \"Grass Knot\", \"Thunder Wave\"], \"name\": \"Heliolisk\", \"nature\": \"Modest\", \"source\": {\"column\": 6, \"row\": 65, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Heliolisk\"}"
+        }
+      ]
+    },
+    {
+      "trainer_key": "expert-gym-leaders-06",
+      "trainer_name": "Galavan",
+      "difficulty_mode": "Expert",
+      "location": "Dehara City",
+      "context_notes": "{\"badge\": \"Battery Badge\", \"boss\": true, \"category\": \"Gym Leader\", \"doubleBattle\": true, \"id\": \"expert-gym-leaders-06\", \"levelMax\": 46, \"levelMin\": 44, \"location\": \"Dehara City\", \"mode\": \"Expert\", \"notes\": [\"Battle effect: Permanent Magnet Rise for Electric- and Steel-types on the field, Double Battle\", \"Trainer items: Max Potion x2\"], \"rematch\": false, \"rival\": false, \"source\": {\"column\": 2, \"file\": \"Pokemon Unbound 2.1.1.1 Trainers Doc - Expert Bosses [WIP].xlsx\", \"row\": 101, \"sheet\": \"Gym Leaders\", \"status\": \"WIP snapshot\"}, \"specialty\": \"Electric\", \"trainer\": \"Galavan\"}",
+      "team": [
+        {
+          "slot_index": 1,
+          "species_name": "Bronzong",
+          "level": 44,
+          "held_item": "Mental Herb",
+          "ability": "Heatproof",
+          "nature": "Impish",
+          "evs": "{\"attack\": \"0\", \"defense\": \"252\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"4\", \"speed\": \"0\"}",
+          "move1": "Heavy Slam",
+          "move2": "Body Press",
+          "move3": "Trick Room",
+          "move4": "Protect",
+          "notes": "{\"ability\": \"Heatproof\", \"condition\": \"1st lead\", \"evs\": {\"attack\": \"0\", \"defense\": \"252\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"4\", \"speed\": \"0\"}, \"heldItem\": \"Mental Herb\", \"level\": 44, \"moves\": [\"Heavy Slam\", \"Body Press\", \"Trick Room\", \"Protect\"], \"name\": \"Bronzong\", \"nature\": \"Impish\", \"source\": {\"column\": 2, \"row\": 105, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Bronzong [1st lead]\"}"
+        },
+        {
+          "slot_index": 2,
+          "species_name": "Golem-Alola",
+          "level": 45,
+          "held_item": null,
+          "ability": "Galvanize",
+          "nature": "Adamant",
+          "evs": "{\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}",
+          "move1": "Return",
+          "move2": "Rock Slide",
+          "move3": "Fire Punch",
+          "move4": "Protect",
+          "notes": "{\"ability\": \"Galvanize\", \"condition\": \"2nd lead\", \"evs\": {\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"6\", \"specialAttack\": \"0\", \"specialDefense\": \"252\", \"speed\": \"0\"}, \"heldItem\": \"\", \"level\": 45, \"moves\": [\"Return\", \"Rock Slide\", \"Fire Punch\", \"Protect\"], \"name\": \"Golem-Alola\", \"nature\": \"Adamant\", \"source\": {\"column\": 3, \"row\": 105, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Alolan Golem [2nd lead]\"}"
+        },
+        {
+          "slot_index": 3,
+          "species_name": "Lanturn",
+          "level": 45,
+          "held_item": "Sitrus Berry",
+          "ability": "Water Absorb",
+          "nature": "Bold",
+          "evs": "{\"attack\": \"0\", \"defense\": \"252\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"4\", \"speed\": \"0\"}",
+          "move1": "Thunderbolt",
+          "move2": "Scald",
+          "move3": "Ice Beam",
+          "move4": "Thunder Wave",
+          "notes": "{\"ability\": \"Water Absorb\", \"evs\": {\"attack\": \"0\", \"defense\": \"252\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"4\", \"speed\": \"0\"}, \"heldItem\": \"Sitrus Berry\", \"level\": 45, \"moves\": [\"Thunderbolt\", \"Scald\", \"Ice Beam\", \"Thunder Wave\"], \"name\": \"Lanturn\", \"nature\": \"Bold\", \"source\": {\"column\": 4, \"row\": 105, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Lanturn\"}"
+        },
+        {
+          "slot_index": 4,
+          "species_name": "Ampharos-Mega",
+          "level": 46,
+          "held_item": "Ampharosite",
+          "ability": "Static → Mold Breaker",
+          "nature": "Modest",
+          "evs": "{\"attack\": \"0\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"252\", \"specialDefense\": \"0\", \"speed\": \"6\"}",
+          "move1": "Thunderbolt",
+          "move2": "Dragon Pulse",
+          "move3": "Hidden Power Grass",
+          "move4": "Volt Switch",
+          "notes": "{\"ability\": \"Static → Mold Breaker\", \"evs\": {\"attack\": \"0\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"252\", \"specialDefense\": \"0\", \"speed\": \"6\"}, \"heldItem\": \"Ampharosite\", \"level\": 46, \"moves\": [\"Thunderbolt\", \"Dragon Pulse\", \"Hidden Power Grass\", \"Volt Switch\"], \"name\": \"Ampharos-Mega\", \"nature\": \"Modest\", \"source\": {\"column\": 5, \"row\": 105, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Mega Ampharos\"}"
+        },
+        {
+          "slot_index": 5,
+          "species_name": "Escavalier",
+          "level": 45,
+          "held_item": "Assault Vest",
+          "ability": "Overcoat",
+          "nature": "Adamant",
+          "evs": "{\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"6\"}",
+          "move1": "X-Scissor",
+          "move2": "Iron Head",
+          "move3": "Drill Run",
+          "move4": "Night Slash",
+          "notes": "{\"ability\": \"Overcoat\", \"evs\": {\"attack\": \"252\", \"defense\": \"0\", \"hp\": \"252\", \"specialAttack\": \"0\", \"specialDefense\": \"0\", \"speed\": \"6\"}, \"heldItem\": \"Assault Vest\", \"level\": 45, \"moves\": [\"X-Scissor\", \"Iron Head\", \"Drill Run\", \"Night Slash\"], \"name\": \"Escavalier\", \"nature\": \"Adamant\", \"source\": {\"column\": 6, \"row\": 105, \"sheet\": \"Gym Leaders\"}, \"sourceName\": \"Escavalier\"}"
+        }
+      ]
+    }
+  ],
+  "caps": [
+    {
+      "event_key": "20",
+      "event_name": "Falkner",
+      "cap_after_victory": 24,
+      "condition_note": "Winning this battle sets the level cap to 24 while it is below 100."
+    },
+    {
+      "event_key": "21",
+      "event_name": "Bugsy",
+      "cap_after_victory": 29,
+      "condition_note": "Winning this battle sets the level cap to 29 while it is below 100."
+    },
+    {
+      "event_key": "30",
+      "event_name": "Whitney",
+      "cap_after_victory": 34,
+      "condition_note": "Winning this battle sets the level cap to 34 while it is below 100."
+    },
+    {
+      "event_key": "31",
+      "event_name": "Morty",
+      "cap_after_victory": 38,
+      "condition_note": "Winning this battle sets the level cap to 38 while it is below 100."
+    },
+    {
+      "event_key": "34",
+      "event_name": "Chuck",
+      "cap_after_victory": 42,
+      "condition_note": "Winning this battle sets the level cap to 42 while it is below 100."
+    },
+    {
+      "event_key": "33",
+      "event_name": "Jasmine",
+      "cap_after_victory": 45,
+      "condition_note": "Winning this battle sets the level cap to 45 while it is below 100."
+    },
+    {
+      "event_key": "32",
+      "event_name": "Pryce",
+      "cap_after_victory": 50,
+      "condition_note": "Winning this battle sets the level cap to 50 while it is below 100."
+    },
+    {
+      "event_key": "35",
+      "event_name": "Clair",
+      "cap_after_victory": 65,
+      "condition_note": "Winning this battle sets the level cap to 65 while it is below 100."
+    },
+    {
+      "event_key": "245",
+      "event_name": "Will",
+      "cap_after_victory": 67,
+      "condition_note": "Winning this battle sets the level cap to 67 while it is below 100."
+    },
+    {
+      "event_key": "247",
+      "event_name": "Koga",
+      "cap_after_victory": 68,
+      "condition_note": "Winning this battle sets the level cap to 68 while it is below 100."
+    },
+    {
+      "event_key": "418",
+      "event_name": "Bruno",
+      "cap_after_victory": 70,
+      "condition_note": "Winning this battle sets the level cap to 70 while it is below 100."
+    },
+    {
+      "event_key": "246",
+      "event_name": "Karen",
+      "cap_after_victory": 70,
+      "condition_note": "Winning this battle sets the level cap to 70 while it is below 100."
+    },
+    {
+      "event_key": "244",
+      "event_name": "Lance",
+      "cap_after_victory": 72,
+      "condition_note": "Winning this battle sets the level cap to 72 while it is below 100."
+    },
+    {
+      "event_key": "255",
+      "event_name": "Lt. Surge",
+      "cap_after_victory": 74,
+      "condition_note": "Winning this battle sets the level cap to 74 while it is below 100."
+    },
+    {
+      "event_key": "258",
+      "event_name": "Sabrina",
+      "cap_after_victory": 76,
+      "condition_note": "Winning this battle sets the level cap to 76 while it is below 100."
+    },
+    {
+      "event_key": "254",
+      "event_name": "Misty",
+      "cap_after_victory": 78,
+      "condition_note": "Winning this battle sets the level cap to 78 while it is below 100."
+    },
+    {
+      "event_key": "256",
+      "event_name": "Erika",
+      "cap_after_victory": 80,
+      "condition_note": "Winning this battle sets the level cap to 80 while it is below 100."
+    },
+    {
+      "event_key": "257",
+      "event_name": "Janine",
+      "cap_after_victory": 82,
+      "condition_note": "Winning this battle sets the level cap to 82 while it is below 100."
+    },
+    {
+      "event_key": "259",
+      "event_name": "Blaine",
+      "cap_after_victory": 86,
+      "condition_note": "Winning this battle sets the level cap to 86 while it is below 100."
+    },
+    {
+      "event_key": "253",
+      "event_name": "Brock",
+      "cap_after_victory": 84,
+      "condition_note": "Winning this battle sets the level cap to 84 while it is below 100."
+    },
+    {
+      "event_key": "261",
+      "event_name": "Blue",
+      "cap_after_victory": 94,
+      "condition_note": "Winning this battle sets the level cap to 94 while it is below 100."
+    },
+    {
+      "event_key": "705",
+      "event_name": "Karen",
+      "cap_after_victory": 98,
+      "condition_note": "Winning this battle sets the level cap to 98 while it is below 100."
+    },
+    {
+      "event_key": "701",
+      "event_name": "Lance",
+      "cap_after_victory": 100,
+      "condition_note": "Winning this battle sets the level cap to 100 while it is below 100."
+    }
+  ],
+  "cap_windows": [
+    {
+      "boss": "Falkner",
+      "incoming_cap_on_guide_order": null,
+      "regular_ace": 16,
+      "bonus_ace": 18,
+      "cap_after_win": 24,
+      "incoming_margin": null
+    },
+    {
+      "boss": "Bugsy",
+      "incoming_cap_on_guide_order": 24,
+      "regular_ace": 22,
+      "bonus_ace": 24,
+      "cap_after_win": 29,
+      "incoming_margin": 2
+    },
+    {
+      "boss": "Whitney",
+      "incoming_cap_on_guide_order": 29,
+      "regular_ace": 27,
+      "bonus_ace": 29,
+      "cap_after_win": 34,
+      "incoming_margin": 2
+    },
+    {
+      "boss": "Morty",
+      "incoming_cap_on_guide_order": 34,
+      "regular_ace": 32,
+      "bonus_ace": 34,
+      "cap_after_win": 38,
+      "incoming_margin": 2
+    },
+    {
+      "boss": "Chuck",
+      "incoming_cap_on_guide_order": 38,
+      "regular_ace": 36,
+      "bonus_ace": 38,
+      "cap_after_win": 42,
+      "incoming_margin": 2
+    },
+    {
+      "boss": "Jasmine",
+      "incoming_cap_on_guide_order": 42,
+      "regular_ace": 40,
+      "bonus_ace": 42,
+      "cap_after_win": 45,
+      "incoming_margin": 2
+    },
+    {
+      "boss": "Pryce",
+      "incoming_cap_on_guide_order": 45,
+      "regular_ace": 43,
+      "bonus_ace": 45,
+      "cap_after_win": 50,
+      "incoming_margin": 2
+    },
+    {
+      "boss": "Clair",
+      "incoming_cap_on_guide_order": 50,
+      "regular_ace": 46,
+      "bonus_ace": 48,
+      "cap_after_win": 65,
+      "incoming_margin": 4
+    }
+  ],
+  "sources": [
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Evolution-Guide.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Evolution-Guide.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "a2de6989e3f3285532d269107b9ae5994b287310eb4f03be5857cf5a8afe342f",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Item-Locations.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Item-Locations.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "c7a2333c59e91ae0ce2e5b959802678546b29cddc9106591634351c07a266c1b",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Marts-and-Department-Stores.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Marts-and-Department-Stores.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "ee9258272d10d1ebab9ff2652c83a2a62cfcf389bb1831098ff402c771ebfdd5",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Release-v22-Ground-Pickups.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Release-v22-Ground-Pickups.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "45d14d64a61a6b8e18e67f3a2edbb51508bbdedb870a35b4e47a9a7a692b27e6",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Release-v22-Script-Item-Interactions.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Release-v22-Script-Item-Interactions.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "866575ff7521d43161117b2e3ebcbf3e00578d6e4fec38e516afc4d9ab146056",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Rematch-Trainers.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Rematch-Trainers.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "d1ee08e67e834ebdb6638d432f295a5da89834a52c56c864c6c29e7c991a0183",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Trainers-Story-Order.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Trainers-Story-Order.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "6dd9cee4b6ecbf5c83e21a1c20e2bf855f56b2fca9da9f0906e1af9f73ffa49a",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Wild-Grass.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Wild-Grass.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "011f0bffcad7fc26c9094e41634c96d980749c67559ed1c7358da2956a956296",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Wild-Headbutt-Rock-Smash.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Wild-Headbutt-Rock-Smash.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "0dfd298855717af38c7c2ea55fc40e2ce90f7469fdc4f1628d0138f798b85b92",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/Wild-Surfing-Fishing.csv",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Wild-Surfing-Fishing.csv",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "83337fdb4fd88c672e07cdd4def823ef2d37d34de66c00cce727385f97d228a3",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/index.html",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/index.html",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "112769bc0a69426216cbe00dc051ebbb72b1cf6e336f56bbee2d1050e72fc2bd",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "heartfelt",
+      "source_path": "Docs/Player-Guide/site/release.json",
+      "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/release.json",
+      "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+      "sha256": "e0dc6570f563208fc08488ad36fa6ba87223e72f635b120944968b3962d431b0",
+      "version": "1.0.15",
+      "authority": "Primary project release guide; pickup evidence carried from v22"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "config/game-config.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/config/game-config.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "ab085fa9e5ba937d0a7734f170bc296e6e9b199539c905fe2f463b20d11f6da8",
+      "version": "2.1.1.1",
+      "authority": "Community guide badge configuration with workbook/wiki references"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "data/acquisition-data.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/acquisition-data.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "761620250837b8aaf415462a4db5e1c3738ebe65a27a83de6a35e3c3d7965774",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "data/battle-data.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/battle-data.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "dc7cbb87a95bb3dd4e35993b0cc8d96825eba2a2a2be2204a5ce6e40ec5e056d",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "data/guide-data.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/guide-data.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "6d15c5822e28e7e5a2c8f29500e095da90e77882b9004949004518299a86b6a0",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "data/items-data.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/items-data.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "a6423487b195226819e1584d7dadad8e65a40a6fdc00a619e504e85a877e6761",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "sources/battle-import-report.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/sources/battle-import-report.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "1370d5b8202727ee0353c25a3c01c768f8093c503c0c9517b19bca3964fbdc9b",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "sources/import-report.json",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/sources/import-report.json",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "25f3e527ea39af35c0fcf835b5552d82eefabb2b9eec43cf671eb8d9b606ceee",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    },
+    {
+      "dataset_slug": "unbound",
+      "source_path": "sources/source-inventory.md",
+      "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/sources/source-inventory.md",
+      "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+      "sha256": "3f413b38183916d6a15f1e542f0bfb787cec2d4ff65b5099bd2ab5a185a34453",
+      "version": "2.1.1.1",
+      "authority": "Community workbook exports plus pinned DPE/CFRU data"
+    }
+  ],
+  "unbound_cap_windows": [
+    {
+      "gym": 1,
+      "leader": "Mirskle",
+      "vanilla_cap": 15,
+      "higher_difficulty_cap": 20,
+      "hm_unlock": "",
+      "tm_reward": "TM86 Grass Knot"
+    },
+    {
+      "gym": 2,
+      "leader": "Véga",
+      "vanilla_cap": 22,
+      "higher_difficulty_cap": 26,
+      "hm_unlock": "HM01 Cut",
+      "tm_reward": "TM46 Thief"
+    },
+    {
+      "gym": 3,
+      "leader": "Alice",
+      "vanilla_cap": 29,
+      "higher_difficulty_cap": 32,
+      "hm_unlock": "HM06 Rock Smash",
+      "tm_reward": "TM40 Aerial Ace"
+    },
+    {
+      "gym": 4,
+      "leader": "Mel",
+      "vanilla_cap": 33,
+      "higher_difficulty_cap": 36,
+      "hm_unlock": "HM04 Strength",
+      "tm_reward": "TM42 Facade"
+    },
+    {
+      "gym": 5,
+      "leader": "Galavan",
+      "vanilla_cap": 43,
+      "higher_difficulty_cap": 45,
+      "hm_unlock": "HM03 Surf",
+      "tm_reward": "TM92 Volt Switch"
+    },
+    {
+      "gym": 6,
+      "leader": "Big Mo",
+      "vanilla_cap": 51,
+      "higher_difficulty_cap": 52,
+      "hm_unlock": "HM08 Rock Climb",
+      "tm_reward": "TM60 Drain Punch"
+    },
+    {
+      "gym": 7,
+      "leader": "Tessy",
+      "vanilla_cap": 55,
+      "higher_difficulty_cap": 57,
+      "hm_unlock": "HM07 Waterfall",
+      "tm_reward": ""
+    },
+    {
+      "gym": 8,
+      "leader": "Benjamin",
+      "vanilla_cap": 60,
+      "higher_difficulty_cap": 61,
+      "hm_unlock": "HM05 Dive",
+      "tm_reward": "TM49 Leech Fang"
+    }
+  ],
+  "item_examples": [
+    {
+      "hack": "heartfelt_gold",
+      "item_name": "Lucky Egg",
+      "location": "Route 29",
+      "obtain_method": "ground_pickup",
+      "cost_amount": null,
+      "cost_currency": null,
+      "evidence_status": "v22 event evidence carried forward by v1.0.15 manifest",
+      "condition_note": "{\"Area\": \"Route 29\", \"Event file\": \"0030\", \"Item\": \"Lucky Egg\", \"Map\": \"R29\", \"Map header\": \"33\", \"Object index\": \"8\", \"Pickup type\": \"Visible ground item\", \"Quantity\": \"1\", \"Script bank\": \"0225\", \"Script entry\": \"7231\", \"Verification\": \"Item-ball script number 7000 + item ID\", \"X\": \"654\", \"Y\": \"386\"}"
+    },
+    {
+      "hack": "heartfelt_gold",
+      "item_name": "Life Orb",
+      "location": "Route 32",
+      "obtain_method": "ground_pickup",
+      "cost_amount": null,
+      "cost_currency": null,
+      "evidence_status": "v22 event evidence carried forward by v1.0.15 manifest",
+      "condition_note": "{\"Area\": \"Route 32\", \"Event file\": \"0033\", \"Item\": \"Life Orb\", \"Map\": \"R32\", \"Map header\": \"36\", \"Object index\": \"12\", \"Pickup type\": \"Visible ground item\", \"Quantity\": \"1\", \"Script bank\": \"0232\", \"Script entry\": \"7270\", \"Verification\": \"Item-ball script number 7000 + item ID\", \"X\": \"456\", \"Y\": \"365\"}"
+    },
+    {
+      "hack": "heartfelt_gold",
+      "item_name": "Shell Bell",
+      "location": "Route 32",
+      "obtain_method": "ground_pickup",
+      "cost_amount": null,
+      "cost_currency": null,
+      "evidence_status": "v22 event evidence carried forward by v1.0.15 manifest",
+      "condition_note": "{\"Area\": \"Route 32\", \"Event file\": \"0033\", \"Item\": \"Shell Bell\", \"Map\": \"R32\", \"Map header\": \"36\", \"Object index\": \"16\", \"Pickup type\": \"Visible ground item\", \"Quantity\": \"1\", \"Script bank\": \"0232\", \"Script entry\": \"7253\", \"Verification\": \"Item-ball script number 7000 + item ID\", \"X\": \"475\", \"Y\": \"439\"}"
+    },
+    {
+      "hack": "heartfelt_gold",
+      "item_name": "Tart Apple",
+      "location": "Goldenrod Department Store",
+      "obtain_method": "mart_purchase",
+      "cost_amount": 1000,
+      "cost_currency": "pokedollars",
+      "evidence_status": "configured shop stock; story state may apply",
+      "condition_note": "{\"Badges required\": \"\", \"Floor / state\": \"2F upper counter\", \"Item\": \"Tart Apple\", \"Item sprite\": \"Sprites/Items/tart_apple.png\", \"Notes\": \"Configured stock; availability may depend on story state\", \"Price\": \"1000\", \"Shop\": \"Goldenrod Department Store\", \"Shop type\": \"Department Store\", \"Source\": \"src/field/mart.c (local engine source)\"}"
+    },
+    {
+      "hack": "heartfelt_gold",
+      "item_name": "Syrupy Apple",
+      "location": "Goldenrod Department Store",
+      "obtain_method": "mart_purchase",
+      "cost_amount": 1000,
+      "cost_currency": "pokedollars",
+      "evidence_status": "configured shop stock; story state may apply",
+      "condition_note": "{\"Badges required\": \"\", \"Floor / state\": \"2F upper counter\", \"Item\": \"Syrupy Apple\", \"Item sprite\": \"Sprites/Items/syrupy_apple.png\", \"Notes\": \"Configured stock; availability may depend on story state\", \"Price\": \"1000\", \"Shop\": \"Goldenrod Department Store\", \"Shop type\": \"Department Store\", \"Source\": \"src/field/mart.c (local engine source)\"}"
+    },
+    {
+      "hack": "heartfelt_gold",
+      "item_name": "Adamant Mint",
+      "location": "Goldenrod Department Store",
+      "obtain_method": "mart_purchase",
+      "cost_amount": 1500,
+      "cost_currency": "pokedollars",
+      "evidence_status": "configured shop stock; story state may apply",
+      "condition_note": "{\"Badges required\": \"\", \"Floor / state\": \"4F\", \"Item\": \"Adamant Mint\", \"Item sprite\": \"Sprites/Items/adamant_mint.png\", \"Notes\": \"Configured stock; availability may depend on story state\", \"Price\": \"1500\", \"Shop\": \"Goldenrod Department Store\", \"Shop type\": \"Department Store\", \"Source\": \"src/field/mart.c (local engine source)\"}"
+    },
+    {
+      "hack": "pokemon_unbound",
+      "item_name": "Notebook",
+      "location": "Obtained from a Trainer in Dresco Town after completing the quest Basic Literacy.",
+      "obtain_method": "documented_location",
+      "cost_amount": null,
+      "cost_currency": null,
+      "evidence_status": "community documentation; exact access not inferred",
+      "condition_note": ""
+    },
+    {
+      "hack": "pokemon_unbound",
+      "item_name": "Lopunnite",
+      "location": "Reward for defeating the Mega Trainers on Route 2",
+      "obtain_method": "documented_location",
+      "cost_amount": null,
+      "cost_currency": null,
+      "evidence_status": "community documentation; exact access not inferred",
+      "condition_note": ""
+    },
+    {
+      "hack": "pokemon_unbound",
+      "item_name": "TM118",
+      "location": "Blizzard City (A gift in one of the southern houses)",
+      "obtain_method": "documented_location",
+      "cost_amount": null,
+      "cost_currency": null,
+      "evidence_status": "community documentation; exact access not inferred",
+      "condition_note": ""
+    }
+  ]
+}

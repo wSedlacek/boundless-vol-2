@@ -1,0 +1,182 @@
+[
+  {
+    "dataset_slug": "unbound",
+    "source_path": "data/acquisition-data.json",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/acquisition-data.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "761620250837b8aaf415462a4db5e1c3738ebe65a27a83de6a35e3c3d7965774",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "data/battle-data.json",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/battle-data.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "dc7cbb87a95bb3dd4e35993b0cc8d96825eba2a2a2be2204a5ce6e40ec5e056d",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "data/guide-data.json",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/guide-data.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "6d15c5822e28e7e5a2c8f29500e095da90e77882b9004949004518299a86b6a0",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "data/items-data.json",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/data/items-data.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "a6423487b195226819e1584d7dadad8e65a40a6fdc00a619e504e85a877e6761",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "sources/battle-import-report.json",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/sources/battle-import-report.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "1370d5b8202727ee0353c25a3c01c768f8093c503c0c9517b19bca3964fbdc9b",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "sources/import-report.json",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/sources/import-report.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "25f3e527ea39af35c0fcf835b5552d82eefabb2b9eec43cf671eb8d9b606ceee",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "sources/source-inventory.md",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/sources/source-inventory.md",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "sha256": "3f413b38183916d6a15f1e542f0bfb787cec2d4ff65b5099bd2ab5a185a34453",
+    "version": "2.1.1.1",
+    "authority": "Community workbook exports plus pinned DPE/CFRU data"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Evolution-Guide.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Evolution-Guide.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "a2de6989e3f3285532d269107b9ae5994b287310eb4f03be5857cf5a8afe342f",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Item-Locations.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Item-Locations.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "c7a2333c59e91ae0ce2e5b959802678546b29cddc9106591634351c07a266c1b",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Marts-and-Department-Stores.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Marts-and-Department-Stores.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "ee9258272d10d1ebab9ff2652c83a2a62cfcf389bb1831098ff402c771ebfdd5",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Release-v22-Ground-Pickups.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Release-v22-Ground-Pickups.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "45d14d64a61a6b8e18e67f3a2edbb51508bbdedb870a35b4e47a9a7a692b27e6",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Release-v22-Script-Item-Interactions.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Release-v22-Script-Item-Interactions.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "866575ff7521d43161117b2e3ebcbf3e00578d6e4fec38e516afc4d9ab146056",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Rematch-Trainers.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Rematch-Trainers.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "d1ee08e67e834ebdb6638d432f295a5da89834a52c56c864c6c29e7c991a0183",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Trainers-Story-Order.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Trainers-Story-Order.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "6dd9cee4b6ecbf5c83e21a1c20e2bf855f56b2fca9da9f0906e1af9f73ffa49a",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Wild-Grass.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Wild-Grass.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "011f0bffcad7fc26c9094e41634c96d980749c67559ed1c7358da2956a956296",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Wild-Headbutt-Rock-Smash.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Wild-Headbutt-Rock-Smash.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "0dfd298855717af38c7c2ea55fc40e2ce90f7469fdc4f1628d0138f798b85b92",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/Wild-Surfing-Fishing.csv",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/Wild-Surfing-Fishing.csv",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "83337fdb4fd88c672e07cdd4def823ef2d37d34de66c00cce727385f97d228a3",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/index.html",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/index.html",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "112769bc0a69426216cbe00dc051ebbb72b1cf6e336f56bbee2d1050e72fc2bd",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "heartfelt",
+    "source_path": "Docs/Player-Guide/site/release.json",
+    "source_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/606810da71f77a87baa09c00365c39b35f1a0afe/Docs/Player-Guide/site/release.json",
+    "revision": "606810da71f77a87baa09c00365c39b35f1a0afe",
+    "sha256": "e0dc6570f563208fc08488ad36fa6ba87223e72f635b120944968b3962d431b0",
+    "version": "1.0.15",
+    "authority": "Primary project release guide; pickup evidence carried from v22"
+  },
+  {
+    "dataset_slug": "unbound",
+    "source_path": "config/game-config.json",
+    "revision": "d668b78bcd223ea177086de4e1141abbcc32b0a1",
+    "version": "2.1.1.1",
+    "authority": "Community guide badge configuration with workbook/wiki references",
+    "source_url": "https://raw.githubusercontent.com/jimineybillybob1/pokemon-unbound-field-guide/d668b78bcd223ea177086de4e1141abbcc32b0a1/config/game-config.json",
+    "sha256": "ab085fa9e5ba937d0a7734f170bc296e6e9b199539c905fe2f463b20d11f6da8"
+  }
+]

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unbound · Heartfelt · BB2 · Redux comparison</title>
+<style>
+  /* Standalone defaults. T3 html_render may override these theme tokens. */
+  :root {
+    color-scheme: light dark;
+    --background: #f4f6f8;
+    --foreground: #15202b;
+    --muted: #e8edf2;
+    --muted-foreground: #5b6b7c;
+    --card: #ffffff;
+    --card-foreground: #15202b;
+    --popover: #ffffff;
+    --popover-foreground: #15202b;
+    --secondary: #eef2f6;
+    --secondary-foreground: #314255;
+    --border: #d5dee7;
+    --ring: #2f6fed;
+    --primary: #2f6fed;
+    --primary-foreground: #ffffff;
+    --accent: #0f8f7b;
+    --accent-foreground: #ffffff;
+    --destructive: #d14343;
+    --destructive-foreground: #ffffff;
+    --warning: #b7791f;
+    --warning-foreground: #7a4d00;
+    --warning-surface: #fff4d6;
+    --success: #1f7a4c;
+    --success-foreground: #14603a;
+    --info: #2f6fed;
+    --code-background: #eef2f6;
+    --chart-1: #2f6fed;
+    --chart-2: #0f8f7b;
+    --chart-3: #c47a12;
+    --chart-4: #6b5ce7;
+    --chart-5: #5b6b7c;
+    --chart-6: #d14343;
+    --radius: 12px;
+    --font-sans: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0f1419;
+      --foreground: #e8eef4;
+      --muted: #1a222c;
+      --muted-foreground: #9aabbc;
+      --card: #171e27;
+      --card-foreground: #e8eef4;
+      --popover: #171e27;
+      --popover-foreground: #e8eef4;
+      --secondary: #222b36;
+      --secondary-foreground: #d5dee7;
+      --border: #2c3642;
+      --ring: #6ea0ff;
+      --primary: #6ea0ff;
+      --primary-foreground: #0b1220;
+      --accent: #2dd4bf;
+      --accent-foreground: #042f2e;
+      --destructive: #f07178;
+      --destructive-foreground: #2a0f12;
+      --warning: #f0b429;
+      --warning-foreground: #f0b429;
+      --warning-surface: #3a2e14;
+      --success: #3dd68c;
+      --success-foreground: #3dd68c;
+      --info: #6ea0ff;
+      --code-background: #222b36;
+      --chart-1: #6ea0ff;
+      --chart-2: #2dd4bf;
+      --chart-3: #f0b429;
+      --chart-4: #a78bfa;
+      --chart-5: #94a3b8;
+      --chart-6: #f07178;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  /* Standalone page fill when opened outside T3 */
+  body.standalone {
+    background: var(--background);
+    padding: 24px 20px 40px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .kicker::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--foreground);
+  }
+  .lede {
+    margin: 0 0 10px;
+    max-width: 62ch;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 10px 0 4px;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+  h3 .step {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .note {
+    margin: 0 0 6px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: var(--code-background);
+    color: var(--foreground);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 4px;
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    h2 { font-size: 22px; }
+  }
+  .stat {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent-bar, var(--chart-1));
+  }
+  .stat.hf { --accent-bar: var(--chart-1); }
+  .stat.ub { --accent-bar: var(--chart-2); }
+  .stat.l1 { --accent-bar: var(--chart-4); }
+  .stat.rx { --accent-bar: var(--chart-3); }
+  .stat .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    margin-bottom: 6px;
+  }
+  .stat .value {
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--foreground);
+  }
+  .stat .unit {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .stat .sub {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    line-height: 1.35;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 11px;
+    margin: 0 0 10px;
+    color: var(--muted-foreground);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    border-radius: 999px;
+  }
+  .chart-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin: 0 0 2px;
+  }
+  svg { width: 100%; display: block; overflow: visible; }
+  text {
+    fill: var(--foreground);
+    font-size: 10px;
+    font-family: var(--font-sans);
+  }
+  .muted { fill: var(--muted-foreground); }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+  }
+  th, td {
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: 0; }
+  th {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-weight: 650;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--secondary) 45%, transparent);
+  }
+  td.num { text-align: right; white-space: nowrap; }
+  .hl {
+    color: var(--warning);
+    font-weight: 650;
+  }
+  .ok {
+    color: var(--success);
+    font-weight: 650;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 999px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .tag.hf {
+    background: color-mix(in srgb, var(--chart-1) 22%, var(--secondary));
+    color: var(--foreground);
+  }
+  .tag.ub {
+    background: color-mix(in srgb, var(--chart-2) 22%, var(--secondary));
+    color: var(--foreground);
+  }
+  .tag.l1 {
+    background: color-mix(in srgb, var(--chart-4) 22%, var(--secondary));
+    color: var(--foreground);
+  }
+  .tag.rx {
+    background: color-mix(in srgb, var(--chart-3) 22%, var(--secondary));
+    color: var(--foreground);
+  }
+  .callouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 640px) {
+    .callouts { grid-template-columns: 1fr; }
+  }
+  .callout {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .callout h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+  .callout p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+  .sources {
+    margin: 4px 0 0;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .track {
+    fill: color-mix(in srgb, var(--secondary) 80%, var(--border));
+  }
+</style>
+</head>
+<body>
+<script>
+  // Enable page background when opened as a normal file (not inside T3 html_render).
+  (function () {
+    var inT3 = !!(window.__T3_HTML_RENDER__ || document.documentElement.hasAttribute("data-t3-html-render"));
+    if (!inT3) document.body.classList.add("standalone");
+  })();
+</script>
+<div class="wrap">
+  <div class="kicker">Research comparison</div>
+  <h2>Unbound · Heartfelt · BB2 · Redux</h2>
+  <p class="lede">
+    Imported Unbound 2.1.1.1 and Heartfelt Gold 1.0.15 research data beside Boundless Black 2
+    Layer&nbsp;1 and Layer&nbsp;2 Redux source specs. Counts describe documentation coverage, not playtest difficulty.
+  </p>
+
+  <div class="grid">
+    <div class="stat hf">
+      <div class="label">Heartfelt Gold</div>
+      <div class="value">763<span class="unit">parties</span></div>
+      <div class="sub">3,271 encounters · 23 cap events · Johto-focused guide corpus</div>
+    </div>
+    <div class="stat ub">
+      <div class="label">Pokémon Unbound</div>
+      <div class="value">705<span class="unit">source</span></div>
+      <div class="sub">→ 1,962 mode rows · 2,229 encounters · 4 difficulties</div>
+    </div>
+    <div class="stat l1">
+      <div class="label">BB2 Layer 1</div>
+      <div class="value">74<span class="unit">late cap</span></div>
+      <div class="sub">Vanilla Unova hook · Johto 76→90 by badge · no Redux remaps</div>
+    </div>
+    <div class="stat rx">
+      <div class="label">Boundless Redux</div>
+      <div class="value">1,139<span class="unit">trainers</span></div>
+      <div class="sub">5,512 encounter slots · dual-region cap ladder</div>
+    </div>
+  </div>
+
+  <h3><span class="step">1</span> Coverage inventory</h3>
+  <p class="note">Bars normalize within each metric. Item bars are opportunity rows (Unbound includes raid repeats).</p>
+  <div class="chart-box">
+    <div class="legend">
+      <span><i style="background:var(--chart-1)"></i>Heartfelt</span>
+      <span><i style="background:var(--chart-2)"></i>Unbound</span>
+      <span><i style="background:var(--chart-3)"></i>Redux</span>
+      <span><i style="background:var(--chart-4)"></i>BB2 L1 (caps only)</span>
+    </div>
+    <svg viewBox="0 0 700 200" height="200" role="img" aria-label="Coverage bar chart">
+      <rect class="track" x="88" y="8" width="330" height="16" rx="4"/>
+      <rect x="88" y="8" width="221" height="16" fill="var(--chart-1)" rx="4"/>
+      <text class="muted" x="4" y="20">Trainers</text>
+      <text x="316" y="20">763</text>
+
+      <rect class="track" x="88" y="28" width="330" height="16" rx="4"/>
+      <rect x="88" y="28" width="204" height="16" fill="var(--chart-2)" rx="4"/>
+      <text x="300" y="40">705 src</text>
+
+      <rect class="track" x="88" y="48" width="330" height="16" rx="4"/>
+      <rect x="88" y="48" width="330" height="16" fill="var(--chart-3)" rx="4"/>
+      <text x="426" y="60">1,139</text>
+
+      <rect class="track" x="88" y="78" width="330" height="16" rx="4"/>
+      <rect x="88" y="78" width="196" height="16" fill="var(--chart-1)" rx="4"/>
+      <text class="muted" x="4" y="90">Encounters</text>
+      <text x="292" y="90">3,271</text>
+
+      <rect class="track" x="88" y="98" width="330" height="16" rx="4"/>
+      <rect x="88" y="98" width="133" height="16" fill="var(--chart-2)" rx="4"/>
+      <text x="229" y="110">2,229</text>
+
+      <rect class="track" x="88" y="118" width="330" height="16" rx="4"/>
+      <rect x="88" y="118" width="330" height="16" fill="var(--chart-3)" rx="4"/>
+      <text x="426" y="130">5,512 slots</text>
+
+      <rect class="track" x="88" y="148" width="330" height="16" rx="4"/>
+      <rect x="88" y="148" width="330" height="16" fill="var(--chart-1)" rx="4"/>
+      <text class="muted" x="4" y="160">Species</text>
+      <text x="426" y="160">1,494</text>
+
+      <rect class="track" x="88" y="168" width="330" height="16" rx="4"/>
+      <rect x="88" y="168" width="279" height="16" fill="var(--chart-2)" rx="4"/>
+      <text x="375" y="180">1,262</text>
+
+      <text class="muted" x="450" y="20">Items*</text>
+      <rect x="500" y="8" width="120" height="16" fill="var(--chart-1)" rx="4"/>
+      <text x="628" y="20">6.3k</text>
+      <rect x="500" y="28" width="188" height="16" fill="var(--chart-2)" rx="4"/>
+      <text x="628" y="40">10.8k</text>
+      <text class="muted" x="500" y="62">*opportunity rows</text>
+    </svg>
+  </div>
+
+  <h3><span class="step">2</span> Level-cap curves</h3>
+  <p class="note">Heartfelt = post-win caps. Unbound = pre-Gym caps. Redux remaps L1 15–58 → 13–52 and splits late-74 into 57→62.</p>
+  <div class="chart-box">
+    <div class="legend">
+      <span><i style="background:var(--chart-1)"></i>Heartfelt post-win</span>
+      <span><i style="background:var(--chart-2)"></i>Unbound higher-diff</span>
+      <span><i style="background:var(--chart-5)"></i>Unbound vanilla</span>
+      <span><i style="background:var(--chart-3)"></i>Redux</span>
+      <span><i style="background:var(--chart-4)"></i>BB2 L1</span>
+    </div>
+    <svg viewBox="0 0 700 250" height="250" role="img" aria-label="Level cap curve comparison">
+      <defs>
+        <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--chart-3)" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="var(--chart-3)" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <line x1="48" x2="688" y1="20" y2="20" stroke="var(--border)" stroke-dasharray="2 4"/>
+      <line x1="48" x2="688" y1="120" y2="120" stroke="var(--border)" stroke-dasharray="2 4"/>
+      <line x1="48" x2="688" y1="220" y2="220" stroke="var(--border)"/>
+      <text class="muted" x="8" y="24">100</text>
+      <text class="muted" x="14" y="124">50</text>
+      <text class="muted" x="22" y="224">0</text>
+
+      <polygon fill="url(#band)"
+        points="48,194 85.6,184 123.3,172 160.9,160 198.6,150 236.2,138 273.9,126 311.5,116 349.2,106 386.8,96 424.5,88 462.1,84 499.8,80 537.4,76 575.1,72 612.7,68 650.4,64 688,60 688,220 48,220"/>
+
+      <polyline fill="none" stroke="var(--chart-4)" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"
+        points="48,190 85.6,178 123.3,164 160.9,152 198.6,144 236.2,130 273.9,114 311.5,104 349.2,72 386.8,68 424.5,64 462.1,60 499.8,56 537.4,52 575.1,48 612.7,44 650.4,40 688,40"/>
+      <polyline fill="none" stroke="var(--chart-3)" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"
+        points="48,194 85.6,184 123.3,172 160.9,160 198.6,150 236.2,138 273.9,126 311.5,116 349.2,106 386.8,96 424.5,88 462.1,84 499.8,80 537.4,76 575.1,72 612.7,68 650.4,64 688,60"/>
+      <polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
+        points="48,180 85.6,168 123.3,156 160.9,148 198.6,130 236.2,116 273.9,106 311.5,98"/>
+      <polyline fill="none" stroke="var(--chart-5)" stroke-width="2" stroke-dasharray="3 3" stroke-linejoin="round"
+        points="48,190 85.6,176 123.3,162 160.9,154 198.6,134 236.2,118 273.9,110 311.5,100"/>
+      <polyline fill="none" stroke="var(--chart-1)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+        points="48,172 85.6,162 123.3,152 160.9,144 198.6,136 236.2,130 273.9,120 311.5,90"/>
+
+      <circle cx="311.5" cy="104" r="3.5" fill="var(--chart-4)"/>
+      <circle cx="349.2" cy="72" r="4.5" fill="var(--warning)"/>
+      <rect x="358" y="54" width="78" height="18" rx="4" fill="var(--warning-surface)"/>
+      <text x="366" y="66" font-size="10" font-weight="700" fill="var(--warning)">L1 late 74</text>
+
+      <circle cx="311.5" cy="116" r="3.5" fill="var(--chart-3)"/>
+      <circle cx="349.2" cy="106" r="3" fill="var(--chart-3)"/>
+      <circle cx="386.8" cy="96" r="3" fill="var(--chart-3)"/>
+      <text x="398" y="100" font-size="10" class="muted">Redux 57→62</text>
+
+      <text class="muted" x="48" y="242" text-anchor="middle">G1</text>
+      <text class="muted" x="123" y="242" text-anchor="middle">G3</text>
+      <text class="muted" x="198" y="242" text-anchor="middle">G5</text>
+      <text class="muted" x="274" y="242" text-anchor="middle">G7</text>
+      <text class="muted" x="349" y="242" text-anchor="middle">late</text>
+      <text class="muted" x="425" y="242" text-anchor="middle">J1</text>
+      <text class="muted" x="500" y="242" text-anchor="middle">J3</text>
+      <text class="muted" x="575" y="242" text-anchor="middle">J5</text>
+      <text class="muted" x="650" y="242" text-anchor="middle">J7</text>
+      <text class="muted" x="688" y="242" text-anchor="middle">J8</text>
+    </svg>
+  </div>
+
+  <h3><span class="step">3</span> Cap table</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Window</th>
+          <th>Heartfelt post-win</th>
+          <th>Unbound van / high</th>
+          <th>BB2 L1</th>
+          <th>Redux Normal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Gym 1</td><td class="num">24 (after Falkner)</td><td class="num">15 / 20</td><td class="num">15</td><td class="num">13 (Cheren)</td></tr>
+        <tr><td>Gym 2</td><td class="num">29</td><td class="num">22 / 26</td><td class="num">21</td><td class="num">18</td></tr>
+        <tr><td>Gym 3</td><td class="num">34</td><td class="num">29 / 32</td><td class="num">28</td><td class="num">24</td></tr>
+        <tr><td>Gym 4</td><td class="num">38</td><td class="num">33 / 36</td><td class="num">34</td><td class="num">30</td></tr>
+        <tr><td>Gym 5</td><td class="num">42</td><td class="num">43 / 45</td><td class="num">38</td><td class="num">35</td></tr>
+        <tr><td>Gym 6</td><td class="num">45</td><td class="num">51 / 52</td><td class="num">45</td><td class="num">41</td></tr>
+        <tr><td>Gym 7</td><td class="num">50</td><td class="num">55 / 57</td><td class="num">53</td><td class="num">47</td></tr>
+        <tr><td>Gym 8</td><td class="num">65 (after Clair)</td><td class="num">60 / 61</td><td class="num">58</td><td class="num">52 (Marlon)</td></tr>
+        <tr><td>Late story</td><td class="num">—</td><td class="num">—</td><td class="num hl">74</td><td class="num ok">57 → 62</td></tr>
+        <tr><td>Johto early</td><td class="num">(same region)</td><td class="num">—</td><td class="num">76 → +2/badge</td><td class="num">66 → +2/badge</td></tr>
+        <tr><td>Johto / League</td><td class="num">65 opens League prep</td><td class="num">—</td><td class="num">90 / 95 Red</td><td class="num">80 → 87 → 90 / 95</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="step">4</span> Team documentation</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Corpus</th>
+          <th>Battles</th>
+          <th>Avg team</th>
+          <th>6-mon %</th>
+          <th>Held documented</th>
+          <th>Moves documented</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Heartfelt main/special</td>
+          <td class="num">580</td><td class="num">5.1</td><td class="num">41%</td>
+          <td class="num">53%</td><td class="num">99.6%</td>
+        </tr>
+        <tr>
+          <td>Heartfelt rematch / bonus</td>
+          <td class="num">157 / 26</td><td class="num">6.0</td><td class="num">100%</td>
+          <td class="num">100% / 93%</td><td class="num">100%</td>
+        </tr>
+        <tr>
+          <td>Unbound regular (min levels)</td>
+          <td class="num">419</td><td class="num">2.4</td><td class="num">1%</td>
+          <td class="num">~7%</td><td class="num">~5%</td>
+        </tr>
+        <tr>
+          <td>Unbound Expert bosses</td>
+          <td class="num">80</td><td class="num">4.9</td><td class="num">45%</td>
+          <td class="num">79%</td><td class="num">99%</td>
+        </tr>
+        <tr>
+          <td>Redux configured</td>
+          <td class="num">1,139</td><td class="num">2.7</td><td class="num">4.3%</td>
+          <td class="num">24%</td><td class="num">100%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="step">5</span> Design callouts</h3>
+  <div class="callouts">
+    <div class="callout">
+      <h4><span class="tag hf">Heartfelt</span> Cap = prep window</h4>
+      <p>Incoming cap sits 2 above regular ace and equals bonus ace (Bugsy→Pryce). Clair’s jump to 65 opens League prep. Route 32 packs Electric/Flying answers plus Life Orb / Shell Bell before Bugsy.</p>
+    </div>
+    <div class="callout">
+      <h4><span class="tag ub">Unbound</span> Rule + roster agree</h4>
+      <p>Mel’s Inverse battle and Galavan’s Magnet Rise doubles are coherent puzzles. Separate Vanilla vs higher caps; missions / Stat Scanner are UX lessons outside the level curve.</p>
+    </div>
+    <div class="callout">
+      <h4><span class="tag l1">BB2 L1</span> Remembered jump</h4>
+      <p>Vanilla hook leaves a 58→74 late Unova stretch. Johto caps exist (76+2×badges) but start high vs New Bark ecology — the recruitment/EXP tension.</p>
+    </div>
+    <div class="callout">
+      <h4><span class="tag rx">Redux</span> Smoothed dual region</h4>
+      <p>Unova 13→52, late 57/62, Johto 66→80 then 87/90/95. Gym aces track caps. Still needs an EXP/recruitment audit against Heartfelt’s intentional windows.</p>
+    </div>
+  </div>
+
+  <p class="sources">
+    Sources: research DB + <code>unbound_heartfelt_stats.json</code> · Redux <code>trainers_*.json</code>, <code>encounters.json</code>, <code>curriculum.json</code> · caps in <code>src/difficulty_rules.c</code>
+  </p>
+</div>
+</body>
+</html>

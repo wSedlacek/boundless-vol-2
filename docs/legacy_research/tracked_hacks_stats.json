@@ -1,0 +1,2195 @@
+{
+  "generated": "2026-12-15",
+  "db_path": "research/romhack_analysis.sqlite",
+  "db_hacks": {
+    "bb2_redux_1_4": {
+      "slug": "bb2_redux_1_4",
+      "name": "Blaze Black 2 / Volt White 2 Redux 1.4",
+      "version": "1.4.1",
+      "base_game": "Black 2",
+      "category": "difficulty",
+      "level_cap_style": "mode_dependent",
+      "difficulty_modes": [
+        "Easy",
+        "Normal",
+        "Challenge"
+      ],
+      "philosophy_summary": "Drayano & AphexCubed B2W2 overhaul: rebalanced moves/types/stats, all 649 obtainable, Challenge Mode redesigned as a cohesive tactical experience.",
+      "counts": {
+        "species_rows": 284,
+        "move_changes": 126,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 888,
+        "trainer_pokemon": 2939,
+        "milestones": 230,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          888
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          80
+        ],
+        [
+          "gym",
+          55
+        ],
+        [
+          "evil_boss",
+          37
+        ],
+        [
+          "rival",
+          34
+        ],
+        [
+          "e4",
+          17
+        ],
+        [
+          "champion",
+          7
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 284,
+        "median": 480,
+        "mean": 455.2,
+        "diff_pairs": 284,
+        "mean_bst_delta": 18.8
+      },
+      "milestone_composition": {
+        "n": 230,
+        "avg_team": 4.12,
+        "six_pct": 33.5,
+        "held_pct": 73.8,
+        "setup_mon_pct": 23.3,
+        "pivot_mon_pct": 7.5,
+        "hazard_team_pct": 12.2,
+        "status_team_pct": 47.0,
+        "synergy_team_pct": 54.8,
+        "top_synergies": [
+          {
+            "tag": "anti_weakness_core",
+            "count": 48,
+            "pct": 20.9
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 41,
+            "pct": 17.8
+          },
+          {
+            "tag": "hazards",
+            "count": 26,
+            "pct": 11.3
+          },
+          {
+            "tag": "weather_engine",
+            "count": 21,
+            "pct": 9.1
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 14,
+            "pct": 6.1
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 14,
+            "pct": 6.1
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 13,
+            "pct": 5.7
+          },
+          {
+            "tag": "status_payoff_hex_veno",
+            "count": 13,
+            "pct": 5.7
+          }
+        ]
+      }
+    },
+    "blaze_black_1": {
+      "slug": "blaze_black_1",
+      "name": "Pokemon Blaze Black / Volt White",
+      "version": "3.1",
+      "base_game": "Black",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Drayano BW1 overhaul: early Unova variety, aggressive weak-line retyping & stat lifts, multi-format gym battles.",
+      "counts": {
+        "species_rows": 162,
+        "move_changes": 46,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 615,
+        "trainer_pokemon": 1965,
+        "milestones": 123,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          615
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          55
+        ],
+        [
+          "gym",
+          45
+        ],
+        [
+          "e4",
+          10
+        ],
+        [
+          "champion",
+          5
+        ],
+        [
+          "evil_boss",
+          4
+        ],
+        [
+          "rival",
+          4
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 162,
+        "median": 480,
+        "mean": 476.4,
+        "diff_pairs": 162,
+        "mean_bst_delta": 28.3
+      },
+      "milestone_composition": {
+        "n": 123,
+        "avg_team": 3.93,
+        "six_pct": 40.7,
+        "held_pct": 56.0,
+        "setup_mon_pct": 18.2,
+        "pivot_mon_pct": 5.2,
+        "hazard_team_pct": 18.7,
+        "status_team_pct": 29.3,
+        "synergy_team_pct": 52.0,
+        "top_synergies": [
+          {
+            "tag": "hazards",
+            "count": 23,
+            "pct": 18.7
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 12,
+            "pct": 9.8
+          },
+          {
+            "tag": "weather_engine",
+            "count": 12,
+            "pct": 9.8
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 10,
+            "pct": 8.1
+          },
+          {
+            "tag": "screens",
+            "count": 7,
+            "pct": 5.7
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 6,
+            "pct": 4.9
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 6,
+            "pct": 4.9
+          },
+          {
+            "tag": "weather_setter",
+            "count": 6,
+            "pct": 4.9
+          }
+        ]
+      }
+    },
+    "emerald_kaizo": {
+      "slug": "emerald_kaizo",
+      "name": "Pokemon Emerald Kaizo",
+      "version": "1.0",
+      "base_game": "Emerald",
+      "category": "difficulty",
+      "level_cap_style": "hard_cap",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "SHF extreme difficulty hack: study case for double-battle synergy, threat density, route gauntlet pacing, and where difficulty crosses into hyper-punishing.",
+      "counts": {
+        "species_rows": 392,
+        "move_changes": 217,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 460,
+        "trainer_pokemon": 1744,
+        "milestones": 138,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          460
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          77
+        ],
+        [
+          "rival",
+          27
+        ],
+        [
+          "gym",
+          14
+        ],
+        [
+          "evil_boss",
+          8
+        ],
+        [
+          "e4",
+          7
+        ],
+        [
+          "champion",
+          5
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 392,
+        "median": 420,
+        "mean": 413.1,
+        "diff_pairs": 392,
+        "mean_bst_delta": 5.9
+      },
+      "milestone_composition": {
+        "n": 138,
+        "avg_team": 5.25,
+        "six_pct": 64.5,
+        "held_pct": 93.9,
+        "setup_mon_pct": 6.6,
+        "pivot_mon_pct": 1.0,
+        "hazard_team_pct": 0.7,
+        "status_team_pct": 68.1,
+        "synergy_team_pct": 26.8,
+        "top_synergies": [
+          {
+            "tag": "weather_engine",
+            "count": 17,
+            "pct": 12.3
+          },
+          {
+            "tag": "screens",
+            "count": 9,
+            "pct": 6.5
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 5,
+            "pct": 3.6
+          },
+          {
+            "tag": "baton_pass",
+            "count": 4,
+            "pct": 2.9
+          },
+          {
+            "tag": "weather_setter",
+            "count": 1,
+            "pct": 0.7
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 1,
+            "pct": 0.7
+          },
+          {
+            "tag": "hazards",
+            "count": 1,
+            "pct": 0.7
+          }
+        ]
+      }
+    },
+    "eternal_x_wilting_y": {
+      "slug": "eternal_x_wilting_y",
+      "name": "Pokemon Eternal X / Wilting Y (Insanity Rebalanced)",
+      "version": "2.1",
+      "base_game": "X/Y",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal",
+        "Insanity"
+      ],
+      "philosophy_summary": "Buffel Saft Kalos blueprint: turns easy vanilla XY into a tactical Gen 6 experience with buffed underdogs, competitive held items, and themed Mega bosses.",
+      "counts": {
+        "species_rows": 377,
+        "move_changes": 128,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 784,
+        "trainer_pokemon": 2189,
+        "milestones": 66,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          784
+        ]
+      ],
+      "milestone_types": [
+        [
+          "gym",
+          33
+        ],
+        [
+          "e4",
+          15
+        ],
+        [
+          "evil_boss",
+          14
+        ],
+        [
+          "champion",
+          4
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 377,
+        "median": 493,
+        "mean": 474.1,
+        "diff_pairs": 377,
+        "mean_bst_delta": 13.7
+      },
+      "milestone_composition": {
+        "n": 66,
+        "avg_team": 3.14,
+        "six_pct": 25.8,
+        "held_pct": 51.2,
+        "setup_mon_pct": 19.3,
+        "pivot_mon_pct": 3.4,
+        "hazard_team_pct": 3.0,
+        "status_team_pct": 28.8,
+        "synergy_team_pct": 28.8,
+        "top_synergies": [
+          {
+            "tag": "anti_weakness_core",
+            "count": 9,
+            "pct": 13.6
+          },
+          {
+            "tag": "weather_engine",
+            "count": 5,
+            "pct": 7.6
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 3,
+            "pct": 4.5
+          },
+          {
+            "tag": "hazards",
+            "count": 2,
+            "pct": 3.0
+          },
+          {
+            "tag": "weakness_policy",
+            "count": 2,
+            "pct": 3.0
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 2,
+            "pct": 3.0
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 2,
+            "pct": 3.0
+          },
+          {
+            "tag": "baton_pass",
+            "count": 1,
+            "pct": 1.5
+          }
+        ]
+      }
+    },
+    "firered_omega": {
+      "slug": "firered_omega",
+      "name": "Pokemon FireRed Omega",
+      "version": "DX",
+      "base_game": "FireRed",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Drayano early blueprint: Elekid/Magby/Smoochum starters, weak-mon buffs, full 6-mon Gym Leaders & Kanto encounter variety.",
+      "counts": {
+        "species_rows": 17,
+        "move_changes": 10,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 674,
+        "trainer_pokemon": 1644,
+        "milestones": 140,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          674
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          61
+        ],
+        [
+          "rival",
+          26
+        ],
+        [
+          "gym",
+          20
+        ],
+        [
+          "e4",
+          15
+        ],
+        [
+          "evil_boss",
+          9
+        ],
+        [
+          "champion",
+          9
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 17,
+        "median": 450,
+        "mean": 446.4,
+        "diff_pairs": 17,
+        "mean_bst_delta": 74.7
+      },
+      "milestone_composition": {
+        "n": 140,
+        "avg_team": 3.06,
+        "six_pct": 19.3,
+        "held_pct": 34.0,
+        "setup_mon_pct": 11.7,
+        "pivot_mon_pct": 2.3,
+        "hazard_team_pct": 1.4,
+        "status_team_pct": 37.9,
+        "synergy_team_pct": 24.3,
+        "top_synergies": [
+          {
+            "tag": "weather_engine",
+            "count": 14,
+            "pct": 10.0
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 7,
+            "pct": 5.0
+          },
+          {
+            "tag": "screens",
+            "count": 6,
+            "pct": 4.3
+          },
+          {
+            "tag": "weather_setter",
+            "count": 5,
+            "pct": 3.6
+          },
+          {
+            "tag": "baton_pass",
+            "count": 4,
+            "pct": 2.9
+          },
+          {
+            "tag": "hazards",
+            "count": 2,
+            "pct": 1.4
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 2,
+            "pct": 1.4
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 1,
+            "pct": 0.7
+          }
+        ]
+      }
+    },
+    "heartfelt_gold": {
+      "slug": "heartfelt_gold",
+      "name": "Pokemon Heartfelt Gold",
+      "version": "1.0.15",
+      "base_game": "HeartGold",
+      "category": "enhancement",
+      "level_cap_style": "mode_dependent",
+      "difficulty_modes": [
+        "Default"
+      ],
+      "philosophy_summary": null,
+      "counts": {
+        "species_rows": 1494,
+        "move_changes": 0,
+        "ability_changes": 0,
+        "evolutions": 552,
+        "learnsets": 164612,
+        "locations": 229,
+        "encounters": 3271,
+        "trainers": 763,
+        "trainer_pokemon": 4057,
+        "milestones": 54,
+        "item_availability": 6333,
+        "progression_caps": 23,
+        "design_notes": 4,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Default",
+          763
+        ]
+      ],
+      "milestone_types": [
+        [
+          "none",
+          28
+        ],
+        [
+          "bonus",
+          26
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 1494,
+        "median": 475,
+        "mean": 454.0,
+        "diff_pairs": 0,
+        "mean_bst_delta": null
+      },
+      "milestone_composition": {
+        "n": 54,
+        "avg_team": 6.0,
+        "six_pct": 100.0,
+        "held_pct": 81.8,
+        "setup_mon_pct": 55.9,
+        "pivot_mon_pct": 4.9,
+        "hazard_team_pct": 14.8,
+        "status_team_pct": 27.8,
+        "synergy_team_pct": 79.6,
+        "top_synergies": [
+          {
+            "tag": "weather_setter",
+            "count": 12,
+            "pct": 22.2
+          },
+          {
+            "tag": "weather_engine",
+            "count": 10,
+            "pct": 18.5
+          },
+          {
+            "tag": "hazards",
+            "count": 8,
+            "pct": 14.8
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 6,
+            "pct": 11.1
+          },
+          {
+            "tag": "power_herb_combo",
+            "count": 6,
+            "pct": 11.1
+          },
+          {
+            "tag": "baton_pass",
+            "count": 6,
+            "pct": 11.1
+          },
+          {
+            "tag": "status_payoff_hex_veno",
+            "count": 5,
+            "pct": 9.3
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 5,
+            "pct": 9.3
+          }
+        ]
+      }
+    },
+    "inclement_emerald": {
+      "slug": "inclement_emerald",
+      "name": "Pokemon Inclement Emerald",
+      "version": "1.13",
+      "base_game": "Emerald",
+      "category": "difficulty",
+      "level_cap_style": "hard_cap",
+      "difficulty_modes": [
+        "Normal",
+        "Hard",
+        "Challenge"
+      ],
+      "philosophy_summary": "Buffel Saft Hoenn overhaul: Gen 1-7 roster, sweeping buffs to underused species/moves/abilities, curated route tools for every boss.",
+      "counts": {
+        "species_rows": 1212,
+        "move_changes": 755,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 886,
+        "trainer_pokemon": 2651,
+        "milestones": 138,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          886
+        ]
+      ],
+      "milestone_types": [
+        [
+          "gym",
+          43
+        ],
+        [
+          "rival",
+          32
+        ],
+        [
+          "miniboss",
+          30
+        ],
+        [
+          "e4",
+          23
+        ],
+        [
+          "champion",
+          5
+        ],
+        [
+          "evil_boss",
+          5
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 1212,
+        "median": 472,
+        "mean": 448.5,
+        "diff_pairs": 1212,
+        "mean_bst_delta": 3.3
+      },
+      "milestone_composition": {
+        "n": 138,
+        "avg_team": 4.56,
+        "six_pct": 57.2,
+        "held_pct": 86.2,
+        "setup_mon_pct": 18.9,
+        "pivot_mon_pct": 11.0,
+        "hazard_team_pct": 21.7,
+        "status_team_pct": 34.1,
+        "synergy_team_pct": 61.6,
+        "top_synergies": [
+          {
+            "tag": "weather_engine",
+            "count": 38,
+            "pct": 27.5
+          },
+          {
+            "tag": "hazards",
+            "count": 30,
+            "pct": 21.7
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 20,
+            "pct": 14.5
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 15,
+            "pct": 10.9
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 12,
+            "pct": 8.7
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 8,
+            "pct": 5.8
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 8,
+            "pct": 5.8
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 8,
+            "pct": 5.8
+          }
+        ]
+      }
+    },
+    "luminescent_platinum": {
+      "slug": "luminescent_platinum",
+      "name": "Pokemon Luminescent Platinum",
+      "version": "2.0",
+      "base_game": "BDSP",
+      "category": "difficulty",
+      "level_cap_style": "hard_cap",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Translates Drayano Renegade Platinum philosophy into modern Gen 8 mechanics with updated movesets, held items, and boss synergy.",
+      "counts": {
+        "species_rows": 280,
+        "move_changes": 455,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 826,
+        "trainer_pokemon": 2756,
+        "milestones": 209,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          826
+        ]
+      ],
+      "milestone_types": [
+        [
+          "rival",
+          76
+        ],
+        [
+          "gym",
+          51
+        ],
+        [
+          "e4",
+          41
+        ],
+        [
+          "evil_boss",
+          18
+        ],
+        [
+          "miniboss",
+          15
+        ],
+        [
+          "champion",
+          8
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 280,
+        "median": 465,
+        "mean": 446.2,
+        "diff_pairs": 280,
+        "mean_bst_delta": 16.8
+      },
+      "milestone_composition": {
+        "n": 209,
+        "avg_team": 5.42,
+        "six_pct": 80.9,
+        "held_pct": 94.7,
+        "setup_mon_pct": 16.9,
+        "pivot_mon_pct": 9.5,
+        "hazard_team_pct": 40.7,
+        "status_team_pct": 46.9,
+        "synergy_team_pct": 77.5,
+        "top_synergies": [
+          {
+            "tag": "hazards",
+            "count": 85,
+            "pct": 40.7
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 48,
+            "pct": 23.0
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 38,
+            "pct": 18.2
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 36,
+            "pct": 17.2
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 26,
+            "pct": 12.4
+          },
+          {
+            "tag": "weather_engine",
+            "count": 25,
+            "pct": 12.0
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 22,
+            "pct": 10.5
+          },
+          {
+            "tag": "weakness_policy",
+            "count": 19,
+            "pct": 9.1
+          }
+        ]
+      }
+    },
+    "photonic_sun_prismatic_moon": {
+      "slug": "photonic_sun_prismatic_moon",
+      "name": "Pokemon Photonic Sun / Prismatic Moon",
+      "version": "1.0",
+      "base_game": "Ultra Sun",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Buffel Saft Alola design: maximizes strategic variety across Totems, Kahunas, and trials with accessible competitive tools and buffed underdogs.",
+      "counts": {
+        "species_rows": 546,
+        "move_changes": 243,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 445,
+        "trainer_pokemon": 1532,
+        "milestones": 89,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          445
+        ]
+      ],
+      "milestone_types": [
+        [
+          "evil_boss",
+          37
+        ],
+        [
+          "rival",
+          21
+        ],
+        [
+          "miniboss",
+          14
+        ],
+        [
+          "gym",
+          9
+        ],
+        [
+          "e4",
+          5
+        ],
+        [
+          "champion",
+          3
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 546,
+        "median": 495,
+        "mean": 481.7,
+        "diff_pairs": 546,
+        "mean_bst_delta": 9.6
+      },
+      "milestone_composition": {
+        "n": 89,
+        "avg_team": 4.04,
+        "six_pct": 33.7,
+        "held_pct": 91.9,
+        "setup_mon_pct": 15.3,
+        "pivot_mon_pct": 3.9,
+        "hazard_team_pct": 15.7,
+        "status_team_pct": 33.7,
+        "synergy_team_pct": 53.9,
+        "top_synergies": [
+          {
+            "tag": "anti_weakness_core",
+            "count": 15,
+            "pct": 16.9
+          },
+          {
+            "tag": "hazards",
+            "count": 14,
+            "pct": 15.7
+          },
+          {
+            "tag": "weather_engine",
+            "count": 8,
+            "pct": 9.0
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 5,
+            "pct": 5.6
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 4,
+            "pct": 4.5
+          },
+          {
+            "tag": "weather_setter",
+            "count": 4,
+            "pct": 4.5
+          },
+          {
+            "tag": "unburden_combo",
+            "count": 3,
+            "pct": 3.4
+          },
+          {
+            "tag": "power_herb_combo",
+            "count": 3,
+            "pct": 3.4
+          }
+        ]
+      }
+    },
+    "pokemon_unbound": {
+      "slug": "pokemon_unbound",
+      "name": "Pokemon Unbound",
+      "version": "2.1.1.1",
+      "base_game": "FireRed",
+      "category": "enhancement",
+      "level_cap_style": "mode_dependent",
+      "difficulty_modes": [
+        "Vanilla",
+        "Difficult",
+        "Expert",
+        "Insane"
+      ],
+      "philosophy_summary": null,
+      "counts": {
+        "species_rows": 1262,
+        "move_changes": 125,
+        "ability_changes": 0,
+        "evolutions": 545,
+        "learnsets": 102080,
+        "locations": 94,
+        "encounters": 2229,
+        "trainers": 1962,
+        "trainer_pokemon": 5256,
+        "milestones": 286,
+        "item_availability": 10791,
+        "progression_caps": 0,
+        "design_notes": 3,
+        "tm_availability": 128,
+        "trainers_with_level_cap_field": 32
+      },
+      "modes": [
+        [
+          "Difficult",
+          512
+        ],
+        [
+          "Insane",
+          512
+        ],
+        [
+          "Expert",
+          511
+        ],
+        [
+          "Vanilla",
+          427
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          70
+        ],
+        [
+          "rival",
+          45
+        ],
+        [
+          "boss_wild",
+          37
+        ],
+        [
+          "evil_boss",
+          36
+        ],
+        [
+          "gym",
+          35
+        ],
+        [
+          "champion",
+          24
+        ],
+        [
+          "rematch",
+          24
+        ],
+        [
+          "e4",
+          15
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 1262,
+        "median": 465,
+        "mean": 444.5,
+        "diff_pairs": 0,
+        "mean_bst_delta": null
+      },
+      "milestone_composition": {
+        "n": 286,
+        "avg_team": 4.35,
+        "six_pct": 33.9,
+        "held_pct": 78.1,
+        "setup_mon_pct": 16.9,
+        "pivot_mon_pct": 4.7,
+        "hazard_team_pct": 18.5,
+        "status_team_pct": 42.0,
+        "synergy_team_pct": 59.8,
+        "top_synergies": [
+          {
+            "tag": "hazards",
+            "count": 53,
+            "pct": 18.5
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 43,
+            "pct": 15.0
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 32,
+            "pct": 11.2
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 29,
+            "pct": 10.1
+          },
+          {
+            "tag": "doubles_synergy",
+            "count": 29,
+            "pct": 10.1
+          },
+          {
+            "tag": "weather_engine",
+            "count": 27,
+            "pct": 9.4
+          },
+          {
+            "tag": "status_payoff_hex_veno",
+            "count": 18,
+            "pct": 6.3
+          },
+          {
+            "tag": "weather_setter",
+            "count": 11,
+            "pct": 3.8
+          }
+        ]
+      }
+    },
+    "radical_red_4_1": {
+      "slug": "radical_red_4_1",
+      "name": "Pokemon Radical Red 4.1",
+      "version": "4.1",
+      "base_game": "FireRed",
+      "category": "difficulty",
+      "level_cap_style": "hard_cap",
+      "difficulty_modes": [
+        "Easy",
+        "Normal",
+        "Hardcore"
+      ],
+      "philosophy_summary": "Gold standard for making almost every Gen 1-9 final evolution viable via targeted stat, typing, ability, and movepool buffs paired with puzzle-style bosses.",
+      "counts": {
+        "species_rows": 1026,
+        "move_changes": 933,
+        "ability_changes": 254,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 217,
+        "encounters": 2228,
+        "trainers": 928,
+        "trainer_pokemon": 3167,
+        "milestones": 166,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 928
+      },
+      "modes": [
+        [
+          "Normal",
+          464
+        ],
+        [
+          "Hardcore",
+          464
+        ]
+      ],
+      "milestone_types": [
+        [
+          "gym",
+          62
+        ],
+        [
+          "champion",
+          44
+        ],
+        [
+          "evil_boss",
+          22
+        ],
+        [
+          "miniboss",
+          14
+        ],
+        [
+          "rival",
+          12
+        ],
+        [
+          "e4",
+          12
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 1026,
+        "median": 460,
+        "mean": 430.9,
+        "diff_pairs": 1026,
+        "mean_bst_delta": 0.0
+      },
+      "milestone_composition": {
+        "n": 166,
+        "avg_team": 5.25,
+        "six_pct": 71.7,
+        "held_pct": 97.2,
+        "setup_mon_pct": 30.2,
+        "pivot_mon_pct": 17.0,
+        "hazard_team_pct": 21.1,
+        "status_team_pct": 33.1,
+        "synergy_team_pct": 72.3,
+        "top_synergies": [
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 37,
+            "pct": 22.3
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 36,
+            "pct": 21.7
+          },
+          {
+            "tag": "hazards",
+            "count": 35,
+            "pct": 21.1
+          },
+          {
+            "tag": "weakness_policy",
+            "count": 18,
+            "pct": 10.8
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 15,
+            "pct": 9.0
+          },
+          {
+            "tag": "weather_engine",
+            "count": 14,
+            "pct": 8.4
+          },
+          {
+            "tag": "unburden_combo",
+            "count": 12,
+            "pct": 7.2
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 11,
+            "pct": 6.6
+          }
+        ]
+      }
+    },
+    "renegade_platinum": {
+      "slug": "renegade_platinum",
+      "name": "Pokemon Renegade Platinum",
+      "version": "1.3.0",
+      "base_game": "Platinum",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Drayano benchmark: systematic buffs to weak lines (stat/type/ability/learnset), Fairy type, rich route encounter variety, iconic boss upgrades.",
+      "counts": {
+        "species_rows": 167,
+        "move_changes": 85,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 1059,
+        "trainer_pokemon": 2773,
+        "milestones": 154,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          1059
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          70
+        ],
+        [
+          "gym",
+          32
+        ],
+        [
+          "e4",
+          28
+        ],
+        [
+          "evil_boss",
+          18
+        ],
+        [
+          "champion",
+          6
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 167,
+        "median": 462,
+        "mean": 438.6,
+        "diff_pairs": 167,
+        "mean_bst_delta": 25.6
+      },
+      "milestone_composition": {
+        "n": 154,
+        "avg_team": 3.6,
+        "six_pct": 33.8,
+        "held_pct": 63.2,
+        "setup_mon_pct": 13.0,
+        "pivot_mon_pct": 4.1,
+        "hazard_team_pct": 9.1,
+        "status_team_pct": 35.7,
+        "synergy_team_pct": 42.2,
+        "top_synergies": [
+          {
+            "tag": "weather_engine",
+            "count": 15,
+            "pct": 9.7
+          },
+          {
+            "tag": "hazards",
+            "count": 14,
+            "pct": 9.1
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 14,
+            "pct": 9.1
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 11,
+            "pct": 7.1
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 11,
+            "pct": 7.1
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 9,
+            "pct": 5.8
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 9,
+            "pct": 5.8
+          },
+          {
+            "tag": "weather_setter",
+            "count": 8,
+            "pct": 5.2
+          }
+        ]
+      }
+    },
+    "rising_ruby_sinking_sapphire": {
+      "slug": "rising_ruby_sinking_sapphire",
+      "name": "Pokemon Rising Ruby / Sinking Sapphire",
+      "version": "2.1",
+      "base_game": "Omega Ruby",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Drayano Gen 6 ORAS design: Mega-equipped bosses, expanded Hoenn wild diversity, and modern move/ability access across Gens 1-6.",
+      "counts": {
+        "species_rows": 824,
+        "move_changes": 621,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 949,
+        "trainer_pokemon": 2790,
+        "milestones": 223,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          949
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          107
+        ],
+        [
+          "gym",
+          41
+        ],
+        [
+          "rival",
+          26
+        ],
+        [
+          "evil_boss",
+          20
+        ],
+        [
+          "e4",
+          20
+        ],
+        [
+          "champion",
+          9
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 824,
+        "median": 460,
+        "mean": 439.4,
+        "diff_pairs": 824,
+        "mean_bst_delta": 4.0
+      },
+      "milestone_composition": {
+        "n": 223,
+        "avg_team": 3.66,
+        "six_pct": 34.5,
+        "held_pct": 72.5,
+        "setup_mon_pct": 10.3,
+        "pivot_mon_pct": 3.4,
+        "hazard_team_pct": 7.6,
+        "status_team_pct": 39.0,
+        "synergy_team_pct": 42.2,
+        "top_synergies": [
+          {
+            "tag": "orb_status_combo",
+            "count": 24,
+            "pct": 10.8
+          },
+          {
+            "tag": "screens",
+            "count": 21,
+            "pct": 9.4
+          },
+          {
+            "tag": "weather_engine",
+            "count": 18,
+            "pct": 8.1
+          },
+          {
+            "tag": "hazards",
+            "count": 15,
+            "pct": 6.7
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 14,
+            "pct": 6.3
+          },
+          {
+            "tag": "weather_setter",
+            "count": 9,
+            "pct": 4.0
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 6,
+            "pct": 2.7
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 5,
+            "pct": 2.2
+          }
+        ]
+      }
+    },
+    "sacred_gold_storm_silver": {
+      "slug": "sacred_gold_storm_silver",
+      "name": "Pokemon Sacred Gold / Storm Silver",
+      "version": "1.05",
+      "base_game": "HeartGold",
+      "category": "difficulty",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Drayano Johto+Kanto overhaul: fixes Johto encounter scarcity and level curve, buffs weak Gen 1-4 lines, upgrades every gym & rival.",
+      "counts": {
+        "species_rows": 167,
+        "move_changes": 38,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 737,
+        "trainer_pokemon": 2084,
+        "milestones": 138,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          737
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          53
+        ],
+        [
+          "gym",
+          33
+        ],
+        [
+          "rival",
+          25
+        ],
+        [
+          "evil_boss",
+          16
+        ],
+        [
+          "champion",
+          6
+        ],
+        [
+          "e4",
+          5
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 167,
+        "median": 460,
+        "mean": 436.2,
+        "diff_pairs": 167,
+        "mean_bst_delta": 16.4
+      },
+      "milestone_composition": {
+        "n": 138,
+        "avg_team": 4.29,
+        "six_pct": 48.6,
+        "held_pct": 22.1,
+        "setup_mon_pct": 12.2,
+        "pivot_mon_pct": 3.5,
+        "hazard_team_pct": 5.8,
+        "status_team_pct": 54.3,
+        "synergy_team_pct": 40.6,
+        "top_synergies": [
+          {
+            "tag": "weather_engine",
+            "count": 14,
+            "pct": 10.1
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 12,
+            "pct": 8.7
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 11,
+            "pct": 8.0
+          },
+          {
+            "tag": "screens",
+            "count": 9,
+            "pct": 6.5
+          },
+          {
+            "tag": "hazards",
+            "count": 7,
+            "pct": 5.1
+          },
+          {
+            "tag": "baton_pass",
+            "count": 7,
+            "pct": 5.1
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 7,
+            "pct": 5.1
+          },
+          {
+            "tag": "weather_setter",
+            "count": 5,
+            "pct": 3.6
+          }
+        ]
+      }
+    },
+    "sterling_silver": {
+      "slug": "sterling_silver",
+      "name": "Pokemon Sterling Silver 1.17",
+      "version": "1.17",
+      "base_game": "SoulSilver",
+      "category": "difficulty",
+      "level_cap_style": "hard_cap",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Modern tactical Johto+Kanto difficulty hack: tight level caps, synergistic gym/Rocket teams, rich held items and strategic encounter design.",
+      "counts": {
+        "species_rows": 337,
+        "move_changes": 119,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 737,
+        "trainer_pokemon": 2210,
+        "milestones": 139,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          737
+        ]
+      ],
+      "milestone_types": [
+        [
+          "gym",
+          44
+        ],
+        [
+          "miniboss",
+          36
+        ],
+        [
+          "rival",
+          30
+        ],
+        [
+          "evil_boss",
+          11
+        ],
+        [
+          "e4",
+          10
+        ],
+        [
+          "champion",
+          8
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 337,
+        "median": 500,
+        "mean": 467.7,
+        "diff_pairs": 337,
+        "mean_bst_delta": 28.9
+      },
+      "milestone_composition": {
+        "n": 139,
+        "avg_team": 4.69,
+        "six_pct": 49.6,
+        "held_pct": 64.4,
+        "setup_mon_pct": 8.9,
+        "pivot_mon_pct": 12.9,
+        "hazard_team_pct": 15.1,
+        "status_team_pct": 43.9,
+        "synergy_team_pct": 66.9,
+        "top_synergies": [
+          {
+            "tag": "anti_weakness_core",
+            "count": 51,
+            "pct": 36.7
+          },
+          {
+            "tag": "hazards",
+            "count": 21,
+            "pct": 15.1
+          },
+          {
+            "tag": "pivot_chain",
+            "count": 19,
+            "pct": 13.7
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 12,
+            "pct": 8.6
+          },
+          {
+            "tag": "weather_engine",
+            "count": 10,
+            "pct": 7.2
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 9,
+            "pct": 6.5
+          },
+          {
+            "tag": "screens",
+            "count": 7,
+            "pct": 5.0
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 6,
+            "pct": 4.3
+          }
+        ]
+      }
+    },
+    "vintage_white_plus": {
+      "slug": "vintage_white_plus",
+      "name": "Pokemon Vintage White Plus",
+      "version": "Plus",
+      "base_game": "White",
+      "category": "difficulty",
+      "level_cap_style": "hard_cap",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "Gen 1-3 roster in BW1 engine with disciplined power-level curve, tight encounter economy, and synergy-driven gym & Plasma splits.",
+      "counts": {
+        "species_rows": 285,
+        "move_changes": 559,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 0,
+        "encounters": 0,
+        "trainers": 616,
+        "trainer_pokemon": 2134,
+        "milestones": 107,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          616
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          55
+        ],
+        [
+          "gym",
+          34
+        ],
+        [
+          "e4",
+          10
+        ],
+        [
+          "evil_boss",
+          3
+        ],
+        [
+          "champion",
+          3
+        ],
+        [
+          "rival",
+          2
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 285,
+        "median": 500,
+        "mean": 476.8,
+        "diff_pairs": 285,
+        "mean_bst_delta": 36.3
+      },
+      "milestone_composition": {
+        "n": 107,
+        "avg_team": 3.93,
+        "six_pct": 28.0,
+        "held_pct": 69.6,
+        "setup_mon_pct": 16.9,
+        "pivot_mon_pct": 1.7,
+        "hazard_team_pct": 0.0,
+        "status_team_pct": 29.9,
+        "synergy_team_pct": 46.7,
+        "top_synergies": [
+          {
+            "tag": "anti_weakness_core",
+            "count": 27,
+            "pct": 25.2
+          },
+          {
+            "tag": "weather_engine",
+            "count": 18,
+            "pct": 16.8
+          },
+          {
+            "tag": "orb_status_combo",
+            "count": 11,
+            "pct": 10.3
+          },
+          {
+            "tag": "weather_setter",
+            "count": 5,
+            "pct": 4.7
+          },
+          {
+            "tag": "white_herb_combo",
+            "count": 4,
+            "pct": 3.7
+          },
+          {
+            "tag": "doubles_synergy",
+            "count": 4,
+            "pct": 3.7
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 3,
+            "pct": 2.8
+          },
+          {
+            "tag": "status_payoff_hex_veno",
+            "count": 2,
+            "pct": 1.9
+          }
+        ]
+      }
+    },
+    "xy_legacy": {
+      "slug": "xy_legacy",
+      "name": "Pokemon X & Y Legacy",
+      "version": "1.0",
+      "base_game": "X/Y",
+      "category": "legacy",
+      "level_cap_style": "none",
+      "difficulty_modes": [
+        "Normal"
+      ],
+      "philosophy_summary": "X and Y perfected with 10+ years of retrospect: rebalanced around EXP. All as an intentional mechanic, redistributed Kalos Dex, buffed abilities/moves/species, curated synergistic boss & Double battles.",
+      "counts": {
+        "species_rows": 489,
+        "move_changes": 111,
+        "ability_changes": 0,
+        "evolutions": 0,
+        "learnsets": 0,
+        "locations": 125,
+        "encounters": 1685,
+        "trainers": 784,
+        "trainer_pokemon": 2155,
+        "milestones": 592,
+        "item_availability": 0,
+        "progression_caps": 0,
+        "design_notes": 0,
+        "tm_availability": 0,
+        "trainers_with_level_cap_field": 0
+      },
+      "modes": [
+        [
+          "Normal",
+          784
+        ]
+      ],
+      "milestone_types": [
+        [
+          "miniboss",
+          405
+        ],
+        [
+          "rival",
+          71
+        ],
+        [
+          "evil_boss",
+          53
+        ],
+        [
+          "gym",
+          41
+        ],
+        [
+          "e4",
+          17
+        ],
+        [
+          "champion",
+          5
+        ]
+      ],
+      "species_bst": {
+        "with_bst": 489,
+        "median": 460,
+        "mean": 438.6,
+        "diff_pairs": 489,
+        "mean_bst_delta": 14.9
+      },
+      "milestone_composition": {
+        "n": 592,
+        "avg_team": 3.02,
+        "six_pct": 9.8,
+        "held_pct": 35.9,
+        "setup_mon_pct": 9.9,
+        "pivot_mon_pct": 3.2,
+        "hazard_team_pct": 3.5,
+        "status_team_pct": 24.5,
+        "synergy_team_pct": 27.0,
+        "top_synergies": [
+          {
+            "tag": "weather_engine",
+            "count": 37,
+            "pct": 6.2
+          },
+          {
+            "tag": "screens_plus_setup",
+            "count": 26,
+            "pct": 4.4
+          },
+          {
+            "tag": "doubles_synergy",
+            "count": 21,
+            "pct": 3.5
+          },
+          {
+            "tag": "sash_lead_or_setup",
+            "count": 20,
+            "pct": 3.4
+          },
+          {
+            "tag": "hazards",
+            "count": 20,
+            "pct": 3.4
+          },
+          {
+            "tag": "anti_weakness_core",
+            "count": 18,
+            "pct": 3.0
+          },
+          {
+            "tag": "status_payoff_hex_veno",
+            "count": 16,
+            "pct": 2.7
+          },
+          {
+            "tag": "screens",
+            "count": 16,
+            "pct": 2.7
+          }
+        ]
+      }
+    }
+  },
+  "boundless_redux": {
+    "slug": "boundless_redux",
+    "name": "Boundless Black 2 Layer 2 Redux",
+    "version": "source specs",
+    "base_game": "Black 2",
+    "category": "boundless",
+    "level_cap_style": "full_game_edge_exp",
+    "counts": {
+      "balance_species": 1073,
+      "bst_note_buffs": 55,
+      "mean_bst_delta": 68.2,
+      "signature_abilities": 154,
+      "signature_moves": 140,
+      "trainers": 1121,
+      "milestones": 71,
+      "encounter_slots": 5512,
+      "curriculum_milestones": 62,
+      "economy_items": 133,
+      "marts": 24
+    },
+    "caps": {
+      "unova_normal": [
+        13,
+        18,
+        24,
+        30,
+        35,
+        41,
+        47,
+        52
+      ],
+      "unova_late": [
+        57,
+        62
+      ],
+      "johto_normal": [
+        66,
+        68,
+        70,
+        72,
+        74,
+        76,
+        78,
+        80,
+        90
+      ],
+      "source": "src/difficulty_rules.c"
+    },
+    "milestone_composition": {
+      "n": 71,
+      "avg_team": 4.79,
+      "six_pct": 46.5,
+      "held_pct": 85.6,
+      "setup_mon_pct": 32.9,
+      "pivot_mon_pct": 18.5,
+      "hazard_team_pct": 26.8,
+      "status_team_pct": 32.4,
+      "synergy_team_pct": 69.0,
+      "top_synergies": [
+        {
+          "tag": "hazards",
+          "count": 19,
+          "pct": 26.8
+        },
+        {
+          "tag": "sash_lead_or_setup",
+          "count": 18,
+          "pct": 25.4
+        },
+        {
+          "tag": "pivot_chain",
+          "count": 15,
+          "pct": 21.1
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 7,
+          "pct": 9.9
+        },
+        {
+          "tag": "weather_engine",
+          "count": 7,
+          "pct": 9.9
+        },
+        {
+          "tag": "status_payoff_hex_veno",
+          "count": 6,
+          "pct": 8.5
+        },
+        {
+          "tag": "unburden_combo",
+          "count": 5,
+          "pct": 7.0
+        },
+        {
+          "tag": "orb_status_combo",
+          "count": 5,
+          "pct": 7.0
+        }
+      ]
+    }
+  },
+  "documentary_only": {
+    "yellow_legacy": {
+      "note": "Ingest requires local Pokemon_Yellow_Legacy sources (not cached here)"
+    },
+    "crystal_legacy": {
+      "note": "Ingest requires local Crystal Legacy sources"
+    },
+    "emerald_legacy": {
+      "note": "Ingest requires local Emerald Legacy sources"
+    },
+    "run_and_bun": {
+      "note": "Ingest requires research/sources/run_and_bun/gen8_sets.js"
+    },
+    "elite_redux": {
+      "note": "Creator callouts only \u2014 see CREATOR_AND_PLAYER_CALLOUTS.md"
+    },
+    "emerald_imperium": {
+      "note": "Creator callouts only \u2014 see CREATOR_AND_PLAYER_CALLOUTS.md"
+    },
+    "cascade_white_2": {
+      "note": "Thin public creator docs \u2014 see CREATOR_AND_PLAYER_CALLOUTS.md"
+    }
+  },
+  "notes": [
+    "Milestone composition uses research.synergy_and_story_study.classify_synergies.",
+    "Dynamic-Calc imports often lack encounter tables (encounters=0 is expected).",
+    "Unbound trainer rows expand shared regular battles across difficulty modes.",
+    "Heartfelt/Unbound species_rows are configured definitions; bst_old often NULL."
+  ]
+}

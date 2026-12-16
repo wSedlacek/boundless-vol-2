@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team composition · species · synergies</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --background: #f4f6f8;
+    --foreground: #15202b;
+    --muted: #e8edf2;
+    --muted-foreground: #5b6b7c;
+    --card: #ffffff;
+    --card-foreground: #15202b;
+    --secondary: #eef2f6;
+    --secondary-foreground: #314255;
+    --border: #d5dee7;
+    --primary: #2f6fed;
+    --warning: #b7791f;
+    --warning-surface: #fff4d6;
+    --success: #1f7a4c;
+    --code-background: #eef2f6;
+    --chart-1: #2f6fed;
+    --chart-2: #0f8f7b;
+    --chart-3: #c47a12;
+    --chart-4: #6b5ce7;
+    --chart-5: #5b6b7c;
+    --radius: 12px;
+    --font-sans: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0f1419;
+      --foreground: #e8eef4;
+      --muted: #1a222c;
+      --muted-foreground: #9aabbc;
+      --card: #171e27;
+      --card-foreground: #e8eef4;
+      --secondary: #222b36;
+      --secondary-foreground: #d5dee7;
+      --border: #2c3642;
+      --primary: #6ea0ff;
+      --warning: #f0b429;
+      --warning-surface: #3a2e14;
+      --success: #3dd68c;
+      --code-background: #222b36;
+      --chart-1: #6ea0ff;
+      --chart-2: #2dd4bf;
+      --chart-3: #f0b429;
+      --chart-4: #a78bfa;
+      --chart-5: #94a3b8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  body.standalone { background: var(--background); padding: 20px 16px 36px; }
+  .wrap { width: 100%; max-width: 960px; margin: 0 auto; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 0 6px; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .kicker::before {
+    content: ""; width: 18px; height: 2px; border-radius: 999px;
+    background: var(--primary);
+  }
+  h2 {
+    margin: 0 0 6px; font-size: 24px; font-weight: 700;
+    letter-spacing: -0.035em; line-height: 1.15;
+  }
+  .lede {
+    margin: 0 0 12px; max-width: 68ch;
+    color: var(--muted-foreground); font-size: 12px; line-height: 1.45;
+  }
+  h3 {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 14px 0 6px; font-size: 14px; font-weight: 650;
+  }
+  h3 .step {
+    width: 22px; height: 22px; border-radius: 999px;
+    display: inline-grid; place-items: center;
+    font-size: 11px; font-weight: 700;
+    background: var(--secondary); color: var(--secondary-foreground);
+  }
+  .note { margin: 0 0 8px; color: var(--muted-foreground); font-size: 11px; line-height: 1.4; }
+  code {
+    font-family: var(--font-mono); font-size: 0.92em;
+    background: var(--code-background); padding: 1px 5px; border-radius: 4px;
+  }
+  .grid4 {
+    display: grid; grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 8px; margin-bottom: 8px;
+  }
+  .grid3 {
+    display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 8px; margin-bottom: 8px;
+  }
+  .grid2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 8px;
+  }
+  @media (max-width: 700px) {
+    .grid4, .grid3 { grid-template-columns: 1fr 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card); color: var(--card-foreground);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; position: relative; overflow: hidden;
+  }
+  .card.accent::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--bar, var(--chart-1));
+  }
+  .hf { --bar: var(--chart-1); }
+  .ub { --bar: var(--chart-2); }
+  .rx { --bar: var(--chart-3); }
+  .l1 { --bar: var(--chart-4); }
+  .label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 4px;
+  }
+  .value {
+    font-size: 22px; font-weight: 750; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .unit { font-size: 11px; font-weight: 600; color: var(--muted-foreground); margin-left: 3px; }
+  .sub { margin-top: 6px; font-size: 11px; color: var(--muted-foreground); line-height: 1.35; }
+  .chart-box { padding: 12px; margin-bottom: 8px; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 14px;
+    font-size: 11px; color: var(--muted-foreground); margin: 0 0 8px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 3px; border-radius: 999px; display: inline-block; }
+  svg { width: 100%; display: block; }
+  text { fill: var(--foreground); font-size: 10px; font-family: var(--font-sans); }
+  .muted { fill: var(--muted-foreground); }
+  .table-wrap {
+    overflow-x: auto; background: var(--card);
+    border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px;
+  }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 11px;
+    font-variant-numeric: tabular-nums; color: var(--foreground);
+  }
+  th, td {
+    text-align: left; padding: 7px 9px;
+    border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  tr:last-child td { border-bottom: 0; }
+  th {
+    background: var(--secondary); color: var(--secondary-foreground);
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 650;
+  }
+  td.num { text-align: right; white-space: nowrap; }
+  .pill {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px; margin: 0 3px 3px 0;
+    background: var(--secondary); color: var(--secondary-foreground);
+  }
+  .pill.hf { background: color-mix(in srgb, var(--chart-1) 24%, var(--secondary)); }
+  .pill.ub { background: color-mix(in srgb, var(--chart-2) 24%, var(--secondary)); }
+  .pill.rx { background: color-mix(in srgb, var(--chart-3) 24%, var(--secondary)); }
+  .team {
+    margin: 0; padding: 0; list-style: none;
+    font-size: 11px; line-height: 1.45; color: var(--muted-foreground);
+  }
+  .team li { margin: 0 0 3px; }
+  .team b { color: var(--foreground); font-weight: 650; }
+  .mono { font-family: var(--font-mono); font-size: 10px; }
+  .sources {
+    margin-top: 8px; padding: 10px 12px; border-radius: var(--radius);
+    background: var(--muted); color: var(--muted-foreground); font-size: 11px; line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<script>
+(function(){
+  var inT3 = !!(window.__T3_HTML_RENDER__ || document.documentElement.hasAttribute('data-t3-html-render'));
+  if (!inT3) document.body.classList.add('standalone');
+})();
+</script>
+<div class="wrap">
+  <div class="kicker">Research comparison · teams &amp; mons</div>
+  <h2>Species changes · team composition · synergies</h2>
+  <p class="lede">
+    Milestone cohorts: Heartfelt (54), Unbound Expert (92), Redux gym/E4/champ/rival/boss roles (71).
+    Synergy tags come from the shared classifier in <code>research/synergy_and_story_study.py</code>
+    (weather engines, hazards, pivot chains, item combos, etc.).
+  </p>
+
+  <h3><span class="step">1</span> How the mons were changed</h3>
+  <p class="note">Heartfelt/Unbound imports store <b>configured</b> species (no vanilla <code>*_old</code> diffs). Redux <code>balance_species.json</code> notes explicit BST buffs; signatures are Boundless identity tools.</p>
+  <div class="grid3">
+    <div class="card accent hf">
+      <div class="label">Heartfelt Gold</div>
+      <div class="value">1,494<span class="unit">forms</span></div>
+      <div class="sub">Median BST 475 · mean 454<br>Dual-type ~configured · Water/Normal/Grass lead type counts<br>Not a vanilla-diff claim</div>
+    </div>
+    <div class="card accent ub">
+      <div class="label">Pokémon Unbound</div>
+      <div class="value">1,262<span class="unit">forms</span></div>
+      <div class="sub">Median BST 465 · mean 444.5<br>DPE Base_Stats + ability tables<br>125 move_changes rows also imported</div>
+    </div>
+    <div class="card accent rx">
+      <div class="label">Boundless Redux</div>
+      <div class="value">1,073<span class="unit">balanced</span></div>
+      <div class="sub">55 explicit BST notes · mean +68 BST<br>154 signature abilities · 140 signature moves<br>Identity buffs for underused lines</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Redux top BST buffs</th>
+          <th class="num">Old → new</th>
+          <th class="num">Δ</th>
+          <th>Design note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Delibird</td><td class="num">330 → 495</td><td class="num">+165</td><td>Refrigerate Ice/Flying scout</td></tr>
+        <tr><td>Spinda</td><td class="num">360 → 520</td><td class="num">+160</td><td>Accessible Contrary Superpower</td></tr>
+        <tr><td>Delcatty</td><td class="num">400 → 530</td><td class="num">+130</td><td>Fast Wonder Skin utility Normal</td></tr>
+        <tr><td>Kricketune</td><td class="num">384 → 505</td><td class="num">+121</td><td>Early Technician/Sharpness Bug</td></tr>
+        <tr><td>Castform</td><td class="num">420 → 535</td><td class="num">+115</td><td>Viable weather chameleon</td></tr>
+        <tr><td>Sunflora</td><td class="num">425 → 535</td><td class="num">+110</td><td>Grass/Fire sun specialist</td></tr>
+        <tr><td>Sableye</td><td class="num">380 → 490</td><td class="num">+110</td><td>Prankster as standard ability</td></tr>
+        <tr><td>Farfetch'd</td><td class="num">377 → 485</td><td class="num">+108</td><td>Sharpness/Defiant slicer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="step">2</span> Team composition breakdown</h3>
+  <p class="note">Milestone-focused. Redux “all trainers” skew small (many 1–3 mon route fillers); gym leaders are the fair boss comparison.</p>
+  <div class="card chart-box">
+    <div class="legend">
+      <span><i style="background:var(--chart-1)"></i>Heartfelt milestones</span>
+      <span><i style="background:var(--chart-2)"></i>Unbound Expert milestones</span>
+      <span><i style="background:var(--chart-3)"></i>Redux milestones</span>
+      <span><i style="background:var(--chart-4)"></i>Redux gym leaders</span>
+    </div>
+    <svg viewBox="0 0 700 210" height="210" role="img" aria-label="Composition metrics">
+      <!-- metrics rows: avg team(scaled*40), six%, held%, setup%, pivot%, hazard%, synergy% -->
+      <text class="muted" x="2" y="18">Avg team</text>
+      <rect x="100" y="6" width="213" height="14" fill="var(--chart-1)" rx="3"/><text x="318" y="17">6.0</text>
+      <rect x="100" y="22" width="157" height="14" fill="var(--chart-2)" rx="3"/><text x="262" y="33">4.4</text>
+      <rect x="100" y="38" width="170" height="14" fill="var(--chart-3)" rx="3"/><text x="276" y="49">4.8</text>
+      <rect x="100" y="54" width="188" height="14" fill="var(--chart-4)" rx="3"/><text x="294" y="65">5.3</text>
+
+      <text class="muted" x="2" y="90">Held %</text>
+      <rect x="100" y="78" width="245" height="12" fill="var(--chart-1)" rx="3"/><text x="350" y="88">82%</text>
+      <rect x="100" y="92" width="231" height="12" fill="var(--chart-2)" rx="3"/><text x="336" y="102">77%</text>
+      <rect x="100" y="106" width="257" height="12" fill="var(--chart-3)" rx="3"/><text x="362" y="116">86%</text>
+      <rect x="100" y="120" width="247" height="12" fill="var(--chart-4)" rx="3"/><text x="352" y="130">82%</text>
+
+      <text class="muted" x="400" y="18">Setup mon %</text>
+      <rect x="490" y="6" width="168" height="14" fill="var(--chart-1)" rx="3"/><text x="664" y="17">56%</text>
+      <rect x="490" y="22" width="50" height="14" fill="var(--chart-2)" rx="3"/><text x="546" y="33">17%</text>
+      <rect x="490" y="38" width="99" height="14" fill="var(--chart-3)" rx="3"/><text x="595" y="49">33%</text>
+      <rect x="490" y="54" width="92" height="14" fill="var(--chart-4)" rx="3"/><text x="588" y="65">31%</text>
+
+      <text class="muted" x="400" y="90">Pivot mon %</text>
+      <rect x="490" y="78" width="15" height="12" fill="var(--chart-1)" rx="3"/><text x="510" y="88">5%</text>
+      <rect x="490" y="92" width="10" height="12" fill="var(--chart-2)" rx="3"/><text x="506" y="102">3%</text>
+      <rect x="490" y="106" width="56" height="12" fill="var(--chart-3)" rx="3"/><text x="552" y="116">19%</text>
+      <rect x="490" y="120" width="53" height="12" fill="var(--chart-4)" rx="3"/><text x="549" y="130">18%</text>
+
+      <text class="muted" x="2" y="160">Hazard team %</text>
+      <rect x="100" y="148" width="44" height="12" fill="var(--chart-1)" rx="3"/><text x="150" y="158">15%</text>
+      <rect x="100" y="162" width="65" height="12" fill="var(--chart-2)" rx="3"/><text x="171" y="172">22%</text>
+      <rect x="100" y="176" width="80" height="12" fill="var(--chart-3)" rx="3"/><text x="186" y="186">27%</text>
+      <rect x="100" y="190" width="169" height="12" fill="var(--chart-4)" rx="3"/><text x="275" y="200">56%</text>
+
+      <text class="muted" x="400" y="160">Any synergy %</text>
+      <rect x="490" y="148" width="239" height="12" fill="var(--chart-1)" rx="3"/><text x="664" y="158">80%</text>
+      <rect x="490" y="162" width="183" height="12" fill="var(--chart-2)" rx="3"/><text x="679" y="172">61%</text>
+      <rect x="490" y="176" width="207" height="12" fill="var(--chart-3)" rx="3"/><text x="664" y="186">69%</text>
+      <rect x="490" y="190" width="263" height="12" fill="var(--chart-4)" rx="3"/><text x="664" y="200">88%</text>
+    </svg>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Cohort</th>
+          <th class="num">n</th>
+          <th class="num">Avg</th>
+          <th class="num">6-mon</th>
+          <th class="num">Held</th>
+          <th class="num">Setup</th>
+          <th class="num">Pivot</th>
+          <th class="num">Hazard</th>
+          <th class="num">Status</th>
+          <th class="num">Synergy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="pill hf">HF</span> milestones</td><td class="num">54</td><td class="num">6.0</td><td class="num">100%</td><td class="num">82%</td><td class="num">56%</td><td class="num">5%</td><td class="num">15%</td><td class="num">28%</td><td class="num">80%</td></tr>
+        <tr><td><span class="pill ub">UB</span> Expert milestones</td><td class="num">92</td><td class="num">4.4</td><td class="num">39%</td><td class="num">77%</td><td class="num">17%</td><td class="num">3%</td><td class="num">22%</td><td class="num">43%</td><td class="num">61%</td></tr>
+        <tr><td><span class="pill rx">RX</span> milestones</td><td class="num">71</td><td class="num">4.8</td><td class="num">47%</td><td class="num">86%</td><td class="num">33%</td><td class="num">19%</td><td class="num">27%</td><td class="num">32%</td><td class="num">69%</td></tr>
+        <tr><td><span class="pill rx">RX</span> gym leaders</td><td class="num">16</td><td class="num">5.3</td><td class="num">56%</td><td class="num">82%</td><td class="num">31%</td><td class="num">18%</td><td class="num">56%</td><td class="num">25%</td><td class="num">88%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3><span class="step">3</span> Synergy fingerprint</h3>
+  <p class="note">% of teams in cohort carrying each tag. Heartfelt leans weather + Power Herb. Unbound leans hazards/sash/doubles support. Redux leans hazards + pivot chains.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Synergy tag</th>
+          <th class="num">HF miles</th>
+          <th class="num">UB Expert</th>
+          <th class="num">RX miles</th>
+          <th class="num">RX gyms</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>weather_engine / setter</td><td class="num">19% / 22%</td><td class="num">10% / 3%</td><td class="num">10% / 3%</td><td class="num">25% / —</td></tr>
+        <tr><td>hazards</td><td class="num">15%</td><td class="num">22%</td><td class="num">27%</td><td class="num">56%</td></tr>
+        <tr><td>pivot_chain</td><td class="num">2%</td><td class="num">—</td><td class="num">21%</td><td class="num">25%</td></tr>
+        <tr><td>sash_lead_or_setup</td><td class="num">9%</td><td class="num">16%</td><td class="num">25%</td><td class="num">13%</td></tr>
+        <tr><td>screens_plus_setup</td><td class="num">6%</td><td class="num">11%</td><td class="num">10%</td><td class="num">6%</td></tr>
+        <tr><td>status_payoff_hex_veno</td><td class="num">9%</td><td class="num">7%</td><td class="num">8%</td><td class="num">13%</td></tr>
+        <tr><td>power_herb_combo</td><td class="num">11%</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>doubles_synergy</td><td class="num">—</td><td class="num">11%</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>anti_weakness_core</td><td class="num">11%</td><td class="num">11%</td><td class="num">3%</td><td class="num">6%</td></tr>
+        <tr><td>trick_room</td><td class="num">—</td><td class="num">4%</td><td class="num">6%</td><td class="num">6%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card accent hf">
+      <div class="label">Heartfelt item diet (milestones)</div>
+      <div class="sub">Leftovers 31 · Life Orb 22 · Booster Energy 16 · Assault Vest 12 · White Herb 10 · Power Herb 9</div>
+      <div class="sub" style="margin-top:8px">Abilities: Quark Drive / Protosynthesis / Intimidate / Sand Stream — paradox + weather identity.</div>
+    </div>
+    <div class="card accent rx">
+      <div class="label">Redux item diet (milestones)</div>
+      <div class="sub">Leftovers 34 · Life Orb 33 · Focus Sash 31 · Sitrus 24 · Heavy-Duty Boots 21 · Assault Vest 18</div>
+      <div class="sub" style="margin-top:8px">Abilities: Intimidate / Levitate / Sturdy / Technician / Sharpness — pivot + hazard-safe cores.</div>
+    </div>
+  </div>
+  <div class="card accent ub" style="margin-bottom:8px">
+    <div class="label">Unbound Expert milestone items</div>
+    <div class="sub">Focus Sash 28 · Leftovers 23 · Sitrus 21 · Life Orb 12 · Assault Vest 10 · Heavy-Duty Boots / Eviolite / Light Clay 8 — sash leads and screen setters show up often.</div>
+  </div>
+
+  <h3><span class="step">4</span> Dream / showcase teams</h3>
+  <p class="note">Highest synergy-tag counts in each corpus, plus hand-picked callouts (Morty / Galavan / Clay / Marlon).</p>
+  <div class="grid2">
+    <div class="card accent hf">
+      <div class="label">Heartfelt · Janine</div>
+      <div class="sub"><span class="pill hf">hazards</span><span class="pill hf">sash</span><span class="pill hf">status payoff</span><span class="pill hf">unburden</span><span class="pill hf">weather</span></div>
+      <ul class="team">
+        <li><b>Toxapex</b>@Leftovers — Toxic Spikes / Toxic / Liquidation</li>
+        <li><b>Revavroom</b>@Air Balloon — Toxic Spikes / Sandstorm / Parting Shot</li>
+        <li><b>Sneasler</b>@Focus Sash Unburden · <b>Glimmora</b> Mega Venoshock</li>
+      </ul>
+      <div class="sub mono">5 tags — densest HF milestone in classifier</div>
+    </div>
+    <div class="card accent ub">
+      <div class="label">Unbound Expert · Rival 5 (Tyranitar)</div>
+      <div class="sub"><span class="pill ub">hazards</span><span class="pill ub">sash</span><span class="pill ub">hex</span><span class="pill ub">weather</span></div>
+      <ul class="team">
+        <li><b>Mamoswine</b>@Focus Sash — Stealth Rock lead</li>
+        <li><b>Rotom-Fan</b>@Boots — Hex / Thunder Wave</li>
+        <li><b>Tyranitar-Mega</b> Sand Stream — weather payoff ace</li>
+      </ul>
+    </div>
+    <div class="card accent hf">
+      <div class="label">Heartfelt · Morty</div>
+      <div class="sub"><span class="pill hf">power_herb</span><span class="pill hf">status payoff</span></div>
+      <ul class="team">
+        <li><b>Dhelmise</b>@Power Herb — Solar Blade / Phantom Force</li>
+        <li><b>Drakloak</b>@Power Herb — Phantom Force</li>
+        <li><b>Mismagius</b> Will-O-Wisp+Hex · <b>Gengar</b> Toxic+Hex Mega</li>
+      </ul>
+    </div>
+    <div class="card accent ub">
+      <div class="label">Unbound Expert · Galavan</div>
+      <div class="sub"><span class="pill ub">trick_room</span> Magnet Rise field</div>
+      <ul class="team">
+        <li><b>Bronzong</b>@Mental Herb Heatproof — Trick Room / Protect</li>
+        <li><b>Golem-Alola</b> Galvanize · <b>Lanturn</b>@Sitrus</li>
+        <li><b>Ampharos-Mega</b> · <b>Escavalier</b>@Assault Vest</li>
+      </ul>
+    </div>
+    <div class="card accent rx">
+      <div class="label">Redux · Clay</div>
+      <div class="sub"><span class="pill rx">weather_engine</span><span class="pill rx">hazards</span><span class="pill rx">anti_weakness</span></div>
+      <ul class="team">
+        <li><b>Hippowdon</b>@Smooth Rock — Stealth Rock / Slack Off</li>
+        <li><b>Seismitoad</b>@Rindo Berry · <b>Gliscor</b> U-turn</li>
+        <li><b>Excadrill</b>@Excadrite Sand Rush ace</li>
+      </ul>
+    </div>
+    <div class="card accent rx">
+      <div class="label">Redux · Marlon</div>
+      <div class="sub"><span class="pill rx">pivot_chain</span><span class="pill rx">weather</span><span class="pill rx">white_herb</span></div>
+      <ul class="team">
+        <li><b>Pelipper</b>@Damp Rock — U-turn / Hurricane</li>
+        <li><b>Barraskewda</b> Flip Turn · <b>Carracosta</b>@White Herb Shell Smash</li>
+        <li><b>Jellicent</b>@Sitrus ace — exemplifies Redux pivot rate</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3><span class="step">5</span> What this implies for Boundless</h3>
+  <div class="grid3">
+    <div class="card">
+      <div class="label">From Heartfelt</div>
+      <div class="sub">Bake item→move enablement into bosses (Power Herb, orbs). Weather engines and resist-berry anti-weakness cores make “themed” gyms still multi-answerable. Cap windows should open the tools those synergies need.</div>
+    </div>
+    <div class="card">
+      <div class="label">From Unbound</div>
+      <div class="sub">Doubles support roles and explicit field rules create readable puzzles. Sash leads + screens appear as coherent openers. Separate difficulty modes change item density, not just levels.</div>
+    </div>
+    <div class="card">
+      <div class="label">Redux today</div>
+      <div class="sub">Already strong on hazards + pivots at gym level (56% / 25%). Setup rate trails Heartfelt milestones (31% vs 56%). Species buffs + signatures are the “mons changed” story; team synergy audit should keep chasing Heartfelt’s intentional item/move pairs.</div>
+    </div>
+  </div>
+
+  <p class="sources">
+    Data: <code>docs/legacy_research/unbound_heartfelt_team_comparison.json</code> ·
+    research DB Heartfelt/Unbound · Redux <code>data/redux/trainers_*.json</code>, <code>balance_species.json</code>, signatures ·
+    classifier <code>research/synergy_and_story_study.py</code>
+  </p>
+</div>
+</body>
+</html>
