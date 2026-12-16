@@ -14,6 +14,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -268,7 +269,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         return patch_path
 
     xdelta_base_from_b2 = _fresh_patch(
-        _find_first((f"output/boundless-black-2-v{base_ver}-with-cascade-features-from-black2.xdelta",)),
+        _find_first((f"output/boundless-black-2-v{base_ver}-enhanced-from-black2.xdelta",)),
         enh_rom,
     )
     xdelta_redux = _fresh_patch(_find_first(("output/boundless-black2-redux.xdelta",)), enh_rom, redux_rom)
@@ -384,7 +385,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         },
         "compat_package": {
             "id": "boundless-b2",
-            "variant_id": "boundless-b2-cascade",
+            "variant_id": "boundless-b2",
             "unique_id": "0xB2D61",
             "title_id": "000400000B2D6100",
             "product_code": "CTR-H-BB2C",
@@ -404,6 +405,8 @@ def main() -> int:
     parser.add_argument("--vanilla-rom", type=Path, default=None, help="Path to clean Pokémon Black 2 .nds")
     parser.add_argument("--quiet", action="store_true", help="Suppress summary output")
     args = parser.parse_args()
+    if os.environ.get('BOUNDLESS_LOCAL_EXTENSION'):
+        parser.error('Public handoff contracts require a build without local extensions')
 
     handoff = build_handoff(vanilla_rom=args.vanilla_rom)
     args.out.parent.mkdir(parents=True, exist_ok=True)

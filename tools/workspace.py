@@ -21,11 +21,6 @@ CLEAN_W2_SHA256 = "3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837
 CLEAN_W2_SIZE = 536870912
 CLEAN_B1_SHA256 = "b9979189d299a0231d01c8885c0d054b706976ffc75427ca59d84e0ce1493034"
 
-CASCADE_W2_VERSION = "0.1.82"
-CASCADE_W2_PATCH_FILENAME = "CascadeWhitePatch_0.1.82.xdelta"
-CASCADE_W2_PATCH_SHA256 = "56a595ccb05bc9f3885558727b20ef6a041ae3894612d124486f2c78c1e0bc23"
-CASCADE_W2_SHA256 = "184b2f953768806bdc2dda79dc99aae8cea059d43e270ceeea19db7c5e88e819"
-CASCADE_W2_SIZE = 319291392
 
 BB2_PATCH_VERSION = "1.1.0"
 BB2_PATCH_FILENAME = "boundless-black-2-v1.1.0.xdelta"
@@ -160,22 +155,6 @@ def find_vanilla_white2(explicit: str | Path | None = None) -> Path | None:
 
 def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "BLACK1_ROM", _B1_FILENAMES)
-
-
-def find_cascade_white_patch(explicit: str | Path | None = None) -> Path | None:
-    """Locate the local (gitignored) Cascade White 2 .xdelta patch."""
-    candidates: list[Path] = []
-    if explicit:
-        candidates.append(Path(explicit).expanduser())
-    env_patch = os.environ.get("CW_PATCH")
-    if env_patch:
-        candidates.append(Path(env_patch).expanduser())
-    for base in search_roots():
-        candidates.append(base / "patches" / "local" / CASCADE_W2_PATCH_FILENAME)
-    for c in candidates:
-        if c.is_file():
-            return c.resolve()
-    return None
 
 
 def find_shared_save_collection(explicit_3ds: str | Path | None = None) -> Path | None:

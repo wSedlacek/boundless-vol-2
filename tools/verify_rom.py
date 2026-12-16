@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r29.1 (incl. built-in Nuzlocke, Static Re-roll & C-Gear Counter), Definitive v1.1.0.5 moves, and asset integrity verification."""
+import os
 import argparse
 import base64
 import hashlib
@@ -10,7 +11,7 @@ from tools.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
-    remap_def_move_addr, load_ost_patch_data, extract_autoloads, remap_ai_script,
+    remap_def_move_addr, load_ost_patch_data, extract_autoloads,
     ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, KEY_SYSTEM_UNLOCK_TEXT_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script,
@@ -44,14 +45,15 @@ def main():
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: roms/boundless_black2_enhanced.nds)')
     args = parser.parse_args()
+    from tools.local_extensions import validate_payload_configuration
+    validate_payload_configuration()
     with_redux = args.with_redux
-    include_3d_bgs = not args.no_3d_bgs
+    include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION")) and not args.no_3d_bgs
     enh_path = args.rom or (
-        'roms/boundless_black2_enhanced.nds' if include_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
+        'roms/boundless_black2_enhanced.nds' if not args.no_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
     )
     def_moves_base = DEF_MOVES_BASE
     bb_path = 'roms/boundless_black2.nds'
-    cw_path = 'roms/cascade_white.nds'
     print(f'=== Verifying {enh_path} (with_redux={with_redux}, 3d_bgs={include_3d_bgs}) ===')
 
     # 1. Raw NDS header checks
@@ -82,12 +84,19 @@ def main():
     r_col = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
     r_def = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     r_bb = ndspy.rom.NintendoDSRom.fromFile(bb_path)
-    r_cw = ndspy.rom.NintendoDSRom.fromFile(cw_path)
     ost_c = load_ost_patch_data()
     ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
-    validate_feature_registry(LAYER1_FEATURES, syms)
-    hooks = collect_hooks(LAYER1_FEATURES)
+    features = LAYER1_FEATURES
+    from tools.redux_abilities import (
+        REDUX_ABILITY_FEATURE, ABILITY_DESCRIPTIONS, load_ability_symbols, verify_ability_slot,
+    )
+    if with_redux:
+        features += (REDUX_ABILITY_FEATURE,)
+        syms.update(load_ability_symbols())
+    validate_feature_registry(features, syms)
+    hooks = collect_hooks(features)
+    verify_ability_slot(r_enh, with_redux)
 
     # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
@@ -138,10 +147,6 @@ def main():
 
     with open('build/payload.bin', 'rb') as f:
         payload_buf = bytearray(f.read())
-    if not include_3d_bgs:
-        bg_flag_off = syms['BB2_HAS_3D_BACKDROPS'] - PAYLOAD_ADDR
-        assert struct.unpack_from('<I', payload_buf, bg_flag_off)[0] == 1
-        struct.pack_into('<I', payload_buf, bg_flag_off, 0)
     payload_bin = bytes(payload_buf)
     expected_ow_al6, expected_ow_al7 = build_ow_encounters_blobs()
     expected_def_moves = build_definitive_moves_al8(segs_def_list, def_moves_base=def_moves_base)
@@ -392,57 +397,19 @@ def main():
     bp_cnt = sum(len(v) for v in byte_patch_map.values())
     print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167 + Collection r29.1 overlays); 0 unintended diffs across all 344 overlays')
 
-    # 4. Verify Battle AI scripts (a/1/6/9)
-    n169_enh = ndspy.narc.NARC(r_enh.files[r_enh.filenames.idOf('a/1/6/9')])
-    n169_bb = ndspy.narc.NARC(r_bb.files[r_bb.filenames.idOf('a/1/6/9')])
-    n169_cw = ndspy.narc.NARC(r_cw.files[r_cw.filenames.idOf('a/1/6/9')])
-    for idx in range(14):
-        if idx in (0, 1, 2, 3, 7):
-            expected, _ = remap_ai_script(bytes(n169_cw.files[idx]), idx)
-            assert bytes(n169_enh.files[idx]) == expected
-            _, rem = remap_ai_script(bytes(n169_enh.files[idx]), idx)
-            assert rem == 0
-        else:
-            assert bytes(n169_enh.files[idx]) == bytes(n169_bb.files[idx])
-    print('[PASS] All 14 Battle AI scripts (a/1/6/9) verified (0 leftover CW IDs)')
-
-    # 5. Battle Backgrounds
-    n011_enh = ndspy.narc.NARC(r_enh.files[r_enh.filenames.idOf('a/0/1/1')])
-    n011_bb = ndspy.narc.NARC(r_bb.files[r_bb.filenames.idOf('a/0/1/1')])
-    n011_cw = ndspy.narc.NARC(r_cw.files[r_cw.filenames.idOf('a/0/1/1')])
-    n151_enh = ndspy.narc.NARC(r_enh.files[r_enh.filenames.idOf('a/1/5/1')])
-    n151_bb = ndspy.narc.NARC(r_bb.files[r_bb.filenames.idOf('a/1/5/1')])
-    n151_cw = ndspy.narc.NARC(r_cw.files[r_cw.filenames.idOf('a/1/5/1')])
-
+    # Verify native AI scripts and expected background assets.
+    for name in ('a/1/6/9',):
+        assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
+    from tools.local_extensions import load_local_extension
     if include_3d_bgs:
-        def resolve_bg(n151, n011, bg_id):
-            e0 = n151.files[0][bg_id * 44 : (bg_id + 1) * 44]
-            res = [e0[0], e0[1], e0[42], e0[43]]
-            for j in range(2, 22):
-                m = e0[j]
-                res.append(None if m == 0xFF else tuple(None if v == 0xFFFF else bytes(n011.files[v]) for v in struct.unpack('<32H', n151.files[1][m * 64 : (m + 1) * 64])))
-            for j in range(22, 42):
-                p = e0[j]
-                if p == 0xFF:
-                    res.append(None)
-                else:
-                    e2 = n151.files[2][p * 66 : (p + 1) * 66]
-                    res.append((struct.unpack_from('<H', e2, 0)[0], tuple(None if v == 0xFFFF else bytes(n011.files[v]) for v in struct.unpack_from('<32H', e2, 2))))
-            return res
-
-        assert resolve_bg(n151_enh, n011_enh, 21) == resolve_bg(n151_bb, n011_bb, 21)
-        for cw_bg in range(21, 83):
-            assert resolve_bg(n151_enh, n011_enh, cw_bg + 1) == resolve_bg(n151_cw, n011_cw, cw_bg)
-        for bg in range(21):
-            ref_151 = n151_cw if bg in (8, 15, 20) else n151_bb
-            ref_011 = n011_cw if bg in (8, 15, 20) else n011_bb
-            assert resolve_bg(n151_enh, n011_enh, bg) == resolve_bg(ref_151, ref_011, bg)
-        print('[PASS] All 84 battle backgrounds resolve to 100% exact asset bytes!')
-    else:
-        assert len(n011_enh.files) == len(n011_bb.files) == 593
-        assert bytes(r_enh.files[r_enh.filenames.idOf('a/0/1/1')]) == bytes(r_col.files[r_col.filenames.idOf('a/0/1/1')])
-        assert bytes(r_enh.files[r_enh.filenames.idOf('a/1/5/1')]) == bytes(r_col.files[r_col.filenames.idOf('a/1/5/1')])
-        print('[PASS] No-3D build verified: native BB2 a/0/1/1 (593 files) & a/1/5/1 (22 bgIDs) untouched (0 Cascade White 3D BG assets)!')
+        original_backgrounds = {name: r_col.getFileByName(name) for name in ('a/0/1/1', 'a/1/5/1')}
+        load_local_extension().apply(r_col)
+    for name in ('a/0/1/1', 'a/1/5/1'):
+        assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
+    if include_3d_bgs:
+        for name, raw in original_backgrounds.items():
+            r_col.setFileByName(name, raw)
+    print('[PASS] Native AI and battle background assets verified')
 
     # 6. NitroFS integrity
     def list_files(folder, prefix=''):
@@ -460,7 +427,7 @@ def main():
     expected_changed = [
         'a/0/0/2', 'a/0/0/3', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
         'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/2/4', 'a/1/3/2',
-        'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/1/6/9', 'a/2/4/7',
+        'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if not include_3d_bgs:
@@ -576,16 +543,15 @@ def main():
     n002_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/2']])
     n002_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/2']])
     n002_def = ndspy.narc.NARC(r_def.files[f_def['a/0/0/2']])
-    n002_cw  = ndspy.narc.NARC(r_cw.files[r_cw.filenames.idOf('a/0/0/2')])
     for idx in range(len(n002_enh.files)):
         if idx == 2:
-            assert bytes(n002_enh.files[idx]) == bytes(n002_cw.files[idx])
+            assert bytes(n002_enh.files[idx]) == patch_gen5_text_table(bytes(n002_col.files[idx]), {0x6C: "That's not your Pokémon!"})
         elif idx == 54:
             expected_54 = patch_gen5_text_table(bytes(n002_col.files[54]), INTRO_BW1_TEXT_UPDATES)
             assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] BW1 intro trainer prompt mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[54]), [11, 40, 41, 49, 50], 'a/0/0/2[54]')
         elif idx == 375:
-            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESC_UPDATES)
+            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_redux else ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
         elif idx == 67:

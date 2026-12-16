@@ -393,7 +393,7 @@ function buildStaticGuideEntries(
     subtitle: 'Upstream ROM patches, 3DS build deps, recursive sources, AI & fan-project notice',
     badge: 'Guide',
     badgeTone: 'amber',
-    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy cascade ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret',
+    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,

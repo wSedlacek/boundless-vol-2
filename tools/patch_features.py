@@ -150,26 +150,9 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
     ),
     FeaturePatch(
-        id='battle_bg_3d',
-        name='3D Animated Battle Backgrounds + Toggle',
-        source='src/battle_bg_3d.c',
-        al6_data_ptr_patches=(
-            (0x022351BC, 0x0223500C, 'OPT_STR_3D_TITLE'),
-            (0x022351C0, 0x02235022, 'OPT_STR_3D_DESC'),
-        ),
-        ov_bl_hooks=(
-            (36, 0x021A1B08, 'Hook_3DBG_SaveBtlFieldStatus', 0x020173AC),
-            (36, 0x021A1DF6, 'Hook_3DBG_SetTrainerLocal',    0x020307FC),
-        ),
-        ov_byte_patches=(
-            (166, 0x0219CE82, b'\x01\x22', b'\x02\x22',
-             'OV 166 Heap 0x52 size 0x1000 -> 0x2000 for 84-entry a/1/5/1[0] (fixes post-battle OOM)'),
-        ),
-    ),
-    FeaturePatch(
-        id='enemy_ai',
-        name='Enemy Battle AI Overhaul',
-        source='src/ai_overhaul.c',
+        id='battle_ai',
+        name='Boundless Enemy AI Policy',
+        source='src/battle_ai.c + src/battle_ai_policy.c',
         ov_entry_hooks=(
             (167, 0x0219D604, 'Hook_AI_InitIllusionDisguise',    'f8b582b0'),
             (167, 0x021AB954, 'Hook_AI_CalcDamage',              'f0b58db0'),
@@ -250,30 +233,6 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (167, 0x02199AD0, 'Hook_Challenge_GetBattleStyle', NUZ_BATTLE_STYLE_ADDR),
             (167, 0x0219BDCE, 'Hook_Challenge_GetBattleStyle', NUZ_BATTLE_STYLE_ADDR),
             (167, 0x021B17C6, 'Hook_Challenge_NoBattleItems',  0x021B91B0),
-        ),
-    ),
-    FeaturePatch(
-        id='ability_modernization',
-        name='Deterministic Ability Modernization (11 Abilities)',
-        source='src/ability_modernization.c',
-        ov_bl_hooks=(
-            (167, 0x021B4B06, 'Hook_CheckCanSwitch_RunAway', 0x01FFFAF0),
-            (167, 0x021C2382, 'Hook_HarvestIsBerryOrHerb',   0x02026BF4),
-        ),
-        ov_entry_hooks=(
-            (167, 0x021BE4D4, 'Hook_CommonLowHPBoostAbility', 'f8b5061c'),
-        ),
-        ov_ptr_hooks=(
-            (167, 0x021D8134, 'Hook_EventAddHeatproof',  0x021C00C5),
-            (167, 0x021D7FAC, 'Hook_EventAddRivalry',    0x021BE905),
-            (167, 0x021D81FC, 'Hook_EventAddTruant',     0x021C0621),
-            (167, 0x021D82CC, 'Hook_EventAddHeavyMetal', 0x021C2405),
-            (167, 0x021D82D4, 'Hook_EventAddLightMetal', 0x021C242D),
-            (167, 0x021D8274, 'Hook_EventAddPickup',     0x021C13F5),
-        ),
-        ov_byte_patches=(
-            (167, 0x021BE96C, b'\x33\x13', b'\xcd\x14', 'Iron Fist 1.2x -> 1.3x'),
-            (167, 0x021C1DD2, b'\x03\x21', b'\x04\x21', 'Regenerator 1/3 -> 1/4 HP'),
         ),
     ),
     FeaturePatch(
@@ -599,6 +558,13 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
 # ============================================================================
 # Registry Conflict Detection & Aggregated Accessors
 # ============================================================================
+
+# Private extensions participate in the same overlap and symbol validation.
+from tools.local_extensions import load_local_extension
+_local_extension = load_local_extension()
+if _local_extension is not None:
+    LAYER1_FEATURES += tuple(_local_extension.FEATURES)
+
 
 def validate_feature_registry(
     features: tuple[FeaturePatch, ...] = LAYER1_FEATURES,

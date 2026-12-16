@@ -323,8 +323,9 @@ static void type_overlay_free(void) {
     s->gauge = (void*)0;
 }
 
-extern void ai_reset_revealed_moves(void);
 static void qt_clear_hud(void);
+
+extern void ai_reset_revealed_moves(void);
 
 __attribute__((used))
 void c_hook_battle_info_gauge_exit(void* gauge) {
@@ -656,7 +657,27 @@ static void eff_load_palette(void) {
     }
 }
 
-extern int ai_is_sound_or_bulletproof_blocked(uint32_t moveId, uint32_t abil);
+/* Display-only immunity checks, independent of enemy decision making. */
+static int hud_move_is_blocked(uint32_t move, uint32_t ability) {
+    if (ability == 43u) /* Soundproof: native sound flag */
+        return ((uint32_t (*)(uint32_t, uint32_t))0x02021411u)(move, 8u) != 0;
+    if (ability == 171u) { /* Bulletproof */
+        switch (move) {
+            case 121: case 140: case 188: case 190: case 247: case 301:
+            case 311: case 331: case 350: case 360: case 396: case 402:
+            case 411: case 412: case 426: case 439: case 443: case 486:
+            case 491: case 545: case 676: return 1;
+        }
+    }
+    if (ability == 274u) { /* Wind Rider */
+        switch (move) {
+            case 16: case 18: case 59: case 177: case 196: case 239:
+            case 257: case 314: case 318: case 366: case 403: case 466:
+            case 542: case 572: case 584: return 1;
+        }
+    }
+    return 0;
+}
 
 __attribute__((noinline))
 static uint32_t eff_single_type(uint32_t moveType, uint16_t moveId, uint32_t defType,
@@ -719,7 +740,7 @@ static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId,
     if (aab == 104u || aab == 163u || aab == 164u) return eff;
     uint32_t ab = B2_OV167_GetBattleMonStat(mon, 0x11u);
     if (ab == 25u /* Wonder Guard */) return (eff >= 4u) ? eff : 0u;
-    if (ai_is_sound_or_bulletproof_blocked(moveId, ab)) return 0u;
+    if (hud_move_is_blocked(moveId, ab)) return 0u;
     /* Iron Ball & Thousand Arrows ground Levitate/Eelevate targets */
     if (moveType == 4u && (defItem == 278u || moveId == 614u) && (ab == 26u || ab == ABIL_EELEVATE)) return eff;
     uint16_t key = (uint16_t)((moveType << 10) | ab);

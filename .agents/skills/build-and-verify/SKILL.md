@@ -48,7 +48,7 @@ make release-cia-local        # also stages chunks in web/public/patcher/release
 
 ```sh
 make setup             # Create .venv (ndspy, capstone, pillow) and verify LLVM/xdelta3
-make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless_black2.nds & cascade_white.nds
+make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless_black2.nds
 make payload           # Compile src/*.c + src/*.s -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin
 make rom               # Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds)
 make verify            # Exhaustive ARM9/overlay/NitroFS verification on Layer 1

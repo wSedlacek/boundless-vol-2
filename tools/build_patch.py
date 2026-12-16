@@ -10,7 +10,7 @@ Builds a Boundless Black 2 v1.1.0 ROM enhanced with seven feature suites:
   3. Complete Trainers & Legendary OST Patch (V25)
   4. Battle Scan (hold L/R when opening Pokémon/Summary in battle to inspect enemy teams)
   5. 3D Animated Battle Backgrounds (all Unova locations up through Clay split)
-  6. Enemy Battle AI Overhaul (A2_AIChanges.dll + remapped a/1/6/9 Battle AI scripts)
+  6. Boundless Enemy AI Policy hooks (native a/1/6/9 scripts + src/battle_ai*.c)
   7. Overworld Encounters (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
      chained cleanly with Boundless Collection r29.1's wild-battle/Nuzlocke hook @ 0x02234440)
 
@@ -694,23 +694,7 @@ def patch_mega_evolve_button(raw_1017: bytes) -> bytes:
     return body + bytes(len(raw_1017) - len(body))
 
 # Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
-ABILITY_DESC_UPDATES = {
-    50:  'Cannot be trapped; sure wild getaway.',
-    53:  'May pick up items; recovers own used item on switch.',
-    54:  "Can't use damaging moves on consecutive turns.",
-    65:  'Powers up Grass moves; boosted further in a pinch.',
-    66:  'Powers up Fire moves; boosted further in a pinch.',
-    67:  'Powers up Water moves; boosted further in a pinch.',
-    68:  'Powers up Bug moves; boosted further in a pinch.',
-    79:  'Powers up moves against foes sharing a type.',
-    85:  'Weakens Fire-type moves and prevents burns.',
-    89:  'Greatly boosts the power of punching moves.',
-    134: 'Boosts Defense and weight, but lowers Speed.',
-    135: 'Boosts Speed and lowers weight and Defense.',
-    139: 'May recycle a used Berry or Herb each turn.',
-    144: 'Restores 1/4 max HP when withdrawn from battle.',
-}
-
+ABILITY_DESC_UPDATES = {}
 
 INTRO_BW1_TEXT_UPDATES: dict[int, list[int]] = {
     49: [ord(ch) for ch in 'Which Trainer would you like to be?'] + [0xF000, 0xBE01, 0x0000],
@@ -1169,88 +1153,6 @@ def build_wii_cheat_menu_script(orig_856: bytes) -> bytes:
     out.extend(buf)
     return bytes(out)
 
-# Cascade White -> Boundless Black 2 ID remapping for a/1/6/9[0, 1, 2, 3, 7]
-CW_TO_BB2_MOVE_MAP = {
-    21:  693,     # Brutal Swing
-    25:  667,     # High Horsepower
-    49:  0xFFFF,  # Scorching Swarm (CW custom)
-    102: 917,     # Psychic Noise (BB2 v1.1.0 + Def v1.1.0.5)
-    180: 591,     # Diamond Storm
-    186: 577,     # Draining Kiss
-    271: 0xFFFF,  # Weather Crash (CW custom)
-    272: 839,     # Barb Barrage (BB2 v1.1.0 + Def v1.1.0.5)
-    289: 837,     # Victory Dance (BB2 v1.1.0 + Def v1.1.0.5)
-    295: 605,     # Dazzling Gleam
-    301: 586,     # Boomburst
-    316: 598,     # Eerie Impulse
-    364: 590,     # Confide
-    379: 572,     # Petal Blizzard
-    384: 875,     # Psyblade (BB2 v1.1.0 + Def v1.1.0.5)
-    385: 691,     # Clanging Scales (BB2 v1.1.0 + Def v1.1.0.5)
-    485: 815,     # Scorching Sands
-    493: 707,     # Stomping Tantrum
-}
-
-CW_TO_BB2_ABIL_MAP = {
-    6:   171,     # Bulletproof
-    12:  206,     # Galvanize
-    15:  0xFFFF,  # Thunder Armor (CW custom)
-    21:  273,     # Well-Baked Body
-    51:  274,     # Wind Rider
-    77:  202,     # Slush Rush
-    102: 169,     # Fur Coat
-    105: 0xFFFF,  # Moisturize (CW custom)
-    140: 0xFFFF,  # Permafrost (CW custom)
-}
-
-CW_TO_BB2_ITEM_MAP = {
-    160: 0xFFFF,  # Maranga Berry (not in BB2)
-    162: 0xFFFF,  # Kee Berry (not in BB2)
-    206: 0xFFFF,  # Roseli Berry (not in BB2)
-    223: 0xFFFF,  # Ability Drill (CW custom)
-    291: 815,     # Weakness Policy
-    293: 816,     # Safety Goggles
-    305: 0xFFFF,  # Tera W-Policy (CW custom)
-    310: 0xFFFF,  # Tera Drill (CW custom)
-}
-
-CW_AI_OPCODE_INFO = {
-    0:(2,True),  1:(2,True),  2:(2,True),  3:(2,True),  4:(1,False), 5:(3,True),
-    6:(3,True),  7:(3,True),  8:(3,True),  9:(2,True),  10:(2,True), 11:(3,True),
-    12:(3,True), 13:(2,True), 14:(2,True), 15:(3,True), 16:(3,True), 17:(3,True),
-    18:(3,True), 19:(2,True), 20:(2,True), 21:(2,True), 22:(2,True), 23:(2,True),
-    24:(2,True), 25:(2,True), 26:(2,True), 27:(2,True), 28:(2,True), 29:(1,True),
-    30:(1,True), 31:(0,False),32:(1,False),33:(0,False),34:(1,False),35:(1,False),
-    36:(2,True), 37:(2,True), 38:(2,True), 39:(1,False),40:(0,False),41:(0,False),
-    42:(1,False),43:(0,False),44:(2,True), 45:(2,True), 46:(2,True), 47:(0,False),
-    48:(2,True), 49:(2,True), 50:(4,True), 51:(4,True), 52:(4,True), 53:(4,True),
-    54:(2,True), 55:(2,True), 56:(3,True), 57:(3,True), 58:(3,True), 59:(3,True),
-    60:(0,False),61:(0,False),62:(0,False),63:(0,False),64:(1,False),65:(1,False),
-    66:(1,True), 67:(1,False),68:(1,True), 69:(0,False),70:(0,False),71:(1,False),
-    72:(0,False),73:(0,False),74:(0,False),75:(1,False),76:(1,True), 77:(0,False),
-    78:(2,True), 79:(1,True), 80:(1,True), 81:(1,True), 82:(2,False),83:(2,False),
-    84:(2,True), 85:(3,True), 86:(2,True), 87:(2,False),88:(2,True), 89:(1,True),
-    90:(1,False),91:(0,False),92:(2,True), 93:(0,False),94:(0,False),95:(1,False),
-    96:(1,True), 97:(2,True), 98:(1,True), 99:(3,True), 100:(1,True),101:(2,False),
-    102:(0,False),103:(0,False),104:(0,False),105:(1,True),106:(2,True),107:(2,True),
-    108:(1,False),109:(2,True),110:(1,False),111:(2,True),112:(2,True),113:(2,True),
-    114:(2,True),115:(3,True),116:(2,True),117:(2,True),118:(2,True),119:(2,True),
-}
-
-AI_RESULT_SETTERS = {
-    35: 'MOVE', 40: 'MOVE',
-    41: 'EFFECT',
-    42: 'ABILITY',
-    64: 'ITEM',
-    65: 'ITEM_EFF', 90: 'ITEM_EFF',
-    32: 'TYPE', 33: 'TYPE',
-    31: 'OTHER', 34: 'OTHER', 39: 'OTHER', 47: 'OTHER', 67: 'OTHER',
-    69: 'OTHER', 70: 'OTHER', 71: 'OTHER', 73: 'OTHER', 74: 'OTHER',
-    75: 'OTHER', 82: 'OTHER', 83: 'OTHER', 87: 'OTHER', 91: 'OTHER',
-    93: 'OTHER', 94: 'OTHER', 95: 'OTHER', 101: 'OTHER', 108: 'OTHER', 110: 'OTHER',
-}
-
-
 def blz_decompress(raw: bytes) -> bytes:
     """Standard NDS MIi_UncompressBackward (handles non-0xFF padding bytes)."""
     size_and_top, extra = struct.unpack_from('<II', raw, len(raw) - 8)
@@ -1602,95 +1504,6 @@ def load_payload_symbols() -> dict[str, int]:
     syms['Hook_OW_FieldInit']     = OW_NEW_AL6_BASE + (0x0221FD1C - OW_OLD_AL6_BASE)
     syms['Hook_OW_WildEncounter'] = OW_NEW_AL6_BASE + (0x0221FDA4 - OW_OLD_AL6_BASE)
     return syms
-
-
-def remap_ai_script(raw: bytes, script_idx: int) -> tuple[bytes, int]:
-    """CFG-traverse a Cascade White Battle AI script and remap CW-repurposed IDs to BB2 IDs in-place."""
-    buf = bytearray(raw)
-    visited = set()
-    work = [(0, 'NONE')]
-    patches: dict[int, tuple[str, int, int]] = {}
-
-    def record(off: int, kind: str, old_val: int):
-        mp = {'MOVE': CW_TO_BB2_MOVE_MAP, 'ABILITY': CW_TO_BB2_ABIL_MAP, 'ITEM': CW_TO_BB2_ITEM_MAP}[kind]
-        if old_val in mp:
-            new_val = mp[old_val]
-            if off in patches:
-                assert patches[off] == (kind, old_val, new_val)
-            else:
-                patches[off] = (kind, old_val, new_val)
-
-    while work:
-        pc, rk = work.pop()
-        while (pc, rk) not in visited:
-            assert 0 <= pc and pc + 2 <= len(buf)
-            visited.add((pc, rk))
-            op = struct.unpack_from('<H', buf, pc)[0]
-            assert op in CW_AI_OPCODE_INFO
-            n, jumps = CW_AI_OPCODE_INFO[op]
-            assert pc + 2 + 4 * n <= len(buf)
-            args = [struct.unpack_from('<i', buf, pc + 2 + 4 * i)[0] for i in range(n)]
-            next_pc = pc + 2 + 4 * n
-
-            if op in AI_RESULT_SETTERS:
-                rk = AI_RESULT_SETTERS[op]
-
-            if op in (56, 57):
-                record(pc + 6, 'MOVE', args[1])
-            elif op == 83:
-                record(pc + 6, 'ABILITY', args[1])
-            elif op == 85:
-                record(pc + 6, 'ITEM', args[1])
-            elif op in (19, 20, 21, 22, 23, 24, 36, 37):
-                if rk in ('MOVE', 'ABILITY', 'ITEM'):
-                    record(pc + 2, rk, args[0])
-            elif op in (27, 28):
-                taddr = (pc + 6) + args[0]
-                tp = taddr
-                while tp + 4 <= len(buf):
-                    v = struct.unpack_from('<I', buf, tp)[0]
-                    if v == 0xFFFFFFFF:
-                        break
-                    if rk in ('MOVE', 'ABILITY', 'ITEM'):
-                        record(tp, rk, v)
-                    tp += 4
-                work.append((next_pc + args[1], rk))
-                pc = next_pc
-                continue
-
-            if op == 115:
-                taddr = next_pc + args[2]
-                count = args[1]
-                for k in range(count + 1):
-                    if taddr + 4 * k + 4 <= len(buf):
-                        rel = struct.unpack_from('<i', buf, taddr + 4 * k)[0]
-                        work.append((taddr + rel, rk))
-                break
-            elif op == 76:
-                pc = next_pc + args[0]
-            elif op == 77:
-                break
-            else:
-                if jumps and n > 0:
-                    work.append((next_pc + args[-1], rk))
-                pc = next_pc
-
-    for off, (kind, old_v, new_v) in sorted(patches.items()):
-        cur = struct.unpack_from('<I', buf, off)[0]
-        assert cur == old_v
-        struct.pack_into('<I', buf, off, new_v)
-
-    # Fix upstream Cascade White dead-AND bug in Basic AI a/1/6/9[0] @ 0x0246..0x0259:
-    # `GetAbility(0); IfNotEqual(157, +122); IfNotEqual(142, +112)` could never be true
-    # (no mon has both Sap Sipper 157 and Overcoat 142 simultaneously), rendering the entire
-    # Sap Sipper powder-move penalty block unreachable. Overcoat is already handled at 0x016A.
-    if script_idx == 0 and len(buf) >= 0x025A:
-        op1, ab1 = struct.unpack_from('<HI', buf, 0x0246)
-        op2, ab2 = struct.unpack_from('<HI', buf, 0x0250)
-        if op1 == 22 and ab1 == 157 and op2 == 22 and ab2 == 142:
-            struct.pack_into('<I', buf, 0x0252, 157)
-
-    return bytes(buf), len(patches)
 
 
 def extract_autoloads(a9: bytes, base_ram: int = 0x02004000):
@@ -2360,17 +2173,15 @@ def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[byte
 
 
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
-                rom_cw: ndspy.rom.NintendoDSRom, rom_def: ndspy.rom.NintendoDSRom,
+                rom_def: ndspy.rom.NintendoDSRom,
                 rom_bw1: ndspy.rom.NintendoDSRom, *, include_3d_bgs: bool = True):
-    """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, optional 3D Backgrounds (a/0/1/1 & a/1/5/1), and remapped AI scripts (a/1/6/9)."""
+    """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, optional 3D Backgrounds (a/0/1/1 & a/1/5/1), and retain native battle AI scripts (a/1/6/9)."""
     # 1. a/0/0/2: Battle Scan [2] + Definitive battle message [17, 19], TM120-125 [63, 64], Move descs/names [402, 403]
     fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
-    fid_002_cw = rom_cw.filenames.idOf('a/0/0/2')
     fid_002_def = rom_def.filenames.idOf('a/0/0/2')
     n002_bb = ndspy.narc.NARC(rom_bb.files[fid_002_bb])
-    n002_cw = ndspy.narc.NARC(rom_cw.files[fid_002_cw])
     n002_def = ndspy.narc.NARC(rom_def.files[fid_002_def])
-    n002_bb.files[2] = bytes(n002_cw.files[2])
+    n002_bb.files[2] = patch_gen5_text_table(bytes(n002_bb.files[2]), {0x6C: "That's not your Pokémon!"})
     for idx in DEF_002_MOVE_INDICES:
         n002_bb.files[idx] = bytes(n002_def.files[idx])
     n002_bb.files[54] = patch_gen5_text_table(bytes(n002_bb.files[54]), INTRO_BW1_TEXT_UPDATES)
@@ -2448,95 +2259,8 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     print('  Patched Battle Mega Evolve Button (a/0/6/5[1017]): 80x48 bottom-left Gen 5 hex button + 32x32 Rotation medallion')
 
     if include_3d_bgs:
-        # 2. a/0/1/1
-        fid_011_bb = rom_bb.filenames.idOf('a/0/1/1')
-        fid_011_cw = rom_cw.filenames.idOf('a/0/1/1')
-        n011_bb = ndspy.narc.NARC(rom_bb.files[fid_011_bb])
-        n011_cw = ndspy.narc.NARC(rom_cw.files[fid_011_cw])
-        assert len(n011_bb.files) == 593 and len(n011_cw.files) == 870
-        assert n011_bb.files[572] == n011_cw.files[572]
-        FILE_SHIFT = 20
-        for i in range(573, len(n011_cw.files)):
-            n011_bb.files.append(bytes(n011_cw.files[i]))
-        assert len(n011_bb.files) == 890
-        rom_bb.files[fid_011_bb] = n011_bb.save()
-        print(f'  Merged a/0/1/1: 593 -> {len(n011_bb.files)} files (+{FILE_SHIFT} shift)')
-
-        # 3. a/1/5/1
-        fid_151_bb = rom_bb.filenames.idOf('a/1/5/1')
-        fid_151_cw = rom_cw.filenames.idOf('a/1/5/1')
-        n151_bb = ndspy.narc.NARC(rom_bb.files[fid_151_bb])
-        n151_cw = ndspy.narc.NARC(rom_cw.files[fid_151_cw])
-
-        f1_bb = bytearray(n151_bb.files[1])
-        f1_cw = bytes(n151_cw.files[1])
-        assert len(f1_bb) == 48 * 64 and len(f1_cw) == 117 * 64
-        for entry_idx in range(47, 117):
-            entry = bytearray(f1_cw[entry_idx * 64 : (entry_idx + 1) * 64])
-            for pos in range(0, 64, 2):
-                v = struct.unpack_from('<H', entry, pos)[0]
-                if v != 0xFFFF and v >= 573:
-                    v += FILE_SHIFT
-                    assert v < 890
-                    struct.pack_into('<H', entry, pos, v)
-            f1_bb.extend(entry)
-        assert len(f1_bb) == 118 * 64
-
-        f2_bb = bytearray(n151_bb.files[2])
-        f2_cw = bytes(n151_cw.files[2])
-        assert len(f2_bb) == 36 * 66 and len(f2_cw) == 44 * 66 + 2
-        for entry_idx in range(35, 44):
-            raw_e = f2_cw[entry_idx * 66 : (entry_idx + 1) * 66]
-            assert struct.unpack_from('<H', raw_e, 0)[0] == 0
-            entry = bytearray(raw_e)
-            for pos in range(2, 66, 2):
-                v = struct.unpack_from('<H', entry, pos)[0]
-                if v != 0xFFFF and v >= 573:
-                    v += FILE_SHIFT
-                    assert v < 890
-                    struct.pack_into('<H', entry, pos, v)
-            f2_bb.extend(entry)
-        f2_bb.extend(b'\x00\x00')
-        assert len(f2_bb) == 45 * 66 + 2
-
-        f0_bb = bytearray(n151_bb.files[0])
-        f0_cw = bytes(n151_cw.files[0])
-        assert len(f0_bb) == 22 * 44 and len(f0_cw) == 83 * 44
-        for vid in (8, 15, 20):
-            f0_bb[vid * 44 : (vid + 1) * 44] = f0_cw[vid * 44 : (vid + 1) * 44]
-        for cw_bg in range(21, 83):
-            e = bytearray(f0_cw[cw_bg * 44 : (cw_bg + 1) * 44])
-            for j in range(2, 22):
-                if e[j] != 0xFF and e[j] >= 47:
-                    e[j] += 1
-            for j in range(22, 42):
-                if e[j] != 0xFF and e[j] >= 35:
-                    e[j] += 1
-            f0_bb.extend(e)
-        assert len(f0_bb) == 84 * 44
-
-        n151_bb.files[0] = bytes(f0_bb)
-        n151_bb.files[1] = bytes(f1_bb)
-        n151_bb.files[2] = bytes(f2_bb)
-        rom_bb.files[fid_151_bb] = n151_bb.save()
-        print('  Merged a/1/5/1: bgIDs 22->84, modelSets 48->118, pedestalSets 36->45')
-    else:
-        print('  Skipped 3D Battle Backgrounds (--no-3d-bgs): kept native BB2 a/0/1/1 (593 files) & a/1/5/1 (22 bgIDs)')
-
-    # 4. a/1/6/9
-    fid_169_bb = rom_bb.filenames.idOf('a/1/6/9')
-    fid_169_cw = rom_cw.filenames.idOf('a/1/6/9')
-    n169_bb = ndspy.narc.NARC(rom_bb.files[fid_169_bb])
-    n169_cw = ndspy.narc.NARC(rom_cw.files[fid_169_cw])
-    assert len(n169_bb.files) == 14 and len(n169_cw.files) == 14
-    total_remaps = 0
-    for idx in (0, 1, 2, 3, 7):
-        remapped, cnt = remap_ai_script(bytes(n169_cw.files[idx]), idx)
-        n169_bb.files[idx] = remapped
-        total_remaps += cnt
-        print(f'  Merged a/1/6/9[{idx}]: {len(remapped)} B ({cnt} CW->BB2 ID remaps applied)')
-    rom_bb.files[fid_169_bb] = n169_bb.save()
-    print(f'  Total Battle AI script ID remaps: {total_remaps}')
+        from tools.local_extensions import load_local_extension
+        load_local_extension().apply(rom_bb)
 
     # 5. SELECT Quick Menu (10091 in a/0/5/6[1244], a/0/0/3[479]) & Home Wii Infinite Repel unlock (a/0/5/6[856], a/0/0/3[173])
     fid_003_bb = rom_bb.filenames.idOf('a/0/0/3')
@@ -2626,10 +2350,14 @@ def main():
     parser.add_argument('--out', default=None,
                         help='Output ROM path (default: roms/boundless_black2_enhanced.nds, or *_no3d.nds with --no-3d-bgs)')
     parser.add_argument('--no-3d-bgs', action='store_true',
-                        help='Omit Cascade White 3D battle backgrounds (a/0/1/1 & a/1/5/1) and disable 3D backdrop hooks/menu row')
+                        help='Use native battle backgrounds')
     args = parser.parse_args()
-    include_3d_bgs = not args.no_3d_bgs
-    default_out = 'roms/boundless_black2_enhanced.nds' if include_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
+    from tools.local_extensions import validate_payload_configuration
+    validate_payload_configuration()
+    include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
+    if include_3d_bgs and (args.no_3d_bgs or not args.out):
+        parser.error('Local extensions require an explicit --out and cannot use --no-3d-bgs')
+    default_out = 'roms/boundless_black2_enhanced.nds' if not args.no_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
     out_rom = args.out or default_out
 
     print(f'=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters (3D BGs={include_3d_bgs}) ===')
@@ -2638,17 +2366,13 @@ def main():
     ost_c = load_ost_patch_data()
     ow_al6, ow_al7 = build_ow_encounters_blobs()
     syms = load_payload_symbols()
-    if not include_3d_bgs:
-        bg_flag_off = syms['BB2_HAS_3D_BACKDROPS'] - PAYLOAD_ADDR
-        assert struct.unpack_from('<I', payload_buf, bg_flag_off)[0] == 1
-        struct.pack_into('<I', payload_buf, bg_flag_off, 0)
     payload_bytes = bytes(payload_buf)
     feat_counts = validate_feature_registry(LAYER1_FEATURES, syms)
     hooks = collect_hooks(LAYER1_FEATURES)
     print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
     print(f'Validated {len(LAYER1_FEATURES)} disjoint Layer 1 features ({sum(feat_counts.values())} hook/patch sites, 0 collisions)')
 
-    print('\n=== Step 2: Apply Boundless Collection r29.1 & Definitive Edition bases & load Clean BB2 + Cascade White ===')
+    print('\n=== Step 2: Apply Boundless Collection r29.1 & Definitive Edition bases & load Clean BB2 ===')
     subprocess.run(
         ['xdelta3', '-f', '-d', '-B', '536870912', '-s', 'roms/boundless_black2.nds', COL_XDELTA_PATH, COL_BASE_ROM_PATH],
         check=True,
@@ -2660,7 +2384,6 @@ def main():
     )
     rom_bb    = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
     rom_clean = ndspy.rom.NintendoDSRom.fromFile('roms/boundless_black2.nds')
-    rom_cw    = ndspy.rom.NintendoDSRom.fromFile('roms/cascade_white.nds')
     rom_def   = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     rom_bw1   = ndspy.rom.NintendoDSRom.fromFile(str(bw1_path))
 
@@ -2671,7 +2394,7 @@ def main():
     patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, include_3d_bgs=include_3d_bgs)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
-    merge_narcs(rom_bb, rom_clean, rom_cw, rom_def, rom_bw1, include_3d_bgs=include_3d_bgs)
+    merge_narcs(rom_bb, rom_clean, rom_def, rom_bw1, include_3d_bgs=include_3d_bgs)
 
     # OST PWT music table (a/2/4/7, fid 594)
     pwt_fid = ost_c['pwtFID']

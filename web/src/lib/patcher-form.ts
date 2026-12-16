@@ -2,8 +2,6 @@ import type { PatchReleaseEntry, RomInspectResult } from './patcher-types';
 
 export const CLEAN_B2_SHA256 = '2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a';
 export const CLEAN_B2_SIZE = 536870912;
-export const CASCADE_W2_SHA256 = '184b2f953768806bdc2dda79dc99aae8cea059d43e270ceeea19db7c5e88e819';
-export const CASCADE_W2_SIZE = 319291392;
 
 export type BuildSource = 'hosted' | 'custom';
 export type OutputPlatform = 'nds-rom' | '3ds-cia';
@@ -59,7 +57,7 @@ export function pickInitialFormState(
 
 /**
  * Detects when the dropped ROM matches the *other* battle-background build option
- * (Cascade White 2 vs clean Black 2) so the UI can offer a 1-click toggle.
+ * so the UI can offer a matching build.
  */
 export function detectAlternateBuildOption(
   romInfo: RomInspectResult | null,
@@ -76,15 +74,6 @@ export function detectAlternateBuildOption(
     (romInfo.isTrimmed &&
       romInfo.virtualSize === CLEAN_B2_SIZE &&
       romInfo.paddedSha256 === CLEAN_B2_SHA256);
-  const isCw2 = romInfo.rawSha256 === CASCADE_W2_SHA256;
-
-  if (isCw2 && !use3dBackgrounds && resolvePatcherRelease(releases, platform, true)) {
-    return {
-      use3dBackgrounds: true,
-      label: 'Cascade White 2 v0.1.82 ROM',
-      actionLabel: 'Enable 3D Backgrounds →',
-    };
-  }
   if (isB2 && use3dBackgrounds && resolvePatcherRelease(releases, platform, false)) {
     return {
       use3dBackgrounds: false,

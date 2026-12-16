@@ -67,7 +67,7 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
   - **Verdict for our Redux:** Adopt the **chess-puzzle rigor** of `Radical Red Normal` & `Run & Bun`, and **REJECT** asymmetric Hardcore bans and legendary spam on standard Gym Leaders. Both sides should obey the exact same rules of Pokémon!
 
 ### Lever 6: Transparent, Deterministic AI (Chess vs. Input-Reading)
-- **`Run & Bun` (Croven/dekzeh AI)** & **`Cascade White 2` (`a/1/6/9`)** both succeed because their AI is **smart AND deterministic**:
+- **`Run & Bun` (Croven/dekzeh AI)** & **`Cascade White 2`** both succeed in research because their AI is **smart AND deterministic**:
   - Evaluates exact KO thresholds, switch-in matchups, immunity abilities, `Unaware`, reserve stronger moves (`Volt Switch`/`U-turn`), priority necessity, and Doubles ally synergy — **without cheating by reading the player's button input after selection**.
   - Paired with **`Battle Scan`** (already built into BB2 Enhanced!), the player can inspect enemy stats/abilities/moves in-battle and make informed chess decisions rather than blind guesses.
 
@@ -85,7 +85,7 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
 | **Battle Rules** | Forced Set & No Bag Items in Normal/Challenge; full-game Edge EXP caps ON in Normal/Challenge (OFF in Easy); symmetric rules for player & AI | Asymmetric bans forbidding player `Protect`/Weather/Setup while bosses get permanent un-clearable fields |
 | **Enemy Items** | `Focus Sash`, `Type-Resist Berries`, `Lum`/`Sitrus`, `Eviolite`, `Leftovers`, `Air Balloon`, `White/Power Herb`, `Assault Vest`, `Choice`/`Life Orb`, `Custap + Sturdy` | `Bright Powder`, `Lax Incense`, `Quick Claw`, `King's Rock` flinch cheese |
 | **Enemy Moves** | `2.8–3.2` coverage types/mon, pivots, hazards, priority, weather/terrain/TR, `Defiant`/`Unaware`/`Clear Smog` anti-cheese | OHKO moves (`Sheer Cold`/`Fissure`/`Horn Drill`), `Double Team`/`Minimize`, `Swagger` confusion RNG |
-| **AI & Information** | Deterministic `Cascade White AI` + visible `Battle Scan` info; Doubles ally-synergy combos | Input-reading AI that peeks at the player's chosen action after selection |
+| **AI & Information** | Boundless AI policy (difficulty-gated knowledge, hazard-aware switching) + visible `Battle Scan`; Doubles ally-synergy combos | Input-reading AI that peeks at the player's chosen action after selection |
 | **Boss Scaling** | Escalate via **team size, BST/evolution stage, synergy tightness, survival items, and IVs** across Easy → Normal → Challenge | Random Box Legendaries (`Ho-Oh`, `Magearna`, `Zeraora`) dropped onto mid-game Gym Leaders |
 | **Player Tools** | Curated encounters (`10–15`/loc), Tier 1–2 tactical TMs before the milestone that tests them, affordable tutors, accessible Egg Moves | Locking core counterplay (`Protect`, `Taunt`, `Roar`, `U-turn`) behind BP/Shard grind or Postgame |
 

@@ -7,8 +7,8 @@ Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
 Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
-Modifies ONLY data NARCs (27 NARCs) — ZERO ARM9 or overlay bytes — preserving
-100% of Layer 1 Base Enhanced engine features (including built-in Nuzlocke Challenge)!
+Modifies 27 data NARCs and installs the Redux-only ability rules in reserved
+ARM9 space with OV 167 hooks. Layer 1 Base Enhanced retains native abilities.
 """
 from __future__ import annotations
 
@@ -21,8 +21,9 @@ import ndspy.narc
 
 from tools.build_patch import (
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
-    crc16_modbus,
+    crc16_modbus, patch_gen5_text_table,
 )
+from tools.redux_abilities import install_ability_rules, ABILITY_DESCRIPTIONS
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
@@ -360,6 +361,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n002.files[396] = patch_gen5_dialogue_table(bytes(n002.files[396]), {
         312: "Eelevate, huh... Pokémon with this Ability float, so they are immune to most Ground-type moves. What's more... When it knocks out a Pokémon, its highest stat goes up.",
     })
+    n002.files[375] = patch_gen5_text_table(bytes(n002.files[375]), ABILITY_DESCRIPTIONS)
     rom.files[fid_002] = n002.save()
     print(
         f'  Patched a/0/0/2[396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
@@ -398,6 +400,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     print(f'=== Step 8: Save Layer 2 Redux ROM to {out_rom_path} ===')
     os.makedirs(os.path.dirname(out_rom_path), exist_ok=True)
     rom.pad200 = bytes(rom.pad200[:0x3E00])
+    install_ability_rules(rom)
     ntr_data = bytearray(rom.save(updateDeviceCapacity=True))
     assert len(ntr_data) <= TWL_NEW_BASE, (
         f'Packed NTR ROM ({len(ntr_data):#x}) exceeds TWL_NEW_BASE ({TWL_NEW_BASE:#x})!'
