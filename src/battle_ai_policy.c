@@ -64,3 +64,118 @@ int bai_status_or_damage_blocked(uint32_t move_type, int damaging, int powder, i
                      def_ability == 296u /* Armor Tail */)) return 1;
     return 0;
 }
+
+void bai_reveal_reset(BaiRevealState *st) {
+    if (!st) return;
+    st->battle_key = 0u;
+    for (uint32_t i = 0u; i < BAI_REVEAL_BUCKETS * BAI_REVEAL_SLOTS; ++i)
+        st->moves[i] = 0u;
+}
+
+int bai_reveal_observe(BaiRevealState *st, uintptr_t battle_key, uint32_t mon_bucket,
+                       uint16_t prev_move, uint16_t candidate) {
+    if (!st) return 0;
+    if (battle_key == 0u || battle_key != st->battle_key) {
+        bai_reveal_reset(st);
+        st->battle_key = battle_key;
+    }
+    if (mon_bucket >= BAI_REVEAL_BUCKETS) mon_bucket = 0u;
+    uint16_t *row = &st->moves[mon_bucket * BAI_REVEAL_SLOTS];
+    uint16_t prev = prev_move;
+    int revealed = 0;
+    for (uint32_t j = 0u; j < BAI_REVEAL_SLOTS; ++j) {
+        if (prev != 0u && (row[j] == prev || row[j] == 0u)) {
+            row[j] = prev;
+            prev = 0u;
+        }
+        if (candidate != 0u && row[j] == candidate) revealed = 1;
+    }
+    return revealed;
+}
+
+static BaiRevealState s_ai_rev;
+
+BaiRevealState *ai_reveal_state(void) {
+    return &s_ai_rev;
+}
+
+__attribute__((used))
+void ai_reset_revealed_moves(void) {
+    bai_reveal_reset(&s_ai_rev);
+}
+
+int bai_usable_pivot_blocks_hard_switch(int is_pivot, uint32_t pp, int status_pivot,
+                                        uint32_t forecast_dmg) {
+    if (!is_pivot || pp == 0u) return 0;
+    if (status_pivot) return 1;
+    return forecast_dmg > 0u;
+}
+
+int bai_walled_switch_tier(uint32_t max_dmg, int32_t opp_max_hp) {
+    if (opp_max_hp <= 0) return BAI_WALL_STAY;
+    if ((int32_t)(max_dmg * 10u) < opp_max_hp) return BAI_WALL_SOFT;
+    if ((int32_t)(max_dmg * 6u) < opp_max_hp) return BAI_WALL_MED;
+    if ((int32_t)(max_dmg * 4u) < opp_max_hp) return BAI_WALL_MILD;
+    return BAI_WALL_STAY;
+}
+
+int bai_walled_switch_roll_ok(int tier, int32_t turns_out, int roll_1_to_100) {
+    if (tier == BAI_WALL_SOFT)
+        return turns_out > 0 && roll_1_to_100 <= (int)(turns_out * 4 + 9);
+    if (tier == BAI_WALL_MED)
+        return turns_out > 2 && roll_1_to_100 < (int)(turns_out + 5);
+    if (tier == BAI_WALL_MILD)
+        return turns_out > 3 && roll_1_to_100 < (int)(turns_out + 1);
+    return 0;
+}
+
+int bai_choiced_switch_desire(uint32_t dmg, int32_t opp_cur_hp, int32_t opp_max_hp) {
+    if (dmg == 0u) return BAI_SWITCH_IF_REPLACEMENT;
+    if ((int32_t)(dmg << 1) >= opp_cur_hp) return BAI_SWITCH_STAY; /* Can 2HKO */
+    if (opp_max_hp <= 0) return BAI_SWITCH_STAY;
+    if ((int32_t)(dmg * 10u) <= opp_max_hp) return BAI_SWITCH_IF_REPLACEMENT;
+    if ((int32_t)(dmg * 5u) <= opp_max_hp) return BAI_SWITCH_ROLL_75;
+    if ((int32_t)(dmg * 3u) <= opp_max_hp) return BAI_SWITCH_ROLL_60;
+    return BAI_SWITCH_STAY;
+}
+
+int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp) {
+    return forecast_dmg >= def_hp && def_hp > 0;
+}
+
+int32_t bai_opp_ko_check_damage(int32_t forecast_dmg, int32_t user_adj_speed, int32_t opp_speed) {
+    if (user_adj_speed < opp_speed) return forecast_dmg << 1;
+    return forecast_dmg;
+}
+
+int bai_setup_speed_boost_kind(uint32_t move_id) {
+    /* Agility 97, Shell Smash 504, Shift Gear 508, Autotomize 475, Rock Polish 397, Tailwind 366 */
+    if (move_id == 97u || move_id == 504u || move_id == 508u ||
+        move_id == 475u || move_id == 397u || move_id == 366u)
+        return BAI_SPEED_BOOST_DOUBLE;
+    /* Dragon Dance 349, Quiver Dance 483, Flame Charge 488, Rapid Spin 229,
+       Scale Shot 799, Trailblaze 885 */
+    if (move_id == 349u || move_id == 483u || move_id == 488u ||
+        move_id == 229u || move_id == 799u || move_id == 885u)
+        return BAI_SPEED_BOOST_PLUS_50;
+    return BAI_SPEED_BOOST_NONE;
+}
+
+int32_t bai_adjust_speed_for_setup(int boost_kind, int32_t speed) {
+    if (boost_kind == BAI_SPEED_BOOST_DOUBLE) return speed << 1;
+    if (boost_kind == BAI_SPEED_BOOST_PLUS_50) return speed + (speed >> 1);
+    return speed;
+}
+
+uint32_t bai_multihit_scale_vs_disguise(uint32_t power_scale, uint32_t hit_count,
+                                        int disguise_intact, int mold_breaker) {
+    if (mold_breaker || !disguise_intact || hit_count <= 1u || power_scale < 0x2000u)
+        return power_scale;
+    return power_scale - 0x1000u;
+}
+
+int32_t bai_apply_immunity_score_penalty(int32_t score, int blocked) {
+    if (!blocked) return score;
+    int32_t sc = score - 20;
+    return (sc < 0) ? 0 : sc;
+}

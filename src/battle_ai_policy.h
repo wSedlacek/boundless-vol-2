@@ -1,5 +1,6 @@
 #ifndef BOUNDLESS_BATTLE_AI_POLICY_H
 #define BOUNDLESS_BATTLE_AI_POLICY_H
+#include <stddef.h>
 #include <stdint.h>
 
 /* Boundless AI policy contracts (Layer 1). Pure rules for native-script hooks. */
@@ -8,6 +9,27 @@ enum {
     BAI_DIFF_EASY = 0,
     BAI_DIFF_NORMAL = 1,
     BAI_DIFF_CHALLENGE = 2,
+};
+
+enum {
+    BAI_SPEED_BOOST_NONE = 0,
+    BAI_SPEED_BOOST_DOUBLE = 1,   /* Agility / Shell Smash / Shift Gear / … */
+    BAI_SPEED_BOOST_PLUS_50 = 2,  /* Dragon Dance / Quiver Dance / … */
+};
+
+/* Choiced / walled switch outcomes before replacement existence is checked. */
+enum {
+    BAI_SWITCH_STAY = 0,
+    BAI_SWITCH_IF_REPLACEMENT = 1, /* Switch whenever a better mon exists */
+    BAI_SWITCH_ROLL_75 = 2,        /* Switch if replacement exists and roll > 24 */
+    BAI_SWITCH_ROLL_60 = 3,        /* Switch if replacement exists and roll > 39 */
+};
+
+enum {
+    BAI_WALL_STAY = 0,
+    BAI_WALL_SOFT = 1,   /* maxDmg*10 < maxHP — needs turnsOut > 0 */
+    BAI_WALL_MED = 2,    /* maxDmg*6 < maxHP — needs turnsOut > 2 */
+    BAI_WALL_MILD = 3,   /* maxDmg*4 < maxHP — needs turnsOut > 3 */
 };
 
 /* Difficulty move-knowledge filter used by threat/category forecasts. */
@@ -29,6 +51,53 @@ int bai_status_or_damage_blocked(uint32_t move_type, int damaging, int powder, i
 /* Shared Soundproof / Bulletproof / Wind Rider helper used by AI forecasts. */
 int ai_is_sound_or_bulletproof_blocked(uint32_t move_id, uint32_t ability);
 
+/* ---- Revealed-move memory (exact IDs; Transform/Mimic/Sketch safe) ---- */
+
+#define BAI_REVEAL_BUCKETS 12u
+#define BAI_REVEAL_SLOTS 4u
+
+typedef struct {
+    uintptr_t battle_key; /* ServerFlow* or host test key; 0 = cleared */
+    uint16_t moves[BAI_REVEAL_BUCKETS * BAI_REVEAL_SLOTS];
+} BaiRevealState;
+
+void bai_reveal_reset(BaiRevealState *st);
+/* Record prev_move into the mon bucket; return whether candidate is revealed. */
+int bai_reveal_observe(BaiRevealState *st, uintptr_t battle_key, uint32_t mon_bucket,
+                       uint16_t prev_move, uint16_t candidate);
+
+/* Global payload BSS state used by runtime hooks. */
 void ai_reset_revealed_moves(void);
+BaiRevealState *ai_reveal_state(void);
+
+/* ---- Switch / pivot / KO decision helpers ---- */
+
+/* Status pivots (Baton Pass / Parting Shot) or damaging pivots with forecast > 0. */
+int bai_usable_pivot_blocks_hard_switch(int is_pivot, uint32_t pp, int status_pivot,
+                                        uint32_t forecast_dmg);
+
+/* Non-choiced “walled” switch tier from max damaging forecast vs foe max HP. */
+int bai_walled_switch_tier(uint32_t max_dmg, int32_t opp_max_hp);
+/* Whether the random roll + turns-on-field passes for that tier. */
+int bai_walled_switch_roll_ok(int tier, int32_t turns_out, int roll_1_to_100);
+
+/* Choiced/Encore locked damaging move: stay vs switch desire. */
+int bai_choiced_switch_desire(uint32_t dmg, int32_t opp_cur_hp, int32_t opp_max_hp);
+
+/* Opcode 96: selected AI move KOs defender (atk → def). */
+int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp);
+
+/* Opcode 105 effective damage: double if foe outspeeds adjusted user speed. */
+int32_t bai_opp_ko_check_damage(int32_t forecast_dmg, int32_t user_adj_speed, int32_t opp_speed);
+
+int bai_setup_speed_boost_kind(uint32_t move_id);
+int32_t bai_adjust_speed_for_setup(int boost_kind, int32_t speed);
+
+/* Multi-hit into intact Disguise/Ice Face: first hit absorbed. */
+uint32_t bai_multihit_scale_vs_disguise(uint32_t power_scale, uint32_t hit_count,
+                                        int disguise_intact, int mold_breaker);
+
+/* Basic AI immunity score floor after −20 penalty. */
+int32_t bai_apply_immunity_score_penalty(int32_t score, int blocked);
 
 #endif

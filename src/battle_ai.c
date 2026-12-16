@@ -748,10 +748,9 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
     }
 
     // Multi-hit moves into intact Disguise/Ice Face: first hit is absorbed; remaining hits land (+ Disguise 1/8 chip in AL[4])
-    if (!moldBreaker && powerScale >= 0x2000u && B2_PML_MoveGetParam(moveId, 8u) > 1u &&
-        B2_AL4_CheckDisguiseIceFace(def, moveId) != 0u) {
-        powerScale -= 0x1000u;
-    }
+    powerScale = bai_multihit_scale_vs_disguise(
+        powerScale, B2_PML_MoveGetParam(moveId, 8u),
+        B2_AL4_CheckDisguiseIceFace(def, moveId) != 0u, moldBreaker);
 
     uint16_t dmg = 0;
     uint32_t fixedRoll = (useRandomRoll == 0) ? 1u : 0u;
@@ -992,7 +991,7 @@ uint32_t Hook_AI_PickBestMonToSwitchInto(void* btlClient, uint8_t* candidates, u
 
     uint8_t trueTop = orderCopy[0];
 
-    // Pass 2: score candidates with slight Illusion randomization (just like CW)
+    // Pass 2: score candidates with slight Illusion randomization
     for (uint32_t i = 0; i < count; i++) {
         void* mon = B2_GetBattleMonFromParty(party, candidates[i]);
         uint16_t sc = score_candidate_mon(btlClient, mon, enemyMon, enemyTypePair);
@@ -1086,13 +1085,15 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
     uint32_t myID0 = B2_GetMonID(selfMon);
     uint32_t enemyID0 = B2_GetMonID(enemyMon);
     for (uint32_t i = 0; i < moveCnt; i++) {
-        if (B2_GetMovePP(selfMon, i) == 0) continue;
+        uint32_t pp = B2_GetMovePP(selfMon, i);
         uint32_t pmid = B2_MoveGetID(selfMon, i);
-        if (is_pivot_move(pmid)) {
-            if (pmid == MOVE_BATON_PASS || pmid == MOVE_PARTING_SHOT ||
-                Hook_AI_CalcDamage(sf, myID0, enemyID0, pmid, 1, 0) > 0) {
-                return 0;
-            }
+        if (!is_pivot_move(pmid)) continue;
+        uint32_t dmg = (pmid == MOVE_BATON_PASS || pmid == MOVE_PARTING_SHOT)
+                           ? 0u
+                           : Hook_AI_CalcDamage(sf, myID0, enemyID0, pmid, 1, 0);
+        if (bai_usable_pivot_blocks_hard_switch(
+                1, pp, pmid == MOVE_BATON_PASS || pmid == MOVE_PARTING_SHOT, dmg)) {
+            return 0;
         }
     }
 
@@ -1113,20 +1114,10 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
             if (dmg > maxDmg) maxDmg = dmg;
         }
 
-        if ((int32_t)(maxDmg * 10) < (int32_t)oppMaxHP) {
-            if (turnsOut > 0 && (int32_t)B2_BattleRandRange(1, 100) <= (turnsOut * 4 + 9)) {
-                wantSwitch = 1;
-            }
-        } else if ((int32_t)(maxDmg * 6) < (int32_t)oppMaxHP) {
-            if (turnsOut > 2 && (int32_t)B2_BattleRandRange(1, 100) < (turnsOut + 5)) {
-                wantSwitch = 1;
-            }
-        } else if ((int32_t)(maxDmg * 4) < (int32_t)oppMaxHP) {
-            if (turnsOut > 3 && (int32_t)B2_BattleRandRange(1, 100) < (turnsOut + 1)) {
-                wantSwitch = 1;
-            }
-        } else {
-            return 0;
+        int tier = bai_walled_switch_tier(maxDmg, oppMaxHP);
+        if (tier == BAI_WALL_STAY) return 0;
+        if (bai_walled_switch_roll_ok(tier, turnsOut, (int)B2_BattleRandRange(1, 100))) {
+            wantSwitch = 1;
         }
     }
 
@@ -1166,25 +1157,20 @@ uint32_t Hook_AI_ShouldSwitchIfChoiced(void* btlClient, void* selfMon, void* ene
     uint32_t myID = B2_GetMonID(selfMon);
     uint32_t oppID = B2_GetMonID(enemyMon);
     uint32_t dmg = Hook_AI_CalcDamage(sf, myID, oppID, lockedMove, 1, 0);
-
-    if (dmg == 0) {
-        return (B2_CheckIfMonToSwitchToWithSE(btlClient, enemyMon, 1) != 0) ? 1u : 0u;
-    }
-
     int16_t oppCurHP = *(int16_t*)((uint8_t*)enemyMon + 0x10);
-    if ((int32_t)(dmg << 1) >= (int32_t)oppCurHP) return 0; // Can 2HKO -> stay in!
-
     int16_t oppMaxHP = *(int16_t*)((uint8_t*)enemyMon + 0x0E);
-    if ((int32_t)(dmg * 10) <= (int32_t)oppMaxHP) {
+    int desire = bai_choiced_switch_desire(dmg, oppCurHP, oppMaxHP);
+    if (desire == BAI_SWITCH_STAY) return 0;
+    if (desire == BAI_SWITCH_IF_REPLACEMENT) {
         return (B2_CheckIfMonToSwitchToWithSE(btlClient, enemyMon, 1) != 0) ? 1u : 0u;
     }
-    if ((int32_t)(dmg * 5) <= (int32_t)oppMaxHP) {
+    if (desire == BAI_SWITCH_ROLL_75) {
         if (B2_CheckIfMonToSwitchToWithSE(btlClient, enemyMon, 2) != 0) {
             return (B2_BattleRandRange(1, 100) > 24) ? 1u : 0u;
         }
         return 0;
     }
-    if ((int32_t)(dmg * 3) <= (int32_t)oppMaxHP) {
+    if (desire == BAI_SWITCH_ROLL_60) {
         if (B2_CheckIfMonToSwitchToWithSE(btlClient, enemyMon, 4) != 0) {
             return (B2_BattleRandRange(1, 100) > 39) ? 1u : 0u;
         }
@@ -1209,60 +1195,23 @@ int32_t Hook_AI_GuessAbility(void* ai, uint32_t targetArg, uint32_t monID) {
 // Boundless Battle AI VM opcode handlers (native script opcodes)
 // ============================================================================
 
-// Helper: adjust user speed if considering a speed-boosting setup move
 static int32_t adjust_speed_for_setup_move(uint32_t moveId, int32_t speed) {
-    if (moveId == MOVE_AGILITY || moveId == MOVE_SHELL_SMASH || moveId == MOVE_SHIFT_GEAR ||
-        moveId == MOVE_AUTOTOMIZE || moveId == MOVE_ROCK_POLISH || moveId == MOVE_TAILWIND) {
-        return speed << 1;
-    }
-    if (moveId == MOVE_DRAGON_DANCE || moveId == MOVE_QUIVER_DANCE || moveId == MOVE_FLAME_CHARGE ||
-        moveId == MOVE_RAPID_SPIN || moveId == MOVE_SCALE_SHOT || moveId == MOVE_TRAILBLAZE) {
-        return speed + (speed >> 1);
-    }
-    return speed;
+    return bai_adjust_speed_for_setup(bai_setup_speed_boost_kind(moveId), speed);
 }
 
 extern uint32_t bb2_get_difficulty_mode(void);
 
-// Per-battle revealed opponent move-ID tracker stored in payload .bss (zeroed
-// by do_autoload at boot via AL[6].bss -> 0 bytes in payload.bin).
-// Stores exact move IDs so Transform/Mimic/Sketch never leak new moves.
-typedef struct {
-    void*    sf;
-    uint16_t moves[48]; /* 12 buckets x 4 revealed move IDs */
-} AiRevState;
-
-static AiRevState s_ai_rev;
-#define S_AI_REV (&s_ai_rev)
-
-__attribute__((used))
-void ai_reset_revealed_moves(void) {
-    S_AI_REV->sf = (void*)0;
-}
-
-/* Easy: revealed IDs only. Normal: revealed + hidden STAB. Challenge: full set. Always skip 0 PP. */
+/* Easy: revealed IDs only. Normal: revealed + hidden STAB. Challenge: full set. Always skip 0 PP.
+ * Exact move IDs are stored so Transform/Mimic/Sketch never invent knowledge from slot churn. */
 __attribute__((noinline))
 static int ai_opp_move_is_known(void* sf, void* opp, uint32_t slot, uint32_t mid) {
     uint32_t pp = B2_GetMovePP(opp, slot);
     uint32_t diff = bb2_get_difficulty_mode();
-    AiRevState* st = S_AI_REV;
-    if (sf != st->sf) {
-        st->sf = sf;
-        for (uint32_t i = 0u; i < 48u; ++i) st->moves[i] = 0u;
-    }
     uint32_t id = B2_GetMonID(opp);
     if (id >= 12u) id -= 12u;
     if (id >= 12u) id = 0u;
-    uint16_t* row = &st->moves[id * 4u];
-    uint32_t prev = B2_GetPreviousMoveUsed(opp);
-    int revealed = 0;
-    for (uint32_t j = 0u; j < 4u; ++j) {
-        if (prev != 0u && (row[j] == (uint16_t)prev || row[j] == 0u)) {
-            row[j] = (uint16_t)prev;
-            prev = 0u;
-        }
-        if (row[j] == (uint16_t)mid) revealed = 1;
-    }
+    int revealed = bai_reveal_observe(ai_reveal_state(), (uintptr_t)sf, id,
+                                      (uint16_t)B2_GetPreviousMoveUsed(opp), (uint16_t)mid);
     int stab = (B2_DoesMonHaveType(opp, B2_PML_MoveGetParam(mid, 0u)) != 0u);
     return bai_move_is_known(diff, pp, revealed, stab);
 }
@@ -1503,10 +1452,8 @@ uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
             if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0);
-            if (myAdjSpeed < oppSpeed) {
-                dmg <<= 1; // Opponent outspeeds -> 2 hits before we act next turn!
-            }
+            int32_t dmg = bai_opp_ko_check_damage(
+                (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0), myAdjSpeed, oppSpeed);
             if (B2_AIConditionalJump(vm, 6 /* LE */, myHP, dmg, jumpOff) != 0) {
                 return *(uint32_t*)(ai + 0xC4);
             }
@@ -1589,8 +1536,7 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
 
             if (blocked) {
                 int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);
-                int32_t sc = *scorePtr - 20;
-                *scorePtr = (sc < 0) ? 0 : sc;
+                *scorePtr = bai_apply_immunity_score_penalty(*scorePtr, 1);
             }
         }
     }
