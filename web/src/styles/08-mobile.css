@@ -70,7 +70,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
     --topbar-h: 106px;
     --hdr-offset: 118px;
   }
-  html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"] {
+  html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"], html[data-view="features"] {
     --journey-h: 0px;
     --topbar-h: 72px;
     --hdr-offset: 84px;

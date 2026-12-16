@@ -26,7 +26,7 @@ export interface SearchItemAction {
     | 'worldmap'
     | 'tracker';
   id?: string | number;
-  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits';
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features';
   profileTab?: string;
   anchor?: string;
   mapZid?: string;
@@ -456,6 +456,19 @@ function buildStaticGuideEntries(
     iconId: 'install',
     boost: 24,
     action: { kind: 'view', view: 'patcher' },
+  });
+  pushSection({
+    uid: 'sec:features',
+    title: 'Enhanced, Redux & New 3DS Features',
+    subtitle: 'Enhanced UI & QoL, Redux balance, and native New 3DS widescreen / 60 FPS / stereo 3D',
+    badge: 'Guide',
+    badgeTone: 'sky',
+    keywords:
+      'features redux enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz',
+    codes: ['features', 'whats new', 'changelog', 'qol', '3ds'],
+    iconId: 'sparkle',
+    boost: 23,
+    action: { kind: 'view', view: 'features' },
   });
   pushSection({
     uid: 'sec:credits',

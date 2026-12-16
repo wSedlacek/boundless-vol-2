@@ -40,6 +40,7 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 
 ## Detailed Player Guides
 - **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (boundless.pokebw.dev)](https://boundless.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
+- **[Features page (`#vol-features`)](https://boundless.pokebw.dev/#vol-features)** — Player-facing catalog: Enhanced, Redux-specific, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1073 species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 883 learnsets, TM01–TM199 & 164 retyped egg-move lines
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools

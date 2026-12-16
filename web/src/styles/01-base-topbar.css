@@ -55,7 +55,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   overflow-x: clip;
   min-width: 0;
 }
-#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits {
+#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features {
   flex: 1 0 auto;
   min-height: calc(100dvh - var(--topbar-h, 110px));
   display: flex;
@@ -178,12 +178,12 @@ html[data-theme="dark"] .tbl-scroll {
 }
 /* Sticky Interactive Guide Header + Primary Nav Strip + Walkthrough Journey Track */
 :root { --nav-h: 46px; --qx-h: 35px; --journey-h: 48px; --topbar-h: 129px; --hdr-offset: 141px; --scroll-bot-pad: 52px; }
-html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"] { --journey-h: 0px; --topbar-h: 81px; --hdr-offset: 93px; }
+html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"], html[data-view="features"] { --journey-h: 0px; --topbar-h: 81px; --hdr-offset: 93px; }
 html {
   scroll-padding-top: var(--hdr-offset, 139px);
   scroll-padding-bottom: var(--scroll-bot-pad, 52px);
 }
-[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card {
+[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card {
   scroll-margin-top: var(--hdr-offset, 139px);
   scroll-margin-bottom: var(--scroll-bot-pad, 52px);
 }
@@ -191,7 +191,7 @@ html {
   scroll-margin-top: calc(var(--topbar-h, 127px) - 14px);
   scroll-margin-bottom: var(--scroll-bot-pad, 52px);
 }
-#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits {
+#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features {
   padding-bottom: 40px;
 }
 /* Reserved Heights for Deferred <template> Sections (Prevents Scrollbar Jumping) */
@@ -231,46 +231,61 @@ html[data-view="ref"] #journey-dock,
 html[data-view="profile"] #journey-dock,
 html[data-view="patcher"] #journey-dock,
 html[data-view="credits"] #journey-dock,
+html[data-view="features"] #journey-dock,
 html[data-view="dex"] #journey-sc,
 html[data-view="ref"] #journey-sc,
 html[data-view="profile"] #journey-sc,
 html[data-view="patcher"] #journey-sc,
 html[data-view="credits"] #journey-sc,
+html[data-view="features"] #journey-sc,
 html[data-view="dex"] #journey-bar,
 html[data-view="ref"] #journey-bar,
 html[data-view="profile"] #journey-bar,
 html[data-view="patcher"] #journey-bar,
-html[data-view="credits"] #journey-bar { display: none; }
-html[data-view="dex"] #view-guide,
-html[data-view="dex"] #view-ref,
-html[data-view="dex"] #view-profile,
-html[data-view="dex"] #view-patcher,
-html[data-view="dex"] #view-credits { display: none !important; }
-html[data-view="ref"] #view-guide,
-html[data-view="ref"] #view-dex,
-html[data-view="ref"] #view-profile,
-html[data-view="ref"] #view-patcher,
-html[data-view="ref"] #view-credits { display: none !important; }
-html[data-view="profile"] #view-guide,
-html[data-view="profile"] #view-ref,
-html[data-view="profile"] #view-dex,
-html[data-view="profile"] #view-patcher,
-html[data-view="profile"] #view-credits { display: none !important; }
-html[data-view="patcher"] #view-guide,
-html[data-view="patcher"] #view-ref,
-html[data-view="patcher"] #view-dex,
-html[data-view="patcher"] #view-profile,
-html[data-view="patcher"] #view-credits { display: none !important; }
-html[data-view="credits"] #view-guide,
-html[data-view="credits"] #view-ref,
-html[data-view="credits"] #view-dex,
-html[data-view="credits"] #view-profile,
-html[data-view="credits"] #view-patcher { display: none !important; }
+html[data-view="credits"] #journey-bar,
+html[data-view="features"] #journey-bar { display: none; }
 html[data-view="guide"] #view-ref,
 html[data-view="guide"] #view-dex,
 html[data-view="guide"] #view-profile,
 html[data-view="guide"] #view-patcher,
-html[data-view="guide"] #view-credits { display: none !important; }
+html[data-view="guide"] #view-credits,
+html[data-view="guide"] #view-features { display: none !important; }
+html[data-view="ref"] #view-guide,
+html[data-view="ref"] #view-dex,
+html[data-view="ref"] #view-profile,
+html[data-view="ref"] #view-patcher,
+html[data-view="ref"] #view-credits,
+html[data-view="ref"] #view-features { display: none !important; }
+html[data-view="dex"] #view-guide,
+html[data-view="dex"] #view-ref,
+html[data-view="dex"] #view-profile,
+html[data-view="dex"] #view-patcher,
+html[data-view="dex"] #view-credits,
+html[data-view="dex"] #view-features { display: none !important; }
+html[data-view="profile"] #view-guide,
+html[data-view="profile"] #view-ref,
+html[data-view="profile"] #view-dex,
+html[data-view="profile"] #view-patcher,
+html[data-view="profile"] #view-credits,
+html[data-view="profile"] #view-features { display: none !important; }
+html[data-view="patcher"] #view-guide,
+html[data-view="patcher"] #view-ref,
+html[data-view="patcher"] #view-dex,
+html[data-view="patcher"] #view-profile,
+html[data-view="patcher"] #view-credits,
+html[data-view="patcher"] #view-features { display: none !important; }
+html[data-view="credits"] #view-guide,
+html[data-view="credits"] #view-ref,
+html[data-view="credits"] #view-dex,
+html[data-view="credits"] #view-profile,
+html[data-view="credits"] #view-patcher,
+html[data-view="credits"] #view-features { display: none !important; }
+html[data-view="features"] #view-guide,
+html[data-view="features"] #view-ref,
+html[data-view="features"] #view-dex,
+html[data-view="features"] #view-profile,
+html[data-view="features"] #view-patcher,
+html[data-view="features"] #view-credits { display: none !important; }
 .dex-view-hdr {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
