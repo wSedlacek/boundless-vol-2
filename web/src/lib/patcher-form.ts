@@ -1,4 +1,4 @@
-import type { PatchReleaseEntry, RomInspectResult } from './patcher-types';
+import type { PatchReleaseEntry } from './patcher-types';
 
 export const CLEAN_B2_SHA256 = '2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a';
 export const CLEAN_B2_SIZE = 536870912;
@@ -10,12 +10,6 @@ export interface PatcherFormState {
   source: BuildSource;
   platform: OutputPlatform;
   use3dBackgrounds: boolean;
-}
-
-export interface AlternateBuildSuggestion {
-  use3dBackgrounds: boolean;
-  label: string;
-  actionLabel: string;
 }
 
 /**
@@ -55,42 +49,11 @@ export function pickInitialFormState(
   };
 }
 
-/**
- * Detects when the dropped ROM matches the *other* battle-background build option
- * so the UI can offer a matching build.
- */
-export function detectAlternateBuildOption(
-  romInfo: RomInspectResult | null,
-  romMatchState: 'none' | 'checking' | 'exact' | 'trimmed-ok' | 'mismatch',
-  source: BuildSource,
-  platform: OutputPlatform,
-  use3dBackgrounds: boolean,
-  releases: readonly PatchReleaseEntry[] | null | undefined,
-): AlternateBuildSuggestion | null {
-  if (!romInfo || romMatchState !== 'mismatch' || source === 'custom') return null;
-
-  const isB2 =
-    romInfo.rawSha256 === CLEAN_B2_SHA256 ||
-    (romInfo.isTrimmed &&
-      romInfo.virtualSize === CLEAN_B2_SIZE &&
-      romInfo.paddedSha256 === CLEAN_B2_SHA256);
-  if (isB2 && use3dBackgrounds && resolvePatcherRelease(releases, platform, false)) {
-    return {
-      use3dBackgrounds: false,
-      label: 'Clean Pokémon Black 2 ROM',
-      actionLabel: 'Switch to Classic 2D →',
-    };
-  }
-  return null;
-}
-
 export function formatBuildSummaryLabel(
   _source: BuildSource,
   platform: OutputPlatform,
-  use3dBackgrounds: boolean,
+  _use3dBackgrounds?: boolean,
   _localPatchName?: string | null,
 ): string {
-  const fmt = platform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM';
-  const bg = use3dBackgrounds ? '3D BGs' : 'Classic 2D';
-  return `${fmt} · ${bg}`;
+  return platform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM';
 }

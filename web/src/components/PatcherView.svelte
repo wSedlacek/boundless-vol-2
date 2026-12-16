@@ -28,7 +28,6 @@
   import {
     CLEAN_B2_SHA256,
     CLEAN_B2_SIZE,
-    detectAlternateBuildOption,
     formatBuildSummaryLabel,
     pickInitialFormState,
     resolvePatcherRelease,
@@ -47,10 +46,10 @@
   let manifestLoaded = $state(false);
   let buildSource = $state<BuildSource>('hosted');
   let outputPlatform = $state<OutputPlatform>('nds-rom');
-  let use3dBackgrounds = $state<boolean>(false);
+  // Official releases ship classic backgrounds only; keep false for manifest matching.
+  const use3dBackgrounds = false;
 
-  // Remember inspected ROMs per input family so toggling between Classic 2D (Black 2)
-  // restores the matching ROM without re-hashing.
+  // Remember inspected ROMs per input family so platform toggles restore without re-hashing.
   let cachedRoms = $state<Partial<Record<RomSlotKey, CachedRomEntry>>>({});
 
   let romFile = $state.raw<File | null>(null);
@@ -59,7 +58,7 @@
   let romInspectProgress = $state<PatchProgressEvent | null>(null);
   let romError = $state('');
 
-  // Shared companion patch (e.g. boundless-black-2-v1.1.0.xdelta) — persisted across Classic 2D & 3D builds
+  // Shared companion patch (e.g. boundless-black-2-v1.1.0.xdelta)
   let companionFile = $state.raw<File | null>(null);
   let companionInfo = $state<FileInspectResult | null>(null);
   let companionInspecting = $state(false);
@@ -91,13 +90,6 @@
   );
   const hasCiaOption = $derived<boolean>(
     !hasOfficialReleases || (manifest?.releases ?? []).some((r) => r.platform === '3ds-cia'),
-  );
-  const hasClassicOption = $derived<boolean>(
-    !hasOfficialReleases ||
-      (manifest?.releases ?? []).some((r) => r.platform === outputPlatform && !r.has3dBackgrounds),
-  );
-  const has3dOption = $derived<boolean>(
-    false,
   );
 
   function slotKeyForRelease(rel: PatchReleaseEntry | null): RomSlotKey {
@@ -146,18 +138,6 @@
     return companionInfo.sha256 === companionSpec.sha256.toLowerCase() ? 'exact' : 'mismatch';
   })());
 
-  // Detect when a user dropped the valid ROM for the alternate background option so we can offer a 1-click toggle.
-  const alternateSuggestion = $derived(
-    detectAlternateBuildOption(
-      romInfo,
-      romMatchState,
-      buildSource,
-      outputPlatform,
-      use3dBackgrounds,
-      manifest?.releases,
-    ),
-  );
-
   const targetReady = $derived<boolean>(hasHostedParts);
 
   const companionReady = $derived<boolean>(
@@ -200,7 +180,7 @@
     if (!romFile) return `Select or drop your ${expectedInputTitle} in Step 2 first.`;
     if (!romInfo) return 'Resolve the ROM error in Step 2 before building.';
     if (selectedRelease && romMatchState === 'mismatch') {
-      return `Your .nds SHA-256 does not match ${expectedInputTitle}. Supply the matching ROM or toggle Battle Backgrounds in Step 1.`;
+      return `Your .nds SHA-256 does not match ${expectedInputTitle}. Supply a clean Pokémon Black 2 ROM.`;
     }
     if (companionSpec && !companionFile) {
       return `Select or drop ${companionSpec.filename} in Step 2 to continue.`;
@@ -244,7 +224,6 @@
         const init = pickInitialFormState(m?.releases);
         buildSource = 'hosted';
         outputPlatform = init.platform;
-        use3dBackgrounds = init.use3dBackgrounds;
       })
       .catch(() => {
         manifestLoaded = true;
@@ -295,12 +274,6 @@
     if (patching || outputPlatform === next) return;
     outputPlatform = next;
     syncRomForForm(buildSource, next, use3dBackgrounds);
-  }
-
-  function setUse3dBackgrounds(next: boolean): void {
-    if (patching || use3dBackgrounds === next) return;
-    use3dBackgrounds = next;
-    syncRomForForm(buildSource, outputPlatform, next);
   }
 
   async function handleRomPicked(file: File | null | undefined): Promise<void> {
@@ -554,7 +527,7 @@
       <div class="patch-kicker">100% Client-Side · Zero ROM Upload · SHA-256 Verified</div>
       <h1 class="patch-title">ROM &amp; New 3DS CIA Patcher</h1>
       <p class="patch-sub">
-        Pick your output format and battle backgrounds below, supply your ROM and <strong>Boundless Black 2 v1.1.0</strong> patch,
+        Pick your output format below, supply your ROM and <strong>Boundless Black 2 v1.1.0</strong> patch,
         and build your DS ROM or native New 3DS CIA locally in the browser.
       </p>
     </div>
@@ -673,14 +646,14 @@
           </span>
           <div class="patch-head-titles">
             <h2>1. Configure Build</h2>
-            <p>Select your output format and battle backgrounds</p>
+            <p>Select your DS ROM or New 3DS CIA output</p>
           </div>
         </div>
         <span class="patch-status-pill" class:is-ok={targetReady} class:is-warn={!!selectedRelease && !hasHostedParts}>
           {#if hasHostedParts}
             Hosted Ready
           {:else}
-            Not Hosted
+            Coming soon...
           {/if}
         </span>
       </div>
@@ -697,7 +670,7 @@
                   type="button"
                   role="radio"
                   aria-checked={outputPlatform === 'nds-rom'}
-                  class="pform-choice"
+                  class="pform-choice pform-choice-tile"
                   class:active={outputPlatform === 'nds-rom'}
                   disabled={patching || !hasNdsOption}
                   onclick={() => setOutputPlatform('nds-rom')}
@@ -706,13 +679,18 @@
                     <span class="pform-ch-title">DS ROM</span>
                     <span class="pform-pill is-nds">.nds</span>
                   </div>
-                  <span class="pform-ch-desc">melonDS, Delta, RetroArch &amp; TWiLight</span>
+                  <span class="pform-ch-desc">melonDS, Delta, RetroArch &amp; TWiLight Menu++</span>
+                  <ul class="pform-ch-feats">
+                    <li>Native DS resolution &amp; timing</li>
+                    <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
+                    <li>Chained BB2 → Redux patch</li>
+                  </ul>
                 </button>
                 <button
                   type="button"
                   role="radio"
                   aria-checked={outputPlatform === '3ds-cia'}
-                  class="pform-choice"
+                  class="pform-choice pform-choice-tile"
                   class:active={outputPlatform === '3ds-cia'}
                   disabled={patching || !hasCiaOption}
                   onclick={() => setOutputPlatform('3ds-cia')}
@@ -721,60 +699,15 @@
                     <span class="pform-ch-title">New 3DS</span>
                     <span class="pform-pill is-cia">.cia</span>
                   </div>
-                  <span class="pform-ch-desc">Widescreen, 3D, speed-up &amp; LiveSync</span>
+                  <span class="pform-ch-desc">Widescreen, 3D depth, speed-up &amp; LiveSync</span>
+                  <ul class="pform-ch-feats">
+                    <li>Installable New 3DS CIA</li>
+                    <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
+                    <li>Chained BB2 → Redux patch</li>
+                  </ul>
                 </button>
               </div>
             </div>
-
-            <!-- Battle Backgrounds: only show a choice grid when 3D is actually available -->
-            {#if has3dOption}
-              <div class="pform-field">
-                <div class="pform-lbl">Battle Backgrounds</div>
-                <div class="pform-choices" role="radiogroup" aria-label="Battle backgrounds">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={!use3dBackgrounds}
-                    class="pform-choice"
-                    class:active={!use3dBackgrounds}
-                    disabled={patching || !hasClassicOption}
-                    onclick={() => setUse3dBackgrounds(false)}
-                  >
-                    <div class="pform-ch-top">
-                      <span class="pform-ch-title">Classic 2D</span>
-                      <span class="pform-pill is-2d">2D</span>
-                    </div>
-                    <span class="pform-ch-desc">Uses clean <code>Black 2.nds</code></span>
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={use3dBackgrounds}
-                    class="pform-choice"
-                    class:active={use3dBackgrounds}
-                    disabled={patching}
-                    onclick={() => setUse3dBackgrounds(true)}
-                  >
-                    <div class="pform-ch-top">
-                      <span class="pform-ch-title">3D Backgrounds</span>
-                      <span class="pform-pill is-3d">3D</span>
-                    </div>
-                    <span class="pform-ch-desc">Uses the Boundless 3D battle BG build</span>
-                  </button>
-                </div>
-              </div>
-            {:else}
-              <div class="pform-field">
-                <div class="pform-lbl">Battle Backgrounds</div>
-                <div class="pform-fixed-opt" role="status">
-                  <span class="pform-pill is-2d">2D</span>
-                  <div class="pform-fixed-copy">
-                    <b>Classic 2D</b>
-                    <span>Official builds use clean <code>Black 2.nds</code> battle backgrounds</span>
-                  </div>
-                </div>
-              </div>
-            {/if}
 
             <!-- Live Resolved Build Summary -->
             {#if selectedRelease}
@@ -905,7 +838,7 @@
               <span class="pl2-arrow" aria-hidden="true">→</span>
               <span class="pl2-node is-accent">+ Redux Delta</span>
               <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-done">Classic 2D Build</span>
+              <span class="pl2-node is-done">Boundless Build</span>
             {/if}
           </div>
           <p>{companionSpec.description || selectedRelease?.inputHint}</p>
@@ -1007,20 +940,7 @@
               <div class="rs-mismatch-note">
                 Expected <code>{expectedInputSha256.slice(0, 24)}…</code>
                 ({expectedInputTitle}).
-                {#if alternateSuggestion}
-                  <div class="rs-switch-row">
-                    <span>Detected valid <strong>{alternateSuggestion.label}</strong>!</span>
-                    <button
-                      type="button"
-                      class="patch-hint-link"
-                      onclick={() => setUse3dBackgrounds(alternateSuggestion!.use3dBackgrounds)}
-                    >
-                      {alternateSuggestion.actionLabel}
-                    </button>
-                  </div>
-                {:else}
-                  Official release patching requires the matching base ROM for your selected battle backgrounds option.
-                {/if}
+                Official release patching requires a clean Pokémon Black 2 ROM.
               </div>
             {/if}
           </div>
