@@ -33,7 +33,14 @@ if str(REPO) not in sys.path:
 
 import ndspy.narc
 import ndspy.rom
-from tools.redux_lib import BB2Lookup, ZoneHMAnalyzer, _parse_chunk_flags, _hm_bfs, _WATER_BEHS
+from tools.redux_lib import (
+    BB2Lookup,
+    TR3D_CHALLENGE_BOSS_TIDS,
+    ZoneHMAnalyzer,
+    _parse_chunk_flags,
+    _hm_bfs,
+    _WATER_BEHS,
+)
 
 CH_FIRST_SPLIT: dict[str, int] = {
     'ch-1': 0, 'ch-2': 1, 'ch-3': 2, 'ch-4': 3, 'ch-5': 4,
@@ -1326,6 +1333,10 @@ def main() -> None:
                         if tid in seen_tr:
                             continue
                         seen_tr.add(tid)
+                        # Challenge Mode gym/E4/Champion TIDs share the Normal NPC tile —
+                        # pin once; Challenge rosters belong on the boss difficulty panes.
+                        if tid in TR3D_CHALLENGE_BOSS_TIDS:
+                            continue
                         ts = trainer_summary(tid)
                         raw_pins.append({
                             'kind': 'trainer',
@@ -1405,6 +1416,8 @@ def main() -> None:
                                     if tid_s in seen_tr:
                                         continue
                                     seen_tr.add(tid_s)
+                                    if tid_s in TR3D_CHALLENGE_BOSS_TIDS:
+                                        continue
                                     ts_s = trainer_summary(tid_s)
                                     raw_pins.append({
                                         'kind': 'trainer',

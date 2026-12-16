@@ -1985,7 +1985,9 @@ def main() -> None:
     # Map bosses & Gym Guide briefings
     tr_by_id = {int(t['id']): t for t in tr_unova + tr_johto}
     all_tr_by_id = {int(t['id']): t for t in tr_routes + tr_unova + tr_johto}
-    rendered_trainer_ids: set[int] = set()
+    # Challenge Mode boss TIDs are difficulty variants of the Normal roster — never list them
+    # as separate trainers (boss cards already expose both teams via Easy/Normal/Challenge panes).
+    rendered_trainer_ids: set[int] = set(TR3D_CHALLENGE_BOSS_TIDS)
     rendered_trainer_anchor: dict[int, str] = {}
     gift_anchor_by_sp: dict[tuple[str, int], str] = {}
     gift_anchors_list_by_sp: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
@@ -2306,6 +2308,12 @@ def main() -> None:
                 p for p in raw_pins
                 if not (p.get('k') == 'event' and str(p.get('l', '')).startswith('Battle:') and 'rival' in str(p.get('l', '')).lower())
             ]
+        # Challenge Mode gym / E4 / Champion TIDs share the same NPC tile as the Normal roster —
+        # keep one pin; Challenge teams live on the boss card's difficulty panes.
+        raw_pins = [
+            p for p in raw_pins
+            if not (p.get('k') == 'trainer' and int(p.get('id') or 0) in TR3D_CHALLENGE_BOSS_TIDS)
+        ]
         _POSTGAME_UNOVA_ITEMS = {
             "oak's letter": 'Chapter 10 · Postgame (Unova Champion — Professor Oak spawns at Lookout)',
             "oak’s letter": 'Chapter 10 · Postgame (Unova Champion — Professor Oak spawns at Lookout)',
@@ -2435,12 +2443,13 @@ def main() -> None:
                 for g in grp[1:]:
                     drop_it.add(g)
 
-        # Rebuild deduplicated pin list & renumber Event / Item / Static / Postgame codes sequentially
+        # Rebuild deduplicated pin list & renumber Event / Item / Static / Postgame / Trainer codes sequentially
         pins: list[dict] = []
         ev_n = 0
         it_n = 0
         sp_n = 0
         pg_n = 0
+        tr_n = 0
         for i, p in enumerate(raw_pins):
             if i in drop_ev or i in drop_it:
                 continue
@@ -2457,6 +2466,9 @@ def main() -> None:
             elif np.get('k') == 'postgame':
                 pg_n += 1
                 np['c'] = f'🔒{pg_n}'
+            elif np.get('k') == 'trainer':
+                tr_n += 1
+                np['c'] = f'T{tr_n}'
             pins.append(np)
 
         # 3. True-Pixel Cartographic Pin Placement (V-fan / radial cluster pre-seed,
