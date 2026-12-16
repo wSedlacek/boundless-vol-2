@@ -63,6 +63,14 @@ function ensurePatcherLoaded() {
   return _patcherLoader();
 }
 
+let _creditsLoader = () => Promise.resolve();
+export function setCreditsLoader(fn) {
+  _creditsLoader = fn;
+}
+function ensureCreditsLoaded() {
+  return _creditsLoader();
+}
+
 let _engineMounted = false;
 export function mountGuideEngine() {
   if (_engineMounted) return;
@@ -5723,6 +5731,7 @@ function viewForAnchor(id) {
   if (id === 'vol2-dex' || id === 'view-dex') return 'dex';
   if (id === 'vol-profile' || id === 'view-profile' || id.startsWith('pf-')) return 'profile';
   if (id === 'vol-patcher' || id === 'view-patcher') return 'patcher';
+  if (id === 'vol-credits' || id === 'view-credits' || id.startsWith('credits-')) return 'credits';
   if (
     id === 'vol-ref' || id === 'view-ref' ||
     id.startsWith('app-') || id.startsWith('grotto-') ||
@@ -5737,17 +5746,19 @@ function viewForAnchor(id) {
     if (el.closest('#view-dex')) return 'dex';
     if (el.closest('#view-profile')) return 'profile';
     if (el.closest('#view-patcher')) return 'patcher';
+    if (el.closest('#view-credits')) return 'credits';
   }
   return 'guide';
 }
 function setGuideView(view, targetId) {
-  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher') ? view : 'guide';
+  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher' || view === 'credits') ? view : 'guide';
   const prev = document.documentElement.dataset.view || 'guide';
   const vGuide = document.getElementById('view-guide');
   const vRef = document.getElementById('view-ref');
   const vDex = document.getElementById('view-dex');
   const vProf = document.getElementById('view-profile');
   const vPatch = document.getElementById('view-patcher');
+  const vCred = document.getElementById('view-credits');
   const dexBtn = document.getElementById('tb-dex-link');
   const profBtn = document.getElementById('tb-prof-btn');
   const patchBtn = document.getElementById('tb-patch-btn');
@@ -5770,6 +5781,7 @@ function setGuideView(view, targetId) {
   vDex.hidden = (next !== 'dex');
   if (vProf) vProf.hidden = (next !== 'profile');
   if (vPatch) vPatch.hidden = (next !== 'patcher');
+  if (vCred) vCred.hidden = (next !== 'credits');
   syncHeaderOffsetVar();
   requestAnimationFrame(syncHeaderOffsetVar);
 
@@ -5792,7 +5804,29 @@ function setGuideView(view, targetId) {
     patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
   }
 
-  if (next === 'patcher') {
+  if (next === 'credits') {
+    if (typesLink) typesLink.classList.remove('active');
+    if (refBtn) refBtn.classList.remove('active');
+    if (nowTxt && nowDot) {
+      nowTxt.textContent = 'Credits & Attributions';
+      nowDot.style.background = '#fbbf24';
+      nowDot.style.boxShadow = '0 0 8px #fbbf24';
+    }
+    const credSubTarget = (targetId && targetId.startsWith('credits-')) ? targetId : '';
+    ensureCreditsLoaded().then(() => {
+      if (credSubTarget) {
+        requestAnimationFrame(() => scrollToAnchor(credSubTarget, { behavior: 'instant', centerIfSmall: false, updateHash: false }));
+      }
+    }).catch(() => {});
+    if (!credSubTarget) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (_isBootHydrating) _finishBootHashReveal();
+    const desiredHash = credSubTarget ? ('#' + credSubTarget) : '#vol-credits';
+    if (location.hash !== desiredHash) {
+      try { history.replaceState(null, '', desiredHash); } catch(e) {}
+    }
+  } else if (next === 'patcher') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
@@ -5872,7 +5906,7 @@ function setGuideView(view, targetId) {
       if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
     });
   } else {
-    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile' || location.hash === '#vol-patcher') {
+    if (location.hash === '#vol2-dex' || location.hash === '#vol-ref' || location.hash === '#vol-profile' || location.hash === '#vol-patcher' || location.hash === '#vol-credits' || location.hash.startsWith('#credits-')) {
       try { history.replaceState(null, '', (targetId && targetId !== 'top' && targetId !== 'view-guide') ? ('#' + targetId) : location.pathname + location.search); } catch(e) {}
     }
     if (targetId === 'top' || targetId === 'view-guide') {
@@ -5903,6 +5937,9 @@ function toggleProfileView() {
 }
 function togglePatcherView() {
   setGuideView(document.documentElement.dataset.view === 'patcher' ? 'guide' : 'patcher');
+}
+function toggleCreditsView() {
+  setGuideView(document.documentElement.dataset.view === 'credits' ? 'guide' : 'credits');
 }
 document.addEventListener('click', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -5937,6 +5974,9 @@ window.addEventListener('hashchange', () => {
   const _bootView = viewForAnchor(_bootId);
   if (_bootView === 'dex') setGuideView('dex');
   else if (_bootView === 'ref') setGuideView('ref', (_bootId === 'vol-ref' || _bootId === 'view-ref') ? '' : _bootId);
+  else if (_bootView === 'profile') setGuideView('profile');
+  else if (_bootView === 'patcher') setGuideView('patcher');
+  else if (_bootView === 'credits') setGuideView('credits', _bootId.startsWith('credits-') ? _bootId : '');
   else setGuideView('guide', _bootId || '');
 }
 
@@ -6114,7 +6154,8 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     setDifficulty, applyDiffScaling, syncDiffBtns, setStarter, syncStarterBtns,
     previewGiftChoice, claimGiftChoice, hydrateGiftChoices,
     closeAllTopMenus, toggleTopMenu, toggleRefMenu, closeRefMenu,
-    viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView,
+    viewForAnchor, setGuideView, toggleDexView, toggleProfileView, togglePatcherView, toggleCreditsView,
+    __bb2EnsureCredits: ensureCreditsLoaded,
     toggleTheme, setThemeMode,
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,

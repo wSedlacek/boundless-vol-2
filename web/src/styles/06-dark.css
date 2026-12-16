@@ -121,10 +121,20 @@ html[data-theme="dark"] .ft-link.is-active {
   color: #fde68a;
 }
 html[data-theme="dark"] .ft-link.is-active .ui-ic { color: #fbbf24; }
+html[data-theme="dark"] .ft-disclaimer {
+  background: rgba(18, 18, 24, 0.85);
+  border-color: #23232d;
+  color: #a1a1aa;
+}
+html[data-theme="dark"] .ft-disclaimer .ui-ic { color: #fbbf24; }
 html[data-theme="dark"] .ft-bottom {
   border-top-color: #1c1c22;
   color: #71717a;
 }
+html[data-theme="dark"] .ft-inline-link { color: #fbbf24; }
+html[data-theme="dark"] .ft-inline-link:hover,
+html[data-theme="dark"] .ft-inline-link.is-active { color: #fde68a; }
+html[data-theme="dark"] .ft-sep { color: #3f3f46; }
 html[data-theme="dark"] .ft-domain { color: #52525b; }
 html[data-theme="dark"] .btt-btn { background: #141417; border-color: #3f3f46; color: #fafafa; }
 html[data-theme="dark"] .btt-btn:hover { background: #fbbf24; color: #09090b; border-color: #fde68a; }

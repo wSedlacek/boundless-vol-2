@@ -1,0 +1,203 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'bun:test';
+import { ALL_CREDITS_FLAT, CREDIT_GROUPS, FAN_PROJECT_NOTICE } from '../src/lib/credits-data';
+import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
+import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
+
+const WEB_ROOT = path.resolve(import.meta.dir, '..');
+const REPO_ROOT = path.resolve(WEB_ROOT, '..');
+
+describe('Credits & Attributions completeness', () => {
+  it('attributes every upstream patch tracked in patches/manifest.json', () => {
+    const manifestPath = path.join(REPO_ROOT, 'patches/manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+    const patchesGroup = CREDIT_GROUPS.find((g) => g.id === 'patches');
+    expect(patchesGroup).toBeDefined();
+
+    const fullText = patchesGroup!.entries
+      .map((e) => `${e.name} ${e.author} ${e.version || ''} ${e.details} ${e.url || ''}`)
+      .join('\n')
+      .toLowerCase();
+
+    for (const p of manifest.patches) {
+      if (p.author) {
+        // Check first author token (e.g. magickappy, Cascade White Team, mymicrowaveisdry-web, Background_Border_33, teezgo)
+        const primaryAuthor = String(p.author).split(/[/(]/)[0].trim().toLowerCase();
+        expect(fullText).toContain(primaryAuthor);
+      }
+      if (p.upstream_url) {
+        expect(fullText).toContain(String(p.upstream_url).toLowerCase());
+      }
+      if (p.source_repo_url) {
+        expect(fullText).toContain(String(p.source_repo_url).toLowerCase());
+      }
+    }
+
+    // Also verify Overworld Encounters (no upstream repo) is explicitly present
+    expect(patchesGroup!.entries.some((e) => e.id === 'overworld-encounters')).toBe(true);
+    expect(patchesGroup!.entries.length).toBe(manifest.patches.length);
+  });
+
+  it('includes 3DS builds, recursive upstream sources, research inspirations, tooling, and AI attributions', () => {
+    const ids = new Set(CREDIT_GROUPS.map((g) => g.id));
+    expect(ids.has('patches')).toBe(true);
+    expect(ids.has('base-recursive')).toBe(true);
+    expect(ids.has('engine-3ds')).toBe(true);
+    expect(ids.has('research')).toBe(true);
+    expect(ids.has('tooling')).toBe(true);
+    expect(ids.has('ai')).toBe(true);
+
+    const allBlob = ALL_CREDITS_FLAT.map((e) => {
+      const rosterTxt = (e.roster || []).map((r) => `${r.label} ${r.names}`).join(' ');
+      return `${e.name} ${e.author} ${e.role} ${e.details} ${(e.tags || []).join(' ')} ${rosterTxt}`;
+    })
+      .join('\n')
+      .toLowerCase();
+
+    for (const required of [
+      // Base Boundless Black 2 recursive contributors
+      'lucidious89',
+      'caruban',
+      'luka s.j.',
+      'golisopod user',
+      'krlw890',
+      'stcooler',
+      'bellblitzking',
+      'white2upgrade',
+      'ds map studio',
+      'rom patcher js',
+      'michroma',
+      'pokesprite',
+      // Native 3DS builds & recursive 3DS upstreams
+      'bw2-3ds',
+      'compat/boundless-b2',
+      'pokebw2',
+      'fuddlesworth',
+      'ezequiel luppino',
+      'pokeplatinum-3ds',
+      'gabesud0',
+      'zallaxdev',
+      'unowncollectables',
+      'frigate',
+      'callancampos',
+      'pret',
+      'ntrtwl',
+      'aetiashax',
+      'apicula',
+      'scurest',
+      'gbatek',
+      'feos sound system',
+      'devkitpro',
+      'makerom',
+      '3dsguy',
+      'bannertool',
+      'diasurgical',
+      'pycgfx',
+      'cbc-for-yanbf',
+      'luma3ds',
+      'fbi',
+      'kaeru wfc',
+      'xbrz',
+      'zenju',
+      'stb_image',
+      'pl_mpeg',
+      'fxaa',
+      'workers-rs',
+      // Research & tooling
+      'smithplays',
+      'drayano',
+      'ndspy',
+      'xdelta3',
+      'melonds',
+      'azahar',
+      'svelte 5',
+      'vite',
+      'jsqr',
+      // AI attributions (direct + recursive upstream disclosures)
+      'anthropic',
+      'claude opus 5.5',
+      'openai',
+      'gpt-6.1 sol',
+      'google deepmind',
+      'gemini 4 neon',
+      't3 code',
+      'antigravity',
+      'cursor',
+      'ai_disclosure.md',
+      'grok',
+    ]) {
+      expect(allBlob).toContain(required);
+    }
+  });
+
+  it('has valid external URLs and unique credit IDs & section anchors', () => {
+    const seenIds = new Set<string>();
+    const seenAnchors = new Set<string>();
+    for (const g of CREDIT_GROUPS) {
+      expect(seenAnchors.has(g.anchor)).toBe(false);
+      seenAnchors.add(g.anchor);
+      expect(g.anchor.startsWith('credits-')).toBe(true);
+      for (const e of g.entries) {
+        expect(seenIds.has(e.id)).toBe(false);
+        seenIds.add(e.id);
+        if (e.url) expect(e.url.startsWith('https://')).toBe(true);
+        if (e.secondaryUrl) expect(e.secondaryUrl.startsWith('https://')).toBe(true);
+      }
+    }
+  });
+
+  it('clearly states non-affiliation with Pokémon and Nintendo on Credits page and Footer in all 5 languages', () => {
+    const noticeText = `${FAN_PROJECT_NOTICE.headline} ${FAN_PROJECT_NOTICE.summary} ${FAN_PROJECT_NOTICE.trademarks}`.toLowerCase();
+    expect(noticeText).toContain('fan project');
+    expect(noticeText).toContain('not affiliated');
+    expect(noticeText).toContain('nintendo');
+    expect(noticeText).toContain('pokémon');
+    expect(noticeText).toContain('game freak');
+    expect(noticeText).toContain('creatures');
+
+    for (const { code } of SUPPORTED_LANGS) {
+      setLang(code);
+      const disclaimer = t('footer.disclaimer');
+      expect(disclaimer.length).toBeGreaterThan(40);
+      expect(disclaimer.toLowerCase()).toContain('pokémon');
+      expect(t('nav.credits').length).toBeGreaterThan(2);
+      expect(t('credits.title').length).toBeGreaterThan(5);
+    }
+    setLang('en');
+    expect(t('footer.disclaimer').toLowerCase()).toContain('fan project');
+    expect(t('footer.disclaimer').toLowerCase()).toContain('not affiliated');
+    expect(t('footer.disclaimer').toLowerCase()).toContain('nintendo');
+  });
+
+  it('wires credits view routing, Footer link, CSS view guards, and Universal Search consistently', () => {
+    const appSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/App.svelte'), 'utf-8');
+    const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf-8');
+    const guideEngine = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/guide-engine.js'), 'utf-8');
+    const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf-8');
+    const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf-8');
+    const baseCss = fs.readFileSync(path.join(WEB_ROOT, 'src/styles/01-base-topbar.css'), 'utf-8');
+    const mobCss = fs.readFileSync(path.join(WEB_ROOT, 'src/styles/08-mobile.css'), 'utf-8');
+    const viteConfig = fs.readFileSync(path.join(WEB_ROOT, 'vite.config.ts'), 'utf-8');
+
+    expect(appSvelte).toContain('id="view-credits"');
+    expect(appSvelte).toContain('setCreditsLoader(loadCreditsSuite)');
+    expect(footerSvelte).toContain("goView('credits')");
+    expect(footerSvelte).toContain("t('footer.disclaimer')");
+    expect(guideEngine).toContain("id === 'vol-credits'");
+    expect(guideEngine).toContain("next === 'credits'");
+    expect(guideEngine).toContain("else if (_bootView === 'credits')");
+    expect(indexHtml).toContain("h === 'vol-credits'");
+    expect(mainTs).toContain("'vol-credits'");
+    expect(baseCss).toContain('html[data-view="credits"]');
+    expect(baseCss).toContain('#view-credits');
+    expect(mobCss).toContain('html[data-view="credits"]');
+    expect(viteConfig).toContain('ft-disclaimer');
+
+    const idx = buildUniversalSearchIndex({});
+    const res = queryUniversalSearch(idx, 'credits');
+    const creditsHit = res.items.find((it) => it.entry.uid === 'sec:credits');
+    expect(creditsHit).toBeDefined();
+    expect(creditsHit?.entry.action).toEqual({ kind: 'view', view: 'credits' });
+  });
+});

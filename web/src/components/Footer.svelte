@@ -7,9 +7,15 @@
 
   const w = () => window as any;
 
-  function goView(view: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher', target?: string) {
+  function goView(view: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits', target?: string) {
     if (typeof w().setGuideView === 'function') {
       w().setGuideView(view, target);
+    }
+  }
+
+  function prewarmCredits() {
+    if (typeof w().__bb2EnsureCredits === 'function') {
+      w().__bb2EnsureCredits().catch?.(() => {});
     }
   }
 
@@ -90,6 +96,18 @@
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-map" /></svg>
             <span>{lang ? t('nav.worldMap') : 'World Map'}</span>
           </button>
+          <button
+            type="button"
+            class="ft-link"
+            id="ft-credits-link"
+            class:is-active={appState.view === 'credits'}
+            onmouseenter={prewarmCredits}
+            ontouchstart={prewarmCredits}
+            onclick={() => goView('credits')}
+          >
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-ribbon" /></svg>
+            <span>{lang ? t('nav.credits') : 'Credits & Sources'}</span>
+          </button>
         </div>
 
         <div class="ft-nav-col">
@@ -124,9 +142,27 @@
       </nav>
     </div>
 
+    <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">
+      <svg class="ui-ic" aria-hidden="true"><use href="#ic-shield" /></svg>
+      <p>{lang ? t('footer.disclaimer') : 'Unofficial, non-commercial fan project — not affiliated with, endorsed by, or sponsored by Pokémon, Nintendo, Game Freak, or Creatures Inc.'}</p>
+    </div>
+
     <div class="ft-bottom">
       <span class="ft-colophon">{lang ? t('footer.colophon') : ''}</span>
-      <span class="ft-domain">boundless.pokebw.dev</span>
+      <div class="ft-bottom-right">
+        <button
+          type="button"
+          class="ft-inline-link"
+          class:is-active={appState.view === 'credits'}
+          onmouseenter={prewarmCredits}
+          ontouchstart={prewarmCredits}
+          onclick={() => goView('credits')}
+        >
+          {lang ? t('nav.credits') : 'Credits & Sources'}
+        </button>
+        <span class="ft-sep" aria-hidden="true">·</span>
+        <span class="ft-domain">boundless.pokebw.dev</span>
+      </div>
     </div>
   </div>
 </footer>

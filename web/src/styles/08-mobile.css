@@ -59,7 +59,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
     --topbar-h: 106px;
     --hdr-offset: 118px;
   }
-  html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"] {
+  html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"] {
     --journey-h: 0px;
     --topbar-h: 72px;
     --hdr-offset: 84px;
@@ -237,7 +237,8 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .ft-nav { gap: 10px 12px; }
   .ft-nav-hdr { padding-left: 6px; }
   .ft-link { min-height: 32px; padding: 5px 7px; font-size: 12px; }
-  .ft-bottom { flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 12px; }
+  .ft-disclaimer { padding: 9px 10px; font-size: 10.8px; }
+  .ft-bottom { flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 12px; }
 
   /* Table of Contents */
   .toc-panel { padding: 0 11px 11px; }

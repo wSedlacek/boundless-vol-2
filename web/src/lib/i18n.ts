@@ -26,6 +26,7 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.pokedex': { en: 'Pokédex', fr: 'Pokédex', it: 'Pokédex', es: 'Pokédex', ja: '図鑑' },
   'nav.profile': { en: 'Profile', fr: 'Profil', it: 'Profilo', es: 'Perfil', ja: 'プロフィール' },
   'nav.patcher': { en: '3DS Patcher', fr: 'Patcheur 3DS', it: 'Patcher 3DS', es: 'Parcheador 3DS', ja: '3DSパッチ' },
+  'nav.credits': { en: 'Credits & Sources', fr: 'Crédits & Sources', it: 'Crediti e Fonti', es: 'Créditos y Fuentes', ja: 'クレジット・出典' },
   'nav.tutors': { en: 'Tutors', fr: 'Maîtres', it: 'Insegnam.', es: 'Tutores', ja: '教え技' },
   'nav.facilities': { en: 'Facilities', fr: 'Lieux', it: 'Strutture', es: 'Instalac.', ja: '施設' },
   'nav.worldMap': { en: 'World Map', fr: 'Carte', it: 'Mappa', es: 'Mapa', ja: 'マップ' },
@@ -133,6 +134,27 @@ const DICT: Record<string, Record<GuideLang, string>> = {
     it: 'Testi 100% originali · Sprite, mappe e squadre DS verificati',
     es: 'Textos 100% originales · Sprites, mapas y equipos DS verificados',
     ja: '完全オリジナル解説・実機ROM準拠スプライト・マップ・トレーナーデータ',
+  },
+  'footer.disclaimer': {
+    en: 'Unofficial, non-commercial fan project — not affiliated with, endorsed by, or sponsored by Pokémon, Nintendo, Game Freak, or Creatures Inc. All trademarks belong to their respective owners.',
+    fr: 'Projet fan non officiel et non commercial — non affilié, approuvé ou sponsorisé par Pokémon, Nintendo, Game Freak ou Creatures Inc. Toutes les marques appartiennent à leurs propriétaires respectifs.',
+    it: 'Progetto fan non ufficiale e non commerciale — non affiliato, approvato o sponsorizzato da Pokémon, Nintendo, Game Freak o Creatures Inc. Tutti i marchi appartengono ai rispettivi proprietari.',
+    es: 'Proyecto fan no oficial y sin fines de lucro — no afiliado, respaldado ni patrocinado por Pokémon, Nintendo, Game Freak ni Creatures Inc. Todas las marcas pertenecen a sus respectivos propietarios.',
+    ja: '非公式・非営利のファンプロジェクトです。Pokémon・任天堂・ゲームフリーク・クリーチャーズとは一切関係ありません。各商標はそれぞれの権利者に帰属します。',
+  },
+  'credits.kicker': {
+    en: 'Boundless Black 2 Redux · Open Attribution',
+    fr: 'Boundless Black 2 Redux · Attributions',
+    it: 'Boundless Black 2 Redux · Attribuzioni',
+    es: 'Boundless Black 2 Redux · Atribuciones',
+    ja: 'Boundless Black 2 Redux・クレジット',
+  },
+  'credits.title': {
+    en: 'Credits, Patch Sources & Attributions',
+    fr: 'Crédits, Sources des Patchs & Attributions',
+    it: 'Crediti, Fonti delle Patch e Attribuzioni',
+    es: 'Créditos, Fuentes de Parches y Atribuciones',
+    ja: 'クレジット・パッチ出典・謝辞',
   },
 };
 
