@@ -300,7 +300,7 @@
         <button
           type="button"
           class="tb-link"
-          class:active={appState.view === 'profile'}
+          class:active={appState.view === 'profile' && appState.activeToolPage !== 'sync'}
           id="tb-tools-btn"
           onclick={toggleToolsMenu}
           aria-expanded="false"
