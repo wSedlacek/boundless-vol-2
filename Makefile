@@ -52,11 +52,13 @@ CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreesta
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto
 
 .NOTPARALLEL:
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
 	@echo "  make doctor           Check toolchain, vanilla ROMs, handoff contract, libretro core, and bw2-3ds link"
+	@echo "  make research-charts  Regenerate Unbound/Heartfelt HTML + JSON + stats MD (needs local sqlite)"
+	@echo "  make research-stats   Regenerate tracked_hacks_stats.json (needs local sqlite)"
 	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone, pillow)"
 	@echo "  make base-roms        Generate roms/boundless_black2.nds from vanilla ROMs"
 	@echo "  make dev              Fast dev iteration: payload -> rom -> redux -> verify-redux -> handoff (no slow -9 xdelta)"
@@ -494,6 +496,21 @@ check-patches:
 
 update-upstream:
 	PYTHONPATH=. $(PYTHON) tools/update_patches.py --pull
+
+# Research analyzers write under docs/legacy_research/ (gitignored sqlite required).
+research-charts:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	if [ ! -f research/romhack_analysis.sqlite ]; then \
+		echo "research-charts: missing research/romhack_analysis.sqlite — run UH ingest first"; exit 1; \
+	fi; \
+	PYTHONPATH=. "$$PY" research/analyze_unbound_heartfelt.py
+
+research-stats:
+	@PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+	if [ ! -f research/romhack_analysis.sqlite ]; then \
+		echo "research-stats: missing research/romhack_analysis.sqlite — run ingest first"; exit 1; \
+	fi; \
+	PYTHONPATH=. "$$PY" research/analyze_tracked_hacks.py
 
 clean:
 	rm -rf build output

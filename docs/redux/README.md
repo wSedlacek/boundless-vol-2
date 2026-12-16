@@ -13,8 +13,10 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 | **Normal** | **ON** (Edge EXP) | **Forced Set**, **No Bag Items** in Trainer battles | Ace matches cap, balanced IV/EV spreads, smart AI |
 | **Challenge** | **ON** (Edge EXP) | **Forced Set**, **No Bag Items** in Trainer battles | `+1..+4` levels, 18 bespoke Unova Gym/E4/Champion rosters, full competitive spreads & full move-knowledge AI |
 
+Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md)** · soft vs hard EXP: [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md). AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md) · fair-fight note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md). How dossiers should show AI: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
+
 - **Mid-Run Switching:** Stepping up from Easy safely pauses EXP on over-capped Pokémon until your next badge; stepping down to Easy immediately lifts caps and unlocks Shift/Bag.
-- **Built-In QoL Controls:** Press **L/R** on the Summary screen to inspect IVs/EVs, hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
+- **Built-In QoL Controls:** Press **L/R** on the Summary screen to inspect IVs/EVs, hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**. IV/EV viewer by mode: [STAT_VIEWER_BY_MODE.md](STAT_VIEWER_BY_MODE.md).
 
 ## Progression, Level Caps & Field Unlocks
 
@@ -43,5 +45,15 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools
 - [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All 24 PokéMarts, item prices, and 133 field item upgrades
 - [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Difficulty scaling, 34 in-game briefings, 62 counterplay plans, and all 138 boss rosters
+- [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md) — Edge EXP cap ladder, Easy/Normal/Challenge rules, and prep-window checklist
+- [DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md) — Draft player-facing Easy/Normal/Challenge wording (Legacy-style vs RR)
+- [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md) — Edge vs RR soft vs Run & Bun hard EXP
+- [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) — Cap vs boss ace expectations
+- [CAP_UX_PROPOSALS.md](CAP_UX_PROPOSALS.md) — Visible cap / candy-to-cap / toggle-safety proposals (**not shipped**)
+- [STAT_VIEWER_BY_MODE.md](STAT_VIEWER_BY_MODE.md) — Summary IV/EV + Battle Scan by mode
+- [GYM_GUIDE_TIPS_PROPOSAL.md](GYM_GUIDE_TIPS_PROPOSAL.md) — De-spoiler Gym Guide template
+- Battle AI FAQ (player): [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md)
+- Boss dossier AI notes: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md)
+- Fair fights note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md)
 
 *Looking for developer internals, NARC tables, or automated 13-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*

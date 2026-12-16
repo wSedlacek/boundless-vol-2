@@ -5,6 +5,56 @@
 
 PRAGMA foreign_keys = ON;
 
+-- Reproducible external research imports. Source records retain conditions and
+-- upstream fields that do not fit the shared cross-hack analysis tables.
+CREATE TABLE IF NOT EXISTS research_import_sources (
+    id INTEGER PRIMARY KEY,
+    dataset_slug TEXT NOT NULL,
+    source_path TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    revision TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    version TEXT NOT NULL,
+    authority TEXT NOT NULL,
+    UNIQUE(dataset_slug, source_path)
+);
+CREATE TABLE IF NOT EXISTS research_source_records (
+    source_id INTEGER NOT NULL REFERENCES research_import_sources(id) ON DELETE CASCADE,
+    record_kind TEXT NOT NULL,
+    record_key TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    PRIMARY KEY(source_id, record_kind, record_key)
+);
+
+CREATE TABLE IF NOT EXISTS item_availability (
+    id INTEGER PRIMARY KEY,
+    hack_id INTEGER NOT NULL REFERENCES hacks(id) ON DELETE CASCADE,
+    source_id INTEGER NOT NULL REFERENCES research_import_sources(id),
+    source_key TEXT NOT NULL,
+    item_name TEXT NOT NULL,
+    location TEXT NOT NULL,
+    obtain_method TEXT NOT NULL,
+    cost_amount INTEGER,
+    cost_currency TEXT,
+    badge_requirement INTEGER,
+    condition_note TEXT,
+    evidence_status TEXT NOT NULL,
+    UNIQUE(hack_id, source_id, source_key)
+);
+CREATE INDEX IF NOT EXISTS idx_item_availability_hack ON item_availability(hack_id, item_name);
+
+CREATE TABLE IF NOT EXISTS progression_caps (
+    id INTEGER PRIMARY KEY,
+    hack_id INTEGER NOT NULL REFERENCES hacks(id) ON DELETE CASCADE,
+    trainer_id INTEGER REFERENCES trainers(id) ON DELETE CASCADE,
+    source_id INTEGER NOT NULL REFERENCES research_import_sources(id),
+    event_key TEXT NOT NULL,
+    event_name TEXT NOT NULL,
+    cap_after_victory INTEGER NOT NULL,
+    condition_note TEXT,
+    UNIQUE(hack_id, event_key)
+);
+
 CREATE TABLE IF NOT EXISTS hacks (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     slug                TEXT NOT NULL UNIQUE,   -- e.g. 'crystal_legacy', 'cascade_white_2', 'bb2_v10_definitive'
@@ -236,7 +286,7 @@ CREATE TABLE IF NOT EXISTS tm_availability (
     obtain_method       TEXT NOT NULL,              -- 'gym_reward','story_gift','field_pickup','npc_gift','mart_purchase','game_corner','bp_shop','shard_tutor','daily_lottery','hidden_or_sidequest'
     cost_amount         INTEGER DEFAULT 0,          -- Numeric cost (0 if free)
     cost_currency       TEXT DEFAULT 'free',        -- 'free','pokedollars','coins','bp','red_shard','blue_shard','yellow_shard','green_shard','heart_scale'
-    investment_tier     INTEGER NOT NULL,           -- 1=Free/Main-path, 2=Light detour/Cheap Mart, 3=Moderate cost/Shards/HM backtrack, 4=High grind (BP/Game Corner/RNG/High Shards), 5=Postgame
+    investment_tier     INTEGER NOT NULL,           -- 0=Unclassified documentary import, 1=Free/Main-path, 2=Light detour/Cheap Mart, 3=Moderate cost/Shards/HM backtrack, 4=High grind (BP/Game Corner/RNG/High Shards), 5=Postgame
     prereq_notes        TEXT,                       -- e.g. 'Requires Surf', 'Winter only', 'Defeat Valerie outside Elesa Gym'
     UNIQUE(hack_id, machine_type, code, move_name, location)
 );

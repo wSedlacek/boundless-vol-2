@@ -1,0 +1,2032 @@
+{
+  "generated_by": "research comparison expansion",
+  "cohorts": {
+    "heartfelt_milestones": {
+      "label": "Heartfelt milestones",
+      "trainers": 54,
+      "avg_team": 6.0,
+      "six_pct": 100.0,
+      "held_pct": 81.8,
+      "mega_slots": 46,
+      "setup_mon_pct": 55.9,
+      "pivot_mon_pct": 4.9,
+      "hazard_team_pct": 14.8,
+      "status_team_pct": 27.8,
+      "synergy_team_pct": 79.6,
+      "top_synergies": [
+        {
+          "tag": "weather_setter",
+          "count": 12,
+          "pct": 22.2
+        },
+        {
+          "tag": "weather_engine",
+          "count": 10,
+          "pct": 18.5
+        },
+        {
+          "tag": "hazards",
+          "count": 8,
+          "pct": 14.8
+        },
+        {
+          "tag": "anti_weakness_core",
+          "count": 6,
+          "pct": 11.1
+        },
+        {
+          "tag": "power_herb_combo",
+          "count": 6,
+          "pct": 11.1
+        },
+        {
+          "tag": "baton_pass",
+          "count": 6,
+          "pct": 11.1
+        },
+        {
+          "tag": "status_payoff_hex_veno",
+          "count": 5,
+          "pct": 9.3
+        },
+        {
+          "tag": "sash_lead_or_setup",
+          "count": 5,
+          "pct": 9.3
+        },
+        {
+          "tag": "unburden_combo",
+          "count": 4,
+          "pct": 7.4
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 3,
+          "pct": 5.6
+        }
+      ],
+      "top_items": [
+        {
+          "item": "Leftovers",
+          "count": 31
+        },
+        {
+          "item": "Life Orb",
+          "count": 22
+        },
+        {
+          "item": "Booster Energy",
+          "count": 16
+        },
+        {
+          "item": "Assault Vest",
+          "count": 12
+        },
+        {
+          "item": "White Herb",
+          "count": 10
+        },
+        {
+          "item": "Power Herb",
+          "count": 9
+        },
+        {
+          "item": "Sitrus Berry",
+          "count": 8
+        },
+        {
+          "item": "Focus Sash",
+          "count": 7
+        }
+      ],
+      "top_abilities": [
+        {
+          "ability": "Quark Drive",
+          "count": 16
+        },
+        {
+          "ability": "Protosynthesis",
+          "count": 15
+        },
+        {
+          "ability": "Intimidate",
+          "count": 13
+        },
+        {
+          "ability": "Pressure",
+          "count": 8
+        },
+        {
+          "ability": "Levitate",
+          "count": 7
+        },
+        {
+          "ability": "Sand Stream",
+          "count": 7
+        },
+        {
+          "ability": "Weak Armor",
+          "count": 6
+        },
+        {
+          "ability": "Defiant",
+          "count": 6
+        }
+      ],
+      "slots": 324
+    },
+    "heartfelt_all": {
+      "label": "Heartfelt all parties",
+      "trainers": 763,
+      "avg_team": 5.32,
+      "six_pct": 55.2,
+      "held_pct": 65.4,
+      "mega_slots": 546,
+      "setup_mon_pct": 39.9,
+      "pivot_mon_pct": 2.5,
+      "hazard_team_pct": 9.6,
+      "status_team_pct": 19.3,
+      "synergy_team_pct": 59.5,
+      "top_synergies": [
+        {
+          "tag": "weather_engine",
+          "count": 151,
+          "pct": 19.8
+        },
+        {
+          "tag": "weather_setter",
+          "count": 81,
+          "pct": 10.6
+        },
+        {
+          "tag": "hazards",
+          "count": 73,
+          "pct": 9.6
+        },
+        {
+          "tag": "orb_status_combo",
+          "count": 70,
+          "pct": 9.2
+        },
+        {
+          "tag": "sash_lead_or_setup",
+          "count": 61,
+          "pct": 8.0
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 46,
+          "pct": 6.0
+        },
+        {
+          "tag": "baton_pass",
+          "count": 33,
+          "pct": 4.3
+        },
+        {
+          "tag": "anti_weakness_core",
+          "count": 32,
+          "pct": 4.2
+        },
+        {
+          "tag": "status_payoff_hex_veno",
+          "count": 22,
+          "pct": 2.9
+        },
+        {
+          "tag": "white_herb_combo",
+          "count": 21,
+          "pct": 2.8
+        }
+      ],
+      "top_items": [
+        {
+          "item": "Life Orb",
+          "count": 607
+        },
+        {
+          "item": "Leftovers",
+          "count": 281
+        },
+        {
+          "item": "Wise Glasses",
+          "count": 174
+        },
+        {
+          "item": "Expert Belt",
+          "count": 132
+        },
+        {
+          "item": "Focus Sash",
+          "count": 109
+        },
+        {
+          "item": "Sitrus Berry",
+          "count": 83
+        },
+        {
+          "item": "Assault Vest",
+          "count": 79
+        },
+        {
+          "item": "Eviolite",
+          "count": 73
+        }
+      ],
+      "top_abilities": [
+        {
+          "ability": "Intimidate",
+          "count": 152
+        },
+        {
+          "ability": "Levitate",
+          "count": 129
+        },
+        {
+          "ability": "Swift Swim",
+          "count": 108
+        },
+        {
+          "ability": "Chlorophyll",
+          "count": 78
+        },
+        {
+          "ability": "Sheer Force",
+          "count": 77
+        },
+        {
+          "ability": "Swarm",
+          "count": 70
+        },
+        {
+          "ability": "Guts",
+          "count": 68
+        },
+        {
+          "ability": "Torrent",
+          "count": 57
+        }
+      ],
+      "slots": 4057
+    },
+    "unbound_expert_milestones": {
+      "label": "Unbound Expert milestones",
+      "trainers": 92,
+      "avg_team": 4.43,
+      "six_pct": 39.1,
+      "held_pct": 77.0,
+      "mega_slots": 66,
+      "setup_mon_pct": 16.7,
+      "pivot_mon_pct": 3.4,
+      "hazard_team_pct": 21.7,
+      "status_team_pct": 43.5,
+      "synergy_team_pct": 60.9,
+      "top_synergies": [
+        {
+          "tag": "hazards",
+          "count": 20,
+          "pct": 21.7
+        },
+        {
+          "tag": "sash_lead_or_setup",
+          "count": 15,
+          "pct": 16.3
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 10,
+          "pct": 10.9
+        },
+        {
+          "tag": "doubles_synergy",
+          "count": 10,
+          "pct": 10.9
+        },
+        {
+          "tag": "anti_weakness_core",
+          "count": 10,
+          "pct": 10.9
+        },
+        {
+          "tag": "weather_engine",
+          "count": 9,
+          "pct": 9.8
+        },
+        {
+          "tag": "status_payoff_hex_veno",
+          "count": 6,
+          "pct": 6.5
+        },
+        {
+          "tag": "trick_room",
+          "count": 4,
+          "pct": 4.3
+        },
+        {
+          "tag": "weather_setter",
+          "count": 3,
+          "pct": 3.3
+        },
+        {
+          "tag": "orb_status_combo",
+          "count": 3,
+          "pct": 3.3
+        }
+      ],
+      "top_items": [
+        {
+          "item": "Focus Sash",
+          "count": 28
+        },
+        {
+          "item": "Leftovers",
+          "count": 23
+        },
+        {
+          "item": "Sitrus Berry",
+          "count": 21
+        },
+        {
+          "item": "Life Orb",
+          "count": 12
+        },
+        {
+          "item": "Assault Vest",
+          "count": 10
+        },
+        {
+          "item": "Heavy-Duty Boots",
+          "count": 8
+        },
+        {
+          "item": "Eviolite",
+          "count": 8
+        },
+        {
+          "item": "Light Clay",
+          "count": 8
+        }
+      ],
+      "top_abilities": [
+        {
+          "ability": "Levitate",
+          "count": 17
+        },
+        {
+          "ability": "Thick Fat",
+          "count": 16
+        },
+        {
+          "ability": "Water Absorb",
+          "count": 14
+        },
+        {
+          "ability": "Sturdy",
+          "count": 14
+        },
+        {
+          "ability": "Pressure",
+          "count": 14
+        },
+        {
+          "ability": "Snow Cloak",
+          "count": 8
+        },
+        {
+          "ability": "Swift Swim",
+          "count": 8
+        },
+        {
+          "ability": "Intimidate",
+          "count": 7
+        }
+      ],
+      "slots": 408
+    },
+    "redux_milestones": {
+      "trainers": 71,
+      "avg_team": 4.79,
+      "six_pct": 46.5,
+      "held_pct": 85.6,
+      "mega_slots": 52,
+      "setup_mon_pct": 32.9,
+      "pivot_mon_pct": 18.5,
+      "hazard_team_pct": 26.8,
+      "status_team_pct": 32.4,
+      "synergy_team_pct": 69.0,
+      "top_synergies": [
+        {
+          "tag": "hazards",
+          "count": 19,
+          "pct": 26.8
+        },
+        {
+          "tag": "sash_lead_or_setup",
+          "count": 18,
+          "pct": 25.4
+        },
+        {
+          "tag": "pivot_chain",
+          "count": 15,
+          "pct": 21.1
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 7,
+          "pct": 9.9
+        },
+        {
+          "tag": "weather_engine",
+          "count": 7,
+          "pct": 9.9
+        },
+        {
+          "tag": "status_payoff_hex_veno",
+          "count": 6,
+          "pct": 8.5
+        },
+        {
+          "tag": "unburden_combo",
+          "count": 5,
+          "pct": 7.0
+        },
+        {
+          "tag": "orb_status_combo",
+          "count": 5,
+          "pct": 7.0
+        },
+        {
+          "tag": "trick_room",
+          "count": 4,
+          "pct": 5.6
+        },
+        {
+          "tag": "white_herb_combo",
+          "count": 3,
+          "pct": 4.2
+        }
+      ],
+      "top_items": [
+        {
+          "item": "Leftovers",
+          "count": 34
+        },
+        {
+          "item": "Life Orb",
+          "count": 33
+        },
+        {
+          "item": "Focus Sash",
+          "count": 31
+        },
+        {
+          "item": "Sitrus Berry",
+          "count": 24
+        },
+        {
+          "item": "Heavy-Duty Boots",
+          "count": 21
+        },
+        {
+          "item": "Assault Vest",
+          "count": 18
+        },
+        {
+          "item": "Eviolite",
+          "count": 12
+        },
+        {
+          "item": "Rocky Helmet",
+          "count": 11
+        }
+      ],
+      "top_abilities": [
+        {
+          "ability": "Intimidate",
+          "count": 35
+        },
+        {
+          "ability": "Levitate",
+          "count": 19
+        },
+        {
+          "ability": "Sturdy",
+          "count": 14
+        },
+        {
+          "ability": "Technician",
+          "count": 12
+        },
+        {
+          "ability": "Sharpness",
+          "count": 11
+        },
+        {
+          "ability": "Adaptability",
+          "count": 10
+        },
+        {
+          "ability": "Sap Sipper",
+          "count": 9
+        },
+        {
+          "ability": "Clear Body",
+          "count": 9
+        }
+      ],
+      "slots": 340,
+      "label": "Redux milestone roles"
+    },
+    "redux_gym_leaders": {
+      "trainers": 16,
+      "avg_team": 5.31,
+      "six_pct": 56.2,
+      "held_pct": 82.4,
+      "mega_slots": 16,
+      "setup_mon_pct": 30.6,
+      "pivot_mon_pct": 17.6,
+      "hazard_team_pct": 56.2,
+      "status_team_pct": 25.0,
+      "synergy_team_pct": 87.5,
+      "top_synergies": [
+        {
+          "tag": "hazards",
+          "count": 9,
+          "pct": 56.2
+        },
+        {
+          "tag": "pivot_chain",
+          "count": 4,
+          "pct": 25.0
+        },
+        {
+          "tag": "weather_engine",
+          "count": 4,
+          "pct": 25.0
+        },
+        {
+          "tag": "sash_lead_or_setup",
+          "count": 2,
+          "pct": 12.5
+        },
+        {
+          "tag": "status_payoff_hex_veno",
+          "count": 2,
+          "pct": 12.5
+        },
+        {
+          "tag": "orb_status_combo",
+          "count": 1,
+          "pct": 6.2
+        },
+        {
+          "tag": "trick_room",
+          "count": 1,
+          "pct": 6.2
+        },
+        {
+          "tag": "unburden_combo",
+          "count": 1,
+          "pct": 6.2
+        },
+        {
+          "tag": "screens_plus_setup",
+          "count": 1,
+          "pct": 6.2
+        },
+        {
+          "tag": "anti_weakness_core",
+          "count": 1,
+          "pct": 6.2
+        }
+      ],
+      "top_items": [
+        {
+          "item": "Rocky Helmet",
+          "count": 7
+        },
+        {
+          "item": "Life Orb",
+          "count": 7
+        },
+        {
+          "item": "Sitrus Berry",
+          "count": 7
+        },
+        {
+          "item": "Leftovers",
+          "count": 5
+        },
+        {
+          "item": "Focus Sash",
+          "count": 4
+        },
+        {
+          "item": "Choice Scarf",
+          "count": 2
+        },
+        {
+          "item": "Heavy-Duty Boots",
+          "count": 2
+        },
+        {
+          "item": "Assault Vest",
+          "count": 2
+        }
+      ],
+      "top_abilities": [
+        {
+          "ability": "Sturdy",
+          "count": 7
+        },
+        {
+          "ability": "No Guard",
+          "count": 4
+        },
+        {
+          "ability": "Moxie",
+          "count": 3
+        },
+        {
+          "ability": "Intimidate",
+          "count": 3
+        },
+        {
+          "ability": "Technician",
+          "count": 3
+        },
+        {
+          "ability": "Scrappy",
+          "count": 3
+        },
+        {
+          "ability": "Levitate",
+          "count": 3
+        },
+        {
+          "ability": "Water Absorb",
+          "count": 3
+        }
+      ],
+      "slots": 85,
+      "label": "Redux gym leaders"
+    }
+  },
+  "species": {
+    "heartfelt_gold": {
+      "forms": 1494,
+      "with_bst": 1494,
+      "median_bst": 475,
+      "mean_bst": 454.0,
+      "bst_600_plus": 188,
+      "bst_under_400": 472,
+      "dual_type_pct": 55.2,
+      "top_types": [
+        {
+          "type": "Water",
+          "count": 165
+        },
+        {
+          "type": "Normal",
+          "count": 155
+        },
+        {
+          "type": "Grass",
+          "count": 132
+        },
+        {
+          "type": "Bug",
+          "count": 124
+        },
+        {
+          "type": "Psychic",
+          "count": 118
+        },
+        {
+          "type": "Electric",
+          "count": 108
+        }
+      ],
+      "note": "Configured definitions (old_* NULL) \u2014 not vanilla diffs"
+    },
+    "pokemon_unbound": {
+      "forms": 1262,
+      "with_bst": 1262,
+      "median_bst": 465,
+      "mean_bst": 444.5,
+      "bst_600_plus": 138,
+      "bst_under_400": 438,
+      "dual_type_pct": 51.0,
+      "top_types": [
+        {
+          "type": "Water",
+          "count": 149
+        },
+        {
+          "type": "Normal",
+          "count": 137
+        },
+        {
+          "type": "Psychic",
+          "count": 111
+        },
+        {
+          "type": "Bug",
+          "count": 111
+        },
+        {
+          "type": "Grass",
+          "count": 101
+        },
+        {
+          "type": "Electric",
+          "count": 84
+        }
+      ],
+      "note": "Configured definitions (old_* NULL) \u2014 not vanilla diffs"
+    },
+    "boundless_redux": {
+      "balance_species": 1073,
+      "bst_notes": 55,
+      "mean_bst_delta": 68.2,
+      "signature_abilities": 154,
+      "signature_moves": 140,
+      "top_bst_buffs": [
+        {
+          "species": "Delibird",
+          "bst_old": 330,
+          "bst_new": 495,
+          "delta": 165,
+          "note": "BST 330 -> 495 (+95); Refrigerate Ice/Flying scout"
+        },
+        {
+          "species": "Spinda",
+          "bst_old": 360,
+          "bst_new": 520,
+          "delta": 160,
+          "note": "BST 360 -> 520 (+90); accessible Contrary Superpower"
+        },
+        {
+          "species": "Delcatty",
+          "bst_old": 400,
+          "bst_new": 530,
+          "delta": 130,
+          "note": "BST 400 -> 530; fast Wonder Skin utility Normal"
+        },
+        {
+          "species": "Kricketune",
+          "bst_old": 384,
+          "bst_new": 505,
+          "delta": 121,
+          "note": "BST 384 -> 505; early Technician/Sharpness Bug"
+        },
+        {
+          "species": "Castform",
+          "bst_old": 420,
+          "bst_new": 535,
+          "delta": 115,
+          "note": "BST 420 -> 535; genuinely viable weather chameleon"
+        },
+        {
+          "species": "Sunflora",
+          "bst_old": 425,
+          "bst_new": 535,
+          "delta": 110,
+          "note": "BST 425 -> 535; Grass/Fire Sun specialist"
+        },
+        {
+          "species": "Sableye",
+          "bst_old": 380,
+          "bst_new": 490,
+          "delta": 110,
+          "note": "BST 380 -> 490; Prankster accessible as standard ability"
+        },
+        {
+          "species": "Farfetch'd",
+          "bst_old": 377,
+          "bst_new": 485,
+          "delta": 108,
+          "note": "BST 377 -> 485; Sharpness/Defiant slicing specialist"
+        }
+      ],
+      "note": "Explicit BST diffs from balance_species notes; signatures are Boundless-specific identity tools"
+    }
+  },
+  "dream_teams": {
+    "heartfelt_gold": [
+      {
+        "source": "heartfelt_gold",
+        "name": "Janine",
+        "key": "257",
+        "mode": "Default",
+        "format": "Unknown",
+        "field": null,
+        "milestone": null,
+        "tags": [
+          "hazards",
+          "sash_lead_or_setup",
+          "status_payoff_hex_veno",
+          "unburden_combo",
+          "weather_setter"
+        ],
+        "synergy_count": 5,
+        "team": [
+          {
+            "sp": "Toxapex",
+            "lv": 80,
+            "item": "Leftovers",
+            "abil": "Merciless",
+            "moves": [
+              "Liquidation",
+              "Baneful Bunker",
+              "Toxic Spikes",
+              "Toxic"
+            ]
+          },
+          {
+            "sp": "Overqwil",
+            "lv": 80,
+            "item": "Life Orb",
+            "abil": "Intimidate",
+            "moves": [
+              "Barb Barrage",
+              "Crunch",
+              "Fell Stinger",
+              "Swords Dance"
+            ]
+          },
+          {
+            "sp": "Revavroom",
+            "lv": 80,
+            "item": "Air Balloon",
+            "abil": "Filter",
+            "moves": [
+              "Parting Shot",
+              "Spin Out",
+              "Toxic Spikes",
+              "Sandstorm"
+            ]
+          },
+          {
+            "sp": "Venusaur",
+            "lv": 80,
+            "item": "Leftovers",
+            "abil": "Overgrow",
+            "moves": [
+              "Knock Off",
+              "Curse",
+              "Roar",
+              "Poison Jab"
+            ]
+          },
+          {
+            "sp": "Sneasler",
+            "lv": 80,
+            "item": "Focus Sash",
+            "abil": "Unburden",
+            "moves": [
+              "Close Combat",
+              "Dire Claw",
+              "Fake Out",
+              "Swords Dance"
+            ]
+          },
+          {
+            "sp": "Glimmora",
+            "lv": 80,
+            "item": "Glimmoranite",
+            "abil": "Toxic Debris",
+            "moves": [
+              "Venoshock",
+              "Energy Ball",
+              "Ancient Power",
+              "Spiky Shield"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "heartfelt_gold",
+        "name": "Koga",
+        "key": "747",
+        "mode": "Default",
+        "format": "Unknown",
+        "field": null,
+        "milestone": "bonus",
+        "tags": [
+          "baton_pass",
+          "hazards",
+          "unburden_combo"
+        ],
+        "synergy_count": 3,
+        "team": [
+          {
+            "sp": "Drapion",
+            "lv": 66,
+            "item": "Wide Lens",
+            "abil": "Sniper",
+            "moves": [
+              "Cross Poison",
+              "Night Slash",
+              "Fell Stinger",
+              "Swords Dance"
+            ]
+          },
+          {
+            "sp": "Iron Moth",
+            "lv": 66,
+            "item": "Booster Energy",
+            "abil": "Quark Drive",
+            "moves": [
+              "Sludge Wave",
+              "Fiery Dance",
+              "Toxic Spikes",
+              "Energy Ball"
+            ]
+          },
+          {
+            "sp": "Sneasler",
+            "lv": 66,
+            "item": "Focus Sash",
+            "abil": "Unburden",
+            "moves": [
+              "Close Combat",
+              "Dire Claw",
+              "Fake Out",
+              "Ice Shard"
+            ]
+          },
+          {
+            "sp": "Scolipede",
+            "lv": 66,
+            "item": "Leftovers",
+            "abil": "Speed Boost",
+            "moves": [
+              "Baton Pass",
+              "Swords Dance",
+              "Megahorn",
+              "Poison Jab"
+            ]
+          },
+          {
+            "sp": "Naganadel",
+            "lv": 66,
+            "item": "Life Orb",
+            "abil": "Beast Boost",
+            "moves": [
+              "Dragon Pulse",
+              "Sludge Bomb",
+              "Nasty Plot",
+              "Dark Pulse"
+            ]
+          },
+          {
+            "sp": "Gengar",
+            "lv": 67,
+            "item": "Gengarite",
+            "abil": "Cursed Body",
+            "moves": [
+              "Nasty Plot",
+              "Toxic",
+              "Sludge Bomb",
+              "Shadow Ball"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "heartfelt_gold",
+        "name": "Pryce",
+        "key": "32",
+        "mode": "Default",
+        "format": "Unknown",
+        "field": null,
+        "milestone": null,
+        "tags": [
+          "screens_plus_setup",
+          "status_payoff_hex_veno",
+          "weather_engine"
+        ],
+        "synergy_count": 3,
+        "team": [
+          {
+            "sp": "Alolan Ninetales",
+            "lv": 41,
+            "item": "Light Clay",
+            "abil": "Snow Warning",
+            "moves": [
+              "Aurora Veil",
+              "Blizzard",
+              "Nasty Plot",
+              "Dazzling Gleam"
+            ]
+          },
+          {
+            "sp": "Weavile",
+            "lv": 41,
+            "item": null,
+            "abil": "Pickpocket",
+            "moves": [
+              "Assurance",
+              "Ice Shard",
+              "Swords Dance",
+              "Brick Break"
+            ]
+          },
+          {
+            "sp": "Piloswine",
+            "lv": 40,
+            "item": "Eviolite",
+            "abil": "Snow Cloak",
+            "moves": [
+              "Curse",
+              "Ice Shard",
+              "Earthquake",
+              "Avalanche"
+            ]
+          },
+          {
+            "sp": "Cetitan",
+            "lv": 40,
+            "item": null,
+            "abil": "Thick Fat",
+            "moves": [
+              "Body Slam",
+              "Bounce",
+              "Avalanche",
+              "Ice Shard"
+            ]
+          },
+          {
+            "sp": "Froslass",
+            "lv": 42,
+            "item": "Bright Powder",
+            "abil": "Snow Cloak",
+            "moves": [
+              "Will-O-Wisp",
+              "Psychic",
+              "Blizzard",
+              "Hex"
+            ]
+          },
+          {
+            "sp": "Glalie",
+            "lv": 43,
+            "item": "Glalitite",
+            "abil": "Moody",
+            "moves": [
+              "Snowscape",
+              "Body Slam",
+              "Earthquake",
+              "Trailblaze"
+            ]
+          }
+        ]
+      }
+    ],
+    "pokemon_unbound_expert": [
+      {
+        "source": "pokemon_unbound",
+        "name": "Rival 5",
+        "key": "expert-rival-05-player-chose-gible",
+        "mode": "Expert",
+        "format": "Single",
+        "field": null,
+        "milestone": "rival",
+        "tags": [
+          "hazards",
+          "sash_lead_or_setup",
+          "status_payoff_hex_veno",
+          "weather_setter"
+        ],
+        "synergy_count": 4,
+        "team": [
+          {
+            "sp": "Mamoswine",
+            "lv": 63,
+            "item": "Focus Sash",
+            "abil": "Thick Fat",
+            "moves": [
+              "Ice Fang",
+              "Earthquake",
+              "Ice Shard",
+              "Stealth Rock"
+            ]
+          },
+          {
+            "sp": "Rotom-Fan",
+            "lv": 61,
+            "item": "Heavy-Duty Boots",
+            "abil": "Motor Drive",
+            "moves": [
+              "Discharge",
+              "Air Slash",
+              "Hex",
+              "Thunder Wave"
+            ]
+          },
+          {
+            "sp": "Vaporeon",
+            "lv": 62,
+            "item": "Leftovers",
+            "abil": "Water Absorb",
+            "moves": [
+              "Hydro Pump",
+              "Ice Beam",
+              "Acid Armor",
+              "Aqua Ring"
+            ]
+          },
+          {
+            "sp": "Haxorus",
+            "lv": 63,
+            "item": "Safety Goggles",
+            "abil": "Mold Breaker",
+            "moves": [
+              "Dragon Claw",
+              "Crunch",
+              "Earthquake",
+              "Dragon Dance"
+            ]
+          },
+          {
+            "sp": "Talonflame",
+            "lv": 63,
+            "item": "Flying Gem",
+            "abil": "Gale Wings",
+            "moves": [
+              "Flare Blitz",
+              "Acrobatics",
+              "Steel Wing",
+              "Overheat"
+            ]
+          },
+          {
+            "sp": "Tyranitar-Mega",
+            "lv": 65,
+            "item": "Tyranitarite",
+            "abil": "Sand Stream",
+            "moves": [
+              "Stone Edge",
+              "Crunch",
+              "Ice Punch",
+              "Dragon Dance"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "pokemon_unbound",
+        "name": "Rival 5",
+        "key": "expert-rival-05-player-chose-beldum",
+        "mode": "Expert",
+        "format": "Single",
+        "field": null,
+        "milestone": "rival",
+        "tags": [
+          "anti_weakness_core",
+          "hazards",
+          "sash_lead_or_setup",
+          "status_payoff_hex_veno"
+        ],
+        "synergy_count": 4,
+        "team": [
+          {
+            "sp": "Mamoswine",
+            "lv": 63,
+            "item": "Focus Sash",
+            "abil": "Thick Fat",
+            "moves": [
+              "Ice Fang",
+              "Bulldoze",
+              "Ice Shard",
+              "Stealth Rock"
+            ]
+          },
+          {
+            "sp": "Rotom-Fan",
+            "lv": 61,
+            "item": "Heavy-Duty Boots",
+            "abil": "Motor Drive",
+            "moves": [
+              "Discharge",
+              "Air Slash",
+              "Hex",
+              "Thunder Wave"
+            ]
+          },
+          {
+            "sp": "Vaporeon",
+            "lv": 62,
+            "item": "Leftovers",
+            "abil": "Water Absorb",
+            "moves": [
+              "Hydro Pump",
+              "Ice Beam",
+              "Acid Armor",
+              "Aqua Ring"
+            ]
+          },
+          {
+            "sp": "Aggron",
+            "lv": 63,
+            "item": "Shuca Berry",
+            "abil": "Sturdy",
+            "moves": [
+              "Iron Head",
+              "Rock Slide",
+              "Earthquake",
+              "Metal Burst"
+            ]
+          },
+          {
+            "sp": "Chandelure",
+            "lv": 63,
+            "item": "Bright Powder",
+            "abil": "Shadow Tag",
+            "moves": [
+              "Flamethrower",
+              "Shadow Ball",
+              "Energy Ball",
+              "Minimize"
+            ]
+          },
+          {
+            "sp": "Garchomp-Mega",
+            "lv": 65,
+            "item": "Garchompite",
+            "abil": "Rough Skin \u2192 Sand Force",
+            "moves": [
+              "Dragon Rush",
+              "Earthquake",
+              "Crunch",
+              "Fire Blast"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "pokemon_unbound",
+        "name": "Benjamin",
+        "key": "expert-gym-leaders-09",
+        "mode": "Expert",
+        "format": "Single",
+        "field": null,
+        "milestone": "gym",
+        "tags": [
+          "hazards",
+          "sash_lead_or_setup",
+          "screens_plus_setup"
+        ],
+        "synergy_count": 3,
+        "team": [
+          {
+            "sp": "Araquanid",
+            "lv": 61,
+            "item": "Focus Sash",
+            "abil": "Water Bubble",
+            "moves": [
+              "Liquidation",
+              "Leech Fang",
+              "Mirror Coat",
+              "Sticky Web"
+            ]
+          },
+          {
+            "sp": "Forretress",
+            "lv": 61,
+            "item": "Light Clay",
+            "abil": "Sturdy",
+            "moves": [
+              "Gyro Ball",
+              "Counter",
+              "Reflect",
+              "Light Screen"
+            ]
+          },
+          {
+            "sp": "Drapion",
+            "lv": 61,
+            "item": "Eviolite",
+            "abil": "Super Luck",
+            "moves": [
+              "Cross Poison",
+              "Night Slash",
+              "Pin Missile",
+              "Earthquake"
+            ]
+          },
+          {
+            "sp": "Volcarona",
+            "lv": 62,
+            "item": "Bug Gem",
+            "abil": "Flame Body",
+            "moves": [
+              "Bug Buzz",
+              "Heat Wave",
+              "Wild Charge",
+              "Quiver Dance"
+            ]
+          },
+          {
+            "sp": "Scizor-Mega",
+            "lv": 62,
+            "item": "Scizorite",
+            "abil": "Technician",
+            "moves": [
+              "Bug Bite",
+              "Bullet Punch",
+              "Dual Wingbeat",
+              "Swords Dance"
+            ]
+          },
+          {
+            "sp": "Flygon",
+            "lv": 62,
+            "item": "Eviolite",
+            "abil": "Levitate",
+            "moves": [
+              "Earthquake",
+              "Dragon Claw",
+              "Rock Slide",
+              "Crunch"
+            ]
+          }
+        ]
+      }
+    ],
+    "boundless_redux": [
+      {
+        "source": "boundless_redux",
+        "name": "Ghetsis",
+        "role": "evil_boss",
+        "region": "Unova",
+        "mode": "Normal",
+        "tags": [
+          "anti_weakness_core",
+          "hazards",
+          "sash_lead_or_setup",
+          "status_payoff_hex_veno"
+        ],
+        "synergy_count": 4,
+        "team": [
+          {
+            "sp": "Cofagrigus",
+            "lv": 55,
+            "item": "Leftovers",
+            "abil": "Mummy",
+            "moves": [
+              "Will-O-Wisp",
+              "Hex",
+              "Flash Cannon",
+              "Body Press"
+            ]
+          },
+          {
+            "sp": "Seismitoad",
+            "lv": 55,
+            "item": "Rindo Berry",
+            "abil": "Water Absorb",
+            "moves": [
+              "Stealth Rock",
+              "Scald",
+              "Earth Power",
+              "Sludge Bomb"
+            ]
+          },
+          {
+            "sp": "Toxicroak",
+            "lv": 55,
+            "item": "Focus Sash",
+            "abil": "Dry Skin",
+            "moves": [
+              "Drain Punch",
+              "Gunk Shot",
+              "Sucker Punch",
+              "Swords Dance"
+            ]
+          },
+          {
+            "sp": "Eelektross",
+            "lv": 56,
+            "item": "Assault Vest",
+            "abil": "Levitate",
+            "moves": [
+              "Volt Switch",
+              "Scald",
+              "Flamethrower",
+              "Giga Drain"
+            ]
+          },
+          {
+            "sp": "Malamar",
+            "lv": 56,
+            "item": "Malamarite",
+            "abil": "Contrary",
+            "moves": [
+              "Superpower",
+              "Knock Off",
+              "Psycho Cut",
+              "Rock Slide"
+            ]
+          },
+          {
+            "sp": "Hydreigon",
+            "lv": 57,
+            "item": "Life Orb",
+            "abil": "Levitate",
+            "moves": [
+              "Draco Meteor",
+              "Dark Pulse",
+              "Fire Blast",
+              "Flash Cannon"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "boundless_redux",
+        "name": "Clay",
+        "role": "gym_leader",
+        "region": "Unova",
+        "mode": "Normal",
+        "tags": [
+          "anti_weakness_core",
+          "hazards",
+          "weather_engine"
+        ],
+        "synergy_count": 3,
+        "team": [
+          {
+            "sp": "Hippowdon",
+            "lv": 34,
+            "item": "Smooth Rock",
+            "abil": "Sand Stream",
+            "moves": [
+              "Stealth Rock",
+              "Earthquake",
+              "Roar",
+              "Slack Off"
+            ]
+          },
+          {
+            "sp": "Krokorok",
+            "lv": 33,
+            "item": null,
+            "abil": "Intimidate",
+            "moves": [
+              "Crunch",
+              "Bulldoze",
+              "Rock Slide",
+              "Taunt"
+            ]
+          },
+          {
+            "sp": "Seismitoad",
+            "lv": 34,
+            "item": "Rindo Berry",
+            "abil": "Water Absorb",
+            "moves": [
+              "Scald",
+              "Earth Power",
+              "Sludge Bomb",
+              "Protect"
+            ]
+          },
+          {
+            "sp": "Gliscor",
+            "lv": 34,
+            "item": null,
+            "abil": "Poison Heal",
+            "moves": [
+              "Acrobatics",
+              "Earthquake",
+              "U-turn",
+              "Roost"
+            ]
+          },
+          {
+            "sp": "Excadrill",
+            "lv": 35,
+            "item": "Excadrite",
+            "abil": "Sand Rush",
+            "moves": [
+              "Earthquake",
+              "Iron Head",
+              "Rock Slide",
+              "Swords Dance"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "boundless_redux",
+        "name": "Koga",
+        "role": "elite_four",
+        "region": "Johto",
+        "mode": "Normal",
+        "tags": [
+          "hazards",
+          "pivot_chain",
+          "sash_lead_or_setup"
+        ],
+        "synergy_count": 3,
+        "team": [
+          {
+            "sp": "Glimmora",
+            "lv": 87,
+            "item": "Focus Sash",
+            "abil": "Toxic Debris",
+            "moves": [
+              "Stealth Rock",
+              "Power Gem",
+              "Sludge Wave",
+              "Earth Power"
+            ]
+          },
+          {
+            "sp": "Scolipede",
+            "lv": 87,
+            "item": "Life Orb",
+            "abil": "Speed Boost",
+            "moves": [
+              "Megahorn",
+              "Poison Jab",
+              "Earthquake",
+              "Protect"
+            ]
+          },
+          {
+            "sp": "Weezing",
+            "lv": 87,
+            "item": "Black Sludge",
+            "abil": "Levitate",
+            "moves": [
+              "Sludge Bomb",
+              "Flamethrower",
+              "Will-O-Wisp",
+              "Pain Split"
+            ]
+          },
+          {
+            "sp": "Pecharunt",
+            "lv": 88,
+            "item": "Leftovers",
+            "abil": "Poison Puppeteer",
+            "moves": [
+              "Malignant Chain",
+              "Shadow Ball",
+              "Parting Shot",
+              "Recover"
+            ]
+          },
+          {
+            "sp": "Beedrill",
+            "lv": 88,
+            "item": "Beedrillite",
+            "abil": "Sniper",
+            "moves": [
+              "U-turn",
+              "Poison Jab",
+              "Drill Run",
+              "Protect"
+            ]
+          },
+          {
+            "sp": "Crobat",
+            "lv": 88,
+            "item": "Choice Band",
+            "abil": "Infiltrator",
+            "moves": [
+              "Brave Bird",
+              "Cross Poison",
+              "U-turn",
+              "Crunch"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "showcases": [
+    {
+      "source": "heartfelt_gold",
+      "name": "Morty",
+      "key": "31",
+      "mode": "Default",
+      "why": "Power Herb / status payoff study",
+      "tags": [
+        "power_herb_combo",
+        "status_payoff_hex_veno"
+      ],
+      "field": null,
+      "team": [
+        {
+          "sp": "Dhelmise",
+          "lv": 28,
+          "item": "Power Herb",
+          "abil": "Steelworker",
+          "moves": [
+            "Swords Dance",
+            "Iron Head",
+            "Solar Blade",
+            "Phantom Force"
+          ]
+        },
+        {
+          "sp": "Alolan Marowak",
+          "lv": 29,
+          "item": null,
+          "abil": "Cursed Body",
+          "moves": [
+            "Body Slam",
+            "Shadow Bone",
+            "Flame Charge",
+            "Swords Dance"
+          ]
+        },
+        {
+          "sp": "Mismagius",
+          "lv": 30,
+          "item": null,
+          "abil": "Levitate",
+          "moves": [
+            "Hex",
+            "Mystical Fire",
+            "Will-O-Wisp",
+            "Thunderbolt"
+          ]
+        },
+        {
+          "sp": "Mimikyu",
+          "lv": 30,
+          "item": null,
+          "abil": "Disguise",
+          "moves": [
+            "Play Rough",
+            "Drain Punch",
+            "Swords Dance",
+            "Shadow Sneak"
+          ]
+        },
+        {
+          "sp": "Drakloak",
+          "lv": 30,
+          "item": "Power Herb",
+          "abil": "Cursed Body",
+          "moves": [
+            "Dragon Dance",
+            "Phantom Force",
+            "Breaking Swipe",
+            "Steel Wing"
+          ]
+        },
+        {
+          "sp": "Gengar",
+          "lv": 32,
+          "item": "Gengarite",
+          "abil": "Cursed Body",
+          "moves": [
+            "Sludge Bomb",
+            "Toxic",
+            "Hex",
+            "Giga Drain"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "pokemon_unbound",
+      "name": "Galavan",
+      "key": "expert-gym-leaders-06",
+      "mode": "Expert",
+      "why": "Field rule + doubles synergy",
+      "tags": [
+        "trick_room"
+      ],
+      "field": null,
+      "team": [
+        {
+          "sp": "Bronzong",
+          "lv": 44,
+          "item": "Mental Herb",
+          "abil": "Heatproof",
+          "moves": [
+            "Heavy Slam",
+            "Body Press",
+            "Trick Room",
+            "Protect"
+          ]
+        },
+        {
+          "sp": "Golem-Alola",
+          "lv": 45,
+          "item": null,
+          "abil": "Galvanize",
+          "moves": [
+            "Return",
+            "Rock Slide",
+            "Fire Punch",
+            "Protect"
+          ]
+        },
+        {
+          "sp": "Lanturn",
+          "lv": 45,
+          "item": "Sitrus Berry",
+          "abil": "Water Absorb",
+          "moves": [
+            "Thunderbolt",
+            "Scald",
+            "Ice Beam",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "sp": "Ampharos-Mega",
+          "lv": 46,
+          "item": "Ampharosite",
+          "abil": "Static \u2192 Mold Breaker",
+          "moves": [
+            "Thunderbolt",
+            "Dragon Pulse",
+            "Hidden Power Grass",
+            "Volt Switch"
+          ]
+        },
+        {
+          "sp": "Escavalier",
+          "lv": 45,
+          "item": "Assault Vest",
+          "abil": "Overcoat",
+          "moves": [
+            "X-Scissor",
+            "Iron Head",
+            "Drill Run",
+            "Night Slash"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "boundless_redux",
+      "name": "Clay",
+      "role": "gym_leader",
+      "region": "Unova",
+      "why": "Sand + hazard core",
+      "tags": [
+        "anti_weakness_core",
+        "hazards",
+        "weather_engine"
+      ],
+      "team": [
+        {
+          "sp": "Hippowdon",
+          "lv": 34,
+          "item": "Smooth Rock",
+          "abil": "Sand Stream",
+          "moves": [
+            "Stealth Rock",
+            "Earthquake",
+            "Roar",
+            "Slack Off"
+          ]
+        },
+        {
+          "sp": "Krokorok",
+          "lv": 33,
+          "item": null,
+          "abil": "Intimidate",
+          "moves": [
+            "Crunch",
+            "Bulldoze",
+            "Rock Slide",
+            "Taunt"
+          ]
+        },
+        {
+          "sp": "Seismitoad",
+          "lv": 34,
+          "item": "Rindo Berry",
+          "abil": "Water Absorb",
+          "moves": [
+            "Scald",
+            "Earth Power",
+            "Sludge Bomb",
+            "Protect"
+          ]
+        },
+        {
+          "sp": "Gliscor",
+          "lv": 34,
+          "item": null,
+          "abil": "Poison Heal",
+          "moves": [
+            "Acrobatics",
+            "Earthquake",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "sp": "Excadrill",
+          "lv": 35,
+          "item": "Excadrite",
+          "abil": "Sand Rush",
+          "moves": [
+            "Earthquake",
+            "Iron Head",
+            "Rock Slide",
+            "Swords Dance"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "boundless_redux",
+      "name": "Marlon",
+      "role": "gym_leader",
+      "region": "Unova",
+      "why": "Pivot + weather + White Herb",
+      "tags": [
+        "pivot_chain",
+        "weather_engine",
+        "white_herb_combo"
+      ],
+      "team": [
+        {
+          "sp": "Pelipper",
+          "lv": 50,
+          "item": "Damp Rock",
+          "abil": "Drizzle",
+          "moves": [
+            "Weather Ball",
+            "Hurricane",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "sp": "Barraskewda",
+          "lv": 50,
+          "item": null,
+          "abil": "Swift Swim",
+          "moves": [
+            "Liquidation",
+            "Close Combat",
+            "Poison Jab",
+            "Flip Turn"
+          ]
+        },
+        {
+          "sp": "Carracosta",
+          "lv": 50,
+          "item": "White Herb",
+          "abil": "Sturdy",
+          "moves": [
+            "Shell Smash",
+            "Waterfall",
+            "Rock Slide",
+            "Aqua Jet"
+          ]
+        },
+        {
+          "sp": "Wailord",
+          "lv": 51,
+          "item": null,
+          "abil": "Multiscale",
+          "moves": [
+            "Water Spout",
+            "Ice Beam",
+            "Heavy Slam",
+            "Protect"
+          ]
+        },
+        {
+          "sp": "Starmie",
+          "lv": 51,
+          "item": "Starminite",
+          "abil": "Natural Cure",
+          "moves": [
+            "Surf",
+            "Psychic",
+            "Ice Beam",
+            "Recover"
+          ]
+        },
+        {
+          "sp": "Jellicent",
+          "lv": 52,
+          "item": "Sitrus Berry",
+          "abil": "Water Absorb",
+          "moves": [
+            "Water Spout",
+            "Shadow Ball",
+            "Taunt",
+            "Recover"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "boundless_redux",
+      "name": "Morty",
+      "role": "gym_leader",
+      "region": "Johto",
+      "why": "Status/Hex + sash/Unburden",
+      "tags": [
+        "sash_lead_or_setup",
+        "status_payoff_hex_veno",
+        "unburden_combo"
+      ],
+      "team": [
+        {
+          "sp": "Drifblim",
+          "lv": 68,
+          "item": "Sitrus Berry",
+          "abil": "Unburden",
+          "moves": [
+            "Will-O-Wisp",
+            "Hex",
+            "Tailwind",
+            "Shadow Ball"
+          ]
+        },
+        {
+          "sp": "Spiritomb",
+          "lv": 68,
+          "item": "Leftovers",
+          "abil": "Infiltrator",
+          "moves": [
+            "Will-O-Wisp",
+            "Sucker Punch",
+            "Foul Play",
+            "Taunt"
+          ]
+        },
+        {
+          "sp": "Dusknoir",
+          "lv": 68,
+          "item": "Assault Vest",
+          "abil": "Iron Fist",
+          "moves": [
+            "Shadow Sneak",
+            "Poltergeist",
+            "Drain Punch",
+            "Earthquake"
+          ]
+        },
+        {
+          "sp": "Golurk",
+          "lv": 69,
+          "item": "Choice Band",
+          "abil": "No Guard",
+          "moves": [
+            "Earthquake",
+            "Poltergeist",
+            "Superpower",
+            "Stone Edge"
+          ]
+        },
+        {
+          "sp": "Mismagius",
+          "lv": 69,
+          "item": "Focus Sash",
+          "abil": "Levitate",
+          "moves": [
+            "Shadow Ball",
+            "Moonblast",
+            "Mystical Fire",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "sp": "Gengar",
+          "lv": 70,
+          "item": "Gengarite",
+          "abil": "Levitate",
+          "moves": [
+            "Nasty Plot",
+            "Shadow Ball",
+            "Sludge Wave",
+            "Focus Blast"
+          ]
+        }
+      ]
+    }
+  ],
+  "synergy_glossary": {
+    "weather_engine": "Weather setter + abuser on same team",
+    "hazards": "Stealth Rock / Spikes / etc. on a 3+ mon team",
+    "pivot_chain": "2+ pivot moves (U-turn / Volt Switch / Flip Turn / \u2026)",
+    "status_payoff_hex_veno": "Status + Hex/Venoshock payoff",
+    "screens_plus_setup": "Screens with setup or Light Clay",
+    "power_herb_combo": "Power Herb enabling a charge move",
+    "orb_status_combo": "Flame/Toxic Orb with Guts/Facade/etc.",
+    "sash_lead_or_setup": "Focus Sash with setup/hazards/revenge tools",
+    "doubles_synergy": "Fake Out / Helping Hand / Tailwind / redirects",
+    "anti_weakness_core": "Multiple resist berries covering type holes",
+    "trick_room": "Trick Room present",
+    "unburden_combo": "Unburden with a held item to consume"
+  }
+}
