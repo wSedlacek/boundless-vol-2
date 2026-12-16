@@ -1014,6 +1014,62 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
     return bytes(out)
 
 
+FAST_POKECENTER_SCRIPT_IDX = 1231
+
+
+def build_fast_pokecenter_script(orig_1231: bytes) -> bytes:
+    """Fast Pokémon Center: patch the Nurse script (script 1 in a/0/5/6[1231], shared by every
+    Unova & Johto Pokémon Center) so talking to the Nurse heals immediately.
+
+    Zero-shift design: five in-place jump/call detours inside script 1, file length unchanged.
+    Skipped: the greeting (time-of-day / birthday / first-visit / Trainer Card variants), the
+    "rest your Pokémon?" Yes/No, the player's Poké Ball hand-off animations, "OK, I'll take
+    your Pokémon...", "Thank you for waiting..." and the Nurse's farewell bow.
+    Kept: the healing-machine sequence & jingle (0x0635), PokePartyRecoverAll (Nuzlocke's
+    skip-the-dead hook still applies), RecordAdd(0xB), the one-time Pokérus notice and the
+    v4078 / v5004 bookkeeping. Ends with a single "We hope to see you again!" line.
+    """
+    assert len(orig_1231) == 4328, f'Unexpected a/0/5/6[1231] len {len(orig_1231)}'
+    assert orig_1231[:8] == bytes.fromhex('3e0300006c060000'), f'Unexpected 1231 header: {orig_1231[:8].hex()}'
+    expected = {
+        # ActorPauseAll; SEPlay(0x547); ActorSetEyeToEye; CMD_CE(v8021) <- detour 1 here
+        0x0342: '2e00a60047057400ce002180',
+        # PlayerSetSpecialSequence(0x40); ActorCmdExec(0xFF, ...) <- detour 2 (skip hand-off + msg 6)
+        0x0414: '75004000 6400ff00',
+        # VMCall heal sub; PokePartyRecoverAll; RecordAdd(0xB, 1); MsgActorClose <- detour 3 after RecordAdd
+        0x043A: '0400f5010000 0401 27020b000100 3e00 75004000',
+        # MsgActor(0x400, 7); VMCall farewell (bow + msg 8) <- detour 4
+        0x049B: '3d000004070000000000 0400db000000',
+        # Farewell tail: MsgActor(0x400, 8); InputWaitLast; MsgActorClose; VMReturn
+        0x0590: '3d000004080000000000 3200 3e00 0500',
+        # Heal sub: WorkSetConst(v8029, 0) ... PokecenPlayHealingSequence ... VMReturn
+        0x0635: '28002980 0000',
+        # Pokérus check entry
+        0x045C: '0001 2080',
+    }
+    for off, hx in expected.items():
+        exp = bytes.fromhex(hx.replace(' ', ''))
+        assert orig_1231[off:off + len(exp)] == exp, (
+            f'Unexpected a/0/5/6[1231]@{off:#06x}: {orig_1231[off:off + len(exp)].hex()} != {exp.hex()}'
+        )
+
+    buf = bytearray(orig_1231)
+
+    def jump(at: int, target: int) -> None:
+        struct.pack_into('<Hi', buf, at, 0x001E, target - (at + 6))
+
+    def call(at: int, target: int) -> None:
+        struct.pack_into('<Hi', buf, at, 0x0004, target - (at + 6))
+
+    jump(0x034A, 0x03F1)   # skip greeting & Yes/No -> v4078 / v5004 setup
+    jump(0x0414, 0x043A)   # skip player hand-off animation & "OK, I'll take your Pokémon"
+    jump(0x0448, 0x045C)   # skip MsgActorClose & player return animation -> Pokérus check
+    call(0x049B, 0x0590)   # "We hope to see you again!" (no "Thank you for waiting", no bow)
+    jump(0x04A1, 0x04AB)   # -> StackPop(v5004); finish
+    assert len(buf) == len(orig_1231)
+    return bytes(buf)
+
+
 def build_wii_cheat_menu_script(orig_856: bytes) -> bytes:
     """Patch Aspertia Home Wii cheat menu (script 5 in a/0/5/6[856]) to add an
     'Infinite Repel: OFF/ON' toggle (EventWork 0x5017) right below 'Egg Move Relearner: OFF/ON'.
@@ -2493,9 +2549,11 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n056_bb = ndspy.narc.NARC(rom_bb.files[fid_056_bb])
     n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
     n056_bb.files[856] = build_wii_cheat_menu_script(bytes(n056_bb.files[856]))
+    n056_bb.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_bb.files[FAST_POKECENTER_SCRIPT_IDX]))
     rom_bb.files[fid_056_bb] = n056_bb.save()
     print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
     print(f'  Patched Home Wii Menu: a/0/5/6[856] (+Infinite Repel toggle, {len(n056_bb.files[856])} B) & a/0/0/3[173] (+{len(WII_MENU_TEXT_ENTRIES)} lines)')
+    print(f'  Patched Fast Pokémon Center: a/0/5/6[{FAST_POKECENTER_SCRIPT_IDX}] Nurse heals instantly (no greeting / Yes-No / hand-off / bow)')
 
     # 6. Native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP)
     dxnv_bin, dxnp_bin = load_dexnav_binaries()

@@ -14,6 +14,7 @@ from tools.build_patch import (
     ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, KEY_SYSTEM_UNLOCK_TEXT_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script,
+    FAST_POKECENTER_SCRIPT_IDX, build_fast_pokecenter_script,
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
     build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
     build_bw1_trainer_card_assets, build_bw1_mini_sprite_assets,
@@ -564,9 +565,11 @@ def main():
     assert bytes(n056_enh.files[1244]) == expected_1244, 'a/0/5/6[1244] SELECT Quick Menu script 10091 mismatch!'
     expected_856 = build_wii_cheat_menu_script(bytes(n056_col.files[856]))
     assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu script mismatch!'
+    expected_1231 = build_fast_pokecenter_script(bytes(n056_col.files[FAST_POKECENTER_SCRIPT_IDX]))
+    assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
     if not with_redux:
         for idx in range(len(n056_enh.files)):
-            if idx not in (1244, 856):
+            if idx not in (1244, 856, FAST_POKECENTER_SCRIPT_IDX):
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
@@ -738,6 +741,7 @@ def main():
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         n056_exp.files[856] = build_wii_cheat_menu_script(bytes(n056_exp.files[856]))
+        n056_exp.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]))
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
         tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
         if items_rx_cfg.get('items'):

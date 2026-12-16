@@ -988,6 +988,20 @@ class TestReduxGates(unittest.TestCase):
                     pc_jump_found = True
                     break
         self.assertTrue(pc_jump_found, 'Script 10091 missing jump to PC System entry (0x0024)')
+        # 5. Fast Pokémon Center: Nurse script a/0/5/6[1231] skips greeting/Yes-No straight to healing
+        sc_pc = bytes(n056.files[1231])
+        self.assertEqual(len(sc_pc), 4328)
+        def _rel_target(at: int, op: int) -> int:
+            got_op, rel = struct.unpack_from('<Hi', sc_pc, at)
+            self.assertEqual(got_op, op, f'a/0/5/6[1231]@{at:#06x} opcode {got_op:#x} != {op:#x}')
+            return at + 6 + rel
+        self.assertEqual(_rel_target(0x034A, 0x001E), 0x03F1)  # skip greeting & Yes/No
+        self.assertEqual(_rel_target(0x0414, 0x001E), 0x043A)  # skip Poké Ball hand-off
+        self.assertEqual(_rel_target(0x043A, 0x0004), 0x0635)  # healing machine sequence kept
+        self.assertEqual(sc_pc[0x0440:0x0442], b'\x04\x01')  # PokePartyRecoverAll kept
+        self.assertEqual(_rel_target(0x0448, 0x001E), 0x045C)  # -> Pokérus check
+        self.assertEqual(_rel_target(0x049B, 0x0004), 0x0590)  # single farewell line
+        self.assertEqual(_rel_target(0x04A1, 0x001E), 0x04AB)
 
     def test_30_3ds_backport_parity(self):
         """Verify 3DS-backported Battle Info upgrades, DexNav uncaught search, and OW 0xE000 actor save exclusion."""
