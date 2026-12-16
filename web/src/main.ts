@@ -14,6 +14,11 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { ensureCoreLoaded, ensureDexIndexLoaded, ensureIdMapLoaded, prefetchSectionChunk } from './lib/data';
 import { META, ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
+import {
+  isGuideScrollAnchor,
+  isNonGuidePath,
+  migrateLegacyHashIfNeeded,
+} from './lib/router';
 
 // Start loading core metadata, lightweight Pokédex index, 1-request binary sprite pack, and map LQIPs in parallel!
 ensureCoreLoaded().catch(() => {});
@@ -21,7 +26,15 @@ ensureDexIndexLoaded().catch(() => {});
 ensureSpritePackLoaded().catch(() => {});
 ensureMapLqipLoaded().catch(() => {});
 
-const bootHash = (location.hash || '').slice(1);
+// Rewrite legacy page-hub hashes (#tool-calc, #vol-profile, …) to pathname routes before mount.
+const bootRoute = migrateLegacyHashIfNeeded();
+const bootAnchor =
+  bootRoute.view === 'guide'
+    ? bootRoute.anchor || ''
+    : bootRoute.view === 'ref'
+      ? bootRoute.anchor || ''
+      : '';
+
 const NON_DEEP_HASHES = new Set([
   '',
   'top',
@@ -41,25 +54,28 @@ const NON_DEEP_HASHES = new Set([
   'vol-ref',
   'view-ref',
 ]);
-const isDeepBootHash =
-  !!bootHash &&
-  !NON_DEEP_HASHES.has(bootHash) &&
-  !bootHash.startsWith('pf-') &&
-  !bootHash.startsWith('tool-') &&
-  !bootHash.startsWith('credits-') &&
-  !bootHash.startsWith('features-');
 
-if (isDeepBootHash) {
+const isDeepGuideBoot =
+  bootRoute.view === 'guide' &&
+  !!bootAnchor &&
+  !NON_DEEP_HASHES.has(bootAnchor) &&
+  !bootAnchor.startsWith('pf-') &&
+  !bootAnchor.startsWith('tool-') &&
+  !bootAnchor.startsWith('credits-') &&
+  !bootAnchor.startsWith('features-') &&
+  (isGuideScrollAnchor(bootAnchor) || !isNonGuidePath(location.pathname));
+
+if (isDeepGuideBoot && bootAnchor) {
   document.documentElement.dataset.bootHash = '1';
   document.documentElement.classList.add('no-trans');
   const allSections = [...(META.guideSections || []), ...(META.refSections || [])];
-  const directSec = allSections.find((s) => s.id === bootHash);
+  const directSec = allSections.find((s) => s.id === bootAnchor);
   if (directSec?.chunkUrl) {
     prefetchSectionChunk(directSec.chunkUrl);
   } else {
     ensureIdMapLoaded()
       .then((map) => {
-        const loc = map?.[bootHash];
+        const loc = map?.[bootAnchor];
         const secId = loc ? String(loc).split(':')[0] : '';
         const targetSec = secId ? allSections.find((s) => s.id === secId) : undefined;
         if (targetSec?.chunkUrl) prefetchSectionChunk(targetSec.chunkUrl);

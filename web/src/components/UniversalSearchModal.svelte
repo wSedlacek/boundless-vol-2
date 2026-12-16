@@ -35,7 +35,7 @@
   } from '../lib/extras-data';
   import { resolveDifficultyTid } from '../lib/trainer-dossier';
   import { appState, isTrk } from '../lib/state.svelte';
-  import { hashForToolPage, resolveToolPageId } from '../lib/page-routes';
+  import { resolveToolPageId } from '../lib/page-routes';
   import { getLang, onLangChange, t, type GuideLang } from '../lib/i18n';
   import {
     SEARCH_CATEGORIES,
@@ -316,7 +316,7 @@
         w().closeGuideModal?.();
         if (act.view) {
           if (act.view === 'profile' && act.profileTab) {
-            w().setGuideView?.('profile', hashForToolPage(resolveToolPageId(act.profileTab)));
+            w().setGuideView?.('profile', resolveToolPageId(act.profileTab));
           } else {
             w().setGuideView?.(act.view);
           }

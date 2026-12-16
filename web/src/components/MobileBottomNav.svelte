@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { hashForToolPage } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
 
   const w = () => window as any;
@@ -13,7 +12,7 @@
   function go(view: 'guide' | 'dex' | 'profile') {
     closePopovers();
     if (typeof w().setGuideView !== 'function') return;
-    if (view === 'profile') w().setGuideView('profile', hashForToolPage('profile'));
+    if (view === 'profile') w().setGuideView('profile', 'profile');
     else w().setGuideView(view);
   }
 

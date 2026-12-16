@@ -51,6 +51,7 @@ jobs:
       - name: Verify production PWA bundle
         run: |
           test -f web/dist/index.html
+          test -f web/dist/404.html
           test -f web/dist/.nojekyll
           test -f web/dist/CNAME
           test -f web/dist/manifest.webmanifest

@@ -34,9 +34,26 @@ function inlineBootShellPlugin(): Plugin {
   };
 }
 
+function spaFallbackPlugin(): Plugin {
+  return {
+    name: 'bb2-spa-fallback',
+    closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist');
+      const indexPath = path.join(distDir, 'index.html');
+      const fallbackPath = path.join(distDir, '404.html');
+      if (!fs.existsSync(indexPath)) return;
+      try {
+        fs.copyFileSync(indexPath, fallbackPath);
+      } catch {
+        /* ignore */
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  base: './',
-  plugins: [svelte(), inlineBootShellPlugin()],
+  base: '/',
+  plugins: [svelte(), inlineBootShellPlugin(), spaFallbackPlugin()],
   build: {
     target: 'es2020',
     outDir: 'dist',
@@ -56,5 +73,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: false,
+  },
+  preview: {
+    port: 4173,
   },
 });

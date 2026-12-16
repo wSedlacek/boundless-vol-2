@@ -154,7 +154,7 @@
   }
 
   async function sendToCalc(venueId: string, trainerId: string) {
-    if (typeof w().setGuideView === 'function') w().setGuideView('profile', 'tool-calc');
+    if (typeof w().setGuideView === 'function') w().setGuideView('profile', 'calc');
     // Wait briefly if profile suite is lazy-loading
     const trySend = () => {
       if (typeof w().pfLoadFacilityTrainerIntoCalc === 'function') {

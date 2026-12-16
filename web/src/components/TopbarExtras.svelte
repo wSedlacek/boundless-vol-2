@@ -3,7 +3,7 @@
   import { META } from '../lib/assets';
   import { extractBootTopbarParts } from '../lib/boot-sync';
   import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onLangChange, onTranslateBusyChange, type GuideLang } from '../lib/i18n';
-  import { TOOL_GROUPS, TOOL_PAGES, hashForToolPage, type ToolPageId } from '../lib/page-routes';
+  import { TOOL_GROUPS, TOOL_PAGES, type ToolPageId } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
 
   interface MiniPartyMon {
@@ -127,7 +127,7 @@
   function openProfile(pageId: ToolPageId = 'sync') {
     closePopovers();
     w().closeAllTopMenus?.();
-    if (typeof w().setGuideView === 'function') w().setGuideView('profile', hashForToolPage(pageId));
+    if (typeof w().setGuideView === 'function') w().setGuideView('profile', pageId);
   }
 
   function toggleToolsMenu(e: MouseEvent) {

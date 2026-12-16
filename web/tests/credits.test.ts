@@ -228,9 +228,13 @@ describe('Credits & Attributions completeness', () => {
     expect(footerSvelte).toContain("t('footer.disclaimer')");
     expect(guideEngine).toContain("id === 'vol-credits'");
     expect(guideEngine).toContain("next === 'credits'");
-    expect(guideEngine).toContain("else if (_bootView === 'credits')");
+    expect(guideEngine).toContain('migrateLegacyHashIfNeeded');
     expect(indexHtml).toContain("h === 'vol-credits'");
-    expect(mainTs).toContain("'vol-credits'");
+    expect(indexHtml).toContain("pathHead === 'credits'");
+    expect(mainTs).toContain('migrateLegacyHashIfNeeded');
+    const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf-8');
+    expect(routerTs).toContain("case 'credits'");
+    expect(routerTs).toContain("'/credits'");
     expect(baseCss).toContain('html[data-view="credits"]');
     expect(baseCss).toContain('#view-credits');
     expect(mobCss).toContain('html[data-view="credits"]');

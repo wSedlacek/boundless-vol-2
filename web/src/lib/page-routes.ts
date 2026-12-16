@@ -282,6 +282,12 @@ export function hashForRefPage(pageId: string): string {
   return REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
 }
 
+/** Pathname segment for a Reference appendix page (`/ref/:pageId`). */
+export function pathForRefPage(pageId: string): string {
+  const id = REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
+  return `/ref/${id}`;
+}
+
 export type ToolPageId =
   | 'sync'
   | 'profile'
@@ -301,7 +307,10 @@ export type ToolGroupId = 'sync' | 'utilities';
 
 export interface ToolPageDef {
   id: ToolPageId;
+  /** Legacy hash fragment (`#vol-sync`, `#tool-calc`) — kept for redirects / resolve aliases. */
   hash: string;
+  /** Pathname for History API routing (`/tools/sync`, `/tools/calc`). */
+  path: string;
   paneId: ToolPageId;
   group: ToolGroupId;
   title: string;
@@ -319,11 +328,12 @@ export const PROFILE_TABS: ReadonlyArray<{
   id: Extract<ToolPageId, 'profile' | 'team' | 'boxes' | 'completion'>;
   label: string;
   hash: string;
+  path: string;
 }> = [
-  { id: 'profile', label: 'Overview', hash: 'vol-profile' },
-  { id: 'team', label: 'Team', hash: 'tool-team' },
-  { id: 'boxes', label: 'Boxes', hash: 'tool-boxes' },
-  { id: 'completion', label: 'Completion', hash: 'tool-completion' },
+  { id: 'profile', label: 'Overview', hash: 'vol-profile', path: '/tools/profile' },
+  { id: 'team', label: 'Team', hash: 'tool-team', path: '/tools/team' },
+  { id: 'boxes', label: 'Boxes', hash: 'tool-boxes', path: '/tools/boxes' },
+  { id: 'completion', label: 'Completion', hash: 'tool-completion', path: '/tools/completion' },
 ];
 
 export const PROFILE_TAB_IDS = new Set<ToolPageId>(PROFILE_TABS.map((t) => t.id));
@@ -341,6 +351,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'sync',
     hash: 'vol-sync',
+    path: '/tools/sync',
     paneId: 'sync',
     group: 'sync',
     title: '3DS LiveSync & Save Import',
@@ -353,6 +364,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'profile',
     hash: 'vol-profile',
+    path: '/tools/profile',
     paneId: 'profile',
     group: 'sync',
     title: 'Trainer Profile',
@@ -365,6 +377,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'team',
     hash: 'tool-team',
+    path: '/tools/team',
     paneId: 'team',
     group: 'sync',
     title: 'Team Builder & Type Coverage',
@@ -377,6 +390,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'boxes',
     hash: 'tool-boxes',
+    path: '/tools/boxes',
     paneId: 'boxes',
     group: 'sync',
     title: 'PC Boxes & Living Dex (40 Boxes)',
@@ -389,6 +403,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'completion',
     hash: 'tool-completion',
+    path: '/tools/completion',
     paneId: 'completion',
     group: 'sync',
     title: 'Completion Tracker',
@@ -402,6 +417,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'unova',
     hash: 'tool-unova',
+    path: '/tools/unova',
     paneId: 'unova',
     group: 'sync',
     title: 'Unova Connect',
@@ -414,6 +430,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'calc',
     hash: 'tool-calc',
+    path: '/tools/calc',
     paneId: 'calc',
     group: 'utilities',
     title: 'Gen 5 Damage Calculator & Switch-In AI',
@@ -426,6 +443,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'shiny',
     hash: 'tool-shiny',
+    path: '/tools/shiny',
     paneId: 'shiny',
     group: 'utilities',
     title: 'Shiny Hunt Counter & Odds Tracker',
@@ -438,6 +456,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'compare',
     hash: 'tool-compare',
+    path: '/tools/compare',
     paneId: 'compare',
     group: 'utilities',
     title: 'Pokémon Comparator',
@@ -450,6 +469,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'zones',
     hash: 'tool-zones',
+    path: '/tools/zones',
     paneId: 'zones',
     group: 'utilities',
     title: 'Zone Explorer',
@@ -462,6 +482,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'trainers',
     hash: 'tool-trainers',
+    path: '/tools/trainers',
     paneId: 'trainers',
     group: 'utilities',
     title: 'Trainer Battle Pokédex',
@@ -474,6 +495,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'journal',
     hash: 'tool-journal',
+    path: '/tools/journal',
     paneId: 'journal',
     group: 'utilities',
     title: 'Session Journal',
@@ -486,6 +508,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   {
     id: 'vault',
     hash: 'tool-vault',
+    path: '/tools/vault',
     paneId: 'vault',
     group: 'utilities',
     title: 'Save Backup Vault & Memory Link',
@@ -550,6 +573,11 @@ export function resolveToolPageId(raw?: string | null): ToolPageId {
 
 export function hashForToolPage(pageId: ToolPageId): string {
   return TOOL_PAGE_BY_ID[pageId]?.hash || 'vol-sync';
+}
+
+/** Pathname for a companion tool page (`/tools/:id`). */
+export function pathForToolPage(pageId: ToolPageId): string {
+  return TOOL_PAGE_BY_ID[pageId]?.path || '/tools/sync';
 }
 
 export function isToolAnchor(anchorId: string): boolean {

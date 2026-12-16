@@ -21,6 +21,7 @@
   import { initPwa } from './lib/pwa';
   import { appState, queuePatcherDrop, showGuideToast } from './lib/state.svelte';
   import { classifyDroppedFiles, extractDroppedFiles, isFileDragEvent } from './lib/drop-router';
+  import { isNonGuidePath, parseLocation, routeFromLegacyHash } from './lib/router';
 
   let ProfileComp = $state.raw<Component<any> | null>(null);
   let _profileLoadPromise: Promise<void> | null = null;
@@ -38,30 +39,26 @@
   let globalDragActive = $state(false);
   let _globalDragDepth = 0;
 
-  if (
-    typeof window !== 'undefined' &&
-    (document.documentElement.dataset.view === 'profile' ||
-      location.hash === '#vol-profile' ||
-      location.hash === '#view-profile' ||
-      location.hash === '#vol-sync' ||
-      location.hash === '#vol-tools' ||
-      location.hash.startsWith('#tool-'))
-  ) {
+  const _bootRoute =
+    typeof window !== 'undefined'
+      ? isNonGuidePath(location.pathname)
+        ? parseLocation(location)
+        : routeFromLegacyHash((location.hash || '').slice(1)) || parseLocation(location)
+      : null;
+  if (_bootRoute?.view === 'profile') loadProfileSuite();
+  if (_bootRoute?.view === 'patcher') loadPatcherSuite();
+  if (_bootRoute?.view === 'credits') loadCreditsSuite();
+  if (_bootRoute?.view === 'features') loadFeaturesSuite();
+  if (typeof window !== 'undefined' && document.documentElement.dataset.view === 'profile') {
     loadProfileSuite();
   }
-  if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'patcher' || location.hash === '#vol-patcher' || location.hash === '#view-patcher')) {
+  if (typeof window !== 'undefined' && document.documentElement.dataset.view === 'patcher') {
     loadPatcherSuite();
   }
-  if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'credits' || location.hash === '#vol-credits' || location.hash === '#view-credits' || location.hash.startsWith('#credits-'))) {
+  if (typeof window !== 'undefined' && document.documentElement.dataset.view === 'credits') {
     loadCreditsSuite();
   }
-  if (
-    typeof window !== 'undefined' &&
-    (document.documentElement.dataset.view === 'features' ||
-      location.hash === '#vol-features' ||
-      location.hash === '#view-features' ||
-      location.hash.startsWith('#features-'))
-  ) {
+  if (typeof window !== 'undefined' && document.documentElement.dataset.view === 'features') {
     loadFeaturesSuite();
   }
 
