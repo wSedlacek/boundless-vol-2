@@ -146,16 +146,18 @@
     <div id="pf-dashboard-root"></div>
   </div>
 
-  <!-- PAGE: COMPLETION TRACKER HANDOFF -->
+  <!-- PAGE: COMPLETION TRACKER (opens shared tracker modal; pane is the fallback shell) -->
   <div class="pf-pane" data-pfpane="completion">
     <div class="pf-card pf-completion-card">
       <div class="pf-card-hdr pf-tool-hdr">
         <h3><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-trophy"/></svg> Completion Tracker</h3>
       </div>
-      <p class="pf-muted" style="margin:0 0 12px">Checklists for all 16 Gym Badges, milestone bosses, TMs, Hidden Grottos, gift Pokémon, and chapter objectives — linked to the same tracker that powers guide checkmarks.</p>
+      <p class="pf-muted" style="margin:0 0 12px">Same live checklist that powers Walkthrough checkmarks — Gym Badges, bosses, TMs, Hidden Grottos, gifts, and chapter objectives. Synced from LiveSync / imported saves.</p>
       <div class="pf-row" style="gap:8px;flex-wrap:wrap">
-        <button type="button" class="pf-btn pf-emerald" onclick="openTrackerModal()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> Open Completion Dashboard</button>
-        <button type="button" class="pf-btn" onclick="setGuideView('profile','vol-profile')">← Back to Profile Overview</button>
+        <button type="button" class="pf-btn pf-emerald" onclick="openTrackerModal()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> Reopen Completion Dashboard</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','vol-profile')">← Profile Overview</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','tool-team')">Team</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','tool-boxes')">Boxes</button>
       </div>
     </div>
   </div>

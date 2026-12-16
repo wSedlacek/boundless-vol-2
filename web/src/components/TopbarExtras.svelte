@@ -212,8 +212,8 @@
       <span class="qx-tp-cnt">{summary.party.length}/6</span>
     </div>
     {#if summary.party.length > 0}
-      <button type="button" class="qx-tp-hdr-btn" onclick={() => openProfile('sync')}>
-        LiveSync →
+      <button type="button" class="qx-tp-hdr-btn" onclick={() => openProfile('team')}>
+        Profile →
       </button>
     {/if}
   </div>
@@ -394,7 +394,7 @@
     style:right={appState.mobPopRight ? `${appState.mobPopRight}px` : undefined}
   >
     {#if summary.trainer || summary.dexCaught > 0}
-      <button type="button" class="qx-mob-prof" onclick={() => openProfile('sync')}>
+      <button type="button" class="qx-mob-prof" onclick={() => openProfile(summary.party.length ? 'profile' : 'sync')}>
         <div class="qx-mob-prof-main">
           <strong>{summary.trainer || 'Trainer'}</strong>
           {#if summary.firstLeague}<span class="qx-star is-u">U★</span>{/if}

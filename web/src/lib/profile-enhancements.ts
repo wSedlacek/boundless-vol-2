@@ -376,12 +376,18 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     root.innerHTML =
       storyCardHtml +
+      `<div class="pf-dash-jump" role="navigation" aria-label="Profile sections">` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','tool-team')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> Team</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','tool-boxes')"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> Boxes</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="setGuideView('profile','tool-completion')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> Completion</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-sync')"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg> LiveSync</button>` +
+      `</div>` +
       // KPI Meters Strip
       `<div class="pf-dash-kpis">` +
-        `<div class="pf-dash-kpi"><span>National Dex Caught</span><b>${caught.size.toLocaleString()} / 1,025</b><small>${dexPct}% · ${seen.size.toLocaleString()} seen</small><div class="pf-meter"><i style="width:${dexPct}%"></i></div></div>` +
-        `<div class="pf-dash-kpi"><span>${ctx.esc(t('pf.livingDex'))}</span><b>${living.size.toLocaleString()} / 1,025</b><small>${livingPct}% physically in Party + PC</small><div class="pf-meter is-em"><i style="width:${livingPct}%"></i></div></div>` +
-        `<div class="pf-dash-kpi"><span>Shiny Dex</span><b>${shinies.size.toLocaleString()}</b><small>${provShinies.size > 0 ? `${provShinies.size} provisional (pending save sync)` : 'Verified from Party & PC'}</small></div>` +
-        `<div class="pf-dash-kpi"><span>${ctx.esc(t('pf.badges'))}</span><b>${uCount + jCount} / 16</b><small>${uCount}/8 Unova · ${jCount}/8 Johto</small></div>` +
+        `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-boxes')"><span>National Dex Caught</span><b>${caught.size.toLocaleString()} / 1,025</b><small>${dexPct}% · ${seen.size.toLocaleString()} seen</small><div class="pf-meter"><i style="width:${dexPct}%"></i></div></button>` +
+        `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-boxes')"><span>${ctx.esc(t('pf.livingDex'))}</span><b>${living.size.toLocaleString()} / 1,025</b><small>${livingPct}% physically in Party + PC</small><div class="pf-meter is-em"><i style="width:${livingPct}%"></i></div></button>` +
+        `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-team')"><span>Shiny Dex</span><b>${shinies.size.toLocaleString()}</b><small>${provShinies.size > 0 ? `${provShinies.size} provisional (pending save sync)` : 'Verified from Party & PC'}</small></button>` +
+        `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-completion')"><span>${ctx.esc(t('pf.badges'))}</span><b>${uCount + jCount} / 16</b><small>${uCount}/8 Unova · ${jCount}/8 Johto</small></button>` +
       `</div>` +
 
       // 16-Badge Shelf Card

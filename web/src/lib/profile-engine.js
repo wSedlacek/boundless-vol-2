@@ -5679,8 +5679,8 @@ export function initProfileEngine(deps) {
     else if (resolved === 'sync') { pfRenderHeaderCard(); }
     else if (resolved === 'profile') { pfRenderHeaderCard(); if (_enh) _enh.renderDashboard(); }
     else if (resolved === 'completion') {
-      /* Pane shows handoff CTA; optionally open the shared tracker modal. */
-      if (opts && opts.openModal && typeof openTrackerModal === 'function') openTrackerModal();
+      // Completion tab is wired to the same tracker modal that powers guide checkmarks.
+      if (typeof openTrackerModal === 'function' && !(opts && opts.skipModal)) openTrackerModal();
     }
   };
 

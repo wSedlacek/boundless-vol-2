@@ -985,10 +985,14 @@
 #pf-dashboard-root {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   margin-top: 0;
 }
-.pf-dash-card { margin-bottom: 0; }
+.pf-dash-card { margin-bottom: 0; padding: 14px 16px; }
+.pf-dash-card .pf-card-hdr.pf-tool-hdr {
+  margin: -14px -16px 12px;
+  padding: 10px 16px;
+}
 
 .pf-story-now {
   display: flex;
@@ -1026,17 +1030,37 @@
 }
 .pf-story-chip:hover { border-color: #94a3b8; background: #ffffff; }
 
+.pf-dash-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
 .pf-dash-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 .pf-dash-kpi {
-  padding: 10px 12px;
-  border-radius: 11px;
+  appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 14px 16px;
+  border-radius: 12px;
   border: 1px solid var(--border, #e2e8f0);
   background: var(--card, #ffffff);
   min-width: 0;
+  box-sizing: border-box;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+button.pf-dash-kpi:hover {
+  border-color: #94a3b8;
+  background: var(--bg-soft, #f8fafc);
+  transform: translateY(-1px);
 }
 .pf-dash-kpi span { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted, #64748b); text-transform: uppercase; letter-spacing: 0.03em; }
 .pf-dash-kpi b { display: block; font-size: 18px; font-weight: 900; margin: 2px 0 1px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
@@ -1759,6 +1783,10 @@ html[data-theme="dark"] .ref-note-card,
 html[data-theme="dark"] .ref-mech-card {
   background: #121218;
   border-color: #252530;
+}
+html[data-theme="dark"] button.pf-dash-kpi:hover {
+  background: #181820;
+  border-color: #3f3f4a;
 }
 html[data-theme="dark"] .fac-rt-sub { color: #a1a1aa; }
 html[data-theme="dark"] .fac-calc-pill {
