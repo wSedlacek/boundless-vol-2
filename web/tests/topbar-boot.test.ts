@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   TOPBAR_PATCHER_BTN_HTML,
+  enrichRefMenuHtml,
   ensureTopbarPatcherButtonHtml,
+  extractTopbarParts,
   splitTopbarJourneyHtml,
   splitTopbarNavRowHtml,
+  splitTopbarRow1Sections,
   stripTopbarPatcherButtonHtml,
 } from '../src/lib/topbar-patcher-btn';
 
@@ -120,22 +123,56 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(splitTopbarNavRowHtml(raw)).toEqual({ wrapped: false, row1InnerHtml: raw });
   });
 
-  test('mobile CSS hides the 3rd .qx-ribbon row and consolidates actions into 2 rows + More menu', () => {
+  test('splitTopbarRow1Sections splits .topbar-left and .topbar-tools for middle search placement', () => {
+    const inner =
+      '<div class="topbar-left"><a class="topbar-brand">BB2 Redux</a></div>\n    <div class="topbar-tools"><button id="theme-btn">Auto</button></div>';
+    const res = splitTopbarRow1Sections(inner);
+    expect(res.hasSections).toBe(true);
+    expect(res.leftHtml).toContain('class="topbar-left"');
+    expect(res.leftHtml).not.toContain('class="topbar-tools"');
+    expect(res.toolsHtml.startsWith('<div class="topbar-tools">')).toBe(true);
+    expect(splitTopbarRow1Sections('')).toEqual({ hasSections: false, leftHtml: '', toolsHtml: '' });
+    expect(splitTopbarRow1Sections('<div class="topbar-tools"></div>')).toEqual({
+      hasSections: false,
+      leftHtml: '',
+      toolsHtml: '<div class="topbar-tools"></div>',
+    });
+  });
+
+  test('extractTopbarParts splits controls cleanly and enriches Reference with Tutors & Facilities', () => {
+    const sample = `<nav class="topbar" id="guide-topbar"><div class="topbar-row1"><div class="topbar-left"><a class="topbar-brand">BB2 Redux</a></div><div class="topbar-tools"><div class="tb-dd" id="tb-ref-wrap"><div class="tb-pop" id="tb-ref-pop"><a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a></div></div><button id="tb-dex-link">Pokédex</button><div class="tb-dd" id="tb-st-wrap"></div><div class="tb-dd" id="tb-diff-wrap"></div><button id="tb-prof-btn"></button><button id="tracker-btn">✓ 0%</button></div></div><div id="journey-sc"><div id="journey-bar"></div></div></nav>`;
+    const parts = extractTopbarParts(sample);
+    expect(parts.ready).toBe(true);
+    expect(parts.leftHtml).toContain('topbar-brand');
+    expect(parts.refHtml).toContain('href="#app-tutors"');
+    expect(parts.refHtml).toContain('href="#app-facilities"');
+    expect(parts.dexHtml).toContain('id="tb-dex-link"');
+    expect(parts.starterHtml).toContain('id="tb-st-wrap"');
+    expect(parts.diffHtml).toContain('id="tb-diff-wrap"');
+    expect(parts.profHtml).toContain('id="tb-prof-btn"');
+    expect(parts.trackerHtml).toContain('id="tracker-btn"');
+    expect(parts.journeyHtml).toContain('id="journey-sc"');
+    expect(enrichRefMenuHtml(parts.refHtml)).toBe(parts.refHtml);
+  });
+
+  test('2-tier header keeps dead-center desktop search, clean Row 2 nav, and minimal 3-icon mobile Row 1', () => {
     const baseCss = readFileSync(resolve(import.meta.dir, '../src/styles/01-base-topbar.css'), 'utf8');
     const mobileCss = readFileSync(resolve(import.meta.dir, '../src/styles/08-mobile.css'), 'utf8');
     const enhCss = readFileSync(resolve(import.meta.dir, '../src/styles/11-enhancements.css'), 'utf8');
     const topbarSvelte = readFileSync(resolve(import.meta.dir, '../src/components/Topbar.svelte'), 'utf8');
     const extrasSvelte = readFileSync(resolve(import.meta.dir, '../src/components/TopbarExtras.svelte'), 'utf8');
 
-    expect(baseCss).toContain('.tb-mob-only { display: none; }');
-    expect(mobileCss).toContain('--qx-h: 0px;');
-    expect(mobileCss).toContain('.qx-ribbon { display: none; }');
-    expect(mobileCss).toContain('#theme-btn { display: none; }');
-    expect(mobileCss).toContain('.tb-mob-only { display: inline-flex; }');
+    expect(baseCss).toContain('grid-template-columns: 1fr minmax(260px, 440px) 1fr');
+    expect(mobileCss).toContain('.tb-desk-only { display: none; }');
+    expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd { display: none; }');
     expect(enhCss).toContain('.qx-mob-pop');
-    expect(topbarSvelte).toContain('id="tb-mob-map-btn"');
-    expect(topbarSvelte).toContain('id="tb-mob-team-btn"');
-    expect(topbarSvelte).toContain('id="tb-mob-more-btn"');
+    expect(enhCss).toContain('.qx-mob-only-sec');
+    expect(topbarSvelte).toContain('id="tb-search-btn"');
+    expect(topbarSvelte).toContain('id="tb-team-btn"');
+    expect(topbarSvelte).toContain('id="tb-menu-btn"');
+    expect(extrasSvelte).toContain('id="tb-guide-tab"');
+    expect(extrasSvelte).toContain('id="tb-worldmap-btn"');
+    expect(extrasSvelte).toContain('id="tb-patch-btn"');
     expect(extrasSvelte).toContain('class="qx-mob-pop"');
     expect(extrasSvelte).toContain('class="qx-team-pop qx-mob-team-pop"');
   });

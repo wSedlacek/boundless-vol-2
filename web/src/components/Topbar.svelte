@@ -1,58 +1,50 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { META } from '../lib/assets';
-  import { splitBootTopbarHtml } from '../lib/boot-sync';
-  import { preloadLangPacks } from '../lib/i18n';
+  import { extractBootTopbarParts } from '../lib/boot-sync';
+  import { getLang, onLangChange, preloadLangPacks, t, type GuideLang } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
 
   let { children }: { children?: Snippet } = $props();
 
-  const bootTopbar = splitBootTopbarHtml(META.topbarHtml);
-  let hostEl = $state<HTMLElement | undefined>();
+  const parts = extractBootTopbarParts(META.topbarHtml);
+  let lang = $state<GuideLang>(getLang());
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
   const w = () => window as any;
 
-  // Sync reactive active state for #tb-patch-btn (already rendered on Frame 0)
-  $effect(() => {
-    const patchBtn = hostEl?.querySelector('#tb-patch-btn') as HTMLButtonElement | null;
-    if (!patchBtn) return;
-    const inPatch = appState.view === 'patcher';
-    patchBtn.classList.toggle('active', inPatch);
-    patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
-  });
+  onMount(() => onLangChange((l) => { lang = l; }));
 
-  function openMobileWorldMap() {
-    appState.mobTeamOpen = false;
-    appState.mobMoreOpen = false;
-    w().closeAllTopMenus?.();
-    if (typeof w().openWorldMapModal === 'function') w().openWorldMapModal();
+  function anchorPopover(triggerEl: HTMLElement | null) {
+    if (!triggerEl) return;
+    const rect = triggerEl.getBoundingClientRect();
+    appState.mobPopTop = Math.round(rect.bottom) + 6;
+    appState.mobPopRight = Math.max(8, Math.round(window.innerWidth - rect.right));
   }
 
-  function openMobileSearch() {
+  function openSearch() {
     appState.mobTeamOpen = false;
     appState.mobMoreOpen = false;
     w().closeAllTopMenus?.();
     if (typeof w().openUniversalSearch === 'function') w().openUniversalSearch();
   }
 
-  function toggleMobileTeam(e: MouseEvent) {
+  function toggleTeam(e: MouseEvent) {
     e.stopPropagation();
     const next = !appState.mobTeamOpen;
+    appState.mobMoreOpen = false;
     w().closeAllTopMenus?.();
-    if (next) {
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      appState.mobPopTop = Math.round(rect.bottom) + 6;
-    }
+    if (next) anchorPopover(e.currentTarget as HTMLElement);
     appState.mobTeamOpen = next;
   }
 
-  function toggleMobileMore(e: MouseEvent) {
+  function toggleMenu(e: MouseEvent) {
     e.stopPropagation();
     const next = !appState.mobMoreOpen;
+    appState.mobTeamOpen = false;
     w().closeAllTopMenus?.();
     if (next) {
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      appState.mobPopTop = Math.round(rect.bottom) + 6;
+      anchorPopover(e.currentTarget as HTMLElement);
       preloadLangPacks();
     }
     appState.mobMoreOpen = next;
@@ -60,79 +52,89 @@
 </script>
 
 <header class="site-header" id="site-header">
-  {#if bootTopbar.navWrapped}
-    <nav class="topbar" id="guide-topbar" bind:this={hostEl}>
+  {#if parts.ready}
+    <nav class="topbar" id="guide-topbar">
       <div class="topbar-row1">
-        {@html bootTopbar.row1InnerHtml}
+        {@html parts.leftHtml}
+
         <button
           type="button"
-          class="tb-link tb-mob-only tb-mob-search"
-          id="tb-mob-search-btn"
-          onclick={openMobileSearch}
-          aria-label="Universal Search"
-          title="Search Pokémon, moves, TMs, items, abilities, bosses &amp; maps"
+          class="tb-search-btn"
+          id="tb-search-btn"
+          onclick={openSearch}
+          aria-label={lang ? t('nav.search', 'Search') : 'Search'}
+          title="Universal Search — Pokémon, moves, TMs, items, abilities, bosses, maps &amp; guide (⌘K / Ctrl+K / /)"
         >
           <svg class="ui-ic" aria-hidden="true"><use href="#ic-search" /></svg>
-          <span class="tb-mob-search-lbl">Search</span>
+          <span class="tb-search-wide">{lang ? t('nav.searchWide', 'Search Pokémon, moves, TMs, bosses, maps…') : 'Search Pokémon, moves, TMs, bosses, maps…'}</span>
+          <span class="tb-search-txt">{lang ? t('nav.searchHint', 'Search guide…') : 'Search guide…'}</span>
+          <span class="tb-search-short">{lang ? t('nav.search', 'Search') : 'Search'}</span>
+          <kbd class="tb-search-kbd" aria-hidden="true">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
-        <button
-          type="button"
-          class="tb-link tb-mob-only tb-mob-ic tb-mob-map"
-          id="tb-mob-map-btn"
-          onclick={openMobileWorldMap}
-          aria-label="Open Interactive Unova &amp; Johto World Map"
-          title="Open Interactive Unova &amp; Johto World Map"
-        >
-          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-map" /></svg>
-        </button>
-        <button
-          type="button"
-          class="tb-link tb-mob-only tb-mob-ic tb-mob-team"
-          class:has-cnt={appState.partyCount > 0}
-          class:is-on={appState.mobTeamOpen}
-          id="tb-mob-team-btn"
-          aria-expanded={appState.mobTeamOpen}
-          aria-haspopup="dialog"
-          aria-label={appState.partyCount > 0 ? `Active Party (${appState.partyCount})` : 'Active Party'}
-          title="Quick-peek active Party without leaving the page"
-          onclick={toggleMobileTeam}
-        >
-          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt" /></svg>
-          {#if appState.partyCount > 0}
-            <span class="tb-mob-cnt">{appState.partyCount}</span>
+
+        <div class="topbar-util">
+          <button
+            type="button"
+            class="tb-link tb-desk-only tb-team-btn"
+            class:is-on={appState.mobTeamOpen}
+            class:has-cnt={appState.partyCount > 0}
+            id="tb-team-btn"
+            aria-expanded={appState.mobTeamOpen}
+            aria-haspopup="dialog"
+            title="Quick-peek active Party without leaving the page"
+            onclick={toggleTeam}
+          >
+            <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt" /></svg>
+            <span class="tb-team-lbl">{lang ? t('nav.team') : 'Team'}</span>
+            {#if appState.partyCount > 0}
+              <span class="tb-team-cnt">{appState.partyCount}</span>
+            {/if}
+          </button>
+
+          {#if parts.trackerHtml}
+            <div class="tb-desk-only tb-tracker-wrap">
+              {@html parts.trackerHtml}
+            </div>
           {/if}
-        </button>
-        <button
-          type="button"
-          class="tb-link tb-mob-only tb-mob-ic tb-mob-more"
-          class:is-on={appState.mobMoreOpen}
-          id="tb-mob-more-btn"
-          aria-expanded={appState.mobMoreOpen}
-          aria-haspopup="menu"
-          aria-label="More tools, theme &amp; language"
-          title="Tutors, Facilities, 3DS Patcher, Theme &amp; Language"
-          onclick={toggleMobileMore}
-        >
-          <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <circle cx="3.25" cy="8" r="1.35" />
-            <circle cx="8" cy="8" r="1.35" />
-            <circle cx="12.75" cy="8" r="1.35" />
-          </svg>
-          {#if appState.view === 'patcher' || appState.translating}
-            <span class="tb-mob-dot" class:is-busy={appState.translating} aria-hidden="true"></span>
+
+          {#if parts.profHtml}
+            {@html parts.profHtml}
           {/if}
-        </button>
+
+          <button
+            type="button"
+            class="tb-link tb-menu-btn"
+            class:is-on={appState.mobMoreOpen}
+            id="tb-menu-btn"
+            aria-expanded={appState.mobMoreOpen}
+            aria-haspopup="menu"
+            aria-label="Menu, theme &amp; language"
+            title="Theme, Language &amp; Tools"
+            onclick={toggleMenu}
+          >
+            <svg class="tb-ico-svg tb-ico-desk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.2" />
+              <path d="M13.2 8a5.2 5.2 0 0 0-.1-.9l1.3-1-1.2-2.1-1.6.5a5.3 5.3 0 0 0-1.5-.9L9.8 2H7.4l-.3 1.6a5.3 5.3 0 0 0-1.5.9l-1.6-.5-1.2 2.1 1.3 1a5.2 5.2 0 0 0 0 1.8l-1.3 1 1.2 2.1 1.6-.5a5.3 5.3 0 0 0 1.5.9l.3 1.6h2.4l.3-1.6a5.3 5.3 0 0 0 1.5-.9l1.6.5 1.2-2.1-1.3-1c.1-.3.1-.6.1-.9Z" />
+            </svg>
+            <svg class="tb-ico-svg tb-ico-mob" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11" />
+            </svg>
+            {#if appState.translating || appState.view === 'patcher'}
+              <span class="tb-menu-dot" class:is-busy={appState.translating} class:is-patcher-only={appState.view === 'patcher' && !appState.translating} aria-hidden="true"></span>
+            {/if}
+          </button>
+        </div>
       </div>
     </nav>
   {:else}
-    <div bind:this={hostEl} style="display:contents">
-      {@html bootTopbar.navHtml}
+    <div style="display:contents">
+      {@html parts.navHtml}
     </div>
   {/if}
   {@render children?.()}
-  {#if bootTopbar.journeyHtml}
+  {#if parts.journeyHtml}
     <div class="journey-dock" id="journey-dock">
-      {@html bootTopbar.journeyHtml}
+      {@html parts.journeyHtml}
     </div>
   {/if}
 </header>

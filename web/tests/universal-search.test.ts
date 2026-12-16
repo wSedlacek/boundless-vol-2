@@ -286,16 +286,25 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(r4.items[0]?.entry.title).toBe('Elesa');
   });
 
-  test('Topbar, TopbarExtras, and vite.config.ts SSR shell stay in sync for desktop & mobile search triggers', async () => {
+  test('Topbar, TopbarExtras, CSS, and vite.config.ts SSR shell stay in sync for unified responsive search trigger', async () => {
     const topbar = await Bun.file(new URL('../src/components/Topbar.svelte', import.meta.url)).text();
     const topbarExtras = await Bun.file(new URL('../src/components/TopbarExtras.svelte', import.meta.url)).text();
     const viteCfg = await Bun.file(new URL('../vite.config.ts', import.meta.url)).text();
     const appSvelte = await Bun.file(new URL('../src/App.svelte', import.meta.url)).text();
+    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
+    const mobileCss = await Bun.file(new URL('../src/styles/08-mobile.css', import.meta.url)).text();
 
-    expect(topbar).toContain('tb-mob-search');
-    expect(topbarExtras).toContain('class="qx-search-btn"');
-    expect(viteCfg).toContain('tb-mob-search');
-    expect(viteCfg).toContain('class="qx-search-btn"');
+    // Single unified #tb-search-btn inside .topbar-row1 (middle on desktop, top-right icon on mobile)
+    expect(topbar).toContain('class="tb-search-btn"');
+    expect(topbar).toContain('id="tb-search-btn"');
+    expect(topbar).not.toContain('tb-mob-search');
+    expect(topbarExtras).not.toContain('qx-search-btn');
+    expect(viteCfg).toContain('class="tb-search-btn"');
+    expect(viteCfg).not.toContain('qx-search-btn');
+    expect(viteCfg).not.toContain('tb-mob-search');
+    expect(baseCss).toContain('.tb-search-btn');
+    expect(mobileCss).toContain('.tb-search-btn');
+    expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd { display: none; }');
     expect(appSvelte).toContain('<UniversalSearchModal />');
   });
 });
