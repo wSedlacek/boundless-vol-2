@@ -91,6 +91,21 @@ ZONE_VARIANT_SPECS: dict[int, list[tuple[str, str, int, int]]] = {
     ],
 }
 
+# Johto (and a few Unova) zone headers sometimes point at stub entity files.
+# These overrides restore the real a/1/2/6 entity that owns trainers/items/warps
+# (matched by trainer TID + warp graph against the orphaned entity NARC entries).
+ZONE_ENTITY_OVERRIDES: dict[int, int] = {
+    1222: 835,  # Mt. Mortar (Center) — stub ent 618; real ent has Route 42 cave exits
+    1123: 736,  # Slowpoke Well (1F) — stub ent 522; real ent has Azalea / B2F links
+}
+
+# Unrendered connector / mouth zones → the rendered map players actually land on.
+# Used so cave exits that warp through a shell room still get a guide tack.
+CONNECTOR_WARP_REDIRECT: dict[int, tuple[int, str]] = {
+    1204: (1050, 'Route 42'),       # Mt. Mortar south mouths → Route 42
+    1122: (1038, 'Azalea Town'),    # Slowpoke Well exit shell → Azalea
+}
+
 PROP_OFFSETS = {b'WB': (12, 16), b'GC': (16, 20), b'NG': (8, 12), b'RD': (12, 16)}
 BG_STRUCT = struct.Struct('<HHHH12s')
 NPC_STRUCT = struct.Struct('<12HI8s')
@@ -810,13 +825,21 @@ def main() -> None:
     for _cz, _cm in _castelia_roots.items():
         _ext_root_meta.setdefault(_cz, _cm)
 
+    def _zone_entity_id(z: int) -> int:
+        """Return the a/1/2/6 entity file id for a zone, applying known stub overrides."""
+        if z in ZONE_ENTITY_OVERRIDES:
+            return ZONE_ENTITY_OVERRIDES[z]
+        if z >= n_zones:
+            return 0xFFFF
+        return struct.unpack_from('<H', zdata, z * 48 + 22)[0]
+
     def _quick_scan_zone(z: int) -> dict:
         out = {'tr': 0, 'tr_names': [], 'it': [], 'hi': [], 'gf': 0, 'st': 0, 'heal': False, 'warps': [], 'is_ext': False, 'pname': '', 'renderable': False}
         if z >= n_zones:
             return out
         rec_z = zdata[z * 48:(z + 1) * 48]
         a_id, m_id, s_id = struct.unpack_from('<HHH', rec_z, 2)
-        _, e_id = struct.unpack_from('<HH', rec_z, 20)
+        e_id = _zone_entity_id(z)
         p_id = struct.unpack_from('<H', rec_z, 26)[0] & 0x3FF
         out['pname'] = places[p_id] if p_id < len(places) else ''
         if a_id * 10 + 10 <= len(area_raw):
@@ -1108,11 +1131,54 @@ def main() -> None:
     # Pre-scan reciprocal warp pairs between rendered dungeon floors so multiple ladders between
     # the exact same two floors (e.g. Johto Victory Road 2F <-> 3F, Chargestone 1F <-> B1F) get
     # matching pair letters (A), (B), (C), (D) on BOTH floors!
+    def _entity_warp_dests(z: int) -> list[int]:
+        """Return active warp destination zone ids for a zone (honoring entity overrides)."""
+        _eid = _zone_entity_id(z)
+        if _eid >= len(ent_narc.files):
+            return []
+        _ed = bytes(ent_narc.files[_eid])
+        if len(_ed) < 8:
+            return []
+        _nb, _nn, _nw, _nt = _ed[4], _ed[5], _ed[6], _ed[7]
+        _pos = 8 + _nb * 20 + _nn * 36
+        dests: list[int] = []
+        for _ in range(_nw):
+            if _pos + 20 > len(_ed):
+                break
+            _dzn, _dwp, _u4, _tr, _isr, _u = WARP_STRUCT.unpack_from(_ed, _pos)
+            _pos += 20
+            if _isr or _dzn == 0xFFFF or _dzn >= n_zones or _dzn == z:
+                continue
+            dests.append(_dzn)
+        return dests
+
+    def _resolve_warp_destination(src_zid: int, dzn: int) -> tuple[int, str] | None:
+        """Map a raw warp dest to a rendered guide target (1–2 hops through connectors)."""
+        if dzn in rendered_zid_to_title:
+            return dzn, rendered_zid_to_title[dzn]
+        if dzn in CONNECTOR_WARP_REDIRECT:
+            rd_z, rd_lbl = CONNECTOR_WARP_REDIRECT[dzn]
+            if rd_z != src_zid and rd_z in rendered_zid_to_title:
+                return rd_z, rendered_zid_to_title.get(rd_z, rd_lbl)
+            if rd_z != src_zid:
+                return rd_z, rd_lbl
+        # 2-hop through unrendered connectors (cave mouth shells, gates, etc.)
+        for d2 in _entity_warp_dests(dzn):
+            if d2 == src_zid:
+                continue
+            if d2 in rendered_zid_to_title:
+                return d2, rendered_zid_to_title[d2]
+            if d2 in CONNECTOR_WARP_REDIRECT:
+                rd_z, rd_lbl = CONNECTOR_WARP_REDIRECT[d2]
+                if rd_z != src_zid and rd_z in rendered_zid_to_title:
+                    return rd_z, rendered_zid_to_title.get(rd_z, rd_lbl)
+        return None
+
     _raw_warps_by_zid: dict[int, list[tuple[int, int, int, float, float]]] = {}
     for _rzid in rendered_zid_to_title:
         if _rzid >= n_zones:
             continue
-        _ent_id = struct.unpack_from('<H', zdata, _rzid * 48 + 22)[0]
+        _ent_id = _zone_entity_id(_rzid)
         if _ent_id >= len(ent_narc.files):
             continue
         _ed = bytes(ent_narc.files[_ent_id])
@@ -1186,7 +1252,8 @@ def main() -> None:
             mat_id = vspecs[0][2]
             area_id = area_id + vspecs[0][3]
         txt_id = struct.unpack_from('<H', rec, 10)[0]
-        enc_raw, ent_id = struct.unpack_from('<HH', rec, 20)
+        enc_raw = struct.unpack_from('<H', rec, 20)[0]
+        ent_id = _zone_entity_id(zid)
         zone_txt = decode_text_file(bytes(t3_narc.files[txt_id])) if txt_id < len(t3_narc.files) else []
         enc_id = enc_raw & 0x1FFF
         has_enc = enc_id in enc_ids_valid
@@ -1498,6 +1565,7 @@ def main() -> None:
                     106:  (96,   'Driftveil City'),
                     1099: (1044, 'Ecruteak City'),
                     453:  (448,  'Virbank City'),
+                    **CONNECTOR_WARP_REDIRECT,
                 }
                 for wi_idx in range(nw):
                     if pos + 20 > len(ed):
@@ -1535,6 +1603,9 @@ def main() -> None:
                         continue
                     dpid = struct.unpack_from('<H', zdata, dzn * 48 + 26)[0] & 0x3FF
                     dpname = places[dpid] if dpid < len(places) else ''
+                    # Johto place IDs often sit past the base places bank — fall back to rendered titles.
+                    if not dpname:
+                        dpname = rendered_zid_to_title.get(dzn, '')
                     # Interior exit door back to exterior city/route!
                     if is_interior_modal:
                         _ex_lbl = rendered_zid_to_title.get(dzn) or dpname or 'Exit'
@@ -1548,13 +1619,41 @@ def main() -> None:
                             dpname = 'Castelia Back Alley'
                         elif dzn == 40:
                             dpname = 'Castelia City (Pier)'
+                    # Cave mouths / gate shells: resolve through connector redirects or a 2-hop warp graph
+                    # so glowing dungeon exits still get guide tacks even when the immediate dest is unrendered.
+                    if (not dpname or dpname.startswith('－') or dzn not in rendered_zid_to_title) and dzn not in interior_meta_by_zid:
+                        resolved = _resolve_warp_destination(zid, dzn)
+                        if resolved:
+                            rd_z, rd_lbl = resolved
+                            if (
+                                rd_z in rendered_zid_to_title
+                                and _is_dungeon_zone
+                                and rendered_zid_to_title[rd_z].split('(', 1)[0].strip().lower()
+                                == title.split('(', 1)[0].strip().lower()
+                            ):
+                                fl_lbl = _short_floor_label(title, rd_z, rd_lbl)
+                                pair_ltr = warp_pair_letter.get((zid, wi_idx))
+                                wlbl = f'→ {fl_lbl} ({pair_ltr})' if pair_ltr else f'→ {fl_lbl}'
+                            else:
+                                wlbl = f'→ {rd_lbl}'
+                            warp_groups[(wlbl, rd_z)].append(wpt)
+                            continue
                     if not dpname or dpname.startswith('－'):
                         continue
-                    if dpname == pname:
+                    if dpname == pname or (
+                        dzn in rendered_zid_to_title
+                        and rendered_zid_to_title[dzn].split('(', 1)[0].strip().lower()
+                        == title.split('(', 1)[0].strip().lower()
+                    ):
                         # Skip non-POI empty town doors; keep all rendered intra-dungeon ladders/stairs/sub-floors!
                         if not _is_dungeon_zone:
                             continue
                         if dzn not in rendered_zid_to_title:
+                            # Try connector resolution before dropping same-name unrendered shells
+                            resolved = _resolve_warp_destination(zid, dzn)
+                            if resolved:
+                                rd_z, rd_lbl = resolved
+                                warp_groups[(f'→ {rd_lbl}', rd_z)].append(wpt)
                             continue
                         # Skip Castelia Sewers tiny empty side rooms (496-499) unless needed
                         if zid == 495 and dzn in (496, 497, 498, 499):
