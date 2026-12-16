@@ -88,8 +88,9 @@
 .pf-card-hdr h3 .pf-pill { margin-left: 4px; vertical-align: middle; }
 .pf-pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 2px 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
-  font-size: 10.5px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums;
+  box-sizing: border-box; min-height: 20px; padding: 0 7px; border-radius: 6px;
+  white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
   background: rgba(148,163,184,.14); color: var(--ink, #0f172a); border: 1px solid transparent;
 }
 .pf-select-sm { padding: 4px 8px; font-size: 11.5px; font-weight: 700; min-height: 28px; width: auto; flex-shrink: 0; }
@@ -586,8 +587,9 @@ html[data-theme="dark"] .sh-reset-btn:hover { border-color: rgba(248,113,113,.45
 .pf-zrec-info { min-width: 0; flex: 1; }
 .pf-zrec-name { font-size: 13px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-zrec-sub { font-size: 11.5px; color: var(--muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.pf-zrec-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.pf-zrec-chev { font-size: 15px; line-height: 1; color: var(--muted, #94a3b8); font-weight: 700; }
+.pf-zrec-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; align-self: center; }
+.pf-zrec-right .pf-pill { min-height: 20px; padding: 0 7px; line-height: 1; }
+.pf-zrec-chev { display: inline-flex; align-items: center; font-size: 15px; line-height: 1; color: var(--muted, #94a3b8); font-weight: 700; }
 .pf-zrec-more {
   width: 100%; margin-top: 2px; padding: 7px 12px; border-radius: 9px;
   border: 1px dashed var(--border, #cbd5e1); background: transparent;
@@ -1473,6 +1475,8 @@ html[data-theme="dark"] .pf-stat-chip.is-warn b { color: #fca5a5; }
 .pf-tool-subsearch { margin-bottom: 8px; flex: none; }
 
 .pf-chip-toggles { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+/* Keep filter chips from kissing the bordered list rows beneath them */
+.pf-chip-toggles + .pf-zrec-list { margin-top: 8px; }
 .pf-chip-toggle {
   display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box;
   height: 28px; padding: 0 8px; border-radius: 7px;
@@ -2137,3 +2141,16 @@ html[data-theme="dark"] .pf-cmp-srow.is-win .pf-cmp-sbar > i { background: linea
   .calc-res-main { font-size: 15.5px; }
   .pf-combo-inp { font-size: 16px; }
 }
+
+/* Zone Explorer / Trainer Dex / Calc fight log */
+.pf-zx-stats { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.pf-zx-stat { flex: 1 1 90px; padding: 8px 10px; border-radius: 10px; background: rgba(148,163,184,.12); display: flex; flex-direction: column; gap: 2px; }
+.pf-zx-stat b { font-size: 1.1rem; }
+.pf-zx-stat span { font-size: .72rem; opacity: .7; }
+.pf-zrec-row.is-complete { opacity: .6; }
+.pf-zrec-row.is-complete .pf-zrec-bar > i { background: #059669; }
+.pf-zmode { flex: 1; }
+.calc-log-drawer { margin-top: 8px; }
+.calc-log-hdr { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: .8rem; margin-bottom: 6px; }
+.calc-fight-log { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; font-size: .75rem; }
+.calc-log-line { padding: 4px 8px; border-radius: 6px; background: rgba(148,163,184,.12); }

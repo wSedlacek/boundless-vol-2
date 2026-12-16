@@ -104,7 +104,18 @@ describe('Credits & Attributions completeness', () => {
       'pl_mpeg',
       'fxaa',
       'workers-rs',
-      // Research & tooling
+      // Community guide, Live Sync, research & tooling
+      'b4ya',
+      'bb2-livesync',
+      'auto-sync',
+      'low priority',
+      'dowflamingow',
+      'metamon',
+      'landeel',
+      'living dex',
+      'obs overlay',
+      'move tutors',
+      'zone explorer',
       'smithplays',
       'drayano',
       'cascade white 2',
@@ -137,6 +148,10 @@ describe('Credits & Attributions completeness', () => {
   });
 
   it('has valid external URLs and unique credit IDs & section anchors', () => {
+    const b4yaGuide = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-community-guide');
+    expect(b4yaGuide?.url).toBe('https://b4yaa.github.io/boundless-black-2/docs/profile/');
+    expect(b4yaGuide?.secondaryUrl).toBe('https://github.com/B4Yaa/BB2-LiveSync');
+
     const seenIds = new Set<string>();
     const seenAnchors = new Set<string>();
     for (const g of CREDIT_GROUPS) {

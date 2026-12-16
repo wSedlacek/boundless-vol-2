@@ -3,6 +3,8 @@ import {
   buildUniversalSearchIndex,
   compactSearchText,
   highlightSegments,
+  levenshtein,
+  normalizeAliasText,
   normalizeSearchText,
   parseSearchQuery,
   queryUniversalSearch,
@@ -224,6 +226,43 @@ describe('universal-search indexing & ranking', () => {
     const rAb = queryUniversalSearch(index, 'a:intimidate');
     expect(rAb.items.length).toBe(1);
     expect(rAb.items[0].entry.uid).toBe('ab:intimidate');
+  });
+});
+
+describe('fuzzy & multilingual search', () => {
+  test('levenshtein computes edit distance with a bounded early exit', () => {
+    expect(levenshtein('garchomp', 'garchomp')).toBe(0);
+    expect(levenshtein('garchmp', 'garchomp')).toBe(1);
+    expect(levenshtein('kitten', 'sitting')).toBe(3);
+    expect(levenshtein('abcdef', 'uvwxyz', 1)).toBe(2);
+  });
+
+  test('tolerates a single typo in title words (len >= 3) but ranks below real matches', () => {
+    const index = buildUniversalSearchIndex(makeSampleInput());
+    const rTypo = queryUniversalSearch(index, 'garchmp', 'pokemon');
+    expect(rTypo.items[0]?.entry.uid).toBe('mon:445');
+
+    const rSwap = queryUniversalSearch(index, 'intimidat');
+    expect(rSwap.items.some((x) => x.entry.uid === 'ab:intimidate')).toBe(true);
+
+    expect(queryUniversalSearch(index, 'zzqxv').items.length).toBe(0);
+    expect(queryUniversalSearch(index, 'gx').items.some((x) => x.entry.uid === 'mon:445')).toBe(false);
+  });
+
+  test('matches FR/IT/ES aliases via metaNorm and JA aliases via kana-preserving aliasNorm', () => {
+    const aliases: Record<string, string[]> = {
+      Garchomp: ['Carchacrok', 'Gaburias', 'ガブリアス'],
+      'Ho-Oh': ['Ho-Oh', 'ホウオウ'],
+    };
+    const index = buildUniversalSearchIndex({
+      ...makeSampleInput(),
+      speciesAliases: (n) => aliases[n] || [],
+    });
+    expect(queryUniversalSearch(index, 'carchacrok').items[0]?.entry.uid).toBe('mon:445');
+    expect(queryUniversalSearch(index, 'gaburias', 'pokemon').items[0]?.entry.uid).toBe('mon:445');
+    expect(queryUniversalSearch(index, 'ガブリアス').items[0]?.entry.uid).toBe('mon:445');
+    expect(queryUniversalSearch(index, 'ホウオウ').items[0]?.entry.uid).toBe('mon:250');
+    expect(normalizeAliasText('Ｆlabébé ガブ')).toBe('flabebe ガブ');
   });
 });
 

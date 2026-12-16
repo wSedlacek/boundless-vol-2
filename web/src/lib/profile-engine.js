@@ -967,6 +967,18 @@ export function initProfileEngine(deps) {
       pfMarkPairList((sync.itemToTrk || {})[String(iid)], newlyAdded, newlyLabels);
     }
 
+    // 6b. Mega Stone / form auto-complete: stone owned + base species caught
+    {
+      const ownedSet = new Set(PF.ownedItemIds || []);
+      const caughtNow = pfGetMergedCaughtSet();
+      for (const [iidStr, ms] of Object.entries(PF_DATA.megaStones || {})) {
+        if (!ms || ms[2]) continue; // skip G-Max entries (no stone checklist row)
+        if (!ownedSet.has(Number(iidStr)) || !caughtNow.has(ms[0])) continue;
+        const slug = String(ms[3] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (slug) pfMarkTrk('ki_app:megastones:' + slug, ms[3], newlyAdded, newlyLabels);
+      }
+    }
+
     // 7. All 20 Hidden Grottos (Appendix B gr:0..19 + Map G1/G2 pins)
     for (let gid = 0; gid < 20; gid++) {
       if (mergedGrottoMask & (1 << gid)) {
@@ -4505,7 +4517,40 @@ export function initProfileEngine(deps) {
   window.calcToggleEnemyKo = function(idx) {
     if (!_calcEnemyTeam[idx]) return;
     _calcEnemyTeam[idx].fainted = !_calcEnemyTeam[idx].fainted;
+    calcAppendFightLog(atkKey, pa, pb, mInfo, res, field);
     calcRenderAiSwitchIn();
+  };
+
+  const _calcLogLines = [];
+  let _calcLogLast = '';
+  function calcAppendFightLog(atkKey, pa, pb, mInfo, res, field) {
+    const el = document.getElementById('calc-fight-log');
+    if (!el) return;
+    const mods = [];
+    if (!res.isStatus && !res.immune) {
+      mods.push(res.eff + '× type');
+      if (res.stab) mods.push(res.stabMult + '× STAB');
+      (res.modifiers || []).forEach(m => mods.push(m));
+    }
+    const dmg = res.immune ? 'immune' : (res.isStatus ? 'status' : `${res.loPct}–${res.hiPct}% (${res.lo}–${res.hi} HP)`);
+    const line = `${pa.n} ${mInfo.name} → ${pb.n}: ${dmg} · ${res.koVerdict}${mods.length ? ' · ' + mods.join(', ') : ''}`;
+    if (line === _calcLogLast) return;
+    _calcLogLast = line;
+    _calcLogLines.push(line);
+    while (_calcLogLines.length > 12) _calcLogLines.shift();
+    calcRenderFightLog();
+  }
+  function calcRenderFightLog() {
+    const el = document.getElementById('calc-fight-log');
+    if (!el) return;
+    el.innerHTML = _calcLogLines.length
+      ? _calcLogLines.slice().reverse().map(l => `<div class="calc-log-line">${esc(l)}</div>`).join('')
+      : '<div class="pf-muted">No calculations logged yet.</div>';
+  }
+  window.calcClearFightLog = function() {
+    _calcLogLines.length = 0;
+    _calcLogLast = '';
+    calcRenderFightLog();
   };
   window.calcResetEnemyKos = function() {
     _calcEnemyTeam.forEach(x => { x.fainted = false; });
@@ -5233,8 +5278,13 @@ export function initProfileEngine(deps) {
   const _cmpPicks = [DEX[0]?.i || 1, DEX[3]?.i || 4, DEX[6]?.i || 7];
   const _cmpCombos = [null, null, null];
 
+  let _zrecMode = 'missing';
   window.pfToggleZoneRecsAll = function() {
     _zrecShowAll = !_zrecShowAll;
+    pfRenderZoneRecs();
+  };
+  window.pfSetZoneMode = function(m) {
+    _zrecMode = m === 'all' ? 'all' : 'missing';
     pfRenderZoneRecs();
   };
   window.pfRenderZoneRecs = function() {
@@ -5242,26 +5292,66 @@ export function initProfileEngine(deps) {
     if (!el) return;
     const sIdx = Number(document.getElementById('zrec-season')?.value ?? -1);
     const q = (document.getElementById('zrec-q')?.value || '').trim().toLowerCase();
+    const hideDone = !!document.getElementById('zrec-hide-done')?.checked;
+    const mode = _zrecMode;
+    document.querySelectorAll('.pf-zmode').forEach(b => b.classList.toggle('active', b.dataset.zmode === mode));
+    const hideWrap = document.getElementById('zrec-hide-wrap');
+    if (hideWrap) hideWrap.hidden = mode !== 'all';
     const caught = pfGetMergedCaughtSet();
-    let ranked = PF_DATA.zoneDex.map(([eid, name, anc, sArr]) => {
+    const all = PF_DATA.zoneDex.map(([eid, name, anc, sArr]) => {
       const pool = sIdx < 0 ? new Set(sArr.flat()) : new Set(sArr[sIdx] || []);
       const missing = [...pool].filter(id => !caught.has(id));
       return { eid, name, anc, total: pool.size, caughtCnt: pool.size - missing.length, missing };
-    }).filter(z => z.missing.length > 0).sort((a, b) => b.missing.length - a.missing.length);
+    }).filter(z => z.total > 0);
 
-    if (q) {
-      ranked = ranked.filter(z => {
-        if (z.name.toLowerCase().includes(q)) return true;
-        return z.missing.some(id => (DEX_BASE_BY_ID.get(id)?.n || '').toLowerCase().includes(q));
-      });
+    const doneZones = all.filter(z => z.missing.length === 0).length;
+    const uniq = new Set(), uniqCaught = new Set();
+    all.forEach(z => { /* species union */ });
+    PF_DATA.zoneDex.forEach(([, , , sArr]) => {
+      (sIdx < 0 ? sArr.flat() : (sArr[sIdx] || [])).forEach(id => { uniq.add(id); if (caught.has(id)) uniqCaught.add(id); });
+    });
+    const statsEl = document.getElementById('pf-zrec-stats');
+    if (statsEl) {
+      const hasSave = !!(PF.caughtIds && PF.caughtIds.length) || caught.size > 0;
+      statsEl.innerHTML =
+        `<div class="pf-zx-stat"><b>${doneZones}</b><span>/ ${all.length} zones done</span></div>` +
+        `<div class="pf-zx-stat"><b>${hasSave ? uniqCaught.size : '—'}</b><span>/ ${uniq.size} wild species</span></div>` +
+        `<div class="pf-zx-stat"><b>${uniq.size ? Math.round((uniqCaught.size / uniq.size) * 100) : 0}%</b><span>complete</span></div>`;
     }
+
+    const matches = z => !q || z.name.toLowerCase().includes(q) ||
+      (mode === 'missing'
+        ? z.missing.some(id => (DEX_BASE_BY_ID.get(id)?.n || '').toLowerCase().includes(q))
+        : false);
+
+    if (mode === 'all') {
+      let rows = all.filter(matches);
+      if (hideDone) rows = rows.filter(z => z.missing.length > 0);
+      rows.sort((a, b) => (a.missing.length === 0) - (b.missing.length === 0) || b.missing.length - a.missing.length || a.name.localeCompare(b.name));
+      if (!rows.length) { el.innerHTML = '<div class="pf-empty">No zones match.</div>'; return; }
+      const cap = _zrecShowAll ? rows.length : Math.min(40, rows.length);
+      el.innerHTML = rows.slice(0, cap).map(z => {
+        const pct = Math.round((z.caughtCnt / z.total) * 100);
+        const done = z.missing.length === 0;
+        return `<div class="pf-zrec-row${done ? ' is-complete' : ''}" onclick="scrollToAnchor('${esc(z.anc)}')">` +
+          `<div class="pf-zrec-main"><div class="pf-zrec-info">` +
+          `<div class="pf-zrec-name">${esc(z.name)}</div>` +
+          `<div class="pf-zrec-sub">${z.caughtCnt}/${z.total} caught${done ? '' : ' · ' + esc(z.missing.slice(0, 3).map(id => DEX_BASE_BY_ID.get(id)?.n || ('#' + id)).join(', ')) + (z.missing.length > 3 ? '…' : '')}</div>` +
+          `<div class="pf-zrec-bar"><i style="width:${pct}%"></i></div></div></div>` +
+          `<div class="pf-zrec-right"><span class="pf-pill ${done ? 'is-ok' : 'is-warn'}">${done ? '✓ Done' : pct + '%'}</span><span class="pf-zrec-chev" aria-hidden="true">›</span></div></div>`;
+      }).join('') + (rows.length > 40
+        ? `<button type="button" class="pf-zrec-more" onclick="pfToggleZoneRecsAll()">${_zrecShowAll ? 'Show fewer ▴' : 'Show all ' + rows.length + ' zones ▾'}</button>` : '');
+      return;
+    }
+
+    const ranked = all.filter(z => z.missing.length > 0 && matches(z)).sort((a, b) => b.missing.length - a.missing.length);
     if (!ranked.length) {
       el.innerHTML = q
         ? `<div class="pf-empty">No zones with missing Pokémon match “${esc(q)}”.</div>`
         : '<div class="pf-empty">🎉 Every wild-catchable Pokémon in all 219 zones is already caught!</div>';
       return;
     }
-    const maxCap = Math.min(25, ranked.length);
+    const maxCap = Math.min(40, ranked.length);
     const shown = _zrecShowAll ? ranked.slice(0, maxCap) : ranked.slice(0, 6);
     const rowsHtml = shown.map((z, idx) => {
       const sample = z.missing.slice(0, 4).map(id => DEX_BASE_BY_ID.get(id)?.n || ('#' + id)).join(', ');
@@ -5279,9 +5369,61 @@ export function initProfileEngine(deps) {
       `</div>`;
     }).join('');
     const moreBtn = maxCap > 6
-      ? `<button type="button" class="pf-zrec-more" onclick="pfToggleZoneRecsAll()">${_zrecShowAll ? 'Show top 6 ▴' : 'Show all ' + maxCap + ' zones ▾'}</button>`
+      ? `<button type="button" class="pf-zrec-more" onclick="pfToggleZoneRecsAll()">${_zrecShowAll ? 'Show top 6 ▴' : 'Show top ' + maxCap + ' zones ▾'}</button>`
       : '';
     el.innerHTML = rowsHtml + moreBtn;
+  };
+
+  // ---- Trainer Battle Pokédex ----
+  let _trdexShowAll = false;
+  window.pfToggleTrainerDexAll = function() { _trdexShowAll = !_trdexShowAll; pfRenderTrainerDex(); };
+  window.pfOpenTrainerDexRow = function(tid) {
+    const bi = (PF_DATA.sync?.tidToBoss || {})[String(tid)];
+    if (typeof openTrainerModal === 'function' && getTrainers()[String(tid)]) { openTrainerModal(tid); return; }
+    const anc = bi?.[2] || getTrainers()[String(tid)]?.a;
+    if (anc && typeof scrollToAnchor === 'function') scrollToAnchor(anc);
+  };
+  window.pfRenderTrainerDex = function() {
+    const el = document.getElementById('pf-trdex-list');
+    if (!el) return;
+    const q = (document.getElementById('trdex-q')?.value || '').trim().toLowerCase();
+    const hideDef = !!document.getElementById('trdex-hide-done')?.checked;
+    const bossOnly = !!document.getElementById('trdex-boss-only')?.checked;
+    const trainers = getTrainers() || {};
+    const tidToBoss = PF_DATA.sync?.tidToBoss || {};
+    const wins = new Set((PF.trainerWins || []).map(Number));
+    const keyFor = tid => (typeof window.trkKeyForTid === 'function') ? window.trkKeyForTid(tid) : ('tr:' + tid);
+    const rows = [];
+    let defeated = 0, bossTotal = 0, bossDone = 0;
+    for (const [tidStr, tr] of Object.entries(trainers)) {
+      const tid = Number(tidStr);
+      const bi = tidToBoss[tidStr];
+      const key = bi ? ('boss:' + bi[0]) : keyFor(tid);
+      const done = wins.has(tid) || !!TRK[key] || !!TRK[keyFor(tid)];
+      if (done) defeated++;
+      if (bi) { bossTotal++; if (done) bossDone++; }
+      rows.push({ tid, name: bi?.[1] || tr?.n || ('Trainer #' + tid), boss: !!bi, done, loc: tr?.z ? String(tr.z) : '' });
+    }
+    const total = PF_DATA.totalTrainers || rows.length;
+    const kpi = document.getElementById('pf-trdex-kpis');
+    if (kpi) kpi.innerHTML =
+      `<div class="pf-zx-stat"><b>${defeated}</b><span>/ ${total} trainers defeated</span></div>` +
+      `<div class="pf-zx-stat"><b>${bossDone}</b><span>/ ${bossTotal} bosses</span></div>` +
+      `<div class="pf-zx-stat"><b>${total ? Math.round((defeated / total) * 100) : 0}%</b><span>complete</span></div>`;
+    let out = rows;
+    if (q) out = out.filter(r => r.name.toLowerCase().includes(q) || r.loc.toLowerCase().includes(q));
+    if (hideDef) out = out.filter(r => !r.done);
+    if (bossOnly) out = out.filter(r => r.boss);
+    out.sort((a, b) => (b.boss - a.boss) || (a.done - b.done) || a.tid - b.tid);
+    if (!out.length) { el.innerHTML = '<div class="pf-empty">No trainers match.</div>'; return; }
+    const cap = _trdexShowAll ? out.length : Math.min(60, out.length);
+    el.innerHTML = out.slice(0, cap).map(r =>
+      `<div class="pf-zrec-row pf-trdex-row${r.done ? ' is-complete' : ''}" onclick="pfOpenTrainerDexRow(${r.tid})">` +
+      `<div class="pf-zrec-main"><div class="pf-zrec-info"><div class="pf-zrec-name">${esc(r.name)}</div>` +
+      `<div class="pf-zrec-sub">${r.boss ? 'Boss / Rival' : 'Trainer'} · #${r.tid}</div></div></div>` +
+      `<div class="pf-zrec-right"><span class="pf-pill ${r.done ? 'is-ok' : 'is-warn'}">${r.done ? '✓ Defeated' : 'Pending'}</span><span class="pf-zrec-chev" aria-hidden="true">›</span></div></div>`
+    ).join('') + (out.length > 60
+      ? `<button type="button" class="pf-zrec-more" onclick="pfToggleTrainerDexAll()">${_trdexShowAll ? 'Show fewer ▴' : 'Show all ' + out.length + ' ▾'}</button>` : '');
   };
 
   window.pfSetJournalFilter = function(f) {
@@ -5651,6 +5793,9 @@ export function initProfileEngine(deps) {
       'tool-shiny': 'shiny',
       'tool-unova': 'unova',
       'tool-zones': 'zones',
+      'tool-trainers': 'trainers',
+      'trainer-dex': 'trainers',
+      trainerdex: 'trainers',
       'tool-journal': 'journal',
       'tool-compare': 'compare',
       'tool-vault': 'vault',
@@ -5675,6 +5820,7 @@ export function initProfileEngine(deps) {
     else if (resolved === 'calc') calcRenderBoth();
     else if (resolved === 'shiny') { shRender(); if (_enh) _enh.renderShinyPro(); }
     else if (resolved === 'zones') pfRenderZoneRecs();
+    else if (resolved === 'trainers') pfRenderTrainerDex();
     else if (resolved === 'journal') pfRenderJournal();
     else if (resolved === 'compare') pfRenderCompare();
     else if (resolved === 'vault') { pfRenderBackups(); pfSyncMemoryLinkUi(); }
@@ -5694,6 +5840,7 @@ export function initProfileEngine(deps) {
     pfRenderParty();
     pfRenderBoxes();
     pfRenderZoneRecs();
+    if (typeof window.pfRenderTrainerDex === 'function') window.pfRenderTrainerDex();
     pfRenderJournal();
     if (_enh) {
       _enh.renderDashboard();

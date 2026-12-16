@@ -3,6 +3,7 @@
   import type { Component } from 'svelte';
   import Topbar from './components/Topbar.svelte';
   import TopbarExtras from './components/TopbarExtras.svelte';
+  import MobileBottomNav from './components/MobileBottomNav.svelte';
   import WorldMapModal from './components/WorldMapModal.svelte';
   import UniversalSearchModal from './components/UniversalSearchModal.svelte';
   import WalkthroughView from './components/WalkthroughView.svelte';
@@ -234,6 +235,7 @@
 <Topbar>
   <TopbarExtras />
 </Topbar>
+<MobileBottomNav />
 
 <div class="page-shell">
   <WalkthroughView />

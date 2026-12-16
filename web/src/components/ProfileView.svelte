@@ -26,6 +26,9 @@
 
   let activeDef = $derived(TOOL_PAGE_BY_ID[appState.activeToolPage] ?? TOOL_PAGE_BY_ID.sync);
   let showProfileTabs = $derived(isProfileTabPage(appState.activeToolPage));
+  let showCardExport = $derived(
+    appState.activeToolPage === 'profile' || appState.activeToolPage === 'sync',
+  );
 
   const w = () => window as any;
 
@@ -92,13 +95,17 @@
       <h2>{showProfileTabs ? 'Trainer Profile' : activeDef.title}</h2>
       <p class="pf-top-sub">{showProfileTabs ? 'Story progress, dex meters, badges, party, boxes, and completion — all linked to LiveSync and the guide tracker.' : activeDef.subtitle}</p>
     </div>
-    {#if appState.activeToolPage === 'profile' || appState.activeToolPage === 'sync'}
-      <div class="pf-row">
-        <button type="button" class="pf-btn pf-btn-sm pf-export-btn" onclick={() => w().pfExportTrainerCardPng?.()}>
-          <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera" /></svg>
-          Card PNG
-        </button>
-      </div>
+    {#if showCardExport}
+      <button
+        type="button"
+        class="pf-btn pf-btn-sm pf-export-btn"
+        onclick={() => w().pfExportTrainerCardPng?.()}
+        aria-label="Export Trainer Card PNG"
+        title="Export Trainer Card PNG"
+      >
+        <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera" /></svg>
+        <span class="pf-export-label">Card PNG</span>
+      </button>
     {/if}
   </div>
 

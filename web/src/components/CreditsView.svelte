@@ -84,7 +84,7 @@
       {lang ? t('credits.title') : 'Credits, Patch Sources & Attributions'}
     </h1>
     <p class="cred-sub">
-      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible — upstream ROM patches, base-hack artists, the native 3DS stack, research sources, tooling, and AI assistance.
+      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible — upstream ROM patches, base-hack artists, the native 3DS stack, community guide &amp; Live Sync inspirations, research sources, tooling, and AI assistance.
     </p>
     <p class="cred-meta">
       <span>{patchCount} upstream patches</span>

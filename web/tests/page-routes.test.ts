@@ -50,9 +50,15 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(resolveToolPageId('tool-completion')).toBe('completion');
     expect(resolveToolPageId('vol-tools')).toBe('sync');
     expect(resolveToolPageId('hub')).toBe('sync');
+    expect(resolveToolPageId('tool-trainers')).toBe('trainers');
+    expect(resolveToolPageId('trainer-dex')).toBe('trainers');
     expect(hashForToolPage('sync')).toBe('vol-sync');
     expect(hashForToolPage('profile')).toBe('vol-profile');
+    expect(hashForToolPage('trainers')).toBe('tool-trainers');
+    expect(TOOL_PAGES.some((p) => p.id === 'trainers' && p.title.includes('Trainer'))).toBe(true);
+    expect(TOOL_PAGES.some((p) => p.id === 'zones' && p.title === 'Zone Explorer')).toBe(true);
     expect(isToolAnchor('vol-tools')).toBe(true);
+    expect(isToolAnchor('tool-trainers')).toBe(true);
     expect(isToolAnchor('ch-1')).toBe(false);
   });
 

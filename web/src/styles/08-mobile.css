@@ -675,3 +675,51 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
 @media (hover: none) {
   .map-pin:hover .pin-lbl, .j-step:hover .j-tip { display: none; }
 }
+
+/* Mobile Bottom Navigation (Guide · Dex · Map · Profile · More) */
+.mob-bnav { display: none; }
+@media (max-width: 720px) {
+  .mob-bnav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 1px solid var(--border, #e2e8f0);
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .mob-bnav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted, #64748b);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mob-bnav-btn .ui-ic { width: 20px; height: 20px; }
+  .mob-bnav-btn.active { color: #0284c7; background: rgba(14, 165, 233, 0.1); }
+  .mob-bnav-btn:focus-visible { outline: 2px solid #0ea5e9; outline-offset: -2px; }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  html[data-theme="dark"] .mob-bnav { background: rgba(17, 17, 20, 0.94); border-top-color: #24242f; box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.5); }
+  html[data-theme="dark"] .mob-bnav-btn.active { color: #fbbf24; background: rgba(251, 191, 36, 0.1); }
+}
+@media print {
+  .mob-bnav { display: none !important; }
+}
