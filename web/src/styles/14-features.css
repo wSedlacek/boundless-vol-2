@@ -451,6 +451,20 @@
 .tone-violet .feat-card-lead { color: #6d28d9; }
 .tone-rose .feat-card-lead { color: #be123c; }
 
+/* Guide CTAs inherit the section tone (kickers / leads), not global sky blue */
+.tone-amber .feat-more { color: #0369a1; }
+.tone-amber .feat-more:hover { color: #0c4a6e; }
+.tone-teal .feat-more { color: #0f766e; }
+.tone-teal .feat-more:hover { color: #115e59; }
+.tone-sky .feat-more { color: #0369a1; }
+.tone-sky .feat-more:hover { color: #0c4a6e; }
+.tone-emerald .feat-more { color: #047857; }
+.tone-emerald .feat-more:hover { color: #065f46; }
+.tone-violet .feat-more { color: #6d28d9; }
+.tone-violet .feat-more:hover { color: #5b21b6; }
+.tone-rose .feat-more { color: #be123c; }
+.tone-rose .feat-more:hover { color: #9f1239; }
+
 .feat-card-desc {
   margin: 6px 0 0;
   font-size: 13px;
@@ -625,6 +639,19 @@ html[data-theme="dark"] .tone-violet .feat-sec-kicker,
 html[data-theme="dark"] .tone-violet .feat-card-lead { color: #c4b5fd; }
 html[data-theme="dark"] .tone-rose .feat-sec-kicker,
 html[data-theme="dark"] .tone-rose .feat-card-lead { color: #fda4af; }
+
+html[data-theme="dark"] .tone-amber .feat-more { color: #7dd3fc; }
+html[data-theme="dark"] .tone-amber .feat-more:hover { color: #bae6fd; }
+html[data-theme="dark"] .tone-teal .feat-more { color: #5eead4; }
+html[data-theme="dark"] .tone-teal .feat-more:hover { color: #99f6e4; }
+html[data-theme="dark"] .tone-sky .feat-more { color: #7dd3fc; }
+html[data-theme="dark"] .tone-sky .feat-more:hover { color: #bae6fd; }
+html[data-theme="dark"] .tone-emerald .feat-more { color: #6ee7b7; }
+html[data-theme="dark"] .tone-emerald .feat-more:hover { color: #a7f3d0; }
+html[data-theme="dark"] .tone-violet .feat-more { color: #c4b5fd; }
+html[data-theme="dark"] .tone-violet .feat-more:hover { color: #ddd6fe; }
+html[data-theme="dark"] .tone-rose .feat-more { color: #fda4af; }
+html[data-theme="dark"] .tone-rose .feat-more:hover { color: #fecdd3; }
 
 html[data-theme="dark"] .feat-card {
   background: #14141a;
