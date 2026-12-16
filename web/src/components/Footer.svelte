@@ -134,7 +134,7 @@
             type="button"
             class="ft-link"
             class:is-active={appState.view === 'profile' && appState.activeToolPage === 'sync'}
-            onclick={() => goView('profile', 'vol-sync')}
+            onclick={() => goView('profile', 'sync')}
           >
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-signal" /></svg>
             <span>Trainer Profile</span>
@@ -143,7 +143,7 @@
             type="button"
             class="ft-link"
             class:is-active={appState.view === 'profile' && appState.activeToolPage === 'calc'}
-            onclick={() => goView('profile', 'tool-calc')}
+            onclick={() => goView('profile', 'calc')}
           >
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-swords" /></svg>
             <span>Damage Calc</span>
@@ -152,7 +152,7 @@
             type="button"
             class="ft-link"
             class:is-active={appState.view === 'profile' && appState.activeToolPage === 'unova'}
-            onclick={() => goView('profile', 'tool-unova')}
+            onclick={() => goView('profile', 'unova')}
           >
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-globe" /></svg>
             <span>Unova Connect</span>

@@ -7,8 +7,8 @@
       role="link"
       tabindex="0"
       title="Open Trainer Profile"
-      onclick="setGuideView('profile','vol-profile')"
-      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setGuideView('profile','vol-profile')}"
+      onclick="setGuideView('profile','profile')"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setGuideView('profile','profile')}"
     >
       <div class="pf-tc-top">
         <div class="pf-tc-id">
@@ -155,9 +155,9 @@
       <p class="pf-muted" style="margin:0 0 12px">Same live checklist that powers Walkthrough checkmarks — Gym Badges, bosses, TMs, Hidden Grottos, gifts, and chapter objectives. Synced from LiveSync / imported saves.</p>
       <div class="pf-row" style="gap:8px;flex-wrap:wrap">
         <button type="button" class="pf-btn pf-emerald" onclick="openTrackerModal()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> Reopen Completion Dashboard</button>
-        <button type="button" class="pf-btn" onclick="setGuideView('profile','vol-profile')">← Profile Overview</button>
-        <button type="button" class="pf-btn" onclick="setGuideView('profile','tool-team')">Team</button>
-        <button type="button" class="pf-btn" onclick="setGuideView('profile','tool-boxes')">Boxes</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','profile')">← Profile Overview</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','team')">Team</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','boxes')">Boxes</button>
       </div>
     </div>
   </div>

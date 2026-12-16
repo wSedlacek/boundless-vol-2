@@ -15,8 +15,8 @@
   <meta property="og:url" content="https://boundless.pokebw.dev/">
   <title>Boundless Black 2 Redux — Complete Official Strategy Guide &amp; National Pokédex</title>
   <link rel="canonical" href="https://boundless.pokebw.dev/">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a'/%3E%3Cpath d='M6 32a26 26 0 0 1 52 0Z' fill='%23e11d48'/%3E%3Cpath d='M6 32a26 26 0 0 0 52 0Z' fill='%23f8fafc'/%3E%3Crect x='4' y='29' width='56' height='6' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f8fafc'/%3E%3C/svg%3E">
   <style>
     html, body { background: #eae6dc; color: #0f172a; margin: 0; }
@@ -61,8 +61,15 @@
       var st = _rPref('bb2_guide_starter');
       if (st !== 'snivy' && st !== 'tepig' && st !== 'oshawott') st = 'none';
       document.documentElement.dataset.starter = st;
+      var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+      var pathHead = path.split('/').filter(Boolean)[0] || '';
       var h = (location.hash || '').slice(1);
-      if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-features' || h === 'view-features' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)) {
+      // Pathname routes (History API) — skip walkthrough SSR shell on non-guide pages
+      if (pathHead === 'dex' || pathHead === 'tools' || pathHead === 'ref' || pathHead === 'patcher' || pathHead === 'credits' || pathHead === 'features') {
+        document.documentElement.dataset.ssrSkip = '1';
+        document.documentElement.dataset.view = pathHead === 'tools' ? 'profile' : pathHead;
+      } else if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-features' || h === 'view-features' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)) {
+        // Legacy hash hubs still skip SSR until main.ts migrates them to pathnames
         document.documentElement.dataset.ssrSkip = '1';
       } else if (h && h !== 'top' && h !== 'view-guide') {
         document.documentElement.dataset.ssrHash = '1';

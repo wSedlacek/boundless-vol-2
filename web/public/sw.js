@@ -1,13 +1,23 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
 // Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
 // Network-first (with 2500ms offline/slow-network fallback) for HTML navigations so deploys never serve stale index.html.
-const CACHE_NAME = 'bb2-redux-guide-v15';
+const CACHE_NAME = 'bb2-redux-guide-v16';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/extras/', '/i18n/', '/maps/', '/mon/', '/ani/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
+const APP_PATH_HEADS = new Set(['', 'guide', 'dex', 'tools', 'ref', 'patcher', 'credits', 'features']);
+
+function isAppNavigation(url) {
+  if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) return true;
+  const parts = url.pathname.split('/').filter(Boolean);
+  const head = parts[0] || '';
+  // Bare file extensions are assets, not SPA routes
+  if (parts.length && /\.[a-zA-Z0-9]{1,8}$/.test(parts[parts.length - 1])) return false;
+  return APP_PATH_HEADS.has(head);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['./', './index.html', './manifest.webmanifest']).catch(() => {})
+      cache.addAll(['/', '/index.html', '/manifest.webmanifest']).catch(() => {})
     ).then(() => self.skipWaiting())
   );
 });
@@ -32,16 +42,33 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation / index.html: network-first (2500ms cap when cached; offline rejects immediately)
+  // Navigation / SPA paths: network-first (2500ms cap when cached; offline rejects immediately)
   // so mobile cellular cold handshakes don't serve stale index.html pointing at deleted chunk hashes.
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+  // Unknown app paths fall back to cached index.html (History API deep links).
+  if (req.mode === 'navigate' || isAppNavigation(url)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(req).then((cached) => {
-          const fallback = cached || cache.match('./index.html').then((r) => r || cache.match('./'));
+          const fallback = cached
+            || cache.match('/index.html').then((r) => r || cache.match('/'))
+            || cache.match('./index.html').then((r) => r || cache.match('./'));
           const net = fetch(req, { cache: 'no-cache' })
             .then((res) => {
-              if (res && res.ok) cache.put(req, res.clone());
+              // GitHub Pages returns 404.html (our SPA shell) for unknown paths — treat as ok shell
+              if (res && (res.ok || res.status === 404)) {
+                // Prefer caching the shell as index.html for offline navigations
+                return res.text().then((body) => {
+                  const shell = new Response(body, {
+                    status: 200,
+                    statusText: 'OK',
+                    headers: res.headers,
+                  });
+                  if (req.mode === 'navigate' || isAppNavigation(url)) {
+                    cache.put('/index.html', shell.clone()).catch(() => {});
+                  }
+                  return shell;
+                }).catch(() => res);
+              }
               return res;
             })
             .catch(() => fallback);

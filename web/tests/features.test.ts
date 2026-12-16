@@ -111,7 +111,7 @@ describe('Features page completeness', () => {
     expect(footerSvelte).toContain("t('nav.features')");
     expect(guideEngine).toContain("id === 'vol-features'");
     expect(guideEngine).toContain("next === 'features'");
-    expect(guideEngine).toContain("else if (_bootView === 'features')");
+    expect(guideEngine).toContain('migrateLegacyHashIfNeeded');
     expect(guideEngine).toContain('__bb2EnsureFeatures');
     const topbarExtras = fs.readFileSync(path.join(WEB_ROOT, 'src/components/TopbarExtras.svelte'), 'utf-8');
     const topbarPatcher = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/topbar-patcher-btn.ts'), 'utf-8');
@@ -119,7 +119,11 @@ describe('Features page completeness', () => {
     expect(topbarPatcher).not.toContain('href="#vol-features"');
     expect(guideEngine).not.toContain('tb-features-btn');
     expect(indexHtml).toContain("h === 'vol-features'");
-    expect(mainTs).toContain("'vol-features'");
+    expect(indexHtml).toContain("pathHead === 'features'");
+    expect(mainTs).toContain('migrateLegacyHashIfNeeded');
+    const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf-8');
+    expect(routerTs).toContain("case 'features'");
+    expect(routerTs).toContain("'/features'");
     expect(baseCss).toContain('html[data-view="features"]');
     expect(baseCss).toContain('#view-features');
     expect(mobCss).toContain('html[data-view="features"]');

@@ -31,12 +31,18 @@ import { ensureTutorsLoaded, getTutorsSync, ensureWildHeldLoaded, getWildHeldSyn
 import {
   REF_PAGE_BY_ID,
   TOOL_PAGE_BY_ID,
-  hashForToolPage,
   isRefSubAnchor,
   isToolAnchor,
   resolveRefPageId,
   resolveToolPageId,
 } from './page-routes';
+import {
+  bindRouter,
+  migrateLegacyHashIfNeeded,
+  routeFromViewTarget,
+  routeToViewTarget,
+  writeRoute,
+} from './router';
 import {
   resolveDexSpecialAnchor,
   resolveGrottoAnchor,
@@ -1563,7 +1569,12 @@ function scrollToAnchor(targetOrId, opts) {
     if (id.startsWith('tutor-') || id.startsWith('fac-')) {
       window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id } }));
       if (o.updateHash) {
-        try { history.pushState(null, '', '#' + id); } catch(e) {}
+        try {
+          writeRoute(
+            { view: 'ref', page: resolveRefPageId(id, getIdMapSync()) || appState.activeRefPage, anchor: id },
+            { replace: false },
+          );
+        } catch(e) {}
       }
       return true;
     }
@@ -1571,7 +1582,7 @@ function scrollToAnchor(targetOrId, opts) {
   if (targetView === 'profile') {
     const targetTool = resolveToolPageId(id);
     if (curView !== 'profile' || appState.activeToolPage !== targetTool) {
-      setGuideView('profile', id);
+      setGuideView('profile', targetTool);
       return true;
     }
     window.scrollTo({ top: 0, behavior: o.behavior === 'instant' ? 'instant' : 'smooth' });
@@ -1597,8 +1608,8 @@ function scrollToAnchor(targetOrId, opts) {
     _lastScrollTs = performance.now();
     if (o.updateHash && id) {
       try {
-        if (id === 'view-guide' || id === 'top') history.pushState(null, '', location.pathname + location.search);
-        else history.pushState(null, '', '#' + id);
+        if (id === 'view-guide' || id === 'top') writeRoute({ view: 'guide' }, { replace: false });
+        else writeRoute({ view: 'guide', anchor: id }, { replace: false });
       } catch(e) {}
     }
     if (window._refreshJourneyBar) requestAnimationFrame(() => window._refreshJourneyBar());
@@ -1632,7 +1643,7 @@ function scrollToAnchor(targetOrId, opts) {
     _lastScrollY = maxY;
     _lastScrollTs = performance.now();
     if (o.updateHash) {
-      try { history.pushState(null, '', '#guide-end'); } catch(e) {}
+      try { writeRoute({ view: 'guide', anchor: 'guide-end' }, { replace: false }); } catch(e) {}
     }
     if (isBoot) {
       _finishBootHashReveal();
@@ -1706,7 +1717,17 @@ function scrollToAnchor(targetOrId, opts) {
   _lastScrollY = window.scrollY || window.pageYOffset || y0;
   _lastScrollTs = performance.now();
   if (o.updateHash && id) {
-    try { history.pushState(null, '', '#' + id); } catch(e) {}
+    try {
+      const cv = document.documentElement.dataset.view || 'guide';
+      if (cv === 'ref') {
+        writeRoute(
+          { view: 'ref', page: appState.activeRefPage || resolveRefPageId(id, getIdMapSync()), anchor: id },
+          { replace: false },
+        );
+      } else {
+        writeRoute({ view: 'guide', anchor: id }, { replace: false });
+      }
+    } catch(e) {}
   }
   if (o.flashClass) {
     el.classList.remove(o.flashClass);
@@ -6115,6 +6136,15 @@ function viewForAnchor(id) {
   }
   return 'guide';
 }
+let _skipUrlWrite = false;
+
+function _writeViewUrl(view, targetId) {
+  if (_skipUrlWrite) return;
+  try {
+    writeRoute(routeFromViewTarget(view, targetId, getIdMapSync()), { replace: true });
+  } catch (e) {}
+}
+
 function setGuideView(view, targetId) {
   const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher' || view === 'credits' || view === 'features') ? view : 'guide';
   const prev = document.documentElement.dataset.view || 'guide';
@@ -6191,10 +6221,7 @@ function setGuideView(view, targetId) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (_isBootHydrating) _finishBootHashReveal();
-    const desiredHash = featSubTarget ? ('#' + featSubTarget) : '#vol-features';
-    if (location.hash !== desiredHash) {
-      try { history.replaceState(null, '', desiredHash); } catch(e) {}
-    }
+    _writeViewUrl('features', featSubTarget || '');
   } else if (next === 'credits') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
@@ -6213,10 +6240,7 @@ function setGuideView(view, targetId) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (_isBootHydrating) _finishBootHashReveal();
-    const desiredHash = credSubTarget ? ('#' + credSubTarget) : '#vol-credits';
-    if (location.hash !== desiredHash) {
-      try { history.replaceState(null, '', desiredHash); } catch(e) {}
-    }
+    _writeViewUrl('credits', credSubTarget || '');
   } else if (next === 'patcher') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
@@ -6228,9 +6252,7 @@ function setGuideView(view, targetId) {
     ensurePatcherLoaded().catch(() => {});
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (_isBootHydrating) _finishBootHashReveal();
-    if (location.hash !== '#vol-patcher') {
-      try { history.replaceState(null, '', '#vol-patcher'); } catch(e) {}
-    }
+    _writeViewUrl('patcher', '');
   } else if (next === 'profile') {
     const toolPage = resolveToolPageId(targetId);
     const toolDef = TOOL_PAGE_BY_ID[toolPage] || null;
@@ -6252,10 +6274,7 @@ function setGuideView(view, targetId) {
     }).catch(() => {});
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (_isBootHydrating) _finishBootHashReveal();
-    const targetHash = '#' + hashForToolPage(toolPage);
-    if (location.hash !== targetHash) {
-      try { history.replaceState(null, '', targetHash); } catch(e) {}
-    }
+    _writeViewUrl('profile', toolPage);
     requestAnimationFrame(() => { if (vProf) syncScrollEdgeFades(vProf); });
   } else if (next === 'dex') {
     if (typesLink) typesLink.classList.remove('active');
@@ -6281,9 +6300,7 @@ function setGuideView(view, targetId) {
     });
     const q = document.getElementById('dex-q');
     if (q && window.innerWidth > 720) setTimeout(() => q.focus({ preventScroll: true }), 60);
-    if (location.hash !== '#vol2-dex') {
-      try { history.replaceState(null, '', '#vol2-dex'); } catch(e) {}
-    }
+    _writeViewUrl('dex', '');
   } else if (next === 'ref') {
     const cleanTgt = (targetId || '').replace(/^#/, '');
     const pageId = resolveRefPageId(cleanTgt, getIdMapSync());
@@ -6296,11 +6313,7 @@ function setGuideView(view, targetId) {
       nowDot.style.background = '#a855f7';
       nowDot.style.boxShadow = '0 0 8px #a855f7';
     }
-    const hubAlias = !cleanTgt || cleanTgt === 'vol-ref' || cleanTgt === 'view-ref';
-    const desiredHash = '#' + (hubAlias ? (pageId || 'controls-options') : cleanTgt);
-    if (location.hash !== desiredHash) {
-      try { history.replaceState(null, '', desiredHash); } catch(e) {}
-    }
+    _writeViewUrl('ref', cleanTgt || pageId || '');
     if (pageDef) {
       // Synchronously reveal the active appendix section so sub-anchor measurement never sees hidden=true before Svelte flushes
       if (vRef) {
@@ -6351,18 +6364,10 @@ function setGuideView(view, targetId) {
       if (!_isBootHydrating && window._refreshJourneyBar) window._refreshJourneyBar();
     });
   } else {
-    const curHash = (location.hash || '').slice(1);
-    if (
-      curHash === 'vol2-dex' || curHash === 'vol-ref' || curHash === 'vol-profile' ||
-      curHash === 'vol-sync' || curHash === 'vol-tools' || curHash === 'vol-patcher' ||
-      curHash === 'vol-credits' || curHash === 'view-credits' ||
-      curHash === 'vol-features' || curHash === 'view-features' ||
-      curHash.startsWith('tool-') || curHash.startsWith('app-') || curHash.startsWith('credits-') ||
-      curHash.startsWith('features-') ||
-      curHash === 'controls-options' || curHash === 'type-chart-sec' || curHash === 'trainers-school'
-    ) {
-      try { history.replaceState(null, '', (targetId && targetId !== 'top' && targetId !== 'view-guide') ? ('#' + targetId) : location.pathname + location.search); } catch(e) {}
-    }
+    _writeViewUrl(
+      'guide',
+      targetId && targetId !== 'top' && targetId !== 'view-guide' ? targetId : '',
+    );
     if (targetId === 'top' || targetId === 'view-guide') {
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.documentElement.scrollTop = 0;
@@ -6391,7 +6396,7 @@ function toggleProfileView() {
     document.documentElement.dataset.view === 'profile' &&
     appState.activeToolPage === 'sync';
   if (isSyncActive) setGuideView('guide');
-  else setGuideView('profile', 'vol-sync');
+  else setGuideView('profile', 'sync');
 }
 function togglePatcherView() {
   setGuideView(document.documentElement.dataset.view === 'patcher' ? 'guide' : 'patcher');
@@ -6433,27 +6438,28 @@ document.addEventListener('click', e => {
     scrollToAnchor(id, { behavior: 'smooth', centerIfSmall: !isBlock, updateHash: true });
   }
 });
-window.addEventListener('hashchange', () => {
-  const id = (location.hash || '').slice(1);
+function _applyRoute(route, { fromPop = false } = {}) {
+  const { view, targetId } = routeToViewTarget(route);
   const curView = document.documentElement.dataset.view || 'guide';
-  const targetView = viewForAnchor(id);
-  if (targetView === 'dex') setGuideView('dex');
-  else if (targetView === 'ref') setGuideView('ref', (id === 'vol-ref' || id === 'view-ref') ? '' : id);
-  else if (targetView === 'profile') setGuideView('profile', id);
-  else if (targetView === 'patcher') setGuideView('patcher');
-  else if (targetView !== curView) setGuideView(targetView, id);
-  else if (id) scrollToAnchor(id, { behavior: 'instant' });
-});
+  if (fromPop) _skipUrlWrite = true;
+  try {
+    if (view === 'guide' && targetId && curView === 'guide') {
+      scrollToAnchor(targetId, { behavior: 'instant', updateHash: false });
+    } else if (view === 'ref' && targetId && curView === 'ref' && route.anchor && route.page === appState.activeRefPage) {
+      scrollToAnchor(targetId, { behavior: 'instant', updateHash: false });
+    } else {
+      setGuideView(view, targetId);
+    }
+  } finally {
+    _skipUrlWrite = false;
+  }
+}
+
+bindRouter((route, meta) => _applyRoute(route, meta));
+
 {
-  const _bootId = (location.hash || '').slice(1);
-  const _bootView = viewForAnchor(_bootId);
-  if (_bootView === 'dex') setGuideView('dex');
-  else if (_bootView === 'ref') setGuideView('ref', (_bootId === 'vol-ref' || _bootId === 'view-ref') ? '' : _bootId);
-  else if (_bootView === 'profile') setGuideView('profile', _bootId);
-  else if (_bootView === 'patcher') setGuideView('patcher');
-  else if (_bootView === 'credits') setGuideView('credits', _bootId.startsWith('credits-') ? _bootId : '');
-  else if (_bootView === 'features') setGuideView('features', _bootId.startsWith('features-') ? _bootId : '');
-  else setGuideView('guide', _bootId || '');
+  const _bootRoute = migrateLegacyHashIfNeeded();
+  _applyRoute(_bootRoute, { fromPop: false });
 }
 
 // Two-Way Interactive TOC <-> Unova Region Map <-> Level Cap Ladder Sync
@@ -6578,7 +6584,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     const resolved = resolveToolPageId(tab);
     appState.activeToolPage = resolved;
     if (document.documentElement.dataset.view !== 'profile') {
-      setGuideView('profile', hashForToolPage(resolved));
+      setGuideView('profile', resolved);
       return;
     }
     ensureProfileLoaded().then(() => {
@@ -6673,10 +6679,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
           nowDot.style.boxShadow = '0 0 8px #38bdf8';
         }
         if (!opts || !opts.skipHash) {
-          const h = '#' + hashForToolPage(resolved);
-          if (location.hash !== h) {
-            try { history.replaceState(null, '', h); } catch(e) {}
-          }
+          writeRoute({ view: 'profile', tool: resolved }, { replace: true });
           window.scrollTo({ top: 0, behavior: 'instant' });
         }
       },

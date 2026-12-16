@@ -8,6 +8,7 @@ import {
   TOOL_PAGES,
   DEFAULT_REF_PAGE_ID,
   hashForToolPage,
+  pathForToolPage,
   isToolAnchor,
   resolveRefPageId,
   resolveToolPageId,
@@ -35,14 +36,19 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(resolveRefPageId('custom-move', { 'custom-move': 'app-moves:0' })).toBe('app-moves');
   });
 
-  test('maps Sync and every companion tool to its own unique hash route', () => {
+  test('maps Sync and every companion tool to its own unique path (and legacy hash) route', () => {
     const hashes = new Set<string>();
+    const paths = new Set<string>();
     for (const page of TOOL_PAGES) {
       expect(hashes.has(page.hash)).toBe(false);
       hashes.add(page.hash);
+      expect(paths.has(page.path)).toBe(false);
+      paths.add(page.path);
+      expect(page.path).toBe(`/tools/${page.id}`);
       expect(isToolAnchor(page.hash)).toBe(true);
       expect(resolveToolPageId(page.hash)).toBe(page.id);
       expect(hashForToolPage(page.id)).toBe(page.hash);
+      expect(pathForToolPage(page.id)).toBe(page.path);
     }
     expect(resolveToolPageId('vol-profile')).toBe('profile');
     expect(resolveToolPageId('overview')).toBe('profile');
@@ -55,6 +61,9 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(hashForToolPage('sync')).toBe('vol-sync');
     expect(hashForToolPage('profile')).toBe('vol-profile');
     expect(hashForToolPage('trainers')).toBe('tool-trainers');
+    expect(pathForToolPage('sync')).toBe('/tools/sync');
+    expect(pathForToolPage('profile')).toBe('/tools/profile');
+    expect(pathForToolPage('trainers')).toBe('/tools/trainers');
     expect(TOOL_PAGES.some((p) => p.id === 'trainers' && p.title.includes('Trainer'))).toBe(true);
     expect(TOOL_PAGES.some((p) => p.id === 'zones' && p.title === 'Zone Explorer')).toBe(true);
     expect(isToolAnchor('vol-tools')).toBe(true);
@@ -109,7 +118,8 @@ describe('page-routes: separate appendices and tool pages', () => {
     ]);
     expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
     expect(hashForToolPage('calc')).toBe('tool-calc');
+    expect(pathForToolPage('calc')).toBe('/tools/calc');
     expect(profHtml).toContain('pf-tc-open');
-    expect(profHtml).toContain("setGuideView('profile','vol-profile')");
+    expect(profHtml).toContain("setGuideView('profile','profile')");
   });
 });

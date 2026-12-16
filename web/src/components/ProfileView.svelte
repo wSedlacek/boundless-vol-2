@@ -11,7 +11,6 @@
   import {
     PROFILE_TABS,
     TOOL_PAGE_BY_ID,
-    hashForToolPage,
     isProfileTabPage,
     type ToolPageId,
   } from '../lib/page-routes';
@@ -34,7 +33,7 @@
 
   function openToolPage(pageId: ToolPageId) {
     if (typeof w().setGuideView === 'function') {
-      w().setGuideView('profile', hashForToolPage(pageId));
+      w().setGuideView('profile', pageId);
     }
   }
 
