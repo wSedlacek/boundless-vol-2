@@ -206,7 +206,7 @@
 .qx-team-wrap { position: relative; }
 .qx-team-pop {
   position: absolute;
-  top: calc(100% + 7px);
+  top: calc(100% + 12px);
   right: 0;
   z-index: 1200;
   width: min(332px, calc(100vw - 20px));
@@ -2485,7 +2485,7 @@ html[data-theme="dark"] .us-foot code {
   }
   .qx-run { gap: 5px; }
   .qx-run .tb-link { height: 26px; padding: 0 7px; font-size: 10.5px; gap: 3px; }
-  .qx-team-pop { position: fixed; top: calc(var(--nav-h, 38px) + 6px); left: auto; right: 8px; width: min(332px, calc(100vw - 16px)); }
+  .qx-team-pop { position: fixed; top: calc(var(--nav-h, 38px) + var(--qx-h, 34px) + 12px); left: auto; right: 8px; width: min(332px, calc(100vw - 16px)); }
 
   /* Native touch-first mobile search sheet */
   .us-backdrop {
