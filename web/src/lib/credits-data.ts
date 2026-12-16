@@ -557,6 +557,19 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     tone: 'violet',
     entries: [
       {
+        id: 'b4ya-livesync-tech',
+        name: 'B4Ya',
+        author: 'B4Ya',
+        role: 'Live Sync tech · BB2-LiveSync',
+        details:
+          'B4Ya’s own credit for Live Sync technology: https://b4yaa.github.io/boundless-black-2/ and https://github.com/B4Yaa/BB2-LiveSync — the Boundless Black 2 community guide site and BB2-LiveSync companion he built (melonDS & DeSmuME memory sync, C-Gear / Wi-Fi Auto-Sync, QR connect) inspired and informed this guide’s 3DS LiveSync & local save import stack, party/PC auto-follow, and Live Sync UX.',
+        url: 'https://b4yaa.github.io/boundless-black-2/',
+        urlLabel: 'b4yaa.github.io/boundless-black-2',
+        secondaryUrl: 'https://github.com/B4Yaa/BB2-LiveSync',
+        secondaryUrlLabel: 'BB2-LiveSync repo',
+        tags: ['Live Sync', 'Auto-Sync', 'C-Gear', 'BB2-LiveSync', 'QR Connect'],
+      },
+      {
         id: 'b4ya-community-guide',
         name: 'B4Ya Community Guide',
         author: 'B4Ya & contributors',
@@ -579,27 +592,6 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
             label: 'Upstream Save & Docs Refs',
             names:
               'magickappy (original Boundless Black 2 documentation), Landeel (BB2-Standalone-Save-Editor — 1 MiB save layout & CRC integrity reference for Living Dex box sorting)',
-          },
-        ],
-      },
-      {
-        id: 'b4ya-livesync-tech',
-        name: 'BB2 Live Sync Tech',
-        author: 'B4Ya & contributors',
-        role: 'C-Gear Auto-Sync · Live Sync stack',
-        details:
-          'Explicit credit for Live Sync technology: https://b4yaa.github.io/boundless-black-2/ and https://github.com/B4Yaa/BB2-LiveSync — B4Ya’s community Boundless Black 2 site and BB2-LiveSync companion (melonDS & DeSmuME memory sync, C-Gear / Wi-Fi Auto-Sync, QR connect) inspired and informed this guide’s 3DS LiveSync & local save import stack, party/PC auto-follow, and Live Sync UX.',
-        url: 'https://b4yaa.github.io/boundless-black-2/',
-        urlLabel: 'b4yaa.github.io/boundless-black-2',
-        secondaryUrl: 'https://github.com/B4Yaa/BB2-LiveSync',
-        secondaryUrlLabel: 'BB2-LiveSync repo',
-        tags: ['Live Sync', 'Auto-Sync', 'C-Gear', 'BB2-LiveSync', 'QR Connect'],
-        wide: true,
-        roster: [
-          {
-            label: 'Live Sync Tech',
-            names:
-              'B4Ya (BB2-LiveSync / Auto-Sync companion, C-Gear Wi-Fi sync design, community guide Live Sync docs at b4yaa.github.io/boundless-black-2/), Low Priority (ROM data & catalog support feeding Live Sync surfaces), Dowflamingow (Team tab & OBS overlay tied to synced playthroughs)',
           },
         ],
       },
