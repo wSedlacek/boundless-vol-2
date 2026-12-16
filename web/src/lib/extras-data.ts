@@ -86,12 +86,6 @@ export interface WorldMapDataset {
   };
 }
 
-export interface ReferenceNotesDataset {
-  schema: number;
-  keyItems: Array<{ name: string; category: string; req: string; where: string }>;
-  mechanicsNotes: Array<{ title: string; detail: string }>;
-}
-
 let _tutors: TutorsDataset | null = null;
 let _tutorsPromise: Promise<TutorsDataset> | null = null;
 
@@ -103,9 +97,6 @@ let _wildHeldPromise: Promise<WildHeldDataset> | null = null;
 
 let _worldMap: WorldMapDataset | null = null;
 let _worldMapPromise: Promise<WorldMapDataset> | null = null;
-
-let _refNotes: ReferenceNotesDataset | null = null;
-let _refNotesPromise: Promise<ReferenceNotesDataset> | null = null;
 
 async function fetchExtra<T>(file: string): Promise<T> {
   const res = await fetch(`${BASE}extras/${file}`);
@@ -169,13 +160,3 @@ export function ensureWorldMapLoaded(): Promise<WorldMapDataset> {
   return _worldMapPromise;
 }
 
-export function ensureReferenceNotesLoaded(): Promise<ReferenceNotesDataset> {
-  if (_refNotes) return Promise.resolve(_refNotes);
-  if (!_refNotesPromise) {
-    _refNotesPromise = fetchExtra<ReferenceNotesDataset>('reference_notes.json').then((d) => {
-      _refNotes = d;
-      return d;
-    });
-  }
-  return _refNotesPromise;
-}

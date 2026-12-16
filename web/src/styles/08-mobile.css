@@ -485,15 +485,25 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .ls-tbl .t-img, .ls-tbl .t-img-sm { width: 28px; height: 14px; }
   .ls-tbl .cat-img, .ls-tbl .cat-img-sm { width: 26px; height: 13px; }
   .ls-tbl:not(.ls-tbl-mvs) th:nth-child(1),
-  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(1):not([colspan]) { width: 42px; padding-left: 5px; overflow: visible; text-overflow: clip; }
+  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(1):not([colspan]) { width: 42px; padding-left: 5px; overflow: hidden; text-overflow: ellipsis; }
+  .ls-tbl[data-mv-pane="tutor"] th:nth-child(1),
+  .ls-tbl[data-mv-pane="tutor"] td:nth-child(1):not([colspan]),
+  .ls-tbl[data-mv-head="tutor"] th:nth-child(1) {
+    width: 54px;
+    max-width: 54px;
+    padding-left: 4px;
+    padding-right: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .ls-tbl:not(.ls-tbl-mvs) th:nth-child(3),
-  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(3) { width: 34px; padding: 4px 1px; overflow: visible; text-overflow: clip; }
+  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(3) { width: 34px; padding: 4px 1px; overflow: hidden; text-overflow: clip; }
   .ls-tbl:not(.ls-tbl-mvs) th:nth-child(4),
-  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(4) { width: 32px; padding: 4px 1px; overflow: visible; text-overflow: clip; }
+  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(4) { width: 32px; padding: 4px 1px; overflow: hidden; text-overflow: clip; }
   .ls-tbl:not(.ls-tbl-mvs) th:nth-child(5),
-  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(5) { width: 28px; padding: 4px 2px; overflow: visible; text-overflow: clip; }
+  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(5) { width: 28px; padding: 4px 2px; overflow: hidden; text-overflow: clip; }
   .ls-tbl:not(.ls-tbl-mvs) th:nth-child(6),
-  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(6) { width: 40px; padding-right: 5px; overflow: visible; text-overflow: clip; }
+  .ls-tbl:not(.ls-tbl-mvs) td:nth-child(6) { width: 40px; padding-right: 5px; overflow: hidden; text-overflow: clip; }
   .ls-tbl:not(.ls-tbl-mvs) th:nth-child(7),
   .ls-tbl:not(.ls-tbl-mvs) td:nth-child(7) { display: none; }
   .ls-tbl.ls-tbl-mvs th:nth-child(2),

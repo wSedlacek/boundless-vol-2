@@ -1585,7 +1585,10 @@ html[data-theme="dark"] .ls-head-bar { background: #161619; border-bottom-color:
 .ls-head-bar .ls-head-tbl[data-mv-head] { display: none; }
 .ls-head-bar .ls-head-tbl[data-mv-head].active { display: table; }
 .dex-ls-sc { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.ls-wrap.dex-ls-wrap { flex: 1 1 0; min-height: 0; height: 100%; max-height: none !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; overflow-y: auto; overflow-x: auto; }
+.ls-wrap.dex-ls-wrap { flex: 1 1 0; min-height: 0; height: 100%; max-height: none !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; overflow-y: auto; overflow-x: hidden; }
+/* Only evo/forms panes need horizontal scroll; move tables must stay clipped so tutor pills don't shove the grid sideways */
+.ls-wrap.dex-ls-wrap:has(.dex-evo-pane.active),
+.ls-wrap.dex-ls-wrap:has(.dex-forms-pane.active) { overflow-x: auto; }
 .dex-r-foot {
   flex-shrink: 0; min-height: 28px; padding: 5px 10px;
   font-size: 10.5px; font-weight: 600; color: #475569;
@@ -1625,13 +1628,12 @@ div.dex-mv-pane.active { display: block; }
 div.dex-evo-pane.active { display: flex; }
 div.dex-find-pane.active { display: flex; }
 .ls-pad-row td {
-  height: 27px; padding: 0 !important;
+  padding: 0 !important;
   pointer-events: none; user-select: none;
   background: transparent !important;
-  border-bottom: 1px solid rgba(148,163,184,.18);
+  border-bottom: 0 !important;
 }
-.ls-pad-row:last-child td { border-bottom: 0; }
-html[data-theme="dark"] .ls-pad-row td { border-bottom-color: rgba(63,63,70,.35); }
+.ls-pad-row.is-slot-fill td { height: auto; }
 .dex-mv-empty { padding: 26px 14px; text-align: center; font-size: 12px; color: #64748b; font-weight: 600; }
 .dex-evo-pane {
   padding: 14px 12px; min-height: 100%; width: max-content; min-width: 100%; box-sizing: border-box;

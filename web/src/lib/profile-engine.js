@@ -2912,7 +2912,7 @@ export function initProfileEngine(deps) {
     }
     if (sPill) {
       if (_lsSessionSynced > 0) {
-        sPill.textContent = '✓ ' + _lsSessionSynced + ' synced';
+        sPill.innerHTML = '<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg> ' + _lsSessionSynced + ' synced';
         sPill.hidden = false;
       } else {
         sPill.hidden = true;
@@ -3660,7 +3660,7 @@ export function initProfileEngine(deps) {
           `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg></div>` +
           `<b>No Synced Party Loaded Yet</b>` +
           `<span>Connect 3DS LiveSync or import a save file, or switch to <b>Team Planner</b> to build a custom 6-slot squad.</span>` +
-          `<div class="pf-row"><button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-sync')">Go to Trainer Profile →</button>` +
+          `<div class="pf-row"><button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-profile')">Go to Trainer Profile →</button>` +
           `<button type="button" class="pf-btn pf-btn-sm pf-primary" onclick="pfSetTeamMode('planner')">Open Team Planner</button></div>` +
           `</div>`;
       } else {
@@ -4189,7 +4189,7 @@ export function initProfileEngine(deps) {
         `<div class="pf-empty-ico"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
         `<b>No PC Boxes Loaded Yet</b>` +
         `<span>Import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file or tap <b>40 Boxes</b> while connected to 3DS LiveSync.</span>` +
-        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-sync')">Go to Trainer Profile →</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-profile')">Go to Trainer Profile →</button>` +
         `</div>`;
       _boxSelected = null;
       pfRenderBoxInspector();
@@ -5630,15 +5630,23 @@ export function initProfileEngine(deps) {
   window.setProfileTab = function(tab, opts) {
     const raw = String(tab || 'sync').replace(/^#/, '').toLowerCase();
     const aliasMap = {
-      overview: 'sync',
-      'vol-profile': 'sync',
-      'view-profile': 'sync',
+      overview: 'profile',
+      'vol-profile': 'profile',
+      'view-profile': 'profile',
+      profile: 'profile',
+      'tool-profile': 'profile',
       'vol-sync': 'sync',
       'tool-sync': 'sync',
-      'vol-tools': 'hub',
+      livesync: 'sync',
+      'vol-tools': 'sync',
+      hub: 'sync',
+      tools: 'sync',
       pc: 'boxes',
       'tool-team': 'team',
       'tool-boxes': 'boxes',
+      'tool-completion': 'completion',
+      completion: 'completion',
+      tracker: 'completion',
       'tool-calc': 'calc',
       'tool-shiny': 'shiny',
       'tool-unova': 'unova',
@@ -5670,7 +5678,12 @@ export function initProfileEngine(deps) {
     else if (resolved === 'journal') pfRenderJournal();
     else if (resolved === 'compare') pfRenderCompare();
     else if (resolved === 'vault') { pfRenderBackups(); pfSyncMemoryLinkUi(); }
-    else if (resolved === 'sync') { pfRenderHeaderCard(); if (_enh) _enh.renderDashboard(); }
+    else if (resolved === 'sync') { pfRenderHeaderCard(); }
+    else if (resolved === 'profile') { pfRenderHeaderCard(); if (_enh) _enh.renderDashboard(); }
+    else if (resolved === 'completion') {
+      // Completion tab is wired to the same tracker modal that powers guide checkmarks.
+      if (typeof openTrackerModal === 'function' && !(opts && opts.skipModal)) openTrackerModal();
+    }
   };
 
   let _enh = null;

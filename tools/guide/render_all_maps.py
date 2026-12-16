@@ -33,7 +33,24 @@ if str(REPO) not in sys.path:
 
 import ndspy.narc
 import ndspy.rom
-from tools.redux_lib import BB2Lookup, ZoneHMAnalyzer, _parse_chunk_flags, _hm_bfs, _WATER_BEHS
+from tools.redux_lib import (
+    BB2Lookup,
+    TR3D_CHALLENGE_BOSS_TIDS,
+    ZoneHMAnalyzer,
+    _parse_chunk_flags,
+    _hm_bfs,
+    _WATER_BEHS,
+)
+from tools.guide import guide_content as _guide_content
+
+# Story dossiers + scripted mini-bosses belong on Event pins / walkthrough cards — never Route Trainer T-pins.
+_STORY_SCRIPT_TIDS: frozenset[int] = frozenset(
+    int(_t)
+    for _scl in list(_guide_content.SCRIPTED_ENCOUNTERS.values()) + list(_guide_content.CHAPTER_STORY_DOSSIERS.values())
+    for _sc in _scl
+    for _t in (_sc.get('tids') or _sc.get('trainer_ids') or [])
+)
+_SKIP_TRAINER_PIN_TIDS: frozenset[int] = TR3D_CHALLENGE_BOSS_TIDS | _STORY_SCRIPT_TIDS
 
 CH_FIRST_SPLIT: dict[str, int] = {
     'ch-1': 0, 'ch-2': 1, 'ch-3': 2, 'ch-4': 3, 'ch-5': 4,
@@ -1326,6 +1343,9 @@ def main() -> None:
                         if tid in seen_tr:
                             continue
                         seen_tr.add(tid)
+                        # Challenge Mode boss TIDs + story/scripted battles are not Route Trainer pins.
+                        if tid in _SKIP_TRAINER_PIN_TIDS:
+                            continue
                         ts = trainer_summary(tid)
                         raw_pins.append({
                             'kind': 'trainer',
@@ -1405,6 +1425,8 @@ def main() -> None:
                                     if tid_s in seen_tr:
                                         continue
                                     seen_tr.add(tid_s)
+                                    if tid_s in _SKIP_TRAINER_PIN_TIDS:
+                                        continue
                                     ts_s = trainer_summary(tid_s)
                                     raw_pins.append({
                                         'kind': 'trainer',

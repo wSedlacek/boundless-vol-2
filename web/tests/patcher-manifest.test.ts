@@ -18,8 +18,8 @@ describe('Public patcher releases', () => {
     }
   });
 
-  test('allows custom patches while replacement public downloads are unavailable', () => {
-    expect(pickInitialFormState([])).toEqual({ source: 'custom', platform: 'nds-rom', use3dBackgrounds: false });
+  test('defaults to hosted official builds even when the manifest is empty', () => {
+    expect(pickInitialFormState([])).toEqual({ source: 'hosted', platform: 'nds-rom', use3dBackgrounds: false });
     expect(resolvePatcherRelease([], 'nds-rom', false)).toBeNull();
   });
 

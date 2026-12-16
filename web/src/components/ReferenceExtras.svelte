@@ -2,16 +2,13 @@
   import {
     ensureTutorsLoaded,
     ensureFacilitiesLoaded,
-    ensureReferenceNotesLoaded,
     type TutorsDataset,
     type FacilitiesDataset,
-    type ReferenceNotesDataset,
     type TutorMoveEntry,
   } from '../lib/extras-data';
   import { ensureCoreLoaded, ensureDexLoaded, DEX_BY_I, MOVES } from '../lib/data';
   import { MON_IMG, TYPES, BLANK_GIF, ensureSpritePackLoaded } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
-  import { normItemAnchorKey } from '../lib/specific-anchors';
   import { t, onLangChange } from '../lib/i18n';
   import { onMount, tick } from 'svelte';
 
@@ -19,7 +16,6 @@
 
   let tutorsData = $state<TutorsDataset | null>(null);
   let facilitiesData = $state<FacilitiesDataset | null>(null);
-  let refNotesData = $state<ReferenceNotesDataset | null>(null);
   let loaded = $state(false);
   let langTick = $state(0);
 
@@ -66,18 +62,6 @@
       }
       await tick();
       window.scrollTo({ top: 0, behavior: 'instant' });
-    } else if (id.startsWith('note-ki-') || id.startsWith('note-mech-')) {
-      if (!refNotesData) {
-        pendingSubtarget = id;
-        return;
-      }
-      await tick();
-      requestAnimationFrame(() => {
-        const el = document.getElementById(id);
-        if (el && typeof w().scrollToAnchor === 'function') {
-          w().scrollToAnchor(el, { behavior: 'instant', centerIfSmall: true, flashClass: 'warp-jump-hi', updateHash: false });
-        }
-      });
     }
   }
 
@@ -96,23 +80,21 @@
 
   $effect(() => {
     const isExtraActive =
-      activePage === 'app-tutors' || activePage === 'app-facilities' || activePage === 'app-v110-notes';
+      activePage === 'app-tutors' || activePage === 'app-facilities';
     if (appState.view === 'ref' && isExtraActive && !loaded) {
       loaded = true;
       Promise.all([
         ensureTutorsLoaded(),
         ensureFacilitiesLoaded(),
-        ensureReferenceNotesLoaded(),
         ensureCoreLoaded(),
         ensureDexLoaded(),
         ensureSpritePackLoaded().catch(() => {}),
-      ]).then(([td, fd, rn]) => {
+      ]).then(([td, fd]) => {
         tutorsData = td;
         facilitiesData = fd;
-        refNotesData = rn;
         const sub = pendingSubtarget || (location.hash || '').replace(/^#/, '');
         pendingSubtarget = '';
-        if (sub.startsWith('tutor-') || sub.startsWith('fac-') || sub.startsWith('note-ki-') || sub.startsWith('note-mech-')) {
+        if (sub.startsWith('tutor-') || sub.startsWith('fac-')) {
           void applySubtarget(sub);
         }
         if (typeof w()._refreshJourneyBar === 'function') {
@@ -422,40 +404,5 @@
         <div class="pf-muted" style="margin-top:8px;font-size:12px">Showing first 40 of {filteredTrainers.length} matching trainers — refine your search above to narrow results.</div>
       {/if}
     {/if}
-  {/if}
-</section>
-
-<!-- Appendix L: Essential Key Items, Charms, Evolution Scrolls & v1.1.0 Mechanics -->
-<section class="appendix ref-extra-sec" id="app-v110-notes" hidden={activePage !== 'app-v110-notes'}>
-  <div class="sec-hdr">
-    <div class="sec-eyebrow">Volume 1 · Appendix L · v1.0.10 / v1.1.0 Key Items, Charms &amp; Mechanics</div>
-    <h2>Essential Key Items, Evolution Scrolls &amp; Game Mechanics Notes</h2>
-    <p class="sec-sub">Verified locations for Super Rod, Oval &amp; Shiny Charms, Amulet Coin, Urshifu Evolution Scrolls, Iono + TM184, Wii Cheats, and v1.0.10+ breeding &amp; save-tracking rules.</p>
-  </div>
-
-  {#if !refNotesData}
-    <div class="ref-loading">Loading v1.1.0 key items &amp; mechanics notes…</div>
-  {:else}
-    <div class="ref-notes-grid">
-      {#each refNotesData.keyItems as item}
-        <div class="ref-note-card" id="note-ki-{normItemAnchorKey(item.name)}">
-          <div class="ref-note-top">
-            <b>{item.name}</b>
-            <span class="pf-pill">{item.category}</span>
-          </div>
-          {#if item.req}<div class="ref-note-req">Requires: {item.req}</div>{/if}
-          <p>{item.where}</p>
-        </div>
-      {/each}
-    </div>
-
-    <div class="ref-mech-grid">
-      {#each refNotesData.mechanicsNotes as note}
-        <div class="ref-mech-card" id="note-mech-{normItemAnchorKey(note.title)}">
-          <div class="ref-mech-ttl"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb" /></svg> <b>{note.title}</b></div>
-          <p>{note.detail}</p>
-        </div>
-      {/each}
-    </div>
   {/if}
 </section>

@@ -1,7 +1,15 @@
 <section class="pf-shell" id="vol-profile">
-  <!-- PAGE: 3DS LIVESYNC & SAVE PROFILE -->
+  <!-- PAGE: 3DS LIVESYNC & SAVE IMPORT (settings only; profile opens from the card) -->
   <div class="pf-pane active" data-pfpane="sync">
-    <div class="pf-tc" id="pf-trainer-card">
+    <div
+      class="pf-tc pf-tc-open"
+      id="pf-trainer-card"
+      role="link"
+      tabindex="0"
+      title="Open Trainer Profile"
+      onclick="setGuideView('profile','vol-profile')"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setGuideView('profile','vol-profile')}"
+    >
       <div class="pf-tc-top">
         <div class="pf-tc-id">
           <div class="pf-tc-ava" id="pf-tc-ava"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-user"/></svg></div>
@@ -16,9 +24,10 @@
             <div class="pf-muted pf-tc-sub" id="pf-tc-sub">Connect 3DS LiveSync or import a save file to auto-sync your Trainer Card &amp; progress</div>
           </div>
         </div>
-        <div class="pf-row">
+        <div class="pf-row pf-tc-actions" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
           <span class="pf-pill" id="pf-source-pill">Manual Mode</span>
           <button type="button" class="pf-btn pf-danger" id="pf-clear-sync-btn" hidden onclick="pfClearSyncedData()">Clear Imported Save</button>
+          <span class="pf-tc-go" aria-hidden="true">Profile →</span>
         </div>
       </div>
       <div class="pf-tc-meta">
@@ -130,8 +139,27 @@
       </div>
     </div>
 
-    <!-- On-Page Profile Dashboard (16-Badge Shelf, Living Dex, Per-Gen Dex & Smart Forms) -->
+  </div>
+
+  <!-- PAGE: TRAINER PROFILE OVERVIEW (dashboard) -->
+  <div class="pf-pane" data-pfpane="profile">
     <div id="pf-dashboard-root"></div>
+  </div>
+
+  <!-- PAGE: COMPLETION TRACKER (opens shared tracker modal; pane is the fallback shell) -->
+  <div class="pf-pane" data-pfpane="completion">
+    <div class="pf-card pf-completion-card">
+      <div class="pf-card-hdr pf-tool-hdr">
+        <h3><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-trophy"/></svg> Completion Tracker</h3>
+      </div>
+      <p class="pf-muted" style="margin:0 0 12px">Same live checklist that powers Walkthrough checkmarks — Gym Badges, bosses, TMs, Hidden Grottos, gifts, and chapter objectives. Synced from LiveSync / imported saves.</p>
+      <div class="pf-row" style="gap:8px;flex-wrap:wrap">
+        <button type="button" class="pf-btn pf-emerald" onclick="openTrackerModal()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> Reopen Completion Dashboard</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','vol-profile')">← Profile Overview</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','tool-team')">Team</button>
+        <button type="button" class="pf-btn" onclick="setGuideView('profile','tool-boxes')">Boxes</button>
+      </div>
+    </div>
   </div>
 
   <!-- TAB 1B: UNOVA CONNECT (LEADERBOARDS, CLOUD SAVES, MYSTERY GIFTS, GTS) -->

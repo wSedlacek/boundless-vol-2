@@ -1985,7 +1985,9 @@ def main() -> None:
     # Map bosses & Gym Guide briefings
     tr_by_id = {int(t['id']): t for t in tr_unova + tr_johto}
     all_tr_by_id = {int(t['id']): t for t in tr_routes + tr_unova + tr_johto}
-    rendered_trainer_ids: set[int] = set()
+    # Challenge Mode boss TIDs are difficulty variants of the Normal roster — never list them
+    # as separate trainers (boss cards already expose both teams via Easy/Normal/Challenge panes).
+    rendered_trainer_ids: set[int] = set(TR3D_CHALLENGE_BOSS_TIDS)
     rendered_trainer_anchor: dict[int, str] = {}
     gift_anchor_by_sp: dict[tuple[str, int], str] = {}
     gift_anchors_list_by_sp: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
@@ -2306,6 +2308,12 @@ def main() -> None:
                 p for p in raw_pins
                 if not (p.get('k') == 'event' and str(p.get('l', '')).startswith('Battle:') and 'rival' in str(p.get('l', '')).lower())
             ]
+        # Challenge Mode gym / E4 / Champion TIDs share the same NPC tile as the Normal roster —
+        # keep one pin; Challenge teams live on the boss card's difficulty panes.
+        raw_pins = [
+            p for p in raw_pins
+            if not (p.get('k') == 'trainer' and int(p.get('id') or 0) in TR3D_CHALLENGE_BOSS_TIDS)
+        ]
         _POSTGAME_UNOVA_ITEMS = {
             "oak's letter": 'Chapter 10 · Postgame (Unova Champion — Professor Oak spawns at Lookout)',
             "oak’s letter": 'Chapter 10 · Postgame (Unova Champion — Professor Oak spawns at Lookout)',
@@ -2435,12 +2443,13 @@ def main() -> None:
                 for g in grp[1:]:
                     drop_it.add(g)
 
-        # Rebuild deduplicated pin list & renumber Event / Item / Static / Postgame codes sequentially
+        # Rebuild deduplicated pin list & renumber Event / Item / Static / Postgame / Trainer codes sequentially
         pins: list[dict] = []
         ev_n = 0
         it_n = 0
         sp_n = 0
         pg_n = 0
+        tr_n = 0
         for i, p in enumerate(raw_pins):
             if i in drop_ev or i in drop_it:
                 continue
@@ -2457,6 +2466,9 @@ def main() -> None:
             elif np.get('k') == 'postgame':
                 pg_n += 1
                 np['c'] = f'🔒{pg_n}'
+            elif np.get('k') == 'trainer':
+                tr_n += 1
+                np['c'] = f'T{tr_n}'
             pins.append(np)
 
         # 3. True-Pixel Cartographic Pin Placement (V-fan / radial cluster pre-seed,
@@ -3487,6 +3499,158 @@ def main() -> None:
         for _mm_ev in maps_manifest:
             _normalize_map_events(_mm_ev)
 
+        # Wire `ea` / curated labels onto modal interior event pins that have MAP_EVENT_SPECS
+        # (client-side interior keys are JS-built, so these stay out of Gate 4's static-HTML checks).
+        def _wire_interior_event_links(mm_obj: dict) -> None:
+            zid_i = int(mm_obj['zid'])
+            specs = MAP_EVENT_SPECS.get(zid_i)
+            if not specs:
+                return
+            pins = list(mm_obj.get('pins', []))
+            used_idx: set[int] = set()
+            for spec in specs:
+                ml, ms = spec['match']
+                for idx_e, p in enumerate(pins):
+                    if idx_e in used_idx or p.get('k') != 'event':
+                        continue
+                    pl = str(p.get('l', ''))
+                    ps = str(p.get('s', ''))
+                    if (not ml or ml.lower() in pl.lower()) and (not ms or ms.lower() in ps.lower()):
+                        used_idx.add(idx_e)
+                        ep = dict(p)
+                        ep['l'] = spec['label']
+                        ep['s'] = spec['sub']
+                        if spec.get('link_to'):
+                            ep['ea'] = str(spec['link_to'])
+                        pins[idx_e] = ep
+                        break
+            mm_obj['pins'] = pins
+
+        for _imm_ev in interior_manifest:
+            _wire_interior_event_links(_imm_ev)
+
+        # Story / scripted battles must not appear as Route Trainer T-pins (Hugh #1 empty-team bug class).
+        # Drop those trainer pins; if the map has no covering Event pin yet, promote one Event Battle
+        # marker that jumps to the dossier / mini-boss card.
+        _story_tr_meta: dict[int, tuple[str, str, str]] = {}  # tid -> (anchor, title, group_key)
+        for _scl in CHAPTER_STORY_DOSSIERS.values():
+            for _d in _scl:
+                _tids = [int(_t) for _t in (_d.get('trainer_ids') or _d.get('tids') or [])]
+                if not _tids:
+                    continue
+                _anchor = str(_d.get('anchor') or f'sd-tr-{_tids[0]}')
+                _title = str(_d.get('title') or 'Story Battle')
+                for _t in _tids:
+                    _story_tr_meta[_t] = (_anchor, _title, _anchor)
+        for _scl in SCRIPTED_ENCOUNTERS.values():
+            for _sc in _scl:
+                _tids = [int(_t) for _t in (_sc.get('tids') or _sc.get('trainer_ids') or [])]
+                if not _tids:
+                    continue
+                _anchor = str(_sc.get('anchor') or f'mb-tr-{_tids[0]}')
+                _title = str(_sc.get('title') or 'Event Battle')
+                for _t in _tids:
+                    _story_tr_meta.setdefault(_t, (_anchor, _title, _anchor))
+
+        def _event_covers_story(pins: list[dict], anchor: str, title: str, name_hint: str) -> bool:
+            title_l = title.lower()
+            hint_l = name_hint.lower()
+            for _p in pins:
+                if _p.get('k') != 'event':
+                    continue
+                if str(_p.get('ea') or '') == anchor:
+                    return True
+                lbl = str(_p.get('l') or '').lower()
+                if title_l and title_l in lbl:
+                    return True
+                if hint_l and len(hint_l) >= 3 and hint_l in lbl:
+                    return True
+            return False
+
+        def _reclassify_story_trainer_pins(mm_obj: dict) -> None:
+            pins = list(mm_obj.get('pins') or [])
+            if not pins or not _story_tr_meta:
+                return
+            groups: dict[str, list[int]] = defaultdict(list)
+            for _i, _p in enumerate(pins):
+                if _p.get('k') != 'trainer':
+                    continue
+                _tid = int(_p.get('id') or 0)
+                _meta = _story_tr_meta.get(_tid)
+                if not _meta:
+                    continue
+                groups[_meta[2]].append(_i)
+            if not groups:
+                return
+            drop: set[int] = set()
+            promoted: list[dict] = []
+            next_e = sum(1 for _p in pins if _p.get('k') == 'event') + 1
+            for _gkey, _idxs in groups.items():
+                _anchor, _title, _ = _story_tr_meta[int(pins[_idxs[0]].get('id') or 0)]
+                _label_hint = str(pins[_idxs[0]].get('l') or '')
+                # Prefer a meaningful proper name token from the NPC label (e.g. Hugh, Rood, Nessa)
+                _hint = re.sub(
+                    r'^(?:pokémon trainer|pokemon trainer|leader|champion|team\s+\w+\s+)?',
+                    '',
+                    _label_hint,
+                    flags=re.I,
+                ).strip() or _title
+                _hint = re.split(r'[/·]', _hint)[0].strip()
+                drop.update(_idxs)
+                if _event_covers_story(pins, _anchor, _title, _hint):
+                    continue
+                _src = pins[_idxs[0]]
+                _team = str(_src.get('t') or '')
+                promoted.append({
+                    'k': 'event',
+                    'c': f'E{next_e}',
+                    'x': _src.get('x', 50.0),
+                    'y': _src.get('y', 50.0),
+                    'l': f'Event Battle: {_title}',
+                    's': _team or _title,
+                    'ea': _anchor,
+                    **({'ax': _src['ax'], 'ay': _src['ay'], 'ld': _src.get('ld', 0)} if 'ax' in _src else {}),
+                })
+                next_e += 1
+            if not drop and not promoted:
+                return
+            kept = [p for i, p in enumerate(pins) if i not in drop] + promoted
+            # Re-number trainer codes only — leave existing Event E# codes stable for Gate 4 / specs
+            _tn = 0
+            for _p in kept:
+                if _p.get('k') == 'trainer':
+                    _tn += 1
+                    _p['c'] = f'T{_tn}'
+            mm_obj['pins'] = kept
+            if mm_obj.get('var_pins'):
+                for _vk, _vlist in list(mm_obj['var_pins'].items()):
+                    _v_drop_tids = {
+                        int(pins[i].get('id') or 0) for i in drop
+                    }
+                    _v_kept = [
+                        vp for vp in _vlist
+                        if not (vp.get('k') == 'trainer' and int(vp.get('id') or 0) in _v_drop_tids)
+                    ]
+                    # Mirror newly promoted events onto variants at the same indices family
+                    if promoted:
+                        _v_ev_n = sum(1 for vp in _v_kept if vp.get('k') == 'event')
+                        for _pe in promoted:
+                            _v_ev_n += 1
+                            _vp = dict(_pe)
+                            _vp['c'] = f'E{_v_ev_n}'
+                            _v_kept.append(_vp)
+                    _vtn = 0
+                    for _vp in _v_kept:
+                        if _vp.get('k') == 'trainer':
+                            _vtn += 1
+                            _vp['c'] = f'T{_vtn}'
+                    mm_obj['var_pins'][_vk] = _v_kept
+
+        for _mm_story in maps_manifest:
+            _reclassify_story_trainer_pins(_mm_story)
+        for _imm_story in interior_manifest:
+            _reclassify_story_trainer_pins(_imm_story)
+
         # Optimize map PNGs to cached crisp 256-color indexed PNG8 (cuts MAP_IMG ~53% with zero pixel blur!)
         _ffmpeg_bin = shutil.which('ffmpeg') or ('/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else '')
         MAPS_OPT_DIR.mkdir(parents=True, exist_ok=True)
@@ -3939,10 +4103,13 @@ def main() -> None:
     }
 
     # Trainers owned by scripted mini-boss / story dossier cards (NPC-script battles now also pin as map trainers;
-    # keep them out of the generic route trainer strip so their dedicated cards & anchors still render)
+    # keep them out of the generic route trainer strip so their dedicated cards & anchors still render).
+    # SCRIPTED_ENCOUNTERS use `tids`; CHAPTER_STORY_DOSSIERS use `trainer_ids` — both must be reserved.
     _scripted_story_tids: set[int] = {
-        int(_t) for _scl in list(SCRIPTED_ENCOUNTERS.values()) + list(CHAPTER_STORY_DOSSIERS.values())
-        for _sc in _scl for _t in (_sc.get('tids') or [])
+        int(_t)
+        for _scl in list(SCRIPTED_ENCOUNTERS.values()) + list(CHAPTER_STORY_DOSSIERS.values())
+        for _sc in _scl
+        for _t in (_sc.get('tids') or _sc.get('trainer_ids') or [])
     }
 
     def render_map_interior_trainers(parent_zid: int) -> str:
@@ -5339,7 +5506,11 @@ def main() -> None:
         uniq_sprs = {get_trainer_sprite_idx(t) for t in d_tids if t not in rendered_trainer_ids}
         teams_packed = _render_variant_or_teams(d_tids, acc, use_portraits=(len(uniq_sprs) > 1), show_tr_cb=sd_is_group)
         tnote = f'<div class="sd-tnote">{html.escape(d["trainer_note"])}</div>' if (d.get('trainer_note') and not any(t in _STARTER_FIRST for t in d_tids)) else ''
-        tip_html = f'<div class="sd-tip"><b>💡 Official Strategy Tip:</b> {_fmt_prose(d["tip"])}</div>' if d.get('tip') else ''
+        tip_html = (
+            f'<div class="sd-tip"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg> '
+            f'Official Strategy Tip:</b> {_fmt_prose(d["tip"])}</div>'
+            if d.get('tip') else ''
+        )
         curr_strat_html = render_curriculum_strategy_box(d_tids)
         if len(sd_port_specs) == 1:
             _img_h, _ptid, _pchal, _pnm = sd_port_specs[0]
@@ -5439,13 +5610,15 @@ def main() -> None:
         if not wt:
             return ''
         sec_items = [
-            f'<div class="wt-sec-card"><b>💡 {html.escape(sttl)}</b><div>{_fmt_prose(sdet)}</div></div>'
+            f'<div class="wt-sec-card"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg> '
+            f'{html.escape(sttl)}</b><div>{_fmt_prose(sdet)}</div></div>'
             for sttl, sdet in wt.get('secrets', [])
         ]
         if not sec_items:
             return ''
         return (
-            f'<div class="wt-secrets"><div class="wt-sec-hdr">🔎 Secrets &amp; Sidequests</div>'
+            f'<div class="wt-secrets"><div class="wt-sec-hdr">'
+            f'<svg class="ui-ic" aria-hidden="true"><use href="#ic-search"/></svg> Secrets &amp; Sidequests</div>'
             f'<div class="wt-sec-grid">{"".join(sec_items)}</div></div>'
         )
 
@@ -10686,19 +10859,19 @@ def main() -> None:
           <div class="tb-ref-hdr">Difficulty Mode</div>
           <div class="tb-menu-list">
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="easy" role="menuitemradio" aria-checked="false" onclick="setDifficulty('easy'); closeAllTopMenus();">
-              <span class="tb-opt-badge tb-opt-badge-easy">🌿</span>
+              <span class="tb-opt-badge tb-opt-badge-easy"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-leaf"/></svg></span>
               <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · −Lv</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
+              <span class="tb-opt-chk" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg></span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="normal" role="menuitemradio" aria-checked="true" onclick="setDifficulty('normal'); closeAllTopMenus();">
-              <span class="tb-opt-badge tb-opt-badge-norm">⚔</span>
+              <span class="tb-opt-badge tb-opt-badge-norm"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg></span>
               <span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Standard</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
+              <span class="tb-opt-chk" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg></span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="challenge" role="menuitemradio" aria-checked="false" onclick="setDifficulty('challenge'); closeAllTopMenus();">
-              <span class="tb-opt-badge tb-opt-badge-chal">🔥</span>
+              <span class="tb-opt-badge tb-opt-badge-chal"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-flame"/></svg></span>
               <span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
+              <span class="tb-opt-chk" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg></span>
             </button>
           </div>
         </div>
@@ -10707,8 +10880,8 @@ def main() -> None:
         <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.7 4.2"/><path d="M3.2 2v2.8H6"/><path d="M2.5 9.5a5.5 5.5 0 0 0 9.8 2.3"/><path d="M12.8 14v-2.8H10"/></svg>
         <span class="tb-sync-dot" id="tb-sync-dot"></span>
       </button>
-      <button type="button" class="tracker-btn" id="tracker-btn" onclick="openTrackerModal()" title="Open Completion &amp; Catch Checklist Tracker">✓ 0%</button>
-      <button type="button" class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark Mode">🌙</button>
+      <button type="button" class="tracker-btn" id="tracker-btn" onclick="openTrackerModal()" title="Open Completion &amp; Catch Checklist Tracker"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span>0%</span></button>
+      <button type="button" class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light / Dark Mode"><svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-moon"/></svg><span>Dark</span></button>
     </div>
   </div>
   <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">
@@ -10767,7 +10940,7 @@ def main() -> None:
   <div class="diff-cards" role="radiogroup" aria-label="Choose Your Difficulty Mode">
     <button type="button" class="diff-card" data-diff-card="easy" role="radio" aria-checked="false" onclick="setDifficulty('easy')">
       <div class="dc-top">
-        <span class="dc-ico" aria-hidden="true">🌿</span>
+        <span class="dc-ico" aria-hidden="true"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-leaf"/></svg></span>
         <div class="dc-title-wrap">
           <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Classic Rules</span></div>
         </div>
@@ -10784,7 +10957,7 @@ def main() -> None:
 
     <button type="button" class="diff-card active" data-diff-card="normal" role="radio" aria-checked="true" onclick="setDifficulty('normal')">
       <div class="dc-top">
-        <span class="dc-ico" aria-hidden="true">⚔</span>
+        <span class="dc-ico" aria-hidden="true"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg></span>
         <div class="dc-title-wrap">
           <div class="dc-title-row"><span class="dc-title">Normal Mode</span><span class="dc-tag">Recommended</span></div>
         </div>
@@ -10796,12 +10969,12 @@ def main() -> None:
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Scaling IV/EV (400s Late · Max 1 Perfect Ace)</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Most players—fair, tactical fights from Aspertia all the way through Johto and Mt. Silver.</div>
-      <span class="dc-cta" data-cta-idle="Select Normal Mode">✓ Active Difficulty</span>
+      <span class="dc-cta" data-cta-idle="Select Normal Mode"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span> Active Difficulty</span></span>
     </button>
 
     <button type="button" class="diff-card" data-diff-card="challenge" role="radio" aria-checked="false" onclick="setDifficulty('challenge')">
       <div class="dc-top">
-        <span class="dc-ico" aria-hidden="true">🔥</span>
+        <span class="dc-ico" aria-hidden="true"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-flame"/></svg></span>
         <div class="dc-title-wrap">
           <div class="dc-title-row"><span class="dc-title">Challenge Mode</span><span class="dc-tag">Hardcore</span></div>
         </div>
@@ -10939,7 +11112,7 @@ def main() -> None:
       </div>
       <ul class="ctl-list">
         <li><b>Main Menu (<code>X</code>):</b> Opens Pokémon, Bag, Pokédex, Trainer Card, Save, and Options.</li>
-        <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Move Relearner remembers moves from earlier stages too!</li>
+        <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Pokémon Summary Move Relearner recalls earlier-stage level-up moves anytime!</li>
         <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽1,000) unlock right after Badge 1.</li>
         <li><b>One-Handed Play:</b> Set <b>Button Mode: L=A</b> in Options to confirm menus and battles comfortably with your left hand.</li>
       </ul>
@@ -11506,6 +11679,24 @@ def main() -> None:
                 _chrono_errs.append(f'{_r_nm}: "{_rp}" rendered BEFORE "{_r_prev_s}"')
             _r_prev = _rp_pos
             _r_prev_s = _rp
+
+    # Gate 3b: Starter-synced dossier teams must render inside the card (not get claimed by route trainer strips)
+    for _sv_lbl, _sv_id in [
+        ('Rival Hugh #1', 'sd-tr-161'),
+        ('Rival Hugh #2', 'sd-tr-166'),
+        ('Rival Hugh #4', 'sd-tr-378'),
+        ('Rival Hugh #5', 'sd-tr-684'),
+    ]:
+        _sv_pos = html_doc.find(f'id="{_sv_id}"')
+        if _sv_pos < 0:
+            continue
+        _sv_end = html_doc.find('</article>', _sv_pos)
+        _sv_art = html_doc[_sv_pos:_sv_end] if _sv_end > _sv_pos else ''
+        if 'stvar-wrap' not in _sv_art:
+            _chrono_errs.append(
+                f'{_sv_lbl}: missing starter-synced team switcher (stvar-wrap) — '
+                f'trainer_ids likely claimed by the route trainer strip before the dossier card'
+            )
 
     # Gate 4: Compiled ROM Script Anchor Gate (verifies guide battle order against live a/0/5/6 map scripts!)
     _rom_zd = bytes(ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/1/2')]).files[0])

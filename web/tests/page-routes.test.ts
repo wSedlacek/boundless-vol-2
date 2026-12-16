@@ -6,6 +6,7 @@ import {
   PARITY_SUBPAGE_IDS,
   REF_PAGES,
   TOOL_PAGES,
+  DEFAULT_REF_PAGE_ID,
   hashForToolPage,
   isToolAnchor,
   resolveRefPageId,
@@ -23,7 +24,11 @@ describe('page-routes: separate appendices and tool pages', () => {
       expect(refIds.has(id)).toBe(true);
       expect(resolveRefPageId(id)).toBe(id);
     }
-    expect(resolveRefPageId('vol-ref')).toBe('');
+    // Legacy hub hashes open the first appendix — no All Appendices hub page
+    expect(DEFAULT_REF_PAGE_ID).toBe('controls-options');
+    expect(resolveRefPageId('vol-ref')).toBe('controls-options');
+    expect(resolveRefPageId('view-ref')).toBe('controls-options');
+    expect(resolveRefPageId('')).toBe('controls-options');
     expect(resolveRefPageId('grotto-5')).toBe('app-grottos');
     expect(resolveRefPageId('leg-reshiram')).toBe('app-legends');
     expect(resolveRefPageId('ki-lucarionite')).toBe('app-megastones');
@@ -39,10 +44,14 @@ describe('page-routes: separate appendices and tool pages', () => {
       expect(resolveToolPageId(page.hash)).toBe(page.id);
       expect(hashForToolPage(page.id)).toBe(page.hash);
     }
-    expect(resolveToolPageId('vol-profile')).toBe('sync');
-    expect(resolveToolPageId('overview')).toBe('sync');
-    expect(resolveToolPageId('vol-tools')).toBe('hub');
-    expect(hashForToolPage('hub')).toBe('vol-tools');
+    expect(resolveToolPageId('vol-profile')).toBe('profile');
+    expect(resolveToolPageId('overview')).toBe('profile');
+    expect(resolveToolPageId('vol-sync')).toBe('sync');
+    expect(resolveToolPageId('tool-completion')).toBe('completion');
+    expect(resolveToolPageId('vol-tools')).toBe('sync');
+    expect(resolveToolPageId('hub')).toBe('sync');
+    expect(hashForToolPage('sync')).toBe('vol-sync');
+    expect(hashForToolPage('profile')).toBe('vol-profile');
     expect(isToolAnchor('vol-tools')).toBe(true);
     expect(isToolAnchor('ch-1')).toBe(false);
   });
@@ -73,19 +82,28 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(walkSvelte).toContain('GUIDE_TO_REF_SET');
     expect(refSvelte).toContain('appState.activeRefPage');
     expect(refSvelte).toContain('data-parity-page');
+    // No All Appendices hub / subpage bar — appendices are header-nav only (same as Tools)
+    expect(refSvelte).not.toContain('All Appendices');
+    expect(refSvelte).not.toContain('subpage-bar');
+    expect(refSvelte).not.toContain('ref-hub');
 
     // Sync & all tools live in distinct standalone panes without shared mega-subtabs
     expect(profHtml).not.toContain('class="pf-subtabs"');
     expect(profHtml).not.toContain('data-pftab=');
     expect(profHtml).not.toContain('pf-tab-btn');
-    for (const pane of ['sync', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
+    for (const pane of ['sync', 'profile', 'completion', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
       expect(profHtml).toContain(`data-pfpane="${pane}"`);
     }
-    // Profile-about-you pages vs calculator/utility tools stay in separate TOOL_GROUPS
-    expect(TOOL_PAGES.filter((p) => p.group === 'sync').map((p) => p.id)).toEqual([
-      'sync', 'team', 'boxes', 'unova',
+    // Header Tools menu lists playthrough pages; Completion stays deep-link / Profile-tab only
+    expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.menuHidden).map((p) => p.id)).toEqual([
+      'sync', 'profile', 'team', 'boxes', 'unova',
+    ]);
+    expect(TOOL_PAGES.filter((p) => p.menuHidden).map((p) => p.id)).toEqual([
+      'completion',
     ]);
     expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
     expect(hashForToolPage('calc')).toBe('tool-calc');
+    expect(profHtml).toContain('pf-tc-open');
+    expect(profHtml).toContain("setGuideView('profile','vol-profile')");
   });
 });

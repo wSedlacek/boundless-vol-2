@@ -5,7 +5,7 @@ import {
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
   MON_IMG, TR_SPR_IMG, ITEM_ICONS, getMapImg, getShinyImg,
   isSpritePackReady, isShinyPackReady, ensureSpritePackLoaded, ensureShinyPackLoaded,
-  getMapLqip, preloadMapImg, replaceUiEmojis,
+  getMapLqip, preloadMapImg, replaceUiEmojis, replaceUiEmojisInNode,
   hasRomAnimation, loadRomAnimation, resolveAnimatedSpriteUrl,
   trkKeyForTid, esc, tpill, catImg,
 } from './assets';
@@ -972,7 +972,7 @@ function _injectVBlockHtml(el, htmlStr, opts) {
     }
   }
   const tmp = document.createElement('template');
-  tmp.innerHTML = htmlStr;
+  tmp.innerHTML = replaceUiEmojis(htmlStr);
   _prehydrateFragment(tmp.content);
   el.replaceChildren(tmp.content);
   el.style.minHeight = '';
@@ -1232,6 +1232,7 @@ function _finishHydrateSection(sec, frag, blocks, packs, opts) {
       }
     }
   }
+  replaceUiEmojisInNode(frag);
   _prehydrateFragment(frag);
   sec.appendChild(frag);
   sec.classList.remove('lazy-sec');
@@ -1349,7 +1350,7 @@ function hydrateSection(sec, opts) {
   const cached = getCachedSectionChunkSync(chunkUrl);
   if (cached !== null) {
     const tmp = document.createElement('template');
-    tmp.innerHTML = cached.shell || '';
+    tmp.innerHTML = replaceUiEmojis(cached.shell || '');
     return Promise.resolve(_finishHydrateSection(sec, tmp.content, cached.blocks || [], cached.packs || [], opts));
   }
   if (!sec.dataset.chunkLoading) {
@@ -1374,7 +1375,7 @@ function hydrateSection(sec, opts) {
       }
     }
     const tmp = document.createElement('template');
-    tmp.innerHTML = payload.shell || '';
+    tmp.innerHTML = replaceUiEmojis(payload.shell || '');
     return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts || { skipAnchor: false });
   }).catch((err) => {
     delete sec.dataset.chunkLoading;
@@ -1460,7 +1461,9 @@ function hydrateDetails(det) {
   if (!det) return false;
   const tpl = det.querySelector(':scope > template.rt-tpl');
   if (!tpl) return false;
-  det.appendChild(tpl.content.cloneNode(true));
+  const frag = tpl.content.cloneNode(true);
+  replaceUiEmojisInNode(frag);
+  det.appendChild(frag);
   tpl.remove();
   observeLazyImgs(det);
   _syncTrkRoot(det);
@@ -1550,7 +1553,7 @@ function scrollToAnchor(targetOrId, opts) {
       return true;
     }
     _ensureTargetVisibleInRef(id);
-    if (id.startsWith('tutor-') || id.startsWith('fac-') || id.startsWith('note-ki-') || id.startsWith('note-mech-')) {
+    if (id.startsWith('tutor-') || id.startsWith('fac-')) {
       window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id } }));
       if (o.updateHash) {
         try { history.pushState(null, '', '#' + id); } catch(e) {}
@@ -2136,7 +2139,7 @@ window.addEventListener('resize', () => {
 function _refreshViewportPins(vp, zid) {
   if (!vp) return;
   vp.querySelectorAll('.atlas-pin, .atlas-leaders, .al-dot-pin').forEach(el => el.remove());
-  vp.insertAdjacentHTML('beforeend', buildAtlasPinsLayerHtml(zid, getActiveMapPins(zid)));
+  vp.insertAdjacentHTML('beforeend', replaceUiEmojis(buildAtlasPinsLayerHtml(zid, getActiveMapPins(zid))));
   requestAnimationFrame(() => layoutAtlasViewport(vp));
 }
 function setAtlasVariant(zid, vKey, btnEl) {
@@ -2321,7 +2324,7 @@ function openAtlasZoomByZid(zid, chId, clickEv) {
   const amVars = document.getElementById('atlas-modal-vars');
   if (amVars) {
     const varsHtml = buildAtlasModalVarsHtml(zid);
-    amVars.innerHTML = varsHtml;
+    amVars.innerHTML = replaceUiEmojis(varsHtml);
     amVars.hidden = !varsHtml;
     amVars.scrollLeft = 0;
   }
@@ -2501,6 +2504,8 @@ function buildInteriorKeyHtml(zid) {
         sub = 'Back to map →';
       } else if (kind === 'event' && p.ea) {
         oc = `scrollToMapTarget('${esc(p.ea)}')`;
+      } else if (kind === 'event' && /battle:/i.test(cleanPin(p.l || ''))) {
+        oc = `scrollToMapBattleEvent(${zid},${idx})`;
       } else if (kind === 'later') {
         sub = `Requires ${p.hm || 'HM'}${p.hc ? ' · Unlocks ' + p.hc : ''}`;
       } else if (kind === 'postgame') {
@@ -2555,7 +2560,7 @@ function openInteriorMap(zid) {
   const amVars = document.getElementById('atlas-modal-vars');
   if (amVars) {
     const nh = _interiorNavHtml(zid);
-    amVars.innerHTML = nh;
+    amVars.innerHTML = replaceUiEmojis(nh || '');
     amVars.hidden = !nh;
   }
   const key = document.getElementById('atlas-modal-key');
@@ -2617,26 +2622,30 @@ function scrollToMapBattleEvent(zid, pinIdx) {
   const m = MAPS_META[String(zid)];
   const p = m && m.p && m.p[pinIdx];
   if (!p) return;
+  // Prefer a curated walkthrough anchor when the pin was wired at build time
+  if (p.ea) {
+    scrollToMapTarget(String(p.ea));
+    return;
+  }
   const raw = cleanPin(p.l || '');
-  const who = raw.replace(/^.*battle:\s*/i, '').trim().toLowerCase();
-  const tokens = who.split(/\s+/).filter(w => w.length >= 3 && !['worker','team','plasma','grunt','boss','trainer','event','pokémon','pokemon','motorcyclist','musician'].includes(w));
-  const zoneEl = document.getElementById('zone-' + zid);
-  const scope = zoneEl || document;
-  const cands = [...scope.querySelectorAll('.mb-card, .rt-card, .boss-spread')];
+  const who = raw.replace(/^.*battle:\s*/i, '').replace(/\//g, ' ').trim().toLowerCase();
+  const stop = new Set(['worker','team','plasma','grunt','boss','trainer','event','pokémon','pokemon','motorcyclist','musician','cameo','kalos','trio','multi','battle','classroom']);
+  const tokens = who.split(/\s+/).filter(w => w.length >= 3 && !stop.has(w));
+  // Interior modals have no #zone-{zid} spread — search the parent overworld zone / whole chapter
+  const parentZ = m && m.pz ? Number(m.pz) : 0;
+  const zoneEl = document.getElementById('zone-' + zid)
+    || (parentZ ? document.getElementById('zone-' + parentZ) : null);
+  const ch = (zoneEl && zoneEl.closest('section.chapter'))
+    || document.getElementById('ch-1')
+    || document.querySelector('section.chapter');
+  const scope = ch || zoneEl || document;
+  const cands = [...scope.querySelectorAll('.mb-card, .rt-card, .boss-spread, .sd-card, .ev-beat-card')];
   let target = null;
   if (tokens.length) {
     target = cands.find(c => tokens.every(t => c.textContent.toLowerCase().includes(t)))
           || cands.find(c => tokens.some(t => c.textContent.toLowerCase().includes(t)));
   }
-  if (!target && zoneEl) target = zoneEl.querySelector('.mb-card, .rs-tr-wrap');
-  if (!target && zoneEl) {
-    const ch = zoneEl.closest('section.chapter');
-    if (ch && tokens.length) {
-      const chCands = [...ch.querySelectorAll('.mb-card, .boss-spread, .rt-card')];
-      target = chCands.find(c => tokens.every(t => c.textContent.toLowerCase().includes(t)))
-            || chCands.find(c => tokens.some(t => c.textContent.toLowerCase().includes(t)));
-    }
-  }
+  if (!target && zoneEl) target = zoneEl.querySelector('.mb-card, .rs-tr-wrap, .sd-card');
   if (target) _flashJumpTarget(target);
 }
 
@@ -3263,7 +3272,7 @@ function renderDexSheet(p, tm, activeTab) {
       const isStab = mv[2] !== 0 && p.t.includes(mv[1]);
       const stabTag = isStab ? '&nbsp;<span class="mcb-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
       return `<tr class="clk-row" data-move-link="${mid}">` +
-        `<td><b>${esc(mv[0])}</b>${stabTag}${mv[6] ? `<div class="dex-mv-desc">${esc(mv[6])}</div>` : ''}</td>` +
+        `<td><b>${esc(mv[0])}</b>${stabTag}<div class="dex-mv-desc">${mv[6] ? esc(mv[6]) : ''}</div></td>` +
         `<td>${tpill(mv[1])}</td><td>${catImg(mv[2])}</td><td><b>${bp}</b></td><td>${acc}</td><td>${mv[5] || '—'}</td></tr>`;
     }).join('');
   }
@@ -3303,9 +3312,15 @@ function renderDexSheet(p, tm, activeTab) {
   const tutorRows = monTutorIds.length
     ? monTutorIds.map(mid => {
         const tr = tutorById ? tutorById.get(mid) : null;
-        const badge = tr
-          ? (tr.cost > 0 ? `<span class="tutor-shard-pill is-${tr.color}">${tr.color[0].toUpperCase()}${tr.color.slice(1)} · ${tr.cost}</span>` : `<span class="tutor-shard-pill is-special">Special</span>`)
-          : '<span class="dex-tm-code">Tutor</span>';
+        let badge = '<span class="dex-tm-code">Tutor</span>';
+        if (tr) {
+          if (tr.cost > 0) {
+            const colorFull = `${tr.color[0].toUpperCase()}${tr.color.slice(1)}`;
+            badge = `<span class="tutor-shard-pill is-${esc(tr.color)}" title="${esc(colorFull)} Shard ×${tr.cost}">${esc(colorFull[0])}·${tr.cost}</span>`;
+          } else {
+            badge = '<span class="tutor-shard-pill is-special" title="Special Tutor">Special</span>';
+          }
+        }
         return _fmtMoveRow(badge, mid, 0);
       }).join('')
     : `<tr><td colspan="${mvCols}" class="dex-mv-empty">No Move Tutor moves recorded for this form.</td></tr>`;
@@ -3354,7 +3369,7 @@ function renderDexSheet(p, tm, activeTab) {
   const effTab = availTabs.includes(activeTab) ? activeTab : (hasActMvs ? 'act' : 'ls');
 
   const lsFoot = hasPreEvo
-    ? '💡 Move Relearner (Mistralton City): recall moves from earlier evolutionary stages too!'
+    ? '💡 Pokémon Summary Move Relearner: recall level-up moves from earlier evolutionary stages anytime!'
     : '💡 Click any move for full Power, Accuracy, Effect & compatible learners.';
   const isParty = Boolean(tm && tm.kind === 'party');
   const footByTab = {
@@ -3798,18 +3813,15 @@ function balanceDexSheetCols() {
           const realRows = Array.from(tb.rows);
           const hasEmptyMsg = realRows.length === 1 && realRows[0].querySelector('.dex-mv-empty');
           if (realRows.length > 0 && !hasEmptyMsg) {
-            const thH = 0;
             const colSpan = _visCols(actTbl);
-            const usedH = tb.offsetHeight || (realRows.length * 28);
-            const padH = 28;
-            const remH = wrapH - thH - usedH;
-            const padN = remH >= padH ? Math.floor(remH / padH) : 0;
-            if (padN > 0) {
-              let padHtml = '';
-              for (let k = 0; k < padN; k++) {
-                padHtml += `<tr class="ls-pad-row" aria-hidden="true"><td colspan="${colSpan}" style="height:${padH}px">&nbsp;</td></tr>`;
-              }
-              tb.insertAdjacentHTML('beforeend', padHtml);
+            const usedH = tb.offsetHeight || 0;
+            const remH = wrapH - usedH;
+            // One invisible filler absorbs leftover height — no stubby fake rows
+            if (remH >= 8) {
+              tb.insertAdjacentHTML(
+                'beforeend',
+                `<tr class="ls-pad-row is-slot-fill" aria-hidden="true"><td colspan="${colSpan}" style="height:${Math.floor(remH)}px"></td></tr>`,
+              );
             }
           }
         }
@@ -5005,6 +5017,10 @@ function toggleBossBadge(slug) {
   syncTrkKey(key);
   updateTrackerBtn();
 }
+function _trackerBtnHtml(pct) {
+  return `${_trkUiIc('check', 'ui-ic-emerald')}<span>${pct}%</span>`;
+}
+
 function updateTrackerBtn() {
   const btn = document.getElementById('tracker-btn');
   if (!btn) return;
@@ -5015,7 +5031,7 @@ function updateTrackerBtn() {
   if (!dexReady && Object.keys(TRK).some(k => TRK[k] && k.startsWith('mon:'))) {
     const saved = getSavedTrkPct();
     if (saved !== '0') {
-      btn.textContent = `✓ ${saved}%`;
+      btn.innerHTML = _trackerBtnHtml(saved);
       appState.trackerPct = saved;
       return;
     }
@@ -5024,8 +5040,18 @@ function updateTrackerBtn() {
   const pct = st.guideTotal > 0 ? Math.round((st.guideDone / st.guideTotal) * 1000) / 10 : 0;
   saveTrkPct(pct);
   appState.trackerPct = String(pct);
-  btn.textContent = `✓ ${pct}%`;
+  btn.innerHTML = _trackerBtnHtml(pct);
   btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
+}
+
+function _trkUiIc(name, tone) {
+  return `<svg class="ui-ic${tone ? ` ${tone}` : ''}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+}
+
+function _trkHideBtnHtml(on) {
+  return on
+    ? `${_trkUiIc('check')} Hiding Completed`
+    : `${_trkUiIc('eye')} Hide Completed`;
 }
 
 function setTrkHideDone(on, notify) {
@@ -5034,9 +5060,9 @@ function setTrkHideDone(on, notify) {
   document.querySelectorAll('.trk-hide-btn').forEach(btn => {
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.textContent = on ? '✓ Hiding Completed' : '👁 Hide Completed';
+    btn.innerHTML = _trkHideBtnHtml(on);
   });
-  if (notify) showGuideToast(on ? '✓ Completed checklist items hidden.' : '✓ Showing all checklist items.', 'info');
+  if (notify) showGuideToast(on ? 'Completed checklist items hidden.' : 'Showing all checklist items.', 'info');
 }
 
 function openTrackerModal(preserveScroll) {
@@ -5145,15 +5171,15 @@ function openTrackerModal(preserveScroll) {
     `</div>` +
     (breakdownHtml ? `<div class="trk-tab-pane" data-trk-pane="dex">${breakdownHtml}</div>` : '');
   const footHtml = `<div class="trk-actions" id="trk-actions-bar">` +
-    `<button type="button" class="trk-act-btn trk-hide-btn${hideOn ? ' active' : ''}" aria-pressed="${hideOn ? 'true' : 'false'}" onclick="setTrkHideDone(!document.documentElement.classList.contains('trk-hide-done'), true)">${hideOn ? '✓ Hiding Completed' : '👁 Hide Completed'}</button>` +
+    `<button type="button" class="trk-act-btn trk-hide-btn${hideOn ? ' active' : ''}" aria-pressed="${hideOn ? 'true' : 'false'}" onclick="setTrkHideDone(!document.documentElement.classList.contains('trk-hide-done'), true)">${_trkHideBtnHtml(hideOn)}</button>` +
     `<div class="trk-actions-grp trk-actions-main">` +
-    `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">⬇ Export JSON</button>` +
-    `<button type="button" class="trk-act-btn" onclick="importTrkJson()">⬆ Import JSON</button>` +
-    `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">🗑 Reset</button>` +
+    `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">${_trkUiIc('install')} Export JSON</button>` +
+    `<button type="button" class="trk-act-btn" onclick="importTrkJson()">${_trkUiIc('save')} Import JSON</button>` +
+    `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">${_trkUiIc('trash')} Reset</button>` +
     `</div>` +
     `<div class="trk-actions-grp trk-actions-confirm" id="trk-reset-confirm" role="alertdialog" aria-label="Confirm reset all progress">` +
-    `<span class="trk-confirm-txt">⚠ Reset all progress?</span>` +
-    `<button type="button" class="trk-act-btn danger" onclick="confirmResetAllTrk()">✓ Yes, Reset Everything</button>` +
+    `<span class="trk-confirm-txt">${_trkUiIc('warn', 'ui-ic-amber')} Reset all progress?</span>` +
+    `<button type="button" class="trk-act-btn danger" onclick="confirmResetAllTrk()">${_trkUiIc('check')} Yes, Reset Everything</button>` +
     `<button type="button" class="trk-act-btn" onclick="cancelResetAllTrk()">Cancel</button>` +
     `</div></div>`;
   const prevScroll = preserveScroll ? (document.getElementById('gm-body')?.scrollTop || 0) : null;
@@ -5474,7 +5500,11 @@ function syncDiffBtns() {
   document.documentElement.dataset.diff = d;
   const ico = document.getElementById('tb-diff-ico');
   const lbl = document.getElementById('tb-diff-lbl');
-  if (ico) ico.textContent = d === 'challenge' ? '🔥' : (d === 'easy' ? '🌿' : '⚔');
+  if (ico) {
+    const ic = d === 'challenge' ? 'flame' : (d === 'easy' ? 'leaf' : 'swords');
+    const tone = d === 'challenge' ? 'ui-ic-amber' : (d === 'easy' ? 'ui-ic-emerald' : 'ui-ic-red');
+    ico.innerHTML = _trkUiIc(ic, tone);
+  }
   if (lbl) lbl.textContent = d === 'challenge' ? 'Challenge' : (d === 'easy' ? 'Easy' : 'Normal');
   document.querySelectorAll('.tb-opt-diff[data-diff-opt]').forEach(btn => {
     const on = btn.dataset.diffOpt === d;
@@ -5488,7 +5518,11 @@ function syncDiffBtns() {
     card.classList.toggle('active', on);
     card.setAttribute('aria-checked', on ? 'true' : 'false');
     const cta = card.querySelector('.dc-cta');
-    if (cta) cta.textContent = on ? (isMobDiff ? '✓ Active' : '✓ Active Difficulty') : (isMobDiff ? 'Select' : (cta.dataset.ctaIdle || 'Select'));
+    if (cta) {
+      cta.innerHTML = on
+        ? `${_trkUiIc('check', 'ui-ic-emerald')}<span>${isMobDiff ? 'Active' : 'Active Difficulty'}</span>`
+        : (isMobDiff ? 'Select' : (cta.dataset.ctaIdle || 'Select'));
+    }
   });
   const mobDet = document.getElementById('diff-mob-detail');
   if (mobDet && diffCards.length > 0) {
@@ -5626,7 +5660,7 @@ function renderGiftChoiceState(card, chosenVal) {
     const btn = o.querySelector('.gp-claim-btn');
     if (isClaimed) {
       chosenOpt = o;
-      if (ico) ico.textContent = '✓';
+      if (ico) ico.innerHTML = _trkUiIc('check', 'ui-ic-emerald');
       if (txt) txt.innerHTML = 'Claimed<span class="gp-claim-long"> · In Pokédex</span>';
       if (btn) btn.title = `Click to unclaim ${nm}`;
     } else if (isSkipped) {
@@ -5634,18 +5668,18 @@ function renderGiftChoiceState(card, chosenVal) {
       if (txt) txt.innerHTML = 'Switch<span class="gp-claim-long"> Pick</span>';
       if (btn) btn.title = `Switch your choice to ${nm} (unchecks previous pick)`;
     } else {
-      if (ico) ico.textContent = '○';
+      if (ico) ico.innerHTML = _trkUiIc('dot');
       if (txt) txt.innerHTML = `Claim<span class="gp-claim-long"> ${esc(nm)}</span>`;
       if (btn) btn.title = `Claim ${nm} (marks others skipped & adds to Pokédex)`;
     }
   });
   if (statusEl) {
     if (chosenOpt) {
-      statusEl.innerHTML = `✓ ${esc(chosenOpt.dataset.choiceNm)}<span class="k-extra"> · In Pokédex</span>`;
+      statusEl.innerHTML = `${_trkUiIc('check', 'ui-ic-emerald')} ${esc(chosenOpt.dataset.choiceNm)}<span class="k-extra"> · In Pokédex</span>`;
       statusEl.title = `Claimed: ${chosenOpt.dataset.choiceNm} · In Pokédex`;
       statusEl.classList.add('claimed');
     } else {
-      statusEl.innerHTML = `○ Choose 1<span class="k-extra"> of ${opts.length}</span>`;
+      statusEl.innerHTML = `${_trkUiIc('dot')} Choose 1<span class="k-extra"> of ${opts.length}</span>`;
       statusEl.title = `Choose 1 of ${opts.length}`;
       statusEl.classList.remove('claimed');
     }
@@ -5839,7 +5873,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     { id: 'toc', title: 'Map & Table of Contents', color: '#fbbf24', area: 'intro' },
   ];
   const refAnchors = [
-    { id: 'vol-ref', title: 'Reference Compendium', color: '#a855f7' },
+    { id: 'controls-options', title: 'Controls, Bag & QoL Options', color: '#a855f7' },
     { id: 'app-tms', title: 'Appendix A · TM01–TM199', color: '#a855f7' },
     { id: 'app-grottos', title: 'Appendix B · Hidden Grottos (20)', color: '#10b981' },
     { id: 'app-econ', title: 'Appendix C · PokéMarts & Shops', color: '#f59e0b' },
@@ -5851,7 +5885,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     { id: 'app-parity-ref', title: 'Appendix I · Held Items, Shinies & Natures', color: '#0ea5e9' },
     { id: 'app-tutors', title: 'Appendix J · Move Tutors (69)', color: '#38bdf8' },
     { id: 'app-facilities', title: 'Appendix K · Battle Facilities (7)', color: '#fbbf24' },
-    { id: 'app-v110-notes', title: 'Appendix L · Key Items & v1.1.0 Notes', color: '#10b981' },
   ].map(a => ({ ...a, el: document.getElementById(a.id) }));
   const refJumpPills = Array.from(document.querySelectorAll('#ref-jump-bar .ref-jump-pill'));
   const stepTargets = steps.map(el => ({
@@ -6165,12 +6198,12 @@ function setGuideView(view, targetId) {
     }
   } else if (next === 'profile') {
     const toolPage = resolveToolPageId(targetId);
-    const toolDef = toolPage !== 'hub' ? TOOL_PAGE_BY_ID[toolPage] : null;
+    const toolDef = TOOL_PAGE_BY_ID[toolPage] || null;
     appState.activeToolPage = toolPage;
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
-      nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Companion Tools';
+      nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Tools';
       nowDot.style.background = '#38bdf8';
       nowDot.style.boxShadow = '0 0 8px #38bdf8';
     }
@@ -6228,7 +6261,8 @@ function setGuideView(view, targetId) {
       nowDot.style.background = '#a855f7';
       nowDot.style.boxShadow = '0 0 8px #a855f7';
     }
-    const desiredHash = '#' + (cleanTgt && cleanTgt !== 'view-ref' ? cleanTgt : (pageId || 'vol-ref'));
+    const hubAlias = !cleanTgt || cleanTgt === 'vol-ref' || cleanTgt === 'view-ref';
+    const desiredHash = '#' + (hubAlias ? (pageId || 'controls-options') : cleanTgt);
     if (location.hash !== desiredHash) {
       try { history.replaceState(null, '', desiredHash); } catch(e) {}
     }
@@ -6250,7 +6284,7 @@ function setGuideView(view, targetId) {
       const finishRefOpen = () => {
         if (isSubAnchor) {
           _ensureTargetVisibleInRef(cleanTgt);
-          if (cleanTgt.startsWith('tutor-') || cleanTgt.startsWith('fac-') || cleanTgt.startsWith('note-ki-') || cleanTgt.startsWith('note-mech-')) {
+          if (cleanTgt.startsWith('tutor-') || cleanTgt.startsWith('fac-')) {
             window.dispatchEvent(new CustomEvent('bb2:ref-subtarget', { detail: { id: cleanTgt } }));
             if (_isBootHydrating) _finishBootHashReveal();
           } else {
@@ -6317,7 +6351,8 @@ function toggleDexView() {
 }
 function toggleProfileView() {
   const isSyncActive =
-    document.documentElement.dataset.view === 'profile' && appState.activeToolPage === 'sync';
+    document.documentElement.dataset.view === 'profile' &&
+    (appState.activeToolPage === 'sync' || appState.activeToolPage === 'profile');
   if (isSyncActive) setGuideView('guide');
   else setGuideView('profile', 'vol-sync');
 }
@@ -6581,11 +6616,11 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       syncToolPage: (pageId, opts) => {
         const resolved = resolveToolPageId(pageId);
         appState.activeToolPage = resolved;
-        const toolDef = resolved !== 'hub' ? TOOL_PAGE_BY_ID[resolved] : null;
+        const toolDef = TOOL_PAGE_BY_ID[resolved] || null;
         const nowTxt = document.getElementById('hdr-now-txt');
         const nowDot = document.getElementById('hdr-now-dot');
         if (document.documentElement.dataset.view === 'profile' && nowTxt && nowDot) {
-          nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Companion Tools';
+          nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Tools';
           nowDot.style.background = '#38bdf8';
           nowDot.style.boxShadow = '0 0 8px #38bdf8';
         }

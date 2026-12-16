@@ -212,8 +212,8 @@
       <span class="qx-tp-cnt">{summary.party.length}/6</span>
     </div>
     {#if summary.party.length > 0}
-      <button type="button" class="qx-tp-hdr-btn" onclick={() => openProfile('sync')}>
-        LiveSync →
+      <button type="button" class="qx-tp-hdr-btn" onclick={() => openProfile('team')}>
+        Profile →
       </button>
     {/if}
   </div>
@@ -317,15 +317,12 @@
           {#each TOOL_GROUPS as grp, idx (grp.id)}
             <div class="tb-ref-hdr-row" class:tb-ref-hdr-sep={idx > 0}>
               <div class="tb-ref-hdr">{grp.title}</div>
-              {#if idx === 0}
-                <a class="tb-ref-open-all" href="#vol-tools" onclick={() => w().closeAllTopMenus?.()}>All Tools →</a>
-              {/if}
             </div>
             <div class="tb-ref-grid">
-              {#each TOOL_PAGES.filter((p) => p.group === grp.id) as page (page.id)}
+              {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.menuHidden) as page (page.id)}
                 <a
                   class="tb-ref-item"
-                  class:is-cur={appState.view === 'profile' && appState.activeToolPage === page.id}
+                  class:is-cur={appState.view === 'profile' && (appState.activeToolPage === page.id || (page.id === 'profile' && appState.activeToolPage === 'completion'))}
                   href="#{page.hash}"
                   onclick={() => w().closeAllTopMenus?.()}
                 >
@@ -335,6 +332,20 @@
               {/each}
             </div>
           {/each}
+          <div class="tb-ref-hdr-row tb-ref-hdr-sep">
+            <div class="tb-ref-hdr">Patcher</div>
+          </div>
+          <div class="tb-ref-grid">
+            <button
+              type="button"
+              class="tb-ref-item"
+              class:is-cur={appState.view === 'patcher'}
+              onclick={() => { w().closeAllTopMenus?.(); openPatcher(); }}
+            >
+              <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
+              3DS CIA &amp; ROM Patcher
+            </button>
+          </div>
         </div>
       </div>
 
@@ -394,7 +405,7 @@
     style:right={appState.mobPopRight ? `${appState.mobPopRight}px` : undefined}
   >
     {#if summary.trainer || summary.dexCaught > 0}
-      <button type="button" class="qx-mob-prof" onclick={() => openProfile('sync')}>
+      <button type="button" class="qx-mob-prof" onclick={() => openProfile(summary.party.length ? 'profile' : 'sync')}>
         <div class="qx-mob-prof-main">
           <strong>{summary.trainer || 'Trainer'}</strong>
           {#if summary.firstLeague}<span class="qx-star is-u">U★</span>{/if}
@@ -432,11 +443,19 @@
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
           <span>{lang ? t('nav.patcher') : '3DS Patcher'}</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => openProfile('hub')}>
-          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-gear" /></svg>
-          <span>All Tools</span>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('sync')}>
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-signal" /></svg>
+          <span>LiveSync</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => jumpRef('vol-ref')}>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('unova')}>
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-globe" /></svg>
+          <span>Unova Connect</span>
+        </button>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('calc')}>
+          <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg>
+          <span>Damage Calc</span>
+        </button>
+        <button type="button" class="qx-mob-item" onclick={() => jumpRef('controls-options')}>
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-book" /></svg>
           <span>Appendices</span>
         </button>

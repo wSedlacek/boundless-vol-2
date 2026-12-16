@@ -41,7 +41,7 @@ export function pickInitialFormState(
   releases: readonly PatchReleaseEntry[] | null | undefined,
 ): PatcherFormState {
   if (!releases || releases.length === 0) {
-    return { source: 'custom', platform: 'nds-rom', use3dBackgrounds: false };
+    return { source: 'hosted', platform: 'nds-rom', use3dBackgrounds: false };
   }
   const preferred =
     releases.find((r) => r.featured && r.parts.length > 0) ||
@@ -85,14 +85,11 @@ export function detectAlternateBuildOption(
 }
 
 export function formatBuildSummaryLabel(
-  source: BuildSource,
+  _source: BuildSource,
   platform: OutputPlatform,
   use3dBackgrounds: boolean,
-  localPatchName?: string | null,
+  _localPatchName?: string | null,
 ): string {
-  if (source === 'custom') {
-    return localPatchName || 'Custom local patch';
-  }
   const fmt = platform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM';
   const bg = use3dBackgrounds ? '3D BGs' : 'Classic 2D';
   return `${fmt} · ${bg}`;

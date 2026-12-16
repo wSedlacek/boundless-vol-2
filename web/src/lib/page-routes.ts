@@ -33,7 +33,6 @@ export const PARITY_SUBPAGE_SET = new Set<string>(PARITY_SUBPAGE_IDS);
 export const REF_EXTRA_IDS = [
   'app-tutors',
   'app-facilities',
-  'app-v110-notes',
 ] as const;
 
 export const REF_EXTRA_SET = new Set<string>(REF_EXTRA_IDS);
@@ -226,18 +225,6 @@ export const REF_PAGES: ReadonlyArray<RefPageDef> = [
     icon: 'compass',
     iconTone: 'ui-ic-sky',
   },
-  {
-    id: 'app-v110-notes',
-    sectionId: 'app-v110-notes',
-    isExtra: true,
-    group: 'battles',
-    title: 'v1.1.0 & Redux Patch Notes',
-    shortTitle: 'v1.1.0 Notes',
-    badge: 'Appendix L',
-    subtitle: 'Comprehensive changelog of Boundless Base Enhanced & Layer 2 Redux updates.',
-    icon: 'book',
-    iconTone: 'ui-ic-emerald',
-  },
 ];
 
 export const REF_PAGE_BY_ID: Readonly<Record<string, RefPageDef>> = Object.fromEntries(
@@ -257,18 +244,19 @@ export function isRefSubAnchor(anchorId: string): boolean {
     clean.startsWith('mv-') ||
     clean.startsWith('wh-') ||
     clean.startsWith('tutor-') ||
-    clean.startsWith('fac-') ||
-    clean.startsWith('note-ki-') ||
-    clean.startsWith('note-mech-')
+    clean.startsWith('fac-')
   );
 }
+
+/** Legacy hub hashes — Reference pages are header-nav only, no All Appendices hub. */
+export const DEFAULT_REF_PAGE_ID = REF_PAGES[0]?.id || 'controls-options';
 
 export function resolveRefPageId(
   anchorId: string,
   idMap?: Record<string, string> | null,
 ): string {
   const clean = (anchorId || '').replace(/^#/, '');
-  if (!clean || clean === 'vol-ref' || clean === 'view-ref') return '';
+  if (!clean || clean === 'vol-ref' || clean === 'view-ref') return DEFAULT_REF_PAGE_ID;
   if (REF_PAGE_BY_ID[clean]) return clean;
   if (clean === 'app-parity-ref') return 'app-wild-held';
   if (clean.startsWith('mart-')) return 'app-econ';
@@ -281,7 +269,6 @@ export function resolveRefPageId(
   if (clean.startsWith('wh-')) return 'app-wild-held';
   if (clean.startsWith('tutor-')) return 'app-tutors';
   if (clean.startsWith('fac-')) return 'app-facilities';
-  if (clean.startsWith('note-ki-') || clean.startsWith('note-mech-')) return 'app-v110-notes';
   const mapped = idMap?.[clean];
   if (mapped) {
     const secId = String(mapped).split(':')[0];
@@ -291,11 +278,16 @@ export function resolveRefPageId(
   return '';
 }
 
+export function hashForRefPage(pageId: string): string {
+  return REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
+}
+
 export type ToolPageId =
-  | 'hub'
   | 'sync'
+  | 'profile'
   | 'team'
   | 'boxes'
+  | 'completion'
   | 'calc'
   | 'shiny'
   | 'unova'
@@ -307,9 +299,9 @@ export type ToolPageId =
 export type ToolGroupId = 'sync' | 'utilities';
 
 export interface ToolPageDef {
-  id: Exclude<ToolPageId, 'hub'>;
+  id: ToolPageId;
   hash: string;
-  paneId: Exclude<ToolPageId, 'hub'>;
+  paneId: ToolPageId;
   group: ToolGroupId;
   title: string;
   shortTitle: string;
@@ -317,6 +309,26 @@ export interface ToolPageDef {
   subtitle: string;
   icon: string;
   iconTone?: string;
+  /** Hide from the header Tools menu; still deep-linkable (e.g. Completion tracker modal). */
+  menuHidden?: boolean;
+}
+
+/** Trainer Profile sub-tabs (Overview + nested playthrough panes). */
+export const PROFILE_TABS: ReadonlyArray<{
+  id: Extract<ToolPageId, 'profile' | 'team' | 'boxes' | 'completion'>;
+  label: string;
+  hash: string;
+}> = [
+  { id: 'profile', label: 'Overview', hash: 'vol-profile' },
+  { id: 'team', label: 'Team', hash: 'tool-team' },
+  { id: 'boxes', label: 'Boxes', hash: 'tool-boxes' },
+  { id: 'completion', label: 'Completion', hash: 'tool-completion' },
+];
+
+export const PROFILE_TAB_IDS = new Set<ToolPageId>(PROFILE_TABS.map((t) => t.id));
+
+export function isProfileTabPage(pageId: ToolPageId | string | null | undefined): boolean {
+  return PROFILE_TAB_IDS.has((pageId || '') as ToolPageId);
 }
 
 export const TOOL_GROUPS: ReadonlyArray<{ id: ToolGroupId; title: string }> = [
@@ -330,12 +342,24 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     hash: 'vol-sync',
     paneId: 'sync',
     group: 'sync',
-    title: 'Trainer Profile & LiveSync',
-    shortTitle: 'Trainer Profile',
-    eyebrow: 'Live 3DS C-Gear Sync · Local Save Import',
-    subtitle: 'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local .sav / .dsv / .srm file to sync your Trainer Card and progress.',
+    title: '3DS LiveSync & Save Import',
+    shortTitle: 'LiveSync',
+    eyebrow: 'C-Gear Wi-Fi · Local .sav / .dsv / .srm',
+    subtitle: 'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local save file. When synced, open your Trainer Profile from the card.',
     icon: 'signal',
     iconTone: 'ui-ic-emerald',
+  },
+  {
+    id: 'profile',
+    hash: 'vol-profile',
+    paneId: 'profile',
+    group: 'sync',
+    title: 'Trainer Profile',
+    shortTitle: 'Trainer Profile',
+    eyebrow: 'Story · Dex · Badges · Party · Boxes',
+    subtitle: 'Your Trainer Card, next story objective, National Dex progress, Gym Badges, party coverage, PC boxes, and completion tracker.',
+    icon: 'user',
+    iconTone: 'ui-ic-gold',
   },
   {
     id: 'team',
@@ -360,6 +384,19 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     subtitle: 'Search all 40 PC boxes by species, shininess, or IVs, and export a cleanly sorted Living Dex .sav.',
     icon: 'box',
     iconTone: 'ui-ic-amber',
+  },
+  {
+    id: 'completion',
+    hash: 'tool-completion',
+    paneId: 'completion',
+    group: 'sync',
+    title: 'Completion Tracker',
+    shortTitle: 'Completion',
+    eyebrow: 'Badges · Bosses · TMs · Grottos · Guide Checks',
+    subtitle: 'Open the live Completion Tracker dashboard for every checklist tied to your playthrough.',
+    icon: 'trophy',
+    iconTone: 'ui-ic-emerald',
+    menuHidden: true,
   },
   {
     id: 'unova',
@@ -452,17 +489,26 @@ export const TOOL_PAGE_BY_ID: Readonly<Record<string, ToolPageDef>> = Object.fro
 );
 
 const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
-  'vol-tools': 'hub',
+  // Legacy hub hash — Tools are individual header pages, not one combined hub
+  'vol-tools': 'sync',
+  tools: 'sync',
+  hub: 'sync',
   'vol-sync': 'sync',
-  'vol-profile': 'sync',
-  'view-profile': 'sync',
-  overview: 'sync',
+  'vol-profile': 'profile',
+  'view-profile': 'profile',
+  overview: 'profile',
+  profile: 'profile',
+  'tool-profile': 'profile',
   sync: 'sync',
   'tool-sync': 'sync',
+  livesync: 'sync',
   'tool-team': 'team',
   team: 'team',
   'tool-boxes': 'boxes',
   boxes: 'boxes',
+  'tool-completion': 'completion',
+  completion: 'completion',
+  tracker: 'completion',
   'tool-calc': 'calc',
   calc: 'calc',
   'tool-shiny': 'shiny',
@@ -477,17 +523,15 @@ const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
   compare: 'compare',
   'tool-vault': 'vault',
   vault: 'vault',
-  tools: 'zones',
 };
 
 export function resolveToolPageId(raw?: string | null): ToolPageId {
   const clean = (raw || '').replace(/^#/, '').toLowerCase();
   if (!clean) return 'sync';
-  return TOOL_HASH_ALIASES[clean] || 'sync';
+  return TOOL_HASH_ALIASES[clean] || (TOOL_PAGE_BY_ID[clean] ? (clean as ToolPageId) : 'sync');
 }
 
 export function hashForToolPage(pageId: ToolPageId): string {
-  if (pageId === 'hub') return 'vol-tools';
   return TOOL_PAGE_BY_ID[pageId]?.hash || 'vol-sync';
 }
 
