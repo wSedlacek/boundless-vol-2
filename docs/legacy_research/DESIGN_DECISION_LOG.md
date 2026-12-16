@@ -39,6 +39,8 @@ This is a living log—not every row is shipped in ROM yet; some are documentati
 | **RNG robbery on AI** | Do **not** give AI **Quick Claw / BrightPowder / OHKO / Double Team** on bosses | Law 3; cleaner puzzles than Emerald spice | Explicit zero on milestone trainers |
 | **Retype-everything homogenization** | Do **not** pursue Legacy’s **0% retype** rule literally | Boundless mission is tactical sandbox with audited retypes | 170 retypes under philosophy doc—not nostalgia-only preservation |
 | **Era-fake mechanics as default** | Do **not** pretend BW2 is Gen 6/9 native | Legacy “era preservation” pillar | Import modern moves/abilities **deliberately** with laws—not cosplay vanilla |
+| **Inverse battles without HUD+AI parity** | Do **not** ship Inverse (or similar type-chart gimmicks) until Battle Scan and Cascade White AI share the same chart | Unbound Inverse works because it is telegraphed; opaque chart mismatch is unfair | Weather/Terrain/Trick Room OK; Inverse deferred — [INVERSE_AND_GIMMICK_FIGHTS.md](INVERSE_AND_GIMMICK_FIGHTS.md) |
+| **Second Center cap NPC** | Do **not** add a Heartfelt-style Center cap override while Easy already lifts caps | Two sources of truth for “are caps on?” | Mid-run Easy via Key System; [CAP_TOGGLE_SAFETY.md](CAP_TOGGLE_SAFETY.md) |
 
 ---
 
@@ -47,10 +49,11 @@ This is a living log—not every row is shipped in ROM yet; some are documentati
 | Topic | Options | Research pointers |
 | --- | --- | --- |
 | **Normal Mode Set + no bag** | Soften Normal vs Legacy “classic Normal” | [REDUX_VS_LEGACY_COMPARISON.md](REDUX_VS_LEGACY_COMPARISON.md) §3.3 |
-| **Center cap override NPC** | Heartfelt optional toggle vs fixed Redux caps | Heartfelt Issue #23 re gym scripts |
-| **Downgrade-only difficulty at Centers** | Elite Redux pattern | Callouts |
+| **Center cap override NPC** | **Deferred / refuse** unless Easy is insufficient — see will-not above | Heartfelt Issue #23; [PRODUCT_PROPOSALS_REMAINING.md](PRODUCT_PROPOSALS_REMAINING.md) #68 |
+| **Downgrade-only difficulty at Centers** | Elite Redux pattern — Key System already allows mid-run step-down | Callouts; PRODUCT_PROPOSALS #69 |
 | **Johto Act II dynamic boss levels** | Scale gym teams to `kJohtoReduxCaps[jb]` | Comparison doc Priority 1 |
-| **Extreme “Insane” tier** | Add fourth mode vs keep three-tier | Unbound Insane language |
+| **Extreme “Insane” tier** | Add fourth mode vs keep three-tier; if added, fair facility is mandatory | Unbound Insane + Frontier Demo; PRODUCT_PROPOSALS #70 |
+| **Mission-log / collectible UX** | Guide checklist vs new overworld Mission Log | PRODUCT_PROPOSALS #58/#92 |
 
 ---
 

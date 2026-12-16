@@ -25,6 +25,12 @@ These independent projects extend the research beyond the Legacy series. Entries
 - [Creator and player callouts (tracked ROM hacks)](CREATOR_AND_PLAYER_CALLOUTS.md): creator-priority synthesis of public design commentary on caps, difficulty, QoL, fairness, and pacing for Unbound, Heartfelt Gold, Legacy, Radical Red, and other Boundless comparison hacks (not playtest). Source notes: [`research_notes/ROM hack creator player callouts/`](../../research_notes/ROM%20hack%20creator%20player%20callouts/).
 - [Research action backlog (items 1–95)](RESEARCH_ACTION_BACKLOG.md): ranked P0–P3 board from the research TODO mega-list; status tracked against deliverables in this folder and Redux. (**GitHub Issues are disabled** on `bw2-boundless` — this file is the tracker.)
 - [Design decision log](DESIGN_DECISION_LOG.md): explicit will-copy / will-not-copy decisions grounded in cross-hack research.
+- [Rematch & bonus prep loops](REMATCH_AND_BONUS_PREP.md): Heartfelt bonus windows vs Boundless rematch tiers 64–66 (#9/#93).
+- [Inverse & gimmick fights](INVERSE_AND_GIMMICK_FIGHTS.md): Inverse deferred until HUD+AI share type math (#29).
+- [BST diff coverage](BST_DIFF_COVERAGE.md): UH/Legacy `bst_old` NULL in research DB (#50).
+- [Remaining product proposals](PRODUCT_PROPOSALS_REMAINING.md): mission-log, at-cap planner, dual-build, DexNav, Center NPC, facilities (#55/#58–#60/#66/#68–#70/#92).
+- [Callouts refresh cadence](CALLOUTS_REFRESH_CADENCE.md) · [Research prose style](RESEARCH_PROSE_STYLE.md) (#80/#82).
+- XY Legacy ↔ Y Nouveau ship delta: [`xy_legacy_y_nouveau_ship_delta.md`](../../research_notes/battle_ai_design/xy_legacy_y_nouveau_ship_delta.md) (#36).
 - [Economy status & setup audit](ECONOMY_STATUS_AND_SETUP_AUDIT.md): Lum/Pecha/Power Herb mart timing vs trainer held items.
 - [EV & competitive tools timing](EV_AND_COMPETITIVE_TOOLS_TIMING.md): Ability Capsule / BP Power items vs first EV-relevant bosses (#19–#20).
 - [Late Unova & early Johto EXP audit](LATE_UNOVA_AND_JOHTO_EXP_AUDIT.md): Layer‑1 74 → Redux 57/62; Johto Edge caps (#3–#4).

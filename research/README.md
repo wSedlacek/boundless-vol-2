@@ -20,6 +20,7 @@ Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream down
 ```sh
 PYTHONPATH=. python3 research/ingest_unbound_heartfelt.py
 PYTHONPATH=. python3 research/analyze_unbound_heartfelt.py
+# or: make research-charts   (UH HTML/JSON/MD) · make research-stats (tracked_hacks_stats.json)
 PYTHONPATH=. python3 -m unittest research.test_unbound_heartfelt
 ```
 
