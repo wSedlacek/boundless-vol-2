@@ -162,7 +162,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | # | Item | P | Status | Notes |
 | ---: | --- | :---: | :--- | --- |
 | 77 | File **GitHub issues** from prioritized TODOs | P2 | blocked | **Repo has issues disabled** |
-| 78 | Open/refresh PR from `t3/explain-gates-file` research commit | P2 | in_progress | Opening with this batch |
+| 78 | Open/refresh PR from `t3/explain-gates-file` research commit | P2 | done | https://github.com/wSedlacek/bw2-boundless/pull/53 |
 | 79 | Rank TODOs **P0–P3** vs Redux Laws | P0 | done | This document |
 | 80 | Refresh CREATOR callouts quarterly | P3 | todo | |
 | 81 | Expand `battle_ai_design` until all tracked hacks covered | P1 | done | Peer notes + XY decode + CW Boundless note shipped; more hacks can still be added later |
