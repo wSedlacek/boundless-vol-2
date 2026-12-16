@@ -229,12 +229,6 @@ export const PHRASE_DICT: Record<string, LangRow> = {
   'sha-256 verified': { fr: 'SHA-256 vérifié', it: 'SHA-256 verificato', es: 'SHA-256 verificado', ja: 'SHA-256 検証済' },
   '1. choose output build': { fr: '1. Choisir la version de sortie', it: '1. Scegli la build di output', es: '1. Elegir compilación de salida', ja: '1. 出力ビルドを選択' },
   '1. choose build level & format': { fr: '1. Choisir le niveau et le format', it: '1. Scegli livello e formato build', es: '1. Elegir nivel y formato de compilación', ja: '1. ビルドレベルと形式を選択' },
-  'pick level 1 (black 2 + bb2 · no 3d bgs), level 2 (cascade white 2 + bb2 · 3-way merge), or local patch': {
-    fr: 'Choisissez Niveau 1 (Noir 2 + BB2 · sans fonds 3D), Niveau 2 (Cascade White 2 + BB2 · fusion à 3 voies), ou un patch local',
-    it: 'Scegli Livello 1 (Nero 2 + BB2 · senza sfondi 3D), Livello 2 (Cascade White 2 + BB2 · merge a 3 vie) o patch locale',
-    es: 'Elige Nivel 1 (Negro 2 + BB2 · sin fondos 3D), Nivel 2 (Cascade White 2 + BB2 · fusión a 3 vías) o un parche local',
-    ja: 'レベル1 (ブラック2 + BB2 · 3D背景なし)、レベル2 (Cascade White 2 + BB2 · 3ウェイ統合)、またはローカルパッチを選択',
-  },
   '2. select clean .nds rom': { fr: '2. Sélectionner la ROM .nds propre', it: '2. Seleziona ROM .nds pulita', es: '2. Seleccionar ROM .nds limpia', ja: '2. クリーンな .nds ROM を選択' },
   '2. supply required files': { fr: '2. Fournir les fichiers requis', it: '2. Fornisci i file richiesti', es: '2. Proporcionar los archivos requeridos', ja: '2. 必要なファイルを指定' },
   '3. build & save': { fr: '3. Générer & Enregistrer', it: '3. Crea e Salva', es: '3. Generar y Guardar', ja: '3. ビルドして保存' },
@@ -287,7 +281,6 @@ export const PHRASE_DICT: Record<string, LangRow> = {
   'bb2 v1.1.0 patch': { fr: 'Patch BB2 v1.1.0', it: 'Patch BB2 v1.1.0', es: 'Parche BB2 v1.1.0', ja: 'BB2 v1.1.0 パッチ' },
   '+ redux delta': { fr: '+ Delta Redux', it: '+ Delta Redux', es: '+ Delta Redux', ja: '+ Redux差分' },
   'no-3d build': { fr: 'Build sans 3D', it: 'Build senza 3D', es: 'Build sin 3D', ja: '3Dなしビルド' },
-  'cascade white 2 rom': { fr: 'ROM Cascade White 2', it: 'ROM Cascade White 2', es: 'ROM Cascade White 2', ja: 'Cascade White 2 ROM' },
   '3-way merge delta': { fr: 'Delta fusion 3 voies', it: 'Delta merge 3 vie', es: 'Delta fusión 3 vías', ja: '3ウェイ統合差分' },
   'full redux + 3d bgs': { fr: 'Redux complet + Fonds 3D', it: 'Redux completo + Sfondi 3D', es: 'Redux completo + Fondos 3D', ja: '完全版Redux + 3D背景' },
   'use custom local patch →': { fr: 'Utiliser un patch local →', it: 'Usa patch locale →', es: 'Usar parche local →', ja: 'ローカルパッチを使用 →' },
@@ -591,8 +584,7 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
       : (lang === 'ja' ? '差分' : 'Delta');
     return `${lbl} ${m[2]}`;
   }
-  // "Base: Black 2 (IREO)" / "Base: Cascade White 2 (IRDO)"
-  if ((m = s.match(/^Base:\s*(Black 2|Cascade White 2)\s*\(([^)]+)\)$/i))) {
+  if ((m = s.match(/^Base:\s*(Black 2)\s*\(([^)]+)\)$/i))) {
     const name = m[1].toLowerCase() === 'black 2'
       ? (lang === 'fr' ? 'Noir 2' : lang === 'it' ? 'Nero 2' : lang === 'es' ? 'Negro 2' : 'ブラック2')
       : m[1];
@@ -609,7 +601,6 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
       : '';
     return `${verb} ${what}${suf}`;
   }
-  // "2A. Cascade White 2 v0.1.82 ROM" / "2A. Base Pokémon Black 2 ROM" / "2B. Boundless Black 2 v1.1.0 Patch"
   if ((m = s.match(/^(2[AB])\.\s*(.+)$/i))) {
     const step = m[1].toUpperCase();
     const rest = m[2].trim();
@@ -618,9 +609,6 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
         : lang === 'it' ? `${step}. ROM base Pokémon Nero 2`
         : lang === 'es' ? `${step}. ROM base Pokémon Negro 2`
         : `${step}. ベース ポケットモンスター ブラック2 ROM`;
-    }
-    if (/^Cascade White 2 v0\.1\.82 ROM$/i.test(rest)) {
-      return lang === 'ja' ? `${step}. Cascade White 2 v0.1.82 ROM` : `${step}. ROM Cascade White 2 v0.1.82`;
     }
     if (/^Boundless Black 2 v1\.1\.0 Patch$/i.test(rest)) {
       return lang === 'fr' ? `${step}. Patch Boundless Black 2 v1.1.0`

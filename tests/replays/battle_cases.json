@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "iron-fist-drain-punch",
-      "description": "Verify Iron Fist (#89, 1.3x punch boost) + Drain Punch (#409) deals strong damage and heals player.",
+      "description": "Verify Iron Fist (#89, native punch boost) + Drain Punch (#409) deals strong damage and heals player.",
       "tags": ["abilities", "moves", "smoke"],
       "player_mon_id": "player",
       "foe_mon_id": "foe_0",
@@ -32,22 +32,6 @@
       "turns": [{"action": "fight", "move": 0, "target": "self"}],
       "assert": {
         "player_stat_stage": {"atk": 2},
-        "no_crash": true
-      }
-    },
-    {
-      "id": "heatproof-burn-immunity",
-      "description": "Verify Boundless deterministic Heatproof (#85) grants full Burn immunity against Will-O-Wisp (#261).",
-      "tags": ["abilities", "smoke"],
-      "player_mon_id": "player",
-      "foe_mon_id": "foe_0",
-      "patch_mons": {
-        "player": {"moves": [261, 33, 33, 33], "max_hp": 300, "hp": 300, "stats": {"spe": 200}, "clear_conditions": true},
-        "foe_0": {"ability": 85, "types": [0, 0], "max_hp": 400, "hp": 400, "stats": {"spe": 20}, "clear_conditions": true}
-      },
-      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
-      "assert": {
-        "foe_no_condition": "brn",
         "no_crash": true
       }
     },
@@ -82,6 +66,117 @@
       "assert": {
         "foe_hp_dropped": true,
         "min_damage": 68,
+        "no_crash": true
+      }
+    },
+    {
+      "id": "ai-avoid-volt-absorb-thunderbolt",
+      "description": "Enemy AI should prefer Tackle over Thunderbolt into Volt Absorb (Op81 immunity penalty).",
+      "tags": ["ai", "smoke"],
+      "player_mon_id": "player",
+      "foe_mon_id": "foe_0",
+      "patch_mons": {
+        "player": {
+          "ability": 10,
+          "types": [12, 12],
+          "moves": [150, 150, 150, 150],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {"def": 120, "spd": 120, "spe": 1},
+          "clear_conditions": true
+        },
+        "foe_0": {
+          "types": [0, 0],
+          "moves": [85, 33, 33, 33],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {"atk": 180, "spa": 180, "spe": 200},
+          "clear_conditions": true
+        },
+        "foe_1": {
+          "moves": [150, 150, 150, 150],
+          "stats": {"spe": 1},
+          "clear_conditions": true
+        }
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "self"}],
+      "assert": {
+        "foe_previous_move_not": 85,
+        "foe_previous_move_in": [33],
+        "no_crash": true
+      }
+    },
+    {
+      "id": "ai-avoid-good-as-gold-thunder-wave",
+      "description": "Enemy AI should prefer Tackle over Thunder Wave into Good as Gold.",
+      "tags": ["ai", "smoke"],
+      "player_mon_id": "player",
+      "foe_mon_id": "foe_0",
+      "patch_mons": {
+        "player": {
+          "ability": 283,
+          "types": [0, 0],
+          "moves": [150, 150, 150, 150],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {"def": 120, "spd": 120, "spe": 1},
+          "clear_conditions": true
+        },
+        "foe_0": {
+          "types": [0, 0],
+          "moves": [86, 33, 33, 33],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {"atk": 180, "spe": 200},
+          "clear_conditions": true
+        },
+        "foe_1": {
+          "moves": [150, 150, 150, 150],
+          "stats": {"spe": 1},
+          "clear_conditions": true
+        }
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "self"}],
+      "assert": {
+        "foe_previous_move_not": 86,
+        "foe_previous_move_in": [33],
+        "no_crash": true
+      }
+    },
+    {
+      "id": "ai-ko-low-hp-player",
+      "description": "Enemy AI should OHKO a 1-HP player with its damaging move (forecast KO path).",
+      "tags": ["ai", "smoke"],
+      "player_mon_id": "player",
+      "foe_mon_id": "foe_0",
+      "patch_mons": {
+        "player": {
+          "types": [0, 0],
+          "moves": [150, 150, 150, 150],
+          "max_hp": 300,
+          "hp": 1,
+          "stats": {"def": 40, "spd": 40, "spe": 1},
+          "clear_conditions": true
+        },
+        "foe_0": {
+          "types": [0, 0],
+          "moves": [33, 33, 33, 33],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {"atk": 200, "spe": 200},
+          "clear_conditions": true
+        },
+        "foe_1": {
+          "moves": [150, 150, 150, 150],
+          "stats": {"spe": 1},
+          "clear_conditions": true
+        }
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "self"}],
+      "assert": {
+        "player_fainted": true,
+        "foe_previous_move": 33,
+        "min_damage_taken": 1,
         "no_crash": true
       }
     }

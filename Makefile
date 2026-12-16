@@ -12,7 +12,7 @@ ARM_LD      ?= $(LLVM_SEARCH)ld.lld
 ARM_OBJCOPY ?= $(LLVM_SEARCH)llvm-objcopy
 LLVM_NM     ?= $(LLVM_SEARCH)llvm-nm
 
-# Auto-detect local clean vanilla ROMs & untracked Cascade White 2 patch (prefer repo-local roms/ & patches/local/, including main checkout when in a linked worktree, then ~/ROMS)
+# Auto-detect local clean vanilla ROMs (prefer repo-local roms/ & patches/local/, including main checkout when in a linked worktree, then ~/ROMS)
 MAIN_REPO   := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null); if [ "$$d" = ".git" ]; then pwd; elif [ -n "$$d" ]; then dirname "$$d"; fi)
 BLACK2_ROM  ?= $(shell for p in \
 	"roms/Pokémon Black 2 (USA, Europe).nds" \
@@ -36,23 +36,14 @@ WHITE2_ROM  ?= $(shell for p in \
 	[ -f "$$p" ] && echo "$$p" && break; done)
 
 BB2_PATCH   := patches/upstream/boundless-black-2-v1.1.0.xdelta
-CW_PATCH    ?= $(shell for p in \
-	"patches/local/CascadeWhitePatch_0.1.82.xdelta" \
-	"$(MAIN_REPO)/patches/local/CascadeWhitePatch_0.1.82.xdelta"; do \
-	[ -f "$$p" ] && echo "$$p" && break; done)
-ifeq ($(strip $(CW_PATCH)),)
-CW_PATCH    := patches/local/CascadeWhitePatch_0.1.82.xdelta
-endif
-
 BB2_ROM        := roms/boundless_black2.nds
-CW_ROM         := roms/cascade_white.nds
 ENH_ROM        := roms/boundless_black2_enhanced.nds
 ENH_NO3D_ROM   := roms/boundless_black2_enhanced_no3d.nds
 REDUX_ROM      := build/bb2_enhanced_redux.nds
 REDUX_NO3D_ROM := build/bb2_enhanced_redux_no3d.nds
 
-OUT_BB2_XDELTA        := output/boundless-black-2-v1.1.0-cascade-features.xdelta
-OUT_B2_XDELTA         := output/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta
+OUT_BB2_XDELTA        := output/boundless-black-2-v1.1.0-enhanced.xdelta
+OUT_B2_XDELTA         := output/boundless-black-2-v1.1.0-enhanced-from-black2.xdelta
 OUT_B2_NO3D_XDELTA    := output/boundless-black-2-v1.1.0-enhanced-no3d-from-black2.xdelta
 OUT_REDUX_XDELTA      := output/boundless-black2-redux.xdelta
 OUT_REDUX_NO3D_XDELTA := output/boundless-black2-redux-no3d.xdelta
@@ -61,7 +52,7 @@ CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreesta
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto
 
 .NOTPARALLEL:
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
@@ -69,7 +60,7 @@ help:
 	@echo "  make research-charts  Regenerate Unbound/Heartfelt HTML + JSON + stats MD (needs local sqlite)"
 	@echo "  make research-stats   Regenerate tracked_hacks_stats.json (needs local sqlite)"
 	@echo "  make setup            Create .venv and install Python dependencies (ndspy, capstone, pillow)"
-	@echo "  make base-roms        Generate roms/boundless_black2.nds and roms/cascade_white.nds from vanilla ROMs"
+	@echo "  make base-roms        Generate roms/boundless_black2.nds from vanilla ROMs"
 	@echo "  make dev              Fast dev iteration: payload -> rom -> redux -> verify-redux -> handoff (no slow -9 xdelta)"
 	@echo "  make release          Full release build: Layer 1 (incl. built-in Nuzlocke) + Redux + round-trip xdeltas + handoff"
 	@echo "  make handoff          Emit/refresh output/handoff.json build contract for bw2-3ds (cached, <50ms)"
@@ -82,7 +73,7 @@ help:
 	@echo "  make verify-docs      Verify single-source documentation parity across README and docs/"
 	@echo "  make payload          Compile per-feature ARM9/overlay C & asm -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin"
 	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds, incl. opt-in Nuzlocke)"
-	@echo "  make rom-no3d         Build Layer 1 Base Enhanced ROM without Cascade White 3D backgrounds (roms/boundless_black2_enhanced_no3d.nds)"
+	@echo "  make rom-no3d         Build Layer 1 Base Enhanced ROM with native battle backgrounds (roms/boundless_black2_enhanced_no3d.nds)"
 	@echo "  make verify           Run exhaustive verification on Layer 1 Base ROM"
 	@echo "  make verify-no3d      Run exhaustive verification on Layer 1 No-3D Base ROM"
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
@@ -98,9 +89,9 @@ help:
 	@echo "  make guide-pages      Unpack committed ROM snapshot & build Svelte 5 PWA with Bun (no .nds ROM required)"
 	@echo "  make serve-pages      Build & preview the production Svelte 5 PWA locally on http://127.0.0.1:4173"
 	@echo "  make web-dev          Start Vite HMR dev server for editing Svelte/CSS/TS live (http://localhost:5173)"
-	@echo "  make release-cia      Full multi-level release: Level 1 (No-3D vs Black 2) + Level 2 (Full 3D vs Cascade White 2) NDS & 3DS CIA web patches"
+	@echo "  make release-cia      Build NDS & 3DS CIA web patches from clean Black 2"
 	@echo "  make release-cia-local Same as release-cia + stages local chunks in web/public/patcher/releases/ for instant preview"
-	@echo "  make release-web      Multi-level NDS ROM web patches only (Level 1 No-3D vs Black 2 + Level 2 Full 3D vs Cascade White 2)"
+	@echo "  make release-web      Build NDS ROM web patches from clean Black 2"
 	@echo "  make release-web-local Same as release-web + stages local chunks in web/public/patcher/releases/ for instant preview"
 	@echo "  make check-patches    Verify all tracked base patches & submodules against patches/manifest.json"
 	@echo "  make update-upstream  Fetch latest upstream git submodules (Collection + OST) and report changes"
@@ -149,18 +140,15 @@ setup:
 base-roms:
 	@mkdir -p roms
 	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found at: $(BLACK2_ROM)" && echo "Place it in roms/ or pass BLACK2_ROM=/path/to/Black2.nds" && exit 1)
-	@test -f "$(WHITE2_ROM)" || (echo "ERROR: Clean White 2 ROM not found at: $(WHITE2_ROM)" && echo "Place it in roms/ or pass WHITE2_ROM=/path/to/White2.nds" && exit 1)
-	@test -f "$(CW_PATCH)" || (echo "ERROR: Cascade White 2 patch not found at: $(CW_PATCH)" && echo "Place CascadeWhitePatch_0.1.82.xdelta in patches/local/ or pass CW_PATCH=/path/to/CascadeWhitePatch_0.1.82.xdelta" && exit 1)
 	@echo "Patching clean Black 2 -> $(BB2_ROM)..."
 	$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(BB2_PATCH)" "$(BB2_ROM)"
-	@echo "Patching clean White 2 -> $(CW_ROM)..."
-	$(XDELTA3) -f -d -B 536870912 -s "$(WHITE2_ROM)" "$(CW_PATCH)" "$(CW_ROM)"
 	@echo "Base ROMs generated successfully."
 
-PAYLOAD_OBJS := \
+-include $(LOCAL_FEATURES_MK)
+
+PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) \
 	build/trampolines.o \
 	build/battle_scan.o \
-	build/battle_bg_3d.o \
 	build/difficulty_rules.o \
 	build/overworld_qol.o \
 	build/quick_save.o \
@@ -168,17 +156,13 @@ PAYLOAD_OBJS := \
 	build/ui_themes.o \
 	build/mega_pokedex.o \
 	build/stability_fixes.o \
-	build/ai_overhaul.o \
-	build/ability_modernization.o \
+	build/battle_ai_policy.o \
+	build/battle_ai.o \
 	build/battle_info.o \
 	build/capture_swap.o \
 	build/bw1_trainers.o
 
 build/battle_scan.o: src/battle_scan.c src/bw2_addrs.h
-	@mkdir -p build
-	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
-
-build/battle_bg_3d.o: src/battle_bg_3d.c src/bw2_addrs.h src/zone_bg_table.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
@@ -210,11 +194,11 @@ build/stability_fixes.o: src/stability_fixes.c src/bw2_addrs.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/ai_overhaul.o: src/ai_overhaul.c
+build/battle_ai_policy.o: src/battle_ai_policy.c src/battle_ai_policy.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/ability_modernization.o: src/ability_modernization.c
+build/battle_ai.o: src/battle_ai.c src/battle_ai_policy.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
@@ -234,8 +218,12 @@ build/trampolines.o: src/trampolines.s
 	@mkdir -p build
 	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
 
-build/payload.elf: $(PAYLOAD_OBJS) src/linker.ld
+.PHONY: force-payload-link
+force-payload-link:
+
+build/payload.elf: $(PAYLOAD_OBJS) src/linker.ld force-payload-link
 	$(ARM_LD) -T src/linker.ld $(PAYLOAD_OBJS) -o $@
+	@python3 -c 'import os,pathlib; pathlib.Path("build/payload-extension.txt").write_text(os.environ.get("BOUNDLESS_LOCAL_EXTENSION", ""))'
 
 build/payload.bin: build/payload.elf
 	$(ARM_OBJCOPY) -O binary $< $@
@@ -296,11 +284,11 @@ build/dexnav_panel.bin: build/dexnav_panel.elf
 payload: build/payload.bin build/ov140_ext.bin build/pokedex_ext.bin build/dexnav_app.bin build/dexnav_panel.bin
 
 rom: payload
-	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
+	@test -f "$(BB2_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py
 
 rom-no3d: payload
-	@test -f "$(BB2_ROM)" && test -f "$(CW_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
+	@test -f "$(BB2_ROM)" || (echo "ERROR: Missing base ROMs in roms/. Run 'make base-roms' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/build_patch.py --no-3d-bgs --out "$(ENH_NO3D_ROM)"
 
 verify:
@@ -309,13 +297,30 @@ verify:
 verify-no3d:
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --no-3d-bgs --rom "$(ENH_NO3D_ROM)"
 
+build/redux_abilities.o: src/redux_abilities.c src/redux_abilities.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/redux_abilities_native.o: src/redux_abilities_native.c src/redux_abilities.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/redux_abilities.elf: build/redux_abilities.o build/redux_abilities_native.o src/redux_abilities.ld
+	$(ARM_LD) -T src/redux_abilities.ld build/redux_abilities.o build/redux_abilities_native.o -o $@
+
+build/redux_abilities.bin: build/redux_abilities.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+
+.PHONY: redux-abilities
+redux-abilities: build/redux_abilities.bin
+
 validate-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 
 verify-docs:
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
 
-test-redux:
+test-redux: redux-abilities
 	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_gates.py -v
 
 test-web:
@@ -329,25 +334,27 @@ test-fast:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
+		tests.test_battle_ai_policy \
+		tests.test_redux_abilities \
 		tests.test_redux_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
 		tests.test_redux_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
 		tests.test_redux_gates.TestReduxGates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
 		tests.test_redux_gates.TestReduxGates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
 		tests.test_redux_gates.TestReduxGates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
 
-redux:
+redux: redux-abilities
 	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_ROM)" --out "$(REDUX_ROM)"
 
-redux-no3d:
+redux-no3d: redux-abilities
 	@test -f "$(ENH_NO3D_ROM)" || (echo "ERROR: $(ENH_NO3D_ROM) not found. Run 'make rom-no3d' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/build_redux.py --base "$(ENH_NO3D_ROM)" --out "$(REDUX_NO3D_ROM)"
 
-verify-redux:
+verify-redux: redux-abilities
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
 
-verify-redux-no3d:
+verify-redux-no3d: redux-abilities
 	@test -f "$(REDUX_NO3D_ROM)" || (echo "ERROR: $(REDUX_NO3D_ROM) not found. Run 'make redux-no3d' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/verify_rom.py --rom "$(REDUX_NO3D_ROM)" --with-redux --no-3d-bgs
 
@@ -452,7 +459,6 @@ release-cia:
 	"$$PY" tools/release_cia.py \
 		$(if $(BW2_3DS_DIR),--bw2-3ds "$(BW2_3DS_DIR)") \
 		--vanilla-rom "$(BLACK2_ROM)" \
-		--cascade-rom "$(CW_ROM)" \
 		$(if $(CIA_BASE_URL),--base-url "$(CIA_BASE_URL)") \
 		--include-nds \
 		--include-vanilla-cia \
@@ -464,7 +470,6 @@ release-cia-local:
 	"$$PY" tools/release_cia.py \
 		$(if $(BW2_3DS_DIR),--bw2-3ds "$(BW2_3DS_DIR)") \
 		--vanilla-rom "$(BLACK2_ROM)" \
-		--cascade-rom "$(CW_ROM)" \
 		--include-nds \
 		--include-vanilla-cia \
 		--stage-web-public \
@@ -475,7 +480,6 @@ release-web:
 	"$$PY" tools/release_cia.py \
 		--nds-only \
 		--vanilla-rom "$(BLACK2_ROM)" \
-		--cascade-rom "$(CW_ROM)" \
 		$(if $(CIA_BASE_URL),--base-url "$(CIA_BASE_URL)") \
 		$(CIA_FLAGS)
 
@@ -484,7 +488,6 @@ release-web-local:
 	"$$PY" tools/release_cia.py \
 		--nds-only \
 		--vanilla-rom "$(BLACK2_ROM)" \
-		--cascade-rom "$(CW_ROM)" \
 		--stage-web-public \
 		$(CIA_FLAGS)
 

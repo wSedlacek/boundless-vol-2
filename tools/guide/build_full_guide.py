@@ -356,7 +356,7 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
         ent = zd[z * 48:(z + 1) * 48]
         scr_id = struct.unpack_from('<H', ent, 0x06)[0]
         nid = struct.unpack_from('<H', ent, 0x1A)[0] & 0x3FF
-        nm = loc_names[nid] if nid < len(loc_names) else f'Zone {z}'
+        nm = loc_names[nid] if nid < len(loc_names) else 'Unknown Area'
         if nm == 'Victory Road':
             nm = 'Johto Victory Road' if z >= 1000 else 'Unova Victory Road'
         scr_to_zones[scr_id].append((z, nm))
@@ -2277,6 +2277,9 @@ def main() -> None:
     pg_return_maps_ordered: list[dict] = []
     maps_by_ch: dict[str, list[dict]] = defaultdict(list)
     map_img_b64: dict[str, str] = {}
+    # Building interior maps (modal-only: never rendered as chapter spreads)
+    interior_manifest: list[dict] = []
+    interiors_by_parent: dict[int, list[dict]] = defaultdict(list)
     def _declutter_map_pins(mm: dict) -> None:
         """Deduplicate multi-tile identical event strips, bundle same-tile NPC gifts,
         and separate any remaining overlapping pins with deterministic collision repulsion
@@ -2836,6 +2839,9 @@ def main() -> None:
 
         for mm in raw_manifest:
             zid_raw = int(mm['zid'])
+            if mm.get('interior'):
+                interior_manifest.append(mm)
+                continue
             if zid_raw in _MAP_CHAPTER_RELOCATE:
                 mm['ch'] = _MAP_CHAPTER_RELOCATE[zid_raw]
 
@@ -3378,6 +3384,24 @@ def main() -> None:
                 if pin.get('it'):
                     get_item_icon(pin['it'])
 
+        # Register modal-only building interiors (images + item icons; decluttered like route maps)
+        _int_kept: list[dict] = []
+        for _imm in interior_manifest:
+            _ip = MAPS_DIR / _imm['file']
+            if not _ip.exists():
+                continue
+            _declutter_map_pins(_imm)
+            map_img_b64[str(_imm['zid'])] = str(_ip)
+            for pin in _imm.get('pins', []):
+                if pin.get('it'):
+                    get_item_icon(pin['it'])
+                for _bl, bit in pin.get('its', []):
+                    if bit:
+                        get_item_icon(bit)
+            _int_kept.append(_imm)
+            interiors_by_parent[int(_imm.get('parent_zid', 0))].append(_imm)
+        interior_manifest = _int_kept
+
         # Normalize, deduplicate, chronologically order & wire EVERY map `k == 'event'` pin to its woven walkthrough beat!
         woven_events_by_ch: dict[str, list[dict]] = defaultdict(list)
         all_expected_event_pins: list[tuple[int, str, str, str, str]] = []  # (zid, code, label, anchor, ch)
@@ -3914,6 +3938,13 @@ def main() -> None:
         1051: ('🏛 Team Rocket HQ — Mahogany Basement', 'Team Rocket HQ', [1148, 1149, 1168, 1169, 1172, 1173, 1174, 1177, 1178]),
     }
 
+    # Trainers owned by scripted mini-boss / story dossier cards (NPC-script battles now also pin as map trainers;
+    # keep them out of the generic route trainer strip so their dedicated cards & anchors still render)
+    _scripted_story_tids: set[int] = {
+        int(_t) for _scl in list(SCRIPTED_ENCOUNTERS.values()) + list(CHAPTER_STORY_DOSSIERS.values())
+        for _sc in _scl for _t in (_sc.get('tids') or [])
+    }
+
     def render_map_interior_trainers(parent_zid: int) -> str:
         spec = MAP_INTERIOR_TRAINERS.get(int(parent_zid))
         if not spec:
@@ -4106,8 +4137,26 @@ def main() -> None:
                 '<div class="ak-sec"><div class="ak-hdr">🏛 Castelia City Buildings &amp; Landmarks (14)</div>'
                 + ''.join(_c_dir_row(*r, href=('#zone-32601' if r[0] == 'N3' else ('#boss-burgh' if r[0] == 'B1' else ('#zone-155' if r[0] == 'SKY' else '')))) for r in castelia_dir) + '</div>'
                 '<div class="ak-sec"><div class="ak-hdr">⚓ South Waterfront Piers (Exact West → East Order)</div>'
-                + ''.join(_c_dir_row(*r, href=('#zone-495' if r[0] == 'P5' else ('#zone-448' if r[0] == 'P3' else ('#app-legends' if r[0] == 'P1' else '')))) for r in castelia_piers) + '</div>'
+                + ''.join(_c_dir_row(*r, href=('#zone-495' if r[0] == 'P5' else ('#zone-448' if r[0] == 'P3' else ('#leg-494-0' if r[0] == 'P1' else '')))) for r in castelia_piers) + '</div>'
             )
+            # Castelia building interiors (modal-only 3D maps with trainers & items)
+            _cast_ints = [im for im in interiors_by_parent.get(32, []) if not im.get('floors') or im['floors'][0]['z'] == im['zid']]
+            if _cast_ints:
+                _ci_rows = []
+                for _ci_n, _cim in enumerate(_cast_ints, start=1):
+                    _ci_tr = sum(1 for _pp in _cim['pins'] if _pp.get('k') == 'trainer')
+                    _ci_it = sum(1 for _pp in _cim['pins'] if _pp.get('k') in ('item', 'hidden'))
+                    _ci_sub = ' · '.join(x for x in (f'{_ci_tr} Trainers' if _ci_tr else '', f'{_ci_it} Items' if _ci_it else '') if x) or 'Interior map'
+                    _ci_rows.append(
+                        f'<div class="ak-row ak-jump" onclick="openInteriorMap({int(_cim["zid"])})">'
+                        f'<span class="ak-code" style="background:#0e7490;color:#ecfeff">B{_ci_n}</span>'
+                        f'<div><span class="ak-link"><b>{html.escape(_cim["title"])}</b></span>'
+                        f'<span class="ak-sub">{html.escape(_ci_sub)} · Open map →</span></div></div>'
+                    )
+                c_key_html += (
+                    f'<div class="ak-sec"><div class="ak-hdr">🏠 Buildings &amp; Interiors ({len(_ci_rows)})</div>'
+                    f'<div class="ak-rows">{"".join(_ci_rows)}</div></div>'
+                )
             castelia_svg = (
                 '<svg class="castelia-svg" viewBox="0 0 700 548" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Castelia City ROM-Verified Top-Down Map">'
                 '<defs>'
@@ -4157,7 +4206,7 @@ def main() -> None:
                 '<text x="656" y="410" text-anchor="middle" fill="#99f6e4" font-size="7.8" font-weight="800">BRIDGE →</text>'
                 '<text x="656" y="424" text-anchor="middle" fill="#fde047" font-size="7.6" font-weight="900">🤡 CLOWN</text></g>'
                 # 5 South Piers (EXACT ROM ORDER West -> East: Liberty, Unity, Prime, Cruise, Thumb)
-                '<g class="cm-node" data-cid="P1" style="cursor:pointer" onclick="scrollToMapTarget(\'app-legends\')"><rect x="30" y="432" width="108" height="82" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="84" y="454" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P1 · LIBERTY</text><text x="84" y="467" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER (Far West)</text><text x="84" y="484" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">Victini / Shaymin</text><text x="84" y="496" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">&amp; Mew Boats</text></g>'
+                '<g class="cm-node" data-cid="P1" style="cursor:pointer" onclick="scrollToMapTarget(\'leg-494-0\')"><rect x="30" y="432" width="108" height="82" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="84" y="454" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P1 · LIBERTY</text><text x="84" y="467" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER (Far West)</text><text x="84" y="484" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">Victini / Shaymin</text><text x="84" y="496" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">&amp; Mew Boats</text></g>'
                 '<g class="cm-node" data-cid="P2"><rect x="160" y="432" width="104" height="74" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="212" y="456" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P2 · UNITY</text><text x="212" y="470" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER</text><text x="212" y="486" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">Unity Tower</text></g>'
                 '<g class="cm-node" data-cid="P3" style="cursor:pointer" onclick="scrollToMapTarget(\'zone-448\')"><rect x="288" y="432" width="110" height="78" rx="5" fill="#94a3b8" stroke="#fde047" stroke-width="1.8"/><text x="343" y="455" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P3 · PRIME</text><text x="343" y="469" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER (Center)</text><text x="343" y="486" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">Virbank Ferry</text><text x="343" y="498" text-anchor="middle" fill="#1e3a8a" font-size="7.8" font-weight="800">Arrival Dock</text></g>'
                 '<g class="cm-node" data-cid="P4"><rect x="422" y="432" width="104" height="74" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="474" y="456" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P4 · CRUISE</text><text x="474" y="470" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">DOCK</text><text x="474" y="486" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">Royal Unova</text></g>'
@@ -4170,7 +4219,7 @@ def main() -> None:
                 '<text x="49" y="272" text-anchor="middle" fill="#e9d5ff" font-size="7.6" font-weight="700">1F Massage Girl</text>'
                 '<text x="49" y="285" text-anchor="middle" fill="#a7f3d0" font-size="7.6" font-weight="800">3F Amanita Lab</text>'
                 '<text x="49" y="297" text-anchor="middle" fill="#d1fae5" font-size="7.2">(Ch.10 HA Eevee)</text></g>'
-                '<g class="cm-node" data-cid="B1" style="cursor:pointer" onclick="scrollToMapTarget(\'boss-burgh\')">'
+                '<g class="cm-node" data-cid="B1" style="cursor:pointer" onclick="openInteriorMap(29)">'
                 '<rect x="122" y="250" width="66" height="68" rx="7" fill="#dc2626" stroke="#fef08a" stroke-width="2.5"/>'
                 '<text x="155" y="271" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="900">B1 · GYM</text>'
                 '<text x="155" y="285" text-anchor="middle" fill="#fef08a" font-size="8.2" font-weight="800">Burgh Lv24</text>'
@@ -4240,7 +4289,7 @@ def main() -> None:
                 '<div class="cp-hdr">🕸 Castelia Gym Maze (<code>B1</code>)</div>'
                 '<ol class="cp-steps">'
                 '<li><b>1F Entrance:</b> Talk to Clyde for Fresh Water &amp; Burgh’s Mega Scizor briefing, then step into the <b>center white cocoon</b> to launch up to 2F.</li>'
-                '<li><b>2F Web Platforms:</b> Walk along the silk bridges past the first Harlequins (<code>tr_734–737</code>) — take the <b>left cocoon</b> to clear the west platform, or cross right into the <b>far-right upper cocoon</b> to ascend to 3F.</li>'
+                '<li><b>2F Web Platforms:</b> Walk along the silk bridges past the first Harlequins — take the <b>left cocoon</b> to clear the west platform, or cross right into the <b>far-right upper cocoon</b> to ascend to 3F.</li>'
                 '<li><b>3F → Burgh’s Studio:</b> Follow the elevated web walkway to the <b>central golden cocoon</b> — it fires you directly onto Burgh’s art studio floor (Cap Lv 24, Mega Scizor → <b>Scizorite</b>!).</li>'
                 '</ol></div>'
                 '</div>'
@@ -4249,10 +4298,8 @@ def main() -> None:
                 '<article class="route-spread" id="zone-32" data-zid="32">'
                 '<div class="rs-main-sec">'
                 '<div class="rs-hdr"><div class="rs-hdr-left">'
-                '<h4 class="rs-title">Castelia City — ROM-Verified Master City Map &amp; Building Directory</h4>'
-                '<span class="rs-sub">All 5 Piers (West → East), 4 Radial Streets, North Boulevard, Secret Game Corner &amp; Harlequin Hunt</span>'
-                '<span class="rs-zid">Zones #28–#36</span>'
-                '<span class="rs-chips"><span class="mt-c mt-ev">🏛14 Bldgs</span><span class="mt-c mt-st">🤡6 Clowns</span><span class="mt-c mt-hi">⚓5 Piers</span></span>'
+                '<h4 class="rs-title">Castelia City — Master City Map</h4>'
+                '<span class="rs-chips"><span class="mt-c mt-ev">🏛14</span><span class="mt-c mt-st">🤡6</span><span class="mt-c mt-hi">⚓5</span></span>'
                 '</div></div>'
                 '<div class="rs-body">'
                 f'<div class="atlas-stage-col">{castelia_svg}</div>'
@@ -4276,6 +4323,7 @@ def main() -> None:
             nh = sum(1 for p in pins if p['k'] == 'hidden')
             nl = sum(1 for p in pins if p['k'] == 'later')
             ng = sum(1 for p in pins if p['k'] == 'grotto')
+            nb_int = sum(1 for p in pins if p['k'] == 'interior')
             chips = []
             if ne: chips.append(f'<span class="mt-c mt-ev">⚡{ne}</span>')
             if ns: chips.append(f'<span class="mt-c mt-st">★{ns}</span>')
@@ -4284,6 +4332,7 @@ def main() -> None:
             if nl: chips.append(f'<span class="mt-c mt-lt" title="Return later with HM">🌊{nl}</span>')
             if nt: chips.append(f'<span class="mt-c mt-tr">⚔{nt}</span>')
             if ng: chips.append(f'<span class="mt-c mt-gr">🌿{ng}</span>')
+            if nb_int: chips.append(f'<span class="mt-c mt-bd" title="Buildings with interior maps">🏠{nb_int}</span>')
             chips_str = ''.join(chips)
 
             def _short_jump_title(raw_t: str) -> str:
@@ -4326,10 +4375,14 @@ def main() -> None:
                     pcls, inner = 'atlas-pin ap-postgame', html.escape(code or '🔒') + tag
                 elif k == 'grotto':
                     pcls, inner = 'atlas-pin ap-grotto', html.escape(code or 'G')
+                elif k == 'interior':
+                    pcls, inner = 'atlas-pin ap-interior', html.escape(code or 'B') + tag
                 else:
                     pcls, inner = 'atlas-pin ap-warp', html.escape(lbl)
                 pin_click = ''
-                if k == 'trainer' and int(p.get('id', 0)) > 0:
+                if k == 'interior' and p.get('iz'):
+                    pin_click = f' onclick="event.stopPropagation();hideAtlasTip();openInteriorMap({int(p["iz"])})"'
+                elif k == 'trainer' and int(p.get('id', 0)) > 0:
                     pin_click = f' onclick="event.stopPropagation();scrollToMapTrainer({zid},{int(p["id"])})"'
                 elif k == 'event' and p.get('ea'):
                     pin_click = f' onclick="event.stopPropagation();scrollToMapTarget(\'{html.escape(str(p["ea"]))}\')"'
@@ -4431,6 +4484,7 @@ def main() -> None:
                 gr_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'grotto']
                 tr_p_l = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'trainer']
                 wp_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'warp']
+                bd_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'interior']
 
                 def _est_h(rows_subs: list[str]) -> float:
                     h = 1.3
@@ -4501,10 +4555,20 @@ def main() -> None:
                         f'<div class="ak-rows">{"".join(pg_rows)}</div></div>'
                     ))
                 if gr_p:
+                    _zone_gr_map = {
+                        445: (0,), 329: (1,), 385: (2,), 331: (3, 5), 387: (4,),
+                        37002: (6, 13), 337: (7,), 348: (8,), 232: (9,), 154: (10,),
+                        321: (11, 18), 376: (12, 19), 15502: (14,), 474: (15,), 475: (16,), 319: (17,),
+                    }
+                    _z_gids = _zone_gr_map.get(int(zid), ())
+                    gr_rows_html = []
+                    for _gi, (p, i) in enumerate(gr_p):
+                        _gr_href = f'#grotto-{_z_gids[min(_gi, len(_z_gids) - 1)]}' if _z_gids else '#app-grottos'
+                        gr_rows_html.append(_key_row(p, i, '#7c3aed', '#fff', 'Jump to Appendix B for HA Spawns & Loot', _gr_href, trk_key=f'mp:{zid}:{i}'))
                     gr_subs = ['Jump to Appendix B for HA Spawns & Loot' for _ in gr_p]
                     kp.append((_est_h(gr_subs),
                         f'<div class="ak-sec"><div class="ak-hdr">🌿 Hidden Grottos ({len(gr_p)})</div>'
-                        f'<div class="ak-rows">{"".join(_key_row(p, i, "#7c3aed", "#fff", "Jump to Appendix B for HA Spawns & Loot", "#app-grottos", trk_key=f"mp:{zid}:{i}") for p, i in gr_p)}</div></div>'
+                        f'<div class="ak-rows">{"".join(gr_rows_html)}</div></div>'
                     ))
                 if tr_p_l:
                     tr_key_rows = []
@@ -4519,6 +4583,18 @@ def main() -> None:
                     kp.append((_est_h(tr_subs),
                         f'<div class="ak-sec"><div class="ak-hdr">⚔ Overworld Trainers ({len(tr_p_l)})</div>'
                         f'<div class="ak-rows">{"".join(tr_key_rows)}</div></div>'
+                    ))
+                if bd_p:
+                    bd_rows = []
+                    bd_subs = []
+                    for p, i in bd_p:
+                        sub_b = (p.get('s') or 'Interior map') + ' · Open map →'
+                        bd_subs.append(sub_b)
+                        oc_b = f'event.preventDefault();openInteriorMap({int(p.get("iz", 0))})'
+                        bd_rows.append(_key_row(p, i, '#0e7490', '#ecfeff', sub_b, onclick_js=oc_b))
+                    kp.append((_est_h(bd_subs),
+                        f'<div class="ak-sec"><div class="ak-hdr">🏠 Buildings &amp; Interiors ({len(bd_p)})</div>'
+                        f'<div class="ak-rows">{"".join(bd_rows)}</div></div>'
                     ))
                 if wp_p:
                     wp_rows = []
@@ -4609,7 +4685,7 @@ def main() -> None:
             seen_z_tids: set[int] = set()
             for p, pi in tr_p:
                 tid = int(p.get('id', 0))
-                if tid <= 0 or tid in seen_z_tids or tid in rendered_trainer_ids:
+                if tid <= 0 or tid in seen_z_tids or tid in rendered_trainer_ids or tid in _scripted_story_tids:
                     continue
                 seen_z_tids.add(tid)
                 t_obj = all_tr_by_id.get(tid) or get_live_trainer(tid)
@@ -4709,10 +4785,7 @@ def main() -> None:
                 if is_join_avenue else html.escape(mm['subtitle'])
             )
             card_zid_html = f'Zones #490–#491' if is_join_avenue else f'Zone #{disp_zid}'
-            card_chips_html = (
-                f'{chips_str}<span class="mt-c mt-ev">🏬8 Shop Types</span><span class="mt-c mt-it">🏆Max Rank 10</span><span class="mt-c mt-hi">🎲Daily Visitors</span>'
-                if is_join_avenue else chips_str
-            )
+            card_chips_html = chips_str
             if is_join_avenue:
                 rs_body_cls += ' ja-rs-body'
             pano_open = '<div class="pano-track">' if map_ar >= 3.2 else ''
@@ -4722,8 +4795,7 @@ def main() -> None:
                 f'<div class="rs-hdr">'
                 f'<div class="rs-hdr-left">'
                 f'<h4 class="rs-title">{card_title_html}</h4>'
-                f'<span class="rs-sub">{card_sub_html}</span>'
-                f'{enc_badge}<span class="rs-zid">{card_zid_html}</span>'
+                f'{enc_badge}'
                 f'<span class="rs-chips">{card_chips_html}</span>'
                 f'</div>'
                 f'</div>'
@@ -4832,6 +4904,7 @@ def main() -> None:
             f'<label class="af-pill af-lt"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'later\',this.checked)">🌊 Later HM</label>'
             f'<label class="af-pill af-tr"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'trainer\',this.checked)">⚔ Trainers</label>'
             f'<label class="af-pill af-gr"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'grotto\',this.checked)">🌿 Grottos</label>'
+            f'<label class="af-pill af-bd"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'interior\',this.checked)">🏠 Buildings</label>'
             f'<label class="af-pill af-wp"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'warp\',this.checked)">➜ Exits</label>'
             f'<label class="af-pill af-lb"><input type="checkbox" onchange="toggleAtlasLabels(\'{ch_id}\',this.checked)">🏷 Callouts</label>'
             f'</div></div>'
@@ -4925,10 +4998,10 @@ def main() -> None:
         (161, 162, 163): 'Rival Hugh #1 (Aspertia Lookout)',
         (166, 167, 168): 'Rival Hugh #2 (Floccesy Ranch)',
         (817, 818, 819): 'Trainer Shauna (Kalos Trio Cameo)',
-        (588, 589, 590): 'Rival Hugh #3 (Castelia City)',
-        (368, 369, 370): 'Rival Hugh #4 (Driftveil PWT)',
-        (378, 379, 380): 'Rival Hugh #5 (Undella Town)',
-        (684, 685, 686): 'Rival Hugh #6 (Victory Road Finale)',
+        (588, 589, 590): 'Hugh (Tag Partner · Castelia Sewers)',
+        (368, 369, 370): 'Hugh (Tag Partner · Plasma Frigate)',
+        (378, 379, 380): 'Rival Hugh #4 (Undella Town)',
+        (684, 685, 686): 'Rival Hugh #5 (Victory Road Finale)',
         (706, 707, 708): 'Bianca Postgame Rematch',
         (709, 710, 711): 'Cheren Postgame Rematch',
     }
@@ -4956,14 +5029,15 @@ def main() -> None:
         ]),
     }
     _RIVAL_MILESTONE_SLUGS: dict[int, str] = {
-        161: 'hugh-1', 166: 'hugh-2', 588: 'hugh-3', 368: 'hugh-4', 378: 'hugh-5', 684: 'hugh-6',
+        161: 'hugh-1', 166: 'hugh-2', 378: 'hugh-4', 684: 'hugh-5',  # hugh-3 = Driftveil PWT (tournament roster; dossier 'rival_slug')
         1083: 'silver-1', 1244: 'silver-2', 1260: 'silver-3',
     }
-    # Non-opponent ally tag-partners (Driftveil Frigate Hugh/Cheren, Reversal Bianca) & unused Lv 1 Colress dummy
-    _NON_OPPONENT_TIDS = {581, 824, 825, 826, 371, 4}
+    # Non-opponent ally tag-partners (ROM CallTrainerMultiBattle partner slot: Hugh in Castelia Sewers 588–590 &
+    # Plasma Frigate 368–370, Frigate Cheren, Reversal Bianca) & unused Lv 1 Colress dummy
+    _NON_OPPONENT_TIDS = {581, 824, 825, 826, 371, 4, 588, 589, 590, 368, 369, 370}
 
     # Canonical Trainer Tracker Key Map:
-    # - Milestone Bosses (Normal/Challenge) & Rival Milestones (Hugh #1-6, Silver #1-3) -> 'boss:{slug}'
+    # - Milestone Bosses (Normal/Challenge) & Rival Milestones (Hugh #1-5, Silver #1-3) -> 'boss:{slug}'
     # - Starter-variant trainers (Shauna, Bianca, Cheren Rematch, Seymour, Cassie) -> 'tr:{canonical_tid}'
     # - Unova League R2 Normal/Challenge pairs -> 'tr:{normal_r2_tid}'
     # - Version-exclusive King N Castle (5/6) -> 'tr:5'
@@ -5237,8 +5311,8 @@ def main() -> None:
             f'<li><b>{html.escape(bt)}</b> {_tag_lv_html(_fmt_prose(bd), _sd_dd)}</li>'
             for bt, bd in d.get('bullets', [])
         )
-        # Check if this dossier represents a Rival Milestone battle (Hugh #1-6 or Silver #1-3) or any Story Trainer battle
-        rival_slug = next((_RIVAL_MILESTONE_SLUGS[t] for t in d_tids if t in _RIVAL_MILESTONE_SLUGS), '')
+        # Check if this dossier represents a Rival Milestone battle (Hugh #1-5 or Silver #1-3) or any Story Trainer battle
+        rival_slug = d.get('rival_slug') or next((_RIVAL_MILESTONE_SLUGS[t] for t in d_tids if t in _RIVAL_MILESTONE_SLUGS), '')
         rival_cls = ' sd-rival-ms' if rival_slug else ''
         sd_tr_keys = list(dict.fromkeys(_trainer_trk_key(t) for t in d_tids if t not in _NON_OPPONENT_TIDS))
         if not sd_tr_keys and d_tids:
@@ -5281,7 +5355,7 @@ def main() -> None:
             sd_ports_html = f'<div class="sd-ports"><div class="sd-port-box sd-port-quad is-n{len(_q_cells)}">{"".join(_q_cells)}</div></div>'
         else:
             sd_ports_html = ''
-        sd_id = f'sd-tr-{d_tids[0]}' if d_tids else ''
+        sd_id = d.get('anchor') or (f'sd-tr-{d_tids[0]}' if d_tids else '')
         sd_id_attr = f' id="{sd_id}"' if sd_id else ''
         if d_tids:
             _sd_loc = d.get('badge') or d.get('title') or _cur_ch_ctx.get('lbl', '')
@@ -5341,6 +5415,11 @@ def main() -> None:
         s = re.sub(r'`([^`]+)`', r'<code class="wt-code">\1</code>', s)
         return s
 
+    def _balanced_cols(n: int, max_per_row: int = 5) -> int:
+        # Equal-width columns so tab/chip groups never leave a lone item on a final row (8 → 4+4, 7 → 4+3, 5 → 5)
+        rows = max(1, -(-n // max_per_row))
+        return max(1, -(-n // rows))
+
     def render_walkthrough_stage_card(st: tuple) -> str:
         code, loc, ttl, story, tag = st
         return (
@@ -5351,8 +5430,8 @@ def main() -> None:
             f'<span class="wt-tag">{html.escape(tag)}</span>'
             f'</div>'
             f'<h4>{html.escape(ttl)}</h4>'
-            f'<p>{_fmt_prose(story)}</p>'
-            f'</div>'
+            + (f'<p>{_fmt_prose(story)}</p>' if str(story).strip() else '')
+            + '</div>'
         )
 
     def render_chapter_secrets_box(ch_id: str) -> str:
@@ -5495,7 +5574,7 @@ def main() -> None:
                         f'<button type="button" class="gp-evo-tab{" active" if is_act else ""}" '
                         f'onclick="event.stopPropagation();switchGiftEvo(this,{pane_i})">'
                         f'{mon_img_tag(enm, tfm, "", "gp-evo-tab-spr", tab_lbl)}'
-                        f'<span>{html.escape(tab_lbl)}</span></button>'
+                        f'<span class="gp-evo-tab-lbl">{html.escape(tab_lbl)}</span></button>'
                     )
                     pane_html = (
                         f'<div class="gp-evo-pane clk-card{" active" if is_act else ""}" data-ep="{pane_i}" data-dex="{epidx}">'
@@ -5523,7 +5602,7 @@ def main() -> None:
                         f'<div class="gp-evo-box">'
                         f'<div class="gp-subhdr"><span class="gp-subhdr-t">{html.escape(_evo_title)}</span>'
                         f'<span class="gp-subhdr-meta">{len(evo_targets)} Forms</span></div>'
-                        f'<div class="gp-evo-tabs">{"".join(tabs_h)}</div>'
+                        f'<div class="gp-evo-tabs" style="--tab-cols:{_balanced_cols(len(tabs_h))}">{"".join(tabs_h)}</div>'
                         f'{"".join(panes_h)}</div>'
                     )
                 else:
@@ -5549,11 +5628,14 @@ def main() -> None:
                 mega_note = (
                     f'<div class="gp-mega-banner clk-card" data-dex="{mpidx}">'
                     f'{mon_img_tag(mnm, mfm, "", "gp-mega-spr", f"Mega {mnm}")}'
-                    f'<div><div class="gp-mega-ttl">💎 Mega Evolution Available — Hold <span class="clk-inline" data-item-link="{html.escape(norm_key(mstone))}">{html.escape(mstone)}</span></div>'
-                    f'<div style="margin:2px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">{mt_html}'
-                    f'<span class="gp-mega-ab">Ability: <span class="clk-inline" data-ab-link="{html.escape(norm_key(mab))}">{html.escape(mab)}</span></span>'
-                    f'<span class="gp-mega-bst">BST <b>{mpr["bst"]}</b> ({mpr["hp"]}/{mpr["atk"]}/{mpr["def"]}/{mpr["spa"]}/{mpr["spd"]}/{mpr["spe"]})</span>'
-                    f'</div></div></div>'
+                    f'<div class="gp-mega-body"><div class="gp-mega-hd">'
+                    f'<span class="gp-mega-ttl">💎 {html.escape(_form_disp_name(msid, mnm, mfm))}</span>'
+                    f'<span class="gp-mega-stone clk-inline" data-item-link="{html.escape(norm_key(mstone))}" title="Hold {html.escape(mstone)} to Mega Evolve">{html.escape(mstone)}</span></div>'
+                    f'<div class="gp-mega-row">{mt_html}'
+                    f'<span class="gp-mega-ab"><span class="clk-inline" data-ab-link="{html.escape(norm_key(mab))}">{html.escape(mab)}</span></span>'
+                                        f'</div>'
+                    f'<div class="gp-mega-bst">BST <b>{mpr["bst"]}</b> ({mpr["hp"]}/{mpr["atk"]}/{mpr["def"]}/{mpr["spa"]}/{mpr["spd"]}/{mpr["spe"]})</div>'
+                    f'</div></div>'
                 )
 
             # Live compiled level-up learnset from a/0/1/8 (use final evo if gift is Lv 1/5/10 and evolves, else gift form)
@@ -5729,7 +5811,10 @@ def main() -> None:
             f'</div>'
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(g["headline"])}">{html.escape(g["headline"])}</h3>'
-            f'<div class="gp-claim"><b>Where &amp; Who:</b> {html.escape(g["giver"])} &nbsp;|&nbsp; <b>When:</b> {html.escape(g["when"])}</div>'
+            f'<div class="gp-claim">'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span><span class="gp-claim-v">{html.escape(g["giver"])}</span></div>'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">🕒 When</span><span class="gp-claim-v">{html.escape(g["when"])}</span></div>'
+            f'</div>'
             f'</div>'
             f'{d["grid_html"]}'
             f'</article>'
@@ -5804,7 +5889,10 @@ def main() -> None:
             f'</div>'
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(headline)}">{headline_html}</h3>'
-            f'<div class="gp-claim"><b>Where &amp; Who:</b> {html.escape(first_g["giver"])} &nbsp;|&nbsp; <b>When:</b> {html.escape(first_g["when"])}</div>'
+            f'<div class="gp-claim">'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span><span class="gp-claim-v">{html.escape(first_g["giver"])}</span></div>'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">🕒 When</span><span class="gp-claim-v">{html.escape(first_g["when"])}</span></div>'
+            f'</div>'
             f'</div>'
             f'<div class="gp-choice-bar-wrap">'
             f'<div class="gp-choice-hint">Click any card to compare full stats, evolutions, moveset &amp; TMs below · Claiming marks your pick caught in Pokédex{" &amp; updates Rival/Pupil battles" if is_starter else ""}</div>'
@@ -7636,6 +7724,9 @@ def main() -> None:
         c_diff_line = ''
         n_megas: list[str] = []
         c_megas: list[str] = []
+        def _diff_segs(mode: str, segs: list[str]) -> str:
+            # Each segment is an unbreakable unit; lines may only break at the · separators
+            return f'<b>{mode}:</b> ' + ' · '.join(f'<span class="dseg">{x}</span>' for x in segs if x)
         n_dd = get_tr_diff_delta(n_tid) if n_tr else 0
         c_dd = get_tr_diff_delta(c_tid) if c_tr else n_dd
         if n_tr:
@@ -7643,8 +7734,8 @@ def main() -> None:
             n_max = max(int(p['level']) for p in n_tr['pokemon'])
             n_fmt = format_badge(n_tr.get('battle_format', 0))[0]
             e_lv_h = f'<span data-lv-b="{n_max}" data-lv-d="{n_dd}" data-lv-p="Lv ">Lv {n_max}</span>'
-            e_diff_line = f'<b>Easy:</b> {n_cnt} Pokémon · Ace {e_lv_h} · {n_fmt} · Switch · Bag Items ON'
-            n_diff_line = f'<b>Normal:</b> {n_cnt} Pokémon · Ace Lv {n_max} · {n_fmt} · Forced Set · No Bag Items'
+            e_diff_line = _diff_segs('Easy', [f'{n_cnt} Pokémon', f'Ace {e_lv_h}', n_fmt, 'Switch', 'Items ON'])
+            n_diff_line = _diff_segs('Normal', [f'{n_cnt} Pokémon', f'Ace Lv {n_max}', n_fmt, 'Set', 'No Items'])
             for p in n_tr['pokemon']:
                 if norm_key(p.get('item') or '') in bsg.MEGA_STONE_SPECIES:
                     n_megas.append(f"{p['species']} ({p['item']})")
@@ -7654,7 +7745,7 @@ def main() -> None:
             c_fmt = format_badge(c_tr.get('battle_format', 0))[0]
             extra_s = f' (+{c_cnt - len(n_tr["pokemon"])})' if (n_tr and c_cnt > len(n_tr['pokemon'])) else ''
             c_lv_h = f'<span data-lv-b="{c_max}" data-lv-d="{c_dd}" data-lv-p="Lv ">Lv {c_max}</span>'
-            c_diff_line = f'<b>Challenge:</b> {c_cnt} Pokémon{extra_s} · Ace {c_lv_h} · {c_fmt} · 508 EVs / 31 IVs · Forced Set · No Bag Items'
+            c_diff_line = _diff_segs('Challenge', [f'{c_cnt} Pokémon{extra_s}', f'Ace {c_lv_h}', c_fmt, 'Comp IV/EV', 'Set', 'No Items'])
             for p in c_tr['pokemon']:
                 if norm_key(p.get('item') or '') in bsg.MEGA_STONE_SPECIES:
                     c_megas.append(f"{p['species']} ({p['item']})")
@@ -7664,7 +7755,7 @@ def main() -> None:
             n_max = max(int(p['level']) for p in n_tr['pokemon'])
             n_fmt = format_badge(n_tr.get('battle_format', 0))[0]
             c_lv_h = f'<span data-lv-b="{n_max}" data-lv-d="{n_dd}" data-lv-p="Lv ">Lv {n_max}</span>'
-            c_diff_line = f'<b>Challenge:</b> {n_cnt} Pokémon · Ace {c_lv_h} · {n_fmt} · Forced Set · No Bag Items'
+            c_diff_line = _diff_segs('Challenge', [f'{n_cnt} Pokémon', f'Ace {c_lv_h}', n_fmt, 'Set', 'No Items'])
             c_megas = list(n_megas)
 
         if c_tr and n_megas != c_megas:
@@ -7959,7 +8050,7 @@ def main() -> None:
 
         if n_tr and c_tr:
             teams_section_html = (
-                f'<div class="diff-pane diff-normal">{render_team_grid(n_tr, "Standard Roster", "#2563eb", label_html="<span class=&quot;diff-pane diff-easy-only&quot;>Easy Mode Roster (Classic Rules · Light IV/EV · Switch · Bag Items ON)</span><span class=&quot;diff-pane diff-norm-only&quot;>Normal Mode Roster (Forced Set · No Battle Items)</span>".replace("&quot;", chr(34)))}</div>'
+                f'<div class="diff-pane diff-normal">{render_team_grid(n_tr, "Standard Roster", "#2563eb", label_html="<span class=&quot;diff-pane diff-easy-only&quot;>Easy Mode Roster (Classic · Switch · Items ON)</span><span class=&quot;diff-pane diff-norm-only&quot;>Normal Mode Roster (Forced Set · No Battle Items)</span>".replace("&quot;", chr(34)))}</div>'
                 f'<div class="diff-pane diff-challenge">{render_team_grid(c_tr, "Challenge Mode Roster (Forced Set · No Battle Items · Competitive IV/EV/Nature)", "#dc2626")}</div>'
             )
         elif n_tr:
@@ -7968,7 +8059,7 @@ def main() -> None:
                 "Shared Roster (Easy / Normal / Challenge)",
                 "#2563eb",
                 label_html=(
-                    '<span class="diff-pane diff-easy-only">Easy Mode Roster (Classic Rules · Light IV/EV · Switch · Bag Items ON)</span>'
+                    '<span class="diff-pane diff-easy-only">Easy Mode Roster (Classic · Switch · Items ON)</span>'
                     '<span class="diff-pane diff-norm-only">Normal Mode Roster (Forced Set · No Battle Items)</span>'
                     '<span class="diff-pane diff-challenge" style="color:#dc2626">Challenge Mode Roster (Boosted Levels · Competitive IV/EV/Nature)</span>'
                 ),
@@ -8455,8 +8546,7 @@ def main() -> None:
                 f'<div class="rs-hdr-left">'
                 f'<span class="bt-ch-pill">{_bt_ch_label[mch]}</span>'
                 f'<h4 class="rs-title">{html.escape(mm["title"])}</h4>'
-                f'<span class="rs-sub">{html.escape(_bt_sub)}</span>'
-                f'<a class="bt-orig-link" href="#zone-{orig_zid}">Original Ch. Map ↗</a>'
+                f'<a class="bt-orig-link" href="#zone-{orig_zid}">Ch. Map ↗</a>'
                 f'</div>'
                 f'</div>'
                 f'<div class="{_bt_body_cls}"{_bt_body_style}>'
@@ -8742,9 +8832,7 @@ def main() -> None:
                 pg_cards_html.append(
                     f'<article class="route-spread" id="zone-{_pzid}" data-zid="{_pzid}">'
                     f'<div class="rs-hdr"><div class="rs-hdr-left">'
-                    f'<h4 class="rs-title">{html.escape(_pmm["title"])} — Postgame Return</h4>'
-                    f'<span class="rs-sub">{html.escape(_pmm["subtitle"])}</span>'
-                    f'<span class="rs-zid">Zone #{_orig_z}</span>'
+                    f'<h4 class="rs-title">{html.escape(_pmm["title"])} — Postgame</h4>'
                     f'<span class="rs-chips">{_pchips_s}</span>'
                     f'</div></div>'
                     f'<div class="{_pb_cls}"{_pb_style}>'
@@ -10293,7 +10381,8 @@ def main() -> None:
         mega_info = mega_by_key.get((sid, fm))
         if mega_info:
             stone_nm = lut.item_names[mega_info['item_id']]
-            mega_loc = f'💎 Mega Evolution — Hold {stone_nm} on {nm} in battle||||#app-megastones'
+            stone_anc = f'ki-{norm_key(stone_nm)}' if norm_key(stone_nm) else 'app-megastones'
+            mega_loc = f'💎 Mega Evolution — Hold {stone_nm} on {nm} in battle||||#{stone_anc}'
             if mega_loc not in static_locs:
                 static_locs.insert(0, mega_loc)
         locs = static_locs + [w for w in wild_locs if w not in static_locs]
@@ -10503,7 +10592,7 @@ def main() -> None:
     topbar_html = f'''<nav class="topbar" id="guide-topbar">
   <div class="topbar-row1">
     <div class="topbar-left">
-      <a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">📘 <span>BB2 Redux</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
+      <a href="#view-guide" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>BB2 Redux</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
       <span class="topbar-now" id="hdr-now" title="Current Section in Guide">
         <span class="topbar-now-dot" id="hdr-now-dot"></span>
         <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
@@ -10527,10 +10616,7 @@ def main() -> None:
           </div>
           <div class="tb-ref-grid">
             <a class="tb-ref-item" href="#difficulty-select" onclick="closeRefMenu()">🎚 Difficulty Modes</a>
-            <a class="tb-ref-item" href="#controls-options" onclick="closeRefMenu()">🎮 Controls &amp; Options</a>
             <a class="tb-ref-item" href="#toc" onclick="closeRefMenu()">🗺 Map &amp; TOC</a>
-            <a class="tb-ref-item" href="#trainers-school" onclick="closeRefMenu()">🎓 Trainer’s School</a>
-            <a class="tb-ref-item" href="#type-chart-sec" onclick="closeRefMenu()">⚔ 18×18 Type Chart</a>
             <a class="tb-ref-item" href="#join-avenue" onclick="closeRefMenu()">🏬 Join Avenue</a>
             <a class="tb-ref-item" href="#unova-backtracking" onclick="closeRefMenu()">🧭 Backtracking Sweep</a>
           </div>
@@ -10539,6 +10625,9 @@ def main() -> None:
             <a class="tb-ref-open-all" href="#vol-ref" onclick="closeRefMenu()">Open Page →</a>
           </div>
           <div class="tb-ref-grid">
+            <a class="tb-ref-item" href="#controls-options" onclick="closeRefMenu()">🎮 Controls &amp; Options</a>
+            <a class="tb-ref-item" href="#type-chart-sec" onclick="closeRefMenu()">⚔ 18×18 Type Chart</a>
+            <a class="tb-ref-item" href="#trainers-school" onclick="closeRefMenu()">🎓 Trainer’s School</a>
             <a class="tb-ref-item" href="#app-tms" onclick="closeRefMenu()">💿 TM01–TM199</a>
             <a class="tb-ref-item" href="#app-grottos" onclick="closeRefMenu()">🌳 Hidden Grottos</a>
             <a class="tb-ref-item" href="#app-econ" onclick="closeRefMenu()">🛒 PokéMarts &amp; Shops</a>
@@ -10598,17 +10687,17 @@ def main() -> None:
           <div class="tb-menu-list">
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="easy" role="menuitemradio" aria-checked="false" onclick="setDifficulty('easy'); closeAllTopMenus();">
               <span class="tb-opt-badge tb-opt-badge-easy">🌿</span>
-              <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · Light IV/EV · −Lv</small></span>
+              <span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · −Lv</small></span>
               <span class="tb-opt-chk" aria-hidden="true">✓</span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="normal" role="menuitemradio" aria-checked="true" onclick="setDifficulty('normal'); closeAllTopMenus();">
               <span class="tb-opt-badge tb-opt-badge-norm">⚔</span>
-              <span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Scaling IV/EV</small></span>
+              <span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Standard</small></span>
               <span class="tb-opt-chk" aria-hidden="true">✓</span>
             </button>
             <button type="button" class="tb-opt tb-opt-diff" data-diff-opt="challenge" role="menuitemradio" aria-checked="false" onclick="setDifficulty('challenge'); closeAllTopMenus();">
               <span class="tb-opt-badge tb-opt-badge-chal">🔥</span>
-              <span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp IV/EV</small></span>
+              <span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp</small></span>
               <span class="tb-opt-chk" aria-hidden="true">✓</span>
             </button>
           </div>
@@ -11160,7 +11249,6 @@ def main() -> None:
             ('Dawn Cameo', 'id="mb-tr-867"'),
             ('Partner Pikachu Gift', 'STUDIO REWARD GIFT · POKÉSTAR STUDIOS'),
             ('Post-Gym Harbor Stage 2.5', 'Team Plasma Ambush at the Docks'),
-            ('Harbor Confrontation Event', 'id="ev-448-e4"'),
             ('Team Plasma Harbor Ambush', 'id="mb-tr-690"'),
             ('Post-Gym Route 20 Stage 2.6', 'Cornering Neo Team Plasma &amp; Sailing to Castelia'),
             ('Route 20 Plasma Chase', 'id="mb-tr-763"'),
@@ -11172,7 +11260,7 @@ def main() -> None:
             ('Exp. Share Key Item Tip', 'Exp. Share — Safe Team Leveling'),
             ('GAME FREAK HQ', 'id="mb-tr-592"'),
             ('Castelia Sewers map', 'id="zone-495"'),
-            ('Colress & Hugh #3', 'id="sd-tr-588"'),
+            ('Sewers Tag Battle', 'id="sd-tr-342"'),
             ('Castelia Park map', 'id="zone-500"'),
             ('Relic Passage map', 'id="zone-503"'),
             ('Route 4 South map', 'id="zone-32601"'),
@@ -11200,7 +11288,7 @@ def main() -> None:
             ('Sage Rood Dossier', 'id="sd-tr-346"'),
             ('Clay Milestone', 'id="boss-clay"'),
             ('PWT Stage 5.4', 'Driftveil Tournament Bracket &amp; Rival Hugh Rematch'),
-            ('PWT Hugh #4', 'id="sd-tr-368"'),
+            ('PWT Hugh #3', 'id="sd-hugh-pwt"'),
             ('Plasma Frigate Stage 5.5', 'Boarding Neo Team Plasma’s Ship'),
             ('Plasma Frigate Raid #1', 'id="mb-tr-372"'),
         ],
@@ -11222,7 +11310,7 @@ def main() -> None:
             ('Lunar Wing Tip', 'Lunar Wing — Summoning Cresselia'),
             ('Reversal Mountain Inner', 'id="zone-533"'),
             ('Undella Town map', 'id="zone-412"'),
-            ('Rival Hugh #5', 'id="sd-tr-378"'),
+            ('Rival Hugh #4', 'id="sd-tr-378"'),
             ('Misty Cameo', 'id="mb-tr-856"'),
             ('Opelucid City map', 'id="zone-120"'),
             ('Drayden Milestone', 'id="boss-drayden"'),
@@ -11404,7 +11492,7 @@ def main() -> None:
 
     # Gate 3: Automatic Rival Progression Gate (Hugh #1..#6 and Silver #1..#3 strictly ascending across full guide)
     for _r_nm, _r_pats in [
-        ('Rival Hugh', ['id="sd-tr-161"', 'id="sd-tr-166"', 'id="sd-tr-588"', 'id="sd-tr-368"', 'id="sd-tr-378"', 'id="sd-tr-684"']),
+        ('Rival Hugh', ['id="sd-tr-161"', 'id="sd-tr-166"', 'id="sd-hugh-pwt"', 'id="sd-tr-378"', 'id="sd-tr-684"']),
         ('Rival Silver', ['id="sd-tr-1083"', 'id="sd-tr-1244"', 'id="sd-tr-1260"']),
     ]:
         _r_prev = -1
@@ -11513,6 +11601,23 @@ def main() -> None:
     if _chrono_errs:
         raise RuntimeError('Chronological order verification FAILED:\n  - ' + '\n  - '.join(_chrono_errs))
 
+    # Content gate: gift card title / Where / When must each fit one line on a phone
+    _long_gift = [f'{_ch}: {_k}="{_g[_k]}" ({len(_g[_k])} > {_lim})' for _ch, _gl in CHAPTER_GIFT_PAGES.items() for _g in _gl
+                  for _k, _lim in (('headline', 26), ('giver', 32), ('when', 32)) if len(str(_g.get(_k, ''))) > _lim]
+    if _long_gift:
+        raise RuntimeError('Gift card text too long (wraps on mobile):\n  - ' + '\n  - '.join(_long_gift))
+
+    # Content gate: Secrets & Sidequests card titles must fit one line on a phone (no wrapping titles)
+    _long_sec = [f'{_ch}: {_t} ({len(_t)})' for _ch, _w in CHAPTER_WALKTHROUGHS.items() for _t, _ in _w.get('secrets', []) if len(_t) > 28]
+    if _long_sec:
+        raise RuntimeError('Secret titles longer than 28 chars (wrap on mobile):\n  - ' + '\n  - '.join(_long_sec))
+
+    # Content gate: internal ROM/code identifiers (tr_822, enc_48, Zone #97, ...) must never appear in visible guide text
+    _vis_txt = html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)\b.*?</\1>', ' ', html_doc, flags=re.S | re.I)))
+    _id_leaks = sorted(set(m.group(0) for m in re.finditer(r'\btr_\d+|\benc_\d+|\bZone ?#\s?\d+|\(Zone \d+\)|\btid[_ ]?\d+', _vis_txt)))
+    if _id_leaks:
+        raise RuntimeError('Internal identifiers visible in guide text: ' + ', '.join(_id_leaks[:20]))
+
     # Permanent CSS Syntax & Integrity Gate (validates the live Svelte web/src/styles/*.css directly!)
     _styles_dir = REPO / 'web' / 'src' / 'styles'
     _css_files = sorted(_styles_dir.glob('*.css'))
@@ -11591,6 +11696,20 @@ def main() -> None:
         }
         for m in maps_manifest
     }
+    for _im in interior_manifest:
+        maps_meta_dict[str(_im['zid'])] = {
+            't': _im['title'],
+            's': _im.get('subtitle', ''),
+            'w': _im['w'],
+            'h': _im['h'],
+            'e': -1,
+            'p': _im['pins'],
+            'int': 1,
+            'pz': int(_im.get('parent_zid', 0)),
+            'pt': _im.get('parent_title', ''),
+            **({'fl': _im['floors']} if _im.get('floors') else {}),
+            **({'ba': _im['boss_anchor']} if _im.get('boss_anchor') else {}),
+        }
 
     web_payload = {
         'topbar_html': topbar_html,
@@ -11633,7 +11752,7 @@ def main() -> None:
 
     print(f'  CSS syntax & integrity gate: PASSED ({len(_css_files)} Svelte CSS files: balanced braces/quotes, 0 vh units)')
     print(f'  Law 2 important trainer strategy coverage: PASSED ({len(rendered_curriculum_names)}/{len(curr_cfg)} trainers)')
-    print(f'  Chronological order gate: PASSED ({sum(len(v) for v in _CHRONO_CHAINS.values())} checkpoints + {len(_arc_beats_seen)} multi-beat arcs + Rival #1-6/#1-3 + ROM script anchors)')
+    print(f'  Chronological order gate: PASSED ({sum(len(v) for v in _CHRONO_CHAINS.values())} checkpoints + {len(_arc_beats_seen)} multi-beat arcs + Rival #1-5/#1-3 + ROM script anchors)')
     print(f'  Extracted ROM sprites: {len(rom_mon_cache)} genuine in-game Gen 1-9/Form/Mega PNGs in {MON_DIR}')
     print(f'  Decoded in-game Item Icons: {sum(1 for v in item_icon_cache.values() if v)}')
     print(f'  Encounters: {len(enc_all)} zones | Route trainers: {len(tr_routes)} | TMs: {len(tm_entries)} | Pokédex forms: {len(dex_json_records)}')

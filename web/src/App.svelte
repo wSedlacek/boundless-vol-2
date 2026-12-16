@@ -10,6 +10,7 @@
   import PokedexView from './components/PokedexView.svelte';
   import LiveSyncBar from './components/LiveSyncBar.svelte';
   import Footer from './components/Footer.svelte';
+  import PatcherSkeleton from './components/PatcherSkeleton.svelte';
   import ProfileSkeleton from './components/ProfileSkeleton.svelte';
   import AtlasModal from './components/AtlasModal.svelte';
   import GuideModal from './components/GuideModal.svelte';
@@ -33,7 +34,15 @@
   let globalDragActive = $state(false);
   let _globalDragDepth = 0;
 
-  if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'profile' || location.hash === '#vol-profile' || location.hash === '#view-profile')) {
+  if (
+    typeof window !== 'undefined' &&
+    (document.documentElement.dataset.view === 'profile' ||
+      location.hash === '#vol-profile' ||
+      location.hash === '#view-profile' ||
+      location.hash === '#vol-sync' ||
+      location.hash === '#vol-tools' ||
+      location.hash.startsWith('#tool-'))
+  ) {
     loadProfileSuite();
   }
   if (typeof window !== 'undefined' && (document.documentElement.dataset.view === 'patcher' || location.hash === '#vol-patcher' || location.hash === '#view-patcher')) {
@@ -216,6 +225,8 @@
   <div id="view-patcher" hidden={appState.view !== 'patcher'}>
     {#if PatcherComp}
       <PatcherComp />
+    {:else if appState.view === 'patcher'}
+      <PatcherSkeleton />
     {/if}
   </div>
   <div id="view-credits" hidden={appState.view !== 'credits'}>

@@ -1,0 +1,91 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  GUIDE_TO_REF_SECTION_IDS,
+  PARITY_SUBPAGE_IDS,
+  REF_PAGES,
+  TOOL_PAGES,
+  hashForToolPage,
+  isToolAnchor,
+  resolveRefPageId,
+  resolveToolPageId,
+} from '../src/lib/page-routes';
+
+describe('page-routes: separate appendices and tool pages', () => {
+  test('moves top-of-guide reference sections into REF_PAGES', () => {
+    const refIds = new Set(REF_PAGES.map((p) => p.id));
+    for (const id of GUIDE_TO_REF_SECTION_IDS) {
+      expect(refIds.has(id)).toBe(true);
+      expect(resolveRefPageId(id)).toBe(id);
+    }
+    for (const id of PARITY_SUBPAGE_IDS) {
+      expect(refIds.has(id)).toBe(true);
+      expect(resolveRefPageId(id)).toBe(id);
+    }
+    expect(resolveRefPageId('vol-ref')).toBe('');
+    expect(resolveRefPageId('grotto-5')).toBe('app-grottos');
+    expect(resolveRefPageId('leg-reshiram')).toBe('app-legends');
+    expect(resolveRefPageId('ki-lucarionite')).toBe('app-megastones');
+    expect(resolveRefPageId('custom-move', { 'custom-move': 'app-moves:0' })).toBe('app-moves');
+  });
+
+  test('maps Sync and every companion tool to its own unique hash route', () => {
+    const hashes = new Set<string>();
+    for (const page of TOOL_PAGES) {
+      expect(hashes.has(page.hash)).toBe(false);
+      hashes.add(page.hash);
+      expect(isToolAnchor(page.hash)).toBe(true);
+      expect(resolveToolPageId(page.hash)).toBe(page.id);
+      expect(hashForToolPage(page.id)).toBe(page.hash);
+    }
+    expect(resolveToolPageId('vol-profile')).toBe('sync');
+    expect(resolveToolPageId('overview')).toBe('sync');
+    expect(resolveToolPageId('vol-tools')).toBe('hub');
+    expect(hashForToolPage('hub')).toBe('vol-tools');
+    expect(isToolAnchor('vol-tools')).toBe(true);
+    expect(isToolAnchor('ch-1')).toBe(false);
+  });
+
+  test('enforces zero-CLS mobile difficulty grid stack and mobile search iOS viewport lock', () => {
+    const walkCss = readFileSync(resolve(import.meta.dir, '../src/styles/02-walkthrough-dex.css'), 'utf8');
+    const enhCss = readFileSync(resolve(import.meta.dir, '../src/styles/11-enhancements.css'), 'utf8');
+    const searchSvelte = readFileSync(resolve(import.meta.dir, '../src/components/UniversalSearchModal.svelte'), 'utf8');
+    const walkSvelte = readFileSync(resolve(import.meta.dir, '../src/components/WalkthroughView.svelte'), 'utf8');
+    const refSvelte = readFileSync(resolve(import.meta.dir, '../src/components/ReferenceView.svelte'), 'utf8');
+    const profHtml = readFileSync(resolve(import.meta.dir, '../src/lib/profile-view.html'), 'utf8');
+
+    // Difficulty cards: CSS grid stack prevents vertical layout shift on switch
+    expect(walkCss).toContain('.diff-mob-pane');
+    expect(walkCss).toContain('grid-area: 1 / 1');
+    expect(walkCss).toContain('@media (hover: hover)');
+
+    // Mobile search: visualViewport pinning, body scroll lock, preventScroll focus, and no transform animation
+    expect(searchSvelte).toContain('lockMobileViewport');
+    expect(searchSvelte).toContain('unlockMobileViewport');
+    expect(searchSvelte).toContain('window.visualViewport');
+    expect(searchSvelte).toContain('preventScroll: true');
+    expect(enhCss).toContain('top: var(--us-vv-top, 0px)');
+    expect(enhCss).toContain('height: var(--us-vv-h, 100dvh)');
+    expect(enhCss).toContain('animation: none;');
+
+    // Walkthrough excludes moved reference sections; ReferenceView hosts them on individual pages
+    expect(walkSvelte).toContain('GUIDE_TO_REF_SET');
+    expect(refSvelte).toContain('appState.activeRefPage');
+    expect(refSvelte).toContain('data-parity-page');
+
+    // Sync & all tools live in distinct standalone panes without shared mega-subtabs
+    expect(profHtml).not.toContain('class="pf-subtabs"');
+    expect(profHtml).not.toContain('data-pftab=');
+    expect(profHtml).not.toContain('pf-tab-btn');
+    for (const pane of ['sync', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
+      expect(profHtml).toContain(`data-pfpane="${pane}"`);
+    }
+    // Profile-about-you pages vs calculator/utility tools stay in separate TOOL_GROUPS
+    expect(TOOL_PAGES.filter((p) => p.group === 'sync').map((p) => p.id)).toEqual([
+      'sync', 'team', 'boxes', 'unova',
+    ]);
+    expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
+    expect(hashForToolPage('calc')).toBe('tool-calc');
+  });
+});

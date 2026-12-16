@@ -27,10 +27,10 @@
       html:not([data-theme="light"]) body { background: #000000; color: #f4f4f5; color-scheme: dark; }
     }
     @media (max-width: 720px) {
-      html[data-theme="dark"] body { background: #070709; }
+      html[data-theme="dark"] body { background: #09090b; }
     }
     @media (prefers-color-scheme: dark) and (max-width: 720px) {
-      html:not([data-theme="light"]) body { background: #070709; }
+      html:not([data-theme="light"]) body { background: #09090b; }
     }
     #ssr-shell { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; }
     html[data-ssr-skip="1"] #ssr-shell { display: none; }
@@ -54,7 +54,7 @@
       document.documentElement.dataset.theme = eff;
       document.documentElement.style.backgroundColor = (eff === 'dark') ? '#09090b' : '#eae6dc';
       var mtc = document.getElementById('meta-theme-color');
-      if (mtc) mtc.setAttribute('content', (eff === 'dark') ? '#09090b' : '#ffffff');
+      if (mtc) mtc.setAttribute('content', (eff === 'dark') ? '#09090b' : '#eae6dc');
       var d = _rPref('bb2_guide_diff');
       if (d !== 'easy' && d !== 'normal' && d !== 'challenge') d = 'normal';
       document.documentElement.dataset.diff = d;
@@ -62,7 +62,7 @@
       if (st !== 'snivy' && st !== 'tepig' && st !== 'oshawott') st = 'none';
       document.documentElement.dataset.starter = st;
       var h = (location.hash || '').slice(1);
-      if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-ref' || h === 'view-ref' || h.indexOf('app-') === 0 || h.indexOf('pf-') === 0 || h.indexOf('credits-') === 0) {
+      if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits)-/.test(h)) {
         document.documentElement.dataset.ssrSkip = '1';
       } else if (h && h !== 'top' && h !== 'view-guide') {
         document.documentElement.dataset.ssrHash = '1';

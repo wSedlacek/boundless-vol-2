@@ -225,31 +225,40 @@ Comparing current `bb2_v10_definitive` wild encounter BSTs per Unova split (`res
 
 ---
 
-## 8. Designing FOR Our Actual Enemy AI (`CascadeWhiteAI.md`) & Ability Reworks
+## 8. Designing FOR Our Enemy AI Policy & Ability Research
 
-Because **Boundless Black 2 Enhanced already runs Cascade White 2's Enemy AI (`a/1/6/9`)**, our Redux teams should deliberately leverage the exact mechanics documented in `CascadeWhite2CodeInjection/__AIScripts/FinalScripts/AI_Script_Documentation/CascadeWhiteAI.md`:
+Layer 1 uses **Boundless-owned AI policy hooks** on native Boundless/BW2 scripts
+(`src/battle_ai*.c`), not imported third-party AI bytecode. Redux teams should
+still be designed for what that policy actually does: difficulty-gated move
+knowledge, hazard-aware reserves, absorber/immunity penalties, and modern
+deterministic damage forecasts. Comparative study of Cascade White 2’s public AI
+notes informed several of those goals; the implementation is independent.
 
-### Synergies Our AI Executes Reliably
-1. **Baton Pass Sponsoring (Script 2):** A full-HP user whose team carries `Baton Pass` gets an explicit AI setup bonus, AND the AI refuses to set up into an opposing **Unaware** wall.
-2. **Smart `Volt Switch` / `U-turn` Pivoting (Script 2):** Uses `JumpIfReservedHasStrongerMove` to verify a reserve teammate hits harder before pivoting out — making Elesa-style pivot teams genuinely intelligent!
-3. **Power Herb Two-Turn Nukes (Script 1 & 2):** Guaranteed **+6** KO bonus on `Power Herb` `Solar Beam` / `Sky Attack` / `Bounce` / `Fly` / `Dig` / `Dive`, and avoids charging without weather/Power Herb when in KO range.
-4. **Lethal `Pursuit` & Conditional Priority (Script 1 & 3):** `Pursuit` gets an 85% **+7** KO bonus; Turn-1 `Fake Out` / `First Impression` and slower-user priority moves (`Ice Shard`, `Mach Punch`, `Aqua Jet`, `Bullet Punch`, `Sucker Punch`) receive a **+15** urgency bonus when genuinely outsped (and never waste Turn-2 `Fake Out`).
-5. **Doubles Ally-Synergy Combos (Script 7 — Huge Redux Opportunity!):**
-   - **Spread + Ally Immunity (`+3` bonus):** `Discharge`/`Parabolic Charge` next to `Volt Absorb`/`Lightning Rod`/`Motor Drive`; `Surf` next to `Water Absorb`/`Dry Skin`/`Storm Drain`; `Lava Plume` next to `Flash Fire`/`Well-Baked Body`.
-   - **Self-Procced `Weakness Policy` & `Justified`:** AI checks `CheckOwnDamageIntoAlly` and intentionally triggers an ally's `Weakness Policy` or `Justified` (`Lucario`, `Cobalion`, `Gallade`) if the ally survives safely!
-   - **Supportive Ally Status Whitelist:** AI intentionally targets its *own ally* with **`Gastro Acid`** (to wipe `Truant`/`Slow Start` for **+5**!), **`Skill Swap`** (handing `Levitate` to a 4× Ground-weak partner or `No Guard` to a `Blizzard`/`Focus Blast`/`Hurricane` partner), **`Entrainment`** (passing `Speed Boost`/`Huge Power`/`Swift Swim`), and **`Swagger`/`Flatter`** onto a `Lum`/`Persim Berry` or `Safeguard` ally!
+### Synergies Worth Designing Around
+1. **Setup & Unaware awareness:** Prefer setup lines that make sense when the AI
+   refuses to stack into an opposing **Unaware** wall, and sponsor `Baton Pass`
+   when the bench can cash it in.
+2. **Usable pivots:** `Volt Switch` / `U-turn` / `Flip Turn` / `Parting Shot` only
+   when the pivot still has PP and is not walled; otherwise hard-switch.
+3. **Two-turn nukes:** `Power Herb` + charge moves as intentional KO windows;
+   weather/`Power Herb` as the fair enable, not surprise input reading.
+4. **Priority & Pursuit pressure:** Turn-1 `Fake Out` / `First Impression`, slower
+   priority (`Ice Shard`, `Mach Punch`, `Aqua Jet`, `Bullet Punch`, `Sucker Punch`),
+   and `Pursuit` as real mid-fight tools—not filler.
+5. **Doubles ally synergy:** Spread moves next to absorbers (`Discharge` +
+   `Lightning Rod`, `Surf` + `Water Absorb`, `Lava Plume` + `Flash Fire`), ally
+   `Weakness Policy` / `Justified` procs, and supportive ally status
+   (`Gastro Acid`, `Skill Swap`, `Entrainment`, `Swagger`/`Flatter` with Lum/Persim).
 
-### Cascade White 2 Ability Reworks Worth Adopting (vs. Native BB2 Gen 6–9 Abilities)
-Inspected from `A4_AbilityChanges.cpp` (67 handlers):
-- **Already native in BB2 (assign freely across weak Gen 1–9 lines!):** `Sharpness` (replaces Cascade's `Hyper Cutter` rework), `Punk Rock` (replaces `Amplifier`), `Ice Scales`, `Fluffy`, `Well-Baked Body`, `Wind Rider`, `Earth Eater`, `Competitive`, `Corrosion`, `Stakeout`, `Bulletproof`, `Strong Jaw`, `Tough Claws`, `Overcoat` powder immunity.
-- **Already implemented in Layer 1 (`src/ability_modernization.c`):** `Heavy Metal` (`1.5x` Def vs Physical / `-25%` Spe) & `Light Metal` (`1.5x` Spe / `-20%` Def), plus `Iron Fist`, `Regenerator`, starter pinch, `Heatproof`, `Rivalry`, `Truant`, `Pickup`, `Run Away`, and `Harvest`.
-- **Additional Cascade White balance reworks worth evaluating for future expansion:**
-  - `Justified` (`0.5x` Dark damage taken + `+1` Atk)
-  - `Air Lock` (`1.2x` accuracy + weather negation)
-  - `Infiltrator` (`1.2x` super-effective damage + screen/Sub bypass)
-  - `Mold Breaker` (`1.1x` power + ability bypass)
-  - `Sand Rush` / `Swift Swim` / `Slush Rush` (`0.5x` resistance to Rock / Water / Ice)
-  - `Normalize` (hits Ghosts/Rocks/Steels neutrally + power boost)
+### Ability Modernization Research (Redux-only engine rules)
+Comparative ability research (including Cascade White 2’s public ability notes)
+informed Boundless tuning choices now rebuilt as **Redux-only** handlers:
+Iron Fist `1.3x`, Regenerator `1/4`, pinch Overgrow/Blaze/Torrent/Swarm,
+Heatproof burn immunity, shared-type Rivalry, status-allowed Truant, Heavy/Light
+Metal Def/Spe tradeoffs, Pickup recycle, Run Away anti-trap, and Harvest Herb
+recycle. Native Gen 6–9 abilities already in BB2 (`Sharpness`, `Punk Rock`,
+`Ice Scales`, `Well-Baked Body`, `Wind Rider`, `Earth Eater`, etc.) remain free
+to assign on weak lines.
 
 ---
 

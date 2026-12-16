@@ -13,7 +13,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from workspace import (  # noqa: E402
     find_bw2_3ds,
-    find_cascade_white_patch,
     find_libretro_core,
     find_shared_save_collection,
     find_vanilla_black1,
@@ -75,15 +74,12 @@ def main() -> int:
     b2 = find_vanilla_black2()
     w2 = find_vanilla_white2()
     b1 = find_vanilla_black1()
-    cw_patch = find_cascade_white_patch()
     row(b2 is not None, "Vanilla Black 2 ROM", str(b2) if b2 else "place in roms/ or set BLACK2_ROM")
     row(w2 is not None, "Vanilla White 2 ROM", str(w2) if w2 else "place in roms/ or set WHITE2_ROM")
     row(b1 is not None, "Vanilla Black 1 ROM", str(b1) if b1 else "place in roms/ or set BLACK1_ROM")
-    row(cw_patch is not None, "Local Cascade Patch", str(cw_patch) if cw_patch else "place CascadeWhitePatch_0.1.82.xdelta in patches/local/")
 
     for label, rel in (
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
-        ("Base Cascade ROM", "roms/cascade_white.nds"),
         ("Layer 1 Enhanced ROM", "roms/boundless_black2_enhanced.nds"),
         ("Layer 2 Redux ROM", "build/bb2_enhanced_redux.nds"),
     ):

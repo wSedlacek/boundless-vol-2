@@ -38,6 +38,9 @@
       </div>
       <div class="atlas-modal-vars" id="atlas-modal-vars" role="group" aria-label="Map variant" hidden></div>
     </div>
-    <div class="atlas-modal-body" id="atlas-modal-body"></div>
+    <div class="atlas-modal-split">
+      <div class="atlas-modal-body" id="atlas-modal-body"></div>
+      <aside class="atlas-modal-key atlas-key" id="atlas-modal-key" aria-label="Interior map legend" hidden></aside>
+    </div>
   </div>
 </div>

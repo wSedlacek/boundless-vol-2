@@ -305,7 +305,7 @@
 
       <div class="dex-fb-bot">
         <div class="dex-chip-sc">
-          <div class="dex-chip-rail sc-mask-x">
+          <div class="dex-chip-rail">
             <button type="button" class="pill-toggle" class:active={flags.retyped} id="btn-retyped" onclick={() => toggleFlag('retyped')}>
               Retyped ({META.dexCounts.retyped})
             </button>

@@ -26,8 +26,6 @@
   import { appState, consumePendingPatcherDrop, showGuideToast } from '../lib/state.svelte';
   import { classifyDroppedFiles, extractDroppedFiles } from '../lib/drop-router';
   import {
-    CASCADE_W2_SHA256,
-    CASCADE_W2_SIZE,
     CLEAN_B2_SHA256,
     CLEAN_B2_SIZE,
     detectAlternateBuildOption,
@@ -38,7 +36,7 @@
     type OutputPlatform,
   } from '../lib/patcher-form';
 
-  type RomSlotKey = 'black2' | 'cascade-w2' | 'custom';
+  type RomSlotKey = 'black2' | 'custom';
 
   interface CachedRomEntry {
     file: File;
@@ -52,7 +50,7 @@
   let use3dBackgrounds = $state<boolean>(false);
 
   // Remember inspected ROMs per input family so toggling between Classic 2D (Black 2)
-  // and 3D Backgrounds (Cascade White 2) restores the matching ROM without re-hashing.
+  // restores the matching ROM without re-hashing.
   let cachedRoms = $state<Partial<Record<RomSlotKey, CachedRomEntry>>>({});
 
   let romFile = $state.raw<File | null>(null);
@@ -106,21 +104,13 @@
       (manifest?.releases ?? []).some((r) => r.platform === outputPlatform && !r.has3dBackgrounds),
   );
   const has3dOption = $derived<boolean>(
-    !hasOfficialReleases ||
-      (manifest?.releases ?? []).some((r) => r.platform === outputPlatform && Boolean(r.has3dBackgrounds)),
+    false,
   );
 
   function slotKeyForRelease(rel: PatchReleaseEntry | null): RomSlotKey {
-    if (!rel) return 'custom';
-    const sha = rel.expectedInputSha256?.toLowerCase();
-    if (sha === CASCADE_W2_SHA256 || Boolean(rel.has3dBackgrounds) || rel.expectedInputGameCode === 'IRDO') {
-      return 'cascade-w2';
-    }
-    return 'black2';
+    return rel ? 'black2' : 'custom';
   }
-
   const activeSlotKey = $derived<RomSlotKey>(slotKeyForRelease(selectedRelease));
-  const requiresCascadeRom = $derived<boolean>(activeSlotKey === 'cascade-w2');
 
   const expectedInputTitle = $derived<string>(
     selectedRelease?.expectedInputTitle || 'Pokémon Black 2 (USA, Europe).nds',
@@ -135,7 +125,7 @@
     (selectedRelease?.expectedInputSha256 || CLEAN_B2_SHA256).toLowerCase(),
   );
   const expectedInputShortName = $derived<string>(
-    requiresCascadeRom ? 'Cascade White 2' : 'Clean Black 2',
+    'Clean Black 2',
   );
 
   const hasHostedParts = $derived<boolean>(
@@ -249,10 +239,7 @@
     if (companionSpec?.mode === 'chain') {
       return `xdelta3 -d -B 536870912 -s "Black 2.nds" ${companionSpec.filename} bb2.nds && gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s bb2.nds - ${outputName}`;
     }
-    if (companionSpec?.mode === 'composite') {
-      return `cat "CascadeWhite2.nds" ${companionSpec.filename} > merged.bin && gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s merged.bin - ${outputName}`;
-    }
-    const srcName = requiresCascadeRom ? 'CascadeWhite2.nds' : 'Black 2.nds';
+    const srcName = 'Black 2.nds';
     return `gunzip -c ${outputName}.vcdiff.gz | xdelta3 -d -B 536870912 -s "${srcName}" - ${outputName}`;
   })());
 
@@ -390,8 +377,7 @@
         (info.isTrimmed && info.virtualSize === CLEAN_B2_SIZE && info.paddedSha256 === CLEAN_B2_SHA256)
       ) {
         cachedRoms = { ...cachedRoms, black2: { file, info } };
-      } else if (info.rawSha256 === CASCADE_W2_SHA256) {
-        cachedRoms = { ...cachedRoms, 'cascade-w2': { file, info } };
+
       } else if (isCustomMode) {
         cachedRoms = { ...cachedRoms, custom: { file, info } };
       }
@@ -914,21 +900,7 @@
                   </div>
                   <span class="pform-ch-desc">Uses clean <code>Black 2.nds</code></span>
                 </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={use3dBackgrounds}
-                  class="pform-choice"
-                  class:active={use3dBackgrounds}
-                  disabled={patching || !has3dOption}
-                  onclick={() => setUse3dBackgrounds(true)}
-                >
-                  <div class="pform-ch-top">
-                    <span class="pform-ch-title">3D Backdrops</span>
-                    <span class="pform-pill is-3d">84 3D</span>
-                  </div>
-                  <span class="pform-ch-desc">Uses <code>Cascade White 2.nds</code></span>
-                </button>
+
               </div>
             </div>
 
@@ -946,7 +918,7 @@
                   </div>
                   <div class="pform-sum-row">
                     <dt>Base ROM</dt>
-                    <dd>{requiresCascadeRom ? 'Cascade White 2 v0.1.82' : 'Pokémon Black 2'} (<code>{selectedRelease.expectedInputGameCode}</code>)</dd>
+                    <dd>Pokémon Black 2 (<code>{selectedRelease.expectedInputGameCode}</code>)</dd>
                   </div>
                   {#if selectedRelease.companionPatch}
                     <div class="pform-sum-row">
@@ -1008,7 +980,7 @@
           <label class="patch-toggle-row">
             <span class="patch-toggle-lbl">
               <b>Auto-pad trimmed <code>.nds</code> to 512 MB</b>
-              <span>Fills trailing bytes with <code>0xFF</code> to match untrimmed Black 2 dumps (disable for Cascade White 2 ROMs)</span>
+              <span>Fills trailing bytes with <code>0xFF</code> to match untrimmed Black 2 dumps</span>
             </span>
             <span class="patch-switch">
               <input type="checkbox" bind:checked={customPadTo512} disabled={patching} />
@@ -1095,14 +1067,6 @@
               <span class="pl2-node is-accent">+ Redux Delta</span>
               <span class="pl2-arrow" aria-hidden="true">→</span>
               <span class="pl2-node is-done">Classic 2D Build</span>
-            {:else}
-              <span class="pl2-node">Cascade White 2 ROM</span>
-              <span class="pl2-arrow" aria-hidden="true">+</span>
-              <span class="pl2-node">BB2 v1.1.0 Patch</span>
-              <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-accent">3-Way Merge Delta</span>
-              <span class="pl2-arrow" aria-hidden="true">→</span>
-              <span class="pl2-node is-done">+3D Backdrops Build</span>
             {/if}
           </div>
           <p>{companionSpec.description || selectedRelease?.inputHint}</p>
@@ -1111,7 +1075,7 @@
 
       <!-- Input 2A: Base .nds ROM -->
       <div class="patch-sub-label">
-        <span>2A. {isCustomMode ? 'Base .nds ROM' : requiresCascadeRom ? 'Cascade White 2 v0.1.82 ROM' : 'Base Pokémon Black 2 ROM'}</span>
+        <span>2A. {isCustomMode ? 'Base .nds ROM' : 'Base Pokémon Black 2 ROM'}</span>
         {#if !isCustomMode}
           <code>{expectedInputGameCode}</code>
         {/if}
@@ -1143,11 +1107,8 @@
           {:else}
             <div class="dz-name">Drop <code>{isCustomMode ? 'your base .nds ROM' : expectedInputTitle}</code> here</div>
             <div class="dz-hint">
-              {#if !isCustomMode && requiresCascadeRom}
-                Expected {formatBytes(CASCADE_W2_SIZE)} Cascade White 2 v0.1.82 ROM · Processed locally
-              {:else}
-                Trimmed dumps auto-padded to 512 MB · Processed locally
-              {/if}
+              Trimmed dumps auto-padded to 512 MB · Processed locally
+
             </div>
           {/if}
         </div>

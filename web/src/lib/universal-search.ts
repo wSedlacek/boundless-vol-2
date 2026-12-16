@@ -317,15 +317,27 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:profile',
-    title: 'Trainer Profile & 3DS LiveSync',
+    title: 'Trainer Profile & LiveSync',
     subtitle: 'Import .sav / .dsv / .srm save files or connect live 3DS Wi-Fi sync',
-    badge: 'Companion',
+    badge: 'Profile',
     badgeTone: 'emerald',
-    keywords: 'trainer profile save file import livesync qr code badges unova connect',
-    codes: ['profile', 'livesync', 'save'],
+    keywords: 'trainer profile save file import livesync qr code badges sync',
+    codes: ['profile', 'livesync', 'save', 'sync'],
     iconId: 'signal',
     boost: 25,
-    action: { kind: 'view', view: 'profile', profileTab: 'overview' },
+    action: { kind: 'view', view: 'profile', profileTab: 'sync' },
+  });
+  pushSection({
+    uid: 'sec:unova',
+    title: 'Unova Connect (Cloud Saves & GTS)',
+    subtitle: 'Cross-device cloud saves, community GTS listings & trainer leaderboard',
+    badge: 'Tool',
+    badgeTone: 'sky',
+    keywords: 'unova connect cloud save gts leaderboard online mystery gift',
+    codes: ['unova', 'gts'],
+    iconId: 'globe',
+    boost: 20,
+    action: { kind: 'view', view: 'profile', profileTab: 'unova' },
   });
   pushSection({
     uid: 'sec:team',
@@ -376,6 +388,54 @@ function buildStaticGuideEntries(
     action: { kind: 'view', view: 'profile', profileTab: 'shiny' },
   });
   pushSection({
+    uid: 'sec:compare',
+    title: 'Pokémon Comparator',
+    subtitle: 'Compare up to 3 species side-by-side with stat winners & Damage Calc handoff',
+    badge: 'Tool',
+    badgeTone: 'gold',
+    keywords: 'compare comparator side by side stats typing matchup',
+    codes: ['compare'],
+    iconId: 'shield',
+    boost: 19,
+    action: { kind: 'view', view: 'profile', profileTab: 'compare' },
+  });
+  pushSection({
+    uid: 'sec:zones',
+    title: 'Missing Dex Zones Recommender',
+    subtitle: 'Find routes & seasons with the most uncaught Pokémon missing from your Dex',
+    badge: 'Tool',
+    badgeTone: 'sky',
+    keywords: 'missing dex zones route recommender uncaught catch season',
+    codes: ['zones'],
+    iconId: 'map',
+    boost: 19,
+    action: { kind: 'view', view: 'profile', profileTab: 'zones' },
+  });
+  pushSection({
+    uid: 'sec:journal',
+    title: 'Session Journal',
+    subtitle: 'Timestamped catches, badge clears, difficulty changes & save sync log',
+    badge: 'Tool',
+    badgeTone: 'amber',
+    keywords: 'session journal log catches badges history timeline',
+    codes: ['journal'],
+    iconId: 'clipboard',
+    boost: 18,
+    action: { kind: 'view', view: 'profile', profileTab: 'journal' },
+  });
+  pushSection({
+    uid: 'sec:vault',
+    title: 'Save Backup Vault & Memory Link',
+    subtitle: 'Local IndexedDB .sav snapshots & instant Unova Memory Link unlock',
+    badge: 'Tool',
+    badgeTone: 'emerald',
+    keywords: 'save backup vault memory link snapshots indexeddb restore',
+    codes: ['vault', 'memorylink'],
+    iconId: 'save',
+    boost: 19,
+    action: { kind: 'view', view: 'profile', profileTab: 'vault' },
+  });
+  pushSection({
     uid: 'sec:patcher',
     title: '3DS CIA & NDS ROM Patcher',
     subtitle: 'In-browser client-side VCDIFF patcher for New 3DS .cia & DS .nds',
@@ -393,7 +453,7 @@ function buildStaticGuideEntries(
     subtitle: 'Upstream ROM patches, 3DS build deps, recursive sources, AI & fan-project notice',
     badge: 'Guide',
     badgeTone: 'amber',
-    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy cascade ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret',
+    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,
@@ -428,7 +488,7 @@ function buildStaticGuideEntries(
     uid: 'sec:controls',
     title: 'Controls, Bag & QoL Options',
     subtitle: 'In-game shortcuts, DexNav, Auto-Run, Exp Share, Portable PC & settings',
-    badge: 'Walkthrough',
+    badge: 'Appendix',
     badgeTone: 'sky',
     keywords: 'controls options bag settings qol shortcuts dexnav portable pc exp share level cap',
     iconId: 'gamepad',
@@ -439,7 +499,7 @@ function buildStaticGuideEntries(
     uid: 'sec:typechart',
     title: '18×18 Type Effectiveness Chart',
     subtitle: 'Interactive offensive & dual-type defensive matchup matrix (incl. Fairy)',
-    badge: 'Walkthrough',
+    badge: 'Appendix',
     badgeTone: 'red',
     keywords: 'type chart effectiveness weakness resistance immunity fairy matrix',
     codes: ['types', 'typechart'],
@@ -451,7 +511,7 @@ function buildStaticGuideEntries(
     uid: 'sec:school',
     title: "Trainer's School — Mechanics & Competitive Primer",
     subtitle: 'Stats, Natures, IVs/EVs, Status, Weather/Terrain, Items, QoL & Shiny Odds',
-    badge: 'Walkthrough',
+    badge: 'Appendix',
     badgeTone: 'sky',
     keywords: 'trainers school stats natures iv ev training status weather terrain items shiny odds mechanics',
     iconId: 'school',
@@ -677,8 +737,9 @@ function buildStaticGuideEntries(
 
   if (refNotes) {
     for (const ki of refNotes.keyItems || []) {
+      const slug = compactSearchText(ki.name);
       pushSection({
-        uid: `sec:note-ki:${compactSearchText(ki.name)}`,
+        uid: `sec:note-ki:${slug}`,
         title: ki.name,
         subtitle: `${ki.category} · ${ki.where}`,
         badge: 'Key Item',
@@ -686,12 +747,13 @@ function buildStaticGuideEntries(
         keywords: `${ki.category} ${ki.req} ${ki.where} appendix l`,
         iconId: 'key',
         boost: 16,
-        action: { kind: 'anchor', anchor: 'app-v110-notes' },
+        action: { kind: 'anchor', anchor: `note-ki-${slug}` },
       });
     }
     for (const mn of refNotes.mechanicsNotes || []) {
+      const slug = compactSearchText(mn.title);
       pushSection({
-        uid: `sec:note-mech:${compactSearchText(mn.title)}`,
+        uid: `sec:note-mech:${slug}`,
         title: mn.title,
         subtitle: mn.detail.slice(0, 100),
         badge: 'Mechanics',
@@ -699,7 +761,7 @@ function buildStaticGuideEntries(
         keywords: `${mn.detail} mechanics notes`,
         iconId: 'bulb',
         boost: 15,
-        action: { kind: 'anchor', anchor: 'app-v110-notes' },
+        action: { kind: 'anchor', anchor: `note-mech-${slug}` },
       });
     }
   }

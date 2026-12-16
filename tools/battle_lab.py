@@ -634,6 +634,18 @@ def _calc_player_damage(f_before: dict | None, f_after: dict | None, p_id: int) 
     return None
 
 
+def _calc_damage_taken(p_before: dict | None, p_after: dict | None, foe_id: int) -> int | None:
+    """Damage taken by the player from `foe_id` (records preferred, else HP delta)."""
+    if p_after:
+        recs = p_after.get("damage_records", [])
+        hits = [r["damage"] for r in recs if r.get("attacker_id") == foe_id]
+        if hits:
+            return sum(hits)
+    if p_before and p_after:
+        return max(0, p_before["hp"] - p_after["hp"])
+    return None
+
+
 def _evaluate_assertions(
     case: dict,
     before: dict,
@@ -654,6 +666,8 @@ def _evaluate_assertions(
     f_before = before["mons"].get(f_id)
     f_after = after["mons"].get(f_id)
     dmg = _calc_player_damage(f_before, f_after, int(p_id)) or 0
+    taken = _calc_damage_taken(p_before, p_after, int(f_id)) or 0
+    foe_prev = (f_after or {}).get("previous_move_used", 0) if f_after else 0
 
     if asserts.get("foe_hp_dropped"):
         if not (f_before and f_after and f_after["hp"] < f_before["hp"]):
@@ -662,6 +676,17 @@ def _evaluate_assertions(
                 f"after={f_after['hp'] if f_after else None})"
             )
 
+    if asserts.get("player_hp_dropped"):
+        if not (p_before and p_after and p_after["hp"] < p_before["hp"]):
+            failures.append(
+                f"expected player[{p_id}] HP to drop (before={p_before['hp'] if p_before else None}, "
+                f"after={p_after['hp'] if p_after else None})"
+            )
+
+    if asserts.get("player_fainted"):
+        if not (p_after and p_after.get("fainted")):
+            failures.append(f"expected player[{p_id}] fainted, hp={p_after['hp'] if p_after else None}")
+
     if "min_damage" in asserts:
         if dmg < int(asserts["min_damage"]):
             failures.append(f"damage {dmg} < min_damage {asserts['min_damage']}")
@@ -669,6 +694,26 @@ def _evaluate_assertions(
     if "max_damage" in asserts:
         if dmg > int(asserts["max_damage"]):
             failures.append(f"damage {dmg} > max_damage {asserts['max_damage']}")
+
+    if "min_damage_taken" in asserts:
+        if taken < int(asserts["min_damage_taken"]):
+            failures.append(f"damage_taken {taken} < min_damage_taken {asserts['min_damage_taken']}")
+
+    if "foe_previous_move" in asserts:
+        want = int(asserts["foe_previous_move"])
+        if foe_prev != want:
+            failures.append(f"foe[{f_id}] previous_move_used={foe_prev} != {want}")
+
+    if "foe_previous_move_in" in asserts:
+        want_set = {int(x) for x in asserts["foe_previous_move_in"]}
+        if foe_prev not in want_set:
+            failures.append(f"foe[{f_id}] previous_move_used={foe_prev} not in {sorted(want_set)}")
+
+    if "foe_previous_move_not" in asserts:
+        forbid = asserts["foe_previous_move_not"]
+        forbid_set = {int(x) for x in forbid} if isinstance(forbid, list) else {int(forbid)}
+        if foe_prev in forbid_set:
+            failures.append(f"foe[{f_id}] previous_move_used={foe_prev} unexpectedly in {sorted(forbid_set)}")
 
     if "foe_condition" in asserts:
         want = str(asserts["foe_condition"])
@@ -777,6 +822,8 @@ def _worker_run_case(payload: tuple[dict, str, str, str, str, bool]) -> dict:
             "player_stat_stages": p_a["stat_stages"] if p_a else {},
             "foe_stat_stages": f_a["stat_stages"] if f_a else {},
             "foe_damage_records": f_a["damage_records"] if f_a else [],
+            "foe_previous_move_used": f_a["previous_move_used"] if f_a else None,
+            "player_previous_move_used": p_a["previous_move_used"] if p_a else None,
         },
         "before": before,
         "after": after,

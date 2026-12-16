@@ -1,0 +1,504 @@
+export type RefGroupId = 'basics' | 'items' | 'battles';
+
+export interface RefPageDef {
+  id: string;
+  sectionId: string;
+  parityCardId?: string;
+  isExtra?: boolean;
+  group: RefGroupId;
+  title: string;
+  shortTitle: string;
+  badge: string;
+  subtitle: string;
+  icon: string;
+  iconTone?: string;
+}
+
+export const GUIDE_TO_REF_SECTION_IDS = [
+  'controls-options',
+  'type-chart-sec',
+  'trainers-school',
+] as const;
+
+export const GUIDE_TO_REF_SET = new Set<string>(GUIDE_TO_REF_SECTION_IDS);
+
+export const PARITY_SUBPAGE_IDS = [
+  'app-wild-held',
+  'app-shiny-rates',
+  'app-natures',
+] as const;
+
+export const PARITY_SUBPAGE_SET = new Set<string>(PARITY_SUBPAGE_IDS);
+
+export const REF_EXTRA_IDS = [
+  'app-tutors',
+  'app-facilities',
+  'app-v110-notes',
+] as const;
+
+export const REF_EXTRA_SET = new Set<string>(REF_EXTRA_IDS);
+
+export const REF_GROUPS: ReadonlyArray<{ id: RefGroupId; title: string; eyebrow: string }> = [
+  { id: 'basics', title: 'Mechanics & Fundamentals', eyebrow: 'Core Guides' },
+  { id: 'items', title: 'World, Items & Economy', eyebrow: 'Exploration' },
+  { id: 'battles', title: 'Moves, Pokémon & Endgame', eyebrow: 'Compendium' },
+];
+
+export const REF_PAGES: ReadonlyArray<RefPageDef> = [
+  {
+    id: 'controls-options',
+    sectionId: 'controls-options',
+    group: 'basics',
+    title: 'Controls, Bag & QoL Options',
+    shortTitle: 'Controls & Options',
+    badge: 'Guide',
+    subtitle: 'SELECT menu, Y-register, Auto-Run, DexNav, Portable PC & in-game settings.',
+    icon: 'gamepad',
+    iconTone: 'ui-ic-violet',
+  },
+  {
+    id: 'type-chart-sec',
+    sectionId: 'type-chart-sec',
+    group: 'basics',
+    title: '18×18 Type Effectiveness Chart',
+    shortTitle: '18×18 Type Chart',
+    badge: 'Chart',
+    subtitle: 'Interactive offensive & dual-type defensive matchup matrix including Fairy.',
+    icon: 'swords',
+    iconTone: 'ui-ic-red',
+  },
+  {
+    id: 'trainers-school',
+    sectionId: 'trainers-school',
+    group: 'basics',
+    title: "Trainer's School",
+    shortTitle: "Trainer's School",
+    badge: '8 Lessons',
+    subtitle: 'Stats, Natures, IVs, EVs, status effects, weather, terrain & battle mechanics.',
+    icon: 'school',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'app-tms',
+    sectionId: 'app-tms',
+    group: 'items',
+    title: 'TM01–TM199 Directory',
+    shortTitle: 'TM01–TM199',
+    badge: 'Appendix A',
+    subtitle: 'Every reusable Technical Machine & HM with exact route, shop, or gift location.',
+    icon: 'tm',
+    iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'app-grottos',
+    sectionId: 'app-grottos',
+    group: 'items',
+    title: 'Hidden Grottos',
+    shortTitle: 'Hidden Grottos',
+    badge: 'Appendix B',
+    subtitle: 'All 20 Unova Hidden Grottos with Hidden Ability species & item drop odds.',
+    icon: 'grotto',
+    iconTone: 'ui-ic-emerald',
+  },
+  {
+    id: 'app-econ',
+    sectionId: 'app-econ',
+    group: 'items',
+    title: 'PokéMarts & Shops',
+    shortTitle: 'PokéMarts & Shops',
+    badge: 'Appendix C',
+    subtitle: 'All 56 shop inventories, badge-tier unlocks, Battle Point prizes & specialty stalls.',
+    icon: 'mart',
+    iconTone: 'ui-ic-emerald',
+  },
+  {
+    id: 'app-megastones',
+    sectionId: 'app-megastones',
+    group: 'items',
+    title: 'Mega Stones & Key Items',
+    shortTitle: 'Mega & Key Items',
+    badge: 'Appendix G',
+    subtitle: 'All Mega Stones, evolution stones, held battle items & key field unlocks.',
+    icon: 'gem',
+    iconTone: 'ui-ic-violet',
+  },
+  {
+    id: 'app-wild-held',
+    sectionId: 'app-parity-ref',
+    parityCardId: 'app-wild-held',
+    group: 'items',
+    title: 'Farmable Wild Held Items',
+    shortTitle: 'Wild Held Items',
+    badge: 'Appendix I',
+    subtitle: 'Every wild species held item drop rate with Compound Eyes & Thief routes.',
+    icon: 'bag',
+    iconTone: 'ui-ic-amber',
+  },
+  {
+    id: 'app-moves',
+    sectionId: 'app-moves',
+    group: 'battles',
+    title: 'Complete Moves Directory',
+    shortTitle: 'Moves Directory',
+    badge: 'Appendix D',
+    subtitle: 'Searchable table of all 822 moves with power, accuracy, priority & Redux buffs.',
+    icon: 'bolt',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'app-tutors',
+    sectionId: 'app-tutors',
+    isExtra: true,
+    group: 'battles',
+    title: 'Move Tutors (69 Moves)',
+    shortTitle: 'Move Tutors',
+    badge: 'Appendix J',
+    subtitle: 'Driftveil, Lentimas, Humilau, Nacrene Shard Tutors & full Pokémon compatibility.',
+    icon: 'school',
+    iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'app-legends',
+    sectionId: 'app-legends',
+    group: 'battles',
+    title: 'Legendaries & Gift Pokémon',
+    shortTitle: 'Legendaries',
+    badge: 'Appendix E',
+    subtitle: 'Every static Legendary encounter, event unlock & gift Pokémon across Unova & Johto.',
+    icon: 'sparkle',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'app-trades',
+    sectionId: 'app-trades',
+    group: 'battles',
+    title: 'In-Game Trades (35)',
+    shortTitle: 'Trades (35)',
+    badge: 'Appendix F',
+    subtitle: 'All 35 NPC trades with requested species, held items, natures & IV spreads.',
+    icon: 'trade',
+    iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'app-facilities',
+    sectionId: 'app-facilities',
+    isExtra: true,
+    group: 'battles',
+    title: 'Battle Facilities & PWT',
+    shortTitle: 'Battle Facilities',
+    badge: 'Appendix K',
+    subtitle: 'Battle Subway, PWT, Black Tower, White Treehollow & Battle Frontier bosses.',
+    icon: 'trophy',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'app-secrets',
+    sectionId: 'app-secrets',
+    group: 'battles',
+    title: 'Secrets & Warp Ride',
+    shortTitle: 'Secrets & Warp',
+    badge: 'Appendix H',
+    subtitle: 'Postgame mysteries, Ultra Warp Ride targets, hidden events & Mythical triggers.',
+    icon: 'compass',
+    iconTone: 'ui-ic-violet',
+  },
+  {
+    id: 'app-shiny-rates',
+    sectionId: 'app-parity-ref',
+    parityCardId: 'app-shiny-rates',
+    group: 'battles',
+    title: 'Shiny Odds & DexNav Rates',
+    shortTitle: 'Shiny Odds',
+    badge: 'Appendix I',
+    subtitle: 'Base odds, Shiny Charm, Masuda Method & DexNav chain probability tables.',
+    icon: 'sparkle',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'app-natures',
+    sectionId: 'app-parity-ref',
+    parityCardId: 'app-natures',
+    group: 'battles',
+    title: '25-Nature Stat Matrix',
+    shortTitle: '25-Nature Matrix',
+    badge: 'Appendix I',
+    subtitle: 'Quick reference for every +10% / −10% stat nature & neutral combinations.',
+    icon: 'compass',
+    iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'app-v110-notes',
+    sectionId: 'app-v110-notes',
+    isExtra: true,
+    group: 'battles',
+    title: 'v1.1.0 & Redux Patch Notes',
+    shortTitle: 'v1.1.0 Notes',
+    badge: 'Appendix L',
+    subtitle: 'Comprehensive changelog of Boundless Base Enhanced & Layer 2 Redux updates.',
+    icon: 'book',
+    iconTone: 'ui-ic-emerald',
+  },
+];
+
+export const REF_PAGE_BY_ID: Readonly<Record<string, RefPageDef>> = Object.fromEntries(
+  REF_PAGES.map((p) => [p.id, p]),
+);
+
+export function isRefSubAnchor(anchorId: string): boolean {
+  const clean = (anchorId || '').replace(/^#/, '');
+  return (
+    clean.startsWith('mart-') ||
+    clean.startsWith('grotto-') ||
+    clean.startsWith('leg-') ||
+    clean.startsWith('trade-') ||
+    clean.startsWith('ki-') ||
+    clean.startsWith('tm-') ||
+    clean.startsWith('hm-') ||
+    clean.startsWith('mv-') ||
+    clean.startsWith('wh-') ||
+    clean.startsWith('tutor-') ||
+    clean.startsWith('fac-') ||
+    clean.startsWith('note-ki-') ||
+    clean.startsWith('note-mech-')
+  );
+}
+
+export function resolveRefPageId(
+  anchorId: string,
+  idMap?: Record<string, string> | null,
+): string {
+  const clean = (anchorId || '').replace(/^#/, '');
+  if (!clean || clean === 'vol-ref' || clean === 'view-ref') return '';
+  if (REF_PAGE_BY_ID[clean]) return clean;
+  if (clean === 'app-parity-ref') return 'app-wild-held';
+  if (clean.startsWith('mart-')) return 'app-econ';
+  if (clean.startsWith('grotto-')) return 'app-grottos';
+  if (clean.startsWith('leg-')) return 'app-legends';
+  if (clean.startsWith('trade-')) return 'app-trades';
+  if (clean.startsWith('ki-')) return 'app-megastones';
+  if (clean.startsWith('tm-') || clean.startsWith('hm-')) return 'app-tms';
+  if (clean.startsWith('mv-')) return 'app-moves';
+  if (clean.startsWith('wh-')) return 'app-wild-held';
+  if (clean.startsWith('tutor-')) return 'app-tutors';
+  if (clean.startsWith('fac-')) return 'app-facilities';
+  if (clean.startsWith('note-ki-') || clean.startsWith('note-mech-')) return 'app-v110-notes';
+  const mapped = idMap?.[clean];
+  if (mapped) {
+    const secId = String(mapped).split(':')[0];
+    if (REF_PAGE_BY_ID[secId]) return secId;
+    if (secId === 'app-parity-ref') return 'app-wild-held';
+  }
+  return '';
+}
+
+export type ToolPageId =
+  | 'hub'
+  | 'sync'
+  | 'team'
+  | 'boxes'
+  | 'calc'
+  | 'shiny'
+  | 'unova'
+  | 'zones'
+  | 'journal'
+  | 'compare'
+  | 'vault';
+
+export type ToolGroupId = 'sync' | 'utilities';
+
+export interface ToolPageDef {
+  id: Exclude<ToolPageId, 'hub'>;
+  hash: string;
+  paneId: Exclude<ToolPageId, 'hub'>;
+  group: ToolGroupId;
+  title: string;
+  shortTitle: string;
+  eyebrow: string;
+  subtitle: string;
+  icon: string;
+  iconTone?: string;
+}
+
+export const TOOL_GROUPS: ReadonlyArray<{ id: ToolGroupId; title: string }> = [
+  { id: 'sync', title: 'Trainer Profile' },
+  { id: 'utilities', title: 'Companion Tools' },
+];
+
+export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
+  {
+    id: 'sync',
+    hash: 'vol-sync',
+    paneId: 'sync',
+    group: 'sync',
+    title: 'Trainer Profile & LiveSync',
+    shortTitle: 'Trainer Profile',
+    eyebrow: 'Live 3DS C-Gear Sync · Local Save Import',
+    subtitle: 'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local .sav / .dsv / .srm file to sync your Trainer Card and progress.',
+    icon: 'signal',
+    iconTone: 'ui-ic-emerald',
+  },
+  {
+    id: 'team',
+    hash: 'tool-team',
+    paneId: 'team',
+    group: 'sync',
+    title: 'Team Builder & Type Coverage',
+    shortTitle: 'Team & Coverage',
+    eyebrow: '6-Slot Roster · 18-Type Defensive Matrix',
+    subtitle: 'Inspect your active party, spot shared team weaknesses, and plan swaps against upcoming Gym Leaders and bosses.',
+    icon: 'bolt',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'boxes',
+    hash: 'tool-boxes',
+    paneId: 'boxes',
+    group: 'sync',
+    title: 'PC Boxes & Living Dex (40 Boxes)',
+    shortTitle: 'PC Boxes (40)',
+    eyebrow: 'Storage Inspector · Living Dex Sorter',
+    subtitle: 'Search all 40 PC boxes by species, shininess, or IVs, and export a cleanly sorted Living Dex .sav.',
+    icon: 'box',
+    iconTone: 'ui-ic-amber',
+  },
+  {
+    id: 'unova',
+    hash: 'tool-unova',
+    paneId: 'unova',
+    group: 'sync',
+    title: 'Unova Connect',
+    shortTitle: 'Unova Connect',
+    eyebrow: 'Cross-Device Cloud Saves · GTS · Leaderboard',
+    subtitle: 'Sync private cloud save backups across devices, publish your Trainer Card, and browse community GTS listings.',
+    icon: 'globe',
+    iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'calc',
+    hash: 'tool-calc',
+    paneId: 'calc',
+    group: 'utilities',
+    title: 'Gen 5 Damage Calculator & Switch-In AI',
+    shortTitle: 'Damage Calc',
+    eyebrow: '16-Roll Gen 5 Math · Mega Forms · Boss Presets',
+    subtitle: 'Compute exact Gen 5 damage rolls, OHKO/2HKO thresholds, weather modifiers, and post-KO trainer switch-in predictions.',
+    icon: 'swords',
+    iconTone: 'ui-ic-red',
+  },
+  {
+    id: 'shiny',
+    hash: 'tool-shiny',
+    paneId: 'shiny',
+    group: 'utilities',
+    title: 'Shiny Hunt Counter & Odds Tracker',
+    shortTitle: 'Shiny Hunt',
+    eyebrow: 'Encounter Counter · Chain Odds · PiP Overlay',
+    subtitle: 'Track active and paused shiny hunts with keyboard/gamepad hotkeys, Shiny Charm & DexNav odds, and floating PiP.',
+    icon: 'sparkle',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'compare',
+    hash: 'tool-compare',
+    paneId: 'compare',
+    group: 'utilities',
+    title: 'Pokémon Comparator',
+    shortTitle: 'Comparator',
+    eyebrow: 'Side-by-Side Stats · Typing · Direct to Calc',
+    subtitle: 'Compare up to three species side-by-side with stat winners highlighted and 1-click Damage Calculator handoff.',
+    icon: 'shield',
+    iconTone: 'ui-ic-gold',
+  },
+  {
+    id: 'zones',
+    hash: 'tool-zones',
+    paneId: 'zones',
+    group: 'utilities',
+    title: 'Missing Dex Zones Recommender',
+    shortTitle: 'Missing Dex Zones',
+    eyebrow: 'Smart Route Finder · Seasonal Encounters',
+    subtitle: 'See which routes and seasons have the most uncaught Pokémon missing from your Pokédex.',
+    icon: 'map',
+    iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'journal',
+    hash: 'tool-journal',
+    paneId: 'journal',
+    group: 'utilities',
+    title: 'Session Journal',
+    shortTitle: 'Session Journal',
+    eyebrow: 'Live Catches · Badges · Save Diff Timeline',
+    subtitle: 'Review timestamped catches, badge clears, difficulty changes, and save sync activity from your playthrough.',
+    icon: 'clipboard',
+    iconTone: 'ui-ic-amber',
+  },
+  {
+    id: 'vault',
+    hash: 'tool-vault',
+    paneId: 'vault',
+    group: 'utilities',
+    title: 'Save Backup Vault & Memory Link',
+    shortTitle: 'Save Vault & Link',
+    eyebrow: 'IndexedDB Snapshots · Instant Memory Link Unlock',
+    subtitle: 'Manage up to 20 local .sav snapshots in browser storage and unlock Unova Memory Link events.',
+    icon: 'save',
+    iconTone: 'ui-ic-emerald',
+  },
+];
+
+export const TOOL_PAGE_BY_ID: Readonly<Record<string, ToolPageDef>> = Object.fromEntries(
+  TOOL_PAGES.map((p) => [p.id, p]),
+);
+
+const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
+  'vol-tools': 'hub',
+  'vol-sync': 'sync',
+  'vol-profile': 'sync',
+  'view-profile': 'sync',
+  overview: 'sync',
+  sync: 'sync',
+  'tool-sync': 'sync',
+  'tool-team': 'team',
+  team: 'team',
+  'tool-boxes': 'boxes',
+  boxes: 'boxes',
+  'tool-calc': 'calc',
+  calc: 'calc',
+  'tool-shiny': 'shiny',
+  shiny: 'shiny',
+  'tool-unova': 'unova',
+  unova: 'unova',
+  'tool-zones': 'zones',
+  zones: 'zones',
+  'tool-journal': 'journal',
+  journal: 'journal',
+  'tool-compare': 'compare',
+  compare: 'compare',
+  'tool-vault': 'vault',
+  vault: 'vault',
+  tools: 'zones',
+};
+
+export function resolveToolPageId(raw?: string | null): ToolPageId {
+  const clean = (raw || '').replace(/^#/, '').toLowerCase();
+  if (!clean) return 'sync';
+  return TOOL_HASH_ALIASES[clean] || 'sync';
+}
+
+export function hashForToolPage(pageId: ToolPageId): string {
+  if (pageId === 'hub') return 'vol-tools';
+  return TOOL_PAGE_BY_ID[pageId]?.hash || 'vol-sync';
+}
+
+export function isToolAnchor(anchorId: string): boolean {
+  const clean = (anchorId || '').replace(/^#/, '').toLowerCase();
+  return (
+    clean === 'vol-sync' ||
+    clean === 'vol-tools' ||
+    clean === 'vol-profile' ||
+    clean === 'view-profile' ||
+    clean.startsWith('tool-') ||
+    clean.startsWith('pf-')
+  );
+}

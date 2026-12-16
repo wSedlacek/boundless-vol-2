@@ -9999,7 +9999,7 @@
     {
       "enc_id": 48,
       "split": 6,
-      "name": "Reversal Mountain (Zone 48)",
+      "name": "Reversal Mountain (Caldera 1)",
       "note": "Volcanic caldera (Heatran/Moltres/Dialga shrine, <=540 BST)",
       "methods": {
         "grass": [
@@ -10330,7 +10330,7 @@
     {
       "enc_id": 50,
       "split": 6,
-      "name": "Reversal Mountain (Zone 50)",
+      "name": "Reversal Mountain (Caldera 2)",
       "note": "Volcanic caldera (Heatran/Moltres/Dialga shrine, <=540 BST)",
       "methods": {
         "grass": [
@@ -10462,7 +10462,7 @@
     {
       "enc_id": 51,
       "split": 6,
-      "name": "Reversal Mountain (Zone 51)",
+      "name": "Reversal Mountain (Caldera 3)",
       "note": "Volcanic caldera (Heatran/Moltres/Dialga shrine, <=540 BST)",
       "methods": {
         "grass": [
@@ -10594,7 +10594,7 @@
     {
       "enc_id": 52,
       "split": 6,
-      "name": "Reversal Mountain (Zone 52)",
+      "name": "Reversal Mountain (Caldera 4)",
       "note": "Volcanic caldera (Heatran/Moltres/Dialga shrine, <=540 BST)",
       "methods": {
         "grass": [
@@ -10726,7 +10726,7 @@
     {
       "enc_id": 53,
       "split": 6,
-      "name": "Reversal Mountain (Zone 53)",
+      "name": "Reversal Mountain (Caldera 5)",
       "note": "Volcanic caldera (Heatran/Moltres/Dialga shrine, <=540 BST)",
       "methods": {
         "grass": [
@@ -10858,7 +10858,7 @@
     {
       "enc_id": 54,
       "split": 6,
-      "name": "Reversal Mountain (Zone 54)",
+      "name": "Reversal Mountain (Caldera 6)",
       "note": "Volcanic caldera (Heatran/Moltres/Dialga shrine, <=540 BST)",
       "methods": {
         "grass": [
@@ -10990,7 +10990,7 @@
     {
       "enc_id": 55,
       "split": 5,
-      "name": "Reversal Mountain (Tunnel 55)",
+      "name": "Reversal Mountain (Tunnel 1)",
       "note": "Lower volcanic vents (<=520 BST)",
       "methods": {
         "grass": [
@@ -11122,7 +11122,7 @@
     {
       "enc_id": 56,
       "split": 5,
-      "name": "Reversal Mountain (Tunnel 56)",
+      "name": "Reversal Mountain (Tunnel 2)",
       "note": "Lower volcanic vents (<=520 BST)",
       "methods": {
         "grass": [
@@ -11254,7 +11254,7 @@
     {
       "enc_id": 57,
       "split": 5,
-      "name": "Reversal Mountain (Tunnel 57)",
+      "name": "Reversal Mountain (Tunnel 3)",
       "note": "Lower volcanic vents (<=520 BST)",
       "methods": {
         "grass": [
@@ -11386,7 +11386,7 @@
     {
       "enc_id": 58,
       "split": 5,
-      "name": "Reversal Mountain (Tunnel 58)",
+      "name": "Reversal Mountain (Tunnel 4)",
       "note": "Lower volcanic vents (<=520 BST)",
       "methods": {
         "grass": [
@@ -11518,7 +11518,7 @@
     {
       "enc_id": 59,
       "split": 5,
-      "name": "Reversal Mountain (Tunnel 59)",
+      "name": "Reversal Mountain (Tunnel 5)",
       "note": "Lower volcanic vents (<=520 BST)",
       "methods": {
         "grass": [
@@ -11650,7 +11650,7 @@
     {
       "enc_id": 60,
       "split": 5,
-      "name": "Reversal Mountain (Tunnel 60)",
+      "name": "Reversal Mountain (Tunnel 6)",
       "note": "Lower volcanic vents (<=520 BST)",
       "methods": {
         "grass": [

@@ -25,7 +25,7 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
 
 1. **Automated Structural & Ecological Guarantees:** `Law 8a–8x`, `Law 6c–6d`, and `Law 12` eliminate entire classes of human oversight (0 broken kits, 0 signature leaks, 0 1% grinds, 100% ecology/pre-evo visibility, 100% Mega-Boss → Mega-Stone parity).
 2. **True Zero RNG Robbery (`Law 3`):** Refusing Quick Claw, BrightPowder, Double Team, and OHKO cheese on AI bosses creates cleaner tactical puzzles than Emerald's Octazooka+Double Team Kingdra or Crystal's BrightPowder Crobat.
-3. **In-Battle Tactical Clarity:** `Battle Scan` + `Battle Info HUD` + `Cascade White AI` make Redux's complex Gen 1–9 + 170-retype sandbox genuinely readable during combat.
+3. **In-Battle Tactical Clarity:** `Battle Scan` + `Battle Info HUD` + Boundless enemy AI policy make Redux's complex Gen 1–9 + 170-retype sandbox genuinely readable during combat.
 4. **3-Tier Separate Challenge Architecture (`Law 12`):** Having 18 dedicated Challenge bosses + monotonic `Easy < Normal < Challenge` IV/EV/Nature separation gives Challenge Mode real structural depth beyond simply disabling bag items.
 5. **No 1% Encounter Grinds (`Law 8c`):** The `>= 5%` standard / `4%` curated ultra-rare floor beats Legacy's remaining 1% grinds (Granite Cave Beldum, Power Plant Raichu, unchanged Feebas).
 

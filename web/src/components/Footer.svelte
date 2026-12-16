@@ -115,11 +115,29 @@
           <button
             type="button"
             class="ft-link"
-            class:is-active={appState.view === 'profile'}
-            onclick={() => goView('profile')}
+            class:is-active={appState.view === 'profile' && appState.activeToolPage === 'sync'}
+            onclick={() => goView('profile', 'vol-sync')}
           >
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-signal" /></svg>
-            <span>{lang ? t('nav.profile') : 'Profile'}</span>
+            <span>Trainer Profile</span>
+          </button>
+          <button
+            type="button"
+            class="ft-link"
+            class:is-active={appState.view === 'profile' && appState.activeToolPage === 'calc'}
+            onclick={() => goView('profile', 'tool-calc')}
+          >
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-swords" /></svg>
+            <span>Damage Calc</span>
+          </button>
+          <button
+            type="button"
+            class="ft-link"
+            class:is-active={appState.view === 'profile' && appState.activeToolPage !== 'sync' && appState.activeToolPage !== 'calc'}
+            onclick={() => goView('profile', 'vol-tools')}
+          >
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-gear" /></svg>
+            <span>All Tools</span>
           </button>
           <button
             type="button"
@@ -130,13 +148,9 @@
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-install" /></svg>
             <span>{lang ? t('nav.patcher') : '3DS Patcher'}</span>
           </button>
-          <button type="button" class="ft-link" onclick={() => jumpRef('app-tutors')}>
-            <svg class="ui-ic" aria-hidden="true"><use href="#ic-school" /></svg>
-            <span>{lang ? t('nav.tutors') : 'Tutors'}</span>
-          </button>
-          <button type="button" class="ft-link" onclick={() => jumpRef('app-facilities')}>
-            <svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy" /></svg>
-            <span>{lang ? t('nav.facilities') : 'Facilities'}</span>
+          <button type="button" class="ft-link" onclick={() => jumpRef('type-chart-sec')}>
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-swords" /></svg>
+            <span>18×18 Type Chart</span>
           </button>
         </div>
       </nav>

@@ -255,8 +255,9 @@ html[data-theme="dark"] .ja-tip-hdr { color: #fde68a; }
 .trk-confirm-txt { font-size: 12px; font-weight: 800; color: #b91c1c; }
 html[data-theme="dark"] .trk-confirm-txt { color: #fca5a5; }
 .guide-toast {
-  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 2600;
-  transform: translate(-50%, 14px); opacity: 0; visibility: hidden; pointer-events: none;
+  position: fixed; left: 50%;
+  top: calc(var(--topbar-h, 128px) + 10px); bottom: auto; z-index: 2600;
+  transform: translate(-50%, -10px); opacity: 0; visibility: hidden; pointer-events: none;
   max-width: min(92vw, 460px); padding: 10px 16px; border-radius: 12px;
   background: rgba(255, 255, 255, .97); color: #0f172a;
   border: 1.5px solid #10b981;
@@ -267,6 +268,13 @@ html[data-theme="dark"] .trk-confirm-txt { color: #fca5a5; }
   cursor: pointer;
 }
 .guide-toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .guide-toast {
+    top: auto; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+  }
+  .guide-toast.show { transform: translate(-50%, 0); }
+}
 .guide-toast.is-err { background: #fef2f2; color: #991b1b; border-color: #f87171; }
 .guide-toast.is-info { border-color: #3b82f6; }
 .trk-act-btn {

@@ -1,0 +1,267 @@
+# Boundless Enemy AI
+
+How Layer 1 (and Redux, which shares Layer 1 AI) chooses moves and switches.
+Sources: `src/battle_ai.c`, `src/battle_ai_policy.c`, native scripts `a/1/6/9`,
+feature registry in `tools/patch_features.py` (`battle_ai`).
+
+## Big picture
+
+```text
+Trainer AI flags + native scripts a/1/6/9
+        │
+        ▼
+OV 170 AI VM  ──opcode table ptrs──► Boundless opcode hooks
+        │                              (KO / threat / immunity / category)
+        ▼
+OV 167 battle helpers ──entry hooks──► Boundless C
+        │                              CalcDamage, PickSwitch, ShouldSwitch,
+        │                              Illusion, GuessAbility
+        ▼
+Native B2 damage / speed / type / party APIs
+```
+
+The scripts still score moves and branch. Boundless C supplies **forecasts**
+(damage, KO risk, switch ranks) and **policy** (what the AI is allowed to “know,”
+when a move is wasted, which bench mon looks best after hazards). Tracked builds
+keep `a/1/6/9` native; they do not ship foreign AI bytecode.
+
+**Not this system:** Battle Scan (player UI), trainer team data / TR3D, bag and
+Set-mode difficulty rules, or Redux ability modernization.
+
+## Source layout
+
+| File | Role |
+| --- | --- |
+| `a/1/6/9` | Native Boundless/BW2 AI scripts (Basic + advanced script banks) |
+| `src/battle_ai.c` | Runtime hooks: damage sim, switching, Illusion, ability guess, OV 170 opcodes |
+| `src/battle_ai_policy.c` / `.h` | Pure policy helpers (info filter, hazards, eligibility) — unit-tested |
+| `src/battle_info.c` | Calls `ai_reset_revealed_moves()` when a battle ends |
+| `tests/test_battle_ai_policy.py` | Compiles and runs the policy contracts host-side |
+
+## Hook inventory
+
+Installed as the Layer 1 `battle_ai` feature (`tools/patch_features.py`).
+
+### Overlay 167 (battle main) — entry hooks
+
+| Hook | Address | Job |
+| --- | --- | --- |
+| `Hook_AI_InitIllusionDisguise` | `0x0219D604` | Apply Illusion disguise using the switch picker’s preferred party index |
+| `Hook_AI_CalcDamage` | `0x021AB954` | Core damage forecast used by scripts and other AI hooks |
+| `Hook_AI_ShouldSwitchIfChoiced` | `0x021B51AC` | Choice/Encore lock switches **and** advanced non-locked hard-switch logic |
+| `Hook_AI_PickBestMonToSwitchInto` | `0x021B5C4C` | Rank party candidates for the next switch-in |
+
+### Overlay 170 (AI VM) — entry + opcode table
+
+| Hook | Site | Job |
+| --- | --- | --- |
+| `Hook_AI_GuessAbility` | `0x02181920` | Return real ability unless Gastro Acid–suppressed |
+| `Hook_AI_Op44_IfTypeEff` | opcode 44 | Type effectiveness jump (with temporary item event attach) |
+| `Hook_AI_Op46_OppOutspeedsAndKOs` | opcode 46 | Faster foe can KO target with a **known** move |
+| `Hook_AI_Op66_TargetWeakDmg` | opcode 66 | Target has no **known** move dealing ≥ 1/4 user max HP |
+| `Hook_AI_Op68_SleepTurnsRemain` | opcode 68 | User still asleep next turn |
+| `Hook_AI_Op81_IfTargetIsAlly` | opcode 81 | Ally check **plus** Basic-AI immunity / absorber score penalty |
+| `Hook_AI_Op89_AllOppsFasterOrTied` | opcode 89 | Every active foe is ≥ user speed |
+| `Hook_AI_Op94_TargetAttackerCat` | opcode 94 | Classify target as Phys (1) / Spec (2) from **known** moves |
+| `Hook_AI_Op96_MoveKOsCheck` | opcode 96 | Selected AI move KOs defender (`atk → def`) |
+| `Hook_AI_Op100_NoOppDealsThirdHP` | opcode 100 | No active foe has a **known** move ≥ 1/3 user max HP |
+| `Hook_AI_Op105_OppKOsOr2HKOs` | opcode 105 | Foe can KO (or 2HKO if they outspeed after setup-speed adjust) |
+
+## Damage forecasting (`Hook_AI_CalcDamage`)
+
+Primary forecast entry. Scripts and KO/threat opcodes call this instead of a
+naive base-power guess.
+
+Flow:
+
+1. Reject move ID 0; resolve fixed-damage moves (Night Shade / Seismic Toss /
+   Psywave / Super Fang) and Nature Power → terrain move.
+2. Non-damaging moves return 0.
+3. Bump the server-flow simulation counter, resolve Illusion disguise on the
+   defender if needed.
+4. Type effectiveness via Boundless `GetMoveTypeEff` when `applyTypeEff` is set
+   (Fairy, Freeze-Dry, Scrappy, etc.).
+5. Build a power scale (`get_move_power_scale`) and move param buffer; handle
+   Struggle, Weather Ball, Natural Gift (berry type/power), Techno Blast drives.
+6. Zero power into ability immunities unless Mold Breaker / Teravolt / Turboblaze.
+7. Mark guaranteed-crit moves unless Battle/Shell Armor or Lucky Chant blocks.
+8. Multi-hit into intact Disguise/Ice Face: reduce scale so the first hit is
+   treated as absorbed.
+9. Call native `ServerEvent_CalcDamage`. When `useRandomRoll == 0`, force a
+   **deterministic** roll for stable AI queries.
+10. Pursuit may randomly count as 2× on live randomized queries if the double
+    would KO; deterministic queries skip that jitter.
+
+### Power-scale highlights (`get_move_power_scale`)
+
+Q12 scale (`0x1000` = 1.0×), including:
+
+- HP-ratio moves: Flail / Reversal, Eruption / Water Spout
+- Conditional 2×: Venoshock, Hex, Facade, Wake-Up Slap / Dream Eater, Brine,
+  Acrobatics, Retaliate, Weather Ball (in weather), Payback / Avalanche /
+  Revenge (if slower), Stomping Tantrum / Temper Flare (prior fail)
+- Knock Off 1.5× if the target’s item is removable
+- Charge moves: Solar Beam / Solar Blade / Electro Shot / Skull Bash / Sky
+  Attack / Meteor Beam — Power Herb / weather / ability shortcuts; deterministic
+  path amortizes two-turn risk (`0x0800`) instead of gambling
+- Multi-hit: 2-hit → 2×, triple → 3×, 2–5 hit → 3× (Skill Link → 5×)
+- Stored Power / Power Trip from positive stages; Hyper Beam / Giga Impact
+  recharge penalty
+
+Bench switch scoring uses a lighter `resolve_variable_bp` path for Electro Ball,
+Gyro Ball, Rage Fist, Body Press, Foul Play, and similar when full calc is not
+run for every candidate move.
+
+## Information policy (what forecasts may see)
+
+Threat and category logic does **not** always use the foe’s full moveset.
+`ai_opp_move_is_known` → `bai_move_is_known(difficulty, pp, revealed, hidden_stab)`:
+
+| Difficulty | Known moves (PP > 0 only) |
+| --- | --- |
+| **Easy** | Revealed / remembered move IDs |
+| **Normal** | Revealed, plus unrevealed moves that are actually present **and** STAB |
+| **Challenge** | Full moveset |
+
+Revealed IDs are stored per battle in payload BSS (`AiRevState`: up to 4 move IDs
+per mon bucket). Observing `GetPreviousMoveUsed` fills the row. Exact IDs are
+stored so Transform / Mimic / Sketch do not invent new knowledge from slot
+churn alone. `ai_reset_revealed_moves()` (from battle exit in `battle_info.c`)
+clears the ServerFlow pointer so the next battle starts clean.
+
+Opcodes that walk the opponent’s moves (**46, 66, 94, 100, 105**) all go through
+this filter. The AI’s **own** selected move (e.g. opcode 96 KO check) does not.
+
+## Hazard-aware switch ranking
+
+`Hook_AI_PickBestMonToSwitchInto` scores each candidate, sorts descending, and
+returns the reordered list.
+
+Per candidate (`score_candidate_mon`):
+
+1. Compute Stealth Rock / Spikes damage via `bai_hazard_damage` (Boots / Magic
+   Guard skip; Spikes need grounding — not Flying / Levitate / Eelevate / Air
+   Balloon).
+2. If hazards ≥ current HP → rank **1** (lethal entry; worst useful tier).
+3. Else score best damaging move (skip 0 PP, Selfdestruct/Explosion, immunities):
+   type / STAB / Technician / -ate / Normalize / Weather Ball / Natural Gift /
+   Techno Blast / Body Press / Foul Play / Tinted Lens / Heatproof / Thick Fat /
+   etc.
+4. Fold offensive score + remaining HP + worst incoming STAB-ish effectiveness
+   through `bai_rank_after_hazards` (survivors never sit in the lethal tier;
+   low HP after rocks is heavily down-ranked).
+
+Illusion: track the second-best index as disguise when the top mon has Illusion;
+a second pass may randomly nudge Illusion scores without demoting a survivor
+into the lethal-hazard tier.
+
+## When the AI hard-switches
+
+`Hook_AI_ShouldSwitchIfChoiced` covers two regimes.
+
+### Choice / Encore locked
+
+Switch if locked move is Tormented, Disabled, 0 PP, status-only, or deals 0
+damage into the foe (and a better mon exists). Stay in if the locked move 2HKOs.
+Weak damage vs max HP raises switch probability when a suitable replacement
+exists (thresholds at ~10%, ~20%, ~33% of max HP with random rolls).
+
+### Not locked (advanced switch)
+
+`should_switch_non_choiced`:
+
+1. If a **usable** pivot exists (U-turn / Volt Switch / Flip Turn / Parting Shot /
+   Baton Pass with PP, and damaging pivots not immune), **do not** hard-switch.
+2. If any foe can be 2HKO’d by a current move, stay in.
+3. Otherwise, if max damage is a small fraction of foe max HP, chance to switch
+   rises with turns on field (stricter thresholds for slightly better damage).
+4. Only switch if `CheckIfMonToSwitchToWithSE` finds a worthwhile replacement.
+
+## Illusion setup
+
+`Hook_AI_InitIllusionDisguise` walks the party after switch selection and sets
+Illusion’s disguise from `g_IllusionDisguiseIdx` (chosen during pick-best),
+falling back to the last alive party member when the preferred index is invalid.
+
+## Ability guessing
+
+`Hook_AI_GuessAbility` returns the battle mon’s real ability, or 0 if Gastro
+Acid / suppression condition `0x10` is active. Scripts that branch on ability
+therefore see truth unless suppressed — not a random species ability table.
+
+## Immunity / absorber eligibility (opcode 81)
+
+Basic AI (`ai[0x45] == 0`) evaluating an **opponent-targeting** move runs
+`bai_status_or_damage_blocked` and subtracts **20** from that move’s score when
+blocked (floored at 0). Covers damaging and status:
+
+- Type absorbers (Sap Sipper, Volt/Water Absorb, Lightning Rod, Motor Drive,
+  Flash Fire, Well-Baked Body, Storm Drain, Dry Skin, Earth Eater, Levitate /
+  Eelevate, …)
+- Powder into Grass / Overcoat / Safety Goggles
+- Good as Gold vs status
+- Priority into Queenly Majesty / Dazzling / Armor Tail
+- Soundproof / Bulletproof / Wind Rider via `ai_is_sound_or_bulletproof_blocked`
+- Mold Breaker / Gastro Acid bypass where applicable
+
+Then the original “target is ally?” conditional jump still runs.
+
+## Setup-aware KO risk (opcode 105)
+
+Before comparing foe damage to user HP, user speed is adjusted as if the
+**current** setup move already applied (e.g. Agility / Shell Smash / Dragon Dance
+/ Quiver Dance / …). If the foe still outspeeds that adjusted speed, damage is
+doubled in the check (treat as getting hit twice before the user’s next action).
+
+## Policy contracts (pure helpers)
+
+| Function | Meaning |
+| --- | --- |
+| `bai_move_is_known` | Difficulty × PP × revealed × hidden-STAB gate |
+| `bai_hazard_damage` | Entry HP lost to Rocks/Spikes under Boots/grounding rules |
+| `bai_rank_after_hazards` | Map offensive score → switch rank after hazards / bulk |
+| `bai_status_or_damage_blocked` | Absorber / immunity / priority / powder waste |
+| `ai_is_sound_or_bulletproof_blocked` | Shared sound/bullet/wind block helper |
+| `ai_reset_revealed_moves` | Clear per-battle revealed-move state |
+
+## Deterministic vs randomized queries
+
+| Path | Behavior |
+| --- | --- |
+| `Hook_AI_CalcDamage(..., useRandomRoll=0)` | Fixed damage roll; charge moves use amortized scales; no Pursuit KO jitter |
+| `useRandomRoll≠0` | Live roll; some charge moves may randomly count as full power; Pursuit may 2× |
+| Switch Illusion pass / choiced switch odds | Deliberate `BattleRandom` / `BattleRandRange` |
+
+Forecast opcodes used for script branching generally call CalcDamage with
+deterministic rolls so KO / 2HKO / “deals 1/3 HP” answers stay stable within a
+turn’s evaluation.
+
+## Tests
+
+`tests/test_battle_ai_policy.py` compiles `src/battle_ai_policy.c` host-side and
+covers:
+
+- Difficulty info filter (Easy / Normal / Challenge + 0 PP)
+- Hazard math (SR tiers, spike layers, Boots, min chip) and rank ordering
+  (lethal < support survivor < offensive survivor; low-HP down-rank)
+- Absorber / immunity eligibility (Sap Sipper, powder, Overcoat, Levitate vs
+  Earth Eater, Good as Gold, priority blockers, Mold Breaker / Gastro Acid) and
+  the −20 score floor
+- Exhausted vs usable pivots blocking hard switches
+- Walled and Choice-locked switch desire tiers / rolls
+- Opcode-96-style KO direction (`atk → def`) and opcode-105 speed-doubled damage
+- Setup-move speed adjust kinds
+- Multi-hit scale vs intact Disguise/Ice Face
+- Revealed-move memory by exact ID (Transform/Mimic/Sketch-safe) and full reset
+  across battle keys (including address-reuse)
+
+`tools/battle_lab.py` asserts for live enemy choices (`foe_previous_move*`,
+`player_hp_dropped` / `player_fainted`, `min_damage_taken`) and
+`tests/replays/battle_cases.json` cases tagged `ai` cover Volt Absorb /
+Good as Gold avoidance and low-HP KO selection once a Turn-1 battle savestate
+is available (`boundless-castelia-double` bootstrap). Run with:
+
+```sh
+make payload && make rom && make redux
+PYTHONPATH=. .venv/bin/python3 tools/battle_lab.py run --tag ai --workers 3
+```

@@ -234,12 +234,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'match': ('Story Event', 'are you guys Team Plasma'),
             'label': 'Team Plasma Harbor Confrontation (Post-Gym)',
             'sub': 'Roxie & Hugh confront Neo Team Plasma at Virbank Docks after Pokéstar Studios.',
-            'beat': {
-                'ch': 'ch-2', 'placement': 'post_gym', 'zid': 448, 'after_stage': '2.5', 'order': 5,
-                'badge': 'POST-GYM STORY EVENT · VIRBANK HARBOR', 'title': 'Roxie & Hugh Confront Neo Team Plasma at the Docks',
-                'body': 'Returning south to **Virbank Harbor** after Pokéstar Studios, you find **Roxie** and **Hugh** confronting **Neo Team Plasma Grunts** plotting along the waterfront. Roxie calls on you to back them up—triggering the **Virbank Harbor Ambush** and earning **HM01 Cut** to pursue the fleeing grunt back to Route 20.',
-                'reward': '🎁 Leads to: Harbor Ambush & HM01 Cut',
-            },
+            'link_to': 'mb-tr-690',
         },
     ],
     457: [
@@ -282,7 +277,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'match': ('Team Plasma Double Battle', ''),
             'label': 'Team Plasma Double Battle & Colress Debut (HM04)',
             'sub': 'Tag-battle Neo Team Plasma with Hugh, earn HM04 Strength, and meet Burgh & Colress.',
-            'link_to': 'sd-tr-588',
+            'link_to': 'sd-tr-342',
         },
     ],
     32601: [
@@ -502,7 +497,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     412: [
         {
             'match': ('Hugh', 'Unfezant'),
-            'label': 'Rival Hugh #5 (Undella Town)',
+            'label': 'Rival Hugh #4 (Undella Town)',
             'sub': 'Hugh ambushes you with a full 6-Pokémon squad upon arriving in Undella Town.',
             'link_to': 'sd-tr-378',
         },
@@ -1193,12 +1188,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'match': ('Story Event', 'Clay: Here we are'),
             'label': 'Clay’s Driftveil Tournament Challenge (PWT)',
             'sub': 'Clay invites you to enter the Driftveil Tournament right after winning the Quake Badge.',
-            'beat': {
-                'ch': 'ch-5', 'placement': 'area', 'zid': 191, 'order': 10,
-                'badge': 'STORY EVENT · PWT', 'title': 'Clay Invites You to the Pokémon World Tournament',
-                'body': 'South of Driftveil City, **Clay** welcomes you to the **Pokémon World Tournament (PWT)** arena and invites you into the mandatory **Driftveil Tournament** (facing Hugh, Cheren & Colress) before you board the nearby Plasma Frigate!',
-                'reward': '🧭 Unlocks: Driftveil Tournament & BP Tutor Hub',
-            },
+            'link_to': 'sd-hugh-pwt',
         },
     ],
     517: [
@@ -1314,11 +1304,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'match': ('Hugh', ''),
             'label': 'Rival Hugh — Victory Road Final Test',
             'sub': 'Final pre-League showdown against Rival Hugh at Victory Road’s Upper Exit (Lv 59 Ace)!',
-            'beat': {
-                'ch': 'ch-9', 'placement': 'area', 'zid': 228, 'order': 10,
-                'badge': 'RIVAL CLIMAX · VICTORY ROAD', 'title': 'Rival Hugh’s Final Pre-League Showdown!',
-                'body': 'Just before emerging onto **Victory Road’s Summit Trail**, **Hugh** challenges you to one last full-power 6v6 battle (Lv 57–59 with Mega Scrafty & Life Orb starter) to make sure you’re ready for the **Unova Elite Four**!',
-            },
+            'link_to': 'sd-tr-684',
         },
     ],
     552: [

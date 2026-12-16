@@ -885,16 +885,14 @@ class TestReduxGates(unittest.TestCase):
                 f'verify_docs missed prose paraphrase: {sent!r} (got {errs_p})',
             )
 
-        # 6. Verify OV 170 op 81 ability-absorption guard & fixed a/1/6/9[0] Sap Sipper bytecode!
+        # 6. Native AI code and scripts remain intact through the Redux layer.
+        from tools.patch_features import COL_BASE_ROM_PATH
         rx_rom_ai = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
-        ov170_ai = rx_rom_ai.loadArm9Overlays([170])[170]
-        from tools.patch_features import PAYLOAD_ADDR
-        op81_ptr = struct.unpack_from('<I', ov170_ai.data, (0x02181CB4 - ov170_ai.ramAddress) + 81 * 4)[0]
-        self.assertGreaterEqual(op81_ptr, PAYLOAD_ADDR, f'OV 170 op 81 not hooked to payload: {op81_ptr:#x}')
-        n169_ai = ndspy.narc.NARC(rx_rom_ai.getFileByName('a/1/6/9'))
-        op1_ai, ab1_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0246)
-        op2_ai, ab2_ai = struct.unpack_from('<HI', n169_ai.files[0], 0x0250)
-        self.assertEqual((op1_ai, ab1_ai, op2_ai, ab2_ai), (22, 157, 22, 157))
+        base_rom_ai = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
+        self.assertEqual(rx_rom_ai.loadArm9Overlays([170])[170].data,
+                         base_rom_ai.loadArm9Overlays([170])[170].data)
+        self.assertEqual(rx_rom_ai.getFileByName('a/1/6/9'),
+                         base_rom_ai.getFileByName('a/1/6/9'))
 
     def test_29_select_quick_menu_and_season_override(self):
         """Verify SELECT Quick Menu (script 10091 in a/0/5/6[1244], text 42..58 in a/0/0/3[479])
@@ -915,6 +913,7 @@ class TestReduxGates(unittest.TestCase):
         # 2. Text bank a/0/0/3[479], a/0/0/2[375], and Law 2 briefings decrypt cleanly with BW2's exact
         #    forward engine key ((messageId + 3) * 0x2983) & 0xFFFF (preventing ???????? corruption in-game)
         from tools.build_patch import ABILITY_DESC_UPDATES
+        from tools.redux_abilities import ABILITY_DESCRIPTIONS
         def _bw2_forward_decode(raw_tbl: bytes, msg_id: int) -> str:
             _sc, _cnt, _, _, _soff = struct.unpack_from('<HHIII', raw_tbl, 0)
             _off, _ln, _ = struct.unpack_from('<IHH', raw_tbl, _soff + 4 + msg_id * 8)
@@ -945,6 +944,8 @@ class TestReduxGates(unittest.TestCase):
         n002 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/2'))
         raw_375 = bytes(n002.files[375])
         for ab_id, expected_desc in ABILITY_DESC_UPDATES.items():
+            self.assertEqual(_bw2_forward_decode(raw_375, ab_id), expected_desc)
+        for ab_id, expected_desc in ABILITY_DESCRIPTIONS.items():
             self.assertEqual(_bw2_forward_decode(raw_375, ab_id), expected_desc)
         dlg_cfg = json.loads((DATA_DIR / 'dialogue_hints.json').read_text())
         for h in dlg_cfg['hints']:
@@ -1327,7 +1328,7 @@ class TestReduxGates(unittest.TestCase):
         # Negative mutations: dropping any Rival, Cameo, Villain Admin, individual Johto Gym, Superboss,
         # or emptying a milestone's tactical gimmick MUST fail Law 2 validation!
         for target_nm in (
-            'Rival Hugh #4 (PWT Driftveil)',
+            'Rival Hugh #4 (Undella Town)',
             'Nessa (Humilau Boardwalk Cameo)',
             'Sage Zinzolin (Opelucid Siege)',
             'Jasmine (Olivine Gym)',
@@ -1650,6 +1651,26 @@ class TestReduxGates(unittest.TestCase):
         from tools.patch_features import PAYLOAD_ADDR
         self.assertGreaterEqual(target, PAYLOAD_ADDR, 'OV 36 @ 0x0218251C does not branch to Hook_HiddenGrotto_RespawnChance!')
         self.assertNotEqual(target, 0x0221AD90)
+
+        # 4. Redux-only ability rules: payload present, Iron Fist 1.3x, Regenerator /4, Trapping BL retargeted
+        from tools.redux_abilities import (
+            ABILITY_PAYLOAD_ADDR, ABILITY_PAYLOAD_LIMIT, load_ability_symbols, ability_payload,
+        )
+        from tools.build_patch import extract_autoloads
+        syms_ab = load_ability_symbols()
+        _, _, segs = extract_autoloads(bytes(rx_rom.arm9), rx_rom.arm9RamAddress)
+        payload_seg = next(data for addr, data, _, _ in segs if addr == PAYLOAD_ADDR)
+        slot = bytes(payload_seg[ABILITY_PAYLOAD_ADDR - PAYLOAD_ADDR : ABILITY_PAYLOAD_LIMIT - PAYLOAD_ADDR])
+        raw_ab = ability_payload()
+        self.assertEqual(slot[:len(raw_ab)], raw_ab)
+        ov167 = rx_rom.loadArm9Overlays([167])[167]
+        iron = 0x021BE96C - ov167.ramAddress
+        regen = 0x021C1DD2 - ov167.ramAddress
+        trap = 0x021B4B06 - ov167.ramAddress
+        self.assertEqual(bytes(ov167.data[iron:iron + 2]), bytes.fromhex('cd14'))
+        self.assertEqual(bytes(ov167.data[regen:regen + 2]), bytes.fromhex('0421'))
+        self.assertEqual(decode_thumb_bl(0x021B4B06, bytes(ov167.data[trap:trap + 4])),
+                         syms_ab['ReduxAbility_Trapping'])
 
     def test_41_cameo_held_mega_stones_ether_and_c_payload_sync(self):
         """Verify Law 6c-ii held Mega Stones on all 6 restored Cameo bosses, League Ether stock, Beldum catch rate 45, and C-vs-JSON sync."""
