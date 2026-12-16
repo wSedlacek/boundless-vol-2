@@ -104,6 +104,7 @@ ZONE_ENTITY_OVERRIDES: dict[int, int] = {
 CONNECTOR_WARP_REDIRECT: dict[int, tuple[int, str]] = {
     1204: (1050, 'Route 42'),       # Mt. Mortar south mouths → Route 42
     1122: (1038, 'Azalea Town'),    # Slowpoke Well exit shell → Azalea
+    214: (137, 'Pokémon League'),   # Victory Road Upper Exit rail shell → League plaza
 }
 
 PROP_OFFSETS = {b'WB': (12, 16), b'GC': (16, 20), b'NG': (8, 12), b'RD': (12, 16)}
