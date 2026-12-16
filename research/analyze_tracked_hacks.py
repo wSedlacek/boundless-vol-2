@@ -21,6 +21,62 @@ from research.synergy_and_story_study import (
 OUT_JSON = Path("docs/legacy_research/tracked_hacks_stats.json")
 
 
+def _milestone_rank(
+    db_hacks: dict[str, dict | None], field: str, *, limit: int = 5
+) -> list[dict]:
+    rows: list[dict] = []
+    for slug, h in db_hacks.items():
+        if not h:
+            continue
+        mc = h.get("milestone_composition")
+        if not mc or mc.get(field) is None:
+            continue
+        rows.append(
+            {
+                "slug": slug,
+                "name": h["name"],
+                field: mc[field],
+                "milestones": mc.get("n"),
+            }
+        )
+    rows.sort(key=lambda r: r[field], reverse=True)
+    return rows[:limit]
+
+
+def build_datapoints_section(db_hacks: dict[str, dict | None]) -> dict:
+    """Cross-hack leaderboard rows when milestone_composition exists."""
+    cap_rows = [
+        {
+            "slug": slug,
+            "name": h["name"],
+            "progression_caps": h["counts"].get("progression_caps", 0),
+            "item_availability": h["counts"].get("item_availability", 0),
+        }
+        for slug, h in db_hacks.items()
+        if h
+    ]
+    cap_rows.sort(key=lambda r: r["progression_caps"], reverse=True)
+    item_rows = sorted(cap_rows, key=lambda r: r["item_availability"], reverse=True)
+    zero_enc = [
+        slug
+        for slug, h in db_hacks.items()
+        if h and h["counts"].get("encounters", 0) == 0
+    ]
+    return {
+        "top5_setup_mon_pct": _milestone_rank(db_hacks, "setup_mon_pct"),
+        "top5_hazard_team_pct": _milestone_rank(db_hacks, "hazard_team_pct"),
+        "top5_held_pct": _milestone_rank(db_hacks, "held_pct"),
+        "progression_caps_leaders": cap_rows[:8],
+        "item_availability_leaders": item_rows[:8],
+        "hacks_with_zero_encounters": sorted(zero_enc),
+        "dynamic_calc_bias_note": (
+            "Dynamic-Calc JSON packs are trainer/move/species oriented; "
+            "encounters=0 is common (Renegade, BB2 Redux 1.4, etc.). Low synergy % "
+            "or held/setup tags may reflect sparse move/item fields, not weaker design."
+        ),
+    }
+
+
 def analyze_hack(conn: sqlite3.Connection, slug: str) -> dict | None:
     h = conn.execute("SELECT * FROM hacks WHERE slug=?", (slug,)).fetchone()
     if not h:
@@ -278,10 +334,12 @@ def main() -> None:
     conn = sqlite3.connect(DEFAULT_DB_PATH)
     conn.row_factory = sqlite3.Row
     slugs = [r[0] for r in conn.execute("SELECT slug FROM hacks ORDER BY slug")]
+    db_hacks = {slug: analyze_hack(conn, slug) for slug in slugs}
     payload = {
         "generated": "2026-12-15",
         "db_path": str(DEFAULT_DB_PATH),
-        "db_hacks": {slug: analyze_hack(conn, slug) for slug in slugs},
+        "db_hacks": db_hacks,
+        "datapoints": build_datapoints_section(db_hacks),
         "boundless_redux": analyze_boundless_redux(),
         "documentary_only": {
             "yellow_legacy": {

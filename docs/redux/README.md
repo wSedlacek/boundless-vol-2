@@ -43,5 +43,6 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools
 - [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All 24 PokéMarts, item prices, and 133 field item upgrades
 - [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Difficulty scaling, 34 in-game briefings, 62 counterplay plans, and all 138 boss rosters
+- [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md) — Edge EXP cap ladder, Easy/Normal/Challenge rules, and prep-window checklist
 
 *Looking for developer internals, NARC tables, or automated 13-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*

@@ -12,11 +12,18 @@ These independent projects extend the research beyond the Legacy series. Entries
 
 - [Tracked hacks — full statistics & synthesis report](TRACKED_HACKS_FULL_REPORT.md): cross-hack coverage matrix, milestone synergy composition, BST datapoints, and Boundless design carryovers. Twin JSON: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run via `research/analyze_tracked_hacks.py`.
 - [Prep-window learnings](PREP_WINDOW_LEARNINGS.md): cited notes on caps + species + evo/Mega + items + moves (Heartfelt Starly/Staraptite case; Boundless Redux vs L1; Discord leads).
-- [Battle AI design research](BATTLE_AI_DESIGN.md): enemy battle/switch AI philosophies across tracked hacks — **starts with X & Y Legacy** (Y Nouveau Trainer AI, status priority). Source notes: [`research_notes/battle_ai_design/`](../../research_notes/battle_ai_design/).
+- [Boundless prep-window audit (62 milestones)](BOUNDLESS_PREP_WINDOWS.md): generated checklist stubs per Redux milestone; JSON: [boundless_prep_windows.json](boundless_prep_windows.json). Re-run: `python3 research/generate_prep_windows.py`.
+- [Battle AI player FAQ](BATTLE_AI_PLAYER_FAQ.md): Cascade White deterministic AI, Battle Scan, Easy/Normal/Challenge rules (no silent AI brain swap).
+- [Battle AI design research](BATTLE_AI_DESIGN.md): enemy battle/switch AI philosophies across tracked hacks — **starts with X & Y Legacy** (Y Nouveau Trainer AI, status priority). Source notes: [`research_notes/battle_ai_design/`](../../research_notes/battle_ai_design/). Player FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
+- [Boundless prep-window JSON](boundless_prep_windows.json) + [human summary](BOUNDLESS_PREP_WINDOWS.md): milestone cap/prep machine export from Redux specs.
 - [Pokémon Unbound](POKEMON_UNBOUND.md): mission tracking, independent settings, HM use, Stat Scanner progression, and battle facilities.
 - [Pokémon Heartfelt Gold](HEARTFELT_GOLD.md): native-resolution camera variants, versioned guides, preparation tools, and expanded-item event integration.
 - [Unbound and Heartfelt database statistics and case studies](UNBOUND_HEARTFELT_STATS.md): reproducible imports, trainer cohorts, cap windows, six land-route studies, and concrete item placements. See [the research database instructions](../../research/README.md#unbound-and-heartfelt-gold-imports). Charts: [caps](unbound_heartfelt_caps.html), [BB2 comparison](unbound_heartfelt_bb2_comparison.html), [team synergy](unbound_heartfelt_team_synergy.html).
 - [Creator and player callouts (tracked ROM hacks)](CREATOR_AND_PLAYER_CALLOUTS.md): creator-priority synthesis of public design commentary on caps, difficulty, QoL, fairness, and pacing for Unbound, Heartfelt Gold, Legacy, Radical Red, and other Boundless comparison hacks (not playtest). Source notes: [`research_notes/ROM hack creator player callouts/`](../../research_notes/ROM%20hack%20creator%20player%20callouts/).
+- [Research action backlog (items 1–95)](RESEARCH_ACTION_BACKLOG.md): ranked P0–P3 board from the research TODO mega-list; status tracked against deliverables in this folder and Redux. (**GitHub Issues are disabled** on `bw2-boundless` — this file is the tracker.)
+- [Design decision log](DESIGN_DECISION_LOG.md): explicit will-copy / will-not-copy decisions grounded in cross-hack research.
+- [Economy status & setup audit](ECONOMY_STATUS_AND_SETUP_AUDIT.md): Lum/Pecha/Power Herb mart timing vs trainer held items.
+- Player-facing caps & prep windows: [LEVEL_CAPS_AND_PREP.md](../redux/LEVEL_CAPS_AND_PREP.md).
 
 ## Navigation — Per-Project Exhaustive Catalogs
 

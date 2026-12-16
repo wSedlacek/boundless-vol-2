@@ -19,12 +19,14 @@ Boundless already commits to this pattern via **Cascade White AI** + Battle Scan
 | Hack | Note status | One-line AI posture |
 | --- | --- | --- |
 | **X & Y Legacy** | [Detailed notes](../../research_notes/battle_ai_design/xy_legacy.md) | Imports **Y Nouveau Trainer AI** (deterministic battle/switch lineage); release video: **status-move priority**; Hard Mode = player rules, not a second brain |
+| **Cascade White 2 / Boundless** | [cascade_white_boundless.md](../../research_notes/battle_ai_design/cascade_white_boundless.md) | Ported `a/1/6/9` + `src/ai_overhaul.c`; Advanced Switch AI always on; Easy/Normal/Challenge share one brain — [player FAQ](BATTLE_AI_PLAYER_FAQ.md) |
+| **Unbound** | [unbound.md](../../research_notes/battle_ai_design/unbound.md) | Insane **switch anti-abuse** in FAQ mirrors; creator denies input reading; Frontier Demo = fair outlet |
+| **Radical Red** | [radical_red.md](../../research_notes/battle_ai_design/radical_red.md) | **Improved AI** + caps; Hardcore adds rule flags per secondary docs |
+| **Run & Bun** | [run_and_bun.md](../../research_notes/battle_ai_design/run_and_bun.md) | Creator goal: avoid “stupid AI” wins; hard caps + hand-built 500 fights |
+| **Elite Redux** | [elite_redux.md](../../research_notes/battle_ai_design/elite_redux.md) | **No unfair AI advantages**; symmetric strategies; caps in Start Menu |
+| **Yellow Legacy** | [yellow_legacy.md](../../research_notes/battle_ai_design/yellow_legacy.md) | KEP AI + Bird-type status fix; Hard Mode does **not** swap AI |
 | Crystal Legacy | Callout only | **Trainer AI untouched** ([Romhacking.net #8134](https://www.romhacking.net/hacks/8134/)) |
-| Yellow Legacy | Catalog | Kanto Expansion Project AI + Bird-type status fix |
 | Emerald Legacy | Catalog | Battle Factory early-round smart AI; cut RNG cheese |
-| Unbound | Callouts | Insane **switch anti-abuse** documented via community FAQ mirrors; creator denies input reading |
-| Radical Red / Run & Bun / Elite Redux | Callouts | Improved / boss / symmetric AI language — expand next |
-| Cascade White 2 / Boundless | In-repo engine docs | Ported `a/1/6/9` + `src/ai_overhaul.c` — implementation source of truth |
 
 ---
 
@@ -65,6 +67,7 @@ When auditing a hack or a Boundless boss window:
 
 ## Related docs
 
+- Player FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md)
 - Notes folder: [`research_notes/battle_ai_design/`](../../research_notes/battle_ai_design/)
 - [XY_LEGACY.md](XY_LEGACY.md) · [CREATOR_AND_PLAYER_CALLOUTS.md](CREATOR_AND_PLAYER_CALLOUTS.md)
 - Boundless: [FEATURE_CATALOG.md](../FEATURE_CATALOG.md) (Enemy Battle AI Overhaul), [DIFFICULTY_ANATOMY.md](../DIFFICULTY_ANATOMY.md), [TEAM_DESIGN_CASE_STUDIES.md](../TEAM_DESIGN_CASE_STUDIES.md) §8

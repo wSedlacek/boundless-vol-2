@@ -2061,6 +2061,220 @@
       }
     }
   },
+  "datapoints": {
+    "top5_setup_mon_pct": [
+      {
+        "slug": "heartfelt_gold",
+        "name": "Pokemon Heartfelt Gold",
+        "setup_mon_pct": 55.9,
+        "milestones": 54
+      },
+      {
+        "slug": "radical_red_4_1",
+        "name": "Pokemon Radical Red 4.1",
+        "setup_mon_pct": 30.2,
+        "milestones": 166
+      },
+      {
+        "slug": "bb2_redux_1_4",
+        "name": "Blaze Black 2 / Volt White 2 Redux 1.4",
+        "setup_mon_pct": 23.3,
+        "milestones": 230
+      },
+      {
+        "slug": "eternal_x_wilting_y",
+        "name": "Pokemon Eternal X / Wilting Y (Insanity Rebalanced)",
+        "setup_mon_pct": 19.3,
+        "milestones": 66
+      },
+      {
+        "slug": "inclement_emerald",
+        "name": "Pokemon Inclement Emerald",
+        "setup_mon_pct": 18.9,
+        "milestones": 138
+      }
+    ],
+    "top5_hazard_team_pct": [
+      {
+        "slug": "luminescent_platinum",
+        "name": "Pokemon Luminescent Platinum",
+        "hazard_team_pct": 40.7,
+        "milestones": 209
+      },
+      {
+        "slug": "inclement_emerald",
+        "name": "Pokemon Inclement Emerald",
+        "hazard_team_pct": 21.7,
+        "milestones": 138
+      },
+      {
+        "slug": "radical_red_4_1",
+        "name": "Pokemon Radical Red 4.1",
+        "hazard_team_pct": 21.1,
+        "milestones": 166
+      },
+      {
+        "slug": "blaze_black_1",
+        "name": "Pokemon Blaze Black / Volt White",
+        "hazard_team_pct": 18.7,
+        "milestones": 123
+      },
+      {
+        "slug": "pokemon_unbound",
+        "name": "Pokemon Unbound",
+        "hazard_team_pct": 18.5,
+        "milestones": 286
+      }
+    ],
+    "top5_held_pct": [
+      {
+        "slug": "radical_red_4_1",
+        "name": "Pokemon Radical Red 4.1",
+        "held_pct": 97.2,
+        "milestones": 166
+      },
+      {
+        "slug": "luminescent_platinum",
+        "name": "Pokemon Luminescent Platinum",
+        "held_pct": 94.7,
+        "milestones": 209
+      },
+      {
+        "slug": "emerald_kaizo",
+        "name": "Pokemon Emerald Kaizo",
+        "held_pct": 93.9,
+        "milestones": 138
+      },
+      {
+        "slug": "photonic_sun_prismatic_moon",
+        "name": "Pokemon Photonic Sun / Prismatic Moon",
+        "held_pct": 91.9,
+        "milestones": 89
+      },
+      {
+        "slug": "inclement_emerald",
+        "name": "Pokemon Inclement Emerald",
+        "held_pct": 86.2,
+        "milestones": 138
+      }
+    ],
+    "progression_caps_leaders": [
+      {
+        "slug": "heartfelt_gold",
+        "name": "Pokemon Heartfelt Gold",
+        "progression_caps": 23,
+        "item_availability": 6333
+      },
+      {
+        "slug": "bb2_redux_1_4",
+        "name": "Blaze Black 2 / Volt White 2 Redux 1.4",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "blaze_black_1",
+        "name": "Pokemon Blaze Black / Volt White",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "emerald_kaizo",
+        "name": "Pokemon Emerald Kaizo",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "eternal_x_wilting_y",
+        "name": "Pokemon Eternal X / Wilting Y (Insanity Rebalanced)",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "firered_omega",
+        "name": "Pokemon FireRed Omega",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "inclement_emerald",
+        "name": "Pokemon Inclement Emerald",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "luminescent_platinum",
+        "name": "Pokemon Luminescent Platinum",
+        "progression_caps": 0,
+        "item_availability": 0
+      }
+    ],
+    "item_availability_leaders": [
+      {
+        "slug": "pokemon_unbound",
+        "name": "Pokemon Unbound",
+        "progression_caps": 0,
+        "item_availability": 10791
+      },
+      {
+        "slug": "heartfelt_gold",
+        "name": "Pokemon Heartfelt Gold",
+        "progression_caps": 23,
+        "item_availability": 6333
+      },
+      {
+        "slug": "bb2_redux_1_4",
+        "name": "Blaze Black 2 / Volt White 2 Redux 1.4",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "blaze_black_1",
+        "name": "Pokemon Blaze Black / Volt White",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "emerald_kaizo",
+        "name": "Pokemon Emerald Kaizo",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "eternal_x_wilting_y",
+        "name": "Pokemon Eternal X / Wilting Y (Insanity Rebalanced)",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "firered_omega",
+        "name": "Pokemon FireRed Omega",
+        "progression_caps": 0,
+        "item_availability": 0
+      },
+      {
+        "slug": "inclement_emerald",
+        "name": "Pokemon Inclement Emerald",
+        "progression_caps": 0,
+        "item_availability": 0
+      }
+    ],
+    "hacks_with_zero_encounters": [
+      "bb2_redux_1_4",
+      "blaze_black_1",
+      "emerald_kaizo",
+      "eternal_x_wilting_y",
+      "firered_omega",
+      "inclement_emerald",
+      "luminescent_platinum",
+      "photonic_sun_prismatic_moon",
+      "renegade_platinum",
+      "rising_ruby_sinking_sapphire",
+      "sacred_gold_storm_silver",
+      "sterling_silver",
+      "vintage_white_plus"
+    ],
+    "dynamic_calc_bias_note": "Dynamic-Calc JSON packs are trainer/move/species oriented; encounters=0 is common (Renegade, BB2 Redux 1.4, etc.). Low synergy % or held/setup tags may reflect sparse move/item fields, not weaker design."
+  },
   "boundless_redux": {
     "slug": "boundless_redux",
     "name": "Boundless Black 2 Layer 2 Redux",
