@@ -3,7 +3,8 @@
 // ============================================================================
 // Feature: Difficulty-Driven Rules, Edge EXP Level Caps, TR3D Trainer Overrides
 //          & Collection Options Flags Override
-//   - Easy Mode (0):      Level caps OFF; Shift/Set choice; battle items ON.
+//   - Easy Mode (0):      Level caps OFF; Shift/Set choice (defaults to Set via
+//                         Config_Init ARM9 patch); battle items ON.
 //   - Normal Mode (1):    Full-game Edge EXP level caps ON (Unova -> Johto -> Red);
 //                         Forced Set battle style; no Battle Bag items in Trainer battles.
 //   - Challenge Mode (2): Full-game Edge EXP level caps ON (+1..+4 native zone offsets
@@ -146,7 +147,7 @@ uint32_t c_hook_get_battle_style(void* config) {
     if (bb2_get_difficulty_mode() != 0u) {
         return 1u; // Normal & Challenge Mode: force Set battle style
     }
-    // Easy Mode: leave Switch/Set to the player's Options setting (governed by Difficulty Mode, not Nuzlocke)
+    // Easy Mode: honor Options (New Game defaults to Set; player may still pick Shift)
     return B2_Config_GetBattleStyle(config);
 }
 
