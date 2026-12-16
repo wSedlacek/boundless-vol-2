@@ -479,7 +479,7 @@ html[data-diff="challenge"] .tb-diff-dot { background: #dc2626; box-shadow: 0 0 
 .tb-link:hover .tb-chev, .tb-dd.open .tb-chev { opacity: 1; }
 .tb-dd.open .tb-chev { transform: rotate(180deg); }
 .tb-pop {
-  display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 80;
+  display: none; position: absolute; right: 0; top: calc(100% + 12px); z-index: 80;
   padding: 9px;
   background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
   box-shadow: 0 16px 40px rgba(15,23,42,.18);
