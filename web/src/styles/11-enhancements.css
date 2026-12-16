@@ -1030,12 +1030,6 @@
 }
 .pf-story-chip:hover { border-color: #94a3b8; background: #ffffff; }
 
-.pf-dash-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
 .pf-dash-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2912,13 +2906,22 @@ html[data-theme="dark"] .subpage-switch-sel {
   color: #e4e4e7;
 }
 
+/* Match .pf-shell horizontal gutter so header + hub tabs align with cards */
+.pf-page-chrome {
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 18px;
+}
 .pf-page-hdr {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px 16px;
-  padding: 18px 24px 4px;
+  padding: 18px 0 4px;
 }
 .pf-page-hdr h2 {
   margin: 2px 0 4px;
@@ -2966,8 +2969,11 @@ html[data-theme="dark"] .pf-page-hdr h2 {
     width: 100%;
     max-width: 100%;
   }
+  .pf-page-chrome {
+    padding: 0 10px;
+  }
   .pf-page-hdr {
-    padding: 14px 12px 2px;
+    padding: 14px 0 2px;
   }
   .pf-page-hdr h2 {
     font-size: 19px;
