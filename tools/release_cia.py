@@ -608,7 +608,7 @@ def main() -> int:
                 "parts": n1_parts,
                 "highlights": [
                     "Main Redux build — classic 2D battle backgrounds (zero BB2 v1.1.0 or 3D BG redistribution)",
-                    "All 18 Layer 1 engine features, Battle Scan, Native AI, DexNav, OST & 27 Redux NARCs",
+                    "All 19 Layer 1 engine features, Battle Scan, Native AI, DexNav, OST & 27 Redux NARCs",
                     f"Tiny Stage 2 delta over Boundless Black 2 v{BB2_PATCH_VERSION} ({n1_gz / 1048576:.1f} MB → {no3d_nds.stat().st_size / 1048576:.1f} MB .nds)",
                 ],
             })

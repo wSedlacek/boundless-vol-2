@@ -14,7 +14,7 @@ Builds a Boundless Black 2 v1.1.0 ROM enhanced with seven feature suites:
   7. Overworld Encounters (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
      chained cleanly with Boundless Collection r29.1's wild-battle/Nuzlocke hook @ 0x02234440)
 
-All 17 custom Layer 1 features are declared in `tools/patch_features.py` with automatic
+All 19 custom Layer 1 features are declared in `tools/patch_features.py` with automatic
 cross-feature byte-range conflict detection.
 """
 import argparse
@@ -734,6 +734,17 @@ KEY_SYSTEM_UNLOCK_TEXT_UPDATES: dict[int, list[int]] = {
     90: _gen5_dialogue('Obtained the Challenge Key.[PAGE]\nChallenge Mode can now\nbe selected.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
     107: _gen5_dialogue('Obtained the Easy Key.[PAGE]\n' + _EASY_MODE_EXPLAIN),
     108: _gen5_dialogue('Obtained the Challenge Key.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
+}
+
+# Start Menu New Game warning (a/0/0/2[371]): vanilla Gen V says you cannot save over an
+# existing file. With SaveControl_IsNewGameOverSave stubbed, saving overwrites — update the copy.
+START_MENU_TEXT_UPDATES: dict[int, str] = {
+    33: (
+        "There's already a saved\n"
+        'game file. If you save during your new\n'
+        'adventure, it will overwrite that file.\n'
+        'Are you sure you want to start anyway?'
+    ),
 }
 
 
@@ -1797,7 +1808,7 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                    rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
                    hooks: dict[str, list], *, include_3d_bgs: bool = True):
-    """Decompress and patch overlays (preserving Collection r29.1 hooks, plus OST, Definitive moves & all 17 Layer 1 features)."""
+    """Decompress and patch overlays (preserving Collection r29.1 hooks, plus OST, Definitive moves & all Layer 1 features)."""
     ost_v11 = ost_c['v11']
     ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
     assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v11['newOverlayHash']
@@ -2187,8 +2198,14 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb.files[54] = patch_gen5_text_table(bytes(n002_bb.files[54]), INTRO_BW1_TEXT_UPDATES)
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
     n002_bb.files[67] = patch_gen5_text_table(bytes(n002_bb.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
+    n002_bb.files[371] = patch_gen5_text_table(bytes(n002_bb.files[371]), START_MENU_TEXT_UPDATES)
     rom_bb.files[fid_002_bb] = n002_bb.save()
-    print(f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375] + {len(KEY_SYSTEM_UNLOCK_TEXT_UPDATES)} Key System unlock explanations [67]')
+    print(
+        f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + Definitive moves/TM text '
+        f'{list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375] + '
+        f'{len(KEY_SYSTEM_UNLOCK_TEXT_UPDATES)} Key System unlock explanations [67] + '
+        f'{len(START_MENU_TEXT_UPDATES)} New Game overwrite warning [371]'
+    )
 
     # 1b. Definitive Edition moves, learnsets, egg moves, animations, and TM120-125 compatibility/items/mart
     # Assert a/0/1/6 ONLY modifies TM bitfield bytes 40..51 (no stat/ability/type changes!)
@@ -2390,7 +2407,7 @@ def main():
     print('\n=== Step 3: Patch ARM9 (Collection r29.1 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
 
-    print('\n=== Step 4: Patch Overlays (Collection r29.1 + OST + Def moves + all 17 Layer 1 features) ===')
+    print('\n=== Step 4: Patch Overlays (Collection r29.1 + OST + Def moves + all Layer 1 features) ===')
     patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, include_3d_bgs=include_3d_bgs)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')

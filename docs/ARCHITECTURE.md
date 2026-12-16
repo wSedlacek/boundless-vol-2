@@ -27,7 +27,7 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 
 ### `AL[4]` Disjointness Verification
 
-`tools/patch_features.py`, `tools/build_patch.py`, and `tools/verify_rom.py` enforce byte-level disjointness across all 18 Layer 1 features and inside `AL[4]`:
+`tools/patch_features.py`, `tools/build_patch.py`, and `tools/verify_rom.py` enforce byte-level disjointness across all 19 Layer 1 features and inside `AL[4]`:
 - **Collection `r29.1`:** in-place hooks across `AL[4]` (including Nuzlocke intro hook `0x02216370`).
 - **OST `V25`:** in-place bytes + appended `+0x670 B` tail ending at `0x02222164`.
 - **Definitive `v1.1.0.5`:** moves/TM96–TM199 in-place diff (14 remapped pointers into `AL[8]`).
@@ -43,6 +43,7 @@ All modified ARM9 static sites, autoload hooks, and overlays beyond Collection `
 
 | Overlay / Region | RAM Address | Hook Type | Feature Suite | Details |
 |---|---|---|---|---|
+| **ARM9** | `0x0200746C` | 4-byte Thumb stub | **Overwrite Existing Save** | `SaveControl_IsNewGameOverSave` always returns `FALSE` so New Game can save over an existing file (`a/0/0/2[371]` warning updated) |
 | **ARM9** | `0x020074A8/4B0` | 4-byte Thumb ptr swaps (×2) | **Save RAM Hygiene** | `Hook_SaveControl_InitNewGame` / `Hook_SaveControl_Erase` zero `B2DEXEXT`, `B2DEXNAV`, and all 6 extended RAM buffers on New Game / Save Erase |
 | **ARM9** | `0x0200FB70/BB8` | 16-byte entry jumps (×2) | **OW Save Hygiene** | `Hook_ActorSave_Save` / `Hook_ActorSave_Load` exclude transient `0xE000..0xEFFF` Overworld Encounter actors from save/load |
 | **ARM9** | `0x020304C2`, `0x02041DB0` | Byte patches (×2) | **Vanilla BW2 Bugfixes** | Clamps `GetFieldPokemonActorLUTIndex` unsigned `0xFFFF → 0`; returns early in `NetState_End` when `_pNetState == NULL` |
