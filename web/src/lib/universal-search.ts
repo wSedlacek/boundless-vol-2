@@ -84,7 +84,6 @@ export interface SearchBuildInput {
   mapKeys?: Set<string> | string[];
   tutors?: TutorsDataset | null;
   worldMap?: WorldMapDataset | null;
-  refNotes?: ReferenceNotesDataset | null;
   /** Localized species names keyed by English name; defaults to any loaded FR/IT/ES/JA pack */
   speciesAliases?: (enName: string) => string[];
 }
