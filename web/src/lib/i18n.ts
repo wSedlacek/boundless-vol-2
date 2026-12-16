@@ -38,6 +38,14 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.dark': { en: 'Dark', fr: 'Sombre', it: 'Scuro', es: 'Oscuro', ja: 'ダーク' },
   'nav.search': { en: 'Search', fr: 'Rechercher', it: 'Cerca', es: 'Buscar', ja: '検索' },
   'nav.searchHint': { en: 'Search guide…', fr: 'Rechercher…', it: 'Cerca nella guida…', es: 'Buscar en la guía…', ja: 'ガイドを検索…' },
+  'nav.searchWide': {
+    en: 'Search Pokémon, moves, TMs, bosses, maps…',
+    fr: 'Pokémon, capacités, CT, boss, cartes…',
+    it: 'Pokémon, mosse, MT, boss, mappe…',
+    es: 'Pokémon, movimientos, MT, jefes, mapas…',
+    ja: 'ポケモン・技・技マシン・ボス・マップを検索…',
+  },
+  'nav.tracker': { en: 'Tracker', fr: 'Suivi', it: 'Progressi', es: 'Progreso', ja: '進捗' },
 
   'search.title': { en: 'Universal Guide Search', fr: 'Recherche Universelle', it: 'Ricerca Universale', es: 'Búsqueda Universal', ja: 'ガイド横断検索' },
   'search.placeholder': {
@@ -196,9 +204,9 @@ export function applyDomI18n(): void {
     ['tb-patch-btn .qx-lbl', 'nav.patcher'],
     ['tb-prof-btn .tb-ref-long', 'nav.profile'],
     ['tb-worldmap-btn .qx-lbl', 'nav.worldMap'],
-    ['tb-search-btn .qx-search-txt', 'nav.searchHint'],
-    ['tb-search-btn .qx-search-short', 'nav.search'],
-    ['tb-mob-search-btn .tb-mob-search-lbl', 'nav.search'],
+    ['tb-search-btn .tb-search-wide', 'nav.searchWide'],
+    ['tb-search-btn .tb-search-txt', 'nav.searchHint'],
+    ['tb-search-btn .tb-search-short', 'nav.search'],
   ];
   for (const [sel, key] of mapPairs) {
     const el = document.querySelector<HTMLElement>('#' + sel);

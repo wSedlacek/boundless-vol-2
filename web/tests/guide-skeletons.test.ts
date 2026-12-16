@@ -307,10 +307,10 @@ describe('fast-scroll compositor safety', () => {
     const bootSyncTs = await Bun.file(new URL('../src/lib/boot-sync.ts', import.meta.url)).text();
     const topbarExtras = await Bun.file(new URL('../src/components/TopbarExtras.svelte', import.meta.url)).text();
 
-    // SSR ribbon placeholder must match TopbarExtras.svelte markup and all 5 language options (including wider 日本語)
-    expect(viteCfg).toContain('<div class="qx-team-wrap">');
-    expect(viteCfg).toContain('<label class="qx-lang">');
-    expect(viteCfg).toContain('<option value="ja">日本語</option>');
+    // SSR 2-tier header placeholder must match Topbar.svelte + TopbarExtras.svelte markup for zero layout shift
+    expect(viteCfg).toContain('<div class="topbar-util">');
+    expect(viteCfg).toContain('<div class="qx-nav">');
+    expect(viteCfg).toContain('<div class="qx-run">');
     expect(viteCfg).toContain('getBoundingClientRect().height');
     expect(viteCfg).not.toContain('nav.offsetHeight');
 

@@ -58,7 +58,15 @@ export const appState = $state({
   mobTeamOpen: false,
   mobMoreOpen: false,
   mobPopTop: 0,
+  mobPopRight: 0,
   partyCount: 0,
+  trackerPct: (() => {
+    try {
+      const v = typeof localStorage !== 'undefined' ? localStorage.getItem('bb2_trk_pct_v1') : null;
+      if (v && /^\d+(?:\.\d+)?$/.test(v)) return v;
+    } catch {}
+    return '0';
+  })(),
   translating: false,
 });
 

@@ -4681,12 +4681,14 @@ function updateTrackerBtn() {
     const saved = getSavedTrkPct();
     if (saved !== '0') {
       btn.textContent = `✓ ${saved}%`;
+      appState.trackerPct = saved;
       return;
     }
   }
   const st = getTrkStats();
   const pct = st.guideTotal > 0 ? Math.round((st.guideDone / st.guideTotal) * 1000) / 10 : 0;
   saveTrkPct(pct);
+  appState.trackerPct = String(pct);
   btn.textContent = `✓ ${pct}%`;
   btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
 }
@@ -5183,6 +5185,7 @@ function syncStarterBtns() {
   const raw = document.documentElement.dataset.starter;
   const s = ['snivy', 'tepig', 'oshawott'].includes(raw) ? raw : 'none';
   document.documentElement.dataset.starter = s;
+  appState.starter = s;
   const ico = document.getElementById('tb-st-ico');
   const spr = document.getElementById('tb-st-btn-spr');
   const lbl = document.getElementById('tb-st-lbl');
@@ -5774,11 +5777,8 @@ function setGuideView(view, targetId) {
     const inDex = (next === 'dex');
     dexBtn.classList.toggle('active', inDex);
     dexBtn.setAttribute('aria-pressed', inDex ? 'true' : 'false');
-    dexBtn.innerHTML = inDex
-      ? '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg><span class="tb-ref-long">Walkthrough</span><span class="tb-ref-short">Guide</span>'
-      : '<svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M2 8h4m4 0h4"/><circle cx="8" cy="8" r="2"/></svg><span class="tb-ref-long">Pokédex</span><span class="tb-ref-short">Dex</span>';
     dexBtn.title = inDex
-      ? 'Return to Volume 1 Walkthrough'
+      ? 'Viewing Volume 2 National Pokédex (click to return to Walkthrough)'
       : 'Switch to Volume 2 National Pokédex (1372 Entries)';
   }
   if (profBtn) {
