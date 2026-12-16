@@ -292,6 +292,7 @@ export type ToolPageId =
   | 'shiny'
   | 'unova'
   | 'zones'
+  | 'trainers'
   | 'journal'
   | 'compare'
   | 'vault';
@@ -451,12 +452,24 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     hash: 'tool-zones',
     paneId: 'zones',
     group: 'utilities',
-    title: 'Missing Dex Zones Recommender',
-    shortTitle: 'Missing Dex Zones',
-    eyebrow: 'Smart Route Finder · Seasonal Encounters',
-    subtitle: 'See which routes and seasons have the most uncaught Pokémon missing from your Pokédex.',
+    title: 'Zone Explorer',
+    shortTitle: 'Zone Explorer',
+    eyebrow: 'Missing Dex · All Zones · Seasonal Encounters',
+    subtitle: 'Browse every zone by season with progress bars, or rank routes by the most uncaught Pokémon.',
     icon: 'map',
     iconTone: 'ui-ic-sky',
+  },
+  {
+    id: 'trainers',
+    hash: 'tool-trainers',
+    paneId: 'trainers',
+    group: 'utilities',
+    title: 'Trainer Battle Pokédex',
+    shortTitle: 'Trainer Dex',
+    eyebrow: 'Every Trainer · Bosses · Defeat Tracker',
+    subtitle: 'Track every defeated trainer and boss from your save, search by name, and open battle scouts.',
+    icon: 'swords',
+    iconTone: 'ui-ic-red',
   },
   {
     id: 'journal',
@@ -517,6 +530,10 @@ const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
   unova: 'unova',
   'tool-zones': 'zones',
   zones: 'zones',
+  'tool-trainers': 'trainers',
+  trainers: 'trainers',
+  'trainer-dex': 'trainers',
+  trainerdex: 'trainers',
   'tool-journal': 'journal',
   journal: 'journal',
   'tool-compare': 'compare',

@@ -15,11 +15,64 @@ import {
   type LivingDexPlan,
 } from './living-dex';
 import { ensureFacilitiesLoaded, getFacilitiesSync, type FacilityMon } from './extras-data';
-import { evaluateNextStoryObjective } from './save-flags';
+import { evaluateNextStoryObjective, STORY_MILESTONES } from './save-flags';
+import { LEVEL_CAP_ROWS, activeCapIndex, type CapDifficulty } from './level-caps-data';
 import { t, applyDomI18n } from './i18n';
 
 const FAV_SHINIES_KEY = 'bb2_pf_fav_shinies_v1';
 const SH_PRO_KEY = 'bb2_sh_pro_v1';
+const OBS_LAYOUT_KEY = 'bb2_obs_layout_v1';
+const ADV_PINS_KEY = 'bb2_adv_pins_v1';
+
+type ObsLayout = 'both' | 'team' | 'badges';
+type ObsDir = 'row' | 'col';
+
+function readObsLayout(): { layout: ObsLayout; dir: ObsDir } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(OBS_LAYOUT_KEY) || '{}');
+    const layout: ObsLayout = raw.layout === 'team' || raw.layout === 'badges' ? raw.layout : 'both';
+    const dir: ObsDir = raw.dir === 'col' ? 'col' : 'row';
+    return { layout, dir };
+  } catch {
+    return { layout: 'both', dir: 'row' };
+  }
+}
+
+const ENH_STYLE_ID = 'pf-enh-b4ya-style';
+const ENH_CSS = `
+.pf-adv-pins{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pf-adv-list{margin-top:10px;border-top:1px solid var(--border,#e2e8f0);padding-top:8px}
+.pf-adv-list>summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--muted,#64748b)}
+.pf-adv-rows{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.pf-adv-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid var(--border,#e2e8f0);font-size:12px}
+.pf-adv-row .pf-adv-mark{width:18px;text-align:center;font-weight:900;color:var(--muted,#94a3b8)}
+.pf-adv-row .pf-adv-txt{flex:1;min-width:0}
+.pf-adv-row .pf-adv-txt small{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#64748b)}
+.pf-adv-row.is-done{opacity:.6}
+.pf-adv-row.is-done .pf-adv-mark{color:#10b981}
+.pf-adv-row.is-current{border-color:#0ea5e9;box-shadow:0 0 0 1px #0ea5e9 inset}
+.pf-adv-row.is-current .pf-adv-mark{color:#0ea5e9}
+.pf-adv-pin{border:0;background:none;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;color:var(--muted,#94a3b8)}
+.pf-adv-pin.is-on{color:#f59e0b}
+.pf-cap-tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.pf-cap-tbl th,.pf-cap-tbl td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--border,#e2e8f0)}
+.pf-cap-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#64748b)}
+.pf-cap-tbl td.num,.pf-cap-tbl th.num{text-align:right}
+.pf-cap-tbl .is-col{font-weight:900}
+.pf-cap-tbl tr.is-now td{background:rgba(14,165,233,.12)}
+.pf-cap-tbl tr.is-reg td{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b);padding-top:8px}
+.pf-obs-ctl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pf-obs-ctl label{font-size:11px;font-weight:700;color:var(--muted,#64748b);display:inline-flex;align-items:center;gap:4px}
+html[data-theme="dark"] .pf-adv-row,html[data-theme="dark"] .pf-adv-list,html[data-theme="dark"] .pf-cap-tbl th,html[data-theme="dark"] .pf-cap-tbl td{border-color:#24242f}
+`;
+
+function ensureEnhStyles() {
+  if (typeof document === 'undefined' || document.getElementById(ENH_STYLE_ID)) return;
+  const el = document.createElement('style');
+  el.id = ENH_STYLE_ID;
+  el.textContent = ENH_CSS;
+  document.head.appendChild(el);
+}
 
 const UNOVA_BADGES = [
   { bit: 0, name: 'Basic', leader: 'Cheren', slug: 'boss-cheren', color: '#94a3b8' },
@@ -166,6 +219,13 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   // =========================================================================
   let dashGen = 1;
   let dashFilter: 'all' | 'caught' | 'missing' | 'shiny' = 'all';
+  let advListOpen = false;
+  let advPins: string[] = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(ADV_PINS_KEY) || '[]');
+    if (Array.isArray(raw)) advPins = raw.filter((id) => STORY_MILESTONES.some((m) => m.id === id));
+  } catch {}
+  const saveAdvPins = () => { try { localStorage.setItem(ADV_PINS_KEY, JSON.stringify(advPins)); } catch {} };
 
   function computeLivingDexSet(): Set<number> {
     const PF = ctx.getPF();
@@ -349,6 +409,105 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       rematchComplete: rematchDone,
     });
     const nextObj = storyProg.current;
+    const milestoneCtx = {
+      unovaBadgeMask: uMask,
+      johtoBadgeMask: jMask,
+      firstLeague: Boolean(PF.firstLeague),
+      johtoLeague: Boolean(PF.johtoLeague),
+      activeFlags: flagSet,
+      workVars,
+      rematchComplete: rematchDone,
+    };
+    const advRow = (m: typeof STORY_MILESTONES[number]) => {
+      const done = m.isDone(milestoneCtx);
+      const isCur = nextObj?.id === m.id;
+      const pinned = advPins.includes(m.id);
+      return `<div class="pf-adv-row${done ? ' is-done' : ''}${isCur ? ' is-current' : ''}">` +
+        `<span class="pf-adv-mark">${done ? '✓' : isCur ? '▶' : '○'}</span>` +
+        `<span class="pf-adv-txt"><small>${ctx.esc(m.region)} · ${ctx.esc(m.arc)}</small>${ctx.esc(m.title)}</span>` +
+        `<button type="button" class="pf-story-chip" onclick="jumpToGuideAnchor('${ctx.esc(m.anchor)}')">Open</button>` +
+        `<button type="button" class="pf-adv-pin${pinned ? ' is-on' : ''}" title="${pinned ? 'Unpin' : 'Pin'}" aria-pressed="${pinned}" onclick="${pinned ? 'pfUnpinAdventure' : 'pfPinAdventure'}('${m.id}')">${pinned ? '★' : '☆'}</button>` +
+      `</div>`;
+    };
+    const pinnedMilestones = advPins
+      .map((id) => STORY_MILESTONES.find((m) => m.id === id))
+      .filter(Boolean) as Array<typeof STORY_MILESTONES[number]>;
+    const advPinsHtml = pinnedMilestones.length
+      ? `<div class="pf-adv-pins">${pinnedMilestones.map(advRow).join('')}</div>`
+      : '';
+    const advListHtml =
+      `<details class="pf-adv-list"${advListOpen ? ' open' : ''} ontoggle="pfAdvListToggle(this.open)">` +
+        `<summary>Adventure Guide · All ${STORY_MILESTONES.length} Milestones</summary>` +
+        `<div class="pf-adv-rows">${STORY_MILESTONES.map(advRow).join('')}</div>` +
+      `</details>`;
+
+    // Completion KPIs
+    const trkKeyFn: (tid: number) => string = typeof w.trkKeyForTid === 'function' ? w.trkKeyForTid : (tid: number) => 'tr:' + tid;
+    const defeatedTrKeys = new Set<string>();
+    for (const tid of (PF.trainerWins || [])) defeatedTrKeys.add(trkKeyFn(tid));
+    for (const k of Object.keys(ctx.TRK || {})) {
+      if (ctx.TRK[k] && (k.startsWith('tr:') || k.startsWith('boss:'))) defeatedTrKeys.add(k);
+    }
+    const trainersDone = defeatedTrKeys.size;
+    const trainersTotal = Number(ctx.PF_DATA.totalTrainers || 0);
+    const zoneDex: any[] = Array.isArray(ctx.PF_DATA.zoneDex) ? ctx.PF_DATA.zoneDex : [];
+    const zonesDone = zoneDex.filter((z) => {
+      const all = new Set<number>((z[3] || []).flat());
+      return all.size > 0 && [...all].every((id) => caught.has(id));
+    }).length;
+    const completionParts = [caught.size / 1025, (uCount + jCount) / 16];
+    if (trainersTotal > 0) completionParts.push(Math.min(1, trainersDone / trainersTotal));
+    if (zoneDex.length > 0) completionParts.push(zonesDone / zoneDex.length);
+    const overallPct = ((completionParts.reduce((a, b) => a + b, 0) / completionParts.length) * 100).toFixed(1);
+    const itemsOwned = (PF.ownedItemIds || []).length;
+
+    // Level Caps reference
+    const rawDiff = String(PF.difficulty || document.documentElement.dataset.diff || 'normal').toLowerCase();
+    const capDiff: CapDifficulty = rawDiff === 'easy' || rawDiff === 'challenge' ? rawDiff : 'normal';
+    const capIdx = activeCapIndex({
+      unovaBadgeMask: uMask,
+      johtoBadgeMask: jMask,
+      ghetsisDefeated: flagSet.has(0x0375) || Boolean(PF.firstLeague),
+      firstLeague: Boolean(PF.firstLeague),
+      johtoVictoryRoadDone: Number(workVars[0x5182] || 0) >= 1 || Boolean(PF.johtoLeague),
+      johtoLeague: Boolean(PF.johtoLeague),
+      redDefeated: flagSet.has(0x0afa),
+    });
+    const capNow = capIdx < 0 ? 100 : (capDiff === 'challenge' ? LEVEL_CAP_ROWS[capIdx].challenge : LEVEL_CAP_ROWS[capIdx].normal);
+    let lastRegion = '';
+    const capRowsHtml = LEVEL_CAP_ROWS.map((r, i) => {
+      const regionHdr = r.region !== lastRegion ? `<tr class="is-reg"><td colspan="3">${ctx.esc(r.region)}</td></tr>` : '';
+      lastRegion = r.region;
+      return regionHdr +
+        `<tr class="${i === capIdx && capDiff !== 'easy' ? 'is-now' : ''}">` +
+          `<td>${ctx.esc(r.label)}</td>` +
+          `<td class="num${capDiff === 'normal' ? ' is-col' : ''}">${r.normal}</td>` +
+          `<td class="num${capDiff === 'challenge' ? ' is-col' : ''}">${r.challenge}</td>` +
+        `</tr>`;
+    }).join('');
+    const levelCapsCardHtml =
+      `<div class="pf-card pf-dash-card">` +
+        `<div class="pf-card-hdr pf-tool-hdr">` +
+          `<h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> Level Caps</h3>` +
+          `<span class="pf-pill${capDiff === 'easy' ? '' : ' is-ok'}">${capDiff === 'easy' ? 'Easy · Caps OFF' : `${capDiff === 'challenge' ? 'Challenge' : 'Normal'} · Current Lv ${capNow}`}</span>` +
+        `</div>` +
+        `<details${capDiff === 'easy' ? '' : ' open'}>` +
+          `<summary class="pf-muted" style="cursor:pointer;font-size:11.5px">Edge EXP caps per milestone (Redux). Easy Mode has no caps; Lv 100 after Red.</summary>` +
+          `<table class="pf-cap-tbl"><thead><tr><th>Next Battle</th><th class="num">Normal</th><th class="num">Challenge</th></tr></thead><tbody>${capRowsHtml}</tbody></table>` +
+        `</details>` +
+      `</div>`;
+
+    const dexNavHeldCardHtml =
+      `<div class="pf-card pf-dash-card">` +
+        `<div class="pf-card-hdr pf-tool-hdr">` +
+          `<h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-bag"/></svg> DexNav &amp; Wild Held Items</h3>` +
+          `<button type="button" class="pf-btn pf-btn-sm" onclick="jumpToGuideAnchor('app-wild-held')">Open Appendix →</button>` +
+        `</div>` +
+        `<p class="pf-muted" style="margin:0;font-size:12.5px;line-height:1.45">` +
+          `Grass/surf held rates and DexNav search held rates can differ for the same species — use <b>Compound Eyes</b> or <b>Thief/Covet</b> when farming, and check the Wild Held Items appendix for ROM-backed drop odds.` +
+        `</p>` +
+      `</div>`;
+
     const storyCardHtml =
       `<div class="pf-card pf-dash-card pf-story-card">` +
         `<div class="pf-card-hdr pf-tool-hdr">` +
@@ -359,6 +518,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
             `<span class="pf-pill${rematchDone ? ' is-ok' : ''}">Rematch: ${rematchDone ? '✓ Cleared' : (PF.hallCount != null ? `HoF ×${PF.hallCount}` : '—')}</span>` +
           `</div>` +
         `</div>` +
+        advPinsHtml +
         (nextObj
           ? `<div class="pf-story-now">` +
               `<div class="pf-story-copy">` +
@@ -372,8 +532,11 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
               ? `<div class="pf-story-up"><span>Up next:</span> ${storyProg.upcoming.map((u) => `<button type="button" class="pf-story-chip" onclick="jumpToGuideAnchor('${ctx.esc(u.anchor)}')">${ctx.esc(u.arc)}</button>`).join('')}</div>`
               : '')
           : `<div class="pf-story-now"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> All 21 Major Unova, Postgame &amp; Johto Story Arcs Complete!</b></div>`) +
+        advListHtml +
       `</div>`;
 
+    ensureEnhStyles();
+    injectObsLayoutControls();
     root.innerHTML =
       storyCardHtml +
       // KPI Meters Strip
@@ -382,7 +545,13 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-boxes')"><span>${ctx.esc(t('pf.livingDex'))}</span><b>${living.size.toLocaleString()} / 1,025</b><small>${livingPct}% physically in Party + PC</small><div class="pf-meter is-em"><i style="width:${livingPct}%"></i></div></button>` +
         `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-team')"><span>Shiny Dex</span><b>${shinies.size.toLocaleString()}</b><small>${provShinies.size > 0 ? `${provShinies.size} provisional (pending save sync)` : 'Verified from Party & PC'}</small></button>` +
         `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-completion')"><span>${ctx.esc(t('pf.badges'))}</span><b>${uCount + jCount} / 16</b><small>${uCount}/8 Unova · ${jCount}/8 Johto</small></button>` +
+        `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-completion')"><span>Overall Completion</span><b>${overallPct}%</b><small>Dex · Badges${trainersTotal > 0 ? ' · Trainers' : ''}${zoneDex.length > 0 ? ` · Zones (${zonesDone}/${zoneDex.length})` : ''}</small><div class="pf-meter is-em"><i style="width:${overallPct}%"></i></div></button>` +
+        `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-trainers')"><span>Trainers Defeated</span><b>${trainersDone.toLocaleString()}${trainersTotal > 0 ? ` / ${trainersTotal.toLocaleString()}` : ''}</b><small>Save wins + tracker checkmarks</small></button>` +
+        `<div class="pf-dash-kpi"><span>Items Owned</span><b>${itemsOwned.toLocaleString()}</b><small>${hasSaveBag ? 'Unique items in Bag, Party &amp; PC' : 'Import a save to read your Bag'}</small></div>` +
       `</div>` +
+
+      levelCapsCardHtml +
+      dexNavHeldCardHtml +
 
       // 16-Badge Shelf Card
       `<div class="pf-card pf-dash-card">` +
@@ -433,6 +602,19 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
   w.pfDashSetGen = (g: number) => { dashGen = g; renderDashboard(); };
   w.pfDashSetFilter = (f: 'all' | 'caught' | 'missing' | 'shiny') => { dashFilter = f; renderDashboard(); };
+  w.pfAdvListToggle = (open: boolean) => { advListOpen = open; };
+  w.pfPinAdventure = (id: string) => {
+    if (!STORY_MILESTONES.some((m) => m.id === id) || advPins.includes(id)) return;
+    advPins = [...advPins, id];
+    saveAdvPins();
+    renderDashboard();
+  };
+  w.pfUnpinAdventure = (id: string) => {
+    if (!advPins.includes(id)) return;
+    advPins = advPins.filter((x) => x !== id);
+    saveAdvPins();
+    renderDashboard();
+  };
 
   // =========================================================================
   // 2. REAL .SAV LIVING DEX ORGANIZER & EXPORTER (inside PC Boxes tab)
@@ -810,12 +992,15 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         spr: p ? ((m.shiny ? ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] : ctx.MON_IMG[p.s]) || '') : '',
       };
     });
+    const { layout, dir } = readObsLayout();
     const payload = {
       tr: PF.trainer || 'Redux Trainer',
       dex: caught.size,
       ub: Number(PF.unovaBadgeMask || 0),
       jb: Number(PF.johtoBadgeMask || 0),
       team,
+      layout,
+      dir,
     };
     const bytes = new TextEncoder().encode(JSON.stringify(payload));
     let bin = '';
@@ -838,6 +1023,32 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       prompt('Copy transparent OBS Browser Source URL:', url);
     }
   };
+  w.pfSetObsLayout = (key: 'layout' | 'dir', value: string) => {
+    const next = { ...readObsLayout(), [key]: value };
+    try { localStorage.setItem(OBS_LAYOUT_KEY, JSON.stringify(next)); } catch {}
+  };
+
+  function injectObsLayoutControls() {
+    if (document.getElementById('pf-obs-layout-ctl')) return;
+    const host = document.querySelector('.pf-team-tools') || document.getElementById('pf-team-kpis');
+    if (!host) return;
+    ensureEnhStyles();
+    const { layout, dir } = readObsLayout();
+    const opt = (v: string, label: string, cur: string) => `<option value="${v}"${v === cur ? ' selected' : ''}>${label}</option>`;
+    const ctl = document.createElement('div');
+    ctl.id = 'pf-obs-layout-ctl';
+    ctl.className = 'pf-obs-ctl';
+    ctl.innerHTML =
+      `<label>Layout <select class="pf-select pf-select-sm" aria-label="OBS overlay layout" onchange="pfSetObsLayout('layout', this.value)">` +
+        opt('both', 'Team + Badges', layout) + opt('team', 'Team only', layout) + opt('badges', 'Badges only', layout) +
+      `</select></label>` +
+      `<label>Direction <select class="pf-select pf-select-sm" aria-label="OBS overlay direction" onchange="pfSetObsLayout('dir', this.value)">` +
+        opt('row', 'Row', dir) + opt('col', 'Column', dir) +
+      `</select></label>` +
+      `<button type="button" class="pf-btn pf-btn-sm" onclick="pfCopyObsOverlayUrl()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-clipboard"/></svg> Copy URL</button>`;
+    host.appendChild(ctl);
+  }
+  requestAnimationFrame(injectObsLayoutControls);
 
   // =========================================================================
   // 6. SHAREABLE TRAINER CARD PNG WITH FAVORITE SHINIES (UP TO 12) + PRIVACY TOGGLE

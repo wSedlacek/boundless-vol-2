@@ -115,7 +115,10 @@ PYTHONPATH=. .venv/bin/python3 tools/generate_redux_docs.py
 ## Credits
 
 - **magickappy** — *Pokémon Boundless Black 2*
+- **B4Ya & contributors** (*Low Priority*, *Dowflamingow*, *めたもん / metamon*, with save-format reference from *Landeel’s BB2-Standalone-Save-Editor*) — [*Boundless Black 2 Community Guide, Trainer Profile & Live Sync*](https://b4yaa.github.io/boundless-black-2/docs/profile/) ([`B4Yaa/BB2-LiveSync`](https://github.com/B4Yaa/BB2-LiveSync), [`B4Yaa/boundless-black-2`](https://github.com/B4Yaa/boundless-black-2)) for Live Sync / Auto-Sync, Trainer Profile & save-flag tracking, Zone Explorer / World Map, Damage Calc, Move Tutors, Shiny Hunt & OBS overlay, Living Dex box sorting, Android/iOS docs apps, multilingual support, and community guide content & features
 - **mymicrowaveisdry-web** — *Boundless Black 2 Extra Patch Collection*
 - **Background_Border_33 & rep0mancer** — *Boundless Black 2 Definitive Edition* (142 added moves, learnsets & TM195–TM199)
 - **teezgo** — *Boundless Black 2 Complete OST Patch (Trainers & Legendaries)*
 - **Overworld Encounters patch author** — *Boundless Black 2 Overworld Encounters*
+
+See the full recursive attribution list (base-hack artists, native 3DS engine upstreams, research sources, tooling, and AI disclosures) on the [Strategy Guide Credits page](https://boundless.pokebw.dev/#vol-credits).

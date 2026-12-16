@@ -412,6 +412,10 @@
         <div class="calc-rolls-drawer" id="calc-rolls-drawer" hidden>
           <div class="calc-rolls" id="calc-res-rolls"></div>
         </div>
+        <div class="calc-rolls-drawer calc-log-drawer">
+          <div class="calc-log-hdr"><span>Fight Log</span><button type="button" class="pf-btn pf-btn-sm" onclick="calcClearFightLog()">Clear</button></div>
+          <div class="calc-fight-log" id="calc-fight-log"></div>
+        </div>
       </div>
 
       <!-- 3-Column Pro Workbench: Attacker | Battlefield Rail | Defender -->
@@ -449,7 +453,7 @@
             <label class="pf-chip-toggle"><input type="checkbox" id="calc-crit" onchange="calcRun()"> Critical Hit</label>
             <label class="pf-chip-toggle"><input type="checkbox" id="calc-reflect" onchange="calcRun()"> Reflect</label>
             <label class="pf-chip-toggle"><input type="checkbox" id="calc-lightscreen" onchange="calcRun()"> Light Screen</label>
-            <label class="pf-chip-toggle"><input type="checkbox" id="calc-doubles" onchange="calcRun()"> Spread (0.75×)</label>
+            <label class="pf-chip-toggle"><input type="checkbox" id="calc-doubles" onchange="calcRun()"> Spread / Doubles (0.75×)</label>
             <label class="pf-chip-toggle"><input type="checkbox" id="calc-helpinghand" onchange="calcRun()"> Helping Hand</label>
             <label class="pf-chip-toggle"><input type="checkbox" id="calc-gravity" onchange="calcRun()"> Gravity</label>
             <label class="pf-chip-toggle"><input type="checkbox" id="calc-tr" onchange="calcRun()"> Trick Room</label>
@@ -550,22 +554,49 @@
     </div>
   </div>
 
-  <!-- PAGE: MISSING DEX ZONES -->
+  <!-- PAGE: ZONE EXPLORER -->
   <div class="pf-pane" data-pfpane="zones">
     <div class="pf-card">
       <div class="pf-card-hdr pf-hdr-inline">
-        <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg> Missing Dex Zones</h3>
+        <h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg> Zone Explorer</h3>
         <select class="pf-select pf-select-sm" id="zrec-season" onchange="pfRenderZoneRecs()">
           <option value="-1">All Seasons</option>
           <option value="0">Spring</option><option value="1">Summer</option>
           <option value="2">Autumn</option><option value="3">Winter</option>
         </select>
       </div>
+      <div class="pf-seg-ctrl" role="tablist" aria-label="Zone mode">
+        <button type="button" class="pf-seg-btn pf-zmode active" data-zmode="missing" onclick="pfSetZoneMode('missing')">Missing Dex</button>
+        <button type="button" class="pf-seg-btn pf-zmode" data-zmode="all" onclick="pfSetZoneMode('all')">All Zones</button>
+      </div>
+      <div class="pf-zx-stats" id="pf-zrec-stats"></div>
       <div class="pf-search-wrap pf-tool-subsearch">
         <svg class="ui-ic pf-search-ic" aria-hidden="true"><use href="#ic-search"/></svg>
         <input type="search" class="pf-input" id="zrec-q" placeholder="Filter by zone or missing Pokémon…" oninput="pfRenderZoneRecs()">
       </div>
+      <div class="pf-chip-toggles" id="zrec-hide-wrap" hidden>
+        <label class="pf-chip-toggle"><input type="checkbox" id="zrec-hide-done" onchange="pfRenderZoneRecs()"> Hide completed</label>
+      </div>
       <div class="pf-zrec-list" id="pf-zrec-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: TRAINER BATTLE POKEDEX -->
+  <div class="pf-pane" data-pfpane="trainers">
+    <div class="pf-card">
+      <div class="pf-card-hdr pf-hdr-inline">
+        <h3><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg> Trainer Battle Pokédex</h3>
+      </div>
+      <div class="pf-zx-stats" id="pf-trdex-kpis"></div>
+      <div class="pf-search-wrap pf-tool-subsearch">
+        <svg class="ui-ic pf-search-ic" aria-hidden="true"><use href="#ic-search"/></svg>
+        <input type="search" class="pf-input" id="trdex-q" placeholder="Search trainers…" oninput="pfRenderTrainerDex()">
+      </div>
+      <div class="pf-chip-toggles">
+        <label class="pf-chip-toggle"><input type="checkbox" id="trdex-hide-done" onchange="pfRenderTrainerDex()"> Hide defeated</label>
+        <label class="pf-chip-toggle"><input type="checkbox" id="trdex-boss-only" onchange="pfRenderTrainerDex()"> Bosses only</label>
+      </div>
+      <div class="pf-zrec-list" id="pf-trdex-list"></div>
     </div>
   </div>
 

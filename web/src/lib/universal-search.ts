@@ -1,6 +1,7 @@
 import type { DexEntry, GuideMeta, MapMeta, TrainerRec } from './types';
 import type { TutorsDataset, WorldMapDataset } from './extras-data';
 import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
+import { isLangPackLoaded, lookupInstantTranslation } from './i18n-content';
 
 export type SearchCategory =
   | 'all'
@@ -49,6 +50,8 @@ export interface SearchEntry {
   metaNorm: string;
   /** Tertiary searchable text (descriptions, pin labels, item sources) */
   descNorm: string;
+  /** Localized names (FR/IT/ES/JA) normalized with `normalizeAliasText` */
+  aliasNorm?: string;
   /** Inherent ranking weight (e.g. major bosses, base forms, key sections) */
   boost: number;
   /** Visual metadata for rendering crisp sprites/icons */
@@ -81,6 +84,9 @@ export interface SearchBuildInput {
   mapKeys?: Set<string> | string[];
   tutors?: TutorsDataset | null;
   worldMap?: WorldMapDataset | null;
+  refNotes?: ReferenceNotesDataset | null;
+  /** Localized species names keyed by English name; defaults to any loaded FR/IT/ES/JA pack */
+  speciesAliases?: (enName: string) => string[];
 }
 
 export interface SearchResultItem {
@@ -190,6 +196,7 @@ export function parseSearchQuery(rawQuery: string): {
   normQuery: string;
   compactQuery: string;
   tokens: string[];
+  aliasQuery: string;
 } {
   let q = String(rawQuery || '').trim();
   let forcedCat: ConcreteSearchCategory | null = null;
@@ -225,7 +232,68 @@ export function parseSearchQuery(rawQuery: string): {
     tokens.push(cur);
   }
 
-  return { forcedCat, cleanQuery: q, normQuery, compactQuery, tokens };
+  return { forcedCat, cleanQuery: q, normQuery, compactQuery, tokens, aliasQuery: normalizeAliasText(q) };
+}
+
+/**
+ * Unicode-preserving normalizer for localized aliases (kana/kanji survive, Latin diacritics fold),
+ * so "フシギダネ" and "Bulbizarre" both stay matchable.
+ */
+export function normalizeAliasText(raw: unknown): string {
+  return String(raw ?? '')
+    .normalize('NFKC')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Levenshtein distance with an early exit once every candidate in a row exceeds `max`. */
+export function levenshtein(a: string, b: string, max = Infinity): number {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = new Array<number>(b.length + 1);
+  let cur = new Array<number>(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    let rowMin = cur[0];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > max) return max + 1;
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+
+function hasFuzzyWordMatch(haystack: string, tok: string): boolean {
+  if (tok.length < 3 || /^\d+$/.test(tok)) return false;
+  for (const word of haystack.split(' ')) {
+    if (word.length < 3) continue;
+    if (levenshtein(word, tok, 1) <= 1) return true;
+  }
+  return false;
+}
+
+const ALIAS_LANGS = ['fr', 'it', 'es', 'ja'] as const;
+
+/** Localized species names from any already-loaded FR/IT/ES/JA content pack (no extra fetches). */
+export function loadedSpeciesAliases(enName: string): string[] {
+  const out: string[] = [];
+  for (const lang of ALIAS_LANGS) {
+    if (!isLangPackLoaded(lang)) continue;
+    const hit = lookupInstantTranslation(enName, lang);
+    if (hit && hit !== enName && !out.includes(hit)) out.push(hit);
+  }
+  return out;
 }
 
 function isWordBoundaryMatch(haystack: string, needle: string): boolean {
@@ -411,15 +479,27 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:zones',
-    title: 'Missing Dex Zones Recommender',
-    subtitle: 'Find routes & seasons with the most uncaught Pokémon missing from your Dex',
+    title: 'Zone Explorer',
+    subtitle: 'Browse every zone with progress bars, or rank routes by missing Dex species',
     badge: 'Tool',
     badgeTone: 'sky',
-    keywords: 'missing dex zones route recommender uncaught catch season',
-    codes: ['zones'],
+    keywords: 'zone explorer missing dex zones route recommender uncaught catch season all zones progress',
+    codes: ['zones', 'explorer'],
     iconId: 'map',
     boost: 19,
     action: { kind: 'view', view: 'profile', profileTab: 'zones' },
+  });
+  pushSection({
+    uid: 'sec:trainers',
+    title: 'Trainer Battle Pokédex',
+    subtitle: 'Search every trainer & boss, hide defeated fights, and open battle scouts',
+    badge: 'Tool',
+    badgeTone: 'red',
+    keywords: 'trainer battle pokedex defeat tracker bosses hide completed gym leader',
+    codes: ['trainers', 'battledex'],
+    iconId: 'swords',
+    boost: 20,
+    action: { kind: 'view', view: 'profile', profileTab: 'trainers' },
   });
   pushSection({
     uid: 'sec:journal',
@@ -476,7 +556,7 @@ function buildStaticGuideEntries(
     subtitle: 'Upstream ROM patches, 3DS build deps, recursive sources, AI & fan-project notice',
     badge: 'Guide',
     badgeTone: 'amber',
-    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
+    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel low priority dowflamingow metamon community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,
@@ -755,6 +835,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
   const types = input.types || [];
   const catLabels = input.catLabels || CAT_LABELS_DEFAULT;
   const mapKeySet = input.mapKeys instanceof Set ? input.mapKeys : new Set(input.mapKeys || []);
+  const resolveAliases = input.speciesAliases || loadedSpeciesAliases;
 
   // Build moveId -> TM code & tutor metadata maps for cross-linking
   const moveToTm = new Map<number, string>();
@@ -812,6 +893,11 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
     const codes = [dexStr, dexPad, `#${dexStr}`, `#${dexPad}`];
     if (p.ms) codes.push(compactSearchText(p.ms));
 
+    let aliases: string[] = [];
+    try {
+      aliases = resolveAliases(p.n);
+    } catch {}
+
     entries.push({
       uid: `mon:${p.i}`,
       cat: 'pokemon',
@@ -822,8 +908,9 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
       codes,
       titleNorm: normalizeSearchText(p.n),
       titleCompact: compactSearchText(p.n),
-      metaNorm: normalizeSearchText(`${typeNames.join(' ')} ${abList.join(' ')} ${p.ct || p.cat || ''} ${tags.join(' ')} #${dexPad} ${dexStr}`),
+      metaNorm: normalizeSearchText(`${typeNames.join(' ')} ${abList.join(' ')} ${p.ct || p.cat || ''} ${tags.join(' ')} #${dexPad} ${dexStr} ${aliases.join(' ')}`),
       descNorm: normalizeSearchText(p.ds || p.desc || ''),
+      aliasNorm: aliases.length ? normalizeAliasText(aliases.join(' ')) : undefined,
       boost: isCosmForm ? -6 : isMega ? 10 : isLegend ? 12 : 14,
       monSprite: p.s || undefined,
       typeIds: p.t || [],
@@ -1097,7 +1184,15 @@ export function scoreSearchEntry(
   normQuery: string,
   compactQuery: string,
   tokens: string[],
+  aliasQuery = '',
 ): number {
+  if (aliasQuery && entry.aliasNorm && (!normQuery || tokens.length === 0)) {
+    // Non-Latin queries (e.g. Japanese) normalize to nothing above; match localized names directly
+    if (entry.aliasNorm === aliasQuery) return 900 + entry.boost;
+    if (isWordBoundaryMatch(entry.aliasNorm, aliasQuery)) return 600 + entry.boost;
+    if (entry.aliasNorm.includes(aliasQuery)) return 300 + entry.boost;
+    return 0;
+  }
   if (!normQuery || tokens.length === 0) return 0;
 
   let score = 0;
@@ -1154,6 +1249,9 @@ export function scoreSearchEntry(
           best = 22;
         }
       }
+      if (best === 0 && hasFuzzyWordMatch(entry.titleNorm, tok)) {
+        best = 40;
+      }
     }
 
     if (best === 0) return 0;
@@ -1175,7 +1273,7 @@ export function queryUniversalSearch(
   activeCat: SearchCategory = 'all',
   limit = 48,
 ): SearchQueryResult {
-  const { forcedCat, normQuery, compactQuery, tokens } = parseSearchQuery(rawQuery);
+  const { forcedCat, normQuery, compactQuery, tokens, aliasQuery } = parseSearchQuery(rawQuery);
   const effectiveCat: SearchCategory = forcedCat || activeCat;
 
   const counts: Record<SearchCategory, number> = {
@@ -1189,7 +1287,7 @@ export function queryUniversalSearch(
     section: 0,
   };
 
-  if (!normQuery || tokens.length === 0) {
+  if ((!normQuery || tokens.length === 0) && !aliasQuery) {
     return { items: [], counts, totalMatches: 0, tokens: [] };
   }
 
@@ -1197,7 +1295,7 @@ export function queryUniversalSearch(
 
   for (let i = 0; i < index.length; i++) {
     const entry = index[i];
-    const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens);
+    const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens, aliasQuery);
     if (score <= 0) continue;
 
     counts.all++;

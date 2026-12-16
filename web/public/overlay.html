@@ -122,6 +122,41 @@
       background: rgba(148, 163, 184, 0.35);
       margin: 0 3px;
     }
+    .obs-wrap.is-col .obs-team {
+      flex-direction: column;
+      gap: 6px;
+    }
+    .obs-wrap.is-col .obs-slot {
+      width: 230px;
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      grid-template-rows: auto auto auto;
+      column-gap: 8px;
+      align-items: center;
+      padding: 6px 10px 7px 6px;
+      text-align: left;
+    }
+    .obs-wrap.is-col .obs-spr {
+      grid-row: 1 / span 3;
+      width: 52px;
+      height: 52px;
+      margin: 0;
+    }
+    .obs-wrap.is-col .obs-slot > :not(.obs-spr) { grid-column: 2; }
+    .obs-wrap.is-col .obs-lv { margin-top: 0; }
+    .obs-wrap.is-col .obs-hp-track { margin-top: 3px; }
+    .obs-wrap.is-col .obs-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      width: 230px;
+    }
+    .obs-wrap.is-col .obs-badges .obs-sep {
+      flex-basis: 100%;
+      width: 0;
+      height: 0;
+      margin: 0;
+    }
     .obs-empty {
       padding: 14px 18px;
       border-radius: 12px;
@@ -163,11 +198,14 @@
       function render() {
         const root = document.getElementById('obs-root');
         const data = safeDecodeHash();
-        if (!data || !Array.isArray(data.team) || !data.team.length) {
+        const layout = data && (data.layout === 'team' || data.layout === 'badges') ? data.layout : 'both';
+        root.classList.toggle('is-col', !!data && data.dir === 'col');
+        const hasTeam = !!data && Array.isArray(data.team) && data.team.length > 0;
+        if (!data || (!hasTeam && layout !== 'badges')) {
           root.innerHTML = '<div class="obs-empty">Boundless Black 2 Redux OBS Overlay · Open Trainer Profile → Team → Copy OBS Browser Source URL</div>';
           return;
         }
-        const cards = data.team.slice(0, 6).map((m) => {
+        const cards = (hasTeam ? data.team : []).slice(0, 6).map((m) => {
           const hp = Math.max(0, Math.min(100, Number(m.hp ?? 100)));
           const hpCol = hp > 50 ? '#22c55e' : hp > 20 ? '#eab308' : '#ef4444';
           const spr = m.spr ? esc(m.spr) : '';
@@ -194,7 +232,9 @@
           '<div class="obs-badges">' + badges + '</div>' +
           '</div>';
 
-        root.innerHTML = '<div class="obs-team">' + cards + '</div>' + (data.showBadges !== false ? meta : '');
+        const showTeam = layout !== 'badges';
+        const showMeta = layout === 'badges' || (layout === 'both' && data.showBadges !== false);
+        root.innerHTML = (showTeam ? '<div class="obs-team">' + cards + '</div>' : '') + (showMeta ? meta : '');
       }
 
       render();

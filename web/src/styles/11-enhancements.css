@@ -2905,6 +2905,42 @@ html[data-theme="dark"] .subpage-switch-sel {
   border-color: #2b2b33;
   color: #e4e4e7;
 }
+.subpage-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.subpage-export-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+.subpage-export-btn .ui-ic {
+  width: 14px;
+  height: 14px;
+}
+html[data-theme="dark"] .subpage-export-btn {
+  background: #141419;
+  border-color: #2b2b33;
+  color: #fafafa;
+}
+html[data-theme="dark"] .subpage-export-btn:hover {
+  background: #1c1c24;
+  border-color: #3f3f4a;
+}
 
 /* Match .pf-shell horizontal gutter so header + hub tabs align with cards */
 .pf-page-chrome {
@@ -2917,14 +2953,23 @@ html[data-theme="dark"] .subpage-switch-sel {
 }
 .pf-page-hdr {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  flex-wrap: nowrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 10px 14px;
   padding: 14px 0 10px;
 }
 .pf-page-hdr .sec-eyebrow {
   margin-bottom: 2px;
+}
+.pf-page-hdr > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pf-page-hdr .pf-export-btn {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 18px; /* sit beside the h2, under the eyebrow */
 }
 .pf-page-hdr h2 {
   margin: 0 0 6px;
@@ -2939,6 +2984,21 @@ html[data-theme="dark"] .subpage-switch-sel {
 }
 html[data-theme="dark"] .pf-page-hdr h2 {
   color: #fafafa;
+}
+
+/* Compact export control whenever the LiveSync title would force a wrap */
+@media (max-width: 960px) {
+  .pf-page-hdr .pf-export-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .pf-page-hdr .pf-export-label {
+    display: none;
+  }
 }
 /* Chrome already owns the top rhythm — don't stack shell margin/padding under the hub tabs */
 .pf-host > .pf-shell {
@@ -2973,6 +3033,7 @@ html[data-theme="dark"] .pf-page-hdr h2 {
   .subpage-switch-wrap {
     flex: 1 1 auto;
     min-width: 0;
+    margin-left: 0;
   }
   .subpage-switch-sel {
     width: 100%;
@@ -2981,11 +3042,28 @@ html[data-theme="dark"] .pf-page-hdr h2 {
   .pf-page-chrome {
     padding: 0 10px;
   }
+  .subpage-export-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 9px;
+  }
+  .subpage-export-label {
+    display: none;
+  }
   .pf-page-hdr {
     padding: 12px 0 8px;
+    gap: 8px;
+  }
+  .pf-page-hdr .pf-top-sub {
+    display: none;
   }
   .pf-page-hdr h2 {
     font-size: 19px;
+  }
+  .pf-page-hdr .pf-export-btn {
+    margin-top: 14px;
   }
   .hub-card-grid {
     grid-template-columns: 1fr;

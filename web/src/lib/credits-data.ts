@@ -547,15 +547,41 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
   },
   {
     id: 'tooling',
-    shortTitle: 'Tooling',
+    shortTitle: 'Guide & Tools',
     anchor: 'credits-tooling',
-    kicker: 'Build, Test & Web Stack',
-    title: 'Tools & Dependencies',
+    kicker: 'Strategy Guide, LiveSync & Stack',
+    title: 'Guide Inspiration & Tooling',
     intro:
-      'Every open-source compiler, binary patching tool, emulator, Python package, and JavaScript library powering the reproducible ROM build pipeline, headless test harnesses, and this offline PWA.',
+      'The community Boundless Black 2 guide that inspired our Live Sync, Trainer Profile, and companion features — alongside every open-source compiler, binary patching tool, emulator, Python package, and JavaScript library powering the build pipeline, headless test harnesses, and this offline PWA.',
     iconId: 'gear',
     tone: 'violet',
     entries: [
+      {
+        id: 'b4ya-community-guide',
+        name: 'BB2 Guide & Live Sync',
+        author: 'B4Ya & contributors',
+        role: 'Live Sync, Profile, Content & Features',
+        details:
+          'B4Ya’s multilingual Boundless Black 2 community wiki, Trainer Profile & Progress Tracker, Auto-Sync / BB2-LiveSync companion (melonDS & DeSmuME memory sync), and Android/iOS docs apps inspired and informed this guide’s Live Sync experience, Trainer Profile & save-flag tracking (16-badge shelf, automatic trainer & item detection, Hall of Fame rematch & Icirrus Shadow Triad checks, story objectives, Living Dex PC box organizer), Zone Explorer / interactive World Map, Damage Calculator, Move Tutors, Shiny Rates & Shiny Hunt counter, OBS streamer overlay, ROM-backed reference catalogs, and 5-language support (EN/FR/IT/ES/JA).',
+        url: 'https://b4yaa.github.io/boundless-black-2/docs/profile/',
+        urlLabel: 'Guide & Profile',
+        secondaryUrl: 'https://github.com/B4Yaa/BB2-LiveSync',
+        secondaryUrlLabel: 'BB2-LiveSync',
+        tags: ['Live Sync', 'Auto-Sync', 'Trainer Profile', 'Living Dex', 'OBS Overlay', '5 Languages'],
+        wide: true,
+        roster: [
+          {
+            label: 'Guide & Translations',
+            names:
+              'B4Ya (community wiki, Trainer Profile, Auto-Sync, BB2-LiveSync, Android/iOS apps, FR/ES translation & adaptation with ChatGPT assistance), Low Priority (ROM data extraction, catalog comparisons, Damage Calculator & Gen 5 switch-in AI, IT translation & integration), Dowflamingow (interactive Unova/Johto map, Team tab, OBS overlay), めたもん / metamon (@976wp, JA translation & adaptation)',
+          },
+          {
+            label: 'Upstream Save & Docs Refs',
+            names:
+              'magickappy (original Boundless Black 2 documentation), Landeel (BB2-Standalone-Save-Editor — 1 MiB save layout & CRC integrity reference for Living Dex box sorting)',
+          },
+        ],
+      },
       {
         id: 'rom-toolchain',
         name: 'Build Toolchain',
