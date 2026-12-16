@@ -1700,11 +1700,6 @@ html[data-theme='dark'] .pform-fixed-opt {
   border-color: #2b2b36;
 }
 
-html[data-theme='dark'] .pform-fixed-opt {
-  background: rgba(24, 24, 32, 0.9);
-  border-color: #2b2b36;
-}
-
 html[data-theme='dark'] .pform-choice {
   background: #0c0c10;
   border-color: #252530;
