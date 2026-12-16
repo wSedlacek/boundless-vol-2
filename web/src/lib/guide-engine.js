@@ -3306,9 +3306,15 @@ function renderDexSheet(p, tm, activeTab) {
   const tutorRows = monTutorIds.length
     ? monTutorIds.map(mid => {
         const tr = tutorById ? tutorById.get(mid) : null;
-        const badge = tr
-          ? (tr.cost > 0 ? `<span class="tutor-shard-pill is-${tr.color}">${tr.color[0].toUpperCase()}${tr.color.slice(1)} · ${tr.cost}</span>` : `<span class="tutor-shard-pill is-special">Special</span>`)
-          : '<span class="dex-tm-code">Tutor</span>';
+        let badge = '<span class="dex-tm-code">Tutor</span>';
+        if (tr) {
+          if (tr.cost > 0) {
+            const colorFull = `${tr.color[0].toUpperCase()}${tr.color.slice(1)}`;
+            badge = `<span class="tutor-shard-pill is-${esc(tr.color)}" title="${esc(colorFull)} Shard ×${tr.cost}">${esc(colorFull[0])}·${tr.cost}</span>`;
+          } else {
+            badge = '<span class="tutor-shard-pill is-special" title="Special Tutor">Special</span>';
+          }
+        }
         return _fmtMoveRow(badge, mid, 0);
       }).join('')
     : `<tr><td colspan="${mvCols}" class="dex-mv-empty">No Move Tutor moves recorded for this form.</td></tr>`;
