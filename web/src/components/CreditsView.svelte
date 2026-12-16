@@ -84,7 +84,7 @@
       {lang ? t('credits.title') : 'Credits, Patch Sources & Attributions'}
     </h1>
     <p class="cred-sub">
-      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible — upstream ROM patches, base-hack artists, the native 3DS stack, B4Ya’s own Live Sync tech card (<a class="cred-inline-link" href="https://b4yaa.github.io/boundless-black-2/" target="_blank" rel="noopener noreferrer">b4yaa.github.io/boundless-black-2/</a> · <a class="cred-inline-link" href="https://github.com/B4Yaa/BB2-LiveSync" target="_blank" rel="noopener noreferrer">BB2-LiveSync</a>), Trainer Profile docs (<a class="cred-inline-link" href="https://b4yaa.github.io/boundless-black-2/docs/profile/" target="_blank" rel="noopener noreferrer">docs/profile/</a>), research sources, tooling, and AI assistance.
+      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible — upstream ROM patches, base-hack artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<a class="cred-inline-link" href="https://b4yaa.github.io/boundless-black-2/" target="_blank" rel="noopener noreferrer">b4yaa.github.io/boundless-black-2/</a>) for Live Sync tech (<a class="cred-inline-link" href="https://github.com/B4Yaa/BB2-LiveSync" target="_blank" rel="noopener noreferrer">BB2-LiveSync</a>) and Trainer Profile docs (<a class="cred-inline-link" href="https://b4yaa.github.io/boundless-black-2/docs/profile/" target="_blank" rel="noopener noreferrer">docs/profile/</a>), research sources, tooling, and AI assistance.
     </p>
     <p class="cred-meta">
       <span>{patchCount} upstream patches</span>
