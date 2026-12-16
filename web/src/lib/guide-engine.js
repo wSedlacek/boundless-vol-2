@@ -5025,15 +5025,25 @@ function updateTrackerBtn() {
   btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%) — Click for Dashboard`;
 }
 
+function _trkUiIc(name, tone) {
+  return `<svg class="ui-ic${tone ? ` ${tone}` : ''}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+}
+
+function _trkHideBtnHtml(on) {
+  return on
+    ? `${_trkUiIc('check')} Hiding Completed`
+    : `${_trkUiIc('eye')} Hide Completed`;
+}
+
 function setTrkHideDone(on, notify) {
   document.documentElement.classList.toggle('trk-hide-done', on);
   try { localStorage.setItem(TRK_HIDE_KEY, on ? '1' : '0'); } catch(e) {}
   document.querySelectorAll('.trk-hide-btn').forEach(btn => {
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.textContent = on ? '✓ Hiding Completed' : '👁 Hide Completed';
+    btn.innerHTML = _trkHideBtnHtml(on);
   });
-  if (notify) showGuideToast(on ? '✓ Completed checklist items hidden.' : '✓ Showing all checklist items.', 'info');
+  if (notify) showGuideToast(on ? 'Completed checklist items hidden.' : 'Showing all checklist items.', 'info');
 }
 
 function openTrackerModal(preserveScroll) {
@@ -5142,15 +5152,15 @@ function openTrackerModal(preserveScroll) {
     `</div>` +
     (breakdownHtml ? `<div class="trk-tab-pane" data-trk-pane="dex">${breakdownHtml}</div>` : '');
   const footHtml = `<div class="trk-actions" id="trk-actions-bar">` +
-    `<button type="button" class="trk-act-btn trk-hide-btn${hideOn ? ' active' : ''}" aria-pressed="${hideOn ? 'true' : 'false'}" onclick="setTrkHideDone(!document.documentElement.classList.contains('trk-hide-done'), true)">${hideOn ? '✓ Hiding Completed' : '👁 Hide Completed'}</button>` +
+    `<button type="button" class="trk-act-btn trk-hide-btn${hideOn ? ' active' : ''}" aria-pressed="${hideOn ? 'true' : 'false'}" onclick="setTrkHideDone(!document.documentElement.classList.contains('trk-hide-done'), true)">${_trkHideBtnHtml(hideOn)}</button>` +
     `<div class="trk-actions-grp trk-actions-main">` +
-    `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">⬇ Export JSON</button>` +
-    `<button type="button" class="trk-act-btn" onclick="importTrkJson()">⬆ Import JSON</button>` +
-    `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">🗑 Reset</button>` +
+    `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">${_trkUiIc('install')} Export JSON</button>` +
+    `<button type="button" class="trk-act-btn" onclick="importTrkJson()">${_trkUiIc('save')} Import JSON</button>` +
+    `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">${_trkUiIc('trash')} Reset</button>` +
     `</div>` +
     `<div class="trk-actions-grp trk-actions-confirm" id="trk-reset-confirm" role="alertdialog" aria-label="Confirm reset all progress">` +
-    `<span class="trk-confirm-txt">⚠ Reset all progress?</span>` +
-    `<button type="button" class="trk-act-btn danger" onclick="confirmResetAllTrk()">✓ Yes, Reset Everything</button>` +
+    `<span class="trk-confirm-txt">${_trkUiIc('warn', 'ui-ic-amber')} Reset all progress?</span>` +
+    `<button type="button" class="trk-act-btn danger" onclick="confirmResetAllTrk()">${_trkUiIc('check')} Yes, Reset Everything</button>` +
     `<button type="button" class="trk-act-btn" onclick="cancelResetAllTrk()">Cancel</button>` +
     `</div></div>`;
   const prevScroll = preserveScroll ? (document.getElementById('gm-body')?.scrollTop || 0) : null;
