@@ -84,7 +84,7 @@
       {lang ? t('credits.title') : 'Credits, Patch Sources & Attributions'}
     </h1>
     <p class="cred-sub">
-      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible — upstream ROM patches, base-hack artists, the native 3DS stack, community guide &amp; Live Sync inspirations, research sources, tooling, and AI assistance.
+      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible — upstream ROM patches, base-hack artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide Trainer Profile docs (<a class="cred-inline-link" href="https://b4yaa.github.io/boundless-black-2/docs/profile/" target="_blank" rel="noopener noreferrer">b4yaa.github.io/boundless-black-2/docs/profile/</a>), research sources, tooling, and AI assistance.
     </p>
     <p class="cred-meta">
       <span>{patchCount} upstream patches</span>

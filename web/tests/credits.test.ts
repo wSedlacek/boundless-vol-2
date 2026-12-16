@@ -149,8 +149,16 @@ describe('Credits & Attributions completeness', () => {
 
   it('has valid external URLs and unique credit IDs & section anchors', () => {
     const b4yaGuide = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-community-guide');
+    expect(b4yaGuide?.name).toBe('B4Ya Community Guide');
     expect(b4yaGuide?.url).toBe('https://b4yaa.github.io/boundless-black-2/docs/profile/');
+    expect(b4yaGuide?.urlLabel?.toLowerCase()).toContain('b4yaa.github.io');
+    expect(b4yaGuide?.details).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
     expect(b4yaGuide?.secondaryUrl).toBe('https://github.com/B4Yaa/BB2-LiveSync');
+    const tooling = CREDIT_GROUPS.find((g) => g.id === 'tooling');
+    expect(tooling?.intro).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
+    expect(tooling?.entries[0]?.id).toBe('b4ya-community-guide');
+    const creditsView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/CreditsView.svelte'), 'utf-8');
+    expect(creditsView).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
 
     const seenIds = new Set<string>();
     const seenAnchors = new Set<string>();
