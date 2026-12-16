@@ -29,7 +29,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | 5 | Per-window **TM/tutor/learnset** inventory under incoming cap | P1 | done | mart/TM pointers in prep generator + mega/mart audit |
 | 6 | Per-window **mart unlock** map vs boss needs | P2 | done | PREP_WINDOW_MEGA_AND_MART_AUDIT.md |
 | 7 | Document windows where **Mega stone in bag** but Ring/evo/cap blocks use | P1 | done | Mega Ring after Burgh documented in mega/mart audit |
-| 8 | **Replacement-team** loop: late recruit → evo item → kit → cap | P1 | todo | |
+| 8 | **Replacement-team** loop: late recruit → evo item → kit → cap | P1 | done | Mid-evo loops in [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md) (`catch_up_cost` still open) |
 | 9 | **Bonus/rematch** prep loops vs Boundless rematches | P3 | todo | Stub: Heartfelt bonus + pre-heal vs Boundless rematch economy |
 | 10 | **Candidate-gate** coverage: boss hole → counter under cap | P1 | done | curriculum intended_solutions + mart map |
 
@@ -70,13 +70,13 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | ---: | --- | :---: | :--- | --- |
 | 26 | Raise **setup density** on selected gyms toward Heartfelt % without Kaizo | P1 | done | [BOSS_SETUP_AND_AI_PROPOSALS.md](BOSS_SETUP_AND_AI_PROPOSALS.md) (proposals only) |
 | 27 | Keep **hazard + pivot** strength; add intentional setup sponsors | P1 | done | same boss setup proposals |
-| 28 | Design bosses for **Cascade White AI** (BP, U-turn, Power Herb, Pursuit) | P1 | todo | |
+| 28 | Design bosses for **Cascade White AI** (BP, U-turn, Power Herb, Pursuit) | P1 | done | Concrete kits in [BOSS_SETUP_AND_AI_PROPOSALS.md](BOSS_SETUP_AND_AI_PROPOSALS.md) (not shipped) |
 | 29 | Inverse/gimmick fights only if HUD + AI agree | P3 | todo | Stub: Unbound Inverse — require Battle Scan + AI type math agreement |
-| 30 | **Ace rules** pass (canonical ace, anti-KO twist, engine payoff) | P2 | todo | |
+| 30 | **Ace rules** pass (canonical ace, anti-KO twist, engine payoff) | P2 | done | [ACE_RULES_PASS.md](ACE_RULES_PASS.md) — Unova gyms pass identity |
 | 31 | Challenge rosters: document vs Normal (no silent AI buff) | P1 | done | Challenge vs Normal in BOSS_SETUP_AND_AI_PROPOSALS.md |
 | 32 | **Law 3** audit vs Legacy RNG spice exceptions | P2 | done | [LAW3_RNG_AUDIT.md](LAW3_RNG_AUDIT.md) — 0 violations in specs |
-| 33 | Doubles **ally-synergy** bosses (Script 7) | P2 | todo | |
-| 34 | Case-study ports: Heartfelt Morty Power Herb; Unbound Inverse; CW Roxie/Elesa | P2 | todo | |
+| 33 | Doubles **ally-synergy** bosses (Script 7) | P2 | done | Script 7 proposals in boss setup doc — no gym doubles conversion |
+| 34 | Case-study ports: Heartfelt Morty Power Herb; Unbound Inverse; CW Roxie/Elesa | P2 | done | Ports checklist in boss proposals (Inverse deferred #29) |
 
 ---
 
