@@ -6150,9 +6150,11 @@ function setGuideView(view, targetId) {
       : 'Switch to Volume 2 National Pokédex (1372 Entries)';
   }
   if (profBtn) {
-    const inProf = (next === 'profile');
-    profBtn.classList.toggle('active', inProf);
-    profBtn.setAttribute('aria-pressed', inProf ? 'true' : 'false');
+    // Sync icon is LiveSync-only — other tools highlight via the header Tools control.
+    const syncPage = next === 'profile' ? resolveToolPageId(targetId) : null;
+    const inSync = syncPage === 'sync';
+    profBtn.classList.toggle('active', inSync);
+    profBtn.setAttribute('aria-pressed', inSync ? 'true' : 'false');
   }
   if (patchBtn) {
     const inPatch = (next === 'patcher');
@@ -6352,7 +6354,7 @@ function toggleDexView() {
 function toggleProfileView() {
   const isSyncActive =
     document.documentElement.dataset.view === 'profile' &&
-    (appState.activeToolPage === 'sync' || appState.activeToolPage === 'profile');
+    appState.activeToolPage === 'sync';
   if (isSyncActive) setGuideView('guide');
   else setGuideView('profile', 'vol-sync');
 }
@@ -6619,6 +6621,12 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
         const toolDef = TOOL_PAGE_BY_ID[resolved] || null;
         const nowTxt = document.getElementById('hdr-now-txt');
         const nowDot = document.getElementById('hdr-now-dot');
+        const profBtn = document.getElementById('tb-prof-btn');
+        const inSync = document.documentElement.dataset.view === 'profile' && resolved === 'sync';
+        if (profBtn) {
+          profBtn.classList.toggle('active', inSync);
+          profBtn.setAttribute('aria-pressed', inSync ? 'true' : 'false');
+        }
         if (document.documentElement.dataset.view === 'profile' && nowTxt && nowDot) {
           nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Tools';
           nowDot.style.background = '#38bdf8';
