@@ -342,29 +342,34 @@ def main() -> None:
         "datapoints": build_datapoints_section(db_hacks),
         "boundless_redux": analyze_boundless_redux(),
         "documentary_only": {
-            "yellow_legacy": {
-                "note": "Ingest requires local Pokemon_Yellow_Legacy sources (not cached here)"
-            },
-            "crystal_legacy": {"note": "Ingest requires local Crystal Legacy sources"},
-            "emerald_legacy": {"note": "Ingest requires local Emerald Legacy sources"},
-            "run_and_bun": {
-                "note": "Ingest requires research/sources/run_and_bun/gen8_sets.js"
-            },
-            "elite_redux": {
-                "note": "Creator callouts only — see CREATOR_AND_PLAYER_CALLOUTS.md"
-            },
-            "emerald_imperium": {
-                "note": "Creator callouts only — see CREATOR_AND_PLAYER_CALLOUTS.md"
-            },
-            "cascade_white_2": {
-                "note": "Thin public creator docs — see CREATOR_AND_PLAYER_CALLOUTS.md"
-            },
+            k: v
+            for k, v in {
+                "yellow_legacy": {
+                    "note": "Ingest requires local Pokemon_Yellow_Legacy sources (not cached here)"
+                },
+                "crystal_legacy": {"note": "Ingest requires local Crystal Legacy sources"},
+                "emerald_legacy": {"note": "Ingest requires local Emerald Legacy sources"},
+                "run_and_bun": {
+                    "note": "Ingest requires research/sources/run_and_bun/gen8_sets.js"
+                },
+                "elite_redux": {
+                    "note": "Creator callouts only — see CREATOR_AND_PLAYER_CALLOUTS.md"
+                },
+                "emerald_imperium": {
+                    "note": "Creator callouts only — see CREATOR_AND_PLAYER_CALLOUTS.md"
+                },
+                "cascade_white_2": {
+                    "note": "Thin public creator docs — see CREATOR_AND_PLAYER_CALLOUTS.md"
+                },
+            }.items()
+            if k not in db_hacks
         },
         "notes": [
             "Milestone composition uses research.synergy_and_story_study.classify_synergies.",
             "Dynamic-Calc imports often lack encounter tables (encounters=0 is expected).",
             "Unbound trainer rows expand shared regular battles across difficulty modes.",
             "Heartfelt/Unbound species_rows are configured definitions; bst_old often NULL.",
+            "Yellow/Crystal/Emerald Legacy and Run & Bun require local research/sources caches (gitignored clones/downloads).",
         ],
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)

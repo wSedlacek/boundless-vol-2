@@ -100,8 +100,8 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 
 | # | Item | P | Status | Notes |
 | ---: | --- | :---: | :--- | --- |
-| 44 | Ingest **Yellow / Crystal / Emerald Legacy** | P2 | blocked | No local `research/sources/legacy_*` in this worktree |
-| 45 | Ingest **Run & Bun** (`gen8_sets.js`) | P2 | blocked | Missing `research/sources/run_and_bun/gen8_sets.js` |
+| 44 | Ingest **Yellow / Crystal / Emerald Legacy** | P2 | done | Cloned cRz-Shadows repos into gitignored `research/sources/`; ingest OK |
+| 45 | Ingest **Run & Bun** (`gen8_sets.js`) | P2 | done | Fetched dekzeh/calc `gen8.js` → `research/sources/run_and_bun/gen8_sets.js`; 365 trainers |
 | 46 | Decide ingest vs callouts for **Elite Redux, Emerald Imperium, Cascade W2** | P2 | todo | Callouts-only today |
 | 47 | Re-run **`analyze_tracked_hacks.py`**; refresh JSON/report | P0 | done | This session; 17 DB hacks + Redux |
 | 48 | Extend analyzer: **item_availability**, **progression_caps**, top-5 density rows | P0 | done | `datapoints` in [tracked_hacks_stats.json](tracked_hacks_stats.json) |
@@ -208,7 +208,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | Player AI FAQ | 40, 62 | done |
 | Status-berry placement | 21 | done (structural) |
 | Late Unova + early Johto EXP audits | 3, 4 | todo |
-| Finish research ingests | 44–47 | partial; 44–45 blocked |
+| Finish research ingests | 44–47 | done (44–47) |
 | Blind playtests | 71 | blocked |
 | Rank + file issues | 77, 79 | 79 done; 77 blocked (issues disabled — use this backlog) |
 
