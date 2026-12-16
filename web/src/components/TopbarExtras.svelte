@@ -317,15 +317,12 @@
           {#each TOOL_GROUPS as grp, idx (grp.id)}
             <div class="tb-ref-hdr-row" class:tb-ref-hdr-sep={idx > 0}>
               <div class="tb-ref-hdr">{grp.title}</div>
-              {#if idx === 0}
-                <a class="tb-ref-open-all" href="#vol-tools" onclick={() => w().closeAllTopMenus?.()}>All Tools →</a>
-              {/if}
             </div>
             <div class="tb-ref-grid">
-              {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.hubHidden) as page (page.id)}
+              {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.menuHidden) as page (page.id)}
                 <a
                   class="tb-ref-item"
-                  class:is-cur={appState.view === 'profile' && (appState.activeToolPage === page.id || (page.id === 'profile' && ['team','boxes','completion'].includes(appState.activeToolPage)))}
+                  class:is-cur={appState.view === 'profile' && (appState.activeToolPage === page.id || (page.id === 'profile' && appState.activeToolPage === 'completion'))}
                   href="#{page.hash}"
                   onclick={() => w().closeAllTopMenus?.()}
                 >
@@ -335,6 +332,20 @@
               {/each}
             </div>
           {/each}
+          <div class="tb-ref-hdr-row tb-ref-hdr-sep">
+            <div class="tb-ref-hdr">Patcher</div>
+          </div>
+          <div class="tb-ref-grid">
+            <button
+              type="button"
+              class="tb-ref-item"
+              class:is-cur={appState.view === 'patcher'}
+              onclick={() => { w().closeAllTopMenus?.(); openPatcher(); }}
+            >
+              <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
+              3DS CIA &amp; ROM Patcher
+            </button>
+          </div>
         </div>
       </div>
 
@@ -432,9 +443,17 @@
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
           <span>{lang ? t('nav.patcher') : '3DS Patcher'}</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => openProfile('hub')}>
-          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-gear" /></svg>
-          <span>All Tools</span>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('sync')}>
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-signal" /></svg>
+          <span>LiveSync</span>
+        </button>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('unova')}>
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-globe" /></svg>
+          <span>Unova Connect</span>
+        </button>
+        <button type="button" class="qx-mob-item" onclick={() => openProfile('calc')}>
+          <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg>
+          <span>Damage Calc</span>
         </button>
         <button type="button" class="qx-mob-item" onclick={() => jumpRef('vol-ref')}>
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-book" /></svg>

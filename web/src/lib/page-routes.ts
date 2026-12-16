@@ -292,7 +292,6 @@ export function resolveRefPageId(
 }
 
 export type ToolPageId =
-  | 'hub'
   | 'sync'
   | 'profile'
   | 'team'
@@ -309,9 +308,9 @@ export type ToolPageId =
 export type ToolGroupId = 'sync' | 'utilities';
 
 export interface ToolPageDef {
-  id: Exclude<ToolPageId, 'hub'>;
+  id: ToolPageId;
   hash: string;
-  paneId: Exclude<ToolPageId, 'hub'>;
+  paneId: ToolPageId;
   group: ToolGroupId;
   title: string;
   shortTitle: string;
@@ -319,8 +318,8 @@ export interface ToolPageDef {
   subtitle: string;
   icon: string;
   iconTone?: string;
-  /** Hide from Tools hub / topbar grids; still deep-linkable (e.g. Profile sub-tabs). */
-  hubHidden?: boolean;
+  /** Hide from the header Tools menu; still deep-linkable (e.g. Completion tracker modal). */
+  menuHidden?: boolean;
 }
 
 /** Trainer Profile sub-tabs (Overview + nested playthrough panes). */
@@ -342,7 +341,7 @@ export function isProfileTabPage(pageId: ToolPageId | string | null | undefined)
 }
 
 export const TOOL_GROUPS: ReadonlyArray<{ id: ToolGroupId; title: string }> = [
-  { id: 'sync', title: 'Playthrough Data' },
+  { id: 'sync', title: 'Trainer Profile' },
   { id: 'utilities', title: 'Companion Tools' },
 ];
 
@@ -365,7 +364,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     paneId: 'profile',
     group: 'sync',
     title: 'Trainer Profile',
-    shortTitle: 'Profile',
+    shortTitle: 'Trainer Profile',
     eyebrow: 'Story · Dex · Badges · Party · Boxes',
     subtitle: 'Your Trainer Card, next story objective, National Dex progress, Gym Badges, party coverage, PC boxes, and completion tracker.',
     icon: 'user',
@@ -382,7 +381,6 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     subtitle: 'Inspect your active party, spot shared team weaknesses, and plan swaps against upcoming Gym Leaders and bosses.',
     icon: 'bolt',
     iconTone: 'ui-ic-gold',
-    hubHidden: true,
   },
   {
     id: 'boxes',
@@ -395,7 +393,6 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     subtitle: 'Search all 40 PC boxes by species, shininess, or IVs, and export a cleanly sorted Living Dex .sav.',
     icon: 'box',
     iconTone: 'ui-ic-amber',
-    hubHidden: true,
   },
   {
     id: 'completion',
@@ -408,7 +405,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     subtitle: 'Open the live Completion Tracker dashboard for every checklist tied to your playthrough.',
     icon: 'trophy',
     iconTone: 'ui-ic-emerald',
-    hubHidden: true,
+    menuHidden: true,
   },
   {
     id: 'unova',
@@ -501,7 +498,10 @@ export const TOOL_PAGE_BY_ID: Readonly<Record<string, ToolPageDef>> = Object.fro
 );
 
 const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
-  'vol-tools': 'hub',
+  // Legacy hub hash — Tools are individual header pages, not one combined hub
+  'vol-tools': 'sync',
+  tools: 'sync',
+  hub: 'sync',
   'vol-sync': 'sync',
   'vol-profile': 'profile',
   'view-profile': 'profile',
@@ -532,17 +532,15 @@ const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
   compare: 'compare',
   'tool-vault': 'vault',
   vault: 'vault',
-  tools: 'zones',
 };
 
 export function resolveToolPageId(raw?: string | null): ToolPageId {
   const clean = (raw || '').replace(/^#/, '').toLowerCase();
   if (!clean) return 'sync';
-  return TOOL_HASH_ALIASES[clean] || 'sync';
+  return TOOL_HASH_ALIASES[clean] || (TOOL_PAGE_BY_ID[clean] ? (clean as ToolPageId) : 'sync');
 }
 
 export function hashForToolPage(pageId: ToolPageId): string {
-  if (pageId === 'hub') return 'vol-tools';
   return TOOL_PAGE_BY_ID[pageId]?.hash || 'vol-sync';
 }
 

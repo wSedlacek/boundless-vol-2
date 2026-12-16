@@ -43,8 +43,9 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(resolveToolPageId('overview')).toBe('profile');
     expect(resolveToolPageId('vol-sync')).toBe('sync');
     expect(resolveToolPageId('tool-completion')).toBe('completion');
-    expect(resolveToolPageId('vol-tools')).toBe('hub');
-    expect(hashForToolPage('hub')).toBe('vol-tools');
+    expect(resolveToolPageId('vol-tools')).toBe('sync');
+    expect(resolveToolPageId('hub')).toBe('sync');
+    expect(hashForToolPage('sync')).toBe('vol-sync');
     expect(hashForToolPage('profile')).toBe('vol-profile');
     expect(isToolAnchor('vol-tools')).toBe(true);
     expect(isToolAnchor('ch-1')).toBe(false);
@@ -84,12 +85,12 @@ describe('page-routes: separate appendices and tool pages', () => {
     for (const pane of ['sync', 'profile', 'completion', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
       expect(profHtml).toContain(`data-pfpane="${pane}"`);
     }
-    // LiveSync + Profile are separate hub cards; team/boxes/completion nest under Profile tabs
-    expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.hubHidden).map((p) => p.id)).toEqual([
-      'sync', 'profile', 'unova',
+    // Header Tools menu lists playthrough pages; Completion stays deep-link / Profile-tab only
+    expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.menuHidden).map((p) => p.id)).toEqual([
+      'sync', 'profile', 'team', 'boxes', 'unova',
     ]);
-    expect(TOOL_PAGES.filter((p) => p.hubHidden).map((p) => p.id)).toEqual([
-      'team', 'boxes', 'completion',
+    expect(TOOL_PAGES.filter((p) => p.menuHidden).map((p) => p.id)).toEqual([
+      'completion',
     ]);
     expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
     expect(hashForToolPage('calc')).toBe('tool-calc');

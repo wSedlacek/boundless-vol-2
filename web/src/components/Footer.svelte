@@ -133,11 +133,11 @@
           <button
             type="button"
             class="ft-link"
-            class:is-active={appState.view === 'profile' && appState.activeToolPage !== 'sync' && appState.activeToolPage !== 'calc'}
-            onclick={() => goView('profile', 'vol-tools')}
+            class:is-active={appState.view === 'profile' && appState.activeToolPage === 'unova'}
+            onclick={() => goView('profile', 'tool-unova')}
           >
-            <svg class="ui-ic" aria-hidden="true"><use href="#ic-gear" /></svg>
-            <span>All Tools</span>
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-globe" /></svg>
+            <span>Unova Connect</span>
           </button>
           <button
             type="button"

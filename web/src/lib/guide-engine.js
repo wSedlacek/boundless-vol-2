@@ -6199,12 +6199,12 @@ function setGuideView(view, targetId) {
     }
   } else if (next === 'profile') {
     const toolPage = resolveToolPageId(targetId);
-    const toolDef = toolPage !== 'hub' ? TOOL_PAGE_BY_ID[toolPage] : null;
+    const toolDef = TOOL_PAGE_BY_ID[toolPage] || null;
     appState.activeToolPage = toolPage;
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
     if (nowTxt && nowDot) {
-      nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Companion Tools';
+      nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Tools';
       nowDot.style.background = '#38bdf8';
       nowDot.style.boxShadow = '0 0 8px #38bdf8';
     }
@@ -6616,11 +6616,11 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       syncToolPage: (pageId, opts) => {
         const resolved = resolveToolPageId(pageId);
         appState.activeToolPage = resolved;
-        const toolDef = resolved !== 'hub' ? TOOL_PAGE_BY_ID[resolved] : null;
+        const toolDef = TOOL_PAGE_BY_ID[resolved] || null;
         const nowTxt = document.getElementById('hdr-now-txt');
         const nowDot = document.getElementById('hdr-now-dot');
         if (document.documentElement.dataset.view === 'profile' && nowTxt && nowDot) {
-          nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Companion Tools';
+          nowTxt.textContent = toolDef ? toolDef.shortTitle : 'Tools';
           nowDot.style.background = '#38bdf8';
           nowDot.style.boxShadow = '0 0 8px #38bdf8';
         }
