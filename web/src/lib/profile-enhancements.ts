@@ -376,12 +376,6 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     root.innerHTML =
       storyCardHtml +
-      `<div class="pf-dash-jump" role="navigation" aria-label="Profile sections">` +
-        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','tool-team')"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg> Team</button>` +
-        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','tool-boxes')"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg> Boxes</button>` +
-        `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="setGuideView('profile','tool-completion')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> Completion</button>` +
-        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','vol-sync')"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal"/></svg> LiveSync</button>` +
-      `</div>` +
       // KPI Meters Strip
       `<div class="pf-dash-kpis">` +
         `<button type="button" class="pf-dash-kpi" onclick="setGuideView('profile','tool-boxes')"><span>National Dex Caught</span><b>${caught.size.toLocaleString()} / 1,025</b><small>${dexPct}% · ${seen.size.toLocaleString()} seen</small><div class="pf-meter"><i style="width:${dexPct}%"></i></div></button>` +

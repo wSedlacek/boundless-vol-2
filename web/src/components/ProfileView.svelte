@@ -85,36 +85,38 @@
   });
 </script>
 
-<div class="pf-page-hdr">
-  <div>
-    <div class="sec-eyebrow">{showProfileTabs ? 'Trainer Profile' : activeDef.eyebrow}</div>
-    <h2>{showProfileTabs ? 'Trainer Profile' : activeDef.title}</h2>
-    <p class="pf-top-sub">{showProfileTabs ? 'Story progress, dex meters, badges, party, boxes, and completion — all linked to LiveSync and the guide tracker.' : activeDef.subtitle}</p>
+<div class="pf-page-chrome">
+  <div class="pf-page-hdr">
+    <div>
+      <div class="sec-eyebrow">{showProfileTabs ? 'Trainer Profile' : activeDef.eyebrow}</div>
+      <h2>{showProfileTabs ? 'Trainer Profile' : activeDef.title}</h2>
+      <p class="pf-top-sub">{showProfileTabs ? 'Story progress, dex meters, badges, party, boxes, and completion — all linked to LiveSync and the guide tracker.' : activeDef.subtitle}</p>
+    </div>
+    {#if appState.activeToolPage === 'profile' || appState.activeToolPage === 'sync'}
+      <div class="pf-row">
+        <button type="button" class="pf-btn pf-btn-sm pf-export-btn" onclick={() => w().pfExportTrainerCardPng?.()}>
+          <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera" /></svg>
+          Card PNG
+        </button>
+      </div>
+    {/if}
   </div>
-  {#if appState.activeToolPage === 'profile' || appState.activeToolPage === 'sync'}
-    <div class="pf-row">
-      <button type="button" class="pf-btn pf-btn-sm pf-export-btn" onclick={() => w().pfExportTrainerCardPng?.()}>
-        <svg class="ui-ic ui-ic-violet" aria-hidden="true"><use href="#ic-camera" /></svg>
-        Card PNG
-      </button>
+
+  {#if showProfileTabs}
+    <div class="pf-profile-tabs" role="tablist" aria-label="Trainer Profile sections">
+      {#each PROFILE_TABS as tab (tab.id)}
+        <button
+          type="button"
+          role="tab"
+          class="pf-profile-tab"
+          class:active={appState.activeToolPage === tab.id}
+          aria-selected={appState.activeToolPage === tab.id}
+          onclick={() => openToolPage(tab.id)}
+        >{tab.label}</button>
+      {/each}
     </div>
   {/if}
 </div>
-
-{#if showProfileTabs}
-  <div class="pf-profile-tabs" role="tablist" aria-label="Trainer Profile sections">
-    {#each PROFILE_TABS as tab (tab.id)}
-      <button
-        type="button"
-        role="tab"
-        class="pf-profile-tab"
-        class:active={appState.activeToolPage === tab.id}
-        aria-selected={appState.activeToolPage === tab.id}
-        onclick={() => openToolPage(tab.id)}
-      >{tab.label}</button>
-    {/each}
-  </div>
-{/if}
 
 <div class="pf-host">
   {@html profileViewHtml}
