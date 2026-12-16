@@ -298,8 +298,8 @@
 .cred-section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 20px 20px 18px;
   border-radius: 14px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -380,15 +380,15 @@
 .cred-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .cred-card {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 14px 15px;
-  border-radius: 11px;
+  gap: 0;
+  padding: 18px 18px 16px;
+  border-radius: 12px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   min-width: 0;
@@ -402,48 +402,51 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cred-card-titles {
   min-width: 0;
+  flex: 1;
 }
 
 .cred-card-name {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 900;
   color: #0f172a;
-  line-height: 1.25;
+  line-height: 1.3;
   text-wrap: balance;
 }
 
 .cred-card-author {
-  margin-top: 2px;
-  font-size: 12px;
-  color: #475569;
-  line-height: 1.35;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
   text-wrap: balance;
 }
 
 .cred-card-author strong {
-  color: #1e293b;
-  font-weight: 800;
+  color: #334155;
+  font-weight: 700;
 }
 
 .cred-card-badges {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 5px;
   flex-shrink: 0;
+  padding-top: 1px;
 }
 
 .cred-pill {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 7px;
+  height: 22px;
+  padding: 0 8px;
   border-radius: 6px;
   font-size: 10px;
   font-weight: 800;
@@ -464,10 +467,12 @@
 }
 
 .cred-card-role {
-  font-size: 11.5px;
-  font-weight: 800;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   color: #b45309;
-  line-height: 1.35;
+  line-height: 1.4;
   text-wrap: balance;
 }
 
@@ -478,32 +483,32 @@
 .tone-rose .cred-card-role { color: #be123c; }
 
 .cred-card-desc {
-  margin: 0;
-  font-size: 12.2px;
-  line-height: 1.54;
-  color: #334155;
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #475569;
   text-wrap: pretty;
 }
 
 .cred-roster {
-  margin: 4px 0 0;
-  padding: 10px 12px;
-  border-radius: 9px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .cred-roster-row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .cred-roster-row + .cred-roster-row {
-  padding-top: 7px;
+  padding-top: 10px;
   border-top: 1px dashed rgba(148, 163, 184, 0.35);
 }
 
@@ -517,40 +522,40 @@
 
 .cred-roster-row dd {
   margin: 0;
-  font-size: 11.6px;
-  line-height: 1.5;
-  color: #334155;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #475569;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
+/* Footer: tags row, then actions row — never fight for one baseline */
 .cred-card-foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   margin-top: auto;
-  padding-top: 9px;
-  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
 }
 
 .cred-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .cred-tag {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 99px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #475569;
-  font-size: 10px;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -558,21 +563,20 @@
 .cred-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-left: auto;
+  gap: 8px;
 }
 
 .cred-link {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 6px;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   text-decoration: none;
   transition: background 0.14s, border-color 0.14s, color 0.14s;
@@ -670,35 +674,35 @@ html[data-theme="dark"] .tone-violet .cred-sec-icon { background: rgba(167, 139,
 html[data-theme="dark"] .tone-rose .cred-sec-icon { background: rgba(251, 113, 133, 0.13); border-color: rgba(251, 113, 133, 0.35); color: #fb7185; }
 
 html[data-theme="dark"] .tone-amber .cred-sec-kicker,
-html[data-theme="dark"] .tone-amber .cred-card-role { color: #fbbf24; }
+html[data-theme="dark"] .tone-amber .cred-card-role { color: #fcd34d; }
 html[data-theme="dark"] .tone-teal .cred-sec-kicker,
-html[data-theme="dark"] .tone-teal .cred-card-role { color: #2dd4bf; }
+html[data-theme="dark"] .tone-teal .cred-card-role { color: #5eead4; }
 html[data-theme="dark"] .tone-sky .cred-sec-kicker,
-html[data-theme="dark"] .tone-sky .cred-card-role { color: #38bdf8; }
+html[data-theme="dark"] .tone-sky .cred-card-role { color: #7dd3fc; }
 html[data-theme="dark"] .tone-emerald .cred-sec-kicker,
-html[data-theme="dark"] .tone-emerald .cred-card-role { color: #34d399; }
+html[data-theme="dark"] .tone-emerald .cred-card-role { color: #6ee7b7; }
 html[data-theme="dark"] .tone-violet .cred-sec-kicker,
 html[data-theme="dark"] .tone-violet .cred-card-role { color: #c4b5fd; }
 html[data-theme="dark"] .tone-rose .cred-sec-kicker,
 html[data-theme="dark"] .tone-rose .cred-card-role { color: #fda4af; }
 
 html[data-theme="dark"] .cred-card {
-  background: #131319;
-  border-color: #24242f;
+  background: #14141a;
+  border-color: #2a2a36;
 }
 html[data-theme="dark"] .cred-card-name { color: #fafafa; }
-html[data-theme="dark"] .cred-card-author { color: #a1a1aa; }
-html[data-theme="dark"] .cred-card-author strong { color: #e4e4e7; }
-html[data-theme="dark"] .cred-card-desc { color: #b4b4be; }
+html[data-theme="dark"] .cred-card-author { color: #8b8b96; }
+html[data-theme="dark"] .cred-card-author strong { color: #d4d4d8; }
+html[data-theme="dark"] .cred-card-desc { color: #a1a1aa; }
 html[data-theme="dark"] .cred-roster {
-  background: #0d0d12;
-  border-color: #23232f;
+  background: #0f0f14;
+  border-color: #262632;
 }
 html[data-theme="dark"] .cred-roster-row + .cred-roster-row {
-  border-top-color: #23232f;
+  border-top-color: #262632;
 }
 html[data-theme="dark"] .cred-roster-row dt { color: #71717a; }
-html[data-theme="dark"] .cred-roster-row dd { color: #b4b4be; }
+html[data-theme="dark"] .cred-roster-row dd { color: #a1a1aa; }
 html[data-theme="dark"] .cred-pill.is-ver {
   background: rgba(251, 191, 36, 0.14);
   color: #fde68a;
@@ -709,15 +713,15 @@ html[data-theme="dark"] .cred-pill.is-lic {
   color: #c7d2fe;
   border-color: rgba(129, 140, 248, 0.32);
 }
-html[data-theme="dark"] .cred-card-foot { border-top-color: #22222d; }
+html[data-theme="dark"] .cred-card-foot { border-top-color: #2a2a36; }
 html[data-theme="dark"] .cred-tag {
-  background: #1a1a22;
-  border-color: #2c2c38;
+  background: #1c1c24;
+  border-color: #32323e;
   color: #a1a1aa;
 }
 html[data-theme="dark"] .cred-link {
-  background: #191922;
-  border-color: #2e2e3b;
+  background: #1c1c24;
+  border-color: #3a3a48;
   color: #e4e4e7;
 }
 html[data-theme="dark"] .cred-link:hover {
@@ -775,33 +779,23 @@ html[data-theme="dark"] .cred-closing-note a { color: #fbbf24; }
     font-size: 12px;
   }
   .cred-card {
-    padding: 12px;
+    padding: 16px 14px 14px;
   }
   .cred-sec-icon {
     display: none;
   }
-  /* One flowing row: links lead, tags follow — no orphaned link row. */
   .cred-card-foot {
-    justify-content: flex-start;
-    gap: 6px;
-  }
-  .cred-tags,
-  .cred-links {
-    display: contents;
-  }
-  .cred-link {
-    order: -1;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 99px;
-    font-size: 10.5px;
+    gap: 8px;
+    padding-top: 12px;
   }
   .cred-tag {
-    height: 24px;
+    height: 26px;
     border-color: transparent;
     background: rgba(148, 163, 184, 0.14);
   }
   .cred-link {
+    height: 30px;
+    padding: 0 12px;
     background: #fffbeb;
     border-color: rgba(217, 119, 6, 0.45);
     color: #92400e;
