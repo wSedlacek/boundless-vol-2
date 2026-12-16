@@ -3939,10 +3939,13 @@ def main() -> None:
     }
 
     # Trainers owned by scripted mini-boss / story dossier cards (NPC-script battles now also pin as map trainers;
-    # keep them out of the generic route trainer strip so their dedicated cards & anchors still render)
+    # keep them out of the generic route trainer strip so their dedicated cards & anchors still render).
+    # SCRIPTED_ENCOUNTERS use `tids`; CHAPTER_STORY_DOSSIERS use `trainer_ids` — both must be reserved.
     _scripted_story_tids: set[int] = {
-        int(_t) for _scl in list(SCRIPTED_ENCOUNTERS.values()) + list(CHAPTER_STORY_DOSSIERS.values())
-        for _sc in _scl for _t in (_sc.get('tids') or [])
+        int(_t)
+        for _scl in list(SCRIPTED_ENCOUNTERS.values()) + list(CHAPTER_STORY_DOSSIERS.values())
+        for _sc in _scl
+        for _t in (_sc.get('tids') or _sc.get('trainer_ids') or [])
     }
 
     def render_map_interior_trainers(parent_zid: int) -> str:
@@ -11506,6 +11509,24 @@ def main() -> None:
                 _chrono_errs.append(f'{_r_nm}: "{_rp}" rendered BEFORE "{_r_prev_s}"')
             _r_prev = _rp_pos
             _r_prev_s = _rp
+
+    # Gate 3b: Starter-synced dossier teams must render inside the card (not get claimed by route trainer strips)
+    for _sv_lbl, _sv_id in [
+        ('Rival Hugh #1', 'sd-tr-161'),
+        ('Rival Hugh #2', 'sd-tr-166'),
+        ('Rival Hugh #4', 'sd-tr-378'),
+        ('Rival Hugh #5', 'sd-tr-684'),
+    ]:
+        _sv_pos = html_doc.find(f'id="{_sv_id}"')
+        if _sv_pos < 0:
+            continue
+        _sv_end = html_doc.find('</article>', _sv_pos)
+        _sv_art = html_doc[_sv_pos:_sv_end] if _sv_end > _sv_pos else ''
+        if 'stvar-wrap' not in _sv_art:
+            _chrono_errs.append(
+                f'{_sv_lbl}: missing starter-synced team switcher (stvar-wrap) — '
+                f'trainer_ids likely claimed by the route trainer strip before the dossier card'
+            )
 
     # Gate 4: Compiled ROM Script Anchor Gate (verifies guide battle order against live a/0/5/6 map scripts!)
     _rom_zd = bytes(ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/1/2')]).files[0])
