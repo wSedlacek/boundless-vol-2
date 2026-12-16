@@ -212,6 +212,12 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         arm9_ptr_hooks=(
             (0x020308C4, 'Hook_TrainerParty_Difficulty', 0x02216AB9),
         ),
+        arm9_byte_patches=(
+            # Config_Init @ 0x020089C0: vanilla clears config bit 6 (Shift). OR it on instead
+            # so New Game / wiped config defaults to Set; Easy Mode can still pick Shift.
+            (0x020089E6, b'\x8a\x43', b'\x0a\x43',
+             'Config_Init: default Battle Style to Set (bit 6) instead of Shift'),
+        ),
         al4_entry_hooks=(
             (0x02215754, 'Hook_EdgeEXP_ClampBattleExp',  '70b50e4b'),
             (0x022157B8, 'Hook_EdgeEXP_ClampExpAtLevel', 'f7b50b4d'),
