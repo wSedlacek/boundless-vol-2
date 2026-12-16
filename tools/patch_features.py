@@ -131,7 +131,7 @@ class FeaturePatch:
 
 
 # ============================================================================
-# Flattened Layer 1 Custom Feature Registry (18 Independent, Disjoint Features)
+# Flattened Layer 1 Custom Feature Registry (19 Independent, Disjoint Features)
 # ============================================================================
 
 LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
@@ -361,6 +361,17 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         source='src/quick_save.c',
         ov_bl_hooks=(
             (12, 0x0215C54E, 'Hook_EventSave_Update', 0x02163B38),
+        ),
+    ),
+    FeaturePatch(
+        id='overwrite_existing_save',
+        name='Allow New Game to Overwrite Existing Save',
+        source='tools/build_patch.py',
+        arm9_byte_patches=(
+            # SaveControl_IsNewGameOverSave @ 0x0200746C: always return FALSE so a New Game
+            # started while a save exists can write over that file (vanilla Gen V refuses).
+            (0x0200746C, b'\x10\xb5\x04\x1c', b'\x00\x20\x70\x47',
+             'SaveControl_IsNewGameOverSave: always allow overwrite (movs r0,#0; bx lr)'),
         ),
     ),
     FeaturePatch(
