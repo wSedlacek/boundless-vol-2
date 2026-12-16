@@ -208,6 +208,21 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
     ),
     FeaturePatch(
+        id='nuzlocke_default_no',
+        name='Nuzlocke Intro Defaults to No',
+        source='Collection r29.1 intro script 15',
+        al6_byte_patches=(
+            (
+                # Cmd 0x03 arg2: 1 selects row 0 (Yes), 0 selects row 1 (No).
+                # OV294 0x021A3482 maps this argument to the menu cursor.
+                0x02235B30,
+                struct.pack('<I', 1),
+                struct.pack('<I', 0),
+                'Nuzlocke intro prompt: default cursor to No',
+            ),
+        ),
+    ),
+    FeaturePatch(
         id='difficulty_rules',
         name='Difficulty-Driven Edge EXP Caps, Forced Set, No Items & TR3D Overrides',
         source='src/difficulty_rules.c',
