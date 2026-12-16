@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux — Curated PokéMart Progression: lean Standard Clerks (mart_0..4 <= 8 added items), Specialty & TM Counters, Mail clutter stripped from general/ball marts (mart_25 cleaned; optional Bridge/Souvenir Mail clerks preserved), and zero-placeholder competitive item pricing.",
+  "description": "Boundless Black 2 Redux — Curated PokéMart Progression: lean Standard Clerks (mart_0..4 <= 8 added items), Specialty & TM Counters, Goldenrod Dept. Store 4F PP Ups, Mail clutter stripped from general/ball marts (mart_25 cleaned; optional Bridge/Souvenir Mail clerks preserved), and zero-placeholder competitive item pricing.",
   "marts": [
     {
       "mart_id": 0,
@@ -532,6 +532,16 @@
         "Timer Ball"
       ],
       "note": "Removed 7 Mail items to keep the Specialty Ball clerk crisp and clutter-free."
+    },
+    {
+      "mart_id": 84,
+      "split": 9,
+      "location": "Goldenrod Dept. Store 4F — Vitamins & PP Ups",
+      "note": "Johto Dept. Store vitamin counter expanded with purchasable PP Up / PP Max for late-game move PP QoL",
+      "add_items": [
+        "PP Up",
+        "PP Max"
+      ]
     }
   ],
   "item_prices": [

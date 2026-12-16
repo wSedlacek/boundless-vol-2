@@ -160,7 +160,8 @@ PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) \
 	build/battle_ai.o \
 	build/battle_info.o \
 	build/capture_swap.o \
-	build/bw1_trainers.o
+	build/bw1_trainers.o \
+	build/item_restore.o
 
 build/battle_scan.o: src/battle_scan.c src/bw2_addrs.h
 	@mkdir -p build
@@ -211,6 +212,10 @@ build/capture_swap.o: src/capture_swap.c
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
 build/bw1_trainers.o: src/bw1_trainers.c src/bw2_addrs.h
+	@mkdir -p build
+	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
+
+build/item_restore.o: src/item_restore.c src/bw2_addrs.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 

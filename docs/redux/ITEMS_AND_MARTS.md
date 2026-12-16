@@ -1,9 +1,9 @@
 # Boundless Black 2 Redux — PokéMarts & Overworld Items Guide
 
-> Auto-generated from `data/redux/economy_marts.json` (24 PokéMarts) and `data/redux/economy_items.json` (133 ground/hidden/Johto items).
+> Auto-generated from `data/redux/economy_marts.json` (25 PokéMarts) and `data/redux/economy_items.json` (133 ground/hidden/Johto items).
 > **Law 9 Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
 
-## 1. Curated PokéMarts (24)
+## 1. Curated PokéMarts (25)
 
 | Mart ID | Location / Clerk | Mode | Inventory / Additions |
 |---:|---|---|---|
@@ -31,6 +31,7 @@
 | 24 | **Shopping Mall Nine Modern Gen 8/9 TM Clerk** | Expanded (`add_items`) | + TM107, TM111, TM115, TM117, TM110, TM99, TM100, TM124, TM126, TM129, TM135, TM148, TM149, TM177, TM197, TM158, TM163, TM168, TM172, TM189, TM190, TM191, TM192 |
 | 103 | **Shopping Mall Nine Expanded TM120–TM199 Counter** | Expanded (`add_items`) | + TM154, TM155, TM156, TM157, TM179, TM138, TM122 |
 | 25 | **Poké Ball Specialty Clerk (Castelia / Mail Counter Cleaned)** | Curated Stock | Poké Ball, Great Ball, Ultra Ball, Heal Ball, Net Ball, Nest Ball, Dusk Ball, Quick Ball, Timer Ball |
+| 84 | **Goldenrod Dept. Store 4F — Vitamins & PP Ups** | Expanded (`add_items`) | + PP Up, PP Max |
 
 ## 1b. Curated Item Price Overrides (`a/0/2/4`, 117 Items)
 

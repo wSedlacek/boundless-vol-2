@@ -898,7 +898,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         <ul class="ts-ul">
           <li>{item_img_fn('Leftovers')} <b>Leftovers:</b> Restores 1/16 max HP every turn—gold standard for bulky Pokémon.</li>
           <li>{item_img_fn('Life Orb')} <b>Life Orb:</b> Boosts ALL attack damage by <b>1.3×</b> at the cost of 10% HP recoil (<i>Magic Guard</i> &amp; <i>Sheer Force</i> take ZERO recoil!).</li>
-          <li>{item_img_fn('Focus Sash')} <b>Focus Sash:</b> Guarantees survival at 1 HP from any full-HP one-shot KO (consumed after use).</li>
+          <li>{item_img_fn('Focus Sash')} <b>Focus Sash:</b> Guarantees survival at 1 HP from any full-HP one-shot KO (once per battle; restored afterward).</li>
           <li>{item_img_fn('Choice Band')} <b>Choice Band / Specs / Scarf:</b> Boosts Attack, Sp. Atk, or Speed by <b>1.5×</b>, but locks you into the first move you pick until you switch out.</li>
           <li>{item_img_fn('Eviolite')} <b>Eviolite:</b> Boosts Defense AND Sp. Def by <b>1.5×</b> on any Pokémon that can still evolve (e.g., Porygon2, Dusclops, Scyther, Golbat, Boldore)!</li>
           <li>{item_img_fn('Assault Vest')} <b>Assault Vest:</b> Boosts Sp. Def by <b>1.5×</b>, but prevents using Status moves.</li>
