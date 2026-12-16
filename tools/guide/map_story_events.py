@@ -39,6 +39,15 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'link_to': 'sd-tr-161',
         },
     ],
+    # Aspertia Gym Lobby (Trainers’ School classroom) — modal interior map
+    436: [
+        {
+            'match': ('Shauna', ''),
+            'label': 'Kalos Trio Cameo (Shauna / Tierno)',
+            'sub': 'Classroom multi-battle before Cheren’s courtyard — jump to the Kalos Trio card.',
+            'link_to': 'mb-tr-821',
+        },
+    ],
     437: [
         {
             'match': ('DexNav', 'Bianca'),

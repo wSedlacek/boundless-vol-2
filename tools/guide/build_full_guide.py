@@ -3499,6 +3499,36 @@ def main() -> None:
         for _mm_ev in maps_manifest:
             _normalize_map_events(_mm_ev)
 
+        # Wire `ea` / curated labels onto modal interior event pins that have MAP_EVENT_SPECS
+        # (client-side interior keys are JS-built, so these stay out of Gate 4's static-HTML checks).
+        def _wire_interior_event_links(mm_obj: dict) -> None:
+            zid_i = int(mm_obj['zid'])
+            specs = MAP_EVENT_SPECS.get(zid_i)
+            if not specs:
+                return
+            pins = list(mm_obj.get('pins', []))
+            used_idx: set[int] = set()
+            for spec in specs:
+                ml, ms = spec['match']
+                for idx_e, p in enumerate(pins):
+                    if idx_e in used_idx or p.get('k') != 'event':
+                        continue
+                    pl = str(p.get('l', ''))
+                    ps = str(p.get('s', ''))
+                    if (not ml or ml.lower() in pl.lower()) and (not ms or ms.lower() in ps.lower()):
+                        used_idx.add(idx_e)
+                        ep = dict(p)
+                        ep['l'] = spec['label']
+                        ep['s'] = spec['sub']
+                        if spec.get('link_to'):
+                            ep['ea'] = str(spec['link_to'])
+                        pins[idx_e] = ep
+                        break
+            mm_obj['pins'] = pins
+
+        for _imm_ev in interior_manifest:
+            _wire_interior_event_links(_imm_ev)
+
         # Optimize map PNGs to cached crisp 256-color indexed PNG8 (cuts MAP_IMG ~53% with zero pixel blur!)
         _ffmpeg_bin = shutil.which('ffmpeg') or ('/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else '')
         MAPS_OPT_DIR.mkdir(parents=True, exist_ok=True)

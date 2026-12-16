@@ -2504,6 +2504,8 @@ function buildInteriorKeyHtml(zid) {
         sub = 'Back to map →';
       } else if (kind === 'event' && p.ea) {
         oc = `scrollToMapTarget('${esc(p.ea)}')`;
+      } else if (kind === 'event' && /battle:/i.test(cleanPin(p.l || ''))) {
+        oc = `scrollToMapBattleEvent(${zid},${idx})`;
       } else if (kind === 'later') {
         sub = `Requires ${p.hm || 'HM'}${p.hc ? ' · Unlocks ' + p.hc : ''}`;
       } else if (kind === 'postgame') {
@@ -2620,26 +2622,30 @@ function scrollToMapBattleEvent(zid, pinIdx) {
   const m = MAPS_META[String(zid)];
   const p = m && m.p && m.p[pinIdx];
   if (!p) return;
+  // Prefer a curated walkthrough anchor when the pin was wired at build time
+  if (p.ea) {
+    scrollToMapTarget(String(p.ea));
+    return;
+  }
   const raw = cleanPin(p.l || '');
-  const who = raw.replace(/^.*battle:\s*/i, '').trim().toLowerCase();
-  const tokens = who.split(/\s+/).filter(w => w.length >= 3 && !['worker','team','plasma','grunt','boss','trainer','event','pokémon','pokemon','motorcyclist','musician'].includes(w));
-  const zoneEl = document.getElementById('zone-' + zid);
-  const scope = zoneEl || document;
-  const cands = [...scope.querySelectorAll('.mb-card, .rt-card, .boss-spread')];
+  const who = raw.replace(/^.*battle:\s*/i, '').replace(/\//g, ' ').trim().toLowerCase();
+  const stop = new Set(['worker','team','plasma','grunt','boss','trainer','event','pokémon','pokemon','motorcyclist','musician','cameo','kalos','trio','multi','battle','classroom']);
+  const tokens = who.split(/\s+/).filter(w => w.length >= 3 && !stop.has(w));
+  // Interior modals have no #zone-{zid} spread — search the parent overworld zone / whole chapter
+  const parentZ = m && m.pz ? Number(m.pz) : 0;
+  const zoneEl = document.getElementById('zone-' + zid)
+    || (parentZ ? document.getElementById('zone-' + parentZ) : null);
+  const ch = (zoneEl && zoneEl.closest('section.chapter'))
+    || document.getElementById('ch-1')
+    || document.querySelector('section.chapter');
+  const scope = ch || zoneEl || document;
+  const cands = [...scope.querySelectorAll('.mb-card, .rt-card, .boss-spread, .sd-card, .ev-beat-card')];
   let target = null;
   if (tokens.length) {
     target = cands.find(c => tokens.every(t => c.textContent.toLowerCase().includes(t)))
           || cands.find(c => tokens.some(t => c.textContent.toLowerCase().includes(t)));
   }
-  if (!target && zoneEl) target = zoneEl.querySelector('.mb-card, .rs-tr-wrap');
-  if (!target && zoneEl) {
-    const ch = zoneEl.closest('section.chapter');
-    if (ch && tokens.length) {
-      const chCands = [...ch.querySelectorAll('.mb-card, .boss-spread, .rt-card')];
-      target = chCands.find(c => tokens.every(t => c.textContent.toLowerCase().includes(t)))
-            || chCands.find(c => tokens.some(t => c.textContent.toLowerCase().includes(t)));
-    }
-  }
+  if (!target && zoneEl) target = zoneEl.querySelector('.mb-card, .rs-tr-wrap, .sd-card');
   if (target) _flashJumpTarget(target);
 }
 
