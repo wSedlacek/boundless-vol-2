@@ -1,5 +1,6 @@
 // Core Guide Runtime Engine (Hydration, 3D Atlas, Modals, Tracker, Difficulty, Season, Journey Spy)
 // Extracted into a clean ES module orchestrated by Svelte 5 (App.svelte + components/*).
+import { giftRowTarget, giftTargets } from './atlas-gifts';
 import {
   BASE, META, BLANK_GIF, TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
   GYM_BADGES, TRK_TOTALS_INIT, TR_TID_TO_KEY, REF_SEC_SET,
@@ -2044,7 +2045,10 @@ function buildAtlasPinsLayerHtml(zid, pinsList) {
     else { cls += 'ap-warp'; inner = esc(lbl); }
     const _inInt = !!(MAPS_META[String(zid)] && MAPS_META[String(zid)].int);
     let clickAttr = '';
-    if (p.k === 'interior' && p.iz) {
+    const gift = giftTargets[`${zid}:${idx}`];
+    if (gift) {
+      clickAttr = ` onclick="event.stopPropagation();closeAtlasZoom();jumpToGuideAnchor('${gift}')"`;
+    } else if (p.k === 'interior' && p.iz) {
       clickAttr = ` onclick="event.stopPropagation();hideAtlasTip();openInteriorMap(${Number(p.iz)})"`;
     } else if (p.k === 'trainer' && p.id) {
       clickAttr = ` onclick="event.stopPropagation();scrollToMapTrainer(${zid},${p.id})"`;
@@ -2407,9 +2411,30 @@ const _MAP_LAYER_BTN = '<button type="button" class="atlas-layer-btn" aria-label
 /** Build-time atlas markup: drop the inline layer pills + jump bar; give each map its layers button */
 function _upgradeAtlasChrome(root) {
   if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('.ak-row[onmouseenter^="hiZonePin"]:not([data-guide-jump])').forEach(row => {
+    const target = giftRowTarget(row.getAttribute('onmouseenter'));
+    const title = row.querySelector('b');
+    if (!target || !title || title.closest('a')) return;
+    row.dataset.guideJump = target;
+    row.classList.add('ak-jump');
+    const link = document.createElement('a');
+    link.className = 'ak-link';
+    link.href = '#' + target;
+    title.replaceWith(link);
+    link.append(title);
+  });
   root.querySelectorAll('.atlas-filters, .atlas-jumpbar').forEach((el) => el.remove());
   root.querySelectorAll('.atlas-viewport').forEach((vp) => {
     if (vp.closest('#atlas-modal') || vp.querySelector(':scope > .atlas-layer-btn')) return;
+    const zid = vp.querySelector('img[data-map]')?.dataset.map;
+    vp.querySelectorAll('.atlas-pin[data-pi]').forEach(pin => {
+      const gift = giftTargets[`${zid}:${pin.dataset.pi}`];
+      if (gift) pin.onclick = event => {
+        event.stopPropagation();
+        hideAtlasTip();
+        jumpToGuideAnchor(gift);
+      };
+    });
     vp.insertAdjacentHTML('beforeend', _MAP_LAYER_BTN);
   });
 }
@@ -2734,6 +2759,8 @@ function buildInteriorKeyHtml(zid) {
       } else if (kind === 'hidden' && !sub) {
         sub = 'Dowsing Machine';
       }
+      const gift = giftTargets[`${zid}:${idx}`];
+      if (gift) oc = `closeAtlasZoom();jumpToGuideAnchor('${gift}')`;
       rows.push(_akRowHtml(p, idx, kind, sub, oc));
     });
     if (rows.length) {
