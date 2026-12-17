@@ -66,3 +66,4 @@ web/public/patcher/releases/
 
 # Local translation inventory and unapproved provider output
 web/i18n/work/
+web/reports/
