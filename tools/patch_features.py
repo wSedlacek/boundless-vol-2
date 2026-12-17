@@ -163,6 +163,9 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         id='battle_ai',
         name='Boundless Enemy AI Policy',
         source='src/battle_ai.c + src/battle_ai_policy.c',
+        ov_bl_hooks=(
+            (170, 0x0217F836, 'Hook_AI_RecordChoice', 0x020159DC),
+        ),
         ov_entry_hooks=(
             (167, 0x0219D604, 'Hook_AI_InitIllusionDisguise',    'f8b582b0'),
             (167, 0x021AB954, 'Hook_AI_CalcDamage',              'f0b58db0'),

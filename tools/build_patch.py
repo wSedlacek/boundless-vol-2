@@ -1969,6 +1969,17 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             data[rel:rel + 12] = encode_thumb_r3_veneer(syms[sym_name])
             print(f'  Patched OV {ovId:3d} veneer @ {v_addr:#010x} -> {syms[sym_name]:#010x} ({sym_name})')
 
+        if ovId == 170:
+            assert ramAddr + len(data) == 0x02181EC0 and bssSize == 32
+            with open('build/ai_vm.bin', 'rb') as vm:
+                extension = vm.read()
+            assert extension and len(extension) % 4 == 0
+            data.extend(bytes(bssSize))
+            data.extend(extension)
+            assert ramAddr + len(data) <= 0x021922C0
+            struct.pack_into('<II', tbl, off + 8, len(data), 0)
+            print(f'  Extended trainer VM with {len(extension)} bytes of AI code')
+
         if ovId == 140:
             # Append compiled Options Menu extension @ 0x0219F314 (0 bytes permanent Main RAM!)
             with open('build/ov140_ext.bin', 'rb') as of:

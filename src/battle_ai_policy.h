@@ -110,6 +110,12 @@ int bai_reveal_observe(BaiRevealState *st, uintptr_t battle_key, uint32_t mon_bu
 
 /* Global payload BSS state used by runtime hooks. */
 void ai_reset_revealed_moves(void);
+void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon,
+                     unsigned move, unsigned target);
+unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
+                          unsigned ally, unsigned* target);
+int bai_switch_loop(uintptr_t battle, unsigned pos, unsigned turn, unsigned mon,
+                    unsigned foe, unsigned foe_hp);
 BaiRevealState *ai_reveal_state(void);
 
 /* ---- Switch / pivot / KO decision helpers ---- */

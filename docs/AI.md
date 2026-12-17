@@ -28,6 +28,31 @@ keep `a/1/6/9` native; they do not ship foreign AI bytecode.
 **Not this system:** Battle Scan (player UI), trainer team data / TR3D, bag and
 Set-mode difficulty rules, or Redux ability modernization.
 
+## Fourteen battle AI laws
+
+These rules apply to the shared Enhanced and Redux hooks. They are separate
+from the Redux content laws. The [host scenarios](../tests/battle_ai_strategy.c)
+exercise the same C decisions as the ROM with controlled engine responses.
+[Policy tests](../tests/test_battle_ai_policy.py) run under `make ci-core`.
+`make dev` also verifies both compiled ROMs.
+
+| Law | Contract | Regression example or check |
+| --- | --- | --- |
+| AI-01 | Never read a pending player command. | The only captured choice comes from the trainer VM. Reject opposing, stale and mismatched partner records. |
+| AI-02 | Apply difficulty knowledge and remaining PP before forecasting a foe's move. | Hide off-type damage until revealed on Easy and Normal. |
+| AI-03 | Give known impossible attacks zero value. | Exclude spent openers, awake Dream Eater targets and immunities. |
+| AI-04 | Respect single-hit survival at full HP. | Test chip, multiple hits, disabled items and Mold Breaker. |
+| AI-05 | Check entry damage and live reserves. | Reject lethal Spikes entries and check Boots and poison absorption. |
+| AI-06 | Evaluate what a pivot achieves. | Prefer a safe replacement for wounded Regenerator users and preserve immediate KOs. |
+| AI-07 | Check whether healing helps before rewarding it. | Compare faster and slower attacks, residual damage and Roost. |
+| AI-08 | Check what setup can still change. | Test maximum stages, Contrary, Simple and White Herb. |
+| AI-09 | Respect available counterplay. | Compare Unaware with Mold Breaker and revealed with hidden Haze. |
+| AI-10 | Discourage a return switch without progress. | Repeat the same query, then alternate A–B–A with and without damage. |
+| AI-11 | Account for allies and combined threats. | Test an endangered partner, Motor Drive, Protect, targeting and attack range. |
+| AI-12 | Keep fixed forecasts repeatable. | Repeat identical states and keep random rolls out of strategy calculations. |
+| AI-13 | Verify the compiled engine assumptions. | Check both overlays, the VM getter, the Basic script entry, the hook bytes and memory boundaries. |
+| AI-14 | Keep a regression example for each corrected decision. | Maintain the cases above in the host suite and check the law inventory in CI. |
+
 ## Source layout
 
 | File | Role |
@@ -35,6 +60,7 @@ Set-mode difficulty rules, or Redux ability modernization.
 | `a/1/6/9` | Native Boundless/BW2 AI scripts (Basic + advanced script banks) |
 | `src/battle_ai.c` | Runtime hooks: damage sim, switching, Illusion, ability guess, OV 170 opcodes |
 | `src/battle_ai_policy.c` / `.h` | Pure policy helpers (info filter, hazards, eligibility) — unit-tested |
+| `src/battle_ai_strategy.h` | Pure survival, setup, recovery, partner, pivot and hazard scoring rules |
 | `src/battle_info.c` | Calls `ai_reset_revealed_moves()` when a battle ends |
 | `tests/test_battle_ai_policy.py` | Compiles and runs the policy contracts host-side |
 
@@ -55,17 +81,28 @@ Installed as the Layer 1 `battle_ai` feature (`tools/patch_features.py`).
 
 | Hook | Site | Job |
 | --- | --- | --- |
+| `Hook_AI_RecordChoice` | `0x0217F836` | Observe a trainer's finalized slot and target for its AI partner |
 | `Hook_AI_GuessAbility` | `0x02181920` | Return real ability unless Gastro Acid–suppressed |
 | `Hook_AI_Op44_IfTypeEff` | opcode 44 | Type effectiveness jump (with temporary item event attach) |
-| `Hook_AI_Op46_OppOutspeedsAndKOs` | opcode 46 | Faster foe can KO target with a **known** move |
+| `Hook_AI_Op46_OppOutspeedsAndKOs` | opcode 46 | Combined known attacks can KO before the user acts |
 | `Hook_AI_Op66_TargetWeakDmg` | opcode 66 | Target has no **known** move dealing ≥ 1/4 user max HP |
 | `Hook_AI_Op68_SleepTurnsRemain` | opcode 68 | User still asleep next turn |
-| `Hook_AI_Op81_IfTargetIsAlly` | opcode 81 | Ally check **plus** Basic-AI immunity / absorber score penalty |
+| `Hook_AI_Op81_IfTargetIsAlly` | opcode 81 | Ally check and Basic AI strategy scoring |
 | `Hook_AI_Op89_AllOppsFasterOrTied` | opcode 89 | Every active foe is ≥ user speed |
 | `Hook_AI_Op94_TargetAttackerCat` | opcode 94 | Classify target as Phys (1) / Spec (2) from **known** moves |
 | `Hook_AI_Op96_MoveKOsCheck` | opcode 96 | Selected AI move KOs defender (`atk → def`) |
 | `Hook_AI_Op100_NoOppDealsThirdHP` | opcode 100 | No active foe has a **known** move ≥ 1/3 user max HP |
 | `Hook_AI_Op105_OppKOsOr2HKOs` | opcode 105 | Foe can KO before a projected normal-priority follow-up |
+
+### Memory and lifetime
+
+The linker places VM handlers in `.ai_vm`. The patcher appends them at
+`0x02181EE0`, after the original 32 bytes of zero-initialized overlay data.
+The extension must end by overlay 29 at `0x021922C0`. The ROM verifier
+compares the entire extension and checks the original trainer getters.
+`NOCROSSREFS_TO` prevents permanent code and data from referencing this
+temporary section. The switch hooks, shared damage code and battle memory
+stay resident. ArenaLo, Heap 1 and the Redux ability slot keep their addresses.
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)
 
@@ -138,9 +175,9 @@ Revealed IDs are stored per battle in payload BSS (`AiRevState`: up to 4 move ID
 per mon bucket). Observing `GetPreviousMoveUsed` fills the row. Exact IDs are
 stored so Transform / Mimic / Sketch do not invent new knowledge from slot
 churn alone. `ai_reset_revealed_moves()` (from battle exit in `battle_info.c`)
-clears the ServerFlow pointer so the next battle starts clean.
+clears the ServerFlow pointer, position history and trainer plans so the next battle starts clean.
 
-Opcodes that walk the opponent’s moves (**46, 66, 94, 100, 105**) all go through
+Opcodes that walk the opponent’s moves (**46, 66, 81, 94, 100, 105**) all go through
 this filter. The bench ranking uses the same filter. The AI’s **own** selected move (e.g. opcode 96 KO check) does not.
 
 ## Hazard-aware switch ranking
@@ -189,11 +226,18 @@ exists (thresholds at ~10%, ~20%, ~33% of max HP with random rolls).
 
 1. A pivot with PP must pass the native client selection check, including
    Taunt, Disable and Torment. Damaging pivots must deal damage. Parting Shot
-   also checks Soundproof and Good as Gold. A usable pivot vetoes a hard switch.
+   also checks Soundproof and Good as Gold. A pivot can veto a hard switch
+   if a reserve resists known coverage or the user can regain HP via Regenerator.
 2. If a selectable attack can 2HKO any foe, stay in.
 3. Otherwise, if max damage is a small fraction of foe max HP, chance to switch
    rises with turns on field (stricter thresholds for slightly better damage).
 4. Only switch if `CheckIfMonToSwitchToWithSE` finds a worthwhile replacement.
+
+On a voluntary switch the AI checks for a reserve that survives entry.
+An A–B–A sequence on successive turns against the same foe without reducing
+its HP discourages another switch. A disabled or ineffective locked move
+can still justify leaving. Meaningful offensive boosts favor staying in.
+A wounded Regenerator user gains an incentive to leave for a resistant ally.
 
 ## Illusion setup
 
@@ -253,8 +297,38 @@ priority and the engine’s already adjusted Speed for the current turn.
 Each foe gets its own two-hit estimate. A move with one PP can contribute
 once. The strongest legal pair can mix attacks. Sucker Punch cannot hit a
 status setup on the first turn. Fake Out and First Impression cannot repeat
-on the second. The estimate assumes the boost succeeds and uses current damage
-estimates. It does not simulate every intervening effect or sum doubles partners.
+on the second. The forecast sums the best pair per reachable opponent.
+Each foe can focus
+on the user, so this is a conservative estimate in doubles and triples.
+
+A full-HP Focus Sash or Sturdy can stop one hit. Damage from hazards, a second
+attack, multi-hit moves and estimated end-of-turn chip can break that protection.
+Mold Breaker bypasses Sturdy. The item check respects Klutz, Embargo and Magic
+Room. Speed and damage projections use the current stage and its cap, Simple,
+Contrary and common defensive boosts. Shell Smash checks White Herb before
+applying a defensive drop. These are estimates. They do not replay every
+ability event, changing weather, damage roll or intervening action.
+
+### Strategy scoring in Basic AI
+
+- Penalize redundant boosts, revealed resets or phazing and setup when a
+  selectable accurate attack already forecasts a KO. Preserve useful Speed
+  gains against Unaware.
+- For half-HP recovery, compare incoming damage before and after healing.
+  Roost changes Flying typing only for later hits. Residual estimates use a
+  conservative poison tick and include burn, Leech Seed, weather and common
+  recovery items.
+- Avoid hazards on a final opposing team or into active Magic Bounce. Give
+  Rapid Spin and Mortal Spin extra value when clearing hazards helps the bench.
+  Prefer grounded Poison entrants into Toxic Spikes.
+- Penalize spread attacks that harm a partner. Reward useful Discharge or Surf
+  absorption and Tailwind that changes a partner's turn order. A partner that
+  chooses later can consider an earlier trainer choice, including Protect
+  and redundant targeting. An earlier trainer cannot know a later choice.
+  Repeated Protect and Detect lose value. A projected KO can still miss.
+
+These are changes to native move scores. The scripts retain their own
+priorities and tie-breaking rules.
 
 Opcode 68 reads the packed sleep condition and the elapsed counter separately.
 The ROM verifier checks the overlay functions and field offsets these forecasts
@@ -296,7 +370,7 @@ covers:
   the −20 score floor
 - Exhausted vs usable pivots blocking hard switches
 - Walled and Choice-locked switch desire tiers / rolls
-- Opcode-96-style KO direction (`atk → def`) and opcode-105 speed-doubled damage
+- Opcode 96 KO direction (`atk → def`) and opcode 105 two-turn attack pairs
 - Setup-move speed adjust kinds
 - Multi-hit scale vs intact Disguise/Ice Face
 - Revealed-move memory by exact ID (Transform/Mimic/Sketch-safe) and full reset

@@ -1,5 +1,5 @@
 /* Boundless AI policy rules — independently tested contracts. */
-#include "battle_ai_policy.h"
+#include "battle_ai_strategy.h"
 
 /* Status effects have their own rules. Glare can paralyze a Ground type,
  * and a failed secondary effect never invalidates a damaging attack. */
@@ -138,6 +138,54 @@ int bai_reveal_observe(BaiRevealState *st, uintptr_t battle_key, uint32_t mon_bu
 
 static BaiRevealState s_ai_rev;
 
+/* Observe positions once per actual turn. Repeated VM scoring and rejected
+ * switch proposals cannot fabricate an A-B-A loop. A new foe or lower foe
+ * HP breaks the cycle. The six field positions include both sides. */
+typedef struct {
+    uintptr_t battle;
+    uint16_t turn, hp;
+    uint8_t mon, previous, foe, loop;
+} SwitchTrace;
+static SwitchTrace trace[6];
+
+typedef struct {
+    uintptr_t battle;
+    uint16_t turn, move;
+    uint8_t mon, target;
+} TrainerPlan;
+static TrainerPlan plans[6];
+
+void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon,
+                     unsigned move, unsigned target) {
+    if (pos < 6) plans[pos] = (TrainerPlan){battle, turn, move, mon, target};
+}
+
+unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
+                          unsigned ally, unsigned* target) {
+    if (!battle || pos >= 6 || ally_pos >= 6 || pos == ally_pos || ((pos ^ ally_pos) & 1)) return 0;
+    const TrainerPlan* p = &plans[ally_pos];
+    if (p->battle != battle || p->turn != turn || p->mon != ally) return 0;
+    *target = p->target;
+    return p->move;
+}
+
+int bai_switch_loop(uintptr_t battle, unsigned pos, unsigned turn, unsigned mon,
+                    unsigned foe, unsigned foe_hp) {
+    if (pos >= 6 || !battle) return 0;
+    SwitchTrace *s = &trace[pos];
+    if (s->battle == battle && turn == s->turn) return s->loop && mon == s->mon && foe == s->foe;
+    int continuous = s->battle == battle && turn == (unsigned)s->turn + 1 &&
+                     s->foe == foe && foe_hp >= s->hp;
+    s->loop = continuous && mon != s->mon && s->previous == mon;
+    s->previous = continuous ? s->mon : 255;
+    s->mon = mon;
+    s->battle = battle;
+    s->turn = turn;
+    s->hp = foe_hp;
+    s->foe = foe;
+    return s->loop;
+}
+
 BaiRevealState *ai_reveal_state(void) {
     return &s_ai_rev;
 }
@@ -145,6 +193,7 @@ BaiRevealState *ai_reveal_state(void) {
 __attribute__((used))
 void ai_reset_revealed_moves(void) {
     bai_reveal_reset(&s_ai_rev);
+    for (unsigned i = 0; i < 6; ++i) trace[i].battle = plans[i].battle = 0;
 }
 
 int bai_usable_pivot_blocks_hard_switch(int is_pivot, uint32_t pp, int status_pivot,
@@ -207,11 +256,7 @@ void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_s
     if (!pp || damage <= 0) return;
     int32_t now = (status_setup && move == 389u /* Sucker Punch */) ? 0 : damage;
     int32_t next = first_next_turn && !bai_opener(move) ? damage : 0;
-    if (now + hits[1] > hits[2]) hits[2] = now + hits[1];
-    if (next + hits[0] > hits[2]) hits[2] = next + hits[0];
-    if (pp > 1 && now + next > hits[2]) hits[2] = now + next;
-    if (now > hits[0]) hits[0] = now;
-    if (next > hits[1]) hits[1] = next;
+    bai_project_pair(hits, now, next, next, pp);
 }
 
 int bai_setup_speed_boost_kind(uint32_t move_id) {

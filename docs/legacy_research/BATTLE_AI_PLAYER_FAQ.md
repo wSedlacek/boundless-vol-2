@@ -34,4 +34,23 @@ The knockout forecast projects Speed after a boost. For example, a successful Aq
 
 An opponent can use attacks it knows about to rank its reserves. Once you show Ice Beam, a Pokémon weak to Ice becomes a riskier choice. A usable pivot such as Parting Shot can keep the opponent from switching directly. If Taunt prevents that move, the opponent can consider a direct switch again.
 
+## Can I break a trainer’s setup plan?
+
+Yes. Stealth Rock can break a Focus Sash on entry. A second hit can finish
+a Pokémon that survives the first with Sturdy. Trainers also weigh Haze or
+phazing moves they know about. Showing one may change how they play later.
+
+## Can two trainers coordinate?
+
+A trainer choosing second can account for an AI partner’s move that turn.
+For example, it can favor Protect if a partner has committed to Surf.
+Discharge can help a partner with Motor Drive. The first trainer cannot see
+what a later partner will do, and neither trainer gets your pending command.
+
+## Will switching repeatedly trigger a punishment?
+
+The check tracks the trainer’s own switches. A trainer that cycles back to
+its earlier Pokémon against the same foe without reducing its HP becomes
+less likely to switch again. Your switch count does not trigger the rule.
+
 See the [battle hooks](../../src/battle_ai.c), [policy functions](../../src/battle_ai_policy.c) and [host tests](../../tests/test_battle_ai_policy.py).

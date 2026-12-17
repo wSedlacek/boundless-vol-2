@@ -91,3 +91,22 @@ a fresh opening turn with a spent one, Meteor Beam with and without its Herb,
 and the last legal hazard layer with one extra attempt. These checks exercise
 forecasts and scoring rules. The optional trainer's actual move choice remains
 unobserved.
+
+## Survival and team decisions
+
+The [team case studies](../../docs/TEAM_DESIGN_CASE_STUDIES.md) suggest a
+test for Iris's Focus Sash Haxorus. Hold HP and Speed fixed and change a
+single strike into a multi-hit move. Add a priority follow-up, remove its
+last PP, then add residual damage. Each change can alter the setup decision.
+
+[Heartfelt Joey and Unbound Mirskle](../../docs/legacy_research/UNBOUND_HEARTFELT_STATS.md)
+motivate testing a pivot's destination and a partner's useful response.
+The [Cascade White notes](cascade_white_boundless.md) also suggest checking
+allied immunity. The implementation tests Motor Drive, a dangerous spread
+attack and an earlier AI partner choosing Protect. The [Unbound discussion](unbound.md)
+informed a separate constraint. The cycle check tracks the trainer's own
+position and the foe's HP. It never counts the player's switches.
+
+The [fourteen rules](../../docs/AI.md#fourteen-battle-ai-laws) describe the
+implemented scope. The host cases and ROM checks provide no evidence about
+how often native scripts select the intended tactic or how long a turn takes.

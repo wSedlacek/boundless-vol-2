@@ -1,5 +1,6 @@
 """Behavior contracts for Boundless AI policy (info, hazards, switch, reveal, KO)."""
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -301,7 +302,7 @@ int main(void) {
 #include "battle_ai_policy.h"
 #define B2_CheckCondition(mon,cond) ((mon)==(cond))
 #define B2_GetBattleMonStatus(mon) (mon)
-#define B2_GetBattleMonHeldItem(mon) (mon)
+#define active_item(sf,mon) (mon)
 #define B2_ServerEvent_GetWeather(sf) (sf)
 #define B2_BattleRandRange(a,b) 99
 ''' + enums + '''
@@ -345,6 +346,11 @@ int main(void) {
 static uint16_t foe[180], self[180];
 static int fixture_blocked, fixture_ability, fixture_move, fixture_pp, fixture_damage, fixture_revealed, fixture_mode, fixture_replacement;
 #define B2_Server_GetServerFlow(server) (server)
+typedef struct { int live, safe; } Bench;
+static Bench fixture_bench = {1,1};
+static int fixture_loop;
+#define switch_loop(sf,mon,foe) fixture_loop
+#define inspect_bench(sf,mon,foe) fixture_bench
 #define B2_GetMonPos(sf,id) 0
 #define B2_ExpandOpponents(sf,pos,ids) ((ids)[0]=0, 1)
 #define B2_GetBattleMonMoveCount(mon) 1
@@ -402,7 +408,15 @@ int main(void) {
     fixture_move = MOVE_PARTING_SHOT;
     fixture_pp = fixture_replacement = 1;
     assert(!should_switch_non_choiced(&client, self, foe));
+    fixture_bench.safe = 0;
+    assert(should_switch_non_choiced(&client, self, foe));
+    fixture_bench.live = 0;
+    assert(!should_switch_non_choiced(&client, self, foe));
+    fixture_bench.live = fixture_bench.safe = 1;
     fixture_blocked = 1; /* Native Taunt / Disable rejection releases the pivot veto. */
+    fixture_loop = 1;
+    assert(!should_switch_non_choiced(&client, self, foe));
+    fixture_loop = 0;
     assert(should_switch_non_choiced(&client, self, foe));
     fixture_replacement = 0;
     assert(!should_switch_non_choiced(&client, self, foe));
@@ -458,6 +472,47 @@ int main(void) {
             subprocess.run(['clang', '-std=c11', '-Isrc', 'src/battle_ai_policy.c',
                             '-x', 'c', '-', '-o', str(binary)], cwd=ROOT,
                            input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
+    def test_strategy_contract_coverage(self):
+        doctrine = (ROOT / 'docs/AI.md').read_text()
+        self.assertEqual(re.findall(r'^\| AI-(\d+) \|', doctrine, re.M),
+                         [f'{law:02}' for law in range(1, 15)])
+        # A permanent caller could outlive the trainer overlay.
+        self.assertIn('NOCROSSREFS_TO(.ai_vm .text .rodata .data)',
+                      (ROOT / 'src/linker.ld').read_text())
+
+    def test_trainer_strategy_laws(self):
+        source = (ROOT / 'src/battle_ai.c').read_text()
+        fixture = (ROOT / 'tests/battle_ai_strategy.c').read_text()
+        parts = [source[source.index('// --- Types'):source.index('// --- Real Boundless Black 2 Item')]]
+        helpers = ('has_mold_breaker', 'calc_type_eff_vs_mon', 'converted_type', 'active_item',
+                     'grounded_mon', 'entry_cost', 'inspect_bench', 'switch_loop', 'is_pivot_move',
+                     'setup_speed', 'ai_opp_move_is_known', 'surviving_hit', 'residual',
+                     'Hook_AI_Op105_OppKOsOr2HKOs', 'Hook_AI_RecordChoice',
+                     'has_reserve', 'hazardous_side', 'roost_hit',
+                     'recovery', 'can_finish', 'setup_score', 'partner_score', 'strategy_score')
+        vm_helpers = set(re.findall(r'^static AI_VM \w+ (\w+)\(', source, re.M))
+        self.assertFalse(vm_helpers.difference(helpers), 'Add host cases for new strategy helpers')
+        for name in helpers:
+            start = next(line for line in source.splitlines()
+                         if f' {name}(' in line and line.endswith(' {') and not line.startswith(' '))
+            index = source.index(start)
+            if name == 'inspect_bench':
+                index = source.index('typedef struct { int live, safe')
+            parts.append(source[index:source.index('\n}', index)+2])
+        runtime = '\n'.join(parts)
+        # Only replace the verified native VM_GetEnv call with an identity stub.
+        getter = '((fn_ptr_ptr)0x020159DD)(vm)'
+        self.assertEqual(runtime.count(getter), 1)
+        runtime = runtime.replace(getter, 'vm')
+        self.assertNotIn('B2_BattleRand', runtime)
+        self.assertNotIn('B2_BtlClient', runtime)
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'strategy'
+            subprocess.run(['clang', '-std=c11', '-Isrc', 'src/battle_ai_policy.c',
+                            '-x', 'c', '-', '-o', str(binary)], cwd=ROOT,
+                           input=fixture.replace('/* INSERT_RUNTIME */', runtime), text=True, check=True)
             subprocess.run([str(binary)], check=True)
 
     def test_policy_contracts(self):
