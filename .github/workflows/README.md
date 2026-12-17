@@ -1,5 +1,7 @@
 # GitHub Actions
 
+Actions are pinned to release commits. Dependabot groups GitHub Actions updates into one weekly PR when updates are available.
+
 ## Pull requests to main
 
 `ci.yml` reports one **Boundless quality** check for every PR. New commits cancel
@@ -11,11 +13,7 @@ older runs on the same PR. Manual runs include the guide regardless of changes.
 - Changes to the guide, its snapshots, export tools, patch manifest, Makefile or
   workflows also run Bun tests and Svelte type checking with the frozen lockfile.
 
-To enforce this check after its first successful PR run, add **Boundless quality**
-from GitHub Actions to the required status checks in the existing **Protect main
-(solo PR workflow)** ruleset. Keep the job unconditional so every PR gets a result.
-
-Run the same checks locally with Ruff 0.17.7, Clang, Python 3, xdelta3 and Bun 1.4.4.
+Run the same checks locally with Ruff 0.17.7, Clang, Python 3, xdelta3 and Bun 1.4.5.
 
 ```sh
 ruff check --select E9,F63,F7,F82 tools tests research

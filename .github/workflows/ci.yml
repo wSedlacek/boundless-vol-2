@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
           fi
 
       - name: Lint Python
-        uses: astral-sh/ruff-action@v3
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
         with:
           version: '0.17.7'
           args: check --select E9,F63,F7,F82
@@ -46,10 +46,10 @@ jobs:
       - name: Check ARM sources, JSON and ROM-free tests
         run: make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.guide.outputs.unchanged != 'true'
         with:
-          bun-version: '1.4.4'
+          bun-version: '1.4.5'
 
       - name: Install xdelta3 for VCDIFF tests
         if: steps.guide.outputs.unchanged != 'true'
