@@ -487,6 +487,7 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (298, 0x021A2A28, 'Hook_DexInfo_OnMonChange',  0x021A2CD8),
             (298, 0x021A28E4, 'Hook_DexInfo_Touch',        0x021A2AA8),
             (298, 0x021A28F2, 'Hook_DexInfo_Keys',         0x021A2B90),
+            (298, 0x021A28AE, 'Hook_DexInfo_StartOut',     0x0219FE64),
             (298, 0x021A2588, 'Hook_DexInfo_End',          0x021A3124),
             (298, 0x021A303A, 'Hook_Dex_GetDisplayInfo',   0x0200D3C8),
             (298, 0x021A5898, 'Hook_Dex_GetDisplayInfo',   0x0200D3C8),

@@ -2175,9 +2175,9 @@ def build_bw1_fly_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes]:
 def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes]:
     """Extract BW1 Xtransceiver portraits + eyes/mouth for a/1/3/2[201..214] from BW1 a/1/3/1."""
     n131_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/1/3/1')])
-    # Girl (Hilda): pal 20, ncgr 28,29, eye/mouth 47,48,49,50 -> [201..207]
-    # Boy (Hilbert): pal 21, ncgr 30,31, eye/mouth 51,52,53,54 -> [208..214]
-    indices = (20, 28, 29, 47, 48, 49, 50, 21, 30, 31, 51, 52, 53, 54)
+    # Hilbert [201..207], then Hilda [208..214]. Each portrait uses a
+    # palette and two graphics followed by its four animated eye/mouth files.
+    indices = (19, 26, 27, 47, 48, 49, 50, 20, 28, 29, 51, 52, 53, 54)
     out = [bytes(n131_1.files[i]) for i in indices]
     assert len(out[0]) == 570 and len(out[1]) == 24640 and len(out[7]) == 570 and len(out[8]) == 24640
     return out

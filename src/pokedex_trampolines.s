@@ -144,6 +144,16 @@ Hook_DexInfo_Keys:
     bl   c_hook_dex_info_keys
     pop  {r4, pc}
 
+.global Hook_DexInfo_StartOut
+.thumb_func
+.align 2
+Hook_DexInfo_StartOut:
+    @ OV298 0x021A28AE: r0 = MAIN blend (tabWork+0x0C), r4 = tabWork
+    ldr  r1, [r4, #0x14]   @ 1 = switch tab, 2 = leave detail
+    push {r4, lr}
+    bl   c_hook_dex_info_start_out
+    pop  {r4, pc}
+
 .global Hook_DexInfo_End
 .thumb_func
 .align 2
