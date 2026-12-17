@@ -394,8 +394,8 @@ export function calculateDamage(
     immuneReason = 'Type Immunity';
   } else if (defSide.item === 'airballoon' && moveType === TYPE_ID.Ground && !field.gravity && mvKey !== 'thousandarrows') {
     immuneReason = 'Air Balloon';
-  } else if (activeDefAb === 'levitate' && mvKey !== 'thousandarrows' && moveType === TYPE_ID.Ground && !field.gravity) {
-    immuneReason = 'Levitate';
+  } else if ((activeDefAb === 'levitate' || activeDefAb === 'eelevate') && mvKey !== 'thousandarrows' && moveType === TYPE_ID.Ground && !field.gravity) {
+    immuneReason = defSide.ab;
   } else if (activeDefAb === 'flashfire' && moveType === TYPE_ID.Fire) {
     immuneReason = 'Flash Fire';
   } else if ((activeDefAb === 'waterabsorb' || activeDefAb === 'stormdrain' || activeDefAb === 'dryskin') && moveType === TYPE_ID.Water) {

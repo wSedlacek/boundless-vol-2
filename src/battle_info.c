@@ -719,6 +719,8 @@ static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId,
     if (atk == (void*)0) atk = *(void* const*)0x02211FA8u;
     uint32_t aab = (atk != (void*)0) ? B2_OV167_GetBattleMonStat(atk, 0x11u) : 0u;
     uint32_t defItem = B2_OV167_GetHeldItem(mon);
+    /* Gravity has the same grounding effect as Iron Ball for Ground hits. */
+    if (moveType == 4u && bai_gravity()) defItem = 278u;
 
     /* Recompute authoritative per-type effectiveness when special move/item/ability rules apply */
     if (moveId == 573u /* Freeze-Dry */ || moveId == 614u /* Thousand Arrows */ ||

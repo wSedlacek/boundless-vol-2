@@ -5,6 +5,19 @@
 
 /* Boundless AI policy contracts (Layer 1). Pure rules for native-script hooks. */
 
+/* OV167 IsFieldEffectActive. Only call while battle overlay is loaded. */
+static inline int bai_gravity(void) {
+    return ((uint32_t (*)(uint32_t))0x021D5A75u)(2u) != 0;
+}
+
+static inline int bai_grounded(uint32_t item, int gravity, int airborne) {
+    return gravity || item == 278u || (!airborne && item != 541u);
+}
+
+static inline int bai_ground_hits_air(uint32_t move, uint32_t item, int gravity) {
+    return move == 614u || bai_grounded(item, gravity, 1);
+}
+
 /* Air Balloon is visible on entry. Mold Breaker bypasses abilities only. */
 static inline int bai_balloon_blocks(uint32_t type, uint32_t move, uint32_t item) {
     return type == 4u && move != 614u /* Thousand Arrows */ && item == 541u;
@@ -48,6 +61,19 @@ enum {
     BAI_WALL_MILD = 3,   /* maxDmg*4 < maxHP — needs turnsOut > 3 */
 };
 
+/* Native condition IDs used by single-purpose status moves. */
+enum {
+    BAI_PARALYSIS = 1, BAI_SLEEP = 2, BAI_BURN = 4, BAI_POISON = 5,
+    BAI_CONFUSION = 6, BAI_YAWN = 14, BAI_SEED = 18
+};
+int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
+                     uint32_t status, int already, uint32_t attacker, uint32_t defender);
+int bai_side_effect(uint32_t move);
+int bai_side_full(uint32_t effect, uint32_t layers);
+static inline int bai_opener(uint32_t move) {
+    return move == 252u /* Fake Out */ || move == 660u /* First Impression */;
+}
+
 /* Difficulty move-knowledge filter used by threat/category forecasts. */
 int bai_move_is_known(uint32_t difficulty, uint32_t pp, int revealed, int hidden_stab);
 
@@ -84,6 +110,12 @@ int bai_reveal_observe(BaiRevealState *st, uintptr_t battle_key, uint32_t mon_bu
 
 /* Global payload BSS state used by runtime hooks. */
 void ai_reset_revealed_moves(void);
+void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon,
+                     unsigned move, unsigned target);
+unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
+                          unsigned ally, unsigned* target);
+int bai_switch_loop(uintptr_t battle, unsigned pos, unsigned turn, unsigned mon,
+                    unsigned foe, unsigned foe_hp);
 BaiRevealState *ai_reveal_state(void);
 
 /* ---- Switch / pivot / KO decision helpers ---- */
@@ -103,8 +135,12 @@ int bai_choiced_switch_desire(uint32_t dmg, int32_t opp_cur_hp, int32_t opp_max_
 /* Opcode 96: selected AI move KOs defender (atk → def). */
 int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp);
 
-/* Opcode 105 effective damage: double if foe outspeeds adjusted user speed. */
-int32_t bai_opp_ko_check_damage(int32_t forecast_dmg, int32_t user_adj_speed, int32_t opp_speed);
+/* Forecast a normal-priority follow-up without reading either pending command. */
+int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup);
+int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room);
+int bai_priority_blocked(int priority, uint32_t ability);
+void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+                    int first_next_turn, uint32_t pp);
 
 int bai_setup_speed_boost_kind(uint32_t move_id);
 int32_t bai_adjust_speed_for_setup(int boost_kind, int32_t speed);

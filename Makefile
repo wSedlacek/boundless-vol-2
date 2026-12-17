@@ -200,11 +200,11 @@ build/stability_fixes.o: src/stability_fixes.c src/bw2_addrs.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/battle_ai_policy.o: src/battle_ai_policy.c src/battle_ai_policy.h
+build/battle_ai_policy.o: src/battle_ai_policy.c src/battle_ai_policy.h src/battle_ai_strategy.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/battle_ai.o: src/battle_ai.c src/battle_ai_policy.h
+build/battle_ai.o: src/battle_ai.c src/battle_ai_policy.h src/battle_ai_strategy.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
@@ -236,7 +236,8 @@ build/payload.elf: $(PAYLOAD_OBJS) src/linker.ld force-payload-link
 	@python3 -c 'import os,pathlib; pathlib.Path("build/payload-extension.txt").write_text(os.environ.get("BOUNDLESS_LOCAL_EXTENSION", ""))'
 
 build/payload.bin: build/payload.elf
-	$(ARM_OBJCOPY) -O binary $< $@
+	$(ARM_OBJCOPY) -O binary --only-section=.ai_vm $< build/ai_vm.bin
+	$(ARM_OBJCOPY) -O binary --remove-section=.ai_vm $< $@
 	@ls -lh $@
 
 build/ov140_trampolines.o: src/ov140_trampolines.s
