@@ -145,6 +145,16 @@ code {
 }
 .map-hdr b { font-size: 13px; color: #b45309; text-transform: uppercase; letter-spacing: .05em; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-hdr span { font-size: 11px; color: #475569; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-hdr > span { margin-left: auto; }
+.map-expand-btn {
+  flex-shrink: 0; width: 28px; height: 28px; margin-right: -4px; padding: 0;
+  display: inline-grid; place-items: center; cursor: pointer;
+  border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #b45309;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.map-expand-btn svg { width: 14px; height: 14px; }
+.map-expand-btn:hover { background: #fff7ed; border-color: #f59e0b; color: #92400e; }
+.map-expand-btn:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
 .map-stage { position: relative; width: 100%; aspect-ratio: 256 / 168; border-radius: 9px; overflow: visible; background: #e2e8f0; }
 .map-img { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 9px; border: 1px solid #cbd5e1; }
 .map-pin {
@@ -298,6 +308,8 @@ code {
 }
 .diff-card:hover .dc-cta { border-color: var(--dc-acc); color: var(--dc-acc); }
 .diff-card.active .dc-cta { background: var(--dc-acc); border-color: var(--dc-acc); color: #ffffff; }
+/* Icons on the filled active CTA take the label colour (the auto ✓ icon is emerald → no contrast on blue/green fills) */
+.diff-card.active .dc-cta .ui-ic { color: currentColor; }
 @media (max-width: 900px) {
   .diff-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .diff-card { padding: 12px 11px 11px; gap: 9px; }
@@ -1622,6 +1634,13 @@ html[data-theme="dark"] .dex-r-foot.is-relearn { background: #141a29; border-top
   background: rgba(15,23,42,.08); color: inherit;
 }
 .dex-mv-tab.active span { background: #fef3c7; color: #92400e; }
+/* Desktop: the tab bar never scrolls — tabs share the row, icons drop when a Battle tab makes 8,
+   and as a last resort the bar wraps instead of hiding tabs off-screen */
+@media (min-width: 721px) {
+  .dex-mv-tabs { display: flex; flex-wrap: wrap; width: 100%; overflow: visible; }
+  .dex-mv-tab { flex: 1 1 auto; justify-content: center; padding: 4px 5px; }
+  .dex-mv-tabs:has(> .dex-mv-tab:nth-child(8)) .dex-mv-tab > .ui-ic { display: none; }
+}
 .dex-mv-pane { display: none; }
 table.dex-mv-pane.active { display: table; }
 div.dex-mv-pane.active { display: block; }

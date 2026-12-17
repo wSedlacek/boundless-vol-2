@@ -310,7 +310,8 @@ describe('fast-scroll compositor safety', () => {
     // SSR 2-tier header placeholder must match Topbar.svelte + TopbarExtras.svelte markup for zero layout shift
     expect(viteCfg).toContain('<div class="topbar-util">');
     expect(viteCfg).toContain('<div class="qx-nav">');
-    expect(viteCfg).toContain('<div class="qx-run">');
+    // Difficulty moved into the settings menu — no ribbon run slot to reserve
+    expect(viteCfg).not.toContain('<div class="qx-run">');
     expect(viteCfg).toContain('getBoundingClientRect().height');
     expect(viteCfg).not.toContain('nav.offsetHeight');
 

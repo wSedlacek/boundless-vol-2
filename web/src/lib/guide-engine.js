@@ -198,6 +198,7 @@ function _preloadUpcomingMaps(secId, idx) {
 }
 function _prehydrateFragment(frag) {
   if (!frag) return;
+  if (typeof _upgradeAtlasChrome === 'function') _upgradeAtlasChrome(frag);
   const packReady = isSpritePackReady();
   frag.querySelectorAll('img[data-mon],img[data-map],img[data-trspr],img[data-item]').forEach(img => {
     // Always hydrate sprites synchronously when binary sprite pack is in RAM, AND kick off 3D maps immediately!
@@ -1478,6 +1479,7 @@ function hydrateDetails(det) {
   replaceUiEmojisInNode(frag);
   det.appendChild(frag);
   tpl.remove();
+  _upgradeAtlasChrome(det);
   observeLazyImgs(det);
   _syncTrkRoot(det);
   if (typeof applyDiffScaling === 'function') applyDiffScaling(det);
@@ -1842,6 +1844,8 @@ function showAtlasTip(e, htmlStr) {
   if (!atlasTip) atlasTip = document.getElementById('atlas-tip');
   if (!atlasTip || !htmlStr) return;
   const tgt = e && (e.currentTarget || e.target);
+  _atlasTipOwner = tgt && tgt.closest ? (tgt.closest('.atlas-pin, .al-dot-pin, .ak-row') || tgt) : tgt;
+  _bindAtlasTipGuards();
   if (tgt && tgt.removeAttribute) {
     if (tgt.hasAttribute('title')) tgt.removeAttribute('title');
     const vp = tgt.closest && tgt.closest('.atlas-viewport');
@@ -1869,8 +1873,29 @@ function moveAtlasTip(e) {
   atlasTip.style.top = y + 'px';
 }
 function hideAtlasTip() {
+  _atlasTipOwner = null;
   if (!atlasTip) atlasTip = document.getElementById('atlas-tip');
   if (!atlasTip) return; atlasTip.style.display = 'none'; }
+
+// mouseleave never fires when the page scrolls under a still cursor, a pin is re-rendered / removed while
+// hovered, or a touch "hover" ends — so the tip also closes once the pointer is no longer over its owner.
+let _atlasTipOwner = null;
+let _atlasTipGuarded = false;
+function _bindAtlasTipGuards() {
+  if (_atlasTipGuarded) return;
+  _atlasTipGuarded = true;
+  const isOpen = () => atlasTip && atlasTip.style.display === 'block';
+  document.addEventListener('pointermove', (e) => {
+    if (!isOpen()) return;
+    const o = _atlasTipOwner;
+    if (!o || !o.isConnected || !(e.target instanceof Node) || !o.contains(e.target)) hideAtlasTip();
+  }, { passive: true });
+  const hide = () => { if (isOpen()) hideAtlasTip(); };
+  window.addEventListener('scroll', hide, { passive: true, capture: true });
+  document.addEventListener('pointerdown', hide, { passive: true, capture: true });
+  window.addEventListener('blur', hide);
+  document.addEventListener('visibilitychange', hide);
+}
 
 function pinTooltipHtml(p) {
   if (!p) return '';
@@ -1915,7 +1940,8 @@ function pinTooltipHtml(p) {
            `<div style="margin-top:2px;font-size:10px;color:#67e8f9;font-weight:800">Click to open interior map&nbsp;→</div>`;
   }
   const warpLbl = lbl.replace(/^[→←↑↓➜]\s*/, '');
-  return `<b>➜ Exit / Warp:</b> ${esc(warpLbl)}` + (p.tl ? `<div style="margin-top:2px;font-size:10.5px;color:#6ee7b7;font-weight:700">Click to jump to ${esc(p.tl)}&nbsp;→</div>` : '');
+  return `<b>➜ Exit / Warp:</b> ${esc(warpLbl)}` +
+    (p.tl ? `<div style="margin-top:2px;font-size:10.5px;color:#6ee7b7;font-weight:700">Click to jump to ${esc(p.tl)}&nbsp;→</div>` : '');
 }
 
 const atlasActiveVar = {};
@@ -2220,6 +2246,101 @@ function buildAtlasViewportHtml(zid) {
          `<img class="atlas-img" src="${src}" alt="${esc(m.t)}" width="${m.w}" height="${m.h}">${pinsLayer}</div>`;
 }
 
+// ── Map layer settings (one site-wide preference, opened from the sliders button on each map) ──
+const MAP_LAYER_KEY = 'bb2-map-layers';
+const MAP_LAYERS = [
+  ['event', '⚡ Events'], ['special', '★ Static'], ['item', '● Items'], ['hidden', '✦ Hidden'],
+  ['later', '🌊 Later HM'], ['trainer', '⚔ Trainers'], ['grotto', '🌿 Grottos'], ['interior', '🏠 Buildings'],
+  ['warp', '➜ Exits'],
+];
+function _readMapLayers() {
+  try {
+    const v = JSON.parse(localStorage.getItem(MAP_LAYER_KEY) || '{}');
+    return { hidden: Array.isArray(v.hidden) ? v.hidden : [], labels: !!v.labels };
+  } catch (e) {
+    return { hidden: [], labels: false };
+  }
+}
+function _applyMapLayers(st) {
+  const root = document.documentElement;
+  for (const [k] of MAP_LAYERS) root.classList.toggle('map-hide-' + k, st.hidden.includes(k));
+  root.classList.toggle('map-show-labels', st.labels);
+  const lblBtn = document.getElementById('az-lbl-btn');
+  if (lblBtn) lblBtn.classList.toggle('active', st.labels);
+}
+function setMapLayer(kind, on) {
+  const st = _readMapLayers();
+  if (kind === 'labels') st.labels = !!on;
+  else st.hidden = on ? st.hidden.filter((k) => k !== kind) : [...new Set([...st.hidden, kind])];
+  try { localStorage.setItem(MAP_LAYER_KEY, JSON.stringify(st)); } catch (e) {}
+  _applyMapLayers(st);
+}
+function _mapLayerMenuHtml() {
+  const st = _readMapLayers();
+  const row = (k, lbl, on) =>
+    `<label class="mlp-row mlp-${k}"><input type="checkbox"${on ? ' checked' : ''} onchange="setMapLayer('${k}',this.checked)"><span>${lbl}</span></label>`;
+  return `<div class="mlp-hdr">Show on maps</div>` +
+    `<div class="mlp-grid">${MAP_LAYERS.map(([k, lbl]) => row(k, lbl, !st.hidden.includes(k))).join('')}</div>` +
+    `<div class="mlp-sep"></div>${row('labels', '🏷 Callouts', st.labels)}`;
+}
+function closeMapLayerMenu() {
+  const pop = document.getElementById('map-layer-pop');
+  if (pop) pop.hidden = true;
+  document.querySelectorAll('.atlas-layer-btn.is-on').forEach((b) => {
+    b.classList.remove('is-on');
+    b.setAttribute('aria-expanded', 'false');
+  });
+}
+function openMapLayerMenu(btn) {
+  let pop = document.getElementById('map-layer-pop');
+  if (pop && !pop.hidden && btn.classList.contains('is-on')) { closeMapLayerMenu(); return; }
+  closeMapLayerMenu();
+  if (!pop) {
+    pop = document.createElement('div');
+    pop.id = 'map-layer-pop';
+    pop.className = 'map-layer-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Map layers');
+    document.body.appendChild(pop);
+    document.addEventListener('click', (e) => {
+      const p = document.getElementById('map-layer-pop');
+      if (p && !p.hidden && !e.target.closest('#map-layer-pop, .atlas-layer-btn')) closeMapLayerMenu();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMapLayerMenu(); });
+    window.addEventListener('resize', closeMapLayerMenu, { passive: true });
+    window.addEventListener('scroll', (e) => {
+      if (!(e.target instanceof Element && e.target.closest('#map-layer-pop'))) closeMapLayerMenu();
+    }, { passive: true, capture: true });
+  }
+  pop.innerHTML = replaceUiEmojis(_mapLayerMenuHtml());
+  pop.hidden = false;
+  btn.classList.add('is-on');
+  btn.setAttribute('aria-expanded', 'true');
+  // Right-aligned under the button (flips above when there's no room), kept 8px inside the viewport
+  const r = btn.getBoundingClientRect();
+  const pw = pop.offsetWidth;
+  const ph = pop.offsetHeight;
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const left = Math.max(8, Math.min(vw - pw - 8, r.right - pw));
+  const top = (r.bottom + 6 + ph <= vh - 8) ? r.bottom + 6 : Math.max(8, r.top - ph - 6);
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+const _MAP_LAYER_BTN = '<button type="button" class="atlas-layer-btn" aria-label="Map layers" aria-haspopup="dialog" aria-expanded="false" title="Map layers" onclick="event.stopPropagation();openMapLayerMenu(this)"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sliders"/></svg></button>';
+/** Build-time atlas markup: drop the inline layer pills + jump bar; give each map its layers button */
+function _upgradeAtlasChrome(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('.atlas-filters, .atlas-jumpbar').forEach((el) => el.remove());
+  root.querySelectorAll('.atlas-viewport').forEach((vp) => {
+    if (vp.closest('#atlas-modal') || vp.querySelector(':scope > .atlas-layer-btn')) return;
+    vp.insertAdjacentHTML('beforeend', _MAP_LAYER_BTN);
+  });
+}
+_applyMapLayers(_readMapLayers());
+if (document.readyState !== 'loading') _upgradeAtlasChrome(document);
+else document.addEventListener('DOMContentLoaded', () => _upgradeAtlasChrome(document), { once: true });
+
 function toggleAtlasLabels(chId, on) {
   const box = document.getElementById('atlas-' + chId);
   if (box) box.classList.toggle('show-labels', on);
@@ -2321,11 +2442,7 @@ function stepAtlasZoom(delta) { _applyAtlasZoom(_azScale + delta); }
 function setAtlasZoomPct(s) { _applyAtlasZoom(s); }
 function fitAtlasZoom() { _applyAtlasZoom(_azFitScale, 0.5, 0.5); }
 function toggleModalAtlasLabels() {
-  const modal = document.getElementById('atlas-modal');
-  const btn = document.getElementById('az-lbl-btn');
-  if (!modal) return;
-  const on = modal.classList.toggle('show-labels');
-  if (btn) btn.classList.toggle('active', on);
+  setMapLayer('labels', !_readMapLayers().labels);
 }
 
 function openAtlasZoomByZid(zid, chId, clickEv) {
@@ -2368,7 +2485,7 @@ function openAtlasZoomByZid(zid, chId, clickEv) {
     if (box.classList.contains('show-labels')) modal.classList.add('show-labels');
   }
   const lblBtn = document.getElementById('az-lbl-btn');
-  if (lblBtn) lblBtn.classList.toggle('active', modal.classList.contains('show-labels'));
+  if (lblBtn) lblBtn.classList.toggle('active', modal.classList.contains('show-labels') || _readMapLayers().labels);
   mb.scrollTop = 0; mb.scrollLeft = 0;
   // Fit entire map cleanly within the fullscreen viewport on initial open (zero clipping!)
   const availW = Math.max(280, mb.clientWidth - 48);
@@ -2565,8 +2682,8 @@ function _interiorNavHtml(zid) {
     }).join('');
   }
   const acts = [];
-  if (m.ba) acts.push(`<button type="button" class="atlas-var-btn aiv-act is-gym" onclick="closeAtlasZoom();scrollToMapTarget('${esc(m.ba)}')">Gym Leader Guide →</button>`);
-  if (m.pz && MAPS_META[String(m.pz)]) acts.push(`<button type="button" class="atlas-var-btn aiv-act" onclick="exitInteriorMap(${zid})">← ${esc(m.pt || 'Back to map')}</button>`);
+  if (m.ba) acts.push(`<button type="button" class="gm-walk-btn" onclick="closeAtlasZoom();scrollToMapTarget('${esc(m.ba)}')" title="Jump to the Gym Leader in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Gym Leader</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`);
+  if (m.pz && MAPS_META[String(m.pz)]) acts.push(`<button type="button" class="gm-walk-btn is-sec" onclick="exitInteriorMap(${zid})"><span class="gm-walk-arr is-back" aria-hidden="true">←</span><span>${esc(m.pt || 'Back to map')}</span></button>`);
   if (acts.length) h += `<span class="aiv-acts">${acts.join('')}</span>`;
   return h;
 }
@@ -2599,7 +2716,7 @@ function openInteriorMap(zid) {
   mb.innerHTML = `<div class="atlas-stage-shell">${buildAtlasViewportHtml(zid)}</div>`;
   if (!wasOpen) modal.className = 'atlas-modal is-open';
   const lblBtn = document.getElementById('az-lbl-btn');
-  if (lblBtn) lblBtn.classList.toggle('active', modal.classList.contains('show-labels'));
+  if (lblBtn) lblBtn.classList.toggle('active', modal.classList.contains('show-labels') || _readMapLayers().labels);
   mb.scrollTop = 0; mb.scrollLeft = 0;
   requestAnimationFrame(() => {
     const availW = Math.max(240, mb.clientWidth - 40);
@@ -3279,7 +3396,7 @@ function renderDexSheet(p, tm, activeTab) {
     } else if (tm.kind === 'party') {
       const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
       const calcBtn = (tm.partyIdx != null)
-        ? `<span class="dex-tm-bar-acts"><button type="button" class="dex-tr-jump-pill" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator">⚔ Load in Calc →</button></span>`
+        ? `<span class="dex-tm-bar-acts"><button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg><span>Load in Calc</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></span>`
         : '';
       tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎒 ${esc(tm.tr || 'Team Party')} · Loadout</span>${calcBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
     } else {
@@ -3288,7 +3405,7 @@ function renderDexSheet(p, tm, activeTab) {
       const trWalkBtn = (trRec && trRec.a)
         ? `<button type="button" class="gm-walk-btn is-sm" onclick="event.stopPropagation();jumpToTrainerInGuide('${esc(trRec.a)}', ${(trRec.a.startsWith('zone-') || trRec.a.startsWith('boss-') || trRec.a.startsWith('ch-')) ? 'true' : 'false'})" title="Jump to this trainer in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`
         : '';
-      const fullTeamBtn = `<button type="button" class="dex-tr-jump-pill" data-trainer-link="${tm.tid}" data-tr-hi="${esc(tm.tid + ':' + (tm._slot ?? ''))}" title="Open trainer dossier &amp; full team">Full Team →</button>`;
+      const fullTeamBtn = `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-tr-hi="${esc(tm.tid + ':' + (tm._slot ?? ''))}" title="Open trainer dossier &amp; full team"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`;
       tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⚔ ${esc(tm.tr)} · Loadout</span><span class="dex-tm-bar-acts">${trWalkBtn}${fullTeamBtn}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
     }
 
@@ -3755,7 +3872,7 @@ function syncScrollEdgeFades(root) {
         if (sh) sh.classList.add('sf-anim');
         _updateOneScrollEdge(el);
       }, { passive: true });
-      if (el.classList.contains('dex-form-track') || el.classList.contains('dex-chip-rail') || el.classList.contains('evo-scroll')) {
+      if (el.classList.contains('dex-form-track') || el.classList.contains('dex-chip-rail') || el.classList.contains('evo-scroll') || el.classList.contains('dex-mv-tabs')) {
         el.addEventListener('wheel', ev => {
           if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && el.scrollWidth > el.clientWidth + 2) {
             el.scrollLeft += ev.deltaY;
@@ -4277,9 +4394,10 @@ function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
     ? `Lv\u00a0${scouting.minLv}–${scouting.maxLv}`
     : `Lv\u00a0${scouting.maxLv}`;
   const firstDelta = mons.find(m => m.tm && m.tm.lvDelta)?.tm.lvDelta || 0;
+  // Always rendered beside the level (invisible at ±0) so switching difficulty never reflows the hero
   const lvDeltaChip = firstDelta !== 0
-    ? `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}">${firstDelta > 0 ? '+' : ''}${firstDelta}\u00a0Lv</span>`
-    : '';
+    ? `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}" title="${firstDelta > 0 ? '+' : ''}${firstDelta} levels vs Normal">${firstDelta > 0 ? '+' : '−'}${Math.abs(firstDelta)}\u00a0Lv</span>`
+    : `<span class="trm-delta-pill is-zero" aria-hidden="true">+0\u00a0Lv</span>`;
 
   const badgeHtml = badge
     ? `<span class="trm-gym-badge" title="${esc(badge.name)} · ${esc(badge.region)} Gym #${badge.num || ''}"><i class="gb-art trm-badge-art gb-bg-${esc(badge.slug)}" role="img" aria-label="${esc(badge.name)}"></i><span>${esc(badge.name)}</span></span>`
@@ -4291,10 +4409,10 @@ function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
 
   const kpiItems = [
     `<span class="trm-kpi"><b>${scouting.count}</b> Pokémon</span>`,
-    `<span class="trm-kpi"><b>${lvRangeStr}</b></span>`,
+    `<span class="trm-kpi"><b>${lvRangeStr}</b>${lvDeltaChip}</span>`,
     scouting.maxSpe > 0 ? `<span class="trm-kpi" title="Fastest Pokémon: ${esc(scouting.fastestName)} (${scouting.maxSpe} Speed)">Top Spe <b>${scouting.maxSpe}</b></span>` : '',
     scouting.avgBst > 0 ? `<span class="trm-kpi" title="Average Base Stat Total across team">Avg BST <b>${scouting.avgBst}</b></span>` : '',
-  ].filter(Boolean).join('<span class="trm-kpi-sep" aria-hidden="true"></span>') + (lvDeltaChip ? `<span class="trm-kpi-delta">${lvDeltaChip}</span>` : '');
+  ].filter(Boolean).join('<span class="trm-kpi-sep" aria-hidden="true"></span>');
 
   const scoutWeakHtml = scouting.weaknesses.length
     ? scouting.weaknesses.map(w => {
@@ -5118,10 +5236,10 @@ function openTrackerModal(preserveScroll) {
   ];
   if (pb) {
     cats.push(
-      ['✨ Shiny Pokémon', pb.shinyCount, pb.shinyTotal, 'Dex shiny-seen + Party &amp; 40 PC Boxes · Click for Shiny Hunt', "closeGuideModal();setGuideView('profile');setProfileTab('shiny')", 'is-gold'],
+      ['✨ Shiny Pokémon', pb.shinyCount, pb.shinyTotal, 'Dex shiny-seen + Party &amp; 40 PC Boxes · Click for Shiny Hunt', "closeGuideModal();setGuideView('profile','shiny')", 'is-gold'],
       ['🔄 Alternate Forms', pb.altFormsCount, pb.altFormsTotal, 'Regional variants, Mega/G-Max Stones &amp; tracked forms', "closeGuideModal();setGuideView('dex')", 'is-purple'],
       ['⚔ Trainers Defeated', pb.trainersDone, pb.trainersTotal, 'All route, gym, story &amp; boss trainers (manual + 3DS LiveSync / .sav)', "closeGuideModal();scrollToMapTarget('ch-1')", 'is-blue'],
-      ['🌍 Wild Zones Completed', pb.zonesDone, pb.zonesTotal, 'All local wild species caught · Click for Best Missing Zones', "closeGuideModal();setGuideView('profile');setProfileTab('tools')", 'is-purple']
+      ['🌍 Wild Zones Completed', pb.zonesDone, pb.zonesTotal, 'All local wild species caught · Click for Best Missing Zones', "closeGuideModal();setGuideView('profile','tools')", 'is-purple']
     );
   }
   const cardsHtml = cats.map(([lbl, d, tot, sub, onclk, cls]) => {
@@ -5161,7 +5279,7 @@ function openTrackerModal(preserveScroll) {
     `<div class="trk-dex-break">` +
     `<div class="trk-bk-card">` +
       `<div class="trk-bk-hdr"><b>🌍 Pokédex by Gen</b>` +
-      `<button type="button" class="trk-bk-link" onclick="closeGuideModal();setGuideView('dex')">Open Pokédex →</button></div>` +
+      `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="closeGuideModal();setGuideView('dex')"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-pokeball"/></svg><span>Pokédex</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div>` +
       `<div class="trk-bk-list">${pb.gens.map(g => _renderBkRow(g.lbl, g.got, g.tot, '')).join('')}</div>` +
     `</div>` +
     `<div class="trk-bk-card">` +
@@ -5182,7 +5300,7 @@ function openTrackerModal(preserveScroll) {
   const syncBtnLbl = pb && pb.source !== 'manual' ? '📡 Manage Sync' : '📡 3DS LiveSync / .sav →';
   const topBannerHtml = `<div class="trk-dash-top">` +
     `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7">${syncEyebrow}</span>` +
-    `<button type="button" class="trk-sync-pill" onclick="closeGuideModal();setGuideView('profile');setProfileTab('sync')">${syncBtnLbl}</button></div>` +
+    `<button type="button" class="trk-sync-pill" onclick="closeGuideModal();setGuideView('profile','sync')">${syncBtnLbl}</button></div>` +
     `<div style="font-size:14.5px;font-weight:900;margin-top:2px">Overall 100% Completion Progress</div></div>` +
     `<div class="trk-dash-pct">${pct}% <span style="font-size:12px;color:#a7f3d0">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
     `<div class="trk-bar"><div class="trk-bar-fill" style="width:${pct}%"></div></div></div>`;
@@ -5883,7 +6001,8 @@ window.addEventListener('resize', () => {
 function toggleRefMenu(ev) { toggleTopMenu('tb-ref-wrap', ev); }
 function closeRefMenu() { closeAllTopMenus(); }
 document.addEventListener('click', (e) => {
-  if (!e.target.closest || !e.target.closest('.tb-dd')) closeAllTopMenus();
+  // Clicks inside the settings menu / team popover (or their toggles) keep them open
+  if (!e.target.closest || !e.target.closest('.tb-dd, .qx-mob-pop, .qx-team-pop, #tb-menu-btn, #tb-team-btn')) closeAllTopMenus();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTopMenus(); });
 
@@ -5985,13 +6104,103 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     }
   }
 
+  // ── Click / scrub the guide track ────────────────────────────────────────
+  // Inverse of update()'s fill mapping: an x position on the track (journey-inner coords)
+  // becomes the exact scrollY whose progress fill would end at that x.
+  function trackXToScrollY(x) {
+    measure(false);
+    const n = cachedYs.length;
+    if (n < 2 || cachedCenters.length !== n) return null;
+    const ys = cachedYs;
+    const hdrOff = getStickyHeaderOffset();
+    const maxScrollY = Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 900));
+    const c = cachedCenters;
+    if (x <= c[0]) return 0;
+    if (x >= c[n - 1]) return maxScrollY;
+    let i = 0;
+    while (i < n - 2 && x > c[i + 1]) i++;
+    const f = Math.max(0, Math.min(1, (x - c[i]) / Math.max(1, c[i + 1] - c[i])));
+    let sy;
+    if (i === 0) {
+      sy = f * Math.max(1, ys[1] - hdrOff);
+    } else if (i === n - 2 && stepTargets[n - 1]?.el?.dataset?.sec === 'guide-end') {
+      const startSy = Math.max(0, ys[i] - hdrOff);
+      sy = startSy + f * Math.max(1, maxScrollY - startSy);
+    } else {
+      if (!isFinite(ys[i]) || !isFinite(ys[i + 1])) return null;
+      sy = ys[i] + f * (ys[i + 1] - ys[i]) - hdrOff;
+    }
+    return Math.max(0, Math.min(maxScrollY, Math.round(sy)));
+  }
+
+  (function bindTrackScrub() {
+    const bar = document.getElementById('journey-bar');
+    const inner = document.getElementById('journey-inner') || bar;
+    if (!bar || !inner) return;
+    let drag = null; // { id, startClientX, startContentX, moved }
+    let lastX = null;
+    let settleT = 0;
+    const contentX = (clientX) => clientX - inner.getBoundingClientRect().left;
+    const seek = (x) => {
+      lastX = x;
+      const y = trackXToScrollY(x);
+      if (y == null) return;
+      window.scrollTo({ top: y, behavior: 'instant' });
+    };
+    // Lazy sections hydrating after a jump shift positions slightly — re-aim once things settle
+    const settle = () => {
+      clearTimeout(settleT);
+      settleT = setTimeout(() => { if (!drag && lastX != null) seek(lastX); }, 300);
+    };
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || document.documentElement.dataset.view !== 'guide') return;
+      clearTimeout(settleT);
+      drag = { id: e.pointerId, startClientX: e.clientX, startContentX: contentX(e.clientX), moved: false };
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.startClientX;
+      if (!drag.moved && Math.abs(dx) < 4) return;
+      if (!drag.moved) {
+        // Capture only once it's a real drag, so a plain click still reaches milestone links
+        drag.moved = true;
+        bar.classList.add('is-scrubbing');
+        try { bar.setPointerCapture(drag.id); } catch (_) {}
+      }
+      // Offset from the grab point (stable even while the bar auto-scrolls to follow progress)
+      seek(drag.startContentX + dx);
+    });
+    const end = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      const d = drag;
+      drag = null;
+      bar.classList.remove('is-scrubbing');
+      try { bar.releasePointerCapture(d.id); } catch (_) {}
+      if (e && e.type === 'pointerup' && !d.moved) {
+        // Plain click on a milestone keeps its exact section jump; anywhere else seeks that position
+        if (e.target && e.target.closest && e.target.closest('.j-step')) return;
+        seek(d.startContentX);
+        settle();
+      }
+      if (d.moved) {
+        settle();
+        // Swallow the click that follows a drag so a milestone link under the pointer doesn't jump
+        const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+        bar.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => bar.removeEventListener('click', swallow, { capture: true }), 0);
+      }
+    };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+  })();
+
   function update(forceMeasure, instantScroll) {
     raf = 0;
     const sy = getScrollY();
     const btt = document.getElementById('btt-btn');
     if (btt) btt.classList.toggle('show', sy > 560);
     const curView = document.documentElement.dataset.view || 'guide';
-    if (curView === 'dex' || curView === 'profile' || curView === 'patcher') return;
+    if (curView === 'dex' || curView === 'profile' || curView === 'patcher' || curView === 'map') return;
     if (curView === 'ref') {
       const activePageDef = appState.activeRefPage ? REF_PAGE_BY_ID[appState.activeRefPage] : null;
       if (dexLink) dexLink.classList.remove('active');
@@ -6087,8 +6296,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       }
     }
     if (dexLink) dexLink.classList.toggle('active', document.documentElement.dataset.view === 'dex');
-    if (typesLink) typesLink.classList.toggle('active', !!inTypes);
-    if (refBtn) refBtn.classList.toggle('active', !!inRef);
+    // One page = one highlighted nav item: scrolling the Walkthrough never lights Reference / Types
+    if (typesLink) typesLink.classList.remove('active');
+    if (refBtn) refBtn.classList.remove('active');
     if (best && nowTxt && nowDot) {
       nowTxt.textContent = best.title;
       nowDot.style.background = best.color;
@@ -6115,6 +6325,7 @@ function viewForAnchor(id) {
   if (id === 'vol2-dex' || id === 'view-dex') return 'dex';
   if (isToolAnchor(id)) return 'profile';
   if (id === 'vol-patcher' || id === 'view-patcher') return 'patcher';
+  if (id === 'world-map' || id === 'view-map') return 'map';
   if (id === 'vol-credits' || id === 'view-credits' || id.startsWith('credits-')) return 'credits';
   if (id === 'vol-features' || id === 'view-features' || id.startsWith('features-')) return 'features';
   if (
@@ -6146,7 +6357,7 @@ function _writeViewUrl(view, targetId) {
 }
 
 function setGuideView(view, targetId) {
-  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher' || view === 'credits' || view === 'features') ? view : 'guide';
+  const next = (view === 'dex' || view === 'ref' || view === 'profile' || view === 'patcher' || view === 'map' || view === 'credits' || view === 'features') ? view : 'guide';
   const prev = document.documentElement.dataset.view || 'guide';
   const vGuide = document.getElementById('view-guide');
   const vRef = document.getElementById('view-ref');
@@ -6155,6 +6366,7 @@ function setGuideView(view, targetId) {
   const vPatch = document.getElementById('view-patcher');
   const vCred = document.getElementById('view-credits');
   const vFeat = document.getElementById('view-features');
+  const vMap = document.getElementById('view-map');
   const dexBtn = document.getElementById('tb-dex-link');
   const profBtn = document.getElementById('tb-prof-btn');
   const patchBtn = document.getElementById('tb-patch-btn');
@@ -6179,6 +6391,7 @@ function setGuideView(view, targetId) {
   if (vPatch) vPatch.hidden = (next !== 'patcher');
   if (vCred) vCred.hidden = (next !== 'credits');
   if (vFeat) vFeat.hidden = (next !== 'features');
+  if (vMap) vMap.hidden = (next !== 'map');
   syncHeaderOffsetVar();
   requestAnimationFrame(syncHeaderOffsetVar);
 
@@ -6241,6 +6454,18 @@ function setGuideView(view, targetId) {
     }
     if (_isBootHydrating) _finishBootHashReveal();
     _writeViewUrl('credits', credSubTarget || '');
+  } else if (next === 'map') {
+    // Mobile World Map page (/map) — the desktop modal is opened directly, not via a view
+    if (typesLink) typesLink.classList.remove('active');
+    if (refBtn) refBtn.classList.remove('active');
+    if (nowTxt && nowDot) {
+      nowTxt.textContent = 'World Map';
+      nowDot.style.background = '#ffbd31';
+      nowDot.style.boxShadow = '0 0 8px #ffbd31';
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (_isBootHydrating) _finishBootHashReveal();
+    _writeViewUrl('map', '');
   } else if (next === 'patcher') {
     if (typesLink) typesLink.classList.remove('active');
     if (refBtn) refBtn.classList.remove('active');
@@ -6266,7 +6491,10 @@ function setGuideView(view, targetId) {
     }
     ensureProfileLoaded().then(() => {
       if (typeof window.setProfileTab === 'function' && !window.setProfileTab.__stub) {
-        window.setProfileTab(toolPage, { skipHash: true });
+        // A caller may pick a tool right after opening the view (setGuideView('profile'); setProfileTab('calc')) —
+        // honour the latest choice instead of snapping back to the page resolved when the view opened.
+        const latest = appState.view === 'profile' && appState.activeToolPage ? appState.activeToolPage : toolPage;
+        window.setProfileTab(latest, { skipHash: true });
       } else if (typeof window.pfRenderAll === 'function') {
         window.pfRenderAll();
       }
@@ -6467,6 +6695,21 @@ function initTocMapSync() {
   const toc = document.getElementById('toc');
   if (!toc || toc.dataset.tocBound) return;
   toc.dataset.tocBound = '1';
+  // Expand button on the TOC map → full interactive World Map modal
+  const mapHdr = toc.querySelector('.map-card > .map-hdr');
+  if (mapHdr && !mapHdr.querySelector('.map-expand-btn')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'map-expand-btn';
+    btn.title = 'Open the full interactive World Map';
+    btn.setAttribute('aria-label', 'Open the full interactive World Map');
+    btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>';
+    mapHdr.appendChild(btn);
+  }
+  mapHdr?.querySelector('.map-expand-btn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (typeof window.openWorldMapModal === 'function') window.openWorldMapModal('unova');
+  });
   const spotNum = document.getElementById('map-spot-num');
   const spotTtl = document.getElementById('map-spot-ttl');
   const spotSub = document.getElementById('map-spot-sub');
@@ -6625,6 +6868,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     scrollToAnchor, syncHeaderOffsetVar, syncScrollEdgeFades,
     showAtlasTip, moveAtlasTip, hideAtlasTip, pinTooltipHtml, getActiveMapPins,
     layoutAtlasViewport, setAtlasVariant, toggleAtlasLabels, toggleAtlasLayer,
+    openMapLayerMenu, closeMapLayerMenu, setMapLayer,
     hiZonePin, hiCastelia, stepAtlasZoom, setAtlasZoomPct, fitAtlasZoom,
     toggleModalAtlasLabels, openAtlasZoomByZid, closeAtlasZoom,
     openInteriorMap, exitInteriorMap, hiModalPin,
@@ -6650,6 +6894,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     __bb2InitTypeChart: initTypeChart,
     __bb2InitTocMapSync: initTocMapSync,
     __bb2HydrateImgEl: _hydrateImgEl,
+    __bb2SyncTrkRoot: _syncTrkRoot,
     __bb2FinishBootHashReveal: _finishBootHashReveal,
     __bb2EnsureProfile: ensureProfileLoaded,
     __bb2GetProfileDeps: () => ({

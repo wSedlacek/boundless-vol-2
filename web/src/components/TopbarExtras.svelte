@@ -5,6 +5,7 @@
   import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onLangChange, onTranslateBusyChange, type GuideLang } from '../lib/i18n';
   import { TOOL_GROUPS, TOOL_PAGES, type ToolPageId } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
+  import { headerPopoverRight, keepInViewport } from '../lib/popover';
 
   interface MiniPartyMon {
     pidx: number;
@@ -72,12 +73,6 @@
     appState.translating = translating;
   });
 
-  function fmtTime(sec: number | null): string {
-    if (!sec) return '';
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    return `${h}h${String(m).padStart(2, '0')}m`;
-  }
 
   function closePopovers() {
     appState.mobTeamOpen = false;
@@ -90,39 +85,8 @@
     if (typeof w().setGuideView === 'function') w().setGuideView('guide');
   }
 
-  function openWorldMap() {
-    closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().openWorldMapModal === 'function') w().openWorldMapModal();
-  }
 
-  function openTracker() {
-    closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().openTrackerModal === 'function') w().openTrackerModal();
-  }
 
-  function openTeamFromMenu(e: MouseEvent) {
-    e.stopPropagation();
-    appState.mobMoreOpen = false;
-    const menuBtn = document.getElementById('tb-menu-btn');
-    if (menuBtn) {
-      const rect = menuBtn.getBoundingClientRect();
-      appState.mobPopTop = Math.round(rect.bottom) + 6;
-      appState.mobPopRight = Math.max(8, Math.round(window.innerWidth - rect.right));
-    }
-    appState.mobTeamOpen = true;
-  }
-
-  function jumpRef(anchor: string) {
-    closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().jumpToGuideAnchor === 'function') {
-      w().jumpToGuideAnchor(anchor);
-    } else if (typeof w().setGuideView === 'function') {
-      w().setGuideView('ref', anchor);
-    }
-  }
 
   function openProfile(pageId: ToolPageId = 'sync') {
     closePopovers();
@@ -135,6 +99,12 @@
     w().toggleTopMenu?.('tb-tools-wrap', e);
   }
 
+  function openInfoPage(view: 'features' | 'credits') {
+    closePopovers();
+    w().closeAllTopMenus?.();
+    if (typeof w().setGuideView === 'function') w().setGuideView(view);
+  }
+
   function openPatcher() {
     closePopovers();
     w().closeAllTopMenus?.();
@@ -142,23 +112,69 @@
     else if (typeof w().setGuideView === 'function') w().setGuideView('patcher');
   }
 
-  function openFeatures() {
-    closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().toggleFeaturesView === 'function') w().toggleFeaturesView();
-    else if (typeof w().setGuideView === 'function') w().setGuideView('features');
-  }
 
   function selectTheme(mode: 'system' | 'light' | 'dark') {
     if (typeof w().setThemeMode === 'function') w().setThemeMode(mode);
   }
 
-  function selectStarter(st: 'snivy' | 'tepig' | 'oshawott' | 'none') {
-    const next = st !== 'none' && appState.starter === st ? 'none' : st;
-    if (typeof w().setStarter === 'function') w().setStarter(next);
+  // Difficulty lives in the settings menu (moved out of the header ribbon)
+  const DIFF_OPTS = [
+    { id: 'easy', label: 'Easy', icon: 'leaf', hint: 'Caps OFF · Switch · Items ON · −Lv' },
+    { id: 'normal', label: 'Normal', icon: 'swords', hint: 'Caps ON · Set · No Items · Standard' },
+    { id: 'challenge', label: 'Challenge', icon: 'flame', hint: 'Caps ON · Set · No Items · +Lv · Comp' },
+  ] as const;
+
+  function selectDifficulty(mode: 'easy' | 'normal' | 'challenge') {
+    if (typeof w().setDifficulty === 'function') w().setDifficulty(mode);
+  }
+
+  // Reference button (static boot HTML) is lit only on a Reference page — never alongside Walkthrough
+  $effect(() => {
+    const onRef = appState.view === 'ref';
+    void parts.refHtml;
+    const btn = document.getElementById('tb-ref-btn');
+    if (btn) btn.classList.toggle('active', onRef);
+  });
+
+  // The Reference menu is static boot HTML — mark the page that's actually open as current
+  $effect(() => {
+    const view = appState.view;
+    const refPage = appState.activeRefPage;
+    const mapCur = view === 'map' || appState.mapOpen;
+    void parts.refHtml;
+    document.querySelectorAll<HTMLElement>('#tb-ref-pop .tb-ref-item').forEach((el) => {
+      let cur = false;
+      if (el.dataset.ref === 'world-map') cur = mapCur;
+      else {
+        const id = (el.getAttribute('href') || '').replace(/^#/, '');
+        cur = view === 'ref' && !!id && id === refPage;
+      }
+      el.classList.toggle('is-cur', cur);
+      if (cur) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
+  });
+
+  // Condensed header (≤720px) is one row: move the single Reference dropdown (engine-owned ids)
+  // into Row 1's slot; on desktop it goes back into the Row 2 nav after the Pokédex tab.
+  function placeRefMenu(mobile: boolean) {
+    const wrap = document.getElementById('tb-ref-wrap');
+    const slot = document.getElementById('tb-ref-slot');
+    const nav = document.querySelector('.qx-ribbon .qx-nav');
+    if (!wrap || !slot || !nav) return;
+    if (mobile) {
+      if (wrap.parentElement !== slot) slot.appendChild(wrap);
+    } else if (wrap.parentElement !== nav) {
+      const dex = nav.querySelector('#tb-dex-link');
+      nav.insertBefore(wrap, dex ? dex.nextSibling : nav.firstChild);
+    }
   }
 
   onMount(() => {
+    const refMq = window.matchMedia('(max-width: 720px)');
+    const onRefMq = () => placeRefMenu(refMq.matches);
+    onRefMq();
+    refMq.addEventListener?.('change', onRefMq);
     lang = initLang();
     document.documentElement.classList.remove('compact-trainers');
 
@@ -190,7 +206,7 @@
         } else {
           const rect = trigger.getBoundingClientRect();
           appState.mobPopTop = Math.round(rect.bottom) + 6;
-          appState.mobPopRight = Math.max(8, Math.round(window.innerWidth - rect.right));
+          appState.mobPopRight = headerPopoverRight(rect);
         }
       }
     };
@@ -201,6 +217,7 @@
     const unsub = onLangChange((l) => { lang = l; });
     const unsubBusy = onTranslateBusyChange((b) => { translating = b; });
     return () => {
+      refMq.removeEventListener?.('change', onRefMq);
       window.removeEventListener('bb2:profile-summary', onSummary);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('click', onOutside);
@@ -326,9 +343,11 @@
               <div class="tb-ref-hdr">{grp.title}</div>
             </div>
             <div class="tb-ref-grid">
-              {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.menuHidden) as page (page.id)}
+              <!-- LiveSync's desktop home is the header profile button, so it's not repeated here -->
+              {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.menuHidden && p.id !== 'sync') as page (page.id)}
                 <a
                   class="tb-ref-item"
+                  data-tool={page.id}
                   class:is-cur={appState.view === 'profile' && (appState.activeToolPage === page.id || (page.id === 'profile' && appState.activeToolPage === 'completion'))}
                   href="#{page.hash}"
                   onclick={() => w().closeAllTopMenus?.()}
@@ -339,34 +358,8 @@
               {/each}
             </div>
           {/each}
-          <div class="tb-ref-hdr-row tb-ref-hdr-sep">
-            <div class="tb-ref-hdr">Patcher</div>
-          </div>
-          <div class="tb-ref-grid">
-            <button
-              type="button"
-              class="tb-ref-item"
-              class:is-cur={appState.view === 'patcher'}
-              onclick={() => { w().closeAllTopMenus?.(); openPatcher(); }}
-            >
-              <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
-              3DS CIA &amp; ROM Patcher
-            </button>
-          </div>
         </div>
       </div>
-
-      <button
-        type="button"
-        class="qx-tab qx-desk-only"
-        id="tb-worldmap-btn"
-        onclick={openWorldMap}
-        title="Open Interactive Unova &amp; Johto World Map"
-      >
-        <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-map" /></svg>
-        <span class="qx-lbl qx-tab-long">{lang ? t('nav.worldMap') : 'World Map'}</span>
-        <span class="qx-tab-short">Map</span>
-      </button>
 
       <button
         type="button"
@@ -383,11 +376,6 @@
       </button>
     </div>
 
-    <div class="qx-run">
-      {#if parts.ready}
-        {@html parts.diffHtml}
-      {/if}
-    </div>
   </div>
 </div>
 
@@ -397,7 +385,7 @@
     role="dialog"
     aria-label="Active Party Quick View"
     style:top={appState.mobPopTop ? `${appState.mobPopTop}px` : undefined}
-    style:right={appState.mobPopRight ? `${appState.mobPopRight}px` : undefined}
+    use:keepInViewport={{ centerOn: '#tb-team-btn', deps: [appState.mobPopTop, appState.mobPopRight] }}
   >
     {@render teamPopoverInner()}
   </div>
@@ -410,36 +398,11 @@
     aria-label="Tools, theme &amp; language"
     style:top={appState.mobPopTop ? `${appState.mobPopTop}px` : undefined}
     style:right={appState.mobPopRight ? `${appState.mobPopRight}px` : undefined}
+    use:keepInViewport={[appState.mobPopTop, appState.mobPopRight]}
   >
-    {#if summary.trainer || summary.dexCaught > 0}
-      <button type="button" class="qx-mob-prof" onclick={() => openProfile(summary.party.length ? 'profile' : 'sync')}>
-        <div class="qx-mob-prof-main">
-          <strong>{summary.trainer || 'Trainer'}</strong>
-          {#if summary.firstLeague}<span class="qx-star is-u">U★</span>{/if}
-          {#if summary.johtoLeague}<span class="qx-star is-j">J★</span>{/if}
-          <span class="qx-meta">Dex {summary.dexCaught}/1025</span>
-          {#if summary.money != null}<span class="qx-meta">₽{summary.money.toLocaleString()}</span>{/if}
-          {#if summary.playSeconds}<span class="qx-meta">{fmtTime(summary.playSeconds)}</span>{/if}
-        </div>
-        <span class="qx-mob-prof-arr" aria-hidden="true">→</span>
-      </button>
-    {/if}
-
     <div class="qx-mob-sec qx-mob-only-sec">
       <div class="qx-mob-hdr">Quick Tools</div>
       <div class="qx-mob-grid">
-        <button type="button" class="qx-mob-item" onclick={openWorldMap}>
-          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-map" /></svg>
-          <span>{lang ? t('nav.worldMap') : 'World Map'}</span>
-        </button>
-        <button type="button" class="qx-mob-item" onclick={openTeamFromMenu}>
-          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt" /></svg>
-          <span>{lang ? t('nav.team') : 'Team'}{summary.party.length ? ` (${summary.party.length})` : ''}</span>
-        </button>
-        <button type="button" class="qx-mob-item" onclick={openTracker}>
-          <span class="qx-mob-trk-chk" aria-hidden="true">✓</span>
-          <span>{lang ? t('nav.tracker', 'Tracker') : 'Tracker'} · {appState.trackerPct}%</span>
-        </button>
         <button
           type="button"
           class="qx-mob-item"
@@ -450,73 +413,46 @@
           <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg>
           <span>{lang ? t('nav.patcher') : '3DS Patcher'}</span>
         </button>
-        <button type="button" class="qx-mob-item" onclick={() => openProfile('sync')}>
-          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-signal" /></svg>
-          <span>LiveSync</span>
-        </button>
-        <button type="button" class="qx-mob-item" onclick={() => openProfile('unova')}>
-          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-globe" /></svg>
-          <span>Unova Connect</span>
-        </button>
-        <button type="button" class="qx-mob-item" onclick={() => openProfile('calc')}>
-          <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg>
-          <span>Damage Calc</span>
-        </button>
-        <button type="button" class="qx-mob-item" onclick={() => jumpRef('controls-options')}>
-          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-book" /></svg>
-          <span>Appendices</span>
-        </button>
         <button
           type="button"
           class="qx-mob-item"
-          class:is-on={appState.view === 'features'}
-          aria-pressed={appState.view === 'features'}
-          onclick={openFeatures}
+          class:is-on={appState.view === 'profile' && appState.activeToolPage === 'sync'}
+          aria-pressed={appState.view === 'profile' && appState.activeToolPage === 'sync'}
+          onclick={() => openProfile('sync')}
         >
-          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-sparkle" /></svg>
-          <span>{lang ? t('nav.features') : 'Features'}</span>
+          <svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-signal" /></svg>
+          <span>LiveSync</span>
+        </button>
+        <button
+          type="button"
+          class="qx-mob-item qx-mob-all-tools"
+          class:is-on={appState.view === 'profile' && appState.activeToolPage === 'all'}
+          onclick={() => openProfile('all')}
+        >
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-gear" /></svg>
+          <span>All Tools</span>
+          <span class="qx-mob-all-arr" aria-hidden="true">→</span>
         </button>
       </div>
     </div>
 
     <div class="qx-mob-sec">
-      <div class="qx-mob-hdr">
-        <span>Starter Pick</span>
-        {#if appState.starter !== 'none'}
-          <button type="button" class="qx-mob-reset" onclick={() => selectStarter('none')}>Reset</button>
-        {/if}
-      </div>
-      <div class="qx-mob-seg qx-mob-st-seg" role="radiogroup" aria-label="Your Unova Starter">
-        <button
-          type="button"
-          class="qx-mob-seg-btn is-snivy"
-          class:active={appState.starter === 'snivy'}
-          role="menuitemradio"
-          aria-checked={appState.starter === 'snivy'}
-          onclick={() => selectStarter('snivy')}
-        >
-          <span>Snivy</span>
-        </button>
-        <button
-          type="button"
-          class="qx-mob-seg-btn is-tepig"
-          class:active={appState.starter === 'tepig'}
-          role="menuitemradio"
-          aria-checked={appState.starter === 'tepig'}
-          onclick={() => selectStarter('tepig')}
-        >
-          <span>Tepig</span>
-        </button>
-        <button
-          type="button"
-          class="qx-mob-seg-btn is-oshawott"
-          class:active={appState.starter === 'oshawott'}
-          role="menuitemradio"
-          aria-checked={appState.starter === 'oshawott'}
-          onclick={() => selectStarter('oshawott')}
-        >
-          <span>Oshawott</span>
-        </button>
+      <div class="qx-mob-hdr">Difficulty</div>
+      <div class="qx-mob-seg qx-mob-diff-seg" role="radiogroup" aria-label="Difficulty mode">
+        {#each DIFF_OPTS as opt (opt.id)}
+          <button
+            type="button"
+            class="qx-mob-seg-btn is-{opt.id}"
+            class:active={appState.diff === opt.id}
+            role="menuitemradio"
+            aria-checked={appState.diff === opt.id}
+            title={opt.hint}
+            onclick={() => selectDifficulty(opt.id)}
+          >
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-{opt.icon}" /></svg>
+            <span>{opt.label}</span>
+          </button>
+        {/each}
       </div>
     </div>
 
@@ -579,6 +515,41 @@
             {item.label}
           </button>
         {/each}
+      </div>
+    </div>
+
+    <!-- Phones: the footer is hidden under the tab bar, so its content lives here -->
+    <div class="qx-mob-sec qx-mob-only-sec qx-mob-about">
+      <div class="qx-mob-hdr">About</div>
+      <div class="qx-mob-grid">
+        <button
+          type="button"
+          class="qx-mob-item"
+          class:is-on={appState.view === 'features'}
+          aria-current={appState.view === 'features' ? 'page' : undefined}
+          onclick={() => openInfoPage('features')}
+        >
+          <svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-sparkle" /></svg>
+          <span>{lang ? t('nav.features') : 'Features'}</span>
+        </button>
+        <button
+          type="button"
+          class="qx-mob-item"
+          class:is-on={appState.view === 'credits'}
+          aria-current={appState.view === 'credits' ? 'page' : undefined}
+          onclick={() => openInfoPage('credits')}
+        >
+          <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-book" /></svg>
+          <span>{lang ? t('nav.credits') : 'Credits & Sources'}</span>
+        </button>
+      </div>
+      <div class="qx-mob-about-note" role="note">
+        <svg class="ui-ic" aria-hidden="true"><use href="#ic-shield" /></svg>
+        <p>{lang ? t('footer.disclaimer') : 'Unofficial, non-commercial fan project — not affiliated with, endorsed by, or sponsored by Pokémon, Nintendo, Game Freak, or Creatures Inc.'}</p>
+      </div>
+      <div class="qx-mob-about-meta">
+        <span>{lang ? t('footer.title') : 'Strategy Guide & National Pokédex'}</span>
+        <span class="qx-mob-about-dom">boundless.pokebw.dev</span>
       </div>
     </div>
   </div>

@@ -81,6 +81,7 @@
     resolvePatcherRelease(manifest?.releases, outputPlatform, use3dBackgrounds),
   );
 
+  // Always required: ROM + Boundless Black 2 patch are chained with our hosted delta
   const companionSpec = $derived<PatchCompanionSpec | null>(
     resolveCompanionSpec(selectedRelease),
   );
@@ -193,6 +194,9 @@
       return companionSpec
         ? `Hosted release patches are coming soon — your ROM and ${companionSpec.title} are verified.`
         : 'Hosted release patches are coming soon — your ROM is verified.';
+    }
+    if (!selectedRelease) {
+      return `The Redux ${outputPlatform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM'} patch isn't published yet — your files are verified and ready for when it is.`;
     }
     return '';
   })());
@@ -1099,7 +1103,7 @@
         <div class="patch-action-copy">
           <div class="patch-action-title-row">
             <h2>3. Build &amp; Save</h2>
-            <code class="patch-out-name">{outputName}</code>
+            <code class="patch-out-name" title={outputName}>{outputName}</code>
           </div>
           <p class="patch-action-sub">
             {#if canDirectSave}

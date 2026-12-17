@@ -134,22 +134,7 @@ html[data-theme="dark"] .ref-jump-pill.active {
   padding-top: 9px;
   border-top: 1px solid #e2e8f0;
 }
-.tb-ref-open-all {
-  font-size: 10px;
-  font-weight: 800;
-  color: #b45309;
-  text-decoration: none;
-  padding: 2px 6px;
-  border-radius: 6px;
-  transition: background .12s, color .12s;
-}
-.tb-ref-open-all:hover {
-  background: #fef3c7;
-  color: #92400e;
-}
 html[data-theme="dark"] .tb-ref-hdr-row.tb-ref-hdr-sep { border-top-color: rgba(148,163,184,.18); }
-html[data-theme="dark"] .tb-ref-open-all { color: #fbbf24; }
-html[data-theme="dark"] .tb-ref-open-all:hover { background: rgba(251,191,36,.16); color: #fef08a; }
 .dex-pager-spacer {
   flex: 1 1 auto;
   min-height: 20px;
@@ -286,6 +271,14 @@ html[data-view="features"] #view-dex,
 html[data-view="features"] #view-profile,
 html[data-view="features"] #view-patcher,
 html[data-view="features"] #view-credits { display: none !important; }
+/* Reference pages are one-per-route: a hidden section (and its loading skeleton) must never render,
+   even though .lazy-sec / .appendix give sections an explicit display that would override [hidden] */
+#view-ref > section[hidden],
+#view-ref .ref-extra-sec[hidden] { display: none !important; }
+/* World Map page (/map): only visible in its own view; hides every other view + the journey dock */
+html:not([data-view="map"]) #view-map { display: none !important; }
+html[data-view="map"] :is(#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features) { display: none !important; }
+html[data-view="map"] :is(#journey-dock, #journey-sc, #journey-bar) { display: none; }
 .dex-view-hdr {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
@@ -423,6 +416,7 @@ html[data-theme="dark"] .dex-back-btn:hover {
   display: flex; align-items: center; gap: 6px; flex-shrink: 0; justify-self: end;
 }
 .tb-desk-only { display: inline-flex; align-items: center; }
+.tb-ref-slot { display: none; }
 .tb-tracker-wrap { display: inline-flex; align-items: center; }
 .tb-team-btn { gap: 5px; padding: 0 9px; }
 .tb-team-btn .ui-ic { width: 13px; height: 13px; flex-shrink: 0; }
@@ -585,12 +579,17 @@ html[data-diff="challenge"] .tb-diff-btn {
   position: relative; overflow: visible; border-radius: 0;
   width: 100%; max-width: 1228px; margin: 0 auto;
 }
+/* Guide track: click anywhere to seek, drag to scrub (guide-engine bindTrackScrub).
+   touch-action: none so a horizontal finger drag scrubs the guide instead of panning the bar
+   (the bar auto-scrolls to follow progress while scrubbing). */
 .journey-bar {
   position: relative; overflow: visible;
   -webkit-overflow-scrolling: touch; scrollbar-width: none;
   padding: 4px 2px 0; user-select: none;
-  touch-action: pan-x; overscroll-behavior: contain;
+  cursor: pointer;
+  touch-action: none; overscroll-behavior: contain;
 }
+.journey-bar.is-scrubbing, .journey-bar.is-scrubbing * { cursor: grabbing; user-select: none; }
 .journey-bar::-webkit-scrollbar { display: none; }
 .journey-inner {
   --j-pad-top: 9px;
@@ -983,3 +982,16 @@ h1, h2, h3, h4, h5, h6, summary, button, label, th, dt,
 }
 /* Unbreakable inline segments (e.g. "Ace Lv 17", "Items ON"): wrap only at separators */
 .dseg { white-space: nowrap; }
+
+/* Guide: the journey track at the top is the scrollbar (click / scrub to seek), so hide the native one.
+   The page still scrolls normally with wheel, touch, keys and the track. */
+html[data-view="guide"],
+html:not([data-view]) {
+  scrollbar-width: none;
+}
+html[data-view="guide"]::-webkit-scrollbar,
+html:not([data-view])::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

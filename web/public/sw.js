@@ -1,9 +1,9 @@
 // Boundless Black 2 Redux Strategy Guide — PWA Service Worker
 // Cache-first for immutable hashed bundles, binary sprite packs, WebP maps, chunks & JSON data;
 // Network-first (with 2500ms offline/slow-network fallback) for HTML navigations so deploys never serve stale index.html.
-const CACHE_NAME = 'bb2-redux-guide-v16';
+const CACHE_NAME = 'bb2-redux-guide-v53';
 const STATIC_PREFIXES = ['/assets/', '/chunks/', '/data/', '/extras/', '/i18n/', '/maps/', '/mon/', '/ani/', '/shiny/', '/tr/', '/items/', '/ui/', '/icons/'];
-const APP_PATH_HEADS = new Set(['', 'guide', 'dex', 'tools', 'ref', 'patcher', 'credits', 'features']);
+const APP_PATH_HEADS = new Set(['', 'guide', 'dex', 'tools', 'ref', 'patcher', 'map', 'credits', 'features']);
 
 function isAppNavigation(url) {
   if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) return true;
@@ -87,11 +87,30 @@ self.addEventListener('fetch', (event) => {
   const isCacheable = STATIC_PREFIXES.some((p) => url.pathname.includes(p)) || url.pathname.endsWith('.webmanifest');
   if (!isCacheable) return;
 
+  // Unversioned /extras/ JSON (world_map.json, …) points at the content-hashed map art + hit grids,
+  // so it must never go stale: network-first, cached copy only when offline.
+  if (url.pathname.includes('/extras/') && url.pathname.endsWith('.json') && !url.search) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || Response.error()))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
       // Avoid poisoning a fresh SW cache with stale browser HTTP-disk-cached copies of unhashed sprite/asset URLs.
-      const isUnhashedAsset = !url.search && ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/'].some((p) => url.pathname.includes(p));
+      // Unversioned assets revalidate with the server on a SW-cache miss (never trust a stale HTTP-cache copy).
+      // /extras/ map data + art is rebuilt in place, so it's included too (map URLs also carry ?v=<hash>).
+      const isUnhashedAsset = !url.search && ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/', '/extras/'].some((p) => url.pathname.includes(p));
       return fetch(req, isUnhashedAsset ? { cache: 'no-cache' } : undefined).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();

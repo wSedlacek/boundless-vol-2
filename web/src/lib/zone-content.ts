@@ -1,0 +1,126 @@
+/**
+ * Reuse the Walkthrough's own zone markup (encounter tables, trainer cards, map-key item rows)
+ * outside the guide — e.g. the World Map drawer — instead of re-implementing those views.
+ *
+ * Zones live in lazily-loaded section chunks: `id_map["zone-<zid>"] = "<sectionId>:<blockIdx>"`,
+ * where block 0..n-1 are inline in the section chunk and later blocks sit in `packs`.
+ * Clones get every id prefixed (and inline handler references rewritten) so they never
+ * collide with the same zone hydrated in the Walkthrough (`switchSeason` uses getElementById).
+ */
+import { META } from './assets';
+import { ensureIdMapLoaded, fetchBlockPack, fetchSectionChunk } from './data';
+
+export interface ZoneParts {
+  zid: string;
+  title: string;
+  encounters: HTMLElement | null;
+  trainers: HTMLElement | null;
+  /** Map-key sections that list items / TMs (hidden items, field items, TM pickups…) */
+  items: HTMLElement[];
+}
+
+const _articleCache = new Map<string, Promise<HTMLElement | null>>();
+
+function chunkUrlFor(sectionId: string): string | null {
+  const sec = [...META.guideSections, ...META.refSections].find((s) => s.id === sectionId);
+  return sec?.chunkUrl || null;
+}
+
+async function blockHtml(sectionId: string, idx: number): Promise<string | null> {
+  const url = chunkUrlFor(sectionId);
+  if (!url) return null;
+  const payload = await fetchSectionChunk(url);
+  if (idx < payload.blocks.length) return payload.blocks[idx];
+  const pack = (payload.packs || []).find((p) => idx >= p.start && idx < p.start + p.count);
+  if (!pack) return null;
+  const blocks = await fetchBlockPack(pack.url);
+  return blocks[idx - pack.start] ?? null;
+}
+
+/** Fetch (cached) the `<article id="zone-<zid>">` from the walkthrough chunks */
+export function loadZoneArticle(zid: string): Promise<HTMLElement | null> {
+  const key = String(zid);
+  let p = _articleCache.get(key);
+  if (!p) {
+    p = (async () => {
+      const idMap = await ensureIdMapLoaded();
+      const loc = idMap[`zone-${key}`];
+      if (!loc) return null;
+      const [sectionId, idxStr] = String(loc).split(':');
+      const html = await blockHtml(sectionId, Number(idxStr) || 0);
+      if (!html) return null;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      return tpl.content.querySelector<HTMLElement>(`#zone-${CSS.escape(key)}`);
+    })().catch(() => null);
+    _articleCache.set(key, p);
+  }
+  return p;
+}
+
+/** Deep clone with every id prefixed; inline handlers that quote an id follow the rename */
+function cloneScoped(el: Element, prefix: string): HTMLElement {
+  const copy = el.cloneNode(true) as HTMLElement;
+  const ids = new Set<string>();
+  const all = [copy, ...copy.querySelectorAll<HTMLElement>('[id]')];
+  for (const n of all) {
+    if (n.id) {
+      ids.add(n.id);
+      n.id = prefix + n.id;
+    }
+  }
+  // Season panels live inside <template>s too
+  copy.querySelectorAll('template').forEach((t) => {
+    t.content.querySelectorAll<HTMLElement>('[id]').forEach((n) => {
+      ids.add(n.id);
+      n.id = prefix + n.id;
+    });
+  });
+  if (ids.size) {
+    const walk = (root: ParentNode) => {
+      root.querySelectorAll<HTMLElement>('[onclick],[for],[aria-controls],[aria-labelledby]').forEach((n) => {
+        for (const attr of ['onclick', 'for', 'aria-controls', 'aria-labelledby']) {
+          const v = n.getAttribute(attr);
+          if (!v) continue;
+          let next = v;
+          for (const id of ids) {
+            if (!next.includes(id)) continue;
+            next = attr === 'onclick'
+              ? next.split(`'${id}'`).join(`'${prefix}${id}'`)
+              : next.split(/\s+/).map((tok) => (tok === id ? prefix + id : tok)).join(' ');
+          }
+          if (next !== v) n.setAttribute(attr, next);
+        }
+      });
+      root.querySelectorAll('template').forEach((t) => walk(t.content));
+    };
+    walk(copy);
+  }
+  return copy;
+}
+
+/** Split a zone into its reusable encounter / trainer / item blocks (scoped clones) */
+export async function loadZoneParts(zid: string, prefix = 'wm-'): Promise<ZoneParts | null> {
+  const art = await loadZoneArticle(zid);
+  if (!art) return null;
+  const title = art.querySelector('.rs-title')?.textContent?.trim() || '';
+  const enc = art.querySelector('.rs-enc-wrap');
+  const tr = art.querySelector('.rs-tr-wrap');
+  const itemSecs = [...art.querySelectorAll('.atlas-key .ak-sec')].filter((sec) =>
+    sec.querySelector('[data-item-link], .ak-ic[data-item]'),
+  );
+  return {
+    zid: String(zid),
+    title,
+    encounters: enc ? cloneScoped(enc, prefix) : null,
+    trainers: tr ? cloneScoped(tr, prefix) : null,
+    items: itemSecs.map((s) => cloneScoped(s, prefix)),
+  };
+}
+
+/** After mounting reused markup: lazy images, tracker checkboxes, UI emoji icons */
+export function activateReusedMarkup(root: HTMLElement): void {
+  const w = window as any;
+  if (typeof w.hydrateImgsNow === 'function') w.hydrateImgsNow(root);
+  if (typeof w.__bb2SyncTrkRoot === 'function') w.__bb2SyncTrkRoot(root);
+}

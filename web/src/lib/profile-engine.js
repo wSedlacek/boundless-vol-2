@@ -4819,15 +4819,13 @@ export function initProfileEngine(deps) {
     const list = fromPlanner ? (PF.manualParty || []) : pfActiveParty();
     const m = list[slotIdx];
     if (!m) return;
-    setGuideView('profile');
-    setProfileTab('calc');
+    setGuideView('profile', 'calc');
     CALC.activeSide = side === 'b' ? 'a' : 'a';
     calcLoadMonObjTo(side || 'a', m, fromPlanner ? `Planner Slot ${slotIdx + 1}` : `Party Slot ${slotIdx + 1}`);
   };
 
   window.calcLoadPartySlot = function(slotIdx) {
-    setGuideView('profile');
-    setProfileTab('calc');
+    setGuideView('profile', 'calc');
     CALC.activeSide = 'a';
     calcLoadPartyTo('a', slotIdx);
   };
@@ -4887,8 +4885,7 @@ export function initProfileEngine(deps) {
     if (targetSide === 'b' && pt.length) calcLoadPartyTo('a', 0);
     CALC.activeSide = 'a';
     closeGuideModal();
-    setGuideView('profile');
-    setProfileTab('calc');
+    setGuideView('profile', 'calc');
     calcRenderBoth();
   };
 
@@ -5780,9 +5777,8 @@ export function initProfileEngine(deps) {
       'vol-sync': 'sync',
       'tool-sync': 'sync',
       livesync: 'sync',
-      'vol-tools': 'sync',
-      hub: 'sync',
-      tools: 'sync',
+      'vol-tools': 'all',
+      hub: 'all',
       pc: 'boxes',
       'tool-team': 'team',
       'tool-boxes': 'boxes',
@@ -5799,7 +5795,7 @@ export function initProfileEngine(deps) {
       'tool-journal': 'journal',
       'tool-compare': 'compare',
       'tool-vault': 'vault',
-      tools: 'zones',
+      tools: 'all',
     };
     const resolved = aliasMap[raw] || raw;
     const shell = document.getElementById('vol-profile');

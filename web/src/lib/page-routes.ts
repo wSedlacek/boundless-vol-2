@@ -289,6 +289,7 @@ export function pathForRefPage(pageId: string): string {
 }
 
 export type ToolPageId =
+  | 'all'
   | 'sync'
   | 'profile'
   | 'team'
@@ -407,7 +408,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     paneId: 'completion',
     group: 'sync',
     title: 'Completion Tracker',
-    shortTitle: 'Completion',
+    shortTitle: 'Completion Tracker',
     eyebrow: 'Badges · Bosses · TMs · Grottos · Guide Checks',
     subtitle: 'Open the live Completion Tracker dashboard for every checklist tied to your playthrough.',
     icon: 'trophy',
@@ -520,15 +521,26 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
 ];
 
+/** "All Tools" directory (`/tools`) — lists every tool page; not itself in TOOL_PAGES. */
+export const TOOLS_INDEX = {
+  id: 'all' as const,
+  hash: 'vol-tools',
+  path: '/tools',
+  title: 'All Tools',
+  eyebrow: 'Trainer Profile · Companion Tools',
+  subtitle: 'Every LiveSync, playthrough, and companion tool in one place.',
+};
+
 export const TOOL_PAGE_BY_ID: Readonly<Record<string, ToolPageDef>> = Object.fromEntries(
   TOOL_PAGES.map((p) => [p.id, p]),
 );
 
 const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
-  // Legacy hub hash — Tools are individual header pages, not one combined hub
-  'vol-tools': 'sync',
-  tools: 'sync',
-  hub: 'sync',
+  // Tools hub → All Tools directory
+  'vol-tools': 'all',
+  tools: 'all',
+  hub: 'all',
+  all: 'all',
   'vol-sync': 'sync',
   'vol-profile': 'profile',
   'view-profile': 'profile',
@@ -572,11 +584,13 @@ export function resolveToolPageId(raw?: string | null): ToolPageId {
 }
 
 export function hashForToolPage(pageId: ToolPageId): string {
+  if (pageId === 'all') return TOOLS_INDEX.hash;
   return TOOL_PAGE_BY_ID[pageId]?.hash || 'vol-sync';
 }
 
 /** Pathname for a companion tool page (`/tools/:id`). */
 export function pathForToolPage(pageId: ToolPageId): string {
+  if (pageId === 'all') return TOOLS_INDEX.path;
   return TOOL_PAGE_BY_ID[pageId]?.path || '/tools/sync';
 }
 

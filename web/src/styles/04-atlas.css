@@ -323,6 +323,8 @@ html[data-theme="dark"] .gp-subhdr-meta { color: #a1a1aa; }
 .gp-claim-btn:hover { border-color: #10b981; background: #ecfdf5; color: #065f46; }
 .gp-choice-opt.claimed .gp-claim-btn { background: #10b981; border-color: #059669; color: #fff; }
 .gp-choice-opt.claimed .gp-claim-btn:hover { background: #059669; }
+/* Check mark follows the button text (white / dark green) — never emerald on the emerald fill */
+.gp-choice-opt.claimed .gp-claim-btn .ui-ic { color: currentColor; }
 .gp-choice-opt.skipped .gp-claim-btn { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; border-style: dashed; }
 .gp-choice-opt.skipped .gp-claim-btn:hover { border-style: solid; border-color: #10b981; background: #ecfdf5; color: #065f46; }
 .gp-choice-panes { display: grid; }
@@ -524,17 +526,110 @@ html[data-theme="dark"] .ev-map-jump:hover { background: rgba(96,165,250,.2); bo
 }
 .atlas-modal-vars .atlas-var-btn.active .aiv-cnt { background: rgba(255,255,255,.28); color: inherit; }
 .atlas-modal-vars .aiv-acts { display: inline-flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
-.atlas-modal-vars .aiv-act.is-gym { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
 html[data-theme="dark"] .atlas-modal-key { border-left-color: #232329; }
 html[data-theme="dark"] .ap-interior { background: #155e75; border-color: #67e8f9; }
 html[data-theme="dark"] .mt-bd { background: rgba(34,211,238,.22); color: #a5f3fc; }
 html[data-theme="dark"] .af-bd { border-color: #22d3ee; color: #a5f3fc; background: rgba(34,211,238,.12); }
 html[data-theme="dark"] .atlas-modal-vars .aiv-cnt { background: rgba(34,211,238,.2); color: #a5f3fc; }
-html[data-theme="dark"] .atlas-modal-vars .aiv-act.is-gym { border-color: #fbbf24; color: #fde68a; background: rgba(251,191,36,.12); }
-@media (max-width: 860px) {
+html[data-theme="dark"] @media (max-width: 860px) {
   .atlas-modal-inner.is-interior .atlas-modal-split { flex-direction: column; }
   .atlas-modal-inner.is-interior .atlas-modal-body { flex: 1 1 55%; min-height: 200px; }
   .atlas-modal-key { flex: 0 1 45%; width: auto; max-height: 45%; border-left: 0; border-top: 1px solid #cbd5e1; padding: 10px 12px 14px; }
   html[data-theme="dark"] .atlas-modal-key { border-top-color: #232329; }
   .atlas-modal-vars .aiv-acts { margin-left: 0; }
 }
+
+/* ── Map layers: one site-wide setting (html.map-hide-* / html.map-show-labels) from each map's ⚙ menu ── */
+html.map-hide-event :is(.ap-event, .al-event),
+html.map-hide-special :is(.ap-special, .al-special),
+html.map-hide-trainer :is(.ap-trainer, .al-trainer),
+html.map-hide-item :is(.ap-item, .al-item),
+html.map-hide-hidden :is(.ap-hidden, .al-hidden),
+html.map-hide-later :is(.ap-later, .ap-postgame, .al-later),
+html.map-hide-grotto :is(.ap-grotto, .al-grotto),
+html.map-hide-interior :is(.ap-interior, .al-interior),
+html.map-hide-warp :is(.ap-warp, .al-warp) { display: none; }
+html.map-show-labels :is(.ap-event, .ap-special, .ap-item, .ap-hidden, .ap-later, .ap-postgame, .ap-interior) .ap-tag { display: block; }
+
+.atlas-layer-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 12, 20, 0.72);
+  color: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.12s, background 0.12s, border-color 0.12s;
+  touch-action: manipulation;
+}
+.atlas-layer-btn .ui-ic { width: 15px; height: 15px; color: currentColor; }
+.atlas-viewport:hover .atlas-layer-btn, .atlas-layer-btn:focus-visible { opacity: 1; }
+.atlas-layer-btn:hover, .atlas-layer-btn.is-on { opacity: 1; background: rgba(217, 119, 6, 0.9); border-color: #fbbf24; }
+/* Dot shows when any layer is hidden, so a filtered map never looks "empty" by surprise */
+html:is(.map-hide-event, .map-hide-special, .map-hide-trainer, .map-hide-item, .map-hide-hidden, .map-hide-later, .map-hide-grotto, .map-hide-interior, .map-hide-warp) .atlas-layer-btn::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px #0b1220;
+}
+
+.map-layer-pop {
+  position: fixed;
+  z-index: 1300;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+.map-layer-pop[hidden] { display: none; }
+.mlp-hdr {
+  margin: 0 2px 7px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #475569;
+}
+.mlp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.mlp-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 7px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+  user-select: none;
+}
+.mlp-row:hover { background: #f1f5f9; }
+.mlp-row input { margin: 0; accent-color: #d97706; flex: none; }
+.mlp-row span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mlp-row .ui-ic { width: 13px; height: 13px; flex: none; }
+.mlp-sep { height: 1px; margin: 6px 2px; background: #e2e8f0; }
+html[data-theme="dark"] .map-layer-pop { background: #141418; border-color: #27272a; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55); }
+html[data-theme="dark"] .mlp-hdr { color: #a1a1aa; }
+html[data-theme="dark"] .mlp-row { color: #f4f4f5; }
+html[data-theme="dark"] .mlp-row:hover { background: rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] .mlp-sep { background: #27272a; }

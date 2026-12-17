@@ -2154,3 +2154,45 @@ html[data-theme="dark"] .pf-cmp-srow.is-win .pf-cmp-sbar > i { background: linea
 .calc-log-hdr { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: .8rem; margin-bottom: 6px; }
 .calc-fight-log { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; font-size: .75rem; }
 .calc-log-line { padding: 4px 8px; border-radius: 6px; background: rgba(148,163,184,.12); }
+
+/* All Tools directory (/tools) — mobile reaches every tool from here */
+.pf-host[hidden] { display: none !important; }
+/* Same gutter + max width as .pf-page-chrome so the list lines up with the page header */
+.tools-index {
+  display: flex; flex-direction: column; gap: 18px;
+  width: 100%; max-width: 1200px; box-sizing: border-box;
+  margin: 4px auto 24px; padding: 0 18px;
+}
+.tools-index-hdr {
+  margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted, #64748b);
+}
+.tools-index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.tools-index-item {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid #e2e8f0; background: #ffffff; color: #0f172a;
+  text-decoration: none; transition: border-color .12s, background .12s;
+}
+.tools-index-item:hover { border-color: #94a3b8; background: #f8fafc; }
+.tools-index-item:focus-visible { outline: 2px solid #0ea5e9; outline-offset: 1px; }
+.tools-index-ic {
+  flex: 0 0 36px; height: 36px; display: grid; place-items: center;
+  border-radius: 10px; background: #f1f5f9;
+}
+.tools-index-ic .ui-ic { width: 18px; height: 18px; }
+.tools-index-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tools-index-txt b { font-size: 13.5px; font-weight: 800; }
+.tools-index-txt span {
+  font-size: 11px; color: var(--muted, #64748b);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tools-index-arr { flex-shrink: 0; color: #94a3b8; font-weight: 800; }
+html[data-theme="dark"] .tools-index-item { background: #111114; border-color: #26262e; color: #f4f4f5; }
+html[data-theme="dark"] .tools-index-item:hover { background: #17171c; border-color: #3f3f46; }
+html[data-theme="dark"] .tools-index-ic { background: rgba(255, 255, 255, .06); }
+@media (max-width: 720px) {
+  .tools-index { padding: 0 10px; }
+  /* Trainer Profile itself is the Profile tab on mobile; its sub-tools stay listed here */
+  .tools-index-item.is-profile-home { display: none; }
+  .tools-index-grid { grid-template-columns: 1fr; }
+}
