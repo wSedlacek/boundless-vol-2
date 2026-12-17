@@ -62,10 +62,10 @@ export const motion = [
       // position when the reader changes direction near the sticky threshold.
       [
         '.stk-swap > :is(.stk-kicker, .stk-ttl)',
-        '[transition:translate_210ms_cubic-bezier(.22,.7,.24,1),opacity_180ms_ease-out]',
+        '[translate:0_0] [transition:translate_240ms_cubic-bezier(.25,.65,.3,1),opacity_190ms_cubic-bezier(.4,0,.2,1)]',
       ],
-      ['.stk-swap > .stk-ttl', '[translate:0_100%]'],
-      ['.card-stk-hdr.show-sticky-title .stk-kicker', '[translate:0_-100%]'],
+      ['.stk-swap > .stk-ttl', '[translate:0_5px]'],
+      ['.card-stk-hdr.show-sticky-title .stk-kicker', '[translate:0_-5px]'],
       ['.card-stk-hdr.show-sticky-title .stk-ttl', '[translate:0_0]'],
       [
         '@starting-style',

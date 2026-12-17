@@ -329,6 +329,8 @@ export const auditColoredHeader = async (header) => {
   const dock = document.querySelector('#site-header');
   const opaque = matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)').matches;
   const height = header.getBoundingClientRect().height;
+  // Release the deep-link position lock just as a reader starting to scroll would.
+  dispatchEvent(new WheelEvent('wheel', { deltaY: 10 }));
   for (const offset of [10, 220, 10, -60]) {
     const delta = () => card.getBoundingClientRect().top - dock.getBoundingClientRect().bottom + offset;
     const deadline = performance.now() + 2000;
@@ -346,6 +348,22 @@ export const auditColoredHeader = async (header) => {
         header.getBoundingClientRect().height === height;
     } while (!settled && performance.now() < deadline);
     if (!settled) throw new Error(`Colored sticky header failed at offset ${offset}`);
+    const title = header.querySelector('.stk-ttl');
+    const kicker = header.querySelector('.stk-kicker');
+    const compact = offset === 220;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (;;) {
+      const incoming = getComputedStyle(title);
+      const outgoing = getComputedStyle(kicker);
+      const opacity = Number(incoming.opacity);
+      const travel = Number.parseFloat(incoming.translate.split(' ')[1] ?? '0');
+      if (Math.abs(opacity + Number(outgoing.opacity) - 1) > 0.02 || Math.abs(travel) > 5) {
+        throw new Error('Sticky title left the crossfade area');
+      }
+      if (opacity === Number(compact)) break;
+      if (reduced || performance.now() > deadline) throw new Error('Sticky title did not settle');
+      await new Promise(requestAnimationFrame);
+    }
   }
 };
 

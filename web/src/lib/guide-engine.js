@@ -743,7 +743,11 @@ export function mountGuideEngine() {
         // The glass starts as soon as the bar docks. Swap the text only
         // after the large title scrolls behind it, including on reverse scroll.
         if (hr.top <= tbH + 2 && hr.bottom > tbH && cr.top < hr.top) {
-          const compact = it.isCardStk && (!it.bigTtl || it.bigTtl.getBoundingClientRect().bottom <= hr.bottom + 4);
+          // A small dead band prevents fractional scroll bounce from repeatedly
+          // reversing the transition while the large title crosses the glass.
+          const threshold = it.hdr.classList.contains('show-sticky-title') ? 8 : 2;
+          const compact =
+            it.isCardStk && (!it.bigTtl || it.bigTtl.getBoundingClientRect().bottom <= hr.bottom + threshold);
           nextStuck.set(it.hdr, compact);
         }
       }
@@ -769,14 +773,11 @@ export function mountGuideEngine() {
     });
   }
   function _schedStickyCardTitles() {
-    if (_stkCardRaf || _isFastScrolling) {
-      return;
-    }
+    // The sticky bar remains visible during flings. Keep it on the scroll
+    // frame even when the heavier chapter mounting work is deferred.
+    if (_stkCardRaf) return;
     _stkCardRaf = requestAnimationFrame(() => {
       _stkCardRaf = 0;
-      if (_isFastScrolling) {
-        return;
-      }
       syncStickyCardTitles();
     });
   }
