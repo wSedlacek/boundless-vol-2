@@ -6,13 +6,12 @@ In-repo implementation sources plus callouts in [`other_tracked_hacks.md`](../RO
 
 ## What shipped in Boundless
 
-From `src/ai_overhaul.c` header and [FEATURE_CATALOG.md](../../docs/FEATURE_CATALOG.md):
-
-- Port of Cascade White `0.1.82` **`A2_AIChanges.cpp`** → **`src/ai_overhaul.c`**.
-- **Gen 6–9 ID remapping**; CW-only custom quirks nulled (`0xFFFF`).
-- Damage/type work delegated to BB2’s Fairy / modern engine hooks.
-- **Advanced Enemy Switch AI enabled unconditionally** (no CW EventWork gate).
-- **`a/1/6/9`** battle AI scripts remapped; **10 `OV 170` opcode hooks**.
+The [current architecture](../../docs/AI.md) keeps native BW2 scripts in
+`a/1/6/9`. [Runtime hooks](../../src/battle_ai.c) forecast damage, rank
+switches and answer script queries. [Policy helpers](../../src/battle_ai_policy.c)
+apply information limits, hazard costs and switch thresholds. Earlier notes
+about a replacement script bank and `ai_overhaul.c` describe a different
+implementation. Use the [forecast audit](redux_forecasts.md) for test cases.
 
 Related player tool: **Battle Scan** (hold L/R) — [FEATURE_CATALOG.md](../../docs/FEATURE_CATALOG.md) Battle Scan row.
 
@@ -26,12 +25,16 @@ Related player tool: **Battle Scan** (hold L/R) — [FEATURE_CATALOG.md](../../d
 4. **Pursuit**, Turn-1 **Fake Out** / priority when outsped.
 5. **Doubles** spread+immunity, ally **Weakness Policy** / **Justified**, supportive **Gastro Acid / Skill Swap / Entrainment / Swagger** on partners.
 
-[DIFFICULTY_ANATOMY.md](../../docs/DIFFICULTY_ANATOMY.md) Lever 6 — **deterministic** KO/switch/status/doubles logic **without input reading**; paired with Battle Scan.
+These are team design hypotheses. The native script's final choice needs
+separate evidence. Damage forecasts are deterministic, while switch decisions
+and Illusion ranking can consume random rolls.
 
 ## Difficulty modes
 
-- **Easy / Normal / Challenge** change caps, Set/bag rules, and TR3D trainer stats — **not** a separate AI ROM ([BATTLE_AI_PLAYER_FAQ.md](../../docs/legacy_research/BATTLE_AI_PLAYER_FAQ.md); `src/difficulty_rules.c` has no AI branch).
-- Easy mode AI opcodes only consider **revealed** player moves ([REDUX_PHILOSOPHY.md](../../docs/REDUX_PHILOSOPHY.md)) — information fairness tweak, same brain.
+The [move filter](../../src/battle_ai_policy.c) skips exhausted moves. Easy
+uses revealed moves. Normal also considers unrevealed same-type attacks.
+Challenge can consider all moves with PP. No mode needs the player's pending
+command. See the [player FAQ](../../docs/legacy_research/BATTLE_AI_PLAYER_FAQ.md).
 
 ## Upstream Cascade White 2 (thin public doctrine)
 

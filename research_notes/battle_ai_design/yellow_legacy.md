@@ -21,7 +21,7 @@ Synthesized from [`research_notes/ROM hack creator player callouts/legacy_series
 ## Boundless contrast
 
 - Gen 1 fix = **correctness + light smarts** on a primitive engine.
-- Boundless = full **Cascade White** replacement stack (`a/1/6/9`, `src/ai_overhaul.c`) with documented synergies ([TEAM_DESIGN_CASE_STUDIES.md](../../docs/TEAM_DESIGN_CASE_STUDIES.md) §8).
+- Boundless keeps its native scripts and adds [forecast and switching hooks](../../docs/AI.md).
 
 ## Gaps
 

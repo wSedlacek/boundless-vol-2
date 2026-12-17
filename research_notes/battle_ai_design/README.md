@@ -6,8 +6,9 @@ Player-facing summary for Boundless: [`docs/legacy_research/BATTLE_AI_PLAYER_FAQ
 
 | Note | Hack | Status |
 | --- | --- | --- |
+| [Redux forecast audit](redux_forecasts.md) | Boundless setup, pivots, switching and grounding | Host examples and proposed tests |
 | [xy_legacy.md](xy_legacy.md) | Pokémon X & Y Legacy (+ Y Nouveau / Ancestral X upstream) | Started 2026-12-15 |
-| [cascade_white_boundless.md](cascade_white_boundless.md) | Cascade White 2 → Boundless Black 2 (in-repo `src/ai_overhaul.c`) | Started 2026-12-15 |
+| [cascade_white_boundless.md](cascade_white_boundless.md) | Cascade White 2 and current Boundless hooks | Started 2026-12-15 |
 | [unbound.md](unbound.md) | Pokémon Unbound (Insane switch FAQ mirrors) | Started 2026-12-15 |
 | [radical_red.md](radical_red.md) | Pokémon Radical Red | Started 2026-12-15 |
 | [run_and_bun.md](run_and_bun.md) | Pokémon Run & Bun | Started 2026-12-15 |
