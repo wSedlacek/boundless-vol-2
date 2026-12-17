@@ -15,7 +15,7 @@ To enforce this check after its first successful PR run, add **Boundless quality
 from GitHub Actions to the required status checks in the existing **Protect main
 (solo PR workflow)** ruleset. Keep the job unconditional so every PR gets a result.
 
-Run the same checks locally with Ruff 0.17.7, Clang, Python 3 and Bun 1.4.4.
+Run the same checks locally with Ruff 0.17.7, Clang, Python 3, xdelta3 and Bun 1.4.4.
 
 ```sh
 ruff check --select E9,F63,F7,F82 tools tests research
