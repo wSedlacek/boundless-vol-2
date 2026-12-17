@@ -5,6 +5,19 @@
 
 /* Boundless AI policy contracts (Layer 1). Pure rules for native-script hooks. */
 
+/* OV167 IsFieldEffectActive. Only call while battle overlay is loaded. */
+static inline int bai_gravity(void) {
+    return ((uint32_t (*)(uint32_t))0x021D5A75u)(2u) != 0;
+}
+
+static inline int bai_grounded(uint32_t item, int gravity, int airborne) {
+    return gravity || item == 278u || (!airborne && item != 541u);
+}
+
+static inline int bai_ground_hits_air(uint32_t move, uint32_t item, int gravity) {
+    return move == 614u || bai_grounded(item, gravity, 1);
+}
+
 /* Air Balloon is visible on entry. Mold Breaker bypasses abilities only. */
 static inline int bai_balloon_blocks(uint32_t type, uint32_t move, uint32_t item) {
     return type == 4u && move != 614u /* Thousand Arrows */ && item == 541u;
@@ -103,8 +116,12 @@ int bai_choiced_switch_desire(uint32_t dmg, int32_t opp_cur_hp, int32_t opp_max_
 /* Opcode 96: selected AI move KOs defender (atk → def). */
 int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp);
 
-/* Opcode 105 effective damage: double if foe outspeeds adjusted user speed. */
-int32_t bai_opp_ko_check_damage(int32_t forecast_dmg, int32_t user_adj_speed, int32_t opp_speed);
+/* Forecast a normal-priority follow-up without reading either pending command. */
+int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup);
+int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room);
+int bai_priority_blocked(int priority, uint32_t ability);
+void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+                    int first_next_turn, uint32_t pp);
 
 int bai_setup_speed_boost_kind(uint32_t move_id);
 int32_t bai_adjust_speed_for_setup(int boost_kind, int32_t speed);

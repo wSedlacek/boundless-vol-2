@@ -60,8 +60,7 @@ int bai_status_or_damage_blocked(uint32_t move_type, int damaging, int powder, i
     if (def_ability == 142u /* Overcoat */ && powder) return 1;
     if (sound_bullet_wind_block) return 1;
     if (!damaging && def_ability == 283u /* Good as Gold */) return 1;
-    if (priority && (def_ability == 214u /* Queenly Majesty */ || def_ability == 219u /* Dazzling */ ||
-                     def_ability == 296u /* Armor Tail */)) return 1;
+    if (bai_priority_blocked(priority, def_ability)) return 1;
     return 0;
 }
 
@@ -143,9 +142,33 @@ int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp) {
     return forecast_dmg >= def_hp && def_hp > 0;
 }
 
-int32_t bai_opp_ko_check_damage(int32_t forecast_dmg, int32_t user_adj_speed, int32_t opp_speed) {
-    if (user_adj_speed < opp_speed) return forecast_dmg << 1;
-    return forecast_dmg;
+int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup) {
+    if (setup == 433u) return !active; /* Trick Room toggles immediately. */
+    return active && (!duration || elapsed + 1u < duration);
+}
+
+int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room) {
+    if (priority) return priority > 0;
+    return room ? speed < other_speed : speed > other_speed;
+}
+
+int bai_priority_blocked(int priority, uint32_t ability) {
+    return priority > 0 && (ability == 214u || ability == 219u || ability == 296u);
+}
+
+/* Two different moves may combine, but one remaining PP cannot pay for both.
+ * Track the best complete pair across moves in either order. */
+void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+                    int first_next_turn, uint32_t pp) {
+    if (!pp || damage <= 0) return;
+    int32_t now = (status_setup && move == 389u /* Sucker Punch */) ? 0 : damage;
+    int32_t next = first_next_turn && move != 252u /* Fake Out */ &&
+                   move != 660u /* First Impression */ ? damage : 0;
+    if (now + hits[1] > hits[2]) hits[2] = now + hits[1];
+    if (next + hits[0] > hits[2]) hits[2] = next + hits[0];
+    if (pp > 1 && now + next > hits[2]) hits[2] = now + next;
+    if (now > hits[0]) hits[0] = now;
+    if (next > hits[1]) hits[1] = next;
 }
 
 int bai_setup_speed_boost_kind(uint32_t move_id) {

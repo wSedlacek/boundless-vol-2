@@ -23,6 +23,10 @@ typedef uint32_t (*fn_u32_2u32)(uint32_t, uint32_t);
 #define B2_PML_ItemIsBerry         ((fn_u32_u32)0x02026BF5)
 
 // Overlay 167 (Battle Main)
+// The battle client uses this same query with a null message buffer.
+#define B2_Unselectable ((int (*)(void*, void*, uint32_t, void*))0x021B47B9u)
+#define B2_MovePriority ((uint32_t (*)(void*, uint32_t, void*))0x021A0381u)
+#define B2_ConditionTurns ((fn_u32_u32)0x021CE33Du)
 typedef uint32_t (*fn_u32_void)(void);
 typedef uint32_t (*fn_u32_ptr_u32)(void*, uint32_t);
 typedef int32_t  (*fn_i32_ptr)(void*);
@@ -101,7 +105,7 @@ typedef void     (*fn_calc_damage)(void*, void*, void*, void*, uint32_t, uint32_
 #define B2_TurnHistory_GetFaintCount     ((fn_u32_ptr_u32)0x021CCB15)
 #define B2_TurnHistory_GetFaintedMonID   ((fn_u32_ptr_2u32)0x021CCB25)
 #define B2_IsItemUnremovable             ((fn_u32_ptr_2u32)0x021CDF29)
-#define B2_Condition_GetSleepTurns       ((fn_u32_ptr)0x021CE33D)
+#define B2_ConditionElapsed              ((fn_u32_ptr_u32)0x021BBB1D)
 #define B2_Condition_GetParam            ((fn_u32_u32)0x021CE3C1)
 #define B2_PokeTypePair_GetType1         ((fn_u32_u32)0x021CE53D)
 #define B2_PokeTypePair_GetType2         ((fn_u32_u32)0x021CE545)
@@ -373,7 +377,7 @@ static int is_ally_fainted_last_turn(void* sf, uint32_t monID) {
 
 // Compute effective type effectiveness (0..5) using BB2's Fairy-aware chart,
 // handling Scrappy, Corrosion, and Freeze-Dry vs Water cleanly!
-static uint32_t calc_type_eff_vs_mon(uint32_t moveType, uint32_t moveId, uint32_t atkAbil, uint32_t defTypePair) {
+static uint32_t calc_type_eff_vs_mon(uint32_t moveType, uint32_t moveId, uint32_t atkAbil, uint32_t defTypePair, int grounded) {
     if (moveType == TYPE_NULL) return 3;
 
     uint32_t t1 = B2_PokeTypePair_GetType1(defTypePair);
@@ -381,7 +385,9 @@ static uint32_t calc_type_eff_vs_mon(uint32_t moveType, uint32_t moveId, uint32_
     int mono = (B2_PokeTypePair_IsMonotype(defTypePair) != 0);
 
     uint32_t e1, e2;
-    if (moveId == MOVE_FREEZE_DRY && t1 == TYPE_WATER) {
+    if (grounded && moveType == TYPE_GROUND && t1 == TYPE_FLYING) {
+        e1 = 3;
+    } else if (moveId == MOVE_FREEZE_DRY && t1 == TYPE_WATER) {
         e1 = 4; // 2x Super Effective
     } else if (atkAbil == ABIL_SCRAPPY && (moveType == TYPE_NORMAL || moveType == TYPE_FIGHTING) && t1 == TYPE_GHOST) {
         e1 = 3; // Neutral
@@ -393,7 +399,9 @@ static uint32_t calc_type_eff_vs_mon(uint32_t moveType, uint32_t moveId, uint32_
 
     if (mono) return e1;
 
-    if (moveId == MOVE_FREEZE_DRY && t2 == TYPE_WATER) {
+    if (grounded && moveType == TYPE_GROUND && t2 == TYPE_FLYING) {
+        e2 = 3;
+    } else if (moveId == MOVE_FREEZE_DRY && t2 == TYPE_WATER) {
         e2 = 4;
     } else if (atkAbil == ABIL_SCRAPPY && (moveType == TYPE_NORMAL || moveType == TYPE_FIGHTING) && t2 == TYPE_GHOST) {
         e2 = 3;
@@ -428,10 +436,12 @@ static int is_immune_by_ability(uint32_t moveType, uint32_t moveId, void* defMon
     } else if (moveType == TYPE_GRASS) {
         if (abil == ABIL_SAP_SIPPER) return 1;
     } else if (moveType == TYPE_GROUND) {
-        if (abil == ABIL_LEVITATE || abil == ABIL_EARTH_EATER || abil == ABIL_EELEVATE) return 1;
+        if (abil == ABIL_EARTH_EATER) return 1;
+        if (abil == ABIL_LEVITATE || abil == ABIL_EELEVATE)
+            return !bai_ground_hits_air(moveId, B2_GetBattleMonHeldItem(defMon) & 0xffffu, bai_gravity());
     }
 
-    return ai_is_sound_or_bulletproof_blocked(moveId, (uint32_t)abil);
+    return moveId && ai_is_sound_or_bulletproof_blocked(moveId, (uint32_t)abil);
 }
 
 // Shared helper for variable-BP moves (Electro Ball, Gyro Ball, Rage Fist, weight moves)
@@ -696,7 +706,7 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
             uint32_t ngPow  = B2_ItemGetParam(item, 0x0B);
             moveParam[6] = (uint8_t)ngType;
             if (applyTypeEff != 0u) {
-                typeEff = calc_type_eff_vs_mon(ngType, moveId, (uint32_t)atkAbil, B2_GetPokeType(def));
+                typeEff = calc_type_eff_vs_mon(ngType, moveId, (uint32_t)atkAbil, B2_GetPokeType(def), bai_gravity());
             }
             if (ngPow == 90)       powerScale = 0x1200; // 90/80
             else if (ngPow == 100) powerScale = 0x1400; // 100/80
@@ -718,7 +728,7 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
         typeEff = B2_GetMoveTypeEff(sf, atkID, defID, proxyMove);
     }
 
-    if (bai_balloon_blocks(moveParam[6], moveId, B2_GetBattleMonHeldItem(def) & 0xFFFFu))
+    if (bai_balloon_blocks(moveParam[6], moveId, B2_GetBattleMonHeldItem(def) & 0xFFFFu) && !bai_gravity())
         powerScale = 0;
 
     // Ability immunities (unless Mold Breaker / Teravolt / Turboblaze)
@@ -823,6 +833,57 @@ static uint32_t adjust_switch_move_power(void* btlClient, void* candMon, void* e
     return val;
 }
 
+static int ai_opp_move_is_known(void* sf, void* opp, uint32_t slot, uint32_t mid);
+
+static uint32_t converted_type(uint32_t type, uint32_t ability) {
+    if (ability == ABIL_NORMALIZE) return TYPE_NORMAL;
+    if (type != TYPE_NORMAL) return type;
+    if (ability == ABIL_GALVANIZE) return TYPE_ELECTRIC;
+    if (ability == ABIL_REFRIGERATE) return TYPE_ICE;
+    if (ability == ABIL_AERILATE) return TYPE_FLYING;
+    if (ability == ABIL_PIXILATE) return TYPE_FAIRY;
+    return type;
+}
+
+static uint32_t incoming_type(uint32_t type, uint32_t move, void* enemy, void* candidate,
+                              uint32_t types, uint32_t item, int gravity) {
+    if ((!gravity && bai_balloon_blocks(type, move, item)) ||
+        (!has_mold_breaker(enemy) && is_immune_by_ability(type, move, candidate))) return 0;
+    return calc_type_eff_vs_mon(type, move, B2_GetBattleMonStat(enemy, 0x11), types,
+                                bai_ground_hits_air(move, item, gravity));
+}
+
+/* Do not run active-battler damage events against a bench ID. Prefer actual
+ * known attack types to a guess from typing. A known immunity is evidence. */
+static uint32_t incoming_effectiveness(void* sf, void* enemy, void* candidate,
+                                       uint32_t types, uint32_t item, int gravity) {
+    uint32_t count = B2_GetBattleMonMoveCount(enemy);
+    uint32_t ability = B2_GetBattleMonStat(enemy, 0x11);
+    uint32_t worst = 0;
+    int known = 0;
+    for (uint32_t i = 0; i < count; ++i) {
+        uint32_t move = B2_MoveGetID(enemy, i);
+        if (!ai_opp_move_is_known(sf, enemy, i, move) || !B2_PML_MoveIsDamaging(move)) continue;
+        known = 1;
+        uint32_t type = converted_type(B2_PML_MoveGetType(move), ability);
+        if (move == MOVE_WEATHER_BALL) {
+            static const uint8_t weatherTypes[] = {TYPE_NORMAL, TYPE_FIRE, TYPE_WATER, TYPE_ICE, TYPE_ROCK};
+            uint32_t weather = B2_ServerEvent_GetWeather(sf);
+            if (weather < 5) type = weatherTypes[weather];
+        }
+        uint32_t eff = incoming_type(type, move, enemy, candidate, types, item, gravity);
+        if (eff > worst) worst = eff;
+    }
+    if (known) return worst;
+    uint32_t pair = B2_GetPokeType(enemy);
+    uint32_t first = incoming_type(B2_PokeTypePair_GetType1(pair), 0, enemy, candidate,
+                                   types, item, gravity);
+    if (B2_PokeTypePair_IsMonotype(pair)) return first;
+    uint32_t second = incoming_type(B2_PokeTypePair_GetType2(pair), 0, enemy, candidate,
+                                   types, item, gravity);
+    return first > second ? first : second;
+}
+
 static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyMon, uint32_t enemyTypePair) {
     if (B2_IsFainted(candMon)) return 0;
     uint32_t moveCount = B2_GetBattleMonMoveCount(candMon);
@@ -842,13 +903,13 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
     uint32_t mySide = B2_GetSideFromMonID(B2_GetMonID(candMon));
     uint32_t rockEff = 0u;
     if (B2_CheckSideCondition(sf, mySide, 8u /* STEALTH_ROCK */) != 0u)
-        rockEff = calc_type_eff_vs_mon(TYPE_ROCK, 0u, 0u, candTypePair);
+        rockEff = calc_type_eff_vs_mon(TYPE_ROCK, 0u, 0u, candTypePair, 0);
     uint32_t spLayers = B2_GetSideConditionCount(sf, mySide, 6u /* SPIKES */);
     uint32_t t1 = B2_PokeTypePair_GetType1(candTypePair);
     uint32_t t2 = B2_PokeTypePair_GetType2(candTypePair);
-    int grounded = (t1 != TYPE_FLYING && t2 != TYPE_FLYING &&
-                    candAbil != ABIL_LEVITATE && candAbil != ABIL_EELEVATE &&
-                    candItem != 541u /* Air Balloon */);
+    int gravity = bai_gravity();
+    int grounded = bai_grounded(candItem, gravity, t1 == TYPE_FLYING || t2 == TYPE_FLYING ||
+                                candAbil == ABIL_LEVITATE || candAbil == ABIL_EELEVATE);
     int32_t hazDmg = bai_hazard_damage(maxHP, rockEff, spLayers, grounded,
                                        candItem == 814u /* Boots */ || candAbil == 98 /* Magic Guard */);
     if (hazDmg >= curHP) return 1u;
@@ -867,18 +928,10 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
         }
 
         uint32_t origType = B2_PML_MoveGetType(moveId);
-        uint32_t moveType = origType;
+        uint32_t moveType = converted_type(origType, candAbil);
         uint32_t bp = resolve_variable_bp(sf, candMon, enemyMon, moveId, B2_PML_MoveGetBasePower(moveId));
 
-        // -ate abilities & Normalize
-        if (origType == TYPE_NORMAL) {
-            if (candAbil == ABIL_GALVANIZE)        { moveType = TYPE_ELECTRIC; bp = B2_fixed_round(bp, 0x1333); }
-            else if (candAbil == ABIL_REFRIGERATE) { moveType = TYPE_ICE;      bp = B2_fixed_round(bp, 0x1333); }
-            else if (candAbil == ABIL_AERILATE)    { moveType = TYPE_FLYING;   bp = B2_fixed_round(bp, 0x1333); }
-            else if (candAbil == ABIL_PIXILATE)    { moveType = TYPE_FAIRY;    bp = B2_fixed_round(bp, 0x1333); }
-        } else if (candAbil == ABIL_NORMALIZE) {
-            moveType = TYPE_NORMAL;
-        }
+        if (origType == TYPE_NORMAL && moveType != origType) bp = B2_fixed_round(bp, 0x1333);
 
         // Dynamic move types
         if (moveId == MOVE_WEATHER_BALL) {
@@ -915,8 +968,9 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
             else if (refStat * 3 < myAtk * 2) bp = (bp * 3u) >> 2;
         }
 
-        uint32_t eff = calc_type_eff_vs_mon(moveType, moveId, (uint32_t)candAbil, enemyTypePair);
-        if (eff == 0 || bai_balloon_blocks(moveType, moveId, enemyItem)) continue;
+        uint32_t eff = calc_type_eff_vs_mon(moveType, moveId, (uint32_t)candAbil, enemyTypePair,
+                                            bai_ground_hits_air(moveId, enemyItem, gravity));
+        if (eff == 0 || (!gravity && bai_balloon_blocks(moveType, moveId, enemyItem))) continue;
 
         if (!moldBreaker && is_immune_by_ability(moveType, moveId, enemyMon)) {
             continue;
@@ -935,11 +989,7 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
         if (score > bestScore) bestScore = score;
     }
 
-    uint32_t et1 = B2_PokeTypePair_GetType1(enemyTypePair);
-    uint32_t et2 = B2_PokeTypePair_GetType2(enemyTypePair);
-    uint32_t e1 = calc_type_eff_vs_mon(et1, 0u, 0u, candTypePair);
-    uint32_t e2 = B2_PokeTypePair_IsMonotype(enemyTypePair) ? 0u : calc_type_eff_vs_mon(et2, 0u, 0u, candTypePair);
-    uint32_t worstIn = (e1 > e2) ? e1 : e2;
+    uint32_t worstIn = incoming_effectiveness(sf, enemyMon, candMon, candTypePair, candItem, gravity);
     return bai_rank_after_hazards(bestScore, curHP, maxHP, hazDmg, worstIn);
 }
 
@@ -963,12 +1013,12 @@ uint32_t Hook_AI_PickBestMonToSwitchInto(void* btlClient, uint8_t* candidates, u
     void* party = B2_BtlClient_GetParty(btlClient);
 
     uint8_t orderCopy[6];
-    uint16_t scores[6];
+    uint16_t scores[6], original[6];
 
     for (uint32_t i = 0; i < count; i++) {
         orderCopy[i] = candidates[i];
         void* mon = B2_GetBattleMonFromParty(party, candidates[i]);
-        scores[i] = score_candidate_mon(btlClient, mon, enemyMon, enemyTypePair);
+        original[i] = scores[i] = score_candidate_mon(btlClient, mon, enemyMon, enemyTypePair);
     }
 
     // Pass 1: find true best candidate for Illusion disguise tracking
@@ -989,7 +1039,7 @@ uint32_t Hook_AI_PickBestMonToSwitchInto(void* btlClient, uint8_t* candidates, u
     // Pass 2: score candidates with slight Illusion randomization
     for (uint32_t i = 0; i < count; i++) {
         void* mon = B2_GetBattleMonFromParty(party, candidates[i]);
-        uint16_t sc = score_candidate_mon(btlClient, mon, enemyMon, enemyTypePair);
+        uint16_t sc = original[i];
         if (sc >= 2u && B2_GetBattleMonStat(mon, 0x11) == ABIL_ILLUSION) {
             if (candidates[i] == trueTop) {
                 if (B2_BattleRandom(100) > 50) {
@@ -1082,7 +1132,12 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
     for (uint32_t i = 0; i < moveCnt; i++) {
         uint32_t pp = B2_GetMovePP(selfMon, i);
         uint32_t pmid = B2_MoveGetID(selfMon, i);
-        if (!is_pivot_move(pmid)) continue;
+        if (!is_pivot_move(pmid) || !pp || B2_Unselectable(btlClient, selfMon, pmid, 0)) continue;
+        if (pmid == MOVE_PARTING_SHOT && !has_mold_breaker(selfMon) &&
+            !B2_CheckCondition(enemyMon, 0x10)) {
+            uint32_t ability = B2_GetBattleMonStat(enemyMon, 0x11);
+            if (ability == 283u || ai_is_sound_or_bulletproof_blocked(pmid, ability)) continue;
+        }
         uint32_t dmg = (pmid == MOVE_BATON_PASS || pmid == MOVE_PARTING_SHOT)
                            ? 0u
                            : Hook_AI_CalcDamage(sf, myID0, enemyID0, pmid, 1, 0);
@@ -1104,6 +1159,7 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
         for (uint32_t m = 0; m < moveCnt; m++) {
             if (B2_GetMovePP(selfMon, m) == 0) continue;
             uint32_t mid = B2_MoveGetID(selfMon, m);
+            if (B2_Unselectable(btlClient, selfMon, mid, 0)) continue;
             uint32_t dmg = Hook_AI_CalcDamage(sf, myID, oppID, mid, 1, 0);
             if ((int32_t)(dmg << 1) >= (int32_t)oppCurHP) return 0; // Can 2HKO -> stay in!
             if (dmg > maxDmg) maxDmg = dmg;
@@ -1272,6 +1328,9 @@ uint32_t Hook_AI_Op46_OppOutspeedsAndKOs(void* vm, uint8_t* ai) {
 
     int32_t targetHP = B2_GetBattleMonStat(targetMon, 0x0D);
     int32_t mySpeed = B2_CalculateSpeed(sf, atk, 1);
+    uint32_t selected = *(uint16_t*)(ai + 2);
+    int ownPriority = selected ? (int)B2_MovePriority(sf, selected, atk) : 7;
+    uint32_t ability = B2_CheckCondition(targetMon, 0x10) ? 0 : B2_GetBattleMonStat(targetMon, 0x11);
 
     for (uint32_t i = 0; i < oppCount; i++) {
         void* opp = B2_GetBattleMon(sf, oppIDs[i]);
@@ -1283,8 +1342,12 @@ uint32_t Hook_AI_Op46_OppOutspeedsAndKOs(void* vm, uint8_t* ai) {
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
             if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, tgtID, mid, 1, 0);
-            if (oppSpeed > mySpeed) {
+            if (!B2_PML_MoveIsDamaging(mid)) continue;
+            int priority = (int)B2_MovePriority(sf, mid, opp);
+            if (bai_priority_blocked(priority - 7, ability) && !has_mold_breaker(opp)) continue;
+            // This turn's native speeds already include Trick Room.
+            if (bai_moves_first(priority - ownPriority, oppSpeed, mySpeed, 0)) {
+                int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, tgtID, mid, 1, 0);
                 if (B2_AIConditionalJump(vm, 6 /* LE */, targetHP, dmg, jumpOff) != 0) {
                     return *(uint32_t*)(ai + 0xC4);
                 }
@@ -1328,8 +1391,8 @@ uint32_t Hook_AI_Op68_SleepTurnsRemain(void* vm, uint8_t* ai) {
     int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
 
     if (B2_CheckCondition(atk, 2)) {
-        int32_t curTurns = (int32_t)(*((uint8_t*)atk + 0xAE)) + 1;
-        int32_t maxTurns = (int32_t)B2_Condition_GetSleepTurns((uint8_t*)atk + 0x24);
+        int32_t curTurns = (int32_t)B2_ConditionElapsed(atk, 2) + 1;
+        int32_t maxTurns = (int32_t)B2_ConditionTurns(B2_GetConditionData(atk, 2));
         B2_AIConditionalJump(vm, 0 /* LT */, curTurns, maxTurns, jumpOff);
     }
     return *(uint32_t*)(ai + 0xC4);
@@ -1421,7 +1484,16 @@ uint32_t Hook_AI_Op100_NoOppDealsThirdHP(void* vm, uint8_t* ai) {
     return *(uint32_t*)(ai + 0xC4);
 }
 
-// op 105 (0x69): Jump if any active opponent can KO user (or 2HKO if faster after setup speed boost)
+/* OV167 IsFieldEffectActive loads sField at 0x021D5A7C. TurnCheck reads
+ * conditions at +0x28 and elapsed turns at +0x48, both indexed by effect. */
+static int room_after_setup(uint32_t move) {
+    const uint32_t *field = (const uint32_t*)0x021DD8E8u;
+    int active = ((fn_u32_u32)0x021D5A75u)(1u);
+    return bai_next_room(active, B2_ConditionTurns(field[0x28 / 4 + 1]),
+                         field[0x48 / 4 + 1], move);
+}
+
+// op 105: one setup turn, then a projected priority-zero follow-up.
 __attribute__((used, section(".text.ai_entry")))
 uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
     int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
@@ -1435,20 +1507,29 @@ uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
     uint32_t oppCount = B2_ExpandOpponents(sf, (int32_t)(pos | 0x100u), oppIDs);
 
     int32_t myHP = B2_GetBattleMonStat(atk, 0x0D);
-    int32_t myAdjSpeed = adjust_speed_for_setup_move(curMove, B2_CalculateSpeed(sf, atk, 1));
+    // Flag zero requests uninverted speed. Apply the boost before Trick Room.
+    int32_t myAdjSpeed = adjust_speed_for_setup_move(curMove, B2_CalculateSpeed(sf, atk, 0));
+    int room = room_after_setup(curMove);
+    int status = !B2_PML_MoveIsDamaging(curMove);
+    uint32_t ability = B2_CheckCondition(atk, 0x10) ? 0 : B2_GetBattleMonStat(atk, 0x11);
     uint32_t atkID = B2_GetMonID(atk);
 
     for (uint32_t i = 0; i < oppCount; i++) {
         void* opp = B2_GetBattleMon(sf, oppIDs[i]);
         uint32_t moveCnt = B2_GetBattleMonMoveCount(opp);
-        int32_t oppSpeed = B2_CalculateSpeed(sf, opp, 1);
+        int32_t oppSpeed = B2_CalculateSpeed(sf, opp, 0);
         uint32_t oppID = B2_GetMonID(opp);
-
+        int32_t hits[3] = {0, 0, 0};
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
-            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            int32_t dmg = bai_opp_ko_check_damage(
-                (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0), myAdjSpeed, oppSpeed);
+            if (!ai_opp_move_is_known(sf, opp, m, mid) || !B2_PML_MoveIsDamaging(mid)) continue;
+            // Native event includes ability modifiers. Priority zero is encoded as 7.
+            int priority = (int)B2_MovePriority(sf, mid, opp) - 7;
+            if (bai_priority_blocked(priority, ability) && !has_mold_breaker(opp)) continue;
+            int first = bai_moves_first(priority, oppSpeed, myAdjSpeed, room);
+            int32_t damage = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0);
+            bai_setup_hits(hits, damage, mid, status, first, B2_GetMovePP(opp, m));
+            int32_t dmg = hits[2];
             if (B2_AIConditionalJump(vm, 6 /* LE */, myHP, dmg, jumpOff) != 0) {
                 return *(uint32_t*)(ai + 0xC4);
             }
@@ -1501,14 +1582,7 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
             int32_t atkAbil = B2_GetBattleMonStat(atk, 0x11);
 
             if (isDamaging) {
-                if (moveType == TYPE_NORMAL) {
-                    if (atkAbil == ABIL_GALVANIZE)        moveType = TYPE_ELECTRIC;
-                    else if (atkAbil == ABIL_REFRIGERATE) moveType = TYPE_ICE;
-                    else if (atkAbil == ABIL_AERILATE)    moveType = TYPE_FLYING;
-                    else if (atkAbil == ABIL_PIXILATE)    moveType = TYPE_FAIRY;
-                } else if (atkAbil == ABIL_NORMALIZE) {
-                    moveType = TYPE_NORMAL;
-                }
+                moveType = converted_type(moveType, atkAbil);
                 if (moveId == MOVE_WEATHER_BALL) {
                     uint32_t w = B2_BattleField_GetWeather();
                     if (w == 1)      moveType = TYPE_FIRE;
@@ -1522,6 +1596,9 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
             int32_t defAbil = B2_GetBattleMonStat(def, 0x11);
             int goggles = powder && (B2_DoesMonHaveType(def, TYPE_GRASS) ||
                                      (B2_GetBattleMonHeldItem(def) & 0xFFFFu) == ITEM_SAFETY_GOGGLES);
+            if (moveType == TYPE_GROUND && (defAbil == ABIL_LEVITATE || defAbil == ABIL_EELEVATE) &&
+                bai_ground_hits_air(moveId, B2_GetBattleMonHeldItem(def) & 0xffffu, bai_gravity()))
+                defAbil = 0;
             int blocked = bai_status_or_damage_blocked(
                 moveType, isDamaging, powder,
                 (int8_t)B2_PML_MoveGetParam(moveId, 6) > 0,

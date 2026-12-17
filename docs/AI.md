@@ -65,7 +65,7 @@ Installed as the Layer 1 `battle_ai` feature (`tools/patch_features.py`).
 | `Hook_AI_Op94_TargetAttackerCat` | opcode 94 | Classify target as Phys (1) / Spec (2) from **known** moves |
 | `Hook_AI_Op96_MoveKOsCheck` | opcode 96 | Selected AI move KOs defender (`atk → def`) |
 | `Hook_AI_Op100_NoOppDealsThirdHP` | opcode 100 | No active foe has a **known** move ≥ 1/3 user max HP |
-| `Hook_AI_Op105_OppKOsOr2HKOs` | opcode 105 | Foe can KO (or 2HKO if they outspeed after setup-speed adjust) |
+| `Hook_AI_Op105_OppKOsOr2HKOs` | opcode 105 | Foe can KO before a projected normal-priority follow-up |
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)
 
@@ -102,7 +102,7 @@ Q12 scale (`0x1000` = 1.0×), including:
   of one base power while the user is conscious.
 - The forecast, switch evaluator and battle display all check the target’s
   Air Balloon. Ground moves fail against it even with Mold Breaker.
-  Thousand Arrows bypasses the Balloon.
+  Gravity and Thousand Arrows bypass the Balloon. Earth Eater still blocks Ground attacks unless the attacker bypasses the ability.
 - Conditional 2×: Venoshock, Hex, Facade, Wake-Up Slap / Dream Eater, Brine,
   Acrobatics, Retaliate, Weather Ball (in weather), Payback / Avalanche /
   Revenge (if slower), Stomping Tantrum / Temper Flare (prior fail)
@@ -136,7 +136,7 @@ churn alone. `ai_reset_revealed_moves()` (from battle exit in `battle_info.c`)
 clears the ServerFlow pointer so the next battle starts clean.
 
 Opcodes that walk the opponent’s moves (**46, 66, 94, 100, 105**) all go through
-this filter. The AI’s **own** selected move (e.g. opcode 96 KO check) does not.
+this filter. The bench ranking uses the same filter. The AI’s **own** selected move (e.g. opcode 96 KO check) does not.
 
 ## Hazard-aware switch ranking
 
@@ -153,9 +153,15 @@ Per candidate (`score_candidate_mon`):
    type / STAB / Technician / -ate / Normalize / Weather Ball / Natural Gift /
    Techno Blast / Body Press / Foul Play / Tinted Lens / Heatproof / Thick Fat /
    etc.
-4. Fold offensive score + remaining HP + worst incoming STAB-ish effectiveness
-   through `bai_rank_after_hazards` (survivors never sit in the lethal tier;
-   low HP after rocks is heavily down-ranked).
+4. Estimate incoming risk using the worst effectiveness among known damaging
+   moves. Include visible weather, type conversions and immunities. If no
+   attack is known, use the foe’s types. A known attack that deals zero
+   counts as evidence. This is a type estimate. Bench Pokémon have no active
+   battler slot for a full damage simulation.
+5. Combine offense, HP after hazards and incoming risk with
+   `bai_rank_after_hazards`. Gravity grounds airborne entrants for Spikes.
+   Boots and Magic Guard still prevent hazard damage. The Illusion pass
+   reuses these scores.
 
 Illusion: track the second-best index as disguise when the top mon has Illusion;
 a second pass may randomly nudge Illusion scores without demoting a survivor
@@ -176,9 +182,10 @@ exists (thresholds at ~10%, ~20%, ~33% of max HP with random rolls).
 
 `should_switch_non_choiced`:
 
-1. If a **usable** pivot exists (U-turn / Volt Switch / Flip Turn / Parting Shot /
-   Baton Pass with PP, and damaging pivots not immune), **do not** hard-switch.
-2. If any foe can be 2HKO’d by a current move, stay in.
+1. A pivot with PP must pass the native client selection check, including
+   Taunt, Disable and Torment. Damaging pivots must deal damage. Parting Shot
+   also checks Soundproof and Good as Gold. A usable pivot vetoes a hard switch.
+2. If a selectable attack can 2HKO any foe, stay in.
 3. Otherwise, if max damage is a small fraction of foe max HP, chance to switch
    rises with turns on field (stricter thresholds for slightly better damage).
 4. Only switch if `CheckIfMonToSwitchToWithSE` finds a worthwhile replacement.
@@ -214,10 +221,22 @@ Then the original “target is ally?” conditional jump still runs.
 
 ## Setup-aware KO risk (opcode 105)
 
-Before comparing foe damage to user HP, user speed is adjusted as if the
-**current** setup move already applied (e.g. Agility / Shell Smash / Dragon Dance
-/ Quiver Dance / …). If the foe still outspeeds that adjusted speed, damage is
-doubled in the check (treat as getting hit twice before the user’s next action).
+The first hit can land during setup. A second can land before the AI’s
+projected normal-priority follow-up. The forecast applies the boost to raw
+Speed, then compares the native move priority and the next turn’s Trick Room
+state. Trick Room can expire, start or be cancelled during setup. A Speed
+tie alone does not guarantee a second hit. Opcode 46 uses current move
+priority and the engine’s already adjusted Speed for the current turn.
+
+Each foe gets its own two-hit estimate. A move with one PP can contribute
+once. The strongest legal pair can mix attacks. Sucker Punch cannot hit a
+status setup on the first turn. Fake Out and First Impression cannot repeat
+on the second. The estimate assumes the boost succeeds and uses current damage
+estimates. It does not simulate every intervening effect or sum doubles partners.
+
+Opcode 68 reads the packed sleep condition and the elapsed counter separately.
+The ROM verifier checks the overlay functions and field offsets these forecasts
+use in both builds.
 
 ## Policy contracts (pure helpers)
 

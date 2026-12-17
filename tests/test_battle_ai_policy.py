@@ -101,14 +101,42 @@ static void test_ko_and_setup_speed(void) {
     assert(bai_move_kos_defender(80, 70));
     assert(!bai_move_kos_defender(70, 80));
 
-    assert(bai_opp_ko_check_damage(40, 100, 120) == 80); /* foe faster → 2HKO window */
-    assert(bai_opp_ko_check_damage(40, 120, 100) == 40);
+    int32_t hits[3] = {0};
+    bai_setup_hits(hits, 40, 420, 1, bai_moves_first(1, 100, 120, 0), 2);
+    assert(hits[2] == 80); /* Ice Shard beats a boosted 120 Speed user. */
+    int32_t normal[3] = {0};
+    bai_setup_hits(normal, 40, 33, 1, bai_moves_first(0, 100, 120, 0), 2);
+    assert(normal[2] == 40);
+    bai_setup_hits(normal, 36, 389, 1, 1, 2);
+    assert(normal[2] == 76); /* Tackle then Sucker Punch, never two Suckers. */
+    int32_t limited[3] = {0};
+    bai_setup_hits(limited, 80, 420, 1, 1, 0);
+    assert(!limited[2]);
+    bai_setup_hits(limited, 42, 420, 1, 1, 1);
+    assert(limited[2] == 42);
+    bai_setup_hits(limited, 30, 33, 1, 0, 3);
+    assert(limited[2] == 72);
+    int32_t conditional[3] = {0};
+    bai_setup_hits(conditional, 35, 389, 1, 1, 3);
+    assert(!conditional[0] && conditional[2] == 35);
+    bai_setup_hits(conditional, 40, 252, 1, 1, 3);
+    assert(conditional[2] == 75);
+    assert(bai_next_room(1, 5, 3, 349));
+    assert(!bai_next_room(1, 5, 4, 349));
+    assert(bai_next_room(0, 0, 0, 433));
+    assert(!bai_next_room(1, 5, 1, 433));
+    assert(!bai_moves_first(0, 120, 120, 1));
+    assert(!bai_moves_first(-1, 100, 120, 1));
+    assert(bai_moves_first(1, 150, 120, 1));
+    assert(bai_priority_blocked(1, 296) && !bai_priority_blocked(0, 296));
+    assert(bai_priority_blocked(1, 214) && bai_priority_blocked(1, 219));
 
     assert(bai_setup_speed_boost_kind(97) == BAI_SPEED_BOOST_DOUBLE); /* Agility */
     assert(bai_setup_speed_boost_kind(349) == BAI_SPEED_BOOST_PLUS_50); /* DD */
     assert(bai_setup_speed_boost_kind(872) == BAI_SPEED_BOOST_PLUS_50); /* Aqua Step */
-    assert(bai_opp_ko_check_damage(60, bai_adjust_speed_for_setup(bai_setup_speed_boost_kind(872), 100), 120) == 60);
-    assert(bai_opp_ko_check_damage(60, 100, 120) == 120);
+    int speed = bai_adjust_speed_for_setup(bai_setup_speed_boost_kind(872), 100);
+    assert(!bai_moves_first(0, 120, speed, 0));
+    assert(bai_moves_first(0, 120, speed, 1));
     assert(bai_setup_speed_boost_kind(33) == BAI_SPEED_BOOST_NONE);
     assert(bai_adjust_speed_for_setup(BAI_SPEED_BOOST_DOUBLE, 100) == 200);
     assert(bai_adjust_speed_for_setup(BAI_SPEED_BOOST_PLUS_50, 100) == 150);
@@ -147,6 +175,14 @@ static void test_reveal_memory(void) {
 }
 
 int main(void) {
+    assert(!bai_grounded(541, 0, 0));
+    assert(bai_grounded(541, 1, 0));
+    assert(bai_grounded(278, 0, 1));
+    assert(!bai_grounded(0, 0, 1));
+    assert(bai_grounded(0, 1, 1));
+    assert(bai_ground_hits_air(614, 541, 0));
+    assert(bai_ground_hits_air(89, 541, 1));
+    assert(!bai_ground_hits_air(89, 541, 0));
     assert(bai_balloon_blocks(4, 89, 541));
     assert(!bai_balloon_blocks(4, 614, 541));
     assert(!bai_balloon_blocks(4, 89, 0));
@@ -183,6 +219,11 @@ class BattleAIPolicyTests(unittest.TestCase):
                       'src/battle_ai.c', 'src/battle_ai_policy.c'):
             self.assertIn(claim, faq)
         self.assertNotIn('src/ai_overhaul.c', faq)
+
+    def test_sleep_duration_uses_packed_condition(self):
+        source = (ROOT / 'src/battle_ai.c').read_text()
+        self.assertIn('B2_ConditionTurns(B2_GetConditionData(atk, 2))', source)
+        self.assertIn('B2_ConditionElapsed(atk, 2) + 1', source)
 
     def test_forecast_and_bench_share_hp_and_item_rules(self):
         source = (ROOT / 'src/battle_ai.c').read_text()
@@ -222,6 +263,105 @@ int main(void) {
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / 'weather'
             subprocess.run(['clang', '-std=c11', '-x', 'c', '-', '-o', str(binary)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
+    def test_switch_hooks_with_controlled_opponents(self):
+        # Compile the actual switch decisions with the overlay calls replaced.
+        source = (ROOT / 'src/battle_ai.c').read_text()
+
+        def function(name):
+            start = source.index(name)
+            return source[start:source.index('\n}', start) + 2]
+
+        program = r'''
+#include <stdint.h>
+#include <assert.h>
+#include "battle_ai_policy.h"
+static uint16_t foe[180], self[180];
+static int fixture_blocked, fixture_ability, fixture_move, fixture_pp, fixture_damage, fixture_revealed, fixture_mode, fixture_replacement;
+#define B2_Server_GetServerFlow(server) (server)
+#define B2_GetMonPos(sf,id) 0
+#define B2_ExpandOpponents(sf,pos,ids) ((ids)[0]=0, 1)
+#define B2_GetBattleMonMoveCount(mon) 1
+#define B2_GetMonID(mon) 0
+#define B2_GetMovePP(mon,i) fixture_pp
+#define B2_MoveGetID(mon,i) fixture_move
+#define B2_Unselectable(client,mon,id,msg) fixture_blocked
+#define B2_CheckCondition(mon,id) 0
+#define B2_GetBattleMonStat(mon,id) fixture_ability
+#define B2_GetBattleMon(sf,id) foe
+#define B2_BattleRandRange(a,b) 1
+#define B2_CheckIfMonToSwitchToWithSE(c,e,t) fixture_replacement
+#define Hook_AI_CalcDamage(sf,a,d,m,t,r) fixture_damage
+#define has_mold_breaker(mon) 0
+#define ai_is_sound_or_bulletproof_blocked(m,a) ((a)==43)
+#define B2_PML_MoveIsDamaging(m) ((m)!=575)
+#define B2_PML_MoveGetType(m) ((m)==89 ? TYPE_GROUND : TYPE_ICE)
+#define B2_ServerEvent_GetWeather(sf) 0
+#define ai_opp_move_is_known(sf,mon,i,m) bai_move_is_known(fixture_mode,fixture_pp,fixture_revealed,0)
+#define is_immune_by_ability(t,m,c) 0
+#define B2_GetPokeType(mon) TYPE_NORMAL
+#define B2_PokeTypePair_GetType1(pair) (pair)
+#define B2_PokeTypePair_GetType2(pair) (pair)
+#define B2_PokeTypePair_IsMonotype(pair) 1
+#define calc_type_eff_vs_mon(t,m,a,d,g) ((t)==TYPE_ICE && (d)==TYPE_DRAGON ? 4 : 3)
+''' + source[source.index('enum {'):source.index('};', source.index('MOVE_FLIP_TURN')) + 2]
+        for name in ['static int is_pivot_move(', 'static uint32_t should_switch_non_choiced(',
+                     'static uint32_t converted_type(', 'static uint32_t incoming_type(',
+                     'static uint32_t incoming_effectiveness(']:
+            program += '\n' + function(name)
+        program += r'''
+int main(void) {
+    void *server[3] = {0}, *client = server;
+    foe[7] = foe[8] = 100;
+    self[0x146/2] = 3;
+    fixture_move = MOVE_PARTING_SHOT;
+    fixture_pp = fixture_replacement = 1;
+    assert(!should_switch_non_choiced(&client, self, foe));
+    fixture_blocked = 1; /* Native Taunt / Disable rejection releases the pivot veto. */
+    assert(should_switch_non_choiced(&client, self, foe));
+    fixture_replacement = 0;
+    assert(!should_switch_non_choiced(&client, self, foe));
+    fixture_replacement = 1;
+    fixture_blocked = 0;
+    fixture_ability = 283;
+    assert(should_switch_non_choiced(&client, self, foe));
+    fixture_ability = 0;
+    fixture_move = MOVE_VOLT_SWITCH;
+    assert(should_switch_non_choiced(&client, self, foe));
+    fixture_damage = 10;
+    assert(!should_switch_non_choiced(&client, self, foe));
+    fixture_blocked = 1;
+    fixture_damage = 100; /* Disabled damage cannot veto a hard switch either. */
+    assert(should_switch_non_choiced(&client, self, foe));
+
+    fixture_move = 58; /* Ice Beam on a Normal-type opponent. */
+    fixture_mode = BAI_DIFF_EASY;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
+    fixture_mode = BAI_DIFF_NORMAL;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
+    fixture_revealed = 1;
+    int weak = incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0);
+    int safe = incoming_effectiveness(0, foe, self, TYPE_NORMAL, 0, 0);
+    assert(weak == 4 && safe == 3);
+    assert(bai_rank_after_hazards(100,100,100,12,weak) <
+           bai_rank_after_hazards(100,100,100,12,safe));
+    fixture_revealed = 0;
+    fixture_mode = BAI_DIFF_CHALLENGE;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 4);
+    fixture_pp = 0;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
+    fixture_pp = 2;
+    fixture_move = 89;
+    assert(incoming_effectiveness(0, foe, self, TYPE_NORMAL, 541, 0) == 0);
+    assert(incoming_effectiveness(0, foe, self, TYPE_NORMAL, 541, 1) == 3);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'switch'
+            subprocess.run(['clang', '-std=c11', '-Isrc', 'src/battle_ai_policy.c',
+                            '-x', 'c', '-', '-o', str(binary)], cwd=ROOT,
                            input=program, text=True, check=True)
             subprocess.run([str(binary)], check=True)
 

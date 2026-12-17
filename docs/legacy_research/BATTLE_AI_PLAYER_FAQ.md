@@ -16,6 +16,10 @@ All three ignore moves with no PP remaining. Battle Scan lets you check the oppo
 
 ## How does the opponent estimate Speed?
 
-The knockout forecast projects Speed after a boost. For example, a successful Aqua Step raises a Speed of 100 to 150. Against Speed 120, the forecast changes from two incoming hits to one. This estimate assumes the boost succeeds and ordinary Speed order applies. A miss, a blocked attack, priority or Trick Room can change the outcome.
+The knockout forecast projects Speed after a boost. For example, a successful Aqua Step raises a Speed of 100 to 150. Against Speed 120, the forecast changes from two incoming hits to one. That example assumes both attacks have normal priority. A revealed Ice Shard can still land twice. The forecast checks whether Trick Room will last through the next turn and assumes the boost succeeds.
+
+## Why did the opponent switch differently after I showed Ice Beam?
+
+An opponent can use attacks it knows about to rank its reserves. Once you show Ice Beam, a Pokémon weak to Ice becomes a riskier choice. A usable pivot such as Parting Shot can keep the opponent from switching directly. If Taunt prevents that move, the opponent can consider a direct switch again.
 
 See the [battle hooks](../../src/battle_ai.c), [policy functions](../../src/battle_ai_policy.c) and [host tests](../../tests/test_battle_ai_policy.py).

@@ -99,6 +99,21 @@ def main():
     hooks = collect_hooks(features)
     verify_ability_slot(r_enh, with_redux)
 
+    # The battle hooks call these Thumb functions and use the field layout
+    # from OV167. Refuse a new base that moves the field or changes its ABI.
+    battle = r_enh.loadArm9Overlays([167])[167]
+    for addr, signature in (
+        (0x021B47B8, 'f0b585b0151c071c0e1c1c1c'),  # IsUnselectableMove
+        (0x021A0380, 'f8b50d1c061c281c0621171c'),  # ServerEvent_GetMovePriority
+        (0x021BBB14, '89004018c06970474018ac30'),  # condition and elapsed counter
+        (0x021CE33C, '0fb400984107c005490f800e'),  # Condition_GetTurns
+        (0x021D5A74, '011c0148014b1847e8d81d02'),  # IsFieldEffectActive + sField
+        (0x021D5DBE, '281c28300068f8f7bafa0028'),  # conditions at +0x28
+        (0x021D5DCC, 'a96c491ca96481420fd3a868'),  # elapsed turns at +0x48
+    ):
+        offset = addr - battle.ramAddress
+        assert battle.data[offset:offset + 12] == bytes.fromhex(signature), f'Battle AI ABI drift at {addr:#x}'
+
     # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)

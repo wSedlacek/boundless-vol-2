@@ -4,12 +4,21 @@ Source review and host-side policy examples only. No emulator runs. The native
 scripts still choose moves. A forecast defect can change a score without
 changing the final action.
 
-## First change to try
+## Implementation status
+
+The four changes below are implemented in the shared NDS battle hooks.
+[Policy and switch tests](../../tests/test_battle_ai_policy.py) cover the
+original failures. The switch estimate uses type effectiveness after
+checking known moves. It does not claim an exact knockout against a
+reserve. See [the implementation guide](../../docs/AI.md) for the current
+rules. The examples below describe the original findings and test design.
+
+## Original setup finding
 
 Make setup risk respect turn order. A Pokémon with 75 HP considers Dragon
 Dance. After the boost its Speed is 120 against 100. A revealed Ice Shard
 does 40 damage. If the user follows up with a normal-priority attack, it can
-take 80 damage before it attacks. The current helper returns 40. Quick Attack
+take 80 damage before it attacks. The original helper returned 40. Quick Attack
 has the same problem. An ordinary attack should still return 40 here.
 
 [Opcode 105](../../src/battle_ai.c) filters moves through
@@ -27,7 +36,7 @@ turn. Whitney’s Farigiraf and Will’s Bronzong provide real Trick Room sets.
 The [Run & Bun notes](run_and_bun.md) make avoiding obvious mistakes the
 goal. There is no need to raise enemy stats or expose more information.
 
-## Next decisions
+## Other original findings
 
 1. **Verify the pivot can execute.** The non-Choice switch hook treats Parting
    Shot with PP as a way out even when the user is Taunted. That vetoes a

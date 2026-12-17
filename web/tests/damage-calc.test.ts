@@ -159,6 +159,12 @@ describe('Gen 5 Damage Calculator engine', () => {
     );
     expect(underGravity.immune).toBe(false);
     expect(underGravity.eff).toBe(2);
+    const hit = (ab: string, gravity: boolean) => calculateDamage(
+      GARCHOMP, makeSide({ ab: 'Rough Skin' }), BRONZONG, makeSide({ ab }), eq, makeField({ gravity }),
+    );
+    expect(hit('Eelevate', false).immune).toBe(true);
+    expect(hit('Eelevate', true).immune).toBe(false);
+    expect(hit('Earth Eater', true).immune).toBe(true);
   });
 
   it('applies Huge Power and Crit bypassing Reflect and negative Atk stages', () => {
