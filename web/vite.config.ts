@@ -216,8 +216,8 @@ export default defineConfig({
   define: { __GUIDE_ENCOUNTERS__: JSON.stringify(encounterIndex()) },
   base: '/',
   test: {
-    // Avoid timing the search index while dozens of other workers start up.
-    maxWorkers: 4,
+    // Keep the cold search-index budget independent of concurrent worker startup on CI.
+    maxWorkers: process.env['CI'] ? 1 : 4,
     include: ['tests/**/*.test.ts'],
     alias: { 'bun:test': 'vite-plus/test' },
   },

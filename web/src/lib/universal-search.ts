@@ -135,26 +135,28 @@ const CATEGORY_PREFIXES: Record<string, ConcreteSearchCategory> = {
   'guide:': 'section',
 };
 
-/** Normalize strings for diacritic-, punctuation-, and case-insensitive search. */
-export function normalizeSearchText(raw: unknown): string {
-  return String(raw ?? '')
+// Most guide fields are ASCII. Only pay for decomposition and gender
+// expansion when the input can contain accents or symbols.
+function foldSearchText(raw: unknown, compact: boolean): string {
+  const text = String(raw ?? '');
+  if (!/\P{ASCII}/u.test(text)) return text.toLowerCase();
+  return text
     .normalize('NFD')
     .replaceAll(/[\u0300-\u036F]/g, '')
-    .replaceAll('♀', ' f ')
-    .replaceAll('♂', ' m ')
-    .toLowerCase()
+    .replaceAll('♀', compact ? 'f' : ' f ')
+    .replaceAll('♂', compact ? 'm' : ' m ')
+    .toLowerCase();
+}
+
+/** Normalize strings for diacritic-, punctuation-, and case-insensitive search. */
+export function normalizeSearchText(raw: unknown): string {
+  return foldSearchText(raw, false)
     .replaceAll(/[^a-z0-9#]+/g, ' ')
     .trim();
 }
 
 export function compactSearchText(raw: unknown): string {
-  return String(raw ?? '')
-    .normalize('NFD')
-    .replaceAll(/[\u0300-\u036F]/g, '')
-    .replaceAll('♀', 'f')
-    .replaceAll('♂', 'm')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '');
+  return foldSearchText(raw, true).replaceAll(/[^a-z0-9]+/g, '');
 }
 
 /** Decode minimal HTML entities and strip tags from static section headers. */
