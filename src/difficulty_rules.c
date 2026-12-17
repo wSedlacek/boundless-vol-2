@@ -261,6 +261,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
 // Replaces Collection AL[6] @ 0x02232088 (Collection_GetOptionFlags):
 // - Uninitialized saves default to 0x1700 (BATTLE INFO ON + SHINY SPARKLE, DEXNAV SHINY & SHINY ODDS hard-locked ON).
 // - Initialized saves mask off bits 6..9 (COLOR THEME storage) and always force bits 8, 9 & 10 ON.
+// - Bit 4 (Collection fast overworld) is always cleared. FAST BATTLES is bit 5 only.
 __attribute__((used))
 uint32_t c_hook_collection_get_option_flags(void) {
     uint16_t* cfg = bb2_get_config_ptr();
@@ -268,7 +269,7 @@ uint32_t c_hook_collection_get_option_flags(void) {
     if (cfg) {
         uint16_t raw = cfg[1];
         if ((raw & 7u) == 1u) {
-            flags = (((uint32_t)raw >> 3) & ~(0xFu << 6)) | (1u << 8) | (1u << 9) | (1u << 10);
+            flags = (((uint32_t)raw >> 3) & ~((0xFu << 6) | (1u << 4))) | (1u << 8) | (1u << 9) | (1u << 10);
         }
     }
     return flags;

@@ -86,8 +86,8 @@ static const char kOptExtStrs[] =
     "\0"                                                                                   // 0x29 (color label)
     "BAG AUTO-SORT\0"                                                                      // 0x2A
     "Automatically sorts Bag pockets on\nopen using your preferred sort order.\0"          // 0x2B
-    "FAST SPEED\0"                                                                         // 0x2C
-    "2X overworld and battle anims.\0";                                                    // 0x2D
+    "FAST BATTLES\0"                                                                       // 0x2C
+    "2X battle animations.\0";                                                             // 0x2D
 
 static const char kOptColorLabels[] =
     "< BLUE >\0< BLUE >\0< PINK >\0< RED >\0< GREEN >\0"
@@ -184,7 +184,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     src_rows[num_rows++] = 3u;    // SOUND
     src_rows[num_rows++] = 4u;    // BUTTON MODE
     src_rows[num_rows++] = 0xFEu; // INSTANT UI (bits 1..3: Instant Text + HP/EXP)
-    src_rows[num_rows++] = 0xFDu; // FAST SPEED (bits 4..5: 2X Overworld + Battle Anims)
+    src_rows[num_rows++] = 0xFDu; // FAST BATTLES (bit 5: 2X battle anims; bit 4 overworld stays off)
     if (ov140_has_3d_backdrops()) {
         src_rows[num_rows++] = 15u;   // 3D BACKDROPS (!bit 11)
     }
@@ -466,7 +466,7 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     uint32_t flags = B2_Collection_GetOptionFlags();
 
     uint8_t instant_ui = ((flags & 1u) != 0u && (flags & 0x0Eu) != 0u) ? 1u : 0u;
-    uint8_t fast_speed = ((flags & 1u) != 0u && (flags & 0x30u) != 0u) ? 1u : 0u;
+    uint8_t fast_battles = ((flags & 1u) != 0u && (flags & 0x20u) != 0u) ? 1u : 0u;
     uint8_t bd3d       = (uint8_t)(((flags >> 11) & 1u) ^ 1u);
     uint8_t binfo      = (uint8_t)((flags >> 12) & 1u);
     uint8_t ow_enc     = (uint8_t)get_cfg_bit(BB2_CFG0_OW_ENC_OFF_BIT, 1u);
@@ -481,7 +481,7 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     }
     uint32_t ei = 0u;
     ext[ei++] = instant_ui;
-    ext[ei++] = fast_speed;
+    ext[ei++] = fast_battles;
     if (ov140_has_3d_backdrops()) {
         ext[ei++] = bd3d;
     }
@@ -533,10 +533,10 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     uint32_t flags = (1u << 10) | (((rawColor ^ 0xCu) & 0xFu) << 6);
     uint32_t ei = 0u;
     uint8_t instant_ui = ext[ei++];
-    uint8_t fast_speed = ext[ei++];
+    uint8_t fast_battles = ext[ei++];
     if (instant_ui) flags |= 0x0Eu;
-    if (fast_speed) flags |= 0x30u;
-    if (instant_ui || fast_speed) flags |= 0x01u;
+    if (fast_battles) flags |= 0x20u; // bit 5: battle anims. Bit 4 (overworld) stays clear.
+    if (instant_ui || fast_battles) flags |= 0x01u;
     if (ov140_has_3d_backdrops()) {
         if (ext[ei++] == 0u) flags |= (1u << 11);
     } else {
