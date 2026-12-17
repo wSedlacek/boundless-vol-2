@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Boundless quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # HEAD is GitHub's test merge. Its first parent is the base branch.
+      # Keep the job itself unconditional so required checks always report.
+      - name: Detect guide changes
+        id: guide
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- web tools/guide docs/redux/guide_assets.zip \
+              docs/redux/rom_ani.bin patches/manifest.json .github/workflows Makefile; then
+            echo 'unchanged=true' >> "$GITHUB_OUTPUT"
+          else
+            test "$?" -eq 1
+          fi
+
+      - name: Lint Python
+        uses: astral-sh/ruff-action@v3
+        with:
+          version: '0.17.7'
+          args: check --select E9,F63,F7,F82
+          src: tools tests research
+
+      - name: Check ARM sources, JSON and ROM-free tests
+        run: make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.guide.outputs.unchanged != 'true'
+        with:
+          bun-version: '1.4.4'
+
+      - name: Install xdelta3 for VCDIFF tests
+        if: steps.guide.outputs.unchanged != 'true'
+        run: |
+          if ! sudo apt-get install -y --no-install-recommends xdelta3; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends xdelta3
+          fi
+
+      - name: Test and typecheck the guide
+        if: steps.guide.outputs.unchanged != 'true'
+        run: |
+          python3 tools/guide/export_web_data.py --unpack --web web
+          cd web
+          bun install --frozen-lockfile
+          bun test
+          bun run check
