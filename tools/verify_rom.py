@@ -20,7 +20,7 @@ from tools.build_patch import (
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
     build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
     build_bw1_trainer_card_assets, build_bw1_mini_sprite_assets,
-    build_bw1_fly_assets, build_bw1_xtransceiver_assets,
+    build_bw1_fly_assets,
 )
 from tools.workspace import find_vanilla_black1
 from tools.patch_features import (
@@ -472,11 +472,18 @@ def main():
     assert bytes(n168_enh.files[37]) == exp_w2_sb, 'a/1/6/8[37] White 2 Boy BW1/BW2 style BMD0 mismatch!'
     assert bytes(n168_enh.files[38]) == exp_w2_sg, 'a/1/6/8[38] White 2 Girl BW1/BW2 style BMD0 mismatch!'
 
+    # Check both portrait sets directly against Black, independently of the builder.
+    bw1_calls = ndspy.narc.NARC(r_bw1.files[r_bw1.filenames.idOf('a/1/3/1')])
+    call_assets = [bw1_calls.files[i] for i in (
+        19, 26, 27, 47, 48, 49, 50,  # Hilbert
+        20, 28, 29, 51, 52, 53, 54,  # Hilda
+    )]
+    assert len(ndspy.narc.NARC(r_col.files[f_col['a/1/3/2']]).files) == 201
     for narc_path, exp_extra in (
         ('a/0/3/0', build_bw1_mini_sprite_assets(r_bw1)),
         ('a/0/3/9', build_bw1_trainer_card_assets(ndspy.narc.NARC(r_col.files[f_col['a/0/3/9']]), r_bw1)),
         ('a/1/1/6', build_bw1_fly_assets(r_bw1)),
-        ('a/1/3/2', build_bw1_xtransceiver_assets(r_bw1)),
+        ('a/1/3/2', call_assets),
     ):
         ne = ndspy.narc.NARC(r_enh.files[f_enh[narc_path]])
         nc = ndspy.narc.NARC(r_col.files[f_col[narc_path]])

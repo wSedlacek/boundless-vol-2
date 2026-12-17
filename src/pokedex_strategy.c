@@ -160,6 +160,7 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 #define DEX_OV298_NavGetHold          ((fn_u32_ptr)0x021A14F9u)
 #define DEX_OV298_InfoOnMonChangeOrig ((fn_void_3ptr)0x021A2CD9u)
 #define DEX_OV298_InfoPostInitOrig    ((fn_void_3ptr)0x021A3129u)
+#define DEX_OV298_BlendStartOut       ((fn_void_ptr)0x0219FE65u)
 #define DEX_OV298_InfoEndHookOrig     ((fn_void_3ptr)0x021A3125u)
 
 // Overlay 302 (Zukan Top Controller)
@@ -434,7 +435,7 @@ typedef struct {
     uint8_t  evo_modal;      // 1 when full-screen Top EVOLUTIONS browser is open (for 3+ branch lines like Eevee)
     uint8_t  evo_modal_top;  // Top visible scroll index inside EVOLUTIONS browser
     uint8_t  info_page;      // 0=Combat Overview (Stats/Abilities/Weak/Evo), 1=Matchups & Details (SELECT toggle)
-    uint8_t  btm_icons_defer; // 1 while MOVES is fading in/out so bottom OAM icons never float over black
+    uint8_t  btm_icons_defer; // 1 while MOVES is fading in so bottom OAM icons never float over black
     // Native BW2 GFL_CLACT sprite handles for official a/0/8/2 Type & Category icons
     uint32_t pltt_sub;
     uint32_t pltt_main;
@@ -3572,15 +3573,6 @@ void c_hook_dex_detail_on_button(void* tab_mgr, void* common_work, uint32_t btn_
             s_form_has_override = 0u;
         }
     }
-    // Hide bottom MOVES category OAM sprites immediately on tab-switch or exit so they never float
-    // over black while MAIN BLDCNT fades BGs (MAIN OBJ is excluded from fade to keep nav bar bright!)
-    if (s_dex.active && s_is_moves_tab) {
-        if (btn_ret == 1u || btn_ret == 2u || btn_ret == 10u || btn_ret == 11u ||
-            (btn_ret >= 5u && btn_ret <= 9u) || (btn_ret >= 14u && btn_ret <= 18u)) {
-            s_dex.btm_icons_defer = 1u;
-            set_btm_icons_visible(0u);
-        }
-    }
     if (btn_ret == 5u && detail_work) {
         *(uint32_t*)((uint8_t*)detail_work + 0x28u) = 5u;
     }
@@ -4094,6 +4086,20 @@ void c_hook_dex_info_keys(void* common_work, void* tab_work, void* param) {
         redraw_panels();
         return;
     }
+}
+
+__attribute__((used))
+void c_hook_dex_info_start_out(uint32_t* main_fade, uint32_t exit_kind) {
+    // OV298 commits the transition here, after touch or key input resolves.
+    // Only Close/Return also dismiss the navigation sprites on MAIN OBJ.
+    if (s_dex.active && s_is_moves_tab) {
+        if (exit_kind == 2u) {
+            main_fade[0] |= 0x10u;
+        } else {
+            set_btm_icons_visible(0u);
+        }
+    }
+    DEX_OV298_BlendStartOut(main_fade);
 }
 
 __attribute__((used))
