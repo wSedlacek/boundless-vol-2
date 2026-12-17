@@ -432,7 +432,7 @@ export default [
   ],
   [
     '.j-dot',
-    'w-[var(--j-dot-size)] h-[var(--j-dot-size)] rounded-[50%] mt-0 bg-white [border:2px_solid_#94a3b8] shrink-0 [transition:transform_.15s,_background_.15s,_border-color_.15s,_box-shadow_.15s]',
+    'w-[var(--j-dot-size)] h-[var(--j-dot-size)] rounded-[50%] mt-0 bg-white [border:2px_solid_#94a3b8] shrink-0 transition-none',
   ],
   ['.j-lbl', 'text-[9px] font-extrabold tracking-[.02em] mt-0 leading-[1] whitespace-nowrap'],
   ['.j-step.passed .j-dot', 'bg-amber-500 border-amber-600'],

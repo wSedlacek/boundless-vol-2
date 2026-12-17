@@ -35,7 +35,7 @@ describe('atlas pin ↔ legend link parity', () => {
     );
     expect(block).toContain("closest?.('.j-step')");
     expect(block).toContain('scrollToAnchor(id');
-    expect(block).toContain('pinnedStepIdx');
+    expect(block).not.toContain('pinnedStepIdx');
     // Scrub follows absolute pointer X; scroll-spy must not overwrite fill while dragging.
     expect(block).toContain('seek(contentX(e.clientX))');
     expect(block).toContain('scrubbing && lastScrubX');

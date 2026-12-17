@@ -2474,7 +2474,7 @@ export function mountGuideEngine() {
         } catch {}
       }
       if (window._refreshJourneyBar) {
-        requestAnimationFrame(() => window._refreshJourneyBar());
+        window._refreshJourneyBar(topBeh === 'instant');
       }
       return true;
     }
@@ -2733,7 +2733,7 @@ export function mountGuideEngine() {
       } else {
         _pinActiveAnchor();
         if (window._refreshJourneyBar) {
-          window._refreshJourneyBar();
+          window._refreshJourneyBar(true);
         }
       }
       // One double-rAF check + one late catch  -  not a 3-beat jump cascade.
@@ -9649,9 +9649,6 @@ export function mountGuideEngine() {
 
     let raf = 0;
     let lastStep = -1;
-    /** While set, keep this step highlighted through lazy layout settle after a chip click. */
-    let pinnedStepIdx = -1;
-    let pinUntil = 0;
     let cachedDocH = -1;
     let cachedWinW = -1;
     let cachedYs = [];
@@ -9880,12 +9877,8 @@ export function mountGuideEngine() {
           }
           e.preventDefault();
           e.stopPropagation();
-          const idx = liveSteps().indexOf(step);
-          if (idx >= 0) {
-            pinnedStepIdx = idx;
-            pinUntil = performance.now() + 1600;
-            lastStep = -1;
-          }
+          // A distant chapter may still be loading. Its landing updates the
+          // track synchronously once the new scroll position is committed.
           if (typeof scrollToAnchor === 'function') {
             scrollToAnchor(id, {
               behavior: scrollBehavior(),
@@ -9900,7 +9893,6 @@ export function mountGuideEngine() {
       const cancelSeek = () => {
         cancelAnimationFrame(seekFrame);
         pendingSeek = 0;
-        pinnedStepIdx = -1;
       };
       globalThis.addEventListener('wheel', cancelSeek, { passive: true, signal });
       globalThis.addEventListener('keydown', cancelSeek, { signal });
@@ -10006,9 +9998,7 @@ export function mountGuideEngine() {
         }
         return;
       }
-      if (!_isFastScrolling || forceMeasure || cachedYs.length === 0) {
-        measure(!!forceMeasure);
-      }
+      measure(!!forceMeasure);
       const hdrOff = getStickyHeaderOffset();
       // Chapters dock via scroll-margin ≈ topbar−14; spy used topbar+12 and needed a wide slop.
       // Match the chapter land offset so a chip jump isn't stuck on the previous step.
@@ -10032,13 +10022,6 @@ export function mountGuideEngine() {
           if (y + spySlop >= ys[i]) {
             curIdx = i;
           }
-        }
-      }
-      if (pinnedStepIdx >= 0) {
-        if (performance.now() <= pinUntil && pinnedStepIdx < n) {
-          curIdx = pinnedStepIdx;
-        } else {
-          pinnedStepIdx = -1;
         }
       }
       if (curIdx >= n - 1) {
@@ -10102,7 +10085,6 @@ export function mountGuideEngine() {
       if (
         !scrubbing &&
         !pendingSeek &&
-        !_isFastScrolling &&
         jBar &&
         curStepEl &&
         !jBar.querySelector('.j-step:focus-visible') &&
@@ -10110,7 +10092,7 @@ export function mountGuideEngine() {
       ) {
         const targetLeft = curStepEl.offsetLeft - jBar.clientWidth / 2 + curStepEl.offsetWidth / 2;
         if (Math.abs(jBar.scrollLeft - targetLeft) > 36) {
-          if (instantScroll) {
+          if (instantScroll || _isFastScrolling) {
             jBar.scrollLeft = Math.max(0, targetLeft);
           } else {
             jBar.scrollTo({ left: Math.max(0, targetLeft), behavior: scrollBehavior() });
@@ -10149,7 +10131,6 @@ export function mountGuideEngine() {
     }
     window._refreshJourneyBar = (instant, resetSelection = false) => {
       if (resetSelection) {
-        pinnedStepIdx = -1;
         pendingSeek = 0;
       }
       update(true, Boolean(instant));

@@ -67,6 +67,8 @@ function watchLanding() {
 }
 
 export async function auditAnchors(page) {
+  await auditJourneyJump(page);
+  await page.goto('about:blank');
   await page.addInitScript(watchLanding);
   // Exceed the old 1.5s and 1.8s forced reveals. Reload the same URL with a
   // real scroll history entry, then land inside a virtualized route block.
@@ -88,4 +90,43 @@ export async function auditAnchors(page) {
     const issues = await page.evaluate(() => window.anchorIssues);
     if (issues.length) throw new Error(page.viewportSize().width + 'px ' + path + ' ' + issues.join(', '));
   }
+}
+
+// Sample both sides of the jump, including the frames while a distant chapter
+// is being prepared. A settled screenshot misses stale dots and premature fills.
+async function auditJourneyJump(page) {
+  await page.goto('/');
+  await page.waitForFunction(() => typeof window._refreshJourneyBar === 'function');
+  const issues = await page.evaluate(async () => {
+    const errors = new Set();
+    const fill = document.querySelector('#journey-fill');
+    const intro = document.querySelector('.j-step[data-sec="view-guide"]');
+    const chapter = document.querySelector('.j-step[data-sec="ch-9"]');
+    for (const target of [chapter, intro]) {
+      target.click();
+      const deadline = performance.now() + 10_000;
+      while (true) {
+        await new Promise(requestAnimationFrame);
+        const current = document.querySelector('.j-step.current');
+        const expected = scrollY === 0 ? intro : chapter;
+        if (current !== expected) errors.add('wrong milestone at ' + scrollY);
+        const dot = expected.querySelector('.j-dot').getBoundingClientRect();
+        if (Math.abs(fill.getBoundingClientRect().right - dot.left - dot.width / 2) > 1) {
+          errors.add('fill out of sync at ' + scrollY);
+        }
+        if (
+          document
+            .querySelector('.journey-inner')
+            .getAnimations({ subtree: true })
+            .some((a) => a instanceof CSSTransition && a.effect.target.matches('.j-dot'))
+        ) {
+          errors.add('dot still transitioning after jump');
+        }
+        if (target === expected) break;
+        if (performance.now() > deadline) throw new Error('journey jump timed out');
+      }
+    }
+    return [...errors];
+  });
+  if (issues.length) throw new Error(page.viewportSize().width + 'px ' + issues.join(', '));
 }
