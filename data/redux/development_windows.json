@@ -1,0 +1,33 @@
+{
+  "columns": ["parent", "bridge_move", "evolution_requirement", "latest_split"],
+  "paths": {
+    "Golduck": ["Psyduck", "Water Pulse", 33, 4],
+    "Muk": ["Grimer", "Sludge Bomb", 38, 5],
+    "Muk:1": ["Grimer:1", "Knock Off", 38, 5],
+    "Slaking": ["Vigoroth", "Slash", 36, 5],
+    "Aggron": ["Lairon", "Iron Head", 42, 6],
+    "Roserade": ["Roselia", "Giga Drain", "Shiny Stone", 4],
+    "Garchomp": ["Gabite", "Dragon Claw", 48, 7],
+    "Electivire": ["Electabuzz", "Brick Break", "Electirizer", 5],
+    "Magmortar": ["Magmar", "Fire Punch", "Magmarizer", 6],
+    "Glaceon": ["Eevee", "Take Down", "Ice Stone", 6],
+    "Porygon-Z": ["Porygon2", "Signal Beam", "Dubious Disc", 7],
+    "Gallade": ["Kirlia", "Dazzling Gleam", "Dawn Stone", 5],
+    "Stoutland": ["Herdier", "Crunch", 32, 4],
+    "Unfezant": ["Tranquill", "Wing Attack", 32, 4],
+    "Klinklang": ["Klang", "Iron Head", 44, 6],
+    "Haxorus": ["Fraxure", "Dragon Claw", 44, 6],
+    "Talonflame": ["Fletchinder", "Flame Wheel", 35, 4],
+    "Arboliva": ["Dolliv", "Seed Bomb", 35, 4],
+    "Corviknight": ["Corvisquire", "Wing Attack", 38, 5],
+    "Revavroom": ["Varoom", "Iron Head", 40, 5],
+    "Dipplin": ["Applin", "DragonBreath", "Syrupy Apple", 4],
+    "Hydrapple": ["Dipplin", "Syrup Bomb", 40, 5],
+    "Scizor": ["Scyther", "Wing Attack", "Metal Coat", 4],
+    "Pyroar": ["Litleo", "Fire Fang", 35, 4],
+    "Garbodor": ["Trubbish", "Poison Jab", 36, 5],
+    "Chesnaught": ["Quilladin", "Seed Bomb", 36, 5],
+    "Delphox": ["Braixen", "Mystical Fire", 36, 5],
+    "Greninja": ["Frogadier", "Water Pulse", 36, 5]
+  }
+}

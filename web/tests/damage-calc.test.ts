@@ -273,3 +273,39 @@ describe('Gen 5 Damage Calculator engine', () => {
     expect(ranks[1].aiScore).toBe(90);
   });
 });
+
+describe('Redux boss mechanics', () => {
+  const zone: CalcMonSpec = {
+    id: 462, name: 'Magnezone', types: [TYPE_ID.Electric, TYPE_ID.Steel],
+    baseStats: [70, 70, 115, 130, 90, 60], abilities: ['Sturdy'],
+  };
+  const eq = { id: 89, name: 'Earthquake', cat: 1, type: TYPE_ID.Ground, bp: 100 };
+  const press = { id: 776, name: 'Body Press', cat: 1, type: TYPE_ID.Fighting, bp: 80 };
+  it('keeps Jasmine’s Balloon through Mold Breaker and handles Sturdy after it pops', async () => {
+    const { trainers } = (await import('../../data/redux/trainers_johto.json')).default;
+    const mon = trainers.find(t => t.id === 1061)!.pokemon.find(p => p.species === 'Magnezone')!;
+    expect(mon.moves).toContain('Body Press');
+    const side = makeSide({ lv: mon.level, ab: mon.ability, item: mapItemNameToCalcKey(mon.item) });
+    const hit = (ab = '', field = makeField()) =>
+      calculateDamage(GARCHOMP, makeSide({ lv: 90, ab }), zone, side, eq, field);
+    expect(hit('Mold Breaker').immuneReason).toBe('Air Balloon');
+    expect(hit('', makeField({ gravity: true })).immune).toBe(false);
+    side.item = '';
+    expect(hit().koVerdict).toContain('Sturdy');
+    expect(hit().ohkoChance).toBe(0);
+    expect(hit().remMinPct).toBeGreaterThan(0);
+    expect(hit('Mold Breaker').ohkoChance).toBe(100);
+    side.item = 'focussash';
+    expect(hit('Mold Breaker').ohkoChance).toBe(0);
+    expect(hit('Mold Breaker').koTier).not.toBe('ohko');
+    expect(hit('', makeField({ stealthRock: true })).ohkoChance).toBe(100);
+    side.hpPct = 80;
+    expect(hit().ohkoChance).toBe(100);
+  });
+  it('uses the Defense stat and stage for Body Press', () => {
+    const hit = (atk, def) => calculateDamage(zone, makeSide({ stages: [0, atk, def, 0, 0, 0] }),
+      GARCHOMP, makeSide(), press, makeField()).hi;
+    expect(hit(2, 0)).toBe(hit(0, 0));
+    expect(hit(0, 2)).toBeGreaterThan(hit(0, 0));
+  });
+});

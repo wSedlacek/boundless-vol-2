@@ -27,6 +27,7 @@ import {
 import {
   TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast,
 } from './state.svelte';
+import { trainerLevel, trainerStages } from './level-caps-data';
 import { saveTrkPct, getSavedTrkPct } from './boot-sync';
 import { ensureTutorsLoaded, getTutorsSync, ensureWildHeldLoaded, getWildHeldSync } from './extras-data';
 import {
@@ -1028,7 +1029,7 @@ function _injectVBlockHtml(el, htmlStr, opts) {
     }
   }
   observeLazyImgs(el);
-  if (typeof applyDiffScaling === 'function' && getDiffMult() !== 0) {
+  if (typeof applyDiffScaling === 'function' && (getDiffMult() !== 0 || trainerProgress.size)) {
     if (!trMonsReady) ensureTrMonsLoaded().then(() => applyDiffScaling(el)).catch(() => {});
     else applyDiffScaling(el);
   }
@@ -3717,7 +3718,7 @@ function renderDexSheet(p, tm, activeTab) {
     </div>
     <div class="dex-cols">
       <div class="dex-col-l">
-        <div class="bp-sec-hdr"><span>📊 ${isFixedTm ? `Stats at Lv&nbsp;${tm.lv}${tm.lvDelta ? ` (${tm.lvDelta > 0 ? '+' + tm.lvDelta + ' Challenge' : tm.lvDelta + ' Easy'})` : ''} &amp; Base Spread` : isGift ? `Stats at Lv&nbsp;${tm.lv || 1} (Mystery Gift) &amp; Base Spread` : isStatic ? `Stats at Lv&nbsp;${tm.lv || '?'} (Encounter) &amp; Base Spread` : 'Base Stats &amp; Ranges'}</span><span style="font-size:11px;color:#475569">BST ${bstStr}</span></div>
+        <div class="bp-sec-hdr"><span>📊 ${isFixedTm ? `Stats at Lv&nbsp;${tm.lv}${tm.lvDelta ? ` (${tm.lvDelta > 0 ? '+' + tm.lvDelta : tm.lvDelta})` : ''} &amp; Base Spread` : isGift ? `Stats at Lv&nbsp;${tm.lv || 1} (Mystery Gift) &amp; Base Spread` : isStatic ? `Stats at Lv&nbsp;${tm.lv || '?'} (Encounter) &amp; Base Spread` : 'Base Stats &amp; Ranges'}</span><span style="font-size:11px;color:#475569">BST ${bstStr}</span></div>
         <div class="tbl-scroll">
         <table class="bp-stat-tbl">
           <thead>${statThead}</thead>
@@ -4415,7 +4416,7 @@ function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
 
     const lvDelta = Number(tm.lvDelta || 0);
     const lvCls = lvDelta > 0 ? ' is-up' : (lvDelta < 0 ? ' is-dn' : '');
-    const lvTitle = lvDelta !== 0 ? `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv in ${activeDiff === 'challenge' ? 'Challenge' : 'Easy'} Mode)` : `Level ${tm.lv}`;
+    const lvTitle = lvDelta !== 0 ? `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv with current settings)` : `Level ${tm.lv}`;
 
     const aceTag = (isAce && tm.mg)
       ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega Ace</span>'
@@ -4508,13 +4509,20 @@ function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
       `</div>`
     : '';
 
+  const stages = trainerStages(Number(tid), activeDiff);
+  const selectedStage = trainerProgress.get(Number(tid));
+  const aces = stages.map(row => Math.max(...keys.map(k => getScaledMon(allMons[k], activeDiff, row.id).lv)));
+  const progressHtml = stages.length ? `<label>Johto progress <select onchange="setTrainerStage(${Number(tid)},this.value)">
+    <option value="">Reference levels · possible ace Lv ${Math.min(...aces)}–${Math.max(...aces)}</option>
+    ${stages.map(r => `<option value="${r.id}" ${selectedStage === r.id ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}
+    </select></label>` : '';
   const lvRangeStr = scouting.minLv && scouting.minLv !== scouting.maxLv
     ? `Lv\u00a0${scouting.minLv}–${scouting.maxLv}`
     : `Lv\u00a0${scouting.maxLv}`;
   const firstDelta = mons.find(m => m.tm && m.tm.lvDelta)?.tm.lvDelta || 0;
   // Always rendered beside the level (invisible at ±0) so switching difficulty never reflows the hero
   const lvDeltaChip = firstDelta !== 0
-    ? `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}" title="${firstDelta > 0 ? '+' : ''}${firstDelta} levels vs Normal">${firstDelta > 0 ? '+' : '−'}${Math.abs(firstDelta)}\u00a0Lv</span>`
+    ? `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}" title="${firstDelta > 0 ? '+' : ''}${firstDelta} levels vs reference">${firstDelta > 0 ? '+' : '−'}${Math.abs(firstDelta)}\u00a0Lv</span>`
     : `<span class="trm-delta-pill is-zero" aria-hidden="true">+0\u00a0Lv</span>`;
 
   const badgeHtml = badge
@@ -4566,7 +4574,7 @@ function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
     `<div class="trm-ped"><img class="trm-spr" src="${sprUri}" width="54" height="54" decoding="sync" alt="${esc(displayName)}"></div>` +
     `<div class="trm-info">` +
     `<div class="trm-hero-top">${badgeHtml}<span class="trm-tag trm-fmt-tag ${fmtMeta.cls}">${esc(fmtMeta.label)}</span>${locLine}</div>` +
-    `<div class="trm-kpi-row">${kpiItems}</div>` +
+    `<div class="trm-kpi-row">${kpiItems}</div>${progressHtml}` +
     `</div>` +
     heroCbHtml +
     `</div>` +
@@ -5763,15 +5771,24 @@ function getDiffMult() {
   const d = document.documentElement.dataset.diff;
   return d === 'challenge' ? 1 : (d === 'easy' ? -1 : 0);
 }
-function getScaledMon(tm, diffOverride) {
+const trainerProgress = new Map();
+function setTrainerStage(tid, stage) {
+  trainerProgress.set(Number(tid), stage);
+  applyDiffScaling(document);
+  const cur = gmHistory.at(-1);
+  if (cur?.t === 'tr') {
+    gmHistory.pop();
+    openTrainerModal(tid, cur.hi || '', 0, true);
+  }
+}
+function getScaledMon(tm, diffOverride, stage = trainerProgress.get(Number(tm?.tid))) {
   if (!tm) return tm;
   const d = (diffOverride === 'easy' || diffOverride === 'normal' || diffOverride === 'challenge')
     ? diffOverride
     : document.documentElement.dataset.diff;
-  const mult = d === 'challenge' ? 1 : (d === 'easy' ? -1 : 0);
   const dIdx = d === 'challenge' ? 2 : (d === 'easy' ? 0 : 1);
   const dd = tm.dd || 0;
-  const effLv = (mult && dd) ? Math.max(1, Math.min(100, (tm.lv || 1) + mult * dd)) : (tm.lv || 1);
+  const effLv = trainerLevel(Number(tm.tid), tm.lv || 1, dd, d, stage);
   const tr3 = tm.tr3 && tm.tr3[dIdx];
   if (!tr3 && effLv === tm.lv) return tm;
   const bs = tm.bs || [0,0,0,0,0,0];
@@ -5792,7 +5809,7 @@ function getScaledMon(tm, diffOverride) {
     }
     st.push(v);
   }
-  const scaledMd = tm.md ? String(tm.md).replace(/\b(Ace\s+Lv\s+)(\d+)\b/gi, (_, pre, n) => pre + Math.max(1, Math.min(100, parseInt(n, 10) + mult * dd))) : tm.md;
+  const scaledMd = tm.md ? String(tm.md).replace(/\b(Ace\s+Lv\s+)(\d+)\b/gi, (_, pre, n) => pre + trainerLevel(Number(tm.tid), parseInt(n, 10), dd, d, stage)) : tm.md;
   return Object.assign({}, tm, { lv: effLv, baseLv: tm.lv, lvDelta: effLv - tm.lv, md: scaledMd, st, nat, pi, mi, iv, ev });
 }
 const _DIFF_ST_LBLS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
@@ -5800,7 +5817,7 @@ function applyDiffScaling(root) {
   const scope = root || document;
   const mult = getDiffMult();
   // Fast path: static HTML already ships with exact Normal-mode levels & stats!
-  if (mult === 0 && scope !== document && scope.dataset && scope.dataset.diffScaled !== '1') {
+  if (!trainerProgress.size && mult === 0 && scope !== document && scope.dataset && scope.dataset.diffScaled !== '1') {
     return;
   }
   if (scope !== document && scope.dataset) {
@@ -5813,8 +5830,9 @@ function applyDiffScaling(root) {
   scope.querySelectorAll('[data-lv-b]').forEach(el => {
     const b = parseInt(el.dataset.lvB, 10);
     const dd = parseInt(el.dataset.lvD || '0', 10);
-    if (!b || !dd) return;
-    const eff = Math.max(1, Math.min(100, b + mult * dd));
+    if (!b) return;
+    const tid = Number(el.dataset.lvTid);
+    const eff = trainerLevel(tid, b, dd, document.documentElement.dataset.diff, trainerProgress.get(tid));
     const pre = el.dataset.lvP != null ? el.dataset.lvP : 'Lv ';
     el.textContent = pre + eff;
     el.classList.toggle('lv-boost', mult > 0 && eff > b);
@@ -7114,7 +7132,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     filterRT, filterTable, setMartCat, filterMarts, setMoveCat, filterMoves,
     setLegendCat, filterLegends, setTradeCat, filterTrades,
     setKeyItemCat, filterKeyItems,
-    openTrainerModal, switchTrainerModalDiff, openDexModal, openStaticEncounterModal, openStaticFromAtlasPin, openItemModal, openMoveModal, openAbilityModal,
+    openTrainerModal, setTrainerStage, switchTrainerModalDiff, openDexModal, openStaticEncounterModal, openStaticFromAtlasPin, openItemModal, openMoveModal, openAbilityModal,
     closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
     _gmFilterList, _gmSwitchCompTab, _gmSwitchTrkTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,

@@ -1,9 +1,9 @@
 # Boundless Black 2 Redux — PokéMarts & Overworld Items Guide
 
-> Auto-generated from `data/redux/economy_marts.json` (25 PokéMarts) and `data/redux/economy_items.json` (133 ground/hidden/Johto items).
+> Auto-generated from `data/redux/economy_marts.json` (33 PokéMarts) and `data/redux/economy_items.json` (147 ground/hidden/Johto items).
 > **Law 9 Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
 
-## 1. Curated PokéMarts (25)
+## 1. Curated PokéMarts (33)
 
 | Mart ID | Location / Clerk | Mode | Inventory / Additions |
 |---:|---|---|---|
@@ -13,29 +13,37 @@
 | 3 | **Standard PokéMart (5 Badges — Mistralton / Lentimas / Undella)** | Expanded (`add_items`) | + TM17, TM12, TM31, TM61, TM89, TM72, Sitrus Berry, Heart Scale |
 | 4 | **Standard PokéMart (7 Badges — Opelucid / Humilau)** | Expanded (`add_items`) | + TM17, TM31, TM61, TM89, TM72, TM06, Sitrus Berry, Heart Scale |
 | 5 | **Standard PokéMart (8 Badges — Victory Road / Pokémon League)** | Expanded (`add_items`) | + Thunderstone, Fire Stone, Water Stone, Leaf Stone, Moon Stone, Sun Stone, Shiny Stone, Dusk Stone, Dawn Stone, Ice Stone, Razor Claw, Linking Cord, Metal Coat, Ether, Rare Candy |
-| 6 | **Early Town Specialty Clerk (Aspertia / Floccesy)** | Curated Stock | Quick Ball, Nest Ball, Repeat Ball, Berry Juice, Oran Berry, Pecha Berry, Cheri Berry, Chesto Berry, Chople Berry, Soothe Bell |
-| 9 | **Virbank / Castelia Specialty Clerk** | Curated Stock | Heal Ball, Net Ball, Nest Ball, Sitrus Berry, Lum Berry, Kebia Berry, Tanga Berry, Charti Berry, Black Sludge, SilverPowder, Ability Capsule, TM186, TM169, TM130, TM134, TM133, TM132 |
-| 28 | **Nimbasa City Specialty Clerk** | Curated Stock | Wacan Berry, Occa Berry, Shuca Berry, Air Balloon, Terrain Extender, Electric Seed, Wide Lens, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM10, TM23, TM59, TM88, TM109, TM11, TM18 |
-| 11 | **Driftveil City Specialty Clerk** | Curated Stock | Net Ball, Nest Ball, Dusk Ball, Rindo Berry, Passho Berry, Smooth Rock, Damp Rock, White Herb, Mental Herb, Rocky Helmet |
-| 13 | **Mistralton City Specialty Clerk** | Curated Stock | Dusk Ball, Timer Ball, Quick Ball, Coba Berry, Charti Berry, Heavy-Duty Boots, Safety Goggles, Power Herb, Red Card, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Thunderstone, Leaf Stone, Moon Stone |
-| 29 | **Undella Town Specialty Clerk** | Curated Stock | Luxury Ball, Dive Ball, Net Ball, Yache Berry, Haban Berry, Heat Rock, Icy Rock, Eject Button, Shed Shell |
-| 18 | **Lacunosa Town Specialty Clerk** | Curated Stock | Luxury Ball, Dive Ball, Kasib Berry, Colbur Berry, Payapa Berry, Babiri Berry, Grassy Seed, Psychic Seed, Misty Seed |
-| 31 | **Opelucid / League Specialty Clerk** | Curated Stock | Heal Ball, Nest Ball, Dusk Ball, Focus Sash, Weakness Policy, Assault Vest, Choice Band, Choice Specs, Choice Scarf, Life Orb, TM128, TM180, TM184, TM175, TM185, TM188, TM195, TM196, TM198, TM199 |
-| 14 | **Icirrus / Postgame Specialty Clerk** | Curated Stock | Dusk Ball, Timer Ball, Quick Ball, Leftovers, Black Sludge, Rocky Helmet, Eviolite, Flame Orb, Toxic Orb, Booster Energy, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Rare Candy, Ether |
-| 22 | **Driftveil Market Stall (Incenses + Mid-Game Held Items)** | Expanded (`add_items`) | + Muscle Band, Wise Glasses, Expert Belt, Leftovers, Black Sludge, Shell Bell, Scope Lens, Eviolite, Metronome, Fire Stone, Water Stone |
-| 20 | **Shopping Mall Nine Battle Clerk (X-Items + Tactical Gear)** | Expanded (`add_items`) | + Heavy-Duty Boots, Assault Vest, Safety Goggles, Weakness Policy, Focus Sash, Air Balloon, Light Clay, Life Orb, Terrain Extender, Shed Shell, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
-| 7 | **Setup TM Clerk (Calm Mind / Bulk Up)** | Expanded (`add_items`) | + TM75, TM01, TM69, TM90, TM92, TM141, TM142, TM183, TM146, TM194 |
-| 10 | **Nimbasa City Utility TM Clerk** | Expanded (`add_items`) | + TM12, TM31, TM05, TM73, TM20, TM115, TM100, TM111, TM168, TM144, TM143, TM145, TM147, TM47, TM78, TM40, TM164, TM150, TM181, TM140 |
-| 12 | **Mistralton City Weather & Flying TM Clerk** | Expanded (`add_items`) | + TM80, TM62, TM107, TM104, TM137, TM151, TM138, TM42, TM117, TM79, TM51, TM60, TM77, TM48, TM163, TM192, TM190, TM172, TM127, TM123, TM125, TM120, TM178, TM191, TM182, TM165 |
-| 17 | **Shopping Mall Nine Power TM Clerk** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM110, TM136, TM159, TM160, TM187, TM121, TM139, TM26, TM13, TM24, TM35, TM30, TM29, TM64, TM152, TM174, TM173, TM166, TM167, TM153, TM161, TM162, TM176, TM193 |
-| 24 | **Shopping Mall Nine Modern Gen 8/9 TM Clerk** | Expanded (`add_items`) | + TM107, TM111, TM115, TM117, TM110, TM99, TM100, TM124, TM126, TM129, TM135, TM148, TM149, TM177, TM197, TM158, TM163, TM168, TM172, TM189, TM190, TM191, TM192 |
-| 103 | **Shopping Mall Nine Expanded TM120–TM199 Counter** | Expanded (`add_items`) | + TM154, TM155, TM156, TM157, TM179, TM138, TM122 |
-| 25 | **Poké Ball Specialty Clerk (Castelia / Mail Counter Cleaned)** | Curated Stock | Poké Ball, Great Ball, Ultra Ball, Heal Ball, Net Ball, Nest Ball, Dusk Ball, Quick Ball, Timer Ball |
-| 84 | **Goldenrod Dept. Store 4F — Vitamins & PP Ups** | Expanded (`add_items`) | + PP Up, PP Max |
+| 6 | **Accumula Town Mart** | Curated Stock | Quick Ball, Nest Ball, Repeat Ball, Berry Juice, Oran Berry, Pecha Berry, Cheri Berry, Chesto Berry, Chople Berry, Soothe Bell |
+| 9 | **Castelia City Mart** | Curated Stock | Heal Ball, Net Ball, Nest Ball, Sitrus Berry, Lum Berry, Kebia Berry, Tanga Berry, Charti Berry, Black Sludge, SilverPowder, Ability Capsule, TM186, TM169, TM130, TM134, TM133, TM132, Sweet Heart, Chilan Berry |
+| 28 | **Virbank City Mart** | Curated Stock | Occa Berry, Shuca Berry, Air Balloon, Terrain Extender, Electric Seed, Wide Lens, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, TM10, TM23, TM59, TM88, TM109, TM11, TM18, Fire Stone |
+| 11 | **Driftveil City Mart** | Curated Stock | Net Ball, Nest Ball, Dusk Ball, Rindo Berry, Passho Berry, Smooth Rock, Damp Rock, White Herb, Mental Herb, Rocky Helmet, Protector, Whipped Dream, Up-Grade, Syrupy Apple, Figy Berry, Wiki Berry, Mago Berry, Aguav Berry, Iapapa Berry |
+| 13 | **Icirrus City Mart** | Curated Stock | Dusk Ball, Timer Ball, Quick Ball, Coba Berry, Charti Berry, Heavy-Duty Boots, Safety Goggles, Power Herb, Red Card, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Thunderstone, Leaf Stone, Moon Stone, Sun Stone, Reaper Cloth |
+| 29 | **Humilau City Mart** | Curated Stock | Luxury Ball, Dive Ball, Net Ball, Yache Berry, Haban Berry, Heat Rock, Icy Rock, Eject Button, Shed Shell, Electirizer, Magmarizer |
+| 18 | **Undella Town Mart** | Curated Stock | Luxury Ball, Dive Ball, Kasib Berry, Colbur Berry, Payapa Berry, Babiri Berry, Grassy Seed, Psychic Seed, Misty Seed, Razor Fang, Black Augurite, King's Rock, TM75, TM01, TM69, TM90, TM92, TM141, TM142, TM183, TM146, TM194, Magmarizer, Electirizer |
+| 31 | **Lentimas Town Mart** | Curated Stock | Heal Ball, Nest Ball, Dusk Ball, Focus Sash, Weakness Policy, Assault Vest, Choice Band, Choice Specs, Choice Scarf, Life Orb, TM128, TM180, TM184, TM175, TM185, TM188, TM195, TM196, TM198, TM199, Dubious Disc |
+| 14 | **Opelucid City Mart** | Curated Stock | Dusk Ball, Timer Ball, Quick Ball, Leftovers, Black Sludge, Rocky Helmet, Eviolite, Flame Orb, Toxic Orb, Booster Energy, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard, Rare Candy, Ether |
+| 22 | **Driftveil — Incense & Gear** | Expanded (`add_items`) | + Muscle Band, Wise Glasses, Expert Belt, Leftovers, Black Sludge, Shell Bell, Scope Lens, Eviolite, Metronome, Fire Stone, Water Stone, Lucky Punch |
+| 20 | **Mall Nine 2F — Battle Gear** | Expanded (`add_items`) | + Heavy-Duty Boots, Assault Vest, Safety Goggles, Weakness Policy, Focus Sash, Air Balloon, Light Clay, Life Orb, Terrain Extender, Shed Shell, Ability Capsule, Red Shard, Blue Shard, Yellow Shard, Green Shard |
+| 7 | **Striaton City Mart** | Expanded (`add_items`) | + TM75, TM01, TM69, TM90, TM92, TM141, TM142, TM183, TM146, TM194 |
+| 10 | **Nimbasa City Mart** | Expanded (`add_items`) | + TM12, TM31, TM05, TM73, TM20, TM115, TM100, TM111, TM168, TM144, TM143, TM145, TM147, TM47, TM78, TM40, TM164, TM150, TM181, TM140, TM87, Wacan Berry |
+| 12 | **Mistralton City Mart** | Expanded (`add_items`) | + TM80, TM62, TM107, TM104, TM137, TM151, TM138, TM42, TM117, TM79, TM51, TM60, TM77, TM48, TM163, TM192, TM190, TM172, TM127, TM123, TM125, TM120, TM178, TM191, TM182, TM165, Flying Gem, Thunderstone, Leaf Stone, Moon Stone, Sun Stone, Reaper Cloth, Power Herb, Heavy-Duty Boots, Safety Goggles |
+| 17 | **Lacunosa Town Mart** | Expanded (`add_items`) | + TM52, TM71, TM50, TM34, TM36, TM53, TM91, TM110, TM136, TM159, TM160, TM187, TM121, TM139, TM26, TM13, TM24, TM35, TM30, TM29, TM64, TM152, TM174, TM173, TM166, TM167, TM153, TM161, TM162, TM176, TM193 |
+| 27 | **Aspertia City Mart** | Curated Stock | Quick Ball, Nest Ball, Repeat Ball, Berry Juice, Oran Berry, Pecha Berry, Cheri Berry, Chesto Berry, Chople Berry, Soothe Bell |
+| 103 | **Mall Nine 3F — Expanded TMs** | Expanded (`add_items`) | + TM154, TM155, TM156, TM157, TM179, TM138, TM122, TM158, TM177, TM189 |
+| 25 | **Mall Nine 1F — Poké Balls** | Curated Stock | Poké Ball, Great Ball, Ultra Ball, Heal Ball, Net Ball, Nest Ball, Dusk Ball, Quick Ball, Timer Ball, Premier Ball |
+| 84 | **Goldenrod 4F — Vitamins** | Expanded (`add_items`) | + PP Up, PP Max |
+| 21 | **Driftveil — Herb Shop** | Expanded (`add_items`) | + Razz Berry, Nanab Berry, Wepear Berry, Pinap Berry, Cornn Berry, Magost Berry, Rabuta Berry, Nomel Berry |
+| 87 | **Goldenrod — Herb Shop** | Expanded (`add_items`) | + Spelon Berry, Pamtre Berry, Watmel Berry, Durin Berry, Belue Berry |
+| 102 | **PWT — Battle Gear** | Expanded (`add_items`) | + Liechi Berry, Ganlon Berry, Salac Berry, Petaya Berry, Apicot Berry |
+| 83 | **Goldenrod 3F — Battle Gear** | Expanded (`add_items`) | + Lansat Berry, Starf Berry, Enigma Berry, Micle Berry, Custap Berry, Jaboca Berry, Rowap Berry |
+| 26 | **Mall Nine 2F — Vitamins** | Expanded (`add_items`) | + Muscle Wing, Resist Wing, Genius Wing, Clever Wing |
+| 92 | **Azalea Town Mart** | Expanded (`add_items`) | + Red Apricorn, Blu Apricorn, Ylw Apricorn, Grn Apricorn, Pnk Apricorn, Wht Apricorn, Blk Apricorn, Level Ball, Heavy Ball, Love Ball, Friend Ball, Moon Ball |
+| 99 | **Safari Zone Gate Mart** | Expanded (`add_items`) | + Safari Ball, Dream Ball, Sport Ball |
+| 82 | **Goldenrod 2F — Poké Balls** | Expanded (`add_items`) | + Cherish Ball |
 
-## 1b. Curated Item Price Overrides (`a/0/2/4`, 117 Items)
+## 1b. Curated Item Price Overrides (`a/0/2/4`, 172 Items)
 
-All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2's **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), **Ability Capsule = ₽5,000**, postgame **Rare Candy = ₽2,400** (Edge-EXP-capped), **Ether = ₽1,200** in League Mart 5 & postgame Mart 14 for between-room E4 PP refills, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`139` TMs ≤ ₽10,000**, incl. **`52/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
+All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, scaled proportionally), all three **Repels = ₽10** (and BB2's **Infinite Repel** Xtransceiver cheat toggle is cleanly removed in `a/0/5/6[1286]`, keeping `Auto Run`), **Ability Capsule = ₽5,000**, postgame **Rare Candy = ₽1,200** (Edge-EXP-capped), **Ether = ₽1,200** in League Mart 5 & postgame Mart 14 for between-room E4 PP refills, all four **Weather TMs = ₽10,000** (bringing curated Split 0–8 Marts to **`140` TMs ≤ ₽10,000**, incl. **`53/95` TM01–TM95**), and the three vanilla `₽0` Mart 86 Gen 9 evolution items (`Metal Alloy`, `Black Augurite`, `Peat Block`) are fixed to **₽3,000**:
 
 | Item | Vanilla Price | Redux Price | Note |
 |---|---:|---:|---|
@@ -85,7 +93,7 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **TM83** | ₽10,000 | **₽5,000** | Split 0-1 tactical TM (Work Up) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow |
 | **TM17** | ₽10,000 | **₽5,000** | Split 0-1 tactical TM (Protect) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow |
 | **TM12** | ₽10,000 | **₽5,000** | Split 1 tactical TM (Taunt) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow |
-| **TM39** | ₽10,000 | **₽5,000** | Split 1 tactical TM (Rock Tomb) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow |
+| **TM39** | ₽10,000 | **₽1,200** | Reusable early Rock coverage |
 | **TM76** | ₽10,000 | **₽5,000** | Split 1 tactical TM (Struggle Bug) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow |
 | **TM99** | ₽10,000 | **₽5,000** | Split 1 tactical TM (Bullet Seed) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow |
 | **TM20** | ₽30,000 | **₽10,000** | Split 3 utility TM (Safeguard) lowered ₽30,000 -> ₽10,000 for Tier 2 counterplay affordability |
@@ -105,7 +113,7 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **Shed Shell** | ₽100 | **₽6,000** | Anti-trapping held item (mart_20 Mall Nine; fixed vanilla ₽100 placeholder) |
 | **Metal Coat** | ₽100 | **₽3,000** | Steel evolution item (mart_5 League Mart; aligned with ₽3,000 evo stones/items) |
 | **Ability Capsule** | ₽10,000 | **₽5,000** | Accessible early-mid ability correction (matching early tactical TMs) |
-| **Rare Candy** | ₽4,800 | **₽2,400** | Affordable postgame/Johto catch-up leveling (Edge EXP Cap prevents overleveling on Normal & Challenge) |
+| **Rare Candy** | ₽4,800 | **₽1,200** | League and Johto replacement training |
 | **Booster Energy** | ₽0 | **₽10,000** | Paradox stat-boost item (mart_14 Icirrus; fixed ₽0 free placeholder) |
 | **Choice Band** | ₽100 | **₽15,000** | Premier Physical Choice item (mart_31 Opelucid; fixed vanilla ₽100 placeholder) |
 | **Choice Specs** | ₽200 | **₽15,000** | Premier Special Choice item (mart_31 Opelucid; fixed vanilla ₽200 placeholder) |
@@ -127,7 +135,7 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **Soothe Bell** | ₽100 | **₽2,000** | Friendship-smoothing held item (mart_6; fixed vanilla ₽100 placeholder) |
 | **DeepSeaScale** | ₽200 | **₽2,000** | Clamperl evo/SpD item (fixed vanilla ₽200 placeholder) |
 | **DeepSeaTooth** | ₽200 | **₽2,000** | Clamperl evo/SpA item (fixed vanilla ₽200 placeholder) |
-| **Heart Scale** | ₽100 | **₽1,000** | Move Reminder currency (mart_1-4; fixed vanilla ₽100 placeholder) |
+| **Heart Scale** | ₽100 | **₽1,000** | Optional NPC reminder currency. SELECT on Summary relearns level moves for free. |
 | **Berry Juice** | ₽100 | **₽400** | Early-game 20-HP held consumable (mart_6; fixed vanilla ₽100 placeholder) |
 | **Lum Berry** | ₽20 | **₽600** | Universal status-cure berry (aligned with ₽600 Full Heal so it never undercuts it) |
 | **Sitrus Berry** | ₽20 | **₽400** | 25%-HP combat berry (priced fairly relative to ₽700 Hyper Potion to protect E4 healing economy) |
@@ -156,88 +164,159 @@ All Poké Balls are lowered 50% across the board (base **Poké Ball = ₽100**, 
 | **Heavy-Duty Boots** | ₽4,000 | **₽10,000** | Premier hazard-immunity held item (aligned with Focus Sash / Air Balloon ₽10,000) |
 | **Weakness Policy** | ₽4,000 | **₽10,000** | Premier counter-sweep held item (aligned with Focus Sash ₽10,000) |
 | **Safety Goggles** | ₽4,000 | **₽8,000** | Premier powder/weather-immunity held item (aligned with Orbs ₽8,000) |
+| **Protector** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Whipped Dream** | ₽2,000 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Electirizer** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Magmarizer** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Dubious Disc** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Fire Stone** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Sun Stone** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Up-Grade** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Syrupy Apple** | ₽500 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Reaper Cloth** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Razor Fang** | ₽2,100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **King's Rock** | ₽100 | **₽3,000** | Repeatable evolution supply at a specialty counter |
+| **Sweet Heart** | ₽100 | **₽600** | Castelia sweets counter |
+| **Figy Berry** | ₽20 | **₽600** | Driftveil pinch healing berries |
+| **Wiki Berry** | ₽20 | **₽600** | Driftveil pinch healing berries |
+| **Mago Berry** | ₽20 | **₽600** | Driftveil pinch healing berries |
+| **Aguav Berry** | ₽20 | **₽600** | Driftveil pinch healing berries |
+| **Iapapa Berry** | ₽20 | **₽600** | Driftveil pinch healing berries |
+| **Razz Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Nanab Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Wepear Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Pinap Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Cornn Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Magost Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Rabuta Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Nomel Berry** | ₽20 | **₽200** | Driftveil Market Herb Shop |
+| **Spelon Berry** | ₽20 | **₽200** | Goldenrod Herb Shop |
+| **Pamtre Berry** | ₽20 | **₽200** | Goldenrod Herb Shop |
+| **Watmel Berry** | ₽20 | **₽200** | Goldenrod Herb Shop |
+| **Durin Berry** | ₽20 | **₽200** | Goldenrod Herb Shop |
+| **Belue Berry** | ₽20 | **₽200** | Goldenrod Herb Shop |
+| **Liechi Berry** | ₽20 | **₽1,000** | PWT Battle Gear Counter |
+| **Ganlon Berry** | ₽20 | **₽1,000** | PWT Battle Gear Counter |
+| **Salac Berry** | ₽20 | **₽1,000** | PWT Battle Gear Counter |
+| **Petaya Berry** | ₽20 | **₽1,000** | PWT Battle Gear Counter |
+| **Apicot Berry** | ₽20 | **₽1,000** | PWT Battle Gear Counter |
+| **Lansat Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Starf Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Enigma Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Micle Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Custap Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Jaboca Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Rowap Berry** | ₽20 | **₽1,200** | Goldenrod Department Store 3F Battle Gear |
+| **Lucky Punch** | ₽10 | **₽2,000** | Driftveil Market held items |
+| **Flying Gem** | ₽200 | **₽600** | Mistralton Flying supplies |
+| **Red Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Blu Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Ylw Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Grn Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Pnk Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Wht Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Blk Apricorn** | ₽20 | **₽100** | Azalea Town Apricorn supplies |
+| **Safari Ball** | ₽0 | **₽600** | Safari Zone Gate Ball Counter |
+| **Dream Ball** | ₽0 | **₽600** | Safari Zone Gate Ball Counter |
+| **TM78** | ₽10,000 | **₽6,000** | Reusable Bulldoze coverage before the optional Nimbasa battles |
 
-## 2. Recovery, Ability & Evolution Item Availability (Scarce Early Rewards → Unlimited Split 8+ Mart)
+## 2. Recovery, Ability & Evolution Item Availability (Field Rewards and Repeatable Stock by Split)
 
 | Item | Earliest Earned Ground/Hidden Reward | Unlimited Mart Stock | Mart Price |
 |---|---|---|---|
-| **Heart Scale** | Split 6 — Undella Town (Free) | Mart 1 (Split 1) | ₽1,000 |
-| **Ability Capsule** | Split 1 — Virbank Complex (Free) | Mart 9 (Split 1) | ₽5,000 |
+| **Heart Scale** | — | Mart 1 (Split 1) | ₽1,000 |
+| **Ability Capsule** | Split 1 — Virbank Complex (Free) | Mart 28 (Split 1) | ₽5,000 |
+| **Protector** | Split 5 — Castelia Sewers (Free) | Mart 11 (Split 4) | ₽3,000 |
+| **Whipped Dream** | — | Mart 11 (Split 4) | ₽3,000 |
+| **Electirizer** | Split 5 — Chargestone Cave (Free) | Mart 18 (Split 6) | ₽3,000 |
+| **Magmarizer** | Split 7 — Seaside Cave (Free) | Mart 18 (Split 6) | ₽3,000 |
+| **Up-Grade** | — | Mart 11 (Split 4) | ₽3,000 |
+| **Dubious Disc** | Split 7 — Route 9 (Free) | Mart 31 (Split 5) | ₽3,000 |
+| **King's Rock** | Split 6 — Undella Town (Free) | Mart 18 (Split 6) | ₽3,000 |
+| **Syrupy Apple** | — | Mart 11 (Split 4) | ₽3,000 |
+| **Reaper Cloth** | — | Mart 12 (Split 5) | ₽3,000 |
+| **Razor Fang** | — | Mart 18 (Split 6) | ₽3,000 |
+| **Black Augurite** | — | Mart 18 (Split 6) | ₽3,000 |
 | **Metal Coat** | Split 1 — Virbank Complex (Free) | Mart 5 (Split 8) | ₽3,000 |
-| **Fire Stone** | Split 2 — Castelia Sewers (Free) | Mart 22 (Split 4) | ₽2,100 |
-| **Sun Stone** | Split 3 — Route 16 (Free) | Mart 5 (Split 8) | ₽2,100 |
-| **Thunderstone** | Split 3 — Nimbasa City (Free) | Mart 13 (Split 5) | ₽2,100 |
-| **Leaf Stone** | Split 3 — Lostlorn Forest (Free) | Mart 13 (Split 5) | ₽2,100 |
+| **Fire Stone** | Split 2 — Castelia Sewers (Free) | Mart 28 (Split 1) | ₽3,000 |
+| **Sun Stone** | Split 3 — Route 16 (Free) | Mart 12 (Split 5) | ₽3,000 |
+| **Thunderstone** | Split 3 — Nimbasa City (Free) | Mart 12 (Split 5) | ₽2,100 |
+| **Leaf Stone** | Split 3 — Lostlorn Forest (Free) | Mart 12 (Split 5) | ₽2,100 |
 | **Water Stone** | Split 4 — Driftveil City (Free) | Mart 22 (Split 4) | ₽2,100 |
-| **Moon Stone** | Split 4 — Route 5 (Free) | Mart 13 (Split 5) | ₽2,100 |
+| **Moon Stone** | Split 3 — Nimbasa City (Free) | Mart 12 (Split 5) | ₽2,100 |
 | **Linking Cord** | Split 3 — Route 16 (Free) | Mart 5 (Split 8) | ₽3,000 |
-| **Shiny Stone** | Split 5 — Route 6 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Shiny Stone** | Split 4 — Route 5 (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Dusk Stone** | Split 5 — Route 7 (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Razor Claw** | Split 6 — Route 13 (Free) | Mart 5 (Split 8) | ₽2,100 |
-| **Dawn Stone** | Split 6 — Route 14 (Free) | Mart 5 (Split 8) | ₽2,100 |
+| **Dawn Stone** | Split 5 — Chargestone Cave (Free) | Mart 5 (Split 8) | ₽2,100 |
 | **Ice Stone** | Split 6 — Undella Town (Free) | Mart 5 (Split 8) | ₽3,000 |
-| **Red Shard** | — | Mart 28 (Split 3) | ₽200 |
-| **Blue Shard** | — | Mart 28 (Split 3) | ₽200 |
-| **Yellow Shard** | — | Mart 28 (Split 3) | ₽200 |
-| **Green Shard** | — | Mart 28 (Split 3) | ₽200 |
+| **Red Shard** | — | Mart 28 (Split 1) | ₽200 |
+| **Blue Shard** | — | Mart 28 (Split 1) | ₽200 |
+| **Yellow Shard** | — | Mart 28 (Split 1) | ₽200 |
+| **Green Shard** | — | Mart 28 (Split 1) | ₽200 |
 
 ## 2b. Scarce Early Evolution Stone & Item Opportunity Cost (Base + Regional Forms) & Normal-Mode Replacement Budget
 
-Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, each earned Split 1–6 exploration reward creates a real build decision across base and regional branches (bracketed `[S#]` = earliest Unova wild split for the pre-evolution):
+The first free copy can serve one branch. Check the stock table above for repeat purchases, including Fire Stones in Nimbasa and Sun Stones in Mistralton. **Split 8+ League Mart 5** has a wider selection. Bracketed `[S#]` gives the earliest Unova wild split for the pre-evolution.
 
 | Earned Item (Splits 1–6) | First Earned Location | Competing Evolution Branches (Base + Regional) |
 |---|---|---|
+| **Protector** | Split 5 — Castelia Sewers | 1 lines: Rhydon→Rhyperior [S4] |
+| **Electirizer** | Split 5 — Chargestone Cave | 1 lines: Electabuzz→Electivire [S5] |
+| **Magmarizer** | Split 7 — Seaside Cave | 1 lines: Magmar→Magmortar [S6] |
+| **Dubious Disc** | Split 7 — Route 9 | 1 lines: Porygon2→Porygon-Z [S7] |
+| **King's Rock** | Split 6 — Undella Town | 2 lines: Poliwhirl→Politoed [S5], Slowpoke→Slowking [S5] |
 | **Metal Coat** | Split 1 — Virbank Complex | 2 lines: Onix→Steelix [S2], Scyther→Scizor [S4] |
-| **Fire Stone** | Split 2 — Castelia Sewers | 6 lines: Eevee→Flareon [S0], Growlithe→Arcanine [S1], Hisuian Growlithe→Hisuian Arcanine [S1], Capsakid→Scovillain [S3], Pansear→Simisear [S9], Vulpix→Ninetales [S9] |
+| **Fire Stone** | Split 2 — Castelia Sewers | 6 lines: Growlithe→Arcanine [S1], Hisuian Growlithe→Hisuian Arcanine [S1], Eevee→Flareon [S2], Capsakid→Scovillain [S3], Pansear→Simisear [S9], Vulpix→Ninetales [S9] |
 | **Sun Stone** | Split 3 — Route 16 | 5 lines: Cottonee→Whimsicott [S0], Petilil→Lilligant [S0], Sunkern→Sunflora [S0], Helioptile→Heliolisk [S3], Gloom→Bellossom |
-| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Eevee→Jolteon [S0], Tadbulb→Bellibolt [S0], Pikachu→Raichu [S2], Charjabug→Vikavolt [S5], Magneton→Magnezone [S5], Nosepass→Probopass [S5], Eelektrik→Eelektross [S7] |
-| **Leaf Stone** | Split 3 — Lostlorn Forest | 8 lines: Eevee→Leafeon [S0], Hisuian Voltorb→Hisuian Electrode [S0], Petilil→Hisuian Lilligant [S0], Exeggcute→Exeggutor [S9], Pansage→Simisage [S9], Gloom→Vileplume, Nuzleaf→Shiftry, Weepinbell→Victreebel |
+| **Thunderstone** | Split 3 — Nimbasa City | 7 lines: Tadbulb→Bellibolt [S0], Eevee→Jolteon [S2], Pikachu→Raichu [S2], Charjabug→Vikavolt [S5], Magneton→Magnezone [S5], Nosepass→Probopass [S5], Eelektrik→Eelektross [S7] |
+| **Leaf Stone** | Split 3 — Lostlorn Forest | 8 lines: Hisuian Voltorb→Hisuian Electrode [S0], Petilil→Hisuian Lilligant [S0], Eevee→Leafeon [S2], Exeggcute→Exeggutor [S9], Pansage→Simisage [S9], Gloom→Vileplume, Nuzleaf→Shiftry, Weepinbell→Victreebel |
 | **Water Stone** | Split 4 — Driftveil City | 5 lines: Lombre→Ludicolo [S3], Poliwhirl→Poliwrath [S5], Staryu→Starmie [S6], Panpour→Simipour [S9], Shellder→Cloyster [S9] |
-| **Moon Stone** | Split 4 — Route 5 | 6 lines: Clefairy→Clefable [S2], Skitty→Delcatty [S2], Munna→Musharna [S9], Jigglypuff→Wigglytuff, Nidorina→Nidoqueen, Nidorino→Nidoking |
-| **Linking Cord** | Split 3 — Route 16 | 11 lines: Phantump→Trevenant [S0], Karrablast→Escavalier [S3], Shelmet→Accelgor [S3], Boldore→Gigalith [S4], Alolan Graveler→Alolan Golem [S5], Gurdurr→Conkeldurr [S5], Pumpkaboo→Gourgeist [S5], Haunter→Gengar [S6], Graveler→Golem [S9], Kadabra→Alakazam, Machoke→Machamp |
-| **Shiny Stone** | Split 5 — Route 6 | 10 lines: Roselia→Roserade [S3], Minccino→Cinccino [S4], Togetic→Togekiss [S6], Dartrix→Decidueye (F1), Floette (F1)→Florges (F1), Floette (F2)→Florges (F2), Floette (F3)→Florges (F3), Floette (F4)→Florges (F4), Floette (F6)→Florges, Floette→Florges |
+| **Moon Stone** | Split 3 — Nimbasa City | 6 lines: Clefairy→Clefable [S2], Skitty→Delcatty [S2], Munna→Musharna [S9], Jigglypuff→Wigglytuff, Nidorina→Nidoqueen, Nidorino→Nidoking |
+| **Linking Cord** | Split 3 — Route 16 | 11 lines: Phantump→Trevenant [S0], Karrablast→Escavalier [S3], Shelmet→Accelgor [S3], Boldore→Gigalith [S4], Alolan Graveler→Alolan Golem [S5], Gurdurr→Conkeldurr [S5], Haunter→Gengar [S5], Pumpkaboo→Gourgeist [S5], Graveler→Golem [S9], Kadabra→Alakazam, Machoke→Machamp |
+| **Shiny Stone** | Split 4 — Route 5 | 10 lines: Roselia→Roserade [S3], Minccino→Cinccino [S4], Togetic→Togekiss [S6], Dartrix→Decidueye (F1), Floette (F1)→Florges (F1), Floette (F2)→Florges (F2), Floette (F3)→Florges (F3), Floette (F4)→Florges (F4), Floette (F6)→Florges, Floette→Florges |
 | **Dusk Stone** | Split 5 — Route 7 | 6 lines: Misdreavus→Mismagius [S2], Murkrow→Honchkrow [S4], Lampent→Chandelure [S5], Dewott→Hisuian Samurott, Doublade→Aegislash, Quilava→Hisuian Typhlosion |
 | **Razor Claw** | Split 6 — Route 13 | 2 lines: Sneasel→Weavile [S6], Hisuian Sneasel→Sneasler [S7] |
-| **Dawn Stone** | Split 6 — Route 14 | 3 lines: Snorunt→Froslass [S2], Kirlia→Gallade [S5], Rufflet→Hisuian Braviary [S7] |
-| **Ice Stone** | Split 6 — Undella Town | 7 lines: Eevee→Glaceon [S0], Alolan Sandshrew→Alolan Sandslash [S5], Alolan Vulpix→Alolan Ninetales [S5], Crabrawler→Crabominable [S7], Bergmite→Avalugg (F1) [S9], Cetoddle→Cetitan [S9], Galarian Darumaka→Galarian Darmanitan [S9] |
+| **Dawn Stone** | Split 5 — Chargestone Cave | 3 lines: Kirlia→Gallade [S5], Snorunt→Froslass [S5], Rufflet→Hisuian Braviary [S7] |
+| **Ice Stone** | Split 6 — Undella Town | 7 lines: Eevee→Glaceon [S2], Alolan Sandshrew→Alolan Sandslash [S5], Alolan Vulpix→Alolan Ninetales [S5], Crabrawler→Crabominable [S7], Bergmite→Avalugg (F1) [S9], Cetoddle→Cetitan [S9], Galarian Darumaka→Galarian Darmanitan [S9] |
 
 ### Normal-Mode Counter Replacement Resource Budget (Live-Computed from `curriculum.json` & `a/0/2/4`)
-- **Before Roxie (Split 1, Cap Lv 18):** Standard wild counters spawn at **>=5% floor** (with only `16` iconic ultra-rares at `1%`, `<2%` of Dex, plus `>=5%` phenomenon rescue; expected `20` encounters at `5%`, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); Move Relearner Heart Scale in Mart 1 = **₽1,000**; optional Mart 1 counterplay TMs = **₽5,000** each; **0 BP / 0 Shard grind**.
-- **Before Skyla (Split 5, Cap Lv 41):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); Heart Scale relearn = **₽1,000**; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽5,000** (optional since Slot 1/2 are both viable).
-- **Before Unova League (Split 8, Cap Lv 60–62):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽1,200–₽3,000**, from `₽3,000` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽1,200` **Ether** (between-room E4 PP refills while keeping 5-PP in-battle discipline), `₽1,000` Heart Scales, `₽200` Shards, `₽10` Repels, `₽2,400` Edge-EXP-capped Rare Candies, and `₽5,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind. *(Note: Route 4 Split 3 `Petilil`/`Cottonee` is the earliest vanilla B2W2 in-game trade NPC, complemented earlier by Split 2's `Pokéstar Pikachu` Lv 20 gift.)*
+- **Before Roxie (Split 1, Cap Lv 18):** Standard wild counters spawn at **>=5% floor** (with only `4` iconic ultra-rares at `1%`, `<2%` of Dex, plus `>=5%` phenomenon rescue; expected `20` encounters at `5%`, `64%` within `20` rolls, `90%` within `45` vs `230` at vanilla `1%`); 1–2 Poké Balls = **₽100–₽200** (`₽10` Repels); press SELECT on the Summary moves screen to relearn level-up moves for free, including earlier stages; optional Mart 1 counterplay TMs = **₽1,200–₽5,000** each; **0 BP / 0 Shard grind**.
+- **Before Skyla (Split 5, Cap Lv 41):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); SELECT relearning is free; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽5,000** (optional since Slot 1/2 are both viable).
+- **Before Unova League (Split 8, Cap Lv 62):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽1,200–₽3,000**, from `₽3,000` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽1,200` **Ether** (between-room E4 PP refills while keeping 5-PP in-battle discipline), `₽1,000` Heart Scales, `₽200` Shards, `₽10` Repels, `₽1,200` Edge-EXP-capped Rare Candies, and `₽5,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind. *(Note: Route 4 Split 3 `Petilil`/`Cottonee` is the earliest vanilla B2W2 in-game trade NPC, complemented earlier by Split 2's `Pokéstar Pikachu` Lv 20 gift.)*
 
-## 3. Overworld, Hidden & Johto Item Upgrades (133)
+## 3. Overworld, Hidden & Johto Item Upgrades (147)
 
 | Kind | Location / Script | Replaced Item | New Redux Reward |
 |---|---|---|---|
-| `overworld_ball` | Route 19 | ~~Potion~~ | **Oran Berry** ×3 |
+| `overworld_ball` | Route 19 | ~~Potion~~ | **Poké Ball** ×3 |
 | `overworld_ball` | Floccesy Town | ~~X Speed~~ | **Soothe Bell** |
 | `overworld_ball` | Route 20 | ~~Dire Hit~~ | **Muscle Band** |
 | `overworld_ball` | Floccesy Ranch | ~~X Attack~~ | **Berry Juice** |
 | `overworld_ball` | Floccesy Ranch | ~~Potion~~ | **Chople Berry** ×2 |
-| `overworld_ball` | Virbank City | ~~Poké Toy~~ | **Pecha Berry** ×3 |
+| `overworld_ball` | Virbank City | ~~Poké Toy~~ | **Black Sludge** |
 | `overworld_ball` | Virbank Complex | ~~X Accuracy~~ | **Kebia Berry** ×2 |
 | `overworld_ball` | Virbank Complex | ~~Super Potion~~ | **TM111** |
 | `overworld_ball` | Castelia City | ~~Guard Spec.~~ | **Heavy-Duty Boots** |
-| `overworld_ball` | Castelia City | ~~Repel~~ | **Charti Berry** ×2 |
+| `overworld_ball` | Castelia City | ~~Repel~~ | **Eviolite** |
 | `overworld_ball` | Castelia Sewers | ~~X Special~~ | **Safety Goggles** |
-| `overworld_ball` | Castelia Sewers | ~~X Sp. Def~~ | **Lum Berry** ×2 |
+| `overworld_ball` | Castelia Sewers | ~~X Sp. Def~~ | **Protector** |
 | `overworld_ball` | Castelia Sewers | ~~Rare Bone~~ | **Fire Stone** |
 | `overworld_ball` | Route 4 | ~~Stardust~~ | **Star Piece** |
 | `overworld_ball` | Desert Resort | ~~Stardust~~ | **Smooth Rock** |
 | `overworld_ball` | Desert Resort | ~~Nugget~~ | **Focus Sash** |
 | `overworld_ball` | Relic Castle | ~~Ultra Ball~~ | **TM115** |
-| `overworld_ball` | Nimbasa City | ~~Parlyz Heal~~ | **Shuca Berry** ×2 |
+| `overworld_ball` | Nimbasa City | ~~Parlyz Heal~~ | **Moon Stone** |
 | `overworld_ball` | Route 16 | ~~Heal Ball~~ | **Linking Cord** |
 | `overworld_ball` | Lostlorn Forest | ~~Ultra Ball~~ | **TM100** |
 | `overworld_ball` | Route 5 | ~~Super Repel~~ | **Damp Rock** |
-| `overworld_ball` | Route 5 | ~~Hyper Potion~~ | **Rindo Berry** ×2 |
+| `overworld_ball` | Route 5 | ~~Hyper Potion~~ | **Shiny Stone** |
 | `overworld_ball` | Relic Passage | ~~Big Pearl~~ | **Weakness Policy** |
 | `overworld_ball` | Relic Passage | ~~Escape Rope~~ | **Assault Vest** |
 | `overworld_ball` | Route 6 | ~~Ultra Ball~~ | **TM107** |
-| `overworld_ball` | Chargestone Cave | ~~Full Heal~~ | **Electric Seed** |
+| `overworld_ball` | Chargestone Cave | ~~Full Heal~~ | **Dawn Stone** |
 | `overworld_ball` | Chargestone Cave | ~~Max Repel~~ | **Choice Scarf** |
-| `overworld_ball` | Chargestone Cave | ~~Escape Rope~~ | **Charti Berry** ×2 |
+| `overworld_ball` | Chargestone Cave | ~~Escape Rope~~ | **Electirizer** |
 | `overworld_ball` | Mistralton Cave | ~~Hyper Potion~~ | **Coba Berry** ×2 |
 | `overworld_ball` | Mistralton City | ~~Max Repel~~ | **Heavy-Duty Boots** |
 | `overworld_ball` | Celestial Tower | ~~Hyper Potion~~ | **Sun Stone** |
@@ -250,9 +329,9 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `overworld_ball` | Route 12 | ~~Max Potion~~ | **Choice Specs** |
 | `overworld_ball` | Village Bridge | ~~Ultra Ball~~ | **Leftovers** |
 | `overworld_ball` | Route 11 | ~~Full Heal~~ | **TM110** |
-| `overworld_ball` | Route 9 | ~~Quick Ball~~ | **Haban Berry** ×2 |
+| `overworld_ball` | Route 9 | ~~Quick Ball~~ | **Dubious Disc** |
 | `overworld_ball` | Route 21 | ~~Big Pearl~~ | **Heavy-Duty Boots** |
-| `overworld_ball` | Seaside Cave | ~~Max Repel~~ | **Passho Berry** ×2 |
+| `overworld_ball` | Seaside Cave | ~~Max Repel~~ | **Magmarizer** |
 | `overworld_ball` | Route 22 | ~~Max Potion~~ | **Assault Vest** |
 | `overworld_ball` | Giant Chasm | ~~Max Repel~~ | **TM180** |
 | `overworld_ball` | Giant Chasm | ~~Star Piece~~ | **Icy Rock** |
@@ -270,14 +349,14 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `hidden_item` | Route 16 | ~~TinyMushroom~~ | **Sun Stone** |
 | `hidden_item` | Route 6 | ~~Big Mushroom~~ | **Shiny Stone** |
 | `hidden_item` | Route 7 | ~~TinyMushroom~~ | **Dusk Stone** ×2 |
-| `hidden_item` | Undella Town | ~~Pearl~~ | **Heart Scale** ×2 |
+| `hidden_item` | Undella Town | ~~Pearl~~ | **King's Rock** |
 | `hidden_item` | Abundant Shrine | ~~Big Mushroom~~ | **Grassy Seed** |
 | `hidden_item` | Abundant Shrine | ~~TinyMushroom~~ | **Ability Patch** |
 | `hidden_item` | Village Bridge | ~~Big Mushroom~~ | **Bottle Cap** |
 | `hidden_item` | Nimbasa City | ~~Thunderstone~~ | **Thunderstone** |
 | `hidden_item` | Driftveil City | ~~Rare Bone~~ | **Water Stone** |
 | `hidden_item` | Mistralton City | ~~Flying Gem~~ | **Linking Cord** |
-| `hidden_item` | Icirrus City | ~~Pass Orb~~ | **Sitrus Berry** ×2 |
+| `hidden_item` | Icirrus City | ~~Pass Orb~~ | **Ability Capsule** |
 | `hidden_item` | Opelucid City | ~~Pass Orb~~ | **Ability Patch** |
 | `hidden_item` | Lacunosa Town | ~~Pass Orb~~ | **Shed Shell** |
 | `hidden_item` | Undella Town | ~~Pearl~~ | **Ice Stone** ×2 |
@@ -343,3 +422,17 @@ Before unlimited Evolution Stones & Items unlock in **Split 8+ League Mart 5**, 
 | `overworld_ball` | Reversal Mountain | ~~Nugget~~ | **Heat Rock** |
 | `overworld_ball` | Lostlorn Forest | ~~Pinsirite~~ | **Beedrillite** |
 | `script_gift_28_800c` | Route 12 | ~~Beedrillite~~ | **Pinsirite** |
+| `script_gift_28_800c` | Olivine Lighthouse | ~~Max Repel~~ | **S.S. Ticket** |
+| `script_gift_28_800c` | Slowpoke Well | ~~Max Potion~~ | **SlowpokeTail** |
+| `script_gift_28_800c` | Route 35 | ~~Full Heal~~ | **Lost Item** |
+| `script_gift_28_800c` | Goldenrod City | ~~Ultra Ball~~ | **Pass** |
+| `script_gift_28_800c` | Mahogany Town | ~~Guard Spec.~~ | **Machine Part** |
+| `script_gift_28_800c` | Bell Tower | ~~Nugget~~ | **Rainbow Wing** |
+| `script_gift_28_800c` | Route 30 | ~~Full Heal~~ | **Mystery Egg** |
+| `script_gift_28_800c` | Whirl Islands | ~~Full Restore~~ | **Tidal Bell** |
+| `script_gift_28_800c` | Route 47 | ~~Revive~~ | **Jade Orb** |
+| `script_gift_28_800c` | Ruins of Alph | ~~Max Potion~~ | **Enigma Stone** |
+| `script_gift_28_800c` | Dragon's Den | ~~Calcium~~ | **Dragon Skull** |
+| `script_gift_28_800c` | Mt. Silver 3F | ~~Max Revive~~ | **Mt. Silver Pass** |
+| `script_gift_28_800c` | Bell Tower | ~~Max Revive~~ | **Sacred Ash** |
+| `script_gift_28_800c` | Dark Cave | ~~Dire Hit~~ | **Odd Keystone** |

@@ -9,9 +9,9 @@
       "zone": "Route 19",
       "split": 0,
       "expected_old": "Potion",
-      "new_item": "Oran Berry",
+      "new_item": "Poké Ball",
       "new_qty": 3,
-      "reason": "Early sustain berries on Route 19 instead of single Potion"
+      "reason": "Three extra catches on the walkable Route 19 path before Cheren. Route 20 retains the Oran Berries."
     },
     {
       "kind": "overworld_ball",
@@ -23,7 +23,7 @@
       "expected_old": "X Speed",
       "new_item": "Soothe Bell",
       "new_qty": 1,
-      "reason": "Replaces X Speed with early Soothe Bell for Riolu/Eevee/Budew/Pichu/Golbat friendship evos"
+      "reason": "Replaces X Speed with early Soothe Bell for Azurill/Eevee/Budew/Pichu/Golbat friendship evos"
     },
     {
       "kind": "overworld_ball",
@@ -69,9 +69,9 @@
       "zone": "Virbank City",
       "split": 1,
       "expected_old": "Poké Toy",
-      "new_item": "Pecha Berry",
-      "new_qty": 3,
-      "reason": "Replaces Poké Toy with Poison-cure berries right outside Roxie Gym"
+      "new_item": "Black Sludge",
+      "new_qty": 1,
+      "reason": "Poison sustain for Koffing before Roxie"
     },
     {
       "kind": "overworld_ball",
@@ -118,9 +118,9 @@
       "zone": "Castelia City",
       "split": 2,
       "expected_old": "Repel",
-      "new_item": "Charti Berry",
-      "new_qty": 2,
-      "reason": "Castelia Rock-resist Charti Berry directly counters Burgh Dwebble Rock Tomb/Rock Blast (Occa Berry remains in Mart 9)"
+      "new_item": "Eviolite",
+      "new_qty": 1,
+      "reason": "Reward training a middle stage before Burgh"
     },
     {
       "kind": "overworld_ball",
@@ -143,9 +143,9 @@
       "split": 5,
       "required_hm": "Surf",
       "expected_old": "X Sp. Def",
-      "new_item": "Lum Berry",
-      "new_qty": 2,
-      "reason": "Replaces X Sp. Def on Castelia Sewers water canal with Lum Berries (Split 5 Surf / Autumn-Winter revisit)"
+      "new_item": "Protector",
+      "new_qty": 1,
+      "reason": "Alternate Surf detour to evolve Rhydon before Clemont"
     },
     {
       "kind": "overworld_ball",
@@ -216,9 +216,9 @@
       "zone": "Nimbasa City",
       "split": 3,
       "expected_old": "Parlyz Heal",
-      "new_item": "Shuca Berry",
-      "new_qty": 2,
-      "reason": "Replaces Parlyz Heal with Ground-resist berries in Nimbasa"
+      "new_item": "Moon Stone",
+      "new_qty": 1,
+      "reason": "Use the first stone for Clefable after receiving Clefablite, or save it for another branch."
     },
     {
       "kind": "overworld_ball",
@@ -264,9 +264,9 @@
       "zone": "Route 5",
       "split": 4,
       "expected_old": "Hyper Potion",
-      "new_item": "Rindo Berry",
-      "new_qty": 2,
-      "reason": "Replaces Hyper Potion with Grass-resist berries on Route 5"
+      "new_item": "Shiny Stone",
+      "new_qty": 1,
+      "reason": "Grow Roselia before Clay or save the stone for another branch."
     },
     {
       "kind": "overworld_ball",
@@ -313,9 +313,9 @@
       "zone": "Chargestone Cave",
       "split": 5,
       "expected_old": "Full Heal",
-      "new_item": "Electric Seed",
+      "new_item": "Dawn Stone",
       "new_qty": 1,
-      "reason": "Replaces Full Heal with Electric Seed in Chargestone Cave"
+      "reason": "Choose between Gallade and a winter Snorunt before Skyla."
     },
     {
       "kind": "overworld_ball",
@@ -337,9 +337,9 @@
       "zone": "Chargestone Cave",
       "split": 5,
       "expected_old": "Escape Rope",
-      "new_item": "Charti Berry",
-      "new_qty": 2,
-      "reason": "Replaces Escape Rope with Rock-resist berries in Chargestone Cave"
+      "new_item": "Electirizer",
+      "new_qty": 1,
+      "reason": "Power the Electabuzz line before Undella"
     },
     {
       "kind": "overworld_ball",
@@ -493,9 +493,9 @@
       "zone": "Route 9",
       "split": 7,
       "expected_old": "Quick Ball",
-      "new_item": "Haban Berry",
-      "new_qty": 2,
-      "reason": "Replaces Quick Ball with Dragon-resist berries on Route 9"
+      "new_item": "Dubious Disc",
+      "new_qty": 1,
+      "reason": "Evolve Porygon2 ahead of the Humilau cameo"
     },
     {
       "kind": "overworld_ball",
@@ -517,9 +517,9 @@
       "zone": "Seaside Cave",
       "split": 7,
       "expected_old": "Max Repel",
-      "new_item": "Passho Berry",
-      "new_qty": 2,
-      "reason": "Replaces Max Repel with Water-resist berries ahead of Marlon"
+      "new_item": "Magmarizer",
+      "new_qty": 1,
+      "reason": "Fire coverage for the Plasma Frigate"
     },
     {
       "kind": "overworld_ball",
@@ -736,9 +736,9 @@
       "zone": "Undella Town",
       "split": 6,
       "expected_old": "Pearl",
-      "new_item": "Heart Scale",
-      "new_qty": 2,
-      "reason": "Replaces Pearl with Heart Scales"
+      "new_item": "King's Rock",
+      "new_qty": 1,
+      "reason": "A free Slowking evolution on reaching Undella."
     },
     {
       "kind": "hidden_item",
@@ -823,9 +823,9 @@
       "zone": "Icirrus City",
       "split": 9,
       "expected_old": "Pass Orb",
-      "new_item": "Sitrus Berry",
-      "new_qty": 2,
-      "reason": "Replaces unusable Entralink Pass Orb in Icirrus City with Sitrus Berry"
+      "new_item": "Ability Capsule",
+      "new_qty": 1,
+      "reason": "Retool a postgame recruit without buying a capsule"
     },
     {
       "kind": "hidden_item",
@@ -1581,6 +1581,160 @@
       "new_qty": 1,
       "mega_swap": true,
       "reason": "Law 6d Mega Stone Pre-Obtainability: pair swap puts Pinsirite directly on Route 12 where Pinsir spawns (Split 6)"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1415,
+      "offset": 8,
+      "zone": "Olivine Lighthouse",
+      "split": 9,
+      "expected_old": "Max Repel",
+      "new_item": "S.S. Ticket",
+      "new_qty": 1,
+      "reason": "S.S. Aqua ticket overlooking the port"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1529,
+      "offset": 32,
+      "zone": "Slowpoke Well",
+      "split": 9,
+      "expected_old": "Max Potion",
+      "new_item": "SlowpokeTail",
+      "new_qty": 1,
+      "reason": "A relic of the Slowpoke Well incident"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1365,
+      "offset": 48,
+      "zone": "Route 35",
+      "split": 9,
+      "expected_old": "Full Heal",
+      "new_item": "Lost Item",
+      "new_qty": 1,
+      "reason": "Lost doll on the road to National Park"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1667,
+      "offset": 375,
+      "zone": "Goldenrod City",
+      "split": 9,
+      "expected_old": "Ultra Ball",
+      "new_item": "Pass",
+      "new_qty": 1,
+      "reason": "Magnet Train pass in its home city"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1601,
+      "offset": 5335,
+      "zone": "Mahogany Town",
+      "split": 9,
+      "expected_old": "Guard Spec.",
+      "new_item": "Machine Part",
+      "new_qty": 1,
+      "reason": "Spare machinery in the Rocket hideout"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1709,
+      "offset": 200,
+      "zone": "Bell Tower",
+      "split": 9,
+      "expected_old": "Nugget",
+      "new_item": "Rainbow Wing",
+      "new_qty": 1,
+      "reason": "Rainbow feather near the summit of Bell Tower"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1347,
+      "offset": 44,
+      "zone": "Route 30",
+      "split": 9,
+      "expected_old": "Full Heal",
+      "new_item": "Mystery Egg",
+      "new_qty": 1,
+      "reason": "Keepsake from the road to Mr. Pokémon"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1785,
+      "offset": 52,
+      "zone": "Whirl Islands",
+      "split": 9,
+      "expected_old": "Full Restore",
+      "new_item": "Tidal Bell",
+      "new_qty": 1,
+      "reason": "Tidal Bell deep in the Whirl Islands"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1775,
+      "offset": 44,
+      "zone": "Route 47",
+      "split": 9,
+      "expected_old": "Revive",
+      "new_item": "Jade Orb",
+      "new_qty": 1,
+      "reason": "Jade Orb on the approach to Embedded Tower"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1381,
+      "offset": 48,
+      "zone": "Ruins of Alph",
+      "split": 9,
+      "expected_old": "Max Potion",
+      "new_item": "Enigma Stone",
+      "new_qty": 1,
+      "reason": "Enigma Stone among the ruins"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1647,
+      "offset": 76,
+      "zone": "Dragon's Den",
+      "split": 9,
+      "expected_old": "Calcium",
+      "new_item": "Dragon Skull",
+      "new_qty": 1,
+      "reason": "Dragon relic in the den"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1299,
+      "offset": 16,
+      "zone": "Mt. Silver 3F",
+      "split": 9,
+      "expected_old": "Max Revive",
+      "new_item": "Mt. Silver Pass",
+      "new_qty": 1,
+      "reason": "Old pass kept as a souvenir after entering Mt. Silver"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1707,
+      "offset": 100,
+      "zone": "Bell Tower",
+      "split": 9,
+      "expected_old": "Max Revive",
+      "new_item": "Sacred Ash",
+      "new_qty": 1,
+      "reason": "Single Sacred Ash on the ascent to Ho-Oh"
+    },
+    {
+      "kind": "script_gift_28_800c",
+      "script_file": 1733,
+      "offset": 104,
+      "zone": "Dark Cave",
+      "split": 9,
+      "expected_old": "Dire Hit",
+      "new_item": "Odd Keystone",
+      "new_qty": 1,
+      "reason": "Odd Keystone in the depths of Dark Cave"
     }
   ]
 }

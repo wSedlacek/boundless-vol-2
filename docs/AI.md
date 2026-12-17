@@ -96,7 +96,13 @@ Flow:
 
 Q12 scale (`0x1000` = 1.0×), including:
 
-- HP-ratio moves: Flail / Reversal, Eruption / Water Spout
+- Flail and Reversal use HP bands. Eruption and Water Spout scale linearly
+  with the attacker’s remaining HP in both move forecasts and switch scoring.
+  A quarter of the user’s HP gives a quarter of full power, with a minimum
+  of one base power while the user is conscious.
+- The forecast, switch evaluator and battle display all check the target’s
+  Air Balloon. Ground moves fail against it even with Mold Breaker.
+  Thousand Arrows bypasses the Balloon.
 - Conditional 2×: Venoshock, Hex, Facade, Wake-Up Slap / Dream Eater, Brine,
   Acrobatics, Retaliate, Weather Ball (in weather), Payback / Avalanche /
   Revenge (if slower), Stomping Tantrum / Temper Flare (prior fail)

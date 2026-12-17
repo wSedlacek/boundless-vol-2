@@ -44,7 +44,8 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
         ],
         'secrets': [
-            ('Soothe Bell Early', 'Explore Floccesy Town’s northwest house to prepare happiness evolutions like Riolu → Lucario and Azurill → Marill early.'),
+            ('Opening supplies', 'Collect three Poké Balls on Route 19. The Aspertia specialty counter sells berries. Keep a Pecha Berry for Roxie and a Cheri Berry for paralysis.'),
+            ('Soothe Bell Early', 'Explore Floccesy Town’s northwest house to prepare happiness evolutions like Azurill → Marill. Riolu and Snom evolve at Lv 24 into Lucario and Frosmoth respectively. Look for Eevee in Castelia Park.'),
             ('SELECT Quick Menu', 'Press SELECT anytime in the overworld for Portable PC, Auto Run, and persistent Change Season (great for previewing seasonal spawns later!).'),
         ],
     },
@@ -52,12 +53,12 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         'stages': [
             (
                 '2.1', 'Route 20 (East) & Virbank City', 'Arrival at the Industrial Port & Roxie’s Argument',
-                'Follow Route 20 East down to Virbank City. Its Tier 1 PokéMart already sells Heart Scales for just ₽1,000 (for Move Relearner access later) and several cheap early TMs.',
+                'Follow Route 20 East down to Virbank City. Press SELECT on the Summary moves screen to relearn eligible level-up moves for free. Heart Scales are optional.',
                 'STORY'
             ),
             (
-                '2.2', 'Virbank Complex (Outer & Inner)', 'Scouting Poison Counters & Wild Meltan',
-                'Head south into Virbank Complex before the Gym—this two-tier industrial yard is packed with answers to Roxie’s Poison team. The Outer yard has wild Meltan (10% grass, Lv 8–11) alongside Growlithe and Elekid; the Inner yard adds Analytic Magnemite (immune to Poison, learns Spark at Lv 18), Neutralizing Gas Koffing (absorbs Toxic Spikes on entry), and Guts Timburr (turns poison into +50% Attack).',
+                '2.2', 'Virbank Complex (Outer & Inner)', 'Scouting Poison Counters',
+                'Head south into Virbank Complex before the Gym—this two-tier industrial yard is packed with answers to Roxie’s Poison team. Both yards offer Magnemite, Koffing and Timburr. Magnemite ignores Toxic Spikes, but Corrosion lets Salandit poison it with Toxic. A grounded Koffing with Neutralizing Gas absorbs Toxic Spikes on entry. Look for Glimmet in the inner yard.',
                 'DUNGEON + ITEM'
             ),
             (
@@ -89,6 +90,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
         ],
         'secrets': [
+            ('Clearing hazards', 'Keep Rapid Spin on Drilbur from Relic Passage to clear your side. Heavy-Duty Boots from Mistralton protect only the holder.'),
             ('Castelia Cones & Eviolite', 'Grab the Eviolite from the Pokémon Fanatic on 1F of the eastern building along North Boulevard (between Central Plaza and the Route 4 Gate) once you’ve seen 40+ Pokémon—invaluable for Scyther, Golbat, Boldore, or Porygon2! Also grab TM44 Rest (11F Guitarist on Castelia Street), TM70 Flash (man by dumpsters on Narrow Street), a free Moomoo Milk in Café Sonata (plus the Musician teaches Meloetta Relic Song!), and a daily Berry at Studio Castelia on Mode Street.'),
             ('Safety Goggles + Fire Stone', 'Both sit inside Castelia Sewers—check the numbered 3D map pins above so you don’t walk past them.'),
             ('Secret Game Corner Megas', 'Speak to the doorman across the alley from Café Sonata to enter Castelia’s secret Game Corner (Coin Case → Clefablite for 10,000 Coins!), and check the Rich Boy inside Café Sonata for Meowthite G (₽25,000).'),
@@ -168,7 +170,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         ],
         'secrets': [
             ('Mistralton Cave', 'Surf east on Route 6 to explore Mistralton Cave (requires Flash & Strength for deeper floors; Guidance Chamber holds Zamazenta in postgame!).'),
-            ('Mistralton Move Relearner', 'The runway NPC still trades Heart Scales (₽1,000 in the Tier 3 Mart) if you prefer her—but Boundless already relearns level-up moves, including earlier evolutionary stages, from the Pokémon Summary screen anytime.'),
+            ('Mistralton Move Relearner', 'Press SELECT on the Summary moves screen to relearn level-up moves for free, including moves from earlier evolutionary stages. The paid NPC is optional.'),
             ('Route 6 Heal & Big Nugget', 'Rest at the free heal house east of Route 6’s bridge before surfing to Mistralton Cave. Inside Chargestone Cave, push the floating magnetic stones toward blue boulders to clear paths, and talk to the Nugget Man & Boy on B1F for both a free Nugget and Big Nugget!'),
             ('Route 7 Heals & Freebies', 'Beat Nurse Dixie on Celestial Tower 3F for free heals, and check Route 7’s Eastern House for a free heal plus Tornadus/Thundurus/Landorus Pokédex entries. In Mistralton City, visit the TM Collector (HP Ups) and the Cargo Service Worker (5 Net Balls if you have a Flying or Psychic Pokémon in your party)!'),
             ('Hidden TM40 Aerial Ace', 'In Mistralton’s greenhouse garden, find the hidden treasure (Map Pin 1) from the kids with the Ducklett for TM40 Aerial Ace.'),
@@ -187,7 +189,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 'STORY + STATIC'
             ),
             (
-                '7.3', 'Opelucid Gym', 'Drayden’s Dragon Statues & Mega Salamence (Cap Lv 47)',
+                '7.3', 'Opelucid Gym', 'Drayden’s Dragon Statues & Mega Drampa (Cap Lv 47)',
                 'Inside Opelucid Gym, climb the giant mechanical dragon statues—defeating each of the 5 Dragon Veterans (including a Triple and a Rotation Battle) rotates the dragon’s head to bridge the gap to the next platform.',
                 'GYM #7'
             ),
@@ -231,7 +233,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '9.3', 'Route 23 & Unova Victory Road', 'Final Gauntlet, Hugh’s Climax & Tier 5 League Mart',
-                'Pass the Badge Check Gates and march up Route 23 (high-tier veterans, a Hidden Grotto, and strong TM pickups) into Unova Victory Road. Each sector (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild pool capped at Lv 52, and a Doctor near the grove heals for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and competitive items, and the **League Plaza Statue** gives Redux briefings on every Elite Four member and Champion Iris.',
+                'Pass the Badge Check Gates and march up Route 23 (high-tier veterans, a Hidden Grotto, and strong TM pickups) into Unova Victory Road. Each sector (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild pool. Wild encounters reach Lv 62 before Iris and Lv 65 with the postgame Super Rod. A Doctor near the grove heals for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and competitive items, and the **League Plaza Statue** gives Redux briefings on every Elite Four member and Champion Iris.',
                 'FINAL DUNGEON'
             ),
             (
@@ -243,7 +245,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         'secrets': [
             ('Route 23 Heal & TM35', 'Right outside Giant Chasm on Route 23, an Ace Trainer in the first house heals your team for free! Wade across the river valley to the second house for TM35 Flamethrower from the old man.'),
             ('Triad’s Malamarite Reward', 'After defeating Ghetsis, speak with the Shadow Triad / post-climax event in Giant Chasm to receive Malamarite—matching Ghetsis’s Mega Malamar!'),
-            ('Tier 5 League Mart Unlocked', 'Unlimited Fire, Water, Thunder, Leaf, Moon, Sun, Shiny, Dusk, Dawn, and Ice Stones plus Metal Coat, Razor Claw, Linking Cord, ₽1,200 Ether, and ₽2,400 Rare Candy are now permanently stocked.'),
+            ('Tier 5 League Mart Unlocked', 'Unlimited Fire, Water, Thunder, Leaf, Moon, Sun, Shiny, Dusk, Dawn, and Ice Stones plus Metal Coat, Razor Claw, Linking Cord, ₽1,200 Ether, and ₽1,200 Rare Candy are now permanently stocked.'),
         ],
     },
     'ch-10': {
@@ -344,7 +346,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '13.4', 'Route 27, Tohjo Falls, Route 26 & Johto Victory Road', 'Miraidon, Iron Leaves, Koraidon & Galarian Zapdos',
                 'Surf east from New Bark Town onto **Route 27** (Static **Iron Leaves Lv 72**), climb the waterfall inside **Tohjo Falls** (Static **Miraidon Lv 87**), and hike north up Route 26 into **Johto Victory Road**. '
-                'Navigate all three rugged chambers of Johto Victory Road—keep an eye out for Static **Koraidon (Lv 87)** on 2F and **Galarian Zapdos (Lv 87)** on 3F—before stepping onto the snow-dusted steps of Indigo Plateau!',
+                'Wild levels rise from 59–62 on Johto Victory Road 1F to 60–64 on 2F and 62–65 on 3F. A 1F Tyranitar can help against Silver’s Crobat and Will’s Xatu. Look for Static **Koraidon (Lv 87)** on 2F and **Galarian Zapdos (Lv 87)** on 3F—before stepping onto the snow-dusted steps of Indigo Plateau!',
                 'FINAL GAUNTLET'
             ),
             (
@@ -569,7 +571,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'headline': 'Extreme Speed Dratini',
             'summary': 'The legendary **Extreme Speed Dratini**! With +2 priority Extreme Speed, Multiscale halving full-HP hits, Dragon Dance setup, AND **Mega Dragonite**, this gift is an unstoppable partner for Indigo Plateau and Trainer Red (Lv 95) atop Mt. Silver!',
             'nature': 'Adamant (+Atk / -SpA) or Jolly (+Spe / -SpA)',
-            'ability_tip': 'Multiscale guarantees a safe Dragon Dance turn—even against super-effective Ice attacks! Pair Heavy-Duty Boots (to keep Multiscale intact through Stealth Rock) or Dragoniteite with Extreme Speed + Dragon Claw/Outrage + Earthquake/Fire Punch.',
+            'ability_tip': 'Multiscale halves damage at full HP. Watch for multi-hit Ice attacks. Pair Heavy-Duty Boots (to keep Multiscale intact through Stealth Rock) or Dragoniteite with Extreme Speed + Dragon Claw/Outrage + Earthquake/Fire Punch.',
             'matchups': 'Sweeps Will, Koga, Bruno, Karen, Lance’s Dragon mirror, AND cleans up Trainer Red’s Pikachu, Venusaur, and Charizard Y with +2 priority Extreme Speed!',
             'key_tms': ['TM26 Earthquake', 'TM02 Dragon Claw', 'TM35 Flamethrower', 'TM24 Thunderbolt', 'TM13 Ice Beam', 'TM80 Rock Slide'],
         },
@@ -861,7 +863,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         <ul class="ts-ul">
           <li><b>☀️ Sun (Drought / Sunny Day):</b> Fire <b>1.5×</b>, Water <b>0.5×</b>, instant 1-turn Solar Beam, <i>Chlorophyll</i> doubles Speed.</li>
           <li><b>🌧 Rain (Drizzle / Rain Dance):</b> Water <b>1.5×</b>, Fire <b>0.5×</b>, 100% Thunder &amp; Hurricane, <i>Swift Swim</i> doubles Speed <i>(Marlon’s Gym!)</i>.</li>
-          <li><b>🌪 Sandstorm (Sand Stream):</b> Chips non-Rock/Ground/Steel 1/16/turn, <b>boosts Rock Sp. Def by 1.5×</b>, <i>Sand Rush</i> doubles Speed <i>(Clay’s Gym!)</i>.</li>
+          <li><b>🌪 Sandstorm (Sand Stream):</b> Chips non-Rock/Ground/Steel 1/16/turn, <b>boosts Rock Sp. Def by 1.5×</b>, <i>Sand Rush</i> doubles Speed while the ability is active.</li>
           <li><b>❄️ Hail / Snow:</b> 100% Blizzard, <i>Slush Rush</i> doubles Speed, enables <b>Aurora Veil</b> (halves all damage!) <i>(Pryce’s Gym!)</i>.</li>
         </ul>
         <div class="ts-tip-note"><b>Pro Tip:</b> Setting your own Weather immediately overwrites an enemy Gym Leader’s Weather!</div>
@@ -1066,7 +1068,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             ),
             'bullets': [
                 ('Colress’s Signature Style:', 'Steel/Electric resistance cores paired with Psychic trickery (Magnemite, Elgyem, Metang, Klink). Ground and Fire moves slice straight through his entire squad!'),
-                ('Desert Prep Pays Twice:', 'Catching Sandile, Trapinch, or Gligar in Desert Resort right next door solves BOTH Colress’s Steel/Electric squad AND Elesa’s Gym #4 right ahead!'),
+                ('Before the roadblock:', 'Bring Drilbur from Relic Passage or evolve a Route 20 Lechonk. Scraggy can break screens with Brick Break. Desert Resort opens after this fight.'),
             ],
             'trainer_ids': [358],
             'tip': 'Ground-types completely shut down Magnemite, Metang, and Klink—bring a Dark or Bug attack for Elgyem and you’ll breeze past Colress.',
@@ -1100,10 +1102,10 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 'Sage Rood—one of the original Seven Sages, who now leads the white-robed Old Plasma veterans and protects Pokémon abandoned during the schism—waits on Driftveil’s northwest hill and challenges you to a Lv 32 test battle to see if your Pokémon truly trust you; passing earns you N’s Illusion Zorua!'
             ),
             'bullets': [
-                ('Sage Rood (Lv 32):', 'Fields a Psychic/Normal control squad (Swoobat, Bronzong, Slowking, Stoutland)—Dark and Ghost attackers shred three of his four Pokémon.'),
+                ('Sage Rood (Lv 32):', 'Fields a Psychic/Normal control squad (Swoobat, Bronzor, Slowking, Stoutland)—Dark and Ghost attackers shred three of his four Pokémon.'),
             ],
             'trainer_ids': [346],
-            'tip': 'Dark-types (Krokorok, Zorua, Scraggy) dominate Rood’s Bronzong/Swoobat/Slowking core; pack Fighting or Ground answers for Stoutland.',
+            'tip': 'Dark-types (Krokorok, Zorua, Scraggy) dominate Rood’s Bronzor/Swoobat/Slowking core. Bring Fighting coverage for Stoutland.',
         },
         {
             'zid': 96, 'placement': 'post_gym', 'after_stage': '5.4', 'order': 10,
@@ -1124,11 +1126,11 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'zid': 412,
             'kind': 'RIVAL SHOWDOWN #4 · UNDELLA TOWN', 'accent': '#b91c1c', 'badge': 'UNDELLA TOWN ARRIVAL · Lv 43',
             'title': 'Rival Hugh #4',
-            'subtitle': 'Undella Town · Full 6-Mon Ambush',
+            'subtitle': 'Undella Town · Five-Pokémon Ambush',
             'portraits': ['hugh'],
             'story': (
-                'The moment you step out of Reversal Mountain’s heat into breezy coastal Undella Town, Hugh intercepts you with his first full 6-Pokémon team! '
-                'He adds Unfezant, an Elemental Monkey (Simipour/Simisage/Simisear), and Bouffalant alongside Boltund, Scrafty, and his Lv 43 Starter.'
+                'The moment you step out of Reversal Mountain’s heat into breezy coastal Undella Town, Hugh intercepts you with a team of five! '
+                'He adds Unfezant, an Elemental Monkey (Simipour/Simisage/Simisear), and Bouffalant alongside Scrafty and his Lv 43 starter.'
             ),
             'bullets': [
                 ('Heal Before Entering:', 'Hugh triggers right near the western entrance—visit Reversal Mountain’s Bianca heal or heal up before crossing the Undella Town border!'),
@@ -1186,7 +1188,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 ('Mega Stone Reward:', 'Winning awards Blastoisinite G on the spot!'),
             ],
             'trainer_ids': [858],
-            'tip': 'Grab Humilau’s In-Game Trade (Bold Rocky Helmet Regenerator Tangrowth!) right in town—it walls BOTH Nessa AND Marlon effortlessly!',
+            'tip': 'Grab Humilau’s In-Game Trade (Bold Rocky Helmet Regenerator Tangrowth!) right in town—keep it away from Pelipper’s Hurricane. Bring two healthy leads for Nessa’s Double Battle.',
         },
         {
             'zid': 516, 'placement': 'post_gym', 'after_stage': '8.3', 'order': 10,
@@ -1217,11 +1219,11 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 'Purrloin! Prepare for all three Shadow Triad rosters (Lv 52) listed below and claim Malamarite before the warship blasts off for Giant Chasm.'
             ),
             'bullets': [
-                ('Three Distinct Ninja Squads:', 'Switch between Triad #1 (Sneasler/Scizor/Kingambit/Malamar), Triad #2 (Ninjask/Escavalier/Bisharp/Accelgor), and Triad #3 (Ghost core: Sableye/Dusknoir/Gengar/Banette).'),
+                ('Three Distinct Ninja Squads:', 'Switch between Triad #1 (Sneasler/Accelgor/Bisharp/Malamar), Triad #2 (Ninjask/Escavalier/Bisharp/Accelgor), and Triad #3 (Ghost core: Sableye/Dusknoir/Gengar/Banette).'),
                 ('Reward & Next Destination:', 'Clearing the Frigate Deck awards Malamarite and opens the final road north to Giant Chasm in Chapter 9!'),
             ],
             'trainer_ids': [348, 498, 499],
-            'tip': 'Fire sweeps Triad #2’s Bug/Steel roster (Scizor/Escavalier/Bisharp/Accelgor), while Dark/Ghost handles Triad #3’s Ghost squad!',
+            'tip': 'Fire sweeps Triad #2’s Bug/Steel roster (Ninjask/Escavalier/Bisharp/Accelgor), while Dark/Ghost handles Triad #3’s Ghost squad!',
         },
     ],
     'ch-9': [
@@ -1345,7 +1347,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 ('Unlocks Dragonspiral Legendaries:', 'Climb Dragonspiral Tower right after this battle to capture your Box Dragon, then revisit Giant Chasm for Kyurem and the DNA Splicers!'),
             ],
             'trainer_ids': [5, 6],
-            'tip': 'Ground and Fighting coverage slices through Klinklang, Archeops, Zoroark, and Vanilluxe—keep a Fairy or Dragon answer ready for Zekrom/Reshiram!',
+            'tip': 'Use Fighting coverage against Klinklang and Vanilluxe. Hit Archeops with Rock moves. Its Sitrus Berry can heal it and power up Acrobatics.',
         },
         {
             'zid': 206, 'order': 20,
@@ -1719,12 +1721,12 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'portraits': ['hilda', 'hilbert'],
             'story': (
                 'Standing alongside Living Legend Trainer Red (Lv 95) atop Mt. Silver as the ultimate apex challenges of Boundless Black 2 are Unova’s '
-                'legendary original heroes—Hilda and Hilbert! Both command maxed Lv 95 dream teams combining Reshiram, Dragapult, Mythicals (Diancie / '
+                'legendary original heroes—Hilda and Hilbert! Their teams feature Zekrom and Reshiram respectively, Mythicals (Diancie / '
                 'Genesect), Forces of Nature (Tornadus / Thundurus), and maxed Unova icons. Scout both heroes’ full 6-Pokémon lineups below.'
             ),
             'bullets': [
-                ('Heroine Hilda (Lv 95):', 'Diancie, Tornadus, Iron Leaves, Dragapult, Reshiram, and Emboar—Steel/Fairy/Ground/Ice coverage is essential.'),
-                ('Hero Hilbert (Lv 95):', 'Genesect, Thundurus, Samurott, Dragapult, Reshiram, and Excadrill—Fire, Fairy, and Ground dominate his offensive core.'),
+                ('Heroine Hilda (Lv 95):', 'Diancie, Tornadus, Iron Leaves, Baxcalibur, Zekrom and Emboar. In this Double Battle, pressure Tornadus while Diancie can Protect. Scout Baxcalibur’s Choice Scarf lock. Bring a Ground type for Bolt Strike.'),
+                ('Hero Hilbert (Lv 95):', 'Genesect, Thundurus, Samurott, Dragapult, Reshiram, and Excadrill. In this Double Battle, pressure Thundurus while Genesect pivots.'),
             ],
             'trainer_ids': [1254, 1255],
             'tip': 'By Chapter 13 you have every Mega Stone, League Mart item, and Legendary available—bring speed control and priority for these Lv 95 titans!',
@@ -1965,7 +1967,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'sub': 'Hoenn’s Cheerful Electric Leader',
             'loc': 'Nimbasa City Interior',
             'reward': '💎 Manectite',
-            'desc': 'Mauville City’s booming Electric Leader **Wattson** is visiting Nimbasa! Defeat his Lv 28 Electric/Psychic trio (Chingling, Electabuzz, Manectric) to claim **Manectite** right before Elesa’s Gym!',
+            'desc': 'Mauville City’s booming Electric Leader **Wattson** is visiting Nimbasa! Bring two healthy leads for a Double Battle against his Lv 28 Electric/Psychic trio (Chingling, Elekid, Mega Manectric) to claim **Manectite** right before Elesa’s Gym!',
             'tids': [833],
         },
         {
@@ -2044,8 +2046,8 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'title': 'Diantha',
             'sub': 'Kalos’s Radiant Champion',
             'loc': 'Route 9 · Shopping Mall Nine',
-            'reward': '💎 Gardevoirite',
-            'desc': '“Oh! Hello there. I’m Diantha, Champion of the Kalos region.” Detour west from Opelucid into Shopping Mall Nine to test your squad against Diantha (Lv 46: Diancie, Tyrantrum, Gardevoir) and earn **Gardevoirite**!',
+            'reward': '💎 Gardevoirite + Power Herb',
+            'desc': 'At Shopping Mall Nine, Diantha’s Diancie can spend a Power Herb to fire Meteor Beam immediately. Use Protect on the shot, then hit back with Steel. Try the prize on Route 13’s Solrock with SolarBeam at Lv 45. Clear the rain before using it against Marlon.',
             'tids': [857],
         },
     ],
@@ -2130,7 +2132,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'sub': 'Levincia’s Supercharged Streamer',
             'loc': 'Nimbasa City',
             'reward': '💿 TM184 Supercell Slam',
-            'desc': 'Return to Nimbasa City in the postgame to battle visiting Paldea Electric Gym Leader **Iono** (Lv 80–82: Hisuian Electrode, Kilowattrel, Guts Luxray, Mismagius, Magnezone, Electromorphosis Bellibolt) and earn **TM184 Supercell Slam**!',
+            'desc': 'Return to Nimbasa City in the postgame to battle visiting Paldea Electric Gym Leader **Iono** (Lv 64–66: Hisuian Electrode, Kilowattrel, Guts Luxray, Mismagius, Magnezone, Electromorphosis Bellibolt) and earn **TM184 Supercell Slam**!',
             'tids': [870],
         },
     ],
@@ -2243,7 +2245,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
             'constantly sparring with her ferry-captain father over his Pokéstar Studios acting dreams. On stage, her Poison-type roster plays like a relentless '
             'punk chorus—layering Toxic Spikes and Venoshock multipliers to overwhelm unprepared teams that lack Steel or Poison answers.'
         ),
-        'signature': 'Toxic Spikes + Venoshock Engine — Doubles Venoshock to 130 BP against poisoned foes; grounded Poison/Steel switch-ins shatter the combo.',
+        'signature': 'Venoshock doubles against poisoned foes. Grounded Poison types absorb Toxic Spikes. Steel types ignore them, but Salandit can poison either type with Corrosion and Toxic.',
     },
     'burgh': {
         'epithet': 'Castelia’s Premier Bug Artist',
@@ -2277,9 +2279,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'bio': (
             'A self-made coal and mineral baron who built Driftveil City into Unova’s trading hub—and personally bankrolled the Pokémon World Tournament—Clay respects '
             'grit and preparation above all else. Deep beneath his minecart elevator maze, Clay unleashes a devastating Sandstorm offense built around Sand Stream '
-            'and blistering Sand Rush Mega Excadrill.'
+            'and Mega Excadrill.'
         ),
-        'signature': 'Sandstorm + Sand Rush Mega Excadrill — Doubles Excadrill’s Speed in Sand while Piercing Drill punishes Protect; weather-flipping or bulky Waters break the sweep.',
+        'signature': 'Excadrill has Sand Rush before Mega Evolution. Mega Excadrill has Piercing Drill, so contact moves can deal reduced damage through Protect.',
     },
     'skyla': {
         'epithet': 'Highflying Pilot of Mistralton',
@@ -2303,7 +2305,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
             'by wrestling Pokémon himself to keep his spirit iron-hard. Immediately after his Gym trial atop the twin mechanical dragons, Neo Team Plasma attacks Opelucid '
             'with Kyurem’s ice cannon—making Drayden the gateway to Unova’s climactic final act.'
         ),
-        'signature': 'Dragon Dance Sweeper Core + Aerilate Mega Salamence — Raw physical power that demands Fairy walls, Intimidate cycling, or priority Ice.',
+        'signature': 'Use Intimidate against physical Dragon Dance users. Keep a special wall for Mega Drampa.',
     },
     'marlon': {
         'epithet': 'Wave-Riding Guardian of Humilau',
@@ -2312,10 +2314,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Don’t overthink it, yeah? Ride the current, trust your squad, and let’s make a massive splash!”',
         'bio': (
             'Laid-back, sun-tanned, and deeply in tune with the sea, Marlon serves as Humilau City’s protector and Unova’s final Gym Leader. '
-            'Don’t let his easygoing surfer demeanor fool you: once Rain hits his lily-pad arena, his Drizzle + Swift Swim Mega Swampert core hits with tidal force '
+            'Don’t let his easygoing surfer demeanor fool you: once Rain hits his lily-pad arena, Pelipper’s Drizzle powers up Barraskewda and Mega Starmie '
             'and tests whether your team is truly ready to breach the Plasma Frigate and march on the Pokémon League.'
         ),
-        'signature': 'Drizzle Rain + Swift Swim Mega Swampert — Blistering rain-boosted Water/Ground offense; Grass walls, Dry Skin, or Sunny Day/Sand flips turn the tide.',
+        'signature': 'Rain strengthens Water attacks. Replace it or use Storm Drain to protect your team.',
     },
     'colress': {
         'epithet': 'Scientist of Pokémon Potential',
@@ -2381,9 +2383,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“I have mastered both my temper and my psychic power. Show me a battle worthy of my waking!”',
         'bio': (
             'Once the hot-tempered Lady of the Sinnoh/Johto Battle Castle whose emotions had to be checked by Darach, Caitlin has blossomed into a composed, regal '
-            'Elite Four master. Her Psychic chamber blends Trick Room bulk, Calm Mind setup, and Tough Claws Mega Metagross—demanding Dark/Ghost/Steel discipline.'
+            'Elite Four master. Her Mega Gardevoir punishes Dark attackers with Fairy damage. Keep a Steel switch ready, especially under Challenge’s Psychic Terrain.'
         ),
-        'signature': 'Calm Mind Bulk + Tough Claws Mega Metagross — Punishes passive teams; fast Dark, Ghost, and Fire/Ground breakers crack her steel-backed core.',
+        'signature': 'Calm Mind and Mega Gardevoir punish passive play. Attack on the physical side and save Steel coverage for Gardevoir.',
     },
     'iris': {
         'epithet': 'Dragon Champion of Unova',
@@ -2447,7 +2449,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“My research into Bug-types never stops—let’s test every synergy I’ve uncovered!”',
         'bio': (
             'Though still young, Azalea Town’s prodigy researcher knows every nuance of Bug-type momentum, pivot chains, and setup combos. '
-            'His Lv 74 Redux squad turns U-turn, Quiver Dance, and Mega Heracross / Scizor / Beedrill pressure into a relentless swarm.'
+            'His Choice Scarf Heracross threatens fast knockouts. Save a Fire move for Mega Scizor.'
         ),
         'signature': 'U-turn Pivot Swarm + Mega Bug Breaker (Lv 74) — Stealth Rock, Fire, Flying, and Rock pressure shatter his frail speedsters.',
     },
@@ -2537,7 +2539,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
             'Born of Blackthorn’s Dragon clan, sworn protector of justice across Kanto and Johto, and victor alongside you against villain plots, Champion Lance '
             'stands at the summit of Indigo Plateau at Lv 90. His iconic Dragon armada features Gyarados, Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Mega Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
         ),
-        'signature': 'Indigo Dragon Armada + Mega Salamence & Boots Dragonite (Lv 90) — Stealth Rock chips his Flyers/Baxcalibur; multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
+        'signature': 'Indigo Dragon Armada + Mega Salamence & Boots Dragonite (Lv 90) — Stealth Rock chips Salamence and Baxcalibur. multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
     },
     'red': {
         'epithet': 'Silent Legend of Mt. Silver',

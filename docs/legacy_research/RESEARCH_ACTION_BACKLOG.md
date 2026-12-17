@@ -6,6 +6,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 
 | Delivered in repo (examples) | Pointer |
 | --- | --- |
+| Executable balance checks for habitat, preparation, team plans and economy | [BALANCE_AUDIT.md](BALANCE_AUDIT.md) · `make audit-redux` |
 | Prep-window thesis + checklist template | [PREP_WINDOW_LEARNINGS.md](PREP_WINDOW_LEARNINGS.md) |
 | Cross-hack stats + synthesis | [TRACKED_HACKS_FULL_REPORT.md](TRACKED_HACKS_FULL_REPORT.md), [tracked_hacks_stats.json](tracked_hacks_stats.json) |
 | Creator/player callouts | [CREATOR_AND_PLAYER_CALLOUTS.md](CREATOR_AND_PLAYER_CALLOUTS.md) |
@@ -29,7 +30,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | 5 | Per-window **TM/tutor/learnset** inventory under incoming cap | P1 | done | mart/TM pointers in prep generator + mega/mart audit |
 | 6 | Per-window **mart unlock** map vs boss needs | P2 | done | PREP_WINDOW_MEGA_AND_MART_AUDIT.md |
 | 7 | Document windows where **Mega stone in bag** but Ring/evo/cap blocks use | P1 | done | Mega Ring after Burgh documented in mega/mart audit |
-| 8 | **Replacement-team** loop: late recruit → evo item → kit → cap | P1 | done | Mid-evo loops in [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md) (`catch_up_cost` still open) |
+| 8 | **Replacement-team** loop: late recruit → evo item → kit → cap | P1 | done | Mid-evo loops in [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md) and [Law 8ad](BALANCE_AUDIT.md) for EXP and candy cost estimates. Playthrough calibration remains open. |
 | 9 | **Bonus/rematch** prep loops vs Boundless rematches | P3 | done | [REMATCH_AND_BONUS_PREP.md](REMATCH_AND_BONUS_PREP.md) — rematch tiers 64–66 documented |
 | 10 | **Candidate-gate** coverage: boss hole → counter under cap | P1 | done | curriculum intended_solutions + mart map |
 
@@ -148,11 +149,11 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 
 | # | Item | P | Status | Notes |
 | ---: | --- | :---: | :--- | --- |
-| 71 | Blind **prep-window** playtests Cheren→Marlon + Johto gyms | P0 | blocked | Requires human blind runs |
-| 72 | Instrument: level on gym entry, catch-up time, berries used | P2 | blocked | Depends on #71 |
+| 71 | Blind prep-window runs across 16 gyms | P0 | blocked | Deferred by request. No participant observations. |
+| 72 | Record first-entry resources, predictions and outcomes | P2 | done | [Three-stage logger](../../research/prep_playtest.py) ready. [Protocol](P3_FOLLOW_UP.md#blind-run-protocol). |
 | 73 | CharizardMT-style **intentionality** feedback pass | P1 | blocked | Human feedback |
 | 74 | Nuzlocke Normal vs Challenge fairness runs | P2 | blocked | Human |
-| 75 | Headless NDS/3DS harness cap/EXP edge cases | P1 | blocked | No local `roms/*.nds` / `output/*.nds` in this worktree |
+| 75 | NDS and 3DS cap and EXP boundaries | P1 | in_progress | [Compiled ARM checks](P3_FOLLOW_UP.md#cap-and-exp-checks) pass. In-game parity unobserved. |
 | 76 | Keep **structural** vs **blind-feel** evidence separate in docs | P1 | done | PREP_WINDOW + decision log |
 
 ---
@@ -180,7 +181,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | 86 | **Mid-evo timing** for prep windows | P1 | done | 32 smoothed lines tabulated in LEARNSETS_EVO_TRADES_AUDIT |
 | 87 | **In-game trades** as type-drought tools before starved gyms | P2 | done | Split trade map in LEARNSETS_EVO_TRADES_AUDIT |
 | 88 | **Signpost mechanics early** (Pinsirite pattern) | P1 | done | Notes in LEARNSETS_EVO_TRADES_AUDIT + Gym Guide proposal |
-| 89 | Wild BST/encounter pacing vs boss windows (Splits 6–7) | P2 | done | Open check flagged in LEARNSETS_EVO_TRADES_AUDIT (#89) |
+| 89 | Wild BST/encounter pacing vs boss windows (Splits 6–7) | P2 | done | [Spring grass audit](LEARNSETS_EVO_TRADES_AUDIT.md#wild-bst--encounter-pacing-89) and seasonal recruitment checks (#2, #8, #10). Measure Seaside Cave catch-up time in #71–72. |
 | 90 | Signature abilities/moves audit for prep payoffs | P2 | done | 140 moves / 154 abilities counts in LEARNSETS_EVO_TRADES_AUDIT |
 
 ---
@@ -189,7 +190,7 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 
 | # | Item | P | Status | Notes |
 | ---: | --- | :---: | :--- | --- |
-| 91 | Gym Guide / tips updated for Redux engines | P1 | done | [GYM_GUIDE_TIPS_PROPOSAL.md](../redux/GYM_GUIDE_TIPS_PROPOSAL.md) — `dialogue_hints.json` edit still open |
+| 91 | Gym Guide and tips | P1 | in_progress | [Proposal](../redux/GYM_GUIDE_TIPS_PROPOSAL.md) and compiled text complete. In-game rendering and player understanding unobserved. |
 | 92 | Mission-style collectible logging | P3 | done | Same family as #58 — PRODUCT_PROPOSALS |
 | 93 | Postgame rematch tiers + Nat Dex upgrades | P3 | done | Rematch 64–66 + Cap 66 superbosses — [REMATCH_AND_BONUS_PREP.md](REMATCH_AND_BONUS_PREP.md) |
 | 94 | Anti-RNG **Battle Subway / PWT** audit | P2 | done | [FACILITY_FAIRNESS_AUDIT.md](FACILITY_FAIRNESS_AUDIT.md) |
@@ -219,8 +220,8 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | Status | Count |
 | --- | ---: |
 | done | 89 |
-| in_progress | 0 |
-| blocked | 6 |
+| in_progress | 2 |
+| blocked | 4 |
 | todo | 0 |
 
 *Regenerate stats:* `PYTHONPATH=. python3 research/analyze_tracked_hacks.py` (requires local `research/romhack_analysis.sqlite`).

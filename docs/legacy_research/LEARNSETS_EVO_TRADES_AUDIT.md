@@ -54,4 +54,31 @@ Curriculum already signposts engines (Cheren Work Up TM identity, Burgh Mega Sci
 
 ## Wild BST / encounter pacing (#89)
 
-Cross-check Splits 6–7 wild curves vs Drayden/Marlon caps using [WILD_ENCOUNTERS.md](../redux/WILD_ENCOUNTERS.md) + Law 8n monotonic Spring BST claims — detailed route math deferred; flag if wild max levels sit far under Edge caps (catch-up candy dependence).
+For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Redux stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../redux/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
+
+| Split | Normal cap | Tables | Mean BST | Peak BST / ceiling | Table maxima | Levels below cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 · Drayden | 47 | 23 | 462.36 | 540 / 540 | 39–46 | 1–8 |
+| 7 · Marlon | 52 | 7 | 506.25 | 555 / 555 | 42–49 | 3–10 |
+
+Reversal Mountain tops out at 39–40, while Village Bridge and Abundant Shrine reach 46. Seaside Cave 1F tops out at 42, B1F and Route 9 at 43. Those three are the best places to time a late replacement in playtests #71–72. Giant Chasm's level 49 rolls should not be assumed available for Marlon. A level gap alone cannot tell us how many battles or candies a player needs.
+
+## Seasonal habitats and boss preparation
+
+[Unbound's Route 8 and Heartfelt Gold's early recruits](UNBOUND_HEARTFELT_STATS.md#implications-for-boundless) informed two decisions. Keep alternatives alongside a seasonal group, and check when a recruit can actually evolve. The encounter rates here come from Redux.
+
+Running the new Law 8n check on the unchanged `de29740` data found **40 violations in 17 tables**. Each species/form counts once per active method and season, even when repeated slots increase its odds. To reproduce, run the current validator with that revision's `encounters.json` and filter for `[Law 8n Climate]`.
+
+| Original tables | Findings | Change |
+| --- | ---: | --- |
+| Humilau and Whirl Islands (5, 214) | 2 | Move Eiscue to winter Surf in Undella Bay and on Route 44. |
+| Dragonspiral exterior and Route 44 (27, 166) | 4 | Keep Vanilluxe and Glalie in winter. |
+| Castelia Sewers and Mistralton Cave (40, 41, 108) | 3 | Snom moves to winter Route 20. Snorunt joins the Route 7 winter pool. |
+| Routes 6 and 7 (107, 111) | 8 | Move both Alolan forms and the snow group to winter. Move Magmar to Reversal Mountain. |
+| Celestial Tower (112, 113) | 2 | Yamask and Haunter replace Magmar. |
+| Seaside Cave, Route 22, Route 10 and Dark Cave (94, 130, 145, 205) | 16 | Replace year-round snow specialists with cave, coastal and highland species. |
+| Mt. Silver Chamber A and Route 45 (143, 182) | 5 | Move Torkoal and Camerupt to Burned Tower rotations, retaining Reversal Mountain. |
+
+Route 6 keeps both Alolan forms at 5% each in winter grass, one split before Undella's Ice Stone. Winter Route 7 shimmering grass offers Snover and Cubchoo at 20% each and Snorunt at 10%. The other half stays available to non-specialists. Snorunt now arrives in Split 5 instead of 2, still ahead of Route 14's Dawn Stone in Split 6. Snom moves from Split 2 to Split 0 at 5% in winter, taking Fidough's slot for that season.
+
+For Zinzolin, the [prep windows](BOUNDLESS_PREP_WINDOWS.md) now point to winter Cubchoo and Reversal Mountain's 10% Magmar in the Interior 1 phenomenon pool. Magby remains in Virbank Complex. Falkner's Froslass is a direct Giant Chasm catch. The validator checks active seasonal slots, method unlocks, forms, catch levels and evolution requirements. Players can select winter from the overworld SELECT menu.

@@ -71,6 +71,8 @@ export const CALC_ITEMS: readonly [string, string][] = [
   ['eviolite', 'Eviolite (1.5× Def/SpD)'],
   ['lightball', 'Light Ball (2× Pikachu)'],
   ['thickclub', 'Thick Club (2× Cubone/Marowak)'],
+  ['airballoon', 'Air Balloon'],
+  ['heavydutyboots', 'Heavy-Duty Boots'],
   ['focussash', 'Focus Sash (Survives OHKO)'],
   ['leftovers', 'Leftovers (1/16 Recov.)'],
 ];
@@ -212,6 +214,7 @@ export function mapItemNameToCalcKey(itemName: string | null | undefined): strin
   if (k === 'eviolite') return 'eviolite';
   if (k === 'lightball') return 'lightball';
   if (k === 'thickclub') return 'thickclub';
+  if (k === 'airballoon' || k === 'heavydutyboots') return k;
   if (k === 'focussash') return 'focussash';
   if (k === 'leftovers' || k === 'blacksludge') return 'leftovers';
   if (k.endsWith('gem')) return 'gem';
@@ -327,7 +330,7 @@ export function calculateDamage(
   const defStats = computeAllRawStats(defMon, defSide);
   const maxHp = defStats[0];
   let srChip = 0;
-  if (field.stealthRock && normKey(defSide.ab) !== 'magicguard') {
+  if (field.stealthRock && defSide.item !== 'heavydutyboots' && normKey(defSide.ab) !== 'magicguard') {
     let rockEff = 1;
     for (const dt of defMon.types) rockEff *= (TYPE_CHART[TYPE_ID.Rock]?.[dt] ?? 1);
     srChip = Math.max(1, Math.floor((maxHp * rockEff) / 8));
@@ -380,7 +383,7 @@ export function calculateDamage(
   let eff = 1;
   for (const dt of defMon.types) {
     let m = TYPE_CHART[moveType]?.[dt] ?? 1;
-    if (field.gravity && moveType === TYPE_ID.Ground && dt === TYPE_ID.Flying) m = 1; // Ground hits Flying under Gravity
+    if ((field.gravity || mvKey === 'thousandarrows') && moveType === TYPE_ID.Ground && dt === TYPE_ID.Flying) m = 1; // Ground hits Flying under Gravity
     if ((abA === 'scrappy' || abA === 'mindseye') && (moveType === TYPE_ID.Normal || moveType === TYPE_ID.Fighting) && dt === TYPE_ID.Ghost) m = 1;
     eff *= m;
   }
@@ -389,7 +392,9 @@ export function calculateDamage(
   let immuneReason = '';
   if (eff === 0) {
     immuneReason = 'Type Immunity';
-  } else if (activeDefAb === 'levitate' && moveType === TYPE_ID.Ground && !field.gravity) {
+  } else if (defSide.item === 'airballoon' && moveType === TYPE_ID.Ground && !field.gravity && mvKey !== 'thousandarrows') {
+    immuneReason = 'Air Balloon';
+  } else if (activeDefAb === 'levitate' && mvKey !== 'thousandarrows' && moveType === TYPE_ID.Ground && !field.gravity) {
     immuneReason = 'Levitate';
   } else if (activeDefAb === 'flashfire' && moveType === TYPE_ID.Fire) {
     immuneReason = 'Flash Fire';
@@ -432,7 +437,8 @@ export function calculateDamage(
 
   const isPhys = move.cat === 1;
   const atkStats = computeAllRawStats(atkMon, atkSide);
-  const atkIdx = isPhys ? 1 : 3;
+  const atkIdx = mvKey === 'bodypress' ? 2 : isPhys ? 1 : 3;
+  if (atkIdx === 2) modifiers.push('Body Press (Defense)');
   const defIdx = isPhys ? 2 : 4;
 
   // Crits ignore negative attacker stages and positive defender stages
@@ -561,26 +567,33 @@ export function calculateDamage(
     rolls.push(Math.max(1, d));
   }
 
+  // Keep raw rolls for damage ranges. Survival changes actual KO odds and HP.
+  const survival = curHp === maxHp && rolls[15] >= curHp
+    ? defSide.item === 'focussash' ? 'Focus Sash' : activeDefAb === 'sturdy' ? 'Sturdy' : ''
+    : '';
   const lo = rolls[0];
   const hi = rolls[15];
   const loPct = Number(((lo / maxHp) * 100).toFixed(1));
   const hiPct = Number(((hi / maxHp) * 100).toFixed(1));
-  const remMinPct = Math.max(0, Number((((curHp - hi) / maxHp) * 100).toFixed(1)));
-  const remMaxPct = Math.max(0, Number((((curHp - lo) / maxHp) * 100).toFixed(1)));
+  const floorPct = survival ? Number((100 / maxHp).toFixed(1)) : 0;
+  const remMinPct = Math.max(floorPct, Number((((curHp - hi) / maxHp) * 100).toFixed(1)));
+  const remMaxPct = Math.max(floorPct, Number((((curHp - lo) / maxHp) * 100).toFixed(1)));
 
-  const ohkoCount = rolls.filter(d => d >= curHp).length;
+  const ohkoCount = survival ? 0 : rolls.filter(d => d >= curHp).length;
   const ohkoChance = Number(((ohkoCount / 16) * 100).toFixed(1));
   if (srChip > 0) modifiers.push(`Stealth Rock (-${srChip})`);
 
   let koVerdict = '';
   let koTier: CalcDamageResult['koTier'] = 'chip';
-  const sashNote = defSide.item === 'focussash' && (defSide.hpPct ?? 100) >= 100 && srChip === 0 && ohkoCount > 0;
-
-  if (ohkoCount === 16) {
-    koVerdict = sashNote ? 'OHKO (Focus Sash → 1 HP)' : 'Guaranteed OHKO';
+  if (survival) {
+    koVerdict = `${survival} prevents a one-hit KO (1 HP on lethal rolls)`;
+    modifiers.push(survival);
+    koTier = lo * 2 >= curHp ? '2hko' : 'chip';
+  } else if (ohkoCount === 16) {
+    koVerdict = 'Guaranteed OHKO';
     koTier = 'ohko';
   } else if (ohkoCount > 0) {
-    koVerdict = `${Math.round(ohkoChance)}% chance to OHKO${sashNote ? ' (Sash)' : ''}`;
+    koVerdict = `${Math.round(ohkoChance)}% chance to OHKO`;
     koTier = 'ohko';
   } else if (lo * 2 >= curHp) {
     koVerdict = 'Guaranteed 2HKO';
@@ -627,7 +640,7 @@ export function calculateDamage(
 }
 
 /**
- * Gen 5 (Black 2 / White 2) Post-KO Switch-In AI Ranking.
+ * Approximate post-KO switch ranking. The engine also evaluates incoming pressure.
  * Scores each remaining enemy Pokémon by max(move.bp * typeEff) against playerMon
  * (0 if blocked by ability immunity), with live damage %, OHKO %, and speed check.
  */

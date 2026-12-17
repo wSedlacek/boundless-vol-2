@@ -44,6 +44,26 @@ BANNED_MOVES = {
 # Redux Unova badge level caps (synced with src/difficulty_rules.c kUnovaRedux)
 UNOVA_BADGE_CAPS = [13, 18, 24, 30, 35, 41, 47, 52, 62]
 
+# Law 8p is keyed by ROM encounter table, never by a mutable display name.
+UNOVA_VICTORY_ROAD = frozenset({31, *range(71, 81)})
+JOHTO_VICTORY_ROAD = frozenset({198, 199, 200})
+MT_SILVER = frozenset(range(137, 145))
+
+
+def wild_level_ceiling(eid, split, method):
+    """The Super Rod unlocks after Iris. Avoid pre-League catches above Normal Edge."""
+    fishing = method.endswith('rod')
+    if eid in MT_SILVER:
+        return 70
+    if eid in JOHTO_VICTORY_ROAD or (eid in UNOVA_VICTORY_ROAD and fishing):
+        return 65
+    if eid in UNOVA_VICTORY_ROAD:
+        return 62
+    if split in (None, 9) or fishing:
+        return 58
+    return 56 if split == 8 else 52
+
+
 # Doctrine Law 8: Strict wild encounter BST ceilings per Unova split (0..7)
 SPLIT_WILD_BST_CEILINGS = {
     0: 410,
@@ -461,7 +481,7 @@ def decode_evo_target(target_word: int, src_form: int = 0, n016=None) -> tuple[i
     return base_id, 0
 
 
-def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | None = None) -> bytes:
+def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | None = None, *, replace_method=None) -> bytes:
     """Update level-up evolution threshold(s) in a 42-byte a/0/1/9 evolution table."""
     buf = bytearray(raw)
     LEVEL_METHODS = {4, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25}
@@ -469,6 +489,13 @@ def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | Non
     for slot in range(len(buf) // 6):
         method, param, target = struct.unpack_from('<HHH', buf, slot * 6)
         if method == 0:
+            continue
+        if replace_method is not None:
+            if replace_method not in (36, 37, 39) or not target_species or not 2 <= new_level <= 100:
+                raise ValueError('Expected a targeted friendship-to-level conversion')
+            if method == replace_method and target & 0x7FF == target_species:
+                struct.pack_into('<HH', buf, slot * 6, 4, new_level)
+                changed += 1
             continue
         if method in LEVEL_METHODS and (target_species is None or (target & 0x7FF) == target_species):
             struct.pack_into('<H', buf, slot * 6 + 2, int(new_level))
@@ -729,6 +756,18 @@ def patch_learnset(
     return out
 
 
+SOUVENIRS = (
+    'S.S. Ticket', 'SlowpokeTail', 'Lost Item', 'Pass', 'Machine Part', 'Rainbow Wing',
+    'Mystery Egg', 'Tidal Bell', 'Jade Orb', 'Enigma Stone', 'Dragon Skull', 'Mt. Silver Pass',
+)
+
+
+def souvenir_descriptions(lut):
+    return {lut.item_id(name): ('A collectible from Mt. Silver.\nYou do not need it to enter.' if name == 'Mt. Silver Pass'
+                                else 'A collectible from Johto.\nKeep it as a souvenir.')
+            for name in SOUVENIRS}
+
+
 def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.narc.NARC) -> tuple[bytes, bytes]:
     """Encode a trainer header (20 B) and party blob (fmt=3: 18 B/mon) from JSON spec."""
     hdr = bytearray(orig_tr_hdr)
@@ -775,6 +814,12 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
     elif hdr[17] > 0:
         # Offset Redux's tighter level-cap curve (~14.5% lower avg trainer level) so player prize-money income stays generous
         hdr[17] = min(255, max(hdr[17] + 1, int(round(hdr[17] * 1.20))))
+
+    if spec.get('victory_item'):
+        reward = lut.item_id(spec['victory_item'])
+        if struct.unpack_from('<H', hdr, 18)[0] not in (0, reward):
+            raise ValueError(f"Trainer {spec['id']} already has a different victory reward")
+        struct.pack_into('<H', hdr, 18, reward)
 
     party_buf = bytearray()
     for m in mons:
@@ -3071,6 +3116,33 @@ _FACILITY_MOVE_FALLBACKS: dict[str, tuple[str, ...]] = {
 }
 
 
+CHARGE = set('solarblade solarbeam phantomforce shadowforce skyattack geomancy skullbash '
+             'razorwind meteorbeam electroshot freezeshock iceburn fly dig dive bounce'.lower().split())
+def item_issue(item, moves):
+    """Return a definite incompatibility. Conditional payoffs are audited separately."""
+    if item == 'powerherb' and not moves & CHARGE:
+        return 'no accelerated move'
+    if item == 'lightclay' and not moves & {'reflect', 'lightscreen', 'auroraveil'}:
+        return 'no screen'
+    return None
+
+
+# A stranded support set must still be able to act after turn one.
+CONDITIONAL_ATTACKS = frozenset("""
+    firstimpression fakeout dreameater belch explosion selfdestruct mistyexplosion
+    finalgambit memento counter mirrorcoat metalburst suckerpunch upperhand
+    lastresort fling spitup synchronoise snore naturalgift shelltrap focuspunch
+    comeuppance endeavor superfang naturesmadness ruination
+""".split())
+
+
+def facility_progress(moves, lut, n021):
+    """Retain indirect win conditions even on a last surviving support mon."""
+    return any(m and ((n021.files[m][2] and norm_key(lut.move_names[m]) not in CONDITIONAL_ATTACKS) or norm_key(lut.move_names[m]) in {
+        'toxic', 'willowisp', 'leechseed', 'perishsong', 'naturepower'
+    }) for m in moves)
+
+
 def sanitize_battle_facility_narc(
     narc: ndspy.narc.NARC,
     lut: BB2Lookup,
@@ -3234,7 +3306,7 @@ def sanitize_battle_facility_narc(
                 best_stab = 0
                 best_stab_sc = -1
                 for cand in legal_st:
-                    if cand in cur_set_st or cand >= len(n021.files):
+                    if cand in cur_set_st or cand >= len(n021.files) or norm_key(lut.move_names[cand]) in CONDITIONAL_ATTACKS:
                         continue
                     mt, mc, mbp = n021.files[cand][0], n021.files[cand][2], n021.files[cand][3]
                     if mt not in cur_types or mc not in (1, 2) or mbp < 40:
@@ -3248,6 +3320,28 @@ def sanitize_battle_facility_narc(
                     mvs[weak_si] = best_stab
                     moves_fixed += 1
                     changed = True
+        # Check the final moves, since even a legal STAB substitution can orphan an item.
+        if 0 < sp < len(n016.files) and not facility_progress(mvs, lut, n021):
+            keep = {'followme', 'batonpass', 'lovelykiss', 'hypnosis', 'stealthrock', 'healpulse', 'trick', 'switcheroo'}
+            slot = next((i for i, m in enumerate(mvs) if norm_key(lut.move_names[m]) not in keep), 0)
+            # Prefer repeatable STAB over a high-power self-KO or recharge turn.
+            pool = [m for m in _legal_pool(sp, fm) if m < len(n021.files)
+                    and n021.files[m][2] and 40 <= n021.files[m][3] <= 100
+                    and norm_key(lut.move_names[m]) not in CONDITIONAL_ATTACKS and m not in mvs]
+            # Sketch gives Smeargle legal attacks outside its level/TM pool.
+            if not pool and lut.species_names[sp] == 'Smeargle':
+                pool = [lut.move_id('Swift')]
+            if pool:
+                slot = next((i for i, m in enumerate(mvs) if norm_key(lut.move_names[m]) in CONDITIONAL_ATTACKS), slot)
+                preferred = 1 if pr_st['atk'] > pr_st['spa'] else 2
+                mvs[slot] = max(pool, key=lambda m: (n021.files[m][0] in cur_types,
+                                n021.files[m][2] == preferred, n021.files[m][3]))
+                moves_fixed += 1
+                changed = True
+        if item_issue(norm_key(lut.item_names[it]), {norm_key(lut.move_names[m]) for m in mvs}):
+            it = sitrus_iid
+            items_fixed += 1
+            changed = True
         # Fix Choice Band / Choice Specs damage-category mismatches (preserving Trick/Switcheroo)
         if it in (cb_iid, csp_iid) and not any(m in trick_mids for m in mvs):
             cats_final = [n021.files[m][2] for m in mvs if 0 < m < len(n021.files)]

@@ -437,7 +437,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     path: '/tools/calc',
     paneId: 'calc',
     group: 'utilities',
-    title: 'Gen 5 Damage Calculator & Switch-In AI',
+    title: 'Gen 5 Damage Calculator & Switch Estimate',
     shortTitle: 'Damage Calc',
     eyebrow: '16-Roll Gen 5 Math · Mega Forms · Boss Presets',
     subtitle: 'Compute exact Gen 5 damage rolls, OHKO/2HKO thresholds, weather modifiers, and post-KO trainer switch-in predictions.',

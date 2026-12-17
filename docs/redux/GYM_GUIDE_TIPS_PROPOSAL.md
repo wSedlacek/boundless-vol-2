@@ -1,5 +1,7 @@
 # Gym Guide / tips proposal (#91)
 
+**Implementation update, 16 December 2026.** All 16 gym briefings and the second Skyla line were rewritten and compiled. The validator checks tactical keywords and limits team spoilers. In-game rendering and player understanding remain unobserved. See [P3 follow-up](../legacy_research/P3_FOLLOW_UP.md).
+
 Research date: 2026-12-15. De-spoiler + Redux-engine pass for `data/redux/dialogue_hints.json` / in-game briefings. Grounded in [REDUX_VS_LEGACY_COMPARISON.md](../legacy_research/REDUX_VS_LEGACY_COMPARISON.md) priority **#6** and [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
 
 ## Problem

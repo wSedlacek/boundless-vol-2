@@ -1,0 +1,369 @@
+{
+  "plans": {
+    "156": "setup",
+    "157": "poison",
+    "154": "hazards",
+    "153": "pivot",
+    "158": "sand",
+    "155": "tailwind",
+    "159": "setup",
+    "160": "rain",
+    "344": "terrain",
+    "345": "hex",
+    "38": "hex",
+    "40": "disruption",
+    "39": "setup",
+    "41": "setup",
+    "341": "dragon",
+    "1059": "fighting",
+    "1061": "hazards",
+    "1070": "hex",
+    "1086": "defense",
+    "1108": "hazards",
+    "1141": "setup",
+    "1153": "snow",
+    "1213": "setup",
+    "1237": "trickroom",
+    "1238": "hazards",
+    "1239": "fighting",
+    "1242": "screens",
+    "1243": "setup",
+    "834": "sun",
+    "342": "mixed",
+    "358": "screens",
+    "732": "rock",
+    "346": "screens",
+    "376": "disruption",
+    "378": "tailwind",
+    "584": "snow",
+    "583": "pivot",
+    "497": "snow",
+    "348": "pivot",
+    "684": "tailwind",
+    "822": "electric",
+    "867": "pivot",
+    "823": "fairy",
+    "833": "screens",
+    "868": "pivot",
+    "869": "fighting",
+    "856": "rain",
+    "858": "rain",
+    "857": "hazards",
+    "859": "mixed",
+    "582": "setup",
+    "844": "hazards",
+    "1083": "priority",
+    "849": "mixed",
+    "854": "defense",
+    "5": "setup",
+    "456": "disruption",
+    "1235": "pivot",
+    "1262": "sun",
+    "1260": "setup",
+    "1254": "hazards",
+    "1255": "pivot",
+    "498": "pivot",
+    "499": "mixed",
+    "1236": "priority"
+  },
+  "reserves": {
+    "856": {
+      "rain": {
+        "species": "Psyduck",
+        "source": 45,
+        "ability": "Cloud Nine"
+      }
+    },
+    "358": {
+      "screens": {
+        "species": "Scraggy",
+        "source": 104,
+        "move": "Brick Break"
+      }
+    },
+    "155": {
+      "setup": {
+        "species": "Pidgeotto",
+        "source": 1,
+        "move": "Whirlwind"
+      }
+    },
+    "342": {
+      "rain": {
+        "species": "Psyduck",
+        "source": 45,
+        "ability": "Cloud Nine"
+      }
+    },
+    "154": {
+      "paralysis": {
+        "species": "Mareep",
+        "source": 45,
+        "type": "Electric"
+      },
+      "sleep": {
+        "species": "Vigoroth",
+        "source": 1,
+        "ability": "Vital Spirit"
+      }
+    },
+    "833": {},
+    "867": {
+      "paralysis": {
+        "species": "Mareep",
+        "source": 45,
+        "type": "Electric"
+      }
+    }
+  },
+  "threats": {
+    "poison": {
+      "triggers": [
+        "Toxic",
+        "Toxic Spikes",
+        "Toxic Debris",
+        "Poison Gas",
+        "Poison Powder"
+      ],
+      "answers": [
+        "Poison",
+        "Steel",
+        "Immunity",
+        "Rapid Spin",
+        "Defog"
+      ],
+      "items": [
+        "Pecha Berry",
+        "Lum Berry"
+      ]
+    },
+    "sleep": {
+      "triggers": [
+        "Spore",
+        "Sleep Powder",
+        "Hypnosis",
+        "Yawn",
+        "Lovely Kiss"
+      ],
+      "answers": [
+        "Insomnia",
+        "Vital Spirit",
+        "Sweet Veil",
+        "Taunt"
+      ],
+      "items": [
+        "Chesto Berry",
+        "Lum Berry"
+      ]
+    },
+    "paralysis": {
+      "triggers": [
+        "Thunder Wave",
+        "Glare",
+        "Nuzzle",
+        "Stun Spore"
+      ],
+      "answers": [
+        "Limber",
+        "Safeguard",
+        "Heal Bell",
+        "Electric"
+      ],
+      "items": [
+        "Cheri Berry",
+        "Lum Berry"
+      ]
+    },
+    "screens": {
+      "triggers": [
+        "Reflect",
+        "Light Screen",
+        "Aurora Veil"
+      ],
+      "answers": [
+        "Brick Break",
+        "Psychic Fangs",
+        "Defog",
+        "Infiltrator",
+        "Taunt"
+      ],
+      "items": []
+    },
+    "setup": {
+      "triggers": [
+        "setup"
+      ],
+      "answers": [
+        "Haze",
+        "Roar",
+        "Whirlwind",
+        "Unaware",
+        "Clear Smog",
+        "Encore",
+        "Taunt",
+        "Dragon Tail"
+      ],
+      "items": []
+    },
+    "rain": {
+      "triggers": [
+        "Rain Dance",
+        "Drizzle"
+      ],
+      "answers": [
+        "Storm Drain",
+        "Water Absorb",
+        "Dry Skin",
+        "Drought",
+        "Sunny Day",
+        "Cloud Nine",
+        "Sand Stream"
+      ],
+      "items": []
+    },
+    "trickroom": {
+      "triggers": [
+        "Trick Room"
+      ],
+      "answers": [
+        "Taunt",
+        "Trick Room",
+        "Encore",
+        "Protect"
+      ],
+      "items": []
+    },
+    "hazards": {
+      "triggers": [
+        "Spikes",
+        "Stealth Rock",
+        "Sticky Web",
+        "Toxic Spikes",
+        "Toxic Debris",
+        "Stone Axe",
+        "Ceaseless Edge"
+      ],
+      "answers": [
+        "Defog",
+        "Rapid Spin",
+        "Mortal Spin",
+        "Magic Bounce",
+        "Court Change"
+      ],
+      "items": [
+        "Heavy-Duty Boots"
+      ]
+    },
+    "sash": {
+      "triggers": [
+        "Focus Sash",
+        "Sturdy"
+      ],
+      "answers": [
+        "priority",
+        "Rock Blast",
+        "Bullet Seed",
+        "Icicle Spear",
+        "Triple Axel",
+        "Stealth Rock",
+        "Spikes",
+        "Dual Wingbeat"
+      ],
+      "items": []
+    },
+    "sand": {
+      "triggers": [
+        "Sand Stream",
+        "Sandstorm"
+      ],
+      "answers": [
+        "Rain Dance",
+        "Drought",
+        "Sunny Day",
+        "Cloud Nine",
+        "Drizzle",
+        "Snow Warning",
+        "Aqua Jet"
+      ],
+      "items": []
+    },
+    "snow": {
+      "triggers": [
+        "Snow Warning",
+        "Hail",
+        "Snowscape"
+      ],
+      "answers": [
+        "Rain Dance",
+        "Drought",
+        "Sunny Day",
+        "Cloud Nine",
+        "Drizzle",
+        "Sand Stream",
+        "Brick Break"
+      ],
+      "items": []
+    },
+    "sun": {
+      "triggers": [
+        "Drought",
+        "Sunny Day"
+      ],
+      "answers": [
+        "Rain Dance",
+        "Drizzle",
+        "Cloud Nine",
+        "Sand Stream",
+        "Snow Warning"
+      ],
+      "items": []
+    },
+    "terrain": {
+      "triggers": [
+        "terrain"
+      ],
+      "answers": [
+        "Defog",
+        "Ice Spinner",
+        "Steel Roller",
+        "Grassy Surge",
+        "Psychic Surge",
+        "Misty Surge"
+      ],
+      "items": []
+    },
+    "tailwind": {
+      "triggers": [
+        "Tailwind"
+      ],
+      "answers": [
+        "Tailwind",
+        "Trick Room",
+        "Taunt",
+        "priority",
+        "Protect",
+        "Thunder Wave"
+      ],
+      "items": []
+    },
+    "priority": {
+      "triggers": [
+        "priority"
+      ],
+      "answers": [
+        "Psychic Terrain",
+        "Psychic Surge",
+        "Quick Guard",
+        "Queenly Majesty",
+        "Dazzling",
+        "Armor Tail",
+        "Protect",
+        "Intimidate",
+        "Sturdy"
+      ],
+      "items": [
+        "Chople Berry"
+      ]
+    }
+  }
+}
