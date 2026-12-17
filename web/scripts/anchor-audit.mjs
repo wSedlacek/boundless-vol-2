@@ -13,6 +13,14 @@ function watchLanding() {
     const header = document.getElementById('site-header');
     const loading = document.getElementById('chapter-loading')?.offsetHeight;
     if (header && id === 'boss-elesa') {
+      // A late observer callback can inflate a slot before the first visible
+      // frame. Check reserved heights even when the final scroll masks it.
+      for (const slot of document.querySelectorAll('#ch-4 .vblock[data-vb-skel="1"]')) {
+        const reserved = Number.parseFloat(slot.style.minHeight);
+        if (reserved > 0 && Math.abs(slot.getBoundingClientRect().height - reserved) > 1) {
+          issues.add('skeleton resized block ' + slot.dataset.vb);
+        }
+      }
       const step = header.querySelector('.j-step.current');
       if (step?.dataset.sec !== 'ch-4') issues.add('wrong chapter for Elesa');
       const x = step?.querySelector('.j-dot')?.getBoundingClientRect().left;

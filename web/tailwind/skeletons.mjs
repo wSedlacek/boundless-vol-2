@@ -22,6 +22,10 @@ export default [
     '[animation-play-state:paused]',
   ],
 
+  // The observer adds and removes skeletons outside the landing viewport.
+  // Keep their intrinsic height from changing the slot's reserved min-height.
+  ['.vblock[data-vb-skel="1"]', '[contain:size] overflow-clip'],
+
   // Allow virtualized flex/grid slots to fill reserved height cleanly
   [
     '.atlas-stack > .vblock[data-vb-skel="1"] > .gs-route-card, .bt-stack > .vblock[data-vb-skel="1"] > .gs-route-card, .ch-tail-beats > .vblock[data-vb-skel="1"] > .gs-card',
