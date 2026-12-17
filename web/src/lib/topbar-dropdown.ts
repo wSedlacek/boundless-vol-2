@@ -24,12 +24,10 @@ export function computeTopMenuPosition(
   gap = 12,
 ): FixedDropdownPos {
   const triggerCenter = (triggerRect.left + triggerRect.right) / 2;
-  const desiredLeft =
-    triggerCenter < viewportWidth / 2
-      ? triggerRect.left
-      : triggerRect.right - popWidth;
+  const desiredLeft = triggerCenter < viewportWidth / 2 ? triggerRect.left : triggerRect.right - popWidth;
   const maxLeft = Math.max(margin, viewportWidth - popWidth - margin);
   const left = Math.round(Math.max(margin, Math.min(desiredLeft, maxLeft)));
   const top = Math.round(triggerRect.bottom) + gap;
+
   return { top, left };
 }

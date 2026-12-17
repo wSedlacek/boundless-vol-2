@@ -1,0 +1,9 @@
+{
+  "name": "@t3tools/oxlint-plugin-t3code",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@oxlint/plugins": "1.97.0",
+    "effect": "^4.2.1"
+  }
+}

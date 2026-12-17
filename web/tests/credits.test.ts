@@ -1,3 +1,7 @@
+import { utilityList } from './tailwind';
+import baseRules from '../tailwind/base-topbar.mjs';
+import mobRules from '../tailwind/mobile.mjs';
+import cssRules from '../tailwind/credits.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
@@ -5,17 +9,18 @@ import { ALL_CREDITS_FLAT, CREDIT_GROUPS, FAN_PROJECT_NOTICE } from '../src/lib/
 import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
 
-const WEB_ROOT = path.resolve(import.meta.dir, '..');
+const WEB_ROOT = path.resolve(import.meta.dirname, '..');
 const REPO_ROOT = path.resolve(WEB_ROOT, '..');
 
 describe('Credits & Attributions completeness', () => {
   it('attributes every upstream patch tracked in patches/manifest.json', () => {
     const manifestPath = path.join(REPO_ROOT, 'patches/manifest.json');
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const patchesGroup = CREDIT_GROUPS.find((g) => g.id === 'patches');
+
     expect(patchesGroup).toBeDefined();
 
-    const fullText = patchesGroup!.entries
+    const fullText = patchesGroup?.entries
       .map((e) => `${e.name} ${e.author} ${e.version || ''} ${e.details} ${e.url || ''}`)
       .join('\n')
       .toLowerCase();
@@ -23,24 +28,28 @@ describe('Credits & Attributions completeness', () => {
     for (const p of manifest.patches) {
       if (p.author) {
         // Check first author token (e.g. magickappy, mymicrowaveisdry-web, Background_Border_33, teezgo)
-        const primaryAuthor = String(p.author).split(/[/(]/)[0].trim().toLowerCase();
+        const primaryAuthor = String(p.author).split(/[/(]/)[0]?.trim().toLowerCase() ?? '';
+
         expect(fullText).toContain(primaryAuthor);
       }
+
       if (p.upstream_url) {
         expect(fullText).toContain(String(p.upstream_url).toLowerCase());
       }
+
       if (p.source_repo_url) {
         expect(fullText).toContain(String(p.source_repo_url).toLowerCase());
       }
     }
 
     // Also verify Overworld Encounters (no upstream repo) is explicitly present
-    expect(patchesGroup!.entries.some((e) => e.id === 'overworld-encounters')).toBe(true);
-    expect(patchesGroup!.entries.length).toBe(manifest.patches.length);
+    expect(patchesGroup?.entries.some((e) => e.id === 'overworld-encounters')).toBe(true);
+    expect(patchesGroup?.entries.length).toBe(manifest.patches.length);
   });
 
   it('includes 3DS builds, recursive upstream sources, research inspirations, tooling, and AI attributions', () => {
     const ids = new Set(CREDIT_GROUPS.map((g) => g.id));
+
     expect(ids.has('patches')).toBe(true);
     expect(ids.has('base-recursive')).toBe(true);
     expect(ids.has('engine-3ds')).toBe(true);
@@ -50,6 +59,7 @@ describe('Credits & Attributions completeness', () => {
 
     const allBlob = ALL_CREDITS_FLAT.map((e) => {
       const rosterTxt = (e.roster || []).map((r) => `${r.label} ${r.names}`).join(' ');
+
       return `${e.name} ${e.author} ${e.role} ${e.details} ${(e.tags || []).join(' ')} ${rosterTxt}`;
     })
       .join('\n')
@@ -149,6 +159,7 @@ describe('Credits & Attributions completeness', () => {
 
   it('has valid external URLs and unique credit IDs & section anchors', () => {
     const b4yaGuide = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-community-guide');
+
     expect(b4yaGuide?.name).toBe('B4Ya Community Guide');
     expect(b4yaGuide?.url).toBe('https://b4yaa.github.io/boundless-black-2/docs/profile/');
     expect(b4yaGuide?.urlLabel?.toLowerCase()).toContain('b4yaa.github.io');
@@ -156,6 +167,7 @@ describe('Credits & Attributions completeness', () => {
     expect(b4yaGuide?.secondaryUrl).toBe('https://b4yaa.github.io/boundless-black-2/');
 
     const b4yaLiveSync = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-livesync-tech');
+
     expect(b4yaLiveSync?.name).toBe('BB2 Live Sync Tech');
     expect(b4yaLiveSync?.url).toBe('https://b4yaa.github.io/boundless-black-2/');
     expect(b4yaLiveSync?.secondaryUrl).toBe('https://github.com/B4Yaa/BB2-LiveSync');
@@ -164,33 +176,49 @@ describe('Credits & Attributions completeness', () => {
     expect(b4yaLiveSync?.tags?.some((t) => /live sync/i.test(t))).toBe(true);
 
     const tooling = CREDIT_GROUPS.find((g) => g.id === 'tooling');
+
     expect(tooling?.intro).toContain('https://b4yaa.github.io/boundless-black-2/');
     expect(tooling?.intro).toContain('https://github.com/B4Yaa/BB2-LiveSync');
     expect(tooling?.intro).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
     expect(tooling?.entries[0]?.id).toBe('b4ya-community-guide');
     expect(tooling?.entries[1]?.id).toBe('b4ya-livesync-tech');
-    const creditsView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/CreditsView.svelte'), 'utf-8');
+
+    const creditsView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/CreditsView.svelte'), 'utf8');
+
     expect(creditsView).toContain('https://b4yaa.github.io/boundless-black-2/');
     expect(creditsView).toContain('https://github.com/B4Yaa/BB2-LiveSync');
     expect(creditsView).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');
 
     const seenIds = new Set<string>();
     const seenAnchors = new Set<string>();
+
     for (const g of CREDIT_GROUPS) {
       expect(seenAnchors.has(g.anchor)).toBe(false);
+
       seenAnchors.add(g.anchor);
+
       expect(g.anchor.startsWith('credits-')).toBe(true);
+
       for (const e of g.entries) {
         expect(seenIds.has(e.id)).toBe(false);
+
         seenIds.add(e.id);
-        if (e.url) expect(e.url.startsWith('https://')).toBe(true);
-        if (e.secondaryUrl) expect(e.secondaryUrl.startsWith('https://')).toBe(true);
+
+        if (e.url) {
+          expect(e.url.startsWith('https://')).toBe(true);
+        }
+
+        if (e.secondaryUrl) {
+          expect(e.secondaryUrl.startsWith('https://')).toBe(true);
+        }
       }
     }
   });
 
   it('clearly states non-affiliation with Pokémon and Nintendo on Credits page and Footer in all 5 languages', () => {
-    const noticeText = `${FAN_PROJECT_NOTICE.headline} ${FAN_PROJECT_NOTICE.summary} ${FAN_PROJECT_NOTICE.trademarks}`.toLowerCase();
+    const noticeText =
+      `${FAN_PROJECT_NOTICE.headline} ${FAN_PROJECT_NOTICE.summary} ${FAN_PROJECT_NOTICE.trademarks}`.toLowerCase();
+
     expect(noticeText).toContain('fan project');
     expect(noticeText).toContain('not affiliated');
     expect(noticeText).toContain('nintendo');
@@ -201,29 +229,32 @@ describe('Credits & Attributions completeness', () => {
     for (const { code } of SUPPORTED_LANGS) {
       setLang(code);
       const disclaimer = t('footer.disclaimer');
+
       expect(disclaimer.length).toBeGreaterThan(40);
       expect(disclaimer.toLowerCase()).toContain('pokémon');
       expect(t('nav.credits').length).toBeGreaterThan(2);
       expect(t('credits.title').length).toBeGreaterThan(5);
     }
+
     setLang('en');
+
     expect(t('footer.disclaimer').toLowerCase()).toContain('fan project');
     expect(t('footer.disclaimer').toLowerCase()).toContain('not affiliated');
     expect(t('footer.disclaimer').toLowerCase()).toContain('nintendo');
   });
 
   it('wires credits view routing, Footer link, CSS view guards, and Universal Search consistently', () => {
-    const appSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/App.svelte'), 'utf-8');
-    const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf-8');
-    const guideEngine = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/guide-engine.js'), 'utf-8');
-    const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf-8');
-    const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf-8');
-    const baseCss = fs.readFileSync(path.join(WEB_ROOT, 'src/styles/01-base-topbar.css'), 'utf-8');
-    const mobCss = fs.readFileSync(path.join(WEB_ROOT, 'src/styles/08-mobile.css'), 'utf-8');
-    const viteConfig = fs.readFileSync(path.join(WEB_ROOT, 'vite.config.ts'), 'utf-8');
+    const layoutSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/routes/layout.svelte'), 'utf8');
+    const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf8');
+    const guideEngine = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/guide-engine.js'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
+    const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
+    const baseCss = utilityList(baseRules);
+    const mobCss = utilityList(mobRules);
+    const viteConfig = fs.readFileSync(path.join(WEB_ROOT, 'vite.config.ts'), 'utf8');
 
-    expect(appSvelte).toContain('id="view-credits"');
-    expect(appSvelte).toContain('setCreditsLoader(loadCreditsSuite)');
+    expect(layoutSvelte).toContain('id="view-credits"');
+    expect(layoutSvelte).toContain('setCreditsLoader(loadCreditsSuite)');
     expect(footerSvelte).toContain("goView('credits')");
     expect(footerSvelte).toContain("t('footer.disclaimer')");
     expect(guideEngine).toContain("id === 'vol-credits'");
@@ -232,7 +263,9 @@ describe('Credits & Attributions completeness', () => {
     expect(indexHtml).toContain("h === 'vol-credits'");
     expect(indexHtml).toContain("pathHead === 'credits'");
     expect(mainTs).toContain('migrateLegacyHashIfNeeded');
-    const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf-8');
+
+    const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf8');
+
     expect(routerTs).toContain("case 'credits'");
     expect(routerTs).toContain("'/credits'");
     expect(baseCss).toContain('html[data-view="credits"]');
@@ -240,20 +273,34 @@ describe('Credits & Attributions completeness', () => {
     expect(mobCss).toContain('html[data-view="credits"]');
     expect(viteConfig).toContain('ft-disclaimer');
 
-    const idx = buildUniversalSearchIndex({});
+    const idx = buildUniversalSearchIndex({
+      dexList: [],
+      moves: {},
+      tmStd: {},
+      tmExt: {},
+      itemsDb: {},
+      abilitiesDb: {},
+      trainers: {},
+      mapsMeta: {},
+      types: [],
+    });
+
     const res = queryUniversalSearch(idx, 'credits');
     const creditsHit = res.items.find((it) => it.entry.uid === 'sec:credits');
+
     expect(creditsHit).toBeDefined();
     expect(creditsHit?.entry.action).toEqual({ kind: 'view', view: 'credits' });
   });
 
   it('keeps credit card titles/authors short and stacks badges under titles on phones', () => {
     const toolchain = ALL_CREDITS_FLAT.find((e) => e.id === '3ds-cia-banners-toolchain');
+
     expect(toolchain?.name).toBe('3DS CIA Toolchain');
     expect(toolchain?.author).toBe('devkitPro & 3DSGuy');
     expect(toolchain?.license?.length || 0).toBeLessThanOrEqual(18);
 
     const graphics = ALL_CREDITS_FLAT.find((e) => e.id === '3ds-embedded-libs-relay');
+
     expect(graphics?.name).toBe('Graphics & Relay');
     expect(graphics?.author).toBe('Zenju & Sean Barrett');
     expect(graphics?.license).toBe('GPL / MIT / PD');
@@ -262,16 +309,21 @@ describe('Credits & Attributions completeness', () => {
       expect(e.name.length).toBeLessThanOrEqual(26);
       expect(e.author.length).toBeLessThanOrEqual(28);
       expect(e.author.includes('& others')).toBe(false);
-      if (e.license) expect(e.license.length).toBeLessThanOrEqual(22);
+
+      if (e.license) {
+        expect(e.license.length).toBeLessThanOrEqual(22);
+      }
     }
 
-    const css = fs.readFileSync(path.join(WEB_ROOT, 'src/styles/13-credits.css'), 'utf-8');
-    expect(css).toContain('.cred-card-top {\n    flex-direction: column;');
-    expect(css).toContain('.cred-card-badges {\n    justify-content: flex-start;');
+    const css = utilityList(cssRules);
+
+    expect(css).toContain('.cred-card-top flex-col');
+    expect(css).toContain('.cred-card-badges justify-start');
 
     // Footer separator must clear rounded roster/tag borders (not margin-top: auto → 0)
-    const footBlock = css.match(/\.cred-card-foot\s*\{[^}]+\}/)?.[0] ?? '';
-    expect(footBlock).toMatch(/margin-top:\s*1[2-9]px/);
-    expect(footBlock).not.toMatch(/margin-top:\s*auto/);
+    const footBlock = /\.cred-card-foot [^\n]+/.exec(css)?.[0] ?? '';
+
+    expect(footBlock).toMatch(/\bmt-3\.5\b/);
+    expect(footBlock).not.toMatch(/margin-top:\s*auto|\bmt-auto\b/);
   });
 });

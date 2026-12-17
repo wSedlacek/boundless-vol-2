@@ -1,3 +1,5 @@
+import { asLoader, guideClient, guideKey, cachedRead } from './guide-query';
+import { json } from './requests';
 import { BASE } from './assets';
 
 export interface TutorMoveEntry {
@@ -12,14 +14,14 @@ export interface TutorMoveEntry {
   location: string;
   cost: number;
   note?: string;
-  compat: number[];
+  compat: Array<number>;
 }
 
 export interface TutorsDataset {
   schema: number;
   count: number;
-  tutors: TutorMoveEntry[];
-  byMon: Record<string, number[]>;
+  tutors: Array<TutorMoveEntry>;
+  byMon: Record<string, Array<number>>;
   shardSources: Array<{ shard: string; method: string; detail: string }>;
 }
 
@@ -31,15 +33,15 @@ export interface FacilityMon {
   it: string;
   nat: string;
   iv?: number;
-  ev: number[];
-  mvs: number[];
+  ev: Array<number>;
+  mvs: Array<number>;
 }
 
 export interface FacilityTrainer {
   id: string;
   name: string;
   sub: string;
-  mons: FacilityMon[];
+  mons: Array<FacilityMon>;
 }
 
 export interface FacilityVenue {
@@ -47,19 +49,19 @@ export interface FacilityVenue {
   name: string;
   location: string;
   schedule: string;
-  trainers: FacilityTrainer[];
+  trainers: Array<FacilityTrainer>;
 }
 
 export interface FacilitiesDataset {
   schema: number;
-  venues: FacilityVenue[];
+  venues: Array<FacilityVenue>;
   totalTrainers: number;
 }
 
 export interface WildHeldDataset {
   schema: number;
   byPidx: Record<string, Array<[number, string, string, number]>>; // [itemId, name, normKey, pct]
-  evoItems: Record<string, [string, string]>; // normKey -> [displayName, sourceHint]
+  evoItems: Record<string, [string, string]>; // NormKey -> [displayName, sourceHint]
 }
 
 export interface WorldMapNode {
@@ -70,12 +72,12 @@ export interface WorldMapNode {
   y: number;
   type: 'city' | 'route' | 'dungeon' | 'landmark';
   anchor: string;
-  encIds: number[];
-  wildIds: number[];
-  trIds: string[];
-  itemKeys: string[];
-  tms: string[];
-  mapKeys: string[];
+  encIds: Array<number>;
+  wildIds: Array<number>;
+  trIds: Array<string>;
+  itemKeys: Array<string>;
+  tms: Array<string>;
+  mapKeys: Array<string>;
   /** In-game marker under this node: city | small | square | route ('' = none baked in) */
   mark?: string;
 }
@@ -89,8 +91,8 @@ export interface WorldMapRegion {
   overlay?: string;
   /** RLE pixel-ownership grid for the overlay (see tools/guide/build_town_map_hit.py) */
   hit?: string;
-  nodes: WorldMapNode[];
-  edges: [string, string][];
+  nodes: Array<WorldMapNode>;
+  edges: Array<[string, string]>;
 }
 
 export interface WorldMapDataset {
@@ -101,77 +103,32 @@ export interface WorldMapDataset {
   };
 }
 
-let _tutors: TutorsDataset | null = null;
-let _tutorsPromise: Promise<TutorsDataset> | null = null;
+function dataset<A>(file: string) {
+  const url = `${BASE}extras/${file}`;
+  const program = cachedRead('extras', url, json<A>(url));
 
-let _facilities: FacilitiesDataset | null = null;
-let _facilitiesPromise: Promise<FacilitiesDataset> | null = null;
-
-let _wildHeld: WildHeldDataset | null = null;
-let _wildHeldPromise: Promise<WildHeldDataset> | null = null;
-
-let _worldMap: WorldMapDataset | null = null;
-let _worldMapPromise: Promise<WorldMapDataset> | null = null;
-
-async function fetchExtra<T>(file: string): Promise<T> {
-  const res = await fetch(`${BASE}extras/${file}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status} loading extras/${file}`);
-  return res.json();
+  return {
+    program,
+    ensure: asLoader(program),
+    current: () => guideClient.getQueryData<A>(guideKey('extras', url)) ?? null,
+  };
 }
 
-export function ensureTutorsLoaded(): Promise<TutorsDataset> {
-  if (_tutors) return Promise.resolve(_tutors);
-  if (!_tutorsPromise) {
-    _tutorsPromise = fetchExtra<TutorsDataset>('tutors.json').then((d) => {
-      _tutors = d;
-      return d;
-    });
-  }
-  return _tutorsPromise;
-}
+export const {
+  program: loadTutors,
+  ensure: ensureTutorsLoaded,
+  current: getTutorsSync,
+} = dataset<TutorsDataset>('tutors.json');
 
-export function getTutorsSync(): TutorsDataset | null {
-  return _tutors;
-}
+export const {
+  program: loadFacilities,
+  ensure: ensureFacilitiesLoaded,
+  current: getFacilitiesSync,
+} = dataset<FacilitiesDataset>('facilities.json');
 
-export function ensureFacilitiesLoaded(): Promise<FacilitiesDataset> {
-  if (_facilities) return Promise.resolve(_facilities);
-  if (!_facilitiesPromise) {
-    _facilitiesPromise = fetchExtra<FacilitiesDataset>('facilities.json').then((d) => {
-      _facilities = d;
-      return d;
-    });
-  }
-  return _facilitiesPromise;
-}
-
-export function getFacilitiesSync(): FacilitiesDataset | null {
-  return _facilities;
-}
-
-export function ensureWildHeldLoaded(): Promise<WildHeldDataset> {
-  if (_wildHeld) return Promise.resolve(_wildHeld);
-  if (!_wildHeldPromise) {
-    _wildHeldPromise = fetchExtra<WildHeldDataset>('wild_held.json').then((d) => {
-      _wildHeld = d;
-      return d;
-    });
-  }
-  return _wildHeldPromise;
-}
-
-export function getWildHeldSync(): WildHeldDataset | null {
-  return _wildHeld;
-}
-
-export function ensureWorldMapLoaded(): Promise<WorldMapDataset> {
-  if (_worldMap) return Promise.resolve(_worldMap);
-  if (!_worldMapPromise) {
-    _worldMapPromise = fetchExtra<WorldMapDataset>('world_map.json').then((d) => {
-      _worldMap = d;
-      return d;
-    });
-  }
-  return _worldMapPromise;
-}
-
+export const {
+  program: loadWildHeld,
+  ensure: ensureWildHeldLoaded,
+  current: getWildHeldSync,
+} = dataset<WildHeldDataset>('wild_held.json');
+export const { program: loadWorldMap, ensure: ensureWorldMapLoaded } = dataset<WorldMapDataset>('world_map.json');

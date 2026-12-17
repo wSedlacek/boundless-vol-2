@@ -4,8 +4,9 @@ import { LEVEL_CAP_ROWS, activeCapIndex, capFor } from '../src/lib/level-caps-da
 describe('level-caps-data', () => {
   it('has Unova → Johto → Postgame rows with Challenge above Normal', () => {
     expect(LEVEL_CAP_ROWS.length).toBeGreaterThanOrEqual(20);
-    expect(LEVEL_CAP_ROWS[0].region).toBe('Unova');
+    expect(LEVEL_CAP_ROWS[0]?.region).toBe('Unova');
     expect(LEVEL_CAP_ROWS.at(-1)?.id).toBe('p-red');
+
     for (const row of LEVEL_CAP_ROWS) {
       expect(row.challenge).toBeGreaterThanOrEqual(row.normal);
       expect(capFor(row, 'easy')).toBeNull();

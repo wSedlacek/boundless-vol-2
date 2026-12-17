@@ -5,22 +5,22 @@ import {
   STK_CARD_HDR_SEL,
   computeStickyHeaderOffset,
   getEnclosingStickyBottom,
-  type StickyNodeLike,
-  type StickyStyleLike,
 } from '../src/lib/sticky-scroll';
+import type { StickyNodeLike, StickyStyleLike } from '../src/lib/sticky-scroll';
 
 interface FakeEl extends StickyNodeLike {
+  matches(selector: string): boolean;
   classes: Set<string>;
   parentElement: FakeEl | null;
-  children: FakeEl[];
+  children: Array<FakeEl>;
   height: number;
   style: StickyStyleLike;
 }
 
 function makeEl(
-  classes: string[],
+  classes: Array<string>,
   opts: { height?: number; position?: string; top?: string; visibility?: string; paddingTop?: string } = {},
-  children: FakeEl[] = [],
+  children: Array<FakeEl> = [],
 ): FakeEl {
   const el: FakeEl = {
     nodeType: 1,
@@ -32,25 +32,31 @@ function makeEl(
       position: opts.position ?? 'static',
       top: opts.top ?? 'auto',
       visibility: opts.visibility ?? 'visible',
-      paddingTop: opts.paddingTop,
+      paddingTop: opts.paddingTop ?? '0px',
     },
     getBoundingClientRect: () => ({ height: el.height }),
-    matches: (sel: string) => {
-      return sel.split(',').some((part) => {
+    matches: (sel: string) =>
+      sel.split(',').some((part) => {
         const p = part.trim();
+
         if (p.includes('>')) {
-          const [parentSel, childSel] = p.split('>').map((s) => s.trim());
+          const [parentSel = '', childSel = ''] = p.split('>').map((s) => s.trim());
+
           return (
             !!el.parentElement &&
             el.parentElement.classes.has(parentSel.replace(/^\./, '')) &&
             el.classes.has(childSel.replace(/^\./, ''))
           );
         }
+
         return el.classes.has(p.replace(/^\./, ''));
-      });
-    },
+      }),
   };
-  for (const child of children) child.parentElement = el;
+
+  for (const child of children) {
+    child.parentElement = el;
+  }
+
   return el;
 }
 
@@ -67,7 +73,7 @@ describe('sticky-scroll anchor offset calculation', () => {
     const spread = makeEl(['route-spread'], {}, [mainSec]);
     const body = makeEl(['body'], {}, [spread]);
 
-    expect(rsHdr.matches!(STK_CARD_HDR_SEL)).toBe(true);
+    expect(rsHdr.matches(STK_CARD_HDR_SEL)).toBe(true);
     expect(getEnclosingStickyBottom(encCard, readStyle, { body })).toBe(140);
     expect(computeStickyHeaderOffset(94, encCard, readStyle, { body })).toBe(140 + STICKY_SCROLL_GAP);
   });
@@ -128,12 +134,14 @@ describe('sticky-scroll anchor offset calculation', () => {
 
   test('ignores hidden or zero-height sticky headers and falls back to topbar + STICKY_SCROLL_GAP', () => {
     const target = makeEl(['rt-card'], { height: 120 });
+
     const hiddenHdr = makeEl(['rs-hdr'], {
       height: 50,
       position: 'sticky',
       top: '93px',
       visibility: 'hidden',
     });
+
     const zeroHdr = makeEl(['card-stk-hdr'], { height: 0, position: 'sticky', top: '93px' });
     const mainSec = makeEl(['rs-main-sec'], {}, [hiddenHdr, zeroHdr, target]);
     const body = makeEl(['body'], {}, [mainSec]);
@@ -150,7 +158,7 @@ describe('sticky-scroll anchor offset calculation', () => {
     const unstyledSection = makeEl(['handbook']);
     const body = makeEl(['body'], {}, [chDesktop, chMobile, appendix, tightSection, unstyledSection]);
 
-    expect(chDesktop.matches!(PADDED_SECTION_SEL)).toBe(true);
+    expect(chDesktop.matches(PADDED_SECTION_SEL)).toBe(true);
     // Content inside chDesktop starts at offset + 26 = 127 + 12 = 139; section top sits 14px behind sticky header
     expect(computeStickyHeaderOffset(127, chDesktop, readStyle, { body })).toBe(127 - (26 - STICKY_SCROLL_GAP));
     // Content inside chMobile starts at offset + 18 = 148 + 12 = 160; section top sits 6px behind sticky header

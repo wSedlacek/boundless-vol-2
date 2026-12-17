@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import { createGunzip, gzipSync } from 'node:zlib';
 
 // Bun 1.0 lacks global DecompressionStream (present in Chrome/Firefox/Safari/Node 18+);
-// shim it in tests using node:zlib so gzip streaming tests run under Bun 1.0 too.
-if (typeof (globalThis as any).DecompressionStream === 'undefined') {
+// Shim it in tests using node:zlib so gzip streaming tests run under Bun 1.0 too.
+if ((globalThis as any).DecompressionStream === undefined) {
   (globalThis as any).DecompressionStream = class {
     readable: ReadableStream<Uint8Array>;
     writable: WritableStream<Uint8Array>;
@@ -16,20 +16,34 @@ if (typeof (globalThis as any).DecompressionStream === 'undefined') {
       const gunzip = createGunzip();
       this.readable = new ReadableStream<Uint8Array>({
         start(controller) {
-          gunzip.on('data', (chunk: Buffer) => controller.enqueue(new Uint8Array(chunk)));
-          gunzip.on('end', () => controller.close());
-          gunzip.on('error', (err) => controller.error(err));
+          gunzip.on('data', (chunk: Buffer) => {
+            controller.enqueue(new Uint8Array(chunk));
+          });
+          gunzip.on('end', () => {
+            controller.close();
+          });
+          gunzip.on('error', (err) => {
+            controller.error(err);
+          });
         },
       });
       this.writable = new WritableStream<Uint8Array>({
-        write(chunk) {
+        async write(chunk) {
           return new Promise((resolve, reject) => {
-            gunzip.write(Buffer.from(chunk), (err) => (err ? reject(err) : resolve()));
+            gunzip.write(Buffer.from(chunk), (err) => {
+              if (err) {
+                reject(err);
+              } else {
+                resolve();
+              }
+            });
           });
         },
-        close() {
+        async close() {
           return new Promise((resolve) => {
-            gunzip.end(() => resolve());
+            gunzip.end(() => {
+              resolve();
+            });
           });
         },
       });
@@ -52,12 +66,15 @@ function nodeSha256(buf: Uint8Array): string {
 
 function bytesToStream(buf: Uint8Array, chunkSize = 4096): ReadableStream<Uint8Array> {
   let off = 0;
+
   return new ReadableStream<Uint8Array>({
     pull(controller) {
       if (off >= buf.length) {
         controller.close();
+
         return;
       }
+
       const end = Math.min(off + chunkSize, buf.length);
       controller.enqueue(buf.subarray(off, end));
       off = end;
@@ -68,10 +85,12 @@ function bytesToStream(buf: Uint8Array, chunkSize = 4096): ReadableStream<Uint8A
 function makePseudoRandom(len: number, seed = 1337): Uint8Array {
   const out = new Uint8Array(len);
   let x = seed >>> 0;
+
   for (let i = 0; i < len; i++) {
-    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    x = (Math.imul(x, 1_664_525) + 1_013_904_223) >>> 0;
     out[i] = (x >>> 24) & 0xff;
   }
+
   return out;
 }
 
@@ -88,10 +107,12 @@ describe('Streaming Sha256', () => {
 
     for (const buf of cases) {
       const h = new Sha256();
+
       // Feed in uneven chunks
       for (let off = 0; off < buf.length; off += 137) {
         h.update(buf.subarray(off, Math.min(buf.length, off + 137)));
       }
+
       expect(h.digestHex()).toBe(nodeSha256(buf));
     }
   });
@@ -100,6 +121,7 @@ describe('Streaming Sha256', () => {
 describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
   test('decodes raw & gzipped multi-window xdelta3 -S none patches bit-for-bit', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'vcdiff-test-'));
+
     try {
       // Source: 1.5 MB pseudo-random + trailing 0xFF padding
       const src = new Uint8Array(1_500_000);
@@ -108,15 +130,19 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
 
       // Target: reordered slices of source + runs + repeating patterns (exercises overlapping RLE COPY) + new random bytes
       const tgt = new Uint8Array(1_650_000);
-      tgt.set(makePseudoRandom(50_000, 999), 0); // new header
+      tgt.set(makePseudoRandom(50_000, 999), 0); // New header
+
       // Inject a 3-byte repeating pattern to guarantee overlapping target self-COPY (addr < here < addr + size)
-      for (let i = 40_000; i < 48_000; i++) tgt[i] = (i % 3) + 1;
-      tgt.set(src.subarray(800_000, 1_150_000), 50_000); // out-of-order copy from late source
+      for (let i = 40_000; i < 48_000; i++) {
+        tgt[i] = (i % 3) + 1;
+      }
+
+      tgt.set(src.subarray(800_000, 1_150_000), 50_000); // Out-of-order copy from late source
       tgt.fill(0xaa, 400_000, 480_000); // RUN
-      tgt.set(src.subarray(10_000, 610_000), 480_000); // copy from early source
-      tgt.set(makePseudoRandom(120_000, 777), 1_080_000); // literal ADD
-      tgt.set(src.subarray(1_150_000, 1_500_000), 1_200_000); // includes 0xFF padding region
-      tgt.set(tgt.subarray(50_000, 150_000), 1_550_000); // repeated region
+      tgt.set(src.subarray(10_000, 610_000), 480_000); // Copy from early source
+      tgt.set(makePseudoRandom(120_000, 777), 1_080_000); // Literal ADD
+      tgt.set(src.subarray(1_150_000, 1_500_000), 1_200_000); // Includes 0xFF padding region
+      tgt.set(tgt.subarray(50_000, 150_000), 1_550_000); // Repeated region
 
       const srcPath = join(dir, 'src.bin');
       const tgtPath = join(dir, 'tgt.bin');
@@ -126,8 +152,18 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
 
       // Force small 256 KB windows (-W 262144) so we get 7+ windows!
       execFileSync('xdelta3', [
-        '-f', '-e', '-S', 'none', '-W', '262144', '-B', '2097152',
-        '-s', srcPath, tgtPath, patchPath,
+        '-f',
+        '-e',
+        '-S',
+        'none',
+        '-W',
+        '262144',
+        '-B',
+        '2097152',
+        '-s',
+        srcPath,
+        tgtPath,
+        patchPath,
       ]);
       const rawPatchBuf = readFileSync(patchPath);
       const rawPatch = new Uint8Array(rawPatchBuf);
@@ -138,7 +174,9 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
       {
         const out = new Uint8Array(tgt.length);
         const { stream, isGzip } = await maybeGunzipStream(bytesToStream(rawPatch, 3333));
+
         expect(isGzip).toBe(false);
+
         const res = await decodeVcdiffStream({
           stream,
           source: new MemorySource(src),
@@ -146,6 +184,7 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
             out.set(win, off);
           },
         });
+
         expect(res.windows).toBeGreaterThanOrEqual(6);
         expect(res.outputBytes).toBe(tgt.length);
         expect(nodeSha256(out)).toBe(expectedSha);
@@ -153,20 +192,24 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
 
       // 2) Test gzipped VCDIFF + LruBlockSource with trimmed 0xFF auto-untrimming!
       {
-        const trimmedSrc = src.subarray(0, 1_200_000); // stripped 300 KB of trailing 0xFF
+        const trimmedSrc = src.subarray(0, 1_200_000); // Stripped 300 KB of trailing 0xFF
+
         const lru = new LruBlockSource({
           actualSize: trimmedSrc.length,
           virtualSize: src.length,
           padByte: 0xff,
           blockSize: 32 * 1024,
-          maxCacheBytes: 128 * 1024, // force cache evictions!
+          maxCacheBytes: 128 * 1024, // Force cache evictions!
           readBlock(offset, length) {
             return trimmedSrc.subarray(offset, offset + length);
           },
         });
+
         const outHasher = new Sha256();
         const { stream, isGzip } = await maybeGunzipStream(bytesToStream(gzPatch, 2048));
+
         expect(isGzip).toBe(true);
+
         const res = await decodeVcdiffStream({
           stream,
           source: lru,
@@ -174,6 +217,7 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
             outHasher.update(win);
           },
         });
+
         expect(res.outputBytes).toBe(tgt.length);
         expect(outHasher.digestHex()).toBe(expectedSha);
       }
@@ -184,6 +228,7 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
 
   test('decodes 3-way merge VCDIFF over CompositeSource spanning two input files', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'vcdiff-composite-'));
+
     try {
       const partA = makePseudoRandom(300_000, 11);
       const partB = makePseudoRandom(200_000, 22);
@@ -194,7 +239,7 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
       // Target pulls from partA, spans the exact partA|partB boundary, pulls from partB, and adds new bytes
       const tgt = new Uint8Array(420_000);
       tgt.set(partB.subarray(10_000, 110_000), 0);
-      tgt.set(concat.subarray(250_000, 350_000), 100_000); // crosses partA -> partB boundary!
+      tgt.set(concat.subarray(250_000, 350_000), 100_000); // Crosses partA -> partB boundary!
       tgt.set(partA.subarray(0, 120_000), 200_000);
       tgt.set(makePseudoRandom(100_000, 33), 320_000);
 
@@ -205,14 +250,26 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
       writeFileSync(tgtPath, tgt);
 
       execFileSync('xdelta3', [
-        '-f', '-e', '-9', '-S', 'none', '-W', '131072', '-B', '1048576',
-        '-s', concatPath, tgtPath, patchPath,
+        '-f',
+        '-e',
+        '-9',
+        '-S',
+        'none',
+        '-W',
+        '131072',
+        '-B',
+        '1048576',
+        '-s',
+        concatPath,
+        tgtPath,
+        patchPath,
       ]);
 
       const patchBytes = new Uint8Array(readFileSync(patchPath));
       const { stream } = await maybeGunzipStream(bytesToStream(patchBytes, 4096));
       const composite = new CompositeSource([new MemorySource(partA), new MemorySource(partB)]);
       const out = new Uint8Array(tgt.length);
+
       const res = await decodeVcdiffStream({
         stream,
         source: composite,
@@ -220,6 +277,7 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
           out.set(win, off);
         },
       });
+
       expect(res.outputBytes).toBe(tgt.length);
       expect(nodeSha256(out)).toBe(nodeSha256(tgt));
     } finally {
@@ -229,6 +287,7 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
 
   test('rejects secondary-compressed (LZMA) xdelta3 patches with clear error', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'vcdiff-lzma-'));
+
     try {
       const src = makePseudoRandom(16_384, 1);
       const tgt = makePseudoRandom(16_384, 2);
@@ -242,15 +301,17 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
       const { stream } = await maybeGunzipStream(bytesToStream(patch));
 
       let caught = '';
+
       try {
         await decodeVcdiffStream({
           stream,
           source: new MemorySource(src),
           onWindow() {},
         });
-      } catch (e: any) {
-        caught = e.message;
+      } catch (error: any) {
+        caught = error.message;
       }
+
       expect(caught).toContain('xdelta3 -S none');
     } finally {
       rmSync(dir, { recursive: true, force: true });

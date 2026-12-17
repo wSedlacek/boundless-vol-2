@@ -5,24 +5,25 @@ Actions are pinned to release commits. Dependabot groups GitHub Actions updates 
 ## Pull requests to main
 
 `ci.yml` reports one **Boundless quality** check for every PR. New commits cancel
-older runs on the same PR. Manual and merge queue runs include the full guide suite regardless of changes.
+older runs on the same PR. The same checks run on pushes to main, merge queue entries and manual runs.
 
 - Ruff checks Python for syntax errors, undefined names and invalid control flow.
 - Clang checks ARM C sources with the project flags. Unit tests exercise the native
   battle policies, extension configuration, tracked JSON and research exports.
 - Every run unpacks the guide and checks [localization](../../web/i18n/README.md)
   across the app and guide. The tests use mocked translation providers and need no API keys.
-- Changes to the guide, its snapshots, export tools, patch manifest, Makefile or
-  workflows also run Bun tests, Svelte type checking, a production build, and a
-  headless contrast smoke (Progress Tracker modal in light + dark) via Playwright.
+- Every run checks application, test and Svelte types, formatting and lint diagnostics.
+  Node runs the custom rule tests. Bun and Vite+ run the guide suite. Both the
+  decoder and guide builds must complete without warnings. CI also checks
+  Progress Tracker contrast in both themes.
 
-Run the same checks locally with Ruff 0.17.7, Clang, Python 3, xdelta3 and Bun 1.4.5.
+Run the same checks locally with Ruff 0.17.7, Clang, Python 3, xdelta3, Node 24 and Bun 1.4.5.
 
 ```sh
 ruff check --select E9,F63,F7,F82 tools tests research
 make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 python3 tools/guide/export_web_data.py --unpack --web web
-(cd web && bun install --frozen-lockfile && bun run i18n:test && bun run i18n:check && bun test && bun run check)
+(cd web && bun install --frozen-lockfile && bun run i18n:test && bun run i18n:check && bun run verify)
 make audit-contrast
 ```
 
@@ -39,5 +40,5 @@ Run the checks relevant to your PR locally before merging into `main`:
 - **Layer 2 (Redux):** `make validate-redux && make redux && make verify-redux && make verify-docs`
 - **Fast dev loop (Layer 1 + Layer 2 + handoff):** `make dev`
 - **Redux gate tests:** `make test-redux` (or `.venv/bin/pytest tests/test_redux_gates.py`)
-- **Strategy Guide Web PWA:** `make guide-pages` (or `cd web && bun run check && bun run build && bun test`)
+- **Strategy Guide Web PWA:** `make guide-pages` (or `cd web && bun run verify`)
 - **Headless NDS & Battle verification:** `make test-nds` (`tools/nds_harness.py`) and `make test-battles` (`tools/battle_lab.py`)

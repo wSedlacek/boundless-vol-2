@@ -123,6 +123,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (427, 'Aspertia City', 'Starting City · Gym #1 (Cheren)'),
         (437, 'Route 19', 'Early Grass & Berries'),
         (439, 'Floccesy Town', 'Alder’s House & Soothe Bell'),
+        (614, 'Pledge Grove', 'Early Forest Clearing west of Floccesy · Wild Grass & Seasonal Pond'),
         (446, 'Route 20', 'Path to Floccesy Ranch & Virbank'),
         (445, 'Floccesy Ranch', 'Rival & Wild Riolu / Mareep'),
     ]),
@@ -139,6 +140,7 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
     ]),
     ('ch-4', [
         (326, 'Route 4', 'Desert Highway · Colress Battle'),
+        (157, 'Desert Resort — Entrance', 'Outer approach from Route 4 to the desert gate'),
         (158, 'Desert Resort', 'Deep Sand Basin · Ground & Rock Wilds'),
         (160, 'Relic Castle (1F)', 'Ancient Buried Tower Entrance'),
         (161, 'Relic Castle (B1F)', 'Sinking Sand Chamber'),
@@ -234,7 +236,6 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
         (154, 'Pinwheel Forest (Outer)', 'Training Clearing & Hidden Grotto'),
         (155, 'Pinwheel Forest (Inner)', 'Deep Canopy Maze & Hidden Grotto'),
         (156, 'Rumination Field', 'Virizion Forest Sanctuary'),
-        (614, 'Pledge Grove', 'Secret Forest Clearing (Postgame Lv 75 Keldeo Sanctuary)'),
         (378, 'Route 15', 'Eastern Highlands'),
         (381, 'Poké Transfer Lab', 'Route 15 Research Facility'),
         (263, 'Marvelous Bridge', 'Cresselia Shrine Span'),
@@ -752,6 +753,18 @@ def main() -> None:
         455:  ("Virbank Gym (Lobby)", "Lobby"),
         502:  ("Virbank Gym (Roxie)", "Stage"),
         29:   ("Castelia Gym (Burgh)", "Gym"),
+        41:   ("Castelia Pokémon Center", "Lobby"),
+        43:   ("Studio Castelia", "Gallery"),
+        47:   ("GAME FREAK HQ (Lobby)", "Lobby"),
+        49:   ("Name Rater & Mr. Lock", "Lobby"),
+        50:   ("Name Rater & Mr. Lock (11F)", "11F"),
+        51:   ("Route 4 Gate", "Gate"),
+        52:   ("Royal Unova", "Deck"),
+        53:   ("Café Sonata", "Café"),
+        56:   ("Medal Office (Lobby)", "1F"),
+        58:   ("Pokémon Fanatic (1F)", "1F"),
+        59:   ("Badge Expert (47F)", "47F"),
+        252:  ("Skyarrow Bridge Gate", "Gate"),
         42:   ("Passerby Analytics HQ", "HQ"),
         44:   ("Battle Company (Lobby)", "Lobby"),
         45:   ("Battle Company (47F)", "47F"),
@@ -789,6 +802,13 @@ def main() -> None:
 
     # Elevator-only floors (no warp-table entry; reached via shared elevator script)
     EXTRA_INTERIOR_EDGES: dict[int, list[int]] = {
+        # Castelia's waterfront has no outbound warp table. Its buildings
+        # link back to zone 28, and the cruise and elevators use scripts.
+        28: [41, 42, 44, 52, 252],
+        47: [48],
+        49: [50],
+        56: [57],
+        58: [59],
         44: [45, 46],   # Battle Company lobby -> elevator floors (text bank: "Battle Company")
         45: [44, 46],
         46: [44, 45],
@@ -927,8 +947,16 @@ def main() -> None:
                 out['warps'].append(ex_dzn)
         return out
 
+    def _is_named_gate(sc: dict) -> bool:
+        """Route/city Gate buildings players walk through — open as interior modals, not far-side warps."""
+        # Word-boundary match so "Plasma Frigate" never counts as a Gate.
+        return bool(re.search(r'\bgate\b', str(sc.get('pname') or ''), re.I))
+
     def _is_connector(sc: dict) -> bool:
-        # Pass-through gates/tunnels linking two different outdoor maps stay regular route warps (never modals!)
+        # Pass-through tunnels linking two outdoor maps stay regular route warps (never modals).
+        # Named Gate buildings are exempt — they get full interior maps (clerks, items, exits).
+        if _is_named_gate(sc):
+            return False
         _tg = set()
         for _w in sc['warps']:
             if _w in _ext_root_meta:
@@ -978,11 +1006,11 @@ def main() -> None:
             _int_q.append((_dzn, _root_z, _entry_z, _dep + 1))
 
     # Keep every curated building/Gym, every interior with trainers/items/hidden/gifts/statics,
-    # plus all intermediate lobbies/floors along the path from an exterior doorway!
+    # every named route/city Gate (even clerk-only), plus lobbies along the doorway path!
     _kept_interiors: set[int] = set()
     for _iz, _isc in _int_scans.items():
         _has_poi = bool(_isc['tr'] or _isc['it'] or _isc['hi'] or _isc['gf'] or _isc['st'])
-        if (_iz in INTERIOR_CURATED_NAMES) or _has_poi:
+        if (_iz in INTERIOR_CURATED_NAMES) or _has_poi or _is_named_gate(_isc):
             _cur = _iz
             while _cur in _int_parent:
                 _kept_interiors.add(_cur)
@@ -1094,11 +1122,16 @@ def main() -> None:
         for _fm in _floors_meta:
             _fz = _fm['z']
             _is_gym = _fz in GYM_BOSS_ANCHORS or _entry_z in GYM_BOSS_ANCHORS
+            _is_gate_bldg = bool(re.search(r'\bgate\b', _b_base, re.I))
             _is_cave_area = not any(k in _rtitle.lower() for k in (
                 'city', 'town', 'village', 'plateau', 'route', 'resort', 'mall', 'bay', 'ranch',
                 'studios', 'avenue', 'park', 'pwt', 'laboratory', 'lab', 'house',
             ))
-            _door_ico = '🏛' if _is_gym else ('🪜' if _is_cave_area else '🏠')
+            _door_ico = (
+                '🏛' if _is_gym else
+                ('🚪' if _is_gate_bldg else
+                 ('🪜' if _is_cave_area else '🏠'))
+            )
             _door_lbl = f'{_door_ico} {_b_base}'
             interior_meta_by_zid[_fz] = {
                 'ch': _rch,
@@ -1589,11 +1622,7 @@ def main() -> None:
                             if _sth:
                                 _special_warp_th[(_slbl, _key_dzn)] = _sth
                         continue
-                    if not is_interior_modal and dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
-                        rd_z, rd_lbl = _GATE_TARGET_REDIRECT[dzn]
-                        warp_groups[(f'→ {rd_lbl}', rd_z)].append(wpt)
-                        continue
-                    # Building interior modal warp (either exterior door -> building OR floor -> floor inside building!)
+                    # Building / Gate interior modal (prefer opening the gate map over far-side city/route shortcuts)
                     if dzn in interior_meta_by_zid:
                         im_dst = interior_meta_by_zid[dzn]
                         if is_interior_modal:
@@ -1602,6 +1631,10 @@ def main() -> None:
                         else:
                             interior_warp_groups[(im_dst['door_label'], dzn)].append(wpt)
                         continue
+                    if not is_interior_modal and dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
+                        rd_z, rd_lbl = _GATE_TARGET_REDIRECT[dzn]
+                        warp_groups[(f'→ {rd_lbl}', rd_z)].append(wpt)
+                        continue
                     dpid = struct.unpack_from('<H', zdata, dzn * 48 + 26)[0] & 0x3FF
                     dpname = places[dpid] if dpid < len(places) else ''
                     # Johto place IDs often sit past the base places bank — fall back to rendered titles.
@@ -1609,6 +1642,9 @@ def main() -> None:
                         dpname = rendered_zid_to_title.get(dzn, '')
                     # Interior exit door back to exterior city/route!
                     if is_interior_modal:
+                        # Both Route 4 variants share the same north doorway in Castelia's gate.
+                        if zid == 51 and dzn == 551:
+                            dzn = 326
                         _ex_lbl = rendered_zid_to_title.get(dzn) or dpname or 'Exit'
                         warp_groups[(f'← Exit ({_ex_lbl})', dzn)].append(wpt)
                         continue

@@ -1,3 +1,9 @@
+import { required } from '../src/lib/required';
+import { readFileSync } from 'node:fs';
+import { utilityList } from './tailwind';
+import skelRules from '../tailwind/skeletons.mjs';
+import baseRules from '../tailwind/base-topbar.mjs';
+import enhRules from '../tailwind/enhancements.mjs';
 import { describe, expect, test } from 'bun:test';
 import {
   buildDexCardSkeleton,
@@ -43,22 +49,25 @@ const FORBIDDEN_LIVE_CLASSES = [
 
 function makeMockEl(opts: {
   tagName?: string;
-  classes?: string[];
+  classes?: Array<string>;
   dataset?: Record<string, string>;
   minHeight?: string;
-  parentClasses?: string[];
-  prevClasses?: string[];
+  parentClasses?: Array<string>;
+  prevClasses?: Array<string>;
   prevTag?: string;
   prevText?: string;
   children?: Array<{ classes: string[]; height: number; vbSkel?: boolean }>;
 }): HTMLElement {
-  const mkClassList = (list: string[] = []) => {
+  const mkClassList = (list: Array<string> = []) => {
     const s = new Set(list);
+
     return { contains: (c: string) => s.has(c) };
   };
+
   const parentElement = opts.parentClasses
     ? ({ classList: mkClassList(opts.parentClasses) } as unknown as HTMLElement)
     : null;
+
   const previousElementSibling =
     opts.prevClasses || opts.prevTag
       ? ({
@@ -67,6 +76,7 @@ function makeMockEl(opts: {
           classList: mkClassList(opts.prevClasses || []),
         } as unknown as Element)
       : null;
+
   const children = (opts.children || []).map((c) => ({
     classList: mkClassList(c.classes),
     dataset: c.vbSkel ? { vbSkel: '1' } : {},
@@ -88,9 +98,11 @@ describe('buildSectionSkeletonHtml', () => {
   test('renders shimmering boxes for every Walkthrough and Reference section without live-class collisions', () => {
     for (const id of [...GUIDE_SECTION_IDS, ...REF_SECTION_IDS]) {
       const html = buildSectionSkeletonHtml(id);
+
       expect(html.length).toBeGreaterThan(200);
       expect(html).toContain('gs-sk');
       expect(html).toContain('gs-card');
+
       for (const bad of FORBIDDEN_LIVE_CLASSES) {
         expect(html).not.toContain(bad);
       }
@@ -143,29 +155,36 @@ describe('inferVBlockSpec', () => {
       dataset: { vbCards: 'route:3' },
       minHeight: '900px',
     });
+
     expect(inferVBlockSpec(el)).toEqual([{ kind: 'route' }, { kind: 'route' }, { kind: 'route' }]);
   });
 
   test('infers exact box kinds for every virtualized guide context', () => {
     const atlasVb = makeMockEl({ parentClasses: ['atlas-stack'], minHeight: '2100px' });
+
     expect(inferVBlockSpec(atlasVb).every((s) => s.kind === 'route')).toBe(true);
     expect(inferVBlockSpec(atlasVb).length).toBe(2);
 
     const encGridVb = makeMockEl({ classes: ['vblock', 'enc-grid'], minHeight: '1150px' });
     const encSpecs = inferVBlockSpec(encGridVb);
+
     expect(encSpecs.every((s) => s.kind === 'area')).toBe(true);
     expect(encSpecs.length % 2).toBe(0);
 
     const rodGridVb = makeMockEl({ classes: ['vblock', 'bt-rod-grid'], minHeight: '1260px' });
+
     expect(inferVBlockSpec(rodGridVb).every((s) => s.kind === 'bt-rod')).toBe(true);
 
     const btStackVb = makeMockEl({ parentClasses: ['bt-stack'], minHeight: '1300px' });
+
     expect(inferVBlockSpec(btStackVb).every((s) => s.kind === 'bt-route')).toBe(true);
 
     const tailVb = makeMockEl({ parentClasses: ['ch-tail-beats'], minHeight: '1200px' });
+
     expect(inferVBlockSpec(tailVb).map((s) => s.kind)).toEqual(['wt-stage', 'mb-card', 'ev-beat']);
 
     const bossPaneVb = makeMockEl({ parentClasses: ['boss-spread'], minHeight: '1360px' });
+
     expect(inferVBlockSpec(bossPaneVb)).toEqual([{ kind: 'boss-team' }]);
 
     const milestoneVb = makeMockEl({
@@ -173,6 +192,7 @@ describe('inferVBlockSpec', () => {
       prevClasses: ['gym-lead-card'],
       minHeight: '1750px',
     });
+
     expect(inferVBlockSpec(milestoneVb)).toEqual([{ kind: 'milestone' }]);
 
     const bentoVb = makeMockEl({
@@ -180,6 +200,7 @@ describe('inferVBlockSpec', () => {
       prevClasses: ['lead-prose'],
       minHeight: '767px',
     });
+
     expect(inferVBlockSpec(bentoVb)).toEqual([{ kind: 'bento' }]);
 
     const standaloneEncVb = makeMockEl({
@@ -188,6 +209,7 @@ describe('inferVBlockSpec', () => {
       prevText: 'Wild Encounters',
       minHeight: '699px',
     });
+
     expect(inferVBlockSpec(standaloneEncVb)).toEqual([{ kind: 'enc-grid' }]);
   });
 });
@@ -202,13 +224,16 @@ describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
         { classes: ['boss-spread', 'milestone-page'], height: 1640.8 },
       ],
     });
+
     const specs = captureVBlockSpec(el);
+
     expect(specs).toEqual([
       { kind: 'route', height: 1120.4 },
       { kind: 'milestone', height: 1640.8 },
     ]);
 
-    const html = buildVBlockSkeletonHtml(specs!);
+    const html = buildVBlockSkeletonHtml(required(specs));
+
     expect(html).toContain('min-height:1120px');
     expect(html).toContain('min-height:1641px');
     expect(html).toContain('gs-route-card');
@@ -217,6 +242,7 @@ describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
 
   test('buildDexCardSkeleton renders shimmering dex card matching card anatomy', () => {
     const html = buildDexCardSkeleton();
+
     expect(html).toContain('gs-dex-card');
     expect(html).toContain('gs-dex-spr');
     expect(html).toContain('gs-dex-stats');
@@ -226,9 +252,9 @@ describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
 
 describe('fast-scroll compositor safety', () => {
   test('skeleton and image shimmers avoid main-thread background-position animations and synchronous sprite decoding', async () => {
-    const skelCss = await Bun.file(new URL('../src/styles/12-skeletons.css', import.meta.url)).text();
-    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
-    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
+    const skelCss = utilityList(skelRules);
+    const baseCss = utilityList(baseRules);
+    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
 
     // Skeleton bars must stay static while GPU-composited transform sweep runs only on visible cards
     expect(skelCss).not.toContain('background-position');
@@ -237,7 +263,8 @@ describe('fast-scroll compositor safety', () => {
     expect(skelCss).toContain('html.is-fast-scrolling');
 
     // Image shimmer must not animate background-position or run inside offscreen lazy sections
-    const imgShimmerBlock = baseCss.match(/@keyframes\s+imgShimmer\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
+    const imgShimmerBlock = /^@keyframes imgShimmer .+$/m.exec(baseCss)?.[0] ?? '';
+
     expect(imgShimmerBlock).toContain('opacity');
     expect(imgShimmerBlock).not.toContain('background-position');
     expect(baseCss).toContain('section.lazy-sec img.img-shimmer');
@@ -246,41 +273,66 @@ describe('fast-scroll compositor safety', () => {
     expect(engineJs).not.toContain("el.decoding = 'sync'");
     expect(engineJs).toContain('function _drainMountQueue()');
     expect(engineJs).toContain('const _skelObs =');
+    // Continued scrolling must not starve the visible slot.
+    expect(engineJs).toContain('const maxPerFrame = flinging ? 1');
+    expect(engineJs).toContain('buildSectionSkeletonHtml(t.parentElement.id)');
+    expect(engineJs).toContain('shouldEnterFastScroll');
+    expect(engineJs).toContain('scrollSettleDelayMs');
+    expect(baseCss).not.toContain('html.is-fast-scrolling .route-spread');
+    expect(baseCss).toContain('min-h-[var(--sec-h-d,_16000px)]');
+    // Dense move/party rows must use inset focus wash  -  not the clipped global 3px outline
+    expect(baseCss).toContain('.trm-mv:focus-visible');
+    expect(baseCss).toContain('inset_3px_0_0_');
   });
 
   test('header rows live inside a single fixed #site-header without sticky or backdrop-filter flicker', async () => {
-    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
-    const enhCss = await Bun.file(new URL('../src/styles/11-enhancements.css', import.meta.url)).text();
-    const appSvelte = await Bun.file(new URL('../src/App.svelte', import.meta.url)).text();
-    const topbarSvelte = await Bun.file(new URL('../src/components/Topbar.svelte', import.meta.url)).text();
-    const viteCfg = await Bun.file(new URL('../vite.config.ts', import.meta.url)).text();
+    const baseCss = utilityList(baseRules);
+    const enhCss = utilityList(enhRules);
+    const layoutSvelte = readFileSync(new URL('../src/routes/layout.svelte', import.meta.url), 'utf8');
+    const topbarSvelte = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
+    const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
 
     // Single viewport-fixed header shell outside .page-shell
-    expect(appSvelte.indexOf('<Topbar>')).toBeLessThan(appSvelte.indexOf('<div class="page-shell">'));
+    expect(layoutSvelte.indexOf('<Topbar>')).toBeLessThan(
+      layoutSvelte.indexOf('<main id="main-content" class="page-shell"'),
+    );
     expect(topbarSvelte).toContain('<header class="site-header" id="site-header">');
     expect(viteCfg).toContain('<header class="site-header" id="site-header">');
 
     // .site-header is fixed; .topbar, .qx-ribbon, and .journey-dock are NOT sticky
-    const siteHdrBlock = baseCss.match(/\.site-header\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(siteHdrBlock).toContain('position: fixed');
+    const siteHdrBlock = /^\.site-header .+$/m.exec(baseCss)?.[0] ?? '';
+
+    expect(siteHdrBlock).toContain('fixed');
     expect(siteHdrBlock).not.toContain('transform:');
 
-    const journeyBlock = baseCss.match(/\.journey-dock\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(journeyBlock).toContain('position: relative');
-    expect(journeyBlock).not.toContain('position: sticky');
+    const journeyBlock = /^\.journey-dock .+$/m.exec(baseCss)?.[0] ?? '';
 
-    const qxBlock = enhCss.match(/\.qx-ribbon\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(qxBlock).toContain('position: relative');
-    expect(qxBlock).not.toContain('position: sticky');
+    expect(journeyBlock).toContain('relative');
+    expect(journeyBlock).not.toContain('sticky');
+    const glass = /^\.site-header::before .+$/m.exec(baseCss)?.[0] ?? '';
+    expect(glass).toContain('backdrop-filter:blur');
+    expect(glass).toContain('pointer-events-none');
+    expect(journeyBlock).not.toContain('backdrop-filter');
+    expect(/^\.topbar .+$/m.exec(baseCss)?.[0]).not.toContain('backdrop-filter');
+
+    const qxBlock = /^\.qx-ribbon .+$/m.exec(enhCss)?.[0] ?? '';
+
+    expect(qxBlock).toContain('relative');
     expect(qxBlock).not.toContain('backdrop-filter');
+    expect(qxBlock).not.toContain('sticky');
 
     // .page-shell reserves the full unified fixed header height
-    const pageShellBlock = baseCss.match(/\.page-shell\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(pageShellBlock).toContain('padding-top: var(--topbar-h');
+    const pageShellBlock = /^\.page-shell .+$/m.exec(baseCss)?.[0] ?? '';
+
+    expect(pageShellBlock).toContain('pt-[var(--topbar-h');
+
+    // Stable scrollbar gutter prevents the ~8–15px page-shell jump when overflow appears.
+    expect(baseCss).toContain('[scrollbar-gutter:stable]');
+    expect(baseCss).toContain('.journey-track.is-ready');
   });
 
   test('direction-aware hydration defers strictly-above DOM mutations and preserves boot images', async () => {
-    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
+    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
 
     // Must guard above-viewport lazy hydration with _shouldDeferAbove across observers, flushes, and async fetches
     expect(engineJs).toContain('function _shouldDeferAbove(');
@@ -288,45 +340,51 @@ describe('fast-scroll compositor safety', () => {
     expect(engineJs).toContain('_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)');
 
     // Async hydrateSection must preserve caller opts (e.g. skipAnchor / force) instead of hardcoding false
-    expect(engineJs).toContain("return _finishHydrateSection(sec, tmp.content, payload.blocks || [], payload.packs || [], opts || { skipAnchor: false });");
+    expect(engineJs.replaceAll(/\s+/g, '')).toMatch(
+      /return_finishHydrateSection\(sec,tmp\.content,payload\.blocks\|\|\[\],payload\.packs\|\|\[\],opts\|\|\{skipAnchor:false\},?\);/,
+    );
 
     // Sprite pack arrival must NOT overwrite already-painted images (prevents first-load sprite blink)
     expect(engineJs).toContain('!(img.complete && img.naturalWidth > 0)');
 
-    // Deep-link boot anchor jump must run synchronously in onIntroChunkMounted (no 1-frame Cover flash)
+    // Only the route handler owns the initial jump, even when the intro mounts later.
     const introFn = engineJs.slice(engineJs.indexOf('export function onIntroChunkMounted'));
-    expect(introFn).toContain("window.scrollToAnchor(bootHash, { behavior: 'instant' });");
-    expect(introFn).not.toContain("requestAnimationFrame(() => window.scrollToAnchor(bootHash");
+
+    expect(introFn).not.toContain('window.scrollToAnchor(bootHash');
+    expect(introFn).not.toContain('requestAnimationFrame(() => window.scrollToAnchor(bootHash');
   });
 
   test('initial-load SSR shell and deep-link boot eliminate header shift and skeleton jumps', async () => {
-    const indexHtml = await Bun.file(new URL('../index.html', import.meta.url)).text();
-    const viteCfg = await Bun.file(new URL('../vite.config.ts', import.meta.url)).text();
-    const mainTs = await Bun.file(new URL('../src/main.ts', import.meta.url)).text();
-    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
-    const bootSyncTs = await Bun.file(new URL('../src/lib/boot-sync.ts', import.meta.url)).text();
-    const topbarExtras = await Bun.file(new URL('../src/components/TopbarExtras.svelte', import.meta.url)).text();
+    const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+    expect(indexHtml).toContain('href="/src/styles/theme.css"');
+
+    const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+    const mainTs = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
+    const bootSyncTs = readFileSync(new URL('../src/lib/boot-sync.ts', import.meta.url), 'utf8');
+    const topbarExtras = readFileSync(new URL('../src/components/TopbarExtras.svelte', import.meta.url), 'utf8');
 
     // SSR 2-tier header placeholder must match Topbar.svelte + TopbarExtras.svelte markup for zero layout shift
     expect(viteCfg).toContain('<div class="topbar-util">');
     expect(viteCfg).toContain('<div class="qx-nav">');
-    // Difficulty moved into the settings menu — no ribbon run slot to reserve
+    // Difficulty moved into the settings menu  -  no ribbon run slot to reserve
     expect(viteCfg).not.toContain('<div class="qx-run">');
     expect(viteCfg).toContain('getBoundingClientRect().height');
     expect(viteCfg).not.toContain('nav.offsetHeight');
 
     // SSR & Frame-0 boot-sync must pre-highlight hash-targeted Journey Bar steps
-    expect(viteCfg).toContain("jSteps[k].dataset.sec===h");
-    expect(bootSyncTs).toContain("ds.sec === bootHash");
+    expect(viteCfg).toContain('jSteps[k].dataset.sec===h');
+    expect(bootSyncTs).toContain("ds['sec'] === bootHash");
 
     // Deep-link boot must keep views hidden across SSR -> Svelte mount until target chunk hydrates & scrolls
-    expect(indexHtml).toContain('html[data-boot-hash="1"] #view-guide');
-    expect(indexHtml).toContain('html[data-boot-hash="1"] #view-ref');
-    expect(mainTs).toContain("document.documentElement.dataset.bootHash = '1'");
+    expect(utilityList(baseRules)).toContain('html[data-boot-hash="1"] #view-guide');
+    expect(utilityList(baseRules)).toContain('html[data-boot-hash="1"] #view-ref');
+    expect(mainTs).toContain("document.documentElement.dataset['bootHash'] = '1'");
     expect(mainTs).toContain('prefetchSectionChunk(directSec.chunkUrl)');
     expect(engineJs).toContain('function _finishBootHashReveal()');
-    expect(engineJs).toContain('if (_isAnchorScrolling || _isBootHydrating) return;');
-    expect(engineJs).toContain('if (!_isBootHydrating) update(true, true);');
+    expect(engineJs).toMatch(/if \(_isAnchorScrolling \|\| _isBootHydrating\) \{\s*return;\s*\}/u);
+    expect(engineJs).toMatch(/if \(!_isBootHydrating\) \{\s*update\(true, true\);\s*\}/u);
 
     // TopbarExtras must initialize lang & cached summary synchronously (no post-mount pop-in)
     expect(topbarExtras).toContain('let lang = $state<GuideLang>(getLang());');
@@ -334,17 +392,17 @@ describe('fast-scroll compositor safety', () => {
   });
 
   test('mobile lazy-loading recovery prevents stuck skeletons across scroll-settle, retries, and stale deploys', async () => {
-    const engineJs = await Bun.file(new URL('../src/lib/guide-engine.js', import.meta.url)).text();
-    const dataTs = await Bun.file(new URL('../src/lib/data.ts', import.meta.url)).text();
-    const mainTs = await Bun.file(new URL('../src/main.ts', import.meta.url)).text();
-    const swJs = await Bun.file(new URL('../public/sw.js', import.meta.url)).text();
+    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
+    const dataTs = readFileSync(new URL('../src/lib/data.ts', import.meta.url), 'utf8');
+    const mainTs = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+    const swJs = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
     // Scroll settle must unconditionally flush visible lazy blocks (never gated behind wasFast/queue sizes)
     expect(engineJs).not.toContain('if (wasFast || _vbMountQueue.size > 0 || _secHydQueue.size > 0)');
     expect(engineJs).toContain('shouldFlushOnScrollProgress(');
 
     // Every unmounted vblock in _finishHydrateSection must be observed so none can be orphaned
-    expect(engineJs).toContain('const allVbs = Array.from(sec.querySelectorAll(\'.vblock\'));');
+    expect(engineJs).toContain("const allVbs = [...sec.querySelectorAll('.vblock')];");
     expect(engineJs).toContain('getCachedBlockPackSync(pack.url)');
 
     // Failed block pack fetches must recover (stale-deploy reload, backoff retry, or visible tap-to-retry)
@@ -355,39 +413,39 @@ describe('fast-scroll compositor safety', () => {
     expect(engineJs).toContain("window.addEventListener('pageshow'");
     expect(engineJs).toContain("document.addEventListener('visibilitychange'");
     expect(engineJs).toContain("window.addEventListener('online'");
-    expect(engineJs).toContain("window.addEventListener('orientationchange'");
+    expect(engineJs).toMatch(/window\.addEventListener\(\s*'orientationchange'/u);
 
     // Boot failsafe must stay in sync with guide-engine's _isBootHydrating flag
     expect(engineJs).toContain('__bb2FinishBootHashReveal: _finishBootHashReveal');
     expect(mainTs).toContain('__bb2FinishBootHashReveal');
 
-    // data.ts must abort hung mobile fetches, detect stale 404/HTML chunks, and clear failed loader promises
-    expect(dataTs).toContain('new AbortController()');
+    // Data.ts must abort hung mobile fetches, detect stale 404/HTML chunks, and share dataset fills
+    expect(dataTs).toContain('error instanceof RequestTimeout');
     expect(dataTs).toContain('isLikelyStaleChunkResponse(');
-    expect(dataTs).toContain('_corePromise = null;');
-    expect(dataTs).toContain('_dexPromise = null;');
-    expect(dataTs).toContain('_idMapPromise = null;');
 
     // Service worker must allow enough network headroom for mobile cold handshakes on navigation
     expect(swJs).toContain('2500');
   });
 
   test('lazy-loaded views reserve full viewport height and render skeletons to prevent footer jump on load', async () => {
-    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
-    const appSvelte = await Bun.file(new URL('../src/App.svelte', import.meta.url)).text();
-    const patcherSvelte = await Bun.file(new URL('../src/components/PatcherView.svelte', import.meta.url)).text();
+    const baseCss = utilityList(baseRules);
+    const layoutSvelte = readFileSync(new URL('../src/routes/layout.svelte', import.meta.url), 'utf8');
+    const patcherSvelte = readFileSync(new URL('../src/components/PatcherView.svelte', import.meta.url), 'utf8');
 
     // Every top-level view reserves viewport height so <Footer /> never flashes into view before lazy bundles mount
-    const viewsBlock = baseCss.match(/#view-guide,\s*#view-ref,\s*#view-dex,\s*#view-profile,\s*#view-patcher(?:,\s*#view-credits)?(?:,\s*#view-features)?\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(viewsBlock).toContain('min-height: calc(100dvh - var(--topbar-h');
+    const viewsBlock =
+      /^#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features .+$/m.exec(
+        baseCss,
+      )?.[0] ?? '';
+
+    expect(viewsBlock).toContain('min-h-[calc(100dvh_-_var(--topbar-h');
 
     // Patcher view renders a matching skeleton while PatcherView.svelte lazy-loads
-    expect(appSvelte).toContain('<PatcherSkeleton />');
+    expect(layoutSvelte).toContain('<PatcherSkeleton />');
 
-    // Patcher form + manifest loading note both exist (loading gates the format field)
-    const formIdx = patcherSvelte.indexOf('<!-- Output Format Field -->');
-    const summaryLoadingIdx = patcherSvelte.indexOf('Loading release manifest…');
-    expect(formIdx).toBeGreaterThan(-1);
-    expect(summaryLoadingIdx).toBeGreaterThan(-1);
+    // Both choices stay in the layout while the manifest is in flight.
+    expect(patcherSvelte).toContain('disabled={!manifestLoaded || patching || !hasNdsOption}');
+    expect(patcherSvelte).toContain('disabled={!manifestLoaded || patching || !hasCiaOption}');
+    expect(patcherSvelte).not.toContain('{#if !manifestLoaded}');
   });
 });

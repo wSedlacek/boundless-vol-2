@@ -1,12 +1,33 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
-  import { ensureWorldMapLoaded, type WorldMapDataset, type WorldMapNode } from '../lib/extras-data';
-  import { ensureCoreLoaded, ensureDexLoaded, DEX_BY_DEXNUM } from '../lib/data';
-  import { BASE, BLANK_GIF, MON_IMG, ensureSpritePackLoaded, replaceUiEmojisInNode } from '../lib/assets';
-  import { staticsByNode, type MapStatic } from '../lib/map-statics';
+  import { scrollBehavior } from '$lib/guide-motion';
+  import * as InputGroup from '$lib/components/ui/input-group';
+  import { ButtonGroup } from '$lib/components/ui/button-group';
+  import * as Dialog from '$lib/components/ui/dialog';
+  import * as Empty from '$lib/components/ui/empty';
+  import { Spinner } from '$lib/components/ui/spinner';
+  import * as Tabs from '$lib/components/ui/tabs';
+  import { Progress } from '$lib/components/ui/progress';
+  import * as Tooltip from '$lib/components/ui/tooltip';
+  import { cachedRead } from '$lib/guide-query';
+  import { decodeImage } from '$lib/image-effects';
+  import { json } from '$lib/requests';
+  import EffectTask from './EffectTask.svelte';
+  import { Effect } from 'effect';
+  import { optional, parallel } from '$lib/tasks';
+  import { Button } from '$lib/components/ui/button';
+
+  import { onMount } from 'svelte';
+  import { loadWorldMap } from '../lib/extras-data';
+  import type { WorldMapDataset, WorldMapNode } from '../lib/extras-data';
+  import { loadCore, loadDex, DEX_BY_DEXNUM } from '../lib/data';
+  import { BASE, BLANK_GIF, MON_IMG, loadSpritePack, replaceUiEmojisInNode } from '../lib/assets';
+  import { staticsByNode } from '../lib/map-statics';
+  import type { MapStatic } from '../lib/map-statics';
   import { appState, isTrk } from '../lib/state.svelte';
   import { t, onLangChange } from '../lib/i18n';
-  import { activateReusedMarkup, loadZoneParts, type ZoneParts } from '../lib/zone-content';
+  import { activateReusedMarkup, loadZoneParts } from '../lib/zone-content';
+  import type { ZoneParts } from '../lib/zone-content';
+  import { lockBodyScroll, unlockBodyScroll } from '$lib/modal-scroll';
 
   type DrawerTab = 'wild' | 'trainers' | 'items';
 
@@ -22,6 +43,10 @@
 
   let open = $state(false);
   let loading = $state(false);
+  let preparing = $state(false);
+  let showLoading = $state(false);
+  let failed = $state(false);
+  let preparedRegion = $state<'unova' | 'johto' | null>(null);
   let dataset = $state<WorldMapDataset | null>(null);
   let region = $state<'unova' | 'johto'>('unova');
   let selectedId = $state<string | null>(null);
@@ -31,33 +56,56 @@
   let langTick = $state(0);
   let drawerScrollEl: HTMLDivElement | null = $state(null);
   let canvasWrapEl: HTMLDivElement | null = $state(null);
+
   // Mobile: details live in a bottom sheet over the full-screen map (peek ↔ expanded)
   let sheetOpen = $state(false);
 
   /** Vertical swipe on the sheet's handle/header opens (up) or collapses (down) it.
    *  Ignores swipes that start inside the scrolling body or on a button, so taps still work. */
   function sheetSwipe(node: HTMLElement) {
-    let y0 = 0, x0 = 0, tracking = false;
+    let tracking = false;
+    let x0 = 0;
+    let y0 = 0;
+
     const start = (e: TouchEvent) => {
       const t = e.target as HTMLElement;
+
       if (t.closest('.wm-dr-scroll') || (t.closest('button, a, input') && !t.closest('.wm-sheet-handle'))) {
         tracking = false;
+
+        return;
+      }
+
+      if (!e.touches[0]) {
         return;
       }
       tracking = true;
       y0 = e.touches[0].clientY;
       x0 = e.touches[0].clientX;
     };
+
     const end = (e: TouchEvent) => {
-      if (!tracking) return;
+      if (!tracking) {
+        return;
+      }
+
       tracking = false;
+      if (!e.changedTouches[0]) {
+        return;
+      }
       const dy = e.changedTouches[0].clientY - y0;
       const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx)) return;
+
+      if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx)) {
+        return;
+      }
+
       sheetOpen = dy < 0;
     };
+
     node.addEventListener('touchstart', start, { passive: true });
     node.addEventListener('touchend', end, { passive: true });
+
     return {
       destroy() {
         node.removeEventListener('touchstart', start);
@@ -68,64 +116,111 @@
 
   const w = () => window as any;
 
-  async function openMap(initialRegion?: 'unova' | 'johto') {
+  let viewportLocked = false;
+
+  function openMap(initialRegion?: 'unova' | 'johto') {
     if (!isPage && window.matchMedia?.(MOBILE_MQ).matches) {
-      if (initialRegion) appState.mapRegion = initialRegion;
+      if (initialRegion) {
+        appState.mapRegion = initialRegion;
+      }
+
       w().setGuideView?.('map');
+
       return;
     }
-    if (initialRegion) region = initialRegion;
-    open = true;
-    if (!isPage) {
-      document.documentElement.classList.add('modal-open');
-      appState.mapOpen = true;
+
+    if (initialRegion && region !== initialRegion) {
+      switchRegion(initialRegion);
     }
-    await ensureData();
+
+    if (isPage) {
+      open = true;
+
+      return;
+    }
+
+    if (!open) {
+      preparing = true;
+      showLoading = false;
+    }
+    open = true;
+    if (!viewportLocked) lockBodyScroll();
+    viewportLocked = true;
+    appState.mapOpen = true;
   }
 
-  async function ensureData() {
-    if (!dataset && !loading) {
-      loading = true;
-      try {
-        const [wm] = await Promise.all([
-          ensureWorldMapLoaded(),
-          ensureCoreLoaded(),
-          ensureDexLoaded(),
-          ensureSpritePackLoaded().catch(() => {}),
-        ]);
-        dataset = wm;
-        if (!selectedId && wm.regions[region].nodes.length) {
-          selectNode(wm.regions[region].nodes[0]);
-        }
-      } finally {
-        loading = false;
-      }
+  const prepareMap = Effect.gen(function* prepareMapProgram() {
+    failed = false;
+    loading = true;
+
+    const [wm] = yield* Effect.all(
+      [loadWorldMap, loadCore, loadDex, Effect.orElseSucceed(loadSpritePack, () => null)],
+      parallel,
+    );
+
+    dataset = wm;
+    const first = wm.regions[region].nodes[0];
+
+    if (!selectedId && first) {
+      selectNode(first);
     }
-  }
+  }).pipe(
+    Effect.catch((error) => {
+      failed = true;
+      preparing = false;
+      return Effect.logWarning('Map data unavailable', error);
+    }),
+    Effect.ensuring(
+      Effect.sync(() => {
+        loading = false;
+      }),
+    ),
+  );
 
   function closeMap() {
-    if (isPage) return;
+    if (isPage) {
+      return;
+    }
+
+    if (!open) {
+      return;
+    }
+
     open = false;
-    sheetOpen = false;
     appState.mapOpen = false;
-    document.documentElement.classList.remove('modal-open');
+  }
+
+  function releaseMapViewport() {
+    if (!viewportLocked) return;
+    viewportLocked = false;
+    sheetOpen = false;
+    unlockBodyScroll();
   }
 
   // Page mode: live while the /map view is active; follows region requests (e.g. TOC expand → Unova)
   $effect(() => {
-    if (!isPage) return;
-    const active = appState.view === 'map';
-    open = active;
-    if (!active) {
-      sheetOpen = false;
+    if (!isPage) {
       return;
     }
-    const want = appState.mapRegion;
-    if (want && want !== region) {
-      if (dataset) switchRegion(want);
-      else region = want;
+
+    const active = appState.view === 'map';
+    open = active;
+
+    if (!active) {
+      sheetOpen = false;
+
+      return;
     }
-    ensureData();
+
+    const want = appState.mapRegion;
+
+    if ((want === 'unova' || want === 'johto') && want !== region) {
+      if (dataset) {
+        switchRegion(want);
+      } else {
+        region = want;
+      }
+    }
   });
 
   function selectNode(nd: WorldMapNode, part: number | null = null) {
@@ -133,9 +228,10 @@
     selPart = part;
     // Keep current tab if the new zone has content there; otherwise pick the first populated tab
     const regNodes = dataset?.regions[nd.region as 'unova' | 'johto']?.nodes;
-    const hasWild = nd.wildIds.length > 0 || !!(regNodes && staticsByNode(regNodes).get(nd.id)?.length);
+    const hasWild = nd.wildIds.length > 0 || Boolean(regNodes && staticsByNode(regNodes).get(nd.id)?.length);
     const hasTr = nd.trIds.length > 0;
     const hasItems = nd.tms.length > 0 || nd.itemKeys.length > 0;
+
     if (activeTab === 'wild' && !hasWild) {
       activeTab = hasTr ? 'trainers' : hasItems ? 'items' : 'wild';
     } else if (activeTab === 'trainers' && !hasTr) {
@@ -143,168 +239,233 @@
     } else if (activeTab === 'items' && !hasItems) {
       activeTab = hasWild ? 'wild' : hasTr ? 'trainers' : 'items';
     }
-    if (drawerScrollEl) drawerScrollEl.scrollTop = 0;
+
+    if (drawerScrollEl) {
+      drawerScrollEl.scrollTop = 0;
+    }
   }
 
   function switchRegion(next: 'unova' | 'johto') {
     region = next;
-    if (isPage) appState.mapRegion = next;
+
+    if (isPage) {
+      appState.mapRegion = next;
+    }
+
     const first = dataset?.regions[next].nodes[0];
-    if (first) selectNode(first);
-    else selectedId = null;
+
+    if (first) {
+      selectNode(first);
+    } else {
+      selectedId = null;
+    }
   }
 
   onMount(() => {
     if (!isPage) {
       w().openWorldMapModal = openMap;
-      w().closeWorldMapModal = closeMap;
+      // A guide jump needs its own scroll position before the next paint.
+      w().closeWorldMapModal = () => {
+        closeMap();
+        releaseMapViewport();
+      };
     }
-    const unsub = onLangChange(() => { langTick++; });
+
+    const unsub = onLangChange(() => {
+      langTick++;
+    });
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) closeMap();
+      if (e.key === 'Escape' && open) {
+        closeMap();
+      }
     };
+
     window.addEventListener('keydown', onKey);
+
     return () => {
       unsub();
+      releaseMapViewport();
       window.removeEventListener('keydown', onKey);
     };
   });
 
   function getCaughtSpeciesSet(): Set<number> {
-    const _v = appState.trkVersion;
+    void appState.trkVersion;
     const set = new Set<number>();
     const pfApi = w().BB2Profile;
+
     if (pfApi && typeof pfApi.getProgressBreakdown === 'function') {
       const pb = pfApi.getProgressBreakdown();
-      if (pb && pb.caughtSet instanceof Set) return pb.caughtSet;
+
+      if (pb && pb.caughtSet instanceof Set) {
+        return pb.caughtSet;
+      }
     }
+
     for (const [dexStr, forms] of Object.entries(DEX_BY_DEXNUM)) {
       const d = Number(dexStr);
-      if (forms.some((f) => isTrk('mon:' + f.i))) set.add(d);
+
+      if (forms.some((f) => isTrk(`mon:${f.i}`))) {
+        set.add(d);
+      }
     }
+
     return set;
   }
 
   function nodeProgress(nd: WorldMapNode, caught: Set<number>) {
-    const _v = appState.trkVersion;
+    void appState.trkVersion;
     const wildTot = nd.wildIds.length;
     const wildDone = nd.wildIds.filter((id) => caught.has(id)).length;
     const trTot = nd.trIds.length;
+
     const trDone = nd.trIds.filter((tid) => {
       const tk = typeof w().trkKeyForTid === 'function' ? w().trkKeyForTid(Number(tid)) : `tr:${tid}`;
+
       return isTrk(tk) || isTrk(`tr:${tid}`);
     }).length;
+
     const itemTot = nd.itemKeys.length;
     const itemDone = nd.itemKeys.filter((k) => isTrk(k)).length;
     const total = wildTot + trTot + itemTot;
     const done = wildDone + trDone + itemDone;
     const pct = total > 0 ? Math.round((done / total) * 100) : -1;
+
     return { wildDone, wildTot, trDone, trTot, itemDone, itemTot, done, total, pct };
   }
 
   function fillForPct(pct: number): string {
-    if (pct < 0) return '#64748b';
-    if (pct >= 100) return '#10b981';
-    if (pct >= 50) return '#38bdf8';
-    if (pct > 0) return '#f59e0b';
+    if (pct < 0) {
+      return '#64748b';
+    }
+
+    if (pct >= 100) {
+      return '#10b981';
+    }
+
+    if (pct >= 50) {
+      return '#38bdf8';
+    }
+
+    if (pct > 0) {
+      return '#f59e0b';
+    }
+
     return '#475569';
   }
 
+  // Intrinsic pixel sizes from world_map.json  -  reserved while loading so the canvas
+  // never jumps from a full-pane spinner into the fitted aspect-ratio frame.
+  const REGION_FRAME = {
+    unova: { width: 1000, height: 656 },
+    johto: { width: 1000, height: 667 },
+  } as const;
+
   let regData = $derived(dataset ? dataset.regions[region] : null);
-  // Static & legendary encounters per location (from the Pokédex's "⭐ … — Static" entries)
-  let statics = $derived(regData ? staticsByNode(regData.nodes) : new Map<string, MapStatic[]>());
-  let selStatics = $derived(selectedId ? statics.get(selectedId) ?? [] : []);
-  // 5-point star, radius 12 (map units), centred on 0,0
-  const STAR_PATH = (() => {
-    const pts: string[] = [];
-    for (let k = 0; k < 10; k++) {
-      const r = k % 2 ? 5.2 : 12;
-      const a = (Math.PI / 5) * k - Math.PI / 2;
-      pts.push(`${(Math.cos(a) * r).toFixed(2)},${(Math.sin(a) * r).toFixed(2)}`);
-    }
-    return `M${pts.join('L')}Z`;
-  })();
-  /** Badge spot: top-right of the place's own marker in the art (first hit-grid part), else its pin */
-  function badgeAt(nd: WorldMapNode): [number, number] {
-    const h = hitGrid;
-    const rd = regData;
-    if (h && rd) {
-      const n = h.ids.indexOf(nd.id);
-      const part = n >= 0 ? h.parts.find((p) => p.n === n) : undefined;
-      if (part) {
-        const k = rd.width / h.w;
-        return [(part.x + 4.5) * k, (part.y - 3.5) * k];
-      }
-    }
-    return [nd.x + 20, nd.y - 20];
-  }
+  let frameSize = $derived(regData ?? REGION_FRAME[region]);
+  let frameAr = $derived(frameSize.width / frameSize.height);
+
+  // Static & legendary encounters per location (from the Pokédex's "⭐ …  -  Static" entries)
+  let statics = $derived(regData ? staticsByNode(regData.nodes) : new Map<string, Array<MapStatic>>());
+  let selStatics = $derived(selectedId ? (statics.get(selectedId) ?? []) : []);
+
   function staticCaught(st: MapStatic): boolean {
-    const _v = appState.trkVersion;
-    return isTrk('mon:' + st.i);
+    void appState.trkVersion;
+
+    return isTrk(`mon:${st.i}`);
   }
+
   let caughtSet = $derived.by(() => {
-    const _v = appState.trkVersion;
+    void appState.trkVersion;
+
     return open ? getCaughtSpeciesSet() : new Set<number>();
   });
+
   let nodeById = $derived.by(() => {
     const map = new Map<string, WorldMapNode>();
-    if (regData) for (const n of regData.nodes) map.set(n.id, n);
+
+    if (regData) {
+      for (const n of regData.nodes) {
+        map.set(n.id, n);
+      }
+    }
+
     return map;
   });
+
   let selectedNode = $derived(selectedId ? nodeById.get(selectedId) || null : null);
   let hoveredNode = $derived(hoveredId ? nodeById.get(hoveredId) || null : null);
 
   let matchedIds = $derived.by(() => {
-    if (!regData) return new Set<string>();
+    if (!regData) {
+      return new Set<string>();
+    }
+
     const q = query.trim().toLowerCase();
-    if (!q) return new Set(regData.nodes.map((n) => n.id));
+
+    if (!q) {
+      return new Set(regData.nodes.map((n) => n.id));
+    }
+
     return new Set(
       regData.nodes
         .filter((n) => n.name.toLowerCase().includes(q) || n.tms.some((tm) => tm.toLowerCase().includes(q)))
-        .map((n) => n.id)
+        .map((n) => n.id),
     );
   });
 
   // Paint selected & hovered nodes last so their labels never collide underneath neighboring cities
   let orderedNodes = $derived.by(() => {
-    if (!regData) return [] as WorldMapNode[];
-    const normal: WorldMapNode[] = [];
-    const elevated: WorldMapNode[] = [];
-    for (const n of regData.nodes) {
-      if (n.id === selectedId || n.id === hoveredId) elevated.push(n);
-      else normal.push(n);
+    if (!regData) {
+      return [] as Array<WorldMapNode>;
     }
+
+    const normal: Array<WorldMapNode> = [];
+    const elevated: Array<WorldMapNode> = [];
+
+    for (const n of regData.nodes) {
+      if (n.id === selectedId || n.id === hoveredId) {
+        elevated.push(n);
+      } else {
+        normal.push(n);
+      }
+    }
+
     return [...normal, ...elevated];
   });
 
   function jumpToZone(anchor: string) {
-    if (!anchor) return;
+    if (!anchor) {
+      return;
+    }
+
     closeMap();
+    releaseMapViewport();
+
     if (typeof w().jumpToGuideAnchor === 'function') {
       w().jumpToGuideAnchor(anchor);
     } else if (typeof w().scrollToMapZone === 'function') {
       w().scrollToMapZone(anchor);
     } else {
-      location.hash = '#' + anchor;
+      location.hash = `#${anchor}`;
     }
   }
 
-
-
-
-
   // ── In-game Town Map hit grid + red selected state ─────────────────────────
   // Selected-state colors come straight from the town-map OBJ palette (a/0/8/4 #2):
-  // the game swaps the teal town center / green landmark fill for these reds
+  // The game swaps the teal town center / green landmark fill for these reds
   // (cells 4→5, 20→21, 23→24 in a/0/8/4 #12).
   const SEL_RED: [number, number, number] = [255, 32, 65];
   const SEL_RED_LIGHT: [number, number, number] = [255, 115, 65];
+
   // Marker pixels: only the fill changes, the orange ring stays (as in the ROM sprites)
   const MARKER_RECOLOR: Record<string, [number, number, number]> = {
-    '33,132,165': SEL_RED, // town / small-ring teal fill
-    '148,148,90': SEL_RED_LIGHT, // town fill corner pixels
-    '0,132,66': SEL_RED, // landmark square fill
+    '33,132,165': SEL_RED, // Town / small-ring teal fill
+    '148,148,90': SEL_RED_LIGHT, // Town fill corner pixels
+    '0,132,66': SEL_RED, // Landmark square fill
   };
+
   // Route pixels: orange line ramp → the palette's red ramp (a/0/8/4 #2 pal 1–2)
   const ROUTE_RECOLOR: Record<string, [number, number, number]> = {
     '255,189,49': SEL_RED,
@@ -324,105 +485,119 @@
   interface TownMapHit {
     w: number;
     h: number;
-    ids: string[];
-    parts: TownMapPart[];
+    ids: Array<string>;
+    parts: Array<TownMapPart>;
     /** Per-map selected-state colors (Johto uses HG/SS yellow pieces); falls back to Unova's */
     recolor?: { marker?: Record<string, [number, number, number]>; route?: Record<string, [number, number, number]> };
     feat: Uint16Array;
     hit: Uint16Array;
   }
 
-  const hitCache = new Map<string, Promise<TownMapHit | null>>();
-  const overlayCache = new Map<string, Promise<ImageData | null>>();
   let hitGrid = $state<TownMapHit | null>(null);
   let overlayPixels = $state<ImageData | null>(null);
   let selArt = $state<string | null>(null);
   let hovArt = $state<string | null>(null);
+
   // Highlight group (exact marker / route leg) for the selection + hover; null = node's primary group
   let selPart = $state<number | null>(null);
   let hovPart = $state<number | null>(null);
 
-  function unRle(runs: number[], size: number): Uint16Array {
+  function unRle(runs: Array<number>, size: number): Uint16Array {
     const out = new Uint16Array(size);
     let o = 0;
+
     for (let i = 0; i < runs.length; i += 2) {
       const v = runs[i];
-      const n = runs[i + 1];
-      if (v) out.fill(v, o, o + n);
+      const n = runs[i + 1] ?? 0;
+
+      if (v) {
+        out.fill(v, o, o + n);
+      }
+
       o += n;
     }
+
     return out;
   }
 
-  function loadHit(path: string): Promise<TownMapHit | null> {
-    let p = hitCache.get(path);
-    if (!p) {
-      p = fetch(BASE + path)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) =>
+  function loadHit(path: string) {
+    return cachedRead(
+      'map-hit',
+      path,
+      json<Omit<TownMapHit, 'hit' | 'feat'> & { hit: Array<number>; feat: Array<number> }>(BASE + path).pipe(
+        Effect.map((d) =>
           d
             ? {
                 w: d.w,
                 h: d.h,
                 ids: d.ids,
                 parts: d.parts || [],
-                recolor: d.recolor,
+                ...(d.recolor ? { recolor: d.recolor } : null),
                 feat: unRle(d.feat, d.w * d.h),
                 hit: unRle(d.hit, d.w * d.h),
               }
-            : null
-        )
-        .catch(() => null);
-      hitCache.set(path, p);
-    }
-    return p;
+            : null,
+        ),
+      ),
+    ).pipe(Effect.orElseSucceed(() => null));
   }
 
-  function loadOverlayPixels(path: string): Promise<ImageData | null> {
-    let p = overlayCache.get(path);
-    if (!p) {
-      p = new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
+  function loadOverlayPixels(path: string) {
+    return cachedRead(
+      'map-overlay',
+      path,
+      Effect.flatMap(decodeImage(BASE + path), (img) =>
+        Effect.try(() => {
           const c = document.createElement('canvas');
           c.width = img.naturalWidth;
           c.height = img.naturalHeight;
           const ctx = c.getContext('2d');
-          if (!ctx) return resolve(null);
+          if (!ctx) throw new Error(t('error.canvas'));
           ctx.drawImage(img, 0, 0);
-          resolve(ctx.getImageData(0, 0, c.width, c.height));
-        };
-        img.onerror = () => resolve(null);
-        img.src = BASE + path;
-      });
-      overlayCache.set(path, p);
-    }
-    return p;
+          return ctx.getImageData(0, 0, c.width, c.height);
+        }),
+      ),
+    ).pipe(Effect.orElseSucceed(() => null));
   }
 
-  $effect(() => {
+  const regionTask = $derived.by(() => {
     const rd = regData;
-    hitGrid = null;
-    overlayPixels = null;
-    if (!rd?.hit || !rd.overlay) return;
-    let alive = true;
-    Promise.all([loadHit(rd.hit), loadOverlayPixels(rd.overlay)]).then(([h, px]) => {
-      if (!alive) return;
-      hitGrid = h;
-      overlayPixels = px;
+    const target = region;
+
+    return Effect.gen(function* loadRegion() {
+      if (preparedRegion === target) return;
+      preparedRegion = null;
+      hitGrid = null;
+      overlayPixels = null;
+
+      if (!rd?.hit || !rd.overlay) {
+        return;
+      }
+
+      const { hit, overlay } = rd;
+      const [grid, pixels] = yield* Effect.all([loadHit(hit), loadOverlayPixels(overlay)], parallel);
+
+      hitGrid = grid;
+      overlayPixels = pixels;
+      preparedRegion = target;
     });
-    return () => {
-      alive = false;
-    };
   });
 
   /** First part of a node = its primary marker (or its route if it has no marker) */
   function primaryPart(h: TownMapHit, id: string | null): number | null {
-    if (!id) return null;
+    if (!id) {
+      return null;
+    }
+
     const n = h.ids.indexOf(id);
-    if (n < 0) return null;
+
+    if (n === -1) {
+      return null;
+    }
+
     const k = h.parts.findIndex((p) => p.n === n);
-    return k < 0 ? null : k;
+
+    return k === -1 ? null : k;
   }
 
   /** Recolor one highlight group of the overlay into the game's red selected state */
@@ -433,31 +608,45 @@
     const markerMap = h.recolor?.marker ?? MARKER_RECOLOR;
     const routeMap = h.recolor?.route ?? ROUTE_RECOLOR;
     let any = false;
+
     for (let i = 0; i < h.feat.length; i++) {
       const v = h.feat[i];
-      if (!v || h.parts[(v - 1) >> 1]?.g !== group) continue;
+
+      if (!v || h.parts[(v - 1) >> 1]?.g !== group) {
+        continue;
+      }
+
       const o = i * 4;
       const key = `${src[o]},${src[o + 1]},${src[o + 2]}`;
       const rgb = ((v - 1) & 1 ? markerMap : routeMap)[key];
-      if (!rgb) continue;
+
+      if (!rgb) {
+        continue;
+      }
+
       dst[o] = rgb[0];
       dst[o + 1] = rgb[1];
       dst[o + 2] = rgb[2];
       dst[o + 3] = 255;
       any = true;
     }
-    if (!any) return null;
+
+    if (!any) {
+      return null;
+    }
+
     const c = document.createElement('canvas');
     c.width = px.width;
     c.height = px.height;
     c.getContext('2d')?.putImageData(out, 0, 0);
+
     return c.toDataURL();
   }
 
   let selPartIdx = $derived(hitGrid ? (selPart ?? primaryPart(hitGrid, selectedId)) : null);
   let hovPartIdx = $derived(hitGrid && hoveredId ? (hovPart ?? primaryPart(hitGrid, hoveredId)) : null);
-  let selGroup = $derived(hitGrid && selPartIdx != null ? hitGrid.parts[selPartIdx]?.g ?? null : null);
-  let hovGroup = $derived(hitGrid && hovPartIdx != null ? hitGrid.parts[hovPartIdx]?.g ?? null : null);
+  let selGroup = $derived(hitGrid && selPartIdx != null ? (hitGrid.parts[selPartIdx]?.g ?? null) : null);
+  let hovGroup = $derived(hitGrid && hovPartIdx != null ? (hitGrid.parts[hovPartIdx]?.g ?? null) : null);
 
   $effect(() => {
     const h = hitGrid;
@@ -474,30 +663,49 @@
     hovArt = h && px && g != null && g !== selGroup ? groupArt(h, px, g) : null;
   });
 
-
   function partAtPointer(e: PointerEvent | MouseEvent): number | null {
     const h = hitGrid;
     const rd = regData;
     const svg = e.currentTarget as SVGSVGElement | null;
-    if (!h || !rd || !svg) return null;
+
+    if (!h || !rd || !svg) {
+      return null;
+    }
+
     const ctm = svg.getScreenCTM();
-    if (!ctm) return null;
+
+    if (!ctm) {
+      return null;
+    }
+
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     const x = Math.floor((pt.x / rd.width) * h.w);
     const y = Math.floor((pt.y / rd.height) * h.h);
-    if (x < 0 || y < 0 || x >= h.w || y >= h.h) return null;
+
+    if (x < 0 || y < 0 || x >= h.w || y >= h.h) {
+      return null;
+    }
+
     const v = h.hit[y * h.w + x];
+
     return v ? v - 1 : null;
   }
 
   function nodeOfPart(k: number | null): WorldMapNode | null {
     const h = hitGrid;
-    if (!h || k == null || !h.parts[k]) return null;
-    return nodeById.get(h.ids[h.parts[k].n]) || null;
+
+    if (!h || k == null || !h.parts[k]) {
+      return null;
+    }
+
+    return nodeById.get(h.ids[h.parts[k].n] ?? '') || null;
   }
 
   function onMapPointerMove(e: PointerEvent) {
-    if (!hitGrid || e.pointerType === 'touch') return;
+    if (!hitGrid || e.pointerType === 'touch') {
+      return;
+    }
+
     const k = partAtPointer(e);
     const nd = nodeOfPart(k);
     hoveredId = nd?.id ?? null;
@@ -505,46 +713,54 @@
   }
 
   function onMapClick(e: MouseEvent) {
-    if (!hitGrid) return;
+    if (!hitGrid) {
+      return;
+    }
+
     const k = partAtPointer(e);
     const nd = nodeOfPart(k);
-    if (nd) selectNode(nd, k);
-    else sheetOpen = false;
+
+    if (nd) {
+      selectNode(nd, k);
+    } else {
+      sheetOpen = false;
+    }
   }
 
   // ── Mobile pan & zoom ────────────────────────────────────────────────────────────────────────
-  // The frame is sized from the canvas height (CSS container query) × --wm-zoom; native scrolling pans
-  // in both axes (keeps iOS momentum), two-finger pinch / ctrl+wheel / the +/− buttons zoom around a
-  // focal point. zoom 1 = map fills the stage height; ZOOM_MIN fits the whole region on screen.
-  const ZOOM_MAX = 2.5;
+  // Zoom is relative to the largest whole-region rectangle that fits the canvas.
+  // Container units keep that baseline current during rotation and browser resizing.
+  const ZOOM_MAX = 6;
   let zoom = $state(1);
   let mapFrameEl: HTMLDivElement | null = $state(null);
 
   function isPannable(wrap: HTMLElement): boolean {
     const ox = getComputedStyle(wrap).overflowX;
+
     return ox === 'auto' || ox === 'scroll';
   }
-  function zoomMin(): number {
-    const wrap = canvasWrapEl;
-    const rd = regData;
-    if (!wrap || !rd || !wrap.clientHeight) return 1;
-    const ar = rd.width / rd.height;
-    return Math.min(1, wrap.clientWidth / (wrap.clientHeight * ar));
-  }
+
   /** Frame offset inside the wrap's scroll area (it centres itself when smaller than the wrap) */
   function frameBox(z: number) {
     const wrap = canvasWrapEl!;
     const rd = regData!;
-    const h = wrap.clientHeight * z;
-    const w = h * (rd.width / rd.height);
+    const aspect = rd.width / rd.height;
+    const w = Math.min(wrap.clientWidth, wrap.clientHeight * aspect) * z;
+    const h = w / aspect;
+
     return { w, h, ox: Math.max(0, (wrap.clientWidth - w) / 2), oy: Math.max(0, (wrap.clientHeight - h) / 2) };
   }
-  /** Zoom keeping the map point under (clientX, clientY) fixed — defaults to the stage centre */
+
+  /** Zoom keeping the map point under (clientX, clientY) fixed  -  defaults to the stage centre */
   function setZoom(next: number, clientX?: number, clientY?: number) {
     const wrap = canvasWrapEl;
     const frame = mapFrameEl;
-    if (!wrap || !frame || !regData || !isPannable(wrap)) return;
-    const z = Math.min(ZOOM_MAX, Math.max(zoomMin(), next));
+
+    if (!wrap || !frame || !regData || !isPannable(wrap)) {
+      return;
+    }
+
+    const z = Math.min(ZOOM_MAX, Math.max(1, next));
     const wr = wrap.getBoundingClientRect();
     const fx = (clientX ?? wr.left + wr.width / 2) - wr.left;
     const fy = (clientY ?? wr.top + wr.height / 2) - wr.top;
@@ -557,40 +773,61 @@
     wrap.scrollLeft = u * after.w + after.ox - fx;
     wrap.scrollTop = v * after.h + after.oy - fy;
   }
-  function zoomBy(f: number) { setZoom(zoom * f); }
-  function zoomFit() { setZoom(zoomMin()); }
+
+  function zoomBy(f: number) {
+    setZoom(zoom * f);
+  }
+
+  function zoomFit() {
+    setZoom(1);
+  }
 
   /** Pinch (two fingers) + ctrl/⌘-wheel (trackpad pinch) zoom on the canvas */
   function pinchZoom(node: HTMLElement) {
     let d0 = 0;
     let z0 = 1;
-    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const dist = (t: TouchList) =>
+      t[0] && t[1] ? Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) : 0;
+
     const start = (e: TouchEvent) => {
       if (e.touches.length === 2) {
         d0 = dist(e.touches);
         z0 = zoom;
       }
     };
+
     const move = (e: TouchEvent) => {
-      if (e.touches.length !== 2 || !d0) return;
+      if (e.touches.length !== 2 || !e.touches[0] || !e.touches[1] || !d0) {
+        return;
+      }
+
       e.preventDefault();
       const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
       const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
       setZoom(z0 * (dist(e.touches) / d0), mx, my);
     };
+
     const end = (e: TouchEvent) => {
-      if (e.touches.length < 2) d0 = 0;
+      if (e.touches.length < 2) {
+        d0 = 0;
+      }
     };
+
     const wheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || !isPannable(node)) return;
+      if (!(e.ctrlKey || e.metaKey) || !isPannable(node)) {
+        return;
+      }
+
       e.preventDefault();
       setZoom(zoom * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
     };
+
     node.addEventListener('touchstart', start, { passive: true });
     node.addEventListener('touchmove', move, { passive: false });
     node.addEventListener('touchend', end, { passive: true });
     node.addEventListener('touchcancel', end, { passive: true });
     node.addEventListener('wheel', wheel, { passive: false });
+
     return {
       destroy() {
         node.removeEventListener('touchstart', start);
@@ -602,232 +839,413 @@
     };
   }
 
-  // New region → back to the default zoom
+  // Opening the viewer or switching regions starts at the whole-map view.
   $effect(() => {
+    if (!open) {
+      return;
+    }
+
     void region;
     zoom = 1;
     mapFrameEl?.style.setProperty('--wm-zoom', '1');
   });
 
-  // Keep a newly selected place in view (both axes) when it's off-screen — selection only, never on zoom
+  // Keep a newly selected place in view (both axes) when it's off-screen  -  selection only, never on zoom
   $effect(() => {
     const wrap = canvasWrapEl;
     const nd = selectedNode;
     const rd = regData;
-    if (!wrap || !nd || !rd) return;
+
+    if (!wrap || !nd || !rd) {
+      return;
+    }
+
     requestAnimationFrame(() => {
       // Only the mobile page pans; never scroll a clipped (overflow: hidden) desktop stage
-      if (!isPannable(wrap)) {
-        wrap.scrollLeft = 0;
-        wrap.scrollTop = 0;
+      if (!wrap.isConnected || !regData) {
         return;
       }
-      const box = frameBox(untrack(() => zoom));
+
+      if (!isPannable(wrap) || zoom === 1) {
+        wrap.scrollLeft = 0;
+        wrap.scrollTop = 0;
+
+        return;
+      }
+
+      const box = frameBox(zoom);
       const x = box.ox + (nd.x / rd.width) * box.w;
       const y = box.oy + (nd.y / rd.height) * box.h;
       const pad = 48;
       const outX = x < wrap.scrollLeft + pad || x > wrap.scrollLeft + wrap.clientWidth - pad;
       const outY = y < wrap.scrollTop + pad || y > wrap.scrollTop + wrap.clientHeight - pad;
+
       if (outX || outY) {
         wrap.scrollTo({
           left: outX ? x - wrap.clientWidth / 2 : wrap.scrollLeft,
           top: outY ? y - wrap.clientHeight / 2 : wrap.scrollTop,
-          behavior: 'smooth',
+          behavior: scrollBehavior(),
         });
       }
     });
   });
 
   // ── Drawer content = the Walkthrough's own zone markup (encounter tables, trainer cards, item rows)
-  let zoneParts = $state<ZoneParts[]>([]);
-  let zoneLoading = $state(false);
+  // Only show blocks resolved for the selected city, even before its Effect starts.
+  let details = $state.raw<{ node: WorldMapNode; parts: Array<ZoneParts> }>();
+  const zoneLoading = $derived(details?.node !== selectedNode);
+  const zoneParts = $derived((!zoneLoading && details?.parts) || []);
 
-  function zoneIdsFor(nd: WorldMapNode): string[] {
-    const ids: string[] = [];
+  function zoneIdsFor(nd: WorldMapNode): Array<string> {
+    const ids: Array<string> = [];
+
     const add = (z: string | undefined | null) => {
       const k = String(z || '').replace(/^zone-/, '');
-      if (k && /^\d+$/.test(k) && !ids.includes(k)) ids.push(k);
+
+      if (k && /^\d+$/.test(k) && !ids.includes(k)) {
+        ids.push(k);
+      }
     };
+
     add(nd.anchor);
-    for (const k of nd.mapKeys || []) add(k);
+
+    for (const k of nd.mapKeys || []) {
+      add(k);
+    }
+
     return ids;
   }
 
-  $effect(() => {
-    const nd = selectedNode;
-    zoneParts = [];
-    if (!nd) return;
-    let alive = true;
-    zoneLoading = true;
-    Promise.all(zoneIdsFor(nd).map((z) => loadZoneParts(z)))
-      .then((list) => {
-        if (!alive) return;
-        zoneParts = list.filter((p): p is ZoneParts => !!p);
-      })
-      .finally(() => {
-        if (alive) zoneLoading = false;
+  const zoneTask = $derived.by(() => {
+    const node = selectedNode;
+
+    return Effect.gen(function* loadZones() {
+      if (!node) {
+        return;
+      }
+
+      const parts = yield* Effect.forEach(zoneIdsFor(node), (id) => optional(() => loadZoneParts(id)), {
+        concurrency: 4,
       });
-    return () => {
-      alive = false;
-    };
+
+      details = { node, parts: parts.filter((part): part is ZoneParts => Boolean(part)) };
+    });
   });
+
+  // Mount behind the backdrop so the browser picks the real <picture> source.
+  // Only the initial entrance waits. City changes never hide an open map.
+  const readyToReveal = $derived(
+    regData &&
+      !loading &&
+      (!selectedNode || !zoneLoading) &&
+      (!regData.hit || !regData.overlay || preparedRegion === region) &&
+      mapFrameEl,
+  );
+  const revealMap = Effect.gen(function* revealMapProgram() {
+    const art = mapFrameEl?.querySelector<HTMLImageElement>('img.wm-map-bg');
+    if (art) yield* optional(() => art.decode());
+    preparing = false;
+  });
+
+  // On a slow connection show the frame and close control while the scene finishes.
+  const revealLoading = Effect.sleep('350 millis').pipe(
+    Effect.andThen(
+      Effect.sync(() => {
+        showLoading = true;
+      }),
+    ),
+  );
 
   let encBlocks = $derived(zoneParts.filter((z) => z.encounters));
   let trBlocks = $derived(zoneParts.filter((z) => z.trainers));
-  let itemBlocks = $derived(zoneParts.filter((z) => z.items.length));
+  let itemBlocks = $derived(zoneParts.filter((z) => z.items.length || z.links.length));
   let multiZone = $derived(zoneParts.length > 1);
+
   // Tab counts follow the reused content once loaded (falls back to the node summary)
   let trCount = $derived(
-    zoneParts.length ? trBlocks.reduce((n, z) => n + (z.trainers?.querySelectorAll('.rt-card').length ?? 0), 0) : selectedNode?.trIds.length ?? 0,
+    zoneParts.length > 0
+      ? trBlocks.reduce((n, z) => n + (z.trainers?.querySelectorAll('.rt-card').length ?? 0), 0)
+      : (selectedNode?.trIds.length ?? 0),
   );
+
   let itemCount = $derived(
-    zoneParts.length
-      ? itemBlocks.reduce((n, z) => n + z.items.reduce((m, sec) => m + sec.querySelectorAll('.ak-row').length, 0), 0)
+    zoneParts.length > 0
+      ? itemBlocks.reduce(
+          (n, z) =>
+            n +
+            z.items.reduce((m, sec) => m + sec.querySelectorAll('.ak-row').length, 0) +
+            z.links.reduce((m, sec) => m + sec.querySelectorAll('.ak-row').length, 0),
+          0,
+        )
       : (selectedNode?.tms.length ?? 0) + (selectedNode?.itemKeys.length ?? 0),
   );
 
   /** Mount a reused (scoped) Walkthrough element and wire images / tracker / icons */
-  function reuse(node: HTMLElement, el: HTMLElement | HTMLElement[] | null) {
-    const mount = (v: HTMLElement | HTMLElement[] | null) => {
+  function reuse(node: HTMLElement, el: HTMLElement | Array<HTMLElement> | null) {
+    const mount = (v: HTMLElement | Array<HTMLElement> | null) => {
       node.replaceChildren(...(Array.isArray(v) ? v : v ? [v] : []));
       activateReusedMarkup(node);
       replaceUiEmojisInNode(node);
     };
+
     mount(el);
+
     return { update: mount };
   }
 
   // Half-size (viewBox units) of the in-game marker a node sits on; 1 town-map px ≈ 3.9 units
   function markSize(nd: WorldMapNode): number {
     switch (nd.mark) {
-      case 'city': return 24;
-      case 'small': return 16;
-      case 'square': return 15;
-      case 'route': return 11;
+      case 'city': {
+        return 24;
+      }
+
+      case 'small': {
+        return 16;
+      }
+
+      case 'square': {
+        return 15;
+      }
+
+      case 'route': {
+        return 11;
+      }
     }
+
     return nd.type === 'city' || nd.type === 'landmark' ? 7 : nd.type === 'dungeon' ? 6 : 5;
   }
 
   function shortLabel(name: string): string {
-    return name.split('&')[0].replace(/\s*\(.*?\)\s*/g, '').trim();
+    return (name.split('&')[0] ?? name).replaceAll(/\s*\(.*?\)\s*/g, '').trim();
   }
 </script>
 
-{#snippet mapBody()}
-      <div class="wm-hdr">
-        <!-- Same header anatomy as every other modal: kicker + title + close (gm-hdr) -->
-        <div class="gm-hdr wm-hdr-top">
-          <div class="gm-title-wrap">
-            <div class="gm-kicker">{langTick >= 0 ? t('map.titleShort') : ''}</div>
-            <h2 class="gm-title" id="wm-title">{regData ? regData.name : region === 'johto' ? 'Johto' : 'Unova'} Region</h2>
-          </div>
-          {#if !isPage}
-            <button type="button" class="gm-close modal-x-btn" onclick={closeMap} aria-label="Close World Map" title="Close (Esc)">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
-            </button>
-          {/if}
-        </div>
-        <div class="wm-hdr-row wm-hdr-controls">
-          <div class="wm-reg-tabs" role="tablist" aria-label="Region">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={region === 'unova'}
-              class="wm-reg-btn"
-              class:active={region === 'unova'}
-              onclick={() => switchRegion('unova')}
-            >
-              Unova (44)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={region === 'johto'}
-              class="wm-reg-btn"
-              class:active={region === 'johto'}
-              onclick={() => switchRegion('johto')}
-            >
-              Johto (28)
-            </button>
-          </div>
-          <div class="wm-search-wrap">
-            <input
-              type="search"
-              class="wm-search"
-              placeholder="Filter zone or TM…"
-              bind:value={query}
-            />
-            {#if query.trim()}
-              <span class="wm-search-cnt">{matchedIds.size}</span>
-            {/if}
-          </div>
-        </div>
-      </div>
+<!-- Share one lossless image between the map and its blurred backdrop. Keep the native pixel grid at every zoom. -->
+{#snippet townArt(classes: string)}
+  {#if region === 'unova'}
+    <enhanced:img
+      src="../generated/maps/unova_town_map.png?w=256&format=webp;png&lossless=true"
+      sizes="256px"
+      class={classes}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+    />
+  {:else}
+    <enhanced:img
+      src="../generated/maps/johto_town_map.png?w=240&format=webp;png&lossless=true"
+      sizes="240px"
+      class={classes}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+    />
+  {/if}
+{/snippet}
 
-      <div class="wm-body">
-        <!-- Left Atlas Stage -->
-        <div class="wm-stage">
-          <!--
+{#if open}
+  {#if preparing}
+    <EffectTask task={revealLoading} />
+    {#if readyToReveal}<EffectTask task={revealMap} />{/if}
+  {/if}
+  {#if !dataset}<EffectTask task={prepareMap} />{/if}
+  {#if regData?.hit && regData.overlay}<EffectTask task={regionTask} />{/if}
+  {#if selectedNode}
+    {#key selectedNode}
+      <EffectTask task={zoneTask} />
+    {/key}
+  {/if}
+{/if}
+
+{#snippet mapBody()}
+  <div class="wm-hdr flex flex-col shrink-0">
+    <!-- Same header anatomy as every other modal: kicker + title + close (gm-hdr) -->
+    <div class="gm-hdr wm-hdr-top">
+      <div class="gm-title-wrap flex-[1_1_0] min-w-0 flex flex-col gap-px overflow-hidden">
+        <div class="gm-kicker">{langTick >= 0 ? t('map.titleShort') : ''}</div>
+        <h2 class="gm-title" id="wm-title">{regData ? regData.name : region === 'johto' ? 'Johto' : 'Unova'} Region</h2>
+      </div>
+      {#if !isPage}
+        <Button
+          variant="ghost"
+          size="auto"
+          class="gm-close modal-x-btn"
+          onclick={closeMap}
+          aria-label="Close World Map"
+          title="Close (Esc)"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+          </svg>
+        </Button>
+      {/if}
+    </div>
+    <div
+      class="wm-hdr-row wm-hdr-controls"
+      inert={preparing}
+      class:opacity-0={preparing}
+      class:transition-opacity={showLoading}
+    >
+      <Tabs.Root class="contents" value={region} onValueChange={(v) => switchRegion(v as 'unova' | 'johto')}>
+        <Tabs.List
+          variant="guide"
+          class="wm-reg-tabs inline-flex gap-0.5 bg-slate-200 [border:1px_solid_#cbd5e1] p-0.5 rounded-[8px]"
+          aria-label="Region"
+        >
+          <Tabs.Trigger value={'unova'} class={[`wm-reg-btn`, { active: region === 'unova' }]}>Unova (44)</Tabs.Trigger>
+          <Tabs.Trigger value={'johto'} class={[`wm-reg-btn`, { active: region === 'johto' }]}>Johto (28)</Tabs.Trigger>
+        </Tabs.List>
+      </Tabs.Root>
+      <InputGroup.Root inset class="wm-search-wrap relative inline-flex items-center">
+        <InputGroup.Input type="search" class="wm-search" placeholder="Filter zone or TM…" bind:value={query} />
+        {#if query.trim()}
+          <span
+            class="wm-search-cnt absolute right-[7px] py-0 px-[5px] rounded-full bg-slate-200 text-slate-600 text-[9.5px] font-extrabold tabular-nums pointer-events-none"
+          >
+            {matchedIds.size}
+          </span>
+        {/if}
+      </InputGroup.Root>
+    </div>
+  </div>
+
+  {#if preparing && showLoading}
+    <div class="absolute inset-0 pointer-events-none grid place-items-center">
+      <Spinner class="size-6" aria-label={t('map.titleShort')} />
+    </div>
+  {/if}
+  <div class="wm-body" inert={preparing} class:opacity-0={preparing} class:transition-opacity={showLoading}>
+    <!-- Left Atlas Stage -->
+    <div class="flex flex-col min-h-0 min-w-0 [@media(max-width:720px)]:contents">
+      <div class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#0b1220]">
+        <!--
             Blurred cover bleed fills letterbox bars when the stage aspect ≠ map aspect. It lives in the
             (clipped) stage, not the canvas wrap, so its scale-up never adds scroll width to the map.
           -->
-          {#if !loading && regData?.bg}
-            <img class="wm-bleed" src={BASE + regData.bg} alt="" aria-hidden="true" draggable="false" />
-          {/if}
+        {#if !loading && regData?.bg}
+          {@render townArt(
+            'wm-bleed absolute inset-0 w-full h-full object-cover [object-position:center] [filter:blur(32px)_saturate(1.2)_brightness(0.92)] [transform:scale(1.22)] [transform-origin:center] pointer-events-none select-none z-0',
+          )}
+        {/if}
 
-          <!-- Fixed nameplate (crisp HTML, never covers the art under the cursor). Hover wins over selection. -->
-          {#if !loading && regData && (hoveredNode || selectedNode)}
-            {@const plate = hoveredNode ?? selectedNode}
-            {#if plate}
-              <div class="wm-plate" class:is-sel={plate.id === selectedId} aria-live="polite">
-                <span class="wm-plate-kind">{plate.type}</span>
-                <span class="wm-plate-name">{shortLabel(plate.name)}</span>
-              </div>
-            {/if}
-          {/if}
-          {#if !loading && regData}
-            <div class="wm-zoom-ctl" role="group" aria-label="Map zoom">
-              <button type="button" onclick={() => zoomBy(1.4)} aria-label="Zoom in" disabled={zoom >= ZOOM_MAX - 0.001}>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-              </button>
-              <button type="button" onclick={() => zoomBy(1 / 1.4)} aria-label="Zoom out">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
-              </button>
-              <button type="button" onclick={zoomFit} aria-label="Show whole region">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" /></svg>
-              </button>
+        <!-- Fixed nameplate (crisp HTML, never covers the art under the cursor). Hover wins over selection. -->
+        {#if !loading && regData && (hoveredNode || selectedNode)}
+          {@const plate = hoveredNode ?? selectedNode}
+          {#if plate}
+            <div
+              class="wm-plate absolute top-2.5 left-2.5 z-4 max-w-[calc(100%_-_20px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
+              class:is-sel={plate.id === selectedId}
+              aria-live="polite"
+            >
+              <span class="wm-plate-kind">{plate.type}</span>
+              <span
+                class="wm-plate-name min-w-0 text-[13px] font-extrabold whitespace-nowrap overflow-hidden text-ellipsis"
+              >
+                {shortLabel(plate.name)}
+              </span>
             </div>
           {/if}
-          <div class="wm-canvas-wrap" bind:this={canvasWrapEl} use:pinchZoom>
+        {/if}
+        {#if !loading && regData}
+          <Tooltip.Provider>
+            <ButtonGroup orientation="vertical" class="wm-zoom-ctl hidden" aria-label="Map zoom">
+              <Tooltip.Root>
+                <Tooltip.Trigger>
+                  {#snippet child({ props })}<Button
+                      {...props}
+                      variant="ghost"
+                      size="auto"
+                      onclick={() => zoomBy(1.4)}
+                      aria-label="Zoom in"
+                      disabled={zoom >= ZOOM_MAX - 0.001}
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                    </Button>{/snippet}
+                </Tooltip.Trigger><Tooltip.Content side="left" class="z-[2400]">Zoom in</Tooltip.Content>
+              </Tooltip.Root>
+              <Tooltip.Root>
+                <Tooltip.Trigger>
+                  {#snippet child({ props })}<Button
+                      {...props}
+                      variant="ghost"
+                      size="auto"
+                      onclick={() => zoomBy(1 / 1.4)}
+                      aria-label="Zoom out"
+                      disabled={zoom <= 1}
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+                    </Button>{/snippet}
+                </Tooltip.Trigger><Tooltip.Content side="left" class="z-[2400]">Zoom out</Tooltip.Content>
+              </Tooltip.Root>
+              <Tooltip.Root>
+                <Tooltip.Trigger>
+                  {#snippet child({ props })}<Button
+                      {...props}
+                      variant="ghost"
+                      size="auto"
+                      onclick={zoomFit}
+                      aria-label="Show whole region"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+                      </svg>
+                    </Button>{/snippet}
+                </Tooltip.Trigger><Tooltip.Content side="left" class="z-[2400]">Show whole region</Tooltip.Content>
+              </Tooltip.Root>
+            </ButtonGroup>
+          </Tooltip.Provider>
+        {/if}
+        <div class="wm-canvas-wrap" bind:this={canvasWrapEl} use:pinchZoom>
+          <div
+            class="wm-map-frame"
+            bind:this={mapFrameEl}
+            style="aspect-ratio: {frameSize.width} / {frameSize.height}; --wm-ar: {frameAr}; --wm-zoom: {zoom}"
+            aria-busy={loading || !regData}
+          >
             {#if loading || !regData}
-              <div class="wm-loading">Loading interactive map…</div>
+              <div
+                class="wm-loading absolute inset-0 z-2 flex items-center justify-center gap-2 text-[12px] text-slate-400 font-bold"
+              >
+                {#if failed}
+                  {t('error.overlay')}
+                {:else}
+                  <Spinner class="inline-block align-middle" /> Loading interactive map…
+                {/if}
+              </div>
             {:else}
-              <div class="wm-map-frame" bind:this={mapFrameEl} style="aspect-ratio: {regData.width} / {regData.height}; --wm-ar: {regData.width / regData.height}; --wm-zoom: {zoom}">
+              {#if regData.bg}
+                {@render townArt('wm-map-bg absolute inset-0 w-full h-full pointer-events-none select-none')}
+              {/if}
               <!-- Pointer hit-testing on the art; keyboard users tab through the node buttons below -->
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <svg
-                class="wm-svg"
+                class="wm-svg relative"
                 viewBox="0 0 {regData.width} {regData.height}"
                 preserveAspectRatio="xMidYMid meet"
                 role="group"
                 aria-label="{regData.name} Region Map"
+                data-no-press
                 style:cursor={hitGrid && hoveredId ? 'pointer' : null}
                 onpointermove={onMapPointerMove}
-                onpointerleave={() => { if (hitGrid) { hoveredId = null; hovPart = null; } }}
+                onpointerleave={() => {
+                  if (hitGrid) {
+                    hoveredId = null;
+                    hovPart = null;
+                  }
+                }}
                 onclick={onMapClick}
               >
-                <!-- In-game town map art — painted routes/roads are the only "edges" -->
-                {#if regData.bg}
-                  <image
-                    href={BASE + regData.bg}
-                    x="0"
-                    y="0"
-                    width={regData.width}
-                    height={regData.height}
-                    preserveAspectRatio="none"
-                    class="wm-map-bg"
-                  />
-                {:else}
+                {#if !regData.bg}
                   <rect width={regData.width} height={regData.height} fill="#1e3a5f" />
                 {/if}
 
@@ -884,17 +1302,30 @@
                   {@const s = markSize(nd)}
                   {@const hit = Math.max(s + 4, 16)}
                   <g
-                    class="wm-node"
+                    class="wm-node cursor-pointer [transition:opacity_0.14s_ease]"
                     class:is-sel={isSel}
                     class:is-dim={!baked && hasQuery && !isMatch && !isSel}
                     role="button"
                     tabindex="0"
-                    aria-label="{nd.name}"
+                    aria-label={nd.name}
                     transform="translate({nd.x},{nd.y})"
-                    onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(nd); } }}
-                    onclick={(e) => { if (artSel) return; e.stopPropagation(); selectNode(nd); }}
-                    onmouseenter={() => { if (!artSel) hoveredId = nd.id; }}
-                    onmouseleave={() => { if (!artSel && hoveredId === nd.id) hoveredId = null; }}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectNode(nd);
+                      }
+                    }}
+                    onclick={(e) => {
+                      if (artSel) return;
+                      e.stopPropagation();
+                      selectNode(nd);
+                    }}
+                    onmouseenter={() => {
+                      if (!artSel) hoveredId = nd.id;
+                    }}
+                    onmouseleave={() => {
+                      if (!artSel && hoveredId === nd.id) hoveredId = null;
+                    }}
                   >
                     {#if !artSel}
                       <rect x={-hit} y={-hit} width={hit * 2} height={hit * 2} fill="transparent" />
@@ -921,7 +1352,7 @@
                         y={-s - 4}
                         width={(s + 4) * 2}
                         height={(s + 4) * 2}
-                        class="wm-match-ring"
+                        class="wm-match-ring [fill:none] [stroke:#ffbd31] [stroke-width:2.5] [stroke-dasharray:4_3]"
                         pointer-events="none"
                       />
                     {/if}
@@ -951,226 +1382,289 @@
                         pointer-events="none"
                       />
                     {/if}
-
                   </g>
                 {/each}
-
-                <!-- Static / legendary encounter badges: gold = legendary or mythical, white = other statics;
-                     dimmed once every one there is caught. Purely visual — taps go to the hit grid. -->
-                {#each regData.nodes as nd (nd.id)}
-                  {@const sts = statics.get(nd.id)}
-                  {#if sts?.length}
-                    {@const leg = sts.some((st) => st.legendary)}
-                    {@const done = sts.every((st) => staticCaught(st))}
-                    {@const at = badgeAt(nd)}
-                    <g
-                      class="wm-static-badge"
-                      class:is-leg={leg}
-                      class:is-done={done}
-                      transform="translate({at[0]},{at[1]})"
-                      pointer-events="none"
-                    >
-                      <title>{sts.map((st) => st.name).join(', ')}</title>
-                      <path d={STAR_PATH} />
-                    </g>
-                  {/if}
-                {/each}
-
               </svg>
+            {/if}
+          </div>
+        </div>
+      </div>
+      <!-- Static legend (fixed height, never wraps): hover / selection detail lives in the nameplate -->
+      <div
+        class="wm-stage-foot relative z-1 flex items-center justify-between gap-2.5 shrink-0 h-8 box-border py-0 px-3.5 text-[11px] whitespace-nowrap bg-slate-50 [border-top:1px_solid_#e2e8f0] text-slate-500"
+      >
+        <div class="wm-legend-dots">
+          {#if region === 'johto'}
+            <span><i class="wm-dot wm-dot-sq bg-[#ff5262]! shadow-[0_0_0_1px_#525252]!"></i>Town</span>
+            <span><i class="wm-dot wm-dot-sq bg-[#73cd94]! shadow-[0_0_0_1px_#525252]!"></i>Landmark</span>
+          {:else}
+            <span><i class="wm-dot bg-[#2a8fb0]! shadow-[0_0_0_2px_#ffbd31]!"></i>Town</span>
+            <span><i class="wm-dot wm-dot-sq bg-[#008442]! shadow-[0_0_0_1px_#94c621]!"></i>Landmark</span>
+          {/if}
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed-Height Right Inspector Drawer -->
+    <aside
+      class="wm-drawer flex flex-col min-h-0 min-w-0 [border-left:1px_solid_#e2e8f0] bg-white overflow-hidden"
+      class:is-open={sheetOpen}
+      use:sheetSwipe
+    >
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class="wm-sheet-handle"
+        aria-expanded={sheetOpen}
+        aria-label={sheetOpen ? 'Collapse location details' : 'Expand location details'}
+        onclick={() => {
+          sheetOpen = !sheetOpen;
+        }}
+      >
+        <i aria-hidden="true"></i>
+      </Button>
+      {#if selectedNode}
+        {@const pr = nodeProgress(selectedNode, caughtSet)}
+
+        <!-- Pinned Zone Header & Tabs -->
+        <div class="wm-dr-top">
+          <div class="wm-dr-hdr flex justify-between items-start gap-2.5">
+            <div class="wm-dr-title-wrap">
+              <div class="wm-dr-eyebrow text-[9.5px] font-extrabold tracking-[0.08em] text-amber-700">
+                {selectedNode.region.toUpperCase()} · {selectedNode.type.toUpperCase()}
               </div>
+              <h3 title={selectedNode.name}>{selectedNode.name}</h3>
+            </div>
+            {#if selectedNode.anchor}
+              <Button
+                variant="ghost"
+                size="auto"
+                class="gm-walk-btn"
+                data-kbd="J"
+                onclick={() => jumpToZone(selectedNode.anchor)}
+                title={t('map.jumpGuide')}
+              >
+                <span aria-hidden="true" class="ui-ic icon-[lucide--target]"></span>
+                <span>{t('map.jumpGuideShort')}</span>
+                <span class="gm-walk-arr" aria-hidden="true">→</span>
+              </Button>
             {/if}
           </div>
 
-          <!-- Integrated Atlas Footer Legend & Live Hover Status -->
-          <!-- Static legend (fixed height, never wraps): hover / selection detail lives in the nameplate -->
-          <div class="wm-stage-foot">
-            <div class="wm-legend-dots">
-              {#if region === 'johto'}
-                <span><i class="wm-dot wm-dot-sq" style="background:#ff5262;box-shadow:0 0 0 1px #525252"></i>Town</span>
-                <span><i class="wm-dot wm-dot-sq" style="background:#73cd94;box-shadow:0 0 0 1px #525252"></i>Landmark</span>
-              {:else}
-                <span><i class="wm-dot" style="background:#2a8fb0;box-shadow:0 0 0 2px #ffbd31"></i>Town</span>
-                <span><i class="wm-dot wm-dot-sq" style="background:#008442;box-shadow:0 0 0 1px #94c621"></i>Landmark</span>
-              {/if}
+          <div class="wm-dr-kpis grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-1.5">
+            <div class="wm-kpi">
+              <span class="wm-kpi-long">{t('map.wild')}</span>
+              <span class="wm-kpi-short">{t('map.wildShort')}</span>
+              <b>{pr.wildDone}/{pr.wildTot}</b>
+            </div>
+            <div class="wm-kpi">
+              <span class="wm-kpi-long">{t('map.trainers')}</span>
+              <span class="wm-kpi-short">{t('map.trainersShort')}</span>
+              <b>{pr.trDone}/{pr.trTot}</b>
+            </div>
+            <div class="wm-kpi">
+              <span class="wm-kpi-long">{t('map.items')}</span>
+              <span class="wm-kpi-short">{t('map.itemsShort')}</span>
+              <b>{pr.itemDone}/{pr.itemTot}</b>
+            </div>
+            <div class="wm-kpi is-pct">
+              <span>{t('map.done')}</span>
+              <b>{pr.pct >= 0 ? pr.pct + '%' : ' - '}</b>
             </div>
           </div>
+
+          <!-- Always rendered (empty when nothing is trackable) so the tabs below never jump -->
+          <Progress
+            class="wm-dr-prog h-[3px] bg-slate-200 [&_[data-slot=progress-indicator]]:bg-(--zone-fill)"
+            style="--zone-fill:{fillForPct(pr.pct)}"
+            value={Math.max(pr.pct, 0)}
+            aria-label={t('map.done')}
+          />
+
+          <Tabs.Root
+            class="contents"
+            value={activeTab}
+            onValueChange={(v) => {
+              activeTab = v as DrawerTab;
+              if (drawerScrollEl) drawerScrollEl.scrollTop = 0;
+            }}
+          >
+            <Tabs.List
+              variant="guide"
+              class="wm-dr-tabs grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[3px] p-[3px] rounded-[8px] bg-slate-200"
+              aria-label="Area Details"
+            >
+              <Tabs.Trigger value={'wild'} class={[`wm-dr-tab transition-none!`, { active: activeTab === 'wild' }]}>
+                <span class="wm-tab-long">{t('map.wild')}</span>
+                <span class="wm-tab-short">{t('map.wildShort')}</span>
+                <i
+                  class="wm-tab-cnt min-w-6 text-center [font-style:normal] py-0 px-[5px] rounded-full text-[9.5px] font-extrabold tabular-nums [background:rgba(100,_116,_139,_0.16)] [color:inherit]"
+                >
+                  {selectedNode.wildIds.length + selStatics.length}
+                </i>
+              </Tabs.Trigger>
+              <Tabs.Trigger
+                value={'trainers'}
+                class={[`wm-dr-tab transition-none!`, { active: activeTab === 'trainers' }]}
+              >
+                <span class="wm-tab-long">{t('map.trainers')}</span>
+                <span class="wm-tab-short">{t('map.trainersShort')}</span>
+                <i
+                  class="wm-tab-cnt min-w-6 text-center [font-style:normal] py-0 px-[5px] rounded-full text-[9.5px] font-extrabold tabular-nums [background:rgba(100,_116,_139,_0.16)] [color:inherit]"
+                >
+                  {zoneLoading ? '…' : trCount}
+                </i>
+              </Tabs.Trigger>
+              <Tabs.Trigger value={'items'} class={[`wm-dr-tab transition-none!`, { active: activeTab === 'items' }]}>
+                <span class="wm-tab-long">{t('map.items')}</span>
+                <span class="wm-tab-short">{t('map.itemsShort')}</span>
+                <i
+                  class="wm-tab-cnt min-w-6 text-center [font-style:normal] py-0 px-[5px] rounded-full text-[9.5px] font-extrabold tabular-nums [background:rgba(100,_116,_139,_0.16)] [color:inherit]"
+                >
+                  {zoneLoading ? '…' : itemCount}
+                </i>
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
         </div>
 
-        <!-- Fixed-Height Right Inspector Drawer -->
-        <aside class="wm-drawer" class:is-open={sheetOpen} use:sheetSwipe>
-          <button
-            type="button"
-            class="wm-sheet-handle"
-            aria-expanded={sheetOpen}
-            aria-label={sheetOpen ? 'Collapse location details' : 'Expand location details'}
-            onclick={() => { sheetOpen = !sheetOpen; }}
-          ><i aria-hidden="true"></i></button>
-          {#if selectedNode}
-            {@const pr = nodeProgress(selectedNode, caughtSet)}
-
-            <!-- Pinned Zone Header & Tabs -->
-            <div class="wm-dr-top">
-              <div class="wm-dr-hdr">
-                <div class="wm-dr-title-wrap">
-                  <div class="wm-dr-eyebrow">{selectedNode.region.toUpperCase()} · {selectedNode.type.toUpperCase()}</div>
-                  <h3 title={selectedNode.name}>{selectedNode.name}</h3>
-                </div>
-                {#if selectedNode.anchor}
-                  <button type="button" class="gm-walk-btn" onclick={() => jumpToZone(selectedNode.anchor)} title={t('map.jumpGuide')}>
-                    <svg class="ui-ic" aria-hidden="true"><use href="#ic-target" /></svg>
-                    <span>{t('map.jumpGuideShort')}</span>
-                    <span class="gm-walk-arr" aria-hidden="true">→</span>
-                  </button>
-                {/if}
-              </div>
-
-              <div class="wm-dr-kpis">
-                <div class="wm-kpi">
-                  <span class="wm-kpi-long">{t('map.wild')}</span>
-                  <span class="wm-kpi-short">{t('map.wildShort')}</span>
-                  <b>{pr.wildDone}/{pr.wildTot}</b>
-                </div>
-                <div class="wm-kpi">
-                  <span class="wm-kpi-long">{t('map.trainers')}</span>
-                  <span class="wm-kpi-short">{t('map.trainersShort')}</span>
-                  <b>{pr.trDone}/{pr.trTot}</b>
-                </div>
-                <div class="wm-kpi">
-                  <span class="wm-kpi-long">{t('map.items')}</span>
-                  <span class="wm-kpi-short">{t('map.itemsShort')}</span>
-                  <b>{pr.itemDone}/{pr.itemTot}</b>
-                </div>
-                <div class="wm-kpi is-pct">
-                  <span>{t('map.done')}</span>
-                  <b>{pr.pct >= 0 ? pr.pct + '%' : '—'}</b>
-                </div>
-              </div>
-
-              <!-- Always rendered (empty when nothing is trackable) so the tabs below never jump -->
-              <div class="wm-dr-prog" aria-hidden="true">
-                <i style="width:{pr.pct >= 0 ? pr.pct : 0}%;background:{fillForPct(pr.pct)}"></i>
-              </div>
-
-              <div class="wm-dr-tabs" role="tablist" aria-label="Area Details">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'wild'}
-                  class="wm-dr-tab"
-                  class:active={activeTab === 'wild'}
-                  onclick={() => { activeTab = 'wild'; if (drawerScrollEl) drawerScrollEl.scrollTop = 0; }}
-                >
-                  <span class="wm-tab-long">{t('map.wild')}</span>
-                  <span class="wm-tab-short">{t('map.wildShort')}</span>
-                  <i class="wm-tab-cnt">{selectedNode.wildIds.length + selStatics.length}</i>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'trainers'}
-                  class="wm-dr-tab"
-                  class:active={activeTab === 'trainers'}
-                  onclick={() => { activeTab = 'trainers'; if (drawerScrollEl) drawerScrollEl.scrollTop = 0; }}
-                >
-                  <span class="wm-tab-long">{t('map.trainers')}</span>
-                  <span class="wm-tab-short">{t('map.trainersShort')}</span>
-                  <i class="wm-tab-cnt">{trCount}</i>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'items'}
-                  class="wm-dr-tab"
-                  class:active={activeTab === 'items'}
-                  onclick={() => { activeTab = 'items'; if (drawerScrollEl) drawerScrollEl.scrollTop = 0; }}
-                >
-                  <span class="wm-tab-long">{t('map.items')}</span>
-                  <span class="wm-tab-short">{t('map.itemsShort')}</span>
-                  <i class="wm-tab-cnt">{itemCount}</i>
-                </button>
-              </div>
-            </div>
-
-            <!-- Scrollable Tab Body -->
-            <div class="wm-dr-scroll" bind:this={drawerScrollEl}>
-              {#snippet zoneTitle(z: ZoneParts)}
-                {#if multiZone}<h4 class="wm-zone-ttl">{z.title}</h4>{/if}
-              {/snippet}
-              {#if zoneLoading && !zoneParts.length}
-                <div class="wm-tab-empty">Loading area details…</div>
-              {:else if activeTab === 'wild'}
-                {#if selStatics.length}
-                  <section class="wm-statics" aria-label="Legendary and static encounters">
-                    <h4 class="wm-statics-ttl">
-                      <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d={STAR_PATH} /></svg>
-                      {selStatics.some((st) => st.legendary) ? 'Legendary & Static' : 'Static Encounters'}
-                    </h4>
-                    <div class="wm-statics-list">
-                      {#each selStatics as st (st.i)}
-                        {@const caught = staticCaught(st)}
-                        <button
-                          type="button"
-                          class="wm-static"
-                          class:is-leg={st.legendary}
-                          class:is-caught={caught}
-                          onclick={() => {
-                            const api = w();
-                            if (typeof api.openStaticEncounterModal === 'function') {
-                              api.openStaticEncounterModal(st.i, {
-                                lv: st.lv,
-                                zone: st.place,
-                                place: st.place,
-                                kind: 'static',
-                                cat: st.legendary ? 'Legendary Static' : 'Static Encounter',
-                                title: st.legendary ? 'Legendary Static' : 'Static Encounter',
-                              });
-                            } else {
-                              api.openDexModal?.(st.i);
-                            }
-                          }}
-                          title="{st.name}{st.lv ? ` · Lv ${st.lv}` : ''} — {st.place}{caught ? ' (caught)' : ''} · Click for encounter moves"
+        <!-- Scrollable Tab Body -->
+        <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy={zoneLoading} bind:this={drawerScrollEl}>
+          {#snippet zoneTitle(z: ZoneParts)}
+            {#if multiZone}<h4
+                class="wm-zone-ttl [margin:0_0_8px] text-[11px] font-black tracking-[0.06em] uppercase [color:var(--muted,_#64748b)]"
+              >
+                {z.title}
+              </h4>{/if}
+          {/snippet}
+          {#if zoneLoading}
+            <Empty.Root class="wm-tab-empty box-border">
+              <Spinner class="inline-block align-middle" /> Loading area details…
+            </Empty.Root>
+          {:else if activeTab === 'wild'}
+            {#if selStatics.length}
+              <section class="wm-statics [margin:0_0_12px]" aria-label="Legendary and static encounters">
+                <h4 class="wm-statics-ttl">
+                  {selStatics.some((st) => st.legendary) ? 'Legendary & Static' : 'Static Encounters'}
+                </h4>
+                <div class="wm-statics-list grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-1.5">
+                  {#each selStatics as st (`${st.i}-${st.place}-${st.lv}`)}
+                    {@const caught = staticCaught(st)}
+                    <Button
+                      variant="ghost"
+                      size="auto"
+                      type="button"
+                      class={[`wm-static`, { 'is-leg': st.legendary, 'is-caught': caught }]}
+                      onclick={() => {
+                        const api = w();
+                        if (typeof api.openStaticEncounterModal === 'function') {
+                          api.openStaticEncounterModal(st.i, {
+                            lv: st.lv,
+                            zone: st.place,
+                            place: st.place,
+                            kind: 'static',
+                            cat: st.legendary ? 'Legendary Static' : 'Static Encounter',
+                            title: st.legendary ? 'Legendary Static' : 'Static Encounter',
+                          });
+                        } else {
+                          api.openDexModal?.(st.i);
+                        }
+                      }}
+                      title="{st.name}{st.lv ? ` · Lv ${st.lv}` : ''}  -  {st.place}{caught
+                        ? ' (caught)'
+                        : ''} · Click for encounter moves"
+                    >
+                      <img src={MON_IMG[st.sprite] || BLANK_GIF} alt="" width="40" height="40" loading="lazy" />
+                      <span class="wm-static-txt flex flex-col min-w-0 leading-[1.25]">
+                        <b>{st.name}</b>
+                        <small>
+                          {st.lv ? `Lv ${st.lv}` : 'Static'}{st.place !== selectedNode.name ? ` · ${st.place}` : ''}
+                        </small>
+                      </span>
+                      {#if caught}<span
+                          class="wm-static-ok absolute top-[3px] right-[5px] text-[11px] font-black text-emerald-600"
+                          aria-label="Caught"
                         >
-                          <img src={MON_IMG[st.sprite] || BLANK_GIF} alt="" width="40" height="40" loading="lazy" />
-                          <span class="wm-static-txt">
-                            <b>{st.name}</b>
-                            <small>{st.lv ? `Lv ${st.lv}` : 'Static'}{st.place !== selectedNode.name ? ` · ${st.place}` : ''}</small>
-                          </span>
-                          {#if caught}<span class="wm-static-ok" aria-label="Caught">✓</span>{/if}
-                        </button>
-                      {/each}
-                    </div>
-                  </section>
-                {/if}
-                {#if encBlocks.length}
-                  {#each encBlocks as z (z.zid)}
-                    <div class="wm-reuse">{@render zoneTitle(z)}<div use:reuse={z.encounters}></div></div>
+                          ✓
+                        </span>{/if}
+                    </Button>
                   {/each}
-                {:else if !selStatics.length}
-                  <div class="wm-tab-empty">No wild encounters recorded for this area.</div>
-                {/if}
-              {:else if activeTab === 'trainers'}
-                {#if trBlocks.length}
-                  {#each trBlocks as z (z.zid)}
-                    <div class="wm-reuse">{@render zoneTitle(z)}<div use:reuse={z.trainers}></div></div>
-                  {/each}
-                {:else}
-                  <div class="wm-tab-empty">No trainer battles recorded for this area.</div>
-                {/if}
-              {:else}
-                {#if itemBlocks.length}
-                  {#each itemBlocks as z (z.zid)}
-                    <div class="wm-reuse">{@render zoneTitle(z)}<div class="atlas-key wm-reuse-key" use:reuse={z.items}></div></div>
-                  {/each}
-                {:else}
-                  <div class="wm-tab-empty">No items or TMs recorded for this area.</div>
-                {/if}
-              {/if}
-            </div>
+                </div>
+              </section>
+            {/if}
+            {#if encBlocks.length}
+              {#each encBlocks as z (z.zid)}
+                <div class="wm-reuse">
+                  {@render zoneTitle(z)}
+                  <div use:reuse={z.encounters}></div>
+                </div>
+              {/each}
+            {:else if !selStatics.length}
+              <Empty.Root class="wm-tab-empty box-border">No wild encounters recorded for this area.</Empty.Root>
+            {/if}
+          {:else if activeTab === 'trainers'}
+            {#if trBlocks.length}
+              {#each trBlocks as z (z.zid)}
+                <div class="wm-reuse">
+                  {@render zoneTitle(z)}
+                  <div use:reuse={z.trainers}></div>
+                </div>
+              {/each}
+            {:else}
+              <Empty.Root class="wm-tab-empty box-border">No trainer battles recorded for this area.</Empty.Root>
+            {/if}
           {:else}
-            <div class="wm-empty">Select a location on the map to explore its wild encounters, trainers, items, and TMs.</div>
+            {#if itemBlocks.length}
+              {#each itemBlocks as z (z.zid)}
+                <div class="wm-reuse">
+                  {@render zoneTitle(z)}
+                  {#if z.items.length}
+                    <div class="atlas-key wm-reuse-key" use:reuse={z.items}></div>
+                  {/if}
+                  {#if z.links.length}
+                    <div class="atlas-key wm-reuse-key" use:reuse={z.links}></div>
+                  {/if}
+                </div>
+              {/each}
+            {:else}
+              <Empty.Root class="wm-tab-empty box-border">No items, TMs, or exits recorded for this area.</Empty.Root>
+            {/if}
           {/if}
-        </aside>
-      </div>
+        </div>
+      {:else if loading}
+        <!-- Match the pinned header + tabs height so the stage doesn't reflow when the first zone lands. -->
+        <div class="wm-dr-top" aria-hidden="true">
+          <div class="wm-dr-hdr flex justify-between items-start gap-2.5">
+            <div class="wm-dr-title-wrap min-w-0 flex-auto">
+              <div class="wm-dr-eyebrow text-[9.5px] font-extrabold tracking-[0.08em] text-transparent">
+                REGION · CITY
+              </div>
+              <h3 class="text-transparent">Loading location</h3>
+            </div>
+          </div>
+          <div class="wm-dr-kpis grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-1.5">
+            {#each ['a', 'b', 'c', 'd'] as k (k)}
+              <div class="wm-kpi"><span>&nbsp;</span><b>&nbsp;</b></div>
+            {/each}
+          </div>
+          <Progress class="wm-dr-prog h-[3px] bg-slate-200" value={0} />
+          <div
+            class="wm-dr-tabs grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[3px] p-[3px] rounded-[8px] bg-slate-200 min-h-8"
+          ></div>
+        </div>
+        <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy="true">
+          <Empty.Root class="wm-tab-empty box-border">
+            <Spinner class="inline-block align-middle" /> Loading area details…
+          </Empty.Root>
+        </div>
+      {:else}
+        <Empty.Root class="wm-empty box-border">
+          Select a location on the map to explore its wild encounters, trainers, items, and TMs.
+        </Empty.Root>
+      {/if}
+    </aside>
+  </div>
 {/snippet}
 
 {#if isPage}
@@ -1179,10 +1673,27 @@
       {@render mapBody()}
     </section>
   {/if}
-{:else if open}
-  <div class="wm-backdrop" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) closeMap(); }}>
-    <div class="wm-modal" role="dialog" aria-modal="true" aria-labelledby="wm-title">
+{:else}
+  <Dialog.Root
+    {open}
+    onOpenChangeComplete={(visible) => {
+      if (!visible && !open) releaseMapViewport();
+    }}
+    onOpenChange={(v) => {
+      if (!v) {
+        closeMap();
+      }
+    }}
+  >
+    <Dialog.Content
+      frameClass="wm-backdrop"
+      class="wm-modal"
+      data-preparing={preparing && !showLoading ? '' : undefined}
+      aria-labelledby="wm-title"
+      showCloseButton={false}
+      preventScroll={false}
+    >
       {@render mapBody()}
-    </div>
-  </div>
+    </Dialog.Content>
+  </Dialog.Root>
 {/if}

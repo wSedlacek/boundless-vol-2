@@ -39,7 +39,10 @@ export const LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
 ];
 
 export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
-  if (diff === 'easy') return null;
+  if (diff === 'easy') {
+    return null;
+  }
+
   return diff === 'challenge' ? row.challenge : row.normal;
 }
 
@@ -54,16 +57,36 @@ export function activeCapIndex(p: {
   redDefeated: boolean;
 }): number {
   const ids = LEVEL_CAP_ROWS.map((r) => r.id);
-  if (p.redDefeated) return -1;
-  if (p.johtoLeague) return ids.indexOf('p-red');
+
+  if (p.redDefeated) {
+    return -1;
+  }
+
+  if (p.johtoLeague) {
+    return ids.indexOf('p-red');
+  }
+
   if (p.firstLeague) {
     let jb = 0;
-    for (let b = 0; b < 8; b++) if (p.johtoBadgeMask & (1 << b)) jb++;
-    if (jb < 8) return ids.indexOf(`j-${jb}`);
+
+    for (let b = 0; b < 8; b++) {
+      if (p.johtoBadgeMask & (1 << b)) {
+        jb++;
+      }
+    }
+
+    if (jb < 8) {
+      return ids.indexOf(`j-${jb}`);
+    }
+
     return ids.indexOf(p.johtoVictoryRoadDone ? 'j-league' : 'j-vr');
   }
+
   for (let b = 0; b < 8; b++) {
-    if (!(p.unovaBadgeMask & (1 << b))) return b;
+    if (!(p.unovaBadgeMask & (1 << b))) {
+      return b;
+    }
   }
+
   return ids.indexOf(p.ghetsisDefeated ? 'u-league' : 'u-ghetsis');
 }

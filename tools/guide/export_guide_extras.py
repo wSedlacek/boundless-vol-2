@@ -287,7 +287,8 @@ JOHTO_NODES = [
     _node("cianwood", "Cianwood City & Safari Zone", 8, 58, "city", [], ["Cianwood", "Safari Zone", "Route 47", "Route 48"]),
     _node("j-r42", "Route 42 & Mt. Mortar", 54, 26, "dungeon", [], ["Route 42", "Mt. Mortar", "Mount Mortar"]),
     _node("mahogany", "Mahogany Town", 64, 26, "city", [], ["Mahogany"]),
-    _node("lake-rage", "Route 43 & Lake of Rage", 64, 14, "landmark", [], ["Route 43", "Lake of Rage"]),
+    # Prefer Lake of Rage (zone-1053) as the jump target — Route 43 is the approach path south.
+    _node("lake-rage", "Route 43 & Lake of Rage", 64, 14, "landmark", [], ["Lake of Rage", "Route 43"]),
     _node("j-r44", "Route 44 & Ice Path", 74, 26, "dungeon", [], ["Route 44", "Ice Path"]),
     _node("blackthorn", "Blackthorn City & Dragon's Den", 82, 26, "city", [], ["Blackthorn", "Dragon's Den"]),
     _node("j-r45", "Route 45 & Route 46", 82, 44, "route", [], ["Route 45", "Route 46"]),
@@ -847,7 +848,7 @@ _JOHTO_ZONE_PATTERNS: dict[str, list[str]] = {
     "cianwood": ["Cianwood", "Safari Zone", "Route 47", "Route 48", "Cliff Cave", "Embedded Tower"],
     "j-r42": ["Route 42", "Mt. Mortar", "Mount Mortar"],
     "mahogany": ["Mahogany"],
-    "lake-rage": ["Route 43", "Lake of Rage"],
+    "lake-rage": ["Lake of Rage", "Route 43"],
     "j-r44": ["Route 44", "Ice Path"],
     "blackthorn": ["Blackthorn", "Dragon's Den", "Dragon’s Den"],
     "j-r45": ["Route 45", "Route 46"],

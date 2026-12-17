@@ -28,6 +28,7 @@ describe('drop-router file classification', () => {
       { name: 'Pokemon Black 2.nds' },
       { name: 'bb2-redux.vcdiff.gz' },
     ]);
+
     expect(res.saveFile?.name).toBe('save.sav');
     expect(res.romFile?.name).toBe('Pokemon Black 2.nds');
     expect(res.patchFile?.name).toBe('bb2-redux.vcdiff.gz');

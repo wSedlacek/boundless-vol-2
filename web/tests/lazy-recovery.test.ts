@@ -1,18 +1,27 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  FAST_SCROLL_ENTER_PX_S,
+  FAST_SCROLL_EXIT_PX_S,
+  FAST_SCROLL_JUMP_PX,
+  FAST_SCROLL_SETTLE_MS,
+  SLOW_SCROLL_SETTLE_MS,
   STALE_RELOAD_COOLDOWN_MS,
   STALE_RELOAD_STORAGE_KEY,
   computeRetryDelayMs,
   isLikelyStaleChunkResponse,
+  scrollSettleDelayMs,
   shouldAutoReloadForStaleAsset,
+  shouldEnterFastScroll,
+  shouldExitFastScroll,
   shouldFlushOnScrollProgress,
 } from '../src/lib/lazy-recovery';
 
 function makeMemoryStorage() {
   const map = new Map<string, string>();
+
   return {
     getItem(k: string) {
-      return map.has(k) ? map.get(k)! : null;
+      return map.get(k) ?? null;
     },
     setItem(k: string, v: string) {
       map.set(k, v);
@@ -46,7 +55,7 @@ describe('mobile lazy-loading recovery helpers', () => {
     expect(store.getItem(STALE_RELOAD_STORAGE_KEY)).toBe(String(t0));
 
     // Immediate repeat within cooldown must NOT reload again
-    expect(shouldAutoReloadForStaleAsset(t0 + 5_000, store)).toBe(false);
+    expect(shouldAutoReloadForStaleAsset(t0 + 5000, store)).toBe(false);
     expect(shouldAutoReloadForStaleAsset(t0 + STALE_RELOAD_COOLDOWN_MS - 1, store)).toBe(false);
 
     // Once cooldown expires, a fresh stale-deploy reload is allowed
@@ -54,6 +63,7 @@ describe('mobile lazy-loading recovery helpers', () => {
 
     // Missing or throwing storage fails closed (shows manual reload button instead of looping)
     expect(shouldAutoReloadForStaleAsset(t0, null)).toBe(false);
+
     const brokenStore = {
       getItem() {
         throw new Error('blocked');
@@ -62,6 +72,7 @@ describe('mobile lazy-loading recovery helpers', () => {
         throw new Error('blocked');
       },
     };
+
     expect(shouldAutoReloadForStaleAsset(t0, brokenStore)).toBe(false);
   });
 
@@ -81,5 +92,19 @@ describe('mobile lazy-loading recovery helpers', () => {
 
     // Continued steady downward scroll past threshold also flushes
     expect(shouldFlushOnScrollProgress(3600, 3000, 1, 1, false)).toBe(true);
+  });
+
+  test('enters fling mode on velocity or jump, exits when cool, and settles longer after a fling', () => {
+    expect(shouldEnterFastScroll(FAST_SCROLL_ENTER_PX_S, 0)).toBe(true);
+    expect(shouldEnterFastScroll(FAST_SCROLL_ENTER_PX_S - 1, 0)).toBe(false);
+    expect(shouldEnterFastScroll(0, FAST_SCROLL_JUMP_PX)).toBe(true);
+    expect(shouldEnterFastScroll(0, FAST_SCROLL_JUMP_PX - 1)).toBe(false);
+
+    expect(shouldExitFastScroll(FAST_SCROLL_EXIT_PX_S - 1)).toBe(true);
+    expect(shouldExitFastScroll(FAST_SCROLL_EXIT_PX_S)).toBe(false);
+
+    expect(scrollSettleDelayMs(true)).toBe(FAST_SCROLL_SETTLE_MS);
+    expect(scrollSettleDelayMs(false)).toBe(SLOW_SCROLL_SETTLE_MS);
+    expect(FAST_SCROLL_SETTLE_MS).toBeGreaterThan(SLOW_SCROLL_SETTLE_MS);
   });
 });

@@ -11,11 +11,14 @@ import {
   resolvePatcherRelease,
 } from '../src/lib/patcher-form';
 
-const manifest = JSON.parse(readFileSync(join(import.meta.dir, '../public/patcher/manifest.json'), 'utf8')) as PatchManifest;
+const manifest = JSON.parse(
+  readFileSync(join(import.meta.dirname, '../public/patcher/manifest.json'), 'utf8'),
+) as PatchManifest;
 
 describe('Public patcher releases', () => {
   test('advertises only native-background builds with a clean Black 2 source', () => {
     expect(manifest.schemaVersion).toBe(1);
+
     for (const release of manifest.releases) {
       expect(Boolean(release.has3dBackgrounds)).toBe(false);
       expect(release.expectedInputSha256).toBe(CLEAN_B2_SHA256);
@@ -32,24 +35,34 @@ describe('Public patcher releases', () => {
 
   test('falls back to the canonical Boundless Black 2 v1.1.0 companion patch when no release is published yet', () => {
     const fallback = resolveCompanionSpec(null);
+
     expect(fallback).toEqual(DEFAULT_BB2_COMPANION_SPEC);
     expect(fallback?.mode).toBe('chain');
     expect(fallback?.filename).toBe('boundless-black-2-v1.1.0.xdelta');
-    expect(fallback?.size).toBe(76218083);
+    expect(fallback?.size).toBe(76_218_083);
     expect(fallback?.sha256).toBe('f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516');
 
     const withCompanion = {
       id: 'public-nds',
       companionPatch: { ...DEFAULT_BB2_COMPANION_SPEC, filename: 'custom-bb2.xdelta' },
     } as unknown as PatchReleaseEntry;
+
     expect(resolveCompanionSpec(withCompanion)?.filename).toBe('custom-bb2.xdelta');
 
     const vanillaRelease = { id: 'vanilla-b2-cia' } as unknown as PatchReleaseEntry;
+
     expect(resolveCompanionSpec(vanillaRelease)).toBeNull();
   });
 
   test('resolves available platforms without selecting a private build', () => {
-    const fixture = { id: 'public-nds', platform: 'nds-rom', has3dBackgrounds: false, featured: true, parts: [] } as unknown as PatchReleaseEntry;
+    const fixture = {
+      id: 'public-nds',
+      platform: 'nds-rom',
+      has3dBackgrounds: false,
+      featured: true,
+      parts: [],
+    } as unknown as PatchReleaseEntry;
+
     expect(resolvePatcherRelease([fixture], 'nds-rom', false)?.id).toBe('public-nds');
     expect(resolvePatcherRelease([fixture], 'nds-rom', true)).toBeNull();
     expect(resolvePatcherRelease([fixture], '3ds-cia', false)).toBeNull();

@@ -1,385 +1,1040 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" id="meta-theme-color" content="#09090b">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="BB2 Redux">
-  <meta name="description" content="Complete Official Two-Volume Strategy Guide, Interactive 3D Map Atlas, National Pokédex (1,372 entries), and Save/LiveSync Trainer Profile for Pokémon Boundless Black 2 Redux.">
-  <meta property="og:title" content="Boundless Black 2 Redux — Complete Official Strategy Guide & National Pokédex">
-  <meta property="og:description" content="Interactive 3D Route Atlas, Full Unova & Johto Walkthrough, 1,372-Entry National Pokédex, and LiveSync Trainer Profile.">
-  <meta property="og:url" content="https://boundless.pokebw.dev/">
-  <title>Boundless Black 2 Redux — Complete Official Strategy Guide &amp; National Pokédex</title>
-  <link rel="canonical" href="https://boundless.pokebw.dev/">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a'/%3E%3Cpath d='M6 32a26 26 0 0 1 52 0Z' fill='%23e11d48'/%3E%3Cpath d='M6 32a26 26 0 0 0 52 0Z' fill='%23f8fafc'/%3E%3Crect x='4' y='29' width='56' height='6' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f8fafc'/%3E%3C/svg%3E">
-  <style>
-    html, body { background: #eae6dc; color: #0f172a; margin: 0; }
-    html[data-theme="dark"] { background: #09090b; color: #e4e4e7; color-scheme: dark; }
-    html[data-theme="dark"] body { background: #000000; color: #f4f4f5; color-scheme: dark; }
-    @media (prefers-color-scheme: dark) {
-      html:not([data-theme="light"]) { background: #09090b; color: #e4e4e7; color-scheme: dark; }
-      html:not([data-theme="light"]) body { background: #000000; color: #f4f4f5; color-scheme: dark; }
-    }
-    @media (max-width: 720px) {
-      html[data-theme="dark"] body { background: #09090b; }
-    }
-    @media (prefers-color-scheme: dark) and (max-width: 720px) {
-      html:not([data-theme="light"]) body { background: #09090b; }
-    }
-    #ssr-shell { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; }
-    html[data-ssr-skip="1"] #ssr-shell { display: none; }
-    html[data-ssr-hash="1"] #ssr-shell #view-guide,
-    html[data-boot-hash="1"] #view-guide,
-    html[data-boot-hash="1"] #view-ref { visibility: hidden; }
-  </style>
-  <script>
-    (function(){
-      function _rPref(k){
-        try { var v = localStorage.getItem(k); if (v) return v; } catch(e) {}
-        try { var wn = JSON.parse(window.name || '{}'); if (wn && wn[k]) return wn[k]; } catch(e) {}
-        return null;
-      }
-      var osDark = false;
-      try { osDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch(e) {}
-      var tm = _rPref('bb2_guide_theme');
-      if (tm !== 'dark' && tm !== 'light' && tm !== 'system') tm = 'system';
-      var eff = (tm === 'system') ? (osDark ? 'dark' : 'light') : tm;
-      document.documentElement.dataset.themeMode = tm;
-      document.documentElement.dataset.theme = eff;
-      document.documentElement.style.backgroundColor = (eff === 'dark') ? '#09090b' : '#eae6dc';
-      var mtc = document.getElementById('meta-theme-color');
-      if (mtc) mtc.setAttribute('content', (eff === 'dark') ? '#09090b' : '#eae6dc');
-      var d = _rPref('bb2_guide_diff');
-      if (d !== 'easy' && d !== 'normal' && d !== 'challenge') d = 'normal';
-      document.documentElement.dataset.diff = d;
-      var st = _rPref('bb2_guide_starter');
-      if (st !== 'snivy' && st !== 'tepig' && st !== 'oshawott') st = 'none';
-      document.documentElement.dataset.starter = st;
-      var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
-      var pathHead = path.split('/').filter(Boolean)[0] || '';
-      var h = (location.hash || '').slice(1);
-      // Pathname routes (History API) — skip walkthrough SSR shell on non-guide pages
-      if (pathHead === 'dex' || pathHead === 'tools' || pathHead === 'ref' || pathHead === 'patcher' || pathHead === 'map' || pathHead === 'credits' || pathHead === 'features') {
-        document.documentElement.dataset.ssrSkip = '1';
-        document.documentElement.dataset.view = pathHead === 'tools' ? 'profile' : pathHead;
-      } else if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-features' || h === 'view-features' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)) {
-        // Legacy hash hubs still skip SSR until main.ts migrates them to pathnames
-        document.documentElement.dataset.ssrSkip = '1';
-      } else if (h && h !== 'top' && h !== 'view-guide') {
-        document.documentElement.dataset.ssrHash = '1';
-      }
-    })();
-  </script>
-</head>
-<body>
-  <svg id="bb2-ic-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-    <defs>
-      <symbol id="ic-brand" viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="8" r="6.5" stroke="#fbbf24" stroke-width="1.5"/>
-        <path d="M1.8 8a6.2 6.2 0 0 1 12.4 0Z" fill="#ef4444" opacity=".92"/>
-        <line x1="1.5" y1="8" x2="14.5" y2="8" stroke="#fbbf24" stroke-width="1.5"/>
-        <circle cx="8" cy="8" r="2.3" fill="#09090b" stroke="#fbbf24" stroke-width="1.4"/>
-        <circle cx="8" cy="8" r=".9" fill="#fef3c7"/>
-      </symbol>
-      <symbol id="ic-pokeball" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="8" cy="8" r="6"/>
-        <path d="M2 8h3.7M10.3 8H14"/>
-        <circle cx="8" cy="8" r="2.1"/>
-      </symbol>
-      <symbol id="ic-swords" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13.5 2.5 9.8 3.2 4.5 8.5l3 3 5.3-5.3.7-3.7Z"/>
-        <path d="m2.5 13.5 2.8-2.8M3.3 9.2l3.5 3.5"/>
-        <path d="M2.5 2.5 6.2 3.2l2.3 2.3M13.5 13.5l-2.8-2.8M12.7 9.2l-2.2 2.2"/>
-      </symbol>
-      <symbol id="ic-pin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 14.2s4.6-4.1 4.6-7.8a4.6 4.6 0 1 0-9.2 0C3.4 10.1 8 14.2 8 14.2Z"/>
-        <circle cx="8" cy="6.4" r="1.6"/>
-      </symbol>
-      <symbol id="ic-bolt" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9.2 1.8 3.5 9h4.3l-1 5.2L12.5 7H8.2l1-5.2Z"/>
-      </symbol>
-      <symbol id="ic-mega" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4.6 2.5h6.8l2.6 4L8 14 2 6.5l2.6-4Z"/>
-        <path d="M2 6.5h12M8 2.5 5.6 6.5 8 14l2.4-7.5L8 2.5Z"/>
-      </symbol>
-      <symbol id="ic-leaf" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13.5 2.5C7 2.5 3 6 3 11.5c0 .7.1 1.4.3 2 5.5 0 10.2-3.5 10.2-11Z"/>
-        <path d="M3 13.5 9.5 7"/>
-      </symbol>
-      <symbol id="ic-flame" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8.5 1.8c.5 2.4 3.5 3.6 3.5 7A4.2 4.2 0 0 1 7.8 14 4.1 4.1 0 0 1 4 9.7c0-2 1.2-3.6 2.1-4.6.2 1.2.9 1.9 1.6 2-.3-1.8.2-3.8.8-5.3Z"/>
-      </symbol>
-      <symbol id="ic-map" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m2 3.8 4-1.5 4 1.5 4-1.5v9.9l-4 1.5-4-1.5-4 1.5V3.8Z"/>
-        <path d="M6 2.3v9.9M10 3.8v9.9"/>
-      </symbol>
-      <symbol id="ic-compass" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="6"/>
-        <polygon points="10.8,5.2 9.2,9.2 5.2,10.8 6.8,6.8" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="ic-wave" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1.8 6.2c1.2-1.4 2.8-1.4 4 0s2.8 1.4 4 0 2.8-1.4 4.4 0"/>
-        <path d="M1.8 10.6c1.2-1.4 2.8-1.4 4 0s2.8 1.4 4 0 2.8-1.4 4.4 0"/>
-      </symbol>
-      <symbol id="ic-bulb" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 12.2h4M6.6 14h2.8M5.8 10.4c-.3-1-1.8-1.8-1.8-4A4 4 0 0 1 8 2.3a4 4 0 0 1 4 4.1c0 2.2-1.5 3-1.8 4H5.8Z"/>
-      </symbol>
-      <symbol id="ic-bag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5.5 4.5V3.7a2.5 2.5 0 0 1 5 0v.8"/>
-        <rect x="2.8" y="4.5" width="10.4" height="9.2" rx="2.2"/>
-        <path d="M2.8 8.3h10.4M6.8 8.3v1.6h2.4V8.3"/>
-      </symbol>
-      <symbol id="ic-trophy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4.5 2.5h7v4a3.5 3.5 0 0 1-7 0v-4Z"/>
-        <path d="M4.5 4H2.5a1.5 1.5 0 0 0 0 3h2M11.5 4h2a1.5 1.5 0 0 1 0 3h-2"/>
-        <path d="M8 10v3.5M5.3 13.5h5.4"/>
-      </symbol>
-      <symbol id="ic-badge" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="8,1.8 12.6,4.4 12.6,9.6 8,12.2 3.4,9.6 3.4,4.4"/>
-        <path d="M5.5 11.4 4.5 14.5 8 13l3.5 1.5-1-3.1"/>
-      </symbol>
-      <symbol id="ic-sparkle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 2.2 8.2 6l3.8 1.2L8.2 8.4 7 12.2 5.8 8.4 2 7.2 5.8 6 7 2.2Z"/>
-        <path d="M12.6 10.2 13.1 11.7 14.6 12.2 13.1 12.7 12.6 14.2 12.1 12.7 10.6 12.2 12.1 11.7 12.6 10.2Z"/>
-      </symbol>
-      <symbol id="ic-landmark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 6h12L8 2.2 2 6Z"/>
-        <path d="M3.8 6v6M6.6 6v6M9.4 6v6M12.2 6v6M2 12.5h12"/>
-      </symbol>
-      <symbol id="ic-dna" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4.5 2c0 3.5 7 3.5 7 6s-7 2.5-7 6"/>
-        <path d="M11.5 2c0 3.5-7 3.5-7 6s7 2.5 7 6"/>
-        <path d="M5.4 4h5.2M5.4 12h5.2"/>
-      </symbol>
-      <symbol id="ic-gift" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2.5" y="6.2" width="11" height="2.4" rx=".6"/>
-        <path d="M3.5 8.6v4.9h9V8.6M8 6.2v7.3"/>
-        <path d="M8 6.2H5.6a1.5 1.5 0 1 1 0-3C7.2 3.2 8 6.2 8 6.2Zm0 0h2.4a1.5 1.5 0 1 0 0-3C8.8 3.2 8 6.2 8 6.2Z"/>
-      </symbol>
-      <symbol id="ic-orb" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="7.2" r="5"/>
-        <path d="M5.6 5.4A2.8 2.8 0 0 1 8 4.2M4.5 13.6h7"/>
-      </symbol>
-      <symbol id="ic-med" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/>
-        <path d="M8 5.2v5.6M5.2 8h5.6"/>
-      </symbol>
-      <symbol id="ic-book" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 3.4c1.8-.8 4.2-.8 6 .4 1.8-1.2 4.2-1.2 6-.4v9.4c-1.8-.8-4.2-.8-6 .4-1.8-1.2-4.2-1.2-6-.4V3.4Z"/>
-        <path d="M8 3.8v9.4"/>
-      </symbol>
-      <symbol id="ic-target" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="6"/>
-        <circle cx="8" cy="8" r="3.2"/>
-        <circle cx="8" cy="8" r=".9" fill="currentColor"/>
-      </symbol>
-      <symbol id="ic-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6"/>
-        <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7"/>
-      </symbol>
-      <symbol id="ic-unlock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6"/>
-        <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5-.9"/>
-      </symbol>
-      <symbol id="ic-tm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="8" cy="8" r="6"/>
-        <circle cx="8" cy="8" r="2"/>
-        <path d="M5.2 4.6a4.3 4.3 0 0 1 3.8-.8" stroke-linecap="round"/>
-      </symbol>
-      <symbol id="ic-chat" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 3.2h10a1.5 1.5 0 0 1 1.5 1.5v5.6a1.5 1.5 0 0 1-1.5 1.5H6.5L3 14v-2.2H3a1.5 1.5 0 0 1-1.5-1.5V4.7A1.5 1.5 0 0 1 3 3.2Z"/>
-      </symbol>
-      <symbol id="ic-drop" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.2S3.5 7.4 3.5 10.3a4.5 4.5 0 0 0 9 0C12.5 7.4 8 2.2 8 2.2Z"/>
-      </symbol>
-      <symbol id="ic-trade" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.5 5.5h10.5m0 0L10.3 3m2.7 2.5-2.7 2.5"/>
-        <path d="M13.5 10.5H3m0 0L5.7 8M3 10.5 5.7 13"/>
-      </symbol>
-      <symbol id="ic-mart" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 3h2l1.6 7.2h7l1.4-5H4.6"/>
-        <circle cx="6.5" cy="13" r="1"/>
-        <circle cx="11.8" cy="13" r="1"/>
-      </symbol>
-      <symbol id="ic-key" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="5.5" cy="8" r="3"/>
-        <path d="M8.5 8H14m-2 0v2.2M14 8v1.8"/>
-      </symbol>
-      <symbol id="ic-tag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.5 8.6V3.5a1 1 0 0 1 1-1h5.1l5 5a1.2 1.2 0 0 1 0 1.7l-3.4 3.4a1.2 1.2 0 0 1-1.7 0l-6-4Z"/>
-        <circle cx="5.7" cy="5.7" r=".9" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="ic-search" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <circle cx="7.2" cy="7.2" r="4.6"/>
-        <path d="m10.7 10.7 3 3"/>
-      </symbol>
-      <symbol id="ic-legend" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 1.8 9.6 6 14 7.5 9.6 9 8 13.5 6.4 9 2 7.5 6.4 6 8 1.8Z"/>
-        <circle cx="8" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="ic-grotto" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2 3.2 8.2h2.4L3 12h10l-2.6-3.8h2.4L8 2Z"/>
-        <path d="M8 12v2.4"/>
-      </symbol>
-      <symbol id="ic-signal" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
-        <circle cx="8" cy="11.5" r="1.2" fill="currentColor" stroke="none"/>
-        <path d="M5.2 9.2a4 4 0 0 1 5.6 0M3 6.8a7 7 0 0 1 10 0"/>
-      </symbol>
-      <symbol id="ic-school" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1.8 6.5 8 3.2l6.2 3.3L8 9.8 1.8 6.5Z"/>
-        <path d="M4.2 7.8v3.4c0 1.1 1.7 2 3.8 2s3.8-.9 3.8-2V7.8"/>
-      </symbol>
-      <symbol id="ic-gamepad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="1.8" y="4.5" width="12.4" height="7.4" rx="2.6"/>
-        <path d="M5.4 6.7v3M3.9 8.2h3"/>
-        <circle cx="10.4" cy="7.5" r=".7" fill="currentColor" stroke="none"/>
-        <circle cx="11.8" cy="9" r=".7" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="ic-sliders" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
-        <path d="M2.2 4.5h11.6M2.2 8h11.6M2.2 11.5h11.6"/>
-        <circle cx="5.5" cy="4.5" r="1.4" fill="currentColor"/>
-        <circle cx="10.8" cy="8" r="1.4" fill="currentColor"/>
-        <circle cx="6.8" cy="11.5" r="1.4" fill="currentColor"/>
-      </symbol>
-      <symbol id="ic-snow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-        <path d="M8 2v12M2.8 5l10.4 6M13.2 5 2.8 11"/>
-      </symbol>
-      <symbol id="ic-egg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.2C5.2 2.2 3.4 6.6 3.4 9.7a4.6 4.6 0 0 0 9.2 0c0-3.1-1.8-7.5-4.6-7.5Z"/>
-        <circle cx="6.5" cy="9.2" r="1"/>
-        <circle cx="9.6" cy="7.8" r=".8"/>
-      </symbol>
-      <symbol id="ic-warn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.2 14 13H2L8 2.2Z"/>
-        <path d="M8 6.4v3.2"/>
-        <circle cx="8" cy="11.4" r=".7" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="ic-install" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.5v7.5m0 0-2.6-2.6M8 10l2.6-2.6M2.8 12.5h10.4"/>
-      </symbol>
-      <symbol id="ic-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3.2 8.4 6.5 11.6 12.8 4.6"/>
-      </symbol>
-      <symbol id="ic-globe" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="6"/>
-        <ellipse cx="8" cy="8" rx="2.8" ry="6"/>
-        <path d="M2.2 8h11.6"/>
-      </symbol>
-      <symbol id="ic-ribbon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 7.5 3.5 4.8v5.4L8 7.5Zm0 0 4.5-2.7v5.4L8 7.5Z"/>
-        <path d="m6.4 8.7-1.4 4.8M9.6 8.7l1.4 4.8"/>
-      </symbol>
-      <symbol id="ic-refresh" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13 8a5 5 0 1 1-1.3-3.4M13 2.8v2.8h-2.8"/>
-      </symbol>
-      <symbol id="ic-stats" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.5 13.5h11"/>
-        <rect x="3.2" y="8.2" width="2.2" height="5.3" rx=".5"/>
-        <rect x="6.9" y="4.8" width="2.2" height="8.7" rx=".5"/>
-        <rect x="10.6" y="2.5" width="2.2" height="11" rx=".5"/>
-      </symbol>
-      <symbol id="ic-shield" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 1.8 13.2 4v3.8c0 3.3-2.2 5.4-5.2 6.5-3-1.1-5.2-3.2-5.2-6.5V4L8 1.8Z"/>
-        <path d="M8 4.4v7.2"/>
-      </symbol>
-      <symbol id="ic-clock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="5.8"/>
-        <path d="M8 4.6V8l2.5 1.6"/>
-      </symbol>
-      <symbol id="ic-calendar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.8"/>
-        <path d="M2.2 6.6h11.6M5.2 1.8v2.6M10.8 1.8v2.6"/>
-      </symbol>
-      <symbol id="ic-save" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 2.2h8.2l2.6 2.6v9H3a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8Z"/>
-        <path d="M5 2.2v3.6h5V2.2M5 13.8V9.2h6v4.6"/>
-      </symbol>
-      <symbol id="ic-coins" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="5.8"/>
-        <path d="M6.4 10.8V5.2h2.2a1.6 1.6 0 0 1 0 3.2H6.4M5.4 7.3h3.2M5.4 9.2h3.2"/>
-      </symbol>
-      <symbol id="ic-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-        <circle cx="8" cy="8" r="3"/>
-        <path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/>
-      </symbol>
-      <symbol id="ic-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12.6 9.8A5.2 5.2 0 1 1 6.2 3.4a4.2 4.2 0 0 0 6.4 6.4Z"/>
-      </symbol>
-      <symbol id="ic-cloud" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4.6 12.2h7.1a2.7 2.7 0 0 0 .3-5.4A3.8 3.8 0 0 0 4.8 6a2.6 2.6 0 0 0-.2 6.2Z"/>
-      </symbol>
-      <symbol id="ic-wind" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
-        <path d="M2 6h8.2a1.8 1.8 0 1 0-1.4-2.8M2 9.2h10.5a1.8 1.8 0 1 1-1.4 2.8M2 12.4h5.5"/>
-      </symbol>
-      <symbol id="ic-ship" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.2v6.6M8 3.2l4.4 4.4H8M2.2 10.4h11.6l-1.4 3.2H3.6l-1.4-3.2Z"/>
-      </symbol>
-      <symbol id="ic-gear" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="8" r="2.2"/>
-        <path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/>
-      </symbol>
-      <symbol id="ic-user" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="8" cy="5.4" r="2.8"/>
-        <path d="M2.8 13.8a5.2 5.2 0 0 1 10.4 0"/>
-      </symbol>
-      <symbol id="ic-box" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.4 4.8 8 2l5.6 2.8v6.4L8 14l-5.6-2.8V4.8Z"/>
-        <path d="M2.4 4.8 8 7.6l5.6-2.8M8 7.6V14"/>
-      </symbol>
-      <symbol id="ic-camera" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.2 5.2a1.4 1.4 0 0 1 1.4-1.4h1.6l1-1.4h3.6l1 1.4h1.6a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2Z"/>
-        <circle cx="8" cy="8.6" r="2.3"/>
-      </symbol>
-      <symbol id="ic-trash" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.8 4.4h10.4M6 4.4V2.8h4v1.6M4.2 4.4l.6 9h6.4l.6-9M6.8 7v4.2M9.2 7v4.2"/>
-      </symbol>
-      <symbol id="ic-link" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6.8 9.2a3.2 3.2 0 0 0 4.5 0l1.6-1.6a3.2 3.2 0 0 0-4.5-4.5L7.4 4"/>
-        <path d="M9.2 6.8a3.2 3.2 0 0 0-4.5 0L3.1 8.4a3.2 3.2 0 0 0 4.5 4.5l1-.9"/>
-      </symbol>
-      <symbol id="ic-clipboard" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="10" height="11" rx="1.6"/>
-        <path d="M5.8 3V2h4.4v1M5.5 7h5M5.5 9.8h5"/>
-      </symbol>
-      <symbol id="ic-eye" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1.8 8s2.4-4 6.2-4 6.2 4 6.2 4-2.4 4-6.2 4S1.8 8 1.8 8Z"/>
-        <circle cx="8" cy="8" r="1.8"/>
-      </symbol>
-      <symbol id="ic-crown" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m2.2 12 1-6.5 3.3 2.7L8 3.6l1.5 4.6 3.3-2.7 1 6.5H2.2Z"/>
-      </symbol>
-      <symbol id="ic-music" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6.2 11.8V4l6.6-1.4v7.6"/>
-        <circle cx="4.6" cy="11.8" r="1.6"/>
-        <circle cx="11.2" cy="10.2" r="1.6"/>
-      </symbol>
-      <symbol id="ic-hook" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 13.2 8.2 3.2c1.2-1.2 3.2-.6 3.2 1.2v6a2.3 2.3 0 0 1-4.6 0v-.8"/>
-        <circle cx="11.4" cy="4.4" r=".9" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="ic-dot" viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="8" r="4.2" fill="currentColor"/>
-      </symbol>
-      <symbol id="ic-stop" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-        <rect x="4" y="4" width="8" height="8" rx="1.4" fill="currentColor"/>
-      </symbol>
-      <symbol id="ic-x" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8"/>
-      </symbol>
-      <symbol id="ic-home" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2.4 7.2 8 2.4l5.6 4.8"/>
-        <path d="M4 6.8V13h8V6.8"/>
-        <path d="M6.4 13V9.2h3.2V13"/>
-      </symbol>
-    </defs>
-  </svg>
-  <div id="app"></div>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="meta-theme-color" content="#09090b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BB2 Redux" />
+    <meta
+      name="description"
+      content="Complete Official Two-Volume Strategy Guide, Interactive 3D Map Atlas, National Pokédex (1,372 entries), and Save/LiveSync Trainer Profile for Pokémon Boundless Black 2 Redux."
+    />
+    <meta property="og:title" content="Boundless Black 2 Redux — Complete Official Strategy Guide & National Pokédex" />
+    <meta
+      property="og:description"
+      content="Interactive 3D Route Atlas, Full Unova & Johto Walkthrough, 1,372-Entry National Pokédex, and LiveSync Trainer Profile."
+    />
+    <meta property="og:url" content="https://boundless.pokebw.dev/" />
+    <title>Boundless Black 2 Redux — Complete Official Strategy Guide &amp; National Pokédex</title>
+    <link rel="canonical" href="https://boundless.pokebw.dev/" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a'/%3E%3Cpath d='M6 32a26 26 0 0 1 52 0Z' fill='%23e11d48'/%3E%3Cpath d='M6 32a26 26 0 0 0 52 0Z' fill='%23f8fafc'/%3E%3Crect x='4' y='29' width='56' height='6' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f8fafc'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/styles/theme.css" />
+    <script>
+      (function () {
+        function _rPref(k) {
+          try {
+            var v = localStorage.getItem(k);
+            if (v) return v;
+          } catch (e) {}
+          try {
+            var wn = JSON.parse(window.name || '{}');
+            if (wn && wn[k]) return wn[k];
+          } catch (e) {}
+          return null;
+        }
+        var osDark = false;
+        try {
+          osDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (e) {}
+        var tm = _rPref('bb2_guide_theme');
+        if (tm !== 'dark' && tm !== 'light' && tm !== 'system') tm = 'system';
+        var eff = tm === 'system' ? (osDark ? 'dark' : 'light') : tm;
+        document.documentElement.dataset.themeMode = tm;
+        document.documentElement.dataset.theme = eff;
+        document.documentElement.style.backgroundColor = eff === 'dark' ? '#09090b' : '#eae6dc';
+        var mtc = document.getElementById('meta-theme-color');
+        if (mtc) mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc');
+        var d = _rPref('bb2_guide_diff');
+        if (d !== 'easy' && d !== 'normal' && d !== 'challenge') d = 'normal';
+        document.documentElement.dataset.diff = d;
+        var st = _rPref('bb2_guide_starter');
+        if (st !== 'snivy' && st !== 'tepig' && st !== 'oshawott') st = 'none';
+        document.documentElement.dataset.starter = st;
+        var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        var pathHead = path.split('/').filter(Boolean)[0] || '';
+        var h = (location.hash || '').slice(1);
+        if (path === '/tools/sync' || (path === '/' && (h === 'vol-sync' || h === 'tool-sync'))) {
+          document.documentElement.dataset.syncBoot = '1';
+          document.documentElement.dataset.view = 'profile';
+        }
+        // Pathname routes (History API) — skip walkthrough SSR shell on non-guide pages
+        if (
+          pathHead === 'dex' ||
+          pathHead === 'tools' ||
+          pathHead === 'ref' ||
+          pathHead === 'patcher' ||
+          pathHead === 'map' ||
+          pathHead === 'credits' ||
+          pathHead === 'features'
+        ) {
+          document.documentElement.dataset.ssrSkip = '1';
+          document.documentElement.dataset.view = pathHead === 'tools' ? 'profile' : pathHead;
+        } else if (
+          h === 'vol2-dex' ||
+          h === 'view-dex' ||
+          h === 'vol-profile' ||
+          h === 'view-profile' ||
+          h === 'vol-sync' ||
+          h === 'vol-tools' ||
+          h === 'vol-patcher' ||
+          h === 'view-patcher' ||
+          h === 'vol-credits' ||
+          h === 'view-credits' ||
+          h === 'vol-features' ||
+          h === 'view-features' ||
+          h === 'vol-ref' ||
+          h === 'view-ref' ||
+          h === 'controls-options' ||
+          h === 'type-chart-sec' ||
+          h === 'trainers-school' ||
+          /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)
+        ) {
+          // Legacy hash hubs still skip SSR until main.ts migrates them to pathnames
+          document.documentElement.dataset.ssrSkip = '1';
+        } else if (h && h !== 'top' && h !== 'view-guide') {
+          document.documentElement.dataset.ssrHash = '1';
+          // The saved pixel offset belongs to a different set of mounted blocks.
+          history.scrollRestoration = 'manual';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <svg id="bb2-ic-sprite" aria-hidden="true" class="absolute size-0 overflow-hidden">
+      <defs>
+        <symbol id="ic-brand" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6.5" stroke="#fbbf24" stroke-width="1.5" />
+          <path d="M1.8 8a6.2 6.2 0 0 1 12.4 0Z" fill="#ef4444" opacity=".92" />
+          <line x1="1.5" y1="8" x2="14.5" y2="8" stroke="#fbbf24" stroke-width="1.5" />
+          <circle cx="8" cy="8" r="2.3" fill="#09090b" stroke="#fbbf24" stroke-width="1.4" />
+          <circle cx="8" cy="8" r=".9" fill="#fef3c7" />
+        </symbol>
+        <symbol id="ic-pokeball" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="6" />
+          <path d="M2 8h3.7M10.3 8H14" />
+          <circle cx="8" cy="8" r="2.1" />
+        </symbol>
+        <symbol
+          id="ic-swords"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M13.5 2.5 9.8 3.2 4.5 8.5l3 3 5.3-5.3.7-3.7Z" />
+          <path d="m2.5 13.5 2.8-2.8M3.3 9.2l3.5 3.5" />
+          <path d="M2.5 2.5 6.2 3.2l2.3 2.3M13.5 13.5l-2.8-2.8M12.7 9.2l-2.2 2.2" />
+        </symbol>
+        <symbol
+          id="ic-pin"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 14.2s4.6-4.1 4.6-7.8a4.6 4.6 0 1 0-9.2 0C3.4 10.1 8 14.2 8 14.2Z" />
+          <circle cx="8" cy="6.4" r="1.6" />
+        </symbol>
+        <symbol
+          id="ic-bolt"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9.2 1.8 3.5 9h4.3l-1 5.2L12.5 7H8.2l1-5.2Z" />
+        </symbol>
+        <symbol
+          id="ic-mega"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4.6 2.5h6.8l2.6 4L8 14 2 6.5l2.6-4Z" />
+          <path d="M2 6.5h12M8 2.5 5.6 6.5 8 14l2.4-7.5L8 2.5Z" />
+        </symbol>
+        <symbol
+          id="ic-leaf"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M13.5 2.5C7 2.5 3 6 3 11.5c0 .7.1 1.4.3 2 5.5 0 10.2-3.5 10.2-11Z" />
+          <path d="M3 13.5 9.5 7" />
+        </symbol>
+        <symbol
+          id="ic-flame"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M8.5 1.8c.5 2.4 3.5 3.6 3.5 7A4.2 4.2 0 0 1 7.8 14 4.1 4.1 0 0 1 4 9.7c0-2 1.2-3.6 2.1-4.6.2 1.2.9 1.9 1.6 2-.3-1.8.2-3.8.8-5.3Z"
+          />
+        </symbol>
+        <symbol
+          id="ic-map"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m2 3.8 4-1.5 4 1.5 4-1.5v9.9l-4 1.5-4-1.5-4 1.5V3.8Z" />
+          <path d="M6 2.3v9.9M10 3.8v9.9" />
+        </symbol>
+        <symbol
+          id="ic-compass"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="8" r="6" />
+          <polygon points="10.8,5.2 9.2,9.2 5.2,10.8 6.8,6.8" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol
+          id="ic-wave"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M1.8 6.2c1.2-1.4 2.8-1.4 4 0s2.8 1.4 4 0 2.8-1.4 4.4 0" />
+          <path d="M1.8 10.6c1.2-1.4 2.8-1.4 4 0s2.8 1.4 4 0 2.8-1.4 4.4 0" />
+        </symbol>
+        <symbol
+          id="ic-bulb"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M6 12.2h4M6.6 14h2.8M5.8 10.4c-.3-1-1.8-1.8-1.8-4A4 4 0 0 1 8 2.3a4 4 0 0 1 4 4.1c0 2.2-1.5 3-1.8 4H5.8Z"
+          />
+        </symbol>
+        <symbol
+          id="ic-bag"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5.5 4.5V3.7a2.5 2.5 0 0 1 5 0v.8" />
+          <rect x="2.8" y="4.5" width="10.4" height="9.2" rx="2.2" />
+          <path d="M2.8 8.3h10.4M6.8 8.3v1.6h2.4V8.3" />
+        </symbol>
+        <symbol
+          id="ic-trophy"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4.5 2.5h7v4a3.5 3.5 0 0 1-7 0v-4Z" />
+          <path d="M4.5 4H2.5a1.5 1.5 0 0 0 0 3h2M11.5 4h2a1.5 1.5 0 0 1 0 3h-2" />
+          <path d="M8 10v3.5M5.3 13.5h5.4" />
+        </symbol>
+        <symbol
+          id="ic-badge"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon points="8,1.8 12.6,4.4 12.6,9.6 8,12.2 3.4,9.6 3.4,4.4" />
+          <path d="M5.5 11.4 4.5 14.5 8 13l3.5 1.5-1-3.1" />
+        </symbol>
+        <symbol
+          id="ic-sparkle"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 2.2 8.2 6l3.8 1.2L8.2 8.4 7 12.2 5.8 8.4 2 7.2 5.8 6 7 2.2Z" />
+          <path d="M12.6 10.2 13.1 11.7 14.6 12.2 13.1 12.7 12.6 14.2 12.1 12.7 10.6 12.2 12.1 11.7 12.6 10.2Z" />
+        </symbol>
+        <symbol
+          id="ic-landmark"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2 6h12L8 2.2 2 6Z" />
+          <path d="M3.8 6v6M6.6 6v6M9.4 6v6M12.2 6v6M2 12.5h12" />
+        </symbol>
+        <symbol
+          id="ic-dna"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4.5 2c0 3.5 7 3.5 7 6s-7 2.5-7 6" />
+          <path d="M11.5 2c0 3.5-7 3.5-7 6s7 2.5 7 6" />
+          <path d="M5.4 4h5.2M5.4 12h5.2" />
+        </symbol>
+        <symbol
+          id="ic-gift"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2.5" y="6.2" width="11" height="2.4" rx=".6" />
+          <path d="M3.5 8.6v4.9h9V8.6M8 6.2v7.3" />
+          <path d="M8 6.2H5.6a1.5 1.5 0 1 1 0-3C7.2 3.2 8 6.2 8 6.2Zm0 0h2.4a1.5 1.5 0 1 0 0-3C8.8 3.2 8 6.2 8 6.2Z" />
+        </symbol>
+        <symbol
+          id="ic-orb"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="7.2" r="5" />
+          <path d="M5.6 5.4A2.8 2.8 0 0 1 8 4.2M4.5 13.6h7" />
+        </symbol>
+        <symbol
+          id="ic-med"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" />
+          <path d="M8 5.2v5.6M5.2 8h5.6" />
+        </symbol>
+        <symbol
+          id="ic-book"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2 3.4c1.8-.8 4.2-.8 6 .4 1.8-1.2 4.2-1.2 6-.4v9.4c-1.8-.8-4.2-.8-6 .4-1.8-1.2-4.2-1.2-6-.4V3.4Z" />
+          <path d="M8 3.8v9.4" />
+        </symbol>
+        <symbol
+          id="ic-target"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="8" r="6" />
+          <circle cx="8" cy="8" r="3.2" />
+          <circle cx="8" cy="8" r=".9" fill="currentColor" />
+        </symbol>
+        <symbol
+          id="ic-lock"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6" />
+          <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" />
+        </symbol>
+        <symbol
+          id="ic-unlock"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6" />
+          <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5-.9" />
+        </symbol>
+        <symbol id="ic-tm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="8" cy="8" r="6" />
+          <circle cx="8" cy="8" r="2" />
+          <path d="M5.2 4.6a4.3 4.3 0 0 1 3.8-.8" stroke-linecap="round" />
+        </symbol>
+        <symbol
+          id="ic-chat"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M3 3.2h10a1.5 1.5 0 0 1 1.5 1.5v5.6a1.5 1.5 0 0 1-1.5 1.5H6.5L3 14v-2.2H3a1.5 1.5 0 0 1-1.5-1.5V4.7A1.5 1.5 0 0 1 3 3.2Z"
+          />
+        </symbol>
+        <symbol
+          id="ic-drop"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 2.2S3.5 7.4 3.5 10.3a4.5 4.5 0 0 0 9 0C12.5 7.4 8 2.2 8 2.2Z" />
+        </symbol>
+        <symbol
+          id="ic-trade"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.5 5.5h10.5m0 0L10.3 3m2.7 2.5-2.7 2.5" />
+          <path d="M13.5 10.5H3m0 0L5.7 8M3 10.5 5.7 13" />
+        </symbol>
+        <symbol
+          id="ic-mart"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2 3h2l1.6 7.2h7l1.4-5H4.6" />
+          <circle cx="6.5" cy="13" r="1" />
+          <circle cx="11.8" cy="13" r="1" />
+        </symbol>
+        <symbol
+          id="ic-key"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="5.5" cy="8" r="3" />
+          <path d="M8.5 8H14m-2 0v2.2M14 8v1.8" />
+        </symbol>
+        <symbol
+          id="ic-tag"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.5 8.6V3.5a1 1 0 0 1 1-1h5.1l5 5a1.2 1.2 0 0 1 0 1.7l-3.4 3.4a1.2 1.2 0 0 1-1.7 0l-6-4Z" />
+          <circle cx="5.7" cy="5.7" r=".9" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol
+          id="ic-search"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        >
+          <circle cx="7.2" cy="7.2" r="4.6" />
+          <path d="m10.7 10.7 3 3" />
+        </symbol>
+        <symbol
+          id="ic-legend"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 1.8 9.6 6 14 7.5 9.6 9 8 13.5 6.4 9 2 7.5 6.4 6 8 1.8Z" />
+          <circle cx="8" cy="7.6" r="1.1" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol
+          id="ic-grotto"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 2 3.2 8.2h2.4L3 12h10l-2.6-3.8h2.4L8 2Z" />
+          <path d="M8 12v2.4" />
+        </symbol>
+        <symbol
+          id="ic-signal"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+        >
+          <circle cx="8" cy="11.5" r="1.2" fill="currentColor" stroke="none" />
+          <path d="M5.2 9.2a4 4 0 0 1 5.6 0M3 6.8a7 7 0 0 1 10 0" />
+        </symbol>
+        <symbol
+          id="ic-school"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M1.8 6.5 8 3.2l6.2 3.3L8 9.8 1.8 6.5Z" />
+          <path d="M4.2 7.8v3.4c0 1.1 1.7 2 3.8 2s3.8-.9 3.8-2V7.8" />
+        </symbol>
+        <symbol
+          id="ic-gamepad"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="1.8" y="4.5" width="12.4" height="7.4" rx="2.6" />
+          <path d="M5.4 6.7v3M3.9 8.2h3" />
+          <circle cx="10.4" cy="7.5" r=".7" fill="currentColor" stroke="none" />
+          <circle cx="11.8" cy="9" r=".7" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol
+          id="ic-sliders"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+        >
+          <path d="M2.2 4.5h11.6M2.2 8h11.6M2.2 11.5h11.6" />
+          <circle cx="5.5" cy="4.5" r="1.4" fill="currentColor" />
+          <circle cx="10.8" cy="8" r="1.4" fill="currentColor" />
+          <circle cx="6.8" cy="11.5" r="1.4" fill="currentColor" />
+        </symbol>
+        <symbol
+          id="ic-snow"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        >
+          <path d="M8 2v12M2.8 5l10.4 6M13.2 5 2.8 11" />
+        </symbol>
+        <symbol
+          id="ic-egg"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 2.2C5.2 2.2 3.4 6.6 3.4 9.7a4.6 4.6 0 0 0 9.2 0c0-3.1-1.8-7.5-4.6-7.5Z" />
+          <circle cx="6.5" cy="9.2" r="1" />
+          <circle cx="9.6" cy="7.8" r=".8" />
+        </symbol>
+        <symbol
+          id="ic-warn"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 2.2 14 13H2L8 2.2Z" />
+          <path d="M8 6.4v3.2" />
+          <circle cx="8" cy="11.4" r=".7" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol
+          id="ic-install"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 2.5v7.5m0 0-2.6-2.6M8 10l2.6-2.6M2.8 12.5h10.4" />
+        </symbol>
+        <symbol
+          id="ic-check"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3.2 8.4 6.5 11.6 12.8 4.6" />
+        </symbol>
+        <symbol
+          id="ic-globe"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="8" r="6" />
+          <ellipse cx="8" cy="8" rx="2.8" ry="6" />
+          <path d="M2.2 8h11.6" />
+        </symbol>
+        <symbol
+          id="ic-ribbon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 7.5 3.5 4.8v5.4L8 7.5Zm0 0 4.5-2.7v5.4L8 7.5Z" />
+          <path d="m6.4 8.7-1.4 4.8M9.6 8.7l1.4 4.8" />
+        </symbol>
+        <symbol
+          id="ic-refresh"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M13 8a5 5 0 1 1-1.3-3.4M13 2.8v2.8h-2.8" />
+        </symbol>
+        <symbol
+          id="ic-stats"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.5 13.5h11" />
+          <rect x="3.2" y="8.2" width="2.2" height="5.3" rx=".5" />
+          <rect x="6.9" y="4.8" width="2.2" height="8.7" rx=".5" />
+          <rect x="10.6" y="2.5" width="2.2" height="11" rx=".5" />
+        </symbol>
+        <symbol
+          id="ic-shield"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 1.8 13.2 4v3.8c0 3.3-2.2 5.4-5.2 6.5-3-1.1-5.2-3.2-5.2-6.5V4L8 1.8Z" />
+          <path d="M8 4.4v7.2" />
+        </symbol>
+        <symbol
+          id="ic-clock"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="8" r="5.8" />
+          <path d="M8 4.6V8l2.5 1.6" />
+        </symbol>
+        <symbol
+          id="ic-calendar"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.8" />
+          <path d="M2.2 6.6h11.6M5.2 1.8v2.6M10.8 1.8v2.6" />
+        </symbol>
+        <symbol
+          id="ic-save"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 2.2h8.2l2.6 2.6v9H3a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8Z" />
+          <path d="M5 2.2v3.6h5V2.2M5 13.8V9.2h6v4.6" />
+        </symbol>
+        <symbol
+          id="ic-coins"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="8" r="5.8" />
+          <path d="M6.4 10.8V5.2h2.2a1.6 1.6 0 0 1 0 3.2H6.4M5.4 7.3h3.2M5.4 9.2h3.2" />
+        </symbol>
+        <symbol
+          id="ic-sun"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        >
+          <circle cx="8" cy="8" r="3" />
+          <path
+            d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"
+          />
+        </symbol>
+        <symbol
+          id="ic-moon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12.6 9.8A5.2 5.2 0 1 1 6.2 3.4a4.2 4.2 0 0 0 6.4 6.4Z" />
+        </symbol>
+        <symbol
+          id="ic-cloud"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4.6 12.2h7.1a2.7 2.7 0 0 0 .3-5.4A3.8 3.8 0 0 0 4.8 6a2.6 2.6 0 0 0-.2 6.2Z" />
+        </symbol>
+        <symbol
+          id="ic-wind"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+        >
+          <path d="M2 6h8.2a1.8 1.8 0 1 0-1.4-2.8M2 9.2h10.5a1.8 1.8 0 1 1-1.4 2.8M2 12.4h5.5" />
+        </symbol>
+        <symbol
+          id="ic-ship"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M8 2.2v6.6M8 3.2l4.4 4.4H8M2.2 10.4h11.6l-1.4 3.2H3.6l-1.4-3.2Z" />
+        </symbol>
+        <symbol
+          id="ic-gear"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="8" r="2.2" />
+          <path
+            d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"
+          />
+        </symbol>
+        <symbol
+          id="ic-user"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="8" cy="5.4" r="2.8" />
+          <path d="M2.8 13.8a5.2 5.2 0 0 1 10.4 0" />
+        </symbol>
+        <symbol
+          id="ic-box"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.4 4.8 8 2l5.6 2.8v6.4L8 14l-5.6-2.8V4.8Z" />
+          <path d="M2.4 4.8 8 7.6l5.6-2.8M8 7.6V14" />
+        </symbol>
+        <symbol
+          id="ic-camera"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M2.2 5.2a1.4 1.4 0 0 1 1.4-1.4h1.6l1-1.4h3.6l1 1.4h1.6a1.4 1.4 0 0 1 1.4 1.4v6.6a1.4 1.4 0 0 1-1.4 1.4H3.6a1.4 1.4 0 0 1-1.4-1.4V5.2Z"
+          />
+          <circle cx="8" cy="8.6" r="2.3" />
+        </symbol>
+        <symbol
+          id="ic-trash"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.8 4.4h10.4M6 4.4V2.8h4v1.6M4.2 4.4l.6 9h6.4l.6-9M6.8 7v4.2M9.2 7v4.2" />
+        </symbol>
+        <symbol
+          id="ic-link"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6.8 9.2a3.2 3.2 0 0 0 4.5 0l1.6-1.6a3.2 3.2 0 0 0-4.5-4.5L7.4 4" />
+          <path d="M9.2 6.8a3.2 3.2 0 0 0-4.5 0L3.1 8.4a3.2 3.2 0 0 0 4.5 4.5l1-.9" />
+        </symbol>
+        <symbol
+          id="ic-clipboard"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="3" width="10" height="11" rx="1.6" />
+          <path d="M5.8 3V2h4.4v1M5.5 7h5M5.5 9.8h5" />
+        </symbol>
+        <symbol
+          id="ic-eye"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M1.8 8s2.4-4 6.2-4 6.2 4 6.2 4-2.4 4-6.2 4S1.8 8 1.8 8Z" />
+          <circle cx="8" cy="8" r="1.8" />
+        </symbol>
+        <symbol
+          id="ic-crown"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m2.2 12 1-6.5 3.3 2.7L8 3.6l1.5 4.6 3.3-2.7 1 6.5H2.2Z" />
+        </symbol>
+        <symbol
+          id="ic-music"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6.2 11.8V4l6.6-1.4v7.6" />
+          <circle cx="4.6" cy="11.8" r="1.6" />
+          <circle cx="11.2" cy="10.2" r="1.6" />
+        </symbol>
+        <symbol
+          id="ic-hook"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 13.2 8.2 3.2c1.2-1.2 3.2-.6 3.2 1.2v6a2.3 2.3 0 0 1-4.6 0v-.8" />
+          <circle cx="11.4" cy="4.4" r=".9" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="ic-dot" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="4.2" fill="currentColor" />
+        </symbol>
+        <symbol
+          id="ic-stop"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        >
+          <rect x="4" y="4" width="8" height="8" rx="1.4" fill="currentColor" />
+        </symbol>
+        <symbol
+          id="ic-x"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" />
+        </symbol>
+        <symbol
+          id="ic-home"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.4 7.2 8 2.4l5.6 4.8" />
+          <path d="M4 6.8V13h8V6.8" />
+          <path d="M6.4 13V9.2h3.2V13" />
+        </symbol>
+      </defs>
+    </svg>
+    <!-- Keep the initial anchor placeholder outside the shell replaced at mount. -->
+    <div
+      id="chapter-loading"
+      role="status"
+      class="pointer-events-none fixed z-10 inset-x-0 top-[var(--hdr-offset,118px)] mx-auto hidden max-w-[1180px] flex-col gap-4 p-4"
+    >
+      <span class="sr-only">Loading guide section…</span>
+      <div class="h-32 rounded-xl bg-foreground/10 sm:h-40"></div>
+      <div class="gs-sk h-5 w-3/5"></div>
+      <div class="gs-sk h-3 w-full"></div>
+      <div class="gs-sk h-3 w-11/12"></div>
+      <div class="gs-sk h-3 w-4/5"></div>
+      <div class="mt-2 grid gap-3 rounded-xl border border-border bg-card p-4">
+        <div class="gs-sk h-5 w-1/3"></div>
+        <div class="gs-sk h-10"></div>
+        <div class="gs-sk h-10"></div>
+        <div class="gs-sk h-10"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        if (!document.documentElement.dataset.ssrHash) return;
+        const anchor = location.hash.slice(1);
+        const groups = /* chapter-anchor-data */ null;
+        const section = Object.keys(groups || {}).find((key) => groups[key].includes(' ' + anchor + ' ')) || anchor;
+        document.documentElement.dataset.bootSection = section;
+        // A nested anchor can sit between two dots. Reuse the measured fill
+        // for this tab while the chapter's blocks are still absent.
+        let saved;
+        try {
+          saved = JSON.parse(sessionStorage.getItem('bb2:journey') || 'null');
+        } catch {}
+        if (
+          saved?.hash === location.hash &&
+          saved.width === innerWidth &&
+          saved.section === section &&
+          Number.isFinite(saved.fill) &&
+          saved.fill >= 0 &&
+          saved.fill <= 1
+        ) {
+          document.documentElement.dataset.bootFill = String(saved.fill);
+        }
+        if (section !== anchor && !document.documentElement.dataset.bootFill) {
+          document.documentElement.dataset.pendingProgress = '1';
+        }
+        const chapters = /* chapter-preview-data */ null;
+        const chapter = chapters?.[section];
+        if (!chapter) return;
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'fetch';
+        preload.crossOrigin = 'anonymous';
+        preload.href = chapter[0];
+        document.head.append(preload);
+        if (section !== anchor) return;
+        try {
+          if ((localStorage.getItem('bb2_guide_lang_v1') || 'en') !== 'en') return;
+        } catch {}
+        const loader = document.getElementById('chapter-loading');
+        const preview = document.createElement('div');
+        preview.className = 'chapter';
+        preview.inert = true;
+        preview.innerHTML = chapter[1];
+        loader.replaceChildren(loader.firstElementChild, preview);
+        loader.classList.add('page-shell');
+      })();
+    </script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

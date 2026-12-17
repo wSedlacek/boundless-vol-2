@@ -52,6 +52,7 @@ describe('RFC 1918 & *.lan.pokebw.dev helpers', () => {
 describe('resolveLiveSyncWsUrl', () => {
   test('rewrites RFC 1918 LAN IPs to direct *.lan.pokebw.dev WSS on HTTPS', () => {
     const https = { isHttps: true };
+
     expect(resolveLiveSyncWsUrl('10.0.0.46', https)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
     expect(resolveLiveSyncWsUrl('10.0.0.46:8765', https)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
     expect(resolveLiveSyncWsUrl('192.168.1.42:9000', https)).toBe('wss://192-168-1-42.lan.pokebw.dev:9000/ws');
@@ -63,12 +64,23 @@ describe('resolveLiveSyncWsUrl', () => {
   test('normalizes explicit *.lan.pokebw.dev inputs to WSS on both HTTPS and HTTP', () => {
     for (const isHttps of [true, false]) {
       const opts = { isHttps };
-      expect(resolveLiveSyncWsUrl('wss://10-0-0-46.lan.pokebw.dev:8765/ws', opts)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
-      expect(resolveLiveSyncWsUrl('wss://10-0-0-46.lan.pokebw.dev', opts)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
-      expect(resolveLiveSyncWsUrl('https://10-0-0-46.lan.pokebw.dev:8765/api/v1/health', opts)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
-      expect(resolveLiveSyncWsUrl('http://10-0-0-46.lan.pokebw.dev:8765', opts)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
+
+      expect(resolveLiveSyncWsUrl('wss://10-0-0-46.lan.pokebw.dev:8765/ws', opts)).toBe(
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+      );
+      expect(resolveLiveSyncWsUrl('wss://10-0-0-46.lan.pokebw.dev', opts)).toBe(
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+      );
+      expect(resolveLiveSyncWsUrl('https://10-0-0-46.lan.pokebw.dev:8765/api/v1/health', opts)).toBe(
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+      );
+      expect(resolveLiveSyncWsUrl('http://10-0-0-46.lan.pokebw.dev:8765', opts)).toBe(
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+      );
       expect(resolveLiveSyncWsUrl('10-0-0-46.lan.pokebw.dev', opts)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
-      expect(resolveLiveSyncWsUrl('10-0-0-46.lan.pokebw.dev:8765', opts)).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
+      expect(resolveLiveSyncWsUrl('10-0-0-46.lan.pokebw.dev:8765', opts)).toBe(
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+      );
     }
   });
 
@@ -89,15 +101,16 @@ describe('resolveLiveSyncWsUrl', () => {
     expect(resolveLiveSyncWsUrl('pokebw-6cb9fe22', { isHttps: true })).toBe(
       'wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22',
     );
-    expect(resolveLiveSyncWsUrl('https://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22', { isHttps: true })).toBe(
-      'wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22',
-    );
+    expect(
+      resolveLiveSyncWsUrl('https://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22', { isHttps: true }),
+    ).toBe('wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22');
   });
 });
 
 describe('describeLiveSyncConnection & httpBaseFromWsUrl', () => {
   test('distinguishes Direct LAN TLS from Cloud Mirror and plaintext LAN', () => {
     const lanTls = describeLiveSyncConnection('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
+
     expect(lanTls.mode).toBe('lan-tls');
     expect(lanTls.lanIp).toBe('10.0.0.46');
     expect(lanTls.lanHost).toBe('10-0-0-46.lan.pokebw.dev:8765');
@@ -107,6 +120,7 @@ describe('describeLiveSyncConnection & httpBaseFromWsUrl', () => {
     expect(isCloudMirrorWsUrl(lanTls.url)).toBe(false);
 
     const cloud = describeLiveSyncConnection('wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22');
+
     expect(cloud.mode).toBe('cloud');
     expect(cloud.cloudToken).toBe('pokebw-6cb9fe22');
     expect(cloud.label).toBe('pokebw-6cb9fe22');
@@ -114,6 +128,7 @@ describe('describeLiveSyncConnection & httpBaseFromWsUrl', () => {
     expect(isLanTlsWsUrl(cloud.url)).toBe(false);
 
     const lan = describeLiveSyncConnection('ws://10.0.0.46:8765/ws');
+
     expect(lan.mode).toBe('lan');
     expect(lan.httpBase).toBe('http://10.0.0.46:8765');
     expect(httpBaseFromWsUrl('wss://10-0-0-46.lan.pokebw.dev:8765/ws')).toBe('https://10-0-0-46.lan.pokebw.dev:8765');
@@ -149,6 +164,7 @@ describe('parseLiveSyncQrPayload', () => {
       cloudMirrorToken: 'pokebw-6cb9fe22',
       cloudMirrorUrl: 'wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22',
     });
+
     expect(parseLiveSyncQrPayload(healthJson, { isHttps: true })).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
 
     const fallbackJson = JSON.stringify({
@@ -156,6 +172,7 @@ describe('parseLiveSyncQrPayload', () => {
       lanTlsReady: false,
       cloudMirrorToken: 'pokebw-6cb9fe22',
     });
+
     expect(parseLiveSyncQrPayload(fallbackJson, { isHttps: true })).toBe(
       'wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22',
     );
@@ -176,9 +193,9 @@ describe('parseLiveSyncQrPayload', () => {
       ),
     ).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
 
-    expect(
-      parseLiveSyncQrPayload('https://10-0-0-46.lan.pokebw.dev:8765/api/v1/health', { isHttps: true }),
-    ).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
+    expect(parseLiveSyncQrPayload('https://10-0-0-46.lan.pokebw.dev:8765/api/v1/health', { isHttps: true })).toBe(
+      'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+    );
 
     expect(parseLiveSyncQrPayload('pokebw-6cb9fe22', { isHttps: true })).toBe(
       'wss://unova-link.arcanus-studio.workers.dev/livesync/pokebw-6cb9fe22',
@@ -235,11 +252,13 @@ describe('mDNS & same-WAN-IP LAN auto-discovery helpers', () => {
     };
 
     const exact = selectDiscoveredLanDevice(payload, 'pokebw.local:8765');
+
     expect(exact?.ip).toBe('10.0.0.46');
     expect(exact?.wssUrl).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');
     expect(exact?.mdns).toBe('pokebw.local');
 
     const fallback = selectDiscoveredLanDevice(payload, 'pokebw-3.local');
+
     expect(fallback?.ip).toBe('10.0.0.47');
     expect(fallback?.mdns).toBe('pokebw-2.local');
 

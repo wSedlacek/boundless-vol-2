@@ -1,63 +1,55 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
-  import { META, replaceUiEmojis, replaceUiEmojisInNode } from '../lib/assets';
+  import { Button } from '$lib/components/ui/button';
+  import { Badge } from '$lib/components/ui/badge';
+  import { META, observeGuideIcons, replaceUiEmojis } from '../lib/assets';
   import { prepareBootIntroHtml } from '../lib/boot-sync';
+  import { animateCompass } from '../lib/guide-motion';
+  import { COVER_BADGE, COVER_COMPASS, COVER_SUB, coverShortcuts } from '../lib/cover-html';
   import { onIntroChunkMounted } from '../lib/guide-engine';
-  import { buildSectionSkeletonHtml } from '../lib/guide-skeletons';
   import { GUIDE_TO_REF_SET } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
 
-  const bootIntroHtml = replaceUiEmojis(prepareBootIntroHtml(META.introHtml));
+  const { figures, bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
+
   const walkthroughSections = META.guideSections
     .filter((sec) => !GUIDE_TO_REF_SET.has(sec.id))
     .map((sec) => ({
       ...sec,
       headerHtml: replaceUiEmojis(sec.headerHtml || ''),
     }));
-  let introEl: HTMLDivElement | undefined;
-  let rootEl: HTMLDivElement | undefined;
-  let _emojiObs: MutationObserver | null = null;
-  let _emojiRaf = 0;
-
-  function _sweepGuideEmojis() {
-    if (_emojiRaf) return;
-    _emojiRaf = requestAnimationFrame(() => {
-      _emojiRaf = 0;
-      if (rootEl) replaceUiEmojisInNode(rootEl);
-    });
-  }
-
-  onDestroy(() => {
-    if (_emojiObs) { _emojiObs.disconnect(); _emojiObs = null; }
-    if (_emojiRaf) { cancelAnimationFrame(_emojiRaf); _emojiRaf = 0; }
-  });
-
-  onMount(() => {
-    if (introEl) onIntroChunkMounted(introEl);
-    _sweepGuideEmojis();
-    if (rootEl && typeof MutationObserver !== 'undefined') {
-      _emojiObs = new MutationObserver(() => _sweepGuideEmojis());
-      _emojiObs.observe(rootEl, { childList: true, subtree: true, characterData: true });
-    }
-  });
 </script>
 
-<div id="view-guide" bind:this={rootEl} hidden={appState.view !== 'guide'}>
-  <div bind:this={introEl}>
+<div id="view-guide" {@attach observeGuideIcons} hidden={appState.view !== 'guide'}>
+  <!-- No stagger/reveal on the cover: opacity-0 springs remount on every view
+       re-render and fight the SSR twin (measurable CLS on load / Patcher↔Guide). -->
+  <header class="cover" {@attach animateCompass}>
+    {@html COVER_COMPASS}
+    <Badge class="cover-badge">{COVER_BADGE}</Badge>
+    <h1>Pokémon Boundless Black&nbsp;2&nbsp;Redux<br />Complete Official Strategy Guide</h1>
+    <p class="cover-sub">{COVER_SUB}</p>
+    <nav aria-label="Guide shortcuts" class="mb-5 flex flex-wrap items-center gap-2">
+      <Button href="#ch-1" {...coverShortcuts.start}>
+        <span class="max-[351px]:hidden">Start walkthrough</span>
+        <span class="min-[351px]:hidden">Start guide</span>
+        <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
+      </Button>
+      <Button href="#toc" {...coverShortcuts.map}>
+        <span aria-hidden="true" class="icon-[lucide--map] shrink-0 size-4"></span> Map &amp; contents
+      </Button>
+      <Button href="#vol2-dex" {...coverShortcuts.dex}>
+        Browse Pokédex <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
+      </Button>
+    </nav>
+    {@html figures}
+  </header>
+  <div {@attach onIntroChunkMounted}>
     {@html bootIntroHtml}
   </div>
 
   {#each walkthroughSections as sec (sec.id)}
-    <section
-      id={sec.id}
-      class={sec.className}
-      style={sec.style || undefined}
-      data-chunk={sec.chunkUrl}
-    >
+    <section id={sec.id} class={sec.className} style={sec.style || undefined} data-chunk={sec.chunkUrl}>
       {@html sec.headerHtml}
-      <div class="sec-skel" aria-busy="true" aria-label="Loading section">
-        {@html buildSectionSkeletonHtml(sec.id)}
-      </div>
+      <div class="sec-skel" aria-busy="true" aria-label="Loading section"></div>
     </section>
   {/each}
 

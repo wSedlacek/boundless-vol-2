@@ -1,6 +1,6 @@
 /**
  * Reuse the Walkthrough's own zone markup (encounter tables, trainer cards, map-key item rows)
- * outside the guide — e.g. the World Map drawer — instead of re-implementing those views.
+ * outside the guide  -  e.g. the World Map drawer  -  instead of re-implementing those views.
  *
  * Zones live in lazily-loaded section chunks: `id_map["zone-<zid>"] = "<sectionId>:<blockIdx>"`,
  * where block 0..n-1 are inline in the section chunk and later blocks sit in `packs`.
@@ -16,45 +16,72 @@ export interface ZoneParts {
   encounters: HTMLElement | null;
   trainers: HTMLElement | null;
   /** Map-key sections that list items / TMs (hidden items, field items, TM pickups…) */
-  items: HTMLElement[];
+  items: Array<HTMLElement>;
+  /** Connections & Exits (+ other non-item jump rows) for in-drawer walkthrough navigation */
+  links: Array<HTMLElement>;
 }
 
 const _articleCache = new Map<string, Promise<HTMLElement | null>>();
 
 function chunkUrlFor(sectionId: string): string | null {
   const sec = [...META.guideSections, ...META.refSections].find((s) => s.id === sectionId);
+
   return sec?.chunkUrl || null;
 }
 
 async function blockHtml(sectionId: string, idx: number): Promise<string | null> {
   const url = chunkUrlFor(sectionId);
-  if (!url) return null;
+
+  if (!url) {
+    return null;
+  }
+
   const payload = await fetchSectionChunk(url);
-  if (idx < payload.blocks.length) return payload.blocks[idx];
+
+  if (idx < payload.blocks.length) {
+    return payload.blocks[idx] ?? null;
+  }
+
   const pack = (payload.packs || []).find((p) => idx >= p.start && idx < p.start + p.count);
-  if (!pack) return null;
+
+  if (!pack) {
+    return null;
+  }
+
   const blocks = await fetchBlockPack(pack.url);
+
   return blocks[idx - pack.start] ?? null;
 }
 
 /** Fetch (cached) the `<article id="zone-<zid>">` from the walkthrough chunks */
-export function loadZoneArticle(zid: string): Promise<HTMLElement | null> {
+export async function loadZoneArticle(zid: string): Promise<HTMLElement | null> {
   const key = String(zid);
   let p = _articleCache.get(key);
+
   if (!p) {
     p = (async () => {
       const idMap = await ensureIdMapLoaded();
       const loc = idMap[`zone-${key}`];
-      if (!loc) return null;
-      const [sectionId, idxStr] = String(loc).split(':');
+
+      if (!loc) {
+        return null;
+      }
+
+      const [sectionId = '', idxStr] = String(loc).split(':');
       const html = await blockHtml(sectionId, Number(idxStr) || 0);
-      if (!html) return null;
+
+      if (!html) {
+        return null;
+      }
+
       const tpl = document.createElement('template');
       tpl.innerHTML = html;
+
       return tpl.content.querySelector<HTMLElement>(`#zone-${CSS.escape(key)}`);
     })().catch(() => null);
     _articleCache.set(key, p);
   }
+
   return p;
 }
 
@@ -63,12 +90,14 @@ function cloneScoped(el: Element, prefix: string): HTMLElement {
   const copy = el.cloneNode(true) as HTMLElement;
   const ids = new Set<string>();
   const all = [copy, ...copy.querySelectorAll<HTMLElement>('[id]')];
+
   for (const n of all) {
     if (n.id) {
       ids.add(n.id);
       n.id = prefix + n.id;
     }
   }
+
   // Season panels live inside <template>s too
   copy.querySelectorAll('template').forEach((t) => {
     t.content.querySelectorAll<HTMLElement>('[id]').forEach((n) => {
@@ -76,51 +105,111 @@ function cloneScoped(el: Element, prefix: string): HTMLElement {
       n.id = prefix + n.id;
     });
   });
-  if (ids.size) {
+
+  if (ids.size > 0) {
+    // Walkthrough jump helpers must keep real guide anchors (zone-1051 etc.)  -
+    // rewriting them to wm-zone-* makes World Map connection rows dead.
+    const JUMP_CALL =
+      /\b(?:scrollToMapTarget|scrollToMapZone|scrollToAnchor|jumpToGuideAnchor|jumpToAtlasPin)\s*\(\s*'[^']*'\s*\)/g;
+
     const walk = (root: ParentNode) => {
       root.querySelectorAll<HTMLElement>('[onclick],[for],[aria-controls],[aria-labelledby]').forEach((n) => {
         for (const attr of ['onclick', 'for', 'aria-controls', 'aria-labelledby']) {
           const v = n.getAttribute(attr);
-          if (!v) continue;
-          let next = v;
-          for (const id of ids) {
-            if (!next.includes(id)) continue;
-            next = attr === 'onclick'
-              ? next.split(`'${id}'`).join(`'${prefix}${id}'`)
-              : next.split(/\s+/).map((tok) => (tok === id ? prefix + id : tok)).join(' ');
+
+          if (!v) {
+            continue;
           }
-          if (next !== v) n.setAttribute(attr, next);
+
+          let next = v;
+
+          if (attr === 'onclick') {
+            const preserved: Array<string> = [];
+            next = next.replaceAll(JUMP_CALL, (m) => {
+              preserved.push(m);
+
+              return `\0JUMP${preserved.length - 1}\0`;
+            });
+
+            for (const id of ids) {
+              if (!next.includes(id)) {
+                continue;
+              }
+
+              next = next.split(`'${id}'`).join(`'${prefix}${id}'`);
+            }
+
+            next = next.replaceAll(/\0JUMP(\d+)\0/g, (_, i) => preserved[Number(i)] || '');
+          } else {
+            for (const id of ids) {
+              if (!next.includes(id)) {
+                continue;
+              }
+
+              next = next
+                .split(/\s+/)
+                .map((tok) => (tok === id ? prefix + id : tok))
+                .join(' ');
+            }
+          }
+
+          if (next !== v) {
+            n.setAttribute(attr, next);
+          }
         }
       });
-      root.querySelectorAll('template').forEach((t) => walk(t.content));
+      root.querySelectorAll('template').forEach((t) => {
+        walk(t.content);
+      });
     };
+
     walk(copy);
   }
+
   return copy;
 }
 
 /** Split a zone into its reusable encounter / trainer / item blocks (scoped clones) */
 export async function loadZoneParts(zid: string, prefix = 'wm-'): Promise<ZoneParts | null> {
   const art = await loadZoneArticle(zid);
-  if (!art) return null;
+
+  if (!art) {
+    return null;
+  }
+
   const title = art.querySelector('.rs-title')?.textContent?.trim() || '';
   const enc = art.querySelector('.rs-enc-wrap');
   const tr = art.querySelector('.rs-tr-wrap');
-  const itemSecs = [...art.querySelectorAll('.atlas-key .ak-sec')].filter((sec) =>
-    sec.querySelector('[data-item-link], .ak-ic[data-item]'),
+  const allSecs = [...art.querySelectorAll('.atlas-key .ak-sec')];
+  const itemSecs = allSecs.filter((sec) => sec.querySelector('[data-item-link], .ak-ic[data-item]'));
+
+  // Warp / connection rows jump via scrollToMapTarget  -  keep them available in the World Map drawer.
+  const linkSecs = allSecs.filter(
+    (sec) =>
+      !itemSecs.includes(sec) &&
+      (sec.querySelector('.ak-row.ak-jump[onclick*="scrollToMapTarget"], a.ak-link[href^="#zone-"]') ||
+        /connections?\s*&?\s*exits?/i.test(sec.querySelector('.ak-hdr')?.textContent || '')),
   );
+
   return {
     zid: String(zid),
     title,
     encounters: enc ? cloneScoped(enc, prefix) : null,
     trainers: tr ? cloneScoped(tr, prefix) : null,
     items: itemSecs.map((s) => cloneScoped(s, prefix)),
+    links: linkSecs.map((s) => cloneScoped(s, prefix)),
   };
 }
 
 /** After mounting reused markup: lazy images, tracker checkboxes, UI emoji icons */
 export function activateReusedMarkup(root: HTMLElement): void {
   const w = window as any;
-  if (typeof w.hydrateImgsNow === 'function') w.hydrateImgsNow(root);
-  if (typeof w.__bb2SyncTrkRoot === 'function') w.__bb2SyncTrkRoot(root);
+
+  if (typeof w.hydrateImgsNow === 'function') {
+    w.hydrateImgsNow(root);
+  }
+
+  if (typeof w.__bb2SyncTrkRoot === 'function') {
+    w.__bb2SyncTrkRoot(root);
+  }
 }

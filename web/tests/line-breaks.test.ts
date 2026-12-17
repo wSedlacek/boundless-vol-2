@@ -1,25 +1,31 @@
+import { utilityList } from './tailwind';
+import shellRules from '../tailwind/base-topbar.mjs';
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-const css = (f: string) => readFileSync(join(import.meta.dir, '..', 'src', 'styles', f), 'utf8');
 
 describe('Holistic line-break quality (no lone-word last lines)', () => {
-  const base = css('01-base-topbar.css');
+  const base = utilityList(shellRules);
 
   test('body copy uses text-wrap: pretty', () => {
-    expect(base).toMatch(/p, li, dd, td[^{]*\{\s*text-wrap: pretty;/);
+    expect(base).toMatch(/p, li, dd, td.* text-pretty/);
   });
 
   test('titles, headers, subtitles, chips & strips use text-wrap: balance', () => {
-    const m = base.match(/h1, h2, h3[^{]*\{\s*text-wrap: balance;/);
+    const m = /h1, h2, h3.* text-balance/.exec(base);
+
     expect(m).not.toBeNull();
-    for (const sel of ['[class*="-ttl"]', '[class*="-title"]', '[class*="-hdr"]', '[class*="-sub"]', '[class*="-strip"]']) {
-      expect(m![0]).toContain(sel);
+
+    for (const sel of [
+      '[class*="-ttl"]',
+      '[class*="-title"]',
+      '[class*="-hdr"]',
+      '[class*="-sub"]',
+      '[class*="-strip"]',
+    ]) {
+      expect(m?.[0]).toContain(sel);
     }
   });
 
   test('difficulty strip segments never split mid-segment', () => {
-    expect(base).toContain('.dseg { white-space: nowrap; }');
+    expect(base).toContain('.dseg whitespace-nowrap');
   });
 });

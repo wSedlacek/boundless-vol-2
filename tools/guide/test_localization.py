@@ -51,6 +51,42 @@ class LocalizationTest(unittest.TestCase):
         self.unit["origins"].append("direct/src/example.ts:1")
         self.assertEqual(self.state(), "use t() for direct messages")
 
+    def test_automated_audit_is_bound_to_scope_language_and_both_texts(self):
+        def state():
+            return loc.automated_state(self.key, self.unit, "es", record)
+
+        record = [
+            "structural",
+            loc.audit_digest(self.key, self.unit, "es", "structural"),
+        ]
+        self.assertEqual(state(), "pending-audit/structural")
+        self.assertIsNone(loc.automated_state(self.key, self.unit, "it", record))
+        self.unit["origins"].append("src/Other.svelte:22")
+        self.assertIsNone(state())
+        self.unit["origins"].pop()
+        self.unit["targets"]["es"] += "!"
+        self.assertIsNone(state())
+        self.unit["targets"]["es"] = "Guardar {name}"
+        self.unit["source"] += "!"
+        self.assertIsNone(state())
+
+    def test_automation_cannot_hide_token_loss_direct_messages_or_risk(self):
+        for source, translation, origin in [
+            ("Save {name}", "Guardar", "guide"),
+            ("Save", "Guardar", "direct/example.ts:1"),
+            ("Reset save", "Borrar datos", "guide"),
+            ("Name", "Name", "guide"),
+            ("Quote “Hello”", "Cita “Hola”", "guide"),
+        ]:
+            self.unit.update(
+                source=source, targets={"es": translation}, origins=[origin]
+            )
+            record = [
+                "screened",
+                loc.audit_digest(self.key, self.unit, "es", "screened"),
+            ]
+            self.assertIsNone(loc.automated_state(self.key, self.unit, "es", record))
+
     def test_integrity(self):
         for token in [
             "{name}",
@@ -88,7 +124,13 @@ class LocalizationTest(unittest.TestCase):
             sources = loc.read(root / "result.json")["sources"]
             self.assertEqual(
                 set(sources),
-                {"Button title", "Really delete?", "Remove account", "Search here", "New notification"},
+                {
+                    "Button title",
+                    "Really delete?",
+                    "Remove account",
+                    "Search here",
+                    "New notification",
+                },
             )
             self.assertTrue(sources["Really delete?"][0].startswith("direct/"))
 
@@ -105,11 +147,16 @@ class LocalizationTest(unittest.TestCase):
             loc.write(root / "es.json", {})
             with (
                 patch.multiple(loc, WORK=root / "work", DATA=root, OUT_DIR=root),
-                patch.dict(os.environ, I18N_TRANSLATOR_MODEL="A", I18N_EVALUATOR_MODEL="B"),
+                patch.dict(
+                    os.environ, I18N_TRANSLATOR_MODEL="A", I18N_EVALUATOR_MODEL="B"
+                ),
                 patch.object(
                     loc,
                     "request",
-                    side_effect=[{"translation": "Guardar"}, {"verdict": "pass", "errors": []}],
+                    side_effect=[
+                        {"translation": "Guardar"},
+                        {"verdict": "pass", "errors": []},
+                    ],
                 ) as request,
             ):
                 key = "text/" + loc.digest("Save")
@@ -122,7 +169,9 @@ class LocalizationTest(unittest.TestCase):
                         "targets": {"es": None},
                     }
                 }
-                args = SimpleNamespace(key=key, action="translate", limit=1, legacy=False)
+                args = SimpleNamespace(
+                    key=key, action="translate", limit=1, legacy=False
+                )
                 reviews = {}
                 loc.process(args, ["es"], units, reviews)
                 loc.process(args, ["es"], units, reviews)
@@ -140,11 +189,16 @@ class LocalizationTest(unittest.TestCase):
                 self.assertFalse(loc.can_apply(dict(draft, evaluator="A"), "Save"))
                 self.assertFalse(
                     loc.can_apply(
-                        dict(draft, evaluation={"verdict": "needs_review", "errors": []}), "Save"
+                        dict(
+                            draft, evaluation={"verdict": "needs_review", "errors": []}
+                        ),
+                        "Save",
                     )
                 )
                 args.action = "apply"
                 loc.process(args, ["es"], units, reviews)
                 self.assertEqual(loc.read(root / "es.json"), {"Save": "Guardar"})
                 units[key]["targets"]["es"] = "Guardar"
-                self.assertEqual(loc.assess(key, units[key], "es", {}, reviews), "ai-reviewed")
+                self.assertEqual(
+                    loc.assess(key, units[key], "es", {}, reviews), "ai-reviewed"
+                )

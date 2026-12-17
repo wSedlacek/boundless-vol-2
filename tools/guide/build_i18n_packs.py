@@ -142,8 +142,7 @@ def collect_sources() -> dict[str, list[str]]:
         if sec.get("chunkUrl"):
             feed_chunk(sec["chunkUrl"])
 
-    origin = "src/lib/profile-view.html"
-    feed_html((WEB / origin).read_text(encoding="utf-8"))
+    # ProfileTools is now parsed by scripts/localize.ts with the other Svelte views.
     origin = "patcher"
     # 3b. Multi-Level ROM & 3DS CIA Patcher manifest (titles, subtitles, companion descriptions, highlights)
     pm_path = WEB / "public" / "patcher" / "manifest.json"

@@ -1,0 +1,91 @@
+// Install before parsing so a single frame of the cover or a restored scroll
+// position cannot disappear before Playwright starts watching the destination.
+function watchLanding() {
+  const id = location.hash.slice(1);
+  const issues = new Set();
+  let first;
+  let preview;
+  let markerX;
+  const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  let initialFill;
+  const sample = () => {
+    const guide = document.getElementById('view-guide');
+    const header = document.getElementById('site-header');
+    const loading = document.getElementById('chapter-loading')?.offsetHeight;
+    if (header && id === 'boss-elesa') {
+      const step = header.querySelector('.j-step.current');
+      if (step?.dataset.sec !== 'ch-4') issues.add('wrong chapter for Elesa');
+      const x = step?.querySelector('.j-dot')?.getBoundingClientRect().left;
+      markerX ??= x;
+      if (Math.abs(markerX - x) > 1) issues.add('journey marker moved');
+      const line = header.querySelector('#journey-fill');
+      if (line && getComputedStyle(line).visibility === 'visible') {
+        const fill = line.getBoundingClientRect().width;
+        initialFill ??= fill;
+        if (Math.abs(initialFill - fill) > 1) issues.add('journey fill moved');
+      } else if (reload || !loading) issues.add('missing journey fill');
+    }
+    if (loading && header && id === 'ch-9') {
+      const banner = document.querySelector('#chapter-loading .ch-banner');
+      if (!banner) issues.add('generic placeholder shown for chapter');
+      else preview ??= banner.getBoundingClientRect();
+    }
+    if (loading && document.querySelector('.footer')?.checkVisibility({ visibilityProperty: true })) {
+      issues.add('footer exposed during loading');
+    }
+    if (guide && header && getComputedStyle(guide).visibility === 'visible') {
+      const target = document.getElementById(id);
+      if (!target || target.closest('.lazy-sec') || loading) {
+        issues.add('guide revealed before target was ready');
+      } else {
+        // Chapter sections own top padding. Compare their visible heading.
+        const content = target.matches('section.chapter') ? target.firstElementChild : target;
+        const box = content.getBoundingClientRect();
+        if (
+          preview &&
+          (Math.abs(box.top - preview.top) > 1 ||
+            Math.abs(box.left - preview.left) > 1 ||
+            Math.abs(box.height - preview.height) > 1)
+        ) {
+          issues.add('chapter preview did not match landing');
+        }
+        if (!first && preview && [...content.querySelectorAll('img')].some((img) => !img.complete)) {
+          issues.add('chapter portraits still loading at reveal');
+        }
+        const offset = box.top - header.getBoundingClientRect().bottom;
+        if (offset < -1 || offset > 48) issues.add('incorrect header clearance ' + offset);
+        first ??= { left: box.left, top: box.top, time: performance.now() };
+        if (Math.abs(first.top - box.top) > 1 / 64 || Math.abs(first.left - box.left) > 1 / 64) {
+          issues.add('landing moved from ' + [first.left, first.top] + ' to ' + [box.left, box.top]);
+        }
+      }
+    }
+    if (first && performance.now() - first.time >= 800) window.anchorIssues = [...issues];
+    else requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+}
+
+export async function auditAnchors(page) {
+  await page.addInitScript(watchLanding);
+  // Exceed the old 1.5s and 1.8s forced reveals. Reload the same URL with a
+  // real scroll history entry, then land inside a virtualized route block.
+  await page.route(
+    /\/chunks\/ch-9\.[^.]+\.json$/,
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1900));
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  for (const path of ['/#ch-9', 'reload', '/#zone-326', '/#boss-elesa', 'reload']) {
+    if (path === 'reload') await page.reload();
+    else {
+      if (path !== '/#ch-9') await page.goto('about:blank');
+      await page.goto(path);
+    }
+    await page.waitForFunction(() => Array.isArray(window.anchorIssues), null, { timeout: 15_000 });
+    const issues = await page.evaluate(() => window.anchorIssues);
+    if (issues.length) throw new Error(page.viewportSize().width + 'px ' + path + ' ' + issues.join(', '));
+  }
+}

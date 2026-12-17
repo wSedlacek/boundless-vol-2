@@ -1,30 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 
-/** Mirrors guide-engine.js movesAtLevel — last 4 unique level-up moves at or below lv. */
-function movesAtLevel(ls: Array<[number, number, number?]>, lv: number): number[] {
-  const cap = Math.max(1, Number(lv) || 1);
-  const ids = (ls || [])
-    .filter((x) => Number(x[0]) <= cap && Number(x[1]) > 0)
-    .map((x) => Number(x[1]));
-  const stack: number[] = [];
-  for (const mid of ids) {
-    const at = stack.indexOf(mid);
-    if (at >= 0) stack.splice(at, 1);
-    stack.push(mid);
-    if (stack.length > 4) stack.shift();
-  }
-  return stack;
-}
+import { encounterStatRange, movesAtLevel, staticChoices, staticLocation } from '../src/lib/static-encounters';
 
 describe('movesAtLevel (static encounter loadout)', () => {
-  const ls: Array<[number, number, number?]> = [
+  const ls: Array<number>[] = [
     [1, 10],
     [1, 20],
     [1, 30],
     [1, 40],
     [8, 50],
     [15, 60],
-    [20, 20], // re-learn / re-slot of 20
+    [20, 20], // Re-learn / re-slot of 20
     [50, 70],
   ];
 
@@ -37,6 +23,31 @@ describe('movesAtLevel (static encounter loadout)', () => {
 
   test('handles empty or missing learnsets', () => {
     expect(movesAtLevel([], 50)).toEqual([]);
-    expect(movesAtLevel(null as any, 50)).toEqual([]);
+    expect(movesAtLevel([].at(0), 50)).toEqual([]);
   });
+});
+
+test('static map markers preserve alternative levels and species, including shortened ROM names', () => {
+  const names = { cobalion: 638, walkingwake: 1009, kyurem: 646 };
+
+  expect(staticChoices('Static: Cobalion (Lv 50) / Cobalion (Lv 65)', names)).toEqual([
+    { id: 638, level: 50 },
+    { id: 638, level: 65 },
+  ]);
+  expect(staticChoices('Static: WalkngWake (Lv 72) / Kyurem (Lv 66)', names)).toEqual([
+    { id: 1009, level: 72 },
+    { id: 646, level: 66 },
+  ]);
+  expect(staticChoices('Static: Kyurem (Lv 66) / Kyurem (Lv 66)', names)).toHaveLength(1);
+  expect(staticChoices('Foongus / Amoonguss Ambush', names)).toEqual([]);
+  expect(
+    staticLocation(
+      '⭐ Lake of Rage  -  Static Lv 74||Lake of Rage (Lv 74)  -  Guaranteed Shiny Red Gyarados||#zone-1053',
+    ),
+  ).toEqual({ zone: 'Lake of Rage', level: 74, hint: 'Guaranteed Shiny Red Gyarados' });
+});
+
+test('wild stats use encounter level with no EV investment', () => {
+  expect(encounterStatRange(112, 25, true)).toEqual([91, 98]);
+  expect(encounterStatRange(65, 25, false)).toEqual([33, 49]);
 });
