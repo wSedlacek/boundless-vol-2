@@ -1,0 +1,10 @@
+{
+  "protected": ["Boundless Black 2", "LiveSync", "VCDIFF", "Luma3DS", "pokebw.local"],
+  "style": {
+    "fr": "French, concise, use vous for instructions.",
+    "it": "Italian, concise, address the player with tu.",
+    "es": "Spanish, concise, address the player with tú.",
+    "ja": "Japanese, concise UI labels and polite guide instructions."
+  },
+  "identical": ["Pokédex", "Pokémon", "LiveSync", "VCDIFF"]
+}
