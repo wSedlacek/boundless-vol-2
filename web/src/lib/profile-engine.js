@@ -36,6 +36,7 @@ import {
   flattenBoxes,
   sumIvs,
 } from './box-utils';
+import { liveOpponents } from './live-opponents';
 import { initProfileEnhancements } from './profile-enhancements';
 import {
   readHallOfFameCount,
@@ -64,7 +65,7 @@ export function initProfileEngine(deps) {
     PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,
     MON_IMG, ITEM_ICONS = {}, MOVES, ITEMS_DB, ABILITIES_DB,
     TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
-    TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
+    TRK, saveTrk, updateTrackerBtn, syncTrkRoot,
     esc, tpill, catImg, getTrainers, getTrainerMons, getScaledMon, getShinyImg,
     openDexModal, openTrainerModal, openItemModal,
     setGuideView, scrollToAnchor, showGuideToast,
@@ -619,19 +620,12 @@ export function initProfileEngine(deps) {
   function pfToast(msg, kind) {
     if (typeof showGuideToast === 'function') showGuideToast(msg, kind || 'ok');
   }
-  function pfSyncMapPinVisuals() {
-    document.querySelectorAll('.atlas-pin[data-mp]').forEach(el => {
-      const k = 'mp:' + el.dataset.mp;
-      el.classList.toggle('collected', !!TRK[k]);
-    });
-  }
   function pfCommitTrkUpdates(addedKeys) {
     if (!addedKeys || !addedKeys.length) return;
     _lsSessionSynced += addedKeys.length;
     if (typeof saveTrk === 'function') saveTrk();
-    if (typeof _syncTrkRoot === 'function') _syncTrkRoot(document);
-    if (typeof window.syncTrkGroups === 'function') window.syncTrkGroups(document);
-    pfSyncMapPinVisuals();
+    // Refresh mounted rows, their map pins and group checkboxes in one pass.
+    syncTrkRoot(document);
     if (typeof updateTrackerBtn === 'function') updateTrackerBtn();
     pfUpdateLiveBar();
   }
@@ -740,7 +734,8 @@ export function initProfileEngine(deps) {
     const btn = document.getElementById('ls-af-btn');
     if (btn) {
       btn.classList.toggle('ls-af-on', !!_lsAutoFollow);
-      btn.textContent = _lsAutoFollow ? '🧭 Auto-Follow: ON' : '🧭 Auto-Follow: OFF';
+      btn.setAttribute('aria-pressed', String(_lsAutoFollow));
+      btn.querySelector('.follow-label').textContent = _lsAutoFollow ? 'Auto-Follow: ON' : 'Auto-Follow: OFF';
     }
   }
   window.lsSetAutoFollow = function(on) {
@@ -2905,14 +2900,45 @@ export function initProfileEngine(deps) {
     const z = PF_DATA.zones[String(zid)];
     return z ? z[0] : 'Unknown Area';
   }
+  // LiveSync sends the opposing parties in order, without switch events.
+  // Match the reported form to a trainer slot before showing its battle moves.
+  function liveBattleRoster(battle) {
+    if (!battle) return [];
+    const mons = getTrainerMons();
+    const keys = (battle.trainers || []).flatMap(tid => getTrainers()[tid]?.k || []);
+    const reported = battle.opponents?.length ? battle.opponents : keys.map(() => null);
+    if (battle.kind === 'wild' && reported.length === 1) return []; // Battle button opens it.
+    const available = new Set(keys);
+    return reported.slice(0, 6).flatMap((opp, index) => {
+      const key = keys[index];
+      const mon = opp ? dexLookup(opp.species, opp.form) : DEX_BY_I[mons[key]?.i];
+      if (!mon) return [];
+      const matches = k => available.has(k) && mons[k]?.i === mon.i;
+      const slotKey = matches(key) ? key : keys.find(matches);
+      if (slotKey) available.delete(slotKey);
+      return [{
+        slot: index + 1, name: mon.n, sprite: MON_IMG[mon.s],
+        level: opp?.level || (slotKey && getScaledMon(mons[slotKey]).lv),
+        open: () => openDexModal(mon.i, slotKey),
+      }];
+    });
+  }
+
   function pfUpdateLiveBar() {
+    liveOpponents.set(liveBattleRoster(_activeBattle));
     const locEl = document.getElementById('ls-live-loc');
     const seasonEl = document.getElementById('ls-season-pill');
     const bBtn = document.getElementById('ls-battle-btn');
     const tbBtn = document.getElementById('tb-live-battle');
     const tbTxt = document.getElementById('tb-lb-txt');
     const sPill = document.getElementById('ls-synced-pill');
-    if (locEl) locEl.textContent = PF.zoneId != null ? ('📍 ' + pfZoneName(PF.zoneId)) : 'Connected';
+    const zoneName = PF.zoneId != null ? pfZoneName(PF.zoneId) : 'Connected';
+    if (locEl) locEl.textContent = PF.zoneId != null ? '📍 ' + zoneName : zoneName;
+    const compactZone = document.getElementById('ls-zone-name');
+    if (compactZone) {
+      compactZone.textContent = zoneName.replace(/ \(.+\)$/, '');
+      compactZone.parentElement.title = 'Jump to ' + zoneName;
+    }
     if (seasonEl) {
       const sLbl = (PF.season != null && SEASON_LABELS[PF.season]) ? SEASON_LABELS[PF.season] : '';
       if (sLbl) {
@@ -2924,7 +2950,8 @@ export function initProfileEngine(deps) {
     }
     if (sPill) {
       if (_lsSessionSynced > 0) {
-        sPill.innerHTML = '<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg> ' + _lsSessionSynced + ' synced';
+        sPill.innerHTML = '<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg> ' + _lsSessionSynced + '<span class="synced-label"> synced</span>';
+        sPill.title = _lsSessionSynced + ' synced';
         sPill.hidden = false;
       } else {
         sPill.hidden = true;

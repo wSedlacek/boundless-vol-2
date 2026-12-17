@@ -3008,6 +3008,8 @@ def main() -> None:
                 ux0, uy0, ux1, uy1 = 0.0, 26.0, 58.0, 92.0
                 uw, uh = _crop_png_file(src_p, MAPS_DIR / 'z_37402.png', ux0, uy0, ux1, uy1, scale_up=1)
                 def _r14u_keep(p):
+                    if p.get('iz') == 375:  # Black Gate lies outside the lower map crop.
+                        return True
                     if p.get('k') == 'later' and 'Waterfall' in p.get('hm', ''):
                         return True
                     if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 66)', '→ Abundant Shrine'):
@@ -3829,13 +3831,18 @@ def main() -> None:
 
         def _adjust_split_dest(src_zid: int, dest_zid: int) -> int:
             """Ensure warps into split routes (Route 4, Route 20, Route 14) land on the physically adjacent half!"""
-            if dest_zid == 326 and src_zid in (32, 495):
+            if dest_zid == 326 and src_zid in (32, 51, 495):
                 return 32601  # Castelia -> Route 4 South
-            if dest_zid == 446 and src_zid == 448:
+            if dest_zid == 446 and src_zid in (447, 448):
                 return 44602  # Virbank City -> Route 20 East
-            if dest_zid == 374 and src_zid == 376:
-                return 37402  # Abundant Shrine -> Route 14 Upper Waterfall Plateau
+            if dest_zid == 374 and src_zid in (375, 376):
+                return 37402  # Black Gate / Abundant Shrine -> Route 14 Upper Waterfall Plateau
             return dest_zid
+
+        for room in interior_manifest:
+            for pin in room['pins']:
+                if pin.get('k') == 'warp' and pin.get('tz'):
+                    pin['tz'] = _adjust_split_dest(room['zid'], pin['tz'])
 
         # All major interiors/sanctuaries now have genuine rendered 3D maps in CHAPTER_MAP_SPECS!
         INTERIOR_TARGETS: dict[str, tuple[str, str]] = {}
