@@ -72,13 +72,14 @@ uint32_t c_hook_ow_wild_encounter(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
 
 __attribute__((used))
 void c_hook_actor_save_save(void* system, void* save) {
+    // ARM9 0x0200FC06 copies zone +0x0A to +0x10 and model +0x0C to +0x12.
     ((fn_actor_init)0x0200FB5Du)(save);
     uint32_t index = 0u;
     void* actor = (void*)0;
     uint8_t* entry = (uint8_t*)save;
     while (((fn_actor_iter_save)0x0200FDD9u)(system, &actor, &index) == 1u) {
         uint32_t moveFlags = *(const uint32_t*)((const uint8_t*)actor + 4u);
-        uint16_t modelId   = *(const uint16_t*)((const uint8_t*)actor + 10u);
+        uint16_t modelId   = *(const uint16_t*)((const uint8_t*)actor + 0x0Cu);
         if ((moveFlags & 0x00100000u) == 0u && (modelId & 0xF000u) != 0xE000u) {
             ((fn_actor_save_one)0x0200FBE5u)(actor, entry);
             entry += 0x50u;
@@ -91,7 +92,7 @@ void c_hook_actor_save_load(void* system, void* save) {
     uint8_t* entry = (uint8_t*)save;
     for (uint32_t i = 0u; i < 64u; i++, entry += 0x50u) {
         uint32_t flags   = *(const uint32_t*)(entry + 0u);
-        uint16_t modelId = *(const uint16_t*)(entry + 16u);
+        uint16_t modelId = *(const uint16_t*)(entry + 0x12u);
         if ((flags & 1u) != 0u && (modelId & 0xF000u) != 0xE000u) {
             void* actor = ((fn_actor_iter_load)0x0200FE11u)(system);
             ((fn_actor_load_one)0x0200FC85u)(actor, entry, system);
