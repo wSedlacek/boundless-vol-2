@@ -102,7 +102,8 @@ The extension must end by overlay 29 at `0x021922C0`. The ROM verifier
 compares the entire extension and checks the original trainer getters.
 `NOCROSSREFS_TO` prevents permanent code and data from referencing this
 temporary section. The switch hooks, shared damage code and battle memory
-stay resident. ArenaLo, Heap 1 and the Redux ability slot keep their addresses.
+stay resident. ArenaLo and Heap 1 keep their addresses. Redux ability handlers
+occupy the final 1,536 bytes of the payload slot starting at `0x0223E580`.
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)
 
