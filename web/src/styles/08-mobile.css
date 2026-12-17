@@ -606,6 +606,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .mart-dir-card { padding: 10px 10px; gap: 8px; }
   .mart-dir-hdr { flex-wrap: nowrap; align-items: center; gap: 6px; }
   .mart-dir-hdr-l { flex-direction: column; gap: 5px; }
+  .mart-dir-hdr-r { flex-direction: column; align-items: flex-end; gap: 4px; }
   .mart-dir-item { font-size: 11px; padding: 4px 7px; }
 
   /* Trainer's School Zero-Scroll Tables on Mobile */
