@@ -75,3 +75,19 @@ observations and random rolls fixed. The forecast must stay identical. Record
 the permitted moves, predicted hit count, candidate scores and rejection
 reason. Test the pure helpers first, then the hook inputs. A passing host test
 does not show which move the native script ultimately picks.
+
+## Follow-up on wasted turns
+
+[Yellow Legacy](yellow_legacy.md) records a status targeting bug. The
+[X and Y Legacy notes](xy_legacy.md) call out deliberate status use. The
+Boundless regression pair is Thunder Wave and Glare against Ground. Only
+Thunder Wave gets a type penalty. A second pair checks that an existing burn
+blocks sleep while leaving confusion available.
+
+The [Cascade White comparison](cascade_white_boundless.md) and the
+[optional Power Herb fight](../../docs/legacy_research/P3_FOLLOW_UP.md)
+suggest testing the conditions that make a tactic work. Host fixtures compare
+a fresh opening turn with a spent one, Meteor Beam with and without its Herb,
+and the last legal hazard layer with one extra attempt. These checks exercise
+forecasts and scoring rules. The optional trainer's actual move choice remains
+unobserved.

@@ -103,13 +103,18 @@ Q12 scale (`0x1000` = 1.0×), including:
 - The forecast, switch evaluator and battle display all check the target’s
   Air Balloon. Ground moves fail against it even with Mold Breaker.
   Gravity and Thousand Arrows bypass the Balloon. Earth Eater still blocks Ground attacks unless the attacker bypasses the ability.
-- Conditional 2×: Venoshock, Hex, Facade, Wake-Up Slap / Dream Eater, Brine,
+- Fake Out checks its opening flag. First Impression checks turns on the field.
+  Active damage and incoming coverage skip spent openers. Bench attackers get
+  a fresh opening turn. Dream Eater needs sleep and uses normal power.
+- Conditional 2×: Venoshock, Hex, Facade (poison, burn or paralysis), Wake-Up Slap, Brine,
   Acrobatics, Retaliate, Weather Ball (in weather), Payback / Avalanche /
   Revenge (if slower), Stomping Tantrum / Temper Flare (prior fail)
 - Knock Off 1.5× if the target’s item is removable
-- Charge moves: Solar Beam / Solar Blade / Electro Shot / Skull Bash / Sky
-  Attack / Meteor Beam — Power Herb / weather / ability shortcuts; deterministic
-  path amortizes two-turn risk (`0x0800`) instead of gambling
+- Power Herb gives all six modeled charge moves full immediate value.
+  Without it, Solar Beam and Solar Blade need sun and Electro Shot needs rain
+  for immediate damage. Chlorophyll alone cannot skip a charge turn.
+  Deterministic forecasts give Skull Bash, Sky Attack and Meteor Beam half
+  value without the Herb. Randomized forecasts retain their existing roll.
 - Multi-hit: 2-hit → 2×, triple → 3×, 2–5 hit → 3× (Skill Link → 5×)
 - Stored Power / Power Trip from positive stages; Hyper Beam / Giga Impact
   recharge penalty
@@ -201,6 +206,23 @@ falling back to the last alive party member when the preferred index is invalid.
 `Hook_AI_GuessAbility` returns the battle mon’s real ability, or 0 if Gastro
 Acid / suppression condition `0x10` is active. Scripts that branch on ability
 therefore see truth unless suppressed — not a random species ability table.
+
+## Avoiding wasted moves (opcode 81)
+
+Basic AI applies one 20-point penalty per evaluation, even if several checks
+agree. The native scripts still choose the move.
+
+- Pure, single-target condition moves check existing major status, duplicate
+  Yawn, confusion and Leech Seed, plus relevant type and ability immunities.
+  Glare works against Ground. Thunder Wave normally fails there. Corrosion
+  permits poisoning Steel and Poison targets. These checks leave damaging
+  moves with secondary effects and spread moves alone.
+- Reflect, Light Screen, Safeguard and Tailwind check the user's side.
+  Opposing hazards reach capacity at three layers of Spikes, two layers of
+  Toxic Spikes or one Stealth Rock. Earlier layers remain eligible.
+- Spent opening attacks and Dream Eater against an awake target also take
+  the penalty. These checks use current state and cannot anticipate a partner
+  putting the target to sleep later in the turn.
 
 ## Immunity / absorber eligibility (opcode 81)
 

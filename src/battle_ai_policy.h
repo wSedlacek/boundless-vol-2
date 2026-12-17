@@ -61,6 +61,19 @@ enum {
     BAI_WALL_MILD = 3,   /* maxDmg*4 < maxHP — needs turnsOut > 3 */
 };
 
+/* Native condition IDs used by single-purpose status moves. */
+enum {
+    BAI_PARALYSIS = 1, BAI_SLEEP = 2, BAI_BURN = 4, BAI_POISON = 5,
+    BAI_CONFUSION = 6, BAI_YAWN = 14, BAI_SEED = 18
+};
+int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
+                     uint32_t status, int already, uint32_t attacker, uint32_t defender);
+int bai_side_effect(uint32_t move);
+int bai_side_full(uint32_t effect, uint32_t layers);
+static inline int bai_opener(uint32_t move) {
+    return move == 252u /* Fake Out */ || move == 660u /* First Impression */;
+}
+
 /* Difficulty move-knowledge filter used by threat/category forecasts. */
 int bai_move_is_known(uint32_t difficulty, uint32_t pp, int revealed, int hidden_stab);
 

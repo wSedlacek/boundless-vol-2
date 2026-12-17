@@ -175,6 +175,31 @@ static void test_reveal_memory(void) {
 }
 
 int main(void) {
+    assert(bai_status_fails(86, 1, 1<<4, 0, 0, 0, 0));
+    assert(!bai_status_fails(137, 1, 1<<4, 0, 0, 0, 0));
+    assert(bai_status_fails(137, 1, 1<<12, 0, 0, 0, 0));
+    assert(bai_status_fails(92, 5, 1<<8, 0, 0, 0, 0));
+    assert(!bai_status_fails(92, 5, 1<<8, 0, 0, 212, 0));
+    assert(bai_status_fails(92, 5, 1<<3, 0, 0, 212, 17));
+    assert(bai_status_fails(261, 4, 1<<9, 0, 0, 0, 0));
+    assert(bai_status_fails(261, 4, 0, 1, 0, 0, 0));
+    assert(bai_status_fails(281, 14, 0, 5, 0, 0, 0));
+    assert(bai_status_fails(281, 14, 0, 0, 1, 0, 0));
+    assert(bai_status_fails(95, 2, 0, 0, 0, 0, 72));
+    assert(!bai_status_fails(109, 6, 0, 5, 0, 0, 0));
+    assert(bai_status_fails(109, 6, 0, 0, 1, 0, 0));
+    assert(bai_status_fails(73, 18, 1<<11, 0, 0, 0, 0));
+    assert(!bai_status_fails(73, 18, 0, 2, 0, 0, 0));
+    assert(bai_status_fails(73, 18, 0, 0, 1, 0, 0));
+    assert(bai_side_effect(33) == -1);
+    unsigned moves[] = {115, 113, 219, 366, 191, 390, 446};
+    int effects[] = {0, 1, 2, 4, 6, 7, 8};
+    unsigned caps[] = {1, 1, 1, 1, 3, 2, 1};
+    for (unsigned i=0; i<7; ++i) {
+        assert(bai_side_effect(moves[i]) == effects[i]);
+        assert(!bai_side_full(effects[i], caps[i]-1));
+        assert(bai_side_full(effects[i], caps[i]));
+    }
     assert(!bai_grounded(541, 0, 0));
     assert(bai_grounded(541, 1, 0));
     assert(bai_grounded(278, 0, 1));
@@ -266,6 +291,45 @@ int main(void) {
                            input=program, text=True, check=True)
             subprocess.run([str(binary)], check=True)
 
+    def test_conditional_power(self):
+        source = (ROOT / 'src/battle_ai.c').read_text()
+        enums = source[source.index('enum {'):source.index('};', source.index('ITEM_POWER_HERB')) + 2]
+        status = source[source.index('// Facade excludes'):source.index('// Brine:')]
+        charge = source[source.index('// SolarBeam / Solar Blade'):source.index('// 2-hit moves')]
+        program = r'''
+#include <assert.h>
+#include "battle_ai_policy.h"
+#define B2_CheckCondition(mon,cond) ((mon)==(cond))
+#define B2_GetBattleMonStatus(mon) (mon)
+#define B2_GetBattleMonHeldItem(mon) (mon)
+#define B2_ServerEvent_GetWeather(sf) (sf)
+#define B2_BattleRandRange(a,b) 99
+''' + enums + '''
+static unsigned scale(unsigned moveId, unsigned atk, unsigned def, unsigned sf) {
+    unsigned useRandomRoll = 0;
+''' + status + charge + '''
+    return 4096;
+}
+int main(void) {
+    assert(scale(138,0,0,0)==0 && scale(138,0,2,0)==4096);
+    assert(scale(358,0,0,0)==4096 && scale(358,0,2,0)==8192);
+    for (unsigned i=0; i<=5; ++i)
+        assert(scale(263,i,0,0)==((i==1 || i==4 || i==5) ? 8192 : 4096));
+    unsigned moves[] = {76,669,905,130,143,800};
+    for (unsigned i=0; i<6; ++i) {
+        assert(scale(moves[i],271,0,0)==4096);
+        assert(scale(moves[i],0,0,0)==(i<3 ? 0 : 2048));
+    }
+    assert(scale(76,0,0,1)==4096 && scale(669,0,0,2)==0);
+    assert(scale(905,0,0,1)==0 && scale(905,0,0,2)==4096);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'conditional'
+            subprocess.run(['clang', '-std=c11', '-I', str(ROOT / 'src'), '-x', 'c', '-', '-o', str(binary)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_switch_hooks_with_controlled_opponents(self):
         # Compile the actual switch decisions with the overlay calls replaced.
         source = (ROOT / 'src/battle_ai.c').read_text()
@@ -285,10 +349,13 @@ static int fixture_blocked, fixture_ability, fixture_move, fixture_pp, fixture_d
 #define B2_ExpandOpponents(sf,pos,ids) ((ids)[0]=0, 1)
 #define B2_GetBattleMonMoveCount(mon) 1
 #define B2_GetMonID(mon) 0
+static int fake_spent, asleep;
+#define B2_GetTurnsOnField(mon) (((uint16_t*)(mon))[0x146/2])
+#define B2_GetAdditionalConditionFlag(mon,i) fake_spent
 #define B2_GetMovePP(mon,i) fixture_pp
 #define B2_MoveGetID(mon,i) fixture_move
 #define B2_Unselectable(client,mon,id,msg) fixture_blocked
-#define B2_CheckCondition(mon,id) 0
+#define B2_CheckCondition(mon,id) ((id)==2 && asleep)
 #define B2_GetBattleMonStat(mon,id) fixture_ability
 #define B2_GetBattleMon(sf,id) foe
 #define B2_BattleRandRange(a,b) 1
@@ -301,21 +368,37 @@ static int fixture_blocked, fixture_ability, fixture_move, fixture_pp, fixture_d
 #define B2_ServerEvent_GetWeather(sf) 0
 #define ai_opp_move_is_known(sf,mon,i,m) bai_move_is_known(fixture_mode,fixture_pp,fixture_revealed,0)
 #define is_immune_by_ability(t,m,c) 0
-#define B2_GetPokeType(mon) TYPE_NORMAL
+static unsigned target_type, target_mode, move_quality, target_status;
+#define B2_GetPokeType(mon) target_type
+#define B2_GetBattleMonStatus(mon) target_status
+#define B2_PML_MoveGetParam(move,id) ((id)==1 ? move_quality : (id)==27 ? target_mode : (id)==11 ? 1 : 0)
 #define B2_PokeTypePair_GetType1(pair) (pair)
 #define B2_PokeTypePair_GetType2(pair) (pair)
 #define B2_PokeTypePair_IsMonotype(pair) 1
 #define calc_type_eff_vs_mon(t,m,a,d,g) ((t)==TYPE_ICE && (d)==TYPE_DRAGON ? 4 : 3)
 ''' + source[source.index('enum {'):source.index('};', source.index('MOVE_FLIP_TURN')) + 2]
-        for name in ['static int is_pivot_move(', 'static uint32_t should_switch_non_choiced(',
+        for name in ['static int attack_unavailable(', 'static int is_pivot_move(', 'static uint32_t should_switch_non_choiced(',
                      'static uint32_t converted_type(', 'static uint32_t incoming_type(',
-                     'static uint32_t incoming_effectiveness(']:
+                     'static uint32_t incoming_effectiveness(', 'static int status_wasted(']:
             program += '\n' + function(name)
         program += r'''
 int main(void) {
     void *server[3] = {0}, *client = server;
     foe[7] = foe[8] = 100;
     self[0x146/2] = 3;
+    target_type = TYPE_GROUND;
+    move_quality = 1;
+    assert(status_wasted(self, foe, 86, 0, 0));
+    assert(!status_wasted(self, foe, 137, 0, 0));
+    target_mode = 5; /* A second target may still be vulnerable. */
+    assert(!status_wasted(self, foe, 86, 0, 0));
+    target_mode = 0;
+    target_type = TYPE_NORMAL;
+    target_status = BAI_POISON;
+    assert(status_wasted(self, foe, 86, 0, 0));
+    move_quality = 4; /* Secondary paralysis is not the whole move. */
+    assert(!status_wasted(self, foe, 85, 0, 0));
+    target_status = 0;
     fixture_move = MOVE_PARTING_SHOT;
     fixture_pp = fixture_replacement = 1;
     assert(!should_switch_non_choiced(&client, self, foe));
@@ -353,6 +436,18 @@ int main(void) {
     fixture_pp = 0;
     assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
     fixture_pp = 2;
+    fixture_move = 252;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 4);
+    fake_spent = 1;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
+    fixture_move = 660;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 4);
+    foe[0x146/2] = 1;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
+    fixture_move = MOVE_DREAM_EATER;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 3);
+    asleep = 1;
+    assert(incoming_effectiveness(0, foe, self, TYPE_DRAGON, 0, 0) == 4);
     fixture_move = 89;
     assert(incoming_effectiveness(0, foe, self, TYPE_NORMAL, 541, 0) == 0);
     assert(incoming_effectiveness(0, foe, self, TYPE_NORMAL, 541, 1) == 3);

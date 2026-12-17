@@ -105,6 +105,9 @@ def main():
     for addr, signature in (
         (0x021B47B8, 'f0b585b0151c071c0e1c1c1c'),  # IsUnselectableMove
         (0x021A0380, 'f8b50d1c061c281c0621171c'),  # ServerEvent_GetMovePriority
+        (0x021BB3A4, '0149405a7047c04646010000'),  # BattleMon_GetTurnsOnField
+        (0x021BB3DC, '18b407220a404905090e0124'),  # GetAdditionalConditionFlag
+        (0x021ABE10, '10b5141c081cf1f7d1fa211c'),  # GetSideEffectLayers wrapper
         (0x021BBB14, '89004018c06970474018ac30'),  # condition and elapsed counter
         (0x021CE33C, '0fb400984107c005490f800e'),  # Condition_GetTurns
         (0x021D5A74, '011c0148014b1847e8d81d02'),  # IsFieldEffectActive + sField

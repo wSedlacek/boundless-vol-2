@@ -1,6 +1,50 @@
 /* Boundless AI policy rules — independently tested contracts. */
 #include "battle_ai_policy.h"
 
+/* Status effects have their own rules. Glare can paralyze a Ground type,
+ * and a failed secondary effect never invalidates a damaging attack. */
+int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
+                     uint32_t status, int already, uint32_t attacker, uint32_t defender) {
+    if (condition == BAI_SEED) return already || (types & (1u << 11)); /* Grass */
+    if (condition == BAI_CONFUSION) return already || defender == 20u; /* Own Tempo */
+    if (condition == BAI_YAWN) {
+        if (already) return 1;
+        condition = BAI_SLEEP;
+    }
+    switch (condition) {
+    case BAI_SLEEP:
+        return status || defender == 15u || defender == 72u; /* Insomnia, Vital Spirit */
+    case BAI_BURN:
+        return status || (types & (1u << 9)) || defender == 41u; /* Fire, Water Veil */
+    case BAI_POISON:
+        return status || defender == 17u || /* Immunity */
+               (attacker != 212u && (types & ((1u << 3) | (1u << 8)))); /* Corrosion */
+    case BAI_PARALYSIS:
+        return status || defender == 7u || (types & (1u << 12)) || /* Limber, Electric */
+               (move == 86u && (types & (1u << 4))); /* Thunder Wave vs Ground */
+    default:
+        return 0;
+    }
+}
+
+/* Return the native side-effect index, or -1 for unrelated moves. */
+int bai_side_effect(uint32_t move) {
+    switch (move) {
+    case 115: return 0; /* Reflect */
+    case 113: return 1; /* Light Screen */
+    case 219: return 2; /* Safeguard */
+    case 366: return 4; /* Tailwind */
+    case 191: return 6; /* Spikes */
+    case 390: return 7; /* Toxic Spikes */
+    case 446: return 8; /* Stealth Rock */
+    default: return -1;
+    }
+}
+
+int bai_side_full(uint32_t effect, uint32_t layers) {
+    return layers >= (effect == 6 ? 3u : effect == 7 ? 2u : 1u);
+}
+
 int bai_move_is_known(uint32_t difficulty, uint32_t pp, int revealed, int hidden_stab) {
     if (pp == 0u) return 0;
     if (difficulty >= BAI_DIFF_CHALLENGE) return 1;
@@ -162,8 +206,7 @@ void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_s
                     int first_next_turn, uint32_t pp) {
     if (!pp || damage <= 0) return;
     int32_t now = (status_setup && move == 389u /* Sucker Punch */) ? 0 : damage;
-    int32_t next = first_next_turn && move != 252u /* Fake Out */ &&
-                   move != 660u /* First Impression */ ? damage : 0;
+    int32_t next = first_next_turn && !bai_opener(move) ? damage : 0;
     if (now + hits[1] > hits[2]) hits[2] = now + hits[1];
     if (next + hits[0] > hits[2]) hits[2] = next + hits[0];
     if (pp > 1 && now + next > hits[2]) hits[2] = now + next;

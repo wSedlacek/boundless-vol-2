@@ -85,6 +85,7 @@ typedef void     (*fn_calc_damage)(void*, void*, void*, void*, uint32_t, uint32_
 #define B2_IsFainted                     ((fn_u32_ptr)0x021BB369)
 #define B2_CanPokemonBattle              ((fn_u32_ptr)0x021BB37D)
 #define B2_GetTurnFlag                   ((fn_u32_ptr_u32)0x021BB3B1)
+#define B2_GetTurnsOnField              ((fn_u32_ptr)0x021BB3A5)
 #define B2_GetAdditionalConditionFlag    ((fn_u32_ptr_u32)0x021BB3DD)
 #define B2_GetHPRatio                    ((fn_i32_ptr)0x021BB445)
 #define B2_GetBattleMonStatus            ((fn_u32_ptr)0x021BBAA9)
@@ -362,7 +363,8 @@ static int move_in_table(const uint16_t* tbl, uint32_t count, uint32_t moveId) {
 
 static int has_mold_breaker(void* mon) {
     int32_t abil = B2_GetBattleMonStat(mon, 0x11);
-    return (abil == ABIL_MOLD_BREAKER || abil == ABIL_TERAVOLT || abil == ABIL_TURBOBLAZE);
+    return (abil == ABIL_MOLD_BREAKER || abil == ABIL_TERAVOLT || abil == ABIL_TURBOBLAZE) &&
+           !B2_CheckCondition(mon, 0x10);
 }
 
 static int is_ally_fainted_last_turn(void* sf, uint32_t monID) {
@@ -467,6 +469,13 @@ static uint32_t resolve_variable_bp(void* sf, void* atk, void* def, uint32_t mov
     return bp;
 }
 
+// Use the same prerequisite as each move handler for active battlers.
+static int attack_unavailable(void* atk, void* def, uint32_t move) {
+    if (move == 252u /* Fake Out */) return B2_GetAdditionalConditionFlag(atk, 0);
+    if (move == 660u /* First Impression */) return B2_GetTurnsOnField(atk) > 0;
+    return move == MOVE_DREAM_EATER && !B2_CheckCondition(def, BAI_SLEEP);
+}
+
 // Returns fixed-point Q12 power scale (0x1000 = 1.0x) for special damage-scaling moves
 static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t moveId, uint32_t useRandomRoll) {
     // Flail / Reversal: scale based on attacker HP ratio (Q12 * 100; 100% = 0x64000)
@@ -498,13 +507,15 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
         return (B2_GetBattleMonStatus(def) != 0) ? 0x2000 : 0x1000;
     }
 
-    // Facade: 2x if attacker has major status
+    // Facade excludes sleep and freeze.
     if (moveId == MOVE_FACADE) {
-        return (B2_GetBattleMonStatus(atk) != 0) ? 0x2000 : 0x1000;
+        uint32_t status = B2_GetBattleMonStatus(atk);
+        return (status == BAI_PARALYSIS || status == BAI_BURN || status == BAI_POISON) ? 0x2000 : 0x1000;
     }
 
-    // Wake-Up Slap / Dream Eater: 2x if target asleep
-    if (moveId == MOVE_WAKE_UP_SLAP || moveId == MOVE_DREAM_EATER) {
+    // Dream Eater requires sleep but never receives Wake-Up Slap's bonus.
+    if (moveId == MOVE_DREAM_EATER) return B2_CheckCondition(def, 2) ? 0x1000 : 0;
+    if (moveId == MOVE_WAKE_UP_SLAP) {
         return B2_CheckCondition(def, 2) ? 0x2000 : 0x1000;
     }
 
@@ -515,7 +526,7 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
 
     // Acrobatics: 2x if no held item or Flying Gem
     if (moveId == MOVE_ACROBATICS) {
-        int16_t item = *(int16_t*)((uint8_t*)atk + 0x12);
+        uint32_t item = B2_GetBattleMonHeldItem(atk);
         return (item == 0 || item == ITEM_FLYING_GEM) ? 0x2000 : 0x1000;
     }
 
@@ -545,23 +556,22 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
     // SolarBeam / Solar Blade: 0x1000 in sun or with Power Herb, else treat as 0 (2-turn risk)
     if (moveId == MOVE_SOLARBEAM || moveId == MOVE_SOLAR_BLADE) {
         if (B2_ServerEvent_GetWeather(sf) == 1) return 0x1000;
-        int16_t item = *(int16_t*)((uint8_t*)atk + 0x12);
+        uint32_t item = B2_GetBattleMonHeldItem(atk);
         if (item == ITEM_POWER_HERB) return 0x1000;
-        int32_t abil = B2_GetBattleMonStat(atk, 0x11);
-        if (abil == ABIL_CHLOROPHYLL || abil == ABIL_SOLAR_POWER || abil == ABIL_FLOWER_GIFT) return 0x1000;
+        // Sun-related abilities do not remove a charge turn on their own.
         return 0;
     }
 
     // Electro Shot: 1-turn in rain or with Power Herb
     if (moveId == MOVE_ELECTRO_SHOT) {
         if (B2_ServerEvent_GetWeather(sf) == 2) return 0x1000;
-        int16_t item = *(int16_t*)((uint8_t*)atk + 0x12);
+        uint32_t item = B2_GetBattleMonHeldItem(atk);
         return (item == ITEM_POWER_HERB) ? 0x1000 : 0;
     }
 
     // Other 2-turn charge moves (Skull Bash, Sky Attack, Meteor Beam)
     if (moveId == MOVE_SKULL_BASH || moveId == MOVE_SKY_ATTACK || moveId == MOVE_METEOR_BEAM) {
-        int16_t item = *(int16_t*)((uint8_t*)atk + 0x12);
+        uint32_t item = B2_GetBattleMonHeldItem(atk);
         if (item == ITEM_POWER_HERB) return 0x1000;
         if (useRandomRoll == 0u) return 0x0800; // Deterministic amortized 2-turn value
         return (B2_BattleRandRange(0, 100) < 60) ? 0x1000 : 0;
@@ -637,6 +647,10 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
     void* def = B2_GetPokeParam(pokeCon, defID);
     int32_t atkAbil = B2_GetBattleMonStat(atk, 0x11);
     int moldBreaker = has_mold_breaker(atk);
+
+    // This flag belongs to the current field stint. Bench candidates get a
+    // fresh opening turn, so do not put this check in the shared BP scaler.
+    if (attack_unavailable(atk, def, moveId)) return 0;
 
     // Fixed-damage moves
     if (moveId == MOVE_NIGHT_SHADE || moveId == MOVE_SEISMIC_TOSS || moveId == MOVE_PSYWAVE) {
@@ -717,7 +731,7 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
 
     // Techno Blast dynamic drive type
     if (moveId == MOVE_TECHNO_BLAST) {
-        int16_t item = *(int16_t*)((uint8_t*)atk + 0x12);
+        uint32_t item = B2_GetBattleMonHeldItem(atk);
         if (item == ITEM_CHILL_DRIVE)      { moveParam[6] = TYPE_ICE;      proxyMove = 58; }
         else if (item == ITEM_DOUSE_DRIVE) { moveParam[6] = TYPE_WATER;    proxyMove = 57; }
         else if (item == ITEM_BURN_DRIVE)  { moveParam[6] = TYPE_FIRE;     proxyMove = 53; }
@@ -864,6 +878,7 @@ static uint32_t incoming_effectiveness(void* sf, void* enemy, void* candidate,
     for (uint32_t i = 0; i < count; ++i) {
         uint32_t move = B2_MoveGetID(enemy, i);
         if (!ai_opp_move_is_known(sf, enemy, i, move) || !B2_PML_MoveIsDamaging(move)) continue;
+        if (attack_unavailable(enemy, candidate, move)) continue;
         known = 1;
         uint32_t type = converted_type(B2_PML_MoveGetType(move), ability);
         if (move == MOVE_WEATHER_BALL) {
@@ -1123,7 +1138,7 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
     uint32_t oppCount = B2_ExpandOpponents(sf, (int32_t)(pos | 0x100u), oppIDs);
 
     // Turns on field stored at BattleMon + 0x146
-    int16_t turnsOut = *(int16_t*)((uint8_t*)selfMon + 0x146);
+    int16_t turnsOut = B2_GetTurnsOnField(selfMon);
 
     // Don't hard-switch if we already have a usable pivot move (PP > 0, and non-immune if damaging)
     uint32_t moveCnt = B2_GetBattleMonMoveCount(selfMon);
@@ -1556,6 +1571,22 @@ static int is_opponent_targeting_move(uint32_t moveId) {
     return (tgt == 0 || tgt == 3 || tgt == 4 || tgt == 5 || tgt == 9 || tgt == 13);
 }
 
+/* Restrict the new status penalty to a single opposing target. Another
+ * target may still be vulnerable to a spread move. Allies have separate scripts. */
+static int status_wasted(void* atk, void* def, uint32_t move, uint32_t atkAbility, uint32_t defAbility) {
+    if (B2_PML_MoveGetParam(move, 1) != 1u || B2_PML_MoveGetParam(move, 27) != 0u) return 0;
+    uint32_t condition = B2_PML_MoveGetParam(move, 11);
+    if (condition != BAI_PARALYSIS && condition != BAI_SLEEP && condition != BAI_BURN &&
+        condition != BAI_POISON && condition != BAI_CONFUSION && condition != BAI_YAWN &&
+        condition != BAI_SEED) return 0;
+    uint32_t pair = B2_GetPokeType(def);
+    uint32_t types = (1u << B2_PokeTypePair_GetType1(pair)) | (1u << B2_PokeTypePair_GetType2(pair));
+    if (B2_CheckCondition(atk, 0x10)) atkAbility = 0;
+    if (has_mold_breaker(atk) || B2_CheckCondition(def, 0x10)) defAbility = 0;
+    return bai_status_fails(move, condition, types, B2_GetBattleMonStatus(def),
+                            B2_CheckCondition(def, condition), atkAbility, defAbility);
+}
+
 // op 81 (0x51): IfTargetIsAlly — runs as the entry instruction of Basic AI (a/1/6/9[0] @ 0x0000).
 // When evaluating an opponent-targeting move in Basic AI (ai[0x45] == 0), penalize moves
 // that are absorbed or nullified by the defender's ability / powder immunity — covering BOTH
@@ -1570,13 +1601,21 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
     uint32_t atkSide = (uint32_t)(ai[0x94] & 1u);
     uint32_t defSide = (uint32_t)(ai[0x95] & 1u);
 
-    if (ai[0x45] == 0 && atkSide != defSide) {
+    if (ai[0x45] == 0) {
         void* atk = *(void**)(ai + 0xBC);
         void* def = *(void**)(ai + 0xC0);
         uint32_t moveId = (uint32_t)(*(uint16_t*)(ai + 2));
         uint32_t slot = (uint32_t)ai[1];
 
-        if (atk && def && moveId != 0 && slot < 4 && is_opponent_targeting_move(moveId)) {
+        int blocked = 0;
+        int effect = bai_side_effect(moveId);
+        if (atk && effect >= 0 && slot < 4) {
+            void* sf = *(void**)(ai + 0xB4);
+            // Side screens protect the user. Hazards go on the opposing side.
+            uint32_t side = atkSide ^ (effect >= 6);
+            blocked = bai_side_full(effect, B2_GetSideConditionCount(sf, side, effect));
+        } else if (atk && def && atkSide != defSide && moveId && slot < 4 &&
+                   is_opponent_targeting_move(moveId)) {
             int isDamaging = (B2_PML_MoveIsDamaging(moveId) != 0);
             uint32_t moveType = B2_PML_MoveGetType(moveId);
             int32_t atkAbil = B2_GetBattleMonStat(atk, 0x11);
@@ -1599,17 +1638,18 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
             if (moveType == TYPE_GROUND && (defAbil == ABIL_LEVITATE || defAbil == ABIL_EELEVATE) &&
                 bai_ground_hits_air(moveId, B2_GetBattleMonHeldItem(def) & 0xffffu, bai_gravity()))
                 defAbil = 0;
-            int blocked = bai_status_or_damage_blocked(
+            blocked = attack_unavailable(atk, def, moveId) ||
+                      (!isDamaging && status_wasted(atk, def, moveId, atkAbil, defAbil)) ||
+                      bai_status_or_damage_blocked(
                 moveType, isDamaging, powder,
                 (int8_t)B2_PML_MoveGetParam(moveId, 6) > 0,
                 (uint32_t)defAbil, goggles, has_mold_breaker(atk),
                 B2_CheckCondition(def, 0x10) != 0,
                 ai_is_sound_or_bulletproof_blocked(moveId, (uint32_t)defAbil));
-
-            if (blocked) {
-                int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);
-                *scorePtr = bai_apply_immunity_score_penalty(*scorePtr, 1);
-            }
+        }
+        if (blocked) {
+            int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);
+            *scorePtr = bai_apply_immunity_score_penalty(*scorePtr, 1);
         }
     }
 

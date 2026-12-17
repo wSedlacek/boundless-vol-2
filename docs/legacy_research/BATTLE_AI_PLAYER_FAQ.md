@@ -14,6 +14,18 @@ The prediction hooks use battle state and moves the difficulty setting allows th
 
 All three ignore moves with no PP remaining. Battle Scan lets you check the opponent’s moves and ability. In Normal and Challenge, plan around held berries and switching because you cannot use a bag cure in a trainer battle.
 
+## Will trainers keep trying the same status move or hazard?
+
+Trainers score a move lower when it would waste a turn. For example, a trainer
+can still add a third layer of Spikes, but a fourth gets a penalty. A Ground
+type can block Thunder Wave and still be paralyzed by Glare. A burned Pokémon
+can still be confused. These checks influence the choice without guaranteeing
+what the trainer will do.
+
+Fake Out and First Impression become threats again when the user switches back
+in. Solar Beam still needs a charge turn outside sun unless the user has a
+Power Herb, even with Chlorophyll.
+
 ## How does the opponent estimate Speed?
 
 The knockout forecast projects Speed after a boost. For example, a successful Aqua Step raises a Speed of 100 to 150. Against Speed 120, the forecast changes from two incoming hits to one. That example assumes both attacks have normal priority. A revealed Ice Shard can still land twice. The forecast checks whether Trick Room will last through the next turn and assumes the boost succeeds.
