@@ -1,0 +1,24 @@
+name: Localization
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  localization:
+    name: Translation completeness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: oven-sh/setup-bun@v2
+      - run: python3 tools/guide/export_web_data.py --unpack --web web
+      - run: bun install --frozen-lockfile
+        working-directory: web
+      - run: bun run i18n:test && bun run i18n:check
+        working-directory: web

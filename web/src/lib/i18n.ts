@@ -20,7 +20,7 @@ export const SUPPORTED_LANGS: ReadonlyArray<{ code: GuideLang; label: string }> 
   { code: 'ja', label: '日本語' },
 ];
 
-const DICT: Record<string, Record<GuideLang, string>> = {
+export const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.walkthrough': { en: 'Walkthrough', fr: 'Aventure', it: 'Guida', es: 'Guía', ja: '攻略' },
   'nav.reference': { en: 'Reference', fr: 'Référence', it: 'Riferimento', es: 'Referencia', ja: 'データ' },
   'nav.pokedex': { en: 'Pokédex', fr: 'Pokédex', it: 'Pokédex', es: 'Pokédex', ja: '図鑑' },

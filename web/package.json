@@ -8,7 +8,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "bun test"
+    "test": "bun test",
+    "i18n:extract": "python3 ../tools/guide/localization.py extract",
+    "i18n:check": "python3 ../tools/guide/localization.py check",
+    "i18n:translate": "python3 ../tools/guide/localization.py translate",
+    "i18n:evaluate": "python3 ../tools/guide/localization.py evaluate",
+    "i18n:approve": "python3 ../tools/guide/localization.py approve",
+    "i18n:apply": "python3 ../tools/guide/localization.py apply",
+    "i18n:test": "python3 -m unittest discover -s ../tools/guide -p test_localization.py"
   },
   "dependencies": {
     "jsqr": "^1.4.0"

@@ -234,7 +234,7 @@ export async function ensureLangPackLoaded(
   return prom;
 }
 
-function lookupSingleTerm(
+export function lookupSingleTerm(
   collapsed: string,
   lang: Exclude<GuideLang, 'en'>
 ): string | null {
@@ -378,10 +378,14 @@ export function lookupInstantTranslation(
 // Live Reversible Synchronous DOM Translator
 // Persist WeakMaps on globalThis so Vite HMR never drops original English snapshots
 // =========================================================================
+const localAttrs = ['placeholder', 'aria-label', 'title', 'alt'] as const;
+type LocalAttr = typeof localAttrs[number];
+const attrSelector = localAttrs.map(name => `[${name}]`).join(',');
+
 interface GlobalI18nMaps {
   originText: WeakMap<Text, string>;
   appliedLang: WeakMap<Text, GuideLang>;
-  originAttr: WeakMap<Element, Partial<Record<'placeholder', string>>>;
+  originAttr: WeakMap<Element, Partial<Record<LocalAttr, string>>>;
   appliedAttrLang: WeakMap<Element, GuideLang>;
 }
 const _g = globalThis as unknown as { __bb2I18nMaps?: GlobalI18nMaps };
@@ -390,7 +394,7 @@ const _maps: GlobalI18nMaps =
   (_g.__bb2I18nMaps = {
     originText: new WeakMap<Text, string>(),
     appliedLang: new WeakMap<Text, GuideLang>(),
-    originAttr: new WeakMap<Element, Partial<Record<'placeholder', string>>>(),
+    originAttr: new WeakMap<Element, Partial<Record<LocalAttr, string>>>(),
     appliedAttrLang: new WeakMap<Element, GuideLang>(),
   });
 const ORIGIN_TEXT = _maps.originText;
@@ -433,6 +437,30 @@ function isElementSkipped(el: Element | null): boolean {
   return false;
 }
 
+function translateAttributes(el: Element, lang: GuideLang): void {
+  // Form controls skip text traversal but still have translatable attributes.
+  if (isElementSkipped(el.parentElement) || el.matches('[data-no-translate], .no-i18n, .qx-lang')) return;
+  const originals = ORIGIN_ATTR.get(el) ?? {};
+  const previous = APPLIED_ATTR_LANG.get(el);
+  for (const name of localAttrs) {
+    const current = el.getAttribute(name);
+    if (current === null) {
+      delete originals[name];
+      continue;
+    }
+    const original = originals[name];
+    const expected = original && previous && previous !== 'en'
+      ? lookupInstantTranslation(original, previous) ?? original : original;
+    if (current !== expected) originals[name] = current;
+    const source = originals[name] ?? current;
+    const next = lang === 'en' || shouldSkipText(source.trim())
+      ? source : lookupInstantTranslation(source, lang) ?? source;
+    if (current !== next) el.setAttribute(name, next);
+  }
+  ORIGIN_ATTR.set(el, originals);
+  APPLIED_ATTR_LANG.set(el, lang);
+}
+
 function restoreElementAndChildrenToEnglish(root: Node): void {
   isApplying = true;
   try {
@@ -446,13 +474,7 @@ function restoreElementAndChildrenToEnglish(root: Node): void {
       APPLIED_LANG.set(node, 'en');
     }
     if (root instanceof Element || root instanceof Document) {
-      root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-        const orig = ORIGIN_ATTR.get(el);
-        if (orig?.placeholder !== undefined && el.getAttribute('placeholder') !== orig.placeholder) {
-          el.setAttribute('placeholder', orig.placeholder);
-        }
-        APPLIED_ATTR_LANG.set(el, 'en');
-      });
+      root.querySelectorAll(attrSelector).forEach(el => translateAttributes(el, 'en'));
     }
   } finally {
     isApplying = false;
@@ -505,25 +527,7 @@ function applyPackToTree(root: Node, lang: Exclude<GuideLang, 'en'>): void {
     }
 
     if (root instanceof Element || root instanceof Document) {
-      root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-        if (isElementSkipped(el)) return;
-        let origMap = ORIGIN_ATTR.get(el);
-        if (!origMap) {
-          origMap = {};
-          ORIGIN_ATTR.set(el, origMap);
-        }
-        const curPh = el.getAttribute('placeholder') || '';
-        if (origMap.placeholder === undefined) origMap.placeholder = curPh;
-        const origPh = origMap.placeholder.trim().replace(/\s+/g, ' ');
-        if (!origPh || shouldSkipText(origPh)) return;
-        const tr = lookupInstantTranslation(origPh, lang);
-        if (tr) {
-          if (el.getAttribute('placeholder') !== tr) el.setAttribute('placeholder', tr);
-        } else if (APPLIED_ATTR_LANG.get(el) && APPLIED_ATTR_LANG.get(el) !== lang) {
-          el.setAttribute('placeholder', origMap.placeholder);
-        }
-        APPLIED_ATTR_LANG.set(el, lang);
-      });
+      root.querySelectorAll(attrSelector).forEach(el => translateAttributes(el, lang));
     }
   } finally {
     isApplying = false;
@@ -553,7 +557,7 @@ function ensureObserverStarted(): void {
         scheduleTreeSync();
         return;
       }
-      if (m.type === 'attributes' && (m.attributeName === 'hidden' || m.attributeName === 'data-view')) {
+      if (m.type === 'attributes' && m.attributeName) {
         scheduleTreeSync();
         return;
       }
@@ -565,7 +569,7 @@ function ensureObserverStarted(): void {
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['hidden'],
+    attributeFilter: ['hidden', ...localAttrs],
   });
   mutObserver.observe(document.documentElement, {
     attributes: true,
