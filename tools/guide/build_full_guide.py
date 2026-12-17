@@ -11215,7 +11215,7 @@ def main() -> None:
       <div class="opt-col opt-col-rx">
         <div class="opt-col-ttl">Boundless Redux Upgrades</div>
         <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Enables instant text and instant HP/EXP bars across menus and battles.</span></div>
-        <div class="opt-row"><span class="opt-name">FAST SPEED <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs overworld movement and battle animations at snappy <b>2X</b> speed.</span></div>
+        <div class="opt-row"><span class="opt-name">FAST BATTLES <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs battle animations at snappy <b>2X</b> speed. Overworld movement stays at normal speed.</span></div>
         <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Toggles animated 3D battle backgrounds (<b>OFF</b> uses classic 2D Gen 5 arenas).</span></div>
         <div class="opt-row"><span class="opt-name">BATTLE INFO <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Shows compact 9×9 type badges, super-effective move &amp; target pills, and live catch-rate percentage right inside battle!</span></div>
         <div class="opt-row"><span class="opt-name">OVERWORLD ENC. <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc"><b>ON</b> spawns visible wild Pokémon roaming the field; switch <b>OFF</b> anytime for classic random tall-grass encounters.</span></div>

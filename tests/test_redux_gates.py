@@ -1085,6 +1085,10 @@ class TestReduxGates(unittest.TestCase):
         ov140_src = (Path(__file__).resolve().parents[1] / 'src/ov140_options.c').read_text(encoding='utf-8')
         self.assertNotIn('src_rows[num_rows++] = 11u', ov140_src, 'SPEED LEVEL row (11) must not appear in Options menu')
         self.assertNotIn('src_rows[num_rows++] = 12u', ov140_src, 'SHINY SPARKLE row (12) must not appear in Options menu')
+        self.assertIn('FAST BATTLES', ov140_src)
+        self.assertNotIn('flags |= 0x30u', ov140_src, 'FAST BATTLES must not set overworld speed bit 4')
+        rules_src = (Path(__file__).resolve().parents[1] / 'src/difficulty_rules.c').read_text(encoding='utf-8')
+        self.assertIn('(1u << 4)', rules_src, 'GetOptionFlags must mask Collection fast-overworld bit 4')
 
     def test_31_mega_evolution_parity(self):
         """Verify Law 8q: all 128 Mega forms synced across a/0/6/5[1017], a/0/1/6, a/0/1/8, and TML1."""
