@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import re
 import struct
 import sys
 from collections import defaultdict
@@ -100,110 +101,233 @@ NATURES = [
     "Calm", "Gentle", "Sassy", "Careful", "Quirky",
 ]
 
-# Unova & Johto interactive Town Map definitions (1000 x 640 normalized coordinates)
-# Each node links directly to Redux guide zone IDs, encounter tables, and region geography.
+# Unova & Johto interactive Town Map definitions.
+# Unova coordinates are the in-game marker pixel (x/256, y/168) as a percent.
+# Coordinates are percent-of-map × viewBox (1000 × 656 = 256:168 in-game town map ratio).
+# Unova positions track the real ROM town-map geography (same pin system as UNOVA_MAP_PINS).
+def _map_xy(xpct: float, ypct: float) -> dict[str, int]:
+    return {"x": int(round(xpct * 10.0)), "y": int(round(ypct * 6.56))}
+
+
+def _node(id_: str, name: str, xpct: float, ypct: float, type_: str, zids: list[int], match: list[str]) -> dict:
+    return {"id": id_, "name": name, **_map_xy(xpct, ypct), "type": type_, "zids": zids, "match": match}
+
+
 UNOVA_NODES = [
-    {"id": "aspertia", "name": "Aspertia City", "x": 118, "y": 540, "type": "city", "zids": [427], "match": ["Aspertia City"]},
-    {"id": "r19", "name": "Route 19", "x": 156, "y": 496, "type": "route", "zids": [437], "match": ["Route 19"]},
-    {"id": "floccesy", "name": "Floccesy Town", "x": 198, "y": 462, "type": "city", "zids": [439], "match": ["Floccesy Town", "Pledge Grove"]},
-    {"id": "r20", "name": "Route 20", "x": 248, "y": 476, "type": "route", "zids": [445], "match": ["Route 20"]},
-    {"id": "floccesy-ranch", "name": "Floccesy Ranch", "x": 226, "y": 414, "type": "dungeon", "zids": [446], "match": ["Floccesy Ranch"]},
-    {"id": "virbank", "name": "Virbank City", "x": 298, "y": 518, "type": "city", "zids": [448], "match": ["Virbank City"]},
-    {"id": "virbank-complex", "name": "Virbank Complex", "x": 312, "y": 572, "type": "dungeon", "zids": [456, 457], "match": ["Virbank Complex"]},
-    {"id": "castelia", "name": "Castelia City", "x": 468, "y": 498, "type": "city", "zids": [62, 64, 66, 77], "match": ["Castelia City"]},
-    {"id": "castelia-sewers", "name": "Castelia Sewers", "x": 424, "y": 532, "type": "dungeon", "zids": [461, 462, 463], "match": ["Castelia Sewers", "Relic Passage"]},
-    {"id": "r4", "name": "Route 4", "x": 468, "y": 432, "type": "route", "zids": [345], "match": ["Route 4"]},
-    {"id": "desert-resort", "name": "Desert Resort & Relic Castle", "x": 408, "y": 392, "type": "dungeon", "zids": [346, 348, 350], "match": ["Desert Resort", "Relic Castle"]},
-    {"id": "join-avenue", "name": "Join Avenue", "x": 468, "y": 374, "type": "landmark", "zids": [508], "match": ["Join Avenue"]},
-    {"id": "nimbasa", "name": "Nimbasa City", "x": 468, "y": 318, "type": "city", "zids": [96], "match": ["Nimbasa City", "Anville Town"]},
-    {"id": "r16", "name": "Route 16 & Lostlorn Forest", "x": 546, "y": 318, "type": "route", "zids": [387, 389], "match": ["Route 16", "Lostlorn Forest"]},
-    {"id": "r5", "name": "Route 5", "x": 392, "y": 318, "type": "route", "zids": [350], "match": ["Route 5"]},
-    {"id": "driftveil-bridge", "name": "Driftveil Drawbridge", "x": 334, "y": 318, "type": "route", "zids": [243], "match": ["Driftveil Drawbridge"]},
-    {"id": "driftveil", "name": "Driftveil City & PWT", "x": 274, "y": 318, "type": "city", "zids": [123, 500], "match": ["Driftveil City", "World Tournament", "Clay Tunnel"]},
-    {"id": "r6", "name": "Route 6 & Mistralton Cave", "x": 236, "y": 266, "type": "route", "zids": [357, 358], "match": ["Route 6", "Mistralton Cave"]},
-    {"id": "chargestone", "name": "Chargestone Cave", "x": 208, "y": 218, "type": "dungeon", "zids": [209], "match": ["Chargestone Cave"]},
-    {"id": "mistralton", "name": "Mistralton City", "x": 208, "y": 162, "type": "city", "zids": [146], "match": ["Mistralton City"]},
-    {"id": "r7", "name": "Route 7 & Celestial Tower", "x": 278, "y": 134, "type": "route", "zids": [365, 368], "match": ["Route 7", "Celestial Tower"]},
-    {"id": "twist-mountain", "name": "Twist Mountain", "x": 344, "y": 114, "type": "dungeon", "zids": [218], "match": ["Twist Mountain"]},
-    {"id": "icirrus", "name": "Icirrus City & Dragonspiral", "x": 344, "y": 64, "type": "city", "zids": [163, 224], "match": ["Icirrus City", "Dragonspiral Tower"]},
-    {"id": "r8", "name": "Route 8 & Moor of Icirrus", "x": 420, "y": 90, "type": "route", "zids": [370], "match": ["Route 8", "Moor of Icirrus"]},
-    {"id": "tubeline", "name": "Tubeline Bridge", "x": 490, "y": 90, "type": "route", "zids": [250], "match": ["Tubeline Bridge"]},
-    {"id": "r9", "name": "Route 9", "x": 552, "y": 90, "type": "route", "zids": [374], "match": ["Route 9"]},
-    {"id": "opelucid", "name": "Opelucid City", "x": 612, "y": 90, "type": "city", "zids": [174], "match": ["Opelucid City"]},
-    {"id": "r11", "name": "Route 11", "x": 686, "y": 90, "type": "route", "zids": [376], "match": ["Route 11"]},
-    {"id": "village-bridge", "name": "Village Bridge", "x": 746, "y": 106, "type": "route", "zids": [253], "match": ["Village Bridge"]},
-    {"id": "r12", "name": "Route 12", "x": 798, "y": 124, "type": "route", "zids": [378], "match": ["Route 12"]},
-    {"id": "lacunosa", "name": "Lacunosa Town", "x": 850, "y": 134, "type": "city", "zids": [266], "match": ["Lacunosa Town"]},
-    {"id": "r13", "name": "Route 13 & Giant Chasm", "x": 886, "y": 190, "type": "dungeon", "zids": [381, 256], "match": ["Route 13", "Giant Chasm"]},
-    {"id": "lentimas", "name": "Lentimas Town & Strange House", "x": 674, "y": 212, "type": "city", "zids": [474, 475], "match": ["Lentimas Town", "Strange House"]},
-    {"id": "reversal-mtn", "name": "Reversal Mountain", "x": 756, "y": 236, "type": "dungeon", "zids": [465], "match": ["Reversal Mountain"]},
-    {"id": "undella", "name": "Undella Town & Bay", "x": 844, "y": 258, "type": "city", "zids": [275, 278], "match": ["Undella Town", "Undella Bay", "Abyssal Ruins"]},
-    {"id": "r14", "name": "Route 14 & Abundant Shrine", "x": 818, "y": 328, "type": "route", "zids": [383, 261], "match": ["Route 14", "Abundant Shrine"]},
-    {"id": "black-city", "name": "Black City / White Forest", "x": 768, "y": 374, "type": "city", "zids": [283, 284], "match": ["Black City", "White Forest", "Black Tower", "White Treehollow"]},
-    {"id": "r15", "name": "Route 15 & Marvelous Bridge", "x": 668, "y": 344, "type": "route", "zids": [385], "match": ["Route 15", "Marvelous Bridge"]},
-    {"id": "r21", "name": "Route 21 & Seaside Cave", "x": 918, "y": 244, "type": "dungeon", "zids": [495], "match": ["Route 21", "Seaside Cave"]},
-    {"id": "humilau", "name": "Humilau City", "x": 932, "y": 152, "type": "city", "zids": [503], "match": ["Humilau City"]},
-    {"id": "r22", "name": "Route 22", "x": 872, "y": 82, "type": "route", "zids": [504], "match": ["Route 22"]},
-    {"id": "r23", "name": "Route 23", "x": 738, "y": 54, "type": "route", "zids": [505], "match": ["Route 23"]},
-    {"id": "victory-road", "name": "Victory Road & Pokémon League", "x": 656, "y": 40, "type": "landmark", "zids": [515, 516, 517], "match": ["Victory Road", "Pokémon League"]},
-    {"id": "striaton", "name": "Striaton / Nacrene / Nuvema (East Unova)", "x": 644, "y": 490, "type": "city", "zids": [6, 20, 32, 46], "match": ["Striaton City", "Nacrene City", "Nuvema Town", "Accumula", "Pinwheel Forest", "Dreamyard", "Route 1", "Route 2", "Route 3", "Route 17", "Route 18", "P2 Laboratory"]},
+    _node("aspertia", "Aspertia City", 5.47, 91.07, "city", [427], ["Aspertia City"]),
+    _node("r19", "Route 19", 5.47, 83.33, "route", [437], ["Route 19"]),
+    _node("floccesy", "Floccesy Town", 12.89, 75.6, "city", [439], ["Floccesy Town", "Pledge Grove"]),
+    _node("r20", "Route 20", 19.92, 75.6, "route", [445], ["Route 20"]),
+    _node("floccesy-ranch", "Floccesy Ranch", 16.02, 70.24, "dungeon", [446], ["Floccesy Ranch"]),
+    _node("virbank", "Virbank City", 26.95, 75.6, "city", [448], ["Virbank City"]),
+    _node("virbank-complex", "Virbank Complex", 28.91, 86.31, "dungeon", [456, 457], ["Virbank Complex"]),
+    _node("castelia", "Castelia City", 51.56, 77.38, "city", [62, 64, 66, 77], ["Castelia City"]),
+    _node("castelia-sewers", "Castelia Sewers", 45.7, 72.62, "dungeon", [461, 462, 463], ["Castelia Sewers", "Relic Passage"]),
+    _node("r4", "Route 4", 51.56, 69.64, "route", [345], ["Route 4"]),
+    _node("desert-resort", "Desert Resort & Relic Castle", 44.92, 61.9, "dungeon", [346, 348, 350], ["Desert Resort", "Relic Castle"]),
+    _node("join-avenue", "Join Avenue", 51.56, 61.9, "landmark", [508], ["Join Avenue"]),
+    _node("nimbasa", "Nimbasa City", 51.56, 54.17, "city", [96], ["Nimbasa City", "Anville Town"]),
+    _node("r16", "Route 16 & Lostlorn Forest", 57.03, 50.0, "route", [387, 389], ["Route 16", "Lostlorn Forest"]),
+    _node("r5", "Route 5", 34.38, 54.17, "route", [350], ["Route 5"]),
+    _node("driftveil-bridge", "Driftveil Drawbridge", 40.62, 53.57, "route", [243], ["Driftveil Drawbridge"]),
+    _node("driftveil", "Driftveil City & PWT", 28.91, 54.17, "city", [123, 500], ["Driftveil City", "World Tournament", "Clay Tunnel"]),
+    _node("r6", "Route 6 & Mistralton Cave", 25.0, 42.26, "route", [357, 358], ["Route 6", "Mistralton Cave"]),
+    _node("chargestone", "Chargestone Cave", 16.41, 47.62, "dungeon", [209], ["Chargestone Cave"]),
+    _node("mistralton", "Mistralton City", 15.62, 39.88, "city", [146], ["Mistralton City"]),
+    _node("r7", "Route 7 & Celestial Tower", 21.09, 29.76, "route", [365, 368], ["Route 7", "Celestial Tower"]),
+    _node("twist-mountain", "Twist Mountain", 28.12, 32.14, "dungeon", [218], ["Twist Mountain"]),
+    _node("icirrus", "Icirrus City & Dragonspiral", 28.91, 25.6, "city", [163, 224], ["Icirrus City", "Dragonspiral Tower"]),
+    _node("r8", "Route 8 & Moor of Icirrus", 34.38, 21.43, "route", [370], ["Route 8", "Moor of Icirrus"]),
+    _node("tubeline", "Tubeline Bridge", 40.62, 25.0, "route", [250], ["Tubeline Bridge"]),
+    _node("r9", "Route 9", 46.88, 25.6, "route", [374], ["Route 9"]),
+    _node("opelucid", "Opelucid City", 51.56, 25.6, "city", [174], ["Opelucid City"]),
+    _node("r11", "Route 11", 57.03, 25.6, "route", [376], ["Route 11"]),
+    _node("village-bridge", "Village Bridge", 62.5, 25.0, "route", [253], ["Village Bridge"]),
+    _node("r12", "Route 12", 68.75, 25.6, "route", [378], ["Route 12"]),
+    _node("lacunosa", "Lacunosa Town", 74.22, 25.6, "city", [266], ["Lacunosa Town"]),
+    _node("r13", "Route 13 & Giant Chasm", 80.86, 32.74, "dungeon", [381, 256], ["Route 13", "Giant Chasm"]),
+    _node("lentimas", "Lentimas Town & Strange House", 73.05, 39.88, "city", [474, 475], ["Lentimas Town", "Strange House"]),
+    _node("reversal-mtn", "Reversal Mountain", 80.47, 39.88, "dungeon", [465], ["Reversal Mountain"]),
+    _node("undella", "Undella Town & Bay", 87.5, 39.88, "city", [275, 278], ["Undella Town", "Undella Bay", "Abyssal Ruins"]),
+    _node("r14", "Route 14 & Abundant Shrine", 76.95, 45.83, "route", [383, 261], ["Route 14", "Abundant Shrine"]),
+    _node("black-city", "Black City / White Forest", 74.22, 54.17, "city", [283, 284], ["Black City", "White Forest", "Black Tower", "White Treehollow"]),
+    _node("r15", "Route 15 & Marvelous Bridge", 64.45, 54.17, "route", [385], ["Route 15", "Marvelous Bridge"]),
+    _node("r21", "Route 21 & Seaside Cave", 91.8, 31.55, "dungeon", [495], ["Route 21", "Seaside Cave"]),
+    _node("humilau", "Humilau City", 91.8, 21.43, "city", [503], ["Humilau City"]),
+    _node("r22", "Route 22", 81.25, 21.43, "route", [504], ["Route 22"]),
+    _node("r23", "Route 23", 76.56, 15.48, "route", [505], ["Route 23"]),
+    _node("victory-road", "Victory Road & Pokémon League", 66.41, 8.93, "landmark", [515, 516, 517], ["Victory Road", "Pokémon League"]),
+    _node("striaton", "Striaton / Nacrene / Nuvema (East Unova)", 89.06, 70.24, "city", [6, 20, 32, 46], ["Striaton City", "Nacrene City", "Nuvema Town", "Accumula", "Pinwheel Forest", "Dreamyard", "Route 1", "Route 2", "Route 3", "Route 17", "Route 18", "P2 Laboratory"]),
 ]
 
+# Which in-game Town Map marker each Unova node sits on (sizes the selection cursor).
+UNOVA_MARKS = {
+    "aspertia": "city",
+    "r19": "route",
+    "floccesy": "city",
+    "r20": "route",
+    "floccesy-ranch": "square",
+    "virbank": "city",
+    "virbank-complex": "square",
+    "castelia": "city",
+    "castelia-sewers": "route",
+    "r4": "route",
+    "desert-resort": "square",
+    "join-avenue": "small",
+    "nimbasa": "city",
+    "r16": "square",
+    "r5": "route",
+    "driftveil-bridge": "route",
+    "driftveil": "city",
+    "r6": "square",
+    "chargestone": "square",
+    "mistralton": "city",
+    "r7": "square",
+    "twist-mountain": "square",
+    "icirrus": "city",
+    "r8": "square",
+    "tubeline": "route",
+    "r9": "route",
+    "opelucid": "city",
+    "r11": "route",
+    "village-bridge": "route",
+    "r12": "route",
+    "lacunosa": "city",
+    "r13": "route",
+    "lentimas": "city",
+    "reversal-mtn": "square",
+    "undella": "city",
+    "r14": "square",
+    "black-city": "city",
+    "r15": "route",
+    "r21": "square",
+    "humilau": "city",
+    "r22": "square",
+    "r23": "route",
+    "victory-road": "city",
+    "striaton": "city",
+}
+
+# Edges rebuilt from MAPS_META warp pins (tz/th) + gate 1-hops. Manual only where the guide
+# has no rendered zone (Tubeline Bridge, Black City / White Forest) or an unresolved gate tz
+# (Humilau → Route 22). See derive_world_map_edges() for the regenerator.
 UNOVA_EDGES = [
-    ("aspertia", "r19"), ("r19", "floccesy"), ("floccesy", "floccesy-ranch"), ("floccesy", "r20"),
-    ("r20", "virbank"), ("virbank", "virbank-complex"), ("virbank", "castelia"),
-    ("castelia", "castelia-sewers"), ("castelia", "r4"), ("r4", "desert-resort"), ("r4", "join-avenue"),
-    ("join-avenue", "nimbasa"), ("nimbasa", "r16"), ("nimbasa", "r5"), ("r5", "driftveil-bridge"),
-    ("driftveil-bridge", "driftveil"), ("driftveil", "r6"), ("r6", "chargestone"), ("chargestone", "mistralton"),
-    ("mistralton", "r7"), ("r7", "twist-mountain"), ("twist-mountain", "icirrus"), ("icirrus", "r8"),
-    ("r8", "tubeline"), ("tubeline", "r9"), ("r9", "opelucid"), ("opelucid", "r11"), ("r11", "village-bridge"),
-    ("village-bridge", "r12"), ("r12", "lacunosa"), ("lacunosa", "r13"), ("r13", "undella"),
-    ("mistralton", "lentimas"), ("lentimas", "reversal-mtn"), ("reversal-mtn", "undella"),
-    ("undella", "r21"), ("r21", "humilau"), ("humilau", "r22"), ("r22", "r13"), ("r22", "r23"),
-    ("r23", "victory-road"), ("undella", "r14"), ("r14", "black-city"), ("black-city", "r15"),
-    ("r15", "r16"), ("castelia", "striaton"),
+    ("aspertia", "r19"),
+    ("r19", "floccesy"),
+    ("floccesy", "r20"),
+    ("floccesy-ranch", "r20"),  # Ranch sits on Route 20 West, not a direct town door
+    ("r20", "virbank"),
+    ("virbank", "virbank-complex"),
+    ("virbank", "castelia"),  # Ferry after Roxie
+    ("castelia", "castelia-sewers"),
+    ("castelia", "r4"),
+    ("castelia", "striaton"),  # Skyarrow Bridge / Pinwheel Forest
+    ("castelia-sewers", "desert-resort"),  # Relic Passage → Relic Castle
+    ("castelia-sewers", "driftveil"),  # Relic Passage → Driftveil / PWT
+    ("r4", "desert-resort"),
+    ("r4", "join-avenue"),
+    ("join-avenue", "nimbasa"),
+    ("nimbasa", "r5"),
+    ("nimbasa", "r16"),
+    ("r5", "driftveil-bridge"),
+    ("driftveil-bridge", "driftveil"),
+    ("driftveil", "r6"),
+    ("driftveil", "twist-mountain"),  # Clay Tunnel
+    ("r6", "chargestone"),
+    ("chargestone", "mistralton"),
+    ("mistralton", "r7"),
+    ("mistralton", "lentimas"),  # Mistralton Airport charter
+    ("r7", "twist-mountain"),
+    ("twist-mountain", "icirrus"),
+    ("icirrus", "r8"),
+    ("r8", "tubeline"),  # Bridge Gate (Tubeline not in MAPS_META)
+    ("tubeline", "r9"),
+    ("r9", "opelucid"),
+    ("opelucid", "r11"),
+    ("opelucid", "victory-road"),  # Route 10
+    ("r11", "village-bridge"),
+    ("village-bridge", "r12"),
+    ("r12", "lacunosa"),
+    ("lacunosa", "r13"),
+    ("r13", "undella"),
+    ("r13", "r22"),  # Giant Chasm cave mouths
+    ("r13", "r23"),
+    ("lentimas", "reversal-mtn"),
+    ("reversal-mtn", "undella"),
+    ("undella", "r14"),
+    ("undella", "r21"),
+    ("r14", "black-city"),  # Black Gate (Black City maps not in MAPS_META)
+    ("black-city", "r15"),
+    ("r15", "r16"),
+    ("r21", "humilau"),
+    ("humilau", "r22"),  # Humilau Bridge Gate (tz missing in MAPS_META)
+    ("r23", "victory-road"),
 ]
 
 JOHTO_NODES = [
-    {"id": "new-bark", "name": "New Bark Town", "x": 850, "y": 468, "type": "city", "zids": [], "match": ["New Bark"]},
-    {"id": "j-r29", "name": "Route 29", "x": 768, "y": 468, "type": "route", "zids": [], "match": ["Route 29"]},
-    {"id": "cherrygrove", "name": "Cherrygrove City", "x": 690, "y": 468, "type": "city", "zids": [], "match": ["Cherrygrove"]},
-    {"id": "j-r30", "name": "Route 30 & Dark Cave", "x": 690, "y": 388, "type": "route", "zids": [], "match": ["Route 30", "Dark Cave"]},
-    {"id": "j-r31", "name": "Route 31", "x": 632, "y": 330, "type": "route", "zids": [], "match": ["Route 31"]},
-    {"id": "violet", "name": "Violet City & Sprout Tower", "x": 556, "y": 330, "type": "city", "zids": [], "match": ["Violet City", "Sprout Tower"]},
-    {"id": "ruins-alph", "name": "Ruins of Alph", "x": 510, "y": 382, "type": "dungeon", "zids": [], "match": ["Ruins of Alph"]},
-    {"id": "j-r32", "name": "Route 32 & Union Cave", "x": 556, "y": 456, "type": "route", "zids": [], "match": ["Route 32", "Union Cave"]},
-    {"id": "j-r33", "name": "Route 33", "x": 516, "y": 546, "type": "route", "zids": [], "match": ["Route 33"]},
-    {"id": "azalea", "name": "Azalea Town & Slowpoke Well", "x": 456, "y": 546, "type": "city", "zids": [], "match": ["Azalea", "Slowpoke Well"]},
-    {"id": "ilex", "name": "Ilex Forest & Route 34", "x": 384, "y": 510, "type": "dungeon", "zids": [], "match": ["Ilex Forest", "Route 34"]},
-    {"id": "goldenrod", "name": "Goldenrod City", "x": 356, "y": 424, "type": "city", "zids": [], "match": ["Goldenrod"]},
-    {"id": "j-r35", "name": "Route 35 & National Park", "x": 356, "y": 344, "type": "route", "zids": [], "match": ["Route 35", "National Park"]},
-    {"id": "j-r36", "name": "Route 36 & Route 37", "x": 428, "y": 292, "type": "route", "zids": [], "match": ["Route 36", "Route 37"]},
-    {"id": "ecruteak", "name": "Ecruteak City & Bell / Burned Tower", "x": 442, "y": 218, "type": "city", "zids": [], "match": ["Ecruteak", "Burned Tower", "Bell Tower", "Tin Tower"]},
-    {"id": "j-r38", "name": "Route 38 & Route 39", "x": 324, "y": 218, "type": "route", "zids": [], "match": ["Route 38", "Route 39"]},
-    {"id": "olivine", "name": "Olivine City & Lighthouse", "x": 236, "y": 286, "type": "city", "zids": [], "match": ["Olivine"]},
-    {"id": "j-r40", "name": "Route 40 & Route 41 (Whirl Islands)", "x": 168, "y": 368, "type": "route", "zids": [], "match": ["Route 40", "Route 41", "Whirl Islands"]},
-    {"id": "cianwood", "name": "Cianwood City & Safari Zone", "x": 116, "y": 438, "type": "city", "zids": [], "match": ["Cianwood", "Safari Zone", "Route 47", "Route 48"]},
-    {"id": "j-r42", "name": "Route 42 & Mt. Mortar", "x": 546, "y": 218, "type": "dungeon", "zids": [], "match": ["Route 42", "Mt. Mortar", "Mount Mortar"]},
-    {"id": "mahogany", "name": "Mahogany Town", "x": 644, "y": 218, "type": "city", "zids": [], "match": ["Mahogany"]},
-    {"id": "lake-rage", "name": "Route 43 & Lake of Rage", "x": 644, "y": 134, "type": "landmark", "zids": [], "match": ["Route 43", "Lake of Rage"]},
-    {"id": "j-r44", "name": "Route 44 & Ice Path", "x": 738, "y": 218, "type": "dungeon", "zids": [], "match": ["Route 44", "Ice Path"]},
-    {"id": "blackthorn", "name": "Blackthorn City & Dragon's Den", "x": 818, "y": 218, "type": "city", "zids": [], "match": ["Blackthorn", "Dragon's Den"]},
-    {"id": "j-r45", "name": "Route 45 & Route 46", "x": 818, "y": 344, "type": "route", "zids": [], "match": ["Route 45", "Route 46"]},
-    {"id": "j-r27", "name": "Route 27 & Tohjo Falls", "x": 918, "y": 456, "type": "route", "zids": [], "match": ["Route 27", "Tohjo", "Route 26"]},
-    {"id": "indigo", "name": "Victory Road & Indigo Plateau", "x": 930, "y": 270, "type": "landmark", "zids": [], "match": ["Indigo Plateau", "Johto Victory"]},
-    {"id": "mt-silver", "name": "Route 28 & Mt. Silver", "x": 896, "y": 118, "type": "landmark", "zids": [], "match": ["Mt. Silver", "Mount Silver", "Route 28"]},
+    # Johto has no Black 2 town map; final pins come from build_johto_town_map.JOHTO_PINS (HG/SS Pokégear map).
+    _node("new-bark", "New Bark Town", 88, 62, "city", [], ["New Bark"]),
+    _node("j-r29", "Route 29", 78, 62, "route", [], ["Route 29"]),
+    _node("cherrygrove", "Cherrygrove City", 68, 64, "city", [], ["Cherrygrove"]),
+    _node("j-r30", "Route 30 & Dark Cave", 68, 50, "route", [], ["Route 30", "Dark Cave"]),
+    _node("j-r31", "Route 31", 60, 42, "route", [], ["Route 31"]),
+    _node("violet", "Violet City & Sprout Tower", 52, 42, "city", [], ["Violet City", "Sprout Tower"]),
+    _node("ruins-alph", "Ruins of Alph", 48, 50, "dungeon", [], ["Ruins of Alph"]),
+    _node("j-r32", "Route 32 & Union Cave", 52, 58, "route", [], ["Route 32", "Union Cave"]),
+    _node("j-r33", "Route 33", 46, 72, "route", [], ["Route 33"]),
+    _node("azalea", "Azalea Town & Slowpoke Well", 40, 74, "city", [], ["Azalea", "Slowpoke Well"]),
+    _node("ilex", "Ilex Forest & Route 34", 32, 68, "dungeon", [], ["Ilex Forest", "Route 34"]),
+    _node("goldenrod", "Goldenrod City", 30, 54, "city", [], ["Goldenrod"]),
+    _node("j-r35", "Route 35 & National Park", 30, 42, "route", [], ["Route 35", "National Park"]),
+    _node("j-r36", "Route 36 & Route 37", 40, 36, "route", [], ["Route 36", "Route 37"]),
+    _node("ecruteak", "Ecruteak City & Bell / Burned Tower", 42, 26, "city", [], ["Ecruteak", "Burned Tower", "Bell Tower", "Tin Tower"]),
+    _node("j-r38", "Route 38 & Route 39", 28, 26, "route", [], ["Route 38", "Route 39"]),
+    _node("olivine", "Olivine City & Lighthouse", 18, 36, "city", [], ["Olivine"]),
+    _node("j-r40", "Route 40 & Route 41 (Whirl Islands)", 12, 48, "route", [], ["Route 40", "Route 41", "Whirl Islands"]),
+    _node("cianwood", "Cianwood City & Safari Zone", 8, 58, "city", [], ["Cianwood", "Safari Zone", "Route 47", "Route 48"]),
+    _node("j-r42", "Route 42 & Mt. Mortar", 54, 26, "dungeon", [], ["Route 42", "Mt. Mortar", "Mount Mortar"]),
+    _node("mahogany", "Mahogany Town", 64, 26, "city", [], ["Mahogany"]),
+    _node("lake-rage", "Route 43 & Lake of Rage", 64, 14, "landmark", [], ["Route 43", "Lake of Rage"]),
+    _node("j-r44", "Route 44 & Ice Path", 74, 26, "dungeon", [], ["Route 44", "Ice Path"]),
+    _node("blackthorn", "Blackthorn City & Dragon's Den", 82, 26, "city", [], ["Blackthorn", "Dragon's Den"]),
+    _node("j-r45", "Route 45 & Route 46", 82, 44, "route", [], ["Route 45", "Route 46"]),
+    _node("j-r27", "Route 27 & Tohjo Falls", 94, 58, "route", [], ["Route 27", "Tohjo", "Route 26"]),
+    _node("indigo", "Victory Road & Indigo Plateau", 96, 34, "landmark", [], ["Indigo Plateau", "Johto Victory"]),
+    _node("mt-silver", "Route 28 & Mt. Silver", 90, 12, "landmark", [], ["Mt. Silver", "Mount Silver", "Route 28"]),
 ]
 
 JOHTO_EDGES = [
-    ("new-bark", "j-r29"), ("j-r29", "cherrygrove"), ("cherrygrove", "j-r30"), ("j-r30", "j-r31"),
-    ("j-r31", "violet"), ("violet", "ruins-alph"), ("violet", "j-r32"), ("j-r32", "j-r33"),
-    ("j-r33", "azalea"), ("azalea", "ilex"), ("ilex", "goldenrod"), ("goldenrod", "j-r35"),
-    ("j-r35", "j-r36"), ("j-r36", "violet"), ("j-r36", "ecruteak"), ("ecruteak", "j-r38"),
-    ("j-r38", "olivine"), ("olivine", "j-r40"), ("j-r40", "cianwood"), ("ecruteak", "j-r42"),
-    ("j-r42", "mahogany"), ("mahogany", "lake-rage"), ("mahogany", "j-r44"), ("j-r44", "blackthorn"),
-    ("blackthorn", "j-r45"), ("j-r45", "j-r29"), ("new-bark", "j-r27"), ("j-r27", "indigo"),
-    ("indigo", "mt-silver"),
+    ("new-bark", "j-r29"),
+    ("j-r29", "cherrygrove"),
+    ("cherrygrove", "j-r30"),
+    ("j-r30", "j-r31"),
+    ("j-r31", "violet"),
+    ("violet", "j-r32"),
+    ("j-r32", "j-r33"),
+    ("j-r32", "ruins-alph"),  # Ruins sit off Route 32 / Union Cave, not Violet
+    ("j-r33", "azalea"),
+    ("azalea", "ilex"),
+    ("ilex", "goldenrod"),
+    ("goldenrod", "j-r35"),
+    ("j-r35", "j-r36"),
+    ("j-r36", "violet"),
+    ("j-r36", "ecruteak"),
+    ("j-r36", "ruins-alph"),
+    ("ecruteak", "j-r38"),
+    ("j-r38", "olivine"),
+    ("olivine", "j-r40"),
+    ("j-r40", "cianwood"),
+    ("ecruteak", "j-r42"),
+    ("j-r42", "mahogany"),
+    ("mahogany", "lake-rage"),
+    ("mahogany", "j-r44"),
+    ("j-r44", "blackthorn"),
+    ("blackthorn", "j-r45"),
+    ("j-r45", "j-r29"),
+    ("j-r45", "j-r30"),  # Dark Cave links Route 45/46 ↔ Route 30
+    ("new-bark", "j-r27"),
+    ("j-r27", "indigo"),  # Route 26 → Indigo Plateau
+    ("j-r27", "mt-silver"),  # Route 28 hangs off Route 26/27, not Indigo
 ]
 
 # Evolution items lookup (normalized key -> display name & source summary)
@@ -648,6 +772,236 @@ def build_wild_held_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list
     }
 
 
+# Title→node patterns used when deriving edges from MAPS_META warp pins.
+# Route N patterns must not match Route N0/N1… (handled in _title_to_node).
+_UNOVA_ZONE_PATTERNS: dict[str, list[str]] = {
+    "aspertia": ["Aspertia City", "Aspertia Gym"],
+    "r19": ["Route 19"],
+    "floccesy": ["Floccesy Town", "Pledge Grove"],
+    "floccesy-ranch": ["Floccesy Ranch"],
+    "r20": ["Route 20", "Cave of Being"],
+    "virbank": ["Virbank City", "Virbank Gym", "Pokéstar Studios"],
+    "virbank-complex": ["Virbank Complex"],
+    "castelia": ["Castelia City", "Castelia Gym", "Castelia Park"],
+    "castelia-sewers": ["Castelia Sewers", "Sewers Side", "Relic Passage"],
+    "r4": ["Route 4"],
+    "desert-resort": ["Desert Resort", "Relic Castle"],
+    "join-avenue": ["Join Avenue"],
+    "nimbasa": ["Nimbasa City", "Nimbasa Gym", "Nimbasa Amusement", "Gear Station", "Musical Theater", "Old Nimbasa", "Anville"],
+    "r16": ["Route 16", "Lostlorn Forest"],
+    "r5": ["Route 5"],
+    "driftveil-bridge": ["Driftveil Drawbridge"],
+    "driftveil": ["Driftveil City", "Driftveil Gym", "PWT", "Clay Tunnel"],
+    "r6": ["Route 6", "Mistralton Cave", "Guidance Chamber"],
+    "chargestone": ["Chargestone Cave"],
+    "mistralton": ["Mistralton City", "Mistralton Gym"],
+    "r7": ["Route 7", "Celestial Tower"],
+    "twist-mountain": ["Twist Mountain"],
+    "icirrus": ["Icirrus City", "Dragonspiral"],
+    "r8": ["Route 8", "Moor of Icirrus"],
+    "tubeline": ["Tubeline Bridge"],
+    "r9": ["Route 9", "Shopping Mall"],
+    "opelucid": ["Opelucid City", "Opelucid Gym"],
+    "r11": ["Route 11"],
+    "village-bridge": ["Village Bridge"],
+    "r12": ["Route 12"],
+    "lacunosa": ["Lacunosa Town"],
+    "r13": ["Route 13", "Giant Chasm"],
+    "lentimas": ["Lentimas Town", "Strange House"],
+    "reversal-mtn": ["Reversal Mountain", "Reversal Mtn"],
+    "undella": ["Undella Town", "Undella Bay", "Abyssal"],
+    "r14": ["Route 14", "Abundant Shrine"],
+    "black-city": ["Black City", "White Forest", "Black Tower", "White Treehollow"],
+    "r15": ["Route 15", "Marvelous Bridge", "Poké Transfer Lab"],
+    "r21": ["Route 21", "Seaside Cave"],
+    "humilau": ["Humilau City", "Humilau Gym"],
+    "r22": ["Route 22"],
+    "r23": ["Route 23"],
+    "victory-road": ["Victory Road", "Pokémon League", "N's Castle", "Route 10"],
+    "striaton": [
+        "Striaton", "Nacrene", "Nuvema", "Accumula", "Pinwheel Forest", "Dreamyard", "Rumination",
+        "Wellspring Cave", "Route 1", "Route 2", "Route 3", "Route 17", "Route 18", "P2 Laboratory",
+        "Nature Preserve", "Faraway Island", "Flower Paradise",
+    ],
+}
+
+_JOHTO_ZONE_PATTERNS: dict[str, list[str]] = {
+    "new-bark": ["New Bark"],
+    "j-r29": ["Route 29"],
+    "cherrygrove": ["Cherrygrove"],
+    "j-r30": ["Route 30", "Dark Cave"],
+    "j-r31": ["Route 31"],
+    "violet": ["Violet City", "Sprout Tower", "Violet Gym"],
+    "ruins-alph": ["Ruins of Alph"],
+    "j-r32": ["Route 32", "Union Cave"],
+    "j-r33": ["Route 33"],
+    "azalea": ["Azalea", "Slowpoke Well"],
+    "ilex": ["Ilex Forest", "Route 34"],
+    "goldenrod": ["Goldenrod"],
+    "j-r35": ["Route 35", "National Park"],
+    "j-r36": ["Route 36", "Route 37"],
+    "ecruteak": ["Ecruteak", "Burned Tower", "Bell Tower", "Tin Tower", "Kimono"],
+    "j-r38": ["Route 38", "Route 39"],
+    "olivine": ["Olivine"],
+    "j-r40": ["Route 40", "Route 41", "Whirl Islands"],
+    "cianwood": ["Cianwood", "Safari Zone", "Route 47", "Route 48", "Cliff Cave", "Embedded Tower"],
+    "j-r42": ["Route 42", "Mt. Mortar", "Mount Mortar"],
+    "mahogany": ["Mahogany"],
+    "lake-rage": ["Route 43", "Lake of Rage"],
+    "j-r44": ["Route 44", "Ice Path"],
+    "blackthorn": ["Blackthorn", "Dragon's Den", "Dragon’s Den"],
+    "j-r45": ["Route 45", "Route 46"],
+    "j-r27": ["Route 27", "Route 26", "Tohjo"],
+    "indigo": ["Indigo Plateau", "Johto Victory"],
+    "mt-silver": ["Route 28", "Mt. Silver", "Mount Silver"],
+}
+
+# Zones missing from MAPS_META titles but referenced by warps / geography.
+_HARD_ZONE_NODES: dict[int, str] = {
+    32: "castelia",  # Castelia City outdoor (schematic; warps use zone-32)
+}
+
+# Edges that cannot be recovered from MAPS_META alone (missing maps or unresolved gate tz).
+_UNOVA_MANUAL_EDGES: list[tuple[str, str]] = [
+    ("r8", "tubeline"),
+    ("tubeline", "r9"),
+    ("r14", "black-city"),
+    ("black-city", "r15"),
+    ("humilau", "r22"),
+]
+
+_PASSTHROUGH_OK = re.compile(r"\b(gate|entrance|rest house)\b", re.I)
+_PASSTHROUGH_BLOCK = re.compile(
+    r"\b(frigate|ferry|ship|boat|plane|airport|studio|house \(|pokémon center|gift house|battle house|plasma)\b",
+    re.I,
+)
+
+
+def _compile_title_pattern(pat: str) -> re.Pattern[str]:
+    pl = pat.lower().replace("’", "'")
+    m = re.match(r"^(route\s+)(\d+)$", pl)
+    if m:
+        return re.compile(rf"^{re.escape(m.group(1))}{m.group(2)}(?!\d)([\s—\-\(/]|$)", re.I)
+    return re.compile(rf"^{re.escape(pl)}([\s—\-\(/]|$)", re.I)
+
+
+def _title_to_node(title: str, patterns: dict[str, list[str]]) -> str | None:
+    best: str | None = None
+    best_len = -1
+    for nid, pats in patterns.items():
+        for pat in pats:
+            if _compile_title_pattern(pat).match(title):
+                if len(pat) > best_len:
+                    best, best_len = nid, len(pat)
+    return best
+
+
+def derive_world_map_edges(
+    maps_meta: dict,
+    patterns: dict[str, list[str]],
+    node_ids: set[str],
+    *,
+    hard_zones: dict[int, str] | None = None,
+    manual_edges: list[tuple[str, str]] | None = None,
+    drop_edges: set[tuple[str, str]] | None = None,
+) -> list[list[str]]:
+    """Build undirected world-map edges from MAPS_META warp pins (tz / zone-N th).
+
+    Includes direct node↔node warps and 1-hop through small Gate / Entrance connectors.
+    Ships, Plasma Frigate, houses, etc. are never treated as passthrough.
+    """
+    hard_zones = hard_zones or {}
+    manual_edges = manual_edges or []
+    drop_edges = drop_edges or set()
+
+    z2n: dict[int, str] = dict(hard_zones)
+    titles: dict[int, str] = {zid: "Castelia City" for zid, nid in hard_zones.items() if nid == "castelia"}
+    for mk, meta in maps_meta.items():
+        if not str(mk).isdigit():
+            continue
+        zid = int(mk)
+        if zid >= 90000:
+            continue
+        title = str(meta.get("t") or "")
+        if not title:
+            continue
+        titles[zid] = title
+        nid = _title_to_node(title, patterns)
+        if nid and nid in node_ids:
+            z2n[zid] = nid
+
+    links: dict[int, set[int]] = defaultdict(set)
+    for mk, meta in maps_meta.items():
+        if not str(mk).isdigit() or int(mk) >= 90000:
+            continue
+        src = int(mk)
+        for pin in meta.get("p", []):
+            if pin.get("k") != "warp":
+                continue
+            tz = pin.get("tz")
+            if tz is None:
+                th = str(pin.get("th") or "")
+                if th.startswith("zone-"):
+                    try:
+                        tz = int(th.split("-", 1)[1])
+                    except ValueError:
+                        tz = None
+            if tz is None:
+                continue
+            tz = int(tz)
+            if tz == src:
+                continue
+            links[src].add(tz)
+            tl = pin.get("tl")
+            if tl and tz not in titles:
+                titles[tz] = str(tl)
+
+    edges: set[tuple[str, str]] = set()
+
+    def _add(a: str, b: str) -> None:
+        if a == b or a not in node_ids or b not in node_ids:
+            return
+        e = tuple(sorted((a, b)))
+        if e in drop_edges or (e[1], e[0]) in drop_edges:
+            return
+        edges.add(e)  # type: ignore[arg-type]
+
+    for src, dests in links.items():
+        sn = z2n.get(src)
+        if not sn:
+            continue
+        for dest in dests:
+            dn = z2n.get(dest)
+            if dn:
+                _add(sn, dn)
+
+    for src, dests in links.items():
+        sn = z2n.get(src)
+        if not sn:
+            continue
+        for mid in dests:
+            if mid in z2n:
+                continue
+            mid_title = titles.get(mid, "")
+            if _PASSTHROUGH_BLOCK.search(mid_title):
+                continue
+            if not _PASSTHROUGH_OK.search(mid_title):
+                continue
+            for dest in links.get(mid, ()):
+                dn = z2n.get(dest)
+                if dn:
+                    _add(sn, dn)
+
+    for a, b in manual_edges:
+        _add(a, b)
+
+    # Prefer Tubeline / Black City as the visual bridge; drop redundant direct spans.
+    edges.discard(("r8", "r9"))
+    edges.discard(("r14", "r15"))
+
+    return [[a, b] for a, b in sorted(edges)]
+
+
 def build_world_map_json(pf_data: dict, core: dict) -> dict:
     zone_dex = pf_data.get("zoneDex", [])
     maps_meta = core.get("MAPS_META", {})
@@ -717,6 +1071,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
                 "x": nd["x"],
                 "y": nd["y"],
                 "type": nd["type"],
+                "mark": UNOVA_MARKS.get(nd["id"], "city") if region == "unova" else "johto",
                 "anchor": anchor,
                 "encIds": sorted(set(enc_ids)),
                 "wildIds": sorted(wild_species),
@@ -727,22 +1082,65 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             })
         return out
 
+    unova_nodes = enrich_nodes(UNOVA_NODES, "unova")
+    johto_nodes = enrich_nodes(JOHTO_NODES, "johto")
+    # Johto sits on the HG/SS Pokégear map (240×160) — pins live with its builder
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_johto_town_map import JOHTO_PINS, W as JOHTO_W, H as JOHTO_H  # noqa: E402
+    johto_h = round(1000 * JOHTO_H / JOHTO_W)
+    for n in johto_nodes:
+        if n["id"] in JOHTO_PINS:
+            jx, jy = JOHTO_PINS[n["id"]]
+            n["x"] = round((jx + 0.5) / JOHTO_W * 1000)
+            n["y"] = round((jy + 0.5) / JOHTO_H * johto_h)
+    unova_ids = {n["id"] for n in unova_nodes}
+    johto_ids = {n["id"] for n in johto_nodes}
+
+    # Prefer live MAPS_META warp graph; fall back to curated constants if derivation is sparse.
+    unova_edges = derive_world_map_edges(
+        maps_meta,
+        _UNOVA_ZONE_PATTERNS,
+        unova_ids,
+        hard_zones=_HARD_ZONE_NODES,
+        manual_edges=_UNOVA_MANUAL_EDGES,
+    )
+    if len(unova_edges) < 40:
+        unova_edges = [list(e) for e in UNOVA_EDGES]
+
+    johto_edges = derive_world_map_edges(
+        maps_meta,
+        _JOHTO_ZONE_PATTERNS,
+        johto_ids,
+    )
+    if len(johto_edges) < 25:
+        johto_edges = [list(e) for e in JOHTO_EDGES]
+
     return {
-        "schema": 1,
+        "schema": 2,
         "regions": {
             "unova": {
                 "name": "Unova",
+                # 1000×656 matches the in-game 256×168 town-map aspect ratio.
                 "width": 1000,
-                "height": 640,
-                "nodes": enrich_nodes(UNOVA_NODES, "unova"),
-                "edges": UNOVA_EDGES,
+                "height": 656,
+                "bg": "extras/unova_town_map.png",
+                # Route lines + location markers as drawn on the in-game Town Map screen.
+                "overlay": "extras/unova_town_map_overlay.png",
+                # Per-pixel node ownership for clicks + red selection (tools/guide/build_town_map_hit.py).
+                "hit": "extras/unova_town_map_hit.json",
+                "nodes": unova_nodes,
+                "edges": unova_edges,
             },
             "johto": {
                 "name": "Johto",
                 "width": 1000,
-                "height": 640,
-                "nodes": enrich_nodes(JOHTO_NODES, "johto"),
-                "edges": JOHTO_EDGES,
+                "height": johto_h,
+                # HG/SS Pokégear Johto map (tools/guide/build_johto_town_map.py renders it from pret/pokeheartgold)
+                "bg": "extras/johto_town_map.png",
+                "overlay": "extras/johto_town_map_overlay.png",
+                "hit": "extras/johto_town_map_hit.json",
+                "nodes": johto_nodes,
+                "edges": johto_edges,
             },
         },
     }
@@ -787,6 +1185,10 @@ def main() -> None:
 
     world_map = build_world_map_json(pf_data, core)
     (out_dir / "world_map.json").write_text(json.dumps(world_map, separators=(",", ":")), encoding="utf-8")
+    # Content-hash the map asset URLs so browsers / the service worker never mix stale art with new pins
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_town_map_hit import stamp_world_map  # noqa: E402
+    stamp_world_map(out_dir)
     u_cnt = len(world_map["regions"]["unova"]["nodes"])
     j_cnt = len(world_map["regions"]["johto"]["nodes"])
     print(f"Wrote world_map.json ({u_cnt} Unova nodes, {j_cnt} Johto nodes)")

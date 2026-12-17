@@ -5063,19 +5063,8 @@ def main() -> None:
             f'<div class="atlas-hdr">'
             f'<div><span class="atlas-ttl">🗺 Chronological Area-by-Area Walkthrough, 3D Maps &amp; Encounters</span> '
             f'<span class="atlas-cnt">({len(cmaps)} Full-Page Area Spreads in Exact Playthrough Order)</span></div>'
-            f'<div class="atlas-filters">'
-            f'<label class="af-pill af-ev"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'event\',this.checked)">⚡ Events</label>'
-            f'<label class="af-pill af-st"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'special\',this.checked)">★ Static/Gift</label>'
-            f'<label class="af-pill af-it"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'item\',this.checked)">● Items</label>'
-            f'<label class="af-pill af-hi"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'hidden\',this.checked)">✦ Hidden</label>'
-            f'<label class="af-pill af-lt"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'later\',this.checked)">🌊 Later HM</label>'
-            f'<label class="af-pill af-tr"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'trainer\',this.checked)">⚔ Trainers</label>'
-            f'<label class="af-pill af-gr"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'grotto\',this.checked)">🌿 Grottos</label>'
-            f'<label class="af-pill af-bd"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'interior\',this.checked)">🏠 Buildings</label>'
-            f'<label class="af-pill af-wp"><input type="checkbox" checked onchange="toggleAtlasLayer(\'{ch_id}\',\'warp\',this.checked)">➜ Exits</label>'
-            f'<label class="af-pill af-lb"><input type="checkbox" onchange="toggleAtlasLabels(\'{ch_id}\',this.checked)">🏷 Callouts</label>'
-            f'</div></div>'
-            f'<div class="atlas-jumpbar"><span class="aj-lbl">Jump to Route / Area:</span>{"".join(jump_html)}</div>'
+            f'</div>'
+            # Layer toggles live in each map's ⚙ menu (web: openMapLayerMenu); no inline pills / jump bar
             f'<div class="atlas-stack">{"".join(spreads_html)}</div>'
             f'</div>'
         ), attached_eids, tail_html, ''.join(post_spreads_html)
@@ -10789,13 +10778,12 @@ def main() -> None:
           </div>
           <div class="tb-ref-grid">
             <a class="tb-ref-item" href="#difficulty-select" onclick="closeRefMenu()">🎚 Difficulty Modes</a>
-            <a class="tb-ref-item" href="#toc" onclick="closeRefMenu()">🗺 Map &amp; TOC</a>
+            <button type="button" class="tb-ref-item" data-ref="world-map" onclick="closeRefMenu(); window.openWorldMapModal && window.openWorldMapModal()">🗺 Map</button>
             <a class="tb-ref-item" href="#join-avenue" onclick="closeRefMenu()">🏬 Join Avenue</a>
             <a class="tb-ref-item" href="#unova-backtracking" onclick="closeRefMenu()">🧭 Backtracking Sweep</a>
           </div>
           <div class="tb-ref-hdr-row tb-ref-hdr-sep">
             <div class="tb-ref-hdr">Reference Compendium · Appendices</div>
-            <a class="tb-ref-open-all" href="#vol-ref" onclick="closeRefMenu()">Open Page →</a>
           </div>
           <div class="tb-ref-grid">
             <a class="tb-ref-item" href="#controls-options" onclick="closeRefMenu()">🎮 Controls &amp; Options</a>
@@ -11006,6 +10994,9 @@ def main() -> None:
       <div class="map-hdr">
         <b>🗺 Unova Map</b>
         <span>Tap any pin or chapter</span>
+        <button type="button" class="map-expand-btn" title="Open the full interactive World Map" aria-label="Open the full interactive World Map">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>
+        </button>
       </div>
       <div class="map-stage">
         <img class="map-img" src="{unova_map_b64}"{_dims_attr(unova_map_b64, (256, 192))} alt="In-Game Unova Town Map">

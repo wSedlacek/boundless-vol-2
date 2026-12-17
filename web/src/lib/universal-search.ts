@@ -27,7 +27,7 @@ export interface SearchItemAction {
     | 'worldmap'
     | 'tracker';
   id?: string | number;
-  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features';
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'credits' | 'features';
   profileTab?: string;
   anchor?: string;
   mapZid?: string;

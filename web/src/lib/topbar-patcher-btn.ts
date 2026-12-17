@@ -189,17 +189,26 @@ const SCHOOL_REF_LINK =
   '<a class="tb-ref-item" href="#trainers-school" onclick="closeRefMenu()"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-school"/></svg> Trainer’s School</a>';
 const TUTORS_REF_LINK =
   '<a class="tb-ref-item" href="#app-tutors" onclick="closeRefMenu()"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-school"/></svg> Move Tutors (69)</a>';
+// Opens the interactive World Map modal (replaces the old "Map & TOC" jump + desktop World Map tab)
+export const WORLD_MAP_REF_ITEM =
+  '<button type="button" class="tb-ref-item" data-ref="world-map" onclick="closeRefMenu(); window.openWorldMapModal && window.openWorldMapModal()"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-map"/></svg> Map</button>';
 const FACILITIES_REF_LINK =
   '<a class="tb-ref-item" href="#app-facilities" onclick="closeRefMenu()"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> Battle Facilities</a>';
 
 /**
- * Reorganizes the Reference dropdown so Controls & Options, 18×18 Type Chart,
+ * Reorganizes the Reference dropdown: "Map & TOC" becomes "Map" (opens the World Map modal), and Controls & Options, 18×18 Type Chart,
  * Trainer's School, Move Tutors, and Battle Facilities all live cleanly inside
  * the Appendices & Reference Pages grid (each opens its own page).
  */
 export function enrichRefMenuHtml(refHtml: string): string {
   if (!refHtml) return '';
   let out = refHtml;
+
+  // No "Open Page →" hub link: every reference item is its own page
+  out = out.replace(/\s*<a\b[^>]*class="[^"]*\btb-ref-open-all\b[^"]*"[^>]*>[\s\S]*?<\/a>/gi, '');
+
+  // "Map & TOC" (#toc jump) → "Map", which opens the World Map modal
+  out = out.replace(/<a\b[^>]*href="#toc"[^>]*>[\s\S]*?<\/a>/i, WORLD_MAP_REF_ITEM);
 
   // Move Controls, Type Chart, and Trainer's School out of the Walkthrough group
   // when they appear before the Reference Compendium separator.

@@ -794,8 +794,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
           fainted: false,
         };
       });
-      if (typeof w.setGuideView === 'function') w.setGuideView('profile');
-      if (typeof w.setProfileTab === 'function') w.setProfileTab('calc');
+      if (typeof w.setGuideView === 'function') w.setGuideView('profile', 'calc');
       ctx.onLoadEnemyTeam?.(`${v.name}: ${tr.name}`, slots);
     };
     const existing = getFacilitiesSync();

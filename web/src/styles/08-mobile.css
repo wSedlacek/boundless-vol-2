@@ -124,6 +124,20 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .tb-menu-btn {
     order: 5; width: 28px; min-width: 28px; height: 28px; padding: 0; flex-shrink: 0;
   }
+  /* Single-row condensed header: Reference joins Row 1 (moved into #tb-ref-slot), Row 2 is gone */
+  .qx-ribbon { display: none !important; }
+  .tb-ref-slot { display: contents; }
+  #tb-ref-slot > #tb-ref-wrap { order: 2; flex: 0 0 auto; }
+  #tb-ref-slot #tb-ref-btn { height: var(--tb-btn-h, 28px); padding: 0 8px; gap: 4px; }
+  /* Team + Tracker sit in Row 1 like desktop (compact icon buttons), not in Quick Tools */
+  .tb-link.tb-team-btn {
+    order: 2; height: 28px; width: 28px; min-width: 28px; padding: 0; gap: 0; flex-shrink: 0;
+    justify-content: center;
+  }
+  .tb-link.tb-team-btn.has-cnt { width: auto; padding: 0 7px; gap: 4px; }
+  .tb-team-lbl { display: none; }
+  .tb-tracker-wrap { order: 2; flex-shrink: 0; }
+  .tracker-btn { height: 28px; min-width: 0; padding: 0 7px; font-size: 10.5px; gap: 3px; }
   .tb-menu-btn .tb-ico-desk { display: none; }
   .tb-menu-btn .tb-ico-mob { display: block; }
   .tb-menu-dot.is-patcher-only { display: block; }
@@ -163,6 +177,38 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .tb-chev { width: 10px; height: 10px; }
   .tb-st-btn-spr { width: 14px; height: 14px; margin: -1px; }
   .tb-live-battle { max-width: 110px; padding: 0 6px; font-size: 10px; }
+}
+/* Condensed header buttons are one component: same height, radius, border and icon size.
+   Ref / Tracker are label variants; Team / Search / Menu are the square icon variant. */
+@media (max-width: 720px) {
+  .topbar-row1 {
+    --tb-btn-h: 28px;
+  }
+  .topbar-row1 :is(#tb-ref-btn, .tb-team-btn, .tracker-btn, .tb-search-btn, .tb-menu-btn, #tb-prof-btn) {
+    box-sizing: border-box;
+    height: var(--tb-btn-h);
+    min-height: var(--tb-btn-h);
+    border-width: 1px;
+    border-radius: 8px;
+    margin: 0;
+    align-items: center;
+  }
+  .topbar-row1 :is(.tb-team-btn:not(.has-cnt), .tb-search-btn, .tb-menu-btn, #tb-prof-btn) {
+    width: var(--tb-btn-h);
+    min-width: var(--tb-btn-h);
+    max-width: var(--tb-btn-h);
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .topbar-row1 :is(#tb-ref-btn, .tb-team-btn.has-cnt, .tracker-btn) { padding: 0 8px; }
+  .topbar-row1 :is(#tb-ref-btn, .tb-team-btn, .tracker-btn, .tb-search-btn, .tb-menu-btn) :is(.ui-ic, .tb-ico-svg) {
+    width: 13px;
+    height: 13px;
+  }
+}
+@media (max-width: 350px) {
+  .topbar-row1 { --tb-btn-h: 26px; }
 }
 @media (max-width: 350px) {
   .topbar-brand { font-size: 11.5px; }
@@ -676,7 +722,7 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
   .map-pin:hover .pin-lbl, .j-step:hover .j-tip { display: none; }
 }
 
-/* Mobile Bottom Navigation (Guide · Dex · Map · Profile · More) */
+/* Mobile Bottom Navigation (Guide · Dex · Map · Profile) — overflow lives in the top bar menu */
 .mob-bnav { display: none; }
 @media (max-width: 720px) {
   .mob-bnav {
@@ -686,7 +732,9 @@ html[data-theme="dark"] .tc-row { box-shadow: 2px 0 8px rgba(0,0,0,.7); }
     bottom: 0;
     z-index: 900;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Keep selected-tab pills from touching their neighbours */
+    column-gap: 6px;
     padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
     background: rgba(255, 255, 255, 0.94);
     border-top: 1px solid var(--border, #e2e8f0);

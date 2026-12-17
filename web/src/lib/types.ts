@@ -1,4 +1,4 @@
-export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features';
+export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features' | 'map';
 export type Difficulty = 'easy' | 'normal' | 'challenge';
 export type Starter = 'none' | 'snivy' | 'tepig' | 'oshawott';
 export type ThemeMode = 'system' | 'light' | 'dark';

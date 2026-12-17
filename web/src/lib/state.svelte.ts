@@ -1,5 +1,6 @@
 import type { Difficulty, Starter, ThemeMode, ViewId } from './types';
 import type { ToolPageId } from './page-routes';
+import { parseLocation, routeFromLegacyHash, type GuideRoute } from './router';
 
 const TRK_KEY = 'bb2_redux_tracker_v1';
 
@@ -37,10 +38,22 @@ export function isTrk(key: string): boolean {
   return !!TRK[key];
 }
 
+/** Route from the URL at boot so nav highlights the real page before the engine hydrates (no Guide fallback) */
+function bootRoute(): GuideRoute {
+  if (typeof location === 'undefined') return { view: 'guide' };
+  try {
+    const r = parseLocation(location);
+    return r.view === 'guide' && r.anchor ? routeFromLegacyHash(r.anchor) || r : r;
+  } catch {
+    return { view: 'guide' };
+  }
+}
+const _boot = bootRoute();
+
 export const appState = $state({
-  view: 'guide' as ViewId,
-  activeRefPage: '' as string,
-  activeToolPage: 'sync' as ToolPageId,
+  view: _boot.view as ViewId,
+  activeRefPage: (_boot.view === 'ref' ? _boot.page || '' : '') as string,
+  activeToolPage: (_boot.view === 'profile' ? _boot.tool || 'sync' : 'sync') as ToolPageId,
   themeMode: ((document.documentElement.dataset.themeMode as ThemeMode) || 'system') as ThemeMode,
   effectiveTheme: ((document.documentElement.dataset.theme as 'light' | 'dark') || 'light') as 'light' | 'dark',
   diff: ((document.documentElement.dataset.diff as Difficulty) || 'normal') as Difficulty,
@@ -60,6 +73,10 @@ export const appState = $state({
   patcherDropSeq: 0,
   mobTeamOpen: false,
   mobMoreOpen: false,
+  /** Region the /map page should show (set by openWorldMapModal on mobile) */
+  mapRegion: 'unova' as 'unova' | 'johto',
+  /** Desktop World Map modal is open (highlights its menu item like a current page) */
+  mapOpen: false,
   mobPopTop: 0,
   mobPopRight: 0,
   partyCount: 0,

@@ -93,7 +93,9 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .patch-spec-chip {
@@ -651,9 +653,18 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
+  min-width: 0;
+}
+
+.patch-sub-label > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .patch-ext-link {
+  flex: none;
+  max-width: 100%;
   font-size: 11px;
   font-weight: 800;
   text-transform: none;
@@ -1183,11 +1194,25 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+  max-width: 100%;
   flex: 1 1 320px;
 }
 
 .patch-action-copy {
+  flex: 1 1 0;
   min-width: 0;
+}
+
+/* Output filename: never wider than the card — ellipsize (full name in the tooltip) */
+.patch-out-name {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
 }
 
 .patch-action-title-row {

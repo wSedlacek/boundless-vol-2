@@ -50,7 +50,7 @@ describe('router: pathname routes', () => {
     expect(parseLocation({ pathname: '/dex', hash: '', search: '' })).toEqual({ view: 'dex' });
     expect(parseLocation({ pathname: '/tools', hash: '', search: '' })).toEqual({
       view: 'profile',
-      tool: 'sync',
+      tool: 'all',
     });
     expect(parseLocation({ pathname: '/tools/trainers', hash: '', search: '' })).toEqual({
       view: 'profile',
@@ -76,7 +76,7 @@ describe('router: pathname routes', () => {
     expect(routeFromLegacyHash('vol-sync')).toEqual({ view: 'profile', tool: 'sync' });
     expect(routeFromLegacyHash('vol-profile')).toEqual({ view: 'profile', tool: 'profile' });
     expect(routeFromLegacyHash('tool-calc')).toEqual({ view: 'profile', tool: 'calc' });
-    expect(routeFromLegacyHash('vol-tools')).toEqual({ view: 'profile', tool: 'sync' });
+    expect(routeFromLegacyHash('vol-tools')).toEqual({ view: 'profile', tool: 'all' });
     expect(routeFromLegacyHash('vol-ref')).toEqual({
       view: 'ref',
       page: DEFAULT_REF_PAGE_ID,
@@ -126,5 +126,14 @@ describe('router: pathname routes', () => {
     expect(isNonGuidePath('/dex')).toBe(true);
     expect(isNonGuidePath('/')).toBe(false);
     expect(isNonGuidePath('/guide')).toBe(false);
+  });
+
+  test('mobile World Map is a routed page at /map', () => {
+    expect(pathForRoute({ view: 'map' })).toBe('/map');
+    expect(parseLocation({ pathname: '/map', hash: '', search: '' })).toEqual({ view: 'map' });
+    expect(routeToViewTarget({ view: 'map' })).toEqual({ view: 'map', targetId: '' });
+    expect(routeFromViewTarget('map')).toEqual({ view: 'map' });
+    expect(routeFromLegacyHash('world-map')).toEqual({ view: 'map' });
+    expect(isNonGuidePath('/map')).toBe(true);
   });
 });

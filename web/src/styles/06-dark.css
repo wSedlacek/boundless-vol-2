@@ -293,6 +293,8 @@ html[data-theme="dark"] .map-card { background: #09090c; border-color: #26262c; 
 html[data-theme="dark"] .map-hdr { background: #09090c; border-bottom-color: #232328; }
 html[data-theme="dark"] .map-hdr b { color: #fbbf24; }
 html[data-theme="dark"] .map-hdr span { color: #cbd5e1; }
+html[data-theme="dark"] .map-expand-btn { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: #fbbf24; }
+html[data-theme="dark"] .map-expand-btn:hover { background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.5); color: #fde68a; }
 html[data-theme="dark"] .map-img { border-color: #26262c; }
 html[data-theme="dark"] .map-spotlight { background: #111115; border-color: #26262c; }
 html[data-theme="dark"] .map-spot-ttl { color: #fafafa; }
@@ -1055,8 +1057,6 @@ html[data-theme="dark"] .gm-tr-chip img { background: #18181c; }
 html[data-theme="dark"] .gm-tr-chip-loc { color: #a1a1aa; }
 html[data-theme="dark"] .rt-hdr.clk-tr-hdr:hover .rt-name,
 html[data-theme="dark"] .mode-hdr.clk-tr-hdr:hover { color: #fbbf24; }
-html[data-theme="dark"] .dex-tr-jump-pill { background: #17171c; border-color: #3f3f46; color: #fbbf24; }
-html[data-theme="dark"] .dex-tr-jump-pill:hover { background: #23232a; border-color: #fbbf24; }
 /* Trainer Dossier Modal (.trm-*) — Dark Mode */
 html[data-theme="dark"] .trm-diff-seg {
   background: #0d0d11; border-color: #25252f;

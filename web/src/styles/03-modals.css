@@ -335,8 +335,7 @@ html[data-theme="dark"] .dex-tm-dist-meta { color: #a1a1aa; }
   .dex-tm-bar-acts:has(> :nth-child(2)) {
     flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
   }
-  .dex-tm-bar-acts .gm-walk-btn.is-sm,
-  .dex-tm-bar-acts .dex-tr-jump-pill {
+  .dex-tm-bar-acts .gm-walk-btn.is-sm {
     height: 27px; padding: 0 9px; border-radius: 6px; font-size: 11px; justify-content: center;
   }
   .dex-tm-bar-acts .gm-walk-btn.is-sm .ui-ic { width: 11.5px; height: 11.5px; }
@@ -474,15 +473,6 @@ html[data-theme="dark"] .gm-foot { border-top-color: #27272a; background: #0e0e1
 .clk-tr-hdr { cursor: pointer; transition: color .14s, background .14s; }
 .rt-hdr.clk-tr-hdr:hover .rt-name { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
 .mode-hdr.clk-tr-hdr:hover { color: #2563eb; }
-.dex-tr-jump-pill {
-  display: inline-flex; align-items: center; gap: 3px;
-  height: 21px; padding: 0 7px; border-radius: 5px;
-  font-size: 10px; font-weight: 800; line-height: 1; color: #1d4ed8; background: #eff6ff;
-  border: 1px solid #bfdbfe; cursor: pointer;
-  white-space: nowrap; flex-shrink: 0;
-  transition: background .14s, border-color .14s;
-}
-.dex-tr-jump-pill:hover { background: #dbeafe; border-color: #60a5fa; }
 .dex-calc-ic { width: 22px; padding: 0; justify-content: center; margin-left: 4px; }
 /* Trainer Dossier Modal (.trm-*) — Pro Tactical Layout */
 .trm-diff-seg {
@@ -581,6 +571,9 @@ html[data-theme="dark"] .gm-foot { border-top-color: #27272a; background: #0e0e1
 }
 .trm-delta-pill.is-up { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
 .trm-delta-pill.is-dn { background: #dcfce7; color: #047857; border: 1px solid #86efac; }
+/* Space holder at ±0 (Normal): keeps the KPI row identical across difficulties */
+.trm-delta-pill.is-zero { visibility: hidden; border: 1px solid transparent; }
+.trm-kpi .trm-delta-pill { margin-left: 3px; font-variant-numeric: tabular-nums; }
 
 .trm-hero-cb { position: absolute; top: 10px; right: 10px; z-index: 2; margin: 0; }
 
@@ -603,11 +596,36 @@ html[data-theme="dark"] .gm-foot { border-top-color: #27272a; background: #0e0e1
 .gm-walk-btn .gm-walk-arr { font-size: 11px; transition: transform .13s; }
 .gm-walk-btn:hover { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
 .gm-walk-btn:hover .gm-walk-arr { transform: translateX(2px); }
+.gm-walk-btn:hover .gm-walk-arr.is-back { transform: translateX(-2px); }
 .gm-walk-btn:active { transform: translateY(0.5px); }
 .gm-walk-btn.is-sec { background: #ffffff; color: #334155; border-color: #cbd5e1; }
 .gm-walk-btn.is-sec:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
 .gm-walk-btn.is-sm { height: 21px; padding: 0 7px; border-radius: 5px; font-size: 10px; gap: 3px; }
 .gm-walk-btn.is-sm .ui-ic { width: 10.5px; height: 10.5px; }
+/* Keyboard hint on the jump button the "J" shortcut presses (modal-shortcuts.ts) — pointer devices only */
+@media (hover: hover) and (pointer: fine) {
+  .gm-walk-btn[data-kbd]::after {
+    content: attr(data-kbd);
+    display: inline-grid; place-items: center;
+    min-width: 15px; height: 15px; padding: 0 3px; margin-left: 3px;
+    border-radius: 4px; border: 1px solid currentColor;
+    font-size: 9.5px; font-weight: 800; line-height: 1; opacity: .55;
+  }
+  /* "D" (mark done) hint sits inside the empty tracker checkbox; the tick (::after) replaces it once done */
+  .trk-cb[data-kbd]::before {
+    content: attr(data-kbd);
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    color: #059669;
+    font-size: 10px; font-weight: 800; line-height: 1; opacity: .6; pointer-events: none;
+  }
+  .trk-cb[data-kbd]:checked::before { content: none; }
+  html[data-theme="dark"] .trk-cb[data-kbd]::before { color: #34d399; }
+}
+/* Comfortable touch target for full-size jump buttons on phones (every modal) */
+@media (max-width: 720px) {
+  .gm-walk-btn:not(.is-sm) { height: 32px; padding: 0 12px; font-size: 12px; }
+}
 
 /* Tactical Scouting Bar */
 .trm-scout {

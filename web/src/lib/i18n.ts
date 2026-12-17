@@ -88,11 +88,17 @@ const DICT: Record<string, Record<GuideLang, string>> = {
   'pf.resetTabs': { en: 'Reset Tab Order', fr: 'Réinitialiser l’ordre', it: 'Ripristina ordine', es: 'Restablecer orden', ja: 'タブ順をリセット' },
 
   'map.title': { en: 'Unova & Johto Interactive World Map', fr: 'Carte interactive Unys & Johto', it: 'Mappa interattiva Unima & Johto', es: 'Mapa interactivo Teselia y Johto', ja: 'イッシュ・ジョウト インタラクティブマップ' },
+  'map.titleShort': { en: 'World Map', fr: 'Carte', it: 'Mappa', es: 'Mapa', ja: 'マップ' },
   'map.explore': { en: 'Explore Area', fr: 'Explorer la zone', it: 'Esplora area', es: 'Explorar zona', ja: 'エリア探索' },
   'map.jumpGuide': { en: 'Jump to Walkthrough', fr: 'Aller au guide', it: 'Vai alla guida', es: 'Ir a la guía', ja: '攻略へ移動' },
-  'map.wild': { en: 'Wild Pokémon', fr: 'Pokémon sauvages', it: 'Pokémon selvatici', es: 'Pokémon salvajes', ja: '野生ポケモン' },
+  'map.jumpGuideShort': { en: 'Walkthrough', fr: 'Guide', it: 'Guida', es: 'Guía', ja: '攻略' },
+  'map.wild': { en: 'Encounters', fr: 'Rencontres', it: 'Incontri', es: 'Encuentros', ja: '出現ポケモン' },
+  'map.wildShort': { en: 'Encounters', fr: 'Rencontres', it: 'Incontri', es: 'Encuentros', ja: '出現' },
   'map.trainers': { en: 'Trainers', fr: 'Dresseurs', it: 'Allenatori', es: 'Entrenadores', ja: 'トレーナー' },
+  'map.trainersShort': { en: 'Trainers', fr: 'Dresseurs', it: 'Allenatori', es: 'Entrenadores', ja: 'トレーナー' },
   'map.items': { en: 'Items & TMs', fr: 'Objets & CT', it: 'Strumenti e MT', es: 'Objetos y MT', ja: 'どうぐ・技マシン' },
+  'map.itemsShort': { en: 'Items', fr: 'Objets', it: 'Strumenti', es: 'Objetos', ja: 'どうぐ' },
+  'map.done': { en: 'Done', fr: 'Fait', it: 'Fatto', es: 'Hecho', ja: '完了' },
 
   'calc.aiTitle': { en: 'Gen 5 Post-KO Switch-In AI Predictor', fr: 'IA de Switch Gen 5 après K.O.', it: 'Previsione Switch IA Gen 5', es: 'IA de Cambio Gen 5 tras K.O.', ja: '第5世代 死に出しAI予測' },
   'calc.sendToCalc': { en: 'Send to Calc', fr: 'Envoyer au Calc', it: 'Invia al Calc', es: 'Enviar al Calc', ja: 'ダメ計へ送る' },
@@ -240,7 +246,6 @@ export function applyDomI18n(): void {
   const mapPairs: Array<[string, string]> = [
     ['tb-patch-btn .qx-lbl', 'nav.patcher'],
     ['tb-prof-btn .tb-ref-long', 'nav.profile'],
-    ['tb-worldmap-btn .qx-lbl', 'nav.worldMap'],
     ['tb-search-btn .tb-search-wide', 'nav.searchWide'],
     ['tb-search-btn .tb-search-txt', 'nav.searchHint'],
     ['tb-search-btn .tb-search-short', 'nav.search'],

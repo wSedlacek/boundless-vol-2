@@ -10,7 +10,10 @@
   } from '../lib/data';
   import {
     PROFILE_TABS,
+    TOOL_GROUPS,
+    TOOL_PAGES,
     TOOL_PAGE_BY_ID,
+    TOOLS_INDEX,
     isProfileTabPage,
     type ToolPageId,
   } from '../lib/page-routes';
@@ -23,7 +26,10 @@
   let _emojiObs: MutationObserver | null = null;
   let _emojiRaf = 0;
 
-  let activeDef = $derived(TOOL_PAGE_BY_ID[appState.activeToolPage] ?? TOOL_PAGE_BY_ID.sync);
+  let isIndex = $derived(appState.activeToolPage === 'all');
+  let activeDef = $derived(
+    isIndex ? TOOLS_INDEX : (TOOL_PAGE_BY_ID[appState.activeToolPage] ?? TOOL_PAGE_BY_ID.sync),
+  );
   let showProfileTabs = $derived(isProfileTabPage(appState.activeToolPage));
   let showCardExport = $derived(
     appState.activeToolPage === 'profile' || appState.activeToolPage === 'sync',
@@ -94,7 +100,7 @@
       <h2>{showProfileTabs ? 'Trainer Profile' : activeDef.title}</h2>
       <p class="pf-top-sub">{showProfileTabs ? 'Story progress, dex meters, badges, party, boxes, and completion — all linked to LiveSync and the guide tracker.' : activeDef.subtitle}</p>
     </div>
-    {#if showCardExport}
+    {#if showCardExport && !isIndex}
       <button
         type="button"
         class="pf-btn pf-btn-sm pf-export-btn"
@@ -124,6 +130,48 @@
   {/if}
 </div>
 
-<div class="pf-host">
+{#if isIndex}
+  <nav class="tools-index" aria-label="All tools">
+    {#each TOOL_GROUPS as grp (grp.id)}
+      <section class="tools-index-grp">
+        <h3 class="tools-index-hdr">{grp.title}</h3>
+        <div class="tools-index-grid">
+          {#each TOOL_PAGES.filter((p) => p.group === grp.id) as page (page.id)}
+            <a
+              class="tools-index-item"
+              class:is-profile-home={page.id === 'profile'}
+              href={page.path}
+              onclick={(e) => { e.preventDefault(); openToolPage(page.id); }}
+            >
+              <span class="tools-index-ic"><svg class="ui-ic {page.iconTone || ''}" aria-hidden="true"><use href="#ic-{page.icon}" /></svg></span>
+              <span class="tools-index-txt">
+                <b>{page.shortTitle}</b>
+                <span>{page.eyebrow}</span>
+              </span>
+              <span class="tools-index-arr" aria-hidden="true">→</span>
+            </a>
+          {/each}
+          {#if grp.id === 'utilities'}
+            <!-- Not a /tools page, but every Quick Tool also lives in this directory -->
+            <a
+              class="tools-index-item"
+              href="/patcher"
+              onclick={(e) => { e.preventDefault(); w().setGuideView?.('patcher'); }}
+            >
+              <span class="tools-index-ic"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-install" /></svg></span>
+              <span class="tools-index-txt">
+                <b>3DS Patcher</b>
+                <span>Clean Black 2 .nds → New 3DS .cia, in-browser</span>
+              </span>
+              <span class="tools-index-arr" aria-hidden="true">→</span>
+            </a>
+          {/if}
+        </div>
+      </section>
+    {/each}
+  </nav>
+{/if}
+
+<div class="pf-host" hidden={isIndex}>
   {@html profileViewHtml}
 </div>

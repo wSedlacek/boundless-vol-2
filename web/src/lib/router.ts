@@ -21,6 +21,7 @@ export type GuideRoute =
   | { view: 'ref'; page?: string; anchor?: string }
   | { view: 'profile'; tool?: ToolPageId }
   | { view: 'patcher' }
+  | { view: 'map' }
   | { view: 'credits'; anchor?: string }
   | { view: 'features'; anchor?: string };
 
@@ -79,6 +80,7 @@ export function routeFromLegacyHash(
 
   if (id === 'vol2-dex' || id === 'view-dex') return { view: 'dex' };
   if (id === 'vol-patcher' || id === 'view-patcher') return { view: 'patcher' };
+  if (id === 'world-map' || id === 'view-map') return { view: 'map' };
 
   if (id === 'vol-credits' || id === 'view-credits') return { view: 'credits' };
   if (id.startsWith('credits-')) return { view: 'credits', anchor: id };
@@ -143,6 +145,7 @@ export function parseLocation(
 
   if (parts[0] === 'dex') return { view: 'dex' };
   if (parts[0] === 'patcher') return { view: 'patcher' };
+  if (parts[0] === 'map') return { view: 'map' };
 
   if (parts[0] === 'credits') {
     return { view: 'credits', anchor: hash.startsWith('credits-') ? hash : hash || undefined };
@@ -152,7 +155,8 @@ export function parseLocation(
   }
 
   if (parts[0] === 'tools') {
-    const toolSeg = parts[1] || 'sync';
+    // Bare /tools is the All Tools directory
+    const toolSeg = parts[1] || 'all';
     return { view: 'profile', tool: resolveToolPageId(toolSeg) };
   }
 
@@ -175,6 +179,8 @@ export function pathForRoute(route: GuideRoute): string {
       return '/dex';
     case 'patcher':
       return '/patcher';
+    case 'map':
+      return '/map';
     case 'credits': {
       const base = '/credits';
       return route.anchor ? `${base}#${route.anchor}` : base;
@@ -207,6 +213,8 @@ export function routeToViewTarget(route: GuideRoute): { view: ViewId; targetId: 
       return { view: 'dex', targetId: '' };
     case 'patcher':
       return { view: 'patcher', targetId: '' };
+    case 'map':
+      return { view: 'map', targetId: '' };
     case 'credits':
       return { view: 'credits', targetId: route.anchor || '' };
     case 'features':
@@ -238,6 +246,7 @@ export function routeFromViewTarget(
     view === 'ref' ||
     view === 'profile' ||
     view === 'patcher' ||
+    view === 'map' ||
     view === 'credits' ||
     view === 'features'
       ? view
@@ -247,6 +256,7 @@ export function routeFromViewTarget(
 
   if (next === 'dex') return { view: 'dex' };
   if (next === 'patcher') return { view: 'patcher' };
+  if (next === 'map') return { view: 'map' };
   if (next === 'credits') {
     return { view: 'credits', anchor: tgt.startsWith('credits-') ? tgt : undefined };
   }
@@ -372,6 +382,7 @@ export function isNonGuidePath(pathname?: string): boolean {
     head === 'tools' ||
     head === 'ref' ||
     head === 'patcher' ||
+    head === 'map' ||
     head === 'credits' ||
     head === 'features'
   );

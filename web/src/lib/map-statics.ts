@@ -1,0 +1,108 @@
+/**
+ * Static & legendary encounters per World Map location.
+ *
+ * Source: each Pokédex entry's location list (`lc`), where static encounters are written as
+ * `⭐ <Location> — Static Lv <n>||<tip>||#<anchor>`. Locations resolve to map nodes by matching the
+ * node's own name parts ("Route 13 & Giant Chasm" → "Route 13", "Giant Chasm"), plus aliases for
+ * places drawn inside another node (Bell Tower → Ecruteak, Nature Preserve → Mistralton…).
+ * Places that aren't on either town map (Distortion World, Ultra Space…) are left out.
+ */
+import { DEX } from './data';
+import type { WorldMapNode } from './extras-data';
+
+export interface MapStatic {
+  /** Dex entry id (form-specific) — what openDexModal / tracker keys use */
+  i: number;
+  /** National dex number */
+  d: number;
+  name: string;
+  sprite: string;
+  lv: string;
+  /** The specific place within the node (e.g. "Bell Tower" inside Ecruteak) */
+  place: string;
+  legendary: boolean;
+}
+
+/** Legendary, mythical and Ultra Beast species (national dex numbers) */
+const LEGENDARY_RANGES: Array<[number, number]> = [
+  [144, 146], [150, 151], [243, 245], [249, 251], [377, 386], [480, 494], [638, 649],
+  [716, 721], [772, 773], [785, 809], [888, 898], [905, 905], [1001, 1010], [1014, 1017], [1024, 1025],
+];
+export function isLegendaryDex(d: number): boolean {
+  return LEGENDARY_RANGES.some(([a, b]) => d >= a && d <= b);
+}
+
+/** Static-encounter places that live inside a differently named map node */
+const ALIASES: Record<string, string> = {
+  'bell tower': 'ecruteak',
+  'burned tower': 'ecruteak',
+  'dragonspiral tower': 'icirrus',
+  'clay tunnel': 'driftveil',
+  'rock peak chamber': 'driftveil', // Underground Ruins via Clay Tunnel
+  'iceberg chamber': 'driftveil',
+  'iron chamber': 'driftveil',
+  'nature preserve': 'mistralton', // fly from Mistralton
+  'abyssal ruins': 'undella',
+  'undella bay': 'undella',
+  'liberty garden': 'castelia', // ferry from Castelia
+  'faraway island': 'castelia', // sail from Castelia Pier
+  'relic passage': 'castelia-sewers',
+  'unova victory road': 'victory-road',
+  'route 10': 'victory-road',
+  'johto victory road': 'indigo',
+  'dreamyard': 'striaton',
+  'nacrene city': 'striaton',
+  'pinwheel forest': 'striaton',
+  'p2 laboratory': 'striaton',
+  'skyarrow bridge': 'striaton',
+  'pledge grove': 'striaton',
+  'wellspring cave': 'striaton',
+  'embedded tower': 'cianwood', // via Route 47
+  'route 47': 'cianwood',
+  'mt. silver slopes': 'mt-silver',
+  'mt. silver chamber a': 'mt-silver',
+  'mt. silver chamber b': 'mt-silver',
+};
+
+const STATIC_RE = /^⭐\s*(.+?)\s+[—–]\s+Static\b\s*(.*)$/i;
+
+function nameParts(name: string): string[] {
+  return name
+    .split(/\s*(?:&|\/|\(|\)|,)\s*/)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+let _cache: { dexLen: number; nodesKey: string; byNode: Map<string, MapStatic[]> } | null = null;
+
+/** node id → static encounters there (legendaries first). Empty until the full dex is loaded. */
+export function staticsByNode(nodes: WorldMapNode[]): Map<string, MapStatic[]> {
+  const nodesKey = nodes.map((n) => n.id).join(',');
+  if (_cache && _cache.dexLen === DEX.length && _cache.nodesKey === nodesKey) return _cache.byNode;
+
+  const byPart = new Map<string, string>();
+  for (const n of nodes) for (const p of nameParts(n.name)) if (!byPart.has(p)) byPart.set(p, n.id);
+  const resolve = (loc: string): string | null => {
+    const k = loc.trim().toLowerCase();
+    return ALIASES[k] ?? byPart.get(k) ?? null;
+  };
+
+  const byNode = new Map<string, MapStatic[]>();
+  for (const p of DEX as any[]) {
+    for (const raw of (p.lc as string[] | undefined) || []) {
+      const head = String(raw).split('||')[0].trim();
+      const m = head.match(STATIC_RE);
+      if (!m) continue;
+      const nodeId = resolve(m[1]);
+      if (!nodeId) continue;
+      const lv = (m[2].match(/Lv\.?\s*([\d–-]+)/i) || [])[1] || '';
+      const list = byNode.get(nodeId) ?? [];
+      if (list.some((s) => s.i === p.i)) continue;
+      list.push({ i: p.i, d: p.d, name: p.n, sprite: p.s, lv, place: m[1].trim(), legendary: isLegendaryDex(p.d) });
+      byNode.set(nodeId, list);
+    }
+  }
+  for (const list of byNode.values()) list.sort((a, b) => Number(b.legendary) - Number(a.legendary) || a.d - b.d);
+  _cache = { dexLen: DEX.length, nodesKey, byNode };
+  return byNode;
+}

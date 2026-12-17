@@ -54,8 +54,11 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(resolveToolPageId('overview')).toBe('profile');
     expect(resolveToolPageId('vol-sync')).toBe('sync');
     expect(resolveToolPageId('tool-completion')).toBe('completion');
-    expect(resolveToolPageId('vol-tools')).toBe('sync');
-    expect(resolveToolPageId('hub')).toBe('sync');
+    // Tools hub aliases land on the All Tools directory (/tools)
+    expect(resolveToolPageId('vol-tools')).toBe('all');
+    expect(resolveToolPageId('hub')).toBe('all');
+    expect(pathForToolPage('all')).toBe('/tools');
+    expect(hashForToolPage('all')).toBe('vol-tools');
     expect(resolveToolPageId('tool-trainers')).toBe('trainers');
     expect(resolveToolPageId('trainer-dex')).toBe('trainers');
     expect(hashForToolPage('sync')).toBe('vol-sync');

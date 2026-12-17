@@ -76,13 +76,28 @@ export interface WorldMapNode {
   itemKeys: string[];
   tms: string[];
   mapKeys: string[];
+  /** In-game marker under this node: city | small | square | route ('' = none baked in) */
+  mark?: string;
+}
+
+export interface WorldMapRegion {
+  name: string;
+  width: number;
+  height: number;
+  bg?: string;
+  /** Route lines + location markers exactly as drawn on the in-game Town Map */
+  overlay?: string;
+  /** RLE pixel-ownership grid for the overlay (see tools/guide/build_town_map_hit.py) */
+  hit?: string;
+  nodes: WorldMapNode[];
+  edges: [string, string][];
 }
 
 export interface WorldMapDataset {
   schema: number;
   regions: {
-    unova: { name: string; width: number; height: number; nodes: WorldMapNode[]; edges: [string, string][] };
-    johto: { name: string; width: number; height: number; nodes: WorldMapNode[]; edges: [string, string][] };
+    unova: WorldMapRegion;
+    johto: WorldMapRegion;
   };
 }
 

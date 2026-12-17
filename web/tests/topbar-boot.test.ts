@@ -174,7 +174,8 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(topbarSvelte).toContain('id="tb-menu-btn"');
     expect(extrasSvelte).toContain('id="tb-guide-tab"');
     expect(extrasSvelte).toContain('id="tb-tools-btn"');
-    expect(extrasSvelte).toContain('id="tb-worldmap-btn"');
+    // World Map moved into the Reference menu ("Map"), so no separate desktop tab
+    expect(extrasSvelte).not.toContain('id="tb-worldmap-btn"');
     expect(extrasSvelte).toContain('id="tb-patch-btn"');
     expect(extrasSvelte).toContain('class="qx-mob-pop"');
     expect(extrasSvelte).toContain('class="qx-team-pop qx-mob-team-pop"');
@@ -229,7 +230,14 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     const appendixPart = enriched.slice(sepIdx);
 
     expect(walkthroughPart).toContain('href="#difficulty-select"');
-    expect(walkthroughPart).toContain('href="#toc"');
+    // "Map & TOC" became "Map", which opens the World Map modal
+    expect(walkthroughPart).not.toContain('href="#toc"');
+    expect(walkthroughPart).toContain('data-ref="world-map"');
+    expect(walkthroughPart).toContain('openWorldMapModal');
+
+    // Reference items are each their own page — no "Open Page →" hub link
+    const withHub = enrichRefMenuHtml(legacyRef.replace('</div>', '<a class="tb-ref-open-all" href="#vol-ref">Open Page →</a></div>'));
+    expect(withHub).not.toContain('tb-ref-open-all');
     expect(walkthroughPart).not.toContain('href="#controls-options"');
     expect(walkthroughPart).not.toContain('href="#type-chart-sec"');
     expect(walkthroughPart).not.toContain('href="#trainers-school"');

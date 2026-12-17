@@ -65,7 +65,7 @@
       var pathHead = path.split('/').filter(Boolean)[0] || '';
       var h = (location.hash || '').slice(1);
       // Pathname routes (History API) — skip walkthrough SSR shell on non-guide pages
-      if (pathHead === 'dex' || pathHead === 'tools' || pathHead === 'ref' || pathHead === 'patcher' || pathHead === 'credits' || pathHead === 'features') {
+      if (pathHead === 'dex' || pathHead === 'tools' || pathHead === 'ref' || pathHead === 'patcher' || pathHead === 'map' || pathHead === 'credits' || pathHead === 'features') {
         document.documentElement.dataset.ssrSkip = '1';
         document.documentElement.dataset.view = pathHead === 'tools' ? 'profile' : pathHead;
       } else if (h === 'vol2-dex' || h === 'view-dex' || h === 'vol-profile' || h === 'view-profile' || h === 'vol-sync' || h === 'vol-tools' || h === 'vol-patcher' || h === 'view-patcher' || h === 'vol-credits' || h === 'view-credits' || h === 'vol-features' || h === 'view-features' || h === 'vol-ref' || h === 'view-ref' || h === 'controls-options' || h === 'type-chart-sec' || h === 'trainers-school' || /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)) {

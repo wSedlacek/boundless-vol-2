@@ -4,6 +4,7 @@
   import { extractBootTopbarParts } from '../lib/boot-sync';
   import { getLang, onLangChange, preloadLangPacks, t, type GuideLang } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
+  import { headerPopoverRight } from '../lib/popover';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
 
   let { children }: { children?: Snippet } = $props();
@@ -19,7 +20,7 @@
     if (!triggerEl) return;
     const rect = triggerEl.getBoundingClientRect();
     appState.mobPopTop = Math.round(rect.bottom) + 6;
-    appState.mobPopRight = Math.max(8, Math.round(window.innerWidth - rect.right));
+    appState.mobPopRight = headerPopoverRight(rect);
   }
 
   function openSearch() {
@@ -73,9 +74,11 @@
         </button>
 
         <div class="topbar-util">
+          <!-- Condensed (mobile) header: the Reference dropdown is moved here so the header is one row -->
+          <span class="tb-ref-slot" id="tb-ref-slot"></span>
           <button
             type="button"
-            class="tb-link tb-desk-only tb-team-btn"
+            class="tb-link tb-team-btn"
             class:is-on={appState.mobTeamOpen}
             class:has-cnt={appState.partyCount > 0}
             id="tb-team-btn"
@@ -92,7 +95,7 @@
           </button>
 
           {#if parts.trackerHtml}
-            <div class="tb-desk-only tb-tracker-wrap">
+            <div class="tb-tracker-wrap">
               {@html parts.trackerHtml}
             </div>
           {/if}

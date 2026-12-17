@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initModalShortcuts } from './lib/modal-shortcuts';
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import Topbar from './components/Topbar.svelte';
@@ -154,6 +155,7 @@
   }
 
   onMount(() => {
+    initModalShortcuts();
     setProfileLoader(loadProfileSuite);
     setPatcherLoader(loadPatcherSuite);
     setCreditsLoader(loadCreditsSuite);
@@ -258,12 +260,18 @@
       <CreditsComp />
     {/if}
   </div>
+  <!-- Mobile World Map page (/map); desktop uses the modal below -->
+  <div id="view-map" hidden={appState.view !== 'map'}>
+    <WorldMapModal mode="page" />
+  </div>
   <div id="view-features" hidden={appState.view !== 'features'}>
     {#if FeaturesComp}
       <FeaturesComp />
     {/if}
   </div>
-  <Footer />
+  {#if appState.view !== 'map'}
+    <Footer />
+  {/if}
 </div>
 
 <Toast />
