@@ -787,8 +787,9 @@ def main() -> None:
         1202: ("Indigo Plateau \u2014 Karen's Room", "Karen"),
     }
 
-    # Elevator-only floors (no warp-table entry; reached via shared elevator script)
+    # Doors absent from the outgoing warp table and script-only elevator floors.
     EXTRA_INTERIOR_EDGES: dict[int, list[int]] = {
+        28: [41, 42],   # Castelia waterfront: both interiors warp back to zone 28.
         44: [45, 46],   # Battle Company lobby -> elevator floors (text bank: "Battle Company")
         45: [44, 46],
         46: [44, 45],
@@ -835,7 +836,7 @@ def main() -> None:
         return struct.unpack_from('<H', zdata, z * 48 + 22)[0]
 
     def _quick_scan_zone(z: int) -> dict:
-        out = {'tr': 0, 'tr_names': [], 'it': [], 'hi': [], 'gf': 0, 'st': 0, 'heal': False, 'warps': [], 'is_ext': False, 'pname': '', 'renderable': False}
+        out = {'tr': 0, 'tr_names': [], 'it': [], 'hi': [], 'gf': 0, 'st': 0, 'heal': False, 'center': False, 'gate': False, 'warps': [], 'is_ext': False, 'pname': '', 'renderable': False}
         if z >= n_zones:
             return out
         rec_z = zdata[z * 48:(z + 1) * 48]
@@ -843,6 +844,8 @@ def main() -> None:
         e_id = _zone_entity_id(z)
         p_id = struct.unpack_from('<H', rec_z, 26)[0] & 0x3FF
         out['pname'] = places[p_id] if p_id < len(places) else ''
+        # Standard gate tileset, named gates, and the Driftveil and Route 35 checkpoints.
+        out['gate'] = a_id == 316 or out['pname'].endswith(' Gate') or z in (106, 1130)
         if a_id * 10 + 10 <= len(area_raw):
             _, _, _, ext_b = struct.unpack_from('<HHHB', area_raw, a_id * 10)
             out['is_ext'] = bool(ext_b)
@@ -882,6 +885,9 @@ def main() -> None:
             p_z += 36
             if n_isr:
                 continue
+            # Both regions use the shared nurse script, outside the local script table.
+            if n_scr == 2100:
+                out['center'] = True
             if 3000 <= n_scr < 7000:
                 tid_z = n_scr - (5000 if n_scr >= 5000 else 3000)
                 if tid_z not in seen_t_z:
@@ -928,7 +934,9 @@ def main() -> None:
         return out
 
     def _is_connector(sc: dict) -> bool:
-        # Pass-through gates/tunnels linking two different outdoor maps stay regular route warps (never modals!)
+        # Keep dungeon transitions as direct links, but let players enter gatehouses.
+        if sc['gate']:
+            return False
         _tg = set()
         for _w in sc['warps']:
             if _w in _ext_root_meta:
@@ -977,23 +985,9 @@ def main() -> None:
             _int_entry_root[_dzn] = _entry_z
             _int_q.append((_dzn, _root_z, _entry_z, _dep + 1))
 
-    # Keep every curated building/Gym, every interior with trainers/items/hidden/gifts/statics,
-    # plus all intermediate lobbies/floors along the path from an exterior doorway!
-    _kept_interiors: set[int] = set()
-    for _iz, _isc in _int_scans.items():
-        _has_poi = bool(_isc['tr'] or _isc['it'] or _isc['hi'] or _isc['gf'] or _isc['st'])
-        if (_iz in INTERIOR_CURATED_NAMES) or _has_poi:
-            _cur = _iz
-            while _cur in _int_parent:
-                _kept_interiors.add(_cur)
-                _par, _rt, _dp = _int_parent[_cur]
-                if _par in _ext_root_meta:
-                    break
-                _cur = _par
-
-    # Group kept floors by their depth-1 entry building so multi-floor buildings get crisp floor tabs!
+    # Even rooms without collectible pins (homes, Centers, gates) are explorable.
     _building_groups: dict[int, list[int]] = defaultdict(list)
-    for _iz in sorted(_kept_interiors, key=lambda z: (_int_parent[z][2], z)):
+    for _iz in sorted(_int_scans, key=lambda z: (_int_parent[z][2], z)):
         _building_groups[_int_entry_root[_iz]].append(_iz)
 
     interior_meta_by_zid: dict[int, dict] = {}
@@ -1042,8 +1036,12 @@ def main() -> None:
                     if len(_parts_tn) >= 2:
                         _cls_cnt[' '.join(_parts_tn[:-1])] += 1
             _top_cls = max(_cls_cnt.items(), key=lambda kv: kv[1]) if _cls_cnt else ('', 0)
-            if _esc['heal'] and not _all_tr:
-                _b_base = 'Pokémon Center' if any(k in _rtitle.lower() for k in ('city', 'town', 'plateau')) else 'Rest House'
+            if _esc['center']:
+                _b_base = 'Pokémon Center'
+            elif _esc['gate']:
+                _b_base = _epn if _epn.endswith(' Gate') else 'Route Gate'
+            elif _esc['heal'] and not _all_tr:
+                _b_base = 'Rest House'
             elif _epn and _epn.lower() != _rbase.lower() and not _epn.startswith('－'):
                 _b_base = _epn
             elif not _is_settlement:
@@ -1091,6 +1089,9 @@ def main() -> None:
             _floors_meta.append({'z': _fz, 'l': _flbl, 't': _ftitle})
 
         _grp_poi_sub = _summarize_pois(_grp_zids)
+        if _int_scans[_entry_z]['gate']:
+            sides = dict.fromkeys(_ext_root_meta[z][1] for z in _int_scans[_entry_z]['warps'] if z in _ext_root_meta)
+            _grp_poi_sub = ' · '.join(filter(None, (' ↔ '.join(sides), _grp_poi_sub)))
         for _fm in _floors_meta:
             _fz = _fm['z']
             _is_gym = _fz in GYM_BOSS_ANCHORS or _entry_z in GYM_BOSS_ANCHORS
@@ -1589,7 +1590,7 @@ def main() -> None:
                             if _sth:
                                 _special_warp_th[(_slbl, _key_dzn)] = _sth
                         continue
-                    if not is_interior_modal and dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
+                    if not is_interior_modal and dzn not in interior_meta_by_zid and dzn in _GATE_TARGET_REDIRECT and _GATE_TARGET_REDIRECT[dzn][0] != zid:
                         rd_z, rd_lbl = _GATE_TARGET_REDIRECT[dzn]
                         warp_groups[(f'→ {rd_lbl}', rd_z)].append(wpt)
                         continue
@@ -1609,6 +1610,10 @@ def main() -> None:
                         dpname = rendered_zid_to_title.get(dzn, '')
                     # Interior exit door back to exterior city/route!
                     if is_interior_modal:
+                        if dzn in _castelia_roots:
+                            dzn = 32
+                        elif zid == 51 and dzn == 551:
+                            dzn = 326  # Alternate Route 4 layout
                         _ex_lbl = rendered_zid_to_title.get(dzn) or dpname or 'Exit'
                         warp_groups[(f'← Exit ({_ex_lbl})', dzn)].append(wpt)
                         continue
@@ -1766,6 +1771,8 @@ def main() -> None:
                         w_pin = {'kind': 'warp', 'gx': agx, 'gz': agz, 'gy': agy, 'label': wlbl}
                         if (wlbl, w_dzn) in _special_warp_th:
                             w_pin['th'] = _special_warp_th[(wlbl, w_dzn)]
+                        elif is_interior_modal and w_dzn == 32:
+                            w_pin['tz'] = 32  # Castelia uses a schematic instead of a rendered map.
                         elif w_dzn in rendered_zid_to_title:
                             w_pin['tz'] = w_dzn
                         else:

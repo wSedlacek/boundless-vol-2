@@ -2043,7 +2043,6 @@ function buildAtlasPinsLayerHtml(zid, pinsList) {
     else if (p.k === 'grotto') { cls += 'ap-grotto'; inner = esc(p.c || 'G'); }
     else if (p.k === 'interior') { cls += 'ap-interior'; inner = esc(p.c || 'B') + tag; }
     else { cls += 'ap-warp'; inner = esc(lbl); }
-    const _inInt = !!(MAPS_META[String(zid)] && MAPS_META[String(zid)].int);
     let clickAttr = '';
     const gift = giftTargets[`${zid}:${idx}`];
     if (gift) {
@@ -2067,8 +2066,6 @@ function buildAtlasPinsLayerHtml(zid, pinsList) {
     } else if (p.k === 'warp' && (p.th || p.tz)) {
       const th = p.th || ('zone-' + p.tz);
       clickAttr = ` onclick="event.stopPropagation();scrollToMapTarget('${esc(th)}')"`;
-    } else if (p.k === 'warp' && _inInt) {
-      clickAttr = ` onclick="event.stopPropagation();exitInteriorMap(${zid})"`;
     }
     const _pinTrkK = (p.k === 'trainer' && p.id > 0) ? trkKeyForTid(p.id) : `mp:${zid}:${idx}`;
     const colCls = (typeof TRK !== 'undefined' && TRK[_pinTrkK]) ? ' collected' : '';
@@ -2746,8 +2743,9 @@ function buildInteriorKeyHtml(zid) {
         oc = `openInteriorMap(${Number(p.iz)})`;
       } else if (kind === 'warp') {
         const th = p.th || (p.tz ? 'zone-' + p.tz : '');
-        oc = th ? `scrollToMapTarget('${esc(th)}')` : `exitInteriorMap(${zid})`;
-        sub = 'Back to map →';
+        // A gate's other exit can lead somewhere without a guide map.
+        if (th) oc = `scrollToMapTarget('${esc(th)}')`;
+        sub = th ? 'Open map →' : 'No map available';
       } else if (kind === 'event' && p.ea) {
         oc = `scrollToMapTarget('${esc(p.ea)}')`;
       } else if (kind === 'event' && /battle:/i.test(cleanPin(p.l || ''))) {
@@ -7140,7 +7138,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       PF_DATA, DEX, DEX_BY_I, DEX_BY_NAME, DEX_BY_DEXNUM,
       MON_IMG, ITEM_ICONS, MOVES, ITEMS_DB, ABILITIES_DB,
       TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
-      TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
+      TRK, saveTrk, updateTrackerBtn, syncTrkRoot: _syncTrkRoot,
       esc, tpill, catImg, getTrainers, getTrainerMons, getScaledMon, getShinyImg,
       openDexModal, openStaticEncounterModal, openTrainerModal, openItemModal,
       setGuideView, scrollToAnchor, showGuideToast,
