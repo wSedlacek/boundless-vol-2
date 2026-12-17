@@ -1,0 +1,77 @@
+{
+  "season_retention_pct": 60,
+  "capture_balls": 2,
+  "max_mean_earned_levels_per_slot": 20,
+  "max_battle_additional_levels": 155,
+  "max_red_additional_levels": 60,
+  "low_catch_rate": 45,
+  "habitat_share_pct": 60,
+  "habitat_families": 3,
+  "neighbor_overlap_pct": 60,
+  "dominant_family_pct": 50,
+  "common_pct": 5,
+  "replacement_gap": 10,
+  "development_splits": 3,
+  "affordable_cost": 10000,
+  "independent_families": 3,
+  "common_answers": 2,
+  "setup_band_pct": [
+    30,
+    35
+  ],
+  "cheap_reward": 1000,
+  "income": {
+    "payout_scale": 4,
+    "opening_trials": [
+      [
+        169,
+        170
+      ],
+      [
+        747,
+        748
+      ],
+      [
+        749,
+        750
+      ]
+    ],
+    "optional_completion_pct": 25,
+    "reserve_per_split": 2000,
+    "training_share_pct": 25,
+    "mandatory_normal_ids": [
+      156,
+      157,
+      154,
+      153,
+      158,
+      155,
+      159,
+      160,
+      344,
+      345,
+      38,
+      40,
+      39,
+      41,
+      341
+    ],
+    "partner_ids": [
+      360,
+      361,
+      362,
+      363,
+      364,
+      365
+    ],
+    "alternative_groups": [
+      [
+        817,
+        818,
+        819
+      ]
+    ]
+  },
+  "replacement_team_size": 3,
+  "first_roll_review_pct": 15
+}

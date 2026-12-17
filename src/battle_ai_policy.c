@@ -1,5 +1,49 @@
 /* Boundless AI policy rules — independently tested contracts. */
-#include "battle_ai_policy.h"
+#include "battle_ai_strategy.h"
+
+/* Status effects have their own rules. Glare can paralyze a Ground type,
+ * and a failed secondary effect never invalidates a damaging attack. */
+int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
+                     uint32_t status, int already, uint32_t attacker, uint32_t defender) {
+    if (condition == BAI_SEED) return already || (types & (1u << 11)); /* Grass */
+    if (condition == BAI_CONFUSION) return already || defender == 20u; /* Own Tempo */
+    if (condition == BAI_YAWN) {
+        if (already) return 1;
+        condition = BAI_SLEEP;
+    }
+    switch (condition) {
+    case BAI_SLEEP:
+        return status || defender == 15u || defender == 72u; /* Insomnia, Vital Spirit */
+    case BAI_BURN:
+        return status || (types & (1u << 9)) || defender == 41u; /* Fire, Water Veil */
+    case BAI_POISON:
+        return status || defender == 17u || /* Immunity */
+               (attacker != 212u && (types & ((1u << 3) | (1u << 8)))); /* Corrosion */
+    case BAI_PARALYSIS:
+        return status || defender == 7u || (types & (1u << 12)) || /* Limber, Electric */
+               (move == 86u && (types & (1u << 4))); /* Thunder Wave vs Ground */
+    default:
+        return 0;
+    }
+}
+
+/* Return the native side-effect index, or -1 for unrelated moves. */
+int bai_side_effect(uint32_t move) {
+    switch (move) {
+    case 115: return 0; /* Reflect */
+    case 113: return 1; /* Light Screen */
+    case 219: return 2; /* Safeguard */
+    case 366: return 4; /* Tailwind */
+    case 191: return 6; /* Spikes */
+    case 390: return 7; /* Toxic Spikes */
+    case 446: return 8; /* Stealth Rock */
+    default: return -1;
+    }
+}
+
+int bai_side_full(uint32_t effect, uint32_t layers) {
+    return layers >= (effect == 6 ? 3u : effect == 7 ? 2u : 1u);
+}
 
 int bai_move_is_known(uint32_t difficulty, uint32_t pp, int revealed, int hidden_stab) {
     if (pp == 0u) return 0;
@@ -60,8 +104,7 @@ int bai_status_or_damage_blocked(uint32_t move_type, int damaging, int powder, i
     if (def_ability == 142u /* Overcoat */ && powder) return 1;
     if (sound_bullet_wind_block) return 1;
     if (!damaging && def_ability == 283u /* Good as Gold */) return 1;
-    if (priority && (def_ability == 214u /* Queenly Majesty */ || def_ability == 219u /* Dazzling */ ||
-                     def_ability == 296u /* Armor Tail */)) return 1;
+    if (bai_priority_blocked(priority, def_ability)) return 1;
     return 0;
 }
 
@@ -95,6 +138,54 @@ int bai_reveal_observe(BaiRevealState *st, uintptr_t battle_key, uint32_t mon_bu
 
 static BaiRevealState s_ai_rev;
 
+/* Observe positions once per actual turn. Repeated VM scoring and rejected
+ * switch proposals cannot fabricate an A-B-A loop. A new foe or lower foe
+ * HP breaks the cycle. The six field positions include both sides. */
+typedef struct {
+    uintptr_t battle;
+    uint16_t turn, hp;
+    uint8_t mon, previous, foe, loop;
+} SwitchTrace;
+static SwitchTrace trace[6];
+
+typedef struct {
+    uintptr_t battle;
+    uint16_t turn, move;
+    uint8_t mon, target;
+} TrainerPlan;
+static TrainerPlan plans[6];
+
+void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon,
+                     unsigned move, unsigned target) {
+    if (pos < 6) plans[pos] = (TrainerPlan){battle, turn, move, mon, target};
+}
+
+unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
+                          unsigned ally, unsigned* target) {
+    if (!battle || pos >= 6 || ally_pos >= 6 || pos == ally_pos || ((pos ^ ally_pos) & 1)) return 0;
+    const TrainerPlan* p = &plans[ally_pos];
+    if (p->battle != battle || p->turn != turn || p->mon != ally) return 0;
+    *target = p->target;
+    return p->move;
+}
+
+int bai_switch_loop(uintptr_t battle, unsigned pos, unsigned turn, unsigned mon,
+                    unsigned foe, unsigned foe_hp) {
+    if (pos >= 6 || !battle) return 0;
+    SwitchTrace *s = &trace[pos];
+    if (s->battle == battle && turn == s->turn) return s->loop && mon == s->mon && foe == s->foe;
+    int continuous = s->battle == battle && turn == (unsigned)s->turn + 1 &&
+                     s->foe == foe && foe_hp >= s->hp;
+    s->loop = continuous && mon != s->mon && s->previous == mon;
+    s->previous = continuous ? s->mon : 255;
+    s->mon = mon;
+    s->battle = battle;
+    s->turn = turn;
+    s->hp = foe_hp;
+    s->foe = foe;
+    return s->loop;
+}
+
 BaiRevealState *ai_reveal_state(void) {
     return &s_ai_rev;
 }
@@ -102,6 +193,7 @@ BaiRevealState *ai_reveal_state(void) {
 __attribute__((used))
 void ai_reset_revealed_moves(void) {
     bai_reveal_reset(&s_ai_rev);
+    for (unsigned i = 0; i < 6; ++i) trace[i].battle = plans[i].battle = 0;
 }
 
 int bai_usable_pivot_blocks_hard_switch(int is_pivot, uint32_t pp, int status_pivot,
@@ -143,9 +235,28 @@ int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp) {
     return forecast_dmg >= def_hp && def_hp > 0;
 }
 
-int32_t bai_opp_ko_check_damage(int32_t forecast_dmg, int32_t user_adj_speed, int32_t opp_speed) {
-    if (user_adj_speed < opp_speed) return forecast_dmg << 1;
-    return forecast_dmg;
+int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup) {
+    if (setup == 433u) return !active; /* Trick Room toggles immediately. */
+    return active && (!duration || elapsed + 1u < duration);
+}
+
+int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room) {
+    if (priority) return priority > 0;
+    return room ? speed < other_speed : speed > other_speed;
+}
+
+int bai_priority_blocked(int priority, uint32_t ability) {
+    return priority > 0 && (ability == 214u || ability == 219u || ability == 296u);
+}
+
+/* Two different moves may combine, but one remaining PP cannot pay for both.
+ * Track the best complete pair across moves in either order. */
+void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+                    int first_next_turn, uint32_t pp) {
+    if (!pp || damage <= 0) return;
+    int32_t now = (status_setup && move == 389u /* Sucker Punch */) ? 0 : damage;
+    int32_t next = first_next_turn && !bai_opener(move) ? damage : 0;
+    bai_project_pair(hits, now, next, next, pp);
 }
 
 int bai_setup_speed_boost_kind(uint32_t move_id) {
@@ -154,9 +265,9 @@ int bai_setup_speed_boost_kind(uint32_t move_id) {
         move_id == 475u || move_id == 397u || move_id == 366u)
         return BAI_SPEED_BOOST_DOUBLE;
     /* Dragon Dance 349, Quiver Dance 483, Flame Charge 488, Rapid Spin 229,
-       Scale Shot 799, Trailblaze 885 */
+       Scale Shot 799, Aqua Step 872, Trailblaze 885 */
     if (move_id == 349u || move_id == 483u || move_id == 488u ||
-        move_id == 229u || move_id == 799u || move_id == 885u)
+        move_id == 229u || move_id == 799u || move_id == 872u || move_id == 885u)
         return BAI_SPEED_BOOST_PLUS_50;
     return BAI_SPEED_BOOST_NONE;
 }

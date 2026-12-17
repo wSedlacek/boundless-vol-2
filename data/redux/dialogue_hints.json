@@ -5,103 +5,103 @@
       "gym": "Aspertia City Gym (Cheren)",
       "bank_id": 171,
       "line_id": 22,
-      "text": "Welcome to Redux! On Normal & Challenge,[SCROLL]\nLevel Caps, Set Style, and No Bag Items[SCROLL]\nare active in every Trainer battle.[PAGE]\nWant Classic Rules (no caps, Bag ON)?[SCROLL]\nSwitch to Easy anytime under Unova Link[SCROLL]\n-> Key System -> Difficulty![PAGE]\nWatch out for Cheren's Work Up[SCROLL]\nstrategy and his ace Lillipup![PAGE]\nFighting moves, Intimidate, or status[SCROLL]\nwill shut down his setup fast![PAGE]\nTake a loop through Floccesy Ranch[SCROLL]\nif your team needs fresh allies!"
+      "text": "Cheren uses Work Up to hit harder.[SCROLL]\nDon't give him a quiet turn![PAGE]\nBring a Fighting attack or Taunt can[SCROLL]\nstop him getting started.[PAGE]\nTry Floccesy Ranch if you need a new[SCROLL]\npartner."
     },
     {
       "gym": "Virbank City Gym (Roxie)",
       "bank_id": 181,
       "line_id": 1,
-      "text": "The Trainers here all use Poison-type[SCROLL]\nPokémon and Toxic Spikes![PAGE]\nWatch out for relentless Whirlipede[SCROLL]\nand sneaky Fire coverage in her squad![PAGE]\nGround, Psychic, or Poison absorbers[SCROLL]\nand Pecha Berries will carry you far!"
+      "text": "Roxie leaves Toxic Spikes at your[SCROLL]\nfeet. Poison makes Venoshock sting[SCROLL]\ntwice as much![PAGE]\nSend in a grounded Poison type to soak[SCROLL]\nup the spikes. A Pecha Berry cures[SCROLL]\npoison once."
     },
     {
       "gym": "Castelia City Gym (Burgh)",
       "bank_id": 35,
       "line_id": 6,
-      "text": "The theme of this Gym is cocoons![SCROLL]\nClimb inside to travel up the threads![PAGE]\nBurgh leads Sticky Web, Dwebble's Rock[SCROLL]\nTomb & Stealth Rock on Normal (Rock[SCROLL]\nBlast & Vivillon Sleep Powder on[SCROLL]\nChallenge), Mega Scizor, & Leavanny![PAGE]\nPrep Relic Passage Rapid Spin Drilbur[SCROLL]\nor Heavy-Duty Boots vs hazards, chip[SCROLL]\nDwebble, & stay sharp for Bullet Punch![PAGE]\nBring Virbank Growlithe (+ Sewers Fire[SCROLL]\nStone), Incinerate Koffing, or Park[SCROLL]\nFletchinder with Safety Goggles!"
+      "text": "Climb through the cocoons to reach[SCROLL]\nBurgh. Sticky Web slows newcomers.[PAGE]\nClear the web or send in a flier. Save[SCROLL]\na Fire attack for Mega Scizor!"
     },
     {
       "gym": "Nimbasa City Gym (Elesa)",
       "bank_id": 73,
       "line_id": 20,
-      "text": "Defeat the Trainers on the catwalk[SCROLL]\nto reach the main stage![PAGE]\nElesa chains Volt Switch under[SCROLL]\nElectric Terrain with floating Mega[SCROLL]\nEelektross and her ace Zebstrika![PAGE]\nBring Ground types to cut off Volt[SCROLL]\nSwitch, plus Volt Absorb or Rock/Grass[SCROLL]\nattackers to crack Mega Eelektross!"
+      "text": "Follow the catwalk to Elesa.[PAGE]\nVolt Switch lets her hit you and[SCROLL]\nslip away. A Ground type can break[SCROLL]\nthe chain. Watch for coverage!"
     },
     {
       "gym": "Driftveil City Gym (Clay)",
       "bank_id": 108,
       "line_id": 22,
-      "text": "Gym Leader Clay rules Sandstorm[SCROLL]\nwith Ground-type powerhouses![PAGE]\nHis Mega Excadrill drills through foes[SCROLL]\nat blinding speed--and covers Water![PAGE]\nWater, Grass, Ice, Air Balloon, or a[SCROLL]\nweather change can turn the tide![PAGE]\nOh, and the floor lights up where[SCROLL]\nyou've walked to guide your way!"
+      "text": "Clay likes a Sandstorm. His ace gets[SCROLL]\nfaster in the sand![PAGE]\nChange the weather or bring a Water[SCROLL]\nattack that strikes first."
     },
     {
       "gym": "Mistralton City Gym (Skyla)",
       "bank_id": 127,
       "line_id": 8,
-      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla rides Tailwind gusts with her[SCROLL]\nMega Altaria and storm-calling Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves ground her--just mind[SCROLL]\nDefiant/Competitive stat-drop traps!"
+      "text": "Hide behind the walls when the wind[SCROLL]\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the[SCROLL]\nwind. Rock attacks help too!"
     },
     {
       "gym": "Mistralton City Gym (Skyla - alt line)",
       "bank_id": 127,
       "line_id": 9,
-      "text": "This Gym is a wind tunnel! Hide behind[SCROLL]\na wall whenever the propellers spin![PAGE]\nSkyla rides Tailwind gusts with her[SCROLL]\nMega Altaria and storm-calling Swanna![PAGE]\nElectric, Rock, Ice, Trick Room, or[SCROLL]\npriority moves ground her--just mind[SCROLL]\nDefiant/Competitive stat-drop traps!"
+      "text": "Hide behind the walls when the wind[SCROLL]\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the[SCROLL]\nwind. Rock attacks help too!"
     },
     {
       "gym": "Opelucid City Gym (Drayden)",
       "bank_id": 140,
       "line_id": 21,
-      "text": "Climb onto the dragon's head and aim[SCROLL]\nfor Drayden at the top![PAGE]\nHe commands Mega Drampa, rough-skinned[SCROLL]\nDruddigon, and his newly armored[SCROLL]\nDragon/Steel ace Haxorus![PAGE]\nBring non-contact Ice, Ground, or[SCROLL]\nFighting moves alongside Fairy!"
+      "text": "Ride the dragon's head up to Drayden.[SCROLL]\nHis Haxorus can build speed and power.[PAGE]\nKeep the pressure on. Save an Ice[SCROLL]\nattack or a Fairy type for the climb."
     },
     {
       "gym": "Humilau City Gym (Marlon)",
       "bank_id": 190,
       "line_id": 10,
-      "text": "Hop across the lily pads and glide[SCROLL]\nacross the water to reach Marlon![PAGE]\nHe unleashes Rain offense, Swift Swim[SCROLL]\nstrikers, Mega Starmie, and his bulky[SCROLL]\nace Jellicent![PAGE]\nGrass, Electric, Water absorbers, or[SCROLL]\nweather control will shut him down!"
+      "text": "Hop across the lily pads to Marlon.[SCROLL]\nRain speeds up his swimmers and powers[SCROLL]\nup Water attacks.[PAGE]\nChange the weather or bring a sturdy[SCROLL]\nGrass type. Keep an eye out for Ice[SCROLL]\nattacks!"
     },
     {
       "gym": "Violet City Gym (Falkner)",
       "bank_id": 783,
       "line_id": 1,
-      "text": "Yo, Unova Champion! Welcome to Violet![PAGE]\nFalkner commands Tailwind gusts and[SCROLL]\nrelentless aerial offense![PAGE]\nElectric, Rock, and Ice moves--or[SCROLL]\nTrick Room--will clip his wings!"
+      "text": "Falkner rides a Tailwind. Wait out the[SCROLL]\ngusts behind a sturdy defender.[PAGE]\nElectric attacks trouble his fliers.[SCROLL]\nHave a second plan for Ground types."
     },
     {
       "gym": "Azalea Town Gym (Bugsy)",
       "bank_id": 798,
       "line_id": 0,
-      "text": "Yo, Unova Champion! Bugsy's nest is[SCROLL]\npacked with fierce Bug specialists![PAGE]\nWatch out for swift sweeping Bugs and[SCROLL]\nhis Mega Scizor finisher![PAGE]\nFire, Flying, and Rock moves will[SCROLL]\nburn right through his swarm!"
+      "text": "Bugsy likes to switch attackers to[SCROLL]\nkeep you guessing.[PAGE]\nSave a Fire attack for Mega Scizor. A[SCROLL]\nrocky field punishes every switch."
     },
     {
       "gym": "Goldenrod City Gym (Whitney)",
       "bank_id": 819,
       "line_id": 8,
-      "text": "Yo, Unova Champion! Welcome to[SCROLL]\nGoldenrod's Normal-type arena![PAGE]\nWhitney backs up fast Mega Lopunny[SCROLL]\nwith her iconic, relentless Miltank![PAGE]\nStrong Fighting moves, Will-O-Wisp,[SCROLL]\nand Knock Off will break her wall!"
+      "text": "Whitney can wear you down while you[SCROLL]\ntry to get past Miltank.[PAGE]\nBring Fighting attacks and keep a[SCROLL]\nSteel type ready for her Fairies."
     },
     {
       "gym": "Ecruteak City Gym (Morty)",
       "bank_id": 771,
       "line_id": 7,
-      "text": "Yo, Unova Champion! Ecruteak's mist[SCROLL]\nhides more than ordinary Ghosts![PAGE]\nMorty wields cunning dual-type spirits[SCROLL]\nand his shadowy ace Mega Gengar![PAGE]\nDark coverage, Knock Off, and status[SCROLL]\nprotection will pierce his fog!"
+      "text": "Morty likes to disrupt your plans[SCROLL]\nbefore Gengar takes the stage.[PAGE]\nDark attacks help. A quick strike can[SCROLL]\nfinish a fast Ghost."
     },
     {
       "gym": "Cianwood City Gym (Chuck)",
       "bank_id": 754,
       "line_id": 2,
-      "text": "Welcome across the sea, Unova Champion![PAGE]\nChuck's Fighting squad pairs fierce[SCROLL]\nMega Medicham with ruthless priority![PAGE]\nFairy, Psychic, and Flying moves--or[SCROLL]\nIntimidate--will break their guard.[PAGE]\nStop the pounding waterfall first so[SCROLL]\nChuck can hear your challenge!"
+      "text": "Chuck hits hard with Fighting moves[SCROLL]\nfrom both sides.[PAGE]\nOne tough defender may not be enough.[SCROLL]\nBring a flier and a Fairy type."
     },
     {
       "gym": "Olivine City Gym (Jasmine)",
       "bank_id": 749,
       "line_id": 9,
-      "text": "Welcome to Olivine, Unova Champion![PAGE]\nJasmine leads with spiked hazards and[SCROLL]\nwalls of steel around her Mega Steelix![PAGE]\nFire, Fighting, and Ground coverage[SCROLL]\nwill crack her iron defense!"
+      "text": "Jasmine's Magnezone floats on[SCROLL]\nan Air Balloon.[PAGE]\nPop the balloon with a hit first. Save[SCROLL]\na special Water attack for Steelix."
     },
     {
       "gym": "Blackthorn City Gym (Clair)",
       "bank_id": 845,
       "line_id": 0,
-      "text": "Yo, Unova Champion! Watch your footing[SCROLL]\nabove the lava pits![PAGE]\nClair commands Rough Skin Druddigon,[SCROLL]\nMega Dragalge, and her swift, fierce[SCROLL]\nace Kingdra![PAGE]\nNon-contact Ice, Fairy, and Ground moves[SCROLL]\n--plus speed control--claim her Badge!"
+      "text": "Clair's Dragons carry berries that[SCROLL]\nsoften a hard hit. Watch Kingdra![PAGE]\nTry a Fairy attack, but keep an answer[SCROLL]\nfor Poison types in reserve."
     },
     {
       "gym": "Mahogany Town Gym (Pryce)",
       "bank_id": 835,
       "line_id": 0,
-      "text": "Welcome, Unova Champion! Pryce commands[SCROLL]\nSnow Warning Mega Abomasnow and swift[SCROLL]\nsnow-boosted strikers![PAGE]\nBrick Break, Fire, Fighting, and Steel[SCROLL]\nmoves--or weather control--will melt[SCROLL]\nhis frozen fortress!"
+      "text": "Pryce calls in snow with Abomasnow.[SCROLL]\nHis team can race ahead in it.[PAGE]\nChange the weather early. Keep a Fire[SCROLL]\nor Steel attack ready."
     },
     {
       "gym": "Unova Pokémon League Lobby (Elite Four & Iris)",
@@ -199,7 +199,7 @@
       "gym": "Shopping Mall Nine Cameo Intro (Diantha - Mega Gardevoir Showcase)",
       "bank_id": 562,
       "line_id": 28,
-      "text": "Oh! Hello there. I'm Diantha,\nChampion of the Kalos region. I came[PAGE]\nto see what Unova's malls have to\noffer. But I can tell from your[PAGE]\neyes... you're a Trainer with a\ndream. Would you share a battle with[PAGE]\nme and my Mega Gardevoir? Let's both\ngive it our all!"
+      "text": "I'm Diantha, Champion of Kalos. Care[SCROLL]\nfor a battle?[PAGE]\nMy Diancie has a Power Herb. Meteor[SCROLL]\nBeam can fire at once! Can you shield[SCROLL]\nyourself in time?[PAGE]\nWin and I'll share a Power Herb. My[SCROLL]\nMega Gardevoir is ready!"
     },
     {
       "gym": "Opelucid Cameo Intro (Leon - Mega Charizard G Showcase)",

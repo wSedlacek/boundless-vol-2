@@ -1,5 +1,14 @@
 ENTRY(Hook_BattleScan_GetClientID)
+/* The permanent hooks can execute while another overlay owns this RAM. */
+NOCROSSREFS_TO(.ai_vm .text .rodata .data)
 SECTIONS {
+    /* Only code entered from the trainer VM belongs here. The original
+       32-byte BSS remains at its old address as zero-filled image data. */
+    .ai_vm 0x02181EE0 : {
+        KEEP(*(.ai_vm))
+        . = ALIGN(4);
+    }
+    ASSERT(. <= 0x021922C0, "AI VM overlaps overlay 29")
     . = 0x02236780;
     .text : {
         KEEP(*(.text.entry))
@@ -12,7 +21,7 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223DB80, "Layer 1 payload overflow into Redux-only ability slot")
+    ASSERT(. <= 0x0223E580, "Layer 1 payload overflow into Redux-only ability slot")
     .bss 0x02236500 (NOLOAD) : {
         *(.bss*)
         *(COMMON)

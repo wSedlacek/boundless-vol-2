@@ -30113,9 +30113,9 @@
       "region": "Unova",
       "role": "regular",
       "format_flag": 3,
-      "battle_format": "Single",
+      "battle_format": "Double",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Chingling",
@@ -31316,10 +31316,10 @@
         {
           "species": "Diancie",
           "level": 44,
-          "item": "Leftovers",
+          "item": "Power Herb",
           "ability": "Magic Bounce",
           "moves": [
-            "Diamond Storm",
+            "Meteor Beam",
             "Moonblast",
             "Earth Power",
             "Stealth Rock"
@@ -31350,7 +31350,9 @@
           ]
         }
       ],
-      "split": 6
+      "split": 7,
+      "victory_location": "Shopping Mall Nine",
+      "victory_item": "Power Herb"
     },
     {
       "id": 858,
@@ -31359,9 +31361,9 @@
       "region": "Unova",
       "role": "specialist_route",
       "format_flag": 3,
-      "battle_format": "Single",
+      "battle_format": "Double",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pelipper",
@@ -31474,7 +31476,7 @@
           ]
         }
       ],
-      "split": 9
+      "split": 8
     },
     {
       "id": 860,
@@ -31830,7 +31832,7 @@
           ]
         }
       ],
-      "split": 4
+      "split": 5
     },
     {
       "id": 869,

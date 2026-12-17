@@ -237,7 +237,8 @@
       "ability1": "Intimidate",
       "ability2": "Sheer Force",
       "ability_hidden": "Hyper Cutter",
-      "note": "BST 380 -> 455; strong pre-Mega Steel/Fairy"
+      "note": "BST 380 -> 455; strong pre-Mega Steel/Fairy",
+      "catch_rate": 60
     },
     {
       "species": "Volbeat",
@@ -308,7 +309,8 @@
       "ability2": "Magic Bounce",
       "ability_hidden": "Soundproof",
       "note": "BST 455 -> 530; Psychic/Steel Levitate defensive chime",
-      "reason": "CW2-scale Psychic/Steel Levitate/Punk Rock windchime (530 BST)"
+      "reason": "CW2-scale Psychic/Steel Levitate/Punk Rock windchime (530 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Luvdisc",
@@ -338,7 +340,8 @@
       "ability2": "Soundproof",
       "ability_hidden": "Swarm",
       "note": "BST 384 -> 505; early Technician/Sharpness Bug",
-      "reason": "CW2-scale Bug/Normal Technician/Punk Rock maestro (505 BST)"
+      "reason": "CW2-scale Bug/Normal Technician/Punk Rock maestro (505 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Bibarel",
@@ -797,7 +800,8 @@
       "ability2": "Forecast",
       "ability_hidden": "Forecast",
       "note": "BST 420 -> 535; genuinely viable weather chameleon",
-      "reason": "CW2-scale weather specialist (535 BST)"
+      "reason": "CW2-scale weather specialist (535 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Kecleon",
@@ -1289,7 +1293,8 @@
       "ability1": "Iron Fist",
       "ability2": "Purifying Salt",
       "ability_hidden": "Pressure",
-      "note": "Ghost/Fighting 1.3x Iron Fist reaper (545)"
+      "note": "Ghost/Fighting 1.3x Iron Fist reaper (545)",
+      "catch_rate": 60
     },
     {
       "species": "Claydol",
@@ -1418,7 +1423,8 @@
       "ability1": "Levitate",
       "ability2": "Misty Surge",
       "ability_hidden": "Levitate",
-      "note": "Ghost/Fairy Misty Surge enchanter (525)"
+      "note": "Ghost/Fairy Misty Surge enchanter (525)",
+      "catch_rate": 60
     },
     {
       "species": "Meganium",
@@ -1766,7 +1772,8 @@
       "ability1": "Chlorophyll",
       "ability2": "Wind Rider",
       "ability_hidden": "Infiltrator",
-      "note": "Faster Wind Rider tengu (520)"
+      "note": "Faster Wind Rider tengu (520)",
+      "catch_rate": 60
     },
     {
       "species": "Aggron",
@@ -1794,7 +1801,8 @@
       "ability1": "Lightningrod",
       "ability2": "Intimidate",
       "ability_hidden": "Minus",
-      "note": "Fast Intimidate/Lightningrod VoltTurn striker (500)"
+      "note": "Fast Intimidate/Lightningrod VoltTurn striker (500)",
+      "catch_rate": 60
     },
     {
       "species": "Grumpig",
@@ -1908,7 +1916,8 @@
       "ability1": "Tough Claws",
       "ability2": "Swift Swim",
       "ability_hidden": "Battle Armor",
-      "note": "Tough Claws/Swift Swim fossil bruiser (520)"
+      "note": "Tough Claws/Swift Swim fossil bruiser (520)",
+      "catch_rate": 60
     },
     {
       "species": "Milotic",
@@ -1978,7 +1987,8 @@
       "ability_hidden": "Sheer Force",
       "note": "Rock/Dragon dinosaur (3-hack consensus; resistances + Outrage/Dragon Claw STAB)",
       "type1": "Rock",
-      "type2": "Dragon"
+      "type2": "Dragon",
+      "catch_rate": 60
     },
     {
       "species": "Floatzel",
@@ -2437,7 +2447,8 @@
       "ability1": "Levitate",
       "ability2": "Compound Eyes",
       "ability_hidden": "Swarm",
-      "note": "Actually usable 78 Speed railgun beetle (530; Levitate / Compound Eyes, HA Swarm)"
+      "note": "Actually usable 78 Speed railgun beetle (530; Levitate / Compound Eyes, HA Swarm)",
+      "catch_rate": 60
     },
     {
       "species": "Crabominable",
@@ -2633,7 +2644,8 @@
       "ability1": "Adaptability",
       "ability2": "Contrary",
       "ability_hidden": "Overgrow",
-      "note": "Lv 5 Unova starter: immediate Adaptability or Contrary"
+      "note": "Lv 5 Unova starter: immediate Adaptability or Contrary",
+      "catch_rate": 60
     },
     {
       "species": "Servine",
@@ -2649,7 +2661,8 @@
       "ability1": "Intimidate",
       "ability2": "Rock Head",
       "ability_hidden": "Reckless",
-      "note": "Lv 5 Unova starter: Intimidate pivot or Rock Head recoil-free"
+      "note": "Lv 5 Unova starter: Intimidate pivot or Rock Head recoil-free",
+      "catch_rate": 60
     },
     {
       "species": "Pignite",
@@ -2665,7 +2678,8 @@
       "ability1": "Sharpness",
       "ability2": "Regenerator",
       "ability_hidden": "Torrent",
-      "note": "Lv 5 Unova starter: Sharpness slicing or Regenerator pivot"
+      "note": "Lv 5 Unova starter: Sharpness slicing or Regenerator pivot",
+      "catch_rate": 60
     },
     {
       "species": "Dewott",
@@ -2813,7 +2827,8 @@
       "ability1": "Thick Fat",
       "ability2": "Chlorophyll",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Thick Fat or Chlorophyll from Bulbasaur"
+      "reason": "Starter Lv5 parity: Thick Fat or Chlorophyll from Bulbasaur",
+      "catch_rate": 60
     },
     {
       "species": "Ivysaur",
@@ -2827,7 +2842,8 @@
       "ability1": "Solar Power",
       "ability2": "Tough Claws",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Solar Power or Tough Claws from Charmander"
+      "reason": "Starter Lv5 parity: Solar Power or Tough Claws from Charmander",
+      "catch_rate": 60
     },
     {
       "species": "Charmeleon",
@@ -2844,7 +2860,8 @@
       "ability1": "Mega Launcher",
       "ability2": "Filter",
       "ability_hidden": "Rain Dish",
-      "reason": "Starter Lv5 parity: Mega Launcher or Filter from Squirtle"
+      "reason": "Starter Lv5 parity: Mega Launcher or Filter from Squirtle",
+      "catch_rate": 60
     },
     {
       "species": "Wartortle",
@@ -2861,7 +2878,8 @@
       "ability1": "Grassy Surge",
       "ability2": "Triage",
       "ability_hidden": "Natural Cure",
-      "reason": "Starter Lv5 parity: Grassy Surge or Triage from Chikorita"
+      "reason": "Starter Lv5 parity: Grassy Surge or Triage from Chikorita",
+      "catch_rate": 60
     },
     {
       "species": "Bayleef",
@@ -2878,7 +2896,8 @@
       "ability1": "Flash Fire",
       "ability2": "Drought",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Flash Fire or Drought from Cyndaquil"
+      "reason": "Starter Lv5 parity: Flash Fire or Drought from Cyndaquil",
+      "catch_rate": 60
     },
     {
       "species": "Quilava",
@@ -2895,7 +2914,8 @@
       "ability1": "Sheer Force",
       "ability2": "Strong Jaw",
       "ability_hidden": "Torrent",
-      "reason": "Starter Lv5 parity: Sheer Force or Strong Jaw from Totodile"
+      "reason": "Starter Lv5 parity: Sheer Force or Strong Jaw from Totodile",
+      "catch_rate": 60
     },
     {
       "species": "Croconaw",
@@ -2911,7 +2931,8 @@
       "ability1": "Unburden",
       "ability2": "Sharpness",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Unburden or Sharpness from Treecko"
+      "reason": "Starter Lv5 parity: Unburden or Sharpness from Treecko",
+      "catch_rate": 60
     },
     {
       "species": "Grovyle",
@@ -2928,21 +2949,24 @@
       "ability1": "Speed Boost",
       "ability2": "Reckless",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Speed Boost or Reckless from Torchic"
+      "reason": "Starter Lv5 parity: Speed Boost or Reckless from Torchic",
+      "catch_rate": 60
     },
     {
       "species": "Combusken",
       "ability1": "Speed Boost",
       "ability2": "Reckless",
       "ability_hidden": "Blaze",
-      "reason": "Starter mid parity: Speed Boost or Reckless"
+      "reason": "Starter mid parity: Speed Boost or Reckless",
+      "catch_rate": 60
     },
     {
       "species": "Mudkip",
       "ability1": "Swift Swim",
       "ability2": "Sheer Force",
       "ability_hidden": "Torrent",
-      "reason": "Starter Lv5 parity: Swift Swim or Sheer Force from Mudkip"
+      "reason": "Starter Lv5 parity: Swift Swim or Sheer Force from Mudkip",
+      "catch_rate": 60
     },
     {
       "species": "Marshtomp",
@@ -2956,28 +2980,32 @@
       "ability1": "Bulletproof",
       "ability2": "Rock Head",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Bulletproof or Rock Head from Turtwig"
+      "reason": "Starter Lv5 parity: Bulletproof or Rock Head from Turtwig",
+      "catch_rate": 60
     },
     {
       "species": "Grotle",
       "ability1": "Bulletproof",
       "ability2": "Rock Head",
       "ability_hidden": "Overgrow",
-      "reason": "Starter mid parity: Bulletproof or Rock Head"
+      "reason": "Starter mid parity: Bulletproof or Rock Head",
+      "catch_rate": 60
     },
     {
       "species": "Chimchar",
       "ability1": "Iron Fist",
       "ability2": "Technician",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Iron Fist or Download from Chimchar"
+      "reason": "Starter Lv5 parity: Iron Fist or Download from Chimchar",
+      "catch_rate": 60
     },
     {
       "species": "Monferno",
       "ability1": "Iron Fist",
       "ability2": "Technician",
       "ability_hidden": "Blaze",
-      "reason": "Starter mid parity: Iron Fist or Download"
+      "reason": "Starter mid parity: Iron Fist or Download",
+      "catch_rate": 60
     },
     {
       "species": "Piplup",
@@ -2998,7 +3026,8 @@
       "ability1": "Bulletproof",
       "ability2": "Iron Barbs",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Bulletproof or Iron Barbs from Chespin"
+      "reason": "Starter Lv5 parity: Bulletproof or Iron Barbs from Chespin",
+      "catch_rate": 60
     },
     {
       "species": "Quilladin",
@@ -3012,7 +3041,8 @@
       "ability1": "Magic Guard",
       "ability2": "Competitive",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Magic Guard or Competitive from Fennekin"
+      "reason": "Starter Lv5 parity: Magic Guard or Competitive from Fennekin",
+      "catch_rate": 60
     },
     {
       "species": "Braixen",
@@ -3026,7 +3056,8 @@
       "ability1": "Protean",
       "ability2": "Technician",
       "ability_hidden": "Torrent",
-      "reason": "Starter Lv5 parity: Protean or Technician from Froakie"
+      "reason": "Starter Lv5 parity: Protean or Technician from Froakie",
+      "catch_rate": 60
     },
     {
       "species": "Frogadier",
@@ -3040,7 +3071,8 @@
       "ability1": "Long Reach",
       "ability2": "Tinted Lens",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Long Reach or Tinted Lens from Rowlet"
+      "reason": "Starter Lv5 parity: Long Reach or Tinted Lens from Rowlet",
+      "catch_rate": 60
     },
     {
       "species": "Dartrix",
@@ -3054,7 +3086,8 @@
       "ability1": "Intimidate",
       "ability2": "Reckless",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Intimidate or Tough Claws from Litten"
+      "reason": "Starter Lv5 parity: Intimidate or Tough Claws from Litten",
+      "catch_rate": 60
     },
     {
       "species": "Torracat",
@@ -3068,7 +3101,8 @@
       "ability1": "Liquid Voice",
       "ability2": "Pixilate",
       "ability_hidden": "Torrent",
-      "reason": "Starter Lv5 parity: Liquid Voice or Pixilate from Popplio"
+      "reason": "Starter Lv5 parity: Liquid Voice or Pixilate from Popplio",
+      "catch_rate": 60
     },
     {
       "species": "Brionne",
@@ -3082,7 +3116,8 @@
       "ability1": "Grassy Surge",
       "ability2": "Iron Fist",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Grassy Surge or Tough Claws from Grookey"
+      "reason": "Starter Lv5 parity: Grassy Surge or Tough Claws from Grookey",
+      "catch_rate": 60
     },
     {
       "species": "Thwackey",
@@ -3096,7 +3131,8 @@
       "ability1": "Libero",
       "ability2": "Reckless",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Libero or Reckless from Scorbunny"
+      "reason": "Starter Lv5 parity: Libero or Reckless from Scorbunny",
+      "catch_rate": 60
     },
     {
       "species": "Raboot",
@@ -3110,7 +3146,8 @@
       "ability1": "Sniper",
       "ability2": "Infiltrator",
       "ability_hidden": "Torrent",
-      "reason": "Starter Lv5 parity: Sniper or Infiltrator from Sobble"
+      "reason": "Starter Lv5 parity: Sniper or Infiltrator from Sobble",
+      "catch_rate": 60
     },
     {
       "species": "Drizzile",
@@ -3124,7 +3161,8 @@
       "ability1": "Protean",
       "ability2": "Technician",
       "ability_hidden": "Overgrow",
-      "reason": "Starter Lv5 parity: Protean or Technician from Sprigatito"
+      "reason": "Starter Lv5 parity: Protean or Technician from Sprigatito",
+      "catch_rate": 60
     },
     {
       "species": "Floragato",
@@ -3151,7 +3189,8 @@
       "ability1": "Unaware",
       "ability2": "Punk Rock",
       "ability_hidden": "Blaze",
-      "reason": "Starter Lv5 parity: Unaware or Punk Rock from Fuecoco"
+      "reason": "Starter Lv5 parity: Unaware or Punk Rock from Fuecoco",
+      "catch_rate": 60
     },
     {
       "species": "Crocalor",
@@ -3178,7 +3217,8 @@
       "ability1": "Moxie",
       "ability2": "Technician",
       "ability_hidden": "Torrent",
-      "reason": "Starter Lv5 parity: Moxie or Technician from Quaxly"
+      "reason": "Starter Lv5 parity: Moxie or Technician from Quaxly",
+      "catch_rate": 60
     },
     {
       "species": "Quaxwell",
@@ -3237,7 +3277,8 @@
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
-      "reason": "Bulky Sheer Force or modernized deterministic Rivalry bruiser (528 BST)"
+      "reason": "Bulky Sheer Force or modernized deterministic Rivalry bruiser (528 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Nidoking",
@@ -3250,7 +3291,8 @@
       "ability1": "Sheer Force",
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
-      "reason": "Offensive Sheer Force or deterministic Rivalry wallbreaker (528 BST)"
+      "reason": "Offensive Sheer Force or deterministic Rivalry wallbreaker (528 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Clefable",
@@ -3399,7 +3441,8 @@
       "reason": "Normal/Flying Rock Head Double-Edge/Brave Bird or Moxie sprint striker (505 BST)",
       "type1": "Ground",
       "type2": "Flying",
-      "note": "Ground/Flying flightless roadrunner (CW2/SS; Electric immunity + STAB Drill Run)"
+      "note": "Ground/Flying flightless roadrunner (CW2/SS; Electric immunity + STAB Drill Run)",
+      "catch_rate": 60
     },
     {
       "species": "Muk",
@@ -3518,7 +3561,8 @@
       "ability1": "Scrappy",
       "ability2": "Guts",
       "ability_hidden": "Inner Focus",
-      "reason": "Scrappy Ghost-punching Normal powerhouse or Guts bruiser (520 BST)"
+      "reason": "Scrappy Ghost-punching Normal powerhouse or Guts bruiser (520 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Starmie",
@@ -3584,7 +3628,8 @@
       "ability1": "Intimidate",
       "ability2": "Sheer Force",
       "ability_hidden": "Anger Point",
-      "reason": "Classic fast bull with Intimidate or Sheer Force (515 BST)"
+      "reason": "Classic fast bull with Intimidate or Sheer Force (515 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Gyarados",
@@ -3614,7 +3659,8 @@
       "ability1": "Imposter",
       "ability2": "Imposter",
       "ability_hidden": "Limber",
-      "reason": "Imposter always-accessible in Slot 1/2"
+      "reason": "Imposter always-accessible in Slot 1/2",
+      "catch_rate": 60
     },
     {
       "species": "Vaporeon",
@@ -3860,7 +3906,8 @@
       "ability1": "Sturdy",
       "ability2": "Mirror Armor",
       "ability_hidden": "Weak Armor",
-      "reason": "Drops Keen Eye dud; Sturdy or Mirror Armor Steel bird (485 BST)"
+      "reason": "Drops Keen Eye dud; Sturdy or Mirror Armor Steel bird (485 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Kingdra",
@@ -4132,7 +4179,8 @@
       "reason": "Dual premiere abilities Intimidate or Reckless (510 BST)",
       "type1": "Fighting",
       "type2": "Flying",
-      "note": "Fighting/Flying (CW2/SS consensus; Reckless/Intimidate STAB Close Combat)"
+      "note": "Fighting/Flying (CW2/SS consensus; Reckless/Intimidate STAB Close Combat)",
+      "catch_rate": 60
     },
     {
       "species": "Roserade",
@@ -4363,7 +4411,8 @@
       "ability1": "Levitate",
       "ability2": "Levitate",
       "ability_hidden": "Prankster",
-      "reason": "Base Rotom buffed to 485 BST so Electric/Ghost base form shines too"
+      "reason": "Base Rotom buffed to 485 BST so Electric/Ghost base form shines too",
+      "catch_rate": 60
     },
     {
       "species": "Phione",
@@ -4869,7 +4918,7 @@
       "ability2": "Shield Dust",
       "ability_hidden": "Swarm",
       "reason": "Flame Body or Shield Dust anti-hax Sun Moth (550 BST)",
-      "catch_rate": 30
+      "catch_rate": 60
     },
     {
       "species": "Talonflame",
@@ -5374,7 +5423,8 @@
       "ability1": "Mold Breaker",
       "ability2": "Steelworker",
       "ability_hidden": "Own Tempo",
-      "reason": "CW2-scale Fairy/Steel 102-Atk Gigaton Hammer menace (550 BST)"
+      "reason": "CW2-scale Fairy/Steel 102-Atk Gigaton Hammer menace (550 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Overqwil",
@@ -5446,7 +5496,8 @@
       "ability1": "Toxic Debris",
       "ability2": "Corrosion",
       "ability_hidden": "Levitate",
-      "reason": "Toxic Debris hazard lead or Corrosion Rock/Poison cannon (525 BST)"
+      "reason": "Toxic Debris hazard lead or Corrosion Rock/Poison cannon (525 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Sneasler",
@@ -5486,7 +5537,8 @@
       "ability1": "Rocky Payload",
       "ability2": "Moxie",
       "ability_hidden": "Wind Rider",
-      "reason": "Drops Big Pecks/Keen Eye duds; triple-STAB Rocky Payload or Moxie stork (515 BST)"
+      "reason": "Drops Big Pecks/Keen Eye duds; triple-STAB Rocky Payload or Moxie stork (515 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Toedscruel",
@@ -5525,7 +5577,8 @@
       "ability1": "Gulp Missile",
       "ability2": "Gulp Missile",
       "ability_hidden": "Drizzle",
-      "reason": "Stronger Gulp Missile cormorant (525 BST)"
+      "reason": "Stronger Gulp Missile cormorant (525 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Meowstic",
@@ -5590,7 +5643,8 @@
       "ability1": "Compoundeyes",
       "ability2": "Shield Dust",
       "ability_hidden": "Friend Guard",
-      "reason": "Compoundeyes Sleep Powder/Hurricane Quiver Dancer (475 BST)"
+      "reason": "Compoundeyes Sleep Powder/Hurricane Quiver Dancer (475 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Orbeetle",
@@ -5669,7 +5723,8 @@
       "ability1": "Magic Bounce",
       "ability2": "Regenerator",
       "ability_hidden": "Synchronize",
-      "reason": "Magic Bounce or Regenerator cosmic scarab (500 BST)"
+      "reason": "Magic Bounce or Regenerator cosmic scarab (500 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Passimian",
@@ -5815,7 +5870,8 @@
       "ability1": "Dancer",
       "ability2": "Dancer",
       "ability_hidden": "Serene Grace",
-      "reason": "Sharpened Quiver/Revelation Dance bird (510 BST)"
+      "reason": "Sharpened Quiver/Revelation Dance bird (510 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Komala",
@@ -5945,7 +6001,8 @@
       "ability1": "Slush Rush",
       "ability2": "Water Absorb",
       "ability_hidden": "Strong Jaw",
-      "reason": "Drops Ice Body dud; Slush Rush Fishious Rend or Water Absorb (525 BST)"
+      "reason": "Drops Ice Body dud; Slush Rush Fishious Rend or Water Absorb (525 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Dracovish",
@@ -5958,7 +6015,8 @@
       "ability1": "Strong Jaw",
       "ability2": "Water Absorb",
       "ability_hidden": "Sand Rush",
-      "reason": "Strong Jaw Fishious Rend or Water Absorb fossil beast (515 BST)"
+      "reason": "Strong Jaw Fishious Rend or Water Absorb fossil beast (515 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Basculegion",
@@ -6692,7 +6750,8 @@
       "ability1": "Screen Cleaner",
       "ability2": "Technician",
       "ability_hidden": "Ice Body",
-      "reason": "Galarian Mr. Mime fast Ice/Psychic Eviolite option (500 BST)"
+      "reason": "Galarian Mr. Mime fast Ice/Psychic Eviolite option (500 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Arcanine",
@@ -6734,7 +6793,8 @@
       "ability1": "Flash Fire",
       "ability2": "Drought",
       "ability_hidden": "Blaze",
-      "reason": "Hisuian Typhlosion Fire/Ghost starter parity (545 BST)"
+      "reason": "Hisuian Typhlosion Fire/Ghost starter parity (545 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Samurott",
@@ -6762,7 +6822,8 @@
       "ability1": "Scrappy",
       "ability2": "Sharpness",
       "ability_hidden": "Overgrow",
-      "reason": "Hisuian Decidueye Grass/Fighting starter parity (545 BST)"
+      "reason": "Hisuian Decidueye Grass/Fighting starter parity (545 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Lilligant",
@@ -6840,7 +6901,8 @@
       "ability1": "Intimidate",
       "ability2": "Sheer Force",
       "ability_hidden": "Cud Chew",
-      "reason": "Paldean Tauros Combat Fighting bull (515 BST)"
+      "reason": "Paldean Tauros Combat Fighting bull (515 BST)",
+      "catch_rate": 60
     },
     {
       "species": "Tauros",
@@ -7079,7 +7141,8 @@
       "ability1": "Dancer",
       "ability2": "Dancer",
       "ability_hidden": "Serene Grace",
-      "reason": "Oricorio Pom-Pom Electric/Flying 510 BST"
+      "reason": "Oricorio Pom-Pom Electric/Flying 510 BST",
+      "catch_rate": 60
     },
     {
       "species": "Oricorio",
@@ -7093,7 +7156,8 @@
       "ability1": "Dancer",
       "ability2": "Dancer",
       "ability_hidden": "Serene Grace",
-      "reason": "Oricorio Pa'u Psychic/Flying 510 BST"
+      "reason": "Oricorio Pa'u Psychic/Flying 510 BST",
+      "catch_rate": 60
     },
     {
       "species": "Oricorio",
@@ -7804,12 +7868,13 @@
       "ability2": "Rivalry",
       "ability_hidden": "Poison Point",
       "hp": 56,
-      "atk": 66,
-      "def": 51,
+      "atk": 67,
+      "def": 50,
       "spa": 50,
       "spd": 50,
       "spe": 60,
-      "reason": "CW2 pre-evo parity with Nidoking (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Nidoking (+60 BST, mirrors Slot 1/2 abilities)",
+      "note": "Mirrors Nidorino/Nidoking Slot 1/2 abilities & Nidoran-F pre-evo BST lift"
     },
     {
       "species": "Nidorino",
@@ -8355,7 +8420,8 @@
       "spa": 64,
       "spd": 79,
       "spe": 34,
-      "reason": "CW2 pre-evo parity with Lickilicky (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Lickilicky (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Koffing",
@@ -8464,7 +8530,8 @@
       "ability1": "Sharpness",
       "ability2": "Sheer Force",
       "ability_hidden": "Mold Breaker",
-      "reason": "CW2 pre-evo parity with Kleavor (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Kleavor (+0 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Electabuzz",
@@ -8533,7 +8600,8 @@
       "reason": "CW2 pre-evo parity with Porygon-Z (+24 BST, mirrors Slot 1/2 abilities)",
       "type1": "Normal",
       "type2": "Electric",
-      "note": "Normal/Electric digital program bridge to Porygon2/Z"
+      "note": "Normal/Electric digital program bridge to Porygon2/Z",
+      "catch_rate": 60
     },
     {
       "species": "Omanyte",
@@ -8559,7 +8627,8 @@
       "spa": 55,
       "spd": 49,
       "spe": 60,
-      "reason": "CW2 pre-evo parity with Kabutops (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Kabutops (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Dratini",
@@ -8801,7 +8870,8 @@
       "spa": 44,
       "spd": 59,
       "spe": 89,
-      "reason": "CW2 pre-evo parity with Ambipom (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Ambipom (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Sunkern",
@@ -9025,7 +9095,8 @@
       "reason": "Ice/Psychic Arctic stag pre-evo parity with Wyrdeer",
       "type1": "Ice",
       "type2": "Psychic",
-      "note": "Ice/Psychic Arctic winter stag pre-evo parity with Wyrdeer"
+      "note": "Ice/Psychic Arctic winter stag pre-evo parity with Wyrdeer",
+      "catch_rate": 60
     },
     {
       "species": "Tyrogue",
@@ -9078,7 +9149,8 @@
       "spa": 74,
       "spd": 59,
       "spe": 87,
-      "reason": "CW2 pre-evo parity with Magmortar (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Magmortar (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Larvitar",
@@ -9091,7 +9163,8 @@
       "spa": 51,
       "spd": 56,
       "spe": 47,
-      "reason": "CW2 pre-evo parity with Tyranitar (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Tyranitar (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Pupitar",
@@ -9640,7 +9713,8 @@
       "spa": 44,
       "spd": 54,
       "spe": 79,
-      "reason": "CW2 pre-evo parity with Armaldo (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Armaldo (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Feebas",
@@ -9767,14 +9841,16 @@
       "spa": 46,
       "spd": 36,
       "spe": 50,
-      "reason": "CW2 pre-evo parity with Salamence (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Salamence (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Shelgon",
       "ability1": "Intimidate",
       "ability2": "Moxie",
       "ability_hidden": "Aerilate",
-      "reason": "CW2 pre-evo parity with Salamence (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Salamence (+0 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Beldum",
@@ -9906,7 +9982,8 @@
       "reason": "CW2 pre-evo parity with Rampardos (+24 BST, mirrors Slot 1/2 abilities)",
       "type1": "Rock",
       "type2": "Dragon",
-      "note": "Rock/Dragon pachycephalosaurus bridge to Rampardos"
+      "note": "Rock/Dragon pachycephalosaurus bridge to Rampardos",
+      "catch_rate": 60
     },
     {
       "species": "Shieldon",
@@ -9919,7 +9996,8 @@
       "spa": 46,
       "spd": 94,
       "spe": 30,
-      "reason": "CW2 pre-evo parity with Bastiodon (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Bastiodon (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Burmy",
@@ -10121,7 +10199,8 @@
       "spa": 46,
       "spd": 51,
       "spe": 48,
-      "reason": "CW2 pre-evo parity with Garchomp (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Garchomp (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Gabite",
@@ -11083,7 +11162,8 @@
       "spa": 51,
       "spd": 56,
       "spe": 44,
-      "reason": "CW2 pre-evo parity with Hydreigon (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Hydreigon (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Larvesta",
@@ -11096,7 +11176,8 @@
       "spa": 54,
       "spd": 59,
       "spe": 64,
-      "reason": "CW2 pre-evo parity with Volcarona (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Volcarona (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Fletchling",
@@ -11112,17 +11193,17 @@
       "reason": "CW2 pre-evo parity with Talonflame (+60 BST, mirrors Slot 1/2 abilities)"
     },
     {
-      "species": "Fletchindr",
+      "species": "Fletchinder",
       "ability1": "Gale Wings",
       "ability2": "Flame Body",
       "ability_hidden": "Reckless",
-      "hp": 66,
+      "hp": 68,
       "atk": 77,
-      "def": 59,
+      "def": 64,
       "spa": 60,
       "spd": 56,
       "spe": 88,
-      "reason": "CW2 pre-evo parity with Talonflame (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "Bulk smoothing so Lv 24 Fletchinder survives 2 Technician Bullet Punches as a second Fire answer to Burgh"
     },
     {
       "species": "Flabébé",
@@ -12069,7 +12150,8 @@
       "spa": 65,
       "spd": 81,
       "spe": 46,
-      "reason": "CW2 pre-evo parity with Goodra (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Goodra (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Sliggoo",
@@ -12265,7 +12347,8 @@
       "spa": 85,
       "spd": 76,
       "spe": 16,
-      "reason": "CW2 pre-evo parity with Gholdengo (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Gholdengo (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Crabrawler",
@@ -12353,7 +12436,8 @@
       "spa": 50,
       "spd": 40,
       "spe": 92,
-      "reason": "CW2 pre-evo parity with Dragapult (+60 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Dragapult (+60 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Finizen",
@@ -12373,7 +12457,8 @@
       "spa": 51,
       "spd": 51,
       "spe": 51,
-      "reason": "CW2 pre-evo parity with Kommo-o (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Kommo-o (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Binacle",
@@ -12412,7 +12497,8 @@
       "spa": 71,
       "spd": 67,
       "spe": 50,
-      "reason": "CW2 pre-evo parity with Aurorus (+24 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Aurorus (+24 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Frigibax",
@@ -12425,7 +12511,8 @@
       "spa": 41,
       "spd": 51,
       "spe": 61,
-      "reason": "CW2 pre-evo parity with Baxcalibur (+40 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Baxcalibur (+40 BST, mirrors Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Arctibax",
@@ -12681,18 +12768,6 @@
       "note": "Color form parity with Floette Redux (395 BST, Fairy/Grass)"
     },
     {
-      "species": "nidoranm",
-      "hp": 56,
-      "atk": 67,
-      "def": 50,
-      "spa": 50,
-      "spd": 50,
-      "spe": 60,
-      "ability1": "Sheer Force",
-      "ability2": "Rivalry",
-      "note": "Mirrors Nidorino/Nidoking Slot 1/2 abilities & Nidoran-F pre-evo BST lift"
-    },
-    {
       "species": "Vigoroth",
       "ability1": "Vital Spirit",
       "ability2": "Defiant",
@@ -12858,7 +12933,8 @@
       "spe": 60,
       "ability1": "Scrappy",
       "ability2": "Sharpness",
-      "note": "Galarian Farfetch'd -> Sirfetch'd (377->405 BST, mirrors evolved Slot 1/2 abilities)"
+      "note": "Galarian Farfetch'd -> Sirfetch'd (377->405 BST, mirrors evolved Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Grimer",
@@ -13014,7 +13090,8 @@
       "spe": 46,
       "ability1": "Sap Sipper",
       "ability2": "Regenerator",
-      "note": "Hisuian Sliggoo -> H-Goodra (452->476 BST, mirrors evolved Slot 1/2 abilities)"
+      "note": "Hisuian Sliggoo -> H-Goodra (452->476 BST, mirrors evolved Slot 1/2 abilities)",
+      "catch_rate": 60
     },
     {
       "species": "Ursaring",
@@ -13228,12 +13305,6 @@
       "spe": 33
     },
     {
-      "species": "Fletchinder",
-      "hp": 68,
-      "def": 64,
-      "reason": "Bulk smoothing so Lv 24 Fletchinder survives 2 Technician Bullet Punches as a second Fire answer to Burgh"
-    },
-    {
       "species": "Type: Null",
       "catch_rate": 45,
       "note": "Catch rate 3 -> 45 (P2 Lab wild; eliminates 3-CR ball-burn RNG)"
@@ -13245,16 +13316,67 @@
     },
     {
       "species": "RoarngMoon",
-      "catch_rate": 30,
+      "catch_rate": 60,
       "note": "Catch rate 10 -> 30 (fair Victory Road Paradox wild catchability)"
     },
     {
       "species": "IronValint",
       "catch_rate": 30,
       "note": "Catch rate 10 -> 30 (fair Victory Road Paradox wild catchability)"
+    },
+    {
+      "species": "Dragapult",
+      "catch_rate": 60
+    },
+    {
+      "species": "Drakloak",
+      "catch_rate": 60
+    },
+    {
+      "species": "Great Tusk",
+      "catch_rate": 60
+    },
+    {
+      "species": "Greninja",
+      "form": 2,
+      "catch_rate": 60
+    },
+    {
+      "species": "Iron Jugulis",
+      "catch_rate": 60
+    },
+    {
+      "species": "Iron Moth",
+      "catch_rate": 60
+    },
+    {
+      "species": "IronThorns",
+      "catch_rate": 60
+    },
+    {
+      "species": "Minior",
+      "catch_rate": 60
+    },
+    {
+      "species": "Palafin",
+      "catch_rate": 60
     }
   ],
   "evolutions": [
+    {
+      "species": "Snom",
+      "target": "Frosmoth",
+      "replace_method": 37,
+      "new_level": 24,
+      "note": "Replaces nighttime friendship. Winter catches on Route 20 evolve at the Castelia cap."
+    },
+    {
+      "species": "Riolu",
+      "target": "Lucario",
+      "replace_method": 36,
+      "new_level": 24,
+      "note": "Replaces daytime friendship. Riolu stays available before Cheren and evolves at the Castelia cap."
+    },
     {
       "species": "Larvesta",
       "target": "Volcarona",

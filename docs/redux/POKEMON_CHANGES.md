@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Pokémon, Retype & Evolution Changes
 
-> Auto-generated from `data/redux/balance_species.json` (1073 species/forms, 201 audited base-species retypes, 14 surgical outlier trims, 32 smoothed late evolutions).
+> Auto-generated from `data/redux/balance_species.json` (1080 species/forms, 201 audited base-species retypes, 14 surgical outlier trims, 34 evolution adjustments).
 
 ## Highlights
 - **Zero Dud Slot 1/2 Abilities From Lv 5:** Every playable non-legendary Pokémon, all **27 starter lines**, **389 non-starter pre-evolutions**, **all 24 regional pre-evolutions**, and **102 regional/alternate/mid-battle forms** roll meaningful, build-defining abilities in Slots 1 & 2.
@@ -232,10 +232,12 @@
 | **Urshifu (Form 1)** | 550 | **535** | -15 | `100/120/95/63/60/97` | Gen 8 Rapid Strike outlier trim (550->535 BST; Unseen Fist + Surging Strikes) |
 | **Ursaluna (Form 1)** | 555 | **540** | -15 | `113/70/115/125/65/52` | Bloodmoon outlier trim (555->540 BST; pairs with Blood Moon 130 BP) |
 
-## 3. Smoothed Late Evolutions (32)
+## 3. Evolution Adjustments (34)
 
 | Pokémon | Target | New Evo Level | Note |
 |---|---|---:|---|
+| **Snom** | Frosmoth | **Lv 24** | Replaces nighttime friendship. Winter catches on Route 20 evolve at the Castelia cap. |
+| **Riolu** | Lucario | **Lv 24** | Replaces daytime friendship. Riolu stays available before Cheren and evolves at the Castelia cap. |
 | **Larvesta** | Volcarona | **Lv 44** | 59 -> 44 (usable before Drayden/Marlon instead of postgame) |
 | **Deino** | Zweilous | **Lv 38** | 50 -> 38 |
 | **Zweilous** | Hydreigon | **Lv 54** | 64 -> 54 (ready right after Marlon's Lv 52 cap for Plasma Frigate & E4) |
@@ -269,7 +271,7 @@
 | **Palpitoad** | Seismitoad | **Lv 34** | Law 5 & Law 4e-v: brings Unova Water/Ground finisher online in Driftveil Split 4 |
 | **Vanillite** | Vanillish | **Lv 25** | Law 5: smooths notoriously late Lv 35 Stage-1 Ice evolution into mid-game |
 
-## 4. Complete Rebalanced Species & Forms Index (1073 Entries — vs Vanilla Black 2 / Native-Gen Base)
+## 4. Complete Rebalanced Species & Forms Index (1080 Entries — vs Vanilla Black 2 / Native-Gen Base)
 
 | # | Pokémon | Baseline | Type | BST (Δ) | Stats (HP/Atk/Def/SpA/SpD/Spe) | Abilities |
 |---:|---|---|---|---:|---|---|
@@ -309,7 +311,6 @@
 | 29 | Nidoran⑮ | Black 2 | Poison | 335 (+60) | `65/57/62/50/50/51` | Sheer Force / Rivalry *(HA: Poison Point)* |
 | 30 | Nidorina | Black 2 | Poison | 389 (+24) | `74/66/71/59/59/60` | Sheer Force / Rivalry *(HA: Poison Point)* |
 | 31 | Nidoqueen | Black 2 | Poison/Ground | 528 (+33) | `95/92/90/85/88/78` | Sheer Force / Rivalry *(HA: Poison Point)* |
-| 32 | Nidoran⑭ | Black 2 | Poison | 333 (+60) | `56/67/50/50/50/60` | Sheer Force / Rivalry *(HA: Poison Point)* |
 | 32 | Nidoran⑭ | Black 2 | Poison | 333 (+60) | `56/67/50/50/50/60` | Sheer Force / Rivalry *(HA: Poison Point)* |
 | 33 | Nidorino | Black 2 | Poison | 389 (+24) | `65/76/61/59/59/69` | Sheer Force / Rivalry *(HA: Poison Point)* |
 | 34 | Nidoking | Black 2 | Poison/Ground | 528 (+33) | `84/105/78/95/78/88` | Sheer Force / Rivalry *(HA: Poison Point)* |
@@ -982,8 +983,8 @@
 | 710 | Froakie | X / Y / ORAS | Water | 314 | `41/56/40/62/44/71` | Protean / Technician *(HA: Torrent)* |
 | 711 | Frogadier | X / Y / ORAS | Water | 405 | `54/63/52/83/56/97` | Protean / Technician *(HA: Torrent)* |
 | 712 | Greninja | X / Y / ORAS | Water/Dark | 535 (+5) | `72/95/67/108/71/122` | Protean / Technician *(HA: Torrent)* |
+| 712 | Greninja (Form 2) | Base Game | Water/Dark | 530 | `72/95/67/103/71/122` | Battle Bond *(HA: Battle Bond)* |
 | 713 | Fletchling | X / Y / ORAS | Normal/Flying | 338 (+60) | `55/60/53/50/48/72` | Gale Wings / Flame Body *(HA: Reckless)* |
-| 714 | Fletchinder | X / Y / ORAS | Fire/Flying | 413 (+31) | `68/77/64/60/56/88` | Gale Wings / Flame Body *(HA: Reckless)* |
 | 714 | Fletchinder | X / Y / ORAS | Fire/Flying | 413 (+31) | `68/77/64/60/56/88` | Gale Wings / Flame Body *(HA: Reckless)* |
 | 715 | Talonflame | X / Y / ORAS | Fire/Flying | 515 (+16) | `82/90/72/74/71/126` | Gale Wings / Flame Body *(HA: Reckless)* |
 | 716 | Flabébé | X / Y / ORAS | **Fairy/Grass** *(was Fairy)* | 343 (+40) | `50/44/45/71/85/48` | Flower Veil / Grassy Surge *(HA: Natural Cure)* |
@@ -1237,6 +1238,7 @@
 | 925 | Flamigo | Scarlet / Violet | Flying/Fighting | 520 (+20) | `85/120/76/75/68/96` | Scrappy / Moxie *(HA: Costar)* |
 | 926 | Greavard | Scarlet / Violet | Ghost | 350 (+60) | `60/71/70/40/65/44` | Fluffy / Sand Rush *(HA: Cursed Body)* |
 | 927 | Houndstone | Scarlet / Violet | Ghost | 520 (+32) | `80/110/105/50/100/75` | Fluffy / Sand Rush *(HA: Cursed Body)* |
+| 928 | Minior | Sun / Moon / USUM | Rock/Flying | 440 | `60/60/100/60/100/60` | Shields Down *(HA: Shields Down)* |
 | 929 | Oricorio | Sun / Moon / USUM | Fire/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
 | 929 | Oricorio (Form 1) | Base Game | Electric/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
 | 929 | Oricorio (Form 2) | Base Game | Psychic/Flying | 510 (+34) | `80/70/75/108/78/99` | Dancer *(HA: Serene Grace)* |
@@ -1248,7 +1250,10 @@
 | 931 | Turtonator | Sun / Moon / USUM | Fire/Dragon | 515 (+30) | `75/73/135/100/90/42` | Well-Baked Body / Bulletproof *(HA: Shell Armor)* |
 | 933 | Komala | Sun / Moon / USUM | Normal | 515 (+35) | `75/120/75/75/100/70` | Comatose *(HA: Thick Fat)* |
 | 934 | Dreepy | Sword / Shield / PLA | Dragon/Ghost | 330 (+60) | `38/70/40/50/40/92` | Clear Body / Infiltrator *(HA: Cursed Body)* |
+| 935 | Drakloak | Sword / Shield / PLA | Dragon/Ghost | 410 | `68/80/50/60/50/102` | Clear Body / Infiltrator *(HA: Cursed Body)* |
+| 936 | Dragapult | Sword / Shield / PLA | Dragon/Ghost | 600 | `88/120/75/100/75/142` | Clear Body / Infiltrator *(HA: Cursed Body)* |
 | 937 | Finizen | Scarlet / Violet | Water | 355 (+40) | `76/55/46/51/46/81` | Water Veil *(HA: Water Veil)* |
+| 938 | Palafin | Scarlet / Violet | Water | 457 | `100/70/72/53/62/100` | Zero to Hero *(HA: Zero to Hero)* |
 | 938 | Palafin (Form 1) | Base Game | Water | 580 (-70) | `100/135/92/81/82/90` | Zero to Hero *(HA: Zero to Hero)* |
 | 940 | Dondozo | Scarlet / Violet | Water | 540 (+10) | `150/105/115/65/70/35` | Unaware / Thick Fat *(HA: Water Veil)* |
 | 941 | Tatsugiri | Scarlet / Violet | Dragon/Water | 505 (+30) | `72/50/68/125/100/90` | Storm Drain / Swift Swim *(HA: Adaptability)* |
@@ -1336,6 +1341,7 @@
 | 1049 | Brambleghast | Scarlet / Violet | Grass/Ghost | 520 (+40) | `68/120/75/80/78/99` | Wind Rider / Infiltrator *(HA: Prankster)* |
 | 1050 | Poltchageist | Scarlet / Violet | Grass/Ghost | 348 (+40) | `46/51/51/84/60/56` | Heatproof / Hospitality *(HA: Regenerator)* |
 | 1052 | Cosmog | Sun / Moon / USUM | Psychic | 230 (+30) | `43/29/46/29/46/37` | Unaware *(HA: Unaware)* |
+| 1055 | Great Tusk | Scarlet / Violet | Ground/Fighting | 570 | `115/131/131/53/53/87` | Protosynthesis *(HA: Protosynthesis)* |
 | 1058 | Flutter Mane | Scarlet / Violet | Ghost/Fairy | 545 (-25) | `55/55/55/125/125/130` | Protosynthesis *(HA: Protosynthesis)* |
 | 1061 | Roaring Moon | Scarlet / Violet | Dragon/Dark | 590 | `105/139/71/55/101/119` | Protosynthesis *(HA: Protosynthesis)* |
 | 1065 | Hoopa | X / Y / ORAS | Psychic/Ghost | 600 | `80/110/60/150/130/70` | Magician / Infiltrator *(HA: Psychic Surge)* |
@@ -1344,5 +1350,8 @@
 | 1068 | Stonjourner | Sword / Shield / PLA | Rock | 515 (+45) | `102/128/135/20/55/75` | Power Spot / Solid Rock *(HA: Sand Stream)* |
 | 1069 | Kubfu | Sword / Shield / PLA | Fighting | 409 (+24) | `64/94/64/57/54/76` | Inner Focus *(HA: Inner Focus)* |
 | 1073 | IronBundle | Scarlet / Violet | Ice/Water | 545 (-25) | `56/75/109/115/60/130` | Quark Drive *(HA: Quark Drive)* |
+| 1075 | Iron Jugulis | Scarlet / Violet | Dark/Flying | 570 | `94/80/86/122/80/108` | Quark Drive *(HA: Quark Drive)* |
+| 1076 | Iron Moth | Scarlet / Violet | Fire/Poison | 570 | `80/70/60/140/110/110` | Quark Drive *(HA: Quark Drive)* |
+| 1077 | IronThorns | Scarlet / Violet | Rock/Electric | 570 | `100/134/110/70/84/72` | Quark Drive *(HA: Quark Drive)* |
 | 1078 | Chien-Pao | Scarlet / Violet | Dark/Ice | 550 (-20) | `80/112/78/82/65/133` | Sword of Ruin *(HA: Sword of Ruin)* |
 | 1079 | Iron Valiant | Scarlet / Violet | Fairy/Fighting | 590 | `74/130/90/120/60/116` | Quark Drive *(HA: Quark Drive)* |

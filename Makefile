@@ -79,6 +79,9 @@ help:
 	@echo "  make verify           Run exhaustive verification on Layer 1 Base ROM"
 	@echo "  make verify-no3d      Run exhaustive verification on Layer 1 No-3D Base ROM"
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
+	@echo "  make audit-design     Check the compiled ROM against the preparation and item reports"
+	@echo "  make audit-items      Write build/redux_items.json and fail on any unresolved source"
+	@echo "  make audit-redux      Write detailed balance findings to build/redux_balance.json"
 	@echo "  make validate-redux   Run 13-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
 	@echo "  make redux-no3d       Compile Layer 2 Optional Redux No-3D ROM (build/bb2_enhanced_redux_no3d.nds)"
@@ -197,11 +200,11 @@ build/stability_fixes.o: src/stability_fixes.c src/bw2_addrs.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/battle_ai_policy.o: src/battle_ai_policy.c src/battle_ai_policy.h
+build/battle_ai_policy.o: src/battle_ai_policy.c src/battle_ai_policy.h src/battle_ai_strategy.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
-build/battle_ai.o: src/battle_ai.c src/battle_ai_policy.h
+build/battle_ai.o: src/battle_ai.c src/battle_ai_policy.h src/battle_ai_strategy.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 
@@ -233,7 +236,8 @@ build/payload.elf: $(PAYLOAD_OBJS) src/linker.ld force-payload-link
 	@python3 -c 'import os,pathlib; pathlib.Path("build/payload-extension.txt").write_text(os.environ.get("BOUNDLESS_LOCAL_EXTENSION", ""))'
 
 build/payload.bin: build/payload.elf
-	$(ARM_OBJCOPY) -O binary $< $@
+	$(ARM_OBJCOPY) -O binary --only-section=.ai_vm $< build/ai_vm.bin
+	$(ARM_OBJCOPY) -O binary --remove-section=.ai_vm $< $@
 	@ls -lh $@
 
 build/ov140_trampolines.o: src/ov140_trampolines.s
@@ -321,6 +325,18 @@ build/redux_abilities.bin: build/redux_abilities.elf
 .PHONY: redux-abilities
 redux-abilities: build/redux_abilities.bin
 
+.PHONY: audit-redux audit-items audit-design
+audit-design:
+	PYTHONPATH=. $(PYTHON) tools/validate_redux.py --balance-report build/redux_balance.json --item-report build/redux_items.json
+	PYTHONPATH=. $(PYTHON) tools/audit_redux_design.py > build/redux_design_audit.json.tmp
+	mv build/redux_design_audit.json.tmp build/redux_design_audit.json
+
+audit-items:
+	PYTHONPATH=. $(PYTHON) tools/validate_redux.py --item-report build/redux_items.json
+
+audit-redux:
+	PYTHONPATH=. $(PYTHON) tools/validate_redux.py --balance-report build/redux_balance.json
+
 validate-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 
@@ -328,7 +344,7 @@ verify-docs:
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
 
 test-redux: redux-abilities
-	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_gates.py -v
+	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_balance.py tests/test_redux_gates.py -v
 
 test-web:
 	@if [ ! -f web/src/generated/meta.json ]; then \
@@ -356,8 +372,10 @@ test-fast:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
+		tests.test_redux_balance \
 		tests.test_battle_ai_policy \
 		tests.test_redux_abilities \
+		tests.test_redux_gates.TestReduxGates.test_01_clean_baseline_and_docs_pass \
 		tests.test_redux_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
 		tests.test_redux_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
 		tests.test_redux_gates.TestReduxGates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
@@ -438,7 +456,7 @@ guide-maps: build/nds_map_render
 
 guide: build/nds_map_render
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
-	@if [ ! -f build/guide_assets/maps/maps_manifest.json ]; then \
+	@if [ ! -f build/guide_assets/maps/maps_manifest.json ] || [ tools/guide/render_all_maps.py -nt build/guide_assets/maps/maps_manifest.json ] || [ "$(REDUX_ROM)" -nt build/guide_assets/maps/maps_manifest.json ]; then \
 		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \
 	fi
 	@if [ ! -f docs/redux/rom_ani.bin ] || [ "$(REDUX_ROM)" -nt docs/redux/rom_ani.bin ]; then \

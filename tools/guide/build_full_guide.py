@@ -64,7 +64,9 @@ import ndspy.narc
 import ndspy.rom
 
 from research.ingest_nds_roms import TYPES
+from tools.redux_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
 from tools.build_patch import extract_autoloads
+from tools.guide.mart_directory import ROM_MART_DIRECTORY
 from tools.redux_lib import (
     BASE_ENHANCED_ROM,
     BB2_DEX_FORM_RUNS,
@@ -588,96 +590,7 @@ SLOT_WEIGHTS = {
     'rippling_rod':     [40, 40, 15, 4, 1],
 }
 
-MART_LABELS = {
-    0:  'Unova PokéMart — Tier 0 (0 Badges · Aspertia / Floccesy)',
-    1:  'Unova PokéMart — Tier 1 (1 Badge · Virbank / Castelia)',
-    2:  'Unova PokéMart — Tier 2 (3 Badges · Nimbasa / Driftveil)',
-    3:  'Unova PokéMart — Tier 3 (5 Badges · Mistralton / Lentimas)',
-    4:  'Unova PokéMart — Tier 4 (7 Badges · Opelucid / Humilau)',
-    5:  'Pokémon League Mart — Tier 5 (8 Badges · Unlimited Evo Stones & Items)',
-    6:  'Floccesy / Early Specialty Counter (Poké Balls & Berries)',
-    7:  'Setup & Stat-Boost TM Counter (Undella / East Unova)',
-    9:  'Virbank / Castelia Resist-Berry Counter',
-    10: 'Nimbasa / Castelia Tactical TM Counter (Screens & T-Wave)',
-    11: 'Driftveil Weather-Rock & Herb Counter',
-    12: 'Mistralton Weather & Pivot TM Counter',
-    13: 'Mistralton Utility Gear Counter (Boots & Safety Goggles)',
-    14: 'League / Endgame Sustain & Booster Counter',
-    17: 'Humilau Powerhouse TM Counter (Blizzard / Thunder / Fire Blast)',
-    18: 'Opelucid Dark/Ghost/Psychic Berry & Terrain Counter',
-    20: 'Shopping Mall 9 Competitive Equipment Counter',
-    22: 'Driftveil Market — Herbs, Incenses & Tactical Items',
-    24: 'Shopping Mall Nine Classic Power TM Counter',
-    103: 'Shopping Mall Nine Expanded TM120–TM199 Counter',
-    28: 'Nimbasa City PokéMart — Battle Gear & TMs',
-    29: 'Opelucid Ice/Dragon Resist-Berry Counter',
-    31: 'Humilau Premier Competitive Held-Item Counter',
-}
-
-# Complete ROM-verified directory of every active PokéMart & Shop in Unova & Johto (a/2/8/2 + a/0/5/6).
-# Tuple: (mart_id, category, title, subtitle, badge_tag, short_tm_label)
-ROM_MART_DIRECTORY: list[tuple[int, str, str, str, str, str]] = [
-    # Standard Badge-Scaled PokéMart (available at all 27 Unova & Johto Pokémon Center / Mart counters)
-    (0,   'tiers',       'Standard Mart — Tier 0',              'All Pokémon Centers & Johto Marts · Starter stock',                  '0 Badges',        'Standard Mart (0+ Badges)'),
-    (1,   'tiers',       'Standard Mart — Tier 1',              'All Pokémon Centers & Johto Marts · Unlocks after Cheren',           '1–2 Badges',      'Standard Mart (1+ Badges)'),
-    (2,   'tiers',       'Standard Mart — Tier 2',              'All Pokémon Centers & Johto Marts · Unlocks after Burgh',            '3–4 Badges',      'Standard Mart (3+ Badges)'),
-    (3,   'tiers',       'Standard Mart — Tier 3',              'All Pokémon Centers & Johto Marts · Unlocks after Clay',             '5–6 Badges',      'Standard Mart (5+ Badges)'),
-    (4,   'tiers',       'Standard Mart — Tier 4',              'All Pokémon Centers & Johto Marts · Unlocks after Drayden',          '7 Badges',        'Standard Mart (7+ Badges)'),
-    (5,   'tiers',       'Standard Mart — Tier 5',              'All Pokémon Centers & Pokémon League · Full stones & endgame TMs',   '8 Badges',        'Standard Mart (8 Badges)'),
-    # Unova Town Specialty Clerks (2nd Counter inside Pokémon Centers)
-    (27,  'unova_towns', 'Aspertia City Mart',                  'Aspertia City Pokémon Center · Mail stationery',                     'Unova Story',     'Aspertia City Mart'),
-    (30,  'unova_towns', 'Floccesy Town Mart',                  'Floccesy Town Pokémon Center · Mail stationery',                     'Unova Story',     'Floccesy Town Mart'),
-    (28,  'unova_towns', 'Virbank City Mart',                   'Virbank City Pokémon Center · Resist Berries & Terrain Gear',        'Unova Story',     'Virbank City Mart'),
-    (9,   'unova_towns', 'Castelia City Mart',                  'Castelia City Pokémon Center · Berries, Black Sludge & SilverPowder','Unova Story',     'Castelia City Mart'),
-    (10,  'unova_towns', 'Nimbasa City Mart',                   'Nimbasa City Pokémon Center · Screens & Tactical TMs',               'Unova Story',     'Nimbasa City Mart'),
-    (11,  'unova_towns', 'Driftveil City Mart',                 'Driftveil City Pokémon Center · Weather Rocks, Herbs & Helmet',      'Unova Story',     'Driftveil City Mart'),
-    (12,  'unova_towns', 'Mistralton City Mart',                'Mistralton City Pokémon Center · Weather & Flying TMs',              'Unova Story',     'Mistralton City Mart'),
-    (31,  'unova_towns', 'Lentimas Town Mart',                  'Lentimas Town Pokémon Center · Choice Items, Focus Sash & Life Orb', 'Unova Story',     'Lentimas Town Mart'),
-    (18,  'unova_towns', 'Undella Town Mart',                   'Undella Town Pokémon Center · Resist Berries & Terrain Seeds',       'Unova Story',     'Undella Town Mart'),
-    (17,  'unova_towns', 'Lacunosa Town Mart',                  'Lacunosa Town Pokémon Center · High-Power Coverage TMs',             'Unova Story',     'Lacunosa Town Mart'),
-    (14,  'unova_towns', 'Opelucid City Mart',                  'Opelucid City Pokémon Center · Leftovers, Eviolite & Status Orbs',   'Unova Story',     'Opelucid City Mart'),
-    (29,  'unova_towns', 'Humilau City Mart',                   'Humilau City Pokémon Center · Ice/Dragon Berries & Weather Rocks',   'Unova Story',     'Humilau City Mart'),
-    (15,  'unova_towns', 'Victory Road Mart',                   'Unova Victory Road Pokémon Center · Specialty Poké Balls',           'Unova League',    'Victory Road Mart'),
-    (16,  'unova_towns', 'Pokémon League Mart',                 'Pokémon League Lobby · Specialty Poké Balls',                        'Unova League',    'Pokémon League Mart'),
-    (6,   'unova_towns', 'Accumula Town Mart',                  'Accumula Town Pokémon Center · Balls, Berries & Soothe Bell',        'Unova Postgame',  'Accumula Town Mart'),
-    (7,   'unova_towns', 'Striaton City Mart',                  'Striaton City Pokémon Center · Setup & Stat-Boosting TMs',           'Unova Postgame',  'Striaton City Mart'),
-    (8,   'unova_towns', 'Nacrene City Mart',                   'Nacrene City Pokémon Center · Mail stationery',                      'Unova Postgame',  'Nacrene City Mart'),
-    (13,  'unova_towns', 'Icirrus City Mart',                   'Icirrus City Pokémon Center · Heavy-Duty Boots, Goggles & Power Herb', 'Unova Postgame',  'Icirrus City Mart'),
-    (19,  'unova_towns', 'Black City / White Forest',           'Black City / White Forest Pokémon Center · Mail stationery',         'Unova Postgame',  'Black City / White Forest Mart'),
-    # Unova Major Shopping Hubs (Driftveil Market, PWT Grounds, Shopping Mall Nine)
-    (21,  'unova_hubs',  'Driftveil — Herb Shop',               'Driftveil City Market · Bitter Herbal Medicine',                     'Driftveil Hub',   'Driftveil Market'),
-    (22,  'unova_hubs',  'Driftveil — Incense & Gear',          'Driftveil City Market · Breeding Incenses & Held Items',             'Driftveil Hub',   'Driftveil Market'),
-    (86,  'unova_hubs',  'Driftveil — Evo Items',               'Driftveil City Market · All 42 Evolution Stones & Items (also Goldenrod 5F)', 'Driftveil Hub', 'Driftveil Market'),
-    (96,  'unova_hubs',  'Driftveil — Kalos Megas',             'Driftveil City Market · Chesnaughtite, Delphoxite & Greninjite',       'Driftveil Hub',   'Driftveil Market'),
-    (98,  'unova_hubs',  'Driftveil — Memories',                'Driftveil City Market · All 17 Type Memories for Silvally',            'Driftveil Hub',   'Driftveil Market'),
-    (80,  'unova_hubs',  'PWT — Caps & Mints',                  'PWT Grounds · Reminder Girl (Ability Patch, Bottle Caps & 21 Mints)','PWT Grounds',     'PWT Grounds'),
-    (101, 'unova_hubs',  'PWT — EV Doctor',                     'PWT Grounds · Discount Vitamins, EV Berries & Fresh Start Mochi',      'PWT Grounds',     'PWT Grounds'),
-    (102, 'unova_hubs',  'PWT — Battle Gear',                   'PWT Grounds · All 36 Competitive Held Items & Berries',              'PWT Grounds',     'PWT Grounds'),
-    (23,  'unova_hubs',  'Mall Nine 1F — Medicine',             'Route 9 Department Store · Potions, Status Heals & Repels',          'Mall Nine 1F',    'Shopping Mall Nine 1F'),
-    (25,  'unova_hubs',  'Mall Nine 1F — Poké Balls',           'Route 9 Department Store · Standard & Specialty Poké Balls + Mail',  'Mall Nine 1F',    'Shopping Mall Nine 1F'),
-    (20,  'unova_hubs',  'Mall Nine 2F — Battle Gear',          'Route 9 Dept. Store (also Nacrene City) · X-Items & Competitive Gear','Mall Nine 2F',   'Shopping Mall Nine 2F'),
-    (26,  'unova_hubs',  'Mall Nine 2F — Vitamins',             'Route 9 Department Store · Vitamins & Terrain/Coverage TMs',         'Mall Nine 2F',    'Shopping Mall Nine 2F'),
-    (103, 'unova_hubs',  'Mall Nine 3F — Expanded TMs',         'Route 9 Department Store · 61 Classic & Expanded TMs (TM120–TM199)',   'Mall Nine 3F',    'Shopping Mall Nine 3F'),
-    (88,  'unova_hubs',  'Mall Nine 3F — Mega Stones',          'Route 9 Department Store · Mega Stones Counter',                     'Mall Nine 3F',    'Shopping Mall Nine 3F'),
-    (100, 'unova_hubs',  'Mall Nine 3F — G-Max Stones',         'Route 9 Dept. Store · Sonia (19 Gigantamax Mega Stones)',            'Mall Nine 3F',    'Shopping Mall Nine 3F'),
-    # Johto Department Store, Underground & Town Shops
-    (81,  'johto',       'Goldenrod 2F — Medicine',             'Goldenrod City Dept. Store · Potions, Revives & Status Heals',       'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
-    (82,  'johto',       'Goldenrod 2F — Poké Balls',           'Goldenrod City Dept. Store · Poké Balls, Repels, Rope & Mail',       'Goldenrod 2F',    'Goldenrod Dept. Store 2F'),
-    (83,  'johto',       'Goldenrod 3F — Battle Gear',          'Goldenrod City Dept. Store · X-Items & 36 Competitive Held Items',   'Goldenrod 3F',    'Goldenrod Dept. Store 3F'),
-    (84,  'johto',       'Goldenrod 4F — Vitamins',             'Goldenrod City Dept. Store (also Safari Zone Gate) · Stat Vitamins', 'Goldenrod 4F',    'Goldenrod Dept. Store 4F'),
-    (85,  'johto',       'Goldenrod 5F — TMs',                  'Goldenrod City Dept. Store · 20 Classic & Utility TMs',              'Goldenrod 5F',    'Goldenrod Dept. Store 5F'),
-    (86,  'johto',       'Goldenrod 5F — Evo Items',            'Goldenrod City Dept. Store · All 42 Evolution Stones & Items (also Driftveil)', 'Goldenrod 5F', 'Goldenrod Dept. Store 5F'),
-    (87,  'johto',       'Goldenrod — Herb Shop',               'Goldenrod Tunnel · Bitter Herbal Medicine',                          'Goldenrod Tunnel','Goldenrod Underground'),
-    (95,  'johto',       'Cherrygrove City Mart',               'Cherrygrove City PokéMart · Heal Ball & Greet Mail',                 'Johto Town',      'Cherrygrove City Mart'),
-    (91,  'johto',       'Violet City Mart',                    'Violet City PokéMart · Heal Ball, Net Ball & Inquiry Mail',          'Johto Town',      'Violet City Mart'),
-    (92,  'johto',       'Azalea Town Mart',                    'Azalea Town PokéMart · Heal Ball, Net Ball & Favored Mail',          'Johto Town',      'Azalea Town Mart'),
-    (93,  'johto',       'Ecruteak City Mart',                  'Ecruteak City PokéMart · Heal Ball, Net Ball & Greet Mail',          'Johto Town',      'Ecruteak City Mart'),
-    (94,  'johto',       'Olivine City Mart',                   'Olivine City PokéMart · Heal Ball, Net Ball & Like Mail',            'Johto Town',      'Olivine City Mart'),
-    (89,  'johto',       'Mahogany Souvenir Shop',              'Mahogany Town · RageCandyBar & Travel Supplies',                     'Johto Town',      'Mahogany Souvenir Shop'),
-    (90,  'johto',       'Blackthorn City Mart',                'Blackthorn City PokéMart · Net Ball, Dusk Ball & Greet Mail',        'Johto Town',      'Blackthorn City Mart'),
-    (99,  'johto',       'Safari Zone Gate Mart',               'Johto Safari Zone Gate · Nest, Dusk, Quick Balls & Mail',            'Johto Town',      'Safari Zone Gate Mart'),
-    (97,  'johto',       'Indigo Plateau Mart',                 'Indigo Plateau Reception · Endgame Healing & Ultra Balls',           'Johto League',    'Indigo Plateau Mart'),
-]
+MART_LABELS = {mid: title for mid, _, title, *_ in ROM_MART_DIRECTORY}
 
 # Interactive chapter pins positioned over the real 256x168 in-game Unova Town Map (a/0/8/4)
 # Coordinates in % of the 256x168 map image
@@ -700,26 +613,6 @@ TYPE_ORDER = [
     'Bug', 'Ghost', 'Steel', 'Fire', 'Water', 'Grass',
     'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark', 'Fairy',
 ]
-_TYPE_EFF_MAP: dict[str, dict[str, float]] = {
-    'Normal':   {'Rock': 0.5, 'Ghost': 0, 'Steel': 0.5},
-    'Fighting': {'Normal': 2, 'Flying': 0.5, 'Poison': 0.5, 'Rock': 2, 'Bug': 0.5, 'Ghost': 0, 'Steel': 2, 'Psychic': 0.5, 'Ice': 2, 'Dark': 2, 'Fairy': 0.5},
-    'Flying':   {'Fighting': 2, 'Rock': 0.5, 'Bug': 2, 'Steel': 0.5, 'Grass': 2, 'Electric': 0.5},
-    'Poison':   {'Poison': 0.5, 'Ground': 0.5, 'Rock': 0.5, 'Ghost': 0.5, 'Steel': 0, 'Grass': 2, 'Fairy': 2},
-    'Ground':   {'Flying': 0, 'Poison': 2, 'Rock': 2, 'Bug': 0.5, 'Steel': 2, 'Fire': 2, 'Grass': 0.5, 'Electric': 2},
-    'Rock':     {'Fighting': 0.5, 'Flying': 2, 'Ground': 0.5, 'Bug': 2, 'Steel': 0.5, 'Fire': 2, 'Ice': 2},
-    'Bug':      {'Fighting': 0.5, 'Flying': 0.5, 'Poison': 0.5, 'Ghost': 0.5, 'Steel': 0.5, 'Fire': 0.5, 'Grass': 2, 'Psychic': 2, 'Dark': 2, 'Fairy': 0.5},
-    'Ghost':    {'Normal': 0, 'Ghost': 2, 'Psychic': 2, 'Dark': 0.5},
-    'Steel':    {'Rock': 2, 'Steel': 0.5, 'Fire': 0.5, 'Water': 0.5, 'Electric': 0.5, 'Ice': 2, 'Fairy': 2},
-    'Fire':     {'Rock': 0.5, 'Bug': 2, 'Steel': 2, 'Fire': 0.5, 'Water': 0.5, 'Grass': 2, 'Ice': 2, 'Dragon': 0.5},
-    'Water':    {'Ground': 2, 'Rock': 2, 'Fire': 2, 'Water': 0.5, 'Grass': 0.5, 'Dragon': 0.5},
-    'Grass':    {'Flying': 0.5, 'Poison': 0.5, 'Ground': 2, 'Rock': 2, 'Bug': 0.5, 'Steel': 0.5, 'Fire': 0.5, 'Water': 2, 'Grass': 0.5, 'Dragon': 0.5},
-    'Electric': {'Flying': 2, 'Ground': 0, 'Water': 2, 'Grass': 0.5, 'Electric': 0.5, 'Dragon': 0.5},
-    'Psychic':  {'Fighting': 2, 'Poison': 2, 'Steel': 0.5, 'Psychic': 0.5, 'Dark': 0},
-    'Ice':      {'Flying': 2, 'Ground': 2, 'Steel': 0.5, 'Fire': 0.5, 'Water': 0.5, 'Grass': 2, 'Ice': 0.5, 'Dragon': 2},
-    'Dragon':   {'Steel': 0.5, 'Dragon': 2, 'Fairy': 0},
-    'Dark':     {'Fighting': 0.5, 'Ghost': 2, 'Psychic': 2, 'Dark': 0.5, 'Fairy': 0.5},
-    'Fairy':    {'Fighting': 2, 'Poison': 0.5, 'Steel': 0.5, 'Fire': 0.5, 'Dragon': 2, 'Dark': 2},
-}
 
 UNOVA_CHAPTERS = [
     {
@@ -745,11 +638,10 @@ UNOVA_CHAPTERS = [
         'title': 'Virbank City & Virbank Complex',
         'subtitle': 'Clearing Toxic Spikes at Roxie’s Punk Gym',
         'prose': (
-            (
-                'Roxie wants to poison your team with Toxic Spikes and follow up with Venoshock. Take a short walk south to '
-                'Virbank Complex before the Gym. Magnemite can’t be poisoned, and Koffing with Neutralizing Gas can clear the '
-                'spikes for everyone else.'
-            )
+            'Cross Route 20 to Virbank City and head straight south into Virbank Complex—this industrial yard '
+            'stocks every tool needed to dismantle Roxie’s Toxic Spikes + Venoshock engine. Steel-type Analytic '
+            'Magnemite ignores Toxic Spikes, but Salandit can poison it with Corrosion and Toxic. Neutralizing Gas Koffing absorbs the spikes '
+            'on entry, Guts Timburr turns poison into a +50% Attack sweep, and Intimidate Growlithe melts Whirlipede.'
         ),
         'objectives': [
             'Stock up at the Tier 1 PokéMart (₽1,000 Heart Scale, cheap story TMs, ₽10 Repels).',
@@ -797,13 +689,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 5, 'id': 'ch-5', 'split': 4, 'cap': 35, 'lv_lo': 31, 'lv_hi': 35, 'badge': 'Quake Badge', 'color': '#915121',
         'title': 'Route 5, Driftveil Drawbridge & Driftveil City',
-        'subtitle': 'Breaking Sand Stream & Sand Rush Mega Excadrill',
+        'subtitle': 'Hippowdon’s sand and Mega Excadrill',
         'prose': (
-            (
-                'Clay’s Hippowdon starts a sandstorm. That’s when Mega Excadrill gets fast. Azumarill and Palpitoad both '
-                'learn Rain Dance by level, so you can change the weather without spending a TM. If you need a Palpitoad, try '
-                'Lostlorn Forest.'
-            )
+            'Route 5 introduces your first wild starter family (Bulbasaur in Dark Grass) alongside Iron Barbs '
+            'Ferroseed and Lostlorn Forest’s Water Absorb Palpitoad. Driftveil Market opens herbs and tactical '
+            'gear before Clay’s Sand Stream Hippowdon and Mega Excadrill. Both Huge Power Azumarill '
+            'and Palpitoad learn Rain Dance naturally to shut off Sandstorm without spending a TM.'
         ),
         'objectives': [
             'Scout Route 5 (Ferroseed, Bulbasaur) and Lostlorn Forest (Tympole).',
@@ -835,11 +726,10 @@ UNOVA_CHAPTERS = [
         'title': 'Reversal Mountain, Undella & Opelucid City',
         'subtitle': 'Dragon Mastery & Team Plasma’s Assault on Opelucid',
         'prose': (
-            (
-                'Look for Charmander while Bianca’s healing your team in Reversal Mountain. After Undella, the road to '
-                'Opelucid takes you through Village Bridge. Keep a Fairy type or a fast Ice attacker healthy for Drayden’s '
-                'Mega Salamence. It gets harder to stop after each Dragon Dance.'
-            )
+            'Board Skyla’s plane to Lentimas Town, cross Reversal Mountain’s volcanic chambers (home to wild '
+            'Charmander!), and push north through Undella Bay, Route 13, Route 12, and Village Bridge '
+            'into Opelucid City. Fairy-types (Florges, Rapidash, Meganium, Lilligant, Milotic) and fast Ice/Dragon '
+            'checkers shine against Drayden’s Dragon Dance + Mega Drampa roster.'
         ),
         'objectives': [
             'Explore Reversal Mountain, Undella Bay, and Routes 12–13 (watch how each season transforms spawns).',
@@ -871,11 +761,11 @@ UNOVA_CHAPTERS = [
         'title': 'Giant Chasm, Victory Road & Pokémon League',
         'subtitle': 'Colress, Ghetsis’s Mega Malamar, the Elite Four & Champion Iris',
         'prose': (
-            (
-                'Finish the fight with Team Plasma at Giant Chasm before setting out for Victory Road. Hugh’s team reaches Lv '
-                '59 near the end of the climb. Once you reach the League, check the statue in the plaza for advice on each '
-                'opponent and the shop for any Evolution Stones you still need.'
-            )
+            'The Unova climax spans Plasma Frigate (Colress Lv 55), Giant Chasm (Ghetsis & Mega Malamar Lv 57, plus '
+            'wild Treecko in the crater forest), Victory Road (wild encounters up to Lv 62 before Iris and Hugh at Lv 59), '
+            'and the Pokémon League (Cap Lv 62). The League Mart unlocks unlimited Evolution Stones and Items so you '
+            'can finalize your dream team before reading the League Plaza Statue’s per-room briefings and '
+            'challenging Shauntal, Grimsley, Marshal, Caitlin, and Champion Iris.'
         ),
         'objectives': [
             'Defeat Colress (Lv 55) on Plasma Frigate and Ghetsis (Lv 57, Mega Malamar) in Giant Chasm.',
@@ -947,10 +837,11 @@ POSTGAME_CHAPTERS = [
         )(),
         'prose': (
             lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
-            f"After the Kimono Girls and AZ, take Victory Road to Indigo Plateau. Look for Hisuian Decidueye and Galarian Slowking "
-            f"among the Lv 46–56 wild Pokémon. Will, Koga, Bruno and Karen stand between you and Lance (Lv {_tj[1243][1]}). "
-            f"Once you’re Champion, head to Mt. Silver. The wild Pokémon there are only Lv 54–58, but Red’s team reaches "
-            f"Lv {_tj[834][1]}. Prepare for Mega Charizard Y before you climb to the summit."
+            f"With all 8 Johto Badges in hand (Cap {_tj[1260][1]}), clear the Ecruteak Kimono Girls, AZ, and Johto Victory Road "
+            f"(Lv 59–65 wilds, including Hisuian Decidueye and Galarian Slowking). Defeat Silver to raise the cap to {_tj[1243][1]} for the Indigo Plateau "
+            f"Elite Four (Will {_tj[1237][0]}–{_tj[1237][1]} → Koga {_tj[1238][0]}–{_tj[1238][1]} → Bruno {_tj[1239][0]}–{_tj[1239][1]} → Karen {_tj[1242][0]}–{_tj[1242][1]}) and Champion Lance (Lv {_tj[1243][1]}). "
+            f"Finally, ascend Mt. Silver’s apex chambers (wild encounters up to Lv 70) for the ultimate showdown against "
+            f"Pokémon Trainer Red (Lv {_tj[834][1]}, Mega Charizard Y)."
         )(),
         'enc_filter': lambda eid: eid in {185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
         'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 81,
@@ -1536,7 +1427,9 @@ def format_evo_cond(method: int, param: int, lut: BB2Lookup) -> tuple[str, str]:
         return (f'Lv {param} (Atk = Def)', '')
     if method == 11:
         return (f'Lv {param} (Atk < Def)', '')
-    if method in (12, 13, 14, 45):
+    if method == 45:
+        return (f'Lv {param & 0xff} (Nature)', '')
+    if method in (12, 13, 14):
         return (f'Lv {param}', '')
     if method == 15:
         return (f'Lv {param} (Empty Slot + Poké Ball)', 'Poké Ball')
@@ -1889,6 +1782,8 @@ def main() -> None:
 
     print('[3/6] Loading Redux JSON datasets & compiling TM/Learnset/Evolution tables...')
     enc_all = json.load(open(REPO / 'data/redux/encounters.json'))['locations']
+    from tools.guide.redux_facts import wild_grass
+    meltan_area, meltan_hint, meltan_level = wild_grass(enc_all, 'Meltan')
     econ_marts = json.load(open(REPO / 'data/redux/economy_marts.json'))
     marts_all = econ_marts['marts']
     prices_all = econ_marts['item_prices']
@@ -2263,10 +2158,30 @@ def main() -> None:
             'is_mega': is_mega_form, 'is_shiny': is_shiny_b, 'bst': sum(bases),
             'tr3': tr3_packs,
         }
+    from tools.redux_preparation import battles, ceilings
     curr_by_tid = {}
     for m in curr_cfg:
-        for tid in m.get('trainer_ids', {}).values():
-            curr_by_tid[int(tid)] = m
+        for _, opponents in battles(m):
+            for tid in opponents:
+                curr_by_tid[tid] = m
+        for sol in m['intended_solutions']:
+            if sol.get('optional_tm'):
+                sol['role'] = f"{sol.get('role', '')} Optional move swap — {sol['optional_tm']}."
+
+    def prep_summary(m):
+        limits = ceilings(m)
+        def band(mode):
+            levels = limits[mode]
+            return str(levels[0]) if len(levels) == 1 else f'{levels[0]}–{levels[-1]}'
+        line = (f"Training target Lv. {m['cap']} · Normal cap {band('Normal')} · "
+                f"Challenge cap {band('Challenge')} · Easy uncapped.")
+        if m.get('pair_plan'):
+            line = 'Double Battle. Bring two healthy leads. ' + line
+        if m.get('arrival_tip'):
+            line += ' ' + m['arrival_tip']
+        if m.get('first_encounter_tip'):
+            line += ' First encounter — ' + m['first_encounter_tip']
+        return f'<div class="sol-prep">{_linkify_strategy_text(line)}</div>'
 
     briefings_by_slug = {}
     for h in hints_cfg:
@@ -3032,6 +2947,8 @@ def main() -> None:
                 ux0, uy0, ux1, uy1 = 0.0, 26.0, 58.0, 92.0
                 uw, uh = _crop_png_file(src_p, MAPS_DIR / 'z_37402.png', ux0, uy0, ux1, uy1, scale_up=1)
                 def _r14u_keep(p):
+                    if p.get('iz') == 375:  # Black Gate lies outside the lower map crop.
+                        return True
                     if p.get('k') == 'later' and 'Waterfall' in p.get('hm', ''):
                         return True
                     if p.get('l') in ('Black Belt Jay', 'Static: Enamorus (Lv 66)', '→ Abundant Shrine'):
@@ -3875,7 +3792,7 @@ def main() -> None:
             374: {  # Route 14
                 376: 37402,   # Abundant Shrine → Waterfall plateau
                 412: 374,     # Undella Town → Lower bridges
-                375: 374,     # Black Gate (R14) → Lower
+                375: 37402,   # Black Gate lies on the upper map
                 0: 374,       # Black City via gate
                 37402: 374,   # Plateau ↔ Lower cross-link
             },
@@ -3911,6 +3828,11 @@ def main() -> None:
                 pin['l'] = f'← Exit ({half_ttl})'
             elif raw[:1] in '→←↑↓➜':
                 pin['l'] = f'{raw[0]} {half_ttl}'
+
+        for room in interior_manifest:
+            for pin in room['pins']:
+                if pin.get('k') == 'warp' and pin.get('tz'):
+                    pin['tz'] = _adjust_split_dest(room['zid'], pin['tz'])
 
         # All major interiors/sanctuaries now have genuine rendered 3D maps in CHAPTER_MAP_SPECS!
         INTERIOR_TARGETS: dict[str, tuple[str, str]] = {}
@@ -5128,7 +5050,7 @@ def main() -> None:
                     '<div class="ja-shop" style="--ja-c:#ea580c"><div class="ja-shop-hdr"><span class="ja-shop-ico">☕</span><b>Café</b><span class="ja-tag">Meals &amp; Happiness</span></div>'
                     '<p>Serve Pokémon-favorite meals that boost <b>Friendship</b> and raise specific <b>Base Stats (EVs)</b> simultaneously—at high ranks, Secret Menus grant huge bulk EV + Friendship gains.</p></div>'
                     '<div class="ja-shop" style="--ja-c:#db2777"><div class="ja-shop-hdr"><span class="ja-shop-ico">✂️</span><b>Beauty Salon</b><span class="ja-tag">Friendship</span></div>'
-                    '<p>Haircuts and makeovers rapidly max <b>Friendship</b> (perfect for Riolu, Eevee, Budew, Togepi, Buneary &amp; Golbat evolutions) while optionally lowering unwanted EVs.</p></div>'
+                    '<p>Haircuts and makeovers rapidly max <b>Friendship</b> (perfect for Eevee, Budew, Togepi, Buneary &amp; Golbat evolutions) while optionally lowering unwanted EVs.</p></div>'
                     '</div>'
                     '</div>'
                 )
@@ -6661,7 +6583,7 @@ def main() -> None:
             mon_chips.append(
                 f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}">'
                 f'{spr}<div class="rt-mon-body">'
-                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
+                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
                 f'<span class="rt-ab">{ab_str}{it_str}</span></div>'
                 f'<div class="rt-mvs">{" / ".join(mv_spans)}</div>'
                 f'</div></div>'
@@ -6691,7 +6613,7 @@ def main() -> None:
             f'<span class="rt-name">{pin_badge}{nm}</span>'
             f'<span class="rt-meta">'
             f'<span class="fmt-pill" style="color:{ffg};background:{fbg}">{flbl}</span>'
-            f'<span class="rt-id" data-lv-b="{max_lv}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {max_lv}</span>'
+            f'<span class="rt-id" data-lv-b="{max_lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {max_lv}</span>'
             f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only rt-hdr-cb" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated">'
             f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(rt_trk_key)}"></label>'
             f'</span></div>'
@@ -6784,7 +6706,7 @@ def main() -> None:
                 f'<div class="mp-stats-bar mb-stats-bar">'
                 f'<div class="mp-stat-cell mp-stat-cap">'
                 f'<span class="mp-stat-lbl">ACE LEVEL</span>'
-                f'<span class="mp-stat-val" data-lv-b="{mb_max_lv}" data-lv-d="{mb_dd}" data-lv-p="Lv ">Lv {mb_max_lv}</span>'
+                f'<span class="mp-stat-val" data-lv-b="{mb_max_lv}" data-lv-tid="{avail_tids[0]}" data-lv-d="{mb_dd}" data-lv-p="Lv ">Lv {mb_max_lv}</span>'
                 f'</div>'
                 f'<div class="mp-stat-cell">'
                 f'<span class="mp-stat-lbl">VICTORY REWARD</span>'
@@ -7404,7 +7326,7 @@ def main() -> None:
                         f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
+                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
                         f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role2} {off_role2}</span></div>'
@@ -7470,7 +7392,7 @@ def main() -> None:
                         f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
+                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
                         f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role} {off_role}</span>{cat_html}</div>'
@@ -7511,7 +7433,7 @@ def main() -> None:
                     f'<div class="mon-top">'
                     f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_disp_b, shiny=is_sh_b)}'
                     f'<div class="mon-info">'
-                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
+                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
                     f'<div class="mon-types">{tb}</div>'
                     f'<div class="mon-meta" title="{html.escape((ab_b or "—") + " · " + (item_name or "—"))}">{ab_html} · {item_str}</div>'
                     f'</div></div>'
@@ -7913,7 +7835,7 @@ def main() -> None:
                 f'🏆 Verified Strategy — {html.escape(c["name"].split(" (", 1)[0])}'
                 if multi else '🏆 Verified Strategy &amp; Counterplay'
             )
-            parts_c: list[str] = []
+            parts_c: list[str] = [prep_summary(c)]
             if c.get('gimmick'):
                 parts_c.append(f'<div class="sol-gimmick"><b>🎯 Battle Profile:</b> {_linkify_strategy_text(c["gimmick"])}</div>')
             if c.get('prep'):
@@ -8104,6 +8026,15 @@ def main() -> None:
         ('bruno', 0): ['Alakazam', 'Togekiss'],
     }
 
+    from tools.guide.redux_facts import validate_battle_advice
+    advice_machines = {entry['num']: entry for entry in tm_entries}
+
+    def compatible_machine(sid, mid):
+        if mid in tm_bit_map:
+            bit = tm_bit_map[mid]
+            return bool(n016_rx.files[sid][40 + bit // 8] & (1 << (bit % 8)))
+        return mid in read_tml1_compat(tml1_raw, sid, ext_tm_bit_map)
+
     def render_boss_spread(slug: str) -> str:
         spec = boss_spec_by_slug.get(slug)
         if not spec:
@@ -8116,6 +8047,8 @@ def main() -> None:
         if curr:
             rendered_curriculum_names.add(curr['name'])
         dossier = MILESTONE_DOSSIERS.get(slug, {})
+        validate_battle_advice(spec, dossier, all_tr_by_id, lut, mega_form_by_sp_item,
+                               advice_machines, compatible_machine)
         theme = spec['theme']
 
         portrait = boss_trainer_b64.get(slug)
@@ -8156,9 +8089,9 @@ def main() -> None:
             n_cnt = len(n_tr['pokemon'])
             n_max = max(int(p['level']) for p in n_tr['pokemon'])
             n_fmt = format_badge(n_tr.get('battle_format', 0))[0]
-            e_lv_h = f'<span data-lv-b="{n_max}" data-lv-d="{n_dd}" data-lv-p="Lv ">Lv {n_max}</span>'
+            e_lv_h = f'<span data-lv-b="{n_max}" data-lv-tid="{n_tid}" data-lv-d="{n_dd}" data-lv-p="Lv ">Lv {n_max}</span>'
             e_diff_line = _diff_segs('Easy', [f'{n_cnt} Pokémon', f'Ace {e_lv_h}', n_fmt, 'Switch', 'Items ON'])
-            n_diff_line = _diff_segs('Normal', [f'{n_cnt} Pokémon', f'Ace Lv {n_max}', n_fmt, 'Set', 'No Items'])
+            n_diff_line = _diff_segs('Normal', [f'{n_cnt} Pokémon', f'Ace {e_lv_h}', n_fmt, 'Set', 'No Items'])
             for p in n_tr['pokemon']:
                 if norm_key(p.get('item') or '') in bsg.MEGA_STONE_SPECIES:
                     n_megas.append(f"{p['species']} ({p['item']})")
@@ -8167,7 +8100,7 @@ def main() -> None:
             c_max = max(int(p['level']) for p in c_tr['pokemon'])
             c_fmt = format_badge(c_tr.get('battle_format', 0))[0]
             extra_s = f' (+{c_cnt - len(n_tr["pokemon"])})' if (n_tr and c_cnt > len(n_tr['pokemon'])) else ''
-            c_lv_h = f'<span data-lv-b="{c_max}" data-lv-d="{c_dd}" data-lv-p="Lv ">Lv {c_max}</span>'
+            c_lv_h = f'<span data-lv-b="{c_max}" data-lv-tid="{c_tid}" data-lv-d="{c_dd}" data-lv-p="Lv ">Lv {c_max}</span>'
             c_diff_line = _diff_segs('Challenge', [f'{c_cnt} Pokémon{extra_s}', f'Ace {c_lv_h}', c_fmt, 'Comp IV/EV', 'Set', 'No Items'])
             for p in c_tr['pokemon']:
                 if norm_key(p.get('item') or '') in bsg.MEGA_STONE_SPECIES:
@@ -8177,7 +8110,7 @@ def main() -> None:
             n_cnt = len(n_tr['pokemon'])
             n_max = max(int(p['level']) for p in n_tr['pokemon'])
             n_fmt = format_badge(n_tr.get('battle_format', 0))[0]
-            c_lv_h = f'<span data-lv-b="{n_max}" data-lv-d="{n_dd}" data-lv-p="Lv ">Lv {n_max}</span>'
+            c_lv_h = f'<span data-lv-b="{n_max}" data-lv-tid="{n_tid}" data-lv-d="{n_dd}" data-lv-p="Lv ">Lv {n_max}</span>'
             c_diff_line = _diff_segs('Challenge', [f'{n_cnt} Pokémon', f'Ace {c_lv_h}', n_fmt, 'Set', 'No Items'])
             c_megas = list(n_megas)
 
@@ -8381,7 +8314,7 @@ def main() -> None:
                         buckets[i].append(syn)
             return buckets
 
-        sol_parts: list[str] = []
+        sol_parts: list[str] = [prep_summary(curr)] if curr else []
         prep_line = (
             f'<div class="sol-prep"><b>🎒 Before You Battle:</b> {_linkify_strategy_text(spec["prep"])}</div>'
             if spec.get('prep') else ''
@@ -9680,7 +9613,7 @@ def main() -> None:
         (1053, 0, '🧬 Evolve Cosmog — Gift Lv 5||Evolve Gift Cosmog (Nuvema Town Juniper\'s Lab, Lv 5)'),
         (1042, 0, '🧬 Evolve Poipole — Dragon Pulse||Evolve Gift Poipole (Giant Chasm Postgame after 5 Ultra Space runs, Lv 40)'),
         (1067, 0, '🧬 Evolve Type: Null — P2 Lab||Evolve Type: Null (Wild at P2 Laboratory)'),
-        (1046, 0, '🧬 Evolve Meltan — Virbank Complex||Evolve Meltan (Wild at Virbank Complex Outer)'),
+        (1046, 0, f'🧬 Evolve Meltan — {meltan_area}||Evolve Meltan (Wild at {meltan_area})'),
     ] + [
         (493, _ai, f'🌟 Plate Form — {_ARCEUS_PLATES[_ai]} Plate||Hold {_ARCEUS_PLATES[_ai]} Plate on Arceus (Sinjoh Ruins, Lv 100 · via Ruins of Alph)')
         for _ai in range(1, len(_ARCEUS_PLATES))
@@ -9744,8 +9677,8 @@ def main() -> None:
     # 2. Wild / Evo / Breeding Legendaries & Mythicals (Meltan, Melmetal, Type: Null, Silvally, Phione, Cosmoem, Naganadel, Urshifu)
     extra_app_e = [
         (489, 0, 'Breeding', 'Breed Manaphy (Humilau City Postgame Gift Egg) with Ditto', 1, 'breed'),
-        (1045, 0, 'Virbank Complex (Outer)', 'Wild Grass (10%, Lv 8–11 · all seasons)', 8, 'wild'),
-        (1046, 0, 'Evolution', 'Evolve Meltan (Virbank Complex Outer)', 0, 'evo'),
+        (1045, 0, meltan_area, meltan_hint, meltan_level, 'wild'),
+        (1046, 0, 'Evolution', f'Evolve Meltan ({meltan_area})', 0, 'evo'),
         (1066, 0, 'P2 Laboratory', 'Wild Grass & Shimmering Grass (10%, Lv 53–54 · all seasons)', 53, 'wild'),
         (1067, 0, 'Evolution', 'Evolve Type: Null (P2 Laboratory)', 0, 'evo'),
         (1053, 0, 'Evolution', 'Evolve Gift Cosmog (Nuvema Town, Lv 5)', 43, 'evo'),
@@ -10208,21 +10141,6 @@ def main() -> None:
         referenced_items_norm.add(ik)
         if src and src not in item_sources_map[ik]:
             item_sources_map[ik].append(src)
-    _MART_SHORT_RE = re.compile(r'\s*\([^)]*\)\s*')
-    def _short_mart_lbl(mlbl: str) -> str:
-        # e.g. "Unova PokéMart — Tier 0 (0 Badges · Aspertia / Floccesy)" -> "Aspertia / Floccesy Mart"
-        if '—' in mlbl:
-            rhs = mlbl.split('—', 1)[1].strip()
-            m_par = re.search(r'\(([^)]+)\)', rhs)
-            if m_par:
-                inner = m_par.group(1)
-                if '·' in inner:
-                    inner = inner.split('·', 1)[1].strip()
-                return inner if len(inner) <= 34 else inner[:32].rstrip() + '…'
-            return rhs[:34]
-        s = _MART_SHORT_RE.sub(' ', mlbl).strip()
-        return s if len(s) <= 34 else s[:32].rstrip() + '…'
-
     def _short_req_tag(req: str) -> str:
         r = (req or '').strip()
         if not r or r.lower() == 'anytime':
@@ -10366,7 +10284,7 @@ def main() -> None:
     _std_mart_names: dict[str, str] = {}
     for m in marts_all:
         mid = int(m['mart_id'])
-        mlbl = _short_mart_lbl(MART_LABELS.get(mid, f"PokéMart #{mid}"))
+        mlbl = MART_LABELS[mid]
         for it in (m.get('add_items') or m.get('replace_items') or []):
             if mid in _STD_TIER_META:
                 ik_m = norm_key(it)
@@ -10375,14 +10293,14 @@ def main() -> None:
                 if mid not in _std_mart_tiers[ik_m]:
                     _std_mart_tiers[ik_m].append(mid)
             else:
-                _add_item_src(it, f'🛒 Mart: {mlbl}')
+                _add_item_src(it, f'🛒 {mlbl} (PokéMart #{mid})')
     for ik_m, tiers in _std_mart_tiers.items():
         tiers.sort()
         inm_m = _std_mart_names[ik_m]
         if len(tiers) == 1:
             t0 = tiers[0]
-            mlbl = _short_mart_lbl(MART_LABELS.get(t0, f"PokéMart #{t0}"))
-            _add_item_src(inm_m, f'🛒 Mart: {mlbl}')
+            mlbl = MART_LABELS[t0]
+            _add_item_src(inm_m, f'🛒 {mlbl} (PokéMart #{t0})')
         else:
             full_t = 'Standard Unova PokéMarts: ' + ', '.join(MART_LABELS.get(t, f'Tier {t}') for t in tiers)
             b0, c0 = _STD_TIER_META[tiers[0]]
@@ -10391,6 +10309,9 @@ def main() -> None:
                 _add_item_src(inm_m, f'🛒 PokéMarts ({b0} · {c0}+)||{full_t}')
             else:
                 _add_item_src(inm_m, f'🛒 PokéMarts ({c0}–{c1})||{full_t}')
+    for trainer in tr_routes:
+        if trainer.get('victory_item'):
+            _add_item_src(trainer['victory_item'], f"🏆 {trainer['name']} · {trainer.get('victory_location', 'Route battle')}")
     for it in items_all:
         kind = 'Hidden' if 'hidden' in str(it.get('kind', '')).lower() else 'Pickup'
         qty = f' ×{it["new_qty"]}' if int(it.get('new_qty', 1)) > 1 else ''

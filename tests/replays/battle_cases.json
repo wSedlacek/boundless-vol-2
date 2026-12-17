@@ -179,6 +179,102 @@
         "min_damage_taken": 1,
         "no_crash": true
       }
+    },
+    {
+      "id": "diantha-power-herb",
+      "description": "AI chooses among all four Diancie moves against exposed Fire/Flying targets. Check a first-turn Meteor Beam hit.",
+      "tags": [
+        "lesson"
+      ],
+      "patch_mons": {
+        "player": {
+          "types": [
+            9,
+            2
+          ],
+          "ability": 1,
+          "moves": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {
+            "spd": 85,
+            "spe": 60
+          }
+        },
+        "ally": {
+          "types": [
+            9,
+            2
+          ],
+          "ability": 1,
+          "moves": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "max_hp": 400,
+          "hp": 400,
+          "stats": {
+            "spd": 85,
+            "spe": 60
+          }
+        },
+        "foe_0": {
+          "species": 967,
+          "level": 44,
+          "types": [
+            5,
+            17
+          ],
+          "ability": 156,
+          "item": 271,
+          "moves": [
+            800,
+            585,
+            414,
+            446
+          ],
+          "max_hp": 125,
+          "hp": 125,
+          "stats": {
+            "spa": 112,
+            "spe": 95
+          }
+        },
+        "foe_1": {
+          "moves": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "stats": {
+            "spe": 1
+          }
+        }
+      },
+      "turns": [
+        {
+          "action": "fight",
+          "move": 0,
+          "target": "self",
+          "settle_taps": 86
+        }
+      ],
+      "assert": {
+        "foe_previous_move": 800,
+        "foe_stat_stage": {
+          "spa": 1
+        },
+        "foe_item_consumed": true,
+        "foe_hit_either_target": true
+      }
     }
   ]
 }

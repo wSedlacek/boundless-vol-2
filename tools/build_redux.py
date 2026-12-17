@@ -113,10 +113,14 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
 
     # Step 4: Apply Species & Evolution Balance (a/0/1/6 & a/0/1/9)
     sp_cfg = load_json('balance_species.json', {'species': [], 'evolutions': []})
+    personal_rows = {}
     for s in sp_cfg.get('species', []):
         sid = lut.species_id(s['species'])
         form = int(s.get('form', 0))
         pidx = get_personal_entry_idx(n016, sid, form)
+        if pidx in personal_rows:
+            raise ValueError(f"Duplicate personal entry {pidx} for {s['species']} and {personal_rows[pidx]}")
+        personal_rows[pidx] = s['species']
         n016.files[pidx] = write_personal(bytes(n016.files[pidx]), s, lut)
     if sp_cfg.get('species'):
         rom.files[fid_016] = n016.save()
@@ -125,7 +129,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     for e in sp_cfg.get('evolutions', []):
         sid = lut.species_id(e['species'])
         target = lut.species_id(e['target']) if 'target' in e else None
-        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), target)
+        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), target, replace_method=e.get('replace_method'))
     if sp_cfg.get('evolutions'):
         rom.files[fid_019] = n019.save()
         print(f'  Patched a/0/1/9: {len(sp_cfg["evolutions"])} late evolutions smoothed')
@@ -355,6 +359,8 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         n002.files[451] = patch_gen5_dialogue_table(bytes(n002.files[451]), dex_ov_451)
     if dex_ov_471:
         n002.files[471] = patch_gen5_dialogue_table(bytes(n002.files[471]), dex_ov_471)
+    from tools.redux_lib import souvenir_descriptions
+    n002.files[63] = patch_gen5_dialogue_table(bytes(n002.files[63]), souvenir_descriptions(lut))
     n002.files[402] = patch_gen5_dialogue_table(bytes(n002.files[402]), {
         473: "The user materializes an odd psychic wave to attack using its Sp. Atk against the target's Defense.",
     })
@@ -364,7 +370,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n002.files[375] = patch_gen5_text_table(bytes(n002.files[375]), ABILITY_DESCRIPTIONS)
     rom.files[fid_002] = n002.save()
     print(
-        f'  Patched a/0/0/2[396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
+        f'  Patched a/0/0/2[63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
         f'+ {len(dex_ov_450)} Mega form names/heights/weights + Psyshock/Eelevate descriptions updated'
     )
 
@@ -378,7 +384,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         fac_items_tot += fi
         fac_moves_tot += fm
         rom.files[fid_fac] = n_fac.save()
-    print(f'  Sanitized Battle Facilities ({len(BATTLE_FACILITY_NARCS)} NARCs): {fac_items_tot} RNG items + {fac_moves_tot} RNG moves replaced')
+    print(f'  Sanitized Battle Facilities ({len(BATTLE_FACILITY_NARCS)} NARCs): {fac_items_tot} item + {fac_moves_tot} move substitutions')
 
     # Step 7e: Patch Egg Moves (a/1/2/4) for Redux-retyped lines
     egg_adds = ls_cfg.get('egg_move_additions', [])

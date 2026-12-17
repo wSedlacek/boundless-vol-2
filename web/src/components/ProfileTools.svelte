@@ -1057,9 +1057,9 @@
               api.calcToggleAiDrawer?.();
             }}
             aria-expanded="false"
-            title="Gen 5 Post-KO Switch-In AI Predictor"
+            title="Estimate the next switch from move power and typing"
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--target]"></span> Switch-In AI
+            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--target]"></span> Switch Estimate
           </Button>
           <Button
             variant="ghost"
@@ -1344,7 +1344,7 @@
         <div class="calc-side" id="calc-side-b"></div>
       </div>
 
-      <!-- Collapsible Gen 5 B2W2 Post-KO Switch-In AI Predictor Drawer -->
+      <!-- Collapsible Gen 5 B2W2 Post-KO Switch Estimate Predictor Drawer -->
       <div class="calc-ai-drawer" id="calc-ai-drawer" hidden>
         <div id="calc-ai-panel"></div>
       </div>

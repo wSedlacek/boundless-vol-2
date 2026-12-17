@@ -163,6 +163,9 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         id='battle_ai',
         name='Boundless Enemy AI Policy',
         source='src/battle_ai.c + src/battle_ai_policy.c',
+        ov_bl_hooks=(
+            (170, 0x0217F836, 'Hook_AI_RecordChoice', 0x020159DC),
+        ),
         ov_entry_hooks=(
             (167, 0x0219D604, 'Hook_AI_InitIllusionDisguise',    'f8b582b0'),
             (167, 0x021AB954, 'Hook_AI_CalcDamage',              'f0b58db0'),
@@ -341,6 +344,10 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (36,  0x021A98E0, 'Hook_FindScriptActor_Self',      0x02155184),
         ),
         ov_byte_patches=(
+            # OV167 creates heaps 18, 20, then 19 in Heap 1. Match the
+            # 0xBD00 ArenaLo growth or the Castelia multi battle hangs on entry.
+            (167, 0x02199BF4, b'\x00\xbd\x10\x00', b'\x00\x00\x10\x00',
+             'Battle heap 19: reserve 1 MiB within the 4 MiB DS memory budget'),
             (142, 0x0219D932, b'\x36\x20', b'\x3c\x20',
              'Field Bag CellActorUnit_Create capacity 54 -> 60 (Fairy icon overflow fix)'),
             (144, 0x0219F5E0, b'\x80\x20', b'\xc0\x20',

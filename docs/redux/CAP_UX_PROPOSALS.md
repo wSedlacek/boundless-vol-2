@@ -44,7 +44,7 @@ Peers cited: Heartfelt Level Cap NPC ([CREATOR_AND_PLAYER_CALLOUTS.md](../legacy
 | --- | --- |
 | Emerald Imperium | Nurse **set mon to level cap** + infinite candy ([callouts](../legacy_research/CREATOR_AND_PLAYER_CALLOUTS.md)) |
 | Elite Redux | **Candy Box** — infinite Rare Candy to cap or +4 |
-| Boundless today | **₽2,400 Rare Candy** League/postgame mart; Edge still clamps |
+| Boundless today | **₽1,200 Rare Candy** League/postgame mart; Edge still clamps |
 
 **Proposals (not implemented):**
 

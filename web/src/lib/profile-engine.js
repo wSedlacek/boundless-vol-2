@@ -1,3 +1,5 @@
+import { trainerStages } from './level-caps-data';
+import { liveOpponents } from './live-opponents';
 import { decodeImage, withObjectUrl } from './image-effects';
 import { saveSnapshot, listSnapshots, readSnapshot, deleteSnapshot } from './save-vault';
 import { t } from './i18n';
@@ -85,6 +87,7 @@ export function initProfileEngine(deps) {
     TRK,
     saveTrk,
     updateTrackerBtn,
+    syncTrkRoot,
     syncTrkKey,
     syncBadgeBars,
     esc,
@@ -905,13 +908,7 @@ export function initProfileEngine(deps) {
       if (typeof saveTrk === 'function') {
         saveTrk();
       }
-      if (typeof _syncTrkRoot === 'function') {
-        _syncTrkRoot(document);
-      }
-      if (typeof window.syncTrkGroups === 'function') {
-        window.syncTrkGroups(document);
-      }
-      pfSyncMapPinVisuals();
+      syncTrkRoot(document);
       if (typeof updateTrackerBtn === 'function') {
         updateTrackerBtn();
       }
@@ -1057,7 +1054,8 @@ export function initProfileEngine(deps) {
       const btn = document.querySelector('#ls-af-btn');
       if (btn) {
         btn.classList.toggle('ls-af-on', Boolean(_lsAutoFollow));
-        btn.textContent = _lsAutoFollow ? 'Auto-Follow: ON' : 'Auto-Follow: OFF';
+        btn.setAttribute('aria-pressed', String(_lsAutoFollow));
+        btn.querySelector('.follow-label').textContent = _lsAutoFollow ? 'Auto-Follow: ON' : 'Auto-Follow: OFF';
       }
     }
     window.lsSetAutoFollow = function lsSetAutoFollow(on) {
@@ -3906,15 +3904,47 @@ export function initProfileEngine(deps) {
       const z = PF_DATA.zones[String(zid)];
       return z ? z[0] : 'Unknown Area';
     }
+    function liveBattleRoster(battle) {
+      if (!battle) return [];
+      const mons = getTrainerMons();
+      const keys = (battle.trainers || []).flatMap((tid) => getTrainers()[tid]?.k || []);
+      const reported = battle.opponents?.length ? battle.opponents : keys.map(() => null);
+      if (battle.kind === 'wild' && reported.length === 1) return []; // Battle button opens it.
+      const available = new Set(keys);
+      return reported.slice(0, 6).flatMap((opp, index) => {
+        const key = keys[index];
+        const mon = opp ? dexLookup(opp.species, opp.form) : DEX_BY_I[mons[key]?.i];
+        if (!mon) return [];
+        const matches = (k) => available.has(k) && mons[k]?.i === mon.i;
+        const slotKey = matches(key) ? key : keys.find(matches);
+        if (slotKey) available.delete(slotKey);
+        return [
+          {
+            slot: index + 1,
+            name: mon.n,
+            sprite: MON_IMG[mon.s],
+            level: opp?.level || (slotKey && getScaledMon(mons[slotKey]).lv),
+            open: () => openDexModal(mon.i, slotKey),
+          },
+        ];
+      });
+    }
+
     function pfUpdateLiveBar() {
+      liveOpponents.set(liveBattleRoster(_activeBattle));
+
       const locEl = document.querySelector('#ls-live-loc');
       const seasonEl = document.querySelector('#ls-season-pill');
       const bBtn = document.querySelector('#ls-battle-btn');
       const tbBtn = document.querySelector('#tb-live-battle');
       const tbTxt = document.querySelector('#tb-lb-txt');
       const sPill = document.querySelector('#ls-synced-pill');
-      if (locEl) {
-        locEl.textContent = PF.zoneId != null ? '📍 ' + pfZoneName(PF.zoneId) : 'Connected';
+      const zoneName = PF.zoneId != null ? pfZoneName(PF.zoneId) : 'Connected';
+      if (locEl) locEl.textContent = PF.zoneId != null ? '📍 ' + zoneName : zoneName;
+      const compactZone = document.getElementById('ls-zone-name');
+      if (compactZone) {
+        compactZone.textContent = zoneName.replace(/ \(.+\)$/, '');
+        compactZone.parentElement.title = 'Jump to ' + zoneName;
       }
       if (seasonEl) {
         const sLbl = PF.season != null && SEASON_LABELS[PF.season] ? SEASON_LABELS[PF.season] : '';
@@ -3929,7 +3959,8 @@ export function initProfileEngine(deps) {
         if (_lsSessionSynced > 0) {
           sPill.innerHTML = `<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg> ${
             _lsSessionSynced
-          } synced`;
+          }<span class="synced-label"> synced</span>`;
+          sPill.title = _lsSessionSynced + ' synced';
           sPill.hidden = false;
         } else {
           sPill.hidden = true;
@@ -4414,8 +4445,10 @@ export function initProfileEngine(deps) {
       .sort((a, b) => a.label.localeCompare(b.label));
 
     let _comboBossCache = null;
+    let bossDifficulty;
     function _getComboBosses() {
-      if (_comboBossCache) {
+      const diff = document.documentElement.dataset.diff || 'normal';
+      if (_comboBossCache && bossDifficulty === diff) {
         return _comboBossCache;
       }
       const rawMap = typeof getTrainerMons === 'function' ? getTrainerMons() || {} : {};
@@ -4429,15 +4462,18 @@ export function initProfileEngine(deps) {
           continue;
         }
         const trNm = raw.tr || k.split(':')[0] || 'Trainer';
-        list.push({
-          val: k,
-          label: `${trNm}  -  ${p.n}`,
-          sub: `Lv ${raw.lv || '?'}${raw.it ? ` · ${raw.it}` : ''}`,
-          spr: MON_IMG[p.s] || '',
-          types: p.t || [],
-          search: `${trNm} ${p.n} ${raw.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
-        });
+        const stages = trainerStages(Number(raw.tid), diff);
+        for (const stage of stages.length ? stages : [null])
+          list.push({
+            val: stage ? k + '@' + stage.id : k,
+            label: `${trNm} — ${p.n}${stage ? ' · ' + stage.label : ''}`,
+            sub: `Lv ${getScaledMon(raw, diff, stage?.id).lv || '?'}${raw.it ? ' · ' + raw.it : ''}`,
+            spr: MON_IMG[p.s] || '',
+            types: p.t || [],
+            search: `${trNm} ${p.n} ${raw.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
+          });
       }
+      bossDifficulty = diff;
       _comboBossCache = list;
       return list;
     }
@@ -5927,13 +5963,13 @@ export function initProfileEngine(deps) {
       const toggleBtn = document.querySelector('#calc-ai-toggle');
       if (toggleBtn) {
         const alive = _calcEnemyTeam.filter((x) => !x.fainted).length;
-        toggleBtn.innerHTML = `<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-target"/></svg> Switch-In AI${_calcEnemyTeam.length > 0 ? ` (${alive}/${_calcEnemyTeam.length})` : ''}`;
+        toggleBtn.innerHTML = `<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-target"/></svg> Switch estimate${_calcEnemyTeam.length > 0 ? ` (${alive}/${_calcEnemyTeam.length})` : ''}`;
       }
       if (!panel) {
         return;
       }
       if (_calcEnemyTeam.length === 0) {
-        panel.innerHTML = `<div class="calc-ai-empty text-[11.5px] [color:var(--muted,_#64748b)] py-1 px-0.5">Load any Story Boss, Gym Leader, Elite Four, or Battle Facility trainer via <b>Load Boss…</b> (or Reference → Battle Facilities) to rank the <b>Gen 5 B2W2 Post-KO Switch-In AI</b> order.</div>`;
+        panel.innerHTML = `<div class="calc-ai-empty text-[11.5px] [color:var(--muted,_#64748b)] py-1 px-0.5">Load any Story Boss, Gym Leader, Elite Four, or Battle Facility trainer via <b>Load Boss…</b> (or Reference → Battle Facilities) to rank the <b>Gen 5 B2W2 Post-KO Switch estimate</b> order.</div>`;
         return;
       }
       const field = _calcReadField();
@@ -5999,7 +6035,7 @@ export function initProfileEngine(deps) {
         .join('');
       panel.innerHTML =
         `<div class="calc-ai-hdr">` +
-        `<span><b>${esc(_calcEnemyLabel)}</b> · ${_calcEnemyTeam.filter((x) => !x.fainted).length}/${_calcEnemyTeam.length} alive · Gen 5 B2W2 BP×TypeEff Switch-In AI</span>` +
+        `<span><b>${esc(_calcEnemyLabel)}</b> · ${_calcEnemyTeam.filter((x) => !x.fainted).length}/${_calcEnemyTeam.length} alive · Approximate switch ranking by power and typing</span>` +
         `<button type="button" class="pf-btn pf-btn-sm" onclick="calcResetEnemyKos()">Reset KOs</button>` +
         `</div>` +
         `<div class="calc-ai-list grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-1.5">${rows}</div>`;
@@ -6483,17 +6519,18 @@ export function initProfileEngine(deps) {
     };
 
     function calcLoadTrainerMonToSide(trMonKey, sideKey) {
-      const raw = getTrainerMons()[trMonKey];
+      const [key, stage] = trMonKey.split('@');
+      const raw = getTrainerMons()[key];
       if (!raw) {
         return;
       }
-      // When loading into Defender (side b) and trainer has a full roster, also populate Switch-In AI!
+      // When loading into Defender (side b) and trainer has a full roster, also populate Switch estimate!
       if (sideKey === 'b' && raw.tid != null) {
         const allMons = getTrainerMons();
         const roster = Object.values(allMons).filter((m) => m && Number(m.tid) === Number(raw.tid));
         if (roster.length > 1) {
           const slots = roster.map((r) => {
-            const tm = typeof getScaledMon === 'function' ? getScaledMon(r) : r;
+            const tm = typeof getScaledMon === 'function' ? getScaledMon(r, undefined, stage) : r;
             const p = DEX_BY_I[tm.i] || DEX[0];
             return {
               pidx: p.i,
@@ -6516,7 +6553,7 @@ export function initProfileEngine(deps) {
           return;
         }
       }
-      const tm = typeof getScaledMon === 'function' ? getScaledMon(raw) : raw;
+      const tm = typeof getScaledMon === 'function' ? getScaledMon(raw, undefined, stage) : raw;
       const p = DEX_BY_I[tm.i];
       if (!p) {
         return;

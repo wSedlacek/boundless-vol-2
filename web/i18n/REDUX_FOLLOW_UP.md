@@ -1,0 +1,15 @@
+# Redux guide translation follow-up
+
+The updated campaign includes automated French, Italian, Spanish and Japanese
+drafts. They still need bilingual review. The [localization workflow](README.md)
+explains how to record each review and how to run the stricter audit gate.
+
+1. Run `bun run i18n:check` from `web` after unpacking the current guide.
+2. Open `i18n/work/audit.json` and filter by language and chapter. Start with
+   sensitive messages and flagged drafts. Check unchanged names against the
+   game, especially locations, moves and abilities.
+3. Read boss preparation and encounter advice in the rendered guide. Several
+   sentences combine translated fragments with Pokémon and move links. Verify
+   word order, level caps, costs and quantities in context.
+4. Record bilingual decisions and rerun `bun run i18n:test` and
+   `bun run i18n:check --require-audit`. Keep the legacy baseline separate.

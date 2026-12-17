@@ -1,61 +1,56 @@
-# Boundless enemy battle AI — player FAQ
+# What can an opponent predict?
 
-Short answers for anyone asking *“Does the AI cheat?”* or *“Does Hard mode give trainers a different brain?”* in **Boundless Black 2 Enhanced** (Layer 1) and **Redux** (Layer 2).
+## Can the opponent see the move I just selected?
 
----
+The prediction hooks use battle state and moves the difficulty setting allows them to consider. They do not inspect your button choice. A switch into an immunity can look like a perfect read. Some switch and scoring decisions use random rolls, so repeating a turn can give a different result.
 
-## What AI does Boundless use?
+## Does difficulty change what the opponent knows?
 
-Boundless runs **Cascade White 2’s enemy battle AI** — ported from Cascade White `0.1.82` (`A2_AIChanges.cpp`) into `src/ai_overhaul.c` with remapped Gen 6–9 move/ability/item IDs and **Advanced Enemy Switch AI always on** (no hidden EventWork gate). The shipped feature is documented as **Enemy Battle AI Overhaul** in [FEATURE_CATALOG.md](../FEATURE_CATALOG.md): smarter damage evaluation, switch-in logic, Illusion tracking, and remapped `a/1/6/9` battle scripts.
+| Mode | Moves the prediction hooks can consider |
+| --- | --- |
+| Easy | Moves already revealed in battle |
+| Normal | Revealed moves and unrevealed moves that match the user’s type |
+| Challenge | The full current moveset |
 
-This is a **deterministic evaluator**: the game scores moves and switches from battle state (HP, types, abilities, known threats). It is **not** generative AI and **does not read your button inputs** after you pick a move.
+All three ignore moves with no PP remaining. Battle Scan lets you check the opponent’s moves and ability. In Normal and Challenge, plan around held berries and switching because you cannot use a bag cure in a trainer battle.
 
----
+## Will trainers keep trying the same status move or hazard?
 
-## What is it good at? (Things you can plan around)
+Trainers score a move lower when it would waste a turn. For example, a trainer
+can still add a third layer of Spikes, but a fourth gets a penalty. A Ground
+type can block Thunder Wave and still be paralyzed by Glare. A burned Pokémon
+can still be confused. These checks influence the choice without guaranteeing
+what the trainer will do.
 
-Our design docs treat this AI as **fair chess**, not poker. [DIFFICULTY_ANATOMY.md](../DIFFICULTY_ANATOMY.md) (Lever 6) lists behaviors that show up reliably when teams are built for them:
+Fake Out and First Impression become threats again when the user switches back
+in. Solar Beam still needs a charge turn outside sun unless the user has a
+Power Herb, even with Chlorophyll.
 
-- **KO thresholds** — finishes when damage math says it will.
-- **Switch-in scoring** — can pivot when reserved Pokémon hit harder or tank better.
-- **Status and setup** — will use disruptive options when they improve its position (pair with prep: berries, Clear Smog, pivot items).
-- **Synergy engines** — Baton Pass sponsorship, intelligent `Volt Switch` / `U-turn`, Power Herb two-turn nukes when they secure KOs, `Pursuit` on fragile switches, Turn-1 priority when outsped, and **Doubles ally combos** (spread + immunity, Weakness Policy triggers, supportive `Skill Swap` / `Gastro Acid` on partners). See [TEAM_DESIGN_CASE_STUDIES.md](../TEAM_DESIGN_CASE_STUDIES.md) §8 for the full list tied to Cascade White script behavior.
+## How does the opponent estimate Speed?
 
-**Battle Scan** (hold **L** or **R** on the battle summary) shows enemy stats, abilities, and moves so you are not guessing blind — same Lever 6 philosophy.
+The knockout forecast projects Speed after a boost. For example, a successful Aqua Step raises a Speed of 100 to 150. Against Speed 120, the forecast changes from two incoming hits to one. That example assumes both attacks have normal priority. A revealed Ice Shard can still land twice. The forecast checks whether Trick Room will last through the next turn and assumes the boost succeeds.
 
----
+## Why did the opponent switch differently after I showed Ice Beam?
 
-## Do Easy, Normal, and Challenge use different AI?
+An opponent can use attacks it knows about to rank its reserves. Once you show Ice Beam, a Pokémon weak to Ice becomes a riskier choice. A usable pivot such as Parting Shot can keep the opponent from switching directly. If Taunt prevents that move, the opponent can consider a direct switch again.
 
-**No.** Difficulty modes change **rules and trainer data**, not a separate AI ROM:
+## Can I break a trainer’s setup plan?
 
-| Mode | Caps | Battle style | Bag in trainer battles | Trainer stats |
-| --- | --- | --- | --- | --- |
-| **Easy** | Off | Shift or Set (your choice) | Allowed | Lower IV/EV tier via TR3D |
-| **Normal** | On (Unova → Johto → Red ladder) | Forced **Set** | **Not allowed** | Mid tier |
-| **Challenge** | On (+ native zone offsets) | Forced **Set** | **Not allowed** | Higher tier + Challenge rosters |
+Yes. Stealth Rock can break a Focus Sash on entry. A second hit can finish
+a Pokémon that survives the first with Sturdy. Trainers also weigh Haze or
+phazing moves they know about. Showing one may change how they play later.
 
-Same Cascade White brain in all three. Easy trainers are softer because of **levels, IVs/EVs, and rosters**, and because you may use items — not because enemies “dumb down.”
+## Can two trainers coordinate?
 
----
+A trainer choosing second can account for an AI partner’s move that turn.
+For example, it can favor Protect if a partner has committed to Surf.
+Discharge can help a partner with Motor Drive. The first trainer cannot see
+what a later partner will do, and neither trainer gets your pending command.
 
-## How is this different from Pokémon Unbound Insane myths?
+## Will switching repeatedly trigger a punishment?
 
-**Unbound Insane** is deliberately labeled **unfair** by its creator; community FAQs document **switch-pattern anti-abuse** on some boss fights, while mirrors of official Discord FAQs state the AI **does not read move inputs** ([CREATOR_AND_PLAYER_CALLOUTS.md](CREATOR_AND_PLAYER_CALLOUTS.md) → Unbound notes).
+The check tracks the trainer’s own switches. A trainer that cycles back to
+its earlier Pokémon against the same foe without reducing its HP becomes
+less likely to switch again. Your switch count does not trigger the rule.
 
-Boundless’s posture is the opposite corner of the design space:
-
-- **Symmetric rules** in Normal/Challenge (Set + no bag for both sides; caps discipline *your* overleveling, not hidden boss cheats).
-- **Transparent tools** — Battle Scan + deterministic Cascade AI you can learn from repeated fights.
-- **No alternate “Insane brain”** tied to difficulty — if a fight feels impossible, the documented levers are team choice, caps, and item prep windows ([BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md)), not undisclosed input reading.
-
-For deeper hack-comparison research (not required for play): [BATTLE_AI_DESIGN.md](BATTLE_AI_DESIGN.md).
-
----
-
-## Related reading
-
-- [FEATURE_CATALOG.md](../FEATURE_CATALOG.md) — Enemy Battle AI Overhaul row  
-- [DIFFICULTY_ANATOMY.md](../DIFFICULTY_ANATOMY.md) — Lever 6 (deterministic AI + Battle Scan)  
-- [TEAM_DESIGN_CASE_STUDIES.md](../TEAM_DESIGN_CASE_STUDIES.md) — §8 Designing FOR Our Actual Enemy AI  
-- [BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md) — caps, items, and moves per milestone (audit in progress)
+See the [battle hooks](../../src/battle_ai.c), [policy functions](../../src/battle_ai_policy.c) and [host tests](../../tests/test_battle_ai_policy.py).

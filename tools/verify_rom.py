@@ -99,6 +99,31 @@ def main():
     hooks = collect_hooks(features)
     verify_ability_slot(r_enh, with_redux)
 
+    # The battle hooks call these Thumb functions and use the field layout
+    # from OV167. Refuse a new base that moves the field or changes its ABI.
+    battle = r_enh.loadArm9Overlays([167])[167]
+    for addr, signature in (
+        (0x021ABB0C, '10b5041c081cf0f799fd011c'),  # MonParty
+        (0x021ABB20, '38b5051c081cf0f78ffd011c'),  # AllyParty
+        (0x0219D488, '007e704770b5051c287e0024'),  # PartySize
+        (0x021ABC8C, '014a024b80181847b81a0000'),  # IsMonInBattle
+        (0x021ABC78, '00690004000c704741180148'),  # TurnCounter
+        (0x021ABD8C, '10b58068f1f73efa1121041c'),  # CanUseHeldItem
+        (0x021ABDD0, 'f8b5051ca868141c1e1cf1f7'),  # IsTargetOutOfRange
+        (0x021B47B8, 'f0b585b0151c071c0e1c1c1c'),  # IsUnselectableMove
+        (0x021A0380, 'f8b50d1c061c281c0621171c'),  # ServerEvent_GetMovePriority
+        (0x021BB3A4, '0149405a7047c04646010000'),  # BattleMon_GetTurnsOnField
+        (0x021BB3DC, '18b407220a404905090e0124'),  # GetAdditionalConditionFlag
+        (0x021ABE10, '10b5141c081cf1f7d1fa211c'),  # GetSideEffectLayers wrapper
+        (0x021BBB14, '89004018c06970474018ac30'),  # condition and elapsed counter
+        (0x021CE33C, '0fb400984107c005490f800e'),  # Condition_GetTurns
+        (0x021D5A74, '011c0148014b1847e8d81d02'),  # IsFieldEffectActive + sField
+        (0x021D5DBE, '281c28300068f8f7bafa0028'),  # conditions at +0x28
+        (0x021D5DCC, 'a96c491ca96481420fd3a868'),  # elapsed turns at +0x48
+    ):
+        offset = addr - battle.ramAddress
+        assert battle.data[offset:offset + 12] == bytes.fromhex(signature), f'Battle AI ABI drift at {addr:#x}'
+
     # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)
@@ -307,10 +332,24 @@ def main():
     assert preevo_u16[59] == 58 and preevo_u16[1264] == ((1 << 11) | 58), 'Growlithe / Hisuian Growlithe pre-evo mismatch!'
     assert preevo_u16[134] == 133 and preevo_u16[196] == 133 and preevo_u16[197] == 133 and preevo_u16[923] == 133, 'Eevee pre-evo mismatch!'
 
+    basic = ndspy.narc.NARC(r_enh.getFileByName('a/1/6/9')).files[0]
+    assert basic[:6] == bytes.fromhex('5100020b0000'), 'Basic AI must start with the ally check'
+    with open('build/ai_vm.bin', 'rb') as vm:
+        ai_vm = vm.read()
     for off in range(0, len(tbl_enh), 32):
         oid, ram, rsz, bss, si, se, fid, cf = struct.unpack_from('<8I', tbl_enh, off)
         oid_c, ram_c, rsz_c, bss_c, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_col, off)
         exp_rsz = (rsz_c + len(pokedex_ext)) if oid == 302 else ((rsz_c + len(ov140_ext)) if oid == 140 else rsz_c)
+        if oid == 170:
+            assert ram_c + rsz_c == 0x02181EC0 and bss_c == 32 and bss == 0
+            exp_rsz += bss_c + len(ai_vm)
+            assert ai_vm and ram + exp_rsz <= 0x021922C0
+            for peer, start, *_ in struct.iter_unpack('<8I', tbl_enh):
+                if peer != oid and start >= ram + rsz_c + bss_c:
+                    assert ram + exp_rsz <= start, f'AI VM overlaps overlay {peer}'
+            for name, addr in syms.items():
+                if name.startswith('Hook_AI_Op') or name == 'Hook_AI_RecordChoice':
+                    assert 0x02181EE0 <= addr < ram + exp_rsz, name
         assert oid == oid_c and ram == ram_c and rsz == exp_rsz
         if oid == 140:
             bss_s = syms['__ov140_ext_bss_start']
@@ -363,6 +402,14 @@ def main():
                             old_t = decode_thumb_bl(ram + hoff, d_def167[hoff:hoff + 4])
                             if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
                                 d_col[hoff:hoff + 4] = encode_thumb_bl(ram + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
+            if oid == 170:
+                # The only action source we intercept is TrainerAI_GetChosenMove.
+                # Verify its entire getter and the following target getter.
+                pos = 0x0217F834 - ram
+                assert d_col[pos:pos+24] == bytes.fromhex(
+                    '08b596f6d1f84630007808bd08b596f6cbf84730007808bd'
+                ), 'Unexpected trainer VM decision layout'
+                d_col.extend(bytes(bss_c) + ai_vm)
             if oid == 140:
                 d_col.extend(ov140_ext)
             if oid == 302:
@@ -570,6 +617,10 @@ def main():
             expected_371 = patch_gen5_text_table(bytes(n002_col.files[371]), START_MENU_TEXT_UPDATES)
             assert bytes(n002_enh.files[371]) == expected_371, 'a/0/0/2[371] New Game overwrite warning mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[371]), [0, 1] + list(START_MENU_TEXT_UPDATES.keys()), 'a/0/0/2[371]')
+        elif with_redux and idx == 63:
+            from tools.redux_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
+            expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
+            assert bytes(n002_enh.files[63]) == expected, 'Redux souvenir descriptions differ'
         elif with_redux and idx in (396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
@@ -619,7 +670,7 @@ def main():
 
     if with_redux:
         from tools.redux_lib import (
-            TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, SCN1_PRIMARY_FILE_IDX, SCN1_SECONDARY_FILE_IDX,
+            wild_level_ceiling, TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, SCN1_PRIMARY_FILE_IDX, SCN1_SECONDARY_FILE_IDX,
             TR3D_FILE_IDX, AL4_BOSS_TR_NUM,
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
@@ -663,7 +714,7 @@ def main():
         for ev in sp_cfg_rx.get('evolutions', []):
             sid = lut_rx.species_id(ev['species'])
             tgt = lut_rx.species_id(ev['target']) if 'target' in ev else None
-            n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt)
+            n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
 
         ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
@@ -736,7 +787,9 @@ def main():
             n163_exp.files[tidx] = patch_field_trade(bytes(n163_exp.files[tidx]), tr_s, lut_rx)
 
         n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
+        encounter_splits = {}
         for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
+            encounter_splits[int(loc['enc_id'])] = loc.get('split')
             n127_exp.files[int(loc['enc_id'])] = patch_encounter_file(bytes(n127_exp.files[int(loc['enc_id'])]), loc, lut_rx)
 
         n024_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
@@ -981,7 +1034,8 @@ def main():
                                     sp = w & 0x7FF
                                     if sp != 0:
                                         assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
-                                        assert 1 <= mn <= mx <= 58, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 8p Lore Cap Lv 58'
+                                        ceiling = wild_level_ceiling(idx, encounter_splits.get(idx), mname)
+                                        assert 1 <= mn <= mx <= ceiling, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 8p Lore Cap Lv {ceiling}'
                     assert bytes(rec) == bytes(n127_exp.files[idx]), f'Redux a/1/2/7[{idx}] encounter table mismatch!'
             elif fn == 'a/2/9/6':
                 n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)

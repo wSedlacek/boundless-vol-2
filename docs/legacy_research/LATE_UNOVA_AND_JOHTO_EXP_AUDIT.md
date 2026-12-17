@@ -41,7 +41,7 @@ Source (late branch):
 | --- | --- |
 | CharizardMT / Will (**21:15–21:16**): felt like **~50s → 74** after Marlon; Johto “had no caps” | Treat as **experience lead** for an unspecified build (Layer 1, pre-split late cap, or Easy caps off). Current Redux **compresses** the Marlon→League band: max Normal jump Marlon→Ghetsis window is **52 → 57 (+5)**, not **58 → 74 (+16)**. See [PREP_WINDOW_LEARNINGS.md](PREP_WINDOW_LEARNINGS.md) §4. |
 | Discord “74” anchor | Still the **vanilla event cap id** Redux hooks; players who remember **74** may be recalling vanilla/L1 **Edge** behavior, not the **57/62** split. |
-| Catch-up affordances (structural) | League Mart 5+: unlimited stones, **₽2,400 Rare Candy**, Ether (`economy_marts.json`); gifts like Kubfu **Lv 62** for Johto entry (`trades_gifts.json`). **Blind affordability** still open. |
+| Catch-up affordances (structural) | League Mart 5+: unlimited stones, **₽1,200 Rare Candy**, Ether (`economy_marts.json`); gifts like Kubfu **Lv 62** for Johto entry (`trades_gifts.json`). **Blind affordability** still open. |
 
 **Open (feel, not structure):** time to fill **52→57** and **57→62** bands with legal EXP under Edge clamp — backlog playtest **#71 / #75**.
 

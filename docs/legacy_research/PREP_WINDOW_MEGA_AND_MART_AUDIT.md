@@ -40,7 +40,7 @@ Heartfelt pattern: **Starly + Staraptite early**, power gated by **evo level + M
 | **Beedrillite** | Lostlorn Forest (`economy_items.json` mega_swap, Split 3) | Needs **Mega Ring** (post-Burgh) + Beedrill line under cap |
 | **Pinsirite** | Route 12 gift (Split 6; swapped with Beedrillite for Law 6d) | Species co-located; Ring already owned |
 | **Scizorite + Ring** | Burgh reward | First *player* Mega into Elesa (cap 30) |
-| **Riolu** | Floccesy Ranch (Cheren T1) | Friendship Lucario; Lucarionite is League-band |
+| **Riolu** | Floccesy Ranch (Cheren T1) | Lucario at Lv 24. Lucarionite is League-band |
 | **Magnemite line** | Virbank (Roxie/Skyla solutions) | Magnezone timing vs Driftveil–Mistralton caps |
 
 **Windows where stone may sit idle:** any Split **3** stone obtained before the player finishes Burgh is blocked by **no Ring**; after Burgh, stones can still wait on **evo level / cap** (Starly-class). Per-milestone `evo_mega_pieces` in the JSON marks `player_mega_usable_this_window`.
@@ -91,7 +91,7 @@ Structural “late recruit → evo item → kit → cap” loops called out by c
 
 | Loop | Recruit window | Finish under | Kit / mart |
 | --- | --- | --- | --- |
-| Riolu → Lucario | Pre-Cheren | Mid Unova friendship; Mega much later | Early Chople / Soothe Bell (Split 0 specialty) |
+| Riolu → Lucario | Pre-Cheren | Lv 24 at Castelia. Mega much later | Early Chople Berry |
 | Magnemite → Magnezone | Pre-Roxie | Clay–Skyla caps | Thunderstone at Mistralton specialty (Split 5) |
 | Ferroseed → Ferrothorn | Pre-Clay | Skyla answers | Leftovers / Eviolite at Driftveil market |
 | Frillish → Jellicent | Early Virbank catch | Drayden Fairy/Ice answers | Undella Ice/Dragon berries (Split 6) |

@@ -1,4 +1,4 @@
-/* Redux owns only the last 4 KiB of the existing zero-filled payload slot. */
+/* Redux owns only the last 1536 bytes of the existing zero-filled payload slot. */
 ENTRY(ReduxAbility_Pinch)
 /* Overlay BL/entry sites reference these by address; keep them through LTO. */
 EXTERN(ReduxAbility_Pinch)
@@ -11,7 +11,7 @@ EXTERN(ReduxAbility_HeavyMetalEvents)
 EXTERN(ReduxAbility_LightMetalEvents)
 EXTERN(ReduxAbility_PickupEvents)
 SECTIONS {
-    . = 0x0223DB80;
+    . = 0x0223E580;
     .text : { *(.text*) }
     .rodata : ALIGN(4) { *(.rodata*) }
     .data : ALIGN(4) { *(.data*) }

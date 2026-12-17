@@ -19,7 +19,7 @@ Boundless already commits to this pattern via **Cascade White AI** + Battle Scan
 | Hack | Note status | One-line AI posture |
 | --- | --- | --- |
 | **X & Y Legacy** | [Detailed notes](../../research_notes/battle_ai_design/xy_legacy.md) | Imports **Y Nouveau Trainer AI** (deterministic battle/switch lineage); release video: **status-move priority**; Hard Mode = player rules, not a second brain |
-| **Cascade White 2 / Boundless** | [cascade_white_boundless.md](../../research_notes/battle_ai_design/cascade_white_boundless.md) | Ported `a/1/6/9` + `src/ai_overhaul.c`; Advanced Switch AI always on; Easy/Normal/Challenge share one brain — [player FAQ](BATTLE_AI_PLAYER_FAQ.md) |
+| **Cascade White 2 / Boundless** | [cascade_white_boundless.md](../../research_notes/battle_ai_design/cascade_white_boundless.md) | Native scripts with [Boundless forecast hooks](../../research_notes/battle_ai_design/redux_forecasts.md). Difficulty limits which moves the hooks consider — [player FAQ](BATTLE_AI_PLAYER_FAQ.md) |
 | **Unbound** | [unbound.md](../../research_notes/battle_ai_design/unbound.md) | Insane **switch anti-abuse** in FAQ mirrors; creator denies input reading; Frontier Demo = fair outlet |
 | **Radical Red** | [radical_red.md](../../research_notes/battle_ai_design/radical_red.md) | **Improved AI** + caps; Hardcore adds rule flags per secondary docs |
 | **Run & Bun** | [run_and_bun.md](../../research_notes/battle_ai_design/run_and_bun.md) | Creator goal: avoid “stupid AI” wins; hard caps + hand-built 500 fights |

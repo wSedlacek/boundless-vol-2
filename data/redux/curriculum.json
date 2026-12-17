@@ -25,9 +25,11 @@
             "Quick Attack",
             "Force Palm"
           ],
-          "tm": "TM17",
-          "role": "Fighting STAB (Force Palm) breaks Normal cores; use Protect (TM17) or a healthy pivot for Challenge Lillipup boosted Retaliate, then Counter survivable physical hits",
-          "source_enc_id": 45
+          "role": "Use Force Palm against Patrat. Keep Riolu healthy for Counter after a survivable Quick Attack. Fake Out flinches on entry.",
+          "source_enc_id": 45,
+          "matchups": {
+            "Patrat": "Force Palm"
+          }
         },
         {
           "species": "Machop",
@@ -39,21 +41,27 @@
             "Karate Chop"
           ],
           "ability": "Guts",
-          "role": "Bulky early Fighting STAB that shrugs off early Normal hits",
-          "source_enc_id": 45
+          "role": "Bulky early Fighting STAB that shrugs off early Normal hits. Use Karate Chop against Patrat.",
+          "source_enc_id": 45,
+          "ability_required": false,
+          "matchups": {
+            "Patrat": "Karate Chop"
+          }
         },
         {
           "species": "Rookidee",
           "tier": 1,
           "source": "Route 20 (enc_129)",
           "moves": [
-            "Hone Claws",
+            "Taunt",
             "Peck",
-            "Leer"
+            "Hone Claws"
           ],
-          "tm": "TM17",
-          "role": "Fast defensive flyer with Protect/stat control to disrupt Work Up",
-          "source_enc_id": 129
+          "role": "Taunt blocks Work Up. Watch for Fake Out on entry.",
+          "source_enc_id": 129,
+          "ability": "Stamina",
+          "ability_required": false,
+          "support_move": "Taunt"
         },
         {
           "species": "Mareep",
@@ -65,11 +73,15 @@
             "ThunderShock"
           ],
           "ability": "Electric Surge",
-          "role": "Electric Surge + Thunder Wave speed control & Growl neutralizes Work Up",
-          "source_enc_id": 45
+          "role": "Use Thunder Wave for speed control and Growl to offset Work Up.",
+          "source_enc_id": 45,
+          "ability_required": false,
+          "support_move": "Thunder Wave"
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "first_encounter_tip": "Keep Route 20 and Pledge Grove available if the Ranch roll misses. Riolu also appears in Pledge Grove. Machop can use Low Kick with either ability. Stamina helps Rookidee take hits, but either ability lets it use Taunt.",
+      "preview_move": "Work Up"
     },
     {
       "name": "Roxie (Virbank Gym)",
@@ -80,7 +92,7 @@
         "Normal": 157,
         "Challenge": 765
       },
-      "gimmick": "Toxic Spikes + Venoshock payoff (Glimmet/Koffing setup into Scolipede-line Ace)",
+      "gimmick": "Roxie uses Toxic Spikes to power up Venoshock. Switch in Koffing with Neutralizing Gas to absorb the spikes.",
       "foreshadowing_trainers": [
         178,
         179
@@ -91,13 +103,17 @@
           "tier": 1,
           "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
-            "Shock Wave",
+            "Magnet Bomb",
             "Spark",
-            "Thunder Wave"
+            "Light Screen"
           ],
           "ability": "Analytic",
-          "role": "Steel-type is completely immune to Poison & Toxic Spikes",
-          "source_enc_id": 46
+          "role": "Magnemite ignores Toxic Spikes. Salandit can still poison it with Corrosion and Toxic, and Flame Charge hits hard. Use Magnet Bomb against Glimmet.",
+          "source_enc_id": 46,
+          "ability_required": false,
+          "matchups": {
+            "Glimmet": "Magnet Bomb"
+          }
         },
         {
           "species": "Koffing",
@@ -109,9 +125,13 @@
             "Incinerate"
           ],
           "ability": "Neutralizing Gas",
-          "tm": "TM12",
-          "role": "Neutralizing Gas Koffing is grounded to absorb Toxic Spikes; Clear Smog / Taunt halts setup",
-          "source_enc_id": 46
+          "role": "Neutralizing Gas lets grounded Koffing absorb Toxic Spikes. Levitate prevents this. Clear Smog removes boosts. Use Incinerate against Whirlipede.",
+          "source_enc_id": 46,
+          "optional_tm": "TM12",
+          "ability_required": true,
+          "matchups": {
+            "Whirlipede": "Incinerate"
+          }
         },
         {
           "species": "Growlithe",
@@ -119,12 +139,15 @@
           "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Flame Wheel",
-            "Bite",
-            "Helping Hand"
+            "Leer"
           ],
           "ability": "Intimidate",
-          "role": "Intimidate weakens Whirlipede/Sneasel & Fire STAB melts Whirlipede",
-          "source_enc_id": 46
+          "role": "Use Fire attacks against Whirlipede. Intimidate helps against physical attacks, but Flash Fire also works. Use Flame Wheel against Whirlipede.",
+          "source_enc_id": 46,
+          "ability_required": false,
+          "matchups": {
+            "Whirlipede": "Flame Wheel"
+          }
         },
         {
           "species": "Timburr",
@@ -133,15 +156,37 @@
           "moves": [
             "Low Kick",
             "Rock Throw",
-            "Focus Energy"
+            "Drain Punch"
           ],
           "ability": "Guts",
-          "tm": "TM12",
-          "role": "Guts weaponizes Roxie's poison into a +50% Attack sweep",
-          "source_enc_id": 46
+          "role": "Guts raises Attack when poisoned. With Iron Fist, keep Timburr healthy and use Drain Punch. Use Rock Throw against Whirlipede.",
+          "source_enc_id": 46,
+          "optional_tm": "TM12",
+          "ability_required": true,
+          "matchups": {
+            "Whirlipede": "Rock Throw"
+          }
+        },
+        {
+          "species": "Psyduck",
+          "tier": 1,
+          "source": "Floccesy Ranch (Inner) (enc_45)",
+          "source_enc_id": 45,
+          "moves": [
+            "Water Pulse",
+            "Confusion",
+            "Disable"
+          ],
+          "role": "At Lv 16, use Water Pulse against Salandit. Special hits also avoid activating Toxic Debris on Glimmet.",
+          "matchups": {
+            "Salandit": "Water Pulse"
+          },
+          "ready_level": 16
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "first_encounter_tip": "Floccesy Ranch gives a separate chance at Psyduck. The four Virbank Complex options share one roll. If you missed both, Route 20 Lechonk blocks Nuzzle and can use Mud Shot. A hidden Ability Capsule in Virbank Complex can switch one regular ability. Save it for Levitate Koffing if you need to remove Toxic Spikes.",
+      "preview_move": "Toxic Spikes"
     },
     {
       "name": "Burgh (Castelia Gym)",
@@ -169,9 +214,12 @@
             "Wing Attack",
             "Acrobatics"
           ],
-          "tm": "TM17",
-          "role": "Fire/Flying is immune to Sticky Web & 4x resists Bug/Grass",
-          "source_enc_id": 1
+          "role": "Fire/Flying is immune to Sticky Web & 4x resists Bug/Grass. Use Incinerate against Scizor.",
+          "source_enc_id": 1,
+          "optional_tm": "TM17",
+          "matchups": {
+            "Scizor": "Incinerate"
+          }
         },
         {
           "species": "Growlithe",
@@ -183,8 +231,11 @@
             "Reversal"
           ],
           "ability": "Intimidate",
-          "role": "Intimidate + Fire Fang (~94% OHKO on Mega Scizor after dry Sewers Fire Stone scr_7033 into Arcanine; chip Dwebble first)",
-          "source_enc_id": 46
+          "role": "Use Fire Fang against Mega Scizor. Chip Dwebble first. Use Flame Wheel against Scizor.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Scizor": "Flame Wheel"
+          }
         },
         {
           "species": "Golbat",
@@ -195,9 +246,12 @@
             "Confuse Ray",
             "Bite"
           ],
-          "tm": "TM12",
-          "role": "Poison/Flying 4x resists Bug & Grass and is immune to Sticky Web, switching safely into Leavanny and Ribombee",
-          "source_enc_id": 37
+          "role": "Poison/Flying 4x resists Bug & Grass and is immune to Sticky Web, switching safely into Leavanny and Ribombee. Use Wing Attack against Leavanny.",
+          "source_enc_id": 37,
+          "optional_tm": "TM12",
+          "matchups": {
+            "Leavanny": "Wing Attack"
+          }
         },
         {
           "species": "Roggenrola",
@@ -209,9 +263,12 @@
             "Iron Defense"
           ],
           "ability": "Sturdy",
-          "tm": "TM39",
-          "role": "Physical Rock wall that OHKOs Ribombee/Vivillon with Rock Tomb/Rock Blast (pivot out against Mega Scizor's Technician Bullet Punch)",
-          "source_enc_id": 81
+          "role": "Challenge Ribombee holds a Focus Sash. Rock Blast can break it and hit again. Rock Tomb alone leaves it alive from full HP. Avoid Bullet Punch. Use Smack Down against Ribombee.",
+          "source_enc_id": 81,
+          "optional_tm": "TM39",
+          "matchups": {
+            "Ribombee": "Smack Down"
+          }
         },
         {
           "species": "Drilbur",
@@ -223,8 +280,11 @@
             "Dig"
           ],
           "tm": "TM39",
-          "role": "25% Dust Cloud catch providing Rapid Spin Sticky Web removal plus Rock coverage for Ribombee/Vivillon",
-          "source_enc_id": 81
+          "role": "25% Dust Cloud catch providing Rapid Spin Sticky Web removal plus Rock coverage for Ribombee. Use Rock Tomb against Ribombee.",
+          "source_enc_id": 81,
+          "matchups": {
+            "Ribombee": "Rock Tomb"
+          }
         },
         {
           "species": "Koffing",
@@ -236,11 +296,19 @@
             "Sludge"
           ],
           "ability": "Neutralizing Gas",
-          "role": "Poison/Fire retype whose Neutralizing Gas disables Technician, Sturdy, and Sharpness all at once while 2HKOing Mega Scizor",
-          "source_enc_id": 38
+          "role": "Poison/Fire retype whose Neutralizing Gas suppresses opposing abilities while it stays in battle. Use Incinerate against Scizor.",
+          "source_enc_id": 38,
+          "matchups": {
+            "Scizor": "Incinerate"
+          }
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "support_species": [
+        "Arcanine"
+      ],
+      "preview_move": "Sticky Web",
+      "arrival_tip": "Pidgeotto from Castelia Park learns Defog at Lv 24. Vigoroth with Vital Spirit can switch into Sleep Powder in Challenge mode."
     },
     {
       "name": "Elesa (Nimbasa Gym)",
@@ -269,8 +337,11 @@
           ],
           "ability": "Intimidate",
           "tm": "TM78",
-          "role": "Ground immunity hard-stops Volt Switch chains + Intimidate checks Zebstrika",
-          "source_enc_id": 11
+          "role": "Ground immunity hard-stops Volt Switch chains + Intimidate checks Zebstrika. Use Bulldoze against Zebstrika.",
+          "source_enc_id": 11,
+          "matchups": {
+            "Zebstrika": "Bulldoze"
+          }
         },
         {
           "species": "Vibrava",
@@ -283,8 +354,11 @@
           ],
           "ability": "Levitate",
           "tm": "TM78",
-          "role": "Ground/Dragon resists Fire & Electric, stops Volt Switch cold",
-          "source_enc_id": 12
+          "role": "Ground/Dragon resists Fire & Electric, stops Volt Switch cold. Use Earth Power against Zebstrika.",
+          "source_enc_id": 12,
+          "matchups": {
+            "Zebstrika": "Earth Power"
+          }
         },
         {
           "species": "Gligar",
@@ -295,8 +369,11 @@
             "U-turn"
           ],
           "tm": "TM78",
-          "role": "Bulky Ground/Flying blocks Volt Switch and beats Emolga/Pincurchin",
-          "source_enc_id": 10
+          "role": "Block Volt Switch with Ground typing and use U-turn against Raichu to pivot.",
+          "source_enc_id": 10,
+          "neutral_matchups": {
+            "Raichu": "U-turn"
+          }
         },
         {
           "species": "Lilligant",
@@ -308,11 +385,13 @@
             "Stun Spore"
           ],
           "tm": "TM17",
-          "role": "Electric resistance + Protect/Quiver Dance breaks Electric Terrain momentum",
-          "source_enc_id": 125
+          "role": "Resist Electric attacks and use Quiver Dance to improve special bulk.",
+          "source_enc_id": 125,
+          "support_move": "Quiver Dance"
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "preview_move": "Volt Switch"
     },
     {
       "name": "Clay (Driftveil Gym)",
@@ -323,7 +402,7 @@
         "Normal": 158,
         "Challenge": 768
       },
-      "gimmick": "Hippowdon Sand Stream + Sand Rush Excadrill Ace (Challenge: Donphan + Mega Excadrill / Sandstorm pressure)",
+      "gimmick": "Hippowdon sets sand. Excadrill has Sand Rush before Mega Evolution and Piercing Drill as Mega Excadrill.",
       "foreshadowing_trainers": [
         319,
         320,
@@ -342,8 +421,11 @@
           ],
           "ability": "Huge Power",
           "tm": "TM17",
-          "role": "Huge Power Aqua Jet bypasses Sand Rush Excadrill speed & level-up Rain Dance breaks Sand",
-          "source_enc_id": 45
+          "role": "Use Aqua Jet for priority against Excadrill. Rain Dance clears sand and boosts Water moves. Use Aqua Tail against Excadrill.",
+          "source_enc_id": 45,
+          "matchups": {
+            "Excadrill": "Aqua Tail"
+          }
         },
         {
           "species": "Ferroseed",
@@ -355,8 +437,9 @@
             "Leech Seed"
           ],
           "ability": "Iron Barbs",
-          "role": "Physical tank punishing Sand Rush contact moves",
-          "source_enc_id": 106
+          "role": "Use Leech Seed for recovery. Iron Barbs only punishes contact.",
+          "source_enc_id": 106,
+          "support_move": "Leech Seed"
         },
         {
           "species": "Roselia",
@@ -369,8 +452,11 @@
           ],
           "ability": "Natural Cure",
           "tm": "TM100",
-          "role": "Grass STAB destroys Hippowdon/Seismitoad/Mudsdale",
-          "source_enc_id": 135
+          "role": "Use Giga Drain against Seismitoad.",
+          "source_enc_id": 135,
+          "matchups": {
+            "Seismitoad": "Giga Drain"
+          }
         },
         {
           "species": "Palpitoad",
@@ -383,11 +469,15 @@
           ],
           "ability": "Water Absorb",
           "tm": "TM78",
-          "role": "Water/Ground resists Rock/Steel and overwrites Sand with level-up Rain Dance",
-          "source_enc_id": 126
+          "role": "Water/Ground resists Rock/Steel and overwrites Sand with level-up Rain Dance. Use Muddy Water against Hippowdon.",
+          "source_enc_id": 126,
+          "matchups": {
+            "Hippowdon": "Muddy Water"
+          }
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "preview_move": "Stealth Rock"
     },
     {
       "name": "Skyla (Mistralton Gym)",
@@ -398,7 +488,7 @@
         "Normal": 155,
         "Challenge": 769
       },
-      "gimmick": "Tailwind hyper-offense + Skarmory/Talonflame pivot into Mega Altaria / Swanna Ace",
+      "gimmick": "Skyla uses Tailwind for speed and Calm Mind on Mega Altaria. Pidgeotto from Castelia Park learns Whirlwind at Lv 17 and can force a boosted opponent out while it has teammates left.",
       "foreshadowing_trainers": [
         149,
         150,
@@ -418,8 +508,11 @@
           ],
           "ability": "Analytic",
           "tm": "TM72",
-          "role": "4x resists Flying STAB & Volt Switches cleanly around Tailwind",
-          "source_enc_id": 46
+          "role": "4x resists Flying STAB & Volt Switches cleanly around Tailwind. Use Discharge against Swanna.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Swanna": "Discharge"
+          }
         },
         {
           "species": "Galvantula",
@@ -432,8 +525,11 @@
           ],
           "ability": "Compoundeyes",
           "tm": "TM72",
-          "role": "Fast Electric STAB threatens Skyla's entire Flying core",
-          "source_enc_id": 20
+          "role": "Fast Electric STAB threatens Skyla's entire Flying core. Use Thunder against Swanna.",
+          "source_enc_id": 20,
+          "matchups": {
+            "Swanna": "Thunder"
+          }
         },
         {
           "species": "Ferrothorn",
@@ -446,8 +542,11 @@
           ],
           "ability": "Iron Barbs",
           "tm": "TM17",
-          "role": "Walls physical Flying attackers & stalls out Tailwind turns with Protect",
-          "source_enc_id": 106
+          "role": "Walls physical Flying attackers & stalls out Tailwind turns with Protect. Use Gyro Ball against Altaria.",
+          "source_enc_id": 106,
+          "matchups": {
+            "Altaria": "Gyro Ball"
+          }
         },
         {
           "species": "Gigalith",
@@ -460,11 +559,18 @@
           ],
           "ability": "Sturdy",
           "tm": "TM80",
-          "role": "Stealth Rock punishes Skyla's pivots & Rock Slide cleans Flying threats",
-          "source_enc_id": 81
+          "role": "Stealth Rock punishes Skyla's pivots & Rock Slide cleans Flying threats. Use Rock Slide against Talonflame.",
+          "source_enc_id": 81,
+          "matchups": {
+            "Talonflame": "Rock Slide"
+          }
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "support_species": [
+        "Pidgeotto"
+      ],
+      "preview_move": "Tailwind"
     },
     {
       "name": "Drayden (Opelucid Gym)",
@@ -495,8 +601,11 @@
           ],
           "ability": "Magic Guard",
           "tm": "TM17",
-          "role": "Fairy immunity stops Outrage/Dragon Claw cold",
-          "source_enc_id": 121
+          "role": "Fairy immunity stops Outrage/Dragon Claw cold. Use Moonblast against Goodra.",
+          "source_enc_id": 121,
+          "matchups": {
+            "Goodra": "Moonblast"
+          }
         },
         {
           "species": "Weavile",
@@ -508,8 +617,11 @@
             "Night Slash"
           ],
           "tm": "TM75",
-          "role": "Priority Ice Shard stops +1 Dragon Dance Haxorus & Flygon",
-          "source_enc_id": 119
+          "role": "Priority Ice Shard stops +1 Dragon Dance Haxorus & Flygon. Use Icicle Crash against Flygon.",
+          "source_enc_id": 119,
+          "matchups": {
+            "Flygon": "Icicle Crash"
+          }
         },
         {
           "species": "Skarmory",
@@ -521,8 +633,9 @@
             "Spikes"
           ],
           "tm": "TM05",
-          "role": "Physical Steel wall + Roar phazes Dragon Dance boosts",
-          "source_enc_id": 48
+          "role": "Set Spikes on a switch and use Roost to recover.",
+          "source_enc_id": 48,
+          "support_move": "Spikes"
         },
         {
           "species": "Jellicent",
@@ -534,11 +647,13 @@
             "Recover"
           ],
           "tm": "TM61",
-          "role": "Will-O-Wisp halves Haxorus/Druddigon Attack & boosted Hex punishes burned Dragons",
-          "source_enc_id": 46
+          "role": "Use Will-O-Wisp to weaken physical attacks and boost Hex.",
+          "source_enc_id": 46,
+          "support_move": "Will-O-Wisp"
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "preview_move": "Dragon Dance"
     },
     {
       "name": "Marlon (Humilau Gym)",
@@ -567,8 +682,11 @@
             "Toxic"
           ],
           "ability": "Storm Drain",
-          "role": "Storm Drain completely walls Water STAB & gains +1 Sp.Atk",
-          "source_enc_id": 37
+          "role": "Storm Drain completely walls Water STAB & gains +1 Sp.Atk. Use Earth Power against Carracosta.",
+          "source_enc_id": 37,
+          "matchups": {
+            "Carracosta": "Earth Power"
+          }
         },
         {
           "species": "Amoonguss",
@@ -580,8 +698,11 @@
             "Sludge Bomb"
           ],
           "ability": "Regenerator",
-          "role": "Resists Water/Electric/Fighting & puts Swift Swim sweepers to sleep",
-          "source_enc_id": 126
+          "role": "Resists Water/Electric/Fighting & puts Swift Swim sweepers to sleep. Use Giga Drain against Carracosta.",
+          "source_enc_id": 126,
+          "matchups": {
+            "Carracosta": "Giga Drain"
+          }
         },
         {
           "species": "Torkoal",
@@ -594,8 +715,11 @@
           ],
           "ability": "Drought",
           "tm": "TM17",
-          "role": "Drought overwrites Drizzle immediately, cutting Swift Swim speed in half",
-          "source_enc_id": 48
+          "role": "Drought overwrites Drizzle immediately, cutting Swift Swim speed in half. Use Earth Power against Carracosta.",
+          "source_enc_id": 48,
+          "matchups": {
+            "Carracosta": "Earth Power"
+          }
         },
         {
           "species": "Eelektross",
@@ -608,11 +732,15 @@
           ],
           "ability": "Levitate",
           "tm": "TM72",
-          "role": "Zero weaknesses + Electric/Grass coverage melts Marlon's Rain core",
-          "source_enc_id": 20
+          "role": "Zero weaknesses + Electric/Grass coverage melts Marlon's Rain core. Use Thunderbolt against Pelipper.",
+          "source_enc_id": 20,
+          "matchups": {
+            "Pelipper": "Thunderbolt"
+          }
         }
       ],
-      "category": "gym"
+      "category": "gym",
+      "preview_move": "Hurricane"
     },
     {
       "name": "Colress (Plasma Frigate)",
@@ -624,7 +752,7 @@
       },
       "gimmick": "Steel/Electric Terrain & Sturdy/Analytic machine synergy culminating in Shift Gear Klinklang",
       "foreshadowing_trainers": [
-        358
+        497
       ],
       "intended_solutions": [
         {
@@ -638,7 +766,10 @@
           ],
           "ability": "Mold Breaker",
           "role": "Mold Breaker Earthquake bypasses Rotom/Vikavolt Levitate & Magnezone Sturdy",
-          "source_enc_id": 81
+          "source_enc_id": 81,
+          "matchups": {
+            "Magnezone": "Earthquake"
+          }
         },
         {
           "species": "Volcarona",
@@ -649,8 +780,11 @@
             "Quiver Dance",
             "Bug Buzz"
           ],
-          "role": "Fire STAB sweeps Steel/Electric squad once hazards are controlled",
-          "source_enc_id": 12
+          "role": "Fire STAB sweeps Steel/Electric squad once hazards are controlled. Use Bug Buzz against Beheeyem.",
+          "source_enc_id": 12,
+          "matchups": {
+            "Beheeyem": "Bug Buzz"
+          }
         },
         {
           "species": "Chandelure",
@@ -662,11 +796,16 @@
             "Will-O-Wisp"
           ],
           "tm": "TM61",
-          "role": "Special Fire/Ghost wallbreaker shreds Metagross/Beheeyem/Klinklang",
-          "source_enc_id": 112
+          "role": "Special Fire/Ghost wallbreaker shreds Metagross/Beheeyem/Klinklang. Use Flamethrower against Metagross.",
+          "source_enc_id": 112,
+          "matchups": {
+            "Metagross": "Flamethrower"
+          }
         }
       ],
-      "category": "villain"
+      "category": "villain",
+      "preview_move": "Body Press",
+      "arrival_tip": "Like Avalugg, Magnezone can hit hard with Body Press even after an Attack drop. Use special Ground damage."
     },
     {
       "name": "Ghetsis (Giant Chasm)",
@@ -693,8 +832,11 @@
           ],
           "ability": "Regenerator",
           "tm": "TM89",
-          "role": "Outspeeds and OHKOs Hydreigon while pivoting safely around Cofagrigus",
-          "source_enc_id": 125
+          "role": "Hi Jump Kick threatens Hydreigon but misses against Cofagrigus. Use U-turn to pivot. Use U-turn against Malamar.",
+          "source_enc_id": 125,
+          "matchups": {
+            "Malamar": "U-turn"
+          }
         },
         {
           "species": "Gardevoir",
@@ -705,8 +847,11 @@
             "Psychic",
             "Calm Mind"
           ],
-          "role": "Fairy/Psychic breaks Hydreigon, Toxicroak, and Malamar cleanly",
-          "source_enc_id": 135
+          "role": "Fairy/Psychic breaks Hydreigon, Toxicroak, and Malamar cleanly. Use Moonblast against Hydreigon.",
+          "source_enc_id": 135,
+          "matchups": {
+            "Hydreigon": "Moonblast"
+          }
         },
         {
           "species": "Bisharp",
@@ -719,11 +864,17 @@
           ],
           "ability": "Defiant",
           "tm": "TM75",
-          "role": "Defiant punishes stat drops & Sucker Punch checks Cofagrigus/Hydreigon",
-          "source_enc_id": 119
+          "role": "Use Iron Head for neutral damage against Hydreigon only on a safe entry. Watch for Fighting or Fire coverage.",
+          "source_enc_id": 119,
+          "neutral_matchups": {
+            "Hydreigon": "Iron Head"
+          }
         }
       ],
-      "category": "villain"
+      "category": "villain",
+      "first_encounter_tip": "Look for Mienfoo in Route 16 dark grass or Ralts in Pledge Grove. Pawniard is a separate Route 11 roll.",
+      "preview_move": "Knock Off",
+      "arrival_tip": "Use Defog against hazards while Cofagrigus can block Rapid Spin. Castelia Park Pidgeotto learns Defog at Lv 24."
     },
     {
       "name": "Elite Four Shauntal (Unova League)",
@@ -745,7 +896,11 @@
             "Ice Shard"
           ],
           "source_enc_id": 119,
-          "source": "Route 11 (enc_119, catch Sneasel)"
+          "source": "Route 11 (enc_119, catch Sneasel)",
+          "matchups": {
+            "Chandelure": "Night Slash"
+          },
+          "role": "Use Night Slash against Chandelure."
         },
         {
           "species": "Kingambit",
@@ -757,7 +912,11 @@
             "Swords Dance"
           ],
           "source_enc_id": 119,
-          "source": "Route 11 (enc_119, catch Pawniard)"
+          "source": "Route 11 (enc_119, catch Pawniard)",
+          "matchups": {
+            "Chandelure": "Sucker Punch"
+          },
+          "role": "Use Sucker Punch against Chandelure when you expect an attack. It fails against status moves."
         },
         {
           "species": "Krookodile",
@@ -769,7 +928,11 @@
             "Rock Slide"
           ],
           "source_enc_id": 11,
-          "source": "Desert Resort (Inner) (enc_11, catch Sandile)"
+          "source": "Desert Resort (Inner) (enc_11, catch Sandile)",
+          "matchups": {
+            "Cofagrigus": "Earthquake"
+          },
+          "role": "Use Earthquake against Cofagrigus."
         }
       ],
       "trainer_ids": {
@@ -778,7 +941,18 @@
       },
       "region": "Unova",
       "category": "league",
-      "gimmick": "Status-amplified Ghost breakers & bulky pivots (Leftovers Cofagrigus & Golurk bulk into Focus Sash Gengar & Mega Chandelure Ace)"
+      "gimmick": "Leftovers Cofagrigus opens for Mega Chandelure. On Challenge, Golurk holds a Choice Band and Gengar holds a Focus Sash.",
+      "first_encounter_tip": "Take one Route 11 roll for Sneasel or Pawniard. Look for the Krookodile line in Desert Resort.",
+      "preview_move": "Will-O-Wisp",
+      "league_team": [
+        "Weavile",
+        "Kingambit",
+        "Mienshao",
+        "Togekiss",
+        "Chandelure",
+        "Clefable"
+      ],
+      "arrival_tip": "Train one party before entry. Bring Weavile and Kingambit for Shauntal and Caitlin, Mienshao for Grimsley, Togekiss and Chandelure for Marshal, and Clefable for Iris. Keep Weavile and Togekiss healthy for the champion. Level 60 is a training target. Normal Edge allows level 62."
     },
     {
       "name": "Elite Four Grimsley (Unova League)",
@@ -801,7 +975,11 @@
             "Fake Out"
           ],
           "source_enc_id": 125,
-          "source": "Route 16 (Main) (enc_125, catch Mienfoo)"
+          "source": "Route 16 (Main) (enc_125, catch Mienfoo)",
+          "matchups": {
+            "Krookodile": "Hi Jump Kick"
+          },
+          "role": "Use Hi Jump Kick against Krookodile."
         },
         {
           "species": "Lucario",
@@ -813,7 +991,11 @@
             "Aura Sphere"
           ],
           "source_enc_id": 45,
-          "source": "Floccesy Ranch (Inner) (enc_45, catch Riolu)"
+          "source": "Floccesy Ranch (Inner) (enc_45, catch Riolu)",
+          "matchups": {
+            "Scrafty": "Close Combat"
+          },
+          "role": "Use Close Combat against Scrafty."
         },
         {
           "species": "Togekiss",
@@ -826,7 +1008,11 @@
             "Roost"
           ],
           "source_enc_id": 122,
-          "source": "Route 14 (enc_122, catch Togetic)"
+          "source": "Route 14 (enc_122, catch Togetic)",
+          "matchups": {
+            "Scrafty": "Moonblast"
+          },
+          "role": "Use Moonblast against Scrafty."
         }
       ],
       "trainer_ids": {
@@ -835,7 +1021,9 @@
       },
       "region": "Unova",
       "category": "league",
-      "gimmick": "High-speed Dark/Steel setup & Knock Off disruption (Prankster Liepard/Krookodile tempo into Scrafty, Kingambit & Mega Absol Ace)"
+      "gimmick": "High-speed Dark/Steel setup & Knock Off disruption (Prankster Liepard/Krookodile tempo into Scrafty, Kingambit & Mega Absol Ace)",
+      "first_encounter_tip": "Try the Ranch for Riolu or Route 16 dark grass for Mienfoo. Save a separate encounter for Togetic.",
+      "preview_move": "Crunch"
     },
     {
       "name": "Elite Four Marshal (Unova League)",
@@ -856,7 +1044,11 @@
             "Calm Mind"
           ],
           "source_enc_id": 135,
-          "source": "Pledge Grove (Early Forest) (enc_135, catch Ralts)"
+          "source": "Pledge Grove (Early Forest) (enc_135, catch Ralts)",
+          "matchups": {
+            "Sawk": "Moonblast"
+          },
+          "role": "Use Moonblast against Sawk."
         },
         {
           "species": "Togekiss",
@@ -869,7 +1061,11 @@
             "Roost"
           ],
           "source_enc_id": 122,
-          "source": "Route 14 (enc_122, catch Togetic)"
+          "source": "Route 14 (enc_122, catch Togetic)",
+          "matchups": {
+            "Sawk": "Moonblast"
+          },
+          "role": "Use Moonblast against Sawk."
         },
         {
           "species": "Chandelure",
@@ -881,7 +1077,11 @@
             "Will-O-Wisp"
           ],
           "source_enc_id": 112,
-          "source": "Celestial Tower (2F) (enc_112, catch Litwick)"
+          "source": "Celestial Tower (2F) (enc_112, catch Litwick)",
+          "matchups": {
+            "Lucario": "Flamethrower"
+          },
+          "role": "Use Flamethrower against Lucario."
         }
       ],
       "trainer_ids": {
@@ -890,15 +1090,15 @@
       },
       "region": "Unova",
       "category": "league",
-      "gimmick": "Guts/Sheer Force Fighting wallbreakers with Rock coverage (Throh/Sawk/Mienshao momentum into Conkeldurr Ace)"
+      "gimmick": "Guts/Sheer Force Fighting wallbreakers with Rock coverage (Throh/Sawk/Mienshao momentum into Conkeldurr Ace)",
+      "preview_move": "Close Combat"
     },
     {
       "name": "Elite Four Caitlin (Unova League)",
       "split": 8,
       "cap": 60,
       "foreshadowing_trainers": [
-        120,
-        529
+        344
       ],
       "lesson": "Overwhelm Magic Guard / Psychic Terrain setup cores with Dark/Bug/Ghost pressure.",
       "intended_solutions": [
@@ -912,7 +1112,11 @@
             "Swords Dance"
           ],
           "source_enc_id": 119,
-          "source": "Route 11 (enc_119, catch Pawniard)"
+          "source": "Route 11 (enc_119, catch Pawniard)",
+          "matchups": {
+            "Sigilyph": "Sucker Punch"
+          },
+          "role": "Use Sucker Punch against Sigilyph when it attacks. Watch for status moves."
         },
         {
           "species": "Weavile",
@@ -924,7 +1128,11 @@
             "Ice Shard"
           ],
           "source_enc_id": 119,
-          "source": "Route 11 (enc_119, catch Sneasel)"
+          "source": "Route 11 (enc_119, catch Sneasel)",
+          "matchups": {
+            "Sigilyph": "Night Slash"
+          },
+          "role": "Use Night Slash against Sigilyph."
         },
         {
           "species": "Volcarona",
@@ -935,7 +1143,11 @@
             "Bug Buzz"
           ],
           "source_enc_id": 12,
-          "source": "Relic Castle (1F) (enc_12, catch Larvesta)"
+          "source": "Relic Castle (1F) (enc_12, catch Larvesta)",
+          "matchups": {
+            "Reuniclus": "Bug Buzz"
+          },
+          "role": "Use Bug Buzz against Reuniclus."
         }
       ],
       "trainer_ids": {
@@ -944,15 +1156,17 @@
       },
       "region": "Unova",
       "category": "league",
-      "gimmick": "Calm Mind Psychic sweepers & Terrain/Trick Room control (Musharna/Sigilyph/Reuniclus into Gothitelle & Metagross)"
+      "gimmick": "Calm Mind and Mega Gardevoir. Challenge adds Psychic Terrain and Gothitelle.",
+      "first_encounter_tip": "Use Route 11 for Sneasel or Pawniard. Relic Castle offers a separate Larvesta roll.",
+      "preview_move": "Bullet Punch",
+      "arrival_tip": "Like Colress’s Metagross, Caitlin’s can finish a weakened opponent with Bullet Punch. Psychic Terrain blocks priority against grounded targets while it lasts."
     },
     {
       "name": "Champion Iris (Unova League)",
       "split": 8,
       "cap": 62,
       "foreshadowing_trainers": [
-        398,
-        437
+        159
       ],
       "lesson": "Disrupt Dragon Dance + Multiscale/Mold Breaker sweeps with Fairy immunities, Ice priority, and Steel walls.",
       "intended_solutions": [
@@ -966,7 +1180,11 @@
             "Ice Shard"
           ],
           "source_enc_id": 119,
-          "source": "Route 11 (enc_119, catch Sneasel)"
+          "source": "Route 11 (enc_119, catch Sneasel)",
+          "matchups": {
+            "Salamence": "Icicle Crash"
+          },
+          "role": "Use Icicle Crash against Salamence."
         },
         {
           "species": "Clefable",
@@ -979,7 +1197,11 @@
             "Moonlight"
           ],
           "source_enc_id": 121,
-          "source": "Route 13 (enc_121, catch Clefairy)"
+          "source": "Route 13 (enc_121, catch Clefairy)",
+          "matchups": {
+            "Hydreigon": "Moonblast"
+          },
+          "role": "Use Moonblast against Hydreigon."
         },
         {
           "species": "Togekiss",
@@ -992,7 +1214,11 @@
             "Roost"
           ],
           "source_enc_id": 122,
-          "source": "Route 14 (enc_122, catch Togetic)"
+          "source": "Route 14 (enc_122, catch Togetic)",
+          "matchups": {
+            "Hydreigon": "Moonblast"
+          },
+          "role": "Use Moonblast against Hydreigon."
         },
         {
           "species": "Ferrothorn",
@@ -1005,7 +1231,9 @@
             "Leech Seed"
           ],
           "source_enc_id": 106,
-          "source": "Route 5 (Main) (enc_106, catch Ferroseed)"
+          "source": "Route 5 (Main) (enc_106, catch Ferroseed)",
+          "support_move": "Leech Seed",
+          "role": "Use Leech Seed on a predicted switch. Avoid Fire coverage and leave before a Fire attack."
         }
       ],
       "trainer_ids": {
@@ -1014,7 +1242,9 @@
       },
       "region": "Unova",
       "category": "league",
-      "gimmick": "Multi-Dragon offensive pressure & Focus Sash Haxorus Dragon Dance climax (Hydreigon, Druddigon, Salamence, Goodra, Dragonite/Kommo-o, Haxorus Ace)"
+      "gimmick": "Multi-Dragon offensive pressure & Focus Sash Haxorus Dragon Dance climax (Hydreigon, Druddigon, Salamence, Goodra, Dragonite/Kommo-o, Haxorus Ace)",
+      "preview_move": "Dragon Dance",
+      "arrival_tip": "Drayden’s Haxorus demonstrates Dragon Dance. Save priority for Iris. Expect Stealth Rock from Druddigon on Normal or Kommo-o on Challenge."
     },
     {
       "name": "Chuck (Cianwood Gym)",
@@ -1027,7 +1257,7 @@
       },
       "gimmick": "Mixed Fighting wallbreakers & setup tempo (Special Life Orb Lucario, Annihilape Rage Fist, Quaquaval Focus Sash, Mega Medicham, Belly Drum Poliwrath Ace)",
       "prep": "Bring Flying, Psychic, or Fairy attackers plus a burn or Rocky Helmet to punish contact moves, and avoid clicking weak multi-hit moves into Annihilape.",
-      "strategy_plan": "Lead with a Fairy or Psychic wallbreaker to clear Lucario and Annihilape before Rage Fist stacks. Keep priority or fast Flying STAB ready for Quaquaval and Mega Medicham, then break Poliwrath with Electric or Grass coverage.",
+      "strategy_plan": "Use a strong special hit against Annihilape. Switch Drifblim into Close Combat from Medicham. Save Energy Ball for Poliwrath and avoid giving it a free turn for Belly Drum.",
       "foreshadowing_trainers": [
         1055,
         1056
@@ -1040,12 +1270,16 @@
           "moves": [
             "Psycho Boost",
             "Hurricane",
-            "Energy Ball"
+            "Energy Ball",
+            "Whirlwind"
           ],
-          "role": "Psychic/Flying answer (Psycho Boost, Hurricane) that breaks through Annihilape, Machamp & Mega Medicham",
+          "role": "Keep Sigilyph healthy for Poliwrath. Use Energy Ball immediately to deny a free Belly Drum. Avoid switching into Ice Punch. Whirlwind removes a boosted opponent if you can survive the hit and it has a teammate left.",
           "source_enc_id": 6,
           "ability": "Magic Guard",
-          "tm": "TM53"
+          "tm": "TM53",
+          "matchups": {
+            "Poliwrath": "Energy Ball"
+          }
         },
         {
           "species": "Drifblim",
@@ -1056,10 +1290,13 @@
             "Psychic",
             "Ominous Wind"
           ],
-          "role": "Ghost/Flying answer (Hurricane, Psychic) that breaks through Annihilape, Machamp & Mega Medicham",
+          "role": "Switch into a predicted Close Combat from Mega Medicham. Hurricane can miss, so keep a backup.",
           "source_enc_id": 48,
           "ability": "Unburden",
-          "tm": "TM29"
+          "tm": "TM29",
+          "matchups": {
+            "Medicham": "Hurricane"
+          }
         },
         {
           "species": "Noivern",
@@ -1070,12 +1307,17 @@
             "Psychic",
             "Dragon Pulse"
           ],
-          "role": "Flying/Dragon answer (Hurricane, Psychic) that breaks through Annihilape, Machamp & Mega Medicham",
+          "role": "Use Psychic against Annihilape. Avoid weak hits that build Rage Fist.",
           "source_enc_id": 27,
           "ability": "Infiltrator",
-          "tm": "TM29"
+          "tm": "TM29",
+          "matchups": {
+            "Annihilape": "Psychic"
+          }
         }
-      ]
+      ],
+      "preview_move": "Close Combat",
+      "arrival_tip": " Use SELECT on the Summary moves screen to relearn Hurricane and Ominous Wind for free on Drifblim."
     },
     {
       "name": "Jasmine (Olivine Gym)",
@@ -1086,12 +1328,11 @@
       "trainer_ids": {
         "Normal": 1061
       },
-      "gimmick": "Air Balloon Steel fortress (Skarmory hazards, Air Balloon Magnezone & Tinkaton, Kingambit Supreme Overlord, Gholdengo, Mega Steelix Ace)",
-      "prep": "Pack Fire and Fighting STAB alongside Ground moves so Air Balloon Magnezone and Tinkaton cannot stall you out, plus a way to pop balloons cleanly.",
-      "strategy_plan": "Break Skarmory immediately with Fire or Electric STAB so it cannot stack hazards. Pop Magnezone and Tinkaton Air Balloons before firing Ground attacks, hold a Fighting check for Kingambit, and overwhelm Mega Steelix with special Fire or Water attacks.",
+      "gimmick": "Skarmory sets hazards. Magnezone holds an Air Balloon. Tinkaton holds a Sitrus Berry and can use Swords Dance.",
+      "prep": "Bring Fire coverage to break Magnezone’s Air Balloon. Ground attacks can hit Tinkaton immediately.",
+      "strategy_plan": "Pressure Skarmory with Fire or Electric attacks. Break Magnezone’s Air Balloon before using Ground attacks. Expect Tinkaton to heal with its Sitrus Berry. Save Fighting coverage for Kingambit and special Water attacks for Mega Steelix.",
       "foreshadowing_trainers": [
-        1062,
-        1063
+        341
       ],
       "intended_solutions": [
         {
@@ -1105,21 +1346,28 @@
             "Energy Ball"
           ],
           "ability": "Flash Fire",
-          "role": "Fire/Ghost wallbreaker torching Skarmory, Tinkaton, Kingambit & Mega Steelix"
+          "role": "Fire/Ghost wallbreaker torching Skarmory, Tinkaton, Kingambit & Mega Steelix. Use Flamethrower against Tinkaton.",
+          "matchups": {
+            "Tinkaton": "Flamethrower"
+          }
         },
         {
           "species": "Houndoom",
           "tier": 1,
-          "source": "Virbank Complex (Outer) (enc_47, catch Houndour)",
+          "source": "Virbank Complex (Inner) (enc_47, catch Houndour)",
           "moves": [
             "Overheat",
             "Scorching Sands",
-            "Dark Pulse"
+            "Dark Pulse",
+            "Roar"
           ],
-          "role": "Dark/Fire answer (Overheat, Scorching Sands) that demolishes Magnezone, Gholdengo & Kingambit",
+          "role": "Use Overheat against Gholdengo. Roar forces out a Swords Dance user if you can take a hit and another foe remains.",
           "source_enc_id": 47,
           "ability": "Flash Fire",
-          "tm": "TM50"
+          "tm": "TM50",
+          "matchups": {
+            "Gholdengo": "Overheat"
+          }
         },
         {
           "species": "Zebstrika",
@@ -1130,12 +1378,17 @@
             "High Horsepower",
             "Thunderbolt"
           ],
-          "role": "Electric/Fire answer (Overheat, High Horsepower) that demolishes Magnezone, Gholdengo & Kingambit",
+          "role": "Use Overheat against Magnezone to break its Air Balloon and Sturdy. Only use High Horsepower after the balloon pops.",
           "source_enc_id": 101,
           "ability": "Motor Drive",
-          "tm": "TM50"
+          "tm": "TM50",
+          "matchups": {
+            "Magnezone": "Overheat"
+          }
         }
-      ]
+      ],
+      "preview_move": "Stealth Rock",
+      "arrival_tip": "Iris uses Stealth Rock on Normal. Clear it before Skarmory forces repeated switches with Whirlwind."
     },
     {
       "name": "Morty (Ecruteak Gym)",
@@ -1163,10 +1416,13 @@
             "Sucker Punch",
             "Psychic"
           ],
-          "role": "Ghost/Normal answer (Poltergeist, Sucker Punch) that breaks through Drifblim, Dusknoir & Golurk",
+          "role": "Use Poltergeist against Drifblim. Strike before the target consumes its held item.",
           "source_enc_id": 61,
           "ability": "Prankster",
-          "tm": "TM29"
+          "tm": "TM29",
+          "matchups": {
+            "Drifblim": "Poltergeist"
+          }
         },
         {
           "species": "Obstagoon",
@@ -1175,12 +1431,16 @@
           "moves": [
             "Night Slash",
             "Shadow Ball",
-            "Seed Bomb"
+            "Seed Bomb",
+            "Taunt"
           ],
-          "role": "Dark/Normal answer (Night Slash, Shadow Ball) that breaks through Drifblim, Dusknoir & Golurk",
+          "role": "Use Night Slash against Drifblim. Use Taunt to stop Drifblim from setting up.",
           "source_enc_id": 118,
           "ability": "Guts",
-          "tm": "TM30"
+          "tm": "TM30",
+          "matchups": {
+            "Drifblim": "Night Slash"
+          }
         },
         {
           "species": "Delcatty",
@@ -1191,12 +1451,16 @@
             "Shadow Ball",
             "Ice Beam"
           ],
-          "role": "Normal/Fairy answer (Moonblast, Shadow Ball) that breaks through Drifblim, Dusknoir & Golurk",
+          "role": "Use Moonblast against Dusknoir.",
           "source_enc_id": 1,
           "ability": "Pixilate",
-          "tm": "TM30"
+          "tm": "TM30",
+          "matchups": {
+            "Dusknoir": "Moonblast"
+          }
         }
-      ]
+      ],
+      "preview_move": "Poltergeist"
     },
     {
       "name": "Falkner (Violet Gym)",
@@ -1209,7 +1473,7 @@
       },
       "gimmick": "High-speed Flying momentum (Rocky Helmet Corviknight, Toxic Orb Gliscor, Togekiss flinch, Scarf Staraptor, Mega Pidgeot No Guard Hurricane)",
       "prep": "Pack Electric, Ice, and Rock coverage plus a Steel or Rock check that resists Flying STAB and shuts down Mega Pidgeot No Guard Hurricanes.",
-      "strategy_plan": "Roast Corviknight with Electric or Fire STAB and nail Gliscor with 4x Ice coverage before Toxic Orb recovery adds up. Preserve a bulky Electric or Rock attacker to absorb Scarf Staraptor and OHKO Mega Pidgeot.",
+      "strategy_plan": "Roast Corviknight with Electric or Fire STAB and nail Gliscor with 4x Ice coverage before Toxic Orb recovery adds up. Preserve a bulky Electric or Rock attacker to absorb Scarf Staraptor and pressure Mega Pidgeot.",
       "foreshadowing_trainers": [
         1084,
         1085
@@ -1224,24 +1488,31 @@
             "Rock Slide",
             "Wood Hammer"
           ],
-          "role": "Grass/Ice answer (Blizzard, Rock Slide) that demolishes Gliscor, Honchkrow & Mega Pidgeot",
+          "role": "Use Blizzard against Gliscor. Avoid switching into U-turn.",
           "source_enc_id": 34,
           "ability": "Snow Warning",
-          "tm": "TM80"
+          "tm": "TM80",
+          "matchups": {
+            "Gliscor": "Blizzard"
+          }
         },
         {
           "species": "Froslass",
           "tier": 1,
-          "source": "Dark Cave (North) (enc_205)",
+          "source": "Giant Chasm (Entrance Cave) (enc_33)",
           "moves": [
             "Blizzard",
             "Thunderbolt",
-            "Alluring Voice"
+            "Alluring Voice",
+            "Will-O-Wisp"
           ],
-          "role": "Ice/Ghost answer (Blizzard, Thunderbolt) that demolishes Gliscor, Corviknight & Honchkrow",
-          "source_enc_id": 205,
+          "role": "Use Blizzard against Staraptor. Will-O-Wisp cuts Staraptor’s physical damage if it lands.",
+          "source_enc_id": 33,
           "ability": "Infiltrator",
-          "tm": "TM24"
+          "tm": "TM24",
+          "matchups": {
+            "Staraptor": "Blizzard"
+          }
         },
         {
           "species": "Bastiodon",
@@ -1252,12 +1523,17 @@
             "Ice Beam",
             "Thunderbolt"
           ],
-          "role": "Rock/Steel answer (Rock Wrecker, Ice Beam) that demolishes Gliscor, Corviknight & Honchkrow",
+          "role": "Use Rock Wrecker against Togekiss. Plan for a recharge turn after a hit.",
           "source_enc_id": 94,
           "ability": "Bulletproof",
-          "tm": "TM13"
+          "tm": "TM13",
+          "matchups": {
+            "Togekiss": "Rock Wrecker"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Giant Chasm gives one roll. Keep Seaside Cave available for Bastiodon.",
+      "preview_move": "Brave Bird"
     },
     {
       "name": "Bugsy (Azalea Gym)",
@@ -1272,8 +1548,7 @@
       "prep": "Bring Fire, Flying, and Rock STAB with Stealth Rock or priority to break Focus Sash Kleavor and punish Mega Scizor immediately.",
       "strategy_plan": "Respect Araquanid Water Bubble with Electric or Flying moves, break Kleavor Focus Sash cleanly, and keep a Fire-type or fast Flying pivot healthy to shut down Scarf Heracross and Mega Scizor Bullet Punch.",
       "foreshadowing_trainers": [
-        1104,
-        1105
+        1059
       ],
       "intended_solutions": [
         {
@@ -1285,10 +1560,13 @@
             "Iron Head",
             "Flamethrower"
           ],
-          "role": "Rock/Steel answer (Rock Wrecker, Iron Head) that demolishes Mega Scizor, Araquanid & Golisopod",
+          "role": "Use Rock Wrecker against Yanmega. Plan for a recharge turn after a hit.",
           "source_enc_id": 94,
           "ability": "Bulletproof",
-          "tm": "TM35"
+          "tm": "TM35",
+          "matchups": {
+            "Yanmega": "Rock Wrecker"
+          }
         },
         {
           "species": "Unfezant",
@@ -1297,11 +1575,15 @@
           "moves": [
             "Sky Attack",
             "Double-Edge",
-            "Superpower"
+            "Superpower",
+            "Tailwind"
           ],
-          "role": "Normal/Flying answer (Sky Attack, Double-Edge) that demolishes Heracross, Araquanid & Golisopod",
+          "role": "Use Sky Attack against Araquanid. Allow a turn to charge or equip Power Herb. Use Tailwind to give your Fire attacker a Speed advantage.",
           "source_enc_id": 183,
-          "ability": "Gale Wings"
+          "ability": "Gale Wings",
+          "matchups": {
+            "Araquanid": "Sky Attack"
+          }
         },
         {
           "species": "Mothim",
@@ -1312,12 +1594,17 @@
             "Skitter Smack",
             "Psychic"
           ],
-          "role": "Bug/Flying answer (Sky Attack, Skitter Smack) that demolishes Heracross, Araquanid & Golisopod",
+          "role": "Use Sky Attack against Golisopod. Allow a turn to charge or equip Power Herb.",
           "source_enc_id": 120,
           "ability": "Tinted Lens",
-          "tm": "TM29"
+          "tm": "TM29",
+          "matchups": {
+            "Golisopod": "Sky Attack"
+          }
         }
-      ]
+      ],
+      "preview_move": "Close Combat",
+      "arrival_tip": "As in Chuck’s Gym, punish Close Combat on the following turn while both defenses are lower."
     },
     {
       "name": "Whitney (Goldenrod Gym)",
@@ -1329,25 +1616,29 @@
         "Normal": 1141
       },
       "gimmick": "Bulky Normal/Fairy wall-and-sweep core (Farigiraf anti-priority, Life Orb Clefable, Chople Berry Lickilicky & Rocky Helmet Bewear, Mega Lopunny, Leftovers Miltank Ace)",
-      "prep": "Pack Fighting STAB plus Steel or Poison coverage for Clefable, and bring Knock Off or status to strip Leftovers off Bewear and Miltank.",
-      "strategy_plan": "Neutralize Farigiraf with Dark or Bug STAB so priority stays online, answer Clefable with Steel or Poison moves, and bring a bulky Fighting-type or Ghost/Fighting breaker to dismantle Mega Lopunny and Miltank.",
+      "prep": "Use special damage against Fluffy Bewear to avoid Rocky Helmet. Save Steel coverage for Clefable and Knock Off for Miltank’s Leftovers.",
+      "strategy_plan": "Use Aura Sphere against Bewear. Bring Lucario in safely against Clefable and use Meteor Mash before it can answer with Flamethrower. Interrupt Miltank before Curse stacks.",
       "foreshadowing_trainers": [
         1137,
         1138
       ],
       "intended_solutions": [
         {
-          "species": "Dusknoir",
+          "species": "Lucario",
           "tier": 1,
-          "source": "Burned Tower (Johto) (enc_171)",
+          "source": "Victory Road (Sector 2) (enc_71)",
           "moves": [
-            "Superpower",
-            "Future Sight",
-            "Ice Hammer"
+            "Aura Sphere",
+            "Meteor Mash",
+            "ExtremeSpeed"
           ],
-          "role": "Ghost/Fighting answer (Superpower, Future Sight) that breaks through Bewear, Lickilicky & Mega Lopunny",
-          "source_enc_id": 171,
-          "ability": "Iron Fist"
+          "ability": "Adaptability",
+          "role": "Aura Sphere bypasses Fluffy on Bewear. Meteor Mash threatens Clefable, but avoid switching into Flamethrower.",
+          "source_enc_id": 71,
+          "matchups": {
+            "Bewear": "Aura Sphere",
+            "Clefable": "Meteor Mash"
+          }
         },
         {
           "species": "Annihilape",
@@ -1358,25 +1649,35 @@
             "Outrage",
             "Earthquake"
           ],
-          "role": "Fighting/Ghost answer (Close Combat, Outrage) that breaks through Bewear, Lickilicky & Mega Lopunny",
+          "role": "Use Close Combat against Miltank before it stacks Curse. Scrappy lets Body Slam hit Ghost types.",
           "source_enc_id": 163,
           "ability": "Defiant",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Miltank": "Close Combat"
+          }
         },
         {
-          "species": "Blaziken",
+          "species": "Primarina",
           "tier": 1,
-          "source": "Route 35 (Johto) (enc_155)",
+          "source": "Lake of Rage (Johto) (enc_165)",
           "moves": [
-            "Hi Jump Kick",
-            "Flare Blitz",
-            "Brave Bird"
+            "Hydro Pump",
+            "Moonblast",
+            "Ice Beam",
+            "Encore"
           ],
-          "role": "Fire/Fighting answer (Hi Jump Kick, Flare Blitz) that breaks through Bewear, Lickilicky & Mega Lopunny",
-          "source_enc_id": 155,
-          "ability": "Speed Boost"
+          "role": "Use Moonblast on Mega Lopunny after a safe entry. Special damage also avoids Rocky Helmet on Bewear. Use Encore after Calm Mind to create a switch opportunity.",
+          "source_enc_id": 165,
+          "ability": "Liquid Voice",
+          "tm": "TM13",
+          "matchups": {
+            "Lopunny": "Moonblast"
+          }
         }
-      ]
+      ],
+      "preview_move": "Double-Edge",
+      "arrival_tip": "For a late replacement, Victory Road Lucario starts at Lv 56–58. The League shop sells Rare Candies for ₽1,200 each. On the Summary moves screen, press SELECT to relearn Aura Sphere and ExtremeSpeed for free."
     },
     {
       "name": "Pryce (Mahogany Gym)",
@@ -1391,8 +1692,7 @@
       "prep": "Bring Fire, Fighting, and Steel STAB (plus Brick Break or weather overwrite) to shatter Aurora Veil and break Sash Weavile before Snow snowballs.",
       "strategy_plan": "Punish Mega Abomasnow immediately with Fire STAB or overwrite Snow so Arctozolt loses Slush Rush speed. Break Avalugg on the special side with Fire/Fighting moves, and keep priority ready for Sash Weavile and Mamoswine.",
       "foreshadowing_trainers": [
-        1148,
-        1149
+        1152
       ],
       "intended_solutions": [
         {
@@ -1402,11 +1702,15 @@
           "moves": [
             "Meteor Assault",
             "FirstImpression",
-            "Brave Bird"
+            "Brave Bird",
+            "Defog"
           ],
-          "role": "Fighting answer (Meteor Assault, FirstImpression) that demolishes Glalie, Weavile & Arctozolt",
+          "role": "Use Meteor Assault against Glalie. Plan for a recharge turn after a hit. Sunny Day ends snow and stops Slush Rush. Use Defog to remove Aurora Veil. Watch for Ice coverage.",
           "source_enc_id": 178,
-          "ability": "Scrappy"
+          "ability": "Scrappy",
+          "matchups": {
+            "Glalie": "Meteor Assault"
+          }
         },
         {
           "species": "Beartic",
@@ -1417,10 +1721,13 @@
             "Stone Edge",
             "Ice Hammer"
           ],
-          "role": "Ice/Fighting answer (Superpower, Stone Edge) that demolishes Glalie, Weavile & Arctozolt",
+          "role": "Use Superpower against Weavile.",
           "source_enc_id": 211,
           "ability": "Slush Rush",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Weavile": "Superpower"
+          }
         },
         {
           "species": "Blaziken",
@@ -1431,12 +1738,17 @@
             "Flare Blitz",
             "Stone Edge"
           ],
-          "role": "Fire/Fighting answer (Hi Jump Kick, Flare Blitz) that demolishes Glalie, Mega Abomasnow & Weavile",
+          "role": "Use Flare Blitz against Abomasnow.",
           "source_enc_id": 155,
           "ability": "Speed Boost",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Abomasnow": "Flare Blitz"
+          }
         }
-      ]
+      ],
+      "preview_move": "Aurora Veil",
+      "arrival_tip": "Watch Vanilluxe set Aurora Veil. Change the weather before the screen goes up or use Brick Break afterward."
     },
     {
       "name": "Clair (Blackthorn Gym)",
@@ -1464,24 +1776,31 @@
             "Moonblast",
             "Ice Beam"
           ],
-          "role": "Fairy/Dragon answer (Draco Meteor, Moonblast) that demolishes Garchomp, Kommo-o & Druddigon",
+          "role": "Use Ice Beam against Garchomp.",
           "source_enc_id": 166,
           "ability": "Natural Cure",
-          "tm": "TM13"
+          "tm": "TM13",
+          "matchups": {
+            "Garchomp": "Ice Beam"
+          }
         },
         {
           "species": "Haxorus",
           "tier": 1,
-          "source": "Dragonspiral Tower (Exterior) (enc_27)",
+          "source": "Dragonspiral Tower (2F) (enc_29)",
           "moves": [
             "Outrage",
             "Iron Tail",
-            "Earthquake"
+            "Earthquake",
+            "Taunt"
           ],
-          "role": "Dragon/Steel answer (Outrage, Iron Tail) that breaks through Druddigon, Garchomp & Kingdra",
-          "source_enc_id": 27,
+          "role": "Use Outrage against Druddigon. Taunt stops further Dragon Dance attempts.",
+          "source_enc_id": 29,
           "ability": "Mold Breaker",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Druddigon": "Outrage"
+          }
         },
         {
           "species": "Sceptile",
@@ -1492,11 +1811,15 @@
             "Leaf Storm",
             "Air Slash"
           ],
-          "role": "Grass/Dragon answer (Draco Meteor, Leaf Storm) that breaks through Druddigon, Garchomp & Kingdra",
+          "role": "Use Draco Meteor against Dragalge. Avoid switching into Sludge Bomb.",
           "source_enc_id": 136,
-          "ability": "Sharpness"
+          "ability": "Sharpness",
+          "matchups": {
+            "Dragalge": "Draco Meteor"
+          }
         }
-      ]
+      ],
+      "preview_move": "Draco Meteor"
     },
     {
       "name": "Elite Four Will (Indigo Plateau)",
@@ -1511,8 +1834,7 @@
       "prep": "Bring Dark, Ghost, and Bug STAB plus a special Electric or Grass breaker to punish Mega Slowbro massive physical Defense.",
       "strategy_plan": "Lead with Dark or Fire STAB against Bronzong and Xatu (never click status into Magic Bounce). Shut down Speed Boost Espathra and Latios with Dark priority or bulky Steel/Dark pivots, then crack Mega Slowbro with special Electric or Dark moves.",
       "foreshadowing_trainers": [
-        1023,
-        1024
+        1141
       ],
       "intended_solutions": [
         {
@@ -1522,11 +1844,15 @@
           "moves": [
             "Darkest Lariat",
             "Play Rough",
-            "Hammer Arm"
+            "Hammer Arm",
+            "Thunder Wave"
           ],
-          "role": "Dark/Fairy answer (Darkest Lariat, Play Rough) that breaks through Bronzong, Espathra & Farigiraf",
+          "role": "Use Darkest Lariat against Farigiraf. Use Thunder Wave to slow Latios outside Trick Room. Avoid Magic Bounce.",
           "source_enc_id": 204,
-          "ability": "Prankster"
+          "ability": "Prankster",
+          "matchups": {
+            "Farigiraf": "Darkest Lariat"
+          }
         },
         {
           "species": "Ariados",
@@ -1537,9 +1863,12 @@
             "Night Slash",
             "Shadow Sneak"
           ],
-          "role": "Bug/Dark answer (Megahorn, Night Slash) that breaks through Bronzong, Espathra & Farigiraf",
+          "role": "Use Megahorn against Latios.",
           "source_enc_id": 157,
-          "ability": "Sniper"
+          "ability": "Sniper",
+          "matchups": {
+            "Latios": "Megahorn"
+          }
         },
         {
           "species": "Spiritomb",
@@ -1550,11 +1879,40 @@
             "Ominous Wind",
             "Rock Tomb"
           ],
-          "role": "Ghost/Dark answer (Foul Play, Ominous Wind) that breaks through Bronzong, Espathra & Farigiraf",
+          "role": "Use Foul Play against Bronzong.",
           "source_enc_id": 190,
           "ability": "Intimidate",
-          "tm": "TM39"
+          "tm": "TM39",
+          "matchups": {
+            "Bronzong": "Foul Play"
+          }
+        },
+        {
+          "species": "Tyranitar",
+          "tier": 2,
+          "source": "Johto Victory Road (1F) (enc_198)",
+          "moves": [
+            "Crunch",
+            "Stone Edge",
+            "Rock Slide"
+          ],
+          "ability": "Sand Stream",
+          "role": "Use Crunch against Xatu. Psychic cannot hit Tyranitar, but U-turn can punish a switch. Sand also chips teammates.",
+          "source_enc_id": 198,
+          "matchups": {
+            "Xatu": "Crunch"
+          }
         }
+      ],
+      "preview_move": "Trick Room",
+      "arrival_tip": "Farigiraf at Whitney’s Gym demonstrates Trick Room. Protect and switches can run down its turns. One team for all five battles is Tyranitar for Will, Chimecho and Claydol for Koga, Drifblim for Bruno, Lucario for Karen and Abomasnow for Lance. Catch Tyranitar at Lv 59–62 on Johto Victory Road 1F. Train all six before entering.",
+      "league_team": [
+        "Tyranitar",
+        "Chimecho",
+        "Claydol",
+        "Drifblim",
+        "Lucario",
+        "Abomasnow"
       ]
     },
     {
@@ -1567,25 +1925,29 @@
         "Normal": 1238
       },
       "gimmick": "Toxic Debris hazards & fast Poison sweepers (Sash Glimmora, Life Orb Scolipede, Black Sludge Weezing, Pecharunt, Mega Beedrill, Band Crobat Ace)",
-      "prep": "Pack Ground, Psychic, and Steel attackers (immune to Poison/Toxic Spikes) plus priority to check Adaptability Mega Beedrill.",
+      "prep": "Use special Psychic and Ground attacks. Steel types ignore Toxic Spikes. Check Levitate before using Ground moves.",
       "strategy_plan": "Hit Glimmora with special Ground or Steel moves so Toxic Debris never triggers, wall Pecharunt and Weezing with Ground/Psychic/Steel types, and keep priority or a bulky Steel-type ready to absorb Mega Beedrill and Band Crobat.",
       "foreshadowing_trainers": [
-        1023,
-        1024
+        1213
       ],
       "intended_solutions": [
         {
           "species": "Chimecho",
           "tier": 1,
-          "source": "Whirl Islands (1F) (enc_214)",
+          "source": "Whirl Islands (B1F) (enc_216)",
           "moves": [
-            "Synchronoise",
+            "Extrasensory",
             "Flash Cannon",
-            "Boomburst"
+            "Recover"
           ],
-          "role": "Psychic/Steel answer (Synchronoise, Flash Cannon) that breaks through Crobat, Glimmora & Mega Beedrill",
-          "source_enc_id": 214,
-          "ability": "Levitate"
+          "role": "Use Extrasensory against Crobat and Mega Beedrill. Flash Cannon hits Glimmora without activating Toxic Debris. Use Recover on a safe turn to stay healthy for Crobat.",
+          "source_enc_id": 216,
+          "ability": "Levitate",
+          "matchups": {
+            "Crobat": "Extrasensory",
+            "Beedrill": "Extrasensory",
+            "Glimmora": "Flash Cannon"
+          }
         },
         {
           "species": "Claydol",
@@ -1596,9 +1958,30 @@
             "Earth Power",
             "AncientPower"
           ],
-          "role": "Ground/Psychic answer (Psycho Boost, Earth Power) that demolishes Glimmora, Weezing & Crobat",
+          "role": "Use Earth Power against Glimmora.",
           "source_enc_id": 187,
-          "ability": "Levitate"
+          "ability": "Levitate",
+          "matchups": {
+            "Glimmora": "Earth Power"
+          }
+        },
+        {
+          "species": "Sigilyph",
+          "tier": 1,
+          "source": "Dreamyard (Postgame) (enc_6)",
+          "moves": [
+            "Psycho Boost",
+            "Hurricane",
+            "Energy Ball",
+            "Whirlwind"
+          ],
+          "role": "Reuse Sigilyph from Chuck. Psycho Boost hits Crobat. Switch out to reset the Special Attack drop.",
+          "source_enc_id": 6,
+          "ability": "Magic Guard",
+          "tm": "TM53",
+          "matchups": {
+            "Crobat": "Psycho Boost"
+          }
         },
         {
           "species": "Jynx",
@@ -1609,11 +1992,16 @@
             "Blizzard",
             "Hyper Voice"
           ],
-          "role": "Ice/Psychic answer (Psychic, Blizzard) that breaks through Crobat, Glimmora & Mega Beedrill",
+          "role": "Use Blizzard against Crobat. Avoid switching into U-turn.",
           "source_enc_id": 1,
-          "ability": "Dry Skin"
+          "ability": "Dry Skin",
+          "matchups": {
+            "Crobat": "Blizzard"
+          }
         }
-      ]
+      ],
+      "preview_move": "Stealth Rock",
+      "arrival_tip": "Clair’s Druddigon shows how Stealth Rock punishes switching. Hit Glimmora on the special side to avoid adding Toxic Spikes. Claydol starts at Lv 36–40. Train it before entering the League if you want Earth Power for Glimmora. Chimecho starts at Lv 36–40 in Whirl Islands B1F. In summer, catch Jynx at Lv 46–50 on Ice Path B2F instead of raising Smoochum."
     },
     {
       "name": "Elite Four Bruno (Indigo Plateau)",
@@ -1628,8 +2016,7 @@
       "prep": "Bring Fairy, Flying, and Psychic attackers alongside Will-O-Wisp or physical walls to neutralize Choice Band Machamp and Iron Hands.",
       "strategy_plan": "Open with Fairy or Flying STAB to handle Hitmontop and Buzzwole, pressure Specs Lucario and Annihilape before they snowball, and keep a Ghost/Fairy or bulky Psychic check healthy to wall Iron Hands and Band Machamp.",
       "foreshadowing_trainers": [
-        1023,
-        1024
+        1141
       ],
       "intended_solutions": [
         {
@@ -1641,9 +2028,12 @@
             "Hurricane",
             "Moonblast"
           ],
-          "role": "Psychic/Flying answer (Psychic, Hurricane) that demolishes Buzzwole, Annihilape & Hitmontop",
+          "role": "Use Hurricane against Buzzwole. Avoid switching into Ice Punch.",
           "source_enc_id": 155,
-          "ability": "Tinted Lens"
+          "ability": "Tinted Lens",
+          "matchups": {
+            "Buzzwole": "Hurricane"
+          }
         },
         {
           "species": "Drifblim",
@@ -1652,12 +2042,16 @@
           "moves": [
             "Hurricane",
             "Psychic",
-            "Ominous Wind"
+            "Ominous Wind",
+            "Strength Sap"
           ],
-          "role": "Ghost/Flying answer (Hurricane, Psychic) that demolishes Buzzwole, Annihilape & Hitmontop",
+          "role": "Use Hurricane against Annihilape. Avoid switching into Rage Fist. Use Haze to reset Bulk Up. Strength Sap lowers physical Attack and restores HP. Avoid Defiant.",
           "source_enc_id": 48,
           "ability": "Unburden",
-          "tm": "TM29"
+          "tm": "TM29",
+          "matchups": {
+            "Annihilape": "Hurricane"
+          }
         },
         {
           "species": "Staraptor",
@@ -1668,11 +2062,16 @@
             "Superpower",
             "Double-Edge"
           ],
-          "role": "Fighting/Flying answer (Brave Bird, Superpower) that demolishes Buzzwole, Annihilape & Hitmontop",
+          "role": "Use Brave Bird against Hitmontop.",
           "source_enc_id": 97,
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "matchups": {
+            "Hitmontop": "Brave Bird"
+          }
         }
-      ]
+      ],
+      "preview_move": "Close Combat",
+      "arrival_tip": "After Mega Lopunny’s Close Combat in Goldenrod, look for the same Defense drop on Hitmontop."
     },
     {
       "name": "Elite Four Karen (Indigo Plateau)",
@@ -1698,26 +2097,34 @@
           "moves": [
             "Hi Jump Kick",
             "Play Rough",
-            "U-turn"
+            "U-turn",
+            "Aromatherapy"
           ],
-          "role": "Grass/Fighting answer (Hi Jump Kick, Play Rough) that demolishes Weavile, Darkrai & Grimmsnarl",
+          "role": "Use Hi Jump Kick against Weavile. Avoid switching into Triple Axel. Use Aromatherapy to clear poison from the party.",
           "source_enc_id": 9,
           "ability": "Queenly Majesty",
-          "tm": "TM89"
+          "tm": "TM89",
+          "matchups": {
+            "Weavile": "Hi Jump Kick"
+          }
         },
         {
           "species": "Hitmonlee",
           "tier": 1,
-          "source": "Mt. Mortar (Johto) (enc_201)",
+          "source": "Mt. Mortar (Johto) (enc_201, spring grass, use SELECT to change season or train Route 33 Tyrogue with Attack above Defense at Lv 20)",
           "moves": [
             "Hi Jump Kick",
             "Stone Edge",
             "Blaze Kick"
           ],
-          "role": "Fighting answer (Hi Jump Kick, Stone Edge) that demolishes Weavile, Darkrai & Honchkrow",
+          "role": "Use Hi Jump Kick against Darkrai.",
           "source_enc_id": 201,
           "ability": "Reckless",
-          "tm": "TM71"
+          "tm": "TM71",
+          "season": "spring",
+          "matchups": {
+            "Darkrai": "Hi Jump Kick"
+          }
         },
         {
           "species": "Drednaw",
@@ -1728,11 +2135,33 @@
             "Head Smash",
             "Wave Crash"
           ],
-          "role": "Water/Fighting answer (Superpower, Head Smash) that demolishes Weavile, Darkrai & Honchkrow",
+          "role": "Use Wave Crash against Houndoom. Leave room for recoil.",
           "source_enc_id": 206,
-          "ability": "Strong Jaw"
+          "ability": "Strong Jaw",
+          "matchups": {
+            "Houndoom": "Wave Crash"
+          }
+        },
+        {
+          "species": "Lucario",
+          "tier": 1,
+          "tm": "TM75",
+          "moves": [
+            "Close Combat",
+            "ExtremeSpeed",
+            "Aura Sphere"
+          ],
+          "source_enc_id": 71,
+          "source": "Victory Road (Sector 2) (enc_71)",
+          "role": "Use Fighting STAB against Dark types and Extreme Speed against weakened foes. Use Close Combat against Weavile.",
+          "matchups": {
+            "Weavile": "Close Combat"
+          },
+          "ability": "Adaptability"
         }
-      ]
+      ],
+      "first_encounter_tip": "Save the Ranch roll for Riolu or use a Fighting attack from your existing team against Dark types.",
+      "preview_move": "Sucker Punch"
     },
     {
       "name": "Champion Lance (Indigo Plateau)",
@@ -1745,7 +2174,7 @@
       },
       "gimmick": "Pseudo-legendary Dragon onslaught (Wacan Berry Gyarados, Sash Garchomp, Expert Belt Baxcalibur, Choice Band Roaring Moon, Mega Salamence, Boots Dragonite Ace)",
       "prep": "Bring Fairy and Ice STAB (including Ice Shard priority) plus Electric or Rock coverage to punish Gyarados, Mega Salamence, and Multiscale Dragonite.",
-      "strategy_plan": "Eliminate Gyarados with Electric STAB, break Sash Garchomp and Multiscale Dragonite with Ice priority or Stealth Rock, and pivot Fairy-types into Choice Band Roaring Moon and Mega Salamence to close out the Championship.",
+      "strategy_plan": "Hit Gyarados with Electric attacks. Stealth Rock can break Garchomp’s Focus Sash on entry. Dragonite wears Heavy-Duty Boots. Use direct damage to break Multiscale, then follow up with Ice coverage.",
       "foreshadowing_trainers": [
         1267,
         1235
@@ -1760,10 +2189,13 @@
             "Rock Slide",
             "Wood Hammer"
           ],
-          "role": "Grass/Ice answer (Blizzard, Rock Slide) that demolishes Dragonite, Garchomp & Mega Salamence",
+          "role": "Use Blizzard against Dragonite.",
           "source_enc_id": 34,
           "ability": "Snow Warning",
-          "tm": "TM80"
+          "tm": "TM80",
+          "matchups": {
+            "Dragonite": "Blizzard"
+          }
         },
         {
           "species": "Golem",
@@ -1772,11 +2204,15 @@
           "moves": [
             "Rock Wrecker",
             "Skull Bash",
-            "Headlong Rush"
+            "Headlong Rush",
+            "Stealth Rock"
           ],
-          "role": "Rock/Ground answer (Rock Wrecker, Skull Bash) that breaks through Baxcalibur, Dragonite & Gyarados",
+          "role": "Use Rock Wrecker against Salamence. Plan for a recharge turn after a hit. Stealth Rock breaks Garchomp’s Focus Sash on entry. Dragonite ignores it with Heavy-Duty Boots.",
           "source_enc_id": 204,
-          "ability": "Rock Head"
+          "ability": "Rock Head",
+          "matchups": {
+            "Salamence": "Rock Wrecker"
+          }
         },
         {
           "species": "Avalugg",
@@ -1787,12 +2223,16 @@
             "Stone Edge",
             "Skull Bash"
           ],
-          "role": "Ice answer (Mountain Gale, Stone Edge) that demolishes Dragonite, Garchomp & Mega Salamence",
+          "role": "Use Mountain Gale against Garchomp.",
           "source_enc_id": 91,
           "ability": "Sturdy",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Garchomp": "Mountain Gale"
+          }
         }
-      ]
+      ],
+      "preview_move": "Dragon Dance"
     },
     {
       "name": "Legend Trainer Red (Mt. Silver Summit)",
@@ -1805,10 +2245,9 @@
       },
       "gimmick": "Lv 95 All-Star Kanto Sun & Wallbreaker Finals (Leftovers Snorlax, Life Orb Venusaur, White Herb Shell Smash Blastoise, Expert Belt Mewtwo, Light Ball Partner Cap Pikachu, Mega Charizard Y Ace)",
       "prep": "Bring Rock/Electric/Fighting/Dark coverage and a fast answer to Drought Mega Charizard Y + Chlorophyll Venusaur (plus a check to White Herb Shell Smash Blastoise and Mewtwo).",
-      "strategy_plan": "Pressure Snorlax with Fighting STAB before Curse snowballs, stop Blastoise from free Shell Smashing with Electric or Grass pressure, check Mewtwo with Dark STAB, and punish Mega Charizard Y immediately with Rock STAB or weather denial so Venusaur never gets Chlorophyll speed.",
+      "strategy_plan": "Venusaur can set Sunny Day itself if Mega Charizard Y has not entered. Change the weather to slow Chlorophyll. Pressure Snorlax with Fighting moves and Blastoise with Electric moves. Save Rock coverage for Charizard.",
       "foreshadowing_trainers": [
-        1235,
-        1236
+        1243
       ],
       "intended_solutions": [
         {
@@ -1820,24 +2259,31 @@
             "Outrage",
             "Earthquake"
           ],
-          "role": "Rock/Dragon answer (Rock Wrecker, Outrage) that breaks through Mega Blastoise, Mega Charizard & Pikachu",
+          "role": "Bring Rampardos in safely against Mega Charizard and use Rock Wrecker. Watch for Dragon Pulse and the recharge turn.",
           "source_enc_id": 94,
           "ability": "Mold Breaker",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Charizard": "Rock Wrecker"
+          }
         },
         {
-          "species": "Rhyperior",
+          "species": "Lanturn",
           "tier": 1,
-          "source": "Clay Tunnel (enc_84)",
+          "source": "Dark Cave (South) (enc_204)",
           "moves": [
-            "Rock Wrecker",
-            "Earthquake",
-            "Hammer Arm"
+            "Thunderbolt",
+            "Hydro Pump",
+            "Ice Beam",
+            "Eerie Impulse"
           ],
-          "role": "Ground/Rock answer (Rock Wrecker, Earthquake) that breaks through Mega Blastoise, Mega Charizard & Pikachu",
-          "source_enc_id": 84,
-          "ability": "Solid Rock",
-          "tm": "TM26"
+          "role": "Use Thunderbolt against Blastoise from a safe position. Expect Blastoise to move first and allow for Shell Smash. Volt Absorb blocks Pikachu’s Volt Tackle, but watch for Grass Knot. Use Rain Dance to replace sun and slow Venusaur. Eerie Impulse cuts special damage after Shell Smash.",
+          "source_enc_id": 204,
+          "ability": "Volt Absorb",
+          "tm": "TM13",
+          "matchups": {
+            "Blastoise": "Thunderbolt"
+          }
         },
         {
           "species": "Kommo-o",
@@ -1848,12 +2294,69 @@
             "Outrage",
             "Earthquake"
           ],
-          "role": "Dragon/Fighting answer (Close Combat, Outrage) that breaks through Mega Blastoise, Mega Charizard & Pikachu",
+          "role": "Use Close Combat against Snorlax. Curse raises its Defense, so apply pressure early. Avoid Mewtwo and its Ice Beam.",
           "source_enc_id": 142,
           "ability": "Bulletproof",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Snorlax": "Close Combat"
+          }
+        },
+        {
+          "species": "Bastiodon",
+          "tier": 1,
+          "source": "Seaside Cave B1F (enc_94)",
+          "moves": [
+            "Rock Wrecker",
+            "Ice Beam",
+            "Thunderbolt"
+          ],
+          "role": "Reuse Bastiodon from Falkner for Rock Wrecker against Mega Charizard. Avoid switching into sun-boosted Weather Ball. Allow for recharge.",
+          "source_enc_id": 94,
+          "ability": "Bulletproof",
+          "tm": "TM13",
+          "matchups": {
+            "Charizard": "Rock Wrecker"
+          }
+        },
+        {
+          "species": "Zebstrika",
+          "tier": 1,
+          "source": "Route 3 (Unova) (enc_101)",
+          "moves": [
+            "Overheat",
+            "High Horsepower",
+            "Thunderbolt"
+          ],
+          "role": "Reuse Zebstrika from Jasmine. Use Thunderbolt against Blastoise on safe entry. Do not assume you can outrun a boosted target.",
+          "source_enc_id": 101,
+          "ability": "Motor Drive",
+          "tm": "TM50",
+          "matchups": {
+            "Blastoise": "Thunderbolt"
+          }
+        },
+        {
+          "species": "Annihilape",
+          "tier": 1,
+          "source": "Route 42 (Johto) (enc_163)",
+          "moves": [
+            "Close Combat",
+            "Outrage",
+            "Earthquake"
+          ],
+          "role": "Reuse Annihilape from Whitney. Switch into Body Slam and hit Snorlax with Close Combat. Watch for Crunch.",
+          "source_enc_id": 163,
+          "ability": "Defiant",
+          "tm": "TM26",
+          "matchups": {
+            "Snorlax": "Close Combat"
+          }
         }
-      ]
+      ],
+      "preview_move": "ExtremeSpeed",
+      "arrival_tip": "Lance’s Dragonite demonstrates ExtremeSpeed. Pikachu can also move before ordinary priority. Keep a Ghost switch available. To save training, reuse Bastiodon, Zebstrika and Annihilape. Starting at Lv 72, 68 and 72, they need 73 more levels combined to reach Lv 95.",
+      "first_encounter_tip": "If you miss Lanturn, keep an Electric attacker for Blastoise. Bring a Rock move for Charizard and a Fighting move for Snorlax."
     },
     {
       "name": "Sewers Tag Battle (Castelia Sewers)",
@@ -1866,10 +2369,9 @@
       },
       "gimmick": "Multi Battle with Hugh as your partner against two Neo Plasma Grunts (Snubbull & Wingull · Sandile & Tyrogue, Ace Lv 19)",
       "prep": "Hugh heals your party after every Sewers battle—bring an Electric or Steel answer for Wingull and Fairy Snubbull, plus Grass or Fairy coverage for Sandile and Tyrogue.",
-      "strategy_plan": "Spark or Shock Wave drops Wingull, Poison or Steel moves handle Fairy Snubbull, and Grass/Fairy moves break Sandile and Tyrogue while Hugh adds pressure beside you.",
+      "strategy_plan": "Spark drops Wingull, Poison or Steel moves handle Fairy Snubbull, and Grass/Fairy moves break Sandile and Tyrogue while Hugh adds pressure beside you. Cloud Nine Psyduck from Floccesy Ranch suppresses rain while on the field.",
       "foreshadowing_trainers": [
-        178,
-        179
+        175
       ],
       "intended_solutions": [
         {
@@ -1877,13 +2379,16 @@
           "tier": 1,
           "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
-            "Shock Wave",
+            "Magnet Bomb",
             "Spark",
-            "Thunder Wave"
+            "Light Screen"
           ],
-          "role": "Electric/Steel answer (Spark, Shock Wave) that drops Wingull and walls Snubbull",
+          "role": "Electric/Steel answer (Spark, Magnet Bomb) that drops Wingull and walls Snubbull",
           "source_enc_id": 46,
-          "ability": "Analytic"
+          "ability": "Analytic",
+          "matchups": {
+            "Wingull": "Spark"
+          }
         },
         {
           "species": "Koffing",
@@ -1894,9 +2399,12 @@
             "Clear Smog",
             "Incinerate"
           ],
-          "role": "Poison answer (Sludge, Clear Smog) that melts Fairy Snubbull",
+          "role": "Poison/Fire answer with Sludge against Snubbull. Switch out before Sandile uses Bulldoze.",
           "source_enc_id": 38,
-          "ability": "Neutralizing Gas"
+          "ability": "Neutralizing Gas",
+          "matchups": {
+            "Snubbull": "Sludge"
+          }
         },
         {
           "species": "Cottonee",
@@ -1907,9 +2415,12 @@
             "Mega Drain",
             "Fairy Wind"
           ],
-          "role": "Grass/Fairy answer (Draining Kiss, Mega Drain) that demolishes Tyrogue & Sandile",
+          "role": "Use Draining Kiss against Sandile.",
           "source_enc_id": 135,
-          "ability": "Prankster"
+          "ability": "Prankster",
+          "matchups": {
+            "Sandile": "Draining Kiss"
+          }
         },
         {
           "species": "Drilbur",
@@ -1920,11 +2431,19 @@
             "Dig",
             "Rapid Spin"
           ],
-          "role": "Ground/Steel answer (Metal Claw, Dig) that breaks Fairy Snubbull",
+          "role": "Ground answer with Steel coverage from Metal Claw against Snubbull. Avoid switching into Wingull.",
           "source_enc_id": 81,
-          "ability": "Sand Rush"
+          "ability": "Sand Rush",
+          "matchups": {
+            "Snubbull": "Metal Claw"
+          }
         }
-      ]
+      ],
+      "opponent_partner": 356,
+      "support_species": [
+        "Psyduck"
+      ],
+      "preview_move": "Quick Attack"
     },
     {
       "name": "Colress (Route 4 First Test)",
@@ -1935,25 +2454,28 @@
       "trainer_ids": {
         "Normal": 358
       },
-      "gimmick": "Steel/Electric/Psychic Eviolite & Light Clay core (Eviolite Magnemite, Light Clay Elgyem, Eviolite Metang, Sitrus Klink Ace)",
-      "prep": "Catch a Ground-type in Route 4 or Desert Resort right next door and pair it with Fire or Dark coverage for Elgyem and Metang.",
-      "strategy_plan": "Ground and Fire STAB slice through Magnemite, Metang, and Klink simultaneously. Use Dark or Bug moves to drop Light Clay Elgyem before screens prolong the fight.",
+      "gimmick": "Eviolite Magnemite and Light Clay Elgyem set screens for Metal Coat Metang and Sitrus Berry Klink.",
+      "prep": "Train Drilbur in Relic Passage or evolve Route 20 Lechonk. Keep a Cheri Berry for paralysis and bring Route 4 Scraggy for Brick Break.",
+      "strategy_plan": "Ground and Fire STAB slice through Magnemite, Metang, and Klink simultaneously. Use Dark or Bug moves to drop Light Clay Elgyem before screens prolong the fight. Scraggy from Route 4 breaks screens with Brick Break at Lv 20.",
       "foreshadowing_trainers": [
-        735,
-        736
+        737
       ],
       "intended_solutions": [
         {
-          "species": "Hippopotas",
+          "species": "Drilbur",
           "tier": 1,
-          "source": "Desert Resort (Outer) (enc_10)",
+          "source": "Relic Passage (Castelia Side) (enc_81)",
           "moves": [
+            "Metal Claw",
             "Dig",
-            "Take Down"
+            "Rapid Spin"
           ],
-          "role": "Ground answer (Dig, Take Down) that demolishes Klink, Magnemite & Metang",
-          "source_enc_id": 10,
-          "ability": "Sand Stream"
+          "role": "Dig threatens Magnemite, Metang and Klink. Switch out against a boosted Elgyem.",
+          "source_enc_id": 81,
+          "ability": "Sand Rush",
+          "matchups": {
+            "Magnemite": "Dig"
+          }
         },
         {
           "species": "Oinkologne",
@@ -1964,9 +2486,12 @@
             "Headbutt",
             "Disarming Voice"
           ],
-          "role": "Normal/Ground answer (Dig, Headbutt) that demolishes Klink, Magnemite & Metang",
+          "role": "Use Dig against Klink.",
           "source_enc_id": 129,
-          "ability": "Thick Fat"
+          "ability": "Thick Fat",
+          "matchups": {
+            "Klink": "Dig"
+          }
         },
         {
           "species": "Arcanine",
@@ -1974,15 +2499,23 @@
           "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
             "Flame Wheel",
-            "Bulldoze",
-            "Fire Fang"
+            "Fire Fang",
+            "Reversal"
           ],
-          "role": "Fire answer (Flame Wheel, Bulldoze) that demolishes Klink, Magnemite & Metang",
+          "role": "Intimidate softens Metang and Klink. Use Fire Fang against Steel types. Use Flame Wheel against Metang.",
           "source_enc_id": 46,
           "ability": "Intimidate",
-          "tm": "TM78"
+          "matchups": {
+            "Metang": "Flame Wheel"
+          }
         }
-      ]
+      ],
+      "support_species": [
+        "Scraggy",
+        "Lechonk"
+      ],
+      "preview_move": "Light Screen",
+      "arrival_tip": "The listed sets work by Lv 24 before the roadblock. Let Growlithe learn Fire Fang at Lv 21 before using the Fire Stone."
     },
     {
       "name": "Battle Subway Bosses Ingo & Emmet (Tag Battle)",
@@ -1997,8 +2530,7 @@
       "prep": "Bring Water, Ground, or Fighting STAB to cleave through Carkol and Boldore while respecting Sash Accelgor speed.",
       "strategy_plan": "Double-target Boldore and Carkol with Water or Ground attacks while letting Hugh chip Accelgor Focus Sash; keep a Rock or Fire move ready to finish Accelgor cleanly.",
       "foreshadowing_trainers": [
-        735,
-        736
+        217
       ],
       "intended_solutions": [
         {
@@ -2010,9 +2542,12 @@
             "Mud Shot",
             "Uproar"
           ],
-          "role": "Water answer (Muddy Water, Mud Shot) that demolishes Carkol & Boldore",
+          "role": "Use Muddy Water against Carkol.",
           "source_enc_id": 126,
-          "ability": "Swift Swim"
+          "ability": "Swift Swim",
+          "matchups": {
+            "Carkol": "Muddy Water"
+          }
         },
         {
           "species": "Trapinch",
@@ -2023,9 +2558,12 @@
             "Rock Slide",
             "Crunch"
           ],
-          "role": "Ground answer (Dig, Rock Slide) that demolishes Carkol, Accelgor & Boldore",
+          "role": "Use Dig against Bellibolt.",
           "source_enc_id": 104,
-          "ability": "Levitate"
+          "ability": "Levitate",
+          "matchups": {
+            "Bellibolt": "Dig"
+          }
         },
         {
           "species": "Gurdurr",
@@ -2036,12 +2574,17 @@
             "Rock Tomb",
             "Chip Away"
           ],
-          "role": "Fighting answer (Drain Punch, Rock Tomb) that breaks through Accelgor, Boldore & Carkol",
+          "role": "Use Drain Punch against Boldore.",
           "source_enc_id": 46,
           "ability": "Guts",
-          "tm": "TM39"
+          "tm": "TM39",
+          "matchups": {
+            "Boldore": "Drain Punch"
+          }
         }
-      ]
+      ],
+      "opponent_partner": 733,
+      "preview_move": "Rock Slide"
     },
     {
       "name": "Sage Rood (Driftveil Old Plasma)",
@@ -2052,8 +2595,8 @@
       "trainer_ids": {
         "Normal": 346
       },
-      "gimmick": "Light Clay Bronzor Trick Room + Reflect + bulky Leftovers Slowking & Stoutland Ace (Swoobat, Bronzor, Slowking, Stoutland)",
-      "prep": "Pack Dark, Ghost, or Electric coverage for Swoobat and Slowking plus a Fighting or Fire breaker for Bronzong and Stoutland.",
+      "gimmick": "Simple Swoobat can set up while Eviolite Bronzor provides Reflect and Light Screen. Slowking has Leftovers and Stoutland has Intimidate.",
+      "prep": "Pack Dark, Ghost, or Electric coverage for Swoobat and Slowking plus a Fighting or Fire breaker for Bronzor and Stoutland.",
       "strategy_plan": "Drop Swoobat immediately with Electric/Dark/Rock STAB so Simple boosts never start, roast Bronzor with Fire or Dark moves, break Slowking with Electric/Grass/Dark coverage, and finish Stoutland with Fighting STAB.",
       "foreshadowing_trainers": [
         148,
@@ -2069,10 +2612,13 @@
             "Hex",
             "Incinerate"
           ],
-          "role": "Dark answer (Dark Pulse, Hex) that breaks through Bronzor, Slowking & Swoobat",
+          "role": "Use Dark Pulse against Bronzor.",
           "source_enc_id": 126,
           "ability": "Illusion",
-          "tm": "TM59"
+          "tm": "TM59",
+          "matchups": {
+            "Bronzor": "Dark Pulse"
+          }
         },
         {
           "species": "Magneton",
@@ -2081,11 +2627,15 @@
           "moves": [
             "Zap Cannon",
             "Flash Cannon",
-            "Mirror Shot"
+            "Mirror Shot",
+            "Thunder Wave"
           ],
-          "role": "Electric/Steel answer (Zap Cannon, Flash Cannon) that breaks through Slowking & Swoobat",
+          "role": "Use Zap Cannon against Slowking. Its low accuracy makes this a risky play. Use Thunder Wave to slow a fast attacker.",
           "source_enc_id": 10,
-          "ability": "Magnet Pull"
+          "ability": "Magnet Pull",
+          "matchups": {
+            "Slowking": "Zap Cannon"
+          }
         },
         {
           "species": "Klang",
@@ -2096,11 +2646,15 @@
             "Iron Head",
             "ViceGrip"
           ],
-          "role": "Steel/Electric answer (Wild Charge, Iron Head) that breaks through Slowking & Swoobat",
+          "role": "Use Wild Charge against Swoobat.",
           "source_enc_id": 46,
-          "ability": "Clear Body"
+          "ability": "Clear Body",
+          "matchups": {
+            "Swoobat": "Wild Charge"
+          }
         }
-      ]
+      ],
+      "preview_move": "Reflect"
     },
     {
       "name": "Plasma Frigate Tag Battle (Driftveil Harbor)",
@@ -2128,9 +2682,12 @@
             "Hammer Arm",
             "Rock Slide"
           ],
-          "role": "Ground/Rock answer (Drill Run, Hammer Arm) that breaks Seviper, Raticate & Watchog",
+          "role": "Use Drill Run against Seviper.",
           "source_enc_id": 14,
-          "ability": "Solid Rock"
+          "ability": "Solid Rock",
+          "matchups": {
+            "Seviper": "Drill Run"
+          }
         },
         {
           "species": "Swanna",
@@ -2141,9 +2698,12 @@
             "Alluring Voice",
             "Air Slash"
           ],
-          "role": "Water/Flying answer (Air Slash, Alluring Voice) that demolishes Pangoro",
+          "role": "Use Alluring Voice against Pangoro.",
           "source_enc_id": 96,
-          "ability": "No Guard"
+          "ability": "No Guard",
+          "matchups": {
+            "Pangoro": "Alluring Voice"
+          }
         },
         {
           "species": "Whimsicott",
@@ -2154,11 +2714,16 @@
             "Giga Drain",
             "Gust"
           ],
-          "role": "Grass/Fairy answer (Dazzling Gleam) that deletes 4×-weak Pangoro",
+          "role": "Use Dazzling Gleam against Pangoro for 4× damage.",
           "source_enc_id": 125,
-          "ability": "Prankster"
+          "ability": "Prankster",
+          "matchups": {
+            "Pangoro": "Dazzling Gleam"
+          }
         }
-      ]
+      ],
+      "opponent_partner": 377,
+      "preview_move": "Earthquake"
     },
     {
       "name": "Rival Hugh #4 (Undella Town)",
@@ -2169,9 +2734,9 @@
       "trainer_ids": {
         "Normal": 378
       },
-      "gimmick": "Full 5-Pokémon ambush right upon entering Undella Town (Unfezant, Simipour, Assault Vest Bouffalant, Leftovers Scrafty, Life Orb Starter Ace Lv 43)",
+      "gimmick": "Full 5-Pokémon ambush right upon entering Undella Town (Unfezant, Simipour, Simisage or Simisear, Assault Vest Bouffalant, Leftovers Scrafty, Life Orb Starter Ace Lv 43)",
       "prep": "Heal before stepping north in Undella Town and bring a balanced Ground + Fairy/Fighting + Electric/Rock core.",
-      "strategy_plan": "Check Unfezant and Simipour with Electric or Grass STAB, punish Bouffalant and Scrafty with Fighting/Fairy coverage, and keep your starter counter healthy for Hugh’s Life Orb Ace.",
+      "strategy_plan": "Use Electric attacks on Unfezant and Fighting moves on Bouffalant and Scrafty. Hugh pairs Simipour with Emboar, Simisage with Samurott or Simisear with Serperior. Use Electric, Flying or Ground attacks respectively against the monkey, then switch for the starter.",
       "foreshadowing_trainers": [
         149,
         150
@@ -2186,9 +2751,12 @@
             "Seed Bomb",
             "Play Rough"
           ],
-          "role": "Grass/Fighting answer (Hi Jump Kick, Seed Bomb) that demolishes Scrafty, Bouffalant & Simipour",
+          "role": "Use Hi Jump Kick against Bouffalant.",
           "source_enc_id": 107,
-          "ability": "Queenly Majesty"
+          "ability": "Queenly Majesty",
+          "matchups": {
+            "Bouffalant": "Hi Jump Kick"
+          }
         },
         {
           "species": "Poliwrath",
@@ -2199,10 +2767,13 @@
             "Liquidation",
             "Bulldoze"
           ],
-          "role": "Water/Fighting answer (Drain Punch, Liquidation) that demolishes Emboar, Bouffalant & Scrafty",
+          "role": "Use Drain Punch against Scrafty.",
           "source_enc_id": 44,
           "ability": "Water Absorb",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Scrafty": "Drain Punch"
+          }
         },
         {
           "species": "Electivire",
@@ -2213,12 +2784,20 @@
             "ThunderPunch",
             "Bulldoze"
           ],
-          "role": "Electric/Fighting answer (Close Combat, ThunderPunch) that breaks through Bouffalant, Emboar & Scrafty",
+          "role": "Use ThunderPunch against Unfezant on all three teams.",
           "source_enc_id": 109,
           "ability": "Iron Fist",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Unfezant": "ThunderPunch"
+          }
         }
-      ]
+      ],
+      "starter_variants": [
+        379,
+        380
+      ],
+      "preview_move": "Tailwind"
     },
     {
       "name": "Sage Zinzolin (Opelucid Siege)",
@@ -2231,25 +2810,28 @@
       },
       "gimmick": "Snow + Aurora Veil Ice rush (Light Clay Abomasnow, Boots Cryogonal, Sitrus Cetitan, Focus Sash Weavile Ace)",
       "prep": "Bring Fire, Fighting, or Steel STAB plus Brick Break or priority to deny Aurora Veil and break Sash Weavile.",
-      "strategy_plan": "Lead with Fire or Steel STAB to OHKO Abomasnow before Aurora Veil goes up, shatter Cryogonal and Cetitan with physical Fighting/Fire/Rock moves, and hold priority for Focus Sash Weavile.",
+      "strategy_plan": "Lead with Fire or Steel STAB to pressure Abomasnow before Aurora Veil goes up, shatter Cryogonal and Cetitan with physical Fighting/Fire/Rock moves, and hold priority for Focus Sash Weavile.",
       "foreshadowing_trainers": [
-        381,
-        382
+        704
       ],
       "intended_solutions": [
         {
           "species": "Beartic",
           "tier": 1,
-          "source": "Route 7 (Main) (enc_111)",
+          "source": "Route 7 (Main) (enc_111, winter shimmering grass — Cubchoo)",
           "moves": [
             "Superpower",
             "Rock Slide",
             "Thrash"
           ],
-          "role": "Ice/Fighting answer (Superpower, Rock Slide) that demolishes Weavile, Abomasnow & Cetitan",
+          "role": "Use Superpower against Weavile.",
           "source_enc_id": 111,
           "ability": "Slush Rush",
-          "tm": "TM80"
+          "tm": "TM80",
+          "season": "winter",
+          "matchups": {
+            "Weavile": "Superpower"
+          }
         },
         {
           "species": "Drednaw",
@@ -2260,10 +2842,13 @@
             "Rock Slide",
             "Liquidation"
           ],
-          "role": "Water/Fighting answer (Superpower, Rock Slide) that demolishes Weavile, Abomasnow & Cetitan",
+          "role": "Use Superpower against Cetitan.",
           "source_enc_id": 122,
           "ability": "Strong Jaw",
-          "tm": "TM80"
+          "tm": "TM80",
+          "matchups": {
+            "Cetitan": "Superpower"
+          }
         },
         {
           "species": "Tinkaton",
@@ -2274,12 +2859,33 @@
             "Brick Break",
             "Play Rough"
           ],
-          "role": "Fairy/Steel answer (Gigaton Hammer, Brick Break) that demolishes Weavile, Abomasnow & Cetitan",
+          "role": "Use Gigaton Hammer against Abomasnow.",
           "source_enc_id": 22,
           "ability": "Mold Breaker",
-          "tm": "TM31"
+          "tm": "TM31",
+          "matchups": {
+            "Abomasnow": "Gigaton Hammer"
+          }
+        },
+        {
+          "species": "Lucario",
+          "tier": 1,
+          "tm": "TM75",
+          "moves": [
+            "Close Combat",
+            "ExtremeSpeed",
+            "Aura Sphere"
+          ],
+          "source_enc_id": 45,
+          "source": "Floccesy Ranch (Inner) (enc_45, catch Riolu)",
+          "role": "Close Combat pressures Ice types. Use Extreme Speed after breaking a Focus Sash. Use Close Combat against Weavile.",
+          "matchups": {
+            "Weavile": "Close Combat"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Outside winter, look for the Tinkaton line in Chargestone Cave or the Lucario line at the Ranch.",
+      "preview_move": "Blizzard"
     },
     {
       "name": "Shadow Triad (Opelucid Ambush)",
@@ -2291,7 +2897,7 @@
         "Normal": 583
       },
       "gimmick": "High-speed mixed Dark/Poison/Steel ambush (Focus Sash Sneasler, Eviolite Bisharp, Focus Sash Zoroark, Weavile Ace)",
-      "prep": "Pack Ground and Fighting STAB plus a bulky Fairy or Steel pivot to survive Mega Absol and Sucker Punch mindgames.",
+      "prep": "Use Ground against Sneasler and Fighting against Bisharp. Keep a bulky Steel type for Weavile.",
       "strategy_plan": "Break Sash Sneasler with Psychic or Ground moves, punish 4x Fighting-weak Bisharp and Weavile immediately, and use Fairy or Fighting STAB to shut down Zoroark.",
       "foreshadowing_trainers": [
         381,
@@ -2307,9 +2913,12 @@
             "Play Rough",
             "Bounce"
           ],
-          "role": "Grass/Fighting answer (Hi Jump Kick, Play Rough) that demolishes Bisharp, Weavile & Sneasler",
+          "role": "Use Hi Jump Kick against Bisharp.",
           "source_enc_id": 107,
-          "ability": "Queenly Majesty"
+          "ability": "Queenly Majesty",
+          "matchups": {
+            "Bisharp": "Hi Jump Kick"
+          }
         },
         {
           "species": "Electivire",
@@ -2320,10 +2929,13 @@
             "Bulldoze",
             "Fire Punch"
           ],
-          "role": "Electric/Fighting answer (Close Combat, Bulldoze) that demolishes Bisharp, Weavile & Sneasler",
+          "role": "Use Close Combat against Weavile.",
           "source_enc_id": 109,
           "ability": "Iron Fist",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Weavile": "Close Combat"
+          }
         },
         {
           "species": "Scrafty",
@@ -2334,12 +2946,16 @@
             "Crunch",
             "Incinerate"
           ],
-          "role": "Dark/Fighting answer (Hi Jump Kick, Crunch) that demolishes Bisharp, Weavile & Zoroark",
+          "role": "Use Hi Jump Kick against Zoroark.",
           "source_enc_id": 104,
           "ability": "Intimidate",
-          "tm": "TM59"
+          "tm": "TM59",
+          "matchups": {
+            "Zoroark": "Hi Jump Kick"
+          }
         }
-      ]
+      ],
+      "preview_move": "Sucker Punch"
     },
     {
       "name": "Sage Zinzolin (Plasma Frigate Bridge)",
@@ -2354,23 +2970,25 @@
       "prep": "Pack both physical Fighting/Rock and special Fire/Steel attackers so Avalugg high Defense never walls your team.",
       "strategy_plan": "Drop Abomasnow Turn 1 with Fire STAB to stop Veil, melt Avalugg on the special side with Fire/Fighting moves, and check Cetitan and Life Orb Weavile with Steel or Fighting priority.",
       "foreshadowing_trainers": [
-        308,
-        309
+        584
       ],
       "intended_solutions": [
         {
           "species": "Magmortar",
           "tier": 1,
-          "source": "Route 7 (Main) (enc_111)",
+          "source": "Reversal Mountain (Interior 1) (enc_49, shimmering grass — Magmar)",
           "moves": [
             "Overheat",
             "Focus Blast",
             "Rock Slide"
           ],
-          "role": "Fire answer (Overheat, Focus Blast) that demolishes Abomasnow, Weavile & Avalugg",
-          "source_enc_id": 111,
+          "role": "Use Overheat against Abomasnow.",
+          "source_enc_id": 49,
           "ability": "Mega Launcher",
-          "tm": "TM50"
+          "tm": "TM50",
+          "matchups": {
+            "Abomasnow": "Overheat"
+          }
         },
         {
           "species": "Crabmnable",
@@ -2381,26 +2999,50 @@
             "Stone Edge",
             "Ice Hammer"
           ],
-          "role": "Fighting/Ice answer (Close Combat, Stone Edge) that demolishes Weavile, Abomasnow & Avalugg",
+          "role": "Use Close Combat against Cetitan.",
           "source_enc_id": 93,
           "ability": "Iron Fist",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Cetitan": "Close Combat"
+          }
         },
         {
           "species": "Salazzle",
           "tier": 1,
           "source": "Reversal Mountain (Caldera 1) (enc_48)",
           "moves": [
-            "Overheat",
-            "Sludge Wave",
-            "Dragon Pulse"
+            "Flamethrower",
+            "Sludge Bomb",
+            "Encore"
           ],
-          "role": "Poison/Fire answer (Overheat, Sludge Wave) that demolishes Abomasnow, Avalugg & Cetitan",
+          "role": "Use level-up Flamethrower against Abomasnow and Avalugg. Encore punishes a support turn.",
           "source_enc_id": 48,
           "ability": "Corrosion",
-          "tm": "TM50"
+          "matchups": {
+            "Abomasnow": "Flamethrower"
+          }
+        },
+        {
+          "species": "Magnezone",
+          "tier": 1,
+          "source": "Virbank Complex (Outer) (enc_46, catch Magnemite)",
+          "moves": [
+            "Discharge",
+            "Flash Cannon",
+            "Thunder Wave"
+          ],
+          "ability": "Analytic",
+          "tm": "TM72",
+          "role": "Use Steel attacks on the Ice types. Beware of Ground coverage. Use Flash Cannon against Weavile.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Weavile": "Flash Cannon"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "A Magnemite from Virbank can supply Steel damage if the Reversal Mountain roll misses.",
+      "preview_move": "Aurora Veil"
     },
     {
       "name": "Shadow Triad (Plasma Frigate Deck)",
@@ -2411,8 +3053,8 @@
       "trainer_ids": {
         "Normal": 348
       },
-      "gimmick": "Frigate Deck 4-mon ninja squad (Focus Sash Sneasler, Focus Sash Accelgor, Eviolite Bisharp, Leftovers Malamar Ace)",
-      "prep": "Bring Fire STAB for Scizor, Fighting/Ground for Kingambit & Sneasler, and a Bug or Fairy attacker to nuke 4x-weak Malamar.",
+      "gimmick": "Three consecutive teams open with Focus Sash Sneasler, Focus Sash Ninjask and Leftovers Sableye.",
+      "prep": "Bring Fire attacks for Accelgor and Escavalier, Fighting for Bisharp, Bug for Malamar and Dark for the final Ghost squad.",
       "strategy_plan": "Stop Contrary Malamar before Superpower snowballs using Bug or Fairy STAB, clear Accelgor with priority or Fire/Flying moves, and punish Sneasler and Bisharp with Ground and Fighting coverage.",
       "foreshadowing_trainers": [
         308,
@@ -2428,24 +3070,37 @@
             "Focus Blast",
             "Draco Meteor"
           ],
-          "role": "Fire/Dragon answer (Overheat, Focus Blast) that demolishes Bisharp & Accelgor",
+          "role": "In the first two battles, use Focus Blast against Bisharp.",
           "source_enc_id": 49,
           "ability": "Solar Power",
-          "tm": "TM50"
+          "tm": "TM50",
+          "matchups": {
+            "Bisharp": "Focus Blast"
+          },
+          "applies_to": [
+            "Normal",
+            "Phase-2"
+          ]
         },
         {
           "species": "Houndoom",
           "tier": 1,
-          "source": "Virbank Complex (Outer) (enc_47)",
+          "source": "Virbank Complex (Inner) (enc_47)",
           "moves": [
             "Overheat",
             "Scorching Sands",
             "Dark Pulse"
           ],
-          "role": "Dark/Fire answer (Overheat, Scorching Sands) that breaks through Accelgor, Bisharp & Sneasler",
+          "role": "Save Dark Pulse for Gengar in the third battle.",
           "source_enc_id": 47,
           "ability": "Flash Fire",
-          "tm": "TM50"
+          "tm": "TM50",
+          "matchups": {
+            "Gengar": "Dark Pulse"
+          },
+          "applies_to": [
+            "Phase-3"
+          ]
         },
         {
           "species": "Salazzle",
@@ -2456,12 +3111,44 @@
             "Sludge Wave",
             "Dragon Pulse"
           ],
-          "role": "Poison/Fire answer (Overheat, Sludge Wave) that breaks through Accelgor & Bisharp",
+          "role": "In the first two battles, use Overheat against Accelgor.",
           "source_enc_id": 48,
           "ability": "Corrosion",
-          "tm": "TM50"
+          "tm": "TM50",
+          "matchups": {
+            "Accelgor": "Overheat"
+          },
+          "applies_to": [
+            "Normal",
+            "Phase-2"
+          ]
+        },
+        {
+          "species": "Arcanine",
+          "tier": 1,
+          "source": "Virbank Complex (Outer) (enc_46)",
+          "moves": [
+            "Flame Wheel",
+            "Fire Fang",
+            "Reversal"
+          ],
+          "role": "Use Fire Fang against Escavalier in the second battle.",
+          "source_enc_id": 46,
+          "ability": "Intimidate",
+          "matchups": {
+            "Escavalier": "Fire Fang"
+          },
+          "applies_to": [
+            "Phase-2"
+          ]
         }
-      ]
+      ],
+      "first_encounter_tip": "Houndour and Growlithe share the Virbank roll. Save a separate Reversal Mountain encounter for a Fire attacker.",
+      "followup_trainers": [
+        498,
+        499
+      ],
+      "preview_move": "U-turn"
     },
     {
       "name": "Rival Hugh #5 (Victory Road)",
@@ -2472,9 +3159,9 @@
       "trainer_ids": {
         "Normal": 684
       },
-      "gimmick": "Full 6-mon Victory Road exam featuring Mega Scrafty & Choice Scarf Boltund (Unfezant, Sash Simipour, AV Bouffalant, Scarf Boltund, Mega Scrafty, Life Orb Starter Ace Lv 59)",
+      "gimmick": "Full 6-mon Victory Road exam featuring Mega Scrafty & Choice Scarf Boltund (Unfezant, Simipour, Simisage or Simisear, AV Bouffalant, Scarf Boltund, Mega Scrafty, Life Orb Starter Ace Lv 59)",
       "prep": "Heal at Victory Road Medic before the grove bridge and pack Fairy/Flying STAB for Mega Scrafty plus a Ground pivot for Scarf Boltund.",
-      "strategy_plan": "Absorb Choice Scarf Boltund with a Ground-type, break Bouffalant with Fighting STAB, use 4x-effective Fairy moves to delete Mega Scrafty cleanly, and finish Hugh’s Life Orb starter with your primary counter.",
+      "strategy_plan": "Switch a Ground type into Boltund’s Electric attacks. Save Fairy coverage for Mega Scrafty. Hugh pairs Simipour with Emboar, Simisage with Samurott or Simisear with Serperior. Use Electric, Flying or Ground attacks respectively against the monkey, then switch for the starter.",
       "foreshadowing_trainers": [
         308,
         309
@@ -2489,10 +3176,13 @@
             "Hammer Arm",
             "Stone Edge"
           ],
-          "role": "Ground/Ghost answer (Headlong Rush, Hammer Arm) that breaks through Boltund, Bouffalant & Emboar",
+          "role": "Use Stone Edge against Unfezant. A miss can leave Golurk exposed.",
           "source_enc_id": 31,
           "ability": "Iron Fist",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Unfezant": "Stone Edge"
+          }
         },
         {
           "species": "Breloom",
@@ -2503,10 +3193,13 @@
             "Power Whip",
             "Bulldoze"
           ],
-          "role": "Grass/Fighting answer (Superpower, Power Whip) that breaks through Boltund, Bouffalant & Emboar",
+          "role": "Use Superpower against Bouffalant. Sap Sipper absorbs Power Whip and raises its Attack.",
           "source_enc_id": 72,
           "ability": "Technician",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Bouffalant": "Superpower"
+          }
         },
         {
           "species": "Swampert",
@@ -2515,13 +3208,23 @@
           "moves": [
             "Headlong Rush",
             "Wave Crash",
-            "Hammer Arm"
+            "Hammer Arm",
+            "Protect"
           ],
-          "role": "Water/Ground answer (Headlong Rush, Wave Crash) that demolishes Emboar, Boltund & Bouffalant",
+          "role": "Use Headlong Rush against Boltund. Use Protect to scout a Choice lock.",
           "source_enc_id": 21,
-          "ability": "Swift Swim"
+          "ability": "Swift Swim",
+          "matchups": {
+            "Boltund": "Headlong Rush"
+          }
         }
-      ]
+      ],
+      "starter_variants": [
+        685,
+        686
+      ],
+      "first_encounter_tip": "Treat Victory Road as one roll. Keep the Chargestone Cave Swampert line in reserve.",
+      "preview_move": "U-turn"
     },
     {
       "name": "Lt. Surge (Virbank Gym Cameo)",
@@ -2533,11 +3236,10 @@
         "Normal": 822
       },
       "gimmick": "Fast early Electric duo inside Virbank Gym (Voltorb Lv 16, Pikachu Lv 16)",
-      "prep": "Bring a Ground-type from Virbank Complex or Route 20 (or a bulky Grass-type) to completely blank Electric STAB.",
-      "strategy_plan": "Ground-types wall both Voltorb and Pikachu while hitting both super-effectively with Mud-Slap/Bulldoze; Grass-types also resist Electric moves cleanly.",
+      "prep": "Use Route 20 Lechonk to block Electric attacks. Keep a Grass type ready for Pikachu.",
+      "strategy_plan": "Use Mud Shot on Voltorb. SonicBoom still deals fixed damage. Pikachu carries Grass Knot and Brick Break. Both hit Lechonk super effectively. Sewaddle resists both moves.",
       "foreshadowing_trainers": [
-        171,
-        172
+        175
       ],
       "intended_solutions": [
         {
@@ -2549,9 +3251,12 @@
             "Covet",
             "Disarming Voice"
           ],
-          "role": "Normal/Ground answer (Mud Shot, Covet) that demolishes Voltorb & Pikachu",
+          "role": "Use Mud Shot against Voltorb. Switch Lechonk out against Pikachu to avoid Grass Knot and Brick Break.",
           "source_enc_id": 129,
-          "ability": "Thick Fat"
+          "ability": "Thick Fat",
+          "matchups": {
+            "Voltorb": "Mud Shot"
+          }
         },
         {
           "species": "Sunkern",
@@ -2559,12 +3264,15 @@
           "source": "Route 20 (enc_129)",
           "moves": [
             "Mega Drain",
-            "Razor Leaf",
+            "Leech Seed",
             "Ember"
           ],
-          "role": "Grass/Fire answer (Mega Drain, Razor Leaf) that punishes Voltorb",
+          "role": "Seed Voltorb and recover with Mega Drain while resisting Electric attacks. Use Ember against Voltorb.",
           "source_enc_id": 129,
-          "ability": "Chlorophyll"
+          "ability": "Chlorophyll",
+          "matchups": {
+            "Voltorb": "Ember"
+          }
         },
         {
           "species": "Sewaddle",
@@ -2575,11 +3283,16 @@
             "Bug Bite",
             "Tackle"
           ],
-          "role": "Bug/Grass wallbreaker (Razor Leaf, Bug Bite) trading cleanly into Voltorb & Pikachu",
+          "role": "Resist Electric attacks and use Razor Leaf against Pikachu for neutral damage.",
           "source_enc_id": 129,
-          "ability": "Sharpness"
+          "ability": "Sharpness",
+          "neutral_matchups": {
+            "Pikachu": "Razor Leaf"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Route 20 gives one roll. Keep a healthy Floccesy Ranch Mareep for Electric resistance and use a Cheri Berry.",
+      "preview_move": "Quick Attack"
     },
     {
       "name": "Dawn (Pokéstar Studios Cameo)",
@@ -2591,44 +3304,49 @@
         "Normal": 867
       },
       "gimmick": "Fast mixed Sinnoh trio (Pachirisu Lv 19, Quilava Lv 19, Guts Taillow Ace Lv 21)",
-      "prep": "Bring a Rock or Ground-type to wall Taillow and punish Quilava and Pachirisu at the same time.",
-      "strategy_plan": "Lead with a Ground or Rock attacker to answer Pachirisu and Quilava without taking heavy damage, then resist Taillow Normal/Flying STAB with Rock or Steel and KO with Rock or Electric moves.",
+      "prep": "Use Route 20 Lechonk against Pachirisu. Keep Magnemite away from Quilava and save it for Taillow.",
+      "strategy_plan": "Lechonk’s Ground typing stops Nuzzle. Use Mud Shot on Pachirisu and Quilava. Switch Magnemite into Taillow’s Flying or Normal attacks.",
       "foreshadowing_trainers": [
-        178,
-        179
+        166
       ],
       "intended_solutions": [
         {
-          "species": "Drilbur",
+          "species": "Lechonk",
           "tier": 1,
-          "source": "Relic Passage (Castelia Side) (enc_81)",
+          "source": "Route 20 (enc_129)",
           "moves": [
-            "Rapid Spin",
-            "Dig",
-            "Metal Claw"
+            "Mud Shot",
+            "Covet",
+            "Disarming Voice"
           ],
-          "role": "Ground answer (Rapid Spin, Dig) that breaks through Pachirisu & Quilava",
-          "source_enc_id": 81,
-          "ability": "Sand Rush"
+          "role": "Ground typing blocks Nuzzle. Mud Shot hits Pachirisu and Quilava.",
+          "source_enc_id": 129,
+          "ability": "Thick Fat",
+          "ready_level": 16,
+          "matchups": {
+            "Quilava": "Mud Shot"
+          }
         },
         {
-          "species": "Steelix",
+          "species": "Magnemite",
           "tier": 1,
-          "source": "Relic Passage (Castelia Side) (enc_81)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
-            "Bulldoze",
-            "Rock Tomb",
-            "Gyro Ball"
+            "Magnet Bomb",
+            "Spark",
+            "Light Screen"
           ],
-          "role": "Steel/Ground answer (Bulldoze, Rock Tomb) that breaks through Pachirisu, Quilava & Taillow",
-          "source_enc_id": 81,
-          "ability": "Sheer Force",
-          "tm": "TM39"
+          "ability": "Analytic",
+          "role": "Resist Taillow’s attacks and answer with Spark. Avoid Quilava.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Taillow": "Spark"
+          }
         },
         {
           "species": "Glimmet",
           "tier": 1,
-          "source": "Virbank Complex (Outer) (enc_47)",
+          "source": "Virbank Complex (Inner) (enc_47)",
           "moves": [
             "AncientPower",
             "Acid Spray",
@@ -2637,9 +3355,31 @@
           "role": "Rock/Poison answer (AncientPower, Acid Spray) that punishes Taillow",
           "source_enc_id": 47,
           "ability": "Toxic Debris",
-          "tm": "TM39"
+          "tm": "TM39",
+          "matchups": {
+            "Taillow": "AncientPower"
+          }
+        },
+        {
+          "species": "Mareep",
+          "tier": 1,
+          "source": "Floccesy Ranch (Inner) (enc_45)",
+          "moves": [
+            "Thunder Wave",
+            "Growl",
+            "ThunderShock"
+          ],
+          "ability": "Electric Surge",
+          "role": "Use Electric damage against Taillow. Avoid giving it a status boost. Use ThunderShock against Taillow.",
+          "source_enc_id": 45,
+          "matchups": {
+            "Taillow": "ThunderShock"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Take one Virbank roll for Magnemite or Glimmet. Route 20 Lechonk and Floccesy Ranch Mareep give separate chances.",
+      "preview_move": "Nuzzle",
+      "arrival_tip": "The listed sets work at Lv 18 after Roxie. Lechonk has its listed moves by Lv 16."
     },
     {
       "name": "Valerie (Old Nimbasa Gym Cameo)",
@@ -2654,8 +3394,7 @@
       "prep": "Bring Poison, Steel, and Fire/Ground coverage — Fire + Steel/Poison cleanly answers Oddish, Sylveon, and Mawile.",
       "strategy_plan": "Clear Oddish and Mawile with Fire STAB and break Sylveon with physical Steel or Poison moves to claim the Mawilite cleanly.",
       "foreshadowing_trainers": [
-        148,
-        207
+        154
       ],
       "intended_solutions": [
         {
@@ -2667,10 +3406,13 @@
             "Flame Wheel",
             "Bulldoze"
           ],
-          "role": "Fire answer (Fire Fang, Flame Wheel) that breaks through Mega Mawile & Oddish",
+          "role": "Use Fire Fang against Mawile.",
           "source_enc_id": 46,
           "ability": "Intimidate",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Mawile": "Fire Fang"
+          }
         },
         {
           "species": "Scovillain",
@@ -2681,9 +3423,12 @@
             "Zen Headbutt",
             "Bullet Seed"
           ],
-          "role": "Grass/Fire answer (Flamethrower, Zen Headbutt) that breaks through Mega Mawile & Oddish",
+          "role": "Use Flamethrower against Mawile.",
           "source_enc_id": 125,
-          "ability": "Drought"
+          "ability": "Drought",
+          "matchups": {
+            "Mawile": "Flamethrower"
+          }
         },
         {
           "species": "Mawile",
@@ -2691,15 +3436,19 @@
           "source": "Relic Passage (Castelia Side) (enc_81)",
           "moves": [
             "Metal Claw",
-            "Incinerate",
-            "Brick Break"
+            "Incinerate"
           ],
-          "role": "Steel/Fairy answer (Metal Claw, Incinerate) that breaks through Mega Mawile, Oddish & Sylveon",
+          "role": "Use Metal Claw against Sylveon.",
           "source_enc_id": 81,
           "ability": "Intimidate",
-          "tm": "TM59"
+          "tm": "TM59",
+          "optional_tm": "TM31",
+          "matchups": {
+            "Sylveon": "Metal Claw"
+          }
         }
-      ]
+      ],
+      "preview_move": "Draining Kiss"
     },
     {
       "name": "Wattson (Nimbasa City Cameo)",
@@ -2711,8 +3460,8 @@
         "Normal": 833
       },
       "gimmick": "Electric/Psychic Manectite duel (Chingling Lv 26, Elekid Lv 27, Manectric Ace Lv 28)",
-      "prep": "Any Desert Resort Ground-type (Krokorok, Vibrava, Excadrill-line) shuts down Electabuzz and Manectric; pack Dark/Bug for Chingling.",
-      "strategy_plan": "Drop Chingling with Dark or Bug STAB so it cannot set support, then sweep Electabuzz and Manectric with Ground STAB to win the Manectite.",
+      "prep": "Use Sandile’s Crunch against Chingling. Aim Ground moves at Elekid and Manectric. Chingling has Levitate.",
+      "strategy_plan": "Chingling sets screens while Elekid attacks. Sandile learns Crunch at Lv 28. Protect it from Brick Break and Ice Punch.",
       "foreshadowing_trainers": [
         148,
         207
@@ -2726,9 +3475,12 @@
             "Dig",
             "Take Down"
           ],
-          "role": "Ground answer (Dig, Take Down) that breaks through Chingling, Elekid & Mega Manectric",
+          "role": "Use Dig against Elekid. Watch for Ice Punch on the turn you surface.",
           "source_enc_id": 10,
-          "ability": "Sand Stream"
+          "ability": "Sand Stream",
+          "matchups": {
+            "Elekid": "Dig"
+          }
         },
         {
           "species": "Oinkologne",
@@ -2739,25 +3491,33 @@
             "Take Down",
             "Disarming Voice"
           ],
-          "role": "Normal/Ground answer (Dig, Take Down) that breaks through Chingling, Elekid & Mega Manectric",
+          "role": "Use Dig against Manectric. Thick Fat softens Ice Punch and Flamethrower.",
           "source_enc_id": 129,
-          "ability": "Thick Fat"
+          "ability": "Thick Fat",
+          "matchups": {
+            "Manectric": "Dig"
+          }
         },
         {
-          "species": "Gabite",
+          "species": "Sandile",
           "tier": 1,
           "source": "Desert Resort (Inner) (enc_11)",
           "moves": [
             "Bulldoze",
-            "Dual Chop",
-            "Take Down"
+            "Crunch",
+            "Sand Tomb"
           ],
-          "role": "Dragon/Ground answer (Bulldoze, Dual Chop) that breaks through Chingling, Elekid & Mega Manectric",
+          "ability": "Intimidate",
+          "role": "Crunch threatens Chingling. Reflect reduces the damage. Intimidate weakens Elekid, but beware Brick Break. Bulldoze also hits your partner.",
           "source_enc_id": 11,
-          "ability": "Rough Skin",
-          "tm": "TM78"
+          "matchups": {
+            "Chingling": "Crunch"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Pick one Desert Resort line and keep the Route 20 option in reserve.",
+      "preview_move": "Light Screen",
+      "pair_plan": "Chingling sets screens while Elekid attacks. Sandile learns Crunch at Lv 28. Protect it from Brick Break and Ice Punch."
     },
     {
       "name": "Clemont (Route 6 Cameo)",
@@ -2777,17 +3537,20 @@
       ],
       "intended_solutions": [
         {
-          "species": "Rhyperior",
+          "species": "Arcanine",
           "tier": 1,
-          "source": "Relic Castle (Chamber 1) (enc_14)",
+          "source": "Virbank Complex (Outer) (enc_46)",
           "moves": [
-            "Rock Wrecker",
-            "Hammer Arm",
-            "Poison Jab"
+            "Flame Wheel",
+            "Fire Fang",
+            "Reversal"
           ],
-          "role": "Ground/Rock answer (Rock Wrecker, Hammer Arm) that breaks through Emolga, Heliolisk & Quilladin",
-          "source_enc_id": 14,
-          "ability": "Solid Rock"
+          "role": "Fire Fang hits Quilladin. Expect Iron Barbs damage and avoid Heliolisk’s Surf.",
+          "source_enc_id": 46,
+          "ability": "Intimidate",
+          "matchups": {
+            "Quilladin": "Fire Fang"
+          }
         },
         {
           "species": "Mamoswine",
@@ -2798,10 +3561,13 @@
             "Rock Slide",
             "Bulldoze"
           ],
-          "role": "Ice/Ground answer (Ice Fang, Rock Slide) that breaks through Emolga, Heliolisk & Quilladin",
+          "role": "Use Ice Fang against Emolga. Avoid switching into Energy Ball.",
           "source_enc_id": 21,
           "ability": "Thick Fat",
-          "tm": "TM80"
+          "tm": "TM80",
+          "matchups": {
+            "Emolga": "Ice Fang"
+          }
         },
         {
           "species": "Sawsbuck",
@@ -2812,11 +3578,15 @@
             "Jump Kick",
             "Megahorn"
           ],
-          "role": "Normal/Grass answer (Horn Leech, Jump Kick) that breaks through Heliolisk & Quilladin",
+          "role": "Use Jump Kick against Heliolisk.",
           "source_enc_id": 108,
-          "ability": "Chlorophyll"
+          "ability": "Chlorophyll",
+          "matchups": {
+            "Heliolisk": "Jump Kick"
+          }
         }
-      ]
+      ],
+      "preview_move": "Volt Switch"
     },
     {
       "name": "Korrina (Mistralton City Cameo)",
@@ -2828,8 +3598,8 @@
         "Normal": 869
       },
       "gimmick": "High-tempo Fighting/Dragon runway duel (Hawlucha Lv 38, Pangoro Lv 38, Hakamo-o Ace Lv 39)",
-      "prep": "Fairy-types dominate this entire squad — hitting Hawlucha, 4x-weak Pangoro, and 4x-weak Hakamo-o super-effectively.",
-      "strategy_plan": "Lead with Electric or Fairy STAB to burst Hawlucha before Unburden activates, then sweep Pangoro and Hakamo-o cleanly with Fairy or Flying STAB.",
+      "prep": "Bring Electric coverage for Hawlucha and a special Fairy attack for Hakamo-o.",
+      "strategy_plan": "Beware of Poison Jab from Hawlucha and Bullet Punch from Pangoro. Use Moonblast to bypass the Defense boosts from Iron Defense on Hakamo-o.",
       "foreshadowing_trainers": [
         149,
         150
@@ -2844,9 +3614,12 @@
             "Hyper Voice",
             "Dazzling Gleam"
           ],
-          "role": "Normal/Fairy answer (Moonblast, Hyper Voice) that demolishes Hakamo-o, Pangoro & Hawlucha",
+          "role": "Use Moonblast against Hakamo-o.",
           "source_enc_id": 1,
-          "ability": "Pixilate"
+          "ability": "Pixilate",
+          "matchups": {
+            "Hakamo-o": "Moonblast"
+          }
         },
         {
           "species": "Lilligant",
@@ -2857,26 +3630,34 @@
             "Energy Ball",
             "Round"
           ],
-          "role": "Grass/Fairy answer (Alluring Voice, Energy Ball) that demolishes Hakamo-o, Pangoro & Hawlucha",
+          "role": "Use Alluring Voice against Pangoro. Bullet Punch has priority.",
           "source_enc_id": 125,
           "ability": "Chlorophyll",
-          "tm": "TM48"
+          "tm": "TM48",
+          "matchups": {
+            "Pangoro": "Alluring Voice"
+          }
         },
         {
-          "species": "Slurpuff",
+          "species": "Magnezone",
           "tier": 1,
-          "source": "Castelia Park (enc_1)",
+          "source": "Virbank Complex (Outer) (enc_46, catch Magnemite)",
           "moves": [
-            "Play Rough",
-            "Facade",
-            "Energy Ball"
+            "Discharge",
+            "Flash Cannon",
+            "Thunder Wave"
           ],
-          "role": "Fairy answer (Play Rough, Facade) that demolishes Hakamo-o, Pangoro & Hawlucha",
-          "source_enc_id": 1,
-          "ability": "Unburden",
-          "tm": "TM42"
+          "ability": "Analytic",
+          "tm": "TM72",
+          "role": "Resist Acrobatics and use Discharge against Hawlucha. Avoid Close Combat and watch for Unburden if its berry activates.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Hawlucha": "Discharge"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Castelia Park gives one roll. Keep Pledge Grove or Route 16 available for the Lilligant line.",
+      "preview_move": "Close Combat"
     },
     {
       "name": "Misty (Undella Waterfront Cameo)",
@@ -2889,7 +3670,7 @@
       },
       "gimmick": "Rain-boosted Water/Fairy Gyaradosite duel (Politoed Lv 43, Primarina Lv 43, Gyarados Ace Lv 45)",
       "prep": "Bring Electric and Grass STAB (especially Freeze-Dry or Poison/Electric coverage) to punish Politoed Rain and 4x-weak Gyarados.",
-      "strategy_plan": "Pressure Drizzle Politoed and Primarina with Electric or Grass/Poison moves, and keep an Electric-type healthy to OHKO Gyarados before Dragon Dance snowballs.",
+      "strategy_plan": "Pressure Drizzle Politoed and Primarina with Electric or Grass/Poison moves, and keep an Electric-type healthy to pressure Gyarados before Dragon Dance snowballs. Cloud Nine Psyduck from Floccesy Ranch suppresses rain while on the field.",
       "foreshadowing_trainers": [
         149,
         150
@@ -2904,9 +3685,12 @@
             "Energy Ball",
             "Bug Buzz"
           ],
-          "role": "Bug/Electric answer (Zap Cannon, Energy Ball) that demolishes Mega Gyarados, Politoed & Primarina",
+          "role": "Use Zap Cannon against Gyarados. Its low accuracy makes this a risky play.",
           "source_enc_id": 20,
-          "ability": "Levitate"
+          "ability": "Levitate",
+          "matchups": {
+            "Gyarados": "Zap Cannon"
+          }
         },
         {
           "species": "Raichu",
@@ -2917,10 +3701,13 @@
             "Surf",
             "Round"
           ],
-          "role": "Electric answer (Thunder, Surf) that demolishes Mega Gyarados, Politoed & Primarina",
+          "role": "Use Thunder against Primarina.",
           "source_enc_id": 1,
           "ability": "Lightningrod",
-          "tm": "TM48"
+          "tm": "TM48",
+          "matchups": {
+            "Primarina": "Thunder"
+          }
         },
         {
           "species": "Klinklang",
@@ -2931,12 +3718,20 @@
             "Iron Head",
             "Facade"
           ],
-          "role": "Steel/Electric answer (Wild Charge, Iron Head) that demolishes Mega Gyarados, Politoed & Primarina",
+          "role": "Use Wild Charge against Gyarados.",
           "source_enc_id": 20,
           "ability": "Clear Body",
-          "tm": "TM42"
+          "tm": "TM42",
+          "matchups": {
+            "Gyarados": "Wild Charge"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Count Chargestone Cave once. Look for the Klink line at Virbank Complex instead.",
+      "support_species": [
+        "Psyduck"
+      ],
+      "preview_move": "Moonblast"
     },
     {
       "name": "Nessa (Humilau Boardwalk Cameo)",
@@ -2949,7 +3744,7 @@
       },
       "gimmick": "Drizzle Rain + Blastoisinite G showdown (Pelipper Lv 48, Golisopod Lv 48, Blastoise Ace Lv 50)",
       "prep": "Pack Electric STAB (4x on Pelipper, 2x on Golisopod and Blastoise) plus Rock or Fighting/Ground coverage for Blastoise Water/Steel typing.",
-      "strategy_plan": "OHKO Pelipper with Electric STAB on Turn 1, watch out for Golisopod First Impression priority, and break Blastoise with Electric, Ground, or Fighting moves.",
+      "strategy_plan": "Pelipper supplies rain for Golisopod. Protect the target of First Impression and pressure Pelipper with Electric attacks.",
       "foreshadowing_trainers": [
         308,
         309
@@ -2960,13 +3755,17 @@
           "tier": 1,
           "source": "Route 9 (Main) (enc_118)",
           "moves": [
-            "Zap Cannon",
+            "Thunderbolt",
             "Tri Attack",
             "Signal Beam"
           ],
-          "role": "Normal/Electric answer (Zap Cannon, Tri Attack) that demolishes Pelipper, Golisopod & Mega Blastoise",
+          "role": "Use Thunderbolt against Pelipper even if the rain ends.",
           "source_enc_id": 118,
-          "ability": "Adaptability"
+          "ability": "Adaptability",
+          "matchups": {
+            "Pelipper": "Thunderbolt"
+          },
+          "tm": "TM24"
         },
         {
           "species": "Jolteon",
@@ -2977,9 +3776,12 @@
             "Aura Sphere",
             "Hyper Voice"
           ],
-          "role": "Electric answer (Thunder, Aura Sphere) that demolishes Pelipper, Golisopod & Mega Blastoise",
+          "role": "While rain lasts, use Thunder against Blastoise.",
           "source_enc_id": 1,
-          "ability": "Volt Absorb"
+          "ability": "Volt Absorb",
+          "matchups": {
+            "Blastoise": "Thunder"
+          }
         },
         {
           "species": "Lanturn",
@@ -2990,11 +3792,16 @@
             "Scald",
             "Signal Beam"
           ],
-          "role": "Water/Electric answer (Thunder, Scald) that demolishes Pelipper, Golisopod & Mega Blastoise",
+          "role": "While rain lasts, use Thunder against Golisopod.",
           "source_enc_id": 44,
-          "ability": "Volt Absorb"
+          "ability": "Volt Absorb",
+          "matchups": {
+            "Golisopod": "Thunder"
+          }
         }
-      ]
+      ],
+      "preview_move": "U-turn",
+      "pair_plan": "Pelipper supplies rain for Golisopod. Protect the target of First Impression and pressure Pelipper with Electric attacks."
     },
     {
       "name": "Diantha (Shopping Mall Nine Cameo)",
@@ -3005,13 +3812,10 @@
       "trainer_ids": {
         "Normal": 857
       },
-      "gimmick": "Kalos Champion Gardevoirite showcase (Diancie Lv 44, Tyrantrum Lv 44, Gardevoir Ace Lv 46)",
-      "prep": "Steel-types shine here — hitting 4x-weak Diancie, Tyrantrum, and Gardevoir super-effectively while resisting Fairy and Rock STAB.",
-      "strategy_plan": "Delete Diancie immediately with Steel or Ground/Water STAB, answer Tyrantrum with Steel, Fighting, or Ice moves, and break Gardevoir with physical Steel, Ghost, or Poison attacks.",
-      "foreshadowing_trainers": [
-        381,
-        149
-      ],
+      "gimmick": "Diancie can spend its Power Herb to fire Meteor Beam on the first turn and raise Special Attack.",
+      "prep": "Lead with a Steel attack or use Protect to waste the Herb. Watch for Earth Power if you switch in a Steel type.",
+      "strategy_plan": "After the Herb is spent, Meteor Beam needs a charge turn. Use physical Steel attacks against the Fairy types. Try your prize on a Route 13 Solrock with SolarBeam at Lv 45 before Marlon. Rain halves SolarBeam damage.",
+      "foreshadowing_trainers": [],
       "intended_solutions": [
         {
           "species": "Tinkaton",
@@ -3020,12 +3824,16 @@
           "moves": [
             "Gigaton Hammer",
             "Play Rough",
-            "Bulldoze"
+            "Bulldoze",
+            "Encore"
           ],
-          "role": "Fairy/Steel answer (Gigaton Hammer, Play Rough) that demolishes Diancie, Mega Gardevoir & Tyrantrum",
+          "role": "Use Gigaton Hammer against Diancie. Avoid switching into Earth Power. Use Encore after a setup move.",
           "source_enc_id": 22,
           "ability": "Mold Breaker",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Diancie": "Gigaton Hammer"
+          }
         },
         {
           "species": "Aggron",
@@ -3036,10 +3844,13 @@
             "Bulldoze",
             "Stone Edge"
           ],
-          "role": "Steel answer (Iron Tail, Bulldoze) that demolishes Diancie, Mega Gardevoir & Tyrantrum",
+          "role": "Use Iron Tail against Gardevoir. Avoid switching into Mystical Fire.",
           "source_enc_id": 108,
           "ability": "Rock Head",
-          "tm": "TM78"
+          "tm": "TM78",
+          "matchups": {
+            "Gardevoir": "Iron Tail"
+          }
         },
         {
           "species": "Heatmor",
@@ -3050,12 +3861,25 @@
             "Cross Chop",
             "Stone Edge"
           ],
-          "role": "Fire/Steel answer (Iron Tail, Cross Chop) that demolishes Diancie, Mega Gardevoir & Tyrantrum",
+          "role": "Use Iron Tail against Gardevoir. Avoid switching into Focus Blast.",
           "source_enc_id": 49,
           "ability": "Flash Fire",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Gardevoir": "Iron Tail"
+          }
         }
-      ]
+      ],
+      "preview_dialogue": {
+        "bank": 562,
+        "line": 28,
+        "item": "Power Herb",
+        "move": "Meteor Beam"
+      },
+      "support_species": [
+        "Solrock"
+      ],
+      "arrival_tip": "Diantha warns you about Power Herb before you accept the battle. Protect blocks damage but Meteor Beam still raises Special Attack."
     },
     {
       "name": "Leon (Thawed Opelucid Cameo)",
@@ -3083,10 +3907,13 @@
             "Earthquake",
             "Power Whip"
           ],
-          "role": "Water/Flying answer (Wave Crash, Earthquake) that demolishes Rhyperior, Seismitoad & Aegislash",
+          "role": "Use Power Whip against Seismitoad.",
           "source_enc_id": 75,
           "ability": "Intimidate",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Seismitoad": "Power Whip"
+          }
         },
         {
           "species": "Bouffalant",
@@ -3097,10 +3924,13 @@
             "Head Charge",
             "Stone Edge"
           ],
-          "role": "Normal/Ground answer (Headlong Rush, Head Charge) that breaks through Aegislash, Mega Charizard & Rhyperior",
+          "role": "Use Headlong Rush against Aegislash. Avoid switching into Sacred Sword.",
           "source_enc_id": 145,
           "ability": "Reckless",
-          "tm": "TM71"
+          "tm": "TM71",
+          "matchups": {
+            "Aegislash": "Headlong Rush"
+          }
         },
         {
           "species": "Garchomp",
@@ -3111,12 +3941,17 @@
             "Outrage",
             "Crunch"
           ],
-          "role": "Dragon/Ground answer (Earthquake, Outrage) that breaks through Aegislash, Dragapult & Mega Charizard",
+          "role": "Use Earthquake against Aegislash.",
           "source_enc_id": 31,
           "ability": "Rough Skin",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Aegislash": "Earthquake"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Count Victory Road once. Keep Route 10 available for Bouffalant.",
+      "preview_move": "Hurricane"
     },
     {
       "name": "Former Champion Alder (Floccesy Town)",
@@ -3145,8 +3980,11 @@
             "Roost"
           ],
           "ability": "Gale Wings",
-          "role": "Fire/Flying priority breaker shredding Hawlucha, Mega Pinsir, and Kleavor cleanly",
-          "source_enc_id": 128
+          "role": "Fire/Flying priority breaker shredding Hawlucha, Mega Pinsir, and Kleavor cleanly. Use Flare Blitz against Pinsir.",
+          "source_enc_id": 128,
+          "matchups": {
+            "Pinsir": "Flare Blitz"
+          }
         },
         {
           "species": "Tyranitar",
@@ -3159,8 +3997,11 @@
           ],
           "ability": "Sand Stream",
           "tm": "TM26",
-          "role": "Bulky Rock/Dark wall crushing Volcarona, Mega Pinsir, and Kleavor",
-          "source_enc_id": 84
+          "role": "Bulky Rock/Dark wall crushing Volcarona, Mega Pinsir, and Kleavor. Use Stone Edge against Volcarona.",
+          "source_enc_id": 84,
+          "matchups": {
+            "Volcarona": "Stone Edge"
+          }
         },
         {
           "species": "Squawkbily",
@@ -3173,10 +4014,14 @@
           ],
           "ability": "Intimidate",
           "tm": "TM42",
-          "role": "Intimidate Flying pivot softening Hawlucha/Bouffalant and chunking Bug/Fighting threats",
-          "source_enc_id": 118
+          "role": "Intimidate Flying pivot softening Hawlucha/Bouffalant and chunking Bug/Fighting threats. Use Brave Bird against Hawlucha.",
+          "source_enc_id": 118,
+          "matchups": {
+            "Hawlucha": "Brave Bird"
+          }
         }
-      ]
+      ],
+      "preview_move": "Head Charge"
     },
     {
       "name": "Team Skull Boss Guzma (Dreamyard)",
@@ -3189,7 +4034,7 @@
       },
       "gimmick": "Alola Bug-type disruption & First Impression burst (Ariados, Masquerain, Sitrus Golisopod Ace Lv 66)",
       "prep": "Bring Rock, Fire, or Flying STAB plus a Rock/Steel/Flying resist to absorb Golisopod First Impression cleanly.",
-      "strategy_plan": "KO Ariados before Sticky Web goes up with Fire or Rock STAB, drop Masquerain with 4x Rock or Electric moves, and switch a resist into Golisopod Turn-1 First Impression before finishing it with Electric/Rock/Flying STAB.",
+      "strategy_plan": "Ariados has a Focus Sash. Use Taunt to stop Sticky Web or plan for the Speed drop. Masquerain is Bug/Water. Rock and Electric both deal 2× damage. Pivot a Bug resist into First Impression.",
       "foreshadowing_trainers": [
         31,
         32
@@ -3205,8 +4050,11 @@
             "Roost"
           ],
           "ability": "Gale Wings",
-          "role": "4x Bug resistance and priority Brave Bird cleanly sweep Ariados and Masquerain",
-          "source_enc_id": 128
+          "role": "Resist First Impression and pressure Ariados with Brave Bird. Expect Focus Sash and watch for Intimidate from Masquerain.",
+          "source_enc_id": 128,
+          "matchups": {
+            "Ariados": "Brave Bird"
+          }
         },
         {
           "species": "Magnezone",
@@ -3219,8 +4067,11 @@
           ],
           "ability": "Magnet Pull",
           "tm": "TM24",
-          "role": "Steel/Electric wall shrugging off First Impression and OHKOing Masquerain & Golisopod",
-          "source_enc_id": 46
+          "role": "Use Thunderbolt to pressure Masquerain and Golisopod without losing damage to Intimidate.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Masquerain": "Thunderbolt"
+          }
         },
         {
           "species": "Tyranitar",
@@ -3233,10 +4084,14 @@
           ],
           "ability": "Sand Stream",
           "tm": "TM26",
-          "role": "Heavy Rock STAB demolishes Guzma’s Bug core",
-          "source_enc_id": 84
+          "role": "Use Stone Edge against Masquerain. Watch for a miss.",
+          "source_enc_id": 84,
+          "matchups": {
+            "Masquerain": "Stone Edge"
+          }
         }
-      ]
+      ],
+      "preview_move": "Liquidation"
     },
     {
       "name": "Rival Silver #1 (Burned Tower)",
@@ -3264,10 +4119,13 @@
             "Thrash",
             "Earthquake"
           ],
-          "role": "Normal/Fighting answer (Superpower, Thrash) that demolishes Magnezone, Weavile & Feraligatr",
+          "role": "Use Superpower against Feraligatr.",
           "source_enc_id": 97,
           "ability": "Fluffy",
-          "tm": "TM26"
+          "tm": "TM26",
+          "matchups": {
+            "Feraligatr": "Superpower"
+          }
         },
         {
           "species": "Mienshao",
@@ -3280,7 +4138,10 @@
             "Knock Off"
           ],
           "ability": "Regenerator",
-          "role": "Fast Fighting breaker pressuring Weavile, Magnezone & Alakazam"
+          "role": "Fast Fighting breaker pressuring Weavile, Magnezone & Alakazam. Use Close Combat against Weavile.",
+          "matchups": {
+            "Weavile": "Close Combat"
+          }
         },
         {
           "species": "Pawmot",
@@ -3289,13 +4150,18 @@
           "moves": [
             "Close Combat",
             "Double Shock",
-            "Dig"
+            "Dig",
+            "Thunder Wave"
           ],
-          "role": "Electric/Fighting answer (Close Combat, Double Shock) that demolishes Magnezone, Weavile & Feraligatr",
+          "role": "Use Close Combat against Weavile. Use Thunder Wave to help slower teammates.",
           "source_enc_id": 8,
-          "ability": "Iron Fist"
+          "ability": "Iron Fist",
+          "matchups": {
+            "Weavile": "Close Combat"
+          }
         }
-      ]
+      ],
+      "preview_move": "Flash Cannon"
     },
     {
       "name": "Mother Beast Lusamine (Ultra Deep Sea)",
@@ -3308,7 +4174,7 @@
       },
       "gimmick": "Ultra Deep Sea climax led by Life Orb Nihilego (Bewear, Lilligant, Mismagius, Clefable, Life Orb Nihilego Ace Lv 66)",
       "prep": "Pack Steel, Ground, Fire, and Dark/Ghost coverage — Steel & Ground utterly shut down Clefable and 4x-Ground-weak Nihilego.",
-      "strategy_plan": "Pressure Bewear with Fairy/Psychic/Flying moves, roast Lilligant with Fire/Flying/Poison STAB, check Mismagius with Dark moves, break Clefable with Steel/Poison, and OHKO Nihilego with Ground STAB before Beast Boost triggers.",
+      "strategy_plan": "Pressure Bewear with Fairy/Psychic/Flying moves, roast Lilligant with Fire/Flying/Poison STAB, check Mismagius with Dark moves, break Clefable with Steel/Poison, and pressure Nihilego with Ground STAB before Beast Boost triggers.",
       "foreshadowing_trainers": [
         409,
         410
@@ -3325,8 +4191,11 @@
           ],
           "ability": "Aftermath",
           "tm": "TM52",
-          "role": "Fast Electric/Steel breaker pressuring Clefable and Nihilego",
-          "source_enc_id": 118
+          "role": "Fast Electric/Steel breaker pressuring Clefable and Nihilego. Use Steel Beam against Nihilego.",
+          "source_enc_id": 118,
+          "matchups": {
+            "Nihilego": "Steel Beam"
+          }
         },
         {
           "species": "Excadrill",
@@ -3339,8 +4208,11 @@
           ],
           "ability": "Mold Breaker",
           "tm": "TM26",
-          "role": "Poison-immune Ground/Steel sweeper OHKOing Life Orb Nihilego and Clefable",
-          "source_enc_id": 31
+          "role": "Use Ground coverage on Nihilego and Steel coverage on Clefable. Use Earthquake against Nihilego.",
+          "source_enc_id": 31,
+          "matchups": {
+            "Nihilego": "Earthquake"
+          }
         },
         {
           "species": "Tinkaton",
@@ -3349,14 +4221,19 @@
           "moves": [
             "Gigaton Hammer",
             "Play Rough",
-            "Bulldoze"
+            "Bulldoze",
+            "Stealth Rock"
           ],
           "ability": "Mold Breaker",
           "tm": "TM78",
-          "role": "Poison-immune Fairy/Steel wall smashing Nihilego, Clefable, and Bewear",
-          "source_enc_id": 20
+          "role": "Use Gigaton Hammer against Clefable. Set Stealth Rock to chip incoming foes.",
+          "source_enc_id": 20,
+          "matchups": {
+            "Clefable": "Gigaton Hammer"
+          }
         }
-      ]
+      ],
+      "preview_move": "Moonblast"
     },
     {
       "name": "Team Galactic Boss Cyrus (Giant Chasm)",
@@ -3385,8 +4262,11 @@
             "Thunder Fang"
           ],
           "ability": "Intimidate",
-          "role": "Intimidate Fairy/Fighting breaker checking Mega Baxcalibur and Kingambit",
-          "source_enc_id": 131
+          "role": "Intimidate Fairy/Fighting breaker checking Mega Baxcalibur and Kingambit. Use Close Combat against Kingambit.",
+          "source_enc_id": 131,
+          "matchups": {
+            "Kingambit": "Close Combat"
+          }
         },
         {
           "species": "Magnezone",
@@ -3399,8 +4279,11 @@
           ],
           "ability": "Magnet Pull",
           "tm": "TM24",
-          "role": "Shuts down Corviknight and Samurott while resisting Mega Baxcalibur Ice/Dragon STAB",
-          "source_enc_id": 46
+          "role": "Shuts down Corviknight and Samurott while resisting Mega Baxcalibur Ice/Dragon STAB. Use Thunderbolt against Samurott.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Samurott": "Thunderbolt"
+          }
         },
         {
           "species": "Lucario",
@@ -3412,10 +4295,14 @@
             "ExtremeSpeed"
           ],
           "ability": "Adaptability",
-          "role": "Fast Fighting/Steel priority breaker demolishing Kingambit and Mega Baxcalibur",
-          "source_enc_id": 71
+          "role": "Fast Fighting/Steel priority breaker demolishing Kingambit and Mega Baxcalibur. Use Close Combat against Kingambit.",
+          "source_enc_id": 71,
+          "matchups": {
+            "Kingambit": "Close Combat"
+          }
         }
-      ]
+      ],
+      "preview_move": "Sucker Punch"
     },
     {
       "name": "King N (N’s Castle Dragon Showdown)",
@@ -3427,8 +4314,8 @@
         "Normal": 5
       },
       "gimmick": "Zoroark Illusion lead into Life Orb Zekrom climax (Zoroark, Klinklang, Archeops, Vanilluxe, Life Orb Zekrom Ace Lv 66)",
-      "prep": "Bring Ground, Fighting, and Fairy STAB — Ground/Fairy/Fighting cover Zoroark, Klinklang, Vanilluxe, and Life Orb Zekrom.",
-      "strategy_plan": "Watch Turn 1 for Illusion Zoroark (weak to Fighting/Fairy/Bug), crush Klinklang and Vanilluxe with Fire/Fighting/Ground, chip Archeops below 50% Defeatist, and wall Zekrom with a Ground/Fairy core.",
+      "prep": "Use Fighting moves against Klinklang and Vanilluxe. Bring Rock coverage for Archeops and Fairy coverage for Zekrom.",
+      "strategy_plan": "Expect Illusion from Zoroark. Break Klinklang’s Air Balloon before using Ground moves. Archeops has Tough Claws. Aim for a knockout because its Sitrus Berry can heal it and leave Acrobatics at full power. Keep a Fairy switch for Dragon Claw.",
       "foreshadowing_trainers": [
         487,
         488
@@ -3445,8 +4332,11 @@
           ],
           "ability": "Intimidate",
           "tm": "TM26",
-          "role": "Intimidate Fairy/Fighting wall handling Zoroark and Zekrom",
-          "source_enc_id": 131
+          "role": "Intimidate Fairy/Fighting wall handling Zoroark and Zekrom. Use Close Combat against Zoroark.",
+          "source_enc_id": 131,
+          "matchups": {
+            "Zoroark": "Close Combat"
+          }
         },
         {
           "species": "Excadrill",
@@ -3459,8 +4349,11 @@
           ],
           "ability": "Mold Breaker",
           "tm": "TM26",
-          "role": "Electric-immune sweeper threatening Zekrom, Klinklang, Archeops, and Vanilluxe",
-          "source_enc_id": 31
+          "role": "Use Rock Slide on Archeops. Break Klinklang’s Air Balloon before trying Earthquake. Avoid switching into Earthquake from Archeops. Use Iron Head against Archeops.",
+          "source_enc_id": 31,
+          "matchups": {
+            "Archeops": "Iron Head"
+          }
         },
         {
           "species": "Lucario",
@@ -3472,10 +4365,15 @@
             "ExtremeSpeed"
           ],
           "ability": "Adaptability",
-          "role": "Fast Fighting/Steel breaker punishing Zoroark, Klinklang, and Vanilluxe",
-          "source_enc_id": 71
+          "role": "Fast Fighting/Steel breaker punishing Zoroark, Klinklang, and Vanilluxe. Use Close Combat against Zoroark.",
+          "source_enc_id": 71,
+          "matchups": {
+            "Zoroark": "Close Combat"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Count Victory Road once. Lucario can also evolve from a Ranch Riolu.",
+      "preview_move": "Earthquake"
     },
     {
       "name": "Sinnoh Champion Cynthia (Undella Villa)",
@@ -3505,8 +4403,11 @@
           ],
           "ability": "Magic Guard",
           "tm": "TM35",
-          "role": "Fairy wall checking Spiritomb and Mega Garchomp while roasting Lucario with Flamethrower",
-          "source_enc_id": 32
+          "role": "Fairy wall checking Spiritomb and Mega Garchomp while roasting Lucario with Flamethrower. Use Moonblast against Spiritomb.",
+          "source_enc_id": 32,
+          "matchups": {
+            "Spiritomb": "Moonblast"
+          }
         },
         {
           "species": "Mamoswine",
@@ -3519,8 +4420,11 @@
           ],
           "ability": "Thick Fat",
           "tm": "TM26",
-          "role": "Priority Ice Shard + Ground STAB revenge-killing Mega Garchomp and pressuring Togekiss/Lucario",
-          "source_enc_id": 32
+          "role": "Priority Ice Shard + Ground STAB revenge-killing Mega Garchomp and pressuring Togekiss/Lucario. Use Icicle Crash against Garchomp.",
+          "source_enc_id": 32,
+          "matchups": {
+            "Garchomp": "Icicle Crash"
+          }
         },
         {
           "species": "Magnezone",
@@ -3534,9 +4438,14 @@
           "ability": "Magnet Pull",
           "tm": "TM24",
           "role": "Walls Glaceon and Togekiss while frying Flame Orb Milotic with Thunderbolt",
-          "source_enc_id": 46
+          "source_enc_id": 46,
+          "matchups": {
+            "Togekiss": "Thunderbolt"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Keep Virbank Complex available for Magnemite and use a separate ice cave for the Mamoswine line.",
+      "preview_move": "Ice Shard"
     },
     {
       "name": "Team Flare Boss Lysandre (Radio Tower)",
@@ -3548,11 +4457,10 @@
         "Normal": 1235
       },
       "gimmick": "Radio Tower climax trio (Mienshao Lv 78, Aegislash Lv 79, Gyarados Ace Lv 80) followed by Lv 80 Destruction Yveltal under Cap 80",
-      "prep": "Bring Fairy/Flying for Mienshao, Ground/Fire/Dark for Aegislash, and Electric STAB for 4x-weak Gyarados.",
-      "strategy_plan": "Shut down Mienshao with Fairy or Flying STAB, punish Aegislash Blade Forme with Ground/Fire/Dark attacks, and keep Electric STAB ready to OHKO Gyarados immediately.",
+      "prep": "Use Fairy or Flying against Mienshao. Save Electric coverage for Gyarados and Yveltal.",
+      "strategy_plan": "Break Mienshao’s sash, then pressure Aegislash with Ground or Fire. Electric damage falls from 4× to 2× when Gyarados Mega Evolves. Preserve a healthy Electric attacker for Yveltal’s Oblivion Wing.",
       "foreshadowing_trainers": [
-        1214,
-        1225
+        1070
       ],
       "intended_solutions": [
         {
@@ -3564,10 +4472,16 @@
             "Hydro Pump",
             "Ice Beam"
           ],
-          "role": "Water/Electric answer (Thunderbolt, Hydro Pump) that demolishes Mega Gyarados",
+          "role": "In the first battle, use Thunderbolt against Gyarados. Avoid switching into Earthquake.",
           "source_enc_id": 204,
           "ability": "Volt Absorb",
-          "tm": "TM13"
+          "tm": "TM13",
+          "matchups": {
+            "Gyarados": "Thunderbolt"
+          },
+          "applies_to": [
+            "Normal"
+          ]
         },
         {
           "species": "Luxray",
@@ -3578,9 +4492,15 @@
             "Play Rough",
             "Crunch"
           ],
-          "role": "Electric/Dark answer (Supercell Slam, Play Rough) that demolishes Mega Gyarados, Aegislash & Mienshao",
+          "role": "In the first battle, use Play Rough against Mienshao. Avoid switching into U-turn.",
           "source_enc_id": 206,
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "matchups": {
+            "Mienshao": "Play Rough"
+          },
+          "applies_to": [
+            "Normal"
+          ]
         },
         {
           "species": "Klinklang",
@@ -3591,12 +4511,23 @@
             "Iron Head",
             "Facade"
           ],
-          "role": "Steel/Electric answer (Wild Charge, Iron Head) that demolishes Mega Gyarados",
+          "role": "Against the second team, use Wild Charge against Yveltal. Avoid switching into Focus Blast.",
           "source_enc_id": 85,
           "ability": "Clear Body",
-          "tm": "TM42"
+          "tm": "TM42",
+          "matchups": {
+            "Yveltal": "Wild Charge"
+          },
+          "applies_to": [
+            "Phase-2"
+          ]
         }
-      ]
+      ],
+      "followup_trainers": [
+        1236
+      ],
+      "preview_move": "Earthquake",
+      "arrival_tip": "Morty’s Golurk demonstrates Earthquake. A Flying switch can dodge it, but scout the next attack."
     },
     {
       "name": "AZ (Eternal Flower Floette)",
@@ -3611,8 +4542,7 @@
       "prep": "Water, Ground, and Dark/Ghost attackers overwhelm all three members of AZ squad.",
       "strategy_plan": "Break Drought Torkoal with Ground or Rock/Water STAB, punish Ceruledge with Ground, Dark, or Water attacks, and finish Golurk with Water, Grass, Ice, or Dark STAB.",
       "foreshadowing_trainers": [
-        1023,
-        1024
+        1213
       ],
       "intended_solutions": [
         {
@@ -3624,24 +4554,30 @@
             "Crunch",
             "Ice Beam"
           ],
-          "role": "Water answer (Water Spout, Crunch) that breaks through Ceruledge, Golurk & Torkoal",
+          "role": "Use Water Spout against Ceruledge.",
           "source_enc_id": 163,
           "ability": "Competitive",
-          "tm": "TM13"
+          "tm": "TM13",
+          "matchups": {
+            "Ceruledge": "Water Spout"
+          }
         },
         {
           "species": "Cramorant",
           "tier": 1,
-          "source": "Route 32 (Johto) (enc_152)",
+          "source": "Cianwood City (Beach) (enc_169)",
           "moves": [
             "Hydro Pump",
             "Ice Beam",
             "Drill Peck"
           ],
-          "role": "Flying/Water answer (Hydro Pump, Ice Beam) that breaks through Ceruledge, Golurk & Torkoal",
-          "source_enc_id": 152,
+          "role": "Use Hydro Pump against Torkoal.",
+          "source_enc_id": 169,
           "ability": "Gulp Missile",
-          "tm": "TM13"
+          "tm": "TM13",
+          "matchups": {
+            "Torkoal": "Hydro Pump"
+          }
         },
         {
           "species": "Kabutops",
@@ -3652,11 +4588,51 @@
             "Rock Wrecker",
             "Night Slash"
           ],
-          "role": "Rock/Water answer (Wave Crash, Rock Wrecker) that breaks through Ceruledge, Golurk & Torkoal",
+          "role": "Use Wave Crash against Golurk. Avoid switching into Earthquake.",
           "source_enc_id": 202,
-          "ability": "Swift Swim"
+          "ability": "Swift Swim",
+          "matchups": {
+            "Golurk": "Wave Crash"
+          }
+        },
+        {
+          "species": "Gigalith",
+          "tier": 1,
+          "source": "Relic Passage (Castelia Side) (enc_81, catch Roggenrola)",
+          "moves": [
+            "Rock Slide",
+            "Stealth Rock",
+            "Explosion"
+          ],
+          "ability": "Sturdy",
+          "tm": "TM80",
+          "role": "Sturdy can buy a turn at full health. Use Rock Slide against Torkoal while sun weakens Water moves.",
+          "source_enc_id": 81,
+          "matchups": {
+            "Torkoal": "Rock Slide"
+          }
+        },
+        {
+          "species": "Azumarill",
+          "tier": 1,
+          "source": "Floccesy Ranch (Inner) (enc_45, catch Azurill)",
+          "moves": [
+            "Aqua Jet",
+            "Aqua Tail",
+            "Rain Dance"
+          ],
+          "ability": "Huge Power",
+          "tm": "TM17",
+          "role": "Use Water attacks against Ceruledge and Golurk after the sun fades. Use Aqua Tail against Golurk.",
+          "source_enc_id": 45,
+          "matchups": {
+            "Golurk": "Aqua Tail"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Try surfing for Simipour. If you miss, use Rain Dance on the Azumarill line to replace sun.",
+      "preview_move": "Stealth Rock",
+      "arrival_tip": "As against Clair’s Druddigon, prepare for Stealth Rock. Hit Torkoal early to weaken Eruption too. Look for Cramorant at Lv 36–40 by surfing at Cianwood City Beach."
     },
     {
       "name": "Rival Silver #3 (Johto Victory Road)",
@@ -3678,16 +4654,19 @@
         {
           "species": "Machamp",
           "tier": 1,
-          "source": "Floccesy Ranch (Inner) (enc_45, or Goldenrod Dept. Store 5F Lv 70 Trade)",
+          "source": "Tohjo Falls (enc_187)",
           "moves": [
             "Close Combat",
             "Bullet Punch",
             "Knock Off"
           ],
-          "role": "Ready-raised Guts Fighting breaker (Close Combat, Bullet Punch, Knock Off) that OHKOs Tyranitar, Weavile & Magnezone",
-          "source_enc_id": 45,
+          "role": "Use Close Combat on Tyranitar or Magnezone. Weavile has a Focus Sash. Chip it first or follow up with Bullet Punch.",
+          "source_enc_id": 187,
           "ability": "Guts",
-          "tm": "TM31"
+          "tm": "TM31",
+          "matchups": {
+            "Weavile": "Close Combat"
+          }
         },
         {
           "species": "Emboar",
@@ -3698,24 +4677,48 @@
             "Rock Wrecker",
             "Flare Blitz"
           ],
-          "role": "Fire/Ground answer (Headlong Rush, Rock Wrecker) that demolishes Magnezone, Crobat & Gengar",
+          "role": "Use Headlong Rush against Magnezone.",
           "source_enc_id": 124,
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "matchups": {
+            "Magnezone": "Headlong Rush"
+          }
         },
         {
           "species": "Luxray",
           "tier": 1,
-          "source": "Cherrygrove City (enc_206)",
+          "source": "Village Bridge (enc_97)",
           "moves": [
             "Supercell Slam",
             "Superpower",
             "Crunch"
           ],
-          "role": "Electric/Dark answer (Supercell Slam, Superpower) that demolishes Tyranitar, Weavile & Crobat",
-          "source_enc_id": 206,
-          "ability": "Intimidate"
+          "role": "Use Superpower against Weavile.",
+          "source_enc_id": 97,
+          "ability": "Intimidate",
+          "matchups": {
+            "Weavile": "Superpower"
+          }
+        },
+        {
+          "species": "Tyranitar",
+          "tier": 2,
+          "source": "Johto Victory Road (1F) (enc_198)",
+          "moves": [
+            "Crunch",
+            "Stone Edge",
+            "Rock Slide"
+          ],
+          "ability": "Sand Stream",
+          "role": "Use Rock Slide against Crobat. U-turn hits Tyranitar for super-effective damage, so avoid switching in at low HP.",
+          "source_enc_id": 198,
+          "matchups": {
+            "Crobat": "Rock Slide"
+          }
         }
-      ]
+      ],
+      "preview_move": "Superpower",
+      "arrival_tip": "Try Victory Road preparation with Tohjo Falls Machamp at Lv 36–40 and Village Bridge Luxray at Lv 45–46. Reuse a trained Emboar if you have one. Catch Tyranitar on Johto Victory Road 1F at Lv 59–62 and keep it for Will."
     },
     {
       "name": "Unova Legend Hilda (Mt. Silver Summit)",
@@ -3726,12 +4729,11 @@
       "trainer_ids": {
         "Normal": 1254
       },
-      "gimmick": "Lv 95 Co-Equal Legend gauntlet with Reshiram & Mega Emboar (Diancie, Tornadus, Iron Leaves, Choice Scarf Dragapult, Choice Specs Reshiram, Mega Emboar Ace Lv 95)",
-      "prep": "Bring Ground, Fairy, Steel, and Water/Ice coverage — Ground + Fairy + Water cover Diancie, Dragapult, Reshiram, and Mega Emboar while Ice/Electric check Tornadus.",
-      "strategy_plan": "KO Diancie with Steel/Ground, answer Tornadus with Electric/Ice/Rock, punish 4x-Bug-weak Iron Leaves (or Fire/Dark), absorb Scarf Dragapult and Specs Reshiram with Fairy/Ground pivots, and finish Mega Emboar with Water/Ground/Flying STAB.",
+      "gimmick": "Diancie lays Stealth Rock. Choice Scarf Baxcalibur and Leftovers Zekrom pressure different switches before Mega Emboar.",
+      "prep": "Bring a Steel attack for Diancie. Scout which move Baxcalibur locks into and save a Ground type for Bolt Strike.",
+      "strategy_plan": "Diancie can Protect while Tornadus uses Nasty Plot. Pressure Tornadus first and keep Steel coverage for Diancie.",
       "foreshadowing_trainers": [
-        1235,
-        1236
+        1243
       ],
       "intended_solutions": [
         {
@@ -3743,39 +4745,70 @@
             "Moonblast",
             "Ice Beam"
           ],
-          "role": "Water/Fairy answer (Hydro Pump, Moonblast) that demolishes Mega Emboar, Diancie & Dragapult",
+          "role": "Switch into a locked Glaive Rush and use Moonblast. Save Hydro Pump for Emboar and avoid Bolt Strike.",
           "source_enc_id": 165,
           "ability": "Liquid Voice",
-          "tm": "TM13"
+          "tm": "TM13",
+          "matchups": {
+            "Emboar": "Hydro Pump"
+          }
         },
         {
-          "species": "Omastar",
+          "species": "Mamoswine",
           "tier": 1,
-          "source": "Relic Passage (Driftveil Side) (enc_82)",
+          "source": "Giant Chasm (Crater 1) (enc_32)",
           "moves": [
-            "Hydro Pump",
-            "Meteor Beam",
-            "Mud Shot"
+            "Ice Shard",
+            "Icicle Crash",
+            "Earthquake"
           ],
-          "role": "Rock/Water answer (Hydro Pump, Meteor Beam) that demolishes Mega Emboar, Diancie & Reshiram",
-          "source_enc_id": 82,
-          "ability": "Swift Swim"
+          "ability": "Thick Fat",
+          "tm": "TM26",
+          "role": "Switch into Bolt Strike and use Ground damage against Zekrom. Avoid a direct fight with Emboar. Use Earthquake against Zekrom.",
+          "source_enc_id": 32,
+          "matchups": {
+            "Zekrom": "Earthquake"
+          }
         },
         {
-          "species": "Flygon",
+          "species": "Ferrothorn",
           "tier": 1,
-          "source": "Dragonspiral Tower (Exterior) (enc_27)",
+          "ability": "Iron Barbs",
+          "tm": "TM17",
           "moves": [
-            "Headlong Rush",
-            "Dragon Rush",
-            "Stone Edge"
+            "Gyro Ball",
+            "Power Whip",
+            "Leech Seed"
           ],
-          "role": "Ground/Dragon answer (Headlong Rush, Dragon Rush) that breaks through Diancie, Dragapult & Mega Emboar",
-          "source_enc_id": 27,
-          "ability": "Levitate",
-          "tm": "TM71"
+          "source_enc_id": 106,
+          "source": "Route 5 (Main) (enc_106, catch Ferroseed)",
+          "role": "Resist Icicle Crash after Baxcalibur locks in. Switch out against Emboar. Use Gyro Ball against Diancie.",
+          "matchups": {
+            "Diancie": "Gyro Ball"
+          }
+        },
+        {
+          "species": "Magnezone",
+          "tier": 1,
+          "source": "Virbank Complex (Outer) (enc_46, catch Magnemite)",
+          "moves": [
+            "Discharge",
+            "Flash Cannon",
+            "Thunder Wave"
+          ],
+          "ability": "Analytic",
+          "tm": "TM72",
+          "role": "Use Steel coverage on Diancie and Electric coverage on Tornadus. Avoid Earthquake and Focus Blast. Use Flash Cannon against Diancie.",
+          "source_enc_id": 46,
+          "matchups": {
+            "Diancie": "Flash Cannon"
+          }
         }
-      ]
+      ],
+      "first_encounter_tip": "Save a Virbank Magnemite for Diancie or seek Mamoswine in Giant Chasm dark grass for Zekrom.",
+      "preview_move": "Glaive Rush",
+      "arrival_tip": "Lance’s Baxcalibur demonstrates Glaive Rush. Switch a Fairy into the repeat if the Choice Scarf locks it in.",
+      "pair_plan": "Diancie can Protect while Tornadus uses Nasty Plot. Pressure Tornadus first and keep Steel coverage for Diancie."
     },
     {
       "name": "Unova Legend Hilbert (Mt. Silver Summit)",
@@ -3788,25 +4821,28 @@
       },
       "gimmick": "Lv 95 Co-Equal Legend gauntlet with Genesect, Thundurus, Reshiram & Mega Excadrill (Choice Scarf Genesect, Life Orb Thundurus, Samurott, Sash Dragapult, Reshiram, Mega Excadrill Ace Lv 95)",
       "prep": "Bring Fire, Ground, Ice/Rock, and Fairy/Fighting coverage — Fire deletes Genesect & Excadrill, Ice/Rock checks Thundurus, and Ground/Fairy pressure Reshiram & Dragapult.",
-      "strategy_plan": "Scout Scarf Genesect with a Fire/Steel resist and OHKO with Fire STAB, pressure Thundurus with Ice or Rock moves, answer Samurott with Electric/Grass/Fairy, break Sash Dragapult, check Reshiram with Ground/Rock/Fairy, and finish Mega Excadrill with Fire, Water, or Fighting STAB.",
+      "strategy_plan": "Genesect can use U-turn while Thundurus sets up. Focus Thundurus before it boosts and watch which Pokémon comes in.",
       "foreshadowing_trainers": [
-        1235,
-        1236
+        1243
       ],
       "intended_solutions": [
         {
           "species": "Typhlosion",
           "tier": 1,
-          "source": "Burned Tower (B1F) (enc_172)",
+          "source": "Burned Tower (B1F) (enc_172, spring Typhlosion or evolve year-round Cyndaquil)",
           "moves": [
             "Eruption",
             "Earth Power",
             "Focus Blast"
           ],
-          "role": "Fire/Ground answer (Eruption, Earth Power) that demolishes Genesect, Mega Excadrill & Reshiram",
+          "role": "Use Eruption against Genesect.",
           "source_enc_id": 172,
           "ability": "Drought",
-          "tm": "TM52"
+          "tm": "TM52",
+          "season": "spring",
+          "matchups": {
+            "Genesect": "Eruption"
+          }
         },
         {
           "species": "Florges",
@@ -3815,12 +4851,16 @@
           "moves": [
             "Moonblast",
             "SolarBeam",
-            "Psychic"
+            "Psychic",
+            "Safeguard"
           ],
-          "role": "Fairy/Grass answer (Moonblast, SolarBeam) that breaks through Dragapult & Samurott",
+          "role": "Use SolarBeam against Samurott. Allow a turn to charge or equip Power Herb. Use Safeguard to protect both allies from status.",
           "source_enc_id": 155,
           "ability": "Flower Veil",
-          "tm": "TM29"
+          "tm": "TM29",
+          "matchups": {
+            "Samurott": "SolarBeam"
+          }
         },
         {
           "species": "Meganium",
@@ -3831,11 +4871,34 @@
             "SolarBeam",
             "Earth Power"
           ],
-          "role": "Grass/Fairy answer (Moonblast, SolarBeam) that breaks through Dragapult, Mega Excadrill & Reshiram",
+          "role": "Use Moonblast against Dragapult.",
           "source_enc_id": 136,
-          "ability": "Grassy Surge"
+          "ability": "Grassy Surge",
+          "matchups": {
+            "Dragapult": "Moonblast"
+          }
+        },
+        {
+          "species": "Primarina",
+          "tier": 1,
+          "source": "Lake of Rage (Johto) (enc_165)",
+          "moves": [
+            "Hydro Pump",
+            "Moonblast",
+            "Ice Beam"
+          ],
+          "role": "Use Water STAB against Fire types and Moonblast against Dragons. Use Hydro Pump against Excadrill.",
+          "source_enc_id": 165,
+          "ability": "Liquid Voice",
+          "tm": "TM13",
+          "matchups": {
+            "Excadrill": "Hydro Pump"
+          }
         }
-      ]
+      ],
+      "preview_move": "U-turn",
+      "arrival_tip": "Lance’s Roaring Moon shows how U-turn escapes a bad matchup. Keep pressure on the other slot if Genesect pivots.",
+      "pair_plan": "Genesect can use U-turn while Thundurus sets up. Focus Thundurus before it boosts and watch which Pokémon comes in."
     }
   ]
 }

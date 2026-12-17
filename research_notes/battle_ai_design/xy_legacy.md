@@ -98,7 +98,7 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 
 ## 8. Boundless takeaways (grounded)
 
-1. **Import or port a known-good deterministic AI** rather than inventing opaque intelligence — XY Legacy’s credit line is explicit; Boundless already did the Gen 5 analogue via Cascade White (`src/ai_overhaul.c`, `docs/FEATURE_CATALOG.md`).
+1. Compare specific decisions with [the Boundless hooks](../../docs/AI.md). A shared design goal does not establish a shared implementation.
 2. **Telegraph AI habits with economy:** status-heavy AI → Lum/Sitrus placement before League (XY); Cascade White AI → design teams that *use* Baton Pass / pivot / Power Herb scripts ([TEAM_DESIGN_CASE_STUDIES.md](../../docs/TEAM_DESIGN_CASE_STUDIES.md) §8).
 3. **Keep Hard tiers as player contracts** when possible; sell difficulty via **teams + AI baseline**, not silent AI upgrades on Hard only.
 4. **Document AI triggers** publicly (Unbound Insane switch anti-abuse debates show the cost of opacity — [unbound callouts](../ROM%20hack%20creator%20player%20callouts/unbound.md)). XY’s status-priority line in the release video is the minimum viable transparency.
@@ -121,4 +121,4 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 2. [cRz-Shadows/Pokemon_XY_Legacy README](https://github.com/cRz-Shadows/Pokemon_XY_Legacy/blob/main/README.md)
 3. [ynouveau.com](https://ynouveau.com/) · [willtingley.com/YNouveau](https://www.willtingley.com/YNouveau) · [willtingley.com/AncestralX](https://www.willtingley.com/AncestralX)
 4. [pokemonxylegacy.com/hard-mode](https://pokemonxylegacy.com/hard-mode/) (secondary)
-5. In-repo: `docs/legacy_research/XY_LEGACY.md`, Crystal Romhacking.net listing via callouts, Boundless `src/ai_overhaul.c` / Cascade White docs
+5. In-repo: `docs/legacy_research/XY_LEGACY.md`, Crystal Romhacking.net listing via callouts, Boundless `src/battle_ai.c` / Cascade White docs

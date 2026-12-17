@@ -223,7 +223,7 @@ def collect_sources() -> dict[str, list[str]]:
         pe_txt = pe_path.read_text(encoding="utf-8")
         for m in re.finditer(r"(?:title|hint):\s*['\"]([^'\"$`]+)['\"]", pe_txt):
             add_str(m.group(1))
-        for m in re.finditer(r">([^<>{}`$\n]{4,140})<", pe_txt):
+        for m in re.finditer(r"(?<!=)>([^<>{}`$\n]{4,140})<(?!<)", pe_txt):
             add_str(m.group(1))
 
     origin = "rom"

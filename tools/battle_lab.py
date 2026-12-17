@@ -430,9 +430,10 @@ def _swap_held_item_event_item(nds: headless_nds.HeadlessNDS, mon_id: int, item_
     return _swap_battle_event_item(nds, mon_id, BATTLE_EVENT_FACTOR_ITEM, item_id, spec)
 
 
-def patch_battle_mon_in_ram(nds: headless_nds.HeadlessNDS, mon_id: int, spec: dict) -> list[str]:
+def patch_battle_mon_in_ram(nds: headless_nds.HeadlessNDS, mon_id: int, spec: dict,
+                            *, intro_pcons: list[int] | None = None) -> list[str]:
     """Patch a live `BattleMon` in BOTH client and server `BattlePokemonCon` in RAM."""
-    _, pcons = discover_battle_pcons(nds)
+    pcons = intro_pcons or discover_battle_pcons(nds)[1]
     if not pcons:
         raise RuntimeError("Cannot patch BattleMon: BattleViewCore not active in RAM")
 
@@ -519,6 +520,9 @@ def patch_battle_mon_in_ram(nds: headless_nds.HeadlessNDS, mon_id: int, spec: di
             raw[BM_OFF_COND_COUNTERS : BM_OFF_COND_COUNTERS + 36] = bytes(36)
 
         nds.write_main_ram(ptr, bytes(raw))
+    if intro_pcons:
+        # Native send-out registers these events. Registering them early doubles effects.
+        return notes
     if "ability" in spec:
         ab = int(spec["ability"])
         if _swap_ability_event_item(nds, mon_id, ab):
@@ -534,18 +538,28 @@ def patch_battle_mon_in_ram(nds: headless_nds.HeadlessNDS, mon_id: int, spec: di
 # Battle-Ready Savestate Caching & Automated Turn Execution
 # ---------------------------------------------------------------------------
 
+def _intro_path(path: Path) -> Path:
+    return path.with_suffix(".intro.state")
+
+
+def _before_ai(case: dict) -> bool:
+    return bool({"ai", "lesson"}.intersection(case.get("tags", [])))
+
+
 def ensure_battle_state(
     rom_path: Path,
     save_slug: str = "boundless-castelia-double",
     *,
     force_rebuild: bool = False,
+    need_intro: bool = False,
 ) -> tuple[Path, Path, str]:
     """Boot a battle fixture save into Turn-1 Command Menu and cache the savestate."""
     _, save_path = nds_harness.resolve_save(save_slug)
     rom_sha = nds_harness.sha256_file(rom_path)
     sav_sha = nds_harness.sha256_file(save_path)
     state_path = STATE_CACHE_DIR / f"battle_{rom_sha[:12]}_{sav_sha[:12]}.state"
-    if not force_rebuild and state_path.is_file() and state_path.with_suffix(".state.rom_sha256").is_file():
+    required = [state_path, _intro_path(state_path)] if need_intro else [state_path]
+    if not force_rebuild and all(p.is_file() and p.with_suffix(".state.rom_sha256").is_file() for p in required):
         return state_path, save_path, rom_sha
 
     core_path = nds_harness.ensure_core()
@@ -556,13 +570,15 @@ def ensure_battle_state(
         nds.tap("UP", hold=90, gap=25)
         for _ in range(45):
             nds.tap("A", hold=6, gap=28)
+        # The AI queues its first command before the Fight menu opens.
+        STATE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        nds.save_state(_intro_path(state_path))
         # Let send-out animations & Intimidate/battle-start messages settle onto Turn-1 Command Menu
         for _ in range(55):
             nds.tap("B", hold=6, gap=28)
         snap = snapshot_battle(nds)
         if not snap["in_battle"]:
             raise RuntimeError(f"Failed to reach active battle on {save_slug!r} (snap={snap})")
-        STATE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
         nds.save_state(state_path)
     return state_path, save_path, rom_sha
 
@@ -737,6 +753,16 @@ def _evaluate_assertions(
             if got != int(want_stage):
                 failures.append(f"foe[{f_id}] stat_stage[{stat}]={got} != {want_stage}")
 
+    if asserts.get("foe_item_consumed"):
+        if not f_before or not f_before["held_item"] or not f_after or f_after["held_item"]:
+            failures.append(f"foe[{f_id}] did not consume its held item")
+    if asserts.get("foe_hit_either_target"):
+        ally = str(_resolve_mon_id("ally", before["active_ids"]))
+        if not any(hit["attacker_id"] == int(f_id) and hit["move"] == asserts["foe_previous_move"]
+                   and hit["damage"] > 0 for mid in (p_id, ally)
+                   for hit in after["mons"].get(mid, {}).get("damage_records", [])):
+            failures.append("no hit recorded from the demonstrated move")
+
     if asserts.get("player_item_consumed") and p_after:
         if p_after["held_item"] != 0:
             failures.append(f"expected player[{p_id}] held_item consumed, still holds {p_after['held_item']}")
@@ -758,7 +784,7 @@ def _worker_run_case(payload: tuple[dict, str, str, str, str, bool]) -> dict:
 
         # Optional per-trial frame jitter to sample distinct RNG rolls across parallel repeats
         rng_jitter = int(case.get("rng_jitter_frames", 0))
-        if rng_jitter > 0:
+        if rng_jitter > 0 and not _before_ai(case):
             nds.run_frames(rng_jitter)
 
         initial = snapshot_battle(nds)
@@ -768,9 +794,28 @@ def _worker_run_case(payload: tuple[dict, str, str, str, str, bool]) -> dict:
 
         # Patch live BattleMons in both client & server BattlePokemonCon
         patch_notes: list[str] = []
+        intro = _before_ai(case)
+        if intro:
+            # Resolve dynamic pointers at the menu, then validate both structures
+            # in the same boot's earlier snapshot before writing a single byte.
+            pcons = [int(p, 16) for p in initial["pcons"]]
+            nds.load_state(_intro_path(Path(state_str)))
+            if len(pcons) != 2 or {_rd32(nds, p + PCON_OFF_FOR_SERVER) for p in pcons} != {0, 1}:
+                raise RuntimeError("Missing paired intro battle structures")
+            for pcon in pcons:
+                for mid in active_ids:
+                    ptr = _rd32(nds, pcon + PCON_OFF_MONS + int(mid) * 4)
+                    if not _valid_ram_ptr(ptr) or read_battle_mon(nds, ptr)["species"] != initial["mons"][mid]["species"]:
+                        raise RuntimeError("Intro and command menu battlers differ")
         for raw_mid, mspec in (case.get("patch_mons") or {}).items():
             resolved_id = _resolve_mon_id(raw_mid, active_ids)
-            patch_notes.extend(patch_battle_mon_in_ram(nds, resolved_id, mspec))
+            patch_notes.extend(patch_battle_mon_in_ram(nds, resolved_id, mspec,
+                                                       intro_pcons=pcons if intro else None))
+        if intro:
+            if rng_jitter:
+                nds.run_frames(rng_jitter)
+            for _ in range(55):
+                nds.tap("B", hold=6, gap=28)
 
         before = snapshot_battle(nds)
         if take_shots:
@@ -842,7 +887,8 @@ def run_cases_parallel(
 ) -> dict:
     t0 = time.monotonic()
     rom_path = nds_harness.resolve_rom(variant=variant, explicit=rom_override)
-    state_path, save_path, rom_sha = ensure_battle_state(rom_path, save_slug=save_slug)
+    state_path, save_path, rom_sha = ensure_battle_state(
+        rom_path, save_slug=save_slug, need_intro=any(map(_before_ai, cases)))
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = OUT_ROOT / f"{stamp}-batch-{len(cases)}"

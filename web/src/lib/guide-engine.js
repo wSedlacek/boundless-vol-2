@@ -1,3 +1,4 @@
+import { trainerLevel, trainerStages } from './level-caps-data';
 import { t } from './i18n';
 import { scrollBehavior } from './guide-motion';
 import { Effect, Fiber } from 'effect';
@@ -1438,7 +1439,7 @@ export function mountGuideEngine() {
     }
     observeLazyImgs(el);
     upgradeWhereMapLinks(el).catch(() => {});
-    if (typeof applyDiffScaling === 'function' && getDiffMult() !== 0) {
+    if (typeof applyDiffScaling === 'function' && (getDiffMult() !== 0 || trainerProgress.size)) {
       if (trMonsReady) {
         applyDiffScaling(el);
       } else {
@@ -2629,6 +2630,13 @@ export function mountGuideEngine() {
       scrollBehavior() === 'instant' || o.behavior === 'instant' || isChapterJump || dist > window.innerHeight * 1.2
         ? 'instant'
         : o.behavior || 'smooth';
+    // A fractional change above a deep link can round to a whole pixel of
+    // native scroll adjustment. Let only the guide pin the initial landing.
+    if (isBoot) {
+      const root = document.documentElement;
+      root.classList.add('[overflow-anchor:none]');
+      setTimeout(() => root.classList.remove('[overflow-anchor:none]'), 1400);
+    }
     _activeAnchor = { el, opts: o, token, until: performance.now() + 1400 };
     _isAnchorScrolling = behavior === 'smooth';
     _scrollDir = 0;
@@ -6577,7 +6585,7 @@ export function mountGuideEngine() {
         const lvTitle =
           lvDelta === 0
             ? `Level ${tm.lv}`
-            : `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv in ${activeDiff === 'challenge' ? 'Challenge' : 'Easy'} Mode)`;
+            : `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv with current settings)`;
 
         const aceTag =
           isAce && tm.mg
@@ -6706,6 +6714,15 @@ export function mountGuideEngine() {
     const allMons = getTrainerMons();
     const keys = (tr.k || []).filter((k) => allMons[k]);
     const mons = keys.map((k) => ({ k, tm: getScaledMon(allMons[k], activeDiff), p: DEX_BY_I[allMons[k].i] }));
+    const stages = trainerStages(Number(tid), activeDiff);
+    const selectedStage = trainerProgress.get(Number(tid));
+    const aces = stages.map((row) => Math.max(...keys.map((k) => getScaledMon(allMons[k], activeDiff, row.id).lv)));
+    const progressHtml = stages.length
+      ? `<label>Johto progress <select onchange="setTrainerStage(${Number(tid)},this.value)">
+    <option value="">Reference levels · possible ace Lv ${Math.min(...aces)}–${Math.max(...aces)}</option>
+    ${stages.map((r) => `<option value="${r.id}" ${selectedStage === r.id ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}
+    </select></label>`
+      : '';
     const scouting = computeTeamScouting(mons, TYPES, TYPE_EFF, hasPairedDiff);
     const badge = findTrainerBadge(tr, GYM_BADGES);
     const isMajorBoss = Boolean(badge) || Number(tr.p || 0) >= 3;
@@ -6770,7 +6787,7 @@ export function mountGuideEngine() {
     const lvDeltaChip =
       firstDelta === 0
         ? `<span class="trm-delta-pill is-zero" aria-hidden="true">+0\u00a0Lv</span>`
-        : `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}" title="${firstDelta > 0 ? '+' : ''}${firstDelta} levels vs Normal">${firstDelta > 0 ? '+' : '−'}${Math.abs(firstDelta)}\u00a0Lv</span>`;
+        : `<span class="trm-delta-pill ${firstDelta > 0 ? 'is-up' : 'is-dn'}" title="${firstDelta > 0 ? '+' : ''}${firstDelta} levels vs reference">${firstDelta > 0 ? '+' : '−'}${Math.abs(firstDelta)}\u00a0Lv</span>`;
 
     const badgeHtml = badge
       ? `<span class="trm-gym-badge inline-flex items-center gap-[5px] h-6 [padding:0_9px_0_4px] rounded-[7px] [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1px_solid_#f59e0b] text-amber-800 text-[11px] font-extrabold tracking-[.01em] whitespace-nowrap" title="${esc(badge.name)} · ${esc(badge.region)} Gym #${badge.num || ''}"><i class="gb-art trm-badge-art gb-bg-${esc(badge.slug)}" role="img" aria-label="${esc(badge.name)}"></i><span>${esc(badge.name)}</span></span>`
@@ -6843,7 +6860,7 @@ export function mountGuideEngine() {
       `<div class="trm-ped w-15 h-15 rounded-[12px] shrink-0 [background:radial-gradient(circle_at_50%_42%,_color-mix(in_srgb,_var(--trm-accent,_#2563eb)_10%,_#ffffff)_0%,_#edf2f8_100%)] [border:1px_solid_#d4dde8] flex items-center justify-center [box-shadow:0_2px_6px_rgba(15,23,42,.06),_inset_0_1px_0_rgba(255,255,255,.95)]"><img class="trm-spr" src="${sprUri}" width="54" height="54" decoding="sync" alt="${esc(displayName)}"></div>` +
       `<div class="trm-info flex-[1_1_260px] min-w-0 flex flex-col gap-1.5">` +
       `<div class="trm-hero-top">${badgeHtml}<span class="trm-tag trm-fmt-tag ${fmtMeta.cls}">${esc(fmtMeta.label)}</span>${locLine}</div>` +
-      `<div class="trm-kpi-row flex items-center gap-[9px] flex-wrap min-h-4.5 text-[11.5px] text-slate-500 font-semibold tabular-nums">${kpiItems}</div>` +
+      `<div class="trm-kpi-row flex items-center gap-[9px] flex-wrap min-h-4.5 text-[11.5px] text-slate-500 font-semibold tabular-nums">${kpiItems}</div>${progressHtml}` +
       `</div>${heroCbHtml}</div>${scoutHtml}</div>` +
       `<div class="trm-team-scroll"><div class="trm-team${mons.length === 1 ? ' trm-team-1' : ''}">${cardsHtml}</div></div>`;
 
@@ -8896,7 +8913,17 @@ export function mountGuideEngine() {
     const d = document.documentElement.dataset.diff;
     return d === 'challenge' ? 1 : d === 'easy' ? -1 : 0;
   }
-  function getScaledMon(tm, diffOverride) {
+  const trainerProgress = new Map();
+  function setTrainerStage(tid, stage) {
+    trainerProgress.set(Number(tid), stage);
+    applyDiffScaling(document);
+    const cur = gmHistory.at(-1);
+    if (cur?.t === 'tr') {
+      gmHistory.pop();
+      openTrainerModal(tid, cur.hi || '', 0, true);
+    }
+  }
+  function getScaledMon(tm, diffOverride, stage = trainerProgress.get(Number(tm?.tid))) {
     if (!tm) {
       return tm;
     }
@@ -8907,7 +8934,7 @@ export function mountGuideEngine() {
     const mult = d === 'challenge' ? 1 : d === 'easy' ? -1 : 0;
     const dIdx = d === 'challenge' ? 2 : d === 'easy' ? 0 : 1;
     const dd = tm.dd || 0;
-    const effLv = mult && dd ? Math.max(1, Math.min(100, (tm.lv || 1) + mult * dd)) : tm.lv || 1;
+    const effLv = trainerLevel(Number(tm.tid), tm.lv || 1, dd, d, stage);
     const tr3 = tm.tr3?.[dIdx];
     if (!tr3 && effLv === tm.lv) {
       return tm;
@@ -8936,7 +8963,7 @@ export function mountGuideEngine() {
     const scaledMd = tm.md
       ? String(tm.md).replaceAll(
           /\b(Ace\s+Lv\s+)(\d+)\b/gi,
-          (_, pre, n) => pre + Math.max(1, Math.min(100, Number.parseInt(n, 10) + mult * dd)),
+          (_, pre, n) => pre + trainerLevel(Number(tm.tid), Number.parseInt(n, 10), dd, d, stage),
         )
       : tm.md;
     return Object.assign({}, tm, {
@@ -8957,7 +8984,13 @@ export function mountGuideEngine() {
     const scope = root || document;
     const mult = getDiffMult();
     // Fast path: static HTML already ships with exact Normal-mode levels & stats!
-    if (mult === 0 && scope !== document && scope.dataset && scope.dataset.diffScaled !== '1') {
+    if (
+      !trainerProgress.size &&
+      mult === 0 &&
+      scope !== document &&
+      scope.dataset &&
+      scope.dataset.diffScaled !== '1'
+    ) {
       return;
     }
     if (scope !== document && scope.dataset) {
@@ -8972,10 +9005,12 @@ export function mountGuideEngine() {
     scope.querySelectorAll('[data-lv-b]').forEach((el) => {
       const b = Number.parseInt(el.dataset.lvB, 10);
       const dd = Number.parseInt(el.dataset.lvD || '0', 10);
-      if (!b || !dd) {
+      if (!b) {
         return;
       }
-      const eff = Math.max(1, Math.min(100, b + mult * dd));
+      const tid = Number(el.dataset.lvTid);
+      const eff = trainerLevel(tid, b, dd, document.documentElement.dataset.diff, trainerProgress.get(tid));
+
       const pre = el.dataset.lvP == null ? 'Lv ' : el.dataset.lvP;
       el.textContent = pre + eff;
       el.classList.toggle('lv-boost', mult > 0 && eff > b);
@@ -11079,6 +11114,7 @@ export function mountGuideEngine() {
     setKeyItemCat,
     filterKeyItems,
     openTrainerModal,
+    setTrainerStage,
     switchTrainerModalDiff,
     openDexModal,
     openStaticEncounterModal,
@@ -11158,6 +11194,7 @@ export function mountGuideEngine() {
       TRK,
       saveTrk,
       updateTrackerBtn,
+      syncTrkRoot: _syncTrkRoot,
       syncTrkKey,
       syncBadgeBars,
       esc,

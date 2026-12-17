@@ -102,8 +102,8 @@
     },
     {
       "mart_id": 6,
-      "split": 0,
-      "location": "Early Town Specialty Clerk (Aspertia / Floccesy)",
+      "split": 9,
+      "location": "Accumula Town Mart",
       "replace_items": [
         "Quick Ball",
         "Nest Ball",
@@ -116,13 +116,13 @@
         "Chople Berry",
         "Soothe Bell"
       ],
-      "note": "Curated specialty counter stocking early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell",
+      "note": "Accumula Town Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 9,
-      "split": 1,
-      "location": "Virbank / Castelia Specialty Clerk",
+      "split": 2,
+      "location": "Castelia City Mart",
       "replace_items": [
         "Heal Ball",
         "Net Ball",
@@ -140,17 +140,18 @@
         "TM130",
         "TM134",
         "TM133",
-        "TM132"
+        "TM132",
+        "Sweet Heart",
+        "Chilan Berry"
       ],
-      "note": "Curated specialty counter stocking Poison/Bug/Rock resist berries, Ability Capsule & early Gen 9 tactical TMs (Disarming Voice, Pounce, Trailblaze, Chilling Water, Mud Shot, Swift)",
+      "note": "Castelia City Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 28,
-      "split": 3,
-      "location": "Nimbasa City Specialty Clerk",
+      "split": 1,
+      "location": "Virbank City Mart",
       "replace_items": [
-        "Wacan Berry",
         "Occa Berry",
         "Shuca Berry",
         "Air Balloon",
@@ -168,15 +169,16 @@
         "TM88",
         "TM109",
         "TM11",
-        "TM18"
+        "TM18",
+        "Fire Stone"
       ],
-      "note": "Nimbasa Specialty & Coverage TM Clerk (lean 18 items: Resist Berries, Air Balloon, Terrain tools, Ability Capsule, Color Shards & Split 3 Weather/Coverage TMs)",
+      "note": "Virbank City Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 11,
       "split": 4,
-      "location": "Driftveil City Specialty Clerk",
+      "location": "Driftveil City Mart",
       "replace_items": [
         "Net Ball",
         "Nest Ball",
@@ -187,15 +189,24 @@
         "Damp Rock",
         "White Herb",
         "Mental Herb",
-        "Rocky Helmet"
+        "Rocky Helmet",
+        "Protector",
+        "Whipped Dream",
+        "Up-Grade",
+        "Syrupy Apple",
+        "Figy Berry",
+        "Wiki Berry",
+        "Mago Berry",
+        "Aguav Berry",
+        "Iapapa Berry"
       ],
-      "note": "Curated specialty counter stocking Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay",
+      "note": "Curated specialty counter stocking Grass/Water berries, Sand/Rain rocks, Herbs, and Rocky Helmet for Clay.",
       "add_items": []
     },
     {
       "mart_id": 13,
-      "split": 5,
-      "location": "Mistralton City Specialty Clerk",
+      "split": 9,
+      "location": "Icirrus City Mart",
       "replace_items": [
         "Dusk Ball",
         "Timer Ball",
@@ -213,15 +224,17 @@
         "Green Shard",
         "Thunderstone",
         "Leaf Stone",
-        "Moon Stone"
+        "Moon Stone",
+        "Sun Stone",
+        "Reaper Cloth"
       ],
-      "note": "Curated specialty counter stocking Flying/Rock berries, Heavy-Duty Boots, Safety Goggles, Red Card, Ability Capsule & Color Shards for Skyla",
+      "note": "Icirrus City Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 29,
-      "split": 6,
-      "location": "Undella Town Specialty Clerk",
+      "split": 7,
+      "location": "Humilau City Mart",
       "replace_items": [
         "Luxury Ball",
         "Dive Ball",
@@ -231,15 +244,17 @@
         "Heat Rock",
         "Icy Rock",
         "Eject Button",
-        "Shed Shell"
+        "Shed Shell",
+        "Electirizer",
+        "Magmarizer"
       ],
-      "note": "Curated specialty counter stocking Ice/Dragon resist berries, Heat/Icy Rocks, and pivot items ahead of Drayden",
+      "note": "Humilau City Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 18,
       "split": 6,
-      "location": "Lacunosa Town Specialty Clerk",
+      "location": "Undella Town Mart",
       "replace_items": [
         "Luxury Ball",
         "Dive Ball",
@@ -249,15 +264,30 @@
         "Babiri Berry",
         "Grassy Seed",
         "Psychic Seed",
-        "Misty Seed"
+        "Misty Seed",
+        "Razor Fang",
+        "Black Augurite",
+        "King's Rock",
+        "TM75",
+        "TM01",
+        "TM69",
+        "TM90",
+        "TM92",
+        "TM141",
+        "TM142",
+        "TM183",
+        "TM146",
+        "TM194",
+        "Magmarizer",
+        "Electirizer"
       ],
-      "note": "Curated specialty counter stocking Ghost/Dark/Psychic/Steel berries and Terrain Seeds for E4 prep",
+      "note": "Undella Town Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 31,
-      "split": 7,
-      "location": "Opelucid / League Specialty Clerk",
+      "split": 5,
+      "location": "Lentimas Town Mart",
       "replace_items": [
         "Heal Ball",
         "Nest Ball",
@@ -278,15 +308,16 @@
         "TM195",
         "TM196",
         "TM198",
-        "TM199"
+        "TM199",
+        "Dubious Disc"
       ],
-      "note": "Opelucid / League Specialty & Premier Gen 8-9 TM Counter: Focus Sash, Choice Gear, Life Orb, Assault Vest & endgame TMs (Close Combat, Triple Axel, Scale Shot, Terrain nukes)",
+      "note": "Lentimas Town Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 14,
-      "split": 8,
-      "location": "Icirrus / Postgame Specialty Clerk",
+      "split": 6,
+      "location": "Opelucid City Mart",
       "replace_items": [
         "Dusk Ball",
         "Timer Ball",
@@ -306,13 +337,13 @@
         "Rare Candy",
         "Ether"
       ],
-      "note": "Curated specialty counter stocking sustain, wall, status-orb, Paradox Booster Energy & postgame catch-up Rare Candy",
+      "note": "Opelucid City Mart specialty inventory",
       "add_items": []
     },
     {
       "mart_id": 22,
       "split": 4,
-      "location": "Driftveil Market Stall (Incenses + Mid-Game Held Items)",
+      "location": "Driftveil — Incense & Gear",
       "note": "Preserves all 9 vanilla breeding Incenses (including Lax Incense) while adding core mid-game competitive items",
       "add_items": [
         "Muscle Band",
@@ -325,13 +356,14 @@
         "Eviolite",
         "Metronome",
         "Fire Stone",
-        "Water Stone"
+        "Water Stone",
+        "Lucky Punch"
       ]
     },
     {
       "mart_id": 20,
       "split": 7,
-      "location": "Shopping Mall Nine Battle Clerk (X-Items + Tactical Gear)",
+      "location": "Mall Nine 2F — Battle Gear",
       "note": "Preserves all 8 vanilla X-Items while adding late-Unova competitive gear, Ability Capsule & Color Shards",
       "add_items": [
         "Heavy-Duty Boots",
@@ -353,8 +385,8 @@
     },
     {
       "mart_id": 7,
-      "split": 6,
-      "location": "Setup TM Clerk (Calm Mind / Bulk Up)",
+      "split": 9,
+      "location": "Striaton City Mart",
       "add_items": [
         "TM75",
         "TM01",
@@ -367,12 +399,12 @@
         "TM146",
         "TM194"
       ],
-      "note": "Pairs Calm Mind & Bulk Up with Swords Dance, Hone Claws, Rock Polish, Substitute, Trick Room"
+      "note": "Striaton City Mart specialty inventory"
     },
     {
       "mart_id": 10,
       "split": 3,
-      "location": "Nimbasa City Utility TM Clerk",
+      "location": "Nimbasa City Mart",
       "add_items": [
         "TM12",
         "TM31",
@@ -393,14 +425,16 @@
         "TM164",
         "TM150",
         "TM181",
-        "TM140"
+        "TM140",
+        "TM87",
+        "Wacan Berry"
       ],
       "note": "Dedicated Split 3-4 Utility & Coverage TM Counter: Screens, T-Wave, Taunt, Brick Break, Stealth Rock, Giga Drain, Drain Punch, Elemental Fangs, Bulldoze, Weather Ball & Stomping Tantrum"
     },
     {
       "mart_id": 12,
       "split": 5,
-      "location": "Mistralton City Weather & Flying TM Clerk",
+      "location": "Mistralton City Mart",
       "add_items": [
         "TM80",
         "TM62",
@@ -427,14 +461,23 @@
         "TM178",
         "TM191",
         "TM182",
-        "TM165"
+        "TM165",
+        "Flying Gem",
+        "Thunderstone",
+        "Leaf Stone",
+        "Moon Stone",
+        "Sun Stone",
+        "Reaper Cloth",
+        "Power Herb",
+        "Heavy-Duty Boots",
+        "Safety Goggles"
       ],
       "note": "Dedicated Split 5-6 Weather, Flying & Tactical TM Counter: Weather TMs, Will-O-Wisp, Rock Slide, Roost, Dark Pulse, Scorching Sands, Mystical Fire, Power Gem, Flip Turn, Body Press & Spikes"
     },
     {
       "mart_id": 17,
-      "split": 7,
-      "location": "Shopping Mall Nine Power TM Clerk",
+      "split": 6,
+      "location": "Lacunosa Town Mart",
       "add_items": [
         "TM52",
         "TM71",
@@ -468,43 +511,31 @@
         "TM176",
         "TM193"
       ],
-      "note": "Shopping Mall Nine Classic & Premier Power TM Counter (Earthquake, Ice Beam, Thunderbolt, Flamethrower, Shadow Ball, Psychic, Focus Blast, Stone Edge, Energy Ball, Flash Cannon, Liquidation, High Horsepower)"
+      "note": "Lacunosa Town Mart specialty inventory"
     },
     {
-      "mart_id": 24,
-      "split": 7,
-      "location": "Shopping Mall Nine Modern Gen 8/9 TM Clerk",
-      "add_items": [
-        "TM107",
-        "TM111",
-        "TM115",
-        "TM117",
-        "TM110",
-        "TM99",
-        "TM100",
-        "TM124",
-        "TM126",
-        "TM129",
-        "TM135",
-        "TM148",
-        "TM149",
-        "TM177",
-        "TM197",
-        "TM158",
-        "TM163",
-        "TM168",
-        "TM172",
-        "TM189",
-        "TM190",
-        "TM191",
-        "TM192"
+      "mart_id": 27,
+      "split": 0,
+      "location": "Aspertia City Mart",
+      "replace_items": [
+        "Quick Ball",
+        "Nest Ball",
+        "Repeat Ball",
+        "Berry Juice",
+        "Oran Berry",
+        "Pecha Berry",
+        "Cheri Berry",
+        "Chesto Berry",
+        "Chople Berry",
+        "Soothe Bell"
       ],
-      "note": "Shopping Mall Nine Modern Gen 8/9 & Terrain TM Counter (Play Rough, Dazzling Gleam, Terrain TMs, Psychic Noise, Aura Sphere)"
+      "note": "Curated specialty counter stocking early balls, status berries, Berry Juice, Chople Berry, and Soothe Bell",
+      "add_items": []
     },
     {
       "mart_id": 103,
       "split": 7,
-      "location": "Shopping Mall Nine Expanded TM120–TM199 Counter",
+      "location": "Mall Nine 3F — Expanded TMs",
       "add_items": [
         "TM154",
         "TM155",
@@ -512,14 +543,17 @@
         "TM157",
         "TM179",
         "TM138",
-        "TM122"
+        "TM122",
+        "TM158",
+        "TM177",
+        "TM189"
       ],
-      "note": "Shopping Mall Nine Expanded TM120-TM199 Counter (lean 7 extra coverage TMs moved from Nimbasa Specialty Clerk)"
+      "note": "Expanded TM selection including TM158, TM177 and TM189."
     },
     {
       "mart_id": 25,
-      "split": 2,
-      "location": "Poké Ball Specialty Clerk (Castelia / Mail Counter Cleaned)",
+      "split": 7,
+      "location": "Mall Nine 1F — Poké Balls",
       "replace_items": [
         "Poké Ball",
         "Great Ball",
@@ -529,19 +563,129 @@
         "Nest Ball",
         "Dusk Ball",
         "Quick Ball",
-        "Timer Ball"
+        "Timer Ball",
+        "Premier Ball"
       ],
       "note": "Removed 7 Mail items to keep the Specialty Ball clerk crisp and clutter-free."
     },
     {
       "mart_id": 84,
       "split": 9,
-      "location": "Goldenrod Dept. Store 4F — Vitamins & PP Ups",
+      "location": "Goldenrod 4F — Vitamins",
       "note": "Johto Dept. Store vitamin counter expanded with purchasable PP Up / PP Max for late-game move PP QoL",
       "add_items": [
         "PP Up",
         "PP Max"
       ]
+    },
+    {
+      "mart_id": 21,
+      "split": 4,
+      "location": "Driftveil — Herb Shop",
+      "add_items": [
+        "Razz Berry",
+        "Nanab Berry",
+        "Wepear Berry",
+        "Pinap Berry",
+        "Cornn Berry",
+        "Magost Berry",
+        "Rabuta Berry",
+        "Nomel Berry"
+      ],
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "mart_id": 87,
+      "split": 9,
+      "location": "Goldenrod — Herb Shop",
+      "add_items": [
+        "Spelon Berry",
+        "Pamtre Berry",
+        "Watmel Berry",
+        "Durin Berry",
+        "Belue Berry"
+      ],
+      "note": "Goldenrod Herb Shop"
+    },
+    {
+      "mart_id": 102,
+      "split": 4,
+      "location": "PWT — Battle Gear",
+      "add_items": [
+        "Liechi Berry",
+        "Ganlon Berry",
+        "Salac Berry",
+        "Petaya Berry",
+        "Apicot Berry"
+      ],
+      "note": "PWT Battle Gear Counter"
+    },
+    {
+      "mart_id": 83,
+      "split": 9,
+      "location": "Goldenrod 3F — Battle Gear",
+      "add_items": [
+        "Lansat Berry",
+        "Starf Berry",
+        "Enigma Berry",
+        "Micle Berry",
+        "Custap Berry",
+        "Jaboca Berry",
+        "Rowap Berry"
+      ],
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "mart_id": 26,
+      "split": 7,
+      "location": "Mall Nine 2F — Vitamins",
+      "add_items": [
+        "Muscle Wing",
+        "Resist Wing",
+        "Genius Wing",
+        "Clever Wing"
+      ],
+      "note": "Shopping Mall Nine 2F Vitamins"
+    },
+    {
+      "mart_id": 92,
+      "split": 9,
+      "location": "Azalea Town Mart",
+      "add_items": [
+        "Red Apricorn",
+        "Blu Apricorn",
+        "Ylw Apricorn",
+        "Grn Apricorn",
+        "Pnk Apricorn",
+        "Wht Apricorn",
+        "Blk Apricorn",
+        "Level Ball",
+        "Heavy Ball",
+        "Love Ball",
+        "Friend Ball",
+        "Moon Ball"
+      ],
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "mart_id": 99,
+      "split": 9,
+      "location": "Safari Zone Gate Mart",
+      "add_items": [
+        "Safari Ball",
+        "Dream Ball",
+        "Sport Ball"
+      ],
+      "note": "Safari Zone Gate Ball Counter"
+    },
+    {
+      "mart_id": 82,
+      "split": 9,
+      "location": "Goldenrod 2F — Poké Balls",
+      "add_items": [
+        "Cherish Ball"
+      ],
+      "note": "Goldenrod Department Store 2F Poké Balls"
     }
   ],
   "item_prices": [
@@ -777,8 +921,8 @@
     },
     {
       "item": "TM39",
-      "price": 5000,
-      "note": "Split 1 tactical TM (Rock Tomb) lowered ₽10,000 -> ₽5,000 for early Pokédollar flow"
+      "price": 1200,
+      "note": "Reusable early Rock coverage"
     },
     {
       "item": "TM76",
@@ -877,8 +1021,8 @@
     },
     {
       "item": "Rare Candy",
-      "price": 2400,
-      "note": "Affordable postgame/Johto catch-up leveling (Edge EXP Cap prevents overleveling on Normal & Challenge)"
+      "price": 1200,
+      "note": "League and Johto replacement training"
     },
     {
       "item": "Booster Energy",
@@ -988,7 +1132,7 @@
     {
       "item": "Heart Scale",
       "price": 1000,
-      "note": "Move Reminder currency (mart_1-4; fixed vanilla ₽100 placeholder)"
+      "note": "Optional NPC reminder currency. SELECT on Summary relearns level moves for free."
     },
     {
       "item": "Berry Juice",
@@ -1129,6 +1273,281 @@
       "item": "Safety Goggles",
       "price": 8000,
       "note": "Premier powder/weather-immunity held item (aligned with Orbs ₽8,000)"
+    },
+    {
+      "item": "Protector",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Whipped Dream",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Electirizer",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Magmarizer",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Dubious Disc",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Fire Stone",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Sun Stone",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Up-Grade",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Syrupy Apple",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Reaper Cloth",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Razor Fang",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "King's Rock",
+      "price": 3000,
+      "note": "Repeatable evolution supply at a specialty counter"
+    },
+    {
+      "item": "Sweet Heart",
+      "price": 600,
+      "note": "Castelia sweets counter"
+    },
+    {
+      "item": "Figy Berry",
+      "price": 600,
+      "note": "Driftveil pinch healing berries"
+    },
+    {
+      "item": "Wiki Berry",
+      "price": 600,
+      "note": "Driftveil pinch healing berries"
+    },
+    {
+      "item": "Mago Berry",
+      "price": 600,
+      "note": "Driftveil pinch healing berries"
+    },
+    {
+      "item": "Aguav Berry",
+      "price": 600,
+      "note": "Driftveil pinch healing berries"
+    },
+    {
+      "item": "Iapapa Berry",
+      "price": 600,
+      "note": "Driftveil pinch healing berries"
+    },
+    {
+      "item": "Razz Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Nanab Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Wepear Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Pinap Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Cornn Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Magost Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Rabuta Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Nomel Berry",
+      "price": 200,
+      "note": "Driftveil Market Herb Shop"
+    },
+    {
+      "item": "Spelon Berry",
+      "price": 200,
+      "note": "Goldenrod Herb Shop"
+    },
+    {
+      "item": "Pamtre Berry",
+      "price": 200,
+      "note": "Goldenrod Herb Shop"
+    },
+    {
+      "item": "Watmel Berry",
+      "price": 200,
+      "note": "Goldenrod Herb Shop"
+    },
+    {
+      "item": "Durin Berry",
+      "price": 200,
+      "note": "Goldenrod Herb Shop"
+    },
+    {
+      "item": "Belue Berry",
+      "price": 200,
+      "note": "Goldenrod Herb Shop"
+    },
+    {
+      "item": "Liechi Berry",
+      "price": 1000,
+      "note": "PWT Battle Gear Counter"
+    },
+    {
+      "item": "Ganlon Berry",
+      "price": 1000,
+      "note": "PWT Battle Gear Counter"
+    },
+    {
+      "item": "Salac Berry",
+      "price": 1000,
+      "note": "PWT Battle Gear Counter"
+    },
+    {
+      "item": "Petaya Berry",
+      "price": 1000,
+      "note": "PWT Battle Gear Counter"
+    },
+    {
+      "item": "Apicot Berry",
+      "price": 1000,
+      "note": "PWT Battle Gear Counter"
+    },
+    {
+      "item": "Lansat Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Starf Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Enigma Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Micle Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Custap Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Jaboca Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Rowap Berry",
+      "price": 1200,
+      "note": "Goldenrod Department Store 3F Battle Gear"
+    },
+    {
+      "item": "Lucky Punch",
+      "price": 2000,
+      "note": "Driftveil Market held items"
+    },
+    {
+      "item": "Flying Gem",
+      "price": 600,
+      "note": "Mistralton Flying supplies"
+    },
+    {
+      "item": "Red Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Blu Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Ylw Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Grn Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Pnk Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Wht Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Blk Apricorn",
+      "price": 100,
+      "note": "Azalea Town Apricorn supplies"
+    },
+    {
+      "item": "Safari Ball",
+      "price": 600,
+      "note": "Safari Zone Gate Ball Counter"
+    },
+    {
+      "item": "Dream Ball",
+      "price": 600,
+      "note": "Safari Zone Gate Ball Counter"
+    },
+    {
+      "item": "TM78",
+      "price": 6000,
+      "note": "Reusable Bulldoze coverage before the optional Nimbasa battles"
     }
   ]
 }

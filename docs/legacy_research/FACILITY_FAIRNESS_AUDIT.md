@@ -1,5 +1,7 @@
 # Battle facility fairness — Subway / PWT (#67, #94)
 
+[Compiled facility review](P3_FOLLOW_UP.md#facility-review) includes the six archives, partner samples, repairs and guide rematch goals.
+
 Research date: 2026-12-15. Documentary audit citing [REDUX_VS_LEGACY_COMPARISON.md](REDUX_VS_LEGACY_COMPARISON.md) priorities **#9–#10** and FEATURE / redux claims. Not a full binary dump of every facility NARC row in this note.
 
 ## Legacy bar

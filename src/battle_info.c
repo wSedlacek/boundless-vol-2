@@ -15,6 +15,7 @@
 //      and Options Menu BATTLE INFO toggle bit (Config::padding2 bit 12).
 
 #include "bw2_addrs.h"
+#include "battle_ai_policy.h"
 
 #define ABIL_EELEVATE 312u
 
@@ -718,6 +719,8 @@ static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId,
     if (atk == (void*)0) atk = *(void* const*)0x02211FA8u;
     uint32_t aab = (atk != (void*)0) ? B2_OV167_GetBattleMonStat(atk, 0x11u) : 0u;
     uint32_t defItem = B2_OV167_GetHeldItem(mon);
+    /* Gravity has the same grounding effect as Iron Ball for Ground hits. */
+    if (moveType == 4u && bai_gravity()) defItem = 278u;
 
     /* Recompute authoritative per-type effectiveness when special move/item/ability rules apply */
     if (moveId == 573u /* Freeze-Dry */ || moveId == 614u /* Thousand Arrows */ ||
@@ -736,7 +739,7 @@ static uint32_t eff_apply_immunity(const void* work, void* mon, uint16_t moveId,
         }
     }
     if (eff == 0u) return 0u;
-    if (moveType == 4u && moveId != 614u && defItem == 541u /* Air Balloon */) return 0u;
+    if (bai_balloon_blocks(moveType, moveId, defItem)) return 0u;
     if (aab == 104u || aab == 163u || aab == 164u) return eff;
     uint32_t ab = B2_OV167_GetBattleMonStat(mon, 0x11u);
     if (ab == 25u /* Wonder Guard */) return (eff >= 4u) ? eff : 0u;

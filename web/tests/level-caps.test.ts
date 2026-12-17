@@ -77,3 +77,44 @@ describe('level-caps-data', () => {
     ).toBe(-1);
   });
 });
+
+import { trainerLevel, trainerStages } from '../src/lib/level-caps-data';
+
+describe('Redux party scaling', () => {
+  it('preserves party gaps for all ten Act II Gym orders and all difficulties', () => {
+    const west: [number, number][] = [
+      [1086, 72],
+      [1108, 74],
+      [1141, 78],
+    ];
+    const east: [[number, number], [number, number]] = [
+      [1153, 76],
+      [1213, 80],
+    ];
+    for (let i = 0; i < 4; i++)
+      for (let j = i + 1; j < 5; j++) {
+        const route = [...west];
+        route.splice(i, 0, east[0]);
+        route.splice(j, 0, east[1]);
+        route.forEach(([tid, ace], slot) => {
+          for (const mode of ['easy', 'normal', 'challenge'] as const) {
+            const stage = 'j-' + (slot + 3);
+            const expected = 72 + 2 * slot + (mode === 'easy' ? -4 : mode === 'challenge' ? 4 : 0);
+            expect(trainerLevel(tid, ace, 4, mode, stage)).toBe(expected);
+            expect(trainerLevel(tid - 1, ace - 2, 4, mode, stage)).toBe(expected - 2);
+          }
+        });
+      }
+  });
+  it('scales Silver and Route 44, clamps Tower bosses and leaves unrelated trainers alone', () => {
+    expect(trainerLevel(1244, 80, 4, 'normal', 'j-3')).toBe(72);
+    expect(trainerLevel(1023, 77, 4, 'normal', 'j-3')).toBe(71);
+    for (const id of [183, 202, 504, 505]) {
+      expect(trainerLevel(id, 85, 4, 'normal', 'j-3')).toBe(72);
+      expect(trainerLevel(id, 85, 4, 'challenge', 'j-3')).toBe(76);
+      expect(trainerLevel(id, 85, 4, 'easy', 'j-3')).toBe(81);
+      expect(trainerLevel(id, 85, 4, 'normal', 'clear')).toBe(85);
+    }
+    expect(trainerStages(203, 'normal')).toEqual([]);
+  });
+});

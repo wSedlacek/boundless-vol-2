@@ -617,7 +617,8 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
         "id": "subway",
         "name": "Battle Subway (Gear Station)",
         "location": "Nimbasa City",
-        "schedule": "Always open · Single, Double, Multi & Super Lines (Lv 50 flat)",
+        "schedule": "Always open · Single, Double, Multi & Super Lines (Lv 50 flat). "
+                    "Rematch challenge · Win a Double Battle using Earthquake beside a Flying partner or Protect. Keep both leads standing.",
         "trainers": subway_trainers,
     })
 
@@ -688,7 +689,8 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
             "id": "pwt",
             "name": "Pokémon World Tournament & Masters",
             "location": "South of Driftveil City",
-            "schedule": "Driftveil, Unova, Regional Leaders & World Champions (Lv 50 flat / Challenge rematches)",
+            "schedule": "Driftveil, Unova, Regional Leaders & World Champions (Lv 50 flat / Challenge rematches). "
+                        "Rematch challenge · Win a second bracket with no returning species. Use a different answer to the last finalist’s lead.",
             "trainers": pwt_trs[:60],
         },
         {
@@ -735,6 +737,28 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
     }
 
 
+def evolution_item_hints():
+    """Prefer documented Redux pickups and stock over the legacy location hints."""
+    data = REPO / "data" / "redux"
+    sources = defaultdict(list)
+    for item in json.loads((data / "economy_items.json").read_text())["items"]:
+        if item.get("split") is not None and item.get("zone"):
+            sources[norm_key(item["new_item"])].append((item["split"], "pickup", item["zone"]))
+    for mart in json.loads((data / "economy_marts.json").read_text())["marts"]:
+        if mart.get("split") is None:
+            continue
+        for name in mart.get("add_items", []) + mart.get("replace_items", []):
+            sources[norm_key(name)].append((mart["split"], "shop", mart["location"]))
+    hints = EVO_ITEM_HINTS.copy()
+    for key, (label, _) in hints.items():
+        earliest = {}
+        for split, kind, zone in sorted(sources[key]):
+            earliest.setdefault(kind, f"{zone} ({kind}, split {split})")
+        if earliest:
+            hints[key] = (label, " / ".join(earliest.values()))
+    return hints
+
+
 def build_wild_held_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[dict]) -> dict:
     n016 = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/1/6")])
     by_pidx: dict[str, list] = {}
@@ -769,7 +793,7 @@ def build_wild_held_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list
     return {
         "schema": 1,
         "byPidx": by_pidx,
-        "evoItems": EVO_ITEM_HINTS,
+        "evoItems": evolution_item_hints(),
     }
 
 

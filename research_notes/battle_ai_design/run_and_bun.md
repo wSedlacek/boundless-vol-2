@@ -17,7 +17,7 @@ Synthesized from [`research_notes/ROM hack creator player callouts/other_tracked
 
 ## Boundless parallel
 
-- [DIFFICULTY_ANATOMY.md](../../docs/DIFFICULTY_ANATOMY.md) explicitly pairs **Run & Bun (Croven/dekzeh AI)** with **Cascade White 2** as **smart AND deterministic** — Boundless adopted the Cascade side via `src/ai_overhaul.c`.
+- Boundless uses [native scripts and C forecasts](../../docs/AI.md). Some switching decisions include random rolls.
 
 ## Gaps
 
