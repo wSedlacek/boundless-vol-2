@@ -106,6 +106,9 @@ static void test_ko_and_setup_speed(void) {
 
     assert(bai_setup_speed_boost_kind(97) == BAI_SPEED_BOOST_DOUBLE); /* Agility */
     assert(bai_setup_speed_boost_kind(349) == BAI_SPEED_BOOST_PLUS_50); /* DD */
+    assert(bai_setup_speed_boost_kind(872) == BAI_SPEED_BOOST_PLUS_50); /* Aqua Step */
+    assert(bai_opp_ko_check_damage(60, bai_adjust_speed_for_setup(bai_setup_speed_boost_kind(872), 100), 120) == 60);
+    assert(bai_opp_ko_check_damage(60, 100, 120) == 120);
     assert(bai_setup_speed_boost_kind(33) == BAI_SPEED_BOOST_NONE);
     assert(bai_adjust_speed_for_setup(BAI_SPEED_BOOST_DOUBLE, 100) == 200);
     assert(bai_adjust_speed_for_setup(BAI_SPEED_BOOST_PLUS_50, 100) == 150);
@@ -144,6 +147,18 @@ static void test_reveal_memory(void) {
 }
 
 int main(void) {
+    assert(bai_balloon_blocks(4, 89, 541));
+    assert(!bai_balloon_blocks(4, 614, 541));
+    assert(!bai_balloon_blocks(4, 89, 0));
+    assert(!bai_balloon_blocks(3, 89, 541));
+    assert(bai_hp_power_scale(0) == 0);
+    assert(bai_hp_power_scale(1) == 28);
+    for (int hp = 1; hp <= 100; hp++) {
+        int scale = bai_hp_power_scale(hp * 4096);
+        assert(scale == (hp * 4096 + 50) / 100);
+        assert(scale > (int)bai_hp_power_scale((hp - 1) * 4096));
+    }
+    assert(bai_hp_power_scale(101 * 4096) == 4096);
     test_info_policy();
     test_hazards();
     test_eligibility();
@@ -158,6 +173,58 @@ int main(void) {
 
 
 class BattleAIPolicyTests(unittest.TestCase):
+    def test_faq_matches_information_policy(self):
+        faq = (ROOT / 'docs/legacy_research/BATTLE_AI_PLAYER_FAQ.md').read_text()
+        for mode, detail in [('Easy', 'revealed'), ('Normal', 'match the user’s type'),
+                             ('Challenge', 'full current moveset')]:
+            row = next(line for line in faq.splitlines() if line.startswith(f'| {mode} |'))
+            self.assertIn(detail, row)
+        for claim in ('no PP', 'random rolls', 'Aqua Step', 'Trick Room',
+                      'src/battle_ai.c', 'src/battle_ai_policy.c'):
+            self.assertIn(claim, faq)
+        self.assertNotIn('src/ai_overhaul.c', faq)
+
+    def test_forecast_and_bench_share_hp_and_item_rules(self):
+        source = (ROOT / 'src/battle_ai.c').read_text()
+        self.assertIn('bai_balloon_blocks(moveType, moveId, enemyItem)', source)
+        self.assertIn('bai_balloon_blocks(moveParam[6], moveId, B2_GetBattleMonHeldItem(def)', source)
+        self.assertIn('bai_balloon_blocks(', (ROOT / 'src/battle_info.c').read_text())
+        self.assertRegex(source, r'MOVE_ERUPTION \|\| moveId == MOVE_WATER_SPOUT\) \{\s+return bai_hp_power_scale')
+        for pair in ('atk, def', 'candMon, enemyMon'):
+            self.assertIn(f'get_move_power_scale(sf, {pair}, moveId,', source)
+
+    def test_weather_ball_switch_power_scaled_once(self):
+        # Exercise the actual switch and scaling expressions with a stubbed weather query.
+        source = (ROOT / 'src/battle_ai.c').read_text()
+        switch = source.split('// Dynamic move types', 1)[1].split('} else if (moveId == MOVE_NATURAL_GIFT)', 1)[0]
+        scale = source.split('// Weather Ball: 2x in weather', 1)[1].split('}', 1)[0]
+        program = '''
+#include <assert.h>
+#include <stdint.h>
+#define B2_ServerEvent_GetWeather(sf) (sf)
+enum { MOVE_WEATHER_BALL=311, TYPE_FIRE=9, TYPE_WATER=10, TYPE_ICE=14, TYPE_ROCK=5 };
+static uint32_t factor(uint32_t sf, uint32_t moveId) {
+''' + scale + '''
+    }
+    return 4096;
+}
+int main(void) {
+    unsigned types[] = {0, 9, 10, 14, 5};
+    for (unsigned sf=0; sf<=4; sf++) {
+        unsigned moveId=MOVE_WEATHER_BALL, moveType=0, bp=50;
+''' + switch + '''
+        }
+        assert(moveType == types[sf]);
+        assert((bp * factor(sf, moveId) >> 12) == (sf ? 100u : 50u));
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'weather'
+            subprocess.run(['clang', '-std=c11', '-x', 'c', '-', '-o', str(binary)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_policy_contracts(self):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / 'policy_test.c'

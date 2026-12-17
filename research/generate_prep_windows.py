@@ -8,10 +8,14 @@ Also fills structural mart / Mega / TM pointer fields from economy_marts.json
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.redux_preparation import battles, ceilings
+
 CURRICULUM_PATH = ROOT / "data" / "redux" / "curriculum.json"
 MARTS_PATH = ROOT / "data" / "redux" / "economy_marts.json"
 ECONOMY_ITEMS_PATH = ROOT / "data" / "redux" / "economy_items.json"
@@ -117,7 +121,7 @@ DISCOVER_EARLY_CANDIDATES = [
     {
         "piece": "Riolu → Lucario",
         "discover": "Floccesy Ranch (curriculum T1 vs Cheren)",
-        "activate_later": "Friendship evo + midgame bulk; Lucarionite is League-band",
+        "activate_later": "Evolves at Lv 24. Lucarionite is League-band",
         "pattern": "Early recruit, delayed fully-evolved / Mega payoff",
     },
     {
@@ -185,9 +189,9 @@ def load_mart_index() -> dict:
             "note": mart.get("note") or "",
         }
         by_split.setdefault(split, []).append(entry)
-        if "Specialty" in loc or "Market Stall" in loc or "Battle Clerk" in loc:
+        if entry["mart_id"] > 5:
             specialty.append(entry)
-        if "TM Clerk" in loc:
+        if any(item.startswith("TM") for item in entry["items"]):
             tm_clerks.append(entry)
     return {"by_split": by_split, "specialty": specialty, "tm_clerks": tm_clerks}
 
@@ -330,6 +334,7 @@ def tm_notes_for_milestone(ms: dict, tm_clerks: list[dict]) -> dict:
     ]
     return {
         "curriculum_solution_tms": curriculum_tms,
+        "optional_tms": sorted({s["optional_tm"] for s in sols if s.get("optional_tm")}),
         "tm_clerks_unlocked_by_split": clerks_here,
         "docs": [
             "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
@@ -385,7 +390,11 @@ def build_milestone_entry(
         "region": ms.get("region"),
         "split": split,
         "category": ms.get("category"),
-        "incoming_cap": ms.get("cap"),
+        "training_target": ms["cap"],
+        "ceilings": ceilings(ms),
+        "opponents": dict(battles(ms)),
+        "first_encounter_tip": ms.get("first_encounter_tip"),
+        "arrival_tip": (ms.get("arrival_tip") or "").strip(),
         "trainer_ids": trainer_ids,
         "ace_levels": {
             "Normal": ace_level(normal_tr),
@@ -464,7 +473,7 @@ def render_markdown(payload: dict) -> str:
         "",
     ]
     for i, m in enumerate(milestones, 1):
-        cap = m.get("incoming_cap")
+        cap = m["training_target"]
         ace_n = m.get("ace_levels", {}).get("Normal")
         ace_c = m.get("ace_levels", {}).get("Challenge")
         ace_line = f"Normal ace **Lv {ace_n}**" if ace_n is not None else "Normal ace *TODO*"
@@ -487,7 +496,11 @@ def render_markdown(payload: dict) -> str:
                 f"| --- | --- |",
                 f"| Region / split | {m.get('region')} / {m.get('split')} |",
                 f"| Category | `{m.get('category')}` |",
-                f"| Incoming cap | **{cap}** |",
+                f"| Training target | **{cap}** |",
+                f"| Caps | Easy uncapped · Normal {m['ceilings']['Normal']} · Challenge {m['ceilings']['Challenge']} |",
+                f"| Opponents | {m['opponents']} |",
+                f"| First encounter | {m['first_encounter_tip'] or 'Separate areas available'} |",
+                *([f"| Preparation | {m['arrival_tip']} |"] if m['arrival_tip'] else []),
                 f"| Trainer IDs | {id_bits or '—'} |",
                 f"| Boss ace | {ace_line} |",
                 f"| Specialty marts ≤ split | {len(marts.get('specialty_clerks_unlocked') or [])} |",

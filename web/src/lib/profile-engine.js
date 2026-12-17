@@ -1,3 +1,4 @@
+import { trainerStages } from './level-caps-data';
 // Trainer Profile, 3DS C-Gear LiveSync, Save Reader, Team Coverage, 40-Box PC,
 // Gen 5 Damage Calculator, Shiny Hunt Tracker & Companion Suite engine.
 // Source of truth inside web/src/lib/ — loaded lazily when Trainer Profile / LiveSync is opened.
@@ -3283,8 +3284,11 @@ export function initProfileEngine(deps) {
     .sort((a, b) => a.label.localeCompare(b.label));
 
   let _comboBossCache = null;
+  let bossDifficulty;
   function _getComboBosses() {
-    if (_comboBossCache) return _comboBossCache;
+    const diff = document.documentElement.dataset.diff || 'normal';
+    if (_comboBossCache && bossDifficulty === diff) return _comboBossCache;
+    bossDifficulty = diff;
     const rawMap = typeof getTrainerMons === 'function' ? (getTrainerMons() || {}) : {};
     const list = [];
     for (const [k, raw] of Object.entries(rawMap)) {
@@ -3292,10 +3296,11 @@ export function initProfileEngine(deps) {
       const p = DEX_BY_I[raw.i];
       if (!p) continue;
       const trNm = raw.tr || k.split(':')[0] || 'Trainer';
-      list.push({
-        val: k,
-        label: `${trNm} — ${p.n}`,
-        sub: `Lv ${raw.lv || '?'}${raw.it ? ' · ' + raw.it : ''}`,
+      const stages = trainerStages(Number(raw.tid), diff);
+      for (const stage of stages.length ? stages : [null]) list.push({
+        val: stage ? k + '@' + stage.id : k,
+        label: `${trNm} — ${p.n}${stage ? ' · ' + stage.label : ''}`,
+        sub: `Lv ${getScaledMon(raw, diff, stage?.id).lv || '?'}${raw.it ? ' · ' + raw.it : ''}`,
         spr: MON_IMG[p.s] || '',
         types: p.t || [],
         search: `${trNm} ${p.n} ${raw.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
@@ -4419,11 +4424,11 @@ export function initProfileEngine(deps) {
     const toggleBtn = document.getElementById('calc-ai-toggle');
     if (toggleBtn) {
       const alive = _calcEnemyTeam.filter(x => !x.fainted).length;
-      toggleBtn.innerHTML = `<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-target"/></svg> Switch-In AI${_calcEnemyTeam.length ? ` (${alive}/${_calcEnemyTeam.length})` : ''}`;
+      toggleBtn.innerHTML = `<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-target"/></svg> Switch estimate${_calcEnemyTeam.length ? ` (${alive}/${_calcEnemyTeam.length})` : ''}`;
     }
     if (!panel) return;
     if (!_calcEnemyTeam.length) {
-      panel.innerHTML = `<div class="calc-ai-empty">Load any Story Boss, Gym Leader, Elite Four, or Battle Facility trainer via <b>Load Boss…</b> (or Reference → Battle Facilities) to rank the <b>Gen 5 B2W2 Post-KO Switch-In AI</b> order.</div>`;
+      panel.innerHTML = `<div class="calc-ai-empty">Load any Story Boss, Gym Leader, Elite Four, or Battle Facility trainer via <b>Load Boss…</b> (or Reference → Battle Facilities) to rank the <b>approximate post-KO switch</b> order.</div>`;
       return;
     }
     const field = _calcReadField();
@@ -4461,7 +4466,7 @@ export function initProfileEngine(deps) {
         : r.active
           ? '<span class="pf-pill is-warn">Active</span>'
           : isNext
-            ? '<span class="pf-pill is-err">★ Next In</span>'
+            ? '<span class="pf-pill is-err">★ Likely switch</span>'
             : `<span class="pf-pill">#${ri + 1}</span>`;
       const speTag = r.speedTie ? 'Tie' : (r.enemyFaster ? `Faster (${r.enemySpe})` : `Slower (${r.enemySpe})`);
       return `<div class="calc-ai-row${isNext ? ' is-next' : ''}${r.fainted ? ' is-fainted' : ''}">` +
@@ -4478,7 +4483,7 @@ export function initProfileEngine(deps) {
     }).join('');
     panel.innerHTML =
       `<div class="calc-ai-hdr">` +
-        `<span><b>${esc(_calcEnemyLabel)}</b> · ${_calcEnemyTeam.filter(x => !x.fainted).length}/${_calcEnemyTeam.length} alive · Gen 5 B2W2 BP×TypeEff Switch-In AI</span>` +
+        `<span><b>${esc(_calcEnemyLabel)}</b> · ${_calcEnemyTeam.filter(x => !x.fainted).length}/${_calcEnemyTeam.length} alive · Approximate switch ranking by power and typing. AI also considers stats, items, abilities and incoming damage.</span>` +
         `<button type="button" class="pf-btn pf-btn-sm" onclick="calcResetEnemyKos()">Reset KOs</button>` +
       `</div>` +
       `<div class="calc-ai-list">${rows}</div>`;
@@ -4858,7 +4863,8 @@ export function initProfileEngine(deps) {
   };
 
   function calcLoadTrainerMonToSide(trMonKey, sideKey) {
-    const raw = getTrainerMons()[trMonKey];
+    const [key, stage] = trMonKey.split('@');
+    const raw = getTrainerMons()[key];
     if (!raw) return;
     // When loading into Defender (side b) and trainer has a full roster, also populate Switch-In AI!
     if (sideKey === 'b' && raw.tid != null) {
@@ -4866,7 +4872,7 @@ export function initProfileEngine(deps) {
       const roster = Object.values(allMons).filter(m => m && Number(m.tid) === Number(raw.tid));
       if (roster.length > 1) {
         const slots = roster.map(r => {
-          const tm = typeof getScaledMon === 'function' ? getScaledMon(r) : r;
+          const tm = typeof getScaledMon === 'function' ? getScaledMon(r, undefined, stage) : r;
           const p = DEX_BY_I[tm.i] || DEX[0];
           return {
             pidx: p.i, name: p.n, lv: tm.lv || 50, nat: findNatureId(tm.nat),
@@ -4883,7 +4889,7 @@ export function initProfileEngine(deps) {
         return;
       }
     }
-    const tm = typeof getScaledMon === 'function' ? getScaledMon(raw) : raw;
+    const tm = typeof getScaledMon === 'function' ? getScaledMon(raw, undefined, stage) : raw;
     const p = DEX_BY_I[tm.i];
     if (!p) return;
     const mvs = (tm.mvs || []).filter(mid => MOVES[mid] && MOVES[mid][3] > 0);

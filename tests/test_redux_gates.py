@@ -53,7 +53,7 @@ class TestReduxGates(unittest.TestCase):
         cls.rom = ndspy.rom.NintendoDSRom.fromFile(str(BASE_ROM))
         cls.lut = rl.BB2Lookup(cls.rom)
 
-    def _validate_with_override(self, json_name: str, mut_fn) -> list[str]:
+    def _validate_with_override(self, json_name: str, mut_fn, report=None) -> list[str]:
         obj = json.loads((DATA_DIR / json_name).read_text(encoding='utf-8'))
         mut_fn(obj)
 
@@ -62,18 +62,388 @@ class TestReduxGates(unittest.TestCase):
 
         vr.load_json = fake_load
         try:
-            errs, _ = vr.validate_all(self.rom)
+            errs, _ = vr.validate_all(self.rom, balance_report=report)
         finally:
             vr.load_json = _ORIG_LOAD_JSON
         return errs
 
+    def test_duplicate_personal_alias_and_story_ceiling(self):
+        def duplicate(cfg):
+            cfg['species'].append(dict(species='Fletchindr', hp=66))
+        errors = self._validate_with_override('balance_species.json', duplicate)
+        self.assertIn('Duplicate personal entry', str(errors))
+
+        def overlevel(cfg):
+            road = next(row for row in cfg['locations'] if row['enc_id'] == 131)
+            road['methods']['grass'][0]['max'] = 57
+        errors = self._validate_with_override('encounters.json', overlevel)
+        self.assertIn('exceeds Lore Cap Lv 56', str(errors))
+
+    @unittest.skipUnless(REDUX_ROM.exists(), 'Requires built Redux encounters')
+    def test_compiled_late_wild_curve(self):
+        from research.ingest_nds_roms import ENC_SLOTS
+        rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        tables = ndspy.narc.NARC(rom.getFileByName('a/1/2/7')).files
+
+        def levels(eid, season=0, fishing=False):
+            table = tables[eid]
+            base = season * 232
+            return [struct.unpack_from('<BB', table, base + offset + 4 * slot + 2)
+                    for index, (method, offset, count, _) in enumerate(ENC_SLOTS)
+                    if table[base + index] and method.endswith('_rod') == fishing
+                    for slot in range(count)]
+
+        # A ceiling alone missed the old autumn/winter/summer drop to 46–50.
+        for eid, band in [(198, (59, 62)), (199, (60, 64)), (200, (62, 65))]:
+            for season in range(4 if eid == 200 else 1):
+                slots = levels(eid, season)
+                self.assertEqual((min(lo for lo, _ in slots), max(hi for _, hi in slots)), band)
+        for fishing, peak in [(False, 62), (True, 65)]:
+            self.assertEqual(max(hi for eid in [31, *range(71, 81)]
+                                 for _, hi in levels(eid, fishing=fishing)), peak)
+        self.assertEqual(max(hi for eid in range(137, 145) for _, hi in levels(eid)), 70)
+
+    def test_regional_wild_limits(self):
+        def overlevel(cfg):
+            rows = {l['enc_id']: l for l in cfg['locations']}
+            rows[71]['methods']['grass'][0]['max'] = 63
+            rows[71]['methods']['rippling_rod'][0]['max'] = 66
+            rows[200]['season_methods']['3']['grass'][0]['max'] = 66
+            rows[138]['methods']['shimmering_grass'][0]['max'] = 71
+            rows[212]['methods']['grass'][0]['max'] = 59
+        errors = self._validate_with_override('encounters.json', overlevel)
+        for eid, limit in [(71, 62), (71, 65), (200, 65), (138, 70), (212, 58)]:
+            self.assertTrue(any(f'enc_{eid} ' in e and f'exceeds Lore Cap Lv {limit}' in e
+                                for e in errors), errors)
+
+    def test_missing_johto_utility_and_league_continuity(self):
+        def remove_move(cfg):
+            morty = next(row for row in cfg['milestones'] if row['trainer_ids']['Normal'] == 1070)
+            next(a for a in morty['intended_solutions'] if a['species'] == 'Obstagoon')['moves'].remove('Taunt')
+        errors = self._validate_with_override('curriculum.json', remove_move)
+        self.assertIn('listed status move', str(errors))
+
+        def remove_team(cfg):
+            next(row for row in cfg['milestones'] if 'league_team' in row)['league_team'].pop()
+        errors = self._validate_with_override('curriculum.json', remove_team)
+        self.assertIn('reusable six-member team', str(errors))
+
+    def test_variant_and_league_regressions(self):
+        def wrong_rival(rows):
+            rows[378]['intended_solutions'][-1].update(
+                role='Use ThunderPunch against Simipour.', matchups={'Simipour': 'ThunderPunch'})
+
+        def wrong_phase(rows):
+            rows[348]['intended_solutions'][1]['applies_to'] = ['Normal']
+
+        def no_role(rows):
+            rows[156]['intended_solutions'][0].pop('matchups')
+
+        def incompatible(rows):
+            # A legal move set in isolation, but different from the same party member at Shauntal.
+            rows[341]['intended_solutions'][0]['moves'].remove('Ice Shard')
+
+        for mutate, expected in [(wrong_rival, 'Normal-379'), (wrong_phase, 'unsupported matchup'),
+                                 (no_role, 'missing distinct matchup'), (incompatible, 'consistent League set')]:
+            def apply(cfg):
+                mutate({m['trainer_ids']['Normal']: m for m in cfg['milestones']})
+            with self.subTest(mutation=mutate):
+                self.assertIn(expected, str(self._validate_with_override('curriculum.json', apply)))
+
+    def test_opening_friendship_bypass(self):
+        def restore(spec):
+            spec['evolutions'] = [e for e in spec['evolutions'] if e['species'] != 'Riolu']
+        errors = self._validate_with_override('balance_species.json', restore)
+        self.assertIn('Lucario early friendship', str(errors))
+
     def test_01_clean_baseline_and_docs_pass(self):
-        errs, stats = vr.validate_all(self.rom)
+        report = {}
+        inventory = {}
+        errs, stats = vr.validate_all(self.rom, balance_report=report, item_report=inventory)
         self.assertEqual(errs, [], f'Baseline validation failed: {errs[:5]}')
         self.assertEqual(stats['rippling_distinct'], 'Surf 76/76, Rod 76/76, Dark 48/48, Shim 124/124')
         self.assertEqual(stats['boss_overrides_synced'], f'{rl.AL4_BOSS_TR_NUM}/{rl.AL4_BOSS_TR_NUM}')
         self.assertEqual(stats['curriculum_milestones'], 62)
+        self.assertTrue(stats['max_wild_level'].startswith('Lv 70 '))
+        # A seasonal override must not undo the climb on the final floor.
+        rows = {l['enc_id']: l for l in json.loads((DATA_DIR / 'encounters.json').read_text())['locations']}
+        for eid, band in [(198, (59, 62)), (199, (60, 64)), (200, (62, 65))]:
+            for methods in [rows[eid]['methods'], *rows[eid].get('season_methods', {}).values()]:
+                self.assertEqual({(a['min'], a['max']) for a in methods['grass']}, {band})
+        self.assertEqual(max(a['max'] for a in rows[71]['methods']['rippling_rod']), 65)
+        self.assertEqual(report['warnings'], [])
+        self.assertEqual(sum(map(len, report['battle_answers'].values())), 82)
+        for name, slots in [('Unova', 56), ('Indigo', 30)]:
+            plan = report['league_parties'][name]
+            self.assertEqual(len(plan['moves']), 6)
+            targets = [row for party in plan['coverage'].values() for row in party]
+            self.assertEqual(len(targets), slots)
+            self.assertTrue(all(row['answers'] for row in targets))
+            self.assertEqual(len(plan['budgets']), 4)
+            for budget in plan['budgets'].values():
+                self.assertEqual(set(budget['replacement_costs']), set(plan['moves']))
+                self.assertGreaterEqual(budget['remaining'], 0)
+                self.assertLessEqual(budget['earned_levels'], 82 if name == 'Unova' else 95)
+        by_id = {r['id']: r['sources'] for r in inventory['covered']}
+        self.assertEqual(inventory['open_findings'], [])
+        self.assertIn('trainer 142 victory reward', by_id[663])
+        self.assertIn('trainer 857 victory reward', by_id[271])
+        self.assertIn('mart 10', by_id[414])
+        self.assertIn('BP exchange (64 BP)', by_id[666])
+        self.assertTrue(any('script 880' in src for src in by_id[748]))
+        self.assertIn(1002, by_id)
+        self.assertIn(452, {r['id'] for r in inventory['exceptions']})
+        self.assertEqual(sum(map(len, inventory.values())), len(self.lut.item_names))
+        resolutions = {(r['law'], r['where']): r['evidence'] for r in report['resolutions']}
+        self.assertEqual(resolutions['2e', 'Garchompite']['activation'], 7)
+        self.assertEqual(resolutions['2e', 'Garchomp']['move'], 'Dragon Claw')
+        self.assertIn(('11f', 'Lt. Surge'), resolutions)
+        laws = report['laws']
+        development = {r['species']: r for r in laws['2e'] if 'species' in r}
+        for child, parent in [('Lucario', 'Riolu'), ('Frosmoth', 'Snom')]:
+            self.assertIn((parent, 0, 4, 24), development[child]['parents'])
+            self.assertEqual(development[child]['payoff'], 2)
+        self.assertEqual(development['Eevee']['payoff'], 2)
+        for form in ('Toxtricity', 'Toxtricity:1'):
+            self.assertEqual(development[form]['payoff'], 3)
+        plans = {r['trainer']: r for r in laws['4g-ii']}
+        self.assertEqual(plans[834]['activation'], 'self setup')
+        for tid in (158, 768):
+            self.assertEqual(plans[tid]['pre_mega_only'], plans[tid]['beneficiaries'])
+        cheren, roxie = [r['ability_rolls']['winter'] for r in laws['2f'][:2]]
+        self.assertEqual((cheren['exact'], cheren['functional'], cheren['free_capsules']), (.2875, .46, 0))
+        self.assertEqual((roxie['exact'], roxie['functional'], roxie['with_free_capsule']), (.3925, .55, .685))
+        self.assertEqual(roxie['free_capsules'], 1)
+        self.assertTrue(any(r.get('reserve', {}).get('ability') == 'Cloud Nine'
+                            for r in laws['11d'] if r.get('reserve')))
+        self.assertTrue(all(30 <= pct <= 35 for pct in report['gym_setup_pct'].values()))
+        self.assertEqual(set(laws), set('8z 8aa 8ab 8ac 8ad 2d-ii 2e 2f 4f-ii 4g-ii 4h 11d 11e 11f'.split()))
+        self.assertTrue(all(laws.values()))
+        self.assertEqual(len(laws['2d-ii']), 62)
+        by_trainer = {row['trainer']: row['answers'] for row in laws['2d-ii']}
+        for answers in by_trainer.values():
+            for answer in answers:
+                self.assertEqual(answer['relearn_cost'], 0)
+                self.assertNotIn('Heart Scale', answer['consumables'])
+        # SELECT is free even on direct evolved catches (Snover's Blizzard).
+        # A newly caught Riolu cannot use Lucario's recall pool until it evolves.
+        riolu = next(a for a in by_trainer[40] if a['species'] == 'Lucario')
+        self.assertEqual(riolu['recruit'], 'Riolu')
+        self.assertNotIn('Aura Sphere', riolu['free_select_moves'])
+        for tid, name, moves in [(1086, 'Abomasnow', ['Blizzard']),
+                                 (1141, 'Lucario', ['Aura Sphere', 'ExtremeSpeed']),
+                                 (1059, 'Drifblim', ['Hurricane', 'Ominous Wind'])]:
+            answer = next(a for a in by_trainer[tid] if a['species'] == name)
+            self.assertEqual(answer['free_select_moves'], moves)
+            self.assertFalse(set(moves).intersection(answer['known_at_low_roll']))
+        self.assertEqual(sum(len(r['answers']) for r in laws['2d-ii']), 214)
+        self.assertEqual({x['species'] for x in report['arrival_exceptions']}, {'Ditto', 'Magikarp', 'Smeargle'})
+        self.assertTrue(all(t['counters'] or t['move_options'] for t in laws['11d']))
+        self.assertTrue(all(a['within_budget'] for w in laws['2d-ii'] for a in w['answers']))
+        route = report['overworld_pacing']['Route 6']
+        self.assertEqual((route['battles'], route['opponents'], route['held_items']), (8, 16, 0))
+        for window, plans in zip(laws['2d-ii'], laws['2f']):
+            if window['boss'].startswith(('Dawn', 'Colress (Route')):
+                self.assertEqual(window['verification_level'], 18 if window['boss'].startswith('Dawn') else 24)
+                self.assertTrue(all(a['training']['additional_candies'] == 0 for a in window['answers']))
+            if window['split'] == 9:
+                self.assertEqual(len(plans['fresh_no_exp']), 4)
+                for party in plans['fresh_no_exp'].values():
+                    self.assertGreaterEqual(len(party['team']), 3)
+                    self.assertLessEqual(party['cost'], window['modeled_budget'])
+            self.assertEqual(window['boss'], plans['boss'])
+            self.assertEqual(len(plans['seasonal_parties']), 4)
+            for party in plans['seasonal_parties'].values():
+                self.assertGreaterEqual(len(party['team']), 3)
+                self.assertLessEqual(party['cost'], window['modeled_budget'])
+        self.assertEqual(len(laws['4g-ii']), len(laws['4h']))
+        self.assertEqual(len(laws['4g-ii']), 82)
+        self.assertTrue({498, 499, 1236} <= {r['trainer'] for r in laws['4g-ii']})
+        self.assertEqual(laws['11e'][1]['prior_route_pool'], 6436)
+        self.assertEqual(laws['11e'][1]['modeled_budget'], 1841)
+        self.assertTrue(any(r['boss'].startswith('Legend Trainer Red') and r['threat'] == 'sun'
+                            for r in laws['11d']))
+        hazards = [r for r in laws['11d'] if r['threat'] == 'hazards' and r['reserves']]
+        self.assertTrue(hazards)
+        self.assertTrue(all(len(set(r['counters'])) >= 2 for r in hazards))
+        for row in hazards:
+            if row['boss'].startswith(('Ghetsis', 'Jasmine', 'AZ ', 'Former Champion Alder')):
+                self.assertNotIn('Rapid Spin', [a['move'] for a in row['reserves']])
+        self.assertTrue(all('training' in a for w in laws['2d-ii'] if w['split'] == 9 for a in w['answers']))
+        moves = {r['move']: r['mitigation'] for r in laws['11d']
+                 if r['boss'].startswith('Cheren') and 'move' in r}
+        self.assertEqual(moves['Mach Punch']['Rookidee'], 'resist')
+        self.assertNotEqual(moves['Quick Attack']['Rookidee'], 'resist')
+        self.assertIn('Fake Out', moves)
+        self.assertEqual(sum(len(w['participants']) == 2 for w in laws['4g-ii']), 3)
+        self.assertEqual(set(report['multi_battles']), {342, 732, 376, 833, 858, 1254, 1255})
+        self.assertEqual(len(report['recovery']), 4)
+        for stress in report['recovery'].values():
+            self.assertEqual(len(stress['single']), 26)
+            self.assertEqual([s['recruit'] for s in stress['consecutive']], ['Lucario', 'Sigilyph', 'Kommo-o'])
+            self.assertGreaterEqual(stress['consecutive'][-1]['remaining'], 0)
+        self.assertEqual(len(report['wallets']), 4)
+        for ledger in report['wallets'].values():
+            self.assertEqual(len(ledger), 62)
+            self.assertTrue(all(w['remaining'] >= 0 for w in ledger))
+        self.assertEqual(laws['2f'][1]['areas'], {'Virbank Complex': 4, 'Floccesy Ranch': 1})
+        self.assertEqual(laws['2f'][1]['first_roll']['winter'], 0.685)
+        for season, ledger in report['readiness'].items():
+            self.assertEqual(len(ledger), 62)
+            red = next(row for row in ledger if row['trainer'] == 834)
+            self.assertEqual(red['gaps'], {'Lanturn': 15, 'Bastiodon': 21, 'Annihilape': 19})
+            routes = report['campaign_routes'][season]
+            self.assertEqual(len(routes), 20)
+            self.assertEqual(len({tuple(route['branch']) for route in routes}), 10)
+            for route in routes:
+                order = route['order']
+                self.assertEqual(844 in order, route['include_optional'])
+                self.assertLessEqual(max(route['levels']), 155)
+                self.assertLessEqual(route['levels'][order.index(1237)], 110)
+                self.assertLessEqual(route['levels'][order.index(834)], 60)
+                for earlier, later in [(1061, 1083), (1083, 1070), (1086, 1108), (1108, 1141),
+                                       (1153, 1213), (1141, 1235), (1213, 1235), (1235, 1262),
+                                       (1262, 1260), (1260, 1237), (1243, 834)]:
+                    self.assertLess(order.index(earlier), order.index(later))
+            self.assertLessEqual(ledger[-1]['cumulative_earned_required'], 62 * 3 * 20)
+            self.assertGreater(ledger[-1]['cash_only_shortfall'], 0)
+            reserve = sum(row['cost'] for row in report['recovery'][season]['consecutive'])
+            self.assertGreaterEqual(ledger[-1]['remaining_after_training'], reserve)
+        grass = [w for w in laws['8aa'] if 'aligned_pct' in w and not w['source'].startswith('enc_218/')]
+        self.assertEqual(len(grass), 270)
+        self.assertTrue(all(w['unknown_pct'] == 0 and w['aligned_pct'] >= 60 and w['families'] >= 3 for w in grass))
+        parties = [e for (law, _), e in resolutions.items() if law == '8ad' and 'team_cost' in e]
+        self.assertTrue(parties)
+        self.assertTrue(all(len(e['recruits']) >= 3 and e['team_cost'] <= e['budget'] for e in parties))
+        self.assertEqual(set(report['gym_setup_pct']), {'Normal', 'Challenge'})
+        self.assertEqual(laws['11e'][0]['prior_core'], 360)  # lowest payout across Alder pupil pairs
+        self.assertTrue(any(r.get('event') for r in laws['11f']))
+        self.assertTrue(any(r.get('mega') for r in laws['2e']))
+        route = {(r['source'], r['species']): r['pct'] for r in laws['8ac']
+                 if r['source'].startswith('enc_107/') and r['species'] in ('Vulpix:1', 'Sandshrew:1')}
+        for species in ('Vulpix:1', 'Sandshrew:1'):
+            self.assertEqual(route['enc_107/winter/grass', species], 5)
+        self.assertTrue(all('/winter/' in source for source, _ in route))
         self.assertEqual(verify_docs(), [])
+
+    def test_reject_unusable_counters_and_repeated_setup(self):
+        def incorrect(rows, tid, species, foe, move):
+            a = next(a for a in rows[tid]['intended_solutions'] if a['species'] == species)
+            a.update(role=f'Use {move} against {foe}.', matchups={foe: move})
+
+        def speed(rows):
+            rows[834]['intended_solutions'][1]['role'] = 'Use Thunderbolt on Blastoise before Shell Smash.'
+
+        def hurricane(rows):
+            for a in rows[1059]['intended_solutions']:
+                incorrect(rows, 1059, a['species'], 'Medicham', 'Hurricane')
+
+        def one_target(rows):
+            incorrect(rows, 869, 'Lilligant', 'Hakamo-o', 'Alluring Voice')
+
+        def one_area(rows):
+            rows[157]['intended_solutions'].pop()
+
+        for change, expected in [
+                (lambda rows: incorrect(rows, 684, 'Breloom', 'Bouffalant', 'Power Whip'), 'Sap Sipper blocks'),
+                (lambda rows: incorrect(rows, 1061, 'Zebstrika', 'Magnezone', 'High Horsepower'), 'Air Balloon blocks'),
+                (speed, 'unsupported turn order'), (hurricane, 'missing distinct matchup'),
+                (one_target, 'missing distinct matchup'), (one_area, 'independent encounter areas')]:
+            with self.subTest(expected=expected):
+                def mutate(cfg):
+                    change({m['trainer_ids']['Normal']: m for m in cfg['milestones']})
+                errors = self._validate_with_override('curriculum.json', mutate)
+                self.assertTrue(any(expected in e for e in errors), errors)
+
+        def repeated(cfg):
+            iris = next(t for t in cfg['trainers'] if t['id'] == 776)
+            for mon in iris['pokemon']:
+                if mon['species'] in ('Kommo-o', 'Dragonite'):
+                    mon['moves'][-1] = 'Dragon Dance'
+        errors = self._validate_with_override('trainers_unova.json', repeated)
+        self.assertTrue(any('repeats Dragon Dance' in e for e in errors), errors)
+
+    def test_tactical_regressions(self):
+        def bad_move(rows):
+            rows[1238]['intended_solutions'][0]['moves'][0] = 'Synchronoise'
+
+        def dangerous(rows):
+            a = rows[834]['intended_solutions'][1]
+            a.update(species='Rhyperior', ability='Solid Rock', tm='TM26',
+                     source='Clay Tunnel (enc_84)', source_enc_id=84, moves=['Earthquake', 'Hammer Arm'],
+                     role='Use Earthquake against Blastoise.', matchups={'Blastoise': 'Earthquake'})
+
+        def duplicated(rows):
+            rows[1141]['intended_solutions'][0]['matchups'].pop('Clefable')
+
+        def wrong_item(rows):
+            rows[1141]['prep'] = 'Strip Leftovers off Bewear and Miltank.'
+
+        def distant(rows):
+            rows[1238]['foreshadowing_trainers'] = [158]
+
+        for change, expected in [(bad_move, 'no shared-type target'), (dangerous, 'risks 4x'),
+                                 (duplicated, 'missing distinct matchup'), (distant, 'within 15 levels'),
+                                 (wrong_item, 'incorrect equipment for Bewear')]:
+            def mutate(cfg):
+                change({m['trainer_ids']['Normal']: m for m in cfg['milestones']})
+            with self.subTest(change=change.__name__):
+                errors = self._validate_with_override('curriculum.json', mutate)
+                self.assertTrue(any(expected in e for e in errors), errors)
+
+    def test_first_contact_and_roster_regressions(self):
+        def desert_before_colress(cfg):
+            milestones = {m['trainer_ids']['Normal']: m for m in cfg['milestones']}
+            hippo = milestones[833]['intended_solutions'][0]
+            milestones[358]['intended_solutions'][0] = hippo
+            milestones[358]['prep'] = 'Try Hippopotas.'
+            hippo['role'] = 'Ground answer'
+            hippo.pop('matchups', None)
+
+        def stale_briefing(cfg):
+            hilda = next(m for m in cfg['milestones'] if m['trainer_ids']['Normal'] == 1254)
+            hilda['prep'] = 'Check Dragapult before Reshiram.'
+
+        def wrong_item(cfg):
+            next(m for m in cfg['milestones'] if m['trainer_ids']['Normal'] == 346)['gimmick'] = 'Light Clay Bronzor'
+
+        def missing_preview(cfg):
+            cfg['milestones'][0]['preview_move'] = 'Meteor Beam'
+
+        def late_preview(cfg):
+            cfg['milestones'][0]['foreshadowing_trainers'] = [1254]
+
+        for mutation, expected in [(desert_before_colress, 'first-contact'), (stale_briefing, 'outside roster'),
+                                   (wrong_item, 'incorrect equipment'), (missing_preview, 'Law 2 Lesson'),
+                                   (late_preview, 'cites unavailable')]:
+            with self.subTest(mutation=mutation):
+                errors = self._validate_with_override('curriculum.json', mutation)
+                self.assertTrue(any(expected in msg for msg in errors), errors)
+
+    def test_01a_last_item_source_is_required(self):
+        def remove_tm(cfg):
+            next(m for m in cfg['marts'] if m['mart_id'] == 10)['add_items'].remove('TM87')
+
+        errors = self._validate_with_override('economy_marts.json', remove_tm)
+        self.assertTrue(any('[Law 9a]' in e and '#414 TM87' in e for e in errors), errors)
+
+    def test_01b_item_purpose_is_enforced(self):
+        def mutate(cfg):
+            leader = next(t for t in cfg['trainers'] if t['id'] == 156)
+            leader['pokemon'][0]['item'] = 'Power Herb'
+
+        errors = self._validate_with_override('trainers_unova.json', mutate)
+        self.assertTrue(any('[Law 4f-ii Item Purpose]' in e for e in errors), errors[:5])
+
+    def test_development_deadline_requires_a_real_evolution_and_attack(self):
+        def mutate(cfg):
+            cfg['paths']['Garchomp'][3] = 6  # cap 47, needs 48
+            cfg['paths']['Roserade'][1] = 'Splash'
+
+        report = {}
+        self.assertEqual(self._validate_with_override('development_windows.json', mutate, report), [])
+        flagged = {r['where'] for r in report['warnings'] if r['law'] == '2e'}
+        self.assertTrue({'Garchomp', 'Garchompite', 'Roserade'} <= flagged)
 
     def test_02_zero_positive_priority_trims_offset_6(self):
         n016 = ndspy.narc.NARC(self.rom.getFileByName('a/0/1/6'))
@@ -461,6 +831,34 @@ class TestReduxGates(unittest.TestCase):
         e4 = self._validate_with_override('encounters.json', mut_early_starter)
         self.assertTrue(any('[Law 8m Starter Pacing]' in x for x in e4))
 
+    def test_19b_climate_tracks_forms_and_active_seasons(self):
+        for species in ('ponyta', 'vulpix', 'sandshrew', 'minun', 'goldeen'):
+            self.assertIsNone(vr.climate_requirement(species, 0, 107, 0))
+        for species in ('vulpix', 'sandshrew'):
+            self.assertIsNone(vr.climate_requirement(species, 1, 107, 3))
+            self.assertIsNone(vr.climate_requirement(species, 1, 33, 0))
+        self.assertIsNone(vr.climate_requirement('slugma', 0, 49, 0))
+        self.assertIsNotNone(vr.climate_requirement('cryogonal', 0, 205, 3))
+
+        def misplaced(enc):
+            by_id = {loc['enc_id']: loc for loc in enc['locations']}
+            route = by_id[107]
+            for k, name in enumerate(('Vulpix', 'Sandshrew')):
+                route['methods']['grass'][k].update(species=name, form=1)
+            route['season_methods']['3']['grass'][0].update(species='Slugma', form=0)
+            by_id[40]['methods']['grass'][0]['species'] = 'Snorunt'
+            # Removing the only winter Cubchoo must invalidate the boss citation.
+            for slot in by_id[111]['season_methods']['3']['shimmering_grass']:
+                if slot['species'] == 'Cubchoo':
+                    slot['species'] = 'Snover'
+
+        errors = self._validate_with_override('encounters.json', misplaced)
+        climate = [e for e in errors if '[Law 8n Climate]' in e]
+        for detail in ('enc_107, Spring) grass Vulpix form 1', 'enc_107, Spring) grass Sandshrew form 1',
+                       'enc_107, Winter) grass Slugma', 'enc_40, All year) grass Snorunt'):
+            self.assertTrue(any(detail in e for e in climate), climate)
+        self.assertTrue(any('[Law 2 Source]' in e and 'Beartic' in e and 'enc_111' in e for e in errors))
+
     def test_20_verify_docs_rejects_stale_difficulty_claims_in_hand_maintained_doctrine(self):
         orig_read_text = Path.read_text
         target = (ROOT / 'docs' / 'REDUX_PHILOSOPHY.md').resolve()
@@ -772,7 +1170,7 @@ class TestReduxGates(unittest.TestCase):
             vr.load_json = _ORIG_LOAD_JSON
         self.assertTrue(any('[Law 8o Pre-Evo Visibility (Easy/Normal)]' in x and 'Aipom' in x for x in e2))
 
-        # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 8p Wild Level Cap (<=58)!
+        # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 8p Wild Level Cap (Mt. Silver <=70)!
         def mut_lv90_wild(e):
             loc = next(x for x in e['locations'] if x['enc_id'] == 138)
             loc['methods']['grass'][0]['min'] = 90
@@ -885,12 +1283,13 @@ class TestReduxGates(unittest.TestCase):
                 f'verify_docs missed prose paraphrase: {sent!r} (got {errs_p})',
             )
 
-        # 6. Native AI code and scripts remain intact through the Redux layer.
+        # 6. Enhanced installs AI hooks in overlay 170. Redux must preserve
+        # that exact overlay and the original Collection battle scripts.
         from tools.patch_features import COL_BASE_ROM_PATH
         rx_rom_ai = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         base_rom_ai = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
         self.assertEqual(rx_rom_ai.loadArm9Overlays([170])[170].data,
-                         base_rom_ai.loadArm9Overlays([170])[170].data)
+                         self.rom.loadArm9Overlays([170])[170].data)
         self.assertEqual(rx_rom_ai.getFileByName('a/1/6/9'),
                          base_rom_ai.getFileByName('a/1/6/9'))
 

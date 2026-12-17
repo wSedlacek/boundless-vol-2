@@ -472,17 +472,7 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
 
     // Eruption / Water Spout: scale linearly with attacker HP ratio
     if (moveId == MOVE_ERUPTION || moveId == MOVE_WATER_SPOUT) {
-        int32_t ratio = B2_GetHPRatio(atk);
-        if (ratio >= 0x64000) return 0x1000;
-        if (ratio >= 0x5DC00) return 0x0F00;
-        if (ratio >= 0x57800) return 0x0E00;
-        if (ratio >= 0x51400) return 0x0D00;
-        if (ratio >= 0x4B000) return 0x0C00;
-        if (ratio >= 0x44C00) return 0x0B00;
-        if (ratio >= 0x3E800) return 0x0A00;
-        if (ratio >= 0x38400) return 0x0900;
-        if (ratio >= 0x32000) return 0x0800;
-        return 0x0600;
+        return bai_hp_power_scale(B2_GetHPRatio(atk));
     }
 
     // Note: Electro Ball (486), Gyro Ball (360), and Rage Fist (889) resolve variable BP
@@ -728,6 +718,9 @@ uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t m
         typeEff = B2_GetMoveTypeEff(sf, atkID, defID, proxyMove);
     }
 
+    if (bai_balloon_blocks(moveParam[6], moveId, B2_GetBattleMonHeldItem(def) & 0xFFFFu))
+        powerScale = 0;
+
     // Ability immunities (unless Mold Breaker / Teravolt / Turboblaze)
     if (!moldBreaker && powerScale != 0) {
         if (is_immune_by_ability((uint32_t)moveParam[6], moveId, def)) {
@@ -840,6 +833,7 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
     int32_t candAbil = B2_GetBattleMonStat(candMon, 0x11);
     int moldBreaker = has_mold_breaker(candMon);
     uint32_t candTypePair = B2_GetPokeType(candMon);
+    uint32_t enemyItem = B2_GetBattleMonHeldItem(enemyMon) & 0xFFFFu;
     uint32_t candItem = B2_GetBattleMonHeldItem(candMon) & 0xFFFFu;
 
     int32_t curHP = (int32_t)*(int16_t*)((uint8_t*)candMon + 0x10);
@@ -888,11 +882,12 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
 
         // Dynamic move types
         if (moveId == MOVE_WEATHER_BALL) {
-            uint32_t w = B2_BattleField_GetWeather();
-            if (w == 1)      { moveType = TYPE_FIRE;  bp = 100; }
-            else if (w == 2) { moveType = TYPE_WATER; bp = 100; }
-            else if (w == 3) { moveType = TYPE_ICE;   bp = 100; }
-            else if (w == 4) { moveType = TYPE_ROCK;  bp = 100; }
+            // get_move_power_scale applies the weather boost once, after effectiveness.
+            uint32_t w = B2_ServerEvent_GetWeather(sf);
+            if (w == 1)      moveType = TYPE_FIRE;
+            else if (w == 2) moveType = TYPE_WATER;
+            else if (w == 3) moveType = TYPE_ICE;
+            else if (w == 4) moveType = TYPE_ROCK;
         } else if (moveId == MOVE_NATURAL_GIFT) {
             uint32_t item = B2_GetBattleMonHeldItem(candMon) & 0xFFFF;
             if (B2_PML_ItemIsBerry(item)) {
@@ -921,7 +916,7 @@ static uint16_t score_candidate_mon(void* btlClient, void* candMon, void* enemyM
         }
 
         uint32_t eff = calc_type_eff_vs_mon(moveType, moveId, (uint32_t)candAbil, enemyTypePair);
-        if (eff == 0) continue;
+        if (eff == 0 || bai_balloon_blocks(moveType, moveId, enemyItem)) continue;
 
         if (!moldBreaker && is_immune_by_ability(moveType, moveId, enemyMon)) {
             continue;

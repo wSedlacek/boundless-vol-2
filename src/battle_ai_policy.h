@@ -5,6 +5,22 @@
 
 /* Boundless AI policy contracts (Layer 1). Pure rules for native-script hooks. */
 
+/* Air Balloon is visible on entry. Mold Breaker bypasses abilities only. */
+static inline int bai_balloon_blocks(uint32_t type, uint32_t move, uint32_t item) {
+    return type == 4u && move != 614u /* Thousand Arrows */ && item == 541u;
+}
+
+/* GetHPRatio returns percent in Q12. Divide by 100 without ARM runtime
+ * division. Round to nearest and preserve the one-power minimum at low HP. */
+static inline uint32_t bai_hp_power_scale(int32_t percent_q12) {
+    if (percent_q12 <= 0) return 0;
+    if (percent_q12 >= 0x64000) return 4096u;
+    uint32_t scale = ((uint32_t)percent_q12 * 5243u + 262144u) >> 19;
+    /* The reciprocal rounds up by less than one Q12 unit. */
+    if (scale * 100u > (uint32_t)percent_q12 + 50u) --scale;
+    return scale < 28u ? 28u : scale;
+}
+
 enum {
     BAI_DIFF_EASY = 0,
     BAI_DIFF_NORMAL = 1,

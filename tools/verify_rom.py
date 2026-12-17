@@ -570,6 +570,10 @@ def main():
             expected_371 = patch_gen5_text_table(bytes(n002_col.files[371]), START_MENU_TEXT_UPDATES)
             assert bytes(n002_enh.files[371]) == expected_371, 'a/0/0/2[371] New Game overwrite warning mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[371]), [0, 1] + list(START_MENU_TEXT_UPDATES.keys()), 'a/0/0/2[371]')
+        elif with_redux and idx == 63:
+            from tools.redux_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
+            expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
+            assert bytes(n002_enh.files[63]) == expected, 'Redux souvenir descriptions differ'
         elif with_redux and idx in (396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
@@ -619,7 +623,7 @@ def main():
 
     if with_redux:
         from tools.redux_lib import (
-            TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, SCN1_PRIMARY_FILE_IDX, SCN1_SECONDARY_FILE_IDX,
+            wild_level_ceiling, TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, SCN1_PRIMARY_FILE_IDX, SCN1_SECONDARY_FILE_IDX,
             TR3D_FILE_IDX, AL4_BOSS_TR_NUM,
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
@@ -663,7 +667,7 @@ def main():
         for ev in sp_cfg_rx.get('evolutions', []):
             sid = lut_rx.species_id(ev['species'])
             tgt = lut_rx.species_id(ev['target']) if 'target' in ev else None
-            n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt)
+            n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
 
         ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
@@ -736,7 +740,9 @@ def main():
             n163_exp.files[tidx] = patch_field_trade(bytes(n163_exp.files[tidx]), tr_s, lut_rx)
 
         n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
+        encounter_splits = {}
         for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
+            encounter_splits[int(loc['enc_id'])] = loc.get('split')
             n127_exp.files[int(loc['enc_id'])] = patch_encounter_file(bytes(n127_exp.files[int(loc['enc_id'])]), loc, lut_rx)
 
         n024_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
@@ -981,7 +987,8 @@ def main():
                                     sp = w & 0x7FF
                                     if sp != 0:
                                         assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
-                                        assert 1 <= mn <= mx <= 58, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 8p Lore Cap Lv 58'
+                                        ceiling = wild_level_ceiling(idx, encounter_splits.get(idx), mname)
+                                        assert 1 <= mn <= mx <= ceiling, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 8p Lore Cap Lv {ceiling}'
                     assert bytes(rec) == bytes(n127_exp.files[idx]), f'Redux a/1/2/7[{idx}] encounter table mismatch!'
             elif fn == 'a/2/9/6':
                 n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)

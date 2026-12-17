@@ -10,6 +10,7 @@
 
 These independent projects extend the research beyond the Legacy series. Entries are sourced documentary reviews with Boundless-specific proposals, not exhaustive creator transcripts or playtest results.
 
+- [Redux design audit](REDUX_DESIGN_AUDIT.md) reviews the compiled game, progression advice, research findings and remaining playtests.
 - [Tracked hacks — full statistics & synthesis report](TRACKED_HACKS_FULL_REPORT.md): cross-hack coverage matrix, milestone synergy composition, BST datapoints, and Boundless design carryovers. Twin JSON: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run via `research/analyze_tracked_hacks.py`.
 - [Prep-window learnings](PREP_WINDOW_LEARNINGS.md): cited notes on caps + species + evo/Mega + items + moves (Heartfelt Starly/Staraptite case; Boundless Redux vs L1; Discord leads).
 - [Boundless prep-window audit (62 milestones)](BOUNDLESS_PREP_WINDOWS.md): generated checklist stubs per Redux milestone; JSON: [boundless_prep_windows.json](boundless_prep_windows.json). Re-run: `python3 research/generate_prep_windows.py`.

@@ -113,7 +113,7 @@ def main() -> None:
     for e in sp_cfg.get('evolutions', []):
         sid = lut.species_id(e['species'])
         tgt = lut.species_id(e['target']) if 'target' in e else None
-        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), tgt)
+        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), tgt, replace_method=e.get('replace_method'))
 
     for ls in json.loads((REDUX_DIR / 'balance_learnsets.json').read_text()).get('learnsets', []):
         sid = lut.species_id(ls['species'])

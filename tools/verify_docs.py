@@ -44,6 +44,19 @@ def verify_docs() -> list[str]:
     routes = load('trainers_routes.json')['trainers']
     curr = load('curriculum.json')['milestones']
     dlg = load('dialogue_hints.json')['hints']
+    from tools.redux_preparation import ceilings
+    caps_doc = (ROOT / 'docs/redux/AT_CAP_TEAM_STRENGTH.md').read_text()
+    for ms in curr:
+        if ms['trainer_ids']['Normal'] not in (38, 39, 40, 41, 341):
+            continue
+        label = 'Champion Iris' if ms['trainer_ids']['Normal'] == 341 else 'Unova E4'
+        limits = ceilings(ms)
+        if f"| {label} | {limits['Normal'][0]} | {limits['Challenge'][0]} |" not in caps_doc:
+            errs.append(f'Wrong Edge ceilings for {label}')
+        if label == 'Unova E4' and f"Suggested training target of Lv {ms['cap']}" not in caps_doc:
+            errs.append('Separate E4 training target from incoming cap')
+    if 'can earn EXP from wild battles and trainers up to the active cap' not in caps_doc:
+        errs.append('Explain Edge catch-up below cap')
 
     n_moves = len(moves)
     n_sp = len(sp['species'])
@@ -67,13 +80,14 @@ def verify_docs() -> list[str]:
     _lut_rx = BB2Lookup(_rom_rx)
     _n282_rx = ndspy.narc.NARC(_rom_rx.files[_rom_rx.filenames.idOf('a/2/8/2')])
     _n024_rx = ndspy.narc.NARC(_rom_rx.files[_rom_rx.filenames.idOf('a/0/2/4')])
+    _counts = ndspy.narc.NARC(_rom_rx.getFileByName('a/2/8/3')).files[0]
     _em_all = load('economy_marts.json')
     _s95, _s125 = set(), set()
     for _mc in _em_all['marts']:
         if int(_mc.get('split', 99)) > 8:
             continue
         _midx = int(_mc['mart_id'])
-        _iids = [struct.unpack_from('<H', _n282_rx.files[_midx], j)[0] for j in range(0, len(_n282_rx.files[_midx]), 2)]
+        _iids = [struct.unpack_from('<H', _n282_rx.files[_midx], j)[0] for j in range(0, 2 * _counts[_midx], 2)]
         for xi in _iids:
             xnm = _lut_rx.item_names[xi] if xi < len(_lut_rx.item_names) else ''
             if xnm.startswith('TM') and xnm[2:].isdigit():
@@ -111,7 +125,7 @@ def verify_docs() -> list[str]:
             'Law 8o',
             'Law 8p',
             '438/438',
-            '<= Lv 58',
+            '<= Lv 58', 'Victory Road `<= Lv 65`', 'Mt. Silver `<= Lv 70`',
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
@@ -123,7 +137,7 @@ def verify_docs() -> list[str]:
             f'`{n_ls}` bio/anatomy-audited custom level-up learnsets',
             f'`{n_tm}` TM01–TM95 upgrades with `{n_tm_grants}` grants',
             f'`{n_ext_tm}` TML1 TM96–TM199 upgrades with `{n_ext_grants}` grants',
-            f'`{n_evos}` smoothed evolutions',
+            f'`{n_evos}` evolution adjustments',
             f'`{len(enc)}/{len(enc)}` encounter tables',
             f'`{n_tr:,}/{n_tr:,}` active trainers',
             f'`{len(marts)}` PokéMarts',
@@ -156,7 +170,7 @@ def verify_docs() -> list[str]:
             f'**{n_ls}** bio/anatomy-audited custom learnsets',
             f'**{n_tm}** TM01–TM95 compatibility upgrades (`{n_tm_grants}` grants)',
             f'**{n_ext_tm}** TML1 TM96–TM199 upgrades (`{n_ext_grants}` grants',
-            f'**{n_evos}** smoothed evolutions',
+            f'**{n_evos}** evolution adjustments',
             f'**{len(marts)}** PokéMarts',
             f'**{len(items)}** overworld/hidden/Johto items',
             f'**{len(enc)}/{len(enc)}** encounter tables',
@@ -170,7 +184,7 @@ def verify_docs() -> list[str]:
             f'**{n_ls}** bio/anatomy-audited custom level-up learnsets',
             f'**{n_tm}** TM01–TM95 compatibility upgrades (`{n_tm_grants}` grants)',
             f'**{n_ext_tm}** extended TML1 TM96–TM199 compatibility upgrades (`{n_ext_grants}` grants',
-            f'**{n_evos}** smoothed late evolutions',
+            f'**{n_evos}** evolution adjustments',
             f'**{n_prices}** `a/0/2/4` price updates',
             f'`{n_egg}` retyped breedable egg-move lines',
             '72 → 74 → 76 → 78 → 80',
@@ -188,7 +202,7 @@ def verify_docs() -> list[str]:
             'Law 8w (Zero-Dead-Ability-Pair Parity',
             'Law 8x (Universal Kit Viability Floor',
             '438/438',
-            '<= Lv 58',
+            '<= Lv 58', 'Victory Road `<= Lv 65`', 'Mt. Silver `<= Lv 70`',
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
@@ -392,6 +406,11 @@ def verify_docs() -> list[str]:
                 if _bad_tok in _ct:
                     errs.append(f'{_chk_doc}: contains stale/mislabelled string {_bad_tok!r}!')
 
+    from tools.guide.redux_facts import validate_snapshot
+    try:
+        validate_snapshot(ROOT / 'docs/redux/guide_assets.zip', {t['id']: t for t in unova + johto + routes}, enc)
+    except (ValueError, OSError) as exc:
+        errs.append(str(exc))
     return errs
 
 

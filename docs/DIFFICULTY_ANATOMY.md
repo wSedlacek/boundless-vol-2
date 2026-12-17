@@ -66,10 +66,9 @@ Compare **Run & Bun + Radical Red Normal** against **Radical Red Hardcore**:
   - Hardcore jumps Brock (`4 → 6` mons, `Sand Stream + Sand Rush` at Badge 1), Misty (`4 → 6`, `Drizzle + Swift Swim` at Badge 2), Sabrina (`Tapu Fini + Glastrier + Magearna @ Z-Move + Iron Hands`), Blaine (`Sandy Shocks + Great Tusk + Walking Wake + Ho-Oh @ Flyinium Z`, `avgBST 577`), **bans** player setup moves, `Protect`, weather/terrain abilities, `Light Clay`, `Weakness Policy`, and `Air Balloon`, and gives bosses **permanent un-removable weather/terrain/Tailwind/Trick Room**.
   - **Verdict for our Redux:** Adopt the **chess-puzzle rigor** of `Radical Red Normal` & `Run & Bun`, and **REJECT** asymmetric Hardcore bans and legendary spam on standard Gym Leaders. Both sides should obey the exact same rules of Pokémon!
 
-### Lever 6: Transparent, Deterministic AI (Chess vs. Input-Reading)
-- **`Run & Bun` (Croven/dekzeh AI)** & **`Cascade White 2`** both succeed in research because their AI is **smart AND deterministic**:
-  - Evaluates exact KO thresholds, switch-in matchups, immunity abilities, `Unaware`, reserve stronger moves (`Volt Switch`/`U-turn`), priority necessity, and Doubles ally synergy — **without cheating by reading the player's button input after selection**.
-  - Paired with **`Battle Scan`** (already built into BB2 Enhanced!), the player can inspect enemy stats/abilities/moves in-battle and make informed chess decisions rather than blind guesses.
+### Lever 6. Readable battle decisions
+
+Battle Scan exposes the opposing moves and abilities. Easy predictions use revealed moves, Normal also considers hidden same-type moves and Challenge considers the full set. Moves with no PP are excluded. Switch and scoring rolls can vary. The [player FAQ](legacy_research/BATTLE_AI_PLAYER_FAQ.md) explains these limits.
 
 ### Lever 7: Route Attrition & Resource Economy ("Route Tax")
 - `Run & Bun` (`4.31` mons/route, `99.6%` items, `6.2%` hazards) turns every route into a mini-gauntlet where losing HP or an item to a route trainer creates real attrition.

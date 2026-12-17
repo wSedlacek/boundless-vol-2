@@ -293,7 +293,7 @@
   <div class="sec-hdr">
     <div class="sec-eyebrow">Volume 1 · Appendix K · Battle Venues &amp; Competitive Rosters</div>
     <h2>{langTick >= 0 ? t('ref.facilities') : 'Battle Facilities Roster Browser'}</h2>
-    <p class="sec-sub">Searchable ROM-extracted trainer &amp; Pokémon sets across all 7 Unova Battle Venues (Battle Subway, PWT &amp; Masters, Black Tower / White Treehollow, Big Stadium, Small Court, MS Royal Unova, and Ferris Wheel). Send any roster directly into the Gen 5 Damage Calc &amp; Switch-In AI.</p>
+    <p class="sec-sub">Searchable ROM-extracted trainer &amp; Pokémon sets across all 7 Unova Battle Venues (Battle Subway, PWT &amp; Masters, Black Tower / White Treehollow, Big Stadium, Small Court, MS Royal Unova, and Ferris Wheel). Send any roster directly into the Gen 5 Damage Calc &amp; Switch Estimate.</p>
   </div>
 
   {#if !facilitiesData}
@@ -344,7 +344,7 @@
                   type="button"
                   class="fac-calc-pill"
                   onclick={() => sendToCalc(activeVenue!.id, tr.id)}
-                  title="Send roster to Gen 5 Damage Calc & Switch-In AI"
+                  title="Send roster to Gen 5 Damage Calc & Switch Estimate"
                 >
                   <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg>
                   <span>{t('calc.sendToCalc')}</span>

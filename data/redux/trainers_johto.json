@@ -1610,7 +1610,7 @@
           "moves": [
             "Giga Drain",
             "Sludge Bomb",
-            "Earth Power",
+            "Sunny Day",
             "Weather Ball"
           ],
           "item": "Life Orb",
@@ -1676,7 +1676,7 @@
       "mode": "Normal",
       "region": "Johto",
       "split": 9,
-      "battle_format": "Single",
+      "battle_format": "Double",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -1723,7 +1723,7 @@
           "moves": [
             "Glaive Rush",
             "Icicle Crash",
-            "Earthquake",
+            "Rock Slide",
             "Crunch"
           ]
         },
@@ -1753,7 +1753,8 @@
           "shiny": true
         }
       ],
-      "note": "Postgame Superboss Hilda (93-95): Shiny Mega Emboar Ace"
+      "note": "Postgame Superboss Hilda (93-95): Shiny Mega Emboar Ace",
+      "ai_flags": 135
     },
     {
       "id": 1255,
@@ -1762,7 +1763,7 @@
       "mode": "Normal",
       "region": "Johto",
       "split": 9,
-      "battle_format": "Single",
+      "battle_format": "Double",
       "default_ivs": 255,
       "pokemon": [
         {
@@ -1831,7 +1832,7 @@
           "level": 95,
           "moves": [
             "Swords Dance",
-            "Earthquake",
+            "Drill Run",
             "Iron Head",
             "Rock Slide"
           ],
@@ -1839,7 +1840,8 @@
           "ability": "Sand Rush"
         }
       ],
-      "note": "Postgame Superboss Hilbert (93-95): Shiny Genesect + Mega Excadrill Ace"
+      "note": "Postgame Superboss Hilbert (93-95): Shiny Genesect + Mega Excadrill Ace",
+      "ai_flags": 135
     }
   ]
 }

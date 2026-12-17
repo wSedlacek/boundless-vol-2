@@ -14,7 +14,7 @@
         {
           "species": "Tepig",
           "level": 5,
-          "ability": "Intimidate",
+          "ability": "Rock Head",
           "moves": [
             "Tackle",
             "Tail Whip"
@@ -579,7 +579,7 @@
             "Acid Spray",
             "Rock Tomb",
             "Venoshock",
-            "Stealth Rock"
+            "Rock Polish"
           ],
           "item": "Focus Sash",
           "ability": "Toxic Debris"
@@ -915,7 +915,7 @@
             "Stealth Rock",
             "Rock Tomb",
             "Bug Bite",
-            "Smack Down"
+            "Rock Polish"
           ]
         },
         {
@@ -939,7 +939,7 @@
             "Trailblaze",
             "Razor Leaf",
             "Lunge",
-            "Shadow Claw"
+            "Swords Dance"
           ]
         }
       ],
@@ -1548,7 +1548,7 @@
           "moves": [
             "Acrobatics",
             "Earthquake",
-            "U-turn",
+            "Swords Dance",
             "Roost"
           ],
           "ability": "Poison Heal"
@@ -1620,7 +1620,7 @@
           "moves": [
             "Earthquake",
             "Facade",
-            "U-turn",
+            "Swords Dance",
             "Protect"
           ],
           "item": "Toxic Orb",
@@ -1992,7 +1992,7 @@
           "moves": [
             "Stealth Rock",
             "Brave Bird",
-            "Whirlwind",
+            "Iron Defense",
             "Roost"
           ],
           "item": "Rocky Helmet",
@@ -2028,7 +2028,7 @@
           "moves": [
             "Hyper Voice",
             "Dragon Pulse",
-            "Flamethrower",
+            "Calm Mind",
             "Roost"
           ]
         },
@@ -2061,7 +2061,7 @@
           "species": "Skarmory",
           "level": 39,
           "moves": [
-            "Stealth Rock",
+            "Iron Defense",
             "Body Press",
             "Brave Bird",
             "Roost"
@@ -2113,7 +2113,7 @@
           "moves": [
             "Hyper Voice",
             "Dragon Pulse",
-            "Fire Blast",
+            "Calm Mind",
             "Roost"
           ]
         },
@@ -3647,7 +3647,7 @@
             "Drain Punch",
             "Gunk Shot",
             "Sucker Punch",
-            "Swords Dance"
+            "Toxic"
           ],
           "item": "Focus Sash",
           "ability": "Dry Skin"
@@ -4695,7 +4695,7 @@
             "Drain Punch",
             "Scale Shot",
             "Iron Head",
-            "Dragon Dance"
+            "Stealth Rock"
           ],
           "item": "Lum Berry",
           "ability": "Bulletproof"
@@ -4719,7 +4719,7 @@
             "ExtremeSpeed",
             "Dragon Claw",
             "Earthquake",
-            "Dragon Dance"
+            "Roost"
           ],
           "item": "Heavy-Duty Boots",
           "ability": "Multiscale"
@@ -6013,7 +6013,7 @@
           "ability": "Infiltrator",
           "moves": [
             "Phantom Force",
-            "Dragon Dance",
+            "Will-O-Wisp",
             "U-turn",
             "Sucker Punch"
           ]
@@ -6135,7 +6135,7 @@
           "item": "Life Orb",
           "moves": [
             "Phantom Force",
-            "Dragon Dance",
+            "Will-O-Wisp",
             "U-turn",
             "Sucker Punch"
           ]

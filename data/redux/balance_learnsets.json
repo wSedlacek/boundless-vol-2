@@ -3702,6 +3702,10 @@
         {
           "level": 34,
           "move": "Earth Power"
+        },
+        {
+          "level": 18,
+          "move": "Magical Leaf"
         }
       ]
     },
@@ -4625,6 +4629,10 @@
         {
           "level": 58,
           "move": "Overheat"
+        },
+        {
+          "level": 8,
+          "move": "Mega Drain"
         }
       ]
     },
@@ -4666,6 +4674,10 @@
         {
           "level": 29,
           "move": "Seed Bomb"
+        },
+        {
+          "level": 8,
+          "move": "Mega Drain"
         }
       ]
     },
@@ -6069,6 +6081,10 @@
         {
           "level": 18,
           "move": "Thrash"
+        },
+        {
+          "level": 44,
+          "move": "Jaw Lock"
         }
       ]
     },
@@ -10160,11 +10176,11 @@
         },
         {
           "level": 58,
-          "move": "Double-Edge"
+          "move": "Gunk Shot"
         },
         {
-          "level": 58,
-          "move": "Gunk Shot"
+          "level": 49,
+          "move": "Double-Edge"
         }
       ]
     },
@@ -13429,6 +13445,10 @@
         {
           "level": 54,
           "move": "Psycho Boost"
+        },
+        {
+          "level": 12,
+          "move": "Psybeam"
         }
       ]
     },
@@ -14661,6 +14681,10 @@
     {
       "species": "Rookidee",
       "add_moves": [
+        {
+          "level": 11,
+          "move": "Taunt"
+        },
         {
           "level": 34,
           "move": "Body Press"
@@ -19783,6 +19807,36 @@
         {
           "level": 87,
           "move": "Shadow Ball"
+        }
+      ]
+    },
+    {
+      "species": "Slowbro",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 44,
+          "move": "Psyshock"
+        }
+      ]
+    },
+    {
+      "species": "Morelull",
+      "form": 0,
+      "add_moves": [
+        {
+          "level": 11,
+          "move": "Mega Drain"
+        }
+      ]
+    },
+    {
+      "species": "Wynaut",
+      "form": 0,
+      "add_moves": [
+        {
+          "level": 12,
+          "move": "Counter"
         }
       ]
     }

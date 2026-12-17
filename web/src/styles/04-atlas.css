@@ -532,7 +532,7 @@ html[data-theme="dark"] .ap-interior { background: #155e75; border-color: #67e8f
 html[data-theme="dark"] .mt-bd { background: rgba(34,211,238,.22); color: #a5f3fc; }
 html[data-theme="dark"] .af-bd { border-color: #22d3ee; color: #a5f3fc; background: rgba(34,211,238,.12); }
 html[data-theme="dark"] .atlas-modal-vars .aiv-cnt { background: rgba(34,211,238,.2); color: #a5f3fc; }
-html[data-theme="dark"] @media (max-width: 860px) {
+@media (max-width: 860px) {
   .atlas-modal-inner.is-interior .atlas-modal-split { flex-direction: column; }
   .atlas-modal-inner.is-interior .atlas-modal-body { flex: 1 1 55%; min-height: 200px; }
   .atlas-modal-key { flex: 0 1 45%; width: auto; max-height: 45%; border-left: 0; border-top: 1px solid #cbd5e1; padding: 10px 12px 14px; }

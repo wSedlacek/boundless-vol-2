@@ -154,9 +154,9 @@ int bai_setup_speed_boost_kind(uint32_t move_id) {
         move_id == 475u || move_id == 397u || move_id == 366u)
         return BAI_SPEED_BOOST_DOUBLE;
     /* Dragon Dance 349, Quiver Dance 483, Flame Charge 488, Rapid Spin 229,
-       Scale Shot 799, Trailblaze 885 */
+       Scale Shot 799, Aqua Step 872, Trailblaze 885 */
     if (move_id == 349u || move_id == 483u || move_id == 488u ||
-        move_id == 229u || move_id == 799u || move_id == 885u)
+        move_id == 229u || move_id == 799u || move_id == 872u || move_id == 885u)
         return BAI_SPEED_BOOST_PLUS_50;
     return BAI_SPEED_BOOST_NONE;
 }
