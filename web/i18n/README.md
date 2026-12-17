@@ -10,7 +10,7 @@ bun run i18n:test
 bun run i18n:check
 ```
 
-The **Translation completeness** job runs on pull requests and merge groups without credentials. Select that check in the repository ruleset to require it for merging.
+The **Boundless quality** CI job checks localization on every pull request to main, merge group and manual run. It needs no translation credentials.
 
 ## Read a failure
 
