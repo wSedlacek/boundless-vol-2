@@ -324,9 +324,12 @@ export interface ToolPageDef {
   menuHidden?: boolean;
 }
 
-/** Trainer Profile sub-tabs (Overview + nested playthrough panes). */
+/**
+ * Trainer Profile sub-tabs (Overview + nested playthrough panes). Completion is deliberately not a tab: it is
+ * the tracker modal (opened from the header trophy button), and a tab must never open a modal.
+ */
 export const PROFILE_TABS: ReadonlyArray<{
-  id: Extract<ToolPageId, 'profile' | 'team' | 'boxes' | 'completion'>;
+  id: Extract<ToolPageId, 'profile' | 'team' | 'boxes'>;
   label: string;
   hash: string;
   path: string;
@@ -334,10 +337,10 @@ export const PROFILE_TABS: ReadonlyArray<{
   { id: 'profile', label: 'Overview', hash: 'vol-profile', path: '/tools/profile' },
   { id: 'team', label: 'Team', hash: 'tool-team', path: '/tools/team' },
   { id: 'boxes', label: 'Boxes', hash: 'tool-boxes', path: '/tools/boxes' },
-  { id: 'completion', label: 'Completion', hash: 'tool-completion', path: '/tools/completion' },
 ];
 
-export const PROFILE_TAB_IDS = new Set<ToolPageId>(PROFILE_TABS.map((t) => t.id));
+/** Pages that render inside the Trainer Profile shell — the tabs plus the `/tools/completion` deep link. */
+export const PROFILE_TAB_IDS = new Set<ToolPageId>([...PROFILE_TABS.map((t) => t.id), 'completion']);
 
 export function isProfileTabPage(pageId: ToolPageId | string | null | undefined): boolean {
   return PROFILE_TAB_IDS.has((pageId || '') as ToolPageId);

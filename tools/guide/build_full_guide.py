@@ -9188,6 +9188,94 @@ def main() -> None:
         'unova_hubs':  ('#dcfce7', '#166534'),
         'johto':       ('#ede9fe', '#6d28d9'),
     }
+    # Where each shop counter lives on the map: (town/zone title, interior title or None). Tier rows span every
+    # Pokémon Center, so they stay unlinked; towns whose Center has no rendered interior open the town map instead.
+    _MART_MAP_LOC: dict[str, tuple[str, str | None]] = {
+        'Aspertia City Mart': ('Aspertia City', None),
+        'Floccesy Town Mart': ('Floccesy Town', None),
+        'Virbank City Mart': ('Virbank City', None),
+        'Castelia City Mart': ('Castelia City', None),
+        'Nimbasa City Mart': ('Nimbasa City', None),
+        'Driftveil City Mart': ('Driftveil City', None),
+        'Mistralton City Mart': ('Mistralton City', None),
+        'Lentimas Town Mart': ('Lentimas Town', None),
+        'Undella Town Mart': ('Undella Town', None),
+        'Lacunosa Town Mart': ('Lacunosa Town', None),
+        'Opelucid City Mart': ('Opelucid City', None),
+        'Humilau City Mart': ('Humilau City', None),
+        'Victory Road Mart': ('Route 23 — North Highland Plateau', None),
+        'Pokémon League Mart': ('Pokémon League', None),
+        'Accumula Town Mart': ('Accumula Town', None),
+        'Striaton City Mart': ('Striaton City', 'Pokémon Center'),
+        'Nacrene City Mart': ('Nacrene City', None),
+        'Icirrus City Mart': ('Icirrus City', None),
+        'Driftveil — Herb Shop': ('Driftveil City', None),
+        'Driftveil — Incense & Gear': ('Driftveil City', None),
+        'Driftveil — Evo Items': ('Driftveil City', None),
+        'Driftveil — Kalos Megas': ('Driftveil City', None),
+        'Driftveil — Memories': ('Driftveil City', None),
+        'PWT — Caps & Mints': ('PWT', None),
+        'PWT — EV Doctor': ('PWT', None),
+        'PWT — Battle Gear': ('PWT', None),
+        'Mall Nine 1F — Medicine': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Mall Nine 1F — Poké Balls': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Mall Nine 2F — Battle Gear': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Mall Nine 2F — Vitamins': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Mall Nine 3F — Expanded TMs': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Mall Nine 3F — Mega Stones': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Mall Nine 3F — G-Max Stones': ('Shopping Mall Nine', 'Shopping Mall'),
+        'Goldenrod 2F — Medicine': ('Goldenrod City', 'Goldenrod Dept. Store (2F)'),
+        'Goldenrod 2F — Poké Balls': ('Goldenrod City', 'Goldenrod Dept. Store (2F)'),
+        'Goldenrod 3F — Battle Gear': ('Goldenrod City', 'Goldenrod Dept. Store (3F)'),
+        'Goldenrod 4F — Vitamins': ('Goldenrod City', 'Goldenrod Dept. Store (4F)'),
+        'Goldenrod 5F — TMs': ('Goldenrod City', 'Goldenrod Dept. Store (5F)'),
+        'Goldenrod 5F — Evo Items': ('Goldenrod City', 'Goldenrod Dept. Store (5F)'),
+        'Goldenrod — Herb Shop': ('Goldenrod City', None),
+        'Cherrygrove City Mart': ('Cherrygrove City', None),
+        'Violet City Mart': ('Violet City', None),
+        'Azalea Town Mart': ('Azalea Town', None),
+        'Ecruteak City Mart': ('Ecruteak City', None),
+        'Olivine City Mart': ('Olivine City', None),
+        'Mahogany Souvenir Shop': ('Mahogany Town', None),
+        'Blackthorn City Mart': ('Blackthorn City', None),
+        'Safari Zone Gate Mart': ('Safari Zone Gate', None),
+        'Indigo Plateau Mart': ('Indigo Plateau', 'Indigo Plateau (Lobby)'),
+    }
+    _mart_zone_by_title: dict[str, int] = {}
+    for _mm_z in maps_manifest:
+        _mart_zone_by_title.setdefault(_mm_z['title'], int(_mm_z['zid']))
+    _mart_int_by_key: dict[tuple[int, str], int] = {}
+    for _im_z in interior_manifest:
+        _mart_int_by_key.setdefault((int(_im_z.get('parent_zid', 0)), _im_z['title']), int(_im_z['zid']))
+
+    def _mart_map_btn(mart_title: str) -> str:
+        loc = _MART_MAP_LOC.get(mart_title)
+        if not loc:
+            return ''
+        town, interior = loc
+        zid = _mart_zone_by_title.get(town)
+        int_zid = _mart_int_by_key.get((zid, interior)) if (zid is not None and interior) else None
+        if int_zid is not None:
+            onclick = f'openInteriorMap({int_zid})'
+            tip = f'Open the {interior} map ({town})'
+        elif zid is not None:
+            onclick = f"openAtlasZoomByZid({zid},'')"
+            tip = f'Open the {town} map'
+        elif town in _strat_zone_by_nm:
+            # No atlas image for this town (e.g. Castelia's hand-built master map) — jump to its Walkthrough spread
+            return (
+                f'<button type="button" class="mart-dir-map" data-guide-jump="zone-{_strat_zone_by_nm[town]}" '
+                f'title="{html.escape(f"Jump to {town} in the Walkthrough")}" aria-label="{html.escape(f"Jump to {town} in the Walkthrough")}">'
+                f'<svg class="ui-ic" aria-hidden="true"><use href="#ic-map"/></svg><span>Map</span></button>'
+            )
+        else:
+            raise AssertionError(f'Appendix C mart {mart_title!r} points at unknown map zone {town!r}')
+        return (
+            f'<button type="button" class="mart-dir-map" onclick="event.stopPropagation();{onclick}" '
+            f'title="{html.escape(tip)}" aria-label="{html.escape(tip)}">'
+            f'<svg class="ui-ic" aria-hidden="true"><use href="#ic-map"/></svg><span>Map</span></button>'
+        )
+
     mart_cards: list[str] = []
     mart_cat_counts: dict[str, int] = defaultdict(int)
     _covered_mart_ids: set[int] = set()
@@ -9229,7 +9317,7 @@ def main() -> None:
             f'<div class="mart-dir-sub">{html.escape(_msub)}</div>'
             f'</div>'
             f'</div>'
-            f'<span class="mart-dir-cnt">{len(m_items)} items</span>'
+            f'<div class="mart-dir-hdr-r">{_mart_map_btn(_mttl)}<span class="mart-dir-cnt">{len(m_items)} items</span></div>'
             f'</div>'
             f'<div class="mart-dir-items">{"".join(_item_pills)}</div>'
             f'</article>'

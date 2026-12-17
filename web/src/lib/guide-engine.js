@@ -1204,6 +1204,79 @@ window.addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) _cancelAnchorAdjust();
 }, { passive: true });
 
+// End / Cmd+↓: the page bottom is a moving target while the last lazy sections, virtual blocks & images
+// stream in, so the native jump lands mid-page on first load. Hydrate the tail and keep re-pinning to the
+// real bottom until the height settles (or the user scrolls away).
+let _endPinToken = 0;
+function _isEditableTarget(t) {
+  return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+}
+function _anyOverlayOpen() {
+  return !!document.querySelector('.is-open[class*="modal"], dialog[open], [aria-modal="true"]:not([hidden])');
+}
+function _pageMaxScrollY() {
+  const se = document.scrollingElement || document.documentElement;
+  return Math.max(0, se.scrollHeight - window.innerHeight);
+}
+function jumpToPageEnd() {
+  const token = ++_endPinToken;
+  _cancelAnchorAdjust();
+  const view = document.documentElement.dataset.view || 'guide';
+  const root = document.getElementById(view === 'ref' ? 'view-ref' : 'view-guide') || document;
+  const secs = Array.from(root.querySelectorAll('section.lazy-sec')).filter(s => {
+    const r = s.getBoundingClientRect();
+    return r.width > 0 || r.height > 0;
+  });
+  const tail = secs.slice(-2);
+  tail.forEach(s => { hydrateSection(s, { skipAnchor: true, force: true }); });
+  const pin = () => {
+    if (token !== _endPinToken) return;
+    const y = _pageMaxScrollY();
+    if (Math.abs((window.scrollY || 0) - y) >= 1) window.scrollTo({ top: y, behavior: 'instant' });
+    _lastScrollY = window.scrollY || y;
+    _lastScrollTs = performance.now();
+  };
+  pin();
+  // Mount the last virtual blocks of the tail section so their real heights replace the skeleton estimates
+  const last = tail[tail.length - 1];
+  if (last) {
+    const vbs = last.querySelectorAll('.vblock[data-vb]');
+    for (let i = Math.max(0, vbs.length - 2); i < vbs.length; i++) _mountVBlock(vbs[i], { skipAnchor: true, force: true });
+  }
+  let lastH = -1;
+  let stableSince = performance.now();
+  const deadline = performance.now() + 6000;
+  const stop = () => {
+    if (token === _endPinToken) _endPinToken++;
+    ['wheel', 'touchstart', 'pointerdown'].forEach(ev => window.removeEventListener(ev, stop, { passive: true }));
+    window.removeEventListener('keydown', onKey, true);
+  };
+  const onKey = (ev) => { if (ev.key !== 'End') stop(); };
+  ['wheel', 'touchstart', 'pointerdown'].forEach(ev => window.addEventListener(ev, stop, { passive: true }));
+  window.addEventListener('keydown', onKey, true);
+  const tick = () => {
+    if (token !== _endPinToken) return;
+    const now = performance.now();
+    const h = (document.scrollingElement || document.documentElement).scrollHeight;
+    if (h !== lastH) { lastH = h; stableSince = now; }
+    pin();
+    if (now > deadline || now - stableSince > 900) { stop(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+window.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.shiftKey) return;
+  const isEnd = e.key === 'End' && !e.metaKey && !e.ctrlKey;
+  const isCmdDown = e.key === 'ArrowDown' && (e.metaKey || e.ctrlKey);
+  if (!isEnd && !isCmdDown) return;
+  const v = document.documentElement.dataset.view || 'guide';
+  if (v !== 'guide' && v !== 'ref') return;
+  if (_isEditableTarget(e.target) || _anyOverlayOpen()) return;
+  e.preventDefault();
+  jumpToPageEnd();
+});
+
 // Lazy Section, Details & Season <template> Hydration Engine (95% smaller live DOM on boot!)
 function _syncTrkRoot(root) {
   if (!root || typeof applyTrkToEl !== 'function' || typeof isTrk !== 'function') return;

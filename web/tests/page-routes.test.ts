@@ -6,6 +6,8 @@ import {
   PARITY_SUBPAGE_IDS,
   REF_PAGES,
   TOOL_PAGES,
+  PROFILE_TABS,
+  isProfileTabPage,
   DEFAULT_REF_PAGE_ID,
   hashForToolPage,
   pathForToolPage,
@@ -112,13 +114,16 @@ describe('page-routes: separate appendices and tool pages', () => {
     for (const pane of ['sync', 'profile', 'completion', 'unova', 'team', 'boxes', 'calc', 'shiny', 'zones', 'journal', 'compare', 'vault']) {
       expect(profHtml).toContain(`data-pfpane="${pane}"`);
     }
-    // Header Tools menu lists playthrough pages; Completion stays deep-link / Profile-tab only
+    // Header Tools menu lists playthrough pages; Completion is a deep link to the tracker modal, never a tab
     expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.menuHidden).map((p) => p.id)).toEqual([
       'sync', 'profile', 'team', 'boxes', 'unova',
     ]);
     expect(TOOL_PAGES.filter((p) => p.menuHidden).map((p) => p.id)).toEqual([
       'completion',
     ]);
+    // Tabs switch panes only — Completion opens a modal, so it is not a Profile tab (deep link still lives in the shell)
+    expect(PROFILE_TABS.map((t) => t.id)).toEqual(['profile', 'team', 'boxes']);
+    expect(isProfileTabPage('completion')).toBe(true);
     expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
     expect(hashForToolPage('calc')).toBe('tool-calc');
     expect(pathForToolPage('calc')).toBe('/tools/calc');
