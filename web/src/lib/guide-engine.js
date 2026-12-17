@@ -1983,7 +1983,8 @@ function pinTooltipHtml(p) {
   if (p.k === 'static' || p.k === 'gift') {
     const ic = p.k === 'gift' ? '🎁' : '⭐';
     return `<div>${codeTag}<b>${ic} ${esc(lbl)}</b></div>` +
-           (sub ? `<div style="margin-top:3px;color:#fbcfe8">${esc(sub)}</div>` : '');
+           (sub ? `<div style="margin-top:3px;color:#fbcfe8">${esc(sub)}</div>` : '') +
+           `<div style="margin-top:2px;font-size:10px;color:#f9a8d4;font-weight:800">Click for encounter moveset&nbsp;→</div>`;
   }
   if (p.k === 'trainer') {
     return `<div>${codeTag}<b>${esc(lbl)}</b> <span style="color:#93c5fd">(${esc(p.f || 'SINGLE')} · Ace&nbsp;Lv&nbsp;${p.a || '?'})</span></div>` +
@@ -2051,6 +2052,8 @@ function buildAtlasPinsLayerHtml(zid, pinsList) {
       clickAttr = ` onclick="event.stopPropagation();scrollToMapTarget('${esc(p.ea)}')"`;
     } else if (p.k === 'event' && /battle:/i.test(lbl)) {
       clickAttr = ` onclick="event.stopPropagation();scrollToMapBattleEvent(${zid},${idx})"`;
+    } else if (p.k === 'static' || p.k === 'gift') {
+      clickAttr = ` onclick="event.stopPropagation();hideAtlasTip();openStaticFromAtlasPin(${zid},${idx})"`;
     } else if (p.k === 'item' || p.k === 'hidden' || p.k === 'later' || p.k === 'postgame') {
       const itNm = p.it || (p.its && p.its.length && p.its[0] && p.its[0][1]) || '';
       const ik = itNm ? String(itNm).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
@@ -3294,7 +3297,9 @@ function renderTypeDefTable(p) {
 function renderDexSheet(p, tm, activeTab) {
   const snames = ['HP','Atk','Def','SpA','SpD','Spe'];
   const isGift = Boolean(tm && tm.kind === 'gift');
-  const isFixedTm = Boolean(tm && !isGift && Array.isArray(tm.st));
+  const isStatic = Boolean(tm && tm.kind === 'static');
+  const isEncounterMon = isGift || isStatic;
+  const isFixedTm = Boolean(tm && !isEncounterMon && Array.isArray(tm.st));
   const evTot = isFixedTm ? (tm.ev || []).reduce((a, b) => a + b, 0) : 0;
   const statRows = snames.map((sn, i) => {
     const v = (tm && Array.isArray(tm.bs)) ? tm.bs[i] : p.st[i];
@@ -3307,7 +3312,7 @@ function renderDexSheet(p, tm, activeTab) {
         `<td style="width:38%"><div class="sbar-track"><div class="sbar-fill" style="width:${pct}%;background:${sbarColor(v)}"></div></div></td>` +
         `<td class="num st-act${nCls}">${tm.st[i]}${nArr}</td><td class="num st-ivev">${ivEv}</td></tr>`;
     }
-    if (isGift) {
+    if (isEncounterMon) {
       const [mLv, xLv] = calcGiftStatRange(v, tm.lv || 1, i === 0, Boolean(tm.perfectIvs));
       const lvTxt = mLv === xLv ? String(mLv) : `${mLv}–${xLv}`;
       const [m100, x100] = calcStatRange(v, 100, i === 0);
@@ -3323,14 +3328,16 @@ function renderDexSheet(p, tm, activeTab) {
   }).join('');
   const statThead = isFixedTm
     ? `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv&nbsp;${tm.lv}</th><th class="num">EV / IV</th></tr>`
-    : isGift
+    : isEncounterMon
       ? `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv&nbsp;${tm.lv || 1}</th><th class="num">Lv 100</th></tr>`
       : `<tr><th>Stat</th><th class="num">Base</th><th>Distribution</th><th class="num">Lv 50</th><th class="num">Lv 100</th></tr>`;
   const statTotSub = isFixedTm
     ? `${tm.mg ? 'Mega Form · ' : ''}${esc(tm.nat)} Nature · ${evTot}&nbsp;EVs · IVs ${tm.iv.join('/')}`
     : isGift
       ? `Lv ${tm.lv || 1} Gift · ${tm.perfectIvs ? '6×31 IV' : '0–31 IV'} · 0 EV · Random Nature (−/+10%)`
-      : `Min: 0 IV / 0 EV / −Nature · Max: 31 IV / 252 EV / +Nature`;
+      : isStatic
+        ? `Lv ${tm.lv || '?'} encounter · 0–31 IV · 0 EV · Random Nature (−/+10%)`
+        : `Min: 0 IV / 0 EV / −Nature · Max: 31 IV / 252 EV / +Nature`;
   const bstVal = (tm && Array.isArray(tm.bs)) ? tm.bs.reduce((a, b) => a + b, 0) : p.st[6];
   const bstDelta = p.st[6] - p.ob;
   const bstStr = (!tm && bstDelta !== 0) ? `${p.ob} → <b>${p.st[6]}</b> <span style="color:${bstDelta > 0 ? '#15803d' : '#dc2626'}">(${bstDelta > 0 ? '+' : ''}${bstDelta})</span>` : `<b>${bstVal}</b>`;
@@ -3410,7 +3417,13 @@ function renderDexSheet(p, tm, activeTab) {
     x = parts[0] || x;
     return x.length > 22 ? (x.slice(0, 20).trim() + '…') : x;
   };
-  const trApps = getBossByPidx()[p.i] || [];
+  // A trainer fielding Mega Scizor still fields Scizor: fold Mega-form appearances into the base species' list
+  const _bossByPidx = getBossByPidx();
+  const _megaIds = new Set((EVO_EDGES[String(p.i)] || []).filter(e => e[3] && DEX_BY_I[e[0]]).map(e => e[0]));
+  const trApps = [...(_bossByPidx[p.i] || []), ..._megaIds.size ? [..._megaIds].flatMap(mi => _bossByPidx[mi] || []) : []]
+    .sort((a, b) => (b[6] || 0) - (a[6] || 0) || a[3] - b[3])
+    .slice(0, 24);
+  const _megaTmks = new Set(_megaIds.size ? [..._megaIds].flatMap(mi => (_bossByPidx[mi] || []).map(a => a[0])) : []);
   const trAppHtml = trApps.length
     ? `<div class="dex-find-sec"><div class="bp-sec-hdr"><span>⚔ Notable Trainer Appearances (${trApps.length})</span><span style="font-size:10px;color:#64748b">Click trainer for full team</span></div>` +
       `<div class="gm-chip-wrap">${trApps.map(([tmk, tid, trn, lv, loc, sprIdx]) => {
@@ -3419,7 +3432,8 @@ function renderDexSheet(p, tm, activeTab) {
         const sLoc = _shortTrLoc(loc);
         const locBit = sLoc ? ` <span class="gm-tr-chip-loc">· ${esc(sLoc)}</span>` : '';
         const fullTip = `${trn} (Lv ${lv})${loc ? ' · ' + loc : ''} — Click for full team`;
-        return `<span class="gm-mon-chip gm-tr-chip" data-trainer-link="${tid}" data-tr-hi="${esc(tmk)}" title="${esc(fullTip)}">${sImg}<b>${esc(sNm)}</b> <span class="gm-tr-chip-lv">Lv&nbsp;${lv}</span>${locBit}</span>`;
+        const megaBit = _megaTmks.has(tmk) ? ' <span class="gm-tr-chip-mega" title="Mega Evolves in battle">Mega</span>' : '';
+        return `<span class="gm-mon-chip gm-tr-chip" data-trainer-link="${tid}" data-tr-hi="${esc(tmk)}" title="${esc(fullTip)}">${sImg}<b>${esc(sNm)}</b> <span class="gm-tr-chip-lv">Lv&nbsp;${lv}</span>${megaBit}${locBit}</span>`;
       }).join('')}</div></div>`
     : '';
 
@@ -3433,7 +3447,7 @@ function renderDexSheet(p, tm, activeTab) {
     const itKey = tm.itKey || (tm.it || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const itRec = ITEMS_DB[itKey];
     const itIc = ITEM_ICONS[itKey] ? `<img src="${ITEM_ICONS[itKey]}" style="width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:4px">` : '';
-    const abLbl = isGift ? (tm.isHa ? 'Hidden Ability' : 'Gift Ability') : 'Active Ability';
+    const abLbl = isGift ? (tm.isHa ? 'Hidden Ability' : 'Gift Ability') : (isStatic ? 'Species Ability' : 'Active Ability');
     const abDescHtml = (!isGift && abRec && abRec[1]) ? `<div class="dex-tm-desc" title="${esc(abRec[1])}">${esc(abRec[1])}</div>` : '';
     const itDescHtml = (!isGift && itRec && itRec[3]) ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : '';
     const abChip = tm.ab
@@ -3466,6 +3480,10 @@ function renderDexSheet(p, tm, activeTab) {
       const stPillHtml = `<span class="dex-tm-status${stCls}">${stTxt}${tm.dateTxt ? ` · ${esc(tm.dateTxt)}` : ''}</span>`;
       const noteHtml = tm.text ? `<div class="dex-tm-note" title="${esc(tm.text)}">${esc(tm.text)}</div>` : '';
       tmLoadoutHtml = `<div class="dex-tm-box is-gift"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">🎁 ${esc(tm.title || 'Mystery Gift')}</span>${stPillHtml}</div><div class="dex-tm-loadout">${abChip}${itChip}${distChip}</div>${noteHtml}</div>`;
+    } else if (isStatic) {
+      const whereChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Location</span><b>${esc(tm.md || tm.tr || 'Unknown')}</b><div class="dex-tm-desc">Lv&nbsp;${tm.lv || '?'} · Level-up moves at encounter</div></div>`;
+      const noteHtml = tm.hint ? `<div class="dex-tm-note" title="${esc(tm.hint)}">${esc(tm.hint)}</div>` : '';
+      tmLoadoutHtml = `<div class="dex-tm-box is-static"><div class="dex-tm-bar"><span class="dex-tm-bar-ttl">⭐ ${esc(tm.title || tm.cat || 'Static Encounter')}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${whereChip}</div>${noteHtml}</div>`;
     } else if (tm.kind === 'party') {
       const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? '✨ Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
       const calcBtn = (tm.partyIdx != null)
@@ -3593,9 +3611,11 @@ function renderDexSheet(p, tm, activeTab) {
   const footByTab = {
     act: isGift
       ? `🎁 Lv ${(tm && tm.lv) || 1} Mystery Gift moveset — click any move for full Power, Accuracy & Effect.`
-      : isParty
-        ? `🎒 Lv ${(tm && tm.lv) || 50} party moveset — click any move for full Power, Accuracy & Effect.`
-        : `⚔ Lv ${(tm && tm.lv) || ''} battle loadout — click any move for full Power, Accuracy & Effect.`,
+      : isStatic
+        ? `⭐ Lv ${(tm && tm.lv) || '?'} encounter moveset (level-up at battle) — click any move for full Power, Accuracy & Effect.`
+        : isParty
+          ? `🎒 Lv ${(tm && tm.lv) || 50} party moveset — click any move for full Power, Accuracy & Effect.`
+          : `⚔ Lv ${(tm && tm.lv) || ''} battle loadout — click any move for full Power, Accuracy & Effect.`,
     ls: lsFoot,
     tm: '💿 Compatible TMs & HMs — click any move for location, Effect & learners.',
     tutor: '🎓 Shard Tutors (Driftveil Red, Lentimas Blue, Humilau Yellow, Nacrene Green) & Special Tutors.',
@@ -3612,7 +3632,7 @@ function renderDexSheet(p, tm, activeTab) {
     return `<button type="button" class="dex-mv-tab${on ? ' active' : ''}" role="tab" aria-selected="${on ? 'true' : 'false'}" data-mv-tab="${key}" data-foot-txt="${esc(footByTab[key] || '')}"${reAttr} title="${esc(tip)}" onclick="switchDexMvTab(this,'${key}')">${label}${countHtml}</button>`;
   };
   const tabsHtml =
-    (hasActMvs ? tabBtn('act', isGift ? '🎁 Event' : (isParty ? '🎒 Moves' : '⚔ Battle'), ` <span>${(tm.mvs || []).length}</span>`, isGift ? 'Mystery Gift Event Moveset' : (isParty ? 'Active Party Moveset' : 'Active Trainer Battle Moveset')) : '') +
+    (hasActMvs ? tabBtn('act', isGift ? '🎁 Event' : (isStatic ? '⭐ Encounter' : (isParty ? '🎒 Moves' : '⚔ Battle')), ` <span>${(tm.mvs || []).length}</span>`, isGift ? 'Mystery Gift Event Moveset' : (isStatic ? 'Static / Gift Encounter Moveset' : (isParty ? 'Active Party Moveset' : 'Active Trainer Battle Moveset'))) : '') +
     tabBtn('ls', '📖 Level-Up', ` <span>${p.ls.length}</span>`, 'Level-Up Learnset') +
     tabBtn('tm', '💿 TMs', ` <span>${tmEntries.length}</span>`, 'Compatible TMs & HMs') +
     tabBtn('tutor', '🎓 Tutors', ` <span>${monTutorIds.length}</span>`, 'Move Tutor Moves (Shard & Special)') +
@@ -3672,7 +3692,7 @@ function renderDexSheet(p, tm, activeTab) {
     </div>
     <div class="dex-cols">
       <div class="dex-col-l">
-        <div class="bp-sec-hdr"><span>📊 ${isFixedTm ? `Stats at Lv&nbsp;${tm.lv}${tm.lvDelta ? ` (${tm.lvDelta > 0 ? '+' + tm.lvDelta + ' Challenge' : tm.lvDelta + ' Easy'})` : ''} &amp; Base Spread` : isGift ? `Stats at Lv&nbsp;${tm.lv || 1} (Mystery Gift) &amp; Base Spread` : 'Base Stats &amp; Ranges'}</span><span style="font-size:11px;color:#475569">BST ${bstStr}</span></div>
+        <div class="bp-sec-hdr"><span>📊 ${isFixedTm ? `Stats at Lv&nbsp;${tm.lv}${tm.lvDelta ? ` (${tm.lvDelta > 0 ? '+' + tm.lvDelta + ' Challenge' : tm.lvDelta + ' Easy'})` : ''} &amp; Base Spread` : isGift ? `Stats at Lv&nbsp;${tm.lv || 1} (Mystery Gift) &amp; Base Spread` : isStatic ? `Stats at Lv&nbsp;${tm.lv || '?'} (Encounter) &amp; Base Spread` : 'Base Stats &amp; Ranges'}</span><span style="font-size:11px;color:#475569">BST ${bstStr}</span></div>
         <div class="tbl-scroll">
         <table class="bp-stat-tbl">
           <thead>${statThead}</thead>
@@ -4669,6 +4689,111 @@ function toggleDexModalShiny(btn) {
   _applyDexHeroSprite(btn, nextShiny);
 }
 
+/** Last 4 level-up moves known at `lv` (Gen 5 wild/static battle loadout). */
+function movesAtLevel(p, lv) {
+  const cap = Math.max(1, Number(lv) || 1);
+  const ids = (p && p.ls ? p.ls : [])
+    .filter((x) => Number(x[0]) <= cap && Number(x[1]) > 0)
+    .map((x) => Number(x[1]));
+  // Keep the most recently learned unique moves (FIFO stack of 4)
+  const stack = [];
+  for (const mid of ids) {
+    const at = stack.indexOf(mid);
+    if (at >= 0) stack.splice(at, 1);
+    stack.push(mid);
+    if (stack.length > 4) stack.shift();
+  }
+  return stack;
+}
+
+/**
+ * Open a Pokédex sheet with the encounter moveset for a static / gift / wild legendary,
+ * matching the trainer-Pokémon battle tab.
+ * opts: { lv, zone, place, kind, cat, hint, title }
+ */
+function openStaticEncounterModal(pidx, opts, restoreScroll) {
+  ensureShinyPackLoaded().catch(() => {});
+  if (!coreReady || !dexReady) {
+    Promise.all([ensureCoreLoaded(), ensureDexLoaded()]).then(() => openStaticEncounterModal(pidx, opts, restoreScroll));
+    return;
+  }
+  const p = DEX_BY_I[pidx];
+  if (!p) return;
+  const o = opts || {};
+  const lvRaw = o.lv;
+  const lvNum = typeof lvRaw === 'number' ? lvRaw : parseInt(String(lvRaw || '').replace(/[^\d].*$/, ''), 10);
+  const lv = Number.isFinite(lvNum) && lvNum > 0 ? lvNum : 0;
+  const kind = o.kind === 'gift' || o.kind === 'egg' ? 'gift' : 'static';
+  const zone = String(o.zone || o.place || o.tr || '').trim();
+  const cat = String(o.cat || (kind === 'gift' ? 'Gift Pokémon' : 'Static Encounter')).trim();
+  const title = String(o.title || cat).trim();
+  const mvs = lv > 0 ? movesAtLevel(p, lv) : movesAtLevel(p, 100).slice(-4);
+  const payload = {
+    kind,
+    tr: zone || title,
+    title,
+    md: zone || title,
+    lv: lv || (kind === 'gift' ? 1 : 50),
+    mvs,
+    bs: (p.st || []).slice(0, 6),
+    ab: (p.ab && p.ab[0]) || '',
+    hint: o.hint || '',
+    isEgg: o.kind === 'egg' || !!o.isEgg,
+    cat,
+  };
+  openDexModal(p.i, '', restoreScroll, payload);
+}
+
+function openStaticFromAtlasPin(zid, pinIdx) {
+  const pins = getActiveMapPins(zid);
+  const p = pins && pins[pinIdx];
+  if (!p || (p.k !== 'static' && p.k !== 'gift')) return;
+  const lbl = cleanPin(p.l || '');
+  const m = lbl.match(/^(?:Static|Gift)\s*:\s*(.+?)(?:\s*\((?:Lv\.?\s*)?(\d+)(?:\s*[–-]\s*\d+)?\))?\s*$/i);
+  const name = (m ? m[1] : lbl.replace(/^(?:Static|Gift)\s*:\s*/i, '')).trim();
+  const lv = m && m[2] ? Number(m[2]) : 0;
+  const nk = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  let pidx = (DEX_BY_NAME && (DEX_BY_NAME[nk] || DEX_BY_NAME[name] || DEX_BY_NAME[name.toLowerCase()])) || 0;
+  if (!pidx) {
+    const hit = (DEX || []).find((d) => d.n === name || String(d.n).toLowerCase() === name.toLowerCase());
+    if (hit) pidx = hit.i;
+  }
+  if (!pidx) return;
+  openStaticEncounterModal(pidx, {
+    lv,
+    zone: cleanPin(p.s || '') || undefined,
+    kind: p.k,
+    cat: p.k === 'gift' ? 'Gift Pokémon' : 'Static Encounter',
+    hint: cleanPin(p.s || ''),
+    title: p.k === 'gift' ? 'Gift Pokémon' : 'Static Encounter',
+  });
+}
+
+function openStaticFromLegCard(card) {
+  if (!card) return;
+  const pidx = Number(card.dataset.dex);
+  if (!pidx) return;
+  let lv = Number(card.dataset.staticLv);
+  if (!Number.isFinite(lv) || lv <= 0) {
+    const pill = (card.querySelector('.gp-lv-pill')?.textContent || '').trim();
+    const m = pill.match(/Lv\.?\s*(\d+)/i);
+    lv = m ? Number(m[1]) : 0;
+  }
+  const zoneAttr = (card.dataset.staticZone || '').trim();
+  const catEl = card.querySelector('.dex-cat');
+  let zone = zoneAttr;
+  let cat = (card.dataset.staticCat || '').trim();
+  if (catEl) {
+    const raw = catEl.textContent.replace(/^📍\s*/, '').trim();
+    const parts = raw.split(/\s*·\s*/);
+    if (!zone) zone = (parts[0] || '').trim();
+    if (!cat) cat = (parts[1] || card.querySelector('.leg-cat-tag')?.textContent || '').trim();
+  }
+  const kind = (card.dataset.staticKind || card.dataset.cat || 'static').toLowerCase();
+  const hint = (card.querySelector('.dex-desc-snip')?.getAttribute('title') || card.querySelector('.dex-desc-snip')?.textContent || '').trim();
+  openStaticEncounterModal(pidx, { lv, zone, cat, kind, hint, title: cat || 'Static Encounter' });
+}
+
 function openDexModal(pidx, trMonKey, restoreScroll, customMon) {
   ensureShinyPackLoaded().catch(() => {});
   const needExtras = !getTutorsSync() || !getWildHeldSync();
@@ -4694,19 +4819,24 @@ function openDexModal(pidx, trMonKey, restoreScroll, customMon) {
   const sheet = renderDexSheet(p, tm, wantTab);
   _dexActiveTab = sheet.activeTab;
   const isGift = Boolean(tm && tm.kind === 'gift');
+  const isStatic = Boolean(tm && tm.kind === 'static');
   const isParty = Boolean(tm && tm.kind === 'party');
   const kicker = isGift
     ? `MYSTERY GIFT${tm.isEgg ? ' EGG' : ''}`
-    : isParty
-      ? `${String(tm.tr || 'ACTIVE PARTY').toUpperCase()} · ${String(tm.nat || 'HARDY').toUpperCase()}`
-      : (tm
-        ? `${tm.tr.toUpperCase()} · ${tm.md.toUpperCase()}`
-        : (p.ct ? p.ct.toUpperCase() : 'POKÉDEX'));
+    : isStatic
+      ? String(tm.cat || tm.title || 'STATIC ENCOUNTER').toUpperCase()
+      : isParty
+        ? `${String(tm.tr || 'ACTIVE PARTY').toUpperCase()} · ${String(tm.nat || 'HARDY').toUpperCase()}`
+        : (tm
+          ? `${tm.tr.toUpperCase()} · ${tm.md.toUpperCase()}`
+          : (p.ct ? p.ct.toUpperCase() : 'POKÉDEX'));
   const title = isGift
     ? `${p.n} — Lv ${tm.lv || 1}${tm.isEgg ? ' (Egg)' : ''}`
-    : isParty
-      ? `${tm.nick && tm.nick !== p.n ? `${tm.nick} (${p.n})` : p.n} — Lv ${tm.lv || 50}`
-      : (tm ? `${p.n} — Lv ${tm.lv}` : `#${String(p.d).padStart(3,'0')} ${p.n}`);
+    : isStatic
+      ? `${p.n} — Lv ${tm.lv || '?'}${tm.md ? ` · ${tm.md}` : ''}`
+      : isParty
+        ? `${tm.nick && tm.nick !== p.n ? `${tm.nick} (${p.n})` : p.n} — Lv ${tm.lv || 50}`
+        : (tm ? `${p.n} — Lv ${tm.lv}` : `#${String(p.d).padStart(3,'0')} ${p.n}`);
   _showGuideModal(kicker, title, sheet.body, {t: 'dex', i: p.i, tr: trMonKey || '', cm: customMon ? tm : null}, 'dex', restoreScroll, renderDexNavBars(p, tm), sheet.foot);
   const heroSprBtn = document.getElementById('dex-hero-spr-btn');
   if (heroSprBtn) _applyDexHeroSprite(heroSprBtn, Boolean(tm && tm.sh));
@@ -5154,6 +5284,14 @@ document.addEventListener('click', e => {
     window.pfOpenPartyMonDetails(Number(partyEl.dataset.partyIdx));
     return;
   }
+  // Appendix E legend / static / gift cards → encounter moveset modal (like trainer Pokémon)
+  const legCard = e.target.closest('.leg-dex-card[data-dex]');
+  if (legCard && Number(legCard.dataset.dex) > 0) {
+    if (e.target.closest('input, label.trk-pill-lbl, a[href], [data-move-link], [data-item-link], [data-ab-link]')) return;
+    e.stopPropagation();
+    openStaticFromLegCard(legCard);
+    return;
+  }
   const dexEl = e.target.closest('[data-dex]');
   if (dexEl && Number(dexEl.dataset.dex) > 0) { e.stopPropagation(); openDexModal(Number(dexEl.dataset.dex), ''); return; }
 });
@@ -5237,7 +5375,8 @@ function toggleBossBadge(slug) {
   updateTrackerBtn();
 }
 function _trackerBtnHtml(pct) {
-  return `${_trkUiIc('check', 'ui-ic-emerald')}<span>${pct}%</span>`;
+  // Colour comes from .tracker-btn (never force emerald — green-on-green on the green fill)
+  return `${_trkUiIc('check')}<span>${pct}%</span>`;
 }
 
 function updateTrackerBtn() {
@@ -5372,10 +5511,10 @@ function openTrackerModal(preserveScroll) {
     : 'Saved Automatically in Browser localStorage';
   const syncBtnLbl = pb && pb.source !== 'manual' ? '📡 Manage Sync' : '📡 3DS LiveSync / .sav →';
   const topBannerHtml = `<div class="trk-dash-top">` +
-    `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7">${syncEyebrow}</span>` +
+    `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span class="trk-dash-eyebrow">${syncEyebrow}</span>` +
     `<button type="button" class="trk-sync-pill" onclick="closeGuideModal();setGuideView('profile','sync')">${syncBtnLbl}</button></div>` +
-    `<div style="font-size:14.5px;font-weight:900;margin-top:2px">Overall 100% Completion Progress</div></div>` +
-    `<div class="trk-dash-pct">${pct}% <span style="font-size:12px;color:#a7f3d0">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
+    `<div class="trk-dash-title">Overall 100% Completion Progress</div></div>` +
+    `<div class="trk-dash-pct">${pct}% <span class="trk-dash-pct-sub">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
     `<div class="trk-bar"><div class="trk-bar-fill" style="width:${pct}%"></div></div></div>`;
   const navHtml = breakdownHtml
     ? `<div class="gm-seg-bar" role="tablist" aria-label="Progress Views">` +
@@ -5879,7 +6018,8 @@ function renderGiftChoiceState(card, chosenVal) {
     const btn = o.querySelector('.gp-claim-btn');
     if (isClaimed) {
       chosenOpt = o;
-      if (ico) ico.innerHTML = _trkUiIc('check', 'ui-ic-emerald');
+      // Inherit button text colour (white/dark) — never force emerald on the green fill
+      if (ico) ico.innerHTML = _trkUiIc('check');
       if (txt) txt.innerHTML = 'Claimed<span class="gp-claim-long"> · In Pokédex</span>';
       if (btn) btn.title = `Click to unclaim ${nm}`;
     } else if (isSkipped) {
@@ -5894,7 +6034,7 @@ function renderGiftChoiceState(card, chosenVal) {
   });
   if (statusEl) {
     if (chosenOpt) {
-      statusEl.innerHTML = `${_trkUiIc('check', 'ui-ic-emerald')} ${esc(chosenOpt.dataset.choiceNm)}<span class="k-extra"> · In Pokédex</span>`;
+      statusEl.innerHTML = `${_trkUiIc('check')} ${esc(chosenOpt.dataset.choiceNm)}<span class="k-extra"> · In Pokédex</span>`;
       statusEl.title = `Claimed: ${chosenOpt.dataset.choiceNm} · In Pokédex`;
       statusEl.classList.add('claimed');
     } else {
@@ -6142,10 +6282,13 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     const sy = getScrollY();
     cachedYs = stepTargets.map((s, idx) => {
       if (idx === 0) return 0;
-      if (s.el.dataset.sec === 'guide-end') {
-        const vh = window.innerHeight || 900;
-        const tbH = getStickyHeaderOffset();
-        return Math.max(0, docH - vh + tbH);
+      // RED (and any future battle-only stop) uses data-sec="boss-…" — prefer that block over the chapter shell
+      if (s.el.dataset.sec && String(s.el.dataset.sec).startsWith('boss-')) {
+        if (!s.bossEl || !s.bossEl.isConnected) {
+          s.bossEl = document.getElementById(s.el.dataset.sec)
+            || (s.el.dataset.boss ? document.getElementById('boss-' + s.el.dataset.boss) : null);
+        }
+        if (s.bossEl && s.bossEl.isConnected) return Math.max(0, s.bossEl.getBoundingClientRect().top + sy);
       }
       if ((!s.secEl || !s.secEl.isConnected) && s.el.dataset.sec) s.secEl = document.getElementById(s.el.dataset.sec);
       if (s.secEl && s.secEl.isConnected) return Math.max(0, s.secEl.getBoundingClientRect().top + sy);
@@ -6189,16 +6332,17 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
     const maxScrollY = Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 900));
     const c = cachedCenters;
     if (x <= c[0]) return 0;
-    if (x >= c[n - 1]) return maxScrollY;
+    // Last milestone is Trainer Red — scrubbing onto it lands on the battle, not the page footer
+    if (x >= c[n - 1]) {
+      if (!isFinite(ys[n - 1])) return maxScrollY;
+      return Math.max(0, Math.min(maxScrollY, Math.round(ys[n - 1] - hdrOff)));
+    }
     let i = 0;
     while (i < n - 2 && x > c[i + 1]) i++;
     const f = Math.max(0, Math.min(1, (x - c[i]) / Math.max(1, c[i + 1] - c[i])));
     let sy;
     if (i === 0) {
       sy = f * Math.max(1, ys[1] - hdrOff);
-    } else if (i === n - 2 && stepTargets[n - 1]?.el?.dataset?.sec === 'guide-end') {
-      const startSy = Math.max(0, ys[i] - hdrOff);
-      sy = startSy + f * Math.max(1, maxScrollY - startSy);
     } else {
       if (!isFinite(ys[i]) || !isFinite(ys[i + 1])) return null;
       sy = ys[i] + f * (ys[i + 1] - ys[i]) - hdrOff;
@@ -6310,11 +6454,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllTo
       const seg = Math.max(1, ys[1] - hdrOff);
       const frac = Math.max(0, Math.min(1, sy / seg));
       prog = frac;
-    } else if (curIdx === n - 2 && stepTargets[n - 1]?.el?.dataset?.sec === 'guide-end') {
-      const startSy = Math.max(0, ys[curIdx] - hdrOff);
-      const seg = Math.max(1, maxScrollY - startSy);
-      const frac = Math.max(0, Math.min(1, (sy - startSy) / seg));
-      prog = curIdx + frac;
     } else {
       const seg = Math.max(1, ys[curIdx + 1] - ys[curIdx]);
       const frac = Math.max(0, Math.min(1, (y - ys[curIdx]) / seg));
@@ -6950,7 +7089,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
     filterRT, filterTable, setMartCat, filterMarts, setMoveCat, filterMoves,
     setLegendCat, filterLegends, setTradeCat, filterTrades,
     setKeyItemCat, filterKeyItems,
-    openTrainerModal, switchTrainerModalDiff, openDexModal, openItemModal, openMoveModal, openAbilityModal,
+    openTrainerModal, switchTrainerModalDiff, openDexModal, openStaticEncounterModal, openStaticFromAtlasPin, openItemModal, openMoveModal, openAbilityModal,
     closeGuideModal, guideModalBack, scrollFormBar, switchDexMvTab, toggleDexModalShiny,
     _gmFilterList, _gmSwitchCompTab, _gmSwitchTrkTab,
     jumpToGuideAnchor, jumpToTrainerInGuide,
@@ -6976,7 +7115,7 @@ _applyThemeMode(document.documentElement.dataset.themeMode || 'system');
       TYPES, TCOL, TFG, TYPE_EFF, TYPE_IMG, CAT_IMG, CAT_LBL,
       TRK, saveTrk, updateTrackerBtn, syncTrkKey, syncBadgeBars,
       esc, tpill, catImg, getTrainers, getTrainerMons, getScaledMon, getShinyImg,
-      openDexModal, openTrainerModal, openItemModal,
+      openDexModal, openStaticEncounterModal, openTrainerModal, openItemModal,
       setGuideView, scrollToAnchor, showGuideToast,
       setDifficulty, setStarter, trkKeyForTid,
       syncToolPage: (pageId, opts) => {

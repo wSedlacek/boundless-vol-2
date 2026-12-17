@@ -52,7 +52,7 @@ CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreesta
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto
 
 .NOTPARALLEL:
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux ci-core test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux ci-core test-fast test-web audit-contrast verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
@@ -71,6 +71,7 @@ help:
 	@echo "  make ci-core          Check ARM C, JSON and ROM-free unit tests"
 	@echo "  make test-fast        Run fast validation + docs parity + targeted Redux gates"
 	@echo "  make test-web         Run Svelte 5 Strategy Guide unit tests (cd web && bun test)"
+	@echo "  make audit-contrast   Build the guide PWA and smoke-test WCAG contrast (tracker modal)"
 	@echo "  make verify-docs      Verify single-source documentation parity across README and docs/"
 	@echo "  make payload          Compile per-feature ARM9/overlay C & asm -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin"
 	@echo "  make rom              Build Layer 1 Base Enhanced ROM (roms/boundless_black2_enhanced.nds, incl. opt-in Nuzlocke)"
@@ -335,6 +336,16 @@ test-web:
 		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
 	fi
 	@cd web && (test -d node_modules || bun install) && bun run check && bun test
+
+# Headless contrast smoke (Progress Tracker modal). Full page audit: cd web && bun run audit:contrast
+audit-contrast:
+	@if [ ! -f web/src/generated/meta.json ]; then \
+		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
+		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
+	fi
+	@cd web && (test -d node_modules || bun install) && bun run build
+	@cd web && bunx playwright-core install chromium
+	@cd web && bun run audit:contrast -- --only modal:tracker --themes dark,light
 
 ci-core:
 	$(ARM_CC) $(CFLAGS) -fsyntax-only src/*.c

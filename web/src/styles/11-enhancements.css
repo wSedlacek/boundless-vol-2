@@ -1578,9 +1578,19 @@ html[data-theme="dark"] .qx-tab.active,
 html[data-theme="dark"] .qx-nav > .tb-link.active,
 html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link.active,
 html[data-theme="dark"] .qx-nav > .tb-dd.open > .tb-link{
-  background: rgba(251, 191, 36, 0.15);
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #fde68a;
+  background: #fbbf24;
+  border-color: #fcd34d;
+  color: #1c1917;
+}
+html[data-theme="dark"] .qx-tab.active .ui-ic,
+html[data-theme="dark"] .qx-nav > .tb-link.active .ui-ic,
+html[data-theme="dark"] .qx-nav > .tb-link.active .tb-ico-svg,
+html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link.active .ui-ic,
+html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link.active .tb-ico-svg,
+html[data-theme="dark"] .qx-nav > .tb-dd.open > .tb-link .ui-ic,
+html[data-theme="dark"] .qx-nav > .tb-dd.open > .tb-link .tb-ico-svg{
+  color: currentColor;
+  opacity: 1;
 }
 html[data-theme="dark"] .qx-mob-trk-chk{ color: #34d399; }
 html[data-theme="dark"] .qx-sep{ background: #2a2a36; }

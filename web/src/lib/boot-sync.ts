@@ -100,7 +100,7 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
   if (trkBtn) {
     const pct = getSavedTrkPct();
     trkBtn.innerHTML =
-      `<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span>${pct}%</span>`;
+      `<svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg><span>${pct}%</span>`;
   }
 
   root.querySelectorAll('.j-step[data-boss]').forEach((el) => {
