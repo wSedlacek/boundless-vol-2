@@ -1,14 +1,33 @@
-# GitHub Actions Policy
+# GitHub Actions
 
-This is a private, solo-maintained repository with **no cloud CI budget beyond GitHub Pages**.
+## Pull requests to main
 
-## Active Workflows
+`ci.yml` reports one **Boundless quality** check for every PR. New commits cancel
+older runs on the same PR. Manual runs include the guide regardless of changes.
 
-- **`pages.yml` (`Deploy Strategy Guide to GitHub Pages`)** — The sole workflow in this repository. It runs **only** on pushes to `main` touching `web/**`, `tools/guide/export_web_data.py`, `docs/redux/guide_assets.zip`, `docs/redux/rom_ani.bin`, or `.github/workflows/pages.yml` (plus manual `workflow_dispatch`), with `concurrency.cancel-in-progress: true`.
+- Ruff checks Python for syntax errors, undefined names and invalid control flow.
+- Clang checks ARM C sources with the project flags. Unit tests exercise the native
+  battle policies, extension configuration, tracked JSON and research exports.
+- Changes to the guide, its snapshots, export tools, patch manifest, Makefile or
+  workflows also run Bun tests and Svelte type checking with the frozen lockfile.
 
-## No PR / Push CI Runners
+To enforce this check after its first successful PR run, add **Boundless quality**
+from GitHub Actions to the required status checks in the existing **Protect main
+(solo PR workflow)** ruleset. Keep the job unconditional so every PR gets a result.
 
-Do **not** add `pull_request` or general `push` CI workflows. Proprietary `.nds` ROMs are also intentionally untracked, so ROM builds and emulator verification must run locally before merging PRs.
+Run the same checks locally with Ruff 0.17.7, Clang, Python 3 and Bun 1.4.4.
+
+```sh
+ruff check --select E9,F63,F7,F82 tools tests research
+make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+python3 tools/guide/export_web_data.py --unpack --web web
+(cd web && bun install --frozen-lockfile && bun test && bun run check)
+```
+
+## Deployment and ROM verification
+
+`pages.yml` builds and deploys the guide on relevant pushes to `main` or manual
+dispatch. Keep proprietary ROMs, saves, private extensions and emulator runs local.
 
 ## Local Pre-Merge Verification
 

@@ -118,11 +118,11 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'bb2-definitive-edition',
         name: 'BB2 Definitive Edition',
-        author: 'Background_Border_33 & rep0mancer',
+        author: 'Definitive Edition team',
         version: 'v1.1.0.5 (Moves & TMs)',
         role: '142 New Moves & TM195–199',
         details:
-          'Supplies the 142 added modern moves with battle handlers and animations (a/0/6/5), expanded learnset & egg-move baselines, and TM195–TM199 / TML1 (excluding the Pokémon Center stylist and EV/IV editor).',
+          'Background_Border_33 and rep0mancer supplied 142 modern moves with battle handlers and animations (a/0/6/5), expanded learnset & egg-move baselines, and TM195–TM199 / TML1 (excluding the Pokémon Center stylist and EV/IV editor).',
         url: 'https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://rep0mancer.github.io/boundless-black-2-graf-keks-definitive-edition/',
@@ -157,7 +157,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'overworld-encounters',
         name: 'BB2 Overworld Encounters',
-        author: 'r/PkmnBoundlessBlack2 community',
+        author: 'r/PkmnBoundlessBlack2',
         version: 'v1.0.9 BPS',
         role: 'Roaming Tall-Grass Overworld Pokémon',
         details:
@@ -240,7 +240,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'bb2-animations-sound-code',
         name: 'Animations, Audio & Tools',
-        author: 'Animation teams & reverse engineers',
+        author: 'Artists & reverse engineers',
         role: 'Animations, SFX & Hacking Tools',
         details:
           'Battle animation projects, sound effect libraries, symbol maps, map editors, and reverse-engineering frameworks credited in base Boundless Black 2.',
@@ -481,7 +481,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'cascade-white-2',
         name: 'Cascade White 2',
-        author: 'Trusty Peaches & contributors',
+        author: 'Trusty Peaches & team',
         role: 'Tactical Team Design & Policy Research',
         details:
           'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Redux team engines, Law 2/4/8/11 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Redux-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
@@ -706,8 +706,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       },
       {
         id: 'ai-harnesses',
-        name: 'T3 Code, Antigravity & Cursor',
-        author: 'Coding harnesses',
+        name: 'Coding tools',
+        author: 'T3, Antigravity & Cursor',
         role: 'Agentic Development',
         details:
           'T3 Code orchestrated isolated git worktrees, multi-model delegation, and review loops across bw2-boundless and bw2-3ds; Antigravity and Cursor provided interactive agentic editing environments. Every change is verified by deterministic Python validators, Bun test suites, headless melonDS/Azahar tests, and physical New 3DS XL testing.',

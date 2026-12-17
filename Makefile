@@ -52,7 +52,7 @@ CFLAGS         := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreesta
 PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto
 
 .NOTPARALLEL:
-.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
+.PHONY: all dev release handoff doctor 3ds-sync test-nds test-battles test-redux ci-core test-fast test-web verify-docs prune-stale setup base-roms payload rom rom-no3d verify verify-no3d verify-redux verify-redux-no3d xdelta validate-redux redux redux-abilities redux-no3d redux-xdelta redux-no3d-xdelta guide-maps guide guide-pages serve-pages web-dev release-cia release-cia-local release-web release-web-local check-patches update-upstream research-charts research-stats clean help
 
 help:
 	@echo "bw2-boundless (Boundless Black 2 Enhanced + Redux) — Targets:"
@@ -68,6 +68,7 @@ help:
 	@echo "  make test-nds         Run declarative headless NDS smoke suite (tools/nds_harness.py)"
 	@echo "  make test-battles     Run parallel headless battle suite with live RAM telemetry (tools/battle_lab.py)"
 	@echo "  make test-redux       Run full Redux doctrine & ROM gate test suite (tests/test_redux_gates.py)"
+	@echo "  make ci-core          Check ARM C, JSON and ROM-free unit tests"
 	@echo "  make test-fast        Run fast validation + docs parity + targeted Redux gates"
 	@echo "  make test-web         Run Svelte 5 Strategy Guide unit tests (cd web && bun test)"
 	@echo "  make verify-docs      Verify single-source documentation parity across README and docs/"
@@ -334,6 +335,11 @@ test-web:
 		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
 	fi
 	@cd web && (test -d node_modules || bun install) && bun run check && bun test
+
+ci-core:
+	$(ARM_CC) $(CFLAGS) -fsyntax-only src/*.c
+	$(PYTHON) -m unittest -v tests.test_battle_ai_policy tests.test_redux_abilities \
+		tests.test_local_extensions tests.test_json research.test_analyze_tracked_hacks
 
 test-fast:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py

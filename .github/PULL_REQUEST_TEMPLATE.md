@@ -8,7 +8,7 @@
 - [ ] Tooling / Repo Housekeeping
 
 ## Local Verification
-<!-- No cloud CI beyond GitHub Pages — check what was verified locally. -->
+<!-- CI covers ROM-free checks. Mark any additional checks you ran locally. -->
 - [ ] `make payload && make rom && make verify`
 - [ ] `make validate-redux && make redux && make verify-redux && make verify-docs`
 - [ ] `make test-redux` (`.venv/bin/pytest tests/test_redux_gates.py`)

@@ -27,7 +27,7 @@ import ndspy.rom
 import ndspy.narc
 
 from tools.redux_lib import (
-    BASE_ENHANCED_ROM, REDUX_DATA_DIR,
+    BASE_ENHANCED_ROM, REDUX_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS,
     BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script,
