@@ -1113,8 +1113,22 @@
                           class="wm-static"
                           class:is-leg={st.legendary}
                           class:is-caught={caught}
-                          onclick={() => w().openDexModal?.(st.i)}
-                          title="{st.name}{st.lv ? ` · Lv ${st.lv}` : ''} — {st.place}{caught ? ' (caught)' : ''}"
+                          onclick={() => {
+                            const api = w();
+                            if (typeof api.openStaticEncounterModal === 'function') {
+                              api.openStaticEncounterModal(st.i, {
+                                lv: st.lv,
+                                zone: st.place,
+                                place: st.place,
+                                kind: 'static',
+                                cat: st.legendary ? 'Legendary Static' : 'Static Encounter',
+                                title: st.legendary ? 'Legendary Static' : 'Static Encounter',
+                              });
+                            } else {
+                              api.openDexModal?.(st.i);
+                            }
+                          }}
+                          title="{st.name}{st.lv ? ` · Lv ${st.lv}` : ''} — {st.place}{caught ? ' (caught)' : ''} · Click for encounter moves"
                         >
                           <img src={MON_IMG[st.sprite] || BLANK_GIF} alt="" width="40" height="40" loading="lazy" />
                           <span class="wm-static-txt">

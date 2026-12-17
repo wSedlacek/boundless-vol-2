@@ -9607,7 +9607,11 @@ def main() -> None:
         )
         snip_txt = le['hint'] if le['hint'] else f'{le["cat_lbl"]} · {le["zone"]}'
         legend_rows.append(
-            f'<article class="dex-card leg-dex-card"{leg_id_attr} data-dex="{pidx_l}" data-cat="{le["cat_key"]}" data-q="{html.escape(q_str)}">'
+            f'<article class="dex-card leg-dex-card"{leg_id_attr} data-dex="{pidx_l}" data-cat="{le["cat_key"]}" '
+            f'data-static-lv="{le["lv"]}" data-static-zone="{html.escape(le["zone"])}" '
+            f'data-static-kind="{html.escape(le["kind"])}" data-static-cat="{html.escape(le["cat_lbl"])}" '
+            f'data-q="{html.escape(q_str)}" role="button" tabindex="0" '
+            f'title="Open encounter moveset for {html.escape(canonical_species_name(le["disp"]))}">'
             f'<div class="dex-card-hdr">'
             f'<div class="dex-nm"><span class="dex-num">#{sid_to_nat.get(le["sid"], le["sid"]):03d}</span> {html.escape(canonical_species_name(le["disp"]))} <span class="gp-lv-pill">{lv_s}</span></div>'
             f'<div class="dex-card-hdr-r"><div class="dex-card-types">{t_html}</div>'
@@ -9625,7 +9629,7 @@ def main() -> None:
             f'</div>'
             f'<div class="dex-card-foot">'
             f'<span>BST <b>{pr_l["bst"]}</b></span>'
-            f'<span class="dex-card-cta">Details →</span>'
+            f'<span class="dex-card-cta">Encounter moves →</span>'
             f'</div>'
             f'</article>'
         )
@@ -10979,8 +10983,8 @@ def main() -> None:
       <a class="j-step j-reg-split" href="#ch-10" data-sec="ch-10" data-title="Ch. 10 · Unova Postgame (Lv 62–76)" data-color="#0f766e"><span class="j-dot"></span><span class="j-lbl">PG</span><span class="j-tip"><b>Ch. 10</b> · Unova Postgame, N &amp; Multiverse</span></a>
       <a class="j-step" href="#ch-11" data-sec="ch-11" data-boss="morty" data-title="Ch. 11 · West Johto (Lv 66–70)" data-color="#ea580c"><span class="j-dot"></span><span class="j-lbl">J1</span><span class="j-tip"><b>Ch. 11</b> · West Johto · Chuck, Jasmine, Morty</span></a>
       <a class="j-step" href="#ch-12" data-sec="ch-12" data-boss="clair" data-title="Ch. 12 · East Johto (Lv 72–78)" data-color="#be123c"><span class="j-dot"></span><span class="j-lbl">J2</span><span class="j-tip"><b>Ch. 12</b> · East Johto · Falkner → Clair</span></a>
-      <a class="j-step" href="#ch-13" data-sec="ch-13" data-boss="red" data-title="Ch. 13 · Indigo Plateau &amp; Red (Lv 95)" data-color="#dc2626"><span class="j-dot"></span><span class="j-lbl">RED</span><span class="j-tip"><b>Ch. 13</b> · Johto E4, Lance &amp; Trainer Red (Lv 95)</span></a>
-      <a class="j-step" href="#guide-end" data-sec="guide-end" data-title="End of Walkthrough · Mt. Silver Finale" data-color="#f59e0b"><span class="j-dot"></span><span class="j-lbl">End</span><span class="j-tip"><b>End</b> · Jump to the very bottom of the Walkthrough</span></a>
+      <a class="j-step" href="#ch-13" data-sec="ch-13" data-boss="lance" data-title="Ch. 13 · Indigo Plateau &amp; Lance" data-color="#9f1239"><span class="j-dot"></span><span class="j-lbl">J3</span><span class="j-tip"><b>Ch. 13</b> · Johto Elite Four &amp; Champion Lance</span></a>
+      <a class="j-step" href="#boss-red" data-sec="boss-red" data-fallback-sec="ch-13" data-boss="red" data-title="Mt. Silver · Trainer Red (Lv 95)" data-color="#dc2626"><span class="j-dot"></span><span class="j-lbl">RED</span><span class="j-tip"><b>Finale</b> · Trainer Red on Mt. Silver (Lv 95)</span></a>
     </div>
   </div>
   </div>

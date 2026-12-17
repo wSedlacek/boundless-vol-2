@@ -16,7 +16,7 @@ jobs:
   quality:
     name: Boundless quality
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +51,11 @@ jobs:
         with:
           bun-version: '1.4.5'
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.guide.outputs.unchanged != 'true'
+        with:
+          node-version: '22'
+
       - name: Install xdelta3 for VCDIFF tests
         if: steps.guide.outputs.unchanged != 'true'
         run: |
@@ -67,3 +72,11 @@ jobs:
           bun install --frozen-lockfile
           bun test
           bun run check
+
+      - name: Build guide and smoke-test contrast
+        if: steps.guide.outputs.unchanged != 'true'
+        run: |
+          cd web
+          bun run build
+          bunx playwright-core install --with-deps chromium
+          bun run audit:contrast -- --only modal:tracker --themes dark,light

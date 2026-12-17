@@ -469,6 +469,10 @@ html[data-theme="dark"] .gm-foot { border-top-color: #27272a; background: #0e0e1
 .gm-tr-chip img { width: 22px; height: 22px; border-radius: 4px; background: #f1f5f9; flex-shrink: 0; }
 .gm-tr-chip b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 170px; }
 .gm-tr-chip-lv { color: #0369a1; white-space: nowrap; flex-shrink: 0; }
+.dex-tm-box.is-static { border-color: #f9a8d4; background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 55%); }
+html[data-theme="dark"] .dex-tm-box.is-static { border-color: #9d174d; background: linear-gradient(180deg, #1f0a14 0%, #121216 60%); }
+.gm-tr-chip-mega { font-size: 9.5px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #6d28d9; background: #ede9fe; border: 1px solid #ddd6fe; border-radius: 99px; padding: 0 6px; line-height: 15px; white-space: nowrap; flex-shrink: 0; }
+html[data-theme="dark"] .gm-tr-chip-mega { color: #ddd6fe; background: #2e1065; border-color: #4c1d95; }
 .gm-tr-chip-loc { color: #64748b; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 145px; }
 .clk-tr-hdr { cursor: pointer; transition: color .14s, background .14s; }
 .rt-hdr.clk-tr-hdr:hover .rt-name { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }

@@ -8,6 +8,7 @@ import './styles/07-tracker-badges.css';
 import './styles/08-mobile.css';
 import './styles/12-skeletons.css';
 import './styles/11-enhancements.css';
+import './styles/15-contrast-fixes.css';
 import './generated/ui-css.css';
 
 import { mount } from 'svelte';
