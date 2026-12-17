@@ -17,9 +17,10 @@ older runs on the same PR. The same checks run on pushes to main, merge queue en
   decoder and guide builds must complete without warnings. CI also checks
   Progress Tracker contrast in both themes.
 
-Run the same checks locally with Ruff 0.17.7, Clang, Python 3, xdelta3, Node 24 and Bun 1.4.5.
+CI and Pages use proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
 
 ```sh
+proto install
 ruff check --select E9,F63,F7,F82 tools tests research
 make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 python3 tools/guide/export_web_data.py --unpack --web web

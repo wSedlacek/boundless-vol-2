@@ -1,0 +1,27 @@
+name: Set up project tools
+description: Install the Python, Node.js and Bun versions pinned in .prototools
+runs:
+  using: composite
+  steps:
+    - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+      with:
+        proto-version: '0.63.2'
+        auto-install: true
+    - name: Verify the active runtimes
+      shell: bash
+      run: |
+        proto --version
+        python3 - <<'PY'
+        import subprocess
+        import sys
+        import tomllib
+
+        with open(".prototools", "rb") as file:
+            versions = tomllib.load(file)
+        for tool, expected in versions.items():
+            command = "python3" if tool == "python" else tool
+            actual = subprocess.check_output([command, "--version"], text=True).strip().split()[-1].removeprefix("v")
+            print(f"{tool} {actual}")
+            if actual != expected:
+                sys.exit(f"Expected {tool} {expected}, got {actual}")
+        PY

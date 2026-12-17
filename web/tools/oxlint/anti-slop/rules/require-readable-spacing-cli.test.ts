@@ -13,9 +13,10 @@ const first = join(probeRoot, "first.ts");
 const second = join(probeRoot, "second.ts");
 
 function runSpacingLint(...args: string[]) {
-  const result = spawnSync("pnpm", ["exec", "oxlint", "--config", config, ...args], {
+  const result = spawnSync("vp", ["lint", "--config", config, ...args], {
     encoding: "utf8",
   });
+  if (result.error) throw result.error;
   return { status: result.status, output: `${result.stdout ?? ""}\n${result.stderr ?? ""}` };
 }
 

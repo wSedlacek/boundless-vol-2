@@ -1,10 +1,11 @@
 # Strategy guide web project
 
-Use Bun 1.4.5 for dependency management and Node 22.18+ on the 22.x line, 24.11+ on the 24.x line, or 26+ for Vite+. The project pins its local CLI, so no global installation is required.
+Use [proto](https://moonrepo.dev/proto) to install the same Python, Node.js and Bun versions used by CI and Pages. Bun manages dependencies and runs the local Vite+ CLI.
 
 From the repository root, unpack the guide data before building or running tests.
 
 ```sh
+proto install
 python3 tools/guide/export_web_data.py --unpack --web web
 cd web
 bun install --frozen-lockfile

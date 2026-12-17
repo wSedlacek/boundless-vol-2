@@ -144,7 +144,6 @@ export function normalizeSearchText(raw: unknown): string {
     .replaceAll('♂', ' m ')
     .toLowerCase()
     .replaceAll(/[^a-z0-9#]+/g, ' ')
-    .replaceAll(/\s+/g, ' ')
     .trim();
 }
 
@@ -1093,8 +1092,10 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       subParts.push(tmMoveName);
     }
 
-    if (Number(prRx) > 0) {
-      subParts.push(`₽${Number(prRx).toLocaleString()}`);
+    const price = Number(prRx) > 0 ? `₽${Number(prRx).toLocaleString()}` : '';
+
+    if (price) {
+      subParts.push(price);
     }
 
     if (firstSrc) {
@@ -1121,13 +1122,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
           ? `${nameStr}  -  ${tmMoveName}`
           : nameStr,
       subtitle: subParts.join(' · ') || 'Item',
-      badge: isMegaStone
-        ? 'Mega Stone'
-        : isTm
-          ? 'TM / HM'
-          : Number(prRx) > 0
-            ? `₽${Number(prRx).toLocaleString()}`
-            : 'Item',
+      badge: isMegaStone ? 'Mega Stone' : isTm ? 'TM / HM' : price || 'Item',
       badgeTone: isMegaStone ? 'violet' : isTm ? 'sky' : 'default',
       codes,
       titleNorm: normalizeSearchText(tmMoveName && isTm ? `${nameStr} ${tmMoveName}` : nameStr),
