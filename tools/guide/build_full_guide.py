@@ -1794,6 +1794,36 @@ def main() -> None:
     tr_unova = json.load(open(REPO / 'data/redux/trainers_unova.json'))['trainers']
     tr_johto = json.load(open(REPO / 'data/redux/trainers_johto.json'))['trainers']
     tr_routes = json.load(open(REPO / 'data/redux/trainers_routes.json'))['trainers']
+    route_plans = json.loads((REPO / 'data/redux/checkpoints.json').read_text())
+    checkpoints = route_plans['checkpoints']
+    minibosses = {tid: c['tip'] for c in checkpoints if c['kind'] == 'miniboss' for tid in c['ids']}
+    from collections import Counter
+    # Search both sets even if the player is viewing the other difficulty.
+    trainer_terms = {}
+    for trainer in (*tr_unova, *tr_johto, *tr_routes):
+        party = [*trainer.get('pokemon', []), *trainer.get('challenge', {}).get('sets', [])]
+        terms = (term for mon in party for term in
+                 (mon.get('species'), mon.get('ability'), mon.get('item'), *mon.get('moves', [])) if term)
+        trainer_terms[trainer['id']] = ' '.join(dict.fromkeys(terms))
+    tough_trainers, specialist_lessons = {}, {}
+    areas = Counter(t['victory_location'] for t in tr_routes if t.get('challenge'))
+    for trainer in tr_routes:
+        tid = trainer['id']
+        if lesson := trainer.get('lesson'):
+            user = trainer['pokemon'][lesson['slot']]['species']
+            specialist_lessons[tid] = f"{lesson['lesson']} · {user} uses {lesson['mechanic']}"
+        if plan := trainer.get('challenge'):
+            route = route_plans['route_access'][str(tid)]
+            tough_trainers[tid] = {
+                'access': route['access'].title() + ' by design',
+                'rest': 'Prepare at ' + route['prepare'] + '.',
+                'label': ('Miniboss' if tid in minibosses else
+                          'Challenge miniboss' if plan['tier'] == 'miniboss' else 'Tough in Challenge'),
+                'tier': plan['tier'], 'window': plan['window'], 'prize': trainer['victory_item'],
+                'recovery': areas[trainer['victory_location']] > 1,
+                'tip': minibosses.get(tid, 'Switch to Challenge to see this trainer’s alternate moves and items.'),
+                'title': plan['title'], 'plan': plan['plan'], 'responses': plan['responses'],
+            }
     curr_cfg = json.load(open(REPO / 'data/redux/curriculum.json'))['milestones']
     hints_cfg = json.load(open(REPO / 'data/redux/dialogue_hints.json'))['hints']
 
@@ -6580,15 +6610,29 @@ def main() -> None:
             sh_pill_r = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_r else ''
             spr = mon_img_tag(sp, fm, it, cls='rt-spr', shiny=is_sh_r)
             sp_disp_rt = _mon_disp_name(sp, fm)
+            move_html = ' / '.join(mv_spans)
+            if plan := tr.get('challenge'):
+                edit = plan['sets'][slot_i]
+                alt_item = edit['item']
+                if alt_item:
+                    referenced_items_norm.add(norm_key(alt_item))
+                alt_moves = ' / '.join(
+                    f'<span class="clk-inline" data-move-link="{lut.move_id(m)}">{html.escape(m)}</span>'
+                    for m in edit['moves'])
+                alt_it = (f' @ <span class="clk-inline" data-item-link="{html.escape(norm_key(alt_item))}">'
+                          f'{html.escape(alt_item)}</span>') if alt_item else ''
+                it_str = f'<span class="route-standard">{it_str}</span><span class="route-challenge">{alt_it}</span>'
+                move_html = f'<span class="route-standard">{move_html}</span><span class="route-challenge">{alt_moves}</span>'
             mon_chips.append(
                 f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}">'
                 f'{spr}<div class="rt-mon-body">'
                 f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
                 f'<span class="rt-ab">{ab_str}{it_str}</span></div>'
-                f'<div class="rt-mvs">{" / ".join(mv_spans)}</div>'
+                f'<div class="rt-mvs">{move_html}</div>'
                 f'</div></div>'
             )
         search_txt = f"{nm} tr_{tid} {flbl} {role} {' '.join(_mon_disp_name(p['species'], int(p.get('form', 0))) for p in mons)}".lower()
+        search_txt += ' ' + trainer_terms.get(tid, '').lower()
         pin_badge = f'<span class="rt-pin-code">{html.escape(pin_code)}</span>' if pin_code else ''
         hi_attrs = (
             f' onmouseenter="hiZonePin({zid},{pin_idx},true)" onmouseleave="hiZonePin({zid},{pin_idx},false)"'
@@ -6607,6 +6651,27 @@ def main() -> None:
             fmt=flbl, loc=_rt_loc, zid=zid, anchor=card_id, prio=prio, pin=pin_code
         )
         rt_trk_key = _trainer_trk_key(tid)
+        tactics = ''
+        warning = ''
+        if lesson := specialist_lessons.get(tid):
+            search_txt += f' specialist {lesson}'.lower()
+            warning = (f'<div class="trainer-warning"><span class="lesson-badge">Specialist</span>'
+                       f'<span>{html.escape(lesson)}</span></div>')
+        if watch := tough_trainers.get(tid):
+            search_txt += ' '.join([' tough challenging', watch['label'], watch['title'], watch['tip'],
+                                    watch['plan'], *watch['responses'], watch['window'], watch['prize'],
+                                    watch['access'], watch['rest']]).lower()
+            warning = (f'<div class="trainer-warning"><span class="tough-badge">{watch["label"]}</span>'
+                       f'<span class="route-challenge">{html.escape(watch["title"])}</span></div>')
+            warning += f'<div class="rt-mvs">{html.escape(watch["access"])} · {html.escape(watch["rest"])}</div>'
+            if watch['recovery']:
+                warning += '<div class="rt-mvs">Two tough teams here. Heal before taking on the second.</div>'
+            if tid in minibosses:
+                tactics = f'<div class="route-standard rt-mvs">{html.escape(watch["tip"])}</div>'
+        if plan := tr.get('challenge'):
+            tactics += (f'<div class="route-challenge rt-mvs">'
+                       f'{html.escape(plan["plan"])} {html.escape(" ".join(plan["responses"]))}</div>'
+                       f'<div class="rt-mvs">Prize · {html.escape(tr["victory_item"])}</div>')
         return (
             f'<div class="rt-card"{id_attr} data-tid="{tid}" data-fmt="{flbl.lower()}" data-q="{html.escape(search_txt)}"{hi_attrs}>'
             f'<div class="rt-hdr clk-tr-hdr" data-trainer-link="{tid}" title="Click to view trainer sprite, location &amp; full team">'
@@ -6617,7 +6682,7 @@ def main() -> None:
             f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only rt-hdr-cb" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated">'
             f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(rt_trk_key)}"></label>'
             f'</span></div>'
-            f'<div class="rt-party">{"".join(mon_chips)}</div>'
+            f'{warning}<div class="rt-party">{"".join(mon_chips)}</div>{tactics}'
             f'</div>'
         )
 
@@ -7568,7 +7633,7 @@ def main() -> None:
         'Thundurus-T': (642, 1), 'Tornadus-T': (641, 1),
         'Alolan Ninetales': (38, 1), 'Alolan Muk': (89, 1), 'Alolan Sandslash': (28, 1),
         'Alolan Marowak': (105, 1), 'Alolan Raichu': (26, 1), 'Alolan Exeggutor': (103, 1),
-        'Hisuian Arcanine': (59, 1), 'Hisuian Samurott': (503, 1), 'Hisuian Goodra': (760, 1),
+        'Hisuian Arcanine': (59, 1), 'Hisuian Samurott': (503, 1), 'Hisuian Goodra': (lut.species_id('Goodra'), 1),
         'Galarian Darmanitan': (555, 2), 'Galarian Weezing': (110, 1), 'Galarian Slowbro': (80, 1),
         'Urshifu-Single': (962, 0), 'Urshifu-Rapid': (962, 1),
     }.items():
@@ -9922,6 +9987,16 @@ def main() -> None:
     for _mm_e in maps_manifest:
         if _mm_e.get('enc_id') is not None:
             _enc_to_zone_anchor.setdefault(int(_mm_e['enc_id']), f'zone-{int(_mm_e["zid"])}')
+    # Workbench keys use the ROM spelling for round trips, including truncated names.
+    route_species = {lut.species_id(mon['species']): mon['species'] for tr in tr_routes for mon in tr['pokemon']}
+    first_wild = {}
+    for area in enc_all:
+        pools = [area.get('methods', {}), *(area.get('season_methods') or {}).values()]
+        for pool in pools:
+            for slots in pool.values():
+                for row in slots:
+                    pair = (lut.species_id(row['species']), int(row.get('form', 0)))
+                    first_wild[pair] = min(first_wild.get(pair, 99), int(area.get('split', 99)))
     sp_wild_locs: dict[tuple[str, int], list[str]] = defaultdict(list)
     for loc in enc_all:
         _eid_w = int(loc['enc_id'])
@@ -10884,6 +10959,8 @@ def main() -> None:
         is_non_trackable = 1 if (is_mega_flag or (_nat, fm) in _TEMP_NO_DEX_FORMS) else 0
 
         dex_json_records.append({
+            'rx': route_species.get(sid, lut.species_names[sid]),
+            'wildSplit': first_wild.get((sid, fm)),
             'i': pidx,
             'd': _nat,
             'f': fm,
@@ -10921,6 +10998,9 @@ def main() -> None:
             _slot_k = int(_tmk.split(':')[1])
         except Exception:
             continue
+        if plan := all_tr_by_id.get(_tid_k, {}).get('challenge'):
+            edit = plan['sets'][_slot_k]
+            _tm['challenge'] = {'it': edit['item'], 'mvs': [lut.move_id(m) for m in edit['moves']]}
         _tmk_by_tid[_tid_k].append((_slot_k, _tmk))
     trainer_db: dict[str, dict] = {}
     for _tid_k, _slot_list in _tmk_by_tid.items():
@@ -10947,6 +11027,14 @@ def main() -> None:
         if _zid: _rec['z'] = int(_zid)
         if _anc: _rec['a'] = _anc
         if _meta.get('pin'): _rec['pin'] = html.unescape(str(_meta['pin'])).replace('\u00a0', ' ')
+        if terms := trainer_terms.get(_tid_k):
+            _rec['loadouts'] = terms
+        if _tid_k in tough_trainers:
+            route = route_plans['route_access'][str(_tid_k)]
+            if _ch != f"Ch. {route['chapter']}":
+                raise ValueError(f'Guide chapter disagrees with access plan for tr_{_tid_k}: {_ch}')
+            _rec['tough'] = tough_trainers[_tid_k]
+        if _tid_k in specialist_lessons: _rec['lesson'] = specialist_lessons[_tid_k]
         trainer_db[str(_tid_k)] = _rec
     _missing_tr_spr = [
         f"tr_{k} ({v.get('n')})" for k, v in trainer_db.items() if 's' not in v

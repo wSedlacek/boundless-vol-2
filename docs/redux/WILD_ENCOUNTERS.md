@@ -369,7 +369,7 @@
 
 ### Floccesy Ranch (Inner) (`enc_45`, Split 0)
 
-- **Grass:** Lillipup (30%, Lv 5–6), Mareep (20%, Lv 5–6), Psyduck (10%, Lv 5–6), Machop (10%, Lv 5–6), Riolu (10%, Lv 5–6), Wooloo (10%, Lv 5–6), Azurill (5%, Lv 5–6), Yamper (5%, Lv 5–6)
+- **Grass:** Mareep (20%, Lv 5–6), Lillipup (20%, Lv 5–6), Psyduck (15%, Lv 5–6), Machop (15%, Lv 5–6), Riolu (10%, Lv 5–6), Wooloo (10%, Lv 5–6), Azurill (5%, Lv 5–6), Yamper (5%, Lv 5–6)
 - **Shimmering Grass:** Mareep (20%, Lv 6–7), Lillipup (20%, Lv 6–7), Machop (15%, Lv 6–7), Riolu (15%, Lv 6–7), Psyduck (10%, Lv 6–7), Wooloo (10%, Lv 6–7), Marill (5%, Lv 6–7), Azurill (5%, Lv 6–7)
 - **Surf:** Marill (65%, Lv 21–24), Psyduck (30%, Lv 32–37), Wooper (5%, Lv 23–26)
 - **Rippling Surf:** Wooper (60%, Lv 23–26), Lanturn (35%, Lv 34–40), Marill (5%, Lv 21–24)
@@ -571,7 +571,7 @@
 
 ### Relic Passage (Castelia Side) (`enc_81`, Split 2)
 
-- **Grass:** Golbat (20%, Lv 20–22), Vigoroth (20%, Lv 16–18), Roggenrola (15%, Lv 16–18), Onix (10%, Lv 16–18), Aron (10%, Lv 16–18), Yamask (10%, Lv 16–18), Sandshrew (5%, Lv 16–18), Mawile (5%, Lv 16–18), Drilbur (5%, Lv 16–18)
+- **Grass:** Golbat (20%, Lv 20–22), Vigoroth (20%, Lv 16–18), Roggenrola (15%, Lv 16–18), Onix (10%, Lv 16–18), Aron (10%, Lv 16–18), Drilbur (10%, Lv 16–18), Sandshrew (5%, Lv 16–18), Mawile (5%, Lv 16–18), Yamask (5%, Lv 16–18)
 - **Shimmering Grass:** Drilbur (25%, Lv 16–18), Roggenrola (20%, Lv 16–18), Baltoy (10%, Lv 16–18), Woobat (10%, Lv 16–18), Axew (10%, Lv 16–18), Nacli (10%, Lv 16–18), Onix (5%, Lv 16–18), Swinub (5%, Lv 16–18), Yamask (5%, Lv 16–18)
 
 ### Relic Passage (Driftveil Side) (`enc_82`, Split 4)
@@ -981,7 +981,7 @@
 ### Route 20 (`enc_129`, Split 0)
 
 **Spring:**
-- **Grass:** Sewaddle (25%, Lv 3–5), Rookidee (20%, Lv 3–5), Pidove (15%, Lv 3–5), Sunkern (10%, Lv 3–5), Nickit (10%, Lv 3–5), Lechonk (10%, Lv 3–5), Applin (10%, Lv 3–5)
+- **Grass:** Sewaddle (25%, Lv 3–5), Rookidee (21%, Lv 3–5), Lechonk (14%, Lv 3–5), Sunkern (10%, Lv 3–5), Pidove (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5)
 - **Dark Grass:** Sewaddle (30%, Lv 8–10), Rookidee (20%, Lv 8–10), Sunkern (10%, Lv 8–10), Venipede (10%, Lv 8–10), Nickit (10%, Lv 8–10), Lechonk (10%, Lv 8–10), Applin (10%, Lv 8–10)
 - **Shimmering Grass:** Sewaddle (25%, Lv 4–5), Rookidee (25%, Lv 4–5), Sunkern (10%, Lv 4–5), Wooper (10%, Lv 4–5), Nickit (10%, Lv 4–5), Lechonk (10%, Lv 4–5), Applin (10%, Lv 4–5)
 - **Surf:** Basculin (65%, Lv 32–37), Chewtle (30%, Lv 25–28), Skrelp (5%, Lv 32–37)
@@ -989,7 +989,7 @@
 - **Super Rod:** Cloyster (40%, Lv 50–55), Basculin (40%, Lv 50–55), Drednaw (20%, Lv 50–55)
 - **Rippling Rod:** Cloyster (40%, Lv 54–58), Basculin (40%, Lv 54–58), Drednaw (15%, Lv 54–58), Dondozo (5%, Lv 54–58)
 **Summer:**
-- **Grass:** Sewaddle (35%, Lv 3–5), Lechonk (20%, Lv 3–5), Sunkern (10%, Lv 3–5), Rookidee (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5), Fidough (5%, Lv 3–5)
+- **Grass:** Sewaddle (30%, Lv 3–5), Rookidee (21%, Lv 3–5), Lechonk (14%, Lv 3–5), Sunkern (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5), Fidough (5%, Lv 3–5)
 - **Dark Grass:** Sewaddle (30%, Lv 8–10), Rookidee (20%, Lv 8–10), Sunkern (10%, Lv 8–10), Venipede (10%, Lv 8–10), Nickit (10%, Lv 8–10), Lechonk (10%, Lv 8–10), Applin (10%, Lv 8–10)
 - **Shimmering Grass:** Sewaddle (25%, Lv 4–5), Rookidee (25%, Lv 4–5), Sunkern (10%, Lv 4–5), Wooper (10%, Lv 4–5), Nickit (10%, Lv 4–5), Lechonk (10%, Lv 4–5), Applin (10%, Lv 4–5)
 - **Surf:** Basculin (65%, Lv 32–37), Chewtle (30%, Lv 25–28), Skrelp (5%, Lv 32–37)
@@ -997,7 +997,7 @@
 - **Super Rod:** Cloyster (40%, Lv 50–55), Basculin (40%, Lv 50–55), Drednaw (20%, Lv 50–55)
 - **Rippling Rod:** Cloyster (40%, Lv 54–58), Basculin (40%, Lv 54–58), Drednaw (15%, Lv 54–58), Dondozo (5%, Lv 54–58)
 **Autumn:**
-- **Grass:** Sewaddle (35%, Lv 3–5), Lechonk (20%, Lv 3–5), Sunkern (10%, Lv 3–5), Rookidee (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5), Fidough (5%, Lv 3–5)
+- **Grass:** Sewaddle (30%, Lv 3–5), Rookidee (21%, Lv 3–5), Lechonk (14%, Lv 3–5), Sunkern (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5), Fidough (5%, Lv 3–5)
 - **Dark Grass:** Sewaddle (30%, Lv 8–10), Rookidee (20%, Lv 8–10), Sunkern (10%, Lv 8–10), Venipede (10%, Lv 8–10), Nickit (10%, Lv 8–10), Lechonk (10%, Lv 8–10), Applin (10%, Lv 8–10)
 - **Shimmering Grass:** Sewaddle (25%, Lv 4–5), Rookidee (25%, Lv 4–5), Sunkern (10%, Lv 4–5), Wooper (10%, Lv 4–5), Nickit (10%, Lv 4–5), Lechonk (10%, Lv 4–5), Applin (10%, Lv 4–5)
 - **Surf:** Basculin (65%, Lv 32–37), Chewtle (30%, Lv 25–28), Skrelp (5%, Lv 32–37)
@@ -1005,7 +1005,7 @@
 - **Super Rod:** Cloyster (40%, Lv 50–55), Basculin (40%, Lv 50–55), Drednaw (20%, Lv 50–55)
 - **Rippling Rod:** Cloyster (40%, Lv 54–58), Basculin (40%, Lv 54–58), Drednaw (15%, Lv 54–58), Dondozo (5%, Lv 54–58)
 **Winter:**
-- **Grass:** Sewaddle (35%, Lv 3–5), Lechonk (20%, Lv 3–5), Sunkern (10%, Lv 3–5), Rookidee (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5), Snom (5%, Lv 3–5)
+- **Grass:** Sewaddle (30%, Lv 3–5), Rookidee (21%, Lv 3–5), Lechonk (14%, Lv 3–5), Sunkern (10%, Lv 3–5), Nickit (10%, Lv 3–5), Applin (10%, Lv 3–5), Snom (5%, Lv 3–5)
 - **Dark Grass:** Sewaddle (30%, Lv 8–10), Rookidee (20%, Lv 8–10), Sunkern (10%, Lv 8–10), Venipede (10%, Lv 8–10), Nickit (10%, Lv 8–10), Lechonk (10%, Lv 8–10), Applin (10%, Lv 8–10)
 - **Shimmering Grass:** Sewaddle (25%, Lv 4–5), Rookidee (25%, Lv 4–5), Sunkern (10%, Lv 4–5), Wooper (10%, Lv 4–5), Nickit (10%, Lv 4–5), Lechonk (10%, Lv 4–5), Applin (10%, Lv 4–5)
 - **Surf:** Basculin (65%, Lv 32–37), Chewtle (30%, Lv 25–28), Skrelp (5%, Lv 32–37)
@@ -1056,7 +1056,7 @@
 
 ### Pledge Grove (Early Forest) (`enc_135`, Split 0)
 
-- **Grass:** Shroomish (20%, Lv 4–6), Budew (20%, Lv 4–6), Voltorb [F1] (10%, Lv 4–6), Wurmple (10%, Lv 4–6), Ralts (10%, Lv 4–6), Cottonee (10%, Lv 4–6), Farfetch'd [F1] (5%, Lv 4–6), Riolu (5%, Lv 4–6), Petilil (5%, Lv 4–6), Nymble (5%, Lv 4–6)
+- **Grass:** Shroomish (20%, Lv 4–6), Riolu (20%, Lv 4–6), Voltorb [F1] (10%, Lv 4–6), Wurmple (10%, Lv 4–6), Ralts (10%, Lv 4–6), Budew (10%, Lv 4–6), Farfetch'd [F1] (5%, Lv 4–6), Cottonee (5%, Lv 4–6), Petilil (5%, Lv 4–6), Nymble (5%, Lv 4–6)
 - **Shimmering Grass:** Shroomish (20%, Lv 4–6), Budew (20%, Lv 4–6), Wurmple (10%, Lv 4–6), Ralts (10%, Lv 4–6), Riolu (10%, Lv 4–6), Cottonee (10%, Lv 4–6), Seedot (5%, Lv 4–6), Slakoth (5%, Lv 4–6), Scatterbug (5%, Lv 4–6), Phantump (5%, Lv 4–6)
 
 ### Flower Paradise (`enc_136`, Split 9)

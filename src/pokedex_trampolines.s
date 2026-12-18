@@ -154,6 +154,20 @@ Hook_DexInfo_StartOut:
     bl   c_hook_dex_info_start_out
     pop  {r4, pc}
 
+.global Hook_DexInfo_BlendUpdate
+.thumb_func
+.align 2
+Hook_DexInfo_BlendUpdate:
+    @ OV298 0x021A296C: r0 = MAIN blend, r1 = SUB blend (end of Info/Moves Main)
+    push {r4, lr}
+    adds r4, r0, #0
+    ldr  r2, =0x0219FDED   @ PokedexDetailBlend_Update (Thumb)
+    blx  r2
+    adds r0, r4, #0
+    bl   c_hook_dex_info_sync_icons
+    pop  {r4, pc}
+.ltorg
+
 .global Hook_DexInfo_End
 .thumb_func
 .align 2

@@ -13,11 +13,243 @@ from tools.redux_preparation import training_ledger, recovery_budget, ACT_II, ov
 from pathlib import Path
 
 from tools.redux_balance import Audit, activation_path, first_encounter_odds, priority_defense, independent_count, item_issue, search_cost, team_plan
-from tools.redux_lib import REDUX_DATA_DIR
+from tools.redux_lib import REDUX_DATA_DIR, get_personal_entry_idx, challenge_team
+from tools.redux_checkpoints import area_roll, campaign, check_lesson, check_routes, coverage, route_access
+from tools.validate_redux import apply_route_proposal
+from tools.redux_journey import check_partners, route_density, damage_model, hit_count, check_tactic, PLAYS
 from tools.redux_items import audit_items, special_rewards
 
 
 class BalanceTests(unittest.TestCase):
+    def test_challenge_must_change_actual_loadout(self):
+        rows = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        molly = next(t for t in rows if t['id'] == 181)
+        molly['challenge']['sets'] = [dict(item=m.get('item', ''), moves=list(reversed(m['moves'])))
+                                      for m in molly['pokemon']]
+        with self.assertRaisesRegex(ValueError, 'Law 19'):
+            challenge_team(molly)
+
+    def test_route_hit_counts_and_damage_rolls(self):
+        from random import Random
+        self.assertEqual(hit_count(814, 'Skill Link'), 2)
+        self.assertEqual(hit_count(541, 'Skill Link'), 5)
+        self.assertEqual(hit_count(541, 'Run Away'), 3)
+        self.assertEqual(hit_count(33, 'Skill Link'), 1)
+        _, best, duel = damage_model(SimpleNamespace(lut=None), {}, None, None, None, None)
+        stats = (100, 50, 50, 50, 50, 50)
+        attacker = (stats, ('Normal',), 20, (('Normal', 1, 25, 100, 0, 541),), '', 'Skill Link', False, False)
+        target = (stats, ('Water',), 20, (('Water', 1, 250, 100, -1, 55),), '', 'Sturdy', False, False)
+        self.assertEqual(best(attacker, target)[0], 5250)
+        self.assertEqual(best((*attacker[:7], True), target)[0], 7875)
+        self.assertEqual(best(attacker, (*target[:6], True, False))[0], 3937.5)
+        # The second strike finishes a full-HP Sturdy target after the first leaves it at one.
+        self.assertEqual(duel(attacker, ((8, *stats[1:]), *target[1:]), 100, 8, '', Random(2), None)[0][0], 100)
+        self.assertLessEqual(duel(attacker, target, 1, 100, '', Random(2), None)[0][1], 60)
+
+    def test_every_route_claim_is_required_in_its_own_slot(self):
+        rows = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        self.assertEqual(set(PLAYS), {t['id'] for t in rows if 'challenge' in t})
+        for row in rows:
+            tid = row['id']
+            if tid not in PLAYS:
+                continue
+            team = challenge_team(row)['pokemon']
+            check_tactic(tid, team)
+            for i, requirement in enumerate(PLAYS[tid]):
+                for key, value in requirement.items():
+                    for claim in value if key == 'moves' else [value]:
+                        with self.subTest(tid=tid, slot=i, claim=claim):
+                            edited = [dict(m) for m in team]
+                            edited[i][key] = [m for m in value if m != claim] if key == 'moves' else ''
+                            with self.assertRaisesRegex(ValueError, 'Law 17'):
+                                check_tactic(tid, edited)
+
+    def test_conditional_attacks_and_entry_state(self):
+        from random import Random
+        _, best, duel = damage_model(SimpleNamespace(lut=None), {}, None, None, None, None)
+        stats = (100, 50, 50, 50, 50, 50)
+        def mon(mid, item='', kind='Bug'):
+            attacks = ((kind, 1, 110, 100, 2, mid), ('Normal', 1, 20, 100, 0, 33))
+            return (stats, (kind,), 20, attacks, item, '', False, False)
+        ghost = mon(809, kind='Ghost')
+        self.assertEqual(best(ghost, mon(33))[-1], 33)
+        self.assertEqual(best(ghost, mon(33, 'Oran Berry'))[-1], 809)
+        for mid in (252, 660):
+            self.assertEqual(best(mon(mid), mon(33))[-1], mid)
+            self.assertEqual(best(mon(mid), mon(33), False)[-1], 33)
+        self.assertEqual(best(mon(682, kind='Fire'), mon(33), False, True)[-1], 33)
+        # An entry KO does not renew First Impression against the next recruit.
+        state = set()
+        weak = (stats, ('Water',), 20, (), '', '', False, False)
+        for expected in (True, False):
+            (hp, _), _ = duel(weak, mon(660), 12, 100, '', Random(1), None, (set(), state))
+            self.assertEqual(hp < -10, expected)
+        # An Oran Berry makes the target eligible for exactly the first hit.
+        # After consumption the only attack fails and the target can finish the duel.
+        poltergeist = (*ghost[:3], ghost[3][:1], *ghost[4:])
+        defender = (stats, ('Water',), 20, (('Water', 1, 40, 100, 0, 55),), '', '', False, False)
+        held = [1]
+        (hp, enemy_hp), _ = duel(defender, poltergeist, 60, 60, '', Random(2), held)
+        self.assertEqual(held, [])
+        self.assertGreater(hp, 0)
+        self.assertLessEqual(enemy_hp, 0)
+        self.assertEqual(hit_count(818, ''), 3)
+        self.assertEqual(hit_count(799, 'Skill Link'), 5)
+
+    def test_access_requires_both_actors_in_the_reviewed_zone(self):
+        plans = {'252': dict(area='Route 5', zone=0, window='Clay', chapter=5, access='optional', prepare='Nimbasa')}
+        trainers = {252: dict(challenge=dict(window='Clay'), battle_format='Double', victory_location='Route 5')}
+        entity = bytearray(8 + 72)
+        entity[5] = 2
+        for pos, script in enumerate((3252, 5252)):
+            struct.pack_into('<H', entity, 8 + pos * 36 + 10, script)
+        def check():
+            return route_access(plans, trainers, bytes(48), [entity], ['Route 5'])
+        self.assertEqual(len(check()[252]['actors']), 2)
+        plans['252']['window'] = 'Cheren'
+        with self.assertRaisesRegex(ValueError, 'inconsistent access'):
+            check()
+        plans['252']['window'] = 'Clay'
+        entity[5] = 1
+        with self.assertRaisesRegex(ValueError, 'missing overworld actor'):
+            check()
+
+    def test_trainer_tier_pacing(self):
+        rows = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        teams = {t['id']: t for t in rows}
+        summary = route_density(teams)
+        self.assertEqual(summary['windows']['Clay'], 2)
+        self.assertEqual(summary['minibosses']['Clay'], 1)
+        teams[293]['challenge']['tactic'] = teams[252]['challenge']['tactic']
+        with self.assertRaisesRegex(ValueError, 'repeated'):
+            route_density(teams)
+        teams[293]['challenge']['tactic'] = 'drain'
+        teams[252]['challenge']['window'] = 'Elesa'
+        teams[293]['challenge']['window'] = 'Elesa'
+        with self.assertRaisesRegex(ValueError, 'missing Gym'):
+            route_density(teams)
+
+    def test_spread_checks_both_leads_and_reserves(self):
+        team = [dict(moves=[], types=('Flying',), ability=''), dict(moves=['Earthquake'], ability=''),
+                dict(moves=[], types=('Fairy', 'Dragon'), ability='', item='Air Balloon')]
+        def check():
+            check_partners(1265, team, lambda mon: mon['types'], lambda move: 89)
+        with self.assertRaisesRegex(ValueError, 'slot 2 Earthquake hits partner 3'):
+            check()
+        team[2]['ability'] = 'Levitate'
+        check()
+        team[1]['ability'] = 'Mold Breaker'
+        with self.assertRaisesRegex(ValueError, 'partner 3'):
+            check()
+        team[1]['moves'] = ['High Horsepower', 'Rock Slide']
+        check()
+
+    def test_cosmetic_forms_still_require_valid_number(self):
+        base = bytearray(60)
+        narc = SimpleNamespace(files=[None, base])
+        base[32] = 2
+        self.assertEqual(get_personal_entry_idx(narc, 1, 1), 1)
+        for invalid in (-1, 2, 255):
+            with self.assertRaises(ValueError):
+                get_personal_entry_idx(narc, 1, invalid)
+
+    def test_direct_capture_requires_verified_form_moves_and_ability(self):
+        slot = SimpleNamespace(sid=42, form=0, high=22, pct=100)
+        audit = SimpleNamespace(name=lambda sid, form: 'Golbat' if not form else 'Golbat:1')
+        plan = dict(tier=1, unverified=[], available_seasons=['spring'], recruit='Zubat',
+                    ready_level=24, ability_required=True, ability_slots=[0])
+        def roll():
+            return area_roll(audit, [slot], 0, 'spring', [[plan]])
+        self.assertEqual(roll(), {0: 1})
+        plan['direct_recruit'] = 'Golbat'
+        self.assertEqual(roll(), {0: .5, 1: .5})
+        slot.form = 1
+        self.assertEqual(roll(), {0: 1})
+
+    def test_route_lessons_require_correct_lead_user_and_level(self):
+        routes = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        teams = {tr['id']: tr['pokemon'] for tr in routes}
+        daya = teams[738]
+        with self.assertRaisesRegex(ValueError, 'Noibat'):
+            check_lesson(738, daya[::-1])
+        daya[0]['moves'].append('Reflect')
+        daya[1]['moves'].remove('Reflect')
+        with self.assertRaisesRegex(ValueError, 'Abra'):
+            check_lesson(738, daya)
+        teams[226][0]['level'] = 17
+        with self.assertRaisesRegex(ValueError, 'previous Gym cap'):
+            check_lesson(226, teams[226])
+
+    def test_persistent_area_rolls(self):
+        # The same roll can answer either gym, but cannot become two species.
+        self.assertEqual(coverage([{1: .5, 2: .5}])[3], 0)
+        self.assertEqual(coverage([{1: .5, 2: .5}, {0: .5, 2: .5}])[3], .25)
+        self.assertEqual(coverage([{0: .5, 3: .5}])[3], .5)
+
+    def test_campaign_rejects_shared_floors_and_lost_counter(self):
+        windows = [dict(gym=tid, grass=[1, 2], min_areas=2, min_coverage_pct=40,
+                        min_after_loss_pct=10, min_campaign_pct=40) for tid in (156, 157, 154)]
+        slot = SimpleNamespace(method='grass', season='all', split=0, high=6, pct=100, sid=1, form=0)
+        answer = dict(tier=1, unverified=[], available_seasons=['spring'], recruit='Riolu',
+                      ready_level=13, ability_required=True, ability_slots=[0])
+        audit = SimpleNamespace(zones={1: {'Ranch'}, 2: {'Ranch'}}, catches={1: [slot], 2: [slot]},
+                                name=lambda sid, form: 'Riolu' if sid == 1 else 'Patrat',
+                                rows={'15': [], '16': [], '2d-ii': [
+                                    dict(trainer=w['gym'], answers=[answer]) for w in windows]})
+        with self.assertRaisesRegex(ValueError, 'Law 15: duplicate'):
+            campaign(audit, windows)
+        audit.zones[2] = {'Route 19'}
+        audit.catches[2] = [SimpleNamespace(**{**vars(slot), 'sid': 2})]
+        with self.assertRaisesRegex(ValueError, 'Law 16: tr_156 spring after_loss'):
+            campaign(audit, windows)
+
+    def test_school_branch_and_prize(self):
+        plan = next(p for p in json.loads((Path(REDUX_DATA_DIR) / 'checkpoints.json').read_text())['checkpoints']
+                    if p['kind'] == 'school')
+        routes = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        party = {tr['id']: tr for tr in routes if tr['id'] in plan['ids']}
+        audit = SimpleNamespace(policy={'income': {'alternative_groups': [[817, 818, 819]]}},
+                                lut=SimpleNamespace(item_id=lambda _: 155))
+        headers = SimpleNamespace(files={tid: bytearray(20) for tid in party})
+        for tid, header in headers.files.items():
+            header[3] = len(party[tid]['pokemon'])
+            if tid in (817, 818):
+                header[18] = 155
+        with self.assertRaisesRegex(ValueError, 'missing prize tr_819'):
+            check_routes(audit, [plan], party, headers)
+        plan['ids'].pop()
+        with self.assertRaisesRegex(ValueError, 'Shauna branches'):
+            check_routes(audit, [plan], party, headers)
+
+    def test_route_proposal_keeps_format_and_encodes_items(self):
+        route = dict(id=181, role='specialist_route', battle_format='Single', format_flag=1)
+        mon = dict(species='Cottonee', ability='Infiltrator', level=6, moves=['Absorb'], item='Oran Berry')
+        apply_route_proposal([route], dict(id=181, pokemon=[mon]))
+        self.assertEqual(route['format_flag'], 3)
+        with self.assertRaises(ValueError):
+            apply_route_proposal([route], dict(id=181, pokemon=[mon], battle_format='Double'))
+        with self.assertRaises(ValueError):
+            apply_route_proposal([route], dict(id=181, pokemon=[dict(mon, moves=['Absorb'] * 2)]))
+        for invalid in (dict(item=[]), dict(shiny='false'), dict(ivs=-1), dict(form=True)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                apply_route_proposal([route], dict(id=181, pokemon=[dict(mon, **invalid)]))
+
+    def test_challenge_edit_isolated_from_normal_and_script(self):
+        rows = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        molly = next(r for r in rows if r['id'] == 181)
+        original = json.dumps(molly['pokemon'])
+        proposal = dict(id=181, mode='Challenge', pokemon=challenge_team(molly)['pokemon'])
+        for mon in proposal['pokemon']:
+            if not mon['item']:
+                del mon['item']
+        proposal['pokemon'][0]['item'] = 'Cheri Berry'
+        apply_route_proposal(rows, proposal)
+        self.assertEqual(challenge_team(molly)['pokemon'][0]['item'], 'Cheri Berry')
+        self.assertEqual(json.dumps(molly['pokemon']), original)
+        proposal['pokemon'][0]['level'] += 1
+        with self.assertRaisesRegex(ValueError, 'share a roster'):
+            apply_route_proposal(rows, proposal)
+
     def test_double_quota_and_opening_abilities(self):
         def rows(name, field):
             return json.loads((Path(REDUX_DATA_DIR) / (name + '.json')).read_text())[field]

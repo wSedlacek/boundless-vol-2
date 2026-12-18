@@ -120,3 +120,78 @@
   --color-emerald-900: #064e3b;
   --color-emerald-950: #022c22;
 }
+
+html:not([data-diff='challenge']) .route-challenge,
+html[data-diff='challenge'] .route-standard {
+  display: none;
+}
+
+.tough-badge,
+.tough-pin::before {
+  display: inline-flex;
+  align-items: center;
+  background: #fff1cf;
+  color: #803408;
+  border: 1px solid #e3a23c;
+  border-radius: 6px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.tough-badge {
+  padding: 1px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.tough-badge::before {
+  content: '!';
+  margin-right: 4px;
+  font-weight: 900;
+}
+.tough-pin::before {
+  content: '!';
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 13px;
+  height: 13px;
+  justify-content: center;
+  font-size: 10px;
+  pointer-events: none;
+}
+.trainer-warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.trainer-advice {
+  border-left: 3px solid #e3a23c;
+  padding: 4px 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+html[data-theme='dark'] .tough-badge {
+  background: #492407;
+  color: #ffe4a3;
+}
+
+.lesson-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid #56a9ad;
+  background: #dff8f7;
+  color: #115356;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+html[data-theme='dark'] .lesson-badge {
+  background: #103f43;
+  color: #abefec;
+}

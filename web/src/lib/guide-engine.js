@@ -160,8 +160,274 @@ import { computeTopMenuPosition } from './topbar-dropdown';
 
 const encounterIndex = __GUIDE_ENCOUNTERS__;
 
-let _profileLoader = async () => {};
+const trainerProgress = new Map();
+function getScaledMon(tm, diffOverride, stage = trainerProgress.get(Number(tm?.tid))) {
+  if (!tm) {
+    return tm;
+  }
+  const d =
+    diffOverride === 'easy' || diffOverride === 'normal' || diffOverride === 'challenge'
+      ? diffOverride
+      : document.documentElement.dataset.diff;
+  const mult = d === 'challenge' ? 1 : d === 'easy' ? -1 : 0;
+  const dIdx = d === 'challenge' ? 2 : d === 'easy' ? 0 : 1;
+  const dd = tm.dd || 0;
+  const effLv = trainerLevel(Number(tm.tid), tm.lv || 1, dd, d, stage);
+  const tr3 = tm.tr3?.[dIdx];
+  if (!tr3 && effLv === tm.lv && !tm.challenge) {
+    return tm;
+  }
+  const bs = tm.bs || [0, 0, 0, 0, 0, 0];
+  const nat = tr3 ? tr3[0] : tm.nat;
+  const pi = tr3 ? tr3[1] : tm.pi;
+  const mi = tr3 ? tr3[2] : tm.mi;
+  const iv = tr3 ? tr3[3] : tm.iv || [0, 0, 0, 0, 0, 0];
+  const ev = tr3 ? tr3[4] : tm.ev || [0, 0, 0, 0, 0, 0];
+  const st = [];
+  for (let i = 0; i < 6; i++) {
+    let v;
+    if (i === 0) {
+      v = bs[0] === 1 ? 1 : Math.floor(((2 * bs[0] + iv[0] + Math.floor(ev[0] / 4)) * effLv) / 100) + effLv + 10;
+    } else {
+      v = Math.floor(((2 * bs[i] + iv[i] + Math.floor(ev[i] / 4)) * effLv) / 100) + 5;
+      if (i === pi) {
+        v = Math.floor((v * 110) / 100);
+      } else if (i === mi) {
+        v = Math.floor((v * 90) / 100);
+      }
+    }
+    st.push(v);
+  }
+  const scaledMd = tm.md
+    ? String(tm.md).replaceAll(
+        /\b(Ace\s+Lv\s+)(\d+)\b/gi,
+        (_, pre, n) => pre + trainerLevel(Number(tm.tid), Number.parseInt(n, 10), dd, d, stage),
+      )
+    : tm.md;
+  return Object.assign({}, tm, dIdx === 2 ? tm.challenge : undefined, {
+    lv: effLv,
+    baseLv: tm.lv,
+    lvDelta: effLv - tm.lv,
+    md: scaledMd,
+    st,
+    nat,
+    pi,
+    mi,
+    iv,
+    ev,
+  });
+}
+function renderBattleMove(mid, mv, types, compact = false) {
+  if (!mv) {
+    return '';
+  }
+  const isVar = mv[3] === 1;
+  const bp = mv[3] > 1 ? mv[3] : isVar ? 'Var' : ' - ';
+  const bpCls = isVar ? ' is-var' : mv[3] <= 0 ? ' is-dash' : '';
+  const acc = mv[4] >= 1 && mv[4] <= 100 ? `${mv[4]}%` : ' - ';
+  const accCls = acc === ' - ' ? ' is-dash' : mv[4] < 95 ? ' is-risky' : '';
+  const isStab = mv[2] !== 0 && types.includes(mv[1]);
+  const stabTag = isStab
+    ? '<span class="trm-stab text-[8px] font-black tracking-[.04em] leading-[1.3] py-0 px-1 rounded-[4px] shrink-0 bg-amber-100 text-amber-800 [border:1px_solid_#f59e0b]" title="1.5× Same-Type Attack Bonus">STAB</span>'
+    : '';
+  const mvTip = `${mv[0]} · ${TYPES[mv[1]] || ''} ${CAT_LBL[mv[2]] || ''} · BP ${bp} · Acc ${acc} · PP ${mv[5] || ' - '}${mv[6] ? `\n${mv[6]}` : ''}`;
+  if (compact) {
+    return `<button type="button" data-move-link="${Number(mid)}" title="${esc(mvTip)}">${tpill(mv[1])}${catImg(mv[2])}<span>${esc(mv[0])}</span></button>`;
+  }
+  return `<div class="trm-mv" role="button" tabindex="0" data-move-link="${mid}" title="${esc(mvTip)}">${tpill(mv[1])}<span class="trm-mv-nm inline-flex items-center gap-[5px] min-w-0 font-bold text-slate-900"><span class="trm-mv-txt">${esc(mv[0])}</span>${stabTag}</span>${catImg(mv[2])}<span class="trm-mv-bp${bpCls}">${bp}</span><span class="trm-mv-acc${accCls}">${acc}</span></div>`;
+}
 
+/**
+ * @param {readonly import('./types').BattleCard[]} mons - Team in battle order.
+ * @param {Readonly<{monDefenses: readonly Readonly<{weakAll:readonly Readonly<{ti:number;mult:number}>[]}>[]}>} scouting - Defensive matchups.
+ * @param {Readonly<{compact?:boolean;highlightTmk?:string;activeDiff?:string;fmtMeta:Readonly<ReturnType<typeof getFormatMeta>>}>} options - Selected mode and highlight.
+ * @returns {string} Pokémon cards in team order.
+ */
+function renderTeamCards(mons, scouting, { highlightTmk, activeDiff, fmtMeta, compact = false }) {
+  const _trCalcSvg =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
+  const spanAceCard = mons.length >= 3 && mons.length % 2 === 1;
+
+  return mons
+    .map(({ k, tm, p }, idx) => {
+      if (!p) {
+        return '';
+      }
+      const isHi = Boolean(highlightTmk && k === highlightTmk);
+      const isAce = mons.length > 1 && idx === mons.length - 1;
+      const isSpanAce = isAce && spanAceCard;
+      const spr =
+        (tm.sh ? getShinyImg(p.s) || MON_IMG[p.s] : MON_IMG[p.s]) ||
+        'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      const monTint = p.t && p.t.length > 0 && TCOL[p.t[0]] ? TCOL[p.t[0]] : fmtMeta.accent;
+      const abKey = (tm.ab || '').toLowerCase().replaceAll(/[^a-z0-9]/g, '');
+      const itKey = (tm.it || '').toLowerCase().replaceAll(/[^a-z0-9]/g, '');
+      const abRec = abKey ? ABILITIES_DB[abKey] : null;
+      const itRec = itKey ? ITEMS_DB[itKey] : null;
+      const abTip = abRec?.[1] ? `${tm.ab}  -  ${abRec[1]}` : `View Ability: ${tm.ab || ''}`;
+      const itTip = itRec?.[3] ? `${tm.it}  -  ${itRec[3]}` : `View Held Item: ${tm.it || ''}`;
+      const isMegaStone = Boolean(tm.it && (tm.mg || /(?:ite|ite\s+[xy])$/i.test(tm.it)));
+      const itIc =
+        itKey && ITEM_ICONS[itKey]
+          ? `<img class="trm-item-ic w-[15px] h-[15px] [image-rendering:pixelated] shrink-0" src="${ITEM_ICONS[itKey]}" width="16" height="16" alt="">`
+          : tm.it
+            ? `<svg class="ui-ic trm-item-svg ${isMegaStone ? 'is-mega' : ''}" aria-hidden="true"><use href="#ic-${isMegaStone ? 'mega' : 'bag'}"/></svg>`
+            : '';
+      const abSlot = tm.ab
+        ? `<div class="trm-slot is-link" data-ab-link="${esc(abKey)}" title="${esc(abTip)}"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Ability</span><span class="trm-slot-val"><span class="trm-slot-txt whitespace-nowrap overflow-hidden text-ellipsis min-w-0 flex-1 [transition:color_.12s]">${esc(tm.ab)}</span><span class="trm-slot-chev" aria-hidden="true">›</span></span></div>`
+        : `<div class="trm-slot"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Ability</span><span class="trm-slot-val is-none"> - </span></div>`;
+      const itSlot = tm.it
+        ? `<div class="trm-slot is-link" data-item-link="${esc(itKey)}" title="${esc(itTip)}"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Held Item</span><span class="trm-slot-val">${itIc}<span class="trm-slot-txt whitespace-nowrap overflow-hidden text-ellipsis min-w-0 flex-1 [transition:color_.12s]">${esc(tm.it)}</span><span class="trm-slot-chev" aria-hidden="true">›</span></span></div>`
+        : `<div class="trm-slot"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Held Item</span><span class="trm-slot-val is-none">None</span></div>`;
+
+      const lvDelta = Number(tm.lvDelta || 0);
+      const lvCls = lvDelta > 0 ? ' is-up' : lvDelta < 0 ? ' is-dn' : '';
+      const lvTitle =
+        lvDelta === 0
+          ? `Level ${tm.lv}`
+          : `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv with current settings)`;
+
+      const aceTag =
+        isAce && tm.mg
+          ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega Ace</span>'
+          : isAce
+            ? '<span class="trm-badge trm-badge-ace">★ Ace</span>'
+            : tm.mg
+              ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega</span>'
+              : '';
+      const shTag = tm.sh
+        ? '<span class="trm-badge trm-badge-shiny" title="Guaranteed Shiny in battle!">✨ Shiny</span>'
+        : '';
+      const hiTag = isHi ? '<span class="trm-badge trm-badge-hi">Viewing</span>' : '';
+      const natHint = formatNatureHint(tm.nat, tm.pi, tm.mi);
+      const natHtml =
+        tm.kind === 'static'
+          ? 'Random nature'
+          : natHint.boost
+            ? `<span class="trm-nat" title="${esc(natHint.name)} Nature (${esc(natHint.summary)})"><b>${esc(natHint.name)}</b> <span class="trm-nat-mod inline-flex items-center gap-[3px] text-[9.5px] font-extrabold"><em class="is-up">+${natHint.boost}</em><em class="is-dn">−${natHint.drop}</em></span></span>`
+            : `<span class="trm-nat" title="${esc(natHint.name)} Nature (Neutral)"><b>${esc(natHint.name)}</b></span>`;
+
+      const statsHtml =
+        !compact && Array.isArray(tm.st) && tm.st.length >= 6
+          ? `<div class="trm-stats grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-px bg-slate-200 [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden tabular-nums" aria-label="Battle Stats">${STAT_LABELS.map(
+              (lbl, si) => {
+                const val = tm.st[si] ?? ' - ';
+                const bs = (tm.bs && tm.bs[si]) || (p.st && p.st[si]) || 0;
+                const iv = tm.kind === 'static' ? '0–31' : (tm.iv?.[si] ?? 0);
+                const ev = (tm.ev && tm.ev[si]) || 0;
+                const isP = si === tm.pi;
+                const isM = si === tm.mi;
+                const cls = isP ? ' is-plus' : isM ? ' is-minus' : '';
+                const arrow = isP ? '▲' : isM ? '▼' : '';
+                const evHtml = `<span class="trm-st-ev${ev > 0 ? '' : ' is-empty'}"${ev > 0 ? '' : ' aria-hidden="true"'}>${ev > 0 ? `+${ev}` : '&nbsp;'}</span>`;
+                return (
+                  `<div class="trm-st-cell${cls}" title="${lbl}: ${val} (Base ${bs} · IV ${iv} · EV ${ev})">` +
+                  `<span class="trm-st-lbl text-[8px] font-extrabold uppercase tracking-[.04em] text-slate-500">${lbl}${arrow}</span>` +
+                  `<span class="trm-st-val${tm.kind === 'static' ? ' text-[10px]! tracking-tight' : ''}">${val}</span>${
+                    evHtml
+                  }</div>`
+                );
+              },
+            ).join('')}</div>`
+          : '';
+
+      const mvHtml = (tm.mvs || []).map((mid) => renderBattleMove(mid, MOVES[mid], p.t, compact)).join('');
+
+      const monDef = scouting.monDefenses[idx];
+      const weakHtml =
+        monDef && monDef.weakAll.length > 0
+          ? `<div class="trm-card-wk mt-auto pt-1.5 [border-top:1px_solid_#f1f5f9] flex items-center gap-1.5 min-w-0"><span class="trm-wk-k">Weak</span><div class="trm-wk-list flex items-center gap-1 flex-wrap min-w-0">${monDef.weakAll
+              .map(
+                (w) =>
+                  `<span class="trm-wk-chip${w.mult >= 3.5 ? ' is-4x' : ''}" title="${esc(TYPES[w.ti])}: ${w.mult}× damage taken">${tpill(w.ti)}${w.mult >= 3.5 ? '<b>4×</b>' : ''}</span>`,
+              )
+              .join('')}</div></div>`
+          : `<div class="trm-card-wk mt-auto pt-1.5 [border-top:1px_solid_#f1f5f9] flex items-center gap-1.5 min-w-0"><span class="trm-wk-k">Weak</span><span class="trm-wk-none text-[10px] font-bold text-emerald-600">No direct weaknesses</span></div>`;
+
+      const slotBadge =
+        tm.kind === 'static'
+          ? ''
+          : `<span class="trm-slot-num absolute top-0 left-0 z-1 py-0.5 px-[4.5px] [border-bottom-right-radius:6px] [background:rgba(241,245,249,.9)] [border-right:1px_solid_#dbe2ec] [border-bottom:1px_solid_#dbe2ec] text-[7px] font-black tracking-[.04em] leading-[1] text-slate-600 tabular-nums" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`}">${idx === 0 && mons.length > 1 ? 'LEAD' : `#${idx + 1}`}</span>`;
+
+      const ability =
+        compact && tm.ab
+          ? `<button type="button" data-ab-link="${abKey}" title="${esc(abTip)}"><svg class="ui-ic size-3" aria-hidden="true"><use href="#ic-dna"/></svg>${esc(tm.ab)}</button>`
+          : '';
+      const item =
+        compact && tm.it
+          ? `<button type="button" data-item-link="${itKey}" title="${esc(itTip)}">${itIc}${esc(tm.it)}</button>`
+          : '';
+      const identityBlock =
+        `<div class="trm-card-top flex items-center gap-2.5 min-w-0">` +
+        `<div class="trm-mon-ped" style="--mon-tcol:${monTint}">${slotBadge}<img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}"></div>` +
+        `<div class="trm-mon-info flex-1 min-w-0 flex flex-col gap-1">` +
+        `<div class="trm-mon-nm"><span class="trm-mon-name whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(p.n)}</span><span class="trm-lv-pill${lvCls}" title="${esc(lvTitle)}">Lv&nbsp;${tm.lv}</span>${aceTag}${shTag}${hiTag}</div>` +
+        `<div class="trm-mon-sub flex items-center gap-[5px] flex-wrap text-[10.5px] text-slate-600 font-semibold leading-[1.2]"><span class="trm-mon-types">${p.t.map(tpill).join('')}</span>${compact ? ability + item : `<span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span><span class="trm-bst whitespace-nowrap tabular-nums">BST <b>${p.st[6]}</b></span><span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span>${natHtml}`}</div>` +
+        `</div>${
+          compact
+            ? `<button type="button" class="trm-open" data-trmon="${esc(k)}" data-card-mode="${esc(activeDiff)}" aria-haspopup="dialog" aria-label="View ${esc(p.n)} at level ${tm.lv}"><i class="icon-[lucide--chevron-right] size-4" aria-hidden="true"></i></button>`
+            : tm.kind === 'static'
+              ? `<button type="button" class="trm-calc-btn" aria-haspopup="dialog" aria-label="View ${esc(p.n)} at level ${tm.lv}" ><i class="icon-[lucide--chevron-right] size-4" aria-hidden="true"></i><span>Details</span></button>`
+              : `<button type="button" class="trm-calc-btn" onclick="event.stopPropagation();calcLoadTrainerMon('${esc(k)}')" title="Load ${esc(p.n)} into the Damage Calculator" aria-label="Load ${esc(p.n)} into the Damage Calculator">${_trCalcSvg}<span>Calc</span></button>`
+        }</div>`;
+
+      if (compact) {
+        return `<div class="trm-card trm-compact${isAce ? ' trm-card-ace' : ''}${tm.sh ? ' shiny-card' : ''}">${identityBlock}<div class="trm-moves">${mvHtml}</div></div>`;
+      }
+
+      if (isSpanAce) {
+        return (
+          `<div class="trm-card trm-card-ace trm-card-span${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" data-trmon="${esc(k)}" data-card-mode="${esc(activeDiff)}">` +
+          `<div class="trm-span-left">${identityBlock}${statsHtml}<div class="trm-loadout grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-px bg-slate-200 [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden">${abSlot}${itSlot}</div>${weakHtml}</div>` +
+          `<div class="trm-span-right justify-start gap-1.5"><div class="trm-mv-hdr grid grid-cols-[minmax(0,_1fr)_28px_34px_36px] gap-[7px] py-0 px-[9px] text-[9px] font-black uppercase tracking-[.07em] text-slate-500"><span>Moveset</span><span>Cat</span><span>Pwr</span><span>Acc</span></div><div class="trm-mvs flex flex-col [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden bg-white">${mvHtml}</div></div>` +
+          `</div>`
+        );
+      }
+
+      return (
+        `<div class="trm-card${isAce ? ' trm-card-ace' : ''}${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" ${tm.kind === 'static' ? tm.action : `data-trmon="${esc(k)}" data-card-mode="${esc(activeDiff)}"`}>${
+          tm.kind === 'static' ? `<div class="text-xs font-bold text-muted-foreground">${esc(tm.location)}</div>` : ''
+        }${identityBlock}${
+          statsHtml
+        }<div class="trm-loadout grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-px bg-slate-200 [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden">${abSlot}${itSlot}</div>` +
+        `<div class="trm-mvs flex flex-col [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden bg-white">${mvHtml}</div>${
+          weakHtml
+        }</div>`
+      );
+    })
+    .join('');
+}
+
+// Team cards and Mega Stone previews only need stats, types and the sprite key.
+function summaryFor(id) {
+  return DEX_BY_I[id] ?? DEX_IDX.find((entry) => entry.i === Number(id));
+}
+
+function trainerParty(tr, mode) {
+  const all = getTrainerMons();
+  return (tr.k || [])
+    .filter((k) => all[k])
+    .map((k) => ({ k, tm: getScaledMon(all[k], mode), p: summaryFor(all[k].i) }));
+}
+
+/**
+ * Render guide cards after loading the trainer roster, dex index and sprites.
+ * @param {number} id Trainer ID.
+ * @param {'normal'|'challenge'|'easy'} mode Difficulty to preview.
+ * @param {{compact?:boolean}} options Card density.
+ */
+export function renderTrainerCards(id, mode, { compact = false } = {}) {
+  const tr = getTrainers()[id];
+  if (!tr) return '';
+  const mons = trainerParty(tr, mode);
+  return renderTeamCards(mons, computeTeamScouting(mons, TYPES, TYPE_EFF, false), {
+    compact,
+    activeDiff: mode,
+    fmtMeta: getFormatMeta(tr.f),
+  });
+}
+
+let _profileLoader = async () => {};
 export function setProfileLoader(fn) {
   _profileLoader = fn;
 }
@@ -3544,7 +3810,9 @@ export function mountGuideEngine() {
       }<div class="mt-0.5 text-[10px] text-[#f9a8d4] font-extrabold">Click for encounter moveset&nbsp;→</div>`;
     }
     if (p.k === 'trainer') {
+      const warning = getTrainers()[String(p.id)]?.tough;
       return (
+        (warning ? `<span class="tough-badge">${esc(warning.label)}</span>` : '') +
         `<div>${codeTag}<b>${esc(lbl)}</b> <span class="text-blue-300">(${esc(p.f || 'SINGLE')} · Ace&nbsp;Lv&nbsp;${p.a || '?'})</span></div>` +
         `<div class="mt-[3px] text-slate-200">${esc(p.t || 'Overworld Trainer')}</div>` +
         `<div class="mt-0.5 text-[10px] text-slate-400">Facing ${esc(p.d || '•')} · <span class="text-[#fca5a5] font-bold">Click to view trainer team&nbsp;→</span></div>`
@@ -3746,6 +4014,7 @@ export function mountGuideEngine() {
     const leaders = [];
     const pinsHtml = (pinsList || [])
       .map((p, idx) => {
+        const warning = p.k === 'trainer' && getTrainers()[String(p.id)]?.tough;
         let cls = 'atlas-pin ';
         let inner = '';
         const lbl = cleanPin(p.l);
@@ -3757,7 +4026,7 @@ export function mountGuideEngine() {
           cls += 'ap-special';
           inner = esc(p.c || (p.k === 'trade' ? '🤝' : '★')) + tag;
         } else if (p.k === 'trainer') {
-          cls += 'ap-trainer';
+          cls += warning ? 'ap-trainer tough-pin' : 'ap-trainer';
           inner = esc(p.c || p.d || 'T');
         } else if (p.k === 'item') {
           cls += 'ap-item';
@@ -3814,7 +4083,7 @@ export function mountGuideEngine() {
         return (
           `${
             dotHtml
-          }<div class="${cls}${colCls}" ${clickAttr ? `role="button" tabindex="0" data-keyboard-action` : ''} ${clickAttr || p.k === 'warp' ? `aria-label="${esc(p.l || p.c || 'Map marker')}"` : ''} data-pi="${idx}" data-ax="${ax}" data-ay="${ay}" data-lk="${lk}" style="left:${pxS}%;top:${pyS}%" ` +
+          }<div class="${cls}${colCls}" ${clickAttr ? `role="button" tabindex="0" data-keyboard-action` : ''} ${clickAttr || p.k === 'warp' ? `aria-label="${esc(p.l || p.c || 'Map marker')}${warning ? ' · ' + esc(warning.label) : ''}"` : ''} data-pi="${idx}" data-ax="${ax}" data-ay="${ay}" data-lk="${lk}" style="left:${pxS}%;top:${pyS}%" ` +
           `onmouseenter="showAtlasTip(event, pinTooltipHtml(getActiveMapPins('${zid}')[${idx}]))" ` +
           `onmousemove="moveAtlasTip(event)" onmouseleave="hideAtlasTip()"${clickAttr}>${inner}</div>`
         );
@@ -5878,7 +6147,7 @@ export function mountGuideEngine() {
         const trCalcBtn = tmk
           ? `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadTrainerMon('${esc(tmk)}')" title="Load ${esc(tm.n || 'this Pokémon')} into the Damage Calculator"><svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords"/></svg><span>Calc</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`
           : '';
-        const fullTeamBtn = `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-tr-hi="${esc(`${tm.tid}:${tm._slot ?? ''}`)}" title="Open trainer dossier &amp; full team"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`;
+        const fullTeamBtn = `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-card-mode="${esc(tm.cardMode)}" data-tr-hi="${esc(`${tm.tid}:${tm._slot ?? ''}`)}" title="Open trainer dossier &amp; full team"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`;
         tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar flex items-center justify-between gap-2 [padding:2px_6px_2px_8px] bg-slate-100 [border-bottom:1px_solid_#cbd5e1] min-w-0"><span class="dex-tm-bar-ttl text-[9px] font-black uppercase tracking-[.06em] text-slate-600 whitespace-nowrap overflow-hidden text-ellipsis min-w-0">⚔ ${esc(tm.tr)} · Loadout</span><span class="dex-tm-bar-acts">${trWalkBtn}${trCalcBtn}${fullTeamBtn}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
       }
 
@@ -6591,9 +6860,9 @@ export function mountGuideEngine() {
     if (prev.t === 'static') {
       openStaticFromAtlasPin(prev.zid, prev.pinIdx);
     } else if (prev.t === 'dex') {
-      openDexModal(prev.i, prev.tr, st, prev.cm || null);
+      openDexModal(prev.i, prev.tr, st, prev.cm || null, false, prev.cardMode);
     } else if (prev.t === 'tr') {
-      openTrainerModal(prev.tid, prev.hi || '', st);
+      openTrainerModal(prev.tid, prev.hi || '', st, false, prev.cardMode);
     } else if (prev.t === 'item') {
       openItemModal(prev.k, st);
     } else if (prev.t === 'move') {
@@ -7212,23 +7481,6 @@ export function mountGuideEngine() {
     openTrainerModal(nextTid, cur.hi || '', st, true);
   }
 
-  function renderBattleMove(mid, mv, types) {
-    if (!mv) {
-      return '';
-    }
-    const isVar = mv[3] === 1;
-    const bp = mv[3] > 1 ? mv[3] : isVar ? 'Var' : ' - ';
-    const bpCls = isVar ? ' is-var' : mv[3] <= 0 ? ' is-dash' : '';
-    const acc = mv[4] >= 1 && mv[4] <= 100 ? `${mv[4]}%` : ' - ';
-    const accCls = acc === ' - ' ? ' is-dash' : mv[4] < 95 ? ' is-risky' : '';
-    const isStab = mv[2] !== 0 && types.includes(mv[1]);
-    const stabTag = isStab
-      ? '<span class="trm-stab text-[8px] font-black tracking-[.04em] leading-[1.3] py-0 px-1 rounded-[4px] shrink-0 bg-amber-100 text-amber-800 [border:1px_solid_#f59e0b]" title="1.5× Same-Type Attack Bonus">STAB</span>'
-      : '';
-    const mvTip = `${mv[0]} · ${TYPES[mv[1]] || ''} ${CAT_LBL[mv[2]] || ''} · BP ${bp} · Acc ${acc} · PP ${mv[5] || ' - '}${mv[6] ? `\n${mv[6]}` : ''}`;
-    return `<div class="trm-mv" role="button" tabindex="0" data-move-link="${mid}" title="${esc(mvTip)}">${tpill(mv[1])}<span class="trm-mv-nm inline-flex items-center gap-[5px] min-w-0 font-bold text-slate-900"><span class="trm-mv-txt">${esc(mv[0])}</span>${stabTag}</span>${catImg(mv[2])}<span class="trm-mv-bp${bpCls}">${bp}</span><span class="trm-mv-acc${accCls}">${acc}</span></div>`;
-  }
-
   function upgradeEncounterMoves(root) {
     const { cards, moves } = encounterIndex;
     for (const hero of root.querySelectorAll('.gp-hero[data-dex], .trc-recv[data-dex], .tr-get[data-dex]')) {
@@ -7279,166 +7531,14 @@ export function mountGuideEngine() {
     });
   }
 
-  /**
-   * @param {readonly import('./types').BattleCard[]} mons - Team in battle order.
-   * @param {Readonly<{monDefenses: readonly Readonly<{weakAll:readonly Readonly<{ti:number;mult:number}>[]}>[]}>} scouting - Defensive matchups.
-   * @param {Readonly<{highlightTmk?:string;activeDiff?:string;fmtMeta:Readonly<ReturnType<typeof getFormatMeta>>}>} options - Selected mode and highlight.
-   * @returns {string} Pokémon cards in team order.
-   */
-  function renderTeamCards(mons, scouting, { highlightTmk, activeDiff, fmtMeta }) {
-    const _trCalcSvg =
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
-    const spanAceCard = mons.length >= 3 && mons.length % 2 === 1;
-
-    return mons
-      .map(({ k, tm, p }, idx) => {
-        if (!p) {
-          return '';
-        }
-        const isHi = Boolean(highlightTmk && k === highlightTmk);
-        const isAce = mons.length > 1 && idx === mons.length - 1;
-        const isSpanAce = isAce && spanAceCard;
-        const spr =
-          (tm.sh ? getShinyImg(p.s) || MON_IMG[p.s] : MON_IMG[p.s]) ||
-          'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-        const monTint = p.t && p.t.length > 0 && TCOL[p.t[0]] ? TCOL[p.t[0]] : fmtMeta.accent;
-        const abKey = (tm.ab || '').toLowerCase().replaceAll(/[^a-z0-9]/g, '');
-        const itKey = (tm.it || '').toLowerCase().replaceAll(/[^a-z0-9]/g, '');
-        const abRec = abKey ? ABILITIES_DB[abKey] : null;
-        const itRec = itKey ? ITEMS_DB[itKey] : null;
-        const abTip = abRec?.[1] ? `${tm.ab}  -  ${abRec[1]}` : `View Ability: ${tm.ab || ''}`;
-        const itTip = itRec?.[3] ? `${tm.it}  -  ${itRec[3]}` : `View Held Item: ${tm.it || ''}`;
-        const isMegaStone = Boolean(tm.it && (tm.mg || /(?:ite|ite\s+[xy])$/i.test(tm.it)));
-        const itIc =
-          itKey && ITEM_ICONS[itKey]
-            ? `<img class="trm-item-ic w-[15px] h-[15px] [image-rendering:pixelated] shrink-0" src="${ITEM_ICONS[itKey]}" width="16" height="16" alt="">`
-            : tm.it
-              ? `<svg class="ui-ic trm-item-svg ${isMegaStone ? 'is-mega' : ''}" aria-hidden="true"><use href="#ic-${isMegaStone ? 'mega' : 'bag'}"/></svg>`
-              : '';
-        const abSlot = tm.ab
-          ? `<div class="trm-slot is-link" data-ab-link="${esc(abKey)}" title="${esc(abTip)}"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Ability</span><span class="trm-slot-val"><span class="trm-slot-txt whitespace-nowrap overflow-hidden text-ellipsis min-w-0 flex-1 [transition:color_.12s]">${esc(tm.ab)}</span><span class="trm-slot-chev" aria-hidden="true">›</span></span></div>`
-          : `<div class="trm-slot"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Ability</span><span class="trm-slot-val is-none"> - </span></div>`;
-        const itSlot = tm.it
-          ? `<div class="trm-slot is-link" data-item-link="${esc(itKey)}" title="${esc(itTip)}"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Held Item</span><span class="trm-slot-val">${itIc}<span class="trm-slot-txt whitespace-nowrap overflow-hidden text-ellipsis min-w-0 flex-1 [transition:color_.12s]">${esc(tm.it)}</span><span class="trm-slot-chev" aria-hidden="true">›</span></span></div>`
-          : `<div class="trm-slot"><span class="trm-slot-lbl text-[8px] font-black uppercase tracking-[.07em] text-slate-500 leading-[1]">Held Item</span><span class="trm-slot-val is-none">None</span></div>`;
-
-        const lvDelta = Number(tm.lvDelta || 0);
-        const lvCls = lvDelta > 0 ? ' is-up' : lvDelta < 0 ? ' is-dn' : '';
-        const lvTitle =
-          lvDelta === 0
-            ? `Level ${tm.lv}`
-            : `Base Lv ${tm.baseLv} (${lvDelta > 0 ? '+' : ''}${lvDelta} Lv with current settings)`;
-
-        const aceTag =
-          isAce && tm.mg
-            ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega Ace</span>'
-            : isAce
-              ? '<span class="trm-badge trm-badge-ace">★ Ace</span>'
-              : tm.mg
-                ? '<span class="trm-badge trm-badge-mega"><svg class="ui-ic" aria-hidden="true"><use href="#ic-mega"/></svg>Mega</span>'
-                : '';
-        const shTag = tm.sh
-          ? '<span class="trm-badge trm-badge-shiny" title="Guaranteed Shiny in battle!">✨ Shiny</span>'
-          : '';
-        const hiTag = isHi ? '<span class="trm-badge trm-badge-hi">Viewing</span>' : '';
-        const natHint = formatNatureHint(tm.nat, tm.pi, tm.mi);
-        const natHtml =
-          tm.kind === 'static'
-            ? 'Random nature'
-            : natHint.boost
-              ? `<span class="trm-nat" title="${esc(natHint.name)} Nature (${esc(natHint.summary)})"><b>${esc(natHint.name)}</b> <span class="trm-nat-mod inline-flex items-center gap-[3px] text-[9.5px] font-extrabold"><em class="is-up">+${natHint.boost}</em><em class="is-dn">−${natHint.drop}</em></span></span>`
-              : `<span class="trm-nat" title="${esc(natHint.name)} Nature (Neutral)"><b>${esc(natHint.name)}</b></span>`;
-
-        const statsHtml =
-          Array.isArray(tm.st) && tm.st.length >= 6
-            ? `<div class="trm-stats grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-px bg-slate-200 [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden tabular-nums" aria-label="Battle Stats">${STAT_LABELS.map(
-                (lbl, si) => {
-                  const val = tm.st[si] ?? ' - ';
-                  const bs = (tm.bs && tm.bs[si]) || (p.st && p.st[si]) || 0;
-                  const iv = tm.kind === 'static' ? '0–31' : (tm.iv?.[si] ?? 0);
-                  const ev = (tm.ev && tm.ev[si]) || 0;
-                  const isP = si === tm.pi;
-                  const isM = si === tm.mi;
-                  const cls = isP ? ' is-plus' : isM ? ' is-minus' : '';
-                  const arrow = isP ? '▲' : isM ? '▼' : '';
-                  const evHtml = `<span class="trm-st-ev${ev > 0 ? '' : ' is-empty'}"${ev > 0 ? '' : ' aria-hidden="true"'}>${ev > 0 ? `+${ev}` : '&nbsp;'}</span>`;
-                  return (
-                    `<div class="trm-st-cell${cls}" title="${lbl}: ${val} (Base ${bs} · IV ${iv} · EV ${ev})">` +
-                    `<span class="trm-st-lbl text-[8px] font-extrabold uppercase tracking-[.04em] text-slate-500">${lbl}${arrow}</span>` +
-                    `<span class="trm-st-val${tm.kind === 'static' ? ' text-[10px]! tracking-tight' : ''}">${val}</span>${
-                      evHtml
-                    }</div>`
-                  );
-                },
-              ).join('')}</div>`
-            : '';
-
-        const mvHtml = (tm.mvs || []).map((mid) => renderBattleMove(mid, MOVES[mid], p.t)).join('');
-
-        const monDef = scouting.monDefenses[idx];
-        const weakHtml =
-          monDef && monDef.weakAll.length > 0
-            ? `<div class="trm-card-wk mt-auto pt-1.5 [border-top:1px_solid_#f1f5f9] flex items-center gap-1.5 min-w-0"><span class="trm-wk-k">Weak</span><div class="trm-wk-list flex items-center gap-1 flex-wrap min-w-0">${monDef.weakAll
-                .map(
-                  (w) =>
-                    `<span class="trm-wk-chip${w.mult >= 3.5 ? ' is-4x' : ''}" title="${esc(TYPES[w.ti])}: ${w.mult}× damage taken">${tpill(w.ti)}${w.mult >= 3.5 ? '<b>4×</b>' : ''}</span>`,
-                )
-                .join('')}</div></div>`
-            : `<div class="trm-card-wk mt-auto pt-1.5 [border-top:1px_solid_#f1f5f9] flex items-center gap-1.5 min-w-0"><span class="trm-wk-k">Weak</span><span class="trm-wk-none text-[10px] font-bold text-emerald-600">No direct weaknesses</span></div>`;
-
-        const slotBadge =
-          tm.kind === 'static'
-            ? ''
-            : `<span class="trm-slot-num absolute top-0 left-0 z-1 py-0.5 px-[4.5px] [border-bottom-right-radius:6px] [background:rgba(241,245,249,.9)] [border-right:1px_solid_#dbe2ec] [border-bottom:1px_solid_#dbe2ec] text-[7px] font-black tracking-[.04em] leading-[1] text-slate-600 tabular-nums" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`}">${idx === 0 && mons.length > 1 ? 'LEAD' : `#${idx + 1}`}</span>`;
-
-        const identityBlock =
-          `<div class="trm-card-top flex items-center gap-2.5 min-w-0">` +
-          `<div class="trm-mon-ped" style="--mon-tcol:${monTint}">${slotBadge}<img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}"></div>` +
-          `<div class="trm-mon-info flex-1 min-w-0 flex flex-col gap-1">` +
-          `<div class="trm-mon-nm"><span class="trm-mon-name whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(p.n)}</span><span class="trm-lv-pill${lvCls}" title="${esc(lvTitle)}">Lv&nbsp;${tm.lv}</span>${aceTag}${shTag}${hiTag}</div>` +
-          `<div class="trm-mon-sub flex items-center gap-[5px] flex-wrap text-[10.5px] text-slate-600 font-semibold leading-[1.2]"><span class="trm-mon-types">${p.t.map(tpill).join('')}</span><span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span><span class="trm-bst whitespace-nowrap tabular-nums">BST <b>${p.st[6]}</b></span><span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span>${natHtml}</div>` +
-          `</div>${
-            tm.kind === 'static'
-              ? `<button type="button" class="trm-calc-btn" aria-haspopup="dialog" aria-label="View ${esc(p.n)} at level ${tm.lv}" ><i class="icon-[lucide--chevron-right] size-4" aria-hidden="true"></i><span>Details</span></button>`
-              : `<button type="button" class="trm-calc-btn" onclick="event.stopPropagation();calcLoadTrainerMon('${esc(k)}')" title="Load ${esc(p.n)} into the Damage Calculator" aria-label="Load ${esc(p.n)} into the Damage Calculator">${_trCalcSvg}<span>Calc</span></button>`
-          }</div>`;
-
-        if (isSpanAce) {
-          return (
-            `<div class="trm-card trm-card-ace trm-card-span${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" data-trmon="${esc(k)}">` +
-            `<div class="trm-span-left">${identityBlock}${statsHtml}<div class="trm-loadout grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-px bg-slate-200 [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden">${abSlot}${itSlot}</div>${weakHtml}</div>` +
-            `<div class="trm-span-right justify-start gap-1.5"><div class="trm-mv-hdr grid grid-cols-[minmax(0,_1fr)_28px_34px_36px] gap-[7px] py-0 px-[9px] text-[9px] font-black uppercase tracking-[.07em] text-slate-500"><span>Moveset</span><span>Cat</span><span>Pwr</span><span>Acc</span></div><div class="trm-mvs flex flex-col [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden bg-white">${mvHtml}</div></div>` +
-            `</div>`
-          );
-        }
-
-        return (
-          `<div class="trm-card${isAce ? ' trm-card-ace' : ''}${isHi ? ' trm-card-hi' : ''}${tm.sh ? ' shiny-card' : ''}" ${tm.kind === 'static' ? tm.action : `data-trmon="${esc(k)}"`}>${
-            tm.kind === 'static' ? `<div class="text-xs font-bold text-muted-foreground">${esc(tm.location)}</div>` : ''
-          }${identityBlock}${
-            statsHtml
-          }<div class="trm-loadout grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-px bg-slate-200 [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden">${abSlot}${itSlot}</div>` +
-          `<div class="trm-mvs flex flex-col [border:1px_solid_#e2e8f0] rounded-[8px] overflow-hidden bg-white">${mvHtml}</div>${
-            weakHtml
-          }</div>`
-        );
-      })
-      .join('');
-  }
-
-  // Team cards and Mega Stone previews only need stats, types and the sprite key.
-  function summaryFor(id) {
-    return DEX_BY_I[id] ?? DEX_IDX.find((entry) => entry.i === Number(id));
-  }
-
-  function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
+  function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight, cardMode) {
     if (!keepShellHeight) {
       _trmLockedShellH = 0;
     }
     if (!coreReady || !trMonsReady || !dexIdxReady) {
       prepareModal(
         () => {
-          openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight);
+          openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight, cardMode);
         },
         { trainers: true, indexOnly: true },
       );
@@ -7451,7 +7551,7 @@ export function mountGuideEngine() {
       return;
     }
 
-    const rawDiff = document.documentElement.dataset.diff;
+    const rawDiff = cardMode || document.documentElement.dataset.diff;
     const globalDiff = rawDiff === 'easy' || rawDiff === 'challenge' ? rawDiff : 'normal';
     const isChalNamed = /\(Challenge\)\s*$/i.test(String(tr.n || ''));
     const isNormNamed = /\(Normal\)\s*$/i.test(String(tr.n || ''));
@@ -7459,8 +7559,8 @@ export function mountGuideEngine() {
     const activeDiff = isChalNamed ? 'challenge' : isNormNamed && globalDiff === 'challenge' ? 'normal' : globalDiff;
 
     const allMons = getTrainerMons();
-    const keys = (tr.k || []).filter((k) => allMons[k]);
-    const mons = keys.map((k) => ({ k, tm: getScaledMon(allMons[k], activeDiff), p: summaryFor(allMons[k].i) }));
+    const mons = trainerParty(tr, activeDiff);
+    const keys = mons.map(({ k }) => k);
     const stages = trainerStages(Number(tid), activeDiff);
     const selectedStage = trainerProgress.get(Number(tid));
     const aces = stages.map((row) => Math.max(...keys.map((k) => getScaledMon(allMons[k], activeDiff, row.id).lv)));
@@ -7546,6 +7646,12 @@ export function mountGuideEngine() {
         ? `<span class="trm-loc inline-flex items-center gap-[5px] text-[12.5px] font-extrabold text-slate-900 min-w-0"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-compass"/></svg><span>${esc(tr.ch)}</span></span>`
         : '';
 
+    const watch = tr.tough;
+    const advice = watch
+      ? `<div class="trainer-advice"><span class="tough-badge">${esc(watch.label)}</span> ${activeDiff === 'challenge' ? `<strong>${esc(watch.title)}</strong> ${esc(watch.plan)} ${esc(watch.responses.join(' '))}` : esc(watch.tip)}<div class="mt-1 font-bold">Prize · ${esc(watch.prize)}</div><div>${esc(watch.access)} · ${esc(watch.rest)}</div>${watch.recovery ? 'Two tough teams here. Heal before taking on the second.' : ''}</div>`
+      : tr.lesson
+        ? `<div class="trainer-advice"><span class="lesson-badge">Specialist</span> ${esc(tr.lesson)}</div>`
+        : '';
     const kpiItems = [
       `<span class="trm-kpi"><b>${scouting.count}</b> Pokémon</span>`,
       `<span class="trm-kpi"><b>${lvRangeStr}</b>${lvDeltaChip}</span>`,
@@ -7609,7 +7715,7 @@ export function mountGuideEngine() {
       `<div class="trm-hero-top">${badgeHtml}<span class="trm-tag trm-fmt-tag ${fmtMeta.cls}">${esc(fmtMeta.label)}</span>${locLine}</div>` +
       `<div class="trm-kpi-row flex items-center gap-[9px] flex-wrap min-h-4.5 text-[11.5px] text-slate-500 font-semibold tabular-nums">${kpiItems}</div>${progressHtml}` +
       `</div>${heroCbHtml}</div>${scoutHtml}</div>` +
-      `<div class="trm-team-scroll"><div class="trm-team${mons.length === 1 ? ' trm-team-1' : ''}">${cardsHtml}</div></div>`;
+      `<div class="trm-team-scroll">${advice}<div class="trm-team${mons.length === 1 ? ' trm-team-1' : ''}">${cardsHtml}</div></div>`;
 
     const kicker = `${tr.ch ? `${tr.ch.toUpperCase()} · ` : ''}${fmtMeta.label.toUpperCase()} BATTLE`;
     const footActsHtml =
@@ -7625,7 +7731,7 @@ export function mountGuideEngine() {
       kicker,
       displayName,
       body,
-      { t: 'tr', tid: tidStr, hi: highlightTmk || '' },
+      { t: 'tr', tid: tidStr, cardMode, hi: highlightTmk || '' },
       'tr',
       restoreScroll,
       navHtml,
@@ -8161,12 +8267,12 @@ export function mountGuideEngine() {
     );
   }
 
-  function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false) {
+  function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false, cardMode) {
     const needExtras = !triedExtras && (!getTutorsSync() || !getWildHeldSync());
     if (!coreReady || !dexReady || (trMonKey && !trMonsReady) || needExtras) {
       prepareModal(
         () => {
-          openDexModal(pidx, trMonKey, restoreScroll, customMon, true);
+          openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode);
         },
         {
           trainers: Boolean(trMonKey),
@@ -8176,7 +8282,7 @@ export function mountGuideEngine() {
       return;
     }
     const rawTm = trMonKey ? getTrainerMons()[trMonKey] : null;
-    const tm = rawTm ? getScaledMon(rawTm) : customMon || null;
+    const tm = rawTm ? { ...getScaledMon(rawTm, cardMode), cardMode } : customMon || null;
     if (tm && trMonKey) {
       tm._slot = trMonKey.split(':')[1] || '';
       tm._tmk = trMonKey;
@@ -8223,7 +8329,7 @@ export function mountGuideEngine() {
       kicker,
       title,
       sheet.body,
-      { t: 'dex', i: p.i, tr: trMonKey || '', cm: customMon ? tm : null },
+      { t: 'dex', i: p.i, tr: trMonKey || '', cardMode, cm: customMon ? tm : null },
       'dex',
       restoreScroll,
       renderDexNavBars(p, tm),
@@ -8895,7 +9001,7 @@ export function mountGuideEngine() {
           tidToOpen = svParts[svIdx];
         }
       }
-      openTrainerModal(tidToOpen, trLinkEl.dataset.trHi || '');
+      openTrainerModal(tidToOpen, trLinkEl.dataset.trHi || '', undefined, false, trLinkEl.dataset.cardMode);
       return;
     }
     const trEl = e.target.closest('[data-trmon]');
@@ -8907,7 +9013,7 @@ export function mountGuideEngine() {
       const tm = getTrainerMons()[trEl.dataset.trmon];
       if (tm) {
         e.stopPropagation();
-        openDexModal(tm.i, trEl.dataset.trmon);
+        openDexModal(tm.i, trEl.dataset.trmon, undefined, undefined, false, trEl.dataset.cardMode);
         return;
       }
     }
@@ -9720,7 +9826,6 @@ export function mountGuideEngine() {
     const d = document.documentElement.dataset.diff;
     return d === 'challenge' ? 1 : d === 'easy' ? -1 : 0;
   }
-  const trainerProgress = new Map();
   function setTrainerStage(tid, stage) {
     trainerProgress.set(Number(tid), stage);
     applyDiffScaling(document);
@@ -9729,62 +9834,6 @@ export function mountGuideEngine() {
       gmHistory.pop();
       openTrainerModal(tid, cur.hi || '', 0, true);
     }
-  }
-  function getScaledMon(tm, diffOverride, stage = trainerProgress.get(Number(tm?.tid))) {
-    if (!tm) {
-      return tm;
-    }
-    const d =
-      diffOverride === 'easy' || diffOverride === 'normal' || diffOverride === 'challenge'
-        ? diffOverride
-        : document.documentElement.dataset.diff;
-    const mult = d === 'challenge' ? 1 : d === 'easy' ? -1 : 0;
-    const dIdx = d === 'challenge' ? 2 : d === 'easy' ? 0 : 1;
-    const dd = tm.dd || 0;
-    const effLv = trainerLevel(Number(tm.tid), tm.lv || 1, dd, d, stage);
-    const tr3 = tm.tr3?.[dIdx];
-    if (!tr3 && effLv === tm.lv) {
-      return tm;
-    }
-    const bs = tm.bs || [0, 0, 0, 0, 0, 0];
-    const nat = tr3 ? tr3[0] : tm.nat;
-    const pi = tr3 ? tr3[1] : tm.pi;
-    const mi = tr3 ? tr3[2] : tm.mi;
-    const iv = tr3 ? tr3[3] : tm.iv || [0, 0, 0, 0, 0, 0];
-    const ev = tr3 ? tr3[4] : tm.ev || [0, 0, 0, 0, 0, 0];
-    const st = [];
-    for (let i = 0; i < 6; i++) {
-      let v;
-      if (i === 0) {
-        v = bs[0] === 1 ? 1 : Math.floor(((2 * bs[0] + iv[0] + Math.floor(ev[0] / 4)) * effLv) / 100) + effLv + 10;
-      } else {
-        v = Math.floor(((2 * bs[i] + iv[i] + Math.floor(ev[i] / 4)) * effLv) / 100) + 5;
-        if (i === pi) {
-          v = Math.floor((v * 110) / 100);
-        } else if (i === mi) {
-          v = Math.floor((v * 90) / 100);
-        }
-      }
-      st.push(v);
-    }
-    const scaledMd = tm.md
-      ? String(tm.md).replaceAll(
-          /\b(Ace\s+Lv\s+)(\d+)\b/gi,
-          (_, pre, n) => pre + trainerLevel(Number(tm.tid), Number.parseInt(n, 10), dd, d, stage),
-        )
-      : tm.md;
-    return Object.assign({}, tm, {
-      lv: effLv,
-      baseLv: tm.lv,
-      lvDelta: effLv - tm.lv,
-      md: scaledMd,
-      st,
-      nat,
-      pi,
-      mi,
-      iv,
-      ev,
-    });
   }
   const _DIFF_ST_LBLS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
   function applyDiffScaling(root) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated 13-Law Doctrine Validator for Layer 2: Boundless Black 2 Redux.
+Automated 24-Law Doctrine Validator for Layer 2: Boundless Black 2 Redux.
 
 Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
 (after applying Redux species/move/evolution/encounter/mart edits in memory):
@@ -29,6 +29,7 @@ import ndspy.narc
 
 from tools.redux_balance import Audit, item_issue
 from tools.guide.mart_directory import ROM_MART_DIRECTORY, validate_shop_directory
+from tools.redux_checkpoints import campaign, check_routes, route_access
 from tools.redux_preparation import STATUS_STARTS, arrival_screen, location_names, overworld_routes
 from tools.redux_items import audit_items, bp_stock, collect_sources
 from tools.redux_lib import (
@@ -94,7 +95,7 @@ def climate_requirement(species: str, form: int, eid: int, season: int) -> str |
 
 
 def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: dict | None = None,
-                 item_report: dict | None = None) -> tuple[list[str], dict]:
+                 item_report: dict | None = None, route_proposal: dict | None = None) -> tuple[list[str], dict]:
     errors: list[str] = []
     stats: dict = {}
 
@@ -391,27 +392,35 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})
     johto_cfg = load_json('trainers_johto.json', {'trainers': []})
     routes_cfg = load_json('trainers_routes.json', {'trainers': []})
+    if route_proposal is not None:
+        apply_route_proposal(routes_cfg['trainers'], route_proposal)
     all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', []) + routes_cfg.get('trainers', [])
     seen_tids: set[int] = set()
     johto_leader_order = ['Falkner', 'Bugsy', 'Whitney', 'Morty', 'Chuck', 'Jasmine', 'Pryce', 'Clair', 'Will', 'Koga', 'Bruno', 'Karen', 'Lance', 'Red']
     johto_max_lv: dict[str, int] = {}
 
-    for tr in all_trainers:
+    from tools.redux_lib import challenge_team
+    try:
+        variants = [challenge_team(t) for t in all_trainers if t.get('challenge')]
+    except ValueError as exc:
+        return [*errors, str(exc)], stats
+    for index, tr in enumerate(all_trainers + variants):
         tid = int(tr['id'])
         label = f"tr_{tid} ({tr.get('name', '?')} [{tr.get('mode', 'Normal')}])"
-        if tid in seen_tids:
-            errors.append(f"[trainers] Duplicate trainer id {tid}")
-        seen_tids.add(tid)
-        if not (0 <= tid < len(n091.files)):
-            errors.append(f"[trainers] Out-of-range trainer id {tid}")
-            continue
-        try:
-            hdr, party = encode_trainer(bytes(n091.files[tid]), tr, lut, n016)
-            n091.files[tid] = hdr
-            n092.files[tid] = party
-        except Exception as exc:
-            errors.append(f"[trainers] {label}: {exc}")
-            continue
+        if index < len(all_trainers):
+            if tid in seen_tids:
+                errors.append(f"[trainers] Duplicate trainer id {tid}")
+            seen_tids.add(tid)
+            if not (0 <= tid < len(n091.files)):
+                errors.append(f"[trainers] Out-of-range trainer id {tid}")
+                continue
+            try:
+                hdr, party = encode_trainer(bytes(n091.files[tid]), tr, lut, n016)
+                n091.files[tid] = hdr
+                n092.files[tid] = party
+            except Exception as exc:
+                errors.append(f"[trainers] {label}: {exc}")
+                continue
 
         mons = tr['pokemon']
         levels = [int(m['level']) for m in mons]
@@ -1800,7 +1809,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         _learn_pool_cache_4e[key_q] = mset
         return mset
 
-    for _tr4e in all_tr_by_id.values():
+    for _tr4e in [*all_tr_by_id.values(), *variants]:
         _tid4e = int(_tr4e['id'])
         for _p4e in _tr4e.get('pokemon', []):
             if norm_key(_p4e['species']) == 'smeargle':
@@ -1946,7 +1955,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # Law 12: Three-Tier Difficulty IV, EV & Nature Architecture (Easy < Normal < Challenge, TR3D @ a/0/9/2[1329])
     n092_sim = ndspy.narc.NARC(n092.save())
     boss_tbl_sim = read_boss_override_table(bytes(rom.arm9))
-    boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021, n091=n091, n012=n012)
+    boss_synced = sync_boss_trainer_overrides(
+        n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021,
+        n091=n091, n012=n012, validation_errors=errors,
+    )
     if boss_synced != AL4_BOSS_TR_NUM:
         errors.append(f"[Law 12 Boss Overrides] Synced {boss_synced}/{AL4_BOSS_TR_NUM} BB2 boss override tables")
     tr3d_map = parse_tr3d_table(bytes(n092_sim.files[TR3D_FILE_IDX])) if TR3D_FILE_IDX < len(n092_sim.files) else {}
@@ -2043,6 +2055,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if _cnat % 6 == 0:
                 errors.append(f"[Law 12d Challenge Nature] tr_{_tid12} slot {_k12} has neutral Nature {_cnat} in Challenge Mode")
             _p12 = _mons12[_k12]
+            if _tr12.get('challenge'):
+                _p12 = {**_p12, **_tr12['challenge']['sets'][_k12]}
             _sid12 = lut.species_id(_p12['species'])
             _pr12 = read_personal(bytes(n016.files[get_personal_entry_idx(n016, _sid12, int(_p12.get('form', 0)))]))
             _pc12 = _sc12 = 0
@@ -3704,12 +3718,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 if _prev_4ev is None or _ep_4ev < _prev_4ev[0]:
                     _min_evo_lv_4ev[_tsp_4ev] = (_ep_4ev, _src_4ev)
     _ZERO_DMG_EXEMPT = {'ditto', 'wobbuffet', 'wynaut', 'pyukumuku'}
-    _all_tr_4ev = (
-        load_json('trainers_unova.json', {'trainers': []}).get('trainers', [])
-        + load_json('trainers_johto.json', {'trainers': []}).get('trainers', [])
-        + load_json('trainers_routes.json', {'trainers': []}).get('trainers', [])
-    )
-    for _t4ev in _all_tr_4ev:
+    for _t4ev in all_trainers:
         _tid4ev = int(_t4ev['id'])
         for _p4ev in _t4ev.get('pokemon', []):
             _sp4ev = _p4ev.get('species', '')
@@ -3784,7 +3793,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 _seen_land[_sig_d] = _deid
 
     # Law 6c-ii: Cameo / Milestone Held Mega Stone Gate (any Mega Stone named in curriculum.json must be held in party!)
-    _all_tr_by_id_6c = {int(t['id']): t for t in _all_tr_4ev}
+    _all_tr_by_id_6c = {int(t['id']): t for t in all_trainers}
     _all_mega_stone_names = {nm for nm in lut.item_names if nm.endswith(('ite', 'ite X', 'ite Y', 'ite G')) and nm not in ('Eviolite', 'Magnet', 'Meteorite', 'White', 'Lite')}
     for _m6c in curr_cfg.get('milestones', []):
         _txt6c = ' '.join(str(_m6c.get(k, '')) for k in ('gimmick', 'prep', 'strategy_plan'))
@@ -3810,6 +3819,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             return 1  # Johto Act I (Olivine/Cianwood/Routes 38-41/Burned Tower)
         return 2      # Johto Act II (West & East open branches)
 
+    milestone_stages = {}
     for _m2c in curr_cfg.get('milestones', []):
         if _m2c.get('region') != 'Johto':
             continue
@@ -3822,6 +3832,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _mstg = 1
         else:
             _mstg = 2
+        milestone_stages[_m2c['trainer_ids']['Normal']] = _mstg
         for _sol2c in _m2c.get('intended_solutions', []):
             _seid = _sol2c.get('source_enc_id')
             if _seid is not None:
@@ -3896,8 +3907,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     }
     _SG_FLINCH_4F = {'Air Slash', 'Iron Head', 'Rock Slide', 'Zen Headbutt'}
     _status_mvs_4f = {lut.move_names[i] for i in range(len(n021.files)) if len(n021.files[i]) >= 4 and n021.files[i][2] == 0}
-    for _tfn4f in ('trainers_unova.json', 'trainers_johto.json', 'trainers_routes.json'):
-        for _t4f in load_json(_tfn4f, {'trainers': []}).get('trainers', []):
+    for group in (unova_cfg, johto_cfg, routes_cfg, {'trainers': variants}):
+        for _t4f in group.get('trainers', []):
             _tmvs4f = {m for p in _t4f['pokemon'] for m in p.get('moves', [])}
             _tabs4f = {p.get('ability') for p in _t4f['pokemon']}
             _tits4f = {p.get('item') for p in _t4f['pokemon']}
@@ -4413,8 +4424,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                                and c.split <= 6 and c.high < 45 for c in audit.catches[121])):
                 errors.append("[Law 2 Lesson] Route 13 Solrock must have Protect and SolarBeam by level 45")
             audit.rewards(all_tr_by_id, shops, price, items_cfg['items'], _STORY_MEGA_STONES_6D)
+            plans = load_json('checkpoints.json', {})
+            access_rows = route_access(plans['route_access'], all_tr_by_id, n012.files[0],
+                                       ndspy.narc.NARC(rom.getFileByName('a/1/2/6')).files, labels)
+            check_routes(audit, plans['checkpoints'], all_tr_by_id, n091)
+            campaign(audit, plans['windows'])
+            from tools.redux_journey import check_journey
+            check_journey(audit, all_tr_by_id, n091, n092_sim, milestones_list, n016_sim,
+                          n018_sim, n021, plans['windows'], tr3d_map, n056_gift_sim, _johto_enc_stage, milestone_stages)
+            audit.report['route_balance']['access'] = access_rows
             report = audit.finish()
-            stats['balance_audit'] = (f"{len(report['laws'])} laws, {len(report['warnings'])} advisory findings "
+            stats['balance_audit'] = (f"{len(report['laws'])} audit sections, {len(report['warnings'])} advisory findings "
                                       "(make audit-redux for details)")
             if balance_report is not None:
                 balance_report.update(report)
@@ -4424,14 +4444,77 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     return errors, stats
 
 
+def apply_route_proposal(routes, proposal):
+    """Replace one party in the validator's private copy, preserving map and script metadata."""
+    challenge = isinstance(proposal, dict) and proposal.get('mode') == 'Challenge'
+    if not isinstance(proposal, dict) or set(proposal) != ({'id', 'pokemon', 'mode'} if challenge else {'id', 'pokemon'}):
+        raise ValueError('Expected a route proposal with id and pokemon')
+    if type(proposal['id']) is not int:
+        raise ValueError('Route id must be an integer')
+    target = next((tr for tr in routes if tr['id'] == proposal['id'] and tr['role'] != 'unused_placeholder'), None)
+    if target is None:
+        raise ValueError('Unknown or inactive route trainer')
+    party = proposal['pokemon']
+    minimum = {'Single': 1, 'Double': 2, 'Triple': 3, 'Rotation': 3}[target['battle_format']]
+    if not isinstance(party, list) or not minimum <= len(party) <= 5:
+        raise ValueError(f"Expected {minimum} to 5 Pokémon for {target['battle_format']}")
+    for mon in party:
+        if (not isinstance(mon, dict) or not {'species', 'level', 'moves', 'ability'} <= mon.keys()
+                or mon.keys() - {'species', 'level', 'moves', 'ability', 'form', 'item', 'ivs', 'shiny'}
+                or type(mon['level']) is not int or not 1 <= mon['level'] <= 100
+                or not isinstance(mon['moves'], list) or not 1 <= len(mon['moves']) <= 4
+                or not all(isinstance(x, str) and x.strip() for x in [mon['species'], mon['ability'], *mon['moves']])
+                or len(set(mon['moves'])) != len(mon['moves'])):
+            raise ValueError('Each Pokémon needs a species, level, ability and one to four distinct moves')
+        if 'item' in mon and (not isinstance(mon['item'], str) or not mon['item'].strip()):
+            raise ValueError('Omit item or supply a held item name')
+        if 'shiny' in mon and type(mon['shiny']) is not bool:
+            raise ValueError('shiny must be a boolean')
+        for field in ('form', 'ivs'):
+            if field in mon and (type(mon[field]) is not int or not 0 <= mon[field] <= 255):
+                raise ValueError(f'{field} must be an unsigned byte')
+    if challenge and not target.get('challenge'):
+        raise ValueError('This trainer has no separate Challenge party')
+    if target.get('challenge'):
+        def shared(mon):
+            return {k: v for k, v in mon.items() if k not in ('moves', 'item')}
+        if list(map(shared, party)) != list(map(shared, target['pokemon'])):
+            raise ValueError('Paired teams share a roster. Only moves and items can change.')
+    if challenge:
+        target['challenge']['sets'] = [dict(moves=m['moves'], item=m.get('item', '')) for m in party]
+        return target
+    target['pokemon'] = party
+    target['format_flag'] = 3 if any(m.get('item') for m in party) else 1
+    return target
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--balance-report', type=Path, help='Write detailed balance audit JSON on success')
     parser.add_argument('--item-report', type=Path, help='Write item sources, exceptions and open findings')
+    route = parser.add_mutually_exclusive_group()
+    route.add_argument('--export-route', type=int, metavar='ID', help='Print an editable party proposal as JSON')
+    route.add_argument('--check-route', type=Path, metavar='FILE', help='Validate a proposed party in memory')
     args = parser.parse_args()
+    if args.export_route is not None:
+        routes = load_json('trainers_routes.json', {})['trainers']
+        for tr in routes:
+            if tr['id'] == args.export_route and tr['role'] != 'unused_placeholder':
+                print(json.dumps(dict(id=tr['id'], pokemon=tr['pokemon']), ensure_ascii=False, indent=2))
+                return
+        parser.error('Unknown or inactive route trainer')
     report = {}
     inventory = {}
-    errors, stats = validate_all(balance_report=report, item_report=inventory)
+    if args.check_route:
+        try:
+            proposal = json.loads(args.check_route.read_text(encoding='utf-8'))
+            if not isinstance(proposal, dict):
+                parser.error('Expected a JSON object')
+            errors, stats = validate_all(balance_report=report, item_report=inventory, route_proposal=proposal)
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError, struct.error) as exc:
+            parser.error(f'Invalid route proposal: {exc}')
+    else:
+        errors, stats = validate_all(balance_report=report, item_report=inventory)
     if inventory and args.item_report:
         args.item_report.parent.mkdir(parents=True, exist_ok=True)
         args.item_report.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -4442,7 +4525,7 @@ def main():
         print(f'Wrote {args.balance_report}')
         for law, count in report['counts'].items():
             print(f"  {law:7} {count:5} records  {report['warning_counts'].get(law, 0):4} advisories")
-    print('=== Boundless Black 2 Redux — 13-Law Doctrine Validation ===')
+    print('=== Boundless Black 2 Redux — 24-Law Doctrine Validation ===')
     for k, v in stats.items():
         print(f'  {k:24s}: {v}')
     if errors:
@@ -4450,7 +4533,7 @@ def main():
         for e in errors:
             print('  -', e)
         sys.exit(1)
-    print('\n[PASS] ALL 13 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
+    print('\n[PASS] ALL 24 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
 
 
 if __name__ == '__main__':

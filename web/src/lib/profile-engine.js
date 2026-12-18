@@ -4465,15 +4465,17 @@ export function initProfileEngine(deps) {
         }
         const trNm = raw.tr || k.split(':')[0] || 'Trainer';
         const stages = trainerStages(Number(raw.tid), diff);
-        for (const stage of stages.length ? stages : [null])
+        for (const stage of stages.length ? stages : [null]) {
+          const scaled = getScaledMon(raw, diff, stage?.id);
           list.push({
             val: stage ? k + '@' + stage.id : k,
             label: `${trNm} — ${p.n}${stage ? ' · ' + stage.label : ''}`,
-            sub: `Lv ${getScaledMon(raw, diff, stage?.id).lv || '?'}${raw.it ? ' · ' + raw.it : ''}`,
+            sub: `Lv ${scaled.lv || '?'}${scaled.it ? ' · ' + scaled.it : ''}`,
             spr: MON_IMG[p.s] || '',
             types: p.t || [],
-            search: `${trNm} ${p.n} ${raw.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
+            search: `${trNm} ${p.n} ${scaled.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
           });
+        }
       }
       bossDifficulty = diff;
       _comboBossCache = list;
@@ -7352,7 +7354,7 @@ export function initProfileEngine(deps) {
       }
       const q = (document.querySelector('#trdex-q')?.value || '').trim().toLowerCase();
       const hideDef = profileChecks['trdex-hide-done'];
-      const bossOnly = profileChecks['trdex-boss-only'];
+      const tier = profileTabs.trainers;
       const trainers = getTrainers() || {};
       const tidToBoss = PF_DATA.sync?.tidToBoss || {};
       const wins = new Set((PF.trainerWins || []).map(Number));
@@ -7380,7 +7382,11 @@ export function initProfileEngine(deps) {
           name: bi?.[1] || tr?.n || `Trainer #${tid}`,
           boss: Boolean(bi),
           done,
-          loc: tr?.z ? String(tr.z) : '',
+          loc: tr.loc || '',
+          loadouts: tr.loadouts,
+          tough: tr.tough,
+          lesson: tr.lesson,
+          tier: tr.tough?.tier || (tr.lesson ? 'specialist' : bi ? 'boss' : 'regular'),
         });
       }
       const total = PF_DATA.totalTrainers || rows.length;
@@ -7393,13 +7399,29 @@ export function initProfileEngine(deps) {
       }
       let out = rows;
       if (q) {
-        out = out.filter((r) => r.name.toLowerCase().includes(q) || r.loc.toLowerCase().includes(q));
+        out = out.filter((r) =>
+          [
+            r.name,
+            r.loc,
+            r.loadouts,
+            r.tough?.label,
+            r.tough?.title,
+            r.tough?.window,
+            r.tough?.prize,
+            r.tough?.plan,
+            r.tough?.tip,
+            r.tough?.access,
+            r.tough?.rest,
+            ...(r.tough?.responses ?? []),
+            r.lesson,
+          ].some((v) => v?.toLowerCase().includes(q)),
+        );
       }
       if (hideDef) {
         out = out.filter((r) => !r.done);
       }
-      if (bossOnly) {
-        out = out.filter((r) => r.boss);
+      if (tier !== 'all') {
+        out = out.filter((r) => (tier === 'marked' ? r.tough : tier === 'boss' ? r.boss : r.tier === tier));
       }
       out.sort((a, b) => b.boss - a.boss || a.done - b.done || a.tid - b.tid);
       if (out.length === 0) {
@@ -7413,8 +7435,8 @@ export function initProfileEngine(deps) {
           .map(
             (r) =>
               `<div class="pf-zrec-row pf-trdex-row${r.done ? ' is-complete' : ''}" onclick="pfOpenTrainerDexRow(${r.tid})">` +
-              `<div class="pf-zrec-main flex items-center gap-[9px] min-w-0 flex-1"><div class="pf-zrec-info min-w-0 flex-1"><div class="pf-zrec-name">${esc(r.name)}</div>` +
-              `<div class="pf-zrec-sub text-[11.5px] [color:var(--muted,_#64748b)] whitespace-nowrap overflow-hidden text-ellipsis mt-0.5">${r.boss ? 'Boss / Rival' : 'Trainer'} · #${r.tid}</div></div></div>` +
+              `<div class="pf-zrec-main flex items-center gap-[9px] min-w-0 flex-1"><div class="pf-zrec-info min-w-0 flex-1"><div class="pf-zrec-name">${esc(r.name)}</div>${r.tough ? `<span class="tough-badge">${esc(r.tough.label)}</span>` : r.lesson ? '<span class="lesson-badge">Specialist</span>' : ''}` +
+              `<div class="pf-zrec-sub text-[11.5px] [color:var(--muted,_#64748b)] whitespace-nowrap overflow-hidden text-ellipsis mt-0.5">${esc(r.loc || (r.boss ? 'Boss / Rival' : 'Trainer'))} · #${r.tid}</div>${r.tough || r.lesson ? `<div class="text-xs mt-1">${esc(r.lesson || r.tough.title)}${r.tough ? ' · ' + esc(r.tough.prize) + ' · ' + esc(r.tough.access) : ''}</div>` : ''}</div></div>` +
               `<div class="pf-zrec-right"><span class="pf-pill ${r.done ? 'is-ok' : 'is-warn'}">${r.done ? '✓ Defeated' : 'Pending'}</span><span class="pf-zrec-chev inline-flex items-center text-[15px] leading-[1] [color:var(--muted,_#94a3b8)] font-bold" aria-hidden="true">›</span></div></div>`,
           )
           .join('') +

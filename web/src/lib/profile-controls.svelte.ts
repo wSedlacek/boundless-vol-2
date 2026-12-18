@@ -19,10 +19,16 @@ export const profileChecks = $state({
   'sh-charm-cb': false,
   'zrec-hide-done': false,
   'trdex-hide-done': false,
-  'trdex-boss-only': false,
 });
 
-export const profileTabs = $state({ connect: 'lb', gifts: 'all', journal: 'all', party: 'synced', zones: 'missing' });
+export const profileTabs = $state({
+  trainers: 'all',
+  connect: 'lb',
+  gifts: 'all',
+  journal: 'all',
+  party: 'synced',
+  zones: 'missing',
+});
 
 interface Confirmation {
   title: string;

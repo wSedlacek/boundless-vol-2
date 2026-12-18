@@ -449,7 +449,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 2 · Redux Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 13 laws of Redux. Their ROM code, scripts and assets stay with their authors.',
+      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 24 laws of Redux. Their ROM code, scripts and assets stay with their authors.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -734,7 +734,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Anthropic',
         role: 'ARM9 C & 3DS Porting',
         details:
-          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting in bw2-3ds, Redux 13-Law validation scripts, and Strategy Guide architecture.',
+          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting in bw2-3ds, Redux validation scripts, and Strategy Guide architecture.',
         url: 'https://www.anthropic.com/claude',
         urlLabel: 'Anthropic Claude',
         tags: ['Anthropic', 'Claude Opus 5.5', 'C / ARM9', '3DS'],

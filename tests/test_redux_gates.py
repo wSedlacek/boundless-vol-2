@@ -67,6 +67,27 @@ class TestReduxGates(unittest.TestCase):
             vr.load_json = _ORIG_LOAD_JSON
         return errs
 
+    def test_challenge_copy_and_missing_tactic(self):
+        molly = next(t for t in _ORIG_LOAD_JSON('trainers_routes.json', {})['trainers'] if t['id'] == 181)
+        proposal = dict(id=181, mode='Challenge', pokemon=molly['pokemon'])
+        errors, _ = vr.validate_all(self.rom, route_proposal=proposal)
+        self.assertIn('Law 19', str(errors))
+
+        def remove_protect(cfg):
+            team = next(t for t in cfg['trainers'] if t['id'] == 181)
+            moves = team['challenge']['sets'][0]['moves']
+            moves.remove('Protect')
+        self.assertIn('tr_181 lost Protect', str(self._validate_with_override('trainers_routes.json', remove_protect)))
+
+        daya = next(t for t in _ORIG_LOAD_JSON('trainers_routes.json', {})['trainers'] if t['id'] == 738)
+        team = [{**m, **edit} for m, edit in zip(daya['pokemon'], daya['challenge']['sets'], strict=True)]
+        for m in team:
+            if not m['item']:
+                del m['item']
+        team[1]['moves'].remove('Light Screen')
+        errors, _ = vr.validate_all(self.rom, route_proposal=dict(id=738, mode='Challenge', pokemon=team))
+        self.assertIn('tr_738 lost Light Screen', str(errors))
+
     def test_duplicate_personal_alias_and_story_ceiling(self):
         def duplicate(cfg):
             cfg['species'].append(dict(species='Fletchindr', hp=66))
@@ -211,14 +232,68 @@ class TestReduxGates(unittest.TestCase):
         for tid in (158, 768):
             self.assertEqual(plans[tid]['pre_mega_only'], plans[tid]['beneficiaries'])
         cheren, roxie = [r['ability_rolls']['winter'] for r in laws['2f'][:2]]
-        self.assertEqual((cheren['exact'], cheren['functional'], cheren['free_capsules']), (.2875, .46, 0))
-        self.assertEqual((roxie['exact'], roxie['functional'], roxie['with_free_capsule']), (.3925, .55, .685))
+        self.assertEqual((cheren['exact'], cheren['functional'], cheren['free_capsules']), (.3511, .5655, 0))
+        self.assertEqual((roxie['exact'], roxie['functional'], roxie['with_free_capsule']), (.4664, .6345, .7442))
         self.assertEqual(roxie['free_capsules'], 1)
         self.assertTrue(any(r.get('reserve', {}).get('ability') == 'Cloud Nine'
                             for r in laws['11d'] if r.get('reserve')))
         self.assertTrue(all(30 <= pct <= 35 for pct in report['gym_setup_pct'].values()))
-        self.assertEqual(set(laws), set('8z 8aa 8ab 8ac 8ad 2d-ii 2e 2f 4f-ii 4g-ii 4h 11d 11e 11f'.split()))
+        self.assertEqual(set(laws), set('8z 8aa 8ab 8ac 8ad 2d-ii 2e 2f 4f-ii 4g-ii 4h 11d 11e 11f 14 15 16 17 18 19 20 21 22 23 24'.split()))
         self.assertTrue(all(laws.values()))
+        self.assertEqual(len(laws['20']), 62 * 4)
+        self.assertTrue(all(row['remaining_after_loss'] >= 1 for row in laws['20']))
+        self.assertEqual(report['school']['endings'], [817, 818, 819])
+        self.assertEqual(len({row['sources'][2] for row in laws['19']}), 60)
+        tiers = report['route_balance']
+        self.assertEqual(len(tiers['specialists']), 70)
+        self.assertEqual(sum(tiers['minibosses'].values()), 22)
+        self.assertEqual(len(tiers['trials']), 60)
+        self.assertEqual(set(tiers['access']), set(tiers['trials']))
+        self.assertEqual(sum(len(plan['actors']) for plan in tiers['access'].values()), 70)
+        self.assertGreater(tiers['trials'][252]['helping_hand_wipes'], tiers['trials'][252]['wipes'][1])
+        self.assertEqual(sum(len(x['lead_answers']) for x in tiers['trials'].values()), 88)
+        self.assertEqual({(r['first'], r['second']) for r in tiers['recovery']},
+                         {(252, 293), (293, 252), (1265, 1266), (1266, 1265)})
+        for tid, sample in tiers['trials'].items():
+            self.assertEqual(sample['samples'], 96, tid)
+            base, challenge = sample['wipes']
+            self.assertLessEqual(challenge, 64, tid)
+            self.assertLessEqual(abs(challenge - base), 12, tid)
+            self.assertGreaterEqual(sample['losses'][1], 5, tid)
+            self.assertLessEqual(sample['losses'][0] - sample['losses'][1], 48, tid)
+            self.assertLessEqual(sample.get('helping_hand_wipes', 0), 64, tid)
+            for answers in sample['lead_answers'].values():
+                self.assertGreaterEqual(len({area for area, _ in answers}), 2, tid)
+        for pair in tiers['recovery']:
+            self.assertLessEqual(pair['heal_survivors'], 64, pair)
+            if 252 in (pair['first'], pair['second']):
+                self.assertLessEqual(pair['boosted_heal_survivors'], 64)
+                self.assertGreater(pair['boosted_no_heal'], pair['no_heal'])
+        self.assertEqual({row['format'] for row in laws['22']}, {'Double', 'Triple', 'Rotation'})
+        self.assertEqual(len(laws['23']), 6)
+        for run in laws['23']:
+            self.assertEqual(run['trials'], 1000)
+            self.assertEqual(run['reached'][181], 1000)
+            ending = {'Snivy': 817, 'Tepig': 818, 'Oshawott': 819}[run['starter']]
+            self.assertEqual(set(run['reached']) & {817, 818, 819}, {ending})
+            self.assertEqual(run['reached'][ending], 1000)
+            self.assertLessEqual(run['wiped'] + run['deathless'], 1000)
+        for run in report['opening_matched_endings']:
+            self.assertEqual([run['reached'][i] for i in (817, 818, 819)], [334, 333, 333])
+        for mode in ('Normal', 'Challenge'):
+            wipes = [r['wiped'] for r in laws['23'] if r['mode'] == mode]
+            self.assertEqual(report['opening_starter_gap_pct'][mode], (max(wipes) - min(wipes)) / 10)
+        self.assertEqual([len(row['areas']) for row in laws['15']], [4, 5, 8] * 4)
+        self.assertEqual([r['gym'] for r in laws['16']], [156, 157, 154] * 4)
+        for row in laws['16']:
+            self.assertLessEqual(row['all_gyms'], row['coverage'])
+            if row['gym'] == 157:
+                self.assertEqual(row['after_loss']['Virbank Complex'], .269)
+            if row['gym'] == 154:
+                self.assertEqual(row['coverage'], .61525)
+                self.assertEqual(row['after_loss']['Relic Passage'], .3844)
+                self.assertEqual(min(row['after_loss'].values()), .3844)
+                self.assertEqual(row['all_gyms'], .25168)
         self.assertEqual(len(laws['2d-ii']), 62)
         by_trainer = {row['trainer']: row['answers'] for row in laws['2d-ii']}
         for answers in by_trainer.values():
@@ -236,7 +311,7 @@ class TestReduxGates(unittest.TestCase):
             answer = next(a for a in by_trainer[tid] if a['species'] == name)
             self.assertEqual(answer['free_select_moves'], moves)
             self.assertFalse(set(moves).intersection(answer['known_at_low_roll']))
-        self.assertEqual(sum(len(r['answers']) for r in laws['2d-ii']), 214)
+        self.assertEqual(sum(len(r['answers']) for r in laws['2d-ii']), 216)
         self.assertEqual({x['species'] for x in report['arrival_exceptions']}, {'Ditto', 'Magikarp', 'Smeargle'})
         self.assertTrue(all(t['counters'] or t['move_options'] for t in laws['11d']))
         self.assertTrue(all(a['within_budget'] for w in laws['2d-ii'] for a in w['answers']))
@@ -286,8 +361,8 @@ class TestReduxGates(unittest.TestCase):
         for ledger in report['wallets'].values():
             self.assertEqual(len(ledger), 62)
             self.assertTrue(all(w['remaining'] >= 0 for w in ledger))
-        self.assertEqual(laws['2f'][1]['areas'], {'Virbank Complex': 4, 'Floccesy Ranch': 1})
-        self.assertEqual(laws['2f'][1]['first_roll']['winter'], 0.685)
+        self.assertEqual(laws['2f'][1]['areas'], {'Virbank Complex': 4, 'Floccesy Ranch': 1, 'Route 20': 1})
+        self.assertEqual(laws['2f'][1]['first_roll']['winter'], 0.7442)
         for season, ledger in report['readiness'].items():
             self.assertEqual(len(ledger), 62)
             red = next(row for row in ledger if row['trainer'] == 834)
@@ -342,7 +417,8 @@ class TestReduxGates(unittest.TestCase):
             incorrect(rows, 869, 'Lilligant', 'Hakamo-o', 'Alluring Voice')
 
         def one_area(rows):
-            rows[157]['intended_solutions'].pop()
+            answers = rows[157]['intended_solutions']
+            answers[:] = [a for a in answers if a['source_enc_id'] == 46]
 
         for change, expected in [
                 (lambda rows: incorrect(rows, 684, 'Breloom', 'Bouffalant', 'Power Whip'), 'Sap Sipper blocks'),

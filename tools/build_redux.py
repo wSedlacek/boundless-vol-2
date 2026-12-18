@@ -3,7 +3,7 @@
 Layer 2 Compiler: Boundless Black 2 Optional Redux Patch.
 
 Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
-(roms/boundless_black2_enhanced.nds) after passing the full 13-Law Doctrine
+(roms/boundless_black2_enhanced.nds) after passing the full 24-Law Doctrine
 Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
@@ -43,7 +43,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     print(f'=== Step 1: Load Layer 1 Base Enhanced ROM ({base_rom_path}) ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
 
-    print('=== Step 2: Run 13-Law Doctrine Validation Gate ===')
+    print('=== Step 2: Run 24-Law Doctrine Validation Gate ===')
     errors, stats = validate_all(ndspy.rom.NintendoDSRom.fromFile(base_rom_path))
     if errors:
         print(f'[FAIL] Aborting build — {len(errors)} doctrine violation(s):')
