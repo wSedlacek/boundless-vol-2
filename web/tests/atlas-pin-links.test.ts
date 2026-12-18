@@ -36,13 +36,10 @@ describe('atlas pin ↔ legend link parity', () => {
     expect(block).toContain("closest?.('.j-step')");
     expect(block).toContain('scrollToAnchor(id');
     expect(block).not.toContain('pinnedStepIdx');
-    // Scrub follows absolute pointer X; scroll-spy must not overwrite fill while dragging.
     expect(block).toContain('seek(contentX(e.clientX))');
-    expect(block).toContain('scrubbing && lastScrubX');
-    expect(block).not.toContain('seek(drag.startContentX + dx)');
-    // Scrub seeks must not enter fling-empty mode  -  mount under the thumb while dragging.
-    expect(block).toContain('setScrubbing(true)');
-    expect(block).toContain('_journeyScrubbing');
+    expect(block).not.toContain('setPointerCapture');
+    expect(block).not.toContain("'pointermove'");
+    expect(src).not.toContain('_journeyScrubbing');
   });
 
   test('connection / warp jumps close the World Map before scrolling the guide', () => {

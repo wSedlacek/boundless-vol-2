@@ -12,6 +12,16 @@ export function normItemAnchorKey(raw: string): string {
     .replaceAll(/[^a-z0-9]/g, '');
 }
 
+const formTools = new Set([
+  'dnasplicers',
+  'reinsofunity',
+  'nsolarizer',
+  'nlunarizer',
+  'revealglass',
+  'gracidea',
+  'prisonbottle',
+]);
+
 /**
  * Exact zone -> Hidden Grotto ID mapping (B2W2 a/2/7/3 indices 0..19).
  * Zones with 2 grottos list both indices in Atlas Key order.
@@ -465,6 +475,10 @@ export function resolveDexSpecialAnchor(rawAnchor: string, locText: string, full
   const anc = String(rawAnchor || '').replace(/^#/, '');
   const s = String(locText || '');
   const tip = String(fullTip || '');
+
+  // Older Dex packs point fusion tools at the base Pokémon's legend card.
+  const tool = normItemAnchorKey(s.split(' — ', 1)[0] ?? '');
+  if (anc.startsWith('leg-') && formTools.has(tool)) return `ki-${tool}`;
 
   if (anc === 'app-megastones') {
     const holdM = /\bHold\s+(.+?)\s+on\b/i.exec(s);

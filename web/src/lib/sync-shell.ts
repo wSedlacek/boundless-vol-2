@@ -18,19 +18,9 @@ const cardHeading = (title: string, subtitle: string, status: string) => `
     <span class="pf-sk pf-pill"><span class="invisible">${status}</span></span>
   </div>`;
 
-export const syncShell = `
-<div class="sync-loading" aria-busy="true" aria-label="Loading LiveSync">
-  <div class="pf-page-chrome w-full max-w-[1200px] min-w-0 box-border my-0 mx-auto py-0 px-4.5">
-    <div class="pf-page-hdr">
-      <div><div class="sec-eyebrow">${sync.eyebrow}</div><h2>${sync.title}</h2>
-        <p class="pf-top-sub m-0 text-[12px] [color:var(--muted,_#64748b)] leading-[1.35]">${sync.subtitle}</p>
-      </div>
-      <span class="pf-sk pf-export-btn h-8 w-26"></span>
-    </div>
-  </div>
-  <div class="pf-host" inert>
+export const syncBody = `  <div class="pf-host" inert>
     <div class="pf-shell w-full max-w-[1200px] min-w-0 box-border [margin:12px_auto_28px] py-0 px-4.5">
-      <div class="sync-loading-body">
+      <div class="sync-loading-body loading-preview" aria-busy="true">
         <div class="pf-tc">
           <div class="pf-tc-top flex items-center justify-between gap-2.5 flex-wrap mb-[11px]">
             <div class="pf-tc-id">
@@ -79,4 +69,17 @@ export const syncShell = `
       </div>
     </div>
   </div>
+`;
+
+export const syncShell = `
+<div class="sync-loading" aria-busy="true" aria-label="Loading LiveSync">
+  <div class="pf-page-chrome w-full max-w-[1200px] min-w-0 box-border my-0 mx-auto py-0 px-4.5">
+    <div class="pf-page-hdr">
+      <div><div class="sec-eyebrow">${sync.eyebrow}</div><h2>${sync.title}</h2>
+        <p class="pf-top-sub m-0 text-[12px] [color:var(--muted,_#64748b)] leading-[1.35]">${sync.subtitle}</p>
+      </div>
+      <span class="loading-preview pf-sk pf-export-btn h-8 w-26"></span>
+    </div>
+  </div>
+  ${syncBody}
 </div>`;

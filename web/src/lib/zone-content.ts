@@ -169,8 +169,45 @@ function cloneScoped(el: Element, prefix: string): HTMLElement {
   return copy;
 }
 
+/** Johto tables can be standalone or embedded in an unrelated walkthrough zone.
+ * Parse each indexed block once per selection and keep only the requested cards. */
+export async function loadEncounterCards(ids: readonly number[]): Promise<ZoneParts | null> {
+  if (!ids.length) return null;
+  const index = await ensureIdMapLoaded();
+  const groups = new Map<string, number[]>();
+  for (const id of ids) {
+    const location = index[`enc-card-${id}`];
+    if (!location) continue;
+    const group = groups.get(location) ?? [];
+    group.push(id);
+    groups.set(location, group);
+  }
+  const cards = new Map<number, HTMLElement>();
+  await Promise.all(
+    [...groups].map(async ([location, group]) => {
+      const [section = '', block] = location.split(':');
+      const template = document.createElement('template');
+      template.innerHTML = (await blockHtml(section, Number(block))) ?? '';
+      for (const id of group) {
+        const card = template.content.getElementById(`enc-card-${id}`);
+        if (card) cards.set(id, cloneScoped(card, 'wm-'));
+      }
+    }),
+  );
+  const encounters = document.createElement('div');
+  encounters.className = 'rs-enc-wrap';
+  const grid = document.createElement('div');
+  grid.className = 'rs-enc-grid';
+  encounters.append(grid);
+  for (const id of ids) {
+    const card = cards.get(id);
+    if (card) grid.append(card);
+  }
+  return cards.size ? { zid: 'encounters', title: '', encounters, trainers: null, items: [], links: [] } : null;
+}
+
 /** Split a zone into its reusable encounter / trainer / item blocks (scoped clones) */
-export async function loadZoneParts(zid: string, prefix = 'wm-'): Promise<ZoneParts | null> {
+export async function loadZoneParts(zid: string, prefix = 'wm-', includeEncounters = true): Promise<ZoneParts | null> {
   const art = await loadZoneArticle(zid);
 
   if (!art) {
@@ -178,7 +215,7 @@ export async function loadZoneParts(zid: string, prefix = 'wm-'): Promise<ZonePa
   }
 
   const title = art.querySelector('.rs-title')?.textContent?.trim() || '';
-  const enc = art.querySelector('.rs-enc-wrap');
+  const enc = includeEncounters ? art.querySelector('.rs-enc-wrap') : null;
   const tr = art.querySelector('.rs-tr-wrap');
   const allSecs = [...art.querySelectorAll('.atlas-key .ak-sec')];
   const itemSecs = allSecs.filter((sec) => sec.querySelector('[data-item-link], .ak-ic[data-item]'));

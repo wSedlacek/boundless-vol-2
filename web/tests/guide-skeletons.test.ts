@@ -251,23 +251,19 @@ describe('captureVBlockSpec & buildVBlockSkeletonHtml', () => {
 });
 
 describe('fast-scroll compositor safety', () => {
-  test('skeleton and image shimmers avoid main-thread background-position animations and synchronous sprite decoding', async () => {
+  test('loading previews reveal once without repeated sweeps or synchronous sprite decoding', async () => {
     const skelCss = utilityList(skelRules);
     const baseCss = utilityList(baseRules);
     const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
 
-    // Skeleton bars must stay static while GPU-composited transform sweep runs only on visible cards
     expect(skelCss).not.toContain('background-position');
-    expect(skelCss).toContain('translate3d(');
-    expect(skelCss).toContain('.is-skel-vis .gs-card::after');
+    expect(skelCss).toContain('loadingReveal_150ms_ease-out_150ms_both');
+    expect(skelCss).toContain('loadingReveal_1ms_steps(1,end)_150ms_both');
+    expect(skelCss).toContain('.vblock[data-vb-skel="1"] > [data-vb-skel]');
+    expect(skelCss).not.toContain('infinite');
     expect(skelCss).toContain('html.is-fast-scrolling');
-
-    // Image shimmer must not animate background-position or run inside offscreen lazy sections
-    const imgShimmerBlock = /^@keyframes imgShimmer .+$/m.exec(baseCss)?.[0] ?? '';
-
-    expect(imgShimmerBlock).toContain('opacity');
-    expect(imgShimmerBlock).not.toContain('background-position');
-    expect(baseCss).toContain('section.lazy-sec img.img-shimmer');
+    expect(baseCss).not.toContain('imgShimmer');
+    expect(baseCss).toContain('img.img-shimmer bg-transparent');
 
     // Sprite hydration must decode asynchronously and use frame-budgeted mount draining
     expect(engineJs).not.toContain("el.decoding = 'sync'");
@@ -293,7 +289,9 @@ describe('fast-scroll compositor safety', () => {
     const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
 
     // Single viewport-fixed header shell outside .page-shell
-    expect(layoutSvelte.indexOf('<Topbar>')).toBeLessThan(
+    expect(layoutSvelte).toContain('<Topbar />');
+    expect(topbarSvelte).toContain('<TopbarExtras {parts} />');
+    expect(layoutSvelte.indexOf('<Topbar />')).toBeLessThan(
       layoutSvelte.indexOf('<main id="main-content" class="page-shell"'),
     );
     expect(topbarSvelte).toContain('<header class="site-header" id="site-header">');
@@ -387,8 +385,8 @@ describe('fast-scroll compositor safety', () => {
     expect(engineJs).toMatch(/if \(!_isBootHydrating\) \{\s*update\(true, true\);\s*\}/u);
 
     // TopbarExtras must initialize lang & cached summary synchronously (no post-mount pop-in)
-    expect(topbarExtras).toContain('let lang = $state<GuideLang>(getLang());');
-    expect(topbarExtras).toContain('let summary = $state<MiniProfileSummary>(readInitialSummary());');
+    expect(topbarExtras).toContain('const lang = $derived(getLang());');
+    expect(topbarExtras).toContain('let summary = $state.raw<MiniProfileSummary>(readInitialSummary());');
   });
 
   test('mobile lazy-loading recovery prevents stuck skeletons across scroll-settle, retries, and stale deploys', async () => {

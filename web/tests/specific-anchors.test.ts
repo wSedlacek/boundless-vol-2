@@ -71,6 +71,13 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
     expect(resolveDexSpecialAnchor('app-legends', '⭐ Liberty Garden  -  Static Lv 66')).toBe('leg-494-0');
   });
 
+  test('fusion methods jump to the tool location without redirecting the base encounter', () => {
+    for (const partner of ['Zekrom', 'Reshiram']) {
+      expect(resolveDexSpecialAnchor('leg-646-0', `🧬 DNA Splicers — Kyurem + ${partner}`)).toBe('ki-dnasplicers');
+    }
+    expect(resolveDexSpecialAnchor('leg-646-0', '⭐ Giant Chasm — Static Lv 66')).toBe('leg-646-0');
+  });
+
   test('routes every specific sub-anchor prefix to its dedicated Appendix page', () => {
     const cases: Array<[string, string]> = [
       ['mart-102', 'app-econ'],

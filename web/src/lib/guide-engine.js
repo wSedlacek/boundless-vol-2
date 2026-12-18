@@ -1,3 +1,4 @@
+import { casteliaGymRoute } from './castelia-gym';
 import { trainerLevel, trainerStages } from './level-caps-data';
 import { t } from './i18n';
 import { scrollBehavior } from './guide-motion';
@@ -8,7 +9,13 @@ import { load, optional, parallel, prefetch } from './tasks';
 import { placeMarkers } from './atlas-layout';
 import { warpAngle, warpLabel } from './warp-label';
 import { encounterHint, upgradeStaticRoutes } from './atlas-statics';
-import { encounterStatRange, staticChoices, staticLocation, movesAtLevel } from './static-encounters';
+import {
+  encounterStatRange,
+  staticChoices,
+  staticGuideAnchor,
+  staticLocation,
+  movesAtLevel,
+} from './static-encounters';
 import { giftRowTarget, giftTargets } from './atlas-gifts';
 import {
   addGrottoLinks,
@@ -70,6 +77,7 @@ import {
   dexReady,
   trMonsReady,
   loadCore,
+  loadDexIndex,
   loadDex,
   loadTrMons,
   ensureCoreLoaded,
@@ -172,13 +180,6 @@ export function setCreditsLoader(fn) {
 }
 async function ensureCreditsLoaded() {
   return _creditsLoader();
-}
-let _featuresLoader = async () => {};
-export function setFeaturesLoader(fn) {
-  _featuresLoader = fn;
-}
-async function ensureFeaturesLoaded() {
-  return _featuresLoader();
 }
 
 // Shared keyboard semantics for actions in generated chapter fragments.
@@ -316,13 +317,9 @@ export function mountGuideEngine() {
     if (typeof _upgradeAtlasChrome === 'function') {
       _upgradeAtlasChrome(frag);
     }
-    const packReady = isSpritePackReady();
-    frag.querySelectorAll('img[data-mon],img[data-map],img[data-trspr],img[data-item]').forEach((img) => {
-      // Always hydrate sprites synchronously when binary sprite pack is in RAM, AND kick off 3D maps immediately!
-      if (img.dataset.map || packReady) {
-        _hydrateImgEl(img);
-      }
-    });
+    // Only maps need an early request. The landing pass and image observer
+    // resolve sprite blobs for the viewport instead of the entire chapter.
+    frag.querySelectorAll('img[data-map]').forEach(_hydrateImgEl);
   }
   let _anchorJumpToken = 0;
   let pendingLandingToken = null;
@@ -331,8 +328,7 @@ export function mountGuideEngine() {
   let _isAnchorScrolling = false;
   let _isBootHydrating = document.documentElement.dataset.bootHash === '1';
   let _isFastScrolling = false;
-  /** Journey-track scrub owns scroll  -  never treat those jumps as flings (empty skeletons). */
-  let _journeyScrubbing = false;
+  let lastScrollDelta = 0;
   let _scrollDir = 0; // +1 down, -1 up, 0 idle / programmatic jump
   let _scrollVelocity = 0;
   let _lastScrollY = 0;
@@ -478,14 +474,13 @@ export function mountGuideEngine() {
             if (_isAnchorScrolling) {
               return;
             }
-            // Decode storms during a fling stall the compositor  -  wait for settle.
-            if (_isFastScrolling) {
-              return;
-            }
+
             for (const ent of entries) {
               if (!ent.isIntersecting) {
                 continue;
               }
+              if (_isFastScrolling && (ent.boundingClientRect.top >= innerHeight || ent.boundingClientRect.bottom <= 0))
+                continue;
               const t = ent.target;
               _hydrateImgEl(t);
               _imgObs.unobserve(t);
@@ -500,6 +495,7 @@ export function mountGuideEngine() {
     const y = window.scrollY || window.pageYOffset || 0;
     const dySigned = y - _lastScrollY;
     const dy = Math.abs(dySigned);
+    lastScrollDelta = dySigned;
     const dt = now - _lastScrollTs;
     const prevDir = _scrollDir;
     const wasFast = _isFastScrolling;
@@ -507,29 +503,6 @@ export function mountGuideEngine() {
       _scrollDir = 1;
     } else if (dySigned < -2) {
       _scrollDir = -1;
-    }
-    // Track scrub seeks are large instant jumps  -  treating them as flings leaves empty
-    // skeletons under the viewport until the pointer lifts (feels like “not scrolling”).
-    if (_journeyScrubbing) {
-      _scrollVelocity = 0;
-      if (_isFastScrolling) {
-        _setFastScrolling(false);
-      }
-      _lastScrollY = y;
-      _lastScrollTs = now;
-      _scheduleMountDrain();
-      if (_scrollSettleTimer) {
-        clearTimeout(_scrollSettleTimer);
-      }
-      _scrollSettleTimer = setTimeout(() => {
-        _scheduleFlushVisibleLazy();
-        _schedStickyCardTitles();
-        _scheduleMountDrain();
-        if (window._refreshJourneyBar) {
-          window._refreshJourneyBar();
-        }
-      }, SLOW_SCROLL_SETTLE_MS);
-      return;
     }
     let vel = _scrollVelocity;
     if (_lastScrollTs > 0 && dt > 0 && dt < 240) {
@@ -859,6 +832,9 @@ export function mountGuideEngine() {
     if (!el || el.dataset.vbMounted === '1' || el.dataset.vbSkel === '1') {
       return;
     }
+    // The slot already paints a static card pattern. Avoid building, laying
+    // out and then discarding a second tree while crossing multiple screens.
+    if (_isFastScrolling && el.closest('#view-guide')) return;
     const spec = _vbCapturedSpecs.get(el) || inferVBlockSpec(el);
     if (!spec || spec.length === 0) {
       return;
@@ -1059,19 +1035,22 @@ export function mountGuideEngine() {
     if (_isAnchorScrolling || _isBootHydrating) {
       return;
     }
+    // A prepared jump already has its visible blocks. Let the browser paint
+    // before mounting offscreen maps. New user input clears the anchor.
+    if (_activeAnchor?.painting) {
+      _scheduleMountDrain();
+      return;
+    }
     // During a fling, service the nearest visible slot each frame. Waiting for
     // scrollend starves readers during a sustained swipe or trackpad scroll.
-    const flinging = _isFastScrolling && !_journeyScrubbing;
+    const flinging = _isFastScrolling;
     const vh = window.innerHeight || 900;
     const centerY = vh * 0.5;
     const anchorCutoff = getTopbarHeight();
     // Prefetch further ahead so steady scrolling hits real cards, not empty shells.
-    const ahead = Math.min(
-      _journeyScrubbing ? 8200 : 7200,
-      Math.max(_journeyScrubbing ? 4200 : 3600, _scrollVelocity * 0.22),
-    );
+    const ahead = Math.min(7200, Math.max(3600, _scrollVelocity * 0.22));
     const t0 = performance.now();
-    const BUDGET_MS = flinging ? 4 : _journeyScrubbing ? 12 : 8.5;
+    const BUDGET_MS = flinging ? 4 : 8.5;
 
     // 1. Hydrate at most 1 queued lazy section per frame (closest to viewport first)
     if (_secHydQueue.size > 0) {
@@ -1129,7 +1108,7 @@ export function mountGuideEngine() {
           _vbMountQueue.delete(vb);
           return;
         }
-        if (r.bottom < -1400 || r.top > vh + ahead) {
+        if ((flinging && r.top >= vh) || r.bottom < -1400 || r.top > vh + ahead) {
           _vbMountQueue.delete(vb);
           return;
         }
@@ -1143,13 +1122,22 @@ export function mountGuideEngine() {
           _vbMountQueue.delete(vb);
           return;
         }
+        // When a single wheel event can cross a chapter boundary, give
+        // the incoming chapter priority over trailing cards being passed.
+        if (flinging && lastScrollDelta > vh && performance.now() - _lastScrollTs < SLOW_SCROLL_SETTLE_MS) {
+          const chapter = vb.closest('section.chapter');
+          if (chapter && chapter.getBoundingClientRect().bottom < vh + lastScrollDelta) {
+            _prefetchVBlockPack(vb);
+            return;
+          }
+        }
         const inView = r.top < vh && r.bottom > 0;
         const dist = inView ? 0 : Math.min(Math.abs(r.top - centerY), Math.abs(r.bottom - centerY));
         vbCands.push({ vb, inView, dist, isCached });
       });
 
       vbCands.sort((a, b) => (a.inView === b.inView ? a.dist - b.dist : a.inView ? -1 : 1));
-      const maxPerFrame = flinging ? 1 : _journeyScrubbing ? 4 : 3;
+      const maxPerFrame = flinging ? 1 : 3;
       let mountedCount = 0;
       for (let i = 0; i < vbCands.length; i++) {
         const { vb, isCached } = vbCands[i];
@@ -1248,8 +1236,9 @@ export function mountGuideEngine() {
           }
         }
       },
-      // Prefetch both directions so scrub/reverse scroll still finds warm packs.
-      { rootMargin: '3200px 0px 4800px 0px' },
+      // The wider observers prefetch. This one must fire again at the
+      // viewport boundary, even when a fling skipped a queued mount.
+      { rootMargin: '0px' },
     );
 
   function _evictVBlock(el, measuredH, capturedSpec) {
@@ -1376,6 +1365,17 @@ export function mountGuideEngine() {
     if (!el || el.dataset.vbMounted === '1' || !htmlStr) {
       return false;
     }
+    // Build the floor cards before the block is measured, including on cold deep links.
+    if (!coreReady && htmlStr.includes('id="boss-')) {
+      return ensureCoreLoaded().then(
+        () => el.isConnected && _injectVBlockHtml(el, htmlStr, opts),
+        () => {
+          delete el.dataset.vbLoading;
+          _showVBlockErrorBtn(el, false);
+          return false;
+        },
+      );
+    }
     const skipAnchor = _suppressAboveAnchor || opts?.skipAnchor;
     const rectBefore = skipAnchor ? null : el.getBoundingClientRect();
     const anchorCutoff = getTopbarHeight();
@@ -1391,6 +1391,7 @@ export function mountGuideEngine() {
     }
     const tmp = document.createElement('template');
     tmp.innerHTML = replaceUiEmojis(htmlStr);
+    if (htmlStr.includes('id="boss-')) insertGymLayouts(tmp.content);
     _prehydrateFragment(tmp.content);
     el.replaceChildren(tmp.content);
     el.style.minHeight = '';
@@ -1417,22 +1418,6 @@ export function mountGuideEngine() {
     }
     // Preload & pre-decode upcoming 3D maps in adjacent blocks so scrolling into them has 0 pop-in!
     _preloadUpcomingMaps(el.dataset.vbSec, Number(el.dataset.vb));
-    // Ensure any atlas viewport inside newly appended block lays out pins once map loads
-    el.querySelectorAll('.atlas-viewport img[data-map]').forEach((img) => {
-      const vp = img.closest('.atlas-viewport');
-      if (!vp) {
-        return;
-      }
-      const runLay = () =>
-        requestAnimationFrame(() => {
-          layoutAtlasViewport(vp);
-        });
-      if (img.complete && img.naturalWidth > 0) {
-        runLay();
-      } else {
-        img.addEventListener('load', runLay, { once: true });
-      }
-    });
     const hostSec = el.closest('section.chapter, section.appendix');
     if (hostSec) {
       _invalidateStkCache(hostSec);
@@ -1469,7 +1454,7 @@ export function mountGuideEngine() {
       if (typeof syncScrollEdgeFades === 'function') {
         syncScrollEdgeFades(el);
       }
-      if (!_isFastScrolling && window._refreshJourneyBar) {
+      if (!opts?.intent && !_isFastScrolling && window._refreshJourneyBar) {
         window._refreshJourneyBar();
       }
       _schedEvictVBlocks();
@@ -1616,11 +1601,11 @@ export function mountGuideEngine() {
                 continue;
               }
               // Always warm pack into RAM even when deferred; drain queue handles frame budgeting
-              const near = ent.boundingClientRect.top < vh + 4200;
-              if (near || !_isFastScrolling || _journeyScrubbing) {
+              const near = ent.boundingClientRect.top < vh + 5600;
+              if (near || !_isFastScrolling) {
                 _prefetchVBlockPack(vb);
               }
-              if (_isFastScrolling && !_journeyScrubbing) {
+              if (_isFastScrolling) {
                 continue;
               }
               if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) {
@@ -1640,8 +1625,8 @@ export function mountGuideEngine() {
     if (_isBootHydrating) {
       return;
     }
-    // Mid-fling: never walk the whole document for mounts/decodes (scrub is exempt).
-    if (_isFastScrolling && !_journeyScrubbing) {
+    // Mid-fling: never walk the whole document for mounts/decodes.
+    if (_isFastScrolling) {
       return;
     }
     _lastFlushScrollY = window.scrollY || window.pageYOffset || 0;
@@ -1708,6 +1693,7 @@ export function mountGuideEngine() {
   function _cancelAnchorAdjust() {
     // Do not cancel the only pending landing while the page is still hidden.
     if (_isBootHydrating) return;
+    releaseChapters();
     _anchorJumpToken++;
     _activeAnchor = null;
     if (_isAnchorScrolling) {
@@ -1879,10 +1865,10 @@ export function mountGuideEngine() {
     if (sec.id) {
       if (Array.isArray(blocks) && blocks.length > 0) {
         _sectionBlocks[sec.id] = [...blocks];
-        if (blocks[0]) {
+        if (blocks[0] && !opts?.intent) {
           _preloadMapsInHtml(blocks[0]);
         }
-        if (blocks[1]) {
+        if (blocks[1] && !opts?.intent) {
           _preloadMapsInHtml(blocks[1]);
         }
       }
@@ -1896,6 +1882,11 @@ export function mountGuideEngine() {
     replaceUiEmojisInNode(frag);
     _prehydrateFragment(frag);
     if (sec.id === 'app-grottos') addGrottoLinks(frag);
+    if (opts?.intent || opts?.milestone) {
+      // Start the chapter summary's small item icons before layout. The
+      // landing pass still waits for visible images, including any maps.
+      frag.querySelectorAll('img[data-item]').forEach(_hydrateImgEl);
+    }
     sec.append(frag);
     sec.classList.remove('lazy-sec');
     viewportObserver?.unobserve(sec);
@@ -1954,11 +1945,19 @@ export function mountGuideEngine() {
     // Phase 1: Pure layout reads  -  find which .vblock slots are near viewport right now
     const vh = window.innerHeight || 900;
     const allVbs = [...sec.querySelectorAll('.vblock')];
+    // One input event can cross multiple viewports. Prepare the first
+    // incoming block in the same batch as its chapter shell.
+    const lead =
+      _isFastScrolling && rectBefore.top >= vh && !opts?.force ? Math.min(7200, Math.max(0, lastScrollDelta)) : 0;
     const vbToMount = [];
     const vbNearSkel = [];
     allVbs.forEach((vb) => {
       const vr = vb.getBoundingClientRect();
-      if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 1800 && vr.bottom > -800) {
+      if (_isFastScrolling && !opts?.force && (vr.top >= vh + lead || vr.bottom <= anchorCutoff)) {
+        if (vr.top < vh + 1800 && vr.bottom > 0) _prefetchVBlockPack(vb);
+        return;
+      }
+      if ((vr.width > 0 || vr.height > 0) && vr.top < vh + Math.max(1800, lead) && vr.bottom > -800) {
         vbToMount.push(vb);
       } else if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 2800 && vr.bottom > -2800) {
         vbNearSkel.push(vb);
@@ -1967,14 +1966,7 @@ export function mountGuideEngine() {
     // Phase 2: Pure DOM writes  -  mount on-screen head immediately on forced jumps, otherwise stream via budget queue!
     const isImmediate = Boolean(opts && (opts.force || opts.skipAnchor));
     for (let i = 0; i < vbToMount.length; i++) {
-      // Defer block injection to the next frame when scrolling quickly.
-      if (_isFastScrolling && !isImmediate) {
-        _populateVBlockSkeleton(vbToMount[i]);
-        _prefetchVBlockPack(vbToMount[i]);
-        _enqueueVBlockMount(vbToMount[i]);
-        continue;
-      }
-      if (isImmediate || i === 0) {
+      if (isImmediate || i === 0 || (lead > 0 && i === 1)) {
         _mountVBlock(vbToMount[i], { skipAnchor: isImmediate });
       } else {
         _populateVBlockSkeleton(vbToMount[i]);
@@ -2046,7 +2038,7 @@ export function mountGuideEngine() {
         if (typeof syncScrollEdgeFades === 'function') {
           syncScrollEdgeFades(sec);
         }
-        if (!_isBootHydrating && window._refreshJourneyBar) {
+        if (!opts?.intent && !_isBootHydrating && window._refreshJourneyBar) {
           window._refreshJourneyBar();
         }
         _schedEvictVBlocks();
@@ -2187,7 +2179,22 @@ export function mountGuideEngine() {
         throw error;
       });
   }
-  async function ensureTargetHydratedAsync(id) {
+  // Reserve the old chapter footprint while resolving a backward jump.
+  // Its children can be measured offscreen without moving the outgoing page.
+  const reservedChapters = new Map();
+  function reserveChapter(sec) {
+    if (!sec || reservedChapters.has(sec) || _isBootHydrating || appState.view !== 'guide') return;
+    const rect = sec.getBoundingClientRect();
+    if (rect.bottom > 0 || !rect.height || !sec.matches('section.chapter')) return;
+    reservedChapters.set(sec, { height: sec.style.height, overflow: sec.style.overflow });
+    sec.style.height = rect.height + 'px';
+    sec.style.overflow = 'clip';
+  }
+  function releaseChapters() {
+    for (const [chapter, style] of reservedChapters) Object.assign(chapter.style, style);
+    reservedChapters.clear();
+  }
+  async function ensureTargetHydratedAsync(id, jumpToken) {
     if (!id) {
       return null;
     }
@@ -2207,12 +2214,19 @@ export function mountGuideEngine() {
       return el;
     }
     const map = await ensureIdMapLoaded();
-    const loc = map && map[id];
+    // Each gym floor shares the virtual block of its leader.
+    let loc = map[id];
+    if (!loc && id.startsWith('zone-')) {
+      await ensureCoreLoaded();
+      const leader = MAPS_META[id.slice(5)]?.ba;
+      if (leader) loc = map[leader];
+    }
     if (loc) {
       const parts = String(loc).split(':');
       const secId = parts[0];
       const vbStr = parts.length > 1 ? parts[1] : null;
       const sec = document.querySelector(`#${secId}`);
+      if (jumpToken === _anchorJumpToken) reserveChapter(sec);
       if (sec && sec.classList.contains('lazy-sec')) {
         await hydrateSection(sec, { skipAnchor: true, force: true });
       }
@@ -2255,13 +2269,13 @@ export function mountGuideEngine() {
     }
     return true;
   }
-  function ensureTargetHydrated(id) {
+  function ensureTargetHydrated(id, milestone = false) {
     if (!id) {
       return null;
     }
     let el = document.querySelector(`#${id}`);
     if (el) {
-      if (el.classList && el.classList.contains('lazy-sec')) {
+      if (el.classList?.contains('lazy-sec') && !(milestone && el.dataset.chunk)) {
         hydrateSection(el);
       }
       const det = el.closest('details.rt-details');
@@ -2347,11 +2361,14 @@ export function mountGuideEngine() {
       if (y == null) return null;
       const top = y - window.scrollY;
       const bottom = top + window.innerHeight;
+      const visibleTop = top + getTopbarHeight();
+      // Only block the jump on visible content. The observer/scheduler
+      // handles overscan after the destination has been committed.
       const pending = [];
       const nearby = [];
       for (const section of root.querySelectorAll('section.chapter, section.lazy-sec, section.appendix')) {
         const rect = section.getBoundingClientRect();
-        if (!rect.height || rect.bottom < top - 1200 || rect.top > bottom + 900) continue;
+        if (!rect.height || rect.bottom <= visibleTop || rect.top >= bottom) continue;
         if (section.classList.contains('lazy-sec')) {
           if (!attempted.has(section)) pending.push(section);
           continue;
@@ -2360,7 +2377,7 @@ export function mountGuideEngine() {
         for (const block of section.querySelectorAll('.vblock:not([data-vb-mounted])')) {
           if (attempted.has(block)) continue;
           const box = block.getBoundingClientRect();
-          if (box.height && box.bottom >= top - 1200 && box.top <= bottom + 900) pending.push(block);
+          if (box.height && box.bottom > visibleTop && box.top < bottom) pending.push(block);
         }
       }
       if (pending.length) {
@@ -2369,6 +2386,7 @@ export function mountGuideEngine() {
           (slot) =>
             optional(async () => {
               if (!current()) return false;
+              if (reservedChapters.size) reserveChapter(slot.closest('section.chapter'));
               attempted.add(slot);
               return slot.classList.contains('lazy-sec')
                 ? hydrateSection(slot, { force: true })
@@ -2380,19 +2398,22 @@ export function mountGuideEngine() {
       }
 
       // Decode only artwork at the landing, leaving offscreen assets lazy.
-      const artwork = [];
+      const visibleImages = [];
       for (const section of nearby) {
-        // Chapter portraits use direct URLs with native lazy loading. Offscreen
-        // anchor targets cannot rely on the browser's intersection threshold.
+        // Read every rect before changing any sources or loading attributes.
         for (const img of section.querySelectorAll('img')) {
+          if (decoded.has(img)) continue;
           const box = img.getBoundingClientRect();
-          if (!box.height || box.bottom < top || box.top > bottom) continue;
-          if (img.matches('[data-map],[data-mon],[data-trspr],[data-item]')) _hydrateImgEl(img);
-          if (decoded.has(img) || (!img.currentSrc && !img.getAttribute('src'))) continue;
-          decoded.add(img);
-          img.loading = 'eager';
-          artwork.push(img);
+          if (box.height && box.bottom > visibleTop && box.top < bottom) visibleImages.push(img);
         }
+      }
+      const artwork = [];
+      for (const img of visibleImages) {
+        if (img.matches('[data-map],[data-mon],[data-trspr],[data-item]')) _hydrateImgEl(img);
+        if (!img.currentSrc && !img.getAttribute('src')) continue;
+        decoded.add(img);
+        img.loading = 'eager';
+        artwork.push(img);
       }
       if (artwork.length) {
         // Intrinsic dimensions keep slow or offline artwork from blocking navigation.
@@ -2411,6 +2432,7 @@ export function mountGuideEngine() {
 
   function scrollToAnchor(targetOrId, opts) {
     const o = opts || {};
+    if (typeof targetOrId === 'string') releaseChapters();
     const id = typeof targetOrId === 'string' ? targetOrId.replace(/^#/, '') : targetOrId?.id ? targetOrId.id : '';
     const curView = document.documentElement.dataset.view || 'guide';
     const targetView = typeof viewForAnchor === 'function' ? viewForAnchor(id) : id === 'vol2-dex' ? 'dex' : 'guide';
@@ -2539,11 +2561,13 @@ export function mountGuideEngine() {
     const isBoot = Boolean(o.isBoot || _isBootHydrating);
     const token = ++_anchorJumpToken;
     _suppressAboveAnchor = true;
-    let el = typeof targetOrId === 'string' ? ensureTargetHydrated(id) : targetOrId;
+    // The forced path below owns lazy chapter loading and backward reservation.
+    let el = typeof targetOrId === 'string' ? ensureTargetHydrated(id, o.milestone) : targetOrId;
     if (!el && typeof targetOrId === 'string' && id) {
       _suppressAboveAnchor = false;
-      ensureTargetHydratedAsync(id)
+      ensureTargetHydratedAsync(id, token)
         .then((found) => {
+          if (!found && token === _anchorJumpToken) releaseChapters();
           if (found && token === _anchorJumpToken) {
             scrollToAnchor(found, o);
           } else if (isBoot && token === _anchorJumpToken) {
@@ -2551,6 +2575,7 @@ export function mountGuideEngine() {
           }
         })
         .catch(() => {
+          if (token === _anchorJumpToken) releaseChapters();
           if (isBoot && token === _anchorJumpToken) {
             _finishBootHashReveal();
           }
@@ -2566,13 +2591,15 @@ export function mountGuideEngine() {
     }
     if (el.classList?.contains('lazy-sec') && el.dataset?.chunk) {
       _suppressAboveAnchor = false;
-      hydrateSection(el, { skipAnchor: isBoot, force: true })
+      reserveChapter(el);
+      hydrateSection(el, { skipAnchor: isBoot, force: true, milestone: o.milestone })
         .then(() => {
           if (token === _anchorJumpToken) {
             scrollToAnchor(el, o);
           }
         })
         .catch(() => {
+          if (token === _anchorJumpToken) releaseChapters();
           if (isBoot && token === _anchorJumpToken) {
             _finishBootHashReveal();
           }
@@ -2611,6 +2638,7 @@ export function mountGuideEngine() {
             if (current()) scrollToAnchor(el, { ...o, landingReady: true });
           })
           .finally(() => {
+            if (token === _anchorJumpToken) releaseChapters();
             if (pendingLandingToken === token) pendingLandingToken = null;
           });
         return true;
@@ -2620,6 +2648,7 @@ export function mountGuideEngine() {
       _suppressAboveAnchor = false;
       syncHeaderOffsetVar();
     }
+    releaseChapters();
     const y0 = _computeAnchorY(el, o);
     const curStartY = window.scrollY || window.pageYOffset || 0;
     const dist = Math.abs(y0 - curStartY);
@@ -2646,6 +2675,15 @@ export function mountGuideEngine() {
       setTimeout(() => root.classList.remove('[overflow-anchor:none]'), 1400);
     }
     _activeAnchor = { el, opts: o, token, until: performance.now() + 1400 };
+    if (o.milestone) {
+      const anchor = _activeAnchor;
+      anchor.painting = true;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          anchor.painting = false;
+        }),
+      );
+    }
     _isAnchorScrolling = behavior === 'smooth';
     _scrollDir = 0;
     _scrollVelocity = 0;
@@ -2774,6 +2812,7 @@ export function mountGuideEngine() {
             }
             const vh = window.innerHeight || 900;
             const anchorCutoff = getTopbarHeight();
+            let prepared = false;
             for (const ent of entries) {
               if (!ent.isIntersecting) {
                 continue;
@@ -2783,14 +2822,27 @@ export function mountGuideEngine() {
                 _secObs.unobserve(sec);
                 continue;
               }
-              const near = ent.boundingClientRect.top < vh + 3600;
-              if ((near || !_isFastScrolling) && sec.dataset?.chunk) {
+              const near = ent.boundingClientRect.top < vh + 5600;
+              if (sec.dataset?.chunk) {
                 prefetchSectionChunk(sec.dataset.chunk);
               }
-              if (_isFastScrolling) {
+              if (!near && _isFastScrolling) continue;
+              if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) {
                 continue;
               }
-              if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) {
+              // The observer runs after layout. A large wheel delta can bring the
+              // next chapter on screen before another queued frame gets to run.
+              if (
+                !prepared &&
+                _isFastScrolling &&
+                lastScrollDelta > vh &&
+                ent.boundingClientRect.top >= vh &&
+                ent.boundingClientRect.top < vh + lastScrollDelta &&
+                sec.dataset.chunk &&
+                getCachedSectionChunkSync(sec.dataset.chunk) !== null
+              ) {
+                prepared = true;
+                hydrateSection(sec, { fromDrain: true }).catch(() => {});
                 continue;
               }
               _enqueueSectionHydrate(sec);
@@ -2799,7 +2851,23 @@ export function mountGuideEngine() {
           { rootMargin: '6400px 0px' },
         )
       : null;
+  // Give the network a second input interval on large flings. Only warm
+  // chapter data here, leaving the DOM and artwork to the nearer observers.
+  const chapterWarmup =
+    'IntersectionObserver' in window && !navigator.connection?.saveData
+      ? new IntersectionObserver(
+          (entries, observer) => {
+            for (const { target, isIntersecting } of entries) {
+              if (!isIntersecting) continue;
+              if (target.dataset.chunk) prefetchSectionChunk(target.dataset.chunk);
+              observer.unobserve(target);
+            }
+          },
+          { rootMargin: '0px 0px 14000px' },
+        )
+      : null;
   document.querySelectorAll('section.lazy-sec').forEach((sec) => {
+    if (sec.id.startsWith('ch-')) chapterWarmup?.observe(sec);
     viewportObserver?.observe(sec);
     if (_secObs) {
       _secObs.observe(sec);
@@ -3031,7 +3099,7 @@ export function mountGuideEngine() {
         im && im.t && !lbl.includes(im.t) ? `<div class="mt-0.5 text-slate-200">${esc(ttl)}</div>` : ''
       }${
         sub ? `<div class="mt-[3px] text-[#a5f3fc] text-[10.5px]">${esc(sub)}</div>` : ''
-      }<div class="mt-0.5 text-[10px] text-[#67e8f9] font-extrabold">Click to open interior map&nbsp;→</div>`;
+      }<div class="mt-0.5 text-[10px] text-[#67e8f9] font-extrabold">${im?.ba ? 'Jump to gym layout' : 'Click to open interior map'}&nbsp;→</div>`;
     }
     const warpLbl = lbl.replace(/^[→←↑↓➜]\s*/, '');
     return `<b>➜ Exit / Warp:</b> ${esc(warpLbl)}${
@@ -3041,6 +3109,7 @@ export function mountGuideEngine() {
     }`;
   }
 
+  const OLD_NIMBASA_GYM = 585;
   const atlasActiveVar = {};
   function getActiveMapPins(zid) {
     const m = MAPS_META[String(zid)];
@@ -3447,7 +3516,7 @@ export function mountGuideEngine() {
       .join('')}`;
   }
 
-  function buildAtlasViewportHtml(zid) {
+  function buildAtlasViewportHtml(zid, inline = false) {
     const m = MAPS_META[String(zid)];
     if (!m) {
       return '';
@@ -3455,9 +3524,10 @@ export function mountGuideEngine() {
     const activeKey = atlasActiveVar[String(zid)] || String(zid);
     const src = getMapImg(activeKey) || getMapImg(m.ik || zid) || '';
     const pinsLayer = buildAtlasPinsLayerHtml(zid, getActiveMapPins(zid));
+    const size = inline ? ` style="--mw:${m.w}px;--mar:${m.w / m.h}"` : '';
     return (
-      `<div class="atlas-viewport">` +
-      `<img class="atlas-img" style="aspect-ratio:${m.w}/${m.h}" src="${src}" alt="${esc(m.t)}" width="${m.w}" height="${m.h}">${pinsLayer}</div>`
+      `<div class="atlas-viewport"${size}>` +
+      `<img class="atlas-img" ${inline ? `data-map="${zid}"` : 'fetchpriority="high"'} style="aspect-ratio:${m.w}/${m.h}" src="${src}" alt="${esc(m.t)}" width="${m.w}" height="${m.h}">${pinsLayer}</div>`
     );
   }
 
@@ -3633,6 +3703,12 @@ export function mountGuideEngine() {
     upgradeStaticRoutes(root, renderStaticCard).catch(() => {
       /* Atlas key wiring is best-effort; map pins still jump via jumpToAtlasPin. */
     });
+    // Older guide packs describe a direct climb and miss the return to 1F.
+    const directions = root.querySelector('#zone-32 .cp-gym .cp-steps');
+    if (directions && !directions.querySelector('a[href="#zone-29"]')) {
+      directions.innerHTML =
+        '<li>Ride the middle cocoon to 2F, then take the right one to 3F.</li><li>Jack’s cocoon drops you back to 1F. Enter Gary’s cocoon from the right, then the west cocoon from the left.</li><li><a href="#zone-29" class="ak-link">Follow the five rides to Burgh →</a></li>';
+    }
     upgradeMapActions(root);
     root.querySelectorAll('.atlas-filters, .atlas-jumpbar').forEach((el) => el.remove());
     root.querySelectorAll('.atlas-viewport').forEach((vp) => {
@@ -3641,6 +3717,11 @@ export function mountGuideEngine() {
       }
       const zid = vp.querySelector('img[data-map]')?.dataset.map;
       const pins = getActiveMapPins(zid);
+      if (Number(zid) === OLD_NIMBASA_GYM) {
+        vp.removeAttribute('onclick');
+        vp.removeAttribute('title');
+      }
+      if (!vp.hasAttribute('onclick')) vp.classList.add('cursor-default!');
       if (vp.hasAttribute('onclick')) {
         vp.insertAdjacentHTML(
           'afterbegin',
@@ -3791,7 +3872,7 @@ export function mountGuideEngine() {
     }
   }
 
-  function _applyAtlasZoom(scale, focusRx, focusRy) {
+  function _applyAtlasZoom(scale, pointer) {
     const mb = document.querySelector('#atlas-modal-body');
     if (!mb) {
       return;
@@ -3800,10 +3881,14 @@ export function mountGuideEngine() {
     if (!vp) {
       return;
     }
-    const prevW = vp.offsetWidth || _azBaseW * _azScale;
-    const prevH = vp.offsetHeight || 1;
-    const rx = typeof focusRx === 'number' ? focusRx : (mb.scrollLeft + mb.clientWidth / 2) / Math.max(1, prevW);
-    const ry = typeof focusRy === 'number' ? focusRy : (mb.scrollTop + mb.clientHeight / 2) / Math.max(1, prevH);
+    // The map can be centered on one axis and scrollable on the other.
+    // Measure its actual position so padding and auto margins never become pan.
+    const pane = mb.getBoundingClientRect();
+    const before = vp.getBoundingClientRect();
+    const x = pointer?.clientX ?? pane.left + mb.clientWidth / 2;
+    const y = pointer?.clientY ?? pane.top + mb.clientHeight / 2;
+    const rx = Math.max(0, Math.min(1, (x - before.left) / (before.width || 1)));
+    const ry = Math.max(0, Math.min(1, (y - before.top) / (before.height || 1)));
     _azScale = Math.max(0.5, Math.min(3.5, scale));
     const targetW = Math.round(_azBaseW * _azScale);
     vp.style.width = `${targetW}px`;
@@ -3813,15 +3898,10 @@ export function mountGuideEngine() {
     }
     _syncAtlasZoomBtns();
     layoutAtlasViewport(vp);
-    requestAnimationFrame(() => {
-      if (!vp.isConnected) {
-        return;
-      }
-      const newW = vp.offsetWidth || targetW;
-      const newH = vp.offsetHeight || prevH;
-      mb.scrollLeft = Math.max(0, Math.round(rx * newW - mb.clientWidth / 2));
-      mb.scrollTop = Math.max(0, Math.round(ry * newH - mb.clientHeight / 2));
-    });
+    // Commit the scroll position with the resize, before the next wheel event.
+    const after = vp.getBoundingClientRect();
+    mb.scrollLeft += after.left + rx * after.width - x;
+    mb.scrollTop += after.top + ry * after.height - y;
   }
 
   function stepAtlasZoom(delta) {
@@ -3844,7 +3924,7 @@ export function mountGuideEngine() {
     const borderX = viewport.offsetWidth - viewport.clientWidth;
     const borderY = viewport.offsetHeight - viewport.clientHeight;
     _azBaseW = Math.max(1, Math.floor(Math.min(width, ((height - borderY) * map.w) / map.h + borderX)));
-    _applyAtlasZoom(_azFitScale, 0.5, 0.5);
+    _applyAtlasZoom(_azFitScale);
   }
   function toggleModalAtlasLabels() {
     setMapLayer('labels', !_readMapLayers().labels);
@@ -3862,6 +3942,7 @@ export function mountGuideEngine() {
     if (!m) {
       return;
     }
+    if (navigateToGymLayout(zid, m)) return;
     _setAtlasInteriorMode(false);
     document.querySelector('#atlas-modal-ttl').textContent = m.t || 'Map Zoom';
     const amSub = document.querySelector('#atlas-modal-sub');
@@ -3960,17 +4041,7 @@ export function mountGuideEngine() {
       if (e.target.closest('.atlas-pin, button')) {
         return;
       }
-      const vp = mb.querySelector('.atlas-viewport');
-      let rx = 0.5;
-      let ry = 0.5;
-      if (vp) {
-        const r = vp.getBoundingClientRect();
-        if (r.width > 10 && r.height > 10) {
-          rx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-          ry = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-        }
-      }
-      _applyAtlasZoom(_azScale >= 1.65 ? _azFitScale : 1.75, rx, ry);
+      _applyAtlasZoom(_azScale >= 1.65 ? _azFitScale : 1.75, e);
     });
     mb.addEventListener(
       'wheel',
@@ -3979,17 +4050,7 @@ export function mountGuideEngine() {
           return;
         }
         e.preventDefault();
-        const vp = mb.querySelector('.atlas-viewport');
-        let rx = 0.5;
-        let ry = 0.5;
-        if (vp) {
-          const r = vp.getBoundingClientRect();
-          if (r.width > 10 && r.height > 10) {
-            rx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-            ry = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-          }
-        }
-        _applyAtlasZoom(_azScale * (e.deltaY < 0 ? 1.15 : 0.87), rx, ry);
+        _applyAtlasZoom(_azScale * (e.deltaY < 0 ? 1.15 : 0.87), e);
       },
       { passive: false },
     );
@@ -4049,7 +4110,7 @@ export function mountGuideEngine() {
   }
 
   // ---------------------------------------------------------------------------
-  // Building Interior Maps (modal-only): floors, doors, trainers & items legend
+  // Building interiors and inline gym layouts share pins, floors and legends.
   // ---------------------------------------------------------------------------
   const _AK_COLORS = {
     event: ['#f59e0b', '#0f172a'],
@@ -4110,7 +4171,7 @@ export function mountGuideEngine() {
     }
   }
 
-  function _akRowHtml(p, idx, kind, sub, onclickJs) {
+  function _akRowHtml(p, idx, kind, sub, onclickJs, gymZone) {
     const [bg, fg] = _AK_COLORS[kind] || _AK_COLORS.warp;
     const lbl = cleanPin(p.l || '');
     const code = p.c ? `<span class="ak-code" style="background:${bg};color:${fg}">${esc(p.c)}</span>` : '';
@@ -4133,8 +4194,9 @@ export function mountGuideEngine() {
     const cls = oc ? 'ak-row ak-jump' : 'ak-row';
     const title = oc ? `<span class="ak-link"><b>${esc(lbl)}</b></span>` : `<b>${esc(lbl)}</b>`;
     const subEl = sub ? `<span class="ak-sub">${esc(cleanPin(sub))}</span>` : '';
+    const hover = gymZone ? `hiZonePin(${gymZone},${idx}` : `hiModalPin(${idx}`;
     return (
-      `<div class="${cls}" onmouseenter="hiModalPin(${idx},true)" onmouseleave="hiModalPin(${idx},false)"${oc ? ` onclick="${oc}"` : ''}>` +
+      `<div class="${cls}" onmouseenter="${hover},true)" onmouseleave="${hover},false)"${oc ? ` onclick="${oc}"` : ''}>` +
       `${code}${ic}<div>${title}${subEl}</div></div>`
     );
   }
@@ -4186,7 +4248,7 @@ export function mountGuideEngine() {
         if (atlasPinIsClickable(zid, idx, p)) {
           oc = `jumpToAtlasPin(${zid},${idx})`;
         }
-        rows.push(_akRowHtml(p, idx, kind, sub, oc));
+        rows.push(_akRowHtml(p, idx, kind, sub, oc, m.ba ? zid : undefined));
       });
       if (rows.length > 0) {
         secs.push(
@@ -4222,13 +4284,53 @@ export function mountGuideEngine() {
     return h;
   }
 
+  // Old Nimbasa already has a generated walkthrough spread.
+  function navigateToGymLayout(zid, map) {
+    if (!map.ba && Number(zid) !== OLD_NIMBASA_GYM) return false;
+    if (isModalOpen(document.querySelector('#guide-modal'))) closeGuideModal({ animate: false });
+    scrollToMapTarget(`zone-${zid}`);
+    return true;
+  }
+
+  function insertGymLayouts(fragment) {
+    const leaders = fragment.querySelectorAll('.boss-spread[id^="boss-"]');
+    if (!leaders.length) return;
+    const maps = Object.entries(MAPS_META);
+    for (const leader of leaders) {
+      for (const [zone, map] of maps) {
+        if (map.ba !== leader.id) continue;
+        const zid = Number(zone);
+        const floors = _interiorNavHtml(zid);
+        const portrait = map.w < map.h * 1.15;
+        const layout = portrait ? 'rs-body-port' : 'rs-body-land';
+        const width = Math.min(map.w, (720 * map.w) / map.h);
+        const body =
+          zid === 29
+            ? casteliaGymRoute()
+            : `<div class="rs-body ${layout}" style="--port-w:${width}px">
+                 <div class="atlas-stage-col">${buildAtlasViewportHtml(zid, true)}</div>
+                 <div class="atlas-key">${buildInteriorKeyHtml(zid)}</div>
+               </div>`;
+        leader.insertAdjacentHTML(
+          'beforebegin',
+          replaceUiEmojis(
+            `<article class="route-spread mb-3.5" id="zone-${zid}" data-zid="${zid}">
+             <div class="rs-main-sec">
+               <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
+                 <a class="bt-orig-link ak-link" href="#${leader.id}">Gym Leader →</a>
+               </div>
+               ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
+               ${body}
+             </div>
+           </article>`,
+          ),
+        );
+      }
+    }
+  }
+
   function _interiorFooterHtml(zid, m) {
     const acts = [];
-    if (m.ba) {
-      acts.push(
-        `<button type="button" class="gm-walk-btn" onclick="closeAtlasZoom({ animate: false });scrollToMapTarget('${esc(m.ba)}')" title="Jump to the Gym Leader in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Gym Leader</span><span class="gm-walk-arr" aria-hidden="true">→</span></button>`,
-      );
-    }
     if (m.pz && MAPS_META[String(m.pz)]) {
       acts.push(
         `<button type="button" class="gm-walk-btn is-sec" onclick="exitInteriorMap(${zid})"><span class="gm-walk-arr is-back" aria-hidden="true">←</span><span>${esc(m.pt || 'Back to map')}</span></button>`,
@@ -4250,6 +4352,7 @@ export function mountGuideEngine() {
     if (!m) {
       return;
     }
+    if (navigateToGymLayout(zid, m)) return;
     hideAtlasTip();
     const modal = document.querySelector('#atlas-modal');
     const wasOpen = isModalOpen(modal);
@@ -4275,9 +4378,6 @@ export function mountGuideEngine() {
     const mb = document.querySelector('#atlas-modal-body');
     mb.dataset.zid = String(zid);
     mb.dataset.interior = '1';
-    // Size the split before the image decodes. An empty, shrink-to-fit
-    // viewport can otherwise feed a one-pixel width back into Fit.
-    modal.style.setProperty('--floor-width', `${m.w + 346}px`);
     mb.innerHTML = `<div class="atlas-stage-shell">${buildAtlasViewportHtml(zid)}</div>`;
     if (!wasOpen) {
       modal.className = 'atlas-modal is-open';
@@ -5089,9 +5189,17 @@ export function mountGuideEngine() {
       const isSpec =
         /^[⭐🎁🤝🟣💎⚡✨🌿🥚🌌🧬👑☄🌺🪞⚔🎵🏺☀🌙🛡🎭🌟]/u.test(s) ||
         /^(?:Static|Gift|Trade|Grotto|Hidden Grotto|Starter|Boss)/i.test(s);
+      const chip = (content) => {
+        const classes = `gm-loc-chip${isSpec ? ' gm-loc-special' : ''}${linkCls}`;
+        return anc
+          ? `<button type="button" class="${classes}"${jumpAttr}${tipAttr}>${content}</button>`
+          : `<span class="${classes}"${tipAttr}>${content}</span>`;
+      };
       const parts = s.split(/\s+[ - –]\s+/);
       if (parts.length >= 2) {
-        return `<span class="gm-loc-chip${isSpec ? ' gm-loc-special' : ''}${linkCls}"${jumpAttr}${tipAttr}><b>${esc(parts[0])}</b> <span class="gm-loc-meta text-[10.5px] text-sky-700 font-bold min-w-0">${esc(parts.slice(1).join(' · '))}</span></span>`;
+        return chip(
+          `<b>${esc(parts[0])}</b> <span class="gm-loc-meta text-[10.5px] text-sky-700 font-bold min-w-0">${esc(parts.slice(1).join(' · '))}</span>`,
+        );
       }
       const m =
         !isSpec &&
@@ -5099,9 +5207,11 @@ export function mountGuideEngine() {
           s,
         );
       if (m) {
-        return `<span class="gm-loc-chip${linkCls}"${jumpAttr}${tipAttr}><b>${esc(m[1])}</b> <span class="gm-loc-meta text-[10.5px] text-sky-700 font-bold min-w-0">${esc(m[2])}</span></span>`;
+        return chip(
+          `<b>${esc(m[1])}</b> <span class="gm-loc-meta text-[10.5px] text-sky-700 font-bold min-w-0">${esc(m[2])}</span>`,
+        );
       }
-      return `<span class="gm-loc-chip${isSpec ? ' gm-loc-special' : ''}${linkCls}"${jumpAttr}${tipAttr}>${esc(s)}</span>`;
+      return chip(`${esc(s)}`);
     };
     if (p.lc.length > 0) {
       locHtml = `<div class="gm-chip-wrap">${p.lc.map(fmtLocChip).join('')}</div>`;
@@ -5310,15 +5420,16 @@ export function mountGuideEngine() {
         : '';
       return `<tr class="clk-row ${isNew ? 'ls-new' : ''}" data-move-link="${mid}"><td>${srcHtml}</td><td><b>${esc(mv[0])}</b>${stabTag}${tag}</td><td>${tpill(mv[1])}</td><td>${catImg(mv[2])}</td><td>${bp}</td><td>${acc}</td><td>${pp}</td></tr>`;
     };
-    const lsRows = p.ls
-      .map((x) => {
-        const lv = x[0] === 0 ? 'Evo' : x[0] === 1 ? 'Lv&nbsp;1' : 'Lv&nbsp;' + x[0];
-        return _fmtMoveRow(`<b>${lv}</b>`, x[1], x[2]);
-      })
-      .join('');
+    const lsRows = () =>
+      p.ls
+        .map((x) => {
+          const lv = x[0] === 0 ? 'Evo' : x[0] === 1 ? 'Lv&nbsp;1' : 'Lv&nbsp;' + x[0];
+          return _fmtMoveRow(`<b>${lv}</b>`, x[1], x[2]);
+        })
+        .join('');
     const tmEntries = [...p.tm.map((b) => TM_STD[b]).filter(Boolean), ...p.xt.map((b) => TM_EXT[b]).filter(Boolean)];
     const mvCols = window.innerWidth <= 720 ? 6 : 7;
-    const tmRows =
+    const tmRows = () =>
       tmEntries.length > 0
         ? tmEntries
             .map((t) =>
@@ -5331,7 +5442,7 @@ export function mountGuideEngine() {
             .join('')
         : `<tr><td colspan="${mvCols}" class="dex-mv-empty">No compatible TMs recorded for this form.</td></tr>`;
     const eggList = p.eg || [];
-    const eggRows =
+    const eggRows = () =>
       eggList.length > 0
         ? eggList.map((m) => _fmtMoveRow('<span class="dex-egg-src">Egg</span>', m, 0)).join('')
         : `<tr><td colspan="${mvCols}" class="dex-mv-empty">No Egg / DexNav moves recorded for this form.</td></tr>`;
@@ -5340,7 +5451,7 @@ export function mountGuideEngine() {
     const tutorsDb = getTutorsSync();
     const tutorById = tutorsDb ? new Map(tutorsDb.tutors.map((t) => [t.id, t])) : null;
     const monTutorIds = tutorsDb && tutorsDb.byMon && tutorsDb.byMon[String(p.i)] ? tutorsDb.byMon[String(p.i)] : [];
-    const tutorRows =
+    const tutorRows = () =>
       monTutorIds.length > 0
         ? monTutorIds
             .map((mid) => {
@@ -5549,7 +5660,7 @@ export function mountGuideEngine() {
     const bodyHtml = `<div class="dex-sheet">
     <div class="dex-entry-bar [grid-column:1_/_-1] relative grid grid-cols-[auto_1fr] gap-3 items-center bg-slate-50 [border:1px_solid_#cbd5e1] rounded-[10px] py-[9px] px-3 shrink-0">
       <button type="button" class="dex-spr-box dex-spr-toggle${initShiny ? ' shiny-box' : ''}" id="dex-hero-spr-btn" data-mon-name="${esc(p.n)}" data-mon-key="${esc(p.s || '')}" data-shiny="${initShiny ? '1' : '0'}" onclick="toggleDexModalShiny(this)" title="Click to toggle Shiny / Normal sprite" aria-pressed="${initShiny ? 'true' : 'false'}">
-        <div class="dex-spr-stage w-22 h-20 flex items-center justify-center overflow-hidden shrink-0"><img id="dex-hero-spr-img" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"><canvas id="dex-hero-spr-cvs" class="dex-spr-cvs" hidden></canvas></div>
+        <div class="dex-spr-stage w-22 h-20 flex items-center justify-center overflow-hidden shrink-0"><img id="dex-hero-spr-img" fetchpriority="high" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"><canvas id="dex-hero-spr-cvs" class="dex-spr-cvs" hidden></canvas></div>
         <span class="dex-spr-lbl inline-flex items-center justify-center gap-[3px] h-4 leading-[16px] text-[9.5px] font-black uppercase tracking-[.05em] text-slate-600 shrink-0" id="dex-hero-spr-lbl">${initShiny ? '✨ Shiny' : 'Normal'}</span>
       </button>
       <div class="dex-entry-main min-w-0 flex flex-col gap-[3px]">
@@ -5587,10 +5698,10 @@ export function mountGuideEngine() {
           <div class="sc-shell sc-shell-flush dex-ls-sc" data-sc-for="ls">
             <div class="ls-wrap dex-ls-wrap sc-mask-y">
               ${actPaneHtml}
-              <table class="ls-tbl dex-mv-pane${effTab === 'ls' ? ' active' : ''}" data-mv-pane="ls"><tbody>${lsRows}</tbody></table>
-              <table class="ls-tbl dex-mv-pane${effTab === 'tm' ? ' active' : ''}" data-mv-pane="tm"><tbody>${tmRows}</tbody></table>
-              <table class="ls-tbl dex-mv-pane${effTab === 'tutor' ? ' active' : ''}" data-mv-pane="tutor"><tbody>${tutorRows}</tbody></table>
-              <table class="ls-tbl dex-mv-pane${effTab === 'egg' ? ' active' : ''}" data-mv-pane="egg"><tbody>${eggRows}</tbody></table>
+              <table class="ls-tbl dex-mv-pane${effTab === 'ls' ? ' active' : ''}" data-mv-pane="ls"><tbody>${effTab === 'ls' ? lsRows() : ''}</tbody></table>
+              <table class="ls-tbl dex-mv-pane${effTab === 'tm' ? ' active' : ''}" data-mv-pane="tm"><tbody>${effTab === 'tm' ? tmRows() : ''}</tbody></table>
+              <table class="ls-tbl dex-mv-pane${effTab === 'tutor' ? ' active' : ''}" data-mv-pane="tutor"><tbody>${effTab === 'tutor' ? tutorRows() : ''}</tbody></table>
+              <table class="ls-tbl dex-mv-pane${effTab === 'egg' ? ' active' : ''}" data-mv-pane="egg"><tbody>${effTab === 'egg' ? eggRows() : ''}</tbody></table>
               ${evoPaneHtml}
               ${formsPaneHtml}
               ${findPaneHtml}
@@ -5601,7 +5712,16 @@ export function mountGuideEngine() {
       </div>
     </div>
   </div>`;
-    return { body: bodyHtml, foot: infoboxHtml, activeTab: effTab };
+    const anchor = tm?.kind === 'static' ? staticGuideAnchor(p.lc || [], tm.lv, tm.md, getIdMapSync()) : '';
+    const jump = anchor
+      ? `<div class="gm-modal-foot"><div class="gm-foot-acts inline-flex items-center ml-auto"><button type="button" class="gm-walk-btn" data-guide-jump="${esc(anchor)}"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Jump to encounter</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
+      : '';
+    return {
+      body: bodyHtml,
+      foot: infoboxHtml + jump,
+      activeTab: effTab,
+      renderRows: { ls: lsRows, tm: tmRows, tutor: tutorRows, egg: eggRows },
+    };
   }
 
   // =========================================================================
@@ -5652,10 +5772,29 @@ export function mountGuideEngine() {
     pendingModal = null;
   }
 
+  // Search owns only the request it started. A later selection may replace it.
+  /** @param {() => void} settled */
+  function observePendingModal(settled) {
+    const request = pendingModal;
+    if (!request) {
+      settled();
+      return;
+    }
+    const unsubscribe = request.addObserver(settled);
+    return () => {
+      unsubscribe();
+      if (pendingModal === request) cancelPendingModal();
+    };
+  }
+
   /** @param {() => void} open */
-  function prepareModal(open, { trainers = false, sprites = false, extras = false } = {}) {
+  function prepareModal(
+    open,
+    { indexOnly = false, trainers = false, sprites = false, extras = false, anchors = false } = {},
+  ) {
     cancelPendingModal();
-    const jobs = [loadCore, loadDex];
+    const jobs = [loadCore, indexOnly ? loadDexIndex : loadDex];
+    if (anchors) jobs.push(optional(ensureIdMapLoaded));
     if (trainers) {
       jobs.push(loadTrMons);
     }
@@ -5768,7 +5907,7 @@ export function mountGuideEngine() {
     // Reset scroll AFTER opening so live scrollbox resets reliably across Chrome, Safari & iOS
     _resetModalScroll(gm, gmBody, targetTop);
     // Sync scroll shadows synchronously BEFORE first paint (no fade-in on initial open or form switch!)
-    if (gmBody) {
+    if (gmBody && mtype !== 'dex') {
       syncScrollEdgeFades(gmBody);
     }
     _restorePaneScroll();
@@ -6017,6 +6156,9 @@ export function mountGuideEngine() {
     });
   }
 
+  // Bind deferred rows to the sheet that owns them. Back navigation and form
+  // switches replace the sheet, so an old renderer can never fill a new one.
+  const deferredRows = new WeakMap();
   function switchDexMvTab(btn, tab) {
     const colR = btn?.closest('.dex-col-r');
     if (!colR) {
@@ -6030,6 +6172,10 @@ export function mountGuideEngine() {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     colR.querySelectorAll('.dex-mv-pane').forEach((p) => {
+      if (p.dataset.mvPane === tab && deferredRows.has(p)) {
+        p.tBodies[0].innerHTML = replaceUiEmojis(deferredRows.get(p)());
+        deferredRows.delete(p);
+      }
       p.classList.toggle('active', p.dataset.mvPane === tab);
     });
     const headBar = colR.querySelector('.ls-head-bar');
@@ -6146,6 +6292,7 @@ export function mountGuideEngine() {
       anchorId.startsWith('app-') ||
       anchorId.startsWith('boss-') ||
       anchorId.startsWith('enc-card-') ||
+      anchorId.startsWith('static-') ||
       anchorId.startsWith('gift-') ||
       anchorId === 'vol-ref';
     scrollToAnchor(anchorId, {
@@ -6692,16 +6839,21 @@ export function mountGuideEngine() {
       .join('');
   }
 
+  // Team cards and Mega Stone previews only need stats, types and the sprite key.
+  function summaryFor(id) {
+    return DEX_BY_I[id] ?? DEX_IDX.find((entry) => entry.i === Number(id));
+  }
+
   function openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight) {
     if (!keepShellHeight) {
       _trmLockedShellH = 0;
     }
-    if (!coreReady || !trMonsReady || !dexReady) {
+    if (!coreReady || !trMonsReady || !dexIdxReady) {
       prepareModal(
         () => {
           openTrainerModal(tid, highlightTmk, restoreScroll, keepShellHeight);
         },
-        { trainers: true },
+        { trainers: true, indexOnly: true },
       );
       return;
     }
@@ -6721,7 +6873,7 @@ export function mountGuideEngine() {
 
     const allMons = getTrainerMons();
     const keys = (tr.k || []).filter((k) => allMons[k]);
-    const mons = keys.map((k) => ({ k, tm: getScaledMon(allMons[k], activeDiff), p: DEX_BY_I[allMons[k].i] }));
+    const mons = keys.map((k) => ({ k, tm: getScaledMon(allMons[k], activeDiff), p: summaryFor(allMons[k].i) }));
     const stages = trainerStages(Number(tid), activeDiff);
     const selectedStage = trainerProgress.get(Number(tid));
     const aces = stages.map((row) => Math.max(...keys.map((k) => getScaledMon(allMons[k], activeDiff, row.id).lv)));
@@ -7018,7 +7170,7 @@ export function mountGuideEngine() {
       (isShiny ? getShinyImg(monKey) || MON_IMG[monKey] : MON_IMG[monKey]) ||
       'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     if (img) {
-      img.src = fallbackUri;
+      if (img.getAttribute('src') !== fallbackUri) img.src = fallbackUri;
       img.alt = monName + (isShiny ? ' Shiny' : '');
     }
     const tok = ++_dexAnimToken;
@@ -7078,11 +7230,13 @@ export function mountGuideEngine() {
    * opts: { lv, zone, place, kind, cat, hint, title }
    */
   function openStaticEncounterModal(pidx, opts, restoreScroll) {
-    ensureShinyPackLoaded().catch(() => {});
-    if (!coreReady || !dexReady) {
-      prepareModal(() => {
-        openStaticEncounterModal(pidx, opts, restoreScroll);
-      });
+    if (!coreReady || !dexReady || (!getIdMapSync() && !opts?.anchorsTried)) {
+      prepareModal(
+        () => {
+          openStaticEncounterModal(pidx, { ...opts, anchorsTried: true }, restoreScroll);
+        },
+        { anchors: true, extras: true },
+      );
       return;
     }
     const p = DEX_BY_I[pidx];
@@ -7116,7 +7270,7 @@ export function mountGuideEngine() {
       isEgg: o.kind === 'egg' || Boolean(o.isEgg),
       cat,
     };
-    openDexModal(p.i, '', restoreScroll, payload);
+    openDexModal(p.i, '', restoreScroll, payload, o.anchorsTried);
   }
 
   const showStaticChoices = (zid, pinIdx, choices) => {
@@ -7150,9 +7304,12 @@ export function mountGuideEngine() {
 
   function openStaticFromAtlasPin(zid, pinIdx) {
     if (!coreReady || !dexReady) {
-      prepareModal(() => {
-        openStaticFromAtlasPin(zid, pinIdx);
-      });
+      prepareModal(
+        () => {
+          openStaticFromAtlasPin(zid, pinIdx);
+        },
+        { anchors: true, extras: true },
+      );
       return;
     }
     const pins = getActiveMapPins(zid);
@@ -7357,7 +7514,7 @@ export function mountGuideEngine() {
     return { lv: lv || 1, nat: nat || 'Hardy', ab, item, loc, ivRaw };
   }
 
-  function openTradeMonFromEl(el, restoreScroll) {
+  function openTradeMonFromEl(el, restoreScroll, triedExtras = false) {
     if (!el) {
       return;
     }
@@ -7366,9 +7523,12 @@ export function mountGuideEngine() {
       return;
     }
     if (!coreReady || !dexReady) {
-      prepareModal(() => {
-        openTradeMonFromEl(el, restoreScroll);
-      });
+      prepareModal(
+        () => {
+          openTradeMonFromEl(el, restoreScroll, true);
+        },
+        { extras: true },
+      );
       return;
     }
     const p = DEX_BY_I[pidx];
@@ -7384,32 +7544,37 @@ export function mountGuideEngine() {
     const st = calcTradeStats(bs, iv, ev, lv, pi, mi);
     const mvs = movesAtLevel(p.ls, lv);
     const where = loc || 'In-Game Trade';
-    openDexModal(p.i, '', restoreScroll, {
-      kind: 'trade',
-      i: p.i,
-      n: p.n,
-      lv,
-      nat,
-      pi,
-      mi,
-      iv,
-      ev,
-      bs,
-      st,
-      ab: ab || (p.ab && p.ab[0]) || '',
-      it: item || '',
-      itKey: (item || '').toLowerCase().replaceAll(/[^a-z0-9]/g, ''),
-      mvs,
-      tr: where,
-      md: `Trade · Lv ${lv}`,
-      title: 'In-Game Trade',
-      cat: 'In-Game Trade',
-      hint: where,
-    });
+    openDexModal(
+      p.i,
+      '',
+      restoreScroll,
+      {
+        kind: 'trade',
+        i: p.i,
+        n: p.n,
+        lv,
+        nat,
+        pi,
+        mi,
+        iv,
+        ev,
+        bs,
+        st,
+        ab: ab || (p.ab && p.ab[0]) || '',
+        it: item || '',
+        itKey: (item || '').toLowerCase().replaceAll(/[^a-z0-9]/g, ''),
+        mvs,
+        tr: where,
+        md: `Trade · Lv ${lv}`,
+        title: 'In-Game Trade',
+        cat: 'In-Game Trade',
+        hint: where,
+      },
+      triedExtras,
+    );
   }
 
   function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false) {
-    ensureShinyPackLoaded().catch(() => {});
     const needExtras = !triedExtras && (!getTutorsSync() || !getWildHeldSync());
     if (!coreReady || !dexReady || (trMonKey && !trMonsReady) || needExtras) {
       prepareModal(
@@ -7467,12 +7632,15 @@ export function mountGuideEngine() {
       renderDexNavBars(p, tm),
       sheet.foot,
     );
+    for (const pane of gm.querySelectorAll('table[data-mv-pane]:not(.active)')) {
+      const render = sheet.renderRows[pane.dataset.mvPane];
+      if (render) deferredRows.set(pane, render);
+    }
     const heroSprBtn = document.querySelector('#dex-hero-spr-btn');
     if (heroSprBtn) {
       _applyDexHeroSprite(heroSprBtn, Boolean(tm?.sh));
     }
     balanceDexSheetCols();
-    requestAnimationFrame(balanceDexSheetCols);
   }
 
   const _DEX_FORM_SUFFIX = {
@@ -7499,13 +7667,62 @@ export function mountGuideEngine() {
     const spr = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     const typeBadges = (p.t || []).map(tpill).join('');
     return (
-      `<div class="gm-mon-tile flex items-center gap-2 [padding:6px_9px_6px_6px] bg-white [border:1px_solid_#e2e8f0] rounded-[8px] cursor-pointer min-w-0 [transition:border-color_.13s,_background_.13s,_transform_.12s]" data-dex="${p.i}" data-q="${esc(dispNm.toLowerCase())}"${extraAttr || ''}>` +
+      `<div role="button" tabindex="0" data-keyboard-action class="gm-mon-tile flex items-center gap-2 [padding:6px_9px_6px_6px] bg-white [border:1px_solid_#e2e8f0] rounded-[8px] cursor-pointer min-w-0 [transition:border-color_.13s,_background_.13s,_transform_.12s]" data-dex="${p.i}" data-q="${esc(dispNm.toLowerCase())}"${extraAttr || ''}>` +
       `<img class="gm-tile-spr w-8.5 h-8.5 object-contain [image-rendering:pixelated] shrink-0" src="${spr}" alt="${esc(dispNm)}" decoding="sync">` +
       `<div class="gm-mon-tile-info">` +
       `<div class="gm-mon-tile-top flex items-center justify-between gap-[5px] min-w-0"><span class="gm-mon-tile-nm" title="${esc(dispNm)}">${esc(dispNm)}</span>${metaBadgeHtml || ''}</div>` +
       `<div class="gm-mon-tile-sub flex items-center gap-[3px] text-[10.5px] font-bold text-sky-700">${typeBadges}</div>` +
       `</div></div>`
     );
+  }
+  // Search the complete dataset, but only build sprites and type badges near the viewport.
+  const tileBatch = 48;
+  const tileFilters = new WeakMap();
+  function tileMarkup({ p, badge, tab }) {
+    return _gmMonTileHtml(p, badge, ` data-gm-item="1" data-gm-tab="${tab}"`);
+  }
+  function firstTiles(rows, tab) {
+    return rows
+      .filter((row) => tab === 'all' || row.tab === tab)
+      .slice(0, tileBatch)
+      .map(tileMarkup)
+      .join('');
+  }
+  function bindTileGrid(rows) {
+    const grid = document.querySelector('#gm-body .gm-mon-grid');
+    if (!grid) return;
+    const root = grid.closest('.gm-comp-sec');
+    const empty = grid.querySelector('.gm-empty-state');
+    let matches = rows.filter((row) => root.dataset.activeTab === 'all' || root.dataset.activeTab === row.tab);
+    let count = grid.childElementCount - 1;
+    const append = () => {
+      if (count >= matches.length) return;
+      const batch = matches.slice(count, count + tileBatch);
+      empty.insertAdjacentHTML('beforebegin', batch.map(tileMarkup).join(''));
+      count += batch.length;
+      _updateOneScrollEdge(grid);
+    };
+    grid.addEventListener(
+      'scroll',
+      () => {
+        if (grid.scrollHeight - grid.scrollTop < grid.clientHeight * 2) append();
+      },
+      { passive: true },
+    );
+    grid.addEventListener('focusin', (event) => {
+      if (event.target.closest('.gm-mon-tile')?.nextElementSibling === empty) append();
+    });
+    tileFilters.set(root, (query) => {
+      const tab = root.dataset.activeTab;
+      matches = rows.filter(
+        (row) => (tab === 'all' || row.tab === tab) && (!query || _displayDexName(row.p).toLowerCase().includes(query)),
+      );
+      grid.replaceChildren(empty);
+      empty.hidden = matches.length !== 0;
+      grid.scrollTop = 0;
+      count = 0;
+      append();
+    });
   }
   function _gmFilterList(inp) {
     const root = inp?.closest('.gm-comp-sec');
@@ -7515,6 +7732,10 @@ export function mountGuideEngine() {
     const q = String(inp.value || '')
       .trim()
       .toLowerCase();
+    if (tileFilters.has(root)) {
+      tileFilters.get(root)(q);
+      return;
+    }
     const activeTab = root.dataset.activeTab || 'all';
     const items = root.querySelectorAll('[data-gm-item]');
     let shown = 0;
@@ -7549,6 +7770,10 @@ export function mountGuideEngine() {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     const inp = root.querySelector('.gm-search-inp');
+    if (!inp && tileFilters.has(root)) {
+      tileFilters.get(root)('');
+      return;
+    }
     if (inp) {
       _gmFilterList(inp);
     } else {
@@ -7592,10 +7817,13 @@ export function mountGuideEngine() {
   }
 
   function openItemModal(itemKey, restoreScroll) {
-    if (!coreReady || !dexReady) {
-      prepareModal(() => {
-        openItemModal(itemKey, restoreScroll);
-      });
+    if (!coreReady || !dexIdxReady) {
+      prepareModal(
+        () => {
+          openItemModal(itemKey, restoreScroll);
+        },
+        { indexOnly: true },
+      );
       return;
     }
     const ik = String(itemKey || '')
@@ -7618,8 +7846,8 @@ export function mountGuideEngine() {
           : `<span class="gm-meta-pill is-price">₽${prRx.toLocaleString()}</span>`
         : '<span class="gm-meta-pill is-muted">World / Event Only</span>';
     let extraHtml = '';
-    if (megaPidx && DEX_BY_I[megaPidx]) {
-      const mp = DEX_BY_I[megaPidx];
+    const mp = megaPidx && summaryFor(megaPidx);
+    if (mp) {
       const mUri = MON_IMG[mp.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       extraHtml +=
         `<div class="gm-mega-card flex items-center justify-between gap-3 shrink-0 [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1px_solid_#f59e0b] rounded-[11px] py-2.5 px-3.5 mb-0 cursor-pointer [transition:transform_.13s,_box-shadow_.13s]" data-dex="${mp.i}">` +
@@ -7892,45 +8120,22 @@ export function mountGuideEngine() {
       .filter(Boolean)
       .join('');
 
-    const lvTiles = pack.lv
-      .map(([p, lv]) => {
-        const lvS = lv === 0 ? 'Evo' : `Lv ${lv}`;
-        const hideAttr = defTab === 'lv' ? '' : ' hidden';
-        return _gmMonTileHtml(
-          p,
-          `<span class="gm-lv-tag${lv === 0 ? ' is-evo' : ''}">${lvS}</span>`,
-          ` data-gm-item="1" data-gm-tab="lv"${hideAttr}`,
-        );
-      })
-      .join('');
-    const tmTiles = pack.tm
-      .map(([p, code]) => {
-        const hideAttr = defTab === 'tm' ? '' : ' hidden';
-        return _gmMonTileHtml(
-          p,
-          `<span class="gm-lv-tag is-tm">${esc(code)}</span>`,
-          ` data-gm-item="1" data-gm-tab="tm"${hideAttr}`,
-        );
-      })
-      .join('');
-    const eggTiles = pack.egg
-      .map((p) => {
-        const hideAttr = defTab === 'egg' ? '' : ' hidden';
-        return _gmMonTileHtml(
-          p,
-          `<span class="gm-lv-tag is-egg">Egg</span>`,
-          ` data-gm-item="1" data-gm-tab="egg"${hideAttr}`,
-        );
-      })
-      .join('');
-
+    const learners = [
+      ...pack.lv.map(([p, lv]) => ({
+        p,
+        tab: 'lv',
+        badge: `<span class="gm-lv-tag${lv === 0 ? ' is-evo' : ''}">${lv === 0 ? 'Evo' : 'Lv ' + lv}</span>`,
+      })),
+      ...pack.tm.map(([p, code]) => ({ p, tab: 'tm', badge: `<span class="gm-lv-tag is-tm">${esc(code)}</span>` })),
+      ...pack.egg.map((p) => ({ p, tab: 'egg', badge: '<span class="gm-lv-tag is-egg">Egg</span>' })),
+    ];
     const learnersSec = totalAny
       ? `<div class="gm-comp-sec" data-active-tab="${defTab}">` +
         `<div class="gm-comp-toolbar flex items-center justify-between gap-2 flex-wrap shrink-0">` +
         `<div class="gm-seg-bar" role="tablist">${tabBtns}</div>` +
         `<input type="search" class="gm-search-inp" placeholder="Filter Pokémon…" oninput="_gmFilterList(this)" aria-label="Filter compatible Pokémon">` +
         `</div>` +
-        `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${lvTiles}${tmTiles}${eggTiles}<div class="gm-empty-state" hidden>No matching Pokémon found.</div></div></div>` +
+        `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${firstTiles(learners, defTab)}<div class="gm-empty-state" hidden>No matching Pokémon found.</div></div></div>` +
         `</div>`
       : `<div class="gm-empty-box py-4 px-3.5 rounded-[10px] [border:1px_dashed_#cbd5e1] bg-slate-50 text-[12.5px] text-slate-500 text-center">Signature / Tutor-only move  -  not learned via standard Level-Up, TM, or Egg.</div>`;
 
@@ -7950,15 +8155,16 @@ export function mountGuideEngine() {
       ? `<div class="gm-modal-foot"><span class="trm-foot-hint inline-flex items-center gap-1.5 min-w-0"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg><span>Taught via ${esc(tmLbl)}  -  click any Pokémon to inspect full learnset</span></span><div class="gm-foot-acts inline-flex items-center gap-1.5 shrink-0 ml-auto"><button type="button" class="gm-walk-btn" onclick="jumpToGuideAnchor('${esc(tmAnc)}')" title="Jump to ${esc(tmLbl)} in TM &amp; HM Directory"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>${esc(tmLbl)} Location</span><span class="gm-walk-arr" aria-hidden="true">→</span></button></div></div>`
       : '';
     _showGuideModal('MOVE COMPENDIUM', nm, body, { t: 'move', m: Number(mid) }, 'move', restoreScroll, '', mvFootHtml);
+    bindTileGrid(learners);
   }
 
   function openAbilityModal(abKey, restoreScroll, _sprTried) {
-    if (!coreReady || !dexReady || (!isSpritePackReady() && !_sprTried)) {
+    if (!coreReady || !dexIdxReady || (!isSpritePackReady() && !_sprTried)) {
       prepareModal(
         () => {
           openAbilityModal(abKey, restoreScroll, true);
         },
-        { sprites: true },
+        { sprites: true, indexOnly: true },
       );
       return;
     }
@@ -7974,7 +8180,7 @@ export function mountGuideEngine() {
     if (!bearers) {
       const seenSp = new Set();
       bearers = [];
-      for (const p of DEX) {
+      for (const p of DEX_IDX) {
         const abs = p.ab || [];
         const idx = abs.findIndex((a) => a?.toLowerCase().replaceAll(/[^a-z0-9]/g, '') === ak);
         if (idx === -1) {
@@ -7993,17 +8199,13 @@ export function mountGuideEngine() {
     const stdCnt = bearers.filter(([, isHa]) => !isHa).length;
     const haCnt = bearers.filter(([, isHa]) => isHa).length;
     const showFilterTabs = stdCnt > 0 && haCnt > 0;
-    const tiles = bearers
-      .map(([p, isHa]) =>
-        _gmMonTileHtml(
-          p,
-          isHa
-            ? '<span class="gm-ha-tag shrink-0 text-[9px] font-black py-px px-[5px] rounded-[5px] bg-[#ede9fe] text-[#6d28d9] [border:1px_solid_#c4b5fd]">HA</span>'
-            : '',
-          ` data-gm-item="1" data-gm-tab="${isHa ? 'ha' : 'std'}"`,
-        ),
-      )
-      .join('');
+    const tiles = bearers.map(([p, isHa]) => ({
+      p,
+      tab: isHa ? 'ha' : 'std',
+      badge: isHa
+        ? '<span class="gm-ha-tag shrink-0 text-[9px] font-black py-px px-[5px] rounded-[5px] bg-[#ede9fe] text-[#6d28d9] [border:1px_solid_#c4b5fd]">HA</span>'
+        : '',
+    }));
     const abLeft = showFilterTabs
       ? `<div class="gm-seg-bar" role="tablist">` +
         `<button type="button" class="gm-seg-btn active" role="tab" aria-selected="true" onclick="_gmSwitchCompTab(this,'all')">All <span>${bearers.length}</span></button>` +
@@ -8019,13 +8221,14 @@ export function mountGuideEngine() {
               ? `<input type="search" class="gm-search-inp" placeholder="Filter Pokémon…" oninput="_gmFilterList(this)" aria-label="Filter Pokémon with ability">`
               : ''
           }</div>` +
-          `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${tiles}<div class="gm-empty-state" hidden>No matching Pokémon found.</div></div></div>` +
+          `<div class="sc-shell gm-list-shell gm-list-clean"><div class="gm-mon-grid gm-list-scroll sc-mask-y">${firstTiles(tiles, 'all')}<div class="gm-empty-state" hidden>No matching Pokémon found.</div></div></div>` +
           `</div>`
         : `<div class="gm-empty-box py-4 px-3.5 rounded-[10px] [border:1px_dashed_#cbd5e1] bg-slate-50 text-[12.5px] text-slate-500 text-center">No Pokémon currently carry this Ability.</div>`;
     const body =
       `<div class="gm-comp-card gm-ab-hero">` +
       `<p class="gm-effect-txt">${esc(desc || 'Pokémon Ability.')}</p></div>${listSec}`;
     _showGuideModal('ABILITY DIRECTORY', nm, body, { t: 'ab', k: ak }, 'ab', restoreScroll);
+    bindTileGrid(tiles);
   }
 
   // Global Click Delegation: click ANY Pokémon, Trainer Mon, Item, Move, or Ability anywhere in the guide!
@@ -8064,6 +8267,9 @@ export function mountGuideEngine() {
     const jumpEl = e.target.closest('[data-guide-jump]');
     if (jumpEl?.dataset?.guideJump) {
       e.stopPropagation();
+      if (jumpEl.closest('#gm-foot') && document.querySelector('#atlas-modal[open]')) {
+        closeAtlasZoom({ animate: false });
+      }
       jumpToGuideAnchor(jumpEl.dataset.guideJump);
       return;
     }
@@ -8387,13 +8593,16 @@ export function mountGuideEngine() {
   }
 
   function openTrackerModal(preserveScroll) {
-    if (!dexReady) {
-      prepareModal(() => {
-        openTrackerModal(preserveScroll);
-      });
+    if (!dexIdxReady) {
+      prepareModal(
+        () => {
+          openTrackerModal(preserveScroll);
+        },
+        { indexOnly: true },
+      );
       return;
     }
-    if ((!TRK_TOTALS.dexSpecies || !TRK_TOTALS.dexForms) && DEX.length > 0) {
+    if ((!TRK_TOTALS.dexSpecies || !TRK_TOTALS.dexForms) && DEX_IDX.length > 0) {
       computeTrkTotals();
     }
     const st = getTrkStats();
@@ -8869,14 +9078,6 @@ export function mountGuideEngine() {
     });
     syncTrkGroups(document);
     updateTrackerBtn();
-    if (document.documentElement.dataset.view === 'dex') {
-      ensureCoreLoaded().catch(() => {});
-      ensureDexLoaded()
-        .then(() => {
-          appState.dexReady = true;
-        })
-        .catch(() => {});
-    }
   }
 
   // Initialize Tracker & Volume 2 Pokédex
@@ -9741,11 +9942,11 @@ export function mountGuideEngine() {
       }
     }
 
-    // ── Click / scrub the guide track ────────────────────────────────────────
+    // ── Click or tap the guide track ────────────────────────────────────────
     // Inverse of update()'s fill mapping: an x position on the track (journey-inner coords)
     // Becomes the exact scrollY whose progress fill would end at that x.
     function trackXToScrollY(x) {
-      measure(true);
+      measure(false);
       const n = cachedYs.length;
       if (n < 2 || cachedCenters.length !== n) {
         return null;
@@ -9757,7 +9958,7 @@ export function mountGuideEngine() {
       if (x <= c[0]) {
         return 0;
       }
-      // Last milestone is Trainer Red  -  scrubbing onto it lands on the battle, not the page footer
+      // Last milestone is Trainer Red  -  selecting it lands on the battle, not the page footer
       if (x >= c[n - 1]) {
         if (!isFinite(ys[n - 1])) {
           return maxScrollY;
@@ -9781,37 +9982,20 @@ export function mountGuideEngine() {
       return Math.max(0, Math.min(maxScrollY, Math.round(sy)));
     }
 
-    /** True while the pointer is dragging the journey track  -  scroll-spy must not fight the thumb. */
-    let scrubbing = false;
-    /** Last scrub track X (journey-inner coords); shared with update() so fill stays pinned. */
-    let lastScrubX = null;
     let pendingSeek = 0;
-    const setScrubbing = (on) => {
-      scrubbing = on;
-      _journeyScrubbing = on;
-      if (on) {
-        _scrollVelocity = 0;
-        if (_isFastScrolling) {
-          _setFastScrolling(false);
-        }
-      } else {
-        _scheduleFlushVisibleLazy();
-        _scheduleMountDrain();
-      }
-    };
-
-    (function bindTrackScrub() {
+    let seekX = 0;
+    (function bindTrackClicks() {
       const bar = document.querySelector('#journey-bar');
       const inner = document.querySelector('#journey-inner') || bar;
       if (!bar || !inner) {
         return;
       }
-      let drag = null; // { id, startClientX, startContentX, moved }
+
       let seekFrame = 0;
       // Viewport→content: getBoundingClientRect already reflects bar.scrollLeft.
       const contentX = (clientX) => clientX - inner.getBoundingClientRect().left;
-      /** Paint fill + current step from track X so the thumb stays under the pointer. */
-      const paintScrubX = (x) => {
+      /** Paint fill + current step from track X while the destination loads. */
+      const paintSeek = (x) => {
         if (!fill || cachedCenters.length < 2 || cachedTrackW <= 1) {
           return;
         }
@@ -9837,9 +10021,12 @@ export function mountGuideEngine() {
         }
       };
       const seek = (x) => {
-        lastScrubX = x;
+        seekX = x;
         measure(false);
-        paintScrubX(x);
+        const next = cachedCenters.findIndex((center) => center > x);
+        const section = stepTargets[next < 0 ? stepTargets.length - 1 : Math.max(0, next - 1)]?.secEl;
+        if (section?.dataset.chunk) prefetchSectionChunk(section.dataset.chunk);
+        paintSeek(x);
         const token = ++_anchorJumpToken;
         pendingSeek = token;
         const current = () => !signal.aborted && token === _anchorJumpToken && appState.view === 'guide';
@@ -9869,6 +10056,74 @@ export function mountGuideEngine() {
           update(true, true);
         });
       };
+      // The existing link prefetch warms the query cache. Only prepare
+      // markup after sustained intent, never above the reader or during a drag.
+      let intentTimer;
+      let intentId = 0;
+      const cancelIntent = () => {
+        clearTimeout(intentTimer);
+        intentId++;
+      };
+      const warmMilestone = (event) => {
+        const step = event.target.closest('.j-step');
+        if (!step || event.pointerType === 'touch' || appState.view !== 'guide') return;
+        const chapter = document.getElementById(step.dataset.sec);
+        if (!chapter?.matches('section.chapter') || navigator.connection?.saveData) return;
+        cancelIntent();
+        const intent = intentId;
+        const current = () =>
+          intent === intentId &&
+          appState.view === 'guide' &&
+          chapter.isConnected &&
+          chapter.getBoundingClientRect().top >= innerHeight;
+        const prepare = async () => {
+          if (!current()) return;
+          const url = chapter.dataset.chunk;
+          if (url) {
+            // A speculative failure must never show the route's retry UI.
+            await fetchSectionChunk(url);
+            if (!current() || chapter.dataset.chunk !== url) return;
+            await hydrateSection(chapter, { intent: true });
+          }
+          if (!current()) return;
+          // Tall windows can include the first route map. Prepare that one
+          // block only when it will be visible under the sticky header.
+          const first = chapter.querySelector('.vblock');
+          if (!first || first.dataset.vbMounted) return;
+          const bottom = _computeAnchorY(chapter, {}) - window.scrollY + innerHeight;
+          if (first.getBoundingClientRect().top < bottom) _mountVBlock(first, { intent: true });
+        };
+        const warm = () => void prepare().catch(() => {});
+        if (event.type === 'pointerdown') {
+          if (event.button === 0 && event.isPrimary) warm();
+        } else {
+          intentTimer = setTimeout(warm, 65);
+        }
+      };
+      bar.addEventListener('pointerover', warmMilestone, { signal });
+      bar.addEventListener('focusin', warmMilestone, { signal });
+      bar.addEventListener('pointerdown', warmMilestone, { signal });
+      bar.addEventListener('pointerout', cancelIntent, { signal });
+      bar.addEventListener('focusout', cancelIntent, { signal });
+      signal.addEventListener('abort', cancelIntent, { once: true });
+      // A native touch pan cancels the pointer. A mouse drag can still produce
+      // a click on the common ancestor of its endpoints. Ignore that click.
+      let press;
+      bar.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (event.isPrimary) press = { x: event.clientX, y: event.clientY };
+        },
+        { passive: true, signal },
+      );
+      bar.addEventListener(
+        'pointercancel',
+        () => {
+          press = null;
+          cancelIntent();
+        },
+        { passive: true, signal },
+      );
       // Milestone chips: native hash scroll ignores sticky offset / lazy settle and leaves the
       // fill parked on the previous step ("just before 3"). Route through scrollToAnchor instead.
       bar.addEventListener(
@@ -9877,8 +10132,16 @@ export function mountGuideEngine() {
           if (appState.view !== 'guide') {
             return;
           }
+          const start = press;
+          press = null;
+          if (e.detail && (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           const step = e.target?.closest?.('.j-step');
-          if (!step || !bar.contains(step)) {
+          if (!step) {
+            if (e.detail) seek(contentX(e.clientX));
             return;
           }
           const raw = step.getAttribute('href') || '';
@@ -9888,16 +10151,17 @@ export function mountGuideEngine() {
           }
           e.preventDefault();
           e.stopPropagation();
+          cancelIntent();
           // A distant chapter may still be loading. Its landing updates the
           // track synchronously once the new scroll position is committed.
           if (typeof scrollToAnchor === 'function') {
             scrollToAnchor(id, {
+              milestone: true,
               behavior: scrollBehavior(),
               centerIfSmall: false,
               updateHash: true,
             });
           }
-          update(true, true);
         },
         { signal },
       );
@@ -9909,72 +10173,6 @@ export function mountGuideEngine() {
       globalThis.addEventListener('keydown', cancelSeek, { signal });
       signal.addEventListener('abort', cancelSeek, { once: true });
       globalThis.addEventListener('pointerdown', cancelSeek, { passive: true, signal });
-      bar.addEventListener(
-        'pointerdown',
-        (e) => {
-          if (e.button !== 0 || !e.isPrimary || appState.view !== 'guide') {
-            return;
-          }
-          drag = { id: e.pointerId, startClientX: e.clientX, startContentX: contentX(e.clientX), moved: false };
-        },
-        { signal },
-      );
-      bar.addEventListener(
-        'pointermove',
-        (e) => {
-          if (!drag || e.pointerId !== drag.id) {
-            return;
-          }
-          const dx = e.clientX - drag.startClientX;
-          if (!drag.moved && Math.abs(dx) < 4) {
-            return;
-          }
-          if (!drag.moved) {
-            // Capture only once it's a real drag, so a plain click still reaches milestone links
-            drag.moved = true;
-            setScrubbing(true);
-            bar.classList.add('is-scrubbing');
-            try {
-              bar.setPointerCapture(drag.id);
-            } catch {}
-          }
-          // Absolute track X under the pointer (1:1 with the mouse; ignore bar auto-scroll offsets)
-          seek(contentX(e.clientX));
-        },
-        { signal },
-      );
-      const end = (e) => {
-        if (!drag || (e && e.pointerId !== drag.id)) {
-          return;
-        }
-        const d = drag;
-        drag = null;
-        setScrubbing(false);
-        bar.classList.remove('is-scrubbing');
-        try {
-          bar.releasePointerCapture(d.id);
-        } catch {}
-        if (e?.type === 'pointerup' && !d.moved) {
-          // Plain click on a milestone keeps its exact section jump; anywhere else seeks that position
-          if (e.target?.closest?.('.j-step')) {
-            return;
-          }
-          seek(d.startContentX);
-        }
-        if (d.moved) {
-          // Swallow the click that follows a drag so a milestone link under the pointer doesn't jump
-          const swallow = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-          };
-          bar.addEventListener('click', swallow, { capture: true, once: true });
-          setTimeout(() => {
-            bar.removeEventListener('click', swallow, { capture: true });
-          }, 0);
-        }
-      };
-      bar.addEventListener('pointerup', end, { signal });
-      bar.addEventListener('pointercancel', end, { signal });
     })();
 
     function update(forceMeasure, instantScroll) {
@@ -10060,11 +10258,10 @@ export function mountGuideEngine() {
       } else {
         fillRatio = n > 1 ? Math.max(0, Math.min(1, prog / (n - 1))) : 0;
       }
-      // While scrubbing, the pointer owns the fill/current step  -  scroll-spy must not pull it backwards
-      // as lazy chapters hydrate and cachedYs shift under a still mouse.
+      // Keep the clicked position visible until its destination is ready.
       if (pendingSeek !== _anchorJumpToken) pendingSeek = 0;
-      if ((scrubbing && lastScrubX != null) || pendingSeek !== 0) {
-        const px = Math.max(0, Math.min(cachedTrackW, lastScrubX - cachedTrackLeft));
+      if (pendingSeek !== 0) {
+        const px = Math.max(0, Math.min(cachedTrackW, seekX - cachedTrackLeft));
         fill.style.transform = `scaleX(${(cachedTrackW > 1 ? px / cachedTrackW : fillRatio).toFixed(4)})`;
       } else {
         fill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
@@ -10082,7 +10279,7 @@ export function mountGuideEngine() {
       }
       const curStepEl = steps[curIdx];
       const stepChanged = lastStep !== curIdx;
-      if (!scrubbing && !pendingSeek && stepChanged) {
+      if (!pendingSeek && stepChanged) {
         lastStep = curIdx;
         steps.forEach((step, index) => {
           if (index === curIdx) {
@@ -10094,10 +10291,9 @@ export function mountGuideEngine() {
           step.classList.toggle('passed', index < curIdx);
         });
       }
-      // Repeated smooth-scroll requests restart the same motion on every frame.
+      // Preserve manual horizontal scrolling across hydration and layout refreshes.
       if (
-        (stepChanged || forceMeasure) &&
-        !scrubbing &&
+        stepChanged &&
         !pendingSeek &&
         jBar &&
         curStepEl &&
@@ -10280,7 +10476,13 @@ export function mountGuideEngine() {
       }
     }
   };
-  const startGuideData = () => {
+  // Reference pages can use individual sprite URLs. Reserve the atlas and
+  // map previews for the walkthrough, even when entered from a reference.
+  const startGuideData = (view) => {
+    if (view === 'ref') {
+      prefetch(ensureCoreLoaded, ensureDexIndexLoaded, ensureIdMapLoaded);
+      return;
+    }
     if (guideStarted) {
       return;
     }
@@ -10359,7 +10561,7 @@ export function mountGuideEngine() {
       appState.activeToolPage = resolveToolPageId(targetId);
     }
     if (next === 'guide' || next === 'ref') {
-      startGuideData();
+      startGuideData(next);
     }
     _scrollDir = 0;
     // Keep the destination fully opaque. Only the selected navigation icon animates.
@@ -10433,18 +10635,13 @@ export function mountGuideEngine() {
         nowDot.style.boxShadow = '0 0 8px #38bdf8';
       }
       const featSubTarget = targetId?.startsWith('features-') ? targetId : '';
-      ensureFeaturesLoaded()
-        .then(() => {
-          if (featSubTarget) {
-            requestAnimationFrame(
-              () =>
-                currentNavigation() &&
-                scrollToAnchor(featSubTarget, { behavior: 'instant', centerIfSmall: false, updateHash: false }),
-            );
+      if (featSubTarget) {
+        requestAnimationFrame(() => {
+          if (currentNavigation()) {
+            scrollToAnchor(featSubTarget, { behavior: 'instant', centerIfSmall: false, updateHash: false });
           }
-        })
-        .catch(() => {});
-      if (!featSubTarget) {
+        });
+      } else {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
       if (_isBootHydrating) {
@@ -10569,12 +10766,7 @@ export function mountGuideEngine() {
           })
           .catch(() => {});
       }
-      if (!dexReady) {
-        setTimeout(() => {
-          ensureCoreLoaded().catch(() => {});
-          ensureDexLoaded().catch(() => {});
-        }, 80);
-      }
+
       if (prevScrollY > 0) {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
@@ -10823,9 +11015,7 @@ export function mountGuideEngine() {
     // main.ts already rewrote legacy hashes; re-read and apply the boot URL.
     const _bootRoute = migrateLegacyHashIfNeeded();
     if (!appliedPendingRoute) _applyRoute(_bootRoute, { fromPop: false });
-    if (_bootRoute.view === 'guide' || _bootRoute.view === 'ref') {
-      startGuideData();
-    }
+    if (_bootRoute.view === 'guide') startGuideData('guide');
   }
 
   // Two-Way Interactive TOC <-> Unova Region Map <-> Level Cap Ladder Sync
@@ -11133,6 +11323,7 @@ export function mountGuideEngine() {
     openItemModal,
     openMoveModal,
     openAbilityModal,
+    observePendingModal,
     closeGuideModal,
     guideModalBack,
     scrollFormBar,
@@ -11179,7 +11370,7 @@ export function mountGuideEngine() {
     toggleFeaturesView,
     __bb2EnsureMethodology: ensureMethodologyLoaded,
     __bb2EnsureCredits: ensureCreditsLoaded,
-    __bb2EnsureFeatures: ensureFeaturesLoaded,
+
     toggleTheme,
     setThemeMode,
     __bb2InitTypeChart: initTypeChart,
@@ -11252,6 +11443,25 @@ export function mountGuideEngine() {
     _dexBtn.addEventListener('pointerenter', prewarmDex, { once: true, passive: true });
     _dexBtn.addEventListener('touchstart', prewarmDex, { once: true, passive: true });
   }
+
+  // Start shared requests on interaction intent, without loading every detail pack on the guide.
+  const warmDetail = (event) => {
+    if (navigator.connection?.saveData || !(event.target instanceof Element)) return;
+    const target = event.target.closest(
+      '[data-trainer-link],[data-trmon],[data-dex],[data-static-id],[data-move-link]',
+    );
+    if (!target || target.contains(event.relatedTarget)) return;
+    if (target.hasAttribute('data-trainer-link')) {
+      if (!trMonsReady) prefetch(ensureTrMonsLoaded);
+      return;
+    }
+    if (target.hasAttribute('data-trmon') && !trMonsReady) prefetch(ensureTrMonsLoaded);
+    if (!dexReady) prefetch(ensureDexLoaded);
+    if (!target.hasAttribute('data-move-link') && (!getTutorsSync() || !getWildHeldSync())) {
+      Effect.runFork(Effect.all([Effect.ignore(loadTutors), Effect.ignore(loadWildHeld)], parallel));
+    }
+  };
+  for (const event of ['pointerover', 'focusin']) document.addEventListener(event, warmDetail, { passive: true });
 
   const warm = () => {
     if (guideStarted && document.documentElement.dataset.diff && document.documentElement.dataset.diff !== 'normal') {

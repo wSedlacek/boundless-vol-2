@@ -2745,7 +2745,6 @@ export function initProfileEngine(deps) {
     }
 
     async function lsQrStartCamera() {
-      __loadJsQr().catch(() => {});
       lsQrStopCamera();
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
         lsQrSetStatus(
@@ -2753,6 +2752,7 @@ export function initProfileEngine(deps) {
         );
         return;
       }
+      __loadJsQr().catch(() => {});
       lsQrSetStatus('Starting camera…');
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -2997,13 +2997,11 @@ export function initProfileEngine(deps) {
       }
       if (isNativeDialogOpen(modal)) {
         closeNativeDialog(modal);
-      } else {
-        openNativeDialog(modal);
+        return;
       }
       ucSyncCfgUi();
-      if (isNativeDialogOpen(modal)) {
-        setTimeout(() => document.querySelector('#uc-synckey-input')?.focus(), 20);
-      }
+      openNativeDialog(modal);
+      document.querySelector('#uc-synckey-input')?.focus({ preventScroll: true });
     };
     window.ucCloseSettings = function ucCloseSettings() {
       closeNativeDialog(document.querySelector('#uc-cfg-modal'));
@@ -3193,7 +3191,7 @@ export function initProfileEngine(deps) {
       }
       const sort = document.querySelector('#uc-lb-sort')?.value || 'dexCaught';
       const game = document.querySelector('#uc-lb-game')?.value || 'boundless-b2';
-      listEl.innerHTML = '<div class="uc-empty">Loading leaderboard…</div>';
+      listEl.innerHTML = '<div class="loading-preview uc-empty">Loading leaderboard…</div>';
       try {
         const d = await ucFetch(
           `/api/v1/leaderboards?game=${encodeURIComponent(game)}&sort=${encodeURIComponent(sort)}&limit=50`,
@@ -3300,8 +3298,9 @@ export function initProfileEngine(deps) {
       if (!modal || !body) {
         return;
       }
+      if (ttl) ttl.textContent = 'Trainer Profile';
+      body.innerHTML = '<div class="loading-preview uc-empty">Loading profile…</div>';
       openNativeDialog(modal);
-      body.innerHTML = '<div class="uc-empty">Loading profile…</div>';
       try {
         const d = await ucFetch(`/api/v1/profile/${encodeURIComponent(id)}`);
         const pr = d.profile || {};
@@ -3361,7 +3360,7 @@ export function initProfileEngine(deps) {
           '<div class="uc-empty">No Cloud Sync Key yet. Upload your save above to create one, or open <b>⚙ Sync Key</b> to paste your key from another device.</div>';
         return;
       }
-      listEl.innerHTML = '<div class="uc-empty">Loading your Cloud Saves…</div>';
+      listEl.innerHTML = '<div class="loading-preview uc-empty">Loading your Cloud Saves…</div>';
       try {
         const d = await ucFetch('/api/v1/cloudsaves?game=boundless-b2', {
           headers: { 'X-Backup-Token': UC.backupToken },
@@ -3608,7 +3607,7 @@ export function initProfileEngine(deps) {
     window.ucLoadGifts = async function ucLoadGifts() {
       const grid = document.querySelector('#uc-gift-grid');
       if (grid && _ucGiftsCache.length === 0) {
-        grid.innerHTML = '<div class="uc-empty">Loading Mystery Gift calendar…</div>';
+        grid.innerHTML = '<div class="loading-preview uc-empty">Loading Mystery Gift calendar…</div>';
       }
       try {
         const d = await ucFetch('/api/v1/gifts?game=boundless-b2&schedule=all');
@@ -3819,7 +3818,7 @@ export function initProfileEngine(deps) {
     window.ucLoadGts = async function ucLoadGts() {
       const grid = document.querySelector('#uc-gts-grid');
       if (grid) {
-        grid.innerHTML = '<div class="uc-empty col-span-full!">Loading live GTS listings…</div>';
+        grid.innerHTML = '<div class="loading-preview uc-empty col-span-full!">Loading live GTS listings…</div>';
       }
       try {
         const openOnly = profileChecks['uc-gts-open'] ? '&openOnly=1' : '';

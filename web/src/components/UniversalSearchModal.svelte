@@ -7,14 +7,14 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import EffectTask from './EffectTask.svelte';
   import { Effect } from 'effect';
-  import { parallel } from '$lib/tasks';
+  import { searchUpdates, warmSearchDetail } from '$lib/search-tasks';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
 
   import { Kbd } from '$lib/components/ui/kbd';
   import { onMount, tick } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { META, TYPES, CAT_LBL, MON_IMG, TR_SPR_IMG, ITEM_ICONS, loadSpritePack } from '../lib/assets';
+  import { META, TYPES, CAT_LBL, MON_IMG, TR_SPR_IMG, ITEM_ICONS } from '../lib/assets';
   import {
     DEX,
     DEX_IDX,
@@ -25,19 +25,15 @@
     ABILITIES_DB,
     MAPS_META,
     getTrainers,
-    loadCore,
-    loadDexIndex,
-    loadTrMons,
     coreReady,
     dexIdxReady,
     dexReady,
   } from '../lib/data';
-  import { loadTutors, loadWorldMap, getTutorsSync } from '../lib/extras-data';
+  import { getWorldMapSync, getTutorsSync } from '../lib/extras-data';
   import { resolveDifficultyTid } from '../lib/trainer-dossier';
   import { appState, isTrk } from '../lib/state.svelte';
   import { resolveToolPageId } from '../lib/page-routes';
-  import { getLang, onLangChange, t } from '../lib/i18n';
-  import type { GuideLang } from '../lib/i18n';
+  import { getLang, t } from '../lib/i18n';
   import {
     SEARCH_CATEGORIES,
     QUICK_JUMP_UIDS,
@@ -60,6 +56,7 @@
 
   let open = $state(false);
   let loading = $state(false);
+  let searchIntent = $state(false);
   let query = $state('');
   let activeCat = $state<SearchCategory>('all');
   let activeIdx = $derived.by(() => {
@@ -67,15 +64,13 @@
 
     return 0;
   });
-  let indexVersion = $state(0);
-  let lang = $state<GuideLang>(getLang());
-  let recent = $state<Array<RecentSearchRecord>>([]);
+  const lang = $derived(getLang());
+  let recent = $state.raw<Array<RecentSearchRecord>>([]);
 
   let inputEl: HTMLInputElement | null = $state(null);
-  let listEl: HTMLDivElement | null = $state(null);
   let _builtIndex = $state.raw<Array<SearchEntry>>([]);
-  let _worldMapCache: any = null;
-  let _extrasRequested = false;
+  let indexedMap: ReturnType<typeof getWorldMapSync> = null;
+  let indexedTutors: ReturnType<typeof getTutorsSync> = null;
   let _bodyLocked = false;
   let _vvCleanup: (() => void) | null = null;
 
@@ -152,6 +147,8 @@
   };
 
   function rebuildIndex() {
+    indexedMap = getWorldMapSync();
+    indexedTutors = getTutorsSync();
     const dexList = DEX.length > 0 ? DEX : DEX_IDX;
     _builtIndex = buildUniversalSearchIndex({
       dexList,
@@ -167,48 +164,22 @@
       guideSections: META.guideSections,
       refSections: META.refSections,
       mapKeys: META.mapKeys,
-      tutors: getTutorsSync(),
-      worldMap: _worldMapCache,
+      tutors: indexedTutors,
+      worldMap: indexedMap,
     });
-    indexVersion++;
   }
 
-  const prepareIndex = Effect.gen(function* prepareIndexProgram() {
+  const prepareIndex = Effect.suspend(() => {
     const needsCore = !coreReady || (!dexIdxReady && !dexReady);
     loading = needsCore;
-    yield* Effect.forkChild(Effect.ignore(loadSpritePack));
+    if (!needsCore && _builtIndex.length && indexedMap && indexedTutors) return Effect.void;
 
-    if (needsCore) {
-      yield* Effect.all(
-        [Effect.orElseSucceed(loadCore, () => null), Effect.orElseSucceed(loadDexIndex, () => null)],
-        parallel,
-      );
+    return searchUpdates(() => {
       loading = false;
-    }
-
-    if (needsCore || _builtIndex.length === 0) {
-      rebuildIndex();
-    }
-
-    if (_extrasRequested) {
-      return;
-    }
-
-    const [tutors, map, trainers] = yield* Effect.all(
-      [
-        Effect.orElseSucceed(loadTutors, () => null),
-        Effect.orElseSucceed(loadWorldMap, () => null),
-        Effect.orElseSucceed(loadTrMons, () => null),
-      ],
-      parallel,
-    );
-
-    if (map) {
-      _worldMapCache = map;
-    }
-
-    _extrasRequested = tutors !== null && map !== null && trainers !== null;
-    rebuildIndex();
+      if (needsCore || !_builtIndex.length || indexedMap !== getWorldMapSync() || indexedTutors !== getTutorsSync()) {
+        rebuildIndex();
+      }
+    });
   });
 
   let opener = document.body;
@@ -224,6 +195,7 @@
 
     lockMobileViewport();
     open = true;
+    searchIntent = false;
     activeIdx = 0;
     recent = loadRecentSearches();
     w().closeAllTopMenus?.();
@@ -242,11 +214,19 @@
     }
   }
 
+  let stopDetail = $state<(() => void) | undefined>();
+
+  function cancelDetail() {
+    stopDetail?.();
+    stopDetail = undefined;
+  }
+
   function closeSearch(opts?: { restoreScroll?: boolean }) {
     if (!open) {
       return;
     }
 
+    cancelDetail();
     const restore = opts?.restoreScroll !== false;
     inputEl?.blur();
     open = false;
@@ -276,25 +256,12 @@
   let parsed = $derived(parseSearchQuery(query));
   let effectiveCat = $derived<SearchCategory>(parsed.forcedCat || activeCat);
 
-  let searchResult = $derived.by(() => {
-    const _v = indexVersion;
-    void _v;
-
-    return queryUniversalSearch(_builtIndex, query, activeCat, 54);
-  });
-
+  let searchResult = $derived(queryUniversalSearch(_builtIndex, query, activeCat, 54));
   let quickJumps = $derived.by(() => {
-    const _v = indexVersion;
-    void _v;
-    const byUid = new Map<string, SearchEntry>();
-
-    for (const e of _builtIndex) {
-      if (e.cat === 'section') {
-        byUid.set(e.uid, e);
-      }
-    }
-
-    return QUICK_JUMP_UIDS.map((uid) => byUid.get(uid)).filter((x): x is SearchEntry => Boolean(x));
+    const sections = Object.fromEntries(
+      _builtIndex.filter((entry) => entry.cat === 'section').map((entry) => [entry.uid, entry]),
+    );
+    return QUICK_JUMP_UIDS.map((uid) => sections[uid]).filter((entry): entry is SearchEntry => Boolean(entry));
   });
 
   // Flat list of currently navigable items for keyboard Up/Down/Enter
@@ -309,9 +276,11 @@
     return [...recent, ...filteredQuick] as Array<SearchEntry | RecentSearchRecord>;
   });
 
+  const candidate = $derived(parsed.tokens.join('').length >= 3 ? visibleList[activeIdx] : undefined);
+
   function scrollActiveIntoView() {
     requestAnimationFrame(() => {
-      const el = listEl?.querySelector<HTMLElement>(`[data-us-idx="${activeIdx}"]`);
+      const el = document.getElementById(`guide-result-${activeIdx}`);
 
       if (el) {
         el.scrollIntoView({ block: 'nearest' });
@@ -323,7 +292,11 @@
     recent = pushRecentSearch(item);
     const act: SearchItemAction = item.action;
     const navigatesPage = act.kind === 'anchor' || act.kind === 'view';
-    closeSearch({ restoreScroll: !navigatesPage });
+    cancelDetail();
+    // Keep search and its scroll lock until the destination is ready to paint.
+    if (navigatesPage || act.kind === 'worldmap') {
+      closeSearch({ restoreScroll: !navigatesPage });
+    }
 
     if (typeof w().closeWorldMapModal === 'function') {
       w().closeWorldMapModal();
@@ -388,6 +361,13 @@
         w().openTrackerModal?.();
         break;
       }
+    }
+
+    if (open) {
+      stopDetail = w().observePendingModal(() => {
+        stopDetail = undefined;
+        if (document.querySelector('#guide-modal[open]')) closeSearch();
+      });
     }
   }
 
@@ -496,23 +476,41 @@
   );
 
   onMount(() => {
-    lang = getLang();
+    const trigger = document.getElementById('tb-search-btn');
+    const warmIndex = () => {
+      if (
+        coreReady &&
+        dexIdxReady &&
+        !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+      ) {
+        searchIntent = true;
+      }
+    };
+    trigger?.addEventListener('pointerenter', warmIndex);
+    trigger?.addEventListener('focus', warmIndex);
     w().openUniversalSearch = openSearch;
     w().closeUniversalSearch = closeSearch;
     w().toggleUniversalSearch = toggleSearch;
 
-    const unsubLang = onLangChange((next) => {
-      lang = next;
-    });
-
     return () => {
-      unsubLang();
+      cancelDetail();
+      trigger?.removeEventListener('pointerenter', warmIndex);
+      trigger?.removeEventListener('focus', warmIndex);
       unlockMobileViewport(false);
     };
   });
 </script>
 
-{#if open}<EffectTask task={prepareIndex} />{/if}
+{#if open || searchIntent}
+  <EffectTask task={prepareIndex} />
+{/if}
+{#if open}
+  {#if candidate && !stopDetail}
+    {#key candidate.uid}
+      <EffectTask task={warmSearchDetail(candidate.action.kind)} />
+    {/key}
+  {/if}
+{/if}
 
 <Dialog.Root
   {open}
@@ -532,8 +530,9 @@
       inputEl?.focus({ preventScroll: true });
     }}
     class="us-modal"
+    aria-busy={Boolean(stopDetail)}
     data-lang={lang}
-    aria-label={lang ? t('search.title', 'Universal Guide Search') : 'Universal Guide Search'}
+    aria-label={t('search.title', 'Universal Guide Search')}
     data-no-translate
   >
     <InputGroup.Root
@@ -544,7 +543,11 @@
         class="us-head-ic inline-flex shrink-0 items-center justify-center text-blue-600 dark:text-amber-400 [&_.ui-ic]:size-[17px] [@media(max-width:720px)]:[&_.ui-ic]:size-[19px]"
         aria-hidden="true"
       >
-        <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
+        {#if stopDetail}
+          <Spinner class="size-[17px]" />
+        {:else}
+          <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
+        {/if}
       </span>
       <InputGroup.Input
         bind:ref={inputEl}
@@ -559,17 +562,14 @@
         class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-[14.5px] md:text-[14.5px] font-semibold text-slate-900 dark:text-zinc-50 placeholder:font-medium placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none [@media(max-width:720px)]:h-9 [@media(max-width:720px)]:text-[16px]"
         value={query}
         oninput={(e) => {
+          cancelDetail();
           query = (e.currentTarget as HTMLInputElement).value;
           activeIdx = 0;
         }}
         onkeydown={handleInputKeydown}
         placeholder={mobile.current
-          ? lang
-            ? t('nav.searchHint', 'Search guide…')
-            : 'Search guide…'
-          : lang
-            ? t('search.placeholder', 'Search Pokémon, moves, TMs, items, abilities, bosses, routes…')
-            : 'Search Pokémon, moves, TMs, items, abilities, bosses, routes…'}
+          ? t('nav.searchHint', 'Search guide…')
+          : t('search.placeholder', 'Search Pokémon, moves, TMs, items, abilities, bosses, routes…')}
         aria-label="Universal Search"
         autocomplete="off"
         autocorrect="off"
@@ -615,7 +615,7 @@
       >
         <span class="us-esc-desk [@media(max-width:720px)]:hidden">Esc</span>
         <span class="us-esc-mob hidden [@media(max-width:720px)]:inline">
-          {lang ? t('search.cancel', 'Cancel') : 'Cancel'}
+          {t('search.cancel', 'Cancel')}
         </span>
       </Button>
     </InputGroup.Root>
@@ -638,7 +638,7 @@
             class={[`us-cat-pill`, { active: isOn, 'is-zero': c.id !== 'all' && cnt === 0 }]}
             disabled={Boolean(parsed.forcedCat && parsed.forcedCat !== c.id)}
           >
-            <span>{lang ? t(c.labelKey, c.fallback) : c.fallback}</span>
+            <span>{t(c.labelKey, c.fallback)}</span>
             <i
               class="us-cat-cnt [font-style:normal] text-[10px] font-extrabold tabular-nums py-0 px-1 rounded-full [background:rgba(100,_116,_139,_0.14)]"
             >
@@ -659,7 +659,6 @@
 
     <div
       class="us-body flex-auto min-h-0 overflow-y-auto overflow-x-hidden [padding:6px_8px_10px] [scrollbar-width:thin] overscroll-contain"
-      bind:this={listEl}
       id="guide-results"
       role="listbox"
       aria-busy={loading}
@@ -671,7 +670,7 @@
     >
       {#if loading && _builtIndex.length === 0}
         <Empty.Root class="us-state box-border gap-1">
-          <div class="us-state-ttl text-[13.5px] font-extrabold text-slate-900">
+          <div class="loading-preview us-state-ttl text-[13.5px] font-extrabold text-slate-900">
             <Spinner class="inline-block align-middle" /> Loading guide index…
           </div>
           <div class="us-state-sub">
@@ -682,7 +681,7 @@
         {#if searchResult.items.length === 0}
           <Empty.Root class="us-state box-border gap-1">
             <div class="us-state-ttl text-[13.5px] font-extrabold text-slate-900">
-              {lang ? t('search.noResults', 'No matches found') : 'No matches found'} for “{query.trim()}”
+              {t('search.noResults', 'No matches found')} for “{query.trim()}”
             </div>
             <div class="us-state-sub">
               Try a Pokémon name or Dex #, TM code (<code>TM26</code>), move, item, ability, boss, or route name.
@@ -859,9 +858,9 @@
         <!-- Empty query: Recent Visits + Quick Jumps + Search Tips -->
         {#if recent.length > 0}
           <div class="us-sec-hdr">
-            <span>{lang ? t('search.recent', 'Recent') : 'Recent'}</span>
+            <span>{t('search.recent', 'Recent')}</span>
             <Button variant="ghost" size="auto" class="us-hdr-link" onclick={handleClearRecent}>
-              {lang ? t('search.clear', 'Clear') : 'Clear'}
+              {t('search.clear', 'Clear')}
             </Button>
           </div>
           <div class="us-list flex flex-col gap-0.5">
@@ -931,7 +930,7 @@
         {/if}
 
         <div class="us-sec-hdr">
-          <span>{lang ? t('search.quickJumps', 'Quick Jumps') : 'Quick Jumps'}</span>
+          <span>{t('search.quickJumps', 'Quick Jumps')}</span>
           <span class="us-prefix-note font-bold normal-case tracking-[0] opacity-85">
             {_builtIndex.length.toLocaleString()} indexed entries
           </span>

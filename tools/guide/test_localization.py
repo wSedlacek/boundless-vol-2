@@ -87,6 +87,19 @@ class LocalizationTest(unittest.TestCase):
             ]
             self.assertIsNone(loc.automated_state(self.key, self.unit, "es", record))
 
+    def test_chapter_briefings_require_localized_dialogue(self):
+        source = "“Roxie leaves Toxic Spikes at your feet.”"
+        for target, accepted in [
+            ("«Hiedra esparce Púas Tóxicas a tus pies.»", True),
+            (source, False),
+            ("«Roxie leaves Toxic Spikes at your feet.»", False),
+        ]:
+            self.unit.update(source=source, targets={"es": target}, origins=["ch-2"])
+            outcome = "unchanged" if source == target else "structural"
+            record = [outcome, loc.audit_digest(self.key, self.unit, "es", outcome)]
+            state = loc.automated_state(self.key, self.unit, "es", record)
+            self.assertEqual(bool(state), accepted)
+
     def test_integrity(self):
         for token in [
             "{name}",

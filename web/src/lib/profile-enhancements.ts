@@ -1591,8 +1591,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       return w.pfDownloadEnhancedCardPng();
     }
 
-    openNativeDialog(modal);
     renderShareCardModal();
+    openNativeDialog(modal);
   };
 
   w.pfCloseShareModal = () => {

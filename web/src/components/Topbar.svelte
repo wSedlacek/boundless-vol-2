@@ -3,20 +3,16 @@
   import { Button } from '$lib/components/ui/button';
   import { Kbd } from '$lib/components/ui/kbd';
   import { onMount } from 'svelte';
-  import type { Snippet } from 'svelte';
+  import TopbarExtras from './TopbarExtras.svelte';
   import { META } from '../lib/assets';
   import { extractBootTopbarParts } from '../lib/boot-sync';
-  import { getLang, onLangChange, preloadLangPacks, t } from '../lib/i18n';
-  import type { GuideLang } from '../lib/i18n';
+  import { preloadLangPacks, t } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
-
-  let { children }: { children?: Snippet } = $props();
 
   const parts = extractBootTopbarParts(META.topbarHtml);
   const journey = new DOMParser().parseFromString(parts.journeyHtml, 'text/html');
   const milestones = [...journey.querySelectorAll<HTMLAnchorElement>('.j-step')];
-  let lang = $state<GuideLang>(getLang());
 
   const isMac =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
@@ -25,10 +21,6 @@
 
   onMount(() => {
     document.dispatchEvent(new Event('guide:header-mounted'));
-
-    return onLangChange((l) => {
-      lang = l;
-    });
   });
 
   function openSearch() {
@@ -77,17 +69,15 @@
           class="tb-search-btn"
           id="tb-search-btn"
           onclick={openSearch}
-          aria-label={lang ? t('nav.search', 'Search') : 'Search'}
+          aria-label={t('nav.search', 'Search')}
           title="Universal Search  -  Pokémon, moves, TMs, items, abilities, bosses, maps &amp; guide (⌘K / Ctrl+K / /)"
         >
           <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
           <span class="tb-search-wide">
-            {lang
-              ? t('nav.searchWide', 'Search Pokémon, moves, TMs, bosses, maps…')
-              : 'Search Pokémon, moves, TMs, bosses, maps…'}
+            {t('nav.searchWide', 'Search Pokémon, moves, TMs, bosses, maps…')}
           </span>
-          <span class="tb-search-txt">{lang ? t('nav.searchHint', 'Search guide…') : 'Search guide…'}</span>
-          <span class="tb-search-short">{lang ? t('nav.search', 'Search') : 'Search'}</span>
+          <span class="tb-search-txt">{t('nav.searchHint', 'Search guide…')}</span>
+          <span class="tb-search-short">{t('nav.search', 'Search')}</span>
           <Kbd class="tb-search-kbd" aria-hidden="true">{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
         </Button>
 
@@ -106,7 +96,7 @@
             onclick={toggleTeam}
           >
             <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span>
-            <span class="tb-team-lbl">{lang ? t('nav.team') : 'Team'}</span>
+            <span class="tb-team-lbl">{t('nav.team')}</span>
             {#if appState.partyCount > 0}
               <span
                 class="tb-team-cnt inline-flex items-center justify-center min-w-[15px] h-[15px] py-0 px-1 rounded-full [background:rgba(217,119,6,.14)] text-amber-800 text-[9.5px] font-black tabular-nums leading-[1]"
@@ -142,9 +132,13 @@
             <span aria-hidden="true" class="tb-ico-svg tb-ico-mob icon-[lucide--menu]"></span>
             {#if appState.translating || appState.view === 'patcher'}
               <span
-                class="tb-menu-dot absolute top-[3px] right-[3px] w-1.5 h-1.5 rounded-full bg-amber-500 pointer-events-none"
-                class:is-busy={appState.translating}
-                class:is-patcher-only={appState.view === 'patcher' && !appState.translating}
+                class={[
+                  'tb-menu-dot absolute top-[3px] right-[3px] w-1.5 h-1.5 rounded-full bg-amber-500 pointer-events-none',
+                  {
+                    'is-busy': appState.translating,
+                    'is-patcher-only': appState.view === 'patcher' && !appState.translating,
+                  },
+                ]}
                 aria-hidden="true"
               ></span>
             {/if}
@@ -157,7 +151,7 @@
       {@html parts.navHtml}
     </div>
   {/if}
-  {@render children?.()}
+  <TopbarExtras {parts} />
   {#if parts.journeyHtml}
     <div class="journey-dock" id="journey-dock">
       <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">

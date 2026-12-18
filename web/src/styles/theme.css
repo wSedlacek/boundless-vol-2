@@ -16,6 +16,7 @@
 @source "../lib/profile-enhancements.ts";
 @source "../lib/profile-engine.js";
 @source "../lib/guide-engine.js";
+@source "../lib/castelia-gym.ts";
 
 /* Bits UI exposes state values on dialogs, alerts, selects and popovers. */
 @custom-variant data-open (&:is([data-open], [data-state="open"]));

@@ -8,6 +8,8 @@ export const buttonVariants = tv({
   variants: {
     variant: {
       default: 'bg-primary text-primary-foreground hover:bg-primary/80',
+      section:
+        'group/section relative gap-1.5 rounded-none border-0 bg-transparent text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-inset focus-visible:ring-2 min-[960px]:gap-2 min-[960px]:text-[13px] after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:bg-current after:opacity-0 after:transition-opacity aria-[current=location]:after:opacity-100 motion-reduce:after:transition-none',
       outline:
         'border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground',
       secondary:
@@ -31,6 +33,7 @@ export const buttonVariants = tv({
       'icon-lg': 'size-9',
     },
   },
+  compoundVariants: [{ variant: 'section', size: 'default', class: 'h-11 px-2 min-[960px]:px-3' }],
   defaultVariants: {
     variant: 'default',
     size: 'default',

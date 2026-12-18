@@ -1,19 +1,11 @@
 <script lang="ts">
   import { Skeleton } from '$lib/components/ui/skeleton';
 
-  let { label, heading = true, cards = false }: { label: string; heading?: boolean; cards?: boolean } = $props();
+  let { label, cards = false }: { label: string; cards?: boolean } = $props();
 </script>
 
-<div role="status" aria-busy="true" class="flex min-w-0 flex-col gap-4">
+<div role="status" aria-busy="true" class="loading-preview flex min-w-0 flex-col gap-4">
   <span class="sr-only">{label}</span>
-  {#if heading}
-    <div class="flex flex-col gap-2">
-      <Skeleton class="h-3 w-2/5" />
-      <Skeleton class="h-7 w-3/4 max-w-md" />
-      <Skeleton class="h-4 w-full max-w-2xl" />
-      <Skeleton class="h-4 w-2/3 max-w-lg" />
-    </div>
-  {/if}
   <div class="flex flex-wrap gap-2">
     {#each [1, 2, 3, 4, 5] as chip (chip)}
       <Skeleton class="h-8 w-20 rounded-full" />

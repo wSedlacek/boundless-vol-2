@@ -1,14 +1,14 @@
 <script lang="ts">
+  import DirectoryHeader from './DirectoryHeader.svelte';
   import { scrollBehavior } from '$lib/guide-motion';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
   import { Card } from '$lib/components/ui/card';
   import { onMount } from 'svelte';
   import { FEATURE_GROUPS, FEATURES_START_NOTE } from '../lib/features-data';
-  import { getLang, onLangChange, t } from '../lib/i18n';
-  import type { GuideLang } from '../lib/i18n';
+  import { getLang } from '../lib/i18n';
 
-  let lang = $state<GuideLang>(getLang());
+  const lang = $derived(getLang());
   let activeAnchor = $state<string>('features-enhanced');
   let railEl = $state<HTMLElement | null>(null);
 
@@ -83,12 +83,6 @@
   });
 
   onMount(() => {
-    lang = getLang();
-
-    const offLang = onLangChange((next) => {
-      lang = next;
-    });
-
     const targets = JUMP_ITEMS.map((it) => document.getElementById(it.anchor)).filter(Boolean) as Array<HTMLElement>;
     const visible = new Map<string, number>();
 
@@ -122,7 +116,6 @@
     targets.forEach((el) => io.observe(el));
 
     return () => {
-      offLang();
       io.disconnect();
     };
   });
@@ -130,25 +123,11 @@
 
 <section
   id="vol-features"
-  class="feat-wrap w-full max-w-[1120px] [margin:14px_auto_28px] py-0 px-5.5 flex flex-col gap-4.5 box-border"
+  class="feat-wrap w-full max-w-[1120px] mx-auto pt-5 pb-7 px-5.5 max-[720px]:pt-4 max-[720px]:pb-5 max-[720px]:px-3 max-[720px]:gap-3.5 flex flex-col gap-4.5 box-border"
   aria-label="Boundless Black 2 Redux Features"
   data-lang={lang}
 >
-  <header class="feat-top-hdr flex flex-col gap-1.5 [padding:6px_2px_0] max-w-[760px]">
-    <div class="feat-kicker" data-no-translate>
-      {lang ? t('features.kicker') : 'Boundless Black 2 Redux · What’s Included'}
-    </div>
-    <h1
-      class="feat-title m-0 text-[26px] leading-[1.15] font-black text-foreground tracking-[-0.02em]"
-      data-no-translate
-    >
-      {lang ? t('features.title') : 'Enhanced, Redux & New 3DS Features'}
-    </h1>
-    <p class="feat-sub">
-      <b>Enhanced</b> for UI polish and QoL on the vanilla Boundless curve;
-      <b>Redux</b> for difficulty and the balance overhaul (new save);
-      <b>New 3DS</b> for widescreen, 60 FPS, stereo 3D, and HOME Menu CIA presentation.
-    </p>
+  <DirectoryHeader page="features">
     <p
       class="feat-meta [margin:2px_0_0] flex flex-wrap items-center gap-y-0.5 gap-x-2 text-[11.5px] font-bold text-slate-500 tabular-nums"
     >
@@ -160,27 +139,25 @@
       <span class="feat-meta-dot" aria-hidden="true">·</span>
       <span>{totalFeatures} feature cards</span>
     </p>
-  </header>
+  </DirectoryHeader>
 
-  <nav class="feat-jump relative min-w-0 [border-bottom:1px_solid_var(--line)]" aria-label="Features Sections">
-    <div class="feat-jump-rail" bind:this={railEl}>
-      {#each JUMP_ITEMS as item}
+  <nav class="feat-jump min-w-0 border-b border-border" aria-label="Features Sections">
+    <div
+      class="feat-jump-rail flex gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] min-[900px]:gap-2"
+      bind:this={railEl}
+    >
+      {#each JUMP_ITEMS as item (item.anchor)}
         <Button
-          variant="outline"
-          size="auto"
-          type="button"
-          class={[
-            'feat-jump-pill relative flex-[0_0_auto] inline-flex items-center gap-1.5 h-10 py-0 px-3 [border:0] bg-transparent text-slate-500 text-[12.5px] font-extrabold whitespace-nowrap cursor-pointer [transition:color_0.14s]',
-            { 'is-active': activeAnchor === item.anchor },
-          ]}
-          aria-current={activeAnchor === item.anchor ? 'true' : undefined}
+          variant="section"
+          class="aria-[current=location]:text-sky-800 dark:aria-[current=location]:text-sky-300"
+          aria-current={activeAnchor === item.anchor ? 'location' : undefined}
           data-jump={item.anchor}
           onclick={() => jumpToGroup(item.anchor)}
         >
           <svg class="ui-ic" aria-hidden="true"><use href={`#ic-${item.iconId}`} /></svg>
           <span>{item.label}</span>
           {#if item.count}
-            <span class="feat-jump-cnt text-[10.5px] font-extrabold text-slate-600 tabular-nums">{item.count}</span>
+            <span class="text-[11px] font-medium tabular-nums opacity-85">{item.count}</span>
           {/if}
         </Button>
       {/each}
@@ -233,7 +210,7 @@
     </div>
   </Card>
 
-  {#each FEATURE_GROUPS as group}
+  {#each FEATURE_GROUPS as group (group.id)}
     <section id={group.anchor} class={`feat-section tone-${group.tone}`} aria-labelledby={`feat-hdr-${group.id}`}>
       <header class="feat-sec-hdr flex items-start gap-3 pb-3 [border-bottom:1px_solid_var(--line)]">
         <span class="feat-sec-icon" aria-hidden="true">
@@ -252,7 +229,7 @@
       </header>
 
       <div class="feat-grid flex flex-col gap-3.5">
-        {#each group.entries as entry}
+        {#each group.entries as entry (entry.id)}
           <Card role="article" class="feat-card" data-feature-id={entry.id}>
             <header class="feat-card-hd flex flex-wrap items-baseline gap-y-1.5 gap-x-2.5 min-w-0">
               <h3 class="feat-card-name">{entry.name}</h3>
@@ -273,7 +250,7 @@
 
             {#if entry.highlights && entry.highlights.length > 0}
               <dl class="feat-roster">
-                {#each entry.highlights as row}
+                {#each entry.highlights as row (row)}
                   <div class="feat-roster-row flex flex-col gap-[3px]">
                     <dt>{row.label}</dt>
                     <dd>{row.value}</dd>
@@ -288,7 +265,7 @@
               >
                 {#if entry.tags && entry.tags.length > 0}
                   <div class="feat-tags">
-                    {#each entry.tags as tag}
+                    {#each entry.tags as tag (tag)}
                       <span
                         class="feat-tag inline-flex items-center h-5.5 py-0 px-2 rounded-[6px] bg-white [border:1px_solid_#e2e8f0] text-slate-500 text-[10.5px] font-bold whitespace-nowrap"
                       >

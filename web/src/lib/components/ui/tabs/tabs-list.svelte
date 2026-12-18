@@ -5,7 +5,7 @@
 
   let {
     ref = $bindable(null),
-    variant = 'default',
+    variant = 'line',
     class: className,
     ...restProps
   }: TabsPrimitive.ListProps & {

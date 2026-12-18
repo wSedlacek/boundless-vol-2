@@ -1,3 +1,4 @@
+import { createSubscriber } from 'svelte/reactivity';
 /** UI messages shared by the guide and companion. */
 
 import { applyFullGuideTranslation, onTranslateBusyChange, preloadLangPacks } from './i18n-content';
@@ -563,7 +564,11 @@ let currentLang: GuideLang = readSavedLang();
 const listeners = new Set<(lang: GuideLang) => void>();
 
 export function initLang(): GuideLang {
-  currentLang = readSavedLang();
+  const saved = readSavedLang();
+  if (saved !== currentLang) {
+    currentLang = saved;
+    for (const listener of listeners) listener(currentLang);
+  }
 
   if (typeof document !== 'undefined') {
     document.documentElement.lang = currentLang;
@@ -578,7 +583,11 @@ export function initLang(): GuideLang {
   return currentLang;
 }
 
+// Svelte shares one listener across all mounted readers and releases it on teardown.
+const trackLanguage = createSubscriber((update) => onLangChange(update));
+
 export function getLang(): GuideLang {
+  trackLanguage();
   return currentLang;
 }
 
@@ -617,7 +626,7 @@ export function t(key: string, fallback?: string): string {
     return fallback ?? key;
   }
 
-  return row[currentLang] || row.en || fallback || key;
+  return row[getLang()] || row.en || fallback || key;
 }
 
 export function applyDomI18n(): void {

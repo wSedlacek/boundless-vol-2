@@ -6,23 +6,6 @@ export default [
   ['.feat-sub', '[margin:2px_0_0] text-[13.5px] text-muted-foreground leading-[1.55] text-pretty'],
   ['.feat-meta-dot', 'text-slate-300'],
 
-  // Section Jump Rail (segmented, single row)
-  [
-    '.feat-jump-rail',
-    'flex items-center gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [-ms-overflow-style:none] overscroll-x-contain [scroll-behavior:smooth]',
-  ],
-  ['.feat-jump-rail::-webkit-scrollbar', 'hidden'],
-  [
-    '.feat-jump-pill::after',
-    "[content:''] absolute left-2.5 right-2.5 bottom-[-1px] h-0.5 rounded-[2px_2px_0_0] bg-transparent [transition:background_0.14s]",
-  ],
-  ['.feat-jump-pill .ui-ic', 'w-3.5 h-3.5 shrink-0 opacity-90'],
-  ['.feat-jump-pill:hover', 'text-slate-900'],
-  ['.feat-jump-pill.is-active', 'text-sky-900'],
-  ['.feat-jump-pill.is-active::after', 'bg-sky-600'],
-  ['.feat-jump-pill.is-active .ui-ic', 'opacity-100 text-sky-600'],
-  ['.feat-jump-pill.is-active .feat-jump-cnt', 'text-sky-700'],
-
   // Prominent New-Save Callout
   ['.feat-note-head', 'flex items-center gap-3'],
   ['.feat-note-icon .ui-ic', 'w-[19px] h-[19px]'],
@@ -116,14 +99,6 @@ export default [
   ['html[data-theme="dark"] .feat-kicker', 'text-sky-400'],
   ['html[data-theme="dark"] .feat-meta', 'text-zinc-500'],
   ['html[data-theme="dark"] .feat-meta-dot', 'text-zinc-700'],
-  ['html[data-theme="dark"] .feat-jump', '[border-bottom-color:#22222b]'],
-  ['html[data-theme="dark"] .feat-jump-pill', 'text-[#8b8b96]'],
-  ['html[data-theme="dark"] .feat-jump-pill:hover', 'text-zinc-100'],
-  ['html[data-theme="dark"] .feat-jump-pill.is-active', 'text-sky-300'],
-  ['html[data-theme="dark"] .feat-jump-pill.is-active::after', 'bg-sky-400'],
-  ['html[data-theme="dark"] .feat-jump-pill.is-active .ui-ic', 'text-sky-400'],
-  ['html[data-theme="dark"] .feat-jump-cnt', 'text-zinc-400'],
-  ['html[data-theme="dark"] .feat-jump-pill.is-active .feat-jump-cnt', 'text-sky-400'],
   [
     'html[data-theme="dark"] .feat-note-card',
     '[background:linear-gradient(135deg,_rgba(56,_189,_248,_0.1)_0%,_#101015_55%,_#0c0c10_100%)] [border-color:rgba(56,_189,_248,_0.36)] [box-shadow:0_6px_24px_rgba(0,_0,_0,_0.45)]',
@@ -221,16 +196,9 @@ export default [
   [
     '@media (max-width: 720px)',
     [
-      ['.feat-wrap', '[margin:10px_auto_20px] py-0 px-3 gap-3.5'],
       ['.feat-title', 'text-[22px]'],
       ['.feat-sub', 'text-[12.2px]'],
       ['.feat-section, .feat-note-card', 'p-3.5 rounded-[12px]'],
-      ['.feat-jump', '[margin:0_-12px]'],
-      [
-        '.feat-jump-rail',
-        'py-0 px-1.5 [-webkit-mask-image:linear-gradient(to_right,_#000_calc(100%_-_28px),_transparent)] [mask-image:linear-gradient(to_right,_#000_calc(100%_-_28px),_transparent)]',
-      ],
-      ['.feat-jump-pill', 'h-9.5 py-0 px-2.5 text-[12px]'],
       ['.feat-card', '[padding:14px_14px_13px]'],
       ['.feat-card-hd', 'gap-y-[5px] gap-x-2'],
       ['.feat-sec-icon', 'hidden'],

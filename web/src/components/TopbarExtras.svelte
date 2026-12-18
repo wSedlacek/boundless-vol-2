@@ -4,18 +4,8 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import { Button } from '$lib/components/ui/button';
   import { onMount } from 'svelte';
-  import { META } from '../lib/assets';
-  import { extractBootTopbarParts } from '../lib/boot-sync';
-  import {
-    initLang,
-    getLang,
-    setLang,
-    preloadLangPacks,
-    SUPPORTED_LANGS,
-    t,
-    onLangChange,
-    onTranslateBusyChange,
-  } from '../lib/i18n';
+  import type { TopbarParts } from '$lib/topbar-patcher-btn';
+  import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onTranslateBusyChange } from '../lib/i18n';
   import type { GuideLang } from '../lib/i18n';
   import { TOOL_GROUPS, TOOL_PAGES } from '../lib/page-routes';
   import type { ToolPageId } from '../lib/page-routes';
@@ -75,19 +65,15 @@
     return empty;
   }
 
-  const parts = extractBootTopbarParts(META.topbarHtml);
-  let lang = $state<GuideLang>(getLang());
-  let translating = $state(false);
-  let summary = $state<MiniProfileSummary>(readInitialSummary());
+  let { parts }: { parts: TopbarParts } = $props();
+  const lang = $derived(getLang());
+
+  let summary = $state.raw<MiniProfileSummary>(readInitialSummary());
 
   const w = () => window as any;
 
   $effect(() => {
     appState.partyCount = summary.party.length;
-  });
-
-  $effect(() => {
-    appState.translating = translating;
   });
 
   function closePopovers() {
@@ -176,7 +162,7 @@
     }
   }
 
-  const refMenu = new DOMParser().parseFromString(parts.refHtml, 'text/html').querySelector('#tb-ref-pop');
+  const refMenu = $derived(new DOMParser().parseFromString(parts.refHtml, 'text/html').querySelector('#tb-ref-pop'));
 
   $effect(() => {
     if (!appState.refOpen) {
@@ -233,7 +219,7 @@
     const onRefMq = () => placeRefMenu(refMq.matches);
     onRefMq();
     refMq.addEventListener?.('change', onRefMq);
-    lang = initLang();
+    initLang();
     document.documentElement.classList.remove('compact-trainers');
 
     const onSummary = (ev: Event) => {
@@ -246,18 +232,13 @@
 
     window.addEventListener('bb2:profile-summary', onSummary);
 
-    const unsub = onLangChange((l) => {
-      lang = l;
-    });
-
     const unsubBusy = onTranslateBusyChange((b) => {
-      translating = b;
+      appState.translating = b;
     });
 
     return () => {
       refMq.removeEventListener?.('change', onRefMq);
       window.removeEventListener('bb2:profile-summary', onSummary);
-      unsub();
       unsubBusy();
     };
   });
@@ -369,7 +350,7 @@
         title="Volume 1 Unova &amp; Johto Walkthrough"
       >
         <span aria-hidden="true" class="ui-ic icon-[lucide--compass]"></span>
-        <span class="qx-tab-long">{lang ? t('nav.walkthrough') : 'Walkthrough'}</span>
+        <span class="qx-tab-long">{t('nav.walkthrough')}</span>
         <span class="qx-tab-short">Guide</span>
       </Button>
 
@@ -484,7 +465,7 @@
         title="3DS CIA &amp; ROM Patcher  -  Convert your clean Black 2 .nds to a New 3DS .cia in-browser"
       >
         <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
-        <span class="qx-lbl qx-tab-long">{lang ? t('nav.patcher') : '3DS Patcher'}</span>
+        <span class="qx-lbl qx-tab-long">{t('nav.patcher')}</span>
         <span class="qx-tab-short">Patcher</span>
       </Button>
     </div>
@@ -537,7 +518,7 @@
           onclick={openPatcher}
         >
           <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
-          <span>{lang ? t('nav.patcher') : '3DS Patcher'}</span>
+          <span>{t('nav.patcher')}</span>
         </Button>
         <Button
           variant="ghost"
@@ -596,7 +577,7 @@
       <div
         class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
       >
-        {lang ? t('nav.theme') : 'Theme'}
+        {t('nav.theme')}
       </div>
       <RadioGroup.Root
         value={appState.themeMode}
@@ -615,7 +596,7 @@
           >
             <circle cx="8" cy="8" r="5.5" /><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor" />
           </svg>
-          <span>{lang ? t('nav.auto') : 'Auto'}</span>
+          <span>{t('nav.auto')}</span>
         </RadioGroup.Item>
         <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'light' }]} value={'light'}>
           <svg
@@ -631,7 +612,7 @@
               d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"
             />
           </svg>
-          <span>{lang ? t('nav.light') : 'Light'}</span>
+          <span>{t('nav.light')}</span>
         </RadioGroup.Item>
         <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'dark' }]} value={'dark'}>
           <svg
@@ -646,7 +627,7 @@
           >
             <path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z" />
           </svg>
-          <span>{lang ? t('nav.dark') : 'Dark'}</span>
+          <span>{t('nav.dark')}</span>
         </RadioGroup.Item>
       </RadioGroup.Root>
     </div>
@@ -655,8 +636,8 @@
       <div
         class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
       >
-        <span>{lang ? t('nav.language') : 'Language'}</span>
-        {#if translating}<span class="qx-mob-busy">
+        <span>{t('nav.language')}</span>
+        {#if appState.translating}<span class="qx-mob-busy">
             <Spinner class="inline-block align-middle" /> Translating…
           </span>{/if}
       </div>
@@ -718,13 +699,11 @@
       >
         <span aria-hidden="true" class="ui-ic icon-[lucide--shield]"></span>
         <p>
-          {lang
-            ? t('footer.disclaimer')
-            : 'Unofficial, non-commercial fan project  -  not affiliated with, endorsed by, or sponsored by Pokémon, Nintendo, Game Freak, or Creatures Inc.'}
+          {t('footer.disclaimer')}
         </p>
       </div>
       <div class="qx-mob-about-meta flex justify-between gap-2 py-0 px-0.5 text-[10px] font-bold text-slate-400">
-        <span>{lang ? t('footer.title') : 'Strategy Guide & National Pokédex'}</span>
+        <span>{t('footer.title')}</span>
         <span
           class="qx-mob-about-dom [font-family:ui-monospace,_SFMono-Regular,_Menlo,_monospace] font-semibold flex-none"
         >

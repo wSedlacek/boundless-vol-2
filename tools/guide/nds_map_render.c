@@ -411,6 +411,7 @@ static void mat4_xf_vec(const Mat4 *m, float x, float y, float z, float out[3]) 
 typedef struct {
     int w, h;
     float minX, minZ, scale, tilt;
+    float min_y, max_y;
     uint8_t *rgba;
     float *zbuf;
     uint8_t *xlu_polyid;
@@ -432,7 +433,7 @@ typedef struct {
 } BoundMat;
 
 typedef struct {
-    float sx, sy, depth;
+    float sx, sy, depth, world_y;
     float u, v;
     float r, g, b;
 } ScreenVtx;
@@ -456,6 +457,9 @@ static inline int wrap_coord(int c, int sz, int rep, int flip) {
 
 static void raster_tri(Framebuf *fb, const BoundMat *bm, int pass,
                        ScreenVtx v0, ScreenVtx v1, ScreenVtx v2) {
+    /* Drop geometry that spans decks, including the silk between cocoons. */
+    if (v0.world_y < fb->min_y || v1.world_y < fb->min_y || v2.world_y < fb->min_y ||
+        v0.world_y > fb->max_y || v1.world_y > fb->max_y || v2.world_y > fb->max_y) return;
     float area = (v1.sx - v0.sx) * (v2.sy - v0.sy) - (v2.sx - v0.sx) * (v1.sy - v0.sy);
     if (fabsf(area) < 1e-4f) return;
     /* In screen space (X right, Y down), CW/CCW culling: */
@@ -749,6 +753,7 @@ static void render_shape_dl(Framebuf *fb, const BoundMat *bm, int pass, const Ma
                 sv.sx = (wp[0] - fb->minX) * fb->scale;
                 sv.sy = (wp[2] - fb->minZ - fb->tilt * wp[1]) * fb->scale;
                 /* Orthographic camera from above + slightly south: higher Y and larger Z are closer */
+                sv.world_y = wp[1];
                 sv.depth = wp[1] + fb->tilt * wp[2];
                 sv.u = tu;
                 sv.v = tv;
@@ -1055,7 +1060,7 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, int pass, const cha
 
 int main(int argc, char **argv) {
     if (argc < 8) {
-        fprintf(stderr, "Usage: %s <out.png> <w> <h> <minX> <minZ> <scale> <tilt> [-t btx] [-b btx] [-m bmd tx ty tz rotY]\n", argv[0]);
+        fprintf(stderr, "Usage: %s <out.png> <w> <h> <minX> <minZ> <scale> <tilt> [-bg r g b] [-height min max] [-t btx] [-b btx] [-m bmd tx ty tz rotY]\n", argv[0]);
         return 1;
     }
     const char *out_path = argv[1];
@@ -1076,6 +1081,13 @@ int main(int argc, char **argv) {
         i += 4;
     }
 
+    fb.min_y = -INFINITY;
+    fb.max_y = INFINITY;
+    if (i + 2 < argc && strcmp(argv[i], "-height") == 0) {
+        fb.min_y = (float)atof(argv[i + 1]);
+        fb.max_y = (float)atof(argv[i + 2]);
+        i += 3;
+    }
     fb.rgba = (uint8_t *)calloc((size_t)fb.w * (size_t)fb.h, 4);
     fb.zbuf = (float *)malloc((size_t)fb.w * (size_t)fb.h * sizeof(float));
     fb.xlu_polyid = (uint8_t *)malloc((size_t)fb.w * (size_t)fb.h);

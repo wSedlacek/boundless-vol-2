@@ -63,38 +63,37 @@ RECOLOR = {
 JOHTO_PINS: dict[str, tuple[int, int]] = {
     "new-bark": (171, 115), "j-r29": (155, 115), "cherrygrove": (135, 115), "j-r30": (139, 100),
     "j-r31": (133, 83), "violet": (119, 79), "ruins-alph": (108, 88), "j-r32": (115, 104),
-    "j-r33": (115, 129), "azalea": (101, 131), "ilex": (91, 120), "goldenrod": (83, 103),
+    "j-r33": (115, 129), "azalea": (101, 131), "goldenrod": (83, 103),
     "j-r35": (92, 86), "j-r36": (104, 75), "ecruteak": (95, 58), "j-r38": (72, 59),
-    "olivine": (71, 79), "j-r40": (60, 95), "cianwood": (43, 103), "j-r42": (115, 59),
+    "olivine": (71, 79), "j-r40": (60, 95), "cianwood": (43, 103),
     "mahogany": (131, 59), "lake-rage": (132, 30), "j-r44": (148, 59), "blackthorn": (167, 55),
-    "j-r45": (163, 82), "j-r27": (200, 115), "indigo": (228, 74), "mt-silver": (212, 83),
+    "j-r45": (163, 82), "j-r27": (200, 115),
 }
 
-# Marker seeds: flood-fill the block from (x, y), then add its dark outline ring.
-MARKERS: dict[str, list[tuple[int, int]]] = {
-    "new-bark": [(171, 115)], "cherrygrove": [(135, 115)],
-    "violet": [(119, 79), (123, 75)],  # + Sprout Tower dot
-    "azalea": [(101, 131), (107, 131)],  # + Slowpoke Well dot
-    "goldenrod": [(83, 103)],
-    "olivine": [(71, 79), (56, 72), (75, 83)],  # + Lighthouse, town dot
-    "cianwood": [(43, 103), (25, 88), (25, 105)],  # + Safari Zone gate & Routes 47/48
-    "ecruteak": [(95, 58), (91, 51), (99, 51)],  # + Burned Tower / Bell Tower dots
-    "mahogany": [(131, 59)],
-    "blackthorn": [(167, 55), (171, 51)],  # + Dragon's Den dot
-    "lake-rage": [(132, 30)], "ruins-alph": [(108, 88)], "j-r35": [(88, 72)],  # National Park
-    "indigo": [(228, 74), (227, 67)],  # Victory Road + Indigo Plateau dot
-    "mt-silver": [(204, 83)],  # Mt. Silver entrance dot
-    # Green landmark dots on the roads (caves, falls, islands…) belong to their route's place
-    "j-r30": [(139, 83)],  # Dark Cave (Route 31 entrance)
-    "j-r32": [(115, 123)],  # Union Cave
-    "ilex": [(91, 131)],  # Ilex Forest gate
-    "j-r40": [(59, 107)],  # Whirl Islands
-    "j-r42": [(115, 59)],  # Mt. Mortar
-    "j-r45": [(163, 67), (155, 99)],  # Dark Cave (Blackthorn side) + Route 46
-    "j-r27": [(187, 115)],  # Tohjo Falls
+# Each green pip owns a location, even when painted inside a city or on a road.
+# Both southern Dark Cave doors enter the same area. The Route 45 door is the north side.
+LANDMARK_DOTS = {
+    "sprout-tower": [(123, 75)], "slowpoke-well": [(107, 131)],
+    "lighthouse": [(75, 83)], "burned-tower": [(91, 51)], "bell-tower": [(99, 51)],
+    "dragons-den": [(171, 51)], "indigo": [(227, 67)], "mt-silver": [(204, 83)],
+    "dark-cave": [(139, 83), (155, 99)], "dark-cave-north": [(163, 67)],
+    "union-cave": [(115, 123)], "ilex": [(91, 131)], "whirl-islands": [(59, 107)],
+    "mt-mortar": [(115, 59)], "tohjo-falls": [(187, 115)],
+}
+JOHTO_PINS.update({key: points[0] for key, points in LANDMARK_DOTS.items()})
+JOHTO_PINS.update({
+    "j-r42": (107, 59), "j-r43": (131, 48), "safari-gate": (25, 88), "j-r34": (91, 119), "j-r26": (227, 102),
+    "j-r28": (215, 83), "j-victory-road": (227, 79), "national-park": (88, 72),
+})
+MARKERS = {
+    **LANDMARK_DOTS,
+    "new-bark": [(171, 115)], "cherrygrove": [(135, 115)], "violet": [(119, 79)],
+    "azalea": [(101, 131)], "goldenrod": [(83, 103)], "olivine": [(71, 79), (56, 72)],
+    "safari-gate": [(25, 88)], "cianwood": [(43, 103), (25, 105)], "ecruteak": [(95, 58)],
+    "mahogany": [(131, 59)], "blackthorn": [(167, 55)], "lake-rage": [(132, 30)],
+    "ruins-alph": [(108, 88)], "national-park": [(88, 72)], "j-victory-road": [(227, 79)],
 }
 
-# Nodes whose extra markers are distinct places (Safari Zone / Routes 47–48) and highlight on their own
 SOLO_MARKER_NODES = {"cianwood"}
 
 # Road centerlines (native px) traced from the art.
@@ -104,18 +103,18 @@ ROUTES: dict[str, list[list[tuple[float, float]]]] = {
     "j-r31": [[(126, 83.5), (139.5, 83.5)]],
     "j-r32": [[(115.5, 86), (115.5, 125)]],
     "j-r33": [[(115.5, 126), (115.5, 134)]],
-    "ilex": [[(91.5, 112), (91.5, 133)]],
+    "j-r34": [[(91.5, 112), (91.5, 133)]],
     "j-r35": [[(91.5, 77), (91.5, 96)]],
     "j-r36": [[(92, 75.5), (112, 75.5)], [(99.5, 64), (99.5, 75)]],  # + Route 37
     "j-r38": [[(86, 59.5), (67.5, 59.5), (67.5, 72)]],
     "j-r40": [[(59.5, 84), (59.5, 100.5), (48, 100.5)]],
     "j-r42": [[(103, 59.5), (128, 59.5)]],
-    "lake-rage": [[(131.5, 42), (131.5, 55)]],  # Route 43 (Mahogany → Lake of Rage)
+    "j-r43": [[(131.5, 42), (131.5, 55)]],  # Route 43 (Mahogany → Lake of Rage)
     "j-r44": [[(136, 59.5), (160, 59.5)]],
     "j-r45": [[(163.5, 63), (163.5, 99.5), (155.5, 99.5), (155.5, 114)]],
     "j-r27": [[(175, 115.5), (227.5, 115.5)]],
-    "indigo": [[(227.5, 86), (227.5, 114)], [(229, 83.5), (240, 83.5)]],  # Route 26 + Route 22 stub (→ Kanto)
-    "mt-silver": [[(205, 83.5), (226, 83.5)]],  # Route 28
+    "j-r26": [[(227.5, 86), (227.5, 114)], [(229, 83.5), (240, 83.5)]],  # Route 26 + Route 22 stub (→ Kanto)
+    "j-r28": [[(205, 83.5), (226, 83.5)]],  # Route 28
 }
 ROUTE_COLORS = {WHITE, LANE, OUTLINE}
 ROUTE_DIST = 3.3

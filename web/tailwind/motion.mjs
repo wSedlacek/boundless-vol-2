@@ -52,8 +52,15 @@ const panelStart = '[transform:translateY(min(2dvh,16px))_scale(.954)]';
 
 export const motion = [
   ['html', '[-webkit-tap-highlight-color:transparent]'],
-  // Keep the panel at its entrance origin while the backdrop responds immediately.
-  ['.dialog-panel[data-preparing]', 'opacity-0! pointer-events-none!'],
+  // Transfer the glass in one paint. Only the two panels crossfade.
+  [
+    'body:has(.us-backdrop) dialog[open][data-present]::backdrop, body:has(.us-backdrop) .wm-backdrop[data-state=open]',
+    'opacity-100! transition-none!',
+  ],
+  [
+    'body:has(dialog[open][data-present], .wm-backdrop[data-state=open]) .us-backdrop[data-state=closed]',
+    'invisible transition-none!',
+  ],
 
   [
     '@media (prefers-reduced-motion: no-preference)',
@@ -75,7 +82,6 @@ export const motion = [
           ['.floating-panel', 'opacity-0! [scale:.984]!'],
         ],
       ],
-      ['.dialog-panel[data-preparing]', `${panelStart}!`],
       // Floating UI owns placement. Scale around its anchor without a
       // second slide, so changing sides never displaces the pointer target.
       ['.floating-panel', '[transition:opacity_145ms_ease-out,scale_175ms_cubic-bezier(.16,1,.3,1)]'],

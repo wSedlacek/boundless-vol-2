@@ -180,7 +180,15 @@ def automated_state(key, unit, lang, record):
         o.startswith("direct/") for o in unit["origins"]
     ):
         return None
-    if any(quote not in target for quote in re.findall("“([^”]+)”", source)):
+    # A chapter briefing is itself a quotation. Embedded quotes in other
+    # instructions still identify literal text the player needs to find.
+    chapter_quote = re.fullmatch("“[^“”]+”", source) and all(
+        re.fullmatch(r"ch-\d+", origin) for origin in unit["origins"]
+    )
+    if chapter_quote:
+        if source.strip("“”") in target or not re.fullmatch(r"«.+»|“.+”|「.+」", target):
+            return None
+    elif any(quote not in target for quote in re.findall("“([^”]+)”", source)):
         return None
     if risky(source) and outcome != "sensitive":
         return None

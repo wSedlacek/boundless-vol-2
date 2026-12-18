@@ -1,15 +1,10 @@
 // Run against the production build. Route markers keep this matrix in sync with the router.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { auditAnchors } from './anchor-audit.mjs';
 import { preview } from 'vite-plus';
 
-const routes = readdirSync(new URL('../src/routes/', import.meta.url), { recursive: true })
-  .filter(
-    (name) => name.endsWith('.svelte') && !name.includes('[') && !['layout.svelte', 'ref/index.svelte'].includes(name),
-  )
-  .map((name) => '/' + name.replace(/\.svelte$/, '').replace(/(^|\/)index$/, ''))
-  .sort((a, b) => Number(b === '/tools/shiny') - Number(a === '/tools/shiny'));
+import { routes } from './navigation-routes.mjs';
 
 // LayoutShift ignores transforms, small deltas and (in CLS) recent user input.
 // Also sample screen coordinates, including the first frame of each new subtree.
@@ -119,7 +114,7 @@ try {
         await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
       });
       await page.goto('/patcher');
-      await page.locator('.patch-top-hdr').waitFor();
+      await page.locator('#vol-patcher .patch-top-hdr').waitFor();
       await page.evaluate(() => document.fonts.ready);
       // Repeat the recorded journey after the profile bundle is already mounted.
       for (const path of [...routes, '/patcher', '/tools/shiny']) {

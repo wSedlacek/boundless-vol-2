@@ -2225,6 +2225,8 @@ def main() -> None:
                 f"{job['scale']:.5f}", f"{job['tilt']:.4f}",
                 '-bg', str(bg_r), str(bg_g), str(bg_b),
             ]
+            if 'height_range' in job:
+                cmd += ['-height', *map(str, job['height_range'])]
             used_tex = set()
             if tex_id < len(tex_narc.files) and len(tex_narc.files[tex_id]) >= 16:
                 p = os.path.join(td, f'tex_{tex_id}.btx')
@@ -2309,6 +2311,29 @@ def main() -> None:
                 print(f'  [WARN] Zone {job["zid"]} ({out_png.name}) failed: rc={r.returncode} {r.stderr.strip()}')
                 return False
             return True
+
+    # Refresh the three walkthrough diagrams independently of the flat atlas export.
+    if '--castelia-floors' in sys.argv:
+        from PIL import Image
+
+        gym = prepare_zone_job('ch-3', 29, 'Castelia Gym', 'Castelia City', is_interior_modal=True)
+        if not gym:
+            raise RuntimeError('Missing Castelia Gym model')
+        dest = REPO / 'web' / 'src' / 'assets' / 'castelia'
+        dest.mkdir(parents=True, exist_ok=True)
+        # Prop origins in map cell 857 are 160 world units apart. Keep the same
+        # projection on every level so the guide can place its arrows in map space.
+        with tempfile.TemporaryDirectory() as tmp:
+            for floor, y in enumerate((0, 160, 320), 1):
+                deck = dict(gym, w=1024, h=800, scale=2, tilt=0.45, w_min_x=-256,
+                            w_min_z=-284 - 0.45 * y, height_range=(y - 12, y + 75),
+                            bg_rgb=(13, 17, 26))
+                png = Path(tmp) / f'gym-{floor}.png'
+                if not _run_render_png(png, deck, gym['tex_id'], gym['render_cells']):
+                    raise RuntimeError(f'Could not render Castelia Gym {floor}F')
+                with Image.open(png) as frame:
+                    frame.save(dest / f'gym-{floor}.webp', quality=90)
+        return
 
     def execute_render(job: dict) -> dict | None:
         zid = job['zid']

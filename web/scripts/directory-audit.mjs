@@ -112,6 +112,17 @@ export const auditStaticEncounter = async (page) => {
     const top = document.querySelector('#static-630-0')?.getBoundingClientRect().top;
     return top >= 0 && top < innerHeight;
   });
+  await encounter.locator('.gp-hero[data-encounter-level]').first().click();
+  const jump = page.locator('#gm-foot [data-guide-jump="static-630-0"]');
+  await jump.waitFor();
+  await page.waitForFunction(() => {
+    const button = document.querySelector('#gm-foot [data-guide-jump="static-630-0"]');
+    const rect = button?.getBoundingClientRect();
+    return rect && rect.top >= 0 && rect.bottom <= innerHeight;
+  });
+  await jump.click();
+  await page.locator('#guide-modal[open]').waitFor({ state: 'detached' });
+  await encounter.waitFor();
 };
 
 /** @typedef {Readonly<Pick<import('playwright-core').Page, 'locator'|'addInitScript'|'goto'|'goBack'|'goForward'|'waitForFunction'|'evaluate'|'route'|'unroute'>>} ProfilePage */
@@ -341,6 +352,23 @@ export async function auditCasteliaDoors(page) {
   const zoom = page.locator('#zone-32 .cm-zoom');
   await canvas.waitFor();
   const original = await canvas.boundingBox();
+  const legend = page.locator('#zone-32 .cm-stage + .atlas-key');
+  const bounds = await legend.boundingBox();
+  assert.ok(bounds.y >= original.y + original.height - 1, 'Castelia legend must sit below the map');
+  assert.ok(Math.abs(bounds.width - original.width) <= 1, 'Castelia map must fill the card');
+  assert.ok(
+    await legend.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1),
+    'Castelia legend should scroll with the guide',
+  );
+  if (bounds.width >= 600) {
+    assert.ok(
+      await legend.evaluate((el) => {
+        const [first, second] = el.querySelectorAll('.ak-row');
+        return first.offsetTop === second.offsetTop;
+      }),
+      'Use available legend columns',
+    );
+  }
   await zoom.click();
   assert.ok(await canvas.evaluate((el) => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight));
   const enlarged = await canvas.boundingBox();
@@ -352,7 +380,6 @@ export async function auditCasteliaDoors(page) {
   const doors = {
     SKY: 252,
     N3: 51,
-    B1: 29,
     B2: 56,
     B3: 632,
     B4: 53,
@@ -375,6 +402,62 @@ export async function auditCasteliaDoors(page) {
     const map = page.locator(`#atlas-modal.is-open #atlas-modal-body[data-zid="${zone}"] img.atlas-img`).first();
     await map.waitFor();
     await map.evaluate((image) => image.decode());
+    if (code === 'N2') {
+      const measure = () =>
+        page.locator('#atlas-modal .atlas-modal-inner').evaluate((panel) => {
+          const split = panel.querySelector('.atlas-modal-split');
+          const image = panel.querySelector('.atlas-img');
+          return {
+            height: panel.offsetHeight,
+            width: panel.offsetWidth,
+            size: Math.min(image.offsetWidth, image.offsetHeight),
+            clipped: split.scrollHeight > split.clientHeight + 1,
+          };
+        });
+      const first = await measure();
+      const { width, height } = page.viewportSize();
+      assert.ok(first.size >= Math.min(width, height) * 0.45, 'Small interiors must fill the available pane');
+      assert.ok(!first.clipped, 'Interior legend clipped');
+      await page.locator('#atlas-modal-vars').getByText('47F').click();
+      await page.locator('#atlas-modal-ttl').filter({ hasText: '47F' }).waitFor();
+      const next = await measure();
+      assert.equal(first.height, next.height, 'Changing floors resized the map panel');
+      assert.equal(first.width, next.width, 'Changing floors resized the map panel');
+      assert.ok(!next.clipped, 'Upper floor legend clipped');
+      const pane = page.locator('#atlas-modal-body');
+      const geometry = () =>
+        pane.evaluate((body) => {
+          const frame = body.getBoundingClientRect();
+          const image = body.querySelector('.atlas-img').getBoundingClientRect();
+          return {
+            width: image.width,
+            height: frame.height,
+            dx: image.left + image.width / 2 - frame.left - body.clientWidth / 2,
+            dy: image.top + image.height / 2 - frame.top - body.clientHeight / 2,
+            start: Math.min(image.left - frame.left, image.top - frame.top),
+            end: Math.min(frame.right - image.right, frame.bottom - image.bottom),
+          };
+        });
+      const fit = await geometry();
+      for (const [preset, scale] of [
+        ['az-200-btn', 2],
+        ['az-150-btn', 1.5],
+      ]) {
+        await page.locator('#' + preset).click();
+        const enlarged = await geometry();
+        assert.ok(Math.abs(enlarged.width - fit.width * scale) < 4, 'Incorrect map zoom');
+        assert.equal(enlarged.height, fit.height, 'Zoom moved the legend');
+        assert.ok(Math.max(Math.abs(enlarged.dx), Math.abs(enlarged.dy)) < 2, 'Zoom lost the map center');
+      }
+      await pane.evaluate((body) => body.scrollTo(0, 0));
+      assert.ok((await geometry()).start >= -1, 'Cannot pan to top left');
+      await pane.evaluate((body) => body.scrollTo(body.scrollWidth, body.scrollHeight));
+      assert.ok((await geometry()).end >= -1, 'Cannot pan to bottom right');
+      await page.locator('#az-fit-btn').click();
+      const restored = await geometry();
+      assert.equal(restored.width, fit.width);
+      assert.ok(Math.min(restored.start, restored.end) >= -1, 'Fit clipped the map');
+    }
     assert.equal(new URL(page.url()).hash, '#zone-32');
     await page.keyboard.press('Escape');
     await page.locator('#atlas-modal').waitFor({ state: 'hidden' });
@@ -382,6 +465,26 @@ export async function auditCasteliaDoors(page) {
   await page.locator('#zone-32 .ak-row[onclick="openInteriorMap(252)"]').click();
   await page.locator('#atlas-modal.is-open #atlas-modal-body[data-zid="252"]').waitFor();
   await page.keyboard.press('Escape');
+  await page.locator('#atlas-modal').waitFor({ state: 'hidden' });
+  await page.locator('#zone-32 .cm-node[data-cid="B1"]').click();
+  const gym = page.locator('#zone-29');
+  await gym.waitFor();
+  await page.waitForURL('**/#zone-29');
+  assert.equal(await page.locator('#atlas-modal.is-open').count(), 0);
+  const route = gym.locator('[data-cocoon-route]');
+  assert.equal(await route.locator('li').count(), 6);
+  assert.deepEqual(
+    await route
+      .locator('[data-trainer-link]')
+      .evaluateAll((buttons) => buttons.map((button) => button.dataset.trainerLink)),
+    ['734', '735', '736', '737'],
+  );
+  await route.locator('img[alt^="Castelia Gym"]').evaluateAll(async (images) => {
+    if (images.length !== 5) throw new Error('Missing cocoon ride');
+    await Promise.all(images.map((image) => image.decode()));
+  });
+  await route.locator('a[href="#boss-burgh"]').click();
+  await page.waitForURL('**/#boss-burgh');
 }
 
 // Overlay scrollbars do not reduce clientWidth. Measure the actual text edge.

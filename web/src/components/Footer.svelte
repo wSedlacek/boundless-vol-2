@@ -1,11 +1,9 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
-  import { onMount } from 'svelte';
   import { appState } from '../lib/state.svelte';
-  import { getLang, onLangChange, t } from '../lib/i18n';
-  import type { GuideLang } from '../lib/i18n';
+  import { getLang, t } from '../lib/i18n';
 
-  let lang = $state<GuideLang>(getLang());
+  const lang = $derived(getLang());
 
   const w = () => window as any;
 
@@ -31,22 +29,6 @@
         .catch?.(() => {});
     }
   }
-
-  function prewarmFeatures() {
-    if (typeof w().__bb2EnsureFeatures === 'function') {
-      w()
-        .__bb2EnsureFeatures()
-        .catch?.(() => {});
-    }
-  }
-
-  onMount(() => {
-    lang = getLang();
-
-    return onLangChange((next) => {
-      lang = next;
-    });
-  });
 </script>
 
 <footer class="footer ft-compact" aria-label="Guide Footer" data-lang={lang} data-no-translate>
@@ -59,27 +41,27 @@
           </span>
           <div class="ft-brand-titles">
             <span class="ft-kicker">Pokémon Boundless Black 2 Redux</span>
-            <strong class="ft-title">{lang ? t('footer.title') : 'Strategy Guide & National Pokédex'}</strong>
+            <strong class="ft-title">{t('footer.title')}</strong>
           </div>
         </div>
         <p class="ft-desc m-0 max-w-[480px] text-[12.5px] leading-[1.55] text-slate-600">
-          {lang ? t('footer.desc') : ''}
+          {t('footer.desc')}
         </p>
         <div class="ft-chips" aria-label="Edition Highlights">
           <span
             class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-full text-[10.5px] font-bold tracking-[0.01em] bg-white text-slate-700 [border:1px_solid_#cbd5e1]"
           >
-            {lang ? t('footer.chipRegions') : 'Unova + Johto'}
+            {t('footer.chipRegions')}
           </span>
           <span
             class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-full text-[10.5px] font-bold tracking-[0.01em] bg-white text-slate-700 [border:1px_solid_#cbd5e1]"
           >
-            {lang ? t('footer.chipDex') : '1,372 Pokédex'}
+            {t('footer.chipDex')}
           </span>
           <span
             class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-full text-[10.5px] font-bold tracking-[0.01em] bg-white text-slate-700 [border:1px_solid_#cbd5e1]"
           >
-            {lang ? t('footer.chipPwa') : 'Offline PWA'}
+            {t('footer.chipPwa')}
           </span>
         </div>
       </div>
@@ -88,25 +70,21 @@
     <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">
       <span aria-hidden="true" class="ui-ic icon-[lucide--shield]"></span>
       <p>
-        {lang
-          ? t('footer.disclaimer')
-          : 'Unofficial, non-commercial fan project  -  not affiliated with, endorsed by, or sponsored by Pokémon, Nintendo, Game Freak, or Creatures Inc.'}
+        {t('footer.disclaimer')}
       </p>
     </div>
 
     <div class="ft-bottom">
-      <span class="ft-colophon">{lang ? t('footer.colophon') : ''}</span>
+      <span class="ft-colophon">{t('footer.colophon')}</span>
       <div class="ft-bottom-right">
         <Button
           variant="ghost"
           size="auto"
           type="button"
           class={['ft-inline-link', { 'is-active': appState.view === 'features' }]}
-          onmouseenter={prewarmFeatures}
-          ontouchstart={prewarmFeatures}
           onclick={() => goView('features')}
         >
-          {lang ? t('nav.features') : 'Features'}
+          {t('nav.features')}
         </Button>
         <span class="ft-sep" aria-hidden="true">·</span>
         <Button
@@ -130,7 +108,7 @@
           ontouchstart={prewarmCredits}
           onclick={() => goView('credits')}
         >
-          {lang ? t('nav.credits') : 'Credits & Sources'}
+          {t('nav.credits')}
         </Button>
         <span class="ft-sep" aria-hidden="true">·</span>
         <span class="ft-domain">boundless.pokebw.dev</span>

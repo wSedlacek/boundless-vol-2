@@ -65,13 +65,27 @@ export default [
   ['.rs-hdr .rs-chips .mt-c', 'shrink-0 whitespace-nowrap'],
   ['.rs-hdr .bt-ch-pill, .rs-hdr .bt-orig-link', 'shrink-0 whitespace-nowrap'],
   ['.rs-hdr .bt-orig-link', 'ml-auto'],
-  ['.rs-body', 'grid grid-cols-[minmax(0,_1.55fr)_minmax(280px,_1fr)] gap-3.5 p-3.5 [align-items:start]'],
-  ['.rs-body-port', 'grid-cols-[minmax(220px,_var(--port-w,_380px))_minmax(280px,_1fr)]'],
+  ['.rs-body', 'grid grid-cols-[minmax(0,1fr)] gap-3.5 p-3.5 items-start'],
+  // A tall map can sit beside the key. Later sections flow back underneath it.
+  [
+    '@media (min-width: 901px)',
+    [
+      ['.rs-body-port', 'flow-root'],
+      ['.rs-body-port > .atlas-stage-col', 'float-left w-[min(var(--port-w,380px),calc(100%_-_300px))] mr-3.5 mb-3'],
+      ['.rs-body-port > .atlas-key', 'contents'],
+      ['.rs-body-port > .atlas-key .ak-sec, .rs-body-port > .atlas-key .ak-empty', 'flow-root'],
+    ],
+  ],
+  [
+    '.rs-body:not(.rs-body-wide) :is(.ak-rows, .bt-items-list), .cm-stage + .atlas-key .ak-sec',
+    'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_16rem),_1fr))] items-start gap-x-3 gap-y-1',
+  ],
+  ['.cm-stage + .atlas-key .ak-hdr', 'col-span-full'],
+  ['.rs-body .ak-row', 'min-w-0 [overflow-wrap:anywhere]'],
   ['.rs-body-port .atlas-viewport', 'w-[min(100%,_var(--mw,_100%),_calc(720px_*_var(--mar,_1)))]'],
   ['.rs-body-port .atlas-img', 'max-h-[720px] w-full h-auto'],
   // Inline legends scroll with the walkthrough. A capped legend traps wheel and touch momentum.
   ['.rs-body .atlas-key', 'min-w-0 max-h-none overflow-visible'],
-  ['.rs-body-wide', 'grid-cols-[1fr]'],
   ['.rs-body-wide .atlas-stage-col, .rs-body-land .atlas-stage-col', 'w-full self-center'],
   ['.rs-body-wide .atlas-viewport, .rs-body-land .atlas-viewport', 'w-full max-w-full block'],
   ['.rs-body-wide .atlas-img, .rs-body-land .atlas-img', 'w-full h-auto max-h-[none]'],
@@ -106,7 +120,6 @@ export default [
       ['.rs-body-pano .atlas-img', 'h-[220px]'],
     ],
   ],
-  ['@media (max-width: 900px)', [['.rs-body', 'grid-cols-[1fr]']]],
   ['.rs-enc-wrap', '[padding:12px_14px_14px] bg-slate-50 text-slate-900 [border-top:1.5px_solid_#cbd5e1]'],
   ['.rs-enc-hdr', 'text-[12px] font-black uppercase tracking-[.04em] text-slate-900 mb-2'],
   ['.rs-enc-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_320px),_1fr))] gap-2.5'],
@@ -223,10 +236,6 @@ export default [
   ['#zone-32 .atlas-key .ak-code', 'min-w-8 rounded-md text-[11px] font-extrabold'],
   ['#zone-32 .atlas-key .ak-sub', 'mt-0.5 text-[11.5px] leading-relaxed'],
   ['#zone-32 .atlas-key .ak-row b', 'text-[13px]'],
-  [
-    '@media (min-width: 901px)',
-    [['#zone-32 .rs-body', '[grid-template-columns:minmax(0,1.85fr)_minmax(310px,1fr)] items-stretch']],
-  ],
   ['.cm-node[onclick]', 'cursor-pointer [transition:filter_.15s,_opacity_.15s]'],
   [
     '.cm-node[onclick]:hover, .cm-node:focus-visible, .cm-node.hi',
@@ -724,15 +733,23 @@ export default [
   ['html[data-theme="dark"] .af-bd', 'border-[#22d3ee] text-[#a5f3fc] [background:rgba(34,211,238,.12)]'],
   ['html[data-theme="dark"] .atlas-modal-vars .aiv-cnt', '[background:rgba(34,211,238,.2)] text-[#a5f3fc]'],
   [
-    '@media (max-width: 860px)',
+    '@media (max-width: 520px), (max-width: 860px) and (min-height: 601px)',
     [
       ['.atlas-modal-inner .atlas-modal-split', 'flex-col'],
-      ['.atlas-modal-inner.is-interior .atlas-modal-body', 'flex-[1_1_55%] min-h-[200px]'],
+      ['.atlas-modal-inner.is-interior .atlas-modal-body', 'flex-[1_1_55%] min-h-0'],
       [
         '.atlas-modal-key.atlas-key',
         'flex-[0_1_auto] w-auto max-h-[42%]! m-2.5 mt-0 rounded-[12px] [border:1px_solid_#cbd5e1] [padding:10px_12px_14px]',
       ],
       ['html[data-theme="dark"] .atlas-modal-key', 'bg-[#0f0f12] border-zinc-800'],
+    ],
+  ],
+
+  [
+    '@media (max-height: 600px)',
+    [
+      ['.atlas-modal .atlas-modal-inner', 'h-full'],
+      ['.atlas-modal-inner.is-interior .atlas-modal-body', 'p-2!'],
     ],
   ],
 

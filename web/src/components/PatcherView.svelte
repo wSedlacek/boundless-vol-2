@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PatcherHeader from './PatcherHeader.svelte';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import { Label } from '$lib/components/ui/label';
   import EffectTask from './EffectTask.svelte';
@@ -58,24 +59,24 @@
   const use3dBackgrounds = false;
 
   // Remember inspected ROMs per input family so platform toggles restore without re-hashing.
-  let cachedRoms = $state<Partial<Record<RomSlotKey, CachedRomEntry>>>({});
+  let cachedRoms = $state.raw<Partial<Record<RomSlotKey, CachedRomEntry>>>({});
 
   let romFile = $state.raw<File | null>(null);
-  let romInfo = $state<RomInspectResult | null>(null);
+  let romInfo = $state.raw<RomInspectResult | null>(null);
   let romInspecting = $state(false);
-  let romInspectProgress = $state<PatchProgressEvent | null>(null);
+  let romInspectProgress = $state.raw<PatchProgressEvent | null>(null);
   let romError = $state('');
 
   // Shared companion patch (e.g. boundless-black-2-v1.1.0.xdelta)
   let companionFile = $state.raw<File | null>(null);
-  let companionInfo = $state<FileInspectResult | null>(null);
+  let companionInfo = $state.raw<FileInspectResult | null>(null);
   let companionInspecting = $state(false);
-  let companionInspectProgress = $state<PatchProgressEvent | null>(null);
+  let companionInspectProgress = $state.raw<PatchProgressEvent | null>(null);
   let companionError = $state('');
 
   let patching = $state(false);
-  let patchProgress = $state<PatchProgressEvent | null>(null);
-  let patchResult = $state<PatchDoneResult | null>(null);
+  let patchProgress = $state.raw<PatchProgressEvent | null>(null);
+  let patchResult = $state.raw<PatchDoneResult | null>(null);
   let patchError = $state('');
   let activeJob: ApplyPatchJob | null = null;
 
@@ -649,44 +650,8 @@
 
 <EffectTask task={preparePatcher} />
 
-<section
-  id="vol-patcher"
-  class="patch-wrap w-full max-w-[1200px] [margin:12px_auto_28px] py-0 px-4.5 flex flex-col gap-3.5 box-border"
-  aria-label="Client-Side ROM &amp; 3DS CIA Patcher"
->
-  <!-- Header matching Strategy Guide & Trainer Profile hierarchy -->
-  <header class="patch-top-hdr flex items-end justify-between gap-4 flex-wrap [padding:4px_2px_2px]">
-    <div class="patch-top-copy">
-      <div class="patch-kicker text-[10.5px] font-extrabold tracking-[0.08em] uppercase text-amber-700 mb-[3px]">
-        100% Client-Side · Zero ROM Upload · SHA-256 Verified
-      </div>
-      <h1 class="patch-title">ROM &amp; New 3DS CIA Patcher</h1>
-      <p class="patch-sub m-0 max-w-[680px] text-[12.5px] text-muted-foreground leading-[1.48]">
-        Pick your output format below, supply your ROM and <strong>Boundless Black 2 v1.1.0</strong> patch, and build your
-        DS ROM or native New 3DS CIA locally in the browser.
-      </p>
-    </div>
-    <div class="patch-spec-strip" aria-label="Patcher guarantees">
-      <span
-        class="patch-spec-chip inline-flex items-center gap-[5px] h-7 py-0 px-2.5 rounded-[8px] bg-card [border:1px_solid_var(--line)] text-foreground text-[11px] font-extrabold whitespace-nowrap"
-      >
-        <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--zap]"></span>
-        <span>~80 MB RAM</span>
-      </span>
-      <span
-        class="patch-spec-chip inline-flex items-center gap-[5px] h-7 py-0 px-2.5 rounded-[8px] bg-card [border:1px_solid_var(--line)] text-foreground text-[11px] font-extrabold whitespace-nowrap"
-      >
-        <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--sliders-horizontal]"></span>
-        <span>100% Local</span>
-      </span>
-      <span
-        class="patch-spec-chip inline-flex items-center gap-[5px] h-7 py-0 px-2.5 rounded-[8px] bg-card [border:1px_solid_var(--line)] text-foreground text-[11px] font-extrabold whitespace-nowrap"
-      >
-        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--shield]"></span>
-        <span>SHA-256 Verified</span>
-      </span>
-    </div>
-  </header>
+<section id="vol-patcher" class="patch-wrap" aria-label="Client-Side ROM &amp; 3DS CIA Patcher">
+  <PatcherHeader />
 
   <!-- Live 3-Stage Pipeline Stepper -->
   <div
@@ -839,7 +804,11 @@
           variant="outline"
           class={[
             'patch-status-pill min-w-25 inline-flex items-center justify-center py-[3px] px-[9px] rounded-full text-[10.5px] font-extrabold whitespace-nowrap shrink-0 bg-slate-100 text-slate-600 [border:1px_solid_#e2e8f0]',
-            { 'is-ok': targetReady, 'is-warn': !!selectedRelease && !hasHostedParts },
+            {
+              'loading-preview': releases.isPending,
+              'is-ok': targetReady,
+              'is-warn': !!selectedRelease && !hasHostedParts,
+            },
           ]}
         >
           {#if releases.isPending}

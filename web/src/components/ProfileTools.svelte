@@ -599,7 +599,9 @@
             <span aria-hidden="true" class="ui-ic icon-[lucide--cloud]"></span> Publish My Profile
           </Button>
         </div>
-        <div id="uc-lb-list" class="uc-lb-list"><div class="uc-empty">Loading Unova Connect leaderboards…</div></div>
+        <div id="uc-lb-list" class="uc-lb-list">
+          <div class="loading-preview uc-empty">Loading Unova Connect leaderboards…</div>
+        </div>
       </Card>
     </div>
 
@@ -695,7 +697,9 @@
         <div class="pf-muted text-[11.5px]! mb-2.5!">
           Claim active gifts on 3DS via <b>Main Menu → Mystery Gift → Receive Gift → Get via Nintendo WFC</b>.
         </div>
-        <div id="uc-gift-grid" class="uc-gift-grid"><div class="uc-empty">Loading Mystery Gift calendar…</div></div>
+        <div id="uc-gift-grid" class="uc-gift-grid">
+          <div class="loading-preview uc-empty">Loading Mystery Gift calendar…</div>
+        </div>
       </Card>
     </div>
 
@@ -743,7 +747,9 @@
             ↻ Refresh GTS
           </Button>
         </div>
-        <div id="uc-gts-grid" class="uc-gts-grid"><div class="uc-empty">Loading live GTS listings…</div></div>
+        <div id="uc-gts-grid" class="uc-gts-grid">
+          <div class="loading-preview uc-empty">Loading live GTS listings…</div>
+        </div>
       </Card>
     </div>
   </ToolRoute>
@@ -1784,7 +1790,7 @@
           id="pf-backups-list"
           aria-live="polite"
         >
-          <div class="grid gap-2 py-3" aria-busy="true">
+          <div class="loading-preview grid gap-2 py-3" aria-busy="true">
             <Skeleton class="h-4 w-3/4" />
             <Skeleton class="h-4 w-1/2" />
           </div>

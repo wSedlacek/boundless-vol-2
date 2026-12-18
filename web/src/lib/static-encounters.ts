@@ -1,3 +1,5 @@
+import { resolveDexSpecialAnchor } from './specific-anchors';
+
 // Script names use the ROM's shorter character limit. Keep form names intact.
 const aliases: Readonly<Record<string, string>> = {
   gougngfire: 'gougingfire',
@@ -40,6 +42,28 @@ export const staticLocation = (raw: string): Readonly<{ zone: string; level: num
 
   return { zone, level: Number(level), hint: tip.replace(/^.+?\(Lv\.?\s*\d+\)\s+[-–—]\s+/iu, '') };
 };
+
+// Appendix links and their walkthrough spreads share the species/form suffix.
+// Some encounters only have a reference card or a route in the guide.
+export function staticGuideAnchor(
+  locations: readonly string[],
+  level: number,
+  zone: string,
+  targets: Readonly<Record<string, string>> | null,
+): string {
+  const matches = locations.filter((raw) => staticLocation(raw)?.level === level);
+  const entry = matches.length === 1 ? matches[0] : matches.find((raw) => staticLocation(raw)?.zone === zone);
+  if (!entry) return '';
+
+  const rawAnchor = entry.split('||').find((part) => part.startsWith('#'));
+  if (!rawAnchor) return '';
+
+  const anchor = resolveDexSpecialAnchor(rawAnchor, entry);
+  const spread = anchor.replace(/^leg-/u, 'static-');
+  if (targets?.[spread]) return spread;
+  if (!targets || targets[anchor] || /^ch-\d+$/u.test(anchor)) return anchor;
+  return '';
+}
 
 export const movesAtLevel = (learnset: ReadonlyArray<readonly number[]> | undefined, level: number): Array<number> => {
   const known = new Set<number>();
