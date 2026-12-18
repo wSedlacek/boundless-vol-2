@@ -22,7 +22,7 @@ from tools.redux_lib import (
 )
 
 LAWS = ('8z', '8aa', '8ab', '8ac', '8ad', '2d-ii', '2e', '2f',
-        '4f-ii', '4g-ii', '4h', '11d', '11e', '11f')
+        '4f-ii', '4g-ii', '4h', '11d', '11e', '11f', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24')
 DROP = set('shellsmash closecombat overheat dracometeor leafstorm superpower vcreate '
            'hammerarm icehammer makeitrain headlongrush armorCannon psychoboost spinout'.lower().split())
 
@@ -1074,7 +1074,13 @@ class Audit:
                 recallable = set().union(*(read_levelup_moves(learnsets.files[idx], max_level=c.low)
                                            for idx in self.ancestry(c.idx)))
                 recall = [move for move in sol['moves'] if self.lut.move_id(move) in recallable - set(at_catch)]
-                answers.append(dict(known_at_low_roll=[self.lut.move_names[mid] for mid in at_catch],
+                # A wild final evolution bypasses the planned evolution route. Only
+                # credit it independently when its own learnset supplies the build.
+                direct = None
+                if (not sol.get('tm') and not sol.get('item')
+                        and all(self.lut.move_id(move) in own for move in sol['moves'])):
+                    direct = self.name(sid, sol.get('form', 0))
+                answers.append(dict(direct_recruit=direct, known_at_low_roll=[self.lut.move_names[mid] for mid in at_catch],
                                     free_select_moves=recall, relearn_cost=0, ability_slots=[i for i, ab in enumerate(slots) if not wanted or ab == wanted],
                                     ability_required=sol.get('ability_required', bool(wanted)),
                                     consumables=consumable_costs, free_balls=supply['Poké Ball'] * prices(ball) if split == 0 else 0, available_seasons=sorted(available), machine_costs=machines_paid, unverified=missing, options=choices, capture_scenario=capture, candy_scenario=candy_cost,

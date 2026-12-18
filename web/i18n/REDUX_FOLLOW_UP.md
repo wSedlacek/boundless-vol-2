@@ -4,6 +4,13 @@ The updated campaign includes automated French, Italian, Spanish and Japanese
 drafts. They still need bilingual review. The [localization workflow](README.md)
 explains how to record each review and how to run the stricter audit gate.
 
+The route and methodology update adds 2,473 language entries to this queue,
+including existing terms used in new contexts. The drafts combine local Argos
+translations, templates and manual edits. Automated checks cover protected
+tokens, game terms and repeated text. Long explanations and ambiguous fragments
+are flagged for review. Check the advice against the English team, especially
+when a switch, immunity or held item changes the recommended move.
+
 1. Run `bun run i18n:check` from `web` after unpacking the current guide.
 2. Open `i18n/work/audit.json` and filter by language and chapter. Start with
    sensitive messages and flagged drafts. Check unchanged names against the

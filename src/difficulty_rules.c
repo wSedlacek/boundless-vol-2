@@ -172,13 +172,20 @@ void c_hook_challenge_no_battle_items(void* client) {
 //   [0]=flags (bit0=Nature, bit1=IVs, bit2=EVs, bit3=Shiny), [1]=nature, [2..7]=ivs[6], [8..13]=evs[6], [14..15]=pad
 __attribute__((used))
 void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32_t heapId) {
-    // 1. Run original TrainerData_MakeParty + BB2 AL[4] legacy hook first
-    B2_AL4_TrainerParty_Orig(trainerId, pokeParty, heapId);
-
-    // 2. Check cached TR3D count from a/0/9/2[1329] (0 in Base Enhanced, 1272 in Redux)
     if (trainerId >= bb2_get_tr3d_count()) {
+        B2_AL4_TrainerParty_Orig(trainerId, pokeParty, heapId);
         return;
     }
+    // TR3D slot zero stores an optional party source in its two reserved bytes.
+    // Only the party loader sees it. AI, flags and prizes use the map trainer.
+    uint32_t diff = bb2_get_difficulty_mode();
+    if (diff > 2u) diff = 1u;
+    uint8_t slots[96];
+    B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, 16u + (trainerId * 3u + diff) * 96u, 96u);
+
+    uint32_t source = slots[14] | ((uint32_t)slots[15] << 8);
+    B2_AL4_TrainerParty_Orig(diff == 2u && source >= 871u && source <= 930u
+                             ? source : trainerId, pokeParty, heapId);
 
     // 3. Dynamic Level Scaling for Nonlinear Johto Act II Gyms, Route 44 Elites & Silver #2
     int32_t j_lv_delta = 0;
@@ -215,12 +222,6 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     // 3b. Dynamic Cap Clamp for Unova Postgame Black Tower / White Treehollow Boss Trainers (tr_183..202, 504..505)
     uint32_t bt_cap = ((trainerId - 183u) <= 19u || (trainerId - 504u) <= 1u)
         ? c_hook_get_difficulty_level_cap() : 0u;
-
-    // 4. Read 96-byte (6 slots * 16 B) record for (trainerId, diff)
-    uint32_t diff = bb2_get_difficulty_mode();
-    if (diff > 2u) diff = 1u;
-    uint8_t slots[96];
-    B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, 16u + (trainerId * 3u + diff) * 96u, 96u);
 
     uint32_t n = B2_PokeParty_GetPkmCount(pokeParty);
     for (uint32_t k = 0u; k < n; k++) {

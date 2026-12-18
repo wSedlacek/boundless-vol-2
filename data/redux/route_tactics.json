@@ -1,0 +1,276 @@
+{
+  "44": [
+    {"species": "Glimmora", "moves": ["Stealth Rock", "Energy Ball"], "ability": "Toxic Debris", "item": "Air Balloon"},
+    {"species": "Starmie", "moves": ["Rapid Spin"], "ability": "Analytic"},
+    {"species": "Drapion", "moves": ["Toxic Spikes"]}
+  ],
+  "134": [
+    {"species": "Heliolisk", "moves": ["Thunderbolt"], "ability": "Dry Skin"},
+    {"species": "Delcatty", "moves": ["Fake Out"]},
+    {"species": "Eelektross", "moves": ["Aqua Tail"], "ability": "Levitate"}
+  ],
+  "142": [
+    {"species": "Leavanny", "moves": ["Leaf Blade", "Sticky Web"]},
+    {"species": "Scolipede", "moves": ["Poison Jab"]},
+    {"species": "Volcarona", "moves": ["Overheat"]}
+  ],
+  "181": [
+    {"species": "Cottonee", "moves": ["Leech Seed", "Protect"]},
+    {"species": "Spritzee", "moves": ["Echoed Voice"], "ability": "Regenerator"}
+  ],
+  "219": [
+    {"species": "Revavroom", "moves": ["Iron Head"], "ability": "Speed Boost", "item": "Air Balloon"},
+    {"species": "Bisharp", "moves": ["Foul Play"]}
+  ],
+  "226": [
+    {"species": "Cleffa", "moves": ["Protect"], "ability": "Friend Guard"},
+    {"species": "Petilil", "moves": ["Mega Drain", "Synthesis"], "ability": "Triage"}
+  ],
+  "252": [
+    {"species": "Minccino", "moves": ["Tail Slap"], "ability": "Skill Link"},
+    {"species": "Swablu", "moves": ["Dual Wingbeat", "Helping Hand"]}
+  ],
+  "257": [
+    {"species": "Zangoose", "moves": ["Brick Break", "Ice Punch", "Fire Punch"]},
+    {"species": "Shieldon", "moves": ["Rock Tomb"]}
+  ],
+  "267": [
+    {"species": "Castform", "moves": ["Rain Dance", "Hydro Pump"], "ability": "Forecast"},
+    {"species": "Brionne", "moves": ["Flip Turn"]}
+  ],
+  "274": [
+    {"species": "Gumshoos", "moves": ["Toxic"], "ability": "Stakeout"},
+    {"species": "Seviper", "moves": ["Venoshock"], "ability": "Merciless"}
+  ],
+  "291": [
+    {"species": "Plusle", "moves": ["Thunder Wave"], "ability": "Lightningrod"},
+    {"species": "Roserade", "moves": ["Venoshock", "Toxic"]}
+  ],
+  "293": [
+    {"species": "Pumpkaboo", "moves": ["Leech Seed"]},
+    {"species": "Roselia", "moves": ["Venoshock", "Toxic"], "ability": "Technician"}
+  ],
+  "312": [
+    {"species": "Veluza", "moves": ["Aqua Cutter", "Psycho Cut", "Night Slash"], "ability": "Sharpness"},
+    {"species": "Jellicent", "moves": ["Water Spout"]}
+  ],
+  "314": [
+    {"species": "Bruxish", "moves": ["Psychic Fangs"]},
+    {"species": "Mantine", "moves": ["Air Slash"], "ability": "Water Absorb"}
+  ],
+  "336": [
+    {"species": "Rhydon", "moves": ["Stealth Rock"]},
+    {"species": "Sandslash", "moves": ["Rock Slide"]}
+  ],
+  "337": [
+    {"species": "Ninetales", "moves": ["Flamethrower"], "ability": "Drought"},
+    {"species": "Flareon", "moves": ["Flare Blitz"]},
+    {"species": "Delphox", "moves": ["Future Sight"], "ability": "Psychic Surge"}
+  ],
+  "463": [
+    {"species": "Magnemite", "moves": ["Light Screen"], "ability": "Analytic"},
+    {"species": "Elgyem", "moves": ["Reflect"], "ability": "Analytic"}
+  ],
+  "467": [
+    {"species": "Cyclizar", "moves": ["U-turn"]},
+    {"species": "Unfezant", "moves": ["Quick Attack"]}
+  ],
+  "469": [
+    {"species": "Obstagoon", "moves": ["Night Slash"], "ability": "Defiant"},
+    {"species": "Scrafty", "moves": ["Hi Jump Kick"], "ability": "Intimidate"}
+  ],
+  "479": [
+    {"species": "Sylveon", "moves": ["Light Screen"]},
+    {"species": "Swanna", "moves": ["U-turn"], "ability": "Drizzle"},
+    {"species": "Galvantula", "moves": ["Thunder", "Energy Ball"]}
+  ],
+  "492": [
+    {"species": "Sigilyph", "moves": ["Future Sight"]},
+    {"species": "Golurk", "moves": ["Poltergeist"]},
+    {"species": "Runerigus", "moves": ["Shadow Claw"], "ability": "Iron Barbs", "item": "Rocky Helmet"}
+  ],
+  "506": [
+    {"species": "Golem", "moves": ["Head Smash"], "ability": "Rock Head"},
+    {"species": "Garganacl", "moves": ["Stone Edge"], "ability": "Sturdy"},
+    {"species": "Steelix", "moves": ["Iron Head"]}
+  ],
+  "537": [
+    {"species": "Phantump", "moves": ["Horn Leech"]},
+    {"species": "Emolga", "moves": ["Thunder Wave", "Air Slash"]}
+  ],
+  "549": [
+    {"species": "Furfrou", "moves": ["Wild Charge"], "ability": "Intimidate"},
+    {"species": "Clefable", "moves": ["Moonblast"], "ability": "Unaware"}
+  ],
+  "557": [
+    {"species": "Escavalier", "moves": ["Iron Head"]},
+    {"species": "Galvantula", "moves": ["Bug Buzz", "Thunderbolt"]},
+    {"species": "Scolipede", "moves": ["Megahorn"], "ability": "Speed Boost"}
+  ],
+  "563": [
+    {"species": "Hoothoot", "moves": ["Echoed Voice"]},
+    {"species": "Herdier", "moves": ["Bite", "Retaliate"]}
+  ],
+  "571": [
+    {"species": "Seismitoad", "moves": ["Earthquake"], "ability": "Water Absorb"},
+    {"species": "Toxicroak", "moves": ["Gunk Shot"], "ability": "Dry Skin"},
+    {"species": "Clodsire", "moves": ["Zen Headbutt"], "ability": "Water Absorb"},
+    {"species": "Vaporeon", "moves": ["Ice Beam"], "ability": "Water Absorb"}
+  ],
+  "594": [
+    {"species": "Aegislash", "moves": ["Flash Cannon"]},
+    {"species": "Bronzong", "moves": ["Future Sight"]},
+    {"species": "Sigilyph", "moves": ["Air Slash"]},
+    {"species": "Golurk", "moves": ["Poltergeist"]}
+  ],
+  "633": [
+    {"species": "Venomoth", "moves": ["Toxic Spikes"]},
+    {"species": "Yanmega", "moves": ["Bug Buzz"]},
+    {"species": "Vikavolt", "moves": ["Thunderbolt"]}
+  ],
+  "662": [
+    {"species": "Sandile", "moves": ["Bulldoze"], "ability": "Intimidate"},
+    {"species": "Hippopotas", "moves": ["Rock Slide"], "ability": "Sand Stream"}
+  ],
+  "674": [
+    {"species": "Hippowdon", "moves": ["Earthquake"], "ability": "Sand Stream", "item": "Smooth Rock"},
+    {"species": "Rhyperior", "moves": ["Double-Edge"]},
+    {"species": "Marowak", "moves": ["Head Smash"], "ability": "Rock Head"}
+  ],
+  "680": [
+    {"species": "Tyrantrum", "moves": ["Head Smash"], "ability": "Rock Head"},
+    {"species": "Onix", "moves": ["Earthquake"]}
+  ],
+  "738": [
+    {"species": "Noibat", "moves": ["U-turn"]},
+    {"species": "Abra", "moves": ["Reflect", "Light Screen", "Shock Wave", "Hidden Power"]}
+  ],
+  "739": [
+    {"species": "Breloom", "moves": ["Seed Bomb"], "ability": "Poison Heal", "item": "Toxic Orb"},
+    {"species": "Tangrowth", "moves": ["Leaf Storm"]},
+    {"species": "Amoonguss", "moves": ["Sludge Bomb"], "ability": "Effect Spore"}
+  ],
+  "1000": [
+    {"species": "Butterfree", "moves": ["Air Slash"]},
+    {"species": "Golisopod", "moves": ["FirstImpression"]}
+  ],
+  "1009": [
+    {"species": "Stoutland", "moves": ["Facade"], "ability": "Intimidate"},
+    {"species": "Houndstone", "moves": ["Body Press"], "item": "Rocky Helmet"},
+    {"species": "Arcanine", "moves": ["Flare Blitz"], "ability": "Flash Fire"}
+  ],
+  "1010": [
+    {"species": "Espathra", "moves": ["Psychic"], "ability": "Speed Boost"},
+    {"species": "Alakazam", "moves": ["Aura Sphere"]}
+  ],
+  "1015": [
+    {"species": "Comfey", "moves": ["Taunt"]},
+    {"species": "Altaria", "moves": ["Moonblast"]},
+    {"species": "Jumpluff", "moves": ["Energy Ball"], "ability": "Infiltrator"}
+  ],
+  "1017": [
+    {"species": "Sigilyph", "moves": ["Future Sight"]},
+    {"species": "Claydol", "moves": ["Earth Power"]},
+    {"species": "Farigiraf", "moves": ["Hyper Voice"]}
+  ],
+  "1020": [
+    {"species": "Politoed", "moves": ["Hydro Pump"], "ability": "Drizzle"},
+    {"species": "Gyarados", "moves": ["Hurricane"], "item": "Life Orb"}
+  ],
+  "1024": [
+    {"species": "Xatu", "moves": ["Reflect", "Future Sight"], "ability": "Magic Bounce"},
+    {"species": "Espeon", "moves": ["Light Screen", "Future Sight"], "ability": "Magic Bounce"}
+  ],
+  "1028": [
+    {"species": "Tentacruel", "moves": ["Toxic Spikes"]},
+    {"species": "Dragalge", "moves": ["Draco Meteor", "Sludge Wave"], "ability": "Adaptability"}
+  ],
+  "1034": [
+    {"species": "Snorlax", "moves": ["Body Slam"]},
+    {"species": "Hitmontop", "moves": ["Fake Out"], "ability": "Intimidate"},
+    {"species": "Togekiss", "moves": ["Roost"]}
+  ],
+  "1045": [
+    {"species": "Omastar", "moves": ["Meteor Beam"], "item": "Power Herb"},
+    {"species": "Toxapex", "moves": ["Liquidation"]},
+    {"species": "Pincurchin", "moves": ["Thunderbolt"], "ability": "Lightningrod"}
+  ],
+  "1071": [
+    {"species": "Centskorch", "moves": ["Burn Up"]},
+    {"species": "Coalossal", "moves": ["Flame Charge"], "ability": "Steam Engine"},
+    {"species": "Magmortar", "moves": ["Overheat", "Energy Ball"]}
+  ],
+  "1074": [
+    {"species": "Plusle", "moves": ["Thunder Wave"]},
+    {"species": "Solrock", "moves": ["Light Screen"]},
+    {"species": "Lunatone", "moves": ["Meteor Beam"], "item": "Power Herb"}
+  ],
+  "1091": [
+    {"species": "Bewear", "moves": ["Close Combat"], "ability": "Scrappy"},
+    {"species": "Copperajah", "moves": ["Iron Head"]},
+    {"species": "Golem", "moves": ["Head Smash"]}
+  ],
+  "1092": [
+    {"species": "Steelix", "moves": ["Stealth Rock"]},
+    {"species": "Orthworm", "moves": ["Body Press"], "ability": "Earth Eater"}
+  ],
+  "1107": [
+    {"species": "Volbeat", "moves": ["Struggle Bug"]},
+    {"species": "Spidops", "moves": ["Rock Tomb", "FirstImpression"], "ability": "Stakeout"},
+    {"species": "Ribombee", "moves": ["Stun Spore"]}
+  ],
+  "1109": [
+    {"species": "Scrafty", "moves": ["Hi Jump Kick"], "ability": "Moxie"},
+    {"species": "Malamar", "moves": ["Close Combat"], "ability": "Contrary"},
+    {"species": "Pyroar", "moves": ["Hyper Voice"]}
+  ],
+  "1133": [
+    {"species": "Alcremie", "moves": ["Psyshock"]},
+    {"species": "Slurpuff", "moves": ["Flamethrower"]},
+    {"species": "Granbull", "moves": ["Jaw Lock"]}
+  ],
+  "1155": [
+    {"species": "Delcatty", "moves": ["Thunder Wave"]},
+    {"species": "Drampa", "moves": ["Roost"], "ability": "Berserk"},
+    {"species": "Mimikyu", "moves": ["Shadow Sneak"]}
+  ],
+  "1161": [
+    {"species": "Machamp", "moves": ["Close Combat", "Protect"], "ability": "Guts", "item": "Flame Orb"},
+    {"species": "Rhyperior", "moves": ["Stone Edge"]},
+    {"species": "Coalossal", "moves": ["Flame Charge"]}
+  ],
+  "1187": [
+    {"species": "Venusaur", "moves": ["Sludge Bomb"]},
+    {"species": "Meganium", "moves": ["Moonblast"], "ability": "Grassy Surge"},
+    {"species": "Torterra", "moves": ["Wood Hammer"], "ability": "Rock Head"}
+  ],
+  "1193": [
+    {"species": "Overqwil", "moves": ["Toxic Spikes"]},
+    {"species": "Seaking", "moves": ["Drill Run"], "ability": "Lightningrod"},
+    {"species": "Clawitzer", "moves": ["Aura Sphere"]}
+  ],
+  "1201": [
+    {"species": "Dragonite", "moves": ["Dual Wingbeat", "Protect"]},
+    {"species": "Goodra", "moves": ["DragonBreath", "Sludge Bomb"]},
+    {"species": "Tyrantrum", "moves": ["Rock Slide"]}
+  ],
+  "1203": [
+    {"species": "Skarmory", "moves": ["Brave Bird"], "ability": "Mirror Armor"},
+    {"species": "Goodra", "moves": ["Draco Meteor"], "ability": "Sap Sipper"},
+    {"species": "Ursaluna", "moves": ["Headlong Rush"]}
+  ],
+  "1256": [
+    {"species": "Nidoking", "moves": ["Stealth Rock"]},
+    {"species": "Kangaskhan", "moves": ["Double-Edge"], "ability": "Scrappy"}
+  ],
+  "1265": [
+    {"species": "Steelix", "moves": ["Rock Slide", "High Horsepower"]},
+    {"species": "Altaria", "moves": ["Tailwind"]},
+    {"species": "Alomomola", "moves": ["Helping Hand"]}
+  ],
+  "1266": [
+    {"species": "Electivire", "moves": ["Protect", "Light Screen"]},
+    {"species": "Excadrill", "moves": ["Rock Slide"]},
+    {"species": "Togekiss", "moves": ["Follow Me"]}
+  ]
+}

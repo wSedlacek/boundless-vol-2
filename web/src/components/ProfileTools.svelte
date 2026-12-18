@@ -1,4 +1,5 @@
 <script lang="ts">
+  import TrainerWorkbench from './TrainerWorkbench.svelte';
   import type { ProfileActions } from '$lib/profile-controls.svelte';
   import ToolRoute from './tool-route.svelte';
   import * as Field from '$lib/components/ui/field';
@@ -1634,6 +1635,7 @@
 
   <!-- PAGE: TRAINER BATTLE POKEDEX -->
   <ToolRoute page="trainers">
+    <TrainerWorkbench />
     <Card size="sm" class="gap-0 pf-card">
       <CardHeader class="flex pf-card-hdr pf-hdr-inline">
         <h3>
@@ -1647,7 +1649,7 @@
           type="search"
           class="pf-input"
           id="trdex-q"
-          placeholder="Search trainers…"
+          placeholder="Search trainers, areas, tactics or prizes…"
           oninput={() => {
             api.pfRenderTrainerDex?.();
           }}
@@ -1666,18 +1668,24 @@
             }}
           /> Hide defeated
         </Label>
-        <Label
-          class="pf-chip-toggle inline-flex items-center gap-[5px] box-border h-7 py-0 px-2 rounded-[7px] [border:1px_solid_#cbd5e1] bg-slate-50 text-slate-600 text-[11px] font-bold cursor-pointer select-none whitespace-nowrap [transition:background_.12s,_border-color_.12s,_color_.12s]"
+        <NativeSelect.Root
+          inline
+          class="pf-select"
+          aria-label="Trainer tier"
+          value={profileTabs.trainers}
+          onchange={(event) => {
+            profileTabs.trainers = event.currentTarget.value;
+            api.pfRenderTrainerDex?.();
+          }}
         >
-          <Checkbox
-            id="trdex-boss-only"
-            checked={profileChecks['trdex-boss-only']}
-            onCheckedChange={(checked) => {
-              profileChecks['trdex-boss-only'] = checked;
-              api.pfRenderTrainerDex?.();
-            }}
-          /> Bosses only
-        </Label>
+          <NativeSelect.Option value="all">All trainers</NativeSelect.Option>
+          <NativeSelect.Option value="boss">Bosses only</NativeSelect.Option>
+          <NativeSelect.Option value="marked">Tough trainers and minibosses</NativeSelect.Option>
+          <NativeSelect.Option value="miniboss">Minibosses only</NativeSelect.Option>
+          <NativeSelect.Option value="tough">Tough trainers only</NativeSelect.Option>
+          <NativeSelect.Option value="specialist">Specialists only</NativeSelect.Option>
+          <NativeSelect.Option value="regular">Regular trainers only</NativeSelect.Option>
+        </NativeSelect.Root>
       </div>
       <div class="pf-zrec-list" id="pf-trdex-list"></div>
     </Card>

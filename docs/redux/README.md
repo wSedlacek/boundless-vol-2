@@ -57,4 +57,4 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 - Boss dossier AI notes: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md)
 - Fair fights note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md)
 
-*Looking for developer internals, NARC tables, or automated 13-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
+*Looking for developer internals, NARC tables, or automated 24-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*

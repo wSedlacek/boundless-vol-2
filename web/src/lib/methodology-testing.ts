@@ -64,7 +64,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
       [
         '4f-ii',
         'Item purpose',
-        746,
+        745,
         'Power Herb needs a move it can accelerate. Light Clay needs a screen. Either mismatch fails validation. For weather rocks and Terrain Extender, check who starts the effect. For White Herb, ask which stat drop it repairs.',
       ],
       [
@@ -104,12 +104,88 @@ export const audits: { title: string; rows: [string, string, number, string][] }
       ],
     ],
   },
+  {
+    title: 'What happens if you lose a catch before a Gym?',
+    rows: [
+      [
+        '14',
+        'Route checkpoints',
+        7,
+        'Compare the planned lessons with the trainer data. Route 4 uses Doubles, while Route 7 introduces Triple and Rotation battles. Check that the teams fit their formats and that optional prizes reach the game.',
+      ],
+      [
+        '15',
+        'Distinct locations',
+        12,
+        'Check three Gyms in four seasons. Count each named area just once, even when it has several encounter tables. The starter counts toward party size only.',
+      ],
+      [
+        '16',
+        'Answers after a loss',
+        12,
+        'The chance of a usable answer drops from 65.24% to 36.80% without the Ranch before Cheren, from 63.45% to 26.90% without Virbank Complex before Roxie, and from 61.53% to 38.44% without Relic Passage before Burgh. Each test removes just one location.',
+      ],
+    ],
+  },
+  {
+    title: 'How do Challenge teams change a run?',
+    rows: [
+      [
+        '17',
+        'Keep the tactic intact',
+        60,
+        'Each Challenge team needs a recognizable plan and two ways to respond. Check the species, moves, abilities and held items that support the advice in each party slot.',
+      ],
+      [
+        '18',
+        'Budget for consecutive fights',
+        62,
+        'Separate optional detours from story milestones and record battles that run together. Keep tag partners separate from consecutive opponents.',
+      ],
+      [
+        '19',
+        'Give Challenge its own teams',
+        60,
+        'Change moves and held items without changing which trainer you meet. Check selection in all modes. Reject identical moves and items even if the move order differs.',
+      ],
+      [
+        '20',
+        'Find a second source',
+        248,
+        'Check how many different places supply a recommended answer in each season. Group verified answers by named area and list their roles.',
+      ],
+      [
+        '21',
+        'Show the prize',
+        60,
+        'Let players weigh the reward before taking on a detour. Check each NPC script on its expected map and match the trainer to a guide chapter.',
+      ],
+      [
+        '22',
+        'Teach battle formats',
+        12,
+        'Introduce a format with a team that can use its extra positions. Read the battle format from the compiled trainer header.',
+      ],
+      [
+        '23',
+        'Measure the opening stretch',
+        6,
+        'Compare the same first catches across starters and difficulties before changing a team. Use the starter’s own Shauna team. Keep mixed endings separate. Track losses by opponent. Replay the 60 marked teams with matched catches and check for difficulty changes in both directions.',
+      ],
+      [
+        '24',
+        'Check what the AI can use',
+        60,
+        'Check the battle settings before relying on a partner move. Reject partner-only moves in Singles and check the Doubles AI flag.',
+      ],
+    ],
+  },
 ];
 
 export const trials: [string, string, string][] = [
   [
     'Does the attack work on this particular opponent?',
-    'Across 62 milestones we check 214 proposed builds. The opponent side expands to 82 variants and phases once we account for different teams and battle conditions. We check starter branches, partners and both sides of multi battles.',
+    'Across 62 milestones we check 216 proposed builds. The opponent side expands to 82 variants and phases once we account for different teams and battle conditions. We check starter branches, partners and both sides of multi battles.',
     'Name the attacker, move and target. Apply the target’s form, ability and held item, then consider priority and the reply. Mold Breaker can let Earthquake hit through Levitate. An Air Balloon still keeps the target off the ground. A type chart alone would miss the difference.',
   ],
   [
@@ -134,7 +210,7 @@ export const trials: [string, string, string][] = [
   ],
   [
     'How can I reproduce the checks?',
-    'With the project and Base Enhanced ROM set up, run make validate-redux for the proposed edits. Run make audit-redux and make audit-items to inspect the balance and inventory reports. Check that each command succeeded before reading its output. An older report can survive a failed run.',
+    'With the project and the Layer 1 Boundless Black 2 ROM set up, run make validate-redux for the proposed edits. Run make audit-redux and make audit-items to inspect the balance and inventory reports. Check that each command succeeded before reading its output. An older report can survive a failed run.',
     'Build with make redux. Run make test-redux for the regression cases, make verify-redux to read back the game, make audit-design to compare the design with the result and make verify-docs to check the guide. Follow the evidence links below for the rules and test cases.',
   ],
 ];
@@ -159,20 +235,24 @@ export const doctrine = {
   ],
   chart: 'Roxie · How much does the ability matter?',
   caption:
-    'One ordinary grass encounter per named area, with both normal ability slots equally likely. Each bar uses the same two areas. The only change is what counts as a usable catch.',
+    'One ordinary grass encounter per named area, with both normal ability slots equally likely. Each bar uses the outer yard of Virbank Complex, Floccesy Ranch and Route 20. The only change is what counts as a usable catch.',
   odds: [
-    ['Any suggested species', 68.5],
-    ['Exact ability in the plan', 39.25],
-    ['Any ability that still works', 55],
-    ['With the free Ability Capsule', 68.5],
+    ['Any suggested species', 74.42],
+    ['Exact ability in the plan', 46.64],
+    ['Any ability that still works', 63.45],
+    ['With the free Ability Capsule', 74.42],
   ] as const,
   takeaway:
     'Insisting on the exact ability rules out some perfectly usable catches. For the others, the free Capsule can switch the normal ability. We count it only once and only after you can pick it up.',
-  audit: 'The 14 balance checks',
+  audit: 'The 25 balance checks',
   scope:
-    'These checks sit under the 13 laws. The numbers count records examined in the December 2026 audit. One fight can appear in several checks. Open a group to see what we measure and when we investigate.',
+    'These checks sit under the 24 laws. The numbers count records examined in the December 2026 audit. One fight can appear in several checks. Open a group to see what we measure and when we investigate.',
   scenarios: 'Putting a whole run to the test',
   links: [
+    ['Opening checkpoints', 'data/redux/checkpoints.json'],
+    ['Trainer tactics by party slot', 'data/redux/route_tactics.json'],
+    ['Multi-hit move rules', 'data/redux/move_hits.json'],
+    ['Encounter and loss tests', 'tools/redux_checkpoints.py'],
     ['Balance thresholds', 'data/redux/balance_policy.json'],
     ['Matchup checks', 'tools/redux_matchups.py'],
     ['Item sources', 'docs/legacy_research/ITEM_OBTAINABILITY.md'],

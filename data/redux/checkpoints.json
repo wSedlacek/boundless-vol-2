@@ -1,0 +1,109 @@
+{
+  "checkpoints": [
+    {
+      "ids": [181], "kind": "miniboss", "access": "optional", "area": "Floccesy Ranch",
+      "split": 0, "format": "Single", "reward": "Oran Berry",
+      "moves": ["Leech Seed", "Echoed Voice"],
+      "tip": "Switch to clear Leech Seed. Keep pressure on Spritzee before Echoed Voice builds up."
+    },
+    {
+      "ids": [821, 820, 817, 818, 819], "kind": "school", "access": "optional", "area": "Aspertia Trainers’ School",
+      "split": 0, "format": "Single", "reward": "Oran Berry",
+      "moves": ["Reflect", "Copycat", "Protect"],
+      "tip": "Use special attacks against Inkay’s Reflect. Watch what you use before Spinda copies it. Shauna’s Swirlix can stall a turn with Protect."
+    },
+    {
+      "ids": [171, 172], "kind": "gym", "access": "required", "area": "Aspertia Gym",
+      "split": 0, "format": "Single", "moves": ["Work Up", "Fake Out"],
+      "tip": "Stop Litleo from setting up and expect Fake Out from Buneary. Cheren uses Work Up on Normal and Challenge. Only his Challenge team has Aipom with Fake Out."
+    },
+    {
+      "ids": [738], "kind": "miniboss", "access": "optional", "area": "Virbank Complex",
+      "split": 1, "format": "Single", "reward": "Cheri Berry",
+      "moves": ["U-turn", "Reflect"],
+      "tip": "Noibat can bring Abra in with U-turn. Try a special attack if Abra puts up Reflect. Save the Cheri Berry for paralysis."
+    },
+    {
+      "ids": [226], "kind": "miniboss", "access": "optional", "area": "Route 4",
+      "split": 3, "format": "Double", "reward": "Pecha Berry", "moves": ["Charm", "Mega Drain"],
+      "tip": "Focus on Cleffa to remove Friend Guard. Petilil can recover HP with priority Mega Drain."
+    },
+    {
+      "ids": [269], "kind": "format", "access": "optional", "area": "Route 7",
+      "split": 5, "format": "Triple", "moves": ["Blizzard", "Air Slash"],
+      "tip": "Altaria can reach the far side with Air Slash. Keep a Flying weakness away from the field until you can handle it."
+    },
+    {
+      "ids": [270], "kind": "format", "access": "optional", "area": "Route 7",
+      "split": 5, "format": "Rotation", "moves": ["Tail Slap", "Bullet Seed"],
+      "tip": "All three opponents are weak to Fighting. Watch for Cinccino rotating in with Skill Link and Bullet Seed before you commit a Rock type."
+    }
+  ],
+  "windows": [
+    {"gym": 156, "min_campaign_pct": 65, "grass": [128, 129, 135, 45], "min_areas": 4, "min_coverage_pct": 65, "min_after_loss_pct": 30},
+    {"gym": 157, "min_campaign_pct": 39, "grass": [46], "min_areas": 5, "min_coverage_pct": 63, "min_after_loss_pct": 26},
+    {"gym": 154, "min_campaign_pct": 25, "grass": [1, 37, 81], "min_areas": 8, "min_coverage_pct": 61, "min_after_loss_pct": 38}
+  ],
+  "route_access": {
+    "44": {"area": "Route 22", "zone": 474, "chapter": 8, "window": "Marlon", "access": "optional", "prepare": "Humilau City"},
+    "134": {"area": "Route 13", "zone": 370, "chapter": 7, "window": "Drayden", "access": "optional", "prepare": "Undella Town"},
+    "142": {"area": "Lostlorn Forest", "zone": 385, "chapter": 5, "window": "Unova return", "access": "optional", "prepare": "Nimbasa City"},
+    "181": {"area": "Floccesy Ranch", "zone": 445, "chapter": 1, "window": "Cheren", "access": "optional", "prepare": "Floccesy Town"},
+    "219": {"area": "Route 9", "zone": 348, "chapter": 8, "window": "Marlon", "access": "optional", "prepare": "Opelucid City"},
+    "226": {"area": "Route 4", "zone": 551, "chapter": 4, "window": "Elesa", "access": "optional", "prepare": "Castelia City"},
+    "252": {"area": "Route 5", "zone": 329, "chapter": 5, "window": "Clay", "access": "optional", "prepare": "Nimbasa City"},
+    "257": {"area": "Route 16", "zone": 383, "chapter": 4, "window": "Elesa", "access": "optional", "prepare": "Nimbasa City"},
+    "267": {"area": "Route 6", "zone": 331, "chapter": 6, "window": "Skyla", "access": "optional", "prepare": "Driftveil City"},
+    "274": {"area": "Route 7", "zone": 337, "chapter": 6, "window": "Skyla", "access": "optional", "prepare": "Mistralton City"},
+    "291": {"area": "Route 12", "zone": 368, "chapter": 7, "window": "Drayden", "access": "optional", "prepare": "Lacunosa Town"},
+    "293": {"area": "Route 5", "zone": 329, "chapter": 5, "window": "Clay", "access": "optional", "prepare": "Nimbasa City"},
+    "312": {"area": "Route 21", "zone": 463, "chapter": 8, "window": "Marlon", "access": "optional", "prepare": "Humilau City"},
+    "314": {"area": "Undella Bay", "zone": 240, "chapter": 7, "window": "Drayden", "access": "optional", "prepare": "Undella Town"},
+    "336": {"area": "Village Bridge", "zone": 255, "chapter": 7, "window": "Drayden", "access": "optional", "prepare": "Lacunosa Town"},
+    "337": {"area": "Route 3", "zone": 321, "chapter": 10, "window": "Unova east", "access": "optional", "prepare": "Striaton City"},
+    "463": {"area": "Castelia Sewers", "zone": 495, "chapter": 3, "window": "Burgh", "access": "optional", "prepare": "Castelia City"},
+    "467": {"area": "Reversal Mountain", "zone": 461, "chapter": 7, "window": "Drayden", "access": "optional", "prepare": "Undella Town"},
+    "469": {"area": "Seaside Cave", "zone": 515, "chapter": 8, "window": "Marlon", "access": "optional", "prepare": "Humilau City"},
+    "479": {"area": "Route 23", "zone": 475, "chapter": 9, "window": "Unova League", "access": "optional", "prepare": "Giant Chasm entrance"},
+    "492": {"area": "Twist Mountain", "zone": 199, "chapter": 10, "window": "Unova east", "access": "optional", "prepare": "Icirrus City"},
+    "506": {"area": "Clay Tunnel", "zone": 508, "chapter": 10, "window": "Unova deep", "access": "optional", "prepare": "Driftveil City"},
+    "537": {"area": "Chargestone Cave", "zone": 195, "chapter": 6, "window": "Skyla", "access": "optional", "prepare": "Driftveil City"},
+    "549": {"area": "Celestial Tower", "zone": 339, "chapter": 6, "window": "Skyla", "access": "optional", "prepare": "Mistralton City"},
+    "557": {"area": "Abundant Shrine", "zone": 376, "chapter": 10, "window": "Unova return", "access": "optional", "prepare": "Undella Town"},
+    "563": {"area": "Relic Passage", "zone": 503, "chapter": 3, "window": "Burgh", "access": "optional", "prepare": "Castelia City"},
+    "571": {"area": "Route 8", "zone": 345, "chapter": 10, "window": "Unova east", "access": "optional", "prepare": "Icirrus City"},
+    "594": {"area": "Victory Road", "zone": 594, "chapter": 9, "window": "Unova League", "access": "optional", "prepare": "Victory Road entrance"},
+    "633": {"area": "Pinwheel Forest", "zone": 154, "chapter": 10, "window": "Unova return", "access": "optional", "prepare": "Nacrene City"},
+    "662": {"area": "Desert Resort", "zone": 158, "chapter": 4, "window": "Elesa", "access": "optional", "prepare": "Nimbasa City"},
+    "674": {"area": "Wellspring Cave", "zone": 324, "chapter": 10, "window": "Unova deep", "access": "optional", "prepare": "Striaton City"},
+    "680": {"area": "Mistralton Cave", "zone": 333, "chapter": 6, "window": "Skyla", "access": "optional", "prepare": "Driftveil City"},
+    "738": {"area": "Virbank Complex", "zone": 457, "chapter": 2, "window": "Roxie", "access": "optional", "prepare": "Virbank City"},
+    "739": {"area": "Dreamyard", "zone": 152, "chapter": 10, "window": "Unova return", "access": "optional", "prepare": "Striaton City"},
+    "1000": {"area": "Route 30", "zone": 1032, "chapter": 11, "window": "Falkner", "access": "optional", "prepare": "Cherrygrove City"},
+    "1009": {"area": "Route 35", "zone": 1041, "chapter": 12, "window": "Whitney", "access": "optional", "prepare": "Goldenrod City"},
+    "1010": {"area": "Route 36", "zone": 1042, "chapter": 12, "window": "Whitney", "access": "optional", "prepare": "Violet City"},
+    "1015": {"area": "Route 38", "zone": 1045, "chapter": 11, "window": "Jasmine", "access": "optional", "prepare": "Olivine City"},
+    "1017": {"area": "Ruins of Alph", "zone": 1049, "chapter": 11, "window": "Falkner", "access": "optional", "prepare": "Violet City"},
+    "1020": {"area": "Lake of Rage", "zone": 1053, "chapter": 12, "window": "Pryce", "access": "optional", "prepare": "Mahogany Town"},
+    "1024": {"area": "Route 44", "zone": 1054, "chapter": 12, "window": "Clair", "access": "optional", "prepare": "Mahogany Town"},
+    "1028": {"area": "Route 40", "zone": 1061, "chapter": 11, "window": "Chuck", "access": "optional", "prepare": "Olivine City"},
+    "1034": {"area": "Route 39", "zone": 1046, "chapter": 11, "window": "Jasmine", "access": "optional", "prepare": "Olivine City"},
+    "1045": {"area": "Route 41", "zone": 1080, "chapter": 11, "window": "Chuck", "access": "optional", "prepare": "Cianwood City"},
+    "1071": {"area": "Burned Tower", "zone": 1092, "chapter": 11, "window": "Morty", "access": "optional", "prepare": "Ecruteak City"},
+    "1074": {"area": "Route 37", "zone": 1043, "chapter": 12, "window": "Morty", "access": "optional", "prepare": "Ecruteak City"},
+    "1091": {"area": "Route 33", "zone": 1037, "chapter": 11, "window": "Bugsy", "access": "optional", "prepare": "Azalea Town"},
+    "1092": {"area": "Union Cave", "zone": 1113, "chapter": 11, "window": "Bugsy", "access": "optional", "prepare": "Violet City"},
+    "1107": {"area": "Azalea Town", "zone": 1126, "chapter": 12, "window": "Bugsy", "access": "optional", "prepare": "Azalea Town"},
+    "1109": {"area": "Slowpoke Well", "zone": 1123, "chapter": 11, "window": "Bugsy", "access": "optional", "prepare": "Azalea Town"},
+    "1133": {"area": "National Park", "zone": 1129, "chapter": 12, "window": "Whitney", "access": "optional", "prepare": "Goldenrod City"},
+    "1155": {"area": "Route 42", "zone": 1050, "chapter": 12, "window": "Pryce", "access": "optional", "prepare": "Ecruteak City"},
+    "1161": {"area": "Route 45", "zone": 1168, "chapter": 12, "window": "Clair", "access": "optional", "prepare": "Blackthorn City"},
+    "1187": {"area": "Route 27", "zone": 1178, "chapter": 13, "window": "Indigo Plateau", "access": "optional", "prepare": "New Bark Town"},
+    "1193": {"area": "Route 26", "zone": 1179, "chapter": 13, "window": "Indigo Plateau", "access": "optional", "prepare": "New Bark Town"},
+    "1201": {"area": "Dragon's Den", "zone": 1182, "chapter": 13, "window": "Indigo Plateau", "access": "optional", "prepare": "Blackthorn City"},
+    "1203": {"area": "Route 29", "zone": 1027, "chapter": 11, "window": "Falkner", "access": "optional", "prepare": "Cherrygrove City"},
+    "1256": {"area": "Mt. Mortar", "zone": 1222, "chapter": 12, "window": "Pryce", "access": "optional", "prepare": "Ecruteak City"},
+    "1265": {"area": "Route 47", "zone": 1246, "chapter": 12, "window": "Johto coast", "access": "optional", "prepare": "Cianwood City"},
+    "1266": {"area": "Route 47", "zone": 1246, "chapter": 12, "window": "Johto coast", "access": "optional", "prepare": "Cianwood City"}
+  }
+}

@@ -15,7 +15,7 @@ Boundless design choices. The audit does not import either hack's teams.
 
 ## Enforcement
 
-These 14 sublaws sit under the existing 13-law doctrine. The suffixes on
+These 25 audit sections support the 24 laws of Redux. The suffixes on
 2d, 4f and 4g preserve existing identifiers. Objective climate violations,
 unusable Power Herb or Light Clay sets, missing required configuration and
 existing doctrine errors block validation. The other measurements produce
@@ -38,12 +38,103 @@ a clean baseline.
 | 11d Threats | Match observed moves, abilities and held items against 15 threat policies. Look for a candidate, a verified reserve or a move substitution. Stock alone cannot pass. A missing match calls for research into other legal builds. |
 | 11e Purchasing power | Compare item and two-ball costs with modeled prior income. Report a separate candy-to-cap scenario where stocked. No fight funds its own preparation. |
 | 11f Exploration | Compare scripted trainer rewards and edited pickups with earlier cheap stock at ₽1,000 or less. Record location, peak opposing level or pickup purpose. Flag missing, unrecognized or potentially redundant rewards. |
+| 14–16 Opening | Verify seven authored lessons and carry independent location rolls through Burgh in each season. |
+| 17–19 Challenge | Check moves, abilities, the school script, milestone predecessors and mode-specific party selection. |
+| 20 Reserves | Require two named sources for verified tier 1–2 answers at each milestone in each season. |
+| 21 Rewards | Verify the original map ID and post-battle item, independent of held equipment. |
+| 22 Formats | Check the Route 7 lessons and the selected Doubles parties. |
+| 23 Attrition | Compare six groups of 1,000 trials and flag a starter wipe-rate gap over ten percentage points for review. |
+| 24 Partner AI | Check partner flags and target compatibility. These checks cannot predict move choice. |
+
+## Opening campaign
+
+The [checkpoint plan](../../data/redux/checkpoints.json) covers selected battles from Floccesy Ranch through Route 7. Law 14 checks route locations, trainer formats, moves and encoded prizes. The three Shauna records are alternate endings to the same optional school sequence. Pedro and Serena are the required gym lessons. Access labels are design annotations, not a pathfinding result. The Route 4 twins now match the previous Gym cap of 24, up from level 17. The audit checks which Pokémon carries each lesson move and its party slot.
+
+Law 15 assumes a starter and one successful ordinary grass catch in each named area. Law 16 uses the actual slot weights and two equally likely regular ability slots. For each season it enumerates which gyms each recruit can help with and combines those possibilities across areas. A recruit can qualify from another area if its form, ability and level fit a verified tier 1 or 2 answer. For example, Riolu can come from Pledge Grove as well as Floccesy Ranch. The starter counts toward party size only. The model assumes sufficient training and excludes duplicate rerolls, Capsules, gifts, fishing, statics and failed catches.
+
+| Gym | Independent areas | Counter available | Worst single area lost | Counter at every gym so far |
+| --- | ---: | ---: | ---: | ---: |
+| Cheren | 4 | 65.24% | 36.80% without Floccesy Ranch | 65.24% |
+| Roxie | 5 | 63.45% | 26.90% without Virbank Complex | 39.09% |
+| Burgh | 8 | 61.53% | 38.44% without Relic Passage | 25.17% |
+
+The model counts a direct catch of the final form when its own level-up moves cover the build by the cap without a required TM or held item. The 20% Golbat slot in Relic Passage qualifies alongside Zubat in Castelia Sewers. The Virbank calculation uses outer-yard grass (65% before checking abilities). Inner-yard grass gives 60%. Only standard Growlithe qualifies, and both yards share a location.
+
+These figures match across the four seasons. The last column carries the same rolls forward without losses. The loss column removes each area in turn before the current gym. It is a stress test, not an estimate of the odds of winning or of losing a specific Pokémon. The floors in the plan are regression limits for this pilot. The main vulnerability is Roxie. Losing the Virbank catch leaves Psyduck and Lechonk. Lechonk’s special Ground move hits Glimmet without triggering Toxic Debris.
+
+### Reading the opening trials
+
+The report records 1,000 seeded runs for each starter on Normal and Challenge. Each run draws one ordinary grass encounter in each of four named areas. It assumes successful catches, no duplicate rerolls, equal seasonal representation, neutral player natures, 15 IVs and no player EVs. The player trains survivors to base level 9 for Molly, 10 for school and 13 for the gym. Challenge adds one level to both sides. Each player Pokémon keeps its four latest level moves. No evolutions or TMs enter this comparison.
+
+The school script in file 872 contains Trevor, Tierno and three branches on the starter variable. Law 23 uses Shauna team 817 for Snivy, 818 for Tepig and 819 for Oshawott. The separate `opening_matched_endings` diagnostic rotates the three teams on identical seeds for each starter. It includes impossible matchups and never sets the fairness result. The Challenge gap is 5.2 percentage points on playable branches and 3.6 in the diagnostic. It carries HP across the three school fights, restores surviving members between other stops and gives the first surviving holders the earned Oran Berries for Cheren. The school script check verifies the trainer calls, starter comparisons and shared item command. It does not establish the engine’s healing behavior.
+
+Each matchup uses direct attacks, speed, priority, accuracy, type effectiveness, damage rolls and selected berries. The player chooses a fresh matchup for each opponent without a switch cost. Fake Out and First Impression are available only on entry. Defeating an opponent does not reset them. Poltergeist needs a held item, including after a berry triggers. The model tracks Knock Off, Air Balloon, Life Orb recoil, Burn Up and the defensive stat used by Psyshock and Psystrike. Variable-power effects, unmodeled abilities, status, setup, critical hits and player tactics can all change real outcomes. A 32-turn stalemate counts as a lost recruit. The model is useful for comparing changes to the same route. It cannot estimate a player's chance of winning.
+
+For a paired comparison we substituted the earlier Challenge Cheren party in the same model, keeping training spreads, resources, encounters and seeds fixed. Patrat dropped from base level 11 to 10, traded Round for Tackle and lost its Oran Berry. Stufful exchanged its Oran Berry for a Cheri Berry. Cheren remains the largest source of modeled losses.
+
+| Starter | Full losses before | Full losses after | Deathless before | Deathless after |
+| --- | ---: | ---: | ---: | ---: |
+| Snivy | 632 | 554 | 12 | 9 |
+| Tepig | 720 | 599 | 6 | 5 |
+| Oshawott | 688 | 606 | 11 | 8 |
+
+All three starters had fewer full losses. Deathless finishes also fell slightly, so this comparison supports a better chance of keeping a survivor, without showing a safer path for the entire party.
+
+The later grass budgets filter by split, act, season and level. They describe possible locations by that stage and do not prove walkable access before each event. In particular, the Johto totals include earlier Unova locations. Surge now has Budew from Pledge Grove alongside the three Route 20 options.
+
+### Route tiers and recovery
+
+The 993 active route and Gym records include 863 regular trainers, 70 specialists, 38 tough trainers and 22 minibosses. Eight unused records remain outside these counts. The 60 alternate teams occupy records 871–930. Each keeps the original level, species, ability and battle format. Prizes come from the map trainer and apply on every difficulty.
+
+The workbench and validator read [the same slot requirements](../../data/redux/route_tactics.json) for all 60 teams. Removing Light Screen from Daya’s Abra would invalidate her two-screen advice. Check the requirements alongside the advice when revising a tactic. Search includes Pokémon, abilities, items and moves from both sets. The workbench shows per-hit and full-attack damage before berry recovery or other between-hit effects.
+
+The route audit runs 96 paired trials per trainer, balancing three starters and four seasons. Both arms use Challenge training at reference levels. Only the opposing moves and items change. Each sample takes a starter and up to five weighted catches from distinct grass locations, with unambiguous level evolutions. The opening uses the reviewed grass lists through that Gym and excludes the current area. Later fights use earlier Unova split pools, including for Johto, to avoid assuming a particular Johto branch. A catch must fit the level budget. This cannot prove exact path access or survival to that point.
+
+For each miniboss lead, two independent named areas must each provide a direct catch whose expected damage relative to the opponent’s HP at least matches the reverse matchup. This is a lead check. It uses the first regular ability for player catches and includes supported lead damage. It omits switching, partner targeting and setup. A Double Battle is a sequence of individual matchups in this test.
+
+Route 5 and Route 47 each have two marked teams. The test runs both orders, carrying losses. On Route 47, 94 and 80 of 96 samples wiped without healing. Healing survivors reduced those counts to 62 and 55. On Route 5 the corresponding counts were 6 and 7 without healing, 1 and 5 after healing. The guide recommends healing. These are hypothetical pairs.
+
+Skill Link gives Minccino five separate damage rolls after one accuracy check. A berry can trigger between hits. The ordinary paired comparison assumes each opponent attacks independently. A second run assumes Swablu uses Helping Hand every turn while Minccino attacks. Route 5 went from 0 to 29 wipes in 96 trials under that assumption. This measures the cost of leaving both leads active. It does not predict the AI’s move selection. The model also accounts for fixed two-hit attacks, type absorption, Friend Guard, Technician, Sturdy and selected other abilities. It omits most status, weather and setup interactions.
+
+The route samples give recruits no items. With Poltergeist restricted to item holders, trainer 594 wiped 36 of 96 Challenge samples. Two teams fell below the pressure threshold after the mechanics corrections. Glimmora kept Stealth Rock and regained Energy Ball in place of Spikes. Gyarados kept Hurricane and Waterfall and regained Thrash in place of Aqua Tail. The revised teams caused 410 and 353 knockouts against 434 and 353 with their ordinary sets.
+
+A change of more than 12 wipes in either direction, a decrease of more than 48 knockouts, fewer than five knockouts or more than 64 wipes in 96 trials triggers review. The upper limit also applies to repeated Helping Hand and to consecutive opponents after healing. These thresholds call for a review of coverage and tactical tradeoffs before a team ships.
+
+The access ledger in `checkpoints.json` records all 60 marked trainers. Each entry links the intended progression window and preparation stop to a specific map and guide chapter. The audit reads NPC scripts, positions and visibility flags from the ROM. The guide labels these encounters optional by design. Exact walking paths, story flags and recovery access remain unverified. Never assume an optional prize for mandatory preparation.
+
+### Trying a route team
+
+Open Trainer workbench in the Trainer Battle Pokédex. Choose a trainer, load the desired team and download the proposal. Paired teams share their species, forms, abilities and levels. A Challenge proposal includes the field `"mode": "Challenge"`. A format change is a preview because the map script still owns the actual format. The equal-level damage panel uses neutral training. The local validator checks the proposed set against the ROM.
+
+The optional `tests.test_challenge_loader` test needs Unicorn and a built Redux ROM. It runs the compiled Thumb selector for every route ID with normal and empty override tables. It intercepts the archive read and difficulty query and stops at the original game loader. It checks the trainer ID passed to that loader, independently of the Python builder.
+
+
+Export a trainer, edit the Pokémon in your copy, then run the full validator with the proposed party. The second command requires the local Base Enhanced ROM. Neither command edits the curated teams or builds a ROM.
+
+```sh
+PYTHONPATH=. .venv/bin/python3 tools/validate_redux.py --export-route 181 > molly.json
+PYTHONPATH=. .venv/bin/python3 tools/validate_redux.py --check-route molly.json
+```
+
+Share the JSON with the trainer ID and the tactic you want players to learn. The validator keeps the existing battle format, map, rewards and difficulty settings. For a change to the lesson itself, update the checkpoint plan alongside the curated team and run `make audit-redux`.
+
+### Checking Friend Guard and Route 5
+
+With the Redux ROM, melonDS core and Castelia doubles save installed, run
+
+```sh
+PYTHONPATH=. .venv/bin/python3 tools/battle_lab.py run --tag checkpoints --workers 2
+```
+
+The Route 5 pair recorded 48 damage from Brick Break against Normal-type Minccino and 24 with neutral typing. Both used the same defensive stats. The assertions use separate damage ranges to catch a missing weakness.
+
+The [paired Friend Guard replays](../../tests/replays/battle_cases.json) change only the partner's ability between Friend Guard and Run Away. Battle Armor prevents critical hits. Compare the first Flamethrower hit in the damage log because the target can take additional damage during the turn. This checks Friend Guard in isolation. The two twins replays put a level 24 Golbat opposite the level 17 and level 24 versions of the pair. They check that Wing Attack connects and that the updated Cleffa survives the turn. They use a controlled doubles save and do not test the overworld trigger or the Route 4 trainers’ AI.
 
 ## Outcome of the first review
 
 The first report raised 1,040 advisories. The current report covers 864
 method and season pools, 5,136 species and form entries, 62 milestones,
-214 answers and 82 battle variants and phases. The ROM-backed baseline test requires
+216 answers and 82 battle variants and phases. The ROM-backed baseline test requires
 zero open advisories. It also checks that an earlier Garchomp deadline or a
 fictional Roselia attack reopens the finding.
 
@@ -77,7 +168,7 @@ The [original audit](REDUX_DESIGN_AUDIT.md) records the earlier build. Run `make
 | 7. Identity | All 270 ordinary grass pools outside the Unown puzzle have full classification, at least 60% aligned odds and three aligned families. The form-specific snow and heat rules remain independent. |
 | 8. Arrival | Check the last four eligible level moves for every active wild level. Only Ditto, Magikarp and Smeargle may lack a powered move. This approximates native move assignment. |
 | 9. Replacements | In each distant non-puzzle pool, price three different common families from their low rolls using the actual ball and candy prices. Rare Candy costs ₽1,200. Each recovery case has its own budget. It does not simulate repeated losses. |
-| 10. First encounters | Group floors by ROM location name. For each season, take the best ordinary grass floor per area and calculate the chance of at least one recommended recruit assuming independent first rolls. Roxie has a 65% Virbank Complex roll and a 10% Floccesy Ranch roll for Psyduck. Together they give a 68.5% chance of at least one option. Seventeen concentrated windows require advice. This excludes failed captures, duplicate rerolls, gifts, statics and earlier deaths. |
+| 10. First encounters | Group floors by ROM location name. For each season, take the best ordinary grass floor per area and calculate the chance of at least one recommended recruit assuming independent first rolls. Roxie has a 65% Virbank Complex roll plus 15% for Psyduck at Floccesy Ranch and 14% for Lechonk on Route 20. Together they give a 74.42% chance of at least one option. Seventeen concentrated windows require advice. This excludes failed captures, duplicate rerolls, gifts, statics and earlier deaths. |
 | 11. Threats | All 288 matches require a candidate, reserve or move option. Boots protect their holder. A grounded Poison switch only clears Toxic Spikes. A match alone cannot prove a safe sequence against every setter. |
 | 12. AI | The host test checks Aqua Step's Speed projection at 100 against 120. The [FAQ](BATTLE_AI_PLAYER_FAQ.md) describes information by mode, switching randomness and forecast assumptions. |
 
@@ -141,7 +232,7 @@ measure actual AI choices or establish how difficult a blind run feels.
 
 The validator checks 82 actual battle variants and phases. Only tag
 partners share a roster. A recommendation applies to every variant unless
-it explicitly names the phases of a consecutive battle. All 214 solutions
+it explicitly names the phases of a consecutive battle. All 216 solutions
 explain a role. The data contains 207 super-effective attack and target
 pairs, three neutral attack pairings and seven support sets. Each attack
 must be in the proposed set and reach the named opponent in the expected
@@ -322,10 +413,10 @@ recommendations for one encounter share the same roll.
   catch. The report lists pickup counts and the shop price separately.
   A paid correction never satisfies the fallback check.
 
-In winter, Cheren’s listed recruits give 46% for a functional answer and
-28.75% for the exact ability. Roxie’s listed recruits give 68.5% for the
-species, 55% for the tactic and 39.25% for the exact ability. The hidden
-Capsule in Virbank Complex can bring that last estimate to 68.5% if saved
+For the designated Law 2 sources alone, Cheren’s winter recruits give 56.55% for a functional answer and
+35.11% for the exact ability. Roxie’s listed recruits give 74.42% for the
+species, 63.45% for the tactic and 46.64% for the exact ability. The hidden
+Capsule in Virbank Complex can bring that last estimate to 74.42% if saved
 for this fight. A purchased Capsule costs ₽5,000. These are encounter
 estimates. Catch success, survival and previous use of a pickup can all
 reduce the chance of actually fielding a build.

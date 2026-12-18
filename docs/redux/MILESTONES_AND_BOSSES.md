@@ -6,7 +6,7 @@
 
 - **Choosing & Switching Difficulty (`Unova Link → Key System → Difficulty`):** Boundless Black 2 unlocks Easy, Normal, and Challenge Modes from the start. Mode is read live—if you switch mid-run from Easy to Normal/Challenge while holding over-capped Pokémon, those Pokémon safely pause EXP gain until the next badge raises the cap (zero softlock); stepping down to Easy immediately lifts caps, unlocks Shift/Set, and restores Bag access.
 - **Easy Mode (Classic Rules):** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, **Bag items allowed in battle**, B2W2 dynamic `-1..-5` enemy level scaling (with recalculated stats), and Normal boss rosters with **light organic IVs (`1–20`) & EVs (`0–240`)** strictly below Normal Mode (`Law 12b`; Neutral Natures everywhere except the 6 Pinnacle Aces, and Bianca kept at `<= 6` IV / `<= 16` scattered EVs).
-- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87` [Kimono Girls `83–87`, AZ `85–87`, Silver #3 `85–87`], Indigo Plateau `90` [E4 `87–89`, Lance `90`], and Mt. Silver Red `95`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 11 route pacing (`2.55` avg mons & `11.2%` items overall — Unova `2.60`/`10.5%`, Johto `2.42`/`13.5%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).
+- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87` [Kimono Girls `83–87`, AZ `85–87`, Silver #3 `85–87`], Indigo Plateau `90` [E4 `87–89`, Lance `90`], and Mt. Silver Red `95`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 11 route pacing (`2.55` avg mons & `11.2%` items overall — Unova `2.60`/`10.5%`, Johto `2.42`/`13.2%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).
 - **Challenge Mode:** Full-game **Edge EXP Level Caps ON** (calibrated to match B2W2 native `a/0/1/2` zone offsets with zero Unova `+5` leaks: Unova `14→66` [`+1/+1/+2/+2/+3/+3/+4/+4`], Johto `70→84→91→94` & Mt. Silver Red `99` [`+4`]), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+4` native zone enemy level scaling with recalculated stats (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + native BW2 AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated competitive Natures, IVs & **508 effective EVs** from Split 7 (`Lv >= 44`) through Mt. Silver Red (**`TR3D` @ `a/0/9/2[1329]` + 57/57 synced boss overrides in `a/0/9/2[1272..1328]`**).
 - **Postgame & Black Tower Progressive Curve:** After Champion Iris (`Lv 62`), all Unova postgame bosses (`Alder`, `Guzma`, `Lusamine`, `Cyrus`, `King N`, `Undella Cynthia`, `Iono`, `Unova E4/Iris Rematches`) sit cleanly at **Cap 66** before sailing to Johto (`66→80→87 [Victory Road]→90 [Indigo Plateau]→95 [Red]`). Optional **Black Tower Areas 1–10 (`tr_183–202`, `504`: `Lv 62–80`, with Areas 4–10 `Lv 67–80` scaling in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.
 
@@ -53,7 +53,7 @@ Targets are suggested training levels. Easy has no cap. Normal and Challenge lim
 | Milestone | Split / Target | Normal / Challenge ceilings | Tier 1–2 preparation options |
 |---|---|---|---|
 | **Cheren (Aspertia Gym)** | Split 0 / Lv 13 | 13 / 14 | **Riolu** (Floccesy Ranch (Inner) (enc_45), Counter, Quick Attack, Force Palm)<br>Use Force Palm against Patrat. Keep Riolu healthy for Counter after a survivable Quick Attack. Fake Out flinches on entry.<br>**Machop** (Floccesy Ranch (Inner) (enc_45), Low Kick, Mach Punch, Karate Chop)<br>Bulky early Fighting STAB that shrugs off early Normal hits. Use Karate Chop against Patrat.<br>**Rookidee** (Route 20 (enc_129), Taunt, Peck, Hone Claws)<br>**Mareep** (Floccesy Ranch (Inner) (enc_45), Thunder Wave, Growl, ThunderShock)<br>**First encounter** — Keep Route 20 and Pledge Grove available if the Ranch roll misses. Riolu also appears in Pledge Grove. Machop can use Low Kick with either ability. Stamina helps Rookidee take hits, but either ability lets it use Taunt. |
-| **Roxie (Virbank Gym)** | Split 1 / Lv 18 | 18 / 19 | **Magnemite** (Virbank Complex (Outer) (enc_46), Magnet Bomb, Spark, Light Screen)<br>Magnemite ignores Toxic Spikes. Salandit can still poison it with Corrosion and Toxic, and Flame Charge hits hard. Use Magnet Bomb against Glimmet.<br>**Koffing** (Virbank Complex (Outer) (enc_46), Clear Smog, Sludge, Incinerate, optional TM12)<br>Neutralizing Gas lets grounded Koffing absorb Toxic Spikes. Levitate prevents this. Clear Smog removes boosts. Use Incinerate against Whirlipede.<br>**Growlithe** (Virbank Complex (Outer) (enc_46), Flame Wheel, Leer)<br>Use Fire attacks against Whirlipede. Intimidate helps against physical attacks, but Flash Fire also works. Use Flame Wheel against Whirlipede.<br>**Timburr** (Virbank Complex (Outer) (enc_46), Low Kick, Rock Throw, Drain Punch, optional TM12)<br>Guts raises Attack when poisoned. With Iron Fist, keep Timburr healthy and use Drain Punch. Use Rock Throw against Whirlipede.<br>**Psyduck** (Floccesy Ranch (Inner) (enc_45), Water Pulse, Confusion, Disable)<br>At Lv 16, use Water Pulse against Salandit. Special hits also avoid activating Toxic Debris on Glimmet.<br>**First encounter** — Floccesy Ranch gives a separate chance at Psyduck. The four Virbank Complex options share one roll. If you missed both, Route 20 Lechonk blocks Nuzzle and can use Mud Shot. A hidden Ability Capsule in Virbank Complex can switch one regular ability. Save it for Levitate Koffing if you need to remove Toxic Spikes. |
+| **Roxie (Virbank Gym)** | Split 1 / Lv 18 | 18 / 19 | **Magnemite** (Virbank Complex (Outer) (enc_46), Magnet Bomb, Spark, Light Screen)<br>Magnemite ignores Toxic Spikes. Salandit can still poison it with Corrosion and Toxic, and Flame Charge hits hard. Use Magnet Bomb against Glimmet.<br>**Koffing** (Virbank Complex (Outer) (enc_46), Clear Smog, Sludge, Incinerate, optional TM12)<br>Neutralizing Gas lets grounded Koffing absorb Toxic Spikes. Levitate prevents this. Clear Smog removes boosts. Use Incinerate against Whirlipede.<br>**Growlithe** (Virbank Complex (Outer) (enc_46), Flame Wheel, Leer)<br>Use Fire attacks against Whirlipede. Intimidate helps against physical attacks, but Flash Fire also works. Use Flame Wheel against Whirlipede.<br>**Timburr** (Virbank Complex (Outer) (enc_46), Low Kick, Rock Throw, Drain Punch, optional TM12)<br>Guts raises Attack when poisoned. With Iron Fist, keep Timburr healthy and use Drain Punch. Use Rock Throw against Whirlipede.<br>**Psyduck** (Floccesy Ranch (Inner) (enc_45), Water Pulse, Confusion, Disable)<br>At Lv 16, use Water Pulse against Salandit. Special hits also avoid activating Toxic Debris on Glimmet.<br>**Lechonk** (Route 20 (enc_129), Mud Shot, Covet, Disarming Voice)<br>Use Mud Shot against Glimmet. It hits both weaknesses without triggering Toxic Debris. Avoid Brick Break from Sneasel on Challenge.<br>**First encounter** — The four Virbank Complex options share one roll. Route 20 Lechonk can use Mud Shot against Glimmet. Floccesy Ranch gives a separate chance at Psyduck. Save the hidden Ability Capsule in Virbank Complex for Levitate Koffing if you need to remove Toxic Spikes. |
 | **Burgh (Castelia Gym)** | Split 2 / Lv 24 | 24 / 26 | **Fletchinder** (Castelia Park (enc_1), Flame Charge, Incinerate, Wing Attack, Acrobatics, optional TM17)<br>Fire/Flying is immune to Sticky Web & 4x resists Bug/Grass. Use Incinerate against Scizor.<br>**Growlithe** (Virbank Complex (Outer) (enc_46), Flame Wheel, Fire Fang, Reversal)<br>Use Fire Fang against Mega Scizor. Chip Dwebble first. Use Flame Wheel against Scizor.<br>**Golbat** (Castelia Sewers 1 (enc_37, catch Zubat), Wing Attack, Confuse Ray, Bite, optional TM12)<br>Poison/Flying 4x resists Bug & Grass and is immune to Sticky Web, switching safely into Leavanny and Ribombee. Use Wing Attack against Leavanny.<br>**Roggenrola** (Relic Passage (Castelia Side) (enc_81), Rock Blast, Smack Down, Iron Defense, optional TM39)<br>Challenge Ribombee holds a Focus Sash. Rock Blast can break it and hit again. Rock Tomb alone leaves it alive from full HP. Avoid Bullet Punch. Use Smack Down against Ribombee.<br>**Drilbur** (Relic Passage (Castelia Side) (enc_81), Rapid Spin, Rock Tomb, Dig)<br>25% Dust Cloud catch providing Rapid Spin Sticky Web removal plus Rock coverage for Ribombee. Use Rock Tomb against Ribombee.<br>**Koffing** (Castelia Sewers 2 (enc_38), Incinerate, Clear Smog, Sludge)<br>Poison/Fire retype whose Neutralizing Gas suppresses opposing abilities while it stays in battle. Use Incinerate against Scizor.<br>Pidgeotto from Castelia Park learns Defog at Lv 24. Vigoroth with Vital Spirit can switch into Sleep Powder in Challenge mode. |
 | **Elesa (Nimbasa Gym)** | Split 3 / Lv 30 | 30 / 32 | **Krokorok** (Desert Resort (Inner) (enc_11, catch Sandile), Bulldoze, Crunch, Sand Tomb)<br>Ground immunity hard-stops Volt Switch chains + Intimidate checks Zebstrika. Use Bulldoze against Zebstrika.<br>**Vibrava** (Relic Castle (1F) (enc_12, catch Trapinch), Earth Power, Rock Slide, Bulldoze)<br>Ground/Dragon resists Fire & Electric, stops Volt Switch cold. Use Earth Power against Zebstrika.<br>**Gligar** (Desert Resort (Outer) (enc_10), Acrobatics, U-turn)<br>**Lilligant** (Route 16 (Main) (enc_125, catch Petilil), Giga Drain, Quiver Dance, Stun Spore) |
 | **Clay (Driftveil Gym)** | Split 4 / Lv 35 | 35 / 38 | **Azumarill** (Floccesy Ranch (Inner) (enc_45, catch Azurill), Aqua Jet, Aqua Tail, Rain Dance)<br>Use Aqua Jet for priority against Excadrill. Rain Dance clears sand and boosts Water moves. Use Aqua Tail against Excadrill.<br>**Ferroseed** (Route 5 (Main) (enc_106), Iron Defense, Gyro Ball, Leech Seed)<br>**Roselia** (Pledge Grove (Early Forest) (enc_135, catch Budew), Giga Drain, Toxic Spikes, Sleep Powder)<br>Use Giga Drain against Seismitoad.<br>**Palpitoad** (Lostlorn Forest (enc_126, catch Tympole), Muddy Water, Bulldoze, Rain Dance)<br>Water/Ground resists Rock/Steel and overwrites Sand with level-up Rain Dance. Use Muddy Water against Hippowdon. |
@@ -92,7 +92,7 @@ Targets are suggested training levels. Easy has no cap. Normal and Challenge lim
 | **Sage Zinzolin (Plasma Frigate Bridge)** | Split 7 / Lv 52 | 57 / 61 | **Magmortar** (Reversal Mountain (Interior 1) (enc_49, shimmering grass — Magmar), Overheat, Focus Blast, Rock Slide)<br>Use Overheat against Abomasnow.<br>**Crabominable** (Seaside Cave 1F (enc_93), Close Combat, Stone Edge, Ice Hammer)<br>Use Close Combat against Cetitan.<br>**Salazzle** (Reversal Mountain (Caldera 1) (enc_48), Flamethrower, Sludge Bomb, Encore)<br>Use level-up Flamethrower against Abomasnow and Avalugg. Encore punishes a support turn.<br>**Magnezone** (Virbank Complex (Outer) (enc_46, catch Magnemite), Discharge, Flash Cannon, Thunder Wave)<br>Use Steel attacks on the Ice types. Beware of Ground coverage. Use Flash Cannon against Weavile.<br>**First encounter** — A Magnemite from Virbank can supply Steel damage if the Reversal Mountain roll misses. |
 | **Shadow Triad (Plasma Frigate Deck)** | Split 7 / Lv 52 | 57 / 61 | **Charizard** (Reversal Mountain (Interior 1) (enc_49), Overheat, Focus Blast, Draco Meteor)<br>In the first two battles, use Focus Blast against Bisharp.<br>**Houndoom** (Virbank Complex (Inner) (enc_47), Overheat, Scorching Sands, Dark Pulse)<br>Save Dark Pulse for Gengar in the third battle.<br>**Salazzle** (Reversal Mountain (Caldera 1) (enc_48), Overheat, Sludge Wave, Dragon Pulse)<br>In the first two battles, use Overheat against Accelgor.<br>**Arcanine** (Virbank Complex (Outer) (enc_46), Flame Wheel, Fire Fang, Reversal)<br>Use Fire Fang against Escavalier in the second battle.<br>**First encounter** — Houndour and Growlithe share the Virbank roll. Save a separate Reversal Mountain encounter for a Fire attacker. |
 | **Rival Hugh #5 (Victory Road)** | Split 8 / Lv 59 | 62 / 66 | **Golurk** (Victory Road (Sector 1) (enc_31), Headlong Rush, Hammer Arm, Stone Edge)<br>Use Stone Edge against Unfezant. A miss can leave Golurk exposed.<br>**Breloom** (Victory Road (Sector 3) (enc_72), Superpower, Power Whip, Bulldoze)<br>Use Superpower against Bouffalant. Sap Sipper absorbs Power Whip and raises its Attack.<br>**Swampert** (Chargestone Cave (B1F) (enc_21), Headlong Rush, Wave Crash, Hammer Arm, Protect)<br>Use Headlong Rush against Boltund. Use Protect to scout a Choice lock.<br>**First encounter** — Treat Victory Road as one roll. Keep the Chargestone Cave Swampert line in reserve. |
-| **Lt. Surge (Virbank Gym Cameo)** | Split 1 / Lv 16 | 18 / 19 | **Lechonk** (Route 20 (enc_129), Mud Shot, Covet, Disarming Voice)<br>Use Mud Shot against Voltorb. Switch Lechonk out against Pikachu to avoid Grass Knot and Brick Break.<br>**Sunkern** (Route 20 (enc_129), Mega Drain, Leech Seed, Ember)<br>Seed Voltorb and recover with Mega Drain while resisting Electric attacks. Use Ember against Voltorb.<br>**Sewaddle** (Route 20 (enc_129), Razor Leaf, Bug Bite, Tackle)<br>**First encounter** — Route 20 gives one roll. Keep a healthy Floccesy Ranch Mareep for Electric resistance and use a Cheri Berry. |
+| **Lt. Surge (Virbank Gym Cameo)** | Split 1 / Lv 16 | 18 / 19 | **Lechonk** (Route 20 (enc_129), Mud Shot, Covet, Disarming Voice)<br>Use Mud Shot against Voltorb. Switch Lechonk out against Pikachu to avoid Grass Knot and Brick Break.<br>**Sunkern** (Route 20 (enc_129), Mega Drain, Leech Seed, Ember)<br>Seed Voltorb and recover with Mega Drain while resisting Electric attacks. Use Ember against Voltorb.<br>**Sewaddle** (Route 20 (enc_129), Razor Leaf, Bug Bite, Tackle)<br>**Budew** (Pledge Grove (Early Forest) (enc_135), Mega Drain, Acid, Growth)<br>**First encounter** — Route 20 gives one roll. Budew in Pledge Grove gives you a separate chance to resist both of Pikachu’s coverage moves. |
 | **Dawn (Pokéstar Studios Cameo)** | Split 2 / Lv 21 | 24 / 26 | **Lechonk** (Route 20 (enc_129), Mud Shot, Covet, Disarming Voice)<br>Ground typing blocks Nuzzle. Mud Shot hits Pachirisu and Quilava.<br>**Magnemite** (Virbank Complex (Outer) (enc_46), Magnet Bomb, Spark, Light Screen)<br>Resist Taillow’s attacks and answer with Spark. Avoid Quilava.<br>**Glimmet** (Virbank Complex (Inner) (enc_47), AncientPower, Acid Spray, Rock Tomb)<br>Rock/Poison answer (AncientPower, Acid Spray) that punishes Taillow<br>**Mareep** (Floccesy Ranch (Inner) (enc_45), Thunder Wave, Growl, ThunderShock)<br>Use Electric damage against Taillow. Avoid giving it a status boost. Use ThunderShock against Taillow.<br>The listed sets work at Lv 18 after Roxie. Lechonk has its listed moves by Lv 16.<br>**First encounter** — Take one Virbank roll for Magnemite or Glimmet. Route 20 Lechonk and Floccesy Ranch Mareep give separate chances. |
 | **Valerie (Old Nimbasa Gym Cameo)** | Split 3 / Lv 28 | 30 / 32 | **Arcanine** (Virbank Complex (Outer) (enc_46), Fire Fang, Flame Wheel, Bulldoze)<br>Use Fire Fang against Mawile.<br>**Scovillain** (Route 16 (Main) (enc_125), Flamethrower, Zen Headbutt, Bullet Seed)<br>Use Flamethrower against Mawile.<br>**Mawile** (Relic Passage (Castelia Side) (enc_81), Metal Claw, Incinerate, optional TM31)<br>Use Metal Claw against Sylveon. |
 | **Wattson (Nimbasa City Cameo)** | Split 3 / Lv 28 | 30 / 32 | **Hippopotas** (Desert Resort (Outer) (enc_10), Dig, Take Down)<br>Use Dig against Elekid. Watch for Ice Punch on the turn you surface.<br>**Oinkologne** (Route 20 (enc_129), Dig, Take Down, Disarming Voice)<br>Use Dig against Manectric. Thick Fat softens Ice Punch and Flamethrower.<br>**Sandile** (Desert Resort (Inner) (enc_11), Bulldoze, Crunch, Sand Tomb)<br>Crunch threatens Chingling. Reflect reduces the damage. Intimidate weakens Elekid, but beware Brick Break. Bulldoze also hits your partner.<br>**Double Battle** — Chingling sets screens while Elekid attacks. Sandile learns Crunch at Lv 28. Protect it from Brick Break and Ice Punch.<br>**First encounter** — Pick one Desert Resort line and keep the Route 20 option in reserve. |
@@ -114,6 +114,821 @@ Targets are suggested training levels. Easy has no cap. Normal and Challenge lim
 | **Rival Silver #3 (Johto Victory Road)** | Split 9 / Lv 87 | 87 / 91 | **Machamp** (Tohjo Falls (enc_187), Close Combat, Bullet Punch, Knock Off)<br>Use Close Combat on Tyranitar or Magnezone. Weavile has a Focus Sash. Chip it first or follow up with Bullet Punch.<br>**Emboar** (Route 15 (Postgame) (enc_124), Headlong Rush, Rock Wrecker, Flare Blitz)<br>Use Headlong Rush against Magnezone.<br>**Luxray** (Village Bridge (enc_97), Supercell Slam, Superpower, Crunch)<br>Use Superpower against Weavile.<br>**Tyranitar** (Johto Victory Road (1F) (enc_198), Crunch, Stone Edge, Rock Slide)<br>Use Rock Slide against Crobat. U-turn hits Tyranitar for super-effective damage, so avoid switching in at low HP.<br>Try Victory Road preparation with Tohjo Falls Machamp at Lv 36–40 and Village Bridge Luxray at Lv 45–46. Reuse a trained Emboar if you have one. Catch Tyranitar on Johto Victory Road 1F at Lv 59–62 and keep it for Will. |
 | **Unova Legend Hilda (Mt. Silver Summit)** | Split 9 / Lv 95 | 95 / 99 | **Primarina** (Lake of Rage (Johto) (enc_165), Hydro Pump, Moonblast, Ice Beam)<br>Switch into a locked Glaive Rush and use Moonblast. Save Hydro Pump for Emboar and avoid Bolt Strike.<br>**Mamoswine** (Giant Chasm (Crater 1) (enc_32), Ice Shard, Icicle Crash, Earthquake)<br>Switch into Bolt Strike and use Ground damage against Zekrom. Avoid a direct fight with Emboar. Use Earthquake against Zekrom.<br>**Ferrothorn** (Route 5 (Main) (enc_106, catch Ferroseed), Gyro Ball, Power Whip, Leech Seed)<br>Resist Icicle Crash after Baxcalibur locks in. Switch out against Emboar. Use Gyro Ball against Diancie.<br>**Magnezone** (Virbank Complex (Outer) (enc_46, catch Magnemite), Discharge, Flash Cannon, Thunder Wave)<br>Use Steel coverage on Diancie and Electric coverage on Tornadus. Avoid Earthquake and Focus Blast. Use Flash Cannon against Diancie.<br>**Double Battle** — Diancie can Protect while Tornadus uses Nasty Plot. Pressure Tornadus first and keep Steel coverage for Diancie.<br>Lance’s Baxcalibur demonstrates Glaive Rush. Switch a Fairy into the repeat if the Choice Scarf locks it in.<br>**First encounter** — Save a Virbank Magnemite for Diancie or seek Mamoswine in Giant Chasm dark grass for Zekrom. |
 | **Unova Legend Hilbert (Mt. Silver Summit)** | Split 9 / Lv 95 | 95 / 99 | **Typhlosion** (Burned Tower (B1F) (enc_172, spring Typhlosion or evolve year-round Cyndaquil), Eruption, Earth Power, Focus Blast)<br>Use Eruption against Genesect.<br>**Florges** (Route 35 (Johto) (enc_155), Moonblast, SolarBeam, Psychic, Safeguard)<br>Use SolarBeam against Samurott. Allow a turn to charge or equip Power Herb. Use Safeguard to protect both allies from status.<br>**Meganium** (Flower Paradise (enc_136), Moonblast, SolarBeam, Earth Power)<br>Use Moonblast against Dragapult.<br>**Primarina** (Lake of Rage (Johto) (enc_165), Hydro Pump, Moonblast, Ice Beam)<br>Use Water STAB against Fire types and Moonblast against Dragons. Use Hydro Pump against Excadrill.<br>**Double Battle** — Genesect can use U-turn while Thundurus sets up. Focus Thundurus before it boosts and watch which Pokémon comes in.<br>Lance’s Roaring Moon shows how U-turn escapes a bad matchup. Keep pressure on the other slot if Genesect pivots. |
+
+### Route checkpoints through Route 7
+
+| Area | Trainers | Access | Format | Battle prize | Tactic |
+|---|---|---|---|---|---|
+| Floccesy Ranch | Lass Molly | Optional | Single | Oran Berry | Switch to clear Leech Seed. Keep pressure on Spritzee before Echoed Voice builds up. |
+| Aspertia Trainers’ School | Pokémon Trainer Trevor, Pokémon Trainer Tierno, Pokémon Trainer Shauna | Optional | Single | Oran Berry | Use special attacks against Inkay’s Reflect. Watch what you use before Spinda copies it. Shauna’s Swirlix can stall a turn with Protect. |
+| Aspertia Gym | Youngster Pedro, Lass Serena | Required | Single | — | Stop Litleo from setting up and expect Fake Out from Buneary. Cheren uses Work Up on Normal and Challenge. Only his Challenge team has Aipom with Fake Out. |
+| Virbank Complex | Lass Daya | Optional | Single | Cheri Berry | Noibat can bring Abra in with U-turn. Try a special attack if Abra puts up Reflect. Save the Cheri Berry for paralysis. |
+| Route 4 | Twins Tara & Val | Optional | Double | Pecha Berry | Focus on Cleffa to remove Friend Guard. Petilil can recover HP with priority Mega Drain. |
+| Route 7 | Lass Flo | Optional | Triple | — | Altaria can reach the far side with Air Slash. Keep a Flying weakness away from the field until you can handle it. |
+| Route 7 | Youngster Cody | Optional | Rotation | — | All three opponents are weak to Fighting. Watch for Cinccino rotating in with Skill Link and Bullet Seed before you commit a Rock type. |
+
+### Challenge teams in Unova and Johto
+
+The levels below are base levels. Challenge adds the local level adjustment. Each prize is separate from the items the opposing team holds.
+
+Minibosses are the main route tests. Tough trainers use a focused tactic. The three opening minibosses also teach their tactics on Easy and Normal. Gym names group nearby battles. Johto lets you choose a branch. Optional describes the planned route. Sight lines and story flags may affect whether you can walk past a trainer.
+
+| Stretch | Minibosses | Other tough trainers |
+|---|---|---|
+| Cheren | Lass Molly | — |
+| Roxie | Lass Daya | — |
+| Burgh | Scientist Clarke | Backpacker Kendall |
+| Elesa | Twins Tara & Val | Backers Stu & Art, Backpacker Walt |
+| Clay | Backers Ava & Aya | Pokémon Ranger Lois |
+| Skyla | Twins Sola & Ana | Parasol Lady Nicole, Guitarist Anna, Pokéfan Jude, Hiker Jebediah |
+| Drayden | Ace Trainer Miguel | Backers Cleo & Rio, Swimmer ⑭ Matt, Youngster Karl, Cyclist Adelaide |
+| Marlon | Black Belt Drago | Ace Trainer Shel, Biker Zeke, Fisherman Kenzo |
+| Unova League | Ace Trainer Billy | Ace Trainer Juliet |
+| Unova return | Veteran Murphy, School Kid William | Youngster Jaye, School Kid Keston |
+| Unova east | Lass Shannon | Worker Cliff, Youngster Astor |
+| Unova deep | Hiker Zaiem | Worker Leo |
+| Johto coast | — | Young Couple Duff & Eda, Double Team Thom & Kae |
+| Chuck | Swimmer♂ Charlie | Swimmer♂ Simon |
+| Jasmine | — | Beauty Valerie, Pokéfan Ruth |
+| Morty | Firebreather Richard | Twins Tori & Til |
+| Falkner | Veteran Odette | Bug Catcher Don, Psychic Nathan |
+| Bugsy | Team Flare Grunt | Hiker Anthony, Hiker Daniel, Twins Amy & Mimi |
+| Whitney | Pokéfan Beverly | Policeman Dirk, Psychic Mark |
+| Pryce | Poké Maniac Shane | Fisherman Andre, Poké Maniac Harrison |
+| Clair | Psychic Phil | Hiker Erik |
+| Indigo Plateau | Ace Trainer Megan, Twins Clea & Gil | Fisherman Scott |
+
+On Route 5 and Route 47, check HP and status before facing the second team. Veteran Murphy in Lostlorn Forest is a level 58 return visit.
+
+#### Miniboss · Lass Molly · Floccesy Ranch · Single
+
+**Seed and switch.** Cottonee can use Leech Seed and protect itself. Spritzee builds up Echoed Voice. Switch out to shed the seed. Grass types ignore Leech Seed. Pressure Spritzee early.
+
+Optional by design · Prepare at Floccesy Town · Victory prize · Oran Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 6 | Cottonee | Infiltrator | — | Absorb · Fairy Wind · Leech Seed · Protect |
+| 6 | Spritzee | Regenerator | — | Fairy Wind · Echoed Voice · Sweet Scent · Wish |
+
+#### Miniboss · Lass Daya · Virbank Complex · Single
+
+**Pivot into Reflect.** Noibat can bring Abra in with U-turn. Reflect buys time against physical attackers. Use a Dark attack on Abra before it sets both screens. Use a Ground type against Shock Wave and watch for Hidden Power.
+
+Optional by design · Prepare at Virbank City · Victory prize · Cheri Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 13 | Noibat | Infiltrator | — | Gust · Mega Drain · U-turn · Roost |
+| 14 | Abra | Magic Guard | Oran Berry | Hidden Power · Reflect · Shock Wave · Light Screen |
+
+#### Miniboss · Scientist Clarke · Castelia Sewers · Single
+
+**Slow retaliation.** Magnemite can set Light Screen. Both attackers get Analytic when they move last. Use a physical Ground attack on Magnemite. Finish Elgyem with a faster Dark attack.
+
+Optional by design · Prepare at Castelia City · Victory prize · Cheri Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 18 | Magnemite | Analytic | — | Shock Wave · Flash Cannon · Thunder Wave · Light Screen |
+| 19 | Elgyem | Analytic | Oran Berry | Psybeam · Headbutt · Confusion · Reflect |
+
+#### Tough · Backpacker Kendall · Relic Passage · Single
+
+**Echo into Retaliate.** Hoothoot builds power with Echoed Voice. Herdier threatens Retaliate after a knockout. Interrupt the echoes early. Send a Ghost type into Retaliate.
+
+Optional by design · Prepare at Castelia City · Victory prize · Pecha Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 19 | Hoothoot | Magic Guard | — | Psybeam · Wing Attack · Tackle · Echoed Voice |
+| 20 | Herdier | Intimidate | Oran Berry | Retaliate · Bite · Rock Smash · Yawn |
+
+#### Miniboss · Twins Tara & Val · Route 4 · Double
+
+**Protect the healer.** Friend Guard supports Petilil while Triage gives Mega Drain priority. Concentrate attacks on Cleffa. Use a Poison attack on Petilil before it can keep healing.
+
+Optional by design · Prepare at Castelia City · Victory prize · Pecha Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 24 | Cleffa | Friend Guard | Oran Berry | Disarming Voice · Magical Leaf · Charm · Protect |
+| 24 | Petilil | Triage | — | Mega Drain · Disarming Voice · Synthesis · Baby-Doll Eyes |
+
+#### Tough · Backers Stu & Art · Route 16 · Double
+
+**Protect the striker.** Shieldon slows targets so Zangoose can land its coverage punches first. Focus on Zangoose. Use Fighting moves against Shieldon.
+
+Optional by design · Prepare at Nimbasa City · Victory prize · Chople Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 25 | Zangoose | Tough Claws | — | Double Hit · Brick Break · Fire Punch · Ice Punch |
+| 26 | Shieldon | Bulletproof | Oran Berry | Iron Head · AncientPower · Rock Tomb · Protect |
+
+#### Tough · Backpacker Walt · Desert Resort · Single
+
+**Sand and speed drops.** Sandile lowers Attack and Speed before Hippopotas brings sand. Lead with a special attacker. Use a Grass type against both Ground types.
+
+Optional by design · Prepare at Nimbasa City · Victory prize · Soft Sand
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 22 | Sandile | Intimidate | Passho Berry | Bulldoze · Bite · Thunder Fang · Fire Fang |
+| 23 | Hippopotas | Sand Stream | — | Bulldoze · Rock Slide · Bite · Tackle |
+
+#### Miniboss · Backers Ava & Aya · Route 5 · Double
+
+**Cover fire.** Swablu can boost Minccino’s five-hit Tail Slap with Helping Hand. Use Protect to waste a boosted attack. Target Minccino with Fighting damage first.
+
+Optional by design · Prepare at Nimbasa City · Victory prize · Sitrus Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 25 | Minccino | Skill Link | — | Tail Slap · Wake-Up Slap · U-turn · Knock Off |
+| 26 | Swablu | Fluffy | — | Disarming Voice · Dual Wingbeat · Take Down · Helping Hand |
+
+#### Tough · Pokémon Ranger Lois · Route 5 · Single
+
+**Seed and drain.** Pumpkaboo can seed a target. Roselia can use Toxic to double Venoshock’s power. Switch to clear the seed. Save a Flying attack for Roselia.
+
+Optional by design · Prepare at Nimbasa City · Victory prize · Cheri Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 25 | Pumpkaboo | Flash Fire | — | Shadow Ball · Magical Leaf · Leech Seed · Shadow Sneak |
+| 26 | Roselia | Technician | Pecha Berry | Mega Drain · Venoshock · Toxic · Extrasensory |
+
+#### Tough · Parasol Lady Nicole · Route 6 · Single
+
+**Rain relay.** Castform sets rain to strengthen Water moves. Brionne can use Flip Turn to return to Castform. Replace the rain or stall it out. Resist Water and hit Brionne with an Electric move.
+
+Optional by design · Prepare at Driftveil City · Victory prize · Mystic Water
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 28 | Castform | Forecast | Damp Rock | Rain Dance · Hydro Pump · Fire Blast · Blizzard |
+| 29 | Brionne | Liquid Voice | — | BubbleBeam · Flip Turn · Hyper Voice · Toxic |
+
+#### Miniboss · Twins Sola & Ana · Route 7 · Double
+
+**Poison pressure.** Gumshoos can poison a target for Seviper’s Merciless and Venoshock. Switching risks Stakeout. Keep a Steel type in front. Use a Pecha Berry or remove Seviper first.
+
+Optional by design · Prepare at Mistralton City · Victory prize · Pecha Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 37 | Gumshoos | Stakeout | — | Toxic · Stomping Tantrum · Seed Bomb · Zen Headbutt |
+| 38 | Seviper | Merciless | Black Sludge | Sludge Bomb · Venoshock · Stomping Tantrum · Knock Off |
+
+#### Tough · Guitarist Anna · Chargestone Cave · Single
+
+**Paralysis and flinches.** Phantump drains HP. Emolga can follow Thunder Wave with Air Slash. Use an Electric immunity against Thunder Wave. Save an Ice attack for Emolga.
+
+Optional by design · Prepare at Driftveil City · Victory prize · Cheri Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 28 | Phantump | Natural Cure | — | Shadow Claw · Horn Leech · Astonish · Will-O-Wisp |
+| 29 | Emolga | Gale Wings | Charti Berry | Charge Beam · Air Slash · Signal Beam · Thunder Wave |
+
+#### Tough · Pokéfan Jude · Celestial Tower · Single
+
+**Deny setup.** Intimidate weakens physical leads and Unaware limits offensive boosts against Clefable. Lead with special damage. Use direct Steel damage against Clefable.
+
+Optional by design · Prepare at Mistralton City · Victory prize · Lum Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 38 | Furfrou | Intimidate | — | Take Down · Wild Charge · Zen Headbutt · U-turn |
+| 38 | Clefable | Unaware | Babiri Berry | Moonblast · Flamethrower · Ice Beam · Thunder Wave |
+
+#### Tough · Hiker Jebediah · Mistralton Cave · Single
+
+**Recoil-free impact.** Rock Head lets Tyrantrum fire off Head Smash without losing HP. Use a Steel type against Rock attacks. Hit Onix with a special Water move.
+
+Optional by design · Prepare at Driftveil City · Victory prize · Hard Stone
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 36 | Tyrantrum | Rock Head | Chople Berry | Head Smash · Outrage · Close Combat · Stealth Rock |
+| 37 | Onix | Sheer Force | — | Head Smash · Earthquake · Iron Head · Rock Slide |
+
+#### Miniboss · Ace Trainer Miguel · Route 13 · Single
+
+**Two electric threats.** Dry Skin deters Water attacks and Levitate keeps Eelektross safe from Ground moves. Use Ground damage on Heliolisk. Use strong neutral attacks on Eelektross.
+
+Optional by design · Prepare at Undella Town · Victory prize · Magnet
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 42 | Heliolisk | Dry Skin | — | Thunderbolt · Hyper Voice · Dragon Pulse · Volt Switch |
+| 42 | Delcatty | Pixilate | — | Double-Edge · Moonblast · Wild Charge · Fake Out |
+| 43 | Eelektross | Levitate | Expert Belt | Wild Charge · Aqua Tail · Close Combat · Thrash |
+
+#### Tough · Backers Cleo & Rio · Route 12 · Double
+
+**Speed control.** Plusle can slow a threat while Roserade poisons a target for Venoshock. Lightningrod draws single-target Electric moves. Stop Plusle with a Ground attack. Hit Roserade with a Flying move before it can use Toxic.
+
+Optional by design · Prepare at Lacunosa Town · Victory prize · Cheri Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 43 | Plusle | Lightningrod | Shuca Berry | Thunderbolt · Flamethrower · Thunder Wave · Signal Beam |
+| 44 | Roserade | Natural Cure | — | Energy Ball · Aura Sphere · Venoshock · Toxic |
+
+#### Tough · Swimmer ⑭ Matt · Undella Bay · Single
+
+**Break the screen.** Psychic Fangs breaks screens. Mantine can absorb Water attacks. Hit Bruxish with Dark damage. Use Electric damage against Mantine.
+
+Optional by design · Prepare at Undella Town · Victory prize · Wacan Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 40 | Bruxish | Strong Jaw | — | Wave Crash · Psychic Fangs · Crunch · Ice Fang |
+| 41 | Mantine | Water Absorb | Wacan Berry | Surf · Air Slash · Ice Beam · Roost |
+
+#### Tough · Youngster Karl · Village Bridge · Single
+
+**Rocks and revenge.** Rhydon taxes switches with rocks before Sandslash covers Flying types. Use special Water attacks. Remove hazards before rotating your team.
+
+Optional by design · Prepare at Lacunosa Town · Victory prize · Rindo Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 43 | Rhydon | Solid Rock | Rindo Berry | High Horsepower · Stone Edge · Brick Break · Stealth Rock |
+| 44 | Sandslash | Tough Claws | — | Earthquake · Rock Slide · Rapid Spin · X-Scissor |
+
+#### Tough · Cyclist Adelaide · Reversal Mountain · Single
+
+**Scout and finish.** Cyclizar can pivot out of a bad matchup. Unfezant can pick off a weakened target with priority. Resist Normal attacks with Steel. Keep an Electric move for Unfezant.
+
+Optional by design · Prepare at Undella Town · Victory prize · Sharp Beak
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 39 | Cyclizar | Adaptability | — | Outrage · Double-Edge · Iron Head · U-turn |
+| 40 | Unfezant | Super Luck | Sharp Beak | Slash · Dual Wingbeat · Night Slash · Quick Attack |
+
+#### Tough · Ace Trainer Shel · Route 22 · Single
+
+**Hazard pressure.** Glimmora can lay Stealth Rock and punish physical hits with Toxic Debris. Starmie pressures switches. Pop the Air Balloon before using a Ground attack. Clear hazards or absorb Toxic Spikes with a grounded Poison type.
+
+Optional by design · Prepare at Humilau City · Victory prize · Shuca Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 48 | Glimmora | Toxic Debris | Air Balloon | Power Gem · Sludge Wave · Energy Ball · Stealth Rock |
+| 48 | Starmie | Analytic | — | Surf · Psychic · Power Gem · Rapid Spin |
+| 49 | Drapion | Sniper | Sitrus Berry | Poison Jab · Night Slash · Toxic Spikes · Knock Off |
+
+#### Tough · Biker Zeke · Route 9 · Single
+
+**Accelerating steel.** Revavroom gains Speed behind an Air Balloon. Bisharp turns a physical attacker’s strength against it. Break the balloon before using Ground moves. Use special Fire damage.
+
+Optional by design · Prepare at Opelucid City · Victory prize · Shuca Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 45 | Revavroom | Speed Boost | Air Balloon | Iron Head · Gunk Shot · Zen Headbutt · Protect |
+| 46 | Bisharp | Inner Focus | — | Foul Play · Iron Head · Poison Jab · Thunder Wave |
+
+#### Tough · Fisherman Kenzo · Route 21 · Single
+
+**Cut and flood.** Sharpness powers Veluza’s cuts. A healthy Jellicent hits hard with Water Spout. Chip Jellicent before it moves. Use Grass attacks against both.
+
+Optional by design · Prepare at Humilau City · Victory prize · Mystic Water
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 46 | Veluza | Sharpness | — | Aqua Cutter · Psycho Cut · Night Slash · Flip Turn |
+| 47 | Jellicent | Cursed Body | Mystic Water | Water Spout · Ominous Wind · Energy Ball · Sludge Wave |
+
+#### Miniboss · Black Belt Drago · Seaside Cave · Single
+
+**Punish stat drops.** Defiant punishes Intimidate leads. Scrafty lowers Attack when it enters. Open with special damage. Keep Fairy coverage for Scrafty.
+
+Optional by design · Prepare at Humilau City · Victory prize · Chople Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 46 | Obstagoon | Defiant | — | Night Slash · Double-Edge · Close Combat · Knock Off |
+| 47 | Scrafty | Intimidate | Chople Berry | Foul Play · High Jump Kick · Outrage · Crunch |
+
+#### Tough · Ace Trainer Juliet · Route 23 · Single
+
+**Rain and Thunder.** Swanna brings rain with Drizzle and can use U-turn to bring in Galvantula for Thunder. Replace rain before facing Galvantula. Switch a Ground type into Thunder and watch for Energy Ball.
+
+Optional by design · Prepare at Giant Chasm entrance · Victory prize · Wacan Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 56 | Sylveon | Competitive | — | Moonblast · Light Screen · Psyshock · Shadow Ball |
+| 56 | Swanna | Drizzle | Damp Rock | Surf · Air Slash · Ice Beam · U-turn |
+| 56 | Galvantula | Compoundeyes | Lum Berry | Bug Buzz · Thunder · Energy Ball · Volt Switch |
+
+#### Miniboss · Ace Trainer Billy · Victory Road · Single
+
+**Delayed pressure.** Bronzong can line up Future Sight with the next attacker. Golurk threatens item holders. Bring a Dark type for the delayed hit. Use an itemless switch against Poltergeist.
+
+Optional by design · Prepare at Victory Road entrance · Victory prize · Kasib Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 58 | Aegislash | Stance Change | — | Flash Cannon · Poltergeist · Close Combat · King's Shield |
+| 58 | Bronzong | Heatproof | Leftovers | Iron Head · Future Sight · Stomping Tantrum · Signal Beam |
+| 58 | Sigilyph | Magic Guard | — | Future Sight · Air Slash · Energy Ball · Thunder Wave |
+| 58 | Golurk | No Guard | — | Earthquake · Poltergeist · Brick Break · Protect |
+
+#### Miniboss · Veteran Murphy · Lostlorn Forest · Single
+
+**Web and blades.** Return around level 58. Leavanny can lay Sticky Web before Scolipede and Volcarona attack. Keep a Rock attack ready for Volcarona. Use Flying moves on Leavanny.
+
+Optional by design · Prepare at Nimbasa City · Victory prize · Heracronite
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 57 | Leavanny | Sharpness | Occa Berry | X-Scissor · Leaf Blade · Sacred Sword · Sticky Web |
+| 57 | Scolipede | Merciless | — | Megahorn · Poison Jab · Iron Head · Superpower |
+| 58 | Volcarona | Shield Dust | — | Bug Buzz · Overheat · Roost · Giga Drain |
+
+#### Tough · Youngster Jaye · Abundant Shrine · Single
+
+**Finish with Speed Boost.** Galvantula pressures Flying types before Scolipede starts gaining Speed. Use Fire damage on Escavalier. Save priority for Scolipede.
+
+Optional by design · Prepare at Undella Town · Victory prize · Charti Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 57 | Escavalier | Filter | — | Megahorn · Iron Head · Double-Edge · Bug Bite |
+| 57 | Galvantula | Tinted Lens | Charti Berry | Bug Buzz · Thunderbolt · Energy Ball · Volt Switch |
+| 57 | Scolipede | Speed Boost | — | Megahorn · Poison Jab · Iron Head · Superpower |
+
+#### Tough · School Kid Keston · Pinwheel Forest · Single
+
+**Grounded switch tax.** Venomoth lays Toxic Spikes and Vikavolt punishes Flying types. Send in a grounded Poison type to absorb the spikes. Use Fire damage against the bugs.
+
+Optional by design · Prepare at Nacrene City · Victory prize · Pecha Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 59 | Venomoth | Shield Dust | Charti Berry | Bug Buzz · Psychic · Energy Ball · Toxic Spikes |
+| 59 | Yanmega | Speed Boost | — | Bug Buzz · Air Slash · Detect · Psychic |
+| 59 | Vikavolt | Levitate | — | Bug Buzz · Thunderbolt · Energy Ball · Volt Switch |
+
+#### Miniboss · School Kid William · Dreamyard · Single
+
+**Poison Heal opener.** Breloom heals once its Toxic Orb activates. Amoonguss can punish contact. Attack Breloom immediately. Use special Flying moves to avoid contact.
+
+Optional by design · Prepare at Striaton City · Victory prize · Black Sludge
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 63 | Breloom | Poison Heal | Toxic Orb | Seed Bomb · Superpower · Protect · ThunderPunch |
+| 63 | Tangrowth | Regenerator | — | Leaf Storm · Stomping Tantrum · Poison Jab · Sludge Bomb |
+| 63 | Amoonguss | Effect Spore | — | Energy Ball · Sludge Bomb · Foul Play · Mega Drain |
+
+#### Miniboss · Lass Shannon · Route 3 · Single
+
+**Drought relay.** Ninetales brings sun for Flareon. Delphox can block priority with Psychic Terrain. Change the weather before using Water attacks. Use Ground damage against Flareon.
+
+Optional by design · Prepare at Striaton City · Victory prize · Charcoal
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 60 | Ninetales | Drought | — | Flamethrower · Energy Ball · Moonblast · Will-O-Wisp |
+| 60 | Flareon | Flash Fire | — | Flare Blitz · Iron Tail · Superpower · Protect |
+| 60 | Delphox | Psychic Surge | — | Mystical Fire · Future Sight · Shadow Ball · Light Screen |
+
+#### Tough · Worker Cliff · Twist Mountain · Single
+
+**Contact punishment.** Future Sight pressures switches. Runerigus adds Rocky Helmet damage to Iron Barbs. Avoid contact against Runerigus. Use Dark moves against the Ghost types.
+
+Optional by design · Prepare at Icirrus City · Victory prize · Spell Tag
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 59 | Sigilyph | Magic Guard | — | Future Sight · Air Slash · Energy Ball · Dark Pulse |
+| 59 | Golurk | No Guard | — | Headlong Rush · Poltergeist · Superpower · Earthquake |
+| 60 | Runerigus | Iron Barbs | Rocky Helmet | Earthquake · Shadow Claw · Zen Headbutt · Will-O-Wisp |
+
+#### Tough · Youngster Astor · Route 8 · Single
+
+**Water immunity chain.** Every opponent can absorb Water attacks. Vaporeon covers Grass types with Ice Beam. Use Grass against Seismitoad. Keep Psychic damage for Toxicroak.
+
+Optional by design · Prepare at Icirrus City · Victory prize · Rindo Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 59 | Seismitoad | Water Absorb | — | Wave Crash · Earthquake · Sludge Wave · Rain Dance |
+| 59 | Toxicroak | Dry Skin | Black Sludge | Gunk Shot · Close Combat · Earthquake · Sludge Wave |
+| 59 | Clodsire | Water Absorb | — | Gunk Shot · Earthquake · Megahorn · Zen Headbutt |
+| 60 | Vaporeon | Water Absorb | — | Hydro Pump · Hyper Voice · Ice Beam · Signal Beam |
+
+#### Tough · Worker Leo · Clay Tunnel · Single
+
+**Sturdy anchor.** Rock Head removes recoil from Golem. Sturdy lets Garganacl survive a single hit from full health. Use special Water damage. Chip Garganacl before committing a heavy attack.
+
+Optional by design · Prepare at Driftveil City · Victory prize · Passho Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 64 | Golem | Rock Head | Passho Berry | Head Smash · Headlong Rush · Double-Edge · High Horsepower |
+| 64 | Garganacl | Sturdy | — | Stone Edge · Stomping Tantrum · Hammer Arm · Zen Headbutt |
+| 66 | Steelix | Sheer Force | — | Iron Head · Earthquake · Double-Edge · Stealth Rock |
+
+#### Miniboss · Hiker Zaiem · Wellspring Cave · Single
+
+**Sand endurance.** Hippowdon extends sand for Rhyperior. Marowak avoids Head Smash recoil. Replace the weather. Use Grass attacks on Rhyperior.
+
+Optional by design · Prepare at Striaton City · Victory prize · Soft Sand
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 61 | Hippowdon | Sand Stream | Smooth Rock | Earthquake · Superpower · Double-Edge · Stealth Rock |
+| 61 | Rhyperior | Reckless | — | High Horsepower · Stone Edge · Brick Break · Double-Edge |
+| 61 | Marowak | Rock Head | — | Stomping Tantrum · Poltergeist · Double-Edge · Head Smash |
+
+#### Tough · Young Couple Duff & Eda · Route 47 · Double
+
+**Tailwind and Rock Slide.** Altaria can set Tailwind so Steelix can move earlier with Rock Slide. High Horsepower targets one opponent without hitting Altaria. Use Wide Guard against Rock Slide. Remove Altaria before it sets Tailwind.
+
+Optional by design · Prepare at Cianwood City · Victory prize · Yache Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 70 | Steelix | Sturdy | — | Iron Head · High Horsepower · Rock Slide · Stealth Rock |
+| 71 | Altaria | Fluffy | — | Moonblast · Dragon Pulse · Tailwind · Protect |
+| 72 | Alomomola | Regenerator | — | Liquidation · Knock Off · Helping Hand · Protect |
+
+#### Tough · Double Team Thom & Kae · Route 47 · Double
+
+**Protect the pivot.** Electivire can set Light Screen or Protect while Excadrill uses Rock Slide. Follow Me can redirect a single-target attack after a knockout. Use a physical Ground attack on Electivire. Use Wide Guard or target Excadrill with a Water move.
+
+Optional by design · Prepare at Cianwood City · Victory prize · Shuca Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 70 | Electivire | Iron Fist | — | Thunder Punch · Fire Punch · Light Screen · Protect |
+| 71 | Excadrill | Mold Breaker | — | Drill Run · Metal Claw · Protect · Rock Slide |
+| 72 | Togekiss | Super Luck | — | Dazzling Gleam · Air Slash · Follow Me · Protect |
+
+#### Tough · Swimmer♂ Simon · Route 40 · Single
+
+**Poisoned shoreline.** Tentacruel punishes repeated switches before Dragalge fires off Adaptability attacks. Use a grounded Poison type to absorb spikes. Attack with Psychic moves.
+
+Optional by design · Prepare at Olivine City · Victory prize · Pecha Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 64 | Tentacruel | Clear Body | Shuca Berry | Hydro Pump · Sludge Wave · Ice Beam · Toxic Spikes |
+| 65 | Dragalge | Adaptability | — | Sludge Wave · Draco Meteor · Scald · Focus Blast |
+
+#### Miniboss · Swimmer♂ Charlie · Route 41 · Single
+
+**Charge and cover.** Power Herb speeds up Meteor Beam. Pincurchin can absorb Electric attacks. Use Grass damage against Omastar. Use Ground damage against Pincurchin.
+
+Optional by design · Prepare at Cianwood City · Victory prize · Power Herb
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 64 | Omastar | Weak Armor | Power Herb | Meteor Beam · Surf · Earth Power · Stealth Rock |
+| 64 | Toxapex | Regenerator | — | Gunk Shot · Liquidation · Ice Beam · Toxic |
+| 65 | Pincurchin | Lightningrod | — | Thunderbolt · Poison Jab · Scald · Sucker Punch |
+
+#### Tough · Beauty Valerie · Route 38 · Single
+
+**Deny recovery.** Comfey disrupts support moves and Jumpluff can bypass screens. Attack directly against Taunt. Use Ice attacks against Jumpluff.
+
+Optional by design · Prepare at Olivine City · Victory prize · Miracle Seed
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 65 | Comfey | Natural Cure | — | Draining Kiss · Petal Dance · Sparkly Swirl · Taunt |
+| 65 | Altaria | Natural Cure | — | Moonblast · Draco Meteor · Roost · Flamethrower |
+| 66 | Jumpluff | Infiltrator | Coba Berry | Energy Ball · Aerial Ace · Double-Edge · U-turn |
+
+#### Tough · Pokéfan Ruth · Route 39 · Single
+
+**Absorb and pivot.** Snorlax invites Fighting attacks. Hitmontop can weaken a physical attacker with Intimidate. Use special damage after Intimidate. Keep a Steel type ready for Togekiss.
+
+Optional by design · Prepare at Olivine City · Victory prize · Chople Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 66 | Snorlax | Thick Fat | Chople Berry | Double-Edge · Iron Head · Superpower · Body Slam |
+| 67 | Hitmontop | Intimidate | — | Close Combat · Drill Run · Spin Out · Fake Out |
+| 68 | Togekiss | Super Luck | — | Moonblast · Air Slash · Roost · Draining Kiss |
+
+#### Miniboss · Firebreather Richard · Burned Tower · Single
+
+**Turn up the heat.** Coalossal can gain Speed from Fire or Water hits. Magmortar covers Water types with Energy Ball. Use Ground damage on Coalossal. Save a Rock move for Magmortar.
+
+Optional by design · Prepare at Ecruteak City · Victory prize · Passho Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 66 | Centiskorch | Flash Fire | — | Burn Up · X-Scissor · Crunch · Coil |
+| 67 | Coalossal | Steam Engine | Shuca Berry | Flash Cannon · Burn Up · High Horsepower · Flame Charge |
+| 68 | Magmortar | Flame Body | — | Overheat · Flamethrower · Dragon Pulse · Energy Ball |
+
+#### Tough · Twins Tori & Til · Route 37 · Double
+
+**Thunder Wave and screens.** Plusle can slow an opponent while Solrock sets Light Screen. Lunatone carries a Power Herb for Meteor Beam. Remove the screen with Brick Break. Target Lunatone as soon as it enters.
+
+Optional by design · Prepare at Ecruteak City · Victory prize · Sitrus Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 63 | Plusle | Transistor | — | Thunderbolt · Flamethrower · Thunder Wave · Signal Beam |
+| 64 | Solrock | Levitate | — | Stone Edge · Flare Blitz · Zen Headbutt · Light Screen |
+| 65 | Lunatone | Levitate | Power Herb | Meteor Beam · Moonblast · Future Sight · Earth Power |
+
+#### Tough · Bug Catcher Don · Route 30 · Single
+
+**First Impression.** Butterfree threatens flinches. Golisopod hits hardest on its first turn. Protect when Golisopod enters. Use Rock attacks against Butterfree.
+
+Optional by design · Prepare at Cherrygrove City · Victory prize · Coba Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 62 | Butterfree | Compoundeyes | Sharp Beak | Bug Buzz · Air Slash · Energy Ball · Stun Spore |
+| 64 | Golisopod | Tough Claws | — | First Impression · Liquidation · Close Combat · Pin Missile |
+
+#### Tough · Psychic Nathan · Ruins of Alph · Single
+
+**Delayed hits.** Sigilyph can set up delayed damage. Farigiraf pressures substitutes with Hyper Voice. Catch Future Sight with a Dark type. Use Ice coverage on Claydol.
+
+Optional by design · Prepare at Violet City · Victory prize · TwistedSpoon
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 65 | Sigilyph | Tinted Lens | — | Future Sight · Air Slash · Energy Ball · Dark Pulse |
+| 65 | Claydol | Levitate | — | Earth Power · Psychic · Ice Beam · Signal Beam |
+| 66 | Farigiraf | Sap Sipper | Silk Scarf | Hyper Voice · Future Sight · Energy Ball · Trick Room |
+
+#### Miniboss · Veteran Odette · Route 29 · Single
+
+**Mirror Armor lead.** Skarmory reflects stat drops. Goodra can absorb Grass moves aimed at Ursaluna. Use special Fire attacks on Skarmory. Keep Fighting damage for Ursaluna.
+
+Optional by design · Prepare at Cherrygrove City · Victory prize · Metal Coat
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 63 | Skarmory | Mirror Armor | Wacan Berry | Iron Head · Brave Bird · Spikes · Night Slash |
+| 64 | Goodra | Sap Sipper | — | Draco Meteor · Hydro Pump · Sludge Wave · DragonBreath |
+| 65 | Ursaluna | Bulletproof | — | Headlong Rush · Thrash · Close Combat · Double-Edge |
+
+#### Tough · Hiker Anthony · Route 33 · Single
+
+**Scrappy opening.** Scrappy lets Bewear hit Ghost types. Copperajah covers Fairy switches. Use special Psychic attacks against Bewear. Bring Water coverage for Golem.
+
+Optional by design · Prepare at Azalea Town · Victory prize · Black Belt
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 66 | Bewear | Scrappy | Chople Berry | Thrash · Close Combat · High Horsepower · Rock Slide |
+| 67 | Copperajah | Sheer Force | — | Iron Head · Brick Break · Outrage · High Horsepower |
+| 68 | Golem | Bulletproof | — | Head Smash · Headlong Rush · Superpower · Double-Edge |
+
+#### Tough · Hiker Daniel · Union Cave · Single
+
+**Earth Eater reserve.** Steelix sets rocks. Orthworm can recover HP from Ground attacks. Use a special Fire move. Keep Fighting coverage for Orthworm.
+
+Optional by design · Prepare at Violet City · Victory prize · Occa Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 66 | Steelix | Sheer Force | Occa Berry | Iron Head · High Horsepower · Rock Slide · Stealth Rock |
+| 68 | Orthworm | Earth Eater | Life Orb | Iron Head · Earthquake · Body Press · Brick Break |
+
+#### Tough · Twins Amy & Mimi · Azalea Town · Double
+
+**Break the switch.** Volbeat can cut Special Attack with Struggle Bug. Spidops threatens switches with Stakeout. Use physical Flying moves. Focus on Spidops before switching.
+
+Optional by design · Prepare at Azalea Town · Victory prize · Charti Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 69 | Volbeat | Transistor | — | Lunge · Wild Charge · Struggle Bug · Supercell Slam |
+| 70 | Spidops | Stakeout | Charti Berry | First Impression · Throat Chop · Poison Jab · Rock Tomb |
+| 71 | Ribombee | Shield Dust | — | Bug Buzz · Moonblast · Energy Ball · Stun Spore |
+
+#### Miniboss · Team Flare Grunt · Slowpoke Well · Single
+
+**Moxie into Contrary.** Scrafty snowballs after a knockout. Contrary turns Malamar’s defensive drops into boosts. Use Fairy damage on Scrafty. Hit Malamar with Bug moves before it builds defenses.
+
+Optional by design · Prepare at Azalea Town · Victory prize · Lum Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 66 | Scrafty | Moxie | — | Foul Play · High Jump Kick · Fake Out · Crunch |
+| 67 | Malamar | Contrary | Colbur Berry | Foul Play · Psycho Cut · Close Combat · Knock Off |
+| 68 | Pyroar | Punk Rock | — | Overheat · Hyper Voice · Dark Pulse · Fire Blast |
+
+#### Tough · Policeman Dirk · Route 35 · Single
+
+**Contact deterrent.** Intimidate softens physical leads. Houndstone carries Rocky Helmet to punish contact. Use special Dark attacks against Houndstone. Avoid Fire moves when Arcanine comes in.
+
+Optional by design · Prepare at Goldenrod City · Victory prize · Rawst Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 65 | Stoutland | Intimidate | — | Facade · Play Rough · Thunder Wave · Superpower |
+| 65 | Houndstone | Fluffy | Rocky Helmet | Shadow Claw · Double-Edge · Play Rough · Body Press |
+| 66 | Arcanine | Flash Fire | — | Flare Blitz · Extreme Speed · Crunch · Close Combat |
+
+#### Tough · Psychic Mark · Route 36 · Single
+
+**Race Speed Boost.** Espathra gains Speed each turn. Alakazam covers Dark types with Aura Sphere. Attack quickly with Bug damage. Keep priority for Alakazam.
+
+Optional by design · Prepare at Violet City · Victory prize · Colbur Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 65 | Espathra | Speed Boost | Colbur Berry | Psychic · Energy Ball · Flash Cannon · Protect |
+| 66 | Alakazam | Magic Guard | — | Future Sight · Energy Ball · Aura Sphere · Focus Blast |
+
+#### Miniboss · Pokéfan Beverly · National Park · Single
+
+**Fairy coverage.** Alcremie attacks physical Defense with Psyshock. Slurpuff carries Fire coverage for Steel types. Use Steel damage on Alcremie. Save a Poison move for Slurpuff.
+
+Optional by design · Prepare at Goldenrod City · Victory prize · Babiri Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 69 | Alcremie | Aroma Veil | — | Moonblast · Energy Ball · Psychic · Psyshock |
+| 70 | Slurpuff | Sheer Force | Babiri Berry | Play Rough · Energy Ball · Flamethrower · Thunderbolt |
+| 71 | Granbull | Strong Jaw | — | Play Rough · Jaw Lock · Fire Fang · Crunch |
+
+#### Tough · Fisherman Andre · Lake of Rage · Single
+
+**Rain and Hurricane.** Politoed sets rain for Gyarados to use Hurricane reliably. Change the weather. Target Gyarados with an Electric move. Life Orb costs it HP when it deals damage.
+
+Optional by design · Prepare at Mahogany Town · Victory prize · Damp Rock
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 63 | Politoed | Drizzle | — | Hydro Pump · Earth Power · Hyper Voice · Ice Beam |
+| 65 | Gyarados | Intimidate | Life Orb | Thrash · Hurricane · Waterfall · Wave Crash |
+
+#### Miniboss · Poké Maniac Shane · Route 42 · Single
+
+**Slow special attacker.** Delcatty can paralyze a target for Drampa. Berserk punishes leaving Drampa just below half health. Use a Ground type to avoid Thunder Wave. Finish Drampa in a single strong hit.
+
+Optional by design · Prepare at Ecruteak City · Victory prize · Kasib Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 69 | Delcatty | Fur Coat | — | Double-Edge · Moonblast · Thunder Wave · Hyper Voice |
+| 71 | Drampa | Berserk | Sitrus Berry | Hyper Voice · Draco Meteor · Energy Ball · Roost |
+| 72 | Mimikyu | Disguise | Leftovers | Shadow Claw · Play Rough · Wood Hammer · Shadow Sneak |
+
+#### Tough · Poké Maniac Harrison · Mt. Mortar · Single
+
+**Scrappy cleanup.** Nidoking sets rocks and Kangaskhan can hit Ghost types with Normal moves. Pressure Nidoking with Water moves. Use Fighting damage on Kangaskhan.
+
+Optional by design · Prepare at Ecruteak City · Victory prize · Silk Scarf
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 70 | Nidoking | Sheer Force | — | Sludge Wave · Earthquake · Brick Break · Stealth Rock |
+| 72 | Kangaskhan | Scrappy | Silk Scarf | Double-Edge · Fake Out · Earthquake · Hammer Arm |
+
+#### Miniboss · Psychic Phil · Route 44 · Single
+
+**Screens and delayed hits.** Xatu and Espeon reflect status moves. Future Sight can land behind a screen. Time a Dark switch for Future Sight. Use Brick Break to clear the screens.
+
+Optional by design · Prepare at Mahogany Town · Victory prize · Light Clay
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 76 | Xatu | Magic Bounce | Light Clay | Future Sight · Air Slash · Heat Wave · Reflect |
+| 78 | Espeon | Magic Bounce | — | Future Sight · Aura Sphere · Power Gem · Light Screen |
+
+#### Tough · Hiker Erik · Route 45 · Single
+
+**Punish burns.** Machamp activates Guts with a Flame Orb. Rhyperior covers Flying types. Use special Psychic damage on Machamp. Save special Water moves for Rhyperior.
+
+Optional by design · Prepare at Blackthorn City · Victory prize · Rawst Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 69 | Machamp | Guts | Flame Orb | Close Combat · High Horsepower · Poison Jab · Protect |
+| 71 | Rhyperior | Solid Rock | — | High Horsepower · Stone Edge · Brick Break · Outrage |
+| 72 | Coalossal | Flash Fire | — | Flash Cannon · Burn Up · High Horsepower · Flame Charge |
+
+#### Miniboss · Ace Trainer Megan · Route 27 · Single
+
+**Grassy recovery.** Meganium sets Grassy Terrain for Torterra’s recoil-free Wood Hammer. Lead with Flying damage. Save Ice attacks for Torterra.
+
+Optional by design · Prepare at New Bark Town · Victory prize · Miracle Seed
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 70 | Venusaur | Thick Fat | — | Leaf Storm · Sludge Bomb · Earth Power · Double-Edge |
+| 71 | Meganium | Grassy Surge | — | Petal Dance · Moonblast · Earth Power · Reflect |
+| 72 | Torterra | Rock Head | Yache Berry | Wood Hammer · Headlong Rush · Double-Edge · High Horsepower |
+
+#### Tough · Fisherman Scott · Route 26 · Single
+
+**Lure Electric attacks.** Seaking absorbs Electric damage and threatens Electric types with Drill Run. Use Grass attacks on Seaking. Use Ground damage on Overqwil.
+
+Optional by design · Prepare at New Bark Town · Victory prize · Magnet
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 63 | Overqwil | Intimidate | — | Throat Chop · Gunk Shot · Aqua Tail · Toxic Spikes |
+| 64 | Seaking | Lightningrod | — | Aqua Tail · Megahorn · Poison Jab · Drill Run |
+| 65 | Clawitzer | Filter | Expert Belt | Water Pulse · Dragon Pulse · Sludge Wave · Aura Sphere |
+
+#### Miniboss · Twins Clea & Gil · Dragon's Den · Double
+
+**Dragon crossfire.** Dragonite can Protect while Goodra spreads paralysis with Dragon Breath. Tyrantrum threatens both opponents with Rock Slide. Focus Goodra before sending in a Fairy type. Watch for Sludge Bomb. Use Wide Guard against Rock Slide.
+
+Optional by design · Prepare at Blackthorn City · Victory prize · Yache Berry
+
+| Base Lv | Pokémon | Ability | Held item | Moves |
+|---:|---|---|---|---|
+| 70 | Dragonite | Inner Focus | — | Dragon Claw · Dual Wingbeat · Thunder Wave · Protect |
+| 71 | Goodra | Regenerator | — | Muddy Water · Protect · Sludge Bomb · DragonBreath |
+| 72 | Tyrantrum | Rock Head | — | Crunch · Head Smash · Protect · Rock Slide |
+
+### Specialist lessons
+
+| Trainer | Pokémon | Lesson | Move or ability |
+|---|---|---|---|
+| Veteran Shaun | Gyarados | Speed control | Thunder Wave |
+| Striker Tony | Kecleon | Entry damage | Stealth Rock |
+| Backers Hawk & Dar | Darmanitan | Pivoting | U-turn |
+| Preschooler Lin | Spewpa | Paralysis | Stun Spore |
+| Janitor Orville | Mareep | Speed control | Thunder Wave |
+| Backpacker Clifford | Slakoth | Forced switches | Yawn |
+| Pokéfan Norbert | Sandshrew | Hazard removal | Rapid Spin |
+| Artist Horton | Smeargle | Paralysis | Stun Spore |
+| Dancer Brian | Scraggy | Escalating poison | Toxic |
+| Cyclist Hector | Ninjask | Pivoting | U-turn |
+| Cyclist Krissa | Whirlipede | Escalating poison | Toxic |
+| School Kid Alvin | Ninjask | Opening priority | First Impression |
+| Lass Flo | Altaria | Recovery | Roost |
+| Preschooler Chrissy | Darmanitan | Burns | Will-O-Wisp |
+| Gentleman Sheldon | Delcatty | Opening flinch | Fake Out |
+| Black Belt Jay | Gigalith | Speed control | Rock Tomb |
+| Pokémon Ranger Daryl | Magnezone | Pivoting | Volt Switch |
+| Pokémon Ranger Dianne | Excadrill | Physical setup | Swords Dance |
+| Pokémon Ranger Serenity | Weepinbell | Conditional priority | Sucker Punch |
+| Pokémon Breeder Magnolia | Altaria | Burns | Will-O-Wisp |
+| Pokémon Ranger Crofton | Gastrodon | Entry damage | Stealth Rock |
+| Backpacker Lowell | Glalie | Speed control | Icy Wind |
+| Swimmer ⑭ Bart | Basculin | Escalating poison | Toxic |
+| Swimmer ⑮ Arissa | Alomomola | Item removal | Knock Off |
+| Doctor Braid | Alomomola | Escalating poison | Toxic |
+| Hooligans Jim & Cas | Drapion | Item removal | Knock Off |
+| Roughneck Chance | Grimmsnarl | Attack control | Intimidate |
+| Pokémon Breeder Addison | Camerupt | Burns | Will-O-Wisp |
+| Artist Gough | Smeargle | Opening flinch | Fake Out |
+| Ace Trainer Melina | Alomomola | Item removal | Knock Off |
+| Pokémon Ranger Leaf | Anorith | Speed control | Rock Tomb |
+| Preschooler Buster | Ledian | Opening priority | First Impression |
+| Fisherman Mack | Gyarados | Speed and Attack | Dragon Dance |
+| Lass Mali | Staraptor | Attack control | Intimidate |
+| Veteran Oriana | Wormadam | Conditional priority | Sucker Punch |
+| Backpacker Shane | Kabutops | Entry damage | Stealth Rock |
+| Ace Trainer Sean | Honchkrow | Speed control | Thunder Wave |
+| Swimmer ⑭ Jeffery | Tentacruel | Poison hazards | Toxic Spikes |
+| Swimmer ⑮ Dara | Tatsugiri | Speed control | Icy Wind |
+| Hiker Stephen | Crustle | Speed control | Rock Tomb |
+| Battle Girl Wendy | Oricorio | Speed control | Icy Wind |
+| Team Plasma Grunt | Heracross | Opening priority | First Impression |
+| Team Plasma Grunt | Venomoth | Poison hazards | Toxic Spikes |
+| Janitor Felix | Lillipup | Forced switches | Yawn |
+| Worker Zack | Drilbur | Hazard removal | Rapid Spin |
+| Cyclist Jeremiah | Revavroom | Poison hazards | Toxic Spikes |
+| Hiker Doug | Coalossal | Entry damage | Stealth Rock |
+| Ace Trainer Grant | Dragapult | Conditional priority | Sucker Punch |
+| Worker Brand | Gigalith | Speed control | Rock Tomb |
+| Psychic Low | Kadabra | Physical screen | Reflect |
+| Black Belt Corey | Hariyama | Opening flinch | Fake Out |
+| Worker Victor | Glalie | Speed control | Icy Wind |
+| Veteran Carter | Dracozolt | Speed control | Thunder Wave |
+| Ace Trainer Vicki | Granbull | Attack control | Intimidate |
+| Lass Lurleen | Ninetales | Burns | Will-O-Wisp |
+| Twins Rae & Ula | Altaria | Recovery | Roost |
+| Backpacker Annie | Aipom | Opening flinch | Fake Out |
+| Lass Mai | Accelgor | Poison hazards | Toxic Spikes |
+| Parasol Lady Ingrid | Castform | Sun | Sunny Day |
+| Pokémon Ranger Parker | Drapion | Item removal | Knock Off |
+| Ace Trainer Chandra | Victreebel | Conditional priority | Sucker Punch |
+| Psychic Future | Munna | Forced switches | Yawn |
+| Clerk ⑭ Gilligan | Pidove | Recovery | Roost |
+| Hoopster Derrick | Jolteon | Pivoting | Volt Switch |
+| Youngster Masahiro | Bounsweet | Hazard removal | Rapid Spin |
+| Pokémon Breeder April | Minccino | Pivoting | U-turn |
+| Youngster Mikey | Pidgeot | Pivoting | U-turn |
+| Youngster Albert | Crobat | Recovery | Roost |
+| Youngster Ian | Sandslash | Hazard removal | Rapid Spin |
+| Youngster Joey | Raticate | Scouting | Protect |
+
 
 ## 4. Unova Milestone & Key Trainers (116 Trainers)
 
@@ -163,9 +978,9 @@ Targets are suggested training levels. Easy has no cap. Normal and Challenge lim
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 11 | **Patrat** | Analytic | Oran Berry | Work Up, Bite, Round, Detect |
+| 10 | **Patrat** | Analytic | — | Work Up, Bite, Tackle, Detect |
 | 11 | **Aipom** | Technician | — | Fake Out, Quick Attack, Astonish, Tail Whip |
-| 12 | **Stufful** | Fluffy | Oran Berry | Mach Punch, Brutal Swing, Payback, Baby-Doll Eyes |
+| 12 | **Stufful** | Fluffy | Cheri Berry | Mach Punch, Brutal Swing, Payback, Baby-Doll Eyes |
 | 13 | **Lillipup** | Intimidate | Sitrus Berry | Work Up, Retaliate, Bite, Rock Tomb |
 
 ### Hugh [Normal] (`tr_166`, `rival`, Split 0)

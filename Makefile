@@ -82,7 +82,7 @@ help:
 	@echo "  make audit-design     Check the compiled ROM against the preparation and item reports"
 	@echo "  make audit-items      Write build/redux_items.json and fail on any unresolved source"
 	@echo "  make audit-redux      Write detailed balance findings to build/redux_balance.json"
-	@echo "  make validate-redux   Run 13-Law Doctrine validator against data/redux/*.json"
+	@echo "  make validate-redux   Run 24-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
 	@echo "  make redux-no3d       Compile Layer 2 Optional Redux No-3D ROM (build/bb2_enhanced_redux_no3d.nds)"
 	@echo "  make verify-redux     Verify all 27 Redux NARCs (incl. byte-exact a/0/0/2 Mega/Regional Pokédex entries, a/0/1/2 Challenge offsets, a/0/2/4 117 prices, a/0/6/5[1017] 128 Megas, a/1/2/4 164 egg moves, a/1/6/3 35 trades, TML1, 20 Grottos, 57 boss overrides, Pokédex Habitats & Areas)"
@@ -341,6 +341,7 @@ validate-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py
 
 verify-docs:
+	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py --check
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
 
 test-redux: redux-abilities
@@ -455,6 +456,7 @@ guide-maps: build/nds_map_render
 	PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py
 
 guide: build/nds_map_render
+	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py
 	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
 	@if [ ! -f build/guide_assets/maps/maps_manifest.json ] || [ tools/guide/render_all_maps.py -nt build/guide_assets/maps/maps_manifest.json ] || [ "$(REDUX_ROM)" -nt build/guide_assets/maps/maps_manifest.json ]; then \
 		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \

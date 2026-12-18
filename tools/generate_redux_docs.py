@@ -730,6 +730,54 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             options.append('**First encounter** — ' + ms['first_encounter_tip'])
         mb_lines.append(f"| **{ms['name']}** | Split {ms['split']} / Lv {ms['cap']} | {band('Normal')} / {band('Challenge')} | {'<br>'.join(options)} |")
 
+    mb_lines += ['', '### Route checkpoints through Route 7', '',
+                 '| Area | Trainers | Access | Format | Battle prize | Tactic |',
+                 '|---|---|---|---|---|---|']
+    names = {tr['id']: tr['name'] for tr in route_tr + unova_cfg['trainers']}
+    for plan in load_json('checkpoints.json')['checkpoints']:
+        opponents = ', '.join(dict.fromkeys(names[tid] for tid in plan['ids']))
+        mb_lines.append(f"| {plan['area']} | {opponents} | {plan['access'].title()} | "
+                        f"{plan['format']} | {plan.get('reward', '—')} | {plan['tip']} |")
+
+    mb_lines.extend(['', '### Challenge teams in Unova and Johto', '',
+                     'The levels below are base levels. Challenge adds the local level adjustment. '
+                     'Each prize is separate from the items the opposing team holds.', ''])
+    from tools.redux_journey import GYM_WINDOWS
+    progression = (*GYM_WINDOWS[:8], 'Unova League', 'Unova return', 'Unova east', 'Unova deep',
+                   'Johto coast', *GYM_WINDOWS[8:], 'Indigo Plateau')
+    access = load_json('checkpoints.json')['route_access']
+    marked = [t for t in route_tr if t.get('challenge')]
+    mb_lines.extend(['Minibosses are the main route tests. Tough trainers use a focused tactic. '
+                     'The three opening minibosses also teach their tactics on Easy and Normal. '
+                     'Gym names group nearby battles. Johto lets you choose a branch. Optional describes the planned route. Sight lines and story flags may affect whether you can walk past a trainer.', '',
+                     '| Stretch | Minibosses | Other tough trainers |', '|---|---|---|'])
+    for window in progression:
+        group = [t for t in marked if t['challenge']['window'] == window]
+        labels = [', '.join(t['name'] for t in group if t['challenge']['tier'] == tier) or '—'
+                  for tier in ('miniboss', 'tough')]
+        mb_lines.append(f"| {window} | {labels[0]} | {labels[1]} |")
+    mb_lines.extend(['', 'On Route 5 and Route 47, check HP and status before facing the second team. '
+                     'Veteran Murphy in Lostlorn Forest is a level 58 return visit.', ''])
+    for tr in sorted(marked, key=lambda t: (progression.index(t['challenge']['window']), t['id'])):
+        plan = tr['challenge']
+        route = access[str(tr['id'])]
+        mb_lines.extend([f"#### {plan['tier'].title()} · {tr['name']} · {tr['victory_location']} · {tr['battle_format']}", '',
+                         f"**{plan['title']}.** {plan['plan']} {' '.join(plan['responses'])}", '',
+                         f"{route['access'].title()} by design · Prepare at {route['prepare']} · Victory prize · {tr['victory_item']}", '',
+                         '| Base Lv | Pokémon | Ability | Held item | Moves |', '|---:|---|---|---|---|'])
+        for mon, edit in zip(tr['pokemon'], plan['sets'], strict=True):
+            mb_lines.append(f"| {mon['level']} | {mon['species']} | {mon['ability']} | "
+                            f"{edit['item'] or '—'} | {' · '.join(edit['moves'])} |")
+        mb_lines.append('')
+
+    mb_lines.extend(['### Specialist lessons', '', '| Trainer | Pokémon | Lesson | Move or ability |',
+                     '|---|---|---|---|'])
+    for tr in route_tr:
+        if lesson := tr.get('lesson'):
+            mon = tr['pokemon'][lesson['slot']]
+            mb_lines.append(f"| {tr['name']} | {mon['species']} | {lesson['lesson']} | {lesson['mechanic']} |")
+    mb_lines.append('')
+
     def render_boss_section(title: str, trainers: list[dict]):
         mb_lines.extend(['', f'## {title} ({len(trainers)} Trainers)', ''])
         for tr in trainers:
@@ -819,7 +867,7 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 - Boss dossier AI notes: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md)
 - Fair fights note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md)
 
-*Looking for developer internals, NARC tables, or automated 13-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
+*Looking for developer internals, NARC tables, or automated 24-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
 """
     (out_dir / 'README.md').write_text(hub, encoding='utf-8')
     # Normalize all 27 ROM 10-char truncated species names & raw Trainer glyphs across all 6 generated Markdown docs
