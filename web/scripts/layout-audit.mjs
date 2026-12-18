@@ -301,6 +301,26 @@ try {
       }
     }
 
+    // Trainer loadout actions (Walkthrough / Calc / Full Team) stay on one compact row.
+    if (width === 390) {
+      await page.evaluate(() => window.openDexModal(0, '1237:0'));
+      await page.locator('#guide-modal[open] .dex-tm-bar-acts .gm-walk-btn').first().waitFor();
+      const loadout = await page.locator('#guide-modal[open] .dex-tm-bar-acts').evaluate((acts) => {
+        const buttons = [...acts.querySelectorAll('.gm-walk-btn')];
+        const tops = new Set(buttons.map((btn) => Math.round(btn.getBoundingClientRect().top)));
+        return {
+          count: buttons.length,
+          rows: tops.size,
+          barH: Math.round(acts.closest('.dex-tm-bar').getBoundingClientRect().height),
+        };
+      });
+      assert.ok(loadout.count >= 3, 'trainer loadout actions');
+      assert.equal(loadout.rows, 1, 'trainer loadout actions wrap to a second row');
+      assert.ok(loadout.barH <= 56, `trainer loadout bar ${loadout.barH}px`);
+      await page.locator('#guide-modal').press('Escape');
+      await page.locator('#guide-modal[open]').waitFor({ state: 'detached' });
+    }
+
     // Tall chapter maps must fit even when the toolbar leaves little vertical space.
     if (width <= 720 || width === 1280) {
       if (width === 720) {
