@@ -13,7 +13,7 @@ from tools.redux_preparation import training_ledger, recovery_budget, ACT_II, ov
 from pathlib import Path
 
 from tools.redux_balance import Audit, activation_path, first_encounter_odds, priority_defense, independent_count, item_issue, search_cost, team_plan
-from tools.redux_lib import REDUX_DATA_DIR, get_personal_entry_idx, challenge_team
+from tools.redux_lib import REDUX_DATA_DIR, ability_item_issue, get_personal_entry_idx, challenge_team
 from tools.redux_checkpoints import area_roll, campaign, check_lesson, check_routes, coverage, route_access
 from tools.validate_redux import apply_route_proposal
 from tools.redux_journey import check_partners, route_density, damage_model, hit_count, check_tactic, PLAYS
@@ -363,6 +363,23 @@ class BalanceTests(unittest.TestCase):
         self.assertEqual(len(descriptions), 12)
         self.assertTrue(all('collectible' in text for text in descriptions.values()))
         self.assertIn('do not need', descriptions[lut.item_id('Mt. Silver Pass')])
+
+    def test_ability_item_conflicts(self):
+        for ability, item in [('Sturdy', 'Focus Sash'), ('Levitate', 'Air Balloon'),
+                              ('No Guard', 'Wide Lens'), ('Limber', 'Cheri Berry'),
+                              ('Klutz', 'Leftovers'), ('Water Veil', 'Flame Orb'),
+                              ('Immunity', 'Toxic Orb')]:
+            with self.subTest(ability=ability, item=item):
+                self.assertTrue(ability_item_issue(ability, item, []))
+
+    def test_compatible_ability_items(self):
+        for ability, item, moves in [('Sturdy', 'Leftovers', []), ('Sturdy', None, []),
+                                     ('Levitate', 'Focus Sash', []), ('Limber', 'Lum Berry', []),
+                                     ('Poison Heal', 'Toxic Orb', []), ('Magic Guard', 'Life Orb', []),
+                                     ('Klutz', 'Choice Scarf', ['Switcheroo']),
+                                     ('Water Veil', 'Flame Orb', ['Trick'])]:
+            with self.subTest(ability=ability, item=item):
+                self.assertIsNone(ability_item_issue(ability, item, moves))
 
     def test_item_purpose(self):
         self.assertTrue(item_issue('powerherb', {'skydrop'}))

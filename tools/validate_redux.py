@@ -35,7 +35,7 @@ from tools.redux_items import audit_items, bp_stock, collect_sources
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
-    BB2Lookup, norm_key, get_personal_entry_idx, read_personal, write_personal,
+    BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
@@ -1589,6 +1589,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         raw_ab = lut.ability_names[aid] if 0 <= aid < len(lut.ability_names) else ''
         return norm_key(raw_ab), raw_ab
 
+    challenge_by_id = {int(t['id']): t for t in variants}
     team_abilities = {}
     all_tr_by_id: dict[int, dict] = {}
     for tr_obj in all_trainers:
@@ -1613,6 +1614,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         team_mvs = {norm_key(m) for p in mons for m in p.get('moves', [])}
         resolved_abs = [_effective_ability_nk(p, tid) for p in mons]
         team_abilities[tid] = [name for _, name in resolved_abs]
+        # Challenge edits change moves and items but retain the compiled ability slots.
+        for team in (tr_obj, challenge_by_id.get(tid)):
+            if team is None:
+                continue
+            for mon, (_, ability) in zip(team['pokemon'], resolved_abs, strict=True):
+                issue = ability_item_issue(ability, mon.get('item'), mon.get('moves', []))
+                if issue:
+                    errors.append(f"[Law 4d Ability/Item] tr_{tid} {team.get('mode', 'Normal')} "
+                                  f"{mon['species']} {ability} + {mon['item']}: {issue}")
         team_abs = {ab_nk for ab_nk, _ in resolved_abs}
         for p, (ab_nk, ab_lbl) in zip(mons, resolved_abs):
             mvs_nk = [norm_key(m) for m in p.get('moves', [])]
@@ -4069,7 +4079,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     )
 
     # Law 3 (Battle Facilities): Simulate & verify Battle Subway + PWT RNG-cheese sanitization across all 6 NARCs
-    from tools.redux_lib import BATTLE_FACILITY_NARCS, facility_progress, sanitize_battle_facility_narc
+    from tools.redux_lib import BATTLE_FACILITY_NARCS, facility_ability_item_issue, facility_progress, sanitize_battle_facility_narc
     _fac_banned_iids = {lut.item_id(x) for x in BANNED_ITEMS}
     _fac_banned_mids = {lut.move_id(x) for x in BANNED_MOVES}
     _fac_choice_iids = {lut.item_id('Choice Band'), lut.item_id('Choice Scarf'), lut.item_id('Choice Specs')}
@@ -4099,7 +4109,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _non0 = [m for m in (_fm1, _fm2, _fm3, _fm4) if m > 0]
             if _fsp and not facility_progress(_non0, lut, n021):
                 errors.append(f"[Law 3 Facility Progress] {_fp}[{_sidx}] has no damage or indirect win condition")
-            issue = item_issue(norm_key(lut.item_names[_fit]), {norm_key(lut.move_names[m]) for m in _non0})
+            move_keys = {norm_key(lut.move_names[m]) for m in _non0}
+            conflict = facility_ability_item_issue(n016_sim, lut, _fsp, _ffm, _fit, move_keys)
+            if conflict:
+                errors.append(f"[Law 4d Facility Ability/Item] {_fp}[{_sidx}] {conflict}")
+            issue = item_issue(norm_key(lut.item_names[_fit]), move_keys)
             if issue:
                 errors.append(f"[Law 3 Facility Item] {_fp}[{_sidx}] {issue}")
             if len(_non0) != len(set(_non0)):

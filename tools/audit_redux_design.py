@@ -16,7 +16,7 @@ from tools.redux_balance import SEASONS, pools
 from tools.redux_items import audit_items, bp_stock, collect_sources
 from tools.redux_lib import (
     BB2Lookup, REDUX_DATA_DIR, TYPES, ZoneHMAnalyzer,
-    BATTLE_FACILITY_NARCS, facility_progress, item_issue, norm_key, get_personal_entry_idx,
+    BATTLE_FACILITY_NARCS, facility_ability_item_issue, facility_progress, item_issue, norm_key, get_personal_entry_idx,
 )
 
 
@@ -71,6 +71,9 @@ def facility_context(narc, lut, personal):
             names = {norm_key(lut.move_names[m]) for m in ids if m}
             held = norm_key(lut.item_names[item])
             cats = {moves[m][2] for m in ids if m}
+            conflict = facility_ability_item_issue(personal, lut, sp, form, item, names)
+            if conflict:
+                raise ValueError(f'Invalid final facility set {path}[{i}] {conflict}')
             counts['sets'] += 1
             if cats == {0}:
                 counts['indirect_only'] += 1

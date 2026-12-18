@@ -29,6 +29,7 @@ from tools.redux_lib import (
     BANNED_ITEMS,
     BANNED_MOVES,
     BB2Lookup,
+    ability_item_issue,
     decode_gen5_text,
     get_personal_entry_idx,
     norm_key,
@@ -406,7 +407,7 @@ def main() -> None:
                 if m['item_id'] and m['item_id'] < len(lut.item_names):
                     orig_it = lut.item_names[m['item_id']]
                     orig_nk = norm_key(orig_it)
-                    if orig_nk not in banned_item_keys:
+                    if orig_nk not in banned_item_keys and not ability_item_issue(ab_name, orig_it, mv_names):
                         if not (orig_nk == 'assaultvest' and has_status_mv) and not (
                             orig_nk in ('choiceband', 'choicespecs', 'choicescarf') and has_nontrick_status
                         ):
@@ -414,11 +415,15 @@ def main() -> None:
                 if not item_name and idx == len(raw_mons) - 1:
                     if is_elite and max_lv >= 70:
                         pool = ('Life Orb', 'Expert Belt', 'Focus Sash', 'Leftovers', 'Heavy-Duty Boots') if has_status_mv else ('Life Orb', 'Expert Belt', 'Focus Sash', 'Leftovers', 'Assault Vest', 'Heavy-Duty Boots')
-                        item_name = pool[tid % len(pool)]
                     elif is_elite or max_lv >= 45:
-                        item_name = ('Sitrus Berry', 'Expert Belt', 'Leftovers', 'Lum Berry')[(tid) % 4]
+                        pool = ('Sitrus Berry', 'Expert Belt', 'Leftovers', 'Lum Berry')
                     else:
-                        item_name = 'Sitrus Berry'
+                        pool = ('Sitrus Berry',)
+                    for offset in range(len(pool)):
+                        candidate = pool[(tid + offset) % len(pool)]
+                        if not ability_item_issue(ab_name, candidate, mv_names):
+                            item_name = candidate
+                            break
 
             # Soften IVs on early-game (Lv <= 16) trainers holding newly buffed >=470 BST single-stagers so pacing stays fair
             mon_ivs = 60 if (lv <= 16 and pdata['bst'] >= 470) else None
