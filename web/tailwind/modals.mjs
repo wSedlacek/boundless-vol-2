@@ -330,7 +330,7 @@ export default [
   ],
   [
     '.gm-title',
-    'text-[16.5px] font-black text-slate-900 tracking-[-.015em] leading-[1.25] whitespace-normal text-balance [overflow-wrap:anywhere]',
+    'text-[16.5px] font-black text-slate-900 tracking-[-.015em] leading-[1.22] whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   ['.gm-close', 'bg-slate-100 text-slate-600 [border:1px_solid_#e2e8f0]'],
   ['.gm-close:hover', 'bg-slate-200 border-slate-300 text-slate-900'],
