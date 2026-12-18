@@ -67,6 +67,16 @@ class TestReduxGates(unittest.TestCase):
             vr.load_json = _ORIG_LOAD_JSON
         return errs
 
+    def test_sturdy_focus_sash_in_both_modes(self):
+        def mutate(routes):
+            leo = next(t for t in routes['trainers'] if t['id'] == 506)
+            leo['pokemon'][1]['item'] = 'Focus Sash'
+            leo['challenge']['sets'][1]['item'] = 'Focus Sash'
+
+        errors = self._validate_with_override('trainers_routes.json', mutate)
+        for mode in ('Normal', 'Challenge'):
+            self.assertIn(f'[Law 4d Ability/Item] tr_506 {mode} Garganacl Sturdy + Focus Sash', str(errors))
+
     def test_challenge_copy_and_missing_tactic(self):
         molly = next(t for t in _ORIG_LOAD_JSON('trainers_routes.json', {})['trainers'] if t['id'] == 181)
         proposal = dict(id=181, mode='Challenge', pokemon=molly['pokemon'])
@@ -2107,6 +2117,7 @@ class TestReduxGates(unittest.TestCase):
         lut = rl.BB2Lookup(rx_rom)
         banned_i = {lut.item_id(x) for x in vr.BANNED_ITEMS}
         banned_m = {lut.move_id(x) for x in vr.BANNED_MOVES}
+        personal = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
         total_sets = 0
         for fp in rl.BATTLE_FACILITY_NARCS:
             n_fac = ndspy.narc.NARC(rx_rom.getFileByName(fp))
@@ -2116,6 +2127,9 @@ class TestReduxGates(unittest.TestCase):
                 total_sets += 1
                 sp, m1, m2, m3, m4, ev, nat, it, fm = struct.unpack('<HHHHHBBHH', raw)
                 self.assertNotIn(it, banned_i, f'{fp}[{idx}] still holds banned RNG item {it}')
+                moves = [lut.move_names[m] for m in (m1, m2, m3, m4) if m]
+                conflict = rl.facility_ability_item_issue(personal, lut, sp, fm, it, moves)
+                self.assertIsNone(conflict, f'{fp}[{idx}] {conflict}')
                 for mv in (m1, m2, m3, m4):
                     self.assertNotIn(mv, banned_m, f'{fp}[{idx}] still knows banned RNG move {mv}')
                 non0 = [m for m in (m1, m2, m3, m4) if m > 0]

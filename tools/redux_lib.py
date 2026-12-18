@@ -3175,6 +3175,42 @@ _FACILITY_MOVE_FALLBACKS: dict[str, tuple[str, ...]] = {
 
 CHARGE = set('solarblade solarbeam phantomforce shadowforce skyattack geomancy skullbash '
              'razorwind meteorbeam electroshot freezeshock iceburn fly dig dive bounce'.lower().split())
+
+
+# Law 4d covers duplicate effects and items whose trigger the ability prevents.
+_REDUNDANT_ITEMS = {
+    'focussash': {'sturdy'},
+    'airballoon': {'levitate', 'eartheater'},
+    'safetygoggles': {'overcoat'},
+    'widelens': {'noguard'},
+    'zoomlens': {'noguard'},
+    'protectivepads': {'longreach'},
+    'cheriberry': {'limber', 'purifyingsalt'},
+    'chestoberry': {'insomnia', 'vitalspirit', 'sweetveil', 'purifyingsalt'},
+    'pechaberry': {'immunity', 'pastelveil', 'purifyingsalt'},
+    'rawstberry': {'waterveil', 'waterbubble', 'thermalexchange', 'purifyingsalt'},
+    'aspearberry': {'magmaarmor', 'purifyingsalt'},
+    'persimberry': {'owntempo'},
+}
+
+
+def ability_item_issue(ability, item, moves):
+    """Check a trainer's effective ability and held item, allowing deliberate item transfers."""
+    ab, it = norm_key(ability), norm_key(item or '')
+    if not it:
+        return None
+    if ab in _REDUNDANT_ITEMS.get(it, ()):
+        return 'item duplicates protection or accuracy already provided by the ability'
+    if any(norm_key(m) in {'trick', 'switcheroo', 'fling'} for m in moves):
+        return None
+    if ab == 'klutz':
+        return 'Klutz disables the held item'
+    if (it == 'flameorb' and ab in _REDUNDANT_ITEMS['rawstberry']
+            or it == 'toxicorb' and ab in _REDUNDANT_ITEMS['pechaberry']):
+        return 'ability prevents the orb from inflicting its status'
+    return None
+
+
 def item_issue(item, moves):
     """Return a definite incompatibility. Conditional payoffs are audited separately."""
     if item == 'powerherb' and not moves & CHARGE:
@@ -3191,6 +3227,20 @@ CONDITIONAL_ATTACKS = frozenset("""
     lastresort fling spitup synchronoise snore naturalgift shelltrap focuspunch
     comeuppance endeavor superfang naturesmadness ruination
 """.split())
+
+
+def facility_ability_item_issue(personal, lut, species, form, item, moves):
+    """Facility records have no fixed ability. Check both regular slots for this form."""
+    if not species or not item:
+        return None
+    stats = read_personal(personal.files[get_personal_entry_idx(personal, species, form)])
+    for aid in dict.fromkeys((stats['ability1'], stats['ability2'])):
+        if aid:
+            ability = lut.ability_names[aid]
+            issue = ability_item_issue(ability, lut.item_names[item], moves)
+            if issue:
+                return f'{lut.species_names[species]} {ability} + {lut.item_names[item]}: {issue}'
+    return None
 
 
 def facility_progress(moves, lut, n021):
@@ -3395,7 +3445,8 @@ def sanitize_battle_facility_narc(
                                 n021.files[m][2] == preferred, n021.files[m][3]))
                 moves_fixed += 1
                 changed = True
-        if item_issue(norm_key(lut.item_names[it]), {norm_key(lut.move_names[m]) for m in mvs}):
+        move_keys = {norm_key(lut.move_names[m]) for m in mvs if m}
+        if item_issue(norm_key(lut.item_names[it]), move_keys):
             it = sitrus_iid
             items_fixed += 1
             changed = True
@@ -3410,6 +3461,14 @@ def sanitize_battle_facility_narc(
                 it = cb_iid if 1 in cats_final else sitrus_iid
                 items_fixed += 1
                 changed = True
+        if facility_ability_item_issue(n016, lut, sp, fm, it, move_keys):
+            # Healing would weaken the low-HP attack that Sturdy enables.
+            replacement = 'Liechi Berry' if move_keys & {'flail', 'reversal'} else 'Sitrus Berry'
+            it = lut.item_id(replacement)
+            if facility_ability_item_issue(n016, lut, sp, fm, it, move_keys):
+                it = 0  # Klutz can disable the replacement too.
+            items_fixed += 1
+            changed = True
         if changed:
             narc.files[idx] = struct.pack('<HHHHHBBHH', sp, mvs[0], mvs[1], mvs[2], mvs[3], ev, nat, it, fm)
     return items_fixed, moves_fixed
