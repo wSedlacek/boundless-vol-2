@@ -21,7 +21,6 @@ export const lockBodyScroll = (): void => {
     _savedScrollY =
       (typeof window !== 'undefined' ? window.scrollY || window.pageYOffset || 0 : 0) || root.scrollTop || 0;
     root.classList.add('modal-open');
-    root.style.overflow = 'hidden';
 
     if (body && needsFixedBody()) {
       body.style.overflow = 'hidden';
@@ -54,7 +53,6 @@ export const unlockBodyScroll = (restoreScroll = true): void => {
 
   try {
     root.classList.remove('modal-open');
-    root.style.overflow = '';
 
     if (body && needsFixedBody()) {
       body.style.overflow = '';
@@ -65,7 +63,12 @@ export const unlockBodyScroll = (restoreScroll = true): void => {
       body.style.width = '';
     }
 
-    if (restoreScroll && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    if (
+      restoreScroll &&
+      typeof window !== 'undefined' &&
+      typeof window.scrollTo === 'function' &&
+      window.scrollY !== y
+    ) {
       window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
     }
   } catch {

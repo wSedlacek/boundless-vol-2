@@ -164,11 +164,19 @@ export function initModalShortcuts(): void {
     target.click();
   });
   // Modal open/close and content swaps (tabs, back/forward inside the guide modal) move the target
-  new MutationObserver(scheduleRefresh).observe(document.body, {
+  // Guide hydration, sticky titles and progress updates never change which
+  // dialog is on top. Keep portal insertion/removal and map view changes.
+  new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.target instanceof Element && record.target.closest('#view-guide, #site-header')) continue;
+      scheduleRefresh();
+      break;
+    }
+  }).observe(document.body, {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['class', 'hidden'],
+    attributeFilter: ['class', 'hidden', 'data-state'],
   });
   window.addEventListener('resize', scheduleRefresh, { passive: true });
   scheduleRefresh();

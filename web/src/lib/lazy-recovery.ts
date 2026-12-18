@@ -6,7 +6,7 @@ export const STALE_RELOAD_COOLDOWN_MS = 30_000;
 export const CHUNK_FETCH_TIMEOUT_MS = 15_000;
 export const SCROLL_FLUSH_DISTANCE_PX = 400;
 
-/** px/s  -  enter compositor-safe “fling” mode (no DOM mounts). */
+/** px/s  -  enter frame-budgeted fling mode. */
 export const FAST_SCROLL_ENTER_PX_S = 5600;
 
 /** px/s  -  leave fling mode once velocity cools. */
@@ -15,7 +15,7 @@ export const FAST_SCROLL_EXIT_PX_S = 1600;
 /** Single-frame jump (px) that immediately counts as a fling. */
 export const FAST_SCROLL_JUMP_PX = 2600;
 
-/** Settle delay after a fling before mounting queued sections (ms). */
+/** Settle delay after a fling before the full visible sweep (ms). */
 export const FAST_SCROLL_SETTLE_MS = 140;
 
 /** Settle delay for ordinary slow scrolling (ms). */
@@ -91,7 +91,7 @@ export function shouldFlushOnScrollProgress(
   return Math.abs(curY - lastFlushY) >= thresholdPx;
 }
 
-/** True when scroll velocity/jump should suspend DOM mounts (prefetch only). */
+/** True when scroll velocity/jump should limit DOM mounts per frame. */
 export function shouldEnterFastScroll(velPxS: number, jumpPx: number): boolean {
   return jumpPx >= FAST_SCROLL_JUMP_PX || velPxS >= FAST_SCROLL_ENTER_PX_S;
 }

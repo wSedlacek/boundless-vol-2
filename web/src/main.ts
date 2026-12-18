@@ -117,13 +117,24 @@ function rememberJourneyFill() {
   const section = document.querySelector<HTMLElement>('#journey-bar .j-step.current')?.dataset['sec'];
   if (!anchor || !section || document.documentElement.dataset['bootHash']) return;
   const header = document.getElementById('site-header');
-  const fill = document.getElementById('journey-fill')?.style.transform.match(/^scaleX\(([\d.]+)\)$/u);
-  if (!header || !fill || Math.abs(anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom) > 48)
+  const fill = document.getElementById('journey-fill');
+  const width = fill?.parentElement?.getBoundingClientRect().width;
+  if (
+    !header ||
+    !fill ||
+    !width ||
+    Math.abs(anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom) > 48
+  )
     return;
   try {
     sessionStorage.setItem(
       'bb2:journey',
-      JSON.stringify({ hash: location.hash, width: innerWidth, section, fill: Number(fill[1]) }),
+      JSON.stringify({
+        hash: location.hash,
+        width: innerWidth,
+        section,
+        fill: fill.getBoundingClientRect().width / width,
+      }),
     );
   } catch {
     // Storage may be disabled. The chapter marker still comes from the index.

@@ -42,6 +42,13 @@
           } catch (e) {}
           return null;
         }
+        // Other iOS browsers share WebKit. Only opt in for Safari's own browser signature.
+        if (
+          navigator.vendor === 'Apple Computer, Inc.' &&
+          /AppleWebKit\/\S+ \(KHTML, like Gecko\) Version\/\S+ (?:Mobile\/\S+ )?Safari\/\S+$/.test(navigator.userAgent)
+        ) {
+          document.documentElement.dataset.safari = '1';
+        }
         var osDark = false;
         try {
           osDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -51,7 +58,7 @@
         var eff = tm === 'system' ? (osDark ? 'dark' : 'light') : tm;
         document.documentElement.dataset.themeMode = tm;
         document.documentElement.dataset.theme = eff;
-        document.documentElement.style.backgroundColor = eff === 'dark' ? '#09090b' : '#eae6dc';
+        document.documentElement.style.backgroundColor = eff === 'dark' ? '#000' : '#eae6dc';
         var mtc = document.getElementById('meta-theme-color');
         if (mtc) mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc');
         var d = _rPref('bb2_guide_diff');

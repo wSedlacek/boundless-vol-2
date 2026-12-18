@@ -8,13 +8,6 @@ const dialogShell = (dialog: HTMLElement) =>
 export const presentDialog = (dialog: HTMLElement): void => {
   exits.delete(dialog);
   if (dialog.hasAttribute?.('data-present')) return;
-  // Commit the hidden starting style before switching to the visible state.
-  // This also handles browsers without @starting-style support.
-  if (typeof getComputedStyle === 'function') {
-    const shell = dialogShell(dialog);
-    if (shell) void getComputedStyle(shell).opacity;
-    void getComputedStyle(dialog, '::backdrop').opacity;
-  }
   dialog.setAttribute('data-present', '');
 };
 

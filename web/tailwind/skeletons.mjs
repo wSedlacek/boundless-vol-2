@@ -1,21 +1,44 @@
+const guideBackdrop = 'html[data-view="guide"]:not([data-boot-hash],[data-ssr-hash]) #main-content::before';
 const loadingSurfaces =
   '.loading-preview, .sec-skel, #dex-grid[aria-busy="true"], #chapter-loading:not(.page-shell), .vblock[data-vb-skel="1"] > [data-vb-skel]';
 const previewPattern = 'bg-[url(./guide-placeholder.svg)] [background-size:100%_248px] bg-repeat-y';
 export default [
+  // Preserve the anchor registry while excluding inactive pages from layout and paint.
+  [
+    '#view-guide[data-milestone] > .chapter:not([data-page-active]), #view-guide[data-milestone]:not([data-milestone="view-guide"]) > :is(.cover,.guide-intro), #view-guide[data-milestone]:not([data-page-battles]) > .chapter > [data-page-tail], #view-guide[data-page-battles] > .chapter:not(.lazy-sec) > :not([data-page-tail])',
+    'hidden!',
+  ],
+  ['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-desktop)]'],
+  ['@media (max-width: 720px)', [['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-mobile)]']]],
   // A single tile covers reserved space before the observers can populate it.
   ['#view-guide .vblock:not([data-vb-mounted]), #view-guide .sec-skel', previewPattern],
-  // Keep one viewport-sized layer under the opaque guide. WebKit can discard
-  // scrolling tiles before replacements are rasterized, even for mounted cards.
-  ['html[data-view="guide"] #main-content', 'isolate'],
   // Paint opaque sections separately. A single opaque background on the
   // whole scrolling surface makes Chromium substitute solid tiles on a miss.
   [':where(#view-guide > *)', 'bg-background'],
   ['#view-guide', 'pb-0'],
   ['#view-guide::after', "content-[''] block shrink-0 h-10 bg-background"],
   ['html.is-fast-scrolling #view-guide .vblock[data-vb-skel="1"] > .gs-card', 'invisible'],
+  // Keep WebKit's composited surfaces local to the live virtual window.
+  // Clip horizontal overflow at the viewport instead of the full-height shell.
   [
-    'html[data-view="guide"]:not([data-boot-hash],[data-ssr-hash]) #main-content::before',
-    `content-[''] fixed -z-1 bg-background pointer-events-none top-0 bottom-[var(--guide-nav-space,_0px)] inset-x-4 mx-auto max-w-[1180px] [transform:translateZ(0)] ${previewPattern}`,
+    '@supports (-webkit-nbsp-mode: space)',
+    [
+      ['html[data-view="guide"]', 'overflow-x-clip'],
+      ['html[data-view="guide"] #main-content', 'overflow-x-visible'],
+      ['#view-guide .vblock[data-vb-mounted]', 'bg-background [transform:translateZ(0)]'],
+    ],
+  ],
+  // WebKit already paints the paper on .page-shell. Avoid putting the entire
+  // scrolling guide above a fixed, GPU-backed layer in an isolated stack.
+  [
+    '@supports not (-webkit-nbsp-mode: space)',
+    [
+      ['html[data-view="guide"] #main-content', 'isolate'],
+      [
+        guideBackdrop,
+        "content-[''] fixed -z-1 bg-background pointer-events-none top-0 bottom-[var(--guide-nav-space,_0px)] inset-x-0 mx-auto box-border max-w-[1260px] [border-inline:inherit] [transform:translateZ(0)]",
+      ],
+    ],
   ],
 
   // Keep space from frame one. Only pending surfaces fade, never the page or its heading.

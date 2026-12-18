@@ -4,7 +4,8 @@ export default [
     '[--page-bg:#eae6dc] [--ink:#0f172a] [--muted:#475569] [--paper:#fcfbf7] [--card:#ffffff] [--line:#e2e8f0] [--accent:#0ea5e9] [--gold:#d97706] [--crimson:#be123c] [--navy:#0f172a] [--hdr-fade:#0f172a] [--radius:10px]',
   ],
   ['html, html[data-theme="light"]', 'scheme-light'],
-  ['html[data-theme="dark"]', '[--page-bg:#09090b] scheme-dark'],
+  // The root canvas shows through the gutters while Chromium repaints scrolling tiles.
+  ['html[data-theme="dark"]', '[--page-bg:#000] scheme-dark'],
   ['*', 'box-border'],
   // Nested links only know the exact fill after their chapter has been measured.
   ['html[data-pending-progress]:is([data-ssr-hash],[data-boot-hash]) #journey-fill', 'invisible'],
@@ -77,14 +78,14 @@ export default [
     'm-0 w-full h-full max-w-none max-h-none border-0 bg-transparent text-inherit open:flex [padding:max(1.5rem,_env(safe-area-inset-top))_max(1.5rem,_env(safe-area-inset-right))_max(1.5rem,_env(safe-area-inset-bottom))_max(1.5rem,_env(safe-area-inset-left))]',
   ],
   [
-    'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
+    'html[data-safari] dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
     '[background:color-mix(in_srgb,_#020617_68%,_transparent)] [backdrop-filter:blur(14px)_saturate(1.25)]',
   ],
   [
     '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))',
     [
       [
-        'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
+        'html[data-safari] dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
         '[background:rgba(2,6,23,.82)]',
       ],
     ],
@@ -93,7 +94,7 @@ export default [
     '@media (prefers-reduced-motion: reduce)',
     [
       [
-        'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
+        'html[data-safari] dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
         '[backdrop-filter:none] [background:rgba(2,6,23,.78)]',
       ],
     ],

@@ -4,17 +4,21 @@ import { preview } from 'vite-plus';
 
 if (process.env.CI) throw new Error('Scroll benchmarks are local only');
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
-const kinds = process.env.MILESTONE_ONLY ? ['distant'] : ['milestone', 'distant', 'track', 'wheel'];
-const height = Number(process.env.HEIGHT || 900);
+const kinds = process.env.JUMP_PAIR
+  ? ['forward', 'backward']
+  : process.env.MILESTONE_ONLY
+    ? ['distant']
+    : ['milestone', 'distant', 'track', 'wheel'];
+const height = Number(process.env.HEIGHT || (process.env.JUMP_PAIR ? 1613 : 900));
 const runs = Number(process.env.RUNS || 3);
-const widths = (process.env.WIDTHS || '390,1440').split(',').map(Number);
+const widths = (process.env.WIDTHS || (process.env.JUMP_PAIR ? '1280' : '390,1440')).split(',').map(Number);
 if (![height, runs, ...widths].every((n) => Number.isInteger(n) && n > 0))
   throw new Error('Expected positive integers');
 
 // Observe from the actual input event. Do not discard layout shifts attributed to recent input.
 function arm(kind) {
   const step = (id) => document.querySelector('.j-step[data-sec="ch-' + id + '"] .j-dot').getBoundingClientRect();
-  const destination = kind === 'distant' ? 9 : 2;
+  const destination = kind === 'backward' ? 5 : kind === 'forward' ? 8 : kind === 'distant' ? 9 : 2;
   const bar = document.getElementById('journey-bar').getBoundingClientRect();
   const center = (r) => r.left + r.width / 2;
   const x = kind === 'track' ? (center(step(2)) + center(step(3))) / 2 : center(step(destination));
@@ -95,7 +99,7 @@ function arm(kind) {
             const r = el.getBoundingClientRect();
             return r.width && r.height && r.top < innerHeight && r.bottom > cutoff;
           };
-          if (scrollY !== lastY) {
+          if (scrollY !== lastY || (firstMove === undefined && !wheel && target.matches('[data-page-active]'))) {
             firstMove ??= now;
             ready = undefined;
             stopped = now;
@@ -105,7 +109,7 @@ function arm(kind) {
           if (firstMove !== undefined && remaining <= 0) {
             const rect = target.getBoundingClientRect();
             if (rect.top < innerHeight && rect.bottom > cutoff && !target.classList.contains('lazy-sec')) {
-              if (kind === 'distant' && visible(target.querySelector('.ch-banner') || target)) banner ??= now;
+              if (!wheel && visible(target.querySelector('.ch-banner') || target)) banner ??= now;
               const busy = [
                 ...target.querySelectorAll('.vblock:not([data-vb-mounted]),.sec-skel,.vb-skel,[aria-busy=true]'),
               ].some(visible);
@@ -182,8 +186,18 @@ try {
           await page.waitForFunction(() => typeof window._refreshJourneyBar === 'function');
           await page.evaluate(() => document.fonts.ready);
           await page.waitForTimeout(500);
-          if (kind === 'distant') {
-            await page.locator('.j-step[data-sec="ch-9"]').evaluate((el) => {
+          if (kind === 'wheel' && (await page.locator('#view-guide[data-milestone]').count())) {
+            await page.locator('.j-step[data-sec="ch-2"]').click();
+            await page.waitForFunction(() => location.hash === '#ch-2' && scrollY > 0);
+          }
+          if (kind === 'backward') {
+            await page.locator('.j-step[data-sec="ch-8"]').click();
+            await page.waitForFunction(() => location.hash === '#ch-8' && scrollY > 0);
+            await page.waitForTimeout(700);
+          }
+          if (['distant', 'forward', 'backward'].includes(kind)) {
+            const chapter = kind === 'distant' ? 9 : kind === 'forward' ? 8 : 5;
+            await page.locator(`.j-step[data-sec="ch-${chapter}"]`).evaluate((el) => {
               const bar = document.getElementById('journey-bar');
               bar.scrollLeft = el.offsetLeft - bar.clientWidth / 2;
             });
@@ -193,7 +207,7 @@ try {
             await page.mouse.move(width / 2, 450);
             for (let i = 0; i < 4; i++) await page.mouse.wheel(0, delta);
           } else {
-            if (kind === 'distant' && width >= 768) {
+            if (['forward', 'backward'].includes(kind) || (kind === 'distant' && width >= 768)) {
               await page.mouse.move(x, y);
               await page.waitForTimeout(180);
             }

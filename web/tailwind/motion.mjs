@@ -46,21 +46,15 @@ const enter = (duration = '200ms', delay = '0ms') =>
 const pop = (duration = '280ms', delay = '0ms') =>
   `[animation:guide-pop_${duration}_cubic-bezier(.16,.84,.32,1)_${delay}_both]`;
 
-// Leave individual translate free for the position of centered dialogs.
-// Limit travel on short screens so the panel stays inside the viewport.
-const panelStart = '[transform:translateY(min(2dvh,16px))_scale(.954)]';
-
 export const motion = [
   ['html', '[-webkit-tap-highlight-color:transparent]'],
-  // Transfer the glass in one paint. Only the two panels crossfade.
+  // Show the panel and backdrop together. Dismissal must release focus and
+  // scroll locking in the same interaction, without an exit transition.
   [
-    'body:has(.us-backdrop) dialog[open][data-present]::backdrop, body:has(.us-backdrop) .wm-backdrop[data-state=open]',
-    'opacity-100! transition-none!',
+    'dialog[data-present]::backdrop, .dialog-glass, .dialog-panel, dialog[open] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
+    'transition-none',
   ],
-  [
-    'body:has(dialog[open][data-present], .wm-backdrop[data-state=open]) .us-backdrop[data-state=closed]',
-    'invisible transition-none!',
-  ],
+  ['.dialog-glass[data-state=closed], .dialog-panel[data-state=closed]', 'invisible pointer-events-none'],
 
   [
     '@media (prefers-reduced-motion: no-preference)',
@@ -74,38 +68,13 @@ export const motion = [
       ['.stk-swap > .stk-ttl', '[translate:0_5px]'],
       ['.card-stk-hdr.show-sticky-title .stk-kicker', '[translate:0_-5px]'],
       ['.card-stk-hdr.show-sticky-title .stk-ttl', '[translate:0_0]'],
-      [
-        '@starting-style',
-        [
-          ['.dialog-glass[data-state=open], .dialog-panel[data-state=open]', 'opacity-0!'],
-          ['.dialog-panel[data-state=open]', `${panelStart}!`],
-          ['.floating-panel', 'opacity-0! [scale:.984]!'],
-        ],
-      ],
+      ['@starting-style', [['.floating-panel', 'opacity-0! [scale:.984]!']]],
       // Floating UI owns placement. Scale around its anchor without a
       // second slide, so changing sides never displaces the pointer target.
       ['.floating-panel', '[transition:opacity_145ms_ease-out,scale_175ms_cubic-bezier(.16,1,.3,1)]'],
       [
         '.floating-panel:is([data-starting-style],[data-ending-style],[data-state=closed])',
         'opacity-0 [scale:.984] [transition-duration:105ms] pointer-events-none',
-      ],
-      // Let the glass settle before the detail becomes legible. Keep it
-      // behind the panel through the exit so duplicate maps never overlap.
-      [
-        'dialog:is(.atlas-modal,.guide-modal,.qr-modal)[open]::backdrop, .dialog-glass',
-        'opacity-0 [transition:opacity_140ms_cubic-bezier(.42,0,.45,1)_65ms]',
-      ],
-      [
-        'dialog[data-present]::backdrop, .dialog-glass[data-state=open]:not([data-starting-style])',
-        'opacity-100! [transition:opacity_115ms_cubic-bezier(.12,.8,.22,1)]!',
-      ],
-      [
-        'dialog[open] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card), .dialog-panel',
-        `opacity-0 ${panelStart} [transition:opacity_130ms_cubic-bezier(.3,0,.45,1),transform_205ms_cubic-bezier(.32,0,.5,1)]`,
-      ],
-      [
-        'dialog[open][data-present] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card), .dialog-panel[data-state=open]:not([data-starting-style])',
-        'opacity-100 [transform:none] [transition:opacity_205ms_cubic-bezier(.18,.65,.28,1)_15ms,transform_320ms_cubic-bezier(.22,.72,.24,1)]',
       ],
       [
         'html',

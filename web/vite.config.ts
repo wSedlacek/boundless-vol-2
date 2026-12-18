@@ -214,8 +214,51 @@ function encounterIndex() {
   return { cards: Object.fromEntries(cards), moves: Object.fromEntries(moves) };
 }
 
+// Discover artwork dependencies without fetching or parsing card HTML during a fling.
+function guideArtIndex() {
+  const read = (file: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, file), 'utf8'));
+  const { guideSections, data } = read('src/generated/meta.json');
+  const { MAPS_META }: { MAPS_META: Record<string, { ba?: string }> } = read('public/' + data.core);
+  const gyms = Object.entries(MAPS_META).filter(([, map]) => map.ba);
+  const order: Record<string, number[]> = {};
+  const maps: Record<string, string[][]> = {};
+  const sprites: Record<string, string[][]> = {};
+  for (const { id, chunkUrl, vblockCount } of guideSections) {
+    if (!vblockCount) continue;
+    const { blocks, packs, shell } = read('public/' + chunkUrl);
+    // Summary and grid slots are often numbered after the route cards.
+    order[id] = Array.from(String(shell).matchAll(/data-vb="(\d+)"/gu), (match) => Number(match[1]));
+    for (const pack of packs) {
+      for (const [index, html] of read('public/' + pack.url).entries()) blocks[pack.start + index] = html;
+    }
+    maps[id] = blocks.map((html: string) => {
+      const keys = new Set(Array.from(html.matchAll(/data-map="([^"]+)"/gu), (match) => match[1]));
+      // These maps are inserted by insertGymLayouts, outside the static card HTML.
+      if (html.includes('id="boss-')) {
+        for (const [zone, map] of gyms) if (html.includes(`id="${map.ba}"`)) keys.add(zone);
+      }
+      return [...keys];
+    });
+    sprites[id] = blocks.map((html: string) => [
+      ...new Set(
+        Array.from(
+          html.matchAll(/data-(mon|item|trspr)="([^"]+)"/gu),
+          ([, kind, key]) => kind?.charAt(0) + String(key),
+        ),
+      ),
+    ]);
+  }
+  return { maps, sprites, order };
+}
+
+const guideArt = guideArtIndex();
 export default defineConfig({
-  define: { __GUIDE_ENCOUNTERS__: JSON.stringify(encounterIndex()) },
+  define: {
+    __GUIDE_MAPS__: JSON.stringify(guideArt.maps),
+    __GUIDE_ORDER__: JSON.stringify(guideArt.order),
+    __GUIDE_SPRITES__: JSON.stringify(guideArt.sprites),
+    __GUIDE_ENCOUNTERS__: JSON.stringify(encounterIndex()),
+  },
   base: '/',
   test: {
     // Keep the cold search-index budget independent of concurrent worker startup on CI.

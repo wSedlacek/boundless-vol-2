@@ -449,7 +449,7 @@
   }
 
   const searchShortcut = (event: KeyboardEvent): void => {
-    if (event.repeat || (!open && document.querySelector('dialog:modal'))) {
+    if (event.repeat || (!open && document.querySelector('dialog:modal, #guide-modal[open]'))) {
       return;
     }
 
