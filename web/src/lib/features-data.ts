@@ -146,6 +146,21 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         tags: ['Overworld', 'OST', 'Moves'],
       },
       {
+        id: 'aggressive-overworld',
+        name: 'Aggressive Overworld Encounters',
+        layer: 'enhanced',
+        badge: 'Field',
+        blurb: 'Predators and territorial Pokémon spot you in the grass, give chase, and jump you into battle.',
+        details:
+          'Every species has a temperament: calm, territorial, aggressive or ferocious. While you stand in their grass or water, bolder spawns notice you (3 / 4 / 5 tiles) and chase, as long as they are not outleveled by your lead Pokémon by more than 3 / 7 / 15 levels. They move faster than you walk but slower than you run, so running or stepping out of the grass gets you away. Reach you or your Following Pokémon and the battle starts. Legendaries and gentle species like Chansey or Snorlax never chase. Turning off OVERWORLD ENC. in Options disables it with the rest of the overworld encounters.',
+        highlights: [
+          { label: 'Temperaments', value: 'Calm → Ferocious' },
+          { label: 'Escape', value: 'Run or leave the grass' },
+          { label: 'Level check', value: 'Your lead vs. the wild' },
+        ],
+        tags: ['Overworld', 'Wild Pokémon', 'Chase'],
+      },
+      {
         id: 'nuzlocke',
         name: 'Built-In Nuzlocke Challenge',
         layer: 'enhanced',
