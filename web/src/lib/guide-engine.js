@@ -9615,7 +9615,10 @@ export function mountGuideEngine() {
     const dexLink = document.querySelector('#tb-dex-link');
     const typesLink = document.querySelector('#tb-types-link');
     const refBtn = document.querySelector('#tb-ref-btn');
-    const liveSteps = () => [...document.querySelectorAll('#journey-bar .j-step')];
+    // Scope the live collection to the track so scrolling never rescans mounted chapters.
+    const jBar = document.getElementById('journey-bar');
+    const stepNodes = jBar?.getElementsByClassName('j-step');
+    const liveSteps = () => Array.from(stepNodes ?? []);
     let steps = liveSteps();
     if (steps.length === 0 || !fill) {
       return;
@@ -9667,8 +9670,7 @@ export function mountGuideEngine() {
     function measure(force) {
       const docH = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
       const winW = window.innerWidth || 0;
-      const fresh = liveSteps();
-      if (fresh.length !== steps.length || fresh.some((el, i) => el !== steps[i])) {
+      if (stepNodes?.length !== steps.length || steps.some((el, i) => el !== stepNodes[i])) {
         rebuildStepTargets();
         lastStep = -1;
         force = true;
@@ -9974,7 +9976,7 @@ export function mountGuideEngine() {
         return;
       }
       const sy = getScrollY();
-      const btt = document.querySelector('#btt-btn');
+      const btt = document.getElementById('btt-btn');
       if (btt) {
         btt.classList.toggle('show', sy > 560);
       }
@@ -9994,7 +9996,8 @@ export function mountGuideEngine() {
           refBtn.classList.add('active');
         }
         if (nowTxt && nowDot) {
-          nowTxt.textContent = activePageDef ? activePageDef.shortTitle : 'Reference & Appendices';
+          const title = activePageDef ? activePageDef.shortTitle : 'Reference & Appendices';
+          if (nowTxt.textContent !== title) nowTxt.textContent = title;
           nowDot.style.background = '#a855f7';
           nowDot.style.boxShadow = '0 0 8px #a855f7';
         }
@@ -10071,7 +10074,8 @@ export function mountGuideEngine() {
         }
       }
       const curStepEl = steps[curIdx];
-      if (!scrubbing && !pendingSeek && lastStep !== curIdx) {
+      const stepChanged = lastStep !== curIdx;
+      if (!scrubbing && !pendingSeek && stepChanged) {
         lastStep = curIdx;
         steps.forEach((step, index) => {
           if (index === curIdx) {
@@ -10083,8 +10087,9 @@ export function mountGuideEngine() {
           step.classList.toggle('passed', index < curIdx);
         });
       }
-      const jBar = document.querySelector('#journey-bar');
+      // Repeated smooth-scroll requests restart the same motion on every frame.
       if (
+        (stepChanged || forceMeasure) &&
         !scrubbing &&
         !pendingSeek &&
         jBar &&
@@ -10092,12 +10097,15 @@ export function mountGuideEngine() {
         !jBar.querySelector('.j-step:focus-visible') &&
         jBar.scrollWidth > jBar.clientWidth + 4
       ) {
-        const targetLeft = curStepEl.offsetLeft - jBar.clientWidth / 2 + curStepEl.offsetWidth / 2;
+        const targetLeft = Math.min(
+          jBar.scrollWidth - jBar.clientWidth,
+          Math.max(0, curStepEl.offsetLeft - jBar.clientWidth / 2 + curStepEl.offsetWidth / 2),
+        );
         if (Math.abs(jBar.scrollLeft - targetLeft) > 36) {
           if (instantScroll || _isFastScrolling) {
-            jBar.scrollLeft = Math.max(0, targetLeft);
+            jBar.scrollLeft = targetLeft;
           } else {
-            jBar.scrollTo({ left: Math.max(0, targetLeft), behavior: scrollBehavior() });
+            jBar.scrollTo({ left: targetLeft, behavior: scrollBehavior() });
           }
           if (typeof _updateOneScrollEdge === 'function') {
             _updateOneScrollEdge(jBar);
@@ -10115,11 +10123,11 @@ export function mountGuideEngine() {
         refBtn.classList.remove('active');
       }
       if (best && nowTxt && nowDot) {
-        nowTxt.textContent = best.title;
+        if (nowTxt.textContent !== best.title) nowTxt.textContent = best.title;
         nowDot.style.background = best.color;
         nowDot.style.boxShadow = `0 0 8px ${best.color}`;
       } else if (nowTxt && nowDot && sy < 400) {
-        nowTxt.textContent = 'Map & Contents';
+        if (nowTxt.textContent !== 'Map & Contents') nowTxt.textContent = 'Map & Contents';
         nowDot.style.background = '#fbbf24';
         nowDot.style.boxShadow = '0 0 8px #fbbf24';
       }

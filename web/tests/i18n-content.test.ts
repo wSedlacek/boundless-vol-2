@@ -197,3 +197,12 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(lookupInstantTranslation('Select Your Starter', 'it')).toBe('Scegli il tuo starter');
   });
 });
+
+test('pack replacement invalidates misses and previously translated labels', () => {
+  const label = 'Test atlas label';
+  expect(lookupInstantTranslation(label, 'fr')).toBeNull();
+  registerStaticLangPack('fr', { [label]: 'Un' });
+  expect(lookupInstantTranslation(label, 'fr')).toBe('Un');
+  registerStaticLangPack('fr', { [label]: 'Deux' });
+  expect(lookupInstantTranslation(label, 'fr')).toBe('Deux');
+});

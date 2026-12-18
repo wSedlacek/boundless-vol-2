@@ -199,18 +199,16 @@ export function filterAndSortBoxMons(
     }
 
     case 'name': {
-      list.sort((a, b) => resolve(a).name.localeCompare(resolve(b).name) || (b.level || 0) - (a.level || 0));
-      break;
+      return list
+        .map((mon) => ({ mon, name: resolve(mon).name }))
+        .sort((a, b) => a.name.localeCompare(b.name) || (b.mon.level || 0) - (a.mon.level || 0))
+        .map((row) => row.mon);
     }
-
     case 'ivs': {
-      list.sort(
-        (a, b) =>
-          sumIvs(b.ivs) - sumIvs(a.ivs) ||
-          countPerfectIvs(b.ivs) - countPerfectIvs(a.ivs) ||
-          (b.level || 0) - (a.level || 0),
-      );
-      break;
+      return list
+        .map((mon) => ({ mon, total: sumIvs(mon.ivs), perfect: countPerfectIvs(mon.ivs) }))
+        .sort((a, b) => b.total - a.total || b.perfect - a.perfect || (b.mon.level || 0) - (a.mon.level || 0))
+        .map((row) => row.mon);
     }
 
     case 'shiny': {

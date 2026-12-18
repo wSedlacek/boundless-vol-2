@@ -92,10 +92,18 @@ const CRC_TABLE = (() => {
 })();
 
 export function crc16Ccitt(bytes: Uint8Array, offset: number, length: number): number {
+  if (
+    !Number.isInteger(offset) ||
+    !Number.isInteger(length) ||
+    offset < 0 ||
+    length < 0 ||
+    offset + length > bytes.length
+  )
+    throw new RangeError('Invalid checksum range');
   let c = 0xff_ff;
-
-  for (let i = 0; i < length; i++) {
-    c = ((c << 8) ^ required(CRC_TABLE[((c >>> 8) ^ required(bytes[offset + i])) & 0xff])) & 0xff_ff;
+  // Validate once above. Both reads stay in range, including the 8-bit table index.
+  for (let i = offset; i < offset + length; i++) {
+    c = ((c << 8) ^ (CRC_TABLE[(c >>> 8) ^ (bytes[i] ?? 0)] ?? 0)) & 0xff_ff;
   }
 
   return c;
@@ -303,11 +311,11 @@ export function buildLivingDexCatalog(
   permanentRegionalForms: Array<{ natDex: number; form: number }> = [],
 ): Array<LivingDexTargetEntry> {
   const entries: Array<LivingDexTargetEntry> = [];
+  // Regional forms are positive, so only they need duplicate tracking.
   const seen = new Set<string>();
 
   for (let d = 1; d <= 1025; d++) {
     const key = `${d}-0`;
-    seen.add(key);
     entries.push({ key, natDex: d, form: 0 });
   }
 

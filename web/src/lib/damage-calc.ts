@@ -218,20 +218,19 @@ export function getNatureMultipliers(natId: number): { plus: number; minus: numb
   return { plus, minus, label: `+${STAT_LABELS[plus]} / −${STAT_LABELS[minus]}` };
 }
 
+const natureIds = new Map<string, number>();
+for (const [id, name] of NATURE_LIST.entries()) {
+  natureIds.set(name, id);
+  natureIds.set(normKey(name), id);
+}
+
 export function findNatureId(nameOrId: string | number | null | undefined): number {
   if (typeof nameOrId === 'number' && Number.isFinite(nameOrId)) {
     return Math.max(0, Math.min(24, Math.floor(nameOrId)));
   }
 
-  const key = normKey(String(nameOrId || ''));
-
-  if (!key) {
-    return 0;
-  }
-
-  const idx = NATURE_LIST.findIndex((n) => normKey(n) === key);
-
-  return idx !== -1 ? idx : 0;
+  const name = String(nameOrId || '');
+  return natureIds.get(name) ?? natureIds.get(normKey(name)) ?? 0;
 }
 
 export function mapItemNameToCalcKey(itemName: string | null | undefined): string {

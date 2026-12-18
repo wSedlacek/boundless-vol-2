@@ -17,6 +17,8 @@
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
     "test": "vp test run",
+    "bench": "vitest bench --run hotpaths",
+    "bench:browser": "bun run build && vitest bench --run browser",
     "test:watch": "vp test",
     "vp": "vp",
     "i18n:extract": "python3 ../tools/guide/localization.py extract",

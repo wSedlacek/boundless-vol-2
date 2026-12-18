@@ -497,25 +497,22 @@ export function trkKeyForTid(tid: string | number): string {
 }
 
 export function esc(s: unknown): string {
-  return String(s ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+  const text = String(s ?? '');
+  if (!/[&<>"]/.test(text)) return text;
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
 function battleIcon(classes: string, label: string): string {
   return `<i class="${classes}" role="img" aria-label="${esc(label)}" title="${esc(label)}"></i>`;
 }
 
+const typeIcons = TYPES.map((name) => (name ? battleIcon(`t-img t-bg-${name.toLowerCase()}`, name) : ''));
+const categoryIcons = CAT_LBL.map((name, i) => battleIcon(`cat-img cat-bg-${i}`, name));
 export function tpill(ti: number): string {
-  const name = TYPES[ti];
-  return name ? battleIcon(`t-img t-bg-${name.toLowerCase()}`, name) : '';
+  return typeIcons[ti] ?? '';
 }
-
 export function catImg(ci: number): string {
-  const name = CAT_LBL[ci];
-  return name ? battleIcon(`cat-img cat-bg-${ci}`, name) : '';
+  return categoryIcons[ci] ?? '';
 }
 
 function uiIc(id: string, cls = ''): string {
@@ -682,28 +679,23 @@ export function replaceUiEmojis(html: string): string {
     return html;
   }
 
-  const parts = html.split(/(<[^>]+>)/g);
-
-  for (let i = 0; i < parts.length; i += 2) {
-    const seg = parts[i];
-
-    if (!seg) {
-      continue;
+  // Track tag boundaries only when an icon matches. Keep attributes and SVG untouched.
+  let tagStart = html.indexOf('<');
+  let tagEnd = -1;
+  return html.replace(_UI_EMOJI_RE, (match: string, em: string, offset: number) => {
+    while (tagStart !== -1 && tagStart < offset) {
+      const end = html.indexOf('>', tagStart + 1);
+      if (end === -1) {
+        tagStart = -1;
+        break;
+      }
+      tagEnd = end;
+      tagStart = html.indexOf('<', end + 1);
     }
-
-    _UI_EMOJI_RE.lastIndex = 0;
-
-    if (_UI_EMOJI_RE.test(seg)) {
-      _UI_EMOJI_RE.lastIndex = 0;
-      parts[i] = seg.replace(_UI_EMOJI_RE, (_, em) => {
-        const pair = _UI_EMOJI_MAP[em];
-
-        return pair ? uiIc(pair[0], pair[1]) : em;
-      });
-    }
-  }
-
-  return parts.join('');
+    if (offset <= tagEnd) return match;
+    const pair = _UI_EMOJI_MAP[em];
+    return pair ? uiIc(pair[0], pair[1]) : em;
+  });
 }
 
 export function replaceUiEmojisInNode(root: Node | null): void {

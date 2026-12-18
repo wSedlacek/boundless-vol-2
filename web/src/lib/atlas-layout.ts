@@ -21,9 +21,11 @@ function nearestFree(pin: Box, occupied: readonly Box[], width: number, height: 
   let distance = Infinity;
   for (const x of xs) {
     if (x < pin.width / 2 || x > width - pin.width / 2) continue;
+    const dx2 = (x - pin.x) ** 2;
+    if (dx2 >= distance) continue;
     for (const y of ys) {
       if (y < pin.height / 2 || y > height - pin.height / 2) continue;
-      const d = (x - pin.x) ** 2 + (y - pin.y) ** 2;
+      const d = dx2 + (y - pin.y) ** 2;
       if (d >= distance) continue;
       const candidate = { ...pin, x, y };
       if (occupied.some((box) => touches(candidate, box))) continue;

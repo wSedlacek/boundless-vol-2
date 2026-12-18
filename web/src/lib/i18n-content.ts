@@ -138,7 +138,8 @@ export function registerStaticLangPack(lang: NonEnLang, entries: Record<string, 
   const exact = new Map<string, string>();
   const lower = new Map<string, string>();
 
-  for (const [k, v] of Object.entries(entries)) {
+  for (const k of Object.keys(entries)) {
+    const v = entries[k];
     if (typeof v !== 'string' || !v) {
       continue;
     }
@@ -153,6 +154,7 @@ export function registerStaticLangPack(lang: NonEnLang, entries: Record<string, 
 
   const pack: LoadedPack = { exact, lower };
   loadedPacks[lang] = pack;
+  translations.delete(lang);
   guideClient.removeQueries({ queryKey: languageKey(lang), exact: true });
 
   return pack;
@@ -321,7 +323,23 @@ export function lookupSingleTerm(collapsed: string, lang: Exclude<GuideLang, 'en
  * Synchronous lookup: built-in UI dictionary -> structured patterns -> loaded static pack,
  * plus compound game-label decomposition ("Adaptability / Contrary", "HA: Overgrow", "(Intimidate)").
  */
-export function lookupInstantTranslation(enTrim: string, lang: Exclude<GuideLang, 'en'>): string | null {
+const translations = new Map<NonEnLang, Map<string, string | null>>();
+export function lookupInstantTranslation(enTrim: string, lang: NonEnLang): string | null {
+  let cache = translations.get(lang);
+  if (!cache) {
+    cache = new Map();
+    translations.set(lang, cache);
+  }
+  const cached = cache.get(enTrim);
+  if (cached !== undefined) return cached;
+  const value = translateContent(enTrim, lang);
+  if (enTrim.length <= 128) {
+    if (cache.size >= 2048) cache.clear();
+    cache.set(enTrim, value);
+  }
+  return value;
+}
+function translateContent(enTrim: string, lang: NonEnLang): string | null {
   const collapsed = enTrim.trim().replaceAll(/\s+/g, ' ');
   const direct = lookupSingleTerm(collapsed, lang);
 

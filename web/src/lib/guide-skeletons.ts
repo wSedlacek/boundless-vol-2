@@ -393,7 +393,16 @@ function buildSecTailSticky(): string {
 
 /* ---------- Section-Level Skeletons (WalkthroughView & ReferenceView) ---------- */
 
+const sectionTemplates = new Map<string, string>();
 export function buildSectionSkeletonHtml(secId: string): string {
+  const key = secId.startsWith('ch-') ? 'chapter' : secId;
+  const cached = sectionTemplates.get(key);
+  if (cached !== undefined) return cached;
+  const html = renderSectionTemplate(key);
+  if (sectionTemplates.size < 32) sectionTemplates.set(key, html);
+  return html;
+}
+function renderSectionTemplate(secId: string): string {
   switch (secId) {
     case 'controls-options': {
       return (
@@ -615,7 +624,16 @@ export function parseVBlockCardsAttr(attr: string | null | undefined): Array<VBl
   return specs.length > 0 ? specs : null;
 }
 
+const cardTemplates = new Map<VBlockCardSpec['kind'], string>();
 export function renderVBlockCard(spec: VBlockCardSpec): string {
+  if (spec.height !== undefined) return renderCardTemplate(spec);
+  const cached = cardTemplates.get(spec.kind);
+  if (cached !== undefined) return cached;
+  const html = renderCardTemplate(spec);
+  cardTemplates.set(spec.kind, html);
+  return html;
+}
+function renderCardTemplate(spec: VBlockCardSpec): string {
   switch (spec.kind) {
     case 'route': {
       return buildRouteCardSkeleton(spec.height, false);

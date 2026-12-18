@@ -179,3 +179,10 @@ describe('Special Trainer, Extended Item Flags & Next Story Objective', () => {
     });
   }
 });
+
+test('CCITT checksum honors subranges and rejects incomplete reads', () => {
+  const bytes = new TextEncoder().encode('_123456789_');
+  expect(crc16Ccitt(bytes, 1, 9)).toBe(0x29_b1);
+  expect(crc16Ccitt(bytes, 3, 0)).toBe(0xff_ff);
+  expect(() => crc16Ccitt(bytes, 3, 9)).toThrow(RangeError);
+});

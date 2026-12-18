@@ -697,7 +697,8 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
       const addrState = { pos: 0 };
       cache.reset();
 
-      const execOp = async (opType: number, opSize: number, opMode: number): Promise<void> => {
+      // Only reads from prior target windows can suspend. Keep ordinary ADD/RUN/COPY synchronous.
+      const execOp = (opType: number, opSize: number, opMode: number): void | Promise<void> => {
         if (opType === OP_NOOP) {
           return;
         }
@@ -709,7 +710,10 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
             throw new Error(`Window ${windowIndex}: ADD out of data section bounds`);
           }
 
-          targetWin.set(dataSec.subarray(dataPos, dataPos + size), outPos);
+          if (outPos + size > targetWinLen) throw new RangeError('ADD exceeds target window');
+          if (size <= 8) {
+            for (let k = 0; k < size; k++) targetWin[outPos + k] = dataSec[dataPos + k] ?? 0;
+          } else targetWin.set(dataSec.subarray(dataPos, dataPos + size), outPos);
           dataPos += size;
           outPos += size;
         } else if (opType === OP_RUN) {
@@ -739,7 +743,9 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
                 throw new Error(`Window ${windowIndex} requires VCD_TARGET reader`);
               }
 
-              await opts.readTarget(copyWinOff + addr, size, targetWin, outPos);
+              const pending = opts.readTarget(copyWinOff + addr, size, targetWin, outPos);
+              outPos += size;
+              return pending;
             } else {
               throw new Error(`Window ${windowIndex}: COPY from copyWin without VCD_SOURCE/VCD_TARGET`);
             }
@@ -761,6 +767,10 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
             // Spans boundary from copyWin into current targetWin (may also overlap newly written target bytes)
             const firstPart = copyWinLen - addr;
 
+            const finishCopy = () => {
+              outPos += firstPart;
+              for (let k = 0; k < size - firstPart; k++) targetWin[outPos++] = required(targetWin[k]);
+            };
             if (hasSource) {
               opts.source.read(copyWinOff + addr, firstPart, targetWin, outPos);
             } else if (hasTarget) {
@@ -768,26 +778,24 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
                 throw new Error(`Window ${windowIndex} requires VCD_TARGET reader`);
               }
 
-              await opts.readTarget(copyWinOff + addr, firstPart, targetWin, outPos);
+              const pending = opts.readTarget(copyWinOff + addr, firstPart, targetWin, outPos);
+              if (pending) return pending.then(finishCopy);
             }
-
-            outPos += firstPart;
-            let srcOff = 0;
-            const secondPart = size - firstPart;
-
-            for (let k = 0; k < secondPart; k++) {
-              targetWin[outPos++] = required(targetWin[srcOff++]);
-            }
+            finishCopy();
           }
         }
       };
 
       while (instState.pos < instSec.length) {
-        const opcode = required(instSec[instState.pos++]);
-        await execOp(required(type1[opcode]), required(size1[opcode]), required(mode1[opcode]));
-
-        if (required(type2[opcode]) !== OP_NOOP) {
-          await execOp(required(type2[opcode]), required(size2[opcode]), required(mode2[opcode]));
+        // Each opcode is one byte and all six tables have exactly 256 entries.
+        const opcode = instSec[instState.pos++];
+        if (opcode === undefined) throw new RangeError('Missing VCDIFF opcode');
+        const first = execOp(type1[opcode] ?? OP_NOOP, size1[opcode] ?? 0, mode1[opcode] ?? 0);
+        if (first) await first;
+        const next = type2[opcode] ?? OP_NOOP;
+        if (next !== OP_NOOP) {
+          const second = execOp(next, size2[opcode] ?? 0, mode2[opcode] ?? 0);
+          if (second) await second;
         }
       }
 

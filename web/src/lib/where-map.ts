@@ -76,6 +76,27 @@ const scoreInterior = (title: string, detail: string): number => {
   return score;
 };
 
+// Core installs the atlas once. A lookup during startup must not freeze an empty catalog.
+function indexAtlas() {
+  const parents: Array<{ zid: number; title: string; base: string }> = [];
+  const interiors = new Map<number, Array<{ zid: number; title: string }>>();
+  for (const [id, meta] of Object.entries(MAPS_META)) {
+    const zid = Number(id);
+    if (!Number.isFinite(zid)) continue;
+    const title = norm(meta.t);
+    if (meta.pz != null) {
+      const parent = Number(meta.pz);
+      const children = interiors.get(parent) ?? [];
+      children.push({ zid, title });
+      interiors.set(parent, children);
+    } else if (title) {
+      const base = title.split(/\s*[ - –(]/)[0]?.trim() || title;
+      parents.push({ zid, title, base });
+    }
+  }
+  return { parents, interiors };
+}
+let atlas: ReturnType<typeof indexAtlas> | undefined;
 const findParentZid = (parentLabel: string): number | null => {
   const want = norm(parentLabel);
 
@@ -83,30 +104,17 @@ const findParentZid = (parentLabel: string): number | null => {
     return null;
   }
 
+  if (!atlas) {
+    const loaded = indexAtlas();
+    if (!loaded.parents.length) return null;
+    atlas = loaded;
+  }
   let best: { zid: number; len: number; exact: boolean } | null = null;
-
-  for (const [zid, meta] of Object.entries(MAPS_META || {})) {
-    if (meta.pz != null) {
-      continue;
-    } // interiors only as children
-
-    const title = norm(meta.t || '');
-
-    if (!title) {
-      continue;
-    }
-
-    const base = title.split(/\s*[ - –(]/)[0]?.trim() || title;
+  for (const { zid: n, base, title } of atlas.parents) {
     const exact = base === want || title === want;
     const hit = exact || base.startsWith(want) || title.startsWith(want) || want.startsWith(base);
 
     if (!hit) {
-      continue;
-    }
-
-    const n = Number(zid);
-
-    if (!Number.isFinite(n)) {
       continue;
     }
 
@@ -123,20 +131,9 @@ const findParentZid = (parentLabel: string): number | null => {
 const findInteriorUnder = (parentZid: number, detail: string): number | null => {
   let best: { zid: number; score: number } | null = null;
 
-  for (const [zid, meta] of Object.entries(MAPS_META || {})) {
-    if (Number(meta.pz) !== parentZid) {
-      continue;
-    }
-
-    const score = scoreInterior(String(meta.t || ''), detail);
-
+  for (const { zid: n, title } of atlas?.interiors.get(parentZid) ?? []) {
+    const score = scoreInterior(title, detail);
     if (score <= 0) {
-      continue;
-    }
-
-    const n = Number(zid);
-
-    if (!Number.isFinite(n)) {
       continue;
     }
 

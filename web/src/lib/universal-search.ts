@@ -293,14 +293,28 @@ function hasFuzzyWordMatch(haystack: string, tok: string): boolean {
     return false;
   }
 
-  for (const word of haystack.split(' ')) {
-    if (word.length < 3) {
-      continue;
+  // With a one-edit budget, skip the first difference and compare the remaining suffix.
+  let start = 0;
+  while (start < haystack.length) {
+    const space = haystack.indexOf(' ', start);
+    const end = space < 0 ? haystack.length : space;
+    const length = end - start;
+    if (length >= 3 && Math.abs(length - tok.length) <= 1) {
+      let i = start;
+      let j = 0;
+      while (i < end && j < tok.length && haystack.charCodeAt(i) === tok.charCodeAt(j)) {
+        i++;
+        j++;
+      }
+      if (length >= tok.length) i++;
+      if (length <= tok.length) j++;
+      while (i < end && haystack.charCodeAt(i) === tok.charCodeAt(j)) {
+        i++;
+        j++;
+      }
+      if (i >= end) return true;
     }
-
-    if (levenshtein(word, tok, 1) <= 1) {
-      return true;
-    }
+    start = end + 1;
   }
 
   return false;
@@ -345,26 +359,17 @@ function isWordBoundaryMatch(haystack: string, needle: string): boolean {
   return false;
 }
 
-function isExactWordMatch(haystack: string, needle: string): boolean {
-  if (!needle) {
-    return false;
+// One scan preserves the best of exact word, prefix and substring matches.
+function wordScore(text: string, token: string, exact: number, prefix: number, substring: number): number {
+  let score = 0;
+  if (!token) return 0;
+  for (let i = text.indexOf(token); i >= 0; i = text.indexOf(token, i + 1)) {
+    if (i === 0 || text[i - 1] === ' ') {
+      if (i + token.length === text.length || text[i + token.length] === ' ') return exact;
+      score = prefix;
+    } else if (!score) score = substring;
   }
-
-  let idx = haystack.indexOf(needle);
-
-  while (idx !== -1) {
-    const leftOk = idx === 0 || haystack[idx - 1] === ' ';
-    const rightPos = idx + needle.length;
-    const rightOk = rightPos === haystack.length || haystack[rightPos] === ' ';
-
-    if (leftOk && rightOk) {
-      return true;
-    }
-
-    idx = haystack.indexOf(needle, idx + 1);
-  }
-
-  return false;
+  return score;
 }
 
 /** Curated static sections & companion tools so every guide area is instantly discoverable. */
@@ -897,7 +902,8 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   const types = input.types || [];
   const catLabels = input.catLabels || CAT_LABELS_DEFAULT;
   const mapKeySet = input.mapKeys instanceof Set ? input.mapKeys : new Set(input.mapKeys || []);
-  const resolveAliases = input.speciesAliases || loadedSpeciesAliases;
+  const resolveAliases =
+    input.speciesAliases ?? (ALIAS_LANGS.some((lang) => isLangPackLoaded(lang)) ? loadedSpeciesAliases : undefined);
 
   // Build moveId -> TM code & tutor metadata maps for cross-linking
   const moveToTm = new Map<number, string>();
@@ -973,7 +979,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
     let aliases: Array<string> = [];
 
     try {
-      aliases = resolveAliases(p.n);
+      if (resolveAliases) aliases = resolveAliases(p.n);
     } catch {}
 
     entries.push({
@@ -1403,6 +1409,40 @@ export function scoreSearchEntry(
 
   let score = 0;
 
+  // Every token must match somewhere (AND semantics for crisp multi-word filtering like "ice priority" or "steel fairy")
+  let tokenTotal = 0;
+  let allInTitle = true;
+
+  for (const tok of tokens) {
+    const tokCompact = tok.includes('#') ? tok.replaceAll('#', '') : tok;
+    let best = 0;
+
+    if (entry.titleNorm === tok || (tokCompact.length >= 2 && entry.titleCompact === tokCompact)) {
+      best = 320;
+    } else if (tokCompact && entry.codes.includes(tokCompact)) {
+      best = 290;
+    } else if (entry.titleNorm.startsWith(tok)) {
+      best = 240;
+    } else {
+      best = wordScore(entry.titleNorm, tok, 220, 185, 135);
+      if (best < 140 && tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) best = 140;
+    }
+    if (best === 0) {
+      allInTitle = false;
+      best = wordScore(entry.metaNorm, tok, 95, 75, 50);
+      if (!best && entry.descNorm) best = wordScore(entry.descNorm, tok, 36, 36, 22);
+      if (best === 0 && hasFuzzyWordMatch(entry.titleNorm, tok)) {
+        best = 40;
+      }
+    }
+
+    if (best === 0) {
+      return 0;
+    }
+
+    tokenTotal += best;
+  }
+
   // Fast exact / code match bonuses
   const exactTitle = entry.titleNorm === normQuery || (compactQuery.length >= 2 && entry.titleCompact === compactQuery);
   const exactCode = compactQuery.length > 0 && entry.codes.includes(compactQuery);
@@ -1420,57 +1460,6 @@ export function scoreSearchEntry(
     score += 640;
   }
 
-  // Every token must match somewhere (AND semantics for crisp multi-word filtering like "ice priority" or "steel fairy")
-  let tokenTotal = 0;
-  let allInTitle = true;
-
-  for (const tok of tokens) {
-    const tokCompact = tok.replaceAll(/[^a-z0-9]/g, '');
-    let best = 0;
-
-    if (entry.titleNorm === tok || (tokCompact.length >= 2 && entry.titleCompact === tokCompact)) {
-      best = 320;
-    } else if (tokCompact && entry.codes.includes(tokCompact)) {
-      best = 290;
-    } else if (entry.titleNorm.startsWith(tok)) {
-      best = 240;
-    } else if (isExactWordMatch(entry.titleNorm, tok)) {
-      best = 220;
-    } else if (isWordBoundaryMatch(entry.titleNorm, tok)) {
-      best = 185;
-    } else if (tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) {
-      best = 140;
-    } else if (entry.titleNorm.includes(tok)) {
-      best = 135;
-    } else {
-      allInTitle = false;
-
-      if (isExactWordMatch(entry.metaNorm, tok)) {
-        best = 95;
-      } else if (isWordBoundaryMatch(entry.metaNorm, tok)) {
-        best = 75;
-      } else if (entry.metaNorm.includes(tok)) {
-        best = 50;
-      } else if (entry.descNorm) {
-        if (isWordBoundaryMatch(entry.descNorm, tok)) {
-          best = 36;
-        } else if (entry.descNorm.includes(tok)) {
-          best = 22;
-        }
-      }
-
-      if (best === 0 && hasFuzzyWordMatch(entry.titleNorm, tok)) {
-        best = 40;
-      }
-    }
-
-    if (best === 0) {
-      return 0;
-    }
-
-    tokenTotal += best;
-  }
-
   score += tokenTotal;
 
   if (allInTitle && tokens.length > 1) {
@@ -1483,6 +1472,11 @@ export function scoreSearchEntry(
   return Math.max(1, score + entry.boost - lengthPenalty);
 }
 
+// Index snapshots are replaced on rebuild. Retain only the latest ranking for the category tabs.
+const rankings = new WeakMap<
+  Array<SearchEntry>,
+  { rawQuery: string; length: number; counts: SearchQueryResult['counts']; items: Array<SearchResultItem> }
+>();
 /** Query the universal search index with category counts and top-ranked matches. */
 export function queryUniversalSearch(
   index: Array<SearchEntry>,
@@ -1508,51 +1502,60 @@ export function queryUniversalSearch(
     return { items: [], counts, totalMatches: 0, tokens: [] };
   }
 
-  const matched: Array<SearchResultItem> = [];
-
-  for (const entry of index) {
-    const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens, aliasQuery);
-
-    if (score <= 0) {
-      continue;
+  let ranking = rankings.get(index);
+  if (!ranking || ranking.rawQuery !== rawQuery || ranking.length !== index.length) {
+    const items: Array<SearchResultItem> = [];
+    for (const entry of index) {
+      const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens, aliasQuery);
+      if (score <= 0) continue;
+      counts.all++;
+      counts[entry.cat]++;
+      items.push({ entry, score });
     }
-
-    counts.all++;
-    counts[entry.cat]++;
-
-    if (effectiveCat === 'all' || entry.cat === effectiveCat) {
-      matched.push({ entry, score });
-    }
+    items.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
+    ranking = { rawQuery, length: index.length, counts, items };
+    rankings.set(index, ranking);
   }
-
-  matched.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
-
-  return {
-    items: matched.slice(0, limit),
-    counts,
-    totalMatches: matched.length,
-    tokens,
-  };
+  const totalMatches = ranking.counts[effectiveCat];
+  const take = limit < 0 ? Math.max(0, totalMatches + limit) : Math.trunc(limit);
+  const items: Array<SearchResultItem> = [];
+  for (const item of ranking.items) {
+    if (items.length >= take) break;
+    if (effectiveCat === 'all' || item.entry.cat === effectiveCat) items.push({ ...item });
+  }
+  return { items, counts: { ...ranking.counts }, totalMatches, tokens };
 }
 
-/** Split text into highlighted/unhighlighted segments for safe Svelte rendering (zero innerHTML). */
-export function highlightSegments(text: string, tokens: Array<string>): Array<{ text: string; hit: boolean }> {
-  if (!text) {
-    return [];
-  }
-
+let lastHighlight: { tokens: Array<string>; re: RegExp | null } | undefined;
+function highlightPattern(tokens: Array<string>) {
   const cleanTokens = tokens
     .map((t) => t.replace(/^#/, '').trim())
     .filter((t) => t.length >= 2)
     .sort((a, b) => b.length - a.length);
 
   if (cleanTokens.length === 0) {
-    return [{ text, hit: false }];
+    return null;
   }
 
   const escaped = cleanTokens.map((t) => t.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
-  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
+  return new RegExp(`(${escaped.join('|')})`, 'gi');
+}
+/** Split text into highlighted/unhighlighted segments for safe Svelte rendering (zero innerHTML). */
+export function highlightSegments(text: string, tokens: Array<string>): Array<{ text: string; hit: boolean }> {
+  if (!text) {
+    return [];
+  }
 
+  if (
+    !lastHighlight ||
+    lastHighlight.tokens.length !== tokens.length ||
+    tokens.some((token, i) => lastHighlight?.tokens[i] !== token)
+  ) {
+    lastHighlight = { tokens: tokens.slice(), re: highlightPattern(tokens) };
+  }
+  const { re } = lastHighlight;
+  if (!re) return [{ text, hit: false }];
+  re.lastIndex = 0;
   // Match on accent-stripped shadow string of equal character length for basic Latin/accents
   const plain = text.normalize('NFD').replaceAll(/[\u0300-\u036F]/g, '');
 

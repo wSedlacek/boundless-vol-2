@@ -534,3 +534,14 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(layoutSvelte).toContain('<UniversalSearchModal />');
   });
 });
+
+test('reusing search rankings isolates counts and respects changing limits and categories', () => {
+  const index = buildUniversalSearchIndex(makeSampleInput());
+  const first = queryUniversalSearch(index, 'garchomp', 'all', 0);
+  expect(first.items).toHaveLength(0);
+  first.counts.pokemon = 0;
+  const second = queryUniversalSearch(index, 'garchomp', 'pokemon', 1);
+  expect(second.items[0]?.entry.title).toBe('Garchomp');
+  expect(second.counts.pokemon).toBeGreaterThan(0);
+  expect(queryUniversalSearch(index, 'garchomp', 'move').totalMatches).toBe(second.counts.move);
+});

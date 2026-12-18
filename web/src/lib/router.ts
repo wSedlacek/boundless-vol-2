@@ -87,7 +87,7 @@ function normalizePathname(pathname: string): string {
 }
 
 function cleanHash(hash: string): string {
-  return (hash || '').replace(/^#/, '');
+  return hash?.startsWith('#') ? hash.slice(1) : hash || '';
 }
 
 /** True when a hash fragment is a walkthrough/in-content scroll target (not a page hub). */
@@ -112,6 +112,8 @@ export function routeFromLegacyHash(rawHash: string, idMap?: Record<string, stri
   if (!id) {
     return { view: 'guide' };
   }
+
+  if (id.startsWith('zone-')) return { view: 'guide', anchor: id };
 
   if (id === 'vol2-dex' || id === 'view-dex') {
     return { view: 'dex' };

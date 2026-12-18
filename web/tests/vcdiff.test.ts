@@ -318,3 +318,52 @@ describe('Streaming VCDIFF decoder (against real xdelta3)', () => {
     }
   });
 });
+
+test('awaits prior-window reads before overlapping copies and subsequent instructions', async () => {
+  // ADD "abcd", then COPY four prior bytes and six spanning the window boundary.
+  const patch = Uint8Array.of(
+    0xd6,
+    0xc3,
+    0xc4,
+    0,
+    0,
+    0,
+    10,
+    4,
+    0,
+    4,
+    1,
+    0,
+    97,
+    98,
+    99,
+    100,
+    5,
+    2,
+    4,
+    0,
+    9,
+    10,
+    0,
+    0,
+    2,
+    2,
+    20,
+    22,
+    0,
+    2,
+  );
+  const output = new Uint8Array(14);
+  await decodeVcdiffStream({
+    stream: bytesToStream(patch),
+    source: new MemorySource(new Uint8Array()),
+    async readTarget(offset, length, dest, start) {
+      await Promise.resolve();
+      dest.set(output.subarray(offset, offset + length), start);
+    },
+    onWindow(data, start) {
+      output.set(data, start);
+    },
+  });
+  expect(new TextDecoder().decode(output)).toBe('abcdabcdcdabcd');
+});
