@@ -2961,6 +2961,11 @@ export function mountGuideEngine() {
       if (el) {
         return el;
       }
+      // Id map still points here after a card rename/merge — land on the chapter
+      // instead of leaving the Safari page strip on the cover.
+      if (sec) {
+        return sec;
+      }
     }
     return null;
   }

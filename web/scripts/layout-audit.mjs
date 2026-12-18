@@ -367,6 +367,43 @@ try {
 
     await assertCitySelection();
 
+    // Walkthrough jumps must resolve every map pin, including cities without their own zone card.
+    if (width === 390) {
+      await page.addInitScript(() => {
+        document.documentElement.dataset.safari = '1';
+      });
+      for (const [name, anchor] of [
+        ['Black City / White Forest', 'sd-tr-201'],
+        ['Tubeline Bridge', 'zone-120'],
+        ['Nimbasa City', 'zone-62'],
+      ]) {
+        await page.goto('/map');
+        await frame.locator('picture img.wm-map-bg').waitFor();
+        const node = await page.evaluate(async (label) => {
+          const data = await (await fetch('/extras/world_map.json')).json();
+          for (const reg of Object.values(data.regions)) {
+            const hit = reg.nodes.find((entry) => entry.name === label);
+            if (hit) return hit;
+          }
+          return null;
+        }, name);
+        assert.equal(node?.anchor, anchor, `${name} map anchor`);
+        await page.evaluate((id) => window.jumpToGuideAnchor(id), anchor);
+        await page.waitForFunction(
+          (id) => {
+            const el = document.getElementById(id);
+            if (!el || document.documentElement.dataset.view !== 'guide') return false;
+            const top = el.getBoundingClientRect().top;
+            return top >= 40 && top <= 220;
+          },
+          anchor,
+          { timeout: 12_000 },
+        );
+      }
+      await page.goto('/map');
+      await frame.locator('picture img.wm-map-bg').waitFor();
+    }
+
     if (width <= 820) {
       const initial = await frame.boundingBox();
       await page.locator('.wm-zoom-ctl [aria-label="Zoom in"]').click();
