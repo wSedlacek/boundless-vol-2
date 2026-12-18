@@ -1931,6 +1931,7 @@ def sync_boss_trainer_overrides(
     n021: ndspy.narc.NARC,
     n091: ndspy.narc.NARC | None = None,
     n012: ndspy.narc.NARC | None = None,
+    *, validation_errors: list[str] | None = None,
 ) -> int:
     """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 12 TR3D table at a/0/9/2[1329]."""
     _z012_buf = bytes(n012.files[0]) if (n012 is not None and n012.files) else b''
@@ -1995,7 +1996,14 @@ def sync_boss_trainer_overrides(
             raise ValueError(f'Challenge party record {dst} is not free')
         alt = challenge_team(tr)
         alt['money'] = n091.files[origin][17]
-        n091.files[dst], n092.files[dst] = encode_trainer(bytes(n091.files[origin]), alt, lut, n016)
+        try:
+            n091.files[dst], n092.files[dst] = encode_trainer(bytes(n091.files[origin]), alt, lut, n016)
+        except ValueError as exc:
+            # Validation must report independent species errors too. Builds still fail immediately.
+            if validation_errors is None:
+                raise
+            validation_errors.append(f"[trainers] tr_{origin} (Challenge): {exc}")
+            continue
         trainers_by_id[dst] = alt
         sources[origin] = dst
 

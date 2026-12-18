@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import rules from '../../../data/redux/route_tactics.json';
 import hits from '../../../data/redux/move_hits.json';
 import type { CalcSideState } from './damage-calc';
@@ -57,9 +58,9 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
     Object.keys(p).some((k) => !['id', 'pokemon', 'mode'].includes(k)) ||
     ('mode' in p && (p.mode !== 'Challenge' || !route.challenge))
   )
-    throw new Error('Choose an active route trainer and a supported mode.');
+    throw new Error(t('proposal.trainer'));
   if (!Array.isArray(p.pokemon) || p.pokemon.length < (minimum[route.battle_format] ?? 1) || p.pokemon.length > 5)
-    throw new Error('Party size does not fit this format.');
+    throw new Error(t('proposal.size'));
   for (const [i, m] of p.pokemon.entries()) {
     if (
       !m ||
@@ -92,17 +93,16 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
         m.shiny !== base.shiny ||
         m.ivs !== base.ivs)
     )
-      throw new Error('Paired teams share a roster. Only moves and items can change.');
+      throw new Error(t('proposal.paired'));
   }
   if (route.challenge) {
     const opposite = draft(route, p.mode !== 'Challenge');
     const loadout = (m: Member) => JSON.stringify([key(m.item ?? ''), m.moves.map(key).sort()]);
-    if (p.pokemon.every((m, i) => loadout(m) === loadout(opposite.pokemon[i]!)))
-      throw new Error('Change at least one move or held item between Normal and Challenge.');
+    if (p.pokemon.every((m, i) => loadout(m) === loadout(opposite.pokemon[i]!))) throw new Error(t('proposal.change'));
   }
   if (p.mode === 'Challenge') {
     const slots = tactics[p.id];
-    if (slots?.length !== p.pokemon.length) throw new Error('Missing reviewed tactic for this team.');
+    if (slots?.length !== p.pokemon.length) throw new Error(t('proposal.missing'));
     for (const [i, rule] of slots.entries()) {
       const mon = p.pokemon[i]!;
       const missing = rule.moves.find((move) => !mon.moves.includes(move));

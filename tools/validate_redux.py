@@ -1955,7 +1955,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # Law 12: Three-Tier Difficulty IV, EV & Nature Architecture (Easy < Normal < Challenge, TR3D @ a/0/9/2[1329])
     n092_sim = ndspy.narc.NARC(n092.save())
     boss_tbl_sim = read_boss_override_table(bytes(rom.arm9))
-    boss_synced = sync_boss_trainer_overrides(n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021, n091=n091, n012=n012)
+    boss_synced = sync_boss_trainer_overrides(
+        n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021,
+        n091=n091, n012=n012, validation_errors=errors,
+    )
     if boss_synced != AL4_BOSS_TR_NUM:
         errors.append(f"[Law 12 Boss Overrides] Synced {boss_synced}/{AL4_BOSS_TR_NUM} BB2 boss override tables")
     tr3d_map = parse_tr3d_table(bytes(n092_sim.files[TR3D_FILE_IDX])) if TR3D_FILE_IDX < len(n092_sim.files) else {}

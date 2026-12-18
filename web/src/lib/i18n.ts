@@ -18,6 +18,41 @@ export const SUPPORTED_LANGS: ReadonlyArray<{ code: GuideLang; label: string }> 
 ];
 
 export const DICT: Record<string, Record<GuideLang, string>> = {
+  'proposal.paired': {
+    en: 'Paired teams share a roster. Only moves and items can change.',
+    fr: 'Les deux équipes partagent les mêmes Pokémon. Seuls les objets et les capacités peuvent changer.',
+    it: 'Le due squadre hanno gli stessi Pokémon. Puoi cambiare solo le mosse e gli strumenti.',
+    es: 'Ambos equipos tienen los mismos Pokémon. Solo puedes cambiar movimientos y objetos.',
+    ja: '両チームのポケモンは共通です。変更できるのは技と持ち物だけです。',
+  },
+  'proposal.change': {
+    en: 'Change at least one move or held item between Normal and Challenge.',
+    fr: 'Modifiez au moins une capacité ou un objet tenu entre Normal et Challenge.',
+    it: 'Cambia almeno una mossa o uno strumento tenuto tra Normal e Challenge.',
+    es: 'Cambia al menos un movimiento u objeto equipado entre Normal y Challenge.',
+    ja: 'Normal と Challenge で、技か持ち物を一つ以上変えてください。',
+  },
+  'proposal.size': {
+    en: 'Party size does not fit this format.',
+    fr: 'La taille de l’équipe ne convient pas à ce format.',
+    it: 'Il numero di Pokémon non è adatto a questo formato.',
+    es: 'El tamaño del equipo no es válido para este formato.',
+    ja: 'この形式ではその数のポケモンを使えません。',
+  },
+  'proposal.trainer': {
+    en: 'Choose an active route trainer and a supported mode.',
+    fr: 'Choisissez un Dresseur de route actif et un mode compatible.',
+    it: 'Scegli un Allenatore attivo sul percorso e una modalità supportata.',
+    es: 'Elige un Entrenador de ruta activo y un modo compatible.',
+    ja: '有効な道路のトレーナーと対応するモードを選んでください。',
+  },
+  'proposal.missing': {
+    en: 'Missing reviewed tactic for this team.',
+    fr: 'Aucune tactique vérifiée pour cette équipe.',
+    it: 'Nessuna tattica verificata per questa squadra.',
+    es: 'Falta una táctica revisada para este equipo.',
+    ja: 'このチームには確認済みの戦術がありません。',
+  },
   'error.indexedDb': {
     en: 'IndexedDB unavailable',
     fr: 'IndexedDB indisponible',
