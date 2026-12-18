@@ -337,6 +337,145 @@ CHAPTER_MAP_SPECS: list[tuple[str, list[tuple[int, str, str]]]] = [
 ]
 
 
+# Gear Station (zid 66) is an NG RailSystem hall: every warp stores line/front,
+# not 32×32 tile pixels. Platform dests 67–74 share the Gear Station place name,
+# so the generic warp labeller would drop them as same-place doors.
+_GEAR_STATION_WARP_LABELS: dict[int, str] = {
+    67: '→ Single Line',
+    68: '→ Super Single Line',
+    69: '→ Double Line',
+    70: '→ Super Double Line',
+    71: '→ Wi-Fi Line',
+    72: '→ Super Multi Line',
+    73: '→ Multi Line',
+    74: '→ Anville Town',
+}
+_RAIL_FILE_HEADER = struct.Struct('<4s6I')
+_RAIL_POINT = struct.Struct('<4I4I4i3iI48s')
+_RAIL_LINE = struct.Struct('<6I48s')
+_RAIL_CURVE = struct.Struct('<I3i20B')
+
+
+def _rail_vsub(a: list[float], b: list[float]) -> list[float]:
+    return [a[i] - b[i] for i in range(3)]
+
+
+def _rail_vadd(a: list[float], b: list[float]) -> list[float]:
+    return [a[i] + b[i] for i in range(3)]
+
+
+def _rail_vmul(a: list[float], s: float) -> list[float]:
+    return [a[i] * s for i in range(3)]
+
+
+def _rail_vdot(a: list[float], b: list[float]) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _rail_vlen(a: list[float]) -> float:
+    return math.sqrt(max(0.0, _rail_vdot(a, a)))
+
+
+def _rail_vnorm(a: list[float]) -> list[float]:
+    length = _rail_vlen(a)
+    return [0.0, 0.0, 0.0] if length == 0.0 else [x / length for x in a]
+
+
+def _rail_vcross(a: list[float], b: list[float]) -> list[float]:
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _rail_slerp(dp1: list[float], dp2: list[float], y_weight: float) -> list[float]:
+    len1, len2 = _rail_vlen(dp1), _rail_vlen(dp2)
+    a, b = _rail_vnorm(dp1), _rail_vnorm(dp2)
+    ang = math.acos(max(-1.0, min(1.0, _rail_vdot(a, b))))
+    s = math.sin(ang)
+    if s == 0.0:
+        slerp = b
+    else:
+        slerp = _rail_vnorm([
+            (a[i] * math.sin(ang * (1.0 - y_weight)) + b[i] * math.sin(ang * y_weight)) / s
+            for i in range(3)
+        ])
+    return _rail_vmul(slerp, len1 + (len2 - len1) * y_weight)
+
+
+def _parse_rail_file(data: bytes, attributes: bytes) -> dict | None:
+    """Parse a BW2 RL5 rail file plus its paired tilemap archive entry."""
+    if len(data) < _RAIL_FILE_HEADER.size + 4 or len(attributes) < 4:
+        return None
+    tag, width_off, pt_off, ln_off, cam_off, cv_off, end_off = _RAIL_FILE_HEADER.unpack_from(data)
+    if tag != b'RL\x05\x00' or end_off > len(data) or width_off + 4 > len(data):
+        return None
+    tile_dim = struct.unpack_from('<i', data, width_off)[0] / 4096.0
+    points = []
+    for off in range(pt_off, ln_off, _RAIL_POINT.size):
+        if off + _RAIL_POINT.size > len(data):
+            return None
+        vals = _RAIL_POINT.unpack_from(data, off)
+        points.append({
+            'lines': vals[0:4],
+            'widths': vals[8:12],
+            'pos': [p / 4096.0 for p in vals[12:15]],
+        })
+    lines = []
+    for off in range(ln_off, cam_off, _RAIL_LINE.size):
+        if off + _RAIL_LINE.size > len(data):
+            return None
+        p1, p2, _dir, curve, _cam, length, _name = _RAIL_LINE.unpack_from(data, off)
+        lines.append({'p1': p1, 'p2': p2, 'curve': curve, 'len': max(1, length)})
+    curves = []
+    for off in range(cv_off, end_off, _RAIL_CURVE.size):
+        if off + _RAIL_CURVE.size > len(data):
+            return None
+        kind, x, y, z = _RAIL_CURVE.unpack_from(data, off)[:4]
+        curves.append({'kind': kind, 'pos': [x / 4096.0, y / 4096.0, z / 4096.0]})
+    tilemaps: list[tuple[int, int]] = []
+    n_tm = struct.unpack_from('<I', attributes, 0)[0]
+    off = 4
+    for _ in range(n_tm):
+        if off + 4 > len(attributes):
+            return None
+        w, h = struct.unpack_from('<HH', attributes, off)
+        off += 4 + 4 * w * h
+        tilemaps.append((w, h))
+    if len(tilemaps) != len(lines) or not points or not curves:
+        return None
+    return {'tile_dim': tile_dim, 'points': points, 'lines': lines, 'curves': curves, 'tilemaps': tilemaps}
+
+
+def _rail_world_pos(rail: dict, line_id: int, front: float, side: float) -> list[float] | None:
+    """Convert RailSystem line/front/side into rail-world XYZ (0–512 map space)."""
+    if line_id < 0 or line_id >= len(rail['lines']):
+        return None
+    line = rail['lines'][line_id]
+    if line['p1'] >= len(rail['points']) or line['p2'] >= len(rail['points']) or line['curve'] >= len(rail['curves']):
+        return None
+    p1 = rail['points'][line['p1']]
+    p2 = rail['points'][line['p2']]
+    curve = rail['curves'][line['curve']]
+    tm_w = rail['tilemaps'][line_id][0]
+    x = float(side) - tm_w / 2.0
+    y_weight = float(front) / float(line['len'])
+    x_pos = x * rail['tile_dim'] * 16.0
+    origin, dest = p1['pos'], p2['pos']
+    if curve['kind'] == 1:  # SLERP_XZ around the curve centre
+        centre = curve['pos'][:]
+        centre[1] = origin[1] + (dest[1] - origin[1]) * y_weight
+        dp1 = _rail_vsub(origin, centre)
+        dp2 = _rail_vsub(dest, centre)
+        dp1[1] = dp2[1] = 0.0
+        slerp = _rail_slerp(dp1, dp2, y_weight)
+        result = _rail_vadd(slerp, centre)
+        sn = _rail_vnorm(slerp)
+        cross = _rail_vcross(sn, _rail_vnorm(_rail_vsub(dp1, dp2)))
+        return _rail_vadd(result, _rail_vmul(sn, -x_pos if cross[1] >= 0.0 else x_pos))
+    pos_diff = _rail_vsub(dest, origin)
+    pos = _rail_vadd(origin, _rail_vmul(pos_diff, y_weight))
+    perp = _rail_vnorm(_rail_vcross(pos_diff, [0.0, 1.0, 0.0]))
+    return _rail_vadd(pos, _rail_vmul(perp, x_pos))
+
+
 def decode_text_file(data: bytes) -> list[str]:
     if len(data) < 16:
         return []
@@ -574,6 +713,10 @@ def main() -> None:
     t3_narc = ndspy.narc.NARC(rom.getFileByName('a/0/0/3'))
     n091 = ndspy.narc.NARC(rom.getFileByName('a/0/9/1'))
     n092 = ndspy.narc.NARC(rom.getFileByName('a/0/9/2'))
+    rail_narc = ndspy.narc.NARC(rom.getFileByName('a/0/7/8'))
+    nogrid_narc = ndspy.narc.NARC(rom.getFileByName('a/1/1/0'))
+    n_rail_files = len(rail_narc.files) // 2
+    _rail_cache: dict[int, dict | None] = {}
     op_fmts = load_op_fmts()
     pins_only = '--pins-only' in sys.argv
 
@@ -854,6 +997,35 @@ def main() -> None:
         if z >= n_zones:
             return 0xFFFF
         return struct.unpack_from('<H', zdata, z * 48 + 22)[0]
+
+    def _zone_rail(z: int) -> dict | None:
+        """Return the parsed RailSystem file for a nogrid zone, if it has one."""
+        if z >= n_zones:
+            return None
+        nogrid_id = struct.unpack_from('<H', zdata, z * 48 + 44)[0]
+        if nogrid_id >= len(nogrid_narc.files):
+            return None
+        rail_id = struct.unpack_from('<H', bytes(nogrid_narc.files[nogrid_id]), 0)[0]
+        if rail_id == 0xFFFF or rail_id >= n_rail_files:
+            return None
+        if rail_id not in _rail_cache:
+            tm_id = n_rail_files + rail_id
+            if tm_id >= len(rail_narc.files):
+                _rail_cache[rail_id] = None
+            else:
+                _rail_cache[rail_id] = _parse_rail_file(bytes(rail_narc.files[rail_id]), bytes(rail_narc.files[tm_id]))
+        return _rail_cache[rail_id]
+
+    def _gear_station_rail_tile(line_id: int, front: float, side: float) -> tuple[float, float, float] | None:
+        """Convert a Gear Station rail warp into guide tile coords (gx, gz, gy)."""
+        rail = _zone_rail(66)
+        if not rail:
+            return None
+        world = _rail_world_pos(rail, int(line_id), float(front), float(side))
+        if world is None:
+            return None
+        # Rail world is 0–512; guide tiles use gx = world/16 - 0.5.
+        return (world[0] / 16.0 - 0.5, world[2] / 16.0 - 0.5, float(world[1]))
 
     def _quick_scan_zone(z: int) -> dict:
         out = {'tr': 0, 'tr_names': [], 'it': [], 'hi': [], 'gf': 0, 'st': 0, 'heal': False, 'center': False, 'gate': False, 'warps': [], 'is_ext': False, 'pname': '', 'renderable': False}
@@ -1180,7 +1352,10 @@ def main() -> None:
                 break
             _dzn, _dwp, _u4, _tr, _isr, _u = WARP_STRUCT.unpack_from(_ed, _pos)
             _pos += 20
-            if _isr or _dzn == 0xFFFF or _dzn >= n_zones or _dzn == z:
+            if _dzn == 0xFFFF or _dzn >= n_zones or _dzn == z:
+                continue
+            # Marine Tube is a rail-only connector between the Undella and Humilau gates.
+            if _isr and z != 464:
                 continue
             dests.append(_dzn)
         return dests
@@ -1605,7 +1780,26 @@ def main() -> None:
                         break
                     dzn, _dwp, _u4, _tr, is_r, u = WARP_STRUCT.unpack_from(ed, pos)
                     pos += 20
-                    if is_r or dzn == 0xFFFF or dzn >= n_zones or dzn == zid:
+                    if is_r:
+                        if zid != 66:
+                            continue
+                        line_id, front, _side_raw, warp_w, warp_h, _cs = struct.unpack_from('<6H', u)
+                        # Pin the warp centre. Platform warps are 3 tiles wide on the outer ring.
+                        side = max(0.0, (warp_w - 1) * 0.5)
+                        front_c = float(front) + max(0.0, (warp_h - 1) * 0.5)
+                        if dzn == 0xFFFF:
+                            # South Nimbasa stairs run past the framed canvas; pin the visible flight.
+                            line_id, front_c, side = 4, 3.0, 0.5
+                            dzn = 62
+                        wpt = _gear_station_rail_tile(line_id, front_c, side)
+                        if wpt is None:
+                            continue
+                        if dzn == 62:
+                            warp_groups[('→ Nimbasa City', 62)].append(wpt)
+                        elif dzn in _GEAR_STATION_WARP_LABELS:
+                            warp_groups[(_GEAR_STATION_WARP_LABELS[dzn], dzn)].append(wpt)
+                        continue
+                    if dzn == 0xFFFF or dzn >= n_zones or dzn == zid:
                         continue
                     wx_px, wy_px, wz_px, _ww, _wh, _u0a = struct.unpack_from('<6H', u)
                     if wx_px == 0 and wz_px >= 60000:
@@ -1933,13 +2127,16 @@ def main() -> None:
         if px_min > px_max:
             px_min, px_max, pz_min, pz_max = ch_x_min, ch_x_max, ch_z_min, ch_z_max
 
-        # Include all in-chunk pin coords inside bounding box
-        for rp in raw_pins:
-            if ch_x_min - 2 <= rp['gx'] <= ch_x_max + 2 and ch_z_min - 2 <= rp['gz'] <= ch_z_max + 2:
-                px_min = min(px_min, int(math.floor(rp['gx'])))
-                px_max = max(px_max, int(math.ceil(rp['gx'])))
-                pz_min = min(pz_min, int(math.floor(rp['gz'])))
-                pz_max = max(pz_max, int(math.ceil(rp['gz'])))
+        # Include all in-chunk pin coords inside bounding box.
+        # Gear Station's NG hall already frames the full 32×32 tile square; the south
+        # Nimbasa stair pin sits just past tile 31 and must not reframe the atlas card.
+        if zid != 66:
+            for rp in raw_pins:
+                if ch_x_min - 2 <= rp['gx'] <= ch_x_max + 2 and ch_z_min - 2 <= rp['gz'] <= ch_z_max + 2:
+                    px_min = min(px_min, int(math.floor(rp['gx'])))
+                    px_max = max(px_max, int(math.ceil(rp['gx'])))
+                    pz_min = min(pz_min, int(math.floor(rp['gz'])))
+                    pz_max = max(pz_max, int(math.ceil(rp['gz'])))
 
         low_t = title.lower()
         is_dark_interior = (

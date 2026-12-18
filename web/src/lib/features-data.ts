@@ -1,6 +1,6 @@
 /**
  * Player-facing Features catalog for Boundless Black 2 Enhanced & Redux.
- * Sections cover Enhanced, Redux, and New 3DS.
+ * Opens with the Boundless Black 2 foundation note, then Enhanced, Redux, and New 3DS.
  * Rendered by FeaturesView.svelte and checked by web/tests/features.test.ts.
  */
 
@@ -39,6 +39,23 @@ export interface FeatureGroup {
   tone: FeatureTone;
   entries: Array<FeatureEntry>;
 }
+
+export const FEATURES_BASE_NOTE = {
+  kicker: 'Foundation · Boundless Black 2 v1.1.0',
+  headline: 'Includes every Boundless Black 2 feature',
+  headerLead: 'Includes every Boundless Black 2 feature.',
+  summary:
+    'Enhanced, Redux, and the New 3DS port all start from magickappy’s Boundless Black 2. Gens 1–9, Mega Evolution, Johto as a second region, DexNav, Following Pokémon, Global EXP Share, and the rest of the original hack stay in every build. The cards below are what this project adds on top.',
+  href: 'https://magickappy.github.io/boundless-black-2/',
+  linkLabel: 'Boundless Black 2 features',
+  stackAria: 'How this project layers on Boundless Black 2',
+  stack: [
+    { name: 'Boundless Black 2', hint: 'Original hack' },
+    { name: 'Enhanced', hint: 'QoL and battle tools' },
+    { name: 'Redux', hint: 'Balance overhaul' },
+    { name: 'New 3DS', hint: 'Widescreen presentation' },
+  ],
+} as const;
 
 export const FEATURES_START_NOTE = {
   headline: 'Start a fresh save for Redux',

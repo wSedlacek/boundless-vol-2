@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { t } from '$lib/i18n';
+  import { FEATURES_BASE_NOTE } from '../lib/features-data';
   let { page, children }: { page: string; children?: Snippet } = $props();
 </script>
 
@@ -73,6 +74,7 @@
       {t('features.title')}
     </h1>
     <p class="feat-sub">
+      {FEATURES_BASE_NOTE.headerLead}
       <b>Enhanced</b> for UI polish and QoL on the vanilla Boundless curve;
       <b>Redux</b> for difficulty and the balance overhaul (new save);
       <b>New 3DS</b> for widescreen, 60 FPS, stereo 3D, and HOME Menu CIA presentation.

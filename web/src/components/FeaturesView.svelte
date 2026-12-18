@@ -5,7 +5,7 @@
   import { Button } from '$lib/components/ui/button';
   import { Card } from '$lib/components/ui/card';
   import { onMount } from 'svelte';
-  import { FEATURE_GROUPS, FEATURES_START_NOTE } from '../lib/features-data';
+  import { FEATURE_GROUPS, FEATURES_BASE_NOTE, FEATURES_START_NOTE } from '../lib/features-data';
   import { getLang } from '../lib/i18n';
 
   const lang = $derived(getLang());
@@ -140,6 +140,53 @@
       <span>{totalFeatures} feature cards</span>
     </p>
   </DirectoryHeader>
+
+  <Card
+    role="article"
+    id="features-base"
+    class="feat-base-card relative rounded-[14px] py-4.5 px-5 flex flex-col gap-3.5"
+    aria-labelledby="feat-base-heading"
+  >
+    <div class="feat-note-head">
+      <span
+        class="feat-base-icon w-9.5 h-9.5 rounded-[10px] shrink-0 inline-flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <span aria-hidden="true" class="ui-ic icon-[lucide--layers]"></span>
+      </span>
+      <div>
+        <div class="feat-base-kicker text-[10px] font-black tracking-[0.09em] uppercase">
+          {FEATURES_BASE_NOTE.kicker}
+        </div>
+        <h2 id="feat-base-heading" class="feat-base-title">{FEATURES_BASE_NOTE.headline}</h2>
+      </div>
+    </div>
+
+    <p class="feat-base-body m-0 text-[12.8px] leading-[1.56]">{FEATURES_BASE_NOTE.summary}</p>
+
+    <ol class="feat-base-stack" aria-label={FEATURES_BASE_NOTE.stackAria}>
+      {#each FEATURES_BASE_NOTE.stack as step (step.name)}
+        <li class="feat-base-step">
+          <span class="feat-base-step-name">{step.name}</span>
+          <span class="feat-base-step-hint">{step.hint}</span>
+        </li>
+      {/each}
+    </ol>
+
+    <div class="feat-base-bar">
+      <Button
+        variant="outline"
+        size="auto"
+        class="feat-base-link"
+        href={FEATURES_BASE_NOTE.href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span aria-hidden="true" class="ui-ic icon-[lucide--external-link]"></span>
+        <span>{FEATURES_BASE_NOTE.linkLabel}</span>
+      </Button>
+    </div>
+  </Card>
 
   <nav class="feat-jump min-w-0 border-b border-border" aria-label="Features Sections">
     <div

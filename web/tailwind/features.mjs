@@ -6,6 +6,35 @@ export default [
   ['.feat-sub', '[margin:2px_0_0] text-[13.5px] text-muted-foreground leading-[1.55] text-pretty'],
   ['.feat-meta-dot', 'text-slate-300'],
 
+  // Boundless Black 2 foundation
+  [
+    '.feat-base-card',
+    '[background:linear-gradient(135deg,_#fffbeb_0%,_#ffffff_52%,_#f8fafc_100%)] [border:1px_solid_rgba(180,_83,_9,_0.38)] [box-shadow:0_4px_16px_rgba(146,_64,_14,_0.07)]',
+  ],
+  ['.feat-base-icon', 'bg-amber-100 [border:1px_solid_rgba(180,_83,_9,_0.38)] text-amber-800'],
+  ['.feat-base-icon .ui-ic', 'w-[19px] h-[19px]'],
+  ['.feat-base-kicker', 'text-amber-800'],
+  ['.feat-base-title', '[margin:2px_0_0] text-[16.5px] font-black text-slate-900 tracking-[-0.01em]'],
+  ['.feat-base-body', 'text-slate-700'],
+  ['.feat-base-stack', 'm-0 p-0 list-none flex flex-wrap items-stretch gap-y-2 gap-x-4'],
+  [
+    '.feat-base-step',
+    'flex flex-col gap-0.5 min-w-[8.5rem] flex-1 py-2 px-2.5 rounded-[10px] bg-white/80 [border:1px_solid_rgba(180,_83,_9,_0.2)]',
+  ],
+  ['.feat-base-step-name', 'text-[12.5px] font-black text-slate-900 tracking-[-0.01em]'],
+  ['.feat-base-step-hint', 'text-[11px] font-semibold text-slate-500 leading-[1.3]'],
+  [
+    '.feat-base-step + .feat-base-step',
+    'relative before:absolute before:-left-[11px] before:top-1/2 before:-translate-y-1/2 before:text-amber-700 before:font-black before:content-["→"]',
+  ],
+  ['.feat-base-bar', 'flex flex-wrap items-center gap-2'],
+  [
+    '.feat-base-link',
+    'inline-flex items-center gap-1.5 h-8 py-0 px-3 rounded-[9px] [border:1px_solid_rgba(180,_83,_9,_0.38)] bg-white text-amber-900 text-[12.5px] font-extrabold no-underline',
+  ],
+  ['.feat-base-link .ui-ic', 'w-[13px] h-[13px] text-amber-800'],
+  ['.feat-base-link:hover', 'bg-amber-50 border-amber-700 text-amber-950'],
+
   // Prominent New-Save Callout
   ['.feat-note-head', 'flex items-center gap-3'],
   ['.feat-note-icon .ui-ic', 'w-[19px] h-[19px]'],
@@ -97,6 +126,24 @@ export default [
 
   // ========================================================================= Dark Mode (OLED Monochrome + Sky Accents) =========================================================================
   ['html[data-theme="dark"] .feat-kicker', 'text-sky-400'],
+  [
+    'html[data-theme="dark"] .feat-base-card',
+    '[background:linear-gradient(135deg,_rgba(251,_191,_36,_0.1)_0%,_#101015_55%,_#0c0c10_100%)] [border-color:rgba(251,_191,_36,_0.34)] [box-shadow:0_6px_24px_rgba(0,_0,_0,_0.45)]',
+  ],
+  [
+    'html[data-theme="dark"] .feat-base-icon',
+    '[background:rgba(251,_191,_36,_0.14)] [border-color:rgba(251,_191,_36,_0.38)] text-amber-300',
+  ],
+  ['html[data-theme="dark"] .feat-base-kicker', 'text-amber-300'],
+  ['html[data-theme="dark"] .feat-base-title', 'text-zinc-50'],
+  ['html[data-theme="dark"] .feat-base-body', 'text-zinc-400'],
+  ['html[data-theme="dark"] .feat-base-step', 'bg-[#14141a] [border-color:#3a3424]'],
+  ['html[data-theme="dark"] .feat-base-step-name', 'text-zinc-50'],
+  ['html[data-theme="dark"] .feat-base-step-hint', 'text-zinc-500'],
+  ['html[data-theme="dark"] .feat-base-step + .feat-base-step', 'before:text-amber-300'],
+  ['html[data-theme="dark"] .feat-base-link', 'bg-[#14141a] [border-color:rgba(251,_191,_36,_0.34)] text-amber-200'],
+  ['html[data-theme="dark"] .feat-base-link .ui-ic', 'text-amber-300'],
+  ['html[data-theme="dark"] .feat-base-link:hover', 'bg-[#1c1c24] text-amber-100'],
   ['html[data-theme="dark"] .feat-meta', 'text-zinc-500'],
   ['html[data-theme="dark"] .feat-meta-dot', 'text-zinc-700'],
   [
@@ -198,7 +245,9 @@ export default [
     [
       ['.feat-title', 'text-[22px]'],
       ['.feat-sub', 'text-[12.2px]'],
-      ['.feat-section, .feat-note-card', 'p-3.5 rounded-[12px]'],
+      ['.feat-section, .feat-note-card, .feat-base-card', 'p-3.5 rounded-[12px]'],
+      ['.feat-base-step + .feat-base-step', 'before:hidden'],
+      ['.feat-base-step', 'min-w-[calc(50%-0.25rem)]'],
       ['.feat-card', '[padding:14px_14px_13px]'],
       ['.feat-card-hd', 'gap-y-[5px] gap-x-2'],
       ['.feat-sec-icon', 'hidden'],
