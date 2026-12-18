@@ -280,6 +280,27 @@ try {
       await page.waitForFunction(sectionInView, id);
     }
 
+    // Long route titles must wrap on phones instead of one cramped edge-to-edge line.
+    if (width <= 720) {
+      await page.goto('/#zone-44602');
+      await page.locator('#zone-44602 .rs-title').waitFor();
+      const title = await page.locator('#zone-44602 .rs-title').evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const parent = el.closest('.rs-hdr')?.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          lines: Math.round(box.height / Number.parseFloat(style.lineHeight)),
+          whiteSpace: style.whiteSpace,
+          overflows: parent ? box.right > parent.right + 1 : false,
+        };
+      });
+      assert.equal(title.whiteSpace, 'normal', `${width}px route title white-space`);
+      assert.equal(title.overflows, false, `${width}px route title overflows header`);
+      if (width <= 430) {
+        assert.ok(title.lines >= 2, `${width}px route title should wrap (${title.lines} lines)`);
+      }
+    }
+
     // Tall chapter maps must fit even when the toolbar leaves little vertical space.
     if (width <= 720 || width === 1280) {
       if (width === 720) {

@@ -435,7 +435,7 @@ export default [
   ],
   [
     '.ki-tip-title',
-    'm-0 text-[15px] font-black text-slate-900 leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis min-w-0',
+    'm-0 text-[15px] font-black text-slate-900 leading-[1.25] whitespace-normal text-balance [overflow-wrap:anywhere] min-w-0',
   ],
   ['.ki-tip-list', 'm-0 pl-[17px] flex flex-col gap-1 text-[12.2px] text-slate-700 leading-[1.48]'],
   ['.ki-tip-list b', 'text-slate-900'],
@@ -569,11 +569,11 @@ export default [
   ['.area-deferred', 'bg-slate-50 [border-style:dashed]'],
   [
     '.area-hdr',
-    'flex justify-between items-center flex-nowrap [border-bottom:1px_solid_var(--line)] pb-1.5 mb-[9px] gap-1.5',
+    'flex justify-between items-start flex-nowrap [border-bottom:1px_solid_var(--line)] pb-1.5 mb-[9px] gap-1.5',
   ],
   [
     '.area-title',
-    'font-extrabold text-[14px] [color:var(--navy)] min-w-0 whitespace-nowrap overflow-hidden text-ellipsis',
+    'font-extrabold text-[14px] leading-snug [color:var(--navy)] min-w-0 whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   ['.area-id', 'text-[10.5px] text-slate-500 [font-family:ui-monospace,_monospace] whitespace-nowrap shrink-0'],
   [
@@ -740,7 +740,10 @@ export default [
   ],
   ['.sc-hdr.is-stuck', '[border-bottom-color:#cbd5e1]'],
   ['.sc-kicker', 'text-[10px] font-black uppercase tracking-[.06em]'],
-  ['.sc-title', 'my-0.5 mx-0 text-[15.5px] font-black text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis'],
+  [
+    '.sc-title',
+    'my-0.5 mx-0 text-[15.5px] font-black text-slate-900 leading-snug whitespace-normal text-balance [overflow-wrap:anywhere]',
+  ],
   ['.sc-loc', 'text-[11.5px] font-bold text-slate-600'],
   [
     '.sc-rew',
@@ -751,7 +754,10 @@ export default [
     '.gym-lead-card',
     'bg-[#fff7ed] [border:1px_solid_#fdba74] [border-left:5px_solid_#ea580c] rounded-[0_9px_9px_0] py-[11px] px-3.5 [margin:12px_0_8px] overflow-clip',
   ],
-  ['.gym-lead-hdr', 'text-[13px] font-black text-[#9a3412] mb-1.5 whitespace-nowrap overflow-hidden text-ellipsis'],
+  [
+    '.gym-lead-hdr',
+    'text-[13px] font-black text-[#9a3412] mb-1.5 leading-snug whitespace-normal text-balance [overflow-wrap:anywhere]',
+  ],
   [
     '.gym-lead-note',
     'bg-amber-100 [border:1px_solid_#f59e0b] rounded-[6px] py-1.5 px-2.5 text-[12px] text-amber-900 mb-2 font-semibold',
@@ -820,7 +826,7 @@ export default [
   ],
   [
     '.mb-title',
-    '[margin:0_0_2px] text-[22px] font-black text-slate-900 leading-[1.14] whitespace-nowrap overflow-hidden text-ellipsis',
+    '[margin:0_0_2px] text-[22px] font-black text-slate-900 leading-[1.2] whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   ['.mb-sub', 'text-[13px] font-extrabold text-amber-700 leading-[1.3] mb-[3px] text-balance'],
   ['.mb-loc', 'text-[11.5px] font-bold text-slate-600 leading-[1.3]'],
@@ -871,7 +877,7 @@ export default [
   ],
   [
     '.mp-title',
-    '[margin:0_0_3px] text-[26px] font-black text-slate-900 tracking-[-.01em] leading-[1.12] whitespace-nowrap overflow-hidden text-ellipsis',
+    '[margin:0_0_3px] text-[26px] font-black text-slate-900 tracking-[-.01em] leading-[1.18] whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   ['.mp-epithet', 'text-[13.5px] font-extrabold text-amber-700 tracking-[.01em] mb-[5px] leading-[1.3]'],
   ['.mp-meta-line', 'text-[12px] font-bold text-slate-600 leading-[1.35]'],
