@@ -86,7 +86,7 @@
     w().closeAllTopMenus?.();
 
     if (typeof w().setGuideView === 'function') {
-      w().setGuideView('guide');
+      w().setGuideView('guide', appState.view === 'guide' ? 'top' : undefined);
     }
   }
 

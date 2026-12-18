@@ -23,6 +23,8 @@
 
     if (view === 'profile') {
       w().setGuideView('profile', 'profile');
+    } else if (view === 'guide' && appState.view === 'guide') {
+      w().setGuideView('guide', 'top');
     } else {
       w().setGuideView(view);
     }

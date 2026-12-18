@@ -5009,7 +5009,14 @@ export function mountGuideEngine() {
         } else if (kind === 'interior' && p.iz) {
           sub = `${p.s ? p.s + ' · ' : ''}Go →`;
         } else if (kind === 'warp') {
-          sub = p.iz ? 'Open gate map →' : 'Back to map →';
+          const warpTarget = p.th || (p.tz ? `zone-${p.tz}` : '');
+          if (p.iz) {
+            sub = 'Open gate map →';
+          } else if (warpTarget && warpTarget !== `zone-${m.pz}`) {
+            sub = p.tl ? `Jump to ${p.tl} →` : 'Jump to map →';
+          } else {
+            sub = 'Back to map →';
+          }
         } else if (kind === 'later') {
           sub = `Requires ${p.hm || 'HM'}${p.hc ? ` · Unlocks ${p.hc}` : ''}`;
         } else if (kind === 'postgame') {

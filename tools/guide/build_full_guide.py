@@ -3770,7 +3770,11 @@ def main() -> None:
                                 break
                             dzn, _dwp, _u4, _tr, is_r, _u = w_struct.unpack_from(ed, pos)
                             pos += 20
-                            if is_r or dzn == 0xFFFF or dzn >= n_zones_w:
+                            # Marine Tube (464) only has rail warps to the Undella and Humilau gates.
+                            # Keep those hops so each Bridge Gate exit can land on the far city map.
+                            if dzn == 0xFFFF or dzn >= n_zones_w:
+                                continue
+                            if is_r and z != 464:
                                 continue
                             dpid = struct.unpack_from('<H', zdata_w, dzn * 48 + 26)[0] & 0x3FF
                             dpname = places_w[dpid] if dpid < len(places_w) else ''

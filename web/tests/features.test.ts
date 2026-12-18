@@ -4,7 +4,7 @@ import mobRules from '../tailwind/mobile.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
-import { ALL_FEATURES_FLAT, FEATURE_GROUPS, FEATURES_START_NOTE } from '../src/lib/features-data';
+import { ALL_FEATURES_FLAT, FEATURE_GROUPS, FEATURES_BASE_NOTE, FEATURES_START_NOTE } from '../src/lib/features-data';
 import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
 
@@ -54,6 +54,15 @@ describe('Features page completeness', () => {
 
     expect(FEATURES_START_NOTE.headline.toLowerCase()).toContain('fresh save');
     expect(FEATURES_START_NOTE.summary.toLowerCase()).toContain('new');
+    expect(FEATURES_BASE_NOTE.headline.toLowerCase()).toContain('every boundless black 2 feature');
+    expect(FEATURES_BASE_NOTE.headerLead.toLowerCase()).toContain('every boundless black 2 feature');
+    expect(FEATURES_BASE_NOTE.href).toBe('https://magickappy.github.io/boundless-black-2/');
+    expect(FEATURES_BASE_NOTE.stack.map((step) => step.name)).toEqual([
+      'Boundless Black 2',
+      'Enhanced',
+      'Redux',
+      'New 3DS',
+    ]);
 
     const enhanced = FEATURE_GROUPS.find((g) => g.id === 'enhanced');
     const n3ds = FEATURE_GROUPS.find((g) => g.id === '3ds');
@@ -145,6 +154,8 @@ describe('Features page completeness', () => {
   it('wires features view routing, Footer link, CSS view guards, and Universal Search', () => {
     const layoutSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/routes/layout.svelte'), 'utf8');
     const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf8');
+    const featuresView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/FeaturesView.svelte'), 'utf8');
+    const directoryHeader = fs.readFileSync(path.join(WEB_ROOT, 'src/components/DirectoryHeader.svelte'), 'utf8');
     const guideEngine = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/guide-engine.js'), 'utf8');
     const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
     const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
@@ -154,6 +165,9 @@ describe('Features page completeness', () => {
 
     expect(layoutSvelte).toContain('id="view-features"');
     expect(layoutSvelte).toContain('<FeaturesView />');
+    expect(featuresView).toContain('id="features-base"');
+    expect(featuresView).toContain('FEATURES_BASE_NOTE.href');
+    expect(directoryHeader).toContain('FEATURES_BASE_NOTE.headerLead');
     expect(footerSvelte).toContain("goView('features')");
     expect(footerSvelte).toContain("t('nav.features')");
     expect(guideEngine).toContain("id === 'vol-features'");
