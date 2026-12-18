@@ -39,7 +39,10 @@ export const LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
 ];
 
 export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
-  if (diff === 'easy') return null;
+  if (diff === 'easy') {
+    return null;
+  }
+
   return diff === 'challenge' ? row.challenge : row.normal;
 }
 
@@ -54,40 +57,72 @@ export function activeCapIndex(p: {
   redDefeated: boolean;
 }): number {
   const ids = LEVEL_CAP_ROWS.map((r) => r.id);
-  if (p.redDefeated) return -1;
-  if (p.johtoLeague) return ids.indexOf('p-red');
+
+  if (p.redDefeated) {
+    return -1;
+  }
+
+  if (p.johtoLeague) {
+    return ids.indexOf('p-red');
+  }
+
   if (p.firstLeague) {
     let jb = 0;
-    for (let b = 0; b < 8; b++) if (p.johtoBadgeMask & (1 << b)) jb++;
-    if (jb < 8) return ids.indexOf(`j-${jb}`);
+
+    for (let b = 0; b < 8; b++) {
+      if (p.johtoBadgeMask & (1 << b)) {
+        jb++;
+      }
+    }
+
+    if (jb < 8) {
+      return ids.indexOf(`j-${jb}`);
+    }
+
     return ids.indexOf(p.johtoVictoryRoadDone ? 'j-league' : 'j-vr');
   }
+
   for (let b = 0; b < 8; b++) {
-    if (!(p.unovaBadgeMask & (1 << b))) return b;
+    if (!(p.unovaBadgeMask & (1 << b))) {
+      return b;
+    }
   }
+
   return ids.indexOf(p.ghetsisDefeated ? 'u-league' : 'u-ghetsis');
 }
 
 // Keep in sync with kAct2Gyms and the Black Tower clamp in difficulty_rules.c.
 // The level delta applies to every party slot, preserving the gap from the ace.
-const ACT_II_GROUPS = [
-  [1023, 1027, 78], [1084, 1086, 72], [1104, 1108, 74], [1137, 1141, 78],
-  [1148, 1153, 76], [1208, 1213, 80], [1244, 1244, 80],
+const ACT_II_GROUPS: [number, number, number][] = [
+  [1023, 1027, 78],
+  [1084, 1086, 72],
+  [1104, 1108, 74],
+  [1137, 1141, 78],
+  [1148, 1153, 76],
+  [1208, 1213, 80],
+  [1244, 1244, 80],
 ];
 
 export function trainerStages(tid: number, mode: CapDifficulty) {
   const tower = (tid >= 183 && tid <= 202) || tid === 504 || tid === 505;
-  if (tower && mode !== 'easy') return [...LEVEL_CAP_ROWS.filter(r => r.region !== 'Unova'),
-    { id: 'clear', label: 'After Red', normal: 100, challenge: 100 }];
+  if (tower && mode !== 'easy')
+    return [
+      ...LEVEL_CAP_ROWS.filter((r) => r.region !== 'Unova'),
+      { id: 'clear', label: 'After Red', normal: 100, challenge: 100 },
+    ];
   return ACT_II_GROUPS.some(([lo, hi]) => tid >= lo && tid <= hi)
-    ? LEVEL_CAP_ROWS.filter(r => /^j-[3-7]$/.test(r.id)) : [];
+    ? LEVEL_CAP_ROWS.filter((r) => /^j-[3-7]$/.test(r.id))
+    : [];
 }
 
 export function trainerLevel(tid: number, level: number, delta: number, mode: CapDifficulty, stage = '') {
   const base = level + (mode === 'challenge' ? delta : mode === 'easy' ? -delta : 0);
-  const row = trainerStages(tid, mode).find(r => r.id === stage);
+  const row = trainerStages(tid, mode).find((r) => r.id === stage);
   const group = ACT_II_GROUPS.find(([lo, hi]) => tid >= lo && tid <= hi);
-  const scaled = !row ? base : group ? base + row.normal - group[2]
-    : Math.min(base, mode === 'challenge' ? row.challenge : row.normal);
+  const scaled = !row
+    ? base
+    : group
+      ? base + row.normal - group[2]
+      : Math.min(base, mode === 'challenge' ? row.challenge : row.normal);
   return Math.max(1, Math.min(100, scaled));
 }

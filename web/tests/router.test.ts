@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   isGuideScrollAnchor,
   isNonGuidePath,
@@ -22,23 +24,43 @@ describe('router: pathname routes', () => {
     expect(pathForRoute({ view: 'profile', tool: 'sync' })).toBe('/tools/sync');
     expect(pathForRoute({ view: 'profile', tool: 'calc' })).toBe('/tools/calc');
     expect(pathForRoute({ view: 'ref', page: 'app-tms' })).toBe('/ref/app-tms');
-    expect(pathForRoute({ view: 'ref', page: 'app-grottos', anchor: 'grotto-5' })).toBe(
-      '/ref/app-grottos#grotto-5',
-    );
+    expect(pathForRoute({ view: 'ref', page: 'app-grottos', anchor: 'grotto-5' })).toBe('/ref/app-grottos#grotto-5');
+  });
+
+  test('Trainer Profile and unknown tool paths never fall through to LiveSync', () => {
+    expect(routeFromViewTarget('profile')).toEqual({ view: 'profile', tool: 'profile' });
+    expect(pathForRoute({ view: 'profile' })).toBe('/tools/profile');
+
+    for (const pathname of ['/tools/unknown', '/tools/sync/other', '/tools/constructor']) {
+      expect(parseLocation({ pathname, hash: '', search: '' })).toEqual({ view: 'profile', tool: 'all' });
+    }
   });
 
   test('every tool page has a unique /tools/:id path', () => {
     const paths = new Set<string>();
+
     for (const page of TOOL_PAGES) {
       expect(page.path).toBe(`/tools/${page.id}`);
       expect(pathForToolPage(page.id)).toBe(page.path);
       expect(paths.has(page.path)).toBe(false);
+
       paths.add(page.path);
+
       expect(parseLocation({ pathname: page.path, hash: '', search: '' })).toEqual({
         view: 'profile',
         tool: page.id,
       });
     }
+  });
+
+  test('navigation leaves scroll and animation to the live destination', () => {
+    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/router.ts'), 'utf8');
+    expect(src).toContain('opts.viewTransition ?? false');
+    // Guide-engine must not nest a second VT when syncing the URL after paint.
+    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    expect(engine).toContain('viewTransition: false');
+    expect(engine).not.toContain('_viewPaintVt');
+    expect(engine).not.toContain('revealRoute(destination)');
   });
 
   test('parseLocation reads pathname + optional scroll hash', () => {

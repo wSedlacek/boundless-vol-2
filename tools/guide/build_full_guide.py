@@ -104,6 +104,8 @@ guide_content = importlib.util.module_from_spec(_gc_spec)
 _gc_spec.loader.exec_module(guide_content)
 CHAPTER_WALKTHROUGHS = guide_content.CHAPTER_WALKTHROUGHS
 CHAPTER_GIFT_PAGES = guide_content.CHAPTER_GIFT_PAGES
+from tools.guide.castelia_map import COLORS as CASTELIA_COLORS, render_castelia  # noqa: E402
+from tools.guide.special_spreads import build_special_spread_plan  # noqa: E402
 CHAPTER_STORY_DOSSIERS = guide_content.CHAPTER_STORY_DOSSIERS
 POST_GYM_WALKTHROUGHS = guide_content.POST_GYM_WALKTHROUGHS
 GYM_INTERIOR_TRAINERS = guide_content.GYM_INTERIOR_TRAINERS
@@ -618,10 +620,11 @@ UNOVA_CHAPTERS = [
         'title': 'Aspertia City to Floccesy Ranch',
         'subtitle': 'Starting Your Unova Journey & Challenging Cheren',
         'prose': (
-            'Your journey begins in Aspertia City with your choice of Snivy, Tepig, or Oshawott. Explore Route 19, '
-            'Route 20, and Floccesy Ranch before returning to challenge Aspertia Gym. Poké Balls cost just ₽100 and '
-            'Repels ₽10, so catch widely early on: Riolu (which learns Force Palm at Lv 13), Machop, Rookidee, and '
-            'Electric Surge Mareep can all join your squad before Cheren.'
+            (
+                'You can catch a Fighting type before your first Gym battle, whichever starter you choose. Look for Machop or '
+                'Riolu at Floccesy Ranch. Riolu learns Force Palm at Lv 13, right at Cheren’s cap. On the way there, check '
+                'Route 20 for Rookidee and Mareep with Electric Surge.'
+            )
         ),
         'objectives': [
             'Claim your starter in Aspertia City, defeat Rival Hugh (Lv 8), and gather early berries on Route 19.',
@@ -652,9 +655,11 @@ UNOVA_CHAPTERS = [
         'title': 'Castelia City, Sewers & Relic Passage',
         'subtitle': 'Mega Evolution Debut vs. Burgh’s Mega Scizor',
         'prose': (
-            'Castelia City opens Unova’s first major metropolitan hub: Castelia Sewers, Relic Passage, and Castelia '
-            'Park. Grab Safety Goggles in Castelia Sewers to ignore Vivillon’s Sleep Powder, and prepare for Burgh’s '
-            'Sticky Web + Mega Scizor debut. Defeating Burgh awards your first Mega Stone—Scizorite!'
+            (
+                'Pick up the Safety Goggles in Castelia Sewers before you head back to the Gym. They’ll keep Vivillon’s Sleep '
+                'Powder from costing you a turn. Burgh also sets Sticky Web, so plan for a slower team by the time Mega '
+                'Scizor comes out. Win and you’ll take home your first Mega Stone, Scizorite.'
+            )
         ),
         'objectives': [
             'Team up with Hugh in Castelia Sewers and grab Safety Goggles + the early Fire Stone pickup.',
@@ -668,10 +673,11 @@ UNOVA_CHAPTERS = [
         'title': 'Route 4, Desert Resort, Relic Castle & Nimbasa',
         'subtitle': 'Shutting Down Electric Terrain & Volt Switch Chains',
         'prose': (
-            'North of Castelia, Colress tests you on Route 4 (Lv 26) before Desert Resort, Relic Castle, and '
-            'Route 16 open up. Ground-types short-circuit Elesa’s Pincurchin Electric Terrain + Volt Switch pivot '
-            'engine: Intimidate Krokorok, Levitate Vibrava (which evolves right at Lv 30), and Gligar are '
-            'all native to the desert, while Nimbasa’s PokéMart unlocks ₽10,000 Ability Capsules and ₽200 Shards.'
+            (
+                'Colress is waiting on Route 4 with a Lv 26 team. Beyond him, a detour to Desert Resort can save you trouble '
+                'at Nimbasa Gym. Switch a Ground type into Volt Switch and Elesa’s Pokémon has to stay put. Sandile, Trapinch '
+                'and Gligar are all nearby.'
+            )
         ),
         'objectives': [
             'Defeat Colress on Route 4 (Lv 26) and scout Desert Resort & Relic Castle for Sandile, Trapinch, and Gligar.',
@@ -702,10 +708,11 @@ UNOVA_CHAPTERS = [
         'title': 'Route 6, Chargestone Cave & Mistralton City',
         'subtitle': 'Surviving Tailwind Hyper-Offense & Mega Altaria',
         'prose': (
-            'Chargestone Cave evolves Magneton into Magnezone on the spot, and Route 6 / Mistralton Cave offer '
-            'Surf access—with wild Mudkip waiting in the water! Skyla combines Tailwind speed control with '
-            'Skarmory/Talonflame pivots and Mega Altaria—pack Steel/Electric/Rock walls like Magnezone, '
-            'Gigalith, or Mamoswine and use Protect or Ice priority to outlast her Tailwind turns.'
+            (
+                'Bring Magneton to Chargestone Cave and level it up once. You’ll have a Magnezone for Skyla’s Flying types by '
+                'the time you reach Mistralton. When she uses Tailwind, Protect can buy you a turn. An Ice move with priority '
+                'can still go first.'
+            )
         ),
         'objectives': [
             'Navigate Chargestone Cave (3 distinct floors) and evolve Magneton → Magnezone.',
@@ -736,11 +743,11 @@ UNOVA_CHAPTERS = [
         'title': 'Seaside Cave, Route 21 & Humilau City',
         'subtitle': 'Weather Control vs. Marlon’s Swift Swim Rain Core',
         'prose': (
-            'Pass through Marine Tube and Route 21 into Humilau City and Seaside Cave (where wild Piplup awaits!). '
-            'Humilau’s PokéMart stocks ₽10,000 Weather TMs and late-story staples, letting you overwrite '
-            'Marlon’s Drizzle Pelipper + Swift Swim Mega Swampert/Kingdra rain core—or break right through with '
-            'Grass/Electric/Dry Skin/Water Absorb counters. Zinzolin (Lv 52) and the Shadow Triad (Lv 52) also '
-            'wait at the Plasma Frigate dock right at Cap Lv 52.'
+            (
+                'Pelipper brings rain to Marlon’s Gym, and Swift Swim makes Mega Swampert and Kingdra faster in it. You can '
+                'change the weather with a ₽10,000 TM from Humilau or switch into Water attacks with Dry Skin or Water '
+                'Absorb. Keep a Grass move handy for Swampert.'
+            )
         ),
         'objectives': [
             'Clear Seaside Cave and unlock Tier 4 Mart weather & tactical TMs.',
@@ -775,10 +782,11 @@ POSTGAME_CHAPTERS = [
         'title': 'Unova Postgame Sanctuaries & League Rematches',
         'subtitle': 'Eastern Unova, Striaton/Pinwheel/Dreamyard, Static Legendaries & R2 Rematches',
         'prose': (
-            'Becoming Unova Champion opens all remaining eastern Unova sanctuaries—Pinwheel Forest, Dreamyard, '
-            'Striaton, Routes 1–3, Nuvema, Abundant Shrine, Nature Preserve, and Twist Mountain’s depths—alongside '
-            'postgame League Rematches (Shauntal, Grimsley, Marshal, Caitlin R2 at Lv 72; Champion Iris R2 at Lv 74) '
-            'and static Legendaries across Unova’s newly opened postgame routes.'
+            (
+                'You can board the ferry to Johto now, or spend some time back in Unova. For the Ultra Beasts, start in '
+                'Striaton City. For the Distortion World, ride the Brown Line to Anville Town. If you’d like a rematch with '
+                'Iris, the League doors are open again.'
+            )
         ),
         'enc_filter': lambda eid: eid < 145,
         'route_filter': lambda t: t.get('region') == 'Unova' and max(p['level'] for p in t['pokemon']) >= 63,
@@ -790,12 +798,12 @@ POSTGAME_CHAPTERS = [
         'title': 'Johto Act I — Olivine Landing, Cianwood & Ecruteak',
         'subtitle': 'Chuck (66) → Jasmine (68) → Morty (70) & Peaceful Starter Countryside',
         'prose': (
-            'Sail to Olivine City to begin the Johto campaign (Lv 66 → 95)! Follow Johto’s coastal route from '
-            'Olivine across the sea to Cianwood for Chuck (Lv 66), cure Ampharos to face Jasmine (Lv 68), and '
-            'travel north to Ecruteak for Morty (Lv 70). While Johto’s peaceful starter countryside (Routes 29–33, '
-            'Violet, Sprout Tower, Union Cave, Ilex Forest, Slowpoke Well, and Ruins of Alph) is home to young '
-            'wild Pokémon (Lv 8–15) and local beginners like Youngster Joey’s iconic Lv 12 Rattata, Johto’s veteran '
-            'route trainers (Lv 64–88) offer intense battles all the way to Indigo Plateau.'
+            (
+                'Your first stop in Johto is Olivine, but your first Gym battle is across the sea in Cianwood. Visit the '
+                'lighthouse before you sail. After Chuck and Jasmine, follow the road north to Ecruteak for Morty. Keep your '
+                'regular team close even on the early routes. You might meet a Lv 12 Rattata one minute and a veteran Trainer '
+                'with a Lv 64 team the next.'
+            )
         ),
         'enc_filter': lambda eid: eid in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218},
         'route_filter': lambda t: t.get('region') == 'Johto' and (max(p['level'] for p in t['pokemon']) <= 25 or 60 <= max(p['level'] for p in t['pokemon']) <= 70),
@@ -803,18 +811,18 @@ POSTGAME_CHAPTERS = [
     },
     {
         'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–80', 'badge': 'Johto Act II',
-        'title': 'Johto Act II — Open Non-Linear West & East Branches',
+        'title': 'Johto Act II — Two roads from Ecruteak',
         'subtitle': (
             lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
             f"West (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}) & East (Pryce {_tj[1153]} → Clair {_tj[1213]}) · Dynamic Badge Scaling"
         )(),
         'prose': (
             lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
-            f"After Morty’s Fog Badge, Johto opens into two parallel branches you can tackle in either order: "
-            f"sweep west through Violet, Azalea, and Goldenrod (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}), or push "
-            f"east past Lake of Rage, Mahogany Town, Ice Path, and Blackthorn City (Pryce {_tj[1153]} → Clair {_tj[1213]}). "
-            f"All five Act II Gyms and their Gym Trainers dynamically scale across {_tj[1086]} → {_tj[1108]} → {_tj[1153]} → {_tj[1141]} → {_tj[1213]} by badge count, "
-            f"and Team Flare’s Radio Tower takeover unlocks at 7 Johto Badges (Lv 76–{_tj[1213]}, matching Cap {_tj[1213]})."
+            f"After Morty, choose either road out of Ecruteak. The western route takes you to Falkner, Bugsy and Whitney. "
+            f"Head east for Pryce and Clair. You can switch routes along the way. "
+            f"Gym Leaders and their Trainers scale with your badge count, so the five caps rise in the same order either way "
+            f"({_tj[1086]}, {_tj[1108]}, {_tj[1153]}, {_tj[1141]} and {_tj[1213]}). "
+            f"After your seventh Johto Badge, return to Goldenrod. Team Flare has taken over the Radio Tower."
         )(),
         'enc_filter': lambda eid: eid >= 145 and eid not in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218, 185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
         'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 80),
@@ -1889,6 +1897,7 @@ def main() -> None:
     gift_anchor_by_sp: dict[tuple[str, int], str] = {}
     gift_anchors_list_by_sp: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
     _used_gift_ids: set[str] = set()
+    special_spread_plan: dict = {}
     leg_anchor_by_sp: dict[tuple[str, int], str] = {}
     trainer_mon_db: dict[str, dict] = {}
     trainer_meta_db: dict[int, dict] = {}
@@ -2236,6 +2245,7 @@ def main() -> None:
             "oak’s letter": 'Chapter 10 · Postgame (Unova Champion — Professor Oak spawns at Lookout)',
             'prison bottle': 'Chapter 10 · Postgame (Unova Champion — spawns beside Hoopa)',
             'reins of unity': 'Chapter 10 · Postgame (Unova Champion — spawns beside Calyrex)',
+            'rusted sword': 'Chapter 10 · Postgame (Unova Champion — beside Zacian in Pledge Grove)',
         }
         for p in raw_pins:
             pk_cur = p.get('k')
@@ -2755,9 +2765,11 @@ def main() -> None:
                 np['c'] = f'{ic}H{cnts[lk]}' if ok == 'hidden' else f'{ic}{cnts[lk]}'
         return out_p
 
-    # Relocate zones whose meaningful content is Postgame / Endgame (so they never appear early!)
+    # Relocate zones whose chapter in maps_manifest differs from walkthrough chronology.
+    # Pledge Grove: Early Forest wilds belong in Ch. 1 (Floccesy warp); Keldeo/Zacian/Rusted Sword
+    # are tagged postgame by _declutter_map_pins and surface on the Ch. 10 return atlas.
     _MAP_CHAPTER_RELOCATE = {
-        614: 'ch-10',   # Pledge Grove -> Postgame Legendary Hunt (Keldeo Lv 75 & Zacian Lv 75)
+        614: 'ch-1',
         1207: 'ch-13',  # Bell Tower (1F) -> Johto Endgame Climax (5 Kimono Girls, Ho-Oh Lv 88 & AZ Lv 88)
     }
 
@@ -2773,6 +2785,10 @@ def main() -> None:
                 continue
             if zid_raw in _MAP_CHAPTER_RELOCATE:
                 mm['ch'] = _MAP_CHAPTER_RELOCATE[zid_raw]
+            if zid_raw == 614:
+                # Early-chapter framing (postgame Keldeo hunt moves to the Ch. 10 return atlas).
+                mm['subtitle'] = 'Early Forest Clearing west of Floccesy · Wild Grass & Seasonal Pond'
+                mm['enc_title'] = 'Pledge Grove (Early Forest)'
 
             # Split Multi-Part Gated Routes into Literally Cropped Maps, Pins, Trainers & Encounters!
             if zid_raw == 326 and (MAPS_DIR / mm['file']).exists():
@@ -2800,6 +2816,12 @@ def main() -> None:
                 nx0, ny0, nx1, ny1 = 0.0, 0.0, 100.0, 87.0
                 nw, nh = _crop_png_file(src_p, MAPS_DIR / 'z_326_n.png', nx0, ny0, nx1, ny1, scale_up=1)
                 n_pins = _remap_split_pins(src_pins, nx0, ny0, nx1, ny1, lambda p: float(p['y']) <= 85.0)
+                # The matrix seam crosses the road well before the visible trail
+                # leaves the cropped map. Put the shortcut on the west path mouth.
+                for pin in n_pins:
+                    if pin['k'] == 'warp' and pin.get('tz') == 157:
+                        pin.pop('tz')
+                        pin.update(x=3.0, y=100 * 96 / nh, l='← Desert Resort Gate', iz=159)
                 n_pins.append({'k': 'warp', 'c': '→', 'x': 77.3, 'y': 96.5, 'l': '→ Route 4 — South (Ch. 3)', 'tz': 32601})
                 mm_n = dict(mm)
                 mm_n.update({
@@ -3162,6 +3184,7 @@ def main() -> None:
             (329, 'Wave 1 · Immediate Champion Return', 'Postgame Rematch with Gym Leader Cheren (Lv 58) right outside Nimbasa/Driftveil'),
             (465, 'Wave 1 · Immediate Champion Return', 'Pokémon Ranger Kate spawns on the northeast boardwalk with the Mythical Manaphy Egg'),
             (412, 'Wave 1 · Immediate Champion Return', 'Hugh’s Postgame scene awards HM06 Dive (unlocks Abyssal Ruins / Kyogre) + Big Pearl'),
+            (614, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Keldeo & Zacian (Lv 66) plus Rusted Sword in Pledge Grove (west of Floccesy)'),
             (158, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Ting-Lu (Lv 66) awakens in the desert sands'),
             (385, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Tapu Lele (Lv 66) appears deep inside Lostlorn Forest'),
             (504, 'Wave 2 · Lv 66 Unova Legendary Sweep', 'Static Hoopa (Lv 66) & Prison Bottle spawn in Relic Passage'),
@@ -3746,15 +3769,65 @@ def main() -> None:
                             found.append(r)
             return found
 
-        def _adjust_split_dest(src_zid: int, dest_zid: int) -> int:
-            """Ensure warps into split routes (Route 4, Route 20, Route 14) land on the physically adjacent half!"""
-            if dest_zid == 326 and src_zid in (32, 51, 495):
-                return 32601  # Castelia -> Route 4 South
-            if dest_zid == 446 and src_zid in (447, 448):
-                return 44602  # Virbank City -> Route 20 East
-            if dest_zid == 374 and src_zid in (375, 376):
-                return 37402  # Black Gate / Abundant Shrine -> Route 14 Upper Waterfall Plateau
-            return dest_zid
+        # Split multi-part routes: warps must land on the physically adjacent half, not the
+        # unsplit base zid (or the wrong chapter crop). Keys are destination base → {src: half}.
+        _SPLIT_ROUTE_LANDINGS: dict[int, dict[int, int]] = {
+            446: {  # Route 20
+                448: 44602,   # Virbank City → East
+                447: 44602,   # Virbank Gate → East
+                439: 446,     # Floccesy Town → West
+                445: 446,     # Floccesy Ranch → West
+                517: 44603,   # Cave of Being → South riverbank
+                44602: 446,   # East ↔ West cross-link
+                44603: 446,   # South → West bridge
+            },
+            326: {  # Route 4
+                32: 32601,    # Castelia City → South
+                51: 32601,    # Castelia Gate → South
+                495: 32601,   # Castelia Sewers → South
+                490: 326,     # Join Avenue → North
+                157: 326,     # Desert Resort entrance → North
+                32601: 326,   # South ↔ North cross-link
+            },
+            374: {  # Route 14
+                376: 37402,   # Abundant Shrine → Waterfall plateau
+                412: 374,     # Undella Town → Lower bridges
+                375: 37402,   # Black Gate lies on the upper map
+                0: 374,       # Black City via gate
+                37402: 374,   # Plateau ↔ Lower cross-link
+            },
+            331: {  # Route 6
+                96: 331,      # Driftveil City → East river
+                195: 331,     # Chargestone Cave → East river
+                33102: 331,   # NW trail ↔ East cross-link
+            },
+        }
+
+        def _adjust_split_dest(src_zid: int, dest_zid: int, parent_zid: int | None = None) -> int:
+            """Ensure warps into split routes land on the physically adjacent half."""
+            landings = _SPLIT_ROUTE_LANDINGS.get(int(dest_zid))
+            if not landings:
+                return int(dest_zid)
+            src = int(src_zid)
+            if src in landings:
+                return landings[src]
+            if parent_zid is not None and int(parent_zid) in landings:
+                return landings[int(parent_zid)]
+            return int(dest_zid)
+
+        def _apply_split_half_label(pin: dict, dest_zid: int) -> None:
+            """Rename plain Route N exit/warp labels to the split half's full title."""
+            half_ttl = all_zone_titles.get(int(dest_zid))
+            if not half_ttl:
+                return
+            raw = _clean_pin_txt(pin.get('l', ''))
+            low = raw.lower()
+            if not any(k in low for k in ('route 20', 'route 4', 'route 14', 'route 6')):
+                return
+            if low.startswith('← exit') or 'exit (' in low:
+                pin['l'] = f'← Exit ({half_ttl})'
+            elif raw[:1] in '→←↑↓➜':
+                pin['l'] = f'{raw[0]} {half_ttl}'
 
         for room in interior_manifest:
             for pin in room['pins']:
@@ -3764,30 +3837,55 @@ def main() -> None:
         # All major interiors/sanctuaries now have genuine rendered 3D maps in CHAPTER_MAP_SPECS!
         INTERIOR_TARGETS: dict[str, tuple[str, str]] = {}
 
-        for mm in maps_manifest:
+        _warp_maps = list(maps_manifest) + list(interior_manifest)
+        for mm in _warp_maps:
             zid = int(mm['zid'])
             orig_z = int(mm.get('orig_zid', zid))
-            # Build ROM 2-hop lookup for this zone
+            parent_z = int(mm['parent_zid']) if mm.get('parent_zid') not in (None, '') else None
+            # Build ROM 2-hop lookup for this zone (exteriors + gate interiors)
             by_dp: dict[str, list[int]] = defaultdict(list)
-            for dzn, dpname in _zone_warps(orig_z):
+            warp_src = orig_z if not mm.get('interior') else zid
+            for dzn, dpname in _zone_warps(warp_src):
                 k_dp = dpname.lower().replace('’', "'")
-                for dst in _trace_mapped(orig_z, dzn):
-                    dst_adj = _adjust_split_dest(zid, dst)
+                for dst in _trace_mapped(warp_src, dzn):
+                    dst_adj = _adjust_split_dest(zid, dst, parent_z)
                     if dst_adj != zid and dst_adj not in by_dp[k_dp]:
                         by_dp[k_dp].append(dst_adj)
 
             for p in mm.get('pins', []):
                 if p.get('k') != 'warp':
                     continue
+                if p.get('iz'):
+                    continue  # A gate shortcut opens an interior, not a chapter anchor.
                 lbl = _clean_pin_txt(p.get('l', ''))
-                clean = lbl.lstrip('→➜ ').strip().lower().replace('’', "'")
+                clean = re.sub(r'^[→➜←↑↓\s]+', '', lbl)
+                clean = re.sub(r'^exit\s*\((.+)\)$', r'\1', clean, flags=re.I)
+                clean = clean.strip().lower().replace('’', "'")
                 px, py = float(p.get('x', 50.0)), float(p.get('y', 50.0))
 
-                # 1. Explicit tz / th already attached (e.g. split-route cross-links, Gym doors, Join Avenue)
+                # 1. Explicit tz / th already attached — still re-home split-route bases!
                 tz: int | None = int(p['tz']) if p.get('tz') else None
                 th: str = str(p.get('th') or '')
                 tl: str = str(p.get('tl') or '')
-                if th:
+                if tz is not None:
+                    tz = _adjust_split_dest(zid, tz, parent_z)
+                    # zone-NNN th may still point at the unsplit base
+                    if th.startswith('zone-'):
+                        try:
+                            th_z = int(th.split('-', 1)[1])
+                            th_adj = _adjust_split_dest(zid, th_z, parent_z)
+                            if th_adj != th_z:
+                                th = f'zone-{th_adj}'
+                                tl = all_zone_titles.get(th_adj, tl)
+                        except ValueError:
+                            pass
+                if th and tz is not None and tz in all_zone_titles:
+                    p['tz'] = tz
+                    p['th'] = f'zone-{tz}'
+                    p['tl'] = all_zone_titles.get(tz, tl)
+                    _apply_split_half_label(p, tz)
+                    continue
+                if th and tz is None:
                     if not tl:
                         tl = 'Join Avenue' if th == 'join-avenue' else ('Gym Leader Guide' if th.startswith('boss-') else '')
                     p['th'] = th
@@ -3797,7 +3895,10 @@ def main() -> None:
 
                 # 2. Directional / multi-gate & special connector disambiguation (uses orig_z so split/postgame revisits match too!)
                 if tz is None:
-                    if orig_z == 62 and clean == 'nimbasa gate':
+                    if zid == 252 and clean == 'skyarrow bridge':
+                        # Skyarrow has no guide spread. Only the far door leads across it.
+                        tz = 155
+                    elif orig_z == 62 and clean == 'nimbasa gate':
                         tz = 329 if px < 50.0 else 383
                     elif orig_z == 255 and clean == 'bridge gate':
                         tz = 365 if px < 50.0 else 368
@@ -3817,6 +3918,8 @@ def main() -> None:
                         tz = 32
                     elif orig_z == 158 and clean == 'route gate':
                         tz = 326
+                    elif (zid == 51 or orig_z == 51) and clean.startswith('route 4'):
+                        tz = 32601  # Castelia Gate always opens onto Route 4 South
                     elif orig_z == 504 and clean == 'relic castle':
                         tz = 160
                     elif orig_z == 505 and clean == 'pwt':
@@ -3880,7 +3983,7 @@ def main() -> None:
 
                 # 4. Exact or base title match in rendered maps
                 if tz is None and not th and clean in norm_title_to_zid:
-                    cand = _adjust_split_dest(zid, norm_title_to_zid[clean])
+                    cand = _adjust_split_dest(zid, norm_title_to_zid[clean], parent_z)
                     if cand != zid:
                         tz = cand
 
@@ -3890,20 +3993,30 @@ def main() -> None:
                     if len(rom_dests) == 1:
                         tz = rom_dests[0]
 
+                if tz is not None:
+                    tz = _adjust_split_dest(zid, tz, parent_z)
                 if tz is not None and tz in all_zone_titles:
                     p['tz'] = tz
                     p['th'] = f'zone-{tz}'
                     p['tl'] = all_zone_titles[tz]
+                    _apply_split_half_label(p, tz)
                 elif th:
                     p['th'] = th
                     p['tl'] = tl
 
     _resolve_all_warp_targets()
 
+    # Check physical door order as well as count. Shared place names can hide wrong targets.
+    for gate_id, expected in ((51, [32601, 32]), (159, [158, 157])):
+        gate = next(m for m in interior_manifest if m['zid'] == gate_id)
+        exits = sorted((p for p in gate['pins'] if p['k'] == 'warp'), key=lambda p: p['ay'])
+        targets = [p.get('tz') for p in exits]
+        if targets != expected:
+            raise ValueError(f'Gate {gate_id} exits north to south: {targets}, expected {expected}. Re-render guide maps.')
+
     # Multi-pool routes & dungeons paired directly onto their primary 3D map spread
     MAP_EXTRA_ENCS: dict[int, list[int]] = {
         326: [105],                                     # Route 4 -> East / Waters
-        158: [10],                                      # Desert Resort -> Outer
         495: [38, 39, 40, 41],                          # Castelia Sewers -> Sectors 2-5
         152: [7],                                       # Dreamyard -> B1F
         199: [23, 24, 25, 26],                          # Twist Mountain -> Caverns 1-4
@@ -3940,6 +4053,72 @@ def main() -> None:
         24: 326, 25: 326, 26: 337, 27: 465, 28: 378,
         29: 397, 30: 397, 31: 1024, 32: 1034, 33: 1040, 34: 1055,
     }
+    # Prefer building interior modals when the trade is indoors; else overworld atlas.
+    # Values: ('interior'|'atlas', zid)
+    TRADE_WHERE_MAP: dict[int, tuple[str, int]] = {
+        24: ('interior', 520),  # Route 4 East House → Wide Lens 1F
+        25: ('interior', 327),  # Route 4 West House (W2) → Health Wing
+        26: ('atlas', 337),     # Route 7 Cabin (no cabin interior map)
+        27: ('interior', 467),  # Humilau City House → Full Restore
+        28: ('atlas', 378),     # Route 15 Trailer
+        29: ('interior', 403),  # Accumula House #1 → Fire Gem 1F
+        30: ('interior', 405),  # Accumula House #2 → Metronome
+        31: ('interior', 1071), # Olivine House → Battle House
+        32: ('interior', 1102), # Violet House → Gift House
+        33: ('interior', 1142), # Goldenrod Dept. Store 5F
+        34: ('atlas', 1055),    # Blackthorn House (no house interior)
+    }
+
+    def _where_map_link(label: str, mode: str | None = None, zid: int | None = None) -> str:
+        """Clickable 📍 Where / trade location → atlas or building interior modal."""
+        text = html.escape(label)
+        if not mode or not zid:
+            return f'<span class="gp-claim-v">{text}</span>'
+        tip = html.escape(f'Open map for {label}')
+        attr = f'{mode}:{int(zid)}'
+        onclick = (
+            f'openInteriorMap({int(zid)})'
+            if mode == 'interior'
+            else f"openAtlasZoomByZid({int(zid)},'')"
+        )
+        return (
+            f'<button type="button" class="gp-claim-v where-map-link" data-where-map="{attr}" '
+            f'onclick="event.stopPropagation();{onclick}" title="{tip}">{text}</button>'
+        )
+
+    def _gift_where_link(label: str, parent_zid: int = 0) -> str:
+        """Gift/static Where row — prefer parent zone atlas when known."""
+        if parent_zid:
+            return _where_map_link(label, 'atlas', parent_zid)
+        return _where_map_link(label)
+
+    def _trade_map_target(tr: dict) -> tuple[str, int] | None:
+        tidx = int(tr.get('index', -1))
+        if tidx in TRADE_WHERE_MAP:
+            return TRADE_WHERE_MAP[tidx]
+        if tidx in TRADE_ZID_MAP:
+            return ('atlas', TRADE_ZID_MAP[tidx])
+        return None
+
+    def _trade_where_link(tr: dict) -> str:
+        loc = tr.get('location') or ''
+        mode_zid = _trade_map_target(tr)
+        if mode_zid:
+            return _where_map_link(loc, mode_zid[0], mode_zid[1])
+        return _where_map_link(loc)
+
+    def _trade_loc_label(tr: dict, css: str = 'tr-loc', prefix: str = '🤝 ') -> str:
+        loc = tr.get('location') or ''
+        mode_zid = _trade_map_target(tr)
+        tip = html.escape(loc)
+        body = f'{prefix}{html.escape(loc)}'
+        if not mode_zid:
+            return f'<span class="{css}" title="{tip}">{body}</span>'
+        mode, zid = mode_zid
+        return (
+            f'<span class="{css} where-map-link" data-where-map="{mode}:{int(zid)}" '
+            f'role="button" tabindex="0" title="{html.escape(f"Open map for {loc}")}">{body}</span>'
+        )
 
     def _gift_target_zid(ch_id: str, g: dict) -> int:
         gv = (g.get('giver', '') + ' ' + g.get('headline', '')).lower()
@@ -3979,13 +4158,16 @@ def main() -> None:
     }
     # 1c) Canonical in-game geographic/story map ordering overrides (when raw manifest order differs from true playthrough order)
     _CH_MAP_ORDER_OVERRIDES: dict[str, list[int]] = {
+        # Ch. 1: Floccesy Town warps west into Pledge Grove (Early Forest) before Route 20 / Ranch.
+        'ch-1': [427, 437, 439, 614, 446, 445],
         # Ch. 4: Route 4 -> Desert Resort/Relic Castle -> Route 16 -> Join Avenue (gateway directly into Nimbasa City)!
-        'ch-4': [326, 158, 160, 161, 383, 490, 62, 66, 77, 64, 585],
+        'ch-4': [326, 157, 158, 160, 161, 383, 490, 62, 66, 77, 64, 585],
         # Ch. 7: Reversal Mountain Outer leads directly into Strange House (Lunar Wing) BEFORE Bianca escorts you through Reversal Mountain Inner to Undella!
         'ch-7': [458, 461, 462, 533, 412, 240, 370, 37002, 374, 368, 255, 365, 120],
         # Ch. 10: True Eastern Unova walk from Opelucid/Marvelous Bridge -> Striaton (Beat 1 Gladion) -> Dreamyard (Beat 2A/2B Plumeria/Guzma)
         #         -> Nacrene -> Nuvema (Beat 3 Aether Intercept & Cosmog) -> Icirrus/Dragonspiral -> P2 Lab (Beat 4/5 Lusamine) -> Clay Tunnel (Cyrus)!
-        'ch-10': [378, 263, 26302, 37402, 376, 6, 152, 321, 324, 16, 154, 155, 15502, 614, 319, 397, 317, 389, 199, 113, 206, 345, 346, 423, 387, 238, 508, 584, 635, 616, 636],
+        # Pledge Grove (614) lives in Ch. 1; its Keldeo/Zacian revisit is the pg-return atlas card (90614).
+        'ch-10': [378, 263, 26302, 37402, 376, 6, 152, 321, 324, 16, 154, 155, 15502, 319, 397, 317, 389, 199, 113, 206, 345, 346, 423, 387, 238, 508, 584, 635, 616, 636],
         # Ch. 12: East Johto visits Route 43 -> Lake of Rage (Red Gyarados & Proton) BEFORE raiding Mahogany Hideout (Aliana/Xerosic/Calem) & Pryce!
         'ch-12': [1034, 1108, 1038, 1039, 103902, 1040, 1041, 1129, 1042, 1043, 1050, 105002, 1222, 1052, 1053, 1051, 1054, 1238, 1055, 1168, 116802, 1048, 1246, 1228, 1225],
     }
@@ -4130,11 +4312,27 @@ def main() -> None:
                 continue
             gz = _gift_target_zid(ch_id, g)
             gifts_by_zid[gz if gz in ch_zids else 0].append(g)
+        # Auto static / gift full-page spreads from map pins (skip species already curated above).
+        _curated_sp = {(int(g['species_id']), int(g.get('form', 0))) for g in CHAPTER_GIFT_PAGES.get(ch_id, [])}
+        for _zid_a, _auto_pages in (special_spread_plan.get('pages_by_zid') or {}).items():
+            if int(_zid_a) not in ch_zids:
+                continue
+            for _ap in _auto_pages:
+                if str(_ap.get('chid') or ch_id) not in ('', ch_id):
+                    continue
+                if (int(_ap['species_id']), int(_ap.get('form', 0))) in _curated_sp:
+                    continue
+                gifts_by_zid[int(_zid_a)].append(_ap)
 
         trades_by_zid: dict[int, list[dict]] = defaultdict(list)
         for tr in trades_by_ch.get(ch_id, []):
             tz = TRADE_ZID_MAP.get(int(tr['index']), 0)
             trades_by_zid[tz if tz in ch_zids else 0].append(tr)
+        # Prefer full-page trade spreads (special_spread_plan) over compact tr-cards when available.
+        trade_pages_by_zid: dict[int, list[dict]] = defaultdict(list)
+        for _tz, _tps in (special_spread_plan.get('trade_pages_by_zid') or {}).items():
+            if int(_tz) in ch_zids:
+                trade_pages_by_zid[int(_tz)].extend(_tps)
 
         dossiers_by_zid: dict[int, list[dict]] = defaultdict(list)
         dossiers_after_boss: dict[str, list[dict]] = defaultdict(list)
@@ -4190,181 +4388,81 @@ def main() -> None:
                 tips=tips_by_zid.get(32, []),
                 unattached_gifts_first=False,
             )
-            if trades_by_zid.get(32):
+            if trade_pages_by_zid.get(32):
+                c_beats.extend(render_trade_page(tp) for tp in trade_pages_by_zid[32])
+            elif trades_by_zid.get(32):
                 c_beats.append(f'<div class="tr-grid">{"".join(render_trade_card(tr) for tr in trades_by_zid[32])}</div>')
             c_beats_html = f'<div class="area-beat-stack">{"".join(c_beats)}</div>' if c_beats else ''
 
             castelia_dir = [
-                ('B1',  '#dc2626', '#fff',    'Castelia City Gym (Burgh)',          'Gym Street (East Side, z31) · Cap Lv 24, Mega Scizor → Scizorite!'),
-                ('B2',  '#7c3aed', '#fff',    'Medal Office / Massage / Amanita',   'Gym Street (West Side, z56) · 1F Massage Girl · 2F Medal Office (🤡 #1) · 3F Amanita (Ch. 10 HA Eevee!)'),
-                ('B3',  '#9333ea', '#fff',    'Secret Underground Game Corner',     'Narrow Street (West Side, z632) · Slots & Coin Case → Clefablite (10,000 Coins)'),
-                ('B4',  '#334155', '#f8fafc', 'Café Sonata & Narrow Street Alley',  'Narrow Street (East Side, z35/z53) · TM70 Flash, Black Glasses, Meowthite G & Meloetta Relic Song'),
-                ('B5',  '#f59e0b', '#0f172a', 'Casteliacone Stand',                 'Mode Street (West Side, z33) · ₽100 status-cure Casteliacones'),
-                ('B6',  '#d97706', '#fff',    'Studio Castelia (Art Gallery)',      'Mode Street (East Side, z43) · Show requested type for daily Berries'),
-                ('B7',  '#2563eb', '#fff',    'GAME FREAK HQ (22F)',                'Castelia Street (East Side, z47/z48) · Game Director, Morimoto, Nishino & Pippa (Pikachunite G!)'),
-                ('W1',  '#7c3aed', '#fff',    'Passerby Analytics HQ — 🤡 #2',      'South Waterfront (Between Gym St & Narrow St, z42) · Talk to Harlequin inside!'),
-                ('W2',  '#7c3aed', '#fff',    'Battle Company (47F/55F) — 🤡 #3',   'South Waterfront (Between Narrow St & Mode St, z44) · Harlequin in Lobby + 47F/55F → 🎁 Exp. Share!'),
-                ('W3',  '#ef4444', '#fff',    'Pokémon Center & PokéMart',          'South Waterfront (Between Mode St & Castelia St, z41) · Heal & restock'),
-                ('N1',  '#0284c7', '#fff',    'Name Rater & Mr. Lock (11F)',        'North Boulevard (West Side above Central Plaza, z49) · Rename Pokémon'),
-                ('N2',  '#059669', '#fff',    'Pokémon Fanatic — 🎁 Eviolite!',     'North Boulevard (East Side above Central Plaza, z58) · 1F Eviolite (40+ Dex seen) · 47F Badge Expert'),
-                ('N3',  '#0f766e', '#f0fdfa', 'Route 4 North Gate — 🤡 Check-In',  'North End of North Boulevard (z51) · Bianca gifts Dowsing Machine + Harlequin check-in → Route 4!'),
-                ('SKY', '#334155', '#f8fafc', 'Skyarrow Bridge Gate — 🤡 Check-In', 'Far East of Waterfront (z252) · Harlequin check-in inside gate · Opens Postgame → Pinwheel Forest!'),
+                ('B1', 'Castelia City Gym (Burgh)',          'Gym Street (East Side) · Cap Lv 24, Mega Scizor → Scizorite!'),
+                ('B2', 'Medal Office / Massage / Amanita',   'Gym Street (West Side) · 1F Massage Girl · 2F Medal Office (🤡 #1) · 3F Amanita (Ch. 10 HA Eevee!)'),
+                ('B3', 'Secret Underground Game Corner',     'Narrow Street (West Side) · Slots & Coin Case → Clefablite (10,000 Coins)'),
+                ('B4', 'Café Sonata & Narrow Street Alley',  'Narrow Street (East Side) · TM70 Flash, Black Glasses, Meowthite G & Meloetta Relic Song'),
+                ('B5', 'Casteliacone Stand',                 'Mode Street (West Side) · ₽100 status-cure Casteliacones'),
+                ('B6', 'Studio Castelia (Art Gallery)',      'Mode Street (East Side) · Show requested type for daily Berries'),
+                ('B7', 'GAME FREAK HQ (22F)',                'Castelia Street (East Side) · Game Director, Morimoto, Nishino & Pippa (Pikachunite G!)'),
+                ('W1', 'Passerby Analytics HQ — 🤡 #2',      'South Waterfront (Between Gym St & Narrow St) · Talk to Harlequin inside!'),
+                ('W2', 'Battle Company (47F/55F) — 🤡 #3',   'South Waterfront (Between Narrow St & Mode St) · Harlequin in Lobby + 47F/55F → 🎁 Exp. Share!'),
+                ('W3', 'Pokémon Center & PokéMart',          'South Waterfront (Between Mode St & Castelia St) · Heal & restock'),
+                ('N1', 'Name Rater & Mr. Lock (11F)',        'North Boulevard (West Side above Central Plaza) · Rename Pokémon'),
+                ('N2', 'Pokémon Fanatic — 🎁 Eviolite!',     'North Boulevard (East Side above Central Plaza) · 1F Eviolite (40+ Dex seen) · 47F Badge Expert'),
+                ('N3', 'Route 4 North Gate — 🤡 Check-In',  'North End of North Boulevard · Bianca gifts Dowsing Machine + Harlequin check-in → Route 4!'),
+                ('SKY', 'Skyarrow Bridge Gate — 🤡 Check-In', 'Far East of Waterfront · Harlequin check-in inside gate · Opens Postgame → Pinwheel Forest!'),
             ]
             castelia_piers = [
-                ('P1', '#0369a1', '#e0f2fe', 'Liberty Pier (Far West · Gym St)',   'Postgame boats → Liberty Garden (Victini), Flower Paradise (Shaymin), Faraway Island (Mew)'),
-                ('P2', '#0284c7', '#e0f2fe', 'Unity Pier (2nd · Narrow St)',       'Unity Tower ferry dock'),
-                ('P3', '#0284c7', '#e0f2fe', 'Prime Pier (Center · Mode St)',      'Virbank City Ferry arrival dock & Harlequin Hunt start on promenade'),
-                ('P4', '#0284c7', '#e0f2fe', 'Cruise Dock (4th · Castelia St)',    'Royal Unova evening trainer cruise'),
-                ('P5', '#0f766e', '#ccfbf1', 'Thumb Pier (Far East) → Sewers!',    '⬇️ Stairs down to Castelia Sewers (#zone-495: Safety Goggles, Fire Stone & Castelia Park!) · East to Skyarrow Bridge'),
+                ('P1', 'Liberty Pier (Far West · Gym St)',   'Postgame boats → Liberty Garden (Victini), Flower Paradise (Shaymin), Faraway Island (Mew)'),
+                ('P2', 'Unity Pier (2nd · Narrow St)',       'Unity Tower ferry dock'),
+                ('P3', 'Prime Pier (Center · Mode St)',      'Virbank City Ferry arrival dock & Harlequin Hunt start on promenade'),
+                ('P4', 'Cruise Dock (4th · Castelia St)',    'Royal Unova evening trainer cruise'),
+                ('P5', 'Thumb Pier (Far East) → Sewers!',    '⬇️ Stairs down to Castelia Sewers (Safety Goggles, Fire Stone & Castelia Park!) · East to Skyarrow Bridge'),
             ]
-            def _c_dir_row(code: str, bg: str, fg: str, title_s: str, sub_s: str, href: str = '') -> str:
-                t_el = f'<a class="ak-link" href="{href}"><b>{html.escape(title_s)}</b></a>' if href else f'<b>{html.escape(title_s)}</b>'
+            # The schematic and its key share a single set of doors. A gate
+            # always opens its own room before either exit is offered.
+            city_doors = {
+                'B1': 29, 'B2': 56, 'B3': 632, 'B4': 53, 'B6': 43, 'B7': 47,
+                'W1': 42, 'W2': 44, 'W3': 41, 'N1': 49, 'N2': 58, 'N3': 51,
+                'SKY': 252, 'P4': 52,
+            }
+            city_links = {'P1': 'leg-494-0', 'P3': 'zone-448', 'P5': 'zone-495'}
+            city_titles = {r[0]: r[1] for r in castelia_dir + castelia_piers}
+            missing = set(city_doors.values()) - {im['zid'] for im in interiors_by_parent.get(32, [])}
+            if missing:
+                raise ValueError(f'Missing Castelia interiors {sorted(missing)}. Run render_all_maps.py --pins-only.')
+
+            def _city_action(code: str) -> str:
+                if code in city_doors:
+                    return f'openInteriorMap({city_doors[code]})'
+                if code in city_links:
+                    return f"scrollToMapTarget('{city_links[code]}')"
+                return ''
+
+            def _city_node(code: str) -> str:
+                action = _city_action(code)
+                attrs = ''
+                if action:
+                    label = html.escape(city_titles[code])
+                    attrs = f' role="button" tabindex="0" data-keyboard-action aria-label="{label}" onclick="{action}"'
+                return f'<g class="cm-node" data-cid="{code}"{attrs}>'
+
+            def _c_dir_row(code: str, title_s: str, sub_s: str) -> str:
+                action = _city_action(code)
+                attrs = f'class="ak-row ak-jump" onclick="{action}"' if action else 'class="ak-row"'
+                title = f'<b>{html.escape(title_s)}</b>'
+                if action:
+                    title = f'<span class="ak-link">{title}</span>'
                 return (
-                    f'<div class="ak-row" onmouseenter="hiCastelia(\'{code}\',true)" onmouseleave="hiCastelia(\'{code}\',false)">'
-                    f'<span class="ak-code" style="background:{bg};color:{fg}">{html.escape(code)}</span>'
-                    f'<div>{t_el}<span class="ak-sub">{html.escape(sub_s)}</span></div></div>'
+                    f'<div {attrs} onmouseenter="hiCastelia(\'{code}\',true)" onmouseleave="hiCastelia(\'{code}\',false)">'
+                    f'<span class="ak-code" style="background:{CASTELIA_COLORS[code]};color:white">{html.escape(code)}</span>'
+                    f'<div>{title}<span class="ak-sub">{html.escape(sub_s)}</span></div></div>'
                 )
             c_key_html = (
-                '<div class="ak-sec"><div class="ak-hdr">🏛 Castelia City Buildings &amp; Landmarks (14)</div>'
-                + ''.join(_c_dir_row(*r, href=('#zone-32601' if r[0] == 'N3' else ('#boss-burgh' if r[0] == 'B1' else ('#zone-155' if r[0] == 'SKY' else '')))) for r in castelia_dir) + '</div>'
-                '<div class="ak-sec"><div class="ak-hdr">⚓ South Waterfront Piers (Exact West → East Order)</div>'
-                + ''.join(_c_dir_row(*r, href=('#zone-495' if r[0] == 'P5' else ('#zone-448' if r[0] == 'P3' else ('#leg-494-0' if r[0] == 'P1' else '')))) for r in castelia_piers) + '</div>'
+                '<div class="ak-sec"><div class="ak-hdr">🏛 Buildings &amp; landmarks</div>'
+                + ''.join(_c_dir_row(*r) for r in castelia_dir) + '</div>'
+                '<div class="ak-sec"><div class="ak-hdr">⚓ Waterfront piers · West to east</div>'
+                + ''.join(_c_dir_row(*r) for r in castelia_piers) + '</div>'
             )
-            # Castelia building interiors (modal-only 3D maps with trainers & items)
-            _cast_ints = [im for im in interiors_by_parent.get(32, []) if not im.get('floors') or im['floors'][0]['z'] == im['zid']]
-            if _cast_ints:
-                _ci_rows = []
-                for _ci_n, _cim in enumerate(_cast_ints, start=1):
-                    _ci_tr = sum(1 for _pp in _cim['pins'] if _pp.get('k') == 'trainer')
-                    _ci_it = sum(1 for _pp in _cim['pins'] if _pp.get('k') in ('item', 'hidden'))
-                    _ci_sub = ' · '.join(x for x in (f'{_ci_tr} Trainers' if _ci_tr else '', f'{_ci_it} Items' if _ci_it else '') if x) or 'Interior map'
-                    _ci_rows.append(
-                        f'<div class="ak-row ak-jump" onclick="openInteriorMap({int(_cim["zid"])})">'
-                        f'<span class="ak-code" style="background:#0e7490;color:#ecfeff">B{_ci_n}</span>'
-                        f'<div><span class="ak-link"><b>{html.escape(_cim["title"])}</b></span>'
-                        f'<span class="ak-sub">{html.escape(_ci_sub)} · Open map →</span></div></div>'
-                    )
-                c_key_html += (
-                    f'<div class="ak-sec"><div class="ak-hdr">🏠 Buildings &amp; Interiors ({len(_ci_rows)})</div>'
-                    f'<div class="ak-rows">{"".join(_ci_rows)}</div></div>'
-                )
-            castelia_svg = (
-                '<svg class="castelia-svg" viewBox="0 0 700 548" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Castelia City ROM-Verified Top-Down Map">'
-                '<defs>'
-                '<linearGradient id="cbay" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>'
-                '</defs>'
-                # City block base + Castelia Bay water
-                '<rect x="0" y="0" width="700" height="432" fill="#182234"/>'
-                '<rect x="0" y="432" width="700" height="116" fill="url(#cbay)"/>'
-                '<text x="350" y="538" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="800" letter-spacing="3">CASTELIA BAY · SOUTH HARBOR (WEST → EAST)</text>'
-                # North Boulevard (z32) running north from Central Plaza -> Route 4 Gate
-                '<rect x="330" y="46" width="40" height="92" fill="#64748b"/>'
-                '<text x="350" y="60" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="900">NORTH BLVD</text>'
-                # Route 4 North Gate (N3) + North Boulevard flanking buildings (N1 West Name Rater, N2 East Pokémon Fanatic Eviolite)
-                '<g class="cm-node" data-cid="N3" style="cursor:pointer" onclick="scrollToMapTarget(\'zone-32601\')">'
-                '<rect x="276" y="8" width="148" height="36" rx="6" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>'
-                '<text x="350" y="24" text-anchor="middle" fill="#f0fdfa" font-size="10" font-weight="900">N3 · ROUTE 4 GATE ↑</text>'
-                '<text x="350" y="37" text-anchor="middle" fill="#99f6e4" font-size="8.2" font-weight="700">Bianca: Dowsing MCHN → Route 4</text></g>'
-                '<g class="cm-node" data-cid="N1">'
-                '<rect x="192" y="66" width="128" height="42" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>'
-                '<text x="256" y="84" text-anchor="middle" fill="#fff" font-size="9.2" font-weight="900">N1 · NAME RATER</text>'
-                '<text x="256" y="98" text-anchor="middle" fill="#e0f2fe" font-size="8">1F Rename · 11F Mr. Lock</text></g>'
-                '<g class="cm-node" data-cid="N2">'
-                '<rect x="380" y="66" width="136" height="42" rx="6" fill="#059669" stroke="#a7f3d0" stroke-width="1.8"/>'
-                '<text x="448" y="84" text-anchor="middle" fill="#fff" font-size="9.2" font-weight="900">N2 · POKÉMON FANATIC</text>'
-                '<text x="448" y="98" text-anchor="middle" fill="#fef08a" font-size="8.2" font-weight="800">🎁 1F: Eviolite (40+ Dex)</text></g>'
-                # Central Fountain Plaza (z30)
-                '<circle cx="350" cy="154" r="42" fill="#64748b" stroke="#cbd5e1" stroke-width="2.5"/>'
-                '<circle cx="350" cy="154" r="20" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>'
-                '<text x="350" y="152" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="900">CENTRAL</text>'
-                '<text x="350" y="162" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="900">PLAZA</text>'
-                # 4 Radial Streets (EXACT ROM ORDER West -> East: Gym St -> Narrow St -> Mode St -> Castelia St)
-                '<path d="M 310 165 L 106 218 L 106 392" fill="none" stroke="#64748b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'
-                '<path d="M 332 190 L 262 228 L 262 392" fill="none" stroke="#64748b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>'
-                '<path d="M 368 190 L 424 228 L 424 392" fill="none" stroke="#64748b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'
-                '<path d="M 390 165 L 574 218 L 574 392" fill="none" stroke="#64748b" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'
-                # Street labels
-                '<text x="106" y="204" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="900">GYM STREET</text>'
-                '<text x="262" y="213" text-anchor="middle" fill="#fde68a" font-size="9.2" font-weight="900">NARROW ST</text>'
-                '<text x="424" y="213" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="900">MODE STREET</text>'
-                '<text x="574" y="204" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="900">CASTELIA ST</text>'
-                # South Waterfront Promenade (z28) + Far East Skyarrow Bridge Gate
-                '<rect x="14" y="384" width="600" height="48" rx="8" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>'
-                '<text x="314" y="425" text-anchor="middle" fill="#e2e8f0" font-size="8.8" font-weight="800" letter-spacing="1.4">SOUTH WATERFRONT PROMENADE (z28)</text>'
-                '<g class="cm-node" data-cid="SKY" style="cursor:pointer" onclick="scrollToMapTarget(\'zone-155\')">'
-                '<rect x="618" y="382" width="76" height="52" rx="6" fill="#334155" stroke="#fde047" stroke-width="1.8"/>'
-                '<text x="656" y="398" text-anchor="middle" fill="#f8fafc" font-size="8.2" font-weight="900">SKYARROW</text>'
-                '<text x="656" y="410" text-anchor="middle" fill="#99f6e4" font-size="7.8" font-weight="800">BRIDGE →</text>'
-                '<text x="656" y="424" text-anchor="middle" fill="#fde047" font-size="7.6" font-weight="900">🤡 CLOWN</text></g>'
-                # 5 South Piers (EXACT ROM ORDER West -> East: Liberty, Unity, Prime, Cruise, Thumb)
-                '<g class="cm-node" data-cid="P1" style="cursor:pointer" onclick="scrollToMapTarget(\'leg-494-0\')"><rect x="30" y="432" width="108" height="82" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="84" y="454" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P1 · LIBERTY</text><text x="84" y="467" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER (Far West)</text><text x="84" y="484" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">Victini / Shaymin</text><text x="84" y="496" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">&amp; Mew Boats</text></g>'
-                '<g class="cm-node" data-cid="P2"><rect x="160" y="432" width="104" height="74" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="212" y="456" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P2 · UNITY</text><text x="212" y="470" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER</text><text x="212" y="486" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">Unity Tower</text></g>'
-                '<g class="cm-node" data-cid="P3" style="cursor:pointer" onclick="scrollToMapTarget(\'zone-448\')"><rect x="288" y="432" width="110" height="78" rx="5" fill="#94a3b8" stroke="#fde047" stroke-width="1.8"/><text x="343" y="455" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P3 · PRIME</text><text x="343" y="469" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">PIER (Center)</text><text x="343" y="486" text-anchor="middle" fill="#1e3a8a" font-size="8" font-weight="800">Virbank Ferry</text><text x="343" y="498" text-anchor="middle" fill="#1e3a8a" font-size="7.8" font-weight="800">Arrival Dock</text></g>'
-                '<g class="cm-node" data-cid="P4"><rect x="422" y="432" width="104" height="74" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/><text x="474" y="456" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="900">P4 · CRUISE</text><text x="474" y="470" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="700">DOCK</text><text x="474" y="486" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">Royal Unova</text></g>'
-                '<g class="cm-node" data-cid="P5" style="cursor:pointer" onclick="scrollToMapTarget(\'zone-495\')"><rect x="550" y="432" width="128" height="84" rx="5" fill="#0f766e" stroke="#5eead4" stroke-width="2"/><text x="614" y="454" text-anchor="middle" fill="#f0fdfa" font-size="9.8" font-weight="900">P5 · THUMB PIER</text><text x="614" y="468" text-anchor="middle" fill="#99f6e4" font-size="8.5" font-weight="800">⬇️ CASTELIA SEWERS</text><text x="614" y="484" text-anchor="middle" fill="#fef08a" font-size="8" font-weight="800">Safety Goggles · Fire Stone</text><text x="614" y="497" text-anchor="middle" fill="#fef08a" font-size="8" font-weight="800">&amp; Castelia Park</text></g>'
-                # 1) Gym Street (Far West): B2 West (Massage / 2F Medal Office Clown #1 / 3F Amanita), B1 East (Castelia Gym!)
-                '<g class="cm-node" data-cid="B2">'
-                '<rect x="8" y="226" width="82" height="82" rx="6" fill="#7c3aed" stroke="#fde047" stroke-width="2"/>'
-                '<text x="49" y="244" text-anchor="middle" fill="#fff" font-size="8.6" font-weight="900">B2 · MEDALS</text>'
-                '<text x="49" y="257" text-anchor="middle" fill="#fde047" font-size="8.2" font-weight="900">2F 🤡 CLOWN #1</text>'
-                '<text x="49" y="272" text-anchor="middle" fill="#e9d5ff" font-size="7.6" font-weight="700">1F Massage Girl</text>'
-                '<text x="49" y="285" text-anchor="middle" fill="#a7f3d0" font-size="7.6" font-weight="800">3F Amanita Lab</text>'
-                '<text x="49" y="297" text-anchor="middle" fill="#d1fae5" font-size="7.2">(Ch.10 HA Eevee)</text></g>'
-                '<g class="cm-node" data-cid="B1" style="cursor:pointer" onclick="openInteriorMap(29)">'
-                '<rect x="122" y="250" width="66" height="68" rx="7" fill="#dc2626" stroke="#fef08a" stroke-width="2.5"/>'
-                '<text x="155" y="271" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="900">B1 · GYM</text>'
-                '<text x="155" y="285" text-anchor="middle" fill="#fef08a" font-size="8.2" font-weight="800">Burgh Lv24</text>'
-                '<text x="155" y="298" text-anchor="middle" fill="#fecaca" font-size="7.5" font-weight="700">Insect Badge</text>'
-                '<text x="155" y="309" text-anchor="middle" fill="#fde68a" font-size="7.3" font-weight="700">Mega Scizor</text></g>'
-                # 2) Narrow Street (2nd from West): B3 West (Game Corner), B4 East (Café Sonata & TM70 Flash)
-                '<g class="cm-node" data-cid="B3">'
-                '<rect x="196" y="252" width="54" height="58" rx="6" fill="#9333ea" stroke="#e9d5ff" stroke-width="1.5"/>'
-                '<text x="223" y="270" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">B3 · GAME</text>'
-                '<text x="223" y="281" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">CORNER</text>'
-                '<text x="223" y="296" text-anchor="middle" fill="#fde68a" font-size="7.2" font-weight="800">Clefablite</text></g>'
-                '<g class="cm-node" data-cid="B4">'
-                '<rect x="276" y="246" width="68" height="68" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>'
-                '<text x="310" y="264" text-anchor="middle" fill="#f8fafc" font-size="8.2" font-weight="900">B4 · CAFÉ</text>'
-                '<text x="310" y="275" text-anchor="middle" fill="#f8fafc" font-size="8.2" font-weight="900">SONATA</text>'
-                '<text x="310" y="289" text-anchor="middle" fill="#fde68a" font-size="7.4">TM70 Flash</text>'
-                '<text x="310" y="301" text-anchor="middle" fill="#cbd5e1" font-size="7.2">Black Glasses</text></g>'
-                # 3) Mode Street (3rd from West): B5 West (Casteliacone), B6 East (Studio Castelia)
-                '<g class="cm-node" data-cid="B5">'
-                '<rect x="352" y="252" width="56" height="58" rx="6" fill="#f59e0b" stroke="#fffbeb" stroke-width="1.5"/>'
-                '<text x="380" y="272" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="900">B5 · CONES</text>'
-                '<text x="380" y="285" text-anchor="middle" fill="#451a03" font-size="7.4" font-weight="700">₽100 Cure</text>'
-                '<text x="380" y="297" text-anchor="middle" fill="#451a03" font-size="7.2">Casteliacone</text></g>'
-                '<g class="cm-node" data-cid="B6">'
-                '<rect x="442" y="252" width="68" height="58" rx="6" fill="#d97706" stroke="#fef3c7" stroke-width="1.5"/>'
-                '<text x="476" y="271" text-anchor="middle" fill="#fff" font-size="8.4" font-weight="900">B6 · STUDIO</text>'
-                '<text x="476" y="284" text-anchor="middle" fill="#fef3c7" font-size="7.6">Art Gallery</text>'
-                '<text x="476" y="297" text-anchor="middle" fill="#fef3c7" font-size="7.3">Daily Berries</text></g>'
-                # 4) Castelia Street (Far East): B7 East (GAME FREAK HQ 22F)
-                '<g class="cm-node" data-cid="B7">'
-                '<rect x="592" y="236" width="96" height="74" rx="6" fill="#2563eb" stroke="#bfdbfe" stroke-width="2"/>'
-                '<text x="640" y="255" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">B7 · GAME</text>'
-                '<text x="640" y="267" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">FREAK (22F)</text>'
-                '<text x="640" y="282" text-anchor="middle" fill="#fde047" font-size="7.8" font-weight="800">Pippa: Pikachunite</text>'
-                '<text x="640" y="295" text-anchor="middle" fill="#dbeafe" font-size="7.4">Morimoto / Nishino</text></g>'
-                # Waterfront Promenade Buildings (EXACT ROM ORDER between streets: W1 Passerby, W2 Battle Co, W3 Pokémon Center)
-                '<g class="cm-node" data-cid="W1">'
-                '<rect x="128" y="336" width="114" height="42" rx="6" fill="#7c3aed" stroke="#fde047" stroke-width="2"/>'
-                '<text x="185" y="353" text-anchor="middle" fill="#fff" font-size="8.6" font-weight="900">W1 · PASSERBY HQ</text>'
-                '<text x="185" y="368" text-anchor="middle" fill="#fde047" font-size="8.4" font-weight="900">🤡 CLOWN #2</text></g>'
-                '<g class="cm-node" data-cid="W2">'
-                '<rect x="282" y="336" width="122" height="42" rx="6" fill="#7c3aed" stroke="#fde047" stroke-width="2"/>'
-                '<text x="343" y="352" text-anchor="middle" fill="#fff" font-size="8.6" font-weight="900">W2 · BATTLE CO.</text>'
-                '<text x="343" y="367" text-anchor="middle" fill="#fde047" font-size="8" font-weight="900">🤡 #3 · 47F Exp.Share</text></g>'
-                '<g class="cm-node" data-cid="W3">'
-                '<rect x="444" y="336" width="108" height="42" rx="6" fill="#ef4444" stroke="#fff" stroke-width="2"/>'
-                '<text x="498" y="353" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">W3 · POKÉ CENTER</text>'
-                '<text x="498" y="367" text-anchor="middle" fill="#fee2e2" font-size="8" font-weight="700">Heal &amp; PokéMart</text></g>'
-                # Harlequin Hunt Start Marker on Waterfront near Prime Pier
-                '<g class="cm-node" data-cid="START"><rect x="268" y="390" width="152" height="22" rx="11" fill="#facc15" stroke="#0f172a" stroke-width="2"/><text x="344" y="404" text-anchor="middle" fill="#0f172a" font-size="8.8" font-weight="900">🤡 START: FREE BICYCLE!</text></g>'
-                # Dashed Clown Hunt Route Overlay (Start -> W2 Battle Co -> W1 Passerby -> B2 Medal Office)
-                '<path d="M 344 390 L 343 378 M 282 357 L 242 357 M 128 357 L 49 357 L 49 308" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3"/>'
-                '</svg>'
-            )
+            castelia_svg = render_castelia(_city_node)
             puzzles_html = (
                 '<div class="castelia-puzzles">'
                 '<div class="cp-box cp-clown">'
@@ -4389,11 +4487,14 @@ def main() -> None:
                 '<article class="route-spread" id="zone-32" data-zid="32">'
                 '<div class="rs-main-sec">'
                 '<div class="rs-hdr"><div class="rs-hdr-left">'
-                '<h4 class="rs-title">Castelia City — Master City Map</h4>'
+                '<h4 class="rs-title">Castelia City — Street Map</h4>'
                 '<span class="rs-chips"><span class="mt-c mt-ev">🏛14</span><span class="mt-c mt-st">🤡6</span><span class="mt-c mt-hi">⚓5</span></span>'
                 '</div></div>'
                 '<div class="rs-body">'
-                f'<div class="atlas-stage-col">{castelia_svg}</div>'
+                '<div class="atlas-stage-col cm-stage">'
+                '<button type="button" class="cm-zoom" aria-pressed="false" aria-label="Magnify Castelia map" '
+                'onclick="toggleCasteliaZoom(this)"><span aria-hidden="true"></span></button>'
+                f'<div class="cm-canvas">{castelia_svg}</div></div>'
                 f'<div class="atlas-key">{c_key_html}</div>'
                 '</div>'
                 f'{render_map_interior_trainers(32)}'
@@ -4408,7 +4509,7 @@ def main() -> None:
             is_join_avenue = (ch_id == 'ch-4' and zid == 490)
             pins = mm.get('pins', [])
             ne = sum(1 for p in pins if p['k'] == 'event')
-            ns = sum(1 for p in pins if p['k'] in ('static', 'gift'))
+            ns = sum(1 for p in pins if p['k'] in ('static', 'gift', 'trade'))
             nt = sum(1 for p in pins if p['k'] == 'trainer')
             ni = sum(1 for p in pins if p['k'] == 'item')
             nh = sum(1 for p in pins if p['k'] == 'hidden')
@@ -4452,8 +4553,8 @@ def main() -> None:
                 tag = f'<span class="ap-tag">{html.escape(lbl)}</span>' if k not in ('warp', 'trainer') else ''
                 if k == 'event':
                     pcls, inner = 'atlas-pin ap-event', html.escape(code or 'E') + tag
-                elif k in ('static', 'gift'):
-                    pcls, inner = 'atlas-pin ap-special', html.escape(code or '★') + tag
+                elif k in ('static', 'gift', 'trade'):
+                    pcls, inner = 'atlas-pin ap-special', html.escape(code or ('🤝' if k == 'trade' else '★')) + tag
                 elif k == 'trainer':
                     pcls, inner = 'atlas-pin ap-trainer', html.escape(code or p.get('d') or 'T')
                 elif k == 'item':
@@ -4471,30 +4572,34 @@ def main() -> None:
                 else:
                     pcls, inner = 'atlas-pin ap-warp', html.escape(lbl)
                 pin_click = ''
+                # Shared runtime handler keeps map markers + Atlas Key legend in sync
+                # (gifts, grottos, events, items, warps, interiors…).
+                _pin_action = False
                 if k == 'interior' and p.get('iz'):
-                    pin_click = f' onclick="event.stopPropagation();hideAtlasTip();openInteriorMap({int(p["iz"])})"'
+                    _pin_action = True
                 elif k == 'trainer' and int(p.get('id', 0)) > 0:
-                    pin_click = f' onclick="event.stopPropagation();scrollToMapTrainer({zid},{int(p["id"])})"'
-                elif k == 'event' and p.get('ea'):
-                    pin_click = f' onclick="event.stopPropagation();scrollToMapTarget(\'{html.escape(str(p["ea"]))}\')"'
-                elif k == 'event' and ('battle:' in lbl.lower()):
-                    pin_click = f' onclick="event.stopPropagation();scrollToMapBattleEvent({zid},{idx})"'
+                    _pin_action = True
+                elif k == 'event' and (p.get('ea') or ('battle:' in lbl.lower())):
+                    _pin_action = True
+                elif k in ('static', 'gift', 'trade', 'grotto'):
+                    _pin_action = True
                 elif k in ('item', 'hidden', 'later', 'postgame'):
                     _pin_it = p.get('it') or (p['its'][0][1] if p.get('its') and len(p['its']) and len(p['its'][0]) > 1 else '')
                     if _pin_it:
                         _pin_ik = norm_key(_pin_it)
                         referenced_items_norm.add(_pin_ik)
-                        pin_click = f' data-item-link="{html.escape(_pin_ik)}" onclick="event.stopPropagation();hideAtlasTip();openItemModal(\'{html.escape(_pin_ik)}\')"'
+                        pin_click = f' data-item-link="{html.escape(_pin_ik)}"'
+                        _pin_action = True
                 elif k == 'warp':
                     th_w = p.get('th') or (f'zone-{int(p["tz"])}' if p.get('tz') else '')
-                    if th_w:
-                        pin_click = f' onclick="event.stopPropagation();scrollToMapTarget(\'{html.escape(th_w)}\')"'
+                    if th_w or p.get("iz"):
+                        _pin_action = True
+                if _pin_action:
+                    pin_click += f' onclick="event.stopPropagation();jumpToAtlasPin({zid},{idx})"'
                 px_s, py_s = float(p['x']), float(p['y'])
-                extra_st = ''
                 if k == 'warp':
                     px_s = round(max(2.0, min(98.0, px_s)), 2)
                     py_s = round(max(3.0, min(97.0, py_s)), 2)
-                    extra_st = f';--wtx:{-px_s}%;--wty:{-py_s}%;--wox:{px_s}%;--woy:{py_s}%'
                 else:
                     px_s = round(max(3.0, min(97.0, px_s)), 2)
                     py_s = round(max(3.5, min(96.5, py_s)), 2)
@@ -4502,7 +4607,7 @@ def main() -> None:
                 ax_p = p.get('ax', px_s)
                 ay_p = p.get('ay', py_s)
                 show_ld = bool(p['ld']) if 'ld' in p else (((px_s - ax_p) ** 2 + (py_s - ay_p) ** 2) ** 0.5 >= 1.1)
-                lk = 'special' if k in ('static', 'gift') else ('later' if k == 'postgame' else k)
+                lk = 'special' if k in ('static', 'gift', 'trade') else ('later' if k == 'postgame' else k)
                 if show_ld:
                     leaders_svg.append(
                         f'<g class="al-seg al-{lk}" data-pi="{idx}">'
@@ -4512,7 +4617,7 @@ def main() -> None:
                     )
                     pins_html.append(f'<span class="al-dot-pin al-{lk}" data-pi="{idx}" style="left:{ax_p}%;top:{ay_p}%"></span>')
                 pins_html.append(
-                    f'<div class="{pcls}" data-pi="{idx}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{lk}" style="left:{px_s}%;top:{py_s}%{extra_st}" '
+                    f'<div class="{pcls}" data-pi="{idx}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{lk}" style="left:{px_s}%;top:{py_s}%" '
                     f'onmouseenter="showAtlasTip(event,pinTooltipHtml(getActiveMapPins(\'{zid}\')[{idx}]))" '
                     f'onmousemove="moveAtlasTip(event)" onmouseleave="hideAtlasTip()"{pin_click}>{inner}</div>'
                 )
@@ -4567,7 +4672,7 @@ def main() -> None:
 
             def _build_key_html(pins_src: list[dict], is_wide: bool = False) -> str:
                 ev_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'event']
-                sp_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] in ('static', 'gift')]
+                sp_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] in ('static', 'gift', 'trade')]
                 it_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'item']
                 hi_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'hidden']
                 lt_p = [(p, i) for i, p in enumerate(pins_src) if p['k'] == 'later']
@@ -4600,10 +4705,25 @@ def main() -> None:
                         f'<div class="ak-rows">{"".join(ev_key_rows)}</div></div>'
                     ))
                 if sp_p:
-                    sp_subs = [p.get('s', '') for p, _ in sp_p]
+                    sp_key_rows = []
+                    sp_subs = []
+                    for p, i in sp_p:
+                        sp_ea = str(p.get('ea', '')).strip()
+                        sp_href = f'#{sp_ea}' if sp_ea else ''
+                        sp_oc = (
+                            f"event.preventDefault();scrollToMapTarget('{html.escape(sp_ea)}')"
+                            if sp_ea else
+                            f'event.preventDefault();jumpToAtlasPin({zid},{i})'
+                        )
+                        sub_s = p.get('s', '')
+                        sp_subs.append(sub_s)
+                        sp_key_rows.append(_key_row(
+                            p, i, '#db2777', '#fff', sub_s,
+                            href=sp_href, onclick_js=sp_oc, trk_key=f'mp:{zid}:{i}',
+                        ))
                     kp.append((_est_h(sp_subs),
-                        f'<div class="ak-sec"><div class="ak-hdr">⭐ Static &amp; Gift Pokémon ({len(sp_p)})</div>'
-                        f'<div class="ak-rows">{"".join(_key_row(p, i, "#db2777", "#fff", p.get("s", ""), trk_key=f"mp:{zid}:{i}") for p, i in sp_p)}</div></div>'
+                        f'<div class="ak-sec"><div class="ak-hdr">⭐ Static, Gift &amp; Trade Pokémon ({len(sp_p)})</div>'
+                        f'<div class="ak-rows">{"".join(sp_key_rows)}</div></div>'
                     ))
                 if it_p:
                     it_p_ord = sorted(it_p, key=lambda x: (0, int(x[0].get('c', ''))) if str(x[0].get('c', '')).isdigit() else (1, x[1]))
@@ -4691,6 +4811,10 @@ def main() -> None:
                     wp_rows = []
                     wp_subs = []
                     for p, i in wp_p:
+                        if p.get('iz'):
+                            wp_subs.append('Open gate map →')
+                            wp_rows.append(_key_row(p, i, '#065f46', '#ecfdf5', wp_subs[-1], '', onclick_js=f'jumpToAtlasPin({zid},{i})'))
+                            continue
                         th_w = p.get('th') or (f'zone-{int(p["tz"])}' if p.get('tz') else '')
                         tl_w = p.get('tl', '')
                         sub_w = f'Jump to {tl_w} →' if tl_w else ('Jump to Gym Leader Guide →' if th_w.startswith('boss-') else ('Jump to map →' if th_w else ''))
@@ -4756,6 +4880,7 @@ def main() -> None:
                     loc, display_title=disp_nm, uid_prefix=f'z{zid}-',
                     methods_filter=(m_filter if idx_e == 0 else None),
                     ch_id=ch_id, bt_href=bt_anchor,
+                    exclude_species=(special_spread_plan.get('exclude_by_zid') or {}).get(zid),
                 )
                 if card_h:
                     route_enc_cards.append(card_h)
@@ -4805,7 +4930,9 @@ def main() -> None:
                 events=events_by_zid.get(zid, []),
                 unattached_gifts_first=True,
             )
-            if trades_by_zid.get(zid):
+            if trade_pages_by_zid.get(zid):
+                area_beats.extend(render_trade_page(tp) for tp in trade_pages_by_zid[zid])
+            elif trades_by_zid.get(zid):
                 area_beats.append(
                     f'<div class="tr-grid">{"".join(render_trade_card(tr) for tr in trades_by_zid[zid])}</div>'
                 )
@@ -4975,7 +5102,9 @@ def main() -> None:
             events=events_by_zid.get(0, []),
             unattached_gifts_first=False,
         )
-        if trades_by_zid.get(0):
+        if trade_pages_by_zid.get(0):
+            tail_parts.extend(render_trade_page(tp) for tp in trade_pages_by_zid[0])
+        elif trades_by_zid.get(0):
             tail_parts.append(f'<div class="tr-grid">{"".join(render_trade_card(tr) for tr in trades_by_zid[0])}</div>')
         sec_box = render_chapter_secrets_box(ch_id)
         if sec_box:
@@ -4984,11 +5113,8 @@ def main() -> None:
 
         return (
             f'<div class="atlas-box" id="atlas-{ch_id}" data-ch="{ch_id}">'
-            f'<div class="atlas-hdr">'
-            f'<div><span class="atlas-ttl">🗺 Chronological Area-by-Area Walkthrough, 3D Maps &amp; Encounters</span> '
-            f'<span class="atlas-cnt">({len(cmaps)} Full-Page Area Spreads in Exact Playthrough Order)</span></div>'
-            f'</div>'
-            # Layer toggles live in each map's ⚙ menu (web: openMapLayerMenu); no inline pills / jump bar
+            # No decorative atlas-hdr banner — route spreads open directly.
+            # Layer toggles live in each map's ⚙ menu (web: openMapLayerMenu).
             f'<div class="atlas-stack">{"".join(spreads_html)}</div>'
             f'</div>'
         ), attached_eids, tail_html, ''.join(post_spreads_html)
@@ -5421,7 +5547,7 @@ def main() -> None:
         tnote = f'<div class="sd-tnote">{html.escape(d["trainer_note"])}</div>' if (d.get('trainer_note') and not any(t in _STARTER_FIRST for t in d_tids)) else ''
         tip_html = (
             f'<div class="sd-tip"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bulb"/></svg> '
-            f'Official Strategy Tip:</b> {_fmt_prose(d["tip"])}</div>'
+            f'Battle tip</b> {_fmt_prose(d["tip"])}</div>'
             if d.get('tip') else ''
         )
         curr_strat_html = render_curriculum_strategy_box(d_tids)
@@ -5867,38 +5993,51 @@ def main() -> None:
 
     def render_gift_page_card(g: dict) -> str:
         d = _build_gift_parts(g)
-        base_anc = f'gift-{d["sid"]}-{d["fm"]}'
-        gid_anc = base_anc
-        _g_dup = 2
-        while gid_anc in _used_gift_ids:
-            gid_anc = f'{base_anc}-{_g_dup}'
-            _g_dup += 1
-        _used_gift_ids.add(gid_anc)
+        kind = str(g.get('kind') or 'gift')
+        prefix = 'static' if kind == 'static' else ('egg' if kind == 'egg' else 'gift')
+        emoji = {'static': '⭐', 'egg': '🥚', 'gift': '🎁'}.get(kind, '🎁')
+        kind_cls = ' is-static' if kind == 'static' else ' is-gift'
+        if g.get('anchor'):
+            gid_anc = str(g['anchor'])
+            _used_gift_ids.add(gid_anc)
+        else:
+            base_anc = f'{prefix}-{d["sid"]}-{d["fm"]}'
+            gid_anc = base_anc
+            _g_dup = 2
+            while gid_anc in _used_gift_ids:
+                gid_anc = f'{base_anc}-{_g_dup}'
+                _g_dup += 1
+            _used_gift_ids.add(gid_anc)
         _g_ctx = f"{g.get('giver', '')} {g.get('badge', '')} {g.get('headline', '')}".lower()
         gift_anchor_by_sp.setdefault((norm_key(d['nm']), d['fm']), gid_anc)
         gift_anchors_list_by_sp[(norm_key(d['nm']), d['fm'])].append((gid_anc, _g_ctx))
         _gb_parts = [x.strip() for x in str(g['badge']).split('·') if x.strip()]
         _gb_pri = _gb_parts[0] if _gb_parts else str(g['badge'])
         _gb_ext = ' · '.join(_gb_parts[1:])
-        _gp_k_full = f'🎁 {g["badge"]} · {d["lv_badge"]}'
+        _gp_k_full = f'{emoji} {g["badge"]} · {d["lv_badge"]}'
         _gp_k_html = (
-            f'🎁 {html.escape(_gb_pri)}<span class="k-extra"> · {html.escape(_gb_ext)}</span> · {d["lv_badge"]}'
-            if _gb_ext else f'🎁 {html.escape(_gb_pri)} · {d["lv_badge"]}'
+            f'{emoji} {html.escape(_gb_pri)}<span class="k-extra"> · {html.escape(_gb_ext)}</span> · {d["lv_badge"]}'
+            if _gb_ext else f'{emoji} {html.escape(_gb_pri)} · {d["lv_badge"]}'
+        )
+        claim_title = (
+            'Mark static caught &amp; add to Pokédex' if kind == 'static'
+            else 'Mark gift claimed &amp; add to Pokédex'
         )
         return (
-            f'<article class="gift-page" id="{gid_anc}">'
+            f'<article class="gift-page{kind_cls}" id="{gid_anc}">'
             f'<div class="gp-topbar card-stk-hdr">'
             f'<div class="stk-swap">'
             f'<span class="stk-kicker"><div class="gp-kicker" title="{html.escape(_gp_k_full)}">{_gp_k_html}</div></span>'
             f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">{html.escape(g["headline"])}</span></span>'
             f'</div>'
-            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark gift claimed &amp; add to Pokédex" aria-label="Mark gift claimed">'
+            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="{claim_title}" aria-label="Mark special claimed">'
             f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(d["g_trk"])}" data-trk-also="{html.escape(d["also_str"])}"></label>'
             f'</div>'
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(g["headline"])}">{html.escape(g["headline"])}</h3>'
             f'<div class="gp-claim">'
-            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span><span class="gp-claim-v">{html.escape(g["giver"])}</span></div>'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span>'
+            f'{_gift_where_link(g["giver"], int(g.get("zid") or _gift_target_zid(g.get("chid") or "", g) or 0))}</div>'
             f'<div class="gp-claim-row"><span class="gp-claim-k">🕒 When</span><span class="gp-claim-v">{html.escape(g["when"])}</span></div>'
             f'</div>'
             f'</div>'
@@ -5976,7 +6115,8 @@ def main() -> None:
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(headline)}">{headline_html}</h3>'
             f'<div class="gp-claim">'
-            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span><span class="gp-claim-v">{html.escape(first_g["giver"])}</span></div>'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span>'
+            f'{_gift_where_link(first_g["giver"], int(first_g.get("zid") or _gift_target_zid("", first_g) or 0))}</div>'
             f'<div class="gp-claim-row"><span class="gp-claim-k">🕒 When</span><span class="gp-claim-v">{html.escape(first_g["when"])}</span></div>'
             f'</div>'
             f'</div>'
@@ -6055,6 +6195,21 @@ def main() -> None:
         if tidx in _TRADE_CH_MAP:
             trades_by_ch[_TRADE_CH_MAP[tidx]].append(trec)
 
+    # Full-page static / gift / trade spreads + map pin anchors (before chapter HTML is rendered).
+    # Interior (modal) maps hold most legendaries/gifts — process them too so pins get `ea`
+    # and spreads weave under the parent overworld zone (not lost inside wild tables).
+    script_events = extract_scripted_encounters(rom_rx, lut, n016_rx)
+    special_spread_plan = build_special_spread_plan(
+        maps_manifest,
+        CHAPTER_GIFT_PAGES,
+        script_events,
+        lut.species_id,
+        TRADE_ZID_MAP,
+        compiled_trades,
+        interior_manifest=interior_manifest,
+    )
+    _used_gift_ids.update(special_spread_plan.get('used_anchors') or [])
+
     def render_trade_card(tr: dict) -> str:
         pr_t = tr['pr']
         t_html = type_badge_img(TYPES[pr_t['type1']]) + ('' if pr_t['type1'] == pr_t['type2'] else ' ' + type_badge_img(TYPES[pr_t['type2']]))
@@ -6079,14 +6234,17 @@ def main() -> None:
         return (
             f'<div class="tr-card">'
             f'<div class="tr-hdr">'
-            f'<span class="tr-loc" title="{html.escape(tr["location"])}">🤝 {html.escape(tr["location"])}</span>'
+            f'{_trade_loc_label(tr, "tr-loc")}'
             f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark trade completed" aria-label="Mark trade completed"><input type="checkbox" class="trk-cb" data-trk="trade:{tr["index"]}" data-trk-also="mon:{tr_rcv_pidx}"></label>'
             f'</div>'
             f'<div class="tr-body">'
             f'<div class="tr-swap">'
             f'{give_html}'
             f'<div class="tr-arrow">⇄</div>'
-            f'<div class="tr-side tr-get clk-link" data-dex="{tr_rcv_pidx}">{mon_img_tag(tr["species"], tr["form"], "", "tr-g-spr", tr["disp"])}'
+            f'<div class="tr-side tr-get clk-link" data-dex="{tr_rcv_pidx}" data-trade-lv="{tr["level"]}" '
+            f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
+            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_s)}" '
+            f'data-trade-loc="{html.escape(tr["location"])}">{mon_img_tag(tr["species"], tr["form"], "", "tr-g-spr", tr["disp"])}'
             f'<div><div class="tr-side-lbl">RECEIVE</div><div class="tr-nm-row"><b>{html.escape(tr["disp"])}</b> <span class="gp-lv-pill">Lv {tr["level"]}</span></div>'
             f'<div class="t-pair" style="margin-top:3px">{t_html}</div></div></div>'
             f'</div>'
@@ -6098,6 +6256,95 @@ def main() -> None:
             f'</div>'
             f'<div class="tr-note"><span class="tr-ms">Helps: {html.escape(tr["milestone"])}</span> {html.escape(tr["note"])}</div>'
             f'</div></div>'
+        )
+
+    def render_trade_page(tp: dict) -> str:
+        """Full-page trade spotlight (same collector-edition layout as gift/static spreads)."""
+        tr = tp['trade']
+        anc = str(tp.get('anchor') or f'trade-{tr["index"]}')
+        _used_gift_ids.add(anc)
+        pr_t = tr['pr']
+        t_html = type_badge_img(TYPES[pr_t['type1']]) + (
+            '' if pr_t['type1'] == pr_t['type2'] else ' ' + type_badge_img(TYPES[pr_t['type2']])
+        )
+        iv_s = '/'.join(str(v) for v in tr['ivs'])
+        ic = item_img_tag(tr['item']) if tr['item'] else ''
+        tr_rcv_pidx = _safe_pidx(tr['species'], tr['form'])
+        gift_anchor_by_sp.setdefault((norm_key(tr['species']), int(tr['form'])), anc)
+        want_pidx = _safe_pidx(tr['want'], 0) if tr['want'] != 'Any' else 0
+        if tr['want'] != 'Any' and want_pidx:
+            pr_w = read_personal(bytes(n016_rx.files[want_pidx]))
+            wt_html = type_badge_img(TYPES[pr_w['type1']]) + (
+                '' if pr_w['type1'] == pr_w['type2'] else ' ' + type_badge_img(TYPES[pr_w['type2']])
+            )
+            give_block = (
+                f'<div class="gp-hero clk-card" data-dex="{want_pidx}">'
+                f'{mon_img_tag(tr["want"], 0, "", "gp-hero-spr", tr["want"])}'
+                f'<div style="flex:1"><div class="gp-hero-nm">Give · {html.escape(tr["want"])}</div>'
+                f'<div style="margin:4px 0">{wt_html}</div></div></div>'
+            )
+        else:
+            give_block = (
+                f'<div class="gp-hero"><span class="trc-any-badge">{item_img_tag("Poké Ball")}</span>'
+                f'<div style="flex:1"><div class="gp-hero-nm">Give · Any Pokémon</div></div></div>'
+            )
+        summary = tr.get('note') or (
+            f'In-game trade at {tr["location"]} — receive {tr["disp"]} (Lv {tr["level"]}) '
+            f'for {tr["want"]}.'
+        )
+        held_html = ''
+        if tr['item']:
+            held_html = (
+                f' · {ic}<b class="clk-inline" data-item-link="{html.escape(norm_key(tr["item"]))}">'
+                f'{html.escape(tr["item"])}</b>'
+            )
+        return (
+            f'<article class="gift-page is-trade" id="{html.escape(anc)}">'
+            f'<div class="gp-topbar card-stk-hdr">'
+            f'<div class="stk-swap">'
+            f'<span class="stk-kicker"><div class="gp-kicker" title="🤝 In-Game Trade · {html.escape(tr["location"])}">'
+            f'🤝 IN-GAME TRADE · {html.escape(tr["location"].upper())} · Lv {tr["level"]}</div></span>'
+            f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">'
+            f'{html.escape(tr["disp"])} ⇄ {html.escape(tr["want"])}</span></span>'
+            f'</div>'
+            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark trade completed" aria-label="Mark trade completed">'
+            f'<input type="checkbox" class="trk-cb" data-trk="trade:{tr["index"]}" data-trk-also="mon:{tr_rcv_pidx}"></label>'
+            f'</div>'
+            f'<div class="gp-banner">'
+            f'<h3 title="{html.escape(tr["disp"])}">Trade for {html.escape(tr["disp"])}</h3>'
+            f'<div class="gp-claim">'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span>'
+            f'{_trade_where_link(tr)}</div>'
+            f'<div class="gp-claim-row"><span class="gp-claim-k">🏁 Helps</span>'
+            f'<span class="gp-claim-v">{html.escape(tr["milestone"])}</span></div>'
+            f'</div></div>'
+            f'<div class="gp-grid">'
+            f'<div class="gp-col-left">'
+            f'{give_block}'
+            f'<div class="gp-hero clk-card" data-dex="{tr_rcv_pidx}" data-trade-lv="{tr["level"]}" '
+            f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
+            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_s)}" '
+            f'data-trade-loc="{html.escape(tr["location"])}" style="margin-top:10px">'
+            f'{mon_img_tag(tr["species"], tr["form"], "", "gp-hero-spr", tr["disp"])}'
+            f'<div style="flex:1">'
+            f'<div class="gp-hero-nm">Receive · {html.escape(tr["disp"])} '
+            f'<span class="gp-lv-pill">Lv {tr["level"]}</span></div>'
+            f'<div style="margin:4px 0">{t_html}</div>'
+            f'<div class="gp-ab-line" style="margin-bottom:4px">'
+            f'<b class="clk-inline" data-ab-link="{html.escape(norm_key(tr["ability"]))}">{html.escape(tr["ability"])}</b>'
+            f' · {html.escape(tr["nature"])}{held_html}</div>'
+            f'<div class="gp-bst-line">IVs · <code>{iv_s}</code> (HP/Atk/Def/Spe/SpA/SpD)</div>'
+            f'</div></div>'
+            f'<div class="gp-tips"><div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Trade Notes</span></div>'
+            f'<p class="gp-tips-sum">{_fmt_prose(summary)}</p></div>'
+            f'</div>'
+            f'<div class="gp-col-right">'
+            f'<div class="gp-sbox">{_stat_bars_html(pr_t, pr_t)}</div>'
+            f'<div class="gp-subhdr"><span class="gp-subhdr-t">📊 Received Stats</span>'
+            f'<span class="gp-subhdr-meta">BST {pr_t["bst"]}</span></div>'
+            f'<p class="gp-tips-sum">Fixed nature, ability slot, and IV spread from compiled '
+            f'<code>a/1/6/3</code> — this trade is marked on the area map and kept out of wild tables.</p>'
+            f'</div></div></article>'
         )
 
     # ------------------------------------------------------------------
@@ -6124,7 +6371,11 @@ def main() -> None:
             return set(_LAND_METHODS | _SURF_METHODS)
         return None
 
-    def render_method_rows(methods_dict: dict, methods_filter: set[str] | None = None) -> str:
+    def render_method_rows(
+        methods_dict: dict,
+        methods_filter: set[str] | None = None,
+        exclude_species: set[tuple[str, int]] | None = None,
+    ) -> str:
         blocks = []
         for mname in ('grass', 'dark_grass', 'shimmering_grass', 'surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
             if methods_filter is not None and mname not in methods_filter:
@@ -6133,6 +6384,13 @@ def main() -> None:
                 continue
             lbl, fg, bg = METHOD_STYLE[mname]
             rows = aggregate_pool(mname, methods_dict[mname])
+            if exclude_species:
+                rows = [
+                    (sp, fm, pct, mn, mx) for sp, fm, pct, mn, mx in rows
+                    if (re.sub(r'[^a-z0-9]+', '', str(sp).lower()), int(fm)) not in exclude_species
+                ]
+            if not rows:
+                continue
             chips = []
             for sp, fm, pct, mn, mx in rows:
                 disp_sp = _mon_disp_name(sp, fm)
@@ -6176,6 +6434,7 @@ def main() -> None:
         ch_id: str = '',
         bt_href: str = '#unova-backtracking',
         explicit_id: str = '',
+        exclude_species: set[tuple[str, int]] | None = None,
     ) -> str:
         eid = int(loc['enc_id'])
         card_id_attr = ''
@@ -6231,7 +6490,7 @@ def main() -> None:
             )
 
         if not sm:
-            body = render_method_rows(base_methods, eff_filter)
+            body = render_method_rows(base_methods, eff_filter, exclude_species=exclude_species)
             if not body:
                 return ''
             return (
@@ -6250,7 +6509,7 @@ def main() -> None:
                 merged.update(sm[skey])
             act = ' active' if skey == '0' else ''
             pid = f'{uid_prefix}enc-{eid}-s{skey}'
-            rows_h = render_method_rows(merged, eff_filter)
+            rows_h = render_method_rows(merged, eff_filter, exclude_species=exclude_species)
             if rows_h:
                 any_rows = True
             tabs_btn.append(
@@ -8554,7 +8813,6 @@ def main() -> None:
                 ax_p = float(p.get('ax', px_v))
                 ay_p = float(p.get('ay', py_v))
                 pin_click = ''
-                extra_st = ''
                 if pk == 'later':
                     pcls = 'atlas-pin ap-later'
                     inner = pc + f'<span class="ap-tag">{html.escape(lbl_c)}</span>'
@@ -8570,7 +8828,6 @@ def main() -> None:
                     inner = html.escape(lbl_c)
                     px_s = round(max(2.0, min(98.0, px_v)), 2)
                     py_s = round(max(3.0, min(97.0, py_v)), 2)
-                    extra_st = f';--wtx:{-px_s}%;--wty:{-py_s}%;--wox:{px_s}%;--woy:{py_s}%'
                     th_w = p.get('th') or (f'zone-{int(p["tz"])}' if p.get('tz') else '')
                     if th_w:
                         pin_click = f' onclick="event.stopPropagation();scrollToMapTarget(\'{html.escape(th_w)}\')"'
@@ -8584,7 +8841,7 @@ def main() -> None:
                     )
                     bt_pins_html.append(f'<span class="al-dot-pin al-{pk}" data-pi="{pi}" style="left:{ax_p}%;top:{ay_p}%"></span>')
                 bt_pins_html.append(
-                    f'<div class="{pcls}" data-pi="{pi}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{pk}" style="left:{px_s}%;top:{py_s}%{extra_st}" '
+                    f'<div class="{pcls}" data-pi="{pi}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{pk}" style="left:{px_s}%;top:{py_s}%" '
                     f'onmouseenter="showAtlasTip(event,pinTooltipHtml(((MAPS_META[\'{orig_zid}\'].vp && MAPS_META[\'{orig_zid}\'].vp[\'{_bt_map_key}\']) || MAPS_META[\'{orig_zid}\'].p)[{pi}]))" '
                     f'onmousemove="moveAtlasTip(event)" onmouseleave="hideAtlasTip()"{pin_click}>{inner}</div>'
                 )
@@ -8845,13 +9102,11 @@ def main() -> None:
                     lbl_c = _clean_pin_txt(p.get('l', ''))
                     code_c = p.get('c', '')
                     px_s, py_s = float(p['x']), float(p['y'])
-                    extra_st = ''
                     pin_click = ''
                     if pk == 'warp':
                         pcls, inner = 'atlas-pin ap-warp', html.escape(lbl_c)
                         px_s = round(max(2.0, min(98.0, px_s)), 2)
                         py_s = round(max(3.0, min(97.0, py_s)), 2)
-                        extra_st = f';--wtx:{-px_s}%;--wty:{-py_s}%;--wox:{px_s}%;--woy:{py_s}%'
                     else:
                         tag = f'<span class="ap-tag">{html.escape(lbl_c)}</span>'
                         px_s = round(max(3.0, min(97.0, px_s)), 2)
@@ -8903,7 +9158,7 @@ def main() -> None:
                         )
                         _p_els.append(f'<span class="al-dot-pin al-{lk}" data-pi="{_pi}" style="left:{ax_p}%;top:{ay_p}%"></span>')
                     _p_els.append(
-                        f'<div class="{pcls}" data-pi="{_pi}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{lk}" style="left:{px_s}%;top:{py_s}%{extra_st}" '
+                        f'<div class="{pcls}" data-pi="{_pi}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{lk}" style="left:{px_s}%;top:{py_s}%" '
                         f'onmouseenter="showAtlasTip(event,pinTooltipHtml(getActiveMapPins(\'{_pzid}\')[{_pi}]))" '
                         f'onmousemove="moveAtlasTip(event)" onmouseleave="hideAtlasTip()"{pin_click}>{inner}</div>'
                     )
@@ -8943,10 +9198,6 @@ def main() -> None:
                 )
             pg_return_atlas_html = (
                 f'<div class="atlas-box pg-return-box" id="atlas-ch-10-pg" data-ch="ch-10-pg">'
-                f'<div class="atlas-hdr">'
-                f'<div><span class="atlas-ttl">🗺 Postgame Unova Return Sweep — Newly Unlocked Items, Gifts &amp; Legendaries</span> '
-                f'<span class="atlas-cnt">({len(pg_return_maps_ordered)} Revisit Maps in Recommended Story &amp; Level Order)</span></div>'
-                f'</div>'
                 f'<div class="atlas-jumpbar"><span class="aj-lbl">Jump to Return Map:</span>{"".join(pg_jump_bits)}</div>'
                 f'<div class="atlas-stack">{"".join(pg_cards_html)}</div>'
                 f'</div>'
@@ -9298,7 +9549,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Appendix E: Static Legendaries, Mythicals, Ultra Beasts & Gift Pokémon (from a/0/5/6)
     # ------------------------------------------------------------------
-    script_events = extract_scripted_encounters(rom_rx, lut, n016_rx)
+    # script_events already extracted earlier for special spreads / encounter filtering.
     sp_static_locs: dict[tuple[str, int], list[str]] = defaultdict(list)
 
     def fmt_script_loc(ev: dict) -> str:
@@ -9615,14 +9866,17 @@ def main() -> None:
             f'<article class="trc-card" id="trade-{tr["index"]}" data-tcat="{tr["category"]}" data-q="{html.escape(q_t)}">'
             f'<div class="trc-hdr">'
             f'<div class="trc-hdr-l"><span class="pill" style="background:{cat_bg};color:{cat_fg}">{cat_lbl}</span>'
-            f'<b class="trc-loc" title="{html.escape(tr["location"])}">{html.escape(tr["location"])}</b></div>'
+            f'{_trade_loc_label(tr, "trc-loc", prefix="")}</div>'
             f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark trade as completed" aria-label="Mark trade completed">'
             f'<input type="checkbox" class="trk-cb" data-trk="trade:{tr["index"]}" data-trk-also="mon:{tr_pidx}"></label>'
             f'</div>'
             f'<div class="trc-swap">'
             f'{trc_give_html}'
             f'<span class="trc-arr">⇄</span>'
-            f'<div class="trc-recv clk-link" data-dex="{tr_pidx}">{mon_img_tag(tr["species"], tr["form"], "", "trc-spr", tr["disp"])}'
+            f'<div class="trc-recv clk-link" data-dex="{tr_pidx}" data-trade-lv="{tr["level"]}" '
+            f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
+            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_s)}" '
+            f'data-trade-loc="{html.escape(tr["location"])}">{mon_img_tag(tr["species"], tr["form"], "", "trc-spr", tr["disp"])}'
             f'<div class="trc-mon-info"><div class="tr-side-lbl">RECEIVE</div>'
             f'<div class="nw"><b>{html.escape(tr["disp"])}</b> <span class="gp-lv-pill">Lv&nbsp;{tr["level"]}</span></div>'
             f'<div class="t-pair" style="margin-top:2px">{t_html}</div></div></div>'
@@ -10936,7 +11190,7 @@ def main() -> None:
     <div>
       <div class="sec-eyebrow">Before You Begin · Pick How You Play</div>
       <h2>Choose Your Difficulty Mode</h2>
-      <p class="diff-sec-sub">Select the mode you’re playing in-game—every boss roster, trainer level, and stat spread across this guide immediately updates to match your choice.</p>
+      <p class="diff-sec-sub">Choose the difficulty you use in the game. The guide will show the teams, levels and stats you’ll face.</p>
     </div>
     <span class="diff-sync-note">Syncs with the header menu · Change anytime</span>
   </div>
@@ -10948,14 +11202,14 @@ def main() -> None:
           <div class="dc-title-row"><span class="dc-title">Easy Mode</span><span class="dc-tag">Classic Rules</span></div>
         </div>
       </div>
-      <p class="dc-pitch">Play at your own pace with full freedom to over-level, experiment with any favorites, and enjoy the story without hitting walls.</p>
+      <p class="dc-pitch">Train past the next Gym’s level, switch between knockouts and use items from your Bag in battle.</p>
       <div class="dc-specs">
         <div class="dc-spec-row"><span class="dc-spec-k">Level Caps</span><span class="dc-spec-v">OFF</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Switch Style · Bag Items ON</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Standard Rosters · Light IV/EV · −1 to −5 Lv</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Story-first runs, relaxed Pokédex hunting, or bringing any team you love without level caps or item limits.</div>
-      <span class="dc-cta" data-cta-idle="Select Easy Mode">Select Easy Mode</span>
+      <span class="dc-cta" data-cta-idle="Select Easy Mode"><svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl">Select Easy Mode</span></span>
     </button>
 
     <button type="button" class="diff-card active" data-diff-card="normal" role="radio" aria-checked="true" onclick="setDifficulty('normal')">
@@ -10965,14 +11219,14 @@ def main() -> None:
           <div class="dc-title-row"><span class="dc-title">Normal Mode</span><span class="dc-tag">Recommended</span></div>
         </div>
       </div>
-      <p class="dc-pitch">The signature Boundless balance—full-game level caps, Set style, and no bag items keep every Gym and League battle genuinely earned.</p>
+      <p class="dc-pitch">Your team has a level cap. Battles use Set style, so switching costs a turn, and you can’t use Bag items.</p>
       <div class="dc-specs">
         <div class="dc-spec-row"><span class="dc-spec-k">Level Caps</span><span class="dc-spec-v">ON</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Forced Set · No Bag Items</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Scaling IV/EV (400s Late · Max 1 Perfect Ace)</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Most players—fair, tactical fights from Aspertia all the way through Johto and Mt. Silver.</div>
-      <span class="dc-cta" data-cta-idle="Select Normal Mode"><svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span> Active Difficulty</span></span>
+      <span class="dc-cta" data-cta-idle="Select Normal Mode"><svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl">Active Difficulty</span></span>
     </button>
 
     <button type="button" class="diff-card" data-diff-card="challenge" role="radio" aria-checked="false" onclick="setDifficulty('challenge')">
@@ -10982,14 +11236,14 @@ def main() -> None:
           <div class="dc-title-row"><span class="dc-title">Challenge Mode</span><span class="dc-tag">Hardcore</span></div>
         </div>
       </div>
-      <p class="dc-pitch">Tournament-grade battles where boosted enemy levels, expanded rosters, competitive items, and 508 EV spreads push your strategy to the limit.</p>
+      <p class="dc-pitch">Expect larger teams at higher levels. Check held items and EVs before deciding who should lead.</p>
       <div class="dc-specs">
         <div class="dc-spec-row"><span class="dc-spec-k">Level Caps</span><span class="dc-spec-v">ON</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Forced Set · No Bag Items</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Expanded Rosters · +1 to +5 Lv · Competitive IV/EV/Nature</span></div>
       </div>
       <div class="dc-who"><b>Best for:</b> Experienced players, Nuzlockers, and strategists who want every major boss to feel like a puzzle to crack.</div>
-      <span class="dc-cta" data-cta-idle="Select Challenge Mode">Select Challenge Mode</span>
+      <span class="dc-cta" data-cta-idle="Select Challenge Mode"><svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl">Select Challenge Mode</span></span>
     </button>
   </div>
   <div class="diff-mob-detail" id="diff-mob-detail" data-diff-card="normal" aria-live="polite"></div>
@@ -11403,10 +11657,10 @@ def main() -> None:
             ('Floccesy Ranch map', 'id="zone-445"'),
             ('Rival Hugh #2', 'id="sd-tr-166"'),
             ('Team Plasma dossier', 'Old Idealists vs. Neo Conspirators'),
-            ('Stage 1.4 Alder House', 'Alder’s Sparring Trial &amp; Oran Berries'),
+            ('Stage 1.4 Alder House', 'STAGE 1.4</span>'),
             ('Alder’s House Pupils', 'id="mb-tr-169"'),
             ('Medal Box Tip', 'Medal Box — Tracking Achievements Across Unova'),
-            ('Stage 1.5 Trainers School', 'Kalos Trio Cameo &amp; Cheren’s Basic Badge Trial'),
+            ('Stage 1.5 Trainers School', 'STAGE 1.5</span>'),
             ('Kalos Trio Cameo', 'id="mb-tr-821"'),
             ('Cheren Milestone', 'id="boss-cheren"'),
             ('C-Gear Post-Gym Tip', 'C-Gear — Bottom-Screen Hub'),
@@ -11423,13 +11677,13 @@ def main() -> None:
             ('Foreman’s 3 Workers', 'id="mb-tr-203"'),
             ('Lt. Surge Cameo', 'id="mb-tr-822"'),
             ('Roxie Milestone', 'id="boss-roxie"'),
-            ('Post-Gym Pokéstar Stage 2.4', 'Post-Gym 2: Pokéstar Studios Debut'),
+            ('Post-Gym Pokéstar Stage 2.4', 'STAGE 2.4</span>'),
             ('Pokéstar Opens Event', 'id="ev-448-e3"'),
             ('Dawn Cameo', 'id="mb-tr-867"'),
             ('Partner Pikachu Gift', 'STUDIO REWARD GIFT · POKÉSTAR STUDIOS'),
-            ('Post-Gym Harbor Stage 2.5', 'Team Plasma Ambush at the Docks'),
+            ('Post-Gym Harbor Stage 2.5', 'STAGE 2.5</span>'),
             ('Team Plasma Harbor Ambush', 'id="mb-tr-690"'),
-            ('Post-Gym Route 20 Stage 2.6', 'Cornering Neo Team Plasma &amp; Sailing to Castelia'),
+            ('Post-Gym Route 20 Stage 2.6', 'STAGE 2.6</span>'),
             ('Route 20 Plasma Chase', 'id="mb-tr-763"'),
         ],
         'ch-3': [
@@ -11443,7 +11697,7 @@ def main() -> None:
             ('Castelia Park map', 'id="zone-500"'),
             ('Relic Passage map', 'id="zone-503"'),
             ('Route 4 South map', 'id="zone-32601"'),
-            ('Stage 3.3 Castelia Gym', 'Burgh’s Cocoon Maze &amp; Your First Mega Evolution Showdown'),
+            ('Stage 3.3 Castelia Gym', 'STAGE 3.3</span>'),
             ('Burgh Milestone', 'id="boss-burgh"'),
             ('Pippa Post-Gym', 'id="mb-tr-827"'),
         ],
@@ -11466,9 +11720,9 @@ def main() -> None:
             ('Driftveil City map', 'id="zone-96"'),
             ('Sage Rood Dossier', 'id="sd-tr-346"'),
             ('Clay Milestone', 'id="boss-clay"'),
-            ('PWT Stage 5.4', 'Driftveil Tournament Bracket &amp; Rival Hugh Rematch'),
+            ('PWT Stage 5.4', 'STAGE 5.4</span>'),
             ('PWT Hugh #3', 'id="sd-hugh-pwt"'),
-            ('Plasma Frigate Stage 5.5', 'Boarding Neo Team Plasma’s Ship'),
+            ('Plasma Frigate Stage 5.5', 'STAGE 5.5</span>'),
             ('Plasma Frigate Raid #1', 'id="mb-tr-372"'),
         ],
         'ch-6': [
@@ -11493,11 +11747,11 @@ def main() -> None:
             ('Misty Cameo', 'id="mb-tr-856"'),
             ('Opelucid City map', 'id="zone-120"'),
             ('Drayden Milestone', 'id="boss-drayden"'),
-            ('Stage 7.4 Frozen Plaza', 'Kyurem’s Ice-Cannon Siege &amp; Clearing the Frozen Plazas'),
+            ('Stage 7.4 Frozen Plaza', 'STAGE 7.4</span>'),
             ('Frozen Opelucid Vanguard', 'id="mb-tr-585"'),
-            ('Stage 7.5 Zinzolin Square', 'Confronting Sage Zinzolin in the Frozen Square'),
+            ('Stage 7.5 Zinzolin Square', 'STAGE 7.5</span>'),
             ('Zinzolin Siege', 'id="sd-tr-584"'),
-            ('Stage 7.6 Shadow Triad', 'The Shadow Triad Strikes — Stolen DNA Splicers'),
+            ('Stage 7.6 Shadow Triad', 'STAGE 7.6</span>'),
             ('Shadow Triad Ambush', 'id="sd-tr-583"'),
         ],
         'ch-8': [
@@ -11508,21 +11762,21 @@ def main() -> None:
             ('Nessa Dossier', 'id="sd-tr-858"'),
             ('Marlon Milestone', 'id="boss-marlon"'),
             ('Route 22 Post-Gym map', 'id="zone-474"'),
-            ('Stage 8.2 Route 22', 'Colress Machine Gift &amp; Breaking Into the Plasma Frigate'),
+            ('Stage 8.2 Route 22', 'STAGE 8.2</span>'),
             ('Colress Machine Tip', 'Colress Machine — Waking Sleeping Crustle'),
             ('Seaside Cave 1F', 'id="zone-515"'),
             ('Seaside Cave B1F', 'id="zone-516"'),
-            ('Stage 8.3 Frigate Bridge', 'Cracking the Password Barrier &amp; Sage Zinzolin Rematch'),
+            ('Stage 8.3 Frigate Bridge', 'STAGE 8.3</span>'),
             ('Frigate Bridge Zinzolin', 'id="sd-tr-497"'),
-            ('Stage 8.4 Frigate Deck', 'Hugh’s Liepard, All Three Shadow Triad &amp; Malamarite Climax'),
+            ('Stage 8.4 Frigate Deck', 'STAGE 8.4</span>'),
             ('Frigate Deck Shadow Triad', 'id="sd-tr-348"'),
         ],
         'ch-9': [
             ('Giant Chasm Cave', 'id="zone-231"'),
-            ('Stage 9.1 Plasma Frigate', 'Teleporter Password, Colress'),
+            ('Stage 9.1 Plasma Frigate', 'STAGE 9.1</span>'),
             ('Colress Milestone', 'id="boss-colress"'),
             ('Giant Chasm Crater', 'id="zone-232"'),
-            ('Stage 9.2 Inner Cave', 'Ghetsis, White/Black Kyurem &amp; Mega Malamar'),
+            ('Stage 9.2 Inner Cave', 'STAGE 9.2</span>'),
             ('Ghetsis Milestone', 'id="boss-ghetsis"'),
             ('Route 23 map', 'id="zone-475"'),
             ('Victory Road Summit', 'id="zone-594"'),
@@ -11533,7 +11787,7 @@ def main() -> None:
         ],
         'ch-10': [
             ('Striaton City map', 'id="zone-6"'),
-            ('Stage 10.1 Eastern Unova', 'Cosmog Gift, Juniper’s Lab &amp; The Ultra Wormhole Storyline'),
+            ('Stage 10.1 Eastern Unova', 'STAGE 10.1</span>'),
             ('Striaton Triplets', 'id="sd-tr-494"'),
             ('Gladion Beat 1', 'id="sd-tr-837"'),
             ('Dreamyard map', 'id="zone-152"'),
@@ -11554,7 +11808,7 @@ def main() -> None:
             ('Lusamine P2 Lab Beat 4', 'id="sd-tr-848"'),
             ('Mother Beast Lusamine Beat 5', 'id="sd-tr-849"'),
             ('Clay Tunnel map', 'id="zone-508"'),
-            ('Stage 10.2 Distortion World', 'Cyrus &amp; Giratina, Shaymin, Mew &amp; Unova Mythicals'),
+            ('Stage 10.2 Distortion World', 'STAGE 10.2</span>'),
             ('Galactic Vanguard Beat 1', 'id="mb-tr-829"'),
             ('Cyrus Distortion World Beat 2', 'id="sd-tr-854"'),
             ('Alder Floccesy', 'id="sd-tr-582"'),
@@ -11569,10 +11823,10 @@ def main() -> None:
             ('Cianwood City map', 'id="zone-1079"'),
             ('Eusine Cianwood', 'id="sd-tr-1060"'),
             ('Chuck Milestone', 'id="boss-chuck"'),
-            ('Stage 11.2 Olivine Gym', 'Curing Amphy &amp; Jasmine’s Steel Showdown'),
+            ('Stage 11.2 Olivine Gym', 'STAGE 11.2</span>'),
             ('Jasmine Milestone', 'id="boss-jasmine"'),
             ('Ecruteak City map', 'id="zone-1044"'),
-            ('Stage 11.3 Ecruteak', 'Dance Theater, Rival Silver #1 &amp; Morty'),
+            ('Stage 11.3 Ecruteak', 'STAGE 11.3</span>'),
             ('Dance Theater Grunt', 'id="mb-tr-1073"'),
             ('Burned Tower 1F', 'id="zone-1092"'),
             ('Rival Silver #1', 'id="sd-tr-1083"'),
@@ -11593,7 +11847,7 @@ def main() -> None:
             ('Rival Silver #2', 'id="sd-tr-1244"'),
             ('Goldenrod Bryony', 'id="mb-tr-1147"'),
             ('Route 43 map', 'id="zone-1052"'),
-            ('Stage 12.2 East Branch', 'Red Gyarados, Pryce'),
+            ('Stage 12.2 East Branch', 'STAGE 12.2</span>'),
             ('Lake of Rage map', 'id="zone-1053"'),
             ('Proton Lake of Rage', 'id="sd-tr-1207"'),
             ('Mahogany Town map', 'id="zone-1051"'),
@@ -11607,14 +11861,14 @@ def main() -> None:
         ],
         'ch-13': [
             ('Bell Tower 1F', 'id="zone-1207"'),
-            ('Stage 13.1 Radio Tower', 'Scientist Bryony (HM07 Waterfall) &amp; Boss Lysandre’s Destruction Yveltal'),
+            ('Stage 13.1 Radio Tower', 'STAGE 13.1</span>'),
             ('Radio Tower Bryony', 'id="mb-tr-1225"'),
             ('Lysandre & Yveltal', 'id="sd-tr-1235"'),
-            ('Stage 13.2 Bell Tower', 'The 5 Kimono Girls, Ho-Oh (Lv&nbsp;87) &amp; AZ’s Eternal Flower Floette'),
+            ('Stage 13.2 Bell Tower', 'STAGE 13.2</span>'),
             ('5 Kimono Girls', 'id="mb-tr-1271"'),
             ('AZ Courtyard', 'id="sd-tr-1262"'),
             ('AZ Floette Gift', 'BELL TOWER CLIMAX GIFT'),
-            ('Stage 13.3 Mt. Mortar', 'Karate King Kiyo’s Gift Tyrogue, Extreme Speed Dratini &amp; Lugia'),
+            ('Stage 13.3 Mt. Mortar', 'STAGE 13.3</span>'),
             ('Kiyo Mt. Mortar', 'id="mb-tr-1259"'),
             ('Kiyo Tyrogue Gift', 'MARTIAL ARTS GIFT'),
             ('Dragon’s Den map', 'id="zone-1182"'),

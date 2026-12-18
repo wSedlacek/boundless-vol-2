@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - '.prototools'
+      - '.github/actions/setup-proto/**'
       - 'docs/redux/guide_assets.zip'
       - 'docs/redux/rom_ani.bin'
       - 'tools/guide/export_web_data.py'
@@ -27,15 +29,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.15'
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: '1.4.5'
+      - uses: ./.github/actions/setup-proto
 
       - name: Unpack ROM-derived data, WebP assets & HTML chunks into web/
         run: python tools/guide/export_web_data.py --unpack --web web
@@ -44,9 +38,16 @@ jobs:
         working-directory: web
         run: bun install --frozen-lockfile
 
-      - name: Typecheck & build Svelte 5 + Vite PWA production bundle
+      - name: Install xdelta3 for VCDIFF tests
+        run: |
+          if ! sudo apt-get install -y --no-install-recommends xdelta3; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends xdelta3
+          fi
+
+      - name: Check types, lint, formatting, tests and both production builds
         working-directory: web
-        run: bun run check && bun run build
+        run: bun run verify
 
       - name: Verify production PWA bundle
         run: |

@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { utilityList } from './tailwind';
+import baseRules from '../tailwind/base-topbar.mjs';
+import mobileRules from '../tailwind/mobile.mjs';
 import { describe, expect, test } from 'bun:test';
 import {
   buildUniversalSearchIndex,
@@ -9,12 +13,28 @@ import {
   parseSearchQuery,
   queryUniversalSearch,
   stripHeaderHtml,
-  type SearchBuildInput,
 } from '../src/lib/universal-search';
+import type { SearchBuildInput } from '../src/lib/universal-search';
 
 const TYPES = [
-  'Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
-  'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark', 'Fairy',
+  'Normal',
+  'Fighting',
+  'Flying',
+  'Poison',
+  'Ground',
+  'Rock',
+  'Bug',
+  'Ghost',
+  'Steel',
+  'Fire',
+  'Water',
+  'Grass',
+  'Electric',
+  'Psychic',
+  'Ice',
+  'Dragon',
+  'Dark',
+  'Fairy',
 ];
 
 function makeSampleInput(): SearchBuildInput {
@@ -79,10 +99,50 @@ function makeSampleInput(): SearchBuildInput {
       },
     ],
     moves: {
-      '89': ['Earthquake', 4, 1, 100, 100, 10, 'The user sets off an earthquake that strikes every Pokémon around it.', '', 'TM26'],
-      '369': ['U-turn', 6, 1, 70, 100, 20, 'After making its attack, the user rushes back to switch places with a party Pokémon.', '', 'TM89'],
-      '420': ['Ice Shard', 14, 1, 40, 100, 30, 'The user flash-freezes chunks of ice and hurls them at the target. This move always goes first.', 'Priority +1', ''],
-      '343': ['Covet', 0, 1, 60, 100, 25, 'The user endearingly approaches the target, then steals the target’s held item.', '', ''],
+      '89': [
+        'Earthquake',
+        4,
+        1,
+        100,
+        100,
+        10,
+        'The user sets off an earthquake that strikes every Pokémon around it.',
+        '',
+        'TM26',
+      ],
+      '369': [
+        'U-turn',
+        6,
+        1,
+        70,
+        100,
+        20,
+        'After making its attack, the user rushes back to switch places with a party Pokémon.',
+        '',
+        'TM89',
+      ],
+      '420': [
+        'Ice Shard',
+        14,
+        1,
+        40,
+        100,
+        30,
+        'The user flash-freezes chunks of ice and hurls them at the target. This move always goes first.',
+        'Priority +1',
+        '',
+      ],
+      '343': [
+        'Covet',
+        0,
+        1,
+        60,
+        100,
+        25,
+        'The user endearingly approaches the target, then steals the target’s held item.',
+        '',
+        '',
+      ],
     },
     tmStd: {
       '25': ['TM26', 'Earthquake', 4, 89],
@@ -92,22 +152,89 @@ function makeSampleInput(): SearchBuildInput {
     itemsDb: {
       tm26: ['TM26', 0, 0, 'Teaches Earthquake.', ['🗺 Route 15'], 89, 0],
       garchompite: ['Garchompite', 0, 0, 'Mega-evolves Garchomp in battle.', ['🗺 Victory Road'], 0, 1445],
-      leftovers: ['Leftovers', 4000, 4000, 'An item to be held by a Pokémon. The holder’s HP is slowly restored during battle.', ['🗺 Castelia Sewers'], 0, 0],
+      leftovers: [
+        'Leftovers',
+        4000,
+        4000,
+        'An item to be held by a Pokémon. The holder’s HP is slowly restored during battle.',
+        ['🗺 Castelia Sewers'],
+        0,
+        0,
+      ],
     },
     abilitiesDb: {
       intimidate: ['Intimidate', 'Lowers the opposing Pokémon’s Attack stat on switch-in.'],
       roughskin: ['Rough Skin', 'Inflicts damage to the attacker on contact.'],
     },
     trainers: {
-      '156': { n: 'Cheren (Normal)', r: 'Basic Badge · Normal', f: 'SINGLE', k: ['156:0'], p: 3, s: 97, loc: 'Aspertia City Gym', ch: 'Ch. 1', a: 'boss-cheren' },
-      '764': { n: 'Cheren (Challenge)', r: 'Basic Badge · Challenge', f: 'SINGLE', k: ['764:0'], p: 3, s: 97, loc: 'Aspertia City Gym', ch: 'Ch. 1', a: 'boss-cheren' },
-      '161': { n: 'Hugh', r: 'RIVAL BATTLE', f: 'SINGLE', k: ['161:0'], p: 2, s: 127, loc: 'RIVAL BATTLE #1 · Lv 5', ch: 'Ch. 1', z: 427, a: 'sd-tr-161' },
-      '162': { n: 'Hugh', r: 'RIVAL BATTLE', f: 'SINGLE', k: ['162:0'], p: 2, s: 127, loc: 'RIVAL BATTLE #1 · Lv 5', ch: 'Ch. 1', z: 427, a: 'sd-tr-161' },
-      '163': { n: 'Hugh', r: 'RIVAL BATTLE', f: 'SINGLE', k: ['163:0'], p: 2, s: 127, loc: 'RIVAL BATTLE #1 · Lv 5', ch: 'Ch. 1', z: 427, a: 'sd-tr-161' },
+      '156': {
+        n: 'Cheren (Normal)',
+        r: 'Basic Badge · Normal',
+        f: 'SINGLE',
+        k: ['156:0'],
+        p: 3,
+        s: 97,
+        loc: 'Aspertia City Gym',
+        ch: 'Ch. 1',
+        a: 'boss-cheren',
+      },
+      '764': {
+        n: 'Cheren (Challenge)',
+        r: 'Basic Badge · Challenge',
+        f: 'SINGLE',
+        k: ['764:0'],
+        p: 3,
+        s: 97,
+        loc: 'Aspertia City Gym',
+        ch: 'Ch. 1',
+        a: 'boss-cheren',
+      },
+      '161': {
+        n: 'Hugh',
+        r: 'RIVAL BATTLE',
+        f: 'SINGLE',
+        k: ['161:0'],
+        p: 2,
+        s: 127,
+        loc: 'RIVAL BATTLE #1 · Lv 5',
+        ch: 'Ch. 1',
+        z: 427,
+        a: 'sd-tr-161',
+      },
+      '162': {
+        n: 'Hugh',
+        r: 'RIVAL BATTLE',
+        f: 'SINGLE',
+        k: ['162:0'],
+        p: 2,
+        s: 127,
+        loc: 'RIVAL BATTLE #1 · Lv 5',
+        ch: 'Ch. 1',
+        z: 427,
+        a: 'sd-tr-161',
+      },
+      '163': {
+        n: 'Hugh',
+        r: 'RIVAL BATTLE',
+        f: 'SINGLE',
+        k: ['163:0'],
+        p: 2,
+        s: 127,
+        loc: 'RIVAL BATTLE #1 · Lv 5',
+        ch: 'Ch. 1',
+        z: 427,
+        a: 'sd-tr-161',
+      },
     },
     mapsMeta: {
       '2': { t: 'Route 2', s: 'Accumula to Striaton', w: 400, h: 400, p: [] },
-      '20': { t: 'Route 20', s: 'Floccesy to Virbank', w: 400, h: 400, p: [{ k: 'item', x: 10, y: 10, l: 'Super Potion', it: 'Super Potion' }] },
+      '20': {
+        t: 'Route 20',
+        s: 'Floccesy to Virbank',
+        w: 400,
+        h: 400,
+        p: [{ k: 'item', x: 10, y: 10, l: 'Super Potion', it: 'Super Potion' }],
+      },
       '1040': { t: 'Goldenrod City', s: 'Johto Metropolis · Radio Tower', w: 600, h: 600, p: [] },
     },
     mapKeys: ['2', '20', '1040'],
@@ -115,17 +242,47 @@ function makeSampleInput(): SearchBuildInput {
       schema: 1,
       count: 1,
       tutors: [
-        { id: 343, name: 'Covet', type: 0, cat: 1, bp: 60, acc: 100, pp: 25, color: 'red', location: 'Driftveil City', cost: 2, compat: [25] },
+        {
+          id: 343,
+          name: 'Covet',
+          type: 0,
+          cat: 1,
+          bp: 60,
+          acc: 100,
+          pp: 25,
+          color: 'red',
+          location: 'Driftveil City',
+          cost: 2,
+          compat: [25],
+        },
       ],
       byMon: {},
       shardSources: [],
     },
     guideSections: [
-      { id: 'ch-1', className: 'chapter', style: '', headerHtml: 'CHAPTER 1 · UNOVA · BASIC BADGE Cap Lv&nbsp;13 Aspertia City', chunkUrl: 'chunks/ch-1.json' },
+      {
+        id: 'ch-1',
+        className: 'chapter',
+        style: '',
+        headerHtml: 'CHAPTER 1 · UNOVA · BASIC BADGE Cap Lv&nbsp;13 Aspertia City',
+        chunkUrl: 'chunks/ch-1.json',
+      },
     ],
     refSections: [
-      { id: 'app-tms', className: 'ref-sec', style: '', headerHtml: 'Appendix A · TM01-TM199', chunkUrl: 'chunks/app-tms.json' },
-      { id: 'app-grottos', className: 'ref-sec', style: '', headerHtml: 'Appendix B · Hidden Grottos', chunkUrl: 'chunks/app-grottos.json' },
+      {
+        id: 'app-tms',
+        className: 'ref-sec',
+        style: '',
+        headerHtml: 'Appendix A · TM01-TM199',
+        chunkUrl: 'chunks/app-tms.json',
+      },
+      {
+        id: 'app-grottos',
+        className: 'ref-sec',
+        style: '',
+        headerHtml: 'Appendix B · Hidden Grottos',
+        chunkUrl: 'chunks/app-grottos.json',
+      },
     ],
   };
 }
@@ -142,14 +299,17 @@ describe('universal-search query normalization & parsing', () => {
 
   test('parses category prefixes and normalizes TM/HM codes', () => {
     const p1 = parseSearchQuery('m:tm 26');
+
     expect(p1.forcedCat).toBe('move');
     expect(p1.tokens).toEqual(['tm26']);
 
     const p2 = parseSearchQuery('TM1');
+
     expect(p2.forcedCat).toBeNull();
     expect(p2.tokens).toEqual(['tm01']);
 
     const p3 = parseSearchQuery('p:mega garchomp');
+
     expect(p3.forcedCat).toBe('pokemon');
     expect(p3.tokens).toEqual(['mega', 'garchomp']);
   });
@@ -160,72 +320,87 @@ describe('universal-search indexing & ranking', () => {
 
   test('ranks exact Pokémon, punctuation-free names, diacritics, and Dex # queries at the top', () => {
     const rGar = queryUniversalSearch(index, 'garchomp');
+
     expect(rGar.items[0]?.entry.uid).toBe('mon:445');
 
     const rDex = queryUniversalSearch(index, '#445');
+
     expect(rDex.items[0]?.entry.uid).toBe('mon:445');
 
     const rHooh = queryUniversalSearch(index, 'hooh');
+
     expect(rHooh.items[0]?.entry.uid).toBe('mon:250');
 
     const rFlab = queryUniversalSearch(index, 'flabebe');
+
     expect(rFlab.items[0]?.entry.uid).toBe('mon:669');
   });
 
   test('resolves TM codes across both Moves and Items and matches Tutor metadata', () => {
     const rTm = queryUniversalSearch(index, 'tm 26');
     const topUids = rTm.items.slice(0, 2).map((x) => x.entry.uid);
+
     expect(topUids).toContain('move:89');
     expect(topUids).toContain('item:tm26');
 
     const rUturn = queryUniversalSearch(index, 'uturn');
+
     expect(rUturn.items[0]?.entry.uid).toBe('move:369');
 
     const rTutor = queryUniversalSearch(index, 'driftveil red shard');
+
     expect(rTutor.items.some((x) => x.entry.uid === 'move:343')).toBe(true);
   });
 
   test('supports multi-token semantic matching (dual types, move effects, companion tools)', () => {
     const rDual = queryUniversalSearch(index, 'steel dragon', 'pokemon');
+
     expect(rDual.items[0]?.entry.uid).toBe('mon:483');
 
     const rPrio = queryUniversalSearch(index, 'ice priority', 'move');
+
     expect(rPrio.items[0]?.entry.uid).toBe('move:420');
 
     const rCalc = queryUniversalSearch(index, 'damage calc');
+
     expect(rCalc.items[0]?.entry.uid).toBe('sec:calc');
   });
 
   test('ranks exact location names above longer prefix collisions ("Route 2" before "Route 20")', () => {
     const rRoute = queryUniversalSearch(index, 'route 2', 'location');
+
     expect(rRoute.items[0]?.entry.uid).toBe('loc:2');
     expect(rRoute.items[1]?.entry.uid).toBe('loc:20');
   });
 
   test('deduplicates Normal/Challenge boss pairs and starter-variant rival triplicates', () => {
     const rCheren = queryUniversalSearch(index, 'cheren', 'trainer');
+
     expect(rCheren.items.length).toBe(1);
-    expect(rCheren.items[0].entry.title).toBe('Cheren');
+    expect(rCheren.items[0]?.entry.title).toBe('Cheren');
 
     const rHugh = queryUniversalSearch(index, 'hugh', 'trainer');
+
     expect(rHugh.items.length).toBe(1);
-    expect(rHugh.items[0].entry.title).toBe('Hugh');
+    expect(rHugh.items[0]?.entry.title).toBe('Hugh');
   });
 
   test('computes accurate per-category counts even when filtered to one category', () => {
     const rAll = queryUniversalSearch(index, 'garchomp', 'all');
     const rItemOnly = queryUniversalSearch(index, 'garchomp', 'item');
+
     expect(rAll.counts.pokemon).toBe(2);
     expect(rAll.counts.item).toBe(1);
     expect(rItemOnly.counts.pokemon).toBe(2);
     expect(rItemOnly.items.length).toBe(1);
-    expect(rItemOnly.items[0].entry.uid).toBe('item:garchompite');
+    expect(rItemOnly.items[0]?.entry.uid).toBe('item:garchompite');
   });
 
   test('respects category prefix filters (e.g. a:intimidate)', () => {
     const rAb = queryUniversalSearch(index, 'a:intimidate');
+
     expect(rAb.items.length).toBe(1);
-    expect(rAb.items[0].entry.uid).toBe('ab:intimidate');
+    expect(rAb.items[0]?.entry.uid).toBe('ab:intimidate');
   });
 });
 
@@ -240,9 +415,11 @@ describe('fuzzy & multilingual search', () => {
   test('tolerates a single typo in title words (len >= 3) but ranks below real matches', () => {
     const index = buildUniversalSearchIndex(makeSampleInput());
     const rTypo = queryUniversalSearch(index, 'garchmp', 'pokemon');
+
     expect(rTypo.items[0]?.entry.uid).toBe('mon:445');
 
     const rSwap = queryUniversalSearch(index, 'intimidat');
+
     expect(rSwap.items.some((x) => x.entry.uid === 'ab:intimidate')).toBe(true);
 
     expect(queryUniversalSearch(index, 'zzqxv').items.length).toBe(0);
@@ -250,14 +427,16 @@ describe('fuzzy & multilingual search', () => {
   });
 
   test('matches FR/IT/ES aliases via metaNorm and JA aliases via kana-preserving aliasNorm', () => {
-    const aliases: Record<string, string[]> = {
+    const aliases: Record<string, Array<string>> = {
       Garchomp: ['Carchacrok', 'Gaburias', 'ガブリアス'],
       'Ho-Oh': ['Ho-Oh', 'ホウオウ'],
     };
+
     const index = buildUniversalSearchIndex({
       ...makeSampleInput(),
       speciesAliases: (n) => aliases[n] || [],
     });
+
     expect(queryUniversalSearch(index, 'carchacrok').items[0]?.entry.uid).toBe('mon:445');
     expect(queryUniversalSearch(index, 'gaburias', 'pokemon').items[0]?.entry.uid).toBe('mon:445');
     expect(queryUniversalSearch(index, 'ガブリアス').items[0]?.entry.uid).toBe('mon:445');
@@ -269,6 +448,7 @@ describe('fuzzy & multilingual search', () => {
 describe('highlightSegments', () => {
   test('highlights matched tokens while preserving original casing & accents', () => {
     const segs = highlightSegments('Mega Garchomp', ['garch']);
+
     expect(segs).toEqual([
       { text: 'Mega ', hit: false },
       { text: 'Garch', hit: true },
@@ -276,6 +456,7 @@ describe('highlightSegments', () => {
     ]);
 
     const accented = highlightSegments('Flabébé', ['flabe']);
+
     expect(accented.map((s) => s.text).join('')).toBe('Flabébé');
     expect(accented.some((s) => s.hit)).toBe(true);
   });
@@ -283,12 +464,13 @@ describe('highlightSegments', () => {
 
 describe('real unpacked guide dataset integration & SSR parity', () => {
   test('indexes full real guide metadata cleanly and fast', async () => {
-    const meta = await Bun.file(new URL('../src/generated/meta.json', import.meta.url)).json();
-    const core = await Bun.file(new URL(`../public/${meta.data.core}`, import.meta.url)).json();
-    const dexIdx = await Bun.file(new URL(`../public/${meta.data.dexIdx}`, import.meta.url)).json();
-    const tutors = await Bun.file(new URL('../public/extras/tutors.json', import.meta.url)).json();
+    const meta = JSON.parse(readFileSync(new URL('../src/generated/meta.json', import.meta.url), 'utf8'));
+    const core = JSON.parse(readFileSync(new URL(`../public/${meta.data.core}`, import.meta.url), 'utf8'));
+    const dexIdx = JSON.parse(readFileSync(new URL(`../public/${meta.data.dexIdx}`, import.meta.url), 'utf8'));
+    const tutors = JSON.parse(readFileSync(new URL('../public/extras/tutors.json', import.meta.url), 'utf8'));
 
     const t0 = performance.now();
+
     const fullIndex = buildUniversalSearchIndex({
       dexList: dexIdx,
       moves: core.MOVES,
@@ -304,6 +486,7 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
       mapKeys: meta.mapKeys,
       tutors,
     });
+
     const buildMs = performance.now() - t0;
 
     // 1372 mons + 919 moves + 715 items + 326 abilities + ~790 deduped trainers + 215 maps + ~50 sections
@@ -311,27 +494,31 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(buildMs).toBeLessThan(250);
 
     const r1 = queryUniversalSearch(fullIndex, 'lucario');
+
     expect(r1.items[0]?.entry.title).toBe('Lucario');
 
     const r2 = queryUniversalSearch(fullIndex, 'tm26');
+
     expect(r2.items.some((x) => x.entry.cat === 'move' && x.entry.title === 'Earthquake')).toBe(true);
 
     const r3 = queryUniversalSearch(fullIndex, 'aspertia city');
+
     expect(r3.items[0]?.entry.cat).toBe('location');
     expect(r3.items[0]?.entry.title).toBe('Aspertia City');
 
     const r4 = queryUniversalSearch(fullIndex, 'elesa', 'trainer');
+
     expect(r4.items.length).toBeGreaterThan(0);
     expect(r4.items[0]?.entry.title).toBe('Elesa');
   });
 
   test('Topbar, TopbarExtras, CSS, and vite.config.ts SSR shell stay in sync for unified responsive search trigger', async () => {
-    const topbar = await Bun.file(new URL('../src/components/Topbar.svelte', import.meta.url)).text();
-    const topbarExtras = await Bun.file(new URL('../src/components/TopbarExtras.svelte', import.meta.url)).text();
-    const viteCfg = await Bun.file(new URL('../vite.config.ts', import.meta.url)).text();
-    const appSvelte = await Bun.file(new URL('../src/App.svelte', import.meta.url)).text();
-    const baseCss = await Bun.file(new URL('../src/styles/01-base-topbar.css', import.meta.url)).text();
-    const mobileCss = await Bun.file(new URL('../src/styles/08-mobile.css', import.meta.url)).text();
+    const topbar = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
+    const topbarExtras = readFileSync(new URL('../src/components/TopbarExtras.svelte', import.meta.url), 'utf8');
+    const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+    const layoutSvelte = readFileSync(new URL('../src/routes/layout.svelte', import.meta.url), 'utf8');
+    const baseCss = utilityList(baseRules);
+    const mobileCss = utilityList(mobileRules);
 
     // Single unified #tb-search-btn inside .topbar-row1 (middle on desktop, top-right icon on mobile)
     expect(topbar).toContain('class="tb-search-btn"');
@@ -343,7 +530,18 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(viteCfg).not.toContain('tb-mob-search');
     expect(baseCss).toContain('.tb-search-btn');
     expect(mobileCss).toContain('.tb-search-btn');
-    expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd { display: none; }');
-    expect(appSvelte).toContain('<UniversalSearchModal />');
+    expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd hidden');
+    expect(layoutSvelte).toContain('<UniversalSearchModal />');
   });
+});
+
+test('reusing search rankings isolates counts and respects changing limits and categories', () => {
+  const index = buildUniversalSearchIndex(makeSampleInput());
+  const first = queryUniversalSearch(index, 'garchomp', 'all', 0);
+  expect(first.items).toHaveLength(0);
+  first.counts.pokemon = 0;
+  const second = queryUniversalSearch(index, 'garchomp', 'pokemon', 1);
+  expect(second.items[0]?.entry.title).toBe('Garchomp');
+  expect(second.counts.pokemon).toBeGreaterThan(0);
+  expect(queryUniversalSearch(index, 'garchomp', 'move').totalMatches).toBe(second.counts.move);
 });

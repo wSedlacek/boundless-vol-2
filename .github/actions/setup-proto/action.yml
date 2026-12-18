@@ -1,0 +1,33 @@
+name: Set up project tools
+description: Install the Python, Node.js and Bun versions pinned in .prototools
+runs:
+  using: composite
+  steps:
+    - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+      with:
+        proto-version: '0.63.2'
+        auto-install: true
+    # A fresh proto install exposes a python shim, while python3 can still
+    # resolve to Ubuntu's system interpreter. Expose both installed aliases.
+    - name: Add the pinned Python executables to PATH
+      shell: bash
+      run: |
+        proto run python -- -c 'import os, sys; print(os.path.dirname(sys.executable))' >> "$GITHUB_PATH"
+    - name: Verify the active runtimes
+      shell: bash
+      run: |
+        proto --version
+        python3 - <<'PY'
+        import subprocess
+        import sys
+        import tomllib
+
+        with open(".prototools", "rb") as file:
+            versions = tomllib.load(file)
+        versions["python3"] = versions["python"]
+        for command, expected in versions.items():
+            actual = subprocess.check_output([command, "--version"], text=True).strip().split()[-1].removeprefix("v")
+            print(f"{command} {actual}")
+            if actual != expected:
+                sys.exit(f"Expected {command} {expected}, got {actual}")
+        PY

@@ -1,6 +1,8 @@
+import { patcherErrors } from './patcher-errors';
+import { required } from './required';
 // Streaming RFC 3284 VCDIFF (xdelta3 -S none) decoder for large NDS -> CIA patching.
 // Supports arbitrary 512+ MB source files via bounded LRU block caching and automatic
-// trailing 0xFF untrimming, plus transparent gzip decompression via DecompressionStream.
+// Trailing 0xFF untrimming, plus transparent gzip decompression via DecompressionStream.
 
 const VCD_DECOMPRESS = 0x01;
 const VCD_CODETABLE = 0x02;
@@ -38,10 +40,13 @@ export class MemorySource implements RandomAccessSource {
     if (offset < 0 || length < 0 || offset + length > this.size) {
       throw new Error(`Source read out of bounds: offset=${offset}, length=${length}, size=${this.size}`);
     }
+
     const avail = Math.max(0, Math.min(length, this.data.length - offset));
+
     if (avail > 0) {
       dest.set(this.data.subarray(offset, offset + avail), destOffset);
     }
+
     if (avail < length) {
       dest.fill(this.padByte, destOffset + avail, destOffset + length);
     }
@@ -78,21 +83,25 @@ export class LruBlockSource implements RandomAccessSource {
 
   private getBlock(blockIndex: number): Uint8Array {
     const cached = this.cache.get(blockIndex);
+
     if (cached) {
       // Refresh LRU position
       this.cache.delete(blockIndex);
       this.cache.set(blockIndex, cached);
+
       return cached;
     }
 
     const start = blockIndex * this.blockSize;
     let block: Uint8Array;
+
     if (start >= this.actualSize) {
       block = new Uint8Array(this.blockSize);
       block.fill(this.padByte);
     } else {
       const toRead = Math.min(this.blockSize, this.actualSize - start);
       const raw = this.readBlockFn(start, toRead);
+
       if (raw.length === this.blockSize) {
         block = raw;
       } else {
@@ -104,9 +113,14 @@ export class LruBlockSource implements RandomAccessSource {
 
     if (this.cache.size >= this.maxBlocks) {
       const oldestKey = this.cache.keys().next().value;
-      if (oldestKey !== undefined) this.cache.delete(oldestKey);
+
+      if (oldestKey !== undefined) {
+        this.cache.delete(oldestKey);
+      }
     }
+
     this.cache.set(blockIndex, block);
+
     return block;
   }
 
@@ -114,9 +128,11 @@ export class LruBlockSource implements RandomAccessSource {
     if (offset < 0 || length < 0 || offset + length > this.size) {
       throw new Error(`Source read out of bounds: offset=${offset}, length=${length}, size=${this.size}`);
     }
+
     let pos = offset;
     let remaining = length;
     let outPos = destOffset;
+
     while (remaining > 0) {
       const blockIndex = Math.floor(pos / this.blockSize);
       const inBlock = pos - blockIndex * this.blockSize;
@@ -136,17 +152,19 @@ export class LruBlockSource implements RandomAccessSource {
  */
 export class CompositeSource implements RandomAccessSource {
   readonly size: number;
-  private readonly sources: RandomAccessSource[];
-  private readonly offsets: number[];
+  private readonly sources: Array<RandomAccessSource>;
+  private readonly offsets: Array<number>;
 
-  constructor(sources: RandomAccessSource[]) {
+  constructor(sources: Array<RandomAccessSource>) {
     this.sources = sources;
     this.offsets = [];
     let total = 0;
+
     for (const s of sources) {
       this.offsets.push(total);
       total += s.size;
     }
+
     this.size = total;
   }
 
@@ -154,14 +172,20 @@ export class CompositeSource implements RandomAccessSource {
     if (offset < 0 || length < 0 || offset + length > this.size) {
       throw new Error(`CompositeSource read out of bounds: offset=${offset}, length=${length}, size=${this.size}`);
     }
+
     let pos = offset;
     let remaining = length;
     let outPos = destOffset;
+
     for (let i = 0; i < this.sources.length && remaining > 0; i++) {
-      const start = this.offsets[i];
-      const src = this.sources[i];
+      const start = required(this.offsets[i]);
+      const src = required(this.sources[i]);
       const end = start + src.size;
-      if (pos >= end) continue;
+
+      if (pos >= end) {
+        continue;
+      }
+
       const localOff = pos - start;
       const take = Math.min(remaining, src.size - localOff);
       src.read(localOff, take, dest, outPos);
@@ -210,6 +234,7 @@ function buildDefaultCodeTable(): CodeTable {
     size1[idx] = 0;
     mode1[idx] = m;
     idx++;
+
     for (let s = 4; s <= 18; s++) {
       type1[idx] = OP_COPY;
       size1[idx] = s;
@@ -254,7 +279,10 @@ function buildDefaultCodeTable(): CodeTable {
     idx++;
   }
 
-  if (idx !== 256) throw new Error(`Invalid VCDIFF code table size: ${idx}`);
+  if (idx !== 256) {
+    throw new Error(`Invalid VCDIFF code table size: ${idx}`);
+  }
+
   return { type1, size1, mode1, type2, size2, mode2 };
 }
 
@@ -276,6 +304,7 @@ class AddressCache {
       this.near[this.nextSlot] = addr;
       this.nextSlot = (this.nextSlot + 1) % S_NEAR;
     }
+
     if (S_SAME > 0) {
       this.same[addr % (S_SAME * 256)] = addr;
     }
@@ -283,6 +312,7 @@ class AddressCache {
 
   decode(here: number, mode: number, addrBuf: Uint8Array, state: { pos: number }): number {
     let addr: number;
+
     if (mode === 0) {
       // VCD_SELF
       addr = readVarintBuf(addrBuf, state);
@@ -292,51 +322,69 @@ class AddressCache {
     } else if (mode < 2 + S_NEAR) {
       // NEAR
       const m = mode - 2;
-      addr = this.near[m] + readVarintBuf(addrBuf, state);
+      addr = required(this.near[m]) + readVarintBuf(addrBuf, state);
     } else {
       // SAME
       const m = mode - (2 + S_NEAR);
-      if (state.pos >= addrBuf.length) throw new Error('Unexpected EOF in VCDIFF address section');
-      const b = addrBuf[state.pos++];
-      addr = this.same[m * 256 + b];
+
+      if (state.pos >= addrBuf.length) {
+        throw new Error(patcherErrors.addressEnd);
+      }
+
+      const b = required(addrBuf[state.pos++]);
+      addr = required(this.same[m * 256 + b]);
     }
+
     this.update(addr);
+
     return addr;
   }
 }
 
 function readVarintBuf(buf: Uint8Array, state: { pos: number }): number {
   let value = 0;
+
   for (let i = 0; i < 10; i++) {
-    if (state.pos >= buf.length) throw new Error('Unexpected EOF reading VCDIFF varint');
-    const b = buf[state.pos++];
+    if (state.pos >= buf.length) {
+      throw new Error(patcherErrors.integerEnd);
+    }
+
+    const b = required(buf[state.pos++]);
     value = value * 128 + (b & 0x7f);
-    if ((b & 0x80) === 0) return value;
+
+    if ((b & 0x80) === 0) {
+      return value;
+    }
   }
-  throw new Error('VCDIFF varint overflow');
+
+  throw new Error(patcherErrors.overflow);
 }
 
 function computeAdler32(buf: Uint8Array): number {
   let s1 = 1;
   let s2 = 0;
-  const MOD = 65521;
+  const MOD = 65_521;
   let i = 0;
   const len = buf.length;
+
   while (i < len) {
     const end = Math.min(len, i + 5552);
+
     while (i < end) {
-      s1 += buf[i++];
+      s1 += required(buf[i++]);
       s2 += s1;
     }
+
     s1 %= MOD;
     s2 %= MOD;
   }
+
   return ((s2 << 16) | s1) >>> 0;
 }
 
 class AsyncByteReader {
   private readonly reader: ReadableStreamDefaultReader<Uint8Array>;
-  private chunks: Uint8Array[] = [];
+  private readonly chunks: Array<Uint8Array> = [];
   private headOffset = 0;
   private available = 0;
   private done = false;
@@ -349,15 +397,18 @@ class AsyncByteReader {
   private async ensure(n: number): Promise<boolean> {
     while (this.available < n && !this.done) {
       const { value, done } = await this.reader.read();
+
       if (done) {
         this.done = true;
         break;
       }
+
       if (value && value.length > 0) {
         this.chunks.push(value);
         this.available += value.length;
       }
     }
+
     return this.available >= n;
   }
 
@@ -366,63 +417,83 @@ class AsyncByteReader {
   }
 
   async readByte(): Promise<number> {
-    if (!(await this.ensure(1))) throw new Error('Unexpected EOF in VCDIFF stream');
-    const head = this.chunks[0];
-    const b = head[this.headOffset++];
+    if (!(await this.ensure(1))) {
+      throw new Error(patcherErrors.streamEnd);
+    }
+
+    const head = required(this.chunks[0]);
+    const b = required(head[this.headOffset++]);
     this.available--;
     this.bytesRead++;
+
     if (this.headOffset >= head.length) {
       this.chunks.shift();
       this.headOffset = 0;
     }
+
     return b;
   }
 
   async readExact(n: number): Promise<Uint8Array> {
-    if (n === 0) return new Uint8Array(0);
+    if (n === 0) {
+      return new Uint8Array(0);
+    }
+
     if (!(await this.ensure(n))) {
       throw new Error(`Unexpected EOF in VCDIFF stream (needed ${n} bytes, have ${this.available})`);
     }
+
     // Fast path: fits inside head chunk
-    const head = this.chunks[0];
+    const head = required(this.chunks[0]);
+
     if (this.headOffset + n <= head.length) {
       const slice = head.slice(this.headOffset, this.headOffset + n);
       this.headOffset += n;
       this.available -= n;
       this.bytesRead += n;
+
       if (this.headOffset >= head.length) {
         this.chunks.shift();
         this.headOffset = 0;
       }
+
       return slice;
     }
 
     const out = new Uint8Array(n);
     let pos = 0;
+
     while (pos < n) {
-      const cur = this.chunks[0];
+      const cur = required(this.chunks[0]);
       const take = Math.min(n - pos, cur.length - this.headOffset);
       out.set(cur.subarray(this.headOffset, this.headOffset + take), pos);
       pos += take;
       this.headOffset += take;
       this.available -= take;
       this.bytesRead += take;
+
       if (this.headOffset >= cur.length) {
         this.chunks.shift();
         this.headOffset = 0;
       }
     }
+
     return out;
   }
 
   async readVarint(): Promise<number> {
     let value = 0;
+
     for (let i = 0; i < 10; i++) {
       const b = await this.readByte();
       value = value * 128 + (b & 0x7f);
-      if ((b & 0x80) === 0) return value;
+
+      if ((b & 0x80) === 0) {
+        return value;
+      }
     }
-    throw new Error('VCDIFF varint overflow');
+
+    throw new Error(patcherErrors.overflow);
   }
 
   async cancel(): Promise<void> {
@@ -440,12 +511,16 @@ export async function maybeGunzipStream(
   input: ReadableStream<Uint8Array>,
 ): Promise<{ stream: ReadableStream<Uint8Array>; isGzip: boolean }> {
   const reader = input.getReader();
-  const initial: Uint8Array[] = [];
+  const initial: Array<Uint8Array> = [];
   let collected = 0;
 
   while (collected < 2) {
     const { value, done } = await reader.read();
-    if (done) break;
+
+    if (done) {
+      break;
+    }
+
     if (value && value.length > 0) {
       initial.push(value);
       collected += value.length;
@@ -454,6 +529,7 @@ export async function maybeGunzipStream(
 
   const head = new Uint8Array(collected);
   let pos = 0;
+
   for (const c of initial) {
     head.set(c, pos);
     pos += c.length;
@@ -463,10 +539,13 @@ export async function maybeGunzipStream(
 
   const replay = new ReadableStream<Uint8Array>({
     start(controller) {
-      if (head.length > 0) controller.enqueue(head);
+      if (head.length > 0) {
+        controller.enqueue(head);
+      }
     },
     async pull(controller) {
       const { value, done } = await reader.read();
+
       if (done) {
         controller.close();
       } else if (value && value.length > 0) {
@@ -480,8 +559,9 @@ export async function maybeGunzipStream(
 
   if (isGzip) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('This browser does not support DecompressionStream("gzip").');
+      throw new TypeError('This browser does not support DecompressionStream("gzip").');
     }
+
     return {
       stream: replay.pipeThrough(
         new DecompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>,
@@ -489,6 +569,7 @@ export async function maybeGunzipStream(
       isGzip: true,
     };
   }
+
   return { stream: replay, isGzip: false };
 }
 
@@ -496,7 +577,9 @@ export interface VcdiffDecodeOptions {
   stream: ReadableStream<Uint8Array>;
   source: RandomAccessSource;
   /** Optional random-access reader for previously written target bytes (only needed if VCD_TARGET windows appear). */
-  readTarget?: (offset: number, length: number, dest: Uint8Array, destOffset: number) => void | Promise<void>;
+  readTarget?:
+    | ((offset: number, length: number, dest: Uint8Array, destOffset: number) => void | Promise<void>)
+    | undefined;
   /** Called once per decoded target window in sequential output order. */
   onWindow: (windowData: Uint8Array, targetOffset: number) => void | Promise<void>;
   /** Optional progress callback fired after each decoded window. */
@@ -519,18 +602,21 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
   try {
     // 1. VCDIFF Header (RFC 3284 Section 4.1)
     const magic = await reader.readExact(4);
+
     if (magic[0] !== 0xd6 || magic[1] !== 0xc3 || magic[2] !== 0xc4) {
       throw new Error(
-        `Invalid patch file: expected VCDIFF magic (D6 C3 C4), got ${Array.from(magic)
+        `Invalid patch file: expected VCDIFF magic (D6 C3 C4), got ${[...magic]
           .map((b) => b.toString(16).padStart(2, '0'))
           .join(' ')}`,
       );
     }
+
     if (magic[3] !== 0x00) {
       throw new Error(`Unsupported VCDIFF version: ${magic[3]}`);
     }
 
     const hdrIndicator = await reader.readByte();
+
     if (hdrIndicator & VCD_DECOMPRESS) {
       const compId = await reader.readByte();
       throw new Error(
@@ -538,11 +624,13 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
           `Browser patches must be generated with "xdelta3 -S none" (and optionally gzipped into .vcdiff.gz).`,
       );
     }
+
     if (hdrIndicator & VCD_CODETABLE) {
-      throw new Error('Custom VCDIFF code tables are not supported.');
+      throw new Error(patcherErrors.codeTable);
     }
 
     let appHeader = '';
+
     if (hdrIndicator & VCD_APPHEADER) {
       const appLen = await reader.readVarint();
       const appBytes = await reader.readExact(appLen);
@@ -570,12 +658,13 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
 
       let copyWinLen = 0;
       let copyWinOff = 0;
+
       if (hasSource || hasTarget) {
         copyWinLen = await reader.readVarint();
         copyWinOff = await reader.readVarint();
       }
 
-      const _deltaEncLen = await reader.readVarint();
+      await reader.readVarint();
       const targetWinLen = await reader.readVarint();
       const deltaIndicator = await reader.readByte();
 
@@ -591,9 +680,10 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
       const addrLen = await reader.readVarint();
 
       let expectedAdler = 0;
+
       if (hasAdler) {
         const ab = await reader.readExact(4);
-        expectedAdler = ((ab[0] << 24) | (ab[1] << 16) | (ab[2] << 8) | ab[3]) >>> 0;
+        expectedAdler = new DataView(ab.buffer, ab.byteOffset, 4).getUint32(0);
       }
 
       const dataSec = await reader.readExact(dataLen);
@@ -607,27 +697,37 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
       const addrState = { pos: 0 };
       cache.reset();
 
-      const execOp = async (opType: number, opSize: number, opMode: number): Promise<void> => {
-        if (opType === OP_NOOP) return;
+      // Only reads from prior target windows can suspend. Keep ordinary ADD/RUN/COPY synchronous.
+      const execOp = (opType: number, opSize: number, opMode: number): void | Promise<void> => {
+        if (opType === OP_NOOP) {
+          return;
+        }
+
         const size = opSize === 0 ? readVarintBuf(instSec, instState) : opSize;
 
         if (opType === OP_ADD) {
           if (dataPos + size > dataSec.length) {
             throw new Error(`Window ${windowIndex}: ADD out of data section bounds`);
           }
-          targetWin.set(dataSec.subarray(dataPos, dataPos + size), outPos);
+
+          if (outPos + size > targetWinLen) throw new RangeError('ADD exceeds target window');
+          if (size <= 8) {
+            for (let k = 0; k < size; k++) targetWin[outPos + k] = dataSec[dataPos + k] ?? 0;
+          } else targetWin.set(dataSec.subarray(dataPos, dataPos + size), outPos);
           dataPos += size;
           outPos += size;
         } else if (opType === OP_RUN) {
           if (dataPos >= dataSec.length) {
             throw new Error(`Window ${windowIndex}: RUN out of data section bounds`);
           }
-          const b = dataSec[dataPos++];
+
+          const b = required(dataSec[dataPos++]);
           targetWin.fill(b, outPos, outPos + size);
           outPos += size;
         } else if (opType === OP_COPY) {
           const here = copyWinLen + outPos;
           const addr = cache.decode(here, opMode, addrSec, addrState);
+
           if (addr < 0 || addr >= here || outPos + size > targetWinLen) {
             throw new Error(
               `Window ${windowIndex}: COPY out of bounds (addr=${addr}, size=${size}, here=${here}, outPos=${outPos}/${targetWinLen})`,
@@ -642,59 +742,70 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
               if (!opts.readTarget) {
                 throw new Error(`Window ${windowIndex} requires VCD_TARGET reader`);
               }
-              await opts.readTarget(copyWinOff + addr, size, targetWin, outPos);
+
+              const pending = opts.readTarget(copyWinOff + addr, size, targetWin, outPos);
+              outPos += size;
+              return pending;
             } else {
               throw new Error(`Window ${windowIndex}: COPY from copyWin without VCD_SOURCE/VCD_TARGET`);
             }
+
             outPos += size;
           } else if (addr >= copyWinLen) {
             // Purely from current target window (RFC 3284 allows overlapping RLE-style copies when addr < here!)
             let srcOff = addr - copyWinLen;
+
             if (srcOff + size <= outPos) {
               targetWin.copyWithin(outPos, srcOff, srcOff + size);
               outPos += size;
             } else {
               for (let k = 0; k < size; k++) {
-                targetWin[outPos++] = targetWin[srcOff++];
+                targetWin[outPos++] = required(targetWin[srcOff++]);
               }
             }
           } else {
             // Spans boundary from copyWin into current targetWin (may also overlap newly written target bytes)
             const firstPart = copyWinLen - addr;
+
+            const finishCopy = () => {
+              outPos += firstPart;
+              for (let k = 0; k < size - firstPart; k++) targetWin[outPos++] = required(targetWin[k]);
+            };
             if (hasSource) {
               opts.source.read(copyWinOff + addr, firstPart, targetWin, outPos);
             } else if (hasTarget) {
               if (!opts.readTarget) {
                 throw new Error(`Window ${windowIndex} requires VCD_TARGET reader`);
               }
-              await opts.readTarget(copyWinOff + addr, firstPart, targetWin, outPos);
+
+              const pending = opts.readTarget(copyWinOff + addr, firstPart, targetWin, outPos);
+              if (pending) return pending.then(finishCopy);
             }
-            outPos += firstPart;
-            let srcOff = 0;
-            const secondPart = size - firstPart;
-            for (let k = 0; k < secondPart; k++) {
-              targetWin[outPos++] = targetWin[srcOff++];
-            }
+            finishCopy();
           }
         }
       };
 
       while (instState.pos < instSec.length) {
+        // Each opcode is one byte and all six tables have exactly 256 entries.
         const opcode = instSec[instState.pos++];
-        await execOp(type1[opcode], size1[opcode], mode1[opcode]);
-        if (type2[opcode] !== OP_NOOP) {
-          await execOp(type2[opcode], size2[opcode], mode2[opcode]);
+        if (opcode === undefined) throw new RangeError('Missing VCDIFF opcode');
+        const first = execOp(type1[opcode] ?? OP_NOOP, size1[opcode] ?? 0, mode1[opcode] ?? 0);
+        if (first) await first;
+        const next = type2[opcode] ?? OP_NOOP;
+        if (next !== OP_NOOP) {
+          const second = execOp(next, size2[opcode] ?? 0, mode2[opcode] ?? 0);
+          if (second) await second;
         }
       }
 
       if (outPos !== targetWinLen) {
-        throw new Error(
-          `Window ${windowIndex}: decoded length mismatch (got ${outPos}, expected ${targetWinLen})`,
-        );
+        throw new Error(`Window ${windowIndex}: decoded length mismatch (got ${outPos}, expected ${targetWinLen})`);
       }
 
       if (hasAdler) {
         const actualAdler = computeAdler32(targetWin);
+
         if (actualAdler !== expectedAdler) {
           throw new Error(
             `Window ${windowIndex}: Adler-32 mismatch (got 0x${actualAdler.toString(16)}, expected 0x${expectedAdler.toString(16)}). ` +

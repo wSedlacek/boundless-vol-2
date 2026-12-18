@@ -24,6 +24,14 @@ Section hashes group the extracted sources by stable guide ID or application fil
 
 `legacy.json` freezes the initial inventory with **unknown** provenance. Never regenerate it to pass a PR. Rows contain a location fingerprint, the English hash for non-text IDs, then target fingerprints in FR, IT, ES, JA order. Fingerprints use the first 128 bits of SHA-256 and a dash represents absence. Unchanged legacy gaps and defects remain debt. They are excluded from the blocking checks. Identical and unusually long matches are counted for review.
 
+## Audit the automated translation batch
+
+Run `bun run i18n:check` to rebuild `i18n/work/audit.json`. Each row lists the English source, displayed translation, origin, language and key. Review sensitive messages first, then flagged drafts, unchanged names and terms, structurally checked entries and screened drafts. Use `bun run i18n:check --require-audit` to block on every pending row. This stricter mode still leaves the original legacy inventory separate.
+
+This batch used existing translations, recurring text templates, [PokéAPI terminology](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv) and local Qwen3 drafts. All pending entries passed checks for protected tokens and quoted English dialogue. A second local model screened a subset of the drafts. A clear pass is marked `screened` and other responses are marked `flagged`. The `structural` label means no matching language evaluation is recorded. Sensitive and unchanged labels take priority over model results. None of these labels certifies accuracy.
+
+The default CI check accepts only the recorded batch in `automated.json` while bilingual review is pending. Each record pins its key, locale, origin scope, source, target and outcome by hash. Do not refresh these hashes to clear a failure. Changes need a fresh review. A matching human review removes the row from the queue. The original game descriptions are preserved. Some legacy gaps are JavaScript expressions picked up by extraction.
+
 ## Record bilingual review
 
 Edit the actual translation first. After a bilingual reviewer verifies the text in context, record their identity and the exact key from the report. Repeat for each affected locale.

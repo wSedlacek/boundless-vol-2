@@ -1,8 +1,8 @@
 // Generated legend rows identify their map pin by zone and index, even when
-// the gift has no tracker checkbox or represents several starter choices.
+// The gift has no tracker checkbox or represents several starter choices.
 export const giftTargets: Record<string, string> = {
+  '27:0': 'gift-440-0', // Happiny Egg at the Day Care.
   '427:0': 'gift-choice-unova-starter',
-  '27:0': 'leg-440-0', // Happiny Egg at Nacrene Gate.
   '263:0': 'leg-129-0', // Magikarp only has an appendix entry.
   '1044:2': 'gift-717-5',
   '90465:0': 'gift-490-0',
@@ -22,5 +22,6 @@ export const giftTargets: Record<string, string> = {
 
 export function giftRowTarget(hover: string) {
   const pin = /^hiZonePin\((\d+),\s*(\d+),/.exec(hover);
+
   return pin && giftTargets[`${pin[1]}:${pin[2]}`];
 }

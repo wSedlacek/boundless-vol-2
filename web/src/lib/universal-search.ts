@@ -1,36 +1,20 @@
+import { required } from './required';
 import type { DexEntry, GuideMeta, MapMeta, TrainerRec } from './types';
 import type { TutorsDataset, WorldMapDataset } from './extras-data';
 import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
 import { isLangPackLoaded, lookupInstantTranslation } from './i18n-content';
 
-export type SearchCategory =
-  | 'all'
-  | 'pokemon'
-  | 'move'
-  | 'item'
-  | 'ability'
-  | 'trainer'
-  | 'location'
-  | 'section';
+export type SearchCategory = 'all' | 'pokemon' | 'move' | 'item' | 'ability' | 'trainer' | 'location' | 'section';
 
 export type ConcreteSearchCategory = Exclude<SearchCategory, 'all'>;
 
 export interface SearchItemAction {
-  kind:
-    | 'dex'
-    | 'move'
-    | 'item'
-    | 'ability'
-    | 'trainer'
-    | 'anchor'
-    | 'view'
-    | 'worldmap'
-    | 'tracker';
+  kind: 'dex' | 'move' | 'item' | 'ability' | 'trainer' | 'anchor' | 'view' | 'worldmap' | 'tracker';
   id?: string | number;
   view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'credits' | 'features';
   profileTab?: string;
-  anchor?: string;
-  mapZid?: string;
+  anchor?: string | undefined;
+  mapZid?: string | undefined;
 }
 
 export interface SearchEntry {
@@ -38,10 +22,10 @@ export interface SearchEntry {
   cat: ConcreteSearchCategory;
   title: string;
   subtitle: string;
-  badge?: string;
-  badgeTone?: 'default' | 'gold' | 'sky' | 'emerald' | 'violet' | 'red' | 'amber';
+  badge?: string | undefined;
+  badgeTone?: 'default' | 'gold' | 'sky' | 'emerald' | 'violet' | 'red' | 'amber' | undefined;
   /** Normalized exact aliases/codes (e.g. "tm26", "445", "#445", "ch5") */
-  codes: string[];
+  codes: Array<string>;
   /** Primary searchable text (normalized) */
   titleNorm: string;
   /** Compact alphanumeric title for punctuation-free lookup (e.g. "hooh", "uturn") */
@@ -51,25 +35,25 @@ export interface SearchEntry {
   /** Tertiary searchable text (descriptions, pin labels, item sources) */
   descNorm: string;
   /** Localized names (FR/IT/ES/JA) normalized with `normalizeAliasText` */
-  aliasNorm?: string;
+  aliasNorm?: string | undefined;
   /** Inherent ranking weight (e.g. major bosses, base forms, key sections) */
   boost: number;
   /** Visual metadata for rendering crisp sprites/icons */
-  monSprite?: string;
-  trSprite?: string;
-  itemIcon?: string;
-  typeIds?: number[];
-  moveCat?: number;
-  iconId?: string;
+  monSprite?: string | undefined;
+  trSprite?: string | undefined;
+  itemIcon?: string | undefined;
+  typeIds?: Array<number> | undefined;
+  moveCat?: number | undefined;
+  iconId?: string | undefined;
   /** Optional tracker key for checkmark display */
-  trkKey?: string;
+  trkKey?: string | undefined;
   /** Optional 3D map zoom quick action */
-  mapZid?: string;
+  mapZid?: string | undefined;
   action: SearchItemAction;
 }
 
 export interface SearchBuildInput {
-  dexList: DexEntry[];
+  dexList: Array<DexEntry>;
   moves: Record<string, any>;
   tmStd: Record<string, any>;
   tmExt: Record<string, any>;
@@ -77,15 +61,15 @@ export interface SearchBuildInput {
   abilitiesDb: Record<string, any>;
   trainers: Record<string, TrainerRec>;
   mapsMeta: Record<string, MapMeta>;
-  types: string[];
-  catLabels?: readonly string[];
+  types: Array<string>;
+  catLabels?: ReadonlyArray<string>;
   guideSections?: GuideMeta['guideSections'];
   refSections?: GuideMeta['refSections'];
-  mapKeys?: Set<string> | string[];
+  mapKeys?: Set<string> | Array<string>;
   tutors?: TutorsDataset | null;
   worldMap?: WorldMapDataset | null;
   /** Localized species names keyed by English name; defaults to any loaded FR/IT/ES/JA pack */
-  speciesAliases?: (enName: string) => string[];
+  speciesAliases?: (enName: string) => Array<string>;
 }
 
 export interface SearchResultItem {
@@ -94,10 +78,10 @@ export interface SearchResultItem {
 }
 
 export interface SearchQueryResult {
-  items: SearchResultItem[];
+  items: Array<SearchResultItem>;
   counts: Record<SearchCategory, number>;
   totalMatches: number;
-  tokens: string[];
+  tokens: Array<string>;
 }
 
 export interface RecentSearchRecord {
@@ -105,13 +89,13 @@ export interface RecentSearchRecord {
   cat: ConcreteSearchCategory;
   title: string;
   subtitle: string;
-  badge?: string;
-  badgeTone?: SearchEntry['badgeTone'];
-  monSprite?: string;
-  trSprite?: string;
-  itemIcon?: string;
-  typeIds?: number[];
-  iconId?: string;
+  badge?: string | undefined;
+  badgeTone?: SearchEntry['badgeTone'] | undefined;
+  monSprite?: string | undefined;
+  trSprite?: string | undefined;
+  itemIcon?: string | undefined;
+  typeIds?: Array<number> | undefined;
+  iconId?: string | undefined;
   action: SearchItemAction;
 }
 
@@ -151,40 +135,41 @@ const CATEGORY_PREFIXES: Record<string, ConcreteSearchCategory> = {
   'guide:': 'section',
 };
 
+// Most guide fields are ASCII. Only pay for decomposition and gender
+// expansion when the input can contain accents or symbols.
+function foldSearchText(raw: unknown, compact: boolean): string {
+  const text = String(raw ?? '');
+  if (!/\P{ASCII}/u.test(text)) return text.toLowerCase();
+  return text
+    .normalize('NFD')
+    .replaceAll(/[\u0300-\u036F]/g, '')
+    .replaceAll('♀', compact ? 'f' : ' f ')
+    .replaceAll('♂', compact ? 'm' : ' m ')
+    .toLowerCase();
+}
+
 /** Normalize strings for diacritic-, punctuation-, and case-insensitive search. */
 export function normalizeSearchText(raw: unknown): string {
-  return String(raw ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/♀/g, ' f ')
-    .replace(/♂/g, ' m ')
-    .toLowerCase()
-    .replace(/[^a-z0-9#]+/g, ' ')
-    .replace(/\s+/g, ' ')
+  return foldSearchText(raw, false)
+    .replaceAll(/[^a-z0-9#]+/g, ' ')
     .trim();
 }
 
 export function compactSearchText(raw: unknown): string {
-  return String(raw ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/♀/g, 'f')
-    .replace(/♂/g, 'm')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '');
+  return foldSearchText(raw, true).replaceAll(/[^a-z0-9]+/g, '');
 }
 
 /** Decode minimal HTML entities and strip tags from static section headers. */
 export function stripHeaderHtml(html: string): string {
   return String(html || '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\s+/g, ' ')
+    .replaceAll(/<[^>]+>/g, ' ')
+    .replaceAll(/&nbsp;/gi, ' ')
+    .replaceAll(/&amp;/gi, '&')
+    .replaceAll(/&lt;/gi, '<')
+    .replaceAll(/&gt;/gi, '>')
+    .replaceAll(/&quot;/gi, '"')
+    .replaceAll(/&#39;|&apos;/gi, "'")
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }
 
@@ -194,13 +179,14 @@ export function parseSearchQuery(rawQuery: string): {
   cleanQuery: string;
   normQuery: string;
   compactQuery: string;
-  tokens: string[];
+  tokens: Array<string>;
   aliasQuery: string;
 } {
   let q = String(rawQuery || '').trim();
   let forcedCat: ConcreteSearchCategory | null = null;
 
   const lower = q.toLowerCase();
+
   for (const [pfx, cat] of Object.entries(CATEGORY_PREFIXES)) {
     if (lower.startsWith(pfx)) {
       forcedCat = cat;
@@ -215,19 +201,23 @@ export function parseSearchQuery(rawQuery: string): {
   const rawTokens = normQuery ? normQuery.split(' ').filter(Boolean) : [];
 
   // Combine adjacent "tm" + "26" or "hm" + "3" or "ch" + "5" into canonical code tokens too
-  const tokens: string[] = [];
+  const tokens: Array<string> = [];
+
   for (let i = 0; i < rawTokens.length; i++) {
-    const cur = rawTokens[i];
+    const cur = rawTokens[i] ?? '';
     const next = rawTokens[i + 1];
+
     if ((cur === 'tm' || cur === 'hm') && next && /^\d{1,3}$/.test(next)) {
       tokens.push(`${cur}${next.padStart(2, '0')}`);
       i++;
       continue;
     }
+
     if (/^(tm|hm)(\d)$/.test(cur)) {
       tokens.push(cur.replace(/^(tm|hm)(\d)$/, '$10$2'));
       continue;
     }
+
     tokens.push(cur);
   }
 
@@ -242,97 +232,161 @@ export function normalizeAliasText(raw: unknown): string {
   return String(raw ?? '')
     .normalize('NFKC')
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replaceAll(/[\u0300-\u036F]/g, '')
     .normalize('NFC')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }
 
 /** Levenshtein distance with an early exit once every candidate in a row exceeds `max`. */
 export function levenshtein(a: string, b: string, max = Infinity): number {
-  if (a === b) return 0;
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
+  if (a === b) {
+    return 0;
+  }
+
+  if (Math.abs(a.length - b.length) > max) {
+    return max + 1;
+  }
+
+  if (a.length === 0) {
+    return b.length;
+  }
+
+  if (b.length === 0) {
+    return a.length;
+  }
+
   let prev = new Array<number>(b.length + 1);
   let cur = new Array<number>(b.length + 1);
-  for (let j = 0; j <= b.length; j++) prev[j] = j;
+
+  for (let j = 0; j <= b.length; j++) {
+    prev[j] = j;
+  }
+
   for (let i = 1; i <= a.length; i++) {
     cur[0] = i;
     let rowMin = cur[0];
+
     for (let j = 1; j <= b.length; j++) {
       const cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-      if (cur[j] < rowMin) rowMin = cur[j];
+      cur[j] = Math.min(required(prev[j]) + 1, required(cur[j - 1]) + 1, required(prev[j - 1]) + cost);
+
+      if (required(cur[j]) < rowMin) {
+        rowMin = required(cur[j]);
+      }
     }
-    if (rowMin > max) return max + 1;
+
+    if (rowMin > max) {
+      return max + 1;
+    }
+
     [prev, cur] = [cur, prev];
   }
-  return prev[b.length];
+
+  return required(prev[b.length]);
 }
 
 function hasFuzzyWordMatch(haystack: string, tok: string): boolean {
-  if (tok.length < 3 || /^\d+$/.test(tok)) return false;
-  for (const word of haystack.split(' ')) {
-    if (word.length < 3) continue;
-    if (levenshtein(word, tok, 1) <= 1) return true;
+  if (tok.length < 3 || /^\d+$/.test(tok)) {
+    return false;
   }
+
+  // With a one-edit budget, skip the first difference and compare the remaining suffix.
+  let start = 0;
+  while (start < haystack.length) {
+    const space = haystack.indexOf(' ', start);
+    const end = space < 0 ? haystack.length : space;
+    const length = end - start;
+    if (length >= 3 && Math.abs(length - tok.length) <= 1) {
+      let i = start;
+      let j = 0;
+      while (i < end && j < tok.length && haystack.charCodeAt(i) === tok.charCodeAt(j)) {
+        i++;
+        j++;
+      }
+      if (length >= tok.length) i++;
+      if (length <= tok.length) j++;
+      while (i < end && haystack.charCodeAt(i) === tok.charCodeAt(j)) {
+        i++;
+        j++;
+      }
+      if (i >= end) return true;
+    }
+    start = end + 1;
+  }
+
   return false;
 }
 
 const ALIAS_LANGS = ['fr', 'it', 'es', 'ja'] as const;
 
 /** Localized species names from any already-loaded FR/IT/ES/JA content pack (no extra fetches). */
-export function loadedSpeciesAliases(enName: string): string[] {
-  const out: string[] = [];
+export function loadedSpeciesAliases(enName: string): Array<string> {
+  const out: Array<string> = [];
+
   for (const lang of ALIAS_LANGS) {
-    if (!isLangPackLoaded(lang)) continue;
+    if (!isLangPackLoaded(lang)) {
+      continue;
+    }
+
     const hit = lookupInstantTranslation(enName, lang);
-    if (hit && hit !== enName && !out.includes(hit)) out.push(hit);
+
+    if (hit && hit !== enName && !out.includes(hit)) {
+      out.push(hit);
+    }
   }
+
   return out;
 }
 
 function isWordBoundaryMatch(haystack: string, needle: string): boolean {
-  if (!needle) return false;
+  if (!needle) {
+    return false;
+  }
+
   let idx = haystack.indexOf(needle);
+
   while (idx !== -1) {
-    if (idx === 0 || haystack[idx - 1] === ' ') return true;
+    if (idx === 0 || haystack[idx - 1] === ' ') {
+      return true;
+    }
+
     idx = haystack.indexOf(needle, idx + 1);
   }
+
   return false;
 }
 
-function isExactWordMatch(haystack: string, needle: string): boolean {
-  if (!needle) return false;
-  let idx = haystack.indexOf(needle);
-  while (idx !== -1) {
-    const leftOk = idx === 0 || haystack[idx - 1] === ' ';
-    const rightPos = idx + needle.length;
-    const rightOk = rightPos === haystack.length || haystack[rightPos] === ' ';
-    if (leftOk && rightOk) return true;
-    idx = haystack.indexOf(needle, idx + 1);
+// One scan preserves the best of exact word, prefix and substring matches.
+function wordScore(text: string, token: string, exact: number, prefix: number, substring: number): number {
+  let score = 0;
+  if (!token) return 0;
+  for (let i = text.indexOf(token); i >= 0; i = text.indexOf(token, i + 1)) {
+    if (i === 0 || text[i - 1] === ' ') {
+      if (i + token.length === text.length || text[i + token.length] === ' ') return exact;
+      score = prefix;
+    } else if (!score) score = substring;
   }
-  return false;
+  return score;
 }
 
 /** Curated static sections & companion tools so every guide area is instantly discoverable. */
 function buildStaticGuideEntries(
   guideSections: GuideMeta['guideSections'] = [],
   refSections: GuideMeta['refSections'] = [],
-): SearchEntry[] {
-  const entries: SearchEntry[] = [];
+): Array<SearchEntry> {
+  const entries: Array<SearchEntry> = [];
 
   const pushSection = (opts: {
     uid: string;
     title: string;
     subtitle: string;
     badge: string;
-    badgeTone?: SearchEntry['badgeTone'];
+    badgeTone?: SearchEntry['badgeTone'] | undefined;
     keywords: string;
-    codes?: string[];
+    codes?: Array<string> | undefined;
     iconId: string;
     boost: number;
     action: SearchItemAction;
@@ -383,7 +437,7 @@ function buildStaticGuideEntries(
   pushSection({
     uid: 'sec:livesync',
     title: '3DS LiveSync & Save Import',
-    subtitle: 'Connect C-Gear LiveSync or import a .sav / .dsv / .srm — then open Trainer Profile',
+    subtitle: 'Connect C-Gear LiveSync or import a .sav / .dsv / .srm  -  then open Trainer Profile',
     badge: 'LiveSync',
     badgeTone: 'emerald',
     keywords: 'livesync save file import qr code c-gear wifi sync',
@@ -555,7 +609,8 @@ function buildStaticGuideEntries(
     subtitle: 'Upstream ROM patches, 3DS build deps, recursive sources, AI & fan-project notice',
     badge: 'Guide',
     badgeTone: 'amber',
-    keywords: 'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel low priority dowflamingow metamon community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
+    keywords:
+      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gemini grok magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel low priority dowflamingow metamon community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,
@@ -611,7 +666,7 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:school',
-    title: "Trainer's School — Mechanics & Competitive Primer",
+    title: "Trainer's School  -  Mechanics & Competitive Primer",
     subtitle: 'Stats, Natures, IVs/EVs, Status, Weather/Terrain, Items, QoL & Shiny Odds',
     badge: 'Appendix',
     badgeTone: 'sky',
@@ -634,22 +689,29 @@ function buildStaticGuideEntries(
 
   // Dynamic Walkthrough Chapters from META.guideSections
   const seenGuideIds = new Set(['controls-options', 'type-chart-sec', 'trainers-school']);
+
   for (const sec of guideSections) {
-    if (!sec?.id || seenGuideIds.has(sec.id)) continue;
+    if (!sec?.id || seenGuideIds.has(sec.id)) {
+      continue;
+    }
+
     const raw = stripHeaderHtml(sec.headerHtml || '');
-    const chMatch = sec.id.match(/^ch-(\d+)$/);
+    const chMatch = /^ch-(\d+)$/.exec(sec.id);
+
     if (chMatch) {
       const chNum = chMatch[1];
+
       // Extract meaningful chapter title cleanly
       const cleaned = raw
         .replace(/^CHAPTER\s+\d+\s*·\s*/i, '')
-        .replace(/\bCap\s+Lv\s*\d+\b/gi, '')
-        .replace(/\s+/g, ' ')
+        .replaceAll(/\bCap\s+Lv\s*\d+\b/gi, '')
+        .replaceAll(/\s+/g, ' ')
         .trim();
-      const capMatch = raw.match(/(?:Cap\s+Lv|Lv)\s*\d+(?:[→–-]\d+)?/i);
-      const badgeText = capMatch ? `Ch. ${chNum} · ${capMatch[0].replace(/\s+/g, ' ')}` : `Chapter ${chNum}`;
+
+      const capMatch = /(?:Cap\s+Lv|Lv)\s*\d+(?:[→–-]\d+)?/i.exec(raw);
+      const badgeText = capMatch ? `Ch. ${chNum} · ${capMatch[0].replaceAll(/\s+/g, ' ')}` : `Chapter ${chNum}`;
       const titleParts = cleaned.split(/\s{2,}/);
-      const shortTitle = `Chapter ${chNum} — ${(titleParts[0] || cleaned).slice(0, 74)}`;
+      const shortTitle = `Chapter ${chNum}  -  ${(titleParts[0] || cleaned).slice(0, 74)}`;
       pushSection({
         uid: `sec:${sec.id}`,
         title: shortTitle,
@@ -691,9 +753,12 @@ function buildStaticGuideEntries(
   }
 
   // Reference Appendices (A–I from META.refSections + J/K/L from ReferenceExtras)
-  const REF_META: Record<string, { title: string; subtitle: string; badge: string; keywords: string; iconId: string; codes?: string[] }> = {
+  const REF_META: Record<
+    string,
+    { title: string; subtitle: string; badge: string; keywords: string; iconId: string; codes?: Array<string> }
+  > = {
     'app-tms': {
-      title: 'Appendix A — Complete TM01–TM199 Directory',
+      title: 'Appendix A  -  Complete TM01–TM199 Directory',
       subtitle: 'All 199 TMs & HMs with exact locations, shops, moves & types',
       badge: 'Appendix A',
       keywords: 'tm hm technical machine hidden machine directory list all 199',
@@ -701,7 +766,7 @@ function buildStaticGuideEntries(
       codes: ['tms', 'hms', 'appendixa'],
     },
     'app-grottos': {
-      title: 'Appendix B — Hidden Grottos Compendium (All 20)',
+      title: 'Appendix B  -  Hidden Grottos Compendium (All 20)',
       subtitle: 'Every Hidden Ability Pokémon, rare item & shard spawn table across all 20 grottos',
       badge: 'Appendix B',
       keywords: 'hidden grotto grottos hidden ability ha spawn table routes',
@@ -709,7 +774,7 @@ function buildStaticGuideEntries(
       codes: ['grottos', 'appendixb'],
     },
     'app-econ': {
-      title: 'Appendix C — PokéMart & Shop Directory (56 Marts)',
+      title: 'Appendix C  -  PokéMart & Shop Directory (56 Marts)',
       subtitle: 'Complete shop inventory, badge unlocks, BP vendors & prices',
       badge: 'Appendix C',
       keywords: 'pokemart mart shop store buy vendor bp prices economy mall nine',
@@ -717,7 +782,7 @@ function buildStaticGuideEntries(
       codes: ['marts', 'shops', 'appendixc'],
     },
     'app-moves': {
-      title: 'Appendix D — Complete Moves Directory',
+      title: 'Appendix D  -  Complete Moves Directory',
       subtitle: 'Filterable table of all moves with BP, Acc, PP, category & Redux changes',
       badge: 'Appendix D',
       keywords: 'moves directory table attack power accuracy pp status physical special',
@@ -725,7 +790,7 @@ function buildStaticGuideEntries(
       codes: ['moves', 'appendixd'],
     },
     'app-legends': {
-      title: 'Appendix E — Static Legendaries, Mythicals & Gifts',
+      title: 'Appendix E  -  Static Legendaries, Mythicals & Gifts',
       subtitle: '148 static encounters, Ultra Beasts, roaming legendaries & gift Pokémon',
       badge: 'Appendix E',
       keywords: 'legendary legendaries mythical ultra beasts gift static encounters',
@@ -733,7 +798,7 @@ function buildStaticGuideEntries(
       codes: ['legendaries', 'gifts', 'appendixe'],
     },
     'app-trades': {
-      title: 'Appendix F — In-Game Trades Compendium (35 Trades)',
+      title: 'Appendix F  -  In-Game Trades Compendium (35 Trades)',
       subtitle: 'All NPC trade offers, requested Pokémon, held items & locations',
       badge: 'Appendix F',
       keywords: 'in game trades npc trade offers',
@@ -741,7 +806,7 @@ function buildStaticGuideEntries(
       codes: ['trades', 'appendixf'],
     },
     'app-megastones': {
-      title: 'Appendix G — Mega Stones, Form Items & Key Tools',
+      title: 'Appendix G  -  Mega Stones, Form Items & Key Tools',
       subtitle: 'All 324 Mega Stones, evolution items, form changers & competitive gear',
       badge: 'Appendix G',
       keywords: 'mega stone megastones form items key tools competitive vendors evo items',
@@ -749,7 +814,7 @@ function buildStaticGuideEntries(
       codes: ['megastones', 'appendixg'],
     },
     'app-secrets': {
-      title: 'Appendix H — Hidden Secrets, Ultra Warp Ride & Venues',
+      title: 'Appendix H  -  Hidden Secrets, Ultra Warp Ride & Venues',
       subtitle: 'Secret bosses, Ultra Warp Ride, PWT unlocks & hidden events',
       badge: 'Appendix H',
       keywords: 'secrets ultra warp ride hidden bosses cameo easter eggs venues',
@@ -757,7 +822,7 @@ function buildStaticGuideEntries(
       codes: ['secrets', 'appendixh'],
     },
     'app-parity-ref': {
-      title: 'Appendix I — Wild Held Items, Shiny Odds & 25-Nature Matrix',
+      title: 'Appendix I  -  Wild Held Items, Shiny Odds & 25-Nature Matrix',
       subtitle: 'Thief/Compound Eyes held item farming, shiny rates & full nature chart',
       badge: 'Appendix I',
       keywords: 'wild held items thief covet compound eyes shiny odds nature chart matrix',
@@ -768,6 +833,7 @@ function buildStaticGuideEntries(
 
   for (const sec of refSections) {
     const info = REF_META[sec.id];
+
     if (info) {
       pushSection({
         uid: `sec:${sec.id}`,
@@ -783,6 +849,7 @@ function buildStaticGuideEntries(
       });
     } else {
       const raw = stripHeaderHtml(sec.headerHtml || '');
+
       if (raw) {
         pushSection({
           uid: `sec:${sec.id}`,
@@ -802,7 +869,7 @@ function buildStaticGuideEntries(
   // Svelte ReferenceExtras Appendices (J, K)
   pushSection({
     uid: 'sec:app-tutors',
-    title: 'Appendix J — Move Tutors & Shard Farming (69 Moves)',
+    title: 'Appendix J  -  Move Tutors & Shard Farming (69 Moves)',
     subtitle: 'Driftveil, Lentimas, Humilau, Nacrene & Special Move Tutors + shard sources',
     badge: 'Appendix J',
     badgeTone: 'sky',
@@ -814,11 +881,12 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:app-facilities',
-    title: 'Appendix K — Battle Facilities & 230 Trainer Rosters',
+    title: 'Appendix K  -  Battle Facilities & 230 Trainer Rosters',
     subtitle: 'Battle Subway, PWT, Black Tower, White Treehollow, Big Stadium, Royal Unova & Ferris Wheel',
     badge: 'Appendix K',
     badgeTone: 'gold',
-    keywords: 'battle facilities subway pwt world tournament black tower white treehollow stadium court royal unova ferris wheel',
+    keywords:
+      'battle facilities subway pwt world tournament black tower white treehollow stadium court royal unova ferris wheel',
     codes: ['facilities', 'pwt', 'subway', 'appendixk'],
     iconId: 'trophy',
     boost: 23,
@@ -829,23 +897,31 @@ function buildStaticGuideEntries(
 }
 
 /** Build the unified in-memory search index across all loaded datasets. */
-export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[] {
-  const entries: SearchEntry[] = [];
+export function buildUniversalSearchIndex(input: SearchBuildInput): Array<SearchEntry> {
+  const entries: Array<SearchEntry> = [];
   const types = input.types || [];
   const catLabels = input.catLabels || CAT_LABELS_DEFAULT;
   const mapKeySet = input.mapKeys instanceof Set ? input.mapKeys : new Set(input.mapKeys || []);
-  const resolveAliases = input.speciesAliases || loadedSpeciesAliases;
+  const resolveAliases =
+    input.speciesAliases ?? (ALIAS_LANGS.some((lang) => isLangPackLoaded(lang)) ? loadedSpeciesAliases : undefined);
 
   // Build moveId -> TM code & tutor metadata maps for cross-linking
   const moveToTm = new Map<number, string>();
+
   for (const rec of Object.values(input.tmStd || {})) {
-    if (Array.isArray(rec) && rec[3] != null) moveToTm.set(Number(rec[3]), String(rec[0]));
+    if (Array.isArray(rec) && rec[3] != null) {
+      moveToTm.set(Number(rec[3]), String(rec[0]));
+    }
   }
+
   for (const rec of Object.values(input.tmExt || {})) {
-    if (Array.isArray(rec) && rec[3] != null) moveToTm.set(Number(rec[3]), String(rec[0]));
+    if (Array.isArray(rec) && rec[3] != null) {
+      moveToTm.set(Number(rec[3]), String(rec[0]));
+    }
   }
 
   const moveToTutor = new Map<number, { location: string; color: string; cost: number }>();
+
   if (input.tutors?.tutors) {
     for (const tu of input.tutors.tutors) {
       moveToTutor.set(Number(tu.id), { location: tu.location, color: tu.color, cost: tu.cost });
@@ -857,44 +933,53 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
   // 2. Pokémon (DEX_IDX or DEX)
   for (const p of input.dexList || []) {
-    if (!p || !p.n) continue;
+    if (!p?.n) {
+      continue;
+    }
+
     const dexStr = String(p.d || 0);
     const dexPad = dexStr.padStart(3, '0');
     const typeNames = (p.t || []).map((ti) => types[ti] || '').filter(Boolean);
     const abList = (p.ab || []).filter(Boolean);
     const bst = Array.isArray(p.st) ? p.st[6] : Array.isArray(p.bs) ? p.bs.reduce((a, b) => a + b, 0) : 0;
-    const isMega = !!p.m;
-    const isRetyped = !!(p.r || p.rt);
-    const isLegend = !!p.lg;
+    const isMega = Boolean(p.m);
+    const isRetyped = Boolean(p['r'] || p.rt);
+    const isLegend = Boolean(p.lg);
     const isCosmForm = /\(Form\s*\d+\)$/i.test(p.n);
 
-    const tags: string[] = [];
-    if (isMega) tags.push('mega evolution');
-    if (isRetyped) tags.push('retyped changed');
-    if (isLegend) tags.push('legendary mythical');
-    if (p.ms) tags.push(String(p.ms));
+    const tags: Array<string> = [];
 
-    const subtitleParts = [
-      `#${dexPad}`,
-      typeNames.join(' / '),
-      bst ? `BST ${bst}` : '',
-    ].filter(Boolean);
+    if (isMega) {
+      tags.push('mega evolution');
+    }
+
+    if (isRetyped) {
+      tags.push('retyped changed');
+    }
+
+    if (isLegend) {
+      tags.push('legendary mythical');
+    }
+
+    if (p['ms']) {
+      tags.push(String(p['ms']));
+    }
+
+    const subtitleParts = [`#${dexPad}`, typeNames.join(' / '), bst ? `BST ${bst}` : ''].filter(Boolean);
 
     const badge = isMega ? 'Mega' : isRetyped ? 'Retyped' : isLegend ? 'Legend' : `#${dexPad}`;
-    const badgeTone: SearchEntry['badgeTone'] = isMega
-      ? 'violet'
-      : isRetyped
-        ? 'amber'
-        : isLegend
-          ? 'gold'
-          : 'default';
+    const badgeTone: SearchEntry['badgeTone'] = isMega ? 'violet' : isRetyped ? 'amber' : isLegend ? 'gold' : 'default';
 
     const codes = [dexStr, dexPad, `#${dexStr}`, `#${dexPad}`];
-    if (p.ms) codes.push(compactSearchText(p.ms));
 
-    let aliases: string[] = [];
+    if (p['ms']) {
+      codes.push(compactSearchText(p['ms']));
+    }
+
+    let aliases: Array<string> = [];
+
     try {
-      aliases = resolveAliases(p.n);
+      if (resolveAliases) aliases = resolveAliases(p.n);
     } catch {}
 
     entries.push({
@@ -907,9 +992,11 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
       codes,
       titleNorm: normalizeSearchText(p.n),
       titleCompact: compactSearchText(p.n),
-      metaNorm: normalizeSearchText(`${typeNames.join(' ')} ${abList.join(' ')} ${p.ct || p.cat || ''} ${tags.join(' ')} #${dexPad} ${dexStr} ${aliases.join(' ')}`),
-      descNorm: normalizeSearchText(p.ds || p.desc || ''),
-      aliasNorm: aliases.length ? normalizeAliasText(aliases.join(' ')) : undefined,
+      metaNorm: normalizeSearchText(
+        `${typeNames.join(' ')} ${abList.join(' ')} ${p['ct'] || p.cat || ''} ${tags.join(' ')} #${dexPad} ${dexStr} ${aliases.join(' ')}`,
+      ),
+      descNorm: normalizeSearchText(p['ds'] || p.desc || ''),
+      aliasNorm: aliases.length > 0 ? normalizeAliasText(aliases.join(' ')) : undefined,
       boost: isCosmForm ? -6 : isMega ? 10 : isLegend ? 12 : 14,
       monSprite: p.s || undefined,
       typeIds: p.t || [],
@@ -920,7 +1007,10 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
   // 3. Moves (MOVES + TM + Tutor links)
   for (const [midStr, mv] of Object.entries(input.moves || {})) {
-    if (!Array.isArray(mv) || !mv[0]) continue;
+    if (!Array.isArray(mv) || !mv[0]) {
+      continue;
+    }
+
     const mid = Number(midStr);
     const [nm, tp, cat, bp, acc, pp, desc, rxNote, tmField] = mv;
     const tmCode = String(tmField || moveToTm.get(mid) || '').trim();
@@ -928,17 +1018,30 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
     const typeName = types[tp] || 'Normal';
     const catName = catLabels[cat] || 'Status';
     const bpStr = bp > 1 ? `BP ${bp}` : bp === 1 ? 'Var' : 'Status';
-    const accStr = acc >= 1 && acc <= 100 ? `${acc}%` : '—';
+    const accStr = acc >= 1 && acc <= 100 ? `${acc}%` : ' - ';
 
-    const subParts = [typeName, catName, bpStr, acc >= 1 && acc <= 100 ? `Acc ${accStr}` : '', pp ? `PP ${pp}` : ''].filter(Boolean);
-    if (tutor) subParts.push(`Tutor: ${tutor.location}`);
+    const subParts = [
+      typeName,
+      catName,
+      bpStr,
+      acc >= 1 && acc <= 100 ? `Acc ${accStr}` : '',
+      pp ? `PP ${pp}` : '',
+    ].filter(Boolean);
 
-    const codes: string[] = [];
+    if (tutor) {
+      subParts.push(`Tutor: ${tutor.location}`);
+    }
+
+    const codes: Array<string> = [];
+
     if (tmCode) {
       codes.push(compactSearchText(tmCode));
       // Also allow "tm1" for "TM01"
-      const m = tmCode.match(/^(TM|HM)0(\d)$/i);
-      if (m) codes.push(`${m[1].toLowerCase()}${m[2]}`);
+      const m = /^(TM|HM)0(\d)$/i.exec(tmCode);
+
+      if (m) {
+        codes.push(`${(m[1] ?? '').toLowerCase()}${m[2] ?? ''}`);
+      }
     }
 
     const badge = tmCode || (tutor ? 'Tutor' : typeName);
@@ -955,7 +1058,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
       titleNorm: normalizeSearchText(nm),
       titleCompact: compactSearchText(nm),
       metaNorm: normalizeSearchText(
-        `${typeName} ${catName} ${tmCode} ${tutor ? `tutor ${tutor.location} ${tutor.color} shard` : ''} ${rxNote || ''}`
+        `${typeName} ${catName} ${tmCode} ${tutor ? `tutor ${tutor.location} ${tutor.color} shard` : ''} ${rxNote || ''}`,
       ),
       descNorm: normalizeSearchText(desc || ''),
       boost: tmCode ? 13 : tutor ? 11 : 9,
@@ -967,47 +1070,74 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
   // 4. Items & TMs (ITEMS_DB)
   for (const [ik, it] of Object.entries(input.itemsDb || {})) {
-    if (!Array.isArray(it) || !it[0]) continue;
+    if (!Array.isArray(it) || !it[0]) {
+      continue;
+    }
+
     const [nm, prRx, , desc, srcs, tmMid, megaPidx] = it;
     const nameStr = String(nm);
-    const srcList: string[] = Array.isArray(srcs) ? srcs.map(String) : [];
+    const srcList: Array<string> = Array.isArray(srcs) ? srcs.map(String) : [];
+
     const firstSrc = srcList[0]
-      ? srcList[0].split('||')[0].replace(/^[^\w#]+/u, '').trim()
+      ? srcList[0]
+          .split('||')[0]
+          ?.replace(/^[^\w#]+/u, '')
+          .trim()
       : '';
+
     const isTm = /^(TM|HM)\d+/i.test(nameStr);
     const isMegaStone = Number(megaPidx) > 0;
 
     let tmMoveName = '';
+
     if (Number(tmMid) > 0 && input.moves?.[String(tmMid)]?.[0]) {
       tmMoveName = String(input.moves[String(tmMid)][0]);
     }
 
-    const subParts: string[] = [];
-    if (tmMoveName) subParts.push(tmMoveName);
-    if (Number(prRx) > 0) subParts.push(`₽${Number(prRx).toLocaleString()}`);
-    if (firstSrc) subParts.push(firstSrc);
-    else if (desc) subParts.push(String(desc).slice(0, 72));
+    const subParts: Array<string> = [];
+
+    if (tmMoveName) {
+      subParts.push(tmMoveName);
+    }
+
+    const price = Number(prRx) > 0 ? `₽${Number(prRx).toLocaleString()}` : '';
+
+    if (price) {
+      subParts.push(price);
+    }
+
+    if (firstSrc) {
+      subParts.push(firstSrc);
+    } else if (desc) {
+      subParts.push(String(desc).slice(0, 72));
+    }
 
     const codes = [ik];
-    const tmMatch = nameStr.match(/^(TM|HM)0?(\d{1,3})\b/i);
+    const tmMatch = /^(TM|HM)0?(\d{1,3})\b/i.exec(nameStr);
+
     if (tmMatch) {
-      codes.push(`${tmMatch[1].toLowerCase()}${tmMatch[2].padStart(2, '0')}`);
-      codes.push(`${tmMatch[1].toLowerCase()}${Number(tmMatch[2])}`);
+      codes.push(
+        `${(tmMatch[1] ?? '').toLowerCase()}${(tmMatch[2] ?? '').padStart(2, '0')}`,
+        `${(tmMatch[1] ?? '').toLowerCase()}${Number(tmMatch[2] ?? '')}`,
+      );
     }
 
     entries.push({
       uid: `item:${ik}`,
       cat: 'item',
-      title: tmMoveName && isTm && !nameStr.toLowerCase().includes(tmMoveName.toLowerCase())
-        ? `${nameStr} — ${tmMoveName}`
-        : nameStr,
+      title:
+        tmMoveName && isTm && !nameStr.toLowerCase().includes(tmMoveName.toLowerCase())
+          ? `${nameStr}  -  ${tmMoveName}`
+          : nameStr,
       subtitle: subParts.join(' · ') || 'Item',
-      badge: isMegaStone ? 'Mega Stone' : isTm ? 'TM / HM' : Number(prRx) > 0 ? `₽${Number(prRx).toLocaleString()}` : 'Item',
+      badge: isMegaStone ? 'Mega Stone' : isTm ? 'TM / HM' : price || 'Item',
       badgeTone: isMegaStone ? 'violet' : isTm ? 'sky' : 'default',
       codes,
       titleNorm: normalizeSearchText(tmMoveName && isTm ? `${nameStr} ${tmMoveName}` : nameStr),
       titleCompact: compactSearchText(nameStr),
-      metaNorm: normalizeSearchText(`${tmMoveName} ${isMegaStone ? 'mega stone' : ''} ${srcList.slice(0, 6).join(' ')}`),
+      metaNorm: normalizeSearchText(
+        `${tmMoveName} ${isMegaStone ? 'mega stone' : ''} ${srcList.slice(0, 6).join(' ')}`,
+      ),
       descNorm: normalizeSearchText(desc || ''),
       boost: isMegaStone ? 12 : isTm ? 10 : 8,
       itemIcon: ik,
@@ -1018,7 +1148,10 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
   // 5. Abilities (ABILITIES_DB)
   for (const [ak, ab] of Object.entries(input.abilitiesDb || {})) {
-    if (!Array.isArray(ab) || !ab[0]) continue;
+    if (!Array.isArray(ab) || !ab[0]) {
+      continue;
+    }
+
     const [nm, desc] = ab;
     entries.push({
       uid: `ab:${ak}`,
@@ -1040,18 +1173,30 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
   // 6. Trainers & Bosses (deduplicated across Normal/Challenge pairs & starter variants)
   const seenTrainerKey = new Set<string>();
+
   const trainerList = Object.entries(input.trainers || {}).sort((a, b) => {
     const ap = Number(a[1]?.p || 0);
     const bp = Number(b[1]?.p || 0);
-    if (bp !== ap) return bp - ap;
+
+    if (bp !== ap) {
+      return bp - ap;
+    }
+
     const aNorm = /\(Normal\)\s*$/i.test(String(a[1]?.n || '')) ? 0 : 1;
     const bNorm = /\(Normal\)\s*$/i.test(String(b[1]?.n || '')) ? 0 : 1;
-    if (aNorm !== bNorm) return aNorm - bNorm;
+
+    if (aNorm !== bNorm) {
+      return aNorm - bNorm;
+    }
+
     return Number(a[0]) - Number(b[0]);
   });
 
   for (const [tid, tr] of trainerList) {
-    if (!tr || !tr.n) continue;
+    if (!tr?.n) {
+      continue;
+    }
+
     const baseName = cleanTrainerName(tr.n);
     const role = cleanTrainerRole(tr.r);
     const loc = String(tr.loc || '').trim();
@@ -1060,20 +1205,36 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
     // Collapse (Normal)/(Challenge) pairs and exact starter-variant triplicates cleanly
     const dedupKey = `${baseName.toLowerCase()}|${role.toLowerCase()}|${loc.toLowerCase()}|${anchor.toLowerCase()}`;
-    if (seenTrainerKey.has(dedupKey)) continue;
+
+    if (seenTrainerKey.has(dedupKey)) {
+      continue;
+    }
+
     seenTrainerKey.add(dedupKey);
 
     const prio = Number(tr.p || 0);
     const isMajor = prio >= 3;
     const isMid = prio === 2;
     const fmt = String(tr.f || 'SINGLE').toUpperCase();
-    const fmtTag = fmt !== 'SINGLE' ? fmt.charAt(0) + fmt.slice(1).toLowerCase() : '';
+    const fmtTag = fmt === 'SINGLE' ? '' : fmt.charAt(0) + fmt.slice(1).toLowerCase();
 
-    const subParts: string[] = [];
-    if (role && role.toLowerCase() !== baseName.toLowerCase()) subParts.push(role);
-    if (loc && loc.toLowerCase() !== role.toLowerCase()) subParts.push(loc);
-    if (ch) subParts.push(ch);
-    if (fmtTag) subParts.push(fmtTag);
+    const subParts: Array<string> = [];
+
+    if (role && role.toLowerCase() !== baseName.toLowerCase()) {
+      subParts.push(role);
+    }
+
+    if (loc && loc.toLowerCase() !== role.toLowerCase()) {
+      subParts.push(loc);
+    }
+
+    if (ch) {
+      subParts.push(ch);
+    }
+
+    if (fmtTag) {
+      subParts.push(fmtTag);
+    }
 
     entries.push({
       uid: `tr:${tid}`,
@@ -1085,7 +1246,9 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
       codes: [tid, anchor].filter(Boolean).map(compactSearchText),
       titleNorm: normalizeSearchText(baseName),
       titleCompact: compactSearchText(baseName),
-      metaNorm: normalizeSearchText(`${role} ${loc} ${ch} ${fmt} ${isMajor ? 'boss gym leader elite four champion' : ''}`),
+      metaNorm: normalizeSearchText(
+        `${role} ${loc} ${ch} ${fmt} ${isMajor ? 'boss gym leader elite four champion' : ''}`,
+      ),
       descNorm: '',
       boost: isMajor ? 18 : isMid ? 12 : prio === 1 ? 6 : 2,
       trSprite: tr.s != null && tr.s >= 0 ? String(tr.s) : undefined,
@@ -1097,32 +1260,59 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
 
   // 7. Locations & 3D Route Maps (MAPS_META + WorldMap nodes)
   const seenLocAnchors = new Set<string>();
+
   const mapEntries = Object.entries(input.mapsMeta || {}).sort(
-    (a, b) => (Number(a[0]) >= 90000 ? 1 : 0) - (Number(b[0]) >= 90000 ? 1 : 0),
+    (a, b) => (Number(a[0]) >= 90_000 ? 1 : 0) - (Number(b[0]) >= 90_000 ? 1 : 0),
   );
+
   for (const [zid, m] of mapEntries) {
-    if (!m || !m.t) continue;
+    if (!m?.t) {
+      continue;
+    }
+
     const anchor = `zone-${zid}`;
     seenLocAnchors.add(anchor);
     const zidNum = Number(zid);
-    const isJohto = zidNum >= 1000 && zidNum < 90000;
+    const isJohto = zidNum >= 1000 && zidNum < 90_000;
     const region = isJohto ? 'Johto' : 'Unova';
     const pins = Array.isArray(m.p) ? m.p : [];
-    const pinTerms: string[] = [];
+    const pinTerms: Array<string> = [];
     let itemCount = 0;
     let warpCount = 0;
+
     for (const pin of pins) {
-      if (pin.k === 'item' || pin.k === 'hidden' || pin.k === 'later') itemCount++;
-      if (pin.k === 'warp') warpCount++;
-      if (pin.l) pinTerms.push(String(pin.l));
-      if (pin.it) pinTerms.push(String(pin.it));
+      if (pin.k === 'item' || pin.k === 'hidden' || pin.k === 'later') {
+        itemCount++;
+      }
+
+      if (pin.k === 'warp') {
+        warpCount++;
+      }
+
+      if (pin.l) {
+        pinTerms.push(String(pin.l));
+      }
+
+      if (pin.it) {
+        pinTerms.push(String(pin.it));
+      }
     }
 
-    const subParts: string[] = [];
-    if (m.s) subParts.push(m.s);
-    else subParts.push(region);
-    if (itemCount > 0) subParts.push(`${itemCount} item${itemCount === 1 ? '' : 's'}`);
-    if (warpCount > 0) subParts.push(`${warpCount} link${warpCount === 1 ? '' : 's'}`);
+    const subParts: Array<string> = [];
+
+    if (m.s) {
+      subParts.push(m.s);
+    } else {
+      subParts.push(region);
+    }
+
+    if (itemCount > 0) {
+      subParts.push(`${itemCount} item${itemCount === 1 ? '' : 's'}`);
+    }
+
+    if (warpCount > 0) {
+      subParts.push(`${warpCount} link${warpCount === 1 ? '' : 's'}`);
+    }
 
     const has3dMap = mapKeySet.has(zid);
 
@@ -1138,7 +1328,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
       titleCompact: compactSearchText(m.t),
       metaNorm: normalizeSearchText(`${m.s || ''} ${region} location route city map`),
       descNorm: normalizeSearchText(pinTerms.slice(0, 18).join(' ')),
-      boost: zidNum < 90000 ? 11 : 6,
+      boost: zidNum < 90_000 ? 11 : 6,
       iconId: 'pin',
       mapZid: has3dMap ? zid : undefined,
       action: { kind: 'anchor', anchor, mapZid: has3dMap ? zid : undefined },
@@ -1149,11 +1339,22 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): SearchEntry[
   if (input.worldMap?.regions) {
     for (const regKey of ['unova', 'johto'] as const) {
       const reg = input.worldMap.regions[regKey];
-      if (!reg) continue;
+
+      if (!reg) {
+        continue;
+      }
+
       const regLabel = regKey === 'johto' ? 'Johto' : 'Unova';
+
       for (const node of reg.nodes || []) {
-        if (!node.name || (node.anchor && seenLocAnchors.has(node.anchor))) continue;
-        if (node.anchor) seenLocAnchors.add(node.anchor);
+        if (!node.name || (node.anchor && seenLocAnchors.has(node.anchor))) {
+          continue;
+        }
+
+        if (node.anchor) {
+          seenLocAnchors.add(node.anchor);
+        }
+
         entries.push({
           uid: `loc:wm:${node.id}`,
           cat: 'location',
@@ -1182,41 +1383,38 @@ export function scoreSearchEntry(
   entry: SearchEntry,
   normQuery: string,
   compactQuery: string,
-  tokens: string[],
+  tokens: Array<string>,
   aliasQuery = '',
 ): number {
   if (aliasQuery && entry.aliasNorm && (!normQuery || tokens.length === 0)) {
     // Non-Latin queries (e.g. Japanese) normalize to nothing above; match localized names directly
-    if (entry.aliasNorm === aliasQuery) return 900 + entry.boost;
-    if (isWordBoundaryMatch(entry.aliasNorm, aliasQuery)) return 600 + entry.boost;
-    if (entry.aliasNorm.includes(aliasQuery)) return 300 + entry.boost;
+    if (entry.aliasNorm === aliasQuery) {
+      return 900 + entry.boost;
+    }
+
+    if (isWordBoundaryMatch(entry.aliasNorm, aliasQuery)) {
+      return 600 + entry.boost;
+    }
+
+    if (entry.aliasNorm.includes(aliasQuery)) {
+      return 300 + entry.boost;
+    }
+
     return 0;
   }
-  if (!normQuery || tokens.length === 0) return 0;
+
+  if (!normQuery || tokens.length === 0) {
+    return 0;
+  }
 
   let score = 0;
-
-  // Fast exact / code match bonuses
-  const exactTitle = entry.titleNorm === normQuery || (compactQuery.length >= 2 && entry.titleCompact === compactQuery);
-  const exactCode = compactQuery.length >= 1 && entry.codes.includes(compactQuery);
-
-  if (exactTitle) {
-    score += 1200;
-  } else if (exactCode) {
-    score += 1050;
-  } else if (entry.titleNorm.startsWith(normQuery) || (compactQuery.length >= 2 && entry.titleCompact.startsWith(compactQuery))) {
-    score += 780;
-  } else if (isWordBoundaryMatch(entry.titleNorm, normQuery)) {
-    score += 640;
-  }
 
   // Every token must match somewhere (AND semantics for crisp multi-word filtering like "ice priority" or "steel fairy")
   let tokenTotal = 0;
   let allInTitle = true;
 
-  for (let i = 0; i < tokens.length; i++) {
-    const tok = tokens[i];
-    const tokCompact = tok.replace(/[^a-z0-9]/g, '');
+  for (const tok of tokens) {
+    const tokCompact = tok.includes('#') ? tok.replaceAll('#', '') : tok;
     let best = 0;
 
     if (entry.titleNorm === tok || (tokCompact.length >= 2 && entry.titleCompact === tokCompact)) {
@@ -1225,49 +1423,63 @@ export function scoreSearchEntry(
       best = 290;
     } else if (entry.titleNorm.startsWith(tok)) {
       best = 240;
-    } else if (isExactWordMatch(entry.titleNorm, tok)) {
-      best = 220;
-    } else if (isWordBoundaryMatch(entry.titleNorm, tok)) {
-      best = 185;
-    } else if (tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) {
-      best = 140;
-    } else if (entry.titleNorm.includes(tok)) {
-      best = 135;
     } else {
+      best = wordScore(entry.titleNorm, tok, 220, 185, 135);
+      if (best < 140 && tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) best = 140;
+    }
+    if (best === 0) {
       allInTitle = false;
-      if (isExactWordMatch(entry.metaNorm, tok)) {
-        best = 95;
-      } else if (isWordBoundaryMatch(entry.metaNorm, tok)) {
-        best = 75;
-      } else if (entry.metaNorm.includes(tok)) {
-        best = 50;
-      } else if (entry.descNorm) {
-        if (isWordBoundaryMatch(entry.descNorm, tok)) {
-          best = 36;
-        } else if (entry.descNorm.includes(tok)) {
-          best = 22;
-        }
-      }
+      best = wordScore(entry.metaNorm, tok, 95, 75, 50);
+      if (!best && entry.descNorm) best = wordScore(entry.descNorm, tok, 36, 36, 22);
       if (best === 0 && hasFuzzyWordMatch(entry.titleNorm, tok)) {
         best = 40;
       }
     }
 
-    if (best === 0) return 0;
+    if (best === 0) {
+      return 0;
+    }
+
     tokenTotal += best;
   }
 
+  // Fast exact / code match bonuses
+  const exactTitle = entry.titleNorm === normQuery || (compactQuery.length >= 2 && entry.titleCompact === compactQuery);
+  const exactCode = compactQuery.length > 0 && entry.codes.includes(compactQuery);
+
+  if (exactTitle) {
+    score += 1200;
+  } else if (exactCode) {
+    score += 1050;
+  } else if (
+    entry.titleNorm.startsWith(normQuery) ||
+    (compactQuery.length >= 2 && entry.titleCompact.startsWith(compactQuery))
+  ) {
+    score += 780;
+  } else if (isWordBoundaryMatch(entry.titleNorm, normQuery)) {
+    score += 640;
+  }
+
   score += tokenTotal;
-  if (allInTitle && tokens.length > 1) score += 120;
+
+  if (allInTitle && tokens.length > 1) {
+    score += 120;
+  }
 
   // Prefer shorter exact-feeling titles when tie-breaking prefix matches ("Route 2" over "Route 20" / "Route 21")
   const lengthPenalty = Math.min(40, Math.floor(entry.title.length * 0.45));
+
   return Math.max(1, score + entry.boost - lengthPenalty);
 }
 
+// Index snapshots are replaced on rebuild. Retain only the latest ranking for the category tabs.
+const rankings = new WeakMap<
+  Array<SearchEntry>,
+  { rawQuery: string; length: number; counts: SearchQueryResult['counts']; items: Array<SearchResultItem> }
+>();
 /** Query the universal search index with category counts and top-ranked matches. */
 export function queryUniversalSearch(
-  index: SearchEntry[],
+  index: Array<SearchEntry>,
   rawQuery: string,
   activeCat: SearchCategory = 'all',
   limit = 48,
@@ -1290,62 +1502,91 @@ export function queryUniversalSearch(
     return { items: [], counts, totalMatches: 0, tokens: [] };
   }
 
-  const matched: SearchResultItem[] = [];
-
-  for (let i = 0; i < index.length; i++) {
-    const entry = index[i];
-    const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens, aliasQuery);
-    if (score <= 0) continue;
-
-    counts.all++;
-    counts[entry.cat]++;
-
-    if (effectiveCat === 'all' || entry.cat === effectiveCat) {
-      matched.push({ entry, score });
+  let ranking = rankings.get(index);
+  if (!ranking || ranking.rawQuery !== rawQuery || ranking.length !== index.length) {
+    const items: Array<SearchResultItem> = [];
+    for (const entry of index) {
+      const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens, aliasQuery);
+      if (score <= 0) continue;
+      counts.all++;
+      counts[entry.cat]++;
+      items.push({ entry, score });
     }
+    items.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
+    ranking = { rawQuery, length: index.length, counts, items };
+    rankings.set(index, ranking);
   }
-
-  matched.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
-
-  return {
-    items: matched.slice(0, limit),
-    counts,
-    totalMatches: matched.length,
-    tokens,
-  };
+  const totalMatches = ranking.counts[effectiveCat];
+  const take = limit < 0 ? Math.max(0, totalMatches + limit) : Math.trunc(limit);
+  const items: Array<SearchResultItem> = [];
+  for (const item of ranking.items) {
+    if (items.length >= take) break;
+    if (effectiveCat === 'all' || item.entry.cat === effectiveCat) items.push({ ...item });
+  }
+  return { items, counts: { ...ranking.counts }, totalMatches, tokens };
 }
 
-/** Split text into highlighted/unhighlighted segments for safe Svelte rendering (zero innerHTML). */
-export function highlightSegments(text: string, tokens: string[]): Array<{ text: string; hit: boolean }> {
-  if (!text) return [];
+let lastHighlight: { tokens: Array<string>; re: RegExp | null } | undefined;
+function highlightPattern(tokens: Array<string>) {
   const cleanTokens = tokens
     .map((t) => t.replace(/^#/, '').trim())
     .filter((t) => t.length >= 2)
     .sort((a, b) => b.length - a.length);
 
-  if (cleanTokens.length === 0) return [{ text, hit: false }];
+  if (cleanTokens.length === 0) {
+    return null;
+  }
 
-  const escaped = cleanTokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const escaped = cleanTokens.map((t) => t.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
+  return new RegExp(`(${escaped.join('|')})`, 'gi');
+}
+/** Split text into highlighted/unhighlighted segments for safe Svelte rendering (zero innerHTML). */
+export function highlightSegments(text: string, tokens: Array<string>): Array<{ text: string; hit: boolean }> {
+  if (!text) {
+    return [];
+  }
 
+  if (
+    !lastHighlight ||
+    lastHighlight.tokens.length !== tokens.length ||
+    tokens.some((token, i) => lastHighlight?.tokens[i] !== token)
+  ) {
+    lastHighlight = { tokens: tokens.slice(), re: highlightPattern(tokens) };
+  }
+  const { re } = lastHighlight;
+  if (!re) return [{ text, hit: false }];
+  re.lastIndex = 0;
   // Match on accent-stripped shadow string of equal character length for basic Latin/accents
-  const plain = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const plain = text.normalize('NFD').replaceAll(/[\u0300-\u036F]/g, '');
+
   if (plain.length !== text.length) {
     const parts = text.split(re).filter(Boolean);
+
     return parts.map((p, idx) => ({ text: p, hit: idx % 2 === 1 }));
   }
 
   const out: Array<{ text: string; hit: boolean }> = [];
   let last = 0;
   let m: RegExpExecArray | null;
+
   while ((m = re.exec(plain)) !== null) {
-    if (m.index > last) out.push({ text: text.slice(last, m.index), hit: false });
+    if (m.index > last) {
+      out.push({ text: text.slice(last, m.index), hit: false });
+    }
+
     out.push({ text: text.slice(m.index, m.index + m[0].length), hit: true });
     last = m.index + m[0].length;
-    if (m[0].length === 0) break;
+
+    if (m[0].length === 0) {
+      break;
+    }
   }
-  if (last < text.length) out.push({ text: text.slice(last), hit: false });
-  return out.length ? out : [{ text, hit: false }];
+
+  if (last < text.length) {
+    out.push({ text: text.slice(last), hit: false });
+  }
+
+  return out.length > 0 ? out : [{ text, hit: false }];
 }
 
 /** Default quick-jump suggestions shown when the search input is empty. */
@@ -1362,20 +1603,33 @@ export const QUICK_JUMP_UIDS = [
   'sec:tracker',
 ] as const;
 
-export function loadRecentSearches(): RecentSearchRecord[] {
+export function loadRecentSearches(): Array<RecentSearchRecord> {
   try {
-    if (typeof localStorage === 'undefined') return [];
+    if (typeof localStorage === 'undefined') {
+      return [];
+    }
+
     const raw = localStorage.getItem(RECENT_STORAGE_KEY);
-    if (!raw) return [];
+
+    if (!raw) {
+      return [];
+    }
+
     const arr = JSON.parse(raw);
-    if (!Array.isArray(arr)) return [];
-    return arr.filter((x) => x && typeof x.uid === 'string' && typeof x.title === 'string' && x.action).slice(0, MAX_RECENT);
+
+    if (!Array.isArray(arr)) {
+      return [];
+    }
+
+    return arr
+      .filter((x) => x && typeof x.uid === 'string' && typeof x.title === 'string' && x.action)
+      .slice(0, MAX_RECENT);
   } catch {
     return [];
   }
 }
 
-export function pushRecentSearch(entry: SearchEntry | RecentSearchRecord): RecentSearchRecord[] {
+export function pushRecentSearch(entry: SearchEntry | RecentSearchRecord): Array<RecentSearchRecord> {
   const rec: RecentSearchRecord = {
     uid: entry.uid,
     cat: entry.cat,
@@ -1390,12 +1644,15 @@ export function pushRecentSearch(entry: SearchEntry | RecentSearchRecord): Recen
     iconId: entry.iconId,
     action: entry.action,
   };
+
   const next = [rec, ...loadRecentSearches().filter((x) => x.uid !== rec.uid)].slice(0, MAX_RECENT);
+
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
     }
   } catch {}
+
   return next;
 }
 

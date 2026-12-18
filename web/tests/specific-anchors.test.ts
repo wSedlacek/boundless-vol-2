@@ -25,10 +25,10 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
     expect(resolveMartAnchor('🛒 Mart: Unlimited Evo Stones & Items')).toBe('mart-5');
     expect(resolveMartAnchor('🛒 PWT Grounds (₽4,000)', 'The Veteran, World Tournament grounds')).toBe('mart-102');
     expect(resolveMartAnchor('🛒 PWT Grounds (₽20,000)', 'From the reminder girl')).toBe('mart-80');
-    expect(resolveMartAnchor('🛒 PWT Grounds — Doctor', 'vitamins ₽1,000')).toBe('mart-101');
+    expect(resolveMartAnchor('🛒 PWT Grounds  -  Doctor', 'vitamins ₽1,000')).toBe('mart-101');
     expect(resolveMartAnchor('🏛 BP Exchange', 'The doctor, vitamins')).toBe('mart-101');
     expect(resolveMartAnchor('🏛 PWT / Subway (16 BP)', 'BP exchange, 16 BP')).toBe('mart-102');
-    expect(resolveMartAnchor('💎 Mall Nine — Sonia (₽50,000)', 'Sonia, in Shopping Mall Nine')).toBe('mart-100');
+    expect(resolveMartAnchor('💎 Mall Nine  -  Sonia (₽50,000)', 'Sonia, in Shopping Mall Nine')).toBe('mart-100');
     expect(resolveMartAnchor('💎 Mall Nine (₽50,000)', 'Shopping Mall Nine, ₽50,000')).toBe('mart-88');
     expect(resolveMartAnchor('💎 Driftveil Market (₽50,000)', 'Kalos Veteran, ₽50,000')).toBe('mart-96');
     expect(resolveMartAnchor('🔮 Driftveil Market (₽1,000)', 'former Team Skull Grunt')).toBe('mart-98');
@@ -47,9 +47,11 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
     expect(resolveGrottoAnchor('Hidden Grotto', 'zone-331', 1)).toBe('grotto-5');
     expect(resolveGrottoAnchor('Hidden Grotto', 'zone-376', 0)).toBe('grotto-12');
     expect(resolveGrottoAnchor('Hidden Grotto', 'zone-376', 1)).toBe('grotto-19');
-    expect(Object.values(ZONE_TO_GROTTO_IDS).flat().sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 20 }, (_, i) => i),
-    );
+    expect(
+      Object.values(ZONE_TO_GROTTO_IDS)
+        .flat()
+        .sort((a, b) => a - b),
+    ).toEqual(Array.from({ length: 20 }, (_, i) => i));
   });
 
   test('resolves TM/HM codes and upgrades legacy Pokédex Mega/Legendary anchors to exact cards', () => {
@@ -59,14 +61,14 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
     expect(resolveTmAnchor('HM03 Surf')).toBe('hm-03');
 
     expect(
-      resolveDexSpecialAnchor('app-megastones', '💎 Mega Evolution — Hold Charizardite X on Charizard in battle'),
+      resolveDexSpecialAnchor('app-megastones', '💎 Mega Evolution  -  Hold Charizardite X on Charizard in battle'),
     ).toBe('ki-charizarditex');
     expect(
-      resolveDexSpecialAnchor('app-megastones', '💎 Mega Evolution — Hold Butterfreeite G on Butterfree in battle'),
+      resolveDexSpecialAnchor('app-megastones', '💎 Mega Evolution  -  Hold Butterfreeite G on Butterfree in battle'),
     ).toBe('ki-butterfreeiteg');
-    expect(resolveDexSpecialAnchor('app-megastones', '💎 Mega Rayquaza — Dragon Ascent')).toBe('leg-384-0');
-    expect(resolveDexSpecialAnchor('app-legends', '⭐ Distortion World — Static Lv 66')).toBe('leg-487-1');
-    expect(resolveDexSpecialAnchor('app-legends', '⭐ Liberty Garden — Static Lv 66')).toBe('leg-494-0');
+    expect(resolveDexSpecialAnchor('app-megastones', '💎 Mega Rayquaza  -  Dragon Ascent')).toBe('leg-384-0');
+    expect(resolveDexSpecialAnchor('app-legends', '⭐ Distortion World  -  Static Lv 66')).toBe('leg-487-1');
+    expect(resolveDexSpecialAnchor('app-legends', '⭐ Liberty Garden  -  Static Lv 66')).toBe('leg-494-0');
   });
 
   test('routes every specific sub-anchor prefix to its dedicated Appendix page', () => {
@@ -83,40 +85,54 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
       ['tutor-442', 'app-tutors'],
       ['fac-pwt', 'app-facilities'],
     ];
+
     for (const [anchor, pageId] of cases) {
       expect(isRefSubAnchor(anchor)).toBe(true);
       expect(resolveRefPageId(anchor)).toBe(pageId);
     }
+
     expect(isRefSubAnchor('note-ki-superrod')).toBe(false);
     expect(resolveRefPageId('note-ki-superrod')).toBe('');
     expect(resolveRefPageId('app-v110-notes')).toBe('');
   });
 
   test('real unpacked ITEMS_DB shop sources all map to real #mart-N IDs in app-econ', () => {
-    const dataDir = resolve(import.meta.dir, '../public/data');
-    const chunksDir = resolve(import.meta.dir, '../public/chunks');
+    const dataDir = resolve(import.meta.dirname, '../public/data');
+    const chunksDir = resolve(import.meta.dirname, '../public/chunks');
     const coreFile = readdirSync(dataDir).find((f) => /^core\..+\.json$/.test(f));
     const econFile = readdirSync(chunksDir).find((f) => /^app-econ\..+\.json$/.test(f));
-    if (!coreFile || !econFile) return;
+
+    if (!coreFile || !econFile) {
+      return;
+    }
 
     const econJson = JSON.parse(readFileSync(resolve(chunksDir, econFile), 'utf8'));
     const econHtml = String(econJson.shell || '') + (econJson.blocks || []).join('');
-    const validMarts = new Set(Array.from(econHtml.matchAll(/id="(mart-\d+)"/g)).map((m) => m[1]));
+    const validMarts = new Set([...econHtml.matchAll(/id="(mart-\d+)"/g)].map((m) => m[1]));
+
     expect(validMarts.size).toBeGreaterThan(40);
 
     const core = JSON.parse(readFileSync(resolve(dataDir, coreFile), 'utf8'));
-    const unresolved: string[] = [];
+    const unresolved: Array<string> = [];
+
     for (const [ik, rec] of Object.entries<any>(core.ITEMS_DB || {})) {
-      const srcs: string[] = Array.isArray(rec?.[4]) ? rec[4] : [];
+      const srcs: Array<string> = Array.isArray(rec?.[4]) ? rec[4] : [];
+
       for (const raw of srcs) {
-        const [st, tip = ''] = String(raw).split('||');
-        if (!/^[🛒🏛]/u.test(st)) continue;
+        const [st = '', tip = ''] = String(raw).split('||');
+
+        if (!/^[🛒🏛]/u.test(st)) {
+          continue;
+        }
+
         const anc = resolveMartAnchor(st, tip, ik);
+
         if (!anc || !validMarts.has(anc)) {
           unresolved.push(`${ik}: ${st} -> ${anc}`);
         }
       }
     }
+
     expect(unresolved).toEqual([]);
   });
 });

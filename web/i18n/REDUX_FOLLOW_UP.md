@@ -1,22 +1,15 @@
 # Redux guide translation follow-up
 
-Open. The regenerated campaign guide has 1,223 affected English strings
-across four locales. The localization check reports 4,892 findings and will
-continue to fail on subsequent changes until these are resolved.
+The updated campaign includes automated French, Italian, Spanish and Japanese
+drafts. They still need bilingual review. The [localization workflow](README.md)
+explains how to record each review and how to run the stricter audit gate.
 
-| Locale | Missing or blank | Review absent or stale | Protected token mismatch |
-| --- | ---: | ---: | ---: |
-| French | 895 | 316 | 12 |
-| Italian | 968 | 253 | 2 |
-| Spanish | 949 | 264 | 10 |
-| Japanese | 825 | 393 | 5 |
-| Total | 3,637 | 1,226 | 29 |
-
-- [ ] Fix the 29 mismatches first. Verify level ranges, quantities and stats against the English guide.
-- [ ] Translate missing entries, starting with boss preparation and encounter information. Check repeated fragments in each surrounding sentence.
-- [ ] Review changed targets and newly reused strings in context. Record actual reviews using the [localization workflow](README.md).
-- [ ] Unpack the committed guide and run `bun run i18n:test` and `bun run i18n:check` from `web`. Close when both pass without changing the legacy baseline.
-
-The check writes the per-key inventory to `web/i18n/work/inventory.json`.
-Filter by status and origin to split work by chapter. Counts above exclude
-pre-existing legacy gaps.
+1. Run `bun run i18n:check` from `web` after unpacking the current guide.
+2. Open `i18n/work/audit.json` and filter by language and chapter. Start with
+   sensitive messages and flagged drafts. Check unchanged names against the
+   game, especially locations, moves and abilities.
+3. Read boss preparation and encounter advice in the rendered guide. Several
+   sentences combine translated fragments with Pokémon and move links. Verify
+   word order, level caps, costs and quantities in context.
+4. Record bilingual decisions and rerun `bun run i18n:test` and
+   `bun run i18n:check --require-audit`. Keep the legacy baseline separate.

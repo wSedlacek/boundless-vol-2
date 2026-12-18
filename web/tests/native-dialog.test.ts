@@ -1,0 +1,77 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { closeNativeDialog, isNativeDialogOpen, openNativeDialog } from '../src/lib/native-dialog';
+
+describe('native dialog helpers', () => {
+  test('opens and closes dialog-like elements via showModal/close', () => {
+    const dlg = {
+      open: false,
+      showModal() {
+        this.open = true;
+      },
+      close() {
+        this.open = false;
+      },
+      setAttribute() {},
+      removeAttribute() {},
+    };
+
+    expect(isNativeDialogOpen(dlg as unknown as HTMLElement)).toBe(false);
+
+    openNativeDialog(dlg as unknown as HTMLElement);
+
+    expect(dlg.open).toBe(true);
+    expect(isNativeDialogOpen(dlg as unknown as HTMLElement)).toBe(true);
+
+    closeNativeDialog(dlg as unknown as HTMLElement);
+
+    expect(dlg.open).toBe(false);
+    expect(isNativeDialogOpen(dlg as unknown as HTMLElement)).toBe(false);
+  });
+
+  test('falls back to hidden for non-dialog elements', () => {
+    const el = { hidden: true } as HTMLElement;
+    openNativeDialog(el);
+
+    expect(el.hidden).toBe(false);
+    expect(isNativeDialogOpen(el)).toBe(true);
+
+    closeNativeDialog(el);
+
+    expect(el.hidden).toBe(true);
+  });
+
+  test('no-ops on nullish values', () => {
+    expect(() => {
+      openNativeDialog(null);
+    }).not.toThrow();
+    expect(() => {
+      closeNativeDialog(undefined);
+    }).not.toThrow();
+    expect(isNativeDialogOpen(null)).toBe(false);
+  });
+
+  test('profile overlays are native dialogs with glass ::backdrop styling', () => {
+    const tools = readFileSync(resolve(import.meta.dirname, '../src/components/ProfileTools.svelte'), 'utf8');
+
+    expect(tools).toContain('<dialog');
+    expect(tools).toContain('id="pf-share-modal"');
+    expect(tools).toContain('id="uc-cfg-modal"');
+    expect(tools).toContain('id="uc-profile-modal"');
+    expect(tools).toContain('id="ls-qr-modal"');
+    expect(tools).toContain('class="qr-modal"');
+    expect(tools).not.toContain('qr-modal-backdrop');
+
+    const base = readFileSync(resolve(import.meta.dirname, '../tailwind/base-topbar.mjs'), 'utf8');
+
+    expect(base).toContain('dialog.qr-modal::backdrop');
+    expect(base).toContain('backdrop-filter:blur(14px)');
+    expect(base).toContain('prefers-reduced-motion: reduce');
+
+    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/profile-engine.js'), 'utf8');
+
+    expect(engine).toContain('openNativeDialog');
+    expect(engine).toContain('closeNativeDialog');
+  });
+});

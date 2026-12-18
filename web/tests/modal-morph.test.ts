@@ -1,0 +1,119 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { utilityList } from './tailwind';
+import { motion as motionRules } from '../tailwind/motion.mjs';
+import { dismissDialog, presentDialog } from '../src/lib/native-dialog';
+
+describe('shared dialog motion', () => {
+  test('dialog shells and backdrops share staged transitions without snapshots', () => {
+    const css = utilityList(motionRules);
+    expect(css).toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card');
+    expect(css).toContain('dialog[data-present]::backdrop');
+    expect(css).toContain('.dialog-glass');
+    expect(css).toContain('.dialog-panel');
+    expect(css).not.toContain('view-transition-group(modal-shell)');
+  });
+
+  test('native and Bits UI dialogs use the shared motion rules', () => {
+    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    expect(engine).toContain('presentDialog(gm)');
+    expect(engine).toContain('dismissDialog(modal');
+    const wm = readFileSync(resolve(import.meta.dirname, '../src/components/WorldMapModal.svelte'), 'utf8');
+    expect(wm).not.toContain('morphModalOpen');
+    expect(wm).not.toContain('morphModalClose');
+    expect(wm).toContain('Dialog.Root');
+    expect(wm).toContain('frameClass="wm-backdrop"');
+    // Always mounted so bits-ui can run data-closed exit animations.
+    expect(wm).not.toContain('{:else if open}');
+
+    const us = readFileSync(resolve(import.meta.dirname, '../src/components/UniversalSearchModal.svelte'), 'utf8');
+
+    expect(us).not.toContain('morphModalOpen');
+    expect(us).not.toContain('morphModalClose');
+    expect(us).toContain('Dialog.Root');
+    expect(us).toContain('frameClass="us-backdrop"');
+
+    const dialog = readFileSync(
+      resolve(import.meta.dirname, '../src/lib/components/ui/dialog/dialog-content.svelte'),
+      'utf8',
+    );
+
+    expect(dialog).toContain('dialog-panel');
+    expect(dialog).toContain('DialogOverlay');
+
+    const popover = readFileSync(
+      resolve(import.meta.dirname, '../src/lib/components/ui/popover/popover-content.svelte'),
+      'utf8',
+    );
+
+    expect(popover).toContain('floating-panel');
+    expect(utilityList(motionRules)).toContain('[data-ending-style]');
+  });
+
+  test('Escape follows the same exit as backdrop dismissal', () => {
+    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const cancel = engine.slice(
+      engine.indexOf("dlg.addEventListener('cancel'"),
+      engine.indexOf("dlg.addEventListener('close'"),
+    );
+    expect(cancel).toContain('event.preventDefault()');
+    expect(cancel).toContain('closeGuideModal()');
+    expect(cancel).toContain('closeAtlasZoom()');
+  });
+
+  test('reopening invalidates pending cleanup and duplicate dismissals finish once', async () => {
+    const completed = Promise.withResolvers<void>();
+    const dialog = {
+      getAnimations: () => [{ transitionProperty: 'opacity', finished: completed.promise }],
+      querySelector: () => null,
+      removeAttribute: () => undefined,
+      hasAttribute: () => true,
+    } as unknown as HTMLElement;
+    let count = 0;
+    const finish = () => {
+      count += 1;
+    };
+    dismissDialog(dialog, finish);
+    presentDialog(dialog);
+    completed.resolve();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(count).toBe(0);
+    dismissDialog(dialog, finish);
+    dismissDialog(dialog, finish);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(count).toBe(1);
+  });
+
+  test('a navigation can finish immediately without the old exit running twice', async () => {
+    const completed = Promise.withResolvers<void>();
+    const dialog = {
+      getAnimations: () => [{ transitionProperty: 'scale', finished: completed.promise }],
+      querySelector: () => null,
+      removeAttribute: () => undefined,
+    } as unknown as HTMLElement;
+    let count = 0;
+    const finish = () => {
+      count += 1;
+    };
+    dismissDialog(dialog, finish);
+    dismissDialog(dialog, finish, true);
+    expect(count).toBe(1);
+    completed.resolve();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(count).toBe(1);
+  });
+
+  test('reduced motion finishes immediately without waiting for unrelated animations', () => {
+    const dialog = {
+      getAnimations: () => [{ transitionProperty: 'color', finished: new Promise(() => {}) }],
+      querySelector: () => null,
+      removeAttribute: () => undefined,
+    } as unknown as HTMLElement;
+    let closed = false;
+    dismissDialog(dialog, () => {
+      closed = true;
+    });
+    expect(closed).toBe(true);
+  });
+});

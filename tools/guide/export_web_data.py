@@ -718,7 +718,7 @@ def _unpack_sprite_pack_fallbacks(pub_dir: Path, pack_rel: str, group_to_dir: di
 
 def _write_snapshot_zip(web_dir: Path, snapshot_zip: Path) -> None:
     """Pack pre-built ROM-derived web assets (WebP maps, binary sprite packs, UI graphics,
-    PWA icons, hashed data JSONs, virtualized chunks, and generated meta/ui-css) into one compact
+    PWA icons, hashed data JSONs, virtualized chunks, and generated metadata and sprite manifest) into one compact
     deterministic archive (`docs/redux/guide_assets.zip`) so CI & `make web-dev` run without the .nds ROM."""
     pub_dir = web_dir / 'public'
     gen_dir = web_dir / 'src' / 'generated'
@@ -784,8 +784,6 @@ def export_from_builder(
     shiny_img_dict: dict[str, str] = payload['rom_mon_shiny_b64']
     tr_spr_dict: dict[str, str] = payload['tr_spr_b64']
     item_icons_dict: dict[str, str] = payload['item_icons_b64']
-    type_img_list: list[str] = payload['type_img_list']
-    cat_img_list: list[str] = payload['cat_img_list']
     ui_css_raw_rules: list[str] = payload['ui_css_raw_rules']
 
     # 1. Convert all sprites & 3D maps to lossless WebP in parallel
@@ -832,21 +830,14 @@ def export_from_builder(
             ui_gen_cache[ck] = fn
         return ui_gen_cache[ck]
 
-    ui_css_rules = []
-    for st in ui_css_raw_rules:
-        st = st.strip()
-        if 'data:image/png;base64,' in st and (st.startswith('.t-bg-') or st.startswith('.cat-bg-') or st.startswith('.gb-bg-')):
-            max_d = 96 if st.startswith('.gb-bg-') else None
-            new_line = PNG_DATA_URI_RE.sub(lambda m: f'./ui/{_save_ui_gen(m.group(1), max_dim=max_d)}', st)
-            ui_css_rules.append(new_line)
-    (gen_dir / 'ui-css.css').write_text('\n'.join(ui_css_rules) + '\n', encoding='utf-8')
-
-    def _inline_ui_webp(b64: str) -> str:
-        w = png_b64_to_webp(b64, lossless=True)
-        return 'data:image/webp;base64,' + base64.b64encode(w).decode('ascii')
-
-    type_urls = [_inline_ui_webp(u.split(',', 1)[1]) for u in type_img_list]
-    cat_urls = [_inline_ui_webp(u.split(',', 1)[1]) for u in cat_img_list]
+    ui_sprites = {}
+    for rule in ui_css_raw_rules:
+        selector = re.match(r'\.(gb-bg-[\w-]+)\s*\{', rule.strip())
+        image = PNG_DATA_URI_RE.search(rule)
+        if selector and image:
+            name = selector.group(1)
+            ui_sprites[name] = _save_ui_gen(image.group(1), max_dim=96)
+    (gen_dir / 'ui-sprites.json').write_text(json.dumps(ui_sprites, indent=2) + '\n', encoding='utf-8')
 
     def _opt_html_imgs(h: str) -> str:
         def _rep(m: re.Match) -> str:
@@ -1050,8 +1041,6 @@ def export_from_builder(
         'types': payload['types'],
         'tcol': payload['tcol'],
         'typeEff': payload['type_eff'],
-        'typeUrls': type_urls,
-        'catUrls': cat_urls,
         'gymBadges': payload['gym_badges'],
         'trkTotalsInit': payload['trk_totals_init'],
         'trTidToKey': payload['tr_tid_to_key'],
@@ -1120,6 +1109,18 @@ def unpack_snapshot(
                 continue
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(zf.read(zi))
+
+    # Snapshots predating the Tailwind migration store sprite filenames in a stylesheet.
+    legacy = gen_dir / 'ui-css.css'
+    if legacy.is_file():
+        sprites = dict(re.findall(
+            r'\.(gb-bg-[\w-]+)\s*\{\s*background-image:\s*url\("\./ui/([\w.-]+)"\)',
+            legacy.read_text(encoding='utf-8'),
+        ))
+        if not sprites:
+            raise ValueError('Could not read the legacy guide sprite manifest')
+        (gen_dir / 'ui-sprites.json').write_text(json.dumps(sprites, indent=2) + '\n', encoding='utf-8')
+        legacy.unlink()
 
     meta_path = gen_dir / 'meta.json'
     meta = json.loads(meta_path.read_text(encoding='utf-8'))

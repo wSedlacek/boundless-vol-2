@@ -1,3 +1,4 @@
+import { required } from '../src/lib/required';
 import { describe, expect, test } from 'bun:test';
 import {
   cleanTrainerName,
@@ -13,15 +14,33 @@ import type { DexEntry, GymBadgeMeta, TrainerMon, TrainerRec } from '../src/lib/
 
 // Minimal 18-type matrix subset for deterministic unit testing
 const TYPES = [
-  'Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
-  'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark', 'Fairy',
+  'Normal',
+  'Fighting',
+  'Flying',
+  'Poison',
+  'Ground',
+  'Rock',
+  'Bug',
+  'Ghost',
+  'Steel',
+  'Fire',
+  'Water',
+  'Grass',
+  'Electric',
+  'Psychic',
+  'Ice',
+  'Dragon',
+  'Dark',
+  'Fairy',
 ];
 
-function makeTypeEff(): number[][] {
+function makeTypeEff(): Array<number>[] {
   const m = Array.from({ length: 18 }, () => Array(18).fill(1));
+
   const set = (atk: string, def: string, val: number) => {
-    m[TYPES.indexOf(atk)][TYPES.indexOf(def)] = val;
+    required(m[TYPES.indexOf(atk)])[TYPES.indexOf(def)] = val;
   };
+
   // Relevant interactions for Bugsy's team (Water/Bug, Bug/Dragon, Bug/Rock, Bug/Steel) + Levitate
   set('Rock', 'Bug', 2);
   set('Rock', 'Flying', 2);
@@ -42,19 +61,29 @@ function makeTypeEff(): number[][] {
   set('Ice', 'Steel', 0.5);
   set('Ground', 'Steel', 2);
   set('Ground', 'Bug', 0.5);
+
   return m;
 }
 
 describe('trainer-dossier helpers', () => {
   test('normalizes uppercase battle formats and boss accents', () => {
     expect(getFormatMeta('SINGLE', false)).toEqual({
-      key: 'single', label: 'Single', cls: 'f-single', accent: '#3b82f6',
+      key: 'single',
+      label: 'Single',
+      cls: 'f-single',
+      accent: '#3b82f6',
     });
     expect(getFormatMeta('SINGLE', true)).toEqual({
-      key: 'single', label: 'Single', cls: 'f-single', accent: '#f59e0b',
+      key: 'single',
+      label: 'Single',
+      cls: 'f-single',
+      accent: '#f59e0b',
     });
     expect(getFormatMeta('DOUBLE', true)).toEqual({
-      key: 'double', label: 'Double', cls: 'f-double', accent: '#8b5cf6',
+      key: 'double',
+      label: 'Double',
+      cls: 'f-double',
+      accent: '#8b5cf6',
     });
     expect(getFormatMeta('TRIPLE', false).cls).toBe('f-triple');
     expect(getFormatMeta('ROTATION', false).cls).toBe('f-rotation');
@@ -69,13 +98,17 @@ describe('trainer-dossier helpers', () => {
   });
 
   test('matches Gym Badges by anchor or role name', () => {
-    const badges: GymBadgeMeta[] = [
+    const badges: Array<GymBadgeMeta> = [
       { slug: 'hive', boss: 'bugsy', name: 'Hive Badge', leader: 'Bugsy', region: 'Johto' },
       { slug: 'basic', boss: 'cheren', name: 'Basic Badge', leader: 'Cheren', region: 'Unova' },
     ];
+
     const bugsy: TrainerRec = { n: 'Bugsy', r: 'Hive Badge · Normal', f: 'SINGLE', k: [], a: 'boss-bugsy' };
+
     expect(findTrainerBadge(bugsy, badges)?.slug).toBe('hive');
+
     const grunt: TrainerRec = { n: 'Plasma Grunt', r: 'Regular', f: 'SINGLE', k: [] };
+
     expect(findTrainerBadge(grunt, badges)).toBeNull();
   });
 
@@ -85,6 +118,7 @@ describe('trainer-dossier helpers', () => {
       '764': { n: 'Cheren (Challenge)', r: 'Basic Badge · Challenge', f: 'SINGLE', k: [], a: 'boss-cheren' },
       '1108': { n: 'Bugsy', r: 'Hive Badge · Normal', f: 'SINGLE', k: [], a: 'boss-bugsy' },
     };
+
     expect(resolveDifficultyTid('156', 'challenge', trainers)).toBe('764');
     expect(resolveDifficultyTid('764', 'normal', trainers)).toBe('156');
     expect(resolveDifficultyTid('764', 'easy', trainers)).toBe('156');
@@ -93,10 +127,16 @@ describe('trainer-dossier helpers', () => {
 
   test('formats nature stat modifiers', () => {
     expect(formatNatureHint('Careful', 4, 3)).toEqual({
-      name: 'Careful', boost: 'SpD', drop: 'SpA', summary: '+SpD −SpA',
+      name: 'Careful',
+      boost: 'SpD',
+      drop: 'SpA',
+      summary: '+SpD −SpA',
     });
     expect(formatNatureHint('Hardy', -1, -1)).toEqual({
-      name: 'Hardy', boost: '', drop: '', summary: 'Neutral',
+      name: 'Hardy',
+      boost: '',
+      drop: '',
+      summary: 'Neutral',
     });
   });
 
@@ -104,6 +144,7 @@ describe('trainer-dossier helpers', () => {
     const eff = makeTypeEff();
     // Araquanid (Water/Bug) with Water Bubble takes 0.5x from Fire, 2x from Rock/Flying/Electric
     const araq = computeMonDefense([10, 6], 'Water Bubble', TYPES, eff);
+
     expect(araq.mults[TYPES.indexOf('Fire')]).toBe(0.5);
     expect(araq.doubleWeak).toContain(TYPES.indexOf('Rock'));
     expect(araq.doubleWeak).toContain(TYPES.indexOf('Flying'));
@@ -111,25 +152,52 @@ describe('trainer-dossier helpers', () => {
 
     // Mega Scizor (Bug/Steel) is 4x weak to Fire
     const scizor = computeMonDefense([6, 8], 'Technician', TYPES, eff);
+
     expect(scizor.quadWeak).toEqual([TYPES.indexOf('Fire')]);
     expect(scizor.doubleWeak).toEqual([]);
 
     // Levitate grants Ground immunity (0x)
     const levMon = computeMonDefense([8], 'Levitate', TYPES, eff);
+
     expect(levMon.immunities).toContain(TYPES.indexOf('Ground'));
-    expect(levMon.weakAll.some(w => w.ti === TYPES.indexOf('Ground'))).toBe(false);
+    expect(levMon.weakAll.some((w) => w.ti === TYPES.indexOf('Ground'))).toBe(false);
   });
 
   test('aggregates team scouting metrics and shared weaknesses', () => {
     const eff = makeTypeEff();
-    const mkMon = (name: string, t: number[], ab: string, lv: number, spe: number, bst: number, mg = 0) => ({
+
+    const mkMon = (name: string, t: Array<number>, ab: string, lv: number, spe: number, bst: number, mg = 0) => ({
       k: name,
       tm: {
-        tr: 'Bugsy', md: '', f: 'SINGLE', tid: 1108, i: 1, lv, dd: 4,
-        ab, it: '', mvs: [], st: [200, 150, 150, 100, 150, spe], bs: [70, 70, 70, 70, 70, 70],
-        nat: 'Adamant', pi: 1, mi: 3, iv: [31, 31, 31, 31, 31, 31], ev: [0, 0, 0, 0, 0, 0], mg,
+        tr: 'Bugsy',
+        md: '',
+        f: 'SINGLE',
+        tid: 1108,
+        i: 1,
+        lv,
+        dd: 4,
+        ab,
+        it: '',
+        mvs: [],
+        st: [200, 150, 150, 100, 150, spe],
+        bs: [70, 70, 70, 70, 70, 70],
+        nat: 'Adamant',
+        pi: 1,
+        mi: 3,
+        iv: [31, 31, 31, 31, 31, 31],
+        ev: [0, 0, 0, 0, 0, 0],
+        mg,
       } as TrainerMon,
-      p: { i: 1, d: 1, n: name, s: name, t, bs: [70, 70, 70, 70, 70, 70], st: [70, 70, 70, 70, 70, 70, bst], ab: [ab] } as unknown as DexEntry,
+      p: {
+        i: 1,
+        d: 1,
+        n: name,
+        s: name,
+        t,
+        bs: [70, 70, 70, 70, 70, 70],
+        st: [70, 70, 70, 70, 70, 70, bst],
+        ab: [ab],
+      } as unknown as DexEntry,
     });
 
     const summary = computeTeamScouting(
@@ -153,7 +221,8 @@ describe('trainer-dossier helpers', () => {
     expect(summary.hasDiffScaling).toBe(true);
 
     // Rock hits Araquanid (2x) and Yanmega (2x); Flying hits Araquanid (2x) and Yanmega (2x)
-    const rockEntry = summary.weaknesses.find(w => w.ti === TYPES.indexOf('Rock'));
+    const rockEntry = summary.weaknesses.find((w) => w.ti === TYPES.indexOf('Rock'));
+
     expect(rockEntry?.count).toBe(2);
   });
 });

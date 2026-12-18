@@ -1,6 +1,9 @@
 export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features' | 'map';
+
 export type Difficulty = 'easy' | 'normal' | 'challenge';
+
 export type Starter = 'none' | 'snivy' | 'tepig' | 'oshawott';
+
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface DexEntry {
@@ -8,25 +11,28 @@ export interface DexEntry {
   d: number;
   n: string;
   s: string;
-  t: number[];
-  ot?: number[];
-  bs: number[];
-  obs?: number[];
-  ab: string[];
-  oab?: string[];
+  t: Array<number>;
+  ot?: Array<number>;
+  bs: Array<number>;
+  obs?: Array<number>;
+  ab: Array<string>;
+  oab?: Array<string>;
   rt?: number;
   ch?: number;
   m?: number;
   nt?: number;
   lg?: number;
-  w?: any[];
-  gr?: any[];
-  sc?: any[];
-  trd?: any[];
-  lu?: any[];
-  tm?: number[];
-  tme?: number[];
-  eg?: string[];
+  w?: Array<any>;
+  gr?: Array<any>;
+  sc?: Array<any>;
+  trd?: Array<any>;
+  lu?: Array<any>;
+  lc?: Array<string>;
+  ls?: Array<number>[];
+  st?: Array<number>;
+  tm?: Array<number>;
+  tme?: Array<number>;
+  eg?: Array<string>;
   grt?: number;
   cr?: number;
   exp?: string;
@@ -43,7 +49,7 @@ export interface TrainerRec {
   n: string;
   r: string;
   f: string;
-  k: string[];
+  k: Array<string>;
   p?: number;
   s?: number;
   loc?: string;
@@ -63,16 +69,16 @@ export interface TrainerMon {
   dd?: number;
   ab: string;
   it: string;
-  mvs: number[];
-  st: number[];
-  bs: number[];
+  mvs: Array<number>;
+  st: Array<number>;
+  bs: Array<number>;
   nat: string;
   pi: number;
   mi: number;
-  iv: number[];
-  ev: number[];
+  iv: Array<number>;
+  ev: Array<number>;
   mg?: number;
-  tr3?: any[];
+  tr3?: Array<any>;
   _slot?: string;
   baseLv?: number;
   lvDelta?: number;
@@ -96,7 +102,7 @@ export interface MapPin {
   d?: string;
   ea?: string;
   it?: string;
-  its?: any[];
+  its?: Array<any>;
   ok?: string;
   hm?: string;
   hc?: string;
@@ -112,10 +118,20 @@ export interface MapMeta {
   w: number;
   h: number;
   e?: number;
-  p: MapPin[];
+  p: Array<MapPin>;
   ik?: string;
-  v?: { k: string; l: string }[];
-  vp?: Record<string, MapPin[]>;
+  v?: Array<{ k: string; l: string }>;
+  vp?: Record<string, Array<MapPin>>;
+  /** Parent overworld zone id for building interiors. */
+  pz?: number;
+  /** Parent map label for “back to map” chrome. */
+  pt?: string;
+  /** True when this zone is an enterable building interior. */
+  int?: boolean | number;
+  /** Multi-floor tabs for the same building. */
+  fl?: Array<{ z: number; l: string; t?: string }>;
+  /** Optional gym-leader walkthrough anchor. */
+  ba?: string;
 }
 
 export interface SectionMeta {
@@ -137,20 +153,18 @@ export interface GymBadgeMeta {
 }
 
 export interface GuideMeta {
-  types: string[];
-  tcol: string[];
-  typeEff: number[][];
-  typeUrls: string[];
-  catUrls: string[];
-  gymBadges: GymBadgeMeta[];
+  types: Array<string>;
+  tcol: Array<string>;
+  typeEff: Array<number>[];
+  gymBadges: Array<GymBadgeMeta>;
   trkTotalsInit: Record<string, number>;
   trTidToKey: Record<string, string>;
-  mapKeys: string[];
-  shinyKeys: string[];
-  monKeys: string[];
-  aniKeys?: string[];
-  trSprKeys: string[];
-  itemKeys: string[];
+  mapKeys: Array<string>;
+  shinyKeys: Array<string>;
+  monKeys: Array<string>;
+  aniKeys?: Array<string>;
+  trSprKeys: Array<string>;
+  itemKeys: Array<string>;
   data: {
     core: string;
     dexIdx?: string;
@@ -166,10 +180,10 @@ export interface GuideMeta {
     viewProfile?: string;
   };
   introHtml: string;
-  guideSections: SectionMeta[];
+  guideSections: Array<SectionMeta>;
   refHeaderHtml: string;
-  refSections: SectionMeta[];
-  refSecIds: string[];
+  refSections: Array<SectionMeta>;
+  refSecIds: Array<string>;
   topbarHtml: string;
   liveBarHtml?: string;
   footerHtml?: string;
@@ -178,4 +192,24 @@ export interface GuideMeta {
     retyped: number;
     changed: number;
   };
+}
+
+/** Shared display fields for trainer teams and wild battle previews. */
+export interface BattleCard {
+  readonly k?: string;
+  readonly p: Readonly<Pick<DexEntry, 's' | 'n'> & { t: ReadonlyArray<number>; st: ReadonlyArray<number> }>;
+  readonly tm: Readonly<
+    Partial<Pick<TrainerMon, 'nat' | 'pi' | 'mi' | 'mg' | 'ab' | 'it' | 'baseLv' | 'lvDelta'>> & {
+      lv: number;
+      sh?: boolean;
+      kind?: 'static';
+      action?: string;
+      location?: string;
+      st: ReadonlyArray<number | string>;
+      bs: ReadonlyArray<number>;
+      iv?: ReadonlyArray<number>;
+      ev?: ReadonlyArray<number>;
+      mvs: ReadonlyArray<number>;
+    }
+  >;
 }

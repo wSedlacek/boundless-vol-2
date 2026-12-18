@@ -33,6 +33,7 @@ __pycache__/
 
 # Scratch reverse-engineering dumps & external reference headers
 ref/
+!web/src/routes/ref/
 tools/*_disasm.txt
 tools/melon_helper
 research/*.sqlite
@@ -51,6 +52,9 @@ research/sources/
 # Svelte + Vite web app build outputs & generated guide assets (exported in 4s via export_web_data.py)
 web/node_modules
 web/dist/
+web/dist-lib/
+web/.vite/
+web/.router/
 web/src/generated/
 web/public/maps/
 web/public/mon/

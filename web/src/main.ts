@@ -1,40 +1,33 @@
-import './styles/01-base-topbar.css';
-import './styles/02-walkthrough-dex.css';
-import './styles/03-modals.css';
-import './styles/04-atlas.css';
-import './styles/05-school.css';
-import './styles/06-dark.css';
-import './styles/07-tracker-badges.css';
-import './styles/08-mobile.css';
-import './styles/12-skeletons.css';
-import './styles/11-enhancements.css';
-import './styles/15-contrast-fixes.css';
-import './generated/ui-css.css';
-
+import { t } from './lib/i18n';
+import { installPressFeedback, disposePressFeedback } from './lib/press-feedback';
+import { prefetch } from './lib/tasks';
 import { mount } from 'svelte';
 import App from './App.svelte';
-import { ensureCoreLoaded, ensureDexIndexLoaded, ensureIdMapLoaded, prefetchSectionChunk } from './lib/data';
-import { META, ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
+import { navigate } from 'sv-router/generated';
 import {
-  isGuideScrollAnchor,
-  isNonGuidePath,
-  migrateLegacyHashIfNeeded,
-} from './lib/router';
-
-// Start loading core metadata, lightweight Pokédex index, 1-request binary sprite pack, and map LQIPs in parallel!
-ensureCoreLoaded().catch(() => {});
-ensureDexIndexLoaded().catch(() => {});
-ensureSpritePackLoaded().catch(() => {});
-ensureMapLqipLoaded().catch(() => {});
+  ensureCoreLoaded,
+  ensureDexIndexLoaded,
+  ensureIdMapLoaded,
+  fetchSectionChunk,
+  prefetchSectionChunk,
+} from './lib/data';
+import { previewChapterCards } from './lib/boot-sync';
+import { META, ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
+import { registerNavigator, isGuideScrollAnchor, isNonGuidePath, migrateLegacyHashIfNeeded } from './lib/router';
 
 // Rewrite legacy page-hub hashes (#tool-calc, #vol-profile, …) to pathname routes before mount.
+registerNavigator(navigate);
 const bootRoute = migrateLegacyHashIfNeeded();
+
+// Fetch only the visible route’s data during mount.
+if (bootRoute.view === 'guide' || bootRoute.view === 'ref') {
+  prefetch(ensureCoreLoaded, ensureDexIndexLoaded, ensureSpritePackLoaded, ensureMapLqipLoaded);
+} else if (bootRoute.view === 'dex') {
+  prefetch(ensureDexIndexLoaded, ensureSpritePackLoaded);
+}
+
 const bootAnchor =
-  bootRoute.view === 'guide'
-    ? bootRoute.anchor || ''
-    : bootRoute.view === 'ref'
-      ? bootRoute.anchor || ''
-      : '';
+  bootRoute.view === 'guide' ? bootRoute.anchor || '' : bootRoute.view === 'ref' ? bootRoute.anchor || '' : '';
 
 const NON_DEEP_HASHES = new Set([
   '',
@@ -58,7 +51,7 @@ const NON_DEEP_HASHES = new Set([
 
 const isDeepGuideBoot =
   bootRoute.view === 'guide' &&
-  !!bootAnchor &&
+  Boolean(bootAnchor) &&
   !NON_DEEP_HASHES.has(bootAnchor) &&
   !bootAnchor.startsWith('pf-') &&
   !bootAnchor.startsWith('tool-') &&
@@ -67,40 +60,107 @@ const isDeepGuideBoot =
   (isGuideScrollAnchor(bootAnchor) || !isNonGuidePath(location.pathname));
 
 if (isDeepGuideBoot && bootAnchor) {
-  document.documentElement.dataset.bootHash = '1';
+  document.documentElement.dataset['bootHash'] = '1';
   document.documentElement.classList.add('no-trans');
   const allSections = [...(META.guideSections || []), ...(META.refSections || [])];
   const directSec = allSections.find((s) => s.id === bootAnchor);
+
   if (directSec?.chunkUrl) {
-    prefetchSectionChunk(directSec.chunkUrl);
+    if (document.querySelector('#chapter-loading .chapter')) {
+      void fetchSectionChunk(directSec.chunkUrl)
+        .then(({ shell }) => previewChapterCards(shell))
+        .catch(() => {}); // Normal hydration owns retry and error reporting.
+    } else {
+      prefetchSectionChunk(directSec.chunkUrl);
+    }
   } else {
     ensureIdMapLoaded()
       .then((map) => {
         const loc = map?.[bootAnchor];
         const secId = loc ? String(loc).split(':')[0] : '';
         const targetSec = secId ? allSections.find((s) => s.id === secId) : undefined;
-        if (targetSec?.chunkUrl) prefetchSectionChunk(targetSec.chunkUrl);
+
+        if (targetSec?.chunkUrl) {
+          prefetchSectionChunk(targetSec.chunkUrl);
+        }
       })
       .catch(() => {});
   }
-  // Failsafe so a stalled/offline chunk fetch can never leave the page hidden or freeze lazy observers.
+
+  // Allow the chunk request to settle before the last-resort boot fallback.
   window.setTimeout(() => {
-    if (document.documentElement.dataset.bootHash === '1') {
+    if (document.documentElement.dataset['bootHash'] === '1') {
       if (typeof (window as any).__bb2FinishBootHashReveal === 'function') {
         (window as any).__bb2FinishBootHashReveal();
       } else {
-        delete document.documentElement.dataset.bootHash;
+        delete document.documentElement.dataset['bootHash'];
         document.documentElement.classList.remove('no-trans');
       }
     }
-  }, 1500);
+  }, 30_000);
 }
 
-const appRoot = document.getElementById('app')!;
+const appRoot = document.querySelector('#app');
+
+if (!appRoot) {
+  throw new Error(t('error.guideRoot'));
+}
+// Save only a visible, aligned destination. A stale hash after manual
+// scrolling must not give a different chapter's progress to the next load.
+function rememberJourneyFill() {
+  const anchor = document.getElementById(location.hash.slice(1));
+  const section = document.querySelector<HTMLElement>('#journey-bar .j-step.current')?.dataset['sec'];
+  if (!anchor || !section || document.documentElement.dataset['bootHash']) return;
+  const header = document.getElementById('site-header');
+  const fill = document.getElementById('journey-fill')?.style.transform.match(/^scaleX\(([\d.]+)\)$/u);
+  if (!header || !fill || Math.abs(anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom) > 48)
+    return;
+  try {
+    sessionStorage.setItem(
+      'bb2:journey',
+      JSON.stringify({ hash: location.hash, width: innerWidth, section, fill: Number(fill[1]) }),
+    );
+  } catch {
+    // Storage may be disabled. The chapter marker still comes from the index.
+  }
+}
+window.addEventListener('pagehide', rememberJourneyFill);
+import.meta.hot?.dispose(() => window.removeEventListener('pagehide', rememberJourneyFill));
+
+const bootTrack = appRoot.querySelector<HTMLElement>('.journey-track.is-ready')?.style.cssText;
+const bootFill = appRoot.querySelector<HTMLElement>('#journey-fill')?.style.transform;
+const bootScroll = appRoot.querySelector('#journey-bar')?.scrollLeft;
 appRoot.textContent = '';
-delete document.documentElement.dataset.ssrSkip;
-delete document.documentElement.dataset.ssrHash;
+
+delete document.documentElement.dataset['ssrSkip'];
+delete document.documentElement.dataset['syncBoot'];
+
+delete document.documentElement.dataset['ssrHash'];
+delete document.documentElement.dataset['headerMeasured'];
+
+// Keep the measured endpoints through the shell handoff, before the first scroll event.
+if (bootTrack && isDeepGuideBoot) {
+  document.addEventListener(
+    'guide:header-mounted',
+    () => {
+      const track = appRoot.querySelector<HTMLElement>('.journey-track');
+      const bar = appRoot.querySelector('#journey-bar');
+      if (track) {
+        track.style.cssText = bootTrack;
+        track.classList.add('is-ready');
+      }
+      const fill = appRoot.querySelector<HTMLElement>('#journey-fill');
+      if (fill && bootFill) fill.style.transform = bootFill;
+      if (bar && bootScroll) bar.scrollLeft = bootScroll;
+    },
+    { once: true },
+  );
+}
 
 mount(App, {
   target: appRoot,
 });
+
+installPressFeedback();
+
+import.meta.hot?.dispose(disposePressFeedback);

@@ -14,26 +14,15 @@ export interface RefPageDef {
   iconTone?: string;
 }
 
-export const GUIDE_TO_REF_SECTION_IDS = [
-  'controls-options',
-  'type-chart-sec',
-  'trainers-school',
-] as const;
+export const GUIDE_TO_REF_SECTION_IDS = ['controls-options', 'type-chart-sec', 'trainers-school'] as const;
 
 export const GUIDE_TO_REF_SET = new Set<string>(GUIDE_TO_REF_SECTION_IDS);
 
-export const PARITY_SUBPAGE_IDS = [
-  'app-wild-held',
-  'app-shiny-rates',
-  'app-natures',
-] as const;
+export const PARITY_SUBPAGE_IDS = ['app-wild-held', 'app-shiny-rates', 'app-natures'] as const;
 
 export const PARITY_SUBPAGE_SET = new Set<string>(PARITY_SUBPAGE_IDS);
 
-export const REF_EXTRA_IDS = [
-  'app-tutors',
-  'app-facilities',
-] as const;
+export const REF_EXTRA_IDS = ['app-tutors', 'app-facilities'] as const;
 
 export const REF_EXTRA_SET = new Set<string>(REF_EXTRA_IDS);
 
@@ -227,12 +216,11 @@ export const REF_PAGES: ReadonlyArray<RefPageDef> = [
   },
 ];
 
-export const REF_PAGE_BY_ID: Readonly<Record<string, RefPageDef>> = Object.fromEntries(
-  REF_PAGES.map((p) => [p.id, p]),
-);
+export const REF_PAGE_BY_ID: Readonly<Record<string, RefPageDef>> = Object.fromEntries(REF_PAGES.map((p) => [p.id, p]));
 
 export function isRefSubAnchor(anchorId: string): boolean {
   const clean = (anchorId || '').replace(/^#/, '');
+
   return (
     clean.startsWith('mart-') ||
     clean.startsWith('grotto-') ||
@@ -248,33 +236,78 @@ export function isRefSubAnchor(anchorId: string): boolean {
   );
 }
 
-/** Legacy hub hashes — Reference pages are header-nav only, no All Appendices hub. */
+/** Legacy hub hashes  -  Reference pages are header-nav only, no All Appendices hub. */
 export const DEFAULT_REF_PAGE_ID = REF_PAGES[0]?.id || 'controls-options';
 
-export function resolveRefPageId(
-  anchorId: string,
-  idMap?: Record<string, string> | null,
-): string {
+export function resolveRefPageId(anchorId: string, idMap?: Record<string, string> | null): string {
   const clean = (anchorId || '').replace(/^#/, '');
-  if (!clean || clean === 'vol-ref' || clean === 'view-ref') return DEFAULT_REF_PAGE_ID;
-  if (REF_PAGE_BY_ID[clean]) return clean;
-  if (clean === 'app-parity-ref') return 'app-wild-held';
-  if (clean.startsWith('mart-')) return 'app-econ';
-  if (clean.startsWith('grotto-')) return 'app-grottos';
-  if (clean.startsWith('leg-')) return 'app-legends';
-  if (clean.startsWith('trade-')) return 'app-trades';
-  if (clean.startsWith('ki-')) return 'app-megastones';
-  if (clean.startsWith('tm-') || clean.startsWith('hm-')) return 'app-tms';
-  if (clean.startsWith('mv-')) return 'app-moves';
-  if (clean.startsWith('wh-')) return 'app-wild-held';
-  if (clean.startsWith('tutor-')) return 'app-tutors';
-  if (clean.startsWith('fac-')) return 'app-facilities';
+
+  if (!clean || clean === 'vol-ref' || clean === 'view-ref') {
+    return DEFAULT_REF_PAGE_ID;
+  }
+
+  if (REF_PAGE_BY_ID[clean]) {
+    return clean;
+  }
+
+  if (clean === 'app-parity-ref') {
+    return 'app-wild-held';
+  }
+
+  if (clean.startsWith('mart-')) {
+    return 'app-econ';
+  }
+
+  if (clean.startsWith('grotto-')) {
+    return 'app-grottos';
+  }
+
+  if (clean.startsWith('leg-')) {
+    return 'app-legends';
+  }
+
+  if (clean.startsWith('trade-')) {
+    return 'app-trades';
+  }
+
+  if (clean.startsWith('ki-')) {
+    return 'app-megastones';
+  }
+
+  if (clean.startsWith('tm-') || clean.startsWith('hm-')) {
+    return 'app-tms';
+  }
+
+  if (clean.startsWith('mv-')) {
+    return 'app-moves';
+  }
+
+  if (clean.startsWith('wh-')) {
+    return 'app-wild-held';
+  }
+
+  if (clean.startsWith('tutor-')) {
+    return 'app-tutors';
+  }
+
+  if (clean.startsWith('fac-')) {
+    return 'app-facilities';
+  }
+
   const mapped = idMap?.[clean];
+
   if (mapped) {
     const secId = String(mapped).split(':')[0];
-    if (REF_PAGE_BY_ID[secId]) return secId;
-    if (secId === 'app-parity-ref') return 'app-wild-held';
+
+    if (secId && REF_PAGE_BY_ID[secId]) {
+      return secId;
+    }
+
+    if (secId === 'app-parity-ref') {
+      return 'app-wild-held';
+    }
   }
+
   return '';
 }
 
@@ -285,6 +318,7 @@ export function hashForRefPage(pageId: string): string {
 /** Pathname segment for a Reference appendix page (`/ref/:pageId`). */
 export function pathForRefPage(pageId: string): string {
   const id = REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
+
   return `/ref/${id}`;
 }
 
@@ -308,7 +342,7 @@ export type ToolGroupId = 'sync' | 'utilities';
 
 export interface ToolPageDef {
   id: ToolPageId;
-  /** Legacy hash fragment (`#vol-sync`, `#tool-calc`) — kept for redirects / resolve aliases. */
+  /** Legacy hash fragment (`#vol-sync`, `#tool-calc`)  -  kept for redirects / resolve aliases. */
   hash: string;
   /** Pathname for History API routing (`/tools/sync`, `/tools/calc`). */
   path: string;
@@ -339,10 +373,10 @@ export const PROFILE_TABS: ReadonlyArray<{
   { id: 'boxes', label: 'Boxes', hash: 'tool-boxes', path: '/tools/boxes' },
 ];
 
-/** Pages that render inside the Trainer Profile shell — the tabs plus the `/tools/completion` deep link. */
+/** Pages that render inside the Trainer Profile shell  -  the tabs plus the `/tools/completion` deep link. */
 export const PROFILE_TAB_IDS = new Set<ToolPageId>([...PROFILE_TABS.map((t) => t.id), 'completion']);
 
-export function isProfileTabPage(pageId: ToolPageId | string | null | undefined): boolean {
+export function isProfileTabPage(pageId: string | null | undefined): boolean {
   return PROFILE_TAB_IDS.has((pageId || '') as ToolPageId);
 }
 
@@ -351,20 +385,23 @@ export const TOOL_GROUPS: ReadonlyArray<{ id: ToolGroupId; title: string }> = [
   { id: 'utilities', title: 'Companion Tools' },
 ];
 
+export const SYNC_PAGE = {
+  id: 'sync',
+  hash: 'vol-sync',
+  path: '/tools/sync',
+  paneId: 'sync',
+  group: 'sync',
+  title: '3DS LiveSync & Save Import',
+  shortTitle: 'LiveSync',
+  eyebrow: 'C-Gear Wi-Fi · Local .sav / .dsv / .srm',
+  subtitle:
+    'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local save file. When synced, open your Trainer Profile from the card.',
+  icon: 'signal',
+  iconTone: 'ui-ic-emerald',
+} satisfies ToolPageDef;
+
 export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
-  {
-    id: 'sync',
-    hash: 'vol-sync',
-    path: '/tools/sync',
-    paneId: 'sync',
-    group: 'sync',
-    title: '3DS LiveSync & Save Import',
-    shortTitle: 'LiveSync',
-    eyebrow: 'C-Gear Wi-Fi · Local .sav / .dsv / .srm',
-    subtitle: 'Connect over Wi-Fi via 3DS C-Gear LiveSync or drop a local save file. When synced, open your Trainer Profile from the card.',
-    icon: 'signal',
-    iconTone: 'ui-ic-emerald',
-  },
+  SYNC_PAGE,
   {
     id: 'profile',
     hash: 'vol-profile',
@@ -374,7 +411,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Trainer Profile',
     shortTitle: 'Trainer Profile',
     eyebrow: 'Story · Dex · Badges · Party · Boxes',
-    subtitle: 'Your Trainer Card, next story objective, National Dex progress, Gym Badges, party coverage, PC boxes, and completion tracker.',
+    subtitle:
+      'Your Trainer Card, next story objective, National Dex progress, Gym Badges, party coverage, PC boxes, and completion tracker.',
     icon: 'user',
     iconTone: 'ui-ic-gold',
   },
@@ -387,7 +425,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Team Builder & Type Coverage',
     shortTitle: 'Team & Coverage',
     eyebrow: '6-Slot Roster · 18-Type Defensive Matrix',
-    subtitle: 'Inspect your active party, spot shared team weaknesses, and plan swaps against upcoming Gym Leaders and bosses.',
+    subtitle:
+      'Inspect your active party, spot shared team weaknesses, and plan swaps against upcoming Gym Leaders and bosses.',
     icon: 'bolt',
     iconTone: 'ui-ic-gold',
   },
@@ -427,7 +466,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Unova Connect',
     shortTitle: 'Unova Connect',
     eyebrow: 'Cross-Device Cloud Saves · GTS · Leaderboard',
-    subtitle: 'Sync private cloud save backups across devices, publish your Trainer Card, and browse community GTS listings.',
+    subtitle:
+      'Sync private cloud save backups across devices, publish your Trainer Card, and browse community GTS listings.',
     icon: 'globe',
     iconTone: 'ui-ic-sky',
   },
@@ -440,7 +480,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Gen 5 Damage Calculator & Switch Estimate',
     shortTitle: 'Damage Calc',
     eyebrow: '16-Roll Gen 5 Math · Mega Forms · Boss Presets',
-    subtitle: 'Compute exact Gen 5 damage rolls, OHKO/2HKO thresholds, weather modifiers, and post-KO trainer switch-in predictions.',
+    subtitle:
+      'Compute exact Gen 5 damage rolls, OHKO/2HKO thresholds, weather modifiers, and post-KO trainer switch-in predictions.',
     icon: 'swords',
     iconTone: 'ui-ic-red',
   },
@@ -453,7 +494,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Shiny Hunt Counter & Odds Tracker',
     shortTitle: 'Shiny Hunt',
     eyebrow: 'Encounter Counter · Chain Odds · PiP Overlay',
-    subtitle: 'Track active and paused shiny hunts with keyboard/gamepad hotkeys, Shiny Charm & DexNav odds, and floating PiP.',
+    subtitle:
+      'Track active and paused shiny hunts with keyboard/gamepad hotkeys, Shiny Charm & DexNav odds, and floating PiP.',
     icon: 'sparkle',
     iconTone: 'ui-ic-gold',
   },
@@ -466,7 +508,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Pokémon Comparator',
     shortTitle: 'Comparator',
     eyebrow: 'Side-by-Side Stats · Typing · Direct to Calc',
-    subtitle: 'Compare up to three species side-by-side with stat winners highlighted and 1-click Damage Calculator handoff.',
+    subtitle:
+      'Compare up to three species side-by-side with stat winners highlighted and 1-click Damage Calculator handoff.',
     icon: 'shield',
     iconTone: 'ui-ic-gold',
   },
@@ -505,7 +548,8 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
     title: 'Session Journal',
     shortTitle: 'Session Journal',
     eyebrow: 'Live Catches · Badges · Save Diff Timeline',
-    subtitle: 'Review timestamped catches, badge clears, difficulty changes, and save sync activity from your playthrough.',
+    subtitle:
+      'Review timestamped catches, badge clears, difficulty changes, and save sync activity from your playthrough.',
     icon: 'clipboard',
     iconTone: 'ui-ic-amber',
   },
@@ -524,7 +568,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
 ];
 
-/** "All Tools" directory (`/tools`) — lists every tool page; not itself in TOOL_PAGES. */
+/** "All Tools" directory (`/tools`)  -  lists every tool page; not itself in TOOL_PAGES. */
 export const TOOLS_INDEX = {
   id: 'all' as const,
   hash: 'vol-tools',
@@ -582,23 +626,34 @@ const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
 
 export function resolveToolPageId(raw?: string | null): ToolPageId {
   const clean = (raw || '').replace(/^#/, '').toLowerCase();
-  if (!clean) return 'sync';
-  return TOOL_HASH_ALIASES[clean] || (TOOL_PAGE_BY_ID[clean] ? (clean as ToolPageId) : 'sync');
+
+  if (!clean) {
+    return 'profile';
+  }
+
+  return Object.hasOwn(TOOL_HASH_ALIASES, clean) ? (TOOL_HASH_ALIASES[clean] ?? 'all') : 'all';
 }
 
 export function hashForToolPage(pageId: ToolPageId): string {
-  if (pageId === 'all') return TOOLS_INDEX.hash;
-  return TOOL_PAGE_BY_ID[pageId]?.hash || 'vol-sync';
+  if (pageId === 'all') {
+    return TOOLS_INDEX.hash;
+  }
+
+  return TOOL_PAGE_BY_ID[pageId]?.hash || TOOLS_INDEX.hash;
 }
 
 /** Pathname for a companion tool page (`/tools/:id`). */
 export function pathForToolPage(pageId: ToolPageId): string {
-  if (pageId === 'all') return TOOLS_INDEX.path;
-  return TOOL_PAGE_BY_ID[pageId]?.path || '/tools/sync';
+  if (pageId === 'all') {
+    return TOOLS_INDEX.path;
+  }
+
+  return TOOL_PAGE_BY_ID[pageId]?.path || TOOLS_INDEX.path;
 }
 
 export function isToolAnchor(anchorId: string): boolean {
   const clean = (anchorId || '').replace(/^#/, '').toLowerCase();
+
   return (
     clean === 'vol-sync' ||
     clean === 'vol-tools' ||

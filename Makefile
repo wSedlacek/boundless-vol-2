@@ -70,7 +70,7 @@ help:
 	@echo "  make test-redux       Run full Redux doctrine & ROM gate test suite (tests/test_redux_gates.py)"
 	@echo "  make ci-core          Check ARM C, JSON and ROM-free unit tests"
 	@echo "  make test-fast        Run fast validation + docs parity + targeted Redux gates"
-	@echo "  make test-web         Run Svelte 5 Strategy Guide unit tests (cd web && bun test)"
+	@echo "  make test-web         Run Svelte 5 Strategy Guide unit tests (Vite+ and Bun)"
 	@echo "  make audit-contrast   Build the guide PWA and smoke-test WCAG contrast (tracker modal)"
 	@echo "  make verify-docs      Verify single-source documentation parity across README and docs/"
 	@echo "  make payload          Compile per-feature ARM9/overlay C & asm -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin"
@@ -351,7 +351,7 @@ test-web:
 		PY="$(PYTHON)"; [ -x "$$PY" ] || PY="python3"; \
 		"$$PY" tools/guide/export_web_data.py --unpack --web web; \
 	fi
-	@cd web && (test -d node_modules || bun install) && bun run check && bun test
+	@cd web && (test -d node_modules || bun install) && bun run check && bun run test:rules && bun run test:bun && bun run test
 
 # Headless contrast smoke (Progress Tracker modal). Full page audit: cd web && bun run audit:contrast
 audit-contrast:
@@ -472,7 +472,7 @@ guide-pages:
 
 serve-pages: guide-pages
 	@echo "Serving Svelte 5 PWA production bundle at http://127.0.0.1:4173/ (Ctrl+C to stop)"
-	@cd web && bun run preview -- --host 127.0.0.1 --port 4173
+	@cd web && bun run preview --host 127.0.0.1 --port 4173
 
 web-dev:
 	@if [ ! -f web/src/generated/meta.json ]; then \

@@ -1,0 +1,392 @@
+"""Build full-page static / gift / trade spreads from map pins + scripted ROM events.
+
+Curated CHAPTER_GIFT_PAGES keep author prose; everything else gets an auto spotlight
+so specials never hide inside wild encounter tables.
+
+Interior (modal-only) maps are processed too — pin anchors stay on the interior, while
+full-page spreads and wild-table exclusions attach to the parent overworld zone.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from typing import Any, Callable, Iterable
+
+
+_STATIC_RE = re.compile(
+    r'(?:Static|Gift|Starter):\s*(.+)$',
+    re.IGNORECASE,
+)
+_SPECIES_LV_RE = re.compile(
+    r'(?P<name>.+?)\s*\(Lv\.?\s*(?P<lv>\d+)\)',
+    re.IGNORECASE,
+)
+_EGG_RE = re.compile(r'(?P<name>.+?)\s+Egg\b', re.IGNORECASE)
+# "Foongus / Amoonguss Ambush", "Static: Electrode Ambush", etc.
+_TRAILING_FLAVOR_RE = re.compile(
+    r'\s+(?:Ambush|Encounter|Battle|Fight|Gift|Trade|Event)\s*$',
+    re.IGNORECASE,
+)
+_BARE_SPECIES_RE = re.compile(
+    r'^[A-Za-z][A-Za-z0-9\'\-\.]+(?:\s+[A-Za-z][A-Za-z0-9\'\-\.]+)?$'
+)
+
+
+def parse_special_pin_label(label: str) -> list[dict[str, Any]]:
+    """Extract species entries from a map pin label like ``Static: Foo (Lv 66)``."""
+    raw = str(label or '').strip()
+    if not raw:
+        return []
+    kind = 'static'
+    low = raw.lower()
+    if low.startswith('gift:') or low.startswith('starter:'):
+        kind = 'gift'
+    body = _STATIC_RE.sub(r'\1', raw) if _STATIC_RE.match(raw) else raw
+    body = re.sub(r'^Starter:\s*', '', body, flags=re.IGNORECASE).strip()
+    body = _TRAILING_FLAVOR_RE.sub('', body).strip()
+    parts = [p.strip() for p in re.split(r'\s*/\s*', body) if p.strip()]
+    shared_lv = 0
+    for part in reversed(parts):
+        m = _SPECIES_LV_RE.search(part)
+        if m:
+            shared_lv = int(m.group('lv'))
+            break
+    out: list[dict[str, Any]] = []
+    for part in parts:
+        m = _SPECIES_LV_RE.search(part)
+        if m:
+            out.append({
+                'kind': kind,
+                'name': m.group('name').strip(),
+                'level': int(m.group('lv')),
+                'is_egg': False,
+            })
+            continue
+        em = _EGG_RE.search(part)
+        if em:
+            out.append({
+                'kind': 'egg',
+                'name': em.group('name').strip(),
+                'level': 1,
+                'is_egg': True,
+            })
+            continue
+        cleaned = _TRAILING_FLAVOR_RE.sub('', part).strip()
+        if shared_lv > 0:
+            out.append({
+                'kind': kind,
+                'name': cleaned,
+                'level': shared_lv,
+                'is_egg': False,
+            })
+            continue
+        # Ambush / bare species labels (no Lv) — still treat as static specials.
+        if cleaned and _BARE_SPECIES_RE.match(cleaned):
+            out.append({
+                'kind': kind,
+                'name': cleaned,
+                'level': 0,
+                'is_egg': False,
+            })
+    return out
+
+
+def _norm_name(name: str) -> str:
+    return re.sub(r'[^a-z0-9]+', '', name.lower())
+
+
+def _resolve_species(name: str, species_id_fn: Callable[[str], int]) -> tuple[int, int] | None:
+    lookup = name
+    fm = 0
+    low = lookup.lower()
+    if low.startswith('galarian '):
+        lookup = lookup.split(' ', 1)[1]
+        fm = 1
+    elif low.startswith('eternal flower '):
+        lookup = lookup.split(' ', 2)[-1]
+        fm = 5
+    try:
+        return int(species_id_fn(lookup)), fm
+    except Exception:
+        try:
+            return int(species_id_fn(name)), fm
+        except Exception:
+            return None
+
+
+def _placement_zid(mm: dict) -> int:
+    """Overworld chapter zid for weaving spreads (parent for interiors)."""
+    zid = int(mm['zid'])
+    if mm.get('interior') and mm.get('parent_zid') is not None:
+        try:
+            pz = int(mm['parent_zid'])
+            if pz > 0:
+                return pz
+        except (TypeError, ValueError):
+            pass
+    return zid
+
+
+def build_special_spread_plan(
+    maps_manifest: list[dict],
+    curated_by_ch: dict[str, list[dict]],
+    script_events: list[dict],
+    species_id_fn: Callable[[str], int],
+    trade_zid_map: dict[int, int],
+    compiled_trades: list[dict],
+    interior_manifest: Iterable[dict] | None = None,
+    curated_name_keys: set[tuple[str, int]] | None = None,
+) -> dict[str, Any]:
+    """Return auto pages, pin anchors, encounter exclusions, and trade pin injections.
+
+    ``interior_manifest`` maps are scanned for static/gift pins; ``ea`` is written onto
+    those interior pins, while pages and wild exclusions are keyed to the parent zone.
+    """
+    hint_by_key: dict[tuple[str, int, str], str] = {}
+    for ev in script_events:
+        key = (_norm_name(ev['species']), int(ev.get('form', 0)), str(ev.get('zone', '')))
+        if ev.get('hint'):
+            hint_by_key[key] = str(ev['hint'])
+
+    curated_keys: set[tuple[int, int]] = set()
+    curated_anchor_hint: dict[tuple[int, int], str] = {}
+    curated_names = set(curated_name_keys or ())
+    for ch_id, gifts in curated_by_ch.items():
+        for g in gifts:
+            sid, fm = int(g['species_id']), int(g.get('form', 0))
+            curated_keys.add((sid, fm))
+            if g.get('choice_group') or 'STARTER CHOICE' in str(g.get('badge', '')).upper():
+                curated_anchor_hint[(sid, fm)] = 'gift-choice-unova-starter'
+            else:
+                curated_anchor_hint[(sid, fm)] = f'gift-{sid}-{fm}'
+            # Headline like "Cosmog → Solgaleo / Lunala" / "Deerling → Sawsbuck"
+            head = str(g.get('headline', '')).split('→')[0].split('/')[0].strip()
+            head = re.sub(r"^(AZ's|Bill's|Amanita's|Benga's|Partner)\s+", '', head, flags=re.IGNORECASE)
+            head = head.replace('Eternal Flower ', '').replace('Cap ', '').replace('HA ', '')
+            if head:
+                curated_names.add((_norm_name(head), fm))
+
+    pages_by_zid: dict[int, list[dict]] = defaultdict(list)
+    pin_anchors: dict[str, str] = {}  # "zid:idx" -> anchor
+    exclude_by_zid: dict[int, set[tuple[str, int]]] = defaultdict(set)
+    used_anchors: set[str] = set()
+    pages_by_sp: dict[tuple[int, int], str] = {}
+
+    def alloc_anchor(prefix: str, sid: int, fm: int) -> str:
+        base = f'{prefix}-{sid}-{fm}'
+        anc = base
+        n = 2
+        while anc in used_anchors:
+            anc = f'{base}-{n}'
+            n += 1
+        used_anchors.add(anc)
+        return anc
+
+    def add_exclude(zid: int, place_zid: int, name: str, fm: int) -> None:
+        key = (_norm_name(name), fm)
+        exclude_by_zid[zid].add(key)
+        if place_zid != zid:
+            exclude_by_zid[place_zid].add(key)
+
+    def is_curated(sid: int, fm: int, name: str) -> bool:
+        if (sid, fm) in curated_keys:
+            return True
+        return (_norm_name(name), fm) in curated_names
+
+    def curated_anchor(sid: int, fm: int, name: str) -> str:
+        if (sid, fm) in curated_anchor_hint:
+            return curated_anchor_hint[(sid, fm)]
+        # Name-matched curated (e.g. Cosmog ROM id ≠ CHAPTER_GIFT_PAGES species_id)
+        for ch_gifts in curated_by_ch.values():
+            for g in ch_gifts:
+                head = str(g.get('headline', '')).split('→')[0].split('/')[0].strip()
+                head = re.sub(r"^(AZ's|Bill's|Amanita's|Benga's|Partner)\s+", '', head, flags=re.IGNORECASE)
+                head = head.replace('Eternal Flower ', '').replace('Cap ', '').replace('HA ', '')
+                if _norm_name(head) == _norm_name(name) and int(g.get('form', 0)) == fm:
+                    return f'gift-{int(g["species_id"])}-{fm}'
+        return f'gift-{sid}-{fm}'
+
+    all_maps: list[dict] = list(maps_manifest) + list(interior_manifest or [])
+
+    for mm in all_maps:
+        zid = int(mm['zid'])
+        place_zid = _placement_zid(mm)
+        ch_id = str(mm.get('ch', ''))
+        zone_title = str(mm.get('title', ''))
+        parent_title = str(mm.get('parent_title') or '')
+        display_zone = parent_title or zone_title
+        for idx, pin in enumerate(mm.get('pins', [])):
+            k = pin.get('k')
+            if k not in ('static', 'gift'):
+                continue
+            entries = parse_special_pin_label(pin.get('l', ''))
+            if not entries:
+                continue
+
+            first_ids: list[tuple[int, int]] = []
+            resolved_entries: list[dict[str, Any]] = []
+            for ent in entries:
+                resolved = _resolve_species(ent['name'], species_id_fn)
+                if not resolved:
+                    continue
+                sid, fm = resolved
+                first_ids.append((sid, fm))
+                resolved_entries.append(ent)
+                add_exclude(zid, place_zid, ent['name'], fm)
+                lookup = ent['name']
+                low = lookup.lower()
+                if low.startswith('galarian ') or low.startswith('eternal flower '):
+                    add_exclude(zid, place_zid, lookup.split(' ', 1)[-1] if low.startswith('galarian ') else lookup.split(' ', 2)[-1], fm)
+
+            if not first_ids:
+                continue
+
+            if all(is_curated(sid, fm, ent['name']) for (sid, fm), ent in zip(first_ids, resolved_entries)):
+                if len(first_ids) > 1 and all(
+                    curated_anchor_hint.get(sf, '').startswith('gift-choice-')
+                    for sf in first_ids
+                ):
+                    anc = 'gift-choice-unova-starter'
+                else:
+                    anc = curated_anchor(first_ids[0][0], first_ids[0][1], resolved_entries[0]['name'])
+                pin_anchors[f'{zid}:{idx}'] = anc
+                pin['ea'] = anc
+                continue
+
+            anchor_for_pin = ''
+            for ent, (sid, fm) in zip(resolved_entries, first_ids):
+                if is_curated(sid, fm, ent['name']):
+                    anc = curated_anchor(sid, fm, ent['name'])
+                    pages_by_sp.setdefault((sid, fm), anc)
+                    if not anchor_for_pin:
+                        anchor_for_pin = anc
+                    continue
+                if (sid, fm) in pages_by_sp:
+                    anc = pages_by_sp[(sid, fm)]
+                    if not anchor_for_pin:
+                        anchor_for_pin = anc
+                    continue
+
+                kind = ent['kind']
+                prefix = 'static' if kind == 'static' else 'gift'
+                anc = alloc_anchor(prefix, sid, fm)
+                pages_by_sp[(sid, fm)] = anc
+                if not anchor_for_pin:
+                    anchor_for_pin = anc
+
+                hint = hint_by_key.get((_norm_name(ent['name']), fm, zone_title), '')
+                if not hint and parent_title:
+                    hint = hint_by_key.get((_norm_name(ent['name']), fm, parent_title), '')
+                if not hint:
+                    for (hn, hf, hz), hv in hint_by_key.items():
+                        if hn == _norm_name(ent['name']) and hf == fm and (
+                            hz.lower() in zone_title.lower()
+                            or zone_title.lower() in hz.lower()
+                            or (parent_title and (hz.lower() in parent_title.lower() or parent_title.lower() in hz.lower()))
+                        ):
+                            hint = hv
+                            break
+                kind_title = {
+                    'static': 'STATIC ENCOUNTER',
+                    'gift': 'GIFT POKÉMON',
+                    'egg': 'GIFT EGG',
+                }[kind]
+                emoji = {'static': '⭐', 'gift': '🎁', 'egg': '🥚'}[kind]
+                lv = int(ent['level'])
+                disp = ent['name']
+                lv_bit = f' (Lv {lv})' if lv > 0 else ''
+                summary = (
+                    f'{disp} is a one-time {kind_title.title()} at {display_zone}'
+                    f'{lv_bit}. It is called out on the area map and is not listed '
+                    f'in the wild encounter table below.'
+                )
+                if hint:
+                    summary = f'{hint}. {summary}'
+                page = {
+                    'species_id': sid,
+                    'form': fm,
+                    'evo_sid': sid,
+                    'evo_fm': fm,
+                    'level': lv if lv > 0 else 1,
+                    'badge': f'{kind_title} · {display_zone.upper()}',
+                    'giver': display_zone,
+                    'when': hint or f'On this map · {display_zone}',
+                    'headline': disp,
+                    'summary': summary,
+                    'nature': 'Any Nature (0–31 IVs)' if kind == 'static' else 'Any Nature (gift IVs unless noted)',
+                    'ability_tip': (
+                        'Abilities shown above are the species’ ROM slots — Ability Capsule / '
+                        'Dream Patch can remint later when available.'
+                    ),
+                    'matchups': (
+                        f'Available from {display_zone} onward. Treat this like a classic '
+                        f'guidebook legendary/gift spread — catch or claim it before moving on.'
+                    ),
+                    'key_tms': [],
+                    'kind': kind,
+                    'auto': True,
+                    'anchor': anc,
+                    'after_stage': None,
+                    'order': 65 if kind == 'static' else 70,
+                    'chid': ch_id,
+                    'emoji': emoji,
+                    'source_zid': zid,
+                    'place_zid': place_zid,
+                }
+                pages_by_zid[place_zid].append(page)
+
+            if anchor_for_pin:
+                pin_anchors[f'{zid}:{idx}'] = anchor_for_pin
+                pin['ea'] = anchor_for_pin
+
+    # Inject overworld trade pins + full-page spreads
+    trade_pages_by_zid: dict[int, list[dict]] = defaultdict(list)
+    trades_by_idx = {int(t['index']): t for t in compiled_trades}
+    zid_to_mm = {int(m['zid']): m for m in maps_manifest}
+    for tidx, zid in trade_zid_map.items():
+        tr = trades_by_idx.get(int(tidx))
+        mm = zid_to_mm.get(int(zid))
+        if not tr or not mm:
+            continue
+        anc = f'trade-{tidx}'
+        used_anchors.add(anc)
+        # Place near an existing interior pin when possible, else upper-center.
+        ix, iy = 50.0, 18.0
+        for p in mm.get('pins', []):
+            if p.get('k') == 'interior':
+                ix = float(p.get('x', ix))
+                iy = max(8.0, float(p.get('y', iy)) - 6.0)
+                break
+        code_n = 1 + sum(1 for p in mm.get('pins', []) if p.get('k') == 'trade')
+        pin = {
+            'k': 'trade',
+            'c': f'🤝{code_n}',
+            'x': round(ix, 2),
+            'y': round(iy, 2),
+            'ax': round(ix, 2),
+            'ay': round(iy, 2),
+            'ld': 0,
+            'l': f'Trade: {tr["disp"]} (for {tr["want"]})',
+            's': tr.get('note') or tr.get('location', ''),
+            'ea': anc,
+            'trade_idx': int(tidx),
+        }
+        idx = len(mm.setdefault('pins', []))
+        mm['pins'].append(pin)
+        pin_anchors[f'{zid}:{idx}'] = anc
+        exclude_by_zid[zid].add((_norm_name(tr['species']), int(tr.get('form', 0))))
+        trade_pages_by_zid[zid].append({
+            'trade': tr,
+            'anchor': anc,
+            'kind': 'trade',
+            'order': 75,
+        })
+
+    return {
+        'pages_by_zid': dict(pages_by_zid),
+        'trade_pages_by_zid': dict(trade_pages_by_zid),
+        'pin_anchors': pin_anchors,
+        'exclude_by_zid': {z: set(v) for z, v in exclude_by_zid.items()},
+        'used_anchors': used_anchors,
+    }

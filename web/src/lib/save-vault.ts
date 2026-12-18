@@ -1,0 +1,106 @@
+import { Clock, Context, Data, Effect } from 'effect';
+
+export interface Snapshot {
+  readonly id: number;
+  readonly ts: number;
+  readonly trainer: string;
+  readonly badges: number;
+  readonly label: string;
+  readonly data: Uint8Array;
+}
+
+export class VaultFailure extends Data.TaggedError('VaultFailure')<{ readonly cause: unknown }> {}
+
+const storeName = 'saves';
+const limit = 20;
+export const VaultStorage = Context.Reference<() => IDBFactory>('guide/VaultStorage', {
+  defaultValue: () => () => globalThis.indexedDB,
+});
+
+const open = Effect.flatMap(VaultStorage, (storage) =>
+  Effect.callback<IDBDatabase, VaultFailure>((resume, signal) => {
+    try {
+      const request = storage().open('bb2_redux_save_backups_v1', 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(storeName)) {
+          request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      request.onerror = () => resume(Effect.fail(new VaultFailure({ cause: request.error })));
+      request.onsuccess = () => {
+        // An IDB open cannot be aborted once scheduled.
+        if (signal.aborted) request.result.close();
+        else resume(Effect.succeed(request.result));
+      };
+    } catch (error) {
+      resume(Effect.fail(new VaultFailure({ cause: error })));
+    }
+  }),
+);
+
+// Keep request registration synchronous inside a transaction. Browsers may commit
+// as soon as control returns to the event loop with no pending requests.
+function transaction<A>(mode: IDBTransactionMode, start: (store: IDBObjectStore) => () => A) {
+  return Effect.scoped(
+    Effect.flatMap(
+      Effect.acquireRelease(open, (db) => Effect.sync(() => db.close()), { interruptible: true }),
+      (db) =>
+        Effect.callback<A, VaultFailure>((resume) => {
+          try {
+            const tx = db.transaction(storeName, mode);
+            tx.onabort = () => resume(Effect.fail(new VaultFailure({ cause: tx.error })));
+            const result = start(tx.objectStore(storeName));
+            tx.oncomplete = () => resume(Effect.succeed(result()));
+            return Effect.sync(() => {
+              try {
+                tx.abort();
+              } catch {
+                /* Already committed. */
+              }
+            });
+          } catch (error) {
+            resume(Effect.fail(new VaultFailure({ cause: error })));
+            return;
+          }
+        }),
+    ),
+  );
+}
+
+export const saveSnapshot = Effect.fn('vault.save')(function* (snapshot: Omit<Snapshot, 'id' | 'ts'>) {
+  const ts = yield* Clock.currentTimeMillis;
+  return yield* transaction('readwrite', (store) => {
+    const added = store.add({ ...snapshot, ts });
+    const keys = store.getAllKeys();
+    keys.onsuccess = () => {
+      for (const key of keys.result.slice(0, -limit)) store.delete(key);
+    };
+    return () => added.result;
+  });
+});
+
+export const listSnapshots = transaction('readonly', (store) => {
+  // Leave the save bytes in IndexedDB when rendering the list.
+  const rows: Array<Omit<Snapshot, 'data'>> = [];
+  const cursor = store.openCursor(null, 'prev');
+  cursor.onsuccess = () => {
+    const entry = cursor.result;
+    if (!entry) return;
+    const { id, ts, label, trainer, badges } = entry.value as Snapshot;
+    rows.push({ id, ts, label, trainer, badges });
+    entry.continue();
+  };
+  return () => rows;
+});
+
+export const readSnapshot = (id: number) =>
+  transaction('readonly', (store) => {
+    const read = store.get(id);
+    return () => read.result as Snapshot | undefined;
+  });
+
+export const deleteSnapshot = (id: number) =>
+  transaction('readwrite', (store) => {
+    store.delete(id);
+    return () => undefined;
+  });

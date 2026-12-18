@@ -14,8 +14,11 @@ import {
 
 describe('Full-Guide Instant Offline Translation Engine', () => {
   test('protects and restores Pokémon/technical tokens cleanly across translation', () => {
-    const src = 'Drop your .sav file or connect C-Gear at pokebw.local for Lv 50 OHKO calcs with TM184 (₽10,000, 100%).';
+    const src =
+      'Drop your .sav file or connect C-Gear at pokebw.local for Lv 50 OHKO calcs with TM184 (₽10,000, 100%).';
+
     const { masked, tokens } = protectTokens(src);
+
     expect(masked).not.toContain('TM184');
     expect(masked).not.toContain('.sav');
     expect(masked).not.toContain('pokebw.local');
@@ -24,7 +27,8 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(masked).not.toContain('₽10,000');
     expect(tokens.length).toBeGreaterThanOrEqual(7);
 
-    const spaced = masked.replace(/\[\[T(\d+)\]\]/g, '[[ T $1 ]]');
+    const spaced = masked.replaceAll(/\[\[T(\d+)\]\]/g, '[[ T $1 ]]');
+
     expect(restoreTokens(spaced, tokens)).toBe(src);
   });
 
@@ -68,16 +72,19 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
 
     registerStaticLangPack('fr', {
       'Choose Your Difficulty Mode': 'Choisissez votre mode de difficulté',
-      'Talk to Mom for Difficulty, meet Bianca on Aspertia Lookout.': 'Parlez à Maman pour la difficulté, retrouvez Bianca au Belvédère de Pavonnay.',
+      'Talk to Mom for Difficulty, meet Bianca on Aspertia Lookout.':
+        'Parlez à Maman pour la difficulté, retrouvez Bianca au Belvédère de Pavonnay.',
     });
 
     expect(isLangPackLoaded('fr')).toBe(true);
     expect(isLangPackLoaded('ja')).toBe(false);
     expect(lookupInstantTranslation('Choose Your Difficulty Mode', 'fr')).toBe('Choisissez votre mode de difficulté');
-    expect(lookupInstantTranslation('  Choose Your Difficulty Mode  ', 'fr')).toBe('Choisissez votre mode de difficulté');
-    expect(
-      lookupInstantTranslation('Talk to Mom for Difficulty, meet Bianca on Aspertia Lookout.', 'fr')
-    ).toBe('Parlez à Maman pour la difficulté, retrouvez Bianca au Belvédère de Pavonnay.');
+    expect(lookupInstantTranslation('  Choose Your Difficulty Mode  ', 'fr')).toBe(
+      'Choisissez votre mode de difficulté',
+    );
+    expect(lookupInstantTranslation('Talk to Mom for Difficulty, meet Bianca on Aspertia Lookout.', 'fr')).toBe(
+      'Parlez à Maman pour la difficulté, retrouvez Bianca au Belvédère de Pavonnay.',
+    );
   });
 
   test('decomposes compound abilities, HA prefixes, trailing middot, Later requirements, and location counts', () => {
@@ -88,6 +95,7 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
       'Route 19': '19番道路',
       Surf: 'なみのり',
     });
+
     expect(lookupInstantTranslation('Adaptability / Contrary', 'ja')).toBe('てきおうりょく / あまのじゃく');
     expect(lookupInstantTranslation('Adaptability / Contrary · ', 'ja')).toBe('てきおうりょく / あまのじゃく ·');
     expect(lookupInstantTranslation('HA: Overgrow', 'ja')).toBe('夢特性: しんりょく');
@@ -108,43 +116,50 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(lookupInstantTranslation('STAGE 5.4', 'es')).toBe('ETAPA 5.4');
     expect(lookupInstantTranslation('✓ 12 synced', 'ja')).toBe('✓ 12件 同期済');
     expect(lookupInstantTranslation('Team Weaknesses', 'fr')).toBe('Faiblesses de l’équipe');
-    expect(lookupInstantTranslation('TRAINER DOSSIER · CHAPTER 7 · DOUBLE BATTLE', 'ja')).toBe('トレーナー詳細 · 第7章 · ダブルバトル');
+    expect(lookupInstantTranslation('TRAINER DOSSIER · CHAPTER 7 · DOUBLE BATTLE', 'ja')).toBe(
+      'トレーナー詳細 · 第7章 · ダブルバトル',
+    );
     expect(lookupInstantTranslation('+Atk / −SpA · 1010', 'fr')).toBe('+Atq / −Atq.Spé · 1010');
 
     registerStaticLangPack('ja', {
       Articuno: 'フリーザー',
       Arceus: 'アルセウス',
     });
+
     expect(lookupInstantTranslation('Static: Articuno (Lv 66)', 'ja')).toBe('固定シンボル: フリーザー (Lv 66)');
     expect(lookupInstantTranslation('Arceus (Lv 72)', 'ja')).toBe('アルセウス (Lv 72)');
   });
 
   test('preloadLangPacks pre-downloads unloaded packs once and reuses in-flight fetches on selection', async () => {
-    const requestedUrls: string[] = [];
+    const requestedUrls: Array<string> = [];
     let releaseIt!: (text: string) => void;
+
     const itPending = new Promise<string>((resolve) => {
       releaseIt = resolve;
     });
 
     const mockFetch = (async (input: RequestInfo | URL) => {
-      const url = String(input);
+      const url = input instanceof Request ? input.url : String(input);
       requestedUrls.push(url);
+
       if (url.includes('/i18n/es.json')) {
         return {
           ok: true,
           text: async () => JSON.stringify({ 'Select Your Starter': 'Elige tu inicial' }),
         } as Response;
       }
+
       if (url.includes('/i18n/it.json')) {
         return {
           ok: true,
-          text: () => itPending,
+          text: async () => itPending,
         } as Response;
       }
+
       return { ok: false, text: async () => '' } as Response;
     }) as typeof fetch;
 
-    // fr & ja are already registered by earlier tests; only es & it should be fetched
+    // Fr & ja are already registered by earlier tests; only es & it should be fetched
     preloadLangPacks(mockFetch);
     // Repeated trigger (e.g. pointerdown + focus) must deduplicate in-flight requests
     preloadLangPacks(mockFetch);
@@ -155,24 +170,39 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(requestedUrls.some((u) => u.includes('/i18n/fr.json'))).toBe(false);
     expect(requestedUrls.some((u) => u.includes('/i18n/ja.json'))).toBe(false);
 
-    // Wait a tick for es.json text() to settle — it stays raw until materialized (no eager Map indexing)
-    await Promise.resolve();
-    await Promise.resolve();
+    // Wait a tick for es.json text() to settle  -  it stays raw until materialized (no eager Map indexing)
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
+
     expect(isLangPackLoaded('es')).toBe(false);
 
     // Synchronous materialization turns prefetched es.json into an instant loaded pack
     const esPack = materializePrefetchedPack('es');
+
     expect(esPack).not.toBeNull();
     expect(isLangPackLoaded('es')).toBe(true);
     expect(lookupInstantTranslation('Select Your Starter', 'es')).toBe('Elige tu inicial');
 
     // Selecting it while still in-flight reuses the existing fetch (no second request)
     const itLoadPromise = ensureLangPackLoaded('it', mockFetch);
+
     expect(requestedUrls.length).toBe(2);
+
     releaseIt(JSON.stringify({ 'Select Your Starter': 'Scegli il tuo starter' }));
     const itPack = await itLoadPromise;
+
     expect(itPack).not.toBeNull();
     expect(isLangPackLoaded('it')).toBe(true);
     expect(lookupInstantTranslation('Select Your Starter', 'it')).toBe('Scegli il tuo starter');
   });
+});
+
+test('pack replacement invalidates misses and previously translated labels', () => {
+  const label = 'Test atlas label';
+  expect(lookupInstantTranslation(label, 'fr')).toBeNull();
+  registerStaticLangPack('fr', { [label]: 'Un' });
+  expect(lookupInstantTranslation(label, 'fr')).toBe('Un');
+  registerStaticLangPack('fr', { [label]: 'Deux' });
+  expect(lookupInstantTranslation(label, 'fr')).toBe('Deux');
 });

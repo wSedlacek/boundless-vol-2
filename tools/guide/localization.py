@@ -79,7 +79,9 @@ def inventory():
     for group in ("dict", "phrases"):
         for key, row in data[group].items():
             source = row["en"] if group == "dict" else key
-            if not source.strip() or set(row) != set(LANGS) | ({"en"} if group == "dict" else set()):
+            if not source.strip() or set(row) != set(LANGS) | (
+                {"en"} if group == "dict" else set()
+            ):
                 raise ValueError(f"Invalid languages or source for {group}/{key}")
             if any(not isinstance(v, str) or not v.strip() for v in row.values()):
                 raise ValueError(f"Blank translation in {group}/{key}")
@@ -103,7 +105,9 @@ def sections(units):
 def scope(unit):
     # Ignore line-number churn. Reusing an untranslated string in another
     # component must not inherit a waiver from its original location.
-    return fingerprint("\n".join(sorted(re.sub(r":\d+$", "", o) for o in unit["origins"])))
+    return fingerprint(
+        "\n".join(sorted(re.sub(r":\d+$", "", o) for o in unit["origins"]))
+    )
 
 
 def legacy_row(key, unit):
@@ -143,10 +147,48 @@ def assess(key, unit, lang, baseline, reviews):
         review.get("status") == "ai-reviewed"
         and review.get("translator")
         and review.get("evaluator")
-        and (review["translator"] != review["evaluator"] and not risky(source) and target != source)
+        and (
+            review["translator"] != review["evaluator"]
+            and not risky(source)
+            and target != source
+        )
     ):
         return "ai-reviewed"
     return "human review required"
+
+
+def audit_digest(key, unit, lang, outcome):
+    """Pin one automated finding to its language, context, English and rendered translation."""
+    return digest(
+        json.dumps(
+            [key, lang, scope(unit), unit["source"], unit["targets"][lang], outcome],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    )
+
+
+def automated_state(key, unit, lang, record):
+    """Pending audit is never a bilingual approval. Only replay the recorded automated run."""
+    if not isinstance(record, list) or len(record) != 2:
+        return None
+    outcome, checksum = record
+    if outcome not in ("screened", "flagged", "unchanged", "sensitive", "structural"):
+        return None
+    source, target = unit["source"], unit["targets"][lang]
+    if validate(source, target) or any(
+        o.startswith("direct/") for o in unit["origins"]
+    ):
+        return None
+    if any(quote not in target for quote in re.findall("“([^”]+)”", source)):
+        return None
+    if risky(source) and outcome != "sensitive":
+        return None
+    if source == target and outcome not in ("unchanged", "sensitive"):
+        return None
+    if checksum != audit_digest(key, unit, lang, outcome):
+        return None
+    return "pending-audit/" + outcome
 
 
 def risky(text):
@@ -296,20 +338,30 @@ def process(args, langs, units, reviews):
                     continue
                 draft = read(path)
                 tr = draft["translation"]
-                if target or draft["context"] != context_for(units, key, lang) or validate(source, tr):
+                if (
+                    target
+                    or draft["context"] != context_for(units, key, lang)
+                    or validate(source, tr)
+                ):
                     sys.exit(f"Stale or invalid draft: {path}")
                 if args.action == "evaluate":
                     model = os.environ["I18N_EVALUATOR_MODEL"]
                     if model == draft["translator"]:
                         sys.exit("Select an independent evaluator model")
-                    if draft.get("evaluatedHash") == digest(tr) and draft.get("evaluator") == model:
+                    if (
+                        draft.get("evaluatedHash") == digest(tr)
+                        and draft.get("evaluator") == model
+                    ):
                         continue
                     report = request("evaluator", dict(draft["context"], target=tr))
-                    if report.get("verdict") not in ("pass", "needs_review") or not isinstance(
-                        report.get("errors"), list
-                    ):
+                    if report.get("verdict") not in (
+                        "pass",
+                        "needs_review",
+                    ) or not isinstance(report.get("errors"), list):
                         sys.exit("Invalid evaluation response")
-                    draft.update(evaluation=report, evaluator=model, evaluatedHash=digest(tr))
+                    draft.update(
+                        evaluation=report, evaluator=model, evaluatedHash=digest(tr)
+                    )
                     print(report)
                 elif args.action == "apply":
                     if not can_apply(draft, source):
@@ -341,13 +393,19 @@ def process(args, langs, units, reviews):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "action", choices=["check", "extract", "translate", "evaluate", "approve", "apply"]
+        "action",
+        choices=["check", "extract", "translate", "evaluate", "approve", "apply"],
     )
     parser.add_argument("languages", nargs="*")
     parser.add_argument("--key")
     parser.add_argument("--reviewer")
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--legacy", action="store_true")
+    parser.add_argument(
+        "--require-audit",
+        action="store_true",
+        help="Also fail on machine-checked entries awaiting bilingual review.",
+    )
     args = parser.parse_args(argv)
     langs = args.languages or LANGS
     if set(langs) - set(LANGS) or args.limit < 1:
@@ -355,6 +413,8 @@ def main(argv=None):
     units = inventory()
     baseline = read(DATA / "legacy.json")
     reviews = read(DATA / "reviews.json")
+    automated = read(DATA / "automated.json")
+    audit = []
     current = sections(units)
     changed = sorted(
         k
@@ -371,6 +431,20 @@ def main(argv=None):
         u["status"] = {}
         for lang in langs:
             state = assess(key, u, lang, baseline["units"], reviews)
+            if state == "missing or stale review" and lang not in reviews.get(key, {}):
+                record = automated.get(key, {}).get(lang)
+                state = automated_state(key, u, lang, record) or state
+                if state.startswith("pending-audit/"):
+                    audit.append(
+                        {
+                            "key": key,
+                            "language": lang,
+                            "status": state,
+                            "source": u["source"],
+                            "target": u["targets"][lang],
+                            "origins": u["origins"],
+                        }
+                    )
             u["status"][lang] = state
             target = u["targets"][lang]
             counts[state] += 1
@@ -380,9 +454,24 @@ def main(argv=None):
                 counts["identical"] += 1
             if target and len(target) > max(40, len(u["source"]) * 2):
                 counts["long"] += 1
+            if state.startswith("pending-audit/") and not args.require_audit:
+                continue
             if state not in ("unknown", "approved", "ai-reviewed"):
                 pending.append((key, lang, state))
     print(dict(counts))
+    priority = ["sensitive", "flagged", "unchanged", "structural", "screened"]
+    audit.sort(
+        key=lambda item: (
+            priority.index(item["status"].split("/")[1]),
+            item["language"],
+            item["key"],
+        )
+    )
+    write(WORK / "audit.json", audit)
+    if audit:
+        print(
+            f"{len(audit)} automated entries await bilingual audit. See i18n/work/audit.json"
+        )
     write(WORK / "inventory.json", {"sections": current, "units": units})
     if args.action == "extract":
         return

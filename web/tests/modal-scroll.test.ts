@@ -1,11 +1,21 @@
+import { utilityList } from './tailwind';
+import cssRules from '../tailwind/modals.mjs';
+import mobileRules from '../tailwind/mobile.mjs';
+import baseRules from '../tailwind/base-topbar.mjs';
+import schoolRules from '../tailwind/school.mjs';
+import atlasRules from '../tailwind/atlas.mjs';
+
+import darkRules from '../tailwind/dark.mjs';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   canModalScrollInDirection,
-  type ModalScrollNodeLike,
-  type ModalScrollStyleLike,
+  lockBodyScroll,
+  unlockBodyScroll,
+  isBodyScrollLocked,
 } from '../src/lib/modal-scroll';
+import type { ModalScrollNodeLike, ModalScrollStyleLike } from '../src/lib/modal-scroll';
 
 interface FakeScrollEl extends ModalScrollNodeLike {
   classes: Set<string>;
@@ -14,7 +24,7 @@ interface FakeScrollEl extends ModalScrollNodeLike {
 }
 
 function makeScrollEl(
-  classes: string[],
+  classes: Array<string>,
   opts: {
     scrollTop?: number;
     scrollLeft?: number;
@@ -25,7 +35,7 @@ function makeScrollEl(
     overflowY?: string;
     overflowX?: string;
   } = {},
-  children: FakeScrollEl[] = [],
+  children: Array<FakeScrollEl> = [],
 ): FakeScrollEl {
   const el: FakeScrollEl = {
     classes: new Set(classes),
@@ -40,18 +50,26 @@ function makeScrollEl(
       overflowY: opts.overflowY ?? 'visible',
       overflowX: opts.overflowX ?? 'visible',
     },
-    matches: (sel: string) =>
-      sel.split(',').some((part) => el.classes.has(part.trim().replace(/^\./, ''))),
+    matches: (sel: string) => sel.split(',').some((part) => el.classes.has(part.trim().replace(/^\./, ''))),
     closest: (sel: string) => {
       let cur: FakeScrollEl | null = el;
+
       while (cur) {
-        if (cur.matches && cur.matches(sel)) return cur;
+        if (cur.matches && cur.matches(sel)) {
+          return cur;
+        }
+
         cur = cur.parentElement;
       }
+
       return null;
     },
   };
-  for (const child of children) child.parentElement = el;
+
+  for (const child of children) {
+    child.parentElement = el;
+  }
+
   return el;
 }
 
@@ -61,11 +79,13 @@ describe('modal-scroll boundary & overscroll guard', () => {
   test('blocks upward drag on mobile dex footer when .gm-main is already at bottom', () => {
     const bpCell = makeScrollEl(['bp-cell']);
     const gmFoot = makeScrollEl(['gm-foot', 'has-foot'], {}, [bpCell]);
+
     const gmMain = makeScrollEl(
       ['gm-main'],
       { scrollTop: 600, scrollHeight: 1200, clientHeight: 600, overflowY: 'auto', overflowX: 'hidden' },
       [gmFoot],
     );
+
     const dlg = makeScrollEl(['guide-modal'], {}, [gmMain]);
 
     // Dragging finger UP (dy < 0) tries to scroll further past footer -> must block bounce
@@ -81,11 +101,13 @@ describe('modal-scroll boundary & overscroll guard', () => {
   test('blocks downward drag at top boundary of .gm-main', () => {
     const bodyChild = makeScrollEl(['dex-entry-bar']);
     const gmBody = makeScrollEl(['gm-body'], {}, [bodyChild]);
+
     const gmMain = makeScrollEl(
       ['gm-main'],
       { scrollTop: 0, scrollHeight: 1200, clientHeight: 600, overflowY: 'auto', overflowX: 'hidden' },
       [gmBody],
     );
+
     const dlg = makeScrollEl(['guide-modal'], {}, [gmMain]);
 
     expect(canModalScrollInDirection(bodyChild, dlg, { dx: 0, dy: 10 }, readStyle)).toBe(false);
@@ -94,16 +116,19 @@ describe('modal-scroll boundary & overscroll guard', () => {
 
   test('chains cleanly from nested .ls-wrap at bottom to parent .gm-main until both reach bottom', () => {
     const row = makeScrollEl(['clk-row']);
+
     const lsWrap = makeScrollEl(
       ['ls-wrap', 'dex-ls-wrap'],
       { scrollTop: 300, scrollHeight: 690, clientHeight: 390, overflowY: 'auto', overflowX: 'hidden' },
       [row],
     );
+
     const gmMain = makeScrollEl(
       ['gm-main'],
       { scrollTop: 200, scrollHeight: 1200, clientHeight: 600, overflowY: 'auto', overflowX: 'hidden' },
       [lsWrap],
     );
+
     const dlg = makeScrollEl(['guide-modal'], {}, [gmMain]);
 
     // .ls-wrap is at bottom, but .gm-main still has room below -> allow chaining down to footer
@@ -111,17 +136,20 @@ describe('modal-scroll boundary & overscroll guard', () => {
 
     // Once .gm-main ALSO hits bottom -> block further downward pull
     gmMain.scrollTop = 600;
+
     expect(canModalScrollInDirection(row, dlg, { dx: 0, dy: -10 }, readStyle)).toBe(false);
   });
 
   test('blocks both wheel and touchmove on pinned .gm-foot when .gm-main has overflow: hidden', () => {
     const footBtn = makeScrollEl(['gm-walk-btn']);
     const gmFoot = makeScrollEl(['gm-foot', 'has-foot'], {}, [footBtn]);
+
     const gmMain = makeScrollEl(
       ['gm-main'],
       { scrollTop: 0, scrollHeight: 604, clientHeight: 600, overflowY: 'hidden', overflowX: 'hidden' },
       [gmFoot],
     );
+
     const dlg = makeScrollEl(['guide-modal'], {}, [gmMain]);
 
     expect(canModalScrollInDirection(footBtn, dlg, null, readStyle)).toBe(false);
@@ -131,77 +159,165 @@ describe('modal-scroll boundary & overscroll guard', () => {
   test('blocks .gm-hdr drags while preserving horizontal scroll on .dex-form-track', () => {
     const title = makeScrollEl(['gm-title']);
     const pill = makeScrollEl(['dex-form-pill']);
+
     const formTrack = makeScrollEl(
       ['dex-form-track'],
       { scrollLeft: 40, scrollWidth: 500, clientWidth: 240, overflowY: 'hidden', overflowX: 'auto' },
       [pill],
     );
+
     const gmHdr = makeScrollEl(['gm-hdr'], {}, [title, formTrack]);
     const dlg = makeScrollEl(['guide-modal'], {}, [gmHdr]);
 
     expect(canModalScrollInDirection(title, dlg, { dx: 0, dy: -10 }, readStyle)).toBe(false);
     expect(canModalScrollInDirection(pill, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(true);
     expect(canModalScrollInDirection(pill, dlg, { dx: 0, dy: 10 }, readStyle)).toBe(false);
+
     formTrack.scrollLeft = 260;
+
     expect(canModalScrollInDirection(pill, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(false);
   });
 
   test('blocks .atlas-modal-hdr drags while preserving horizontal scroll on .atlas-modal-vars', () => {
     const ttl = makeScrollEl(['atlas-modal-ttl-wrap']);
     const btn = makeScrollEl(['atlas-var-btn']);
+
     const varsBar = makeScrollEl(
       ['atlas-modal-vars'],
       { scrollLeft: 20, scrollWidth: 420, clientWidth: 280, overflowY: 'hidden', overflowX: 'auto' },
       [btn],
     );
+
     const hdr = makeScrollEl(['atlas-modal-hdr'], {}, [ttl, varsBar]);
     const dlg = makeScrollEl(['atlas-modal'], {}, [hdr]);
 
     expect(canModalScrollInDirection(ttl, dlg, { dx: 0, dy: -10 }, readStyle)).toBe(false);
     expect(canModalScrollInDirection(btn, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(true);
     expect(canModalScrollInDirection(btn, dlg, { dx: 0, dy: 10 }, readStyle)).toBe(false);
+
     varsBar.scrollLeft = 140;
+
     expect(canModalScrollInDirection(btn, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(false);
 
-    const atlasSvelte = readFileSync(resolve(import.meta.dir, '../src/components/AtlasModal.svelte'), 'utf8');
-    const engineJs = readFileSync(resolve(import.meta.dir, '../src/lib/guide-engine.js'), 'utf8');
+    const atlasSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/AtlasModal.svelte'), 'utf8');
+    const engineJs = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+
     expect(atlasSvelte.indexOf('id="atlas-modal-vars"')).toBeLessThan(atlasSvelte.indexOf('id="atlas-modal-body"'));
     expect(engineJs).toContain('function buildAtlasModalVarsHtml(');
     expect(engineJs).not.toContain('border-radius:8px;border:1px solid #334155');
   });
 
   test('modal stylesheet enforces overscroll-behavior: none so modal footer never scroll-bounces', () => {
-    const css = readFileSync(resolve(import.meta.dir, '../src/styles/03-modals.css'), 'utf8');
-    expect(css).toContain('.gm-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }');
-    expect(css).toContain('.gm-body { padding: 18px 20px 22px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none;');
-    expect(css).toContain('.gm-foot { display: none; flex-shrink: 0; border-top: 1px solid #cbd5e1; background: #f8fafc; touch-action: none; overscroll-behavior: none; }');
-    expect(css).toContain('.guide-modal[data-mtype="dex"] .gm-main { display: block; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; }');
-    expect(css).toContain('.guide-modal[data-mtype="dex"] .gm-foot { touch-action: pan-y; }');
-    expect(css).not.toContain('overscroll-behavior: contain');
+    const css = utilityList(cssRules);
+
+    expect(css).toContain('.gm-main flex-auto min-h-0 flex flex-col overflow-hidden overscroll-none');
+    expect(css).toContain('.gm-body [padding:18px_20px_22px] overflow-y-auto overflow-x-hidden overscroll-none');
+    expect(css).toContain(
+      '.gm-foot hidden shrink-0 [border-top:1px_solid_#cbd5e1] bg-slate-50 touch-none overscroll-none',
+    );
+    expect(css).toContain(
+      '.guide-modal[data-mtype="dex"] .gm-main block overflow-y-auto overflow-x-hidden overscroll-none',
+    );
+    expect(css).toContain('.guide-modal[data-mtype="dex"] .gm-foot [touch-action:pan-y]');
+    expect(css).not.toMatch(/overscroll-behavior: contain|overscroll-contain/);
+  });
+
+  test('lockBodyScroll ref-counts and toggles html.modal-open', () => {
+    // bun:test has no document  -  assert the shared ref-count; DOM class is browser-only.
+    const hasDom = typeof document !== 'undefined' && !!document.documentElement;
+    expect(isBodyScrollLocked()).toBe(false);
+    lockBodyScroll();
+    expect(isBodyScrollLocked()).toBe(true);
+
+    if (hasDom) {
+      expect(document.documentElement.classList.contains('modal-open')).toBe(true);
+    }
+
+    lockBodyScroll();
+    expect(isBodyScrollLocked()).toBe(true);
+    unlockBodyScroll(false);
+    expect(isBodyScrollLocked()).toBe(true);
+
+    if (hasDom) {
+      expect(document.documentElement.classList.contains('modal-open')).toBe(true);
+    }
+
+    unlockBodyScroll(false);
+    expect(isBodyScrollLocked()).toBe(false);
+
+    if (hasDom) {
+      expect(document.documentElement.classList.contains('modal-open')).toBe(false);
+    }
+  });
+
+  test('base styles lock overflow while html.modal-open is set', () => {
+    const baseCss = utilityList(baseRules);
+    expect(baseCss).toContain('html.modal-open');
+    expect(baseCss).toContain('overflow-hidden');
+  });
+
+  test('skip-to-content stays clipped until focus (no amber pill under header)', () => {
+    const baseCss = utilityList(baseRules);
+    expect(baseCss).toContain('.skip-to-content');
+    expect(baseCss).toContain('[clip:rect(0,_0,_0,_0)]');
+    expect(baseCss).toContain('.skip-to-content:focus, .skip-to-content:focus-visible');
+    const layout = readFileSync(resolve(import.meta.dirname, '../src/routes/layout.svelte'), 'utf8');
+    expect(layout).toContain('class="skip-to-content"');
+    expect(layout).not.toContain('-translate-y-[200%]');
+  });
+
+  test('native dialogs keep edge gutters (never edge-to-edge)', () => {
+    const baseCss = utilityList(baseRules);
+    // dialog.* must carry padding  -  a bare .atlas-modal p-* loses to dialog p-0.
+    expect(baseCss).toContain('dialog.guide-modal, dialog.atlas-modal, dialog.qr-modal');
+    expect(baseCss).toContain('env(safe-area-inset-top)');
+
+    const dialogRule = baseCss
+      .split('\n')
+      .find((line) => line.startsWith('dialog.guide-modal, dialog.atlas-modal, dialog.qr-modal'));
+
+    expect(dialogRule).toBeTruthy();
+    expect(dialogRule).not.toMatch(/\bp-0\b/);
+    expect(dialogRule).toContain('padding');
+  });
+
+  test('desktop atlas modal hugs interiors and insets the key sidebar', () => {
+    const schoolCss = utilityList(schoolRules);
+    const atlasCss = utilityList(atlasRules);
+    expect(schoolCss).toContain('.atlas-modal-inner.is-interior');
+    expect(schoolCss).toContain('h-[min(78dvh,_100%)]');
+    expect(schoolCss).toContain('w-[var(--floor-width)] max-w-[min(960px,_100%)]');
+    expect(schoolCss).toContain('flex-auto min-w-0 w-auto p-4');
+    // Bare viewport-fill height is gone; max-h-full is fine as a ceiling.
+    expect(schoolCss).not.toMatch(/\.atlas-modal-inner [^\n]*[^-\w]h-full\b/);
+    expect(atlasCss).toContain('self-stretch');
+    expect(atlasCss).toContain('m-3');
+    expect(atlasCss).toContain('rounded-[12px]');
   });
 
   test('floating chrome defaults off the bottom edge so iOS Safari keeps a matching URL-bar tint', () => {
-    const mobileCss = readFileSync(resolve(import.meta.dir, '../src/styles/08-mobile.css'), 'utf8');
-    const baseCss = readFileSync(resolve(import.meta.dir, '../src/styles/01-base-topbar.css'), 'utf8');
-    const toastCss = readFileSync(resolve(import.meta.dir, '../src/styles/07-tracker-badges.css'), 'utf8');
-    const darkCss = readFileSync(resolve(import.meta.dir, '../src/styles/06-dark.css'), 'utf8');
-    const indexHtml = readFileSync(resolve(import.meta.dir, '../index.html'), 'utf8');
+    const mobileCss = utilityList(mobileRules);
+    const baseCss = utilityList(baseRules);
+    const toast = readFileSync(resolve(import.meta.dirname, '../src/components/Toast.svelte'), 'utf8');
+    const darkCss = utilityList(darkRules);
+    const indexHtml = readFileSync(resolve(import.meta.dirname, '../index.html'), 'utf8');
 
     // Touch / unknown pointers: never dock FABs, toasts, or LiveSync to the bottom edge.
     expect(mobileCss).toContain('@media (max-width: 720px), (hover: none) and (pointer: coarse)');
-    expect(mobileCss).toContain('.btt-btn { display: none !important; }');
-    expect(baseCss).toContain('top: calc(var(--topbar-h, 128px) + 8px); bottom: auto;');
-    expect(toastCss).toContain('top: calc(var(--topbar-h, 128px) + 10px); bottom: auto;');
+    expect(mobileCss).toContain('.btt-btn hidden!');
+    expect(baseCss).toContain('top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto');
+    expect(toast).toContain('calc(var(--topbar-h, 128px) + var(--toast-gap, 10px))');
+    expect(toast).toContain("desktop.current ? 'bottom-center' : 'top-center'");
     // Fine-pointer desktops may re-enable bottom docking.
     expect(baseCss).toContain('@media (hover: hover) and (pointer: fine)');
-    expect(toastCss).toContain('@media (hover: hover) and (pointer: fine)');
+    expect(toast).toContain('(hover: hover) and (pointer: fine)');
 
     // Dark canvas == theme-color (#09090b) so a solid Safari bar cannot drift off-canvas.
-    expect(darkCss).toContain('--paper: #09090b;');
-    expect(darkCss).toContain('html[data-theme="dark"] .page-shell { background: var(--paper);');
-    expect(mobileCss).toContain('html[data-theme="dark"] body { background: #09090b; }');
-    expect(darkCss).not.toMatch(/--paper:\s*#070709/);
-    expect(indexHtml).toContain("mtc.setAttribute('content', (eff === 'dark') ? '#09090b' : '#eae6dc')");
+    expect(darkCss).toContain('[--paper:#09090b]');
+    expect(darkCss).toContain('html[data-theme="dark"] .page-shell bg-background');
+    expect(mobileCss).toContain('html[data-theme="dark"] body bg-zinc-950');
+    expect(darkCss).not.toMatch(/--paper:#070709/);
+    expect(indexHtml).toContain("mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc')");
     expect(indexHtml).not.toContain('#070709');
   });
 });

@@ -1,3 +1,7 @@
+import { utilityList } from './tailwind';
+import baseRules from '../tailwind/base-topbar.mjs';
+import mobileRules from '../tailwind/mobile.mjs';
+import enhRules from '../tailwind/enhancements.mjs';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -28,8 +32,11 @@ const LEGACY_TOPBAR = `<nav class="topbar" id="guide-topbar">
 describe('stripTopbarPatcherButtonHtml', () => {
   test('removes any legacy #tb-patch-btn from the sticky primary topbar', () => {
     const withBtn = ensureTopbarPatcherButtonHtml(LEGACY_TOPBAR);
+
     expect(withBtn).toContain('id="tb-patch-btn"');
+
     const stripped = stripTopbarPatcherButtonHtml(withBtn);
+
     expect(stripped).not.toContain('id="tb-patch-btn"');
     expect(stripped).toContain('id="tb-prof-btn"');
   });
@@ -45,6 +52,7 @@ describe('ensureTopbarPatcherButtonHtml', () => {
     const out = ensureTopbarPatcherButtonHtml(LEGACY_TOPBAR);
     const patchIdx = out.indexOf('id="tb-patch-btn"');
     const profIdx = out.indexOf('id="tb-prof-btn"');
+
     expect(patchIdx).toBeGreaterThan(-1);
     expect(profIdx).toBeGreaterThan(patchIdx);
     expect(out).toContain('onclick="togglePatcherView()"');
@@ -54,14 +62,17 @@ describe('ensureTopbarPatcherButtonHtml', () => {
   test('is idempotent when #tb-patch-btn is already present', () => {
     const once = ensureTopbarPatcherButtonHtml(LEGACY_TOPBAR);
     const twice = ensureTopbarPatcherButtonHtml(once);
+
     expect(twice).toBe(once);
     expect(twice.match(/id="tb-patch-btn"/g)?.length).toBe(1);
   });
 
   test('handles empty input and fallback when #tb-prof-btn is absent', () => {
     expect(ensureTopbarPatcherButtonHtml('')).toBe('');
+
     const noProf = '<div class="topbar-tools"><button id="theme-btn">Auto</button></div>';
     const out = ensureTopbarPatcherButtonHtml(noProf);
+
     expect(out).toContain(TOPBAR_PATCHER_BTN_HTML);
     expect(out.endsWith('</div>')).toBe(true);
   });
@@ -86,6 +97,7 @@ describe('splitTopbarJourneyHtml', () => {
 
   test('extracts #journey-sc out of <nav class="topbar"> while preserving Row 1 intact', () => {
     const { navHtml, journeyHtml } = splitTopbarJourneyHtml(TOPBAR_WITH_JOURNEY);
+
     expect(navHtml).toContain('id="guide-topbar"');
     expect(navHtml).toContain('class="topbar-row1"');
     expect(navHtml).not.toContain('id="journey-sc"');
@@ -113,6 +125,7 @@ describe('splitTopbarJourneyHtml', () => {
 describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
   test('unwraps <nav class="topbar"><div class="topbar-row1">...</div></nav> cleanly', () => {
     const { wrapped, row1InnerHtml } = splitTopbarNavRowHtml(LEGACY_TOPBAR);
+
     expect(wrapped).toBe(true);
     expect(row1InnerHtml).toContain('class="topbar-tools"');
     expect(row1InnerHtml).not.toContain('id="guide-topbar"');
@@ -121,14 +134,18 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
 
   test('falls back safely when topbar wrapper markup is absent or empty', () => {
     expect(splitTopbarNavRowHtml('')).toEqual({ wrapped: false, row1InnerHtml: '' });
+
     const raw = '<div class="custom">hi</div>';
+
     expect(splitTopbarNavRowHtml(raw)).toEqual({ wrapped: false, row1InnerHtml: raw });
   });
 
   test('splitTopbarRow1Sections splits .topbar-left and .topbar-tools for middle search placement', () => {
     const inner =
       '<div class="topbar-left"><a class="topbar-brand">BB2 Redux</a></div>\n    <div class="topbar-tools"><button id="theme-btn">Auto</button></div>';
+
     const res = splitTopbarRow1Sections(inner);
+
     expect(res.hasSections).toBe(true);
     expect(res.leftHtml).toContain('class="topbar-left"');
     expect(res.leftHtml).not.toContain('class="topbar-tools"');
@@ -144,6 +161,7 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
   test('extractTopbarParts splits controls cleanly and enriches Reference with Tutors & Facilities', () => {
     const sample = `<nav class="topbar" id="guide-topbar"><div class="topbar-row1"><div class="topbar-left"><a class="topbar-brand">BB2 Redux</a></div><div class="topbar-tools"><div class="tb-dd" id="tb-ref-wrap"><div class="tb-pop" id="tb-ref-pop"><a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a></div></div><button id="tb-dex-link">Pokédex</button><div class="tb-dd" id="tb-st-wrap"></div><div class="tb-dd" id="tb-diff-wrap"></div><button id="tb-prof-btn"></button><button id="tracker-btn">✓ 0%</button></div></div><div id="journey-sc"><div id="journey-bar"></div></div></nav>`;
     const parts = extractTopbarParts(sample);
+
     expect(parts.ready).toBe(true);
     expect(parts.leftHtml).toContain('topbar-brand');
     expect(parts.refHtml).toContain('href="#app-tutors"');
@@ -158,15 +176,15 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
   });
 
   test('2-tier header keeps dead-center desktop search, clean Row 2 nav, and minimal 3-icon mobile Row 1', () => {
-    const baseCss = readFileSync(resolve(import.meta.dir, '../src/styles/01-base-topbar.css'), 'utf8');
-    const mobileCss = readFileSync(resolve(import.meta.dir, '../src/styles/08-mobile.css'), 'utf8');
-    const enhCss = readFileSync(resolve(import.meta.dir, '../src/styles/11-enhancements.css'), 'utf8');
-    const topbarSvelte = readFileSync(resolve(import.meta.dir, '../src/components/Topbar.svelte'), 'utf8');
-    const extrasSvelte = readFileSync(resolve(import.meta.dir, '../src/components/TopbarExtras.svelte'), 'utf8');
+    const baseCss = utilityList(baseRules);
+    const mobileCss = utilityList(mobileRules);
+    const enhCss = utilityList(enhRules);
+    const topbarSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/Topbar.svelte'), 'utf8');
+    const extrasSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/TopbarExtras.svelte'), 'utf8');
 
-    expect(baseCss).toContain('grid-template-columns: 1fr minmax(260px, 440px) 1fr');
-    expect(mobileCss).toContain('.tb-desk-only { display: none; }');
-    expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd { display: none; }');
+    expect(baseCss).toContain('grid-cols-[1fr_minmax(260px,_440px)_1fr]');
+    expect(mobileCss).toContain('.tb-desk-only hidden');
+    expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd hidden');
     expect(enhCss).toContain('.qx-mob-pop');
     expect(enhCss).toContain('.qx-mob-only-sec');
     expect(topbarSvelte).toContain('id="tb-search-btn"');
@@ -184,23 +202,31 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
   test('normalizes topbar brand link to top of guide (#view-guide) and shortens uniform difficulty subtitles', () => {
     const legacyBrand =
       '<a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">BB2 Redux</a>';
+
     const normBrand = normalizeTopbarBrandHtml(legacyBrand);
+
     expect(normBrand).toContain('href="#view-guide"');
     expect(normBrand).not.toContain('href="#toc"');
     expect(normBrand).toContain('title="Back to Top of Strategy Guide"');
+    expect(normBrand).toContain('data-no-press');
+    // Idempotent  -  don't stack the attribute on a second pass.
+    expect(normalizeTopbarBrandHtml(normBrand).match(/data-no-press/g)?.length).toBe(1);
 
     const legacyDiff = `<div id="tb-diff-pop">
       <button data-diff-opt="easy"><span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · Light IV/EV · −Lv</small></span></button>
       <button data-diff-opt="normal"><span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Scaling IV/EV</small></span></button>
       <button data-diff-opt="challenge"><span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp IV/EV</small></span></button>
     </div>`;
+
     const normDiff = normalizeDiffDropdownHtml(legacyDiff);
-    const smalls = Array.from(normDiff.matchAll(/<small>([^<]+)<\/small>/g)).map((m) => m[1]);
+    const smalls = [...normDiff.matchAll(/<small>([^<]+)<\/small>/g)].map((m) => m[1] ?? '');
+
     expect(smalls).toEqual([
       'Caps OFF · Switch · Items ON · −Lv',
       'Caps ON · Set · No Items · Standard',
       'Caps ON · Set · No Items · +Lv · Comp',
     ]);
+
     for (const s of smalls) {
       expect(s.length).toBeLessThanOrEqual(38);
       expect(s).not.toContain('...');
@@ -224,6 +250,7 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
         <a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a>
       </div>
     </div></div>`;
+
     const enriched = enrichRefMenuHtml(legacyRef);
     const sepIdx = enriched.indexOf('tb-ref-hdr-sep');
     const walkthroughPart = enriched.slice(0, sepIdx);
@@ -235,8 +262,11 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(walkthroughPart).toContain('data-ref="world-map"');
     expect(walkthroughPart).toContain('openWorldMapModal');
 
-    // Reference items are each their own page — no "Open Page →" hub link
-    const withHub = enrichRefMenuHtml(legacyRef.replace('</div>', '<a class="tb-ref-open-all" href="#vol-ref">Open Page →</a></div>'));
+    // Reference items are each their own page  -  no "Open Page →" hub link
+    const withHub = enrichRefMenuHtml(
+      legacyRef.replace('</div>', '<a class="tb-ref-open-all" href="#vol-ref">Open Page →</a></div>'),
+    );
+
     expect(withHub).not.toContain('tb-ref-open-all');
     expect(walkthroughPart).not.toContain('href="#controls-options"');
     expect(walkthroughPart).not.toContain('href="#type-chart-sec"');

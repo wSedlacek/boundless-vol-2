@@ -8,10 +8,8 @@ import {
   getNatureMultipliers,
   mapItemNameToCalcKey,
   rankGen5SwitchIn,
-  type CalcFieldState,
-  type CalcMonSpec,
-  type CalcSideState,
 } from '../src/lib/damage-calc';
+import type { CalcFieldState, CalcMonSpec, CalcSideState } from '../src/lib/damage-calc';
 
 const GARCHOMP: CalcMonSpec = {
   id: 445,
@@ -90,8 +88,11 @@ function makeField(overrides: Partial<CalcFieldState> = {}): CalcFieldState {
 describe('Gen 5 Damage Calculator engine', () => {
   it('computes exact Level 50 stats with nature, IVs, and EVs', () => {
     const jolly = findNatureId('Jolly');
+
     expect(getNatureMultipliers(jolly)).toEqual({ plus: 5, minus: 3, label: '+Spe / −SpA' });
+
     const stats = computeAllRawStats(GARCHOMP, makeSide({ lv: 50, nat: jolly, evs: [4, 252, 0, 0, 0, 252] }));
+
     // Lv 50 4 HP / 252 Atk / 252 Spe Jolly Garchomp = 184 / 182 / 115 / 90 / 105 / 169
     expect(stats).toEqual([184, 182, 115, 90, 105, 169]);
   });
@@ -105,6 +106,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       { id: 200, name: 'Outrage', type: TYPE_ID.Dragon, cat: 1, bp: 120 },
       makeField(),
     );
+
     expect(res.rolls.length).toBe(16);
     expect(res.eff).toBe(2);
     expect(res.stab).toBe(true);
@@ -115,17 +117,36 @@ describe('Gen 5 Damage Calculator engine', () => {
 
   it('uses Gen 5 internal type order accurately (Ground vs Grass/Poison = 1x, Thick Fat halves Fire)', () => {
     const earthPower = { id: 414, name: 'Earth Power', type: TYPE_ID.Ground, cat: 2, bp: 90 };
-    const ep = calculateDamage(GARCHOMP, makeSide(), MEGA_VENUSAUR, makeSide({ ab: 'Thick Fat' }), earthPower, makeField());
+
+    const ep = calculateDamage(
+      GARCHOMP,
+      makeSide(),
+      MEGA_VENUSAUR,
+      makeSide({ ab: 'Thick Fat' }),
+      earthPower,
+      makeField(),
+    );
+
     expect(ep.eff).toBe(1);
 
     const flamethrower = { id: 53, name: 'Flamethrower', type: TYPE_ID.Fire, cat: 2, bp: 90 };
-    const ft = calculateDamage(GARCHOMP, makeSide(), MEGA_VENUSAUR, makeSide({ ab: 'Thick Fat' }), flamethrower, makeField());
+
+    const ft = calculateDamage(
+      GARCHOMP,
+      makeSide(),
+      MEGA_VENUSAUR,
+      makeSide({ ab: 'Thick Fat' }),
+      flamethrower,
+      makeField(),
+    );
+
     expect(ft.eff).toBe(2);
     expect(ft.modifiers).toContain('Thick Fat');
   });
 
   it('respects Levitate immunity and Mold Breaker / Gravity bypass', () => {
     const eq = { id: 89, name: 'Earthquake', type: TYPE_ID.Ground, cat: 1, bp: 100 };
+
     const blocked = calculateDamage(
       GARCHOMP,
       makeSide({ ab: 'Rough Skin' }),
@@ -134,6 +155,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       eq,
       makeField(),
     );
+
     expect(blocked.immune).toBe(true);
     expect(blocked.immuneReason).toBe('Levitate');
 
@@ -145,6 +167,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       eq,
       makeField(),
     );
+
     expect(moldBroken.immune).toBe(false);
     expect(moldBroken.eff).toBe(2);
     expect(moldBroken.lo).toBeGreaterThan(0);
@@ -157,11 +180,11 @@ describe('Gen 5 Damage Calculator engine', () => {
       eq,
       makeField({ gravity: true }),
     );
+
     expect(underGravity.immune).toBe(false);
     expect(underGravity.eff).toBe(2);
-    const hit = (ab: string, gravity: boolean) => calculateDamage(
-      GARCHOMP, makeSide({ ab: 'Rough Skin' }), BRONZONG, makeSide({ ab }), eq, makeField({ gravity }),
-    );
+    const hit = (ab: string, gravity: boolean) =>
+      calculateDamage(GARCHOMP, makeSide({ ab: 'Rough Skin' }), BRONZONG, makeSide({ ab }), eq, makeField({ gravity }));
     expect(hit('Eelevate', false).immune).toBe(true);
     expect(hit('Eelevate', true).immune).toBe(false);
     expect(hit('Earth Eater', true).immune).toBe(true);
@@ -169,6 +192,7 @@ describe('Gen 5 Damage Calculator engine', () => {
 
   it('applies Huge Power and Crit bypassing Reflect and negative Atk stages', () => {
     const waterfall = { id: 127, name: 'Waterfall', type: TYPE_ID.Water, cat: 1, bp: 80 };
+
     const normalHit = calculateDamage(
       AZUMARILL,
       makeSide({ ab: 'Huge Power', evs: [0, 252, 0, 0, 0, 0], stages: [0, -1, 0, 0, 0, 0] }),
@@ -177,6 +201,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       waterfall,
       makeField({ reflect: true }),
     );
+
     const critHit = calculateDamage(
       AZUMARILL,
       makeSide({ ab: 'Huge Power', evs: [0, 252, 0, 0, 0, 0], stages: [0, -1, 0, 0, 0, 0] }),
@@ -185,6 +210,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       waterfall,
       makeField({ reflect: true, crit: true }),
     );
+
     expect(critHit.lo).toBeGreaterThan(normalHit.hi * 2.5);
     expect(critHit.modifiers).toContain('Huge Power');
     expect(critHit.modifiers).toContain('Crit');
@@ -199,6 +225,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       makeSide({ nat: findNatureId('Jolly'), evs: [0, 0, 0, 0, 0, 252] }),
       makeField(),
     );
+
     expect(baseCmp.faster).toBe('a');
     expect(baseCmp.speA).toBe(169);
     expect(baseCmp.speB).toBe(163);
@@ -210,6 +237,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       makeSide({ nat: findNatureId('Jolly'), evs: [0, 0, 0, 0, 0, 252], item: 'choicescarf' }),
       makeField(),
     );
+
     expect(scarfCmp.faster).toBe('b');
     expect(scarfCmp.speB).toBe(244);
 
@@ -220,6 +248,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       makeSide({ nat: findNatureId('Jolly'), evs: [0, 0, 0, 0, 0, 252] }),
       makeField(),
     );
+
     expect(paraCmp.faster).toBe('b');
     expect(paraCmp.speA).toBe(84);
   });
@@ -241,6 +270,7 @@ describe('Gen 5 Damage Calculator engine', () => {
       makeSide(),
       makeField({ trickRoom: true }),
     );
+
     expect(trCmp.faster).toBe('b');
 
     const srHit = calculateDamage(
@@ -251,7 +281,8 @@ describe('Gen 5 Damage Calculator engine', () => {
       { id: 200, name: 'Outrage', type: TYPE_ID.Dragon, cat: 1, bp: 120 },
       makeField({ stealthRock: true }),
     );
-    expect(srHit.modifiers.some(m => m.startsWith('Stealth Rock'))).toBe(true);
+
+    expect(srHit.modifiers.some((m) => m.startsWith('Stealth Rock'))).toBe(true);
     expect(srHit.koVerdict).not.toContain('Focus Sash');
 
     const ranks = rankGen5SwitchIn(
@@ -273,23 +304,27 @@ describe('Gen 5 Damage Calculator engine', () => {
       ],
       makeField(),
     );
-    expect(ranks[0].name).toBe('Azumarill');
-    expect(ranks[0].aiScore).toBe(180); // 90 BP * 2x SE Fairy vs Dragon
-    expect(ranks[1].name).toBe('Bronzong');
-    expect(ranks[1].aiScore).toBe(90);
+
+    expect(ranks[0]?.name).toBe('Azumarill');
+    expect(ranks[0]?.aiScore).toBe(180); // 90 BP * 2x SE Fairy vs Dragon
+    expect(ranks[1]?.name).toBe('Bronzong');
+    expect(ranks[1]?.aiScore).toBe(90);
   });
 });
 
 describe('Redux boss mechanics', () => {
   const zone: CalcMonSpec = {
-    id: 462, name: 'Magnezone', types: [TYPE_ID.Electric, TYPE_ID.Steel],
-    baseStats: [70, 70, 115, 130, 90, 60], abilities: ['Sturdy'],
+    id: 462,
+    name: 'Magnezone',
+    types: [TYPE_ID.Electric, TYPE_ID.Steel],
+    baseStats: [70, 70, 115, 130, 90, 60],
+    abilities: ['Sturdy'],
   };
   const eq = { id: 89, name: 'Earthquake', cat: 1, type: TYPE_ID.Ground, bp: 100 };
   const press = { id: 776, name: 'Body Press', cat: 1, type: TYPE_ID.Fighting, bp: 80 };
   it('keeps Jasmine’s Balloon through Mold Breaker and handles Sturdy after it pops', async () => {
     const { trainers } = (await import('../../data/redux/trainers_johto.json')).default;
-    const mon = trainers.find(t => t.id === 1061)!.pokemon.find(p => p.species === 'Magnezone')!;
+    const mon = trainers.find((t) => t.id === 1061)!.pokemon.find((p) => p.species === 'Magnezone')!;
     expect(mon.moves).toContain('Body Press');
     const side = makeSide({ lv: mon.level, ab: mon.ability, item: mapItemNameToCalcKey(mon.item) });
     const hit = (ab = '', field = makeField()) =>
@@ -309,8 +344,8 @@ describe('Redux boss mechanics', () => {
     expect(hit().ohkoChance).toBe(100);
   });
   it('uses the Defense stat and stage for Body Press', () => {
-    const hit = (atk, def) => calculateDamage(zone, makeSide({ stages: [0, atk, def, 0, 0, 0] }),
-      GARCHOMP, makeSide(), press, makeField()).hi;
+    const hit = (atk: number, def: number) =>
+      calculateDamage(zone, makeSide({ stages: [0, atk, def, 0, 0, 0] }), GARCHOMP, makeSide(), press, makeField()).hi;
     expect(hit(2, 0)).toBe(hit(0, 0));
     expect(hit(0, 2)).toBeGreaterThan(hit(0, 0));
   });

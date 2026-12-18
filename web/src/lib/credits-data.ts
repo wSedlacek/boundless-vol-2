@@ -25,9 +25,9 @@ export interface CreditEntry {
   urlLabel?: string;
   secondaryUrl?: string;
   secondaryUrlLabel?: string;
-  tags?: string[];
+  tags?: Array<string>;
   /** Optional grouped contributor rosters for recursive upstream credits. */
-  roster?: CreditRosterRow[];
+  roster?: Array<CreditRosterRow>;
   /** Span full 2-column width for dense recursive credit cards. */
   wide?: boolean;
 }
@@ -42,7 +42,7 @@ export interface CreditGroup {
   intro: string;
   iconId: string;
   tone: 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
-  entries: CreditEntry[];
+  entries: Array<CreditEntry>;
 }
 
 export const FAN_PROJECT_NOTICE = {
@@ -136,7 +136,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           },
           {
             label: 'Showcase & Sprites',
-            names: 'Dazz, Dracon, Kaori, MufasaKong (upstream trainer sheets), Stefie Justprince (Pixelify Sans, SIL OFL)',
+            names:
+              'Dazz, Dracon, Kaori, MufasaKong (upstream trainer sheets), Stefie Justprince (Pixelify Sans, SIL OFL)',
           },
         ],
       },
@@ -192,7 +193,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           {
             label: 'Animated Sprites Pack',
             names:
-              'Lucidious89, Caruban, Regis, Rod, kayzering, LcorpOfficial — built on Golisopod User (Generation 8 Pack) and Luka S.J. (Elite Battle: DX, Gen 1–5 battle sprites)',
+              'Lucidious89, Caruban, Regis, Rod, kayzering, LcorpOfficial  -  built on Golisopod User (Generation 8 Pack) and Luka S.J. (Elite Battle: DX, Gen 1–5 battle sprites)',
           },
           {
             label: '“Sprites Animados” Plugin',
@@ -253,7 +254,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           },
           {
             label: 'Sound & Cries',
-            names: 'BellBlitzKing (Pokémon Sound Effects Pack: Gen 1–7), PokéAPI (Pokémon cries & data), PRSFX (Mega Evolution sound)',
+            names:
+              'BellBlitzKing (Pokémon Sound Effects Pack: Gen 1–7), PokéAPI (Pokémon cries & data), PRSFX (Mega Evolution sound)',
           },
           {
             label: 'Gen 5 Tools',
@@ -434,8 +436,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           },
           {
             label: 'LiveSync Relay Crates',
-            names:
-              'Cloudflare workers-rs (worker), serde, serde_json, p256, sha2, base64, getrandom, rand_core',
+            names: 'Cloudflare workers-rs (worker), serde, serde_json, p256, sha2, base64, getrandom, rand_core',
           },
         ],
       },
@@ -448,7 +449,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 2 · Redux Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'Layer 2 Redux’s 13-Law Doctrine, species kits, ecology, difficulty modes, Battle Scan clarity, and Boundless AI/ability policy goals were informed by quantitative cross-generation study. Inspiration and research here means design lessons and comparative data — not imported third-party ROM code, scripts, or assets in the tracked build.',
+      'Layer 2 Redux’s 13-Law Doctrine, species kits, ecology, difficulty modes, Battle Scan clarity, and Boundless AI/ability policy goals were informed by quantitative cross-generation study. Inspiration and research here means design lessons and comparative data  -  not imported third-party ROM code, scripts, or assets in the tracked build.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -552,7 +553,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Strategy Guide, LiveSync & Stack',
     title: 'Guide Inspiration & Tooling',
     intro:
-      'Explicit credit for B4Ya’s Boundless Black 2 Community Guide (https://b4yaa.github.io/boundless-black-2/), Trainer Profile docs (https://b4yaa.github.io/boundless-black-2/docs/profile/), and Live Sync technology via BB2-LiveSync (https://github.com/B4Yaa/BB2-LiveSync) — alongside every open-source compiler, binary patching tool, emulator, Python package, and JavaScript library powering the build pipeline, headless test harnesses, and this offline PWA.',
+      'Explicit credit for B4Ya’s Boundless Black 2 Community Guide (https://b4yaa.github.io/boundless-black-2/), Trainer Profile docs (https://b4yaa.github.io/boundless-black-2/docs/profile/), and Live Sync technology via BB2-LiveSync (https://github.com/B4Yaa/BB2-LiveSync)  -  alongside every open-source compiler, binary patching tool, emulator, Python package, and JavaScript library powering the build pipeline, headless test harnesses, and this offline PWA.',
     iconId: 'gear',
     tone: 'violet',
     entries: [
@@ -562,7 +563,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'B4Ya & contributors',
         role: 'Trainer Profile docs · Content & Features',
         details:
-          'Explicit credit: https://b4yaa.github.io/boundless-black-2/docs/profile/ — B4Ya’s Boundless Black 2 Community Guide Trainer Profile & Progress Tracker page, multilingual community wiki (https://b4yaa.github.io/boundless-black-2/), and Android/iOS docs apps inspired and informed this guide’s Trainer Profile & save-flag tracking (16-badge shelf, automatic trainer & item detection, Hall of Fame rematch & Icirrus Shadow Triad checks, story objectives, Living Dex PC box organizer), Zone Explorer / interactive World Map, Damage Calculator, Move Tutors, Shiny Rates & Shiny Hunt counter, OBS streamer overlay, ROM-backed reference catalogs, and 5-language support (EN/FR/IT/ES/JA).',
+          'Explicit credit: https://b4yaa.github.io/boundless-black-2/docs/profile/  -  B4Ya’s Boundless Black 2 Community Guide Trainer Profile & Progress Tracker page, multilingual community wiki (https://b4yaa.github.io/boundless-black-2/), and Android/iOS docs apps inspired and informed this guide’s Trainer Profile & save-flag tracking (16-badge shelf, automatic trainer & item detection, Hall of Fame rematch & Icirrus Shadow Triad checks, story objectives, Living Dex PC box organizer), Zone Explorer / interactive World Map, Damage Calculator, Move Tutors, Shiny Rates & Shiny Hunt counter, OBS streamer overlay, ROM-backed reference catalogs, and 5-language support (EN/FR/IT/ES/JA).',
         url: 'https://b4yaa.github.io/boundless-black-2/docs/profile/',
         urlLabel: 'Profile docs (b4yaa.github.io)',
         secondaryUrl: 'https://b4yaa.github.io/boundless-black-2/',
@@ -578,7 +579,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           {
             label: 'Upstream Save & Docs Refs',
             names:
-              'magickappy (original Boundless Black 2 documentation), Landeel (BB2-Standalone-Save-Editor — 1 MiB save layout & CRC integrity reference for Living Dex box sorting)',
+              'magickappy (original Boundless Black 2 documentation), Landeel (BB2-Standalone-Save-Editor  -  1 MiB save layout & CRC integrity reference for Living Dex box sorting)',
           },
         ],
       },
@@ -588,7 +589,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'B4Ya & contributors',
         role: 'C-Gear Auto-Sync · Live Sync stack',
         details:
-          'Explicit credit for Live Sync technology: https://b4yaa.github.io/boundless-black-2/ and https://github.com/B4Yaa/BB2-LiveSync — B4Ya’s community Boundless Black 2 site and BB2-LiveSync companion (melonDS & DeSmuME memory sync, C-Gear / Wi-Fi Auto-Sync, QR connect) inspired and informed this guide’s 3DS LiveSync & local save import stack, party/PC auto-follow, and Live Sync UX.',
+          'Explicit credit for Live Sync technology: https://b4yaa.github.io/boundless-black-2/ and https://github.com/B4Yaa/BB2-LiveSync  -  B4Ya’s community Boundless Black 2 site and BB2-LiveSync companion (melonDS & DeSmuME memory sync, C-Gear / Wi-Fi Auto-Sync, QR connect) inspired and informed this guide’s 3DS LiveSync & local save import stack, party/PC auto-follow, and Live Sync UX.',
         url: 'https://b4yaa.github.io/boundless-black-2/',
         urlLabel: 'b4yaa.github.io/boundless-black-2',
         secondaryUrl: 'https://github.com/B4Yaa/BB2-LiveSync',
@@ -667,7 +668,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Development Transparency',
     title: 'AI Attributions',
     intro:
-      'Boundless Black 2 Enhanced & Redux, the bw2-3ds 3DS builds, and this Strategy Guide PWA were directed, reviewed, and hardware-tested by William Sedlacek with extensive AI-assisted engineering, auditing, and UI iteration — alongside upstream 3DS projects that publish their own AI disclosures.',
+      'Boundless Black 2 Enhanced & Redux, the bw2-3ds 3DS builds, and this Strategy Guide PWA were directed, reviewed, and hardware-tested by William Sedlacek with extensive AI-assisted engineering, auditing, and UI iteration  -  alongside upstream 3DS projects that publish their own AI disclosures.',
     iconId: 'sparkle',
     tone: 'rose',
     entries: [

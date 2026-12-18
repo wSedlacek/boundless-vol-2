@@ -5,6 +5,7 @@
  */
 
 export type FeatureTone = 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
+
 export type FeatureLayer = 'enhanced' | 'redux' | '3ds';
 
 export interface FeatureHighlight {
@@ -20,8 +21,8 @@ export interface FeatureEntry {
   details: string;
   /** Compact chip under the title (e.g. SELECT, Options). */
   badge?: string;
-  highlights?: FeatureHighlight[];
-  tags?: string[];
+  highlights?: Array<FeatureHighlight>;
+  tags?: Array<string>;
   /** In-guide deep link (hash without #). */
   guideHref?: string;
   guideLabel?: string;
@@ -36,7 +37,7 @@ export interface FeatureGroup {
   intro: string;
   iconId: string;
   tone: FeatureTone;
-  entries: FeatureEntry[];
+  entries: Array<FeatureEntry>;
 }
 
 export const FEATURES_START_NOTE = {
@@ -44,7 +45,7 @@ export const FEATURES_START_NOTE = {
   summary:
     'Layer 2 Redux rewrites abilities, learnsets, and trainer data. Gen 5 stores each Pokémon’s ability ID in the save, so loading a pre-Redux file leaves old party members with outdated kits. Always begin a new adventure on the Redux patch.',
   layers:
-    'Every Redux build includes Enhanced. Play Enhanced alone for QoL, battle tools, DexNav, and opt-in Nuzlocke on the vanilla Boundless curve — or stack Redux for Easy / Normal / Challenge, curated wilds, modernized marts, and rebuilt trainers. The native New 3DS CIA (bw2-3ds) runs the same Enhanced/Redux ROM with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync — without changing game rules or save compatibility.',
+    'Every Redux build includes Enhanced. Play Enhanced alone for QoL, battle tools, DexNav, and opt-in Nuzlocke on the vanilla Boundless curve  -  or stack Redux for Easy / Normal / Challenge, curated wilds, modernized marts, and rebuilt trainers. The native New 3DS CIA (bw2-3ds) runs the same Enhanced/Redux ROM with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync  -  without changing game rules or save compatibility.',
 } as const;
 
 export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
@@ -55,7 +56,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
     kicker: 'Layer 1 · Base Enhanced',
     title: 'Enhanced Features',
     intro:
-      'Everything in the Base Enhanced patch — UI polish, field QoL, DexNav, Strategy Pokédex, OST, opt-in Nuzlocke, and the companion guide tools — without changing Boundless Black 2’s vanilla progression balance.',
+      'Everything in the Base Enhanced patch  -  UI polish, field QoL, DexNav, Strategy Pokédex, OST, opt-in Nuzlocke, and the companion guide tools  -  without changing Boundless Black 2’s vanilla progression balance.',
     iconId: 'bolt',
     tone: 'sky',
     entries: [
@@ -67,7 +68,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         blurb:
           'Battle HUD, Mega Evolve touch control, Instant UI / Fast Speed, Quick Save, Bag Auto-Sort, and Black 2 / White 2 themes.',
         details:
-          'All of this ships in Base Enhanced on DS, emulator, and New 3DS alike. Battle Info (default ON) uses compact 9×9 dual-type badges, Gen 5 effectiveness pills (4× / 2× / ½ / ¼ / 0×), and caught wild [Ball] [Type] Name markers. Capture % pills sit on Battle Bag cards; Quick Throw (X or tap the status bar) reuses your last ball in single-target wilds. Mega Evolve is a Gen 5–styled hex touch button (with rotation medallion when needed) on the Fight screen after you have the Key Stone — not a 3DS exclusive. Options split Instant UI (text / HP / EXP bars) from Fast Speed (2× field and battle animations), plus Quick Save and Bag Auto-Sort (default ON; remembers each pocket’s last sort). UI Theme swaps Black 2 / White 2 skins; Color Theme cycles eight accents across menus and battle HUD.',
+          'All of this ships in Base Enhanced on DS, emulator, and New 3DS alike. Battle Info (default ON) uses compact 9×9 dual-type badges, Gen 5 effectiveness pills (4× / 2× / ½ / ¼ / 0×), and caught wild [Ball] [Type] Name markers. Capture % pills sit on Battle Bag cards; Quick Throw (X or tap the status bar) reuses your last ball in single-target wilds. Mega Evolve is a Gen 5–styled hex touch button (with rotation medallion when needed) on the Fight screen after you have the Key Stone  -  not a 3DS exclusive. Options split Instant UI (text / HP / EXP bars) from Fast Speed (2× field and battle animations), plus Quick Save and Bag Auto-Sort (default ON; remembers each pocket’s last sort). UI Theme swaps Black 2 / White 2 skins; Color Theme cycles eight accents across menus and battle HUD.',
         highlights: [
           { label: 'Battle HUD', value: 'Types, effectiveness, balls' },
           { label: 'Mega Evolve', value: 'Hex button on Fight' },
@@ -149,7 +150,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         name: 'Built-In Nuzlocke Challenge',
         layer: 'enhanced',
         badge: 'Opt-in',
-        blurb: 'Asked once at New Game. Default is No — say Yes and the rules lock for that save.',
+        blurb: 'Asked once at New Game. Default is No  -  say Yes and the rules lock for that save.',
         details:
           '122-area first-encounter catch lock, permadeath (no Center/whiteout/PC healing or Revive items), forced nicknames, and a whiteout game-over menu (A continue / START title). Optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav area counting. Set battle style still follows Difficulty when Redux is installed.',
         tags: ['Permadeath', 'Nicknames', 'Dupes'],
@@ -161,7 +162,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'Offline PWA',
         blurb: 'Two-volume walkthrough, 3D route atlas, 1,372 Pokédex entries, and reference appendices.',
         details:
-          'Lazy chapter chunks, B2ST animated sprites, difficulty-aware boss dossiers, and Universal Search across Pokémon, moves, TMs, trainers, and maps — cached for offline play at boundless.pokebw.dev.',
+          'Lazy chapter chunks, B2ST animated sprites, difficulty-aware boss dossiers, and Universal Search across Pokémon, moves, TMs, trainers, and maps  -  cached for offline play at boundless.pokebw.dev.',
         tags: ['Walkthrough', 'Pokédex', 'Atlas'],
         guideHref: 'view-guide',
         guideLabel: 'Open Walkthrough',
@@ -173,7 +174,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'Companion',
         blurb: 'Import DS or emulator saves, track badges and Dex progress, and open local companion tools.',
         details:
-          'Drag-and-drop .sav / .dsv / .srm files, Living Dex organizer, damage calc, and shiny hunt helpers — all local in the browser. Live wireless mirroring is New 3DS–only (see C-Gear LiveSync).',
+          'Drag-and-drop .sav / .dsv / .srm files, Living Dex organizer, damage calc, and shiny hunt helpers  -  all local in the browser. Live wireless mirroring is New 3DS–only (see C-Gear LiveSync).',
         tags: ['Save import', 'Profile'],
         guideHref: 'vol-sync',
         guideLabel: 'Trainer Profile',
@@ -298,7 +299,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
     kicker: 'Native CIA · bw2-3ds',
     title: 'New 3DS Enhancements',
     intro:
-      'Presentation and hardware features from the companion native New 3DS engine. Same Enhanced/Redux game data and cartridge-compatible saves — sharper screens, 60 FPS field, stereoscopic 3D, ZL fast-forward, and HOME Menu install from your own dump.',
+      'Presentation and hardware features from the companion native New 3DS engine. Same Enhanced/Redux game data and cartridge-compatible saves  -  sharper screens, 60 FPS field, stereoscopic 3D, ZL fast-forward, and HOME Menu install from your own dump.',
     iconId: 'install',
     tone: 'violet',
     entries: [
@@ -319,7 +320,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'New 3DS',
         blurb: 'Deadline-aligned 4-core pipeline with interpolated 60 Hz field, menus, and DRAWN_PLAIN battles.',
         details:
-          'Always on for New 3DS (off on Old 3DS). Game simulation ticks stay unmodified — only presentation interpolates. Holds locked ~59.8 fps across overworld, Summary, X/Y menus, and Double Battles, with automatic step-down under load.',
+          'Always on for New 3DS (off on Old 3DS). Game simulation ticks stay unmodified  -  only presentation interpolates. Holds locked ~59.8 fps across overworld, Summary, X/Y menus, and Double Battles, with automatic step-down under load.',
         tags: ['60 FPS', 'New 3DS'],
       },
       {
@@ -357,7 +358,8 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         name: 'C-Gear LiveSync',
         layer: '3ds',
         badge: 'New 3DS only',
-        blurb: 'Wireless progress mirror from the New 3DS CIA to this Strategy Guide — not available on DS / emulator builds.',
+        blurb:
+          'Wireless progress mirror from the New 3DS CIA to this Strategy Guide  -  not available on DS / emulator builds.',
         details:
           'Toggle LiveSync from Options / Title Game Sync Settings (livesync_autostart in settings.bin). Direct LAN uses *.lan.pokebw.dev TLS so the guide talks to your 3DS on the same Wi-Fi with zero relayed game traffic; Cloud Mirror is available when LAN TLS is not. Saves stay the 1 MiB Boundless layout and remain portable with DS/emulator files. DS and emulator playthroughs still use local .sav / .dsv / .srm import in Trainer Profile.',
         tags: ['LiveSync', 'LAN', 'Cloud'],
@@ -369,7 +371,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         name: 'HOME Menu CIA from Your Dump',
         layer: '3ds',
         badge: 'CIA',
-        blurb: 'Standalone animated 3D Kyurem banner CIA — Black 2, White 2, or Boundless Enhanced/Redux.',
+        blurb: 'Standalone animated 3D Kyurem banner CIA  -  Black 2, White 2, or Boundless Enhanced/Redux.',
         details:
           'Install from the HOME Menu with an isolated save folder and Title ID. CIAs are built from your own legal ROM dump (zero copyrighted assets in the repos). Boundless uses Title ID 000400000B2D6100 with a 1 MiB SHA-256 save. Real battery level reports through PM / InfoWindow / C-Gear; Checkpoint-compatible SaveData & ExtData backup is supported.',
         tags: ['CIA', 'Banner', 'Saves'],
@@ -384,11 +386,16 @@ export const ALL_FEATURES_FLAT: ReadonlyArray<FeatureEntry> = FEATURE_GROUPS.fla
 
 export function featureLayerLabel(layer: FeatureLayer): string {
   switch (layer) {
-    case 'enhanced':
+    case 'enhanced': {
       return 'Enhanced';
-    case 'redux':
+    }
+
+    case 'redux': {
       return 'Redux';
-    case '3ds':
+    }
+
+    case '3ds': {
       return 'New 3DS';
+    }
   }
 }

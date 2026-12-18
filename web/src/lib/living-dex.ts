@@ -1,3 +1,5 @@
+import { t } from './i18n';
+import { required } from './required';
 /**
  * Boundless Black 2 (1 MiB) Living Dex PC Box Organizer & Exporter.
  *
@@ -7,11 +9,11 @@
  * any DeSmuME .dsv footer verbatim, and leaves the active Party untouched.
  */
 
-export const BB2_RAW_SAVE_SIZE = 0x100000; // 1 MiB
-const COPY_BASES = [0x00000, 0xc5000] as const;
-const TABLE_OFF = 0x36200;
-const COUNTER_OFF = 0x362b4;
-const TABLE_CRC_OFF = 0x362c2;
+export const BB2_RAW_SAVE_SIZE = 0x10_00_00; // 1 MiB
+const COPY_BASES = [0x0_00_00, 0xc_50_00] as const;
+const TABLE_OFF = 0x3_62_00;
+const COUNTER_OFF = 0x3_62_b4;
+const TABLE_CRC_OFF = 0x3_62_c2;
 const PK5_BOX_SIZE = 136;
 const SLOTS_PER_BOX = 30;
 const TOTAL_BOXES = 40;
@@ -19,48 +21,100 @@ const TOTAL_SLOTS = TOTAL_BOXES * SLOTS_PER_BOX; // 1200
 
 // Exact 90-block BB2 1 MiB save layout (verified 90/90 on real BB2 saves)
 export const BB2_BLOCKS: ReadonlyArray<readonly [number, number]> = [
-  [0x00000, 0x3e0],
-  ...Array.from({ length: 24 }, (_, i) => [0x400 + i * 0x1000, 0xff0] as const),
-  [0x18400, 0x9ec], [0x18e00, 0x534], [0x19400, 0xb0], [0x19500, 0xa8], [0x19600, 0x1338],
-  [0x1aa00, 0x7c4], [0x1b200, 0xd54], [0x1c000, 0x94], [0x1c100, 0x658], [0x1c800, 0xa94],
-  [0x1d300, 0x1ac], [0x1d500, 0x3ec], [0x1d900, 0x5c], [0x1da00, 0x1e0], [0x1dc00, 0xa8],
-  [0x1dd00, 0x460], [0x1e200, 0x1400], [0x1f700, 0x2a4], [0x1fa00, 0xe0], [0x1fb00, 0x34c],
-  [0x1ff00, 0x4e0], [0x20400, 0xf8], [0x20500, 0x2fc], [0x20800, 0x94], [0x20900, 0x35c],
-  [0x20d00, 0x1d4], [0x20f00, 0x1e0], [0x21100, 0xf0], [0x21200, 0x1b4], [0x21400, 0x4dc],
-  [0x21900, 0x34], [0x21a00, 0x3c], [0x21b00, 0x1ac], [0x21d00, 0xb90], [0x22900, 0xac],
-  [0x22a00, 0x850], [0x23300, 0x284], [0x23600, 0x10], [0x23700, 0xa8], [0x23800, 0x16c],
-  [0x23a00, 0x80], [0x23b00, 0xfc], [0x23c00, 0x16a8], [0x25300, 0x498], [0x25800, 0x60],
-  [0x25900, 0xfc], [0x25a00, 0x3e4], [0x25e00, 0xf0],
-  ...Array.from({ length: 16 }, (_, i) => [0x25f00 + i * 0x1000, 0xff0] as const),
-  [0x35f00, 0x290],
+  [0x0_00_00, 0x3_e0],
+  ...Array.from({ length: 24 }, (_, i) => [0x4_00 + i * 0x10_00, 0xf_f0] as const),
+  [0x1_84_00, 0x9_ec],
+  [0x1_8e_00, 0x5_34],
+  [0x1_94_00, 0xb0],
+  [0x1_95_00, 0xa8],
+  [0x1_96_00, 0x13_38],
+  [0x1_aa_00, 0x7_c4],
+  [0x1_b2_00, 0xd_54],
+  [0x1_c0_00, 0x94],
+  [0x1_c1_00, 0x6_58],
+  [0x1_c8_00, 0xa_94],
+  [0x1_d3_00, 0x1_ac],
+  [0x1_d5_00, 0x3_ec],
+  [0x1_d9_00, 0x5c],
+  [0x1_da_00, 0x1_e0],
+  [0x1_dc_00, 0xa8],
+  [0x1_dd_00, 0x4_60],
+  [0x1_e2_00, 0x14_00],
+  [0x1_f7_00, 0x2_a4],
+  [0x1_fa_00, 0xe0],
+  [0x1_fb_00, 0x3_4c],
+  [0x1_ff_00, 0x4_e0],
+  [0x2_04_00, 0xf8],
+  [0x2_05_00, 0x2_fc],
+  [0x2_08_00, 0x94],
+  [0x2_09_00, 0x3_5c],
+  [0x2_0d_00, 0x1_d4],
+  [0x2_0f_00, 0x1_e0],
+  [0x2_11_00, 0xf0],
+  [0x2_12_00, 0x1_b4],
+  [0x2_14_00, 0x4_dc],
+  [0x2_19_00, 0x34],
+  [0x2_1a_00, 0x3c],
+  [0x2_1b_00, 0x1_ac],
+  [0x2_1d_00, 0xb_90],
+  [0x2_29_00, 0xac],
+  [0x2_2a_00, 0x8_50],
+  [0x2_33_00, 0x2_84],
+  [0x2_36_00, 0x10],
+  [0x2_37_00, 0xa8],
+  [0x2_38_00, 0x1_6c],
+  [0x2_3a_00, 0x80],
+  [0x2_3b_00, 0xfc],
+  [0x2_3c_00, 0x16_a8],
+  [0x2_53_00, 0x4_98],
+  [0x2_58_00, 0x60],
+  [0x2_59_00, 0xfc],
+  [0x2_5a_00, 0x3_e4],
+  [0x2_5e_00, 0xf0],
+  ...Array.from({ length: 16 }, (_, i) => [0x2_5f_00 + i * 0x10_00, 0xf_f0] as const),
+  [0x3_5f_00, 0x2_90],
 ];
 
 const CRC_TABLE = (() => {
   const tbl = new Uint16Array(256);
+
   for (let i = 0; i < 256; i++) {
     let c = i << 8;
+
     for (let b = 0; b < 8; b++) {
-      c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff;
+      c = c & 0x80_00 ? ((c << 1) ^ 0x10_21) & 0xff_ff : (c << 1) & 0xff_ff;
     }
+
     tbl[i] = c;
   }
+
   return tbl;
 })();
 
 export function crc16Ccitt(bytes: Uint8Array, offset: number, length: number): number {
-  let c = 0xffff;
-  for (let i = 0; i < length; i++) {
-    c = ((c << 8) ^ CRC_TABLE[((c >>> 8) ^ bytes[offset + i]) & 0xff]) & 0xffff;
+  if (
+    !Number.isInteger(offset) ||
+    !Number.isInteger(length) ||
+    offset < 0 ||
+    length < 0 ||
+    offset + length > bytes.length
+  )
+    throw new RangeError('Invalid checksum range');
+  let c = 0xff_ff;
+  // Validate once above. Both reads stay in range, including the 8-bit table index.
+  for (let i = offset; i < offset + length; i++) {
+    c = ((c << 8) ^ (CRC_TABLE[(c >>> 8) ^ (bytes[i] ?? 0)] ?? 0)) & 0xff_ff;
   }
+
   return c;
 }
 
 export function boxDataOffset(base: number, boxIdx: number): number {
-  return base + (boxIdx < 24 ? 0x400 + boxIdx * 0x1000 : 0x25f00 + (boxIdx - 24) * 0x1000);
+  return base + (boxIdx < 24 ? 0x4_00 + boxIdx * 0x10_00 : 0x2_5f_00 + (boxIdx - 24) * 0x10_00);
 }
 
 export function boxNameOffset(base: number, boxIdx: number): number {
-  return base + (boxIdx < 24 ? 0x0004 + boxIdx * 40 : 0x35f00 + (boxIdx - 24) * 40);
+  return base + (boxIdx < 24 ? 0x00_04 + boxIdx * 40 : 0x3_5f_00 + (boxIdx - 24) * 40);
 }
 
 export interface LivingDexSlotInfo {
@@ -102,11 +156,11 @@ export interface LivingDexPlan {
   extrasCount: number;
   movedCount: number;
   overflowCount: number;
-  boxNames: string[];
+  boxNames: Array<string>;
   /** Length 1200 array of LivingDexSlotInfo | null */
   placed: Array<LivingDexSlotInfo | null>;
-  overflowMask: boolean[];
-  boxes: LivingDexBoxPreview[];
+  overflowMask: Array<boolean>;
+  boxes: Array<LivingDexBoxPreview>;
 }
 
 export interface LivingDexTargetEntry {
@@ -115,21 +169,36 @@ export interface LivingDexTargetEntry {
   form: number;
 }
 
-export function validateBb2Copy(bytes: Uint8Array, base: number): { valid: boolean; blocksOk: number; counter: number } {
-  if (bytes.length < base + 0x36300) return { valid: false, blocksOk: 0, counter: 0 };
+export function validateBb2Copy(
+  bytes: Uint8Array,
+  base: number,
+): { valid: boolean; blocksOk: number; counter: number } {
+  if (bytes.length < base + 0x3_63_00) {
+    return { valid: false, blocksOk: 0, counter: 0 };
+  }
+
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const storedTblCrc = dv.getUint16(base + TABLE_CRC_OFF, true);
   const calcTblCrc = crc16Ccitt(bytes, base + TABLE_OFF, 0xb4);
   const counter = dv.getUint32(base + COUNTER_OFF, true);
-  if (storedTblCrc !== calcTblCrc) return { valid: false, blocksOk: 0, counter };
+
+  if (storedTblCrc !== calcTblCrc) {
+    return { valid: false, blocksOk: 0, counter };
+  }
+
   let ok = 0;
+
   for (let i = 0; i < BB2_BLOCKS.length; i++) {
-    const [bo, bl] = BB2_BLOCKS[i];
+    const [bo, bl] = required(BB2_BLOCKS[i]);
     const calc = crc16Ccitt(bytes, base + bo, bl);
     const tblVal = dv.getUint16(base + TABLE_OFF + i * 2, true);
     const blkVal = dv.getUint16(base + bo + bl + 2, true);
-    if (calc === tblVal && calc === blkVal) ok++;
+
+    if (calc === tblVal && calc === blkVal) {
+      ok++;
+    }
   }
+
   return { valid: ok === BB2_BLOCKS.length, blocksOk: ok, counter };
 }
 
@@ -137,21 +206,45 @@ export function detectActiveBb2Copy(bytes: Uint8Array): { base: number; counter:
   if (bytes.length < BB2_RAW_SAVE_SIZE) {
     throw new Error(`Save file too small (${bytes.length} bytes). Expected 1 MiB Boundless Black 2 save.`);
   }
+
   const hasDsvTrailer = bytes.length > BB2_RAW_SAVE_SIZE;
   const checks = COPY_BASES.map((base) => ({ base, ...validateBb2Copy(bytes, base) })).filter((c) => c.valid);
-  if (!checks.length) {
-    throw new Error('Incompatible or corrupted BB2 1 MiB save (90-block CRC16 validation failed).');
+
+  if (checks.length === 0) {
+    throw new Error(t('error.saveCrc'));
   }
+
   checks.sort((a, b) => b.counter - a.counter);
-  return { base: checks[0].base, counter: checks[0].counter, hasDsvTrailer };
+
+  return { base: required(checks[0]).base, counter: required(checks[0]).counter, hasDsvTrailer };
 }
 
 // Block order permutation table for PK5 decryption (exact Gen 5 spec)
 const BLOCK_PERM = [
-  [0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2, 3, 1], [0, 3, 1, 2], [0, 3, 2, 1],
-  [1, 0, 2, 3], [1, 0, 3, 2], [1, 2, 0, 3], [1, 2, 3, 0], [1, 3, 0, 2], [1, 3, 2, 0],
-  [2, 0, 1, 3], [2, 0, 3, 1], [2, 1, 0, 3], [2, 1, 3, 0], [2, 3, 0, 1], [2, 3, 1, 0],
-  [3, 0, 1, 2], [3, 0, 2, 1], [3, 1, 0, 2], [3, 1, 2, 0], [3, 2, 0, 1], [3, 2, 1, 0],
+  [0, 1, 2, 3],
+  [0, 1, 3, 2],
+  [0, 2, 1, 3],
+  [0, 2, 3, 1],
+  [0, 3, 1, 2],
+  [0, 3, 2, 1],
+  [1, 0, 2, 3],
+  [1, 0, 3, 2],
+  [1, 2, 0, 3],
+  [1, 2, 3, 0],
+  [1, 3, 0, 2],
+  [1, 3, 2, 0],
+  [2, 0, 1, 3],
+  [2, 0, 3, 1],
+  [2, 1, 0, 3],
+  [2, 1, 3, 0],
+  [2, 3, 0, 1],
+  [2, 3, 1, 0],
+  [3, 0, 1, 2],
+  [3, 0, 2, 1],
+  [3, 1, 0, 2],
+  [3, 1, 2, 0],
+  [3, 2, 0, 1],
+  [3, 2, 1, 0],
 ] as const;
 
 function decodeBoxPk5Header(
@@ -161,37 +254,50 @@ function decodeBoxPk5Header(
   const dv = new DataView(raw136.buffer, raw136.byteOffset, PK5_BOX_SIZE);
   const pid = dv.getUint32(0, true);
   const chk = dv.getUint16(6, true);
-  if (pid === 0 && chk === 0) return null;
+
+  if (pid === 0 && chk === 0) {
+    return null;
+  }
 
   // Decrypt 128 bytes (64 u16 words) using LCRNG seeded by checksum
   const dec = new Uint8Array(128);
   const ddv = new DataView(dec.buffer);
   let seed = chk >>> 0;
   let sum = 0;
+
   for (let i = 0; i < 64; i++) {
-    seed = (Math.imul(seed, 0x41c64e6d) + 0x6073) >>> 0;
+    seed = (Math.imul(seed, 0x41_c6_4e_6d) + 0x60_73) >>> 0;
     const w = dv.getUint16(8 + i * 2, true) ^ (seed >>> 16);
     ddv.setUint16(i * 2, w, true);
-    sum = (sum + w) & 0xffff;
+    sum = (sum + w) & 0xff_ff;
   }
-  if (sum !== chk) return null;
 
-  const perm = BLOCK_PERM[((pid >>> 13) & 31) % 24];
+  if (sum !== chk) {
+    return null;
+  }
+
+  const perm = required(BLOCK_PERM[((pid >>> 13) & 31) % 24]);
   const offA = perm.indexOf(0) * 32;
   const offB = perm.indexOf(1) * 32;
   const rawSp = ddv.getUint16(offA + 0, true);
-  if (rawSp <= 0) return null;
+
+  if (rawSp <= 0) {
+    return null;
+  }
 
   const otid = ddv.getUint16(offA + 4, true);
   const sid = ddv.getUint16(offA + 6, true);
   const exp = ddv.getUint32(offA + 8, true);
-  const shiny = ((otid ^ sid ^ (pid & 0xffff) ^ (pid >>> 16)) >>> 0) < 8;
+  const shiny = (otid ^ sid ^ (pid & 0xff_ff) ^ (pid >>> 16)) >>> 0 < 8;
 
   const ivWord = ddv.getUint32(offB + 16, true);
   const isEgg = ((ivWord >>> 30) & 1) === 1;
-  const form = (dec[offB + 24] >>> 3) & 0x1f;
+  const form = (required(dec[offB + 24]) >>> 3) & 0x1f;
   const natDex = sidToNat(rawSp);
-  if (natDex <= 0 || natDex > 1025) return null;
+
+  if (natDex <= 0 || natDex > 1025) {
+    return null;
+  }
 
   return { species: natDex, form, shiny, isEgg, exp };
 }
@@ -201,30 +307,40 @@ function decodeBoxPk5Header(
  *   1..1025 National Dex base forms (form 0) + optional permanent regional forms
  *   so total reserved slots fits comfortably inside the 40 PC boxes (1,200 slots).
  */
-export function buildLivingDexCatalog(permanentRegionalForms: Array<{ natDex: number; form: number }> = []): LivingDexTargetEntry[] {
-  const entries: LivingDexTargetEntry[] = [];
+export function buildLivingDexCatalog(
+  permanentRegionalForms: Array<{ natDex: number; form: number }> = [],
+): Array<LivingDexTargetEntry> {
+  const entries: Array<LivingDexTargetEntry> = [];
+  // Regional forms are positive, so only they need duplicate tracking.
   const seen = new Set<string>();
+
   for (let d = 1; d <= 1025; d++) {
     const key = `${d}-0`;
-    seen.add(key);
     entries.push({ key, natDex: d, form: 0 });
   }
+
   for (const rf of permanentRegionalForms) {
-    if (rf.natDex < 1 || rf.natDex > 1025 || rf.form <= 0) continue;
+    if (rf.natDex < 1 || rf.natDex > 1025 || rf.form <= 0) {
+      continue;
+    }
+
     const key = `${rf.natDex}-${rf.form}`;
+
     if (!seen.has(key) && entries.length < TOTAL_SLOTS - 30) {
       seen.add(key);
       entries.push({ key, natDex: rf.natDex, form: rf.form });
     }
   }
+
   return entries;
 }
 
 function writeBoxNameUtf16(bytes: Uint8Array, offset: number, name: string): void {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const clipped = name.slice(0, 14);
+
   for (let i = 0; i < 20; i++) {
-    const code = i < clipped.length ? clipped.charCodeAt(i) : 0xffff;
+    const code = i < clipped.length ? clipped.charCodeAt(i) : 0xff_ff;
     dv.setUint16(offset + i * 2, code, true);
   }
 }
@@ -243,19 +359,30 @@ export function planLivingDexSort(
   catalog.forEach((e, idx) => slotByKey.set(e.key, idx));
 
   // 1. Scan all 40 boxes (1,200 slots)
-  const allMons: LivingDexSlotInfo[] = [];
+  const allMons: Array<LivingDexSlotInfo> = [];
+
   for (let bi = 0; bi < TOTAL_BOXES; bi++) {
     const boff = boxDataOffset(base, bi);
+
     for (let si = 0; si < SLOTS_PER_BOX; si++) {
       const soff = boff + si * PK5_BOX_SIZE;
       const slice = saveBytes.slice(soff, soff + PK5_BOX_SIZE);
       // Skip completely empty slots
       let anyNonZero = false;
+
       for (let k = 0; k < PK5_BOX_SIZE; k++) {
-        if (slice[k] !== 0) { anyNonZero = true; break; }
+        if (slice[k] !== 0) {
+          anyNonZero = true;
+          break;
+        }
       }
-      if (!anyNonZero) continue;
+
+      if (!anyNonZero) {
+        continue;
+      }
+
       const dec = decodeBoxPk5Header(slice, sidToNat);
+
       if (!dec) {
         // Preserve unrecognized non-empty records as extras rather than ever dropping them
         allMons.push({
@@ -270,6 +397,7 @@ export function planLivingDexSort(
         });
         continue;
       }
+
       allMons.push({
         origBox: bi,
         origSlot: si,
@@ -285,22 +413,25 @@ export function planLivingDexSort(
 
   // 2. Partition into Living Dex winners (shinies first, then highest EXP) vs extras (duplicates & eggs)
   const placed: Array<LivingDexSlotInfo | null> = new Array(TOTAL_SLOTS).fill(null);
-  const overflowMask: boolean[] = new Array(TOTAL_SLOTS).fill(false);
-  const candidatesByTarget = new Map<number, LivingDexSlotInfo[]>();
-  const extras: LivingDexSlotInfo[] = [];
+  const overflowMask: Array<boolean> = new Array(TOTAL_SLOTS).fill(false);
+  const candidatesByTarget = new Map<number, Array<LivingDexSlotInfo>>();
+  const extras: Array<LivingDexSlotInfo> = [];
 
   for (const m of allMons) {
     if (m.isEgg || m.species > 1025) {
       extras.push(m);
       continue;
     }
+
     const exactKey = `${m.species}-${m.form}`;
     const baseKey = `${m.species}-0`;
-    const targetSlot = slotByKey.has(exactKey) ? slotByKey.get(exactKey)! : slotByKey.get(baseKey);
+    const targetSlot = slotByKey.has(exactKey) ? slotByKey.get(exactKey) : slotByKey.get(baseKey);
+
     if (targetSlot == null) {
       extras.push(m);
       continue;
     }
+
     const bucket = candidatesByTarget.get(targetSlot) || [];
     bucket.push(m);
     candidatesByTarget.set(targetSlot, bucket);
@@ -308,25 +439,45 @@ export function planLivingDexSort(
 
   let uniqueLivingCount = 0;
   let shinyLivingCount = 0;
+
   for (const [slotIdx, bucket] of candidatesByTarget.entries()) {
     // Prioritize: Shiny first -> exact form match -> higher EXP -> original box order
     bucket.sort((a, b) => {
-      if (a.shiny !== b.shiny) return a.shiny ? -1 : 1;
-      if (b.levelHint !== a.levelHint) return b.levelHint - a.levelHint;
+      if (a.shiny !== b.shiny) {
+        return a.shiny ? -1 : 1;
+      }
+
+      if (b.levelHint !== a.levelHint) {
+        return b.levelHint - a.levelHint;
+      }
+
       return a.origBox * 30 + a.origSlot - (b.origBox * 30 + b.origSlot);
     });
-    const winner = bucket[0];
+    const winner = required(bucket[0]);
     placed[slotIdx] = winner;
     uniqueLivingCount++;
-    if (winner.shiny) shinyLivingCount++;
-    for (let k = 1; k < bucket.length; k++) extras.push(bucket[k]);
+
+    if (winner.shiny) {
+      shinyLivingCount++;
+    }
+
+    extras.push(...bucket.slice(1));
   }
 
   // Sort extras: non-eggs by National Dex (shinies first), then eggs last
   extras.sort((a, b) => {
-    if (a.isEgg !== b.isEgg) return a.isEgg ? 1 : -1;
-    if (a.species !== b.species) return a.species - b.species;
-    if (a.shiny !== b.shiny) return a.shiny ? -1 : 1;
+    if (a.isEgg !== b.isEgg) {
+      return a.isEgg ? 1 : -1;
+    }
+
+    if (a.species !== b.species) {
+      return a.species - b.species;
+    }
+
+    if (a.shiny !== b.shiny) {
+      return a.shiny ? -1 : 1;
+    }
+
     return a.form - b.form;
   });
 
@@ -336,15 +487,22 @@ export function planLivingDexSort(
   let backCursor = catalog.length - 1;
 
   for (const ex of extras) {
-    while (extraCursor < TOTAL_SLOTS && placed[extraCursor] !== null) extraCursor++;
+    while (extraCursor < TOTAL_SLOTS && placed[extraCursor] !== null) {
+      extraCursor++;
+    }
+
     if (extraCursor < TOTAL_SLOTS) {
       placed[extraCursor] = ex;
       extraCursor++;
     } else {
-      while (backCursor >= 0 && placed[backCursor] !== null) backCursor--;
-      if (backCursor < 0) {
-        throw new Error('PC storage is completely full (1,200/1,200) — cannot place extra record.');
+      while (backCursor >= 0 && placed[backCursor] !== null) {
+        backCursor--;
       }
+
+      if (backCursor < 0) {
+        throw new Error(t('error.storage'));
+      }
+
       placed[backCursor] = ex;
       overflowMask[backCursor] = true;
       overflowCount++;
@@ -354,28 +512,39 @@ export function planLivingDexSort(
 
   // 4. Compute moved count & box names
   let movedCount = 0;
+
   for (let idx = 0; idx < TOTAL_SLOTS; idx++) {
     const m = placed[idx];
-    if (!m) continue;
+
+    if (!m) {
+      continue;
+    }
+
     const origFlat = m.origBox * SLOTS_PER_BOX + m.origSlot;
-    if (origFlat !== idx) movedCount++;
+
+    if (origFlat !== idx) {
+      movedCount++;
+    }
   }
 
-  const boxNames: string[] = [];
-  const boxes: LivingDexBoxPreview[] = [];
+  const boxNames: Array<string> = [];
+  const boxes: Array<LivingDexBoxPreview> = [];
+
   for (let bi = 0; bi < TOTAL_BOXES; bi++) {
     const startFlat = bi * SLOTS_PER_BOX;
     const endFlat = startFlat + SLOTS_PER_BOX - 1;
     const isExtra = startFlat >= catalog.length;
     let name: string;
     let rangeLabel: string;
+
     if (isExtra) {
       const exNum = bi - Math.floor((catalog.length - 1) / SLOTS_PER_BOX);
       name = `EXTRA ${exNum}`;
       rangeLabel = 'Duplicates & Eggs';
     } else {
-      const firstEntry = catalog[startFlat];
-      const lastEntry = catalog[Math.min(endFlat, catalog.length - 1)];
+      const firstEntry = required(catalog[startFlat]);
+      const lastEntry = required(catalog[Math.min(endFlat, catalog.length - 1)]);
+
       if (firstEntry.form === 0 && lastEntry.form === 0) {
         const s1 = String(firstEntry.natDex).padStart(3, '0');
         const s2 = String(lastEntry.natDex).padStart(3, '0');
@@ -389,14 +558,15 @@ export function planLivingDexSort(
         rangeLabel = 'Regional Forms';
       }
     }
+
     boxNames.push(name);
     const slotsPreview = [];
+
     for (let si = 0; si < SLOTS_PER_BOX; si++) {
       const flat = startFlat + si;
       const m = placed[flat];
-      if (!m) {
-        slotsPreview.push({ slot: si, empty: true });
-      } else {
+
+      if (m) {
         slotsPreview.push({
           slot: si,
           empty: false,
@@ -404,10 +574,13 @@ export function planLivingDexSort(
           form: m.form,
           shiny: m.shiny,
           isEgg: m.isEgg,
-          overflow: overflowMask[flat],
+          overflow: overflowMask[flat] ?? false,
         });
+      } else {
+        slotsPreview.push({ slot: si, empty: true });
       }
     }
+
     boxes.push({ boxIndex: bi, name, rangeLabel, isExtra, slots: slotsPreview });
   }
 
@@ -436,61 +609,74 @@ export function planLivingDexSort(
  * exact Pokémon multiset conservation before returning the sorted bytes.
  */
 export function exportLivingDexSave(saveBytes: Uint8Array, plan: LivingDexPlan): Uint8Array {
-  const out = new Uint8Array(saveBytes); // never mutate caller's buffer
+  const out = new Uint8Array(saveBytes); // Never mutate caller's buffer
   const base = plan.activeBase;
   const dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
 
   // Write all 40 boxes & box names
   for (let bi = 0; bi < TOTAL_BOXES; bi++) {
     const boff = boxDataOffset(base, bi);
+
     for (let si = 0; si < SLOTS_PER_BOX; si++) {
       const flat = bi * SLOTS_PER_BOX + si;
       const soff = boff + si * PK5_BOX_SIZE;
       const m = plan.placed[flat];
+
       if (m) {
         out.set(m.raw136, soff);
       } else {
         out.fill(0, soff, soff + PK5_BOX_SIZE);
       }
     }
-    writeBoxNameUtf16(out, boxNameOffset(base, bi), plan.boxNames[bi]);
+
+    writeBoxNameUtf16(out, boxNameOffset(base, bi), required(plan.boxNames[bi]));
   }
 
   // Recompute CRC16 for block 0 (box 1..24 names), boxes 1..24 (blocks 1..24),
-  // boxes 25..40 (blocks 73..88), and block 89 (box 25..40 names)
+  // Boxes 25..40 (blocks 73..88), and block 89 (box 25..40 names)
   const touchedBlockIndices = [
     0,
     ...Array.from({ length: 24 }, (_, i) => 1 + i),
     ...Array.from({ length: 16 }, (_, i) => 73 + i),
     89,
   ];
+
   for (const bi of touchedBlockIndices) {
-    const [bo, bl] = BB2_BLOCKS[bi];
+    const [bo, bl] = required(BB2_BLOCKS[bi]);
     const c = crc16Ccitt(out, base + bo, bl);
     dv.setUint16(base + bo + bl + 2, c, true);
     dv.setUint16(base + TABLE_OFF + bi * 2, c, true);
   }
+
   // Recompute checksum table CRC16
   const newTblCrc = crc16Ccitt(out, base + TABLE_OFF, 0xb4);
   dv.setUint16(base + TABLE_CRC_OFF, newTblCrc, true);
 
   // Final post-write integrity verification (must pass 90/90 blocks!)
   const verify = validateBb2Copy(out, base);
+
   if (!verify.valid) {
     throw new Error(`Post-sort integrity check failed (${verify.blocksOk}/90 blocks valid). Export aborted.`);
   }
 
   // Verify exact non-empty PK5 record count conservation
   let nonEmptyOut = 0;
+
   for (let bi = 0; bi < TOTAL_BOXES; bi++) {
     const boff = boxDataOffset(base, bi);
+
     for (let si = 0; si < SLOTS_PER_BOX; si++) {
       const soff = boff + si * PK5_BOX_SIZE;
+
       for (let k = 0; k < PK5_BOX_SIZE; k++) {
-        if (out[soff + k] !== 0) { nonEmptyOut++; break; }
+        if (out[soff + k] !== 0) {
+          nonEmptyOut++;
+          break;
+        }
       }
     }
   }
+
   if (nonEmptyOut !== plan.totalMonsAndEggs) {
     throw new Error(`Record count mismatch (${nonEmptyOut} vs ${plan.totalMonsAndEggs}). Export aborted.`);
   }
