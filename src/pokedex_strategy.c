@@ -193,6 +193,11 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 #define MEGA_TABLE_END_OFS   8586u   // 0x218A (135 x 18-byte records)
 #define TML1_FILE_IDX        1687u
 #define ICON_PLTT_DAT_ID     33u
+#define ICON_MAIN_PAL_OFS    0x40u  // byte offset passed to PLTT_RegisterEx for MAIN OBJ
+#define ICON_MAIN_PAL_COLORS (3u * 16u)
+#define ICON_NCLR_DATA_OFS   0x28u  // RLCN header + TTLP section header (uncompressed)
+#define MAIN_OBJ_PLTT_VRAM   ((volatile uint16_t*)0x05000200u)
+#define BLEND_PLANE_OBJ      0x10u
 #define ICON_CELL_DAT_ID     61u     // mapping mode 2 (OBJ_1D_64K), center-anchored (-16, -8)
 #define ICON_ANIM_DAT_ID     64u
 
@@ -435,7 +440,10 @@ typedef struct {
     uint8_t  evo_modal;      // 1 when full-screen Top EVOLUTIONS browser is open (for 3+ branch lines like Eevee)
     uint8_t  evo_modal_top;  // Top visible scroll index inside EVOLUTIONS browser
     uint8_t  info_page;      // 0=Combat Overview (Stats/Abilities/Weak/Evo), 1=Matchups & Details (SELECT toggle)
-    uint8_t  btm_icons_defer; // 1 while MOVES is fading in so bottom OAM icons never float over black
+    uint8_t  btm_icons_defer; // 1 until the MAIN icon palette has been darkened to the page's blend level
+    uint8_t  icon_colors_ok;  // 1 once icon_colors holds the source NCLR colors
+    int16_t  icon_ev;         // Blend EV last written into the MAIN icon palette (-1 = never)
+    uint16_t icon_colors[ICON_MAIN_PAL_COLORS];
     // Native BW2 GFL_CLACT sprite handles for official a/0/8/2 Type & Category icons
     uint32_t pltt_sub;
     uint32_t pltt_main;
@@ -921,8 +929,19 @@ static void setup_icon_resources(void) {
 
     // MAIN (Bottom Screen, vramType = 0) palette + 3 static Category CGRs (Status / Physical / Special)
     if (s_is_moves_tab) {
-        s_dex.pltt_main = DEX_CLGRP_PLTT_RegisterEx(s_dex.arc_icons, ICON_PLTT_DAT_ID, 0u, 0x40u, 0u, 3u, s_dex.heap_id);
+        s_dex.pltt_main = DEX_CLGRP_PLTT_RegisterEx(s_dex.arc_icons, ICON_PLTT_DAT_ID, 0u, ICON_MAIN_PAL_OFS, 0u, 3u, s_dex.heap_id);
         if (s_dex.pltt_main != CLGRP_INVALID) {
+            // Keep the source colors so tab fades can darken only these palettes
+            // (the touch bar shares MAIN OBJ and must stay lit).
+            uint8_t hdr[ICON_NCLR_DATA_OFS];
+            DEX_ArcLoadDataOfs(s_dex.arc_icons, ICON_PLTT_DAT_ID, 0u, sizeof(hdr), hdr);
+            if (hdr[0x10] == 'T' && hdr[0x11] == 'T' && hdr[0x12] == 'L' && hdr[0x13] == 'P' &&
+                hdr[0x24] == 0x10u && hdr[0x25] == 0u && hdr[0x26] == 0u && hdr[0x27] == 0u) {
+                DEX_ArcLoadDataOfs(s_dex.arc_icons, ICON_PLTT_DAT_ID, ICON_NCLR_DATA_OFS,
+                                   sizeof(s_dex.icon_colors), s_dex.icon_colors);
+                s_dex.icon_colors_ok = 1u;
+            }
+            s_dex.icon_ev = -1;
             for (uint32_t c = 0u; c < 3u; c++) {
                 uint32_t dat_id = DEX_CatIcon_GetCgrDatId(c);
                 s_dex.cat_cgr_main[c] = DEX_CLGRP_CGR_Register(s_dex.arc_icons, dat_id, 0u, 0u, s_dex.heap_id);
@@ -3843,7 +3862,8 @@ void c_hook_dex_info_init(void* common_work, void* tab_work, void* param) {
             sub_fade[0] |= 0x10u;
         }
     }
-    // Defer showing bottom MOVES OAM icons until fade-in finishes (first active frame of info_keys)
+    // Hide bottom MOVES OAM icons until their palette matches the page fade
+    // (first Blend_Update sync, or the first active frame as a fallback).
     s_dex.btm_icons_defer = s_is_moves_tab ? 1u : 0u;
 
     s_dex.active = 1u;
@@ -4092,14 +4112,51 @@ __attribute__((used))
 void c_hook_dex_info_start_out(uint32_t* main_fade, uint32_t exit_kind) {
     // OV298 commits the transition here, after touch or key input resolves.
     // Only Close/Return also dismiss the navigation sprites on MAIN OBJ.
+    // Tab switches keep MAIN OBJ out of the hardware fade (the touch bar
+    // stays lit) and darken the icon palettes in c_hook_dex_info_sync_icons.
     if (s_dex.active && s_is_moves_tab) {
         if (exit_kind == 2u) {
-            main_fade[0] |= 0x10u;
-        } else {
+            main_fade[0] |= BLEND_PLANE_OBJ;
+        } else if (!s_dex.icon_colors_ok) {
             set_btm_icons_visible(0u);
         }
     }
     DEX_OV298_BlendStartOut(main_fade);
+}
+
+// Runs right after OV298's per-frame Blend_Update on the Info/Moves page.
+// main_fade = {plane1, plane2, ev, step, wait}; ev 16 = lit, 0 = black.
+__attribute__((used))
+void c_hook_dex_info_sync_icons(const uint32_t* main_fade) {
+    if (!s_dex.active || !s_is_moves_tab || !s_dex.icon_colors_ok ||
+        s_dex.pltt_main == CLGRP_INVALID || !main_fade) {
+        return;
+    }
+    // Closing the whole screen fades MAIN OBJ in hardware; darkening the
+    // palette as well would fade the icons twice.
+    if (main_fade[0] & BLEND_PLANE_OBJ) return;
+
+    int32_t ev = (int32_t)main_fade[2];
+    if (ev < 0) ev = 0;
+    if (ev > 16) ev = 16;
+    if (ev != s_dex.icon_ev) {
+        // Same math as the hardware brightness-down blend (EVY = 16 - ev).
+        uint32_t evy = 16u - (uint32_t)ev;
+        volatile uint16_t* dst = MAIN_OBJ_PLTT_VRAM + (ICON_MAIN_PAL_OFS / 2u);
+        for (uint32_t i = 0u; i < ICON_MAIN_PAL_COLORS; i++) {
+            uint32_t c = s_dex.icon_colors[i];
+            uint32_t r = c & 31u, g = (c >> 5) & 31u, b = (c >> 10) & 31u;
+            r -= (r * evy) >> 4;
+            g -= (g * evy) >> 4;
+            b -= (b * evy) >> 4;
+            dst[i] = (uint16_t)(r | (g << 5) | (b << 10));
+        }
+        s_dex.icon_ev = (int16_t)ev;
+    }
+    if (s_dex.btm_icons_defer) {
+        s_dex.btm_icons_defer = 0u;
+        set_btm_icons_visible(1u);
+    }
 }
 
 __attribute__((used))
