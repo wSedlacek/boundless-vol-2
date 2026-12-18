@@ -380,8 +380,11 @@ export function mountGuideEngine() {
     if (rectBottom > anchorCutoff) {
       return false;
     }
-    // Measured guide slots preserve their footprint. Prepare the preceding
-    // cards before an upward gesture, including while the reader is at rest.
+    // A measured slot can differ from the final card by a fraction of a
+    // pixel. Keep preceding slots reserved during a deep-link landing.
+    // The first scroll input releases the anchor and resumes mounting.
+    if (_activeAnchor?.isBoot && _activeAnchor.token === _anchorJumpToken && performance.now() < _activeAnchor.until)
+      return true;
     if (appState.view === 'guide' && !_isAnchorScrolling && !_isBootHydrating && !_activeAnchor?.painting) {
       return _scrollDir > 0 && _isFastScrolling;
     }
@@ -3172,7 +3175,7 @@ export function mountGuideEngine() {
       root.classList.add('[overflow-anchor:none]');
       setTimeout(() => root.classList.remove('[overflow-anchor:none]'), 1400);
     }
-    _activeAnchor = { el, opts: o, token, until: performance.now() + 1400 };
+    _activeAnchor = { el, opts: o, token, isBoot, until: performance.now() + 1400 };
     if (o.milestone) {
       const anchor = _activeAnchor;
       anchor.painting = true;
@@ -3247,13 +3250,11 @@ export function mountGuideEngine() {
             _finishBootHashReveal();
           });
         });
-      } else if (!o.milestone) {
-        // The scroll listener updates milestone progress. Reading layout
-        // immediately after a distant scroll forces a second layout in WebKit.
-        _pinActiveAnchor();
-        if (window._refreshJourneyBar) {
-          window._refreshJourneyBar(true);
-        }
+      } else {
+        if (!o.milestone) _pinActiveAnchor();
+        // The scroll event can arrive a frame after a continuous guide jump.
+        // Paged milestones already refresh the track in selectGuidePage.
+        if (!o.milestone || !guidePages) window._refreshJourneyBar?.(true);
       }
       // One double-rAF check + one late catch  -  not a 3-beat jump cascade.
       requestAnimationFrame(() => {
@@ -10814,7 +10815,6 @@ export function mountGuideEngine() {
             staged.delete(chapter);
           }
           cancelIntent();
-          // The scroll listener updates the track at the committed position.
           if (typeof scrollToAnchor === 'function') {
             scrollToAnchor(id, {
               milestone: true,
