@@ -1,5 +1,5 @@
 // Run against the production build. Route markers keep this matrix in sync with the router.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { auditAnchors } from './anchor-audit.mjs';
 import { preview } from 'vite-plus';
@@ -82,7 +82,26 @@ async function measure({ path, menu, direct }) {
   return [...issues].slice(0, 5);
 }
 
-const server = process.argv[2] ? null : await preview({ preview: { host: '127.0.0.1', port: 0 } });
+// Reproduce a response split between the header markup and its measurement script.
+const splitHeader = {
+  name: 'audit-streamed-header',
+  configurePreviewServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url !== '/' || !req.headers['x-audit-split-header']) return next();
+      const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+      const header = html.indexOf('id="site-header"');
+      const end = html.indexOf('</header>', header);
+      if (header < 0 || end < 0) throw new Error('Missing server-rendered header');
+      const cut = end + '</header>'.length;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.write(html.slice(0, cut));
+      setTimeout(() => res.end(html.slice(cut)), 300);
+    });
+  },
+};
+const server = process.argv[2]
+  ? null
+  : await preview({ plugins: [splitHeader], preview: { host: '127.0.0.1', port: 0 } });
 const baseURL = process.argv[2] || `http://127.0.0.1:${server.httpServer.address().port}`;
 const browser = await chromium.launch();
 try {

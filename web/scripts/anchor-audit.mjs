@@ -55,7 +55,12 @@ function watchLanding() {
             Math.abs(box.left - preview.left) > 1 ||
             Math.abs(box.height - preview.height) > 1)
         ) {
-          issues.add('chapter preview did not match landing');
+          issues.add(
+            'chapter preview did not match landing ' +
+              [preview.left, preview.top, preview.height] +
+              ' → ' +
+              [box.left, box.top, box.height],
+          );
         }
         if (!first && preview && [...content.querySelectorAll('img')].some((img) => !img.complete)) {
           issues.add('chapter portraits still loading at reveal');
@@ -89,7 +94,14 @@ export async function auditAnchors(page) {
     { times: 1 },
   );
   for (const path of ['/#ch-9', 'reload', '/#zone-326', '/#boss-elesa', 'reload']) {
-    if (path === 'reload') await page.reload();
+    if (path === 'reload' && page.url().endsWith('#ch-9')) {
+      await page.setExtraHTTPHeaders({ 'x-audit-split-header': '1' });
+      try {
+        await page.reload();
+      } finally {
+        await page.setExtraHTTPHeaders({});
+      }
+    } else if (path === 'reload') await page.reload();
     else {
       if (path !== '/#ch-9') await page.goto('about:blank');
       await page.goto(path);

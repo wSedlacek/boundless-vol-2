@@ -30,8 +30,9 @@ export default [
     'html[data-ssr-hash="1"] #ssr-shell #view-guide, html[data-boot-hash="1"] #view-guide, html[data-boot-hash="1"] #view-ref, html:is([data-ssr-hash="1"], [data-boot-hash="1"]) .footer',
     'invisible',
   ],
+  // A streamed header can exist before its script has measured the actual offset.
   ['html:is([data-ssr-hash="1"], [data-boot-hash="1"]) #chapter-loading', 'flex'],
-  ['html[data-ssr-hash="1"]:not(:has(#site-header)) #chapter-loading', 'invisible'],
+  ['html[data-ssr-hash="1"]:not([data-header-measured]) #chapter-loading', 'hidden!'],
   ['#chapter-loading.page-shell', 'max-w-[1260px] p-0 bottom-0 overflow-hidden'],
   ['#chapter-loading .chapter', 'pt-0 border-0'],
   ['html[data-boot-hash="1"] .journey-track, #ssr-shell .journey-track.is-ready', 'opacity-100 transition-none'],

@@ -136,6 +136,7 @@ delete document.documentElement.dataset['ssrSkip'];
 delete document.documentElement.dataset['syncBoot'];
 
 delete document.documentElement.dataset['ssrHash'];
+delete document.documentElement.dataset['headerMeasured'];
 
 // Keep the measured endpoints through the shell handoff, before the first scroll event.
 if (bootTrack && isDeepGuideBoot) {
