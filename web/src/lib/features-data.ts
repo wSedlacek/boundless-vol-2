@@ -113,7 +113,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'Options',
         blurb: 'Play battle animations at double speed.',
         details:
-          'Fast Battles keeps movement in the field at normal speed. You can leave text and bar animations unchanged.',
+          'Battle animations play at double speed, and walking around stays at normal speed. Instant UI still controls text and the HP and EXP bars.',
       },
       {
         id: 'quick-save',
@@ -199,14 +199,6 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         guideLabel: 'Trainer’s School',
       },
       {
-        id: 'iv-ev',
-        name: 'IV and EV Viewer',
-        layer: 'enhanced',
-        badge: 'Summary',
-        blurb: 'Check your Pokémon’s IVs and EVs.',
-        details: 'Press L or R on the Summary screen to inspect individual values and effort values.',
-      },
-      {
         id: 'redux-ai',
         name: 'Redux AI',
         layer: 'enhanced',
@@ -234,14 +226,6 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
           'Browse by habitat or National number. The five tabs include live base stats, move lists, and entries for Mega and regional forms.',
       },
       {
-        id: 'overworld-encounters',
-        name: 'Overworld Encounters',
-        layer: 'enhanced',
-        badge: 'Field',
-        blurb: 'Spot roaming wild Pokémon in tall grass.',
-        details: 'Bumping into a roaming Pokémon starts a battle. You can toggle these encounters in Options.',
-      },
-      {
         id: 'complete-ost',
         name: 'Complete OST',
         layer: 'enhanced',
@@ -250,13 +234,12 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         details: 'The expanded soundtrack adds themes for trainer fights and legendary Pokémon encounters.',
       },
       {
-        id: 'definitive-moves',
-        name: 'Definitive Moves',
+        id: 'overworld-encounters',
+        name: 'Overworld Encounters',
         layer: 'enhanced',
-        badge: '142 moves',
-        blurb: 'Use modern moves with their own animations.',
-        details:
-          'Pokémon can learn the added moves through level-up learnsets and TMs while Enhanced keeps the original trainer and encounter balance.',
+        badge: 'Field',
+        blurb: 'Spot roaming wild Pokémon in tall grass.',
+        details: 'Bumping into a roaming Pokémon starts a battle. You can toggle these encounters in Options.',
       },
       {
         id: 'aggressive-overworld',
@@ -282,18 +265,6 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         details:
           '122-area first-encounter catch lock, permadeath (no Center/whiteout/PC healing or Revive items), forced nicknames, and a whiteout game-over menu (A continue / START title). Optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav area counting. Set battle style still follows Difficulty when Redux is installed.',
         tags: ['Permadeath', 'Nicknames', 'Dupes'],
-      },
-      {
-        id: 'cia-patcher',
-        name: 'In-Browser 3DS CIA / NDS Patcher',
-        layer: 'enhanced',
-        badge: 'Client-side',
-        blurb: 'Patch a clean Black 2 dump to Enhanced or Redux .nds / New 3DS .cia entirely in your browser.',
-        details:
-          'VCDIFF chunks download to the client; zero ROMs are hosted by the site. Supply your own legal dump, apply the Boundless Enhanced / Redux patch locally, and install via FBI or your preferred DS loader.',
-        tags: ['CIA', 'VCDIFF', 'NDS'],
-        guideHref: 'vol-patcher',
-        guideLabel: 'Open Patcher',
       },
     ],
   },

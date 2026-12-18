@@ -13,7 +13,7 @@
 | **Verification Model** | Human-driven iterative playtesting (100+ saves in Yellow; veteran + blind tester waves; Crystal v1.1–v1.3 post-launch balance patches). | Automated 13-Law compiler & validator (`validate_redux.py`, `verify_rom.py`) across 1,139 trainers, 219 encounter tables, 532 evo edges, 128 Megas. |
 | **Difficulty Architecture** | **Normal** = classic rules (Shift/Set, bag items, no caps) + better teams; **Hard** = Set + No Items + Caps on *identical* teams; **Hardcore** = Hard + Permadeath. | **Easy** = Caps OFF, Shift/Set, Bag Items ON, `0 IV / 0 EV / Neutral`; **Normal** = Caps ON, **Forced Set**, **No Bag Items**, organic mid-tier IVs/EVs; **Challenge** = Caps ON, Forced Set, No Bag Items, 18 dedicated `+1`-slot boss teams + `31 IV / 508 EV`. |
 | **Combat Fairness & RNG** | Keeps select iconic RNG spice (Sheer Cold Walrein, Double Team + Octazooka Kingdra, BrightPowder Crobat, Quick Claw Aggron/Blissey). | **Strict Zero RNG Robbery (`Law 3`)** — 0 BrightPowder, Quick Claw, King's Rock, Double Team, Minimize, or OHKO moves on AI trainers. |
-| **Information Transparency** | **Self-contained in-game Pokédex** (stats, learnsets, TMs, evos, encounter %) + **in-game Summary IV/EV/HP viewer**; minimal external docs needed. | **In-battle HUD** (`Battle Scan` + `Battle Info HUD` dual-type badges/effectiveness pills) + **native in-game Strategy Guide Pokédex** (`OV 302`/`OV 298`: live base stats, abilities, type chart, interactive evolutions, 4-tab `MOVES` inspector, curated Mega/Regional entries) + **native-BW2 DexNav** + **Svelte 5 PWA (`web/`)**; still lacks an in-game read-only Summary IV/EV/HP viewer. |
+| **Information Transparency** | **Self-contained in-game Pokédex** (stats, learnsets, TMs, evos, encounter %) + **in-game Summary IV/EV/HP viewer**; minimal external docs needed. | **In-battle HUD** (`Battle Scan` + `Battle Info HUD` dual-type badges/effectiveness pills) + **native in-game Strategy Guide Pokédex** (`OV 302`/`OV 298`: live base stats, abilities, type chart, interactive evolutions, 4-tab `MOVES` inspector, curated Mega/Regional entries) + **native-BW2 DexNav** + **Svelte 5 PWA (`web/`)**. |
 | **Story & World Polish** | **Flagship strength** — Giovanni Radio Tower payoff, 2-part Oak→Mew arc, Maxie/Mt. Pyre/May/Wally/Wallace rewrites, full XY character/Team Flare/Diantha/*Legends: Z-A* overhaul. | Light narrative touch — 19 tactical Gym/League briefings (`a/0/0/3`) & story-incompetent Bianca (`Law 12c`); main Unova/Johto/cameo scripts largely untouched. |
 | **Postgame Facilities** | Dedicated overhauls of **Battle Tower** (themed Lv 10–100 floors), **Trainer Hill**, **Battle Frontier** (Doubles Symbols, less RNG), **Battle Chateau**, and **Super Maison**. | Massive **Johto second region + 12 Multiverse Superbosses + Red**, while BW2's native **PWT / Battle Subway / Black Tower** remain largely untouched. |
 
@@ -41,11 +41,9 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
   - If a player beats Morty (`jb = 3`, cap **`72`**) and heads **East first**, they must fight `Pryce (75)` capped at **72** and `Clair (78)` capped at **74**—then loop back to `Falkner (72)` while overleveled at **75**!
 - **Actionable Fix:** Since we already intercept trainer party construction in `src/payload.c` (`Hook_TrainerParty_Difficulty`), dynamically scale Act II Johto Gym Leaders' team levels (and optionally 1 slot/item tier) to match `kJohtoReduxCaps[jb]` regardless of branch order—making Act II *genuinely* nonlinear without breaking level caps.
 
-#### 2. Add an In-Game Read-Only Summary IV / EV / Hidden Power Viewer
-- **Legacy Inspiration:** Crystal v1.2, Yellow, Emerald, and X & Y Legacy all treat **zero-alt-tab self-sufficiency** as a core pillar (Summary IV/EV/HP toggle + utility Pokédex showing stats, learnsets, TMs, and evolutions).
-- **Current State & Remaining Gap in Redux:** We have already solved the Pokédex half natively via the **in-game Strategy Guide Pokédex** (`OV 302`/`OV 298`: live base stats, catch rate, abilities, weaknesses/resistances, Training & Breeding info, interactive evolutions, and 4-tab `MOVES` inspector) and **native-BW2 DexNav UI** (`a/2/9/6[58..59]`). Layer 1 rightly excludes Definitive Edition's *EV/IV editor*, **but a read-only Summary screen viewer for your own party's IVs, EVs, and Hidden Power type is pure QoL, not cheating**.
-- **Actionable Fix:**
-  - Add a **read-only Summary screen toggle** (e.g., hold `L`/`R` or `SELECT` on the Stats page to view **IVs, EVs, and Hidden Power type**).
+#### 2. Show Hidden Power type on the Summary screen
+- **Legacy inspiration:** Crystal v1.2, Yellow, Emerald, and X & Y Legacy show Hidden Power type in-game.
+- **Proposed change:** Show the type on the Stats page so players can check it before teaching the move.
 
 #### 3. Resolve the Normal Mode Accessibility Cliff
 - **Legacy Inspiration:** All four Legacy games keep **Normal Mode** on classic Pokémon rules (Shift/Set choice, bag items allowed, no forced cap) and reserve Forced Set + No Items + Level Caps for **Hard Mode**.
@@ -108,7 +106,7 @@ Preserve these clear advantages—do not dilute them when borrowing Legacy lesso
 | # | Upgrade | Layer | Effort | Impact | Legacy Precedent |
 |---|---|---|---:|---:|---|
 | 1 | **Dynamic level scaling for nonlinear Johto Act II Gyms** (aligning with `kJohtoReduxCaps[jb]`) | Layer 1 + 2 | Medium | **Very High** | Crystal Badges 5–7, Yellow Badges 4–6 |
-| 2 | **Read-only Summary IV / EV / Hidden Power viewer** *(Pokédex Strategy UI ✅ shipped)* | Layer 1 | Medium | **High** | Crystal v1.2, Yellow, Emerald, XY |
+| 2 | **Hidden Power type on Summary** *(Pokédex Strategy UI ✅ shipped)* | Layer 1 | Medium | **High** | Crystal v1.2, Yellow, Emerald, XY |
 | 3 | **Re-evaluate Normal Mode Forced Set / No-Items cliff** | Layer 1 | Low | **High** | All 4 Legacy games |
 | 4 | **Blind-test & reconcile Burgh Lv 24 `Mega Scizor` vs. Mega Ring timing** | Layer 2 | Low | **High** | XY Korrina (Lv 30, no Mega) → Ramos (Gym 4) |
 | 5 | **Declutter Standard Marts (move bulk TMs/Shards to specialty clerks)** | Layer 2 | Low | **High** | Yellow / Emerald thematic TM shops |

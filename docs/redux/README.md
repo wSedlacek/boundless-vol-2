@@ -16,7 +16,7 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md)** · soft vs hard EXP: [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md). AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md) · fair-fight note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md). How dossiers should show AI: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
 
 - **Mid-Run Switching:** Stepping up from Easy safely pauses EXP on over-capped Pokémon until your next badge; stepping down to Easy immediately lifts caps and unlocks Shift/Bag.
-- **Built-In QoL Controls:** Press **L/R** on the Summary screen to inspect IVs/EVs, hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**. IV/EV viewer by mode: [STAT_VIEWER_BY_MODE.md](STAT_VIEWER_BY_MODE.md).
+- **Built-In QoL Controls:** Hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
 
 ## Progression, Level Caps & Field Unlocks
 
@@ -51,7 +51,6 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 - [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md) — Edge vs RR soft vs Run & Bun hard EXP
 - [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) — Cap vs boss ace expectations
 - [CAP_UX_PROPOSALS.md](CAP_UX_PROPOSALS.md) — Visible cap / candy-to-cap / toggle-safety proposals (**not shipped**)
-- [STAT_VIEWER_BY_MODE.md](STAT_VIEWER_BY_MODE.md) — Summary IV/EV + Battle Scan by mode
 - [GYM_GUIDE_TIPS_PROPOSAL.md](GYM_GUIDE_TIPS_PROPOSAL.md) — De-spoiler Gym Guide template
 - Battle AI FAQ (player): [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md)
 - Boss dossier AI notes: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md)
