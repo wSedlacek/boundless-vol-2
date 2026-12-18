@@ -4298,6 +4298,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(
                     f"[Law 10c DS Textbox] dialogue_hints { _dh10c.get('bank_id') }:{ _dh10c.get('line_id') } line exceeds 40 visible chars ({len(_vis10c)}): {_vis10c!r}"
                 )
+        # A box holds two lines: [SCROLL] waits and scrolls the box up a line, so it only belongs before a
+        # third line. After a box's first line it pushes that line out before the second is shown.
+        for _pg10c in _t10c.split('[PAGE]'):
+            _pg10c = _pg10c.lstrip('\n')
+            if '[SCROLL]' in _pg10c and '\n' not in _pg10c.split('[SCROLL]', 1)[0]:
+                errors.append(
+                    f"[Law 10c DS Textbox] dialogue_hints { _dh10c.get('bank_id') }:{ _dh10c.get('line_id') } scrolls after a box's first line (join the first two lines with \\n): {_pg10c[:50]!r}"
+                )
 
     # Law 4g (Encoder Format-Flag Fidelity): never allow a trainer with held items to have format_flag not in (2, 3)
     for _t4g in all_trainers:

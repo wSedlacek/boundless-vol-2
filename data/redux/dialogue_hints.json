@@ -5,171 +5,171 @@
       "gym": "Aspertia City Gym (Cheren)",
       "bank_id": 171,
       "line_id": 22,
-      "text": "Cheren uses Work Up to hit harder.[SCROLL]\nDon't give him a quiet turn![PAGE]\nBring a Fighting attack or Taunt can[SCROLL]\nstop him getting started.[PAGE]\nTry Floccesy Ranch if you need a new[SCROLL]\npartner."
+      "text": "Cheren uses Work Up to hit harder.\nDon't give him a quiet turn![PAGE]\nBring a Fighting attack or Taunt can\nstop him getting started.[PAGE]\nTry Floccesy Ranch if you need a new\npartner."
     },
     {
       "gym": "Virbank City Gym (Roxie)",
       "bank_id": 181,
       "line_id": 1,
-      "text": "Roxie leaves Toxic Spikes at your[SCROLL]\nfeet. Poison makes Venoshock sting[SCROLL]\ntwice as much![PAGE]\nSend in a grounded Poison type to soak[SCROLL]\nup the spikes. A Pecha Berry cures[SCROLL]\npoison once."
+      "text": "Roxie leaves Toxic Spikes at your\nfeet. Poison makes Venoshock sting[SCROLL]\ntwice as much![PAGE]\nSend in a grounded Poison type to soak\nup the spikes. A Pecha Berry cures[SCROLL]\npoison once."
     },
     {
       "gym": "Castelia City Gym (Burgh)",
       "bank_id": 35,
       "line_id": 6,
-      "text": "Climb through the cocoons to reach[SCROLL]\nBurgh. Sticky Web slows newcomers.[PAGE]\nClear the web or send in a flier. Save[SCROLL]\na Fire attack for Mega Scizor!"
+      "text": "Climb through the cocoons to reach\nBurgh. Sticky Web slows newcomers.[PAGE]\nClear the web or send in a flier. Save\na Fire attack for Mega Scizor!"
     },
     {
       "gym": "Nimbasa City Gym (Elesa)",
       "bank_id": 73,
       "line_id": 20,
-      "text": "Follow the catwalk to Elesa.[PAGE]\nVolt Switch lets her hit you and[SCROLL]\nslip away. A Ground type can break[SCROLL]\nthe chain. Watch for coverage!"
+      "text": "Follow the catwalk to Elesa.[PAGE]\nVolt Switch lets her hit you and\nslip away. A Ground type can break[SCROLL]\nthe chain. Watch for coverage!"
     },
     {
       "gym": "Driftveil City Gym (Clay)",
       "bank_id": 108,
       "line_id": 22,
-      "text": "Clay likes a Sandstorm. His ace gets[SCROLL]\nfaster in the sand![PAGE]\nChange the weather or bring a Water[SCROLL]\nattack that strikes first."
+      "text": "Clay likes a Sandstorm. His ace gets\nfaster in the sand![PAGE]\nChange the weather or bring a Water\nattack that strikes first."
     },
     {
       "gym": "Mistralton City Gym (Skyla)",
       "bank_id": 127,
       "line_id": 8,
-      "text": "Hide behind the walls when the wind[SCROLL]\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the[SCROLL]\nwind. Rock attacks help too!"
+      "text": "Hide behind the walls when the wind\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the\nwind. Rock attacks help too!"
     },
     {
       "gym": "Mistralton City Gym (Skyla - alt line)",
       "bank_id": 127,
       "line_id": 9,
-      "text": "Hide behind the walls when the wind[SCROLL]\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the[SCROLL]\nwind. Rock attacks help too!"
+      "text": "Hide behind the walls when the wind\npicks up. Skyla uses Tailwind to race[SCROLL]\nahead.[PAGE]\nSlow her team down or stall out the\nwind. Rock attacks help too!"
     },
     {
       "gym": "Opelucid City Gym (Drayden)",
       "bank_id": 140,
       "line_id": 21,
-      "text": "Ride the dragon's head up to Drayden.[SCROLL]\nHis Haxorus can build speed and power.[PAGE]\nKeep the pressure on. Save an Ice[SCROLL]\nattack or a Fairy type for the climb."
+      "text": "Ride the dragon's head up to Drayden.\nHis Haxorus can build speed and power.[PAGE]\nKeep the pressure on. Save an Ice\nattack or a Fairy type for the climb."
     },
     {
       "gym": "Humilau City Gym (Marlon)",
       "bank_id": 190,
       "line_id": 10,
-      "text": "Hop across the lily pads to Marlon.[SCROLL]\nRain speeds up his swimmers and powers[SCROLL]\nup Water attacks.[PAGE]\nChange the weather or bring a sturdy[SCROLL]\nGrass type. Keep an eye out for Ice[SCROLL]\nattacks!"
+      "text": "Hop across the lily pads to Marlon.\nRain speeds up his swimmers and powers[SCROLL]\nup Water attacks.[PAGE]\nChange the weather or bring a sturdy\nGrass type. Keep an eye out for Ice[SCROLL]\nattacks!"
     },
     {
       "gym": "Violet City Gym (Falkner)",
       "bank_id": 783,
       "line_id": 1,
-      "text": "Falkner rides a Tailwind. Wait out the[SCROLL]\ngusts behind a sturdy defender.[PAGE]\nElectric attacks trouble his fliers.[SCROLL]\nHave a second plan for Ground types."
+      "text": "Falkner rides a Tailwind. Wait out the\ngusts behind a sturdy defender.[PAGE]\nElectric attacks trouble his fliers.\nHave a second plan for Ground types."
     },
     {
       "gym": "Azalea Town Gym (Bugsy)",
       "bank_id": 798,
       "line_id": 0,
-      "text": "Bugsy likes to switch attackers to[SCROLL]\nkeep you guessing.[PAGE]\nSave a Fire attack for Mega Scizor. A[SCROLL]\nrocky field punishes every switch."
+      "text": "Bugsy likes to switch attackers to\nkeep you guessing.[PAGE]\nSave a Fire attack for Mega Scizor. A\nrocky field punishes every switch."
     },
     {
       "gym": "Goldenrod City Gym (Whitney)",
       "bank_id": 819,
       "line_id": 8,
-      "text": "Whitney can wear you down while you[SCROLL]\ntry to get past Miltank.[PAGE]\nBring Fighting attacks and keep a[SCROLL]\nSteel type ready for her Fairies."
+      "text": "Whitney can wear you down while you\ntry to get past Miltank.[PAGE]\nBring Fighting attacks and keep a\nSteel type ready for her Fairies."
     },
     {
       "gym": "Ecruteak City Gym (Morty)",
       "bank_id": 771,
       "line_id": 7,
-      "text": "Morty likes to disrupt your plans[SCROLL]\nbefore Gengar takes the stage.[PAGE]\nDark attacks help. A quick strike can[SCROLL]\nfinish a fast Ghost."
+      "text": "Morty likes to disrupt your plans\nbefore Gengar takes the stage.[PAGE]\nDark attacks help. A quick strike can\nfinish a fast Ghost."
     },
     {
       "gym": "Cianwood City Gym (Chuck)",
       "bank_id": 754,
       "line_id": 2,
-      "text": "Chuck hits hard with Fighting moves[SCROLL]\nfrom both sides.[PAGE]\nOne tough defender may not be enough.[SCROLL]\nBring a flier and a Fairy type."
+      "text": "Chuck hits hard with Fighting moves\nfrom both sides.[PAGE]\nOne tough defender may not be enough.\nBring a flier and a Fairy type."
     },
     {
       "gym": "Olivine City Gym (Jasmine)",
       "bank_id": 749,
       "line_id": 9,
-      "text": "Jasmine's Magnezone floats on[SCROLL]\nan Air Balloon.[PAGE]\nPop the balloon with a hit first. Save[SCROLL]\na special Water attack for Steelix."
+      "text": "Jasmine's Magnezone floats on\nan Air Balloon.[PAGE]\nPop the balloon with a hit first. Save\na special Water attack for Steelix."
     },
     {
       "gym": "Blackthorn City Gym (Clair)",
       "bank_id": 845,
       "line_id": 0,
-      "text": "Clair's Dragons carry berries that[SCROLL]\nsoften a hard hit. Watch Kingdra![PAGE]\nTry a Fairy attack, but keep an answer[SCROLL]\nfor Poison types in reserve."
+      "text": "Clair's Dragons carry berries that\nsoften a hard hit. Watch Kingdra![PAGE]\nTry a Fairy attack, but keep an answer\nfor Poison types in reserve."
     },
     {
       "gym": "Mahogany Town Gym (Pryce)",
       "bank_id": 835,
       "line_id": 0,
-      "text": "Pryce calls in snow with Abomasnow.[SCROLL]\nHis team can race ahead in it.[PAGE]\nChange the weather early. Keep a Fire[SCROLL]\nor Steel attack ready."
+      "text": "Pryce calls in snow with Abomasnow.\nHis team can race ahead in it.[PAGE]\nChange the weather early. Keep a Fire\nor Steel attack ready."
     },
     {
       "gym": "Unova Pokémon League Lobby (Elite Four & Iris)",
       "bank_id": 165,
       "line_id": 1,
-      "text": "The Elite Four test four pillars:[SCROLL]\nShauntal's Ghosts, Grimsley's Dark[SCROLL]\npivots, Marshal's Fighting bruisers,[SCROLL]\nand Caitlin's Psychic setup--before[SCROLL]\nChampion Iris's Dragons![PAGE]\nRead the central plaza statue for[SCROLL]\nper-room briefings, stock unlimited[SCROLL]\nEvo Stones and Ether at the Lobby Mart,[SCROLL]\nand note post-Champ Unova rematches[SCROLL]\nscale to Lv 65-66 before Johto!"
+      "text": "The Elite Four test four pillars:\nShauntal's Ghosts, Grimsley's Dark[SCROLL]\npivots, Marshal's Fighting bruisers,[SCROLL]\nand Caitlin's Psychic setup--before[SCROLL]\nChampion Iris's Dragons![PAGE]\nRead the central plaza statue for\nper-room briefings, stock unlimited[SCROLL]\nEvo Stones and Ether at the Lobby Mart,[SCROLL]\nand note post-Champ Unova rematches[SCROLL]\nscale to Lv 65-66 before Johto!"
     },
     {
       "gym": "Unova Pokémon League Plaza Statue (Individual E4 & Iris Briefings)",
       "bank_id": 156,
       "line_id": 0,
-      "text": "Engraved on the League Statue:[PAGE]\nSW - Shauntal: Will-O-Wisp, Hex, and[SCROLL]\nMega Chandelure. Bring Dark breakers![PAGE]\nNW - Grimsley: Knock Off, Dark pivots,[SCROLL]\nand Mega Absol. Bring Fairy or Fighting![PAGE]\nSE - Marshal: Guts Conkeldurr, Fighting[SCROLL]\nbruisers, and Mega Lucario. Go Flying![PAGE]\nNE - Caitlin: Calm Mind sweepers,[SCROLL]\nMetagross, Mega Gardevoir. Bring Dark![PAGE]\nSummit - Champion Iris: Hydreigon,[SCROLL]\nMega Salamence, and Sash Haxorus![SCROLL]\nPrep Fairy, Ice, and priority moves!"
+      "text": "Engraved on the League Statue:[PAGE]\nSW - Shauntal: Will-O-Wisp, Hex, and\nMega Chandelure. Bring Dark breakers![PAGE]\nNW - Grimsley: Knock Off, Dark pivots,\nand Mega Absol. Bring Fairy or Fighting![PAGE]\nSE - Marshal: Guts Conkeldurr, Fighting\nbruisers, and Mega Lucario. Go Flying![PAGE]\nNE - Caitlin: Calm Mind sweepers,\nMetagross, Mega Gardevoir. Bring Dark![PAGE]\nSummit - Champion Iris: Hydreigon,\nMega Salamence, and Sash Haxorus![SCROLL]\nPrep Fairy, Ice, and priority moves!"
     },
     {
       "gym": "Cianwood Gym Leader Intro (Chuck - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 760,
       "line_id": 0,
-      "text": "Chuck: Ooomph! Stopping my waterfall[SCROLL]\njust as I hit my stride?![PAGE]\nHold on--that posture! You're the new[SCROLL]\nUnova Champion who crossed the sea![PAGE]\nWahahah! Then I won't hold back a[SCROLL]\nsingle ounce of power! Let's battle!"
+      "text": "Chuck: Ooomph! Stopping my waterfall\njust as I hit my stride?![PAGE]\nHold on--that posture! You're the new\nUnova Champion who crossed the sea![PAGE]\nWahahah! Then I won't hold back a\nsingle ounce of power! Let's battle!"
     },
     {
       "gym": "Olivine Gym Leader Intro (Jasmine - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 749,
       "line_id": 2,
-      "text": "Jasmine: Thank you again for helping[SCROLL]\nAmphy at the Lighthouse, Champion...[PAGE]\nWord of your Unova League triumph[SCROLL]\nalready sailed into Olivine Harbor.[PAGE]\nI am Jasmine, master of the...clang![SCROLL]\nSteel type! Please, show me the bond[SCROLL]\nthat carried you across Unova!"
+      "text": "Jasmine: Thank you again for helping\nAmphy at the Lighthouse, Champion...[PAGE]\nWord of your Unova League triumph\nalready sailed into Olivine Harbor.[PAGE]\nI am Jasmine, master of the...clang!\nSteel type! Please, show me the bond[SCROLL]\nthat carried you across Unova!"
     },
     {
       "gym": "Ecruteak Gym Leader Intro (Morty - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 771,
       "line_id": 0,
-      "text": "Morty: Welcome to Ecruteak, Champion[SCROLL]\nof Unova. I foresaw a traveler from[SCROLL]\nacross the sea walking through our fog.[PAGE]\nHere, we train to stand worthy before[SCROLL]\nthe rainbow-hued guardian of the skies.[PAGE]\nShow me the strength that conquered[SCROLL]\nUnova's League--let our spirits clash!"
+      "text": "Morty: Welcome to Ecruteak, Champion\nof Unova. I foresaw a traveler from[SCROLL]\nacross the sea walking through our fog.[PAGE]\nHere, we train to stand worthy before\nthe rainbow-hued guardian of the skies.[PAGE]\nShow me the strength that conquered\nUnova's League--let our spirits clash!"
     },
     {
       "gym": "Violet Gym Leader Intro (Falkner - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 784,
       "line_id": 0,
-      "text": "Falkner: So you're the Unova Champion[SCROLL]\neveryone in Violet City talks about![PAGE]\nI'm Falkner! My father's cherished bird[SCROLL]\nPokémon have trained for a clash like[SCROLL]\nthis--no matter how many Johto Badges[SCROLL]\nyou hold, we'll meet you at full height!"
+      "text": "Falkner: So you're the Unova Champion\neveryone in Violet City talks about![PAGE]\nI'm Falkner! My father's cherished bird\nPokémon have trained for a clash like[SCROLL]\nthis--no matter how many Johto Badges[SCROLL]\nyou hold, we'll meet you at full height!"
     },
     {
       "gym": "Azalea Gym Leader Intro (Bugsy - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 799,
       "line_id": 0,
-      "text": "Bugsy: Whoa--Unova's Champion right[SCROLL]\nhere in Azalea Town! Burgh told me[SCROLL]\nall about your Castelia Gym battle![PAGE]\nI'm Bugsy, the walking encyclopedia of[SCROLL]\nBug-type Pokémon! Let me test my latest[SCROLL]\nresearch against a real Champion!"
+      "text": "Bugsy: Whoa--Unova's Champion right\nhere in Azalea Town! Burgh told me[SCROLL]\nall about your Castelia Gym battle![PAGE]\nI'm Bugsy, the walking encyclopedia of\nBug-type Pokémon! Let me test my latest[SCROLL]\nresearch against a real Champion!"
     },
     {
       "gym": "Goldenrod Gym Leader Intro (Whitney - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 819,
       "line_id": 0,
-      "text": "Whitney: Ooh! You're that super-famous[SCROLL]\nChampion from Unova, aren't you?![PAGE]\nHi, I'm Whitney! My Pokémon are totally[SCROLL]\ncute AND totally tough--I've been[SCROLL]\ndying to test them against a Champion![SCROLL]\nI'm warning you--I'm really good!"
+      "text": "Whitney: Ooh! You're that super-famous\nChampion from Unova, aren't you?![PAGE]\nHi, I'm Whitney! My Pokémon are totally\ncute AND totally tough--I've been[SCROLL]\ndying to test them against a Champion![SCROLL]\nI'm warning you--I'm really good!"
     },
     {
       "gym": "Mahogany Gym Leader Intro (Pryce - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 837,
       "line_id": 0,
-      "text": "Pryce: So the young Champion of Unova[SCROLL]\nhas braved Johto's winter chill.[PAGE]\nI have trained Pokémon for fifty years[SCROLL]\nthrough storms fiercer than any title.[PAGE]\nI, Pryce--the Teacher of Winter's[SCROLL]\nHarshness--shall test your resolve!"
+      "text": "Pryce: So the young Champion of Unova\nhas braved Johto's winter chill.[PAGE]\nI have trained Pokémon for fifty years\nthrough storms fiercer than any title.[PAGE]\nI, Pryce--the Teacher of Winter's\nHarshness--shall test your resolve!"
     },
     {
       "gym": "Blackthorn Gym Leader Intro (Clair - Unova Champ Reactivity)",
       "kind": "reactivity",
       "bank_id": 845,
       "line_id": 2,
-      "text": "Clair: So Unova's Champion finally[SCROLL]\nfaces Blackthorn's Dragon Master.[PAGE]\nDrayden and Iris may boast of Unova's[SCROLL]\ndragons, but Johto's Dragon Clan bows[SCROLL]\nto no one--not even the Elite Four![PAGE]\nCome! I will meet you at full power!"
+      "text": "Clair: So Unova's Champion finally\nfaces Blackthorn's Dragon Master.[PAGE]\nDrayden and Iris may boast of Unova's\ndragons, but Johto's Dragon Clan bows[SCROLL]\nto no one--not even the Elite Four![PAGE]\nCome! I will meet you at full power!"
     },
     {
       "gym": "Nimbasa Cameo Intro (Valerie - Mega Mawile Showcase)",
@@ -199,7 +199,7 @@
       "gym": "Shopping Mall Nine Cameo Intro (Diantha - Mega Gardevoir Showcase)",
       "bank_id": 562,
       "line_id": 28,
-      "text": "I'm Diantha, Champion of Kalos. Care[SCROLL]\nfor a battle?[PAGE]\nMy Diancie has a Power Herb. Meteor[SCROLL]\nBeam can fire at once! Can you shield[SCROLL]\nyourself in time?[PAGE]\nWin and I'll share a Power Herb. My[SCROLL]\nMega Gardevoir is ready!"
+      "text": "I'm Diantha, Champion of Kalos. Care\nfor a battle?[PAGE]\nMy Diancie has a Power Herb. Meteor\nBeam can fire at once! Can you shield[SCROLL]\nyourself in time?[PAGE]\nWin and I'll share a Power Herb. My\nMega Gardevoir is ready!"
     },
     {
       "gym": "Opelucid Cameo Intro (Leon - Mega Charizard G Showcase)",

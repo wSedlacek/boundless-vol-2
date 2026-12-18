@@ -2290,6 +2290,17 @@ class TestReduxGates(unittest.TestCase):
         errs_ng = self._validate_with_override('trainers_unova.json', mut_ngdp)
         self.assertTrue(any('[Law 4f Guaranteed Confusion]' in e for e in errs_ng), errs_ng)
 
+    def test_45_hint_boxes_never_scroll_after_their_first_line(self):
+        # [SCROLL] scrolls a two-line box up a line: after a box's first line it pushes that line out
+        # before the second is shown, so a box's first two lines are joined by a plain newline.
+        def mut_scroll_first(d):
+            for h in d['hints']:
+                if h.get('bank_id') == 171 and h.get('line_id') == 22:
+                    h['text'] = 'Cheren uses Work Up to hit harder.[SCROLL]\nDon\'t give him a quiet turn!'
+                    break
+        errs = self._validate_with_override('dialogue_hints.json', mut_scroll_first)
+        self.assertTrue(any("scrolls after a box's first line" in e and '171:22' in e.replace(' ', '') for e in errs), errs)
+
 
 if __name__ == '__main__':
     unittest.main()
