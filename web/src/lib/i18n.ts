@@ -176,6 +176,7 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   'nav.pokedex': { en: 'Pokédex', fr: 'Pokédex', it: 'Pokédex', es: 'Pokédex', ja: '図鑑' },
   'nav.profile': { en: 'Profile', fr: 'Profil', it: 'Profilo', es: 'Perfil', ja: 'プロフィール' },
   'nav.patcher': { en: '3DS Patcher', fr: 'Patcheur 3DS', it: 'Patcher 3DS', es: 'Parcheador 3DS', ja: '3DSパッチ' },
+  'nav.methodology': { en: 'Methodology', fr: 'Méthodologie', it: 'Metodologia', es: 'Metodología', ja: '設計方針' },
   'nav.credits': {
     en: 'Credits & Sources',
     fr: 'Crédits & Sources',

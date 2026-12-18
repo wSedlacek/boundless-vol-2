@@ -1,4 +1,34 @@
 {
+  "dict/nav.methodology": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f26d07e6b71e42596791a241e24179315c0f6e256b19a911328c05ca97f4a6a1",
+      "status": "ai-reviewed",
+      "targetHash": "55c3d7787b4facc19524a649b7374b27d447151ce88ba159560162f62d3abfd5",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f26d07e6b71e42596791a241e24179315c0f6e256b19a911328c05ca97f4a6a1",
+      "status": "ai-reviewed",
+      "targetHash": "6c3a05593a3fd83364f675deb2e1fca98ef7a13cbe231b05dff808503b2f16a4",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f26d07e6b71e42596791a241e24179315c0f6e256b19a911328c05ca97f4a6a1",
+      "status": "ai-reviewed",
+      "targetHash": "966ad946f8bdaf530dd05c4f24100217c891d6ffa0687a8461fd44719d3a3c90",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f26d07e6b71e42596791a241e24179315c0f6e256b19a911328c05ca97f4a6a1",
+      "status": "ai-reviewed",
+      "targetHash": "930b88b1cfdeb91f0b162f8768ef79b95240b18e87dd9152a32e66ed5fb8e448",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/00c9f6c8df87e7475c401fdb2d142d0c4054baff3f26f4012bd21b87b1ae9efe": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -56,6 +86,36 @@
       "sourceHash": "00fc4f86b01ec6be8c6ded93fdb98f95f57d96f3a8f965925ea6c37be8c78c8b",
       "status": "ai-reviewed",
       "targetHash": "89232efb5b2b5935ec4bd1d65506770ca835e13c0b6f3763e60a0faf104d3bde",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/01a34990504cee658629c26e858f4d61eaa04bb865225da689db0ae936fd6f46": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "01a34990504cee658629c26e858f4d61eaa04bb865225da689db0ae936fd6f46",
+      "status": "ai-reviewed",
+      "targetHash": "ac9a6ed9f5229c033ac9b6a5433ea55287dd9b168ed6bda2d811fdf50829d689",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "01a34990504cee658629c26e858f4d61eaa04bb865225da689db0ae936fd6f46",
+      "status": "ai-reviewed",
+      "targetHash": "62066ee9b6210a58d61e2729ea719f38a7d7c4a599f261b05da5ae7e702b48de",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "01a34990504cee658629c26e858f4d61eaa04bb865225da689db0ae936fd6f46",
+      "status": "ai-reviewed",
+      "targetHash": "f7fdf9eccbe3801c00379cca97de4fc3b6b0c6d82d26c50451f7a1b6ff713e8d",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "01a34990504cee658629c26e858f4d61eaa04bb865225da689db0ae936fd6f46",
+      "status": "ai-reviewed",
+      "targetHash": "aa433343ad024cbc85bb57451b2efdd84e9bf564fc0ffc8ab05d676c975fa2d6",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -236,6 +296,36 @@
       "sourceHash": "03cc13966770d59f70f0bbfe9d05b99a12464b768604bbd17493c79821ec4c52",
       "status": "ai-reviewed",
       "targetHash": "43559f3a8179b2975ba94af293d53c6c02bf831692b01da05abeb518e3925a48",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/067279717f6d96a4387cc014ee43e31a2f04e465dd5949beaa5375a9c6c2884f": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "067279717f6d96a4387cc014ee43e31a2f04e465dd5949beaa5375a9c6c2884f",
+      "status": "ai-reviewed",
+      "targetHash": "c1e1e11928cbd172a9adde431da2e0e3313ee496d17771b3da3cfea24cf81a7a",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "067279717f6d96a4387cc014ee43e31a2f04e465dd5949beaa5375a9c6c2884f",
+      "status": "ai-reviewed",
+      "targetHash": "e380264417f06bc14f8ba4b830b05b2f05a14c9f0a68bb0077c6bbe4f5d63d74",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "067279717f6d96a4387cc014ee43e31a2f04e465dd5949beaa5375a9c6c2884f",
+      "status": "ai-reviewed",
+      "targetHash": "3ba47735fab755fa84298f7fce37a567326b6f7068d361e72c3f62da60ceb915",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "067279717f6d96a4387cc014ee43e31a2f04e465dd5949beaa5375a9c6c2884f",
+      "status": "ai-reviewed",
+      "targetHash": "757166ae058136ae4708840908a964bded2900d9cdb2c14392eff8c815fcc930",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -599,6 +689,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/103be185a36f96b9afa2990718eb2e66574bfc3889eab18ad8d69bdcd49528ed": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "103be185a36f96b9afa2990718eb2e66574bfc3889eab18ad8d69bdcd49528ed",
+      "status": "ai-reviewed",
+      "targetHash": "cf32695b0755d0d65cfd5bceb986b807a7cdb8f124e12cee53dbc58ff3405fcd",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "103be185a36f96b9afa2990718eb2e66574bfc3889eab18ad8d69bdcd49528ed",
+      "status": "ai-reviewed",
+      "targetHash": "eccf45a012d73cceae27dd30cb728437351de39797da79df1aaa735af0424fc7",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "103be185a36f96b9afa2990718eb2e66574bfc3889eab18ad8d69bdcd49528ed",
+      "status": "ai-reviewed",
+      "targetHash": "ddb8fd45361f82a7e11e8f18e8d0c6f2f8c9254ad6b3d8798d9d219e6815e9c8",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "103be185a36f96b9afa2990718eb2e66574bfc3889eab18ad8d69bdcd49528ed",
+      "status": "ai-reviewed",
+      "targetHash": "80c0ded5e9fb265d08d4b21b3c216e139f6259ccb812e92f166012d158bedb1e",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/1151553ca135e9fca013387685a8e883c44713f9bd2f2fe8b69f331e33365b27": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -656,6 +776,36 @@
       "sourceHash": "1347887add2c389e0e0ae6b56d5aa9562a1c4ab6dc735c1da58dc7efb75f23d9",
       "status": "ai-reviewed",
       "targetHash": "6b4e6515ce23b5d5bfa76af5f05efa1bb730ae745fa6fd7b63b772b9a2419e8d",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/13c6b73ff4731caafa7566561feb12d59c8ae2d6fb00a57a17e44f45103901a0": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "13c6b73ff4731caafa7566561feb12d59c8ae2d6fb00a57a17e44f45103901a0",
+      "status": "ai-reviewed",
+      "targetHash": "182f0628e192fa11f98a7fb8bd79a9a03b26ae1769869aa6457fa7deb5450e94",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "13c6b73ff4731caafa7566561feb12d59c8ae2d6fb00a57a17e44f45103901a0",
+      "status": "ai-reviewed",
+      "targetHash": "d7f93333d5584a4e6240d3c580591ca84f19beb7e9cfceebdbca1a950f81fb97",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "13c6b73ff4731caafa7566561feb12d59c8ae2d6fb00a57a17e44f45103901a0",
+      "status": "ai-reviewed",
+      "targetHash": "f5d68d56b70e85d7494fc611011e3b76ca0ea9b958a184d23fb7857088616eb2",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "13c6b73ff4731caafa7566561feb12d59c8ae2d6fb00a57a17e44f45103901a0",
+      "status": "ai-reviewed",
+      "targetHash": "4b68920663ad2169547b81e9d6a6dfef8a00e7c8d6a10c19ddbdae5ead03ddfd",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -986,6 +1136,36 @@
       "sourceHash": "1fffb20c7b7bd1f21c7b17ecd89959cf994765550bcb26dba238a6bb7d089c97",
       "status": "ai-reviewed",
       "targetHash": "02c4215e85cdb52b3eae280c2091aa63f8a2bff23ed226785a445340046e7cf1",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/209eb9059fb880d788088e3efa7803dee91401c4f88e732f46f6a237dcd38429": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "209eb9059fb880d788088e3efa7803dee91401c4f88e732f46f6a237dcd38429",
+      "status": "ai-reviewed",
+      "targetHash": "070c592f5789050a3240cfcb0380afb06b0066868de25f5c43256ff028d90098",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "209eb9059fb880d788088e3efa7803dee91401c4f88e732f46f6a237dcd38429",
+      "status": "ai-reviewed",
+      "targetHash": "3e7006c56c33372231ce4de83cebe71dd2d9501ae5af4c6547324d579433fa47",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "209eb9059fb880d788088e3efa7803dee91401c4f88e732f46f6a237dcd38429",
+      "status": "ai-reviewed",
+      "targetHash": "e32a984c197f47d2a528f92a4f1d4413c2d353c26101a4dc789f16493c7ed3ef",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "209eb9059fb880d788088e3efa7803dee91401c4f88e732f46f6a237dcd38429",
+      "status": "ai-reviewed",
+      "targetHash": "19d50d313d27ed0747b1ca75717c1753b3a1b9eeabbd35d9e727153148d1dcb8",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -1379,6 +1559,66 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/2a5a4e0fdb7be5b0d0e63c3b383c277e33a9dc7d24bbddcb56a47d05980400d4": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a5a4e0fdb7be5b0d0e63c3b383c277e33a9dc7d24bbddcb56a47d05980400d4",
+      "status": "ai-reviewed",
+      "targetHash": "633c316cb7f8eba8eab0e55682017273d24701a54d50665a03e70953aaa3efeb",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a5a4e0fdb7be5b0d0e63c3b383c277e33a9dc7d24bbddcb56a47d05980400d4",
+      "status": "ai-reviewed",
+      "targetHash": "4636f69aef51a5b02ef976d99cdfe20a147edbfc4de334e819e262788ec43872",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a5a4e0fdb7be5b0d0e63c3b383c277e33a9dc7d24bbddcb56a47d05980400d4",
+      "status": "ai-reviewed",
+      "targetHash": "3f4cf1b3513b811975aa9c535d701cddbaa1af03ab96303d214a3902e921d8f9",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a5a4e0fdb7be5b0d0e63c3b383c277e33a9dc7d24bbddcb56a47d05980400d4",
+      "status": "ai-reviewed",
+      "targetHash": "68c97e5bc4ade4cce6fd2246ece5e47b6d7b0c3b7086b0bda4348538a7747337",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/2a9e6b0af0a570e9cccb3c484f95ae55a9133a0ce1ad5e6e935ecfddd80e8e05": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a9e6b0af0a570e9cccb3c484f95ae55a9133a0ce1ad5e6e935ecfddd80e8e05",
+      "status": "ai-reviewed",
+      "targetHash": "729e3422428a9f371008b470499d5c7cc11ea0727925bb53426973ad62954ad4",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a9e6b0af0a570e9cccb3c484f95ae55a9133a0ce1ad5e6e935ecfddd80e8e05",
+      "status": "ai-reviewed",
+      "targetHash": "a6360e8b54fc7c770af6bf0056097811638a9773957ec4489b61b21aa863a55b",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a9e6b0af0a570e9cccb3c484f95ae55a9133a0ce1ad5e6e935ecfddd80e8e05",
+      "status": "ai-reviewed",
+      "targetHash": "abab3f2448026e89d1b821ef26e94da9ed55b17760294306d5d034f27c3f7e7f",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2a9e6b0af0a570e9cccb3c484f95ae55a9133a0ce1ad5e6e935ecfddd80e8e05",
+      "status": "ai-reviewed",
+      "targetHash": "335b3635140f97ae448b51a295195b1cf49ca09a586548173d07684dcc30807b",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/2b32efde4d98abc1e76b6244ab06c9f5d3327606a9535980bbab68c4653f1410": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -1469,6 +1709,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/2d963a88ff0cb376af1b955b6c5a8b4617cd7b6047d7becbee3cd8af90751341": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2d963a88ff0cb376af1b955b6c5a8b4617cd7b6047d7becbee3cd8af90751341",
+      "status": "ai-reviewed",
+      "targetHash": "53fd03f318cd964cfccaf4b7a2b6e1b1bfc573f9e33952eb785c51dee495469f",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2d963a88ff0cb376af1b955b6c5a8b4617cd7b6047d7becbee3cd8af90751341",
+      "status": "ai-reviewed",
+      "targetHash": "ff046694a02747cf4becb89997b745a6ea379fb285d1751d9872ed0758a3d48d",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2d963a88ff0cb376af1b955b6c5a8b4617cd7b6047d7becbee3cd8af90751341",
+      "status": "ai-reviewed",
+      "targetHash": "c651e80d12d21dc062c9b47bb763b57008223aeb5ea20ddacd7613e0573ff497",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2d963a88ff0cb376af1b955b6c5a8b4617cd7b6047d7becbee3cd8af90751341",
+      "status": "ai-reviewed",
+      "targetHash": "9e57f456cddd1d5d20b5df373eed743fef66416b212c6eb177ddd0bbb456348f",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/2e4f3a636aa2d80ab3e7a304d24e15e2461234ded417f5b443a42d4817b2641a": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -1496,6 +1766,36 @@
       "sourceHash": "2e4f3a636aa2d80ab3e7a304d24e15e2461234ded417f5b443a42d4817b2641a",
       "status": "ai-reviewed",
       "targetHash": "0e5805efd2bf1ca93dcf06f7f91da01ee84b4aafb16da0f6e22c2c6b4aa91b3c",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/2e6cf7486dec5e180f59d10f9d31c5b8b25b7964428c4d43f1c8b0b2867255e3": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2e6cf7486dec5e180f59d10f9d31c5b8b25b7964428c4d43f1c8b0b2867255e3",
+      "status": "ai-reviewed",
+      "targetHash": "76e156dbaf2009fa7f1f03a880322574e3af4c8c55d44649017b55d2423d62cf",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2e6cf7486dec5e180f59d10f9d31c5b8b25b7964428c4d43f1c8b0b2867255e3",
+      "status": "ai-reviewed",
+      "targetHash": "68d68c85701f0cf9dd7519ab5ed6702c41606be428f22a40e91a0b5b252b4145",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2e6cf7486dec5e180f59d10f9d31c5b8b25b7964428c4d43f1c8b0b2867255e3",
+      "status": "ai-reviewed",
+      "targetHash": "dd6abd78f6fe6ab20649a48a4d0d070f05e3a4ec05bc15cf7cdf0a332ed90f91",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "2e6cf7486dec5e180f59d10f9d31c5b8b25b7964428c4d43f1c8b0b2867255e3",
+      "status": "ai-reviewed",
+      "targetHash": "3eb6e195a7acd13f51f96506f34ea8113b2acfc1de045c549123c1f2cb9cbb60",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -1616,6 +1916,36 @@
       "sourceHash": "30a2e82bd4902987f2a329544fcd27e9fe801412871c4740ab89d6cfc37c6813",
       "status": "ai-reviewed",
       "targetHash": "c718952771b4ee01e24b9ddcced4cfaa73619726a820530731259ad5a7a348ed",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/31fd0bdd6d12fe0250706d6409532ebdd41a3d9edefe060bffcfae06ff348746": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "31fd0bdd6d12fe0250706d6409532ebdd41a3d9edefe060bffcfae06ff348746",
+      "status": "ai-reviewed",
+      "targetHash": "5b4900952369d98ababd80bb9fc9afbf97630a9175be879ad2c1f2a0913c30d3",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "31fd0bdd6d12fe0250706d6409532ebdd41a3d9edefe060bffcfae06ff348746",
+      "status": "ai-reviewed",
+      "targetHash": "b92d8266b8d91ec02bc538e754047935db5751f3c69dfefb66bfef81c7e09a69",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "31fd0bdd6d12fe0250706d6409532ebdd41a3d9edefe060bffcfae06ff348746",
+      "status": "ai-reviewed",
+      "targetHash": "63cff7dea73f250dd45fd5629c237f573eff41e0a36e075d05192e99bc39c975",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "31fd0bdd6d12fe0250706d6409532ebdd41a3d9edefe060bffcfae06ff348746",
+      "status": "ai-reviewed",
+      "targetHash": "d800687c94fabfbba533df8dad89a5f05c259442ca5a19951286dc719fc2a7f9",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -1796,6 +2126,36 @@
       "sourceHash": "37c08621e9b9165797f33e95ab82b474b040e7feac693c3f1156e191650fa552",
       "status": "ai-reviewed",
       "targetHash": "116a14b2c70461472b549b64515d7ff904af82114ffdfbe7fc328c166b059e36",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/3827021836508194df068693cdc934603d847947b73d65ebfea7c7f6e8f98620": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "3827021836508194df068693cdc934603d847947b73d65ebfea7c7f6e8f98620",
+      "status": "ai-reviewed",
+      "targetHash": "1a90430c681d88c1ebada322c40ddf1d104a83be679c55a232e577fbc2484042",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "3827021836508194df068693cdc934603d847947b73d65ebfea7c7f6e8f98620",
+      "status": "ai-reviewed",
+      "targetHash": "78a5d91b319e9ef73a2ed988c00cfa982d97cc9f5a9839b0549017a3f70921e4",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "3827021836508194df068693cdc934603d847947b73d65ebfea7c7f6e8f98620",
+      "status": "ai-reviewed",
+      "targetHash": "3733baf533f23e590de31c88a8a5d46c520157ef98eda204dd67837a221c013b",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "3827021836508194df068693cdc934603d847947b73d65ebfea7c7f6e8f98620",
+      "status": "ai-reviewed",
+      "targetHash": "d1db3c40845055eaf55bb5988db74be94bcbb6724fac2166f05146fc26507964",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -2189,6 +2549,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/42ae848b6e379b4c3020bb5e5fdc412e7f4c93bacde5de37962a8387af41eed0": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "42ae848b6e379b4c3020bb5e5fdc412e7f4c93bacde5de37962a8387af41eed0",
+      "status": "ai-reviewed",
+      "targetHash": "13cca7370e250f1f88385ad6a4be3e5e5d696bd17915ca3fe944e39a37b06c4a",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "42ae848b6e379b4c3020bb5e5fdc412e7f4c93bacde5de37962a8387af41eed0",
+      "status": "ai-reviewed",
+      "targetHash": "534b6dbab93f14d2a73cff48a7436a723789ef4da554320054c81857898361b1",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "42ae848b6e379b4c3020bb5e5fdc412e7f4c93bacde5de37962a8387af41eed0",
+      "status": "ai-reviewed",
+      "targetHash": "20679f8c32067a112c95f88023267a894cbbeee140398d4b934f87c6da4105b2",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "42ae848b6e379b4c3020bb5e5fdc412e7f4c93bacde5de37962a8387af41eed0",
+      "status": "ai-reviewed",
+      "targetHash": "420e295369c12789c53393d7d6736914b02d3259d9ca008e99997e471444aa96",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/4331e72f3d90de8cbf304e41c483ce70965230fd2d60196ff16a79e83875c213": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -2369,6 +2759,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/4623968636959044f4156a0eba7a7f5a42aa77d39defe2a88d82c806bccab57d": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4623968636959044f4156a0eba7a7f5a42aa77d39defe2a88d82c806bccab57d",
+      "status": "ai-reviewed",
+      "targetHash": "84ef9b8b313f0bda69a9551a88c64140a728e54502fec9cde99a5dc1d1e5f158",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4623968636959044f4156a0eba7a7f5a42aa77d39defe2a88d82c806bccab57d",
+      "status": "ai-reviewed",
+      "targetHash": "573ef48dfdd30459280f159365e5ca56e9a9c53fa302e2ade0e2939cd929b98b",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4623968636959044f4156a0eba7a7f5a42aa77d39defe2a88d82c806bccab57d",
+      "status": "ai-reviewed",
+      "targetHash": "219a873c9b3a1ea1282ca94b023c58c137f9885bb7067e2eac0366ff30df7f3e",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4623968636959044f4156a0eba7a7f5a42aa77d39defe2a88d82c806bccab57d",
+      "status": "ai-reviewed",
+      "targetHash": "f7799586135a70f0b901ca4f681621540c65155fe1bccfea3db565ca3ec110b6",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/477b3b2137ffe91bcbe4873a846d2a3158fa9686141d6fde7ac15093c39de76c": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -2489,6 +2909,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/493c724fbfffd9ae4c52e7a8c386b99e3edb98f3be27c831ed88df8657e8da38": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "493c724fbfffd9ae4c52e7a8c386b99e3edb98f3be27c831ed88df8657e8da38",
+      "status": "ai-reviewed",
+      "targetHash": "e5a756400c61dd072fe417ffbb2fd715b6de6d3f084655e886b2cf774a39a1f5",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "493c724fbfffd9ae4c52e7a8c386b99e3edb98f3be27c831ed88df8657e8da38",
+      "status": "ai-reviewed",
+      "targetHash": "d1f17653ee28e1324436e5cc23f23b93c063df46b5a597fbaabbff73c3c22e45",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "493c724fbfffd9ae4c52e7a8c386b99e3edb98f3be27c831ed88df8657e8da38",
+      "status": "ai-reviewed",
+      "targetHash": "1b4320375633a1c1be34f60d1ce9d619df6300b7ce627e1bf57586db5e59a2d1",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "493c724fbfffd9ae4c52e7a8c386b99e3edb98f3be27c831ed88df8657e8da38",
+      "status": "ai-reviewed",
+      "targetHash": "df895813618df30488157154366ae76029663a39dd0c2e6c0770dec6e337d29f",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/4959b658340948d5daada872e68981ec24ed35eb201710009205733facad084b": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -2579,6 +3029,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/4a7b359b53250a5e6f8d645bf079c074b6cddb51be95c76dbf3d4674856cd496": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4a7b359b53250a5e6f8d645bf079c074b6cddb51be95c76dbf3d4674856cd496",
+      "status": "ai-reviewed",
+      "targetHash": "0cf49a635b90f767d43f176c41b88a46da753d55ad777053cc9dd3c3096c59e1",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4a7b359b53250a5e6f8d645bf079c074b6cddb51be95c76dbf3d4674856cd496",
+      "status": "ai-reviewed",
+      "targetHash": "20a883633f75009ad5b61bf92f9af253594aba5d14729cf2537e2ea91cca37bf",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4a7b359b53250a5e6f8d645bf079c074b6cddb51be95c76dbf3d4674856cd496",
+      "status": "ai-reviewed",
+      "targetHash": "3d369c6bc195d70261891be62f7b2becf881521b0d1484223334e0f184251543",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4a7b359b53250a5e6f8d645bf079c074b6cddb51be95c76dbf3d4674856cd496",
+      "status": "ai-reviewed",
+      "targetHash": "bf17a28714735594e8e005ac4f41cd6822a5d8a7b464f00123c0df91e29b1db6",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/4b672f686a3faa6b765c1b8e5cf82d179f9fde66fdbd58a2cdfc0c35c69be093": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -2666,6 +3146,36 @@
       "sourceHash": "4ba68856db9d076be8fb79a5fa9088af8cfbd166c278d9a9d2e70553f6a66362",
       "status": "ai-reviewed",
       "targetHash": "b226080b9a5bbfad8dc6139b7ea5e17a3050bb57608aef8ce52bd57fb4418332",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/4bfd15573a912ac4b56d8e8190139ccd3a93121d892385855ea6da153297eb5d": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4bfd15573a912ac4b56d8e8190139ccd3a93121d892385855ea6da153297eb5d",
+      "status": "ai-reviewed",
+      "targetHash": "1a417ffecfc236bf1b32f3db97c9045a0f3040c8a43f09ae3d1bc39025e4aa60",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4bfd15573a912ac4b56d8e8190139ccd3a93121d892385855ea6da153297eb5d",
+      "status": "ai-reviewed",
+      "targetHash": "7a6dc09f81f87b9c3a8883c0daa89a87036052b66d39fb4277efc5100c04994b",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4bfd15573a912ac4b56d8e8190139ccd3a93121d892385855ea6da153297eb5d",
+      "status": "ai-reviewed",
+      "targetHash": "886fbbe092e101212cd7d832a0a7ef19ae9efa98fd1bad21279487c0b4723504",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "4bfd15573a912ac4b56d8e8190139ccd3a93121d892385855ea6da153297eb5d",
+      "status": "ai-reviewed",
+      "targetHash": "897dab3354361c91f09d80564c811d012eec0cee9a93094b977552144a506ee2",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -3029,6 +3539,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/56b1d546f56a76ab40f1684028661294e67ed50b00ac1f6b9cfbbcc335cff619": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "56b1d546f56a76ab40f1684028661294e67ed50b00ac1f6b9cfbbcc335cff619",
+      "status": "ai-reviewed",
+      "targetHash": "7ffec3a91e3db1fafba71885e6ddfd87702b9c4befb86a3c66f3360f5fb9897c",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "56b1d546f56a76ab40f1684028661294e67ed50b00ac1f6b9cfbbcc335cff619",
+      "status": "ai-reviewed",
+      "targetHash": "d64ece433c9a5b31b63b639072c139eb3598be1d4e2d3fe93455625090cb53b2",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "56b1d546f56a76ab40f1684028661294e67ed50b00ac1f6b9cfbbcc335cff619",
+      "status": "ai-reviewed",
+      "targetHash": "cbbf2f8f907464dbbbc4530a9423471ca6c95763e8fc840b451974091f40160c",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "56b1d546f56a76ab40f1684028661294e67ed50b00ac1f6b9cfbbcc335cff619",
+      "status": "ai-reviewed",
+      "targetHash": "060bae021be19219d2c0b892f8721f2e31243c3d37722299bab0fdd0b1b1f27c",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/56c4aa3ddd0dedcb5ed6d9b850ee0c68436b58e2f140619eeef90b286b1e8da6": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -3057,6 +3597,36 @@
       "status": "ai-reviewed",
       "targetHash": "61443edbb7a005467574d524a3dd06ea7969460629ffb6cee7a97bf3e6a1097c",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/5732b211e1d26f14038f3f23e8349dd842da95868eb198ea5a99a924035a9bff": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5732b211e1d26f14038f3f23e8349dd842da95868eb198ea5a99a924035a9bff",
+      "status": "ai-reviewed",
+      "targetHash": "f70c5cb1b78bc462aa0348117952f62353c2ba8c1581664f11314ac5738a164e",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5732b211e1d26f14038f3f23e8349dd842da95868eb198ea5a99a924035a9bff",
+      "status": "ai-reviewed",
+      "targetHash": "45878cc01ca638e11007e99c33b07a1bf667285a3cc0a899ef0c5197ea03fe1c",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5732b211e1d26f14038f3f23e8349dd842da95868eb198ea5a99a924035a9bff",
+      "status": "ai-reviewed",
+      "targetHash": "c90463a95b5cfe15671a964d0505335a79bf76693ce985010362c6436f234e20",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5732b211e1d26f14038f3f23e8349dd842da95868eb198ea5a99a924035a9bff",
+      "status": "ai-reviewed",
+      "targetHash": "a818a8b521926918d6a4dca1f3faa935261309483467c013f886a78eafff3fee",
+      "translator": "gpt-6.3-astra"
     }
   },
   "text/57430eca52565140d7ee78ce2a9ad4bc2db53eb8868621fe722eed5b16abb734": {
@@ -3116,6 +3686,66 @@
       "sourceHash": "5749e374431396c19c09d4475a584acf990e087fee96d8bd6bcb014f22152ca2",
       "status": "ai-reviewed",
       "targetHash": "2a460ec2d82ef23ac83f6c8eb37cab0d2de73a4c43a0c26f97af11a3344650eb",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/575aa1c8da22ff6ddb11673fdf1627ad64eb837b467ce29016312b8e9788614e": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "575aa1c8da22ff6ddb11673fdf1627ad64eb837b467ce29016312b8e9788614e",
+      "status": "ai-reviewed",
+      "targetHash": "55633bc42511a99d36e7f14823aee7fdff31ea39281863bfdb433fdb2d02f829",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "575aa1c8da22ff6ddb11673fdf1627ad64eb837b467ce29016312b8e9788614e",
+      "status": "ai-reviewed",
+      "targetHash": "47dfbbd09aa7b384a28639fdd9179b5f5ee3a1d593fe044816c0aeb91670b46d",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "575aa1c8da22ff6ddb11673fdf1627ad64eb837b467ce29016312b8e9788614e",
+      "status": "ai-reviewed",
+      "targetHash": "855ff1242259f171079d8e9fec29b40bcdf77e3e7be05f9ab757d4ca9ed98ac2",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "575aa1c8da22ff6ddb11673fdf1627ad64eb837b467ce29016312b8e9788614e",
+      "status": "ai-reviewed",
+      "targetHash": "42b83fca6b6f2ed10c609c310efbbec3856888e5859d4ab958776058fa4d3145",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/5802df80cdec1841d099a91ba207746a584d8864c30d0f98b9b19c795d525ba9": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5802df80cdec1841d099a91ba207746a584d8864c30d0f98b9b19c795d525ba9",
+      "status": "ai-reviewed",
+      "targetHash": "9f38bfbc145b50ff700d273bec6687630602af6125289d92f8e600e6ced2fd95",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5802df80cdec1841d099a91ba207746a584d8864c30d0f98b9b19c795d525ba9",
+      "status": "ai-reviewed",
+      "targetHash": "1cf772499a8a27961dd57cd3b816efc529dd611dc7345c01cc38f2dd9f49420c",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5802df80cdec1841d099a91ba207746a584d8864c30d0f98b9b19c795d525ba9",
+      "status": "ai-reviewed",
+      "targetHash": "519760ae4f91f67d7634c07ffb1dbb6155b73d00526d9c2252a9e0c54ec4d1af",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5802df80cdec1841d099a91ba207746a584d8864c30d0f98b9b19c795d525ba9",
+      "status": "ai-reviewed",
+      "targetHash": "4befc1a92b24666a16bd957aed2753e3ba9bd3e4f354d86f2ff5bcb97322b4f1",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -3206,6 +3836,36 @@
       "sourceHash": "5a444f87f0d94f146c8f3b5d34eb8077b78993a094d0a8c64797ad125cdfd76d",
       "status": "ai-reviewed",
       "targetHash": "fdb786316e465f04aafd85ca187a092b8b12a91f1ee9575fed8e75be73ca486f",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/5a51113be86351c659701e72066239d452d80466c2a812e908c5c2c71a0180f5": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5a51113be86351c659701e72066239d452d80466c2a812e908c5c2c71a0180f5",
+      "status": "ai-reviewed",
+      "targetHash": "9cd5970e7a6cf23d5c60718d7d3c8ea442af7c33c34ff00123e49746f7d140f8",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5a51113be86351c659701e72066239d452d80466c2a812e908c5c2c71a0180f5",
+      "status": "ai-reviewed",
+      "targetHash": "b3c7bfde08503be7a066f39b4d73a0cadfdd8e3b92699bf02f63f9be3696fab2",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5a51113be86351c659701e72066239d452d80466c2a812e908c5c2c71a0180f5",
+      "status": "ai-reviewed",
+      "targetHash": "8421be6ebcbaa53a42eacf4c8aa483a1ce53d55e5c4c8d14ecfe9c63f224c599",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5a51113be86351c659701e72066239d452d80466c2a812e908c5c2c71a0180f5",
+      "status": "ai-reviewed",
+      "targetHash": "f393b5d6fbff8f5877375863ecd071f566d2baf56e04ef15953c29a50ac4ae76",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -3359,6 +4019,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/5f3d716a45103629dde5b8539a2226ff9a0e10795452119d064573dee5968102": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5f3d716a45103629dde5b8539a2226ff9a0e10795452119d064573dee5968102",
+      "status": "ai-reviewed",
+      "targetHash": "915def374fed5e40834f73c01d36d288b20cc31f71e0a1046e228fab7604b459",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5f3d716a45103629dde5b8539a2226ff9a0e10795452119d064573dee5968102",
+      "status": "ai-reviewed",
+      "targetHash": "11eada623cddea3985971aaf510b125867da462156db3e3c86dcb7d358441292",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5f3d716a45103629dde5b8539a2226ff9a0e10795452119d064573dee5968102",
+      "status": "ai-reviewed",
+      "targetHash": "2f14431e18226c94123d5985d3aec20f4d3034ad37fdfde1727f58a290483292",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "5f3d716a45103629dde5b8539a2226ff9a0e10795452119d064573dee5968102",
+      "status": "ai-reviewed",
+      "targetHash": "ee48f61e6b40a10888f8a86445270aaf14314d01252d18c9930935181e877663",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/6067f750d419b1d7d19a7a4d4e6d962f4e8c8b44a2731c56a65d67d8d08f9950": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -3387,6 +4077,36 @@
       "status": "ai-reviewed",
       "targetHash": "b2c2d4ef517eb8dd9e79d811911dfb5df1e1788760454fb0d0d5bf303712cceb",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/6143c8b030b1b2eb26b6aeece2bd04236a6e6cf8ac2e1cd5dab80b012a0d910d": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6143c8b030b1b2eb26b6aeece2bd04236a6e6cf8ac2e1cd5dab80b012a0d910d",
+      "status": "ai-reviewed",
+      "targetHash": "6513c837b7781d696bceb2a52954b4846cc3487db873234123ebb8a414dc7c13",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6143c8b030b1b2eb26b6aeece2bd04236a6e6cf8ac2e1cd5dab80b012a0d910d",
+      "status": "ai-reviewed",
+      "targetHash": "723398e83ec75fc53e6cee6187283bcec10c438f74ca5ad27c38a60dadf10ab0",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6143c8b030b1b2eb26b6aeece2bd04236a6e6cf8ac2e1cd5dab80b012a0d910d",
+      "status": "ai-reviewed",
+      "targetHash": "9d30a0742c105ade62dc463fcec3748ff51e8064286ea23c6a3eb5bf63e6a35d",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6143c8b030b1b2eb26b6aeece2bd04236a6e6cf8ac2e1cd5dab80b012a0d910d",
+      "status": "ai-reviewed",
+      "targetHash": "bf7f060e2daaf0903a85ebc3a86c0e2748606dd0e17a7c1df324a210bd169612",
+      "translator": "gpt-6.3-astra"
     }
   },
   "text/6150b898d6a6d1d114fc3e3227d0e66f4ae72c732f5e163a1e6ab7aea1a50374": {
@@ -3597,6 +4317,66 @@
       "status": "ai-reviewed",
       "targetHash": "d83ad7a51a10b9c759cdb8a98a69ca7123935ff8d54e4b3846738b296e09c3e4",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/6891cd2295ca833c6c6ff4160aa159de914494c8b3bf087c0a1a998a31f9e1fc": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6891cd2295ca833c6c6ff4160aa159de914494c8b3bf087c0a1a998a31f9e1fc",
+      "status": "ai-reviewed",
+      "targetHash": "a1bd6abf70575bcd224b993c16aa02f26a2df4469540221235ceac2f14aab47a",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6891cd2295ca833c6c6ff4160aa159de914494c8b3bf087c0a1a998a31f9e1fc",
+      "status": "ai-reviewed",
+      "targetHash": "92ecefd64c6d643d06295dbdf5f7f57a62b7a2095ed47f0e76601cb4ae69106a",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6891cd2295ca833c6c6ff4160aa159de914494c8b3bf087c0a1a998a31f9e1fc",
+      "status": "ai-reviewed",
+      "targetHash": "eb6181fd30441364d0fd591fdfb03046d1c84cc9709f008ced8958f58f1720ed",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "6891cd2295ca833c6c6ff4160aa159de914494c8b3bf087c0a1a998a31f9e1fc",
+      "status": "ai-reviewed",
+      "targetHash": "1271a81ccc7753493e6b9c200468207723c886b0a02fc8cda89407474d023a38",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/69a3877a5e9970520577ae8b2be2ad00a5650e0d8d20455be45c312fcf7b86db": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "69a3877a5e9970520577ae8b2be2ad00a5650e0d8d20455be45c312fcf7b86db",
+      "status": "ai-reviewed",
+      "targetHash": "b24bfc31578edc035abf92bfb92373fda6e6a6207945bb0d64010a04676fcc4d",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "69a3877a5e9970520577ae8b2be2ad00a5650e0d8d20455be45c312fcf7b86db",
+      "status": "ai-reviewed",
+      "targetHash": "7016d6bb925a99ae5ca25a8dff10281590232f99f84f99a3194bbdcae304fa9f",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "69a3877a5e9970520577ae8b2be2ad00a5650e0d8d20455be45c312fcf7b86db",
+      "status": "ai-reviewed",
+      "targetHash": "c40f849bb415b8fc0dfb4ff150a8757a118b2b444571079244d5485e576bbb8c",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "69a3877a5e9970520577ae8b2be2ad00a5650e0d8d20455be45c312fcf7b86db",
+      "status": "ai-reviewed",
+      "targetHash": "b6e9c7378b51a4ad37ad6b19ee186dc6489e3f5a3a9050af24738ec1b88392d5",
+      "translator": "gpt-6.3-astra"
     }
   },
   "text/69ccf946018473e60e2256f5f1a44b15c149ef0bc51c34f1ba8ea44db3b9107a": {
@@ -4109,6 +4889,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/734fc635bb4fbdbd3aabd67baba8c0f0a89dbf7bd121689a7c1de102bfca5d71": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "734fc635bb4fbdbd3aabd67baba8c0f0a89dbf7bd121689a7c1de102bfca5d71",
+      "status": "ai-reviewed",
+      "targetHash": "fcc9735d810a21c921f270d4bbba90618c2bfb18673d37a8bea2d126e6cec36d",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "734fc635bb4fbdbd3aabd67baba8c0f0a89dbf7bd121689a7c1de102bfca5d71",
+      "status": "ai-reviewed",
+      "targetHash": "7050985542807d9a5bf68badad1ae61fbd255dfb17f6dec2def0633a5fe35510",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "734fc635bb4fbdbd3aabd67baba8c0f0a89dbf7bd121689a7c1de102bfca5d71",
+      "status": "ai-reviewed",
+      "targetHash": "3d99e7278c6ca8d2cd770c1f89614cfc84588735b83c6171146eceea37f4c95d",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "734fc635bb4fbdbd3aabd67baba8c0f0a89dbf7bd121689a7c1de102bfca5d71",
+      "status": "ai-reviewed",
+      "targetHash": "b33c664dcaa52e16619d8aefaacc929cf7a0c1ac0506d6edbd22f7fe0972fd06",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/73618bc874fd558d6f442f9dd49240d319cadcf6835d34a3e283be57e41ae2ec": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -4319,6 +5129,66 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/76e9e7de2a3e7fa0a21dfc8d9b70a5607578865de4a770eb88bdb1fa8ef641a8": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "76e9e7de2a3e7fa0a21dfc8d9b70a5607578865de4a770eb88bdb1fa8ef641a8",
+      "status": "ai-reviewed",
+      "targetHash": "5b8bf04bf83d4dc8e1474832943dce7d590bacfec77646ad0bdc21a21a1e585d",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "76e9e7de2a3e7fa0a21dfc8d9b70a5607578865de4a770eb88bdb1fa8ef641a8",
+      "status": "ai-reviewed",
+      "targetHash": "2a12715e8cbf8d8d089b37a32c6a3646faf20998528b94fe461c72065f554cd0",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "76e9e7de2a3e7fa0a21dfc8d9b70a5607578865de4a770eb88bdb1fa8ef641a8",
+      "status": "ai-reviewed",
+      "targetHash": "7a8176667f9eb6dfb280deb326a57b1fd6a9c6b19f4587fd0bfb67dd92eb9a55",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "76e9e7de2a3e7fa0a21dfc8d9b70a5607578865de4a770eb88bdb1fa8ef641a8",
+      "status": "ai-reviewed",
+      "targetHash": "6bdcd8182f4715b2206c65fe6cddbac2d85a789058dfefaf2c09a3ed8ecd00f3",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/7844fe3ca76f42bf50cb23cae6e9c194736abfbe7b810c7e7f1778a103f8db92": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7844fe3ca76f42bf50cb23cae6e9c194736abfbe7b810c7e7f1778a103f8db92",
+      "status": "ai-reviewed",
+      "targetHash": "8ad5e2fe69daa24a3080bcba8917f9792610ff5fd9b5ecff86df7502cd12b923",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7844fe3ca76f42bf50cb23cae6e9c194736abfbe7b810c7e7f1778a103f8db92",
+      "status": "ai-reviewed",
+      "targetHash": "ad437de935ef2f92dd8256e6e89d8fa4739bd4d235044958220e28e56d091461",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7844fe3ca76f42bf50cb23cae6e9c194736abfbe7b810c7e7f1778a103f8db92",
+      "status": "ai-reviewed",
+      "targetHash": "f789c77f19e42f9d251626e23374cf0f35f6c4b6050004799697091c470a5aec",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7844fe3ca76f42bf50cb23cae6e9c194736abfbe7b810c7e7f1778a103f8db92",
+      "status": "ai-reviewed",
+      "targetHash": "b3f004cf3112225993dc32f82e53b6da1f5f61e249a73c449bb71ba901689bfd",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/7944ad8e4474af750d4265083f3afec42c3b35e1d532a3f2f32c2fe434cecacb": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -4407,6 +5277,66 @@
       "status": "ai-reviewed",
       "targetHash": "9e2ac7b10ea278f7df01dc5af61ae30a4ba7b431deb3dab286eb62caacb23117",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/7be1e072dd79ba4c57fc5e5779ff6d76cc0c09415043ccf42fc71bcd57041adb": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7be1e072dd79ba4c57fc5e5779ff6d76cc0c09415043ccf42fc71bcd57041adb",
+      "status": "ai-reviewed",
+      "targetHash": "67d7fb955fdb4cdbdcffe61f9b88365af70416b668cfdb070cdbe46b455294b3",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7be1e072dd79ba4c57fc5e5779ff6d76cc0c09415043ccf42fc71bcd57041adb",
+      "status": "ai-reviewed",
+      "targetHash": "55d2484babaa90aba875f9ef9e306b26f724f8b9143e517769a1776613048140",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7be1e072dd79ba4c57fc5e5779ff6d76cc0c09415043ccf42fc71bcd57041adb",
+      "status": "ai-reviewed",
+      "targetHash": "f19b7b8012ada70f66630c208f38b946cd0ee86f7ed0067ac2b3d8cc78e4c51a",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7be1e072dd79ba4c57fc5e5779ff6d76cc0c09415043ccf42fc71bcd57041adb",
+      "status": "ai-reviewed",
+      "targetHash": "7d21e7b3f39aa960c08d605818239f91b667fff276f8307f588bbea64769e71e",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/7cec10c596704666d0b15467b5d4c303616c4ce0961a51c28378ed18fb1ff704": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7cec10c596704666d0b15467b5d4c303616c4ce0961a51c28378ed18fb1ff704",
+      "status": "ai-reviewed",
+      "targetHash": "00ae0770064fad5f03d71d3ce4cc43d81cbaf7770d28fdacc01b2562ec81e1a2",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7cec10c596704666d0b15467b5d4c303616c4ce0961a51c28378ed18fb1ff704",
+      "status": "ai-reviewed",
+      "targetHash": "5a1056facd628c10df45d3a27e521ebc85b0cefe759aa026d6f9e9f73dd87612",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7cec10c596704666d0b15467b5d4c303616c4ce0961a51c28378ed18fb1ff704",
+      "status": "ai-reviewed",
+      "targetHash": "05a0d345cc4581ff7e33cf3540ff02423c1d8bb3b8f9577e2eab468da6ada2cb",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "7cec10c596704666d0b15467b5d4c303616c4ce0961a51c28378ed18fb1ff704",
+      "status": "ai-reviewed",
+      "targetHash": "8e0db2f09134219d660d7b1831cdabf7b42f01ee5cd1ab8fb92134f3f273b4c3",
+      "translator": "gpt-6.3-astra"
     }
   },
   "text/7f942776cb9a970687b790474ed2c7630c2eb1366e39fa156cfe17f0714065cc": {
@@ -4619,6 +5549,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/8270d49e15e4c66725e78fffb3efbecb69760b1046fe6df4c9df53ed721db886": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8270d49e15e4c66725e78fffb3efbecb69760b1046fe6df4c9df53ed721db886",
+      "status": "ai-reviewed",
+      "targetHash": "9af4ddc2b393c5f6bed1d65e134ac54b8164caaa9e04c11066eb3b0605af1e98",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8270d49e15e4c66725e78fffb3efbecb69760b1046fe6df4c9df53ed721db886",
+      "status": "ai-reviewed",
+      "targetHash": "2eefb54aaac60986fe3e90ae7f1bdafbaec0cbd4c079bf8f228bc84a1b0b273a",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8270d49e15e4c66725e78fffb3efbecb69760b1046fe6df4c9df53ed721db886",
+      "status": "ai-reviewed",
+      "targetHash": "81196d66f34ca5d62c53d200934a6ee5a7874988bbfbea7125bdb67af1cb6d47",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8270d49e15e4c66725e78fffb3efbecb69760b1046fe6df4c9df53ed721db886",
+      "status": "ai-reviewed",
+      "targetHash": "7d0de988fed1ff89b76eb34821774593dc231d42d60147c45cb6f809dd301ba2",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/82b74557afc8553e84e46bdbf0c10097876ed6161f3a15919005ccf8aae8d120": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -4826,6 +5786,36 @@
       "sourceHash": "84cf369d571b2f481e7af52a2ca91b33f444ab59a9a62c866bdb7c5999a5aea1",
       "status": "ai-reviewed",
       "targetHash": "d71fa31bd7853114c4f3afc59fe62cd92042dfa9f48ef2ff51cc1b5025a676f0",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/8591c407ebc5ac648678e8a459140c729016baa26633c4ac41794fdee0dd0e98": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8591c407ebc5ac648678e8a459140c729016baa26633c4ac41794fdee0dd0e98",
+      "status": "ai-reviewed",
+      "targetHash": "b921c14dc80f25fbf21095942739323a8795cfa22ebe18627836d5846fd137e1",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8591c407ebc5ac648678e8a459140c729016baa26633c4ac41794fdee0dd0e98",
+      "status": "ai-reviewed",
+      "targetHash": "3441c93890ca6fa40334a4720b580c682edd545501cb718a74d35e54a7c8a7b4",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8591c407ebc5ac648678e8a459140c729016baa26633c4ac41794fdee0dd0e98",
+      "status": "ai-reviewed",
+      "targetHash": "9c6343361311dc589592692583e27e3cc90b49e9e602b5f37df4448f5147b4e7",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8591c407ebc5ac648678e8a459140c729016baa26633c4ac41794fdee0dd0e98",
+      "status": "ai-reviewed",
+      "targetHash": "687d0f7e7bff9c77c342c3dbb8c17983b702a02d8b21c07382b860d6b3b3f7d8",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -5066,6 +6056,96 @@
       "sourceHash": "8b39a819bcbd1354eff15ed37cfa967bd3fbee7402b18bb3c704181e74cf3a08",
       "status": "ai-reviewed",
       "targetHash": "a34a1b7b2baa006ab8788cc6af5bfb9c0ea9d31508cb3eb6b609e2c9d4eb76f5",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/8ba0575892a72dd5982d2e07ada2fdb10c861df266bac35785e1ee5b00e3529a": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8ba0575892a72dd5982d2e07ada2fdb10c861df266bac35785e1ee5b00e3529a",
+      "status": "ai-reviewed",
+      "targetHash": "0a3047b09c2f9221533c009fdd7f9dc746341c18a75895988ab8a8c2472b5068",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8ba0575892a72dd5982d2e07ada2fdb10c861df266bac35785e1ee5b00e3529a",
+      "status": "ai-reviewed",
+      "targetHash": "ea6d502d53f9e76b5f32e9ff77f766d31edaa7ba9ebccf870a33d83cc718727c",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8ba0575892a72dd5982d2e07ada2fdb10c861df266bac35785e1ee5b00e3529a",
+      "status": "ai-reviewed",
+      "targetHash": "cdf83999a81b780d4c8e4daab1e63495cd6f098c20701d365430271fb4384004",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8ba0575892a72dd5982d2e07ada2fdb10c861df266bac35785e1ee5b00e3529a",
+      "status": "ai-reviewed",
+      "targetHash": "2b315c5a0a0eb55270a3a85dc769857747c99d183256d610c30cecb7b0d29db8",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/8be4180bf28cfaf5407bbc1b3abdbd3663e0b996622870b92184e38178f6e13c": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8be4180bf28cfaf5407bbc1b3abdbd3663e0b996622870b92184e38178f6e13c",
+      "status": "ai-reviewed",
+      "targetHash": "162ba217b50eb622705cd4cd507ba955445fde1cf1065ea1c94b93e6b5d73164",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8be4180bf28cfaf5407bbc1b3abdbd3663e0b996622870b92184e38178f6e13c",
+      "status": "ai-reviewed",
+      "targetHash": "fea6d1d4dd83f1d45991108d60430adb4c0ddef9bb01fc2003a2818a145c17a2",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8be4180bf28cfaf5407bbc1b3abdbd3663e0b996622870b92184e38178f6e13c",
+      "status": "ai-reviewed",
+      "targetHash": "fb38da7b6eb0d8af700341f6f4fbba95dcf9c56306668d3aae98ef50539e1e7b",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8be4180bf28cfaf5407bbc1b3abdbd3663e0b996622870b92184e38178f6e13c",
+      "status": "ai-reviewed",
+      "targetHash": "76e960a20901fc2298bd6043ce212a68aae2da7aa2ca90a1a03100fbf19e70bd",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/8fc48058b4e48181a51fceb5f5575e2aeae0ded5e354d5773b36069f6a27bb7c": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8fc48058b4e48181a51fceb5f5575e2aeae0ded5e354d5773b36069f6a27bb7c",
+      "status": "ai-reviewed",
+      "targetHash": "8c4e8f0529e39a3588b860bc95654596b1d6a9ded7a1bd9635e2c59815b5b903",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8fc48058b4e48181a51fceb5f5575e2aeae0ded5e354d5773b36069f6a27bb7c",
+      "status": "ai-reviewed",
+      "targetHash": "cbb080a2b758293ab810d080df2b1c0087b56ed5828200c641f0e49ee477e576",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8fc48058b4e48181a51fceb5f5575e2aeae0ded5e354d5773b36069f6a27bb7c",
+      "status": "ai-reviewed",
+      "targetHash": "97dfd096c94cc1b1acc69678e02790cedf5a860d3b65cecc03a6784c7b755cba",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "8fc48058b4e48181a51fceb5f5575e2aeae0ded5e354d5773b36069f6a27bb7c",
+      "status": "ai-reviewed",
+      "targetHash": "8f289ca4ea696ea7a9a74abec91cc8053ba54f1ded06abaee0ece747e5ce3156",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -5369,6 +6449,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/9d8c944327f4411ec6dad74b5fc9d83a062026c3e1e54df0ae717850d72d7662": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "9d8c944327f4411ec6dad74b5fc9d83a062026c3e1e54df0ae717850d72d7662",
+      "status": "ai-reviewed",
+      "targetHash": "cfbe8b47c579ed6052ad023c69307f22de27b5686be9e20ef0300b2104b9cf7f",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "9d8c944327f4411ec6dad74b5fc9d83a062026c3e1e54df0ae717850d72d7662",
+      "status": "ai-reviewed",
+      "targetHash": "8e165afe26fe3458a73e8b5a30a2bf9c29f225b9a3201c0ed3b701c0363d4daa",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "9d8c944327f4411ec6dad74b5fc9d83a062026c3e1e54df0ae717850d72d7662",
+      "status": "ai-reviewed",
+      "targetHash": "46e3158f679b90e7015ac64a25a800d0c1ac727e3af87f52fbd4b4cebefd0da7",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "9d8c944327f4411ec6dad74b5fc9d83a062026c3e1e54df0ae717850d72d7662",
+      "status": "ai-reviewed",
+      "targetHash": "db95e20dc823b3da7214f4db73bac03f81624700741a1e6ef03d3945daa193eb",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/9f69a67b48048df83ba61d0a9ab9756e9cedb511fbec61b0e6045d8e576272e7": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -5456,6 +6566,66 @@
       "sourceHash": "a13312c064f31707ae6eb211849d2f23d7690f69521f902da8052bf64964ece6",
       "status": "ai-reviewed",
       "targetHash": "06c6675e9fc997a47751dff526c08a519d3fc12b32382244e3d494952b1bd2a7",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/a237183e2f28709d83a716b42c3a98b8c17e6f409f5aa778170c3a847d99dd58": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a237183e2f28709d83a716b42c3a98b8c17e6f409f5aa778170c3a847d99dd58",
+      "status": "ai-reviewed",
+      "targetHash": "f41217523c874143ee811ba7a83f673262bc2fe8bf3c481352ccccb76b4cf74f",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a237183e2f28709d83a716b42c3a98b8c17e6f409f5aa778170c3a847d99dd58",
+      "status": "ai-reviewed",
+      "targetHash": "8b8b3a9d798c94f2bdabfe4854c9a8347a8120af5808f102ac0ec94d629559bd",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a237183e2f28709d83a716b42c3a98b8c17e6f409f5aa778170c3a847d99dd58",
+      "status": "ai-reviewed",
+      "targetHash": "d816cb334aaae779e125a4efced59a6828780e560f9442464bcb5a7b8c38641a",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a237183e2f28709d83a716b42c3a98b8c17e6f409f5aa778170c3a847d99dd58",
+      "status": "ai-reviewed",
+      "targetHash": "e71410d2e2e53ca21384316e50ef9d67820c4d2cb28661d807cfeb59898b77d2",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/a2580464cb4002f2dd8e0848d5dd362ef7be879709f6fed860e01f6a3536fa5d": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a2580464cb4002f2dd8e0848d5dd362ef7be879709f6fed860e01f6a3536fa5d",
+      "status": "ai-reviewed",
+      "targetHash": "0957df5a2467152a2afc92d5371101c3b356ed0f8266eb7c16b48c675c581594",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a2580464cb4002f2dd8e0848d5dd362ef7be879709f6fed860e01f6a3536fa5d",
+      "status": "ai-reviewed",
+      "targetHash": "7b41fb9847f559eceba97a9370a16493b4aa3cbfb5045c870e275b4c3530c6f9",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a2580464cb4002f2dd8e0848d5dd362ef7be879709f6fed860e01f6a3536fa5d",
+      "status": "ai-reviewed",
+      "targetHash": "8524acd26ae6e75cf8ba85afbc1edb08b062baa7dbc8fcf706e238574b506b90",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "a2580464cb4002f2dd8e0848d5dd362ef7be879709f6fed860e01f6a3536fa5d",
+      "status": "ai-reviewed",
+      "targetHash": "0ca59968123f752f319887526771f96168b900112b5adc247ff6bf942eb8fb7b",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -6509,6 +7679,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/c403e455a36f88fb33d817c7747180021725c37bf6f4cb1e7fce78e044476986": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c403e455a36f88fb33d817c7747180021725c37bf6f4cb1e7fce78e044476986",
+      "status": "ai-reviewed",
+      "targetHash": "b5291565444e062e78a8c247b08707f2b344aeaac77b155428dd21b23ae70c5b",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c403e455a36f88fb33d817c7747180021725c37bf6f4cb1e7fce78e044476986",
+      "status": "ai-reviewed",
+      "targetHash": "e581348e8e66844a2f0e73c68b8382a0083680db72dd699928137fa3c523ed9d",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c403e455a36f88fb33d817c7747180021725c37bf6f4cb1e7fce78e044476986",
+      "status": "ai-reviewed",
+      "targetHash": "27ddc68d226d08570ea8c509858c880048a96f3c9c799343aa585eb619336f5e",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c403e455a36f88fb33d817c7747180021725c37bf6f4cb1e7fce78e044476986",
+      "status": "ai-reviewed",
+      "targetHash": "5ec088d4f49520cad7eece2a23be3c640667fc4af4f1b70a373d5a4e714ea594",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/c4f0f5c838d14e71d8df045cf9cf7bb4a8c69f67bda7fa03dcb5f393fdb0cecf": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -6657,6 +7857,36 @@
       "status": "ai-reviewed",
       "targetHash": "6ea596bdeea1a6f7f61b3b2e22d40a9b3d4c8ae457c40b1dd15b96abc53131db",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/c8530a763253b12eb185e1df2e5b87e5efb968bf9b926f71878cfac99a6f868f": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c8530a763253b12eb185e1df2e5b87e5efb968bf9b926f71878cfac99a6f868f",
+      "status": "ai-reviewed",
+      "targetHash": "3802bd81fc4b950f649e2d45bc359f82adde4309d9bd7e64e046959345668fdb",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c8530a763253b12eb185e1df2e5b87e5efb968bf9b926f71878cfac99a6f868f",
+      "status": "ai-reviewed",
+      "targetHash": "5f81f879f33bdcfa2e8d90605a9064d7cd80e01abf6fa34f56a874e83d2e28fa",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c8530a763253b12eb185e1df2e5b87e5efb968bf9b926f71878cfac99a6f868f",
+      "status": "ai-reviewed",
+      "targetHash": "802866ae35384a6feed0ec4752f67b1e1c4d891192cdf30657962a6778c5ca0e",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "c8530a763253b12eb185e1df2e5b87e5efb968bf9b926f71878cfac99a6f868f",
+      "status": "ai-reviewed",
+      "targetHash": "cb35dc3f7804914101b79f6b620ee7bc1bb1e36c99f106948d1e43f2c1745d4b",
+      "translator": "gpt-6.3-astra"
     }
   },
   "text/c8ab5ca1bf35628c64aee8772adc017a1be543a04b82eefe1b436a4d5ce171fa": {
@@ -7229,6 +8459,66 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/d3aa64fee70f0e6d579f4dae34aae6395797388369fa129e881860dd6dc28c81": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3aa64fee70f0e6d579f4dae34aae6395797388369fa129e881860dd6dc28c81",
+      "status": "ai-reviewed",
+      "targetHash": "11771fae864f6fbaa6c443e7ccef5a2e2f78923bd6e893574c0a4faae2ee1060",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3aa64fee70f0e6d579f4dae34aae6395797388369fa129e881860dd6dc28c81",
+      "status": "ai-reviewed",
+      "targetHash": "34f5e2e462c15ef1fb882c58d7f84eadad8dcaf43a8983ed0b0c1909cac3f968",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3aa64fee70f0e6d579f4dae34aae6395797388369fa129e881860dd6dc28c81",
+      "status": "ai-reviewed",
+      "targetHash": "24d27e1c346c0a4086bacda6606b94b9172531f71071cdfdb1ee0c4e1b2f416c",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3aa64fee70f0e6d579f4dae34aae6395797388369fa129e881860dd6dc28c81",
+      "status": "ai-reviewed",
+      "targetHash": "c37551e611664dc085290ac014e39d00fcc61ccffb935faf0d8e4a505b17ce6c",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/d3e5083509d9b6884efbc17e2af00d7ccbce361a5a1c6da4816970e5b979b53c": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3e5083509d9b6884efbc17e2af00d7ccbce361a5a1c6da4816970e5b979b53c",
+      "status": "ai-reviewed",
+      "targetHash": "4761247329c96ba30016cddfdacb3761f181484b1ab8e8a15a6c152405d25b90",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3e5083509d9b6884efbc17e2af00d7ccbce361a5a1c6da4816970e5b979b53c",
+      "status": "ai-reviewed",
+      "targetHash": "852098dbda8cdc979c4d479bbb6cbe130c77667275b0b1804a3c9fce8d072430",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3e5083509d9b6884efbc17e2af00d7ccbce361a5a1c6da4816970e5b979b53c",
+      "status": "ai-reviewed",
+      "targetHash": "5be9024af291f34202003e8b3507432380c8bc88ca94b2c07554a40f16c188db",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d3e5083509d9b6884efbc17e2af00d7ccbce361a5a1c6da4816970e5b979b53c",
+      "status": "ai-reviewed",
+      "targetHash": "952bd67b069324618f2464e12512b5fd872d8179057c3471cd544096f1cbf446",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/d485aa6815caf27ce0d106653013e447cb47181440f1a2ab0111946dba307722": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -7256,6 +8546,36 @@
       "sourceHash": "d485aa6815caf27ce0d106653013e447cb47181440f1a2ab0111946dba307722",
       "status": "ai-reviewed",
       "targetHash": "37d96afa0cb2319b7326642bc08bc55a8fccb206c122f7f271d70d21d872a0c2",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/d4d0e8e51275b73f5ac3e453bbb4ac07aebaf2b6980a46e622c45a99f37ee0f8": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d4d0e8e51275b73f5ac3e453bbb4ac07aebaf2b6980a46e622c45a99f37ee0f8",
+      "status": "ai-reviewed",
+      "targetHash": "fb9e1740f7281166aec9eea63971e02a4c9ea7861450eb04684f0a51dccadeb6",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d4d0e8e51275b73f5ac3e453bbb4ac07aebaf2b6980a46e622c45a99f37ee0f8",
+      "status": "ai-reviewed",
+      "targetHash": "7b1c07beed09f91409614b2d0df61cdc7abf9456c747119d4b739ff3b18153b4",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d4d0e8e51275b73f5ac3e453bbb4ac07aebaf2b6980a46e622c45a99f37ee0f8",
+      "status": "ai-reviewed",
+      "targetHash": "d751b1174fa290001055f3f626359d21e434af861ca85f18f9d5de37c31d0bad",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "d4d0e8e51275b73f5ac3e453bbb4ac07aebaf2b6980a46e622c45a99f37ee0f8",
+      "status": "ai-reviewed",
+      "targetHash": "d5b6a0b13114754faeafd85e9a9251497203a4c7d7e1db4ec7d4107e98a077c4",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -7559,6 +8879,36 @@
       "translator": "existing guide catalog"
     }
   },
+  "text/dbfd12b7623c7b8a72998a8eb2959ea7f6ffe4c9a1ebc2706b9fb370678cb3e5": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "dbfd12b7623c7b8a72998a8eb2959ea7f6ffe4c9a1ebc2706b9fb370678cb3e5",
+      "status": "ai-reviewed",
+      "targetHash": "170488a9ca482d829a6d399634923e273966a498e30e762e5f313baede5cea24",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "dbfd12b7623c7b8a72998a8eb2959ea7f6ffe4c9a1ebc2706b9fb370678cb3e5",
+      "status": "ai-reviewed",
+      "targetHash": "2bfd81b625ee300f44935f509384368e18ddc2f53389bdbd4528b4401f2c19f8",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "dbfd12b7623c7b8a72998a8eb2959ea7f6ffe4c9a1ebc2706b9fb370678cb3e5",
+      "status": "ai-reviewed",
+      "targetHash": "25a775f8861fdb619dd81d8ca08154bba41a6ba0533cc8a246b8fbb1195830f2",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "dbfd12b7623c7b8a72998a8eb2959ea7f6ffe4c9a1ebc2706b9fb370678cb3e5",
+      "status": "ai-reviewed",
+      "targetHash": "8480f3505e4d4ecb908e7810127201ed6b133bcf1391e77ef897227ddb0bb538",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/dc4329ae80459eb92839b5373b9f84a98cea81c8be0a16cd5eedadb3bcfa4b3d": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -7736,6 +9086,36 @@
       "sourceHash": "dd72a164743d2248f5657e961857aa3da2164398e2ef2a4797308ae7a2f56b2e",
       "status": "ai-reviewed",
       "targetHash": "0845a57259171f9d19c94f6d103935c05e1b1a9d5c07d2659858eb7b0e8d4aca",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/de4b6ccfce7067eb949f6924f8997d564a061614782d9ffc5c1c999e2a86d33d": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "de4b6ccfce7067eb949f6924f8997d564a061614782d9ffc5c1c999e2a86d33d",
+      "status": "ai-reviewed",
+      "targetHash": "65d050a215765a1acde6c75081c31c7fb14a83eedb833716248ca1dc1cd2cfcb",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "de4b6ccfce7067eb949f6924f8997d564a061614782d9ffc5c1c999e2a86d33d",
+      "status": "ai-reviewed",
+      "targetHash": "4afc07dcd6bb02878b0bf79335a43d963bcf7dc1d85cbe8aa0633dbe24cc4ef7",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "de4b6ccfce7067eb949f6924f8997d564a061614782d9ffc5c1c999e2a86d33d",
+      "status": "ai-reviewed",
+      "targetHash": "374254ad2403fbc9e86ca2074ef48beb103929f415b0dec63c33ff464e0db0fd",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "de4b6ccfce7067eb949f6924f8997d564a061614782d9ffc5c1c999e2a86d33d",
+      "status": "ai-reviewed",
+      "targetHash": "502abff7a95b94fc7dbca93c431d893a8a0e61c209c1e5d9b0080339493eb861",
       "translator": "gpt-6.3-astra"
     }
   },
@@ -8339,6 +9719,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/f0d1de6b778bda3fbc2dd98a5c28b31ba902d41311441d2b572ca335ad9433e8": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f0d1de6b778bda3fbc2dd98a5c28b31ba902d41311441d2b572ca335ad9433e8",
+      "status": "ai-reviewed",
+      "targetHash": "91ad0557a7412417275c2498f36f97b5956b7807c912d531930a512ec40de2ab",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f0d1de6b778bda3fbc2dd98a5c28b31ba902d41311441d2b572ca335ad9433e8",
+      "status": "ai-reviewed",
+      "targetHash": "09656e8dae32fc322e6aeeff02918956df2b4b03bffd81cbf4d8e58c5d94f827",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f0d1de6b778bda3fbc2dd98a5c28b31ba902d41311441d2b572ca335ad9433e8",
+      "status": "ai-reviewed",
+      "targetHash": "41d9231c548179ec8121bebbe00713207bd99080d244684350c37692a32427c8",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f0d1de6b778bda3fbc2dd98a5c28b31ba902d41311441d2b572ca335ad9433e8",
+      "status": "ai-reviewed",
+      "targetHash": "26695f2e9bee9a0fd629d61f78c278611a56cab9beb48b2acffe66d9d9d077bf",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/f0ee89794d10a9d52c3bc460f8abda1f9e8bddc349393cbf7a4bce0d87c301c4": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -8609,6 +10019,36 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/f7e484b0d79c3ff267b2ac6fe3cf8cb84390768d4b643c05a190fe28e3b0c45c": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f7e484b0d79c3ff267b2ac6fe3cf8cb84390768d4b643c05a190fe28e3b0c45c",
+      "status": "ai-reviewed",
+      "targetHash": "74ab004250c05b43dff71f7dff9328e3c3fc946c1069de684455455ba6c5f848",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f7e484b0d79c3ff267b2ac6fe3cf8cb84390768d4b643c05a190fe28e3b0c45c",
+      "status": "ai-reviewed",
+      "targetHash": "3a91e0f10883e0f8186ca0684dac8f78c3152cfb38ae78c70e8a029e9d5611dd",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f7e484b0d79c3ff267b2ac6fe3cf8cb84390768d4b643c05a190fe28e3b0c45c",
+      "status": "ai-reviewed",
+      "targetHash": "2256e205fb6632585ec77393d71d32cfae7de4c8961f923be2eddd3c135f11cb",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "f7e484b0d79c3ff267b2ac6fe3cf8cb84390768d4b643c05a190fe28e3b0c45c",
+      "status": "ai-reviewed",
+      "targetHash": "d59dc027ed503d12fdd48700af6bb300e2691652b0b564dfa9dd201f4c049093",
+      "translator": "gpt-6.3-astra"
+    }
+  },
   "text/f810a8820b84c9cc11849ae214f4b9095731a037ef6f2ae73afd2523598f8fc4": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -8816,6 +10256,36 @@
       "sourceHash": "fafbc0b05abe83c2f718b3e0382861c0dc2c766b7f1ee74a7d6b01594c93bb6a",
       "status": "ai-reviewed",
       "targetHash": "b54c585ece221a4e63fa45771e868a91798030ac611b6ca3b0e577eb118ad04f",
+      "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/fb33d5027050b1229d4c116f39a9a718f554fd9571f19c423a798059df99bbfd": {
+    "es": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "fb33d5027050b1229d4c116f39a9a718f554fd9571f19c423a798059df99bbfd",
+      "status": "ai-reviewed",
+      "targetHash": "b9729278f76a52a1bb1009977e5b622c364c0004c05765a59d16812084b59ac3",
+      "translator": "gpt-6.3-astra"
+    },
+    "fr": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "fb33d5027050b1229d4c116f39a9a718f554fd9571f19c423a798059df99bbfd",
+      "status": "ai-reviewed",
+      "targetHash": "d085cea76bedefc521e9fbad54e6fe31a2c211ff16e9b514b8eb91596e53dd11",
+      "translator": "gpt-6.3-astra"
+    },
+    "it": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "fb33d5027050b1229d4c116f39a9a718f554fd9571f19c423a798059df99bbfd",
+      "status": "ai-reviewed",
+      "targetHash": "aeca262c6e32090488ca44f243164f4f3a1faf4ae4c3018a695b016d795da9d6",
+      "translator": "gpt-6.3-astra"
+    },
+    "ja": {
+      "evaluator": "Apple Foundation Models (macOS 26.5.1)",
+      "sourceHash": "fb33d5027050b1229d4c116f39a9a718f554fd9571f19c423a798059df99bbfd",
+      "status": "ai-reviewed",
+      "targetHash": "05437ab5aa5fd0162ca5a4a3a58455f548eb61c63265140983b58a74da06e5f1",
       "translator": "gpt-6.3-astra"
     }
   },

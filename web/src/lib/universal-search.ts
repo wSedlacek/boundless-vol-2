@@ -11,7 +11,7 @@ export type ConcreteSearchCategory = Exclude<SearchCategory, 'all'>;
 export interface SearchItemAction {
   kind: 'dex' | 'move' | 'item' | 'ability' | 'trainer' | 'anchor' | 'view' | 'worldmap' | 'tracker';
   id?: string | number;
-  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'credits' | 'features';
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'methodology' | 'credits' | 'features';
   profileTab?: string;
   anchor?: string | undefined;
   mapZid?: string | undefined;
@@ -602,6 +602,19 @@ function buildStaticGuideEntries(
     iconId: 'sparkle',
     boost: 23,
     action: { kind: 'view', view: 'features' },
+  });
+  pushSection({
+    uid: 'sec:methodology',
+    title: 'Redux Methodology',
+    subtitle: 'Research, balance charts, the 13 laws and AI review',
+    badge: 'Guide',
+    badgeTone: 'sky',
+    keywords:
+      'research methodology balance statistics design doctrine difficulty laws counterplay feedback loops gpt sol astra claude gemini neon',
+    codes: ['methodology', 'balance'],
+    iconId: 'book',
+    boost: 21,
+    action: { kind: 'view', view: 'methodology' },
   });
   pushSection({
     uid: 'sec:credits',

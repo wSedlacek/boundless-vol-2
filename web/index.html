@@ -79,6 +79,7 @@
           pathHead === 'ref' ||
           pathHead === 'patcher' ||
           pathHead === 'map' ||
+          pathHead === 'methodology' ||
           pathHead === 'credits' ||
           pathHead === 'features'
         ) {
@@ -93,7 +94,9 @@
           h === 'vol-tools' ||
           h === 'vol-patcher' ||
           h === 'view-patcher' ||
+          h === 'vol-methodology' ||
           h === 'vol-credits' ||
+          h === 'view-methodology' ||
           h === 'view-credits' ||
           h === 'vol-features' ||
           h === 'view-features' ||
@@ -102,7 +105,9 @@
           h === 'controls-options' ||
           h === 'type-chart-sec' ||
           h === 'trainers-school' ||
-          /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|credits|features)-/.test(h)
+          /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|methodology|credits|features)-/.test(
+            h,
+          )
         ) {
           // Legacy hash hubs still skip SSR until main.ts migrates them to pathnames
           document.documentElement.dataset.ssrSkip = '1';

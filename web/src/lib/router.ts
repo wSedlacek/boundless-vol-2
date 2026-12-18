@@ -28,6 +28,7 @@ export type GuideRoute =
   | { view: 'profile'; tool?: ToolPageId }
   | { view: 'patcher' }
   | { view: 'map' }
+  | { view: 'methodology'; anchor?: string | undefined }
   | { view: 'credits'; anchor?: string | undefined }
   | { view: 'features'; anchor?: string | undefined };
 
@@ -127,6 +128,14 @@ export function routeFromLegacyHash(rawHash: string, idMap?: Record<string, stri
     return { view: 'map' };
   }
 
+  if (id === 'vol-methodology' || id === 'view-methodology') {
+    return { view: 'methodology' };
+  }
+
+  if (id.startsWith('methodology-')) {
+    return { view: 'methodology', anchor: id };
+  }
+
   if (id === 'vol-credits' || id === 'view-credits') {
     return { view: 'credits' };
   }
@@ -211,6 +220,10 @@ export function parseLocation(
     return { view: 'map' };
   }
 
+  if (parts[0] === 'methodology') {
+    return { view: 'methodology', anchor: hash.startsWith('methodology-') ? hash : hash || undefined };
+  }
+
   if (parts[0] === 'credits') {
     return { view: 'credits', anchor: hash.startsWith('credits-') ? hash : hash || undefined };
   }
@@ -252,8 +265,9 @@ export function pathForRoute(route: GuideRoute): string {
       return '/map';
     }
 
+    case 'methodology':
     case 'credits': {
-      const base = '/credits';
+      const base = route.view === 'methodology' ? '/methodology' : '/credits';
 
       return route.anchor ? `${base}#${route.anchor}` : base;
     }
@@ -304,8 +318,9 @@ export function routeToViewTarget(route: GuideRoute): { view: ViewId; targetId: 
       return { view: 'map', targetId: '' };
     }
 
+    case 'methodology':
     case 'credits': {
-      return { view: 'credits', targetId: route.anchor || '' };
+      return { view: route.view, targetId: route.anchor || '' };
     }
 
     case 'features': {
@@ -345,6 +360,7 @@ export function routeFromViewTarget(
     view === 'profile' ||
     view === 'patcher' ||
     view === 'map' ||
+    view === 'methodology' ||
     view === 'credits' ||
     view === 'features'
       ? view
@@ -362,6 +378,10 @@ export function routeFromViewTarget(
 
   if (next === 'map') {
     return { view: 'map' };
+  }
+
+  if (next === 'methodology') {
+    return { view: 'methodology', anchor: tgt.startsWith('methodology-') ? tgt : undefined };
   }
 
   if (next === 'credits') {
@@ -526,6 +546,7 @@ export function isNonGuidePath(pathname?: string): boolean {
     head === 'ref' ||
     head === 'patcher' ||
     head === 'map' ||
+    head === 'methodology' ||
     head === 'credits' ||
     head === 'features'
   );

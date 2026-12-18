@@ -105,7 +105,7 @@ export default [
     'w-full max-w-[1260px] my-0 mx-auto pt-[var(--topbar-h,_125px)] flex-[1_0_auto] flex flex-col bg-background [border-left:1px_solid_rgba(15,23,42,.08)] [border-right:1px_solid_rgba(15,23,42,.08)] overflow-x-clip min-w-0',
   ],
   [
-    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features',
+    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
     'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_110px))] flex flex-col min-w-0',
   ],
   ['#vol2-dex', 'flex-[1_0_auto] flex flex-col [border-bottom:0]'],
@@ -157,7 +157,10 @@ export default [
     '.chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .ts-section, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex',
     '[scroll-margin-top:calc(var(--topbar-h,_127px)_-_14px)] [scroll-margin-bottom:var(--scroll-bot-pad,_52px)]',
   ],
-  ['#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features', 'pb-10'],
+  [
+    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
+    'pb-10',
+  ],
 
   // Reserve height independently of the viewport-only skeleton DOM. Switching
   // paint containment during hydration causes a full-viewport layout shift.
@@ -196,6 +199,10 @@ export default [
     'hidden!',
   ],
   [
+    'html[data-view="methodology"] #view-guide, html[data-view="methodology"] #view-ref, html[data-view="methodology"] #view-dex, html[data-view="methodology"] #view-profile, html[data-view="methodology"] #view-patcher, html[data-view="methodology"] #view-credits, html[data-view="methodology"] #view-features',
+    'hidden!',
+  ],
+  [
     'html[data-view="credits"] #view-guide, html[data-view="credits"] #view-ref, html[data-view="credits"] #view-dex, html[data-view="credits"] #view-profile, html[data-view="credits"] #view-patcher, html[data-view="credits"] #view-features',
     'hidden!',
   ],
@@ -204,13 +211,15 @@ export default [
     'hidden!',
   ],
 
+  ['#view-methodology[hidden]', 'hidden!'],
+
   // Reference pages are one-per-route: a hidden section (and its loading skeleton) must never render, even though .lazy-sec / .appendix give sections an explicit display that would override [hidden]
   ['#view-ref > section[hidden], #view-ref .ref-extra-sec[hidden]', 'hidden!'],
 
   // World Map page (/map): only visible in its own view; hides every other view + the journey dock
   ['html:not([data-view="map"]) #view-map', 'hidden!'],
   [
-    'html[data-view="map"] :is(#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-credits, #view-features)',
+    'html[data-view="map"] :is(#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features)',
     'hidden!',
   ],
   ['html[data-view="map"] :is(#journey-dock, #journey-sc, #journey-bar)', 'hidden'],

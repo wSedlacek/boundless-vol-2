@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { importProfile, importPatcher, importFeatures, importCredits } from '$lib/view-loaders';
+  import { importProfile, importPatcher, importFeatures, importMethodology, importCredits } from '$lib/view-loaders';
   import type { LayoutProps } from 'sv-router';
   import { QueryClientProvider } from '@tanstack/svelte-query';
   import { guideClient } from '$lib/guide-query';
@@ -26,6 +26,7 @@
   import { ensureCoreLoaded, ensureDexLoaded, ensurePfDataLoaded, ensureTrMonsLoaded } from '$lib/data';
   import {
     mountGuideEngine,
+    setMethodologyLoader,
     setCreditsLoader,
     setFeaturesLoader,
     setPatcherLoader,
@@ -58,6 +59,12 @@
     return preloadPatcher();
   }
 
+  let MethodologyComp = $state.raw<Component<any> | null>(null);
+
+  const loadMethodologySuite = lazyModule(importMethodology, (module) => {
+    MethodologyComp = module.default;
+  });
+
   let CreditsComp = $state.raw<Component<any> | null>(null);
 
   const loadCreditsSuite = lazyModule(importCredits, (module) => {
@@ -80,6 +87,10 @@
 
   if (appState.view === 'patcher') {
     loadPatcherSuite();
+  }
+
+  if (appState.view === 'methodology') {
+    loadMethodologySuite();
   }
 
   if (appState.view === 'credits') {
@@ -176,6 +187,7 @@
     initModalShortcuts();
     setProfileLoader(loadProfileSuite);
     setPatcherLoader(loadPatcherSuite);
+    setMethodologyLoader(loadMethodologySuite);
     setCreditsLoader(loadCreditsSuite);
     setFeaturesLoader(loadFeaturesSuite);
     mountGuideEngine();
@@ -313,6 +325,15 @@
         <PatcherComp />
       {:else if appState.view === 'patcher'}
         <PatcherSkeleton />
+      {/if}
+    </div>
+    <div id="view-methodology" hidden={appState.view !== 'methodology'}>
+      {#if MethodologyComp}
+        <MethodologyComp />
+      {:else if appState.view === 'methodology'}
+        <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
+          <DirectorySkeleton label="Loading methodology" cards />
+        </div>
       {/if}
     </div>
     <div id="view-credits" hidden={appState.view !== 'credits'}>

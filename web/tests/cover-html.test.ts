@@ -11,7 +11,12 @@ describe('cover-html', () => {
     const stats = extractCoverStatsHtml(introHtml);
     expect(stats).toContain('class="cover-stats"');
     expect(stats).toContain('2 Regions');
-    expect(stats).toContain('199 TMs');
+    expect(stats).toContain('130 Megas');
+    expect(stats).toContain('Across 116 Species');
+    expect(stats).toContain('62 Key Battles');
+    expect(stats).toContain('3+ Counters Each');
+    expect(stats).not.toContain('199 TMs');
+    expect(stats).not.toContain('13 → 95');
     expect((stats.match(/class="cstat"/g) || []).length).toBe(6);
   });
 

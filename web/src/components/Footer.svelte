@@ -9,10 +9,18 @@
 
   const w = () => window as any;
 
-  // Footer is the single home for Features + Credits; every other page lives in the header / tab bar.
-  function goView(view: 'credits' | 'features', target?: string) {
+  // Footer is the single home for the guide’s About pages; every other page lives in the header / tab bar.
+  function goView(view: 'methodology' | 'credits' | 'features', target?: string) {
     if (typeof w().setGuideView === 'function') {
       w().setGuideView(view, target);
+    }
+  }
+
+  function prewarmMethodology() {
+    if (typeof w().__bb2EnsureMethodology === 'function') {
+      w()
+        .__bb2EnsureMethodology()
+        .catch?.(() => {});
     }
   }
 
@@ -99,6 +107,18 @@
           onclick={() => goView('features')}
         >
           {lang ? t('nav.features') : 'Features'}
+        </Button>
+        <span class="ft-sep" aria-hidden="true">·</span>
+        <Button
+          variant="ghost"
+          size="auto"
+          type="button"
+          class={['ft-inline-link', { 'is-active': appState.view === 'methodology' }]}
+          onmouseenter={prewarmMethodology}
+          ontouchstart={prewarmMethodology}
+          onclick={() => goView('methodology')}
+        >
+          {lang ? t('nav.methodology') : 'Methodology'}
         </Button>
         <span class="ft-sep" aria-hidden="true">·</span>
         <Button
