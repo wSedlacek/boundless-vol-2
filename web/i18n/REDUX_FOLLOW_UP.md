@@ -19,6 +19,12 @@ without a verdict, previously flagged entries and long passages still need
 individual review. Pay particular attention to floor names, directions after
 Alder’s house and the Lake of Rage encounter at Lv 74.
 
+The inline icon fix also updates 307 translations, including 111 missing
+catalog entries, the Aspertia Lookout introduction and 43 event headings.
+GPT-6.3 Astra drafted the changes and Apple Foundation Models screened them
+in groups. Check localized place names, Mega Stones and the text on each
+side of the map pin in Hugh’s first battle.
+
 1. Run `bun run i18n:check` from `web` after unpacking the current guide.
 2. Open `i18n/work/audit.json` and filter by language and chapter. Start with
    sensitive messages and flagged drafts. Check unchanged names against the

@@ -1,6 +1,7 @@
 import { decodeImage } from './image-effects';
 import { Effect } from 'effect';
 import { t } from './i18n';
+import { originalText } from './i18n-content';
 import { asLoader, guideClient, resource, installDataset, boundedResources } from './guide-query';
 import { binary, json } from './requests';
 import rawMeta from '../generated/meta.json';
@@ -515,8 +516,8 @@ export function catImg(ci: number): string {
   return categoryIcons[ci] ?? '';
 }
 
-function uiIc(id: string, cls = ''): string {
-  return `<svg class="ui-ic${cls ? ` ${cls}` : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+function uiIc(id: string, cls: string, glyph: string): string {
+  return `<svg data-ui-glyph="${glyph}" class="ui-ic${cls ? ` ${cls}` : ''}" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
 }
 
 const _UI_EMOJI_MAP: Record<string, [string, string]> = {
@@ -694,7 +695,7 @@ export function replaceUiEmojis(html: string): string {
     }
     if (offset <= tagEnd) return match;
     const pair = _UI_EMOJI_MAP[em];
-    return pair ? uiIc(pair[0], pair[1]) : em;
+    return pair ? uiIc(pair[0], pair[1], match) : em;
   });
 }
 
@@ -723,7 +724,8 @@ export function replaceUiEmojisInNode(root: Node | null): void {
   }
 
   for (const tn of targets) {
-    const raw = tn.nodeValue || '';
+    // The translator may have observed this insertion before the icon renderer.
+    const raw = originalText(tn);
     const escaped = esc(raw);
     const replaced = replaceUiEmojis(escaped);
 

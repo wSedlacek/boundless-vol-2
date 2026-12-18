@@ -12,6 +12,8 @@ bun run i18n:check
 
 The **Boundless quality** CI job checks localization on every pull request to main, merge group and manual run. It needs no translation credentials.
 
+CI also runs `node scripts/icon-translation-audit.mjs` after building the app and checking the catalogs. It opens Hugh’s first battle in Chromium, switches through all four languages and back to English, and compares icon-bearing text with the inventory after the browser replaces the icons.
+
 ## Read a failure
 
 Run `bun run i18n:extract` to write the full report to `i18n/work/inventory.json`. The check writes the same report and exits unsuccessfully on regressions. Look up the printed key to see its English source, locations, effective targets and per-language status.
@@ -22,7 +24,7 @@ Run `bun run i18n:extract` to write the full report to `i18n/work/inventory.json
 
 Section hashes group the extracted sources by stable guide ID or application file. They ignore line numbers, order and formatting. The check enforces reviews at the individual string level so that editing one paragraph does not invalidate an entire chapter. It checks exact phrase, pattern and normalized pack matches conservatively. Partial compound fallbacks, computed keys, arbitrary dynamic strings and text outside the exported guide can escape analysis or require manual inspection.
 
-`legacy.json` freezes the initial inventory with **unknown** provenance. Never regenerate it to pass a PR. Rows contain a location fingerprint, the English hash for non-text IDs, then target fingerprints in FR, IT, ES, JA order. Fingerprints use the first 128 bits of SHA-256 and a dash represents absence. Unchanged legacy gaps and defects remain debt. They are excluded from the blocking checks. Identical and unusually long matches are counted for review.
+`legacy.json` freezes the initial inventory with **unknown** provenance. Never regenerate it to pass a PR. Rows contain a location fingerprint, the English hash for non-text IDs, then target fingerprints in FR, IT, ES, JA order. Fingerprints use the first 128 bits of SHA-256 and a dash represents absence. Blank or missing translations fail even when they match the baseline. Existing nonempty legacy translations retain their original provenance. Identical and unusually long matches are counted for review.
 
 ## Audit the automated translation batch
 

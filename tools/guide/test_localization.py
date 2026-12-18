@@ -45,6 +45,11 @@ class LocalizationTest(unittest.TestCase):
         self.unit["targets"]["es"] = None
         self.assertEqual(self.state(reviews), "missing or blank")
 
+    def test_legacy_gap_cannot_hide_a_missing_translation(self):
+        self.unit["targets"]["es"] = None
+        self.baseline[self.key] = loc.legacy_row(self.key, self.unit)
+        self.assertEqual(self.state(), "missing or blank")
+
     def test_scope_and_direct_messages(self):
         self.unit["origins"] = ["src/Panel.svelte:44"]
         self.assertEqual(self.state(), "unknown")
