@@ -46,8 +46,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.4', 'Floccesy Town — Alder’s House', 'Stop at Alder’s house',
                 (
-                    'Back in Floccesy Town, take the north road to **Alder’s House** for a practice battle and Oran Berries. Then '
-                    'head west to Aspertia.'
+                    'Back in Floccesy Town, take the north road to **Alder’s House** and battle his two pupils. '
+                    'Once you’ve beaten both pupils, you can enter **Pledge Grove**. Catch Riolu or Shroomish there before '
+                    'returning to Aspertia via Route 19.'
                 ),
                 'STORY SPARRING'
             ),
@@ -299,7 +300,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '7.2', 'Undella Town, Route 13, Route 12 & Village Bridge', 'Follow the coast to Opelucid',
                 (
                     'Swim north from Undella Town into Undella Bay for the Lv 40 Jellicent. Make a note of the Marine Tube '
-                    'entrance for later. Take Route 13 north, then turn west onto Route 12. Cross Village Bridge and follow Route '
+                    'entrance for later. Take Route 13 north to Lacunosa Town, then head west onto Route 12. Cross Village Bridge and follow Route '
                     '11 to Opelucid City.'
                 ),
                 'STORY + STATIC'
@@ -502,18 +503,15 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '11.4', 'Johto’s Peaceful Starter Countryside & Ruins of Alph', 'Explore southern Johto and the Sinjoh Ruins',
                 (
-                    'Wild Pokémon on Routes 29–33 are only Lv 8–15, and Youngster Joey still has his Lv 12 Rattata. Keep a strong '
-                    'team with you anyway. Johto’s veteran Trainers range from Lv 64 to 88. From New Bark Town and Cherrygrove '
-                    'you can explore Union Cave, Slowpoke Well (**Pecharunt**, Lv 74) and Ilex Forest (**Xerneas and Munkidori**, '
-                    'Lv 74). Collect the **Mareep Egg** in Violet City. For **Arceus** (Lv 100), take the warp from the **Ruins of '
+                    'Wild Pokémon on Routes 29–31 are only Lv 8–15, and Youngster Joey still has his Lv 12 Rattata. Keep a strong '
+                    'team with you anyway. Johto’s veteran Trainers range from Lv 64 to 88. Follow Route 31 toward Violet City. '
+                    'For **Arceus** (Lv 100), take the warp from the **Ruins of '
                     'Alph** to the **Sinjoh Ruins** and follow Cynthia to the Mystri Stage.'
                 ),
                 'STORY + ARCEUS'
             ),
         ],
         'secrets': [
-            ('Where to find the beasts', 'You can walk right up to Raikou in Violet City and Entei on Route 32 (both Lv 72). Suicune waits on Route 45 at Lv 70.'),
-            ('Union Cave Friday Lapras', 'On Fridays, look for Lapras (Lv 70) in the pool deep in Union Cave’s basement.'),
             ('✨ Shiny Johto Starter', (
                 'Check the device beside Professor Elm in his New Bark Town lab. You get one choice of Shiny starter, so '
                 'decide between Chikorita, Cyndaquil and Totodile before you use it.'
@@ -525,9 +523,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '12.1', 'Non-Linear West Branch — Violet, Azalea & Goldenrod', 'Take the Violet, Azalea and Goldenrod route',
                 (
-                    'After Morty, you can take either branch first. In **Violet City**, climb Sprout Tower before challenging '
+                    'After Morty, you can take either branch first. In **Violet City**, collect the Mareep Egg and climb Sprout Tower before challenging '
                     '**Falkner** for the Zephyr Badge. Route 32 leads south through Union Cave to **Azalea Town**. Visit Slowpoke '
-                    'Well and beat **Bugsy** for the Hive Badge. Cross Ilex Forest and take Route 34 to **Goldenrod City** for '
+                    'Well for **Pecharunt** (Lv 74) and defeat Mable to reopen the Gym. Beat **Bugsy** for the Hive Badge. Cross Ilex Forest and take Route 34 to **Goldenrod City** for '
                     '**Whitney** and the Plain Badge. Look for **Iron Crown** in Goldenrod and **Fezandipiti** in National Park '
                     '(both Lv 74). **Sudowoodo** is on Route 36 at Lv 70.'
                 ),
@@ -554,7 +552,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
         ],
         'secrets': [
-            ('Bell Tower & Ho-Oh (Lv 87)', 'Climb all ten floors of Bell Tower in Ecruteak City. Ho-Oh waits on the roof at Lv 87.'),
+            ('Where to find the beasts', 'You can walk right up to Raikou in Violet City and Entei on Route 32 (both Lv 72). Suicune waits on Route 45 at Lv 70.'),
+            ('Union Cave Friday Lapras', 'On Fridays, look for Lapras (Lv 70) in the pool deep in Union Cave’s basement.'),
+            ('Ilex Forest', 'Look for Munkidori (Lv 74) in the forest. Return for Xerneas when Calem calls during the Radio Tower takeover.'),
             ('Dark Cave South', 'Search the lower chambers of Dark Cave for Okidogi (Lv 74). Check the side paths for items as you go.'),
         ],
     },
@@ -841,7 +841,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'species_id': 443, 'form': 0, 'evo_sid': 445, 'evo_fm': 0,
-            'level': 1, 'badge': 'BENGA’S REWARD GIFTS · FLOCCESY TOWN',
+            'level': 1, 'shiny': True, 'badge': 'BENGA’S REWARD GIFTS · FLOCCESY TOWN',
             'giver': 'Benga · Alder’s House',
             'when': 'After Benga atop Black Tower',
             'headline': 'Benga’s Gible & Dratini',
@@ -1336,7 +1336,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
           <li><b>1. DexNav Chaining (Built-In Boosted Odds):</b> Open the touchscreen <b>DexNav</b> radar and chain any route species (no need to have caught it first!). Boosted chaining odds are always active automatically: <b>Search Level + Shiny Charm + 4% boost + extra rolls on every 5th, 50th, and 100th chain!</b></li>
           <li><b>2. Fast Route &amp; Overworld Hunting:</b> Rare species, regional forms, and wild starters appear reliably across Unova and Johto, making target-hunting your favorite Shiny smooth and rewarding.</li>
           <li><b>3. Masuda Method Breeding (Route 3 Day-Care):</b> Pairing two Pokémon of different language origins multiplies Egg shiny rolls—combine with an <b>Everstone</b> to lock in your target Nature!</li>
-          <li><b>4. Guaranteed Shinies &amp; Soft-Resetting Statics:</b> Don’t miss guaranteed Shiny <b>Red Gyarados</b> (Lake of Rage, Lv 72), Shiny <b>Haxorus</b> (Nature Preserve), and <b>Benga’s Shiny Gible / Dratini</b> rewards—plus you can save right in front of static Legendaries &amp; Gifts to soft-reset!</li>
+          <li><b>4. Guaranteed Shinies &amp; Soft-Resetting Statics:</b> Don’t miss guaranteed Shiny <b>Red Gyarados</b> (Lake of Rage, Lv 74), Shiny <b>Haxorus</b> (Nature Preserve), and <b>Benga’s Shiny Gible / Dratini</b> rewards—plus you can save right in front of static Legendaries &amp; Gifts to soft-reset!</li>
         </ul>
       </div>
     </div>
@@ -2086,7 +2086,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'story': (
                 (
                     'The radio signal at the Lake of Rage forces Magikarp to evolve early. That’s how the Shiny Red Gyarados (Lv '
-                    '72) got here. Watch for Proton’s Lv 80 Poison team and entry hazards. Later, take Route 47 west from '
+                    '74) got here. Watch for Proton’s Lv 80 Poison team and entry hazards. Later, take Route 47 west from '
                     'Cianwood to meet Zinnia and learn where to find Rayquaza and Deoxys (both Lv 76).'
                 )
             ),
@@ -2317,7 +2317,7 @@ POST_GYM_WALKTHROUGHS: dict[str, list[tuple[str, str, str, str, str]]] = {
 GYM_INTERIOR_TRAINERS: dict[str, dict] = {
     'cheren':  {'gym': 'Aspertia City Gym', 'tids': [171, 172]},
     'roxie':   {'gym': 'Virbank City Gym — Stage Bandmates', 'tids': [178, 179],
-                'note': 'Lt. Surge’s lobby cameo (awards 3× Pecha Berry) is featured in his Mini-Boss Card right above! Step down onto Roxie’s punk stage to battle her 2 bandmates.'},
+                'note': 'Battle both bandmates on the stage before challenging Roxie. Save Lt. Surge’s Pecha Berries for poison.'},
     'burgh':   {'gym': 'Castelia City Gym', 'tids': [734, 735, 736, 737]},
     'elesa':   {'gym': 'Nimbasa City Gym Runway', 'tids': [207, 208, 209]},
     'clay':    {'gym': 'Driftveil City Gym Mine', 'tids': [319, 320, 321, 322, 323, 324, 325]},
@@ -2330,7 +2330,7 @@ GYM_INTERIOR_TRAINERS: dict[str, dict] = {
     'falkner': {'gym': 'Violet City Gym', 'tids': [1084, 1085]},
     'bugsy':   {'gym': 'Azalea Town Gym', 'tids': [1104, 1105, 1106, 1107]},
     'whitney': {'gym': 'Goldenrod City Gym', 'tids': [1137, 1138, 1139, 1140]},
-    'pryce':   {'gym': 'Mahogany Town Gym', 'tids': [1150, 1151, 1152]},
+    'pryce':   {'gym': 'Mahogany Town Gym', 'tids': [1148, 1149, 1150, 1151, 1152]},
     'clair':   {'gym': 'Blackthorn City Gym', 'tids': [1208, 1209, 1210, 1211, 1212]},
 }
 
@@ -2359,7 +2359,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
         },
         {
             'placement': 'area', 'zid': 0, 'after_stage': '1.5', 'order': 10, 'kind': 'KALOS CAMEO · BOUNDLESS EXCLUSIVE', 'accent': '#7c3aed',
-            'title': 'Kalos Trio',
+            'title': 'Kalos Trio', 'gym_floor': 436,
             'sub': 'Trevor, Tierno & Shauna',
             'loc': 'Aspertia Trainers’ School',
             'reward': '🎁 Lumiose Galette and Oran Berry',
@@ -2409,7 +2409,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
         },
         {
             'placement': 'pre_gym', 'zid': 448, 'kind': 'KANTO CAMEO · BOUNDLESS EXCLUSIVE', 'accent': '#eab308',
-            'title': 'Lt. Surge',
+            'title': 'Lt. Surge', 'gym_floor': 455,
             'sub': 'Kanto’s Lightning American',
             'loc': 'Virbank Gym Lobby',
             'reward': '🎁 3× Pecha Berry',
@@ -2496,7 +2496,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
     ],
     'ch-4': [
         {
-            'placement': 'area', 'zid': 62, 'order': 20, 'kind': 'KALOS CAMEO · MEGA STONE!', 'accent': '#db2777',
+            'placement': 'area', 'zid': 585, 'order': 20, 'kind': 'KALOS CAMEO · MEGA STONE!', 'accent': '#db2777',
             'title': 'Valerie',
             'sub': 'Kalos’s Fairy-Type Designer',
             'loc': 'Nimbasa Old Gym',
@@ -2517,7 +2517,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'tids': [833],
         },
         {
-            'placement': 'area', 'zid': 62, 'order': 40, 'kind': 'NIMBASA AMUSEMENT PARK', 'accent': '#475569',
+            'placement': 'area', 'zid': 64, 'order': 40, 'kind': 'NIMBASA AMUSEMENT PARK', 'accent': '#475569',
             'title': 'Amusement Park',
             'sub': 'Neo Plasma & Ferris Wheel',
             'loc': 'Nimbasa Amusement Park',
@@ -2606,7 +2606,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
     ],
     'ch-8': [
         {
-            'placement': 'area', 'zid': 348, 'kind': 'KALOS CHAMPION CAMEO · MEGA STONE!', 'accent': '#a855f7',
+            'placement': 'area', 'zid': 350, 'kind': 'KALOS CHAMPION CAMEO · MEGA STONE!', 'accent': '#a855f7',
             'title': 'Diantha',
             'sub': 'Kalos’s Radiant Champion',
             'loc': 'Route 9 · Shopping Mall Nine',
@@ -2752,7 +2752,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
     ],
     'ch-12': [
         {
-            'placement': 'area', 'zid': 1108, 'order': 10, 'kind': 'SPROUT TOWER APEX · VIOLET CITY', 'accent': '#059669',
+            'placement': 'area', 'zid': 1109, 'order': 20, 'kind': 'SPROUT TOWER APEX · VIOLET CITY', 'accent': '#059669',
             'title': 'Elder Li',
             'sub': 'Master of Sprout Tower Summit',
             'loc': 'Violet City · Sprout Tower',
@@ -2764,7 +2764,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'tids': [1081],
         },
         {
-            'placement': 'area', 'zid': 1038, 'order': 10, 'kind': 'AZALEA TOWN · SLOWPOKE WELL', 'accent': '#be123c',
+            'placement': 'area', 'zid': 1123, 'order': 10, 'kind': 'AZALEA TOWN · SLOWPOKE WELL', 'accent': '#be123c',
             'title': 'Scientist Mable',
             'sub': 'Team Flare’s Slowpoke Well Raid',
             'loc': 'Azalea Slowpoke Well',
@@ -3384,7 +3384,7 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             ],
         },
         {
-            'zid': 90427, 'order': 5,
+            'zid': 90427, 'after_stage': '10.3', 'order': 5,
             'icon': "Oak's Letter", 'fallback': '✉️',
             'badge': 'POSTGAME KEY ITEM · ASPERTIA LOOKOUT',
             'title': 'Oak’s Letter — Sailing to Flower Paradise (Shaymin)',

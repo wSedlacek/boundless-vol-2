@@ -11,6 +11,14 @@ tokens, game terms and repeated text. Long explanations and ambiguous fragments
 are flagged for review. Check the advice against the English team, especially
 when a switch, immunity or held item changes the recommended move.
 
+The walkthrough reorder and mobile Pokédex update changed 3,959 language
+entries, mostly existing strings used in different chapters. The new batch
+uses the existing catalogs, localized templates and GPT-6.3 Astra drafts.
+Apple Foundation Models screened groups of source and target pairs. Groups
+without a verdict, previously flagged entries and long passages still need
+individual review. Pay particular attention to floor names, directions after
+Alder’s house and the Lake of Rage encounter at Lv 74.
+
 1. Run `bun run i18n:check` from `web` after unpacking the current guide.
 2. Open `i18n/work/audit.json` and filter by language and chapter. Start with
    sensitive messages and flagged drafts. Check unchanged names against the

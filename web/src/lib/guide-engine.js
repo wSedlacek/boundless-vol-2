@@ -593,6 +593,7 @@ export function mountGuideEngine() {
     if (!frag) {
       return;
     }
+    insertGymLayouts(frag);
     if (typeof _upgradeAtlasChrome === 'function') {
       _upgradeAtlasChrome(frag);
     }
@@ -2050,7 +2051,7 @@ export function mountGuideEngine() {
       return false;
     }
     // Build the floor cards before the block is measured, including on cold deep links.
-    if (!coreReady && htmlStr.includes('id="boss-')) {
+    if (!coreReady && htmlStr.includes('data-gym-layout=')) {
       return ensureCoreLoaded().then(
         () => el.isConnected && _injectVBlockHtml(el, htmlStr, opts),
         () => {
@@ -2077,7 +2078,6 @@ export function mountGuideEngine() {
     preparedCards.delete(el);
     prepareQueue.delete(el);
     const fragment = prepared?.html === htmlStr ? prepared.fragment : parseCard(htmlStr);
-    if (htmlStr.includes('id="boss-')) insertGymLayouts(fragment);
     _prehydrateFragment(fragment);
     const arriving =
       rectBefore &&
@@ -2534,6 +2534,12 @@ export function mountGuideEngine() {
     }
   }
   function _finishHydrateSection(sec, frag, blocks, packs, opts) {
+    if (!coreReady && frag.querySelector('[data-gym-layout]')) {
+      return ensureCoreLoaded().then(() => {
+        if (!sec.classList.contains('lazy-sec') || (opts?.current && !opts.current())) return false;
+        return _finishHydrateSection(sec, frag, blocks, packs, opts);
+      });
+    }
     const skipAnchor = _suppressAboveAnchor || opts?.skipAnchor;
     const rectBefore = sec.getBoundingClientRect();
     const anchorCutoff = getTopbarHeight();
@@ -2935,13 +2941,7 @@ export function mountGuideEngine() {
       return el;
     }
     const map = await ensureIdMapLoaded();
-    // Each gym floor shares the virtual block of its leader.
-    let loc = map[id];
-    if (!loc && id.startsWith('zone-')) {
-      await ensureCoreLoaded();
-      const leader = MAPS_META[id.slice(5)]?.ba;
-      if (leader) loc = map[leader];
-    }
+    const loc = map[id];
     if (loc) {
       const parts = String(loc).split(':');
       const secId = parts[0];
@@ -5063,39 +5063,32 @@ export function mountGuideEngine() {
   }
 
   function insertGymLayouts(fragment) {
-    const leaders = fragment.querySelectorAll('.boss-spread[id^="boss-"]');
-    if (!leaders.length) return;
-    const maps = Object.entries(MAPS_META);
-    for (const leader of leaders) {
-      for (const [zone, map] of maps) {
-        if (map.ba !== leader.id) continue;
-        const zid = Number(zone);
-        const floors = _interiorNavHtml(zid);
-        const portrait = map.w < map.h * 1.15;
-        const layout = portrait ? 'rs-body-port' : 'rs-body-land';
-        const width = Math.min(map.w, (720 * map.w) / map.h);
-        const body =
-          zid === 29
-            ? casteliaGymRoute()
-            : `<div class="rs-body ${layout}" style="--port-w:${width}px">
-                 <div class="atlas-stage-col">${buildAtlasViewportHtml(zid, true)}</div>
-                 <div class="atlas-key">${buildInteriorKeyHtml(zid)}</div>
-               </div>`;
-        leader.insertAdjacentHTML(
-          'beforebegin',
-          replaceUiEmojis(
-            `<article class="route-spread mb-3.5" id="zone-${zid}" data-zid="${zid}">
-             <div class="rs-main-sec">
-               <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
-                 <a class="bt-orig-link ak-link" href="#${leader.id}">Gym Leader →</a>
-               </div>
-               ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
-               ${body}
+    for (const slot of fragment.querySelectorAll('[data-gym-layout]')) {
+      const zid = Number(slot.dataset.gymLayout);
+      const map = MAPS_META[zid];
+      if (!map?.ba) continue;
+      const floors = _interiorNavHtml(zid);
+      const portrait = map.w < map.h * 1.15;
+      const layout = portrait ? 'rs-body-port' : 'rs-body-land';
+      const width = Math.min(map.w, (720 * map.w) / map.h);
+      const body =
+        zid === 29
+          ? casteliaGymRoute()
+          : `<div class="rs-body ${layout}" style="--port-w:${width}px">
+               <div class="atlas-stage-col">${buildAtlasViewportHtml(zid, true)}</div>
+               <div class="atlas-key">${buildInteriorKeyHtml(zid)}</div>
+             </div>`;
+      slot.outerHTML = replaceUiEmojis(
+        `<article class="route-spread mb-3.5" id="zone-${zid}" data-zid="${zid}">
+           <div class="rs-main-sec">
+             <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
+               <a class="bt-orig-link ak-link" href="#${map.ba}">Gym Leader →</a>
              </div>
-           </article>`,
-          ),
-        );
-      }
+             ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
+             ${body}
+           </div>
+         </article>`,
+      );
     }
   }
 
@@ -5837,7 +5830,7 @@ export function mountGuideEngine() {
     );
   }
 
-  function renderDexSheet(p, tm, activeTab) {
+  function renderDexSheet(p, tm, activeTab, initShiny = Boolean(tm?.sh)) {
     const snames = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
     const isGift = Boolean(tm?.kind === 'gift');
     const isStatic = Boolean(tm?.kind === 'static');
@@ -6269,7 +6262,6 @@ export function mountGuideEngine() {
 
     const normUri = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     const shinyUri = getShinyImg(p.s) || normUri;
-    const initShiny = Boolean(tm?.sh);
     const initUri = initShiny ? shinyUri : normUri;
     const catLeft = p.ct ? `📖 ${esc(p.ct)}` : '📖 Pokédex Entry';
     const catRight = p.dg
@@ -6865,7 +6857,7 @@ export function mountGuideEngine() {
     if (prev.t === 'static') {
       openStaticFromAtlasPin(prev.zid, prev.pinIdx);
     } else if (prev.t === 'dex') {
-      openDexModal(prev.i, prev.tr, st, prev.cm || null, false, prev.cardMode);
+      openDexModal(prev.i, prev.tr, st, prev.cm || null, false, prev.cardMode, prev.shiny);
     } else if (prev.t === 'tr') {
       openTrainerModal(prev.tid, prev.hi || '', st, false, prev.cardMode);
     } else if (prev.t === 'item') {
@@ -7964,6 +7956,7 @@ export function mountGuideEngine() {
       bs: (p.st || []).slice(0, 6),
       ab: (p.ab && p.ab[0]) || '',
       guideGift: o.guideGift,
+      sh: Boolean(o.shiny),
       hint: o.hint || (o.guideGift ? '' : encounterHint(p.i, lv, zone)),
       isEgg: o.kind === 'egg' || Boolean(o.isEgg),
       cat,
@@ -8085,7 +8078,15 @@ export function mountGuideEngine() {
       card.querySelector('.dex-desc-snip')?.textContent ||
       ''
     ).trim();
-    openStaticEncounterModal(pidx, { lv, zone, cat, kind, hint, title: cat || 'Static Encounter' });
+    openStaticEncounterModal(pidx, {
+      lv,
+      zone,
+      cat,
+      kind,
+      hint,
+      shiny: !!card.querySelector('[data-mon-shiny]'),
+      title: cat || 'Static Encounter',
+    });
   }
 
   /** @param {Readonly<{kind?: string;isEgg?:boolean;cat?:string;title?:string;tr:string;md:string;nat?:string}> | null} tm - Selected battle information.
@@ -8272,12 +8273,12 @@ export function mountGuideEngine() {
     );
   }
 
-  function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false, cardMode) {
+  function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false, cardMode, shiny = false) {
     const needExtras = !triedExtras && (!getTutorsSync() || !getWildHeldSync());
     if (!coreReady || !dexReady || (trMonKey && !trMonsReady) || needExtras) {
       prepareModal(
         () => {
-          openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode);
+          openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode, shiny);
         },
         {
           trainers: Boolean(trMonKey),
@@ -8302,9 +8303,11 @@ export function mountGuideEngine() {
     if (tm?.mvs?.length) {
       wantTab = 'act';
     }
+    const initShiny = shiny || Boolean(tm?.sh);
     const ready = preparedEncounter;
     const sheet =
       !tm &&
+      !initShiny &&
       !alreadyDex &&
       ready?.id === p.i &&
       ready.width === innerWidth &&
@@ -8312,7 +8315,7 @@ export function mountGuideEngine() {
       ready.lang === document.documentElement.lang &&
       ready.caught === isTrk('mon:' + p.i)
         ? ready.sheet
-        : renderDexSheet(p, tm, wantTab);
+        : renderDexSheet(p, tm, wantTab, initShiny);
     _dexActiveTab = sheet.activeTab;
     const isGift = Boolean(tm?.kind === 'gift');
     const isStatic = Boolean(tm?.kind === 'static');
@@ -8334,7 +8337,7 @@ export function mountGuideEngine() {
       kicker,
       title,
       sheet.body,
-      { t: 'dex', i: p.i, tr: trMonKey || '', cardMode, cm: customMon ? tm : null },
+      { t: 'dex', i: p.i, tr: trMonKey || '', cardMode, shiny, cm: customMon ? tm : null },
       'dex',
       restoreScroll,
       renderDexNavBars(p, tm),
@@ -8346,7 +8349,7 @@ export function mountGuideEngine() {
     }
     const heroSprBtn = document.querySelector('#dex-hero-spr-btn');
     if (heroSprBtn) {
-      _applyDexHeroSprite(heroSprBtn, Boolean(tm?.sh));
+      _applyDexHeroSprite(heroSprBtn, initShiny);
     }
     if (!prepared) balanceDexSheetCols();
   }
@@ -9054,6 +9057,7 @@ export function mountGuideEngine() {
         cat: gift ? 'Gift Pokémon' : 'Static Encounter',
         title: gift ? 'Gift Pokémon' : 'Static Encounter',
         guideGift: gift,
+        shiny: !!hero.querySelector('[data-mon-shiny]'),
       });
       return;
     }
@@ -9098,7 +9102,8 @@ export function mountGuideEngine() {
     const dexEl = e.target.closest('[data-dex]');
     if (dexEl && Number(dexEl.dataset.dex) > 0) {
       e.stopPropagation();
-      openDexModal(Number(dexEl.dataset.dex), '');
+      const shiny = !!dexEl.querySelector('.gp-mega-spr[data-mon-shiny], .gp-evo-spr[data-mon-shiny]');
+      openDexModal(Number(dexEl.dataset.dex), '', undefined, null, false, undefined, shiny);
       return;
     }
   });

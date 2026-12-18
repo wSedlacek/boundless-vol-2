@@ -957,7 +957,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'label': 'Violet Gym Check-In — Free Miracle Seed!',
             'sub': 'Friendly NPC on Route 32 North gifts you a Miracle Seed after Violet Gym.',
             'beat': {
-                'ch': 'ch-11', 'placement': 'area', 'zid': 1036, 'order': 10,
+                'ch': 'ch-12', 'placement': 'area', 'zid': 1036, 'order': 10,
                 'badge': 'GIFT EVENT · ROUTE 32 NORTH', 'title': 'Route 32 Gatekeeper — Free Miracle Seed',
                 'body': 'Heading south out of Violet City along **Route 32 — North**, a helpful Veteran checks whether you’ve tested your squad at **Violet Gym** and awards you a **Miracle Seed** (+20% Grass power) for your travels.',
                 'reward': '🎁 Gift: Miracle Seed',
@@ -978,7 +978,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'label': 'Apprentice’s Missing Farfetch’d Quest',
             'sub': 'Help the charcoal kiln apprentice catch both runaway Farfetch’d in Ilex Forest.',
             'beat': {
-                'ch': 'ch-11', 'placement': 'area', 'zid': 1120, 'order': 10,
+                'ch': 'ch-12', 'placement': 'area', 'zid': 1120, 'order': 10,
                 'badge': 'SIDEQUEST · ILEX FOREST', 'title': 'The Charcoal Apprentice’s Runaway Farfetch’d',
                 'body': 'Inside **Ilex Forest**, the charcoal maker’s apprentice pleads for your help catching two runaway **Farfetch’d** that refuse to obey him—clearing the path to **Goldenrod City**.',
             },
@@ -988,7 +988,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'label': 'Farfetch’d Branch-Stealth Puzzle',
             'sub': 'Step on dry twigs so Farfetch’d turns toward the sound, then sneak up from behind!',
             'beat': {
-                'ch': 'ch-11', 'placement': 'area', 'zid': 1120, 'order': 15,
+                'ch': 'ch-12', 'placement': 'area', 'zid': 1120, 'order': 15,
                 'badge': 'PUZZLE · ILEX FOREST', 'title': 'Herding Both Farfetch’d with Dry Branches',
                 'body': 'Each **Farfetch’d** turns toward the snap of a dry twig when you step on one. Use the branches to turn their backs to you, sneak up from behind to catch both, and the Charcoal Master will clear the cuttable tree blocking northern **Ilex Forest**!',
                 'reward': '🔓 Clears Path: Ilex Forest → Route 34 & Goldenrod City',
@@ -999,7 +999,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'label': 'Team Rocket Senses the Dragon’s Power',
             'sub': 'Team Rocket grunts surround you in Ilex Forest sensing Reshiram/Zekrom’s energy!',
             'beat': {
-                'ch': 'ch-11', 'placement': 'area', 'zid': 1120, 'order': 20,
+                'ch': 'ch-12', 'placement': 'area', 'zid': 1120, 'order': 20,
                 'badge': 'STORY EVENT · ILEX FOREST', 'title': 'Team Rocket Ambush — The White Dragon’s Aura',
                 'body': 'Deeper in **Ilex Forest**, **Team Rocket Grunts** surround you as the air crackles with storm energy from your Poké Ball—mistaking it for the white dragon they seek to summon Giovanni back—before an unexpected ally intervenes!',
             },
