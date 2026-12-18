@@ -32,6 +32,7 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 - **OST `V25`:** in-place bytes + appended `+0x670 B` tail ending at `0x02222164`.
 - **Definitive `v1.1.0.5`:** moves/TM96–TM199 in-place diff (14 remapped pointers into `AL[8]`).
 - **Overworld Encounters:** 4-byte Thumb `BL` at `0x0220E48A` (`0x0220F62C` → `Hook_OW_SpriteHook` @ `0x0223EB80`).
+- **Aggressive Overworld Encounters:** `tools/build_patch.py:patch_ow_bump_check` rewrites the relocated OW tick's per-slot bump test (`AL6 +0x1BE..+0x1E8`) into `BL c_hook_ow_bump_check(slot, tick_sp)`, which keeps the original player-bump rule and also accepts a pounce from an adjacent aggressive chaser. Chase steps run after the OW tick in `c_hook_ow_field_tick`.
 
 If an upstream update ever touches the same byte in `AL[4]`, `AL[5]`, `OV 36`, or `OV 167`, the build **immediately fails with an assertion** naming the exact colliding RAM address.
 
