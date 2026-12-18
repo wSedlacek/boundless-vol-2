@@ -11166,6 +11166,9 @@ def main() -> None:
   </div>
   </div>
 </nav>'''
+    mega_forms = [record for record in dex_json_records if record['m']]
+    mega_species = {record['d'] for record in mega_forms}
+    min_counters = min(len(battle['intended_solutions']) for battle in curr_cfg)
     view_guide_inner = f'''<header class="cover">
   <div class="cover-badge">Collector’s Edition · Unova &amp; Johto</div>
   <h1>Pokémon Boundless Black&nbsp;2&nbsp;Redux<br>Complete Official Strategy Guide</h1>
@@ -11180,8 +11183,8 @@ def main() -> None:
     <div class="cstat"><b>16 Badges</b><span>2 Leagues &amp; Mt. Silver</span></div>
     <div class="cstat"><b>Gen 1–9</b><span>{len(dex_json_records):,} Pokémon Forms</span></div>
     <div class="cstat"><b>27 Starters</b><span>All 9 Gens Catchable</span></div>
-    <div class="cstat"><b>199 TMs</b><span>Reusable TM01–TM199</span></div>
-    <div class="cstat"><b>Lv 13 → 95</b><span>Megas &amp; Challenge Mode</span></div>
+    <div class="cstat"><b>{len(mega_forms)} Megas</b><span>Across {len(mega_species)} Species</span></div>
+    <div class="cstat"><b>{len(curr_cfg)} Key Battles</b><span>{min_counters}+ Counters Each</span></div>
   </div>
 </header>
 

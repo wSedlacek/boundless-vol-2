@@ -23,7 +23,15 @@ const routesDir = resolve(import.meta.dirname, '../src/routes');
 
 describe('page-routes: separate appendices and tool pages', () => {
   test('every appendix and tool has its own sv-router file-based route', () => {
-    const top = ['index.svelte', 'dex.svelte', 'patcher.svelte', 'map.svelte', 'credits.svelte', 'features.svelte'];
+    const top = [
+      'index.svelte',
+      'dex.svelte',
+      'patcher.svelte',
+      'map.svelte',
+      'methodology.svelte',
+      'credits.svelte',
+      'features.svelte',
+    ];
 
     for (const file of top) {
       expect(existsSync(resolve(routesDir, file))).toBe(true);

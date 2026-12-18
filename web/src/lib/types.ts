@@ -1,4 +1,4 @@
-export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'credits' | 'features' | 'map';
+export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'features' | 'map';
 
 export type Difficulty = 'easy' | 'normal' | 'challenge';
 

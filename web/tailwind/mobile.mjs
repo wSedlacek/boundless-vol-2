@@ -57,7 +57,7 @@ export default [
     [
       [':root', '[--nav-h:38px] [--qx-h:34px] [--journey-h:34px] [--topbar-h:106px] [--hdr-offset:118px]'],
       [
-        'html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"], html[data-view="features"]',
+        'html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="methodology"], html[data-view="credits"], html[data-view="features"]',
         '[--journey-h:0px] [--topbar-h:72px] [--hdr-offset:84px]',
       ],
       ['body', 'bg-background'],

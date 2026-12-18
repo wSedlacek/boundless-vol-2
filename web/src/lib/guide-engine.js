@@ -159,6 +159,13 @@ async function ensurePatcherLoaded() {
   return _patcherLoader();
 }
 
+let _methodologyLoader = async () => {};
+export function setMethodologyLoader(fn) {
+  _methodologyLoader = fn;
+}
+async function ensureMethodologyLoaded() {
+  return _methodologyLoader();
+}
 let _creditsLoader = async () => {};
 export function setCreditsLoader(fn) {
   _creditsLoader = fn;
@@ -10195,6 +10202,9 @@ export function mountGuideEngine() {
     if (id === 'world-map' || id === 'view-map') {
       return 'map';
     }
+    if (id === 'vol-methodology' || id === 'view-methodology' || id.startsWith('methodology-')) {
+      return 'methodology';
+    }
     if (id === 'vol-credits' || id === 'view-credits' || id.startsWith('credits-')) {
       return 'credits';
     }
@@ -10230,6 +10240,9 @@ export function mountGuideEngine() {
       }
       if (el.closest('#view-patcher')) {
         return 'patcher';
+      }
+      if (el.closest('#view-methodology')) {
+        return 'methodology';
       }
       if (el.closest('#view-credits')) {
         return 'credits';
@@ -10311,6 +10324,7 @@ export function mountGuideEngine() {
       view === 'profile' ||
       view === 'patcher' ||
       view === 'map' ||
+      view === 'methodology' ||
       view === 'credits' ||
       view === 'features'
         ? view
@@ -10321,6 +10335,7 @@ export function mountGuideEngine() {
     const vDex = document.querySelector('#view-dex');
     const vProf = document.querySelector('#view-profile');
     const vPatch = document.querySelector('#view-patcher');
+    const vMethod = document.querySelector('#view-methodology');
     const vCred = document.querySelector('#view-credits');
     const vFeat = document.querySelector('#view-features');
     const vMap = document.querySelector('#view-map');
@@ -10362,6 +10377,9 @@ export function mountGuideEngine() {
     }
     if (vPatch) {
       vPatch.hidden = next !== 'patcher';
+    }
+    if (vMethod) {
+      vMethod.hidden = next !== 'methodology';
     }
     if (vCred) {
       vCred.hidden = next !== 'credits';
@@ -10433,7 +10451,7 @@ export function mountGuideEngine() {
         _finishBootHashReveal();
       }
       _writeViewUrl('features', featSubTarget || '');
-    } else if (next === 'credits') {
+    } else if (next === 'credits' || next === 'methodology') {
       if (typesLink) {
         typesLink.classList.remove('active');
       }
@@ -10441,29 +10459,30 @@ export function mountGuideEngine() {
         refBtn.classList.remove('active');
       }
       if (nowTxt && nowDot) {
-        nowTxt.textContent = 'Credits & Attributions';
+        nowTxt.textContent = next === 'methodology' ? 'Redux Methodology' : 'Credits & Attributions';
         nowDot.style.background = '#fbbf24';
         nowDot.style.boxShadow = '0 0 8px #fbbf24';
       }
-      const credSubTarget = targetId?.startsWith('credits-') ? targetId : '';
-      ensureCreditsLoaded()
+      const infoTarget = targetId?.startsWith(next + '-') ? targetId : '';
+      const loadInfo = next === 'methodology' ? ensureMethodologyLoaded : ensureCreditsLoaded;
+      loadInfo()
         .then(() => {
-          if (credSubTarget) {
+          if (infoTarget) {
             requestAnimationFrame(
               () =>
                 currentNavigation() &&
-                scrollToAnchor(credSubTarget, { behavior: 'instant', centerIfSmall: false, updateHash: false }),
+                scrollToAnchor(infoTarget, { behavior: 'instant', centerIfSmall: false, updateHash: false }),
             );
           }
         })
         .catch(() => {});
-      if (!credSubTarget) {
+      if (!infoTarget) {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
       if (_isBootHydrating) {
         _finishBootHashReveal();
       }
-      _writeViewUrl('credits', credSubTarget || '');
+      _writeViewUrl(next, infoTarget || '');
     } else if (next === 'map') {
       // Mobile World Map page (/map)  -  the desktop modal is opened directly, not via a view
       if (typesLink) {
@@ -11158,6 +11177,7 @@ export function mountGuideEngine() {
     togglePatcherView,
     toggleCreditsView,
     toggleFeaturesView,
+    __bb2EnsureMethodology: ensureMethodologyLoaded,
     __bb2EnsureCredits: ensureCreditsLoaded,
     __bb2EnsureFeatures: ensureFeaturesLoaded,
     toggleTheme,

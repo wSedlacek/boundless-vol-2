@@ -113,7 +113,7 @@
     }
   }
 
-  function openInfoPage(view: 'features' | 'credits') {
+  function openInfoPage(view: 'features' | 'methodology' | 'credits') {
     closePopovers();
     w().closeAllTopMenus?.();
 
@@ -673,6 +673,17 @@
         >
           <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span>
           <span>{lang ? t('nav.features') : 'Features'}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="auto"
+          type="button"
+          class={[`qx-mob-item`, { 'is-on': appState.view === 'methodology' }]}
+          aria-current={appState.view === 'methodology' ? 'page' : undefined}
+          onclick={() => openInfoPage('methodology')}
+        >
+          <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--chart-column]"></span>
+          <span>{lang ? t('nav.methodology') : 'Methodology'}</span>
         </Button>
         <Button
           variant="ghost"

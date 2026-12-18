@@ -41,7 +41,9 @@ const NON_DEEP_HASHES = new Set([
   'vol-tools',
   'vol-patcher',
   'view-patcher',
+  'vol-methodology',
   'vol-credits',
+  'view-methodology',
   'view-credits',
   'vol-features',
   'view-features',
@@ -55,6 +57,7 @@ const isDeepGuideBoot =
   !NON_DEEP_HASHES.has(bootAnchor) &&
   !bootAnchor.startsWith('pf-') &&
   !bootAnchor.startsWith('tool-') &&
+  !bootAnchor.startsWith('methodology-') &&
   !bootAnchor.startsWith('credits-') &&
   !bootAnchor.startsWith('features-') &&
   (isGuideScrollAnchor(bootAnchor) || !isNonGuidePath(location.pathname));

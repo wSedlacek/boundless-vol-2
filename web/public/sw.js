@@ -19,7 +19,18 @@ const STATIC_PREFIXES = [
   '/icons/',
 ];
 
-const APP_PATH_HEADS = new Set(['', 'guide', 'dex', 'tools', 'ref', 'patcher', 'map', 'credits', 'features']);
+const APP_PATH_HEADS = new Set([
+  '',
+  'guide',
+  'dex',
+  'tools',
+  'ref',
+  'patcher',
+  'map',
+  'methodology',
+  'credits',
+  'features',
+]);
 
 function isAppNavigation(url) {
   if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {

@@ -18,7 +18,9 @@ describe('router: pathname routes', () => {
     expect(pathForRoute({ view: 'guide', anchor: 'ch-1' })).toBe('/#ch-1');
     expect(pathForRoute({ view: 'dex' })).toBe('/dex');
     expect(pathForRoute({ view: 'patcher' })).toBe('/patcher');
+    expect(pathForRoute({ view: 'methodology' })).toBe('/methodology');
     expect(pathForRoute({ view: 'credits' })).toBe('/credits');
+    expect(pathForRoute({ view: 'methodology', anchor: 'methodology-laws' })).toBe('/methodology#methodology-laws');
     expect(pathForRoute({ view: 'credits', anchor: 'credits-team' })).toBe('/credits#credits-team');
     expect(pathForRoute({ view: 'features' })).toBe('/features');
     expect(pathForRoute({ view: 'profile', tool: 'sync' })).toBe('/tools/sync');
@@ -92,7 +94,9 @@ describe('router: pathname routes', () => {
   test('legacy hash hubs map to pathname routes', () => {
     expect(routeFromLegacyHash('vol2-dex')).toEqual({ view: 'dex' });
     expect(routeFromLegacyHash('vol-patcher')).toEqual({ view: 'patcher' });
+    expect(routeFromLegacyHash('vol-methodology')).toEqual({ view: 'methodology' });
     expect(routeFromLegacyHash('vol-credits')).toEqual({ view: 'credits' });
+    expect(routeFromLegacyHash('methodology-laws')).toEqual({ view: 'methodology', anchor: 'methodology-laws' });
     expect(routeFromLegacyHash('credits-team')).toEqual({ view: 'credits', anchor: 'credits-team' });
     expect(routeFromLegacyHash('vol-features')).toEqual({ view: 'features' });
     expect(routeFromLegacyHash('vol-sync')).toEqual({ view: 'profile', tool: 'sync' });
