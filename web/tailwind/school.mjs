@@ -309,7 +309,7 @@ export default [
 
   // Universal No-Wrap Guard: Short Pills, Badges, Tags & Chips must NEVER split mid-pill across lines
   [
-    '.pill, .gp-lv-pill, .fmt-pill, .tpill, .retype-tag, .ms-mega-tag, .tag-season, .tm-chip, .wt-tag, .wt-num, .st-badge, .rs-enc-pill, .iv-g, .mt-c, .mb-kind-pill, .mp-pill-reg, .mp-pill-cap, .mp-spec-all',
+    '.pill, .gp-lv-pill, .fmt-pill, .tpill, .ms-mega-tag, .tag-season, .tm-chip, .wt-tag, .wt-num, .st-badge, .rs-enc-pill, .iv-g, .mt-c, .mb-kind-pill, .mp-pill-reg, .mp-pill-cap, .mp-spec-all',
     'inline-block whitespace-nowrap shrink-0 align-middle',
   ],
   [
