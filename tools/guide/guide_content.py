@@ -1080,17 +1080,6 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
           than a 0 Speed IV copy of the exact same species!).
         </p>
         <ul class="ts-ul">
-          <li><b>How to Check Your IVs In-Game:</b> Open any Pokémon’s <b>Summary → Page 2 (Pokémon Skills)</b>! By default it displays color-coded IV letter grades beside each stat:
-            <span class="iv-g" style="background:#059669">S (31)</span>
-            <span class="iv-g" style="background:#16a34a">A+ (29–30)</span>
-            <span class="iv-g" style="background:#22c55e">A (26–28)</span>
-            <span class="iv-g" style="background:#84cc16">B+ (23–25)</span>
-            <span class="iv-g" style="background:#ca8a04">B (20–22)</span>
-            <span class="iv-g" style="background:#d97706">B− (17–19)</span>
-            <span class="iv-g" style="background:#ea580c">C (11–16)</span>
-            <span class="iv-g" style="background:#dc2626">D (0–10)</span>.
-            Press <b>L</b> or <b>R</b> on that page to flip into the detailed side-by-side breakdown showing exact <b>Base Stats, EVs, and IVs</b> together.
-          </li>
           <li><b>How to Get High IVs Easily:</b> Use the <b>DexNav Radar</b> (chaining guarantees 1–3 perfect <code>31</code> IVs!), catch <b>Static Legendaries</b>, or claim <b>In-Game Trades</b> (every trade in Appendix F comes with multiple <code>31</code> IVs!).</li>
         </ul>
       </div>
@@ -1103,7 +1092,6 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </p>
         <ul class="ts-ul">
           <li><b>The Math:</b> Every <b>4 EVs = +1 stat point at Lv 100</b> (and +0.5 at Lv 50). Each stat caps at <b>252 EVs</b> (+63 points at Lv 100!), and a Pokémon can hold <b>510 EVs total</b>—meaning you can max out <b>two stats (252 / 252)</b> plus <b>4 EVs</b> left over!</li>
-          <li><b>How to Check EVs:</b> On <b>Summary → Page 2 (Pokémon Skills)</b>, press <b>L</b> or <b>R</b> to switch from calculated stats + IV grades to the all-in-one <b>Base Stats · EVs · IVs</b> columns (press <b>L</b> or <b>R</b> again to return).</li>
           <li><b>Fast EV Training &amp; Resetting:</b>
             Use <b>Vitamins</b> ({item_img_fn('Protein')} Protein, Calcium, Carbos, HP Up, Iron, Zinc), <b>Wings</b> found on Driftveil/Marvelous Bridge,
             <b>Power Items</b> (+4 EVs per KO), or <b>EV-Reducing Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato) to erase unwanted EVs and retrain!

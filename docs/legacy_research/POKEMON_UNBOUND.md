@@ -26,7 +26,7 @@ The wiki lists distinct settings for puzzle difficulty, battle difficulty, item 
 
 The Stat Scanner exposes hidden stats and movesets. Its portable version requires 50 caught species, with Vanilla access delayed to postgame. The Basic Literacy mission's Notebook upgrades it to remote move teaching: tutor moves retain BP costs and relearning retains Heart Scale costs. A much later Black Trainer Card upgrade adds editing. [Stat Scanner reference](https://unboundwiki.com/items/key-items/stat-scanner/).
 
-**Why interesting:** convenience can expand without making the underlying resource economy disappear. For Boundless, investigate read-only party IV/EV inspection first, then teaching directly from the existing in-game move browser while preserving costs and unlocks. The editor is a separate design decision; inspection does not require it.
+**Why interesting:** convenience can expand without making the underlying resource economy disappear. For Boundless, investigate teaching directly from the existing in-game move browser while preserving costs and unlocks.
 
 ### 5. Facilities provide different reasons to rebuild teams
 

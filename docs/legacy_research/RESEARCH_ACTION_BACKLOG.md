@@ -136,7 +136,6 @@ Ranked implementation board derived from the **research TODO mega-list** (sectio
 | # | Item | P | Status | Notes |
 | ---: | --- | :---: | :--- | --- |
 | 64 | Removable/forgettable field moves audit | P2 | done | [FIELD_MOVES_AUDIT.md](FIELD_MOVES_AUDIT.md) |
-| 65 | Stat Scanner / IV–EV viewer **progression by mode** | P1 | done | [STAT_VIEWER_BY_MODE.md](../redux/STAT_VIEWER_BY_MODE.md) — L/R from start, all modes |
 | 66 | DexNav-like search power timing | P3 | done | Native DexNav shipped; no Unbound early-power gate — PRODUCT_PROPOSALS #66 |
 | 67 | Battle facility fairness (Subway/PWT) | P2 | done | [FACILITY_FAIRNESS_AUDIT.md](FACILITY_FAIRNESS_AUDIT.md) |
 | 68 | Optional Center **cap override** NPC | P3 | done | **Will not** add while Easy lifts caps — decision log + PRODUCT_PROPOSALS #68 |
