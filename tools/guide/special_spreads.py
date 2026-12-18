@@ -296,14 +296,7 @@ def build_special_spread_plan(
                 emoji = {'static': '⭐', 'gift': '🎁', 'egg': '🥚'}[kind]
                 lv = int(ent['level'])
                 disp = ent['name']
-                lv_bit = f' (Lv {lv})' if lv > 0 else ''
-                summary = (
-                    f'{disp} is a one-time {kind_title.title()} at {display_zone}'
-                    f'{lv_bit}. It is called out on the area map and is not listed '
-                    f'in the wild encounter table below.'
-                )
-                if hint:
-                    summary = f'{hint}. {summary}'
+                availability = 'One-time encounter' if kind == 'static' else 'One-time gift'
                 page = {
                     'species_id': sid,
                     'form': fm,
@@ -313,18 +306,10 @@ def build_special_spread_plan(
                     'badge': f'{kind_title} · {display_zone.upper()}',
                     'giver': display_zone,
                     'shiny': bool(event and event.get('shiny')),
-                    'when': hint or f'On this map · {display_zone}',
+                    'when': hint or availability,
                     'headline': disp,
-                    'summary': summary,
+                    'availability': availability if hint else '',
                     'nature': 'Any Nature (0–31 IVs)' if kind == 'static' else 'Any Nature (gift IVs unless noted)',
-                    'ability_tip': (
-                        'Abilities shown above are the species’ ROM slots — Ability Capsule / '
-                        'Dream Patch can remint later when available.'
-                    ),
-                    'matchups': (
-                        f'Available from {display_zone} onward. Treat this like a classic '
-                        f'guidebook legendary/gift spread — catch or claim it before moving on.'
-                    ),
                     'key_tms': [],
                     'kind': kind,
                     'auto': True,

@@ -3061,7 +3061,7 @@ def main() -> None:
                     'title': f'{base_title} — {p1_lbl}',
                     'subtitle': p1_sub,
                     'file': f1, 'w': w1, 'h': h1, 'pins': pins1,
-                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> Divided into two full-size maps for readability. Continue straight to <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a> below.',
+                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a>',
                 })
                 mm2 = dict(mm)
                 mm2.update({
@@ -3070,7 +3070,7 @@ def main() -> None:
                     'subtitle': p2_sub,
                     'enc_id': -1,
                     'file': f2, 'w': w2, 'h': h2, 'pins': pins2,
-                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> Continues directly from <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a> (wild encounters are listed in Part 1).',
+                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a>',
                 })
                 expanded_manifest.append(mm1)
                 expanded_manifest.append(mm2)
@@ -3129,7 +3129,7 @@ def main() -> None:
                     'title': f'{base_title} — {p1_lbl}',
                     'subtitle': p1_sub,
                     'file': f1, 'w': w1, 'h': h1, 'pins': pins1,
-                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> Cropped to trim unreachable forest and keep every pin crisp. Continue to <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a> below.',
+                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a>',
                 })
                 mm2 = dict(mm)
                 mm2.update({
@@ -3138,7 +3138,7 @@ def main() -> None:
                     'subtitle': p2_sub,
                     'enc_id': -1,
                     'file': f2, 'w': w2, 'h': h2, 'pins': pins2,
-                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> Continues directly from <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a> (wild encounters are listed in Part 1).',
+                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a>',
                 })
                 expanded_manifest.append(mm1)
                 expanded_manifest.append(mm2)
@@ -4895,7 +4895,7 @@ def main() -> None:
                         f'<div class="ak-rows">{"".join(wp_rows)}</div></div>'
                     ))
                 if not kp:
-                    return '<div class="ak-empty">No overworld item balls, triggers, or route trainers—check interiors, events, or wild encounters below.</div>'
+                    return ''
                 if is_wide:
                     if len(kp) == 1:
                         return f'<div class="ak-cols ak-cols-1">{kp[0][1]}</div>'
@@ -5992,7 +5992,14 @@ def main() -> None:
                 '' if epr_short['type1'] == epr_short['type2'] else ' ' + type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
             )
             has_evo = bool(evo_card or mega_note)
-            if has_evo:
+            if g.get('auto'):
+                # Generated encounters have facts, but no authored strategy.
+                tips_inline = ''.join(
+                    f'<p class="gp-tips-sum">{html.escape(fact)}</p>'
+                    for fact in (g['availability'], g['nature']) if fact
+                )
+                tips_footer = ''
+            elif has_evo:
                 tips_inline = ''
                 tips_footer = (
                     f'<div class="gp-tips gp-tips-wide">'
@@ -6411,8 +6418,7 @@ def main() -> None:
             f'<div class="gp-sbox">{_stat_bars_html(pr_t, pr_t)}</div>'
             f'<div class="gp-subhdr"><span class="gp-subhdr-t">📊 Received Stats</span>'
             f'<span class="gp-subhdr-meta">BST {pr_t["bst"]}</span></div>'
-            f'<p class="gp-tips-sum">Fixed nature, ability slot, and IV spread from compiled '
-            f'<code>a/1/6/3</code> — this trade is marked on the area map and kept out of wild tables.</p>'
+            f'<p class="gp-tips-sum">Nature, Ability and IVs are fixed.</p>'
             f'</div></div></article>'
         )
 

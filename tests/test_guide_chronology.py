@@ -88,6 +88,15 @@ class GuideChronology(unittest.TestCase):
         ids = re.findall(r'id="enc-card-(\d+)"', ''.join(self.chapters.values()))
         self.assertCountEqual(map(int, ids), range(219))
 
+    def test_encounter_copy(self):
+        pages = ''.join(self.chapters.values())
+        for text in ('called out on the area map', 'kept out of wild tables',
+                     'guidebook legendary/gift spread', 'keep every pin crisp',
+                     'Divided into two full-size maps for readability'):
+            self.assertEqual(pages.count(text), 0, text)
+        self.assertGreater(pages.count('One-time encounter'), 0)
+        self.assertGreater(pages.count('One-time gift'), 0)
+
     def test_guaranteed_shiny_sprites(self):
         self.assertRegex(''.join(self.chapters.values()), r'data-mon="130_f0"(?! data-mon-shiny)')
         for chapter_id, anchor, expected in [
