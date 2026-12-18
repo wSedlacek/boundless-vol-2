@@ -1098,12 +1098,14 @@
           aria-label="Region"
         >
           <Tabs.Trigger value={'unova'} class={[`wm-reg-btn`, { active: region === 'unova' }]}>
-            Unova{#if dataset}
-              ({dataset.regions.unova.nodes.length}){/if}
+            Unova<span class="inline-block w-[5ch] text-center tabular-nums">
+              {#if dataset}({dataset.regions.unova.nodes.length}){/if}
+            </span>
           </Tabs.Trigger>
           <Tabs.Trigger value={'johto'} class={[`wm-reg-btn`, { active: region === 'johto' }]}>
-            Johto{#if dataset}
-              ({dataset.regions.johto.nodes.length}){/if}
+            Johto<span class="inline-block w-[5ch] text-center tabular-nums">
+              {#if dataset}({dataset.regions.johto.nodes.length}){/if}
+            </span>
           </Tabs.Trigger>
         </Tabs.List>
       </Tabs.Root>
